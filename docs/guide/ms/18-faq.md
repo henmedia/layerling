@@ -394,7 +394,7 @@ Lagi: [Mengedit kumpulan](chapter:solids-and-holes#editing-a-group)
 
 ### Bolehkah saya memautkan salinan supaya menukar satu menukar semuanya?
 
-Tidak, dan itu disengajakan. layerling berfungsi seperti Tinkercad: apa yang anda lihat ialah apa yang anda ada, dan menukar satu bahagian tidak pernah menukar bahagian lain secara senyap. layerling bukan program CAD parametrik dan tidak mahu menjadi satu. Pautan antara bahagian akan menimbulkan persoalan dalam hampir setiap alat (lubang dalam kumpulan, cermin, membulatkan satu salinan sahaja, eksport), menjadikan layerling lebih sukar digunakan, terutamanya bagi pemula, dan memerlukan kerja yang sangat banyak untuk dibina dan diselenggara. Untuk menukar banyak salinan sekali gus, pilih kesemuanya: saiz yang anda taip dalam tetapannya terpakai pada setiap satu, dan setiap satu kekal di tempatnya.
+Tidak, dan itu disengajakan. Dalam layerling, anda bekerja terus dengan jasad: apa yang anda lihat ialah apa yang anda ada, dan menukar satu bahagian tidak pernah menukar bahagian lain secara senyap. layerling bukan program CAD parametrik dan tidak mahu menjadi satu. Pautan antara bahagian akan menimbulkan persoalan dalam hampir setiap alat (lubang dalam kumpulan, cermin, membulatkan satu salinan sahaja, eksport), menjadikan layerling lebih sukar digunakan, terutamanya bagi pemula, dan memerlukan kerja yang sangat banyak untuk dibina dan diselenggara. Untuk menukar banyak salinan sekali gus, pilih kesemuanya: saiz yang anda taip dalam tetapannya terpakai pada setiap satu, dan setiap satu kekal di tempatnya.
 
 Lagi: [Mengubah beberapa bahagian serentak](chapter:select-and-arrange#mengubah-beberapa-bahagian-serentak)
 

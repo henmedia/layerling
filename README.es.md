@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">CAD 3D sencillo para la impresión 3D</h3>
         <p align="right">
-          Pon una forma, abre un orificio, redondea una arista e imprímelo. En el navegador, sin cuenta y sin saber de CAD.
+          CAD que se ve: construyes directamente con cuerpos, sin conocimientos previos, y aun así el resultado es exacto. En el navegador, sin cuenta.
         </p>
       </td>
     </tr>
@@ -34,17 +34,27 @@
 
 ## Para quién es
 
-Tienes una impresora 3D y quieres una pieza que encaje, no hacer carrera en el CAD. layerling funciona como Tinkercad (formas sobre una placa, orificios, agrupar, exportar) y sigue donde Tinkercad se detiene: redondeos, roscas, bocetos, vaciado, división y geometría CAD exacta hasta el archivo STEP.
+Tienes una impresora 3D y quieres una pieza que encaje, no hacer carrera en el CAD. layerling es fácil de aprender, aunque nunca hayas usado un programa de CAD. No empiezas con un dibujo plano y una lista de restricciones: pones cuerpos sobre una placa, los unes, abres orificios y ves crecer tu pieza delante de ti.
+
+Rara vez empiezas de cero: roscas, tapas, piezas para cajas, cajas Gridfinity, bloques de construcción y mucho más ya están listos para ajustarlos a tus medidas. Para todo lo demás hay bocetos, redondeos y vaciado. La geometría sigue siendo exacta y puedes exportarla como STEP. No es un paquete de CAD completo: no tiene línea de tiempo paramétrica ni ensamblajes. Así sigue siendo fácil.
 
 Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y construye. Tus diseños se quedan en tu propio navegador o, si tienes tu propia copia, en tu propio servidor.
 
+También puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arranca sin internet) o montar tu propia copia en Windows, en un NAS o en un servidor de casa; mira [Primeros pasos](#primeros-pasos).
+
 ## Qué puedes hacer
 
-- **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
+- **Listo para usar** – más de cien formas y herramientas, cada una con tus medidas:
+  - **Orden:** cajas y bases Gridfinity, ganchos, cajas y vasos para paneles perforados con ranuras, openGrid, French cleat, organizadores de herramientas a partir de una foto.
+  - **Cajas y electrónica:** placas Raspberry Pi y otras, aberturas para USB, HDMI y red, ventiladores, torretas para tornillos, clips de encaje, tapas, patrones de orificios.
+  - **Mecánica:** roscas, tornillos y tuercas, engranajes, poleas, muelles, bisagras, cadenas portacables, vigas y perfiles ranurados.
+  - **Juego y manualidades:** bloques de construcción que encajan con los que ya tienes, con figuras, pistas de canicas, figuras flexi, cortadores de galletas y moldes.
+  - **Maquetas:** puertas, ventanas, tejados, escaleras y muros de ladrillo.
+  - **Decoración y rótulos:** jarrones, pantallas de lámpara, marcos, texturas de superficie, rótulos con nombre, códigos QR, braille.
+- **Empezar con formas sencillas** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
 - **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava, coloca una moldura a lo largo y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
 - **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente, fúndelo con otro, une dos cuerpos con un adaptador o intersécalo.
 - **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan, se cierran o sellan con una junta, bisagras y cadenas portacables que se imprimen ya montadas, engranajes (incluidos tornillos sin fin y coronas sin fin acanaladas), poleas GT2, de garganta en V y para cuerda (con anillos de empuje o alojamientos para rodamiento de bolas opcionales), y una comprobación de holguras antes de imprimir.
-- **Ayudas ya preparadas** – más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, pistas de canicas, vigas y perfiles ranurados, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.
 - **Imprimir bien** – más de 230 placas de impresión, varias placas por diseño, voladizos marcados, una comprobación de impresión que encuentra paredes finas y piezas flotantes, nervios de soporte y pintura en color para impresiones multicolor.
 - **Archivos de entrada y de salida** – importa STL, OBJ, 3MF, STEP, SVG y DXF, y convierte una malla descargada en un cuerpo exacto. Exporta STL, 3MF y OBJ con colores, STEP, SVG, DXF y un dibujo a escala 1:1 en PDF. Guarda una vuelta completa de tu modelo como vídeo o GIF animado para enseñarlo.
 - **Tu forma de trabajar** – 28 idiomas, milímetros o pulgadas, botones del ratón como en tu slicer, ratón 3D, tableta y lápiz, búsqueda de comandos (Ctrl+K), teclas y cinta propias, y un modo sencillo para clases.
@@ -60,8 +70,6 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 ### ¿Vienes de Tinkercad?
 
 Lo reconocerás todo: la placa, los sólidos y los orificios, agrupar y desagrupar, los conjuntos (Ctrl+B), arrastrar con Alt para copiar, apoyar formas sobre caras como Cruise; y con un clic en los ajustes, la zona de trabajo también se ve como la de Tinkercad. Lo que layerling añade está en la lista de arriba.
-
-No es un paquete de CAD completo: no tiene línea de tiempo paramétrica ni ensamblajes. Y puedes **tenerlo tú mismo**: instalarlo como aplicación (entonces arranca sin internet) o montar tu propia copia en Windows, en un NAS o en un servidor de casa; mira [Primeros pasos](#primeros-pasos).
 
 ### Vídeos
 

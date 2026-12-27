@@ -394,7 +394,7 @@ Več: [Urejanje skupine](chapter:telesa-in-luknje#urejanje-skupine)
 
 ### Ali lahko povežem kopije, da sprememba ene spremeni vse?
 
-Ne, in to je namerno. layerling deluje kot Tinkercad: kar vidiš, to imaš, in sprememba enega dela nikoli na skrivaj ne spremeni drugega. layerling ni parametrični program CAD in to tudi noče postati. Povezave med deli bi odprle vprašanja v skoraj vsakem orodju (luknje v skupinah, zrcaljenje, zaokrožitev le ene kopije, izvoz), otežile bi uporabo layerlinga, zlasti za začetnike, njihova izdelava in vzdrževanje pa bi zahtevala ogromno dela. Če želiš spremeniti veliko kopij hkrati, izberi vse: mera, ki jo vpišeš v njihove nastavitve, velja za vsako od njih, in vsaka ostane, kjer je.
+Ne, in to je namerno. V layerlingu delaš neposredno s telesi: kar vidiš, to imaš, in sprememba enega dela nikoli na skrivaj ne spremeni drugega. layerling ni parametrični program CAD in to tudi noče postati. Povezave med deli bi odprle vprašanja v skoraj vsakem orodju (luknje v skupinah, zrcaljenje, zaokrožitev le ene kopije, izvoz), otežile bi uporabo layerlinga, zlasti za začetnike, njihova izdelava in vzdrževanje pa bi zahtevala ogromno dela. Če želiš spremeniti veliko kopij hkrati, izberi vse: mera, ki jo vpišeš v njihove nastavitve, velja za vsako od njih, in vsaka ostane, kjer je.
 
 Več: [Sprememba več delov naenkrat](chapter:izbiranje-in-razporejanje#sprememba-vec-delov-naenkrat)
 

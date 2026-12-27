@@ -394,7 +394,7 @@ Daha fazla bilgi: [Bir grubu düzenleme](chapter:solids-and-holes#editing-a-grou
 
 ### Kopyaları birbirine bağlayıp birini değiştirince hepsinin değişmesini sağlayabilir miyim?
 
-Hayır, bu bilinçli bir tercih. layerling Tinkercad gibi çalışır: ne görüyorsanız o vardır ve bir parçayı değiştirmek hiçbir zaman başka bir parçayı sizden habersiz değiştirmez. layerling parametrik bir CAD programı değildir ve olmak da istemez. Parçalar arasındaki bağlantılar neredeyse her araçta soru işaretleri doğurur (gruplardaki delikler, aynalama, yalnızca bir kopyayı yuvarlatma, dışa aktarma), layerling'i özellikle yeni başlayanlar için zorlaştırır ve yapılması ile çalışır tutulması çok büyük bir iş olurdu. Birçok kopyayı aynı anda değiştirmek için hepsini seçin: ayarlarına yazdığınız ölçü her birine uygulanır ve her biri yerinde kalır.
+Hayır, bu bilinçli bir tercih. layerling'de doğrudan cisimlerle çalışırsınız: ne görüyorsanız o vardır ve bir parçayı değiştirmek hiçbir zaman başka bir parçayı sizden habersiz değiştirmez. layerling parametrik bir CAD programı değildir ve olmak da istemez. Parçalar arasındaki bağlantılar neredeyse her araçta soru işaretleri doğurur (gruplardaki delikler, aynalama, yalnızca bir kopyayı yuvarlatma, dışa aktarma), layerling'i özellikle yeni başlayanlar için zorlaştırır ve yapılması ile çalışır tutulması çok büyük bir iş olurdu. Birçok kopyayı aynı anda değiştirmek için hepsini seçin: ayarlarına yazdığınız ölçü her birine uygulanır ve her biri yerinde kalır.
 
 Daha fazla bilgi: [Birden fazla parçayı aynı anda değiştirme](chapter:select-and-arrange#birden-fazla-parcay-ayn-anda-degistirme)
 

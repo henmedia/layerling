@@ -394,7 +394,7 @@ Lisätietoja: [Ryhmän muokkaaminen](chapter:solids-and-holes#editing-a-group)
 
 ### Voinko linkittää kopiot niin, että yhden muuttaminen muuttaa kaikki?
 
-Et, ja se on tarkoituksellista. layerling toimii kuten Tinkercad: näet sen, mitä sinulla on, eikä yhden osan muuttaminen koskaan muuta toista salaa. layerling ei ole parametrinen CAD-ohjelma eikä halua sellaiseksi. Osien väliset linkit herättäisivät kysymyksiä lähes jokaisessa työkalussa (reiät ryhmissä, peilaus, vain yhden kopion pyöristys, vienti), tekisivät layerlingista vaikeamman käyttää etenkin aloittelijoille, ja niiden rakentaminen ja ylläpito olisi hyvin työlästä. Jos haluat muuttaa monta kopiota kerralla, valitse ne kaikki: asetuksiin kirjoittamasi mitta koskee jokaista, ja jokainen pysyy paikallaan.
+Et, ja se on tarkoituksellista. layerlingissa työskentelet suoraan kappaleilla: näet sen, mitä sinulla on, eikä yhden osan muuttaminen koskaan muuta toista salaa. layerling ei ole parametrinen CAD-ohjelma eikä halua sellaiseksi. Osien väliset linkit herättäisivät kysymyksiä lähes jokaisessa työkalussa (reiät ryhmissä, peilaus, vain yhden kopion pyöristys, vienti), tekisivät layerlingista vaikeamman käyttää etenkin aloittelijoille, ja niiden rakentaminen ja ylläpito olisi hyvin työlästä. Jos haluat muuttaa monta kopiota kerralla, valitse ne kaikki: asetuksiin kirjoittamasi mitta koskee jokaista, ja jokainen pysyy paikallaan.
 
 Lisätietoja: [Useiden osien muuttaminen kerralla](chapter:select-and-arrange#useiden-osien-muuttaminen-kerralla)
 

@@ -12,6 +12,19 @@ const STEPS = [
 ] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey]>;
 
 /**
+ * What comes ready to use, by what people build with it. Kept short: look through it now and then, and add a kind of
+ * part once the library has grown one that no line covers.
+ */
+const INCLUDED = [
+  ["welcome.includedStorageTitle", "welcome.includedStorageBody"],
+  ["welcome.includedEnclosureTitle", "welcome.includedEnclosureBody"],
+  ["welcome.includedMechanicsTitle", "welcome.includedMechanicsBody"],
+  ["welcome.includedPlayTitle", "welcome.includedPlayBody"],
+  ["welcome.includedModelTitle", "welcome.includedModelBody"],
+  ["welcome.includedDecorTitle", "welcome.includedDecorBody"],
+] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey]>;
+
+/**
  * What layerling does, in a few groups. The full list is the guide chapter "features" the link below
  * leads to; a new feature goes there, and here only when a group no longer says what it is. The same
  * text is what search engines read (see StaticIntro).
@@ -21,7 +34,6 @@ const GROUPS = [
   ["welcome.groupEdgesTitle", "welcome.groupEdgesBody"],
   ["welcome.groupShapeTitle", "welcome.groupShapeBody"],
   ["welcome.groupFitTitle", "welcome.groupFitBody"],
-  ["welcome.groupHelpersTitle", "welcome.groupHelpersBody"],
   ["welcome.groupPrintTitle", "welcome.groupPrintBody"],
   ["welcome.groupFilesTitle", "welcome.groupFilesBody"],
   ["welcome.groupWayTitle", "welcome.groupWayBody"],
@@ -47,12 +59,17 @@ export function WelcomeGuideBody({ tr }: { tr: Translate }) {
   return (
     <>
       <p>{tr("welcome.lead")}</p>
-      <p className="dashboard-welcome-switch">
-        <strong>{tr("welcome.switchTitle")}</strong> {tr("welcome.switchBody")} {tr("welcome.switchImport")}{" "}
-        <a href={TINKERCAD_IMPORTER_URL} target="_blank" rel="noopener noreferrer">
-          {tr("welcome.switchImportLink")}
-        </a>
-      </p>
+      <div className="dashboard-welcome-more">
+        <h3>{tr("welcome.includedTitle")}</h3>
+        <p>{tr("welcome.includedLead")}</p>
+        <ul>
+          {INCLUDED.map(([title, body]) => (
+            <li key={title}>
+              <strong>{tr(title)}:</strong> {tr(body)}
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="dashboard-welcome-more">
         <h3>{tr("welcome.groupsTitle")}</h3>
         <ul>
@@ -67,6 +84,12 @@ export function WelcomeGuideBody({ tr }: { tr: Translate }) {
           <span aria-hidden="true">&rarr;</span>
         </a>
       </div>
+      <p className="dashboard-welcome-switch">
+        <strong>{tr("welcome.switchTitle")}</strong> {tr("welcome.switchBody")} {tr("welcome.switchImport")}{" "}
+        <a href={TINKERCAD_IMPORTER_URL} target="_blank" rel="noopener noreferrer">
+          {tr("welcome.switchImportLink")}
+        </a>
+      </p>
       <ol>
         {STEPS.map(([title, body]) => (
           <li key={title}>

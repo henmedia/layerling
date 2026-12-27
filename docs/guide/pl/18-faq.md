@@ -394,7 +394,7 @@ Więcej: [Edycja grupy](chapter:solids-and-holes#edycja-grupy)
 
 ### Czy mogę połączyć kopie tak, żeby zmiana jednej zmieniała wszystkie?
 
-Nie, i to celowo. layerling działa jak Tinkercad: masz to, co widzisz, a zmiana jednej części nigdy nie zmienia po cichu innej. layerling nie jest programem CAD parametrycznym i nie chce się nim stać. Powiązania między częściami rodziłyby pytania niemal w każdym narzędziu (otwory w grupach, odbicie lustrzane, zaokrąglenie tylko jednej kopii, eksport), utrudniłyby korzystanie z layerlinga, zwłaszcza początkującym, a ich zbudowanie i utrzymanie wymagałoby ogromnej pracy. Aby zmienić wiele kopii naraz, zaznacz je wszystkie: rozmiar wpisany w ich ustawieniach dotyczy każdej z nich, a każda zostaje na swoim miejscu.
+Nie, i to celowo. W layerling pracujesz bezpośrednio na bryłach: masz to, co widzisz, a zmiana jednej części nigdy nie zmienia po cichu innej. layerling nie jest programem CAD parametrycznym i nie chce się nim stać. Powiązania między częściami rodziłyby pytania niemal w każdym narzędziu (otwory w grupach, odbicie lustrzane, zaokrąglenie tylko jednej kopii, eksport), utrudniłyby korzystanie z layerlinga, zwłaszcza początkującym, a ich zbudowanie i utrzymanie wymagałoby ogromnej pracy. Aby zmienić wiele kopii naraz, zaznacz je wszystkie: rozmiar wpisany w ich ustawieniach dotyczy każdej z nich, a każda zostaje na swoim miejscu.
 
 Więcej: [Zmiana kilku części naraz](chapter:select-and-arrange#zmiana-kilku-czesci-naraz)
 

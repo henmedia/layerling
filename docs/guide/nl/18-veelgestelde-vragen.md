@@ -394,7 +394,7 @@ Meer: [Een groep bewerken](chapter:lichamen-en-gaten#een-groep-bewerken)
 
 ### Kan ik kopieën koppelen, zodat het wijzigen van één ze allemaal wijzigt?
 
-Nee, en dat is met opzet. layerling werkt zoals Tinkercad: wat je ziet is wat je hebt, en het wijzigen van één onderdeel wijzigt nooit stiekem een ander. layerling is geen parametrisch CAD-programma en wil dat ook niet worden. Koppelingen tussen onderdelen zouden in bijna elk gereedschap vragen oproepen (gaten in groepen, spiegelen, slechts één kopie afronden, exporteren), layerling lastiger maken, vooral voor beginners, en zeer veel werk zijn om te bouwen en te onderhouden. Wil je veel kopieën tegelijk wijzigen, selecteer ze dan allemaal: een maat die je in hun instellingen typt, geldt voor elk ervan, en elk blijft waar het is.
+Nee, en dat is met opzet. In layerling werk je direct met de lichamen: wat je ziet is wat je hebt, en het wijzigen van één onderdeel wijzigt nooit stiekem een ander. layerling is geen parametrisch CAD-programma en wil dat ook niet worden. Koppelingen tussen onderdelen zouden in bijna elk gereedschap vragen oproepen (gaten in groepen, spiegelen, slechts één kopie afronden, exporteren), layerling lastiger maken, vooral voor beginners, en zeer veel werk zijn om te bouwen en te onderhouden. Wil je veel kopieën tegelijk wijzigen, selecteer ze dan allemaal: een maat die je in hun instellingen typt, geldt voor elk ervan, en elk blijft waar het is.
 
 Meer: [Meerdere onderdelen tegelijk veranderen](chapter:selecteren-en-schikken#meerdere-onderdelen-tegelijk-veranderen)
 

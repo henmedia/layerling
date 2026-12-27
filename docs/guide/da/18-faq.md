@@ -394,7 +394,7 @@ Mere: [Redigering af en gruppe](chapter:solids-and-holes#redigering-af-en-gruppe
 
 ### Kan jeg forbinde kopier, så en ændring af én ændrer dem alle?
 
-Nej, og det er med vilje. layerling virker som Tinkercad: det, du ser, er det, du har, og en ændring af én del ændrer aldrig en anden bag din ryg. layerling er ikke et parametrisk CAD-program og vil heller ikke være det. Forbindelser mellem dele ville rejse spørgsmål i næsten hvert værktøj (huller i grupper, spejling, afrunding af kun én kopi, eksport), gøre layerling sværere at bruge, især for begyndere, og ville være et meget stort stykke arbejde at bygge og holde i gang. Vil du ændre mange kopier på én gang, så vælg dem alle: en størrelse, du skriver i deres indstillinger, gælder for hver af dem, og hver bliver, hvor den er.
+Nej, og det er med vilje. I layerling arbejder du direkte med legemerne: det, du ser, er det, du har, og en ændring af én del ændrer aldrig en anden bag din ryg. layerling er ikke et parametrisk CAD-program og vil heller ikke være det. Forbindelser mellem dele ville rejse spørgsmål i næsten hvert værktøj (huller i grupper, spejling, afrunding af kun én kopi, eksport), gøre layerling sværere at bruge, især for begyndere, og ville være et meget stort stykke arbejde at bygge og holde i gang. Vil du ændre mange kopier på én gang, så vælg dem alle: en størrelse, du skriver i deres indstillinger, gælder for hver af dem, og hver bliver, hvor den er.
 
 Mere: [Ændre flere dele på én gang](chapter:select-and-arrange#ndre-flere-dele-pa-en-gang)
 

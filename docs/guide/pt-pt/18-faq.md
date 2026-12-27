@@ -394,7 +394,7 @@ Mais informações: [Editar um grupo](chapter:solids-and-holes#editing-a-group)
 
 ### Posso ligar cópias para que alterar uma altere todas?
 
-Não, e é propositado. O layerling funciona como o Tinkercad: o que vê é o que tem, e alterar uma peça nunca altera outra sem que dê por isso. O layerling não é um programa CAD paramétrico e não pretende tornar-se um. Ligações entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar apenas uma cópia, exportar), tornariam o layerling mais difícil de usar, sobretudo para principiantes, e dariam imenso trabalho a construir e a manter. Para alterar muitas cópias de uma vez, selecione-as todas: uma medida escrita nas definições aplica-se a cada uma delas, e cada uma fica onde está.
+Não, e é propositado. No layerling, trabalha diretamente com os sólidos: o que vê é o que tem, e alterar uma peça nunca altera outra sem que dê por isso. O layerling não é um programa CAD paramétrico e não pretende tornar-se um. Ligações entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar apenas uma cópia, exportar), tornariam o layerling mais difícil de usar, sobretudo para principiantes, e dariam imenso trabalho a construir e a manter. Para alterar muitas cópias de uma vez, selecione-as todas: uma medida escrita nas definições aplica-se a cada uma delas, e cada uma fica onde está.
 
 Mais informações: [Alterar várias peças de uma só vez](chapter:select-and-arrange#alterar-varias-pecas-de-uma-so-vez)
 

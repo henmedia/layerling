@@ -394,7 +394,7 @@ More: [Editing a group](chapter:solids-and-holes#editing-a-group)
 
 ### Can I link copies so that changing one changes them all?
 
-No, and that is on purpose. layerling works like Tinkercad: what you see is what you have, and changing one part never changes another one behind your back. layerling is not a parametric CAD program and does not want to become one. Links between parts would raise questions in almost every tool (holes in groups, mirroring, rounding just one copy, export), make layerling harder to use, especially for beginners, and would take a great deal of work to build and keep working. To change many copies at once, select them all: a size you type in their settings goes to every one of them, and each stays where it is.
+No, and that is on purpose. In layerling you work directly with the bodies: what you see is what you have, and changing one part never changes another one behind your back. layerling is not a parametric CAD program and does not want to become one. Links between parts would raise questions in almost every tool (holes in groups, mirroring, rounding just one copy, export), make layerling harder to use, especially for beginners, and would take a great deal of work to build and keep working. To change many copies at once, select them all: a size you type in their settings goes to every one of them, and each stays where it is.
 
 More: [Changing several parts at once](chapter:select-and-arrange#changing-several-parts-at-once)
 

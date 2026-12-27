@@ -394,7 +394,7 @@ Více: [Úprava sloučení](chapter:solids-and-holes#uprava-slouceni)
 
 ### Mohu propojit kopie, aby změna jedné změnila všechny?
 
-Ne, a je to záměr. layerling funguje jako Tinkercad: co vidíte, to máte, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chcete-li změnit mnoho kopií najednou, vyberte je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
+Ne, a je to záměr. V layerlingu pracujete přímo s tělesy: co vidíte, to máte, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chcete-li změnit mnoho kopií najednou, vyberte je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
 
 Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmena-vice-dilu)
 

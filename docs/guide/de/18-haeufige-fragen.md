@@ -394,7 +394,7 @@ Mehr dazu: [Eine Gruppe bearbeiten](chapter:koerper-und-aussparungen#eine-gruppe
 
 ### Kann ich Kopien verknüpfen, sodass eine Änderung alle ändert?
 
-Nein, und das ist Absicht. layerling arbeitet wie Tinkercad: Was du siehst, ist, was du hast, und eine Änderung an einem Teil ändert nie heimlich ein anderes. layerling ist kein parametrisches CAD-Programm und möchte auch keins werden. Verknüpfungen zwischen Teilen würden in fast jedem Werkzeug Fragen aufwerfen (Bohrungen in Gruppen, Spiegeln, nur eine Kopie abrunden, Export), layerling vor allem für Einsteiger schwerer machen und wären sehr aufwendig zu bauen und zu pflegen. Um viele Kopien auf einmal zu ändern, wähle sie alle aus: Eine Größe, die du in ihren Einstellungen eintippst, gilt dann für jede, und jede bleibt, wo sie ist.
+Nein, und das ist Absicht. In layerling arbeitest du direkt mit den Körpern: Was du siehst, ist, was du hast, und eine Änderung an einem Teil ändert nie heimlich ein anderes. layerling ist kein parametrisches CAD-Programm und möchte auch keins werden. Verknüpfungen zwischen Teilen würden in fast jedem Werkzeug Fragen aufwerfen (Bohrungen in Gruppen, Spiegeln, nur eine Kopie abrunden, Export), layerling vor allem für Einsteiger schwerer machen und wären sehr aufwendig zu bauen und zu pflegen. Um viele Kopien auf einmal zu ändern, wähle sie alle aus: Eine Größe, die du in ihren Einstellungen eintippst, gilt dann für jede, und jede bleibt, wo sie ist.
 
 Mehr dazu: [Mehrere Teile auf einmal ändern](chapter:auswaehlen-und-anordnen#mehrere-teile-auf-einmal-aendern)
 

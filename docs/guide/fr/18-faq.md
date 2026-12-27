@@ -394,7 +394,7 @@ Pour en savoir plus : [Modifier un groupe](chapter:solids-and-holes#modifier-un-
 
 ### Puis-je lier des copies pour qu'en modifier une les modifie toutes ?
 
-Non, et c'est voulu. layerling fonctionne comme Tinkercad : ce que vous voyez est ce que vous avez, et modifier une pièce n'en modifie jamais une autre dans votre dos. layerling n'est pas un logiciel de CAO paramétrique et ne souhaite pas le devenir. Des liens entre pièces soulèveraient des questions dans presque chaque outil (trous dans les groupes, symétrie, arrondi d'une seule copie, export), rendraient layerling plus difficile à utiliser, surtout pour les débutants, et demanderaient énormément de travail à programmer et à maintenir. Pour modifier plusieurs copies d'un coup, sélectionnez-les toutes : une dimension saisie dans leurs réglages s'applique à chacune, et chacune reste à sa place.
+Non, et c'est voulu. Dans layerling, vous travaillez directement avec les corps : ce que vous voyez est ce que vous avez, et modifier une pièce n'en modifie jamais une autre dans votre dos. layerling n'est pas un logiciel de CAO paramétrique et ne souhaite pas le devenir. Des liens entre pièces soulèveraient des questions dans presque chaque outil (trous dans les groupes, symétrie, arrondi d'une seule copie, export), rendraient layerling plus difficile à utiliser, surtout pour les débutants, et demanderaient énormément de travail à programmer et à maintenir. Pour modifier plusieurs copies d'un coup, sélectionnez-les toutes : une dimension saisie dans leurs réglages s'applique à chacune, et chacune reste à sa place.
 
 Pour en savoir plus : [Changer plusieurs pièces à la fois](chapter:select-and-arrange#changer-plusieurs-pieces-a-la-fois)
 

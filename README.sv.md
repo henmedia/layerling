@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Enkel 3D-CAD för 3D-utskrift</h3>
         <p align="right">
-          Lägg ut en form, skär ett hål, runda en kant, skriv ut. Direkt i webbläsaren, utan konto och utan CAD-förkunskaper.
+          CAD du kan se: du bygger direkt med kroppar, utan förkunskaper, och resultatet är ändå exakt. I webbläsaren, utan konto.
         </p>
       </td>
     </tr>
@@ -34,17 +34,27 @@
 
 ## Vem det är till för
 
-Du har en 3D-skrivare och vill ha en del som passar, inte en karriär inom CAD. layerling fungerar som Tinkercad – former på en platta, hål, gruppera, exportera – och fortsätter där Tinkercad slutar: avrundningar, gängor, skisser, urgröpning, delning och exakt CAD-geometri hela vägen in i en STEP-fil.
+Du har en 3D-skrivare och vill ha en del som passar, inte en karriär inom CAD. layerling är lätt att lära sig, även om du aldrig har använt ett CAD-program. Du börjar inte med en platt ritning och en lista med villkor: du ställer kroppar på en platta, sätter ihop dem, skär hål och ser din del växa fram framför dig.
+
+Du börjar sällan från noll: gängor, lock, kapslingsdelar, Gridfinity-lådor, byggklossar och mycket mer finns redan, du ställer bara in dina mått. För allt annat finns skisser, avrundningar och urgröpning. Geometrin förblir exakt, och du kan exportera den som STEP. Det är inte ett komplett CAD-paket: det finns ingen parametrisk tidslinje och inga sammanställningar (assemblies). Så förblir det enkelt.
 
 Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och börja bygga. Dina designer stannar i din egen webbläsare – eller, om du kör en egen kopia, på din egen server.
 
+Du kan också **köra det själv**: installera det som en app (då startar det utan internet), eller kör din egen kopia på Windows, en NAS eller en hemmaserver – se [Komma igång](#komma-igång).
+
 ## Vad du kan göra
 
-- **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
+- **Klart att använda** – över hundra former och verktyg, alla i dina mått:
+  - **Förvaring:** Gridfinity-lådor och bottenplattor, krokar, lådor och muggar för hålskivor med avlånga hål, openGrid, French cleat, verktygsinsatser från ett foto.
+  - **Kapslingar och elektronik:** Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, skruvtorn, snäpplås, lock, hålmönster.
+  - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
+  - **Lek och pyssel:** byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pepparkaksformar och gjutformar.
+  - **Modellbygge:** dörrar, fönster, tak, trappor och tegelmurar.
+  - **Dekoration och skyltar:** vaser, lampskärmar, tavelramar, ytstrukturer, namnskyltar, QR-koder, punktskrift.
+- **Börja med enkla former** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt, lägg en profillist längs den och ändra eller ta bort den senare. Geometrin förblir exakt.
 - **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, smält ihop, adapter, snitt.
 - **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
-- **Färdiga hjälpmedel** – över hundra former och verktyg: Gridfinity-lådor och bottenplattor, Raspberry Pi-kort och urtag för kontakter, fläktar, fjädrar, kulbanor, balkar och spårprofiler, vaser, hålmönster och ytstrukturer, gjutformar, pepparkaksformar, flexifigurer, namnskyltar.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
 - **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF. Spara ett varv av din modell som video eller animerad GIF att visa upp.
 - **Ditt sätt att arbeta** – 28 språk, millimeter eller tum, musknappar som i din slicer, 3D-mus, surfplatta och penna, kommandosökning (Ctrl+K), egna tangenter och eget verktygsfält samt ett enkelt läge för lektioner.
@@ -59,8 +69,6 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 ### Kommer du från Tinkercad?
 
 Du känner igen allt: plattan, solider och hål, gruppera och dela upp grupp, bunta ihop (Ctrl+B), Alt-dra för en kopia, att sätta ner former på ytor som med Cruise – och ett klick i inställningarna får även arbetsytan att se ut som Tinkercad. Det layerling lägger till står uppräknat ovan.
-
-Det är inte ett komplett CAD-paket: det finns ingen parametrisk tidslinje och inga sammanställningar (assemblies). Och du kan **köra det själv**: installera det som en app (då startar det utan internet), eller kör din egen kopia på Windows, en NAS eller en hemmaserver – se [Komma igång](#komma-igång).
 
 ### Videor
 

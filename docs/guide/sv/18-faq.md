@@ -394,7 +394,7 @@ Mer: [Redigera en grupp](chapter:solids-and-holes#redigera-en-grupp)
 
 ### Kan jag länka kopior så att en ändring av en ändrar alla?
 
-Nej, och det är med flit. layerling fungerar som Tinkercad: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
+Nej, och det är med flit. I layerling arbetar du direkt med kropparna: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
 
 Mer: [Ändra flera delar på en gång](chapter:select-and-arrange#aendra-flera-delar-pa-en-gang)
 

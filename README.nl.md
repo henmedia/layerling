@@ -8,7 +8,7 @@
         <h1 align="right">layerling</h1>
         <h3 align="right">Eenvoudige 3D-CAD voor 3D-printen</h3>
         <p align="right">
-          Zet een vorm neer, snijd er een gat in, rond een rand af, print het. In je browser, zonder account en zonder CAD-ervaring.
+          CAD die je ziet: je bouwt direct met lichamen, zonder voorkennis, en het resultaat is toch exact. In je browser, zonder account.
         </p>
       </td>
     </tr>
@@ -34,17 +34,27 @@
 
 ## Voor wie is het
 
-Je hebt een 3D-printer en wilt een onderdeel dat past, geen carrière in CAD. layerling werkt zoals Tinkercad – vormen op een printbed, gaten, groeperen, exporteren – en gaat door waar Tinkercad ophoudt: afrondingen, schroefdraad, schetsen, uithollen, splitsen en exacte CAD-geometrie tot in een STEP-bestand.
+Je hebt een 3D-printer en wilt een onderdeel dat past, geen carrière in CAD. layerling is makkelijk te leren, ook als je nog nooit met een CAD-programma hebt gewerkt. Je begint niet met een platte tekening en een lijst met beperkingen: je zet lichamen op een printbed, voegt ze samen, snijdt er gaten in en ziet je onderdeel voor je ogen ontstaan.
+
+Je begint zelden bij nul: schroefdraad, deksels, behuizingsdelen, Gridfinity-bakken, bouwstenen en nog veel meer staan klaar, je stelt alleen je eigen maten in. Voor al het andere zijn er schetsen, afrondingen en uithollen. De geometrie blijft exact en je kunt haar als STEP exporteren. Het is geen volledig CAD-pakket: er is geen parametrische tijdlijn en er zijn geen assemblies. Zo blijft het makkelijk.
 
 Gratis, geen account, niets te installeren: open **https://layerling.com/** en ga bouwen. Je ontwerpen blijven in je eigen browser – of, als je een eigen kopie draait, op je eigen server.
 
+Je kunt het ook **zelf draaien**: installeer het als app (dan start het ook zonder internet), of host je eigen kopie op Windows, een NAS of een thuisserver – zie [Aan de slag](#aan-de-slag).
+
 ## Wat je kunt doen
 
-- **Bouwen zoals je het kent** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
+- **Klaar voor gebruik** – ruim honderd vormen en gereedschappen, elk in jouw maten:
+  - **Opbergen:** Gridfinity-bakken en grondplaten, haken, bakken en bekers voor gaatjesborden met sleufgaten, openGrid, French cleat, gereedschapsinleg op basis van een foto.
+  - **Behuizingen en elektronica:** Raspberry Pi- en andere borden, openingen voor USB-, HDMI- en netwerkaansluitingen, ventilatoren, schroefpalen, klikhaken, deksels, gatenpatronen.
+  - **Mechanica:** schroefdraad, schroeven en moeren, tandwielen, poelies, veren, scharnieren, kabelrupsen, balken en sleufprofielen.
+  - **Spelen en knutselen:** bouwstenen die passen op de stenen die je al hebt, met figuren, knikkerbanen, flexi-figuren, uitsteekvormen en mallen.
+  - **Modelbouw:** deuren, ramen, daken, trappen en bakstenen muren.
+  - **Decoratie en bordjes:** vazen, lampenkappen, fotolijsten, oppervlaktestructuren, naambordjes, QR-codes, braille.
+- **Beginnen met eenvoudige vormen** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
 - **Randen afwerken** – schuin elke rand af of rond hem af, ook hol, leg er lijstwerk langs en pas de bewerking later aan of haal haar weg. De geometrie blijft exact.
 - **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, samensmelten, adapter, doorsnijding.
 - **Onderdelen die op elkaar passen** – schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken, sluiten of afdichten met een afdichting, scharnieren en kabelrupsen die in één keer worden geprint, tandwielen (waaronder worm- en globoidale wormwielaandrijvingen), GT2-, V-groef- en touwpoelies (optioneel met steunringen of kogellagerzittingen), en een controle van de speling voordat je print.
-- **Kant-en-klare hulpmiddelen** – ruim honderd vormen en gereedschappen: Gridfinity-bakken en grondplaten, Raspberry Pi-borden en uitsparingen voor aansluitingen, ventilatoren, veren, knikkerbanen, balken en sleufprofielen, vazen, gatenpatronen en oppervlaktestructuren, mallen, uitsteekvormen, flexi-figuren, naambordjes.
 - **Goed printen** – meer dan 230 printerplaten, meerdere platen per ontwerp, gemarkeerde overhangen, een printcontrole die dunne wanden en zwevende delen vindt, ondersteuningsribben en kleuren aanbrengen voor meerkleurenprints.
 - **Bestanden erin, bestanden eruit** – importeer STL, OBJ, 3MF, STEP, SVG en DXF en maak van een gedownload mesh een exact lichaam. Exporteer STL, 3MF en OBJ met kleuren, STEP, SVG, DXF en een tekening op ware grootte (1:1) als PDF. Bewaar één omwenteling van je model als video of bewegende GIF om het te laten zien.
 - **Werk op jouw manier** – 28 talen, millimeters of inches, muisknoppen zoals in je slicer, 3D-muis, tablet en pen, opdrachten zoeken (Ctrl+K), eigen toetsen en een eigen lint, en een eenvoudige modus voor in de klas.
@@ -59,8 +69,6 @@ Gratis, geen account, niets te installeren: open **https://layerling.com/** en g
 ### Kom je van Tinkercad?
 
 Je herkent alles: het printbed, solids en gaten, groeperen en degroeperen, bundelen (Ctrl+B), met Alt slepen voor een kopie, vormen neerzetten op vlakken zoals Cruise – en één klik in de instellingen laat het werkgebied er ook uit zien als Tinkercad. Wat layerling toevoegt, staat hierboven.
-
-Het is geen volledig CAD-pakket: er is geen parametrische tijdlijn en er zijn geen assemblies. En je kunt het **zelf draaien**: installeer het als app (dan start het ook zonder internet), of host je eigen kopie op Windows, een NAS of een thuisserver – zie [Aan de slag](#aan-de-slag).
 
 ### Video's
 
