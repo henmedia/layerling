@@ -704,6 +704,29 @@ function axialDistanceToRound(positions: ArrayLike<number>, triangles: readonly 
   return at < min ? min - at : at > max ? at - max : 0;
 }
 
+/** Whether a round face's normals point towards its axis (a bore/hole) rather than away from it (an outer cylinder). */
+function roundFaceInward(positions: ArrayLike<number>, graph: RoundFaceGraph, triangles: readonly number[], axis: RoundFaceAxis) {
+  const { x: dx, y: dy, z: dz } = axis.direction;
+  let radialDot = 0;
+  for (const triangle of triangles) {
+    const o = triangle * 9;
+    const cx = (positions[o] + positions[o + 3] + positions[o + 6]) / 3 - axis.point.x;
+    const cy = (positions[o + 1] + positions[o + 4] + positions[o + 7]) / 3 - axis.point.y;
+    const cz = (positions[o + 2] + positions[o + 5] + positions[o + 8]) / 3 - axis.point.z;
+    const along = cx * dx + cy * dy + cz * dz;
+    const n = triangle * 3;
+    radialDot += graph.areas[triangle] * ((cx - along * dx) * graph.normals[n] + (cy - along * dy) * graph.normals[n + 1] + (cz - along * dz) * graph.normals[n + 2]);
+  }
+  return radialDot < 0;
+}
+
+function coaxialRoundFaces(a: RoundFaceAxis, b: RoundFaceAxis) {
+  const dot = Math.abs(a.direction.x * b.direction.x + a.direction.y * b.direction.y + a.direction.z * b.direction.z);
+  if (dot < 0.999) return false;
+  const tolerance = Math.max(0.05, Math.min(a.radius, b.radius) * 0.05);
+  return distanceToAxis(a, b.point) <= tolerance && distanceToAxis(b, a.point) <= tolerance;
+}
+
 /** How many of the facets nearest a point are tried before giving up. */
 const NEAR_TRIES = 400;
 
@@ -736,18 +759,25 @@ export function roundFaceNear(mesh: { vertices: readonly (readonly number[])[]; 
   const graph = roundFaceGraph(positions);
   const marks: FloodMarks = { mark: new Int32Array(mesh.faces.length), stamp: 0 };
   const flatMiss: { strip: number[] | null } = { strip: null };
-  let fallback: { axis: RoundFaceAxis; axial: number } | null = null;
+  let fallback: { axis: RoundFaceAxis; axial: number; inward: boolean } | null = null;
   for (const { triangle } of distances.slice(0, NEAR_TRIES)) {
     if (tried[triangle]) continue;
     flatMiss.strip = null;
     const round = roundFaceFromGraph(graph, positions, triangle, marks, flatMiss);
     // Only a round face the point belongs to: on its wall, inside it or on its axis, not one across the part. Of several on
-    // one axis (a counterbore) it is the one at the height of the point; past them all, the nearest: the middle of a
-    // countersunk hole at the top lies above the round part of it.
+    // one axis facing the same way (a counterbore or stepped shaft) it is the one at the height of the point; past them all,
+    // the nearest: the middle of a countersunk hole at the top lies above its shaft, and an outer boss wall or unrelated bore
+    // must not take its place.
     if (round && distanceToAxis(round.axis, point) <= round.axis.radius + Math.max(1, round.axis.radius * 0.5)) {
       const axial = axialDistanceToRound(positions, round.triangles, round.axis, point);
-      if (axial <= 1e-3) return round.axis;
-      if (!fallback || axial < fallback.axial) fallback = { axis: round.axis, axial };
+      const inward = roundFaceInward(positions, graph, round.triangles, round.axis);
+      if (!fallback) {
+        if (axial <= 1e-3) return round.axis;
+        fallback = { axis: round.axis, axial, inward };
+      } else if (inward === fallback.inward && coaxialRoundFaces(fallback.axis, round.axis)) {
+        if (axial <= 1e-3) return round.axis;
+        if (axial < fallback.axial) fallback = { axis: round.axis, axial, inward };
+      }
     }
     round?.triangles.forEach((member) => { tried[member] = 1; });
     // A flat face that leads nowhere from any of its triangles: a point on a large one flooded it for each of the 400 tries.
