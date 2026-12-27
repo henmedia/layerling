@@ -25,7 +25,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/ready-to-use.webp" width="800" alt="layerling으로 만든 여섯 가지: Gridfinity 수납함, 뚜껑이 있는 Raspberry Pi 케이스, 나사와 스프링이 있는 기어, 피규어가 있는 조립 블록, 벽돌집, 꽃병 두 개">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="layerling으로 만든 여섯 가지: Gridfinity 수납함, 뚜껑이 있는 Raspberry Pi 케이스, 기어·나사·스프링, 피규어가 있는 조립 블록, 벽돌집, 꽃병 두 개">
 </p>
 
 <p align="center"><em>모두 layerling에서 만들었습니다</em></p>
