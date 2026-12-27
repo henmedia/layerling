@@ -124,6 +124,7 @@ export function stepColors(text: string): StepColors {
   const styledBodies: string[] = [];
   const overridingStyledBodies: string[] = [];
   const products: Array<[number, string]> = [];
+  let placesParts = false;
   // Linear O(N) scan of `#id = body;` statements (skipping single-quoted strings) to avoid quadratic regex backtracking
   // on malformed STEP files with many `#id=` headers and missing semicolons.
   let pos = 0;
@@ -175,6 +176,7 @@ export function stepColors(text: string): StepColors {
     if (/^STYLED_ITEM\s*\(/i.test(body)) styledBodies.push(body);
     else if (/^OVER_RIDING_STYLED_ITEM\s*\(/i.test(body)) overridingStyledBodies.push(body);
     else if (/^PRODUCT\s*\(/i.test(body)) products.push([id, body]);
+    else if (/^NEXT_ASSEMBLY_USAGE_OCCURRENCE\s*\(/i.test(body)) placesParts = true;
   }
 
   const refCache = new Map<number, number[]>();
@@ -199,7 +201,8 @@ export function stepColors(text: string): StepColors {
     if (!body || depth > 8) return undefined;
     // Context-scoped instance styles colour one placement in an assembly (read per instance by XCAF), not the shared
     // prototype body itself: reading them here leaks one instance's colour onto every sibling instance of the same part.
-    if (/^PRESENTATION_STYLE_BY_CONTEXT\s*\(/i.test(body)) {
+    // A file that places no parts has no instances: there it is the body's own colour.
+    if (placesParts && /^PRESENTATION_STYLE_BY_CONTEXT\s*\(/i.test(body)) {
       if (depth === 0) topColorCache.set(id, undefined);
       return undefined;
     }

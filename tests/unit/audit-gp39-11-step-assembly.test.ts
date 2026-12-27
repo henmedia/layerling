@@ -101,7 +101,7 @@ ENDSEC;`;
     expect(dropOcctKernel).toHaveBeenCalledTimes(1);
   });
 
-  it("ignores PRESENTATION_STYLE_BY_CONTEXT as a prototype body colour in stepColors", () => {
+  it("takes a colour bound to a context for the body's own only in a file that places no parts", () => {
     const step = `DATA;
 #1=PRODUCT('SubRoot','SubRoot','',(#2));
 #3=PRODUCT_DEFINITION_FORMATION('','',#1);
@@ -114,6 +114,8 @@ ENDSEC;`;
 #35=PRESENTATION_STYLE_BY_CONTEXT((#40),#99);
 #30=STYLED_ITEM('color',(#35),#9);
 ENDSEC;`;
-    expect(stepColors(step).bodies.size).toBe(0);
+    const placed = step.replace("ENDSEC;", "#50=NEXT_ASSEMBLY_USAGE_OCCURRENCE('1','Red','',#60,#4,$);\nENDSEC;");
+    expect(stepColors(placed).bodies.size).toBe(0);
+    expect(stepColors(step).bodies.get("SubRoot")).toEqual(["#0000ff"]);
   });
 });
