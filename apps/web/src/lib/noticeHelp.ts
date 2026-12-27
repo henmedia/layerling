@@ -13,7 +13,7 @@ const NOTICE_HELP: ReadonlyArray<{ section: GuideSection; keys: readonly Message
   { section: "faqTooLarge", keys: ["error.projectTooLarge", "error.projectPartTooLarge"] },
   { section: "faqOutOfMemory", keys: ["error.outOfMemory"] },
   { section: "faqOpensSlowly", keys: ["notice.projectShapesLoadFailed", "notice.openWithoutHistoryFailed"] },
-  { section: "faqStandsStill", keys: ["edge.errorKernelRestart", "status.edgeKernelReopened", "shell.errorTooSlow"] },
+  { section: "faqStandsStill", keys: ["edge.errorKernelRestart", "status.edgeKernelReopened", "shell.errorTooSlow", "cutOut.errorTooSlow", "deleteFace.errorTooSlow", "edge.errorPrepareTimeout", "edge.errorPreviewTimeout"] },
   { section: "faqCutLimit", keys: ["status.cutTooComplex", "status.holeMayStayLoose"] },
   { section: "faqGroupingFails", keys: ["status.groupCutOpen", "status.groupNotMerged"] },
   {
