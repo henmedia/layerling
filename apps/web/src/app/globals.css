@@ -21093,11 +21093,13 @@ html[data-theme="dark"] .color-recent {
 
 .vase-drawing-window .vz-board {
   min-height: 0;
+  overflow: hidden;
 }
 
+/* No floor: in a low window the board shrinks with it instead of running over the hint and the footer. */
 .vase-drawing-window .vz-board > svg {
   height: 100%;
-  min-height: 220px;
+  min-height: 0;
 }
 
 /* The settings beside the board are the editor's own rows and folding groups (Discussion #3091); their buttons share
@@ -21218,6 +21220,20 @@ html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]:
 
 html[data-theme="dark"] .array-panel > .edge-modifier-footer {
   background: #281e14;
+}
+
+/* The vase window scrolls on a narrow screen: the same for its "Done". */
+.vase-drawing-window > .edge-modifier-footer {
+  background: #fefcfa;
+}
+
+html[data-theme="dark"] .vase-drawing-window > .edge-modifier-footer {
+  background: #281e14;
+}
+
+/* The lines under a panel's title and above its buttons, in the dark themes too. */
+html[data-theme="dark"] :is(.edge-modifier-header, .edge-modifier-footer, .split-panel-header, .split-panel-footer) {
+  border-color: #4a3b2b;
 }
 
 .array-overall-size {
