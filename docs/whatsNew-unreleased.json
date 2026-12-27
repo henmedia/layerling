@@ -211,9 +211,9 @@
       "da": "Låget følger din kasse"
     },
     "body": {
-      "en": "If you make a box with a hinge or latches larger, they now move along and the lid is made again to match, even if the box was not made with Hollow: a cube with a hole or a Gridfinity bin, for example.\n\nIt also works when you change the box in its opened group. The lid is made again as soon as you close the group.",
-      "de": "Ziehst du eine Kiste mit Scharnier oder Verschlüssen größer, wandern diese jetzt mit, und der Deckel wird passend neu gemacht, auch wenn die Kiste nicht mit Aushöhlen entstanden ist, zum Beispiel ein Quader mit Loch oder eine Gridfinity-Box.\n\nDas klappt auch, wenn du die Kiste in ihrer geöffneten Gruppe änderst: Sobald du die Gruppe schließt, wird der Deckel neu gemacht.",
-      "da": "Gør du en kasse med hængsel eller låse større, flytter de nu med, og låget laves om, så det passer, også når kassen ikke er lavet med Udhul, for eksempel en terning med et hul eller en Gridfinity-kasse.\n\nDet virker også, når du ændrer kassen i dens åbnede gruppe: låget laves om, så snart du lukker gruppen."
+      "en": "If you make a box with a hinge or latches larger, they now move along and the lid is made again to match, even if the box was not made with Hollow: a cube with a hole or a Gridfinity bin, for example.\n\nIt also works when you change the box in its opened group. The lid is made again as soon as you close the group.\n\nIf you grouped a handle or a hole for a cable with a hollowed box, it now stays when the lid is made again.",
+      "de": "Ziehst du eine Kiste mit Scharnier oder Verschlüssen größer, wandern diese jetzt mit, und der Deckel wird passend neu gemacht, auch wenn die Kiste nicht mit Aushöhlen entstanden ist, zum Beispiel ein Quader mit Loch oder eine Gridfinity-Box.\n\nDas klappt auch, wenn du die Kiste in ihrer geöffneten Gruppe änderst: Sobald du die Gruppe schließt, wird der Deckel neu gemacht.\n\nHast du einen Griff oder ein Kabelloch mit einer ausgehöhlten Kiste gruppiert, bleibt beides jetzt erhalten, wenn der Deckel neu gemacht wird.",
+      "da": "Gør du en kasse med hængsel eller låse større, flytter de nu med, og låget laves om, så det passer, også når kassen ikke er lavet med Udhul, for eksempel en terning med et hul eller en Gridfinity-kasse.\n\nDet virker også, når du ændrer kassen i dens åbnede gruppe: låget laves om, så snart du lukker gruppen.\n\nHar du grupperet et håndtag eller et kabelhul med en udhulet kasse, bliver det nu, når låget laves om."
     },
     "guide": {
       "section": "lid"

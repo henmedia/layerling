@@ -16,9 +16,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Draw the vase: settings like the editor's (Discussion #3091, tomzehner1; PR #3099 by @marcus040473):** The settings beside the drawing are now the editor's own rows, with a slider under each number, in groups that fold. A point's radius, height and angle have sliders too. The body form is drawn left of the axis, as in a sketch you revolve; vases drawn before stay as they are.
 
+- **A handle or a hole of your own stays when the lid is made again (found while fixing Discussion #3087):** A box made with **Hollow** that had a lid lost whatever else was in its group - a handle, a foot, a hole for a cable - as soon as the group was resized, the box was hollowed anew or its lid was changed, even with a plain lid. Now it stays in the group. After a resize it keeps its size and its distance to the wall, floor or rim it stands at; what reaches from wall to wall still does. The group keeps its color and its **Multicolor** setting.
+
 - **Arabic (PR #3094, @sevagjb):** The release-note cards of 1.209.0 to 1.215.0 in Arabic, with 66 corrected interface lines, the guide sentences that were missing and the QR code picture taken again.
 
-- **The lid follows every box it was made for (Discussion #3087, dave57000):** A box with a hinged lid and a latch was made higher, but the latch's pin and the hinge stayed too low, and the lid no longer closed. Only boxes hollowed with **Hollow** had their lid made again after a resize. Now a box made of a cube and a hole and a Gridfinity bin do too, wherever the lid put parts on the box: hinge, latches, magnets, a gasket's groove and so on. A cube with a hole still stretches as a whole, floor and walls with it, and a Gridfinity bin takes whole units, as before. The same goes for a box you change in its opened group: when you close the group, the lid and its parts are made again for it, in the same step. If only its color or name changed, if you moved a hinge or latch by hand, or if something of your own is in the group, nothing is made again.
+- **The lid follows every box it was made for (Discussion #3087, dave57000):** A box with a hinged lid and a latch was made higher, but the latch's pin and the hinge stayed too low, and the lid no longer closed. Only boxes hollowed with **Hollow** had their lid made again after a resize. Now a box made of a cube and a hole and a Gridfinity bin do too, wherever the lid put parts on the box: hinge, latches, magnets, a gasket's groove and so on. A cube with a hole still stretches as a whole, floor and walls with it, and a Gridfinity bin takes whole units, as before. The same goes for a box you change in its opened group: when you close the group, the lid and its parts are made again for it, in the same step. If only its color or name changed, if you moved a hinge or latch by hand, or if something of your own is in the group of a box that was not hollowed, nothing is made again.
 
 - **Cutting large imported meshes: the message raises the limit itself (Discussion #3090, lshantz):** A hole in an imported mesh of more than 250,000 triangles stopped at a message that read as if this were a fixed limit of the browser. It is only the default of **Cut imported meshes up to** in the settings. The message now has a button that raises the limit far enough for this mesh, up to 5 million triangles, and after Group it groups again right away. It stays until you close it, puts its buttons below the text, and **Read more** leads to a new question in the FAQ. When the limit stopped another tool, the button only raises it and asks you to repeat the step.
 
@@ -147,6 +149,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **Undo after a size drag back to the start:** Dragging a size handle and returning to where it began no longer leaves an empty undo step on a slope.
 
 - **CAD kernel occt-wasm 5.29.0 (from 5.28.0):** Bodies, edge numbers and STEP files stay as they were. All the licence texts its source note names now lie beside it.
+
+- **Sketch: a picture moves along with the lines:** A picture selected together with lines or points now moves with them when you drag the selection, use the arrow keys or type its position, and Ctrl+D repeats that move. Before, it stayed behind. A locked picture stays where it is.
+
+- **Sketch: Alt and a drag copies a picture:** Alt and a drag on a picture now drags off a copy, as with lines, and Ctrl+D continues the row. Before, it moved the picture.
 
 ## 1.215.0
 

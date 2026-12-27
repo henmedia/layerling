@@ -75,7 +75,7 @@ describe("audit gp20-07: lid group creation and remake preserve rotationPivot an
     expect(source).toContain("lidGroupWithBoxMetadata");
     const remadeAt = source.indexOf("const withLidsRemade = useCallback");
     expect(remadeAt).toBeGreaterThan(-1);
-    const remadeSlice = source.slice(remadeAt, remadeAt + 6500);
+    const remadeSlice = source.slice(remadeAt, source.indexOf("const withPartsRemade = useCallback", remadeAt));
     expect(remadeSlice).toContain("old.rotationPivot");
     expect(remadeSlice).toContain("carryPreservedShapeMetadata(old");
   });

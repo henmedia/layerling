@@ -1,4 +1,4 @@
-import type { SketchProfile } from "@/types/layerling";
+import type { SketchImage, SketchPoint, SketchProfile } from "@/types/layerling";
 
 export type SketchSelection =
   | { kind: "point"; id: string }
@@ -169,6 +169,34 @@ export function sketchSelectionMovePointIds(profile: Pick<SketchProfile, "segmen
     });
   }
   return [...ids];
+}
+
+/** Where a moved picture lies now. */
+export type SketchImagePlace = Pick<SketchImage, "id" | "x" | "z">;
+
+/**
+ * The pictures that move when the selection moves: those selected together with points or lines go the same way, or the
+ * drawing would leave the picture it was traced from. A locked picture stays. A picture selected alone moves by itself.
+ */
+export function sketchSelectionMoveImages(profile: Pick<SketchProfile, "images">, selected: SketchSelection): SketchImage[] {
+  if (selected?.kind !== "multiple" || !selected.imageIds?.length) return [];
+  const ids = new Set(selected.imageIds);
+  return (profile.images ?? []).filter((image) => !image.locked && ids.has(image.id));
+}
+
+/** The sketch with its moved points and pictures, in one change; of a picture only the place is taken over. */
+export function withMovedSketchParts(profile: SketchProfile, points: readonly SketchPoint[], images?: readonly SketchImagePlace[]): SketchProfile {
+  const pointById = new Map(points.map((point) => [point.id, point]));
+  const next = { ...profile, points: profile.points.map((point) => pointById.get(point.id) ?? point) };
+  if (!images?.length) return next;
+  const placeById = new Map(images.map((image) => [image.id, image]));
+  return {
+    ...next,
+    images: (profile.images ?? []).map((image) => {
+      const place = placeById.get(image.id);
+      return place ? { ...image, x: place.x, z: place.z } : image;
+    }),
+  };
 }
 
 /**
