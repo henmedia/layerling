@@ -140,9 +140,11 @@ export function mirrorSketchSelection(
       ...(onAxis(segment.endId) ? [{ pointId: segment.endId, slot: "handleIn" as HandleSlot }] : []),
     ]);
     const handleOf = (entry: { pointId: string; slot: HandleSlot }) => copiedById.get(entry.pointId)?.[entry.slot];
-    // Reverse open-line copies always (#3115) so a one-sided stroke set before or after mirroring makes the two halves exact mirror images.
-    // Leave segments that lie completely on the axis alone (they are their own mirror image and are deduplicated below).
-    const reverseOpen = pieceHasOpenEnd(piece) && piece.some((segment) => !onAxis(segment.startId) || !onAxis(segment.endId));
+    // An open piece of a stroked sketch is laid the other way round, so a one-sided stroke stays the mirror image
+    // (#3115). Without a stroke only straight pieces are: turning a curve swaps the handles of its points.
+    // A piece that lies completely on the axis is its own mirror image and stays as it is.
+    const reverseOpen = (Boolean(profile.stroke) || piece.every((segment) => (segment.kind ?? "line") === "line"))
+      && pieceHasOpenEnd(piece) && piece.some((segment) => !onAxis(segment.startId) || !onAxis(segment.endId));
     if (!reverseOpen && atAxis.every((entry) => { const handle = handleOf(entry); return !handle || distanceToAxis(axis, handle) <= ON_AXIS; })) return;
     const wanted = new Map<string, { pointId: string; slot: HandleSlot; handle: Vec | undefined }>();
     const fits = atAxis.every((entry) => {
