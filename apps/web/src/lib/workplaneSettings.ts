@@ -103,7 +103,7 @@ import {
   TURNING_KNOB_MIN_FLUTES,
   TURNING_KNOB_MIN_LOBES,
   TURNING_KNOB_MIN_TIP_RADIUS,
-} from "@/lib/turningKnob";
+} from "@/lib/turningKnobSettings";
 import { isEggParts, MAX_EGG_BASE, MAX_EGG_BEAD, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST } from "@/lib/eggPlan";
 import type { CustomSnapGrid, CustomSnapGridSize, FlushFacesMode, GridSize, HistoryRetentionLimit, HoleColorMode, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings, MouseScheme } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";

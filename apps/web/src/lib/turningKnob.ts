@@ -3,8 +3,8 @@ import type { CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/ca
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { roundToothArcs } from "@/lib/gearGeometry";
 import { MIN_KNURL_PITCH, maxRoundKnurlDepth, roundKnurlWave } from "@/lib/knurlGeometry";
-import { NUT_POCKET_ROOM, NUT_POCKET_SIZE_ORDER, nutPocketMeasures, type NutPocketSize } from "@/lib/nutPocketSizes";
-import { metricClearanceHoleDiameter, SCREW_HOLE_SIZE_ORDER, type MetricScrewHoleSize } from "@/lib/screwHoleSizes";
+import { nutPocketMeasures } from "@/lib/nutPocketSizes";
+import { metricClearanceHoleDiameter, type MetricScrewHoleSize } from "@/lib/screwHoleSizes";
 import {
   DEFAULT_BORE_TEETH,
   MAX_BORE_CLEARANCE,
@@ -20,8 +20,57 @@ import {
   type ShaftBore,
   type ShaftBoreFields,
 } from "@/lib/shaftBore";
-import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES } from "@/lib/threadInsert";
+import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES } from "@/lib/threadInsert";
+import {
+  DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH,
+  DEFAULT_TURNING_KNOB_ARM_WIDTH,
+  DEFAULT_TURNING_KNOB_CHAMFER,
+  DEFAULT_TURNING_KNOB_COLLAR_DIAMETER,
+  DEFAULT_TURNING_KNOB_COLLAR_HEIGHT,
+  DEFAULT_TURNING_KNOB_DIAMETER,
+  DEFAULT_TURNING_KNOB_FLUTES,
+  DEFAULT_TURNING_KNOB_FLUTE_DEPTH,
+  DEFAULT_TURNING_KNOB_HEIGHT,
+  DEFAULT_TURNING_KNOB_HOLE_DEPTH,
+  DEFAULT_TURNING_KNOB_HOLE_DIAMETER,
+  DEFAULT_TURNING_KNOB_HUB_DIAMETER,
+  DEFAULT_TURNING_KNOB_LOBES,
+  DEFAULT_TURNING_KNOB_NOTCH_DEPTH,
+  DEFAULT_TURNING_KNOB_POCKET_ROOM,
+  DEFAULT_TURNING_KNOB_POINTER_LENGTH,
+  DEFAULT_TURNING_KNOB_TIP_RADIUS,
+  DEFAULT_TURNING_KNOB_WING_LENGTH,
+  TURNING_KNOB_COLLAR_LEDGE,
+  TURNING_KNOB_INSERT_EXTRA_DEPTH,
+  TURNING_KNOB_MAX_DIAMETER,
+  TURNING_KNOB_MAX_FLUTES,
+  TURNING_KNOB_MAX_HEIGHT,
+  TURNING_KNOB_MAX_LOBES,
+  TURNING_KNOB_MAX_POCKET_ROOM,
+  TURNING_KNOB_MIN_FLOOR,
+  TURNING_KNOB_MIN_FLUTES,
+  TURNING_KNOB_MIN_FLUTE_DEPTH,
+  TURNING_KNOB_MIN_GRIP_HEIGHT,
+  TURNING_KNOB_MIN_LOBES,
+  TURNING_KNOB_MIN_STAR_NECK,
+  TURNING_KNOB_MIN_STAR_NOTCH_RADIUS,
+  TURNING_KNOB_MIN_STAR_TIP_GAP,
+  TURNING_KNOB_MIN_TIP_RADIUS,
+  TURNING_KNOB_MIN_WALL,
+  TURNING_KNOB_OPENING_RING,
+  normalizeTurningKnobCenter,
+  normalizeTurningKnobGrip,
+  normalizeTurningKnobHexSize,
+  normalizeTurningKnobInsertSize,
+  normalizeTurningKnobPocketSide,
+  type TurningKnobCenter,
+  type TurningKnobGrip,
+  type TurningKnobHexSize,
+  type TurningKnobPocketSide,
+} from "@/lib/turningKnobSettings";
 import type { WorkplaneShape } from "@/types/layerling";
+
+export * from "@/lib/turningKnobSettings";
 
 /*
  * Turning knob (Discussion #3116): a grip without a printed thread that takes a bought hex bolt head or nut,
@@ -54,65 +103,6 @@ import type { WorkplaneShape } from "@/types/layerling";
  *   Outer grip and collar measures scale with the box and pass through `turningKnobPlan`, keeping all minimum
  *   walls and floors intact.
  */
-
-export type TurningKnobGrip = "star" | "wing" | "pointer" | "fluted";
-export type TurningKnobCenter = "hex" | "insert" | "shaft" | "round" | "none";
-export type TurningKnobPocketSide = "grip" | "collar";
-
-export type TurningKnobMetricHexSize = "M3" | "M3.5" | "M4" | "M5" | "M6" | "M8" | "M10" | "M12" | "M14" | "M16" | "M20";
-
-/** Metric hex sizes M3..M20 present in both `nutPocketSizes.ts` and `screwHoleSizes.ts`. */
-const HEX_SIZE_SET = new Set<string>(SCREW_HOLE_SIZE_ORDER);
-export const TURNING_KNOB_METRIC_HEX_SIZES: readonly TurningKnobMetricHexSize[] = NUT_POCKET_SIZE_ORDER.filter((size): size is TurningKnobMetricHexSize => {
-  if (!HEX_SIZE_SET.has(size)) return false;
-  const num = Number(size.slice(1));
-  return Number.isFinite(num) && num >= 3 && num <= 20;
-});
-
-export type TurningKnobHexSize = TurningKnobMetricHexSize | "custom";
-
-export const TURNING_KNOB_MIN_WALL = 1.2;
-export const TURNING_KNOB_MIN_FLOOR = 0.8;
-export const TURNING_KNOB_COLLAR_LEDGE = 0.3;
-export const TURNING_KNOB_OPENING_RING = 0.4;
-export const TURNING_KNOB_MIN_STAR_NOTCH_RADIUS = 0.5;
-export const TURNING_KNOB_MIN_STAR_TIP_GAP = 0.5;
-export const TURNING_KNOB_MIN_STAR_NECK = 2;
-export const TURNING_KNOB_MIN_TIP_RADIUS = 0.5;
-export const TURNING_KNOB_MIN_LOBES = 3;
-export const TURNING_KNOB_MAX_LOBES = 12;
-export const TURNING_KNOB_MIN_FLUTES = 12;
-export const TURNING_KNOB_MAX_FLUTES = 60;
-export const TURNING_KNOB_MIN_FLUTE_DEPTH = 0.2;
-export const TURNING_KNOB_MIN_GRIP_HEIGHT = 4;
-export const TURNING_KNOB_MAX_HEIGHT = 200;
-export const TURNING_KNOB_MAX_DIAMETER = 300;
-export const TURNING_KNOB_MAX_POCKET_ROOM = 1.5;
-export const TURNING_KNOB_INSERT_EXTRA_DEPTH = 1;
-
-export const DEFAULT_TURNING_KNOB_GRIP: TurningKnobGrip = "star";
-export const DEFAULT_TURNING_KNOB_DIAMETER = 40;
-export const DEFAULT_TURNING_KNOB_LOBES = 6;
-export const DEFAULT_TURNING_KNOB_NOTCH_DEPTH = 4;
-export const DEFAULT_TURNING_KNOB_TIP_RADIUS = 4.5;
-export const DEFAULT_TURNING_KNOB_WING_LENGTH = 48;
-export const DEFAULT_TURNING_KNOB_POINTER_LENGTH = 36;
-export const DEFAULT_TURNING_KNOB_HUB_DIAMETER = 24;
-export const DEFAULT_TURNING_KNOB_ARM_WIDTH = 12;
-export const DEFAULT_TURNING_KNOB_ARM_TIP_WIDTH = 7;
-export const DEFAULT_TURNING_KNOB_FLUTES = 24;
-export const DEFAULT_TURNING_KNOB_FLUTE_DEPTH = 1;
-export const DEFAULT_TURNING_KNOB_HEIGHT = 15;
-export const DEFAULT_TURNING_KNOB_COLLAR_HEIGHT = 3;
-export const DEFAULT_TURNING_KNOB_COLLAR_DIAMETER = 20;
-export const DEFAULT_TURNING_KNOB_CHAMFER = 1;
-export const DEFAULT_TURNING_KNOB_CENTER: TurningKnobCenter = "hex";
-export const DEFAULT_TURNING_KNOB_HEX_SIZE: TurningKnobHexSize = "M6";
-export const DEFAULT_TURNING_KNOB_POCKET_SIDE: TurningKnobPocketSide = "grip";
-export const DEFAULT_TURNING_KNOB_POCKET_ROOM = NUT_POCKET_ROOM;
-export const DEFAULT_TURNING_KNOB_INSERT_SIZE = THREAD_INSERT_DEFAULT;
-export const DEFAULT_TURNING_KNOB_HOLE_DIAMETER = 6;
-export const DEFAULT_TURNING_KNOB_HOLE_DEPTH = 0;
 
 export type TurningKnobFields = ShaftBoreFields & {
   height?: number;
@@ -305,34 +295,6 @@ const ceil4 = (value: number) => Math.ceil(value * 10000 - 1e-9) / 10000;
 const floor4 = (value: number) => Math.floor(value * 10000 + 1e-9) / 10000;
 const finite = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-export function normalizeTurningKnobGrip(value: unknown): TurningKnobGrip {
-  return value === "wing" || value === "pointer" || value === "fluted" ? value : "star";
-}
-
-export function normalizeTurningKnobCenter(value: unknown): TurningKnobCenter {
-  return value === "insert" || value === "shaft" || value === "round" || value === "none" ? value : "hex";
-}
-
-export function normalizeTurningKnobPocketSide(value: unknown): TurningKnobPocketSide {
-  return value === "collar" ? "collar" : "grip";
-}
-
-export function isTurningKnobHexSize(value: unknown): value is TurningKnobHexSize {
-  return value === "custom" || (typeof value === "string" && (TURNING_KNOB_METRIC_HEX_SIZES as readonly string[]).includes(value));
-}
-
-export function normalizeTurningKnobHexSize(value: unknown): TurningKnobHexSize {
-  return isTurningKnobHexSize(value) ? value : DEFAULT_TURNING_KNOB_HEX_SIZE;
-}
-
-export function isTurningKnobInsertSize(value: unknown): boolean {
-  return value === CUSTOM_THREAD_INSERT || (typeof value === "string" && THREAD_INSERT_SIZES.some((s) => s.name === value));
-}
-
-export function normalizeTurningKnobInsertSize(value: unknown): string {
-  return isTurningKnobInsertSize(value) ? (value as string) : DEFAULT_TURNING_KNOB_INSERT_SIZE;
-}
 
 /**
  * Minimum gap between neighbouring convex lobe arcs and narrowest neck width of a lobe
