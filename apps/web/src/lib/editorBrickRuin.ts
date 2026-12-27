@@ -45,6 +45,15 @@ export function punchSelectionStillMatches(selectedIds: readonly string[], punch
   return ruin && selectedIds.length === 1 && (selectedIds[0] === punchId || selectedIds[0] === targetId);
 }
 
+/** Whether the open Ruin panel's two bodies still form a valid house-and-cover pair (e.g. after Undo or an inspector edit). */
+export function ruinTargetsStillValid(shapes: readonly WorkplaneShape[], punchId: string, targetId: string): boolean {
+  const punch = shapes.find((shape) => shape.id === punchId);
+  const target = shapes.find((shape) => shape.id === targetId);
+  if (!punch || !target) return false;
+  const pair = ruinPair([target, punch]);
+  return pair?.house.id === targetId && pair.shape.id === punchId;
+}
+
 /** A brick as looseBricksBundle laid it, a box or its outline pulled out of the wall, wherever it stands now. */
 function brickOf(part: WorkplaneShape): RuinBrick {
   const turn = quaternionForShape(part);
@@ -91,9 +100,9 @@ export function openedRuinHouse(house: WorkplaneShape): RuinHouse {
 }
 
 /** What of the house goes where `shape` covers it; throws where nothing does, or nothing would be left. */
-export async function ruinResult({ wall, bricks }: RuinHouse, shape: WorkplaneShape, settings: RuinSettings): Promise<RuinResult> {
-  const [body, cover] = await wholeOnThePage(async () => [await surfaceTextureInputAsync(wall), await surfaceTextureInputAsync({ ...shape, hole: false })]);
-  const result = await ruinedBricksOffThread(body, bricks.map(brickOf), cover, settings);
+export async function ruinResult({ wall, bricks }: RuinHouse, shape: WorkplaneShape, settings: RuinSettings, signal?: AbortSignal): Promise<RuinResult> {
+  const [body, cover] = await wholeOnThePage(async () => [await surfaceTextureInputAsync(wall), await surfaceTextureInputAsync({ ...shape, hole: false })], signal);
+  const result = await ruinedBricksOffThread(body, bricks.map(brickOf), cover, settings, signal);
   if (result.problem) throw new Error(result.problem === "miss" ? RUIN_MISS_MESSAGE : RUIN_NOTHING_LEFT_MESSAGE);
   return result;
 }

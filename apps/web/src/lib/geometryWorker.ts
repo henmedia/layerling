@@ -179,8 +179,8 @@ function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promi
  * For a tool that builds on the page, waiting in between, what it stores or writes: whole, or the kernel's error. Nothing
  * in `make` may call this or a task of the worker: once a kernel broke, those wait until this one is done.
  */
-export function wholeOnThePage<T>(make: () => Promise<T>): Promise<T> {
-  return runFallback(make);
+export function wholeOnThePage<T>(make: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  return runFallback(make, signal);
 }
 
 /** Stops the worker, and forgets what it kept. */
@@ -551,11 +551,11 @@ export function looseBricksOffThread(positions: Float64Array, settings: SurfaceT
 }
 
 /** ruinedBricks (lib/brickRuin.ts) off the page, without the message about calculating: the panel says so itself. */
-export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], shape: Float64Array, settings: RuinSettings): Promise<RuinResult> {
+export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], shape: Float64Array, settings: RuinSettings, signal?: AbortSignal): Promise<RuinResult> {
   const onPage = async () => ruinedBricks(await getManifoldRuntime(), body, bricks, shape, settings);
   return runGeometryTask<RuinResult>("brickRuin", { body, bricks, shape, settings }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
-  }, undefined, true);
+  }, signal, true, undefined, false, true);
 }
 
 /**
