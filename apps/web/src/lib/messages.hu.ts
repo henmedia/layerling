@@ -1725,6 +1725,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Ez mutatja, hol",
   "ruin.help": "Az alakzaton belüli téglák leesnek, és azok is, amelyek elveszítik az alátámasztásukat. Mozgasd az alakzatot egy másik rész bontásához; a végén megmarad.",
   "ruin.ragged": "Csipkés szél",
+  "ruin.rough": "Törött téglák",
+  "ruin.roughHint": "0: a téglák épek maradnak, a fal lépcsőzetesen törik. Magasabban: a szél menti téglák kettétörnek, és a fal egyenetlenül törik.",
   "ruin.another": "Másik törés",
   "ruin.anotherHint": "Ugyanaz az alakzat és beállítás, más téglákkal a szélen",
   "ruin.wall": "A fal is törjön",

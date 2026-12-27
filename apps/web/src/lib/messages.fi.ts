@@ -1719,6 +1719,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Näyttää kohdan",
   "ruin.help": "Muodon sisällä olevat tiilet putoavat, samoin ne, jotka menettävät tukensa. Siirrä muotoa rikkoaksesi toisen kohdan; se jää paikalleen.",
   "ruin.ragged": "Rosoinen reuna",
+  "ruin.rough": "Katkenneet tiilet",
+  "ruin.roughHint": "0: tiilet pysyvät ehjinä ja seinä murtuu portaittain. Suurempi: reunan tiilet katkeavat kahtia ja seinä murtuu epätasaisesti.",
   "ruin.another": "Toinen murtuma",
   "ruin.anotherHint": "Sama muoto ja asetukset, reunalla eri tiilet",
   "ruin.wall": "Riko myös seinä",

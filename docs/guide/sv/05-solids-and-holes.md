@@ -117,6 +117,7 @@ För att skära konturen av en kropp rakt genom en annan markerar du först stan
 
 Stenarna innanför formen faller. Det gör även stenar som förlorar det mesta av det de vilar på, och allt som hänger löst. Muren bakom bryts längs fogarna, i trappsteg, som riktigt murverk. {{ui:ruin.ragged}} ställer in hur ojämn kanten är, och med {{ui:ruin.another}} faller andra stenar längs kanten.
 
+- {{ui:ruin.rough}} gör kanten mindre prydlig: vid 0 förblir stenarna hela och muren bryts i trappsteg, högre upp bryts stenar längs kanten itu och muren smulas ojämnt. Det är en exakt kropp i båda fallen.
 - Utan {{ui:ruin.wall}} faller bara stenarna av, för en gammal mur som har tappat en del av sin framsida.
 - Formen ligger kvar. Flytta den och använd den igen, eller ta bort den.
 - Muren förblir en exakt kropp: avrundning fungerar fortfarande och den följer med i en STEP-export med varje sten som är kvar.

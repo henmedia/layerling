@@ -1801,6 +1801,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Indica dove",
   "ruin.help": "Cadono i mattoni dentro la forma e quelli che perdono l'appoggio. Sposta la forma per rompere un altro punto; alla fine resta dov'è.",
   "ruin.ragged": "Bordo irregolare",
+  "ruin.rough": "Mattoni spezzati",
+  "ruin.roughHint": "0: i mattoni restano interi e il muro si rompe a gradini. Più alto: i mattoni lungo il bordo si spezzano in due e il muro si rompe in modo irregolare.",
   "ruin.another": "Un'altra rottura",
   "ruin.anotherHint": "Stessa forma e stesse impostazioni, con altri mattoni lungo il bordo",
   "ruin.wall": "Rompi anche il muro",

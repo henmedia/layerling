@@ -1687,6 +1687,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "指示位置",
   "ruin.help": "形狀內的磚會掉落，失去支撐的磚也會掉落。移動形狀可以拆另一處；完成後形狀保留。",
   "ruin.ragged": "參差邊緣",
+  "ruin.rough": "斷磚",
+  "ruin.roughHint": "0：磚保持完整，牆呈階梯狀斷開。調高後，邊緣的磚會斷成兩半，牆斷得參差不齊。",
   "ruin.another": "換一種破口",
   "ruin.anotherHint": "形狀和設定不變，邊緣換成掉落別的磚",
   "ruin.wall": "連牆一起拆",

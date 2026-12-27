@@ -117,6 +117,7 @@ Bir gövdenin dış hattını diğerinin içinden düz olarak kesmek için önce
 
 Şeklin içindeki tuğlalar düşer. Dayanağının çoğunu yitiren tuğlalar ve boşta kalan her şey de düşer. Arkadaki duvar, gerçek tuğla örgüsü gibi derzler boyunca basamak basamak kırılır. {{ui:ruin.ragged}} kenarın ne kadar pürüzlü olacağını belirler, {{ui:ruin.another}} ise kenar boyunca başka tuğlaları düşürür.
 
+- {{ui:ruin.rough}} kenarı daha dağınık yapar: 0 değerinde tuğlalar bütün kalır ve duvar basamak basamak kırılır, değer yükseldikçe kenardaki tuğlalar ikiye bölünür ve duvar düzensiz ufalanır. Her iki durumda da kesin gövde olarak kalır.
 - {{ui:ruin.wall}} kapalıyken yalnızca tuğlalar dökülür; yüzünün bir kısmını yitirmiş eski bir duvar için uygundur.
 - İşiniz bitince şekil kalır. Taşıyıp yeniden kullanın ya da silin.
 - Duvar kesin gövde olarak kalır: kenarları hâlâ yuvarlatılabilir ve STEP dışa aktarımında kalan her tuğlayla yer alır.

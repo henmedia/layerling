@@ -1453,6 +1453,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "ruin.shape": "Kaže, kje",
   "ruin.help": "Opeke znotraj oblike padejo, prav tako tiste, ki izgubijo oporo. Premakni obliko, da podreš drug del; na koncu ostane.",
   "ruin.ragged": "Nazobčan rob",
+  "ruin.rough": "Prelomljene opeke",
+  "ruin.roughHint": "0: opeke ostanejo cele in zid se zlomi stopničasto. Višje: opeke ob robu se prelomijo na pol in zid se zlomi neenakomerno.",
   "ruin.another": "Drugačen zlom",
   "ruin.anotherHint": "Ista oblika in nastavitve, z drugimi opekami ob robu",
   "ruin.wall": "Podri tudi zid",

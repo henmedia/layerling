@@ -1721,6 +1721,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Montre où",
   "ruin.help": "Les briques à l'intérieur de la forme tombent, ainsi que celles qui perdent leur appui. Déplacez la forme pour casser un autre endroit ; elle reste en place ensuite.",
   "ruin.ragged": "Bord irrégulier",
+  "ruin.rough": "Briques cassées",
+  "ruin.roughHint": "0 : les briques restent entières et le mur casse en escalier. Plus haut : des briques du bord cassent en deux et le mur casse de façon irrégulière.",
   "ruin.another": "Autre cassure",
   "ruin.anotherHint": "La même forme et les mêmes réglages, avec d'autres briques au bord",
   "ruin.wall": "Casser aussi le mur",

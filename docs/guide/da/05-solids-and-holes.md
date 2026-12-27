@@ -119,6 +119,7 @@ For at skære omridset af et legeme lige gennem et andet vælger du først stemp
 
 Stenene inden i formen falder. Det gør sten, der mister det meste af det, de ligger på, også, og alt, der hænger løst. Muren bagved brækker langs fugerne, i trin, som rigtigt murværk. {{ui:ruin.ragged}} bestemmer, hvor ujævn kanten er, og med {{ui:ruin.another}} falder der andre sten langs kanten.
 
+- {{ui:ruin.rough}} gør kanten mindre pæn: ved 0 forbliver stenene hele, og muren brækker i trin, højere oppe knækker sten langs kanten over, og muren smuldrer ujævnt. Det er et nøjagtigt legeme i begge tilfælde.
 - Uden {{ui:ruin.wall}} falder kun stenene af, til en gammel mur, der har mistet noget af sin forside.
 - Formen bliver stående. Flyt den og brug den igen, eller slet den.
 - Muren forbliver et nøjagtigt legeme: man kan stadig runde kanter, og den kommer med i en STEP-eksport med hver sten, der er tilbage.

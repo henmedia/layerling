@@ -1687,6 +1687,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "指示位置",
   "ruin.help": "形状内的砖会掉落，失去支撑的砖也会掉落。移动形状可以拆另一处；完成后形状保留。",
   "ruin.ragged": "参差边缘",
+  "ruin.rough": "断砖",
+  "ruin.roughHint": "0：砖保持完整，墙呈阶梯状断开。调高后，边缘的砖会断成两半，墙断得参差不齐。",
   "ruin.another": "换一种破口",
   "ruin.anotherHint": "形状和设置不变，边缘换成掉落别的砖",
   "ruin.wall": "连墙一起拆",

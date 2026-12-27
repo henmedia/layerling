@@ -1803,6 +1803,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Visar var",
   "ruin.help": "Stenarna innanför formen faller, och även de som förlorar det de vilade på. Flytta formen för att bryta ett annat ställe; den ligger kvar efteråt.",
   "ruin.ragged": "Ojämn kant",
+  "ruin.rough": "Brutna stenar",
+  "ruin.roughHint": "0: stenarna förblir hela och muren bryts i trappsteg. Högre: stenar längs kanten bryts itu, och muren bryts ojämnt.",
   "ruin.another": "Ett annat brott",
   "ruin.anotherHint": "Samma form och inställningar, med andra stenar längs kanten",
   "ruin.wall": "Bryt även muren",

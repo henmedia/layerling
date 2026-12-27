@@ -1730,6 +1730,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "ruin.shape": "Zeigt wo",
   "ruin.help": "Die Ziegel innerhalb der Form fallen, und auch die, die ihre Auflage verlieren. Verschiebe die Form, um eine andere Stelle aufzubrechen; sie bleibt danach stehen.",
   "ruin.ragged": "Ausgefranster Rand",
+  "ruin.rough": "Zerbrochene Ziegel",
+  "ruin.roughHint": "0: die Ziegel bleiben ganz und die Mauer bricht in Stufen. Höher: Ziegel am Rand brechen entzwei, und die Mauer bricht unregelmäßig.",
   "ruin.another": "Anderer Bruch",
   "ruin.anotherHint": "Dieselbe Form und Einstellungen, mit anderen Ziegeln am Rand",
   "ruin.wall": "Mauer mit aufbrechen",

@@ -117,6 +117,7 @@ Untuk memotong garis luar satu jasad terus menembusi jasad lain, pilih penebuk t
 
 Bata di dalam bentuk akan jatuh. Begitu juga bata yang hilang sebahagian besar alasnya, dan apa sahaja yang tergantung. Dinding di belakang pecah mengikut sambungan, bertingkat, seperti kerja bata sebenar. {{ui:ruin.ragged}} menetapkan sekasar mana tepinya, dan {{ui:ruin.another}} membuatkan bata lain jatuh di sepanjangnya.
 
+- {{ui:ruin.rough}} menjadikan tepinya kurang kemas: pada 0 bata kekal utuh dan dinding pecah bertingkat, lebih tinggi pula bata di sepanjang tepi patah dua dan dinding runtuh tidak sekata. Ia tetap jasad tepat dalam kedua-dua keadaan.
 - Tanpa {{ui:ruin.wall}} hanya bata yang tertanggal, sesuai untuk dinding lama yang sudah hilang sebahagian mukanya.
 - Bentuk itu kekal selepas selesai. Gerakkan dan gunakannya lagi, atau padamkannya.
 - Dinding kekal sebagai jasad tepat: filet masih boleh dibuat padanya, dan eksport STEP mengandungi setiap bata yang tinggal.

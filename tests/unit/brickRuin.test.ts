@@ -3,6 +3,7 @@ import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import { normalizeRuinSettings, ruinedBricks, type RuinSettings } from "@/lib/brickRuin";
 import { hasLooseBricks, openedRuinHouse, punchSelectionStillMatches, RUIN_MISS_MESSAGE, RUIN_NOTHING_LEFT_MESSAGE, RUIN_PLASTER_MESSAGE, ruinPair } from "@/lib/editorBrickRuin";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { measureThinWalls } from "@/lib/printCheck";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { normalizeSurfaceTexture } from "@/lib/surfaceTexture";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
@@ -38,7 +39,7 @@ const brickSolid = ({ size, outline, u, v, n, center }: LooseBrick) =>
 function ruin(body: Manifold, shape: Manifold, settings: Partial<RuinSettings> = {}) {
   const soup = soupOf(body);
   const { bricks } = looseBricks(runtime, soup, normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, spacing: 9, brickHeight: 4, brickJoint: 0.8, depth: 1 }));
-  const result = ruinedBricks(runtime, soup, bricks, soupOf(shape), normalizeRuinSettings(settings));
+  const result = ruinedBricks(runtime, soup, bricks.map((brick) => ({ ...brick, body: brick.outline ? soupOf(brickSolid(brick)) : undefined })), soupOf(shape), normalizeRuinSettings(settings));
   const left = result.body ? solidOf(result.body) : body;
   const stay = bricks.filter((_, i) => !result.gone.includes(i));
   return { ...result, bricks, stay, left, whole: () => runtime.Manifold.union([left, ...stay.map((brick) => brickSolid(brick).scale(1.0001))]) };
@@ -86,6 +87,46 @@ describe("a brick wall broken into a ruin", () => {
     expect(left.intersect(block(-30, 0, -20, 60, 40, 10)).volume()).toBeCloseTo(60 * 40 * 10, 0);
   });
 
+  it.each([[0.3, 1], [1, 1], [1, 2]])("breaks bricks along a rough edge in two and hangs together, %f rough (break %i)", (rough, seed) => {
+    const shape = ball(22, 30, 42, 20);
+    const steps = ruin(house(), shape, { seed }), { broken, gone, left, bricks } = ruin(house(), shape, { seed, rough });
+    expect(broken.length).toBeGreaterThan(2);
+    // What fell in steps falls here too, and more of the wall.
+    expect(gone).toEqual(expect.arrayContaining(steps.gone));
+    expect(left.volume()).toBeLessThan(steps.left.volume());
+    expect(left.decompose()).toHaveLength(1);
+    const pieces = new Map(broken.map(({ brick, body }) => [brick, solidOf(body)]));
+    for (const [brick, piece] of pieces) {
+      expect(gone).not.toContain(brick);
+      const whole = brickSolid(bricks[brick]);
+      expect(piece.volume()).toBeGreaterThan(0.25 * whole.volume());
+      expect(piece.subtract(whole).volume()).toBeLessThan(0.01);
+    }
+    const standing = bricks.flatMap((brick, i) => (gone.includes(i) ? [] : [(pieces.get(i) ?? brickSolid(brick)).scale(1.0001)]));
+    expect(runtime.Manifold.union([left, ...standing]).decompose()).toHaveLength(1);
+  });
+
+  /** The house with a gable at both ends and a door, whose walls cut bricks to their slope. */
+  const gabled = () => runtime.Manifold.extrude(new runtime.CrossSection([[[-20, 0], [20, 0], [20, 28], [0, 44], [-20, 28]]], "NonZero"), 60).translate([0, 0, -30])
+    .subtract(block(-17, 2, -27, 34, 60, 54)).subtract(block(-5, 2, 26, 10, 18, 5));
+  it.each([[0, 4], [0.4, 1], [0.4, 2], [1, 1], [1, 2], [1, 3]])("leaves nothing too thin to print, and what it breaks of a cut brick keeps its slope, %f rough (break %i)", (rough, seed) => {
+    const thinPlaces = (solid: Manifold) => {
+      const { vertProperties, triVerts } = solid.getMesh();
+      return measureThinWalls(vertProperties, triVerts, 0.8).places;
+    };
+    // The tip of a gable has thin bricks before anything breaks.
+    const before = ruin(gabled(), ball(5, 200, 0, 0));
+    const known = thinPlaces(runtime.Manifold.union([before.left, ...before.bricks.map(brickSolid)]));
+    for (const shape of [ball(15, 0, 42, 30), ball(11, 6, 22, 30), ball(20, 20, 30, 28)]) {
+      const { broken, left, bricks, gone } = ruin(gabled(), shape, { seed, rough });
+      const pieces = new Map(broken.map(({ brick, body }) => [brick, solidOf(body)]));
+      for (const [brick, piece] of pieces) expect(piece.subtract(brickSolid(bricks[brick])).volume()).toBeLessThan(0.02);
+      const whole = runtime.Manifold.union([left, ...bricks.flatMap((brick, i) => (gone.includes(i) ? [] : [pieces.get(i) ?? brickSolid(brick)]))]);
+      const made = thinPlaces(whole).filter(({ box }) => !known.some((old) => [0, 1, 2].every((axis) => box.min[axis] < old.box.max[axis] + 0.1 && box.max[axis] > old.box.min[axis] - 0.1)));
+      expect(made.map(({ thinnestMm, point, box }) => ({ thinnestMm, point, box }))).toEqual([]);
+    }
+  });
+
   it("takes only the bricks off without the wall", () => {
     const { gone, cuts, body } = ruin(house(), ball(22, 30, 42, 20), { wall: false });
     expect(gone.length).toBeGreaterThan(10);
@@ -106,9 +147,9 @@ describe("a brick wall broken into a ruin", () => {
   });
 
   it("keeps its settings within their bounds", () => {
-    expect(normalizeRuinSettings(null)).toEqual({ ragged: 0.5, seed: 1, wall: true });
-    expect(normalizeRuinSettings({ ragged: 7, seed: 2.6, wall: false })).toEqual({ ragged: 1, seed: 3, wall: false });
-    expect(normalizeRuinSettings({ ragged: Number.NaN, seed: "4", wall: "no" })).toEqual({ ragged: 0.5, seed: 1, wall: true });
+    expect(normalizeRuinSettings(null)).toEqual({ ragged: 0.5, seed: 1, wall: true, rough: 0 });
+    expect(normalizeRuinSettings({ ragged: 7, seed: 2.6, wall: false, rough: -2 })).toEqual({ ragged: 1, seed: 3, wall: false, rough: 0 });
+    expect(normalizeRuinSettings({ ragged: Number.NaN, seed: "4", wall: "no" })).toEqual({ ragged: 0.5, seed: 1, wall: true, rough: 0 });
   });
 });
 

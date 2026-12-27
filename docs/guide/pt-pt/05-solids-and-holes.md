@@ -117,6 +117,7 @@ Para cortar o contorno de um corpo a direito através de outro, seleciona primei
 
 Os tijolos dentro da forma caem. Os que perdem a maior parte do apoio também, bem como tudo o que ficar solto. A parede por trás parte-se pelas juntas, em degraus, como alvenaria a sério. {{ui:ruin.ragged}} define a irregularidade da aresta, e com {{ui:ruin.another}} caem outros tijolos ao longo dela.
 
+- {{ui:ruin.rough}} torna a aresta menos arrumada: em 0 os tijolos ficam inteiros e a parede parte-se em degraus; mais acima, tijolos na aresta partem-se ao meio e a parede desfaz-se de forma desigual. Continua a ser um sólido exato nos dois casos.
 - Sem {{ui:ruin.wall}} só caem os tijolos, para uma parede antiga que perdeu parte da face.
 - A forma mantém-se. Move-a e usa-a de novo, ou elimina-a.
 - A parede continua a ser um sólido exato: o arredondamento continua a funcionar e entra numa exportação STEP com cada tijolo que ficou.

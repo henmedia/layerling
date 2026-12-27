@@ -1811,6 +1811,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Indica dónde",
   "ruin.help": "Caen los ladrillos que quedan dentro de la forma y los que pierden su apoyo. Mueve la forma para romper otra parte; al terminar se queda.",
   "ruin.ragged": "Borde irregular",
+  "ruin.rough": "Ladrillos partidos",
+  "ruin.roughHint": "0: los ladrillos quedan enteros y el muro se rompe en escalones. Más alto: los ladrillos del borde se parten en dos y el muro se rompe de forma irregular.",
   "ruin.another": "Otra rotura",
   "ruin.anotherHint": "La misma forma y los mismos ajustes, con otros ladrillos en el borde",
   "ruin.wall": "Romper también el muro",

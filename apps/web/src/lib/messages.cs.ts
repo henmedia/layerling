@@ -1998,6 +1998,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "ruin.shape": "Ukazuje kde",
   "ruin.help": "Cihly uvnitř tvaru spadnou, a také ty, které přijdou o to, na čem ležely. Posunutím tvaru zboříte jinou část; po dokončení tvar zůstane.",
   "ruin.ragged": "Zubatý okraj",
+  "ruin.rough": "Rozlomené cihly",
+  "ruin.roughHint": "0: cihly zůstanou celé a zeď se láme do schodů. Výše: cihly podél okraje se lámou napůl a zeď se láme nerovnoměrně.",
   "ruin.another": "Jiné zboření",
   "ruin.anotherHint": "Stejný tvar i nastavení, jen s jinými cihlami podél okraje",
   "ruin.wall": "Zbořit i zeď",
