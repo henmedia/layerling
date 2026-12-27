@@ -725,15 +725,23 @@ function revision_for(array $stat): string
     return dechex($stat['size']) . '-' . dechex((int) round($stat['mtime'] * 1000000));
 }
 
-/** Stat of a plain file - symbolic links and directories are refused. */
-function regular_file_stat(string $path): ?array
+/**
+ * Classifies one directory entry with a single lstat() in the common case:
+ * - ['kind' => 'dir'] for an own (non-link, non-junction) directory,
+ * - ['kind' => 'file', 'stat' => ['size' => ..., 'mtime' => ...]] for a regular file (never a symlink),
+ * - null for links, junctions, special files, or missing entries.
+ */
+function classify_store_entry(string $path): ?array
 {
     clearstatcache(true, $path);
     $stat = @lstat($path);
     if ($stat !== false) {
         $type = $stat['mode'] & 0170000;
         if ($type === 0100000) {
-            return ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']];
+            return ['kind' => 'file', 'stat' => ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']]];
+        }
+        if ($type === 0040000) {
+            return ['kind' => 'dir'];
         }
         // On Windows, non-link reparse points (OneDrive placeholders, deduplicated files) report file type 0 in lstat().
         if ($type !== 0) {
@@ -742,18 +750,22 @@ function regular_file_stat(string $path): ?array
     } elseif (DIRECTORY_SEPARATOR === '/') {
         return null;
     }
-    if (is_link($path)) {
-        return null;
-    }
-    clearstatcache(true, $path);
-    if (!is_file($path)) {
-        return null;
-    }
     $resolved = @stat($path);
     if ($resolved === false || ($resolved['mode'] & 0170000) !== 0100000) {
         return null;
     }
-    return ['size' => (int) $resolved['size'], 'mtime' => (int) $resolved['mtime']];
+    clearstatcache(true, $path);
+    if (is_link($path)) {
+        return null;
+    }
+    return ['kind' => 'file', 'stat' => ['size' => (int) $resolved['size'], 'mtime' => (int) $resolved['mtime']]];
+}
+
+/** Stat of a plain file - symbolic links and directories are refused. */
+function regular_file_stat(string $path): ?array
+{
+    $info = classify_store_entry($path);
+    return $info !== null && $info['kind'] === 'file' ? $info['stat'] : null;
 }
 
 /** Whether anything already occupies `$path` on disk, including a directory or a broken symbolic link. */
@@ -982,12 +994,26 @@ function with_description(array $record, string $description): array
  */
 function thumbnail_index(string $folder, ?string $onlyFor = null): array
 {
-    $index = ['png' => [], 'txt' => []];
+    $dir = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
+    $entries = @scandir($dir);
+    if ($entries === false) {
+        // An execute-only .thumbnails folder cannot be listed, yet exact names inside it can still be read.
+        clearstatcache(true, $dir);
+        $unreadable = is_dir($dir);
+        return ['png' => [], 'txt' => [], 'exact' => [], 'exactLower' => [], 'empty' => !$unreadable, 'unreadable' => $unreadable];
+    }
+    $index = ['png' => [], 'txt' => [], 'exact' => [], 'exactLower' => [], 'empty' => true, 'unreadable' => false];
     $prefix = $onlyFor === null ? '' : $onlyFor . '.';
-    foreach (@scandir($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY) ?: [] as $name) {
+    foreach ($entries as $name) {
+        if ($name === '.' || $name === '..') {
+            continue;
+        }
+        $index['empty'] = false;
         if ($prefix !== '' && strncmp($name, $prefix, strlen($prefix)) !== 0) {
             continue;
         }
+        $index['exact'][$name] = true;
+        $index['exactLower'][strtolower($name)] = true;
         if (preg_match('/^(.*)[.]([0-9a-f]{1,13})-([0-9a-f]{1,13})[.](png|txt)$/s', $name, $match) === 1) {
             $index[$match[4]][$match[1]][] = ['name' => $name, 'sizeHex' => $match[2], 'timeMicros' => (int) hexdec($match[3])];
         }
@@ -1029,10 +1055,29 @@ function thumbnails_of(string $folder, string $fileName, ?array &$listings = nul
  */
 function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$listings = null, string $extension = 'png'): ?string
 {
+    $revision = revision_for($stat);
+    $exactName = $fileName . '.' . $revision . '.' . $extension;
     $exact = $extension === 'png'
-        ? thumbnail_path($folder, $fileName, revision_for($stat))
-        : description_path($folder, $fileName, revision_for($stat));
-    if (regular_file_stat($exact) !== null) {
+        ? thumbnail_path($folder, $fileName, $revision)
+        : description_path($folder, $fileName, $revision);
+    if ($listings !== null) {
+        if (!isset($listings[$folder])) {
+            $listings[$folder] = thumbnail_index($folder);
+        }
+        $listing = $listings[$folder];
+        if ($listing['empty']) {
+            return null;
+        }
+        // Avoid per-design stat() calls for missing thumbnails/descriptions during folder listings and searches,
+        // while keeping regular_file_stat() on hits (for link checks), unreadable picture dirs, and macOS NFD/NFC lookups.
+        $mayExistExact = $listing['unreadable']
+            || isset($listing['exact'][$exactName])
+            || isset($listing['exactLower'][strtolower($exactName)])
+            || (PHP_OS_FAMILY === 'Darwin' && preg_match('/[^\x00-\x7F]/', $exactName) === 1);
+        if ($mayExistExact && regular_file_stat($exact) !== null) {
+            return $exact;
+        }
+    } elseif (regular_file_stat($exact) !== null) {
         return $exact;
     }
     $sizeHex = dechex($stat['size']);
@@ -1042,6 +1087,9 @@ function find_thumbnail(string $folder, string $fileName, array $stat, ?array &$
         if ($picture['sizeHex'] === $sizeHex) {
             $candidates[] = $picture;
         }
+    }
+    if ($candidates === []) {
+        return null;
     }
     usort($candidates, static fn(array $a, array $b): int => abs($a['timeMicros'] - $fileMicros) <=> abs($b['timeMicros'] - $fileMicros));
     foreach ($candidates as $candidate) {
@@ -1676,15 +1724,12 @@ function folder_contents_count(string $folder): array
         if ($entry[0] === '.' || is_store_lock_name($entry)) {
             continue;
         }
-        $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_link($full)) {
+        $info = classify_store_entry($folder . DIRECTORY_SEPARATOR . $entry);
+        if ($info === null) {
             continue;
         }
-        if (is_dir($full)) {
-            $folders += is_own_folder($full) ? 1 : 0;
-            continue;
-        }
-        if (!is_file($full)) {
+        if ($info['kind'] === 'dir') {
+            $folders += 1;
             continue;
         }
         if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
@@ -1799,7 +1844,11 @@ function search_store(string $root, string $term): void
                 return;
             }
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_dir($full) && is_own_folder($full)) {
+            $info = classify_store_entry($full);
+            if ($info === null) {
+                continue;
+            }
+            if ($info['kind'] === 'dir') {
                 if ($contains($entry)) {
                     $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_contents_count($full);
                 }
@@ -1810,10 +1859,7 @@ function search_store(string $root, string $term): void
                 continue;
             }
             $name = preg_replace('/\.(lyl|skf)$/iD', '', $entry);
-            $stat = regular_file_stat($full);
-            if ($stat === null) {
-                continue;
-            }
+            $stat = $info['stat'];
             // The description counts like the name, so words written into it work as tags (Discussion #2278).
             $description = read_description($folder, $entry, $stat, $thumbnailListings);
             if (!$contains($name) && ($description === '' || !$contains($description))) {
@@ -1866,21 +1912,19 @@ function store_designs(string $root): array
         $subfolders = [];
         foreach ($entries as $entry) {
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_link($full)) {
+            $info = classify_store_entry($full);
+            if ($info === null) {
                 continue;
             }
-            if (is_dir($full)) {
-                if (!is_own_folder($full)) {
-                    continue;
-                }
+            if ($info['kind'] === 'dir') {
                 if ($depth === 0 && $entry === 'Custom shapes') {
                     continue;
                 }
                 $subfolders[] = $entry;
                 continue;
             }
-            if (preg_match('/\.(lyl|skf)$/iD', $entry) && is_file($full)) {
-                $designs[] = ['folder' => $folder, 'entry' => $entry];
+            if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
+                $designs[] = ['folder' => $folder, 'entry' => $entry, 'stat' => $info['stat']];
             }
         }
         if ($depth > 0 && $subfolders === [] && count($designs) === $designsBefore) {
@@ -1902,11 +1946,7 @@ function handle_all_designs(string $root): void
     $store = store_designs($root);
     $projects = [];
     $thumbnailListings = [];
-    foreach ($store['designs'] as ['folder' => $folder, 'entry' => $entry]) {
-        $stat = regular_file_stat($folder . DIRECTORY_SEPARATOR . $entry);
-        if ($stat === null) {
-            continue;
-        }
+    foreach ($store['designs'] as ['folder' => $folder, 'entry' => $entry, 'stat' => $stat]) {
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
         $projects[] = project_record($entry, $stat, $hasThumbnail, folder_key($root, $folder));
     }
@@ -1938,17 +1978,18 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_dir($full) && is_own_folder($full)) {
+        $info = classify_store_entry($full);
+        if ($info === null) {
+            continue;
+        }
+        if ($info['kind'] === 'dir') {
             $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
         if (!preg_match('/\.(lyl|skf)$/iD', $entry)) {
             continue;
         }
-        $stat = regular_file_stat($full);
-        if ($stat === null) {
-            continue;
-        }
+        $stat = $info['stat'];
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
         $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, $shownPath), read_description($folder, $entry, $stat, $thumbnailListings));
     }
