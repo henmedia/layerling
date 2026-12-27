@@ -2209,7 +2209,8 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     select("profile", t("pictureFrame.profile"), PICTURE_FRAME_PROFILES),
     range("profileWidth", t("pictureFrame.profileWidth")),
     range("profileHeight", t("pictureFrame.profileHeight"), dims.heightRaised || dims.faceWidened ? t("pictureFrame.raisedHint") : undefined),
-    range("relief", t("pictureFrame.relief"), t("pictureFrame.reliefHint")),
+    // A flat face has no depth to set.
+    ...(settings.profile !== "flat" ? [range("relief", t("pictureFrame.relief"), t("pictureFrame.reliefHint"))] : []),
     range("edgeBreak", t("pictureFrame.edgeBreak")),
     select("edge", t("pictureFrame.edge"), PICTURE_FRAME_EDGES),
     ...(settings.edge !== "plain" ? [range("edgeAmplitude", t("pictureFrame.edgeAmplitude")), range("edgePitch", t("pictureFrame.edgePitch"))] : []),
@@ -6842,7 +6843,8 @@ function getShapePropertiesWithAppLimits(
         },
       },
       { id: "latchWidth", label: t("lid.latchWidth"), value: plan.measures.width, min: MIN_LATCH_WIDTH, max: MAX_LATCH_WIDTH, typedMax: MAX_LATCH_WIDTH, step: 0.5, onChange: (value) => update({ latchWidth: value }) },
-      { id: "latchGrip", label: t("lid.latchGrip"), value: plan.measures.grip, min: MIN_LATCH_GRIP, max: MAX_LATCH_GRIP, step: 0.05, onChange: (value) => update({ latchGrip: value }) },
+      // The grip is the clip's own: pins by themselves are the same with any.
+      ...(plan.part === "pins" ? [] : [{ id: "latchGrip", label: t("lid.latchGrip"), value: plan.measures.grip, min: MIN_LATCH_GRIP, max: MAX_LATCH_GRIP, step: 0.05, onChange: (value: number) => update({ latchGrip: value }) }]),
       {
         id: "latchSpacing",
         label: t("prop.latchSpacing"),
