@@ -33,7 +33,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
-- **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
+- **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 바운딩 박스가 아니라 자체 기하학적 중심에 맞추며, {{ui:editor.tool.centerOnWorkplane}} 도구와 {{ui:shape.wedge}}는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle"을 검색하면 두 도형을 모두 찾을 수 있고, "roof"를 검색하면 다각형을 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
 
@@ -508,7 +508,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 {{ui:library.section.bricksAdapter}}: 나만의 도형을 블록에 맞추는 세 가지 부품입니다. {{ui:brick.type.studHoles}}, {{ui:brick.type.undersideHole}}: 잘라 내는 부품입니다. 도형의 평평한 밑면과 같은 높이에 놓고 함께 그룹으로 묶으세요. {{ui:brick.type.studHoles}}: 돌기마다 구멍을 하나씩 내며, 비스듬한 벽 사이를 포함해 평평한 밑면이면 어디에나 맞습니다. {{ui:brick.type.undersideHole}}: 플레이트의 빈 공간 전체를 한 번에 잘라 내고 튜브는 남깁니다. 깊이는 {{ui:brick.plates}} 설정으로 정합니다. {{ui:brick.type.looseStuds}}: 평평한 윗면에 씁니다. 위에 놓고 함께 그룹으로 묶으면 그곳에 블록을 끼울 수 있습니다. {{ui:brick.play}} 설정은 세 가지 모두에 적용됩니다.
 
-{{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다.
+{{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다. {{ui:brick.type.figure}}은 돌기 두 개 위에 서는 한 덩어리의 작은 사람입니다. {{ui:brick.plates}}로 어린이나 어른이 되고, 코가 있는 쪽이 앞입니다.
 이미 가지고 있는 블록의 스터드에 맞습니다.
 
 - {{ui:brick.type}}은 부품의 종류를 바꿉니다. 플레이트, 블록, 타일, 베이스판은 모두 {{ui:brick.type.block}}이며, 높이, 돌기, 아랫면만 다릅니다.

@@ -4811,6 +4811,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "Krumtap",
   "brick.type.gutter": "Tagrende",
   "brick.type.steps": "Trappetrin",
+  "brick.type.figure": "Figur",
+  "brick.figureNote": "Står på to knopper. Print den stående, uden støtte.",
   "brick.warning.axleHoleTooSmall": "Akselhuller sidder, hvor fire knopper mødes, og kræver mindst 2 × 2 knopper; denne har ingen.",
   "library.section.bricksAdapter": "Klodser: til dine egne former",
   "brick.type.studHoles": "Huller til knopper",

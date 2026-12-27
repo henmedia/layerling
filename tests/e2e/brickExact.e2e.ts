@@ -13,9 +13,9 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { shellSolid } from "@/lib/cadShell";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
-import { BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickIsAdapter, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_FIGURE_MAX_PLATES, BRICK_FIGURE_MIN_PLATES, BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickIsAdapter, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
 import { brickManifold } from "@/lib/brickGeometry";
-import { brickPieceCount, BRICK_EXACT_MAX_PIECES } from "@/lib/brickSolid";
+import { brickPieceCount, BRICK_EXACT_MAX_PIECES, brickSolid } from "@/lib/brickSolid";
 
 /*
  * Building bricks are exact bodies (Stefan's rule of 18.12.2026: every library shape is). Each library entry and the
@@ -153,6 +153,35 @@ describe("exact bodies of building bricks", () => {
     }
   }, 60_000);
 
+  it("builds a figure of every height as its mesh, the nose to the front, its holes open below (Discussion #3085)", () => {
+    for (let brickPlates = BRICK_FIGURE_MIN_PLATES; brickPlates <= BRICK_FIGURE_MAX_PLATES; brickPlates += 1) {
+      const shape = brick({ brickType: "figure", brickPlates });
+      const mark = cad.checkpoint();
+      try {
+        const solid = brickSolid(cad, shape);
+        const mesh = meshForShape(shape);
+        const name = `${brickPlates} plates`;
+        expect(cad.isSolid(solid) || cad.getSubShapes(solid, "solid").length === 1, name).toBe(true);
+        const volume = meshMetrics(mesh).vol;
+        expect(Math.abs(cad.getVolume(solid) - volume) / volume, name).toBeLessThan(0.01);
+        // The nose reaches further to the front (+z) at the height of the head than the ball does to the back, in both bodies.
+        const head = brickPlates * 3.2 - 3.6;
+        const reach = mesh.vertices.filter(([, y]) => Math.abs(y - head) < 1).map(([, , z]) => z);
+        expect(Math.max(...reach), name).toBeGreaterThan(-Math.min(...reach) + 0.2);
+        const material = (x: number, y: number, z: number) =>
+          cad.getVolume(cad.common(solid, cad.makeBoxFromCorners({ x: x - 0.05, y: y - 0.05, z: z - 0.05 }, { x: x + 0.05, y: y + 0.05, z: z + 0.05 }))) > 1e-6;
+        expect(material(0, head - 0.2, 3.75), `${name}, nose`).toBe(true);
+        expect(material(0, head - 0.2, -3.75), `${name}, back of the head`).toBe(false);
+        for (const x of [-4, 4]) {
+          expect(material(x, 1, 0), `${name}, stud hole`).toBe(false);
+          expect(material(x, 2.5, 0), `${name}, over the stud hole`).toBe(true);
+        }
+      } finally {
+        cad.releaseSince(mark);
+      }
+    }
+  }, 60_000);
+
   it("leaves a 48 × 48 baseplate to its mesh, and builds a 32 × 32 one in a few seconds", () => {
     expect(cadModifierEnclosureForShape(brick({ brickLength: 48, brickWidth: 48, brickPlates: 1, brickHollow: false }))).toBeNull();
     const mark = cad.checkpoint();
@@ -188,6 +217,7 @@ describe("exact bodies of building bricks", () => {
     ["stud holes 2 × 2", { brickType: "studHoles", brickLength: 2, brickWidth: 2 }],
     ["underside hollow 3 × 2", { brickType: "undersideHole", brickLength: 3, brickWidth: 2, brickPlates: 1 }],
     ["loose studs 2 × 2", { brickType: "looseStuds", brickLength: 2, brickWidth: 2 }],
+    ["figure", { brickType: "figure", brickPlates: 10 }],
   ];
 
   it.each(STEP_CASES)("goes into a STEP file, as a part and as a hole (%s)", async (_name, fields) => {

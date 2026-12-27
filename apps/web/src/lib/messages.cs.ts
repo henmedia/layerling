@@ -4485,6 +4485,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "brick.type.crank": "Klika",
   "brick.type.gutter": "Okap",
   "brick.type.steps": "Schody",
+  "brick.type.figure": "Postavička",
+  "brick.figureNote": "Stojí na dvou výstupcích. Tiskněte ji nastojato, bez podpor.",
   "brick.warning.axleHoleTooSmall": "Otvory pro osy jsou tam, kde se setkávají čtyři výstupky, a potřebují aspoň 2 × 2 výstupky; tahle kostka žádné nemá.",
   "library.section.bricksAdapter": "Kostky: pro vlastní tvary",
   "brick.type.studHoles": "Otvory pro výstupky",

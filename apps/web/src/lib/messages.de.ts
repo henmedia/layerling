@@ -4230,6 +4230,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "brick.type.crank": "Kurbel",
   "brick.type.gutter": "Dachrinne",
   "brick.type.steps": "Treppenstufen",
+  "brick.type.figure": "Figur",
+  "brick.figureNote": "Steht auf zwei Noppen. Stehend drucken, ohne Stützen.",
   "brick.warning.axleHoleTooSmall": "Achslöcher sitzen dort, wo sich vier Noppen treffen, und brauchen mindestens 2 × 2 Noppen; dieser hat keine.",
   "library.section.bricksAdapter": "Bausteine: für eigene Formen",
   "brick.type.studHoles": "Noppenlöcher",

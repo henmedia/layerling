@@ -4303,6 +4303,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "Vev",
   "brick.type.gutter": "Takränna",
   "brick.type.steps": "Trappsteg",
+  "brick.type.figure": "Figur",
+  "brick.figureNote": "Står på två knoppar. Skriv ut den stående, utan stöd.",
   "brick.warning.axleHoleTooSmall": "Axelhål sitter där fyra knoppar möts och kräver minst 2 × 2 knoppar; den här har inga.",
   "library.section.bricksAdapter": "Klossar: för dina egna former",
   "brick.type.studHoles": "Hål för knoppar",

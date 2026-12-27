@@ -4214,6 +4214,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "Krank",
   "brick.type.gutter": "Oluk",
   "brick.type.steps": "Basamaklar",
+  "brick.type.figure": "Figür",
+  "brick.figureNote": "İki çıkıntının üzerinde durur. Ayakta, desteksiz basılır.",
   "brick.warning.axleHoleTooSmall": "Aks delikleri dört çıkıntının buluştuğu yerdedir, bu yüzden en az 2 × 2 çıkıntı gerekir; bunda hiç yok.",
   "library.section.bricksAdapter": "Bloklar: kendi şekilleriniz için",
   "brick.type.studHoles": "Çıkıntı delikleri",

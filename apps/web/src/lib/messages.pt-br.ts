@@ -4220,6 +4220,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "brick.type.crank": "Manivela",
   "brick.type.gutter": "Calha",
   "brick.type.steps": "Degraus",
+  "brick.type.figure": "Boneco",
+  "brick.figureNote": "Fica em pé sobre dois pinos. Imprima em pé, sem suportes.",
   "brick.warning.axleHoleTooSmall": "Os furos para eixos ficam onde quatro pinos se encontram, então precisam de pelo menos 2 × 2 pinos; esta peça não tem nenhum.",
   "library.section.bricksAdapter": "Blocos: para suas próprias formas",
   "brick.type.studHoles": "Furos para pinos",
