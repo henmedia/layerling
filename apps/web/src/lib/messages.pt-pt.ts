@@ -1719,6 +1719,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Indica onde",
   "ruin.help": "Os tijolos dentro da forma caem, assim como os que perdem o apoio. Move a forma para partir outra zona; no fim ela mantém-se.",
   "ruin.ragged": "Aresta irregular",
+  "ruin.rough": "Tijolos partidos",
+  "ruin.roughHint": "0: os tijolos ficam inteiros e a parede parte-se em degraus. Mais alto: tijolos na aresta partem-se ao meio e a parede parte-se de forma desigual.",
   "ruin.another": "Outra quebra",
   "ruin.anotherHint": "A mesma forma e as mesmas definições, com outros tijolos na aresta",
   "ruin.wall": "Partir também a parede",

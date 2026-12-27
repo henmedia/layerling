@@ -117,6 +117,7 @@ Met {{ui:editor.tool.ruin}} laat je een deel van een bakstenen muur instorten. E
 
 De stenen binnen de vorm vallen. Stenen die het meeste kwijtraken van waar ze op liggen vallen ook, net als alles wat los komt te hangen. De muur erachter breekt langs de voegen, trapsgewijs, zoals echt metselwerk. {{ui:ruin.ragged}} bepaalt hoe grillig de rand is en met {{ui:ruin.another}} vallen er andere stenen langs de rand.
 
+- Met {{ui:ruin.rough}} wordt de rand minder netjes: op 0 blijven de stenen heel en breekt de muur trapsgewijs, hoger breken stenen langs de rand in tweeën en brokkelt de muur ongelijk af. Het blijft hoe dan ook een exact lichaam.
 - Zonder {{ui:ruin.wall}} gaan alleen de stenen eraf, voor een oude muur die een stuk van zijn buitenkant kwijt is.
 - De vorm blijft staan. Verschuif hem en gebruik hem nog eens, of verwijder hem.
 - De muur blijft een exact lichaam: afrondingen werken er nog op en hij komt met elke overgebleven steen in een STEP-export.

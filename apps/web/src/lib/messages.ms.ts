@@ -1719,6 +1719,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Menunjukkan tempat",
   "ruin.help": "Bata di dalam bentuk akan jatuh, begitu juga bata yang hilang alasnya. Gerakkan bentuk untuk meruntuhkan bahagian lain; bentuk itu kekal selepas selesai.",
   "ruin.ragged": "Tepi tidak rata",
+  "ruin.rough": "Bata patah",
+  "ruin.roughHint": "0: bata kekal utuh dan dinding pecah bertingkat. Lebih tinggi: bata di sepanjang tepi patah dua, dan dinding pecah tidak sekata.",
   "ruin.another": "Pecahan lain",
   "ruin.anotherHint": "Bentuk dan tetapan yang sama, dengan bata lain di sepanjang tepi",
   "ruin.wall": "Pecahkan dinding juga",

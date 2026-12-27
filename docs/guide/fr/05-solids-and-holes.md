@@ -117,6 +117,7 @@ Pour découper le contour d'un corps tout droit à travers un autre, sélectionn
 
 Les briques à l'intérieur de la forme tombent. Celles qui perdent l'essentiel de leur appui tombent aussi, comme tout ce qui ne tient plus à rien. Le mur derrière casse le long des joints, en escalier, comme une vraie maçonnerie. {{ui:ruin.ragged}} règle l'irrégularité du bord, et {{ui:ruin.another}} fait tomber d'autres briques le long de celui-ci.
 
+- {{ui:ruin.rough}} rend le bord moins net : à 0, les briques restent entières et le mur casse en escalier ; plus haut, des briques du bord cassent en deux et le mur s'effrite de façon irrégulière. Il reste un corps exact dans les deux cas.
 - Sans {{ui:ruin.wall}}, seules les briques tombent, pour un vieux mur qui a perdu une partie de son parement.
 - La forme reste ensuite. Déplacez-la pour la réutiliser, ou supprimez-la.
 - Le mur reste un corps exact : les congés fonctionnent toujours et il figure dans un export STEP avec chaque brique restante.

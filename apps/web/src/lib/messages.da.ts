@@ -714,6 +714,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Viser hvor",
   "ruin.help": "Stenene inden i formen falder, og det gør de sten, der mister det, de lå på, også. Flyt formen for at bryde et andet sted; den bliver stående bagefter.",
   "ruin.ragged": "Ujævn kant",
+  "ruin.rough": "Knækkede sten",
+  "ruin.roughHint": "0: stenene forbliver hele, og muren brækker i trin. Højere: sten langs kanten knækker over, og muren brækker ujævnt.",
   "ruin.another": "Et andet brud",
   "ruin.anotherHint": "Samme form og indstillinger, med andre sten langs kanten",
   "ruin.wall": "Bryd muren med",

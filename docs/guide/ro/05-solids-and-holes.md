@@ -117,6 +117,7 @@ Ca să tai conturul unui corp direct prin altul, selectează mai întâi ștanț
 
 Cărămizile din interiorul formei cad. La fel și cele care își pierd cea mai mare parte din sprijin, precum și tot ce rămâne atârnat liber. Zidul din spate se rupe de-a lungul rosturilor, în trepte, ca o zidărie adevărată. {{ui:ruin.ragged}} stabilește cât de neregulată e marginea, iar cu {{ui:ruin.another}} cad alte cărămizi de-a lungul ei.
 
+- {{ui:ruin.rough}} face marginea mai puțin ordonată: la 0 cărămizile rămân întregi, iar zidul se rupe în trepte; la valori mai mari, cărămizile de pe margine se rup în două, iar zidul se sfărâmă neregulat. Rămâne un corp exact în ambele cazuri.
 - Fără {{ui:ruin.wall}} cad doar cărămizile, pentru un zid vechi care și-a pierdut o parte din față.
 - Forma rămâne. Mut-o și folosește-o din nou sau șterge-o.
 - Zidul rămâne un corp exact: rotunjirile încă funcționează, iar într-un export STEP apare cu fiecare cărămidă rămasă.

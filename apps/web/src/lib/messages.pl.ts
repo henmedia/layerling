@@ -1747,6 +1747,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "ruin.shape": "Pokazuje gdzie",
   "ruin.help": "Cegły wewnątrz kształtu spadają, a także te, które tracą oparcie. Przesuń kształt, aby zburzyć inny fragment; po wszystkim kształt zostaje.",
   "ruin.ragged": "Poszarpana krawędź",
+  "ruin.rough": "Połamane cegły",
+  "ruin.roughHint": "0: cegły pozostają całe, a mur pęka schodkowo. Wyżej: cegły wzdłuż krawędzi pękają na pół, a mur pęka nierówno.",
   "ruin.another": "Inne wyburzenie",
   "ruin.anotherHint": "Ten sam kształt i ustawienia, z innymi cegłami wzdłuż krawędzi",
   "ruin.wall": "Zburz też mur",

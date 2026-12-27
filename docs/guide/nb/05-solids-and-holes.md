@@ -117,6 +117,7 @@ For å skjære omrisset av ett legeme rett gjennom et annet, velger du først st
 
 Steinene inni formen faller. Det gjør også steiner som mister mesteparten av det de ligger på, og alt som henger løst. Veggen bak brekker langs fugene, i trinn, slik ekte murverk gjør. {{ui:ruin.ragged}} bestemmer hvor ujevn kanten er, og med {{ui:ruin.another}} faller andre steiner langs kanten.
 
+- {{ui:ruin.rough}} gjør kanten mindre ryddig: ved 0 forblir steinene hele og veggen brekker i trinn, høyere opp brekker steiner langs kanten i to og veggen smuldrer ujevnt. Det er et nøyaktig legeme i begge tilfeller.
 - Uten {{ui:ruin.wall}} faller bare steinene av, for en gammel vegg som har mistet noe av forsiden.
 - Formen blir stående. Flytt den og bruk den igjen, eller slett den.
 - Veggen forblir et nøyaktig legeme: avrunding virker fortsatt, og den er med i en STEP-eksport med hver stein som står igjen.

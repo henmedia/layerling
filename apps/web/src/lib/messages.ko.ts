@@ -1719,6 +1719,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "위치 표시",
   "ruin.help": "도형 안의 벽돌과 받침을 잃은 벽돌이 떨어집니다. 도형을 옮기면 다른 부분을 무너뜨릴 수 있고, 작업이 끝나도 도형은 남습니다.",
   "ruin.ragged": "들쭉날쭉한 가장자리",
+  "ruin.rough": "부서진 벽돌",
+  "ruin.roughHint": "0: 벽돌이 온전히 남고 벽이 계단 모양으로 깨집니다. 높이면 가장자리의 벽돌이 두 동강 나고 벽이 불규칙하게 깨집니다.",
   "ruin.another": "다르게 무너뜨리기",
   "ruin.anotherHint": "같은 도형과 설정으로, 가장자리의 벽돌만 다르게 떨어집니다",
   "ruin.wall": "벽도 무너뜨리기",

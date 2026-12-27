@@ -1719,6 +1719,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "ruin.shape": "Viser hvor",
   "ruin.help": "Steinene inni formen faller, og det gjør også de som mister det de lå på. Flytt formen for å bryte et annet sted; den blir stående etterpå.",
   "ruin.ragged": "Ujevn kant",
+  "ruin.rough": "Brukne steiner",
+  "ruin.roughHint": "0: steinene forblir hele, og veggen brekker i trinn. Høyere: steiner langs kanten brekker i to, og veggen brekker ujevnt.",
   "ruin.another": "Et annet brudd",
   "ruin.anotherHint": "Samme form og innstillinger, med andre steiner langs kanten",
   "ruin.wall": "Bryt veggen også",

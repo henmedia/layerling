@@ -1752,6 +1752,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "ruin.shape": "Arată unde",
   "ruin.help": "Cărămizile din interiorul formei cad, la fel și cele care își pierd sprijinul. Mută forma ca să spargi alt loc; la sfârșit ea rămâne.",
   "ruin.ragged": "Margine zdrențuită",
+  "ruin.rough": "Cărămizi rupte",
+  "ruin.roughHint": "0: cărămizile rămân întregi, iar zidul se rupe în trepte. Mai mult: cărămizile de pe margine se rup în două, iar zidul se rupe neregulat.",
   "ruin.another": "Altă spărtură",
   "ruin.anotherHint": "Aceeași formă și aceleași setări, cu alte cărămizi pe margine",
   "ruin.wall": "Sparge și zidul",
