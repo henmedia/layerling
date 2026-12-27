@@ -538,7 +538,7 @@ Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#y
 
 ### Yapı bloklarım çok sıkı ya da çok gevşek oturuyor. Doğru geçmeyi nasıl bulurum?
 
-Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya on iki küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur. {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}}
+Bir blok seçin ve ayarlarında {{ui:workspace.fitTestMake}} düğmesine tıklayın. Tablaya on iki küçük blok konur; her birinin geçmesi farklıdır ve değeri ön yüzünde yazar. Bunları yazdırın ve elinizdeki bloklarda deneyin. En iyi tutan bloğun sayısını bir bloğun {{ui:brick.play}} alanına girin ve {{ui:brick.playForAll}} düğmesine tıklayın: tasarımdaki tüm bloklar bu geçmeyi alır, yeni bloklar da bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur. Alt tarafta başka bir değer daha iyi tutuyorsa {{ui:brick.playUnderOwn}} seçeneğini açın ve değeri {{ui:brick.playUnder}} altına girin.
 
 Daha fazla bilgi: [Yapı blokları](chapter:shapes#yap-bloklar)
 

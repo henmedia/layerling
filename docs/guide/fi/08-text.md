@@ -106,10 +106,12 @@ Tekstiä ei tarvitse rakentaa täytettyinä kirjaimina. Ominaisuuksien asetus {{
 - **{{ui:prop.textFill.outline}}:** viiva kirjainten ääriviivaa pitkin, puoliksi sisä- ja puoliksi ulkopuolella.
 - **{{ui:prop.textFill.outer}}:** viiva kirjainten ulkopuolella.
 - **{{ui:prop.textFill.inner}}:** viiva kirjainten sisäpuolella.
+- **{{ui:prop.sketchFill.grow}}:** täytetyt kirjaimet, kauttaaltaan viivan leveyden verran paksumpina; toisiaan koskettavat kirjaimet kasvavat yhdeksi kappaleeksi.
+- **{{ui:prop.sketchFill.shrink}}:** täytetyt kirjaimet, kauttaaltaan viivan leveyden verran ohuempina, esimerkiksi upotuksen välykseksi.
 
-Kun jokin viivavaihtoehto on valittuna, luettelon alle ilmestyy kaksi asetusta: {{ui:prop.sketchLineWidth}} määrää viivan paksuuden ja {{ui:sketch.strokeJoin}} sen, miten viiva kiertää kulmat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} tai {{ui:sketch.strokeJoin.miter}}). Harvemmin tarvittavat asetukset ovat kohdassa {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} jättää pois O-, A- tai e-kirjainten reiät, ja {{ui:prop.textWider}} pitää kirjaimet täytettyinä ja paksuntaa niitä kauttaaltaan viivan leveyden verran; toisiaan koskettavat kirjaimet kasvavat yhdeksi kappaleeksi.
+Kun valittuna on jokin muu kuin {{ui:prop.textFill.filled}}, luettelon alle ilmestyy kaksi asetusta: {{ui:prop.sketchLineWidth}} määrää viivan paksuuden tai sen, kuinka paljon kirjaimet levenevät tai kapenevat, ja {{ui:sketch.strokeJoin}} sen, miten viiva kiertää kulmat ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} tai {{ui:sketch.strokeJoin.miter}}). Niiden alla {{ui:prop.sketchSilhouette}} jättää pois O-, A- tai e-kirjainten reiät.
 
-Ulkoviiva, keskitetty ääriviiva ja ”Leveämpi” kasvattavat tekstin kehystä, mutta kirjaimet säilyttävät kokonsa. Asetukset {{ui:prop.bevel}} ja {{ui:prop.segments}} ovat saatavilla vain täytetyille kirjaimille.
+Ulkoviiva, keskitetty ääriviiva ja {{ui:prop.sketchFill.grow}} kasvattavat tekstin kehystä, mutta kirjaimet säilyttävät kokonsa. Asetukset {{ui:prop.bevel}} ja {{ui:prop.segments}} ovat saatavilla vain täytetyille kirjaimille.
 
 ## Kerrokset ja nimikyltit
 

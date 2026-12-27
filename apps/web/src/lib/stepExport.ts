@@ -4,7 +4,7 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { TagCable, WorkplaneShape } from "@/types/layerling";
 import { normalizeTagCable, tagCableCircle } from "@/lib/tagCable";
 import { textLetterOffset } from "@/lib/textGeometry";
-import { flushPocketShape, joinedTextEdgePiece, textBackSection, textEdgeExportPieces, textEdgePieceLetters, type TextEdgePiece } from "@/lib/textFill";
+import { flushPocketShape, joinedTextEdgePiece, textBackSection, textEdgeExportPieces, textEdgePieceLetters, textFillComponents, textHasFill, type TextEdgePiece } from "@/lib/textFill";
 import { textHasEdge } from "@/lib/textEdge";
 import { facetedSolid } from "@/lib/facetedSolid";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, wasManifoldFault } from "@/lib/manifoldHandle";
@@ -1037,10 +1037,17 @@ function buildHingeBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
  */
 function buildTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget): BuildOutcome | null {
   if (shape.kind !== "text") return null;
+  const emptyFillSkip = (): BuildOutcome | null => {
+    if (!textHasFill(shape)) return null;
+    const runtime = loadedManifoldRuntime();
+    return runtime && !textFillComponents(runtime, shape) ? { skip: "nothing is left of this text" } : null;
+  };
   // A pocket or back text leaves the letter edge off (textFill).
-  if (textHasEdge(shape) && !shape.textFlush?.pocket && !shape.textBack) return buildEdgedTextBody(brep, shape, budget);
+  if (textHasEdge(shape) && !shape.textFlush?.pocket && !shape.textBack) {
+    return buildEdgedTextBody(brep, shape, budget) ?? emptyFillSkip();
+  }
   const glyphs = textGlyphProfiles(shape, { uncut: true });
-  if (!glyphs?.length || glyphs.some((glyph) => !glyph.profile)) return null;
+  if (!glyphs?.length || glyphs.some((glyph) => !glyph.profile)) return emptyFillSkip();
   // The fill of back text (tagBack.ts) is the back's letters alone, from the underside up.
   if (shape.textBackFill) {
     const prisms = textBackPrisms(brep, shape, glyphs[0].profile!, 0, shape.height);

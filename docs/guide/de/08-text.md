@@ -106,10 +106,12 @@ Ein Text muss nicht als gefüllte Buchstaben gebaut werden. {{ui:prop.textFill}}
 - **{{ui:prop.textFill.outline}}:** eine Linie entlang des Umrisses der Buchstaben, halb innen und halb außen.
 - **{{ui:prop.textFill.outer}}:** eine Linie außen um die Buchstaben.
 - **{{ui:prop.textFill.inner}}:** eine Linie innen in den Buchstaben.
+- **{{ui:prop.sketchFill.grow}}:** die gefüllten Buchstaben, rundum um die Linienbreite dicker; Buchstaben, die sich dabei berühren, wachsen zu einem Stück zusammen.
+- **{{ui:prop.sketchFill.shrink}}:** die gefüllten Buchstaben, rundum um die Linienbreite schmaler, zum Beispiel als Spiel für eine Einlage.
 
-Ist eine Linie gewählt, erscheinen direkt unter der Liste zwei Einstellungen: {{ui:prop.sketchLineWidth}} bestimmt, wie dick die Linie ist, {{ui:sketch.strokeJoin}}, wie sie um die Ecken läuft ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} oder {{ui:sketch.strokeJoin.miter}}). Die selteneren Einstellungen stehen unter {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} lässt die Löcher in O, A oder e weg, und {{ui:prop.textWider}} lässt die Buchstaben gefüllt und macht sie rundum um die Linienbreite dicker; Buchstaben, die sich dabei berühren, wachsen zu einem Stück zusammen.
+Bei allem außer {{ui:prop.textFill.filled}} erscheinen direkt unter der Liste zwei Einstellungen: {{ui:prop.sketchLineWidth}} bestimmt, wie dick die Linie ist oder um wie viel die Buchstaben breiter oder schmaler werden, {{ui:sketch.strokeJoin}}, wie sie um die Ecken läuft ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} oder {{ui:sketch.strokeJoin.miter}}). Darunter lässt {{ui:prop.sketchSilhouette}} die Löcher in O, A oder e weg.
 
-Mit einer Linie außen, einer mittigen Linie oder „Breiter“ wächst der Kasten des Texts mit, die Buchstaben behalten ihre Größe. {{ui:prop.bevel}} und {{ui:prop.segments}} gibt es nur für gefüllte Buchstaben.
+Mit einer Linie außen, einer mittigen Linie oder {{ui:prop.sketchFill.grow}} wächst der Kasten des Texts mit, die Buchstaben behalten ihre Größe. {{ui:prop.bevel}} und {{ui:prop.segments}} gibt es nur für gefüllte Buchstaben.
 
 ## Schichten und Namensschilder
 

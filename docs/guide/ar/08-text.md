@@ -106,10 +106,12 @@ summary: كتابة بارزة أو محفورة بثمانية خطوط أو ب
 - **{{ui:prop.textFill.outline}}:** خط على طول الحد الخارجي للأحرف، نصفه داخل ونصفه خارجه.
 - **{{ui:prop.textFill.outer}}:** خط حول الخارج للأحرف.
 - **{{ui:prop.textFill.inner}}:** خط على الداخل للأحرف.
+- **{{ui:prop.sketchFill.grow}}:** الأحرف المعبأة، أسمك بعرض الخط من جميع الجهات؛ الأحرف التي تتلامس تنمو في قطعة واحدة.
+- **{{ui:prop.sketchFill.shrink}}:** الأحرف المعبأة، أرفع بعرض الخط من جميع الجهات، مثلًا كخلوص لتطعيم.
 
-مع اختيار خط، يظهر إعدادان أسفل القائمة مباشرة: {{ui:prop.sketchLineWidth}} يضبط مدى سمك الخط، {{ui:sketch.strokeJoin}} كيف يلتف حول الزوايا ({{ui:sketch.strokeJoin.round}}، {{ui:sketch.strokeJoin.bevel}} أو {{ui:sketch.strokeJoin.miter}}). الإعدادات الأندر توجد تحت {{ui:inspector.more}}: {{ui:prop.sketchSilhouette}} يترك الثقوب في O أو A أو e خارجًا، و{{ui:prop.textWider}} يحتفظ بالأحرف معبأة ويجعلها أسمك بعرض الخط من جميع الجهات؛ الأحرف التي تلمس تنمو في قطعة واحدة.
+مع كل خيار غير {{ui:prop.textFill.filled}}، يظهر إعدادان أسفل القائمة مباشرة: {{ui:prop.sketchLineWidth}} يضبط مدى سمك الخط، أو بكم تصبح الأحرف أعرض أو أضيق، و{{ui:sketch.strokeJoin}} كيف يلتف حول الزوايا ({{ui:sketch.strokeJoin.round}}، {{ui:sketch.strokeJoin.bevel}} أو {{ui:sketch.strokeJoin.miter}}). وتحتهما {{ui:prop.sketchSilhouette}} الذي يغلق الثقوب في O أو A أو e.
 
-مع وجود خط في الخارج، خط متمركز أو "أعرض" يكبر صندوق النص، بينما تحتفظ الأحرف بحجمها. {{ui:prop.bevel}} و{{ui:prop.segments}} توجد للأحرف المعبأة فقط.
+مع وجود خط في الخارج، خط متمركز أو {{ui:prop.sketchFill.grow}} يكبر صندوق النص، بينما تحتفظ الأحرف بحجمها. {{ui:prop.bevel}} و{{ui:prop.segments}} توجد للأحرف المعبأة فقط.
 
 ## الطبقات وبطاقات الأسماء
 

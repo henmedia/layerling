@@ -106,10 +106,12 @@ Un texte n'a pas besoin d'être construit sous forme de lettres remplies. {{ui:p
 - **{{ui:prop.textFill.outline}} :** une ligne le long du contour des lettres, moitié à l'intérieur et moitié à l'extérieur.
 - **{{ui:prop.textFill.outer}} :** une ligne autour de l'extérieur des lettres.
 - **{{ui:prop.textFill.inner}} :** une ligne à l'intérieur des lettres.
+- **{{ui:prop.sketchFill.grow}} :** les lettres remplies, plus épaisses de la largeur de la ligne tout autour ; les lettres qui se touchent se rejoignent en un seul morceau.
+- **{{ui:prop.sketchFill.shrink}} :** les lettres remplies, plus fines de la largeur de la ligne tout autour, par exemple comme jeu pour une incrustation.
 
-Une fois une ligne choisie, deux paramètres apparaissent juste sous la liste : {{ui:prop.sketchLineWidth}} définit l'épaisseur de la ligne, {{ui:sketch.strokeJoin}} la manière dont elle contourne les coins ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). Les paramètres les plus rares se trouvent sous {{ui:inspector.more}} : {{ui:prop.sketchSilhouette}} laisse de côté les trous en O, A ou e, et {{ui:prop.textWider}} garde les lettres remplies et les rend plus épaisses de la largeur de la ligne tout autour ; les lettres qui se touchent grandissent en un seul morceau.
+Avec tout autre choix que {{ui:prop.textFill.filled}}, deux paramètres apparaissent juste sous la liste : {{ui:prop.sketchLineWidth}} définit l'épaisseur de la ligne, ou de combien les lettres s'élargissent ou se rétrécissent, {{ui:sketch.strokeJoin}} la manière dont elle contourne les coins ({{ui:sketch.strokeJoin.round}}, {{ui:sketch.strokeJoin.bevel}} ou {{ui:sketch.strokeJoin.miter}}). En dessous, {{ui:prop.sketchSilhouette}} laisse de côté les trous de O, A ou e.
 
-Avec une ligne à l'extérieur, une ligne centrée ou "Plus large", la case du texte s'agrandit, tandis que les lettres gardent leur taille. {{ui:prop.bevel}} et {{ui:prop.segments}} existent uniquement pour les lettres remplies.
+Avec une ligne à l'extérieur, une ligne centrée ou {{ui:prop.sketchFill.grow}}, la case du texte s'agrandit, tandis que les lettres gardent leur taille. {{ui:prop.bevel}} et {{ui:prop.segments}} existent uniquement pour les lettres remplies.
 
 ## Couches et badges nominatifs
 
