@@ -715,17 +715,31 @@ function withReadableValues(args, schema) {
     const setting = Object.hasOwn(schema, key) ? schema[key] : undefined;
     if (!setting || wordsTheEditorChecks.has(key) || value === undefined || value === null || value === "") continue;
     const text = String(value).trim();
+    const kind = setting.type ?? (Array.isArray(setting.anyOf) && setting.anyOf.every((branch) => branch.type === "number" || branch.type === "integer" || branch.type === "boolean" || branch.type === "null")
+      ? setting.anyOf.find((branch) => branch.type && branch.type !== "null")?.type
+      : undefined);
     if (setting.enum) {
       const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase()) ?? sameSettingWords.get(`${key} ${text.toLowerCase()}`);
       if (word === undefined) refuse(key, `one of ${setting.enum.join(", ")}`, value);
       if (word !== value) read[key] = word;
-    } else if (typeof value === "string" && (setting.type === "number" || setting.type === "integer")) {
-      const number = text === "" ? NaN : Number(text);
-      if (!Number.isFinite(number)) refuse(key, "a number", value);
-      read[key] = number;
-    } else if (typeof value === "string" && setting.type === "boolean") {
-      if (!/^(true|false)$/i.test(text)) refuse(key, "true or false", value);
-      read[key] = text.toLowerCase() === "true";
+    } else if (kind === "number" || kind === "integer") {
+      if (typeof value === "number") {
+        if (!Number.isFinite(value)) refuse(key, "a number", value);
+      } else if (typeof value === "string") {
+        const number = text === "" ? NaN : Number(text);
+        if (!Number.isFinite(number)) refuse(key, "a number", value);
+        read[key] = number;
+      } else {
+        refuse(key, "a number", value);
+      }
+    } else if (kind === "boolean") {
+      if (typeof value === "boolean") continue;
+      if (typeof value === "string") {
+        if (!/^(true|false)$/i.test(text)) refuse(key, "true or false", value);
+        read[key] = text.toLowerCase() === "true";
+      } else {
+        refuse(key, "true or false", value);
+      }
     }
   }
   return Object.keys(read).length ? { ...args, ...read } : args;

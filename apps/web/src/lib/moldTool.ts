@@ -349,6 +349,41 @@ export function normalizeMoldOpenings(value: unknown): MoldOpening[] {
   return openings;
 }
 
+/**
+ * Validates MCP `make_mold` kind and slip-mold parameters against the schema bounds instead of silently clamping
+ * out-of-range numbers or falling back on wrong types. Undefined and null count as omitted.
+ */
+export function validateMoldMcpParams(raw: Record<string, unknown>) {
+  if (raw.kind !== undefined && raw.kind !== null && (typeof raw.kind !== "string" || !(MOLD_KINDS as readonly string[]).includes(raw.kind))) {
+    throw new Error(`kind must be one of ${MOLD_KINDS.join(", ")}`);
+  }
+  if (raw.slipSides !== undefined && raw.slipSides !== null) {
+    if (typeof raw.slipSides !== "number" || !Number.isInteger(raw.slipSides) || raw.slipSides < MOLD_LIMITS.slipSides[0] || raw.slipSides > MOLD_LIMITS.slipSides[1]) {
+      throw new Error(`slipSides must be a whole number from ${MOLD_LIMITS.slipSides[0]} to ${MOLD_LIMITS.slipSides[1]}`);
+    }
+  }
+  for (const key of ["slipBaseSeam", "slipTurn", "plasterExpansion", "spare", "slipPlay"] as const) {
+    const value = raw[key];
+    if (value === undefined || value === null) continue;
+    const [min, max] = MOLD_LIMITS[key];
+    if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
+      throw new Error(`${key} must be a number from ${min} to ${max}`);
+    }
+  }
+  for (const key of ["slipBase", "slipAuto", "slipFitTest", "slipStraps", "slipSpout", "slipThickBase"] as const) {
+    const value = raw[key];
+    if (value !== undefined && value !== null && typeof value !== "boolean") {
+      throw new Error(`${key} must be true or false`);
+    }
+  }
+  if (raw.slipMake !== undefined && raw.slipMake !== null && (typeof raw.slipMake !== "string" || !(SLIP_MAKES as readonly string[]).includes(raw.slipMake))) {
+    throw new Error(`slipMake must be ${SLIP_MAKES.join(" or ")}`);
+  }
+  if (raw.slipClips !== undefined && raw.slipClips !== null && (typeof raw.slipClips !== "string" || !(SLIP_CLIPS as readonly string[]).includes(raw.slipClips))) {
+    throw new Error(`slipClips must be ${SLIP_CLIPS.join(" or ")}`);
+  }
+}
+
 /** The settings kept to what is offered; anything missing or out of range takes the default or the nearest end. */
 export function normalizeMoldOptions(value?: Partial<Record<keyof MoldOptions, unknown>> | null, defaults: MoldOptions = MOLD_DEFAULTS): MoldOptions {
   const raw = value ?? {};
