@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling w przeglądarce">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Sześć rzeczy zrobionych w layerling: pojemniki Gridfinity, obudowa Raspberry Pi z pokrywką, koło zębate ze śrubą i sprężyną, klocki z figurką, dom z cegły i dwa wazony">
 </p>
 
-<p align="center"><em>layerling w przeglądarce</em></p>
+<p align="center"><em>Wszystko to powstało w layerling</em></p>
 
 <p align="center"><a href="https://layerling.com/instrukcja/index.html"><strong>Instrukcja</strong></a>, krok po kroku i z obrazkami</p>
 
 ## Dla kogo
 
 Masz drukarkę 3D i chcesz części, która pasuje, a nie kariery w CAD. layerling jest łatwy do nauczenia, nawet jeśli nigdy nie używałeś programu CAD. Nie zaczynasz od płaskiego rysunku i listy więzów: stawiasz bryły na płycie, łączysz je, wycinasz otwory i widzisz, jak Twoja część powstaje na Twoich oczach.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="Od bryły do pudełka w czterech krokach: prostopadłościan, zaokrąglone narożniki, wydrążenie z przegródkami, pokrywka z napisem">
+</p>
 
 Rzadko zaczynasz od zera: gwinty, pokrywki, części obudów, pojemniki Gridfinity, klocki i wiele innych rzeczy są już gotowe, wystarczy ustawić własne wymiary. Do całej reszty są szkice, zaokrąglenia i wydrążanie. Geometria pozostaje dokładna i możesz ją wyeksportować jako STEP. To nie jest pełny pakiet CAD: nie ma parametrycznej osi czasu ani złożeń. Dzięki temu pozostaje prosty.
 

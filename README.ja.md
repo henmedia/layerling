@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="ブラウザーで動く layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="layerling で作った 6 つのもの：Gridfinity のビン、ふた付きの Raspberry Pi ケース、ねじとばねと歯車、人形の乗ったブロック、れんがの家、花びん 2 つ">
 </p>
 
-<p align="center"><em>ブラウザーで動く layerling</em></p>
+<p align="center"><em>すべて layerling で作りました</em></p>
 
 <p align="center"><a href="https://layerling.com/guide-ja/index.html"><strong>ユーザーガイド</strong></a>（画像付きで一歩ずつ解説しています）</p>
 
 ## 誰のためのものか
 
 3D プリンターを持っていて、何かにぴったり合う部品がほしい。CAD を本業にしたいわけではない。そんな人のためのものです。CAD ソフトを使ったことがなくても、layerling はすぐに覚えられます。平面の図面や拘束の一覧から始めるのではありません。プレートに立体を置き、組み合わせ、穴を開け、部品が目の前で形になっていくのを見られます。
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="ブロックから箱まで 4 ステップ：ブロック、丸い角、仕切り付きの中空化、文字入りのふた">
+</p>
 
 ゼロから始めることはめったにありません。ねじ、ふた、ケースの部品、Gridfinity のビン、ブロックなど、多くのものが用意されていて、自分の寸法に合わせるだけです。それ以外のものには、スケッチ、フィレット、中空化があります。ジオメトリは正確なままで、STEP としてエクスポートできます。完全な CAD パッケージではありません：パラメトリックなタイムラインもアセンブリもありません。だから、かんたんなままです。
 

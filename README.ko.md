@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="브라우저에서 실행 중인 layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="layerling으로 만든 여섯 가지: Gridfinity 수납함, 뚜껑이 있는 Raspberry Pi 케이스, 나사와 스프링이 있는 기어, 피규어가 있는 조립 블록, 벽돌집, 꽃병 두 개">
 </p>
 
-<p align="center"><em>브라우저에서 실행 중인 layerling</em></p>
+<p align="center"><em>모두 layerling에서 만들었습니다</em></p>
 
 <p align="center"><a href="https://layerling.com/guide-ko/index.html"><strong>사용자 가이드</strong></a> — 사진과 함께 단계별로 안내합니다</p>
 
 ## 누구를 위한 도구인가
 
 3D 프린터를 가지고 계시고, 전문적인 CAD 경력보다는 어딘가에 꼭 맞는 부품이 필요하신 분들을 위한 도구입니다. layerling은 CAD 프로그램을 한 번도 써 보지 않았더라도 배우기 쉽습니다. 평면 도면과 구속 조건 목록에서 시작하지 않습니다. 플레이트 위에 입체를 놓고, 합치고, 구멍을 뚫으면서 부품이 눈앞에서 만들어지는 것을 볼 수 있습니다.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="네 단계로 블록에서 상자까지: 블록, 둥근 모서리, 칸막이가 있는 속 비우기, 글자가 있는 뚜껑">
+</p>
 
 처음부터 전부 만들 일은 드뭅니다. 나사산, 뚜껑, 케이스 부품, Gridfinity 수납함, 조립 블록 등 많은 것이 준비되어 있어 원하는 치수만 정하면 됩니다. 그 밖의 것은 스케치, 모깎기, 속 비우기로 만듭니다. 지오메트리는 정밀하게 유지되며 STEP으로 내보낼 수 있습니다. 완전한 전문가용 CAD 패키지는 아니므로 파라메트릭 타임라인이나 어셈블리 기능은 없습니다. 그래서 쉽습니다.
 

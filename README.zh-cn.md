@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="浏览器中的 layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="用 layerling 制作的六样东西：Gridfinity 盒子、带盖的 Raspberry Pi 外壳、齿轮与螺丝和弹簧、积木与人偶、砖房、两个花瓶">
 </p>
 
-<p align="center"><em>浏览器中的 layerling</em></p>
+<p align="center"><em>这些全都是在 layerling 中制作的</em></p>
 
 <p align="center"><a href="https://layerling.com/zh-cn/index.html"><strong>用户指南</strong></a>，一步步说明并配有图片</p>
 
 ## 适合谁用
 
 你有一台 3D 打印机。你想要的是一个能装上去的零件，而不是一份 CAD 职业。即使你从没用过 CAD 软件，layerling 也很容易学会。你不必从平面图纸和一串约束开始：把实体放到平台上，拼在一起，挖出孔，看着零件在眼前成形。
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="四步从方块到盒子：方块、圆角、抽壳并分格、带文字的盖子">
+</p>
 
 你很少需要从零开始：螺纹、盖子、外壳零件、Gridfinity 盒子、积木等许多东西都已备好，只需设成你的尺寸。其他的一切，有草图、圆角和抽壳。几何体始终保持精确，并可导出为 STEP。它不是完整的 CAD 套件：没有参数化时间线，也没有装配体。正因如此，它才简单。
 

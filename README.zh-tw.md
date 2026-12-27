@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="瀏覽器中的 layerling">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="用 layerling 製作的六樣東西：Gridfinity 盒子、附蓋的 Raspberry Pi 外殼、齒輪與螺絲和彈簧、積木與人偶、磚屋、兩個花瓶">
 </p>
 
-<p align="center"><em>瀏覽器中的 layerling</em></p>
+<p align="center"><em>這些全都是在 layerling 中製作的</em></p>
 
 <p align="center"><a href="https://layerling.com/zh-tw/index.html"><strong>使用者指南</strong></a>，一步一步說明並附有圖片</p>
 
 ## 適合誰用
 
 你有一台 3D 印表機。你想要的是剛好能裝上某個東西的零件，而不是一份 CAD 職業。即使你從沒用過 CAD 軟體，layerling 也很容易學會。你不必從平面圖面和一串約束開始：把實體放到平台上，組合在一起，挖出孔，看著零件在眼前成形。
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="四步從方塊到盒子：方塊、圓角、抽殼並分格、帶文字的蓋子">
+</p>
 
 你很少需要從零開始：螺紋、蓋子、外殼零件、Gridfinity 盒子、積木等許多東西都已備妥，只需設成你的尺寸。其他的一切，有草圖、圓角與抽殼。幾何始終保持精確，並可匯出為 STEP。它不是完整的 CAD 套件：沒有參數式時間軸，也沒有組合件。正因如此，它才簡單。
 

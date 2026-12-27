@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-de.png" width="770" alt="layerling im Browser">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Sechs Dinge aus layerling: Gridfinity-Boxen, ein Raspberry-Pi-Gehäuse mit Deckel, ein Zahnrad mit Schraube und Feder, Bausteine mit Figur, ein Backsteinhaus und zwei Vasen">
 </p>
 
-<p align="center"><em>layerling im Browser</em></p>
+<p align="center"><em>Alles hier ist in layerling entstanden</em></p>
 
 <p align="center"><a href="https://layerling.com/anleitung/index.html"><strong>Anleitung</strong></a>, Schritt für Schritt und mit Bildern</p>
 
 ## Für wen das gedacht ist
 
 Du hast einen 3D-Drucker und willst ein Teil, das passt, keine CAD-Ausbildung. layerling ist leicht zu lernen, auch wenn du noch nie mit einem CAD-Programm gearbeitet hast. Du fängst nicht mit einer flachen Zeichnung und einer Liste von Abhängigkeiten an: Du stellst Körper auf eine Platte, verbindest sie, schneidest Löcher hinein und siehst dein Teil vor dir entstehen.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="In vier Schritten vom Quader zur Box: ein Quader, runde Ecken, ausgehöhlt mit Fächern, ein Deckel mit Schriftzug">
+</p>
 
 Bei null fängst du selten an: Gewinde, Deckel, Gehäuseteile, Gridfinity-Boxen, Bausteine und vieles mehr sind schon da, du stellst nur deine Maße ein. Für alles andere gibt es Skizzen, Verrundungen und das Aushöhlen. Die Geometrie bleibt exakt, und du kannst sie als STEP exportieren. Es ist kein vollständiges CAD-Paket: Es gibt keine parametrische Zeitleiste und keine Baugruppen. So bleibt es einfach.
 

@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling i webbläsaren">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Sex saker gjorda i layerling: Gridfinity-lådor, en Raspberry Pi-kapsling med lock, ett kugghjul med en skruv och en fjäder, byggklossar med en figur, ett tegelhus och två vaser">
 </p>
 
-<p align="center"><em>layerling i webbläsaren</em></p>
+<p align="center"><em>Allt detta är gjort i layerling</em></p>
 
 <p align="center"><a href="https://layerling.com/handbok/index.html"><strong>Användarhandbok</strong></a>, steg för steg och med bilder</p>
 
 ## Vem det är till för
 
 Du har en 3D-skrivare och vill ha en del som passar, inte en karriär inom CAD. layerling är lätt att lära sig, även om du aldrig har använt ett CAD-program. Du börjar inte med en platt ritning och en lista med villkor: du ställer kroppar på en platta, sätter ihop dem, skär hål och ser din del växa fram framför dig.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="Från block till låda i fyra steg: ett block, rundade hörn, urgröpt med fack, ett lock med text">
+</p>
 
 Du börjar sällan från noll: gängor, lock, kapslingsdelar, Gridfinity-lådor, byggklossar och mycket mer finns redan, du ställer bara in dina mått. För allt annat finns skisser, avrundningar och urgröpning. Geometrin förblir exakt, och du kan exportera den som STEP. Det är inte ett komplett CAD-paket: det finns ingen parametrisk tidslinje och inga sammanställningar (assemblies). Så förblir det enkelt.
 

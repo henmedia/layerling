@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling in the browser">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Six things made with layerling: Gridfinity bins, a Raspberry Pi case with a lid, a gear with a screw and a spring, building bricks with a figure, a brick house and two vases">
 </p>
 
-<p align="center"><em>layerling in the browser</em></p>
+<p align="center"><em>All of this was made in layerling</em></p>
 
 <p align="center"><a href="https://layerling.com/guide/index.html"><strong>User guide</strong></a>, step by step and with pictures</p>
 
 ## Who It Is For
 
 You own a 3D printer and want a part that fits, not a career in CAD. layerling is easy to learn, even if you have never used a CAD program. You don't start with a flat drawing and a list of constraints: you put solid shapes on a plate, join them, cut holes and see your part grow in front of you.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="From a block to a box in four steps: a block, rounded corners, hollowed out with compartments, a lid with lettering">
+</p>
 
 You rarely start from zero: threads, lids, enclosure parts, Gridfinity bins, building bricks and many more are ready to be set to your sizes. For everything else there are sketches, fillets and hollowing. The geometry stays exact, and you can export it as STEP. It is not a full CAD package: there is no parametric timeline and no assemblies. That keeps it easy.
 

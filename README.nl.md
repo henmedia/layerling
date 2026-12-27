@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling in de browser">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Zes dingen gemaakt met layerling: Gridfinity-bakken, een Raspberry Pi-behuizing met deksel, een tandwiel met een schroef en een veer, bouwstenen met een figuurtje, een bakstenen huis en twee vazen">
 </p>
 
-<p align="center"><em>layerling in de browser</em></p>
+<p align="center"><em>Dit is allemaal in layerling gemaakt</em></p>
 
 <p align="center"><a href="https://layerling.com/handleiding/index.html"><strong>Handleiding</strong></a>, stap voor stap en met afbeeldingen</p>
 
 ## Voor wie is het
 
 Je hebt een 3D-printer en wilt een onderdeel dat past, geen carrière in CAD. layerling is makkelijk te leren, ook als je nog nooit met een CAD-programma hebt gewerkt. Je begint niet met een platte tekening en een lijst met beperkingen: je zet lichamen op een printbed, voegt ze samen, snijdt er gaten in en ziet je onderdeel voor je ogen ontstaan.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="In vier stappen van blok naar doos: een blok, ronde hoeken, uitgehold met vakken, een deksel met tekst">
+</p>
 
 Je begint zelden bij nul: schroefdraad, deksels, behuizingsdelen, Gridfinity-bakken, bouwstenen en nog veel meer staan klaar, je stelt alleen je eigen maten in. Voor al het andere zijn er schetsen, afrondingen en uithollen. De geometrie blijft exact en je kunt haar als STEP exporteren. Het is geen volledig CAD-pakket: er is geen parametrische tijdlijn en er zijn geen assemblies. Zo blijft het makkelijk.
 

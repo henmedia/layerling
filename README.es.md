@@ -25,16 +25,20 @@
 </div>
 
 <p align="center">
-  <img src="docs/media/screenshot-en.png" width="763" alt="layerling en el navegador">
+  <img src="docs/media/ready-to-use.webp" width="800" alt="Seis cosas hechas con layerling: cajas Gridfinity, una carcasa para Raspberry Pi con tapa, un engranaje con un tornillo y un muelle, bloques de construcción con una figura, una casa de ladrillo y dos jarrones">
 </p>
 
-<p align="center"><em>layerling en el navegador</em></p>
+<p align="center"><em>Todo esto está hecho en layerling</em></p>
 
 <p align="center"><a href="https://layerling.com/guia-es/index.html"><strong>Guía de usuario</strong></a>, paso a paso y con imágenes</p>
 
 ## Para quién es
 
 Tienes una impresora 3D y quieres una pieza que encaje, no hacer carrera en el CAD. layerling es fácil de aprender, aunque nunca hayas usado un programa de CAD. No empiezas con un dibujo plano y una lista de restricciones: pones cuerpos sobre una placa, los unes, abres orificios y ves crecer tu pieza delante de ti.
+
+<p align="center">
+  <img src="docs/media/four-steps.webp" width="800" alt="De un bloque a una caja en cuatro pasos: un bloque, esquinas redondeadas, vaciado con compartimentos y una tapa con texto">
+</p>
 
 Rara vez empiezas de cero: roscas, tapas, piezas para cajas, cajas Gridfinity, bloques de construcción y mucho más ya están listos para ajustarlos a tus medidas. Para todo lo demás hay bocetos, redondeos y vaciado. La geometría sigue siendo exacta y puedes exportarla como STEP. No es un paquete de CAD completo: no tiene línea de tiempo paramétrica ni ensamblajes. Así sigue siendo fácil.
 
