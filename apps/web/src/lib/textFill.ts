@@ -9,6 +9,7 @@ import { extrudeOutline, type OutlinePoint } from "@/lib/gearGeometry";
 import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { loftedTextEdge } from "@/lib/textEdgeLoft";
 import { freeManifold, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
 import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
@@ -486,7 +487,7 @@ function extrudedRegionGeometry(keep: <T extends { delete: () => void }>(item: T
 }
 
 /** Whether the kernel takes the triangles of a geometry as a closed solid. `what`: what is drawn, should the kernel break on it (noteManifoldFault). */
-function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry, what?: string): boolean {
+function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeometry, what?: string, rethrowFault = false): boolean {
   const position = geometry.getAttribute("position");
   const index = geometry.getIndex();
   const vertCount = position.count;
@@ -540,8 +541,8 @@ function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeomet
     triVerts = new Uint32Array(count);
     for (let corner = 0; corner < count; corner += 1) triVerts[corner] = index ? index.getX(corner) : corner;
   }
-  const mesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts, tolerance: 0.0001 });
   try {
+    const mesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts, tolerance: 0.0001 });
     mesh.merge();
     const solid = runtime.Manifold.ofMesh(mesh);
     try {
@@ -551,6 +552,7 @@ function geometryIsSolid(runtime: ManifoldToplevel, geometry: THREE.BufferGeomet
     }
   } catch (error) {
     noteManifoldFault(error, what);
+    if (rethrowFault && isKernelMemoryFault(error)) throw error;
     return false;
   }
 }
@@ -717,14 +719,16 @@ function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeo
     }
     if ((shape.bevel ?? 0) > 0) return plain;
     if (manifoldFaults() > 0 && manifoldGaveUpOn(plainSolidKey(shape))) return plain;
+    const plainSolid = plainTextIsSolid(kernel, shape, plain);
+    if (loadedManifoldRuntime() !== kernel) return plain;
     if (shape.textCurved && !shape.textPath) {
-      if (plainTextIsSolid(kernel, shape, plain)) return plain;
+      if (plainSolid) return plain;
       const joined = textJoinedGeometry(kernel, shape, false);
       if (!joined) return plain;
       plain.dispose();
       return joined;
     }
-    const joined = textJoinedGeometry(kernel, shape, plainTextIsSolid(kernel, shape, plain));
+    const joined = textJoinedGeometry(kernel, shape, plainSolid);
     if (!joined) return plain;
     plain.dispose();
     return joined;
@@ -871,10 +875,13 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
       let mesh = skin;
       if (mesh) {
         const indexed = new THREE.BufferGeometry();
-        indexed.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
-        indexed.setIndex(mesh.indices);
-        if (!geometryIsSolid(runtime, indexed)) mesh = null;
-        indexed.dispose();
+        try {
+          indexed.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
+          indexed.setIndex(mesh.indices);
+          if (!geometryIsSolid(runtime, indexed, undefined, true)) mesh = null;
+        } finally {
+          indexed.dispose();
+        }
       }
       mesh ??= exportEdgeSlabMesh(runtime, keep, soundEdgeSlabs(drawnEdgeSlabs(edge, size, shape.height)), edge, size, sectionAt, insetSections(piece, keep as Keep), stepped);
       // A crumb thinner than the first step of its edge: the drawn text has none there either.
@@ -901,6 +908,7 @@ export function joinedTextEdgePiece(runtime: ManifoldToplevel, piece: TextEdgePi
     return mesh && { ...mesh, part: piece.part };
   } catch (error) {
     noteManifoldFault(error);
+    if (isKernelMemoryFault(error)) throw error;
     return null;
   } finally {
     made.forEach(freeManifold);
@@ -938,6 +946,7 @@ export function textEdgePieceLetters(runtime: ManifoldToplevel, shape: Workplane
     return [...found].sort(([a], [b]) => a - b).map(([, char]) => char).join("");
   } catch (error) {
     noteManifoldFault(error, shape);
+    if (isKernelMemoryFault(error)) throw error;
     return "";
   } finally {
     new Set(made).forEach(freeManifold);
@@ -986,15 +995,17 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
       : skinOf(roundSteps);
     if (skin) {
       const indexed = new THREE.BufferGeometry();
-      indexed.setAttribute("position", new THREE.Float32BufferAttribute(skin.positions, 3));
-      indexed.setIndex(skin.indices);
-      if (geometryIsSolid(runtime, indexed)) {
-        const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+      try {
+        indexed.setAttribute("position", new THREE.Float32BufferAttribute(skin.positions, 3));
+        indexed.setIndex(skin.indices);
+        if (geometryIsSolid(runtime, indexed, undefined, true)) {
+          const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+          geometry.computeBoundingBox();
+          return keepEdgeHeight(geometry, edge);
+        }
+      } finally {
         indexed.dispose();
-        geometry.computeBoundingBox();
-        return keepEdgeHeight(geometry, edge);
       }
-      indexed.dispose();
     }
     const slabs = textEdgeSlabGeometry(runtime, keep, drawnEdgeSlabs(edge, size, shape.height), sectionAt);
     return slabs ? keepEdgeHeight(slabs, edge) : null;
