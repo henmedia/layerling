@@ -491,3 +491,41 @@ describe("audit gp38-16: a design of the backup counts as there only with its co
     expect(await onServer()).toEqual({ "Bracket (copy 2).lyl": 20, "Bracket (copy).lyl": 31, "Bracket.lyl": 99 });
   }, 30_000);
 });
+
+describe("audit gp38-16: small things around it", () => {
+  it.each(["folder", "design"] as const)("a new %s asked for in a folder goes there, also when the start page moves on before the server has answered", async (kind) => {
+    window.localStorage.setItem("layerling.designFolders", JSON.stringify([{ id: "f1", name: "Parts", parentId: null, createdAt: 1 }]));
+    let release = () => {};
+    server.hold = new Promise<void>((resolve) => { release = resolve; });
+    await openStartPage();
+    const card = document.querySelector<HTMLButtonElement>(".local-folder-card button.project-card-open")!;
+    await act(async () => { card.click(); });
+    if (kind === "folder") {
+      await act(async () => { buttonByText(t("shared.newFolder"))!.click(); });
+      const input = document.querySelector<HTMLInputElement>("input[maxlength='80']")!;
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Inside");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await act(async () => { buttonByText(t("shared.createFolder"))!.click(); });
+    } else {
+      await act(async () => { document.querySelector<HTMLButtonElement>("button.dashboard-action-tile.create")!.click(); });
+    }
+    await act(async () => { document.querySelector<HTMLButtonElement>(".store-trail button")!.click(); });
+    release();
+    if (kind === "folder") await until(() => expect(browserFolders().find((folder) => folder.name === "Inside")?.parentId).toBe("f1"));
+    else await until(() => expect(cards()[0]?.folderId).toBe("f1"));
+  }, 30_000);
+
+  it("an empty folder the server refuses is not counted as a design that stayed here", async () => {
+    server.setting = "on";
+    const backup = zipSync({ "Bracket.lyl": await packDesign("p", "Bracket", 20, 1_700_000_000_000), "Folders/CON/": new Uint8Array() });
+    await openStartPage();
+    await until(() => expect(tabByPrefix(t("shared.trailRoot"))).toBeTruthy());
+    await restoreAndWait(backup);
+    expect(await onServer()).toEqual({ "Bracket.lyl": 20 });
+    expect(browserFolders().map((folder) => folder.name)).toEqual(["CON"]);
+    expect(said()).not.toContain(t("notice.sentAllPartial", { done: 1, failed: 1 }));
+    expect(said()).toContain(t("error.folderNameNotAllowed"));
+  }, 30_000);
+});
