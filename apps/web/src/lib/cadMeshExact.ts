@@ -230,15 +230,16 @@ const STRAIGHT_WALLS_SHARE = 1 / 3;
 function withStraightWalls(cad: OcctKernel, welded: ReturnType<typeof weldMesh>, walls: NonNullable<ReturnType<typeof straightenWalls>>, options: ExactMeshOptions, startedAt: number, meshVolume: number, meshArea: number): ExactMeshResult | null {
   const now = Date.now();
   // Whatever happens here, the mesh is still built as it would have been: nobody is told of a time that ran out.
-  const own: ExactMeshOptions = { ...options, straightWalls: true, refuseFreeform: false, onTimeUp: undefined, budgetMs: options.budgetMs === undefined ? undefined : (options.budgetMs - (now - startedAt)) * STRAIGHT_WALLS_SHARE };
+  // Reuse the winning tolerance already chosen by bestSegmentation rather than repeating the 3-tolerance sweep.
+  const own: ExactMeshOptions = { ...options, tolerance: walls.seg.tolerance, straightWalls: true, refuseFreeform: false, onTimeUp: undefined, budgetMs: options.budgetMs === undefined ? undefined : (options.budgetMs - (now - startedAt)) * STRAIGHT_WALLS_SHARE };
   const late = () => own.budgetMs !== undefined && Date.now() - now > own.budgetMs;
-  const ways: (() => MeshSegmentation | null)[] = [
-    () => {
-      const again = bestSegmentation(welded, own, now);
-      return again && !again.cut && !again.seg.timedOut && again.seg.straightened ? again.seg : null;
-    },
-    () => (walls.left.size > 0 ? demote(walls.seg, walls.left) : walls.seg),
-  ];
+  const resegment = () => {
+    const again = bestSegmentation(welded, own, now);
+    return again && !again.cut && !again.seg.timedOut && again.seg.straightened ? again.seg : null;
+  };
+  const inPlace = () => (walls.left.size > 0 ? demote(walls.seg, walls.left) : walls.seg);
+  // If every false sphere/torus already fit an upright cylinder in place, try that directly before re-segmenting.
+  const ways: (() => MeshSegmentation | null)[] = walls.left.size === 0 ? [inPlace, resegment] : [resegment, inPlace];
   for (const way of ways) {
     if (late()) break;
     const mark = cad.checkpoint();
