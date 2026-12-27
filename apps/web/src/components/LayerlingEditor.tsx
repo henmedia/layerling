@@ -23232,8 +23232,8 @@ export function LayerlingEditor({
   /**
    * Paints a reference image onto the bodies it reaches, or onto those of `ids` alone, as one step of the history.
    * Colour by colour, with a breath in between, so the page stays alive on a wall of many bricks and on a large mesh.
-   * A body that changed or went meanwhile is left as it is. Null when the design was closed, a sketch was opened or
-   * another run is still under way.
+   * A body that changed or went meanwhile is left as it is. Null when the design was closed, a sketch was opened,
+   * a step was undone or redone, or another run is still under way.
    */
   const paintPicture = useCallback(async (imageId: string, settings: PicturePaintSettings, ids: readonly string[] | null = null) => {
     const image = shapesRef.current.find((shape) => shape.id === imageId);
@@ -23242,7 +23242,8 @@ export function LayerlingEditor({
     setPicturePainting(true);
     setNotice(t("status.picturePaintRunning"));
     const sourceProjectId = projectInfoRef.current.projectId;
-    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || droppedUnderHistory(sourceProjectId);
+    const sourceHistoryJump = historyJumpRef.current;
+    const gone = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyJumpRef.current !== sourceHistoryJump || droppedUnderHistory(sourceProjectId);
     let picture: ReturnType<typeof preparePicturePaint> | null = null;
     try {
       const [runtime, pixels] = await Promise.all([getManifoldRuntime(), picturePixels(image.imagePlate.dataUrl, PICTURE_PAINT_RASTER_SIDE)]);

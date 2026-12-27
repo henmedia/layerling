@@ -226,7 +226,8 @@ describe("a building brick of a free size", () => {
         const settings = brickSettings({ brickType, brickScale: "free", brickPitch, brickLength: 3, brickWidth: 2 });
         const body = brickManifold(runtime as never, settings);
         expect(body.status(), brickType).toBe("NoError");
-        expect(body.decompose().length, `${brickType} ${brickPitch}`).toBe(1);
+        // The figure that moves is a body, a head and two arms.
+        expect(body.decompose().length, `${brickType} ${brickPitch}`).toBe(brickType === "movingFigure" ? 4 : 1);
         const { min, max } = body.boundingBox();
         const size = brickNaturalSize(settings);
         const sides = [0, 1, 2].map((axis) => max[axis] - min[axis]).sort((a, b) => a - b);
