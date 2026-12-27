@@ -11,7 +11,7 @@ const STORED = { "/": "<app>", "/manifold.js": "js 1", "/manifold.wasm": "wasm 1
 type Path = keyof typeof STORED;
 
 async function worker(installedFrom: Partial<typeof STORED> = {}, openPages: string[] = []) {
-  const server: Record<string, string | null> = { ...STORED, ...installedFrom };
+  const server: Record<string, string | null | (() => string)> = { ...STORED, ...installedFrom };
   const stores = new Map<string, Map<string, string>>();
   const open = (name: string) => {
     if (!stores.has(name)) stores.set(name, new Map());
@@ -20,7 +20,7 @@ async function worker(installedFrom: Partial<typeof STORED> = {}, openPages: str
       match: async (key: string) => store.has(key) ? new Response(store.get(key)) : undefined,
       put: async (key: string, response: Response) => void store.set(key, await response.text()),
       keys: async () => [...store.keys()].map((key) => ({ url: ORIGIN + key })),
-      delete: async (request: { url: string }) => store.delete(request.url.slice(ORIGIN.length)),
+      delete: async (request: string | { url: string }) => store.delete((typeof request === "string" ? request : request.url).replace(ORIGIN, "")),
     };
   };
   const caches = {
@@ -33,11 +33,12 @@ async function worker(installedFrom: Partial<typeof STORED> = {}, openPages: str
     },
   };
   const asked: string[] = [];
-  // null: the server never answers. "offline": no connection at all. "down": it answers with an error.
+  // A function: something else every time. null: the server never answers. "offline": no connection at all. "down": it answers with an error.
   const fetchFile = (request: string | { url: string }) => {
     const path = (typeof request === "string" ? request : request.url).replace(ORIGIN, "");
     asked.push(path);
-    const body = server[path];
+    const entry = server[path];
+    const body = typeof entry === "function" ? entry() : entry;
     if (body === "offline") return Promise.reject(new TypeError("Failed to fetch"));
     if (body === "down") return Promise.resolve(new Response("down", { status: 503 }));
     return body === null ? new Promise<Response>(() => {}) : Promise.resolve(new Response(body));
@@ -238,6 +239,24 @@ describe("the boolean engine on a connection that hangs", () => {
     sw.server["/manifold.wasm"] = "offline";
     expect(await sw.get("/manifold.js")).toBe("js 1 and a line of the provider");
     expect(await sw.get("/manifold.wasm")).toBe("wasm 1");
+  });
+
+  it("starts where a proxy writes something new into the .js every time", async () => {
+    const sw = await worker();
+    let count = 0;
+    sw.server["/manifold.js"] = () => `js 1 and nonce ${(count += 1)}`;
+    expect(await sw.get("/manifold.js")).toBe("js 1 and nonce 1");
+    expect(await sw.get("/manifold.wasm")).toBe("wasm 1");
+    sw.restart();
+    expect(await sw.get("/manifold.wasm")).toBe("wasm 1");
+  });
+
+  it("does not take a pair stored in the middle of a new version arriving on the server for one", async () => {
+    // The new .js was there already, the new .wasm not yet.
+    const sw = await worker({ "/manifold.js": "js 2" });
+    sw.server["/manifold.wasm"] = "wasm 2";
+    expect(await sw.get("/manifold.js")).toBe("js 2");
+    expect(await sw.get("/manifold.wasm")).toBe("wasm 2");
   });
 
   it("asks for the .js first while the server answers, and leaves the Braille files as they were", async () => {

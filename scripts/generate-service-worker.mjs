@@ -343,8 +343,10 @@ async function rememberEngineScript(clientId, response) {
   engineScripts.set(clientId, hash);
   if (engineScripts.size > 50) engineScripts.delete(engineScripts.keys().next().value);
   try {
-    const known = await hash;
     const meta = await caches.open(META_CACHE);
+    // An older note about this page goes first: with the storage full, none is better than a wrong one.
+    await meta.delete(ENGINE_SCRIPT + clientId);
+    const known = await hash;
     if (known) await meta.put(ENGINE_SCRIPT + clientId, new Response(known));
     // Those of pages and workers that are gone are not needed any more.
     for (const request of await meta.keys()) {
@@ -402,13 +404,20 @@ async function engineFile(event, path) {
     if (!ofThisVersion && !(beside && (await hashOf(beside)) === script)) continue;
     const stored = await caches.match(path, { cacheName: name });
     if (!stored) continue;
-    // Stored as a server in between had changed it: the server is asked first, offline it is all there is.
-    if (name === CACHE && !(await isOwnFile(path, stored))) return networkFirst(request, path, 0);
+    // Stored as a server in between had changed it, or while a new version was being put on the server, when the two need
+    // not belong together: the server is asked first, offline it is all there is.
+    if (name === CACHE && !(ofThisVersion && (await isOwnFile(path, stored)))) return networkFirst(request, path, 0);
     return stored;
   }
   // No kept version has it: the server's, as long as that is still the one beside this script.
-  const now = await fetch("/manifold.js", { cache: "no-cache" }).catch(() => null);
-  return now && now.ok && (await hashOf(now)) !== script ? Response.error() : fetch(request);
+  const ask = () => fetch("/manifold.js", { cache: "no-cache" }).catch(() => null);
+  const now = await ask();
+  if (!now || !now.ok) return fetch(request);
+  const hash = await hashOf(now);
+  if (hash === script) return fetch(request);
+  // A proxy or a virus scanner that writes something new into the script every time: then its hash says nothing.
+  const again = await ask();
+  return again && again.ok && (await hashOf(again)) !== hash ? fetch(request) : Response.error();
 }
 
 // The Japanese typeface: stored by the first fetch, and from then on served from here. The files
