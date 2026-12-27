@@ -817,7 +817,8 @@ export function patchWithUniformHeightScale(
     };
   }
   const wantedBottom = anchorY + (startBottom - anchorY) * scale;
-  const delta = wantedBottom - selectionWorldYBounds(scaledFrame).min;
+  // Alt / Grow from the centre pins the centre itself, not the bottom predicted from the unquantized scale (e.g. a brick snapping to whole plates).
+  const delta = centred ? anchorY - scaledFrame.center.y : wantedBottom - selectionWorldYBounds(scaledFrame).min;
   return {
     ...merged,
     elevation: cleanNearZero(clamp(((merged.elevation ?? shape.elevation) ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
@@ -1306,6 +1307,7 @@ function resizeShapeFromFrameHandleBox(
       sideKeepsProportions && !keepsProportionsOnAxis(shape, "height"),
       staysRoundWhenSized(shape),
       uniformScale !== 1,
+      altKey,
     );
   }
   const scaleX = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
@@ -1442,31 +1444,46 @@ export function resizeKeepingProportionsFromHeight(
     const center = anchor.clone().add(item.startCenter.clone().sub(anchor).multiplyScalar(factor));
     const sized = (size: number) => Math.round(Math.max(MIN_SHAPE_SIZE, size) * 1e6) / 1e6;
     const patch = turnedItemScalePatch(item.startShape, frame, factor, factor, factor, center, anchor.dot(heightHoldAxis(frame)), sized);
-    if (isParametricBrick(item.startShape) && Math.abs(up.y) > 0.999) {
+    const standsOnFrame = !frame.singleShape || frame.singleShape.id === item.id || Math.abs(up.y) > 0.999 || Math.abs(up.dot(workplaneNormal(workplane))) > 0.999;
+    if (isParametricBrick(item.startShape) && (Math.abs(up.y) > 0.999 || standsOnFrame)) {
       const own = ownMeasureAlong(item.startShape, frame.yAxis);
       const ownCurrent = own ? ownAxisSize(item.startShape, own) : frame.height;
       const askedOwn = Math.abs(ownCurrent - frame.height) < 1e-4 ? Math.abs(nextFrameHeight) : ownCurrent * (Math.abs(nextFrameHeight) / Math.max(MIN_SHAPE_SIZE, frame.height));
       const leastOwn = own ? brickSizeAlong(item.startShape, own, MIN_SHAPE_SIZE) : frame.height * factor;
       const flipped = nextFrameHeight < 0 && askedOwn >= leastOwn - 1e-6;
-      const startBox = worldBoxOfShapes([item.startShape]);
-      const builtBox = worldBoxOfShapes([builtDraft(item.startShape, patch)]);
-      const anchorIsTop = up.y > 0 ? resizingFromBottom : !resizingFromBottom;
-      let deltaY = 0;
-      if (anchorIsTop && !flipped) {
-        const wantedTop = anchor.y + (startBox.max.y - anchor.y) * factor;
-        deltaY = wantedTop - builtBox.max.y;
-      } else if (!anchorIsTop && !flipped) {
-        const wantedBottom = anchor.y + (startBox.min.y - anchor.y) * factor;
-        deltaY = wantedBottom - builtBox.min.y;
-      } else if (!anchorIsTop && flipped) {
-        const wantedTop = anchor.y - (startBox.min.y - anchor.y) * factor;
-        deltaY = wantedTop - builtBox.max.y;
-      } else {
-        const wantedBottom = anchor.y + (anchor.y - startBox.max.y) * factor;
-        deltaY = wantedBottom - builtBox.min.y;
+      if (Math.abs(up.y) > 0.999) {
+        const startBox = worldBoxOfShapes([item.startShape]);
+        const builtBox = worldBoxOfShapes([builtDraft(item.startShape, patch)]);
+        const anchorIsTop = up.y > 0 ? resizingFromBottom : !resizingFromBottom;
+        let deltaY = 0;
+        if (anchorIsTop && !flipped) {
+          const wantedTop = anchor.y + (startBox.max.y - anchor.y) * factor;
+          deltaY = wantedTop - builtBox.max.y;
+        } else if (!anchorIsTop && !flipped) {
+          const wantedBottom = anchor.y + (startBox.min.y - anchor.y) * factor;
+          deltaY = wantedBottom - builtBox.min.y;
+        } else if (!anchorIsTop && flipped) {
+          const wantedTop = anchor.y - (startBox.min.y - anchor.y) * factor;
+          deltaY = wantedTop - builtBox.max.y;
+        } else {
+          const wantedBottom = anchor.y + (anchor.y - startBox.max.y) * factor;
+          deltaY = wantedBottom - builtBox.min.y;
+        }
+        if (Math.abs(deltaY) > 1e-9) {
+          patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + deltaY, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+        }
+        return { id: item.id, patch };
       }
-      if (Math.abs(deltaY) > 1e-9) {
-        patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + deltaY, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
+      const before = measuredShapesExtent([item.startShape], up, up, up, WORLD_ORIGIN);
+      const built = measuredShapesExtent([builtDraft(item.startShape, patch)], up, up, up, WORLD_ORIGIN);
+      const anchorAlong = anchor.dot(up);
+      const wanted = anchorAlong + ((resizingFromBottom ? before.max.x : before.min.x) - anchorAlong) * (flipped ? -factor : factor);
+      const face = resizingFromBottom !== flipped ? built.max.x : built.min.x;
+      const delta = wanted - face;
+      if (Math.abs(delta) > 1e-9) {
+        patch.x = cleanNearZero((patch.x ?? item.startShape.x) + up.x * delta, 0.0005);
+        patch.z = cleanNearZero((patch.z ?? item.startShape.z) + up.z * delta, 0.0005);
+        patch.elevation = cleanNearZero(clamp((patch.elevation ?? 0) + up.y * delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005);
       }
       return { id: item.id, patch };
     }
@@ -1480,7 +1497,6 @@ export function resizeKeepingProportionsFromHeight(
     // The halves of an egg are not as high as the factor makes the rest (their neck keeps its length): the face towards
     // the side that stays is held along the frame normal, on the plate as on walls and slopes. The frame of one body
     // leaning on its workplane has no side the others stand on.
-    const standsOnFrame = !frame.singleShape || frame.singleShape.id === item.id || Math.abs(up.y) > 0.999 || Math.abs(up.dot(workplaneNormal(workplane))) > 0.999;
     if (isParametricEgg(item.startShape) && eggHasHalves(item.startShape) && standsOnFrame) {
       const past = nextFrameHeight < 0;
       const before = measuredShapesExtent([item.startShape], up, up, up, WORLD_ORIGIN);
@@ -2287,6 +2303,8 @@ export function turnedItemScalePatch(
   round = keepsRoundFootprint(shape),
   /** As for scaleSelectionItems; without it the stretch itself says so. */
   proportional?: boolean,
+  /** True for Alt / Grow from the centre: keep the body's centre on heightAnchor instead of predicting bottom from uniformScale. */
+  centred = false,
 ): Partial<WorkplaneShape> {
   const turn = quaternionForShape(shape);
   const stretch = (own: THREE.Vector3) => {
@@ -2339,9 +2357,15 @@ export function turnedItemScalePatch(
       });
   const axis = heightHoldAxis(frame);
   const bottomOf = (body: WorkplaneShape) => (axis.y === 1 ? worldBoxOfShapes([body]).min.y : measuredShapesExtent([body], axis, axis, axis, new THREE.Vector3()).min.x);
+  const centerOf = (body: WorkplaneShape) => {
+    if (axis.y === 1) return worldBoxOfShapes([body]).getCenter(new THREE.Vector3()).y;
+    const ext = measuredShapesExtent([body], axis, axis, axis, WORLD_ORIGIN);
+    return (ext.min.x + ext.max.x) / 2;
+  };
   const bottomScale = ownHeightStays && staysAtItsOffset(shape, axis) ? 1 : uniformScale;
   const wantedBottom = heightAnchor + (bottomOf(shape) - heightAnchor) * bottomScale;
-  const delta = wantedBottom - bottomOf(builtDraft(shape, { ...patch, x: center.x, z: center.z }));
+  const built = builtDraft(shape, { ...patch, x: center.x, z: center.z });
+  const delta = centred ? heightAnchor - centerOf(built) : wantedBottom - bottomOf(built);
   return {
     ...patch,
     x: cleanNearZero(center.x + axis.x * delta, 0.0005),
