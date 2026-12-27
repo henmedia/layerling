@@ -3113,6 +3113,36 @@ export default function Home() {
         const sameFile = before && now && (before.fileName === now.fileName || serverPartsOf(id).recorded());
         serverPartsOf(id).wroteElsewhere(now ? (sameFile ? now.revision : undefined) : null, entry && editorHistoryLoaded ? { at: entry.revision, mine: designPartsOf(entry), bodies: bodiesFingerprint(entry.shapes) } : null);
       }
+      const deletedElsewhere = [...new Set([...projectsRef.current.map((project) => project.id), ...unsavedProjectsRef.current.keys()])].filter((id) => deleted(id));
+      if (deletedElsewhere.length) {
+        deletedElsewhere.forEach((id) => {
+          deletedProjectIdsRef.current.add(id);
+          unsavedProjectsRef.current.delete(id);
+          trimmedHistoryToldRef.current.delete(id);
+        });
+        setUnsavedDesignsById((current) => {
+          let changed = false;
+          const updated = { ...current };
+          deletedElsewhere.forEach((id) => {
+            if (id in updated) {
+              delete updated[id];
+              changed = true;
+            }
+          });
+          return changed ? updated : current;
+        });
+        setProjectShapesById((current) => {
+          let changed = false;
+          const updated = { ...current };
+          deletedElsewhere.forEach((id) => {
+            if (id in updated) {
+              delete updated[id];
+              changed = true;
+            }
+          });
+          return changed ? updated : current;
+        });
+      }
       setProjects(joined);
       if (next.some((project) => !project.thumbnailUrl)) {
         void loadDesignThumbnails().then((thumbnails) => {
@@ -3284,11 +3314,11 @@ export default function Home() {
           // in the project's save queue so deletion/backup waits for it and live edits outrank it.
           const projectId = activeProjectId;
           const supersededAlready = (newestRequestedRevision.get(projectId) ?? 0) > loadedEntry.revision;
-          if (!supersededAlready && !deletedProjectIdsRef.current.has(projectId)) {
+          if (!supersededAlready && !isDesignDeleted(deletedProjectIdsRef.current)(projectId)) {
             const previousSave = projectShapeSaveQueuesRef.current[projectId] ?? Promise.resolve();
             const saveContext = projectShapeSaveContext(activeProject);
             const queuedSave = previousSave.catch(() => undefined).then(() => (
-              deletedProjectIdsRef.current.has(projectId)
+              isDesignDeleted(deletedProjectIdsRef.current)(projectId)
                 ? { skipped: true as const }
                 : saveProjectShapesWhenIdle(projectId, loadedEntry, saveContext)
             ));
@@ -3714,7 +3744,7 @@ export default function Home() {
       })
       .catch((error) => {
         // A design deleted meanwhile has nothing left to save.
-        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !deletedProjectIdsRef.current.has(snapshot.projectId) && !(isServerDesign() && tookNewer())) {
+        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId) && !(isServerDesign() && tookNewer())) {
           // The dashboard is not on screen while someone works; the editor has to say it too.
           // With the reason when it is one a person can act on: too big for the project file, or no room left (#475).
           // An error of such a kind may come without any text (#1639); the reason is then the kind's own sentence.
@@ -3860,7 +3890,7 @@ export default function Home() {
     }));
     const previousSave = projectShapeSaveQueuesRef.current[project.id] ?? Promise.resolve();
     const queuedSave = previousSave.catch(() => undefined).then(() => (
-      deletedProjectIdsRef.current.has(project.id)
+      isDesignDeleted(deletedProjectIdsRef.current)(project.id)
         ? { skipped: true as const }
         : saveProjectShapes(project.id, entry, projectShapeSaveContext(project))
     ));
