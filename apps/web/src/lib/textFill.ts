@@ -8,7 +8,7 @@ import { cachedBackInside, fittedBackInside, tagLayerSolid } from "@/lib/tagBack
 import { extrudeOutline, type OutlinePoint } from "@/lib/gearGeometry";
 import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { loftedTextEdge } from "@/lib/textEdgeLoft";
-import { freeManifold, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, kernelBroke, loadedManifoldRuntime, manifoldFaults, manifoldGaveUpOn, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
 import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
@@ -740,11 +740,18 @@ function textDisplayGeometryWithoutCable(shape: WorkplaneShape): THREE.BufferGeo
   }
   // The edge is lofted from the letters alone: on a layer with a pocket for the layer above (#215) or text on its back
   // that would fill both in, so there the pocket and the back win and the edge is left off (Antigravity round 36).
-  if (textHasEdge(shape) && !shape.textFlush?.pocket && !shape.textBack) return textEdgeGeometry(runtime, shape) ?? new THREE.BoxGeometry(0.001, shape.height, 0.001);
+  if (textHasEdge(shape) && !shape.textFlush?.pocket && !shape.textBack) {
+    const edged = textEdgeGeometry(runtime, shape);
+    if (edged) return edged;
+    if (loadedManifoldRuntime() !== runtime) throw kernelBroke();
+    return new THREE.BoxGeometry(0.001, shape.height, 0.001);
+  }
   // The 2D kernel extrudes the region itself: its mesh is closed whatever the outline looks like, where the
   // pieces built by hand could leave gaps along letters that touch (a line round a block font, #352).
   const closed = textFillClosedGeometry(runtime, shape);
   if (closed) return closed;
+  // A kernel that broke in textFillClosedGeometry is already dropped: tell the caller without calling textFillComponents on its dead heap.
+  if (loadedManifoldRuntime() !== runtime) throw kernelBroke();
   // A back text's fill is its letters alone; the text's own letters are no stand-in for them.
   if (shape.textBackFill) return new THREE.BoxGeometry(0.001, shape.height, 0.001);
   const components = textFillComponents(runtime, shape);
@@ -997,7 +1004,7 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
       try {
         indexed.setAttribute("position", new THREE.Float32BufferAttribute(skin.positions, 3));
         indexed.setIndex(skin.indices);
-        if (geometryIsSolid(runtime, indexed, undefined, true)) {
+        if (geometryIsSolid(runtime, indexed)) {
           const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
           geometry.computeBoundingBox();
           return keepEdgeHeight(geometry, edge);
@@ -1005,6 +1012,7 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
       } finally {
         indexed.dispose();
       }
+      if (loadedManifoldRuntime() !== runtime) return null;
     }
     const slabs = textEdgeSlabGeometry(runtime, keep, drawnEdgeSlabs(edge, size, shape.height), sectionAt);
     return slabs ? keepEdgeHeight(slabs, edge) : null;
