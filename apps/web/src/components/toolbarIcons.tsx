@@ -504,6 +504,17 @@ export function ToolbarPunchIcon(props: IconProps) {
   );
 }
 
+/** A brick wall broken off in steps at its top right. */
+export function ToolbarRuinIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M6 8h12v8h8v8h8v8h8v8H6Z" {...SOLID} />
+      <path d="M6 8h12v8h8v8h8v8h8v8H6Z" />
+      <path d="M6 16h12M6 24h20M6 32h28M14 16v8M22 24v8M14 32v8M28 32v8" />
+    </ToolbarVectorIcon>
+  );
+}
+
 /** A block whose boss on top is drawn dashed: the faces that go, the top closed again. */
 export function ToolbarDeleteFaceIcon(props: IconProps) {
   return (

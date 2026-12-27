@@ -142,6 +142,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_hollow_object` | bir gövdenin içini eşit duvar kalınlığıyla boşaltır |
 | `layerling_cut_out` | birbirine uyması için bir katıyı diğerinden kesip çıkarır: parça yerinde kalır, boşluk payı kadar büyütülmüş bir kopyası diğer gövdeden çıkarılır; `keepBoth` ile parça bir kesme şekli olur ve gövde yerinde iki parçaya kesilir |
 | `layerling_punch` | x, y veya z boyunca görülen bir katının dış hattını başka bir nesnenin içinden düz bir şekilde delip geçirir; zımba yerinde kalır ve ona değmesi gerekmez |
+| `layerling_break_bricks` | ayrı tuğlalı bir duvarı başka bir gövdenin örttüğü yerden yıkıp harabeye çevirir |
 | `layerling_offset_object` | sıkı geçmenin boşluk payını oluşturur: bir katıyı büyütür veya küçültür ya da büyütülmüş kopyayı delik olarak ekler veya yalnızca yan yüzeyleri kaydırır |
 | `layerling_list_faces` | hassas bir gövdenin yüzeylerini listeler |
 | `layerling_delete_faces` | yüzeyleri siler ve oluşan boşluğu kapatır |

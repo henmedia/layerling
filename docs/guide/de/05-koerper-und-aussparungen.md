@@ -106,6 +106,23 @@ Sind drei oder mehr Körper gewählt, nimmt layerling den Körper, der die meist
 
 Um den Umriss eines Körpers gerade durch einen anderen zu schneiden, wählst du zuerst den Stempel und dann den Körper zum Stanzen und klickst im Bereich {{ui:editor.group.combine}} auf {{ui:editor.tool.punch}}, oder du wählst es nach einem Rechtsklick. Die beiden müssen sich nicht berühren: Der Stempel kann irgendwo vor dem Körper stehen, es zählt nur sein Umriss entlang der {{ui:punch.axis}}. Eine Teekanne über einer Platte hinterlässt so eine Öffnung in Form einer Teekanne. layerling beginnt mit der Achse, entlang der der Stempel am weitesten vom Körper entfernt steht; X läuft von links nach rechts, Y von vorn nach hinten, Z nach oben. {{ui:punch.swap}} dreht die Rollen um, und das {{ui:punch.clearance}} macht die Öffnung ringsum größer, 0,2 mm für ein gedrucktes Teil, das hindurchpassen soll. {{ui:punch.apply}} gruppiert die Öffnung als exakten Skizzenkörper, der auf Aussparung steht, mit dem Körper, {{ui:editor.tool.ungroup}} nimmt sie also wieder heraus; der Stempel bleibt, wo er ist. Verschiebe oder drehe ihn und stanze noch einmal für eine andere Öffnung.
 
+## Eine Ziegelmauer zur Ruine machen
+
+{{ui:editor.tool.ruin}} lässt einen Teil einer Ziegelmauer einstürzen. Ein zweiter Körper zeigt, welchen.
+
+1. Gib der Mauer oder dem Haus lose Ziegel: die Oberflächentextur {{ui:surfaceTexture.bricks}} mit {{ui:inspector.surfacePatternPart}} und {{ui:inspector.surfaceBrickLoose}}, siehe [Formen setzen und einstellen](chapter:formen).
+2. Stelle eine Form, etwa eine Kugel oder einen Quader, über den Teil, der eingestürzt ist.
+3. Wähle beide aus und klicke auf {{ui:editor.tool.ruin}}. Die Vorschau zeigt, was stehen bleibt; die Form lässt sich noch verschieben.
+4. Klicke auf {{ui:ruin.apply}}.
+
+Die Ziegel innerhalb der Form fallen. Auch Ziegel, die den größten Teil ihrer Auflage verlieren, fallen, und alles, was lose hängt. Die Mauer dahinter bricht entlang der Fugen ab, in Stufen, wie echtes Mauerwerk. {{ui:ruin.ragged}} stellt ein, wie unregelmäßig der Rand ist, und mit {{ui:ruin.another}} fallen am Rand andere Ziegel.
+
+- Ohne {{ui:ruin.wall}} fallen nur die Ziegel ab, für eine alte Mauer, die einen Teil ihrer Vorderseite verloren hat.
+- Die Form bleibt stehen. Verschiebe sie und benutze sie noch einmal, oder lösche sie.
+- Die Mauer bleibt ein exakter Körper: Verrundungen gehen weiterhin, und sie steht mit jedem übrigen Ziegel im STEP-Export.
+- Die Einstellungen der Oberflächentextur sind danach weg, denn sie zu ändern würde die ganze Mauer neu legen. [[Strg]]+[[Z]] holt sie zurück.
+- Verputzte Ziegel lassen sich noch nicht abbrechen. Nimm zuerst den Putz ab.
+
 ## Eine Gruppe bearbeiten
 
 Ist eine Bohrung zu klein geraten, musst du die Gruppe nicht auflösen und neu bauen. Wähle die Gruppe aus und klicke in ihren Einstellungen auf {{ui:group.edit}}, in der Objektliste auf das Ordnersymbol, oder drücke [[E]]. In der Objektliste kannst du die Gruppe auch mit ihrem Pfeil aufklappen und eines ihrer Teile anklicken: Die Gruppe öffnet sich dann mit diesem Teil ausgewählt. Ein Doppelklick auf die Gruppe tut dasselbe, wie bei Tinkercad, auch bei einem Bündel; wer das nicht mag, schaltet {{ui:workspace.doubleClickOpensGroup}} in den Einstellungen ab. Ein Teil bewegt sich übrigens erst, wenn der Zeiger ein paar Pixel weit gezogen wurde, so verschiebt ein verwackelter Klick oder Doppelklick nichts. Die Teile liegen jetzt einzeln da, und du änderst sie mit allen Werkzeugen: ein Loch größer machen, einen Körper verschieben, eine Aussparung hinzufügen.

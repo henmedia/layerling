@@ -142,6 +142,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_hollow_object` | 以均勻壁厚抽殼實體 |
 | `layerling_cut_out` | 從一個實體中挖出另一個實體使兩者配合：零件保留，依間隙放大的副本從另一個實體中減去；使用 `keepBoth` 時零件作為切割形狀，實體在原位切成兩部分 |
 | `layerling_punch` | 沿 x、y 或 z 把一個實體的輪廓筆直沖穿另一個實體；沖頭保留，且不必接觸它 |
+| `layerling_break_bricks` | 在另一個實體覆蓋處拆掉帶獨立磚塊的牆，拆成廢墟 |
 | `layerling_offset_object` | 移動實體的所有面以得到配合間隙：放大或縮小實體，或把放大的副本作為孔加入，或只移動側面 |
 | `layerling_list_faces` | 列出精確實體的面 |
 | `layerling_delete_faces` | 刪除面並補平缺口 |

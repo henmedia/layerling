@@ -135,6 +135,10 @@ export const ERROR_RULES: ErrorRule[] = [
   // then the C++ library's). They came up raw; the sentence above speaks of the edge tool. "Aborted()" without a reason is
   // the solid kernel's own word for an allocation that failed; with one it is a load that did.
   { pattern: /memory access out of bounds|out of bounds memory access|\bindex (?:is )?out of bounds|cannot enlarge memory|\bbad_alloc\b|^Aborted\((?:OOM)?\)/i, key: "error.outOfMemory" },
+  // A wall with loose bricks that cannot be broken off (Discussion #3107, editorBrickRuin.ts).
+  { pattern: /bricks with plaster over them cannot be broken off/i, key: "ruin.errorPlaster" },
+  { pattern: /the shape covers no bricks/i, key: "ruin.errorMiss" },
+  { pattern: /nothing would be left of the wall/i, key: "ruin.errorNothingLeft" },
   // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
   { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
   { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },

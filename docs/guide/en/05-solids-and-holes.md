@@ -106,6 +106,23 @@ With three or more solids selected, layerling picks the body that overlaps the m
 
 To cut the outline of one body straight through another, select the punch first and then the body to punch, and click {{ui:editor.tool.punch}} in the {{ui:editor.group.combine}} area, or right-click and choose it there. The two need not touch: the punch can stand anywhere in front of the body, and only its outline seen along the {{ui:punch.axis}} counts, so a teapot held over a plate leaves a teapot-shaped opening. layerling starts with the axis along which the punch stands furthest from the body; X runs left to right, Y front to back, Z up. {{ui:punch.swap}} turns the roles around, and the {{ui:punch.clearance}} makes the opening larger on every side, 0.2 mm for a printed part that has to pass through. {{ui:punch.apply}} groups the opening with the body as an exact sketch body set to hole, so {{ui:editor.tool.ungroup}} takes it out again; the punch stays where it is. Move or turn it and punch again for another opening.
 
+## Breaking a brick wall into a ruin
+
+{{ui:editor.tool.ruin}} lets a part of a brick wall collapse. A second body shows which part.
+
+1. Give the wall or the house loose bricks: the surface texture {{ui:surfaceTexture.bricks}} with {{ui:inspector.surfacePatternPart}} and {{ui:inspector.surfaceBrickLoose}}, see [Shapes](chapter:shapes).
+2. Put any shape, such as a sphere or a box, over the part that has fallen.
+3. Select both and click {{ui:editor.tool.ruin}}. The preview shows what is left; the shape can still be moved.
+4. Click {{ui:ruin.apply}}.
+
+The bricks inside the shape fall. So do bricks that lose most of what they lay on, and anything that hangs loose. The wall behind breaks along the joints, in steps, as real brickwork does. {{ui:ruin.ragged}} sets how rough the edge is, and {{ui:ruin.another}} lets other bricks fall along it.
+
+- Without {{ui:ruin.wall}} only the bricks come off, for an old wall that has lost some of its face.
+- The shape stays when you are done. Move it and use it again, or delete it.
+- The wall stays an exact body: fillets still work on it, and it is in a STEP export with every brick that is left.
+- The surface texture's settings are gone afterwards, as changing them would lay the whole wall anew. [[Ctrl]]+[[Z]] brings them back.
+- Bricks with plaster over them cannot be broken yet. Take the plaster off first.
+
 ## Editing a group
 
 If a bore turned out too small, you do not have to dissolve the group and rebuild. Select the group and click {{ui:group.edit}} in its settings, the folder icon in the object list, or press [[E]]. In the object list you can also open the group with its arrow and click one of its parts: the group opens with that part selected. A double click on the group does the same, as in Tinkercad, on a bundle too; if you would rather not, switch off {{ui:workspace.doubleClickOpensGroup}} in the settings. A part only starts to move once the pointer has been dragged a few pixels, so a shaky click or double click does not nudge it. The parts now lie separately and you change them with every tool: make a hole larger, move a body, add a hole.

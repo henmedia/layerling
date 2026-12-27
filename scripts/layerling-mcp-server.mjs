@@ -277,6 +277,8 @@ async function callTool(name, args) {
       return bridgeCommand("offset_object", args, 780000);
     case "layerling_cut_out":
       return bridgeCommand("cut_out", args, 90000);
+    case "layerling_break_bricks":
+      return bridgeCommand("break_bricks", args, 120000);
     case "layerling_punch":
       return bridgeCommand("punch", args, 90000);
     case "layerling_array_objects":

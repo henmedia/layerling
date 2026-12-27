@@ -106,6 +106,23 @@ Cu trei sau mai multe solide selectate, layerling alege corpul care se suprapune
 
 Ca să tai conturul unui corp direct prin altul, selectează mai întâi ștanța și apoi corpul de ștanțat și fă clic pe {{ui:editor.tool.punch}} în zona {{ui:editor.group.combine}} sau fă clic dreapta și alege-l de acolo. Cele două nu trebuie să se atingă: ștanța poate sta oriunde în fața corpului, iar contează doar conturul ei văzut de-a lungul {{ui:punch.axis}}, astfel încât un ceainic ținut deasupra unei plăci lasă o deschidere în formă de ceainic. layerling pornește cu axa de-a lungul căreia ștanța stă cel mai departe de corp; X merge de la stânga la dreapta, Y din față spre spate, Z în sus. {{ui:punch.swap}} inversează rolurile, iar {{ui:punch.clearance}} face deschiderea mai mare pe fiecare latură, 0,2 mm pentru o piesă printată care trebuie să treacă prin ea. {{ui:punch.apply}} grupează deschiderea cu corpul ca un corp de schiță exact setat ca gaură, astfel încât {{ui:editor.tool.ungroup}} o scoate din nou; ștanța rămâne unde este. Mut-o sau rotește-o și ștanțează din nou pentru o altă deschidere.
 
+## Transformarea unui zid de cărămizi în ruină
+
+{{ui:editor.tool.ruin}} prăbușește o parte dintr-un zid de cărămizi. Un al doilea corp arată care parte.
+
+1. Dă zidului sau casei cărămizi separate: textura suprafeței {{ui:surfaceTexture.bricks}} cu {{ui:inspector.surfacePatternPart}} și {{ui:inspector.surfaceBrickLoose}}, vezi [Plasarea și ajustarea formelor](chapter:shapes).
+2. Pune o formă oarecare, de exemplu o sferă sau o cutie, peste partea prăbușită.
+3. Selectează-le pe amândouă și fă clic pe {{ui:editor.tool.ruin}}. Previzualizarea arată ce rămâne; forma încă poate fi mutată.
+4. Fă clic pe {{ui:ruin.apply}}.
+
+Cărămizile din interiorul formei cad. La fel și cele care își pierd cea mai mare parte din sprijin, precum și tot ce rămâne atârnat liber. Zidul din spate se rupe de-a lungul rosturilor, în trepte, ca o zidărie adevărată. {{ui:ruin.ragged}} stabilește cât de neregulată e marginea, iar cu {{ui:ruin.another}} cad alte cărămizi de-a lungul ei.
+
+- Fără {{ui:ruin.wall}} cad doar cărămizile, pentru un zid vechi care și-a pierdut o parte din față.
+- Forma rămâne. Mut-o și folosește-o din nou sau șterge-o.
+- Zidul rămâne un corp exact: rotunjirile încă funcționează, iar într-un export STEP apare cu fiecare cărămidă rămasă.
+- Setările texturii suprafeței dispar după aceea, fiindcă modificarea lor ar așeza din nou tot zidul. [[Ctrl]]+[[Z]] le aduce înapoi.
+- Cărămizile cu tencuială peste ele nu pot fi încă sparte. Îndepărtează mai întâi tencuiala.
+
 ## Editarea unui grup
 
 Dacă un alezaj a ieșit prea mic, nu trebuie să desfaci grupul și să reconstruiești. Selectează grupul și fă clic pe {{ui:group.edit}} în setările lui, pe pictograma de dosar din lista de obiecte sau apasă [[E]]. În lista de obiecte poți, de asemenea, să deschizi grupul cu săgeata lui și să faci clic pe una dintre părți: grupul se deschide cu acea parte selectată. Un dublu clic pe grup face același lucru, ca în Tinkercad, și pe un pachet; dacă preferi să nu, dezactivează {{ui:workspace.doubleClickOpensGroup}} în setări. O parte începe să se miște abia după ce cursorul a fost tras câțiva pixeli, deci un clic sau un dublu clic nesigur nu o mișcă. Acum părțile stau separat și le modifici cu orice unealtă: faci o gaură mai mare, muți un corp, adaugi o gaură.

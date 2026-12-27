@@ -7,7 +7,7 @@ import { looseBrickColors, looseBricksBundle, surfacePatternColor, surfaceTextur
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /** A brick cut along a gable or a window's round top, as the exact body a sketch of its outline makes. */
-async function extrudedBrick(outline: [number, number][][], height: number) {
+export async function extrudedBrick(outline: [number, number][][], height: number) {
   const points: SketchProfile["points"] = [];
   const segments: SketchProfile["segments"] = [];
   outline.forEach((ring, loop) => ring.forEach(([x, z], index) => {

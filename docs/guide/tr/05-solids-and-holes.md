@@ -106,6 +106,23 @@ Birbirine geçmesi gereken parçalar için — bir yaka içinde bir mil, bir kas
 
 Bir gövdenin dış hattını diğerinin içinden düz olarak kesmek için önce zımbayı, ardından zımbalanacak gövdeyi seçin ve {{ui:editor.group.combine}} alanındaki {{ui:editor.tool.punch}} aracına tıklayın ya da sağ tıklayıp oradan seçin. İkisinin birbirine dokunması gerekmez: zımba gövdenin önünde herhangi bir yerde durabilir ve yalnızca {{ui:punch.axis}} boyunca görülen dış hattı sayılır; dolayısıyla bir plakanın üzerinde tutulan bir çaydanlık çaydanlık biçiminde bir açıklık bırakır. layerling zımbanın gövdeye en uzak durduğu eksenle başlar; X soldan sağa, Y önden arkaya, Z yukarı doğru uzanır. {{ui:punch.swap}} rolleri tersine çevirir ve {{ui:punch.clearance}} açıklığı her yandan büyütür; içinden geçmesi gereken basılmış bir parça için 0,2 mm uygundur. {{ui:punch.apply}} açıklığı delik olarak ayarlanmış tam bir eskiz gövdesi biçiminde gövdeyle gruplar, böylece {{ui:editor.tool.ungroup}} onu yeniden çıkarır; zımba yerinde kalır. Başka bir açıklık için onu taşıyın veya döndürün ve yeniden zımbalayın.
 
+## Tuğla duvarı yıkıp harabeye çevirme
+
+{{ui:editor.tool.ruin}} tuğla duvarın bir bölümünü çökertir. Hangi bölüm olacağını ikinci bir gövde gösterir.
+
+1. Duvara ya da eve ayrı tuğlalar verin: {{ui:inspector.surfacePatternPart}} ve {{ui:inspector.surfaceBrickLoose}} seçenekleriyle {{ui:surfaceTexture.bricks}} yüzey dokusu, bkz. [Şekiller](chapter:shapes).
+2. Küre ya da kutu gibi herhangi bir şekli yıkılan bölümün üzerine koyun.
+3. İkisini seçip {{ui:editor.tool.ruin}} aracına tıklayın. Önizleme geriye ne kalacağını gösterir; şekli hâlâ taşıyabilirsiniz.
+4. {{ui:ruin.apply}} düğmesine tıklayın.
+
+Şeklin içindeki tuğlalar düşer. Dayanağının çoğunu yitiren tuğlalar ve boşta kalan her şey de düşer. Arkadaki duvar, gerçek tuğla örgüsü gibi derzler boyunca basamak basamak kırılır. {{ui:ruin.ragged}} kenarın ne kadar pürüzlü olacağını belirler, {{ui:ruin.another}} ise kenar boyunca başka tuğlaları düşürür.
+
+- {{ui:ruin.wall}} kapalıyken yalnızca tuğlalar dökülür; yüzünün bir kısmını yitirmiş eski bir duvar için uygundur.
+- İşiniz bitince şekil kalır. Taşıyıp yeniden kullanın ya da silin.
+- Duvar kesin gövde olarak kalır: kenarları hâlâ yuvarlatılabilir ve STEP dışa aktarımında kalan her tuğlayla yer alır.
+- Yüzey dokusunun ayarları sonrasında kaybolur, çünkü onları değiştirmek tüm duvarı baştan örerdi. [[Ctrl]]+[[Z]] geri getirir.
+- Üzeri sıvalı tuğlalar henüz kırılamıyor. Önce sıvayı kaldırın.
+
 ## Bir grubu düzenleme
 
 Bir delik çok küçük çıktıysa grubu çözüp baştan kurmanız gerekmez. Grubu seçin ve ayarlarındaki {{ui:group.edit}} düğmesine, nesne listesindeki klasör simgesine tıklayın veya [[E]] tuşuna basın. Nesne listesinde grubu okuyla açıp parçalarından birine de tıklayabilirsiniz: grup o parça seçili olarak açılır. Tinkercad'deki gibi gruba çift tıklamak da aynısını yapar, pakette de geçerlidir; bunu istemiyorsanız ayarlardan {{ui:workspace.doubleClickOpensGroup}} seçeneğini kapatın. Bir parça yalnızca işaretçi birkaç piksel sürüklendikten sonra hareket etmeye başlar, böylece titrek bir tıklama veya çift tıklama onu yerinden oynatmaz. Parçalar artık ayrı ayrı durur ve her araçla onları değiştirebilirsiniz: bir deliği büyütün, bir gövdeyi taşıyın, bir delik ekleyin.

@@ -40,7 +40,7 @@ import { ribbonCollapsePriority, ribbonFoldOf, useRibbonFold } from "@/lib/ribbo
 import { ribbonLabel } from "@/lib/ribbonLabel";
 import { normalizePolygonSides, normalizeStarInnerPercent, SKETCH_POLYGON_MAX_SIDES, SKETCH_POLYGON_MIN_SIDES, SKETCH_STAR_MAX_INNER_PERCENT, SKETCH_STAR_MIN_INNER_PERCENT } from "@/lib/sketchPrimitives";
 import { SketchBoltCircleIcon, SketchEllipseIcon, SketchHalfCircleIcon, SketchPieSliceIcon, ToolbarAlignIcon, ToolbarMoldIcon, ToolbarAttachmentsIcon, ToolbarBuildPlatesIcon, ToolbarCenterOnWorkplaneIcon, ToolbarChamferIcon, ToolbarCaretDownIcon, ToolbarAdapterIcon, ToolbarCookieCutterIcon, ToolbarFlexiIcon, ToolbarLidIcon,
-  ToolbarCableChannelIcon, ToolbarMouldingIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarBlendIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
+  ToolbarCableChannelIcon, ToolbarMouldingIcon, ToolbarRuinIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarBlendIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
 import { type SketchPrimitive, type SketchTool } from "../SketchWorkspace";
 import { CommandPalette, type PaletteCommand } from "./CommandPalette";
 import type { NavlibCategory } from "@/lib/navlib";
@@ -230,7 +230,7 @@ const modifySectionLabel = (section: string) => MODIFY_SECTIONS.find(([key]) => 
 
 /** What a greyed-out tool waits for; its tooltip says so. */
 export type ToolNeed =
-  | "selection" | "body" | "oneBody" | "oneSolid" | "solid" | "twoBodies" | "twoObjects" | "twoSolids" | "twoOrMoreSolids"
+  | "selection" | "body" | "oneBody" | "oneSolid" | "solid" | "twoBodies" | "twoObjects" | "twoSolids" | "twoOrMoreSolids" | "looseBricks"
   | "intersect" | "group" | "visibleBodies" | "mesh" | "exactMesh" | "loft" | "adapter";
 const need = (key: ToolNeed) => key;
 const needText = (key: ToolNeed) => (key === "loft" ? t("status.loftNeedsSketches") : key === "adapter" ? t("adapter.error.needsTwo") : t(`editor.needs.${key}` as const));
@@ -260,7 +260,7 @@ function onlyLockMissing(key: ToolNeed, facts: SelectionFacts) {
     case "oneBody": case "oneSolid": case "exactMesh": return facts.count === 1;
     case "mesh": return facts.isMesh;
     case "twoBodies": case "twoObjects": case "intersect": case "twoOrMoreSolids": return facts.count >= 2;
-    case "twoSolids": return facts.count === 2;
+    case "twoSolids": case "looseBricks": return facts.count === 2;
     case "loft": return facts.loftable;
     // An adapter leaves its two bodies as they are: a lock is never in its way.
     case "adapter": return false;
@@ -449,6 +449,9 @@ export function SecondaryToolbar({
   canPunch,
   onPunch,
   punchActive,
+  canRuin,
+  onRuin,
+  ruinActive,
   onDeleteFace,
   deleteFaceActive,
   canSimplify,
@@ -692,6 +695,10 @@ export function SecondaryToolbar({
   canPunch?: boolean;
   onPunch: () => void;
   punchActive: boolean;
+  /** Ruin (Discussion #3107): loose bricks and their wall break off where a second body covers them. */
+  canRuin: boolean;
+  onRuin: () => void;
+  ruinActive: boolean;
   onDeleteFace: () => void;
   deleteFaceActive: boolean;
   canSimplify: boolean;
@@ -1311,6 +1318,7 @@ export function SecondaryToolbar({
     { id: "intersect", label: t("editor.tool.intersect"), icon: ToolbarIntersectionIcon, action: onIntersect, enabled: canIntersect || intersectPreviewActive, active: intersectPreviewActive, needs: need("intersect") },
     { id: "cutOut", label: t("editor.tool.cutOut"), icon: ToolbarCutOutIcon, action: onCutOut, enabled: canCutOut || cutOutActive, active: cutOutActive, needs: need("twoOrMoreSolids") },
     { id: "punch", label: t("editor.tool.punch"), icon: ToolbarPunchIcon, action: onPunch, enabled: (canPunch ?? false) || punchActive, active: punchActive, needs: need("twoSolids") },
+    { id: "ruin", label: t("editor.tool.ruin"), icon: ToolbarRuinIcon, action: onRuin, enabled: canRuin || ruinActive, active: ruinActive, needs: need("looseBricks") },
     { id: "hull", label: t("editor.tool.hull"), icon: ToolbarHullIcon, action: onHull, enabled: canHull, needs: need("twoBodies") },
     { id: "blend", label: t("editor.tool.blend"), icon: ToolbarBlendIcon, action: onBlend, enabled: canBlend, needs: need("twoBodies") },
     { id: "adapter", label: t("editor.tool.adapter"), icon: ToolbarAdapterIcon, action: onAdapter, enabled: canAdapter || adapterActive, active: adapterActive, needs: need("adapter") },

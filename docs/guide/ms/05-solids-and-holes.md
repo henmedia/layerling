@@ -106,6 +106,23 @@ Dengan tiga atau lebih pepejal dipilih, layerling memilih badan yang paling bany
 
 Untuk memotong garis luar satu jasad terus menembusi jasad lain, pilih penebuk terlebih dahulu dan kemudian jasad yang hendak ditebuk, dan klik {{ui:editor.tool.punch}} di kawasan {{ui:editor.group.combine}}, atau klik kanan dan pilihnya di situ. Kedua-duanya tidak perlu bersentuhan: penebuk boleh berada di mana-mana di hadapan jasad, dan hanya garis luarnya yang dilihat sepanjang {{ui:punch.axis}} yang dikira, jadi teko yang dipegang di atas pinggan meninggalkan bukaan berbentuk teko. layerling bermula dengan paksi di mana penebuk berada paling jauh dari jasad; X merentas kiri ke kanan, Y depan ke belakang, Z ke atas. {{ui:punch.swap}} menukar peranan kedua-duanya, dan {{ui:punch.clearance}} menjadikan bukaan lebih besar di setiap sisi, 0.2 mm untuk bahagian bercetak yang perlu melaluinya. {{ui:punch.apply}} mengumpulkan bukaan itu bersama jasad sebagai jasad lakaran tepat yang ditetapkan sebagai lubang, jadi {{ui:editor.tool.ungroup}} mengeluarkannya semula; penebuk kekal di tempatnya. Gerak atau putarkannya dan tebuk sekali lagi untuk bukaan lain.
 
+## Merobohkan dinding bata menjadi runtuhan
+
+{{ui:editor.tool.ruin}} meruntuhkan sebahagian dinding bata. Jasad kedua menunjukkan bahagian yang mana.
+
+1. Berikan dinding atau rumah itu bata berasingan: tekstur permukaan {{ui:surfaceTexture.bricks}} dengan {{ui:inspector.surfacePatternPart}} dan {{ui:inspector.surfaceBrickLoose}}, lihat [Bentuk](chapter:shapes).
+2. Letakkan sebarang bentuk, seperti sfera atau kotak, di atas bahagian yang telah runtuh.
+3. Pilih kedua-duanya dan klik {{ui:editor.tool.ruin}}. Pratonton menunjukkan apa yang tinggal; bentuk itu masih boleh digerakkan.
+4. Klik {{ui:ruin.apply}}.
+
+Bata di dalam bentuk akan jatuh. Begitu juga bata yang hilang sebahagian besar alasnya, dan apa sahaja yang tergantung. Dinding di belakang pecah mengikut sambungan, bertingkat, seperti kerja bata sebenar. {{ui:ruin.ragged}} menetapkan sekasar mana tepinya, dan {{ui:ruin.another}} membuatkan bata lain jatuh di sepanjangnya.
+
+- Tanpa {{ui:ruin.wall}} hanya bata yang tertanggal, sesuai untuk dinding lama yang sudah hilang sebahagian mukanya.
+- Bentuk itu kekal selepas selesai. Gerakkan dan gunakannya lagi, atau padamkannya.
+- Dinding kekal sebagai jasad tepat: filet masih boleh dibuat padanya, dan eksport STEP mengandungi setiap bata yang tinggal.
+- Tetapan tekstur permukaan hilang selepas itu, kerana mengubahnya akan menyusun semula seluruh dinding. [[Ctrl]]+[[Z]] mengembalikannya.
+- Bata yang ditutupi plaster belum boleh dipecahkan. Tanggalkan plaster dahulu.
+
 ## Menyunting kumpulan
 
 Jika gerekan ternyata terlalu kecil, anda tidak perlu meleraikan kumpulan dan membina semula. Pilih kumpulan itu dan klik {{ui:group.edit}} dalam tetapannya, ikon folder dalam senarai objek, atau tekan [[E]]. Dalam senarai objek anda juga boleh membuka kumpulan dengan anak panahnya dan mengklik salah satu bahagiannya: kumpulan dibuka dengan bahagian tersebut dipilih. Klik dua kali pada kumpulan melakukan perkara yang sama, seperti dalam Tinkercad, dan pada berkas juga; jika anda lebih suka tidak begitu, matikan {{ui:workspace.doubleClickOpensGroup}} dalam tetapan. Sesuatu bahagian hanya mula bergerak setelah penunjuk diseret beberapa piksel, jadi klik atau klik dua kali yang goyah tidak menggesernya. Bahagian-bahagian kini berada secara berasingan dan anda boleh mengubahnya dengan setiap alat: besarkan lubang, gerakkan jasad, tambah lubang.

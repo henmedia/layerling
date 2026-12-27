@@ -19,8 +19,8 @@ describe("Group B editor tools: CutOut/Punch cancel, lids/mold lock, keepHollowi
     expect(cutOutBlock).toContain("const run = ++cutOutRunRef.current;");
     expect(cutOutBlock).toContain("if (cutOutRunRef.current !== run) return;");
 
-    const punchBlock = sliceBetween("const punchRunRef = useRef(0);", "useEffect(() => {");
-    expect(punchBlock).toContain("punchRunRef.current += 1;");
+    const punchBlock = sliceBetween("const applyPunchTool = useCallback", "useEffect(() => {");
+    expect(sliceBetween("const startPunchTool = useCallback", "const applyRuin = useCallback")).toContain("punchRunRef.current += 1;");
     expect(punchBlock).toContain("const run = ++punchRunRef.current;");
     expect(punchBlock).toContain("if (punchRunRef.current !== run) return;");
   });

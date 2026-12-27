@@ -108,6 +108,23 @@ Med tre eller flere solide legemer valgt vælger layerling det legeme, der overl
 
 For at skære omridset af et legeme lige gennem et andet vælger du først stemplet og derefter legemet, der skal udstanses, og klikker på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}}, eller vælger det efter et højreklik. De to behøver ikke at røre hinanden: stemplet kan stå hvor som helst foran legemet, og kun dets omrids set langs {{ui:punch.axis}} tæller. En tekande holdt over en plade efterlader altså en åbning formet som en tekande. layerling begynder med den akse, langs hvilken stemplet står længst fra legemet; X går fra venstre mod højre, Y forfra og bagud, Z opad. {{ui:punch.swap}} bytter rollerne, og {{ui:punch.clearance}} gør åbningen større hele vejen rundt, 0,2 mm for en printet del, der skal passere igennem. {{ui:punch.apply}} grupperer åbningen med legemet som et præcist skitselegeme sat til hul, så {{ui:editor.tool.ungroup}} tager det ud igen; stemplet bliver, hvor det er. Flyt eller drej det og udstans igen for en anden åbning.
 
+## Gør en murstensmur til en ruin
+
+{{ui:editor.tool.ruin}} lader en del af en murstensmur styrte sammen. Et andet legeme viser hvilken del.
+
+1. Giv muren eller huset løse mursten: overfladestrukturen {{ui:surfaceTexture.bricks}} med {{ui:inspector.surfacePatternPart}} og {{ui:inspector.surfaceBrickLoose}}, se [Placering og justering af former](chapter:shapes).
+2. Sæt en form, for eksempel en kugle eller en kasse, hen over den del, der er styrtet sammen.
+3. Vælg begge, og klik på {{ui:editor.tool.ruin}}. Forhåndsvisningen viser, hvad der bliver tilbage; formen kan stadig flyttes.
+4. Klik på {{ui:ruin.apply}}.
+
+Stenene inden i formen falder. Det gør sten, der mister det meste af det, de ligger på, også, og alt, der hænger løst. Muren bagved brækker langs fugerne, i trin, som rigtigt murværk. {{ui:ruin.ragged}} bestemmer, hvor ujævn kanten er, og med {{ui:ruin.another}} falder der andre sten langs kanten.
+
+- Uden {{ui:ruin.wall}} falder kun stenene af, til en gammel mur, der har mistet noget af sin forside.
+- Formen bliver stående. Flyt den og brug den igen, eller slet den.
+- Muren forbliver et nøjagtigt legeme: man kan stadig runde kanter, og den kommer med i en STEP-eksport med hver sten, der er tilbage.
+- Indstillingerne for overfladestrukturen er væk bagefter, for ændrede man dem, blev hele muren lagt på ny. [[Ctrl]]+[[Z]] henter dem tilbage.
+- Mursten med puds over kan ikke brydes af endnu. Tag pudsen af først.
+
 ## Redigering af en gruppe
 
 Hvis en boring blev for lille, behøver du ikke opløse gruppen og bygge igen. Vælg gruppen og klik på {{ui:group.edit}} i dens indstillinger, mappeikonet i objektlisten, eller tryk [[E]]. I objektlisten kan du også åbne gruppen med dens pil og klikke på en af dens dele: gruppen åbnes med den del markeret. Et dobbeltklik på gruppen gør det samme, som i Tinkercad, også på et bundt; vil du hellere ikke, så slå {{ui:workspace.doubleClickOpensGroup}} fra i indstillingerne. En del begynder først at flytte sig når markøren er trukket et par pixels, så et ustabilt klik eller dobbeltklik skubber ikke til den. Delene ligger nu hver for sig og du ændrer dem med alle værktøjer: gør et hul større, flyt en form, tilføj et hul.

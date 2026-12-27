@@ -440,6 +440,8 @@ import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
 import { bodyWithLooseBricks } from "@/lib/editorLooseBricks";
+import { hasLooseBricks, openedRuinHouse, ruinedHouse, ruinPair, ruinPreview, ruinResult } from "@/lib/editorBrickRuin";
+import { normalizeRuinSettings, RUIN_DEFAULTS, type RuinSettings } from "@/lib/brickRuin";
 import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
@@ -548,6 +550,7 @@ const ThreadInsertPanel = lazyPanel(() => import("./workplane/ThreadInsertPanel"
 const MagnetPocketPanel = lazyPanel(() => import("./workplane/MagnetPocketPanel").then((module) => module.MagnetPocketPanel));
 const PaintPanel = lazyPanel(() => import("./workplane/PaintPanel").then((module) => module.PaintPanel));
 const FaceToolPanel = lazyPanel(() => import("./workplane/FaceToolPanel").then((module) => module.FaceToolPanel));
+const RuinPanel = lazyPanel(() => import("./workplane/RuinPanel").then((module) => module.RuinPanel));
 const SupportRibPanel = lazyPanel(() => import("./workplane/SupportRibPanel").then((module) => module.SupportRibPanel));
 const StencilBridgePanel = lazyPanel(() => import("./workplane/StencilBridgePanel").then((module) => module.StencilBridgePanel));
 const MeshSimplifyPanel = lazyPanel(() => import("./workplane/MeshSimplifyPanel").then((module) => module.MeshSimplifyPanel));
@@ -806,12 +809,6 @@ type EdgeModifierSession = {
   componentPreviews: EdgeModifierComponentPreview[];
 };
 
-/**
- * The edge to unselect: the one added when a working treatment broke. It
- * stays the culprit while more edges are added on top. Without a working
- * selection to compare to (the first pick, or the size was changed), the
- * worker's own finding stands.
- */
 /** The moulding the CAD worker built along edges of `source`, as an exact body in its colour (Discussion #3106). */
 function mouldingShape(source: WorkplaneShape, made: Extract<CadModifierWorkerResponse, { type: "preview" }>, id: string): WorkplaneShape | null {
   const positions = Array.from(made.indices, (vertex) => [0, 1, 2].map((axis) => made.positions[vertex * 3 + axis])).flat();
@@ -853,6 +850,12 @@ function mcpPickedEdgeIds(params: Record<string, unknown>, edges: CadModifierEdg
   return { selectedEdgeIds, selectableIds };
 }
 
+/**
+ * The edge to unselect: the one added when a working treatment broke. It
+ * stays the culprit while more edges are added on top. Without a working
+ * selection to compare to (the first pick, or the size was changed), the
+ * worker's own finding stands.
+ */
 function conflictEdgeIds(session: EdgeModifierSession, workerFailedEdgeIds: number[]) {
   const added = edgesAddedSinceWorking(session);
   const earlier = new Set(session.failedEdgeIds ?? []);
@@ -2941,7 +2944,7 @@ function offersCylinderWrap(selected: readonly WorkplaneShape[]) {
 
 /** Rows of the menu at the pointer that are ribbon tools of the same id: they follow the ribbon in the simple mode and the profile. */
 const CONTEXT_MENU_RIBBON_TOOLS: ReadonlySet<string> = new Set([
-  "duplicate", "copy", "paste", "delete", "group", "ungroup", "cutOut", "punch", "offset", "chamfer", "fillet", "moulding", "hollow", "deleteFace",
+  "duplicate", "copy", "paste", "delete", "group", "ungroup", "cutOut", "punch", "ruin", "offset", "chamfer", "fillet", "moulding", "hollow", "deleteFace",
   "holePattern", "faceTool", "supportRib", "stencilBridges", "align", "mirror", "simplify", "makeExact", "drop",
 ]);
 
@@ -4837,7 +4840,10 @@ export function LayerlingEditor({
   const shellPreviewBuiltRef = useRef<{ key: string; shape: WorkplaneShape } | null>(null);
   /** Cut out (#927, #3098): `hostId` gets cavities for all other bodies in `targetIds`, which stay as they are. */
   const [cutOutTool, setCutOutTool] = useState<{ targetIds: string[]; hostId: string; clearance: number; keepBoth: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
-  const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; busy: boolean; error: string | null } | null>(null);
+  // `ruin`: the other tool in which one body shows where another one is cut (Discussion #3107), the "punch" there the shape
+  // that covers the fallen part and the target the house with loose bricks. One of the two is open, so they share this.
+  const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; busy: boolean; error: string | null; ruin?: RuinSettings } | null>(null);
+  const [ruinShown, setRuinShown] = useState<{ key: string; shape: WorkplaneShape | null; fallen: number | null; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
   const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   /** A lid (#1009) for the bodies `targetIds`, open at the top; it comes out beside them. */
@@ -6108,6 +6114,9 @@ export function LayerlingEditor({
         ? [...shapes, ...faceToolPreviewParts]
         : supportRibPreview?.shape
         ? [...shapes, supportRibPreview.shape]
+        : punchTool?.ruin && ruinShown?.shape
+        // The covering shape see-through, as a hole is drawn, so what is left shows inside it and it can still be moved.
+        ? shapes.map((shape) => shape.id === punchTool.targetId ? ruinShown.shape as WorkplaneShape : shape.id === punchTool.punchId ? { ...shape, hole: true } : shape)
         : stencilBridgePreview?.bridges.length
         ? [...shapes, ...stencilBridgePreview.bridges]
         : edgeModifier?.preview && edgeModifier.kind === "moulding"
@@ -6125,7 +6134,7 @@ export function LayerlingEditor({
         : mirrorMode && mirrorPreviewAxis
           ? measuredForView(() => mirroredShapesForSelection(shapes, selectedIds, selectedShapes, mirrorPreviewAxis, effectiveMirrorAnchorIdValue).nextShapes)
           : shapes,
-    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, effectiveMirrorAnchorIdValue, faceToolPreviewParts, supportRibPreview, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewShape, shellPreviewTarget?.id],
+    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, effectiveMirrorAnchorIdValue, faceToolPreviewParts, supportRibPreview, punchTool?.punchId, punchTool?.ruin, punchTool?.targetId, ruinShown, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewShape, shellPreviewTarget?.id],
   );
   // The preview of an intersection (#372): the operands see-through, and what they share as a body of its own on top.
   const [intersectPreviewIds, setIntersectPreviewIds] = useState<string[] | null>(null);
@@ -13627,16 +13636,21 @@ export function LayerlingEditor({
 
   const punchRunRef = useRef(0);
 
-  const startPunchTool = useCallback(() => {
+  const startPunchTool = useCallback((ruin = false) => {
     if (punchTool) {
       punchRunRef.current += 1;
       setPunchTool(null);
-      return;
+      if (Boolean(punchTool.ruin) === ruin) return;
     }
     if (refuseBodyLockedSelection()) return;
     // The punch is the body picked first, as one holds the stamp before choosing what to stamp.
-    const [punch, target] = selectedIds.map((id) => selectedShapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
-    if (selectedShapes.length !== 2 || !punch || !target || [punch, target].some((shape) => shape.hole || isNonSolidShape(shape) || shape.groupOperation === "bundle")) {
+    const pair = ruin ? ruinPair(selectedShapes) : null;
+    if (ruin && !pair) {
+      setNotice(t("status.ruinSelectTwo"));
+      return;
+    }
+    const [punch, target] = pair ? [pair.shape, pair.house] : selectedIds.map((id) => selectedShapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+    if (!ruin && (selectedShapes.length !== 2 || !punch || !target || [punch, target].some((shape) => shape.hole || isNonSolidShape(shape) || shape.groupOperation === "bundle"))) {
       setNotice(t("status.punchSelectTwo"));
       return;
     }
@@ -13675,8 +13689,69 @@ export function LayerlingEditor({
     setCableTool((current) => (current && !current.busy ? null : current));
     setShellTool((current) => (current && !current.busy ? null : current));
     setDeleteFaceTool((current) => (current && !current.busy ? null : current));
+    if (ruin) {
+      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, busy: false, error: null, ruin: { ...RUIN_DEFAULTS } });
+      return;
+    }
     setPunchTool({ punchId: punch.id, targetId: target.id, axis: measuredForView(() => punchAxisBetween(meshForShape(punch), meshForShape(target))), clearance: 0, busy: false, error: null });
   }, [adapterTool?.busy, cableTool?.busy, closeSplit, cookieCutterTool?.busy, cutOutTool?.busy, deleteFaceTool?.busy, edgeModifier, faceTool?.busy, flexiTool?.busy, holePatternTool?.busy, invalidateCadModifierSession, lidTool?.busy, moldTool?.busy, punchTool, refuseLockedSelection, selectedIds, selectedShapes, shellTool?.busy, stencilBridgeTool?.busy, supportRibTool?.busy, threadInsertTool?.busy, refuseBodyLockedSelection, stopCruise]);
+
+  // The ruin as it would be, worked out a moment after the settings or one of the two bodies change.
+  const ruinSource = punchTool?.ruin ? { shape: shapes.find((shape) => shape.id === punchTool.punchId), house: shapes.find((shape) => shape.id === punchTool.targetId) } : null;
+  const ruinKey = punchTool?.ruin && ruinSource?.shape && ruinSource.house
+    ? JSON.stringify([projectShapesFingerprint([ruinSource.house]), projectShapesFingerprint([ruinSource.shape]), punchTool.ruin])
+    : null;
+  const ruinFoundRef = useRef<{ key: string; opened: ReturnType<typeof openedRuinHouse>; result: Awaited<ReturnType<typeof ruinResult>> } | null>(null);
+  useEffect(() => {
+    const [house, shape, settings] = [ruinSource?.house, ruinSource?.shape, punchTool?.ruin];
+    if (!ruinKey || !house || !shape || !settings) {
+      ruinFoundRef.current = null;
+      setRuinShown(null);
+      return;
+    }
+    let called = true;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        const opened = madeToKeep(() => openedRuinHouse(house));
+        const result = await ruinResult(opened, shape, settings);
+        if (!called) return;
+        ruinFoundRef.current = { key: ruinKey, opened, result };
+        setRuinShown({ key: ruinKey, shape: ruinPreview(opened, result), fallen: result.gone.length, error: null });
+      })().catch((error: unknown) => {
+        if (called) setRuinShown({ key: ruinKey, shape: null, fallen: null, error: localizedError(error instanceof Error ? error.message : String(error)) });
+      });
+    }, 150);
+    return () => {
+      called = false;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key holds the two bodies and the settings
+  }, [ruinKey]);
+
+  const applyRuin = useCallback(() => {
+    const found = ruinFoundRef.current;
+    if (!punchTool?.ruin || punchTool.busy || !found || found.key !== ruinKey) return;
+    const { targetId } = punchTool;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([found.opened.house]);
+    const run = ++punchRunRef.current;
+    setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
+    void ruinedHouse(found.opened, found.result, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal)
+      .then((ruin) => {
+        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
+        if (punchRunRef.current !== run) return;
+        const house = shapesRef.current.find((shape) => shape.id === targetId);
+        if (!house || projectShapesFingerprint([house]) !== sourceFingerprint) throw new Error(t("status.punchChanged"));
+        setPunchTool(null);
+        commitShapes(shapesRef.current.map((shape) => shape.id === targetId ? ruin : shape), ruin.id, tPlural(found.result.gone.length, "status.ruinDoneOne", "status.ruinDoneMany"));
+      })
+      .catch((error: unknown) => {
+        if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
+        if (punchRunRef.current !== run) return;
+        const message = localizedError(error instanceof Error ? error.message : String(error));
+        setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
+      });
+  }, [commitShapes, droppedUnderHistory, punchTool, ruinKey]);
 
   const applyPunchTool = useCallback(() => {
     if (!punchTool || punchTool.busy) return;
@@ -29171,6 +29246,31 @@ export function LayerlingEditor({
         return group ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, punch: committedSummary(punch), direction, clearance };
       }
 
+      if (command.action === "break_bricks") {
+        const pair = [findShape(params.id), findShape(params.shapeId)];
+        const [house, cover] = pair;
+        if (!house || !cover) throw new Error("Object not found: pass id, the body with loose bricks, and shapeId, the body that covers what has fallen");
+        if (!hasLooseBricks(house)) throw new Error("id must be a body with loose bricks on it: lay them first with layerling_texture_surface (pattern bricks, patternPart and brickLoose true)");
+        if (!ruinPair([house, cover])) throw new Error("shapeId must be a single body without loose bricks of its own");
+        if (bodyLocked(house)) throw new Error("Unlock the object before breaking its bricks off");
+        if (house.hidden) throw new Error("Show the object before breaking its bricks off");
+        mcpCheckFiniteNumbers(params, ["ragged", "seed"]);
+        if (typeof params.ragged === "number" && (params.ragged < 0 || params.ragged > 1)) throw new Error("ragged must be from 0 to 1");
+        if (params.wall !== undefined && typeof params.wall !== "boolean") throw new Error("wall must be true or false");
+        const settings = normalizeRuinSettings(params);
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceFingerprint = projectShapesFingerprint([house, cover]);
+        const opened = madeToKeep(() => openedRuinHouse(house));
+        const result = await ruinResult(opened, cover, settings);
+        const ruin = await ruinedHouse(opened, result, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const now = [house.id, cover.id].map((id) => shapesRef.current.find((shape) => shape.id === id));
+        if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || now.some((shape) => !shape) || projectShapesFingerprint(now as WorkplaneShape[]) !== sourceFingerprint) {
+          throw new Error("The scene changed while the bricks were breaking off; run the command again");
+        }
+        commitShapes(shapesRef.current.map((shape) => shape.id === house.id ? ruin : shape), ruin.id, tPlural(result.gone.length, "status.ruinDoneOne", "status.ruinDoneMany"));
+        return { object: committedSummary(ruin), fallen: result.gone.length, bricksLeft: opened.bricks.length - result.gone.length, wallBroken: result.cuts.length > 0, settings };
+      }
+
       if (command.action === "array_objects") {
         const requestedIds = mcpObjectIds(params.ids);
         const ids = requestedIds.length > 0 ? requestedIds : selectedIdsRef.current;
@@ -33880,8 +33980,9 @@ export function LayerlingEditor({
       items.push({ key: "cutOut", label: t("editor.tool.cutOut"), onSelect: startCutOutTool });
     }
     if (selectedShapes.length === 2 && !bodyHeld && selectedShapes.every((shape) => !shape.hole && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")) {
-      items.push({ key: "punch", label: t("editor.tool.punch"), onSelect: startPunchTool });
+      items.push({ key: "punch", label: t("editor.tool.punch"), onSelect: () => startPunchTool() });
     }
+    if (!bodyHeld && ruinPair(selectedShapes)) items.push({ key: "ruin", label: t("editor.tool.ruin"), onSelect: () => startPunchTool(true) });
     const lockedGroupReason = selectionLocked ? t("editor.needs.locked") : t("status.shapeLockRefused");
     if (single && (single.groupedShapes?.length || wasGroupBeforeEdgeTreatments(single))) {
       items.push({ key: "ungroup", label: t("contextMenu.ungroup"), shortcut: "Ctrl+Shift+G", disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: ungroupSelected });
@@ -34245,8 +34346,11 @@ export function LayerlingEditor({
         canCutOut={!selectionLocked && !selectionBodyLocked && selectedShapes.length >= 2 && selectedShapes.every((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")}
         cutOutActive={Boolean(cutOutTool)}
         canPunch={!selectionLocked && !selectionBodyLocked && selectedShapes.length === 2 && selectedShapes.every((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")}
-        onPunch={startPunchTool}
-        punchActive={Boolean(punchTool)}
+        onPunch={() => startPunchTool()}
+        canRuin={!selectionLocked && !selectionBodyLocked && selectedShapes.every((shape) => !shape.hidden && !isNonSolidShape(shape)) && ruinPair(selectedShapes) !== null}
+        onRuin={() => startPunchTool(true)}
+        ruinActive={Boolean(punchTool?.ruin)}
+        punchActive={Boolean(punchTool && !punchTool.ruin)}
         onDeleteFace={startDeleteFaceTool}
         deleteFaceActive={Boolean(deleteFaceTool)}
         canSimplify={selectedShapes.length === 1 && offersMeshSimplify(selectedShape) && !bodyLocked(selectedShape)}
@@ -35426,7 +35530,24 @@ export function LayerlingEditor({
           />
         );
       })() : null}
-      {punchTool ? (
+      {punchTool?.ruin ? (
+        <RuinPanel
+          houseName={shapeNameById(punchTool.targetId)}
+          shapeName={shapeNameById(punchTool.punchId)}
+          houseColor={shapeColorById(punchTool.targetId)}
+          shapeColor={shapeColorById(punchTool.punchId)}
+          settings={punchTool.ruin}
+          fallen={ruinShown?.key === ruinKey ? ruinShown?.fallen ?? null : null}
+          workspace={workspaceSettings}
+          working={ruinShown?.key !== ruinKey}
+          busy={punchTool.busy}
+          error={punchTool.error ?? (ruinShown?.key === ruinKey ? ruinShown?.error ?? null : null)}
+          onChange={(patch) => setPunchTool((current) => current?.ruin ? { ...current, error: null, ruin: normalizeRuinSettings({ ...current.ruin, ...patch }) } : current)}
+          onApply={applyRuin}
+          onCancel={() => startPunchTool(true)}
+        />
+      ) : null}
+      {punchTool && !punchTool.ruin ? (
         <PunchPanel
           punchName={shapeNameById(punchTool.punchId)}
           targetName={shapeNameById(punchTool.targetId)}

@@ -142,6 +142,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_hollow_object` | scobește un corp cu un perete uniform |
 | `layerling_cut_out` | decupează un corp din altul ca să se potrivească: piesa rămâne, o copie mărită cu jocul este scăzută din celălalt corp; cu `keepBoth` piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc |
 | `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, direct prin altul; ștanța rămâne și nu trebuie să-l atingă |
+| `layerling_break_bricks` | sparge un zid de cărămizi separate acolo unde îl acoperă alt corp, până devine ruină |
 | `layerling_offset_object` | construiește jocul unei potriviri presate: mărește sau micșorează un corp, ori adaugă copia mărită ca gaură, ori mută doar laturile |
 | `layerling_list_faces` | listează fețele unui corp exact |
 | `layerling_delete_faces` | șterge fețe și închide golul |

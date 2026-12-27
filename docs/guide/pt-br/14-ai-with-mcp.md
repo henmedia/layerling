@@ -142,6 +142,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_hollow_object` | vaza um corpo com parede uniforme |
 | `layerling_cut_out` | recorta um sólido do outro para que se encaixem: a peça fica, e uma cópia aumentada pela folga é subtraída do outro corpo; com `keepBoth` a peça funciona como forma de corte e o corpo é cortado em duas partes no lugar |
 | `layerling_punch` | punciona o contorno de um sólido, visto ao longo de x, y ou z, em linha reta através de outro; o punção fica e não precisa tocar nele |
+| `layerling_break_bricks` | quebra uma parede de tijolos soltos onde outro sólido a cobre, até virar ruína |
 | `layerling_offset_object` | cria a folga de um encaixe: aumenta ou encolhe um sólido, ou adiciona a cópia aumentada como um buraco, ou move apenas os lados |
 | `layerling_list_faces` | lista as faces de um corpo exato |
 | `layerling_delete_faces` | exclui faces e fecha a abertura |

@@ -106,6 +106,23 @@ Con tres o más sólidos seleccionados, layerling elige el cuerpo que se solapa 
 
 Para cortar el contorno de un cuerpo en línea recta a través de otro, selecciona primero el troquel y luego el cuerpo a troquelar, y haz clic en {{ui:editor.tool.punch}} en la zona {{ui:editor.group.combine}}, o elígelo con un clic derecho. No hace falta que se toquen: el troquel puede estar en cualquier lugar delante del cuerpo y solo cuenta su contorno visto a lo largo de la {{ui:punch.axis}}. Así, una tetera sostenida sobre una placa deja una abertura con forma de tetera. layerling empieza con el eje en el que el troquel está más lejos del cuerpo; X va de izquierda a derecha, Y de delante hacia atrás, Z hacia arriba. {{ui:punch.swap}} invierte los papeles, y la {{ui:punch.clearance}} agranda la abertura por todos lados, 0,2 mm para una pieza impresa que tenga que pasar. {{ui:punch.apply}} agrupa la abertura con el cuerpo como un cuerpo de boceto exacto en modo orificio, de modo que {{ui:editor.tool.ungroup}} la vuelve a quitar; el troquel se queda donde está. Muévelo o gíralo y vuelve a troquelar para otra abertura.
 
+## Convertir un muro de ladrillo en una ruina
+
+{{ui:editor.tool.ruin}} hace que se derrumbe una parte de un muro de ladrillo. Un segundo cuerpo indica cuál.
+
+1. Pon ladrillos sueltos en el muro o la casa: la textura de superficie {{ui:surfaceTexture.bricks}} con {{ui:inspector.surfacePatternPart}} y {{ui:inspector.surfaceBrickLoose}}, consulta [Colocar y ajustar formas](chapter:shapes).
+2. Coloca una forma cualquiera, por ejemplo una esfera o una caja, sobre la parte derrumbada.
+3. Selecciona las dos y haz clic en {{ui:editor.tool.ruin}}. La vista previa muestra lo que queda; la forma aún se puede mover.
+4. Haz clic en {{ui:ruin.apply}}.
+
+Caen los ladrillos que quedan dentro de la forma. También los que pierden casi todo su apoyo y todo lo que quede suelto. El muro de detrás se rompe por las juntas, en escalones, como la mampostería de verdad. {{ui:ruin.ragged}} ajusta lo irregular que es el borde, y con {{ui:ruin.another}} caen otros ladrillos a lo largo de él.
+
+- Sin {{ui:ruin.wall}} solo caen los ladrillos, para un muro viejo que ha perdido parte de su cara.
+- La forma se queda. Muévela y vuelve a usarla, o elimínala.
+- El muro sigue siendo un cuerpo exacto: los redondeos siguen funcionando y aparece en una exportación STEP con todos los ladrillos que quedan.
+- Los ajustes de la textura de superficie desaparecen después, porque cambiarlos volvería a colocar todo el muro. [[Ctrl]]+[[Z]] los recupera.
+- Los ladrillos con revoque encima aún no se pueden romper. Quita antes el revoque.
+
 ## Editar un grupo
 
 Si un taladro te ha quedado demasiado pequeño, no hace falta deshacer el grupo y volver a construirlo. Selecciona el grupo y haz clic en {{ui:group.edit}} en sus ajustes o en el icono de carpeta de la lista de objetos, o pulsa [[E]]. En la lista de objetos también puedes abrir el grupo con su flecha y hacer clic en una de sus piezas: el grupo se abre con esa pieza seleccionada. Un doble clic sobre el grupo hace lo mismo, como en Tinkercad, también en un conjunto; si no te gusta, desactiva {{ui:workspace.doubleClickOpensGroup}} en los ajustes. Por cierto, una pieza solo empieza a moverse cuando el puntero se ha arrastrado unos cuantos píxeles, así que un clic o un doble clic con el pulso tembloroso no la desplaza. Ahora las piezas están sueltas y las cambias con cualquier herramienta: agrandar un orificio, mover un cuerpo, añadir un orificio.

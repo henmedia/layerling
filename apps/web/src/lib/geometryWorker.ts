@@ -39,6 +39,7 @@ import type { StepExportResult } from "@/lib/stepExport";
 import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { looseBricks, type LooseBricks } from "@/lib/surfaceTextureLooseBricks";
+import { ruinedBricks, type RuinBrick, type RuinResult, type RuinSettings } from "@/lib/brickRuin";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -530,6 +531,14 @@ export function articulateShapesOffThread(targets: readonly WorkplaneShape[], op
 export function looseBricksOffThread(positions: Float64Array, settings: SurfaceTextureSettings): Promise<LooseBricks> {
   const onPage = async () => looseBricks(await getManifoldRuntime(), positions, settings);
   return runGeometryTask<LooseBricks>("looseBricks", { positions, settings }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, undefined, true);
+}
+
+/** ruinedBricks (lib/brickRuin.ts) off the page, without the message about calculating: the panel says so itself. */
+export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], shape: Float64Array, settings: RuinSettings): Promise<RuinResult> {
+  const onPage = async () => ruinedBricks(await getManifoldRuntime(), body, bricks, shape, settings);
+  return runGeometryTask<RuinResult>("brickRuin", { body, bricks, shape, settings }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);
 }
