@@ -48,10 +48,13 @@ function boxDiagonal(box: { xmin: number; xmax: number; ymin: number; ymax: numb
   return Math.hypot(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
 }
 
+function matrixDeterminant(m: Matrix) {
+  return m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
+}
+
 /** Whether a 3x4 placement mirrors (its turning part has a negative determinant). */
 export function stepMatrixMirrors(m: Matrix) {
-  const det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
-  return det < 0;
+  return matrixDeterminant(m) < 0;
 }
 
 function translation(x: number, y: number, z: number): Matrix {
@@ -189,6 +192,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   let assemblies = 0;
   let visits = 0;
   let unwalkable = false;
+  let broken = false;
   try {
     type Label = ReturnType<typeof doc.getRoots>[number];
     const walk = (label: Label, parent: Matrix, path: StepAssemblyLevel[], above: ReadonlySet<Label> = new Set(), inherited?: string) => {
@@ -204,6 +208,11 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const targetInfo = referred ? doc.getLabelInfo(target) : info;
       if (referred && targetInfo.shapeHandle) handles.push(targetInfo.shapeHandle);
       const matrix = info.isComponent ? multiply(parent, doc.getLocation(label)) : parent;
+      // A singular or non-finite placement yields NaN bounds and zero triangles in the kernel: stop and fall back cleanly.
+      if (matrix.length < 12 || !matrix.every(Number.isFinite) || Math.abs(matrixDeterminant(matrix)) < 1e-12) {
+        unwalkable = true;
+        return;
+      }
       const name = partName(info.name, targetInfo.name, unnamed);
       const color = info.hasColor ? hexColor(info.color) : targetInfo.hasColor ? hexColor(targetInfo.color) : undefined;
       const children = doc.getChildren(target);
@@ -246,7 +255,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       } finally {
         // Thousands of faces in a big file: they go at once, not with the document. A kernel that broke says so itself.
         for (const face of own) {
-          try { kernel.release(face); } catch { /* the error that stopped the read is the one to report */ }
+          try { kernel.release(face); } catch (error) { broken ||= isKernelMemoryFault(error); }
         }
       }
     };
@@ -376,7 +385,6 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       }));
     return { shapes, assembly: true, tree, ...(joinedFrom ? { joinedFrom } : {}) };
   } finally {
-    let broken = false;
     handles.forEach((handle) => {
       // Already released with its document, or the kernel is broken.
       try { kernel.release(handle); } catch (error) { broken ||= isKernelMemoryFault(error); }
