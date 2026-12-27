@@ -104,6 +104,23 @@ Kun {{ui:cutOut.keepBoth}} on päällä, osa toimii vain leikkausmuotona: leikat
 
 Jos haluat leikata yhden kappaleen ääriviivan suoraan toisen kappaleen läpi, valitse ensin lävistin ja sitten lävistettävä kappale, ja napsauta työkalua {{ui:editor.tool.punch}} alueella {{ui:editor.group.combine}}, tai napsauta hiiren oikealla painikkeella ja valitse se sieltä. Kappaleiden ei tarvitse koskettaa toisiaan: lävistin voi olla missä tahansa lävistettävän kappaleen edessä, ja vain sen ääriviiva asetuksen {{ui:punch.axis}} suunnassa merkitsee – joten levyn yläpuolella pidetty teekannu jättää levyyn teekannun muotoisen aukon. layerling valitsee aluksi sen akselin, jota pitkin lävistin on kauimpana kappaleesta; X kulkee vasemmalta oikealle, Y edestä taakse ja Z ylös. Painike {{ui:punch.swap}} vaihtaa roolit päinvastoin, ja asetus {{ui:punch.clearance}} suurentaa aukkoa joka puolelta – esimerkiksi 0,2 mm tulostetulle osalle, jonka täytyy mahtua läpi. Painike {{ui:punch.apply}} ryhmittää aukon kappaleen kanssa reiäksi asetettuna tarkkana luonnoskappaleena, joten {{ui:editor.tool.ungroup}} tuo sen taas ulos; lävistin pysyy paikallaan. Voit siirtää tai kääntää lävistintä ja lävistää uudelleen tehdäksesi uuden aukon.
 
+## Tiiliseinän rikkominen raunioksi
+
+{{ui:editor.tool.ruin}} sortaa osan tiiliseinästä. Toinen kappale näyttää, minkä osan.
+
+1. Anna seinälle tai talolle irtotiilet: pintakuviointi {{ui:surfaceTexture.bricks}}, jossa {{ui:inspector.surfacePatternPart}} ja {{ui:inspector.surfaceBrickLoose}} ovat käytössä, katso [Muotojen asettaminen ja säätäminen](chapter:shapes).
+2. Aseta jokin muoto, vaikkapa pallo tai laatikko, sortuneen kohdan päälle.
+3. Valitse molemmat ja napsauta {{ui:editor.tool.ruin}}. Esikatselu näyttää, mitä jää jäljelle; muotoa voi vielä siirtää.
+4. Napsauta {{ui:ruin.apply}}.
+
+Muodon sisällä olevat tiilet putoavat. Samoin putoavat tiilet, jotka menettävät suurimman osan tuestaan, ja kaikki irrallaan roikkuva. Takana oleva seinä murtuu saumoja pitkin portaittain, kuten oikea muuraus. {{ui:ruin.ragged}} määrää, kuinka rosoinen reuna on, ja {{ui:ruin.another}} pudottaa reunalta eri tiilet.
+
+- Ilman asetusta {{ui:ruin.wall}} irtoavat vain tiilet, kuten vanhassa muurissa, josta on lähtenyt osa pinnasta.
+- Muoto jää paikalleen. Siirrä sitä ja käytä uudelleen tai poista se.
+- Seinä pysyy tarkkana kappaleena: pyöristykset toimivat yhä, ja se on STEP-viennissä jokaisen jäljelle jääneen tiilen kanssa.
+- Pintakuvioinnin asetukset häviävät, koska niiden muuttaminen latoisi koko seinän uudelleen. [[Ctrl]]+[[Z]] tuo ne takaisin.
+- Rapattuja tiiliä ei voi vielä irrottaa. Poista ensin rappaus.
+
 ## Ryhmän muokkaaminen
 
 Jos poraus jäi liian pieneksi, sinun ei tarvitse purkaa ryhmää ja rakentaa sitä uudelleen. Valitse ryhmä ja napsauta sen asetuksissa painiketta {{ui:group.edit}}, kohdeluettelon kansiokuvaketta tai paina [[E]]. Kohdeluettelossa voit myös avata ryhmän sen nuolesta ja napsauttaa yhtä sen osista: silloin ryhmä avautuu kyseinen osa valittuna. Kaksoisnapsautus ryhmästä tekee saman – kuten Tinkercadissa – myös nipulle; jos et halua tätä, poista asetuksista käytöstä valinta {{ui:workspace.doubleClickOpensGroup}}. Osa alkaa liikkua vasta, kun osoitinta on vedetty muutama pikseli, joten epävakaa napsautus tai kaksoisnapsautus ei nytkäytä sitä pois paikaltaan. Osat ovat nyt erillään, ja voit muokata niitä kaikilla työkaluilla: suurentaa reikää, siirtää kappaletta tai lisätä uuden reiän.

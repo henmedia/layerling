@@ -2386,6 +2386,22 @@ export const tools = [
     },
   },
   {
+    name: "layerling_break_bricks",
+    description: "Turn a wall or house with loose bricks into a ruin, like the editor's Ruin tool (Discussion #3107): the bricks a second body covers fall, then those that lost most of what they lay on and what hangs loose, and the wall behind breaks along the joints in flat steps. Lay the bricks first with layerling_texture_surface (pattern bricks, patternPart and brickLoose true), then put any body, such as a sphere or a box, over the part that has fallen. The covering body stays as it is. The wall stays an exact body and the bricks that are left are not touched; the surface texture's settings go, as changing them would lay the whole wall anew. It can be used again on the same house. Not for bricks with plaster over them.",
+    inputSchema: {
+      ...editorTargetSchema,
+      required: ["id", "shapeId"],
+      properties: {
+        ...editorTargetSchema.properties,
+        id: { type: "string", description: "The body with loose bricks on it." },
+        shapeId: { type: "string", description: "The body that covers what has fallen, a solid or a hole." },
+        ragged: { type: "number", minimum: 0, maximum: 1, description: "How ragged the edge is, from 0 (as the shape has it) to 1. Default 0.5." },
+        seed: { type: "number", description: "Another whole number gives another break along the same edge. Default 1." },
+        wall: { type: "boolean", description: "Break the wall along with its bricks (default true); false takes only the bricks off and leaves the wall behind them whole." },
+      },
+    },
+  },
+  {
     name: "layerling_punch",
     description: "Punch the outline of one solid straight through another, like the editor's Punch tool: the punch's silhouette, seen along `direction`, is cut through the whole target, wherever the punch stands in front of it - the two need not touch. A teapot held over a plate leaves a teapot-shaped opening; move or turn the punch and call again for another. The opening is an exact sketch body set to hole and grouped with the target, so ungrouping takes it out again; the punch is returned unchanged. Coordinates are as in a slicer: X to the right, Y to the back, Z up. Without `direction` the axis along which the punch stands furthest from the target is taken (the result names it). `clearance` (millimetres, 0 to 10, default 0) grows the outline on every side, so a printed part passes through (0.2 is usual). Fails with a message when the outline misses the target along that direction. Both must be unlocked solids, neither a hole nor a bundle.",
     inputSchema: {

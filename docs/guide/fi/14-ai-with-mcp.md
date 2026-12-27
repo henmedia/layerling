@@ -141,6 +141,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_hollow_object` | kovertaa kappaleen ontoksi tasapaksuisella seinämällä |
 | `layerling_cut_out` | leikkaa yhden kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osa jää paikalleen, ja välyksen verran kasvatettu kopio vähennetään toisesta kappaleesta; asetuksella `keepBoth` osa toimii leikkausmuotona ja kappale leikataan paikallaan kahteen osaan |
 | `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
+| `layerling_break_bricks` | rikkoo irtotiiliseinän raunioksi kohdasta, jonka toinen kappale peittää |
 | `layerling_offset_object` | rakentaa puristussovitteen välyksen: kasvattaa tai kutistaa kiinteää kappaletta, lisää kasvatetun kopion reikänä tai siirtää vain sivuja |
 | `layerling_list_faces` | luettelee tarkan kappaleen pinnat |
 | `layerling_delete_faces` | poistaa pinnat ja sulkee aukon |

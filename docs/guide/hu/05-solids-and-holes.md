@@ -104,6 +104,23 @@ A {{ui:cutOut.keepBoth}} opcióval az alkatrész csak vágóforma: a test a hely
 
 Ha egy test körvonalát egyenesen át akarod vágni egy másikon, először a lyukasztót jelöld ki, aztán a lyukasztandó testet, és kattints a(z) {{ui:editor.tool.punch}} gombra a(z) {{ui:editor.group.combine}} területen, vagy válaszd jobb kattintással. A kettőnek nem kell érintkeznie: a lyukasztó bárhol állhat a test előtt, csak a körvonala számít a választott irányból ({{ui:punch.axis}}) nézve. Egy lemez fölé tartott teáskanna így teáskanna alakú nyílást hagy. A layerling azzal a tengellyel kezd, amely mentén a lyukasztó a legtávolabb áll a testtől; X balról jobbra, Y elölről hátra, Z felfelé mutat. A(z) {{ui:punch.swap}} felcseréli a szerepeket, a(z) {{ui:punch.clearance}} pedig minden oldalon nagyobbá teszi a nyílást, 0,2 mm egy nyomtatott alkatrésznek, amelynek át kell férnie. A(z) {{ui:punch.apply}} a nyílást pontos, lyukra állított vázlattestként csoportosítja a testtel, így a(z) {{ui:editor.tool.ungroup}} ismét kiveszi; a lyukasztó a helyén marad. Mozgasd vagy forgasd el, és üss át újra egy másik nyíláshoz.
 
+## Téglafal rommá bontása
+
+A {{ui:editor.tool.ruin}} eszközzel a téglafal egy része leomlik. Egy második test mutatja, melyik.
+
+1. Adj a falnak vagy a háznak különálló téglákat: a {{ui:surfaceTexture.bricks}} felületi textúrát bekapcsolt {{ui:inspector.surfacePatternPart}} és {{ui:inspector.surfaceBrickLoose}} beállítással, lásd [Alakzatok elhelyezése és beállítása](chapter:shapes).
+2. Tegyél egy tetszőleges alakzatot, például gömböt vagy dobozt, a leomlott rész fölé.
+3. Jelöld ki mindkettőt, és kattints a(z) {{ui:editor.tool.ruin}} gombra. Az előnézet mutatja, mi marad meg; az alakzat még mozgatható.
+4. Kattints a(z) {{ui:ruin.apply}} gombra.
+
+Az alakzaton belüli téglák leesnek. Azok is, amelyek elveszítik az alátámasztásuk nagy részét, és minden, ami szabadon lóg. A mögöttük lévő fal a fugák mentén, lépcsőzetesen törik, mint az igazi falazat. A(z) {{ui:ruin.ragged}} azt adja meg, mennyire szabálytalan a szél, a(z) {{ui:ruin.another}} pedig más téglákat ejt le mellette.
+
+- A(z) {{ui:ruin.wall}} nélkül csak a téglák esnek le, ilyen az a régi fal, amelynek a külseje hiányos.
+- Az alakzat megmarad. Mozgasd el és használd újra, vagy töröld.
+- A fal pontos test marad: a lekerekítés továbbra is működik, és a STEP-exportban minden megmaradt tégla benne van.
+- A felületi textúra beállításai utána eltűnnek, mert a módosításuk újrarakná az egész falat. A [[Ctrl]]+[[Z]] visszahozza őket.
+- A vakolattal fedett téglákat még nem lehet letörni. Előbb vedd le a vakolatot.
+
 ## Csoport szerkesztése
 
 Ha egy furat túl kicsire sikerült, nem kell feloldanod a csoportot és újraépítened. Jelöld ki a csoportot, és kattints a beállításaiban a {{ui:group.edit}} gombra, az objektumlistában a mappa ikonra, vagy nyomd meg az [[E]] billentyűt. Az objektumlistában a nyilával is kinyithatod a csoportot, és rákattinthatsz az egyik részére: a csoport azzal a résszel kijelölve nyílik meg. A csoportra dupla kattintás ugyanezt teszi, mint a Tinkercadben, kötegen is; ha ezt nem szeretnéd, kapcsold ki a beállításokban a {{ui:workspace.doubleClickOpensGroup}} kapcsolót. Egy rész csak akkor kezd mozogni, ha a mutatót néhány pixellel elhúztad, így egy remegős kattintás vagy dupla kattintás nem mozdítja el. A részek most külön fekszenek, és bármelyik eszközzel módosíthatod őket: nagyobbíthatsz egy lyukat, elmozdíthatsz egy testet, hozzáadhatsz egy lyukat.

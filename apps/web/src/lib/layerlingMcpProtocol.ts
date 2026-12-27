@@ -243,6 +243,7 @@ export type LayerlingMcpCommandName =
   | "offset_object"
   | "cut_out"
   | "punch"
+  | "break_bricks"
   | "array_objects"
   | "inspect_errors"
   | "estimate_print"

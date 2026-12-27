@@ -104,6 +104,23 @@ Met {{ui:cutOut.keepBoth}} is het onderdeel alleen een snijvorm: het lichaam kom
 
 Om de omtrek van een lichaam recht door een ander te snijden, selecteer je eerst de stempel en dan het lichaam om te ponsen, en klik je op {{ui:editor.tool.punch}} in het gebied {{ui:editor.group.combine}}, of kies je het na een rechtsklik. De twee hoeven elkaar niet te raken: de stempel mag overal voor het lichaam staan, alleen zijn omtrek langs de {{ui:punch.axis}} telt. Een theepot boven een plaat laat zo een opening in de vorm van een theepot achter. layerling begint met de as waarlangs de stempel het verst van het lichaam staat; X loopt van links naar rechts, Y van voor naar achter, Z omhoog. {{ui:punch.swap}} draait de rollen om, en de {{ui:punch.clearance}} maakt de opening rondom groter, 0,2 mm voor een geprint onderdeel dat erdoorheen moet. {{ui:punch.apply}} groepeert de opening met het lichaam als exact schetslichaam dat op gat staat, dus {{ui:editor.tool.ungroup}} haalt haar er weer uit; de stempel blijft staan. Verschuif of draai hem en pons opnieuw voor een andere opening.
 
+## Een bakstenen muur tot ruïne maken
+
+Met {{ui:editor.tool.ruin}} laat je een deel van een bakstenen muur instorten. Een tweede lichaam geeft aan welk deel.
+
+1. Geef de muur of het huis losse stenen: de oppervlaktestructuur {{ui:surfaceTexture.bricks}} met {{ui:inspector.surfacePatternPart}} en {{ui:inspector.surfaceBrickLoose}}, zie [Vormen plaatsen en aanpassen](chapter:shapes).
+2. Zet een vorm, bijvoorbeeld een bol of een blok, over het deel dat is ingestort.
+3. Selecteer beide en klik op {{ui:editor.tool.ruin}}. Het voorbeeld laat zien wat overblijft; je kunt de vorm nog verschuiven.
+4. Klik op {{ui:ruin.apply}}.
+
+De stenen binnen de vorm vallen. Stenen die het meeste kwijtraken van waar ze op liggen vallen ook, net als alles wat los komt te hangen. De muur erachter breekt langs de voegen, trapsgewijs, zoals echt metselwerk. {{ui:ruin.ragged}} bepaalt hoe grillig de rand is en met {{ui:ruin.another}} vallen er andere stenen langs de rand.
+
+- Zonder {{ui:ruin.wall}} gaan alleen de stenen eraf, voor een oude muur die een stuk van zijn buitenkant kwijt is.
+- De vorm blijft staan. Verschuif hem en gebruik hem nog eens, of verwijder hem.
+- De muur blijft een exact lichaam: afrondingen werken er nog op en hij komt met elke overgebleven steen in een STEP-export.
+- De instellingen van de oppervlaktestructuur zijn daarna weg, want als je ze wijzigt wordt de hele muur opnieuw gelegd. Met [[Ctrl]]+[[Z]] krijg je ze terug.
+- Stenen met stuc erover kunnen nog niet worden afgebroken. Haal eerst het stuc eraf.
+
 ## Een groep bewerken
 
 Is een boring te klein uitgevallen, dan hoef je de groep niet op te heffen en opnieuw te bouwen. Selecteer de groep en klik in de instellingen op {{ui:group.edit}}, op het mapje in de objectenlijst, of druk op [[E]]. In de objectenlijst kun je de groep ook met zijn pijltje openklappen en op een van de onderdelen klikken: de groep opent met dat onderdeel geselecteerd. Dubbelklikken op de groep doet hetzelfde, net als in Tinkercad, ook bij een bundel; wil je dat niet, zet dan {{ui:workspace.doubleClickOpensGroup}} uit in de instellingen. Een onderdeel gaat pas bewegen als de aanwijzer een paar pixels is versleept, zodat een trillende klik of dubbelklik het niet verschuift. De onderdelen liggen nu los en je past ze aan met alle gereedschappen: een gat groter maken, een lichaam verplaatsen, een gat toevoegen.

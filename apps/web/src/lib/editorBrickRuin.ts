@@ -1,0 +1,107 @@
+import * as THREE from "three";
+import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { extrudedBrick } from "@/lib/editorLooseBricks";
+import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { buildGroupedShapeOffThread, ruinedBricksOffThread, wholeOnThePage } from "@/lib/geometryWorker";
+import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
+import type { RuinBrick, RuinCut, RuinResult, RuinSettings } from "@/lib/brickRuin";
+import { createLocalId } from "@/lib/localIds";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
+import { surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
+import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+type Vec3 = [number, number, number];
+
+/** Why a wall cannot be broken off at all (Discussion #3107). */
+export const RUIN_PLASTER_MESSAGE = "Bricks with plaster over them cannot be broken off yet: take the plaster off first";
+export const RUIN_MISS_MESSAGE = "The shape covers no bricks: move it over the part that has fallen";
+export const RUIN_NOTHING_LEFT_MESSAGE = "Nothing would be left of the wall";
+
+const isBrick = (part: WorkplaneShape) => part.name === LOOSE_BRICK_NAME && !part.hole;
+
+/** Whether this is a body with loose bricks on it: a bundle that has some, whether or not someone worked on them. */
+export function hasLooseBricks(shape: WorkplaneShape | null | undefined) {
+  return Boolean(shape?.groupOperation === "bundle" && shape.groupedShapes?.some(isBrick));
+}
+
+/** Which of two bodies breaks and which one shows where: the one with loose bricks, and the other. Null when it is not one of each. */
+export function ruinPair(shapes: readonly WorkplaneShape[]): { house: WorkplaneShape; shape: WorkplaneShape } | null {
+  if (shapes.length !== 2 || hasLooseBricks(shapes[0]) === hasLooseBricks(shapes[1])) return null;
+  const [house, shape] = hasLooseBricks(shapes[0]) ? shapes : [shapes[1], shapes[0]];
+  return shape.groupOperation === "bundle" ? null : { house, shape };
+}
+
+/** A brick as looseBricksBundle laid it, a box or its outline pulled out of the wall, wherever it stands now. */
+function brickOf(part: WorkplaneShape): RuinBrick {
+  const turn = quaternionForShape(part);
+  const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(turn).toArray() as Vec3;
+  const center: Vec3 = [part.x, (part.elevation ?? 0) + part.height / 2, part.z];
+  if (part.kind === "box") return { center, u: way(1, 0, 0), v: way(0, 1, 0), n: way(0, 0, 1), size: [shapeWidth(part), part.height, shapeDepth(part)] };
+  return { center, u: way(1, 0, 0), v: way(0, 0, -1), n: way(0, 1, 0), size: [shapeWidth(part), shapeDepth(part), part.height] };
+}
+
+/** A body with loose bricks taken apart: the wall, its bricks, and what else someone put into the bundle. */
+export type RuinHouse = { house: WorkplaneShape; wall: WorkplaneShape; bricks: WorkplaneShape[]; rest: WorkplaneShape[] };
+
+export function openedRuinHouse(house: WorkplaneShape): RuinHouse {
+  const parts = restoreGroupedChildren(house);
+  if (parts.some((part) => part.name === LOOSE_PLASTER_NAME)) throw new Error(RUIN_PLASTER_MESSAGE);
+  const [wall, ...rest] = parts.filter((part) => !isBrick(part));
+  return { house, wall, bricks: parts.filter(isBrick), rest };
+}
+
+/** What of the house goes where `shape` covers it; throws where nothing does, or nothing would be left. */
+export async function ruinResult({ wall, bricks }: RuinHouse, shape: WorkplaneShape, settings: RuinSettings): Promise<RuinResult> {
+  const [body, cover] = await wholeOnThePage(async () => [await surfaceTextureInputAsync(wall), await surfaceTextureInputAsync({ ...shape, hole: false })]);
+  const result = await ruinedBricksOffThread(body, bricks.map(brickOf), cover, settings);
+  if (result.problem) throw new Error(result.problem === "miss" ? RUIN_MISS_MESSAGE : RUIN_NOTHING_LEFT_MESSAGE);
+  return result;
+}
+
+/** The bundle again, with the wall `wall` and the bricks that stay; under the house's id, without its texture, which would lay the wall anew. */
+function ruinBundle({ house, bricks, rest }: RuinHouse, wall: WorkplaneShape, gone: readonly number[]): WorkplaneShape | null {
+  const off = new Set(gone);
+  const parts = [wall, ...rest, ...bricks.filter((_, index) => !off.has(index))];
+  const same = { id: house.id, name: house.name, nameTyped: house.nameTyped, color: house.color, hidden: house.hidden, locked: false };
+  const group = parts.length > 1 ? groupedShape(parts) : null;
+  if (!group) return canonicalizeShape({ ...wall, ...same });
+  return carryPreservedShapeMetadata(house, canonicalizeShape({ ...group, ...same, groupOperation: "bundle", surfaceTexture: undefined, surfaceTextureLayers: undefined, edgeTreatmentHistory: undefined }));
+}
+
+/** The ruin as the preview shows it: the wall as the triangles the worker left. */
+export function ruinPreview(opened: RuinHouse, result: RuinResult): WorkplaneShape | null {
+  const wall = result.body ? splitShapeFromWorldPositions(opened.wall, Array.from(result.body), opened.wall.id, opened.wall.name) : opened.wall;
+  return wall && ruinBundle(opened, wall, result.gone);
+}
+
+/** A piece to cut out, as a hole: the exact body a sketch of its outline makes, pulled out of the wall. */
+async function cutShape({ rings, u, v, n, from, to }: RuinCut): Promise<WorkplaneShape> {
+  const points = rings.flat();
+  const [left, low] = [0, 1].map((axis) => Math.min(...points.map((point) => point[axis])));
+  const [right, high] = [0, 1].map((axis) => Math.max(...points.map((point) => point[axis])));
+  const [x, y] = [(left + right) / 2, (low + high) / 2];
+  // Its own y looks out of the wall, so its z runs down it (as looseBricksBundle lays a brick with an outline).
+  const built = await extrudedBrick(rings.map((ring) => ring.map(([a, b]): [number, number] => [a - x, y - b])), to - from);
+  const [cx, cy, cz] = [0, 1, 2].map((axis) => u[axis] * x + v[axis] * y + n[axis] * ((from + to) / 2));
+  const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(...u), new THREE.Vector3(...n), new THREE.Vector3(...v).negate());
+  return canonicalizeShape({
+    ...built, id: createLocalId("mesh"), hole: true, x: cx, z: cz, elevation: cy - built.height / 2,
+    ...rotationPatchFromQuaternion(new THREE.Quaternion().setFromRotationMatrix(basis)),
+  });
+}
+
+/** The ruin itself: the wall as a group of what it was and the pieces that fell out of it as holes, so it stays an exact body. */
+export async function ruinedHouse(opened: RuinHouse, result: RuinResult, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
+  let { wall } = opened;
+  if (result.cuts.length) {
+    const holes = await Promise.all(result.cuts.map(cutShape));
+    const { group, failureNotice } = await buildGroupedShapeOffThread([wall, ...holes], triangleLimit, signal);
+    if (!group) throw new Error(failureNotice || RUIN_NOTHING_LEFT_MESSAGE);
+    wall = canonicalizeShape({ ...group, name: wall.name, nameTyped: wall.nameTyped, color: wall.color, groupOperation: "group" });
+  }
+  const ruin = ruinBundle(opened, wall, result.gone);
+  if (!ruin) throw new Error(RUIN_NOTHING_LEFT_MESSAGE);
+  return ruin;
+}

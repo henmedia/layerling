@@ -104,6 +104,23 @@ S volbou {{ui:cutOut.keepBoth}} je díl jen řezným tvarem: těleso vyjde na sv
 
 Chcete-li vyříznout obrys jednoho tělesa rovně skrz druhé, vyberte nejprve razník a potom těleso k proražení a klikněte na {{ui:editor.tool.punch}} v oblasti {{ui:editor.group.combine}}, nebo to zvolte po kliknutí pravým tlačítkem. Tělesa se nemusí dotýkat: razník může stát kdekoli před tělesem a počítá se jen jeho obrys při pohledu ve směru ({{ui:punch.axis}}). Konvice držená nad deskou v ní tak zanechá otvor ve tvaru konvice. layerling začne osou, podél které stojí razník od tělesa nejdál; X vede zleva doprava, Y zepředu dozadu, Z nahoru. {{ui:punch.swap}} prohodí role a {{ui:punch.clearance}} zvětší otvor po celém obvodu, 0,2 mm pro tištěný díl, který má projít. {{ui:punch.apply}} sloučí otvor s tělesem jako přesné těleso náčrtu nastavené jako díra, takže {{ui:editor.tool.ungroup}} ho zase odebere; razník zůstane, kde je. Posuňte ho nebo otočte a prorazte znovu pro jiný otvor.
 
+## Zboření cihlové zdi na ruinu
+
+{{ui:editor.tool.ruin}} nechá část cihlové zdi spadnout. Která část to bude, ukazuje druhé těleso.
+
+1. Dejte zdi nebo domu volné cihly: textura povrchu {{ui:surfaceTexture.bricks}} s volbami {{ui:inspector.surfacePatternPart}} a {{ui:inspector.surfaceBrickLoose}}, viz [Tvary](chapter:shapes).
+2. Na část, která spadla, položte libovolný tvar, třeba kouli nebo kvádr.
+3. Vyberte obojí a klikněte na {{ui:editor.tool.ruin}}. Náhled ukazuje, co zůstane; tvarem lze ještě pohybovat.
+4. Klikněte na {{ui:ruin.apply}}.
+
+Cihly uvnitř tvaru spadnou. Spadnou i cihly, které přijdou o většinu toho, na čem ležely, a všechno, co by viselo ve vzduchu. Zeď za nimi se láme po spárách do schodů jako skutečné zdivo. {{ui:ruin.ragged}} určuje, jak hrubý je okraj, a {{ui:ruin.another}} nechá podél něj spadnout jiné cihly.
+
+- Bez volby {{ui:ruin.wall}} opadají jen cihly, jako u staré zdi, která přišla o část líce.
+- Po dokončení tvar zůstane. Posuňte ho a použijte znovu, nebo ho smažte.
+- Zeď zůstává přesným tělesem: hrany na ní jdou dál zaoblovat a v exportu STEP je s každou zbylou cihlou.
+- Nastavení textury povrchu potom zmizí, protože jejich změna by postavila celou zeď znovu. [[Ctrl]]+[[Z]] je vrátí.
+- Cihly pod omítkou zatím vybourat nelze. Nejdřív omítku odstraňte.
+
 ## Úprava sloučení
 
 Příliš malý otvor nemusíte opravovat rozložením a novým sestavením celého dílu. Vyberte sloučený celek a použijte {{ui:group.edit}} v jeho nastavení, ikonu složky v seznamu objektů nebo klávesu [[E]]. V seznamu objektů můžete sloučený celek také rozbalit šipkou a kliknout na některou jeho část: celek se otevře s touto částí vybranou. Totéž provede dvojklik na celek, stejně jako v Tinkercadu; funguje i pro seskupení. Pokud dvojklik nechcete používat, vypněte {{ui:workspace.doubleClickOpensGroup}}. Těleso se začne přesouvat až po tažení o několik pixelů, takže nepřesný klik ani dvojklik neposune jeho polohu. Jednotlivé části nyní můžete upravovat všemi nástroji: zvětšit otvor, přesunout těleso nebo přidat výřez.

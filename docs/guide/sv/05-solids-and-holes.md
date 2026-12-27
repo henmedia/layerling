@@ -104,6 +104,23 @@ Med {{ui:cutOut.keepBoth}} är delen bara en skärform: kroppen kommer ut i två
 
 För att skära konturen av en kropp rakt genom en annan markerar du först stansen och sedan kroppen som ska stansas, och klickar på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}} eller väljer det i högerklicksmenyn. De två behöver inte röra vid varandra: stansen kan stå var som helst framför kroppen och bara dess kontur sedd längs {{ui:punch.axis}} räknas, så en tekanna hållen över en bricka lämnar en tekannformad öppning. layerling börjar med den axel längs vilken stansen står längst från kroppen; X går vänster–höger, Y fram–bak, Z uppåt. {{ui:punch.swap}} byter roller, och {{ui:punch.clearance}} vidgar öppningen åt alla håll – 0,2 mm för en utskriven del som ska kunna skjutas igenom. {{ui:punch.apply}} grupperar öppningen med kroppen som en exakt skisskropp satt till hål, så {{ui:editor.tool.ungroup}} frigör den igen; stansen ligger kvar där den står. Flytta eller vrid den och stansa igen för fler öppningar.
 
+## Göra en tegelmur till en ruin
+
+{{ui:editor.tool.ruin}} låter en del av en tegelmur rasa. En annan kropp visar vilken del.
+
+1. Ge muren eller huset lösa stenar: ytstrukturen {{ui:surfaceTexture.bricks}} med {{ui:inspector.surfacePatternPart}} och {{ui:inspector.surfaceBrickLoose}}, se [Placera och anpassa former](chapter:shapes).
+2. Ställ en form, till exempel en sfär eller en låda, över den del som har rasat.
+3. Markera båda och klicka på {{ui:editor.tool.ruin}}. Förhandsvisningen visar vad som blir kvar; formen går fortfarande att flytta.
+4. Klicka på {{ui:ruin.apply}}.
+
+Stenarna innanför formen faller. Det gör även stenar som förlorar det mesta av det de vilar på, och allt som hänger löst. Muren bakom bryts längs fogarna, i trappsteg, som riktigt murverk. {{ui:ruin.ragged}} ställer in hur ojämn kanten är, och med {{ui:ruin.another}} faller andra stenar längs kanten.
+
+- Utan {{ui:ruin.wall}} faller bara stenarna av, för en gammal mur som har tappat en del av sin framsida.
+- Formen ligger kvar. Flytta den och använd den igen, eller ta bort den.
+- Muren förblir en exakt kropp: avrundning fungerar fortfarande och den följer med i en STEP-export med varje sten som är kvar.
+- Ytstrukturens inställningar är borta efteråt, eftersom en ändring skulle lägga om hela muren. [[Ctrl]]+[[Z]] tar tillbaka dem.
+- Stenar med puts över kan inte brytas loss än. Ta bort putsen först.
+
 ## Redigera en grupp
 
 Om ett borrhål blev för litet behöver du inte lösa upp gruppen och bygga om. Markera gruppen och klicka på {{ui:group.edit}} i egenskaperna, mappikonen i objektlistan eller tryck [[E]]. I objektlistan kan du också fälla ut gruppen med pilen och klicka direkt på en del: då öppnas gruppen med just den delen markerad. Ett dubbelklick på gruppen gör samma sak, liksom i Tinkercad, även på en bunt; vill du inte det kan du stänga av {{ui:workspace.doubleClickOpensGroup}} i inställningarna. En del börjar inte flyttas förrän pekaren dragits några pixlar, så ett darrigt klick eller dubbelklick rubbar den inte. Delarna ligger nu löst så att du kan ändra dem med alla verktyg: göra ett hål större, flytta en kropp eller lägga till ett hål.

@@ -172,6 +172,7 @@ export {
   ToolbarOffsetIcon,
   ToolbarCutOutIcon,
   ToolbarPunchIcon,
+  ToolbarRuinIcon,
   ToolbarDeleteFaceIcon,
   ToolbarSimplifyIcon,
   ToolbarMakeExactIcon,

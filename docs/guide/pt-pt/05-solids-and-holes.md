@@ -104,6 +104,23 @@ Com {{ui:cutOut.keepBoth}}, a peça funciona apenas como forma de corte: o corpo
 
 Para cortar o contorno de um corpo a direito através de outro, seleciona primeiro o punção e depois o corpo a perfurar, e clica em {{ui:editor.tool.punch}} na área {{ui:editor.group.combine}}, ou clica com o botão direito do rato e escolhe-a aí. Os dois não precisam de se tocar: o punção pode estar em qualquer lugar à frente do corpo, e apenas conta o seu contorno visto ao longo de {{ui:punch.axis}}, pelo que um bule colocado sobre uma placa deixa uma abertura em forma de bule. O layerling começa com o eixo ao longo do qual o punção está mais afastado do corpo; X vai da esquerda para a direita, Y da frente para trás e Z para cima. {{ui:punch.swap}} inverte os papéis, e {{ui:punch.clearance}} torna a abertura maior em todos os lados, sendo 0,2 mm adequado para uma peça impressa que tenha de passar por lá. {{ui:punch.apply}} agrupa a abertura com o corpo como um corpo de esboço exato definido como furo, pelo que {{ui:editor.tool.ungroup}} volta a retirá-la; o punção mantém-se onde está. Move-o ou roda-o e perfura novamente para fazer outra abertura.
 
+## Transformar uma parede de tijolos numa ruína
+
+{{ui:editor.tool.ruin}} faz ruir parte de uma parede de tijolos. Um segundo sólido indica qual.
+
+1. Dá à parede ou à casa tijolos soltos: a textura de superfície {{ui:surfaceTexture.bricks}} com {{ui:inspector.surfacePatternPart}} e {{ui:inspector.surfaceBrickLoose}}, vê [Colocar e ajustar formas](chapter:shapes).
+2. Coloca uma forma qualquer, como uma esfera ou uma caixa, sobre a zona que ruiu.
+3. Seleciona os dois e clica em {{ui:editor.tool.ruin}}. A pré-visualização mostra o que fica; ainda podes mover a forma.
+4. Clica em {{ui:ruin.apply}}.
+
+Os tijolos dentro da forma caem. Os que perdem a maior parte do apoio também, bem como tudo o que ficar solto. A parede por trás parte-se pelas juntas, em degraus, como alvenaria a sério. {{ui:ruin.ragged}} define a irregularidade da aresta, e com {{ui:ruin.another}} caem outros tijolos ao longo dela.
+
+- Sem {{ui:ruin.wall}} só caem os tijolos, para uma parede antiga que perdeu parte da face.
+- A forma mantém-se. Move-a e usa-a de novo, ou elimina-a.
+- A parede continua a ser um sólido exato: o arredondamento continua a funcionar e entra numa exportação STEP com cada tijolo que ficou.
+- As definições da textura de superfície desaparecem depois, porque alterá-las voltaria a assentar a parede toda. [[Ctrl]]+[[Z]] recupera-as.
+- Os tijolos com reboco por cima ainda não se podem partir. Tira primeiro o reboco.
+
 ## Editar um grupo
 
 Se um furo ficou demasiado pequeno, não tens de dissolver o grupo e reconstruir tudo. Seleciona o grupo e clica em {{ui:group.edit}} nas respetivas definições, no ícone de pasta na lista de objetos, ou prime [[E]]. Na lista de objetos também podes abrir o grupo com a sua seta e clicar numa das suas peças: o grupo abre com essa peça selecionada. Um duplo clique no grupo faz o mesmo, tal como no Tinkercad, e num conjunto também; se preferires que não aconteça, desativa {{ui:workspace.doubleClickOpensGroup}} nas definições. Uma peça só começa a mover-se depois de o ponteiro ser arrastado alguns píxeis, para que um clique trémulo ou um duplo clique não a desloque sem querer. As peças ficam agora separadas e podes alterá-las com todas as ferramentas: aumentar um furo, mover um corpo, adicionar um furo.
