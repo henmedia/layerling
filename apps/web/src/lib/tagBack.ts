@@ -1,5 +1,6 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { shapeText } from "@/lib/arabicShaping";
+import { t } from "@/lib/i18n";
 import { freeManifold } from "@/lib/manifoldHandle";
 import { ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
 import type { TagBack } from "@/types/layerling";
@@ -364,7 +365,7 @@ export function tagLayerSolid(region: CrossSection | null, pocket: CrossSection 
       }
       if (back && backDepth > 0) solid = keep(solid.subtract(keep(keep(back.extrude(backDepth + 0.01)).translate([0, 0, -0.01]))));
     }
-    if (solid.status() !== "NoError") throw new Error(`Tag layer solid status: ${solid.status()}`);
+    if (solid.status() !== "NoError") throw new Error(t("error.solidNotValid"));
     if (solid.isEmpty() || solid.numTri() < 1) return null;
     const mesh = solid.getMesh();
     const count = mesh.vertProperties.length / mesh.numProp;

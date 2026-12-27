@@ -1,4 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { t } from "@/lib/i18n";
 import { freeManifold } from "@/lib/manifoldHandle";
 import type { FlushLayer, SketchStrokeJoin } from "@/types/layerling";
 
@@ -84,7 +85,7 @@ export function flushLayerSolid(runtime: ManifoldToplevel, region: CrossSection,
       const cut = keep(keep(pocket.extrude(depth + 0.01)).translate([0, 0, safeHeight - depth]));
       solid = keep(body.subtract(cut));
     }
-    if (solid.status() !== "NoError") throw new Error(`Flush layer solid status: ${solid.status()}`);
+    if (solid.status() !== "NoError") throw new Error(t("error.solidNotValid"));
     if (solid.isEmpty() || solid.numTri() < 1) return null;
     const mesh = solid.getMesh();
     const count = mesh.vertProperties.length / mesh.numProp;
