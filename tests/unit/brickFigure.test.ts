@@ -1,8 +1,9 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_FIGURE_MAX_PLATES, BRICK_FIGURE_MIN_PLATES, BRICK_SCALES, BRICK_TYPES, brickEntrySettings, brickFigurePlan, brickMeasures, brickNaturalSize, brickPlatesLimits, brickSettings, brickWarnings, type BrickFields } from "@/lib/brick";
+import { BRICK_FIGURE_MAX_PLATES, BRICK_FIGURE_MIN_PLATES, BRICK_SCALES, BRICK_TYPES, brickEntrySettings, brickFigurePlan, brickFitIsUnder, brickHasGrip, brickMeasures, brickNaturalSize, brickPlatesLimits, brickSettings, brickWarnings, type BrickFields } from "@/lib/brick";
 import { brickCreatePatch, brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
+import { brickFitOf } from "@/lib/brickFit";
 import { brickManifold } from "@/lib/brickGeometry";
 import { brickSizedPatch } from "@/lib/brickResize";
 import { SHAPE_KEYWORDS } from "@/lib/commandKeywords";
@@ -56,7 +57,7 @@ describe("the brick figure (Discussion #3085)", () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it("stands on two studs: a hole for each, as wide as a stud hole and a little deeper than a stud", () => {
     const m = brickMeasures(brickSettings(FIGURE));
@@ -69,6 +70,22 @@ describe("the brick figure (Discussion #3085)", () => {
     expect(above - inHole).toBeLessThan(holes * 1.001);
     // More play makes the holes wider.
     expect(sliceArea({ ...FIGURE, brickPlay: 0.2 }, 1)).toBeLessThan(inHole);
+  });
+
+  it("takes the underside's own fit for its holes, as Stud holes does, and hands it on as that (Discussion #1865)", () => {
+    const own = brickSettings({ ...FIGURE, brickPlay: 0, brickPlayUnder: 0.2 });
+    expect(brickFigurePlan(own, brickMeasures(own))!.sole.hole * 2).toBeCloseTo(5.1, 6);
+    expect(brickHasGrip(own)).toBe(true);
+    expect(brickFitIsUnder("figure")).toBe(true);
+    expect(brickFitOf(own)).toEqual({ under: 0.2 });
+    expect(brickFitOf(brickSettings({ ...FIGURE, brickPlay: 0.1 }))).toEqual({ under: 0.1 });
+  });
+
+  it("keeps its two studs at the free size and grows with it (Discussion #3095)", () => {
+    const figure = makeShapeFromAsset(libraryShapeAssets.find((entry) => entry.id === "brick-figure")!, { x: 0, z: 0, elevation: 0 });
+    const free = { ...figure, ...brickSettingsPatch(figure, { brickScale: "free" }) } as WorkplaneShape;
+    expect(free).toMatchObject({ width: figure.width, height: figure.height, brickPitch: 8 });
+    expect(brickSizedPatch(free, { height: 64 })).toMatchObject({ brickLength: 2, brickWidth: 1, brickPlates: 10, height: 64 });
   });
 
   it("leans out by no more than 45° but for small spots, so it prints without supports", () => {

@@ -1,4 +1,4 @@
-import { BRICK_DEFAULTS, brickHasGrip, brickIsCutter, brickSettings, normalizeBrickNumber, normalizeBrickPlayUnder, type BrickSettings } from "@/lib/brick";
+import { BRICK_DEFAULTS, brickFitIsUnder, brickHasGrip, brickSettings, normalizeBrickNumber, normalizeBrickPlayUnder, type BrickSettings } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { numberLocale, t } from "@/lib/i18n";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
@@ -19,13 +19,13 @@ import type { ShapeCustomization, ShapeCustomizationMap, WorkplaneShape } from "
 
 /**
  * What the button hands on. A part left out stays as each brick has it: a gear has no fit for an underside to give, and
- * an adapter for the underside none for studs. `under: null` lets the underside follow the fit.
+ * an adapter for the underside or a figure none for studs. `under: null` lets the underside follow the fit.
  */
 export type BrickFit = { play?: number; under?: number | null };
 
 /** The fit a brick has to give to the others. */
 export function brickFitOf(settings: BrickSettings): BrickFit {
-  if (brickIsCutter(settings.brickType)) return { under: settings.brickPlayUnder ?? settings.brickPlay };
+  if (brickFitIsUnder(settings.brickType)) return { under: settings.brickPlayUnder ?? settings.brickPlay };
   if (!brickHasGrip(settings)) return { play: settings.brickPlay };
   return { play: settings.brickPlay, under: settings.brickPlayUnder ?? null };
 }

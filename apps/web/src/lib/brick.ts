@@ -65,6 +65,11 @@ export function brickIsCutter(type: BrickType): boolean {
   return type === "studHoles" || type === "undersideHole";
 }
 
+/** The parts that only grip the studs below and have none of their own: their one fit is the underside's (Discussion #1865). */
+export function brickFitIsUnder(type: BrickType): boolean {
+  return brickIsCutter(type) || type === "figure";
+}
+
 /** The parts that never carry studs on top: those that turn and join, a fence (its rail is too thin), a gutter, steps, a figure and the adapters. */
 export function brickHasNoStuds(type: BrickType): boolean {
   return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps" || type === "figure" || brickIsAdapter(type);
@@ -553,11 +558,12 @@ export function brickHollowGroups(settings: BrickSettings, m: BrickMeasures, cel
 
 /**
  * Whether the part has something underneath that grips the studs below, and so a use for a fit of its own there: tubes
- * or pins in its hollow, or an adapter that cuts the holes or the hollow for them. A single stud is held by the walls alone.
+ * or pins in its hollow, the holes in a figure's sole, or an adapter that cuts the holes or the hollow for them. A
+ * single stud is held by the walls alone.
  */
 export function brickHasGrip(settings: BrickSettings): boolean {
   const type = settings.brickType;
-  if (type === "studHoles") return true;
+  if (type === "studHoles" || type === "figure") return true;
   if (brickIsMotionPart(type) || type === "looseStuds") return false;
   if (type !== "undersideHole" && !settings.brickHollow) return false;
   // An inverted slope one stud wide stands on an edge and stays solid.
@@ -652,7 +658,7 @@ export function brickFigurePlan(settings: BrickSettings, m: BrickMeasures) {
   const s = m.scale;
   const height = brickBodyHeight(settings);
   const footX = m.pitch / 2;
-  const sole = { reach: footX, radius: m.pitch / 2 - m.gap, height: m.plate, hole: m.hole / 2, holeDepth: m.studHoleDepth };
+  const sole = { reach: footX, radius: m.pitch / 2 - m.gap, height: m.plate, hole: m.studHole / 2, holeDepth: m.studHoleDepth };
   const head = 3.6 * s;
   const headZ = height - head;
   // The neck is as wide as the ball where the ball leans out by 45°.

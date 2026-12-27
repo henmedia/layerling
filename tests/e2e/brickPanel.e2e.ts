@@ -101,6 +101,13 @@ describe("the building brick in the settings panel", () => {
     expect(Number(field(holes, "Fit (mm)").value)).toBe(0.1);
     type(field(holes, "Fit (mm)"), "0.2");
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.2 });
+    act(() => root?.unmount());
+    // A figure has no studs either: its one fit is that of the holes in its sole (Discussion #3085).
+    const figure = mount("brick-figure", { brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
+    expect(own(figure)).toBeUndefined();
+    expect(Number(field(figure, "Fit (mm)").value)).toBe(0.1);
+    type(field(figure, "Fit (mm)"), "0.15");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
   });
 
   it("makes the brick fit test in the brick's own scale, from a locked brick too (Discussion #2995)", () => {

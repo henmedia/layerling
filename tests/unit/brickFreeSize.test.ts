@@ -10,6 +10,7 @@ import { brickFromSize, brickSizedPatch } from "@/lib/brickResize";
 import { brickManifold } from "@/lib/brickGeometry";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { horizontalPlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -28,7 +29,8 @@ const free = (id = "brick", fields: Partial<WorkplaneShape> = {}) => {
 };
 
 function dragState(shapes: WorkplaneShape[], handleKey: string) {
-  const frame = selectionFrameForShapes(shapes, shapes.map((shape) => shape.id))!;
+  // On the workplane, as the editor asks for it: a body lying on its side then has the frame of its footprint.
+  const frame = selectionFrameForShapes(shapes, shapes.map((shape) => shape.id), horizontalPlacementWorkplane())!;
   const signs = resizeSignsForHandle(handleKey);
   const start = frame.center.clone().add(new THREE.Vector3((signs.x * frame.width) / 2, 0, (signs.z * frame.depth) / 2));
   const transform = {
@@ -44,7 +46,7 @@ function dragState(shapes: WorkplaneShape[], handleKey: string) {
 
 function pull(shape: WorkplaneShape, handleKey: string, by: THREE.Vector3, step = 0) {
   const { transform, start } = dragState([shape], handleKey);
-  return canonicalizeShape({ ...shape, ...resizeShapeFromFrameHandle(transform, start.clone().add(by), handleKey, false, false, step, 1000) } as WorkplaneShape);
+  return canonicalizeShape({ ...shape, ...resizeShapeFromFrameHandle(transform, start.clone().add(by), handleKey, false, false, step, 1000, [], false, horizontalPlacementWorkplane()) } as WorkplaneShape);
 }
 
 /** The box is the part's own, and it has the studs and plates it had. */
@@ -131,13 +133,24 @@ describe("a building brick of a free size", () => {
 
   it("stays on the plate when it lies on its side or is pulled with another body", () => {
     const bottom = (shape: WorkplaneShape) => selectionWorldYBounds(selectionFrameForShapes([shape], [shape.id])!).min;
-    for (const turn of [{ rotationX: 90 }, { rotationZ: 90 }, { rotationX: 180 }, { rotationX: 30, rotation: 20 }]) {
+    for (const turn of [{ rotationX: 90 }, { rotationZ: 90 }, { rotationX: 180 }]) {
       const lying = canonicalizeShape({ ...free(), ...turn } as WorkplaneShape);
       for (const by of [-6, 30]) {
         const pulled = pull(lying, "right", new THREE.Vector3(by, 0, 0));
         sameStuds(pulled, lying);
         expect(bottom(pulled), JSON.stringify(turn)).toBeCloseTo(bottom(lying), 2);
       }
+    }
+    // Tilted, the face it stands on by itself stays, as for a box with Keep proportions.
+    const tilted = canonicalizeShape({ ...free(), rotationX: 30, rotation: 20 } as WorkplaneShape);
+    const foot = (shape: WorkplaneShape) => {
+      const frame = selectionFrameForShapes([shape], [shape.id])!;
+      return frame.center.dot(frame.yAxis) + frame.min.y;
+    };
+    for (const by of [-6, 30]) {
+      const pulled = pull(tilted, "right", new THREE.Vector3(by, 0, 0));
+      sameStuds(pulled, tilted);
+      expect(foot(pulled)).toBeCloseTo(foot(tilted), 2);
     }
 
     const box = made("box", { x: 60 });

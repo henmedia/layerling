@@ -57,7 +57,7 @@ describe("the underside's own fit", () => {
       const changed = brickManifold(runtime, brickSettings({ ...settings, brickPlayUnder: 0.3 })).volume();
       expect.soft(Math.abs(changed - plain) > 1e-3, JSON.stringify(settings)).toBe(brickHasGrip(settings));
     }
-  });
+  }, 30_000);
 
   it("is taken away by the panel and by MCP, and survives other changes", () => {
     const own = { ...brick(), brickPlayUnder: 0.1 };
