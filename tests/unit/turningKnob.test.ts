@@ -1,9 +1,10 @@
+import { specialFieldsForShape } from "@/components/workplane/WorkspaceSettingsModal";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { roundGearMeasures, roundInternalMeasures, roundToothArcs } from "@/lib/gearGeometry";
 import { roundKnurlWave } from "@/lib/knurlGeometry";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
-import { makeShapeFromAsset, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { makeShapeFromAsset, shapeAssetDefaultDimensions, shapeAssetSpecialDefaults, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { stepSourceForShape } from "@/lib/stepExport";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -51,8 +52,9 @@ function checkClosedManifold(geometry: THREE.BufferGeometry) {
     weld.push(id);
   }
 
-  const directed = new Map<string, number>();
-  const undirected = new Map<string, number>();
+  // An edge from u to v is the number u * nextId + v: far quicker than text over the many triangles of the random knobs.
+  const directed = new Map<number, number>();
+  const undirected = new Map<number, number>();
   const triCount = idx ? idx.count / 3 : pos.count / 3;
   let signedVolume = 0;
   const a = new THREE.Vector3();
@@ -75,9 +77,9 @@ function checkClosedManifold(geometry: THREE.BufferGeometry) {
     for (let e = 0; e < 3; e += 1) {
       const u = verts[e];
       const v = verts[(e + 1) % 3];
-      const dKey = `${u}->${v}`;
+      const dKey = u * nextId + v;
       directed.set(dKey, (directed.get(dKey) ?? 0) + 1);
-      const uKey = u < v ? `${u}-${v}` : `${v}-${u}`;
+      const uKey = u < v ? u * nextId + v : v * nextId + u;
       undirected.set(uKey, (undirected.get(uKey) ?? 0) + 1);
     }
   }
@@ -90,8 +92,9 @@ function checkClosedManifold(geometry: THREE.BufferGeometry) {
     else if (count !== 2) nonManifoldEdges += 1;
   }
   for (const [key, count] of directed) {
-    const [u, v] = key.split("->");
-    if (count !== 1 || directed.get(`${v}->${u}`) !== 1) flippedEdges += 1;
+    const v = key % nextId;
+    const u = (key - v) / nextId;
+    if (count !== 1 || directed.get(v * nextId + u) !== 1) flippedEdges += 1;
   }
 
   geometry.computeBoundingBox();
@@ -469,20 +472,19 @@ function polygonSelfIntersects(pts: Array<[number, number]>): boolean {
     const u = cross(qpX, qpZ, rX, rZ) / denom;
     return t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6;
   };
+  // Sorted by their left end, each edge meets only those that begin before it ends: every pair that can touch is still compared.
+  const edges = pts.map((a, index) => {
+    const b = pts[(index + 1) % n];
+    return { index, a, b, minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]) };
+  }).sort((one, other) => one.minX - other.minX);
   for (let i = 0; i < n; i += 1) {
-    const a = pts[i];
-    const b = pts[(i + 1) % n];
-    const minX1 = Math.min(a[0], b[0]);
-    const maxX1 = Math.max(a[0], b[0]);
-    const minZ1 = Math.min(a[1], b[1]);
-    const maxZ1 = Math.max(a[1], b[1]);
-    for (let j = i + 2; j < n; j += 1) {
-      if (i === 0 && j === n - 1) continue;
-      const c = pts[j];
-      const d = pts[(j + 1) % n];
-      if (maxX1 < Math.min(c[0], d[0]) || minX1 > Math.max(c[0], d[0])) continue;
-      if (maxZ1 < Math.min(c[1], d[1]) || minZ1 > Math.max(c[1], d[1])) continue;
-      if (segsHit(a, b, c, d)) return true;
+    const one = edges[i];
+    for (let j = i + 1; j < n && edges[j].minX <= one.maxX; j += 1) {
+      const other = edges[j];
+      if (one.maxZ < other.minZ || one.minZ > other.maxZ) continue;
+      const apart = Math.abs(one.index - other.index);
+      if (apart === 1 || apart === n - 1) continue;
+      if (segsHit(one.a, one.b, other.a, other.b)) return true;
     }
   }
   return false;
@@ -788,4 +790,19 @@ describe("turningKnob round 2 regressions (collar ledge, openings, star clearanc
       expect(replan.gripNarrowestDiameter).toBeCloseTo(plan.gripNarrowestDiameter, 3);
     }
   }, 15_000);
+});
+
+describe("turning knob start values in the settings (Discussion #3116)", () => {
+  const keysFor = (turningKnobGrip: TurningKnobGrip) =>
+    specialFieldsForShape("turningKnob", shapeAssetDefaultDimensions("turningKnob"), { turningKnobGrip }).map((field) => field.key as string);
+
+  it("offers each grip the measures it has", () => {
+    for (const grip of ["wing", "pointer"] as const) {
+      expect(keysFor(grip), grip).toEqual(expect.arrayContaining(["turningKnobLength", "turningKnobHubDiameter"]));
+      expect(keysFor(grip), grip).not.toContain("turningKnobDiameter");
+    }
+    expect(keysFor("star")).toEqual(expect.arrayContaining(["turningKnobDiameter", "turningKnobLobes"]));
+    expect(keysFor("fluted")).toEqual(expect.arrayContaining(["turningKnobDiameter", "turningKnobFlutes"]));
+    expect(keysFor("fluted")).not.toContain("turningKnobLobes");
+  });
 });

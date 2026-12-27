@@ -195,9 +195,13 @@ import {
   DEFAULT_TURNING_KNOB_COLLAR_DIAMETER,
   DEFAULT_TURNING_KNOB_COLLAR_HEIGHT,
   DEFAULT_TURNING_KNOB_DIAMETER,
+  DEFAULT_TURNING_KNOB_FLUTES,
   DEFAULT_TURNING_KNOB_GRIP,
   DEFAULT_TURNING_KNOB_HEX_SIZE,
+  DEFAULT_TURNING_KNOB_HUB_DIAMETER,
   DEFAULT_TURNING_KNOB_LOBES,
+  DEFAULT_TURNING_KNOB_POINTER_LENGTH,
+  DEFAULT_TURNING_KNOB_WING_LENGTH,
   TURNING_KNOB_MAX_DIAMETER,
   TURNING_KNOB_MAX_LOBES,
   TURNING_KNOB_METRIC_HEX_SIZES,
@@ -350,7 +354,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
-  | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
+  | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth";
@@ -700,8 +704,16 @@ export function specialFieldsForShape(
     const plan = turningKnobPlan({ ...customization, height: dimensions.height });
     return [
       { type: "select", key: "turningKnobGrip", label: t("prop.turningKnobGrip"), defaultValue: DEFAULT_TURNING_KNOB_GRIP, options: (["star", "wing", "pointer", "fluted"] as const).map((value) => ({ value, label: t(`turningKnob.grip.${value}`) })) },
-      { type: "number", key: "turningKnobDiameter", label: t("prop.diameter"), defaultValue: DEFAULT_TURNING_KNOB_DIAMETER, min: plan.limits.minDiameter, max: TURNING_KNOB_MAX_DIAMETER, step: 1, unit: "mm" },
-      { type: "number", key: "turningKnobLobes", label: t("prop.knobLobes"), defaultValue: DEFAULT_TURNING_KNOB_LOBES, min: TURNING_KNOB_MIN_LOBES, max: TURNING_KNOB_MAX_LOBES, step: 1 },
+      // Each grip has its own measures; the knob's box follows from them.
+      ...(plan.grip === "wing" || plan.grip === "pointer" ? [
+        { type: "number" as const, key: "turningKnobLength" as const, label: t("prop.length"), defaultValue: plan.grip === "wing" ? DEFAULT_TURNING_KNOB_WING_LENGTH : DEFAULT_TURNING_KNOB_POINTER_LENGTH, min: plan.limits.minLength, max: plan.limits.maxLength, step: 1, unit: "mm" },
+        { type: "number" as const, key: "turningKnobHubDiameter" as const, label: t("prop.turningKnobHubDiameter"), defaultValue: DEFAULT_TURNING_KNOB_HUB_DIAMETER, min: plan.limits.minHubDiameter, max: plan.limits.maxHubDiameter, step: 1, unit: "mm" },
+      ] : [
+        { type: "number" as const, key: "turningKnobDiameter" as const, label: t("prop.diameter"), defaultValue: DEFAULT_TURNING_KNOB_DIAMETER, min: plan.limits.minDiameter, max: TURNING_KNOB_MAX_DIAMETER, step: 1, unit: "mm" },
+        plan.grip === "fluted"
+          ? { type: "number" as const, key: "turningKnobFlutes" as const, label: t("prop.turningKnobFlutes"), defaultValue: DEFAULT_TURNING_KNOB_FLUTES, min: plan.limits.minFlutes, max: plan.limits.maxFlutes, step: 1 }
+          : { type: "number" as const, key: "turningKnobLobes" as const, label: t("prop.knobLobes"), defaultValue: DEFAULT_TURNING_KNOB_LOBES, min: TURNING_KNOB_MIN_LOBES, max: TURNING_KNOB_MAX_LOBES, step: 1 },
+      ]),
       { type: "number", key: "turningKnobCollarHeight", label: t("prop.collarHeight"), defaultValue: DEFAULT_TURNING_KNOB_COLLAR_HEIGHT, min: 0, max: 80, step: 0.5, unit: "mm" },
       { type: "number", key: "turningKnobCollarDiameter", label: t("prop.collarDiameter"), defaultValue: DEFAULT_TURNING_KNOB_COLLAR_DIAMETER, min: plan.limits.minCollarDiameter, max: plan.limits.maxCollarDiameter, step: 0.5, unit: "mm" },
       { type: "number", key: "turningKnobChamfer", label: t("prop.chamfer"), defaultValue: DEFAULT_TURNING_KNOB_CHAMFER, min: 0, max: plan.limits.maxChamfer, step: 0.1, unit: "mm" },
@@ -996,7 +1008,7 @@ export function WorkspaceSettingsModal({
   // A GT2 pulley's box follows from its teeth, belt width, flanges and hub; a bearing's from its outer diameter and width.
   const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "egg" || selectedShapeKind === "braille"
     ? []
-    : selectedShapeKind === "loft"
+    : selectedShapeKind === "loft" || selectedShapeKind === "turningKnob"
     ? ["height"]
     : selectedShapeKind === "thread"
     ? ["height"]
