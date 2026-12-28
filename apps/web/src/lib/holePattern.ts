@@ -314,7 +314,6 @@ export function holePatternRowSpacing(settings: Pick<HolePatternSettings, "form"
   return settings.arrangement === "staggered" ? spacing * STAGGER_ROW_RATIO : spacing;
 }
 
-/** The most lattice points tried at once; a face with more is far beyond the hole limit anyway. */
 /** Whether each hole can get a size of its own: at random, but not a screw hole with a head, which has to fit its screw. */
 export function holeSizeSpreads(settings: Pick<HolePatternSettings, "form"> & Partial<Pick<HolePatternSettings, "arrangement" | "holeType">>) {
   return settings.arrangement === "random" && !holeHasHead(settings);
@@ -367,6 +366,7 @@ export function holeVariations(settings: HolePatternSettings, count: number): { 
   return Array.from({ length: count }, () => ({ scale: 1 + either() * size, turn: either() * turn }));
 }
 
+/** The most lattice points tried at once; a face with more is far beyond the hole limit anyway. */
 const MAX_CANDIDATES = 60000;
 const EPSILON = 1e-7;
 
