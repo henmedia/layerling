@@ -302,11 +302,11 @@ describe("a slip mold of a vessel hollowed out under its bottom", () => {
     expect((await make(body, { slipSides: 2, slipBase: true, slipBaseSeam: 0 })).slip!.foot).toBeCloseTo(12, 1);
   });
 
-  it.each([["a cone", [[10, 11], [4, 18]]], ["a step", [[10, 11], [10, 15], [4, 15], [4, 18]]], ["plain", [[4, 11], [4, 18]]]] as [string, Point[]][])("keeps a domed hollow under a drain hole: %s", async (_, wall) => {
+  it.each([["a cone", [[10, 11], [4, 18]]], ["a step", [[10, 11], [10, 15], [4, 15], [4, 18]]], ["a wider step", [[11, 10.5], [11, 15], [4, 15], [4, 18]]], ["a wider cone", [[12, 10.5], [4, 18]]], ["plain", [[4, 11], [4, 18]]]] as [string, Point[]][])("keeps a domed hollow under a drain hole: %s", async (_, wall) => {
     const k = await kernel;
     const dome = Array.from({ length: 25 }, (_, i): Point => { const a = (i * Math.PI) / 48; return [28 * Math.sin(a), 12 * Math.cos(a)]; });
     const outside = new k.CrossSection([[...dome, [36, 0], [40, 90], [0, 90]]]).revolve(96);
-    const hole = new k.CrossSection([[[0, 11], ...wall, [wall[wall.length - 1][0], 19], [0, 19]]]).revolve(48);
+    const hole = new k.CrossSection([[[0, wall[0][1]], ...wall, [wall[wall.length - 1][0], 19], [0, 19]]]).revolve(48);
     const result = await make(outside.subtract(k.Manifold.cylinder(90, 20, 36, 96).translate([0, 0, 18])).subtract(hole), { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
     expect(result.slip!.foot).toBeGreaterThan(10.5);
     expect(result.slip!.foot).toBeLessThan(12.3);

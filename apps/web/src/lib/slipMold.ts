@@ -188,10 +188,10 @@ export function slipEnvelope(runtime: ManifoldToplevel, created: Kept, body: Man
       const wide = keep(created, runtime.CrossSection.union([0.02, 0.98].map((share) => keep(created, piece.slice(z + share * deep)))));
       const tall = k === steps - 1 ? hole.over - z : deep + 0.01;
       const room = keep(created, runtime.CrossSection.intersection([0, 0.5, 1].map((share) => filledOutline(runtime, created, body, z + share * tall))));
-      const step = keep(created, keep(created, keep(created, wide.offset(FOOT_SKIN, "Round", 2, 32)).intersect(room)).extrude(tall));
+      const step = keep(created, keep(created, keep(created, keep(created, wide.offset(FOOT_SKIN, "Round", 2, 32)).intersect(room)).simplify(0.01)).extrude(tall));
       return keep(created, step.translate([0, 0, z]));
     });
-    return [keep(created, piece.trimByPlane([0, 0, 1], hole.cut)), ...stopper];
+    return [keep(created, piece.trimByPlane([0, 0, 1], hole.cut)), keep(created, runtime.Manifold.union(stopper))];
   });
   const envelope = keep(created, runtime.Manifold.union([body, ...filled]));
   if (!stopped) return { envelope, hollow: true };
@@ -240,7 +240,7 @@ function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: 
   // The first level the hollow drops to a hole at; what narrows on above it is the hole's own wall. A dome narrows faster
   // and faster up to its hole, so the drop is where that is over.
   const fall = (k: number) => areas[k - 1] / Math.max(areas[k], 1e-9);
-  const drop = areas.findIndex((mm2, k) => k > peak && k < narrowest && mm2 < widest * 0.3 && fall(k) > 1.4 && fall(k + 1) < fall(k));
+  const drop = areas.findIndex((mm2, k) => k > peak && k < narrowest && mm2 < widest * 0.3 && fall(k) > 1.15 && fall(k + 1) < fall(k));
   const at = drop > 0 ? drop : narrowest;
   const holed = drop > 0 ? (areas[at - 1] + areas[at]) / 2 : least * 1.02;
   // The inside is cut off within the hole's narrow part: the walls cut there are the hole's own, all behind the stopper.
