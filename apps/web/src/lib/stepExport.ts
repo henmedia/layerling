@@ -2547,6 +2547,20 @@ function withoutSpecks(brep: Brep, joined: BrepSolid): BrepSolid {
   return result;
 }
 
+/** Matches cadFlushParts.ts MOST_FACES (600) and TOUCHING (1e-3) with margin for body-level AABB pruning. */
+const FLUSH_MAX_FACES = 600;
+const FLUSH_NEIGHBOR_MARGIN = 2e-3;
+
+function boxesNear(
+  a: ReturnType<OcctKernel["getBoundingBox"]>,
+  b: ReturnType<OcctKernel["getBoundingBox"]>,
+  margin: number,
+): boolean {
+  return a.xmin <= b.xmax + margin && b.xmin <= a.xmax + margin
+    && a.ymin <= b.ymax + margin && b.ymin <= a.ymax + margin
+    && a.zmin <= b.zmax + margin && b.zmin <= a.zmax + margin;
+}
+
 /**
  * The bodies with their walls exactly flush where only rounding keeps them apart (flushMove), as the edge tool joins a
  * group (Issue #3147): 0.000002 mm off, the file got a step that high round the wall. Each is moved to those before it. A
@@ -2556,19 +2570,39 @@ function flushBodies(brep: Brep, bodies: BrepSolid[]): { bodies: BrepSolid[]; mo
   const kernel = occtKernel();
   const moved: BrepSolid[] = [];
   if (!kernel) return { bodies, moved };
+  type Box = ReturnType<OcctKernel["getBoundingBox"]>;
   const flush: BrepSolid[] = [];
+  const placedEntries: Array<{ id: ShapeHandle; box?: Box }> = [];
+  let beforeFaces = 0;
   for (const solid of bodies) {
     let placed = solid;
     let before: ShapeHandle | null = null;
     try {
       const own = kernelBodyOf(solid)?.id;
-      const others = flush.map((other) => kernelBodyOf(other)?.id).filter((id): id is ShapeHandle => id !== undefined);
-      if (own !== undefined && others.length > 0) {
-        if (others.length > 1) before = kernel.makeCompound(others);
-        const move = flushMove(kernel, before ?? others[0], own);
-        if (move) {
-          placed = brep.translate(solid as Parameters<Brep["translate"]>[0], [...move]) as BrepSolid;
-          moved.push(placed);
+      if (own !== undefined && beforeFaces < FLUSH_MAX_FACES) {
+        const ownFaces = kernel.subShapeCount(own, "face");
+        let ownBox: Box | undefined;
+        if (placedEntries.length > 0 && beforeFaces + ownFaces <= FLUSH_MAX_FACES) {
+          ownBox = kernel.getBoundingBox(own, { precise: false });
+          const neighbors: ShapeHandle[] = [];
+          for (const entry of placedEntries) {
+            entry.box ??= kernel.getBoundingBox(entry.id, { precise: false });
+            if (boxesNear(entry.box, ownBox, FLUSH_NEIGHBOR_MARGIN)) neighbors.push(entry.id);
+          }
+          if (neighbors.length > 0) {
+            if (neighbors.length > 1) before = kernel.makeCompound(neighbors);
+            const move = flushMove(kernel, before ?? neighbors[0], own);
+            if (move) {
+              placed = brep.translate(solid as Parameters<Brep["translate"]>[0], [...move]) as BrepSolid;
+              moved.push(placed);
+              ownBox = undefined;
+            }
+          }
+        }
+        const placedId = kernelBodyOf(placed)?.id;
+        if (placedId !== undefined) {
+          placedEntries.push({ id: placedId, box: ownBox });
+          beforeFaces += ownFaces;
         }
       }
     } catch (error) {
