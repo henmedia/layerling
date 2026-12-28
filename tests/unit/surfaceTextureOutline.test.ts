@@ -136,7 +136,10 @@ describe("a pattern laid round an angular body", () => {
     // By default an angular top takes rows: straight across, not following the outline.
     const rows = applySurfaceTexture(box(40, 30, 30), { pattern: "grooves", faces: ["top"] });
     let off = 0;
-    for (const [x, y, z] of usedPoints(rows)) {
+    // Cut straight across, the rows need no points on the way: the middles of their triangles are asked.
+    const v = rows.vertices, I = rows.indices;
+    for (let f = 0; f < I.length; f += 3) {
+      const [x, y, z] = [0, 1, 2].map((k) => (v[I[f] * 3 + k] + v[I[f + 1] * 3 + k] + v[I[f + 2] * 3 + k]) / 3);
       if (y < 25 || Math.min(20 - Math.abs(x), 15 - Math.abs(z)) < 2) continue;
       const t = Math.min(20 - Math.abs(x), 15 - Math.abs(z)) / P;
       if (Math.abs(30 - y - 0.6 * surfaceFalloff(Math.abs(t - Math.floor(t) - 0.5) / 0.3, "pointed")) > 0.05) off += 1;

@@ -1217,9 +1217,11 @@ export function freeDistance(v: ArrayLike<number>, indices: Uint32Array, adj: Ad
 
 /**
  * As `freeDistance`, with the border segment each point measures to: `src`, its number (-1: none). `toBorder`: how far a
- * place is from such a segment and the ones next to it along the border.
+ * place is from such a segment and the ones next to it along the border. `along`: how far it is from the border when it is
+ * followed from such a segment on for as long as it comes nearer. With `follow` the points' distances are found that way
+ * too: on long slanted strips the next segment but one could be the nearest, and a line cut at a distance came out wavy.
  */
-function nearestFree(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, limit: number) {
+function nearestFree(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, limit: number, follow = false) {
   const n = w0.length;
   const dist = new Float64Array(n).fill(Infinity);
   const { segA, segB } = freeBorder(indices, w0);
@@ -1236,6 +1238,22 @@ function nearestFree(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency,
     at[fill[segA[k]]++] = k;
     if (segB[k] !== segA[k]) at[fill[segB[k]]++] = k;
   }
+  const along = (x: number, y: number, z: number, sg: number) => {
+    let segment = sg, distance = segmentDistanceAt(v, x, y, z, segA[sg], segB[sg]);
+    for (let from = -1; from !== segment;) {
+      from = segment;
+      for (const end of [segA[from], segB[from]]) {
+        for (let k = start[end]; k < start[end + 1]; k += 1) {
+          const d = segmentDistanceAt(v, x, y, z, segA[at[k]], segB[at[k]]);
+          if (d < distance - 1e-12) {
+            distance = d;
+            segment = at[k];
+          }
+        }
+      }
+    }
+    return { distance, segment };
+  };
   const src = new Int32Array(n).fill(-1);
   const heapKey: number[] = [];
   const heapVal: number[] = [];
@@ -1292,6 +1310,15 @@ function nearestFree(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency,
       const j = adj.nb[e];
       if (w0[j] === 0) continue;
       let best = dist[j], bestSeg = -1;
+      if (follow) {
+        const near = along(v[j * 3], v[j * 3 + 1], v[j * 3 + 2], s0);
+        if (near.distance < limit && near.distance < best - 1e-12) {
+          dist[j] = near.distance;
+          src[j] = near.segment;
+          push(near.distance, j);
+        }
+        continue;
+      }
       // The segments at both ends of the source segment: past its end the next one along the border is nearer.
       for (const end of [segA[s0], segB[s0]]) {
         for (let k = start[end]; k < start[end + 1]; k += 1) {
@@ -1315,14 +1342,15 @@ function nearestFree(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency,
     for (const end of [segA[sg], segB[sg]]) for (let k = start[end]; k < start[end + 1]; k += 1) best = Math.min(best, segmentDistanceAt(v, x, y, z, segA[at[k]], segB[at[k]]));
     return best;
   };
-  return { dist, src, toBorder };
+  return { dist, src, toBorder, along };
 }
 
 /**
  * Weight per point from the distance to the part that stays smooth (`w0` = 0, see freeDistance): smooth up to `margin`,
- * then fading in over `fade` mm. The distance comes back too, known `beyond` mm past the fade (for cutting along it).
+ * then fading in over `fade` mm. The distance comes back too, known `beyond` mm past the fade (for cutting along it);
+ * `follow`: as for nearestFree.
  */
-export function fadeWeights(v: Float64Array, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, fade: number, margin = 0, beyond = 0) {
+export function fadeWeights(v: Float64Array, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, fade: number, margin = 0, beyond = 0, follow = false) {
   const n = w0.length;
   const w = new Float32Array(n);
   const reach = fade + margin;
@@ -1330,7 +1358,7 @@ export function fadeWeights(v: Float64Array, indices: Uint32Array, adj: Adjacenc
     for (let i = 0; i < n; i += 1) w[i] = w0[i];
     return { weights: w, distance: null, nearest: null };
   }
-  const nearest = nearestFree(v, indices, adj, w0, reach + beyond);
+  const nearest = nearestFree(v, indices, adj, w0, reach + beyond, follow);
   const { dist } = nearest;
   for (let i = 0; i < n; i += 1) w[i] = w0[i] === 0 || dist[i] <= margin ? 0 : dist[i] >= reach ? 1 : smoothstep(margin, reach, dist[i]);
   return { weights: w, distance: dist, nearest };
@@ -1773,6 +1801,128 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
     out[k++] = tris[t * 3 + 2];
   }
   return { indices: out, merged };
+}
+
+/** In how many rounds those points go, the flattest first: each round allows this many times the move of the one before. */
+const NEARLY_FLAT_STEP = 3;
+const NEARLY_FLAT_ROUNDS = 4;
+/** A triangle there leans at most this much from where it lay (about 11 degrees). */
+const NEARLY_FLAT_COS = 0.98;
+
+/**
+ * Points on a piece that is flat but for a hair, or along a crease between two such pieces, pulled into a neighbour: the
+ * flanks of a groove cut across a cylinder's facets, where every line of the cut leaves a row of points. No point moves,
+ * and the surface stays within `most` mm of where it was: each point carries the planes of the triangles it has stood for
+ * (summed as a quadric, as when a mesh is simplified), and it goes only where all of them pass that close together. Points
+ * for which `stays` is true stay, so the body's own do. A closed mesh stays closed (link condition as in collapseShortEdges).
+ */
+export function mergeNearlyFlat(vertices: ArrayLike<number>, indices: Uint32Array, stays: (point: number) => boolean, most: number) {
+  const n = vertices.length / 3, corners = indices.length;
+  const tris = Uint32Array.from(indices);
+  const alive = new Uint8Array(corners / 3).fill(1);
+  // The triangles round each point, as a chain of their corners: a merge hangs one chain onto the other.
+  const head = new Int32Array(n).fill(-1), tail = new Int32Array(n).fill(-1), next = new Int32Array(corners).fill(-1);
+  // Per point the ten numbers of its quadric: the sum of the squared distances to its planes, for any place.
+  const Q = new Float64Array(n * 10);
+  const cross = (a: number, b: number, c: number): [number, number, number] => faceCross(vertices, a, b, c);
+  for (let c = 0; c < corners; c += 1) {
+    const p = tris[c];
+    if (head[p] < 0) head[p] = c;
+    else next[tail[p]] = c;
+    tail[p] = c;
+  }
+  for (let t = 0; t < corners; t += 3) {
+    const [x, y, z] = cross(tris[t], tris[t + 1], tris[t + 2]);
+    const l = Math.hypot(x, y, z);
+    if (l === 0) continue;
+    const a = x / l, b = y / l, c = z / l, p = tris[t] * 3;
+    const d = -(a * vertices[p] + b * vertices[p + 1] + c * vertices[p + 2]);
+    const plane = [a * a, a * b, a * c, a * d, b * b, b * c, b * d, c * c, c * d, d * d];
+    for (let k = 0; k < 3; k += 1) for (let q = 0; q < 10; q += 1) Q[tris[t + k] * 10 + q] += plane[q];
+  }
+  /** The squared distances of point `u` to the planes point `v` stands for, together. */
+  const off = (v: number, u: number) => {
+    const x = vertices[u * 3], y = vertices[u * 3 + 1], z = vertices[u * 3 + 2], q = v * 10;
+    return Q[q] * x * x + 2 * Q[q + 1] * x * y + 2 * Q[q + 2] * x * z + 2 * Q[q + 3] * x + Q[q + 4] * y * y + 2 * Q[q + 5] * y * z + 2 * Q[q + 6] * y + Q[q + 7] * z * z + 2 * Q[q + 8] * z + Q[q + 9];
+  };
+  const dist2 = (a: number, b: number) =>
+    (vertices[a * 3] - vertices[b * 3]) ** 2 + (vertices[a * 3 + 1] - vertices[b * 3 + 1]) ** 2 + (vertices[a * 3 + 2] - vertices[b * 3 + 2]) ** 2;
+  const mark = new Int32Array(n);
+  let stamp = 0, merged = 0;
+  const star: number[] = [], ring: number[] = [], cost: number[] = [];
+  /** Whether point `v` can go into its neighbour `u`: the mesh stays closed, and no triangle folds or gets too low. */
+  const fits = (v: number, u: number) => {
+    let atEdge = 0;
+    for (const t of star) if (tris[t] === u || tris[t + 1] === u || tris[t + 2] === u) atEdge += 1;
+    if (atEdge !== 2) return false;
+    // The points both see are just the tips of the two triangles at the edge.
+    stamp += 1;
+    for (const p of ring) mark[p] = stamp;
+    let common = 0;
+    for (let c = head[u]; c >= 0; c = next[c]) {
+      const t = c - (c % 3);
+      if (!alive[t / 3]) continue;
+      for (let k = 0; k < 3; k += 1) {
+        const p = tris[t + k];
+        if (p === u || p === v || mark[p] !== stamp) continue;
+        mark[p] = 0;
+        common += 1;
+      }
+    }
+    if (common !== 2) return false;
+    for (const t of star) {
+      const i0 = tris[t], i1 = tris[t + 1], i2 = tris[t + 2];
+      if (i0 === u || i1 === u || i2 === u) continue;
+      const j0 = i0 === v ? u : i0, j1 = i1 === v ? u : i1, j2 = i2 === v ? u : i2;
+      const [x0, y0, z0] = cross(i0, i1, i2), [x, y, z] = cross(j0, j1, j2);
+      const l = Math.hypot(x, y, z);
+      if (l < FLAT_MIN_HEIGHT * Math.sqrt(Math.max(dist2(j0, j1), dist2(j1, j2), dist2(j2, j0)))) return false;
+      if (x0 * x + y0 * y + z0 * z < NEARLY_FLAT_COS * l * Math.hypot(x0, y0, z0)) return false;
+    }
+    return true;
+  };
+  for (let round = NEARLY_FLAT_ROUNDS - 1; round >= 0; round -= 1) {
+    const limit = (most / NEARLY_FLAT_STEP ** round) ** 2;
+    for (let v = 0; v < n; v += 1) {
+      if (head[v] < 0 || stays(v)) continue;
+      star.length = 0;
+      ring.length = 0;
+      stamp += 1;
+      for (let c = head[v]; c >= 0; c = next[c]) {
+        const t = c - (c % 3);
+        if (!alive[t / 3]) continue;
+        star.push(t);
+        for (let k = 0; k < 3; k += 1) {
+          const p = tris[t + k];
+          if (p === v || mark[p] === stamp) continue;
+          mark[p] = stamp;
+          ring.push(p);
+        }
+      }
+      // Only inside a closed fan: at an open rim, or where two fans touch, the point stays.
+      if (star.length < 3 || ring.length !== star.length) continue;
+      cost.length = 0;
+      const near: number[] = [];
+      for (const u of ring) {
+        const d = off(v, u);
+        if (d <= limit) near.push(u), cost.push(d);
+      }
+      const order = near.map((_, k) => k).sort((a, b) => cost[a] - cost[b] || dist2(v, near[a]) - dist2(v, near[b]));
+      const into = order.find((k) => fits(v, near[k]));
+      if (into === undefined) continue;
+      const u = near[into];
+      for (const t of star) {
+        if (tris[t] === u || tris[t + 1] === u || tris[t + 2] === u) alive[t / 3] = 0;
+        else for (let k = 0; k < 3; k += 1) if (tris[t + k] === v) tris[t + k] = u;
+      }
+      next[tail[u]] = head[v];
+      tail[u] = tail[v];
+      head[v] = -1;
+      for (let q = 0; q < 10; q += 1) Q[u * 10 + q] += Q[v * 10 + q];
+      merged += 1;
+    }
+  }
+  return { indices: merged ? tris.filter((_, c) => alive[(c - (c % 3)) / 3] === 1) : indices, merged };
 }
 
 const FOLD_COS = Math.cos((75 * Math.PI) / 180);

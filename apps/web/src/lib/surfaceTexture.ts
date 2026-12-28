@@ -84,6 +84,7 @@ import {
   creaseSides,
   interpolatedNormals,
   mergeFlatPoints,
+  mergeNearlyFlat,
   normalsAndCreases,
   prepareSurfaceBase,
   hasNeedles,
@@ -473,6 +474,13 @@ export type SurfaceTextureSettings = {
    * their height eased down; bricks have their joints raised, not the bricks (see bricksStand). Carried and dropped as `knurlLines` is.
    */
   asIn1213: boolean;
+  /**
+   * Grooves, knurling, honeycomb and cells as they were made up to 1.217.0: cut in round a body, they end in a wall their
+   * depth is eased down over, not under a flat one (see endsUnderWall), knurling's rows are counted from the body's origin,
+   * not from the middle of its side (see SurfaceTextureLayout.knurlMiddle), and no nearly flat points are merged (see
+   * mergeNearlyFlat). Carried and dropped as `knurlLines` is.
+   */
+  asIn1217: boolean;
   projection: SurfaceTextureProjection;
   axis: SurfaceTextureAxis;
   /** Faces pointing down within this many degrees stay smooth (0 = the bottom gets the pattern too). */
@@ -695,6 +703,7 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   knurlLines: false,
   easedRunOut: false,
   asIn1213: false,
+  asIn1217: false,
   projection: "auto",
   axis: "z",
   bottomFree: 30,
@@ -914,6 +923,8 @@ const SLOPE_RIDGE = 0.05;
  * and raised a little they took the edge off its line.
  */
 const SLOPE_FOOT = 1.25 * SURFACE_MIN_EDGE;
+/** How far the distance to the nearest border rises over what an edge's ends say, mm, for the edge to be split half way (see cutHalfWay). */
+const HALF_WAY_LEAST = 0.05;
 type NearestFree = NonNullable<ReturnType<typeof fadeWeights>["nearest"]>;
 
 /** In how many steps a pattern standing out is cut round a corner of an outline (see cornerCuts). */
@@ -1137,15 +1148,15 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
  * made again): a design saved before knurling out of the body raised its diamonds (issue #3019) keeps the look it has.
  */
 export function surfaceTextureAsMade(stored: SurfaceTextureSettings): SurfaceTextureSettings {
-  const { knurlLines, easedRunOut, asIn1213 } = stored as Partial<SurfaceTextureSettings>;
-  if (knurlLines !== undefined && easedRunOut !== undefined && asIn1213 !== undefined) return stored;
+  const { knurlLines, easedRunOut, asIn1213, asIn1217 } = stored as Partial<SurfaceTextureSettings>;
+  if (knurlLines !== undefined && easedRunOut !== undefined && asIn1213 !== undefined && asIn1217 !== undefined) return stored;
   // Each by itself: a design saved between two of the changes has the first of them only.
-  return { ...stored, knurlLines: knurlLines ?? true, easedRunOut: easedRunOut ?? true, asIn1213: asIn1213 ?? true };
+  return { ...stored, knurlLines: knurlLines ?? true, easedRunOut: easedRunOut ?? true, asIn1213: asIn1213 ?? true, asIn1217: asIn1217 ?? true };
 }
 
 /** The settings of a body already textured, for changing its texture or taking it to another body: as a new one is made. */
 export function surfaceTextureToChange(stored: unknown): SurfaceTextureSettings {
-  return normalizeSurfaceTexture({ ...(stored && typeof stored === "object" ? stored : {}), knurlLines: false, easedRunOut: false, asIn1213: false });
+  return normalizeSurfaceTexture({ ...(stored && typeof stored === "object" ? stored : {}), knurlLines: false, easedRunOut: false, asIn1213: false, asIn1217: false });
 }
 
 /** A fitting tile width for an image, mm (one's own: 40). */
@@ -2568,6 +2579,12 @@ export type SurfaceTextureLayout = {
    * the body's bottom, so a whole board stands on it and the top one is cut, as on a house.
    */
   sidingRows?: { axis: number; origin: number };
+  /**
+   * Knurling round a body: the height along the axis its two families of lines cross at, the middle of the side that gets
+   * it. The lines lean the same way up as down, so the pattern above the middle mirrors the one below, and it ends alike
+   * at both rims. Counted from the origin, the upper rim cut through the crossings and the lower one between them.
+   */
+  knurlMiddle?: number;
   /** Roof: the eave's height (the body's lowest z), where the first course begins, and where it begins along y on a level face. */
   roofEave?: { z: number; y: number };
   /** Bricks flat or all round: per axis x, y, z a brick's length as fitted to the body's size along it, and where they begin. */
@@ -3039,7 +3056,8 @@ function patternValue(u: number, v: number, s: SurfaceTextureSettings, layout: S
     case "knurl": {
       // The diamonds stand and the lines between them lie low, whichever way it goes: cut in, the lines are what is cut;
       // out of the body or centred, the diamonds are what is raised (issue #3019: the lines were, a knurl turned inside out).
-      const lines = Math.max(stripe(u, v, layout.angle, layout.period, s), stripe(u, v, -layout.angle, layout.period, s));
+      const w = axis === -1 ? v - (layout.knurlMiddle ?? 0) : v;
+      const lines = Math.max(stripe(u, w, layout.angle, layout.period, s), stripe(u, w, -layout.angle, layout.period, s));
       return s.direction === "inward" || s.knurlLines ? lines : 1 - lines;
     }
     case "honeycomb":
@@ -3630,6 +3648,8 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
   // Side faces: normal mostly across the axis, not bottom or top, all points kept.
   const cosBottom = Math.cos((s.bottomFree * Math.PI) / 180), cosTop = Math.cos((s.topFree * Math.PI) / 180);
   const sx: number[] = [], sy: number[] = [], sw: number[] = [], snx: number[] = [], sny: number[] = [];
+  // Per side face from where to where along the axis it reaches, and whether it stands along it.
+  const axial = AXIS_INDEX[s.axis], slow: number[] = [], shigh: number[] = [], supright: boolean[] = [];
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], c = I[t + 2];
     if (!kept[a] || !kept[b] || !kept[c]) continue;
@@ -3643,18 +3663,32 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
     sx.push((v[a * 3 + i1] + v[b * 3 + i1] + v[c * 3 + i1]) / 3);
     sy.push((v[a * 3 + i2] + v[b * 3 + i2] + v[c * 3 + i2]) / 3);
     sw.push(l / 2);
+    const along = [v[a * 3 + axial], v[b * 3 + axial], v[c * 3 + axial]];
+    slow.push(Math.min(...along));
+    shigh.push(Math.max(...along));
+    supright.push(h > 0.99);
     snx.push(fn[i1] / h);
     sny.push(fn[i2] / h);
   }
   const fit = sx.length >= 3 ? robustCircleCenter(sx, sy, sw) : null;
   if (fit) [c1, c2] = fit;
   let areaSum = 0, rSum = 0, rMin = Infinity, rMax = 0;
+  // From where to where along the axis the side with the pattern reaches: its upright faces, a chamfer or a cone where it has none.
+  let sideFrom = Infinity, sideTo = -Infinity, upright = false;
   for (let k = 0; k < sx.length; k += 1) {
     const dx = sx[k] - c1, dy = sy[k] - c2;
     const rl = Math.hypot(dx, dy);
     if (rl < 1e-6) continue;
     const isInside = (snx[k] * dx + sny[k] * dy) / rl < -0.3;
     if (isInside ? !s.inside : !s.outside) continue;
+    if (supright[k] && !upright) {
+      upright = true;
+      [sideFrom, sideTo] = [Infinity, -Infinity];
+    }
+    if (supright[k] || !upright) {
+      sideFrom = Math.min(sideFrom, slow[k]);
+      sideTo = Math.max(sideTo, shigh[k]);
+    }
     areaSum += sw[k];
     rSum += sw[k] * rl;
     rMin = Math.min(rMin, rl);
@@ -3688,6 +3722,11 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
     // The boards are counted along the axis round a body, upwards all round, and along the second axis seen flat.
     const rows = s.projection === "cylinder" ? AXIS_INDEX[s.axis] : s.projection === "allRound" ? 2 : acrossAxes(s.axis)[1];
     layout.sidingRows = { axis: rows, origin: base.min[rows] };
+  }
+  if (s.pattern === "knurl" && s.projection === "cylinder" && !madeBefore(s) && sideTo > sideFrom) {
+    const bottom = base.min[AXIS_INDEX[s.axis]], size = base.max[AXIS_INDEX[s.axis]] - bottom;
+    const [from, to] = s.axis === "z" ? [Math.max(sideFrom, bottom + (size * s.zoneFrom) / 100), Math.min(sideTo, bottom + (size * s.zoneTo) / 100)] : [sideFrom, sideTo];
+    if (to > from) layout.knurlMiddle = (from + to) / 2;
   }
   if (s.pattern === "roof") layout.roofEave = { z: base.min[2], y: base.min[1] };
   if (tilePattern(s)) fitTiles(base, s, kept, layout);
@@ -4267,6 +4306,32 @@ function endsInSlope(s: SurfaceTextureSettings) {
   return standsOut(s) && !s.easedRunOut && (!s.asIn1213 || slopedIn1213(s));
 }
 
+/**
+ * Grooves, knurling, honeycomb and cells cut in round a body stop under the wall at their border (see endsInWall) as those
+ * standing out stop under a slope: cut off by one flat wall, along the line where they meet it. Eased down to the wall's
+ * foot instead, each small triangle of the wall leaned another way, and the border looked frayed (PR #2758).
+ */
+function endsUnderWall(s: SurfaceTextureSettings) {
+  return !madeBefore(s) && endsInWall(s) && (s.pattern === "grooves" || s.pattern === "knurl" || s.pattern === "honeycomb" || s.pattern === "cells");
+}
+
+/** How far the surface may move where nearly flat points are merged away (see mergeNearlyFlat), mm - no printer shows it - and as a share of the depth at most. */
+const NEARLY_FLAT: Record<SurfaceTextureDetail, number> = { coarse: 0.02, medium: 0.02, fine: 0.005 };
+const NEARLY_FLAT_DEPTH = 0.05;
+
+/** Grooves, knurling, honeycomb and cells cut along their lines: their faces are flat, and need no more points than that (see mergeNearlyFlat). */
+function mergesNearlyFlat(s: SurfaceTextureSettings) {
+  return !madeBefore(s) && s.projection === "cylinder" && (s.pattern === "grooves" || s.pattern === "knurl" || s.pattern === "honeycomb" || s.pattern === "cells");
+}
+
+/** From how far off the edge what a pattern stops under rises, and over how many mm: the slope (see endsInSlope), or the wall (see endsUnderWall). */
+function slopeSpan(s: SurfaceTextureSettings) {
+  const fade = borderFade(s);
+  if (standsOut(s)) return { from: s.margin, over: fade };
+  const over = Math.min(BORDER_WALL, fade);
+  return { from: s.margin + fade - over, over };
+}
+
 /** Grooves, knurling and honeycomb as made in 1.213.0, cut along their lines (see stripesAreCut, cellsAreCut): under a slope then already (see cutUnderSlope). */
 function slopedIn1213(s: SurfaceTextureSettings) {
   return s.asIn1213 && (((s.pattern === "grooves" || s.pattern === "knurl") && stripesAreCut(s)) || (s.pattern === "honeycomb" && cellsAreCut(s)));
@@ -4323,6 +4388,11 @@ function sliceNear(mesh: SurfaceMesh, field: Float64Array, levels: number[], sli
   return { vertices: cut.vertices, indices, parents };
 }
 
+/** A texture as it was made up to 1.217.0 or before (see SurfaceTextureSettings.asIn1217): what was so earlier was so then as well. */
+function madeBefore(s: SurfaceTextureSettings) {
+  return s.asIn1217 || asOnce(s) || s.knurlLines;
+}
+
 /** A texture as it was made up to 1.213.0, laid on again by itself (see surfaceTextureAsMade). */
 function asOnce(s: SurfaceTextureSettings) {
   return s.asIn1213 || s.easedRunOut;
@@ -4362,7 +4432,7 @@ function splitTriangles(part: SurfaceMesh, pointOn: (i: number, j: number, f: nu
 
 /** How far a pattern under that slope moves for a depth of 1; `room`: how high the slope is there, 0 to 1. */
 function underSlope(value: number, room: number, s: SurfaceTextureSettings) {
-  return s.direction === "outward" ? Math.min(value, room) : clamp(value - 0.5, -room / 2, room / 2);
+  return s.direction !== "both" ? Math.min(value, room) : clamp(value - 0.5, -room / 2, room / 2);
 }
 
 /** Patterns cut along their joints round a body that end at a border with a wall when pressed in (see endsInWall). */
@@ -4380,6 +4450,7 @@ function stripesAreCut(s: SurfaceTextureSettings) {
 function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
   if (s.pattern === "cells" || s.pattern === "grain" || s.pattern === "wrinkle" || s.pattern === "hammered") return [s.seed];
   if (s.pattern === "topographic") return [s.seed, s.topoStyle];
+  if (s.pattern === "knurl") return [layout.knurlMiddle ?? null];
   if (s.pattern === "bumps") return [s.bumpGrid];
   if (s.pattern === "carbon") return [s.carbonWeave, s.carbonCross];
   if (s.pattern === "siding") return [s.sidingLap, s.sidingGap, s.direction === "inward", layout.sidingRows ?? null];
@@ -4460,7 +4531,8 @@ function stripeFields(mesh: { vertices: Float64Array }, s: SurfaceTextureSetting
   const v = mesh.vertices;
   const n0 = v.length / 3;
   // Siding's level boards are counted from the body's bottom (see SurfaceTextureLayout.sidingRows): the cuts as its value.
-  const v0 = s.pattern === "siding" && layout.sidingRows?.axis === iv ? layout.sidingRows.origin : 0;
+  // Knurling round a body from the middle of its side (see SurfaceTextureLayout.knurlMiddle).
+  const v0 = s.pattern === "siding" && layout.sidingRows?.axis === iv ? layout.sidingRows.origin : s.pattern === "knurl" && cyl ? layout.knurlMiddle ?? 0 : 0;
   const U = new Float64Array(n0), V = new Float64Array(n0), cross = new Float64Array(n0), along = new Float64Array(n0);
   // Points on the axis have no angle: triangles at them are not cut.
   const pole = new Uint8Array(n0);
@@ -4472,7 +4544,7 @@ function stripeFields(mesh: { vertices: Float64Array }, s: SurfaceTextureSetting
     } else [U[i], V[i]] = turnOnFace(v[i * 3 + i1], v[i * 3 + i2], s, layout);
     const u = cyl ? U[i] * R : U[i];
     cross[i] = u * ca - (V[i] - v0) * sa;
-    along[i] = u * sa + V[i] * ca;
+    along[i] = u * sa + (V[i] - (s.pattern === "knurl" ? v0 : 0)) * ca;
   }
   const du = (i: number, j: number) => {
     if (!cyl) return U[j] - U[i];
@@ -7991,6 +8063,34 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     return next;
   }
 
+  let bandCutCache: { key: string; state: RefinedState } | null = null;
+  /**
+   * The mesh cut along the ends of the height band (see SurfaceTextureSettings.zoneFrom), for a pattern stopping under a
+   * wall there (see endsUnderWall): the border is a line of the mesh's points then, not the steps of its triangles.
+   */
+  function bandCut(state: RefinedState, s: SurfaceTextureSettings, maxTriangles: number): RefinedState {
+    const levels = [s.zoneFrom > 0 ? s.zoneFrom : null, s.zoneTo < 100 ? s.zoneTo : null].filter((at) => at !== null).map((at) => base.min[2] + (at / 100) * (base.size[2] || 1));
+    if (!levels.length || !endsUnderWall(s)) return state;
+    const key = `${state.key}|band:${levels.join()}`;
+    if (bandCutCache?.key === key) return bandCutCache.state;
+    const { vertices: v, indices: I, parents } = state.mesh;
+    const field = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + 2]);
+    const smoothFace = state.slice?.smoothFace;
+    const sliced = Uint8Array.from(parents, (parent, f) => {
+      if (smoothFace?.[parent]) return 0;
+      const heights = [field[I[f * 3]], field[I[f * 3 + 1]], field[I[f * 3 + 2]]];
+      return levels.some((level) => Math.min(...heights) < level && Math.max(...heights) > level) ? 1 : 0;
+    });
+    let next = state;
+    if (sliced.includes(1)) {
+      const mesh: SurfaceMesh = sliceByField(state.mesh, field, (i, j) => field[j] - field[i], 1e6, levels, sliced);
+      const limited = state.limited || mesh.indices.length / 3 > maxTriangles;
+      next = { ...withNormals(key, mesh, state.edge, state.crossMax, limited, state.slice, s.edgeAngle), fixed: state.fixed, straightAxis: state.straightAxis };
+    }
+    bandCutCache = { key, state: next };
+    return next;
+  }
+
   /**
    * Per point of a mesh whether the regions keep it smooth, or null without any (see SurfaceTextureSettings.region and
    * exceptRegions): outside the layer's own region or on its outline (cut there, see regionCut), or on no face facing its
@@ -9399,8 +9499,12 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    * neighbours at the border. Grooves are cut along at contour lines (halving would also halve
    * across); otherwise edges at those points are split. The old state when there is nothing to do.
    */
-  function refineTransitions(state: RefinedState, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, w: Float32Array, distance: Float64Array | null, maxEdge: number, maxTriangles: number): RefinedState {
-    const { mesh, adj } = state;
+  function refineTransitions(state: RefinedState, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, w: Float32Array, faded: Pick<ReturnType<typeof fadeWeights>, "distance" | "nearest">, maxEdge: number, maxTriangles: number): RefinedState {
+    const { adj } = state;
+    // Two borders close together: a line half way first, or a strip reaching from the one to the other had none of its
+    // points where the pattern is, and it broke off or was missing there.
+    const halved = endsUnderWall(s) && faded.nearest ? cutHalfWay(state.mesh, faded.nearest) : null;
+    const mesh = halved?.mesh ?? state.mesh, distance = halved?.distance ?? faded.distance;
     const n = w.length;
     const flags = new Uint8Array(n);
     let any = false;
@@ -9412,7 +9516,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         any = true;
       }
     }
-    if (!any) return state;
+    if (!any && !halved) return state;
     let fine: SurfaceMesh;
     let cutMesh: SurfaceMesh = mesh;
     let pointFlags = flags;
@@ -9523,7 +9627,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         }
       }
     }
-    if (state.slice) {
+    if (endsUnderWall(s)) {
+      // Under a flat wall nothing is eased down: its two cuts are all it needs.
+      fine = cutMesh;
+    } else if (state.slice) {
       // Round the axis (straight faces lying flat are cut above).
       const F = stripeFields(cutMesh, s, layout);
       const I = cutMesh.indices;
@@ -9543,11 +9650,55 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const split = subdivide(cutMesh, maxEdge, maxTriangles, null, pointFlags);
       fine = { ...split, parents: Uint32Array.from(split.parents, (f) => cutMesh.parents[f]) };
     } else fine = cutMesh;
-    if (fine.indices.length === mesh.indices.length) return state;
+    if (fine.indices.length === state.mesh.indices.length) return state;
     // Splitting and cutting add points behind the others: the bumps' values keep their numbers.
     // A stone wall's points added here take its heights from the cuts' triangles they were put in (see carryStoneHeights).
     const fixed = (s.pattern === "stones" || s.pattern === "roof") && state.fixed ? carryStoneHeights(mesh, state.fixed, fine) : state.fixed;
-    return { ...withNormals(state.key, fine, state.edge, state.crossMax, state.limited || Boolean(fine.limited), state.slice, s.edgeAngle, endsInSlope(s) && !slopedIn1213(s)), fixed, straightAxis: state.straightAxis };
+    return { ...withNormals(state.key, fine, state.edge, state.crossMax, state.limited || Boolean(fine.limited), state.slice, s.edgeAngle, (endsInSlope(s) && !slopedIn1213(s)) || endsUnderWall(s)), fixed, straightAxis: state.straightAxis };
+  }
+
+  /**
+   * Edges reaching from near one border to near another, split half way between the two: along them the distance to the
+   * nearest border rises and falls again, and is only linear on either side (see nearestFree). Null when there are none.
+   */
+  function cutHalfWay(mesh: SurfaceMesh, { dist, src, along }: NearestFree) {
+    const v = mesh.vertices, n = v.length / 3;
+    const added: number[] = [], distances: number[] = [];
+    const points = new EdgeTable(1024);
+    const splitOf = (i: number, j: number) => {
+      const p = Math.min(i, j), q = Math.max(i, j);
+      const a = src[p], b = src[q];
+      if (a < 0 || b < 0 || a === b) return -1;
+      const known = points.get(p, q, -2);
+      if (known !== -2) return known;
+      let point = -1;
+      const x = v[p * 3], y = v[p * 3 + 1], z = v[p * 3 + 2];
+      const dx = v[q * 3] - x, dy = v[q * 3 + 1] - y, dz = v[q * 3 + 2] - z;
+      const away = (t: number, sg: number) => along(x + t * dx, y + t * dy, z + t * dz, sg).distance;
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 16; k += 1) {
+        const t = (lo + hi) / 2;
+        if (away(t, a) < away(t, b)) lo = t;
+        else hi = t;
+      }
+      const there = Math.min(away(lo, a), away(lo, b));
+      // Along one border it is the same distance from both ends' places on it, and as the edge says.
+      if (there - dist[p] - lo * (dist[q] - dist[p]) > HALF_WAY_LEAST) {
+        point = n + distances.length;
+        added.push(x + lo * dx, y + lo * dy, z + lo * dz);
+        distances.push(there);
+      }
+      points.set(p, q, point);
+      return point;
+    };
+    const { indices, parents } = splitTriangles(mesh, splitOf);
+    if (!distances.length) return null;
+    const vertices = new Float64Array(v.length + added.length), distance = new Float64Array(n + distances.length);
+    vertices.set(v);
+    vertices.set(added, v.length);
+    distance.set(dist);
+    distance.set(distances, n);
+    return { mesh: { vertices, indices: new Uint32Array(indices), parents: new Uint32Array(parents) } as SurfaceMesh, distance };
   }
 
   /**
@@ -9616,7 +9767,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    */
   function cutSlopeRidges(part: SurfaceMesh, rest: ArrayLike<number>, s: SurfaceTextureSettings, w: Float32Array<ArrayBuffer>, { src, toBorder }: NearestFree) {
     const v = part.vertices, I = part.indices;
-    const fade = borderFade(s);
+    const span = slopeSpan(s);
     const added: number[] = [], heights: number[] = [];
     // Each point added: the input triangle it lies on.
     const on: number[] = [];
@@ -9643,7 +9794,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         const x = v[p * 3], y = v[p * 3 + 1], z = v[p * 3 + 2];
         const dx = v[q * 3] - x, dy = v[q * 3 + 1] - y, dz = v[q * 3 + 2] - z;
         const away = (t: number, sg: number) => toBorder(x + t * dx, y + t * dy, z + t * dz, sg);
-        const over = (t: number) => clamp((Math.min(away(t, a), away(t, b)) - s.margin) / fade, 0, 1) - w[p] - t * (w[q] - w[p]);
+        const over = (t: number) => clamp((Math.min(away(t, a), away(t, b)) - span.from) / span.over, 0, 1) - w[p] - t * (w[q] - w[p]);
         // Two slopes meeting: in the middle of the edge at least half of what it is at the ridge.
         if (over(0.5) > SLOPE_RIDGE / 2) {
           let lo = 0, hi = 1;
@@ -9653,7 +9804,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
             else hi = t;
           }
           const above = over(lo);
-          if (above > SLOPE_RIDGE) {
+          // Not at an end of the edge itself: a second point in the same place.
+          if (above > SLOPE_RIDGE && Math.min(lo, 1 - lo) * Math.hypot(dx, dy, dz) > SURFACE_MIN_EDGE / 2) {
             point = v.length / 3 + heights.length;
             added.push(x + lo * dx, y + lo * dy, z + lo * dz);
             heights.push(above + w[p] + lo * (w[q] - w[p]));
@@ -9711,7 +9863,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const facingAt = (v: Float64Array, i: number, face: number) => facing(v[i * 3], v[i * 3 + 1], v[i * 3 + 2], triangleNormal(face));
     ridged.on.forEach((face, k) => value.push(facingAt(part.vertices, w.length + k, face)));
     // Centred, the pattern meets the slope above the surface and the one below it.
-    for (const side of s.direction === "outward" ? [0] : [1, -1]) {
+    for (const side of s.direction !== "both" ? [0] : [1, -1]) {
       const v = part.vertices, before = height.length;
       const over = (value: number, i: number) => (side === 0 ? value : side * (2 * value - 1)) - height[i];
       const added: number[] = [];
@@ -9747,7 +9899,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       vertices.set(added, v.length);
       part = { vertices, indices: new Uint32Array(indices), parents: new Uint32Array(parents) };
     }
-    const foot = SLOPE_FOOT / borderFade(s);
+    // A wall is so steep that a point a little up it lies well off the edge already.
+    const foot = SLOPE_FOOT / (standsOut(s) ? borderFade(s) : Math.hypot(slopeSpan(s).over, s.depth));
     const slope = new Float32Array(height.length);
     for (let i = 0; i < slope.length; i += 1) slope[i] = height[i] < foot ? 0 : height[i];
     const indices = new Uint32Array(rest.length + part.indices.length), parents = new Uint32Array(restParents.length + part.parents.length);
@@ -9839,7 +9992,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (s.pattern === "cracks") layout.crack = crackLines(s, layout, maskFree);
     if (stuckOn(s)) layout.text = textPlacement(s, layout);
     // A region's outline is cut into the mesh, so the pattern ends right at it (see regionCut).
-    const r = regionCut(refined(s, layout, maxTriangles, preview ? 1.5 : 1), s, maxTriangles);
+    const r = bandCut(regionCut(refined(s, layout, maxTriangles, preview ? 1.5 : 1), s, maxTriangles), s, maxTriangles);
 
     // A text goes where it was put, and so does an image once: what stays smooth for a pattern all over (bottom, top, a
     // wall, the height band, sharp edges) does not hold it back - masks do.
@@ -9856,6 +10009,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const zH = base.size[2] || 1;
       const zFrom = zMin + (s.zoneFrom / 100) * zH;
       const zTo = zMin + (s.zoneTo / 100) * zH;
+      // Cut along the band's ends (see bandCut), the points on them belong to what stays smooth: they are its border.
+      const onEnd = endsUnderWall(s) ? SURFACE_MIN_EDGE : -1e-9;
       const cosBottom = Math.cos((s.bottomFree * Math.PI) / 180);
       const cosTop = Math.cos((s.topFree * Math.PI) / 180);
       const [i1, i2] = acrossAxes(s.axis);
@@ -9935,7 +10090,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         else if (keptAt(i)) free = true;
         else if (s.bottomFree > 0 && down[i] >= cosBottom && !bed?.[i]) free = true;
         else if (s.topFree > 0 && up[i] >= cosTop) free = true;
-        else if ((s.zoneFrom > 0 && z < zFrom - 1e-9) || (s.zoneTo < 100 && z > zTo + 1e-9)) free = true;
+        else if ((s.zoneFrom > 0 && z < zFrom + onEnd) || (s.zoneTo < 100 && z > zTo - onEnd)) free = true;
         else if (!s.outside || !s.inside) {
           // A side wall (normal mostly across the axis): when it faces the axis, it is inside.
           const h1 = normals[i * 3 + i1], h2 = normals[i * 3 + i2];
@@ -9954,7 +10109,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // Where the pattern ends at a border with a wall, its distance is needed even with no fade (see borderFade).
       const bordered = Boolean(state.straightAxis || walled) && !standsOut(s);
       const sloped = endsInSlope(s);
-      const faded = fadeWeights(v, mesh.indices, adj, w0, bordered || sloped ? borderFade(s) : s.fade, s.margin, sloped && !slopedIn1213(s) ? longestIntoFade(v, mesh.indices, w0) : state.straightAxis || walled ? FADE_BEYOND : 0);
+      const faded = fadeWeights(v, mesh.indices, adj, w0, bordered || sloped ? borderFade(s) : s.fade, s.margin, sloped && !slopedIn1213(s) ? longestIntoFade(v, mesh.indices, w0) : state.straightAxis || walled ? FADE_BEYOND : 0, endsUnderWall(s));
       if (sloped && faded.distance) for (let i = 0; i < n; i += 1) if (w0[i] === 1) faded.weights[i] = clamp((faded.distance[i] - s.margin) / borderFade(s), 0, 1);
       // Straight faces cut along their pattern: a border with a short wall instead of the fade (see BORDER_WALL) - unless
       // the pattern stands out, which runs out up to the edge. Grooves and knurling round the axis likewise (see endsInWall).
@@ -9963,6 +10118,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         const fade = borderFade(s);
         const reach = fade + s.margin;
         const wall = Math.min(BORDER_WALL, fade);
+        const snap = endsUnderWall(s) ? Math.min(SURFACE_MIN_EDGE + 1e-6, wall / 7) : 0;
         // Per point the axis of a straight face it lies on (255: none).
         const axisAt = new Uint8Array(n).fill(255);
         const I = mesh.indices;
@@ -9977,7 +10133,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           // Round the axis with a flat top or bottom, the side keeps its wall too (not only the flat faces).
           if ((axisOf && axisAt[i] === 255 && !walled) || w0[i] === 0) continue;
           const d = faded.distance[i];
-          faded.weights[i] = d >= reach ? 1 : wall > 0 && d > reach - wall ? (d - (reach - wall)) / wall : 0;
+          // A point the cut along the wall's foot or top took for one on it (see sliceByField) is on it: a hair inside, it
+          // pulled the smooth strip beside it in.
+          faded.weights[i] = d >= reach - snap ? 1 : wall > 0 && d > reach - wall + snap ? (d - (reach - wall)) / wall : 0;
         }
         // Bumps the border would cut stay off whole: a half bump at the frame looked like a mistake.
         if (axisOf && s.pattern === "bumps") {
@@ -10090,11 +10248,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (r.crossMax > 0 || r.straightAxis || standsOut(s) || endsInWall(s) || (s.pattern === "bark" && s.projection === "allRound") || s.pattern === "hammered") {
       const weightKey = JSON.stringify([r.key, s.bottomFree, s.topFree, s.zoneFrom, s.zoneTo, s.keepEdges, s.edgeAngle, s.fade, s.direction, s.margin, s.outside, s.inside, layout.center, masksKey(s.masks), s.faces, s.region, s.exceptFaces, s.exceptRegions,
         // Cut where the pattern itself reaches the slope: whatever changes its shape cuts anew.
-        s.easedRunOut, ...(!endsInSlope(s) ? [] : slopedIn1213(s) ? [s.pattern, s.spacing, s.width, s.profile, s.angle, s.faceTurn, s.capStyle, s.capEdge, s.knurlLines, s.axis]
-          : [{ ...s, depth: 0, masks: [], textOutline: [], imageOwn: s.imageOwn ? ownImageKey(s.imageOwn) : null }])]);
+        s.easedRunOut, ...(!endsInSlope(s) && !endsUnderWall(s) ? [] : slopedIn1213(s) ? [s.pattern, s.spacing, s.width, s.profile, s.angle, s.faceTurn, s.capStyle, s.capEdge, s.knurlLines, s.axis]
+          : [{ ...s, depth: endsUnderWall(s) ? s.depth : 0, masks: [], textOutline: [], imageOwn: s.imageOwn ? ownImageKey(s.imageOwn) : null }])]);
       const runOut = standsOut(s) || s.pattern === "hammered" ? Math.min(0.5, Math.max(s.fade, 0.25) / (endsInSlope(s) ? SLOPE_STEPS : RUN_OUT_STEPS)) : Math.min(0.5, Math.max(s.fade, 0.25) / 2);
       const cached = fadeCache?.key === weightKey ? fadeCache : null;
-      state = cached?.state ?? refineTransitions(r, s, layout, weights, faded.distance, Math.max(2 * r.crossMax, runOut), maxTriangles);
+      state = cached?.state ?? refineTransitions(r, s, layout, weights, faded, Math.max(2 * r.crossMax, runOut), maxTriangles);
       if (cached?.slope) weights = cached.slope;
       else if (state !== r) {
         faded = weightsFor(state);
@@ -10102,7 +10260,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       }
       laid = cached?.laid;
       if (!cached) {
-        if (endsInSlope(s) && faded.nearest) {
+        if ((endsInSlope(s) || endsUnderWall(s)) && faded.nearest) {
           if (slopedIn1213(s)) {
             const sloped = cutUnderSlope(state, s, layout, weights, faded.nearest, maxTriangles);
             [state, weights] = [sloped.state, sloped.slope];
@@ -10151,8 +10309,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const logRims = s.pattern === "bark" && Boolean(layout.inRims?.length);
     const roundCorner = (layout.outline && layout.outline.corners.length) || layout.capEdge || logRims ? edgeRounding(layout, s, pointKindsFor(mesh, AXIS_INDEX[s.axis]), directions) : null;
     const moveFor = (value: number) => (s.direction === "outward" ? s.depth * value : s.direction === "inward" ? -s.depth * value : s.depth * (value - 0.5));
-    const sloped = endsInSlope(s);
-    const movedBy = (weight: number, value: number) => (sloped ? s.depth * underSlope(value, weight, s) : weight * moveFor(value));
+    const sloped = endsInSlope(s) || endsUnderWall(s);
+    const movedBy = (weight: number, value: number) => (sloped ? (s.direction === "inward" ? -s.depth : s.depth) * underSlope(value, weight, s) : weight * moveFor(value));
     // The move at a point on an edge, for the point now moved (its weight) and a face's normal: a text's values are not
     // known there - the point's own move stands in.
     let footW = 0;
@@ -10248,6 +10406,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const part = partBody && partBody.indices.length ? { vertices: screenToInsidePositions(partBody.vertices), indices: partBody.indices } : null;
     // Flat pieces (faces kept smooth, the flats between bumps) need no fine grid: their inner points are merged away.
     indices = mergeFlatPoints(out, indices).indices;
+    // A groove's flanks across a round body's facets are flat but for a hair. The body's own points stay: its roundness is theirs.
+    // Not with the pattern as a part of its own: the two share their floor, point by point.
+    if (mergesNearlyFlat(s) && !s.patternPart) indices = mergeNearlyFlat(out, indices, (i) => i < base.vertices.length / 3, Math.min(NEARLY_FLAT[s.detail], s.depth * NEARLY_FLAT_DEPTH)).indices;
     let tooDeep = 2 * inwardDepth > smallest;
     if (!tooDeep && inwardMoved.length) {
       const step = Math.max(1, Math.floor(inwardMoved.length / WALL_CHECK_SAMPLES));
