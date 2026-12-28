@@ -103,6 +103,20 @@ describe("the number of hooks in the panel", () => {
     expect(container.querySelector<HTMLInputElement>('[data-property="skadisHookCount"] input[type=range]')?.max).toBe("3");
   });
 
+  it("leaves the size alone with 0 or 1, on a plate narrower than a hook with its margins too", () => {
+    const { container, onUpdate } = mount("skadis", { width: 5, skadisHookCount: 2 });
+    type(container, "0");
+    const patch = onUpdate.mock.calls.at(-1)![0];
+    expect(patch).toEqual({ skadisHookCount: undefined });
+    expect("skadisHookCount" in patch).toBe(true);
+  });
+
+  it("takes no more than are kept on a part drawn very wide", () => {
+    const { container, onUpdate } = mount("skadisBin", { width: 1600, height: 60 });
+    type(container, "35");
+    expect(onUpdate.mock.calls.at(-1)?.[0].skadisHookCount).toBe(32);
+  });
+
   it("keeps a round cup round when it grows", () => {
     const { container, onUpdate } = mount("skadisCup", {});
     type(container, "3");

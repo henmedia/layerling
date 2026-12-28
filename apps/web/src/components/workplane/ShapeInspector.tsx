@@ -2946,20 +2946,21 @@ function skadisHookMarksHint(layout: SkadisLayout, everyRow: boolean, marks: str
 function skadisHookCountRow(shape: WorkplaneShape, layout: SkadisLayout, slots: number, width: number, maxWidth: number, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
   const clearance = normalizeSkadisClearance(shape.skadisClearance);
   const snapLock = skadisHasSnapLock(shape);
-  const most = skadisLayout(Math.max(width, maxWidth), shape.height, clearance, snapLock).columns.length;
+  const most = normalizeSkadisHookCount(skadisLayout(Math.max(width, maxWidth), shape.height, clearance, snapLock).columns.length);
   return {
     id: "skadisHookCount",
     label: t("prop.skadisHookCount"),
     value: layout.columns.length,
     min: 0,
-    max: slots,
+    max: Math.min(slots, most),
     typedMax: most,
     step: 1,
     hint: t("skadis.hookCountHint"),
     onChange: (value) => {
       const count = Math.min(most, normalizeSkadisHookCount(value));
       const least = skadisWidthForHooks(count, clearance, snapLock);
-      if (least <= width + 1e-6) {
+      // One hook always has room: a part too narrow for it is built as wide as the hook.
+      if (count <= 1 || least <= width + 1e-6) {
         onUpdate({ skadisHookCount: count || undefined });
         return;
       }
