@@ -3,11 +3,11 @@ import type { WorkplaneShape } from "@/types/layerling";
 /**
  * What a made group knows about itself and Done in Edit Bundle must not forget (Discussion #1692):
  * a name tag (`layeredText`) or icon tag (`layeredIcon`) bundle, a QR code (`qrCode`) or an SBC board
- * (`sbcBoard`) or a fan (`fan`) or a folding handle (`foldingHandle`) or a French cleat (`frenchCleat`) or an energy chain (`energyChain`) or a tool insert (`toolInsert`, Discussion #2427). Built again from its parts without these, the group lost its card in the properties
+ * (`sbcBoard`) or a fan (`fan`) or a stepper motor (`stepperMotor`) or a folding handle (`foldingHandle`) or a French cleat (`frenchCleat`) or an energy chain (`energyChain`) or a tool insert (`toolInsert`, Discussion #2427). Built again from its parts without these, the group lost its card in the properties
  * panel and showed only the bundle's. The cards read their layers back from the parts, so a tag whose
  * parts no longer make a stack simply shows no card, as before.
  */
-export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "layeredText" | "layeredIcon" | "qrCode" | "sbcBoard" | "fan" | "foldingHandle" | "frenchCleat" | "energyChain" | "toolInsert"> {
+export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "layeredText" | "layeredIcon" | "qrCode" | "sbcBoard" | "fan" | "stepperMotor" | "foldingHandle" | "frenchCleat" | "energyChain" | "toolInsert"> {
   const bundle = original.groupOperation === "bundle";
   return {
     ...(bundle && original.layeredText ? { layeredText: true } : {}),
@@ -15,6 +15,7 @@ export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "la
     ...(original.qrCode ? { qrCode: structuredClone(original.qrCode) } : {}),
     ...(original.sbcBoard ? { sbcBoard: structuredClone(original.sbcBoard) } : {}),
     ...(original.fan ? { fan: structuredClone(original.fan) } : {}),
+    ...(original.stepperMotor ? { stepperMotor: structuredClone(original.stepperMotor) } : {}),
     ...(original.foldingHandle ? { foldingHandle: structuredClone(original.foldingHandle) } : {}),
     ...(original.frenchCleat ? { frenchCleat: structuredClone(original.frenchCleat) } : {}),
     ...(original.energyChain ? { energyChain: structuredClone(original.energyChain) } : {}),

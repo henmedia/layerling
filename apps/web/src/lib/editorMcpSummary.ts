@@ -338,6 +338,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.qrCode ? { qrCode: shape.qrCode } : {}),
     ...(shape.sbcBoard ? { sbcBoard: shape.sbcBoard } : {}),
     ...(shape.fan ? { fan: shape.fan } : {}),
+    ...(shape.stepperMotor ? { stepperMotor: shape.stepperMotor } : {}),
     ...(shape.energyChain ? { energyChain: shape.energyChain } : {}),
     ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),

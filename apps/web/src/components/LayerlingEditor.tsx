@@ -126,6 +126,11 @@ import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, nu
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
+import { regeneratedStepperMotorShape, stepperMotorOf, stepperMotorShape } from "@/lib/editorStepperMotor";
+import {
+  DEFAULT_STEPPER_MOTOR, MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT,
+  STEPPER_MOTOR_ORDER, type StepperMotorSettings, type StepperMotorType,
+} from "@/lib/stepperMotors";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
 import { frenchCleatOf, frenchCleatShape, regeneratedFrenchCleatShape } from "@/lib/editorFrenchCleat";
 import { FRENCH_CLEAT_DEFAULTS, FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
@@ -345,7 +350,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, stepperMotorAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -4567,6 +4572,8 @@ export function LayerlingEditor({
   /** Builds an SBC board from the library (#1098); set once the commit is known, read by the library's clicks and drops. */
   const placeSbcBoardRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a fan from the library (Discussion #1962), as the SBC board is built. */
+  /** Builds a stepper motor from the library, as the fan is built. */
+  const placeStepperMotorRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
   const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
@@ -5651,7 +5658,7 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -5686,6 +5693,11 @@ export function LayerlingEditor({
     // The fan (Discussion #1962) too.
     if (asset.id === fanAsset.id) {
       void placeFanRef.current?.();
+      return;
+    }
+    // The stepper motor too.
+    if (asset.id === stepperMotorAsset.id) {
+      void placeStepperMotorRef.current?.();
       return;
     }
     // The folding handle (Discussion #1897) too.
@@ -9950,6 +9962,10 @@ export function LayerlingEditor({
       }
       if (asset.id === fanAsset.id) {
         void placeFanRef.current?.(point, onFace);
+        return;
+      }
+      if (asset.id === stepperMotorAsset.id) {
+        void placeStepperMotorRef.current?.(point, onFace);
         return;
       }
       if (asset.id === foldingHandleAsset.id) {
@@ -23410,6 +23426,23 @@ export function LayerlingEditor({
   }, [droppedUnderHistory, commitShapes, newShapeOrigin, setNotice]);
   placeFanRef.current = placeFan;
 
+  /** The stepper motor from the library: the default motor, standing on the workplane at the point, selected. */
+  const placeStepperMotor = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("stepperMotor.building"), true);
+    try {
+      const built = await stepperMotorShape({ motor: DEFAULT_STEPPER_MOTOR, clearance: 0 }, workspaceSettingsRef.current.booleanTriangleLimit);
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      const workplane = onFace ?? placementWorkplaneRef.current;
+      const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
+      commitShapes([...shapesRef.current, shape], [shape.id], t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
+    } catch (error) {
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      setNotice(error instanceof Error ? localizedError(error.message) : t("stepperMotor.failed"), true);
+    }
+  }, [droppedUnderHistory, commitShapes, newShapeOrigin, setNotice]);
+  placeStepperMotorRef.current = placeStepperMotor;
+
   /**
    * The folding handle from the library (Discussion #1897): the default handle, with the printer's play where one is
    * known, standing on the face it was dropped on or on the workplane at the point, selected.
@@ -23560,6 +23593,28 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? fanOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedFan } : null;
   }, [regenerateSelectedFan, selectedShape, selectedShapes.length]);
+
+  /** The stepper motor card: another motor, shaft, clearance or reach, made again on the same mounting face. */
+  const regenerateSelectedStepperMotor = useCallback(async (settings: StepperMotorSettings) => {
+    const current = selectedShapes.length === 1 ? selectedShape : null;
+    if (!current || !stepperMotorOf(current)) return;
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const next = await regeneratedStepperMotorShape(current, settings, workspaceSettingsRef.current.booleanTriangleLimit);
+    if (droppedUnderHistory(sourceProjectId)) return;
+    if (geometryAbortRef.current?.signal.aborted) return;
+    const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+      setNotice(t("status.stepperMotorChanged"));
+      return;
+    }
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.stepperMotorRegenerated", { name: displayShapeName(next) }));
+  }, [droppedUnderHistory, commitShapes, selectedShape, selectedShapes.length]);
+
+  const stepperMotorControls = useMemo(() => {
+    const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? stepperMotorOf(selectedShape) : null;
+    return settings ? { settings, onRegenerate: regenerateSelectedStepperMotor } : null;
+  }, [regenerateSelectedStepperMotor, selectedShape, selectedShapes.length]);
 
   /** The folding handle card: another mount or other measures, made again round the pins' axis where it stands. */
   const regenerateSelectedFoldingHandle = useCallback(async (settings: FoldingHandleSettings) => {
@@ -27784,6 +27839,41 @@ export function LayerlingEditor({
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.fanAdded", { name: displayShapeName(shape) }));
+        return { object: mcpShapeSummary(shape) };
+      }
+
+      if (command.action === "create_stepper_motor") {
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const motor = params.motor ?? DEFAULT_STEPPER_MOTOR;
+        if (typeof motor !== "string" || !STEPPER_MOTOR_ORDER.includes(motor as StepperMotorType)) throw new Error(`motor must be one of ${STEPPER_MOTOR_ORDER.join(", ")}`);
+        const settings: StepperMotorSettings = { motor: motor as StepperMotorType, clearance: 0 };
+        for (const [key, min, max] of [
+          ["clearance", 0, MAX_STEPPER_CLEARANCE],
+          ["shaftLength", MIN_STEPPER_SHAFT, MAX_STEPPER_SHAFT],
+          ["pilotReach", 0, MAX_STEPPER_REACH],
+          ["screwReach", 0, MAX_STEPPER_REACH],
+          ["connectorReach", 0, MAX_STEPPER_REACH],
+          ["connectorClearance", 0, MAX_STEPPER_CONNECTOR_CLEARANCE],
+        ] as const) {
+          const value = params[key];
+          if (value === undefined) continue;
+          if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error(`${key} must be ${min} to ${max} mm`);
+          settings[key] = value;
+        }
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const built = await stepperMotorShape(settings, workspaceSettingsRef.current.booleanTriangleLimit);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the stepper motor");
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(params.asHole === true ? { hole: true } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
       }
 
@@ -35176,6 +35266,7 @@ export function LayerlingEditor({
           gridfinityLabelText={historyViewState ? null : gridfinityLabelTextControls}
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
+          stepperMotor={historyViewState ? null : stepperMotorControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
           frenchCleat={historyViewState ? null : frenchCleatControls}
           energyChain={historyViewState ? null : energyChainControls}

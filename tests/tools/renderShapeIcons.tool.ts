@@ -2,7 +2,7 @@ import { describe, it } from "vitest";
 import { writeFileSync } from "node:fs";
 import { encodePng } from "./png";
 import type * as THREE from "three";
-import { BoxGeometry, TorusGeometry } from "three";
+import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Shape, TorusGeometry, Vector2 } from "three";
 import { regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
@@ -1059,6 +1059,48 @@ describe("palette icon of the SBC board (#1098)", () => {
       lay: false,
       azimuth: 30,
       elevation: 34,
+      build: () => merged,
+    });
+  });
+});
+
+describe("palette icon of the stepper motor", () => {
+  it("renders the NEMA 17 from its own data", async () => {
+    const { stepperMotorSolids } = await import("@/lib/stepperMotors");
+    const plain = (geometry: THREE.BufferGeometry) => {
+      const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+      for (const name of Object.keys(flat.attributes)) if (name !== "position" && name !== "normal") flat.deleteAttribute(name);
+      return flat;
+    };
+    const solids = stepperMotorSolids({ motor: "nema17x40", clearance: 0 }).filter((solid) => solid.role !== "pin");
+    const parts = solids.map((solid) => {
+      // The laminations a little set in, so the caps read at the size of a tile.
+      const inset = solid.role === "core" ? 1 : 0;
+      const width = solid.x1 - solid.x0 - 2 * inset;
+      const depth = solid.y1 - solid.y0 - 2 * inset;
+      const height = solid.top - solid.bottom;
+      let geometry: THREE.BufferGeometry;
+      if (solid.form === "octagon") {
+        const w = width / 2;
+        const d = depth / 2;
+        const k = solid.corner!;
+        const outline = new Shape([new Vector2(-w + k, -d), new Vector2(w - k, -d), new Vector2(w, -d + k), new Vector2(w, d - k), new Vector2(w - k, d), new Vector2(-w + k, d), new Vector2(-w, d - k), new Vector2(-w, -d + k)]);
+        geometry = new ExtrudeGeometry(outline, { depth: height, bevelEnabled: false }).rotateX(-Math.PI / 2);
+      } else if (solid.form === "box") geometry = new BoxGeometry(width, height, depth).translate(0, height / 2, 0);
+      else {
+        // The drawn holes a little higher, so their rings show.
+        const tall = solid.name.startsWith("Screw hole") ? 1 : height;
+        geometry = new CylinderGeometry(width / 2, width / 2, tall, 64).translate(0, tall / 2, 0);
+      }
+      return plain(geometry.translate((solid.x0 + solid.x1) / 2, solid.bottom, -(solid.y0 + solid.y1) / 2));
+    });
+    const merged = mergeGeometries(parts, false);
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/stepperMotor.png",
+      height: Math.max(...solids.map((solid) => solid.top)),
+      lay: false,
+      azimuth: 30,
+      elevation: 28,
       build: () => merged,
     });
   });

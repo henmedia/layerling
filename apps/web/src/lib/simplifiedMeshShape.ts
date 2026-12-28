@@ -55,6 +55,7 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     parametricSource: undefined,
     qrCode: undefined,
     fan: undefined,
+    stepperMotor: undefined,
     foldingHandle: undefined,
     frenchCleat: undefined,
     sbcBoard: undefined,

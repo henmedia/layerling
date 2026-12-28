@@ -156,6 +156,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_create_tool_insert` | 生成带有贴合工具的凹槽的托盘，如同形状库中的 {{ui:shape.toolInsert}}——依据工具放在一张纸上的照片（A4、Letter 等尺寸，或给出纸张的四个角）或 SVG 图形，可设置工具四周的余量、凹槽深度、底面、指槽，并可做成用于盒子或抽屉的方块，或做成 Gridfinity 收纳盒 |
 | `layerling_create_sbc_board` | 放置按实际尺寸的 SBC 主板，如同形状库中的 {{ui:shape.sbcBoard}}——27 款主板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，带孔和接口，可设置边缘接口的间隙和位置，也可作为孔来切割外壳 |
 | `layerling_create_fan` | 放置按实际尺寸的风扇，如同形状库中的 {{ui:shape.fan}}——16 款离心鼓风机和轴流风扇（如 5015 鼓风机或 30 x 10 轴流风扇）；进风口、出风口和螺丝孔可以向外延伸以切穿墙壁 |
+| `layerling_create_stepper_motor` | 放置按实际尺寸的步进电机，如同形状库中的 {{ui:shape.stepperMotor}}——NEMA 17，机身长 20、34、40、48 或 60 mm；止口、螺丝孔和接口可以向外延伸以切穿墙壁 |
 | `layerling_create_folding_handle` | 放置一个折叠提手，如同形状库中的 {{ui:shape.foldingHandle}}：连同支座和销轴一次打印装配完成，可放在面上或嵌入自带的托槽 |
 | `layerling_create_french_cleat` | 放置法式挂条，如同形状库中的 {{ui:shape.frenchCleat}}：墙面用一根、物品用一根，或两根都要，带斜面和沉头螺丝孔 |
 | `layerling_create_energy_chain` | 放置拖链,如形状库中的 {{ui:shape.energyChain}}:链环呈螺旋一体打印,10 × 15 或 15 × 20,可选带端件和门 |

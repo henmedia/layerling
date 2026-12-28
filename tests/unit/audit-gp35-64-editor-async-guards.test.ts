@@ -503,7 +503,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
 
     const addShape = new Function(
       "useCallback", "brailleCruiseReqRef", "setCruiseAsset", "storeRecentShape",
-      "iconTagAsset", "qrCodeAsset", "toolInsertAsset", "sbcBoardAsset", "fanAsset",
+      "iconTagAsset", "qrCodeAsset", "toolInsertAsset", "sbcBoardAsset", "fanAsset", "stepperMotorAsset",
       "foldingHandleAsset", "frenchCleatAsset", "energyChainAsset", "wormGearSetAsset",
       "setQrCodePanelOpen", "setToolInsertPanelOpen", "iconTagReadRunRef", "setIconTagReplace",
       "setIconTagPanelOpen", "setToolInsertEditId", "placeSbcBoardRef", "placeFanRef",
@@ -518,7 +518,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
       code,
     )(
       (cb: unknown) => cb, { current: 0 }, () => undefined, () => undefined,
-      { id: "icon" }, { id: "qr" }, { id: "ti" }, { id: "sbc" }, { id: "fan" },
+      { id: "icon" }, { id: "qr" }, { id: "ti" }, { id: "sbc" }, { id: "fan" }, { id: "stepperMotor" },
       { id: "fh" }, { id: "fc" }, { id: "ec" }, { id: "wg" },
       () => undefined, () => undefined, { current: 0 }, () => undefined,
       () => undefined, () => undefined, { current: null }, { current: null },

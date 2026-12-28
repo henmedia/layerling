@@ -485,6 +485,12 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 在 Raspberry Pi 板上，microSD 卡槽也是左边缘的接口，位于电路板下方（Zero 2 W 上在上方），因此延伸量会切出卡穿过壁的通道；这时电路板立在卡槽上，比其底面低约 1.4 mm（其他板则按其 PCB 上的位置放置）。排线也可以引出：{{ui:sbcBoard.ribbonUp}} 让摄像头、显示屏和 PCIe 接口向上穿过盖子开口，{{ui:sbcBoard.ribbonSide}} 让每个接口的开口沿其长边——排线离开的方向——延伸到较近的边缘，再加上延伸量；在 Raspberry Pi 5 上，摄像头和显示屏排线从 PCIe 一端引出，三个开口上下叠放，在 Pi 4 和 3 B+ 上摄像头的开口在显示屏的上方。{{ui:sbcBoard.gpioUp}} 让排针向上穿过盖子，用于 HAT 或杜邦线。向上的部分会伸出其顶部 {{ui:sbcBoard.upReach}}，至少 20 mm，并在周围留出余量。
 
+### 步进电机
+
+{{ui:shape.stepperMotor}} 是按实际尺寸制作的 NEMA 17 电机，可围绕它设计支架或外壳：包括机身、圆形止口、带平面的 D 形轴、四个 M3 螺丝孔和接口。在 {{ui:stepperMotor.motor}} 中选择机身长度，从 20 到 60 mm；20 mm 的电机没有接口，而是引出四根导线。尺寸来自公开的图纸。其他厂家的电机可能略有不同，尤其是接口处，所以打印前请先量一量你的电机。
+
+把它设为孔并与你的零件分组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 在四周增加空间，打印的零件取 0.2 到 0.5 mm。此时轴为圆形，没有平面，这样它能在孔中转动。{{ui:stepperMotor.pilotReach}} 和 {{ui:stepperMotor.screwReach}} 让止口和螺丝孔穿过电机所固定的墙壁，{{ui:stepperMotor.connectorReach}} 让接口的开口向侧面穿过外壳壁：每项都比壁厚稍大一些。无论更改什么，螺丝孔都保持在原位。
+
 ## 沉孔与锥形沉孔
 
 螺钉头常常不应该凸出。{{ui:shape.counterbore}} 为内六角螺钉（DIN 912）切出圆形的沉孔，{{ui:shape.countersink}} 为沉头螺钉（DIN 7991）切出锥形沉孔。两者都以头部一端朝上：{{ui:prop.screwHoleHead}} 是沉孔或锥面的直径，{{ui:prop.screwHoleShaft}} 是其下方的孔，{{ui:prop.screwHoleLength}} 是总长度。沉孔上你设置 {{ui:prop.screwHoleHeadDepth}}，锥形沉孔上设置 {{ui:prop.screwHoleAngle}}（90° 适合沉头螺钉）。默认值适合 M3 螺钉。

@@ -123,6 +123,7 @@ export type LayerlingMcpShapeSummary = {
   qrCode?: WorkplaneShape["qrCode"];
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
+  stepperMotor?: WorkplaneShape["stepperMotor"];
   energyChain?: WorkplaneShape["energyChain"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
   frenchCleat?: WorkplaneShape["frenchCleat"];
@@ -275,6 +276,7 @@ export type LayerlingMcpCommandName =
   | "create_tool_insert"
   | "create_sbc_board"
   | "create_fan"
+  | "create_stepper_motor"
   | "create_energy_chain"
   | "create_folding_handle"
   | "create_french_cleat"

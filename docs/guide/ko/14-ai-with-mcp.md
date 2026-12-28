@@ -156,6 +156,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_create_tool_insert` | 도형 라이브러리의 {{ui:shape.toolInsert}} 도형처럼 공구에 맞춘 포켓이 있는 트레이를 만듭니다. 종이 한 장 위에 놓인 공구 사진(A4, Letter 등 여러 크기 또는 종이 꼭짓점 직접 지정)이나 SVG 도면에서 만들 수 있으며, 공구 둘레 여유, 포켓 깊이, 바닥, 손가락 홈을 설정하고 상자나 서랍용 블록 또는 Gridfinity 수납함으로 만듭니다 |
 | `layerling_create_sbc_board` | 도형 라이브러리의 {{ui:shape.sbcBoard}} 도형처럼 실제 크기의 SBC 보드를 배치합니다. Raspberry Pi, Pico, Arduino, ESP32, BIGTREETECH Pi 등 27종의 보드를 지원하며 나사 구멍과 커넥터, 측면 커넥터 주변 유격, 위치 설정 및 케이스 절단용 구멍 변환을 제공합니다 |
 | `layerling_create_fan` | 도형 라이브러리의 {{ui:shape.fan}} 도형처럼 16종의 블로워 팬과 축류 팬(예: 5015 블로워 또는 30 × 10 축류 팬)을 실제 크기로 배치합니다. 흡입구, 배출구 및 나사 구멍을 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
+| `layerling_create_stepper_motor` | 도형 라이브러리의 {{ui:shape.stepperMotor}} 도형처럼 스테핑 모터를 실제 크기로 배치합니다(NEMA 17, 몸체 길이 20, 34, 40, 48 또는 60 mm). 센터링 보스, 나사 구멍 및 커넥터를 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
 | `layerling_create_folding_handle` | 도형 라이브러리의 {{ui:shape.foldingHandle}} 도형처럼 러그와 핀이 일체형으로 출력되는 접이식 운반 손잡이를 면 위나 전용 매립 트레이 안에 배치합니다 |
 | `layerling_create_french_cleat` | 도형 라이브러리의 {{ui:shape.frenchCleat}} 도형처럼 프렌치 클리트를 배치합니다: 벽용 레일, 물건용 레일 또는 둘 다이며, 경사면과 접시머리 나사 구멍이 있습니다 |
 | `layerling_create_energy_chain` | 도형 라이브러리의 {{ui:shape.energyChain}}처럼 케이블 체인을 놓습니다: 링크를 나선형으로 한 번에 출력하며, 10 × 15 또는 15 × 20, 원하면 끝 부품과 문을 포함합니다 |

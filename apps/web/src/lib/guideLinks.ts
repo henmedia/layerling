@@ -148,6 +148,8 @@ export const GUIDE_SECTIONS = {
   // The tool insert stands beside Gridfinity in the library and has its own section after it.
   toolInsert: { chapter: "threads", "pt-br": "organizador-de-ferramentas", fi: "tyoekalusisaeosa", nb: "verkt-yinnsats", ro: "insertie-pentru-scule", ar: "tool-insert", cs: "vlozka-na-naradi", da: "v-rkt-jsindsats", de: "werkzeugeinlage", en: "tool-insert", es: "organizador-de-herramientas", fr: "range-outils", hu: "szerszambetet", it: "inserto-per-attrezzi", nl: "gereedschapsinleg", pl: "wkladka-na-narzedzia", ru: "vstavka-dlya-instrumentov", sl: "vlozek-za-orodje", sv: "verktygsinsats", uk: "lozhement-dlya-instrumentiv" },
   sbcBoard: { chapter: "threads", "pt-br": "placas-sbc", de: "sbc-platinen", en: "sbc-boards", nl: "sbc-borden", ru: "platy-sbc", cs: "desky-sbc", hu: "sbc-lapok", es: "placas-sbc", sv: "sbc-kort", uk: "plati-sbc" },
+  // The stepper motor has its section after the SBC boards.
+  stepperMotor: { chapter: "threads", en: "stepper-motors", cs: "krokove-motory", da: "stepmotorer", de: "schrittmotoren", es: "motores-paso-a-paso", fi: "askelmoottorit", fr: "moteurs-pas-a-pas", hu: "leptetomotorok", it: "motori-passo-passo", ms: "motor-pelangkah", nb: "steppermotorer", nl: "stappenmotoren", pl: "silniki-krokowe", "pt-br": "motores-de-passo", "pt-pt": "motores-de-passo", ro: "motoare-pas-cu-pas", ru: "shagovye-dvigateli", sl: "koracni-motorji", sv: "stegmotorer", tr: "step-motorlar", uk: "krokovi-dviguni" },
   screwHoles: { chapter: "threads", "pt-br": "rebaixo-e-escareado", de: "stufen-und-senkbohrung", en: "counterbore-and-countersink", nl: "verzinkboring-en-verzinking", ru: "tsekovka-i-zenkovka", cs: "valcove-a-kuzelove-zahloubeni", sl: "stopnicasta-in-udirna-izvrtina", hu: "hengeres-es-kupos-suellyesztes", es: "escariado-y-avellanado", sv: "planfoersaenkning-och-foersaenkning", uk: "tsekuvannya-y-zenkuvannya" },
   ruler: { chapter: "measuring", "pt-br": "a-regua", de: "das-lineal", en: "the-ruler", nl: "de-liniaal", ru: "lineyka", cs: "pravitko", sl: "ravnilo", hu: "a-vonalzo", es: "la-regla", sv: "linjalen", uk: "liniyka" },
   printer: { chapter: "printing", de: "den-drucker-waehlen", en: "choosing-your-printer", nl: "je-printer-kiezen", "pt-br": "escolhendo-a-sua-impressora", ru: "vybor-printera", cs: "vyber-tiskarny", sl: "izbira-tiskalnika", hu: "a-nyomtatod-kivalasztasa", es: "elegir-tu-impresora", sv: "vaelja-skrivare", uk: "vibir-printera" },
@@ -247,6 +249,7 @@ type GuideShape = {
   sbcBoard?: unknown;
   imagePlate?: unknown;
   fan?: unknown;
+  stepperMotor?: unknown;
   foldingHandle?: unknown;
   frenchCleat?: unknown;
   energyChain?: unknown;
@@ -261,6 +264,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.qrCode) return "qrCode";
   // An SBC board (#1098) is a group, but it is explained next to the port openings.
   if (shape.sbcBoard) return "sbcBoard";
+  // A stepper motor has its section right after them.
+  if (shape.stepperMotor) return "stepperMotor";
   // A reference image (#680) is explained with the other measuring aids.
   if (shape.imagePlate) return "referenceImage";
   // A fan is a group, but it comes from the shape library and is named where the library is explained.

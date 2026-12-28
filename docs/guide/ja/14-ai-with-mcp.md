@@ -156,6 +156,7 @@ AI は、あなたがエディターで操作するときと同じ仕組み・�
 | `layerling_create_tool_insert` | シェイプライブラリの {{ui:shape.toolInsert}} のように、工具に合わせたポケットのあるトレイを作ります。紙の上に置いた工具の写真（A4、Letter などのサイズ、または紙の角を指定）か SVG の図から作れ、工具のまわりのすき間、ポケットの深さ、底、指かけのくぼみを設定でき、箱や引き出し用のブロックとしても Gridfinity ビンとしても作れます |
 | `layerling_create_sbc_board` | シェイプライブラリの {{ui:shape.sbcBoard}} のように、実寸の SBC ボードを置きます（Raspberry Pi、Pico、Arduino、ESP32、BIGTREETECH Pi を含む 27 種類のボードに対応）。穴やコネクター、端のコネクターまわりのすき間や位置も設定でき、ケースを切り抜くための穴としても使えます |
 | `layerling_create_fan` | シェイプライブラリの {{ui:shape.fan}} のように、実寸のファンを置きます（5015 シロッコファンや 30 x 10 軸流ファンなど 16 種類のシロッコファン・軸流ファン）。吸気口・吹き出し口・ねじ穴は、壁を突き抜けるように外へ伸ばせます |
+| `layerling_create_stepper_motor` | シェイプライブラリの {{ui:shape.stepperMotor}} のように、実寸のステッピングモーターを置きます（NEMA 17、本体の長さは 20、34、40、48、60 mm）。インロー・ねじ穴・コネクターは、壁を突き抜けるように外へ伸ばせます |
 | `layerling_create_folding_handle` | シェイプライブラリの {{ui:shape.foldingHandle}} のように、折りたたみハンドルを置きます。受け具とピンがそのまま印刷で動く形になっており、面の上にも、専用のくぼみに埋めこんだ状態でも置けます |
 | `layerling_create_french_cleat` | シェイプライブラリの {{ui:shape.frenchCleat}} のように、フレンチクリートを置きます。壁用のレール、掛ける物用のレール、またはその両方で、斜面と皿穴のねじ穴が付きます |
 | `layerling_create_energy_chain` | シェイプライブラリの {{ui:shape.energyChain}} のように、ケーブルチェーンを置きます。リンクはらせん状に一体印刷され、10 × 15 または 15 × 20、必要ならエンドピースと扉付きです |

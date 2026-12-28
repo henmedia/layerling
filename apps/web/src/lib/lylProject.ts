@@ -41,6 +41,7 @@ import {
 import { normalizeQrSettings } from "@/lib/qrCode";
 import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
+import { MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
@@ -2416,6 +2417,26 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = fan[key];
       if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FAN_REACH)) {
         throw new Error(`${label}.fan.${key} is outside the supported range`);
+      }
+    }
+  }
+  // A stepper motor's settings: a known motor, everything within its limits. Old projects have none.
+  if (definition.stepperMotor !== undefined) {
+    const motor = definition.stepperMotor as Record<string, unknown> | null;
+    if (!motor || typeof motor !== "object" || !STEPPER_MOTOR_ORDER.includes(motor.motor as never)) {
+      throw new Error(`${label}.stepperMotor.motor must be one of ${STEPPER_MOTOR_ORDER.join(", ")}`);
+    }
+    for (const [key, min, max] of [
+      ["clearance", 0, MAX_STEPPER_CLEARANCE],
+      ["shaftLength", MIN_STEPPER_SHAFT, MAX_STEPPER_SHAFT],
+      ["pilotReach", 0, MAX_STEPPER_REACH],
+      ["screwReach", 0, MAX_STEPPER_REACH],
+      ["connectorReach", 0, MAX_STEPPER_REACH],
+      ["connectorClearance", 0, MAX_STEPPER_CONNECTOR_CLEARANCE],
+    ] as const) {
+      const value = motor[key];
+      if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max)) {
+        throw new Error(`${label}.stepperMotor.${key} is outside the supported range`);
       }
     }
   }

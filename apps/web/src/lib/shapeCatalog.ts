@@ -1,4 +1,5 @@
 import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
+import { STEPPER_MOTOR_LABEL_KEYS, STEPPER_MOTOR_NAMES, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -428,6 +429,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   toolInsert: "shape.toolInsert",
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
+  stepperMotor: "shape.stepperMotor",
   foldingHandle: "shape.foldingHandle",
   frenchCleat: "shape.frenchCleat",
   energyChain: "shape.energyChain",
@@ -635,6 +637,19 @@ export const fanAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/fan.png",
   kind: "box",
   color: "#4f7fb8",
+};
+
+/**
+ * The stepper motor: a NEMA 17 true to size, whose pilot, screw holes and connector can reach out through a wall.
+ * The library entry places the default motor; the kind only names its picture.
+ */
+export const stepperMotorAsset: ToolbarShapeAsset = {
+  id: "stepperMotor",
+  name: "Stepper motor",
+  src: "assets/editor/shape-icons-gray/stepperMotor.png",
+  menuIcon: "assets/editor/shape-icons-gray/stepperMotor.png",
+  kind: "box",
+  color: "#2b2c30",
 };
 
 /**
@@ -1007,7 +1022,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -3163,6 +3178,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Loft: "shape.loft",
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
+  "Stepper motor": "shape.stepperMotor",
   "Folding handle": "shape.foldingHandle",
   "French cleat": "shape.frenchCleat",
   "SBC board": "sbcBoard.title",
@@ -3174,6 +3190,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Plaster over bricks": "surfaceTexture.plasterPart",
   // A fan is called after its kind ("5015 blower").
   ...Object.fromEntries(FAN_ORDER.map((fan) => [FAN_NAMES[fan], FAN_LABEL_KEYS[fan]])),
+  ...Object.fromEntries(STEPPER_MOTOR_ORDER.map((motor) => [STEPPER_MOTOR_NAMES[motor], STEPPER_MOTOR_LABEL_KEYS[motor]])),
 };
 
 /**
@@ -3186,6 +3203,18 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Inlet: "fan.part.inlet",
   Outlet: "fan.part.outlet",
   Hub: "fan.part.hub",
+  "Rear cap": "stepperMotor.part.rearCap",
+  "Motor body": "stepperMotor.part.core",
+  "Front cap": "stepperMotor.part.frontCap",
+  Pilot: "stepperMotor.part.pilot",
+  "Pilot opening": "stepperMotor.part.pilotOpening",
+  "Shaft base": "stepperMotor.part.shaftBase",
+  Shaft: "stepperMotor.part.shaft",
+  "Connector bracket": "stepperMotor.part.bracket",
+  Connector: "stepperMotor.part.connector",
+  "Connector mouth": "stepperMotor.part.mouth",
+  "Connector opening": "stepperMotor.part.opening",
+  Cable: "stepperMotor.part.cable",
   Eye: "foldingHandle.part.eye",
   Arm: "foldingHandle.part.arm",
   Lug: "foldingHandle.part.lug",
@@ -3205,6 +3234,7 @@ const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
   [/^Lug (\d+)$/, "fan.part.lug"],
   [/^Screw hole (\d+)$/, "fan.part.screwHole"],
   [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
+  [/^Pin (\d+)$/, "stepperMotor.part.pin"],
 ];
 
 /** The name an energy chain is stored under ("Energy chain 10 × 15"), its size at the end. */
