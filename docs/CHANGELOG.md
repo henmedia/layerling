@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Backup reminders count every backup (Issue #3148, HopGabor62):** Only a complete **Back up all** counted, so the start page and the editor could say "No backup for 28 days" although you had backed up yesterday. Now every copy counts for the designs in it: **Back up** for chosen designs or a folder, a design saved as a .lyl file, and a **Back up all** in which one design could not be read. Opening a design without changing it no longer makes its backup look old. The reminder names the designs that are in no backup yet.
 - **Group: upright edges of flush bodies stay in one piece (Issue #3147, uninteressant2026):** A plate and a hollowed frame of the same size, aligned and grouped, showed each upright corner as two edges in **Fillet** and **Chamfer**, one per body, and taking all of them together could be refused. The bodies lay about 0.000002 mm apart, a rounding of the mesh that **Align** measured by. Parts of a group whose faces are off by no more than such a rounding are now joined exactly flush, in existing designs too, so the corner is one edge. **Align** measures plain shapes and exact imports by their own size and no longer leaves that rounding behind. Fillets and chamfers already in a design stay on the edges they were laid on, also when you change their size. A group that already has one keeps its edges in two pieces until you remove it and lay it again.
 
 ## 1.217.0
