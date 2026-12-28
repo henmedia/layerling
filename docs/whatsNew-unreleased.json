@@ -1,6 +1,66 @@
 [
   {
     "title": {
+      "en": "A bar along a measurement",
+      "de": "Ein Stab entlang eines Maßes",
+      "da": "En stang langs en måling"
+    },
+    "body": {
+      "en": "Measure between two points, click “Bar along a measurement” at the tape measure and then the measurement: a cylinder runs from one point to the other.\n\nUse it as a strut or a tie rod. You set how thick it is and how far it runs past each point.",
+      "de": "Miss zwischen zwei Punkten, klicke beim Maßband auf „Stab entlang eines Maßes“ und dann auf das Maß: Ein Zylinder läuft von einem Punkt zum anderen.\n\nNimm ihn als Strebe oder Zugstange. Du stellst ein, wie dick er ist und wie weit er über die Punkte hinausgeht.",
+      "da": "Mål mellem to punkter, klik på »Stang langs en måling« ved målebåndet og derefter på målingen: en cylinder løber fra det ene punkt til det andet.\n\nBrug den som skråstiver eller trækstang. Du vælger tykkelsen og hvor langt den går forbi punkterne."
+    },
+    "guide": {
+      "section": "tapeMeasure"
+    }
+  },
+  {
+    "title": {
+      "en": "Bricks and roofs in H0, TT or N",
+      "de": "Ziegel und Dächer in H0, TT oder N",
+      "da": "Mursten og tage i H0, TT eller N"
+    },
+    "body": {
+      "en": "The surface texture has a new Scale field for bricks, siding, half-timbering, stones and roofs.\n\nPick the scale of your model, and the sizes fit windows and doors of the same scale.",
+      "de": "Die Oberflächenstruktur hat ein neues Feld für den Maßstab, bei Ziegeln, Verschalung, Fachwerk, Steinen und Dach.\n\nWähle den Maßstab deines Modells, und die Maße passen zu Fenstern und Türen im selben Maßstab.",
+      "da": "Overfladestrukturen har et nyt felt til målestok for mursten, beklædning, bindingsværk, sten og tag.\n\nVælg din models målestok, så passer målene til vinduer og døre i samme målestok."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "title": {
+      "en": "Magnets that hold without glue",
+      "de": "Magnete, die ohne Kleber halten",
+      "da": "Magneter der holder uden lim"
+    },
+    "body": {
+      "en": "In the magnet pocket the room round the magnet may now be below 0. The pocket is then a little smaller than the magnet and holds it by itself. Measure the magnet first.\n\nA chamfer at the opening lets it go in more easily.",
+      "de": "Bei der Magnettasche darf das Spiel rund um den Magneten jetzt unter 0 liegen. Die Tasche ist dann etwas kleiner als der Magnet und hält ihn von selbst. Miss den Magneten vorher.\n\nMit einer Fase an der Öffnung geht er leichter hinein.",
+      "da": "I magnetlommen må pladsen rundt om magneten nu være under 0. Lommen er så lidt mindre end magneten og holder den selv. Mål magneten først.\n\nEn affasning ved åbningen gør det lettere at få den i."
+    },
+    "guide": {
+      "section": "magnetPocket"
+    }
+  },
+  {
+    "title": {
+      "en": "Draw the vase like a sketch",
+      "de": "Die Vase zeichnen wie eine Skizze",
+      "da": "Tegn vasen som en skitse"
+    },
+    "body": {
+      "en": "In “Draw the vase”, hold Alt and drag a line to bend it, or Alt and click a point to switch between corner and round.\n\n“Add or Remove Points” stays on until you press Esc.",
+      "de": "Halte bei „Vase zeichnen“ Alt gedrückt und ziehe an einer Linie, um sie zu biegen, oder klicke mit Alt auf einen Punkt, um zwischen Ecke und Rund zu wechseln.\n\nDas Hinzufügen und Entfernen von Punkten bleibt an, bis du Esc drückst.",
+      "da": "Hold Alt nede i »Tegn vasen« og træk i en linje for at bøje den, eller Alt-klik på et punkt for at skifte mellem hjørne og rund.\n\nAt tilføje og fjerne punkter bliver ved, til du trykker Esc."
+    },
+    "guide": {
+      "section": "vase"
+    }
+  },
+  {
+    "title": {
       "en": "A holder that fits: hollow outward with clearance",
       "de": "Ein Halter, der passt: nach außen aushöhlen mit Spiel",
       "da": "En holder der passer: udhul udad med spillerum"
