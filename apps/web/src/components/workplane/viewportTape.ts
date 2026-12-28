@@ -1260,7 +1260,7 @@ const sizeOfShape = (shape: WorkplaneShape): [number, number, number] => [shapeW
 /**
  * What a change to the measured bodies does to the measurements (Discussion #3165): the places of the points on their
  * corners and edges as the bodies are now, by point id, and the edges measured whole, by segment id. `before` holds each
- * body as it was when the measurements last fitted it. A point on a face, a body without edges of its own and a body of
+ * body as it was, when the measurements fitted it. A point on a face, a body without edges of its own and a body of
  * another form are left out; for those the caller decides.
  */
 export function followTapeEdges(model: Pick<TapeModel, "points" | "segments">, before: ReadonlyMap<string, WorkplaneShape>, now: ReadonlyMap<string, WorkplaneShape>) {
