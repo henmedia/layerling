@@ -156,6 +156,36 @@
   },
   {
     "title": {
+      "en": "Adapter: a bend as thick as its ends",
+      "de": "Adapter: im Bogen so dick wie an den Enden",
+      "da": "Adapter: bøjningen er lige så tyk som enderne"
+    },
+    "body": {
+      "en": "The Adapter window has a new switch, “Keep diameter”. A bend between two pipes no longer gets thinner in the middle, and the wall stays as thick too.\n\nIf the bend is too tight for the thickness, the window tells you.",
+      "de": "Im Fenster „Adapter“ gibt es den neuen Schalter „Durchmesser halten“. Ein Bogen zwischen zwei Rohren wird in der Mitte nicht mehr dünner, und auch die Wand bleibt gleich dick.\n\nIst der Bogen für die Dicke zu eng, sagt es dir das Fenster.",
+      "da": "Adapter-vinduet har en ny kontakt, “Behold diameteren”. En bøjning mellem to rør bliver ikke længere tyndere på midten, og væggen holder også sin tykkelse.\n\nEr bøjningen for snæver til tykkelsen, siger vinduet det."
+    },
+    "guide": {
+      "section": "intersection"
+    }
+  },
+  {
+    "title": {
+      "en": "Corrugated sheet: R panel and Ag panel",
+      "de": "Wellblech: R-Panel und Ag-Panel",
+      "da": "Bølgeplade: R-panel og Ag-panel"
+    },
+    "body": {
+      "en": "The two sheets most metal buildings in North America are clad with are now profiles of the corrugated sheet, in the proportions of the real ones. Make the sheet a whole number of pitches wide and they come out exactly.",
+      "de": "Die beiden Bleche, mit denen in Nordamerika die meisten Metallhallen verkleidet sind, gibt es jetzt als Profile des Wellblechs, im Verhältnis der echten. Ist das Blech eine ganze Zahl von Abständen breit, stimmen sie genau.",
+      "da": "De to plader, som de fleste metalbygninger i Nordamerika er beklædt med, er nu profiler af bølgepladen, i samme forhold som de ægte. Gør pladen et helt antal afstande bred, så passer de præcist."
+    },
+    "guide": {
+      "section": "corrugatedSheet"
+    }
+  },
+  {
+    "title": {
       "en": "Upright edges of a group stay in one piece",
       "de": "Senkrechte Kanten einer Gruppe bleiben ganz",
       "da": "Lodrette kanter i en gruppe forbliver hele"
