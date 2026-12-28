@@ -4981,6 +4981,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "corrugated.wave": "موجي",
   "corrugated.trapezoid": "شبه منحرف",
   "corrugated.rib": "مضلّع",
+  "corrugated.rPanel": "لوح R",
+  "corrugated.agPanel": "لوح Ag",
   "corrugated.seam": "درزة قائمة",
   "corrugated.pitchHint": "من قمة إلى التي تليها. يتسع العرض دائمًا لعدد صحيح من التموّجات، لذلك يُبنى اللوح بأقرب خطوة مناسبة. تنتهي الحافتان بشكل مسطّح، ولوح ثانٍ بجانبه يكمل النمط.",
   "corrugated.pitchNote": "{count} على العرض، كل منها {pitch}",

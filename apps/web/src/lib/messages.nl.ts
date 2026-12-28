@@ -4471,6 +4471,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "corrugated.wave": "Golf",
   "corrugated.trapezoid": "Trapeziumplaat",
   "corrugated.rib": "Ribbenplaat",
+  "corrugated.rPanel": "R-paneel",
+  "corrugated.agPanel": "Ag-paneel",
   "corrugated.seam": "Felsnaad",
   "corrugated.pitchHint": "Van de ene golftop tot de volgende. Over de breedte past altijd een heel aantal, daarom wordt de plaat gebouwd met de dichtstbijzijnde afstand die past. Beide randen eindigen vlak, en een tweede plaat ernaast zet het patroon voort.",
   "corrugated.pitchNote": "{count} over de breedte, elk {pitch}",

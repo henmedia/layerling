@@ -575,15 +575,16 @@ Her profil kesin bir gövdedir: kenarlarını yuvarlatabilir ve pah kırabilirsi
 
 ## Oluklu sac
 
-{{ui:library.section.architecture}} altındaki {{ui:shape.corrugatedSheet}}, model evlerin, hangarların ve barakaların çatıları ve duvarları içindir. {{ui:prop.corrugatedType}} kesiti seçer: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} veya {{ui:corrugated.seam}}.
+{{ui:library.section.architecture}} altındaki {{ui:shape.corrugatedSheet}}, model evlerin, hangarların ve barakaların çatıları ve duvarları içindir. {{ui:prop.corrugatedType}} kesiti seçer: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} veya {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} ve {{ui:prop.height}} kesitin dış ölçüleridir, {{ui:prop.length}} dalgalar boyunca uzanır. {{ui:prop.corrugatedThickness}} sacın kendi kalınlığıdır.
 - {{ui:prop.corrugatedPitch}} bir tepeden sonrakine olan mesafedir. Genişliğe her zaman tam sayıda dalga sığar, bu yüzden sac uyan en yakın aralıkla oluşturulur; ayarın altındaki satır bunu gösterir. İki kenar da düz biter: iki sacı yan yana koyun, desen devam eder.
+- {{ui:corrugated.rPanel}} ve {{ui:corrugated.agPanel}}, Kuzey Amerika'daki metal binaların çoğunun kaplandığı iki sactır. İkisi de gerçeğinin oranlarıyla başlar: aralık R panelde yüksekliğin 9,6 katı (12'ye 1 1/4 inç), Ag panelde 12 katıdır (9'a 3/4 inç). Sacın genişliğini aralığın tam katı yapın, oranlar tam çıkar.
 - Küçük dalgalar yatık yazdırılır. Büyük dalgalı bir sacı ucunun üzerine dikin, yoksa tepelere destek gerekir.
 
 Sac kesin bir gövdedir: içine delik açabilir ve kenarlarını yuvarlatabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
 
-![Dört sac yan yana: dalgalı, trapez, nervürlü ve kenetli.](shot:corrugated-sheet)
+![Altı sac yan yana: dalgalı, trapez, nervürlü, R panel, Ag panel ve kenetli.](shot:corrugated-sheet)
 
 ## Şekillendirilebilir silindir
 

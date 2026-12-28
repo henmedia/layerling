@@ -575,15 +575,16 @@ Minden profil pontos test: az éleit lekerekítheted és letörheted, és a STEP
 
 ## Hullámlemez
 
-A(z) {{ui:shape.corrugatedSheet}} a(z) {{ui:library.section.architecture}} részben modellházak, csarnokok és fészerek tetejéhez és falához való. A(z) {{ui:prop.corrugatedType}} választja ki a keresztmetszetet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} vagy {{ui:corrugated.seam}}.
+A(z) {{ui:shape.corrugatedSheet}} a(z) {{ui:library.section.architecture}} részben modellházak, csarnokok és fészerek tetejéhez és falához való. A(z) {{ui:prop.corrugatedType}} választja ki a keresztmetszetet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} vagy {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} és {{ui:prop.height}} a keresztmetszet külső mérete, a(z) {{ui:prop.length}} a hullámok mentén fut. A(z) {{ui:prop.corrugatedThickness}} magának a lemeznek a vastagsága.
 - A(z) {{ui:prop.corrugatedPitch}} az egyik hullámhegytől a következőig mért távolság. A szélességbe mindig egész szám fér, ezért a lemez a legközelebbi illeszkedő hullámközzel épül; a beállítás alatti sor mutatja. Mindkét széle laposan végződik: tegyél két lemezt egymás mellé, és a minta folytatódik.
+- Az {{ui:corrugated.rPanel}} és az {{ui:corrugated.agPanel}} az a két lemez, amellyel Észak-Amerikában a legtöbb fémépületet burkolják. Mindkettő a valódi lemez arányaival indul: a hullámköz az R panelnél a magasság 9,6-szerese (12 és 1 1/4 hüvelyk), az Ag panelnél a 12-szerese (9 és 3/4 hüvelyk). Legyen a lemez egész számú hullámköz széles, és az arányok pontosan kijönnek.
 - A kis hullámok fekve nyomtathatók. A nagy hullámú lemezt állítsd a végére, különben a hullámhegyek alá támasz kell.
 
 A lemez pontos test: lyukakat vághatsz bele és lekerekítheted az éleit, a STEP-export pedig így is írja ki.
 
-![A négy lemez egymás mellett: hullám, trapézlemez, bordás és állókorcos.](shot:corrugated-sheet)
+![A hat lemez egymás mellett: hullám, trapézlemez, bordás, R panel, Ag panel és állókorcos.](shot:corrugated-sheet)
 
 ## Formázható henger
 

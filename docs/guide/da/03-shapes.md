@@ -577,15 +577,16 @@ Hver profil er et eksakt legeme: du kan afrunde og affase dens kanter, og STEP-e
 
 ## Bølgeplade
 
-{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} er til tage og vægge på modelhuse, haller og skure. {{ui:prop.corrugatedType}} vælger tværsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} eller {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} er til tage og vægge på modelhuse, haller og skure. {{ui:prop.corrugatedType}} vælger tværsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} eller {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} og {{ui:prop.height}} er tværsnittets ydre mål, {{ui:prop.length}} løber langs bølgerne. {{ui:prop.corrugatedThickness}} er tykkelsen på selve pladen.
 - {{ui:prop.corrugatedPitch}} er afstanden fra den ene bølgetop til den næste. Der er altid plads til et helt antal på tværs af bredden, så pladen bygges med den nærmeste afstand, der passer; linjen under indstillingen viser den. Begge kanter ender fladt: læg to plader ved siden af hinanden, og mønstret fortsætter.
+- {{ui:corrugated.rPanel}} og {{ui:corrugated.agPanel}} er de to plader, som de fleste metalbygninger i Nordamerika er beklædt med. Begge starter med den rigtige plades forhold: en afstand på 9,6 gange højden for R-panelet (12 til 1 1/4 tomme) og 12 gange for Ag-panelet (9 til 3/4 tomme). Gør pladen et helt antal afstande bred, så passer de præcist.
 - Små bølger kan printes liggende. Stil en plade med store bølger på enden, ellers skal bølgetoppene have støtte.
 
 Pladen er et eksakt legeme: du kan skære huller i den og afrunde dens kanter, og STEP-eksporten skriver den som et.
 
-![De fire bølgeplader ved siden af hinanden: bølge, trapezplade, ribbeplade og stående fals.](shot:corrugated-sheet)
+![De seks bølgeplader ved siden af hinanden: bølge, trapezplade, ribbeplade, R-panel, Ag-panel og stående fals.](shot:corrugated-sheet)
 
 ## Formbar cylinder
 

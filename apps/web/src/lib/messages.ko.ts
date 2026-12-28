@@ -4454,6 +4454,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "물결형",
   "corrugated.trapezoid": "사다리꼴",
   "corrugated.rib": "리브형",
+  "corrugated.rPanel": "R 패널",
+  "corrugated.agPanel": "Ag 패널",
   "corrugated.seam": "돌출이음",
   "corrugated.pitchHint": "한 마루에서 다음 마루까지의 거리입니다. 너비에는 항상 정수 개가 들어가므로 판은 맞는 값 중 가장 가까운 피치로 만들어집니다. 양쪽 가장자리는 평평하게 끝나며, 옆에 놓은 두 번째 판이 무늬를 이어 갑니다.",
   "corrugated.pitchNote": "너비에 {count}개, 각 {pitch}",

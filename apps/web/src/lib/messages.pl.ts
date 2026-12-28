@@ -4715,6 +4715,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "corrugated.wave": "Fala",
   "corrugated.trapezoid": "Trapezowa",
   "corrugated.rib": "Żebrowana",
+  "corrugated.rPanel": "Panel R",
+  "corrugated.agPanel": "Panel Ag",
   "corrugated.seam": "Rąbek stojący",
   "corrugated.pitchHint": "Od jednego grzbietu do następnego. Na szerokości zawsze mieści się liczba całkowita, więc blacha powstaje z najbliższym pasującym rozstawem. Oba brzegi kończą się płasko, a druga blacha położona obok kontynuuje wzór.",
   "corrugated.pitchNote": "{count} na szerokości, każda {pitch}",

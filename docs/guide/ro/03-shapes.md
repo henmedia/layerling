@@ -575,15 +575,16 @@ Fiecare profil este un corp exact: îi poți rotunji și teși muchiile, iar exp
 
 ## Tablă ondulată
 
-{{ui:shape.corrugatedSheet}} din {{ui:library.section.architecture}} este pentru acoperișuri și pereți de case, hale și șoproane în miniatură. {{ui:prop.corrugatedType}} alege secțiunea: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} sau {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} din {{ui:library.section.architecture}} este pentru acoperișuri și pereți de case, hale și șoproane în miniatură. {{ui:prop.corrugatedType}} alege secțiunea: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} sau {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} și {{ui:prop.height}} sunt dimensiunile exterioare ale secțiunii, {{ui:prop.length}} merge de-a lungul ondulațiilor. {{ui:prop.corrugatedThickness}} este grosimea tablei în sine.
 - {{ui:prop.corrugatedPitch}} este distanța de la o creastă la următoarea. Pe lățime încape mereu un număr întreg, așa că tabla se construiește cu cel mai apropiat pas care se potrivește; rândul de sub setare îl arată. Ambele margini se termină plat: pune două table una lângă alta și modelul continuă.
+- {{ui:corrugated.rPanel}} și {{ui:corrugated.agPanel}} sunt cele două table cu care sunt placate cele mai multe clădiri metalice din America de Nord. Fiecare pornește cu proporțiile celei reale: un pas de 9,6 ori înălțimea la panoul R (12 la 1 1/4 inci) și de 12 ori la panoul Ag (9 la 3/4 inci). Fă tabla lată cât un număr întreg de pași și proporțiile ies exact.
 - Ondulațiile mici se tipăresc culcat. Așază în picioare, pe capăt, o tablă cu ondulații mari, altfel crestele au nevoie de suporturi.
 
 Tabla este un corp exact: poți tăia găuri în ea și îi poți rotunji muchiile, iar exportul STEP o scrie ca atare.
 
-![Cele patru table una lângă alta: ondulată, trapezoidală, nervurată și cu fălț în picioare.](shot:corrugated-sheet)
+![Cele șase table una lângă alta: ondulată, trapezoidală, nervurată, panou R, panou Ag și cu fălț în picioare.](shot:corrugated-sheet)
 
 ## Cilindru modelabil
 

@@ -4454,6 +4454,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Alun",
   "corrugated.trapezoid": "Trapezoid",
   "corrugated.rib": "Berusuk",
+  "corrugated.rPanel": "Panel R",
+  "corrugated.agPanel": "Panel Ag",
   "corrugated.seam": "Kelim tegak",
   "corrugated.pitchHint": "Dari satu puncak ke puncak berikutnya. Bilangan bulat sentiasa muat merentasi lebar, jadi kepingan dibina dengan jarak terdekat yang muat. Kedua-dua tepi berakhir rata, dan kepingan kedua di sebelahnya menyambung corak itu.",
   "corrugated.pitchNote": "{count} merentasi lebar, {pitch} setiap satu",

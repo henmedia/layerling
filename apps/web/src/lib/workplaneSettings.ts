@@ -747,7 +747,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "corrugatedSheet") {
       // In mm; the sheet is built with what its section takes (lib/corrugatedSheet, not imported here for the same reason as the bar's).
-      const type = [source.corrugatedType, fallbackEntry?.corrugatedType].find((value) => value === "wave" || value === "trapezoid" || value === "rib" || value === "seam");
+      const type = [source.corrugatedType, fallbackEntry?.corrugatedType].find((value) => value === "wave" || value === "trapezoid" || value === "rib" || value === "rPanel" || value === "agPanel" || value === "seam");
       entry.corrugatedType = type as ShapeCustomization["corrugatedType"];
       entry.corrugatedThickness = optionalShapeNumber(source.corrugatedThickness, fallbackEntry?.corrugatedThickness, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.corrugatedPitch = optionalShapeNumber(source.corrugatedPitch, fallbackEntry?.corrugatedPitch, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);

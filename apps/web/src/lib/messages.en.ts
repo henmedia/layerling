@@ -4471,6 +4471,8 @@ export const MESSAGES_EN = {
   "corrugated.wave": "Wave",
   "corrugated.trapezoid": "Trapezoidal",
   "corrugated.rib": "Ribbed",
+  "corrugated.rPanel": "R panel",
+  "corrugated.agPanel": "Ag panel",
   "corrugated.seam": "Standing seam",
   "corrugated.pitchHint": "From one crest to the next. A whole number always fits across the width, so the sheet is built with the nearest pitch that does. Both edges end flat, and a second sheet beside it carries the pattern on.",
   "corrugated.pitchNote": "{count} across the width, {pitch} each",

@@ -575,15 +575,16 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 ## لوح مموّج
 
-{{ui:shape.corrugatedSheet}} ضمن {{ui:library.section.architecture}} مخصّص لأسقف وجدران نماذج البيوت والمستودعات والسقائف. يحدد {{ui:prop.corrugatedType}} المقطع: {{ui:corrugated.wave}} أو {{ui:corrugated.trapezoid}} أو {{ui:corrugated.rib}} أو {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} ضمن {{ui:library.section.architecture}} مخصّص لأسقف وجدران نماذج البيوت والمستودعات والسقائف. يحدد {{ui:prop.corrugatedType}} المقطع: {{ui:corrugated.wave}} أو {{ui:corrugated.trapezoid}} أو {{ui:corrugated.rib}} أو {{ui:corrugated.rPanel}} أو {{ui:corrugated.agPanel}} أو {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} و{{ui:prop.height}} هما القياسان الخارجيان للمقطع، ويمتد {{ui:prop.length}} على طول التموّجات. {{ui:prop.corrugatedThickness}} هو سُمك اللوح نفسه.
 - {{ui:prop.corrugatedPitch}} هي المسافة من قمة إلى التي تليها. يتسع العرض دائمًا لعدد صحيح من التموّجات، لذلك يُبنى اللوح بأقرب خطوة مناسبة، ويعرضها السطر الموجود تحت الإعداد. تنتهي الحافتان بشكل مسطّح: ضع لوحين جنبًا إلى جنب فيستمر النمط.
+- {{ui:corrugated.rPanel}} و{{ui:corrugated.agPanel}} هما اللوحان اللذان تُكسى بهما معظم المباني المعدنية في أمريكا الشمالية. يبدأ كل منهما بنسب اللوح الحقيقي: خطوة تساوي 9.6 أضعاف الارتفاع في لوح R (12 إلى 1 1/4 بوصة)، و12 ضعفًا في لوح Ag (9 إلى 3/4 بوصة). اجعل عرض اللوح عددًا صحيحًا من الخطوات فتخرج النسب مضبوطة.
 - تُطبع التموّجات الصغيرة واللوح مستلقٍ. أوقف اللوح ذا التموّجات الكبيرة على طرفه، وإلا احتاجت القمم إلى دعامات.
 
 اللوح جسم دقيق: يمكنك قص ثقوب فيه وتنعيم حوافه، ويكتبه تصدير STEP كذلك.
 
-![الألواح الأربعة جنبًا إلى جنب: موجي وشبه منحرف ومضلّع وبدرزة قائمة.](shot:corrugated-sheet)
+![الألواح الستة جنبًا إلى جنب: موجي وشبه منحرف ومضلّع ولوح R ولوح Ag وبدرزة قائمة.](shot:corrugated-sheet)
 
 ## أسطوانة قابلة للتشكيل
 

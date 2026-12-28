@@ -3753,6 +3753,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "corrugated.wave": "Val",
   "corrugated.trapezoid": "Trapezna",
   "corrugated.rib": "Rebrasta",
+  "corrugated.rPanel": "Panel R",
+  "corrugated.agPanel": "Panel Ag",
   "corrugated.seam": "Stoječi zgib",
   "corrugated.pitchHint": "Od enega grebena do naslednjega. Na širino gre vedno celo število, zato se pločevina zgradi z najbližjim razmikom, ki se izide. Oba robova se končata ravno, druga pločevina ob njej pa nadaljuje vzorec.",
   "corrugated.pitchNote": "{count} po širini, vsak {pitch}",

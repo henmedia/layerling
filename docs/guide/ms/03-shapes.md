@@ -575,15 +575,16 @@ Setiap profil ialah jasad tepat: anda boleh membulatkan dan menyerongkan tepinya
 
 ## Kepingan beralun
 
-{{ui:shape.corrugatedSheet}} di bawah {{ui:library.section.architecture}} ialah bumbung dan dinding untuk model rumah, dewan dan bangsal. {{ui:prop.corrugatedType}} memilih keratan: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} atau {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} di bawah {{ui:library.section.architecture}} ialah bumbung dan dinding untuk model rumah, dewan dan bangsal. {{ui:prop.corrugatedType}} memilih keratan: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} atau {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} dan {{ui:prop.height}} ialah ukuran luar keratan, {{ui:prop.length}} menyusuri alun. {{ui:prop.corrugatedThickness}} ialah tebal kepingan itu sendiri.
 - {{ui:prop.corrugatedPitch}} ialah jarak dari satu puncak ke puncak berikutnya. Bilangan bulat sentiasa muat merentasi lebar, jadi kepingan dibina dengan jarak terdekat yang muat; baris di bawah tetapan menunjukkannya. Kedua-dua tepi berakhir rata: letakkan dua kepingan bersebelahan dan corak itu bersambung.
+- {{ui:corrugated.rPanel}} dan {{ui:corrugated.agPanel}} ialah dua kepingan yang menutupi kebanyakan bangunan logam di Amerika Utara. Setiap satu bermula dengan nisbah kepingan sebenar: jarak 9.6 kali tinggi untuk panel R (12 kepada 1 1/4 inci) dan 12 kali untuk panel Ag (9 kepada 3/4 inci). Jadikan lebar kepingan bilangan bulat jarak itu dan nisbahnya tepat.
 - Alun kecil boleh dicetak secara baring. Dirikan kepingan beralun besar pada hujungnya, jika tidak puncaknya memerlukan sokongan.
 
 Kepingan ini ialah jasad tepat: anda boleh memotong lubang padanya dan membulatkan tepinya, dan eksport STEP menulisnya sedemikian.
 
-![Empat kepingan bersebelahan: alun, trapezoid, berusuk dan kelim tegak.](shot:corrugated-sheet)
+![Enam kepingan bersebelahan: alun, trapezoid, berusuk, panel R, panel Ag dan kelim tegak.](shot:corrugated-sheet)
 
 ## Silinder boleh bentuk
 

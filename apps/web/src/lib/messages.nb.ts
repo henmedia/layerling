@@ -4454,6 +4454,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Bølge",
   "corrugated.trapezoid": "Trapesplate",
   "corrugated.rib": "Ribbeplate",
+  "corrugated.rPanel": "R-panel",
+  "corrugated.agPanel": "Ag-panel",
   "corrugated.seam": "Stående fals",
   "corrugated.pitchHint": "Fra den ene bølgetoppen til den neste. Det er alltid plass til et helt antall over bredden, så platen bygges med den nærmeste avstanden som passer. Begge kantene ender flatt, og en plate til ved siden av fører mønsteret videre.",
   "corrugated.pitchNote": "{count} over bredden, {pitch} hver",

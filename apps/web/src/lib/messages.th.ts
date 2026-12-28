@@ -4454,6 +4454,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "ลอนคลื่น",
   "corrugated.trapezoid": "ลอนสี่เหลี่ยมคางหมู",
   "corrugated.rib": "ลอนสัน",
+  "corrugated.rPanel": "แผ่น R",
+  "corrugated.agPanel": "แผ่น Ag",
   "corrugated.seam": "ตะเข็บตั้ง",
   "corrugated.pitchHint": "จากสันลอนหนึ่งถึงสันถัดไป ความกว้างจะมีลอนเป็นจำนวนเต็มเสมอ แผ่นจึงสร้างด้วยระยะที่ใกล้ที่สุดที่ลงตัว ขอบทั้งสองข้างจบแบบเรียบ และแผ่นที่สองที่วางข้างกันจะต่อลายไปได้",
   "corrugated.pitchNote": "{count} ลอนตามความกว้าง ลอนละ {pitch}",

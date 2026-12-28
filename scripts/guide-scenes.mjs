@@ -1421,12 +1421,12 @@ scenes["profile-bar-fillers"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("profile-bar-fillers");
 };
-// The four corrugated sheets side by side, their section to the viewer; the ribbed one shows its settings (Discussion #2824).
+// The six corrugated sheets side by side, their section to the viewer; the Ag panel shows its settings (Discussions #2824 and #3159).
 scenes["corrugated-sheet"] = async (ctx) => {
   await freshEditor(ctx);
-  const colors = { wave: "#4f9fd0", trapezoid: "#c97b63", rib: "#6fb36f", seam: "#9aa3ab" };
-  const pitches = { wave: 12, trapezoid: 20, rib: 30, seam: 20 };
-  const places = { wave: [-34, -36], trapezoid: [34, -36], rib: [34, 36], seam: [-34, 36] };
+  const colors = { wave: "#4f9fd0", trapezoid: "#c97b63", rib: "#6fb36f", rPanel: "#d9a441", agPanel: "#a983c9", seam: "#9aa3ab" };
+  const pitches = { wave: 12, trapezoid: 20, rib: 30, rPanel: 30, agPanel: 30, seam: 20 };
+  const places = { wave: [-66, -34], trapezoid: [0, -34], rib: [66, -34], seam: [-66, 34], rPanel: [0, 34], agPanel: [66, 34] };
   const ids = [];
   for (const [type, [x, z]] of Object.entries(places)) {
     ids.push(await create(ctx, { kind: "corrugatedSheet", corrugatedType: type, height: 5, corrugatedPitch: pitches[type], x, z, color: colors[type] }));
@@ -1434,7 +1434,7 @@ scenes["corrugated-sheet"] = async (ctx) => {
   await ctx.wait(3000);
   await select(ctx, ids);
   await frameSelection(ctx);
-  await select(ctx, [ids[2]]);
+  await select(ctx, [ids[5]]);
   await ctx.reveal(ctx.t("prop.corrugatedPitch"));
   await quiet(ctx);
   await ctx.shot("corrugated-sheet");

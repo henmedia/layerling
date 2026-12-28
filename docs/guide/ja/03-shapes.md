@@ -575,15 +575,16 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ## 波板
 
-{{ui:library.section.architecture}} にある {{ui:shape.corrugatedSheet}} は、模型の家や倉庫、小屋の屋根や外壁に使います。{{ui:prop.corrugatedType}} で断面を選びます: {{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}}、{{ui:corrugated.seam}}。
+{{ui:library.section.architecture}} にある {{ui:shape.corrugatedSheet}} は、模型の家や倉庫、小屋の屋根や外壁に使います。{{ui:prop.corrugatedType}} で断面を選びます: {{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}}、{{ui:corrugated.rPanel}}、{{ui:corrugated.agPanel}}、{{ui:corrugated.seam}}。
 
 - {{ui:prop.width}} と {{ui:prop.height}} は断面の外寸、{{ui:prop.length}} は波に沿った長さです。{{ui:prop.corrugatedThickness}} は板そのものの厚さです。
 - {{ui:prop.corrugatedPitch}} は山から次の山までの距離です。幅にはいつも整数個の山が入るため、板は合う中で最も近いピッチで作られ、設定の下の行にその値が表示されます。両端は平らに終わるので、2 枚を並べると模様が続きます。
+- {{ui:corrugated.rPanel}} と {{ui:corrugated.agPanel}} は、北米の金属製の建物の多くに使われている 2 種類の板です。どちらも実物の比率で始まります。ピッチは R パネルで高さの 9.6 倍 (12 対 1 1/4 インチ)、Ag パネルで 12 倍 (9 対 3/4 インチ) です。板の幅をピッチの整数倍にすると、比率がぴったり合います。
 - 小さな波は寝かせたまま印刷できます。大きな波の板は端を下にして立ててください。寝かせると山にサポートが必要です。
 
 板は正確なボディです。穴を開けたりエッジを丸めたりでき、STEP 書き出しでもそのまま書き出されます。
 
-![4 種類の波板を並べたところ: 波形、台形、リブ付き、立てはぜ。](shot:corrugated-sheet)
+![6 種類の波板を並べたところ: 波形、台形、リブ付き、R パネル、Ag パネル、立てはぜ。](shot:corrugated-sheet)
 
 ## 変形できる円柱
 

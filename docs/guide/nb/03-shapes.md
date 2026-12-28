@@ -575,15 +575,16 @@ Hver profil er et eksakt legeme: du kan avrunde og avfase kantene, og STEP-ekspo
 
 ## Bølgeplate
 
-{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} er til tak og vegger på modellhus, haller og skur. {{ui:prop.corrugatedType}} velger tverrsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} eller {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} er til tak og vegger på modellhus, haller og skur. {{ui:prop.corrugatedType}} velger tverrsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} eller {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} og {{ui:prop.height}} er de ytre målene på tverrsnittet, {{ui:prop.length}} går langs bølgene. {{ui:prop.corrugatedThickness}} er tykkelsen på selve platen.
 - {{ui:prop.corrugatedPitch}} er avstanden fra den ene bølgetoppen til den neste. Det er alltid plass til et helt antall over bredden, så platen bygges med den nærmeste avstanden som passer; linjen under innstillingen viser den. Begge kantene ender flatt: legg to plater side om side, og mønsteret fortsetter.
+- {{ui:corrugated.rPanel}} og {{ui:corrugated.agPanel}} er de to platene som de fleste metallbygninger i Nord-Amerika er kledd med. Begge starter med forholdene til den ekte platen: en avstand på 9,6 ganger høyden for R-panelet (12 til 1 1/4 tomme) og 12 ganger for Ag-panelet (9 til 3/4 tomme). Gjør platen et helt antall avstander bred, så stemmer de nøyaktig.
 - Små bølger kan skrives ut liggende. Still en plate med store bølger på høykant, på enden, ellers trenger bølgetoppene støtte.
 
 Platen er et eksakt legeme: du kan skjære hull i den og avrunde kantene, og STEP-eksporten skriver den som det.
 
-![De fire bølgeplatene side om side: bølge, trapesplate, ribbeplate og stående fals.](shot:corrugated-sheet)
+![De seks bølgeplatene side om side: bølge, trapesplate, ribbeplate, R-panel, Ag-panel og stående fals.](shot:corrugated-sheet)
 
 ## Formbar sylinder
 

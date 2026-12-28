@@ -575,15 +575,16 @@ Varje profil är en exakt kropp: du kan runda och fasa dess kanter, och STEP-exp
 
 ## Korrugerad plåt
 
-{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} är till för tak och väggar på modellhus, hallar och skjul. {{ui:prop.corrugatedType}} väljer tvärsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} eller {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} är till för tak och väggar på modellhus, hallar och skjul. {{ui:prop.corrugatedType}} väljer tvärsnittet: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} eller {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} och {{ui:prop.height}} är tvärsnittets yttermått, {{ui:prop.length}} går längs vågorna. {{ui:prop.corrugatedThickness}} är själva plåtens tjocklek.
 - {{ui:prop.corrugatedPitch}} är avståndet från en vågtopp till nästa. Det ryms alltid ett helt antal över bredden, så plåten byggs med det närmaste avstånd som passar; raden under inställningen visar det. Båda kanterna slutar plant: lägg två plåtar bredvid varandra så fortsätter mönstret.
+- {{ui:corrugated.rPanel}} och {{ui:corrugated.agPanel}} är de två plåtar som de flesta metallbyggnader i Nordamerika är klädda med. Båda börjar med den riktiga plåtens proportioner: ett avstånd på 9,6 gånger höjden för R-panelen (12 till 1 1/4 tum) och 12 gånger för Ag-panelen (9 till 3/4 tum). Gör plåten ett helt antal avstånd bred, så stämmer de exakt.
 - Små vågor går att skriva ut liggande. Ställ en plåt med stora vågor på änden, annars behöver vågtopparna stöd.
 
 Plåten är en exakt kropp: du kan skära hål i den och runda dess kanter, och STEP-exporten skriver den som en sådan.
 
-![De fyra plåtarna bredvid varandra: våg, trapetsplåt, ribbplåt och stående fals.](shot:corrugated-sheet)
+![De sex plåtarna bredvid varandra: våg, trapetsplåt, ribbplåt, R-panel, Ag-panel och stående fals.](shot:corrugated-sheet)
 
 ## Formbar cylinder
 

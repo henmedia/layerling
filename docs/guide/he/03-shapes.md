@@ -575,15 +575,16 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 ## פח גלי
 
-{{ui:shape.corrugatedSheet}} תחת {{ui:library.section.architecture}} מיועד לגגות ולקירות של דגמי בתים, האנגרים ומחסנים. {{ui:prop.corrugatedType}} בוחר את החתך: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} או {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} תחת {{ui:library.section.architecture}} מיועד לגגות ולקירות של דגמי בתים, האנגרים ומחסנים. {{ui:prop.corrugatedType}} בוחר את החתך: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} או {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} ו-{{ui:prop.height}} הם המידות החיצוניות של החתך, {{ui:prop.length}} נמדד לאורך הגלים. {{ui:prop.corrugatedThickness}} הוא עובי הפח עצמו.
 - {{ui:prop.corrugatedPitch}} הוא המרחק מפסגה אחת לבאה אחריה. לרוחב נכנס תמיד מספר שלם, ולכן הפח נבנה במרווח הקרוב ביותר שמתאים; השורה שמתחת להגדרה מציגה אותו. שני הקצוות מסתיימים שטוח: הניחו שני פחים זה לצד זה והדוגמה ממשיכה.
+- {{ui:corrugated.rPanel}} ו-{{ui:corrugated.agPanel}} הם שני הפחים שמחפים את רוב מבני המתכת בצפון אמריקה. כל אחד מתחיל ביחסים של הפח האמיתי: מרווח של פי 9.6 מהגובה בפאנל R (12 ל-1 1/4 אינץ') ופי 12 בפאנל Ag (9 ל-3/4 אינץ'). קבעו לפח רוחב של מספר שלם של מרווחים, והיחסים יוצאים מדויקים.
 - גלים קטנים מודפסים בשכיבה. העמידו פח עם גלים גדולים על קצהו, אחרת הפסגות צריכות תמיכות.
 
 הפח הוא גוף מדויק: אפשר לחתוך בו חורים ולעגל את הקצוות שלו, וייצוא STEP כותב אותו כך.
 
-![ארבעת הפחים זה לצד זה: גל, טרפזי, מצולע ותפר עומד.](shot:corrugated-sheet)
+![ששת הפחים זה לצד זה: גל, טרפזי, מצולע, פאנל R, פאנל Ag ותפר עומד.](shot:corrugated-sheet)
 
 ## גליל מתעצב
 

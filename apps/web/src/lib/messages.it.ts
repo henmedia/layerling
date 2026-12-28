@@ -4526,6 +4526,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Ondulata",
   "corrugated.trapezoid": "Grecata",
   "corrugated.rib": "Nervata",
+  "corrugated.rPanel": "Pannello R",
+  "corrugated.agPanel": "Pannello Ag",
   "corrugated.seam": "Aggraffata",
   "corrugated.pitchHint": "Da una cresta alla successiva. Nella larghezza ce ne sta sempre un numero intero, quindi la lamiera viene costruita con il passo più vicino che ci sta. I due bordi finiscono piatti e una seconda lamiera accanto continua il motivo.",
   "corrugated.pitchNote": "{count} nella larghezza, {pitch} ciascuna",

@@ -574,15 +574,16 @@ Every profile is an exact body: you can fillet and chamfer its edges, and the ST
 
 ## Corrugated sheet
 
-{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} is roofing and siding for model houses, halls and sheds. {{ui:prop.corrugatedType}} picks the section: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} or {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} under {{ui:library.section.architecture}} is roofing and siding for model houses, halls and sheds. {{ui:prop.corrugatedType}} picks the section: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} or {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} and {{ui:prop.height}} are the outside of the section, {{ui:prop.length}} runs along the corrugations. {{ui:prop.corrugatedThickness}} is how thick the sheet itself is.
 - {{ui:prop.corrugatedPitch}} is the distance from one crest to the next. A whole number always fits across the width, so the sheet is built with the nearest pitch that does; the line below the setting shows it. Both edges end flat: put two sheets side by side and the pattern carries on.
+- {{ui:corrugated.rPanel}} and {{ui:corrugated.agPanel}} are the two sheets most metal buildings in North America are clad with. Each starts with the proportions of the real one: a pitch of 9.6 times the height for the R panel (12 to 1 1/4 inches), 12 times for the Ag panel (9 to 3/4 inches). Make the sheet a whole number of pitches wide and they come out exactly.
 - Small corrugations print lying flat. Stand a sheet with large ones on its end, or its crests need supports.
 
 The sheet is an exact body: you can cut holes into it and fillet its edges, and the STEP export writes it as one.
 
-![The four corrugated sheets side by side: wave, trapezoidal, ribbed and standing seam.](shot:corrugated-sheet)
+![The six corrugated sheets side by side: wave, trapezoidal, ribbed, R panel, Ag panel and standing seam.](shot:corrugated-sheet)
 
 ## Shaped Cylinder
 

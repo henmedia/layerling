@@ -575,15 +575,16 @@ Jokainen profiili on tarkka kappale: voit pyöristää ja viistää sen reunat, 
 
 ## Aaltopelti
 
-{{ui:shape.corrugatedSheet}} ryhmässä {{ui:library.section.architecture}} on pienoistalojen, hallien ja vajojen kattoihin ja seiniin. {{ui:prop.corrugatedType}} valitsee poikkileikkauksen: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} tai {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} ryhmässä {{ui:library.section.architecture}} on pienoistalojen, hallien ja vajojen kattoihin ja seiniin. {{ui:prop.corrugatedType}} valitsee poikkileikkauksen: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} tai {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} ja {{ui:prop.height}} ovat poikkileikkauksen ulkomitat, {{ui:prop.length}} kulkee aaltojen suuntaan. {{ui:prop.corrugatedThickness}} on itse pellin paksuus.
 - {{ui:prop.corrugatedPitch}} on etäisyys aallon harjalta seuraavalle. Leveydelle mahtuu aina kokonainen määrä, joten pelti rakennetaan lähimmällä sopivalla välillä; asetuksen alla oleva rivi näyttää sen. Molemmat reunat päättyvät tasaisina: aseta kaksi peltiä vierekkäin, ja kuvio jatkuu.
+- {{ui:corrugated.rPanel}} ja {{ui:corrugated.agPanel}} ovat ne kaksi peltiä, joilla useimmat Pohjois-Amerikan metallirakennukset on verhoiltu. Kumpikin alkaa oikean pellin mittasuhteilla: väli on R-paneelissa 9,6 kertaa korkeus (12 ja 1 1/4 tuumaa) ja Ag-paneelissa 12 kertaa (9 ja 3/4 tuumaa). Tee pellin leveydeksi kokonainen määrä välejä, niin mittasuhteet osuvat tarkasti.
 - Pienet aallot tulostuvat makuuasennossa. Aseta suuriaaltoinen pelti pystyyn päänsä varaan, muuten harjat tarvitsevat tuet.
 
 Pelti on tarkka kappale: voit leikata siihen reikiä ja pyöristää sen reunoja, ja STEP-vienti kirjoittaa sen sellaisena.
 
-![Neljä peltiä vierekkäin: aalto, trapetsi, ripapelti ja pystysauma.](shot:corrugated-sheet)
+![Kuusi peltiä vierekkäin: aalto, trapetsi, ripapelti, R-paneeli, Ag-paneeli ja pystysauma.](shot:corrugated-sheet)
 
 ## Muotoiltava sylinteri
 

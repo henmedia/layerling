@@ -5,7 +5,8 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
 
 /**
  * The corrugated sheet (Discussion #2824): roofing and siding for model buildings, halls and sheds, as a sheet of one
- * thickness with a wave, trapezoidal ribs, ribs with two low stiffeners between them, or standing seams.
+ * thickness with a wave, trapezoidal ribs, ribs with two low stiffeners between them, or standing seams, and the two
+ * sheets most metal buildings in North America have, the R panel and the Ag panel (Discussion #3159).
  *
  * It lies in the box like the profile bar: the section stands in the front view (x across, z up from 0) and is pushed
  * along the depth, so width and height are the section and the depth is how long the sheet is, along its corrugations.
@@ -18,7 +19,7 @@ import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
  * (cadProfileExtrusion.ts). The wave is drawn with arcs of a circle that run into each other, the way sheet is rolled:
  * its two sides are arcs about the same middle, so it is equally thick everywhere and every face is a true cylinder.
  */
-export const CORRUGATED_TYPES = ["wave", "trapezoid", "rib", "seam"] as const;
+export const CORRUGATED_TYPES = ["wave", "trapezoid", "rib", "rPanel", "agPanel", "seam"] as const;
 export type CorrugatedType = (typeof CORRUGATED_TYPES)[number];
 
 export const DEFAULT_CORRUGATED_TYPE: CorrugatedType = "wave";
@@ -28,8 +29,11 @@ export const MIN_CORRUGATED_PITCH = 0.5;
 /** More corrugations than this take the CAD kernel long and are finer than a nozzle on any sheet that fits a printer. */
 export const MAX_CORRUGATIONS = 300;
 
-/** The pitch a new sheet starts with, by its height: real sheets have about these proportions. */
-const PITCH_BY_HEIGHT: Record<CorrugatedType, number> = { wave: 2.5, trapezoid: 20 / 3, rib: 20 / 3, seam: 5 };
+/**
+ * The pitch a new sheet starts with, by its height: real sheets have about these proportions. The R panel's ribs are
+ * 1 1/4 inches high and 12 apart, the Ag panel's 3/4 of an inch high and 9 apart, whoever makes them.
+ */
+const PITCH_BY_HEIGHT: Record<CorrugatedType, number> = { wave: 2.5, trapezoid: 20 / 3, rib: 20 / 3, rPanel: 12 / 1.25, agPanel: 9 / 0.75, seam: 5 };
 /** How much of the height the sheet's own thickness may take, so a corrugation is left. */
 const THICKNESS_SHARE = 0.8;
 /** How near to the point where two walls meet, or a flat is used up, the thickness may come. */
@@ -85,37 +89,53 @@ export function corrugatedStartFields(type: CorrugatedType, height: number) {
   };
 }
 
+/** The types drawn as a line of straight pieces. */
+type RibType = Exclude<CorrugatedType, "wave" | "seam">;
+
 /**
  * One corrugation of the straight-lined types as the corners of its middle line: x as a share of the pitch, z as a share
  * of the way from the valley to the crest. The first and the last corner have the flat of the valley beside them.
+ *
+ * The R panel and the Ag panel follow the makers' section drawings: on the R panel a rib about 3 1/8 inches wide at its
+ * foot and 1 at its top, on the Ag panel one 1 7/8 inches wide at its foot whose narrow top stands on two shoulders.
  */
-const RIB_CORNERS: Record<"trapezoid" | "rib", ReadonlyArray<readonly [number, number]>> = {
+const RIB_CORNERS: Record<RibType, ReadonlyArray<readonly [number, number]>> = {
   trapezoid: [[0.28, 0], [0.4, 1], [0.6, 1], [0.72, 0]],
   rib: [
     [0.09, 0], [0.13, 0.2], [0.18, 0.2], [0.22, 0],
     [0.37, 0], [0.43, 1], [0.57, 1], [0.63, 0],
     [0.78, 0], [0.82, 0.2], [0.87, 0.2], [0.91, 0],
   ],
+  rPanel: [
+    [0.087, 0], [0.105, 0.11], [0.179, 0.11], [0.197, 0],
+    [0.369, 0], [0.458, 1], [0.542, 1], [0.631, 0],
+    [0.803, 0], [0.821, 0.11], [0.895, 0.11], [0.913, 0],
+  ],
+  agPanel: [
+    [0.102, 0], [0.116, 0.17], [0.184, 0.17], [0.198, 0],
+    [0.398, 0], [0.454, 0.83], [0.467, 0.83], [0.478, 1], [0.522, 1], [0.533, 0.83], [0.546, 0.83], [0.602, 0],
+    [0.802, 0], [0.816, 0.17], [0.884, 0.17], [0.898, 0],
+  ],
 };
 
 /**
- * The thickest sheet these ribs can be folded from. Inside a fold the sheet's own thickness takes from the flat beside
- * it, half the thickness times the tangent of half the angle; a flat between two folds of one way must be left some of
- * its length. The angles are taken at the full height, which the ribs of a sheet with a thickness never quite reach.
+ * The thickest sheet these ribs can be folded from. At a fold one side of the sheet gets shorter and the other longer,
+ * each by half the thickness times the tangent of half the angle. Between two folds of one way both take from the same
+ * side, between two opposite ones (a slope, or the shoulder of an Ag panel's rib) they even out; every piece must be
+ * left some of its length. The angles are taken at the full height, which the ribs of a sheet with a thickness never
+ * quite reach.
  */
-function ribThicknessLimit(type: "trapezoid" | "rib", pitch: number, height: number) {
+function ribThicknessLimit(type: RibType, pitch: number, height: number) {
   const corners = RIB_CORNERS[type];
-  const fold = (from: readonly [number, number], to: readonly [number, number]) => Math.tan(Math.atan2(Math.abs(to[1] - from[1]) * height, (to[0] - from[0]) * pitch) / 2);
+  const count = corners.length;
+  // The last corner's flat runs on to the first one of the next corrugation.
+  const across = corners.map(([x], i) => (corners[(i + 1) % count][0] + (i + 1 === count ? 1 : 0) - x) * pitch);
+  const angles = corners.map(([, z], i) => Math.atan2((corners[(i + 1) % count][1] - z) * height, across[i]));
+  const folds = angles.map((angle, i) => Math.tan((angle - angles[(i - 1 + count) % count]) / 2));
   let limit = Infinity;
-  for (let i = 0; i < corners.length; i += 1) {
-    const [x, z] = corners[i];
-    const next = corners[(i + 1) % corners.length];
-    // The last corner's flat runs on to the first one of the next corrugation.
-    const length = (next[0] + (i + 1 === corners.length ? 1 : 0) - x) * pitch;
-    if (z !== next[1]) continue;
-    const before = fold(corners[(i - 1 + corners.length) % corners.length], corners[i]);
-    const after = fold(next, corners[(i + 2) % corners.length]);
-    limit = Math.min(limit, (2 * length) / (before + after));
+  for (let i = 0; i < count; i += 1) {
+    const taken = Math.abs(folds[i] + folds[(i + 1) % count]);
+    if (taken > 1e-9) limit = Math.min(limit, (2 * across[i]) / taken);
   }
   return limit;
 }
@@ -169,7 +189,7 @@ function ribOutline({ type, width, height, thickness, count, builtPitch }: Corru
   const left = -width / 2;
   const line = [{ x: left, z: half }];
   for (let i = 0; i < count; i += 1) {
-    for (const [x, z] of RIB_CORNERS[type as "trapezoid" | "rib"]) line.push({ x: left + (i + x) * builtPitch, z: half + z * (height - thickness) });
+    for (const [x, z] of RIB_CORNERS[type as RibType]) line.push({ x: left + (i + x) * builtPitch, z: half + z * (height - thickness) });
   }
   line.push({ x: width / 2, z: half });
   const angles = line.slice(1).map((point, index) => Math.atan2(point.z - line[index].z, point.x - line[index].x));

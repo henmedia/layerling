@@ -48,7 +48,7 @@ describe("audit gp38-09, second look: the faster paths give what the slower ones
         sides: pick([undefined, 3, 4, 5, 7, 12, 64]), hole: random() < 0.3, polygonFlat: random() < 0.5, cornerFillet: pick([undefined, 0, 1.5]), radius: pick([undefined, 0, 1]), bevel: pick([undefined, 1, 4]),
         topRadius: pick([undefined, 0, 4]), baseRadius: pick([undefined, 9]), cylinderAngle: pick([undefined, undefined, 200]), drillPointAngle: pick([undefined, undefined, 118]), cornerRelief: pick([undefined, undefined, 2]),
         flareTop: pick([undefined, undefined, 2]), boxFrame: pick([undefined, undefined, true]), extrudeTwist: pick([undefined, undefined, undefined, 40]), taperTopScale: pick([undefined, undefined, undefined, 0.5]),
-        corrugatedType: pick(["wave", "trapezoid", "rib", "seam"]), profileBarType: pick(["i", "t", "u", "z", "l", "omega", "slotted", "insert"]), profileBarDouble: random() < 0.3, profileBarClearance: pick([undefined, 0, 0.4]), shapedSide: pick([undefined, 30]), shapedTop: pick([undefined, 0, 3]), shapedWall: pick([undefined, 2]),
+        corrugatedType: pick(["wave", "trapezoid", "rib", "rPanel", "agPanel", "seam"]), profileBarType: pick(["i", "t", "u", "z", "l", "omega", "slotted", "insert"]), profileBarDouble: random() < 0.3, profileBarClearance: pick([undefined, 0, 0.4]), shapedSide: pick([undefined, 30]), shapedTop: pick([undefined, 0, 3]), shapedWall: pick([undefined, 2]),
       } as Partial<WorkplaneShape>));
       const reach = (each: (visit: (x: number, y: number, z: number) => void) => void) => {
         const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];

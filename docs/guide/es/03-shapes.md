@@ -575,15 +575,16 @@ Cada perfil es un cuerpo exacto: puedes redondear y achaflanar sus aristas, y la
 
 ## Chapa ondulada
 
-{{ui:shape.corrugatedSheet}}, en {{ui:library.section.architecture}}, sirve para tejados y paredes de casas, naves y cobertizos en miniatura. {{ui:prop.corrugatedType}} elige la sección: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} o {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}}, en {{ui:library.section.architecture}}, sirve para tejados y paredes de casas, naves y cobertizos en miniatura. {{ui:prop.corrugatedType}} elige la sección: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} o {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} y {{ui:prop.height}} son las medidas exteriores de la sección, {{ui:prop.length}} va a lo largo de las ondas. {{ui:prop.corrugatedThickness}} es el grosor de la propia chapa.
 - {{ui:prop.corrugatedPitch}} es la distancia de una cresta a la siguiente. A lo ancho siempre cabe un número entero, así que la chapa se construye con el paso más cercano que encaja; la línea debajo del ajuste lo muestra. Los dos bordes terminan planos: pon dos chapas una al lado de la otra y el dibujo continúa.
+- {{ui:corrugated.rPanel}} y {{ui:corrugated.agPanel}} son las dos chapas que revisten la mayoría de los edificios metálicos de Norteamérica. Cada una empieza con las proporciones de la real: un paso de 9,6 veces la altura en el panel R (12 por 1 1/4 pulgadas) y de 12 veces en el panel Ag (9 por 3/4 de pulgada). Haz la chapa de un número entero de pasos de ancho y salen exactas.
 - Las ondas pequeñas se imprimen con la chapa tumbada. Pon de pie, sobre su extremo, una chapa de ondas grandes; si no, las crestas necesitan soportes.
 
 La chapa es un cuerpo exacto: puedes cortarle agujeros y redondear sus aristas, y la exportación STEP la escribe como tal.
 
-![Las cuatro chapas una al lado de la otra: ondulada, trapezoidal, nervada y de junta alzada.](shot:corrugated-sheet)
+![Las seis chapas una al lado de la otra: ondulada, trapezoidal, nervada, panel R, panel Ag y de junta alzada.](shot:corrugated-sheet)
 
 ## Cilindro moldeable
 

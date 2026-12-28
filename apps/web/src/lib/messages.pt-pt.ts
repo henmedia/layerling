@@ -4454,6 +4454,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Ondulada",
   "corrugated.trapezoid": "Trapezoidal",
   "corrugated.rib": "Nervurada",
+  "corrugated.rPanel": "Painel R",
+  "corrugated.agPanel": "Painel Ag",
   "corrugated.seam": "Junta agrafada",
   "corrugated.pitchHint": "De uma crista à seguinte. Na largura cabe sempre um número inteiro, por isso a chapa é construída com o passo mais próximo que encaixa. As duas margens terminam planas, e uma segunda chapa ao lado continua o padrão.",
   "corrugated.pitchNote": "{count} na largura, {pitch} cada",

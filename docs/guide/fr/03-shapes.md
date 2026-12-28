@@ -575,15 +575,16 @@ Chaque profilé est un corps exact : vous pouvez arrondir et chanfreiner ses ar�
 
 ## Tôle ondulée
 
-{{ui:shape.corrugatedSheet}} sous {{ui:library.section.architecture}} sert de toiture et de bardage pour des maisons, halles et hangars miniatures. {{ui:prop.corrugatedType}} choisit la section : {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} ou {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} sous {{ui:library.section.architecture}} sert de toiture et de bardage pour des maisons, halles et hangars miniatures. {{ui:prop.corrugatedType}} choisit la section : {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} ou {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} et {{ui:prop.height}} sont les dimensions extérieures de la section, {{ui:prop.length}} suit les ondulations. {{ui:prop.corrugatedThickness}} est l'épaisseur de la tôle elle-même.
 - {{ui:prop.corrugatedPitch}} est la distance d'une crête à la suivante. La largeur contient toujours un nombre entier d'ondes : la tôle est donc construite avec le pas le plus proche qui convient ; la ligne sous le réglage l'indique. Les deux bords finissent à plat : placez deux tôles côte à côte et le motif continue.
+- {{ui:corrugated.rPanel}} et {{ui:corrugated.agPanel}} sont les deux tôles qui habillent la plupart des bâtiments métalliques d'Amérique du Nord. Chacune part des proportions de la vraie : un pas de 9,6 fois la hauteur pour le panneau R (12 pour 1 1/4 pouce), de 12 fois pour le panneau Ag (9 pour 3/4 pouce). Donnez à la tôle une largeur d'un nombre entier de pas et elles sont exactes.
 - Les petites ondulations s'impriment à plat. Dressez sur son extrémité une tôle à grandes ondulations, sinon ses crêtes ont besoin de supports.
 
 La tôle est un corps exact : vous pouvez y découper des trous et arrondir ses arêtes, et l'export STEP l'écrit comme tel.
 
-![Les quatre tôles côte à côte : ondulée, trapézoïdale, nervurée et à joint debout.](shot:corrugated-sheet)
+![Les six tôles côte à côte : ondulée, trapézoïdale, nervurée, panneau R, panneau Ag et à joint debout.](shot:corrugated-sheet)
 
 ## Cylindre modelable
 

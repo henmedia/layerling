@@ -574,15 +574,16 @@ Jedes Profil ist ein exakter Körper: Du kannst seine Kanten verrunden und fasen
 
 ## Wellblech
 
-{{ui:shape.corrugatedSheet}} unter {{ui:library.section.architecture}} ist für Dächer und Wände von Modellhäusern, Hallen und Schuppen. Unter {{ui:prop.corrugatedType}} wählst du den Querschnitt: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} oder {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} unter {{ui:library.section.architecture}} ist für Dächer und Wände von Modellhäusern, Hallen und Schuppen. Unter {{ui:prop.corrugatedType}} wählst du den Querschnitt: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} oder {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} und {{ui:prop.height}} sind die Außenmaße des Querschnitts, {{ui:prop.length}} läuft entlang der Wellen. {{ui:prop.corrugatedThickness}} ist die Dicke des Blechs selbst.
 - {{ui:prop.corrugatedPitch}} ist der Abstand von einer Welle zur nächsten. Über die Breite passt immer eine ganze Zahl, deshalb wird das Blech mit dem nächstliegenden passenden Abstand gebaut; die Zeile unter der Einstellung zeigt ihn. Beide Ränder enden flach: Leg zwei Bleche nebeneinander, und das Muster läuft weiter.
+- {{ui:corrugated.rPanel}} und {{ui:corrugated.agPanel}} sind die beiden Bleche, mit denen die meisten Blechhallen in Nordamerika verkleidet sind. Beide beginnen mit den Verhältnissen des echten Blechs: Der Abstand ist beim R-Panel das 9,6-Fache der Höhe (12 zu 1 1/4 Zoll), beim Ag-Panel das 12-Fache (9 zu 3/4 Zoll). Mach das Blech eine ganze Zahl von Abständen breit, dann stimmen sie genau.
 - Kleine Wellen lassen sich liegend drucken. Stell ein Blech mit großen Wellen auf die Stirnseite, sonst brauchen die Wellen Stützen.
 
 Das Blech ist ein exakter Körper: Du kannst Löcher hineinschneiden und seine Kanten verrunden, und der STEP-Export schreibt es als solchen.
 
-![Die vier Wellbleche nebeneinander: Welle, Trapezblech, Rippenblech und Stehfalz.](shot:corrugated-sheet)
+![Die sechs Wellbleche nebeneinander: Welle, Trapezblech, Rippenblech, R-Panel, Ag-Panel und Stehfalz.](shot:corrugated-sheet)
 
 ## Formbarer Zylinder
 

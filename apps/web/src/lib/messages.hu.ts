@@ -4460,6 +4460,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Hullám",
   "corrugated.trapezoid": "Trapézlemez",
   "corrugated.rib": "Bordás",
+  "corrugated.rPanel": "R panel",
+  "corrugated.agPanel": "Ag panel",
   "corrugated.seam": "Állókorcos",
   "corrugated.pitchHint": "Egyik hullámhegytől a következőig. A szélességbe mindig egész szám fér, ezért a lemez a legközelebbi illeszkedő hullámközzel épül. Mindkét széle laposan végződik, és egy mellé tett második lemez folytatja a mintát.",
   "corrugated.pitchNote": "{count} a szélességben, egyenként {pitch}",

@@ -4457,6 +4457,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Ondulée",
   "corrugated.trapezoid": "Trapézoïdale",
   "corrugated.rib": "Nervurée",
+  "corrugated.rPanel": "Panneau R",
+  "corrugated.agPanel": "Panneau Ag",
   "corrugated.seam": "Joint debout",
   "corrugated.pitchHint": "D'une crête à la suivante. La largeur contient toujours un nombre entier d'ondes : la tôle est donc construite avec le pas le plus proche qui convient. Les deux bords finissent à plat, et une deuxième tôle posée à côté continue le motif.",
   "corrugated.pitchNote": "{count} sur la largeur, {pitch} chacune",
