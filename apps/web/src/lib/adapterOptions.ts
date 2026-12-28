@@ -22,6 +22,11 @@ export type AdapterOptions = {
   wall: number;
   /** 0: straight walls; 100: curves that leave both ends square to them. */
   smooth: number;
+  /**
+   * The outline is carried along one curve, square to it all the way, so a bend is as thick as the ends (Discussion #3057).
+   * The way is a curve then whatever `smooth` is; `smooth` still sets how the one outline turns into the other.
+   */
+  keepSize: boolean;
   /** How far inside each body the adapter begins and ends, mm: past a rounded or curved end, or to join the two well. */
   reach: number;
   /** The side of the first and the second body the adapter goes to. */
@@ -29,7 +34,7 @@ export type AdapterOptions = {
   sideB: AdapterSideChoice;
 };
 
-export const ADAPTER_DEFAULTS: AdapterOptions = { inside: "solid", wall: 2, smooth: 0, reach: 0, sideA: "auto", sideB: "auto" };
+export const ADAPTER_DEFAULTS: AdapterOptions = { inside: "solid", wall: 2, smooth: 0, keepSize: false, reach: 0, sideA: "auto", sideB: "auto" };
 export const ADAPTER_LIMITS = { wall: { min: 0.4, max: 50 }, smooth: { min: 0, max: 100 }, reach: { min: 0, max: 50 } } as const;
 
 /** Brings settings into range: from the panel, kept in the browser or given by an AI assistant. */
@@ -45,6 +50,7 @@ export function normalizeAdapterOptions(value: unknown): AdapterOptions {
     inside: ADAPTER_INSIDES.includes(raw.inside as AdapterInside) ? raw.inside as AdapterInside : ADAPTER_DEFAULTS.inside,
     wall: clamped("wall"),
     smooth: clamped("smooth"),
+    keepSize: raw.keepSize === true,
     reach: clamped("reach"),
     sideA: side(raw.sideA),
     sideB: side(raw.sideB),
@@ -57,6 +63,7 @@ export function adapterOptionsRefusal(params: Record<string, unknown>): string |
   for (const key of ["sideA", "sideB"] as const) {
     if (params[key] !== undefined && params[key] !== "auto" && !ADAPTER_SIDES.includes(params[key] as AdapterSide)) return `${key} must be auto or one of ${ADAPTER_SIDES.join(", ")}`;
   }
+  if (params.keepSize !== undefined && typeof params.keepSize !== "boolean") return "keepSize must be true or false";
   for (const key of ["wall", "smooth", "reach"] as const) {
     const { min, max } = ADAPTER_LIMITS[key];
     const given = params[key];

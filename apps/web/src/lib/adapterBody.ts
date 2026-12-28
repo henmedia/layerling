@@ -23,9 +23,13 @@ import type { WorkplaneShape } from "@/types/layerling";
  * outline there is read from the body itself, whatever it is made of. Every point of the one outline is paired with a point
  * of the other, by the angle round the middle where both outlines can be seen whole from it, and by the way along the
  * outline where not. The walls run from point to point: straight, or on curves that leave both ends square to them.
+ *
+ * Walls from point to point come closer together wherever the way runs at a slant to the ends, so a bent tube gets thinner
+ * on its way. With "Keep diameter" (Discussion #3057) the outline is carried along one curve from middle to middle instead
+ * and always stands square to it: a tube between two tubes of one size has that size all the way.
  */
 
-export type AdapterErrorCode = "needsTwo" | "notClosed" | "noRoom" | "notFlat" | "reachTooDeep" | "wallTooThick" | "folds" | "passage" | "kernel";
+export type AdapterErrorCode = "needsTwo" | "notClosed" | "noRoom" | "notFlat" | "reachTooDeep" | "wallTooThick" | "folds" | "tooTight" | "passage" | "kernel";
 export type AdapterResult =
   | {
     adapter: WorkplaneShape;
@@ -324,6 +328,14 @@ function warp(a0: THREE.Vector3, a1: THREE.Vector3, b0: THREE.Vector3, b1: THREE
   return size < 1e-9 ? 0 : Math.abs(a0.clone().sub(b0).dot(across)) / size;
 }
 
+/** How strongly a smooth curve leaves both its ends, for the way between them and how the second end faces the first. */
+function pullAlong(way: THREE.Vector3, normalA: THREE.Vector3, facing: number) {
+  const angle = Math.acos(Math.min(1, Math.max(-1, facing)));
+  const bend = angle > 1e-4 ? 2 * Math.tan(angle / 4) / Math.sin(angle / 2) : 1;
+  const straight = Math.max(0, facing);
+  return bend * (way.length() * (1 - straight) + Math.max(0, way.dot(normalA)) * straight);
+}
+
 type Rail = [THREE.Vector3, THREE.Vector3];
 
 /**
@@ -366,14 +378,11 @@ export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vect
 
   // Curves for the smooth part. Between ends that face one another each point moves sideways on an S-curve and evenly along
   // the way; round a bend the curve is as strong as a circle's arc would ask for.
-  const angle = Math.acos(Math.min(1, Math.max(-1, facing)));
-  const bend = angle > 1e-4 ? 2 * Math.tan(angle / 4) / Math.sin(angle / 2) : 1;
-  const straight = Math.max(0, facing);
   let farthest = 0;
   const pulls = fine.map(([a, b]) => {
     const way = b.clone().sub(a);
     farthest = Math.max(farthest, way.length());
-    return bend * (way.length() * (1 - straight) + Math.max(0, way.dot(normalA)) * straight);
+    return pullAlong(way, normalA, facing);
   });
   const steps = smooth > 0 ? Math.min(64, Math.max(12, Math.ceil(Math.sqrt(farthest * smooth * 6)))) : 1;
   const rings: THREE.Vector3[][] = [];
@@ -392,8 +401,12 @@ export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vect
   }
   if (past > 0) rings.push(fine.map(([, b]) => b.clone().addScaledVector(travelB, past)));
   checkRings(runtime, rings);
+  return solidFromRings(runtime, rings, flatten(rings[0], middleA, axesA.u, axesA.v), flatten(rings[rings.length - 1], middleB, uB, vB));
+}
 
-  const count = fine.length;
+/** Rings of points, each paired with the next, as one closed body; the first and the last also as they lie in their planes. */
+function solidFromRings(runtime: ManifoldToplevel, rings: readonly THREE.Vector3[][], firstCap: Vec2[], lastCap: Vec2[]): ManifoldSolid {
+  const count = rings[0].length;
   const vertices = new Float32Array(rings.length * count * 3);
   rings.forEach((ring, r) => ring.forEach((point, i) => vertices.set([point.x, point.y, point.z], (r * count + i) * 3)));
   const triangles: number[] = [];
@@ -407,8 +420,8 @@ export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vect
     }
   }
   const last = (rings.length - 1) * count;
-  for (const [a, b, c] of runtime.triangulate([flatten(rings[0], middleA, axesA.u, axesA.v)], 1e-5)) triangles.push(a, c, b);
-  for (const [a, b, c] of runtime.triangulate([flatten(rings[rings.length - 1], middleB, uB, vB)], 1e-5)) triangles.push(last + a, last + b, last + c);
+  for (const [a, b, c] of runtime.triangulate([firstCap], 1e-5)) triangles.push(a, c, b);
+  for (const [a, b, c] of runtime.triangulate([lastCap], 1e-5)) triangles.push(last + a, last + b, last + c);
   const mesh = new runtime.Mesh({ numProp: 3, vertProperties: vertices, triVerts: new Uint32Array(triangles) });
   const solid = new runtime.Manifold(mesh);
   if (solid.status() !== "NoError" || !(solid.volume() > 1e-6)) {
@@ -416,6 +429,201 @@ export function loftBetween(runtime: ManifoldToplevel, from: readonly THREE.Vect
     throw new AdapterError("folds");
   }
   return solid;
+}
+
+/** One place on the way of an adapter that keeps its size: the plane its outline lies in there, square to the way. */
+type Station = { middle: THREE.Vector3; u: THREE.Vector3; v: THREE.Vector3; /** The part of the way behind it, 0 to 1. */ share: number };
+
+/** How strongly the way leaves its two ends: 1 is the curve of the smooth walls, more goes on straighter for longer. */
+type Strengths = readonly [number, number];
+const WAY_STRENGTHS = [0.5, 0.75, 1, 1.5, 2, 3];
+/** How much wider than the outline a bend has to be, so that its inner side is not pressed to a point. */
+const BEND_ROOM = 1.1;
+/** The parts an adapter that keeps its size is checked in for running through itself further on. */
+const WAY_PARTS = 8;
+
+/** The curve from the middle of one end to the middle of the other that leaves both square, and where it heads. */
+function curveBetween(a: End, b: End, [strengthA, strengthB]: Strengths) {
+  const travelB = b.normal.clone().negate();
+  const way = b.middle.clone().sub(a.middle);
+  const pull = pullAlong(way, a.normal, a.normal.dot(travelB));
+  const [pullA, pullB] = [strengthA * pull, strengthB * pull];
+  return {
+    travelB,
+    place: (at: number) => a.middle.clone()
+      .addScaledVector(way, 3 * at ** 2 - 2 * at ** 3)
+      .addScaledVector(a.normal, (at ** 3 - 2 * at ** 2 + at) * pullA)
+      .addScaledVector(travelB, (at ** 3 - at ** 2) * pullB),
+    heading: (at: number) => way.clone().multiplyScalar(6 * at - 6 * at ** 2)
+      .addScaledVector(a.normal, (3 * at ** 2 - 4 * at + 1) * pullA)
+      .addScaledVector(travelB, (3 * at ** 2 - 2 * at) * pullB),
+  };
+}
+
+/** How long a way is and the radius of its sharpest bend. */
+function measureWay(a: End, b: End, strengths: Strengths) {
+  const { place, heading } = curveBetween(a, b, strengths);
+  const samples = 96;
+  let [length, radius] = [0, Infinity];
+  let [middle, ahead] = [place(0), heading(0)];
+  for (let i = 1; i <= samples; i += 1) {
+    const [next, then] = [place(i / samples), heading(i / samples)];
+    const step = next.distanceTo(middle);
+    const turn = ahead.angleTo(then);
+    length += step;
+    if (turn > 1e-9) radius = Math.min(radius, step / turn);
+    [middle, ahead] = [next, then];
+  }
+  return { strengths, length, radius };
+}
+
+/**
+ * The ways worth trying, the best first: the curve of the smooth walls where it bends widely enough for the outline, or
+ * the shortest that does. Where none does, the ones that bend most widely: a flat duct may still go round one of them.
+ */
+function waysToTry(a: End, b: End): Strengths[] {
+  const reachOf = (end: End) => Math.max(...end.outline.map((point) => point.distanceTo(end.middle)));
+  const needed = Math.max(reachOf(a), reachOf(b)) * BEND_ROOM;
+  const usual = measureWay(a, b, [1, 1]);
+  if (usual.radius >= needed) return [usual.strengths];
+  const all = WAY_STRENGTHS.flatMap((first) => WAY_STRENGTHS.map((second) => measureWay(a, b, [first, second])));
+  const wide = all.filter(({ radius }) => radius >= needed).sort((p, q) => p.length - q.length);
+  const rest = all.filter(({ radius }) => radius < needed).sort((p, q) => q.radius - p.radius);
+  return [...wide.slice(0, 2), usual, ...rest.slice(0, 2)].map(({ strengths }) => strengths);
+}
+
+/**
+ * The stations of the way from end to end. The outline's directions are carried along without turning about the way.
+ * Where that leaves two outlines askew that would lie alike by the shortest turn between the ends (two square ducts round a bend that also goes sideways), the difference is spread over the whole way.
+ */
+function wayBetween(runtime: ManifoldToplevel, a: End, b: End, strengths: Strengths, steps: number): Station[] {
+  const { travelB, place, heading } = curveBetween(a, b, strengths);
+  let { u, v } = planeAxes(a.normal);
+  const first = { u, v };
+  let ahead = a.normal;
+  let length = 0;
+  let last = a.middle;
+  const stations: Station[] = [{ middle: a.middle.clone(), u, v, share: 0 }];
+  // Finer than the rings, so that the length and the carried directions do not depend on their number.
+  const between = Math.max(1, Math.ceil(256 / steps));
+  for (let i = 1; i <= steps * between; i += 1) {
+    const at = i / (steps * between);
+    const next = i === steps * between ? travelB : heading(at);
+    if (!(next.length() > 1e-9)) throw new AdapterError("tooTight");
+    const turn = new THREE.Quaternion().setFromUnitVectors(ahead, next.clone().normalize());
+    u = u.clone().applyQuaternion(turn);
+    v = v.clone().applyQuaternion(turn);
+    ahead = next.clone().normalize();
+    const middle = place(at);
+    length += middle.distanceTo(last);
+    last = middle;
+    if (i % between === 0) stations.push({ middle, u, v, share: length });
+  }
+  for (const station of stations) station.share /= length;
+
+  const shortest = first.u.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a.normal, travelB));
+  const twist = Math.atan2(shortest.dot(v), shortest.dot(u));
+  if (Math.abs(twist) > 1e-6 && a.normal.dot(travelB) > -0.9999) {
+    const start = flatten(a.outline, a.middle, first.u, first.v);
+    const carried = flatten(b.outline, b.middle, u, v);
+    const [cos, sin] = [Math.cos(twist), Math.sin(twist)];
+    const turned = carried.map(([x, y]): Vec2 => [x * cos + y * sin, y * cos - x * sin]);
+    if (sharedArea(runtime, start, turned) > sharedArea(runtime, start, carried) * 1.01) {
+      for (const station of stations) {
+        const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().crossVectors(station.u, station.v).normalize(), twist * station.share);
+        station.u = station.u.clone().applyQuaternion(turn);
+        station.v = station.v.clone().applyQuaternion(turn);
+      }
+    }
+  }
+  return stations;
+}
+
+function sharedArea(runtime: ManifoldToplevel, a: Vec2[], b: Vec2[]) {
+  const free: Array<{ delete?: () => void }> = [];
+  try {
+    for (const loop of [a, b]) free.push(new runtime.CrossSection([loop], "NonZero"));
+    const shared = (free[0] as InstanceType<ManifoldToplevel["CrossSection"]>).intersect(free[1] as InstanceType<ManifoldToplevel["CrossSection"]>);
+    free.push(shared);
+    return shared.area();
+  } finally {
+    free.forEach(freeManifold);
+  }
+}
+
+/** The body between two outlines carried along a way. Its size goes from the one to the other by the length of the way. */
+function carryAlong(runtime: ManifoldToplevel, from: readonly THREE.Vector3[], to: readonly THREE.Vector3[], stations: readonly Station[], smooth: number, past: number, check: boolean): ManifoldSolid {
+  const [start, end] = [stations[0], stations[stations.length - 1]];
+  // Paired round their own middles, and placed by where they lie to the way: an opening may sit off the middle of its end.
+  const placed = (points: readonly THREE.Vector3[], { middle, u, v }: Station) => {
+    const loop = flatten(points, middle, u, v);
+    if (signedArea(loop) < 0) loop.reverse();
+    const own = centroid(loop);
+    return { own, loop: loop.map(([x, y]): Vec2 => [x - own[0], y - own[1]]) };
+  };
+  const [a, b] = [placed(from, start), placed(to, end)];
+  const pairs = pairOutlines(a.loop, b.loop).map(([p, q]): [Vec2, Vec2] => [[p[0] + a.own[0], p[1] + a.own[1]], [q[0] + b.own[0], q[1] + b.own[1]]]);
+  const mix = (p: Vec2, q: Vec2, part: number): Vec2 => [p[0] + (q[0] - p[0]) * part, p[1] + (q[1] - p[1]) * part];
+  // Strips as narrow as for the walls from point to point, measured with the way laid out straight.
+  const fine: Array<[Vec2, Vec2]> = [];
+  const length = stations.reduce((sum, station, i) => (i ? sum + station.middle.distanceTo(stations[i - 1].middle) : 0), 0);
+  pairs.forEach(([p0, q0], index) => {
+    const [p1, q1] = pairs[(index + 1) % pairs.length];
+    const bent = warp(new THREE.Vector3(...p0, 0), new THREE.Vector3(...p1, 0), new THREE.Vector3(...q0, length), new THREE.Vector3(...q1, length));
+    const strips = Math.min(64, Math.max(1, Math.ceil(bent / 0.05)));
+    for (let i = 0; i < strips; i += 1) fine.push([mix(p0, p1, i / strips), mix(q0, q1, i / strips)]);
+  });
+  if (fine.length < 3) throw new AdapterError("kernel");
+
+  const flat = stations.map(({ share }) => {
+    const part = share + (share * share * (3 - 2 * share) - share) * smooth;
+    return fine.map(([p, q]) => mix(p, q, part));
+  });
+  const rings = flat.map((loop, i) => loop.map(([x, y]) => stations[i].middle.clone().addScaledVector(stations[i].u, x).addScaledVector(stations[i].v, y)));
+  const [firstCap, lastCap] = [flat[0], flat[flat.length - 1]];
+  const beyond = (station: Station, by: number) => new THREE.Vector3().crossVectors(station.u, station.v).multiplyScalar(by);
+  const all = past > 0
+    ? [rings[0].map((point) => point.clone().add(beyond(start, -past))), ...rings, rings[rings.length - 1].map((point) => point.clone().add(beyond(end, past)))]
+    : rings;
+  checkRings(runtime, all);
+  if (check && rings.length > WAY_PARTS) checkParts(runtime, rings, flat);
+  return solidFromRings(runtime, all, firstCap, lastCap);
+}
+
+/** Refuses a body that runs through itself further along the way, which each ring and the next do not show. */
+function checkParts(runtime: ManifoldToplevel, rings: readonly THREE.Vector3[][], flat: readonly Vec2[][]) {
+  const parts: ManifoldSolid[] = [];
+  try {
+    const ends = Array.from({ length: WAY_PARTS + 1 }, (_, i) => Math.round((i * (rings.length - 1)) / WAY_PARTS));
+    for (let i = 0; i < WAY_PARTS; i += 1) parts.push(solidFromRings(runtime, rings.slice(ends[i], ends[i + 1] + 1), flat[ends[i]], flat[ends[i + 1]]));
+    for (let i = 0; i < parts.length; i += 1) {
+      for (let j = i + 2; j < parts.length; j += 1) {
+        const shared = parts[i].intersect(parts[j]);
+        const volume = shared.volume();
+        freeManifold(shared);
+        if (volume > 0.01) throw new AdapterError("folds");
+      }
+    }
+  } finally {
+    parts.forEach(freeManifold);
+  }
+}
+
+/** The way of an adapter that keeps its size, and its body, on the first way on which it does not fold. */
+function keptSizeBetween(runtime: ManifoldToplevel, a: End, b: End, smooth: number) {
+  const way = b.middle.clone().sub(a.middle);
+  const aside = way.clone().addScaledVector(a.normal, -way.dot(a.normal)).length();
+  const inLine = aside < 1e-3 && -a.normal.dot(b.normal) > 1 - 1e-9;
+  const steps = inLine && smooth <= 0 ? 1 : Math.min(96, Math.max(24, Math.ceil(Math.sqrt(way.length() * 12))));
+  for (const strengths of inLine ? [[1, 1] as const] : waysToTry(a, b)) {
+    try {
+      const stations = wayBetween(runtime, a, b, strengths, steps);
+      return { stations, body: carryAlong(runtime, a.outline, b.outline, stations, smooth, 0, !inLine) };
+    } catch (error) {
+      if (!(error instanceof AdapterError && (error.code === "folds" || error.code === "tooTight"))) throw error;
+    }
+  }
+  throw new AdapterError("tooTight");
 }
 
 /**
@@ -484,6 +692,7 @@ export function adapterErrorMessage(code: AdapterErrorCode, body = "", detail = 
     case "reachTooDeep": return t("adapter.error.reachTooDeep", { name: body });
     case "wallTooThick": return t("adapter.error.wallTooThick", { name: body });
     case "folds": return t("adapter.error.folds");
+    case "tooTight": return t("adapter.error.tooTight", { option: t("adapter.keepSize") });
     case "passage": return t("adapter.error.passage");
     case "kernel": return detail && isProgramLoadErrorMessage(detail) ? localizedErrorDetail(detail) : detail ? t("adapter.error.kernelDetail", { message: localizedErrorDetail(detail) }) : t("adapter.error.kernel");
   }
@@ -523,13 +732,18 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
     if (way.length() < MIN_ROOM || (facing > 0.9 && way.dot(a.normal) < MIN_ROOM)) throw new AdapterError("noRoom");
     // Straight walls cannot turn further than a right angle: such an adapter is always bent.
     const smooth = facing < -0.01 ? 1 : options.smooth / 100;
-    let body = loftBetween(runtime, a.outline, b.outline, a.normal, b.normal, smooth, 0);
+    const kept = options.keepSize ? keptSizeBetween(runtime, a, b, options.smooth / 100) : null;
+    let body = kept?.body ?? loftBetween(runtime, a.outline, b.outline, a.normal, b.normal, smooth, 0);
     created.push(body);
     if (options.inside !== "solid") {
       const [inA, inB] = [passageOutline(runtime, a, options, displayShapeName(bodies[0])), passageOutline(runtime, b, options, displayShapeName(bodies[1]))];
-      const passage = loftBetween(runtime, inA, inB, a.normal, b.normal, smooth, 0);
+      // One way for the walls and the passage, so the wall is as thick in the bend as at the ends.
+      const through = (past: number) => kept
+        ? carryAlong(runtime, inA, inB, kept.stations, options.smooth / 100, past, false)
+        : loftBetween(runtime, inA, inB, a.normal, b.normal, smooth, past);
+      const passage = through(0);
       created.push(passage);
-      const cutter = loftBetween(runtime, inA, inB, a.normal, b.normal, smooth, PASSAGE_PAST);
+      const cutter = through(PASSAGE_PAST);
       created.push(cutter);
       const outerVolume = body.volume();
       body = body.subtract(cutter);

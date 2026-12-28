@@ -6,8 +6,9 @@ import { ADAPTER_DEFAULTS, ADAPTER_INSIDES, ADAPTER_LIMITS, ADAPTER_SIDES, adapt
 describe("Adapter: settings and the pairing of two outlines", () => {
   it("brings settings into range", () => {
     expect(normalizeAdapterOptions(null)).toEqual(ADAPTER_DEFAULTS);
-    expect(normalizeAdapterOptions({ inside: "x", wall: -1, smooth: 400, reach: Number.NaN, sideA: "up", sideB: "left" }))
-      .toEqual({ inside: "solid", wall: 0.4, smooth: 100, reach: 0, sideA: "auto", sideB: "left" });
+    expect(normalizeAdapterOptions({ inside: "x", wall: -1, smooth: 400, reach: Number.NaN, keepSize: "yes", sideA: "up", sideB: "left" }))
+      .toEqual({ inside: "solid", wall: 0.4, smooth: 100, keepSize: false, reach: 0, sideA: "auto", sideB: "left" });
+    expect(normalizeAdapterOptions({ keepSize: true }).keepSize).toBe(true);
     expect(normalizeAdapterOptions({ wall: 50, reach: 50 })).toMatchObject({ wall: 50, reach: 50 });
   });
 
@@ -19,14 +20,17 @@ describe("Adapter: settings and the pairing of two outlines", () => {
       expect(adapterOptionsRefusal({ [key]: max })).toBeNull();
       for (const wrong of [min - 0.01, max + 0.01, Number.NaN, "2", null]) expect(adapterOptionsRefusal({ [key]: wrong })).toContain(key);
     }
+    for (const keepSize of [true, false]) expect(adapterOptionsRefusal({ keepSize })).toBeNull();
+    for (const keepSize of ["true", 1, null]) expect(adapterOptionsRefusal({ keepSize })).toContain("keepSize");
     expect(adapterOptionsRefusal({ inside: "hollow" })).toContain("inside");
     expect(adapterOptionsRefusal({ sideA: "auto", sideB: "back" })).toBeNull();
     expect(adapterOptionsRefusal({ sideB: "up" })).toContain("sideB");
   });
 
   it("tells an assistant the same settings and limits", () => {
-    const properties = tools.find((tool: { name: string }) => tool.name === "layerling_make_adapter")!.inputSchema.properties as Record<string, { enum?: string[]; minimum?: number; maximum?: number }>;
+    const properties = tools.find((tool: { name: string }) => tool.name === "layerling_make_adapter")!.inputSchema.properties as Record<string, { type?: string; enum?: string[]; minimum?: number; maximum?: number }>;
     expect(properties.inside.enum).toEqual(ADAPTER_INSIDES);
+    expect(properties.keepSize.type).toBe("boolean");
     for (const side of ["sideA", "sideB"]) expect(properties[side].enum).toEqual(["auto", ...ADAPTER_SIDES]);
     for (const key of ["wall", "smooth", "reach"] as const) expect(properties[key]).toMatchObject({ minimum: ADAPTER_LIMITS[key].min, maximum: ADAPTER_LIMITS[key].max });
   });
