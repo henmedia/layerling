@@ -70,7 +70,7 @@ describe("audit gp5-06: editor core", () => {
     const saveBlock = editorSource.slice(saveStart, editorSource.indexOf("const saveOnHidden =", saveStart));
     expect(saveBlock).toContain("flushLiveKeyRunRef.current();");
     expect(saveBlock).toContain("interactionHistoryFlushRef.current();");
-    expect(saveBlock.indexOf("flushLiveKeyRunRef.current();")).toBeLessThan(saveBlock.indexOf("emitProjectShapes("));
-    expect(saveBlock.indexOf("interactionHistoryFlushRef.current();")).toBeLessThan(saveBlock.indexOf("emitProjectShapes("));
+    expect(saveBlock.indexOf("flushLiveKeyRunRef.current();")).toBeLessThan(saveBlock.indexOf("handOnWaitingShapes();"));
+    expect(saveBlock.indexOf("interactionHistoryFlushRef.current();")).toBeLessThan(saveBlock.indexOf("handOnWaitingShapes();"));
   });
 });
