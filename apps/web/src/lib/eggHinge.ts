@@ -9,7 +9,8 @@ import type { EggRound } from "@/lib/eggCrack";
  * the plate. They are cut flat there where their round side leans 45 degrees, so nothing of them needs supports.
  *
  * With the axis half way up the neck, a neck this short also swings out of its socket: at the far side it moves out by
- * the square of half its length over twice the distance to the axis, which is less than the gap; at the hinge it moves in.
+ * the square of half its length over twice the distance to the axis, and the gap is never less (eggHingeLeastGap); at the
+ * hinge it moves in.
  *
  * Along the axis is `y`, across is `x` from the egg's own axis, and `z` counts from the seam, up in the closed egg.
  * No three.js here: canonicalizeShape reads it through eggPlan.ts.
@@ -73,6 +74,12 @@ export function eggHinge(radius: number): EggHinge {
     pin: whole,
     tab: { reach: radius + TAB.out, from: -tab, to: tab },
   };
+}
+
+/** The least gap the neck swings out of its socket with. `tip`: how far below the neck's end its chamfer starts. */
+export function eggHingeLeastGap(radius: number, tip: number) {
+  // The front of the neck is at least half the egg's radius from its axis.
+  return (AXIS - tip) ** 2 / (2 * (radius + ROOM + KNUCKLE + radius / 2));
 }
 
 /** A corner of a section across the axis. `inside`: it lies in the shell, as far from the egg's axis as that is there. */

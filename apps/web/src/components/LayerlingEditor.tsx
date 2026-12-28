@@ -3127,7 +3127,8 @@ const builtPartCounts: Array<{ shape: WorkplaneShape; count: number; fontState: 
 
 export function builtPartFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
-  return shape.kind === "pictureFrame" ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
+  // A hinged egg is six loose pieces until the kernel joins them to its halves (Discussion #3161).
+  return shape.kind === "pictureFrame" || (shape.kind === "egg" && shape.eggParts === "hinge") ? `${loadedManifoldRuntime() ? 1 : 0}` : "";
 }
 
 /** Stand-ins for "no edges", the same arrays at every render, so the workplane does not draw the edge lines again for nothing. */

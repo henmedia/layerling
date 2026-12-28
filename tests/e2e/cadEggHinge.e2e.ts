@@ -22,6 +22,7 @@ describe("the egg on a hinge", () => {
     ["the smallest", { eggWidth: 20, eggHeight: 30 }],
     ["the smallest, high widest point, thin", { eggWidth: 20, eggHeight: 30, eggWidest: 0.6, eggWall: 0.8, eggGap: 0.05, eggBead: 0.05 }],
     ["the smallest, low widest point, thick", { eggWidth: 20, eggHeight: 30, eggWidest: 0.3, eggWall: 10, eggGap: 0.6 }],
+    ["small, tightest gap", { eggWidth: 25, eggHeight: 35, eggGap: 0.05, eggBead: 0.05 }],
     ["large", { eggWidth: 150, eggHeight: 200, eggWall: 4 }],
     ["flat and wide", { eggWidth: 80, eggHeight: 30 }],
     ["tall and slim", { eggWidth: 30, eggHeight: 120 }],
@@ -74,6 +75,10 @@ describe("the egg on a hinge", () => {
     // Laid open and on the way there nothing touches; only the ridge has to be pulled out of its groove first.
     for (const volume of met.slice(1)) expect(volume).toBeLessThan(1e-3);
     const { bead } = plan.joint!;
+    // Nor does the neck itself touch its socket while it comes out: what lies above the ridge stays clear all the way.
+    const above = cad.translate(cad.makeBox(4 * plan.radius, 4 * plan.radius, 20), -2 * plan.radius, -2 * plan.radius, bead!.at + bead!.half + 1e-3);
+    const neck = cad.common(lower, above);
+    for (const angle of [2, 3, 5, 7]) expect(cad.getVolume(cad.common(neck, swung((angle * Math.PI) / 180)))).toBeLessThan(1e-3);
     const front = 2 * plan.radius + hinge.x - plan.radius;
     expect(Math.max(...[1, 1.5, 2].map((share) => shared((share * bead!.half) / front)))).toBeGreaterThan(1e-3);
   });

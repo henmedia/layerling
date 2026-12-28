@@ -32,7 +32,7 @@ import {
   eggCrackPlan, eggShellReaches, normalizeEggCrackAt, normalizeEggCrackDepth, normalizeEggCrackWidth, normalizeEggTeeth, normalizeEggToothHeight,
   type EggCrack, type EggCrackFields, type EggRound,
 } from "@/lib/eggCrack";
-import { EGG_HINGE_NECK, EGG_HINGE_REACH, EGG_TAB_REACH, eggHinge, type EggHinge } from "@/lib/eggHinge";
+import { eggHingeLeastGap, EGG_HINGE_NECK, EGG_HINGE_REACH, EGG_TAB_REACH, eggHinge, type EggHinge } from "@/lib/eggHinge";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type EggParts = "whole" | "crack" | "broken" | "screw" | "slip" | "click" | "hinge";
@@ -344,7 +344,8 @@ export type EggJoint = {
   /** The socket's depth from the seam. */
   socket: number;
   gap: number;
-  /** The widest gap this joint takes. */
+  /** The least and the widest gap this joint takes. */
+  gapFloor: number;
   gapLimit: number;
   /** The radius of the opening at the seam, inside the flat ring. */
   mouth: number;
@@ -433,7 +434,8 @@ export function eggPlan(fields: EggFields): EggPlan {
   // The neck's straight piece above the shoulder holds a turn and a half of the thread at least.
   const pitchAt = (shoulder: number) => clamp((neck - shoulder) / 1.5, 1, MAX_EGG_PITCH);
   const askedPitch = normalizeEggPitch(fields.eggPitch);
-  const askedGap = normalizeEggGap(fields.eggGap);
+  const gapFloor = parts === "hinge" ? Math.max(MIN_EGG_GAP, eggHingeLeastGap(radius, PLAIN_TIP)) : MIN_EGG_GAP;
+  const askedGap = Math.max(gapFloor, normalizeEggGap(fields.eggGap));
   const depthOf = (pitch: number) => (parts === "screw" ? Math.min(MAX_THREAD_DEPTH, THREAD_DEPTH_SHARE * pitch) : 0);
   // A bead needs its height and the gap twice over on the straight piece, so a very short neck takes only a small gap.
   const beadGap = Math.max(MIN_EGG_GAP, ((neck - longest - PLAIN_TIP) / 2 - bite - 0.15) / 2);
@@ -459,7 +461,7 @@ export function eggPlan(fields: EggFields): EggPlan {
   const tip = parts === "screw" ? (depth + EGG_TIP_INSET) / EGG_CONE_SLOPE : PLAIN_TIP;
   const straight = neck - tip - shoulder;
   plan.joint = {
-    kind: parts, neck, socket, gap, gapLimit, mouth, outer, depth, pitch, pitchLimit, bore, tip,
+    kind: parts, neck, socket, gap, gapFloor, gapLimit, mouth, outer, depth, pitch, pitchLimit, bore, tip,
     bead: clicks(parts) ? { size: beadSize, at: shoulder + straight / 2, half: Math.min(beadSize + 0.3, straight / 2 - gap - 0.05) } : null,
     bite: clicks(parts) ? bite : 0,
     biteLimit: clicks(parts) ? biteLimit : 0,

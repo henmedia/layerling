@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
+import { EGG_HINGE_NECK } from "@/lib/eggHinge";
 import { eggHasHalves, isParametricEgg } from "@/lib/eggPlan";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { HALVES_HOLLOW_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
@@ -98,7 +99,9 @@ export function hasRoomForWalls(shape: WorkplaneShape, least: number, openings: 
 
 /** The refusal for a body whose own walls leave no room for a hollowing inward; null where it is to be tried. */
 export function hollowedAlreadyRefusal(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): string | null {
-  if (isParametricEgg(shape) && eggHasHalves(shape)) return hasRoomForWalls(shape, wall + LEAST_ROOM_IN_EGG, openings) ? null : HALVES_HOLLOW_MESSAGE;
+  // A hinge's knuckles are thick enough for a bubble at their root, which nobody means: the shells are asked without them.
+  const shells: WorkplaneShape = shape.eggParts === "hinge" ? { ...shape, eggParts: "click", eggNeck: EGG_HINGE_NECK } : shape;
+  if (isParametricEgg(shape) && eggHasHalves(shape)) return hasRoomForWalls(shells, wall + LEAST_ROOM_IN_EGG, openings) ? null : HALVES_HOLLOW_MESSAGE;
   if (shape.kind === "loft" && !shape.importedMesh && (shape.loftWall ?? 0) > 0) return hasRoomForWalls(shape, wall * (1 - MESH_SHARE), openings) ? null : TOO_THICK_MESSAGE;
   return null;
 }

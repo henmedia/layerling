@@ -603,6 +603,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
     eggBead: shape.eggBead,
+    // The knuckles of a hinged egg are joined to its halves once the kernel is there (eggGeometry.ts).
+    eggKernel: shape.kind === "egg" && shape.eggParts === "hinge" ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1526,6 +1528,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
     eggBead: shape.eggBead,
+    // The knuckles of a hinged egg are joined to its halves once the kernel is there (eggGeometry.ts).
+    eggKernel: shape.kind === "egg" && shape.eggParts === "hinge" ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,

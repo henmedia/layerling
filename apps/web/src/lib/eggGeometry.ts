@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
 import { EGG_HINGE_INSET, eggCatchShare, eggHingeInner, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHingeSection } from "@/lib/eggHinge";
@@ -6,6 +7,7 @@ import {
   EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
+import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { capRing, ring, threadWall, wall, type Builder } from "@/lib/threadGeometry";
 
 /*
@@ -142,11 +144,58 @@ function hingePiece(builder: Builder, plan: EggPlan, section: EggHingeSection, f
 }
 
 /** Knuckles and tab of one half, in the closed egg's place. */
-function hingePieces(builder: Builder, plan: EggPlan, half: "lower" | "upper") {
+/** Knuckles and tab of one half, each a closed piece of its own. `ends` takes down where each piece's triangles end, the shell's first. */
+function hingePieces(builder: Builder, plan: EggPlan, half: "lower" | "upper", ends: number[]) {
+  ends.push(builder.indices.length);
   const hinge = plan.hinge!;
   const section = half === "lower" ? eggLowerKnuckle(hinge, plan.seam) : eggUpperKnuckle(hinge);
-  for (const knuckle of hinge.knuckles) if (knuckle.half === half) hingePiece(builder, plan, section, knuckle.from, knuckle.to, 1, half === "lower" ? hinge.tight : hinge.loose);
-  if (half === "upper") hingePiece(builder, plan, eggTab(hinge), hinge.tab.from, hinge.tab.to, -1, 0);
+  for (const knuckle of hinge.knuckles) if (knuckle.half === half) hingePiece(builder, plan, section, knuckle.from, knuckle.to, 1, half === "lower" ? hinge.tight : hinge.loose), ends.push(builder.indices.length);
+  if (half === "upper") hingePiece(builder, plan, eggTab(hinge), hinge.tab.from, hinge.tab.to, -1, 0), ends.push(builder.indices.length);
+}
+
+/**
+ * The halves of a hinged egg with their knuckles and tab joined on, nine numbers per triangle: two bodies, as "Separate
+ * parts", the export and the walls' check count them. Null until the kernel has loaded, or when it refuses them: then
+ * the pieces stay as they are drawn, reaching a little way into the shell.
+ */
+function joinedHalves(builder: Builder, halves: readonly (readonly number[])[]): Float32Array | null {
+  let runtime: ManifoldToplevel | null = loadedManifoldRuntime();
+  if (!runtime) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), the pieces stay as they are.
+    }
+    return null;
+  }
+  const made: unknown[] = [];
+  try {
+    const vertProperties = Float32Array.from(builder.positions);
+    const out: number[] = [];
+    let from = 0;
+    for (const ends of halves) {
+      const pieces = ends.map((end) => {
+        const mesh = new runtime!.Mesh({ numProp: 3, vertProperties, triVerts: Uint32Array.from(builder.indices.slice(from, end)) });
+        // The first column and the last lie on each other with corners of their own.
+        mesh.merge();
+        from = end;
+        const solid = runtime!.Manifold.ofMesh(mesh);
+        made.push(solid);
+        return solid;
+      });
+      if (pieces.some((piece) => piece.status() !== "NoError" || piece.isEmpty())) return null;
+      const body = runtime.Manifold.union(pieces);
+      made.push(body);
+      const mesh = body.getMesh();
+      for (const corner of mesh.triVerts) for (let axis = 0; axis < 3; axis += 1) out.push(mesh.vertProperties[corner * mesh.numProp + axis]);
+    }
+    return Float32Array.from(out);
+  } catch (error) {
+    noteManifoldFault(error);
+    return null;
+  } finally {
+    made.forEach((value) => freeManifold(value));
+  }
 }
 
 /** The most pieces a flank is drawn in. */
@@ -296,6 +345,7 @@ export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
   const angles = Array.from({ length: segments + 1 }, (_, index) => (index === segments ? 0 : (index / segments) * Math.PI * 2));
   const builder: Builder = { positions: [], indices: [] };
   let lowerEnd = 0;
+  const lowerPieces: number[] = [], upperPieces: number[] = [];
   if (plan.crack) {
     lowerEnd = crackedEgg(builder, plan, segments);
   } else if (!plan.joint) {
@@ -311,12 +361,12 @@ export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
       turnClosed(builder, angles, outlinePoints(eggLowerOutline(plan), segments), false, (point, angle) => (
         Math.abs(point.x - crest) < 1e-7 && point.z > low && point.z < high ? point.x - bead!.size * (1 - eggCatchShare(angle)) : point.x
       ));
-      hingePieces(builder, plan, "lower");
+      hingePieces(builder, plan, "lower", lowerPieces);
     } else turnClosed(builder, angles, outlinePoints(eggLowerOutline(plan), segments));
     lowerEnd = builder.positions.length;
     if (screwed) screwedUpper(builder, angles, plan, segments);
     else turnClosed(builder, angles, outlinePoints(eggUpperOutline(plan), segments), true);
-    if (plan.hinge) hingePieces(builder, plan, "upper");
+    if (plan.hinge) hingePieces(builder, plan, "upper", upperPieces);
   }
   if (eggHasHalves(fields)) {
     // The lower half is turned over, half a turn about x, and both stand side by side.
@@ -332,8 +382,9 @@ export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
     }
   }
   const indexed = new THREE.BufferGeometry();
-  indexed.setAttribute("position", new THREE.Float32BufferAttribute(builder.positions, 3));
-  indexed.setIndex(builder.indices);
+  const joined = plan.hinge ? joinedHalves(builder, [lowerPieces, upperPieces]) : null;
+  indexed.setAttribute("position", new THREE.Float32BufferAttribute(joined ?? builder.positions, 3));
+  if (!joined) indexed.setIndex(builder.indices);
   const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(20));
   indexed.dispose();
   geometry.computeBoundingBox();
