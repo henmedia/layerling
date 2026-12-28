@@ -57,6 +57,7 @@ const SHAPE_DEFAULT_FIELDS = [
   "turningKnobCenter", "turningKnobHexSize", "turningKnobHexAcrossFlats", "turningKnobHexHoleDiameter",
   "turningKnobPocketDepth", "turningKnobPocketSide", "turningKnobPocketRoom",
   "turningKnobInsertSize", "turningKnobInsertDiameter", "turningKnobInsertLength", "turningKnobHoleDepth",
+  "gemCut", "gemTable", "gemCrown", "gemGirdle", "gemFlatBack",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {

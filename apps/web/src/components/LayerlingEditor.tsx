@@ -377,7 +377,7 @@ import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
 import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/turningKnob";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpCorrugatedPatch, mcpGemstonePatch, mcpProfileBarTypeChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpHoleSetting, mcpKeyholeSettingsPatch, mcpNonSolidRefusal, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -25520,6 +25520,10 @@ export function LayerlingEditor({
         }
         if (target.kind === "corrugatedSheet") {
           Object.assign(patch, mcpCorrugatedPatch(target, patch));
+        }
+        if (target.kind === "gemstone") {
+          Object.assign(patch, mcpGemstonePatch(target, patch));
+          if (patch.depth !== undefined) patch.size = resizedShapeSize(patch.width ?? shapeWidth(target), patch.depth);
         }
         if (target.kind === "profileBar") {
           Object.assign(patch, mcpProfileBarTypeChange(target, patch));

@@ -21,7 +21,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 라이브러리에서 제공하는 도형은 다음과 같습니다.
 
-- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.trapezohedron}}(3~24면이며 두 배 수의 평평한 연꼴 면으로 이루어집니다. 기본값 5는 십면체 주사위 모양이고, 3면에서 높이를 너비의 약 1.0607배로 하면 꼭짓점으로 선 정육면체가 됩니다), {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.head}}(얼굴, 바이저, 눈구멍이 없는 매끈한 머리 또는 헬멧 소재로, 코스프레 헬멧이나 마네킹을 만들 수 있습니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}}로 달걀형에서 종 모양을 거쳐 곧은 관까지 바꿀 수 있고, 길이는 원하는 대로 정할 수 있으며, 다른 정밀 바디처럼 속을 비우거나 오프셋하거나 자르는 데 쓸 수 있습니다), {{ui:shape.egg}}(속이 찬 달걀, 또는 {{ui:prop.eggParts}}로 사탕을 채울 수 있는 속 빈 두 반쪽. 돌려 잠그거나 끼우거나 딸깍 맞추며 바로 출력할 수 있게 나란히 놓이고, {{ui:prop.eggWidest}}, {{ui:prop.eggBase}}, {{ui:prop.eggHole}}로 모양을 더 다듬습니다. {{ui:eggParts.crack}}, {{ui:eggParts.broken}}은 들쭉날쭉한 금을 넣어 둘레의 홈이나 두 개의 껍데기로 만듭니다), {{ui:shape.torus}}, {{ui:shape.sector}}, {{ui:shape.arrow}}.
+- **{{ui:library.section.basic}}:** {{ui:shape.box}}, {{ui:shape.roundedBox}}, {{ui:shape.cylinder}}, {{ui:shape.shapedCylinder}}, {{ui:shape.slot}}, {{ui:shape.ellipse}}, {{ui:shape.polygon}}(3~24각형), {{ui:shape.wedge}}, {{ui:shape.cove}}, {{ui:shape.profileBar}}, {{ui:shape.roof}}, {{ui:shape.sphere}}, {{ui:shape.cone}}, {{ui:shape.curvedCone}}(측면이 의구(pseudosphere)처럼 나팔 모양으로 안으로 휘거나 돔처럼 바깥으로 휘며, {{ui:prop.curvedConeTop}} 및 {{ui:prop.curvedConeBend}} 속성으로 형태를 조절하고 정밀 바디처럼 속 비우기와 모깎기가 가능합니다), {{ui:shape.pyramid}}(3~24각형 지원, 삼각뿔 포함), {{ui:shape.trapezohedron}}(3~24면이며 두 배 수의 평평한 연꼴 면으로 이루어집니다. 기본값 5는 십면체 주사위 모양이고, 3면에서 높이를 너비의 약 1.0607배로 하면 꼭짓점으로 선 정육면체가 됩니다), {{ui:shape.gemstone}}, {{ui:shape.roundRoof}}, {{ui:shape.halfSphere}}, {{ui:shape.paraboloid}}(축에서의 거리의 제곱에 비례하여 높이가 낮아지며 둥근 끝으로 좁아지는 포물면 돔), {{ui:shape.head}}(얼굴, 바이저, 눈구멍이 없는 매끈한 머리 또는 헬멧 소재로, 코스프레 헬멧이나 마네킹을 만들 수 있습니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}}로 달걀형에서 종 모양을 거쳐 곧은 관까지 바꿀 수 있고, 길이는 원하는 대로 정할 수 있으며, 다른 정밀 바디처럼 속을 비우거나 오프셋하거나 자르는 데 쓸 수 있습니다), {{ui:shape.egg}}(속이 찬 달걀, 또는 {{ui:prop.eggParts}}로 사탕을 채울 수 있는 속 빈 두 반쪽. 돌려 잠그거나 끼우거나 딸깍 맞추며 바로 출력할 수 있게 나란히 놓이고, {{ui:prop.eggWidest}}, {{ui:prop.eggBase}}, {{ui:prop.eggHole}}로 모양을 더 다듬습니다. {{ui:eggParts.crack}}, {{ui:eggParts.broken}}은 들쭉날쭉한 금을 넣어 둘레의 홈이나 두 개의 껍데기로 만듭니다), {{ui:shape.torus}}, {{ui:shape.sector}}, {{ui:shape.arrow}}.
 - **{{ui:library.section.vessels}}:** 사각형에서 원형 등으로 윤곽선을 잇는 {{ui:shape.loft}}, {{ui:shape.tube}}, 최대 12개의 직선 구간과 굽은 연결부로 이루어진 {{ui:shape.bentTube}}, {{ui:shape.vase}}, {{ui:vase.purposePot}} 및 {{ui:prop.vaseLamp}}.
 - **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 및 {{ui:magnetPocket.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 구멍을 직접 뚫습니다. {{ui:shape.keyhole}}를 쓰면 부품을 벽의 못이나 나사에 걸 수 있습니다.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, {{ui:shape.turningKnob}}(시판 볼트·너트·인서트·샤프트용 별형·날개형·포인터형·홈형 그립), 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
@@ -585,6 +585,16 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 판은 정확한 바디입니다. 구멍을 뚫고 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
 
 ![네 가지 골판을 나란히 놓은 모습: 물결형, 사다리꼴, 리브형, 돌출이음.](shot:corrugated-sheet)
+
+## 보석
+
+{{ui:library.section.basic}}의 {{ui:shape.gemstone}}은 장식과 주얼리용 보석을 만듭니다. {{ui:prop.gemCut}}에서 여섯 가지 컷을 고를 수 있습니다: {{ui:gem.cut.round}}, {{ui:gem.cut.emerald}}, {{ui:gem.cut.princess}}, {{ui:gem.cut.pear}}, {{ui:gem.cut.marquise}} 또는 매끄러운 {{ui:gem.cut.cabochon}}.
+
+- {{ui:prop.gemTable}}은 너비 대비 상단 테이블 비율을, {{ui:prop.gemGirdle}}은 수직 테두리 두께(mm)를, {{ui:prop.gemCrown}}은 전체 보석에서 크라운 높이 비율을 정합니다.
+- {{ui:prop.gemFlatBack}}은 기본적으로 켜져 있어 접착과 서포트 없는 출력에 알맞습니다. 끄면 뾰족한 전체 보석이 되며, 서포트를 사용하거나 테이블 면을 바닥에 두고 출력합니다.
+- 딱 맞는 난집을 만들려면 보석을 복제해 약간 키운 뒤 구멍으로 바꾸어 바탕과 그룹화하세요.
+
+모든 컷은 정확한 CAD 솔리드로 생성되어 모서리 필렛과 STEP 내보내기를 지원합니다.
 
 ## 변형 원기둥
 

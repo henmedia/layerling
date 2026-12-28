@@ -31,6 +31,7 @@ import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createArrowGeometry } from "@/lib/arrowShape";
 import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
+import { createGemstoneGeometry } from "@/lib/gemstoneGeometry";
 import { createTurningKnobGeometry } from "@/lib/turningKnob";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
@@ -653,6 +654,15 @@ describe("palette icons", () => {
       azimuth: 28,
       elevation: 30,
       build: () => createCorrugatedSheetGeometry({ width: 36, height: 7, depth: 30, corrugatedType: "wave", corrugatedThickness: 1.8, corrugatedPitch: 12 }),
+    });
+    render({
+      // A full round brilliant gemstone seen slightly from above so its table, crown facets and pavilion all read clearly (Discussion #3161).
+      name: "apps/web/public/assets/editor/shape-icons-gray/gemstone.png",
+      height: 6.5,
+      lay: false,
+      azimuth: 22.5,
+      elevation: 34,
+      build: () => createGemstoneGeometry({ width: 10, height: 6.5, depth: 10, gemCut: "round", gemTable: 0.56, gemCrown: 0.34, gemGirdle: 0.45, gemFlatBack: false }),
     });
     render({
       // A 6-lobe star turning knob with collar and hex pocket on top so the lobes, collar and centre pocket read clearly (Discussion #3116).

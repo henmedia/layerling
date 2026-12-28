@@ -46,6 +46,7 @@ import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNe
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { profileBarIsStretched, profileBarScaledPatch } from "@/lib/profileBar";
 import { corrugatedIsStretched, corrugatedScaledPatch } from "@/lib/corrugatedSheet";
+import { gemstoneIsStretched, gemstoneScaledPatch } from "@/lib/gemstone";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
 import { shapedIsStretched, shapedScaledPatch } from "@/lib/shapedCylinder";
@@ -674,6 +675,7 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "cove",
   "profileBar",
   "corrugatedSheet",
+  "gemstone",
   "crescent",
   "arrow",
   "torus",
@@ -6244,6 +6246,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(resized && child.kind === "profileBar" ? profileBarScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
       // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).
       ...(resized && child.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
+      // A gemstone's girdle rim is in millimetres and stretches with its height (Discussion #3161).
+      ...(resized && child.kind === "gemstone" ? gemstoneScaledPatch(child, partScale.height) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
@@ -6361,6 +6365,7 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       )) return false;
       if (child.kind === "profileBar" && !profileBarIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
+      if (child.kind === "gemstone" && !gemstoneIsStretched({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, { ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) })) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body

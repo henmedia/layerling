@@ -57,6 +57,7 @@ import { turningKnobFieldsOf } from "@/lib/turningKnob";
 import { eggFields, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
 import { headLoftStations, headSection } from "@/lib/headShape";
 import { trapezohedronFaces } from "@/lib/trapezohedronShape";
+import { gemstoneFaces, gemstoneLayout } from "@/lib/gemstone";
 import { vaseExactSection } from "@/lib/vaseExact";
 import { finishingWasherMeasures } from "@/lib/finishingWasherGeometry";
 import { shapeBoxFrame } from "@/lib/boxFrame";
@@ -94,7 +95,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "houseRoof", "wedge", "roof", "cove", "profileBar", "corrugatedSheet", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "gemstone", "houseRoof", "wedge", "roof", "cove", "profileBar", "corrugatedSheet", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -899,6 +900,27 @@ function trapezohedronProfile(shape: WorkplaneShape, width: number, depth: numbe
 }
 
 /**
+ * A faceted gemstone (gemstone.ts, Discussion #3161): exact planar facets sewn into one solid.
+ * Cabochons are handled as revolution solids in cadProfileForShapeKind.
+ */
+function gemstoneProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart | null {
+  const spec = { ...shape, width: Math.max(0.01, width), depth: Math.max(0.01, depth), height: Math.max(0.01, shape.height) };
+  const layout = gemstoneLayout(spec);
+  if (layout.cut === "cabochon") return null;
+  const faces = gemstoneFaces(spec);
+  if (!faces) return null;
+  const part: CadModifierProfilePart = {
+    kind: "polyhedron",
+    loops: [],
+    faces,
+    height: layout.height,
+    transform: profileTransformForShape(shape),
+  };
+  validateCadProfile(part);
+  return part;
+}
+
+/**
  * A house roof (houseRoof.ts, Discussion #2924): its slopes, gables, edges and underside, each an exact plane face.
  */
 function houseRoofProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart {
@@ -1505,6 +1527,18 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       const ry = shape.height;
       const loop: CadModifierProfileLoop = { x: 0, z: 0, segments: [{ kind: "line", x: rx, z: 0 }, arcSegment({ cx: 0, cz: 0, rx, rz: ry, start: 0, end: Math.PI / 2 }), { kind: "line", x: 0, z: 0 }] };
       return { loops: [loop], frame: { kind: "revolution", height: ry, local: upright(depth / width) } };
+    }
+    case "gemstone": {
+      const layout = gemstoneLayout({ ...shape, width, depth, height: shape.height });
+      if (layout.cut !== "cabochon") return null;
+      const rx = layout.width / 2;
+      const g = layout.girdle;
+      const domeH = layout.crownHeight;
+      const segments: CadModifierProfileSegment[] = [{ kind: "line", x: rx, z: 0 }];
+      if (g > 1e-6) segments.push({ kind: "line", x: rx, z: g });
+      segments.push(arcSegment({ cx: 0, cz: g, rx, rz: domeH, start: 0, end: Math.PI / 2 }));
+      segments.push({ kind: "line", x: 0, z: 0 });
+      return { loops: [{ x: 0, z: 0, segments }], frame: { kind: "revolution", height: layout.height, local: upright(layout.depth / layout.width) } };
     }
     case "paraboloid": {
       // A dome whose height falls with the square of the distance from the axis (createParaboloidGeometry),
@@ -2182,6 +2216,10 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shape.kind === "loft") return loftShapeProfile(shape);
     if (shape.kind === "pyramid") return pyramidProfile(shape, width, depth);
     if (shape.kind === "trapezohedron") return trapezohedronProfile(shape, width, depth);
+    if (shape.kind === "gemstone") {
+      const poly = gemstoneProfile(shape, width, depth);
+      if (poly) return poly;
+    }
     if (shape.kind === "houseRoof") return houseRoofProfile(shape, width, depth);
     if (shape.kind === "pulley") return pulleyProfile(shape);
     if (shape.kind === "bearing") return bearingProfile(shape);

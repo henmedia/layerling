@@ -1,5 +1,6 @@
 import { profileBarScaledPatch } from "@/lib/profileBar";
 import { corrugatedScaledPatch } from "@/lib/corrugatedSheet";
+import { gemstoneScaledPatch } from "@/lib/gemstone";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
@@ -70,6 +71,7 @@ export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, 
   if (shape.kind === "arrow") return arrowScaledPatch({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, scaleX, scaleZ);
   if (shape.kind === "profileBar") return profileBarScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
   if (shape.kind === "corrugatedSheet") return corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
+  if (shape.kind === "gemstone") return gemstoneScaledPatch(shape, scaleHeight);
   return {};
 }
 

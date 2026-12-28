@@ -62,7 +62,8 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("profileBar")).toBe(pattiesIndex + 10);
     expect(kinds.indexOf("marbleTrack")).toBe(pattiesIndex + 11);
     expect(kinds.indexOf("corrugatedSheet")).toBe(pattiesIndex + 12);
-    expect(rulerIndex).toBe(pattiesIndex + 13);
+    expect(kinds.indexOf("gemstone")).toBe(pattiesIndex + 13);
+    expect(rulerIndex).toBe(pattiesIndex + 14);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

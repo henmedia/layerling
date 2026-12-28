@@ -190,6 +190,7 @@ import {
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { DEFAULT_KEYHOLE_LIP, DEFAULT_KEYHOLE_SHANK, MIN_KEYHOLE_LIP, MIN_KEYHOLE_MARGIN } from "@/lib/keyholeShape";
 import { CORRUGATED_TYPES, corrugatedDefaultsForType, corrugatedLayout, corrugatedStartFields, MIN_CORRUGATED_PITCH, MIN_CORRUGATED_THICKNESS, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
+import { DEFAULT_GEM_CROWN, DEFAULT_GEM_CUT, DEFAULT_GEM_FLAT_BACK, DEFAULT_GEM_GIRDLE, DEFAULT_GEM_TABLE, GEM_CUTS, gemstoneLayout, MAX_GEM_CROWN, MAX_GEM_TABLE, MIN_GEM_CROWN, MIN_GEM_GIRDLE, MIN_GEM_TABLE } from "@/lib/gemstone";
 import {
   DEFAULT_TURNING_KNOB_CENTER,
   DEFAULT_TURNING_KNOB_CHAMFER,
@@ -358,10 +359,11 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
-  | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth";
+  | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth"
+  | "gemTable" | "gemCrown" | "gemGirdle";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -700,6 +702,16 @@ export function specialFieldsForShape(
       { type: "select", key: "corrugatedType", label: t("prop.corrugatedType"), defaultValue: "wave", options: CORRUGATED_TYPES.map((value) => ({ value, label: t(`corrugated.${value}`) })) },
       { type: "number", key: "corrugatedThickness", label: t("prop.corrugatedThickness"), defaultValue: start.corrugatedThickness, min: MIN_CORRUGATED_THICKNESS, max: Math.max(MIN_CORRUGATED_THICKNESS, limits.thickness), step: 0.1, unit: "mm" },
       { type: "number", key: "corrugatedPitch", label: t("prop.corrugatedPitch"), defaultValue: start.corrugatedPitch, min: MIN_CORRUGATED_PITCH, max: Math.max(MIN_CORRUGATED_PITCH, limits.pitch), step: 0.1, unit: "mm" },
+    ];
+  }
+  if (kind === "gemstone") {
+    const layout = gemstoneLayout({ ...customization, width: dimensions.width, depth: dimensions.depth, height: dimensions.height });
+    const isCabochon = layout.cut === "cabochon";
+    return [
+      { type: "select", key: "gemCut", label: t("prop.gemCut"), defaultValue: DEFAULT_GEM_CUT, options: GEM_CUTS.map((value) => ({ value, label: t(`gem.cut.${value}`) })) },
+      ...(!isCabochon ? [{ type: "number" as const, key: "gemTable" as const, label: t("prop.gemTable"), defaultValue: DEFAULT_GEM_TABLE, min: MIN_GEM_TABLE, max: MAX_GEM_TABLE, step: 0.01 }] : []),
+      ...(!isCabochon && !layout.flatBack ? [{ type: "number" as const, key: "gemCrown" as const, label: t("prop.gemCrown"), defaultValue: DEFAULT_GEM_CROWN, min: MIN_GEM_CROWN, max: MAX_GEM_CROWN, step: 0.01 }] : []),
+      { type: "number", key: "gemGirdle", label: t("prop.gemGirdle"), defaultValue: DEFAULT_GEM_GIRDLE, min: MIN_GEM_GIRDLE, max: Math.max(MIN_GEM_GIRDLE, layout.limits.girdle.max), step: 0.1, unit: "mm" },
     ];
   }
   if (kind === "turningKnob") {

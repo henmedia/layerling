@@ -1,4 +1,5 @@
 import { corrugatedTypePatch, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
+import { gemstoneSizeForCut, normalizeGemCrown, normalizeGemCut, normalizeGemFlatBack, normalizeGemGirdle, normalizeGemTable } from "@/lib/gemstone";
 import { MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarClearancePatch, profileBarLayout, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
 import { profileBarFillPlayPatch } from "@/lib/profileBarFill";
 import { arrowStylePatch } from "@/lib/arrowShape";
@@ -96,6 +97,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "vesaSpacing", "vesaHole", "vesaCorner",
   "profileBarType", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarDouble", "profileBarClearance",
   "corrugatedType", "corrugatedThickness", "corrugatedPitch",
+  "gemCut", "gemTable", "gemCrown", "gemGirdle", "gemFlatBack",
   "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows",
   "archPartModel", "archPartWidth", "archPartHeight", "archPartRelief", "archPartScale", "archPartPanes", "archPartArch", "archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartSmokeDia", "archPartBarWidth", "archPartText", "archPartTextBothSides", "archPartRoofAngle", "archPartWall", "archPartClearance", "archPartBevel", "archPartPose", "archPartCutout", "archPartSmoothTexture",
   "text", "font",
@@ -1136,6 +1138,29 @@ export function mcpCorrugatedPatch(target: WorkplaneShape, patch: Partial<Workpl
   const change = patch.corrugatedType === undefined ? {}
     : corrugatedTypePatch({ ...target, width: patch.width ?? target.width ?? target.size, height: patch.height ?? target.height }, normalizeCorrugatedType(patch.corrugatedType));
   return { ...change, ...heldCorrugatedMeasures(patch) };
+}
+
+/**
+ * A gemstone's settings through update_object: switching cut updates the depth to the new cut's aspect
+ * unless depth is given too, and numeric parameters are normalized to valid bounds.
+ */
+export function mcpGemstonePatch(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const result: Partial<WorkplaneShape> = {};
+  if (patch.gemCut !== undefined) {
+    const nextCut = normalizeGemCut(patch.gemCut);
+    result.gemCut = nextCut;
+    if (patch.depth === undefined) {
+      const currentWidth = patch.width ?? target.width ?? target.size;
+      const currentDepth = target.depth ?? target.size;
+      const sized = gemstoneSizeForCut(target.gemCut, nextCut, currentWidth, currentDepth);
+      result.depth = sized.depth;
+    }
+  }
+  if (patch.gemTable !== undefined) result.gemTable = normalizeGemTable(patch.gemTable);
+  if (patch.gemCrown !== undefined) result.gemCrown = normalizeGemCrown(patch.gemCrown);
+  if (patch.gemGirdle !== undefined) result.gemGirdle = normalizeGemGirdle(patch.gemGirdle);
+  if (patch.gemFlatBack !== undefined) result.gemFlatBack = normalizeGemFlatBack(patch.gemFlatBack);
+  return result;
 }
 
 /**

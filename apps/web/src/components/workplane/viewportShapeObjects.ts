@@ -71,6 +71,7 @@ import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pi
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
+import { createGemstoneGeometry } from "@/lib/gemstoneGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -785,6 +786,11 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
     corrugatedPitch: shape.corrugatedPitch,
+    gemCut: shape.gemCut,
+    gemTable: shape.gemTable,
+    gemCrown: shape.gemCrown,
+    gemGirdle: shape.gemGirdle,
+    gemFlatBack: shape.gemFlatBack,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1710,6 +1716,11 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
     corrugatedPitch: shape.corrugatedPitch,
+    gemCut: shape.gemCut,
+    gemTable: shape.gemTable,
+    gemCrown: shape.gemCrown,
+    gemGirdle: shape.gemGirdle,
+    gemFlatBack: shape.gemFlatBack,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -4935,6 +4946,9 @@ export function createShapeObject(
     case "corrugatedSheet":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createCorrugatedSheetGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "gemstone":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createGemstoneGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "vesaPlate":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createVesaPlateGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -5586,7 +5600,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

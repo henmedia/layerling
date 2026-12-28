@@ -276,6 +276,7 @@ import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { corrugatedStartFields, DEFAULT_CORRUGATED_SIZE, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
+import { gemstoneDefaultDimensions, gemstoneDefaultFields, normalizeGemCrown, normalizeGemCut, normalizeGemFlatBack, normalizeGemGirdle, normalizeGemTable } from "@/lib/gemstone";
 import { DEFAULT_PROFILE_BAR_CLEARANCE, normalizeProfileBarClearance, normalizeProfileBarType, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
@@ -363,6 +364,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   cove: "shape.cove",
   profileBar: "shape.profileBar",
   corrugatedSheet: "shape.corrugatedSheet",
+  gemstone: "shape.gemstone",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
@@ -557,6 +559,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
   { id: "marbleTrack", name: "Marble track", src: "assets/editor/shape-icons-gray/marbleTrack.png", menuIcon: "assets/editor/shape-icons-gray/marbleTrack.png", kind: "marbleTrack", color: "#3f8fd2" },
   { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
+  { id: "gemstone", name: "Gemstone", src: "assets/editor/shape-icons-gray/gemstone.png", menuIcon: "assets/editor/shape-icons-gray/gemstone.png", kind: "gemstone", color: "#4da6ff" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -1162,6 +1165,9 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "trapezohedron") {
     return trapezohedronDefaultDimensions();
   }
+  if (kind === "gemstone") {
+    return gemstoneDefaultDimensions();
+  }
   if (kind === "ruler") {
     return { width: 150, depth: RULER_DEPTH, height: RULER_HEIGHT };
   }
@@ -1421,6 +1427,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
     };
   }
   if (kind === "corrugatedSheet") return corrugatedStartFields("wave", dimensions.height);
+  if (kind === "gemstone") return gemstoneDefaultFields();
   if (kind === "profileBar") {
     return { ...profileBarStartFields("i", dimensions.width, dimensions.height), profileBarClearance: DEFAULT_PROFILE_BAR_CLEARANCE };
   }
@@ -1785,6 +1792,11 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     corrugatedType: shape.corrugatedType,
     corrugatedThickness: shape.corrugatedThickness,
     corrugatedPitch: shape.corrugatedPitch,
+    gemCut: shape.gemCut,
+    gemTable: shape.gemTable,
+    gemCrown: shape.gemCrown,
+    gemGirdle: shape.gemGirdle,
+    gemFlatBack: shape.gemFlatBack,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -2219,7 +2231,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, turningKnob: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2266,6 +2278,7 @@ export function makeShapeFromAsset(
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
     // All sides alike for the side count it starts with, whether saved as default or asked for over MCP.
     : asset.kind === "trapezohedron" ? trapezohedronDefaultDimensions(customization.sides)
+    : asset.kind === "gemstone" ? gemstoneDefaultDimensions(normalizeGemCut(customization.gemCut))
     : asset.kind === "pyramid" ? pyramidDefaultDimensions(customization.sides)
       : washerStart ? { width: washerStart.width, depth: washerStart.depth, height: washerStart.height }
         // A hexagonal tube starts at its kind's size across the flats and its kind's height (Antigravity, round 34).
@@ -2855,6 +2868,11 @@ export function makeShapeFromAsset(
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
     ...(asset.kind === "profileBar" ? profileBarNewFields(customization, width, height) : {}),
     ...(asset.kind === "corrugatedSheet" ? corrugatedNewFields(customization, height) : {}),
+    gemCut: asset.kind === "gemstone" ? normalizeGemCut(customization.gemCut) : undefined,
+    gemTable: asset.kind === "gemstone" ? normalizeGemTable(customization.gemTable) : undefined,
+    gemCrown: asset.kind === "gemstone" ? normalizeGemCrown(customization.gemCrown) : undefined,
+    gemGirdle: asset.kind === "gemstone" ? normalizeGemGirdle(customization.gemGirdle) : undefined,
+    gemFlatBack: asset.kind === "gemstone" ? normalizeGemFlatBack(customization.gemFlatBack) : undefined,
     vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
     vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
     vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,

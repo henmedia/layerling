@@ -7,6 +7,7 @@ import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { profileBarScaledPatch } from "@/lib/profileBar";
 import { corrugatedScaledPatch } from "@/lib/corrugatedSheet";
+import { gemstoneScaledPatch } from "@/lib/gemstone";
 import { shapedScaledPatch } from "@/lib/shapedCylinder";
 import { turningKnobScaledPatch } from "@/lib/turningKnob";
 import { starSettingsForSize } from "@/lib/starGeometry";
@@ -272,6 +273,7 @@ function scaledRestoredParamsPatch(before: WorkplaneShape, stretch: { x: number;
   // (restoreGroupedChildren): it is drawn that way.
   if (before.kind === "profileBar" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6)) Object.assign(patch, profileBarScaledPatch({ ...before, width: shapeWidth(before) }, scaleX, scaleY));
   if (before.kind === "corrugatedSheet" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleY - 1) > 1e-6)) Object.assign(patch, corrugatedScaledPatch({ ...before, width: shapeWidth(before) }, scaleX, scaleY));
+  if (before.kind === "gemstone" && Math.abs(scaleY - 1) > 1e-6) Object.assign(patch, gemstoneScaledPatch(before, scaleY));
   if (before.kind === "arrow" && (Math.abs(scaleX - 1) > 1e-6 || Math.abs(scaleZ - 1) > 1e-6)) Object.assign(patch, arrowScaledPatch({ ...before, width: shapeWidth(before), depth: shapeDepth(before) }, scaleX, scaleZ));
   if (before.kind === "houseRoof") Object.assign(patch, houseRoofScaledPatch(before, scaleX, scaleZ, scaleY));
   if (before.kind === "shapedCylinder") Object.assign(patch, shapedScaledPatch(before, scaleX, scaleZ, scaleY));

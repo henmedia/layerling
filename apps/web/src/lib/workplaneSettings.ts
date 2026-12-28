@@ -531,7 +531,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -751,6 +751,14 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.corrugatedType = type as ShapeCustomization["corrugatedType"];
       entry.corrugatedThickness = optionalShapeNumber(source.corrugatedThickness, fallbackEntry?.corrugatedThickness, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.corrugatedPitch = optionalShapeNumber(source.corrugatedPitch, fallbackEntry?.corrugatedPitch, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
+    }
+    if (kind === "gemstone") {
+      const cut = [source.gemCut, fallbackEntry?.gemCut].find((value) => value === "round" || value === "emerald" || value === "princess" || value === "pear" || value === "marquise" || value === "cabochon");
+      entry.gemCut = cut as ShapeCustomization["gemCut"];
+      entry.gemTable = optionalShapeNumber(source.gemTable, fallbackEntry?.gemTable, 0.25, 0.75);
+      entry.gemCrown = optionalShapeNumber(source.gemCrown, fallbackEntry?.gemCrown, 0.15, 0.6);
+      entry.gemGirdle = optionalShapeNumber(source.gemGirdle, fallbackEntry?.gemGirdle, 0.2, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.gemFlatBack = typeof source.gemFlatBack === "boolean" ? source.gemFlatBack : fallbackEntry?.gemFlatBack;
     }
     if (kind === "profileBar") {
       // In mm; the bar is built with what its section takes (lib/profileBar, which pulls in three.js and so is not imported here).

@@ -26,6 +26,7 @@ import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry, profileBarLoops } from "@/lib/profileBar";
 import { corrugatedLoop, createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
+import { createGemstoneGeometry } from "@/lib/gemstoneGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
@@ -1122,6 +1123,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "corrugatedSheet":
       geometry = createCorrugatedSheetGeometry({ ...shape, width, depth, height });
+      break;
+    case "gemstone":
+      geometry = createGemstoneGeometry({ ...shape, width, depth, height });
       break;
     case "vesaPlate":
       geometry = createVesaPlateGeometry({ ...shape, width, depth, height });

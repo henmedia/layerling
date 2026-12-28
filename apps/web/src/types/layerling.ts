@@ -59,6 +59,7 @@ export type ShapeKind =
   | "cove"
   | "profileBar"
   | "corrugatedSheet"
+  | "gemstone"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -546,6 +547,12 @@ export type ShapeCustomization = {
   corrugatedThickness?: number;
   /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
   corrugatedPitch?: number;
+  /** Gemstone (lib/gemstone.ts, Discussion #3161): cut style, table ratio, crown height share, girdle thickness in mm, and flat-back toggle. */
+  gemCut?: "round" | "emerald" | "princess" | "pear" | "marquise" | "cabochon";
+  gemTable?: number;
+  gemCrown?: number;
+  gemGirdle?: number;
+  gemFlatBack?: boolean;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -2319,6 +2326,12 @@ export type WorkplaneShape = {
   corrugatedThickness?: number;
   /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
   corrugatedPitch?: number;
+  /** Gemstone (lib/gemstone.ts, Discussion #3161): cut style, table ratio, crown height share, girdle thickness in mm, and flat-back toggle. */
+  gemCut?: "round" | "emerald" | "princess" | "pear" | "marquise" | "cabochon";
+  gemTable?: number;
+  gemCrown?: number;
+  gemGirdle?: number;
+  gemFlatBack?: boolean;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
