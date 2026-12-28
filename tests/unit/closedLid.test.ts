@@ -219,6 +219,21 @@ describe("a lid in the clearance check", () => {
     expect(bundle.groupedShapes![0].lidFor?.body).toBe(bundle.groupedShapes![1].id);
   });
 
+  it("keeps what belongs together within the state a copied group remembers, and leads nothing outside into it", () => {
+    const part = (id: string, extra: Partial<WorkplaneShape> = {}) => ({ ...sceneShape({ id, name: id, kind: "box", color: "#c00", x: 0, z: 0, elevation: 0, width: 10, depth: 10, height: 10 }), ...extra });
+    const lidFor = { body: "box-1", options: {} };
+    const before = part("group-1", { groupedShapes: [part("box-1"), part("lid-1", { lidFor }), part("pin-1", { insertFor: { body: "box-1" } } as Partial<WorkplaneShape>)] });
+    const rounded = part("group-1", { edgeTreatmentHistory: [{ before }] } as unknown as Partial<WorkplaneShape>);
+    const [copy, outside] = cloneWorkplaneShapesWithFreshIds([rounded, part("lid-2", { lidFor })], "copy");
+    const [box, lid, pin] = copy.edgeTreatmentHistory![0].before.groupedShapes!;
+    expect(copy.edgeTreatmentHistory![0].before.id).toBe(copy.id);
+    expect([lid.lidFor?.body, pin.insertFor?.body]).toEqual([box.id, box.id]);
+    expect(outside.lidFor).toBeUndefined();
+    // A lid's own memory follows the box that is there.
+    const [boxNow, lidNow] = cloneWorkplaneShapesWithFreshIds([part("box-1"), part("lid-1", { lidFor, edgeTreatmentHistory: [{ before: part("lid-1", { lidFor }) }] } as unknown as Partial<WorkplaneShape>)], "copy");
+    expect(lidNow.edgeTreatmentHistory![0].before.lidFor?.body).toBe(boxNow.id);
+  });
+
   it("gives the lid a row of its own, with its place in the view", async () => {
     const { box, lid } = await withLid({ type: "plug", gap: 0.05 });
     const result = await checkClearance([box, lid]);

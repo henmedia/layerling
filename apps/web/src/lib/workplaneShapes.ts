@@ -149,53 +149,64 @@ export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffi
  * take a text of its own (Discussion #2509); one a tool copies, as an offset or a cut, does not.
  */
 export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string, existingIds?: ReadonlySet<string>): WorkplaneShape[] {
-  const bases = new Map<string, string>();
   const ids = new Map<string, string>();
-  // Old base -> the copy's id, for pinned selections, which find their bodies by base (pinnedSizes.ts).
-  const idsByBase = new Map<string, string>();
-  // The objects themselves, without what a body remembers of itself: bundled, that memory still has the id the body had
-  // before, and what belongs to the body would go to it.
-  const live = new Map<string, WorkplaneShape>();
-  const liveId = (id: string) => (live.has(id) ? ids.get(id) : undefined);
-  const note = (shape: WorkplaneShape) => {
-    live.set(shape.id, shape);
-    shape.groupedShapes?.forEach(note);
+  const giveId = (shape: WorkplaneShape) => {
+    if (!ids.has(shape.id)) ids.set(shape.id, createLocalId(`${localIdBase(shape.id)}-${suffix}`));
+    shape.edgeTreatmentHistory?.forEach((entry) => giveId(entry.before));
+    shape.groupedShapes?.forEach(giveId);
   };
-  shapes.forEach(note);
-  const fresh = (shape: WorkplaneShape): WorkplaneShape => {
-    let id = ids.get(shape.id);
-    if (!id) {
-      const base = localIdBase(shape.id);
-      id = createLocalId(`${base}-${suffix}`);
-      ids.set(shape.id, id);
+  shapes.forEach(giveId);
+  // Where a link is looked up: among the objects copied, and in what a body remembers of itself first among what it
+  // remembers, then outside. The other way round a link never leads there: bundled, that memory still has the id the
+  // body had before, and a lid went to it instead of the box.
+  type Scope = { shapes: Map<string, WorkplaneShape>; bases: Map<string, string>; idsByBase: Map<string, string> };
+  const scopeOf = (roots: readonly WorkplaneShape[]): Scope => {
+    // Old base -> the copy's base for ribs, and -> the copy's id for pinned selections, which find their bodies by base (pinnedSizes.ts).
+    const scope: Scope = { shapes: new Map(), bases: new Map(), idsByBase: new Map() };
+    const note = (shape: WorkplaneShape) => {
+      const [base, id] = [localIdBase(shape.id), ids.get(shape.id)!];
+      scope.shapes.set(shape.id, shape);
       // A bore a tool put into a body shares the body's base; a rib is the body's.
-      if (!shape.id.includes("-bore-") && !bases.has(base)) {
-        bases.set(base, localIdBase(id));
-        idsByBase.set(base, id);
+      if (!shape.id.includes("-bore-") && !scope.bases.has(base)) {
+        scope.bases.set(base, localIdBase(id));
+        scope.idsByBase.set(base, id);
       }
-    }
-    const history = shape.edgeTreatmentHistory?.map((entry) => ({ ...entry, before: fresh(entry.before) }));
-    return { ...shape, id, groupedShapes: shape.groupedShapes?.map(fresh), ...(history ? { edgeTreatmentHistory: history } : {}) };
+      shape.groupedShapes?.forEach(note);
+    };
+    roots.forEach(note);
+    return scope;
   };
-  const copies = shapes.map(fresh);
   const molds = new Map<string, string>();
-  const linked = (shape: WorkplaneShape): WorkplaneShape => {
+  const copied = (shape: WorkplaneShape, scopes: readonly Scope[]): WorkplaneShape => {
+    const first = (find: (scope: Scope) => string | undefined) => {
+      for (const scope of scopes) {
+        const found = find(scope);
+        if (found) return found;
+      }
+      return undefined;
+    };
+    const exact = (scope: Scope, id: string) => (scope.shapes.has(id) ? ids.get(id) : undefined);
+    const copyOf = (id: string) => first((scope) => exact(scope, id));
+    // Grouped, an object has a new id on its old base, which what belongs to it still names.
+    const copyByBase = (id: string) => first((scope) => exact(scope, id) ?? scope.idsByBase.get(localIdBase(id)));
     const next: WorkplaneShape = {
       ...shape,
-      groupedShapes: shape.groupedShapes?.map(linked),
-      ...(shape.edgeTreatmentHistory ? { edgeTreatmentHistory: shape.edgeTreatmentHistory.map((entry) => ({ ...entry, before: linked(entry.before) })) } : {}),
+      id: ids.get(shape.id)!,
+      groupedShapes: shape.groupedShapes?.map((child) => copied(child, scopes)),
+      ...(shape.edgeTreatmentHistory ? { edgeTreatmentHistory: shape.edgeTreatmentHistory.map((entry) => ({ ...entry, before: copied(entry.before, [scopeOf([entry.before]), ...scopes]) })) } : {}),
     };
-    const part = shape.supportRibFor ? bases.get(shape.supportRibFor) : undefined;
+    const part = shape.supportRibFor ? first((scope) => scope.bases.get(shape.supportRibFor!)) : undefined;
     if (part) next.supportRibFor = part;
     // A rib copied without its body is a rib of nothing: kept, its link let the copy pass through the original body
     // in the clearance and print checks (Antigravity round 33).
     else delete next.supportRibFor;
     if (shape.lidFor) {
-      // Bundled, the box and the loose parts have new ids on their old bases, which the lid still names.
       const named = shape.lidFor.body;
-      const box = live.has(named) ? named : [...live.values()].find((each) => !each.lidFor && isRenamedOwner(each.id, named))?.id;
-      const body = box ? liveId(box) : undefined;
-      const parts = shape.lidFor.parts?.flatMap((each) => liveId(each) ?? (localIdBase(each) === localIdBase(named) ? [] : idsByBase.get(localIdBase(each)) ?? []));
+      const body = first((scope) => {
+        const box = scope.shapes.has(named) ? named : [...scope.shapes.values()].find((each) => !each.lidFor && isRenamedOwner(each.id, named))?.id;
+        return box && ids.get(box);
+      });
+      const parts = shape.lidFor.parts?.flatMap((each) => (localIdBase(each) === localIdBase(named) ? copyOf(each) : copyByBase(each)) ?? []);
       if (!body) delete next.lidFor;
       else {
         next.lidFor = { ...shape.lidFor, body };
@@ -206,24 +217,23 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     // A U channel's lid stays a lid without its channel, its section depends on it: only the link goes (Discussion #2929).
     if (shape.bentTubeLid) {
       const of = shape.bentTubeLid.of;
-      // Grouped, the channel has a new id on its old base, which the lid still names.
-      const channel = of ? liveId(of) ?? idsByBase.get(localIdBase(of)) : undefined;
+      const channel = of ? copyByBase(of) : undefined;
       next.bentTubeLid = { ...(channel ? { of: channel } : {}), play: shape.bentTubeLid.play };
     }
     // The fill of a slotted bar copied without its bar is a body of its own (Discussion #3039).
     if (shape.profileBarFill) {
       const { of, ...fill } = shape.profileBarFill;
-      const bar = of ? liveId(of) ?? idsByBase.get(localIdBase(of)) : undefined;
+      const bar = of ? copyByBase(of) : undefined;
       next.profileBarFill = { ...(bar ? { of: bar } : {}), ...fill };
     }
     if (shape.insertFor) {
-      const body = liveId(shape.insertFor.body);
+      const body = copyOf(shape.insertFor.body);
       if (body) next.insertFor = { ...shape.insertFor, body };
       else delete next.insertFor;
     }
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
       if (shape[key] === undefined) continue;
-      const owner = liveId(shape[key]!);
+      const owner = copyOf(shape[key]!);
       if (owner) next[key] = owner;
       else delete next[key];
     }
@@ -235,7 +245,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       delete next.gridfinityLabelOwnText;
     }
     if (shape.moldOf) {
-      const master = liveId(shape.moldOf.master);
+      const master = copyOf(shape.moldOf.master);
       if (!master) delete next.moldOf;
       else {
         let group = molds.get(shape.moldOf.group);
@@ -252,8 +262,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
         if (!entry || !Array.isArray(entry.ids)) return [];
         // A pin made before its bodies were grouped and ungrouped holds their old ids; it still finds them by base,
         // so it has to on the copies too (Antigravity round 30).
-        const copyOf = (each: string) => liveId(each) ?? (each.includes("-bore-") ? undefined : idsByBase.get(localIdBase(each)));
-        const members = [...new Set(entry.ids.flatMap((each) => copyOf(each) ?? []))].sort();
+        const members = [...new Set(entry.ids.flatMap((each) => (each.includes("-bore-") ? copyOf(each) : copyByBase(each)) ?? []))].sort();
         return members.length > 1 ? [{ ...entry, key: members.join("|"), ids: members }] : [];
       });
       if (pins.length) next.pinnedSelections = pins;
@@ -261,7 +270,8 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     }
     return next;
   };
-  return copies.map(linked);
+  const live = scopeOf(shapes);
+  return shapes.map((shape) => copied(shape, [live]));
 }
 
 export function shapeWidth(shape: WorkplaneShape) {
