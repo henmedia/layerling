@@ -267,8 +267,9 @@ export function corrugatedDefaultsForType(saved: ShapeCustomization | undefined,
   return normalizeCorrugatedType(saved?.corrugatedType) === type ? kept : { ...kept, corrugatedPitch: undefined };
 }
 
-/** The measures of a sheet that is stretched: it keeps its corrugations, each as much wider as the sheet is. */
+/** The measures of a sheet that is stretched: it keeps its corrugations, each as much wider as the sheet is. Made only longer, its section stays as it was asked for. */
 export function corrugatedScaledPatch(shape: CorrugatedSection, scaleX: number, scaleY: number): Partial<WorkplaneShape> {
+  if (Math.abs(scaleX - 1) <= 1e-6 && Math.abs(scaleY - 1) <= 1e-6) return {};
   const layout = corrugatedLayout(shape);
   return { corrugatedThickness: layout.thickness * Math.sqrt(Math.max(1e-6, scaleX * scaleY)), corrugatedPitch: layout.builtPitch * scaleX };
 }
