@@ -127,6 +127,10 @@ describe("Audit gp35-63: MCP range and type validation (text_block, magnet_pocke
       [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 0.4, dryRun: true }, /height/],
       [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 11, dryRun: true }, /height/],
       [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 2, gap: 0.6, dryRun: true }, /gap/],
+      [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 2, gap: -0.31, dryRun: true }, /gap must be from -0.3 to 0.5/],
+      [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 2, chamfer: -0.1, dryRun: true }, /chamfer must be from 0 to 1/],
+      [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 2, chamfer: 1.1, dryRun: true }, /chamfer/],
+      [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 2, chamfer: "wide", dryRun: true }, /chamfer/],
       [{ targetId: "box-1", targetFace: "top", diameter: 6, height: 2, dryRun: "yes" }, /dryRun/],
       [{ targetId: "box-1", targetFace: "top", point: "bad", dryRun: true }, /point/],
       [{ targetId: "box-1", targetFace: "top", normal: "bad", dryRun: true }, /normal/],
@@ -135,6 +139,15 @@ describe("Audit gp35-63: MCP range and type validation (text_block, magnet_pocke
       expect(res.ok, JSON.stringify(params)).toBe(false);
       expect(res.error, JSON.stringify(params)).toMatch(arg);
       expect(await editor.sceneKey()).toBe(before);
+    }
+    // A press fit with a chamfered opening, at the ends of what is documented (Discussion #2963).
+    for (const [params, want] of [
+      [{ gap: -0.3, chamfer: 1 }, { pocketDiameter: 5.4, chamfer: 1 }],
+      [{ height: 0.5, chamfer: 1 }, { chamfer: 0.35 }],
+    ] as const) {
+      const res = await editor.run("magnet_pocket", { targetId: "box-1", targetFace: "top", diameter: 6, height: 2, dryRun: true, ...params });
+      expect(res.ok, JSON.stringify(res)).toBe(true);
+      expect(res.data, JSON.stringify(params)).toMatchObject({ made: false, ...want });
     }
 
     // cut_out

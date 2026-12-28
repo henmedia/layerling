@@ -73,6 +73,8 @@ describe("audit gp19-22: MCP history-view allowlist and handler argument validat
 
     const mag = actionBlock("magnet_pocket");
     expect(mag).toContain("params[field] <= 0");
-    expect(mag).toContain("params[field] < 0");
+    // Room below 0 is a press fit (Discussion #2963): held to its lower limit, not to 0.
+    expect(mag).toContain("params.gap < MIN_MAGNET_POCKET_GAP");
+    expect(mag).toContain("params.chamfer < 0");
   });
 });

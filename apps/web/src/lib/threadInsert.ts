@@ -13,7 +13,23 @@ export type ThreadInsertSpec = {
   d3: number;
   L: number;
   W: number;
+  /**
+   * A 45-degree chamfer at the hole's opening (the magnet pocket's, Discussion #2963): how deep it is, how far it reaches
+   * out per mm of that (1 for a round hole, more at the corners of a six-sided one), and the wall that has to stay beside
+   * the wider opening. Left out for a square edge.
+   */
+  mouth?: { chamfer: number; spread: number; wall: number };
 };
+
+/**
+ * The wall the hole wants beside it: `W`, or more where its chamfered opening would leave too little of that. On a round
+ * wall the chamfer starts at the hole's rim, `rimSag` below the picked spot, and opens that much wider up there.
+ */
+export function wallWanted(spec: ThreadInsertSpec, rimSag = 0) {
+  if (!spec.mouth) return spec.W;
+  const { chamfer, spread, wall } = spec.mouth;
+  return Math.max(spec.W, Math.ceil(((chamfer + rimSag) * spread + wall) * 100 - 1e-6) / 100);
+}
 
 export const CUSTOM_THREAD_INSERT = "custom";
 

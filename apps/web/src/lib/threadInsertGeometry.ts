@@ -4,7 +4,7 @@ import { HOLE_OVERSHOOT, isRoundWallFace, type HolePatternFace, type PerforableF
 import { placementPatchForNewShape } from "@/lib/placementWorkplane";
 import { rayTriangleDistance } from "@/lib/rayTriangle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { checkThreadInsert, CUSTOM_THREAD_INSERT, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
+import { checkThreadInsert, wallWanted, CUSTOM_THREAD_INSERT, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -141,7 +141,8 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
     }
     return nearest;
   };
-  let available = !wall.outside || wall.radius - (holeRadius + spec.W) < 0 ? 0 : Infinity;
+  const wanted = wallWanted(spec, roundWallRimSag(face, holeRadius));
+  let available = !wall.outside || wall.radius - (holeRadius + wanted) < 0 ? 0 : Infinity;
   // The hole reaches its length below the wall at its rim (roundWallRimSag), so nearer its middle it goes deeper by
   // what the wall bends away less there: that part of the material behind a spot is used up by the hole itself.
   const rimSag = roundWallRimSag(face, holeRadius);
@@ -158,7 +159,7 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
       available = Math.min(available, Math.min(chord, nextSurface(surface)) - (rimSag - sag));
     }
   }
-  return checkThreadInsert(spec, {
+  return checkThreadInsert({ ...spec, W: wanted }, {
     edgeDistance: Number.isFinite(edgeDistance) ? edgeDistance : 0,
     materialDepth: Number.isFinite(available) ? Math.max(0, available) : 0,
   });
@@ -176,7 +177,7 @@ export function measureThreadInsert(face: ThreadInsertFace, spec: ThreadInsertSp
     }
     available = Math.min(available, depth);
   }
-  return checkThreadInsert(spec, { edgeDistance: distanceToEdge(face), materialDepth: Number.isFinite(available) ? available : 0 });
+  return checkThreadInsert({ ...spec, W: wallWanted(spec) }, { edgeDistance: distanceToEdge(face), materialDepth: Number.isFinite(available) ? available : 0 });
 }
 
 /**

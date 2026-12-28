@@ -11,6 +11,7 @@ import {
   MAGNET_POCKET_SHAPES,
   MAGNET_POCKET_SIZES,
   magnetPocketMeasures,
+  magnetPocketMouthSummary,
   magnetPocketSummary,
   magnetSizeFromId,
   magnetSizeId,
@@ -116,13 +117,14 @@ export function MagnetPocketPanel({
     const factor = 10 ** decimals;
     return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { useGrouping: false, maximumFractionDigits: decimals });
   };
-  const focusedRef = useRef<"x" | "y" | "diameter" | "height" | "gap" | null>(null);
+  const focusedRef = useRef<"x" | "y" | "diameter" | "height" | "gap" | "chamfer" | null>(null);
   const entryValueRef = useRef<number | null>(null);
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
   const [diameterText, setDiameterText] = useState(millimetres(spec.diameter));
   const [heightText, setHeightText] = useState(millimetres(spec.height));
   const [gapText, setGapText] = useState(millimetres(spec.gap));
+  const [chamferText, setChamferText] = useState(millimetres(spec.chamfer ?? 0));
   useEffect(() => {
     if (busy) {
       focusedRef.current = null;
@@ -137,13 +139,14 @@ export function MagnetPocketPanel({
   useEffect(() => { if (focusedRef.current !== "diameter") setDiameterText(millimetres(spec.diameter)); }, [spec.diameter]);
   useEffect(() => { if (focusedRef.current !== "height") setHeightText(millimetres(spec.height)); }, [spec.height]);
   useEffect(() => { if (focusedRef.current !== "gap") setGapText(millimetres(spec.gap)); }, [spec.gap]);
-  const focusField = (field: "x" | "y" | "diameter" | "height" | "gap") => {
+  useEffect(() => { if (focusedRef.current !== "chamfer") setChamferText(millimetres(spec.chamfer ?? 0)); }, [spec.chamfer]);
+  const focusField = (field: "x" | "y" | "diameter" | "height" | "gap" | "chamfer") => {
     focusedRef.current = field;
     if (field === "x") entryValueRef.current = coordinates ? coordinates.x : null;
     else if (field === "y") entryValueRef.current = coordinates ? coordinates.y : null;
-    else entryValueRef.current = spec[field];
+    else entryValueRef.current = spec[field] ?? 0;
   };
-  const blurField = (field: "x" | "y" | "diameter" | "height" | "gap") => {
+  const blurField = (field: "x" | "y" | "diameter" | "height" | "gap" | "chamfer") => {
     if (focusedRef.current !== field) return;
     focusedRef.current = null;
     entryValueRef.current = null;
@@ -151,9 +154,10 @@ export function MagnetPocketPanel({
     else if (field === "y") setYText(coordinates ? formatCoordinate(coordinates.y) : "");
     else if (field === "diameter") setDiameterText(millimetres(spec.diameter));
     else if (field === "height") setHeightText(millimetres(spec.height));
-    else setGapText(millimetres(spec.gap));
+    else if (field === "gap") setGapText(millimetres(spec.gap));
+    else setChamferText(millimetres(spec.chamfer ?? 0));
   };
-  const onFieldKeyDown = (field: "x" | "y" | "diameter" | "height" | "gap", event: ReactKeyboardEvent<HTMLInputElement>) => {
+  const onFieldKeyDown = (field: "x" | "y" | "diameter" | "height" | "gap" | "chamfer", event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return;
     if (event.key === "Escape") {
       event.preventDefault();
@@ -170,10 +174,11 @@ export function MagnetPocketPanel({
           onCoordinates(field === "x" ? saved : coordinates.x, field === "y" ? saved : coordinates.y);
         }
       } else {
-        const value = saved ?? spec[field];
+        const value = saved ?? spec[field] ?? 0;
         if (field === "diameter") setDiameterText(millimetres(value));
         else if (field === "height") setHeightText(millimetres(value));
-        else setGapText(millimetres(value));
+        else if (field === "gap") setGapText(millimetres(value));
+        else setChamferText(millimetres(value));
         if (saved !== null && spec[field] !== saved) {
           onSpec({ ...spec, [field]: saved });
         }
@@ -195,7 +200,7 @@ export function MagnetPocketPanel({
     }
   };
   /** A typed measure is taken when it is a number, held within its limits. */
-  const changeMeasure = (field: "diameter" | "height" | "gap", text: string, setText: (text: string) => void) => {
+  const changeMeasure = (field: "diameter" | "height" | "gap" | "chamfer", text: string, setText: (text: string) => void) => {
     setText(text);
     const value = parseLengthInput(text);
     if (text.trim() !== "" && Number.isFinite(value)) onSpec(normalizeMagnetPocketSpec({ ...spec, [field]: value }));
@@ -233,6 +238,8 @@ export function MagnetPocketPanel({
             : t(partnerResult?.locked ? "status.shapeLocked" : "magnetPocket.partner.blocked", { name: partner.name });
   const allowed = Boolean(ready && result?.allowed && !(allCorners && cornersProblem));
   const sizeId = magnetSizeId(spec);
+  const measures = magnetPocketMeasures(spec);
+  const mouth = magnetPocketMouthSummary(measures, workspace);
 
   return (
     <MovableToolPanel className="edge-modifier-panel thread-insert-panel magnet-pocket-panel" ariaLabel={title}>
@@ -284,7 +291,12 @@ export function MagnetPocketPanel({
       </div>
       <label className="edge-modifier-field">
         <span>{t("magnetPocket.gap")}</span>
-        <input type="text" inputMode="decimal" value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
+        <input type="text" inputMode="text" aria-label={t("magnetPocket.gap")} value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
+        <span className="shell-openings-summary">{t("magnetPocket.gapHint")}</span>
+      </label>
+      <label className="edge-modifier-field" title={t("magnetPocket.chamferHint")}>
+        <span>{t("magnetPocket.chamfer")}</span>
+        <input type="text" inputMode="decimal" value={chamferText} disabled={busy} onFocus={() => focusField("chamfer")} onBlur={() => blurField("chamfer")} onKeyDown={(event) => onFieldKeyDown("chamfer", event)} onChange={(event) => changeMeasure("chamfer", event.target.value, setChamferText)} />
       </label>
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("magnetPocket.shape")} title={t("magnetPocket.shapeHint")}>
         <span>{t("magnetPocket.shape")}</span>
@@ -301,7 +313,8 @@ export function MagnetPocketPanel({
         <span>{t("magnetPocket.well")}</span>
       </label>
       <div className="edge-modifier-target">
-        <span>{magnetPocketSummary(magnetPocketMeasures(spec), workspace)}</span>
+        <span>{magnetPocketSummary(measures, workspace)}</span>
+        {mouth ? <span>{mouth}</span> : null}
       </div>
       <label className="edge-modifier-check" title={t("magnetPocket.bothHint")}>
         <input type="checkbox" checked={both} disabled={busy} onChange={(event) => onBoth(event.currentTarget.checked)} />
