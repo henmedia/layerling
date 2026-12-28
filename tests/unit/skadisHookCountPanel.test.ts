@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { patchFromInspector } from "@/components/WorkplaneViewport";
 import { t } from "@/lib/i18n";
 import { skadisHolderDepth } from "@/lib/skadisGeometry";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
@@ -96,6 +97,17 @@ describe("the number of hooks in the panel", () => {
     const patch = onUpdate.mock.calls.at(-1)![0];
     expect(patch.skadisHookCount).toBe(2);
     expect(patch.width).toBeCloseTo(46.6, 6);
+  });
+
+  it("changes the width only, also with Keep proportions on", () => {
+    const { container, onUpdate } = mount("skadis", { width: 30, height: 30 });
+    type(container, "3");
+    const [patch, options] = onUpdate.mock.calls.at(-1)!;
+    const shape = { ...makeShapeFromAsset(libraryShapeAssets.find((entry) => entry.id === "skadis")!, { x: 0, z: 0, elevation: 0 }), id: "part", width: 30, height: 30 };
+    const kept = { ...shape, ...patchFromInspector(shape, patch, options, true, null) };
+    expect(kept.width).toBeCloseTo(86.6, 6);
+    expect(kept.height).toBe(30);
+    expect(kept.depth).toBeCloseTo(shape.depth!, 6);
   });
 
   it("ends the slider at the slots there are, so dragging it never changes the size", () => {

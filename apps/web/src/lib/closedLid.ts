@@ -169,6 +169,21 @@ function turnsBySides(lid: ManifoldSolid, fresh: ManifoldSolid): number[] {
   return to === undefined || sides.length > 16 ? [] : sides.map((side) => to - side);
 }
 
+/** The volume `solid`, moved `by` so far, has in common with `other`. */
+function sharedVolume(solid: ManifoldSolid, other: ManifoldSolid, by: ClearanceVec3) {
+  const moved = solid.translate(by);
+  try {
+    const common = moved.intersect(other);
+    try {
+      return common.volume();
+    } finally {
+      disposeManifold(common);
+    }
+  } finally {
+    disposeManifold(moved);
+  }
+}
+
 /**
  * The move that lays `lid` over `fresh`, the lid as Make lid makes it for the box now. Either may have been moved, turned
  * or turned over since, and the lid may have been resized or got a grip of its own: then the side it shares with the
@@ -196,24 +211,25 @@ function laidOver(runtime: ManifoldToplevel, lid: ManifoldSolid, fresh: Manifold
       if (tried.has(rounded)) continue;
       tried.add(rounded);
       const turned = new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(turn)).multiply(flip);
+      // Tried and freed at once: a lid that lies otherwise takes some hundred of them.
       const placed = lid.transform(mat4(turned));
-      created.push(placed);
-      const box = boxOf(placed);
-      const [low, high] = [[0, 1, 2].map((axis) => target.min[axis] - box.min[axis]), [0, 1, 2].map((axis) => target.max[axis] - box.max[axis])];
-      const places = [0, 1, 2].map((axis) => {
-        const middle = (low[axis] + high[axis]) / 2;
-        if (Math.abs(low[axis] - high[axis]) < 0.01) return [middle];
-        // A tab or an added grip sticks out on one side; a lid that was only made narrower lies in the middle.
-        return tab || low[axis] > high[axis] ? [middle, low[axis], high[axis]] : [middle];
-      });
-      for (const x of places[0]) for (const y of places[1]) for (const z of places[2]) {
-        const moved = placed.translate([x, y, z]);
-        const common = moved.intersect(fresh);
-        const share = common.volume() / volume;
-        created.push(moved, common);
-        const laid = { share, move: new THREE.Matrix4().makeTranslation(x, y, z).multiply(turned) };
-        if (share > ALIKE && !every) return [laid];
-        found.push(laid);
+      try {
+        const box = boxOf(placed);
+        const [low, high] = [[0, 1, 2].map((axis) => target.min[axis] - box.min[axis]), [0, 1, 2].map((axis) => target.max[axis] - box.max[axis])];
+        const places = [0, 1, 2].map((axis) => {
+          const middle = (low[axis] + high[axis]) / 2;
+          if (Math.abs(low[axis] - high[axis]) < 0.01) return [middle];
+          // A tab or an added grip sticks out on one side; a lid that was only made narrower lies in the middle.
+          return tab || low[axis] > high[axis] ? [middle, low[axis], high[axis]] : [middle];
+        });
+        for (const x of places[0]) for (const y of places[1]) for (const z of places[2]) {
+          const share = sharedVolume(placed, fresh, [x, y, z]) / volume;
+          const laid = { share, move: new THREE.Matrix4().makeTranslation(x, y, z).multiply(turned) };
+          if (share > ALIKE && !every) return [laid];
+          found.push(laid);
+        }
+      } finally {
+        disposeManifold(placed);
       }
     }
   }
@@ -282,9 +298,11 @@ function gapBeside(lid: ManifoldSolid, body: ManifoldSolid, created: ManifoldSol
   let best: FlatGap | null = null;
   let at = 0;
   for (const level of levels) {
-    const slices = upright.map((solid) => solid.slice(level));
-    const common = slices[0].intersect(slices[1]);
+    const slices: ReturnType<ManifoldSolid["slice"]>[] = [];
     try {
+      for (const solid of upright) slices.push(solid.slice(level));
+      const common = slices[0].intersect(slices[1]);
+      slices.push(common);
       const meet = common.toPolygons()[0]?.[0] as Point | undefined;
       const found: FlatGap | null = meet ? { gapMm: 0, lid: meet, body: meet } : gapBetween(slices[0].toPolygons() as Point[][], slices[1].toPolygons() as Point[][], best);
       if (!found || found === best) continue;
@@ -292,7 +310,7 @@ function gapBeside(lid: ManifoldSolid, body: ManifoldSolid, created: ManifoldSol
       at = level;
       if (meet) break;
     } finally {
-      [...slices, common].forEach((slice) => slice.delete());
+      slices.forEach((slice) => slice.delete());
     }
   }
   return best && { gapMm: best.gapMm, pointLid: pointBy([best.lid[0], best.lid[1], at], down), pointBody: pointBy([best.body[0], best.body[1], at], down) };
@@ -362,8 +380,12 @@ export async function closedLidFit(
     const shown = common.transform(mat4(closing));
     created.push(shown);
     const mesh = shown.getMesh();
-    const positions = Array.from(mesh.triVerts, (corner) => [0, 1, 2].map((axis) => mesh.vertProperties[corner * mesh.numProp + axis])).flat();
-    disposeManifold(mesh);
+    let positions: number[];
+    try {
+      positions = Array.from(mesh.triVerts, (corner) => [0, 1, 2].map((axis) => mesh.vertProperties[corner * mesh.numProp + axis])).flat();
+    } finally {
+      disposeManifold(mesh);
+    }
     const box = boxOf(shown);
     return { ...none, overlap: { volumeMm3, center: mid(box), box, positions } };
   }

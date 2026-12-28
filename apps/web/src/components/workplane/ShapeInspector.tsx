@@ -2967,7 +2967,8 @@ function skadisHookCountRow(shape: WorkplaneShape, layout: SkadisLayout, slots: 
       const depth = shapeDepth(shape);
       const round = normalizeSkadisPart(shape.skadisPart) === "cup" && Math.abs(skadisHolderDepth(depth, clearance) - width) < 1e-6;
       const nextDepth = round ? skadisDepthForHolder(least, clearance) : depth;
-      onUpdate({ skadisHookCount: count, width: least, depth: nextDepth, size: resizedShapeSize(least, nextDepth) }, { resizeAxis: "width" });
+      // `angle`: the width follows from the number, so "Keep proportions" must not scale the height and the plate with it.
+      onUpdate({ skadisHookCount: count, width: least, depth: nextDepth, size: resizedShapeSize(least, nextDepth) }, { resizeAxis: "width", angle: true });
     },
   };
 }

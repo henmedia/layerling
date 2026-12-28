@@ -182,8 +182,10 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     // in the clearance and print checks (Antigravity round 33).
     else delete next.supportRibFor;
     if (shape.lidFor) {
-      const body = ids.get(shape.lidFor.body);
-      const parts = shape.lidFor.parts?.flatMap((each) => ids.get(each) ?? []);
+      // Bundled, the box has a new id on its old base, which the lid still names.
+      const copied = (id: string) => ids.get(id) ?? idsByBase.get(localIdBase(id));
+      const body = copied(shape.lidFor.body);
+      const parts = shape.lidFor.parts?.flatMap((each) => copied(each) ?? []);
       if (!body) delete next.lidFor;
       else {
         next.lidFor = { ...shape.lidFor, body };

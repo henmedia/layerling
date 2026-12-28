@@ -122,7 +122,10 @@ export function ClearancePanel({
       ? t("clearance.tooFew")
       : problems === 0 && count("unchecked") === 0 && !result.tooFew
         ? t("clearance.allClear", { count: result.parts.length })
-        : (["overlap", "touching", "tight", "fine"] as const).filter((kind) => count(kind) > 0).map((kind) => t(`clearance.count.${kind}`, { count: count(kind) })).join(" · ");
+        : [
+          ...(["overlap", "touching", "tight", "fine"] as const).filter((kind) => count(kind) > 0).map((kind) => t(`clearance.count.${kind}`, { count: count(kind) })),
+          ...(count("unchecked") > 0 ? [`${t("clearance.kind.unchecked")}: ${count("unchecked")}`] : []),
+        ].join(" · ");
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel clearance-panel" ariaLabel={title}>
       {(handleProps) => (<>

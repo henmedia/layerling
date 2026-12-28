@@ -10,7 +10,7 @@ import { setLanguage } from "@/lib/i18n";
 import { lidBodyUp, lidClosedOnBox } from "@/lib/lidGroup";
 import { groupedWithMagnets, lidForShapes, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 import { sceneShape } from "@/lib/shapeCatalog";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -187,6 +187,15 @@ describe("a lid in the clearance check", () => {
     const result = await checkClearance([lid], { lidMates: [box] });
     expect(result.parts).toHaveLength(1);
     expect(result.lids).toMatchObject([{ body: "box", tight: true }]);
+  });
+
+  it("measures the lid of a copied bundle as well", async () => {
+    const { box, lid } = await withLid({ type: "plug", gap: 0.2 });
+    const bundle = { ...groupedShape([box, lid]), groupOperation: "bundle" as const };
+    const [copy] = cloneWorkplaneShapesWithFreshIds([bundle], "copy");
+    const found = await fit([bundle, { ...copy, x: 300 }]);
+    expect(found.map((entry) => entry.unchecked)).toEqual([null, null]);
+    expect(new Set(found.map((entry) => entry.body))).toEqual(new Set([bundle.id, copy.id]));
   });
 
   it("gives the lid a row of its own, with its place in the view", async () => {

@@ -113,6 +113,13 @@ describe("a pattern cut in round a knob (PR #2758)", () => {
     }
   }, 60_000);
 
+  it("stays closed with a height band of no height", () => {
+    for (const pattern of ["knurl", "grooves", "honeycomb", "cells"] as const) {
+      const result = applySurfaceTexture(knob(10, 20), { ...KNURL, pattern, zoneFrom: 50, zoneTo: 50 }, SMALL);
+      expect(report(result), pattern).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+    }
+  });
+
   it("ends at the ends of a height band in a straight line, not in the steps of its triangles", () => {
     const band = (settings: Partial<SurfaceTextureSettings>) => {
       let low = Infinity, high = -Infinity, off = 0;

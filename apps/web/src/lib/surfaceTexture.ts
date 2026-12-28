@@ -8070,7 +8070,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    */
   function bandCut(state: RefinedState, s: SurfaceTextureSettings, maxTriangles: number): RefinedState {
     const levels = [s.zoneFrom > 0 ? s.zoneFrom : null, s.zoneTo < 100 ? s.zoneTo : null].filter((at) => at !== null).map((at) => base.min[2] + (at / 100) * (base.size[2] || 1));
-    if (!levels.length || !endsUnderWall(s)) return state;
+    // A band of no height gets no pattern, and cut twice at one height the mesh came apart.
+    if (!levels.length || s.zoneFrom >= s.zoneTo || !endsUnderWall(s)) return state;
     const key = `${state.key}|band:${levels.join()}`;
     if (bandCutCache?.key === key) return bandCutCache.state;
     const { vertices: v, indices: I, parents } = state.mesh;

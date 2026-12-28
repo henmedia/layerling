@@ -6225,7 +6225,10 @@ export function LayerlingEditor({
   const clearanceStale = useMemo(() => {
     const checked = clearanceTool?.checked;
     if (!checked) return false;
-    const current = clearanceTool.scopeIds ? shapes.filter((shape) => checked.has(shape.id)) : shapes;
+    const scope = clearanceTool.scopeIds;
+    const chosen = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    // A lid made or shown since for a chosen box counts as well, and so does the box of a chosen lid.
+    const current = scope ? [...chosen, ...lidMates(chosen, shapes)] : chosen;
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
   }, [clearanceTool?.checked, clearanceTool?.scopeIds, shapes]);
   const clearanceOverlapShapes = useMemo(
