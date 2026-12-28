@@ -147,7 +147,7 @@ import { backupCopiesHere, backupDesignAlreadyThere, backupDifference, backupRen
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
-import { DESIGN_BACKUPS_KEY, LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, NO_DESIGN_BACKUPS, backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberDesignBackups, rememberFolderBackup, rememberFullBackup, type DesignBackups } from "@/lib/backupState";
+import { DESIGN_BACKUPS_KEY, LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, NO_DESIGN_BACKUPS, backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberZipBackup, type DesignBackups } from "@/lib/backupState";
 import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FILE_BACKUP_SETTINGS_STORAGE_KEY, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
@@ -5389,11 +5389,11 @@ export default function Home() {
       // Only a backup that is really out counts as the last one; on an iPad that can be after a tap on the message.
       const finished = () => {
         if (!scope && skipped.length === 0 && designs.length > 0) {
-          rememberFullBackup(startedAt);
+          rememberZipBackup(designs, startedAt, true);
           setLastFullBackup(startedAt);
         } else {
           // Chosen designs, a folder, or all but one that could not be read: these are backed up all the same (#3148).
-          rememberDesignBackups(packedIds, startedAt);
+          rememberZipBackup(designs.filter((design) => packedIds.includes(design.id)), startedAt, false);
         }
         setDesignBackups(readDesignBackups());
         const missing = [...skipped, ...unreadableShapes];
@@ -5517,8 +5517,9 @@ export default function Home() {
         rememberFolderBackup(startedAt);
         setLastFolderBackup(startedAt);
         // It is a full backup too, so the reminders for "Back up all" stay quiet.
-        rememberFullBackup(startedAt);
+        rememberZipBackup(current, startedAt, true);
         setLastFullBackup(startedAt);
+        setDesignBackups(readDesignBackups());
         tellShapesLeftOut(leftOut);
       }
     } catch {
@@ -7101,6 +7102,7 @@ export default function Home() {
               onHome={leftEditor}
               leaveRef={leaveEditorRef}
               onOpenLylProjectFile={openLylProjectFromFile}
+              contentRevision={() => (activeProjectId ? Math.max(newestRequestedRevision.get(activeProjectId) ?? 0, activeProject?.revision ?? 0) : 0)}
               backupState={() => backupNoteState(localDesigns, readLastFullBackup(), readDesignBackups())}
               onBackUpAllDesigns={() => {
                 // The save dialog comes first, while the click still counts; the start page then shows how it goes.

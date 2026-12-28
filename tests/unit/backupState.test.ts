@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
-import { backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFullBackup, rememberDesignBackups, rememberFullBackup } from "@/lib/backupState";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFullBackup, rememberDesignBackups, rememberFullBackup, rememberZipBackup } from "@/lib/backupState";
 import { takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -41,10 +41,42 @@ describe("where the browser's designs stand against their backups", () => {
   it("lets a new or an imported design wait from the day it came, however old it is", () => {
     const full = now - 28 * DAY;
     const imported = design("old", now, { createdAt: now - 400 * DAY });
-    noteDesignsSeen(["old"], now);
-    noteDesignsSeen(["old"], now + DAY);
+    noteDesignsSeen(["first"], now - 30 * DAY);
+    noteDesignsSeen(["first", "old"], now);
+    noteDesignsSeen(["first", "old"], now + DAY);
     expect(backupNoteState([imported], full, readDesignBackups())).toMatchObject({ kind: "changed", since: now });
     expect(backupNoteState([design("new", now, { createdAt: now - DAY })], full)).toMatchObject({ kind: "changed", since: now - DAY });
+  });
+
+  it("keeps the waiting time of designs that were here before this was noted, and after every later backup", () => {
+    const full = now - 28 * DAY;
+    rememberFullBackup(full);
+    noteDesignsSeen(["a"], now);
+    expect(backupNoteState([design("a", now)], full, readDesignBackups())).toMatchObject({ since: full });
+    rememberDesignBackups(["a"], now - 20 * DAY);
+    rememberFullBackup(now - 10 * DAY);
+    noteDesignsSeen(["a"], now);
+    expect(backupNoteState([design("a", now)], now - 10 * DAY, readDesignBackups())).toMatchObject({ since: now - 10 * DAY });
+  });
+
+  it("takes a revision ahead of the clock as backed up, for that design only", () => {
+    const ahead = design("a", now + 5);
+    for (const full of [true, false]) {
+      window.localStorage.clear();
+      rememberZipBackup([ahead, design("b", now - 5)], now, full);
+      const state = (b: number) => backupNoteState([ahead, design("b", b)], readLastFullBackup(), readDesignBackups());
+      expect(state(now - 5).kind).toBe("current");
+      expect(state(now + 3)).toMatchObject({ kind: "changed", missing: [{ name: "B" }] });
+    }
+  });
+
+  it("counts for this visit what a full storage does not keep", () => {
+    const refuse = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
+    rememberDesignBackups(["a"], 7);
+    expect(readDesignBackups().copies).toEqual({ a: 7 });
+    refuse.mockRestore();
+    rememberDesignBackups(["b"], 8);
+    expect(JSON.parse(window.localStorage.getItem("layerling.designBackups")!).copies).toEqual({ a: 7, b: 8 });
   });
 
   it("drops what a later backup of all designs covers, and keeps what is newer", () => {

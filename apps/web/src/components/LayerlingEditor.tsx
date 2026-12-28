@@ -3826,6 +3826,7 @@ export function LayerlingEditor({
   onOpenLylProjectFile,
   onBackUpAllDesigns,
   backupState,
+  contentRevision,
   onSaveSharedProject,
   onSaveExportFile,
   embedHost = null,
@@ -3872,6 +3873,8 @@ export function LayerlingEditor({
   onBackUpAllDesigns?: () => void;
   /** Where the browser's designs stand against their backups, for the reminder once a day. */
   backupState?: () => BackupNoteState;
+  /** The revision of what the editor last handed on; it can lie a little ahead of the clock. */
+  contentRevision?: () => number;
   /** `detached`: an earlier state from the History view, written as a new file that the design does not get tied to. */
   onSaveSharedProject?: (request: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => Promise<string>;
   /** An export file put into the server folder instead of the downloads (#779). Resolves to the notice; a file that is there already rejects with `exists`. */
@@ -32004,7 +32007,11 @@ export function LayerlingEditor({
       const view = historyViewStateRef.current;
       // What this file holds counts as backed up (#3148): a change still on its way to the page would get a later time
       // than the file, and the design would look changed since.
-      if (liveWholeDesign && !view && target !== "shared") handOnWaitingShapesRef.current();
+      if (liveWholeDesign && !view && target !== "shared") {
+        flushPendingNoteCommitRef.current();
+        handOnWaitingShapesRef.current();
+      }
+      const packedAt = Math.max(Date.now(), contentRevisionRef.current?.() ?? 0);
       const shapesNow = shapesRef.current;
       const notesNow = notesRef.current;
       const assetsNow = projectAssetsRef.current;
@@ -32083,7 +32090,7 @@ export function LayerlingEditor({
       if (!bytes) throw new Error(t("status.saveProjectFailed"));
       const trimmedNote = historyTrimmed ? t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total }) : "";
       const countAsBackup = () => {
-        if (liveWholeDesign && !view && infoNow.projectId) rememberDesignBackups([infoNow.projectId], now);
+        if (liveWholeDesign && !view && infoNow.projectId) rememberDesignBackups([infoNow.projectId], packedAt);
       };
       /** A message about the save with the note on the history after it, as a sentence of its own. */
       const withTrimmedNote = (text: string) => (trimmedNote ? `${/[.!?。]$/.test(text) ? text : `${text}.`} ${trimmedNote}` : text);
@@ -32226,6 +32233,8 @@ export function LayerlingEditor({
   const backupFolderAskedRef = useRef(false);
   const onBackUpAllDesignsRef = useRef(onBackUpAllDesigns);
   onBackUpAllDesignsRef.current = onBackUpAllDesigns;
+  const contentRevisionRef = useRef(contentRevision);
+  contentRevisionRef.current = contentRevision;
   const backupStateRef = useRef(backupState);
   backupStateRef.current = backupState;
   const takeSnapshotRef = useRef<() => Promise<boolean>>(async () => false);
