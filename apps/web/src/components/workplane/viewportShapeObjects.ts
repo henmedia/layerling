@@ -509,6 +509,21 @@ export function clamp(value: number, min: number, max: number) {
 }
 
 
+/** What tapeStore keeps of a key: a longer one was left out of the saved design, and its measurement fitted any body. */
+const TAPE_TOPOLOGY_KEY_LONGEST = 200;
+
+/** A long key as two running sums over all of it: only ever compared, never read. */
+function shortTapeTopologyKey(key: string) {
+  let a = 0x811c9dc5;
+  let b = 0x9e3779b1;
+  for (let index = 0; index < key.length; index += 1) {
+    const code = key.charCodeAt(index);
+    a = Math.imul(a ^ code, 0x01000193);
+    b = Math.imul(b ^ code, 0x85ebca6b) + index | 0;
+  }
+  return `${key.length}:${(a >>> 0).toString(36)}:${(b >>> 0).toString(36)}`;
+}
+
 export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
   const positions = shape.importedMesh?.positions ?? [];
   const positionSample = positions.length > 0
@@ -518,7 +533,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
   const brepSample = brep.length > 0
     ? Array.from({ length: Math.min(8, brep.length) }, (_, index) => brep.charCodeAt(Math.floor(index * (brep.length - 1) / Math.max(1, Math.min(8, brep.length) - 1)))).join(",")
     : "";
-  return JSON.stringify({
+  const key = JSON.stringify({
     kind: shape.kind,
     radius: shape.radius,
     steps: shape.steps,
@@ -1196,6 +1211,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     brep: [brep.length, brepSample],
     treatments: shape.edgeTreatments,
   }) + nestedSignatures(shape.groupedShapes, (child) => [child.id], tapeShapeTopologyKey);
+  return key.length > TAPE_TOPOLOGY_KEY_LONGEST ? shortTapeTopologyKey(key) : key;
 }
 
 /**

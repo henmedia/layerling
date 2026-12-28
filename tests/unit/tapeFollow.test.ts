@@ -1,12 +1,13 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { MeshBVH } from "three-mesh-bvh";
-import { createShapeObject, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
-import { followTapeEdges, tapeEdgesOfShape } from "@/components/workplane/viewportTape";
+import { createShapeObject, rebuildShapes, tapeShapeTopologyKey, turnTagsShown } from "@/components/workplane/viewportShapeObjects";
+import { followTapeEdges, tapeEdgesOfShape, withTapeTopologyKeys } from "@/components/workplane/viewportTape";
 import { tapeSegmentLengths, type TapeModel, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { PROFILE_BAR_TYPES, profileBarScaledPatch, profileBarStartFields, type ProfileBarType } from "@/lib/profileBar";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { matchTapeEdges } from "@/lib/tapeFollow";
+import { normalizeSavedTape } from "@/lib/tapeStore";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -188,5 +189,80 @@ describe("what is left to the check of before", () => {
     const corners = pair(before, 10, 10);
     expect(follow(measured(before, ...corners), [before], [{ ...before, x: 40, color: "#00ff00" }]).moved).toBe(0);
     expect(tapeEdgesOfShape({ ...before, groupedShapes: [before] })).toEqual([]);
+  });
+});
+
+describe("what the review by Antigravity turned up", () => {
+  const at = (...place: number[]) => new THREE.Vector3(...place);
+  const box = (x: number, z: number, wide = 2) => {
+    const [a, b, c, d] = [at(x, 0, z), at(x + wide, 0, z), at(x + wide, 0, z + 2), at(x, 0, z + 2)];
+    return [[a, b], [b, c], [d, c], [a, d]];
+  };
+
+  it("tells the two arcs of a keyhole apart, whatever order its triangles lie in", () => {
+    const before = start("keyhole");
+    const after = { ...before, depth: before.depth! * 1.5 };
+    createShapeObject(after, true).traverse((child) => { if (child instanceof THREE.Mesh) new MeshBVH(child.geometry); });
+    const [was, is] = [tapeEdgesOfShape(before), tapeEdgesOfShape(after)];
+    const match = matchTapeEdges(was, is)!;
+    was.filter((path) => path.length > 3 && path[0].distanceTo(path[path.length - 1]) > 0.01).forEach((path) => {
+      const moved = match.edge(path)!;
+      const top = (points: readonly THREE.Vector3[]) => Math.sign(points[Math.floor(points.length / 2)].z - points[0].z);
+      expect(moved.length).toBe(path.length);
+      expect(top(moved)).toBe(top(path));
+    });
+  });
+
+  it("tells holes of one form by their order, and gives no answer when that changes", () => {
+    const before = [...box(0, 0), ...box(10, 0)];
+    const moved = matchTapeEdges(before, [...box(13, 0), ...box(9, 0)])!;
+    expect(moved.point(at(0, 0, 0), true)!.x).toBe(9);
+    expect(moved.point(at(10, 0, 0), true)!.x).toBe(13);
+    expect(matchTapeEdges(before, [...box(0, 0), ...box(0, 10)])).toBeNull();
+  });
+
+  it("tells two edges that leave a corner to the same side by their slope, and gives no answer when that changes", () => {
+    const fork = (a: THREE.Vector3, b: THREE.Vector3) => [[at(0, 0, 0), a], [at(0, 0, 0), b]];
+    expect(matchTapeEdges(fork(at(2, 1, 10), at(3, 5, 1)), fork(at(3, 5, 0.1), at(2, 1, 1)))!.point(at(2, 1, 10), true)!.toArray()).toEqual([2, 1, 1]);
+    expect(matchTapeEdges(fork(at(1, 1, 10), at(2, 1, 1)), fork(at(2, 1, 10), at(1, 1, 1)))).toBeNull();
+  });
+
+  it("still finds every corner of a star, a heart and a gear", () => {
+    for (const kind of ["star", "heart", "gear"]) {
+      const before = start(kind);
+      expect(matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape({ ...before, width: before.width! * 1.1 })), kind).not.toBeNull();
+    }
+  });
+
+  it("knows no lobe of a turning knob on a fluted one", () => {
+    const lobed = start("turningKnob", { turningKnobGrip: "lobed" } as Partial<WorkplaneShape>);
+    expect(matchTapeEdges(tapeEdgesOfShape(lobed), tapeEdgesOfShape({ ...lobed, turningKnobGrip: "fluted" } as WorkplaneShape))).toBeNull();
+  });
+
+  it("follows a body whose tag is shown turned over", () => {
+    const before = bar("l", 30, 30, { profileBarRadius: 0 });
+    const after = { ...before, width: 40 };
+    const straight = tapeEdgesOfShape({ ...before }).map((path) => path.map((point) => point.toArray()));
+    turnTagsShown(null, ["a"]);
+    try {
+      expect(tapeEdgesOfShape(before).map((path) => path.map((point) => point.toArray()))).toEqual(straight);
+      expect(matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape(after))).not.toBeNull();
+    } finally {
+      turnTagsShown(null, []);
+    }
+  });
+
+  it("keeps the form of every shape with a saved measurement, and writes it to one saved without", () => {
+    for (const asset of toolbarShapeAssets) {
+      const shape = makeShapeFromAsset(asset, { x: 0, z: 0 });
+      expect(tapeShapeTopologyKey(shape).length, asset.id).toBeLessThanOrEqual(200);
+    }
+    const before = bar("slotted", 33, 33);
+    const key = tapeShapeTopologyKey(before);
+    expect(tapeShapeTopologyKey({ ...before, profileBarSlot: (before.profileBarSlot ?? 8) + 1 } as WorkplaneShape)).not.toBe(key);
+    const model = withTapeTopologyKeys(measured(before, at(16, 16, 0), at(-16, 16, 0)), () => before);
+    expect(model.points[0].attachment!.topologyKey).toBe(key);
+    expect(withTapeTopologyKeys(model, () => bar("i", 33, 33))).toBe(model);
+    expect(normalizeSavedTape(JSON.parse(JSON.stringify(model)))!.points[0].attachment!.topologyKey).toBe(key);
   });
 });

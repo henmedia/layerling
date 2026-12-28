@@ -16,7 +16,7 @@ import { wallThicknessAt } from "@/lib/tapeThickness";
 import { triangleRim, type TapeElement, type Triangle, type Vec3 } from "@/lib/tapeElements";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeCandidate, type TapeCentre, type TapeCentreKind, activeClippingPlanes, hasActiveClipping, pointCutAway, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces, tapeEdgeWorldPoints, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { clamp, createShapeObject, shapeGeometrySignature } from "./viewportShapeObjects";
+import { clamp, createShapeObject, shapeGeometrySignature, tapeShapeTopologyKey } from "./viewportShapeObjects";
 import { matchTapeEdges, type TapeEdgeMatch } from "@/lib/tapeFollow";
 
 /**
@@ -1234,14 +1234,17 @@ const tapeShapeEdgePaths = new WeakMap<WorkplaneShape, THREE.Vector3[][]>();
  * The sharp edges of a body as it is described, whether drawn or not, in its own axes and in millimetres from its middle:
  * what matchTapeEdges compares when the body changes (Discussion #3165). The lines on the screen would not do: a chosen
  * body shows more of them than another, and the old body is no longer drawn. A body made of other bodies or of a mesh is
- * only stretched when its size changes, so its measurements need none of this; it has no edges here.
+ * only stretched when its size changes, so its measurements need none of this; it has no edges here. Nor has a ruler, a
+ * stretched box, or a knurl, whose near two thousand edges change in number and take a tenth of a second at every step.
  */
 export function tapeEdgesOfShape(shape: WorkplaneShape): THREE.Vector3[][] {
-  if (shape.importedMesh || shape.groupedShapes?.length) return [];
+  if (shape.importedMesh || shape.groupedShapes?.length || shape.kind === "ruler" || shape.kind === "knurl") return [];
   const known = tapeShapeEdgePaths.get(shape);
   if (known) return known;
+  // Without its id, or a body whose tag is just shown turned over would be made turned over too; without its picture, which
+  // would be loaded for nothing.
   const object = createShapeObject({
-    ...shape, x: 0, z: 0, elevation: -shape.height / 2, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: false, mirrorY: false, mirrorZ: false,
+    ...shape, id: "", imagePlate: undefined, x: 0, z: 0, elevation: -shape.height / 2, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: false, mirrorY: false, mirrorZ: false,
   }, false, undefined, false, undefined, 0, true);
   object.updateMatrixWorld(true);
   const paths: THREE.Vector3[][] = [];
@@ -1253,6 +1256,23 @@ export function tapeEdgesOfShape(shape: WorkplaneShape): THREE.Vector3[][] {
   disposeObject(object);
   tapeShapeEdgePaths.set(shape, paths);
   return paths;
+}
+
+/**
+ * The model with the form each measurement was taken on written to it where that is missing, as in a design saved while
+ * long keys were left out: without one it counts as fitting any body. The same model when nothing was missing.
+ */
+export function withTapeTopologyKeys(model: TapeModel, shapeOf: (id: string) => WorkplaneShape | undefined): TapeModel {
+  let filled = false;
+  const keyed = <T extends { shapeId: string; topologyKey?: string }>(attachment: T): T => {
+    const shape = attachment.topologyKey ? undefined : shapeOf(attachment.shapeId);
+    if (!shape) return attachment;
+    filled = true;
+    return { ...attachment, topologyKey: tapeShapeTopologyKey(shape) };
+  };
+  const points = model.points.map((point) => (point.attachment ? { ...point, attachment: keyed(point.attachment) } : point));
+  const segments = model.segments.map((segment) => (segment.edge ? { ...segment, edge: keyed(segment.edge) } : segment));
+  return filled ? { ...model, points, segments } : model;
 }
 
 const sizeOfShape = (shape: WorkplaneShape): [number, number, number] => [shapeWidth(shape), shape.height, shapeDepth(shape)];

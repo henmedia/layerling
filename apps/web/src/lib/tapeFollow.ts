@@ -8,7 +8,7 @@ import * as THREE from "three";
  *
  * Both bodies are given by their edges, chained where they run on smoothly, in the body's own axes and in millimetres; in
  * what order does not matter. One corner is laid on one of the other body and the edges are walked from there, each onto
- * the one that leaves its corner to the same side. Only a walk that takes every edge to one of its own counts, so a body
+ * the one that sets out from its corner to the same side. Only a walk that takes every edge to one of its own counts, so a body
  * of another form has no answer, and its measurements are judged as before.
  */
 export type TapeEdgePaths = ReadonlyArray<readonly THREE.Vector3[]>;
@@ -47,6 +47,17 @@ function cornerNumbers(reach: number) {
 /** An edge as it leaves a corner: straight or not, to which side on each axis, and the corner it runs to. */
 type Leaving = { path: number; end: 0 | 1; way: string; direction: THREE.Vector3; to: number };
 
+/**
+ * How two edges that leave a corner to the same side lie to each other, seen along each axis: which is the steeper. A
+ * stretch along the axes never changes that, whatever it does to the angles.
+ */
+function steeper(a: THREE.Vector3, b: THREE.Vector3) {
+  const signs = [[a.y * b.x, b.y * a.x], [a.z * b.x, b.z * a.x], [a.z * b.y, b.z * a.y]].map(([one, other]) => (Math.abs(Math.abs(one) - Math.abs(other)) <= 1e-5 ? 0 : Math.abs(one) > Math.abs(other) ? 1 : -1));
+  return { signs, order: signs.find((sign) => sign !== 0) ?? 0 };
+}
+
+const signsOf = (direction: THREE.Vector3) => AXES.map((axis) => (Math.abs(direction[axis]) <= LEVEL ? "0" : direction[axis] > 0 ? "+" : "-")).join("");
+
 function cornersOf(paths: TapeEdgePaths, closed: boolean[], reach: number) {
   const numberOf = cornerNumbers(reach);
   const corners: Array<{ point: THREE.Vector3; leaving: Leaving[]; look: string }> = [];
@@ -59,39 +70,75 @@ function cornersOf(paths: TapeEdgePaths, closed: boolean[], reach: number) {
       return number;
     });
     ([0, 1] as const).forEach((end) => {
-      const direction = ends[1 - end].clone().sub(ends[end]).normalize();
-      const way = `${path.length === 2 ? "straight" : "bent"}${AXES.map((axis) => (Math.abs(direction[axis]) <= LEVEL ? "0" : direction[axis] > 0 ? "+" : "-")).join("")}`;
+      // The way it sets out, not where it ends: the two arcs of a keyhole run between the same two corners.
+      const direction = path[end === 0 ? 1 : path.length - 2].clone().sub(ends[end]).normalize();
+const chord = ends[1 - end].clone().sub(ends[end]).normalize();
+      // Both, for a bent one: the two tips of a heart send their arcs out alike, and only one of them lies below the other.
+      const way = path.length === 2 ? `straight${signsOf(direction)}` : `bent${signsOf(direction)}${signsOf(chord)}`;
       corners[numbers[end]].leaving.push({ path: index, end, way, direction, to: numbers[1 - end] });
     });
   });
   corners.forEach((corner) => {
-    corner.leaving.sort((a, b) => (a.way < b.way ? -1 : a.way > b.way ? 1 : a.direction.x - b.direction.x || a.direction.y - b.direction.y || a.direction.z - b.direction.z));
-    corner.look = corner.leaving.map((edge) => edge.way).join(" ");
+    corner.leaving.sort((a, b) => (a.way < b.way ? -1 : a.way > b.way ? 1 : steeper(a.direction, b.direction).order));
+    corner.look = corner.leaving.map((edge, index, all) => (
+      all[index - 1]?.way === edge.way ? `${edge.way}/${steeper(all[index - 1].direction, edge.direction).signs.join("")}` : edge.way
+    )).join(" ");
   });
   return corners;
 }
 
-type Partner = { path: number; turned: boolean };
+/** Two edges that set out along one line: nothing at this corner tells them apart. */
+const sameSide = (edge: Leaving, other: Leaving | undefined) => other?.way === edge.way && steeper(edge.direction, other.direction).order === 0;
 
-/** The edges with ends, each with the one it became, or null. */
+type Partner = { path: number; turned: boolean };
+type Corners = ReturnType<typeof cornersOf>;
+
+/** The corners that hang together by edges, as lists of their numbers. */
+function partsOf(corners: Corners) {
+  const partOf: number[] = [];
+  const parts: number[][] = [];
+  corners.forEach((_, first) => {
+    if (partOf[first] !== undefined) return;
+    const part = [first];
+    partOf[first] = parts.length;
+    for (let next = 0; next < part.length; next += 1) corners[part[next]].leaving.forEach(({ to }) => {
+      if (partOf[to] !== undefined) return;
+      partOf[to] = parts.length;
+      part.push(to);
+    });
+    parts.push(part);
+  });
+  return { partOf, parts };
+}
+
+/** For each of some places a text saying the how manieth it is along each axis; places level with each other share one. */
+function ranksOf(places: number[][], reach: number) {
+  const levels = (places[0] ?? []).map((_, axis) => places.map((place) => place[axis]).sort((a, b) => a - b)
+    .filter((value, index, all) => index === 0 || value - all[index - 1] > reach));
+  return places.map((place) => place.map((value, axis) => levels[axis].filter((level) => level <= value).length).join(","));
+}
+
+/**
+ * The edges with ends, each with the one it became. Nothing is guessed: two edges that set out along one line are told
+ * apart from their other ends or not at all, and a part that fits onto itself or onto another in two ways has no
+ * answer. Parts of one form, such as the slots of a grating, are told by their order along each axis.
+ */
 function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore: boolean[], closedAfter: boolean[], partners: Partner[]): boolean {
   const old = cornersOf(before, closedBefore, reachOf(before, 1e-5, 1e-6));
   const now = cornersOf(after, closedAfter, reachOf(after, 1e-5, 1e-6));
   if (old.length !== now.length) return false;
   const byLook = new Map<string, number[]>();
-  now.forEach((corner, index) => byLook.set(corner.look, [...(byLook.get(corner.look) ?? []), index]));
-  const inBox = (paths: TapeEdgePaths) => {
-    const box = new THREE.Box3();
-    paths.forEach((path) => path.forEach((point) => box.expandByPoint(point)));
-    const size = box.getSize(new THREE.Vector3());
-    return (point: THREE.Vector3) => new THREE.Vector3(...AXES.map((axis) => (point[axis] - box.min[axis]) / Math.max(1e-6, size[axis])));
-  };
-  const oldPlace = inBox(before);
-  const newPlace = inBox(after);
-  const wentTo = new Map<number, number>();
-  const taken = new Set<number>();
-  /** From one corner laid on another, over every edge that hangs together with it. */
-  const walk = (from: number, onto: number) => {
+  now.forEach((corner, index) => {
+    const alike = byLook.get(corner.look);
+    if (alike) alike.push(index);
+    else byLook.set(corner.look, [index]);
+  });
+  const oldParts = partsOf(old).parts;
+  const { partOf, parts: newParts } = partsOf(now);
+  if (oldParts.length !== newParts.length) return false;
+
+  /** From one corner laid on another, over the whole part. */
+  const walk = (part: number[], from: number, onto: number) => {
     const went = new Map([[from, onto]]);
     const came = new Set([onto]);
     const found = new Map<number, Partner>();
@@ -103,6 +150,7 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
       if (a.look !== b.look) return null;
       for (let index = 0; index < a.leaving.length; index += 1) {
         const edge = a.leaving[index];
+        if (sameSide(edge, a.leaving[index - 1]) || sameSide(edge, a.leaving[index + 1])) continue;
         const other = b.leaving[index];
         const partner = { path: other.path, turned: edge.end !== other.end };
         const known = found.get(edge.path);
@@ -112,49 +160,73 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
         if (there !== undefined) {
           if (there !== other.to) return null;
         } else {
-          if (came.has(other.to) || taken.has(other.to)) return null;
+          if (came.has(other.to)) return null;
           went.set(edge.to, other.to);
           came.add(other.to);
           open.push(edge.to);
         }
       }
     }
-    return { went, found };
+    const edges = new Set(part.flatMap((corner) => old[corner].leaving.map((edge) => edge.path)));
+    const reached = new Set([...found.values()].map((partner) => partner.path));
+    return went.size === part.length && found.size === edges.size && reached.size === edges.size ? found : null;
   };
-  for (let corner = 0; corner < old.length; corner += 1) {
-    if (wentTo.has(corner)) continue;
-    // Several parts of one form, such as the slots of a grating: the one nearest to the same place first.
-    const place = oldPlace(old[corner].point);
-    const candidates = (byLook.get(old[corner].look) ?? []).filter((index) => !taken.has(index))
-      .map((index) => ({ index, off: newPlace(now[index].point).distanceToSquared(place) }))
-      .sort((a, b) => a.off - b.off);
-    let done: ReturnType<typeof walk> = null;
-    for (const { index } of candidates) {
-      done = walk(corner, index);
-      if (done) break;
+
+  const groups = new Map<string, Array<{ part: number; onto: Map<number, Map<number, Partner>> }>>();
+  for (let part = 0; part < oldParts.length; part += 1) {
+    const corners = oldParts[part];
+    const alike = (corner: number) => byLook.get(old[corner].look)?.length ?? 0;
+    const from = corners.reduce((best, corner) => (alike(corner) < alike(best) ? corner : best));
+    const onto = new Map<number, Map<number, Partner>>();
+    for (const corner of byLook.get(old[from].look) ?? []) {
+      if (newParts[partOf[corner]].length !== corners.length) continue;
+      const found = walk(corners, from, corner);
+      if (!found) continue;
+      if (onto.has(partOf[corner])) return false;
+      onto.set(partOf[corner], found);
     }
-    if (!done) return false;
-    done.went.forEach((to, from) => {
-      wentTo.set(from, to);
-      taken.add(to);
-    });
-    done.found.forEach((partner, path) => { partners[path] = partner; });
+    if (onto.size === 0) return false;
+    const key = [...onto.keys()].sort((a, b) => a - b).join(",");
+    groups.set(key, [...(groups.get(key) ?? []), { part, onto }]);
+  }
+
+  const middleOf = (corners: Corners, part: number[]) => new THREE.Box3().setFromPoints(part.map((corner) => corners[corner].point)).getCenter(new THREE.Vector3()).toArray();
+  for (const members of groups.values()) {
+    const options = [...members[0].onto.keys()];
+    if (options.length !== members.length) return false;
+    const oldRanks = ranksOf(members.map(({ part }) => middleOf(old, oldParts[part])), reachOf(before, 1e-4, 1e-5));
+    const newRanks = ranksOf(options.map((part) => middleOf(now, newParts[part])), reachOf(after, 1e-4, 1e-5));
+    if (new Set(oldRanks).size !== members.length || new Set(newRanks).size !== options.length) return false;
+    for (let index = 0; index < members.length; index += 1) {
+      const option = newRanks.indexOf(oldRanks[index]);
+      if (option < 0) return false;
+      members[index].onto.get(options[option])!.forEach((partner, path) => { partners[path] = partner; });
+    }
   }
   return true;
+}
+
+/** How often a rim turns from bulging out to bending in: a lobed grip is no fluted one, whatever its size. */
+function turnsOf(rim: readonly THREE.Vector3[]) {
+  const sides = rim.slice(1).map((point, index) => point.clone().sub(rim[index]).normalize()).filter((side) => side.lengthSq() > 0.5);
+  const bends = sides.map((side, index) => side.clone().cross(sides[(index + 1) % sides.length]));
+  const normal = new THREE.Vector3();
+  rim.forEach((point, index) => normal.add(point.clone().sub(rim[0]).cross(rim[(index + 1) % rim.length].clone().sub(rim[0]))));
+  normal.normalize();
+  const signs = bends.map((bend) => bend.dot(normal)).filter((bend) => Math.abs(bend) > 1e-3).map(Math.sign);
+  return signs.filter((sign, index) => sign !== signs[(index + 1) % signs.length]).length;
 }
 
 /** The edges without ends, such as rims: told by the order of their middles and of their sizes along each axis. */
 function pairClosedEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore: boolean[], closedAfter: boolean[], partners: Partner[]): boolean {
   const ranked = (paths: TapeEdgePaths, closed: boolean[]) => {
-    const reach = reachOf(paths, 1e-4, 1e-5);
     const rims = paths.flatMap((path, index) => {
       if (!closed[index]) return [];
       const box = new THREE.Box3().setFromPoints(path as THREE.Vector3[]);
       return [{ index, values: [...box.getCenter(new THREE.Vector3()).toArray(), ...box.getSize(new THREE.Vector3()).toArray()] }];
     });
-    const levels = [0, 1, 2, 3, 4, 5].map((part) => rims.map((rim) => rim.values[part]).sort((a, b) => a - b)
-      .filter((value, index, all) => index === 0 || value - all[index - 1] > reach));
-    return new Map(rims.map((rim) => [rim.values.map((value, part) => levels[part].filter((level) => level <= value).length).join(","), rim.index]));
+    const ranks = ranksOf(rims.map((rim) => rim.values), reachOf(paths, 1e-4, 1e-5));
+    return new Map(rims.map((rim, index) => [`${ranks[index]} ${turnsOf(paths[rim.index])}`, rim.index]));
   };
   const old = ranked(before, closedBefore);
   const now = ranked(after, closedAfter);
