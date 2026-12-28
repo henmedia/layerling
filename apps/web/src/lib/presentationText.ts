@@ -23,7 +23,7 @@ export const PRESENTATION_TEXT_MAX_LINES = 20;
 /** Offered first, for the letters and the box alike. */
 export const PRESENTATION_TEXT_PRESETS = ["#ffffff", "#f3f2f0", "#8a949c", "#333333", "#000000", "#1f4e79", "#b3261e"] as const;
 
-const PRESENTATION_TEXT_STORAGE_PREFIX = "layerling.presentationText.";
+export const PRESENTATION_TEXT_STORAGE_PREFIX = "layerling.presentationText.";
 
 /** What was typed, spaces and empty lines at the end included: they are on their way to more. */
 export function presentationTextOf(value: unknown): string {
@@ -58,13 +58,25 @@ const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((listener) => listener());
 /** What the storage refused, or a design without an id has; it lasts until the page is left. */
 const unstored = new Map<string, PresentationText | null>();
-/** The last value read, so the same text is the same object as long as nobody changes it. */
-let read: { id: string; raw: string | null; value: PresentationText } | null = null;
+/** The last value read of each design, so the same text is the same object as long as nobody changes it. */
+const read = new Map<string, { raw: string; value: PresentationText }>();
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => {
-    if (event.key === null || event.key.startsWith(PRESENTATION_TEXT_STORAGE_PREFIX)) tell();
+    if (event.key === null) unstored.clear();
+    if (event.key === null || event.key.startsWith(PRESENTATION_TEXT_STORAGE_PREFIX)) presentationTextStored([event.key ?? PRESENTATION_TEXT_STORAGE_PREFIX]);
   });
+}
+
+/** Others wrote or removed these keys of the storage: what stands there counts, not a text it refused before. */
+export function presentationTextStored(keys: Iterable<string>) {
+  let any = false;
+  for (const key of keys) {
+    if (!key.startsWith(PRESENTATION_TEXT_STORAGE_PREFIX)) continue;
+    unstored.delete(key.slice(PRESENTATION_TEXT_STORAGE_PREFIX.length));
+    any = true;
+  }
+  if (any) tell();
 }
 
 export function readPresentationText(projectId: string | null | undefined): PresentationText {
@@ -77,14 +89,19 @@ export function storedPresentationText(id: string): PresentationText {
   if (typeof window === "undefined") return DEFAULT_PRESENTATION_TEXT;
   try {
     const raw = id ? window.localStorage.getItem(PRESENTATION_TEXT_STORAGE_PREFIX + id) : null;
-    if (read?.id === id && read.raw === raw) return read.value;
+    if (!raw) {
+      read.delete(id);
+      return DEFAULT_PRESENTATION_TEXT;
+    }
+    const last = read.get(id);
+    if (last?.raw === raw) return last.value;
     let value = DEFAULT_PRESENTATION_TEXT;
     try {
-      value = (raw ? normalizePresentationText(JSON.parse(raw)) : null) ?? DEFAULT_PRESENTATION_TEXT;
+      value = normalizePresentationText(JSON.parse(raw)) ?? DEFAULT_PRESENTATION_TEXT;
     } catch {
       // Not readable: as if there were none.
     }
-    read = { id, raw, value };
+    read.set(id, { raw, value });
     return value;
   } catch {
     return DEFAULT_PRESENTATION_TEXT;

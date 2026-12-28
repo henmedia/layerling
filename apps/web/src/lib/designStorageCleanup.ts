@@ -1,3 +1,5 @@
+import { PRESENTATION_TEXT_STORAGE_PREFIX, presentationTextStored } from "@/lib/presentationText";
+
 /**
  * What the browser keeps beside a design under its id: its view, its saved views, its named selections, its
  * measurements, its drawing's title block, its presentation's text. Deleting a design left all of that behind for good, and the named
@@ -61,6 +63,7 @@ export function writeDesignStorageValues(before: Map<string, string | null>, { w
       // As with every other write of these: the design itself is not held up by it.
     }
   }
+  presentationTextStored([...before.keys()].map((name) => (from && as ? name.slice(0, name.length - from.length) + as : name)));
 }
 
 /** Designs deleted in this tab: their unmounting viewport must not re-write localStorage after cleanup. */
@@ -96,15 +99,15 @@ export function removeDesignStorage(projectIds: readonly string[], storage?: Pic
       target = null;
     }
   }
-  if (!target) return;
-  for (const projectId of projectIds) {
+  for (const projectId of target ? projectIds : []) {
     if (!projectId) continue;
     for (const prefix of PER_DESIGN_STORAGE_PREFIXES) {
       try {
-        target.removeItem(prefix + projectId);
+        target!.removeItem(prefix + projectId);
       } catch {
         // A browser that refuses keeps the leftover; the design is gone all the same.
       }
     }
   }
+  presentationTextStored(projectIds.filter(Boolean).map((projectId) => PRESENTATION_TEXT_STORAGE_PREFIX + projectId));
 }

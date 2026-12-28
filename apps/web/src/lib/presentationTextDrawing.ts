@@ -51,7 +51,7 @@ function wrapped(measure: (text: string) => number, paragraph: string, room: num
       continue;
     }
     if (/^\s/.test(piece)) {
-      lines.push(line);
+      if (line) lines.push(line);
       line = "";
       continue;
     }
@@ -87,7 +87,7 @@ export function presentationTextLayout(context: Measure, { on, text, corner }: P
     const room = Math.max(size, Math.min(width - 2 * margin, width * (width < NARROW ? 0.92 : 0.6)) - 2 * padding);
     const lines = shown.split("\n").flatMap((paragraph) => {
       const rtl = FROM_THE_RIGHT.test(FIRST_LETTER.exec(paragraph)?.[0] ?? "");
-      return wrapped(measure, paragraph, room).map((line) => ({ text: line, rtl }));
+      return wrapped(measure, paragraph.trimEnd(), room).map((line) => ({ text: line, rtl }));
     });
     const lineHeight = Math.round(size * 1.35);
     const boxWidth = Math.ceil(Math.max(...lines.map((line) => measure(line.text)))) + 2 * padding;

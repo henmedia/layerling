@@ -17,6 +17,7 @@ import {
   type PresentationText,
 } from "@/lib/presentationText";
 import { layPresentationText, presentationTextLayout } from "@/lib/presentationTextDrawing";
+import { takeBackDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { designSidesOf, joinedSides, sidesContents, sidesUnsent } from "@/lib/serverDesignParts";
 import type { TurnSaving } from "@/lib/useTurnRecording";
 
@@ -54,6 +55,10 @@ describe("the text of the presentation", () => {
     expect(readPresentationText("p1")).toEqual(text());
     expect(readPresentationText("p1")).toBe(readPresentationText("p1"));
     expect(readPresentationText("p2")).toBe(DEFAULT_PRESENTATION_TEXT);
+    const first = readPresentationText("p1");
+    writePresentationText("p2", text({ text: "other" }));
+    expect(readPresentationText("p2").text).toBe("other");
+    expect(readPresentationText("p1")).toBe(first);
     writePresentationText("p1", null);
     expect(window.localStorage.getItem("layerling.presentationText.p1")).toBeNull();
   });
@@ -66,6 +71,33 @@ describe("the text of the presentation", () => {
     full.mockRestore();
     writePresentationText("p3", null);
     expect(readPresentationText("p3").text).toBe("");
+  });
+
+  it("shows what stands there again once a write beside the design was taken back, and after another tab wrote", () => {
+    const key = "layerling.presentationText.p4";
+    writePresentationText("p4", text({ text: "Old" }));
+    const old = window.localStorage.getItem(key);
+    const told = vi.fn();
+    cleanups.push(subscribeToPresentationText(told));
+    writePresentationText("p4", text({ text: "New" }));
+    writeDesignStorageValues(new Map([[key, old]]), { written: new Map([[key, window.localStorage.getItem(key)]]) });
+    expect(told).toHaveBeenCalledTimes(2);
+    expect(readPresentationText("p4").text).toBe("Old");
+    const refuse = () => {
+      const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
+      writePresentationText("p4", text({ text: "Refused" }));
+      full.mockRestore();
+      expect(readPresentationText("p4").text).toBe("Refused");
+    };
+    refuse();
+    writeDesignStorageValues(new Map([[key, old]]), { written: new Map([[key, old]]) });
+    expect(readPresentationText("p4").text).toBe("Old");
+    refuse();
+    window.dispatchEvent(new StorageEvent("storage", { key }));
+    expect(readPresentationText("p4").text).toBe("Old");
+    refuse();
+    takeBackDesignStorage("p4");
+    expect(readPresentationText("p4")).toBe(DEFAULT_PRESENTATION_TEXT);
   });
 
   it("goes along in the .lyl", async () => {
@@ -130,6 +162,10 @@ describe("how it is set", () => {
     const long = set(text({ text: "X".repeat(300) }), 640, 334)!;
     expect(long.lines.map((line) => line.text).join("")).toBe("X".repeat(300));
     expect(long.x + long.width).toBeLessThan(640);
+    // Spaces at the end of a line that just fits make no empty line.
+    const room = long.lines[0].text.length;
+    expect(set(text({ text: `${"a".repeat(room)}  \nSecond` }), 640, 334)!.lines.map((line) => line.text)).toEqual(["a".repeat(room), "Second"]);
+    expect(set(text({ text: "one\n\ntwo" }), 640, 334)!.lines.map((line) => line.text)).toEqual(["one", "", "two"]);
     const full = set(text({ text: "line\n".repeat(20) }), 640, 334)!;
     expect(full.height).toBeLessThanOrEqual(334);
   });
