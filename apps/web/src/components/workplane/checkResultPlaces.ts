@@ -29,6 +29,13 @@ const boxAround = (a: ClearanceVec3, b: ClearanceVec3): ClearanceBox => ({
 /** Where a row of the result lies, for the view: the gap's two points, or the middle of an overlap or of a touch. */
 export function clearanceMarkFor(result: ClearanceResult, key: string, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale">, request: number): ClearanceMark | null {
   const same = (entry: { a: string; b: string }) => clearancePairKey(entry.a, entry.b) === key;
+  const lid = result.lids.find((entry) => entry.key === key);
+  if (lid?.overlap) {
+    return { kind: "overlap", a: lid.overlap.center, b: lid.overlap.center, box: lid.overlap.box, request, label: `${formatEstimateNumber(lid.overlap.volumeMm3, lid.overlap.volumeMm3 < 10 ? 2 : 1)} mm³` };
+  }
+  if (lid?.pointLid && lid.pointBody && lid.gapMm !== null) {
+    return { kind: lid.tight ? "tight" : "fine", a: lid.pointLid, b: lid.pointBody, box: boxAround(lid.pointLid, lid.pointBody), request, label: formatClearanceLength(lid.gapMm, workspace) };
+  }
   const overlap = result.overlaps.find(same);
   if (overlap) {
     return { kind: "overlap", a: overlap.center, b: overlap.center, box: overlap.box, request, label: `${formatEstimateNumber(overlap.volumeMm3, overlap.volumeMm3 < 10 ? 2 : 1)} mm³` };
@@ -52,6 +59,8 @@ export function clearanceMarkFor(result: ClearanceResult, key: string, workspace
 
 /** The objects a row of the result names: marked in the view while the row is shown. */
 export function clearanceRowIds(result: ClearanceResult, key: string): string[] {
+  const lid = result.lids.find((entry) => entry.key === key);
+  if (lid) return [lid.lid, lid.body];
   const ids = result.parts.filter((part) => key.split("\u0000").includes(part.key)).map((part) => part.id);
   return [...new Set(ids)];
 }

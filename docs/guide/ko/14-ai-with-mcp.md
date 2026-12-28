@@ -164,7 +164,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_measure_section` | 절단 평면 위에서 윤곽선에 스냅되는 두 점 사이의 거리(벽 두께, 틈, 결합 유격 등)를 측정합니다 |
 | `layerling_show_overhangs` | 오버행 빗금 표시를 켜거나 끄고 각도를 설정하며, 각 바디별로 서포트가 필요한 면적을 보고합니다 |
 | `layerling_estimate_print` | 선택된 개체 또는 전체 디자인의 부피, 무게 및 필라멘트 사용량을 추정합니다. 속이 꽉 찬 바디 기준 값과 내보내기 창처럼 벽·채우기 기준 대략적 추정치를 함께 제공합니다 |
-| `layerling_check_clearance` | 출력 전에 부품들이 서로 겹치거나 닿는지, 또는 최소 간격보다 가까운지 확인합니다(유격 확인). 한 개체 내부의 분리된 부품도 함께 검사합니다 |
+| `layerling_check_clearance` | 출력 전에 부품들이 서로 겹치거나 닿는지, 또는 최소 간격보다 가까운지 확인합니다(유격 확인). 한 개체 내부의 분리된 부품도 함께 검사합니다. 닫힌 뚜껑의 옆 간격도 확인합니다 |
 | `layerling_printer_play` | 설정의 프린터 유격 값({{ui:workspace.printerPlay}})을 읽거나 설정·초기화하고, 유격을 측정할 수 있는 맞춤 테스트 모델을 배치합니다 |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | 출력 전에 문제가 될 요소(노즐 대비 너무 얇은 벽, 공중에 뜬 부품, 플레이트와의 좁은 접촉면, 오버행, 열린 메시)를 점검합니다(출력 점검) |

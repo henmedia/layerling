@@ -47,8 +47,20 @@ export function clearanceRows(result: ClearanceResult, workspace: Pick<Workplane
   const name = (key: string) => names.get(key) ?? key;
   const pair = (a: string, b: string) => ({ key: clearancePairKey(a, b), a: name(a), b: name(b) });
   const gap = (value: number, direction: "layer" | "side") => t("clearance.gap", { gap: formatClearanceLength(value, workspace), direction: t(`clearance.direction.${direction}`) });
+  const volume = (value: number) => formatEstimateNumber(value, value < 10 ? 2 : 1);
   return [
-    ...result.overlaps.map((overlap) => ({ ...pair(overlap.a, overlap.b), kind: "overlap" as const, detail: t("clearance.overlap", { volume: formatEstimateNumber(overlap.volumeMm3, overlap.volumeMm3 < 10 ? 2 : 1) }) })),
+    // Each lid as it closes its box comes first: a lid beside its box has no other row.
+    ...result.lids.map((lid): ClearanceRow => ({
+      key: lid.key,
+      a: lid.lidName,
+      b: lid.bodyName,
+      kind: lid.unchecked ? "unchecked" : lid.overlap ? "overlap" : lid.tight ? "tight" : "fine",
+      detail: lid.unchecked
+        ? t(`clearance.unchecked.${lid.unchecked}`)
+        : lid.overlap ? t("clearance.lid.overlap", { volume: volume(lid.overlap.volumeMm3) })
+          : lid.gapMm === null ? t("clearance.lid.flat") : t(lid.tight ? "clearance.lid.tight" : "clearance.lid.gap", { gap: formatClearanceLength(lid.gapMm, workspace) }),
+    })),
+    ...result.overlaps.map((overlap) => ({ ...pair(overlap.a, overlap.b), kind: "overlap" as const, detail: t("clearance.overlap", { volume: volume(overlap.volumeMm3) }) })),
     ...result.touching.map((touch) => ({ ...pair(touch.a, touch.b), kind: "touching" as const, detail: t("clearance.touching") })),
     ...result.tight.map((entry) => ({ ...pair(entry.a, entry.b), kind: "tight" as const, detail: gap(entry.gapMm, entry.direction) })),
     ...result.fine.map((entry) => ({ ...pair(entry.a, entry.b), kind: "fine" as const, detail: gap(entry.gapMm, entry.direction) })),
@@ -102,19 +114,15 @@ export function ClearancePanel({
   const printerPlay = usePrinterPlay();
   const title = t("clearance.title");
   const rows = result ? clearanceRows(result, workspace) : [];
-  const problems = result ? result.overlaps.length + result.touching.length + result.tight.length : 0;
+  const count = (kind: ClearanceRow["kind"]) => rows.filter((row) => row.kind === kind).length;
+  const problems = count("overlap") + count("touching") + count("tight");
   const summary = !result
     ? null
-    : result.tooFew
+    : result.tooFew && !result.lids.length
       ? t("clearance.tooFew")
-      : problems === 0 && result.unchecked.length === 0
+      : problems === 0 && count("unchecked") === 0 && !result.tooFew
         ? t("clearance.allClear", { count: result.parts.length })
-        : ([
-          ["overlap", result.overlaps.length],
-          ["touching", result.touching.length],
-          ["tight", result.tight.length],
-          ["fine", result.fine.length],
-        ] as const).filter(([, count]) => count > 0).map(([kind, count]) => t(`clearance.count.${kind}`, { count })).join(" · ");
+        : (["overlap", "touching", "tight", "fine"] as const).filter((kind) => count(kind) > 0).map((kind) => t(`clearance.count.${kind}`, { count: count(kind) })).join(" · ");
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel clearance-panel" ariaLabel={title}>
       {(handleProps) => (<>

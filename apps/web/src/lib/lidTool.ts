@@ -669,7 +669,7 @@ export const MAX_CLICK_BUMP_HEIGHT = 0.8;
 /** The bumps of a slide-in lid's stops may be lower still, for a soft click on the way (`slideStopHeight`, Discussion #3000). */
 export const MIN_SLIDE_STOP_HEIGHT = 0.1;
 /** How much larger a dimple's ball is than its bump's, in mm, so the bump sits in it without pressing. */
-const DIMPLE_PLAY = 0.1;
+export const DIMPLE_PLAY = 0.1;
 /** How much of the body's wall a dimple always leaves, in mm. */
 const DIMPLE_SKIN = 0.4;
 /** A straight side of the lip or rim at least this long gets a bump in its middle; one longer than BUMP_TWO_FROM two. */
