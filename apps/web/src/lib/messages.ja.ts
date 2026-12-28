@@ -6253,6 +6253,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "角をまたぐと、画像はシールのように切れます。切れないようにしたいときは、回すか動かしてください。",
   "surfaceTexture.bricks": "レンガ",
   "inspector.surfaceSpacingBricks": "レンガの長さ",
+  "inspector.surfaceScaleNone": "手動で設定",
+  "inspector.surfaceScaleHint": "寸法を、この縮尺での実物の寸法にします。同じ縮尺の窓やドアに合います。あとから下で変更できます。目地と深さは、プリントで見えるように 0.2 mm 以上になります。",
   "inspector.surfaceBrickHeight": "1段の高さ",
   "inspector.surfaceBrickJoint": "目地の幅",
   "inspector.surfaceBrickBond": "積み方",

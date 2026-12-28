@@ -6261,6 +6261,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.surfaceImageTorn": "Über eine Ecke reißt das Bild wie ein Aufkleber – dreh oder verschieb es, wenn es ganz bleiben soll.",
   "surfaceTexture.bricks": "Ziegel",
   "inspector.surfaceSpacingBricks": "Steinlänge",
+  "inspector.surfaceScaleNone": "Von Hand eingestellt",
+  "inspector.surfaceScaleHint": "Setzt die Maße auf die des Originals in diesem Modellmaßstab, damit sie zu Fenstern und Türen im selben Maßstab passen. Du kannst sie darunter weiter ändern. Fugen und Tiefen sind mindestens 0,2 mm, damit man sie im Druck sieht.",
   "inspector.surfaceBrickHeight": "Reihenhöhe",
   "inspector.surfaceBrickJoint": "Fugenbreite",
   "inspector.surfaceBrickBond": "Verband",

@@ -6245,6 +6245,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Pada bucu, imej terkoyak seperti pelekat — putar atau alihkannya jika mahu imej kekal utuh.",
   "surfaceTexture.bricks": "Batu bata",
   "inspector.surfaceSpacingBricks": "Panjang bata",
+  "inspector.surfaceScaleNone": "Ditetapkan sendiri",
+  "inspector.surfaceScaleHint": "Menetapkan ukuran mengikut benda sebenar pada skala ini, supaya sepadan dengan tingkap dan pintu pada skala yang sama. Anda masih boleh mengubahnya di bawah. Sambungan dan kedalaman sekurang-kurangnya 0.2 mm supaya kelihatan pada cetakan.",
   "inspector.surfaceBrickHeight": "Tinggi lapisan",
   "inspector.surfaceBrickJoint": "Lebar sambungan",
   "inspector.surfaceBrickBond": "Ikatan",

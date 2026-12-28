@@ -6198,6 +6198,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "跨過邊角時圖片會像貼紙一樣撕裂——如果要保持完整，請旋轉或移動它。",
   "surfaceTexture.bricks": "磚紋",
   "inspector.surfaceSpacingBricks": "磚長",
+  "inspector.surfaceScaleNone": "手動設定",
+  "inspector.surfaceScaleHint": "把尺寸設為實物在此比例下的尺寸，與同一比例的門窗相配。之後仍可在下方修改。縫寬和深度至少為 0.2 公釐，這樣列印後才看得見。",
   "inspector.surfaceBrickHeight": "磚層高度",
   "inspector.surfaceBrickJoint": "縫寬",
   "inspector.surfaceBrickBond": "砌法",

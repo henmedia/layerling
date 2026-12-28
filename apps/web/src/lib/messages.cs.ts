@@ -6505,6 +6505,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.surfaceImageTorn": "Přes roh se obrázek trhá jako samolepka – otočte ho nebo posuňte, má-li zůstat celý.",
   "surfaceTexture.bricks": "Cihly",
   "inspector.surfaceSpacingBricks": "Délka cihly",
+  "inspector.surfaceScaleNone": "Nastaveno ručně",
+  "inspector.surfaceScaleHint": "Nastaví rozměry podle skutečné předlohy v tomto měřítku, aby seděly k oknům a dveřím ve stejném měřítku. Níže je můžete dál měnit. Spáry a hloubky mají nejméně 0,2 mm, aby byly na výtisku vidět.",
   "inspector.surfaceBrickHeight": "Výška vrstvy",
   "inspector.surfaceBrickJoint": "Šířka spáry",
   "inspector.surfaceBrickBond": "Vazba",

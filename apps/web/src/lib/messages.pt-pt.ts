@@ -6245,6 +6245,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Ao passar por um canto, a imagem rasga-se como um autocolante. Roda-a ou move-a se quiseres mantê-la inteira.",
   "surfaceTexture.bricks": "Tijolos",
   "inspector.surfaceSpacingBricks": "Comprimento dos tijolos",
+  "inspector.surfaceScaleNone": "Definidas à mão",
+  "inspector.surfaceScaleHint": "Define as medidas como as do original nesta escala, para condizerem com janelas e portas da mesma escala. Ainda as podes alterar em baixo. As juntas e profundidades têm pelo menos 0,2 mm, para se verem na impressão.",
   "inspector.surfaceBrickHeight": "Altura da fiada",
   "inspector.surfaceBrickJoint": "Largura da junta",
   "inspector.surfaceBrickBond": "Aparelho",

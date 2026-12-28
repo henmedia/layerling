@@ -6711,6 +6711,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceImageTorn": "На куті зображення розривається, як наліпка, – поверніть або перемістіть його, якщо воно має лишитися цілим.",
   "surfaceTexture.bricks": "Цегла",
   "inspector.surfaceSpacingBricks": "Довжина цегли",
+  "inspector.surfaceScaleNone": "Задано вручну",
+  "inspector.surfaceScaleHint": "Задає розміри справжнього зразка в цьому масштабі, щоб вони пасували до вікон і дверей того самого масштабу. Нижче їх можна змінити. Шви та глибина не менші за 0,2 мм, щоб їх було видно на відбитку.",
   "inspector.surfaceBrickHeight": "Висота ряду",
   "inspector.surfaceBrickJoint": "Ширина шва",
   "inspector.surfaceBrickBond": "Перев’язка",

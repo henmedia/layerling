@@ -6248,6 +6248,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Sur un coin, l'image se déchire comme un autocollant – tournez-la ou déplacez-la si elle doit rester entière.",
   "surfaceTexture.bricks": "Briques",
   "inspector.surfaceSpacingBricks": "Longueur des briques",
+  "inspector.surfaceScaleNone": "Réglées à la main",
+  "inspector.surfaceScaleHint": "Règle les dimensions sur celles de l'original à cette échelle, pour qu'elles aillent avec les fenêtres et les portes de la même échelle. Vous pouvez encore les modifier en dessous. Les joints et les profondeurs font au moins 0,2 mm, pour se voir à l'impression.",
   "inspector.surfaceBrickHeight": "Hauteur d'assise",
   "inspector.surfaceBrickJoint": "Largeur des joints",
   "inspector.surfaceBrickBond": "Appareil",

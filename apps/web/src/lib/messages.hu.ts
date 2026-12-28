@@ -6251,6 +6251,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Sarkon átfordulva a kép szétszakad, mint egy matrica – fordítsd el vagy told el, ha egyben kell maradnia.",
   "surfaceTexture.bricks": "Téglák",
   "inspector.surfaceSpacingBricks": "Téglahossz",
+  "inspector.surfaceScaleNone": "Kézzel beállítva",
+  "inspector.surfaceScaleHint": "A méreteket az eredetiére állítja ebben a méretarányban, hogy illjenek az azonos méretarányú ablakokhoz és ajtókhoz. Alább még módosíthatók. A fugák és mélységek legalább 0,2 mm-esek, hogy a nyomaton látszódjanak.",
   "inspector.surfaceBrickHeight": "Sormagasság",
   "inspector.surfaceBrickJoint": "Fugaszélesség",
   "inspector.surfaceBrickBond": "Kötés",

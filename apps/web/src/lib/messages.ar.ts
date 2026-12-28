@@ -6788,6 +6788,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceImageTorn": "فوق زاوية تتمزق الصورة كالملصق – أدِرها أو حرّكها إن كان يجب أن تبقى سليمة.",
   "surfaceTexture.bricks": "طوب",
   "inspector.surfaceSpacingBricks": "طول الطوبة",
+  "inspector.surfaceScaleNone": "مضبوطة يدويًا",
+  "inspector.surfaceScaleHint": "يضبط الأبعاد على أبعاد الأصل بهذا المقياس، لتناسب النوافذ والأبواب بالمقياس نفسه. يمكنك تغييرها أدناه بعد ذلك. لا تقل الفواصل والأعماق عن 0.2 مم، لتظهر في الطباعة.",
   "inspector.surfaceBrickHeight": "ارتفاع المدماك",
   "inspector.surfaceBrickJoint": "عرض الفاصل",
   "inspector.surfaceBrickBond": "الرباط",

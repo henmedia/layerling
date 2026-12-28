@@ -293,6 +293,7 @@ import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureR
 import { normalizeSurfaceTexture, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
+import { SURFACE_TEXTURE_SCALE_LIMITS, surfaceTextureSizesOpen, surfaceTextureTakesScale } from "@/lib/surfaceTextureScale";
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
 import { hasZoneDeform, offersKeepShapeZone } from "@/lib/keepShapeZone";
 import { laysLooseBricks, looseBrickColors, offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartWay, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
@@ -15099,7 +15100,9 @@ function surfaceSettingsForPattern(current: SurfaceTextureSettings, pattern: Sur
   const starter = pattern === "bumps" ? (current.profile === "pointed" ? { profile: "dome" as const } : {}) : SURFACE_TEXTURE_STARTERS[pattern] ?? {};
   const tile = pattern === "image" ? { spacing: surfaceTextureImageTile(current.image), tileHeight: 0 } : {};
   const own = pattern === "bark" ? { spacing: BARK_STARTS[current.barkType].spacing, depth: BARK_STARTS[current.barkType].depth } : pattern === "wood" ? { ringWidth: WOOD_RINGS[current.woodType] } : {};
-  return { ...reset, ...starter, ...tile, ...own, pattern };
+  // Out of a model scale no size goes along: the next pattern has its own in that scale, or its usual start.
+  const sizes = current.modelScale > 0 ? surfaceTextureSizesOpen() : {};
+  return { ...reset, ...starter, ...tile, ...own, ...sizes, pattern };
 }
 
 /**
@@ -15518,6 +15521,9 @@ export function SurfaceTextureCard({
   const stones = settings.pattern === "stones";
   // A roof: its covering, a piece's width and the joint in mm, the seed for shakes and slates.
   const roof = settings.pattern === "roof";
+  // Those five show things with a real size: in a model scale the sizes are set from it (Discussion #2924).
+  const namedScale = ARCH_PART_SCALES.find((entry) => entry.ratio === settings.modelScale);
+  const setScale = (modelScale: number) => set({ ...surfaceTextureSizesOpen(), modelScale });
   // Bark and wood: a tree and a wood of their own, and the annual rings on a log's ends.
   const bark = settings.pattern === "bark";
   const wood = settings.pattern === "wood";
@@ -15848,7 +15854,8 @@ export function SurfaceTextureCard({
                       options={options(SURFACE_TEXTURE_ROOF_TYPES, (value) => t(SURFACE_TEXTURE_LABELS.roofType[value]))}
                       hint={t(SURFACE_TEXTURE_LABELS.roofTypeHint[settings.roofType])}
                       disabled={disabled || busy}
-                      onChange={(value) => set({ roofType: value as SurfaceTextureSettings["roofType"] })}
+                      // In a model scale every covering has the size of its real pieces.
+                      onChange={(value) => set({ roofType: value as SurfaceTextureSettings["roofType"], ...(settings.modelScale > 0 ? surfaceTextureSizesOpen() : {}) })}
                     />
                   ) : null}
                   {timber ? (
@@ -15875,6 +15882,25 @@ export function SurfaceTextureCard({
                         set({ barkType, spacing: BARK_STARTS[barkType].spacing, depth: BARK_STARTS[barkType].depth });
                       }}
                     />
+                  ) : null}
+                  {surfaceTextureTakesScale(settings.pattern) ? (
+                    <>
+                      <SelectProperty
+                        type="select"
+                        label={t("archPart.scale")}
+                        value={settings.modelScale === 0 ? "none" : namedScale ? String(namedScale.ratio) : "own"}
+                        options={[
+                          { value: "none", label: t("inspector.surfaceScaleNone") },
+                          ...ARCH_PART_SCALES.map((entry) => ({ value: String(entry.ratio), label: `${entry.id} (1:${entry.ratio})` })),
+                          { value: "own", label: t("archPart.scaleOwn") },
+                        ]}
+                        hint={t("inspector.surfaceScaleHint")}
+                        disabled={disabled || busy}
+                        // "None" keeps the sizes; "Own" starts at 1:100, a scale without a name, as on a building part.
+                        onChange={(value) => (value === "none" ? set({ modelScale: 0 }) : setScale(value === "own" ? 100 : Number(value)))}
+                      />
+                      {settings.modelScale > 0 && !namedScale ? range("surfaceScaleOwn", t("archPart.scaleRatio"), settings.modelScale, [...SURFACE_TEXTURE_SCALE_LIMITS], 0.1, setScale) : null}
+                    </>
                   ) : null}
                   {wood ? (
                     <>

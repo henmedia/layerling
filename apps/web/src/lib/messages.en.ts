@@ -6262,6 +6262,8 @@ export const MESSAGES_EN = {
   "status.surfaceImageTorn": "Over a corner the image tears like a sticker – turn or move it if it should stay whole.",
   "surfaceTexture.bricks": "Bricks",
   "inspector.surfaceSpacingBricks": "Brick length",
+  "inspector.surfaceScaleNone": "Set by hand",
+  "inspector.surfaceScaleHint": "Sets the sizes to those of the real thing in this model scale, so they fit windows and doors of the same scale. You can still change them below. Joints and depths are at least 0.2 mm, so that they show in a print.",
   "inspector.surfaceBrickHeight": "Course height",
   "inspector.surfaceBrickJoint": "Joint width",
   "inspector.surfaceBrickBond": "Bond",

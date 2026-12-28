@@ -6342,6 +6342,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Sobre una esquina, la imagen se rasga como una pegatina: gírala o muévela si debe quedar entera.",
   "surfaceTexture.bricks": "Ladrillos",
   "inspector.surfaceSpacingBricks": "Longitud del ladrillo",
+  "inspector.surfaceScaleNone": "Ajustadas a mano",
+  "inspector.surfaceScaleHint": "Pone las medidas del original en esta escala, para que encajen con ventanas y puertas de la misma escala. Aún puedes cambiarlas debajo. Las juntas y profundidades miden al menos 0,2 mm, para que se vean en la impresión.",
   "inspector.surfaceBrickHeight": "Altura de hilada",
   "inspector.surfaceBrickJoint": "Anchura de junta",
   "inspector.surfaceBrickBond": "Aparejo",

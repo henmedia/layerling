@@ -6327,6 +6327,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "In corrispondenza di uno spigolo, l'immagine si strappa come un'etichetta adesiva. Ruotala o spostala se vuoi mantenerla integra.",
   "surfaceTexture.bricks": "Mattoni",
   "inspector.surfaceSpacingBricks": "Lunghezza dei mattoni",
+  "inspector.surfaceScaleNone": "Impostate a mano",
+  "inspector.surfaceScaleHint": "Imposta le misure dell'originale in questa scala, così si adattano a finestre e porte della stessa scala. Puoi ancora cambiarle qui sotto. Fughe e profondità sono di almeno 0,2 mm, così si vedono nella stampa.",
   "inspector.surfaceBrickHeight": "Altezza dei corsi",
   "inspector.surfaceBrickJoint": "Larghezza delle fughe",
   "inspector.surfaceBrickBond": "Schema di posa",
