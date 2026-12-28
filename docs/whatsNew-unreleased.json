@@ -256,6 +256,21 @@
   },
   {
     "title": {
+      "en": "A tube grows with its inner diameter",
+      "de": "Ein Rohr wächst mit seinem Innendurchmesser",
+      "da": "Et rør vokser med sin indvendige diameter"
+    },
+    "body": {
+      "en": "Type an inner diameter that is wider than the tube, and the tube grows: the wall stays and the outer diameter follows. On a tube with a 4 mm wall, 30 inside gives 38 outside.\n\nThis works for round tubes and rings, and now for square, hexagonal and octagonal tubes too.",
+      "de": "Tippe einen Innendurchmesser ein, der größer ist als das Rohr, und das Rohr wächst: Die Wand bleibt, der Außendurchmesser folgt. Bei 4 mm Wand ergibt innen 30 dann außen 38.\n\nDas geht bei runden Rohren und Ringen und jetzt auch bei quadratischen, sechseckigen und achteckigen Rohren.",
+      "da": "Skriv en indvendig diameter, der er større end røret, og røret vokser: Væggen bliver, og den udvendige diameter følger med. Med en væg på 4 mm giver 30 indvendigt så 38 udvendigt.\n\nDet virker for runde rør og ringe og nu også for firkantede, sekskantede og ottekantede rør."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
       "en": "Backup reminders count every backup",
       "de": "Die Erinnerung zählt jede Sicherung",
       "da": "Påmindelsen tæller hver sikkerhedskopi"
