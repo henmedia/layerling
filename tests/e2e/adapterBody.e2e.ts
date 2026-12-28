@@ -219,14 +219,18 @@ describe("Adapter that keeps the diameter (Discussion #3057)", () => {
     expect(Math.abs(ducts.solid.volume() / (20 * 40) / (post.solid.volume() / (20 * 20)) - 1)).toBeLessThan(0.005);
   });
 
-  it("does not twist a duct on its way to a much larger one", async () => {
-    // The small outline fits into the large one either way round; twisted walls would need tens of thousands of triangles.
-    const { solid } = await make(
-      body("box", { id: "up", width: 10, depth: 20, height: 20 }),
-      body("box", { id: "side", width: 30, depth: 60, height: 30, x: 120, z: 120, elevation: 100 }),
+  it("does not twist a duct on its way to one of another size or shape", async () => {
+    const between = async (from: [number, number], to: [number, number], z: number) => (await make(
+      body("box", { id: "up", width: from[0], depth: from[1], height: 20 }),
+      body("box", { id: "side", width: 30, depth: to[1], height: to[0], x: 120, z, elevation: 100 }),
       { sideA: "top", sideB: "left", keepSize: true },
-    );
-    expect(solid.numTri()).toBeLessThan(2000);
+    )).solid.numTri();
+    // Twisted walls are cut into far more strips than those of the same two ducts round a bend that does not go sideways.
+    // The small outline fits into the large one either way round, and a long duct covers most of a square one across its corners.
+    for (const [from, to] of [[[10, 20], [30, 60]], [[20, 20], [20, 40]], [[20, 20], [20, 80]], [[20, 20], [80, 20]]] as Array<[[number, number], [number, number]]>) {
+      const [level, aside] = [await between(from, to, 0), await between(from, to, 120)];
+      expect(aside, `${from} to ${to}`).toBeLessThan(level * 1.5);
+    }
   });
 
   it("is the straight adapter where the ends are in line", async () => {

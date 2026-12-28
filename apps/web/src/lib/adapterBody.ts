@@ -497,7 +497,7 @@ function waysToTry(a: End, b: End): Strengths[] {
  * The stations of the way from end to end. The outline's directions are carried along without turning about the way.
  * Where that leaves two outlines askew that would lie alike by the shortest turn between the ends (two square ducts round a bend that also goes sideways), the difference is spread over the whole way.
  */
-function wayBetween(runtime: ManifoldToplevel, a: End, b: End, strengths: Strengths, steps: number): Station[] {
+function wayBetween(a: End, b: End, strengths: Strengths, steps: number): Station[] {
   const { travelB, place, heading } = curveBetween(a, b, strengths);
   let { u, v } = planeAxes(a.normal);
   const first = { u, v };
@@ -525,12 +525,11 @@ function wayBetween(runtime: ManifoldToplevel, a: End, b: End, strengths: Streng
   const shortest = first.u.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a.normal, travelB));
   const twist = Math.atan2(shortest.dot(v), shortest.dot(u));
   if (Math.abs(twist) > 1e-6 && a.normal.dot(travelB) > -0.9999) {
-    // Compared at one size: a small outline lies inside a much larger one whichever way it is turned.
-    const start = toUnitArea(flatten(a.outline, a.middle, first.u, first.v));
-    const carried = toUnitArea(flatten(b.outline, b.middle, u, v));
+    const start = atOneSize(flatten(a.outline, a.middle, first.u, first.v));
+    const carried = atOneSize(flatten(b.outline, b.middle, u, v));
     const [cos, sin] = [Math.cos(twist), Math.sin(twist)];
     const turned = carried.map(([x, y]): Vec2 => [x * cos + y * sin, y * cos - x * sin]);
-    if (sharedArea(runtime, start, turned) > sharedArea(runtime, start, carried) * 1.01) {
+    if (skewBetween(start, turned) < skewBetween(start, carried) * 0.95) {
       for (const station of stations) {
         const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().crossVectors(station.u, station.v).normalize(), twist * station.share);
         station.u = station.u.clone().applyQuaternion(turn);
@@ -541,21 +540,24 @@ function wayBetween(runtime: ManifoldToplevel, a: End, b: End, strengths: Streng
   return stations;
 }
 
-function toUnitArea(loop: Vec2[]): Vec2[] {
+/** An outline round its own middle with an area of 1, running the way pairOutlines wants. */
+function atOneSize(loop: Vec2[]): Vec2[] {
+  if (signedArea(loop) < 0) loop.reverse();
+  const [x0, y0] = centroid(loop);
   const size = Math.sqrt(Math.abs(signedArea(loop))) || 1;
-  return loop.map(([x, y]): Vec2 => [x / size, y / size]);
+  return loop.map(([x, y]): Vec2 => [(x - x0) / size, (y - y0) / size]);
 }
 
-function sharedArea(runtime: ManifoldToplevel, a: Vec2[], b: Vec2[]) {
-  const free: Array<{ delete?: () => void }> = [];
-  try {
-    for (const loop of [a, b]) free.push(new runtime.CrossSection([loop], "NonZero"));
-    const shared = (free[0] as InstanceType<ManifoldToplevel["CrossSection"]>).intersect(free[1] as InstanceType<ManifoldToplevel["CrossSection"]>);
-    free.push(shared);
-    return shared.area();
-  } finally {
-    free.forEach(freeManifold);
-  }
+/**
+ * How twisted the walls between two outlines of one size are. How much the outlines overlap would not tell: a small one
+ * lies inside a large one however it is turned, and a long duct covers more of a square one when it lies across its corners.
+ */
+function skewBetween(a: readonly Vec2[], b: readonly Vec2[]) {
+  const pairs = pairOutlines(a, b);
+  return pairs.reduce((sum, [p0, q0], i) => {
+    const [p1, q1] = pairs[(i + 1) % pairs.length];
+    return sum + warp(new THREE.Vector3(...p0, 0), new THREE.Vector3(...p1, 0), new THREE.Vector3(...q0, 1), new THREE.Vector3(...q1, 1));
+  }, 0);
 }
 
 /** The body between two outlines carried along a way. Its size goes from the one to the other by the length of the way. */
@@ -624,7 +626,7 @@ function keptSizeBetween(runtime: ManifoldToplevel, a: End, b: End, smooth: numb
   const steps = inLine && smooth <= 0 ? 1 : Math.min(96, Math.max(24, Math.ceil(Math.sqrt(way.length() * 12))));
   for (const strengths of inLine ? [[1, 1] as const] : waysToTry(a, b)) {
     try {
-      const stations = wayBetween(runtime, a, b, strengths, steps);
+      const stations = wayBetween(a, b, strengths, steps);
       return { stations, body: carryAlong(runtime, a.outline, b.outline, stations, smooth, 0, !inLine) };
     } catch (error) {
       if (!(error instanceof AdapterError && (error.code === "folds" || error.code === "tooTight"))) throw error;
