@@ -2377,6 +2377,13 @@ function withSeamsMerged(brep: Brep, joined: BrepSolid): BrepSolid {
     if (!result.ok) return joined;
     merged = result.value as BrepSolid;
     const made = kernelBodyOf(merged)?.id;
+    // Nothing ran on: the join as it is, and nothing to check.
+    if (made !== undefined && (["face", "edge"] as const).every((kind) => kernel.subShapeCount(id, kind) === kernel.subShapeCount(made, kind))) {
+      const spare = merged;
+      merged = null;
+      deleteSolid(spare);
+      return joined;
+    }
     const isValid = (cad: OcctKernel, shape: ShapeHandle) => Boolean(cad.isValid(shape));
     const [was, is] = [volumeAlone(joined), volumeAlone(merged)];
     const same = made !== undefined && was !== null && is !== null && Math.abs(was - is) <= 1e-6 * was + 1e-3
@@ -2395,12 +2402,14 @@ function withSeamsMerged(brep: Brep, joined: BrepSolid): BrepSolid {
 
 /** joinedWhole with the walls flush, without the specks and the seams of the join. */
 function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
+  const kernel = occtKernel();
   const flush = flushBodies(brep, bodies);
   try {
     const joined = joinedWhole(brep, flush.bodies) ?? (flush.moved.length > 0 ? joinedWhole(brep, bodies) : null);
     return joined && withSeamsMerged(brep, withoutSpecks(brep, joined));
   } finally {
-    for (const solid of flush.moved) deleteSolid(solid);
+    // Not in a kernel that broke on the way: what it held is gone with it.
+    if (occtKernel() === kernel) for (const solid of flush.moved) deleteSolid(solid);
   }
 }
 
