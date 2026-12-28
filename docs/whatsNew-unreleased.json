@@ -226,6 +226,36 @@
   },
   {
     "title": {
+      "en": "Does the lid fit its box?",
+      "de": "Passt der Deckel auf die Kiste?",
+      "da": "Passer låget på æsken?"
+    },
+    "body": {
+      "en": "“Check clearance” now measures every lid from “Make lid” as if it were closed, wherever it lies in your design. You see the narrowest gap at the side before you print.\n\nIf the lid does not go on, the part in the way shows red. Lids that screw, slide or swing shut are listed as not checked.",
+      "de": "„Spiel prüfen“ misst jetzt jeden Deckel aus dem Deckel-Werkzeug so, als wäre er geschlossen, egal wo er im Entwurf liegt. Du siehst den engsten Spalt an der Seite, bevor du druckst.\n\nGeht der Deckel nicht drauf, erscheint rot, was im Weg ist. Deckel zum Schrauben, Schieben oder Klappen stehen als nicht geprüft in der Liste.",
+      "da": "“Tjek spillerum” måler nu hvert låg fra lågværktøjet, som om det var lukket, uanset hvor det ligger i dit design. Du ser den smalleste spalte i siden, før du printer.\n\nHvis låget ikke går på, vises det, der er i vejen, med rødt. Låg, der skrues, skubbes eller klappes i, står som ikke tjekket."
+    },
+    "guide": {
+      "section": "clearanceCheck"
+    }
+  },
+  {
+    "title": {
+      "en": "Wall System: choose the number of hooks",
+      "de": "Wall System: Anzahl der Haken wählen",
+      "da": "Wall System: vælg antallet af kroge"
+    },
+    "body": {
+      "en": "The Nordic Hook, Box and Cup have a new field, “Number of hooks”. Type 2, and two hooks spread evenly over the back, always so that they fit the board.\n\nIf there is no room for them, the part gets wider. 0 puts a hook at every slot again.",
+      "de": "Nordic Hook, Box und Cup haben das neue Feld „Anzahl der Haken“. Tippe 2 ein, und zwei Haken verteilen sich gleichmäßig auf der Rückseite, immer passend zur Lochwand.\n\nFehlt der Platz dafür, wird das Teil breiter. 0 setzt wieder an jeden Schlitz einen Haken.",
+      "da": "Nordic Hook, Box og Cup har fået feltet “Antal kroge”. Skriv 2, og to kroge fordeles jævnt på bagsiden, altid så de passer til hulpladen.\n\nEr der ikke plads til dem, bliver delen bredere. 0 sætter igen en krog ved hver slids."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "title": {
       "en": "Upright edges of a group stay in one piece",
       "de": "Senkrechte Kanten einer Gruppe bleiben ganz",
       "da": "Lodrette kanter i en gruppe forbliver hele"
@@ -267,6 +297,21 @@
     },
     "guide": {
       "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "Knurled knobs with a clean edge",
+      "de": "Rändel mit sauberem Rand",
+      "da": "Rifling med en ren kant"
+    },
+    "body": {
+      "en": "Knurling, grooves and honeycomb cut into a round body now end in one straight line. Knurling looks the same at the top and at the bottom.\n\nIt takes fewer triangles too: a knob we measured has 3,368 instead of 6,168. In a saved design, change the texture once to get the new edge.",
+      "de": "Rändel, Rillen und Waben, die in einen runden Körper eingeschnitten sind, enden jetzt in einer geraden Linie. Rändel sehen oben und unten gleich aus.\n\nDas braucht auch weniger Dreiecke: Ein gemessener Drehknopf hat 3.368 statt 6.168. In einem gespeicherten Entwurf bekommst du den neuen Rand, sobald du die Oberfläche einmal änderst.",
+      "da": "Rifling, riller og bikager, der er skåret ind i et rundt legeme, ender nu i én lige linje. Rifling ser ens ud foroven og forneden.\n\nDet kræver også færre trekanter: En knap, vi målte, har 3.368 i stedet for 6.168. I et gemt design får du den nye kant, når du ændrer overfladestrukturen én gang."
+    },
+    "guide": {
+      "section": "surfaceTexture"
     }
   },
   {
