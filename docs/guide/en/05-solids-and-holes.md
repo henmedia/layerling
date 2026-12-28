@@ -122,6 +122,8 @@ To cut the outline of one body straight through another, select the punch first 
 
 {{ui:editor.tool.ruin}} lets a part of a brick wall collapse. A second body shows which part.
 
+![The Ruin window on a brick wall with loose bricks and a sphere over the part that falls: the preview shows what is left, with the ragged edge, broken bricks, Another break and Break.](shot:ruin)
+
 1. Give the wall or the house loose bricks: the surface texture {{ui:surfaceTexture.bricks}} with {{ui:inspector.surfacePatternPart}} and {{ui:inspector.surfaceBrickLoose}}, see [Shapes](chapter:shapes).
 2. Put any shape, such as a sphere or a box, over the part that has fallen.
 3. Select both and click {{ui:editor.tool.ruin}}. The preview shows what is left; the shape can still be moved.

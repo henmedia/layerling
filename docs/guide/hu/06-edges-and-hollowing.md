@@ -72,6 +72,8 @@ Egy STEP-ként importált alkatrész is megtartja a CAD-geometriáját: az élle
 
 A {{ui:editor.tool.fillet}} és a {{ui:editor.tool.chamfer}} mellett található {{ui:editor.tool.moulding}} egy profilt futtat végig az éleken: párkányt egy lapostető pereme alatt, szegőlécet vagy keretet egy ablak körül.
 
+![A Díszléc eszköz egy dobozon, amelynek négy felső éle ki van választva: az előnézet párkányt mutat felül, az ablak pedig az élgombokat, a profilokat, a kiállást és az Alkalmaz gombot kínálja.](shot:moulding)
+
 1. Jelölj ki egy testet, és kattints erre: {{ui:editor.tool.moulding}}.
 2. Válaszd ki az éleket úgy, mint lekerekítésnél: kattints rájuk egyenként, használd ezt: {{ui:edge.topEdges}} vagy {{ui:edge.bottomEdges}}, vagy kapcsold be ezt: {{ui:edge.pickFace}}, és kattints egy felületre az összes éléhez.
 3. Válassz profilt, és állítsd be: {{ui:moulding.width}} (mennyire áll ki a falból) és {{ui:moulding.height}} (magassága a fal mentén). Az előnézet követi a változást.

@@ -122,6 +122,8 @@ Untuk memotong garis luar satu jasad terus menembusi jasad lain, pilih penebuk t
 
 {{ui:editor.tool.ruin}} meruntuhkan sebahagian dinding bata. Jasad kedua menunjukkan bahagian yang mana.
 
+![Tetingkap Runtuhan pada dinding bata dengan bata longgar dan sfera di atas bahagian yang runtuh: pratonton menunjukkan apa yang tinggal, dengan tepi bergerigi, bata pecah, Pecahan lain dan Pecahkan.](shot:ruin)
+
 1. Berikan dinding atau rumah itu bata berasingan: tekstur permukaan {{ui:surfaceTexture.bricks}} dengan {{ui:inspector.surfacePatternPart}} dan {{ui:inspector.surfaceBrickLoose}}, lihat [Bentuk](chapter:shapes).
 2. Letakkan sebarang bentuk, seperti sfera atau kotak, di atas bahagian yang telah runtuh.
 3. Pilih kedua-duanya dan klik {{ui:editor.tool.ruin}}. Pratonton menunjukkan apa yang tinggal; bentuk itu masih boleh digerakkan.

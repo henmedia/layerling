@@ -122,6 +122,8 @@ För att skära konturen av en kropp rakt genom en annan markerar du först stan
 
 {{ui:editor.tool.ruin}} låter en del av en tegelmur rasa. En annan kropp visar vilken del.
 
+![Fönstret Ruin på en tegelvägg med lösa tegel och ett klot över delen som rasar: förhandsgranskningen visar vad som blir kvar, med fransig kant, krossade tegel, Ett brott till och Bryt.](shot:ruin)
+
 1. Ge muren eller huset lösa stenar: ytstrukturen {{ui:surfaceTexture.bricks}} med {{ui:inspector.surfacePatternPart}} och {{ui:inspector.surfaceBrickLoose}}, se [Placera och anpassa former](chapter:shapes).
 2. Ställ en form, till exempel en sfär eller en låda, över den del som har rasat.
 3. Markera båda och klicka på {{ui:editor.tool.ruin}}. Förhandsvisningen visar vad som blir kvar; formen går fortfarande att flytta.

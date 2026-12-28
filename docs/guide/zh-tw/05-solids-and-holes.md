@@ -122,6 +122,8 @@ summary: 簡單的形狀如何變成內孔、槽與凹槽，以及之後如何�
 
 {{ui:editor.tool.ruin}} 讓磚牆的一部分倒塌。用第二個實體指出是哪一部分。
 
+![磚牆（散磚）上的「廢墟」視窗，球體蓋在要倒塌的部分上：預覽顯示剩下的部分，並有參差邊緣、碎磚、另一處破壞與「破壞」按鈕。](shot:ruin)
+
 1. 給牆或房子加上獨立磚塊：表面紋理 {{ui:surfaceTexture.bricks}}，並選擇 {{ui:inspector.surfacePatternPart}} 和 {{ui:inspector.surfaceBrickLoose}}，參見[形狀](chapter:shapes)。
 2. 把任意形狀（例如球體或長方體）放在倒塌的部分上。
 3. 選取兩者，點擊 {{ui:editor.tool.ruin}}。預覽顯示剩下的部分，此時形狀仍可移動。

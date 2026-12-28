@@ -72,6 +72,8 @@ Una pieza importada en STEP también conserva su geometría CAD: los chaflanes, 
 
 {{ui:editor.tool.moulding}}, junto a {{ui:editor.tool.fillet}} y {{ui:editor.tool.chamfer}}, hace correr un perfil por las aristas: una cornisa bajo el borde de un tejado plano, un rodapié o un marco alrededor de una ventana.
 
+![La herramienta Moldura en una caja con sus cuatro aristas superiores elegidas: la vista previa muestra una cornisa arriba, y la ventana ofrece los botones de aristas, los perfiles, el saliente y Aplicar.](shot:moulding)
+
 1. Selecciona un solo cuerpo y haz clic en {{ui:editor.tool.moulding}}.
 2. Elige las aristas como para un redondeo: haz clic en ellas una a una, usa {{ui:edge.topEdges}} o {{ui:edge.bottomEdges}}, o activa {{ui:edge.pickFace}} y haz clic en una cara para tomar todas sus aristas.
 3. Elige un perfil y ajusta {{ui:moulding.width}}, lo que sobresale de la pared, y {{ui:moulding.height}}, su altura a lo largo de ella. La vista previa se actualiza.

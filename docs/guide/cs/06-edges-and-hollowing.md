@@ -72,6 +72,8 @@ Přesnou geometrii si zachová i import STEP. Úpravy hran a dutiny pracují s t
 
 {{ui:editor.tool.moulding}} vedle nástrojů {{ui:editor.tool.fillet}} a {{ui:editor.tool.chamfer}} vede profil podél hran: římsu pod okrajem ploché střechy, soklovou lištu nebo rám kolem okna.
 
+![Nástroj Lišta podél hran na kvádru se čtyřmi vybranými horními hranami: náhled ukazuje římsu nahoře a okno nabízí tlačítka hran, profily, předsazení a Použít.](shot:moulding)
+
 1. Vyberte jedno těleso a klikněte na {{ui:editor.tool.moulding}}.
 2. Vyberte hrany jako u zaoblení: klikejte na ně jednu po druhé, použijte {{ui:edge.topEdges}} nebo {{ui:edge.bottomEdges}}, nebo zapněte {{ui:edge.pickFace}} a kliknutím na plochu vezměte všechny její hrany.
 3. Zvolte profil a nastavte {{ui:moulding.width}} (jak daleko vystupuje ze stěny) a {{ui:moulding.height}} (výšku podél stěny). Náhled se průběžně upravuje.

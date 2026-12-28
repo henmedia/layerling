@@ -72,6 +72,8 @@ Ein als STEP importiertes Teil behält seine CAD-Geometrie ebenfalls: Fasen, Run
 
 {{ui:editor.tool.moulding}}, neben {{ui:editor.tool.fillet}} und {{ui:editor.tool.chamfer}}, legt ein Profil an Kanten entlang: ein Gesims unter der Kante eines Flachdachs, eine Sockelleiste, einen Rahmen um ein Fenster.
 
+![Das Werkzeug Zierleiste an einem Quader mit den vier gewählten oberen Kanten: die Vorschau zeigt ein Gesims oben, und das Fenster bietet die Kantenknöpfe, die Profile, Ausladung und Anwenden.](shot:moulding)
+
 1. Wähle einen Körper und klicke auf {{ui:editor.tool.moulding}}.
 2. Wähle die Kanten wie bei einer Verrundung: klicke sie einzeln an, nimm {{ui:edge.topEdges}} oder {{ui:edge.bottomEdges}}, oder schalte {{ui:edge.pickFace}} ein und klicke auf eine Fläche für alle ihre Kanten.
 3. Wähle ein Profil und stelle mit {{ui:moulding.width}} ein, wie weit es aus der Wand steht, und mit {{ui:moulding.height}}, wie hoch es an ihr ist. Die Vorschau folgt.

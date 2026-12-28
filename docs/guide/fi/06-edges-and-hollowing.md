@@ -72,6 +72,8 @@ STEP-muodossa tuotu osa säilyttää myös CAD-geometriansa: viisteet, pyöristy
 
 {{ui:editor.tool.moulding}} työkalujen {{ui:editor.tool.fillet}} ja {{ui:editor.tool.chamfer}} vieressä vie profiilin särmiä pitkin: räystäslistan tasakaton reunan alle, jalkalistan tai kehyksen ikkunan ympärille.
 
+![Koriste reunoja pitkin -työkalu laatikossa, jonka neljä yläreunaa on valittu: esikatselu näyttää reunalistan ylhäällä, ja ikkunassa ovat reunapainikkeet, profiilit, ulkonema ja Käytä.](shot:moulding)
+
 1. Valitse yksi kappale ja napsauta {{ui:editor.tool.moulding}}.
 2. Valitse särmät kuten pyöristyksessä: napsauta niitä yksi kerrallaan, käytä {{ui:edge.topEdges}} tai {{ui:edge.bottomEdges}} tai kytke päälle {{ui:edge.pickFace}} ja napsauta pintaa, niin saat kaikki sen särmät.
 3. Valitse profiili ja aseta {{ui:moulding.width}} eli kuinka paljon se ulkonee seinästä ja {{ui:moulding.height}} eli sen korkeus seinää pitkin. Esikatselu seuraa mukana.

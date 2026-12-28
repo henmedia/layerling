@@ -124,6 +124,8 @@ For at skære omridset af et legeme lige gennem et andet vælger du først stemp
 
 {{ui:editor.tool.ruin}} lader en del af en murstensmur styrte sammen. Et andet legeme viser hvilken del.
 
+![Vinduet Ruin på en murstensvæg med løse mursten og en kugle over den del, der falder: forhåndsvisningen viser, hvad der er tilbage, med flosset kant, knuste mursten, endnu et brud og Bryd.](shot:ruin)
+
 1. Giv muren eller huset løse mursten: overfladestrukturen {{ui:surfaceTexture.bricks}} med {{ui:inspector.surfacePatternPart}} og {{ui:inspector.surfaceBrickLoose}}, se [Placering og justering af former](chapter:shapes).
 2. Sæt en form, for eksempel en kugle eller en kasse, hen over den del, der er styrtet sammen.
 3. Vælg begge, og klik på {{ui:editor.tool.ruin}}. Forhåndsvisningen viser, hvad der bliver tilbage; formen kan stadig flyttes.

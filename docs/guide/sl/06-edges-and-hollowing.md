@@ -72,6 +72,8 @@ Del, uvožen kot STEP, prav tako obdrži svojo geometrijo CAD: posnetja, zaokro�
 
 {{ui:editor.tool.moulding}}, poleg {{ui:editor.tool.fillet}} in {{ui:editor.tool.chamfer}}, vodi profil ob robovih: venec pod robom ravne strehe, talno letev, okvir okoli okna.
 
+![Orodje Letev ob robovih na škatli z izbranimi štirimi zgornjimi robovi: predogled kaže zidni venec zgoraj, okno pa ponuja gumbe robov, profile, izstopanje in Uporabi.](shot:moulding)
+
 1. Izberi eno telo in klikni {{ui:editor.tool.moulding}}.
 2. Izberi robove kot pri zaokrožitvi: klikaj jih enega za drugim, uporabi {{ui:edge.topEdges}} ali {{ui:edge.bottomEdges}} ali vklopi {{ui:edge.pickFace}} in klikni ploskev za vse njene robove.
 3. Izberi profil ter nastavi {{ui:moulding.width}}, torej koliko letev izstopa iz stene, in {{ui:moulding.height}}, njeno višino ob steni. Predogled sproti sledi.

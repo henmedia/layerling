@@ -72,6 +72,8 @@ STEP olarak içe aktarılan bir parça da CAD geometrisini korur: parça ekranda
 
 {{ui:editor.tool.fillet}} ve {{ui:editor.tool.chamfer}} yanındaki {{ui:editor.tool.moulding}}, bir profili kenarlar boyunca yürütür: düz bir çatının kenarı altında korniş, süpürgelik, pencere çevresinde çerçeve.
 
+![Üst dört kenarı seçili bir kutu üzerinde Silme (kenar profili) aracı: önizleme üstte bir korniş gösterir; pencerede kenar düğmeleri, profiller, Çıkıntı ve Uygula vardır.](shot:moulding)
+
 1. Bir gövde seçin ve {{ui:editor.tool.moulding}} düğmesine tıklayın.
 2. Kenarları yuvarlatmadaki gibi seçin: tek tek tıklayın, {{ui:edge.topEdges}} veya {{ui:edge.bottomEdges}} kullanın ya da {{ui:edge.pickFace}} seçeneğini açıp bir yüzeye tıklayarak tüm kenarlarını alın.
 3. Bir profil seçin; çıtanın duvardan ne kadar çıkacağını {{ui:moulding.width}} ile, duvar boyunca yüksekliğini {{ui:moulding.height}} ile ayarlayın. Önizleme buna göre güncellenir.

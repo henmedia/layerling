@@ -122,6 +122,8 @@ Ha egy test körvonalát egyenesen át akarod vágni egy másikon, először a l
 
 A {{ui:editor.tool.ruin}} eszközzel a téglafal egy része leomlik. Egy második test mutatja, melyik.
 
+![A Romok ablak egy laza téglákból álló falon, egy gömbbel az összeomló rész fölött: az előnézet mutatja, mi marad meg, a csipkézett széllel, törött téglákkal, Újabb töréssel és a Törés gombbal.](shot:ruin)
+
 1. Adj a falnak vagy a háznak különálló téglákat: a {{ui:surfaceTexture.bricks}} felületi textúrát bekapcsolt {{ui:inspector.surfacePatternPart}} és {{ui:inspector.surfaceBrickLoose}} beállítással, lásd [Alakzatok elhelyezése és beállítása](chapter:shapes).
 2. Tegyél egy tetszőleges alakzatot, például gömböt vagy dobozt, a leomlott rész fölé.
 3. Jelöld ki mindkettőt, és kattints a(z) {{ui:editor.tool.ruin}} gombra. Az előnézet mutatja, mi marad meg; az alakzat még mozgatható.

@@ -72,6 +72,8 @@ STEP으로 가져온 부품도 CAD 형상을 그대로 유지합니다. 화면�
 
 {{ui:editor.tool.fillet}} 및 {{ui:editor.tool.chamfer}} 옆에 있는 {{ui:editor.tool.moulding}}은 모서리를 따라 단면을 둘러 줍니다. 평지붕 가장자리 아래의 처마 돌림띠, 걸레받이, 창문 둘레의 틀 등에 쓸 수 있습니다.
 
+![윗면 네 모서리를 고른 상자에 대한 몰딩 도구: 미리보기에 위쪽 코니스가 보이고, 창에는 모서리 버튼, 프로파일, 돌출, 적용이 있습니다.](shot:moulding)
+
 1. 바디 1개를 선택하고 {{ui:editor.tool.moulding}}을 클릭합니다.
 2. 모깎기처럼 모서리를 고릅니다. 하나씩 클릭하거나, {{ui:edge.topEdges}} 또는 {{ui:edge.bottomEdges}}를 사용하거나, {{ui:edge.pickFace}}을 켜고 면을 클릭해 그 면의 모든 모서리를 선택합니다.
 3. 단면을 고르고, 벽에서 얼마나 튀어나올지를 {{ui:moulding.width}}로, 벽을 따른 높이를 {{ui:moulding.height}}로 설정합니다. 미리보기가 함께 바뀝니다.

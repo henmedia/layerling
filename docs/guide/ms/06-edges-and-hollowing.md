@@ -72,6 +72,8 @@ Bahagian yang diimport sebagai STEP juga mengekalkan geometri CADnya: chamfer, f
 
 {{ui:editor.tool.moulding}}, di sebelah {{ui:editor.tool.fillet}} dan {{ui:editor.tool.chamfer}}, menjalankan profil di sepanjang tepi: kornis di bawah tepi bumbung rata, papan skirting, atau bingkai di sekeliling tingkap.
 
+![Alat Acuan pada sebuah kotak dengan empat tepi atasnya dipilih: pratonton menunjukkan serambi di atas, dan tetingkap menawarkan butang tepi, profil, Tonjolan dan Guna.](shot:moulding)
+
 1. Pilih satu jasad dan klik {{ui:editor.tool.moulding}}.
 2. Pilih tepi seperti untuk fillet: klik satu demi satu, ambil {{ui:edge.topEdges}} atau {{ui:edge.bottomEdges}}, atau hidupkan {{ui:edge.pickFace}} dan klik satu muka untuk semua tepinya.
 3. Pilih profil, dan tetapkan {{ui:moulding.width}} untuk sejauh mana ia menonjol dari dinding serta {{ui:moulding.height}} untuk tingginya di sepanjang dinding. Pratonton mengikutinya.

@@ -122,6 +122,8 @@ Chcete-li vyříznout obrys jednoho tělesa rovně skrz druhé, vyberte nejprve 
 
 {{ui:editor.tool.ruin}} nechá část cihlové zdi spadnout. Která část to bude, ukazuje druhé těleso.
 
+![Okno Zřícenina na cihlové zdi s volnými cihlami a koulí nad částí, která se zřítí: náhled ukazuje, co zůstane, s rozbitým okrajem, rozbitými cihlami, dalším lomem a tlačítkem Rozbít.](shot:ruin)
+
 1. Dejte zdi nebo domu volné cihly: textura povrchu {{ui:surfaceTexture.bricks}} s volbami {{ui:inspector.surfacePatternPart}} a {{ui:inspector.surfaceBrickLoose}}, viz [Tvary](chapter:shapes).
 2. Na část, která spadla, položte libovolný tvar, třeba kouli nebo kvádr.
 3. Vyberte obojí a klikněte na {{ui:editor.tool.ruin}}. Náhled ukazuje, co zůstane; tvarem lze ještě pohybovat.

@@ -122,6 +122,8 @@ Per tagliare il contorno di un corpo dritto attraverso un altro, seleziona prima
 
 {{ui:editor.tool.ruin}} fa crollare una parte di un muro di mattoni. Un secondo corpo indica quale.
 
+![La finestra Rudere su un muro di mattoni sciolti con una sfera sopra la parte che cade: l'anteprima mostra ciò che resta, con Bordo irregolare, Mattoni spezzati, Un'altra rottura e Rompi.](shot:ruin)
+
 1. Dai al muro o alla casa dei mattoni separati: la texture della superficie {{ui:surfaceTexture.bricks}} con {{ui:inspector.surfacePatternPart}} e {{ui:inspector.surfaceBrickLoose}}, vedi [Inserire e modificare le forme](chapter:shapes).
 2. Metti una forma qualsiasi, per esempio una sfera o un parallelepipedo, sopra la parte crollata.
 3. Seleziona entrambi e fai clic su {{ui:editor.tool.ruin}}. L'anteprima mostra cosa resta; la forma si può ancora spostare.

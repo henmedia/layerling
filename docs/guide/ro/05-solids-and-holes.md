@@ -122,6 +122,8 @@ Ca să tai conturul unui corp direct prin altul, selectează mai întâi ștanț
 
 {{ui:editor.tool.ruin}} prăbușește o parte dintr-un zid de cărămizi. Un al doilea corp arată care parte.
 
+![Fereastra Ruină pe un zid de cărămizi libere, cu o sferă peste partea care cade: previzualizarea arată ce rămâne, cu marginea zdrențuită, cărămizi sparte, Altă ruptură și Rupe.](shot:ruin)
+
 1. Dă zidului sau casei cărămizi separate: textura suprafeței {{ui:surfaceTexture.bricks}} cu {{ui:inspector.surfacePatternPart}} și {{ui:inspector.surfaceBrickLoose}}, vezi [Plasarea și ajustarea formelor](chapter:shapes).
 2. Pune o formă oarecare, de exemplu o sferă sau o cutie, peste partea prăbușită.
 3. Selectează-le pe amândouă și fă clic pe {{ui:editor.tool.ruin}}. Previzualizarea arată ce rămâne; forma încă poate fi mutată.

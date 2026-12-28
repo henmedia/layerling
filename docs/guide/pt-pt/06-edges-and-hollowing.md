@@ -72,6 +72,8 @@ Uma peça importada como STEP também mantém a sua geometria CAD: chanfros, arr
 
 {{ui:editor.tool.moulding}}, ao lado de {{ui:editor.tool.fillet}} e {{ui:editor.tool.chamfer}}, leva um perfil ao longo das arestas: uma cornija sob o bordo de um telhado plano, um rodapé, um caixilho à volta de uma janela.
 
+![A ferramenta Moldura numa caixa com as quatro arestas superiores escolhidas: a pré-visualização mostra uma cornija no topo, e a janela oferece os botões de arestas, os perfis, o avanço e Aplicar.](shot:moulding)
+
 1. Seleciona um corpo e clica em {{ui:editor.tool.moulding}}.
 2. Escolhe as arestas como num arredondamento: clica nelas uma a uma, usa {{ui:edge.topEdges}} ou {{ui:edge.bottomEdges}}, ou ativa {{ui:edge.pickFace}} e clica numa face para apanhar todas as arestas dela.
 3. Escolhe um perfil e define {{ui:moulding.width}}, o quanto a moldura sai da parede, e {{ui:moulding.height}}, a altura dela na parede. A pré-visualização acompanha.

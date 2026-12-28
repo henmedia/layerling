@@ -122,6 +122,8 @@ Bir gövdenin dış hattını diğerinin içinden düz olarak kesmek için önce
 
 {{ui:editor.tool.ruin}} tuğla duvarın bir bölümünü çökertir. Hangi bölüm olacağını ikinci bir gövde gösterir.
 
+![Gevşek tuğlalı bir tuğla duvarda, çöken kısmın üstünde bir küre ile Harabe penceresi: önizleme kalanı gösterir; pürüzlü kenar, kırık tuğlalar, Başka bir kırılma ve Kır düğmesi vardır.](shot:ruin)
+
 1. Duvara ya da eve ayrı tuğlalar verin: {{ui:inspector.surfacePatternPart}} ve {{ui:inspector.surfaceBrickLoose}} seçenekleriyle {{ui:surfaceTexture.bricks}} yüzey dokusu, bkz. [Şekiller](chapter:shapes).
 2. Küre ya da kutu gibi herhangi bir şekli yıkılan bölümün üzerine koyun.
 3. İkisini seçip {{ui:editor.tool.ruin}} aracına tıklayın. Önizleme geriye ne kalacağını gösterir; şekli hâlâ taşıyabilirsiniz.

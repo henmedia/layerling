@@ -72,6 +72,8 @@ Część zaimportowana jako STEP też zachowuje geometrię CAD: fazowanie, zaokr
 
 {{ui:editor.tool.moulding}}, obok {{ui:editor.tool.fillet}} i {{ui:editor.tool.chamfer}}, prowadzi profil wzdłuż krawędzi: gzyms pod krawędzią płaskiego dachu, listwę przypodłogową, ramę wokół okna.
 
+![Narzędzie Listwa wzdłuż krawędzi na prostopadłościanie z wybranymi czterema górnymi krawędziami: podgląd pokazuje gzyms u góry, a okno oferuje przyciski krawędzi, profile, wysunięcie i Zastosuj.](shot:moulding)
+
 1. Zaznacz jedną bryłę i kliknij {{ui:editor.tool.moulding}}.
 2. Wybierz krawędzie tak jak przy zaokrąglaniu: klikaj je po kolei, użyj {{ui:edge.topEdges}} lub {{ui:edge.bottomEdges}} albo włącz {{ui:edge.pickFace}} i kliknij ścianę, aby wziąć wszystkie jej krawędzie.
 3. Wybierz profil, ustaw {{ui:moulding.width}}, czyli jak daleko listwa odstaje od ściany, oraz {{ui:moulding.height}}, czyli jej wysokość na ścianie. Podgląd zmienia się na bieżąco.

@@ -122,6 +122,8 @@ For å skjære omrisset av ett legeme rett gjennom et annet, velger du først st
 
 {{ui:editor.tool.ruin}} lar en del av en mursteinsvegg rase ut. Et annet legeme viser hvilken del.
 
+![Vinduet Ruin på en murvegg med løse murstein og en kule over delen som faller: forhåndsvisningen viser det som er igjen, med frynsete kant, knuste murstein, Nytt brudd og Bryt.](shot:ruin)
+
 1. Gi veggen eller huset løse murstein: overflatestrukturen {{ui:surfaceTexture.bricks}} med {{ui:inspector.surfacePatternPart}} og {{ui:inspector.surfaceBrickLoose}}, se [Plassere og justere former](chapter:shapes).
 2. Sett en form, for eksempel en kule eller en boks, over delen som har rast ut.
 3. Velg begge og klikk på {{ui:editor.tool.ruin}}. Forhåndsvisningen viser hva som står igjen; formen kan fortsatt flyttes.

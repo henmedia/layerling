@@ -122,6 +122,8 @@ summary: 단순한 도형을 구멍, 슬롯, 포켓으로 만드는 방법과 �
 
 {{ui:editor.tool.ruin}} 도구는 벽돌 벽의 일부를 무너뜨립니다. 어느 부분인지는 두 번째 바디로 지정합니다.
 
+![느슨한 벽돌 벽과 무너질 부분 위의 구에 대한 폐허 창: 미리보기에 남는 부분이 보이고, 거친 가장자리, 깨진 벽돌, 다른 붕괴, 무너뜨리기 버튼이 있습니다.](shot:ruin)
+
 1. 벽이나 집에 개별 벽돌을 적용하세요. 표면 텍스처 {{ui:surfaceTexture.bricks}}에서 {{ui:inspector.surfacePatternPart}} 및 {{ui:inspector.surfaceBrickLoose}} 옵션을 사용합니다. [도형](chapter:shapes)을 참고하세요.
 2. 구나 상자 같은 아무 도형이나 무너진 부분 위에 놓습니다.
 3. 둘 다 선택하고 {{ui:editor.tool.ruin}} 도구를 클릭합니다. 미리보기에 남는 부분이 보이며, 도형은 아직 옮길 수 있습니다.

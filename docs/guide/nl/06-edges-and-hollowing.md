@@ -72,6 +72,8 @@ Een onderdeel dat als STEP is geïmporteerd houdt ook zijn CAD-geometrie: afschu
 
 {{ui:editor.tool.moulding}}, naast {{ui:editor.tool.fillet}} en {{ui:editor.tool.chamfer}}, legt een profiel langs randen: een kroonlijst onder de rand van een plat dak, een plint, een lijst om een raam.
 
+![Het gereedschap Lijstwerk op een balk met de vier bovenranden gekozen: het voorbeeld toont een kroonlijst bovenaan, en het venster biedt de randknoppen, de profielen, Uitsteek en Toepassen.](shot:moulding)
+
 1. Selecteer één lichaam en klik op {{ui:editor.tool.moulding}}.
 2. Kies de randen zoals bij een afronding: klik ze een voor een aan, neem {{ui:edge.topEdges}} of {{ui:edge.bottomEdges}}, of zet {{ui:edge.pickFace}} aan en klik op een vlak voor al zijn randen.
 3. Kies een profiel, en stel met {{ui:moulding.width}} in hoe ver het uit de muur steekt en met {{ui:moulding.height}} hoe hoog het erlangs is. Het voorbeeld loopt mee.

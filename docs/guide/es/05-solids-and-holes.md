@@ -122,6 +122,8 @@ Para cortar el contorno de un cuerpo en línea recta a través de otro, seleccio
 
 {{ui:editor.tool.ruin}} hace que se derrumbe una parte de un muro de ladrillo. Un segundo cuerpo indica cuál.
 
+![La ventana Ruina sobre un muro de ladrillos sueltos con una esfera sobre la parte que cae: la vista previa muestra lo que queda, con Borde irregular, Ladrillos partidos, Otra rotura y Romper.](shot:ruin)
+
 1. Pon ladrillos sueltos en el muro o la casa: la textura de superficie {{ui:surfaceTexture.bricks}} con {{ui:inspector.surfacePatternPart}} y {{ui:inspector.surfaceBrickLoose}}, consulta [Colocar y ajustar formas](chapter:shapes).
 2. Coloca una forma cualquiera, por ejemplo una esfera o una caja, sobre la parte derrumbada.
 3. Selecciona las dos y haz clic en {{ui:editor.tool.ruin}}. La vista previa muestra lo que queda; la forma aún se puede mover.

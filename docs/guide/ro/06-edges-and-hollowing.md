@@ -72,6 +72,8 @@ O piesă importată ca STEP își păstrează și ea geometria CAD: teșiturile,
 
 {{ui:editor.tool.moulding}}, de lângă {{ui:editor.tool.fillet}} și {{ui:editor.tool.chamfer}}, duce un profil de-a lungul muchiilor: o cornișă sub marginea unui acoperiș plat, o plintă, o ramă în jurul unei ferestre.
 
+![Instrumentul Profil pe muchii pe o cutie cu cele patru muchii de sus alese: previzualizarea arată o cornișă sus, iar fereastra oferă butoanele pentru muchii, profilurile, ieșirea și Aplică.](shot:moulding)
+
 1. Selectează un corp și fă clic pe {{ui:editor.tool.moulding}}.
 2. Alege muchiile ca la o rotunjire: fă clic pe ele una câte una, folosește {{ui:edge.topEdges}} sau {{ui:edge.bottomEdges}}, ori activează {{ui:edge.pickFace}} și fă clic pe o față pentru toate muchiile ei.
 3. Alege un profil, apoi setează {{ui:moulding.width}}, adică cât iese bagheta din perete, și {{ui:moulding.height}}, înălțimea ei pe perete. Previzualizarea urmează.
