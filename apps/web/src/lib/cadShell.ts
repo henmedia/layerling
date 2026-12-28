@@ -1822,11 +1822,21 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
     }));
     if (!bySide.get("bottom")?.length) ends.push({ point: { x: 0, y: lowestOf(cad, solid), z: 0 }, out: { x: 0, y: -1, z: 0 } });
     const joins = edges === "sharp" ? [JoinType.Intersection, JoinType.Arc] as const : [JoinType.Arc, JoinType.Intersection] as const;
+    let unified: ShapeHandle | null | undefined;
+    const seamed = () => {
+      if (unified !== undefined) return unified;
+      const joined = own(cad.unifySameDomain(solid));
+      return (unified = cad.subShapeCount(joined, "face") < faces.length ? joined : null);
+    };
     for (const join of joins) {
       try {
         let grown = grownBody?.() ?? checkedOffset(cad, solid, clearance, false, [join], [1e-6, 1e-3]);
         // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over.
-        if (!grown) grown = checkedOffset(cad, own(cad.unifySameDomain(solid)), clearance, false, [join], [1e-6, 1e-3]);
+        // A body without any is not grown a second time (same guard as shellSolidOutward).
+        if (!grown) {
+          const joined = seamed();
+          if (joined !== null) grown = checkedOffset(cad, joined, clearance, false, [join], [1e-6, 1e-3]);
+        }
         if (!grown) continue;
         let room = own(grown);
         for (const { point, out } of ends) room = own(cad.common(room, own(cad.halfSpace(point, { x: -out.x, y: -out.y, z: -out.z }))));
