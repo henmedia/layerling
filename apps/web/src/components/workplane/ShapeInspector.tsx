@@ -385,6 +385,7 @@ import {
   normalizeSkadisArmThickness,
   normalizeSkadisFillet,
   normalizeSkadisForkGap,
+  normalizeSkadisHookCount,
   normalizeSkadisHookStyle,
   normalizeSkadisOpening,
   normalizeSkadisRound,
@@ -414,6 +415,9 @@ import {
   skadisHookCells,
   skadisHookCounts,
   skadisHookMarksFor,
+  skadisHookMarksFromCount,
+  skadisHookPlacing,
+  skadisWidthForHooks,
   skadisHookMarksWith,
   skadisHasSnapLock,
   skadisSnapLockBox,
@@ -2259,7 +2263,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2301,6 +2305,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisHookEveryRow: holds ? shape.skadisHookEveryRow : undefined,
         // Hand-placed hooks belong to the part's size and rows, which the new part starts afresh.
         skadisHookMarks: undefined,
+        skadisHookCount: undefined,
         // The snap lock is the bin's and the cup's as it is the hook's (Discussion #2921).
         skadisSnapLock: holds && shape.skadisSnapLock === true ? true : undefined,
         // The dividers are the bin's (Discussion #2751).
@@ -2820,15 +2825,18 @@ function skadisPartProperties(
   const holder = skadisHolderDepth(depth, clearance);
   const snapLock = skadisHasSnapLock(shape);
   const minimum = skadisMinimumSize(part, wall, snapLock);
-  const layout = skadisLayout(width, shape.height, clearance, snapLock);
+  const layout = skadisLayout(width, shape.height, clearance, snapLock, skadisHookPlacing(shape));
   const everyRow = shape.skadisHookEveryRow === true;
   const hookRows = skadisHookRows(layout, everyRow);
   const marks = skadisHookMarksFor(shape);
+  const slots = skadisLayout(width, shape.height, clearance, snapLock);
   const hooksHint = marks
     ? skadisHookMarksHint(layout, everyRow, marks)
-    : everyRow
-      ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
-      : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
+    : layout.columns.length < slots.columns.length
+      ? t("skadis.layoutHintCount", { hooks: layout.columns.length * hookRows.hooks.length, pegs: layout.columns.length * hookRows.pegs.length })
+      : everyRow
+        ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
+        : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
   // The lock's least width is the tongue's; its depth may be less, and a label holder asks for a little more (skadisSnapLockBox).
   const minHolder = snapLock ? skadisHolderDepth(skadisSnapLockBox({ ...shape, width, depth: 0 }).depth, clearance) : minimum.width;
   const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minHolder, value), clearance) }, { resizeAxis: "depth" });
@@ -2907,7 +2915,8 @@ function skadisPartProperties(
   // Hooks in every row (Discussion #2533): a big, light box or cup holds at every row, not only at the top one. With
   // the places picked by hand it only fills the places the marks do not reach yet, so it is not offered then.
   if (!marks) rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
-  rows.push(skadisHookMarksRow(shape, layout, everyRow, onUpdate));
+  if (!marks) rows.push(skadisHookCountRow(shape, layout, slots.columns.length, width, part === "bin" ? 1000 : 400, onUpdate));
+  rows.push(skadisHookMarksRow(shape, slots, everyRow, onUpdate));
   rows.push({
     type: "toggle",
     id: "skadisSnapLock",
@@ -2930,6 +2939,39 @@ function skadisHookMarksHint(layout: SkadisLayout, everyRow: boolean, marks: str
 }
 
 /**
+ * How many hooks a Nordic Hook, Box or Cup has side by side (Discussion #3172). It shows how many there are; a number
+ * typed is kept, so the part keeps as many when it is drawn wider, and a part with no room for them gets as wide as they
+ * need, up to `maxWidth`; only typing does that, the slider ends at the slots there are. 0 puts one at every slot again. A round cup stays round.
+ */
+function skadisHookCountRow(shape: WorkplaneShape, layout: SkadisLayout, slots: number, width: number, maxWidth: number, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
+  const clearance = normalizeSkadisClearance(shape.skadisClearance);
+  const snapLock = skadisHasSnapLock(shape);
+  const most = skadisLayout(Math.max(width, maxWidth), shape.height, clearance, snapLock).columns.length;
+  return {
+    id: "skadisHookCount",
+    label: t("prop.skadisHookCount"),
+    value: layout.columns.length,
+    min: 0,
+    max: slots,
+    typedMax: most,
+    step: 1,
+    hint: t("skadis.hookCountHint"),
+    onChange: (value) => {
+      const count = Math.min(most, normalizeSkadisHookCount(value));
+      const least = skadisWidthForHooks(count, clearance, snapLock);
+      if (least <= width + 1e-6) {
+        onUpdate({ skadisHookCount: count || undefined });
+        return;
+      }
+      const depth = shapeDepth(shape);
+      const round = normalizeSkadisPart(shape.skadisPart) === "cup" && Math.abs(skadisHolderDepth(depth, clearance) - width) < 1e-6;
+      const nextDepth = round ? skadisDepthForHolder(least, clearance) : depth;
+      onUpdate({ skadisHookCount: count, width: least, depth: nextDepth, size: resizedShapeSize(least, nextDepth) }, { resizeAxis: "width" });
+    },
+  };
+}
+
+/**
  * Hooks placed by hand on the back of a Nordic Hook, Box or Cup: a switch, and with it on a grid of the places, one
  * button for each slot the back reaches, as seen from the front. A click turns a hook into a peg, a peg into nothing and
  * nothing into a hook. Turning it on writes the places out as they are, so the part does not change until a place is
@@ -2943,7 +2985,7 @@ function skadisHookMarksRow(shape: WorkplaneShape, layout: SkadisLayout, everyRo
     label: t("prop.skadisHookMarks"),
     value: Boolean(marks),
     hint: t("skadis.hookMarksHint"),
-    onChange: (value) => onUpdate({ skadisHookMarks: value ? skadisHookMarksWith(layout, everyRow, undefined) : undefined }),
+    onChange: (value) => onUpdate({ skadisHookMarks: value ? skadisHookMarksFromCount(layout, everyRow, shape.skadisHookCount) : undefined }),
     after: marks ? (disabled) => <SkadisHookMarkGrid layout={layout} everyRow={everyRow} marks={marks} disabled={disabled} onChange={(next) => onUpdate({ skadisHookMarks: next })} /> : undefined,
   };
 }
@@ -7123,9 +7165,10 @@ function getShapePropertiesWithAppLimits(
     const snapLock = skadisHasSnapLock(shape);
     const minimum = skadisHookMinimum(snapLock);
     const plate = skadisPlateThickness(depth, clearance, reach, snapLock);
-    const layout = skadisLayout(width, shape.height, clearance, snapLock);
+    const layout = skadisLayout(width, shape.height, clearance, snapLock, skadisHookPlacing(shape));
     const marks = skadisHookMarksFor(shape);
-    const hint = marks ? skadisHookMarksHint(layout, false, marks) : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
+    const slots = skadisLayout(width, shape.height, clearance, snapLock);
+    const hint = marks ? skadisHookMarksHint(layout, false, marks) : t(layout.columns.length < slots.columns.length ? "skadis.layoutHintCount" : "skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * layout.pegRows.length });
     const styleLabels: Record<SkadisHookStyle, MessageKey> = {
       standard: "skadis.styleStandard",
       j: "skadis.styleJ",
@@ -7228,7 +7271,8 @@ function getShapePropertiesWithAppLimits(
       }
     }
     rows.push(
-      skadisHookMarksRow(shape, layout, false, onUpdate),
+      ...(marks ? [] : [skadisHookCountRow(shape, layout, slots.columns.length, width, 400, onUpdate)]),
+      skadisHookMarksRow(shape, slots, false, onUpdate),
       {
         id: "skadisClearance",
         label: t("prop.skadisClearance"),
@@ -17205,8 +17249,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
 
 /** Values a reset arrow does not belong to: they are not settings of the shape's look. */
 // The motor shaft and bearing size preset fill in their own rows, which reset themselves (Discussions #2436, #2894), and so
-// does a drive's bit or key (#1052): its size stands right below it.
-const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset", "driveBit"]);
+// does a drive's bit or key (#1052): its size stands right below it. The number of hooks (Discussion #3172) follows the width
+// unless it is typed, so a new part's number is no value to go back to; 0 is.
+const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset", "driveBit", "skadisHookCount"]);
 
 /**
  * The rows of a Gridfinity bin put into groups (Discussion #2509): the basics (size, walls, floor, scoops) first, then the

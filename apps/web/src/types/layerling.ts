@@ -964,6 +964,12 @@ export type ShapeCustomization = {
    * reach gets what the part would place itself. Unset, the part places them itself.
    */
   skadisHookMarks?: string;
+  /**
+   * Nordic Hook, Box and Cup: how many hooks sit side by side (Discussion #3172), centred and evenly spread, a whole
+   * number of the board's slots apart; no more than the width has room for. Unset or 0, one at every slot, and with
+   * skadisHookMarks those hold.
+   */
+  skadisHookCount?: number;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;
@@ -2775,6 +2781,12 @@ export type WorkplaneShape = {
    * reach gets what the part would place itself. Unset, the part places them itself.
    */
   skadisHookMarks?: string;
+  /**
+   * Nordic Hook, Box and Cup: how many hooks sit side by side (Discussion #3172), centred and evenly spread, a whole
+   * number of the board's slots apart; no more than the width has room for. Unset or 0, one at every slot, and with
+   * skadisHookMarks those hold.
+   */
+  skadisHookCount?: number;
   /** Skådis bin and cup: the grip notches' width and how deep they reach down from the rim, in mm (20 and 15). */
   skadisNotchWidth?: number;
   skadisNotchDepth?: number;

@@ -950,6 +950,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         skadisNotchRight: shape.skadisNotchRight,
         skadisHookEveryRow: shape.skadisHookEveryRow,
         skadisHookMarks: shape.skadisHookMarks,
+        skadisHookCount: shape.skadisHookCount,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,

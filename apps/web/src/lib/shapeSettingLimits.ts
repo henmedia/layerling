@@ -165,6 +165,13 @@ export function normalizeSkadisHookMarks(value: unknown): string | undefined | n
   if (rows.length > MAX_SKADIS_HOOK_MARK_ROWS || rows.some((row) => row.length > MAX_SKADIS_HOOK_MARK_COLUMNS)) return null;
   return rows.join("/");
 }
+/**
+ * How many hooks a Nordic Hook, Box or Cup has side by side (skadisHookCount), a whole number held to the columns kept
+ * for hand-placed ones; 0, also for anything that is no number, is one at every slot.
+ */
+export function normalizeSkadisHookCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) ? Math.min(MAX_SKADIS_HOOK_MARK_COLUMNS, Math.max(0, Math.round(value))) : 0;
+}
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */
