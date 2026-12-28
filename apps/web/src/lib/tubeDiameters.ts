@@ -71,6 +71,7 @@ export function tubeKeptMeasure(typing: TubeMeasure, tube: TubeDiameters, typed:
 export function tubeAfterTyped(measure: TubeMeasure, value: number, tube: TubeDiameters, typed: readonly TubeTyped[]): TubeDiameters {
   const { inner, wall } = tubeMeasures(tube);
   if (measure === "outer") value = Math.max(MIN_TUBE_OUTER, value);
+  if (measure === "inner") value = Math.max(MIN_TUBE_BORE, value);
   const kept = tubeKeptMeasure(measure, tube, typed);
   if (measure === "outer") return kept === "wall" ? { outer: value, wall: clamp(wall, MIN_TUBE_WALL, tubeWallLimit(value)) } : tubeAfterOuter(value, inner);
   if (measure === "inner") return kept === "wall" ? { outer: value + 2 * wall, wall } : tubeAfterInner(value, tube.outer, wall);
@@ -78,7 +79,9 @@ export function tubeAfterTyped(measure: TubeMeasure, value: number, tube: TubeDi
     const nextWall = Math.max(MIN_TUBE_WALL, value);
     return { outer: inner + 2 * nextWall, wall: nextWall };
   }
-  return { outer: tube.outer, wall: clamp(value, MIN_TUBE_WALL, tubeWallLimit(tube.outer)) };
+  // A tube scaled narrower than the least one grows to it.
+  const outer = Math.max(MIN_TUBE_OUTER, tube.outer);
+  return { outer, wall: clamp(value, MIN_TUBE_WALL, tubeWallLimit(outer)) };
 }
 
 /** The list with this entry in front, what it came to as its value. */

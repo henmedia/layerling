@@ -795,7 +795,7 @@ import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWor
 import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures, type MeasureField } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
-import { MIN_TUBE_OUTER, MIN_TUBE_WALL, rememberTubeTyped, tubeWallLimit, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
+import { MIN_TUBE_BORE, MIN_TUBE_OUTER, MIN_TUBE_WALL, rememberTubeTyped, tubeWallLimit, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
 import {
   tubeProfileAspect,
   tubeProfileFootprint,
@@ -7858,10 +7858,10 @@ function getShapePropertiesWithAppLimits(
           id: "innerDiameter",
           label: t("prop.innerDiameter"),
           value: inner,
-          min: 0.2,
+          min: MIN_TUBE_BORE,
           // With the wall kept the outer diameter grows along, so the slider's end must not move with it.
-          max: innerKeepsWall ? 160 : Math.max(0.2, width - 1),
-          typedMax: innerKeepsWall ? undefined : Math.max(0.2, width - 1),
+          max: innerKeepsWall ? 160 : Math.max(MIN_TUBE_BORE, width - 2 * MIN_TUBE_WALL),
+          typedMax: innerKeepsWall ? undefined : Math.max(MIN_TUBE_BORE, width - 2 * MIN_TUBE_WALL),
           onChange: (value) => typeMeasure("inner", value),
         },
         { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: MIN_TUBE_WALL, max: 20, onChange: (value) => typeMeasure("wall", value) },
@@ -7877,10 +7877,10 @@ function getShapePropertiesWithAppLimits(
         {
           id: "innerDiameter",
           label: t("prop.innerDiameter"),
-          value: Math.max(0.2, width - 2 * Math.min(wall, wallLimit)),
-          min: 0.2,
-          max: Math.max(0.2, width - 1),
-          typedMax: Math.max(0.2, width - 1),
+          value: Math.max(MIN_TUBE_BORE, width - 2 * Math.min(wall, wallLimit)),
+          min: MIN_TUBE_BORE,
+          max: Math.max(MIN_TUBE_BORE, width - 2 * MIN_TUBE_WALL),
+          typedMax: Math.max(MIN_TUBE_BORE, width - 2 * MIN_TUBE_WALL),
           onChange: (inner) => onUpdate({ bevel: clamp((width - inner) / 2, MIN_TUBE_WALL, wallLimit) }),
         },
         { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { MIN_TUBE_WALL } from "@/lib/tubeDiameters";
 import {
   bentTubeProfileRadii,
   capTriangles,
@@ -96,7 +97,9 @@ export function tubeProfileWallLimits(profile: BentTubeProfile, innerProfile: Be
   const count = profileQuality(sides);
   const half = (Number.isFinite(size) ? Math.max(0.2, size) : 0.2) / 2;
   const available = profile === "round" && innerProfile !== "round" ? half * Math.cos(Math.PI / count) : half;
-  return { min: MIN_BENT_TUBE_WALL, max: Math.max(MIN_BENT_TUBE_WALL, available - MIN_TUBE_INNER_RADIUS) };
+  // The plain round tube goes thinner than the profiled ones (Discussion #3142).
+  const min = profile === "round" && innerProfile === "round" ? MIN_TUBE_WALL : MIN_BENT_TUBE_WALL;
+  return { min, max: Math.max(min, available - MIN_TUBE_INNER_RADIUS) };
 }
 
 /** Outer and inner circumradii reused directly from the Bent Tube. */

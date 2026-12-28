@@ -6279,9 +6279,12 @@ export function createTorusGeometry(width: number, height: number, depth: number
 export function createHollowCylinderGeometry(width: number, height: number, depth: number, thickness: number, segments = 96) {
   const outerX = width / 2;
   const outerZ = depth / 2;
-  const safeThickness = clamp(thickness, 0.1, Math.max(0.1, Math.min(outerX, outerZ) - 0.1));
-  const innerX = Math.max(0.1, outerX - safeThickness);
-  const innerZ = Math.max(0.1, outerZ - safeThickness);
+  const minOuter = Math.min(outerX, outerZ);
+  const minWall = Math.min(0.1, minOuter * 0.5);
+  const minInner = Math.min(0.1, minOuter * 0.5);
+  const safeThickness = clamp(thickness, minWall, Math.max(minWall, minOuter - minInner));
+  const innerX = Math.max(minInner, outerX - safeThickness);
+  const innerZ = Math.max(minInner, outerZ - safeThickness);
   const count = Math.max(12, Math.round(segments));
   const positions: number[] = [];
   const point = (rx: number, rz: number, y: number, index: number): [number, number, number] => {
