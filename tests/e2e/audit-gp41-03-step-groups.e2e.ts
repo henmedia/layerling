@@ -91,7 +91,7 @@ describe("STEP export catches missed holes in disjoint multicolor groups", () =>
 
     const { exportedCount, skipped } = await withMissedCuts(() => exportShapesToStep([group, other]));
     expect(exportedCount).toBe(1);
-    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "MultiPlate", code: "meshFailed" }]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "MultiPlate", code: "failed" }]);
   }, 60_000);
 
   it("names a multicolor group containing a nested group whose hole was missed", async () => {
@@ -109,6 +109,6 @@ describe("STEP export catches missed holes in disjoint multicolor groups", () =>
 
     const { exportedCount, skipped } = await withMissedCuts(() => exportShapesToStep([outer, other]));
     expect(exportedCount).toBe(1);
-    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "OuterMulti", code: "meshFailed" }]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "OuterMulti", code: "failed" }]);
   }, 60_000);
 });

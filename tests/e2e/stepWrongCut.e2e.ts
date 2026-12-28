@@ -122,7 +122,7 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     const group = await grouped([plate(), bore()]);
     const other = shape({ id: "other", name: "Other", x: 80 });
     const { volume, skipped } = await withCrumbs(() => exportedVolume([group, other]));
-    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "failed" }]);
     expect(volume).toBeCloseTo(1000, 2);
   }, 60_000);
 
@@ -137,7 +137,7 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     const other = shape({ id: "other", name: "Other", x: 80 });
     mesh.fails = true;
     const { volume, skipped, exportedCount } = await withCrumbs(() => exportedVolume([group, other]));
-    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "failed" }]);
     expect(exportedCount).toBe(1);
     expect(volume).toBeCloseTo(1000, 2);
   }, 60_000);
@@ -152,7 +152,7 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     const group = await grouped(parts);
     mesh.fails = true;
     const { skipped } = await withCrumbs(() => exportShapesToStep([group, shape({ id: "other", name: "Other", x: 200 })]));
-    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "failed" }]);
   }, 60_000);
 
   it.each<[string, Partial<WorkplaneShape>]>([
@@ -162,7 +162,7 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     const group = await grouped([shape({ id: "block", width: 40, depth: 40, height: 10 }), shape({ id: "hole", name: "Hole", hole: true, size: 16, height: 20, elevation: -5, ...hole })]);
     mesh.fails = true;
     const { skipped } = await withCrumbs(() => exportShapesToStep([group, shape({ id: "other", name: "Other", x: 200 })]), [40, 18, 10]);
-    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "failed" }]);
   }, 60_000);
 
   it("finds a third of a tube missing in a group stretched one way", async () => {
@@ -172,7 +172,7 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     expect(right.skipped).toEqual([]);
     mesh.fails = true;
     const { skipped } = await withCrumbs(() => exportShapesToStep([wide, shape({ id: "other", name: "Other", x: 200 })]), [right.volume * 0.65 / 400, 20, 20]);
-    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "failed" }]);
   }, 60_000);
 
   const pin = (overrides: Partial<WorkplaneShape>) => shape({ id: "pin", name: "Pin", kind: "cylinder", size: 20, width: 20, depth: 20, height: 20, ...overrides });

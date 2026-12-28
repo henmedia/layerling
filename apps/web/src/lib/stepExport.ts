@@ -1667,7 +1667,8 @@ function groupScalesWhole(group: WorkplaneShape, budget: ExactExportBudget): boo
 const STRETCHED_VOLUME_TOLERANCE = 0.005;
 /** From this far on they are not what the group is drawn as, whatever its round faces lose to their triangles. */
 const WRONG_VOLUME_TOLERANCE = 0.05;
-const WRONG_BODY_REASON = `${MESH_NOT_EXACT_REASON}: the kernel cut or joined the group wrongly`;
+// Not a mesh to be made exact: "Make exact" does not take a group.
+const WRONG_BODY_REASON = "the CAD kernel could not build the group: its volume is not the one drawn";
 
 /**
  * Whether a mesh closes round its volume: its faces, each as far as it is large and the way it looks, then come to nothing
