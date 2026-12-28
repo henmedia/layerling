@@ -76,6 +76,16 @@ describe("merging a group into one body (Discussion #3139)", () => {
     expect(body.groupedShapes).toBeUndefined();
   });
 
+  it("keeps the size of a filleted group that was resized, and no setting that would build it again", async () => {
+    const group = await grouped(box("a"), box("h", { width: 10, depth: 10, hole: true }));
+    const resized: WorkplaneShape = { ...group, width: group.width! * 2, edgeResizeMode: "preserve", edgeTreatments: [{ kind: "fillet", amount: 2 } as never], blendRadius: 3, cadBrep: "old" };
+    const body = (await mergedGroupBody(resized))!;
+    expect(body.width).toBe(resized.width);
+    expect(body.importedMesh!.baseWidth).toBe(resized.width);
+    expect(body.cadBrep).toBeUndefined();
+    expect(body.blendRadius).toBeUndefined();
+  });
+
   it("is not offered for a bundle or a single body", async () => {
     expect(canMergeGroup(box("a"))).toBe(false);
     expect(canMergeGroup({ ...box("a"), groupedShapes: [box("b"), box("c")], groupOperation: "bundle" })).toBe(false);

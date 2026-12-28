@@ -21799,6 +21799,7 @@ export function LayerlingEditor({
       return;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const sourceFingerprint = projectShapesFingerprint([target]);
     setNotice(t("status.computing"), "stay");
     let merged: WorkplaneShape | null = null;
@@ -21816,7 +21817,7 @@ export function LayerlingEditor({
       return;
     }
     const live = shapesRef.current.find((shape) => shape.id === target.id);
-    if (!live || projectShapesFingerprint([live]) !== sourceFingerprint) {
+    if (!live || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint([live]) !== sourceFingerprint) {
       setNotice(t("threadInsert.status.changedWhile"));
       return;
     }
@@ -34195,7 +34196,7 @@ export function LayerlingEditor({
       items.push({ key: "ungroupAll", label: t("contextMenu.ungroupAll"), disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: ungroupSelectedAllLevels });
     }
     if (single && canMergeGroup(single)) {
-      items.push({ key: "mergeGroup", label: t("contextMenu.mergeGroup"), disabled: groupsHeld, title: groupsHeld ? lockedGroupReason : undefined, onSelect: () => void mergeSelectedGroup() });
+      items.push({ key: "mergeGroup", label: t("contextMenu.mergeGroup"), disabled: bodyHeld, title: bodyHeld ? lockedGroupReason : undefined, onSelect: () => void mergeSelectedGroup() });
     }
     if (canSeparateSelectedParts && !bodyHeld) items.push({ key: "separateParts", label: t("inspector.separateParts"), onSelect: separateSelectedParts });
     // Several bodies are offset one by one with the same settings (Discussion #2379).

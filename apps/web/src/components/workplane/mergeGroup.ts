@@ -7,6 +7,7 @@ import { madeToKeep } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 
 /** What makes a body a group, or keeps the group a body was before a step: cleared, only the body itself stays. */
 const NO_GROUP = {
@@ -23,7 +24,41 @@ const NO_GROUP = {
   edgeTreatmentHistory: undefined,
   edgeResizeMode: undefined,
   parametricSource: undefined,
+  qrCode: undefined,
+  fan: undefined,
+  foldingHandle: undefined,
+  frenchCleat: undefined,
+  sbcBoard: undefined,
+  toolInsert: undefined,
+  energyChain: undefined,
+  energyChainPart: undefined,
+  cutAsDrawn: undefined,
+  // What a hull or a blend is built with.
+  hullKeepHoles: undefined,
+  blendRadius: undefined,
+  blendDetail: undefined,
 } as const;
+
+/**
+ * A body resized after a fillet keeps the radius: its mesh is stretched segment by segment, which the step it is told by
+ * (edgeResizeMode) goes with. So the mesh is brought to the size first; the exact body is of the old size and goes.
+ */
+function atItsSize(shape: WorkplaneShape): WorkplaneShape {
+  const mesh = shape.importedMesh;
+  if (!mesh || !preservesEdgeTreatmentSize(shape)) return shape;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  if (width === mesh.baseWidth && depth === mesh.baseDepth && shape.height === mesh.baseHeight) return shape;
+  return {
+    ...shape,
+    importedMesh: { ...mesh, positions: resizedImportedMeshPositions(shape), normals: undefined, baseWidth: width, baseDepth: depth, baseHeight: shape.height },
+    cadBrep: undefined,
+    cadBrepFrame: undefined,
+    cadPrimitiveFrame: undefined,
+    cadDisplayEdges: undefined,
+    cadDisplayEdgesVersion: undefined,
+  };
+}
 
 /** Whether there is a group to merge: one with parts, or one a fillet or the like has since made a body of. */
 export function canMergeGroup(shape: WorkplaneShape | null | undefined): boolean {
@@ -38,7 +73,7 @@ export function canMergeGroup(shape: WorkplaneShape | null | undefined): boolean
  */
 export async function mergedGroupBody(shape: WorkplaneShape, signal?: AbortSignal): Promise<WorkplaneShape | null> {
   await readyForGroupColors([shape], { signal });
-  if (shape.importedMesh) return { ...madeToKeep(() => coloredGroupAsPaintedBody(shape)), ...NO_GROUP };
+  if (shape.importedMesh) return { ...atItsSize(madeToKeep(() => coloredGroupAsPaintedBody(shape))), ...NO_GROUP };
   const runtime = await getManifoldRuntime();
   const made = madeToKeep(() => {
     const created: NonNullable<ReturnType<typeof targetsToManifoldSolid>>[] = [];
