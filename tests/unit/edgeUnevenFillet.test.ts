@@ -92,6 +92,11 @@ describe("an uneven fillet outside the panel", () => {
     expect(mcpEdgeTreatmentUnchanged(feature, { sideAmount: 0 })).toBe(false);
     expect(mcpEdgeTreatmentUnchanged({ kind: "fillet", amount: 2 }, { sideAmount: 0 })).toBe(true);
     expect(mcpEdgeTreatmentUnchanged({ kind: "fillet", amount: 2 }, { sideAmount: 6 })).toBe(false);
+    // Invalid sideAmount combinations must not short-circuit as unchanged.
+    expect(mcpEdgeTreatmentUnchanged({ kind: "fillet", amount: 2, concave: true }, { sideAmount: 6 })).toBe(false);
+    expect(mcpEdgeTreatmentUnchanged({ kind: "fillet", amount: 2, outward: true }, { sideAmount: 6 })).toBe(false);
+    expect(mcpEdgeTreatmentUnchanged({ kind: "chamfer", amount: 2 }, { sideAmount: 6 })).toBe(false);
+    expect(mcpEdgeTreatmentUnchanged({ kind: "fillet", amount: 2, sideAmount: 0.001 }, { sideAmount: -3 })).toBe(false);
   });
 
   it("says in plain words why it could not be built, and offers the size search only where a size helps", () => {

@@ -78,7 +78,13 @@ export function unevenFilletSolid(
   sideAmount: number,
   check?: (stretched: ShapeHandle, edges: ShapeHandle[], filleted: ShapeHandle) => void,
 ): ShapeHandle {
-  if (Math.abs(amount - sideAmount) < 1e-9) return cad.fillet(solid, edges, amount);
+  if (Math.abs(amount - sideAmount) < 1e-9) {
+    return withSolidHandles(cad, (own) => {
+      const filleted = own(cad.fillet(solid, edges, amount));
+      check?.(solid, edges, filleted);
+      return filleted;
+    });
+  }
   return withSolidHandles(cad, (own) => {
     const picked = pickedEdges(cad, solid, edges, own);
     const axis = unevenFilletAxis(picked);

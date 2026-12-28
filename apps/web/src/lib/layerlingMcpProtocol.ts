@@ -556,6 +556,7 @@ export function mcpEdgeTreatmentUnchanged(
   const nextAmount = Math.max(minAmount, Math.abs(rawAmount));
   if (Math.abs(nextAmount - feature.amount) > 1e-6 || nextOutward !== Boolean(feature.outward)) return false;
   if (feature.kind !== "fillet") {
+    if (params.sideAmount !== undefined && params.sideAmount !== null && params.sideAmount !== 0) return false;
     const rawAngle = params.chamferAngle === undefined || params.chamferAngle === null
       ? (feature.chamferAngle ?? 45)
       : params.chamferAngle;
@@ -571,8 +572,9 @@ export function mcpEdgeTreatmentUnchanged(
       return false;
     }
     const clearsSide = params.sideAmount === null || params.sideAmount === 0;
+    if (!clearsSide && params.sideAmount !== undefined && (feature.concave || nextOutward)) return false;
     const rawSide = clearsSide ? undefined : (params.sideAmount ?? feature.sideAmount);
-    if (rawSide !== undefined && (typeof rawSide !== "number" || !Number.isFinite(rawSide))) return false;
+    if (rawSide !== undefined && (typeof rawSide !== "number" || !Number.isFinite(rawSide) || rawSide <= 0)) return false;
     const nextSide = !feature.concave && !nextOutward && rawSide !== undefined ? Math.max(minAmount, rawSide) : undefined;
     if (nextSide === undefined ? feature.sideAmount !== undefined : feature.sideAmount === undefined || Math.abs(nextSide - feature.sideAmount) > 1e-6) {
       return false;

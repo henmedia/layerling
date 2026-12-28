@@ -16520,7 +16520,7 @@ export function LayerlingEditor({
       // 0 (or null) takes the second radius away again: the fillet then has one radius along the whole edge.
       ...(feature.kind === "fillet" && (params.endAmount ?? feature.endAmount) !== undefined && params.endAmount !== null && params.endAmount !== 0 ? { endAmount: params.endAmount ?? feature.endAmount } : {}),
       // The same for the second size of an uneven one; run out into a foot it has only one.
-      ...(feature.kind === "fillet" && (params.sideAmount ?? (typeof params.amount === "number" && params.amount < 0 ? undefined : feature.sideAmount)) !== undefined && params.sideAmount !== null && params.sideAmount !== 0 ? { sideAmount: params.sideAmount ?? feature.sideAmount } : {}),
+      ...((feature.kind === "fillet" ? (params.sideAmount ?? (typeof params.amount === "number" && params.amount < 0 ? undefined : feature.sideAmount)) : params.sideAmount) !== undefined && params.sideAmount !== null && params.sideAmount !== 0 ? { sideAmount: params.sideAmount ?? feature.sideAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
     }, (modified) => { rebuilt = modified; }, { lowerSharpAngleForEdges: true, looseParts: numberedOnLooseParts(entry) });
     if (!rebuilt) throw new Error("The edge treatment returned nothing");
@@ -16788,6 +16788,7 @@ export function LayerlingEditor({
       ...latest,
       amount,
       ...(endAmount !== undefined ? { endAmount } : {}),
+      ...(sideAmount !== undefined ? { sideAmount } : {}),
       searchingLargest: false,
       preview: null,
       busy: latest.selectedEdgeIds.length > 0,

@@ -93,9 +93,15 @@ describe("an uneven fillet", () => {
     expect(cad.getVolume(made)).toBeCloseTo(straight, 2);
   });
 
-  it("is the plain fillet with two equal sizes, and refuses edges with no flat face in common", () => {
+  it("is the plain fillet with two equal sizes, runs check on it, and refuses edges with no flat face in common", () => {
     const solid = cad.makeBox(40, 20, 30);
-    expect(cad.getVolume(unevenFilletSolid(cad, solid, top(solid), 3, 3))).toBeCloseTo(cad.getVolume(cad.fillet(solid, top(solid), 3)), 6);
+    const edges = top(solid);
+    let checked = false;
+    expect(cad.getVolume(unevenFilletSolid(cad, solid, edges, 3, 3, () => { checked = true; }))).toBeCloseTo(cad.getVolume(cad.fillet(solid, edges, 3)), 6);
+    expect(checked).toBe(true);
+    const before = cad.shapeCount;
+    expect(() => unevenFilletSolid(cad, solid, edges, 3, 3, () => { throw new Error("rejected"); })).toThrow("rejected");
+    expect(cad.shapeCount).toBe(before);
     // One edge along each axis, from three different corners: no direction serves all three.
     const cross = cad.fuse(cad.makeCylinder(5, 40), cad.transform(cad.makeCylinder(5, 40), [0, 0, 1, -20, 0, 1, 0, 0, -1, 0, 0, 20]));
     const seam = cad.getSubShapes(cross, "edge").filter((edge) => cad.curveType(edge) !== "line" && cad.curveType(edge) !== "circle");
