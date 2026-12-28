@@ -82,6 +82,11 @@
     },
     "guide": {
       "section": "viewMode"
+    },
+    "image": {
+      "file": "presentation-text.jpg",
+      "width": 1200,
+      "height": 708
     }
   },
   {
