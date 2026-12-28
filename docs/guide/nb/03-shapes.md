@@ -526,7 +526,8 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} gir en flis, {{ui:brick.studs.center}} en forskjøvet plate. {{ui:brick.hollow}} gir rørene som griper knottene under; slått av er undersiden massiv som på en grunnplate.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Verdien stiller du inn under {{ui:brick.playUnder}}.
+- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Verdien stiller du inn under {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Rammen følger innstillingene. Unntatt ved fri størrelse tar det å dra i rammen eller skrive inn en størrelse nærmeste hele knotter og plater, så delen aldri strekkes og fortsatt passer på andre klosser. Skriv ut klosser med knottene opp og uten støtter.

@@ -69,7 +69,7 @@ describe("the building brick in the settings panel", () => {
     const { panel } = mount("brick", { brickPlay: 0.15 }, () => {}, (fit) => fits.push(fit));
     expect(button(panel)!.textContent).toBe("Use this fit for all bricks");
     act(() => button(panel)!.click());
-    expect(fits).toEqual([{ play: 0.15, under: null }]);
+    expect(fits).toEqual([{ play: 0.15, under: null, pins: null, wall: null }]);
     act(() => root?.unmount());
     expect(button(mount("brick", { locked: true }, () => {}, () => {}).panel)!.disabled).toBe(true);
     act(() => root?.unmount());
@@ -80,16 +80,22 @@ describe("the building brick in the settings panel", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const own = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label")].find((label) => label.textContent === "Own fit underneath")?.querySelector<HTMLInputElement>("input");
     const { panel } = mount("brick", { brickPlay: 0.1 }, (patch) => patches.push(patch));
-    expect(rowNamed(panel, "Fit underneath (mm)")).toBeUndefined();
+    expect(rowNamed(panel, "Fit of the tubes (mm)")).toBeUndefined();
+    expect(rowNamed(panel, "Fit of the pins (mm)")).toBeUndefined();
     act(() => own(panel)!.click());
-    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.1 });
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.1, brickPlayPins: 0.1 });
     act(() => root?.unmount());
     const set = mount("brick", { brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
     expect(Number(field(set, "Fit (mm)").value)).toBe(0);
-    type(field(set, "Fit underneath (mm)"), "0.15");
-    expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
+    // Each slider moves its own part: pins that followed the tubes stay as they were.
+    expect(Number(field(set, "Fit of the pins (mm)").value)).toBe(0.1);
+    type(field(set, "Fit of the tubes (mm)"), "0.15");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15, brickPlayPins: 0.1 });
+    type(field(set, "Fit of the pins (mm)"), "-0.05");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.1, brickPlayPins: -0.05 });
     act(() => own(set)!.click());
     expect(patches.at(-1)).toHaveProperty("brickPlayUnder", undefined);
+    expect(patches.at(-1)).toHaveProperty("brickPlayPins", undefined);
     act(() => root?.unmount());
     for (const [id, fields] of [["brick-gear", {}], ["brick-looseStuds", {}], ["brick-baseplate", {}]] as const) {
       expect(own(mount(id, fields).panel), id).toBeUndefined();
@@ -110,6 +116,33 @@ describe("the building brick in the settings panel", () => {
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
   });
 
+  it("sets the wall thickness as it is printed, at every scale (Discussion #1865)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const wall = (id: string, fields: Partial<WorkplaneShape>) => mount(id, fields, (patch) => patches.push(patch)).panel;
+    const label = "Wall thickness (mm)";
+    const plain = wall("brick", {});
+    expect(Number(field(plain, label).value)).toBe(1.2);
+    type(field(plain, label), "1.5");
+    expect(patches.at(-1)).toMatchObject({ brickWall: 1.5, width: 31.8, depth: 15.8 });
+    act(() => root?.unmount());
+    // The setting is kept at the normal scale: 2.45 mm on a large brick are 1.225 there, and come back as typed.
+    const large = wall("brick", { brickScale: "large", brickWall: 1.5 });
+    expect(Number(field(large, label).value)).toBe(3);
+    type(field(large, label), "2.45");
+    expect(patches.at(-1)).toMatchObject({ brickWall: 1.225 });
+    act(() => root?.unmount());
+    expect(Number(field(wall("brick", { brickScale: "large", brickWall: 1.225 }), label).value)).toBe(2.45);
+    act(() => root?.unmount());
+    // The usual thickness is no setting of its own.
+    type(field(wall("brick", { brickWall: 1.5 }), label), "1.2");
+    expect(patches.at(-1)).toHaveProperty("brickWall", undefined);
+    act(() => root?.unmount());
+    for (const id of ["brick-gear", "brick-looseStuds", "brick-studHoles", "brick-figure", "brick-baseplate"]) {
+      expect(rowNamed(wall(id, {}), label), id).toBeUndefined();
+      act(() => root?.unmount());
+    }
+  });
+
   it("makes the brick fit test in the brick's own scale, from a locked brick too (Discussion #2995)", () => {
     const scales: string[] = [];
     const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=brick-fit-test]");
@@ -124,7 +157,7 @@ describe("the building brick in the settings panel", () => {
   it("counts in studs and plates and gives the real size", () => {
     const { panel } = mount();
     const names = rows(panel).map((row) => row.querySelector(".range-property-name")?.textContent);
-    expect(names).toEqual(["Length (studs)", "Width (studs)", "Height (plates)", "Fit (mm)"]);
+    expect(names).toEqual(["Length (studs)", "Width (studs)", "Height (plates)", "Wall thickness (mm)", "Fit (mm)"]);
     expect(Number(field(panel, "Length (studs)").value)).toBe(4);
     expect(Number(field(panel, "Width (studs)").value)).toBe(2);
     expect(Number(field(panel, "Height (plates)").value)).toBe(3);

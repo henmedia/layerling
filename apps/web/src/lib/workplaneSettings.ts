@@ -122,7 +122,7 @@ import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS, MARBLE_TR
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
-import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, normalizeBraillePlateSize, normalizeBrailleText, type BrailleNumberKey } from "@/lib/braille";
 import { readViewHabits, viewHabitsIn, type ViewHabits } from "@/lib/viewHabits";
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
@@ -870,6 +870,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.boreRotation = turned || undefined;
       // The underside's own fit (Discussion #1865); null takes it away, so the underside follows the fit again.
       entry.brickPlayUnder = source.brickPlayUnder === null ? undefined : optionalShapeNumber(source.brickPlayUnder, fallbackEntry?.brickPlayUnder, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
+      // The pins' own fit and the wall thickness are taken away by null in the same way.
+      entry.brickPlayPins = source.brickPlayPins === null ? undefined : optionalShapeNumber(source.brickPlayPins, fallbackEntry?.brickPlayPins, BRICK_LIMITS.brickPlay.min, BRICK_LIMITS.brickPlay.max);
+      entry.brickWall = source.brickWall === null ? undefined : optionalShapeNumber(source.brickWall, fallbackEntry?.brickWall, BRICK_WALL_LIMITS.min, BRICK_WALL_LIMITS.max);
     }
     if (kind === "braille") {
       for (const key of BRAILLE_KEYS) {

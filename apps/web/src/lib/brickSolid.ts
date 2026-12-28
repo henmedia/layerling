@@ -210,10 +210,10 @@ function slicedPinHoleBody(cad: OcctKernel, own: OwnShape, settings: BrickSettin
   const x1 = brickGridX(settings, m, settings.brickLength) - m.gap;
   const y0 = -(brickGridZ(settings, m, settings.brickWidth) - m.gap);
   const y1 = -(brickGridZ(settings, m, 0) + m.gap);
-  if (y1 - y0 - 2 * m.wall <= TINY || xs[0] - hp <= x0 + m.wall + TINY || x1 - m.wall - TINY <= xs[xs.length - 1] + hp) return null;
+  if (y1 - y0 - 2 * m.hollowWall <= TINY || xs[0] - hp <= x0 + m.hollowWall + TINY || x1 - m.hollowWall - TINY <= xs[xs.length - 1] + hp) return null;
 
   const sliceOuter = box(cad, own, -hp, y0, 0, hp, y1, height);
-  const sliceInner = box(cad, own, -hp - 1, y0 + m.wall, -1, hp + 1, y1 - m.wall, top);
+  const sliceInner = box(cad, own, -hp - 1, y0 + m.hollowWall, -1, hp + 1, y1 - m.hollowWall, top);
   let tpl = own(cad.cut(sliceOuter, sliceInner));
   const colGrips: ShapeHandle[] = [];
   if (settings.brickWidth >= 2) {
@@ -237,7 +237,7 @@ function slicedPinHoleBody(cad: OcctKernel, own: OwnShape, settings: BrickSettin
   const allFaces: ShapeHandle[] = [];
   const leftCap = own(cad.cut(
     box(cad, own, x0, y0, 0, xs[0] - hp, y1, height),
-    box(cad, own, x0 + m.wall, y0 + m.wall, -1, xs[0] - hp + 1, y1 - m.wall, top),
+    box(cad, own, x0 + m.hollowWall, y0 + m.hollowWall, -1, xs[0] - hp + 1, y1 - m.hollowWall, top),
   ));
   allFaces.push(...dropSeamFaces(cad, own, leftCap, [xs[0] - hp]));
 
@@ -249,7 +249,7 @@ function slicedPinHoleBody(cad: OcctKernel, own: OwnShape, settings: BrickSettin
 
   const rightCap = own(cad.cut(
     box(cad, own, xs[xs.length - 1] + hp, y0, 0, x1, y1, height),
-    box(cad, own, xs[xs.length - 1] + hp - 1, y0 + m.wall, -1, x1 - m.wall, y1 - m.wall, top),
+    box(cad, own, xs[xs.length - 1] + hp - 1, y0 + m.hollowWall, -1, x1 - m.hollowWall, y1 - m.hollowWall, top),
   ));
   allFaces.push(...dropSeamFaces(cad, own, rightCap, [xs[xs.length - 1] + hp]));
 
@@ -276,7 +276,7 @@ function cellBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: Br
     // An arch and a door are hollow in their posts, a window also in its sill, as their meshes.
     for (const { cells: group, top: groupTop } of brickHollowGroups(settings, m, cells, height)) {
       if (groupTop <= TINY || !group.length) continue;
-      const inner = prism(cad, own, cellOutline(settings, m, group, m.gap + m.wall), -1, groupTop);
+      const inner = prism(cad, own, cellOutline(settings, m, group, m.gap + m.hollowWall), -1, groupTop);
       if (inner) body = own(cad.cut(body, inner));
       body = fuse(cad, own, body, grips(cad, own, settings, m, group, groupTop));
     }
@@ -287,7 +287,7 @@ function cellBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: Br
       const pieces = xs.map((x) => across(cad, own, x, 0, centre, m.hole / 2 + m.wall, 2 * half - 2 * m.gap));
       // One stud long, the sleeve fills the hollow from wall to wall and would close in the room above it: that is filled.
       if (settings.brickLength === 1 && top > centre) {
-        const fill = prism(cad, own, cellOutline(settings, m, cells, m.gap + m.wall), centre, top + 1e-3);
+        const fill = prism(cad, own, cellOutline(settings, m, cells, m.gap + m.hollowWall), centre, top + 1e-3);
         if (fill) pieces.push(fill);
       }
       if (settings.brickV2) {
@@ -524,7 +524,7 @@ function adapterBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m:
     return pieces.length === 1 ? pieces[0] : own(cad.makeCompound(pieces));
   }
   const cells = brickCells(settings);
-  const inner = prism(cad, own, cellOutline(settings, m, cells, m.gap + m.wall), 0, height);
+  const inner = prism(cad, own, cellOutline(settings, m, cells, m.gap + m.hollowWall), 0, height);
   if (!inner) throw new Error("The brick has no outline");
   return cut(cad, own, inner, grips(cad, own, settings, m, cells, height + 1, -1));
 }
@@ -555,16 +555,16 @@ function slopeBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: B
   const profile = brickSlopeProfile(settings, m);
   const outer = along(profile, length);
   if (!settings.brickHollow) return outer;
-  const inner = insetConvex(profile, m.wall);
-  if (!inner.length || length - 2 * m.wall <= TINY) return outer;
+  const inner = insetConvex(profile, m.hollowWall);
+  if (!inner.length || length - 2 * m.hollowWall <= TINY) return outer;
   // Open at the bottom: the inner outline's lowest side is carried down out of the part. Without one (an inverted slope
   // one stud wide stands on an edge) the part stays solid, as its mesh.
-  const ys = inner.filter(([, z]) => z <= m.wall + 1e-4).map(([y]) => y);
+  const ys = inner.filter(([, z]) => z <= m.hollowWall + 1e-4).map(([y]) => y);
   if (ys.length < 2 || Math.max(...ys) - Math.min(...ys) <= TINY) return outer;
   const y0 = Math.min(...ys);
   const y1 = Math.max(...ys);
-  const len = length - 2 * m.wall;
-  let body = own(cad.cut(outer, own(cad.fuse(along(inner, len), along([[y0, -1], [y1, -1], [y1, m.wall + 1e-3], [y0, m.wall + 1e-3]], len)))));
+  const len = length - 2 * m.hollowWall;
+  let body = own(cad.cut(outer, own(cad.fuse(along(inner, len), along([[y0, -1], [y1, -1], [y1, m.hollowWall + 1e-3], [y0, m.hollowWall + 1e-3]], len)))));
   const cells = brickCells(settings);
   const pieces = grips(cad, own, settings, m, cells, height - m.top);
   if (pieces.length) body = own(cad.fuse(body, own(cad.common(own(cad.fuseAll(pieces)), outer))));
@@ -588,8 +588,8 @@ function roundBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: B
   const top = height - m.top;
   if (!settings.brickHollow || top <= TINY) return outer;
   // One stud wide: a socket just as wide as a stud. Wider: hollow to the wall, tubes inside.
-  const r0 = settings.brickLength === 1 ? m.tubeInner / 2 : radius - m.wall;
-  const r1 = settings.brickLength === 1 ? m.tubeInner / 2 : Math.max(m.wall, topRadius - m.wall);
+  const r0 = settings.brickLength === 1 ? m.tubeInner / 2 : radius - m.hollowWall;
+  const r1 = settings.brickLength === 1 ? m.tubeInner / 2 : Math.max(m.hollowWall, topRadius - m.hollowWall);
   const cavity = own(cad.translate(Math.abs(r0 - r1) > TINY ? own(cad.makeCone(r0, r1, top + 1)) : own(cad.makeCylinder(r0, top + 1)), 0, 0, -1));
   let body = own(cad.cut(outer, cavity));
   if (settings.brickV2 && settings.brickType === "cone") {

@@ -394,8 +394,8 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
   return ids;
 }
 
-/** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge, the curve or a brick's own fit underneath off. */
-const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder"]);
+/** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge, the curve or a brick's own fits underneath and wall thickness off. */
+const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder", "brickPlayPins", "brickWall"]);
 
 /** The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null. */
 const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "make_mold"]);

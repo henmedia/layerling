@@ -221,7 +221,7 @@ import { marbleTrackSettingsPatch } from "@/lib/marbleTrackEdit";
 import { houseRoofSettingsPatch, type HouseRoofHouseChange } from "@/lib/houseRoofEdit";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, brickGearPlan, brickHasFixedHeight, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, normalizeBrickWall, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -4035,8 +4035,24 @@ function getShapePropertiesWithAppLimits(
       step: 0.05,
       hint,
       showHint,
-      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value) }),
+      // The pins that still follow keep the fit they had, so that each of the two sliders moves its own part only.
+      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(brickTakesPins(type) && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
     });
+    const playPins = (): ShapePropertyConfig => ({
+      id: "brickPlayPins",
+      label: t("brick.playPins"),
+      value: settings.brickPlayPins ?? settings.brickPlayUnder ?? settings.brickPlay,
+      min: BRICK_LIMITS.brickPlay.min,
+      max: BRICK_LIMITS.brickPlay.max,
+      step: 0.05,
+      hint: t("brick.playPinsHint"),
+      showHint: true,
+      onChange: (value) => set({ brickPlayPins: normalizeBrickPlayUnder(value) }),
+    });
+    const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined;
+    // The setting is kept at the normal scale; the panel shows the wall as it is printed.
+    const wallScale = brickMeasures(settings).scale;
+    const wallShown = (wall: number) => Math.round(wall * wallScale * 100) / 100;
     const size = brickNaturalSize(settings);
     const angle = brickSlopeAngle(settings);
     const adapter = brickIsAdapter(type);
@@ -4053,7 +4069,7 @@ function getShapePropertiesWithAppLimits(
       // Of a free size it fits only bricks of the same size, which the hint under the size says.
       settings.brickScale === "free" ? "" : t("brick.compatHint"),
     ].filter(Boolean).join(" ");
-    const warnings = brickWarnings(settings).map((warning) => t(`brick.warning.${warning}` as MessageKey, { wall: lenText(brickMeasures(settings).wall, 2) }));
+    const warnings = brickWarnings(settings).map((warning) => t(`brick.warning.${warning}` as MessageKey, { wall: lenText(brickMeasures(settings).hollowWall, 2) }));
     const sizeValue = `${settings.brickLength}x${settings.brickWidth}`;
     const common = BRICK_COMMON_SIZES.filter(([length, width]) => !round || length === width || width === 1);
     const typeOptions = BRICK_TYPES.includes(type) ? BRICK_TYPES : [...BRICK_TYPES, type];
@@ -4102,6 +4118,20 @@ function getShapePropertiesWithAppLimits(
         value: settings.brickHollow,
         onChange: (value: boolean) => set({ brickHollow: value }),
       } as ShapePropertyConfig]),
+      ...(brickHasHollowWalls(settings) ? [{
+        id: "brickWall",
+        label: t("brick.wall"),
+        value: wallShown(settings.brickWall ?? BRICK_WALL),
+        min: wallShown(BRICK_WALL_LIMITS.min),
+        max: wallShown(BRICK_WALL_LIMITS.max),
+        step: 0.05,
+        hint: `${t("brick.wallHint")} ${t("brick.wallTouch", { usual: lenText(wallShown(BRICK_WALL), 2), touch: lenText(wallShown(BRICK_WALL_TOUCH), 2) })}`,
+        showHint: true,
+        onChange: (value: number) => {
+          const wall = normalizeBrickWall(value / wallScale);
+          set({ brickWall: wall === BRICK_WALL ? undefined : wall });
+        },
+      } as ShapePropertyConfig] : []),
       {
         type: "select",
         id: "brickScale",
@@ -4124,7 +4154,7 @@ function getShapePropertiesWithAppLimits(
       } as ShapePropertyConfig] : []),
       // The adapters cut out of a shape and a figure only grip the brick below: their one fit is the underside's (Discussion #1865).
       ...(brickFitIsUnder(type)
-        ? [playUnder("brick.play", t("brick.playHint"), true)]
+        ? [playUnder(brickTakesPins(type) ? "brick.playTubes" : "brick.play", t("brick.playHint"), true), ...(brickTakesPins(type) ? [playPins()] : [])]
         : [
             range("brickPlay", "brick.play", BRICK_LIMITS.brickPlay.max, 0.05, t("brick.playHint"), true),
             // The underside follows the fit until it is given its own, so most people see one number only.
@@ -4134,10 +4164,11 @@ function getShapePropertiesWithAppLimits(
                     type: "toggle",
                     id: "brickPlayUnderOwn",
                     label: t("brick.playUnderOwn"),
-                    value: settings.brickPlayUnder !== undefined,
-                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined }),
+                    value: ownUnder,
+                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined, brickPlayPins: value && brickTakesPins(type) ? settings.brickPlay : undefined }),
                   } as ShapePropertyConfig,
-                  ...(settings.brickPlayUnder !== undefined ? [playUnder("brick.playUnder", t("brick.playUnderHint"), true)] : []),
+                  ...(ownUnder ? [playUnder(brickTakesPins(type) ? "brick.playTubes" : "brick.playUnder", t("brick.playUnderHint"), true)] : []),
+                  ...(ownUnder && brickTakesPins(type) ? [playPins()] : []),
                 ]
               : []),
           ]),

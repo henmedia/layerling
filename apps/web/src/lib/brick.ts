@@ -76,6 +76,11 @@ export function brickFitIsUnder(type: BrickType): boolean {
   return brickIsCutter(type) || type === "figure";
 }
 
+/** The parts that can stand on pins, and so can have a fit of their own for them: every one with a hollow, not a figure or holes for studs. */
+export function brickTakesPins(type: BrickType): boolean {
+  return !brickIsMotionPart(type) && !brickIsFigure(type) && type !== "studHoles" && type !== "looseStuds";
+}
+
 /** The parts that never carry studs on top: those that turn and join, a fence (its rail is too thin), a gutter, steps, a figure and the adapters. */
 export function brickHasNoStuds(type: BrickType): boolean {
   return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps" || brickIsFigure(type) || brickIsAdapter(type);
@@ -118,16 +123,21 @@ export const BRICK_DEFAULTS = {
  * `brickPlayUnder` is a fit of its own for the underside (Discussion #1865): a printer can draw studs well at one fit and
  * the tubes and pins that grip the studs below at another. It is there only once someone sets it. Without it the
  * underside follows `brickPlay`, as in every brick saved before.
+ *
+ * `brickPlayPins` and `brickWall` came with the first test prints (Discussion #1865) and are there only once set, too:
+ * the thin pins under a brick one stud wide can want another fit than the tubes, and follow the underside without one.
+ * `brickWall` is how thick the walls round the hollow are. It is given in mm at the normal scale and grows with the
+ * brick like every other measure, so one value suits bricks of all scales: 1.5 is 3 mm on a large brick.
  */
-export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number; brickPlayUnder?: number; brickPitch?: number };
+export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number; brickPlayUnder?: number; brickPlayPins?: number; brickWall?: number; brickPitch?: number };
 export type BrickFields = Partial<BrickSettings>;
 export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
 
 /** The setting names, in the order the panel shows them. */
 export const BRICK_KEYS = Object.keys(BRICK_DEFAULTS) as (keyof BrickSettings)[];
 
-/** What a change to a brick may set: every brick's settings, and the three most do not have: the turn of a gear's cross hole, the underside's own fit and the free scale's distance between studs. */
-export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder", "brickPitch"];
+/** What a change to a brick may set: every brick's settings, and those most do not have: the turn of a gear's cross hole, the own fits of the underside and its pins, a wall thickness and the free scale's distance between studs. */
+export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder", "brickPlayPins", "brickWall", "brickPitch"];
 
 /**
  * What each number may be. 48 studs is the largest baseplate there is (384 mm); the height goes to twelve bricks. The play
@@ -149,7 +159,13 @@ export const BRICK_PLATE_HEIGHT = 3.2;
 export const BRICK_GAP = 0.1;
 export const BRICK_STUD_DIAMETER = 4.8;
 export const BRICK_STUD_HEIGHT = 1.8;
+export const BRICK_WALL_TOUCH = (BRICK_PITCH - BRICK_STUD_DIAMETER) / 2 - BRICK_GAP;
 export const BRICK_WALL = 1.2;
+/**
+ * How thick the walls round the hollow can be set, at the normal scale: from two lines of a 0.4 mm nozzle to 0.3 mm more
+ * than BRICK_WALL_TOUCH, where they just touch the studs of the brick below. At the usual 1.2 mm there are 0.3 mm between.
+ */
+export const BRICK_WALL_LIMITS = { min: 0.8, max: 1.8 } as const;
 export const BRICK_TOP = 1;
 export const BRICK_TUBE_OUTER = 6.51;
 export const BRICK_TUBE_INNER = 4.8;
@@ -191,6 +207,11 @@ export function normalizeBrickNumber(key: BrickNumberKey, value: unknown): numbe
 /** The underside's own fit, within the limits of the fit; undefined where none is set and the underside follows it. */
 export function normalizeBrickPlayUnder(value: unknown): number | undefined {
   return finite(value) ? normalizeBrickNumber("brickPlay", value) : undefined;
+}
+
+/** The wall thickness at the normal scale within its limits, fine enough for a large brick's 0.05 mm; undefined where none is set. */
+export function normalizeBrickWall(value: unknown): number | undefined {
+  return finite(value) ? Math.round(Math.min(BRICK_WALL_LIMITS.max, Math.max(BRICK_WALL_LIMITS.min, value)) * 1e4) / 1e4 : undefined;
 }
 
 export function normalizeBrickType(value: unknown): BrickType {
@@ -266,6 +287,9 @@ export function brickSettings(fields: BrickFields): BrickSettings {
   const plates = brickPlatesLimits(type);
   const boreRotation = type === "gear" ? normalizeBoreRotation(fields.boreRotation) : 0;
   const under = brickIsMotionPart(type) || type === "looseStuds" ? undefined : normalizeBrickPlayUnder(fields.brickPlayUnder);
+  // Pins and walls belong to the hollow: the same parts have both.
+  const pins = brickTakesPins(type) ? normalizeBrickPlayUnder(fields.brickPlayPins) : undefined;
+  const wall = brickTakesPins(type) ? normalizeBrickWall(fields.brickWall) : undefined;
   const scale = normalizeBrickScale(fields.brickScale);
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {
@@ -281,6 +305,8 @@ export function brickSettings(fields: BrickFields): BrickSettings {
     ...(fields.brickV2 === true ? { brickV2: true as const } : {}),
     ...(boreRotation !== 0 ? { boreRotation } : {}),
     ...(under !== undefined ? { brickPlayUnder: under } : {}),
+    ...(pins !== undefined ? { brickPlayPins: pins } : {}),
+    ...(wall !== undefined ? { brickWall: wall } : {}),
     ...(scale === "free" ? { brickPitch: normalizeBrickPitch(fields.brickPitch) } : {}),
   };
 }
@@ -288,9 +314,10 @@ export function brickSettings(fields: BrickFields): BrickSettings {
 /**
  * The measures in mm for this scale and play: the play is taken off studs, tubes and pins and added to the pin holes and
  * the holes for studs. Tubes, pins and holes for studs grip the brick below; they take the underside's own play where
- * one is set.
+ * one is set, and the pins their own before that. `hollowWall` is the wall round the hollow, which can be set; `wall` is
+ * the usual one, for what else is a wall thick (a pin hole's sleeve, the sides of a gutter's channel).
  */
-export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder" | "brickPitch">) {
+export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder" | "brickPlayPins" | "brickWall" | "brickPitch">) {
   const s = settings.brickScale === "free" ? normalizeBrickPitch(settings.brickPitch) / BRICK_PITCH : SCALE_FACTOR[settings.brickScale];
   const play = settings.brickPlay;
   const under = settings.brickPlayUnder ?? play;
@@ -303,10 +330,11 @@ export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "bric
     studHeight: BRICK_STUD_HEIGHT * s,
     studHoleDepth: BRICK_STUD_HOLE_DEPTH * s,
     wall: BRICK_WALL * s,
+    hollowWall: (settings.brickWall ?? BRICK_WALL) * s,
     top: BRICK_TOP * s,
     tubeOuter: Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - under),
     tubeInner: BRICK_TUBE_INNER * s,
-    pin: Math.max(0.4, BRICK_PIN_DIAMETER * s - under),
+    pin: Math.max(0.4, BRICK_PIN_DIAMETER * s - (settings.brickPlayPins ?? under)),
     hole: BRICK_HOLE_DIAMETER * s + play,
     studHole: BRICK_HOLE_DIAMETER * s + under,
     holeHeight: BRICK_HOLE_HEIGHT * s,
@@ -576,6 +604,21 @@ export function brickHasGrip(settings: BrickSettings): boolean {
   if (type === "invertedSlope" && settings.brickWidth === 1) return false;
   const groups = brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings));
   return groups.some(({ cells, top }) => top > 1e-6 && (brickTubeSpots(settings, cells).length > 0 || brickPinSpots(cells).length > 0));
+}
+
+/**
+ * Whether the part has walls round a hollow, and so a use for a wall thickness of its own. A round part of a single stud
+ * has a socket as wide as the stud instead.
+ */
+export function brickHasHollowWalls(settings: BrickSettings): boolean {
+  const type = settings.brickType;
+  if (!brickTakesPins(type)) return false;
+  if (type === "undersideHole") return true;
+  if (!settings.brickHollow) return false;
+  if ((type === "round" || type === "cone") && settings.brickLength === 1) return false;
+  // An inverted slope one stud wide stands on an edge and stays solid.
+  if (type === "invertedSlope" && settings.brickWidth === 1) return false;
+  return brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings)).some(({ top }) => top > 1e-6);
 }
 
 /**
@@ -944,7 +987,7 @@ export function brickNaturalSize(fields: BrickFields) {
   const spots = brickAdapterSpots(s, m);
   if (spots) return { width: (s.brickLength - 1) * m.pitch + spots.diameter, depth: (s.brickWidth - 1) * m.pitch + spots.diameter, height: brickBodyHeight(s) };
   if (s.brickType === "undersideHole") {
-    const rim = 2 * (m.gap + m.wall);
+    const rim = 2 * (m.gap + m.hollowWall);
     return { width: s.brickLength * m.pitch - rim, depth: s.brickWidth * m.pitch - rim, height: brickBodyHeight(s) };
   }
   return {
@@ -972,8 +1015,9 @@ export function brickWarnings(fields: BrickFields): BrickWarning[] {
   if (s.brickType === "axleHole" && !brickAxleHoleSpots(s).length) warnings.push("axleHoleTooSmall");
   // Holes for studs and loose studs have no walls of their own.
   if (s.brickType !== "studHoles" && s.brickType !== "looseStuds") {
-    if (s.brickScale === "mini") warnings.push("miniThin");
-    if (s.brickScale === "free" && brickMeasures(s).wall < 0.8) warnings.push("freeThin");
+    // The mini scale's text names its usual 0.6 mm; a wall set by hand is named as it is.
+    if (s.brickScale === "mini" && s.brickWall === undefined) warnings.push("miniThin");
+    else if ((s.brickScale === "mini" || s.brickScale === "free") && brickMeasures(s).hollowWall < 0.8 - 1e-6) warnings.push("freeThin");
   }
   const size = brickNaturalSize(s);
   if (Math.max(size.width, size.depth) > 250) warnings.push("large");

@@ -526,7 +526,8 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} face o placă netedă, {{ui:brick.studs.center}} o placă decalată. {{ui:brick.hollow}} dă tuburile care prind nopii de dedesubt; oprit, partea de jos este plină ca la o placă de bază.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Valoarea se setează la {{ui:brick.playUnder}}.
+- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Valoarea se setează la {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Cadrul urmează setările. Cu excepția mărimii libere, tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.

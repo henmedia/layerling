@@ -544,7 +544,7 @@ Meer: [De speling van je printer: de pastest](chapter:printing#de-speling-van-je
 
 ### Mijn bouwstenen zitten te vast of te los. Hoe vind ik de juiste passing?
 
-Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen twaalf kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing. Houdt aan de onderkant een ander getal beter, zet dan {{ui:brick.playUnderOwn}} aan en vul het in onder {{ui:brick.playUnder}}.
+Selecteer een steen en klik in de instellingen ervan op {{ui:workspace.fitTestMake}}. Er komen twaalf kleine stenen op de plaat, elk met een andere passing en het getal ervan op de voorkant. Print ze en probeer ze op stenen die je hebt. Vul het getal van de steen die het best houdt in bij {{ui:brick.play}} van een steen en klik op {{ui:brick.playForAll}}: alle stenen in het ontwerp krijgen deze passing, en nieuwe stenen beginnen ermee. Vergrendelde stenen en stenen in groepen houden hun eigen passing. Houdt aan de onderkant een ander getal beter, zet dan {{ui:brick.playUnderOwn}} aan en vul het in onder {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
 
 Meer: [Bouwstenen](chapter:shapes#bouwstenen)
 

@@ -1707,6 +1707,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickPitch === b.brickPitch &&
     a.brickPlay === b.brickPlay &&
     a.brickPlayUnder === b.brickPlayUnder &&
+    a.brickPlayPins === b.brickPlayPins &&
+    a.brickWall === b.brickWall &&
     a.brickArm === b.brickArm &&
     a.brickV2 === b.brickV2 &&
     a.brailleText === b.brailleText &&

@@ -526,7 +526,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} נותן אריח, {{ui:brick.studs.center}} לוח מוסט. {{ui:brick.hollow}} נותן את הצינורות שאוחזים בבליטות שמתחת; כשהוא כבוי, הצד התחתון מלא כמו בלוח בסיס.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} מכפיל הכול, {{ui:brick.scale.mini}} מחצה אותו. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} מתאים את ההתאמה למדפסת שלכם: הדפיסו קודם לבנה של 2 × 2 ונסו אותה על לבנים שיש לכם. הדוק מדי: העלו ב-0.05; רופף מדי: הורידו. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} את הערך קובעים תחת {{ui:brick.playUnder}}.
+- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} את הערך קובעים תחת {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 המסגרת עוקבת אחר ההגדרות. למעט בגודל חופשי, גרירת המסגרת או הקלדת מידה בוחרות את מספר הבליטות והלוחות השלם הקרוב ביותר, כך שהחלק לעולם אינו נמתח וממשיך להתאים ללבנים אחרות. הדפיסו את הלבנים כשהבליטות למעלה, בלי תמיכות.

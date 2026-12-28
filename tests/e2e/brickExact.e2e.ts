@@ -13,7 +13,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { shellSolid } from "@/lib/cadShell";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
-import { BRICK_FIGURE_MAX_PLATES, BRICK_FIGURE_MIN_PLATES, BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickIsAdapter, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_FIGURE_MAX_PLATES, BRICK_FIGURE_MIN_PLATES, BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickIsAdapter, brickNaturalSize, brickSettings, brickTakesPins, type BrickFields } from "@/lib/brick";
 import { brickManifold } from "@/lib/brickGeometry";
 import { brickPieceCount, BRICK_EXACT_MAX_PIECES, brickSolid } from "@/lib/brickSolid";
 
@@ -100,6 +100,12 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
   { name: "pin-hole 1 long", shape: () => brick({ brickType: "pinHole", brickLength: 1, brickWidth: 1 }) },
   { name: "pin-hole 2 × 2", shape: () => brick({ brickType: "pinHole", brickLength: 2, brickWidth: 2 }) },
   { name: "arch 6 long, 2 plates", shape: () => brick({ brickType: "arch", brickLength: 6, brickWidth: 1, brickPlates: 2 }) },
+  // Walls of the least and the most there can be, and pins with a fit of their own (Discussion #1865).
+  ...TYPES.filter(brickTakesPins).flatMap((brickType) => [
+    { name: `${brickType} 3 × 2, thick walls`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 2, brickWall: 1.8 }) },
+    { name: `${brickType} 3 × 1, one plate, thick walls, thick pins`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 1, brickPlates: 1, brickWall: 1.8, brickPlayPins: -0.3 }) },
+    { name: `${brickType} 3 × 2, mini, thin walls`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 2, brickScale: "mini", brickWall: 0.8 }) },
+  ]),
   // Near the most pieces the exact body is built with: 192 studs and 165 tubes.
   { name: "block 16 × 12, hollow", shape: () => brick({ brickLength: 16, brickWidth: 12 }) },
   { name: "block stretched and turned", shape: () => brick({}, { width: 40, depth: 12, height: 20, rotation: 30 }) },
