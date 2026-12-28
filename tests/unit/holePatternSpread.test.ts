@@ -210,6 +210,17 @@ describe("a random arrangement with a spread in size and turn (Discussion #2262)
       expect(crown.baseRadius! / 4.5).toBeCloseTo(scale, 6);
       expect(crown.elevation! / 5).toBeCloseTo(scale, 6);
     }
+    // The preview leaves a group's parts as they are, which is much quicker, and draws the same bodies.
+    const previews = holePatternShapes(top(), settings, "Hole", "preview", own).holes;
+    expect(previews.length).toBe(copies.length);
+    previews.forEach((preview, index) => {
+      const [drawn, made] = [preview, copies[index]].map((copy) => new THREE.Box3().setFromPoints(meshForShape(copy).vertices.map(([x, y, z]) => new THREE.Vector3(x, y, z))));
+      // Equally high; round parts have a few sides more or fewer at their own size, so the outline differs by hundredths.
+      expect(drawn.min.y).toBeCloseTo(made.min.y, 5);
+      expect(drawn.max.y).toBeCloseTo(made.max.y, 5);
+      expect(drawn.min.distanceTo(made.min)).toBeLessThan(0.02);
+      expect(drawn.max.distanceTo(made.max)).toBeLessThan(0.02);
+    });
     // Parts at their own size: the group stays one body in one colour, as with copies that are all alike.
     const { group } = await buildGroupedShapeFromSelection([plate, ...copies], 400_000);
     expect(group?.multicolor).toBe(false);

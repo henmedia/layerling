@@ -565,8 +565,8 @@ function partsAtGroupSize(group: WorkplaneShape): WorkplaneShape {
   return { ...group, groupedShapes: restoreGroupedChildren(flat).map(partsAtGroupSize), groupedBaseWidth: shapeWidth(group), groupedBaseDepth: shapeDepth(group), groupedBaseHeight: group.height };
 }
 
-/** An own shape `scale` times as large all round. One that has only the one size, or would come out larger than the room kept for it, stays as it is. */
-function scaledCustom(custom: WorkplaneShape, scale: number): WorkplaneShape {
+/** An own shape `scale` times as large all round. One that has only the one size, or would come out larger than the room kept for it, stays as it is. A `preview` keeps a group's parts as they are: it draws the same, and opening 400 groups took a third of a second. */
+function scaledCustom(custom: WorkplaneShape, scale: number, preview: boolean): WorkplaneShape {
   if (scale === 1) return custom;
   const scaled = scaleShapesByPercent([custom], scale * 100, "each", () => Infinity);
   const patch = scaled.ok ? scaled.patches[0]?.patch : undefined;
@@ -575,7 +575,7 @@ function scaledCustom(custom: WorkplaneShape, scale: number): WorkplaneShape {
   // A pulley's teeth or a bearing's balls come in whole numbers, so it can miss the size asked for.
   const most = Math.max(1, scale);
   if (shapeWidth(shape) > shapeWidth(custom) * most + 1e-6 || shapeDepth(shape) > shapeDepth(custom) * most + 1e-6) return custom;
-  return partsAtGroupSize(shape);
+  return preview ? shape : partsAtGroupSize(shape);
 }
 
 export type HolePatternPlan = {
@@ -699,7 +699,7 @@ export function holePatternShapes(
     const pieces = centers.map((center, index) => {
       const onFace = origin.clone().addScaledVector(xAxis, center.u).addScaledVector(zAxis, center.v);
       const own = variations?.[index];
-      const piece = own ? scaledCustom(custom, own.scale) : custom;
+      const piece = own ? scaledCustom(custom, own.scale, Boolean(previewIdPrefix)) : custom;
       const base = piece.hole
         ? onFace.addScaledVector(normal, HOLE_OVERSHOOT - piece.height)
         : onFace.addScaledVector(normal, -HOLE_OVERSHOOT);
@@ -950,7 +950,7 @@ function roundWallHoleShapes(
     const name = custom.name || namePrefix;
     const pieces = places.map((place, index) => {
       const own = variations?.[index];
-      const piece = own ? scaledCustom(custom, own.scale) : custom;
+      const piece = own ? scaledCustom(custom, own.scale, Boolean(previewIdPrefix)) : custom;
       const turn = own ? THREE.MathUtils.degToRad(own.turn) : 0;
       // How far its foot reaches round the wall from its middle, turned or not.
       const half = turn ? (shapeWidth(piece) * Math.abs(Math.cos(turn)) + shapeDepth(piece) * Math.abs(Math.sin(turn))) / 2 : Math.max(shapeWidth(piece), shapeDepth(piece)) / 2;
