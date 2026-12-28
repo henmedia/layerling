@@ -440,6 +440,7 @@ type WorkplaneViewportProps = {
   uChannelHasLid?: boolean;
   onUChannelLid?: (on: boolean) => void;
   profileBarFill?: ProfileBarFillControls;
+  profileBarSnap?: ProfileBarFillControls;
   /** The selected name tag as its card shows it (#215). */
   textLayerStack?: NameTagStack | null;
   /** The icon tag card's wiring for the selected sketch body or icon tag. */
@@ -2693,6 +2694,7 @@ export function WorkplaneViewport({
   uChannelHasLid,
   onUChannelLid,
   profileBarFill,
+  profileBarSnap,
   textLayerStack,
   iconTag,
   qrCode,
@@ -14232,6 +14234,7 @@ export function WorkplaneViewport({
           uChannelHasLid={uChannelHasLid}
           onUChannelLid={onUChannelLid}
           profileBarFill={profileBarFill}
+          profileBarSnap={profileBarSnap}
           textLayerStack={textLayerStack}
           iconTag={iconTag}
           qrCode={qrCode}

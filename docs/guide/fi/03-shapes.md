@@ -560,11 +560,14 @@ Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspect
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} tarjoaa koot 20, 30 ja 40 mm, joissa on ura joka sivulla. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ja {{ui:prop.profileBarBore}} ovat muutettavissa. Urat vaihtelevat valmistajittain, joten mittaa ensin mutterisi. Koossa 20 × 40 mm on kaksi uraa kummallakin pitkällä sivulla ja yksi kummallakin lyhyellä.
 - {{ui:profileBar.insert}}: liukuu päästä profiilin {{ui:profileBar.slotted}} uraan ja sulkee sen ulkopinnan tasalle. {{ui:prop.profileBarSize}} kertoo, mihin profiiliin se sopii, ja {{ui:prop.snapFitClearance}} on rako joka sivulla. Se lepää leveällä sivullaan, joten se tulostuu ilman tukia. Muita uria varten muuta leveyttä, korkeutta ja kumpaakin paksuutta.
 - {{ui:prop.profileBarFill}} profiilin {{ui:profileBar.slotted}} asetuksissa asettaa sen viereen umpinaisen tangon, joka täyttää uran pohjaan asti. Se seuraa profiilin kokoa ja pituutta, ja {{ui:prop.profileBarFillPlay}} on rako joka sivulla. Se työnnetään sisään päästä ja tulostuu ilman tukia. Jos poistat profiilin, täyte jää, joten sen voi tulostaa yksin; kopioi se muihin uriin.
+- {{ui:prop.profileBarSnap}} on kansi, joka napsahtaa uraan ulkopuolelta: sen kaksi jalkaa tarttuu reunojen taakse molemmin puolin. {{ui:prop.profileBarSnapGrip}} kertoo, kuinka pitkälle ne ulottuvat kummankin reunan taakse. Paina se paikalleen päästä päähän; irrota se työntämällä pieni ruuvimeisseli kannen ja reunan väliin ja nostamalla. Se tulostuu kantensa päällä ilman tukia, ja sen voi katkaista mihin tahansa pituuteen.
 - Jos tangon pitää liukua toisessa osassa, kopioi se, tee kopiosta reikä ja ryhmitä se osan kanssa. {{ui:prop.profileBarClearance}} suurentaa reiän poikkileikkausta joka sivulta; pituus säilyy, joten anna reiän työntyä hieman ulos osan päistä.
 
 Jokainen profiili on tarkka kappale: voit pyöristää ja viistää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
 
 ![Yhdeksän profiilia vierekkäin: I, T, U, C, Z ja L, DIN-kisko, uraprofiili ja uralista.](shot:profile-bar)
+
+![Uraprofiili ja sen vieressä kaksi täytettä: umpinainen ja paikalleen napsahtava peitelista.](shot:profile-bar-fillers)
 
 ## Aaltopelti
 

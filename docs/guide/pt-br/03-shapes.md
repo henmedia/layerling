@@ -560,11 +560,14 @@ Metades e cascas ficam lado a lado, prontas para imprimir; {{ui:inspector.separa
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferece 20, 30 e 40 mm com uma ranhura em cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} podem ser alterados. As ranhuras variam conforme o fabricante, então meça primeiro as suas porcas. O de 20 × 40 mm tem duas ranhuras em cada lado longo e uma em cada lado curto.
 - {{ui:profileBar.insert}}: entra pela ponta na ranhura de um {{ui:profileBar.slotted}} e a fecha rente ao lado de fora. {{ui:prop.profileBarSize}} indica o perfil em que ela serve, e {{ui:prop.snapFitClearance}} é o espaço em cada lado. Ela fica apoiada no lado largo, então é impressa sem suportes. Para outras ranhuras, altere a largura, a altura e as duas espessuras.
 - {{ui:prop.profileBarFill}}, nas configurações de um {{ui:profileBar.slotted}}, coloca ao lado uma barra maciça que preenche uma ranhura até o fundo. Ela segue o tamanho e o comprimento do perfil, e {{ui:prop.profileBarFillPlay}} é o espaço em cada lado. Ela desliza pela ponta e imprime sem suportes. Se você excluir o perfil, o preenchimento fica, então dá para imprimi-lo sozinho; copie-o para outras ranhuras.
+- {{ui:prop.profileBarSnap}} é uma cobertura que encaixa na ranhura pelo lado de fora: as duas pernas prendem atrás das abas nos dois lados. {{ui:prop.profileBarSnapGrip}} é até onde elas vão atrás de cada aba. Pressione de uma ponta à outra; para tirar, enfie uma chave de fenda pequena entre a cobertura e a aba e levante. Ela imprime deitada sobre a cobertura, sem suportes, e pode ser cortada em qualquer comprimento.
 - Para uma barra deslizar em outra peça, copie-a, transforme a cópia em buraco e agrupe-a com essa peça. {{ui:prop.profileBarClearance}} aumenta a seção do buraco em cada lado; o comprimento não muda, então deixe o buraco sair um pouco da peça nas pontas.
 
 Cada perfil é um corpo exato: você pode arredondar e chanfrar suas arestas, e a exportação STEP o grava assim.
 
 ![Os nove perfis lado a lado: I, T, U, C, Z e L, o trilho DIN, o perfil ranhurado e a tampa de ranhura.](shot:profile-bar)
+
+![Um perfil ranhurado com seus dois preenchimentos ao lado: o maciço e a tira de cobertura que encaixa.](shot:profile-bar-fillers)
 
 ## Chapa ondulada
 

@@ -559,11 +559,14 @@ Halves and shells stand side by side, ready to print; {{ui:inspector.separatePar
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} offers 20, 30 and 40 mm with a slot on each side. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} and {{ui:prop.profileBarBore}} can be changed. Slots differ from maker to maker, so measure your nuts first. 20 × 40 mm has two slots on each long side and one on each short side.
 - {{ui:profileBar.insert}}: slides into the slot of a {{ui:profileBar.slotted}} from the end and closes it flush with the outside. {{ui:prop.profileBarSize}} names the profile it fits, and {{ui:prop.snapFitClearance}} is the gap on each side. It lies on its wide side, so it prints without supports. For other slots, change the width, the height and the two thicknesses.
 - {{ui:prop.profileBarFill}} in the settings of a {{ui:profileBar.slotted}} lays a solid bar beside it that fills a slot down to its floor. It follows the bar's size and length, and {{ui:prop.profileBarFillPlay}} is the gap on each side. It slides in from the end and prints without supports. Delete the bar and the filler stays, so it can be printed alone; copy it for more slots.
+- {{ui:prop.profileBarSnap}} is a cover that snaps into the slot from outside: its two legs catch behind the lips on both sides. {{ui:prop.profileBarSnapGrip}} is how far they reach behind each lip. Press it in from one end to the other; to take it out, push a small screwdriver between the cover and the lip and lift. It prints lying on its cover, without supports, and can be cut to any length.
 - To let a bar slide in another part, copy it, make the copy a hole and group it with that part. {{ui:prop.profileBarClearance}} makes the section of the hole larger on every side; the length stays, so let the hole stick out of the part a little at the ends.
 
 Every profile is an exact body: you can fillet and chamfer its edges, and the STEP export writes it as one.
 
 ![The nine profiles side by side: I, T, U, C, Z and L, the DIN rail, the slotted extrusion and the slot insert.](shot:profile-bar)
+
+![A slotted extrusion with its two fillers beside it: the solid one and the cover strip that snaps in.](shot:profile-bar-fillers)
 
 ## Corrugated sheet
 

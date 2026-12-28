@@ -560,11 +560,14 @@ Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:in
 - {{ui:profileBar.slotted}} : {{ui:prop.profileBarSize}} propose 20, 30 et 40 mm avec une rainure de chaque côté. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} et {{ui:prop.profileBarBore}} sont modifiables. Les rainures varient d’un fabricant à l’autre : mesurez d’abord vos écrous. Le 20 × 40 mm a deux rainures sur chaque grand côté et une sur chaque petit côté.
 - {{ui:profileBar.insert}} : il se glisse par l’extrémité dans la rainure d’un {{ui:profileBar.slotted}} et la ferme à fleur de l’extérieur. {{ui:prop.profileBarSize}} indique le profilé auquel il convient, et {{ui:prop.snapFitClearance}} est l’espace de chaque côté. Il repose sur son côté large et s’imprime donc sans supports. Pour d’autres rainures, modifiez la largeur, la hauteur et les deux épaisseurs.
 - {{ui:prop.profileBarFill}}, dans les réglages d’un {{ui:profileBar.slotted}}, pose à côté une barre pleine qui remplit une rainure jusqu’au fond. Elle suit la taille et la longueur du profilé, et {{ui:prop.profileBarFillPlay}} est l’espace de chaque côté. Elle se glisse par l’extrémité et s’imprime sans supports. Si vous supprimez le profilé, le remplissage reste : il peut s’imprimer seul ; copiez-le pour d’autres rainures.
+- {{ui:prop.profileBarSnap}} est un cache qui se clipse dans la rainure par l’extérieur : ses deux pattes s’accrochent derrière les lèvres des deux côtés. {{ui:prop.profileBarSnapGrip}} est la distance dont elles passent derrière chaque lèvre. Enfoncez-le d’un bout à l’autre ; pour le retirer, glissez un petit tournevis entre le cache et la lèvre et soulevez. Il s’imprime couché sur sa face, sans supports, et se coupe à n’importe quelle longueur.
 - Pour qu’une barre coulisse dans une autre pièce, copiez-la, faites de la copie un trou et groupez-la avec cette pièce. {{ui:prop.profileBarClearance}} agrandit la section du trou de chaque côté ; la longueur reste la même, laissez donc le trou dépasser un peu de la pièce aux extrémités.
 
 Chaque profilé est un corps exact : vous pouvez arrondir et chanfreiner ses arêtes, et l’export STEP l’écrit comme tel.
 
 ![Les neuf profilés côte à côte : I, T, U, C, Z et L, le rail DIN, le profilé rainuré et l’insert de rainure.](shot:profile-bar)
+
+![Un profilé rainuré et, à côté, ses deux remplissages : le plein et le cache qui se clipse.](shot:profile-bar-fillers)
 
 ## Tôle ondulée
 

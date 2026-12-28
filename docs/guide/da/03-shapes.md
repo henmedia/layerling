@@ -562,11 +562,14 @@ Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateP
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} har 20, 30 og 40 mm med en not på hver side. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} og {{ui:prop.profileBarBore}} kan ændres. Noterne varierer fra producent til producent, så mål dine møtrikker først. 20 × 40 mm har to noter på hver lang side og én på hver kort side.
 - {{ui:profileBar.insert}}: skubbes ind fra enden i noten på profilen {{ui:profileBar.slotted}} og lukker den plant med ydersiden. {{ui:prop.profileBarSize}} nævner den profil, den passer til, og {{ui:prop.snapFitClearance}} er mellemrummet på hver side. Den ligger på den brede side, så den printes uden støtter. Til andre noter ændrer du bredden, højden og de to tykkelser.
 - {{ui:prop.profileBarFill}} i indstillingerne for en {{ui:profileBar.slotted}} lægger en massiv stang ved siden af, som fylder en not helt til bunden. Den følger profilens størrelse og længde, og {{ui:prop.profileBarFillPlay}} er mellemrummet på hver side. Den skydes ind fra enden og printes uden støtte. Sletter du profilen, bliver fyldningen, så den kan printes alene; kopiér den til flere noter.
+- {{ui:prop.profileBarSnap}} er et dæksel, der klikker ind i noten udefra: de to ben griber fat bag læberne på begge sider. {{ui:prop.profileBarSnapGrip}} er, hvor langt de når bag hver læbe. Tryk den ind fra den ene ende til den anden; tag den ud ved at skubbe en lille skruetrækker ind mellem dæksel og læbe og løfte. Den printes liggende på dækslet uden støtte og kan kortes af til enhver længde.
 - Skal en stang glide i en anden del, så kopiér den, gør kopien til et hul, og gruppér den med delen. {{ui:prop.profileBarClearance}} gør hullets tværsnit større på hver side; længden bliver, så lad hullet stikke lidt ud af delen i enderne.
 
 Hver profil er et eksakt legeme: du kan afrunde og affase dens kanter, og STEP-eksporten skriver den som et sådant.
 
 ![De ni profiler side om side: I, T, U, C, Z og L, DIN-skinnen, notprofilen og notindsatsen.](shot:profile-bar)
+
+![En notprofil med sine to fyldninger ved siden af: den massive og dæklisten, der klikker ind.](shot:profile-bar-fillers)
 
 ## Bølgeplade
 

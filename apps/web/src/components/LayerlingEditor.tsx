@@ -136,7 +136,7 @@ import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSetti
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withoutShapesAndTheirLids } from "@/lib/bentTubeLid";
 import { isFollower, withPartsFollowing, withPartsFollowingOne } from "@/lib/followingParts";
-import { isSlottedBar, newProfileBarFill, profileBarFillOf, profileBarFillPlay, profileBarFillPlayPatch } from "@/lib/profileBarFill";
+import { isSlottedBar, newProfileBarFill, profileBarFillKind, type ProfileBarFillKind, profileBarFillOf, profileBarFillPlay, profileBarFillPlayPatch, profileBarSnapPatch } from "@/lib/profileBarFill";
 import { profileBarFillBar } from "@/lib/profileBar";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
@@ -19847,29 +19847,42 @@ export function LayerlingEditor({
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
-   * The slotted bar's switch (Discussion #3039): on the bar it lays a fill for its slots beside it, with the printer's
-   * play, or takes the fill away; on a fill it takes the fill away and selects its bar.
+   * The slotted bar's switches (Discussion #3039), one for the solid fill and one for the strip that snaps in: on the bar
+   * each lays its fill for the slots beside it, with the printer's play, or takes it away; on a fill it takes the fill away
+   * and selects its bar.
    */
-  const setProfileBarFill = useCallback((on: boolean) => {
+  const setProfileBarFill = useCallback((kind: ProfileBarFillKind, on: boolean) => {
     const target = selectedShapes.length === 1 ? selectedShape : null;
     if (!target || !(isSlottedBar(target) || target.profileBarFill) || bodyLocked(target)) return;
     const shapes = shapesRef.current;
     const bar = target.profileBarFill ? shapes.find((shape) => shape.id === target.profileBarFill?.of) ?? null : target;
-    const fill = target.profileBarFill ? target : bar ? profileBarFillOf(bar, shapes) : null;
+    const fill = target.profileBarFill ? target : bar ? profileBarFillOf(bar, shapes, kind) : null;
+    const words = kind === "snap" ? "profileBarSnap" : "profileBarFill";
     if (on) {
       if (!bar || !isSlottedBar(bar) || fill) return;
-      const made = newProfileBarFill(bar, getPrinterPlay(), t("prop.profileBarFill"), shapes);
-      if (made) commitShapes([...shapes, made], [bar.id], t("status.profileBarFillAdded"));
+      const made = newProfileBarFill(bar, getPrinterPlay(), t(`prop.${words}`), shapes, kind);
+      if (made) commitShapes([...shapes, made], [bar.id], t(`status.${words}Added`));
       return;
     }
     if (!fill || bodyLocked(fill)) return;
-    commitShapes(shapes.filter((shape) => shape.id !== fill.id), bar ? [bar.id] : [], t("status.profileBarFillRemoved"));
+    commitShapes(shapes.filter((shape) => shape.id !== fill.id), bar ? [bar.id] : [], t(`status.${words}Removed`));
   }, [commitShapes, selectedShape, selectedShapes.length]);
-  /** The fill the panel shows the play of: the selected one, or the selected bar's. */
-  const shownProfileBarFill = selectedShapes.length !== 1 || !selectedShape ? null : selectedShape.profileBarFill ? selectedShape : isSlottedBar(selectedShape) ? profileBarFillOf(selectedShape, shapes) : null;
-  const setProfileBarFillPlay = useCallback((play: number) => {
-    if (shownProfileBarFill) updateShape(shownProfileBarFill.id, profileBarFillPlayPatch(shownProfileBarFill, play));
-  }, [shownProfileBarFill, updateShape]);
+  /** What the panel shows of one kind of fill: of the selected one, or of the selected bar's. */
+  const profileBarFillControls = (kind: ProfileBarFillKind) => {
+    const shown = selectedShapes.length === 1 ? selectedShape : null;
+    if (!shown || (shown.profileBarFill ? profileBarFillKind(shown) !== kind : !isSlottedBar(shown))) return undefined;
+    const fill = shown.profileBarFill ? shown : profileBarFillOf(shown, shapes, kind);
+    const change = (patch: Partial<WorkplaneShape>) => { if (fill) updateShape(fill.id, patch); };
+    const settable = fill && !historyViewState && !bodyLocked(fill);
+    return {
+      fill,
+      follows: Boolean(fill?.profileBarFill?.of && shapes.some((shape) => shape.id === fill.profileBarFill?.of)),
+      fits: shown.profileBarFill ? true : profileBarFillPlay(profileBarFillBar({ ...shown, width: shapeWidth(shown) }), 0, kind) !== null,
+      onSwitch: historyViewState ? undefined : (on: boolean) => setProfileBarFill(kind, on),
+      onPlay: settable ? (play: number) => change(profileBarFillPlayPatch(fill, play)) : undefined,
+      onSnap: settable && kind === "snap" ? (snap: number) => change(profileBarSnapPatch(fill, snap)) : undefined,
+    };
+  };
 
   /**
    * A key ring tab of its own (#598) fixed to the nearest tag in one click, where it was put: the
@@ -35038,13 +35051,8 @@ export function LayerlingEditor({
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
           onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
-          profileBarFill={selectedShapes.length === 1 && selectedShape && (isSlottedBar(selectedShape) || selectedShape.profileBarFill) ? {
-            fill: shownProfileBarFill,
-            follows: Boolean(shownProfileBarFill?.profileBarFill?.of && shapes.some((shape) => shape.id === shownProfileBarFill.profileBarFill?.of)),
-            fits: selectedShape.profileBarFill ? true : profileBarFillPlay(profileBarFillBar({ ...selectedShape, width: shapeWidth(selectedShape) }), 0) !== null,
-            onSwitch: historyViewState ? undefined : setProfileBarFill,
-            onPlay: historyViewState || !shownProfileBarFill || bodyLocked(shownProfileBarFill) ? undefined : setProfileBarFillPlay,
-          } : undefined}
+          profileBarFill={profileBarFillControls("solid")}
+          profileBarSnap={profileBarFillControls("snap")}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}

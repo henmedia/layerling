@@ -376,9 +376,71 @@ function fillSection(bar: ProfileBarFill["bar"], play: number) {
   return { neck: slots.a, outside: slots.halfZ, ...slots.top };
 }
 
-/** The most play a fill of this bar's slot can have, or null where the slot takes none at all. */
-export function maxProfileBarFillPlay(bar: ProfileBarFill["bar"]): number | null {
-  for (let step = Math.round(MAX_PROFILE_BAR_FILL_PLAY / 0.05); step >= 0; step -= 1) if (fillSection(bar, step * 0.05)) return tidy(step * 0.05);
+/** The least and the most a snap-in strip may reach behind a lip: less does not hold in print, more strains its cover too far. */
+export const MIN_PROFILE_BAR_SNAP = 0.1;
+export const MAX_PROFILE_BAR_SNAP = 0.8;
+const SNAP_STEP = 0.05;
+/** The ridge's sides, as length along the leg for each mm it stands out: the one behind the lip lets go again when pulled. */
+const SNAP_BACK = Math.sqrt(3);
+const SNAP_FRONT = 2;
+const SNAP_LAND = 0.2;
+
+/**
+ * A snap-in strip's cover, which is what bends when it is pressed in. `springy` is the thickness that gives every slot about
+ * the same grip for each mm of length: bending goes with the cube of the thickness, and against the square of the lip's and
+ * the first power of the slot's size. The cover is 1 mm at least where the lip leaves room, so it does not dent.
+ */
+function snapCover(bar: ProfileBarFill["bar"]) {
+  const grip = Math.max(0, bar.flange - 0.3);
+  const reach = clamp(bar.slot * 0.04, MIN_PROFILE_BAR_SNAP, 0.5);
+  const springy = clamp(Math.cbrt((0.005 * grip * grip * (bar.slot - 1.4)) / reach) || 0, 0.4, 2);
+  const tenth = (value: number) => Math.round(value * 10) / 10;
+  return { springy: tenth(springy), cover: tenth(Math.max(springy, Math.min(1, bar.flange * 0.6))), reach };
+}
+
+/** What a snap-in strip for this slot reaches behind each lip unless asked otherwise: less where the cover is stiffer. */
+export function defaultProfileBarSnap(bar: ProfileBarFill["bar"]) {
+  const { springy, cover, reach } = snapCover(bar);
+  return tidy(Math.max(MIN_PROFILE_BAR_SNAP, Math.round((reach * springy) / cover / SNAP_STEP) * SNAP_STEP));
+}
+
+/**
+ * The right half of a snap-in strip's section, or null where the slot takes none. `z` runs from its outside, flush with the
+ * bar, into the slot: a thin cover, and at each side a leg down to the slot's floor with a ridge that catches behind the lip.
+ */
+function snapSection(bar: ProfileBarFill["bar"], play: number, snap: number) {
+  const slot = fillSection(bar, 0);
+  if (!slot) return null;
+  const neck = slot.neck - play;
+  // Up and down half the play is enough: the legs' spring takes up the rest on the ridge's slant.
+  const rest = play / 2;
+  const lip = slot.outside - slot.lip;
+  const { springy, cover } = snapCover(bar);
+  const leg = springy + 0.4;
+  const out = play + snap;
+  const caught = lip + rest - play * SNAP_BACK;
+  const widest = caught + out * SNAP_BACK;
+  // How deep the chamber still is `x` wide on each side of its middle, along the slant towards its floor.
+  const deep = (x: number) => slot.outside - (x <= slot.foot ? slot.floor : slot.turn - ((slot.wall - x) / (slot.wall - slot.foot)) * (slot.turn - slot.floor));
+  const end = Math.min(deep(0) - rest, deep(neck + rest * Math.SQRT2));
+  const front = Math.min(out * SNAP_FRONT, end - widest - SNAP_LAND);
+  const edge = Math.min(cover / 2, 0.4);
+  const reach = neck + out;
+  if (neck - leg < 0.6 || caught < cover + 0.1 || caught < edge + 0.1 || front < out || reach + play > slot.wall - 1e-6 || deep(reach + rest * Math.SQRT2) < widest + SNAP_LAND) return null;
+  return { neck, reach, cover, inner: neck - leg, edge, caught, widest, front, end };
+}
+
+/** The most a strip with this play can reach behind this slot's lips, or null where the slot takes none. */
+export function maxProfileBarSnap(bar: ProfileBarFill["bar"], play: number): number | null {
+  // Twice what it starts with bends the cover by about 3.5 %, as much as printed PETG takes again and again.
+  const most = Math.min(MAX_PROFILE_BAR_SNAP, 2 * defaultProfileBarSnap(bar));
+  for (let step = Math.round(most / SNAP_STEP); step * SNAP_STEP >= MIN_PROFILE_BAR_SNAP - 1e-9; step -= 1) if (snapSection(bar, play, step * SNAP_STEP)) return tidy(step * SNAP_STEP);
+  return null;
+}
+
+/** The most play a fill of this bar's slot can have, or a snap-in strip for it, or null where the slot takes none at all. */
+export function maxProfileBarFillPlay(bar: ProfileBarFill["bar"], snapsIn = false): number | null {
+  for (let step = Math.round(MAX_PROFILE_BAR_FILL_PLAY / 0.05); step >= 0; step -= 1) if (snapsIn ? maxProfileBarSnap(bar, step * 0.05) !== null : fillSection(bar, step * 0.05)) return tidy(step * 0.05);
   return null;
 }
 
@@ -388,17 +450,37 @@ export function profileBarFillBar(shape: ProfileBarSection): ProfileBarFill["bar
   return { width, height, ...(double ? { double } : {}), web, flange, slot };
 }
 
-/** The width and height a fill has: it lies on its narrow side, whose slants rise at 45 degrees, so it prints without supports. */
+/**
+ * The width and height a fill has: it lies on its narrow side, whose slants rise at 45 degrees, so it prints without
+ * supports. A snap-in strip lies on its cover, legs up.
+ */
 export function profileBarFillSize(fill: ProfileBarFill): { width: number; height: number } | null {
+  if (fill.snap !== undefined) {
+    const strip = snapSection(fill.bar, fill.play, fill.snap);
+    return strip && { width: tidy(2 * strip.reach), height: tidy(strip.end) };
+  }
   const section = fillSection(fill.bar, fill.play);
   return section && { width: tidy(2 * section.wall), height: tidy(section.outside - section.floor) };
 }
 
 /**
  * The fill's corners, stretched with its box: the slot of its bar less its play, from the floor to flush with the bar's
- * outside. As a hole it grows back by its clearance and reaches that much over the outside.
+ * outside. As a hole it grows back by its clearance and reaches that much over the outside. A snap-in strip stays as it is.
  */
 function fillCorners(shape: ProfileBarSection, fill: ProfileBarFill, clearance: number): Corner[] | null {
+  if (fill.snap !== undefined) {
+    const strip = snapSection(fill.bar, fill.play, fill.snap);
+    if (!strip) return null;
+    const { neck, reach, cover, inner, edge, caught, widest, front, end } = strip;
+    const [toX, toZ] = [shape.width / (2 * reach), shape.height / end];
+    const half: Corner[] = [
+      // The slanted edge leaves room for a small screwdriver between the cover and the lip.
+      { x: neck - edge, z: 0 }, { x: neck, z: edge }, { x: neck, z: caught }, { x: reach, z: widest }, { x: reach, z: widest + SNAP_LAND },
+      { x: neck, z: widest + SNAP_LAND + front }, ...(end - widest - SNAP_LAND - front > 1e-3 ? [{ x: neck, z: end }] : []),
+      { x: inner, z: end }, { x: inner, z: cover, r: Math.min(0.4, inner / 2) },
+    ].map((corner) => ({ x: corner.x * toX, z: corner.z * toZ, ...("r" in corner ? { r: corner.r! * Math.min(toX, toZ) } : {}) }));
+    return [...half, ...half.map((corner) => ({ ...corner, x: -corner.x })).reverse()];
+  }
   const solid = fillSection(fill.bar, fill.play);
   const section = clearance > 0 ? fillSection(fill.bar, fill.play - clearance) : solid;
   if (!solid || !section) return null;

@@ -560,11 +560,14 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}提供 20、30 和 40 mm，每一面都有一条槽。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}和{{ui:prop.profileBarBore}}都可以修改。各厂家的槽并不相同，请先量好你的螺母。20 × 40 mm 的每个长边有两条槽，每个短边有一条槽。
 - {{ui:profileBar.insert}}：从端头滑入{{ui:profileBar.slotted}}的槽中，并与外表面齐平地封住它。{{ui:prop.profileBarSize}}指明它适合哪种型材，{{ui:prop.snapFitClearance}}是每侧的间隙。它以宽的一面平放，因此无需支撑即可打印。用于其他槽时，请修改宽度、高度和两个厚度。
 - {{ui:profileBar.slotted}}设置中的{{ui:prop.profileBarFill}}会在旁边放置一根实心条，把槽一直填到底。它跟随型材的尺寸和长度，{{ui:prop.profileBarFillPlay}}是每侧的间隙。它从端部滑入，无需支撑即可打印。删除型材后填条仍然保留，因此可以单独打印；其他槽复制即可。
+- {{ui:prop.profileBarSnap}}是从外侧卡入槽中的盖条：两条腿在两侧勾住槽唇背面。{{ui:prop.profileBarSnapGrip}}是它们伸到每侧槽唇背后的距离。从一端按到另一端；取出时，把小螺丝刀推入盖条与槽唇之间并撬起。它盖面朝下平放打印，无需支撑，可切成任意长度。
 - 要让条在另一个零件中滑动，请复制它，把副本变成孔，再与那个零件分组。{{ui:prop.profileBarClearance}}让孔的截面在每一侧变大；长度不变，所以请让孔在零件两端稍微伸出一点。
 
 每种型材都是精确实体：可以给它的边倒圆和倒角，STEP 导出也会照样写出。
 
 ![并排的九种型材：I、T、U、C、Z、L、DIN 导轨、带槽型材和槽盖条。](shot:profile-bar)
+
+![带槽型材及其旁边的两种填条：实心填条和卡入的盖条。](shot:profile-bar-fillers)
 
 ## 波纹板
 

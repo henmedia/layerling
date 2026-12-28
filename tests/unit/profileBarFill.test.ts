@@ -3,8 +3,8 @@ import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { selectionHoldsFollowingPart, withPartsFollowing } from "@/lib/followingParts";
-import { createProfileBarGeometry, maxProfileBarFillPlay, profileBarFillBar, profileBarOutline, profileBarSlottedPatch } from "@/lib/profileBar";
-import { newProfileBarFill, profileBarFillPlayPatch } from "@/lib/profileBarFill";
+import { createProfileBarGeometry, defaultProfileBarSnap, maxProfileBarFillPlay, maxProfileBarSnap, profileBarFillBar, profileBarOutline, profileBarSlottedPatch } from "@/lib/profileBar";
+import { newProfileBarFill, profileBarFillOf, profileBarFillPlayPatch, profileBarSnapPatch } from "@/lib/profileBarFill";
 import { withoutLinksOutside } from "@/lib/newDesignFromSelection";
 import { cloneWorkplaneShapesWithFreshIds, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -123,5 +123,84 @@ describe("a fill and its bar", () => {
     const parts = withPartsFollowing([group], restoreGroupedChildren(group));
     const again = parts.find((shape) => !shape.profileBarFill)!;
     expect(made(parts).profileBarFill!.of).toBe(again.id);
+  });
+});
+
+describe("a strip that snaps into the slot", () => {
+  const strip = (own: WorkplaneShape, play = 0.2, more: Partial<WorkplaneShape> = {}) => ({ ...newProfileBarFill(own, play, "Strip", [], "snap")!, ...more }) as WorkplaneShape;
+  /** The strip as it sits in the upper slot: turned over, its cover flush with the bar. */
+  const seated = (own: WorkplaneShape, made: WorkplaneShape) => points(made).map(([x, z]): P => [x, own.height - z]);
+
+  it.each(BARS)("sits in the slot without touching it, caught behind both lips: %s", (_, fields) => {
+    const own = bar(fields);
+    const section = profileBarFillBar({ ...own, width: own.width! });
+    const slotted = points(own);
+    for (const play of [0.05, 0.2, maxProfileBarFillPlay(section, true)!]) for (const snap of [defaultProfileBarSnap(section), maxProfileBarSnap(section, play)!]) {
+      const made = { ...strip(own, play), ...profileBarSnapPatch(strip(own, play), snap) } as WorkplaneShape;
+      const at = seated(own, made);
+      const under = walked(at).filter(([, z]) => z < own.height - 0.01);
+      expect(under.some((p) => inside(p, slotted))).toBe(false);
+      expect(Math.min(...under.map((p) => away(p, slotted)))).toBeGreaterThan(play * 0.24);
+      // It reaches behind each lip by its snap, and one lifted by as much as the lip is thick would meet it.
+      const reach = Math.max(...at.map(([x]) => x));
+      expect(reach - section.slot / 2).toBeCloseTo(made.profileBarFill!.snap!, 6);
+      expect(walked(at.map(([x, z]): P => [x, z + 0.8 + play])).some((p) => inside(p, slotted))).toBe(true);
+      // Pressed down it stands on the slot's floor or its slants instead of falling in.
+      expect(walked(at.map(([x, z]): P => [x, z - play - 0.05])).some((p) => inside(p, slotted))).toBe(true);
+    }
+  });
+
+  it("is as thin as the slot asks for and never overlaps itself", () => {
+    expect([20, 30, 40].map((size) => { const own = bar(profileBarSlottedPatch(size as 20)); const made = strip(own); return [made.width, Math.round(made.height * 10) / 10, made.profileBarFill!.snap]; }))
+      .toEqual([[6.5, 5.9, 0.15], [8.7, 8.9, 0.25], [10.8, 11.9, 0.4]]);
+    for (let size = 10; size <= 80; size += 5) {
+      const own = bar({ ...profileBarSlottedPatch(20), width: size, height: size, profileBarSlot: size * 0.3, profileBarFlange: size * 0.09, profileBarWeb: size * 0.075 });
+      const made = newProfileBarFill(own, 0.2, "Strip", [], "snap");
+      if (!made) { expect(size).toBeLessThan(20); continue; }
+      const loop = points(made);
+      expect(loop.every(([x], i) => Math.abs(x + loop[loop.length - 1 - i][0]) < 1e-6)).toBe(true);
+      // The right half's outside and inside keep the leg's thickness between them.
+      const area = loop.reduce((sum, a, i) => { const b = loop[(i + 1) % loop.length]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
+      expect(area).toBeGreaterThan(0);
+    }
+  });
+
+  it.each([[20, 1], [30, 1], [40, 1.1]] as const)("has a cover of 1 mm or more: %d", (size, cover) => {
+    // The lowest point of the section above its middle, between the legs.
+    const inner = points(strip(bar(profileBarSlottedPatch(size)))).filter(([, z]) => z > 0.5).map(([, z]) => z);
+    expect(Math.min(...inner)).toBeCloseTo(cover, 6);
+  });
+
+  it("is not offered for a slot too narrow for two legs", () => {
+    const small = bar({ width: 8, height: 8, profileBarWeb: 0.6, profileBarFlange: 0.72, profileBarSlot: 2.48 });
+    expect(newProfileBarFill(small, 0, "Strip", [], "snap")).toBeNull();
+    expect(newProfileBarFill(small, 0, "Filler")).not.toBeNull();
+  });
+
+  it("is a closed mesh, an exact section, and prints without supports", () => {
+    const made = strip(bar());
+    const mesh = meshForShape(made);
+    const edges = new Map<string, number>();
+    const key = (i: number) => mesh.vertices[i].map((v) => Math.round(v * 1e4)).join(",");
+    for (const face of mesh.faces) for (let k = 0; k < 3; k += 1) { const e = `${key(face[k])}>${key(face[(k + 1) % 3])}`; edges.set(e, (edges.get(e) ?? 0) + 1); }
+    for (const [edge, count] of edges) expect(edges.get(edge.split(">").reverse().join(">"))).toBe(count);
+    expect(cadModifierProfileForShape(made)).toBeTruthy();
+    const loop = points(made);
+    for (let i = 0; i < loop.length; i += 1) { const [a, b] = [loop[i], loop[(i + 1) % loop.length]]; if (b[1] > a[1] + 1e-6 && b[0] > a[0] + 1e-6 && a[0] > 0) expect((b[0] - a[0]) / (b[1] - a[1])).toBeLessThanOrEqual(1 + 1e-6); }
+  });
+
+  it("stands beside the solid one, and each follows the bar and keeps what was set", () => {
+    const own = bar();
+    const solid = fillOf(own);
+    const made = newProfileBarFill(own, 0.2, "Strip", [own, solid], "snap")!;
+    expect(Math.sign(made.x - own.x)).toBe(-Math.sign(solid.x - own.x));
+    const from = [own, solid, { ...made, ...profileBarFillPlayPatch(made, 0.3) } as WorkplaneShape];
+    expect([profileBarFillOf(own, from), profileBarFillOf(own, from, "snap")]).toEqual([from[1], from[2]]);
+    const bigger = withPartsFollowing(from, from.map((shape) => (shape.id === "bar" ? { ...shape, ...profileBarSlottedPatch(40), depth: 100 } : shape)));
+    expect(bigger[2]).toMatchObject({ depth: 100, profileBarFill: { play: 0.3, snap: 0.4 } });
+    const set = [own, { ...made, ...profileBarSnapPatch(made, 0.3) } as WorkplaneShape];
+    expect(withPartsFollowing(set, set.map((shape) => (shape.id === "bar" ? { ...shape, ...profileBarSlottedPatch(40) } : shape)))[1].profileBarFill!.snap).toBe(0.3);
+    expect(withPartsFollowing(set, [set[1]])[0]).toBe(set[1]);
+    expect(withoutLinksOutside([made])[0].profileBarFill).toEqual({ play: 0.2, snap: 0.15, bar: made.profileBarFill!.bar });
   });
 });

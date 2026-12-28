@@ -1401,6 +1401,26 @@ scenes["profile-bar"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("profile-bar");
 };
+// The slotted extrusion with its two fillers beside it, the solid one and the strip that snaps in; the settings show their switches (Discussion #3039).
+scenes["profile-bar-fillers"] = async (ctx) => {
+  await freshEditor(ctx);
+  const bar = await create(ctx, { kind: "profileBar", profileBarType: "slotted", x: 0, z: 0, color: "#9aa3ab" });
+  const ids = async () => ((await ctx.mcp("get_scene")).shapes ?? []).map((shape) => shape.id);
+  for (const [name, color, x] of [["prop.profileBarFill", "#e8b84a", 22], ["prop.profileBarSnap", "#5fb3a8", 38]]) {
+    const before = new Set(await ids());
+    await select(ctx, [bar]);
+    await ctx.click(ctx.t(name));
+    await ctx.wait(1500);
+    const made = (await ids()).find((id) => !before.has(id));
+    await ctx.mcp("update_object", { id: made, color, x });
+  }
+  await select(ctx, await ids());
+  await frameSelection(ctx);
+  await select(ctx, [bar]);
+  await ctx.reveal(ctx.t("prop.profileBarSnap"));
+  await quiet(ctx);
+  await ctx.shot("profile-bar-fillers");
+};
 // The four corrugated sheets side by side, their section to the viewer; the ribbed one shows its settings (Discussion #2824).
 scenes["corrugated-sheet"] = async (ctx) => {
   await freshEditor(ctx);

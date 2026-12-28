@@ -3176,6 +3176,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (fill.of !== undefined && (typeof fill.of !== "string" || !fill.of)) throw new Error(`${label}.profileBarFill.of must be the bar's id`);
       const play = finiteNumber(fill.play, `${label}.profileBarFill.play`);
       if (play < 0 || play > 5) throw new Error(`${label}.profileBarFill.play is outside the supported range`);
+      if (fill.snap !== undefined) {
+        const snap = finiteNumber(fill.snap, `${label}.profileBarFill.snap`);
+        if (snap < 0 || snap > 5) throw new Error(`${label}.profileBarFill.snap is outside the supported range`);
+      }
       const bar = objectRecord(fill.bar, `${label}.profileBarFill.bar`);
       for (const key of ["width", "height", "web", "flange", "slot"] as const) {
         if (finiteNumber(bar[key], `${label}.profileBarFill.bar.${key}`) <= 0) throw new Error(`${label}.profileBarFill.bar.${key} must be above 0`);

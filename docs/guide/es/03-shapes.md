@@ -560,11 +560,14 @@ Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} ofrece 20, 30 y 40 mm con una ranura en cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} y {{ui:prop.profileBarBore}} se pueden cambiar. Las ranuras varían según el fabricante, así que mide antes tus tuercas. 20 × 40 mm tiene dos ranuras en cada lado largo y una en cada lado corto.
 - {{ui:profileBar.insert}}: entra desde el extremo en la ranura de un {{ui:profileBar.slotted}} y la cierra a ras del exterior. {{ui:prop.profileBarSize}} indica el perfil al que se ajusta, y {{ui:prop.snapFitClearance}} es el espacio en cada lado. Descansa sobre su lado ancho, así que se imprime sin soportes. Para otras ranuras, cambia el ancho, la altura y los dos grosores.
 - {{ui:prop.profileBarFill}}, en los ajustes de un {{ui:profileBar.slotted}}, coloca a su lado una barra maciza que llena una ranura hasta el fondo. Sigue el tamaño y la longitud del perfil, y {{ui:prop.profileBarFillPlay}} es el espacio en cada lado. Se desliza desde el extremo y se imprime sin soportes. Si eliminas el perfil, el relleno se queda, así que se puede imprimir solo; cópialo para más ranuras.
+- {{ui:prop.profileBarSnap}} es una cubierta que encaja a presión en la ranura desde fuera: sus dos patas se enganchan tras los labios a ambos lados. {{ui:prop.profileBarSnapGrip}} es hasta dónde llegan tras cada labio. Presiónala de un extremo al otro; para sacarla, mete un destornillador pequeño entre la cubierta y el labio y levanta. Se imprime tumbada sobre su cubierta, sin soportes, y se puede cortar a cualquier longitud.
 - Para que una barra se deslice en otra pieza, cópiala, convierte la copia en orificio y agrúpala con esa pieza. {{ui:prop.profileBarClearance}} agranda la sección del hueco por cada lado; la longitud no cambia, así que deja que el hueco sobresalga un poco de la pieza en los extremos.
 
 Cada perfil es un cuerpo exacto: puedes redondear y achaflanar sus aristas, y la exportación STEP lo escribe así.
 
 ![Los nueve perfiles uno junto a otro: I, T, U, C, Z y L, el carril DIN, el perfil ranurado y la tapa de ranura.](shot:profile-bar)
+
+![Un perfil ranurado con sus dos rellenos al lado: el macizo y la tira de cubierta que encaja a presión.](shot:profile-bar-fillers)
 
 ## Chapa ondulada
 

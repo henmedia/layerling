@@ -138,6 +138,20 @@ describe("the profile bar as an exact body", () => {
     }
   });
 
+  it("has a strip that sits in the slot without touching it and is held by the lips when it is lifted", () => {
+    for (const [size, double] of [[20, false], [30, false], [40, false], [20, true]] as const) {
+      const profile = bar("slotted", profileBarSlottedPatch(size, double));
+      const slotted = body(profile).solid;
+      const strip = newProfileBarFill(profile, 0.2, "Strip", [], "snap")!;
+      // Turned over, its cover flush with the outside.
+      const seated = body({ ...strip, x: 0, z: 0, rotationZ: 180, elevation: profile.height - strip.height }).solid;
+      expect(cad.getBoundingBox(seated).ymax, `${size} ${double}`).toBeCloseTo(cad.getBoundingBox(slotted).ymax, 4);
+      expect(cad.distanceBetween(slotted, seated), `${size} ${double}`).toBeGreaterThan(0.045);
+      const lifted = cad.translate(seated, 0, 0.5, 0);
+      expect(cad.getVolume(slotted) - cad.getVolume(cad.cut(slotted, lifted)), `${size} ${double}`).toBeGreaterThan(1);
+    }
+  });
+
   it("takes a fillet and a chamfer on the edges of both ends", () => {
     for (const [type, size] of BARS) {
       const { solid } = body(bar(type, size));
