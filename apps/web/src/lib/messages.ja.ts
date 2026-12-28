@@ -1745,7 +1745,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "punch.depth": "深さ",
   "punch.depthThrough": "貫通",
   "punch.depthLimit": "深さを指定",
-  "punch.depthHint": "パンチがある側から、輪郭の下にあるボディの最も高い位置を基準に測ります。",
+  "punch.depthHint": "パンチがある側から、輪郭の下にあるボディの最も外側の位置を基準に測ります。",
   "punch.clearance": "クリアランス",
   "punch.clearanceHint": "開口が輪郭より各辺でどれだけ大きいか。0 は輪郭どおり、0.2 mm なら印刷した部品が通ります。",
   "punch.apply": "打ち抜く",

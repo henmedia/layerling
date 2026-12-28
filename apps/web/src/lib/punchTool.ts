@@ -39,6 +39,15 @@ const DEPTH_THROUGH_TOLERANCE = 1e-3;
 /** Clipped triangle area (mm²) below which a touch at the outline's edge is ignored as a sliver. */
 const SURFACE_SLIVER_AREA = 1e-7;
 
+/** Inward margin (mm) used when measuring the surface under the outline so flush rounding noise beside a taller step is ignored. */
+const SURFACE_INSET = 1e-3;
+
+/** Resolution of the conservative 2D occupancy grid used to skip triangles outside a concave outline without calling WASM. */
+const OUTLINE_GRID_SIZE = 64;
+
+/** Maximum number of triangles clipped in one WASM batch while skipping misses. */
+const MAX_CLIP_BATCH = 256;
+
 /** Minimum |cos(angle)| between a triangle's normal and the punch axis; smaller counts as edge-on. */
 const EDGE_ON_COSINE = 1e-4;
 
@@ -212,10 +221,123 @@ function sectionLoops(section: CrossSection): SectionLoop[] {
 }
 
 /**
+ * Mapping from a 3D point into the section view's (u, v) and depth coordinate w along `axis`, matching
+ * `projectSectionPoint` (`u = p[uIdx] * uSign`, `v = p[vIdx] * vSign`, `w = p[wIdx]`).
+ */
+const AXIS_PROJECTION: Record<SectionPlaneAxis, readonly [0 | 1 | 2, 1 | -1, 0 | 1 | 2, 1 | -1, 0 | 1 | 2]> = {
+  x: [2, -1, 1, -1, 0],
+  y: [0, 1, 2, 1, 1],
+  z: [0, 1, 1, -1, 2],
+};
+
+/**
+ * Builds a conservative 2D prefix-sum table over `outline`'s bounding box: every cell that meets `outline` (either
+ * crossed by an edge or whose centre lies inside) has value 1, so a 2D bounding box with prefix-sum 0 is guaranteed
+ * disjoint from `outline`.
+ */
+function buildOutlineGrid(
+  outline: CrossSection,
+  oMinU: number,
+  oMinV: number,
+  oMaxU: number,
+  oMaxV: number,
+): Int32Array {
+  const g = OUTLINE_GRID_SIZE;
+  const grid = new Uint8Array(g * g);
+  const spanU = oMaxU - oMinU;
+  const spanV = oMaxV - oMinV;
+  const cellV = spanV / g;
+  const invCellU = g / spanU;
+  const invCellV = g / spanV;
+  const clampCell = (value: number) => (value < 0 ? 0 : value >= g ? g - 1 : value);
+  const rings = outline.toPolygons();
+
+  // 1. Mark every cell crossed by an edge of the outline (clipped to each grid row, with a small margin for rounding).
+  for (const ring of rings) {
+    const n = ring.length;
+    for (let k = 0; k < n; k += 1) {
+      const [ax, ay] = ring[k];
+      const [bx, by] = ring[(k + 1) % n];
+      const vLo = ay < by ? ay : by;
+      const vHi = ay > by ? ay : by;
+      const gy0 = clampCell(Math.floor((vLo - oMinV) * invCellV - 1e-6));
+      const gy1 = clampCell(Math.floor((vHi - oMinV) * invCellV + 1e-6));
+      const dy = by - ay;
+      for (let gy = gy0; gy <= gy1; gy += 1) {
+        let ua: number;
+        let ub: number;
+        if (Math.abs(dy) < 1e-12) {
+          ua = ax;
+          ub = bx;
+        } else {
+          const rowV0 = oMinV + gy * cellV;
+          const rowV1 = rowV0 + cellV;
+          const t0 = Math.max(0, Math.min(1, (rowV0 - ay) / dy));
+          const t1 = Math.max(0, Math.min(1, (rowV1 - ay) / dy));
+          const tLo = t0 < t1 ? t0 : t1;
+          const tHi = t0 > t1 ? t0 : t1;
+          ua = ax + tLo * (bx - ax);
+          ub = ax + tHi * (bx - ax);
+        }
+        const uLo = ua < ub ? ua : ub;
+        const uHi = ua > ub ? ua : ub;
+        const gx0 = clampCell(Math.floor((uLo - oMinU) * invCellU - 1e-6));
+        const gx1 = clampCell(Math.floor((uHi - oMinU) * invCellU + 1e-6));
+        const rowOffset = gy * g;
+        for (let gx = gx0; gx <= gx1; gx += 1) grid[rowOffset + gx] = 1;
+      }
+    }
+  }
+
+  // 2. Mark every cell whose centre lies inside the outline via horizontal scanlines (even-odd parity).
+  const crossings: number[] = [];
+  for (let gy = 0; gy < g; gy += 1) {
+    crossings.length = 0;
+    const vMid = oMinV + (gy + 0.5) * cellV;
+    for (const ring of rings) {
+      const n = ring.length;
+      for (let k = 0; k < n; k += 1) {
+        const [ax, ay] = ring[k];
+        const [bx, by] = ring[(k + 1) % n];
+        if ((ay <= vMid && by > vMid) || (by <= vMid && ay > vMid)) {
+          crossings.push(ax + ((vMid - ay) / (by - ay)) * (bx - ax));
+        }
+      }
+    }
+    const rowOffset = gy * g;
+    if (crossings.length % 2 !== 0) {
+      grid.fill(1, rowOffset, rowOffset + g);
+      continue;
+    }
+    crossings.sort((a, b) => a - b);
+    for (let k = 0; k < crossings.length; k += 2) {
+      const gx0 = clampCell(Math.floor((crossings[k] - oMinU) * invCellU));
+      const gx1 = clampCell(Math.floor((crossings[k + 1] - oMinU) * invCellU));
+      for (let gx = gx0; gx <= gx1; gx += 1) grid[rowOffset + gx] = 1;
+    }
+  }
+
+  // 3. Build 2D prefix sums so any rectangular cell range is queried in O(1).
+  const stride = g + 1;
+  const prefix = new Int32Array(stride * stride);
+  for (let gy = 0; gy < g; gy += 1) {
+    let rowSum = 0;
+    const rowOffset = gy * g;
+    const prevPrefix = gy * stride;
+    const curPrefix = (gy + 1) * stride;
+    for (let gx = 0; gx < g; gx += 1) {
+      rowSum += grid[rowOffset + gx];
+      prefix[curPrefix + gx + 1] = prefix[prevPrefix + gx + 1] + rowSum;
+    }
+  }
+  return prefix;
+}
+
+/**
  * The outermost coordinate of `target` along `axis` (maximum when `fromMax`, minimum otherwise) that lies under
- * `outline`. Works on open meshes too: triangles outside the outline's bounding box, seen edge-on, or touching only in
- * a sliver are skipped; the remaining triangles are checked outermost first and stop as soon as none can beat the best
- * corner already found on a clipped piece.
+ * `outline`. Works on open meshes too: triangles outside the outline's bounding box or occupancy grid, seen edge-on,
+ * or touching only in a sliver are skipped; the remaining triangles are checked outermost first (batching consecutive
+ * misses) and stop as soon as none can beat the best corner already found on a clipped piece.
  */
 function surfaceCoordinateUnderOutline(
   runtime: ManifoldToplevel,
@@ -230,34 +352,48 @@ function surfaceCoordinateUnderOutline(
   const sign = fromMax ? 1 : -1;
   const faceOuter = new Float64Array(faces.length);
   const candidates: number[] = [];
-
-  for (let i = 0; i < faces.length; i += 1) {
-    const face = faces[i];
+  const triBuf = new Float64Array(9);
+  const [uIdx, uSign, vIdx, vSign, wIdx] = AXIS_PROJECTION[axis];
+  const projectFace = (faceIndex: number) => {
+    const face = faces[faceIndex];
     const p0 = vertices[face[0]];
     const p1 = vertices[face[1]];
     const p2 = vertices[face[2]];
-    let u0: number, v0: number, w0: number;
-    let u1: number, v1: number, w1: number;
-    let u2: number, v2: number, w2: number;
-    if (axis === "x") {
-      u0 = -p0[2]; v0 = -p0[1]; w0 = p0[0];
-      u1 = -p1[2]; v1 = -p1[1]; w1 = p1[0];
-      u2 = -p2[2]; v2 = -p2[1]; w2 = p2[0];
-    } else if (axis === "y") {
-      u0 = p0[0]; v0 = p0[2]; w0 = p0[1];
-      u1 = p1[0]; v1 = p1[2]; w1 = p1[1];
-      u2 = p2[0]; v2 = p2[2]; w2 = p2[1];
-    } else {
-      u0 = p0[0]; v0 = -p0[1]; w0 = p0[2];
-      u1 = p1[0]; v1 = -p1[1]; w1 = p1[2];
-      u2 = p2[0]; v2 = -p2[1]; w2 = p2[2];
-    }
+    triBuf[0] = p0[uIdx] * uSign; triBuf[1] = p0[vIdx] * vSign; triBuf[2] = p0[wIdx];
+    triBuf[3] = p1[uIdx] * uSign; triBuf[4] = p1[vIdx] * vSign; triBuf[5] = p1[wIdx];
+    triBuf[6] = p2[uIdx] * uSign; triBuf[7] = p2[vIdx] * vSign; triBuf[8] = p2[wIdx];
+  };
+
+  const g = OUTLINE_GRID_SIZE;
+  const stride = g + 1;
+  const invCellU = g / (oMaxU - oMinU);
+  const invCellV = g / (oMaxV - oMinV);
+  const clampCell = (value: number) => (value < 0 ? 0 : value >= g ? g - 1 : value);
+  const prefix = buildOutlineGrid(outline, oMinU, oMinV, oMaxU, oMaxV);
+
+  for (let i = 0; i < faces.length; i += 1) {
+    projectFace(i);
+    const u0 = triBuf[0], v0 = triBuf[1], w0 = triBuf[2];
+    const u1 = triBuf[3], v1 = triBuf[4], w1 = triBuf[5];
+    const u2 = triBuf[6], v2 = triBuf[7], w2 = triBuf[8];
+
     const minU = u0 < u1 ? (u0 < u2 ? u0 : u2) : (u1 < u2 ? u1 : u2);
     const maxU = u0 > u1 ? (u0 > u2 ? u0 : u2) : (u1 > u2 ? u1 : u2);
     if (maxU <= oMinU || minU >= oMaxU) continue;
     const minV = v0 < v1 ? (v0 < v2 ? v0 : v2) : (v1 < v2 ? v1 : v2);
     const maxV = v0 > v1 ? (v0 > v2 ? v0 : v2) : (v1 > v2 ? v1 : v2);
     if (maxV <= oMinV || minV >= oMaxV) continue;
+
+    const tx0 = clampCell(Math.floor((minU - oMinU) * invCellU));
+    const tx1 = clampCell(Math.floor((maxU - oMinU) * invCellU));
+    const ty0 = clampCell(Math.floor((minV - oMinV) * invCellV));
+    const ty1 = clampCell(Math.floor((maxV - oMinV) * invCellV));
+    const gridHits =
+      prefix[(ty1 + 1) * stride + (tx1 + 1)]
+      - prefix[ty0 * stride + (tx1 + 1)]
+      - prefix[(ty1 + 1) * stride + tx0]
+      + prefix[ty0 * stride + tx0];
+    if (gridHits === 0) continue;
 
     const du1 = u1 - u0, dv1 = v1 - v0;
     const du2 = u2 - u0, dv2 = v2 - v0;
@@ -278,31 +414,11 @@ function surfaceCoordinateUnderOutline(
   candidates.sort((a, b) => faceOuter[b] - faceOuter[a]);
 
   let bestSigned = -Infinity;
-  for (let c = 0; c < candidates.length; c += 1) {
-    const i = candidates[c];
-    if (faceOuter[i] <= bestSigned) break;
-
-    const face = faces[i];
-    const p0 = vertices[face[0]];
-    const p1 = vertices[face[1]];
-    const p2 = vertices[face[2]];
-    let u0: number, v0: number, w0: number;
-    let u1: number, v1: number, w1: number;
-    let u2: number, v2: number, w2: number;
-    if (axis === "x") {
-      u0 = -p0[2]; v0 = -p0[1]; w0 = p0[0];
-      u1 = -p1[2]; v1 = -p1[1]; w1 = p1[0];
-      u2 = -p2[2]; v2 = -p2[1]; w2 = p2[0];
-    } else if (axis === "y") {
-      u0 = p0[0]; v0 = p0[2]; w0 = p0[1];
-      u1 = p1[0]; v1 = p1[2]; w1 = p1[1];
-      u2 = p2[0]; v2 = p2[2]; w2 = p2[1];
-    } else {
-      u0 = p0[0]; v0 = -p0[1]; w0 = p0[2];
-      u1 = p1[0]; v1 = -p1[1]; w1 = p1[2];
-      u2 = p2[0]; v2 = -p2[1]; w2 = p2[2];
-    }
-
+  const clipSingle = (i: number): boolean => {
+    projectFace(i);
+    const u0 = triBuf[0], v0 = triBuf[1], w0 = triBuf[2];
+    const u1 = triBuf[3], v1 = triBuf[4], w1 = triBuf[5];
+    const u2 = triBuf[6], v2 = triBuf[7], w2 = triBuf[8];
     const du1 = u1 - u0, dv1 = v1 - v0;
     const du2 = u2 - u0, dv2 = v2 - v0;
     const twice = du1 * dv2 - dv1 * du2;
@@ -314,7 +430,7 @@ function surfaceCoordinateUnderOutline(
     let clipped: CrossSection | null = null;
     try {
       clipped = triSection.intersect(outline);
-      if (clipped.area() < SURFACE_SLIVER_AREA) continue;
+      if (clipped.area() < SURFACE_SLIVER_AREA) return false;
       const minW = Math.min(w0, w1, w2);
       const maxW = Math.max(w0, w1, w2);
       const dw1 = w1 - w0;
@@ -330,10 +446,60 @@ function surfaceCoordinateUnderOutline(
           if (signed > bestSigned) bestSigned = signed;
         }
       }
+      return true;
     } finally {
       clipped?.delete();
       triSection.delete();
     }
+  };
+
+  let batchSize = 1;
+  let c = 0;
+  while (c < candidates.length) {
+    if (faceOuter[candidates[c]] <= bestSigned) break;
+    if (batchSize === 1 || candidates.length - c < 4) {
+      const hit = clipSingle(candidates[c]);
+      c += 1;
+      batchSize = hit ? 1 : Math.min(MAX_CLIP_BATCH, batchSize * 4);
+      continue;
+    }
+    const end = Math.min(candidates.length, c + batchSize);
+    const batchTris: [number, number][][] = [];
+    let actualEnd = c;
+    for (; actualEnd < end; actualEnd += 1) {
+      const idx = candidates[actualEnd];
+      if (faceOuter[idx] <= bestSigned) break;
+      projectFace(idx);
+      const u0 = triBuf[0], v0 = triBuf[1];
+      const u1 = triBuf[3], v1 = triBuf[4];
+      const u2 = triBuf[6], v2 = triBuf[7];
+      const twice = (u1 - u0) * (v2 - v0) - (v1 - v0) * (u2 - u0);
+      batchTris.push(twice > 0 ? [[u0, v0], [u1, v1], [u2, v2]] : [[u0, v0], [u2, v2], [u1, v1]]);
+    }
+    if (batchTris.length === 0) break;
+    const batchSection = new runtime.CrossSection(batchTris, "Positive");
+    let batchHit: CrossSection | null = null;
+    let mayHit = false;
+    try {
+      batchHit = batchSection.intersect(outline);
+      mayHit = batchHit.area() >= SURFACE_SLIVER_AREA * 0.5;
+    } finally {
+      batchHit?.delete();
+      batchSection.delete();
+    }
+    if (!mayHit) {
+      c = actualEnd;
+      batchSize = Math.min(MAX_CLIP_BATCH, batchSize * 4);
+      continue;
+    }
+    let anyHit = false;
+    for (let k = c; k < actualEnd; k += 1) {
+      const idx = candidates[k];
+      if (faceOuter[idx] <= bestSigned) break;
+      if (clipSingle(idx)) anyHit = true;
+    }
+    c = actualEnd;
+    batchSize = anyHit ? 1 : Math.min(MAX_CLIP_BATCH, batchSize * 4);
   }
 
   return Number.isFinite(bestSigned) ? sign * bestSigned : null;
@@ -387,17 +553,25 @@ export function punchPlan(
     let height = span.max - span.min + PUNCH_MARGIN * 2;
     let through = true;
     if (depth !== undefined && depth !== null) {
+      const measureSurface = (fromMaxSide: boolean, baseOutline: CrossSection): number | null => {
+        const shrunk = keep(baseOutline.offset(-SURFACE_INSET, "Miter", 2));
+        if (!shrunk.isEmpty()) {
+          const hitSurface = surfaceCoordinateUnderOutline(runtime, target, axis, fromMaxSide, shrunk);
+          if (hitSurface !== null) return hitSurface;
+        }
+        return surfaceCoordinateUnderOutline(runtime, target, axis, fromMaxSide, baseOutline);
+      };
       let measureOutline = rawOutline;
       if (grow > 1e-4) {
         const rawHit = keep(rawOutline.intersect(targetOutline));
         if (rawHit.area() < 1e-4) measureOutline = outline;
       }
-      let entry = surfaceCoordinateUnderOutline(runtime, target, axis, fromMax, measureOutline);
+      let entry = measureSurface(fromMax, measureOutline);
       if (entry === null && measureOutline !== outline) {
-        entry = surfaceCoordinateUnderOutline(runtime, target, axis, fromMax, outline);
+        entry = measureSurface(fromMax, outline);
       }
       if (entry === null) entry = fromMax ? span.max : span.min;
-      const far = surfaceCoordinateUnderOutline(runtime, target, axis, !fromMax, outline) ?? (fromMax ? span.min : span.max);
+      const far = measureSurface(!fromMax, outline) ?? (fromMax ? span.min : span.max);
       const wayToFar = fromMax ? entry - far : far - entry;
       if (depth < wayToFar - DEPTH_THROUGH_TOLERANCE) {
         if (fromMax) {

@@ -18,6 +18,55 @@ function boxes(...corners: Array<[Vec3, Vec3]>): MeshData {
   return { name: "test", vertices, faces };
 }
 
+function rotateMeshY(mesh: MeshData, degrees: number): MeshData {
+  const rad = (degrees * Math.PI) / 180;
+  const c = Math.cos(rad);
+  const s = Math.sin(rad);
+  return {
+    name: mesh.name,
+    vertices: mesh.vertices.map(([x, y, z]) => [x * c - z * s, y, x * s + z * c]),
+    faces: mesh.faces,
+  };
+}
+
+function combineMeshes(...meshes: MeshData[]): MeshData {
+  const vertices: Vec3[] = [];
+  const faces: [number, number, number][] = [];
+  for (const mesh of meshes) {
+    const base = vertices.length;
+    for (const vertex of mesh.vertices) vertices.push(vertex);
+    for (const [a, b, c] of mesh.faces) faces.push([base + a, base + b, base + c]);
+  }
+  return { name: "combined", vertices, faces };
+}
+
+/** A flat horizontal top plate subdivided into `n x n` quads (`2*n*n` small triangles) at `y = topY`. */
+function fineGridPlate(x0: number, x1: number, z0: number, z1: number, bottomY: number, topY: number, n: number): MeshData {
+  const vertices: Vec3[] = [];
+  const faces: [number, number, number][] = [];
+  const dx = (x1 - x0) / n;
+  const dz = (z1 - z0) / n;
+  for (let iz = 0; iz <= n; iz += 1) {
+    for (let ix = 0; ix <= n; ix += 1) {
+      vertices.push([x0 + ix * dx, topY, z0 + iz * dz]);
+    }
+  }
+  const stride = n + 1;
+  for (let iz = 0; iz < n; iz += 1) {
+    for (let ix = 0; ix < n; ix += 1) {
+      const a = iz * stride + ix;
+      const b = a + 1;
+      const c = a + stride;
+      const d = c + 1;
+      faces.push([a, c, b], [b, c, d]);
+    }
+  }
+  const base = vertices.length;
+  vertices.push([x0, bottomY, z0], [x1, bottomY, z0], [x1, bottomY, z1], [x0, bottomY, z1]);
+  faces.push([base, base + 1, base + 2], [base, base + 2, base + 3]);
+  return { name: "fine-plate", vertices, faces };
+}
+
 /** The area a sketch of straight lines encloses: outer rings count, rings inside them take away. */
 function sketchArea(profile: SketchProfile) {
   const byId = new Map(profile.points.map((point) => [point.id, point]));
@@ -257,12 +306,69 @@ describe("punch", () => {
     if (!flushPlan.ok) throw new Error(flushPlan.problem);
     expect(flushPlan.workplane.origin.y).toBeCloseTo(6, 6);
 
+    // Flush with 1e-5 mm rounding overhang over the taller step (a 1e-4 mm² sliver over 10 mm) still measures the low step.
+    const flushNoisy = boxes([[-10, 40, -5], [1e-5, 42, 5]]);
+    const flushNoisyPlan = punchPlan(runtime, flushNoisy, stepped, "y", 0, 4);
+    if (!flushNoisyPlan.ok) throw new Error(flushNoisyPlan.problem);
+    expect(flushNoisyPlan.through).toBe(false);
+    expect(flushNoisyPlan.workplane.origin.y).toBeCloseTo(6, 6);
+
+    // Punch and stepped block turned together by 30° so the punch's edge sits flush along the rotated step face.
+    const stepped30 = rotateMeshY(stepped, 30);
+    const flush30 = rotateMeshY(flushBeside, 30);
+    const flush30Plan = punchPlan(runtime, flush30, stepped30, "y", 0, 4);
+    if (!flush30Plan.ok) throw new Error(flush30Plan.problem);
+    expect(flush30Plan.through).toBe(false);
+    expect(flush30Plan.workplane.origin.y).toBeCloseTo(6, 6);
+
     // Raw outline misses the target completely, grown outline hits the high step: falls back to grown outline.
     const barelyOutside = boxes([[20.2, 40, -5], [24, 42, 5]]);
     const fallbackPlan = punchPlan(runtime, barelyOutside, stepped, "y", 1, 4);
     if (!fallbackPlan.ok) throw new Error(fallbackPlan.problem);
     expect(fallbackPlan.through).toBe(false);
     expect(fallbackPlan.workplane.origin.y).toBeCloseTo(26, 6);
+  });
+
+  it("finds the exact surface on a fine mesh and falls back when a tiny outline vanishes on inset", () => {
+    // 100 x 100 grid over 2 x 2 mm -> 20,000 triangles of 0.02 mm edge length (area 2e-4 mm² each).
+    const fineTarget = fineGridPlate(-1, 1, -1, 1, 0, 10, 100);
+    const smallStamp = boxes([[-0.5, 20, -0.5], [0.5, 22, 0.5]]);
+    const finePlan = punchPlan(runtime, smallStamp, fineTarget, "y", 0, 4);
+    if (!finePlan.ok) throw new Error(finePlan.problem);
+    expect(finePlan.through).toBe(false);
+    expect(finePlan.workplane.origin.y).toBeCloseTo(6, 6);
+
+    // A sliver punch 0.001 mm wide vanishes when inset by 0.001 mm; fallback to raw outline still finds the flat face.
+    const thickPlate = boxes([[-20, 0, -20], [20, 10, 20]]);
+    const hairlineStamp = boxes([[-0.0005, 20, -5], [0.0005, 22, 5]]);
+    const hairlinePlan = punchPlan(runtime, hairlineStamp, thickPlate, "y", 0.2, 4);
+    if (!hairlinePlan.ok) throw new Error(hairlinePlan.problem);
+    expect(hairlinePlan.through).toBe(false);
+    expect(hairlinePlan.workplane.origin.y).toBeCloseTo(6, 6);
+  });
+
+  it("skips a tall finely meshed column sitting inside a concave L-outline's bounding box", () => {
+    const basePlate = boxes([[-20, 0, -20], [20, 10, 20]]);
+    const ellPunch = boxes([[-10, 40, -10], [10, 42, -6]], [[-10, 40, -10], [-6, 42, 10]]);
+    // 160 x 160 sphere (~50,880 triangles) sitting in the empty corner of the L, taller than the plate (y up to 30).
+    const colGeom = new THREE.SphereGeometry(6, 160, 160);
+    const colPos = colGeom.getAttribute("position");
+    const colVertices: Vec3[] = [];
+    for (let i = 0; i < colPos.count; i += 1) colVertices.push([colPos.getX(i) + 2, colPos.getY(i) * 1.6 + 20, colPos.getZ(i) + 2]);
+    const colIndex = colGeom.getIndex()!;
+    const colFaces: [number, number, number][] = [];
+    for (let i = 0; i < colIndex.count; i += 3) colFaces.push([colIndex.getX(i), colIndex.getX(i + 1), colIndex.getX(i + 2)]);
+    const tallColumn: MeshData = { name: "tall-column", vertices: colVertices, faces: colFaces };
+    expect(tallColumn.faces.length).toBeGreaterThan(50_000);
+
+    const target = combineMeshes(basePlate, tallColumn);
+    const started = performance.now();
+    const plan = punchPlan(runtime, ellPunch, target, "y", 0, 4);
+    const elapsedMs = performance.now() - started;
+    if (!plan.ok) throw new Error(plan.problem);
+    expect(plan.through).toBe(false);
+    expect(plan.workplane.origin.y).toBeCloseTo(6, 6);
+    expect(elapsedMs).toBeLessThan(3_000);
   });
 
   it("treats depth >= thickness (within 1e-3 mm) as straight through", () => {
