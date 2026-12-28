@@ -6898,6 +6898,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseDraw.profileHint": "Przeciągaj punkty: w bok dla promienia, w górę i w dół dla wysokości. Najwyższy punkt ustala wysokość, najszerszy średnicę. Przeciągnij linię przy zaznaczonym punkcie, aby zmienić jej kąt (0° = pionowo). Kliknij dwukrotnie linię, aby dodać punkt.",
   "vaseDraw.radius": "Promień",
   "vaseDraw.height": "Wysokość",
+  "vaseDraw.altHint": "Z klawiszem Alt: przeciągnij linię, aby ją wygiąć, kliknij punkt, aby przełączyć między narożnikiem a gładkim, przeciągnij uchwyt, aby ruszyć tylko tę stronę.",
+  "vaseDraw.pointToolHint": "Kliknij linię, aby dodać punkt, kliknij punkt, aby go usunąć. Esc lub ponowne kliknięcie przycisku kończy.",
   "vaseDraw.axis": "OŚ",
   "vaseDraw.twistAria": "Skręt przekroju wraz z wysokością, kąt w stopniach",
   "vaseDraw.twistHint": "Przeciągaj punkty: w bok dla kąta, w górę i w dół dla wysokości. Jeden punkt zostaje na dole, a jeden na górze. Przeciągnij linię przy zaznaczonym punkcie, aby zmienić nachylenie. Kliknij dwukrotnie linię, aby dodać punkt. Dodatnie kąty obracają przeciwnie do ruchu wskazówek zegara (patrząc z góry).",

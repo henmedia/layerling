@@ -6718,6 +6718,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Dra punkterna: i sidled för radien, upp och ner för höjden. Den översta punkten anger höjden, den bredaste diametern. Dra linjen vid den markerade punkten för att ändra vinkeln (0° = lodrät). Dubbelklicka på linjen för att lägga till en punkt.",
   "vaseDraw.radius": "Radie",
   "vaseDraw.height": "Höjd",
+  "vaseDraw.altHint": "Med Alt: dra i linjen för att böja den, klicka på en punkt för att växla mellan hörn och rund, dra i ett handtag för att bara flytta den sidan.",
+  "vaseDraw.pointToolHint": "Klicka på linjen för att lägga till en punkt, klicka på en punkt för att ta bort den. Esc eller ett klick till på knappen avslutar.",
   "vaseDraw.axis": "AXEL",
   "vaseDraw.twistAria": "Vridning av tvärsnittet längs höjden, vinkel i grader",
   "vaseDraw.twistHint": "Dra punkterna: i sidled för vinkeln, upp och ner för höjden. En punkt stannar nedtill och en upptill. Dra linjen vid den markerade punkten för att ändra lutningen. Dubbelklicka på linjen för att lägga till en punkt. Positiva vinklar vrider moturs (sett uppifrån).",

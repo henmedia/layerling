@@ -6645,6 +6645,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "vaseDraw.profileHint": "Punkte ziehen: seitlich für den Radius, hoch und runter für die Höhe. Der oberste Punkt bestimmt die Höhe, der breiteste den Durchmesser. Am gewählten Punkt die Linie ziehen, um den Winkel zu ändern (0° = senkrecht). Doppelklick auf die Linie fügt einen Punkt ein.",
   "vaseDraw.radius": "Radius",
   "vaseDraw.height": "Höhe",
+  "vaseDraw.altHint": "Mit Alt: Linie ziehen biegt sie, Klick auf einen Punkt wechselt zwischen Ecke und Rund, Ziehen an einem Anfasser bewegt nur diese Seite.",
+  "vaseDraw.pointToolHint": "Klick auf die Linie setzt einen Punkt, Klick auf einen Punkt entfernt ihn. Esc oder ein weiterer Klick auf den Knopf beendet das.",
   "vaseDraw.axis": "DREHACHSE",
   "vaseDraw.twistAria": "Drehung des Querschnitts über die Höhe, Winkel in Grad",
   "vaseDraw.twistHint": "Punkte ziehen: seitlich für den Winkel, hoch und runter für die Höhe. Unten und oben bleibt je ein Punkt. Am gewählten Punkt die Linie ziehen, um die Steigung zu ändern. Doppelklick auf die Linie fügt einen Punkt ein. Positive Winkel drehen gegen den Uhrzeigersinn (von oben).",

@@ -6635,6 +6635,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Húzd a pontokat: oldalra a sugárért, fel és le a magasságért. A legfelső pont adja a magasságot, a legszélesebb az átmérőt. A kijelölt pontnál lévő vonalat húzva a szögét változtatod (0° = függőleges). Dupla kattintás a vonalon pontot ad hozzá.",
   "vaseDraw.radius": "Sugár",
   "vaseDraw.height": "Magasság",
+  "vaseDraw.altHint": "Az Alt billentyűvel: húzd a vonalat a hajlításához, kattints egy pontra a sarok és a kerek közti váltáshoz, húzz egy fogantyút, hogy csak az az oldal mozogjon.",
+  "vaseDraw.pointToolHint": "Kattints a vonalra új ponthoz, kattints egy pontra az eltávolításához. Az Esc vagy a gomb újbóli megnyomása befejezi.",
   "vaseDraw.axis": "TENGELY",
   "vaseDraw.twistAria": "A keresztmetszet csavarása a magasság mentén, szög fokban",
   "vaseDraw.twistHint": "Húzd a pontokat: oldalra a szögért, fel és le a magasságért. Egy pont alul és egy felül marad. A kijelölt pontnál lévő vonalat húzva a meredekséget változtatod. Dupla kattintás a vonalon pontot ad hozzá. A pozitív szögek az óramutatóval ellentétesen fordulnak (felülről nézve).",

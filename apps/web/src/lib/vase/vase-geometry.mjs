@@ -685,7 +685,15 @@ export function profileSpline(points) {
     if (kind === PROFILE_CORNER) {
       mL[i] = i > 0 ? delta[i - 1] : delta[0]
       mR[i] = i < n - 1 ? delta[i] : delta[n - 2]
-    } else if (kind === PROFILE_HANDLE && Number.isFinite(points[i][3])) mL[i] = mR[i] = points[i][3]
+    } else if (kind === PROFILE_HANDLE) {
+      // A fifth value is the slope before the point, on its own; null on either side: straight to that neighbour.
+      const after = points[i][3]
+      const before = points[i].length > 4 ? points[i][4] : after
+      if (after === null) mR[i] = i < n - 1 ? delta[i] : delta[n - 2]
+      else if (Number.isFinite(after)) mR[i] = after
+      if (before === null) mL[i] = i > 0 ? delta[i - 1] : delta[0]
+      else if (Number.isFinite(before)) mL[i] = before
+    }
   }
   const at = (x) => {
     if (x <= xs[0]) return ys[0]
@@ -748,7 +756,7 @@ export const PROFILE_ROUND = 0
 export const PROFILE_CORNER = 1
 export const PROFILE_HANDLE = 2
 /** Slope (radius per height, both 0..1) at most this steep - nearly horizontal, but never stored as overhanging. */
-const MAX_PROFILE_SLOPE = 40
+export const MAX_PROFILE_SLOPE = 40
 
 /**
  * Points of a drawn cross-section: { x, y, corner, tx?, ty?, ix?, iy? } in the range -1..1.
@@ -778,18 +786,34 @@ export function normalizeDrawPoints(list) {
   return out.length >= 2 ? out : null
 }
 
-/** Points of a drawn body shape: [height 0..1, radius 0.03..1], sorted by height. */
+/**
+ * A handle's values after its kind, checked: [slope], or [slope after, slope before] where the two sides are split - null
+ * on a side is a straight one, which stays straight when a neighbour moves. Null: this is no handle.
+ */
+function normalizeHandle(slope, before, limit) {
+  if (before === undefined) return Number.isFinite(Number(slope)) ? [clamp(Number(slope), -limit, limit)] : null
+  const side = (value) => (value === null ? null : clamp(Number(value), -limit, limit))
+  const sides = [side(slope), side(before)]
+  if (sides.some(Number.isNaN)) return Number.isFinite(sides[0]) ? [sides[0]] : null
+  return sides
+}
+
+/**
+ * Points of a drawn body shape: [height 0..1, radius 0.03..1, kind?, slope?, slope before?], sorted by height. A handle
+ * has one slope for both sides, or with the fifth value one for each (normalizeHandle).
+ */
 export function normalizeProfilePoints(list) {
   if (!Array.isArray(list)) return null
   const out = list
     .slice(0, MAX_POINTS)
-    .map((pt) => (Array.isArray(pt) ? [Number(pt[0]), Number(pt[1]), Number(pt[2]), Number(pt[3])] : [Number(pt?.t), Number(pt?.r), Number(pt?.kind), Number(pt?.slope)]))
+    .map((pt) => (Array.isArray(pt) ? [Number(pt[0]), Number(pt[1]), Number(pt[2]), pt[3], pt[4]] : [Number(pt?.t), Number(pt?.r), Number(pt?.kind), pt?.slope, pt?.slopeBefore]))
     .filter(([t, r]) => Number.isFinite(t) && Number.isFinite(r))
-    .map(([t, r, kind, slope]) => {
+    .map(([t, r, kind, slope, before]) => {
+      const handle = kind === PROFILE_HANDLE ? normalizeHandle(slope, before, MAX_PROFILE_SLOPE) : null
       const q = [clamp(t, 0, 1), clamp(r, 0.03, 1)]
-      // Round stays short [height, radius] (as before); corner [.., 1]; handle [.., 2, slope].
+      // Round stays short [height, radius] (as before); corner [.., 1]; handle [.., 2, slope] or, split, [.., 2, slope, slope before].
       if (kind === PROFILE_CORNER) q.push(PROFILE_CORNER)
-      else if (kind === PROFILE_HANDLE && Number.isFinite(slope)) q.push(PROFILE_HANDLE, clamp(slope, -MAX_PROFILE_SLOPE, MAX_PROFILE_SLOPE))
+      else if (handle) q.push(PROFILE_HANDLE, ...handle)
       return q
     })
     .sort((a, b) => a[0] - b[0])
@@ -804,19 +828,20 @@ export function normalizeProfilePoints(list) {
 
 /** Largest angle of a twist curve (degrees) and largest slope (degrees per whole height). */
 export const MAX_TWIST_ANGLE = 1080
-const MAX_TWIST_SLOPE = 40000
+export const MAX_TWIST_SLOPE = 40000
 
-/** Points of a twist curve: [height 0..1, angle in degrees, kind?, slope?], sorted by height, one each at the bottom and top. */
+/** Points of a twist curve: [height 0..1, angle in degrees, kind?, slope?, slope before?], sorted by height, one each at the bottom and top. */
 export function normalizeTwistPoints(list) {
   if (!Array.isArray(list)) return null
   const out = list
     .slice(0, MAX_POINTS)
-    .map((pt) => (Array.isArray(pt) ? [Number(pt[0]), Number(pt[1]), Number(pt[2]), Number(pt[3])] : [Number(pt?.t), Number(pt?.angle), Number(pt?.kind), Number(pt?.slope)]))
+    .map((pt) => (Array.isArray(pt) ? [Number(pt[0]), Number(pt[1]), Number(pt[2]), pt[3], pt[4]] : [Number(pt?.t), Number(pt?.angle), Number(pt?.kind), pt?.slope, pt?.slopeBefore]))
     .filter(([t, a]) => Number.isFinite(t) && Number.isFinite(a))
-    .map(([t, a, kind, slope]) => {
+    .map(([t, a, kind, slope, before]) => {
+      const handle = kind === PROFILE_HANDLE ? normalizeHandle(slope, before, MAX_TWIST_SLOPE) : null
       const q = [clamp(t, 0, 1), clamp(a, -MAX_TWIST_ANGLE, MAX_TWIST_ANGLE)]
       if (kind === PROFILE_CORNER) q.push(PROFILE_CORNER)
-      else if (kind === PROFILE_HANDLE && Number.isFinite(slope)) q.push(PROFILE_HANDLE, clamp(slope, -MAX_TWIST_SLOPE, MAX_TWIST_SLOPE))
+      else if (handle) q.push(PROFILE_HANDLE, ...handle)
       return q
     })
     .sort((a, b) => a[0] - b[0])
@@ -941,8 +966,10 @@ export function drawnSectionPoints(p) {
   const mirrorY = (pt) => mirrored(pt, [1, -1])
   // On a mirror axis the tangent must be perpendicular to the axis, otherwise there would be a kink there.
   const symmetric = ({ ix, iy, ...pt }) => pt
-  const onYAxis = (pt) => (pt.tx === undefined ? { ...pt, x: 0 } : { ...symmetric(pt), x: 0, ty: 0 })
-  const onXAxis = (pt) => (pt.tx === undefined ? { ...pt, y: 0 } : { ...symmetric(pt), y: 0, tx: 0 })
+  // Unless a kink is wanted: a tangent before the point that is the one after it, mirrored, makes a tip (a heart's).
+  const near = (a, b) => Math.abs(a - b) < 1e-9
+  const onYAxis = (pt) => (pt.tx === undefined ? { ...pt, x: 0 } : pt.ix !== undefined && near(pt.ix, pt.tx) && near(pt.iy, -pt.ty) ? { ...pt, x: 0 } : { ...symmetric(pt), x: 0, ty: 0 })
+  const onXAxis = (pt) => (pt.tx === undefined ? { ...pt, y: 0 } : pt.ix !== undefined && near(pt.ix, -pt.tx) && near(pt.iy, pt.ty) ? { ...pt, y: 0 } : { ...symmetric(pt), y: 0, tx: 0 })
   if (p.drawSymmetry === 'frei') return base
   if (p.drawSymmetry === 'halb') {
     const right = base.map((pt, i) => (i === 0 || i === base.length - 1 ? onYAxis(pt) : pt))

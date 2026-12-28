@@ -36,12 +36,12 @@ export type VaseChoiceKey =
 export type VaseDrawPoint = { x: number; y: number; corner: boolean; tx?: number; ty?: number; ix?: number; iy?: number };
 
 export type VaseSettings = Record<VaseNumberKey, number> & Record<VaseChoiceKey, string> & {
-  /** Drawn body (profile "gezeichnet"): [height 0..1, radius 0..1, kind?, slope?]. */
-  profilePoints: number[][] | null;
+  /** Drawn body (profile "gezeichnet"): [height 0..1, radius 0..1, kind?, slope?, slope before?]; a slope of null is straight. */
+  profilePoints: (number | null)[][] | null;
   /** Drawn cross-section (section "gezeichnet"). */
   drawPoints: VaseDrawPoint[] | null;
-  /** Twist as a curve (twistMode "kurve"): [height 0..1, angle in degrees, kind?, slope?]. */
-  twistPoints: number[][] | null;
+  /** Twist as a curve (twistMode "kurve"): [height 0..1, angle in degrees, kind?, slope?, slope before?]; a slope of null is straight. */
+  twistPoints: (number | null)[][] | null;
   /** One's own leaf (leafShape "eigen"): [along 0..1, half width 0..1]. */
   leafPoints: number[][] | null;
   /** One's own picture for the relief (effect "bild"), see vase-own-picture.mjs; null: none yet. */
@@ -98,7 +98,7 @@ export function profileFunction(points: ReadonlyArray<ReadonlyArray<number>>): (
  * The vase's profile as cubic Hermite pieces: knots `xs` (height share), values `ys` (radius share), the slope at each
  * knot for the piece before it (`mL`) and after it (`mR`), and the curve itself (`at`).
  */
-export function profileSpline(points: ReadonlyArray<ReadonlyArray<number>>): { xs: number[]; ys: number[]; mL: number[]; mR: number[]; at: (x: number) => number };
+export function profileSpline(points: ReadonlyArray<ReadonlyArray<number | null>>): { xs: number[]; ys: number[]; mL: number[]; mR: number[]; at: (x: number) => number };
 /** The vase's outer and inner wall as functions of the angle round the axis and the height (mm), z up. */
 export type VaseShapeFunctions = {
   H: number;

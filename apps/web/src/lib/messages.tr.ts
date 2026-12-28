@@ -6629,6 +6629,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Noktaları sürükleyin: yarıçap için yanlara, yükseklik için yukarı ve aşağı. En üst nokta yüksekliği, en geniş nokta çapı belirler. Açısını değiştirmek için seçili noktadaki çizgiyi sürükleyin (0° = dikey). Nokta eklemek için çizgiye çift tıklayın.",
   "vaseDraw.radius": "Yarıçap",
   "vaseDraw.height": "Yükseklik",
+  "vaseDraw.altHint": "Alt ile: bükmek için çizgiyi sürükleyin, köşe ile yuvarlak arasında geçmek için bir noktaya tıklayın, yalnızca o tarafı oynatmak için bir tutamacı sürükleyin.",
+  "vaseDraw.pointToolHint": "Nokta eklemek için çizgiye, kaldırmak için noktaya tıklayın. Esc veya düğmeye bir kez daha tıklamak bitirir.",
   "vaseDraw.axis": "EKSEN",
   "vaseDraw.twistAria": "Yükseklik boyunca kesitin bükümü, derece cinsinden açı",
   "vaseDraw.twistHint": "Noktaları sürükleyin: açı için yanlara, yükseklik için yukarı ve aşağı. Bir nokta altta, bir nokta üstte sabit kalır. Eğimi değiştirmek için seçili noktadaki çizgiyi sürükleyin. Nokta eklemek için çizgiye çift tıklayın. Pozitif açılar (üstten bakıldığında) saat yönünün tersine döner.",

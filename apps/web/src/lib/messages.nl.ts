@@ -6646,6 +6646,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "vaseDraw.profileHint": "Sleep de punten: opzij voor de straal, op en neer voor de hoogte. Het bovenste punt bepaalt de hoogte, het breedste de diameter. Sleep de lijn bij het gekozen punt om de hoek te veranderen (0° = rechtop). Dubbelklik op de lijn voegt een punt in.",
   "vaseDraw.radius": "Straal",
   "vaseDraw.height": "Hoogte",
+  "vaseDraw.altHint": "Met Alt: sleep de lijn om haar te buigen, klik op een punt om te wisselen tussen hoek en rond, sleep een greep om alleen die kant te bewegen.",
+  "vaseDraw.pointToolHint": "Klik op de lijn om een punt toe te voegen, klik op een punt om het te verwijderen. Esc of nog een klik op de knop beëindigt dit.",
   "vaseDraw.axis": "DRAAIAS",
   "vaseDraw.twistAria": "Draaiing van de doorsnede over de hoogte, hoek in graden",
   "vaseDraw.twistHint": "Sleep de punten: opzij voor de hoek, op en neer voor de hoogte. Onder en boven blijft telkens één punt. Sleep de lijn bij het gekozen punt om de helling te veranderen. Dubbelklik op de lijn voegt een punt in. Positieve hoeken draaien tegen de klok in (van bovenaf).",

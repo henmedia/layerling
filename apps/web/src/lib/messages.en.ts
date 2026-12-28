@@ -6646,6 +6646,8 @@ export const MESSAGES_EN = {
   "vaseDraw.profileHint": "Drag the points: sideways for the radius, up and down for the height. The top point sets the height, the widest one the diameter. Drag the line at the selected point to change its angle (0° = upright). Double-click the line to add a point.",
   "vaseDraw.radius": "Radius",
   "vaseDraw.height": "Height",
+  "vaseDraw.altHint": "With Alt: drag the line to bend it, click a point to switch between corner and round, drag a handle to move that side alone.",
+  "vaseDraw.pointToolHint": "Click the line to add a point, click a point to remove it. Esc or another click on the button ends it.",
   "vaseDraw.axis": "AXIS",
   "vaseDraw.twistAria": "Twist of the cross-section up the height, angle in degrees",
   "vaseDraw.twistHint": "Drag the points: sideways for the angle, up and down for the height. One point stays at the bottom and one at the top. Drag the line at the selected point to change the slope. Double-click the line to add a point. Positive angles turn counterclockwise (seen from above).",

@@ -4,7 +4,8 @@
  * mm, zooming (wheel, two fingers, buttons), panning (drag the background), fitting, snapping
  * to 1 mm. The selected point has rows as in the editor's properties (position and angle: name,
  * number, a slider under them) and a handle line that
- * drags the angle of the curve.
+ * drags the angle of the curve. As in the sketch: Alt + drag bends the line, Alt + click on a point switches between
+ * corner and round, Alt + drag on a handle splits it, and a tool that stays on adds and removes points by a click.
  *
  *   sectionEditor({ get, set }) / profileEditor({ get, set }) / twistEditor({ get, set }) -> { el, render, fit, dispose }
  *
@@ -21,7 +22,7 @@
  * Trace's magnetic lasso finds its way along the photo's edges with `edgeLasso` (Layerling's pictureEdgePath).
  */
 import {
-  DRAW_PRESETS, DRAW_PROFILE, LIMITS, MAX_DRAW_POINTS, MAX_TWIST_ANGLE, PROFILES, PROFILE_CORNER, PROFILE_HANDLE,
+  DRAW_PRESETS, DRAW_PROFILE, LIMITS, MAX_DRAW_POINTS, MAX_PROFILE_SLOPE, MAX_TWIST_ANGLE, MAX_TWIST_SLOPE, PROFILES, PROFILE_CORNER, PROFILE_HANDLE,
   drawnSectionPoints, profileFunction, profileSpline, rotationFunction, secondSectionParams, sectionOutline, sectionTable, twistPointsFrom,
 } from './vase-geometry.mjs'
 import { svgToProfile, svgToSection } from './svg-import.mjs'
@@ -55,6 +56,100 @@ function capturePointer(element, pointerId) {
   } catch {
     // Nothing to capture any more.
   }
+}
+
+/**
+ * Bending a piece of a curve (Alt + drag on the line, as in the sketch, Discussion #3091): how much the tangents at its
+ * two ends change so that the place at `t` moves by 1 - the smallest change that does it, so the nearer end gives more.
+ * Near an end `t` is held back, as the change would grow without limit there. The sketch's bendSegmentHandles, for the
+ * Hermite pieces of the vase.
+ */
+function bendShares(t) {
+  const s = clamp(t, 0.15, 0.85)
+  const a = s * (1 - s) * (1 - s), b = -s * s * (1 - s)
+  const sum = a * a + b * b
+  return [a / sum, b / sum]
+}
+
+/*
+ * The points of the body form and of the twist curve on their boards: { x, y, kind, slope, before }, the slope across per
+ * mm upwards after the point. `before` is there only where a handle is split: the slope before the point. On a split
+ * handle null stands for a straight side.
+ */
+const isSplit = (p) => p.kind === 'anfasser' && p.before !== undefined
+/** A stored point's kind and slopes on the board, `scale` = the board's slope for a stored one of 1. */
+function kindOf(pt, scale) {
+  if (pt[2] === PROFILE_CORNER) return { kind: 'ecke', slope: null }
+  if (pt[2] !== PROFILE_HANDLE) return { kind: 'rund', slope: null }
+  const mm = (slope) => (slope === null ? null : slope * scale)
+  return { kind: 'anfasser', slope: mm(pt[3]), ...(pt.length > 4 ? { before: mm(pt[4]) } : {}) }
+}
+/** And back: what stands after the two measures of a stored point. */
+function kindValues(p, scale, limit) {
+  const stored = (slope) => (slope === null ? null : clamp(slope / scale, -limit, limit))
+  if (p.kind === 'ecke') return [PROFILE_CORNER]
+  if (isSplit(p)) return [PROFILE_HANDLE, stored(p.slope), stored(p.before)]
+  return p.kind === 'anfasser' && p.slope !== null ? [PROFILE_HANDLE, stored(p.slope)] : []
+}
+/**
+ * Point i with another slope on one side ('after' or 'before'). A smooth point turns as a whole, so the line runs on
+ * without a kink; a corner, a split handle and a point to `split` change on that side only, a corner's other side
+ * staying straight. The lowest and the topmost point have one side only.
+ */
+function withSlope(pts, sides, i, side, slope, split) {
+  const p = pts[i]
+  const smooth = p.kind !== 'ecke' && !isSplit(p) && !split
+  const { before, ...rest } = p
+  if (smooth || i === 0 || i === pts.length - 1) return { ...rest, kind: 'anfasser', slope }
+  const other = p.kind === 'ecke' ? null : isSplit(p) ? (side === 'after' ? p.before : p.slope) : sides[i][side === 'after' ? 'before' : 'after']
+  return { ...rest, kind: 'anfasser', slope: side === 'after' ? slope : other, before: side === 'after' ? other : slope }
+}
+/** The slope with an angle of `deg` degrees; on a split handle both sides turn, as far as neither gets steeper than `limit`. */
+function turnedSlope(p, deg, limit) {
+  const angleOf = (slope) => (Math.atan(slope) * 180) / Math.PI
+  const slopeOf = (angle) => Math.tan((clamp(angle, -88, 88) * Math.PI) / 180)
+  if (!isSplit(p)) return { ...p, kind: 'anfasser', slope: slopeOf(deg) }
+  const most = Math.min(88, angleOf(limit))
+  let by = deg - angleOf(p.slope ?? p.before)
+  for (const slope of [p.slope, p.before]) if (slope !== null) by = clamp(by, Math.min(0, -most - angleOf(slope)), Math.max(0, most - angleOf(slope)))
+  const turn = (slope) => (slope === null ? null : slopeOf(angleOf(slope) + by))
+  return { ...p, slope: turn(p.slope), before: turn(p.before) }
+}
+/** The handle's line on each side of a point for `line` (slope -> mm); none where a split one runs straight. */
+const tangentSides = (p, sides, line) => ({
+  after: isSplit(p) && p.slope === null ? null : line(sides.after),
+  before: isSplit(p) && p.before === null ? null : line(sides.before),
+})
+/**
+ * A new point on the line between two others, at height `y`: round, or between handles a handle that keeps the line as
+ * it was bent. `m0`, `m1`: the slopes at the two ends of the piece.
+ */
+function pointBetween(low, high, m0, m1, x, y) {
+  if (low.kind !== 'anfasser' && high.kind !== 'anfasser') return { x, y, kind: 'rund', slope: null }
+  const h = high.y - low.y
+  const t = (y - low.y) / h
+  const slope = ((6 * t * t - 6 * t) * (low.x - high.x)) / h + (3 * t * t - 4 * t + 1) * m0 + (3 * t * t - 2 * t) * m1
+  return { x, y, kind: 'anfasser', slope }
+}
+/** Takes hold of the line at height `y` to bend it: the points and the curve as they are now, see bentPoints. */
+function holdLine(pts, sides, curveAt, y) {
+  const top = pts.findIndex((p) => p.y > y)
+  const b = top < 0 ? pts.length - 1 : Math.max(1, top)
+  if (!(pts[b].y - pts[b - 1].y > 1e-6)) return null
+  return { pts, sides, curveAt, a: b - 1, grab: [curveAt(clamp(y, pts[b - 1].y, pts[b].y)), clamp(y, pts[b - 1].y, pts[b].y)] }
+}
+/** The points with the held piece bent so that the line passes through (x, y). The points themselves stay put. */
+function bentPoints(held, [x, y]) {
+  const { pts, sides, a, curveAt } = held
+  const low = pts[a], high = pts[a + 1]
+  const h = high.y - low.y
+  const at = clamp(y, low.y, high.y)
+  const by = x - curveAt(at)
+  const [first, second] = bendShares((at - low.y) / h)
+  const out = pts.map((p) => ({ ...p }))
+  out[a] = withSlope(pts, sides, a, 'after', sides[a].after + (first * by) / h)
+  out[a + 1] = withSlope(pts, sides, a + 1, 'before', sides[a + 1].before + (second * by) / h)
+  return out
 }
 
 /** Number format of the language the drawing boards show right now (every drawing board sets it when it is created). */
@@ -92,6 +187,9 @@ function injectStyle() {
   .vz .vz-edit { fill: none; stroke: var(--vz-accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
   .vz .vz-curve-hit { fill: none; stroke: transparent; stroke-width: 14px; vector-effect: non-scaling-stroke; cursor: copy; }
   .vz .vz-hit { fill: transparent; cursor: move; }
+  .vz-board > svg.vz-alt .vz-curve-hit:hover, .vz-board > svg.vz-bending .vz-curve-hit { stroke: var(--vz-accent); stroke-opacity: .3; cursor: grab; }
+  .vz-board > svg.vz-alt .vz-hit, .vz-board > svg.vz-pointing .vz-hit { cursor: pointer; }
+  .vz-board > svg.vz-bending, .vz-board > svg.vz-bending .vz-curve-hit { cursor: grabbing; }
   .vz .vz-knob { fill: var(--vz-bg); stroke: var(--vz-accent); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .vz .vz-knob.sel { fill: var(--vz-accent); }
   .vz .vz-tangent { stroke: var(--vz-accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -223,7 +321,8 @@ function drawingBoard(api) {
   editRow.className = 'vz-row'
   const hint = document.createElement('p')
   hint.className = 'vz-hint'
-  hint.textContent = api.hint
+  const boardHint = `${api.hint} ${tr('vaseDraw.altHint')}`
+  hint.textContent = boardHint
   const photoRow = document.createElement('div')
   photoRow.className = 'vz-row'
   // Trace's settings, under the photo's row while it is on.
@@ -256,6 +355,9 @@ function drawingBoard(api) {
   let snap = false
   let selected = null
   let drag = null
+  // Add or Remove Points, as in the sketch: a click on the line adds a point, one on a point removes it, until it is
+  // switched off (Discussion #3091).
+  let pointTool = false
   const pointers = new Map()
   const size = () => [svg.clientWidth || 300, svg.clientHeight || 300]
   const pxPerMm = () => size()[0] / view.w
@@ -315,6 +417,17 @@ function drawingBoard(api) {
       api.setKind(selected, kind)
     })
   }
+  const setPointTool = (on) => {
+    if (pointTool === on) return
+    pointTool = on
+    if (on && calib) { calib = null; photoState() }
+    svg.classList.toggle('vz-pointing', on)
+    toolBtn.setAttribute('aria-pressed', String(on))
+    hint.textContent = on ? tr('vaseDraw.pointToolHint') : boardHint
+    // Escape and Delete go to the board from now on.
+    if (on) svg.focus({ preventScroll: true })
+    render()
+  }
   const addBtn = button(editRow, tr('vaseDraw.addPoint'), tr('vaseDraw.addPointTitle'), () => {
     const at = api.insertAfter(selected)
     if (at !== null) selected = at
@@ -324,6 +437,8 @@ function drawingBoard(api) {
     api.remove(selected)
     selected = null
   })
+  const toolBtn = button(editRow, tr('sketch.refine'), null, () => setPointTool(!pointTool))
+  toolBtn.setAttribute('aria-pressed', 'false')
   button(editRow, tr('vaseDraw.reset'), tr('vaseDraw.resetTitle'), () => { selected = null; api.reset(); fit() })
   // Take an SVG from a drawing program (Inkscape, Illustrator, Affinity ...). Works also while
   // the shape comes from settings - reading it in switches to `gezeichnet` (drawn).
@@ -555,6 +670,7 @@ function drawingBoard(api) {
   }
   function startTrace() {
     if (!photo || !photoPixels || !(found?.ok || api.edgeLasso)) return
+    setPointTool(false)
     calib = null
     // To start, what Take outline would give: its threshold and its number of points.
     const searched = Boolean(found?.ok)
@@ -585,7 +701,7 @@ function drawingBoard(api) {
     }
     if (photo && found?.ok) Object.assign(photo, photoPlacement(photoPx, found.box, objectSize()))
     else if (photo) Object.assign(photo, done.placed)
-    photoHint(api.hint)
+    photoHint(boardHint)
     render()
   }
   function endTrace() {
@@ -603,6 +719,7 @@ function drawingBoard(api) {
   const lassoReady = () => (lassoPicture ??= api.edgeLasso.prepare(photoPixels))
   function startLasso() {
     if (!trace || !api.edgeLasso || !photoPixels) return
+    setPointTool(false)
     lasso = { anchors: [], draft: [], hover: [], spot: null, frame: 0 }
     svg.classList.add('vz-lassoing')
     // Enter and Escape go to the board from now on.
@@ -799,10 +916,11 @@ function drawingBoard(api) {
     button(traceRow, tr('vaseDraw.traceCancel'), null, () => stopTrace(false))
     calibBtn = button(photoRow, tr('vaseDraw.calibrate'), tr('vaseDraw.calibrateTitle'), () => {
       stopTrace(false)
+      setPointTool(false)
       calib = calib ? null : { points: [] }
       photoState()
       render()
-      photoHint(calib ? tr('vaseDraw.calibrateFirst') : api.hint)
+      photoHint(calib ? tr('vaseDraw.calibrateFirst') : boardHint)
     })
     photoRow.append(distWrap)
     applyBtn = button(photoRow, tr('vaseDraw.apply'), tr('vaseDraw.applyTitle'), () => {
@@ -835,7 +953,7 @@ function drawingBoard(api) {
       found = null
       photoState()
       render()
-      photoHint(api.hint)
+      photoHint(boardHint)
     })
     photoState()
   }
@@ -968,7 +1086,10 @@ function drawingBoard(api) {
     if (ro) readonly.replaceChildren(...ro)
     const pts = api.pointsMm()
     if (selected !== null && selected >= pts.length) selected = null
-    if (ro) selected = null
+    if (ro) {
+      selected = null
+      setPointTool(false)
+    }
     // Double-click on the line: insert a point (the svg's 'dblclick' below does it).
     const curve = api.editCurve?.()
     // While the lasso is laid, clicks belong to it: the points lie on the vase's edge, just where it is clicked.
@@ -984,7 +1105,9 @@ function drawingBoard(api) {
           event.preventDefault()
           event.stopPropagation()
           selected = i
-          drag = { kind: 'point', index: i, whole: shapeInView() }
+          // A click here does something of its own with the tool on or with Alt: only a real move then drags the point.
+          const click = event.button !== 0 ? null : pointTool ? 'remove' : event.altKey ? 'kind' : null
+          drag = { kind: 'point', index: i, whole: shapeInView(), click, start: [event.clientX, event.clientY] }
           capturePointer(svg, event.pointerId)
           svg.focus({ preventScroll: true })
           render()
@@ -993,18 +1116,21 @@ function drawingBoard(api) {
     }
     // Handle at the selected point: a line with two ends, both draggable.
     if (selected !== null && !ro) {
-      const t = api.tangentMm(selected, ppm)
-      if (t) {
+      // Each side of it, null where the line is straight there or ends.
+      const tangents = api.tangentMm(selected, ppm)
+      if (tangents) {
         const p = pts[selected]
-        svgEl('line', { class: 'vz-tangent', x1: p.x - t[0], y1: p.y - t[1], x2: p.x + t[0], y2: p.y + t[1] }, knobG)
-        for (const sign of [1, -1]) {
+        for (const [sign, t] of [[1, tangents.after], [-1, tangents.before]]) {
+          if (!t) continue
+          svgEl('line', { class: 'vz-tangent', x1: p.x, y1: p.y, x2: p.x + sign * t[0], y2: p.y + sign * t[1] }, knobG)
           const ex = p.x + sign * t[0], ey = p.y + sign * t[1]
           svgEl('rect', { class: 'vz-tknob', x: ex - r * 0.75, y: ey - r * 0.75, width: 1.5 * r, height: 1.5 * r, transform: `rotate(45 ${ex} ${ey})` }, knobG)
           const hit = svgEl('circle', { class: 'vz-hit', cx: ex, cy: ey, r: 13 / ppm }, knobG)
           hit.addEventListener('pointerdown', (event) => {
             event.preventDefault()
             event.stopPropagation()
-            drag = { kind: 'tangent', index: selected, sign, whole: shapeInView() }
+            // With Alt the two sides split, as in the sketch, and only this one moves.
+            drag = { kind: 'tangent', index: selected, sign, split: event.altKey, whole: shapeInView() }
             capturePointer(svg, event.pointerId)
             svg.focus({ preventScroll: true })
           })
@@ -1026,7 +1152,8 @@ function drawingBoard(api) {
     addBtn.disabled = ro || pts.length >= api.maxPoints
     delBtn.disabled = !sel || !api.canDelete(selected)
     pointGroup.hidden = Boolean(ro)
-    editRow.querySelectorAll('button').forEach((b) => { if (b !== addBtn && b !== delBtn && b !== svgBtn && b !== meshBtn) b.disabled = Boolean(ro) })
+    toolBtn.disabled = Boolean(ro) || Boolean(lasso)
+    editRow.querySelectorAll('button').forEach((b) => { if (b !== toolBtn && b !== addBtn && b !== delBtn && b !== svgBtn && b !== meshBtn) b.disabled = Boolean(ro) })
   }
 
   /* ---------- Input ---------- */
@@ -1041,11 +1168,30 @@ function drawingBoard(api) {
     }
     if (drag) return
     capturePointer(svg, event.pointerId)
+    const onLine = event.target.classList.contains('vz-curve-hit')
+    if (onLine && event.altKey && event.button === 0 && !calib) {
+      // Alt + drag bends the line where it was taken; the grab need not lie on it to the pixel.
+      const at = mmOf(event)
+      const held = api.holdLine(at)
+      if (held) {
+        event.preventDefault()
+        svg.focus({ preventScroll: true })
+        drag = { kind: 'bend', held, off: [held.grab[0] - at[0], held.grab[1] - at[1]], start: [event.clientX, event.clientY], moved: false, whole: shapeInView() }
+        svg.classList.add('vz-bending')
+        return
+      }
+    }
     // `line`: pressed on the line - two such clicks are a double click, which adds a point there (see `end`).
-    drag = { kind: 'pan', start: [event.clientX, event.clientY], view: { ...view }, moved: false, line: event.target.classList.contains('vz-curve-hit') }
+    drag = { kind: 'pan', start: [event.clientX, event.clientY], view: { ...view }, moved: false, line: onLine }
     svg.classList.add('vz-panning')
   })
+  /** Whether a drag has left the place it was pressed at; until then it may be a click. */
+  const leftStart = (event) => {
+    if (!drag.moved && Math.hypot(event.clientX - drag.start[0], event.clientY - drag.start[1]) > 3) drag.moved = true
+    return drag.moved
+  }
   svg.addEventListener('pointermove', (event) => {
+    showAlt(event)
     if (pointers.has(event.pointerId)) pointers.set(event.pointerId, [event.clientX, event.clientY])
     if (!drag) { lassoHover(event); return }
     event.preventDefault()
@@ -1062,15 +1208,23 @@ function drawingBoard(api) {
       if (d > 0 && drag.dist > 0) zoomAt(drag.dist / d, drag.center[0], drag.center[1])
       drag.dist = d
     } else if (drag.kind === 'point') {
-      api.movePoint(drag.index, snapped(mmOf(event)), true)
+      if (!drag.click || leftStart(event)) api.movePoint(drag.index, snapped(mmOf(event)), true)
     } else if (drag.kind === 'tangent') {
-      api.moveTangent(drag.index, mmOf(event), drag.sign, pxPerMm(), true)
+      api.moveTangent(drag.index, mmOf(event), drag.sign, pxPerMm(), true, drag.split)
+    } else if (drag.kind === 'bend' && leftStart(event)) {
+      const [x, y] = mmOf(event)
+      api.bend(drag.held, snapped([x + drag.off[0], y + drag.off[1]]), true)
     }
   })
   // The last click on the line (a press let go without dragging): time and place, for the double click. The browser
   // sends no 'click' and no 'dblclick' for it: letting go redraws the line, so the path pressed on is gone, and a click
   // needs it (Discussion #1252). Two such clicks close together in time and place are the double click.
   let lineClick = null
+  /** Whether this click comes right after another one at the same place. */
+  const again = (prev, event) => Boolean(prev) && event.timeStamp - prev.t <= 500 && Math.hypot(event.clientX - prev.x, event.clientY - prev.y) <= 6
+  const clickOf = (event) => ({ t: event.timeStamp, x: event.clientX, y: event.clientY })
+  // The last point the tool added: a double click there means that point once, and does not take it away again.
+  let toolAdded = null
   const end = (event) => {
     pointers.delete(event.pointerId)
     if (!drag) return
@@ -1078,21 +1232,36 @@ function drawingBoard(api) {
     drag = null
     const prev = lineClick
     lineClick = null
-    svg.classList.remove('vz-panning')
+    svg.classList.remove('vz-panning', 'vz-bending')
     if (was.kind === 'pan' && !was.moved) {
       if (lassoClick(event)) return
       if (calibClick(event)) return
-      if (was.line) {
-        const now = { t: event.timeStamp, x: event.clientX, y: event.clientY }
-        if (prev && now.t - prev.t <= 500 && Math.hypot(now.x - prev.x, now.y - prev.y) <= 6) {
+      if (was.line && event.type === 'pointerup') {
+        if (pointTool || again(prev, event)) {
           const at = api.insertNear(mmOf(event))
-          if (at !== null) { selected = at; render(); return }
-        } else lineClick = now
+          if (at !== null) {
+            if (pointTool) toolAdded = clickOf(event)
+            selected = at
+            render()
+            return
+          }
+        } else lineClick = clickOf(event)
       }
       selected = null
       render()
     }
-    if (was.kind === 'point' || was.kind === 'tangent') {
+    if (was.kind === 'bend' && !was.moved) return
+    if (was.kind === 'point' && was.click && !was.moved) {
+      if (event.type !== 'pointerup') return
+      if (was.click === 'kind') api.setKind(was.index, api.pointsMm()[was.index]?.kind === 'ecke' ? 'rund' : 'ecke')
+      else if (api.canDelete(was.index) && !again(toolAdded, event)) {
+        selected = null
+        api.remove(was.index)
+      }
+      render()
+      return
+    }
+    if (was.kind === 'point' || was.kind === 'tangent' || was.kind === 'bend') {
       api.finish() // recompute finely
       // If the shape has grown beyond a view that showed all of it (diameter, height), let the view follow; zoomed in
       // on a part, the view stays where it was put (Discussion #1278).
@@ -1102,10 +1271,13 @@ function drawingBoard(api) {
   svg.addEventListener('pointerup', end)
   svg.addEventListener('pointercancel', end)
   // A point or handle whose release never comes here (the capture lost, another window in front) is let go where it is.
-  const endPointDrag = (event) => { if (drag?.kind === 'point' || drag?.kind === 'tangent') end(event) }
+  const endPointDrag = (event) => { if (drag && ['point', 'tangent', 'bend'].includes(drag.kind)) end(event) }
   // Only the board's own capture: a touch first belongs to the point pressed, which loses it to the board.
   svg.addEventListener('lostpointercapture', (event) => { if (event.target === svg) endPointDrag(event) })
   window.addEventListener('blur', endPointDrag)
+  // While Alt is held, the line under the pointer shows that it can be bent.
+  const showAlt = (event) => svg.classList.toggle('vz-alt', event.type !== 'blur' && Boolean(event.altKey) && !pointTool && !calib)
+  for (const type of ['keydown', 'keyup', 'blur']) window.addEventListener(type, showAlt, true)
   svg.addEventListener('wheel', (event) => {
     event.preventDefault()
     const [mx, my] = mmOf(event)
@@ -1136,6 +1308,13 @@ function drawingBoard(api) {
       selected = null
     }
   })
+  // Escape puts the points' tool down first, wherever on the board the focus is; the next one closes the window.
+  el.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !pointTool || event.isComposing) return
+    event.preventDefault()
+    event.stopPropagation()
+    setPointTool(false)
+  })
   // Kept, so dispose() lets it go: an observer left watching the board kept the whole editor alive with each new one.
   const resizeWatch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (view && !disposed) render() })
   resizeWatch?.observe(svg)
@@ -1149,6 +1328,7 @@ function drawingBoard(api) {
     endTrace()
     resizeWatch?.disconnect()
     window.removeEventListener('blur', endPointDrag)
+    for (const type of ['keydown', 'keyup', 'blur']) window.removeEventListener(type, showAlt, true)
     if (photo) URL.revokeObjectURL(photo.href)
     photo = null
     photoPx = null
@@ -1190,6 +1370,85 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
     const a = all[(i - 1 + n) % n], b = all[(i + 1) % n]
     return [(b.x - a.x) / 2, (b.y - a.y) / 2]
   }
+  /** The points f times as large, their tangents with them. */
+  const scaled = (pts, f) => pts.map((pt) => {
+    const q = { ...pt, x: pt.x * f, y: pt.y * f }
+    if (pt.tx !== undefined) Object.assign(q, { tx: pt.tx * f, ty: pt.ty * f })
+    if (pt.ix !== undefined) Object.assign(q, { ix: pt.ix * f, iy: pt.iy * f })
+    return q
+  })
+  /** The tangents after and before point i as the curve takes them; a corner's are zero, the line runs straight there. */
+  const sidesOf = (pts, i) => {
+    const pt = pts[i]
+    if (pt.corner) return { after: [0, 0], before: [0, 0] }
+    const after = pt.tx !== undefined ? [pt.tx, pt.ty] : autoTangent(pts, i)
+    return { after, before: pt.tx !== undefined && pt.ix !== undefined ? [pt.ix, pt.iy] : after }
+  }
+  /** Whether the line runs through the point without a kink: one tangent for both sides, or two in line. */
+  const isSmooth = (pt) => {
+    if (pt.corner) return false
+    if (pt.tx === undefined || pt.ix === undefined) return true
+    const a = Math.hypot(pt.tx, pt.ty), b = Math.hypot(pt.ix, pt.iy)
+    return a > 1e-9 && b > 1e-9 && Math.abs(pt.tx * pt.iy - pt.ty * pt.ix) <= 1e-6 * a * b && pt.tx * pt.ix + pt.ty * pt.iy > 0
+  }
+  /** The tangent whose angle point i shows: the one after it, or the one before where the line leaves it straight. */
+  const mainTangent = (pts, i) => {
+    const { after, before } = sidesOf(pts, i)
+    return Math.hypot(...after) > 1e-9 ? after : before
+  }
+  /** Point i with these tangents, each its own. */
+  const withSides = (pt, after, before) => {
+    const lim = ([x, y]) => [clamp(x, -4, 4), clamp(y, -4, 4)]
+    const [tx, ty] = lim(after), [ix, iy] = lim(before)
+    return { x: pt.x, y: pt.y, corner: false, tx, ty, ix, iy }
+  }
+  /**
+   * Point i with another tangent on one side ('after' or 'before'). A smooth point turns as a whole, the other side
+   * keeping its length; a corner, a split handle and a point to `split` change on that side only. On a mirror axis
+   * the other side is the mirror image: smooth there means square to the axis, anything else is a tip.
+   */
+  function withTangent(pts, i, side, v, split) {
+    const pt = pts[i]
+    const axis = axisOf(pts, i)
+    const smooth = !split && isSmooth(pt)
+    if (axis && !smooth) {
+      const mirror = axis === 'y' ? [v[0], -v[1]] : [-v[0], v[1]]
+      return side === 'after' ? withSides(pt, v, mirror) : withSides(pt, mirror, v)
+    }
+    if (smooth && (axis || pt.ix === undefined)) {
+      return { x: pt.x, y: pt.y, corner: false, tx: axis === 'x' ? 0 : clamp(v[0], -4, 4), ty: axis === 'y' ? 0 : clamp(v[1], -4, 4) }
+    }
+    const sides = sidesOf(pts, i)
+    let other = side === 'after' ? sides.before : sides.after
+    const len = Math.hypot(...v)
+    if (smooth && len > 1e-9) other = v.map((c) => (c / len) * Math.hypot(...other))
+    return side === 'after' ? withSides(pt, v, other) : withSides(pt, other, v)
+  }
+  /** Adds a point on piece `seg` at `t` of it. A piece with handles keeps its form: they get shorter with it. */
+  function splitPiece(pts, seg, t, at) {
+    const next = (seg + 1) % pts.length
+    const a = pts[seg], b = pts[next]
+    const point = { x: at[0], y: at[1], corner: false }
+    if (a.tx !== undefined || b.tx !== undefined) {
+      const m0 = sidesOf(pts, seg).after, m1 = sidesOf(pts, next).before
+      const m = [0, 1].map((k) => {
+        const p0 = k ? a.y : a.x, p1 = k ? b.y : b.x
+        return (6 * t * t - 6 * t) * (p0 - p1) + (3 * t * t - 4 * t + 1) * m0[k] + (3 * t * t - 2 * t) * m1[k]
+      })
+      Object.assign(point, withSides(point, m.map((c) => c * (1 - t)), m.map((c) => c * t)))
+      const shorter = (i, side, v) => {
+        if (pts[i].corner) return pts[i]
+        const sides = sidesOf(pts, i)
+        if (axisOf(pts, i)) return withTangent(pts, i, side, v, false)
+        return side === 'after' ? withSides(pts[i], v, sides.before) : withSides(pts[i], sides.after, v)
+      }
+      const ends = [shorter(seg, 'after', m0.map((c) => c * t)), shorter(next, 'before', m1.map((c) => c * (1 - t)))]
+      pts[seg] = ends[0]
+      pts[next] = ends[1]
+    }
+    pts.splice(seg + 1, 0, point)
+    return seg + 1
+  }
   /** Commits; the outline is scaled so that its largest radius is 1 - the diameter grows with it. */
   function commit(pts, draft) {
     const outline = sectionOutline({ ...get(), section: 'gezeichnet', drawPoints: pts })
@@ -1200,12 +1459,7 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
     if (M > 1e-6 && Math.abs(M - 1) > 1e-4) {
       const d = clamp(diameter * M, ...LIMITS.diameter)
       diameter = d
-      pts = pts.map((pt) => {
-        const q = { ...pt, x: pt.x / M, y: pt.y / M }
-        if (pt.tx !== undefined) Object.assign(q, { tx: pt.tx / M, ty: pt.ty / M })
-        if (pt.ix !== undefined) Object.assign(q, { ix: pt.ix / M, iy: pt.iy / M })
-        return q
-      })
+      pts = scaled(pts, 1 / M)
     }
     set({ ...drawnPatch(), drawPoints: pts, diameter }, { draft })
   }
@@ -1329,40 +1583,70 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
       const pts = base()
       const pt = pts[i]
       if (!pt || pt.corner) return null
-      let [tx, ty] = pt.tx !== undefined ? [pt.tx, pt.ty] : autoTangent(pts, i)
+      const own = pt.tx !== undefined && pt.ix !== undefined
       // Like a Bezier handle: a third of the tangent; at least 28 px long, so that one can grab it.
-      let gx = (tx / 3) * R(), gy = (ty / 3) * R()
-      const len = Math.hypot(gx, gy)
-      const min = 28 / ppm
-      if (len < 1e-9) { gx = min; gy = 0 } else if (len < min) { gx *= min / len; gy *= min / len }
-      return [gx, gy]
+      const handle = ([tx, ty]) => {
+        const gx = (tx / 3) * R(), gy = (ty / 3) * R()
+        const len = Math.hypot(gx, gy)
+        const min = 28 / ppm
+        if (len < 1e-9) return own ? null : [min, 0]
+        return len < min ? [(gx * min) / len, (gy * min) / len] : [gx, gy]
+      }
+      const sides = sidesOf(pts, i)
+      return { after: handle(sides.after), before: handle(sides.before) }
     },
-    moveTangent(i, mm, sign, ppm, draft) {
+    moveTangent(i, mm, sign, ppm, draft, split) {
       const pts = base()
       const pt = pts[i]
-      let gx = (mm[0] / R() - pt.x) * sign, gy = (mm[1] / R() - pt.y) * sign
-      const axis = axisOf(pts, i)
-      if (axis === 'y') gy = 0
-      if (axis === 'x') gx = 0
-      // Dragged handle: the same tangent on both sides (a separate one before the point is dropped).
-      const { ix, iy, ...rest } = pt
-      pts[i] = { ...rest, corner: false, tx: clamp(3 * gx, -4, 4), ty: clamp(3 * gy, -4, 4) }
+      const v = [3 * (mm[0] / R() - pt.x) * sign, 3 * (mm[1] / R() - pt.y) * sign]
+      pts[i] = withTangent(pts, i, sign > 0 ? 'after' : 'before', v, split)
       commit(pts, draft)
+    },
+    /** The place on the line nearest to `mm`, taken hold of to bend it (see bend): the points in the measures of now. */
+    holdLine(mm) {
+      const curve = this.editCurve()
+      if (!curve) return null
+      let best = 0, bestD = Infinity
+      curve.forEach(([x, y], k) => { const d = (x - mm[0]) ** 2 + (y - mm[1]) ** 2; if (d < bestD) { bestD = d; best = k } })
+      const pts = base()
+      const seg = Math.min(Math.floor(best / 16), sym() === 'frei' ? pts.length - 1 : pts.length - 2)
+      return { pts, seg, t: best / 16 - seg, r: R(), grab: curve[best] }
+    },
+    /** Bends the held piece so that its place taken hold of lies at `mm`; the points stay put. */
+    bend({ pts, seg, t, r, grab }, mm, draft) {
+      const by = [0, 1].map((k) => clamp(mm[k] / r, -3, 3) - grab[k] / r)
+      const next = (seg + 1) % pts.length
+      const [first, second] = bendShares(t)
+      const bent = pts.map((pt) => ({ ...pt }))
+      const start = sidesOf(pts, seg).after, stop = sidesOf(pts, next).before
+      bent[seg] = withTangent(pts, seg, 'after', start.map((c, k) => c + first * by[k]))
+      bent[next] = withTangent(pts, next, 'before', stop.map((c, k) => c + second * by[k]))
+      // The diameter may have grown since the line was taken hold of: the points are in the radius of then.
+      commit(scaled(bent, r / R()), draft)
     },
     angle(i) {
       const pts = base()
       const pt = pts[i]
       if (!pt || pt.corner) return null
-      const [tx, ty] = pt.tx !== undefined ? [pt.tx, pt.ty] : autoTangent(pts, i)
+      const [tx, ty] = mainTangent(pts, i)
       return (Math.atan2(ty, tx) * 180) / Math.PI
     },
     setAngle(i, deg, draft = false) {
       const pts = base()
       const pt = pts[i]
       if (!pt || pt.corner) return
-      const [tx, ty] = pt.tx !== undefined ? [pt.tx, pt.ty] : autoTangent(pts, i)
-      const len = Math.hypot(tx, ty) || 0.5
+      const [tx, ty] = mainTangent(pts, i)
       const a = (deg * Math.PI) / 180
+      if (pt.tx !== undefined && pt.ix !== undefined) {
+        // Two tangents turn together; on a mirror axis the second is the first one's mirror image.
+        const by = a - Math.atan2(ty, tx)
+        const turned = ([x, y]) => [x * Math.cos(by) - y * Math.sin(by), x * Math.sin(by) + y * Math.cos(by)]
+        const { after, before } = sidesOf(pts, i)
+        pts[i] = axisOf(pts, i) ? withTangent(pts, i, 'after', turned(after), true) : withSides(pt, turned(after), turned(before))
+        commit(pts, draft)
+        return
+      }
+      const len = Math.hypot(tx, ty) || 0.5
       let nx = len * Math.cos(a), ny = len * Math.sin(a)
       const axis = axisOf(pts, i)
       if (axis === 'y') ny = 0
@@ -1395,6 +1679,12 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
         else { a -= 1; b -= 1 }
       }
       if (a < 0 || pts.length >= MAX_DRAW_POINTS) return null
+      if (pts[a].tx !== undefined || pts[b].tx !== undefined) {
+        const [x, y] = this.editCurve()[a * 16 + 8]
+        const added = splitPiece(pts, a, 0.5, [x / R(), y / R()])
+        commit(pts, false)
+        return added
+      }
       const at = b === 0 ? pts.length : b
       pts.splice(at, 0, { x: (pts[a].x + pts[b].x) / 2, y: (pts[a].y + pts[b].y) / 2, corner: false })
       commit(pts, false)
@@ -1409,8 +1699,9 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
       let best = 0, bestD = Infinity
       curve.forEach(([x, y], k) => { const d = (x - ux) ** 2 + (y - uy) ** 2; if (d < bestD) { bestD = d; best = k } })
       const seg = Math.min(Math.floor(best / 16), sym() === 'frei' ? pts.length - 1 : pts.length - 2)
-      const at = seg + 1
-      pts.splice(at, 0, { x: curve[best][0], y: curve[best][1], corner: false })
+      // Never on a point itself: the piece on one side of it would have no length.
+      best = clamp(best, seg * 16 + 1, seg * 16 + 15)
+      const at = splitPiece(pts, seg, best / 16 - seg, curve[best])
       commit(pts, false)
       return at
     },
@@ -1456,19 +1747,24 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
   /** Normalised -> mm: x = radius (on the board it lies at -x), y = height. Slope in mm: radius per height. */
   const toMm = (pt) => {
     const { H, R, maxR } = scale()
-    return { x: (pt[1] * R) / maxR, y: pt[0] * H, kind: pt[2] === PROFILE_CORNER ? 'ecke' : pt[2] === PROFILE_HANDLE ? 'anfasser' : 'rund', slope: pt[2] === PROFILE_HANDLE ? (pt[3] * R) / maxR / H : null }
+    return { x: (pt[1] * R) / maxR, y: pt[0] * H, ...kindOf(pt, R / maxR / H) }
   }
-  /** Slope (mm/mm) of the curve at point i, as it is drawn. */
-  const slopeAt = (i) => {
-    const pts = normPts()
-    const mm = pts.map(toMm)
-    if (mm[i].slope !== null) return mm[i].slope
+  /** The slopes (mm/mm) of the curve after and before every point, as it is drawn. */
+  const slopes = () => {
     const { H, R, maxR } = scale()
-    const f = profileFunction(pts)
-    const t = pts[i][0]
-    const e = 1e-4
-    const a = Math.max(0, t - e), b = Math.min(1, t + e)
-    return ((f(b) - f(a)) / (b - a)) * (R / maxR) / H
+    const { mL, mR } = profileSpline(normPts())
+    return mR.map((after, i) => ({ after: (after * R) / maxR / H, before: (mL[i] * R) / maxR / H }))
+  }
+  /** One slope for point i: a corner's is the middle of its two. */
+  const slopeAt = (i) => {
+    const { after, before } = slopes()[i]
+    return (after + before) / 2
+  }
+  /** The radius of the curve at height y, both in mm. */
+  const radiusAt = () => {
+    const { H, R, maxR } = scale()
+    const f = profileFunction(normPts())
+    return (y) => (Math.max(0.02, f(y / H)) * R) / maxR
   }
   /**
    * Commits from mm: height = the topmost point, diameter = the widest point; everything else
@@ -1480,9 +1776,7 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
     const profilePoints = mmPts.map((p, i) => {
       const t = i === 0 ? 0 : i === mmPts.length - 1 ? 1 : clamp(p.y / H, 0, 1)
       const q = [t, clamp(p.x / maxR, 0.03, 1)]
-      if (p.kind === 'ecke') q.push(PROFILE_CORNER)
-      else if (p.kind === 'anfasser' && p.slope !== null) q.push(PROFILE_HANDLE, (p.slope * H) / maxR)
-      return q
+      return [...q, ...kindValues(p, maxR / H, MAX_PROFILE_SLOPE)]
     })
     set({ profile: 'gezeichnet', profilePoints, height: H, diameter: 2 * maxR }, { draft })
   }
@@ -1546,7 +1840,9 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
     },
     angleEnds: [-88, 88],
     bounds() {
-      const { H, R } = scale()
+      const { H } = scale()
+      // A line bent outwards is wider than the widest point.
+      const R = Math.max(...radiusCurve().map(([x]) => x))
       return [-R * 1.05, -H * 0.04, R * 1.05, H * 1.04]
     },
     drawShape(g, ctx) {
@@ -1584,37 +1880,48 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
     tangentMm(i, ppm) {
       const pts = current()
       if (!pts[i] || pts[i].kind === 'ecke') return null
-      const s = slopeAt(i)
       // Direction (radius, height) = (s, 1), the radius to the left, 40 px long on screen.
-      const len = Math.hypot(s, 1)
-      const L = 40 / ppm
-      return [(-s / len) * L, (1 / len) * L]
+      const line = (s) => {
+        const len = Math.hypot(s, 1)
+        const L = 40 / ppm
+        return [(-s / len) * L, (1 / len) * L]
+      }
+      return tangentSides(pts[i], slopes()[i], line)
     },
-    moveTangent(i, [x, y], sign, ppm, draft) {
+    moveTangent(i, [x, y], sign, ppm, draft, split) {
       const pts = current()
       const p = pts[i]
       let dx = (-x - p.x) * sign, dy = (y - p.y) * sign
       // Never overhanging: the line always points up (at most nearly horizontal).
       if (dy < 0) { dx = -dx; dy = -dy }
       dy = Math.max(dy, Math.abs(dx) / 40)
-      pts[i] = { ...p, kind: 'anfasser', slope: dx / dy }
+      pts[i] = withSlope(pts, slopes(), i, sign > 0 ? 'after' : 'before', dx / dy, split)
       commit(pts, draft)
+    },
+    /** Takes hold of the line to bend it (see bend). */
+    holdLine([boardX, y]) {
+      const held = holdLine(current(), slopes(), radiusAt(), y)
+      return held && { ...held, grab: [-held.grab[0], held.grab[1]] }
+    },
+    /** Bends the held piece so that the line passes through the place on the board; the points stay put. */
+    bend(held, [boardX, y], draft) {
+      commit(bentPoints(held, [clamp(-boardX, 0.5, LIMITS.diameter[1] / 2), y]), draft)
     },
     angle(i) {
       const pts = current()
       if (!pts[i] || pts[i].kind === 'ecke') return null
-      return (Math.atan(slopeAt(i)) * 180) / Math.PI
+      return (Math.atan(isSplit(pts[i]) ? pts[i].slope ?? pts[i].before : slopeAt(i)) * 180) / Math.PI
     },
     setAngle(i, deg, draft = false) {
       const pts = current()
       if (!pts[i] || pts[i].kind === 'ecke') return
-      pts[i] = { ...pts[i], kind: 'anfasser', slope: Math.tan((clamp(deg, -88, 88) * Math.PI) / 180) }
+      pts[i] = turnedSlope(pts[i], deg, (MAX_PROFILE_SLOPE * scale().R) / scale().H)
       commit(pts, draft)
     },
     setKind(i, kind) {
       const pts = current()
       const slope = kind === 'anfasser' ? slopeAt(i) : null
-      pts[i] = { ...pts[i], kind, slope }
+      pts[i] = { x: pts[i].x, y: pts[i].y, kind, slope }
       commit(pts, false)
     },
     insertAfter(i) {
@@ -1623,8 +1930,7 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
       if (b >= pts.length) { a -= 1; b -= 1 }
       if (a < 0 || pts[b].y - pts[a].y < 2 || pts.length >= MAX_PROFILE_POINTS) return null
       const y = (pts[a].y + pts[b].y) / 2
-      const x = radiusCurve()[Math.round((y / scale().H) * 240)][0]
-      pts.splice(b, 0, { x, y, kind: 'rund', slope: null })
+      pts.splice(b, 0, pointBetween(pts[b - 1], pts[b], slopes()[b - 1].after, slopes()[b].before, radiusAt()(y), y))
       commit(pts, false)
       return b
     },
@@ -1633,8 +1939,7 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
       if (pts.length >= MAX_PROFILE_POINTS) return null
       const b = pts.findIndex((p) => p.y > y)
       if (b <= 0 || y - pts[b - 1].y < 1 || pts[b].y - y < 1) return null
-      const x = radiusCurve()[Math.round((y / scale().H) * 240)][0]
-      pts.splice(b, 0, { x, y, kind: 'rund', slope: null })
+      pts.splice(b, 0, pointBetween(pts[b - 1], pts[b], slopes()[b - 1].after, slopes()[b].before, radiusAt()(y), y))
       commit(pts, false)
       return b
     },
@@ -1665,22 +1970,28 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
   // 180 degrees as wide as the vase is tall - a sway of a few degrees stays visible.
   const xs = () => H() / 180
   const normPts = () => (get().twistPoints ?? twistPointsFrom(get())).map((pt) => [...pt])
-  const toMm = (pt) => ({ x: pt[1] * xs(), y: pt[0] * H(), kind: pt[2] === PROFILE_CORNER ? 'ecke' : pt[2] === PROFILE_HANDLE ? 'anfasser' : 'rund', slope: pt[2] === PROFILE_HANDLE ? pt[3] : null })
+  const toMm = (pt) => ({ x: pt[1] * xs(), y: pt[0] * H(), ...kindOf(pt, xs() / H()) })
   const current = () => normPts().map(toMm)
-  /** Slope at point i in degrees per whole height, as the curve computes it. */
+  /** The slopes of the curve after and before every point, in mm across per mm upwards, as the curve computes them. */
+  const slopes = () => {
+    const { mL, mR } = profileSpline(normPts())
+    return mR.map((after, i) => ({ after: (after * xs()) / H(), before: (mL[i] * xs()) / H() }))
+  }
+  /** One slope for point i: a corner's is the middle of its two. */
   const slopeAt = (i) => {
-    const pts = normPts()
-    if (pts[i][2] === PROFILE_HANDLE) return pts[i][3]
-    const sp = profileSpline(pts)
-    return i === 0 ? sp.mR[0] : i === pts.length - 1 ? sp.mL[i] : (sp.mL[i] + sp.mR[i]) / 2
+    const { after, before } = slopes()[i]
+    return (after + before) / 2
+  }
+  /** The curve's place across at height y, both in mm. */
+  const acrossAt = () => {
+    const rot = rotationFunction(get())
+    return (y) => ((rot(y / H()) * 180) / Math.PI) * xs()
   }
   function commit(mmPts, draft) {
     const twistPoints = mmPts.map((p, i) => {
       const t = i === 0 ? 0 : i === mmPts.length - 1 ? 1 : clamp(p.y / H(), 0, 1)
       const q = [t, clamp(p.x / xs(), -MAX_TWIST_ANGLE, MAX_TWIST_ANGLE)]
-      if (p.kind === 'ecke') q.push(PROFILE_CORNER)
-      else if (p.kind === 'anfasser' && p.slope !== null) q.push(PROFILE_HANDLE, p.slope)
-      return q
+      return [...q, ...kindValues(p, xs() / H(), MAX_TWIST_SLOPE)]
     })
     set({ twistMode: 'kurve', twistPoints }, { draft })
   }
@@ -1754,26 +2065,33 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
     tangentMm(i, ppm) {
       const pts = current()
       if (!pts[i] || pts[i].kind === 'ecke') return null
-      // Slope in degrees per height -> mm across per mm of height.
-      const s = (slopeAt(i) * xs()) / H()
-      const len = Math.hypot(s, 1)
-      const L = 40 / ppm
-      return [(s / len) * L, (1 / len) * L]
+      const line = (s) => {
+        const len = Math.hypot(s, 1)
+        const L = 40 / ppm
+        return [(s / len) * L, (1 / len) * L]
+      }
+      return tangentSides(pts[i], slopes()[i], line)
     },
-    moveTangent(i, [x, y], sign, ppm, draft) {
+    moveTangent(i, [x, y], sign, ppm, draft, split) {
       const pts = current()
       const p = pts[i]
       let dx = (x - p.x) * sign, dy = (y - p.y) * sign
       if (dy < 0) { dx = -dx; dy = -dy }
       dy = Math.max(dy, Math.abs(dx) / 200)
-      pts[i] = { ...p, kind: 'anfasser', slope: ((dx / dy) * H()) / xs() }
+      pts[i] = withSlope(pts, slopes(), i, sign > 0 ? 'after' : 'before', dx / dy, split)
       commit(pts, draft)
+    },
+    /** Takes hold of the line to bend it (see bend). */
+    holdLine: ([, y]) => holdLine(current(), slopes(), acrossAt(), y),
+    /** Bends the held piece so that the line passes through the place on the board; the points stay put. */
+    bend(held, [x, y], draft) {
+      commit(bentPoints(held, [clamp(x, -MAX_TWIST_ANGLE * xs(), MAX_TWIST_ANGLE * xs()), y]), draft)
     },
     angle: () => null,
     setAngle() {},
     setKind(i, kind) {
       const pts = current()
-      pts[i] = { ...pts[i], kind, slope: kind === 'anfasser' ? slopeAt(i) : null }
+      pts[i] = { x: pts[i].x, y: pts[i].y, kind, slope: kind === 'anfasser' ? slopeAt(i) : null }
       commit(pts, false)
     },
     insertAfter(i) {
@@ -1782,8 +2100,7 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
       if (b >= pts.length) { a -= 1; b -= 1 }
       if (a < 0 || pts[b].y - pts[a].y < 2 || pts.length >= MAX_POINTS_TWIST) return null
       const y = (pts[a].y + pts[b].y) / 2
-      const rot = rotationFunction(get())
-      pts.splice(b, 0, { x: ((rot(y / H()) * 180) / Math.PI) * xs(), y, kind: 'rund', slope: null })
+      pts.splice(b, 0, pointBetween(pts[b - 1], pts[b], slopes()[b - 1].after, slopes()[b].before, acrossAt()(y), y))
       commit(pts, false)
       return b
     },
@@ -1792,8 +2109,7 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
       if (pts.length >= MAX_POINTS_TWIST) return null
       const b = pts.findIndex((p) => p.y > y)
       if (b <= 0 || y - pts[b - 1].y < 1 || pts[b].y - y < 1) return null
-      const rot = rotationFunction(get())
-      pts.splice(b, 0, { x: ((rot(y / H()) * 180) / Math.PI) * xs(), y, kind: 'rund', slope: null })
+      pts.splice(b, 0, pointBetween(pts[b - 1], pts[b], slopes()[b - 1].after, slopes()[b].before, acrossAt()(y), y))
       commit(pts, false)
       return b
     },

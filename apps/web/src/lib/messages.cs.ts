@@ -6889,6 +6889,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "vaseDraw.profileHint": "Táhněte body: do strany pro poloměr, nahoru a dolů pro výšku. Nejvyšší bod určuje výšku, nejširší průměr. Táhnutím čáry u vybraného bodu změníte úhel (0° = svisle). Dvojklik na čáru vloží bod.",
   "vaseDraw.radius": "Poloměr",
   "vaseDraw.height": "Výška",
+  "vaseDraw.altHint": "S klávesou Alt: tažením čáru ohnete, kliknutím na bod přepnete mezi rohem a oblým, tažením za úchyt pohnete jen touto stranou.",
+  "vaseDraw.pointToolHint": "Kliknutím na čáru přidáte bod, kliknutím na bod ho odeberete. Esc nebo další kliknutí na tlačítko to ukončí.",
   "vaseDraw.axis": "OSA OTÁČENÍ",
   "vaseDraw.twistAria": "Otáčení průřezu po výšce, úhel ve stupních",
   "vaseDraw.twistHint": "Táhněte body: do strany pro úhel, nahoru a dolů pro výšku. Dole a nahoře zůstává po jednom bodu. Táhnutím čáry u vybraného bodu změníte stoupání. Dvojklik na čáru vloží bod. Kladné úhly otáčejí proti směru hodinových ručiček (při pohledu shora).",

@@ -6565,6 +6565,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "拖曳這些點：左右改變半徑，上下改變高度。最高點決定高度，最寬點決定直徑。拖曳選取點上的線可以改變角度（0° = 垂直）。按兩下那條線可以新增點。",
   "vaseDraw.radius": "半徑",
   "vaseDraw.height": "高度",
+  "vaseDraw.altHint": "按住 Alt：拖曳線條可將其彎曲，點一下點可在邊角和圓弧之間切換，拖曳控制點只移動那一側。",
+  "vaseDraw.pointToolHint": "點一下線條新增點，點一下點將其移除。按 Esc 或再點一下按鈕即可結束。",
   "vaseDraw.axis": "軸線",
   "vaseDraw.twistAria": "截面沿高度的扭轉，角度以度為單位",
   "vaseDraw.twistHint": "拖曳這些點：左右改變角度，上下改變高度。最下方和最上方各有一個固定的點。拖曳選取點上的線可以改變斜率。按兩下那條線可以新增點。正角度為逆時針（俯視）。",

@@ -91,6 +91,8 @@ describe("the vase as an exact body", () => {
 
   it("builds a drawn body shape with a corner and a handle", () => {
     matchesMesh(vase({ profile: "gezeichnet", body: "hohl", profilePoints: [[0, 0.6], [0.35, 1, 1], [0.7, 0.7, 2, -0.4], [1, 0.8]] }));
+    // Bent lines: a handle with a slope of its own on each side, or straight on one.
+    matchesMesh(vase({ profile: "gezeichnet", body: "hohl", profilePoints: [[0, 0.6], [0.35, 1, 2, -0.8, null], [0.7, 0.7, 2, 0.6, -0.4], [1, 0.8]] }));
   });
 
   it("stays in the frame when stretched, turned and lifted", () => {

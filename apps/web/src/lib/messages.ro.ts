@@ -6816,6 +6816,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseDraw.profileHint": "Trage punctele: lateral pentru rază, în sus și în jos pentru înălțime. Punctul de sus stabilește înălțimea, cel mai lat stabilește diametrul. Trage linia de la punctul selectat pentru a-i schimba unghiul (0° = vertical). Fă dublu clic pe linie pentru a adăuga un punct.",
   "vaseDraw.radius": "Rază",
   "vaseDraw.height": "Înălțime",
+  "vaseDraw.altHint": "Cu Alt: trage linia ca să o îndoi, fă clic pe un punct ca să comuți între colț și rotund, trage un mâner ca să miști doar acea parte.",
+  "vaseDraw.pointToolHint": "Fă clic pe linie ca să adaugi un punct, fă clic pe un punct ca să îl elimini. Esc sau încă un clic pe buton încheie.",
   "vaseDraw.axis": "AXĂ",
   "vaseDraw.twistAria": "Răsucirea secțiunii transversale pe înălțime, unghi în grade",
   "vaseDraw.twistHint": "Trage punctele: lateral pentru unghi, în sus și în jos pentru înălțime. Un punct rămâne jos și unul sus. Trage linia de la punctul selectat pentru a schimba înclinarea. Fă dublu clic pe linie pentru a adăuga un punct. Unghiurile pozitive rotesc în sens antiorar (văzut de sus).",

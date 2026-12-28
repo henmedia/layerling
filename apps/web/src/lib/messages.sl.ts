@@ -5483,6 +5483,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseDraw.profileHint": "Vleci točke: vstran za polmer, gor in dol za višino. Najvišja točka določa višino, najširša premer. Vleci črto pri izbrani točki, da spremeniš kot (0° = navpično). Dvoklik na črto vstavi točko.",
   "vaseDraw.radius": "Polmer",
   "vaseDraw.height": "Višina",
+  "vaseDraw.altHint": "S tipko Alt: povleci črto, da jo ukriviš, klikni točko za preklop med ogliščem in zaobljeno, povleci ročico, da premakneš le to stran.",
+  "vaseDraw.pointToolHint": "Klikni črto, da dodaš točko, klikni točko, da jo odstraniš. Esc ali ponoven klik na gumb konča.",
   "vaseDraw.axis": "OS VRTENJA",
   "vaseDraw.twistAria": "Vrtenje prereza po višini, kot v stopinjah",
   "vaseDraw.twistHint": "Vleci točke: vstran za kot, gor in dol za višino. Spodaj in zgoraj ostane po ena točka. Vleci črto pri izbrani točki, da spremeniš naklon. Dvoklik na črto vstavi točko. Pozitivni koti vrtijo v nasprotni smeri urinega kazalca (od zgoraj).",

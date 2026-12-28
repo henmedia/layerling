@@ -6629,6 +6629,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Arrasta os pontos: lateralmente para alterar o raio e para cima ou para baixo para alterar a altura. O ponto superior define a altura e o mais afastado do eixo define o diâmetro. Arrasta a linha no ponto selecionado para alterar o ângulo (0° = vertical). Faz duplo clique na linha para adicionar um ponto.",
   "vaseDraw.radius": "Raio",
   "vaseDraw.height": "Altura",
+  "vaseDraw.altHint": "Com Alt: arrasta a linha para a curvar, clica num ponto para alternar entre canto e arredondado, arrasta um controlo para mover só esse lado.",
+  "vaseDraw.pointToolHint": "Clica na linha para adicionar um ponto e num ponto para o remover. Esc ou outro clique no botão termina.",
   "vaseDraw.axis": "EIXO",
   "vaseDraw.twistAria": "Torção da secção transversal ao longo da altura, com o ângulo em graus",
   "vaseDraw.twistHint": "Arrasta os pontos: lateralmente para alterar o ângulo e para cima ou para baixo para alterar a altura. Um ponto mantém-se na base e outro no topo. Arrasta a linha no ponto selecionado para alterar a inclinação. Faz duplo clique na linha para adicionar um ponto. Os ângulos positivos rodam no sentido contrário ao dos ponteiros do relógio, vistos de cima.",
