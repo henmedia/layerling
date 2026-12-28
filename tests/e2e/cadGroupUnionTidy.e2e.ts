@@ -71,7 +71,12 @@ describe("the union of a group whose faces cannot be merged", () => {
     await import("@/workers/cadModifier.worker");
     const ready = await ask({ type: "prepare", parts: parts(fixture.plain), sharpAngle: 25 });
     if (ready.type !== "ready") throw new Error("not ready");
-    // Merged and repaired at the end, as before: 20 edges. A union kept as it is would bring its seams along (29).
-    expect(ready.edges.length).toBe(20);
+    // Merged and repaired at the end: an L of 18 edges. A union kept as it is would bring its seams along (29).
+    expect(ready.edges.length).toBe(18);
+    // Its parts lie a rounding apart. Joined where they lie, as a treatment stored before Issue #3147 was numbered, two
+    // of the edges come in two pieces, as they did.
+    const loose = await ask({ type: "prepare", parts: parts(fixture.plain), sharpAngle: 25, looseParts: true });
+    if (loose.type !== "ready") throw new Error("not ready");
+    expect(loose.edges.length).toBe(20);
   });
 });

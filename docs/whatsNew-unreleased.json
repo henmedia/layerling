@@ -28,5 +28,20 @@
     "guide": {
       "section": "profileBar"
     }
+  },
+  {
+    "title": {
+      "en": "Upright edges of a group stay in one piece",
+      "de": "Senkrechte Kanten einer Gruppe bleiben ganz",
+      "da": "Lodrette kanter i en gruppe forbliver hele"
+    },
+    "body": {
+      "en": "Group two bodies that stand flush on each other, such as a plate and a frame of the same size, and their shared edges are now one edge each for Fillet and Chamfer. Before, such an edge could come in two pieces, one per body, when the bodies were a tiny rounding apart.\n\nThis also works in your existing designs. Fillets and chamfers you already have stay as they are. If a group has one on such an edge, remove it and lay it again to get the whole edge.",
+      "de": "Gruppierst du zwei Körper, die bündig aufeinander stehen, etwa eine Platte und einen gleich großen Rahmen, sind ihre gemeinsamen Kanten für Verrundung und Fase jetzt je eine Kante. Bisher konnte so eine Kante in zwei Stücken kommen, eines je Körper, wenn die Körper um eine winzige Rundung versetzt lagen.\n\nDas gilt auch in deinen vorhandenen Entwürfen. Verrundungen und Fasen, die du schon hast, bleiben, wie sie sind. Hat eine Gruppe schon eine an so einer Kante, entferne sie und lege sie neu an, dann bekommst du die ganze Kante.",
+      "da": "Når du grupperer to legemer, der står plant med hinanden, for eksempel en plade og en ramme i samme størrelse, er deres fælles kanter nu én kant hver for Rund og Fas. Før kunne en sådan kant komme i to stykker, ét pr. legeme, når legemerne lå en lillebitte afrunding fra hinanden.\n\nDet virker også i dine eksisterende designs. Afrundinger og faser, du allerede har, bliver, som de er. Har en gruppe allerede en på sådan en kant, så fjern den og læg den på igen, så får du hele kanten."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
   }
 ]
