@@ -77,7 +77,7 @@ export function deleteFacesSolid(cad: OcctKernel, solid: ShapeHandle, faces: Sha
     try {
       result = defeatured(cad, merged.body, merged.faces);
       // Merging can open the mesh of a sound body (Issue #2646): then the refusal stands.
-      if (openMeshEdges(cad, result) > OPEN_MESH_EDGES && openMeshEdges(cad, solid) <= OPEN_MESH_EDGES) throw error;
+      if (meshIsOpen(cad, result) && !meshIsOpen(cad, solid)) throw error;
       return result;
     } catch (again) {
       if (result !== null) releaseAll(cad, [result]);
@@ -92,6 +92,16 @@ export function deleteFacesSolid(cad: OcctKernel, solid: ShapeHandle, faces: Sha
 const FACE_KIND = 4;
 /** A few stray open edges are the kernel's own (#2195), as in `withoutOpenedMesh`. */
 const OPEN_MESH_EDGES = 4;
+
+/** Asked of a copy: a body keeps the mesh made of it, and would later be drawn with that one. */
+function meshIsOpen(cad: OcctKernel, body: ShapeHandle) {
+  const copy = cad.copy(body);
+  try {
+    return openMeshEdges(cad, copy) > OPEN_MESH_EDGES;
+  } finally {
+    releaseAll(cad, [copy]);
+  }
+}
 
 /**
  * The body with the faces of one surface merged, and the picked ones among them; null when nothing merges, when it is no

@@ -134,6 +134,8 @@ describe("deleting faces of an exact body", () => {
       expect(cad.isValid(result)).toBe(true);
       expect(cad.isSolid(result)).toBe(true);
       expect(cad.getVolume(result)).toBeCloseTo(whole, 3);
+      // Handed back without the coarse mesh its check made.
+      expect(cad.hasTriangulation(result)).toBe(false);
       expect(openMeshEdges(cad, result)).toBe(0);
       // The body handed in is still there, with its hole.
       expect(cad.getVolume(holed)).toBeLessThan(whole - 80);
