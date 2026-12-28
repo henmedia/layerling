@@ -49,6 +49,7 @@ import { readCornerRulers } from "@/lib/cornerRulerStore";
 import { readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { readDesignView, readSavedViews } from "@/lib/designView";
 import { readDesignDrawingInfo } from "@/lib/drawingInfo";
+import { readPresentationText } from "@/lib/presentationText";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { normalizePlacementWorkplane } from "@/lib/placementWorkplane";
 import { readSelectionSets } from "@/lib/selectionSets";
@@ -65,6 +66,7 @@ const design = (projectId: string, projectName: string, more: Partial<Parameters
 const beside = {
   description: "Holder for the left wall", view: view(70), savedViews: [view(10), null, view(30), null], selectionSets: [{ name: "Screws", ids: ["box"] }],
   drawingInfo: { number: "D-17", revision: "C" },
+  presentationText: { on: true, text: "For: Client", color: "#333333", box: "", corner: "topLeft" as const },
   tapeMeasurements: { points: [{ id: "a", x: 0, y: 0, z: 0 }, { id: "b", x: 5, y: 0, z: 0 }], segments: [{ id: "s", startId: "a", endId: "b" }] },
   cornerRulers: [{ corner: { x: 1, y: 0, z: 2 }, workplane: normalizePlacementWorkplane(undefined), frame: { xAxis: { x: 1, y: 0, z: 0 }, zAxis: { x: 0, y: 0, z: 1 }, normal: { x: 0, y: 1, z: 0 } }, armLengthX: 50, armLengthZ: 50 }],
 } as unknown as Partial<Parameters<typeof exportLylProject>[0]>;
@@ -109,11 +111,11 @@ describe("designs brought back after the browser lost its small store", () => {
     await openStartPage();
 
     expect(readDesignDescription("lost")).toBe("Holder for the left wall");
-    expect([readDesignView("lost"), readSavedViews("lost"), readSelectionSets("lost"), readDesignDrawingInfo("lost")]).toEqual([kept.view, kept.savedViews, kept.selectionSets, kept.drawingInfo]);
+    expect([readDesignView("lost"), readSavedViews("lost"), readSelectionSets("lost"), readDesignDrawingInfo("lost"), readPresentationText("lost")]).toEqual([kept.view, kept.savedViews, kept.selectionSets, kept.drawingInfo, kept.presentationText]);
     expect([readTape("lost"), readCornerRulers("lost")]).toEqual([kept.tapeMeasurements, kept.cornerRulers]);
     // What the editor packs at its first save: it names none of them, they are read from the browser.
     const again = await importLylProject(await design("lost", "Holder"));
-    for (const field of ["description", "view", "savedViews", "selectionSets", "drawingInfo", "tapeMeasurements", "cornerRulers"] as const) {
+    for (const field of ["description", "view", "savedViews", "selectionSets", "drawingInfo", "presentationText", "tapeMeasurements", "cornerRulers"] as const) {
       expect(kept[field], field).toBeTruthy();
       expect(again[field], field).toEqual(kept[field]);
     }
