@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "title": {
+      "en": "A holder that fits: hollow outward with clearance",
+      "de": "Ein Halter, der passt: nach außen aushöhlen mit Spiel",
+      "da": "En holder der passer: udhul udad med spillerum"
+    },
+    "body": {
+      "en": "When you hollow a body with “Outward”, you can now set a clearance, so the part slides into its holder and out again. The bottom stays without it, since the part stands there.\n\nTick “Keep the original and add the hollow body as a new body”, and the part stays where it is.",
+      "de": "Beim Aushöhlen mit „Nach außen“ kannst du jetzt ein Spiel einstellen, damit das Teil in seinen Halter und wieder heraus gleitet. Der Boden bleibt ohne, denn darauf steht das Teil.\n\nMit dem Haken bei „Original behalten und den ausgehöhlten Körper als neuen Körper hinzufügen“ bleibt das Teil, wo es ist.",
+      "da": "Når du udhuler et legeme med “Udad”, kan du nu angive et spillerum, så emnet glider ned i holderen og op igen. Bunden får intet, for emnet står på den.\n\nSæt flueben ved “Behold originalen og tilføj det udhulede legeme”, så bliver emnet, hvor det er."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "title": {
+      "en": "Fill or cover the slots of a profile bar",
+      "de": "Nuten am Profilstab füllen oder abdecken",
+      "da": "Fyld eller dæk rillerne i en profilstang"
+    },
+    "body": {
+      "en": "The Slotted extrusion has two new switches. “Slot filler” lays a solid bar beside it that fills a slot down to its floor. “Snap-in strip” lays a cover that you press into a slot from outside and lift out again.\n\nBoth follow the bar's size and length and print without supports.",
+      "de": "Das Nutprofil hat zwei neue Schalter. „Nutfüller“ legt eine volle Leiste daneben, die eine Nut bis zum Grund füllt, „Einrastleiste“ einen Abdeckstreifen, den du von außen in die Nut drückst und wieder heraushebst.\n\nBeide folgen Größe und Länge des Profils und drucken ohne Stützen.",
+      "da": "Noteprofilet har to nye kontakter. “Massiv notfyldning” lægger en massiv liste ved siden af, der fylder en rille helt til bunden, “Klikliste” en dækliste, du trykker ned i rillen udefra og vipper op igen.\n\nBegge følger stangens størrelse og længde og printes uden støtte."
+    },
+    "guide": {
+      "section": "profileBar"
+    }
+  }
+]
