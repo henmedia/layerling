@@ -447,7 +447,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ![四種握柄並排展示：星形、蝶形、指針形與直紋。](shot:turning-knob)
 
-旋鈕以握柄朝下立於列印板上，圓形軸肩在頂部朝向工件，因此無需支撐即可列印。在 {{ui:prop.turningKnobCenter}} 下可選擇中心結構：{{ui:turningKnob.center.hex}}（M3–M20 或自訂六角沉孔加通孔；設為 {{ui:turningKnob.pocketSide.grip}} 時沉孔朝向列印板，列印時頂面為小橋接）、{{ui:turningKnob.center.insert}}（軸肩側熱熔螺帽孔，比螺帽深 1 mm）、{{ui:turningKnob.center.shaft}}（圓軸、D 型軸、雙 D 軸或花鍵軸）、{{ui:turningKnob.center.round}} 或 {{ui:turningKnob.center.none}}。如需帶列印螺紋的旋鈕，請使用 {{ui:shape.thread}} 形狀。{{ui:prop.turningKnobPocketSide}}決定凹槽開在哪一側（螺母貼著工件時選{{ui:turningKnob.pocketSide.collar}}），{{ui:prop.turningKnobPocketRoom}}用於調整配合，{{ui:turningKnob.custom}}可填入自訂尺寸。對於軸，{{ui:prop.turningKnobHoleDepth}}為 0 時打通；更大的值從凸緣一側開孔。
+旋鈕以握柄朝下立於列印板上，圓形軸肩在頂部朝向工件，因此無需支撐即可列印。在 {{ui:prop.turningKnobCenter}} 下可選擇中心結構：{{ui:turningKnob.center.hex}}（M3–M20 或自訂六角沉孔加通孔；設為 {{ui:turningKnob.pocketSide.grip}} 時沉孔朝向列印板，列印時頂面為小橋接）、{{ui:turningKnob.center.insert}}（軸肩側熱熔螺帽孔，比螺帽深 1 mm）、{{ui:turningKnob.center.shaft}}（圓軸、D 型軸、雙 D 軸或花鍵軸）、{{ui:turningKnob.center.round}} 或 {{ui:turningKnob.center.none}}。如需帶列印螺紋的旋鈕，請使用 {{ui:shape.thread}} 形狀。{{ui:prop.turningKnobPocketSide}}決定凹槽開在哪一側（螺母貼著工件時選{{ui:turningKnob.pocketSide.collar}}），{{ui:prop.turningKnobPocketRoom}}用於調整配合，{{ui:turningKnob.custom}}可填入自訂尺寸。對於軸，{{ui:prop.turningKnobHoleDepth}}為 0 時打通；更大的值從軸肩一側開孔。
 
 ## 燕尾
 
