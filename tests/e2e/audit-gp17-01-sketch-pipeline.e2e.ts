@@ -75,7 +75,7 @@ class InProcessSketchCadWorker {
           };
         } else {
           let result: ShapeHandle;
-          if (request.loft) result = buildSketchLoftSolid(kernel, request.loft.bottom, request.loft.top);
+          if (request.loft) result = buildSketchLoftSolid(kernel, request.loft.sections, request.loft.smooth);
           else if (request.revolve) result = buildRevolvedSketchSolid(kernel, request.profile, request.revolve.startAngle, request.revolve.sweepAngle);
           else if (request.sweep) result = buildSweptSketchSolid(kernel, request.profile);
           else if (request.stroke) {

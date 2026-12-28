@@ -65,7 +65,7 @@ describe("Audit gp17-06: intermediate OCCT handles in profile, flare, sketch, an
     ["profile loft", () => profileExtrusionSolid(cad, cadModifierProfileForShape(asset("loft"))!)],
     ["profile windowFrame", () => profileExtrusionSolid(cad, cadModifierProfileForShape(asset("windowFrame"))!)],
     ["profile roundedBox fillet", () => profileExtrusionSolid(cad, cadModifierProfileForShape(asset("roundedBox", { filletRadius: 2 }))!)],
-    ["sketch loft", () => buildSketchLoftSolid(cad, { profile: rectangle(20, 15), place: at(0) }, { profile: rectangle(10, 8), place: at(20) })],
+    ["sketch loft", () => buildSketchLoftSolid(cad, [{ profile: rectangle(20, 15), place: at(0) }, { profile: rectangle(10, 8), place: at(20) }])],
   ])("keeps only the returned handle for %s", (label, build) => {
     assertSingleHandle(label, build);
   });
