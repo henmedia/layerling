@@ -106,6 +106,21 @@
   },
   {
     "title": {
+      "en": "A moulding stays on the wall you pick",
+      "de": "Die Zierleiste bleibt an der gewählten Wand",
+      "da": "Listen bliver på den væg, du vælger"
+    },
+    "body": {
+      "en": "If you picked the smaller wall of a box with “Pick a face”, the moulding on its upright edges lay on the walls beside it, and the corners stayed open.\n\nNow the whole frame stays on the wall you picked.",
+      "de": "Hast du mit „Fläche wählen“ die kleinere Wand eines Quaders gewählt, lag die Leiste an den senkrechten Kanten auf den Wänden daneben, und die Ecken blieben offen.\n\nJetzt bleibt der ganze Rahmen an der Wand, die du gewählt hast.",
+      "da": "Valgte du den mindste væg på en kasse med „Vælg en flade“, lå listen ved de lodrette kanter på væggene ved siden af, og hjørnerne stod åbne.\n\nNu bliver hele rammen på den væg, du har valgt."
+    },
+    "guide": {
+      "section": "moulding"
+    }
+  },
+  {
+    "title": {
       "en": "Backup reminders count every backup",
       "de": "Die Erinnerung zählt jede Sicherung",
       "da": "Påmindelsen tæller hver sikkerhedskopi"
