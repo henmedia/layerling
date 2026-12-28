@@ -228,5 +228,20 @@
     "guide": {
       "section": "pictureFrame"
     }
+  },
+  {
+    "title": {
+      "en": "Dimensions go along when a body changes size",
+      "de": "Maße gehen mit, wenn sich ein Körper ändert",
+      "da": "Mål følger med, når et legeme ændres"
+    },
+    "body": {
+      "en": "Measure the slot of a profile bar with the tape measure and then make the bar larger: the dimension stays on its corners and shows the new value. Before, it disappeared or showed a wrong number.\n\nThis works for corners and edges of most shapes.",
+      "de": "Miss mit dem Maßband die Nut eines Profilstabs und mach den Stab dann größer: Das Maß bleibt an seinen Ecken und zeigt den neuen Wert. Bisher verschwand es oder zeigte eine falsche Zahl.\n\nDas klappt an Ecken und Kanten der meisten Formen.",
+      "da": "Mål noten i en profilstang med målebåndet, og gør så stangen større: Målet bliver på sine hjørner og viser den nye værdi. Før forsvandt det eller viste et forkert tal.\n\nDet virker på hjørner og kanter af de fleste former."
+    },
+    "guide": {
+      "section": "tapeMeasure"
+    }
   }
 ]
