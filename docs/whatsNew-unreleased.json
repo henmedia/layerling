@@ -1,26 +1,6 @@
 [
   {
     "title": {
-      "en": "The tools explain themselves, with pictures",
-      "de": "Die Werkzeuge erklären sich selbst, mit Bildern",
-      "da": "Værktøjerne forklarer sig selv, med billeder"
-    },
-    "body": {
-      "en": "Rest the mouse on a tool of the ribbon for a second. A card says what it does, and many tools show a small picture, before and after. It works on greyed-out tools too.\n\nInteractive Help (Shift+F1) shows the same text and picture on a click, on a tablet too.\n\nIf the name is enough for you, switch off Help cards in the ribbon in the workspace settings.",
-      "de": "Lass die Maus eine Sekunde auf einem Werkzeug des Menübands ruhen. Eine Karte sagt, was es tut, und viele Werkzeuge zeigen ein kleines Bild, vorher und nachher. Das geht auch bei ausgegrauten Werkzeugen.\n\nDie Interaktive Hilfe (Umschalt+F1) zeigt denselben Text und dasselbe Bild auf einen Klick, auch auf dem Tablet.\n\nGenügt dir der Name, schalte in den Arbeitsbereich-Einstellungen „Hilfekarten im Menüband“ aus.",
-      "da": "Lad musen hvile et sekund på et værktøj i båndet. Et kort fortæller, hvad det gør, og mange værktøjer viser et lille billede, før og efter. Det virker også på grå værktøjer.\n\nInteraktiv hjælp (Shift+F1) viser den samme tekst og det samme billede ved et klik, også på en tablet.\n\nEr navnet nok for dig, så slå Hjælpekort i båndet fra i Arbejdsområdeindstillinger."
-    },
-    "guide": {
-      "chapter": "view"
-    },
-    "image": {
-      "file": "help-cards.jpg",
-      "width": 1200,
-      "height": 730
-    }
-  },
-  {
-    "title": {
       "en": "Mouldings: cornices, skirting boards and window frames",
       "de": "Zierleisten: Gesims, Sockelleiste und Fensterrahmen",
       "da": "Lister: gesims, fodliste og vinduesramme"
@@ -37,6 +17,26 @@
       "file": "moulding-cornice.jpg",
       "width": 1200,
       "height": 766
+    }
+  },
+  {
+    "title": {
+      "en": "Turning knobs for bolts, nuts and shafts",
+      "de": "Drehknöpfe für Schrauben, Muttern und Wellen",
+      "da": "Drejeknapper til bolte, møtrikker og aksler"
+    },
+    "body": {
+      "en": "The new shape Turning knob is under Connections. Choose the grip: star, wing, pointer or fluted. The centre takes a hex bolt or nut, a heat-set insert or a shaft.\n\nWith a larger bolt, the collar and the grip grow by themselves so the walls hold. The knob prints without supports.",
+      "de": "Die neue Form Drehknopf liegt unter Verbindungen. Wähle den Griff: Stern, Flügel, Zeiger oder geriffelt. In die Mitte passt eine Sechskantschraube oder Mutter, ein Gewindeeinsatz oder eine Welle.\n\nBei einer größeren Schraube wachsen Bund und Griff von selbst mit, damit die Wände halten. Der Knopf druckt ohne Stützen.",
+      "da": "Den nye form Drejeknap ligger under Samlinger. Vælg grebet: stjerne, vinge, viser eller riflet. I midten er der plads til en sekskantbolt eller møtrik, en gevindindsats eller en aksel.\n\nMed en større bolt vokser kraven og grebet af sig selv, så væggene holder. Knappen printes uden støtte."
+    },
+    "guide": {
+      "chapter": "threads"
+    },
+    "image": {
+      "file": "turning-knob.jpg",
+      "width": 1200,
+      "height": 786
     }
   },
   {
@@ -61,6 +61,41 @@
   },
   {
     "title": {
+      "en": "The tools explain themselves, with pictures",
+      "de": "Die Werkzeuge erklären sich selbst, mit Bildern",
+      "da": "Værktøjerne forklarer sig selv, med billeder"
+    },
+    "body": {
+      "en": "Rest the mouse on a tool of the ribbon for a second. A card says what it does, and many tools show a small picture, before and after. It works on greyed-out tools too.\n\nInteractive Help (Shift+F1) shows the same text and picture on a click, on a tablet too.\n\nIf the name is enough for you, switch off Help cards in the ribbon in the workspace settings.",
+      "de": "Lass die Maus eine Sekunde auf einem Werkzeug des Menübands ruhen. Eine Karte sagt, was es tut, und viele Werkzeuge zeigen ein kleines Bild, vorher und nachher. Das geht auch bei ausgegrauten Werkzeugen.\n\nDie Interaktive Hilfe (Umschalt+F1) zeigt denselben Text und dasselbe Bild auf einen Klick, auch auf dem Tablet.\n\nGenügt dir der Name, schalte in den Arbeitsbereich-Einstellungen „Hilfekarten im Menüband“ aus.",
+      "da": "Lad musen hvile et sekund på et værktøj i båndet. Et kort fortæller, hvad det gør, og mange værktøjer viser et lille billede, før og efter. Det virker også på grå værktøjer.\n\nInteraktiv hjælp (Shift+F1) viser den samme tekst og det samme billede ved et klik, også på en tablet.\n\nEr navnet nok for dig, så slå Hjælpekort i båndet fra i Arbejdsområdeindstillinger."
+    },
+    "guide": {
+      "chapter": "view"
+    },
+    "image": {
+      "file": "help-cards.jpg",
+      "width": 1200,
+      "height": 730
+    }
+  },
+  {
+    "title": {
+      "en": "Merge a group into one body",
+      "de": "Eine Gruppe zu einem Körper vereinen",
+      "da": "Saml en gruppe til ét legeme"
+    },
+    "body": {
+      "en": "Right-click a finished group and choose “Merge into one body”.\n\nIt looks as before, colours included, but has no parts any more, so later cuts and groupings start from this one body. Undo brings the group back.",
+      "de": "Klick eine fertige Gruppe mit der rechten Maustaste an und wähle „Zu einem Körper vereinen“.\n\nSie sieht aus wie vorher, samt Farben, hat aber keine Teile mehr: Spätere Schnitte und Gruppierungen setzen an diesem einen Körper an. „Rückgängig“ holt die Gruppe zurück.",
+      "da": "Højreklik på en færdig gruppe og vælg „Saml til ét legeme“.\n\nDen ser ud som før, farver inklusive, men har ingen dele mere, så senere udskæringer og grupper tager udgangspunkt i dette ene legeme. „Fortryd“ henter gruppen tilbage."
+    },
+    "guide": {
+      "section": "grouping"
+    }
+  },
+  {
+    "title": {
       "en": "Keep the properties open",
       "de": "Eigenschaften offen halten",
       "da": "Hold egenskaberne åbne"
@@ -72,26 +107,6 @@
     },
     "guide": {
       "chapter": "select"
-    }
-  },
-  {
-    "title": {
-      "en": "Turning knobs for bolts, nuts and shafts",
-      "de": "Drehknöpfe für Schrauben, Muttern und Wellen",
-      "da": "Drejeknapper til bolte, møtrikker og aksler"
-    },
-    "body": {
-      "en": "The new shape Turning knob is under Connections. Choose the grip: star, wing, pointer or fluted. The centre takes a hex bolt or nut, a heat-set insert or a shaft.\n\nWith a larger bolt, the collar and the grip grow by themselves so the walls hold. The knob prints without supports.",
-      "de": "Die neue Form Drehknopf liegt unter Verbindungen. Wähle den Griff: Stern, Flügel, Zeiger oder geriffelt. In die Mitte passt eine Sechskantschraube oder Mutter, ein Gewindeeinsatz oder eine Welle.\n\nBei einer größeren Schraube wachsen Bund und Griff von selbst mit, damit die Wände halten. Der Knopf druckt ohne Stützen.",
-      "da": "Den nye form Drejeknap ligger under Samlinger. Vælg grebet: stjerne, vinge, viser eller riflet. I midten er der plads til en sekskantbolt eller møtrik, en gevindindsats eller en aksel.\n\nMed en større bolt vokser kraven og grebet af sig selv, så væggene holder. Knappen printes uden støtte."
-    },
-    "guide": {
-      "chapter": "threads"
-    },
-    "image": {
-      "file": "turning-knob.jpg",
-      "width": 1200,
-      "height": 786
     }
   },
   {
@@ -156,6 +171,18 @@
   },
   {
     "title": {
+      "en": "Thinner tube walls",
+      "de": "Dünnere Rohrwände",
+      "da": "Tyndere rørvægge"
+    },
+    "body": {
+      "en": "The wall of a Tube or Ring now goes down to 0.1 mm, for fine parts on a resin printer. A filament printer cannot print a wall that thin.",
+      "de": "Die Wand von Rohr und Ring geht jetzt bis 0,1 mm herunter, für feine Teile aus dem Harzdrucker. Ein Filamentdrucker kann so dünne Wände nicht drucken.",
+      "da": "Væggen i Rør og Ring kan nu gå ned til 0,1 mm, til fine dele på en resinprinter. En filamentprinter kan ikke printe så tynd en væg."
+    }
+  },
+  {
+    "title": {
       "en": "Slip cast mold: cups and vases that stand on a ring",
       "de": "Schlickergussform: Tassen und Vasen, die auf einem Ring stehen",
       "da": "Støbeform til støbeler: kopper og vaser, der står på en ring"
@@ -179,33 +206,6 @@
       "en": "– Changing the hinged lid of a box in several colours no longer loses the box.\n– A text of which Narrower leaves nothing no longer disturbs grouping, Hull and Blend.\n– Bricks at the free size take the exact size you type, and very large figures can be exported as STEP again.\n– The tool insert needs far less memory for large photos: about 150 MB instead of 2.2 GB at 50 megapixels.\n– Imported STEP assemblies keep more of their colours.\n– On a group, the Taper and Twist & Lean cards now say when a part inside has values of its own, for example a tapered box after a hole pattern.\n– A lid with a flush hinge can now have two magnets as well, in the two corners opposite the hinge.",
       "de": "– Änderst du den Scharnierdeckel einer mehrfarbigen Kiste, geht die Kiste nicht mehr verloren.\n– Ein Text, von dem „Schmaler“ nichts übrig lässt, stört „Gruppieren“, „Hülle“ und „Verschmelzen“ nicht mehr.\n– Bausteine in freier Größe nehmen genau das getippte Maß an, und sehr große Figuren lassen sich wieder als STEP exportieren.\n– Die Werkzeugeinlage braucht für große Fotos viel weniger Speicher: etwa 150 MB statt 2,2 GB bei 50 Megapixeln.\n– Importierte STEP-Baugruppen behalten mehr von ihren Farben.\n– Bei einer Gruppe sagen die Karten „Verjüngung“ und „Verdrehung & Neigung“ jetzt, wenn ein Teil darin eigene Werte hat, zum Beispiel ein verjüngter Quader nach einem Lochmuster.\n– Ein Deckel mit bündigem Scharnier kann jetzt auch zwei Magnete bekommen, in den zwei Ecken gegenüber dem Scharnier.",
       "da": "– Når du ændrer det hængslede låg på en kasse i flere farver, forsvinder kassen ikke længere.\n– En tekst, som „Smallere“ ikke levner noget af, forstyrrer ikke længere „Gruppér“, „Hylster“ og „Sammensmelt“.\n– Klodser i fri størrelse får præcis det mål, du skriver, og meget store figurer kan igen eksporteres som STEP.\n– Værktøjsindlægget bruger langt mindre hukommelse til store fotos: cirka 150 MB i stedet for 2,2 GB ved 50 megapixel.\n– Importerede STEP-samlinger beholder flere af deres farver.\n– På en gruppe siger kortene „Tilspidsning“ og „Snoning & hældning“ nu, når en del indeni har sine egne værdier, for eksempel en tilspidset kasse efter et hulmønster.\n– Et låg med forsænket hængsel kan nu også få to magneter, i de to hjørner over for hængslet."
-    }
-  },
-  {
-    "title": {
-      "en": "Merge a group into one body",
-      "de": "Eine Gruppe zu einem Körper vereinen",
-      "da": "Saml en gruppe til ét legeme"
-    },
-    "body": {
-      "en": "Right-click a finished group and choose “Merge into one body”.\n\nIt looks as before, colours included, but has no parts any more, so later cuts and groupings start from this one body. Undo brings the group back.",
-      "de": "Klick eine fertige Gruppe mit der rechten Maustaste an und wähle „Zu einem Körper vereinen“.\n\nSie sieht aus wie vorher, samt Farben, hat aber keine Teile mehr: Spätere Schnitte und Gruppierungen setzen an diesem einen Körper an. „Rückgängig“ holt die Gruppe zurück.",
-      "da": "Højreklik på en færdig gruppe og vælg „Saml til ét legeme“.\n\nDen ser ud som før, farver inklusive, men har ingen dele mere, så senere udskæringer og grupper tager udgangspunkt i dette ene legeme. „Fortryd“ henter gruppen tilbage."
-    },
-    "guide": {
-      "section": "grouping"
-    }
-  },
-  {
-    "title": {
-      "en": "Thinner tube walls",
-      "de": "Dünnere Rohrwände",
-      "da": "Tyndere rørvægge"
-    },
-    "body": {
-      "en": "The wall of a Tube or Ring now goes down to 0.1 mm, for fine parts on a resin printer. A filament printer cannot print a wall that thin.",
-      "de": "Die Wand von Rohr und Ring geht jetzt bis 0,1 mm herunter, für feine Teile aus dem Harzdrucker. Ein Filamentdrucker kann so dünne Wände nicht drucken.",
-      "da": "Væggen i Rør og Ring kan nu gå ned til 0,1 mm, til fine dele på en resinprinter. En filamentprinter kan ikke printe så tynd en væg."
     }
   }
 ]
