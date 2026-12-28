@@ -84,6 +84,7 @@ import {
   MAX_T_CLIP_SEAT_WALL,
   T_CLIP_SEAT_THICKNESS,
   normalizeSkadisHookMarks,
+  normalizeSkadisHookCount,
   ratchetDirectionOf,
 } from "@/lib/shapeSettingLimits";
 import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
@@ -1191,6 +1192,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.skadisOpenEdges = edges.length > 0 ? edges.join(",") : undefined;
       // Hooks and pegs placed by hand on the back of a hook, bin or cup; a text that is no marks is left out.
       entry.skadisHookMarks = normalizeSkadisHookMarks(source.skadisHookMarks ?? fallbackEntry?.skadisHookMarks) ?? undefined;
+      // How many hooks side by side (Discussion #3172); 0 is one at every slot and is left out.
+      entry.skadisHookCount = normalizeSkadisHookCount(source.skadisHookCount ?? fallbackEntry?.skadisHookCount) || undefined;
       // The slot back's eight-sided slots (Discussion #2844); anything else is the round slot, which is left out.
       entry.skadisRailSlot = (source.skadisRailSlot ?? fallbackEntry?.skadisRailSlot) === "octagon" ? "octagon" : undefined;
       // The board's open pattern; anything else is the solid board, which is left out. Its rib held to the widths offered.

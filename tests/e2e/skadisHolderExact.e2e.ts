@@ -87,6 +87,9 @@ const boxes: Options[] = [
   { skadisSnapLock: true, width: 10, height: 20, holder: 5 },
   { skadisSnapLock: true, width: 90, holder: 21, skadisCornerRadius: 12, skadisLabel: true },
   { skadisSnapLock: true, width: 60, holder: 9, skadisWall: 1.2, skadisCornerRadius: 11, skadisNotchFront: true, skadisDividersX: 1 },
+  // Two hooks spread over four slots, and one in the middle of two (Discussion #3172).
+  { width: 130, height: 60, skadisHookCount: 2 },
+  { skadisSnapLock: true, width: 60, skadisHookCount: 1 },
 ];
 const cups: Options[] = [
   {},
@@ -104,6 +107,8 @@ const cups: Options[] = [
   { skadisSnapLock: true, width: 30, height: 40, holder: 5.8, skadisWall: 1.6, skadisNotchFront: true, skadisNotchWidth: 22 },
   { skadisSnapLock: true, width: 100, holder: 5, skadisWall: 1 },
   { skadisSnapLock: true, width: 100, height: 70, holder: 40, skadisHookMarks: "PH-/HPP", skadisRound: 0.6 },
+  { width: 100, skadisHookCount: 1 },
+  { skadisSnapLock: true, width: 100, height: 70, holder: 40, skadisHookCount: 2, skadisRound: 0.6 },
 ];
 
 describe("the Nordic Box and the Nordic Cup as exact bodies", () => {

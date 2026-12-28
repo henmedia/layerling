@@ -443,6 +443,7 @@ export const settingKinds = {
   skadisNotchRight: ["skadis"],
   skadisHookEveryRow: ["skadis"],
   skadisHookMarks: ["skadis"],
+  skadisHookCount: ["skadis"],
   skadisNotchWidth: ["skadis"],
   skadisNotchDepth: ["skadis"],
   skadisSlotChamfer: ["skadis"],
