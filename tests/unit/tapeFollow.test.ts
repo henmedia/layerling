@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { rebuildShapes } from "@/components/workplane/viewportShapeObjects";
+import { MeshBVH } from "three-mesh-bvh";
+import { createShapeObject, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
 import { followTapeEdges, tapeEdgesOfShape } from "@/components/workplane/viewportTape";
 import { tapeSegmentLengths, type TapeModel, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { PROFILE_BAR_TYPES, profileBarScaledPatch, profileBarStartFields, type ProfileBarType } from "@/lib/profileBar";
@@ -85,6 +86,17 @@ describe("a measurement goes with the corner it was put on when the body changes
     expect(lengths(there.model, [after])[0]).toBeCloseTo(18.6, 3);
     const back = follow(there.model, [after], [before]);
     expect(lengths(back.model, [before])[0]).toBeCloseTo(17.55, 3);
+  });
+
+  it("finds them again once picking has sorted the triangles of the drawn body", () => {
+    for (const type of PROFILE_BAR_TYPES) {
+      const before = bar(type, 32, 32);
+      // The drawn body and the edges looked up for the measurement share one geometry; the search tree reorders it in place.
+      createShapeObject(before, true).traverse((child) => {
+        if (child instanceof THREE.Mesh) new MeshBVH(child.geometry);
+      });
+      expect(matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape({ ...before, width: 36 })), type).not.toBeNull();
+    }
   });
 
   it.each([1.02, 1.3, 2, 0.6])("keeps reading the web of an I beam when only the width changes, times %s", (factor) => {
