@@ -241,6 +241,7 @@ import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchO
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
+import { pictureFrameStopsOffset } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameSplitKeepClear } from "@/lib/pictureFrame/frameSplitClear";
 import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceCount, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { connectorHoleRadius, connectorKindTakesSpots, snapFinMeasures, connectorPinGhost, connectorSpotsOnPlanes, connectorSpotsWithout, MAX_CONNECTOR_SPOTS, toggleConnectorSpot, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
@@ -13312,13 +13313,16 @@ export function LayerlingEditor({
       : null;
     const limitMs = throughChannel?.then((ready) => (ready && shrink && edges === "round" ? CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS
       : ready || (sideways && isCutCableTag(source)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : undefined));
-    // A square picture frame stops the kernel at its mitred corners for minutes; the mesh way below does it in seconds.
-    const frameLimitMs = source.kind === "pictureFrame" && !sideways && offersMeshFallback(source) ? Promise.resolve(CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS) : undefined;
+    // A square picture frame with a curved profile holds the kernel up at its mitred corners for minutes, for nothing.
+    const frameStops = source.kind === "pictureFrame" && pictureFrameStopsOffset(source.pictureFrame, sideways);
+    const frameLimitMs = frameStops ? Promise.resolve(CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS) : undefined;
     try {
       return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways, limitMs: limitMs ?? frameLimitMs }), false);
     } catch (error) {
       const cableTag = await throughChannel;
       const tooDense = error instanceof MeshTooDenseError;
+      // The short time is over: said as the refusal it would have come to.
+      if (frameStops && error instanceof Error && error.message.includes("Timed out waiting for the CAD worker")) error.message = "This body cannot be grown or shrunk by this distance. Choose a smaller distance.";
       const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker") || (cableTag !== null && ["memory fault and reset", "returned an empty body"].some((message) => error.message.includes(message))));
       if (!cannot && !tooDense) throw error;
       // A group with a cable tag in it that the kernel refuses has come out of the mesh way so far and still does; only where

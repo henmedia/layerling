@@ -390,12 +390,11 @@ export const CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS = 20_000;
  */
 export const CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS = 10_000;
 /**
- * How long the kernel may offset a picture frame that can be rolled over as a mesh instead (offersMeshFallback): the mitred
- * corners of a square frame stop it nearly always, after 57 to 128 s or never, while the mesh way takes 2 to 12 s. The few it
- * can do (a bead made smaller) took it 7.4 s on a busy fast PC. A rounded or oval frame has more triangles than the mesh
- * way takes, and keeps its time.
+ * How long the kernel may offset a picture frame it is known to fail on (pictureFrameStopsOffset): it worked on one for 20 s
+ * to two minutes before it refused, while the mesh way takes 2 to 12 s. The frames it can do took it 2.5 s at most, but for
+ * the bead.
  */
-export const CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS = 20_000;
+export const CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS = 10_000;
 
 /**
  * Whether an error of the CAD worker says that it could not build the body, by a refusal, no answer in time or a fault,

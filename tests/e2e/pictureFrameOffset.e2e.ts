@@ -7,7 +7,8 @@ import { cad, exact } from "./exactBodyChecks";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshOffsetPositions, offersMeshFallback } from "@/lib/meshOffset";
 import { clearPictureFrameCache, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
-import type { PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { pictureFrameStopsOffset, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { offsetSolid } from "@/lib/cadShell";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -16,8 +17,8 @@ function frame(pictureFrame: PictureFrameSettings): WorkplaneShape {
   return { ...makeShapeFromAsset(asset), id: "frame", ...pictureFrameNaturalSize(pictureFrame), pictureFrame, hole: false } as WorkplaneShape;
 }
 
-// The kernel worked on the mitred corners of a square frame for one to two minutes, on some without an end, before the mesh
-// way took over: it now gets 20 s there (GP34 leftover).
+// The kernel worked for up to two minutes on the mitred corners of a square frame with a curved profile, the one it starts with
+// among them, before it refused: it now gets 10 s there (GP34 leftover).
 describe("offsetting a picture frame", () => {
   let runtime: Awaited<ReturnType<typeof manifoldModule>>;
   beforeAll(async () => {
@@ -57,9 +58,25 @@ describe("offsetting a picture frame", () => {
     }
   }, 120_000);
 
-  it("gives the kernel its short time only where the mesh way is ready, and never for sides only", () => {
+  it("leaves the frames the kernel can do to it, and only gives up early on the others", () => {
+    for (const profile of ["cove", "ogee", "channel", "astragal"] as const) expect(pictureFrameStopsOffset({ profile }, false), profile).toBe(true);
+    for (const profile of ["flat", "bevel", "rising", "steps", "bead"] as const) expect(pictureFrameStopsOffset({ profile }, false), profile).toBe(false);
+    expect(pictureFrameStopsOffset({}, true)).toBe(true);
+    expect(pictureFrameStopsOffset({ profile: "astragal" }, true)).toBe(false);
+    for (const outline of ["rounded", "arch", "oval"] as const) expect(pictureFrameStopsOffset({ outline }, false), outline).toBe(false);
+    for (const profile of ["flat", "steps"] as const) {
+      const mark = cad.checkpoint();
+      try {
+        expect(cad.isValid(offsetSolid(cad, exact(frame({ profile })), 1, false, "round")), profile).toBe(true);
+      } finally {
+        cad.releaseSince(mark);
+      }
+    }
+  }, 120_000);
+
+  it("says a frame that ran out of its short time is refused, so the mesh way takes over", () => {
     const editor = readFileSync(join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    expect(editor).toContain('source.kind === "pictureFrame" && !sideways && offersMeshFallback(source) ? Promise.resolve(CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS) : undefined');
     expect(editor).toContain("limitMs: limitMs ?? frameLimitMs");
+    expect(editor).toContain('if (frameStops && error instanceof Error && error.message.includes("Timed out waiting for the CAD worker")) error.message = "This body cannot be grown');
   });
 });
