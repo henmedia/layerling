@@ -571,7 +571,7 @@ export type ExactExportBudget = {
   /** Memoizes openedPartDiffers per (group, part) within one export. */
   differsCache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>;
   /** How the cut group being built takes the stretch of what it holds (buildOpenableGroupScope); unset outside of one. */
-  stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean };
+  stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean; /** Some part or hole has a face that is not flat. */ round: boolean };
 };
 
 /**
@@ -1650,13 +1650,107 @@ function groupScalesWhole(group: WorkplaneShape, budget: ExactExportBudget): boo
 
 /** How far the volume of these parts may be from the drawn group's before the other way is tried. */
 const STRETCHED_VOLUME_TOLERANCE = 0.005;
+/** From this far on they are not what the group is drawn as, whatever its round faces lose to their triangles. */
+const WRONG_VOLUME_TOLERANCE = 0.05;
+const WRONG_BODY_REASON = `${MESH_NOT_EXACT_REASON}: the kernel cut or joined the group wrongly`;
+
+/**
+ * Whether a mesh closes round its volume: its faces, each as far as it is large and the way it looks, then come to nothing
+ * together. Not asked edge by edge, as the drawn mesh of a plate with a bore already has corners that lie on an edge.
+ */
+function meshHoldsItsVolume({ vertices, faces }: ReturnType<typeof meshForShape>, volume: number): boolean {
+  const open = [0, 0, 0];
+  const low = [Infinity, Infinity, Infinity];
+  const high = [-Infinity, -Infinity, -Infinity];
+  for (const [ai, bi, ci] of faces) {
+    const [a, b, c] = [vertices[ai], vertices[bi], vertices[ci]];
+    for (let axis = 0; axis < 3; axis += 1) {
+      const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
+      open[axis] += ((b[u] - a[u]) * (c[v] - a[v]) - (b[v] - a[v]) * (c[u] - a[u])) / 2;
+      low[axis] = Math.min(low[axis], a[axis], b[axis], c[axis]);
+      high[axis] = Math.max(high[axis], a[axis], b[axis], c[axis]);
+    }
+  }
+  const across = Math.hypot(high[0] - low[0], high[1] - low[1], high[2] - low[2]);
+  return Math.hypot(...open) * across / 3 < STRETCHED_VOLUME_TOLERANCE * volume;
+}
+
+/** Whether these bodies have flat faces only. */
+function allFlat(solids: readonly BrepSolid[]): boolean {
+  return solids.every((solid) => {
+    const body = kernelBodyOf(solid);
+    if (!body) return false;
+    const { kernel, id } = body;
+    let faces: ShapeHandle[] = [];
+    try {
+      faces = kernel.getSubShapes(id, "face");
+      return faces.every((face) => kernel.surfaceType(face) === "plane");
+    } catch (error) {
+      throwIfKernelBroken(error);
+      return false;
+    } finally {
+      if (occtKernel() === kernel) releaseKernelHandles(kernel, faces);
+    }
+  });
+}
+
+/** How long the drawn mesh of a group is looked at for its faces, before a flat one is built straight from its triangles. */
+const GROUP_MESH_BUDGET_MS = 8_000;
+
+/** The drawn mesh of a group with flat faces only, built from its triangles: more faces than need be, but it closes where the search for faces does not. */
+function groupFromItsTriangles(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+  const mesh = meshForShape(shape);
+  const failed = { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
+  if (mesh.faces.length > EXACT_EXPORT_TRIANGLE_LIMIT / 10) return failed;
+  return buildPlacedBody(brep, {}, (kernel) => {
+    const solid = plasterPieceSolid(kernel, Float64Array.from(mesh.vertices.flat()), Uint32Array.from(mesh.faces.flat()));
+    if (solid === null) throw new Error(failed.skip);
+    return solid;
+  });
+}
+
+/**
+ * A group shown as one body from the mesh it is drawn with, made exact; null where that fails or holds another volume.
+ * `flat`: it has flat faces only. `whole`: it is one entry of the file, also where it lies in pieces, as a wall cut in two is.
+ */
+function groupFromItsMesh(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget, drawn: number, flat: boolean, whole: boolean): ScopePart[] | null {
+  const isRight = (outcome: BuildOutcome): outcome is Extract<BuildOutcome, { solid: BrepSolid }> => {
+    if ("skip" in outcome) return false;
+    const volume = volumeAlone(outcome.solid);
+    if (volume !== null && Math.abs(volume / drawn - 1) <= STRETCHED_VOLUME_TOLERANCE && isSound(outcome.solid)) return true;
+    deleteSolid(outcome.solid);
+    return false;
+  };
+  let built = buildMeshMadeExact(brep, shape, flat ? { ...budget, until: Math.min(budget.until, performance.now() + GROUP_MESH_BUDGET_MS) } : budget);
+  if (!isRight(built)) {
+    if (!flat) return null;
+    built = groupFromItsTriangles(brep, shape);
+    if (!isRight(built)) return null;
+  }
+  const part = { name: shape.name, kind: shape.kind, color: shape.color };
+  const solids = whole ? [] : brep.getSolids(built.solid);
+  // Cloned, as the solids belong to the compound: each body that stands apart is one of its own, as when it is opened.
+  const own = solids.length > 1 ? solids.map((solid) => orThrowBroken(brep.clone(solid))) : [];
+  if (own.length > 1 && own.every((piece) => piece.ok)) {
+    deleteSolid(built.solid);
+    return own.map((piece) => {
+      const solid = (piece as { value: unknown }).value as BrepSolid;
+      return { ...part, solid, box: builtAabb(solid, shape) };
+    });
+  }
+  for (const piece of own) if (piece.ok) deleteSolid(piece.value as BrepSolid);
+  return [{ ...part, solid: built.solid, box: builtAabb(built.solid, shape) }];
+}
 
 /**
  * The parts of a plain group as exact bodies. A cut group whose parts were stretched one by one is checked against its
  * drawn body: now and then the kernel cuts such free-form bodies wrongly, and then the group is built at its own size
  * and stretched as a whole. That is taken only where it mends the volume: it makes every face a free-form one.
  * So is one whose holes have too many faces to be measured as they are cut: all at once the kernel now and then took a
- * third of a wall with a ragged break along (Discussion #3107), and then they are cut one after another.
+ * third of a wall with a ragged break along (Discussion #3107), and then they are cut one after another. A wall broken a
+ * second time had 68 such holes: that took a minute, gave up on the way, and 1 mm³ of 6290 went into the file without a
+ * word. So a group with flat faces only is first made from its drawn mesh, which has the same faces and takes seconds. A
+ * group no way brings near its drawing is left out and named.
  */
 async function buildOpenableGroupScope(
   brep: Brep,
@@ -1668,10 +1762,10 @@ async function buildOpenableGroupScope(
   if (budget.stretching || !shape.importedMesh) return buildGroupScopeOnce(brep, shape, skipped, budget, join);
   const build = async (whole: boolean, oneByOne = false) => {
     const left: SkippedShape[] = [];
-    budget.stretching = { whole, parts: 0, oneByOne, unmeasured: false };
+    budget.stretching = { whole, parts: 0, oneByOne, unmeasured: false, round: false };
     try {
       const parts = await buildGroupScopeOnce(brep, shape, left, budget, join);
-      return { parts, left, stretched: budget.stretching.parts > 0, unmeasured: budget.stretching.unmeasured };
+      return { parts, left, stretched: budget.stretching.parts > 0, unmeasured: budget.stretching.unmeasured, round: budget.stretching.round };
     } finally {
       budget.stretching = undefined;
     }
@@ -1679,14 +1773,45 @@ async function buildOpenableGroupScope(
   const started = performance.now();
   let best = await build(false);
   const took = performance.now() - started;
+  const doubtful = best.stretched || best.unmeasured;
+  // Bodies the kernel takes seconds to measure are asked only where the way they were made is a frail one.
+  if (!doubtful && best.parts.some((part) => volumeTakesLong(part.solid))) {
+    skipped.push(...best.left);
+    return best.parts;
+  }
+  const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
+  const volumeOf = ({ parts }: { parts: ScopePart[] }) => parts.reduce((total, part) => {
+    return total + (volumeAlone(part.solid) ?? NaN);
+  }, 0);
+  const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
+  // One body in one colour; the parts of a bundle inside stay bodies of their own.
+  const isOneBody = Boolean(join) && !join?.byColor && !best.parts.some((part) => part.fromBundle);
+  // What is left out is named already and is missing in the volume. Bodies that stay apart may overlap and count twice:
+  // of them only too little tells. A drawing with a face missing has no volume to go by, and a body that cannot be
+  // measured is not known to be wrong.
+  const isWrong = (built: typeof best, volume: number) => drawn > 0 && Number.isFinite(volume) && built.left.length === 0
+    && (isOneBody ? off(volume) > WRONG_VOLUME_TOLERANCE : volume < (1 - WRONG_VOLUME_TOLERANCE) * drawn)
+    && meshHoldsItsVolume(meshForShape(shape), drawn);
+  const letGoOf = (parts: ScopePart[]) => parts.forEach((part) => deleteSolid(part.solid));
+  let first = volumeOf(best);
+  let meshTried = false;
+  const suspect = drawn > 0 && isOneBody && best.left.length === 0 && (doubtful
+    ? off(first) > STRETCHED_VOLUME_TOLERANCE || !best.parts.every((part) => isSound(part.solid))
+    : isWrong(best, first));
+  // Asked of what went into the cut: what a failed one leaves of a round body may well be flat.
+  const flat = suspect && !best.round;
+  const fromMesh = () => {
+    meshTried = true;
+    const parts = groupFromItsMesh(brep, shape, budget, drawn, flat, best.parts.length === 1);
+    if (parts) letGoOf(best.parts);
+    return parts;
+  };
+  if (flat) {
+    const parts = fromMesh();
+    if (parts) return parts;
+  }
   // The second way takes about as long again; what else is in the design needs its time too.
-  if ((best.stretched || best.unmeasured) && budget.until - performance.now() > 2 * took + 2000) {
-    const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
-    const volumeOf = ({ parts }: { parts: ScopePart[] }) => parts.reduce((total, part) => {
-      return total + (volumeAlone(part.solid) ?? NaN);
-    }, 0);
-    const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
-    const first = volumeOf(best);
+  if (doubtful && budget.until - performance.now() > 2 * took + 2000) {
     if (drawn > 0 && off(first) > STRETCHED_VOLUME_TOLERANCE) {
       try {
         const whole = await build(best.stretched, !best.stretched);
@@ -1697,12 +1822,22 @@ async function buildOpenableGroupScope(
         const mended = whole.parts.length > 0 && Number.isFinite(second) && second > 0 && (incomplete
           ? Math.abs(second - first) > STRETCHED_VOLUME_TOLERANCE / 2 * drawn
           : off(first) - off(second) > STRETCHED_VOLUME_TOLERANCE / 2);
-        (mended ? best : whole).parts.forEach((part) => deleteSolid(part.solid));
-        if (mended) best = whole;
+        letGoOf((mended ? best : whole).parts);
+        if (mended) {
+          best = whole;
+          first = second;
+        }
       } catch (error) {
         throwIfKernelBroken(error);
       }
     }
+  }
+  if (isWrong(best, first)) {
+    const parts = isOneBody && !meshTried ? fromMesh() : null;
+    if (parts) return parts;
+    letGoOf(best.parts);
+    skipped.push(describe(shape, WRONG_BODY_REASON));
+    return [];
   }
   skipped.push(...best.left);
   return best.parts;
@@ -1912,6 +2047,8 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       ...(!stretched && isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}),
     });
   }
+
+  if (budget.stretching && !budget.stretching.round) budget.stretching.round = !allFlat([...parts, ...holes].map(({ solid }) => solid));
 
   // The number of a bundle, and of a tube's bore, counts in this scope only.
   const partOverlaps = parts.map((part) => ({

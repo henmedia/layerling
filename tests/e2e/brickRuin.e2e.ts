@@ -127,7 +127,13 @@ it.each([[0, 0, 1], [33, 0, 1], [0, 1, 1], [33, 1, 1], [33, 0.3, 1], [33, 0.3, 2
   const second = await ruinResult(again, cover(-30, 14, 34), normalizeRuinSettings({ seed: 5, rough }));
   const twice = await ruinedHouse(again, second, 200_000);
   expect(bricksOf(twice).length).toBeLessThan(bricksOf(ruin).length);
-  expect((await exportShapesToStep([twice])).skipped).toEqual([]);
+  // The file has that one whole as well: with a ragged break the wall came out as 1 mm³ of 6290, after two minutes.
+  const last = await exportShapesToStep([twice]);
+  expect({ exportedCount: last.exportedCount, skipped: last.skipped }).toEqual({ exportedCount: bricksOf(twice).length + 1, skipped: [] });
+  const readAgain = cad.importStep(await last.blob.text());
+  expect(cad.isValid(readAgain)).toBe(true);
+  const standing = bricksOf(twice).reduce((sum, brick) => sum + soupVolume(surfaceTextureInput(brick)), 0);
+  expect(Math.abs(cad.getVolume(readAgain) / (soupVolume(second.body!) + standing) - 1)).toBeLessThan(1e-3);
 }, 120_000);
 
 it("keeps paint on a wall broken under loose bricks", async () => {
