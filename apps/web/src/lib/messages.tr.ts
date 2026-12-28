@@ -6225,7 +6225,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.bricks": "Tuğlalar",
   "inspector.surfaceSpacingBricks": "Tuğla uzunluğu",
   "inspector.surfaceScaleNone": "Elle ayarlandı",
-  "inspector.surfaceScaleHint": "Ölçüleri, aynı ölçekteki pencere ve kapılara uyması için aslının bu ölçekteki boyutlarına ayarlar. Aşağıda yine değiştirebilirsin. Derzler ve derinlikler, baskıda görünmeleri için en az 0,2 mm olur.",
+  "inspector.surfaceScaleHint": "Ölçüleri, aynı ölçekteki pencere ve kapılara uyması için aslının bu ölçekteki boyutlarına ayarlar. Aşağıda yine değiştirebilirsiniz. Derzler ve derinlikler, baskıda görünmeleri için en az 0,2 mm olur.",
   "inspector.surfaceBrickHeight": "Sıra yüksekliği",
   "inspector.surfaceBrickJoint": "Derz genişliği",
   "inspector.surfaceBrickBond": "Örgü",
