@@ -8,6 +8,7 @@ import { cadModifierProfileForShape, cadProfileExpectation } from "@/lib/cadProf
 import { cadProfileSolidMismatch, profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { cadTransformRequiresGeneralTransform } from "@/lib/cadModifierRuntime";
 import { meshForShape } from "@/lib/editorMeshCore";
+import { newProfileBarFill } from "@/lib/profileBarFill";
 import { PROFILE_BAR_TYPES, profileBarInsertPatch, profileBarSlottedPatch, profileBarStartFields, profileBarStartSize, type ProfileBarType } from "@/lib/profileBar";
 
 /*
@@ -122,6 +123,17 @@ describe("the profile bar as an exact body", () => {
       const seated = cad.translate(body(insert).solid, 0, profile.height - insert.height, 0);
       expect(cad.distanceBetween(slotted, seated), `${size} ${double}`).toBeCloseTo(clearance, 3);
       expect(Math.abs(cad.getVolume(cad.cut(slotted, seated)) - cad.getVolume(slotted))).toBeLessThan(1e-3);
+      expect(cad.getBoundingBox(seated).ymax).toBeCloseTo(cad.getBoundingBox(slotted).ymax, 4);
+    }
+  });
+
+  it("has a solid filler that keeps its play to the slot on every side", () => {
+    for (const [size, double] of [[20, false], [30, false], [40, false], [20, true]] as const) {
+      const profile = bar("slotted", profileBarSlottedPatch(size, double));
+      const slotted = body(profile).solid;
+      const filler = { ...newProfileBarFill(profile, 0.2, "Filler")!, x: 0, z: 0 };
+      const seated = cad.translate(body(filler).solid, 0, profile.height - filler.height, 0);
+      expect(cad.distanceBetween(slotted, seated), `${size} ${double}`).toBeCloseTo(0.2, 3);
       expect(cad.getBoundingBox(seated).ymax).toBeCloseTo(cad.getBoundingBox(slotted).ymax, 4);
     }
   });

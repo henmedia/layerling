@@ -559,6 +559,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}で35 mmのDINレールを高さ7.5 mmまたは15 mmから選べます。2つのフランジを下にして置かれ、{{ui:prop.profileBarHat}}は盛り上がった部分の外側の幅です。クリップがはまるように{{ui:prop.profileBarFlange}}は元の寸法に近いままにし、荷重がかかる場合は{{ui:prop.profileBarWeb}}を大きくしてください。樹脂は鋼より曲がりやすいためです。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}で20、30、40 mmを選べ、各面に溝が付きます。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}、{{ui:prop.profileBarBore}}は変更できます。溝の寸法はメーカーごとに違うので、先に使うナットを測ってください。20 × 40 mmでは、長い面に溝が2本ずつ、短い面に1本ずつ付きます。
 - {{ui:profileBar.insert}}：{{ui:profileBar.slotted}}の溝に端から差し込み、外面とそろえて溝をふさぎます。{{ui:prop.profileBarSize}}で合わせる形材を選び、{{ui:prop.snapFitClearance}}が各側のすき間です。広い面を下にして置かれるので、サポートなしで印刷できます。ほかの溝には、幅、高さ、2つの厚さを変えて合わせてください。
+- {{ui:profileBar.slotted}}の設定にある{{ui:prop.profileBarFill}}は、溝を底まで埋める中実の棒を横に置きます。フレームの大きさと長さに従い、{{ui:prop.profileBarFillPlay}}は各側のすき間です。端から差し込み、サポートなしで印刷できます。フレームを削除しても溝埋めは残るので、単独で印刷できます。ほかの溝にはコピーして使います。
 - バーを別のパーツの中で滑らせるには、バーをコピーし、コピーを穴に変えて、そのパーツとグループ化します。{{ui:prop.profileBarClearance}}は穴の断面を各側に広げます。長さは変わらないので、穴の両端をパーツから少しはみ出させてください。
 
 どの断面も正確なボディです。エッジを丸めたり面取りしたりでき、STEP書き出しでもそのまま書き出されます。

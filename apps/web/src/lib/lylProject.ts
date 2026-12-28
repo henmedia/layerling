@@ -3170,6 +3170,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // A profile bar (lib/profileBar): its measures are brought within what the section takes when it is built; only nonsense is refused.
     if (definition.profileBarType !== undefined && definition.profileBarType !== null && typeof definition.profileBarType !== "string") throw new Error(`${label}.profileBarType must be a name`);
     if (definition.profileBarDouble !== undefined && definition.profileBarDouble !== null && typeof definition.profileBarDouble !== "boolean") throw new Error(`${label}.profileBarDouble must be true or false`);
+    if (definition.profileBarFill !== undefined && definition.profileBarFill !== null) {
+      // The fill of a slotted bar (lib/profileBarFill): the bar's section and the play; the measures are brought within limits when it is built.
+      const fill = objectRecord(definition.profileBarFill, `${label}.profileBarFill`);
+      if (fill.of !== undefined && (typeof fill.of !== "string" || !fill.of)) throw new Error(`${label}.profileBarFill.of must be the bar's id`);
+      const play = finiteNumber(fill.play, `${label}.profileBarFill.play`);
+      if (play < 0 || play > 5) throw new Error(`${label}.profileBarFill.play is outside the supported range`);
+      const bar = objectRecord(fill.bar, `${label}.profileBarFill.bar`);
+      for (const key of ["width", "height", "web", "flange", "slot"] as const) {
+        if (finiteNumber(bar[key], `${label}.profileBarFill.bar.${key}`) <= 0) throw new Error(`${label}.profileBarFill.bar.${key} must be above 0`);
+      }
+      if (bar.double !== undefined && typeof bar.double !== "boolean") throw new Error(`${label}.profileBarFill.bar.double must be true or false`);
+      if (definition.profileBarType !== "insert") throw new Error(`${label}.profileBarFill needs profileBarType insert`);
+    }
     for (const key of ["profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
     }

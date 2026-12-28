@@ -17,7 +17,7 @@ import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { isUChannel, selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
+import { hasFollowers, selectionHoldsFollowingPart } from "@/lib/followingParts";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -286,8 +286,8 @@ function scaledKeepingZones(
   // A U channel's lid scaled without its channel keeps its size, and is never made a mesh of, which would take it from
   // its channel for good (#2977). Scaled with the channel it is a body like the others.
   const sceneById = new Map(scene.map((shape) => [shape.id, shape]));
-  const channelIds = shapes.filter(isUChannel).map((shape) => shape.id);
-  const keepsSize = (shape: WorkplaneShape) => selectionHoldsFollowingLid(sceneById, [shape.id, ...channelIds], true);
+  const channelIds = shapes.filter(hasFollowers).map((shape) => shape.id);
+  const keepsSize = (shape: WorkplaneShape) => selectionHoldsFollowingPart(sceneById, [shape.id, ...channelIds], true);
   const canCut = (shape: WorkplaneShape) => canKeepSizeScale(shape) && !keepsSize(shape);
   // 100 % changes nothing: no body is to become a mesh for it (the window does not offer it, the MCP tool may).
   if (shapes.every(isKeepShapeZone) || !scene.some(isKeepShapeZone) || Math.abs(factor - 1) < 1e-12) {

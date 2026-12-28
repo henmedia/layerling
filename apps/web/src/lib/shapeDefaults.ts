@@ -98,6 +98,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
 export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCustomizationMap = {}, printerPlay: number | null = null): ShapeCustomization | null {
   const asset = shapeDefaultsAsset(shape.kind, shape.vesaSpacing);
   if (!asset) return null;
+  // The fill of a slotted bar belongs to that bar's slot (Discussion #3039): a new bar cannot start as one.
+  if (shape.profileBarFill) return null;
   // A text's own curve (Discussion #1853) belongs to that one text: new ones start straight, at the size of a new text.
   const onPath = Boolean(shape.textPath);
   if (onPath) shape = { ...shape, textPath: undefined, textCurved: undefined, textRadius: undefined, textSize: undefined, textInward: undefined, textFlipped: undefined, textLetterWidth: undefined };

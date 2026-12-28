@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { extrudeOutlineGeometry, type OutlinePoint } from "@/lib/outlineExtrusion";
-import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
+import type { ProfileBarFill, ShapeCustomization, WorkplaneShape } from "@/types/layerling";
 
 /**
  * The profile bar (Discussion #3039): a straight bar with the section of a rolled or extruded profile - an I or H beam,
@@ -79,7 +79,7 @@ const CORE_SHARE = 0.2;
 const LIP_SHARE = 0.6;
 const MIN_BORE_WALL = 0.8;
 
-export type ProfileBarFields = Pick<WorkplaneShape, "profileBarType" | "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarDouble" | "profileBarClearance">;
+export type ProfileBarFields = Pick<WorkplaneShape, "profileBarType" | "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarDouble" | "profileBarClearance" | "profileBarFill">;
 export type ProfileBarSection = ProfileBarFields & { width: number; height: number; hole?: boolean };
 
 /** A piece of the outline in the front view: a corner, or an arc of a circle. */
@@ -310,12 +310,8 @@ function rectangle(left: number, right: number, bottom: number, top: number, r =
   return [{ x: left, z: bottom, r }, { x: right, z: bottom, r }, { x: right, z: top, r }, { x: left, z: top, r }];
 }
 
-/**
- * The slotted section's corners about its middle and those of the cavity between its two cells, or null where the clearance
- * leaves its slots no room. Where the cells meet, their slots facing each other are the cavity, without the lips.
- */
-function slottedCorners(layout: ProfileBarLayout): { outline: Corner[]; cavity: Corner[] | null } | null {
-  const c = layout.clearance;
+/** The slots of a slotted section whose sides all moved out by `c`: half their opening, and the corners of the ones above and beside, or null where they have no room. */
+function slotSides(layout: Pick<ProfileBarLayout, "width" | "height" | "double" | "web" | "flange" | "slot">, c: number) {
   const cell = layout.double ? layout.height / 2 : layout.height;
   const { cx, cz, kx, kz, e, g, length } = slottedFrame(layout.width, cell);
   const halfX = layout.width / 2;
@@ -329,6 +325,18 @@ function slottedCorners(layout: ProfileBarLayout): { outline: Corner[]; cavity: 
   for (const chamber of [top, side]) {
     if (chamber.wall - a < 1e-3 || chamber.lip - chamber.turn < 1e-3 || chamber.turn - chamber.floor < 1e-3 || chamber.foot < 1e-3 || chamber.wall - chamber.foot < 1e-3) return null;
   }
+  return { a, halfX, halfZ, top, side };
+}
+
+/**
+ * The slotted section's corners about its middle and those of the cavity between its two cells, or null where the clearance
+ * leaves its slots no room. Where the cells meet, their slots facing each other are the cavity, without the lips.
+ */
+function slottedCorners(layout: ProfileBarLayout): { outline: Corner[]; cavity: Corner[] | null } | null {
+  const c = layout.clearance;
+  const slots = slotSides(layout, c);
+  if (!slots) return null;
+  const { a, halfX, halfZ, top, side } = slots;
   const x = halfX + c;
   const z = halfZ + c;
   const r = layout.radius > 0 ? layout.radius + c : 0;
@@ -355,6 +363,54 @@ function slottedCorners(layout: ProfileBarLayout): { outline: Corner[]; cavity: 
   };
 }
 
+/** The largest gap a fill keeps to its slot, on every side. */
+export const MAX_PROFILE_BAR_FILL_PLAY = 0.5;
+/** What the lips must reach over a fill to hold it, and the thinnest neck it may have. */
+const MIN_FILL_GRIP = 0.3;
+
+/** The upper slot of the bar a fill was made for, less `play` on every side, or null for a slot that takes none. */
+function fillSection(bar: ProfileBarFill["bar"], play: number) {
+  const layout = profileBarLayout({ profileBarType: "slotted", width: bar.width, height: bar.height, profileBarDouble: bar.double, profileBarWeb: bar.web, profileBarFlange: bar.flange, profileBarSlot: bar.slot });
+  const slots = slotSides(layout, play);
+  if (!slots || slots.a * 2 < MIN_PROFILE_BAR_WALL || slots.top.wall - slots.a < MIN_FILL_GRIP) return null;
+  return { neck: slots.a, outside: slots.halfZ, ...slots.top };
+}
+
+/** The most play a fill of this bar's slot can have, or null where the slot takes none at all. */
+export function maxProfileBarFillPlay(bar: ProfileBarFill["bar"]): number | null {
+  for (let step = Math.round(MAX_PROFILE_BAR_FILL_PLAY / 0.05); step >= 0; step -= 1) if (fillSection(bar, step * 0.05)) return tidy(step * 0.05);
+  return null;
+}
+
+/** The section of a slotted bar as built, which a fill keeps. */
+export function profileBarFillBar(shape: ProfileBarSection): ProfileBarFill["bar"] {
+  const { width, height, double, web, flange, slot } = profileBarLayout({ ...shape, hole: false });
+  return { width, height, ...(double ? { double } : {}), web, flange, slot };
+}
+
+/** The width and height a fill has: it lies on its narrow side, whose slants rise at 45 degrees, so it prints without supports. */
+export function profileBarFillSize(fill: ProfileBarFill): { width: number; height: number } | null {
+  const section = fillSection(fill.bar, fill.play);
+  return section && { width: tidy(2 * section.wall), height: tidy(section.outside - section.floor) };
+}
+
+/**
+ * The fill's corners, stretched with its box: the slot of its bar less its play, from the floor to flush with the bar's
+ * outside. As a hole it grows back by its clearance and reaches that much over the outside.
+ */
+function fillCorners(shape: ProfileBarSection, fill: ProfileBarFill, clearance: number): Corner[] | null {
+  const solid = fillSection(fill.bar, fill.play);
+  const section = clearance > 0 ? fillSection(fill.bar, fill.play - clearance) : solid;
+  if (!solid || !section) return null;
+  const scaleX = shape.width / (2 * solid.wall);
+  const scaleZ = shape.height / (solid.outside - solid.floor);
+  const right: Corner[] = [
+    { x: section.foot, z: section.floor }, { x: section.wall, z: section.turn }, { x: section.wall, z: section.lip },
+    { x: section.neck, z: section.lip }, { x: section.neck, z: section.outside + clearance },
+  ].map(({ x, z }) => ({ x: x * scaleX, z: (z - solid.floor) * scaleZ }));
+  return [...right, ...right.map(({ x, z }) => ({ x: -x, z })).reverse()];
+}
+
 export type ProfileBarOutline = {
   outline: ProfileBarPiece[];
   /** The bores through a slotted profile, one in each cell. */
@@ -379,6 +435,10 @@ export function profileBarOutline(shape: ProfileBarSection): ProfileBarOutline {
     if (shape.hole) return { outline, bores: [], cavity: null };
     const centers = layout.double ? [layout.height / 4, (layout.height * 3) / 4] : [middle];
     return { outline, bores: layout.bore > 0 ? centers.map((z) => ({ x: 0, z, r: layout.bore / 2 })) : [], cavity: corners?.cavity ? raised(corners.cavity) : null };
+  }
+  if (layout.type === "insert" && shape.profileBarFill) {
+    const corners = fillCorners({ ...shape, width: layout.width, height: layout.height }, shape.profileBarFill, c);
+    return { outline: piecesFromCorners(corners ?? rectangle(left, right, bottom, top)), bores: [], cavity: null };
   }
   const web = layout.web + 2 * c;
   const flange = layout.flange + 2 * c;
@@ -601,6 +661,8 @@ export function profileBarDefaultsForType(saved: ShapeCustomization | undefined,
  * the bar has no room for does: cut short, up to a quarter of the drawn bar was missing.
  */
 export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBarSection): boolean {
+  // A fill is drawn stretched with its box, as a hole with its clearance too.
+  if (shape.profileBarFill || next.profileBarFill) return JSON.stringify(shape.profileBarFill) === JSON.stringify(next.profileBarFill);
   const scaleX = next.width / shape.width;
   const scaleY = next.height / shape.height;
   const nearX = 1e-3 * Math.max(1, next.width);
@@ -637,6 +699,7 @@ export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBar
 
 /** The measures of a bar that is stretched: its walls grow with the side they lie across, so it stays the section it is drawn as. */
 export function profileBarScaledPatch(shape: ProfileBarSection, scaleX: number, scaleY: number): Partial<WorkplaneShape> {
+  if (shape.profileBarFill) return {};
   const layout = profileBarLayout(shape);
   const even = Math.sqrt(Math.max(1e-6, scaleX * scaleY));
   if (layout.type === "slotted") {
