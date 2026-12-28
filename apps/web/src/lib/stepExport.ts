@@ -1617,8 +1617,15 @@ async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepS
   const stretchedBody = async (): Promise<BuildOutcome | null> => {
     if (!origin) return null;
     const own = await buildSourcedBody(brep, origin.part, classifyStepSource(origin.part, true), budget);
+    const noted = budget.stretching?.round.length ?? 0;
+    // At its own size, where its mesh is that of the same body, and an even face still is one.
+    if (own && !("skip" in own)) noteRoundPart(budget, origin.part, own.solid);
+    stretchRoundParts(budget, noted, origin.stretch);
     const solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
-    if (solid && budget.stretching) budget.stretching.parts += 1;
+    if (budget.stretching) {
+      if (solid) budget.stretching.parts += 1;
+      else budget.stretching.round.length = noted;
+    }
     return solid && { solid, ...(own && "missing" in own && own.missing ? { missing: own.missing } : {}) };
   };
   const differs = origin !== undefined && openedPartDiffers(origin.tube ?? origin, budget.differsCache);
@@ -1683,14 +1690,34 @@ function meshHoldsItsVolume({ vertices, faces }: ReturnType<typeof meshForShape>
   return Math.hypot(...open) * across / 3 < STRETCHED_VOLUME_TOLERANCE * volume;
 }
 
+/** Whether a body as it is made, before any cut, is measured in a blink: few faces, none of them a free-form one. */
+function isQuickToMeasure(solid: BrepSolid): boolean {
+  if (!volumeTakesLong(solid)) return true;
+  const body = kernelBodyOf(solid);
+  if (!body) return false;
+  const { kernel, id } = body;
+  let faces: ShapeHandle[] = [];
+  try {
+    faces = kernel.getSubShapes(id, "face");
+    return faces.length <= 40 && !faces.some((face) => /bspline|bezier|offset|other/i.test(kernel.surfaceType(face)));
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  } finally {
+    if (occtKernel() === kernel) releaseKernelHandles(kernel, faces);
+  }
+}
+
+/** What the drawn mesh of a part is taken to be off by where the part is not measured: a thread is by a twentieth. */
+const UNMEASURED_SHARE = 0.1;
+
 /** Notes a part or hole of the cut group being built that has a face which is not flat. */
 function noteRoundPart(budget: ExactExportBudget, shape: WorkplaneShape, solid: BrepSolid) {
   if (!budget.stretching || allFlat([solid])) return;
   const reach = Math.hypot(shapeWidth(shape), shapeDepth(shape), shape.height) / 2;
-  const volume = volumeTakesLong(solid) ? null : volumeAlone(solid);
   const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
-  // One that cannot be compared may be off by all of it.
-  budget.stretching.round.push(volume && drawn > 0 ? { share: Math.abs(drawn / volume - 1), volume, reach } : { share: Infinity, volume: Infinity, reach });
+  const volume = isQuickToMeasure(solid) ? volumeAlone(solid) : null;
+  budget.stretching.round.push(volume && drawn > 0 ? { share: Math.abs(drawn / volume - 1), volume, reach } : { share: UNMEASURED_SHARE, volume: drawn, reach });
 }
 
 /** The round parts noted since `from`, taken to the size their group is drawn in. */
@@ -1835,9 +1862,9 @@ async function buildOpenableGroupScope(
   // What is left out is named already and is missing in the volume. Bodies that stay apart may overlap and count twice:
   // of them only too little tells. A drawing with a face missing has no volume to go by, and a body that cannot be
   // measured is not known to be wrong.
-  const mayMiss = WRONG_VOLUME_TOLERANCE * drawn + roundPartsAllowance(best.round, meshForShape(shape), drawn);
+  const mayMiss = (built: typeof best) => WRONG_VOLUME_TOLERANCE * drawn + roundPartsAllowance(built.round, meshForShape(shape), drawn);
   const isWrong = (built: typeof best, volume: number) => drawn > 0 && Number.isFinite(volume) && built.left.length === 0
-    && (isOneBody(built) ? Math.abs(volume - drawn) > mayMiss : volume < drawn - mayMiss)
+    && (isOneBody(built) ? Math.abs(volume - drawn) > mayMiss(built) : volume < drawn - mayMiss(built))
     && meshHoldsItsVolume(meshForShape(shape), drawn);
   const letGoOf = (parts: ScopePart[]) => parts.forEach((part) => deleteSolid(part.solid));
   let first = volumeOf(best);
@@ -1920,6 +1947,7 @@ async function buildGroupScopeOnce(
       skipped.push(...localSkipped);
       return transformed;
     }
+    if (budget.stretching) budget.stretching.round.length = noted;
     if (occtKernel()) {
       const cached = budget.importedStepCache ? new Set(budget.importedStepCache.values()) : null;
       for (const part of transformed) if (!cached?.has(part.solid)) deleteSolid(part.solid);
@@ -1967,6 +1995,7 @@ async function collectStretchedGroupHoles(
     skipped.push(...localSkipped);
     return transformed;
   }
+  if (budget.stretching) budget.stretching.round.length = noted;
   if (occtKernel()) {
     const cached = budget.importedStepCache ? new Set(budget.importedStepCache.values()) : null;
     for (const hole of transformed) if (!cached?.has(hole.solid)) deleteSolid(hole.solid);
@@ -2019,7 +2048,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       continue;
     }
     skipped.push(...describeMissing(shape, built));
-    noteRoundPart(budget, shape, built.solid);
+    if (!stretched) noteRoundPart(budget, shape, built.solid);
     if (sourced) {
       holes.push({ box: builtAabb(built.solid, shape), solid: built.solid, ...(!stretched && isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}) });
       continue;
@@ -2086,7 +2115,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       continue;
     }
     skipped.push(...describeMissing(shape, built));
-    noteRoundPart(budget, shape, built.solid);
+    if (!stretched) noteRoundPart(budget, shape, built.solid);
     parts.push({
       solid: built.solid,
       box: builtAabb(built.solid, shape),

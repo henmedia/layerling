@@ -83,12 +83,12 @@ async function exportedVolume(shapes: WorkplaneShape[]) {
 }
 
 /** The kernel hands back a crumb for every cut, valid and without a word. */
-async function withCrumbs<T>(run: () => Promise<T>): Promise<T> {
+async function withCrumbs<T>(run: () => Promise<T>, size: [number, number, number] = [1, 1, 1]): Promise<T> {
   const { loadBrepWithOcct } = await import("@/lib/brepKernel");
   const kernel = await loadBrepWithOcct() as unknown as Record<"cut" | "cutAll", unknown>;
   const { cut, cutAll } = kernel;
   mesh.cutFails = true;
-  const crumb = () => brep.clone(brep.box(1, 1, 1));
+  const crumb = () => brep.clone(brep.box(...size));
   Object.assign(kernel, { cut: crumb, cutAll: crumb });
   try {
     return await run();
@@ -152,6 +152,26 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     const group = await grouped(parts);
     mesh.fails = true;
     const { skipped } = await withCrumbs(() => exportShapesToStep([group, shape({ id: "other", name: "Other", x: 200 })]));
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+  }, 60_000);
+
+  it.each<[string, Partial<WorkplaneShape>]>([
+    ["an ellipse", { kind: "ellipse", width: 16, depth: 10, sides: 96 }],
+    ["a heart", { kind: "heart", width: 16, depth: 16 }],
+  ])("finds half a block missing where the hole is %s", async (_what, hole) => {
+    const group = await grouped([shape({ id: "block", width: 40, depth: 40, height: 10 }), shape({ id: "hole", name: "Hole", hole: true, size: 16, height: 20, elevation: -5, ...hole })]);
+    mesh.fails = true;
+    const { skipped } = await withCrumbs(() => exportShapesToStep([group, shape({ id: "other", name: "Other", x: 200 })]), [40, 18, 10]);
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+  }, 60_000);
+
+  it("finds a third of a tube missing in a group stretched one way", async () => {
+    const group = await grouped([shape({ id: "tube", kind: "tube", size: 24, width: 24, depth: 24, height: 20, bevel: 4, sides: 96 }), shape({ id: "notch", name: "Notch", hole: true, x: 10, width: 6, depth: 6, height: 30, elevation: -5 })]);
+    const wide = { ...group, width: group.width! * 2.5, size: group.width! * 2.5 };
+    const right = await exportedVolume([wide]);
+    expect(right.skipped).toEqual([]);
+    mesh.fails = true;
+    const { skipped } = await withCrumbs(() => exportShapesToStep([wide, shape({ id: "other", name: "Other", x: 200 })]), [right.volume * 0.65 / 400, 20, 20]);
     expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
   }, 60_000);
 
