@@ -71,6 +71,23 @@ describe("a moulding along picked edges", () => {
     expect(made.bounds.ymin).toBeCloseTo(24, 4);
   });
 
+  it("frames a wall picked as a whole on that wall, also the smaller one (Discussion #3152)", () => {
+    const profile = mouldingProfile("quarterRound", 2, 3), s = section(profile);
+    const body = box(60, 30, 40);
+    const on = (axis: 0 | 2, at: number) => (low: number[], high: number[]) => Math.abs(low[axis] - at) < 1e-3 && Math.abs(high[axis] - at) < 1e-3;
+    // [picked wall, the way out of it, how wide it is]: the walls of 40 lie beside the larger ones of 60.
+    for (const [axis, at, width] of [[0, 30, 40], [0, -30, 40], [2, 20, 60], [2, -20, 60]] as const) {
+      const made = lay(body, on(axis, at), profile);
+      expect([made.bodies, made.openCorners]).toEqual([1, 0]);
+      about(made.volume, s.area * (2 * (width + 30) - 8 * s.q));
+      expect(made.shared).toBeLessThan(1e-6);
+      const b = made.bounds, low = [b.xmin, b.ymin, b.zmin], high = [b.xmax, b.ymax, b.zmax], along = axis === 0 ? 2 : 0;
+      // All of it lies before the picked wall and none beside it, on the neighbours.
+      expect([low[along], high[along], low[1], high[1]].map((x) => Number(x.toFixed(4)) + 0)).toEqual([-width / 2, width / 2, 0, 30]);
+      expect([low[axis], high[axis]].map((x) => Number(x.toFixed(4)))).toEqual(at > 0 ? [at, at + 2] : [at - 2, at]);
+    }
+  });
+
   it("has true circles, a quarter where width and height are alike", () => {
     expect(mouldingProfile("bead", 5, 6).sides[0]).toEqual({ kind: "line", to: [2, 0] });
     for (const [w, h] of [[3, 6], [6, 3], [4, 4]]) {
@@ -108,6 +125,55 @@ describe("a moulding along picked edges", () => {
     about(made.volume, s.area * (90 + 8 * s.q));
     expect([made.bounds.zmin, made.bounds.zmax].map((z) => Number(z.toFixed(3)))).toEqual([5, 8]);
     expect(made.bodies).toBe(1);
+  });
+
+  it("frames a round window on both sides of the wall when both rims are picked, not inside the hole (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3), s = section(profile);
+    const wall = cad.cut(box(60, 40, 6), cad.translate(cad.makeCylinder(8, 20), 0, 20, -10));
+    const rims = (low: number[], high: number[]) => Math.abs(low[2] - high[2]) < 1e-3 && low[0] > -9 && high[0] < 9;
+    expect(edgesOf(wall, rims)).toHaveLength(2);
+    const made = lay(wall, rims, profile);
+    about(made.volume, 2 * s.area * 2 * Math.PI * (8 + s.q));
+    expect([made.bodies, made.openCorners]).toEqual([2, 0]);
+    expect([made.bounds.zmin, made.bounds.zmax, made.bounds.xmax].map((x) => Number(x.toFixed(3)))).toEqual([-5, 5, 11]);
+    expect(made.shared).toBeLessThan(1e-6);
+  });
+
+  it("counts only picked edges that hang together: one jamb on both sides, and a window beside a wall picked as a whole (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3), zRange = ({ bounds }: ReturnType<typeof lay>) => [bounds.zmin, bounds.zmax].map((z) => Number(z.toFixed(3)));
+    const wall = cad.cut(box(80, 50, 6), cad.translate(cad.makeBox(20, 25, 20), -10, 12, -10));
+    const jamb = (low: number[], high: number[]) => Math.abs(low[0] - 10) < 1e-3 && Math.abs(high[0] - 10) < 1e-3 && Math.abs(low[2] - high[2]) < 1e-3;
+    expect(edgesOf(wall, jamb)).toHaveLength(2);
+    expect(zRange(lay(wall, jamb, profile))).toEqual([-5, 5]);
+    // A window in the wall of 40 at x = 30, and the whole wall of 60 at z = 20 beside it.
+    const house = cad.cut(box(60, 30, 40), cad.translate(cad.makeBox(10, 12, 16), 25, 9, -8));
+    const both = lay(house, (low, high) => low[2] > 19.99 || (low[0] > 29.99 && low[1] > 8 && high[1] < 22), profile);
+    expect([both.bodies, both.openCorners]).toEqual([2, 0]);
+  });
+
+  it("frames a round window whose rim is cut into arcs by a seam in the wall (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3);
+    const halves = cad.fuse(cad.translate(cad.makeBox(30, 40, 6), -30, 0, -3), cad.translate(cad.makeBox(30, 40, 6), 0, 0, -3));
+    const wall = cad.cut(halves, cad.translate(cad.makeCylinder(8, 20), 0, 20, -10));
+    const rims = (low: number[], high: number[]) => Math.abs(low[2] - high[2]) < 1e-3 && low[0] > -9 && high[0] < 9 && low[1] > 11 && high[1] < 29;
+    expect(edgesOf(wall, rims).length).toBeGreaterThan(2);
+    const made = lay(wall, rims, profile);
+    expect([made.bodies, made.openCorners]).toEqual([2, 0]);
+    expect([made.bounds.xmin, made.bounds.xmax, made.bounds.zmin, made.bounds.zmax].map((x) => Number(x.toFixed(3)))).toEqual([-11, 11, -5, 5]);
+  });
+
+  it("frames a window whose jambs are cut into pieces by seams in the wall (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3);
+    const strips = [0, 1, 2].map((i) => cad.translate(cad.makeBox(60, 15, 6), -30, 15 * i, -3));
+    const wall = cad.cut(cad.fuse(cad.fuse(strips[0], strips[1]), strips[2]), cad.translate(cad.makeBox(20, 30, 20), -10, 7, -10));
+    const window = (low: number[], high: number[]) => Math.abs(low[2] - high[2]) < 1e-3 && low[0] > -10.01 && high[0] < 10.01 && low[1] > 6.9 && high[1] < 37.1;
+    const front = (low: number[], high: number[]) => window(low, high) && low[2] > 0;
+    expect(edgesOf(wall, front)).toHaveLength(8);
+    for (const [wanted, bodies, zmin] of [[front, 1, 3], [window, 2, -5]] as const) {
+      const made = lay(wall, wanted, profile);
+      expect([made.bodies, made.openCorners]).toEqual([bodies, 0]);
+      expect([made.bounds.xmin, made.bounds.xmax, made.bounds.zmin, made.bounds.zmax].map((x) => Number(x.toFixed(3)))).toEqual([-13, 13, zmin, 5]);
+    }
   });
 
   it("ends square where the picked edges end: a skirting board on three walls", () => {

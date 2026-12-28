@@ -8250,7 +8250,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Sporgenza",
   "moulding.height": "Altezza",
   "moulding.otherFace": "Sull'altra faccia",
-  "moulding.otherFaceHint": "In uno spigolo si incontrano due facce. La modanatura si appoggia a quella più verticale, o alla più grande di due uguali; così passa sull'altra.",
+  "moulding.otherFaceHint": "In uno spigolo si incontrano due facce. La modanatura si appoggia a quella più verticale, o alla più grande di due uguali; così passa sull'altra. Se scegli un'intera parete, la modanatura resta su quella parete.",
   "moulding.errorCurve": "Una modanatura segue spigoli diritti e archi di cerchio. Uno degli spigoli scelti è un altro tipo di curva.",
   "moulding.errorTooLarge": "La modanatura è troppo grande per questi spigoli: i suoi angoli si scontrerebbero. Rimpiccioliscila o scegli meno spigoli.",
   "moulding.errorFailed": "La modanatura non si può costruire lungo questi spigoli. Prova un'altra misura o meno spigoli.",

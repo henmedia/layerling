@@ -8168,7 +8168,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Ulkonema",
   "moulding.height": "Korkeus",
   "moulding.otherFace": "Toiselle pinnalle",
-  "moulding.otherFaceHint": "Särmässä kohtaa kaksi pintaa. Lista asettuu pystymmälle, tai kahdesta samanlaisesta suuremmalle; tämä siirtää sen toiselle.",
+  "moulding.otherFaceHint": "Särmässä kohtaa kaksi pintaa. Lista asettuu pystymmälle, tai kahdesta samanlaisesta suuremmalle; tämä siirtää sen toiselle. Jos valitset kokonaisen seinän, lista pysyy sillä seinällä.",
   "moulding.errorCurve": "Lista kulkee suoria särmiä ja ympyränkaaria pitkin. Yksi valituista särmistä on muunlainen käyrä.",
   "moulding.errorTooLarge": "Lista on näille särmille liian suuri: sen kulmat törmäisivät toisiinsa. Pienennä sitä tai valitse vähemmän särmiä.",
   "moulding.errorFailed": "Listaa ei voi rakentaa näitä särmiä pitkin. Kokeile toista kokoa tai vähemmän särmiä.",

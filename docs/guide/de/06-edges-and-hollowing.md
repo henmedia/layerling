@@ -81,7 +81,7 @@ Ein als STEP importiertes Teil behält seine CAD-Geometrie ebenfalls: Fasen, Run
 
 Die Zierleiste ist ein eigener Körper und kann deshalb eine eigene Farbe haben. Gruppiere sie mit der Wand, wenn du ein Stück willst. Sie ist ein exakter Körper: Kanten lassen sich verrunden, und sie steht im STEP-Export.
 
-- **Welche Fläche:** an einer Kante treffen sich zwei Flächen, und die Leiste liegt an der, die steiler steht. Stehen beide aufrecht, wie um ein Fenster, nimmt sie die größere. {{ui:moulding.otherFace}} legt sie an die andere.
+- **Welche Fläche:** an einer Kante treffen sich zwei Flächen, und die Leiste liegt an der, die steiler steht. Stehen beide aufrecht, wie um ein Fenster, nimmt sie die größere. Wählst du eine ganze Wand, bleibt die Leiste an dieser Wand. {{ui:moulding.otherFace}} legt sie an die andere.
 - **Ecken** zwischen geraden Kanten laufen auf Gehrung. Die Leiste folgt auch Kreisbögen, etwa dem Rand eines Zylinders oder den Ecken einer abgerundeten Platte. Wo die gewählten Kanten enden, endet sie gerade, wie eine Sockelleiste an einer Tür.
 - {{ui:moulding.sketch}} nimmt den äußeren Umriss einer Skizze in deinem Entwurf. Zeichne ihn mit der Wand links und der Kante oben; er wird auf das eingestellte Maß gestreckt.
 - **Unter einem schrägen Dach** läuft die Oberseite der Leiste in der Neigung des Dachs weiter. So geht sie ohne Lücke von der Traufe den Giebel hinauf und über den First. Wo sich Profile nicht treffen können, etwa wo ein Bogen von einer geraden Kante wegführt, sagt layerling es, und die Leiste endet dort in getrennten Stücken.

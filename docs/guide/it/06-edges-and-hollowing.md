@@ -81,7 +81,7 @@ Anche una parte importata da STEP conserva la propria geometria CAD: smussi, rac
 
 La modanatura è un corpo a sé, quindi può avere un colore proprio. Raggruppala con la parete quando vuoi un pezzo unico. È un corpo esatto: gli arrotondamenti funzionano e compare in un'esportazione STEP.
 
-- **Quale faccia:** in uno spigolo si incontrano due facce e la modanatura si appoggia a quella più verticale. Quando sono verticali entrambe, come attorno a una finestra, prende la più grande. {{ui:moulding.otherFace}} la sposta sull'altra.
+- **Quale faccia:** in uno spigolo si incontrano due facce e la modanatura si appoggia a quella più verticale. Quando sono verticali entrambe, come attorno a una finestra, prende la più grande. Se scegli un'intera parete, la modanatura resta su quella parete. {{ui:moulding.otherFace}} la sposta sull'altra.
 - **Gli angoli** tra spigoli diritti sono tagliati a quartabuono. La modanatura segue anche gli archi di cerchio, come il bordo di un cilindro o gli angoli di una piastra arrotondata. Termina con un taglio diritto dove finiscono gli spigoli scelti, come un battiscopa davanti a una porta.
 - {{ui:moulding.sketch}} usa il contorno esterno di uno schizzo del tuo progetto. Disegnalo con la parete a sinistra e lo spigolo in alto; viene stirato alla misura che imposti.
 - **Sotto un tetto inclinato** la parte superiore della modanatura prosegue con la pendenza del tetto, così sale dalla gronda lungo il timpano e supera il colmo senza interruzioni. Dove i profili non possono incontrarsi, per esempio dove un arco si allontana da uno spigolo diritto, layerling lo segnala e la modanatura termina lì in tratti separati.

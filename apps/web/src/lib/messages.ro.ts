@@ -8372,7 +8372,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "moulding.width": "Ieșire",
   "moulding.height": "Înălțime",
   "moulding.otherFace": "Pe cealaltă față",
-  "moulding.otherFaceHint": "La o muchie se întâlnesc două fețe. Bagheta stă lipită de cea mai verticală sau de cea mai mare dintre două asemănătoare; opțiunea o mută pe cealaltă.",
+  "moulding.otherFaceHint": "La o muchie se întâlnesc două fețe. Bagheta stă lipită de cea mai verticală sau de cea mai mare dintre două asemănătoare; opțiunea o mută pe cealaltă. Dacă alegi un perete întreg, bagheta rămâne pe acel perete.",
   "moulding.errorCurve": "O baghetă merge de-a lungul muchiilor drepte și al arcelor de cerc. Una dintre muchiile alese este o altă curbă.",
   "moulding.errorTooLarge": "Bagheta este prea mare pentru aceste muchii: colțurile ei s-ar suprapune. Micșoreaz-o sau alege mai puține muchii.",
   "moulding.errorFailed": "Bagheta nu poate fi construită de-a lungul acestor muchii. Încearcă altă mărime sau mai puține muchii.",

@@ -81,7 +81,7 @@ En del importeret som STEP beholder også sin CAD-geometri: fas, rund og udhulin
 
 Listen er et legeme for sig selv, så den kan have sin egen farve. Gruppér den med væggen, når du vil have ét stykke. Den er et eksakt legeme: rundinger virker på den, og den kommer med i en STEP-eksport.
 
-- **Hvilken flade:** to flader mødes i en kant, og listen ligger mod den mest lodrette. Hvor begge står lodret, som omkring et vindue, tager den den største. {{ui:moulding.otherFace}} flytter den til den anden.
+- **Hvilken flade:** to flader mødes i en kant, og listen ligger mod den mest lodrette. Hvor begge står lodret, som omkring et vindue, tager den den største. Vælger du en hel væg, bliver listen på den væg. {{ui:moulding.otherFace}} flytter den til den anden.
 - **Hjørner** mellem lige kanter samles i gering. Listen følger også cirkelbuer, såsom randen på en cylinder eller hjørnerne på en afrundet plade. Den ender lige afskåret, hvor de valgte kanter slutter, ligesom en fodliste ved en dør.
 - {{ui:moulding.sketch}} bruger den ydre kontur af en skitse i dit design. Tegn den med væggen til venstre og kanten øverst; den strækkes til den størrelse, du indstiller.
 - **Under et skråt tag** fortsætter toppen af listen i tagets hældning, så den løber fra tagfoden op ad gavlen og over rygningen uden mellemrum. Hvor profiler ikke kan mødes, for eksempel hvor en bue drejer væk fra en lige kant, siger layerling til, og listen ender dér i separate forløb.

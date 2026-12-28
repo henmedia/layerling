@@ -8174,7 +8174,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Kiállás",
   "moulding.height": "Magasság",
   "moulding.otherFace": "A másik lapon",
-  "moulding.otherFaceHint": "Egy élnél két lap találkozik. A léc a függőlegesebbre simul, két egyforma közül a nagyobbra; ez átteszi a másikra.",
+  "moulding.otherFaceHint": "Egy élnél két lap találkozik. A léc a függőlegesebbre simul, két egyforma közül a nagyobbra; ez átteszi a másikra. Ha egy teljes falat választasz ki, a léc azon a falon marad.",
   "moulding.errorCurve": "A díszléc egyenes élek és körívek mentén halad. A kijelölt élek egyike másfajta görbe.",
   "moulding.errorTooLarge": "A léc túl nagy ezekhez az élekhez: a sarkai egymásba érnének. Legyen kisebb, vagy válassz kevesebb élt.",
   "moulding.errorFailed": "A léc nem építhető meg ezen élek mentén. Próbálj más méretet vagy kevesebb élt.",

@@ -81,7 +81,7 @@ STEP-muodossa tuotu osa säilyttää myös CAD-geometriansa: viisteet, pyöristy
 
 Lista on oma kappaleensa, joten sillä voi olla oma värinsä. Ryhmitä se seinän kanssa, kun haluat yhden kappaleen. Se on tarkka kappale: pyöristykset toimivat siinä, ja se on mukana STEP-viennissä.
 
-- **Kumpi pinta:** särmässä kohtaa kaksi pintaa, ja lista asettuu pystymmälle. Kun molemmat ovat pystyssä, kuten ikkunan ympärillä, se valitsee suuremman. {{ui:moulding.otherFace}} siirtää sen toiselle.
+- **Kumpi pinta:** särmässä kohtaa kaksi pintaa, ja lista asettuu pystymmälle. Kun molemmat ovat pystyssä, kuten ikkunan ympärillä, se valitsee suuremman. Jos valitset kokonaisen seinän, lista pysyy sillä seinällä. {{ui:moulding.otherFace}} siirtää sen toiselle.
 - **Kulmat** suorien särmien välillä jiirataan. Lista seuraa myös ympyränkaaria, kuten lieriön reunaa tai pyöristetyn levyn kulmia. Se päättyy suoraan katkaistuna sinne, missä valitut särmät loppuvat, kuten jalkalista oven kohdalla.
 - {{ui:moulding.sketch}} käyttää mallissasi olevan luonnoksen ulkoääriviivaa. Piirrä se niin, että seinä on vasemmalla ja särmä ylhäällä; se venytetään asettamaasi kokoon.
 - **Vinon katon alla** listan yläpinta jatkuu katon kaltevuudessa, joten lista kulkee räystäältä päätyä ylös ja harjan yli ilman rakoa. Kun profiilit eivät voi kohdata, esimerkiksi kun kaari kääntyy pois suorasta särmästä, layerling ilmoittaa siitä ja lista päättyy siinä erillisiin osiin.

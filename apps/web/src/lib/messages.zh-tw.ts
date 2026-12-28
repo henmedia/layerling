@@ -8176,7 +8176,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "moulding.width": "凸出量",
   "moulding.height": "高度",
   "moulding.otherFace": "放到另一個面",
-  "moulding.otherFaceHint": "兩個面在邊處相交。線板貼在較接近垂直的面上，兩面相當時貼在較大的面上；此選項將它移到另一個面。",
+  "moulding.otherFaceHint": "兩個面在邊處相交。線板貼在較接近垂直的面上，兩面相當時貼在較大的面上；此選項將它移到另一個面。選取整面牆時，線板留在這面牆上。",
   "moulding.errorCurve": "線板只能沿直邊和圓弧鋪設。所選邊中有一條是其他曲線。",
   "moulding.errorTooLarge": "線板對這些邊來說太大：轉角會互相穿插。請縮小尺寸或減少選取的邊。",
   "moulding.errorFailed": "無法沿這些邊產生線板。請嘗試其他尺寸或減少選取的邊。",
