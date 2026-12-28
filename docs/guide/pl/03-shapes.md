@@ -596,6 +596,8 @@ Blacha jest dokładną bryłą: możesz wycinać w niej otwory i zaokrąglać je
 
 Każdy szlif jest dokładną bryłą CAD: krawędzie można zaokrąglać i eksportować do STEP.
 
+![Sześć szlifów obok siebie, w ustawieniach szlif i płaski spód.](shot:gemstone)
+
 ## Walec kształtowany
 
 {{ui:shape.shapedCylinder}} w sekcji {{ui:library.section.basic}} to walec, którego góra i spód mogą być wypukłe lub wklęsłe, każde o własną wartość. Widziany z góry może też być owalem, literą D albo fasolą.

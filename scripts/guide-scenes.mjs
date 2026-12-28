@@ -1439,6 +1439,22 @@ scenes["corrugated-sheet"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("corrugated-sheet");
 };
+// The six cuts of the gemstone in two rows; the emerald one shows its settings (Discussion #3161).
+scenes["gemstone"] = async (ctx) => {
+  await freshEditor(ctx);
+  const cuts = { round: ["#4f9fd0", 1], emerald: ["#3f9f6b", 1.4], princess: ["#c94f6d", 1], pear: ["#e8b84a", 1.5], marquise: ["#8d7fc7", 1.8], cabochon: ["#5fb3a8", 1] };
+  const ids = [];
+  for (const [index, [cut, [color, long]]] of Object.entries(cuts).entries()) {
+    ids.push(await create(ctx, { kind: "gemstone", gemCut: cut, width: 24, depth: 24 * long, height: 10, x: -34 + (index % 3) * 34, z: index < 3 ? -28 : 26, color }));
+  }
+  await ctx.wait(3000);
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, [ids[1]]);
+  await ctx.reveal(ctx.t("prop.gemFlatBack"));
+  await quiet(ctx);
+  await ctx.shot("gemstone");
+};
 // The four turning knob grips side by side: star, wing, pointer and fluted, with the star knob's settings on the right (Discussion #3116).
 scenes["turning-knob"] = async (ctx) => {
   await freshEditor(ctx);

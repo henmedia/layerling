@@ -596,6 +596,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 每种切工均为精确 CAD 实体，支持边缘倒圆角和 STEP 导出。
 
+![六种切工并排，设置中显示切工和平底。](shot:gemstone)
+
 ## 可塑圆柱体
 
 {{ui:library.section.basic}}中的{{ui:shape.shapedCylinder}}是一种顶面和底面可以各自凸起或凹陷的圆柱体。从上方看，它也可以是椭圆形、D 形或豆形。

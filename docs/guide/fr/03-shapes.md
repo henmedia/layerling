@@ -596,6 +596,8 @@ La tôle est un corps exact : vous pouvez y découper des trous et arrondir ses 
 
 Chaque taille forme un corps exact : les arêtes peuvent être arrondies et l'export STEP la conserve fidèlement.
 
+![Les six tailles côte à côte, dans les réglages la taille et le dos plat.](shot:gemstone)
+
 ## Cylindre modelable
 
 {{ui:shape.shapedCylinder}}, sous {{ui:library.section.basic}}, est un cylindre dont le dessus et le dessous se bombent ou se creusent, chacun de sa propre valeur. Vu de dessus, il peut aussi être un ovale, un D ou un haricot.

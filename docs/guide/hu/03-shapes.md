@@ -596,6 +596,8 @@ A {{ui:shape.gemstone}} a {{ui:library.section.basic}} részben ékszerekhez és
 
 Minden csiszolás pontos CAD-test, így az élek lekerekíthetők és a STEP-export pontos.
 
+![A hat csiszolás egymás mellett, a beállításokban a csiszolás és a lapos alj.](shot:gemstone)
+
 ## Formázható henger
 
 A {{ui:shape.shapedCylinder}} a {{ui:library.section.basic}} részben olyan henger, amelynek a teteje és az alja kidomborodhat vagy behomorodhat, mindkettő külön mértékben. Felülről nézve ovális, D alakú vagy bab alakú is lehet.

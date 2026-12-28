@@ -596,6 +596,8 @@ Kepingan ini ialah jasad tepat: anda boleh memotong lubang padanya dan membulatk
 
 Setiap potongan ialah jasad tepat yang boleh dibulatkan tepinya dan dieksport ke STEP.
 
+![Enam potongan bersebelahan, dalam tetapan potongan dan bahagian belakang rata.](shot:gemstone)
+
 ## Silinder boleh bentuk
 
 {{ui:shape.shapedCylinder}} di bawah {{ui:library.section.basic}} ialah silinder yang bahagian atas dan bawahnya boleh melengkung keluar atau ke dalam, masing-masing dengan ukuran sendiri. Dilihat dari atas, ia juga boleh menjadi bujur, huruf D atau bentuk kacang.

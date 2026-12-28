@@ -596,6 +596,8 @@ La lamiera è un corpo esatto: puoi tagliarvi dei fori e raccordare i suoi spigo
 
 Ogni taglio è un corpo esatto: puoi raccordare gli spigoli ed esportarlo in STEP.
 
+![I sei tagli fianco a fianco, nelle impostazioni il taglio e il retro piatto.](shot:gemstone)
+
 ## Cilindro modellabile
 
 {{ui:shape.shapedCylinder}}, in {{ui:library.section.basic}}, è un cilindro le cui facce superiore e inferiore si bombano o si incavano, ciascuna per conto suo. Visto dall’alto può essere anche un ovale, una D o un fagiolo.

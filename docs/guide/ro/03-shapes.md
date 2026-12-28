@@ -596,6 +596,8 @@ Tabla este un corp exact: poți tăia găuri în ea și îi poți rotunji muchii
 
 Fiecare tăietură este un corp exact: muchiile pot fi rotunjite și exportul STEP o păstrează precis.
 
+![Cele șase tăieturi una lângă alta, în setări tăietura și spatele plat.](shot:gemstone)
+
 ## Cilindru modelabil
 
 {{ui:shape.shapedCylinder}}, la {{ui:library.section.basic}}, este un cilindru ale cărui fețe de sus și de jos se pot bomba sau adânci, fiecare cu propria măsură. Văzut de sus poate fi și un oval, un D sau o boabă de fasole.

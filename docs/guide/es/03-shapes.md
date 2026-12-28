@@ -596,6 +596,8 @@ La chapa es un cuerpo exacto: puedes cortarle agujeros y redondear sus aristas, 
 
 Cada talla es un cuerpo exacto: se pueden redondear aristas y exportar en STEP sin pérdida.
 
+![Las seis tallas una al lado de la otra; en los ajustes, la talla y la base plana.](shot:gemstone)
+
 ## Cilindro moldeable
 
 {{ui:shape.shapedCylinder}}, en {{ui:library.section.basic}}, es un cilindro cuyas caras superior e inferior se abomban o se hunden, cada una en su propia medida. Visto desde arriba también puede ser un óvalo, una D o una judía.

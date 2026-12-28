@@ -598,6 +598,8 @@ Pladen er et eksakt legeme: du kan skære huller i den og afrunde dens kanter, o
 
 Hver slibning er et eksakt legeme, så kanter kan rundes og STEP-eksport virker rent.
 
+![De seks slibninger side om side, i indstillingerne slibningen og den flade underside.](shot:gemstone)
+
 ## Formbar cylinder
 
 {{ui:shape.shapedCylinder}} under {{ui:library.section.basic}} er en cylinder, hvis over- og underside kan hvælve ud eller ind, hver for sig. Set ovenfra kan den også være en oval, et D eller en bønne.

@@ -596,6 +596,8 @@ Plåten är en exakt kropp: du kan skära hål i den och runda dess kanter, och 
 
 Varje slipning är en exakt kropp där kanter kan avrundas och STEP-exporten fungerar rent.
 
+![De sex slipningarna bredvid varandra, i inställningarna slipningen och den plana undersidan.](shot:gemstone)
+
 ## Formbar cylinder
 
 {{ui:shape.shapedCylinder}} under {{ui:library.section.basic}} är en cylinder vars ovan- och undersida kan välva sig ut eller in, var för sig. Sedd uppifrån kan den också vara en oval, ett D eller en böna.

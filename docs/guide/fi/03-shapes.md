@@ -596,6 +596,8 @@ Pelti on tarkka kappale: voit leikata siihen reikiä ja pyöristää sen reunoja
 
 Jokainen hionta on tarkka kappale, jonka reunat voi pyöristää ja joka viedään siististi STEP-muotoon.
 
+![Kuusi hiontaa vierekkäin, asetuksissa hionta ja tasainen pohja.](shot:gemstone)
+
 ## Muotoiltava sylinteri
 
 {{ui:shape.shapedCylinder}} osiossa {{ui:library.section.basic}} on sylinteri, jonka ylä- ja alapinta voivat kaartua ulos tai sisään, kumpikin omalla mitallaan. Ylhäältä katsottuna se voi olla myös soikio, D-kirjain tai papu.

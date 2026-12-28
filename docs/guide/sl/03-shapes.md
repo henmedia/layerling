@@ -596,6 +596,8 @@ Pločevina je natančno telo: vanjo lahko režeš luknje in zaobliš njene robov
 
 Vsak brus je natančno telo: robove lahko zaoblite, izvoz v STEP pa ohrani natančne ploskve.
 
+![Šest brusov drug ob drugem, v nastavitvah brus in ravna spodnja stran.](shot:gemstone)
+
 ## Oblikovani valj
 
 {{ui:shape.shapedCylinder}} v razdelku {{ui:library.section.basic}} je valj, ki se mu zgornja in spodnja ploskev lahko izbočita ali vbočita, vsaka po svoje. Gledano od zgoraj je lahko tudi oval, črka D ali fižol.

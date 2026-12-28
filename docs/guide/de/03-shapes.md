@@ -595,6 +595,8 @@ Das Blech ist ein exakter Körper: Du kannst Löcher hineinschneiden und seine K
 
 Jeder Schliff ist ein exakter Körper – ebene Facetten bei den geschliffenen Formen und eine echte gekrümmte Kuppel beim Cabochon –, sodass Kanten verrundet und sauber als STEP exportiert werden können.
 
+![Die sechs Schliffe nebeneinander, in den Einstellungen Schliff und flache Unterseite.](shot:gemstone)
+
 ## Formbarer Zylinder
 
 {{ui:shape.shapedCylinder}} unter {{ui:library.section.basic}} ist ein Zylinder, dessen Ober- und Unterseite sich nach außen oder innen wölben, jede für sich. Von oben gesehen kann er auch ein Oval, ein D oder eine Bohne sein.

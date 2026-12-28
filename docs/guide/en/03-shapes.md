@@ -595,6 +595,8 @@ The sheet is an exact body: you can cut holes into it and fillet its edges, and 
 
 Every cut is an exact body — planar facets on the faceted cuts and a true curved dome on the cabochon — so edges can be filleted and the STEP export writes it cleanly.
 
+![The six cuts side by side, in the settings the cut and the flat back.](shot:gemstone)
+
 ## Shaped Cylinder
 
 {{ui:shape.shapedCylinder}} under {{ui:library.section.basic}} is a cylinder whose top and bottom bulge out or curve in, each by its own amount. Seen from above it can also be an oval, a D or a bean.
