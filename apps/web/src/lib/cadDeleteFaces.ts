@@ -1,6 +1,7 @@
 import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { cadTriangleFaces } from "@/lib/cadFacePick";
 import type { CadFaceInfo } from "@/lib/cadModifierTypes";
+import { openMeshEdges } from "@/lib/cadInnerCorners";
 import { orientedFaceNormal } from "@/lib/cadShell";
 import { WALL_EDGE_ANGLE } from "@/lib/cadFaceWall";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
@@ -58,8 +59,85 @@ function sameFaceShape(a: ReturnType<typeof faceShape>, b: ReturnType<typeof fac
  * the result is accepted only when it is one valid solid and none of the
  * picked faces is still in it, as itself or as a face of the same kind, size
  * and place; otherwise the plain sentence is thrown and nothing changes.
+ *
+ * A round wall that is only part of a ring stands as two faces where the
+ * round's seam runs through it, and a hole across that seam cuts both. The
+ * kernel does not close such a hole (Discussion #3168), but it does once the
+ * two halves are one face, so a refused deletion is tried again on the body
+ * with the faces of one surface merged.
  */
 export function deleteFacesSolid(cad: OcctKernel, solid: ShapeHandle, faces: ShapeHandle[]) {
+  try {
+    return defeatured(cad, solid, faces);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    const merged = facesMerged(cad, solid, faces);
+    if (merged === null) throw error;
+    let result: ShapeHandle | null = null;
+    try {
+      result = defeatured(cad, merged.body, merged.faces);
+      // Merging can open the mesh of a sound body (Issue #2646): then the refusal stands.
+      if (openMeshEdges(cad, result) > OPEN_MESH_EDGES && openMeshEdges(cad, solid) <= OPEN_MESH_EDGES) throw error;
+      return result;
+    } catch (again) {
+      if (result !== null) releaseAll(cad, [result]);
+      throw isKernelMemoryFault(again) ? again : error;
+    } finally {
+      releaseAll(cad, merged.handles);
+    }
+  }
+}
+
+/** What the kernel's history calls a face among the kinds of shape. */
+const FACE_KIND = 4;
+/** A few stray open edges are the kernel's own (#2195), as in `withoutOpenedMesh`. */
+const OPEN_MESH_EDGES = 4;
+
+/**
+ * The body with the faces of one surface merged, and the picked ones among them; null when nothing merges, when it is no
+ * longer the same sound solid, or when a picked face became one with a face that was not picked.
+ */
+function facesMerged(cad: OcctKernel, solid: ShapeHandle, picked: ShapeHandle[]): { body: ShapeHandle; faces: ShapeHandle[]; handles: ShapeHandle[] } | null {
+  const handles: ShapeHandle[] = [];
+  const keep = (handle: ShapeHandle) => {
+    handles.push(handle);
+    return handle;
+  };
+  const nothing = () => {
+    releaseAll(cad, handles);
+    return null;
+  };
+  try {
+    const before = cad.getSubShapes(solid, "face").map(keep);
+    const evolution = cad.unifySameDomainWithHistory(solid, before.map((face) => cad.hashCode(face, HASH_UPPER_BOUND)), HASH_UPPER_BOUND);
+    const unified = keep(evolution.result);
+    const solids = cad.isSolid(unified) ? [unified] : cad.getSubShapes(unified, "solid").map(keep);
+    if (solids.length !== 1) return nothing();
+    const body = solids[0];
+    const after = cad.getSubShapes(unified, "face").map(keep);
+    const volume = Math.abs(cad.getVolume(solid));
+    if (after.length >= before.length || !shapeIsValid(cad, body) || Math.abs(Math.abs(cad.getVolume(body)) - volume) > 1e-6 * Math.max(1, volume)) return nothing();
+    // Where each face went, by position: hashes can repeat. A face left as it was is found in the result itself.
+    const became = cad.subShapesIndexed(unified, solid, "face").map((position) => new Set(position >= 0 ? [position] : []));
+    const { modifiedIndexed: moves } = evolution;
+    for (let at = 0; at < moves.length; at += 3 + 2 * moves[at + 2]) {
+      for (let entry = 0; entry < moves[at + 2]; entry += 1) {
+        if (moves[at + 3 + 2 * entry] === FACE_KIND) became[moves[at + 1]].add(moves[at + 4 + 2 * entry]);
+      }
+    }
+    const isPicked = before.map((face) => picked.some((other) => cad.isSame(face, other)));
+    const wanted = new Set(became.flatMap((places, index) => (isPicked[index] ? [...places] : [])));
+    // Every picked face has to be found again, and no other may have become one with it.
+    if (isPicked.filter(Boolean).length !== picked.length || became.some((places, index) => (isPicked[index] ? places.size === 0 : [...places].some((place) => wanted.has(place))))) return nothing();
+    return { body, faces: [...wanted].map((place) => after[place]), handles };
+  } catch (error) {
+    releaseAll(cad, handles);
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  }
+}
+
+function defeatured(cad: OcctKernel, solid: ShapeHandle, faces: ShapeHandle[]) {
   if (faces.length === 0) throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
   const picked = faces.map((face) => faceShape(cad, face));
   let result: ShapeHandle;

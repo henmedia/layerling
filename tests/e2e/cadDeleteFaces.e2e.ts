@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import { cadFaceList, cadFaceTessellation, DELETE_FACES_UNCHANGED_MESSAGE, deleteFacesSolid } from "@/lib/cadDeleteFaces";
+import { openMeshEdges } from "@/lib/cadInnerCorners";
 import { exactSolidFromMesh } from "@/lib/cadMeshExact";
 import { cadFaceWall } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
@@ -107,6 +108,58 @@ describe("deleting faces of an exact body", () => {
     const floor = facesWhere(pocket, (bb) => Math.abs(bb.zmin - 8) < 1e-6 && Math.abs(bb.zmax - 8) < 1e-6);
     expect(floor).toHaveLength(1);
     expect(cad.getVolume(deleteFacesSolid(cad, pocket, floor))).toBeCloseTo(22000, 3);
+  });
+
+  describe("a hole across the seam of a round wall that is only part of a ring (Discussion #3168)", () => {
+    const upright = { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 0, z: 1 } };
+    const oneSolid = (shape: ShapeHandle) => (cad.isSolid(shape) ? shape : cad.getSubShapes(shape, "solid")[0]);
+    const bore = () => cad.translate(cad.rotate(cad.makeCylinder(3, 40), { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, Math.PI / 2), 40, 0, 10);
+    /** A ring's wall, 3 mm thick, from -`half` to +`half` degrees about +x, with the ring's seam at `seam` degrees. */
+    const arc = (half: number, seam: number) => {
+      const ring = cad.rotate(cad.cut(cad.makeCylinder(60, 20), cad.translate(cad.makeCylinder(57, 40), 0, 0, -10)), upright, (seam * Math.PI) / 180);
+      const slab = (turn: number) => cad.rotate(cad.translate(cad.makeBox(200, 100, 60), -100, 0, -10), upright, (turn * Math.PI) / 180);
+      return oneSolid(half < 90 ? cad.common(cad.common(ring, slab(-half)), slab(half - 180)) : half === 90 ? cad.common(ring, slab(-90)) : cad.common(ring, cad.fuse(slab(-half), slab(half - 180))));
+    };
+    const boreFaces = (body: ShapeHandle) => facesWhere(body, (bb) => bb.xmin > 50 && bb.ymin > -3.01 && bb.ymax < 3.01 && bb.zmin > 6.99 && bb.zmax < 13.01);
+
+    it.each([[45, 0], [90, 0], [90, 2], [135, 0], [90, 120]])("fills it in a wall of twice %i degrees with the seam at %i", (half, seam) => {
+      const wall = arc(half, seam);
+      const whole = cad.getVolume(wall);
+      expect(whole).toBeCloseTo((Math.PI * (60 * 60 - 57 * 57) * 20 * half) / 180, 2);
+      const holed = oneSolid(cad.cut(wall, bore()));
+      expect(cad.getVolume(holed)).toBeLessThan(whole - 80);
+      const faces = boreFaces(holed);
+      expect(faces.length).toBeGreaterThan(0);
+      const result = deleteFacesSolid(cad, holed, faces);
+      expect(cad.isValid(result)).toBe(true);
+      expect(cad.isSolid(result)).toBe(true);
+      expect(cad.getVolume(result)).toBeCloseTo(whole, 3);
+      expect(openMeshEdges(cad, result)).toBe(0);
+      // The body handed in is still there, with its hole.
+      expect(cad.getVolume(holed)).toBeLessThan(whole - 80);
+    });
+
+    it("takes a hole's wall in several pieces only when all of them are picked", () => {
+      const wall = arc(90, 0);
+      const half = (z: number) => cad.common(bore(), cad.translate(cad.makeBox(80, 20, 10), 20, -10, z));
+      const holed = oneSolid(cad.cut(cad.cut(wall, half(0)), half(10)));
+      const faces = boreFaces(holed);
+      expect(faces.length).toBeGreaterThan(1);
+      const before = cad.getVolume(holed);
+      // Merged, the pieces that were not picked would go along: refused, or the kernel joins the pieces itself and the hole stays.
+      const afterOne = faces.map((face) => {
+        try {
+          return cad.getVolume(deleteFacesSolid(cad, holed, [face]));
+        } catch (error) {
+          expect((error as Error).message).toBe(DELETE_FACES_UNCHANGED_MESSAGE);
+          return null;
+        }
+      });
+      expect(afterOne).toContain(null);
+      for (const volume of afterOne) if (volume !== null) expect(volume).toBeCloseTo(before, 3);
+      expect(cad.getVolume(holed)).toBeCloseTo(before, 6);
+      expect(cad.getVolume(deleteFacesSolid(cad, holed, faces))).toBeCloseTo(cad.getVolume(wall), 3);
+    });
   });
 
   it("leaves a body the edge tool can still fillet", () => {
