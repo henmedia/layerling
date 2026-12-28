@@ -414,18 +414,19 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
 }
 
 /**
- * A loft from the outline of one sketch to the outline of another, each placed where its body stands: an exact CAD body
+ * A loft through the outlines of sketches, lowest first, each placed where its body stands: an exact CAD body
  * standing in the world, so its middle and bottom are where the loft is. A sketch built as a line goes as that line,
  * which the kernel widens itself so its corners stay arcs; where it cannot, `filled` gives the line's area as straight
  * pieces instead. Throws with a sentence for what does not fit.
  */
-export async function cadShapeFromSketchLoft(bottom: SketchLoftSection & { filled: SketchProfile }, top: SketchLoftSection & { filled: SketchProfile }) {
+export async function cadShapeFromSketchLoft(sections: ReadonlyArray<SketchLoftSection & { filled: SketchProfile }>, smooth = false) {
   const section = ({ profile, stroke, place }: SketchLoftSection): SketchLoftSection => ({ profile: cloneSketchProfile(profile), ...(stroke ? { stroke } : {}), place });
-  const build = (lower: SketchLoftSection, upper: SketchLoftSection) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(lower.profile), height: MIN_SHAPE_DIMENSION, loft: { bottom: section(lower), top: section(upper) } });
-  let response = await build(bottom, top);
+  // Through many sketches the kernel works for longer than a single sketch takes.
+  const build = (parts: readonly SketchLoftSection[]) =>
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(parts[0].profile), height: MIN_SHAPE_DIMENSION, loft: { sections: parts.map(section), smooth } }, parts.length > 2 ? SKETCH_SWEEP_TIMEOUT_MS : SKETCH_CAD_TIMEOUT_MS);
+  let response = await build(sections);
   if (response.type === "error" && response.message === SKETCH_LOFT_STROKE_UNSUPPORTED) {
-    response = await build({ profile: bottom.filled, place: bottom.place }, { profile: top.filled, place: top.place });
+    response = await build(sections.map(({ filled, place }) => ({ profile: filled, place })));
   }
   if (response.type === "error") {
     throw new Error(response.message === SKETCH_LOFT_OUTLINES

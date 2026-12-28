@@ -34,8 +34,9 @@ const NO_GROUP = {
   energyChain: undefined,
   energyChainPart: undefined,
   cutAsDrawn: undefined,
-  // What a hull or a blend is built with.
+  // What a hull, a loft or a blend is built with.
   hullKeepHoles: undefined,
+  sketchLoftSmooth: undefined,
   blendRadius: undefined,
   blendDetail: undefined,
 } as const;

@@ -133,7 +133,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_make_mold` | makes a mold or a die from a master: a two-part mold to cast in (also in four parts, poured through the seam, with a wick hole), a silicone pour box, a silicone skin mold with its shell, a core mold for a vessel, two cases to pour a mold's halves in, a plaster slip cast mold in pieces with printed cases to pour them in, an open mold, or a stamp and die for sheet; it answers with what to mix (Mold & die) |
 | `layerling_bar_between_points` | makes a bar between two points, a cylinder with a diameter and a length by which it runs on past each point (Bar along a measurement) |
 | `layerling_make_cable_channel` | runs a round channel for a cable through a body from an entry to an exit, finding the way itself with gentle bends (Cable channel) |
-| `layerling_loft_sketches` | joins two sketch bodies into a loft from one outline to the other (Loft sketches) |
+| `layerling_loft_sketches` | joins 2 to 12 sketch bodies into a loft, straight from each outline to the next or smooth through all (Loft sketches) |
 | `layerling_separate_parts` | separates a shape into its loose parts, a sketch body into one body per outline |
 | `layerling_split_objects` | cuts solids or holes in two with a plane |
 | `layerling_list_edges` | lists the real CAD edges of an object |

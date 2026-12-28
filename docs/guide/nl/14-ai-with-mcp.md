@@ -133,7 +133,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_make_mold` | maakt een gietmal of stans van een origineel: een tweedelige mal om in te gieten (ook in vier delen, gegoten door de naad, met een lontgat), een siliconen gietkist, een dunne siliconen huidmal met steunkap, een kernmal voor een pot, twee bakken om malhelften in te gieten, een gipsmal in delen voor gietklei met geprinte bakken om ze in te gieten, een open mal, of een stempel en matrijs voor dun materiaal; antwoordt met wat je moet mengen (Gietmal & stans) |
 | `layerling_bar_between_points` | maakt een staaf tussen twee punten, een cilinder met een diameter en een lengte waarmee hij voorbij elk punt doorloopt (Staaf langs een meting) |
 | `layerling_make_cable_channel` | legt een rond kanaal voor een kabel door een lichaam van een ingang naar een uitgang en vindt zelf de weg met zachte bochten (Kabelkanaal) |
-| `layerling_loft_sketches` | verbindt twee schetslichamen tot een overgang van de ene omtrek naar de andere (Schetsen verbinden) |
+| `layerling_loft_sketches` | verbindt 2 tot 12 schetslichamen tot een overgang, recht van omtrek naar omtrek of glad door allemaal (Schetsen verbinden) |
 | `layerling_separate_parts` | splitst een vorm in zijn losse delen, een schetslichaam in één lichaam per omtrek |
 | `layerling_split_objects` | snijdt lichamen of gaten met een vlak in tweeën |
 | `layerling_list_edges` | somt de echte CAD-randen van een object op |

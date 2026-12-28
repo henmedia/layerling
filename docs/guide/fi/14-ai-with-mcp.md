@@ -133,7 +133,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_make_mold` | tekee mallikappaleesta muotin tai leimasimen: kaksiosaisen valumuotin (myös neljässä osassa, sauman kautta valettavan, sydänlangan reiällä), silikonivalukehyksen, silikonisen nahkamuotin tukikuorineen, keernamuotin astialle, kaksi koteloa muotin puolikkaiden valamista varten, osista koostuvan kipsisen valumassamuotin tulostettuine valulaatikoineen, avoimen muotin tai leimasimen ja vastinkappaleen levylle; vastaus kertoo sekoitettavat määrät (Muotti ja leimasin) |
 | `layerling_bar_between_points` | tekee tangon kahden pisteen väliin: sylinterin, jolla on halkaisija ja pituus, jonka se jatkuu kummankin pisteen ohi (Tanko mittausta pitkin) |
 | `layerling_make_cable_channel` | vetää pyöreän kaapelikanavan kappaleen läpi sisääntulosta ulostuloon ja etsii reitin itse loivin kaartein (Kaapelikanava) |
-| `layerling_loft_sketches` | yhdistää kaksi luonnoskappaletta loftiksi ääriviivasta toiseen (Loft luonnoksista) |
+| `layerling_loft_sketches` | yhdistää 2–12 luonnoskappaletta loft-muodoksi, suoraan ääriviivasta toiseen tai pehmeästi kaikkien läpi (Loft luonnoksista) |
 | `layerling_separate_parts` | jakaa muodon irrallisiin osiinsa, luonnoskappaleen yhdeksi kappaleeksi ääriviivaa kohden |
 | `layerling_split_objects` | jakaa kiinteät kappaleet tai reiät kahtia tasolla |
 | `layerling_list_edges` | luettelee kohteen oikeat CAD-särmät |

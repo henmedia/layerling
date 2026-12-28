@@ -1,4 +1,5 @@
 
+import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
@@ -308,6 +309,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(offersGroupResize(shape) ? { groupResize: shape.groupResize ?? "stretch" } : {}),
     // A hull: whether its parts' own holes stay open (Discussion #1440).
     ...(shape.groupOperation === "hull" && shape.groupedShapes?.length ? { keepHoles: Boolean(shape.hullKeepHoles) } : {}),
+    // A loft through three sketches or more: whether its walls run smoothly through them (Discussion #3164).
+    ...(offersSmoothLoft(shape) ? { smooth: Boolean(shape.sketchLoftSmooth) } : {}),
     // A blend: how its parts flow into each other (Discussion #2166).
     ...(shape.groupOperation === "blend" && shape.groupedShapes?.length ? { blendRadius: drawnBlendRadius(shape), blendDetail: shape.blendDetail ?? "medium" } : {}),
     importedTriangles: shape.importedMesh?.triangleCount ?? 0,

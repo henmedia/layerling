@@ -3396,6 +3396,8 @@ export type WorkplaneShape = {
    * grouped with its holes - where the hull would wrap and fill them. Left out, the hull fills them, as it always has.
    */
   hullKeepHoles?: boolean;
+  /** A loft through three sketches or more only (Discussion #3164): its walls run smoothly through all of them. Left out, straight from each to the next. */
+  sketchLoftSmooth?: boolean;
   /** A blend only (Discussion #2166): over how many mm its parts flow into each other, and how finely; left out, medium. */
   blendRadius?: number;
   blendDetail?: BlendDetail;

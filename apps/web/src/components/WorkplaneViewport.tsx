@@ -363,6 +363,7 @@ type WorkplaneViewportProps = {
   onCentreTextOnCircle?: () => void;
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (id: string, keepHoles: boolean) => void;
+  onLoftSmoothChange?: (id: string, smooth: boolean) => void;
   /** A blend built again over another width or more or less finely (Discussion #2166). */
   onBlendChange?: (id: string, options: { radius?: number; detail?: BlendDetail }) => Promise<unknown> | void;
   onGroupHoleDiameters?: (id: string, change: GroupHoleChange) => void;
@@ -2650,6 +2651,7 @@ export function WorkplaneViewport({
   boxActions,
   onCentreTextOnCircle,
   onHullKeepHolesChange,
+  onLoftSmoothChange,
   onBlendChange,
   onGroupHoleDiameters,
   canSeparateParts = false,
@@ -14285,6 +14287,7 @@ export function WorkplaneViewport({
           boxActions={boxActions}
           onCentreTextOnCircle={onCentreTextOnCircle}
           onBlendChange={selectedShape.groupOperation === "blend" && onBlendChange ? (options) => onBlendChange(selectedShape.id, options) : undefined}
+          onLoftSmoothChange={selectedShape.groupOperation === "loft" && onLoftSmoothChange ? (smooth) => onLoftSmoothChange(selectedShape.id, smooth) : undefined}
           onHullKeepHolesChange={selectedShape.groupOperation === "hull" && onHullKeepHolesChange ? (keepHoles) => onHullKeepHolesChange(selectedShape.id, keepHoles) : undefined}
           onGroupHoleDiameters={selectedShape.groupedShapes?.length && onGroupHoleDiameters ? (change) => onGroupHoleDiameters(selectedShape.id, change) : undefined}
           canSeparateParts={canSeparateParts}

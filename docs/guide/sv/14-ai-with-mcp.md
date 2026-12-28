@@ -133,7 +133,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_make_mold` | skapar en form eller en stans från ett original: en tvådelad form att gjuta i (även i fyra delar, gjuten genom skarven, med vekhål), en gjutlåda för silikon, en tunn silikonhudform med sitt skal, en kärnform för ett kärl, två lådor att gjuta formhalvorna i, en gipsform i delar för gjutlera med utskrivna gjutlådor att gjuta dem i, en öppen form eller en stämpel och en matris för tunt material; den svarar med vad som ska blandas (Gjutform & stans) |
 | `layerling_bar_between_points` | gör en stång mellan två punkter, en cylinder med en diameter och en längd som den fortsätter förbi varje punkt (Stång längs en mätning) |
 | `layerling_make_cable_channel` | drar en rund kanal för en kabel genom en kropp från en ingång till en utgång och letar själv upp vägen med mjuka böjar (Kabelkanal) |
-| `layerling_loft_sketches` | förenar två skisskroppar till en övergång från ena konturen till den andra (Lofta skisser) |
+| `layerling_loft_sketches` | förenar 2 till 12 skisskroppar till ett loft, rakt från kontur till kontur eller mjukt genom alla (Lofta skisser) |
 | `layerling_separate_parts` | delar upp en form i dess lösa delar, en skisskropp i en kropp per kontur |
 | `layerling_split_objects` | skär solider eller hål i två delar med ett plan |
 | `layerling_list_edges` | listar de riktiga CAD-kanterna på ett objekt |

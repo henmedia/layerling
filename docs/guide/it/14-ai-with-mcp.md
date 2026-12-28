@@ -133,7 +133,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_make_mold` | crea uno stampo o una matrice da un master: uno stampo in due parti per colare (anche in quattro parti, colato attraverso la giunzione, con foro per stoppino), una cassaforma per silicone, uno stampo a guscio in silicone con il suo guscio, uno stampo con anima per un recipiente, due vaschette per colare le metà di uno stampo, uno stampo in gesso a più pezzi per la colata di barbottina con le casseforme stampate per colarli, uno stampo aperto oppure un timbro e una matrice per fogli; indica che cosa miscelare (Stampo e matrice) |
 | `layerling_bar_between_points` | crea una barra tra due punti, un cilindro con un diametro e una lunghezza di cui prosegue oltre ogni punto (Barra lungo una misurazione) |
 | `layerling_make_cable_channel` | fa passare un canale rotondo per un cavo attraverso un corpo da un ingresso a un'uscita, trovando da solo il percorso con curve dolci (Canale per cavi) |
-| `layerling_loft_sketches` | unisce due corpi da schizzo in un loft da un contorno all'altro (Loft tra schizzi) |
+| `layerling_loft_sketches` | unisce da 2 a 12 corpi da schizzo in una transizione, diritta da un contorno al successivo o morbida attraverso tutti (Loft tra schizzi) |
 | `layerling_separate_parts` | Separa una forma nelle sue parti distinte; un corpo da schizzo viene diviso in un corpo per contorno. |
 | `layerling_split_objects` | Taglia a metà solidi o fori con un piano. |
 | `layerling_list_edges` | Elenca gli spigoli CAD reali di un oggetto. |

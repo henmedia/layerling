@@ -1,5 +1,6 @@
 "use client";
 
+import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
@@ -10586,6 +10587,7 @@ export function ShapeInspector({
   boxActions,
   onCentreTextOnCircle,
   onHullKeepHolesChange,
+  onLoftSmoothChange,
   onBlendChange,
   onGroupHoleDiameters,
   canSeparateParts = false,
@@ -10681,6 +10683,7 @@ export function ShapeInspector({
   onCentreTextOnCircle?: () => void;
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (keepHoles: boolean) => void;
+  onLoftSmoothChange?: (smooth: boolean) => void;
   /** A blend built again over another width or more or less finely (Discussion #2166). */
   onBlendChange?: (options: { radius?: number; detail?: BlendDetail }) => Promise<unknown> | void;
   /** The round holes of a group set to a new diameter, all or one (groupHoles.ts); built again by the editor. */
@@ -11858,6 +11861,24 @@ export function ShapeInspector({
             />
             <p className="cylinder-wrap-hint">
               {t(shape.hullKeepHoles ? "inspector.hullKeepHolesOnHint" : "inspector.hullKeepHolesOffHint")}
+              <GuideHelpLink section="intersection" className="inspector-help-link" />
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {/* A loft through three sketches or more runs straight or smoothly (Discussion #3164); switching builds it again. */}
+      {offersSmoothLoft(shape) && onLoftSmoothChange ? (
+        <div className="property-card" data-help-section-all="intersection">
+          <div className="property-list cylinder-wrap-body">
+            <ToggleProperty
+              label={t("inspector.loftSmooth")}
+              value={Boolean(shape.sketchLoftSmooth)}
+              disabled={frozen}
+              onChange={onLoftSmoothChange}
+            />
+            <p className="cylinder-wrap-hint">
+              {t("inspector.loftSmoothHint")}
               <GuideHelpLink section="intersection" className="inspector-help-link" />
             </p>
           </div>

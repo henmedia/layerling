@@ -133,7 +133,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_make_mold` | membuat acuan atau dadu daripada model induk: acuan dua bahagian untuk tuangan (juga empat bahagian, dituang melalui kelim, dengan lubang sumbu), kotak tuangan silikon, acuan kulit silikon bersama cangkerangnya, acuan teras untuk bekas, dua bekas untuk menuang separuh bahagian acuan, acuan tuangan slip plaster berkeping dengan kotak bercetak untuk menuangnya, acuan terbuka, atau cop dan dadu untuk kepingan; ia menjawab dengan bahan yang perlu dibancuh (Acuan & dadu) |
 | `layerling_bar_between_points` | membuat batang antara dua titik, iaitu silinder dengan diameter dan panjang yang melepasi setiap titik (Batang di sepanjang ukuran) |
 | `layerling_make_cable_channel` | menjalankan saluran bulat untuk kabel melalui jasad dari pintu masuk ke pintu keluar, mencari laluannya sendiri dengan selekoh lembut (Saluran kabel) |
-| `layerling_loft_sketches` | menyambungkan dua jasad lakaran menjadi bentuk loteng dari satu garis luar ke garis luar yang lain (Loteng lakaran) |
+| `layerling_loft_sketches` | menggabungkan 2 hingga 12 badan lakaran menjadi loft, lurus dari satu garis luar ke yang seterusnya atau licin melalui semuanya (Loteng lakaran) |
 | `layerling_separate_parts` | mengasingkan bentuk kepada bahagian longgarnya, jasad lakaran kepada satu jasad bagi setiap garis luar |
 | `layerling_split_objects` | memotong pepejal atau lubang kepada dua bahagian dengan satu satah |
 | `layerling_list_edges` | menyenaraikan tepi CAD sebenar bagi sesuatu objek |
