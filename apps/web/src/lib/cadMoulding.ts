@@ -39,13 +39,14 @@ type Run = { ends: [End, End]; round: { centre: Vec3; axis: Vec3; angle: number 
 
 /** An edge to lay the moulding along, with the faces that meet there. */
 export type MouldingEdge = { edge: ShapeHandle; faces: ShapeHandle[] };
-/** How many of the picked edges lie on each face. */
+/** How many of the picked edges lie on each face, full circles left out: alone in their loop, they have no corner to leave open. */
 type PickedEdges = Map<ShapeHandle, number>;
 
 /**
  * The wall of an edge: of its two faces the more upright one, so a cornice hangs under the edge of a roof and a skirting
  * board stands on the floor. Of two alike it is the one with more of the picked edges, so that a wall picked as a whole
  * keeps its frame to itself (Discussion #3152), and then the larger one, the wall round a window and not its reveal.
+ * A round window picked on both sides of a wall has both rims on its reveal, which is why full circles do not count.
  */
 function wallFirst(cad: OcctKernel, faces: ShapeHandle[], picked: PickedEdges, middle: Vec3, otherFace: boolean) {
   if (faces.length !== 2) throw new Error(MOULDING_FAILED_MESSAGE);
@@ -569,7 +570,7 @@ export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile,
     const moments = profileMoments(profile);
     const profileKey = JSON.stringify(profile);
     const picked: PickedEdges = new Map();
-    for (const face of edges.flatMap(({ faces }) => faces)) picked.set(face, (picked.get(face) ?? 0) + 1);
+    for (const face of edges.flatMap(({ edge, faces }) => cad.curveIsClosed(edge) ? [] : faces)) picked.set(face, (picked.get(face) ?? 0) + 1);
     const runs = edges.map((edge) => runAlong(cad, edge, picked, otherFace, own));
     openCorners = joinRuns(runs, points);
     const built = runs.map((run) => cachedRunSolid(cad, run, profile, profileKey, points, moments, own));

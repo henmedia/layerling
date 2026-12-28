@@ -127,6 +127,18 @@ describe("a moulding along picked edges", () => {
     expect(made.bodies).toBe(1);
   });
 
+  it("frames a round window on both sides of the wall when both rims are picked, not inside the hole (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3), s = section(profile);
+    const wall = cad.cut(box(60, 40, 6), cad.translate(cad.makeCylinder(8, 20), 0, 20, -10));
+    const rims = (low: number[], high: number[]) => Math.abs(low[2] - high[2]) < 1e-3 && low[0] > -9 && high[0] < 9;
+    expect(edgesOf(wall, rims)).toHaveLength(2);
+    const made = lay(wall, rims, profile);
+    about(made.volume, 2 * s.area * 2 * Math.PI * (8 + s.q));
+    expect([made.bodies, made.openCorners]).toEqual([2, 0]);
+    expect([made.bounds.zmin, made.bounds.zmax, made.bounds.xmax].map((x) => Number(x.toFixed(3)))).toEqual([-5, 5, 11]);
+    expect(made.shared).toBeLessThan(1e-6);
+  });
+
   it("ends square where the picked edges end: a skirting board on three walls", () => {
     const profile = mouldingProfile("skirting", 3, 9), s = section(profile);
     const made = lay(box(60, 30, 40), (low, high) => atHeight(0)(low, high) && low[2] < 19.9, profile);
