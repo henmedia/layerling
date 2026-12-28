@@ -56,7 +56,7 @@ You can also **run it yourself**: install it as an app (it then starts without i
   - **Model making:** doors, windows, roofs, stairs and brick walls.
   - **Decoration and signs:** vases, lampshades, picture frames, surface textures, name tags, QR codes, Braille.
 - **Start with simple shapes** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
-- **Finish the edges** – chamfer or fillet any edge, round it out concave, run a moulding along it, and change or remove it later. The geometry stays exact.
+- **Finish the edges** – chamfer or fillet any edge, round it out concave or with two different sizes, run a moulding along it, and change or remove it later. The geometry stays exact.
 - **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, blend, adapter, intersect.
 - **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap, latch or seal with a gasket, print-in-place hinges and cable chains, gears (including worm and throated worm wheel drives), GT2, V-groove and rope pulleys (with optional thrust rings or ball bearing seats), and a clearance check before you print.
 - **Print it well** – more than 230 printer plates, several plates per design, overhangs marked, a print check that finds thin walls and floating parts, support ribs, and colour painting for multicolour prints.
