@@ -2,6 +2,8 @@ import * as THREE from "three";
 import {
   analyzeTriangleSoup,
   parseSvgForImport,
+  SVG_TOUCH_CLOSING,
+  SVG_TOUCH_CLOSING_LARGER,
   svgProfilePaths,
   svgSketchPaths,
 } from "@/lib/svgImport";
@@ -516,11 +518,54 @@ export function svgSketchMatchesMesh(sketch: WorkplaneShape, mesh: WorkplaneShap
   const sketchPositions = sketch.importedMesh?.positions;
   const meshPositions = mesh.importedMesh?.positions;
   if (!sketchPositions?.length || !meshPositions?.length) return false;
-  const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.05, Math.max(a, b) * 0.01);
-  if (!close(sketch.width, mesh.width) || !close(sketch.depth, mesh.depth)) return false;
-  const sketchArea = extrudedArea(sketchPositions, sketch.height) - overlap;
-  const meshArea = area ?? extrudedArea(meshPositions, mesh.height);
-  return Math.abs(sketchArea - meshArea) <= Math.max(meshArea * 0.03, 0.01);
+  if (!sameLength(sketch.width, mesh.width) || !sameLength(sketch.depth, mesh.depth)) return false;
+  return sameArea(extrudedArea(sketchPositions, sketch.height) - overlap, area ?? extrudedArea(meshPositions, mesh.height));
+}
+
+const sameLength = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.05, Math.max(a, b) * 0.01);
+const sameArea = (a: number, b: number) => Math.abs(a - b) <= Math.max(b * 0.03, 0.01);
+
+/**
+ * Whether the mesh is smaller than the sketch body only by what its build trims off: to part outlines that touch in a
+ * corner it shrinks the drawing by a hair and grows it back, and a tip that runs out thinner than that is gone - half a
+ * millimetre of the bow of a ship's rib, enough for svgSketchMatchesMesh to refuse the sketch (Discussion #3164). The
+ * sketch's own outline is trimmed the same way and held to the mesh, and the sketch body to its untrimmed outline.
+ * Gives how far the middle of the whole outline lies from the middle of the trimmed one, for a drawing that keeps its
+ * place; null when it is another body, or when a part of it is trimmed away altogether, which the import says.
+ */
+export function svgSketchTrimmedInMesh(runtime: ManifoldToplevel, profile: SketchProfile, sketch: WorkplaneShape, mesh: WorkplaneShape, overlap = 0): { x: number; z: number } | null {
+  const sketchPositions = sketch.importedMesh?.positions;
+  const meshPositions = mesh.importedMesh?.positions;
+  if (!sketchPositions?.length || !meshPositions?.length) return null;
+  const made: Array<InstanceType<ManifoldToplevel["CrossSection"]>> = [];
+  const keep = <Section extends InstanceType<ManifoldToplevel["CrossSection"]>>(section: Section) => {
+    made.push(section);
+    return section;
+  };
+  try {
+    const regions = cadSketchRegions(profile).map(({ outer, holes }) => keep(new runtime.CrossSection(
+      [outer, ...holes].map((path) => finelySampledPath(path).map(({ x, z }) => [x, z] as [number, number])), "EvenOdd",
+    )));
+    if (!regions.length) return null;
+    const whole = keep(runtime.CrossSection.union(regions));
+    if (!sameArea(extrudedArea(sketchPositions, sketch.height) - overlap, whole.area())) return null;
+    const parts = whole.decompose().map(keep);
+    const wholeBox = whole.bounds();
+    const meshArea = extrudedArea(meshPositions, mesh.height);
+    for (const trim of [SVG_TOUCH_CLOSING, ...SVG_TOUCH_CLOSING_LARGER]) {
+      const trimmed = keep(keep(whole.offset(-trim, "Miter", 2, 0)).offset(trim, "Round", 2, 8));
+      if (trimmed.isEmpty() || parts.some((part) => keep(part.intersect(trimmed)).isEmpty())) return null;
+      const box = trimmed.bounds();
+      if (!sameLength(box.max[0] - box.min[0], mesh.width) || !sameLength(box.max[1] - box.min[1], mesh.depth) || !sameArea(trimmed.area(), meshArea)) continue;
+      const middle = (bounds: typeof box, axis: 0 | 1) => (bounds.min[axis] + bounds.max[axis]) / 2;
+      return { x: middle(wholeBox, 0) - middle(box, 0), z: middle(wholeBox, 1) - middle(box, 1) };
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    made.forEach(freeManifold);
+  }
 }
 
 function extrudedArea(positions: readonly number[], height: number) {

@@ -1805,9 +1805,9 @@ export async function prepareSvgImport(timeoutMs = 10_000) {
  * out as one clean solid, where the caps built from each outline alone can overlap or turn the wrong way and
  * leave a body that no cut can use (#420). Null when the kernel cannot make it; the plain build then goes on.
  */
-const SVG_TOUCH_CLOSING = 0.05;
+export const SVG_TOUCH_CLOSING = 0.05;
 const SVG_TOUCH_SIMPLIFY = 0.002;
-const SVG_TOUCH_CLOSING_LARGER = [0.1, 0.2, 0.35];
+export const SVG_TOUCH_CLOSING_LARGER = [0.1, 0.2, 0.35];
 // A part drawn no nearer to the rest than this, and no thinner, is safe as it is drawn: the closing's own measure,
 // five hundred times what the later steps weld.
 const SVG_PLAIN_CLEARANCE = SVG_TOUCH_CLOSING;

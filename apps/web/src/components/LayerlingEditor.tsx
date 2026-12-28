@@ -396,7 +396,7 @@ import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { revolveBodyStretch, scaledRevolveSketchProfile, scaledRevolveSettings, sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { waitWhile, type WaitWhileOutcome } from "@/lib/waitWhile";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { MAX_SVG_SKETCH_SEGMENTS, sketchImportFromSvg, svgBarOverlap, SvgSketchImportError, svgSketchIsClosed, svgSketchMatchesMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
+import { MAX_SVG_SKETCH_SEGMENTS, sketchImportFromSvg, svgBarOverlap, SvgSketchImportError, svgSketchIsClosed, svgSketchMatchesMesh, svgSketchTrimmedInMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
 import { imageTraceProfile, sketchGeometryFromTrace, type TracedSize } from "@/lib/sketchImageTrace";
 import type { PictureTrace } from "@/lib/pictureTrace";
 import type { RasterPart } from "@/lib/rasterTrace";
@@ -33301,7 +33301,7 @@ export function LayerlingEditor({
       // kernel build it differently from the mesh, the mesh stays.
       // A DXF comes in as sketch bodies of its outlines, its holes loose holes beside them (#774).
       sketchFromProfile: async (profile, height) => canonicalizeShape(await cadShapeFromSketchProfile(profile, height)),
-      svgAsSketch: async (mesh, profile) => {
+      svgAsSketch: async (mesh, profile, keepsPlace) => {
         const closedBody = async (source: SketchProfile) => {
           const body = await cadShapeFromSketchProfile(source, mesh.height).catch(() => null);
           return body && svgSketchIsClosed(body) ? body : null;
@@ -33313,6 +33313,7 @@ export function LayerlingEditor({
         // A bar across a U is a body beside it: where the two overlap the sketch has both, the mesh one.
         const overlap = built ? svgBarOverlap(await getManifoldRuntime(), cleaned ?? profile) : 0;
         let area: number | undefined;
+        let drawn = cleaned ?? profile;
         if (!built) {
           // Outlines that cross one another, as a traced picture can bring, the kernel refuses (Discussion #2210): untangled,
           // and held to the area they fill even-odd, since the mesh fills them otherwise.
@@ -33320,11 +33321,16 @@ export function LayerlingEditor({
           if (untangled) {
             built = await closedBody(untangled.profile);
             area = untangled.area;
+            drawn = untangled.profile;
           }
         }
         // Or else the mesh stays.
-        if (!built || !svgSketchMatchesMesh(built, mesh, area, overlap)) return null;
-        return canonicalizeShape({ ...built, name: mesh.name, color: mesh.color, x: mesh.x, z: mesh.z });
+        if (!built) return null;
+        // The mesh loses a hair-thin tip, the sketch has it (Discussion #3164): then the middles differ by half of it.
+        const trimmed = svgSketchMatchesMesh(built, mesh, area, overlap) ? { x: 0, z: 0 } : svgSketchTrimmedInMesh(await getManifoldRuntime(), drawn, built, mesh, overlap);
+        if (!trimmed) return null;
+        const moved = keepsPlace ? trimmed : { x: 0, z: 0 };
+        return canonicalizeShape({ ...built, name: mesh.name, color: mesh.color, x: mesh.x + moved.x, z: mesh.z + moved.z });
       },
       // A STEP file can keep the kernel busy for minutes: its message stays until the import ends (#286).
       onProgress: (index, total, file, isStep) => setNotice(t("status.importingFile", {

@@ -1,0 +1,132 @@
+// @vitest-environment jsdom
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
+import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { svgIconArea } from "@/lib/editorTextTags";
+import { importModelFiles } from "@/lib/modelImport";
+import { analyzeTriangleSoup } from "@/lib/svgImport";
+import { svgBarOverlap, svgSketchIsClosed, svgSketchMatchesMesh, svgSketchTrimmedInMesh } from "@/lib/svgSketch";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * An SVG whose outline runs out into a hair-thin tip, the rib at a ship's bow (Discussion #3164): the mesh loses the tip,
+ * and the sketch was refused because it had it. Built with the real kernels.
+ */
+function occtDir() {
+  return dirname(fileURLToPath(import.meta.resolve("occt-wasm")));
+}
+vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/cadModifierRuntime")>()),
+  CAD_MODIFIER_RUNTIME_BASE: pathToFileURL(occtDir()).href,
+}));
+vi.mock("occt-wasm", async (importOriginal) => {
+  const original = await importOriginal<typeof import("occt-wasm")>();
+  const init = original.OcctKernel.init.bind(original.OcctKernel);
+  original.OcctKernel.init = ((options: object) => init({ ...options, wasm: join(occtDir(), "occt-wasm.wasm") })) as typeof original.OcctKernel.init;
+  return original;
+});
+
+type Listener = { onmessage: ((event: { data: unknown }) => void) | null };
+let page: Listener | null = null;
+const inside: { location: Location; postMessage: (message: unknown) => void; onmessage: ((event: { data: unknown }) => void) | null } = {
+  location: window.location,
+  postMessage: (message) => page?.onmessage?.({ data: message }),
+  onmessage: null,
+};
+beforeAll(async () => {
+  setManifoldAssetBase(pathToFileURL(resolve("apps/web/public") + "/").href);
+  (globalThis as unknown as { self: unknown }).self = inside;
+  (globalThis as unknown as { Worker: unknown }).Worker = class {
+    onmessage: Listener["onmessage"] = null;
+    onerror = null;
+    onmessageerror = null;
+    constructor() { page = this; }
+    postMessage(message: unknown) { inside.onmessage!({ data: structuredClone(message) }); }
+    terminate() {}
+  };
+  await import("@/workers/sketchCad.worker");
+});
+
+const drawing = (width: number, height: number, content: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}mm" height="${height}mm">${content}</svg>`;
+const RIB = drawing(6, 26, `<path d="M1.5 0 L4.5 0 Q4 16 3 26 Q2 16 1.5 0 Z"/>`);
+
+type Options = NonNullable<Parameters<typeof importModelFiles>[1]>;
+let trimmedBodies = 0;
+/** As the editor reads it in (svgAsSketch in LayerlingEditor.tsx). */
+async function imported(source: string, options: Options = {}): Promise<WorkplaneShape[]> {
+  trimmedBodies = 0;
+  const result = (await importModelFiles([new File([source], "rib.svg", { type: "image/svg+xml" })], {
+    svgAsSketch: async (mesh, profile, keepsPlace) => {
+      const built = await cadShapeFromSketchProfile(profile, mesh.height).catch(() => null);
+      if (!built || !svgSketchIsClosed(built)) return null;
+      const runtime = await getManifoldRuntime();
+      const overlap = svgBarOverlap(runtime, profile);
+      const matches = svgSketchMatchesMesh(built, mesh, undefined, overlap);
+      const trimmed = matches ? { x: 0, z: 0 } : svgSketchTrimmedInMesh(runtime, profile, built, mesh, overlap);
+      if (!trimmed) return null;
+      if (!matches) trimmedBodies += 1;
+      const moved = keepsPlace ? trimmed : { x: 0, z: 0 };
+      return { ...built, color: mesh.color, x: mesh.x + moved.x, z: mesh.z + moved.z };
+    },
+    ...options,
+  }))!;
+  expect(result.failures).toEqual([]);
+  return result.shapes;
+}
+const area = (shape: WorkplaneShape) => Math.abs(analyzeTriangleSoup(shape.importedMesh!.positions).volume) / shape.height;
+
+describe("an SVG with a hair-thin tip (Discussion #3164)", () => {
+  it("comes in as a sketch, the tip in its full length", async () => {
+    const [rib] = await imported(RIB, { svgKeepPagePosition: false });
+    expect(rib.sketchProfile).toBeTruthy();
+    expect([rib.width, rib.depth]).toEqual([expect.closeTo(3, 3), expect.closeTo(26, 3)]);
+    expect(trimmedBodies).toBe(1);
+    // Where every import lands, centred on itself.
+    const [plain] = await imported(drawing(20, 20, `<path d="M0 0H20V20H0Z"/>`), { svgKeepPagePosition: false });
+    expect([rib.x, rib.z]).toEqual([plain.x, plain.z]);
+  });
+
+  it("keeps its place on the page and beside its other colours", async () => {
+    const [rib] = await imported(drawing(60, 40, `<path d="M11.5 4 L14.5 4 Q14 20 13 30 Q12 20 11.5 4 Z"/>`), { svgKeepPagePosition: true });
+    // A square with the same middle, which loses nothing.
+    const [square] = await imported(drawing(60, 40, `<path d="M8 12H18V22H8Z"/>`), { svgKeepPagePosition: true });
+    expect(Math.abs(rib.x - square.x)).toBeLessThan(0.01);
+    expect(Math.abs(rib.z - square.z)).toBeLessThan(0.01);
+    expect(rib.depth).toBeCloseTo(26, 3);
+    const colours = await imported(drawing(60, 40, `<path fill="#f00" d="M11.5 4 L14.5 4 Q14 20 13 30 Q12 20 11.5 4 Z"/><path fill="#00f" d="M30 4H50V30H30Z"/>`), { svgKeepPagePosition: true });
+    expect(colours).toHaveLength(2);
+    expect(colours.every((shape) => shape.sketchProfile)).toBe(true);
+    // Both reach from 4 to 30 down the page.
+    expect(Math.abs(colours[0].z - colours[1].z)).toBeLessThan(0.01);
+  });
+
+  it("meets a typed size with the tip", async () => {
+    for (const [options, size] of [[{ svgHeight: 52 }, [6, 52]], [{ svgHeight: 13 }, [1.5, 13]], [{ svgWidth: 6 }, [6, 52]]] as const) {
+      const [rib] = await imported(RIB, options);
+      expect(rib.sketchProfile).toBeTruthy();
+      expect(Math.abs(("svgWidth" in options ? rib.width - size[0] : rib.depth - size[1]))).toBeLessThan(0.02);
+      expect(Math.abs(rib.width / rib.depth - 3 / 26)).toBeLessThan(0.001);
+    }
+  });
+
+  it("several tips, and a tip on a hole, come in whole", async () => {
+    const [star] = await imported(drawing(40, 40, `<path d="M20 0 L21 19 L40 20 L21 21 L20 40 L19 21 L0 20 L19 19 Z"/>`));
+    expect(star.sketchProfile).toBeTruthy();
+    expect([star.width, star.depth]).toEqual([expect.closeTo(40, 3), expect.closeTo(40, 3)]);
+    const [holed] = await imported(drawing(6, 26, `<path fill-rule="evenodd" d="M1.5 0 L4.5 0 Q4 16 3 26 Q2 16 1.5 0 Z M2.5 2H3.5V4H2.5Z"/>`));
+    expect(holed.sketchProfile).toBeTruthy();
+    expect(area(holed)).toBeLessThan(area((await imported(RIB))[0]) - 1.9);
+  });
+
+  it("another body than the mesh stays the mesh", async () => {
+    // Two squares that cross: the sketch has the overlap twice.
+    const [crossed] = await imported(drawing(40, 40, `<path d="M0 0H20V20H0Z"/><path d="M12 8H32V28H12Z"/>`));
+    expect(crossed.sketchProfile).toBeUndefined();
+  });
+
+  it("an icon tag takes such a drawing too", async () => {
+    await expect(svgIconArea("rib.svg", RIB, 30)).resolves.toMatchObject({ name: "rib" });
+  });
+});

@@ -13,7 +13,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { importedShapeFromSvg } from "@/lib/svgImport";
-import { sketchProfileFromSvg, svgSketchMatchesMesh } from "@/lib/svgSketch";
+import { sketchProfileFromSvg, svgSketchMatchesMesh, svgSketchTrimmedInMesh } from "@/lib/svgSketch";
 import { sampledPath, strokedSketchProfile } from "@/lib/sketchStroke";
 import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { DEFAULT_TEXT_LOGO_COLOR, DEFAULT_TEXT_LOGO_SIZE, normalizedLogoRings } from "@/lib/textLogo";
@@ -367,7 +367,9 @@ export async function svgIconArea(fileName: string, text: string, width: number,
   const profile = sketchProfileFromSvg(text);
   if (!profile) throw unreadable();
   const probe = await cadShapeFromSketchProfile(profile, 1).catch(() => null);
-  if (!probe || !svgSketchMatchesMesh(probe, { ...importedShapeFromSvg(fileName, text), mirrorZ: true })) throw unreadable();
+  if (!probe) throw unreadable();
+  const mesh = { ...importedShapeFromSvg(fileName, text), mirrorZ: true };
+  if (!svgSketchMatchesMesh(probe, mesh) && !svgSketchTrimmedInMesh(await getManifoldRuntime(), profile, probe, mesh)) throw unreadable();
   const area = await iconTagArea(iconSourceProfile(profile), probe.width, width);
   return { area, name: iconFileName(fileName) || "Icon tag" };
 }

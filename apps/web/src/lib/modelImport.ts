@@ -160,9 +160,10 @@ export async function importModelFiles(
     cancelled?: () => boolean;
     /**
      * Builds an SVG as a sketch body (#197), given the mesh the import would make otherwise and
-     * the sketch of its outlines. Null keeps the mesh - so does an import without it.
+     * the sketch of its outlines. Null keeps the mesh - so does an import without it. `keepsPlace`: the drawing
+     * stays where it lies on its page, or beside its other colours, instead of being centred on itself.
      */
-    svgAsSketch?: (mesh: WorkplaneShape, profile: SketchProfile) => Promise<WorkplaneShape | null>;
+    svgAsSketch?: (mesh: WorkplaneShape, profile: SketchProfile, keepsPlace: boolean) => Promise<WorkplaneShape | null>;
     /**
      * Builds a sketch body from a sketch and its height: how a DXF comes in (#774). Without it a DXF cannot be read
      * (the dashboard's import has no kernel at hand).
@@ -418,7 +419,7 @@ export async function importModelFiles(
           for (const part of colours.parts) {
             const mesh = { ...part.shape, mirrorZ: true };
             const profile = options.svgAsSketch ? sketchProfileFromSvgPaths(part.paths) : null;
-            const sketched = profile ? await options.svgAsSketch!(mesh, profile).catch(() => null) : null;
+            const sketched = profile ? await options.svgAsSketch!(mesh, profile, true).catch(() => null) : null;
             countCrossing(mesh, part.crossingOutlines, sketched);
             result.shapes.push(sketched ?? { ...mesh, importedMesh: { ...mesh.importedMesh!, sourceFormat: "json" } });
           }
@@ -428,7 +429,18 @@ export async function importModelFiles(
         }
         // A sketch body carries its outline itself and needs neither the file nor its mesh.
         const profile = options.svgAsSketch ? sketchProfileFromSvg(text) : null;
-        const sketched = profile ? await options.svgAsSketch!(shape, profile).catch(() => null) : null;
+        let sketched = profile ? await options.svgAsSketch!(shape, profile, svg.pageKept === true).catch(() => null) : null;
+        // The typed size was met by the mesh, which loses a hair-thin tip (Discussion #3164): the body is to have it, tip and all.
+        const typed = sketched && typedSize ? (wishedWidth && wishedWidth > 0 ? [wishedWidth, sketched.width] : [wishedHeight!, sketched.depth]) : null;
+        if (typed && Math.abs(typed[0] - typed[1]) > 0.02) {
+          const fitted = scaleSvgText(text, typed[0] / typed[1]);
+          const fittedProfile = fitted === text ? null : sketchProfileFromSvg(fitted);
+          if (fittedProfile) {
+            const fittedSvg = importedShapeFromSvgWithReport(file.name, fitted, { keepPagePosition });
+            const again = await options.svgAsSketch!({ ...fittedSvg.shape, mirrorZ: true, color: importColor }, fittedProfile, fittedSvg.pageKept === true).catch(() => null);
+            if (again) sketched = again;
+          }
+        }
         countCrossing(shape, svg.crossingOutlines, sketched);
         sayLeftOut();
         if (sketched) {
