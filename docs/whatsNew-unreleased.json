@@ -163,5 +163,20 @@
     "guide": {
       "section": "exporting"
     }
+  },
+  {
+    "title": {
+      "en": "Random holes that differ from each other",
+      "de": "Zufällige Löcher, die nicht alle gleich sind",
+      "da": "Tilfældige huller, der ikke er ens"
+    },
+    "body": {
+      "en": "The hole pattern tool can now make the holes of the \"Random\" arrangement different from each other. \"Size spread\" makes each one a little smaller or larger, \"Turn spread\" turns each one its own way.\n\nThis suits vents that should look less regular, and your own shapes as well, such as stones, studs or trees on a base. The distance to the edge and between the holes is kept for the largest one. At 0 everything is as before.",
+      "de": "Das Lochmuster kann die Löcher der Anordnung „Zufällig“ jetzt verschieden machen. „Streuung der Größe“ macht jedes etwas kleiner oder größer, „Streuung der Drehung“ dreht jedes anders.\n\nDas passt zu Lüftungslöchern, die weniger gleichmäßig aussehen sollen, und auch zu eigenen Formen, etwa Steinen, Noppen oder Bäumen auf einer Platte. Die Abstände zum Rand und zueinander gelten für das größte Loch. Bei 0 bleibt alles wie bisher.",
+      "da": "Hulmønster kan nu gøre hullerne i opstillingen \"Tilfældig\" forskellige fra hinanden. \"Spredning i størrelse\" gør hvert hul lidt mindre eller større, og \"Spredning i drejning\" drejer hvert af dem på sin egen måde.\n\nDet passer til ventilationshuller, der skal se mindre ensartede ud, og også til dine egne former, for eksempel sten, knopper eller træer på en plade. Afstanden til kanten og mellem hullerne gælder for det største hul. Ved 0 er alt som før."
+    },
+    "guide": {
+      "section": "holePattern"
+    }
   }
 ]
