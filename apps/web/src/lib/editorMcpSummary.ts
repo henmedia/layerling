@@ -487,6 +487,8 @@ function mcpCorrugatedSettings(shape: WorkplaneShape): Record<string, string | n
 /** The bar's measures as its section takes them, as the properties show them: those its type has. */
 function mcpProfileBarSettings(shape: WorkplaneShape): Record<string, string | number> {
   const layout = profileBarLayout({ ...shape, width: shapeWidth(shape), hole: false });
+  // The filler of a slotted bar has that bar's slot for its section: its play is all it can be asked for.
+  if (shape.profileBarFill) return { profileBarType: "insert", profileBarClearance: shape.profileBarFill.play, ...(shape.profileBarFill.snap !== undefined ? { profileBarSnap: shape.profileBarFill.snap } : {}), ...(shape.profileBarFill.of ? { profileBarFillerOf: shape.profileBarFill.of } : {}) };
   return {
     profileBarType: layout.type,
     profileBarWeb: builtMeasure(shape.profileBarWeb, layout.web),

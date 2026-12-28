@@ -90,6 +90,14 @@ export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle" | "uChan
 export type BentTubeLid = { of?: string; play: number };
 
 /**
+ * A profile bar that fills a slot of a slotted one down to its floor (lib/profileBarFill): `of` is that bar's id while it
+ * follows it, `play` the gap on every side in mm, `bar` the section whose slot it fills, so it stands without the bar too.
+ * With `snap` it is a strip that snaps in behind the slot's lips and comes out again, and `snap` how far it reaches behind
+ * each of them in mm.
+ */
+export type ProfileBarFill = { of?: string; play: number; snap?: number; bar: { width: number; height: number; double?: boolean; web: number; flange: number; slot: number } };
+
+/**
  * One link of a bent tube: a straight run of `length`, then a circular bend of
  * `bendAngle` degrees around a centre line radius of `bendRadius`. `roll`
  * turns the plane of this bend about the running direction, in degrees,
@@ -3023,6 +3031,8 @@ export type WorkplaneShape = {
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];
+  /** Profile bar, insert: it fills a whole slot of a slotted bar instead of closing its mouth only (Discussion #3039). */
+  profileBarFill?: ProfileBarFill;
   /** Bent tube, U channel profile: the snap-on lid of a channel, which it follows (Discussion #2929). */
   bentTubeLid?: BentTubeLid;
   text?: string;

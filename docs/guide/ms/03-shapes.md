@@ -559,11 +559,15 @@ Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.sepa
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} menawarkan rel DIN 35 mm, setinggi 7.5 atau 15 mm. Rel ini terletak pada dua bebibirnya, dan {{ui:prop.profileBarHat}} ialah ukuran luar bahagian yang timbul. Kekalkan {{ui:prop.profileBarFlange}} hampir dengan yang asal supaya klip masih padan, dan besarkan {{ui:prop.profileBarWeb}} jika rel perlu menanggung beban: plastik lebih cepat bengkok daripada keluli.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} menawarkan 20, 30 dan 40 mm dengan satu alur pada setiap sisi. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} dan {{ui:prop.profileBarBore}} boleh diubah. Alur berbeza antara pengeluar, jadi ukur nat anda dahulu. 20 × 40 mm mempunyai dua alur pada setiap sisi panjang dan satu pada setiap sisi pendek.
 - {{ui:profileBar.insert}}: menggelongsor dari hujung ke dalam alur {{ui:profileBar.slotted}} dan menutupnya rata dengan bahagian luar. {{ui:prop.profileBarSize}} menyatakan profil yang sepadan, dan {{ui:prop.snapFitClearance}} ialah ruang pada setiap sisi. Ia terletak pada sisi lebarnya, jadi ia dicetak tanpa sokongan. Untuk alur lain, ubah lebar, tinggi dan kedua-dua ketebalan.
+- {{ui:prop.profileBarFill}} dalam tetapan {{ui:profileBar.slotted}} meletakkan batang padu di sebelahnya yang mengisi alur hingga ke dasarnya. Ia mengikut saiz dan panjang profil, dan {{ui:prop.profileBarFillPlay}} ialah ruang pada setiap sisi. Ia menggelongsor masuk dari hujung dan dicetak tanpa sokongan. Jika profil dipadam, pengisi kekal, jadi ia boleh dicetak bersendirian; salin untuk alur lain.
+- {{ui:prop.profileBarSnap}} ialah penutup yang mengetap masuk ke dalam alur dari luar: dua kakinya mencangkuk di belakang bibir pada kedua-dua sisi. {{ui:prop.profileBarSnapGrip}} ialah sejauh mana kaki mencapai belakang setiap bibir. Tekan masuk dari satu hujung ke hujung yang lain; untuk mengeluarkannya, tolak pemutar skru kecil di antara penutup dengan bibir dan angkat. Ia dicetak berbaring di atas penutupnya tanpa sokongan, dan boleh dipotong mengikut sebarang panjang.
 - Supaya bar menggelongsor dalam bahagian lain, salin bar itu, jadikan salinannya lubang dan kumpulkan dengan bahagian tersebut. {{ui:prop.profileBarClearance}} membesarkan keratan lubang pada setiap sisi; panjangnya kekal, jadi biarkan lubang terkeluar sedikit di hujung bahagian.
 
 Setiap profil ialah jasad tepat: anda boleh membulatkan dan menyerongkan tepinya, dan eksport STEP menulisnya begitu.
 
 ![Sembilan profil sebelah-menyebelah: I, T, U, C, Z dan L, rel DIN, profil beralur dan penutup alur.](shot:profile-bar)
+
+![Profil beralur dengan dua pengisinya di sebelah: yang padu dan jalur penutup yang mengetap masuk.](shot:profile-bar-fillers)
 
 ## Kepingan beralun
 

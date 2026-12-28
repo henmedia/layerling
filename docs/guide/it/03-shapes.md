@@ -559,11 +559,15 @@ Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separatePa
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} offre la guida DIN da 35 mm, alta 7,5 o 15 mm. Poggia sulle sue due ali, e {{ui:prop.profileBarHat}} è la misura esterna della parte rialzata. Tieni {{ui:prop.profileBarFlange}} vicino all’originale perché le clip si aggancino ancora, e aumenta {{ui:prop.profileBarWeb}} se la guida deve reggere un peso: la plastica si piega prima dell’acciaio.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} offre 20, 30 e 40 mm con una scanalatura su ogni lato. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} si possono cambiare. Le scanalature variano da un produttore all’altro, quindi misura prima i tuoi dadi. Il 20 × 40 mm ha due scanalature su ogni lato lungo e una su ogni lato corto.
 - {{ui:profileBar.insert}}: si infila dall’estremità nella scanalatura di un {{ui:profileBar.slotted}} e la chiude a filo con l’esterno. {{ui:prop.profileBarSize}} indica il profilo a cui si adatta, e {{ui:prop.snapFitClearance}} è lo spazio su ogni lato. Poggia sul lato largo, quindi si stampa senza supporti. Per altre scanalature cambia la larghezza, l’altezza e i due spessori.
+- {{ui:prop.profileBarFill}}, nelle impostazioni di un {{ui:profileBar.slotted}}, posa accanto una barra piena che riempie una scanalatura fino al fondo. Segue la misura e la lunghezza del profilo, e {{ui:prop.profileBarFillPlay}} è lo spazio su ogni lato. Si infila dall’estremità e si stampa senza supporti. Se elimini il profilo il riempimento resta, così puoi stamparlo da solo; copialo per altre scanalature.
+- {{ui:prop.profileBarSnap}} è una copertura che entra a scatto nella scanalatura dall’esterno: le due gambe si agganciano dietro i labbri su entrambi i lati. {{ui:prop.profileBarSnapGrip}} è quanto arrivano dietro ogni labbro. Premila da un’estremità all’altra; per toglierla infila un piccolo cacciavite tra copertura e labbro e solleva. Si stampa sdraiata sulla copertura, senza supporti, e si può tagliare a qualsiasi lunghezza.
 - Per far scorrere una barra in un’altra parte, copiala, trasforma la copia in un foro e raggruppala con quella parte. {{ui:prop.profileBarClearance}} ingrandisce la sezione del foro su ogni lato; la lunghezza resta, quindi lascia sporgere un po’ il foro dalla parte alle estremità.
 
 Ogni profilo è un corpo esatto: puoi raccordarne e smussarne gli spigoli, e l’esportazione STEP lo scrive come tale.
 
 ![I nove profili affiancati: I, T, U, C, Z e L, la guida DIN, il profilo scanalato e l’inserto per scanalatura.](shot:profile-bar)
+
+![Un profilo scanalato con accanto i suoi due riempimenti: quello pieno e la striscia di copertura a scatto.](shot:profile-bar-fillers)
 
 ## Lamiera ondulata
 

@@ -558,11 +558,15 @@ Hälften und Schalen stehen druckfertig nebeneinander; {{ui:inspector.separatePa
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} bietet die 35-mm-Hutschiene, 7,5 oder 15 mm hoch. Sie liegt auf ihren beiden Flanschen, und {{ui:prop.profileBarHat}} ist das Außenmaß des erhöhten Teils. Lass {{ui:prop.profileBarFlange}} nahe am Original, damit Clips noch passen, und mache {{ui:prop.profileBarWeb}} größer, wenn die Schiene etwas tragen soll: Kunststoff biegt sich eher als Stahl.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} bietet 20, 30 und 40 mm mit einer Nut an jeder Seite. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} und {{ui:prop.profileBarBore}} lassen sich ändern. Die Nuten sind je nach Hersteller verschieden, miss also zuerst deine Muttern. 20 × 40 mm hat zwei Nuten an jeder langen Seite und eine an jeder kurzen.
 - {{ui:profileBar.insert}}: Er wird vom Ende her in die Nut eines Stabs mit dem Profil {{ui:profileBar.slotted}} geschoben und schließt sie außen bündig. {{ui:prop.profileBarSize}} nennt das Profil, zu dem er passt, und {{ui:prop.snapFitClearance}} ist der Spalt an jeder Seite. Er liegt auf der breiten Seite und druckt so ohne Stützen. Für andere Nuten änderst du Breite, Höhe und die beiden Dicken.
+- {{ui:prop.profileBarFill}} in den Einstellungen eines {{ui:profileBar.slotted}}s legt einen massiven Stab daneben, der eine Nut bis zum Grund füllt. Er folgt Größe und Länge des Profils, und {{ui:prop.profileBarFillPlay}} ist der Spalt an jeder Seite. Er wird vom Ende her eingeschoben und druckt ohne Stützen. Löschst du das Profil, bleibt der Füller stehen und lässt sich allein drucken; für weitere Nuten kopierst du ihn.
+- {{ui:prop.profileBarSnap}} ist eine Abdeckung, die von außen in die Nut einrastet: Ihre zwei Schenkel greifen auf beiden Seiten hinter die Lippen. {{ui:prop.profileBarSnapGrip}} ist, wie weit sie hinter jede Lippe reichen. Drücke sie von einem Ende zum anderen ein; zum Herausnehmen schiebst du einen kleinen Schraubendreher zwischen Abdeckung und Lippe und hebst sie an. Sie druckt auf der Abdeckung liegend ohne Stützen und lässt sich beliebig ablängen.
 - Soll ein Stab in einem anderen Teil gleiten, kopiere ihn, mache die Kopie zur Aussparung und gruppiere sie mit dem Teil. {{ui:prop.profileBarClearance}} vergrößert den Querschnitt der Aussparung an jeder Seite; die Länge bleibt, lass die Aussparung also an den Enden etwas aus dem Teil herausragen.
 
 Jedes Profil ist ein exakter Körper: Du kannst seine Kanten verrunden und fasen, und der STEP-Export schreibt es als solchen.
 
 ![Die neun Profile nebeneinander: I, T, U, C, Z und L, die Hutschiene, das Nutprofil und der Nuteinsatz.](shot:profile-bar)
+
+![Ein Nutprofil mit seinen beiden Füllern daneben: der massive und die Abdeckleiste zum Einrasten.](shot:profile-bar-fillers)
 
 ## Wellblech
 

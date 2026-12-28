@@ -559,11 +559,15 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}提供 35 mm 的 DIN 導軌，高 7.5 或 15 mm。它以兩側翼緣著地，{{ui:prop.profileBarHat}}是凸起部分的外側尺寸。{{ui:prop.profileBarFlange}}請保持接近原尺寸，卡扣才能裝上；如果導軌需要承重，請加大{{ui:prop.profileBarWeb}}：塑膠比鋼更容易彎曲。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}提供 20、30 和 40 mm，每一面都有一條槽。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}和{{ui:prop.profileBarBore}}都可以修改。各廠家的槽並不相同，請先量好你的螺母。20 × 40 mm 的每個長邊有兩條槽，每個短邊有一條槽。
 - {{ui:profileBar.insert}}：從端頭滑入{{ui:profileBar.slotted}}的槽中，並與外表面齊平地封住它。{{ui:prop.profileBarSize}}指明它適合哪種型材，{{ui:prop.snapFitClearance}}是每側的間隙。它以寬的一面平放，因此無需支撐即可列印。用於其他槽時，請修改寬度、高度和兩個厚度。
+- {{ui:profileBar.slotted}}設定中的{{ui:prop.profileBarFill}}會在旁邊放置一根實心條，把槽一直填到底。它跟隨型材的尺寸和長度，{{ui:prop.profileBarFillPlay}}是每側的間隙。它從端部滑入，無需支撐即可列印。刪除型材後填條仍然保留，因此可以單獨列印；其他槽複製即可。
+- {{ui:prop.profileBarSnap}}是從外側卡入槽中的蓋條：兩條腿在兩側勾住槽唇背面。{{ui:prop.profileBarSnapGrip}}是它們伸到每側槽唇背後的距離。從一端按到另一端；取出時，把小螺絲起子推入蓋條與槽唇之間並撬起。它蓋面朝下平放列印，無需支撐，可切成任意長度。
 - 要讓條在另一個零件中滑動，請複製它，把副本變成孔，再與那個零件組成群組。{{ui:prop.profileBarClearance}}讓孔的截面在每一側變大；長度不變，所以請讓孔在零件兩端稍微伸出一點。
 
 每種型材都是精確實體：可以為它的邊倒圓和倒角，STEP 匯出也會照樣寫出。
 
 ![並排的九種型材：I、T、U、C、Z、L、DIN 導軌、帶槽型材和槽蓋條。](shot:profile-bar)
+
+![帶槽型材及其旁邊的兩種填條：實心填條和卡入的蓋條。](shot:profile-bar-fillers)
 
 ## 浪板
 

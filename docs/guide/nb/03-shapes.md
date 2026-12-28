@@ -559,11 +559,15 @@ Halvdeler og skall står side ved side, klare for utskrift; {{ui:inspector.separ
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} har DIN-skinnen på 35 mm, 7,5 eller 15 mm høy. Den ligger på de to flensene, og {{ui:prop.profileBarHat}} er det utvendige målet på den hevede delen. Hold {{ui:prop.profileBarFlange}} nær originalen, så klips fortsatt passer, og gjør {{ui:prop.profileBarWeb}} større hvis skinnen skal bære noe: plast bøyer seg før stål.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} har 20, 30 og 40 mm med et spor på hver side. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} og {{ui:prop.profileBarBore}} kan endres. Sporene varierer mellom produsenter, så mål mutrene dine først. 20 × 40 mm har to spor på hver lange side og ett på hver korte side.
 - {{ui:profileBar.insert}}: skyves inn fra enden i sporet på profilen {{ui:profileBar.slotted}} og lukker det i flukt med utsiden. {{ui:prop.profileBarSize}} sier hvilken profil den passer til, og {{ui:prop.snapFitClearance}} er mellomrommet på hver side. Den ligger på den brede siden, så den skrives ut uten støtter. For andre spor endrer du bredden, høyden og de to tykkelsene.
+- {{ui:prop.profileBarFill}} i innstillingene for en {{ui:profileBar.slotted}} legger en massiv stang ved siden av som fyller et spor helt til bunnen. Den følger profilens størrelse og lengde, og {{ui:prop.profileBarFillPlay}} er mellomrommet på hver side. Den skyves inn fra enden og skrives ut uten støtte. Sletter du profilen, blir fyllingen værende, så den kan skrives ut alene; kopier den til flere spor.
+- {{ui:prop.profileBarSnap}} er et deksel som klikker inn i sporet utenfra: de to beina griper bak leppene på begge sider. {{ui:prop.profileBarSnapGrip}} er hvor langt de når bak hver leppe. Press den inn fra den ene enden til den andre; ta den ut ved å skyve et lite skrujern inn mellom deksel og leppe og løfte. Den skrives ut liggende på dekselet uten støtte og kan kappes til hvilken som helst lengde.
 - Skal en stang gli i en annen del, kopierer du den, gjør kopien til et hull og grupperer den med delen. {{ui:prop.profileBarClearance}} gjør tverrsnittet til hullet større på hver side; lengden blir den samme, så la hullet stikke litt ut av delen i endene.
 
 Hver profil er et eksakt legeme: du kan avrunde og avfase kantene, og STEP-eksporten skriver den som det.
 
 ![De ni profilene side om side: I, T, U, C, Z og L, DIN-skinnen, sporprofilen og sporinnsatsen.](shot:profile-bar)
+
+![En sporprofil med de to fyllingene ved siden av: den massive og dekklisten som klikker inn.](shot:profile-bar-fillers)
 
 ## Bølgeplate
 

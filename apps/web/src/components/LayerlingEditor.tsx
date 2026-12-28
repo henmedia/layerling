@@ -134,7 +134,10 @@ import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
-import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
+import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withoutShapesAndTheirLids } from "@/lib/bentTubeLid";
+import { isFollower, withPartsFollowing, withPartsFollowingOne } from "@/lib/followingParts";
+import { isSlottedBar, newProfileBarFill, profileBarFillKind, type ProfileBarFillKind, profileBarFillOf, profileBarFillPlay, profileBarFillPlayPatch, profileBarSnapPatch } from "@/lib/profileBarFill";
+import { profileBarFillBar } from "@/lib/profileBar";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
@@ -6999,7 +7002,7 @@ export function LayerlingEditor({
     const lidStart = lidFollowStartRef.current;
     lidFollowStartRef.current = null;
     if (lidStart && interactionHistoryChangedRef.current) {
-      const followed = withUChannelLidsFollowing(lidStart, shapesRef.current);
+      const followed = withPartsFollowing(lidStart, shapesRef.current);
       if (followed !== shapesRef.current) {
         shapesRef.current = followed;
         setShapes(followed);
@@ -7070,7 +7073,7 @@ export function LayerlingEditor({
   const cancelInteraction = useCallback(() => {
     const kept = interactionCancelRef.current;
     // A U channel and its lid: the command changed one of them, so only the other went back to its size before the drag.
-    const start = kept ? withUChannelLidsFollowing(interactionStartShapesRef.current ?? kept.shapes, kept.shapes) : interactionStartShapesRef.current;
+    const start = kept ? withPartsFollowing(interactionStartShapesRef.current ?? kept.shapes, kept.shapes) : interactionStartShapesRef.current;
     if (!start || !projectInteractionActiveRef.current) return;
     interactionCancelRef.current = null;
     shapesRef.current = start;
@@ -7139,7 +7142,7 @@ export function LayerlingEditor({
       projectInteractionActiveRef.current = false;
       // Only Esc during the interaction reads where it began: kept past its end, the scene of then held every mesh
       // since replaced (a simplified mesh, the texture before) and the history relief or a deleted step freed nothing.
-      lidFollowStartRef.current = interactionStartShapesRef.current?.some((shape) => shape.bentTubeLid) ? interactionStartShapesRef.current : null;
+      lidFollowStartRef.current = interactionStartShapesRef.current?.some(isFollower) ? interactionStartShapesRef.current : null;
       interactionStartShapesRef.current = null;
       interactionCancelRef.current = null;
       setProjectInteractionActive((current) => (current ? false : current));
@@ -7261,7 +7264,7 @@ export function LayerlingEditor({
   const commitShapes = useCallback(
     (asked: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
       // Whatever changed a U channel, its lid follows in the same step (Discussion #2929).
-      const next = withUChannelLidsFollowing(lidFollowStartRef.current ?? shapesRef.current, asked);
+      const next = withPartsFollowing(lidFollowStartRef.current ?? shapesRef.current, asked);
       const canonicalNext = checkShapeCommitAllowed(next);
       if (!canonicalNext) return false;
       lidFollowStartRef.current = null;
@@ -10342,7 +10345,7 @@ export function LayerlingEditor({
           return canonical;
         });
         // A U channel's lid follows the channel's settings (Discussion #2929), in the same step.
-        if (changed) next = withUChannelLidFollowing(next, id);
+        if (changed) next = withPartsFollowingOne(current, next, id);
         return { changed, next };
       };
 
@@ -19864,6 +19867,44 @@ export function LayerlingEditor({
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
   /**
+   * The slotted bar's switches (Discussion #3039), one for the solid fill and one for the strip that snaps in: on the bar
+   * each lays its fill for the slots beside it, with the printer's play, or takes it away; on a fill it takes the fill away
+   * and selects its bar.
+   */
+  const setProfileBarFill = useCallback((kind: ProfileBarFillKind, on: boolean) => {
+    const target = selectedShapes.length === 1 ? selectedShape : null;
+    if (!target || !(isSlottedBar(target) || target.profileBarFill) || bodyLocked(target)) return;
+    const shapes = shapesRef.current;
+    const bar = target.profileBarFill ? shapes.find((shape) => shape.id === target.profileBarFill?.of) ?? null : target;
+    const fill = target.profileBarFill ? target : bar ? profileBarFillOf(bar, shapes, kind) : null;
+    const words = kind === "snap" ? "profileBarSnap" : "profileBarFill";
+    if (on) {
+      if (!bar || !isSlottedBar(bar) || fill) return;
+      const made = newProfileBarFill(bar, getPrinterPlay(), t(`prop.${words}`), shapes, kind);
+      if (made) commitShapes([...shapes, made], [bar.id], t(`status.${words}Added`));
+      return;
+    }
+    if (!fill || bodyLocked(fill)) return;
+    commitShapes(shapes.filter((shape) => shape.id !== fill.id), bar ? [bar.id] : [], t(`status.${words}Removed`));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+  /** What the panel shows of one kind of fill: of the selected one, or of the selected bar's. */
+  const profileBarFillControls = (kind: ProfileBarFillKind) => {
+    const shown = selectedShapes.length === 1 ? selectedShape : null;
+    if (!shown || (shown.profileBarFill ? profileBarFillKind(shown) !== kind : !isSlottedBar(shown))) return undefined;
+    const fill = shown.profileBarFill ? shown : profileBarFillOf(shown, shapes, kind);
+    const change = (patch: Partial<WorkplaneShape>) => { if (fill) updateShape(fill.id, patch); };
+    const settable = fill && !historyViewState && !bodyLocked(fill);
+    return {
+      fill,
+      follows: Boolean(fill?.profileBarFill?.of && shapes.some((shape) => shape.id === fill.profileBarFill?.of)),
+      fits: shown.profileBarFill ? true : profileBarFillPlay(profileBarFillBar({ ...shown, width: shapeWidth(shown) }), 0, kind) !== null,
+      onSwitch: historyViewState ? undefined : (on: boolean) => setProfileBarFill(kind, on),
+      onPlay: settable ? (play: number) => change(profileBarFillPlayPatch(fill, play)) : undefined,
+      onSnap: settable && kind === "snap" ? (snap: number) => change(profileBarSnapPatch(fill, snap)) : undefined,
+    };
+  };
+
+  /**
    * A key ring tab of its own (#598) fixed to the nearest tag in one click, where it was put: the
    * tag is built again with its hole there - the ear on the bottom layer, the hole through every
    * layer - and the tab is gone. "Free" brings it out again.
@@ -25909,7 +25950,7 @@ export function LayerlingEditor({
         let committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
           // A sketch body is neither channel nor lid: a lid only linked again here is no other body changed.
-          : await resizedLikeAsked(updated.sketchProfile ? nextShapes : withUChannelLidsFollowing(currentShapes(), nextShapes));
+          : await resizedLikeAsked(updated.sketchProfile ? nextShapes : withPartsFollowing(currentShapes(), nextShapes));
         // A U channel's lid follows it, and one changed itself goes back to its channel's measure (Discussion #2929).
         updated = committedNextShapes.find((shape) => shape.id === target.id) ?? updated;
         // Whatever else is asked of a sketch body is worked out before anything is laid in: one step for the call, and
@@ -35039,6 +35080,8 @@ export function LayerlingEditor({
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
           onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
+          profileBarFill={profileBarFillControls("solid")}
+          profileBarSnap={profileBarFillControls("snap")}
           textLayerStack={selectedNameTag}
           iconTag={historyViewState ? null : iconTagControls}
           qrCode={historyViewState ? null : qrCodeControls}

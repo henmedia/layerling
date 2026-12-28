@@ -559,11 +559,15 @@ Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separat
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} oferuje szynę DIN 35 mm o wysokości 7,5 lub 15 mm. Leży na obu półkach, a {{ui:prop.profileBarHat}} to zewnętrzny wymiar wypukłej części. Zostaw {{ui:prop.profileBarFlange}} blisko oryginału, aby zaczepy nadal pasowały, i zwiększ {{ui:prop.profileBarWeb}}, jeśli szyna ma coś unieść: tworzywo wygina się szybciej niż stal.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferuje 20, 30 i 40 mm z rowkiem z każdej strony. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} i {{ui:prop.profileBarBore}} można zmienić. Rowki różnią się zależnie od producenta, więc najpierw zmierz swoje nakrętki. 20 × 40 mm ma dwa rowki na każdym dłuższym boku i jeden na każdym krótszym.
 - {{ui:profileBar.insert}}: wsuwa się od końca w rowek profilu {{ui:profileBar.slotted}} i zamyka go równo z powierzchnią zewnętrzną. {{ui:prop.profileBarSize}} określa profil, do którego pasuje, a {{ui:prop.snapFitClearance}} to szczelina z każdej strony. Leży na szerokim boku, więc drukuje się bez podpór. Do innych rowków zmień szerokość, wysokość i obie grubości.
+- {{ui:prop.profileBarFill}} w ustawieniach kształtu {{ui:profileBar.slotted}} kładzie obok niego pełny pręt, który wypełnia rowek aż do dna. Dopasowuje się do rozmiaru i długości profilu, a {{ui:prop.profileBarFillPlay}} to szczelina z każdej strony. Wsuwa się go od końca i drukuje bez podpór. Po usunięciu profilu wypełnienie zostaje, więc można je wydrukować osobno; skopiuj je do kolejnych rowków.
+- {{ui:prop.profileBarSnap}} to osłona, która zatrzaskuje się w rowku od zewnątrz: jej dwie nóżki zaczepiają się za krawędziami po obu stronach. {{ui:prop.profileBarSnapGrip}} to odległość, na jaką sięgają za każdą krawędź. Wciskaj ją od jednego końca do drugiego; aby ją wyjąć, wsuń mały śrubokręt między osłonę a krawędź i podważ. Drukuje się leżąc na osłonie, bez podpór, i można ją przyciąć na dowolną długość.
 - Aby pręt przesuwał się w innej części, skopiuj go, zamień kopię w otwór i zgrupuj ją z tą częścią. {{ui:prop.profileBarClearance}} powiększa przekrój otworu z każdej strony; długość się nie zmienia, więc niech otwór trochę wystaje z części na końcach.
 
 Każdy profil jest dokładną bryłą: możesz zaokrąglać i fazować jego krawędzie, a eksport STEP tak go zapisuje.
 
 ![Dziewięć profili obok siebie: I, T, U, C, Z i L, szyna DIN, profil rowkowy oraz zaślepka rowka.](shot:profile-bar)
+
+![Profil rowkowy, a obok jego dwa wypełnienia: pełne i zatrzaskiwana listwa osłonowa.](shot:profile-bar-fillers)
 
 ## Blacha falista
 

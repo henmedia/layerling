@@ -198,6 +198,12 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       const channel = of ? ids.get(of) ?? idsByBase.get(localIdBase(of)) : undefined;
       next.bentTubeLid = { ...(channel ? { of: channel } : {}), play: shape.bentTubeLid.play };
     }
+    // The fill of a slotted bar copied without its bar is a body of its own (Discussion #3039).
+    if (shape.profileBarFill) {
+      const { of, ...fill } = shape.profileBarFill;
+      const bar = of ? ids.get(of) ?? idsByBase.get(localIdBase(of)) : undefined;
+      next.profileBarFill = { ...(bar ? { of: bar } : {}), ...fill };
+    }
     if (shape.insertFor) {
       const body = ids.get(shape.insertFor.body);
       if (body) next.insertFor = { ...shape.insertFor, body };
@@ -1589,6 +1595,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.profileBarBore === b.profileBarBore &&
     a.profileBarDouble === b.profileBarDouble &&
     a.profileBarClearance === b.profileBarClearance &&
+    (a.profileBarFill === b.profileBarFill || JSON.stringify(a.profileBarFill) === JSON.stringify(b.profileBarFill)) &&
     a.corrugatedType === b.corrugatedType &&
     a.corrugatedThickness === b.corrugatedThickness &&
     a.corrugatedPitch === b.corrugatedPitch &&

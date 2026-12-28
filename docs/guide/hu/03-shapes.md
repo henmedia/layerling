@@ -559,11 +559,15 @@ A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, 
 - {{ui:profileBar.omega}}: a {{ui:prop.profileBarSize}} a 35 mm-es DIN-sínt kínálja, 7,5 vagy 15 mm magasan. A két övén fekszik, a {{ui:prop.profileBarHat}} pedig a kiemelkedő rész külső mérete. A {{ui:prop.profileBarFlange}} maradjon közel az eredetihez, hogy a kapcsok illeszkedjenek, a {{ui:prop.profileBarWeb}} pedig legyen nagyobb, ha a sínnek terhet kell bírnia: a műanyag hamarabb hajlik, mint az acél.
 - {{ui:profileBar.slotted}}: a {{ui:prop.profileBarSize}} 20, 30 és 40 mm-t kínál, minden oldalon egy horonnyal. A {{ui:prop.profileBarSlot}}, a {{ui:prop.profileBarLip}} és a {{ui:prop.profileBarBore}} módosítható. A hornyok gyártónként eltérnek, ezért előbb mérd meg az anyáidat. A 20 × 40 mm-es minden hosszú oldalán két, minden rövid oldalán egy horony van.
 - {{ui:profileBar.insert}}: a végéről csúszik be a {{ui:profileBar.slotted}} hornyába, és a külső felülettel egy síkban zárja le. A {{ui:prop.profileBarSize}} megadja, melyik profilhoz illik, a {{ui:prop.snapFitClearance}} pedig a rés minden oldalon. A széles oldalán fekszik, így támasz nélkül nyomtatható. Más hornyokhoz módosítsd a szélességet, a magasságot és a két vastagságot.
+- A {{ui:profileBar.slotted}} beállításaiban a {{ui:prop.profileBarFill}} egy tömör rudat tesz a profil mellé, amely az aljáig kitölti a hornyot. Követi a profil méretét és hosszát, a {{ui:prop.profileBarFillPlay}} pedig a rés minden oldalon. A végéről csúsztatható be, és támasz nélkül nyomtatható. Ha törlöd a profilt, a betét megmarad, így magában is kinyomtathatod; a többi horonyhoz másold le.
+- A {{ui:prop.profileBarSnap}} fedőcsík, amely kívülről pattan be a horonyba: két lába mindkét oldalon a perem mögé akad. A {{ui:prop.profileBarSnapGrip}} azt adja meg, mennyire nyúlnak a peremek mögé. Az egyik végétől a másikig haladva nyomd be; ha ki akarod venni, tolj egy kis csavarhúzót a fedőlap és a perem közé, és emeld ki. A fedőlapjára fektetve, támasz nélkül nyomtatható, és bármekkorára levágható.
 - Ha egy rúdnak egy másik alkatrészben kell csúsznia, másold le, a másolatból csinálj lyukat, és csoportosítsd az alkatrésszel. A {{ui:prop.profileBarClearance}} minden oldalon megnöveli a lyuk keresztmetszetét; a hossz marad, ezért a lyuk a végeken kissé lógjon ki az alkatrészből.
 
 Minden profil pontos test: az éleit lekerekítheted és letörheted, és a STEP-export is így írja ki.
 
 ![A kilenc profil egymás mellett: I, T, U, C, Z és L, a DIN-sín, a hornyolt profil és a horonybetét.](shot:profile-bar)
+
+![Egy hornyolt profil, mellette a két betétje: a tömör és a bepattanó fedőcsík.](shot:profile-bar-fillers)
 
 ## Hullámlemez
 

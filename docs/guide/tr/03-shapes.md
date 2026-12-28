@@ -559,11 +559,15 @@ Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separ
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} 7,5 veya 15 mm yüksekliğinde 35 mm DIN rayını sunar. Ray iki flanşının üzerinde durur; {{ui:prop.profileBarHat}} yükseltilmiş kısmın dış ölçüsüdür. Klipslerin uyması için {{ui:prop.profileBarFlange}} değerini aslına yakın tutun, ray yük taşıyacaksa {{ui:prop.profileBarWeb}} değerini artırın: plastik çelikten önce eğilir.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} her yanında bir kanal bulunan 20, 30 ve 40 mm sunar. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ve {{ui:prop.profileBarBore}} değiştirilebilir. Kanallar üreticiden üreticiye değişir, bu yüzden önce somunlarınızı ölçün. 20 × 40 mm’nin her uzun kenarında iki, her kısa kenarında bir kanal vardır.
 - {{ui:profileBar.insert}}: {{ui:profileBar.slotted}} çubuğunun kanalına uçtan sürülür ve kanalı dış yüzeyle aynı hizada kapatır. {{ui:prop.profileBarSize}} hangi profile uyduğunu belirtir, {{ui:prop.snapFitClearance}} ise her yandaki boşluktur. Geniş yüzü üzerinde durur, bu yüzden desteksiz basılır. Başka kanallar için genişliği, yüksekliği ve iki kalınlığı değiştirin.
+- {{ui:profileBar.slotted}} ayarlarındaki {{ui:prop.profileBarFill}}, yanına bir kanalı tabanına kadar dolduran dolu bir çubuk koyar. Profilin boyutunu ve uzunluğunu izler; {{ui:prop.profileBarFillPlay}} her yandaki boşluktur. Uçtan kaydırılarak girer ve desteksiz basılır. Profili silerseniz dolgu kalır, böylece tek başına basılabilir; diğer kanallar için kopyalayın.
+- {{ui:prop.profileBarSnap}}, kanala dışarıdan oturan bir kapaktır: iki ayağı iki yanda dudakların arkasına takılır. {{ui:prop.profileBarSnapGrip}}, ayakların her dudağın arkasına ne kadar uzandığıdır. Bir uçtan diğerine doğru bastırın; çıkarmak için kapak ile dudak arasına küçük bir tornavida itip kaldırın. Kapağının üzerine yatık hâlde desteksiz basılır ve istenen uzunlukta kesilebilir.
 - Bir çubuğun başka bir parçanın içinde kayması için onu kopyalayın, kopyayı deliğe çevirin ve o parçayla gruplayın. {{ui:prop.profileBarClearance}} deliğin kesitini her yandan büyütür; uzunluk değişmez, bu yüzden deliğin uçlarda parçadan biraz taşmasını sağlayın.
 
 Her profil kesin bir gövdedir: kenarlarını yuvarlatabilir ve pah kırabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
 
 ![Yan yana dokuz profil: I, T, U, C, Z ve L, DIN rayı, kanallı profil ve kanal kapağı.](shot:profile-bar)
+
+![Kanallı bir profil ve yanında iki dolgusu: dolu olan ve çıt diye oturan kapak şeridi.](shot:profile-bar-fillers)
 
 ## Oluklu sac
 

@@ -559,11 +559,15 @@ Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.sepa
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} har DIN-skenan på 35 mm, 7,5 eller 15 mm hög. Den ligger på sina två flänsar, och {{ui:prop.profileBarHat}} är yttermåttet på den upphöjda delen. Håll {{ui:prop.profileBarFlange}} nära originalet så att clips fortfarande passar, och gör {{ui:prop.profileBarWeb}} större om skenan ska bära något: plast böjs före stål.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} har 20, 30 och 40 mm med ett spår på varje sida. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} och {{ui:prop.profileBarBore}} går att ändra. Spåren skiljer sig mellan tillverkare, så mät dina muttrar först. 20 × 40 mm har två spår på varje långsida och ett på varje kortsida.
 - {{ui:profileBar.insert}}: skjuts in från änden i spåret på profilen {{ui:profileBar.slotted}} och stänger det i nivå med utsidan. {{ui:prop.profileBarSize}} anger vilken profil den passar, och {{ui:prop.snapFitClearance}} är mellanrummet på varje sida. Den ligger på sin breda sida och skrivs därför ut utan stöd. För andra spår ändrar du bredden, höjden och de två tjocklekarna.
+- {{ui:prop.profileBarFill}} i inställningarna för en {{ui:profileBar.slotted}} lägger en massiv stav bredvid som fyller ett spår ända till botten. Den följer profilens storlek och längd, och {{ui:prop.profileBarFillPlay}} är mellanrummet på varje sida. Den skjuts in från änden och skrivs ut utan stöd. Tar du bort profilen blir fyllningen kvar, så den kan skrivas ut ensam; kopiera den till fler spår.
+- {{ui:prop.profileBarSnap}} är ett lock som snäpper in i spåret utifrån: de två benen hakar i bakom läpparna på båda sidor. {{ui:prop.profileBarSnapGrip}} är hur långt de når bakom varje läpp. Tryck in den från ena änden till den andra; ta ut den genom att skjuta in en liten skruvmejsel mellan lock och läpp och lyfta. Den skrivs ut liggande på locket, utan stöd, och kan kapas till valfri längd.
 - Ska en stång glida i en annan del kopierar du den, gör kopian till ett hål och grupperar den med delen. {{ui:prop.profileBarClearance}} gör hålets tvärsnitt större på varje sida; längden är oförändrad, så låt hålet sticka ut lite ur delen i ändarna.
 
 Varje profil är en exakt kropp: du kan runda och fasa dess kanter, och STEP-exporten skriver den så.
 
 ![De nio profilerna sida vid sida: I, T, U, C, Z och L, DIN-skenan, spårprofilen och spårlisten.](shot:profile-bar)
+
+![En spårprofil med sina två fyllningar bredvid: den massiva och täcklisten som snäpper in.](shot:profile-bar-fillers)
 
 ## Korrugerad plåt
 

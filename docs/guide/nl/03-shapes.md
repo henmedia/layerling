@@ -558,11 +558,15 @@ Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separ
 - {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} biedt de DIN-rail van 35 mm, 7,5 of 15 mm hoog. Hij ligt op zijn twee flenzen, en {{ui:prop.profileBarHat}} is de buitenmaat van het verhoogde deel. Houd {{ui:prop.profileBarFlange}} dicht bij het origineel, zodat clips nog passen, en maak {{ui:prop.profileBarWeb}} groter als de rail iets moet dragen: kunststof buigt eerder dan staal.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} biedt 20, 30 en 40 mm met een sleuf aan elke kant. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} en {{ui:prop.profileBarBore}} kun je aanpassen. Sleuven verschillen per fabrikant, dus meet eerst je moeren. 20 × 40 mm heeft twee sleuven aan elke lange kant en één aan elke korte kant.
 - {{ui:profileBar.insert}}: schuift vanaf het uiteinde in de sleuf van een {{ui:profileBar.slotted}} en sluit die gelijk met de buitenkant af. {{ui:prop.profileBarSize}} noemt het profiel waar hij in past, en {{ui:prop.snapFitClearance}} is de ruimte aan elke kant. Hij ligt op zijn brede kant en print dus zonder ondersteuning. Voor andere sleuven pas je de breedte, de hoogte en de twee diktes aan.
+- {{ui:prop.profileBarFill}} in de instellingen van een {{ui:profileBar.slotted}} legt er een massieve staaf naast die een sleuf tot op de bodem vult. Hij volgt de maat en lengte van het profiel, en {{ui:prop.profileBarFillPlay}} is de ruimte aan elke kant. Hij schuift er vanaf het uiteinde in en print zonder steun. Verwijder je het profiel, dan blijft de vulling staan en kun je haar los printen; kopieer haar voor meer sleuven.
+- {{ui:prop.profileBarSnap}} is een afdekking die van buitenaf in de sleuf klikt: de twee poten haken aan beide kanten achter de lippen. {{ui:prop.profileBarSnapGrip}} is hoe ver ze achter elke lip reiken. Druk hem van het ene naar het andere uiteinde vast; om hem eruit te halen duw je een kleine schroevendraaier tussen afdekking en lip en til je hem op. Hij print liggend op zijn afdekking, zonder steun, en is op elke lengte af te korten.
 - Moet een staaf in een ander onderdeel schuiven, kopieer hem dan, maak van de kopie een gat en groepeer die met dat onderdeel. {{ui:prop.profileBarClearance}} maakt de doorsnede van het gat aan elke kant groter; de lengte blijft, dus laat het gat aan de uiteinden iets uit het onderdeel steken.
 
 Elk profiel is een exact lichaam: je kunt de randen afronden en afschuinen, en de STEP-export schrijft het ook zo weg.
 
 ![De negen profielen naast elkaar: I, T, U, C, Z en L, de DIN-rail, het sleufprofiel en de sleufvulling.](shot:profile-bar)
+
+![Een sleufprofiel met zijn twee vullingen ernaast: de massieve en de afdekstrip die erin klikt.](shot:profile-bar-fillers)
 
 ## Golfplaat
 

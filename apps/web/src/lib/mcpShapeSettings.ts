@@ -1,5 +1,6 @@
 import { corrugatedTypePatch, heldCorrugatedMeasures, normalizeCorrugatedType } from "@/lib/corrugatedSheet";
 import { MIN_PROFILE_BAR_WALL, normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarClearancePatch, profileBarLayout, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
+import { profileBarFillPlayPatch } from "@/lib/profileBarFill";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -1145,6 +1146,9 @@ export function mcpCorrugatedPatch(target: WorkplaneShape, patch: Partial<Workpl
  */
 export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (target.cadBrep || target.groupedShapes?.length || (target.importedMesh && !target.parametricSource)) return {};
+  // The filler of a slotted bar: its clearance is its play, and as another profile it is a bar like any other.
+  if (target.profileBarFill && !target.hole && (patch.profileBarType ?? "insert") === "insert") return patch.profileBarClearance === undefined ? {} : profileBarFillPlayPatch(target, patch.profileBarClearance);
+  if (target.profileBarFill && (patch.profileBarType ?? "insert") !== "insert") return { ...mcpProfileBarTypeChange({ ...target, profileBarFill: undefined }, patch), profileBarFill: undefined };
   const type = patch.profileBarType === undefined ? normalizeProfileBarType(target.profileBarType) : normalizeProfileBarType(patch.profileBarType);
   const change: Partial<WorkplaneShape> = { ...profileBarChange(target, patch) };
   // One cell is the field left out, as everywhere else: a false would pass for a setting of its own;
