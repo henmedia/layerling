@@ -18,7 +18,7 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel, type Brep, type BrepSolid } from "@/lib/brepKernel";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
-import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
+import { asDesignedRound, SIDED_ROUND_KINDS, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
@@ -1677,6 +1677,9 @@ function meshHoldsItsVolume({ vertices, faces }: ReturnType<typeof meshForShape>
   return Math.hypot(...open) * across / 3 < STRETCHED_VOLUME_TOLERANCE * volume;
 }
 
+/** The round kinds whose `steps` are the sides they are drawn with from top to bottom. */
+const STEPPED_ROUND_KINDS = new Set<WorkplaneShape["kind"]>(["sphere", "halfSphere", "paraboloid", "torus"]);
+
 /**
  * How much volume the drawn mesh of a group may be off by through its round parts, in mm³: they go into the file as true
  * curves (asDesignedRound), and are drawn with the sides they are set to. An eight-sided cylinder lacks a tenth.
@@ -1685,13 +1688,22 @@ function roundPartsAllowance(group: WorkplaneShape, scale = 1): number {
   const parts = group.groupedShapes ?? [];
   if (!parts.length) return 0;
   const inside = scale * Math.abs(groupedContentScale(group, localGroupBounds(parts)).reduce((product, factor) => product * factor, 1));
+  const solids = parts.filter((part) => !part.hole && !part.hidden);
+  const bounds = localGroupBounds(solids.length ? solids : parts);
+  const [width, depth, height] = [bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, bounds.maxY - bounds.minY];
+  const surface = 2 * (width * depth + depth * height + height * width);
   return parts.reduce((total, part) => {
     if (part.hidden) return total;
     if (part.groupedShapes?.length) return total + roundPartsAllowance(part, inside);
-    const turn = 2 * Math.PI / Math.max(3, Math.min(part.sides ?? 96, part.steps ?? 96));
-    // Twice, as a ball is drawn with too few sides both ways; a hundredth at least, for all that is drawn round without a number.
-    const share = Math.min(1, Math.max(0.01, 2 * (1 - Math.sin(turn) / turn)));
-    return total + share * inside * shapeWidth(part) * shapeDepth(part) * part.height;
+    if (!SIDED_ROUND_KINDS.has(part.kind) && part.kind !== "torus") return total;
+    // `steps` counts sides only on these; elsewhere it is the steps of a bevel.
+    const steps = STEPPED_ROUND_KINDS.has(part.kind) ? part.steps ?? 96 : 96;
+    const turn = 2 * Math.PI / Math.max(3, Math.min(part.sides ?? 96, steps));
+    // Twice, as a ball is drawn with too few sides both ways.
+    const lost = Math.min(1, 2 * (1 - Math.sin(turn) / turn)) * shapeWidth(part) * shapeDepth(part) * part.height;
+    // A large cutter only counts where it meets the solids, and there no side is further off its curve than this.
+    const gap = Math.max(shapeWidth(part), shapeDepth(part), part.height) / 2 * (1 - Math.cos(turn / 2));
+    return total + inside * Math.min(lost, 2 * gap * surface);
   }, 0);
 }
 
@@ -1806,19 +1818,19 @@ async function buildOpenableGroupScope(
   const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
   // One body in one colour; the parts of a bundle inside stay bodies of their own, and so do overlapping ones the kernel
   // could not join.
-  const isOneBody = Boolean(join) && !join?.byColor && !best.parts.some((part, index) => part.fromBundle
-    || best.parts.some((other, later) => later > index && aabbsOverlap(part.box, other.box)));
+  const isOneBody = (built: typeof best) => Boolean(join) && !join?.byColor && !built.parts.some((part, index) => part.fromBundle
+    || built.parts.some((other, later) => later > index && aabbsOverlap(part.box, other.box)));
   // What is left out is named already and is missing in the volume. Bodies that stay apart may overlap and count twice:
   // of them only too little tells. A drawing with a face missing has no volume to go by, and a body that cannot be
   // measured is not known to be wrong.
   const mayMiss = WRONG_VOLUME_TOLERANCE * drawn + (best.round ? roundPartsAllowance(shape) : 0);
   const isWrong = (built: typeof best, volume: number) => drawn > 0 && Number.isFinite(volume) && built.left.length === 0
-    && (isOneBody ? Math.abs(volume - drawn) > mayMiss : volume < drawn - mayMiss)
+    && (isOneBody(built) ? Math.abs(volume - drawn) > mayMiss : volume < drawn - mayMiss)
     && meshHoldsItsVolume(meshForShape(shape), drawn);
   const letGoOf = (parts: ScopePart[]) => parts.forEach((part) => deleteSolid(part.solid));
   let first = volumeOf(best);
   let meshTried = false;
-  const suspect = drawn > 0 && isOneBody && best.left.length === 0 && (doubtful
+  const suspect = drawn > 0 && isOneBody(best) && best.left.length === 0 && (doubtful
     ? off(first) > STRETCHED_VOLUME_TOLERANCE || !best.parts.every((part) => isSound(part.solid))
     : isWrong(best, first));
   // Asked of what went into the cut: what a failed one leaves of a round body may well be flat.
@@ -1856,7 +1868,7 @@ async function buildOpenableGroupScope(
     }
   }
   if (isWrong(best, first)) {
-    const parts = isOneBody && !meshTried ? fromMesh() : null;
+    const parts = isOneBody(best) && !meshTried ? fromMesh() : null;
     if (parts) return parts;
     letGoOf(best.parts);
     skipped.push(describe(shape, WRONG_BODY_REASON));

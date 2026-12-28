@@ -142,6 +142,18 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     expect(volume).toBeCloseTo(1000, 2);
   }, 60_000);
 
+  it.each<[string, WorkplaneShape[]]>([
+    ["a box with the steps every box has", [shape({ id: "box", width: 40, depth: 40, steps: 10 } as Partial<WorkplaneShape>), bore(), slot()]],
+    ["a pyramid", [shape({ id: "pyramid", kind: "pyramid", sides: 4, size: 40, width: 40, depth: 40, height: 30 }), bore()]],
+    ["a cylinder with a far larger flat cutter", [shape({ id: "round", kind: "cylinder", size: 20, width: 20, depth: 20, height: 20 }), shape({ id: "flat", hole: true, x: 50, width: 100, depth: 100, height: 100, elevation: -40 })]],
+    ["a box with a far larger round cutter", [shape({ id: "box", width: 20, depth: 20, height: 20 }), shape({ id: "large", kind: "cylinder", hole: true, x: 50, size: 100, width: 100, depth: 100, height: 100, elevation: -40 })]],
+  ])("finds the wrong cut of %s", async (_what, parts) => {
+    const group = await grouped(parts);
+    mesh.fails = true;
+    const { skipped } = await withCrumbs(() => exportShapesToStep([group, shape({ id: "other", name: "Other", x: 200 })]));
+    expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
+  }, 60_000);
+
   const pin = (overrides: Partial<WorkplaneShape>) => shape({ id: "pin", name: "Pin", kind: "cylinder", size: 20, width: 20, depth: 20, height: 20, ...overrides });
   const notch = () => shape({ id: "notch", name: "Notch", hole: true, x: 8, width: 6, depth: 6, height: 30, elevation: -5 });
   it.each<[string, WorkplaneShape[], string, boolean]>([
