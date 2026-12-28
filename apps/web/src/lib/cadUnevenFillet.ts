@@ -35,15 +35,19 @@ function pickedEdges(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], 
 /**
  * The normal of the flat face the first size is measured on: the one every picked edge has a face square to, as the top
  * round its top edges, or the top and the bottom together. A straight edge that runs along it (a box's upright edges with
- * its top edges) has no such face and gets a round fillet of the first size. Among several the most level face, then the one
- * most edges have, then by the axes, so the same pick measures the same way every time.
+ * its top edges) has no such face and gets a round fillet of the first size. Among several, one face that all picked edges
+ * lie on comes first (the edges of a front face measure on the front), then parallel faces that leave no edge out, then the
+ * most level face, then by the axes, so the same pick measures the same way every time.
  */
 export function unevenFilletAxis(picked: readonly PickedEdge[]): Vec3 | null {
   let best: { axis: Vec3; score: number[] } | null = null;
   for (const { normals } of picked) for (const axis of normals) {
     const flat = picked.filter((edge) => edge.normals.some((normal) => Math.abs(dot(normal, axis)) >= PARALLEL));
     if (!picked.every((edge) => flat.includes(edge) || (edge.along !== null && Math.abs(dot(edge.along, axis)) >= PARALLEL))) continue;
-    const score = [Math.abs(axis.y), flat.length, Math.abs(axis.x), Math.abs(axis.z)];
+    const all = flat.length === picked.length;
+    const level = dot(picked[0].middle, axis);
+    const oneFace = all && picked.every((edge) => Math.abs(dot(edge.middle, axis) - level) < 1e-4);
+    const score = [oneFace ? 1 : 0, all ? 1 : 0, Math.abs(axis.y), flat.length, Math.abs(axis.x), Math.abs(axis.z)];
     const at = best ? score.findIndex((value, index) => Math.abs(value - best!.score[index]) > 1e-4) : 0;
     if (!best || (at >= 0 && score[at] > best.score[at])) best = { axis, score };
   }

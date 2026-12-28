@@ -111,8 +111,17 @@ describe("an uneven fillet outside the panel", () => {
   it("measures on the level face where the edges have one, and stretches square to it only", () => {
     const x = { x: 1, y: 0, z: 0 }, y = { x: 0, y: 1, z: 0 }, z = { x: 0, y: 0, z: 1 }, middle = { x: 0, y: 0, z: 0 };
     const topEdge = { middle, normals: [y, z], along: x }, upright = { middle, normals: [x, z], along: y };
-    expect(unevenFilletAxis([topEdge, upright])).toEqual(y);
-    expect(Math.abs(unevenFilletAxis([upright, upright])!.y)).toBe(0);
+    expect(unevenFilletAxis([topEdge])).toEqual(y);
+    // The face all of them lie on comes before a more level one that only some have: a front face's top and upright edge.
+    expect(unevenFilletAxis([topEdge, upright])).toEqual(z);
+    // Two upright edges of the front: the front, not the two sides that are only parallel.
+    const left = { middle: { x: -5, y: 0, z: 0 }, normals: [{ x: -1, y: 0, z: 0 }, z], along: y };
+    const right = { middle: { x: 5, y: 0, z: 0 }, normals: [x, z], along: y };
+    expect(unevenFilletAxis([left, right])).toEqual(z);
+    // With an edge that has no such face, as an upright one at the back, the level face is left.
+    const back = { middle: { x: 0, y: 0, z: -9 }, normals: [x, { x: 0, y: 0, z: -1 }], along: y };
+    const topSide = { middle: { x: 5, y: 0, z: -4 }, normals: [y, x], along: z };
+    expect(unevenFilletAxis([topEdge, topSide, back])).toEqual(y);
     // A curved rim beside nothing flat, and edges that have no direction in common.
     expect(unevenFilletAxis([{ middle, normals: [], along: null }])).toBeNull();
     expect(unevenFilletAxis([{ middle, normals: [y], along: null }, { middle, normals: [x], along: null }])).toBeNull();

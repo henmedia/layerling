@@ -70,6 +70,18 @@ describe("an uneven fillet", () => {
     expect(cad.getSurfaceArea(foot)).toBeCloseTo(40 * 30 - 4 * corner * 9, 2);
   });
 
+  it("measures on the front face when its four edges are picked", () => {
+    const solid = cad.makeBox(40, 20, 30);
+    const front = edgesWhere(solid, (b) => near(b.zmax, 0));
+    expect(front).toHaveLength(4);
+    const made = unevenFilletSolid(cad, solid, front, 2, 6);
+    sound(made);
+    // The same as a body that lies on its back, with the front as its top.
+    const lying = cad.makeBox(40, 30, 20);
+    expect(cad.getVolume(made)).toBeCloseTo(cad.getVolume(unevenFilletSolid(cad, lying, top(lying), 2, 6)), 2);
+    expect(edgesWhere(made, (b) => near(b.zmin, 0) && near(b.zmax, 0) && near(b.ymin, 2) && near(b.ymax, 2))).toHaveLength(1);
+  });
+
   it("fills an inner corner in, and keeps its faces whole", () => {
     const solid = only(cad.cut(cad.makeBox(40, 20, 40), cad.translate(cad.makeBox(40, 15, 30), 0, 5, 10)));
     const inner = edgesWhere(solid, (b) => near(b.ymin, 5) && near(b.ymax, 5) && near(b.zmin, 10) && near(b.zmax, 10));
