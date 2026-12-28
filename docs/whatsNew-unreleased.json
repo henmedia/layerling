@@ -148,5 +148,20 @@
     "guide": {
       "section": "yourBackup"
     }
+  },
+  {
+    "title": {
+      "en": "STEP: a ruined wall goes out whole",
+      "de": "STEP: Die zerbrochene Mauer kommt ganz an",
+      "da": "STEP: Den ødelagte mur kommer helt med"
+    },
+    "body": {
+      "en": "If you broke a brick wall with \"Ruin\" more than once, the STEP file could hold only a crumb of it, and nothing told you. Now the wall goes out as you see it, and much sooner.\n\nlayerling also compares every other group with holes with the body in the editor. If one cannot be written correctly, it is left out and the message names it. If you have exported a wall that was broken twice, export it again.",
+      "de": "Hast du eine Ziegelmauer mehrmals mit „Ruine“ aufgebrochen, konnte in der STEP-Datei nur ein Krümel davon stehen, ohne dass du es erfahren hast. Jetzt kommt die Mauer so in die Datei, wie du sie siehst, und das viel schneller.\n\nAuch jede andere Gruppe mit Löchern vergleicht layerling jetzt mit dem Körper im Editor. Lässt sich eine nicht richtig schreiben, bleibt sie weg und die Meldung nennt sie. Hast du eine zweimal aufgebrochene Mauer schon exportiert, exportiere sie noch einmal.",
+      "da": "Hvis du havde brudt en murstensmur med \"Ruin\" mere end én gang, kunne STEP-filen nøjes med en krumme af den, uden at du fik det at vide. Nu kommer muren med, som du ser den, og det går meget hurtigere.\n\nlayerling sammenligner også alle andre grupper med huller med legemet i editoren. Kan en af dem ikke skrives rigtigt, bliver den udeladt, og meddelelsen nævner den. Har du allerede eksporteret en mur, der er brudt to gange, så eksportér den igen."
+    },
+    "guide": {
+      "section": "exporting"
+    }
   }
 ]
