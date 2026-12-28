@@ -178,5 +178,20 @@
     "guide": {
       "section": "holePattern"
     }
+  },
+  {
+    "title": {
+      "en": "Offset a picture frame in seconds",
+      "de": "Bilderrahmen in Sekunden versetzen",
+      "da": "Forskyd en billedramme på få sekunder"
+    },
+    "body": {
+      "en": "\"Offset\" on a square picture frame could take up to two minutes, also on the one a new frame starts as. It now takes seconds.\n\nThis goes for the profiles \"Ogee (S curve)\", \"Channel\" and \"Flat band with bead\". As before, the result is a body of triangles. With a straight profile, or rounded or oval, the frame stays an exact body.",
+      "de": "Der „Versatz“ konnte bei einem eckigen Bilderrahmen bis zu zwei Minuten dauern, auch bei dem, mit dem ein neuer Rahmen beginnt. Jetzt sind es Sekunden.\n\nDas gilt für die Profile „Karnies (S-Linie)“, „Rinne“ und „Plattleiste mit Perlstab“. Das Ergebnis ist wie bisher ein Körper aus Dreiecken. Mit geradem Profil, abgerundet oder oval bleibt der Rahmen ein exakter Körper.",
+      "da": "\"Forskydning\" på en firkantet billedramme kunne tage op til to minutter, også på den, en ny ramme begynder med. Nu tager det sekunder.\n\nDet gælder profilerne \"Karnis (S-kurve)\", \"Rille\" og \"Fladliste med perlestav\". Resultatet er som før et legeme af trekanter. Med en lige profil, afrundet eller oval forbliver rammen et eksakt legeme."
+    },
+    "guide": {
+      "section": "pictureFrame"
+    }
   }
 ]
