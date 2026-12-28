@@ -52,6 +52,7 @@ describe("audit gp35-49: Undo then drag-resize runs thread recut, keep-parts reb
         gridfinitySwapLabelPlates: async () => { labelFollowCalls += 1; return []; },
         gridfinitySceneWithLabelsFollowed: (next: WorkplaneShape[]) => ({ shapes: next, locked: false, blank: 0 }),
         gridfinityLabelsTooLow: () => false,
+        gridfinityWallLabelsTooLow: () => false,
         createLocalId: (p: string) => p,
         rebuildGroupFromParts: () => undefined,
       },

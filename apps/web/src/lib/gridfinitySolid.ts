@@ -552,7 +552,7 @@ function sideSection(cad: OcctKernel, own: OwnShape, side: GridfinityWall, polyg
 }
 
 /**
- * A bin with the pockets and wedges for its labels on the outside (Discussion #2509), as the display mesh has it
+ * A bin or a tray with the pockets and wedges for its labels on the outside (Discussion #2509), as the display mesh has it
  * (gridfinityInnerLabelledTriangles): the pads joined to the walls behind them and the wedges outside them, then each
  * pocket and the lip over it cut, and each wedge's channel, then the wedges' pulls joined. A join or cut the kernel
  * misses throws, as the STEP export would lose the pockets or wedges without a word.
@@ -652,8 +652,8 @@ function buildGridfinityPartSolid(cad: OcctKernel, own: OwnShape, part: CadModif
   const overhang = gridfinityOverhangPieces(plan, outside?.labelWedges);
   const built = gridfinityInnerPartSolid(cad, own, part, plan);
   const inner = outside ? withOutsideLabels(cad, own, outside, built.solid, built.volume) : built.solid;
-  // A plate with the GridFlock puzzle, or a bin with a wall label's wedge, is built round its body's middle and set off
-  // in its box, which takes the tabs or the wedges in.
+  // A plate with the GridFlock puzzle, or a bin or a tray with a wall label's wedge, is built round its body's middle and
+  // set off in its box, which takes the tabs or the wedges in.
   const placed = (solid: ShapeHandle) => (plan.offset.x !== 0 || plan.offset.z !== 0 ? own(cad.translate(solid, plan.offset.x, 0, plan.offset.z)) : solid);
   if (!overhang || (!overhang.ring && overhang.wedges.length === 0)) return placed(inner);
   const solid = withOverhang(cad, own, plan, overhang, inner);

@@ -541,6 +541,15 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelWedgePullFront?: number;
   gridfinityLabelWedgePullLeft?: number;
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity: a wall label's own length along its wall and width (Discussion #2509), mm; missing is the default. */
+  gridfinityLabelOutsideLengthBack?: number;
+  gridfinityLabelOutsideLengthFront?: number;
+  gridfinityLabelOutsideLengthLeft?: number;
+  gridfinityLabelOutsideLengthRight?: number;
+  gridfinityLabelOutsideWidthBack?: number;
+  gridfinityLabelOutsideWidthFront?: number;
+  gridfinityLabelOutsideWidthLeft?: number;
+  gridfinityLabelOutsideWidthRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;

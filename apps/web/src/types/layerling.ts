@@ -810,24 +810,40 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
+  /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the front wall. */
+  /** Gridfinity bin or tray: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the left wall. */
+  /** Gridfinity bin or tray: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the right wall. */
+  /** Gridfinity bin or tray: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
-  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  /** Gridfinity bin or tray: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
   gridfinityLabelWedgeAngle?: number;
-  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  /** Gridfinity bin or tray: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
   gridfinityLabelWedgePullBack?: number;
-  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the front wall's wedge, its height. */
   gridfinityLabelWedgePullFront?: number;
-  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the left wall's wedge, its height. */
   gridfinityLabelWedgePullLeft?: number;
-  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the right wall's wedge, its height. */
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity bin or tray: the length of the back wall's label along it (Discussion #2509), 10 to 504 mm, built at most as long as the wall's straight part leaves; missing is 30. */
+  gridfinityLabelOutsideLengthBack?: number;
+  /** Gridfinity bin or tray: the length of the front wall's label. */
+  gridfinityLabelOutsideLengthFront?: number;
+  /** Gridfinity bin or tray: the length of the left wall's label. */
+  gridfinityLabelOutsideLengthLeft?: number;
+  /** Gridfinity bin or tray: the length of the right wall's label. */
+  gridfinityLabelOutsideLengthRight?: number;
+  /** Gridfinity bin or tray: the width of the back wall's label (Discussion #2509), 4 to 60 mm: how far down the wall a pocket's reaches, a wedge's slope less 2.3 mm; missing is 17 in a pocket and what the wedges' angle gives on a wedge. */
+  gridfinityLabelOutsideWidthBack?: number;
+  /** Gridfinity bin or tray: the width of the front wall's label. */
+  gridfinityLabelOutsideWidthFront?: number;
+  /** Gridfinity bin or tray: the width of the left wall's label. */
+  gridfinityLabelOutsideWidthLeft?: number;
+  /** Gridfinity bin or tray: the width of the right wall's label. */
+  gridfinityLabelOutsideWidthRight?: number;
   /** Gridfinity bin: the font of the letters on its label shelves (#1308), one of the built-in ones; missing is Multilanguage. */
   gridfinityLabelFont?: string;
   /** Gridfinity bin: the colour of the letters on its label shelves (#1308), "#rrggbb"; missing, or the bin's own colour, is the bin's. */
@@ -2613,24 +2629,40 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
-  /** Gridfinity bin: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
+  /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the front wall. */
+  /** Gridfinity bin or tray: a wall label on the front wall. */
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the left wall. */
+  /** Gridfinity bin or tray: a wall label on the left wall. */
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
-  /** Gridfinity bin: a wall label on the right wall. */
+  /** Gridfinity bin or tray: a wall label on the right wall. */
   gridfinityLabelOutsideRight?: GridfinityLabelOutside;
-  /** Gridfinity bin: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
+  /** Gridfinity bin or tray: how steep the wedges of its wall labels are (Discussion #2509), 30 to 60 degrees from flat in steps of 5; missing is 45. */
   gridfinityLabelWedgeAngle?: number;
-  /** Gridfinity bin: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
+  /** Gridfinity bin or tray: a ridge at the foot of the back wall's wedge, to pull the bin out by (Discussion #2509): its height, 0.4 to 2 mm; missing or 0 is none. */
   gridfinityLabelWedgePullBack?: number;
-  /** Gridfinity bin: a ridge at the foot of the front wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the front wall's wedge, its height. */
   gridfinityLabelWedgePullFront?: number;
-  /** Gridfinity bin: a ridge at the foot of the left wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the left wall's wedge, its height. */
   gridfinityLabelWedgePullLeft?: number;
-  /** Gridfinity bin: a ridge at the foot of the right wall's wedge, its height. */
+  /** Gridfinity bin or tray: a ridge at the foot of the right wall's wedge, its height. */
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity bin or tray: the length of the back wall's label along it (Discussion #2509), 10 to 504 mm, built at most as long as the wall's straight part leaves; missing is 30. */
+  gridfinityLabelOutsideLengthBack?: number;
+  /** Gridfinity bin or tray: the length of the front wall's label. */
+  gridfinityLabelOutsideLengthFront?: number;
+  /** Gridfinity bin or tray: the length of the left wall's label. */
+  gridfinityLabelOutsideLengthLeft?: number;
+  /** Gridfinity bin or tray: the length of the right wall's label. */
+  gridfinityLabelOutsideLengthRight?: number;
+  /** Gridfinity bin or tray: the width of the back wall's label (Discussion #2509), 4 to 60 mm: how far down the wall a pocket's reaches, a wedge's slope less 2.3 mm; missing is 17 in a pocket and what the wedges' angle gives on a wedge. */
+  gridfinityLabelOutsideWidthBack?: number;
+  /** Gridfinity bin or tray: the width of the front wall's label. */
+  gridfinityLabelOutsideWidthFront?: number;
+  /** Gridfinity bin or tray: the width of the left wall's label. */
+  gridfinityLabelOutsideWidthLeft?: number;
+  /** Gridfinity bin or tray: the width of the right wall's label. */
+  gridfinityLabelOutsideWidthRight?: number;
   /** Gridfinity bin: the text raised on the back wall's label shelf (#1308), up to 24 characters; missing or blank has none. */
   gridfinityLabelBackText?: string;
   /** Gridfinity bin: the text raised on the front wall's label shelf. */
