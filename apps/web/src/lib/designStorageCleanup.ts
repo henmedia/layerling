@@ -52,18 +52,22 @@ export function designStorageValues(projectId: string, storage?: Pick<Storage, "
 export function writeDesignStorageValues(before: Map<string, string | null>, { written, from, as }: { written?: Map<string, string | null>; from?: string; as?: string }, storage?: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null) {
   const target = storage === undefined ? safeStorage() : storage;
   if (!target) return;
+  const back: string[] = [];
   const grows = ([name, value]: [string, string | null]) => (value?.length ?? 0) - (written?.get(name)?.length ?? 0);
   for (const [name, value] of [...before].sort((first, second) => grows(first) - grows(second))) {
     const key = from && as ? name.slice(0, name.length - from.length) + as : name;
     try {
-      if (written && (!written.has(name) || written.get(name) === value || target.getItem(key) !== written.get(name))) continue;
+      if (written && (!written.has(name) || target.getItem(key) !== written.get(name))) continue;
+      back.push(key);
+      if (written && written.get(name) === value) continue;
       if (value === null) target.removeItem(key);
       else target.setItem(key, value);
     } catch {
       // As with every other write of these: the design itself is not held up by it.
     }
   }
-  presentationTextStored([...before.keys()].map((name) => (from && as ? name.slice(0, name.length - from.length) + as : name)));
+  // Not where somebody wrote something newer since.
+  presentationTextStored(back);
 }
 
 /** Designs deleted in this tab: their unmounting viewport must not re-write localStorage after cleanup. */

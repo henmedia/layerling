@@ -93,6 +93,15 @@ describe("the text of the presentation", () => {
     refuse();
     writeDesignStorageValues(new Map([[key, old]]), { written: new Map([[key, old]]) });
     expect(readPresentationText("p4").text).toBe("Old");
+    // What was typed after the write that is taken back stays.
+    refuse();
+    writeDesignStorageValues(new Map([[key, "older"]]), { written: new Map([[key, "another"]]) });
+    expect(readPresentationText("p4").text).toBe("Refused");
+    writePresentationText(null, text({ text: "No id" }));
+    window.dispatchEvent(new StorageEvent("storage", { key: null }));
+    expect(readPresentationText("p4").text).toBe("Old");
+    expect(readPresentationText(null).text).toBe("No id");
+    writePresentationText(null, null);
     refuse();
     window.dispatchEvent(new StorageEvent("storage", { key }));
     expect(readPresentationText("p4").text).toBe("Old");

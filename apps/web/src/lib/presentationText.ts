@@ -63,8 +63,10 @@ const read = new Map<string, { raw: string; value: PresentationText }>();
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => {
-    if (event.key === null) unstored.clear();
-    if (event.key === null || event.key.startsWith(PRESENTATION_TEXT_STORAGE_PREFIX)) presentationTextStored([event.key ?? PRESENTATION_TEXT_STORAGE_PREFIX]);
+    if (event.key !== null) return presentationTextStored([event.key]);
+    // All of it was cleared. A design without an id has nothing there.
+    for (const id of [...unstored.keys()]) if (id) unstored.delete(id);
+    tell();
   });
 }
 
@@ -73,7 +75,8 @@ export function presentationTextStored(keys: Iterable<string>) {
   let any = false;
   for (const key of keys) {
     if (!key.startsWith(PRESENTATION_TEXT_STORAGE_PREFIX)) continue;
-    unstored.delete(key.slice(PRESENTATION_TEXT_STORAGE_PREFIX.length));
+    const id = key.slice(PRESENTATION_TEXT_STORAGE_PREFIX.length);
+    if (id) unstored.delete(id);
     any = true;
   }
   if (any) tell();
