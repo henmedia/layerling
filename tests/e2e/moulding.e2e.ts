@@ -162,6 +162,20 @@ describe("a moulding along picked edges", () => {
     expect([made.bounds.xmin, made.bounds.xmax, made.bounds.zmin, made.bounds.zmax].map((x) => Number(x.toFixed(3)))).toEqual([-11, 11, -5, 5]);
   });
 
+  it("frames a window whose jambs are cut into pieces by seams in the wall (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3);
+    const strips = [0, 1, 2].map((i) => cad.translate(cad.makeBox(60, 15, 6), -30, 15 * i, -3));
+    const wall = cad.cut(cad.fuse(cad.fuse(strips[0], strips[1]), strips[2]), cad.translate(cad.makeBox(20, 30, 20), -10, 7, -10));
+    const window = (low: number[], high: number[]) => Math.abs(low[2] - high[2]) < 1e-3 && low[0] > -10.01 && high[0] < 10.01 && low[1] > 6.9 && high[1] < 37.1;
+    const front = (low: number[], high: number[]) => window(low, high) && low[2] > 0;
+    expect(edgesOf(wall, front)).toHaveLength(8);
+    for (const [wanted, bodies, zmin] of [[front, 1, 3], [window, 2, -5]] as const) {
+      const made = lay(wall, wanted, profile);
+      expect([made.bodies, made.openCorners]).toEqual([bodies, 0]);
+      expect([made.bounds.xmin, made.bounds.xmax, made.bounds.zmin, made.bounds.zmax].map((x) => Number(x.toFixed(3)))).toEqual([-13, 13, zmin, 5]);
+    }
+  });
+
   it("ends square where the picked edges end: a skirting board on three walls", () => {
     const profile = mouldingProfile("skirting", 3, 9), s = section(profile);
     const made = lay(box(60, 30, 40), (low, high) => atHeight(0)(low, high) && low[2] < 19.9, profile);

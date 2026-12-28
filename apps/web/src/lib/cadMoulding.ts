@@ -42,30 +42,51 @@ export type MouldingEdge = { edge: ShapeHandle; faces: ShapeHandle[] };
 /** For each picked edge, how many of them hang together with it on each of its faces. */
 type PickedEdges = Map<ShapeHandle, Map<ShapeHandle, number>>;
 
+/** A name for a spot or a measure, the same for all within a hair. The grid is shifted, so that no round number lies on its border. */
+const gridKey = (values: number[]) => values.map((x) => Math.round(x * 1e3 + 0.137)).join();
+
+/** A name for the line or circle an edge lies on: the pieces a seam in the wall cuts an edge into share it. */
+function curveKey(cad: OcctKernel, edge: ShapeHandle, start: Vec3, finish: Vec3) {
+  const curve = cad.curveData(edge);
+  if (curve.kind === "circle") return `circle ${gridKey([curve.center.x, curve.center.y, curve.center.z, curve.radius])}`;
+  const chord = distance(start, finish);
+  if (chord < 1e-6 || (curve.kind !== "line" && Math.abs(cad.curveLength(edge) - chord) > 1e-4 * Math.max(1, chord))) return `edge ${edge}`;
+  const way = scaled(add(finish, start, -1), 1 / chord);
+  const dir = [way.x, way.y, way.z].find((x) => Math.abs(x) > 1e-3)! < 0 ? scaled(way, -1) : way;
+  const foot = add(start, dir, -dot(start, dir));
+  return `line ${gridKey([dir.x, dir.y, dir.z, foot.x, foot.y, foot.z])}`;
+}
+
 /**
  * Counts the picked edges that hang together on a face. Only those can leave a corner open between them: the rims on both
- * sides of a hole do not touch, nor does a window touch the outline of its wall. The arcs of one circle count as one.
+ * sides of a hole do not touch, nor does a window touch the outline of its wall. Pieces of one line or circle count as one.
  */
 function pickedTogether(cad: OcctKernel, edges: MouldingEdge[]): PickedEdges {
-  const near = 1e-4;
-  const onFace = new Map<ShapeHandle, { edge: ShapeHandle; curve: string; ends: Vec3[] }[]>();
+  type Entry = { edge: ShapeHandle; curve: string; ends: string[] };
+  const onFace = new Map<ShapeHandle, Entry[]>();
   for (const { edge, faces } of edges) {
     const { first, last } = cad.curveParameters(edge);
-    const data = cad.curveData(edge);
-    const curve = data.kind === "circle" ? [data.center.x, data.center.y, data.center.z, data.radius].map((x) => Math.round(x / near)).join() : `${edge}`;
-    const entry = { edge, curve, ends: [first, last].map((param) => cad.curvePointAtParam(edge, param)) };
-    for (const face of new Set(faces)) onFace.set(face, [...(onFace.get(face) ?? []), entry]);
+    const [start, finish] = [first, last].map((param) => cad.curvePointAtParam(edge, param));
+    const entry = { edge, curve: curveKey(cad, edge, start, finish), ends: [start, finish].map(({ x, y, z }) => gridKey([x, y, z])) };
+    for (const face of new Set(faces)) {
+      const there = onFace.get(face);
+      if (there) there.push(entry);
+      else onFace.set(face, [entry]);
+    }
   }
   const together: PickedEdges = new Map(edges.map(({ edge }) => [edge, new Map()]));
   for (const [face, entries] of onFace) {
-    const left = new Set(entries);
+    const atCorner = new Map<string, Entry[]>();
+    for (const entry of entries) for (const end of entry.ends) atCorner.set(end, atCorner.get(end) ?? []).get(end)!.push(entry);
+    const seen = new Set<Entry>();
     for (const start of entries) {
-      if (!left.delete(start)) continue;
+      if (seen.has(start)) continue;
+      seen.add(start);
       const chain = [start];
       for (const one of chain) {
-        for (const two of left) {
-          if (!one.ends.some((a) => two.ends.some((b) => distance(a, b) < near))) continue;
-          left.delete(two);
+        for (const two of one.ends.flatMap((end) => atCorner.get(end) ?? [])) {
+          if (seen.has(two)) continue;
+          seen.add(two);
           chain.push(two);
         }
       }
