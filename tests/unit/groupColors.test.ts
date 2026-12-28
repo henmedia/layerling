@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canToggleGroupColors, colorForParts, groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
+import { canToggleGroupColors, colorForParts, groupDisplayMergeable, groupShowsPartColors, groupStartsInOneColour } from "@/lib/groupColors";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function shape(overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -95,6 +95,17 @@ describe("groupDisplayMergeable", () => {
     // The inner group is twice as wide as its parts lie: it stretches them, and the merged body is not made of such.
     const resized = shape({ id: "c", kind: "mesh", width: 40, groupedShapes: parts });
     expect(groupDisplayMergeable(shape({ kind: "mesh", multicolor: false, groupedShapes: [parts[0], resized] }))).toBe(false);
+  });
+
+  it("still starts such a group in one colour, but not one with a bundle or a cut group in it (#3163)", () => {
+    const resized = shape({ id: "c", kind: "mesh", width: 40, groupedShapes: parts });
+    const outer = (inner: WorkplaneShape) => shape({ kind: "mesh", groupedShapes: [parts[0], inner] });
+    expect(groupStartsInOneColour(outer(resized))).toBe(true);
+    // Also where the resized group is one level further down.
+    expect(groupStartsInOneColour(outer(shape({ id: "d", kind: "mesh", groupedShapes: [parts[1], resized] })))).toBe(true);
+    expect(groupStartsInOneColour(outer({ ...resized, groupOperation: "bundle" }))).toBe(false);
+    expect(groupStartsInOneColour(outer({ ...resized, hole: true }))).toBe(false);
+    expect(groupStartsInOneColour({ ...outer(resized), groupOperation: "bundle" })).toBe(false);
   });
 
   it("leaves bundles, hulls, cut groups and holes as their parts", () => {
