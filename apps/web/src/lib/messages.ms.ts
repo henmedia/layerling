@@ -6652,6 +6652,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Seret titik: ke sisi untuk jejari, ke atas atau ke bawah untuk tinggi. Titik paling atas menentukan tinggi, titik paling lebar menentukan diameter. Seret garisan pada titik yang dipilih untuk mengubah sudutnya (0° = tegak). Klik dua kali pada garisan untuk menambah titik.",
   "vaseDraw.radius": "Jejari",
   "vaseDraw.height": "Tinggi",
+  "vaseDraw.altHint": "Dengan Alt: seret garisan untuk membengkokkannya, klik titik untuk bertukar antara bucu dan bulat, seret pemegang untuk menggerakkan sebelah itu sahaja.",
+  "vaseDraw.pointToolHint": "Klik garisan untuk menambah titik, klik titik untuk membuangnya. Esc atau satu lagi klik pada butang menamatkannya.",
   "vaseDraw.axis": "PAKSI",
   "vaseDraw.twistAria": "Putaran keratan rentas sepanjang tinggi, sudut dalam darjah",
   "vaseDraw.twistHint": "Seret titik: ke sisi untuk sudut, ke atas atau ke bawah untuk tinggi. Satu titik kekal di bawah dan satu di atas. Seret garisan pada titik yang dipilih untuk mengubah kecerunan. Klik dua kali pada garisan untuk menambah titik. Sudut positif berputar lawan arah jam (dilihat dari atas).",

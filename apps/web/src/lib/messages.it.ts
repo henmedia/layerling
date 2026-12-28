@@ -6734,6 +6734,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Trascina i punti: orizzontalmente per modificare il raggio, verticalmente per l'altezza. Il punto superiore determina l'altezza, quello più largo il diametro. Trascina la linea in corrispondenza del punto selezionato per modificarne l'angolo (0° = verticale). Fai doppio clic sulla linea per aggiungere un punto.",
   "vaseDraw.radius": "Raggio",
   "vaseDraw.height": "Altezza",
+  "vaseDraw.altHint": "Con Alt: trascina la linea per curvarla, fai clic su un punto per alternare tra spigolo e curva, trascina una maniglia per muovere solo quel lato.",
+  "vaseDraw.pointToolHint": "Fai clic sulla linea per aggiungere un punto, su un punto per rimuoverlo. Esc o un altro clic sul pulsante termina.",
   "vaseDraw.axis": "ASSE",
   "vaseDraw.twistAria": "Torsione della sezione lungo l'altezza, espressa in gradi",
   "vaseDraw.twistHint": "Trascina i punti: orizzontalmente per modificare l'angolo, verticalmente per l'altezza. Un punto rimane alla base e uno in cima. Trascina la linea in corrispondenza del punto selezionato per modificarne l'inclinazione. Fai doppio clic sulla linea per aggiungere un punto. Gli angoli positivi ruotano in senso antiorario, osservando dall'alto.",

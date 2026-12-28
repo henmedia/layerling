@@ -1661,6 +1661,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Træk punkterne: til siden for radius, op og ned for højden. Det øverste punkt sætter højden, det bredeste diameteren. Træk linjen ved det valgte punkt for at ændre vinklen (0° = lodret). Dobbeltklik på linjen for at tilføje et punkt.",
   "vaseDraw.radius": "Radius",
   "vaseDraw.height": "Højde",
+  "vaseDraw.altHint": "Med Alt: træk i linjen for at bøje den, klik på et punkt for at skifte mellem hjørne og rund, træk i et håndtag for kun at flytte den side.",
+  "vaseDraw.pointToolHint": "Klik på linjen for at tilføje et punkt, klik på et punkt for at fjerne det. Esc eller endnu et klik på knappen afslutter.",
   "vaseDraw.axis": "AKSE",
   "vaseDraw.twistAria": "Snoning af tværsnittet op ad højden, vinkel i grader",
   "vaseDraw.twistHint": "Træk punkterne: til siden for vinklen, op og ned for højden. Ét punkt bliver i bunden og ét i toppen. Træk linjen ved det valgte punkt for at ændre hældningen. Dobbeltklik på linjen for at tilføje et punkt. Positive vinkler drejer mod uret (set fra oven).",

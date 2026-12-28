@@ -6652,6 +6652,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "점을 좌우로 드래그하면 반지름이, 위아래로 드래그하면 높이가 바뀝니다. 맨 위 점이 높이를, 가장 넓은 점이 지름을 정합니다. 선택한 점의 선을 드래그하면 각도가 바뀌며(0° = 수직), 선을 더블클릭하면 점이 추가됩니다.",
   "vaseDraw.radius": "반지름",
   "vaseDraw.height": "높이",
+  "vaseDraw.altHint": "Alt 키를 누른 채: 선을 드래그하면 구부러지고, 점을 클릭하면 꺾인 점과 둥근 점이 바뀌며, 핸들을 드래그하면 그쪽만 움직입니다.",
+  "vaseDraw.pointToolHint": "선을 클릭하면 점이 추가되고, 점을 클릭하면 삭제됩니다. Esc 키를 누르거나 버튼을 다시 클릭하면 끝납니다.",
   "vaseDraw.axis": "축",
   "vaseDraw.twistAria": "높이에 따른 단면의 비틀기 (도 단위 각도)",
   "vaseDraw.twistHint": "점을 좌우로 드래그하면 각도가, 위아래로 드래그하면 높이가 바뀝니다. 맨 아래와 맨 위에는 각각 하나의 점이 고정됩니다. 선택한 점의 선을 드래그하면 기울기가 바뀌며, 선을 더블클릭하면 점이 추가됩니다. 양의 각도는 위에서 보았을 때 반시계 방향으로 회전합니다.",

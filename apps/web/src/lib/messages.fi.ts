@@ -6652,6 +6652,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Vedä pisteitä: sivusuunnassa sädettä ja pystysuunnassa korkeutta varten. Ylin piste määrittää korkeuden, levein halkaisijan. Muuta kulmaa vetämällä viivaa valitun pisteen kohdalla (0° = pystysuora). Kaksoisnapsauta viivaa lisätäksesi pisteen.",
   "vaseDraw.radius": "Säde",
   "vaseDraw.height": "Korkeus",
+  "vaseDraw.altHint": "Alt pohjassa: vedä viivaa taivuttaaksesi sitä, napsauta pistettä vaihtaaksesi kulman ja pyöreän välillä, vedä kahvaa siirtääksesi vain sitä puolta.",
+  "vaseDraw.pointToolHint": "Lisää piste napsauttamalla viivaa, poista piste napsauttamalla sitä. Esc tai painikkeen uusi napsautus lopettaa.",
   "vaseDraw.axis": "AKSELI",
   "vaseDraw.twistAria": "Poikkileikkauksen kierto korkeuden mukaan, kulma asteina",
   "vaseDraw.twistHint": "Vedä pisteitä: sivusuunnassa kulmaa ja pystysuunnassa korkeutta varten. Yksi piste pysyy alhaalla ja yksi ylhäällä. Muuta kaltevuutta vetämällä viivaa valitun pisteen kohdalla. Kaksoisnapsauta viivaa lisätäksesi pisteen. Positiiviset kulmat kiertävät vastapäivään (ylhäältä katsottuna).",

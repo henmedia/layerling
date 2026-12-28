@@ -5,6 +5,7 @@ import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { isSaveShortcut, isUndoShortcut, pressedKey } from "@/lib/keyPressed";
@@ -77,7 +78,7 @@ const WINDOW: MovablePanelOptions = {
  * cross-section from above and its twist up the height, in real millimetres, as large as the window. It moves by its
  * title bar and grows from its corner; the vase in the view follows every change. A drag is one step of undo; while
  * it lasts the vase is shown roughly (draft quality), at its end in full, built off the main thread. Keys pressed in
- * the window stay in it - an arrow moves a point, Delete removes one, not the vase, and Ctrl+A or Ctrl+X does not reach
+ * the window stay in it - an arrow moves a point, Delete removes one, Alt bends the line, not the vase, and Ctrl+A or Ctrl+X does not reach
  * the design behind it - except saving, undo, redo and the
  * command search.
  */
@@ -110,6 +111,8 @@ export function VaseDrawingWindow({
     const onKeyDown = (event: KeyboardEvent) => {
       const search = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && pressedKey(event) === "k";
       if (isSaveShortcut(event) || isUndoShortcut(event) || search) return;
+      // Alt bends the line here, as in the sketch; it must not open the browser's menu.
+      keepAltFromBrowser(event);
       event.stopPropagation();
       // The Escape that ends an input method's word is not this window's.
       if (event.key !== "Escape" || event.isComposing) return;

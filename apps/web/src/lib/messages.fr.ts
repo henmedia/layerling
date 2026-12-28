@@ -6655,6 +6655,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "vaseDraw.profileHint": "Faites glisser les points : sur le côté pour le rayon, vers le haut ou le bas pour la hauteur. Le point le plus haut fixe la hauteur, le plus large le diamètre. Tirez la ligne au point choisi pour changer l'angle (0° = vertical). Un double-clic sur la ligne insère un point.",
   "vaseDraw.radius": "Rayon",
   "vaseDraw.height": "Hauteur",
+  "vaseDraw.altHint": "Avec Alt : faites glisser la ligne pour la courber, cliquez sur un point pour alterner entre coin et arrondi, faites glisser une poignée pour ne bouger que ce côté.",
+  "vaseDraw.pointToolHint": "Cliquez sur la ligne pour ajouter un point, sur un point pour le supprimer. Échap ou un nouveau clic sur le bouton met fin à l'outil.",
   "vaseDraw.axis": "AXE",
   "vaseDraw.twistAria": "Rotation de la section sur la hauteur, angle en degrés",
   "vaseDraw.twistHint": "Faites glisser les points : sur le côté pour l'angle, vers le haut ou le bas pour la hauteur. Un point reste en bas et un en haut. Tirez la ligne au point choisi pour changer la pente. Un double-clic sur la ligne insère un point. Les angles positifs tournent dans le sens inverse des aiguilles d'une montre (vu de dessus).",
