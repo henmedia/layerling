@@ -708,7 +708,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 1, 100);
     }
     if (kind === "tube" || kind === "ring") {
-      entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.2, 250);
+      entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.1, 250);
       const profiles = ["round", "square", "hexagon", "octagon"];
       entry.bentTubeProfile = source.bentTubeProfile === undefined
         ? fallbackEntry?.bentTubeProfile

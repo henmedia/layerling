@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createBooleanHollowCylinderGeometry } from "@/lib/roundBodyGeometry";
 import { MIN_TUBE_WALL, tubeAfterInner, tubeAfterOuter, tubeAfterTyped, tubeInnerDiameter, tubeTypedWith, type TubeMeasure, type TubeTyped } from "@/lib/tubeDiameters";
 
 describe("round tube: outer diameter, inner diameter and wall", () => {
@@ -12,7 +13,20 @@ describe("round tube: outer diameter, inner diameter and wall", () => {
   it("gives the wall way down to the thinnest, then the bore shrinks", () => {
     const next = tubeAfterOuter(20, 25);
     expect(next.wall).toBe(MIN_TUBE_WALL);
-    expect(tubeInnerDiameter(next.outer, next.wall)).toBe(19);
+    expect(tubeInnerDiameter(next.outer, next.wall)).toBeCloseTo(19.8, 6);
+  });
+
+  it("builds a wall of 0.1, and keeps the three measures together on a very narrow tube (Discussion #3142)", () => {
+    expect(tubeAfterTyped("wall", 0.1, { outer: 10, wall: 4 }, [])).toEqual({ outer: 10, wall: 0.1 });
+    expect(tubeInnerDiameter(10, 0.1)).toBeCloseTo(9.8, 6);
+    const narrow = tubeAfterTyped("outer", 0.1, { outer: 10, wall: 4 }, []);
+    expect(narrow.outer).toBeCloseTo(0.4, 6);
+    expect(tubeInnerDiameter(narrow.outer, narrow.wall)).toBeCloseTo(narrow.outer - 2 * narrow.wall, 6);
+    const geometry = createBooleanHollowCylinderGeometry(10, 5, 10, 0.1);
+    const radii = geometry.getAttribute("position");
+    let inner = Infinity;
+    for (let index = 0; index < radii.count; index++) inner = Math.min(inner, Math.hypot(radii.getX(index), radii.getZ(index)));
+    expect(inner).toBeCloseTo(4.9, 2);
   });
 
   it("keeps the outer diameter when a bore that fits is typed", () => {

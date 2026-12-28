@@ -795,7 +795,7 @@ import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWor
 import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures, type MeasureField } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
-import { rememberTubeTyped, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
+import { MIN_TUBE_OUTER, MIN_TUBE_WALL, rememberTubeTyped, tubeWallLimit, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
 import {
   tubeProfileAspect,
   tubeProfileFootprint,
@@ -7739,7 +7739,7 @@ function getShapePropertiesWithAppLimits(
     // The bore as a size of its own (#384), for a bushing on a shaft of a known size. It is the wall
     // seen from the other side: width minus twice the wall, so typing it sets the wall from the width.
     const wall = shape.bevel ?? 4;
-    const wallLimit = Math.max(0.5, Math.min(width, depth) / 2 - 0.1);
+    const wallLimit = tubeWallLimit(Math.min(width, depth));
     // The flat rectangle is the bent tube's; a straight tube is stretched by its width and depth.
     const profileOptions = BENT_TUBE_PROFILE_OPTIONS.filter((option) => option.value !== "rectangle" && option.value !== "uChannel").map((option) => ({ value: option.value, label: t(option.label) }));
     const setOuterProfile = (nextProfile: BentTubeProfile) => {
@@ -7850,7 +7850,7 @@ function getShapePropertiesWithAppLimits(
           id: "outerDiameter",
           label: t("prop.outerDiameter"),
           value: width,
-          min: MIN_SHAPE_SIZE,
+          min: MIN_TUBE_OUTER,
           max: 160,
           onChange: (value) => typeMeasure("outer", value),
         },
@@ -7864,7 +7864,7 @@ function getShapePropertiesWithAppLimits(
           typedMax: innerKeepsWall ? undefined : Math.max(0.2, width - 1),
           onChange: (value) => typeMeasure("inner", value),
         },
-        { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: 0.5, max: 20, onChange: (value) => typeMeasure("wall", value) },
+        { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: MIN_TUBE_WALL, max: 20, onChange: (value) => typeMeasure("wall", value) },
         { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setTubeHeight },
         { type: "toggle" as const, id: "tubeBoreHole", label: t("prop.tubeBoreHole"), value: shape.tubeBoreHole === true, onChange: (value: boolean) => onUpdate({ tubeBoreHole: value || undefined }) },
       ];
@@ -7873,7 +7873,7 @@ function getShapePropertiesWithAppLimits(
       return [
         ...profileProperties,
         ...roundSideProperties(shape, width, depth, onUpdate),
-        { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: 0.5, max: 20, onChange: (bevel) => onUpdate({ bevel }) },
+        { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: MIN_TUBE_WALL, max: 20, onChange: (bevel) => onUpdate({ bevel }) },
         {
           id: "innerDiameter",
           label: t("prop.innerDiameter"),
@@ -7881,7 +7881,7 @@ function getShapePropertiesWithAppLimits(
           min: 0.2,
           max: Math.max(0.2, width - 1),
           typedMax: Math.max(0.2, width - 1),
-          onChange: (inner) => onUpdate({ bevel: clamp((width - inner) / 2, 0.5, wallLimit) }),
+          onChange: (inner) => onUpdate({ bevel: clamp((width - inner) / 2, MIN_TUBE_WALL, wallLimit) }),
         },
         { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
         { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },

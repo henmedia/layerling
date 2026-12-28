@@ -195,5 +195,17 @@
     "guide": {
       "section": "grouping"
     }
+  },
+  {
+    "title": {
+      "en": "Thinner tube walls",
+      "de": "Dünnere Rohrwände",
+      "da": "Tyndere rørvægge"
+    },
+    "body": {
+      "en": "The wall of a Tube or Ring now goes down to 0.1 mm, for fine parts on a resin printer. A filament printer cannot print a wall that thin.",
+      "de": "Die Wand von Rohr und Ring geht jetzt bis 0,1 mm herunter, für feine Teile aus dem Harzdrucker. Ein Filamentdrucker kann so dünne Wände nicht drucken.",
+      "da": "Væggen i Rør og Ring kan nu gå ned til 0,1 mm, til fine dele på en resinprinter. En filamentprinter kan ikke printe så tynd en væg."
+    }
   }
 ]

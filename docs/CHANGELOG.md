@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Thinner tube walls (Discussion #3142, asked by @vicman52):** The wall of a Tube or Ring goes down to 0.1 mm instead of 0.5 mm, for resin printing. On a very narrow tube the outer diameter stops at 0.4 mm, so outer diameter, inner diameter and wall always add up.
 - **Merge a group into one body:** Right-click a group and choose **Merge into one body** (Discussion #3139, suggested by minig0d). It looks as before, colours included, but it has no parts any more: later cuts and groupings start from this one body, and a large design has less to work out. Undo brings the group back.
 
 - **Help cards in the ribbon (Discussion #3140, minig0d):** Rest the mouse on a tool of the ribbon for a second, and a card says in a sentence or two what it does. 27 tools also show a small picture, before and after. Greyed-out tools have a card too. The name still comes up at once. **Interactive Help** (Shift+F1) shows the same text and picture on a click, on a tablet too. The words are the user guide's, so they are there in all 28 languages. **Help cards in the ribbon** in the workspace settings switches them off. Thirteen of the pictures are also new in the user guide.
