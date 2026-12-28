@@ -198,7 +198,7 @@ import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./work
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
-import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
+import { tapeAttachmentFromWorld, followTapeEdges, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
@@ -3428,6 +3428,8 @@ export function WorkplaneViewport({
   };
   const tapePointDragRef = useRef<TapePointDragState | null>(null);
   const tapeModelRef = useRef(tapeModel);
+  /** Every body as it was when the measurements last fitted it, to find their corners again on the changed one (Discussion #3165). */
+  const tapeFittedShapesRef = useRef<ReadonlyMap<string, WorkplaneShape>>(new Map());
   // X, Y or Z tapped while a measurement is drawn or an end is dragged holds the point to that axis through
   // where it started, as in Blender; the next point starts free.
   const [tapeAxisLock, setTapeAxisLockState] = useState<{ axis: AxisLock; origin: { x: number; y: number; z: number } } | null>(null);
@@ -6342,9 +6344,35 @@ export function WorkplaneViewport({
     // A measured round edge whose body made it wider or narrower keeps its measurement (Discussion #2213).
     const resizedEdges = new Map<string, TapeEdgeAttachment>();
     const movedPoints = new Map<string, TapePoint>();
+    // A corner or an edge that lies elsewhere on the changed body, such as that of a slot or a wall, takes its
+    // measurement along (Discussion #3165).
+    const drawn = new Map([...shapeById].filter(([id, shape]) => state && !shape.hidden && tapeObjectBuilt(state, id)));
+    const keyOf = (id: string) => (state ? findShapeObject(state, id)?.userData.tapeTopologyKey as string | undefined : undefined);
+    if (state && current.points.length > 0) {
+      const { places, edges } = followTapeEdges(current, tapeFittedShapesRef.current, drawn);
+      current.points.forEach((point) => {
+        const normalized = places.get(point.id);
+        if (!normalized || !point.attachment) return;
+        const next = { ...point, attachment: { ...point.attachment, normalized, topologyKey: keyOf(point.attachment.shapeId) } };
+        const at = tapePointWorld(state, next);
+        movedPoints.set(point.id, { ...next, x: at.x, y: at.y, z: at.z });
+      });
+      current.segments.forEach(({ id, edge }) => {
+        const normalizedPoints = edges.get(id);
+        if (edge && normalizedPoints) resizedEdges.set(id, { ...edge, normalizedPoints, topologyKey: keyOf(edge.shapeId) });
+      });
+      if (movedPoints.size > 0) metadataChanged = true;
+    }
+    // Kept as it was for a body that is hidden or not drawn just now: its measurements still fit that one.
+    const fitted = new Map<string, WorkplaneShape>();
+    shapeById.forEach((shape, id) => {
+      const last = drawn.get(id) ?? tapeFittedShapesRef.current.get(id);
+      if (last) fitted.set(id, last);
+    });
+    tapeFittedShapesRef.current = fitted;
     current.segments.forEach((segment) => {
       const edge = segment.edge;
-      if (!edge || !state) return;
+      if (!edge || !state || resizedEdges.has(segment.id)) return;
       const attachedShape = shapeById.get(edge.shapeId);
       if (!attachedShape || attachedShape.hidden || !tapeObjectBuilt(state, edge.shapeId) || tapeEdgeMatchesTopology(state, edge)) return;
       const resized = tapeResizedRoundEdge(state, edge);

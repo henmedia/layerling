@@ -5,7 +5,8 @@ import { sectionPointFromFrame, type SectionFrame, type SectionPlaneAxis } from 
 import { type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
 import { circlesOfLoop, sectionMeasurement, sectionPointsAcross, sectionPointToWorld, type SectionSnap } from "@/lib/sectionMeasure";
 import * as THREE from "three";
-import type { MeasurementAccuracy } from "@/types/layerling";
+import type { MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
+import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { pointerReach } from "@/lib/pointerReach";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePoints, TAPE_AXIS_TOLERANCE, closedRoundEdge, cornerOnRoundEdge, perpendicularFootOnPlane, perpendicularFootOnSegment, perpendicularPointsOnCircle, pointAcrossCircle, regularPolygonLoops, roundArcsOfEdgePath, roundEdgeMeasure } from "@/lib/tapeCircle";
@@ -14,8 +15,9 @@ import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { triangleRim, type TapeElement, type Triangle, type Vec3 } from "@/lib/tapeElements";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeCandidate, type TapeCentre, type TapeCentreKind, activeClippingPlanes, hasActiveClipping, pointCutAway, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces, tapeEdgeWorldPoints } from "@/components/workplane/ViewportOverlays";
-import { clamp } from "./viewportShapeObjects";
+import { type ThreeState, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeCandidate, type TapeCentre, type TapeCentreKind, activeClippingPlanes, hasActiveClipping, pointCutAway, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreenInFront, tapeShapeDimensions, formatMeasure, findShapeObject, worldPointHidden, opaqueShapeSurfaces, tapeEdgeWorldPoints, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { clamp, createShapeObject, shapeGeometrySignature } from "./viewportShapeObjects";
+import { matchTapeEdges, type TapeEdgeMatch } from "@/lib/tapeFollow";
 
 /**
  * Raycasts only visible `THREE.Mesh` descendants of `targets`, skipping edge `LineSegments` (which lack a BVH)
@@ -1224,6 +1226,74 @@ function tapeLinesOf(target: THREE.Object3D, allEdges: boolean): THREE.Line[] {
     if (line) lines.push(line);
   }
   return lines;
+}
+
+const tapeShapeEdgePaths = new WeakMap<WorkplaneShape, THREE.Vector3[][]>();
+
+/**
+ * The sharp edges of a body as it is described, whether drawn or not, in its own axes and in millimetres from its middle:
+ * what matchTapeEdges compares when the body changes (Discussion #3165). The lines on the screen would not do: a chosen
+ * body shows more of them than another, and the old body is no longer drawn. A body made of other bodies or of a mesh is
+ * only stretched when its size changes, so its measurements need none of this; it has no edges here.
+ */
+export function tapeEdgesOfShape(shape: WorkplaneShape): THREE.Vector3[][] {
+  if (shape.importedMesh || shape.groupedShapes?.length) return [];
+  const known = tapeShapeEdgePaths.get(shape);
+  if (known) return known;
+  const object = createShapeObject({
+    ...shape, x: 0, z: 0, elevation: -shape.height / 2, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: false, mirrorY: false, mirrorZ: false,
+  }, false, undefined, false, undefined, 0, true);
+  object.updateMatrixWorld(true);
+  const paths: THREE.Vector3[][] = [];
+  object.traverse((child) => {
+    if (!(child instanceof THREE.Mesh) || child.userData.shapeDecoration) return;
+    const line = tapeEdgeLineForMesh(child);
+    if (line) paths.push(...tapeWorldPaths(line, line.geometry.getAttribute("position")));
+  });
+  disposeObject(object);
+  tapeShapeEdgePaths.set(shape, paths);
+  return paths;
+}
+
+const sizeOfShape = (shape: WorkplaneShape): [number, number, number] => [shapeWidth(shape), shape.height, shapeDepth(shape)];
+
+/**
+ * What a change to the measured bodies does to the measurements (Discussion #3165): the places of the points on their
+ * corners and edges as the bodies are now, by point id, and the edges measured whole, by segment id. `before` holds each
+ * body as it was when the measurements last fitted it. A point on a face, a body without edges of its own and a body of
+ * another form are left out; for those the caller decides.
+ */
+export function followTapeEdges(model: Pick<TapeModel, "points" | "segments">, before: ReadonlyMap<string, WorkplaneShape>, now: ReadonlyMap<string, WorkplaneShape>) {
+  const matches = new Map<string, { match: TapeEdgeMatch; from: [number, number, number]; to: [number, number, number] } | null>();
+  const matchOf = (id: string) => {
+    const known = matches.get(id);
+    if (known !== undefined) return known;
+    const was = before.get(id);
+    const is = now.get(id);
+    const changed = was && is && was !== is && was.kind === is.kind && shapeGeometrySignature(was) !== shapeGeometrySignature(is);
+    const match = changed ? matchTapeEdges(tapeEdgesOfShape(was), tapeEdgesOfShape(is)) : null;
+    const found = match && was && is ? { match, from: sizeOfShape(was), to: sizeOfShape(is) } : null;
+    matches.set(id, found);
+    return found;
+  };
+  const inMillimetres = (place: readonly number[], size: readonly number[]) => new THREE.Vector3(place[0] * size[0], place[1] * size[1], place[2] * size[2]);
+  const inParts = (place: THREE.Vector3, size: readonly number[]): [number, number, number] => [
+    place.x / Math.max(0.001, size[0]), place.y / Math.max(0.001, size[1]), place.z / Math.max(0.001, size[2]),
+  ];
+  const places = new Map<string, [number, number, number]>();
+  model.points.forEach(({ id, attachment }) => {
+    if (!attachment || attachment.kind === "surface" || !attachment.kind) return;
+    const body = matchOf(attachment.shapeId);
+    const place = body?.match.point(inMillimetres(attachment.normalized, body.from), attachment.kind === "vertex");
+    if (body && place) places.set(id, inParts(place, body.to));
+  });
+  const edges = new Map<string, Array<[number, number, number]>>();
+  model.segments.forEach(({ id, edge }) => {
+    const body = edge ? matchOf(edge.shapeId) : null;
+    const points = edge && body?.match.edge(edge.normalizedPoints.map((place) => inMillimetres(place, body.from)));
+    if (body && points) edges.set(id, points.map((point) => inParts(point, body.to)));
+  });
+  return { places, edges };
 }
 
 const tapeFaceElements = new WeakMap<readonly number[], { place: string; triangles: Triangle[]; boundary: Array<[Vec3, Vec3]> }>();
