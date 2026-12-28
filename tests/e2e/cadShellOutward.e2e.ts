@@ -147,6 +147,13 @@ describe("a wall grown outward with the real OCCT kernel", () => {
       }
     });
 
+    it("refuses a clearance that just closes a rounded slot instead of working on it without an end", () => {
+      const slotted = kernel.cut(box(), block(-2.5, 5, -20, 5, 20, 40));
+      const solid = kernel.isSolid(slotted) ? slotted : kernel.getSubShapes(slotted, "solid")[0];
+      const rounded = kernel.fillet(solid, kernel.getSubShapes(solid, "edge"), 0.5);
+      expect(() => shellSolidOutwardClear(kernel, rounded, 2, 2.5, "top", "round")).toThrow(CANNOT_CLEARANCE_MESSAGE);
+    }, 60_000);
+
     it("says so when the clearance cannot be built, and never leaves it out", () => {
       // A slot the wall lines on both sides, with a gap left between them: the clearance closes that gap.
       const slotted = kernel.cut(box(), block(-2.5, 5, -20, 5, 20, 40));
