@@ -1667,6 +1667,11 @@ export type EdgeTreatmentFeature = {
    * has its edges found again by where they lie on the mesh body (lib/cadProfileExtrusion.ts, EXACT_SINCE_MESH_NUMBERED).
    */
   exactNumbered?: true;
+  /**
+   * The edges were numbered on a group whose parts were moved flush, by a rounding, before they were joined (lib/cadFlushParts.ts,
+   * Issue #3147). The body then has fewer edges, so an entry without this is prepared with the parts where they lie.
+   */
+  flushParts?: true;
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;

@@ -721,7 +721,8 @@ export type CadModifierExactReport = {
 export type CadModifierWorkerRequest =
   // faces: also send the body's faces (Delete face); faceMesh: with their tessellation, for picking.
   // exact: the mesh parts are to be made exact (Make exact): larger meshes and more time than the edge tool allows.
-  | { type: "prepare"; requestId: number; parts: CadModifierMeshPart[]; sharpAngle: number; suppressTreatmentDetailEdges?: boolean; faces?: boolean; faceMesh?: boolean; exact?: boolean }
+  // looseParts: the parts are joined where they lie, not moved flush first, for the edge numbers of a treatment stored on such a body.
+  | { type: "prepare"; requestId: number; parts: CadModifierMeshPart[]; sharpAngle: number; suppressTreatmentDetailEdges?: boolean; faces?: boolean; faceMesh?: boolean; exact?: boolean; looseParts?: boolean }
   | {
       type: "preview";
       requestId: number;
@@ -807,7 +808,8 @@ export type CadModifierWorkerRequest =
 
 export type CadModifierWorkerResponse =
   // exactReport: what the mesh parts were rebuilt from (planes, cylinders, ... and facets), when any was.
-  | { type: "ready"; requestId: number; edges: CadModifierEdge[]; selectableEdgeIds: number[]; sourceType: string; faces?: CadModifierFaces; exactReport?: CadModifierExactReport }
+  // flushParts: a part was moved flush with another before they were joined (lib/cadFlushParts.ts), so the edges have other numbers than without.
+  | { type: "ready"; requestId: number; edges: CadModifierEdge[]; selectableEdgeIds: number[]; sourceType: string; faces?: CadModifierFaces; exactReport?: CadModifierExactReport; flushParts?: true }
   | {
       type: "preview";
       requestId: number;

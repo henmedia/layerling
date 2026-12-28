@@ -258,6 +258,7 @@ import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
+import { numberedOnLooseParts } from "@/lib/cadFlushParts";
 import { edgesCarriedByResize, edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
 import { clampMouldingSize, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, validateMouldingParams, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
 import { MOULDING_PROFILES, type MouldingProfile } from "@/lib/mouldingProfile";
@@ -783,6 +784,9 @@ type EdgeModifierSession = {
   concave?: boolean;
   // A fillet or chamfer that runs the edge out into a foot, the negative size of the panel (Discussion #2775).
   outward?: boolean;
+  // A group's parts were joined where they lie, for a treatment stored on such a body, or moved flush first (lib/cadFlushParts.ts).
+  looseParts?: boolean;
+  flushParts?: boolean;
   // A moulding along the edges (Discussion #3106): a body of its own, the picked one stays as it is.
   moulding?: MouldingSettings;
   quality: CadModifierQuality;
@@ -4922,14 +4926,14 @@ export function LayerlingEditor({
   }, [workspaceSettings.shapeCustomizations.braille?.brailleGrade]);
   const edgeModifierRef = useRef<EdgeModifierSession | null>(null);
   // "Edit" on a stored fillet or chamfer (#227): the body is taken back first, then the tool opens with these.
-  const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
+  const edgeEditRequestRef = useRef<{ shapeId: string; historyLength: number; preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] }; relay?: EdgeTreatmentHistoryEntry[]; relayPoseTarget?: WorkplaneShape } | null>(null);
   // The newer fillets and chamfers an "Edit" took back with its entry, to lay again when the changed one is applied
   // (Discussion #175). They belong to the tool that "Edit" opened: opened any other way, the tool has none.
   const edgeRelayRef = useRef<{ shapeId: string; historyLength: number; entries: EdgeTreatmentHistoryEntry[]; poseTarget?: WorkplaneShape } | null>(null);
   const resolveEditedEdgeIdsRef = useRef<((target: WorkplaneShape, restored: WorkplaneShape, entry: EdgeTreatmentHistoryEntry) => Promise<number[]>) | null>(null);
   // Lays a body's fillets and chamfers again after its sketch was finished anew; set further down, where the edge tools are.
   const sketchEdgeRelayRef = useRef<((shapeId: string, entries: EdgeTreatmentHistoryEntry[]) => void) | null>(null);
-  const edgeModifierPresetRef = useRef<{ kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] } | null>(null);
+  const edgeModifierPresetRef = useRef<{ kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] } | null>(null);
   const [edgeEditRound, setEdgeEditRound] = useState(0);
   // The preview that crashed the kernel, for the shape it was on: the reopened tool does not send it again (#1970).
   const cadModifierFaultedPreviewRef = useRef<{ shapeId: string; key: string } | null>(null);
@@ -5082,7 +5086,7 @@ export function LayerlingEditor({
       edgeEditRequestRef.current = {
         shapeId: shape.id,
         historyLength: shape.edgeTreatmentHistory?.length ?? 0,
-        preset: { kind: session.kind, amount: session.amount, chamferAngle: session.chamferAngle, endAmount: session.endAmount ?? null, concave: session.concave === true, outward: session.outward === true, edgeIds: session.selectedEdgeIds },
+        preset: { kind: session.kind, amount: session.amount, chamferAngle: session.chamferAngle, endAmount: session.endAmount ?? null, concave: session.concave === true, outward: session.outward === true, ...(session.looseParts ? { looseParts: true } : {}), edgeIds: session.selectedEdgeIds },
       };
       edgeToolReopenedRef.current = true;
       setEdgeModifier(null);
@@ -5131,6 +5135,7 @@ export function LayerlingEditor({
           return {
             ...current,
             edges: message.edges,
+            flushParts: message.flushParts === true,
             faceMesh: message.faces?.mesh ?? null,
             facePickMode: false,
             // The worker fell back to a faceted mesh (one face per triangle): no faces to pick (Antigravity round 32).
@@ -7768,7 +7773,7 @@ export function LayerlingEditor({
       edgeEditRequestRef.current = {
         shapeId: restored.shape.id,
         historyLength: restored.shape.edgeTreatmentHistory?.length ?? 0,
-        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: feature.chamferAngle ?? 45, endAmount: feature.endAmount ?? null, concave: feature.concave === true, outward: feature.outward === true, edgeIds: resolvedEdgeIds },
+        preset: { kind: feature.kind, amount: feature.amount, chamferAngle: feature.chamferAngle ?? 45, endAmount: feature.endAmount ?? null, concave: feature.concave === true, outward: feature.outward === true, ...(numberedOnLooseParts(entry) ? { looseParts: true } : {}), edgeIds: resolvedEdgeIds },
         ...(relay ? { relay, relayPoseTarget: selectedShape } : {}),
       };
       setEdgeEditRound((round) => round + 1);
@@ -12225,7 +12230,7 @@ export function LayerlingEditor({
     if (current?.prepared) rememberEdgeModifierSetting(current.kind, patch);
   }, []);
 
-  const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean }) => {
+  const startEdgeModifier = useCallback((kind: CadModifierKind, startOptions?: { allowBusy?: boolean; looseParts?: boolean }) => {
     if (refuseBodyLockedSelection()) return;
     const kindLabel = t(kind === "moulding" ? "editor.tool.moulding" : kind === "fillet" ? "editor.tool.fillet" : kind === "chamfillet" ? "edge.chamfillet" : "editor.tool.chamfer");
     if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape) || isNonSolidShape(selectedShape)) {
@@ -12387,6 +12392,7 @@ export function LayerlingEditor({
       ...(kind === "fillet" && kept.concave !== undefined ? { concave: kept.concave } : {}),
       ...(moulding ? { moulding } : {}),
       preserveEdgeSize: selectedShape.edgeResizeMode === "preserve",
+      ...(startOptions?.looseParts ? { looseParts: true } : {}),
       facePickMode: false,
       faceMesh: null,
       facePickDisabledReason,
@@ -12417,6 +12423,7 @@ export function LayerlingEditor({
       sharpAngle: 25,
       suppressTreatmentDetailEdges: appliedEdgeTreatmentCount > 0,
       ...(meshPart ? {} : { faceMesh: true }),
+      ...(startOptions?.looseParts ? { looseParts: true } : {}),
     }, parts.flatMap((part) => part.positions && part.indices ? [part.positions.buffer, part.indices.buffer] : []));
     if (prepareRequestId === null) {
       const message = cadModifierWorkerFailureMessage();
@@ -12434,7 +12441,7 @@ export function LayerlingEditor({
     if (!request || !selectedShape || selectedShape.id !== request.shapeId) return;
     if ((selectedShape.edgeTreatmentHistory?.length ?? 0) !== request.historyLength) return;
     edgeEditRequestRef.current = null;
-    startEdgeModifier(request.preset.kind, { allowBusy: true });
+    startEdgeModifier(request.preset.kind, { allowBusy: true, looseParts: request.preset.looseParts });
     // After the start, which forgets what an earlier "Edit" left; the worker answers later than this.
     edgeModifierPresetRef.current = request.preset;
     edgeRelayRef.current = request.relay?.length ? { shapeId: request.shapeId, historyLength: request.historyLength, entries: request.relay, poseTarget: request.relayPoseTarget } : null;
@@ -12443,7 +12450,7 @@ export function LayerlingEditor({
   // faces: for Delete face (#451) - the worker also sends the body's faces (faceMesh: with their
   // tessellation, for picking), and only an exact body will do: no part goes as a mesh, and no
   // exact part has a mesh to fall back on.
-  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean } = {}) => {
+  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; looseParts?: boolean } = {}) => {
     if (bodyLocked(shape)) {
       throw new Error("Select one unlocked object for edge treatment");
     }
@@ -12567,6 +12574,7 @@ export function LayerlingEditor({
       ...(options.faces ? { faces: true } : {}),
       ...(options.faceMesh ? { faceMesh: true } : {}),
       ...(options.exact ? { exact: true } : {}),
+      ...(options.looseParts ? { looseParts: true } : {}),
     }, transfer, options.exact ? MAKE_EXACT_TIMEOUT_MS : prepareTimeoutMs);
     if (response.type !== "ready") {
       throw new Error("The CAD worker did not return an edge list");
@@ -12581,7 +12589,7 @@ export function LayerlingEditor({
     shape: WorkplaneShape,
     params: Record<string, unknown>,
     lay?: (modified: WorkplaneShape) => void,
-    options?: { lowerSharpAngleForEdges?: boolean },
+    options?: { lowerSharpAngleForEdges?: boolean; looseParts?: boolean },
   ) => {
     invalidateCadModifierSession();
     mcpCheckEnum(params.kind, ["fillet", "chamfer", "chamfillet"], "kind");
@@ -12609,7 +12617,7 @@ export function LayerlingEditor({
     // negative amount as the panel takes it.
     const outward = (kind === "fillet" || kind === "chamfer") && !concave && (params.outward === true || (typeof params.amount === "number" && params.amount < 0));
     const endAmount = kind === "fillet" && !concave && !outward && params.endAmount !== undefined && params.endAmount !== null ? Math.max(MIN_EDGE_MODIFIER_AMOUNT, mcpNumber(params.endAmount, amount)) : undefined;
-    const { response, sourceParts } = await prepareCadModifierForMcp(shape, baseSharpAngle);
+    const { response, sourceParts } = await prepareCadModifierForMcp(shape, baseSharpAngle, { looseParts: options?.looseParts });
     const requestedIds = mcpNumberArray(params.edgeIds);
     const sharpAngle = options?.lowerSharpAngleForEdges && params.sharpAngle === undefined
       ? sharpAngleForEdges(response.edges, requestedIds, baseSharpAngle)
@@ -12675,6 +12683,7 @@ export function LayerlingEditor({
       ...(endAmount !== undefined ? { endAmount } : {}),
       ...(concave ? { concave } : {}),
       ...(outward ? { outward } : {}),
+      ...(response.flushParts ? { flushParts: true as const } : {}),
     } satisfies NonNullable<WorkplaneShape["edgeTreatments"]>[number];
     const session: EdgeModifierSession = {
       kind,
@@ -12800,6 +12809,8 @@ export function LayerlingEditor({
       || Math.abs(restored.height - entry.before.height) > 1e-4;
     // Stored on the mesh a shape had before its exact body: the numbers name other edges now, so they are found by place.
     const meshNumbered = meshNumberedEdgeEntry(entry);
+    // Both bodies are joined as the one the numbers were given on.
+    const looseParts = numberedOnLooseParts(entry);
     const sharpAngle = 25;
     // The former mesh is only known with the kernel; without it the numbers are followed.
     await getManifoldRuntime().catch(() => null);
@@ -12807,8 +12818,8 @@ export function LayerlingEditor({
     if (numberedOnFormerArchPart(entry)) throw new Error("The edges of the stored treatment were not found again on the exact body");
     if (!resized && !meshNumbered) return storedIds;
     const [{ response: old, partKinds: oldParts }, { response: fresh, partKinds: freshParts }] = [
-      await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered }),
-      await prepareCadModifierForMcp(restored, sharpAngle),
+      await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, looseParts }),
+      await prepareCadModifierForMcp(restored, sharpAngle, { looseParts }),
     ];
     // Compare `old` (prepared from `entry.before`) against `fresh` (prepared from `restored`): using `entry.appliedFrame` -> `target`
     // lost any turn or mirror baked into the mesh by a later treatment that `restoreShapeBeforeEdgeTreatment` already unwound onto `restored`.
@@ -12844,9 +12855,11 @@ export function LayerlingEditor({
     // Stored on the mesh a shape had before its exact body: its numbers say nothing of the exact one, only its places do.
     const meshNumbered = meshNumberedEdgeEntry(entry);
     if (meshNumbered) sameEdges = false;
+    // Both bodies are joined as the one the numbers were given on.
+    const looseParts = numberedOnLooseParts(entry);
     const [{ response: old }, { response: fresh }] = [
-      await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered }),
-      await prepareCadModifierForMcp(shape, sharpAngle),
+      await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, looseParts }),
+      await prepareCadModifierForMcp(shape, sharpAngle, { looseParts }),
     ];
     if (sameEdges && old.edges.length !== fresh.edges.length) throw new Error("The rebuilt body has other edges than the body the fillet was laid on");
     const storedIds = feature.edgeIds ?? [];
@@ -12869,7 +12882,7 @@ export function LayerlingEditor({
       ...(feature.endAmount !== undefined ? { endAmount: feature.endAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
       ...(feature.outward ? { outward: true } : {}),
-    }, (modified) => { laid = modified; });
+    }, (modified) => { laid = modified; }, { looseParts });
     if (!laid) throw new Error("The edge treatment returned nothing");
     return laid as WorkplaneShape;
   }, [edgeTreatedShape, prepareCadModifierForMcp]);
@@ -16406,7 +16419,7 @@ export function LayerlingEditor({
       // 0 (or null) takes the second radius away again: the fillet then has one radius along the whole edge.
       ...(feature.kind === "fillet" && (params.endAmount ?? feature.endAmount) !== undefined && params.endAmount !== null && params.endAmount !== 0 ? { endAmount: params.endAmount ?? feature.endAmount } : {}),
       ...(feature.concave ? { concave: true } : {}),
-    }, (modified) => { rebuilt = modified; }, { lowerSharpAngleForEdges: true });
+    }, (modified) => { rebuilt = modified; }, { lowerSharpAngleForEdges: true, looseParts: numberedOnLooseParts(entry) });
     if (!rebuilt) throw new Error("The edge treatment returned nothing");
     let changed = rebuilt as WorkplaneShape;
     const changedFeature = changed.edgeTreatmentHistory?.[changed.edgeTreatmentHistory.length - 1]?.feature;
@@ -16446,7 +16459,7 @@ export function LayerlingEditor({
    * history step. One whose edges are not there any more - the changed size took them, or moved them too far - is
    * left out and said so. The edge tool opens again on the result, as after any fillet.
    */
-  const relayNewerEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; edgeIds: number[] }, poseTarget?: WorkplaneShape) => {
+  const relayNewerEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] }, poseTarget?: WorkplaneShape) => {
     const applied = shapesRef.current.find((shape) => shape.id === shapeId);
     if (!applied) return;
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -16543,6 +16556,7 @@ export function LayerlingEditor({
       ...(edgeModifier.kind === "fillet" && edgeModifier.endAmount != null ? { endAmount: edgeModifier.endAmount } : {}),
       ...(edgeModifier.kind === "fillet" && edgeModifier.concave ? { concave: true } : {}),
       ...((edgeModifier.kind === "fillet" || edgeModifier.kind === "chamfer") && edgeModifier.outward ? { outward: true } : {}),
+      ...(edgeModifier.flushParts ? { flushParts: true as const } : {}),
     } satisfies NonNullable<WorkplaneShape["edgeTreatments"]>[number];
     const createdAt = Date.now();
     const previewShape = canonicalizeShape({

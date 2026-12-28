@@ -44,6 +44,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
+import { flushMove } from "@/lib/cadFlushParts";
 import { boxesReachIntoAny, checkedFuse, checkedHoleCut, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownVolume, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
@@ -1005,6 +1006,25 @@ type SecondTry = { missed: ReadonlyMap<number, ShapeHandle>; failedOther?: boole
 let mendedJoins: MendedJoins | null = null;
 /** The joins are made without looking whether one lost a part or turned one inside out, as they were before (reconstructParts). */
 let plainJoins = false;
+/** The session's group is joined with its parts where they lie (request.looseParts). */
+let looseParts = false;
+/** A part of the session's group was moved flush with the others before it was joined (flushWith). */
+let flushedParts = false;
+
+/** The part moved flush with the walls of the body it is joined to, where only rounding keeps them apart (Issue #3147). */
+function flushWith(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle): ShapeHandle {
+  if (looseParts) return part;
+  try {
+    const move = flushMove(cad, body, part);
+    if (!move) return part;
+    const moved = cad.translate(part, ...move);
+    flushedParts = true;
+    return moved;
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    return part;
+  }
+}
 
 /**
  * guardedFuse: a union whose faces cannot be merged without breaking it is kept as it is (#1425). Only on a second
@@ -1041,8 +1061,9 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
       let joined = shapes[0];
       const soFar: JoinedSoFar = {};
       for (let index = 1; index < shapes.length; index += 1) {
+        const part = own(flushWith(cad, joined, shapes[index]));
         // Parts within a thousandth of a millimetre of each other count as touching, as a hole cuts (#1954).
-        const union = own(plainJoins ? fuzzyFuse(cad, joined, shapes[index], cadShapeIsValid) : checkedFuse(cad, joined, shapes[index], cadShapeIsValid, soFar));
+        const union = own(plainJoins ? fuzzyFuse(cad, joined, part, cadShapeIsValid) : checkedFuse(cad, joined, part, cadShapeIsValid, soFar));
         // Merging the faces of a valid union can break it, as it can after a cut (#938): an enclosure joined with a
         // screen holder made exact from a mesh came out of simplify with a broken shell, every step after it stayed
         // broken, and the group could not be chamfered at all (#1425).
@@ -2098,6 +2119,8 @@ function enterExactEdges(cad: OcctKernel, parts: CadModifierMeshPart[], picked: 
 function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorkerRequest, { type: "prepare" }>) {
   releaseSession(activeCad);
   exactRequested = request.exact === true;
+  looseParts = request.looseParts === true;
+  flushedParts = false;
   exactReports = [];
   timeUpMeshSolids = [];
   facetedMeshSolids = 0;
@@ -2142,6 +2165,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
       sourceType: activeCad.getShapeType(baseShape),
       ...(faces ? { faces } : {}),
       ...(exactReport ? { exactReport } : {}),
+      ...(flushedParts ? { flushParts: true as const } : {}),
     } satisfies CadModifierWorkerResponse,
     transfer: faces?.mesh ? [faces.mesh.positions.buffer, faces.mesh.indices.buffer, faces.mesh.triangleFaces.buffer] : [],
   };
