@@ -156,6 +156,21 @@
   },
   {
     "title": {
+      "en": "Slip cast mold: cups and vases that stand on a ring",
+      "de": "Schlickergussform: Tassen und Vasen, die auf einem Ring stehen",
+      "da": "Støbeform til støbeler: kopper og vaser, der står på en ring"
+    },
+    "body": {
+      "en": "Hollow a cup, a vase or a pot out under its bottom, and it stands on a ring and does not rock. The base piece of the mold now makes that hollow alone, at any height of its seam, so the side pieces come off without breaking the cast.\n\nThe base's printed plate gets the matching recess, and a pot with a drain hole keeps its hollow.",
+      "de": "Höhl eine Tasse, eine Vase oder einen Topf unter dem Boden aus, dann steht das Stück auf einem Ring und kippelt nicht. Diesen Hohlraum formt jetzt allein das Bodenteil der Form, egal wie hoch seine Naht liegt. So lösen sich die Seitenteile, ohne den Abguss zu zerbrechen.\n\nDie gedruckte Platte des Bodens bekommt die passende Vertiefung, und ein Topf mit Ablaufloch behält seinen Hohlraum.",
+      "da": "Hul en kop, en vase eller en potte ud under bunden, så står den på en ring og vipper ikke. Formens bunddel former nu det hulrum alene, uanset hvor højt dens søm ligger, så sidedelene slipper uden at knække emnet.\n\nBundens printede plade får den fordybning, der passer til, og en potte med drænhul beholder sit hulrum."
+    },
+    "guide": {
+      "section": "mold"
+    }
+  },
+  {
+    "title": {
       "en": "Lids, texts, bricks and photos: many small repairs",
       "de": "Deckel, Texte, Bausteine und Fotos: viele kleine Reparaturen",
       "da": "Låg, tekster, klodser og fotos: mange små rettelser"
