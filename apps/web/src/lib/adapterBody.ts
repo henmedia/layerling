@@ -488,7 +488,8 @@ function waysToTry(a: End, b: End): Strengths[] {
   if (usual.radius >= needed) return [usual.strengths];
   const all = WAY_STRENGTHS.flatMap((first) => WAY_STRENGTHS.map((second) => measureWay(a, b, [first, second])));
   const wide = all.filter(({ radius }) => radius >= needed).sort((p, q) => p.length - q.length);
-  const rest = all.filter(({ radius }) => radius < needed).sort((p, q) => q.radius - p.radius);
+  // The usual curve is tried anyway.
+  const rest = all.filter(({ radius, strengths: [first, second] }) => radius < needed && !(first === 1 && second === 1)).sort((p, q) => q.radius - p.radius);
   return [...wide.slice(0, 2), usual, ...rest.slice(0, 2)].map(({ strengths }) => strengths);
 }
 
@@ -524,8 +525,9 @@ function wayBetween(runtime: ManifoldToplevel, a: End, b: End, strengths: Streng
   const shortest = first.u.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(a.normal, travelB));
   const twist = Math.atan2(shortest.dot(v), shortest.dot(u));
   if (Math.abs(twist) > 1e-6 && a.normal.dot(travelB) > -0.9999) {
-    const start = flatten(a.outline, a.middle, first.u, first.v);
-    const carried = flatten(b.outline, b.middle, u, v);
+    // Compared at one size: a small outline lies inside a much larger one whichever way it is turned.
+    const start = toUnitArea(flatten(a.outline, a.middle, first.u, first.v));
+    const carried = toUnitArea(flatten(b.outline, b.middle, u, v));
     const [cos, sin] = [Math.cos(twist), Math.sin(twist)];
     const turned = carried.map(([x, y]): Vec2 => [x * cos + y * sin, y * cos - x * sin]);
     if (sharedArea(runtime, start, turned) > sharedArea(runtime, start, carried) * 1.01) {
@@ -537,6 +539,11 @@ function wayBetween(runtime: ManifoldToplevel, a: End, b: End, strengths: Streng
     }
   }
   return stations;
+}
+
+function toUnitArea(loop: Vec2[]): Vec2[] {
+  const size = Math.sqrt(Math.abs(signedArea(loop))) || 1;
+  return loop.map(([x, y]): Vec2 => [x / size, y / size]);
 }
 
 function sharedArea(runtime: ManifoldToplevel, a: Vec2[], b: Vec2[]) {

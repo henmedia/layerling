@@ -219,6 +219,16 @@ describe("Adapter that keeps the diameter (Discussion #3057)", () => {
     expect(Math.abs(ducts.solid.volume() / (20 * 40) / (post.solid.volume() / (20 * 20)) - 1)).toBeLessThan(0.005);
   });
 
+  it("does not twist a duct on its way to a much larger one", async () => {
+    // The small outline fits into the large one either way round; twisted walls would need tens of thousands of triangles.
+    const { solid } = await make(
+      body("box", { id: "up", width: 10, depth: 20, height: 20 }),
+      body("box", { id: "side", width: 30, depth: 60, height: 30, x: 120, z: 120, elevation: 100 }),
+      { sideA: "top", sideB: "left", keepSize: true },
+    );
+    expect(solid.numTri()).toBeLessThan(2000);
+  });
+
   it("is the straight adapter where the ends are in line", async () => {
     const above = body("box", { id: "above", width: 60, depth: 30, height: 25, elevation: 60 });
     for (const smooth of [0, 60, 100]) {
