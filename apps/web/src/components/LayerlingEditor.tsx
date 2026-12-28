@@ -15714,7 +15714,7 @@ export function LayerlingEditor({
         flushPendingInteractionHistory(true);
         if (!targetStillAsAsked()) throw changedMeanwhile();
         // Without its lid made again, a lid-group box would lose its knuckles/posts/latches (matches drawerRebuild.ts).
-        if (lidGroup && (!next.remade || next.failed !== null)) {
+        if (lidGroup && !keepsOriginal && (!next.remade || next.failed !== null)) {
           throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
         }
         // A box with rails and no drawer, or with the old one, is not what was asked for: nothing is changed then.
@@ -15853,7 +15853,7 @@ export function LayerlingEditor({
       if (editorClosedRef.current) return false;
       flushPendingInteractionHistory(true);
       if (!unchanged()) return dropped();
-      if (lidGroup && (!next.remade || next.failed !== null)) {
+      if (lidGroup && !keepsOriginal && (!next.remade || next.failed !== null)) {
         throw new Error(t("status.lidNotRemade", { reason: next.failed ?? t("lid.error.changed") }));
       }
       const refusal = drawerRefusal(modifiedShape, next);
@@ -29552,7 +29552,7 @@ export function LayerlingEditor({
         if (editorClosedRef.current) throw new Error("The object changed while hollowing; run the command again");
         flushPendingInteractionHistory(true);
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
-        if (body !== target && (!lids.remade || lids.failed !== null)) {
+        if (body !== target && !keepsOriginal && (!lids.remade || lids.failed !== null)) {
           throw new Error(`${t("status.lidNotRemade", { reason: lids.failed ?? t("lid.error.changed") })} Nothing was changed.`);
         }
         const refusal = drawerRefusal(modifiedShape, lids);

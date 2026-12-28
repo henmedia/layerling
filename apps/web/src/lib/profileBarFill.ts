@@ -142,6 +142,12 @@ function followed(fill: WorkplaneShape, bar: WorkplaneShape, barMoved: boolean):
   return { ...fill, ...patch };
 }
 
+/** The fill of a bar that has no slots any more: gone with them, but one whose edges were worked on is a body of its own then. */
+function withoutSlot(fill: WorkplaneShape, barMoved: boolean): WorkplaneShape | null {
+  if (barOf(fill)) return null;
+  return barMoved ? { ...fill, profileBarFill: withoutBar(fill.profileBarFill!) } : fill;
+}
+
 /** The fills whose bar got another id from a group round it linked to it again. The same array when none is. */
 function linkedAgain(shapes: WorkplaneShape[]): WorkplaneShape[] {
   const present = new Set(shapes.map((shape) => shape.id));
@@ -161,7 +167,8 @@ function linkedAgain(shapes: WorkplaneShape[]): WorkplaneShape[] {
 
 /**
  * The shapes of a step with every fill following its bar, whatever made the step. Only a fill that changed, or whose bar
- * did, is looked at. A bar turned into another profile takes its fill along, unless that is locked; a deleted one leaves it.
+ * did, is looked at. A bar turned into another profile takes its fill along, unless that is locked
+ * or its edges were worked on; a deleted one leaves it.
  */
 export function withProfileBarFillsFollowing(before: readonly WorkplaneShape[], asked: WorkplaneShape[]): WorkplaneShape[] {
   if (!asked.some((shape) => shape.profileBarFill?.of)) return asked;
@@ -178,7 +185,7 @@ export function withProfileBarFillsFollowing(before: readonly WorkplaneShape[], 
     const of = shape.profileBarFill?.of;
     const bar = of ? barOf(now.get(of)) : null;
     if (!bar || bodyLocked(shape) || !(changed(of!) || changed(shape.id))) return [shape];
-    const made = isSlottedBar(bar) ? followed(shape, bar, changed(of!)) : null;
+    const made = isSlottedBar(bar) ? followed(shape, bar, changed(of!)) : withoutSlot(shape, changed(of!));
     if (made !== shape) moved = true;
     return made ? [made] : [];
   });
