@@ -416,13 +416,35 @@ export async function importModelFiles(
           if (leftOut > 0) result.notes.push(tPlural(leftOut, "status.importSvgSkippedOne", "status.importSvgSkipped", { name: file.name }));
         };
         if (colours) {
-          for (const part of colours.parts) {
-            const mesh = { ...part.shape, mirrorZ: true };
-            const profile = options.svgAsSketch ? sketchProfileFromSvgPaths(part.paths) : null;
-            const sketched = profile ? await options.svgAsSketch!(mesh, profile, true).catch(() => null) : null;
-            countCrossing(mesh, part.crossingOutlines, sketched);
-            result.shapes.push(sketched ?? { ...mesh, importedMesh: { ...mesh.importedMesh!, sourceFormat: "json" } });
+          let sketchedParts = 0;
+          const bodiesOf = async (parts: typeof colours.parts) => {
+            const bodies: WorkplaneShape[] = [];
+            for (const part of parts) {
+              const mesh = { ...part.shape, mirrorZ: true };
+              const profile = options.svgAsSketch ? sketchProfileFromSvgPaths(part.paths) : null;
+              const sketched = profile ? await options.svgAsSketch!(mesh, profile, true).catch(() => null) : null;
+              countCrossing(mesh, part.crossingOutlines, sketched);
+              if (sketched) sketchedParts += 1;
+              bodies.push(sketched ?? { ...mesh, importedMesh: { ...mesh.importedMesh!, sourceFormat: "json" } });
+            }
+            return bodies;
+          };
+          let bodies = await bodiesOf(colours.parts);
+          // The typed size holds for the drawing as a whole; here too a tip the mesh loses can reach past it.
+          if (typedSize && sketchedParts > 0) {
+            const across = Boolean(wishedWidth && wishedWidth > 0);
+            const reach = (body: WorkplaneShape) => (across ? [body.x - body.width / 2, body.x + body.width / 2] : [body.z - body.depth / 2, body.z + body.depth / 2]);
+            const span = Math.max(...bodies.map((body) => reach(body)[1])) - Math.min(...bodies.map((body) => reach(body)[0]));
+            const wished = across ? wishedWidth! : wishedHeight!;
+            const fitted = Math.abs(span - wished) > 0.02 ? scaleSvgText(text, wished / span) : text;
+            const fittedSvg = fitted === text ? null : importedShapeFromSvgWithReport(file.name, fitted, { keepPagePosition });
+            const fittedColours = fittedSvg ? importedColourShapesFromSvg(file.name, fitted, fittedSvg) : null;
+            if (fittedSvg && fittedColours) {
+              leftOut = fittedSvg.skippedShapes;
+              bodies = await bodiesOf(fittedColours.parts);
+            }
           }
+          result.shapes.push(...bodies);
           sayLeftOut();
           result.importedFileNames.push(file.name);
           continue;
@@ -437,8 +459,14 @@ export async function importModelFiles(
           const fittedProfile = fitted === text ? null : sketchProfileFromSvg(fitted);
           if (fittedProfile) {
             const fittedSvg = importedShapeFromSvgWithReport(file.name, fitted, { keepPagePosition });
-            const again = await options.svgAsSketch!({ ...fittedSvg.shape, mirrorZ: true, color: importColor }, fittedProfile, fittedSvg.pageKept === true).catch(() => null);
-            if (again) sketched = again;
+            const fittedShape = { ...fittedSvg.shape, mirrorZ: true, color: importColor };
+            const again = await options.svgAsSketch!(fittedShape, fittedProfile, fittedSvg.pageKept === true).catch(() => null);
+            if (again) {
+              sketched = again;
+              shape = fittedShape;
+              svg = fittedSvg;
+              leftOut = svg.skippedShapes;
+            }
           }
         }
         countCrossing(shape, svg.crossingOutlines, sketched);

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -54,6 +55,7 @@ const RIB = drawing(6, 26, `<path d="M1.5 0 L4.5 0 Q4 16 3 26 Q2 16 1.5 0 Z"/>`)
 
 type Options = NonNullable<Parameters<typeof importModelFiles>[1]>;
 let trimmedBodies = 0;
+let lastNotes: string[] = [];
 /** As the editor reads it in (svgAsSketch in LayerlingEditor.tsx). */
 async function imported(source: string, options: Options = {}): Promise<WorkplaneShape[]> {
   trimmedBodies = 0;
@@ -64,15 +66,17 @@ async function imported(source: string, options: Options = {}): Promise<Workplan
       const runtime = await getManifoldRuntime();
       const overlap = svgBarOverlap(runtime, profile);
       const matches = svgSketchMatchesMesh(built, mesh, undefined, overlap);
-      const trimmed = matches ? { x: 0, z: 0 } : svgSketchTrimmedInMesh(runtime, profile, built, mesh, overlap);
-      if (!trimmed) return null;
+      const shorter = Math.max(Math.abs(built.width - mesh.width), Math.abs(built.depth - mesh.depth)) > 0.01;
+      const trimmed = matches && !(keepsPlace && shorter) ? null : svgSketchTrimmedInMesh(runtime, profile, built, mesh, overlap);
+      if (!matches && !trimmed) return null;
       if (!matches) trimmedBodies += 1;
-      const moved = keepsPlace ? trimmed : { x: 0, z: 0 };
+      const moved = keepsPlace && trimmed ? trimmed : { x: 0, z: 0 };
       return { ...built, color: mesh.color, x: mesh.x + moved.x, z: mesh.z + moved.z };
     },
     ...options,
   }))!;
   expect(result.failures).toEqual([]);
+  lastNotes = result.notes;
   return result.shapes;
 }
 const area = (shape: WorkplaneShape) => Math.abs(analyzeTriangleSoup(shape.importedMesh!.positions).volume) / shape.height;
@@ -102,6 +106,20 @@ describe("an SVG with a hair-thin tip (Discussion #3164)", () => {
     expect(Math.abs(colours[0].z - colours[1].z)).toBeLessThan(0.01);
   });
 
+  it("keeps its place where the lost tip is a small part of its length", async () => {
+    const [rib] = await imported(drawing(60, 80, `<path d="M11.5 4 L14.5 4 Q14 54 13 64 Q12 54 11.5 4 Z"/>`), { svgKeepPagePosition: true });
+    const [square] = await imported(drawing(60, 80, `<path d="M8 29H18V39H8Z"/>`), { svgKeepPagePosition: true });
+    expect(rib.depth).toBeCloseTo(60, 3);
+    expect(Math.abs(rib.x - square.x)).toBeLessThan(0.01);
+    expect(Math.abs(rib.z - square.z)).toBeLessThan(0.01);
+  });
+
+  it("the editor reads it in as this test does", () => {
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain("svgSketchTrimmedInMesh(await getManifoldRuntime(), drawn, built, mesh, overlap)");
+    expect(editor).toContain("const moved = keepsPlace && trimmed ? trimmed : { x: 0, z: 0 };");
+  });
+
   it("meets a typed size with the tip", async () => {
     for (const [options, size] of [[{ svgHeight: 52 }, [6, 52]], [{ svgHeight: 13 }, [1.5, 13]], [{ svgWidth: 6 }, [6, 52]]] as const) {
       const [rib] = await imported(RIB, options);
@@ -109,6 +127,28 @@ describe("an SVG with a hair-thin tip (Discussion #3164)", () => {
       expect(Math.abs(("svgWidth" in options ? rib.width - size[0] : rib.depth - size[1]))).toBeLessThan(0.02);
       expect(Math.abs(rib.width / rib.depth - 3 / 26)).toBeLessThan(0.001);
     }
+  });
+
+  it("meets a typed size with the tip where the drawing has several colours", async () => {
+    const ribs = drawing(40, 26, `<path fill="#f00" d="M1.5 0 L4.5 0 Q4 16 3 26 Q2 16 1.5 0 Z"/><path fill="#00f" d="M20 0H28V8H20Z"/>`);
+    const bodies = await imported(ribs, { svgHeight: 52 });
+    expect(bodies).toHaveLength(2);
+    expect(bodies.every((shape) => shape.sketchProfile)).toBe(true);
+    expect(Math.abs(bodies[0].depth - 52)).toBeLessThan(0.02);
+    // Both begin at the top edge.
+    expect(Math.abs((bodies[0].z - bodies[0].depth / 2) - (bodies[1].z - bodies[1].depth / 2))).toBeLessThan(0.02);
+  });
+
+  it("still names an outline left out when the size is typed", async () => {
+    const source = drawing(40, 26, `<path d="M1.5 0 L4.5 0 Q4 16 3 26 Q2 16 1.5 0 Z"/><path d="M20 4 L22 6 L22 4 L20 6 Z"/>`);
+    const notes = async (options: Options) => { await imported(source, options); return lastNotes.filter((note) => /did not build into a solid/.test(note)).length; };
+    expect(await notes({})).toBe(await notes({ svgHeight: 52 }));
+  });
+
+  it("a thin bar beside the tip, which the mesh keeps as drawn", async () => {
+    const [both] = await imported(drawing(10, 26, `<path d="M1.5 0 L4.5 0 Q4 16 3 26 Q2 16 1.5 0 Z"/><path d="M7 2H7.08V7H7Z"/>`));
+    expect(both.sketchProfile).toBeTruthy();
+    expect(both.depth).toBeCloseTo(26, 3);
   });
 
   it("several tips, and a tip on a hole, come in whole", async () => {

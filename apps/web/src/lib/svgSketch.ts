@@ -531,7 +531,8 @@ const sameArea = (a: number, b: number) => Math.abs(a - b) <= Math.max(b * 0.03,
  * millimetre of the bow of a ship's rib, enough for svgSketchMatchesMesh to refuse the sketch (Discussion #3164). The
  * sketch's own outline is trimmed the same way and held to the mesh, and the sketch body to its untrimmed outline.
  * Gives how far the middle of the whole outline lies from the middle of the trimmed one, for a drawing that keeps its
- * place; null when it is another body, or when a part of it is trimmed away altogether, which the import says.
+ * place; null when it is another body, or when the mesh went without a part that is trimmed away altogether, which the
+ * import says.
  */
 export function svgSketchTrimmedInMesh(runtime: ManifoldToplevel, profile: SketchProfile, sketch: WorkplaneShape, mesh: WorkplaneShape, overlap = 0): { x: number; z: number } | null {
   const sketchPositions = sketch.importedMesh?.positions;
@@ -549,14 +550,19 @@ export function svgSketchTrimmedInMesh(runtime: ManifoldToplevel, profile: Sketc
     if (!regions.length) return null;
     const whole = keep(runtime.CrossSection.union(regions));
     if (!sameArea(extrudedArea(sketchPositions, sketch.height) - overlap, whole.area())) return null;
-    const parts = whole.decompose().map(keep);
+    let parts: typeof made | null = null;
     const wholeBox = whole.bounds();
     const meshArea = extrudedArea(meshPositions, mesh.height);
     for (const trim of [SVG_TOUCH_CLOSING, ...SVG_TOUCH_CLOSING_LARGER]) {
       const trimmed = keep(keep(whole.offset(-trim, "Miter", 2, 0)).offset(trim, "Round", 2, 8));
-      if (trimmed.isEmpty() || parts.some((part) => keep(part.intersect(trimmed)).isEmpty())) return null;
-      const box = trimmed.bounds();
-      if (!sameLength(box.max[0] - box.min[0], mesh.width) || !sameLength(box.max[1] - box.min[1], mesh.depth) || !sameArea(trimmed.area(), meshArea)) continue;
+      if (trimmed.isEmpty()) return null;
+      // A part thinner than the trim is gone altogether; the mesh's build puts it back as drawn where it stands clear.
+      parts ??= whole.decompose().map(keep);
+      const lost = parts.filter((part) => keep(part.offset(-trim, "Miter", 2, 0)).isEmpty());
+      const kept = lost.length ? keep(runtime.CrossSection.union([trimmed, ...lost])) : trimmed;
+      if (lost.length && Math.abs(kept.area() - meshArea) >= Math.abs(trimmed.area() - meshArea)) return null;
+      const box = kept.bounds();
+      if (!sameLength(box.max[0] - box.min[0], mesh.width) || !sameLength(box.max[1] - box.min[1], mesh.depth) || !sameArea(kept.area(), meshArea)) continue;
       const middle = (bounds: typeof box, axis: 0 | 1) => (bounds.min[axis] + bounds.max[axis]) / 2;
       return { x: middle(wholeBox, 0) - middle(box, 0), z: middle(wholeBox, 1) - middle(box, 1) };
     }

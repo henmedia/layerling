@@ -33327,9 +33327,12 @@ export function LayerlingEditor({
         // Or else the mesh stays.
         if (!built) return null;
         // The mesh loses a hair-thin tip, the sketch has it (Discussion #3164): then the middles differ by half of it.
-        const trimmed = svgSketchMatchesMesh(built, mesh, area, overlap) ? { x: 0, z: 0 } : svgSketchTrimmedInMesh(await getManifoldRuntime(), drawn, built, mesh, overlap);
-        if (!trimmed) return null;
-        const moved = keepsPlace ? trimmed : { x: 0, z: 0 };
+        const matches = svgSketchMatchesMesh(built, mesh, area, overlap);
+        // On a long drawing the loss is within what the match allows, and the middles differ all the same.
+        const shorter = Math.max(Math.abs(built.width - mesh.width), Math.abs(built.depth - mesh.depth)) > 0.01;
+        const trimmed = matches && !(keepsPlace && shorter) ? null : svgSketchTrimmedInMesh(await getManifoldRuntime(), drawn, built, mesh, overlap);
+        if (!matches && !trimmed) return null;
+        const moved = keepsPlace && trimmed ? trimmed : { x: 0, z: 0 };
         return canonicalizeShape({ ...built, name: mesh.name, color: mesh.color, x: mesh.x + moved.x, z: mesh.z + moved.z });
       },
       // A STEP file can keep the kernel busy for minutes: its message stays until the import ends (#286).
