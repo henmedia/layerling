@@ -85,11 +85,13 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
  * day and time. The longer the last backup lies back, the louder it gets (`urgency`): with a button to back up now
  * once it is overdue, and in red when there has been none with several designs, or none for a month.
  */
-export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", folderStale = false, held = "", onChooseFolder, onAllowFolder }: {
+export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, names = "", count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", folderStale = false, held = "", onChooseFolder, onAllowFolder }: {
   state: BackupNoteState;
   when: string;
   urgency?: BackupUrgency;
   days?: number;
+  /** The designs in no backup as they are now (backupMissingNames). */
+  names?: string;
   count?: number;
   onBackUpNow?: () => void;
   /**
@@ -160,11 +162,11 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
     : loud
     ? state.kind === "never"
       ? t("storageNotice.urgentNever", { count })
-      : t(urgency === "urgent" ? "storageNotice.urgentDays" : "storageNotice.overdue", { days, when })
+      : t(urgency === "urgent" ? "storageNotice.urgentDays" : "storageNotice.overdue", { days, names })
     : state.kind === "never"
       ? t("storageNotice.line", { button })
       : state.kind === "changed"
-        ? t("storageNotice.changed", { when, count: state.count, button })
+        ? t("storageNotice.changed", { when, count: state.missing.length, names, button })
         : t("storageNotice.current", { when });
   const Icon = state.kind === "current" ? ShieldCheck : ShieldAlert;
   const level = state.kind === "current" ? " backed-up" : loud ? ` ${urgency}` : "";

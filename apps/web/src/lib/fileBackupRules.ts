@@ -1,3 +1,4 @@
+import type { BackupNoteState } from "@/lib/backupState";
 import { sliceStartSafe } from "@/lib/exportNames";
 
 /*
@@ -284,29 +285,20 @@ export function daysBetween(from: number, to: number) {
 
 /**
  * How loud the notice over the browser's designs is:
- * - "current": all in the last "Back up all", a calm grey line;
+ * - "current": every design is in a backup as it is now, a calm grey line;
  * - "changed": not backed up yet, or changed since, as it always was;
- * - "overdue": changed since a backup older than the reminder's days - stronger, with a button;
- * - "urgent": no backup with more than a few designs, or none for a month - at the top, in red.
+ * - "overdue": a changed design without a backup for the reminder's days - stronger, with a button;
+ * - "urgent": no backup with more than a few designs, or a changed one without for a month - at the top, in red.
  * With reminders switched off it never grows past "changed".
  */
 export type BackupUrgency = "current" | "changed" | "overdue" | "urgent";
 
-export function backupUrgency(options: {
-  lastFullBackup: number | null;
-  /** When the designs were last changed, one entry per design. */
-  designs: ReadonlyArray<{ updatedAt: number }>;
-  now: number;
-  reminderDays: number;
-}): BackupUrgency {
-  const { lastFullBackup, designs, now, reminderDays } = options;
-  if (designs.length === 0) return "current";
-  if (lastFullBackup === null) {
-    return reminderDays > 0 && designs.length > URGENT_DESIGN_COUNT ? "urgent" : "changed";
-  }
-  if (!designs.some((design) => design.updatedAt > lastFullBackup)) return "current";
+export function backupUrgency(options: { state: BackupNoteState; designCount: number; now: number; reminderDays: number }): BackupUrgency {
+  const { state, designCount, now, reminderDays } = options;
+  if (designCount === 0 || state.kind === "current") return "current";
   if (reminderDays <= 0) return "changed";
-  const days = daysBetween(lastFullBackup, now);
+  if (state.kind === "never") return designCount > URGENT_DESIGN_COUNT ? "urgent" : "changed";
+  const days = daysBetween(state.since, now);
   if (days >= URGENT_BACKUP_DAYS) return "urgent";
   return days >= reminderDays ? "overdue" : "changed";
 }
@@ -318,22 +310,14 @@ export function localDay(at: number) {
 }
 
 /**
- * Whether the editor reminds of backing up now: reminders on, not yet today, the design changed since the last
- * "Back up all", and that backup - or, without one, the first day layerling was used here - at least the reminder's
- * days ago.
+ * Whether the editor reminds of backing up now: reminders on, not yet today, and the oldest work in no backup - or,
+ * without any backup, the first day layerling was used here - at least the reminder's days ago. `since` null: every
+ * design is in a backup.
  */
-export function editorBackupReminderDue(options: {
-  lastFullBackup: number | null;
-  firstUse: number;
-  designModifiedAt: number;
-  now: number;
-  reminderDays: number;
-  lastShownDay: string | null;
-}) {
-  const { lastFullBackup, firstUse, designModifiedAt, now, reminderDays, lastShownDay } = options;
-  if (reminderDays <= 0 || lastShownDay === localDay(now)) return false;
-  if (lastFullBackup !== null && designModifiedAt <= lastFullBackup) return false;
-  return daysBetween(lastFullBackup ?? firstUse, now) >= reminderDays;
+export function editorBackupReminderDue(options: { since: number | null; now: number; reminderDays: number; lastShownDay: string | null }) {
+  const { since, now, reminderDays, lastShownDay } = options;
+  if (since === null || reminderDays <= 0 || lastShownDay === localDay(now)) return false;
+  return daysBetween(since, now) >= reminderDays;
 }
 
 /** The picture a .lyl package carries; it is drawn anew on every save, so it says nothing about the design. */

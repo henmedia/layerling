@@ -6,7 +6,7 @@
 
 import { addFileBackup, readFileBackupSettings, type FolderOutcome } from "@/lib/fileBackups";
 import { editorBackupReminderDue, localDay } from "@/lib/fileBackupRules";
-import { readLastFullBackup } from "@/lib/backupState";
+import type { BackupNoteState } from "@/lib/backupState";
 import { FILE_STUCK_MS, fileStuckMs, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
 
 export type OverwriteBackupOutcome = { kept: boolean; failed: boolean; folder: FolderOutcome };
@@ -67,13 +67,13 @@ function firstUse(now: number) {
 let shownDayNotKept: string | null = null;
 
 /**
- * Whether the editor reminds of "Back up all" now, and how many days it has been; the day is noted, so the reminder
+ * Whether the editor reminds of a backup now (`state`: where the browser's designs stand), and how many days it has been; the day is noted, so the reminder
  * comes once a day at most.
  */
-export function takeEditorBackupReminder(now = Date.now()): { days: number; never: boolean } | null {
+export function takeEditorBackupReminder(state: BackupNoteState, now = Date.now()): { days: number; never: boolean } | null {
   const settings = readFileBackupSettings();
-  const lastFullBackup = readLastFullBackup();
-  const since = firstUse(now);
+  const used = firstUse(now);
+  const since = state.kind === "never" ? used : state.kind === "changed" ? state.since : null;
   if (shownDayNotKept === localDay(now)) return null;
   let lastShownDay: string | null = null;
   try {
@@ -81,14 +81,12 @@ export function takeEditorBackupReminder(now = Date.now()): { days: number; neve
   } catch {
     lastShownDay = null;
   }
-  // The design is being changed right now: that is when the reminder is asked for.
-  if (!editorBackupReminderDue({ lastFullBackup, firstUse: since, designModifiedAt: now, now, reminderDays: settings.reminderDays, lastShownDay })) return null;
+  if (since === null || !editorBackupReminderDue({ since, now, reminderDays: settings.reminderDays, lastShownDay })) return null;
   try {
     window.localStorage.setItem(LAST_SHOWN_KEY, localDay(now));
   } catch {
     // Without storage it comes once more when the editor is opened again, but not with every change.
     shownDayNotKept = localDay(now);
   }
-  const from = lastFullBackup ?? since;
-  return { days: Math.max(1, Math.floor((now - from) / (24 * 60 * 60 * 1000))), never: lastFullBackup === null };
+  return { days: Math.max(1, Math.floor((now - since) / (24 * 60 * 60 * 1000))), never: state.kind === "never" };
 }
