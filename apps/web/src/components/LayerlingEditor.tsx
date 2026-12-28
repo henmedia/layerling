@@ -166,7 +166,7 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
-import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
 import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
@@ -17515,7 +17515,7 @@ export function LayerlingEditor({
   const threadInsertCornersProblem = useMemo((): "blocked" | "close" | null => {
     if (!threadInsertCornerSpots || threadInsertCornerSpots.length === 0 || !threadInsertSizeSpec || !threadInsertTool?.face) return null;
     if (threadInsertCornerSpots.some((spot) => !measureThreadInsert(spot, threadInsertSizeSpec).allowed)) return "blocked";
-    return cornerSpotsApart(threadInsertTool.face) < threadInsertSizeSpec.d3 ? "close" : null;
+    return cornerSpotsApart(threadInsertTool.face) < threadInsertSizeSpec.d3 + (threadInsertSizeSpec.mouth ? 2 * threadInsertSizeSpec.mouth.chamfer * threadInsertSizeSpec.mouth.spread : 0) ? "close" : null;
   }, [threadInsertCornerSpots, threadInsertSizeSpec, threadInsertTool?.face]);
 
   const closeThreadInsert = useCallback(() => {
@@ -26598,15 +26598,12 @@ export function LayerlingEditor({
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
         }
-        for (const field of ["diameter", "height", "gap"] as const) {
+        for (const field of ["diameter", "height", "gap", "chamfer"] as const) {
           if (params[field] !== undefined && params[field] !== null && !(typeof params[field] === "number" && Number.isFinite(params[field]))) {
             throw new Error(`magnet_pocket ${field} must be a number of millimetres`);
           }
-          if (field !== "gap" && typeof params[field] === "number" && params[field] <= 0) {
+          if ((field === "diameter" || field === "height") && typeof params[field] === "number" && params[field] <= 0) {
             throw new Error(`magnet_pocket ${field} must be greater than 0`);
-          }
-          if (field === "gap" && typeof params[field] === "number" && params[field] < 0) {
-            throw new Error(`magnet_pocket ${field} must be 0 or greater`);
           }
         }
         if (typeof params.diameter === "number" && (params.diameter < MIN_MAGNET_POCKET_DIAMETER || params.diameter > MAX_MAGNET_POCKET_DIAMETER)) {
@@ -26615,14 +26612,17 @@ export function LayerlingEditor({
         if (typeof params.height === "number" && (params.height < MIN_MAGNET_POCKET_HEIGHT || params.height > MAX_MAGNET_POCKET_HEIGHT)) {
           throw new Error(`magnet_pocket height must be from ${MIN_MAGNET_POCKET_HEIGHT} to ${MAX_MAGNET_POCKET_HEIGHT} mm`);
         }
-        if (typeof params.gap === "number" && params.gap > MAX_MAGNET_POCKET_GAP) {
-          throw new Error(`magnet_pocket gap must be from 0 to ${MAX_MAGNET_POCKET_GAP} mm`);
+        if (typeof params.gap === "number" && (params.gap < MIN_MAGNET_POCKET_GAP || params.gap > MAX_MAGNET_POCKET_GAP)) {
+          throw new Error(`magnet_pocket gap must be from ${MIN_MAGNET_POCKET_GAP} to ${MAX_MAGNET_POCKET_GAP} mm`);
+        }
+        if (typeof params.chamfer === "number" && (params.chamfer < 0 || params.chamfer > MAX_MAGNET_POCKET_CHAMFER)) {
+          throw new Error(`magnet_pocket chamfer must be from 0 to ${MAX_MAGNET_POCKET_CHAMFER} mm`);
         }
         if (params.well !== undefined && typeof params.well !== "boolean") throw new Error("magnet_pocket well must be true or false");
         if (params.partner !== undefined && typeof params.partner !== "boolean") throw new Error("magnet_pocket partner must be true or false");
         if (params.dryRun !== undefined && params.dryRun !== null && typeof params.dryRun !== "boolean") throw new Error("magnet_pocket dryRun must be true or false");
         mcpCheckEnum(params.shape, MAGNET_POCKET_SHAPES, "shape", { caseInsensitive: true });
-        const spec = normalizeMagnetPocketSpec({ shape: params.shape, diameter: params.diameter, height: params.height, gap: params.gap, well: params.well });
+        const spec = normalizeMagnetPocketSpec({ shape: params.shape, diameter: params.diameter, height: params.height, gap: params.gap, well: params.well, chamfer: params.chamfer });
         const insert = magnetInsertSpec(spec);
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
@@ -26649,7 +26649,7 @@ export function LayerlingEditor({
             const { measured: room, locked, allowed } = checkMagnetPartner(found.shape, found.face, insert);
             partner = { shape: found.shape, face: found.face, allowed, wall: room.wall, depth: room.materialDepth };
             if (locked) partnerNote = `${found.shape.name} is locked`;
-            else if (!allowed) partnerNote = `not enough material in ${found.shape.name} there (wall ${room.wall.toFixed(2)} of ${insert.W} mm, depth ${room.materialDepth.toFixed(2)} of ${insert.L} mm)`;
+            else if (!allowed) partnerNote = `not enough material in ${found.shape.name} there (wall ${room.wall.toFixed(2)} of ${room.requiredWall} mm, depth ${room.materialDepth.toFixed(2)} of ${insert.L} mm)`;
           } else {
             partnerNote = found?.state === "unreadable" ? `${found.shape.name} meets the spot on a curved face` : "no other part meets the face at that spot";
           }
@@ -26658,9 +26658,10 @@ export function LayerlingEditor({
         const report = {
           size: magnetSizeName(spec),
           shape: spec.shape,
-          pocketDiameter: measures.pocketDiameter,
+          pocketDiameter: Number(measures.pocketDiameter.toFixed(3)),
           ...(spec.shape === "hex" ? { pocketAcrossCorners: Number(measures.pocketWidest.toFixed(3)) } : {}),
           pocketDepth: measures.pocketDepth,
+          ...(measures.chamfer > 0 ? { chamfer: Number(measures.chamfer.toFixed(3)) } : {}),
           wellDiameter: measures.wellDiameter,
           wellDepth: measures.wellDepth,
           wall: Number(measured.wall.toFixed(2)),

@@ -33,8 +33,9 @@ export function magnetPocketWidest(shape: MagnetPocketShape, width: number) {
 }
 
 /**
- * The magnet, in mm: its `diameter` and `height`, the `gap` round it per side, whether the pocket has a glue `well`, and
- * the pocket's `shape`.
+ * The magnet, in mm: its `diameter` and `height`, the `gap` round it per side (below 0 the pocket is smaller than the
+ * magnet, which then holds without glue), whether the pocket has a glue `well`, the pocket's `shape`, and how deep the
+ * 45-degree `chamfer` at its opening is asked for, 0 or left out for a square edge (both from Discussion #2963).
  */
 export type MagnetPocketSpec = {
   shape: MagnetPocketShape;
@@ -42,6 +43,7 @@ export type MagnetPocketSpec = {
   height: number;
   gap: number;
   well: boolean;
+  chamfer?: number;
 };
 
 /** Common round magnets, diameter by height in mm, from those in figures' joints to those in boxes and lids. */
@@ -65,14 +67,19 @@ export const MAGNET_POCKET_SIZES: ReadonlyArray<{ diameter: number; height: numb
 /** The list's own entry for a size typed in. */
 export const CUSTOM_MAGNET_SIZE = "custom";
 
-/** 6 × 2 mm as the lid's magnets start (lidTool.ts), 0.1 mm round it, and a glue well. */
-export const MAGNET_POCKET_DEFAULTS: MagnetPocketSpec = { shape: "round", diameter: 6, height: 2, gap: 0.1, well: true };
+/** 6 × 2 mm as the lid's magnets start (lidTool.ts), 0.1 mm round it, a glue well and a square edge. */
+export const MAGNET_POCKET_DEFAULTS: MagnetPocketSpec = { shape: "round", diameter: 6, height: 2, gap: 0.1, well: true, chamfer: 0 };
 
 export const MIN_MAGNET_POCKET_DIAMETER = 1;
 export const MAX_MAGNET_POCKET_DIAMETER = 30;
 export const MIN_MAGNET_POCKET_HEIGHT = 0.5;
 export const MAX_MAGNET_POCKET_HEIGHT = 10;
+/** Room per side; below 0 it is a press fit. A test print held a 5.9 mm magnet best at -0.05 mm, and at -0.1 mm it no longer went in by hand (Discussion #2963). */
+export const MIN_MAGNET_POCKET_GAP = -0.3;
 export const MAX_MAGNET_POCKET_GAP = 0.5;
+export const MAX_MAGNET_POCKET_CHAMFER = 1;
+/** The chamfer takes at most this share of the pocket's depth, so a straight wall stays to hold the magnet. */
+const MAGNET_CHAMFER_SHARE = 0.5;
 
 /**
  * How much deeper a pocket is than its magnet, in mm: the magnet sits just below the face, so two magnets meeting
@@ -87,6 +94,8 @@ export const MAGNET_WELL_DEPTH = 1;
 const MAGNET_WELL_LEDGE = 0.5;
 /** How much wall a pocket wants beside it, from its edge, in mm: two lines of a 0.4 mm nozzle and a little more. */
 export const MAGNET_POCKET_WALL = 1;
+/** The wall that stays at the face beside a chamfered opening, at the least, in mm: one line of a 0.4 mm nozzle. */
+export const MAGNET_MOUTH_WALL = 0.4;
 
 export type MagnetPocketMeasures = {
   shape: MagnetPocketShape;
@@ -98,6 +107,8 @@ export type MagnetPocketMeasures = {
   /** The circle round the pocket: a six-sided one's width across the corners, a round one's diameter. */
   pocketWidest: number;
   pocketDepth: number;
+  /** The 45-degree chamfer at the opening as it is made, 0 for none: it widens the pocket by this much on each side. */
+  chamfer: number;
   /** The glue well below it, 0 deep without one. */
   wellDiameter: number;
   wellDepth: number;
@@ -123,8 +134,10 @@ export function normalizeMagnetPocketSpec(value?: Partial<Record<keyof MagnetPoc
     shape: normalizeMagnetPocketShape(value?.shape),
     diameter: clamp(number(value?.diameter, MAGNET_POCKET_DEFAULTS.diameter), MIN_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_DIAMETER),
     height: clamp(number(value?.height, MAGNET_POCKET_DEFAULTS.height), MIN_MAGNET_POCKET_HEIGHT, MAX_MAGNET_POCKET_HEIGHT),
-    gap: clamp(number(value?.gap, MAGNET_POCKET_DEFAULTS.gap), 0, MAX_MAGNET_POCKET_GAP),
+    // The added 0 makes a typed "-0", on its way to "-0.05", a plain 0.
+    gap: clamp(number(value?.gap, MAGNET_POCKET_DEFAULTS.gap), MIN_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_GAP) + 0,
     well: typeof value?.well === "boolean" ? value.well : MAGNET_POCKET_DEFAULTS.well,
+    chamfer: clamp(number(value?.chamfer, 0), 0, MAX_MAGNET_POCKET_CHAMFER) + 0,
   };
 }
 
@@ -132,11 +145,12 @@ export function normalizeMagnetPocketSpec(value?: Partial<Record<keyof MagnetPoc
 export function magnetPocketMeasures(spec: MagnetPocketSpec): MagnetPocketMeasures {
   const pocketDiameter = spec.diameter + 2 * spec.gap;
   const pocketDepth = spec.height + MAGNET_POCKET_EXTRA_DEPTH;
+  const chamfer = Math.min(spec.chamfer ?? 0, pocketDepth * MAGNET_CHAMFER_SHARE);
   // Narrower than the magnet by a ledge each side, so the magnet rests on it and cannot go on into the well.
   const widest = pocketDiameter - 2 * MAGNET_WELL_LEDGE;
   const wellDiameter = spec.well && widest >= MAGNET_WELL_MIN * 0.75 ? Math.min(widest, Math.max(MAGNET_WELL_MIN, tenth(spec.diameter * MAGNET_WELL_SHARE))) : 0;
   const wellDepth = wellDiameter > 0 ? MAGNET_WELL_DEPTH : 0;
-  return { shape: spec.shape, pocketDiameter, pocketWidest: magnetPocketWidest(spec.shape, pocketDiameter), pocketDepth, wellDiameter, wellDepth, totalDepth: pocketDepth + wellDepth, wall: MAGNET_POCKET_WALL };
+  return { shape: spec.shape, pocketDiameter, pocketWidest: magnetPocketWidest(spec.shape, pocketDiameter), pocketDepth, chamfer, wellDiameter, wellDepth, totalDepth: pocketDepth + wellDepth, wall: MAGNET_POCKET_WALL };
 }
 
 /** How a magnet's size is named: "6 × 2". */
@@ -187,6 +201,18 @@ export function magnetHoleSizeName(spec: Pick<MagnetPocketSpec, "diameter" | "he
     inchFormat: workspace?.inchFormat,
   };
   return lengthDisplayUnit(ws).label === "mm" ? magnetSizeName(spec) : magnetSizeLabel(spec, ws);
+}
+
+/** What the chamfer makes of the opening, in a line for the panel: "Opening 6.8 mm wide, chamfer 0.5 mm"; null without one. */
+export function magnetPocketMouthSummary(measures: MagnetPocketMeasures, workspace?: MagnetWorkspace) {
+  if (!(measures.chamfer > 0)) return null;
+  const ws = {
+    units: workspace?.units ?? ("Metric (Default)" as const),
+    scale: workspace?.scale ?? ("1:1 (millimeters)" as const),
+    accuracy: Math.max(workspace?.accuracy ?? 1, 2) as MeasurementAccuracy,
+    inchFormat: workspace?.inchFormat,
+  };
+  return t("magnetPocket.summaryMouth", { width: formatLengthWithUnit(measures.pocketDiameter + 2 * measures.chamfer, ws), chamfer: formatLengthWithUnit(measures.chamfer, ws) });
 }
 
 /** What the pocket comes to, in a line for the panels: "Pocket Ø6.2 × 2.2 mm, glue well Ø3 × 1 mm". */

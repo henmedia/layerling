@@ -76,9 +76,9 @@ describe("Audit gp4-08c: Escape restores entry value in MagnetPocketPanel and Th
 
     const { host } = mount(createElement(Harness));
     const inputs = host.querySelectorAll<HTMLInputElement>('input[type="text"]');
-    // Order: diameter, height, gap, x, y
-    expect(inputs).toHaveLength(5);
-    const [diamInput, heightInput, gapInput, xInput, yInput] = [...inputs];
+    // Order: diameter, height, gap, chamfer, x, y
+    expect(inputs).toHaveLength(6);
+    const [diamInput, heightInput, gapInput, , xInput, yInput] = [...inputs];
 
     // 1. Diameter: 6 -> type 12 (live-committed) -> Escape -> back to 6
     act(() => { diamInput.focus(); setNativeValue(diamInput, "12"); });

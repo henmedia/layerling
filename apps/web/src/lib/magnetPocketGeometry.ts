@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { t } from "@/lib/i18n";
 import { meshAabb } from "@/lib/editorMeshCore";
 import { HOLE_OVERSHOOT, readHolePatternFace } from "@/lib/holePatternShapes";
-import { magnetHoleSizeName, magnetPocketMeasures, magnetSizeName, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { MAGNET_MOUTH_WALL, magnetHoleSizeName, magnetPocketMeasures, magnetPocketWidest, magnetSizeName, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { placementPatchForNewShape } from "@/lib/placementWorkplane";
 import { rayTriangleDistance } from "@/lib/rayTriangle";
 import { nearestFaceTriangle } from "@/lib/rotationPivot";
@@ -41,16 +41,30 @@ const MAGNET_FACE_SKEW = Math.sin((6 * 0.005 * Math.PI) / 180);
 
 /**
  * The pocket as the thread insert's check and ring take a hole: its width, its depth and the wall it wants. A six-sided
- * pocket counts with the circle round its corners, so the wall is there whichever way the corners point.
+ * pocket counts with the circle round its corners, so the wall is there whichever way the corners point. A chamfered
+ * opening is wider than the pocket and wants a little wall left beside it too (wallWanted).
  */
 export function magnetInsertSpec(spec: MagnetPocketSpec): ThreadInsertSpec {
   const measures = magnetPocketMeasures(spec);
-  return { name: magnetSizeName(spec), d3: measures.pocketWidest, L: measures.pocketDepth, W: measures.wall };
+  return {
+    name: magnetSizeName(spec),
+    d3: measures.pocketWidest,
+    L: measures.pocketDepth,
+    W: measures.wall,
+    ...(measures.chamfer > 0 ? { mouth: { chamfer: measures.chamfer, spread: magnetPocketWidest(spec.shape, 1), wall: MAGNET_MOUTH_WALL } } : {}),
+  };
 }
 
 /**
+ * How deep the hole shape's own 45-degree chamfer at its top has to be for the pocket's `chamfer` at the face: the shape
+ * stands out of the face, and on a round wall the chamfer counts from the wall at the pocket's rim, as the depth does. 0
+ * for none.
+ */
+const mouthSlope = (chamfer: number, sag: number) => (chamfer > 0 ? chamfer + sag + HOLE_OVERSHOOT : 0);
+
+/**
  * The pocket's hole shape on the face: a counterbore in hole mode, its head the magnet's pocket on the face and its shaft
- * the glue well below (a cylinder without a well), standing a little (HOLE_OVERSHOOT) out of the face as every hole the
+ * the glue well below (a cylinder without a well), its rim chamfered where the pocket's opening is, standing a little (HOLE_OVERSHOOT) out of the face as every hole the
  * tools make. Nothing is cut here: grouping it with the part does that.
  */
 export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketSpec, workspace?: Parameters<typeof magnetHoleSizeName>[1]): WorkplaneShape {
@@ -66,6 +80,8 @@ export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketS
   const sag = roundWallRimSag(face, width / 2);
   const base = vec3(workplane.origin).addScaledVector(normal, -(measures.totalDepth + sag));
   const height = measures.totalDepth + sag + HOLE_OVERSHOOT;
+  const slope = mouthSlope(measures.chamfer, sag);
+  const chamfered = slope <= 0 ? {} : well ? { screwHoleChamfer: slope } : { flareTop: slope, flareChamfer: true };
   const made = makeShapeFromAsset(
     { ...asset, name: t("magnetPocket.holeName", { size: magnetHoleSizeName(spec, workspace) }) },
     { x: 0, z: 0, elevation: 0 },
@@ -78,6 +94,7 @@ export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketS
     size: width,
     height,
     ...(well ? { screwHoleShaft: measures.wellDiameter, screwHoleHeadDepth: measures.pocketDepth + sag + HOLE_OVERSHOOT } : {}),
+    ...chamfered,
   };
   return canonicalizeShape(withHoleMode({ ...sized, ...placementPatchForNewShape(sized, workplane, base) }, true));
 }
@@ -85,7 +102,7 @@ export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketS
 /**
  * The pocket's hole shapes on the face, to be grouped with the part: one for a round pocket (makeMagnetPocketHole). A
  * six-sided one is a hexagon prism as wide across its flat sides as the round pocket, and its glue well a cylinder of its
- * own that reaches up into the prism, so no skin is left between the two.
+ * own that reaches up into the prism, so no skin is left between the two. A chamfered opening is the prism's flare.
  */
 export function makeMagnetPocketHoles(face: ThreadInsertFace, spec: MagnetPocketSpec, workspace?: Parameters<typeof magnetHoleSizeName>[1]): WorkplaneShape[] {
   if (spec.shape !== "hex") return [makeMagnetPocketHole(face, spec, workspace)];
@@ -94,6 +111,7 @@ export function makeMagnetPocketHoles(face: ThreadInsertFace, spec: MagnetPocket
   const normal = vec3(workplane.normal).normalize();
   // On a round wall the depth counts from the wall at the corners, as a round pocket's from its rim.
   const sag = roundWallRimSag(face, measures.pocketWidest / 2);
+  const slope = mouthSlope(measures.chamfer, sag);
   const name = t("magnetPocket.holeName", { size: magnetHoleSizeName(spec, workspace) });
   const hole = (kind: "polygon" | "cylinder", holeName: string, below: number, size: { width: number; depth: number; height: number }) => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === kind);
@@ -103,7 +121,7 @@ export function makeMagnetPocketHoles(face: ThreadInsertFace, spec: MagnetPocket
       ...made,
       ...size,
       size: Math.max(size.width, size.depth),
-      ...(kind === "polygon" ? { sides: 6, polygonFlat: false, polygonRoof: false, cornerFillet: 0 } : {}),
+      ...(kind === "polygon" ? { sides: 6, polygonFlat: false, polygonRoof: false, cornerFillet: 0, ...(slope > 0 ? { flareTop: slope, flareChamfer: true } : {}) } : {}),
     };
     const base = vec3(workplane.origin).addScaledVector(normal, -below);
     return canonicalizeShape(withHoleMode({ ...sized, ...placementPatchForNewShape(sized, workplane, base) }, true));

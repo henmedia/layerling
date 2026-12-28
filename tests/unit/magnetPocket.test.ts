@@ -25,7 +25,7 @@ describe("magnet pockets", () => {
 
   it("hold every value within its limits and read typed numbers", () => {
     expect(normalizeMagnetPocketSpec({})).toEqual(MAGNET_POCKET_DEFAULTS);
-    expect(normalizeMagnetPocketSpec({ diameter: "4,5", height: 50, gap: -1, well: false })).toEqual({ shape: "round", diameter: 4.5, height: 10, gap: 0, well: false });
+    expect(normalizeMagnetPocketSpec({ diameter: "4,5", height: 50, gap: -1, well: false })).toEqual({ shape: "round", diameter: 4.5, height: 10, gap: -0.3, well: false, chamfer: 0 });
     expect(normalizeMagnetPocketSpec({ diameter: "x" }).diameter).toBe(MAGNET_POCKET_DEFAULTS.diameter);
   });
 
@@ -57,5 +57,26 @@ describe("magnet pockets", () => {
     expect(connectorFootprint(options)).toBeCloseTo(8.3, 6);
     expect(connectorFootprint({ ...options, kind: "dowels" })).toBe(options.diameter);
     expect(normalizeSplitConnectorOptions({ kind: "magnets", magnetDiameter: 99, magnetHeight: 0 })).toMatchObject({ magnetDiameter: 30, magnetHeight: 0.5 });
+  });
+
+  it("takes room below 0 for a press fit, and holds it and the chamfer within their limits (Discussion #2963)", () => {
+    expect(normalizeMagnetPocketSpec({ gap: "-0,05" }).gap).toBe(-0.05);
+    expect(normalizeMagnetPocketSpec({ gap: -0.3 }).gap).toBe(-0.3);
+    expect(normalizeMagnetPocketSpec({ gap: -1 }).gap).toBe(-0.3);
+    expect(Object.is(normalizeMagnetPocketSpec({ gap: -0 }).gap, 0)).toBe(true);
+    expect(normalizeMagnetPocketSpec({ chamfer: -1 }).chamfer).toBe(0);
+    expect(normalizeMagnetPocketSpec({ chamfer: 1 }).chamfer).toBe(1);
+    expect(normalizeMagnetPocketSpec({ chamfer: 9 }).chamfer).toBe(1);
+    // The best fit of the test prints: a 5.9 mm magnet in a hexagon 5.8 mm across.
+    expect(magnetPocketMeasures(normalizeMagnetPocketSpec({ shape: "hex", diameter: 5.9, gap: -0.05 })).pocketDiameter).toBeCloseTo(5.8, 9);
+    // The smallest magnet still has a pocket, only without a glue well.
+    expect(magnetPocketMeasures(normalizeMagnetPocketSpec({ diameter: 1, gap: -0.3 }))).toMatchObject({ pocketDiameter: 0.4, wellDepth: 0 });
+  });
+
+  it("keeps half the pocket straight below the chamfer", () => {
+    const low = magnetPocketMeasures(normalizeMagnetPocketSpec({ height: 0.5, chamfer: 1 }));
+    expect(low.chamfer).toBeCloseTo(0.35, 9);
+    expect(magnetPocketMeasures(normalizeMagnetPocketSpec({ height: 2, chamfer: 1 })).chamfer).toBe(1);
+    expect(magnetPocketMeasures(normalizeMagnetPocketSpec({})).chamfer).toBe(0);
   });
 });
