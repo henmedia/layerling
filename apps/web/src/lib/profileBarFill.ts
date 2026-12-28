@@ -137,7 +137,7 @@ function followed(fill: WorkplaneShape, bar: WorkplaneShape, barMoved: boolean):
   if (!patch) return fill;
   const sameSection = JSON.stringify(link) === JSON.stringify(patch.profileBarFill);
   // One whose edges were worked on cannot be built again: it is a body of its own once its bar changes.
-  if (!barOf(fill)) return barMoved && !sameSection ? { ...fill, profileBarFill: withoutBar(link) } : fill;
+  if (!barOf(fill)) return barMoved && (!sameSection || !near(fill.depth, patch.depth)) ? { ...fill, profileBarFill: withoutBar(link) } : fill;
   if (sameSection && near(fill.width, patch.width) && near(fill.depth, patch.depth) && near(fill.height, patch.height)) return fill;
   return { ...fill, ...patch };
 }

@@ -106,6 +106,14 @@ describe("a fill and its bar", () => {
     expect(longer[0].depth).toBe(100);
     expect(profileBarFillPlayPatch(alone, 0.4).width).toBeCloseTo(10.2, 6);
   });
+  it("with worked edges, becomes a body of its own when only the bar's length changes", () => {
+    const own = bar();
+    const treated = { ...fillOf(own), edgeTreatments: [{}] as unknown as WorkplaneShape["edgeTreatments"] };
+    const next = withPartsFollowing([own, treated], [{ ...own, depth: 90 }, treated]);
+    expect(next[1].profileBarFill?.of).toBeUndefined();
+    expect(next[1].depth).toBe(60);
+  });
+
   it("goes with a bar turned into another profile, unless it is locked", () => {
     const turned = (shape: WorkplaneShape) => (shape.id === "bar" ? { ...shape, profileBarType: "i" as const } : shape);
     expect(step(turned)).toHaveLength(1);

@@ -19896,7 +19896,7 @@ export function LayerlingEditor({
     const settable = fill && !historyViewState && !bodyLocked(fill);
     return {
       fill,
-      follows: Boolean(fill?.profileBarFill?.of && shapes.some((shape) => shape.id === fill.profileBarFill?.of)),
+      follows: Boolean(fill?.profileBarFill?.of && shapes.some((shape) => shape.id === fill.profileBarFill?.of && isSlottedBar(shape))),
       fits: shown.profileBarFill ? true : profileBarFillPlay(profileBarFillBar({ ...shown, width: shapeWidth(shown) }), 0, kind) !== null,
       onSwitch: historyViewState ? undefined : (on: boolean) => setProfileBarFill(kind, on),
       onPlay: settable ? (play: number) => change(profileBarFillPlayPatch(fill, play)) : undefined,
