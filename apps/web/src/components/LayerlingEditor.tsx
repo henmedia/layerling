@@ -21568,8 +21568,9 @@ export function LayerlingEditor({
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.lofting"), true);
     const result = await rebuildGroupFromParts({ ...loft, sketchLoftSmooth: smooth }, restoreGroupedChildren(loft.hidden ? { ...loft, hidden: false } : loft));
-    if (geometryAbortRef.current?.signal.aborted) return { ok: false, message: t("status.loftChanged") };
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+    // Another design is open by now: nothing is said in it about this one.
+    if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
+    if (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       return fail(t("status.loftChanged"));
     }
     if (!result.group) return fail(result.failure);
