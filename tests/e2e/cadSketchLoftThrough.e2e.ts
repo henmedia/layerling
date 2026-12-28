@@ -35,6 +35,10 @@ function ellipse(rx: number, rz: number, ring = "c"): SketchProfile {
   };
 }
 const circle = (radius: number, ring = "c") => ellipse(radius, radius, ring);
+const moved = (profile: SketchProfile, by: number): SketchProfile => {
+  const shift = <P extends { x: number; z: number }>(point: P): P => ({ ...point, x: point.x + by });
+  return { ...profile, points: profile.points.map((point) => ({ ...shift(point), ...(point.handleIn ? { handleIn: shift(point.handleIn) } : {}), ...(point.handleOut ? { handleOut: shift(point.handleOut) } : {}) })) };
+};
 
 /** A rectangle with round corners, as four lines and four quarter circles. */
 function rounded(width: number, depth: number, radius: number): SketchProfile {
@@ -153,6 +157,21 @@ describe("a loft through more than two sketches with the real OCCT kernel", () =
       expect(box.xmin + box.xmax, `at ${y}`).toBeCloseTo(0, 2);
     }
     expect(kernel.getCenterOfMass(solid).x).toBeCloseTo(0, 2);
+  });
+
+  it("smooth: one gap a thousand times narrower than the next", () => {
+    for (const gap of [0.011, 0.05, 0.1]) {
+      const solid = buildSketchLoftSolid(kernel, [section(circle(15), 0), section(circle(8), gap), section(circle(20), 100)], true);
+      expect(slice(solid, 50).area, `gap ${gap}`).toBeGreaterThan(Math.PI * 8.5 ** 2);
+      expect(kernel.getVolume(solid), `gap ${gap}`).toBeGreaterThan(41000);
+      expect(kernel.getVolume(solid), `gap ${gap}`).toBeLessThan(42300);
+    }
+  });
+
+  it("leads two holes past each other, not through each other", () => {
+    const plate = (left: number, a: number, right: number, b: number) => joined(rectangle(40, 40), moved(circle(a, "i"), left), moved(circle(b, "j"), right));
+    const solid = buildSketchLoftSolid(kernel, [section(plate(0, 2.2, 10, 2), 0), section(plate(6, 2, -8, 2.2), 20), section(plate(0, 2.2, 10, 2), 40)]);
+    expect(slice(solid, 25 / 3).area).toBeCloseTo(1600 - Math.PI * (2.2 ** 2 + 2 ** 2), 0);
   });
 
   it("refuses sketches whose holes do not match, whichever one it is", () => {

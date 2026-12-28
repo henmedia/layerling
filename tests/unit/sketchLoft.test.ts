@@ -1,10 +1,25 @@
-import { describe, expect, it } from "vitest";
-import { canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft, sketchLoftParts } from "@/lib/sketchLoft";
+import { describe, expect, it, vi } from "vitest";
+import { canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft, rebuildSketchLoft, sketchLoftParts } from "@/lib/sketchLoft";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { colorForParts, canToggleGroupColors, groupShowsPartColors } from "@/lib/groupColors";
 import { guideSectionForShape } from "@/lib/guideLinks";
-import { restoreGroupedChildrenForEdges } from "@/lib/editorBooleans";
+import { cloneAsGroupChild, restoreGroupedChildren, restoreGroupedChildrenForEdges } from "@/lib/editorBooleans";
 import type { WorkplaneShape } from "@/types/layerling";
+
+const built = vi.hoisted(() => ({ heights: [] as number[] }));
+// The kernel's part is tests/e2e/cadSketchLoftThrough.e2e.ts; here only where the body goes.
+vi.mock("@/lib/editorSketchCad", () => ({
+  cadShapeFromSketchLoft: async (sections: Array<{ place: { x: number; z: number; y: number } }>) => {
+    built.heights = sections.map(({ place }) => place.y);
+    const [low, high] = [Math.min(...built.heights), Math.max(...built.heights)];
+    return { id: "body", name: "body", kind: "mesh", color: "#888888", x: sections[0].place.x, z: sections[0].place.z, elevation: low, size: 10, width: 10, depth: 10, height: high - low, rotation: 0 };
+  },
+}));
+
+const square = {
+  points: [[0, 0], [10, 0], [10, 10], [0, 10]].map(([x, z], index) => ({ id: `p${index}`, x, z })),
+  segments: [0, 1, 2, 3].map((index) => ({ id: `s${index}`, kind: "line" as const, startId: `p${index}`, endId: `p${(index + 1) % 4}` })),
+};
 
 function sketch(id: string, elevation: number, height = 2, extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
   return {
@@ -54,6 +69,24 @@ describe("loft between two sketches", () => {
     expect(loft(3, { sketchLoftSmooth: true }).sketchLoftSmooth).toBe(true);
     expect("sketchLoftSmooth" in loft(3, { sketchLoftSmooth: false })).toBe(false);
     expect("sketchLoftSmooth" in loft(3, { sketchLoftSmooth: true, groupOperation: "hull" })).toBe(false);
+  });
+
+  it("builds a loft that was laid down since again where it lies (Discussion #3164)", async () => {
+    const ribs = [sketch("a", 0), sketch("b", 20), sketch("c", 58)].map((part) => canonicalizeShape({ ...part, sketchProfile: square } as WorkplaneShape));
+    for (const turn of [{ rotationX: 90 }, { rotationX: 270, rotation: 30 }, { rotationZ: 90 }, { rotationX: 180 }, { rotationX: 40, rotation: 10, rotationZ: 25 }]) {
+      const loft = canonicalizeShape({
+        ...sketch("loft", 12, 60), x: 7, z: -5, sketchProfile: undefined, sketchOperation: undefined, groupOperation: "loft", sketchLoftSmooth: true,
+        groupedBaseWidth: 10, groupedBaseDepth: 10, groupedBaseHeight: 60, groupedShapes: ribs.map((part) => cloneAsGroupChild(part, 0, 0, 0)), ...turn,
+      } as WorkplaneShape);
+      const parts = restoreGroupedChildren(loft);
+      const again = await rebuildSketchLoft(loft, parts);
+      expect(again.failureNotice, JSON.stringify(turn)).toBeUndefined();
+      expect(built.heights.map((y) => y - built.heights[0])).toEqual([0, 21, 60].map((y) => expect.closeTo(y, 3)));
+      expect(again.group?.sketchLoftSmooth).toBe(true);
+      const places = (shapes: WorkplaneShape[]) => shapes.map((part) => [part.x, (part.elevation ?? 0) + part.height / 2, part.z]);
+      expect(places([again.group!])).toEqual(places([loft]).map((spot) => spot.map((value) => expect.closeTo(value, 2))));
+      expect(places(restoreGroupedChildren(again.group!))).toEqual(places(parts).map((spot) => spot.map((value) => expect.closeTo(value, 2))));
+    }
   });
 
   it("refuses anything but sketch bodies lying flat", () => {

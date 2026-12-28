@@ -24,6 +24,6 @@ describe("a loft that is a hole, opened with Edit group (gp34-69)", () => {
     expect(sketchLoftParts(opened).ok).toBe(false);
     expect(sketchLoftParts(opened.map((part) => withHoleMode(part, false))).ok).toBe(true);
     const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    expect(editor).toContain("buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts, { smooth: original.sketchLoftSmooth })");
+    expect(editor).toContain("rebuildSketchLoft(original, original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)");
   });
 });

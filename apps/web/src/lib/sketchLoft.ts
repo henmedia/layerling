@@ -1,8 +1,9 @@
+import * as THREE from "three";
 import type { SketchLoftPlace, SketchLoftSection } from "@/lib/cadSketchLoft";
 import { cloneAsGroupChild } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchLoft } from "@/lib/editorSketchCad";
-import { signedDegrees } from "@/lib/geometryRotation";
+import { quaternionForShape, rotatedGeometryShapePatch, signedDegrees } from "@/lib/geometryRotation";
 import { t } from "@/lib/i18n";
 import { isIconLayerBody } from "@/lib/iconTag";
 import { createLocalId } from "@/lib/localIds";
@@ -106,6 +107,21 @@ export type SketchLoftResult = { group: WorkplaneShape; failureNotice?: undefine
 /** Whether a loft has the choice between straight and smooth: with two sketches there is nothing between them to be smooth through. */
 export function offersSmoothLoft(shape: Pick<WorkplaneShape, "groupOperation" | "groupedShapes">) {
   return shape.groupOperation === "loft" && (shape.groupedShapes?.length ?? 0) > 2;
+}
+
+/**
+ * A loft built again from its sketches, after Edit group or with other walls. A loft laid down since - a hull is built
+ * standing and then turned - has its sketches standing on edge, which make no loft: they are turned back with it about
+ * its middle, lofted upright, and the new body is turned as the old one was (Discussion #3164).
+ */
+export async function rebuildSketchLoft(original: WorkplaneShape, parts: readonly WorkplaneShape[]): Promise<SketchLoftResult> {
+  const options = { smooth: original.sketchLoftSmooth };
+  if (!tipped(original) || !parts.some(tipped)) return buildSketchLoftFromSelection(parts, options);
+  const turn = quaternionForShape(original);
+  const middle = new THREE.Vector3(original.x, (original.elevation ?? 0) + original.height / 2, original.z);
+  const back = turn.clone().invert();
+  const result = await buildSketchLoftFromSelection(parts.map((part) => ({ ...part, ...rotatedGeometryShapePatch(part, back, middle) })), options);
+  return result.group ? { group: canonicalizeShape({ ...result.group, ...rotatedGeometryShapePatch(result.group, turn, middle) }) } : result;
 }
 
 /** The loft of sketch bodies, as a group holding them; the same for the button, Edit group and the MCP. */

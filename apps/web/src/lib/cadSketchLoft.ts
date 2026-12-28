@@ -118,18 +118,32 @@ function placed(cad: OcctKernel, loop: Loop, matrix: number[], own: OwnShape): L
   };
 }
 
-/** Each hole of the upper end goes with the hole of the lower one whose middle is nearest. */
+/**
+ * Each hole of the upper end goes with the hole of the lower one whose middle is nearest. Taken one after the other an
+ * early hole can take the partner of a later one and send that one across it: two partners are swapped while that makes
+ * the ways shorter, and the ways then no longer cross.
+ */
 function pairedHoles(lower: Loop[], upper: Loop[]) {
   const remaining = [...upper];
   const distance = (a: Loop, b: Loop) => Math.hypot(a.middle.x - b.middle.x, a.middle.z - b.middle.z);
-  return lower.map((hole) => {
+  const partners = lower.map((hole) => {
     let best = 0;
     remaining.forEach((entry, index) => {
       if (distance(entry, hole) < distance(remaining[best], hole)) best = index;
     });
     const [partner] = remaining.splice(best, 1);
-    return [hole, partner] as const;
+    return partner;
   });
+  for (let swapped = true; swapped;) {
+    swapped = false;
+    for (let a = 0; a < lower.length; a += 1) for (let b = a + 1; b < lower.length; b += 1) {
+      if (distance(lower[a], partners[b]) + distance(lower[b], partners[a]) < distance(lower[a], partners[a]) + distance(lower[b], partners[b]) - 1e-6) {
+        [partners[a], partners[b]] = [partners[b], partners[a]];
+        swapped = true;
+      }
+    }
+  }
+  return lower.map((hole, index) => [hole, partners[index]] as const);
 }
 
 type Corner = { x: number; z: number };
@@ -562,23 +576,37 @@ function smoothSolid(cad: OcctKernel, outlines: LoftCubic[][], heights: number[]
   const matched = matchedLoftOutlines(outlines);
   const last = heights.length - 1;
   const flatEnd = (section: number) => own(cad.makeFace(own(cad.makeWire(matched[section].map((cubic) => own(cad.makeBezierEdge(cubic.map((point) => withHeight(point, heights[section])))))))));
-  const walls = matched[0].map((_, piece) => own(cad.nurbsSurface({
-    poles: smoothLoftWall(matched, piece, heights),
+  const wall = (poles: Array<Array<{ x: number; y: number; z: number }>>, knotsV: number[]) => own(cad.nurbsSurface({
+    poles,
     knotsU: [0, 1],
     multiplicitiesU: [4, 4],
-    knotsV: heights,
-    multiplicitiesV: heights.map((_height, index) => (index === 0 || index === last ? 4 : 2)),
+    knotsV,
+    multiplicitiesV: knotsV.map((_knot, index) => (index === 0 || index === knotsV.length - 1 ? 4 : 2)),
     degreeU: 3,
     degreeV: 3,
-  })));
-  const sewn = own(cad.sew([flatEnd(0), flatEnd(last), ...walls], 1e-4));
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
-  if (shells.length !== 1) throw new Error(SKETCH_LOFT_FAILED);
+  }));
+  const wallPoles = matched[0].map((_, piece) => smoothLoftWall(matched, piece, heights));
   const expected = smoothLoftVolume(smoothLoftLoops(matched, heights), heights);
-  // Sewn, the shell may face inwards; made a solid the other way, it faces out.
-  for (const shell of [shells[0], own(cad.reverseShape(shells[0]))]) {
-    const solid = singleValidSolid(cad, own(cad.makeSolid(shell)), own);
-    if (solid && Math.abs(cad.getVolume(solid) - expected) <= SMOOTH_VOLUME_SHARE * expected) return solid;
+  // One wall from the lowest sketch to the highest first. With one gap a thousand times narrower than the next the kernel
+  // measures such a wall wrongly, though it is the right one: then a wall from each sketch to the next, the same surface in pieces.
+  for (const walls of [
+    () => wallPoles.map((poles) => wall(poles, heights)),
+    // The points on a sketch between are no poles of the one wall (it has two about each), a piece begins and ends on them.
+    () => wallPoles.flatMap((poles, piece) => heights.slice(1).map((_height, index) => wall(poles.map((row, point) => [
+      withHeight(matched[index][piece][point], heights[index]),
+      row[2 * index + 1],
+      row[2 * index + 2],
+      withHeight(matched[index + 1][piece][point], heights[index + 1]),
+    ]), [0, 1]))),
+  ]) {
+    const sewn = own(cad.sew([flatEnd(0), flatEnd(last), ...walls()], 1e-4));
+    const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+    if (shells.length !== 1) continue;
+    // Sewn, the shell may face inwards; made a solid the other way, it faces out.
+    for (const shell of [shells[0], own(cad.reverseShape(shells[0]))]) {
+      const solid = singleValidSolid(cad, own(cad.makeSolid(shell)), own);
+      if (solid && Math.abs(cad.getVolume(solid) - expected) <= SMOOTH_VOLUME_SHARE * expected) return solid;
+    }
   }
   throw new Error(SKETCH_LOFT_FAILED);
 }
