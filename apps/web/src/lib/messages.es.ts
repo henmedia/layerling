@@ -2484,6 +2484,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Al azar",
   "holePattern.randomSeed": "Semilla",
   "holePattern.randomSeedNew": "Nueva distribución al azar",
+  "holePattern.randomSizeSpread": "Variación de tamaño",
+  "holePattern.randomTurnSpread": "Variación de giro",
   "holePattern.randomNote": "La separación es la distancia mínima entre los centros de dos orificios cualesquiera. La misma semilla con los mismos ajustes da otra vez los mismos orificios.",
   "holePattern.randomFewer": "Caben {count} de {asked}. Con un tamaño, una separación o un margen menores hay más sitio.",
   "holePattern.mode.pattern": "Patrón",

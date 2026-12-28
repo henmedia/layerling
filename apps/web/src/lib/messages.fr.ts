@@ -2393,6 +2393,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Aléatoire",
   "holePattern.randomSeed": "Graine",
   "holePattern.randomSeedNew": "Nouveau tirage",
+  "holePattern.randomSizeSpread": "Variation de taille",
+  "holePattern.randomTurnSpread": "Variation de rotation",
   "holePattern.randomNote": "L'espacement est la plus petite distance entre les centres de deux trous. La même graine et les mêmes réglages redonnent les mêmes trous.",
   "holePattern.randomFewer": "De la place pour {count} sur {asked}. Une taille, un espacement ou une marge plus petits en libèrent davantage.",
   "holePattern.mode.pattern": "Motif",

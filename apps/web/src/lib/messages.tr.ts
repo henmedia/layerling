@@ -2391,6 +2391,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Rastgele",
   "holePattern.randomSeed": "Tohum",
   "holePattern.randomSeedNew": "Yeni rastgele düzen",
+  "holePattern.randomSizeSpread": "Boyut değişimi",
+  "holePattern.randomTurnSpread": "Dönüş değişimi",
   "holePattern.randomNote": "Aralık, iki deliğin merkezleri arasındaki en küçük mesafedir. Aynı tohum ve ayarlar aynı delikleri yeniden üretir.",
   "holePattern.randomFewer": "{asked} delikten {count} tanesi için yer bulundu. Daha küçük boyut, aralık veya kenar payı daha fazla yer açar.",
   "holePattern.mode.pattern": "Desen",

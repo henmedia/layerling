@@ -2391,6 +2391,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Rawak",
   "holePattern.randomSeed": "Nilai rawak",
   "holePattern.randomSeedNew": "Susun atur rawak baharu",
+  "holePattern.randomSizeSpread": "Variasi saiz",
+  "holePattern.randomTurnSpread": "Variasi putaran",
   "holePattern.randomNote": "Jarak ialah jarak minimum antara titik tengah mana-mana dua lubang. Nilai rawak dan tetapan yang sama menghasilkan lubang yang sama semula.",
   "holePattern.randomFewer": "Ruang mencukupi untuk {count} daripada {asked}. Saiz, jarak atau jidar yang lebih kecil memberi lebih banyak ruang.",
   "holePattern.mode.pattern": "Corak",

@@ -2464,6 +2464,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.arrangement.random": "Losowo",
   "holePattern.randomSeed": "Wartość początkowa",
   "holePattern.randomSeedNew": "Nowy losowy układ",
+  "holePattern.randomSizeSpread": "Rozrzut rozmiaru",
+  "holePattern.randomTurnSpread": "Rozrzut obrotu",
   "holePattern.randomNote": "Rozstaw to najmniejsza odległość między środkami dwóch dowolnych otworów. Ta sama wartość początkowa i te same ustawienia dają znów te same otwory.",
   "holePattern.randomFewer": "Znaleziono miejsce dla {count} z {asked}. Mniejszy rozmiar, rozstaw lub margines daje więcej miejsca.",
   "holePattern.mode.pattern": "Wzór",

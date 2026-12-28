@@ -2404,6 +2404,8 @@ export const MESSAGES_EN = {
   "holePattern.arrangement.random": "Random",
   "holePattern.randomSeed": "Seed",
   "holePattern.randomSeedNew": "New random layout",
+  "holePattern.randomSizeSpread": "Size spread",
+  "holePattern.randomTurnSpread": "Turn spread",
   "holePattern.randomNote": "The spacing is the least distance between any two holes' middles. The same seed and settings give the same holes again.",
   "holePattern.randomFewer": "Found room for {count} of {asked}. A smaller size, spacing or margin makes more room.",
   "holePattern.mode.pattern": "Pattern",

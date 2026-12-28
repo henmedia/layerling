@@ -2391,6 +2391,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "สุ่ม",
   "holePattern.randomSeed": "ค่าเริ่มต้นสุ่ม",
   "holePattern.randomSeedNew": "การจัดวางสุ่มใหม่",
+  "holePattern.randomSizeSpread": "ความต่างของขนาด",
+  "holePattern.randomTurnSpread": "ความต่างของการหมุน",
   "holePattern.randomNote": "ระยะห่างคือระยะน้อยที่สุดระหว่างจุดกึ่งกลางของรูสองรูใด ๆ ค่าเริ่มต้นสุ่มและการตั้งค่าเดิมจะให้รูชุดเดิม",
   "holePattern.randomFewer": "หาที่ได้ {count} จาก {asked} รู ขนาด ระยะห่าง หรือระยะขอบที่เล็กลงจะทำให้มีที่มากขึ้น",
   "holePattern.mode.pattern": "แพตเทิร์น",

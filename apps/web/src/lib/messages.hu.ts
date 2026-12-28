@@ -2397,6 +2397,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Véletlenszerű",
   "holePattern.randomSeed": "Kezdőérték",
   "holePattern.randomSeedNew": "Új véletlenszerű elrendezés",
+  "holePattern.randomSizeSpread": "Méret szórása",
+  "holePattern.randomTurnSpread": "Elforgatás szórása",
   "holePattern.randomNote": "A távolság két tetszőleges furat közepe közötti legkisebb távolság. Ugyanazzal a kezdőértékkel és beállításokkal ugyanazokat a furatokat kapod újra.",
   "holePattern.randomFewer": "A kért {asked} helyett {count} fért el. Kisebb mérettel, távolsággal vagy margóval több hely lesz.",
   "holePattern.mode.pattern": "Lyukminta",

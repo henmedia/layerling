@@ -2399,6 +2399,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "ランダム",
   "holePattern.randomSeed": "シード",
   "holePattern.randomSeedNew": "新しいランダム配置",
+  "holePattern.randomSizeSpread": "大きさのばらつき",
+  "holePattern.randomTurnSpread": "向きのばらつき",
   "holePattern.randomNote": "間隔は、どの2つの穴の中心のあいだでもいちばん狭い距離です。同じシードと設定にすると、同じ穴の並びになります。",
   "holePattern.randomFewer": "{asked}個のうち{count}個だけ入りました。サイズ、間隔、余白を小さくすると、もっと入ります。",
   "holePattern.mode.pattern": "パターン",

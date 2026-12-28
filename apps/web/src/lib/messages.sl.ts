@@ -8379,6 +8379,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.arrangement.random": "Naključno",
   "holePattern.randomSeed": "Začetna vrednost",
   "holePattern.randomSeedNew": "Nova naključna razporeditev",
+  "holePattern.randomSizeSpread": "Razpon velikosti",
+  "holePattern.randomTurnSpread": "Razpon zasuka",
   "holePattern.randomNote": "Razmik je najmanjša razdalja med središčema katerih koli dveh lukenj. Enaka začetna vrednost in enake nastavitve dajo spet enake luknje.",
   "holePattern.randomFewer": "Najdenih mest: {count} od {asked}. Manjša velikost, razmik ali rob dajo več prostora.",
   "holePattern.mode.pattern": "Vzorec",

@@ -2476,6 +2476,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Slumpmässigt",
   "holePattern.randomSeed": "Slumpvärde",
   "holePattern.randomSeedNew": "Ny slumpmässig placering",
+  "holePattern.randomSizeSpread": "Spridning i storlek",
+  "holePattern.randomTurnSpread": "Spridning i vridning",
   "holePattern.randomNote": "Avståndet är det minsta mellan två håls mittpunkter. Samma slumpvärde och inställningar ger samma hål igen.",
   "holePattern.randomFewer": "Det finns plats för {count} av {asked}. Mindre storlek, avstånd eller marginal ger mer plats.",
   "holePattern.mode.pattern": "Mönster",

@@ -2403,6 +2403,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "holePattern.arrangement.random": "Zufällig",
   "holePattern.randomSeed": "Startwert",
   "holePattern.randomSeedNew": "Neu würfeln",
+  "holePattern.randomSizeSpread": "Streuung der Größe",
+  "holePattern.randomTurnSpread": "Streuung der Drehung",
   "holePattern.randomNote": "Der Abstand ist der kleinste zwischen den Mitten zweier Löcher. Gleicher Startwert und gleiche Einstellungen ergeben wieder dieselben Löcher.",
   "holePattern.randomFewer": "Platz gefunden für {count} von {asked}. Eine kleinere Größe, ein kleinerer Abstand oder Rand schafft mehr Platz.",
   "holePattern.mode.pattern": "Muster",

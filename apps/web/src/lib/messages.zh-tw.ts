@@ -2359,6 +2359,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "隨機",
   "holePattern.randomSeed": "種子值",
   "holePattern.randomSeedNew": "重新隨機排列",
+  "holePattern.randomSizeSpread": "大小差異",
+  "holePattern.randomTurnSpread": "旋轉差異",
   "holePattern.randomNote": "間距是任意兩個孔中心之間的最小距離。相同的種子值和設定會再次得到相同的孔。",
   "holePattern.randomFewer": "{asked} 個中放得下 {count} 個。縮小尺寸、間距或邊距可騰出更多空間。",
   "holePattern.mode.pattern": "圖案",

@@ -2521,6 +2521,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.arrangement.random": "Випадкова",
   "holePattern.randomSeed": "Початкове число",
   "holePattern.randomSeedNew": "Нова випадкова розкладка",
+  "holePattern.randomSizeSpread": "Розкид розміру",
+  "holePattern.randomTurnSpread": "Розкид повороту",
   "holePattern.randomNote": "Інтервал – це найменша відстань між центрами будь-яких двох отворів. Те саме початкове число й ті самі параметри знову дають ті самі отвори.",
   "holePattern.randomFewer": "Знайдено місце для {count} із {asked}. Менший розмір, інтервал або відступ дає більше місця.",
   "holePattern.mode.pattern": "Візерунок",

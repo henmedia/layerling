@@ -17,9 +17,11 @@ import {
   HOLE_PATTERN_MAX_PERIMETER_COUNT,
   HOLE_PATTERN_MAX_SEED,
   HOLE_PATTERN_MAX_SIZE,
+  HOLE_PATTERN_MAX_SIZE_SPREAD,
   HOLE_PATTERN_MAX_HOLE_ANGLE,
   HOLE_PATTERN_MAX_HOLE_TILT,
   HOLE_PATTERN_MAX_SPACING,
+  HOLE_PATTERN_MAX_TURN_SPREAD,
   HOLE_PATTERN_MIN_SIZE,
   HOLE_PATTERN_MIN_PERIMETER_COUNT,
   HOLE_PATTERN_MIN_WALL,
@@ -42,7 +44,9 @@ import {
   holePatternEdgeBorder,
   holePatternTopLayer,
   HOLE_PATTERN_TOP_LAYER_MIN,
+  holeSizeSpreads,
   holeTiltApplies,
+  holeTurnSpreads,
   holeHeadDepth,
   holeHeadSize,
   holePatternHasAngle,
@@ -624,6 +628,31 @@ export function HolePatternPanel({
               <Dices size={17} />
             </button>
           </div>
+          {/* Each hole in a size and a turn of its own; at 0 they are all alike. */}
+          {holeSizeSpreads(settings) ? (
+            <EdgeModifierSlider
+              label={t("holePattern.randomSizeSpread")}
+              value={settings.randomSizeSpread ?? 0}
+              min={0}
+              max={HOLE_PATTERN_MAX_SIZE_SPREAD}
+              step={1}
+              unit="%"
+              workspace={workspace}
+              onChange={(value) => onChange({ randomSizeSpread: value })}
+            />
+          ) : null}
+          {holeTurnSpreads(settings) ? (
+            <EdgeModifierSlider
+              label={t("holePattern.randomTurnSpread")}
+              value={settings.randomTurnSpread ?? 0}
+              min={0}
+              max={HOLE_PATTERN_MAX_TURN_SPREAD}
+              step={1}
+              unit="°"
+              workspace={workspace}
+              onChange={(value) => onChange({ randomTurnSpread: value })}
+            />
+          ) : null}
           <p className="hole-pattern-mounting-note">{t("holePattern.randomNote")}</p>
         </>
       ) : null}

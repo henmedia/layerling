@@ -2451,6 +2451,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.arrangement.random": "אקראי",
   "holePattern.randomSeed": "זרע",
   "holePattern.randomSeedNew": "פריסה אקראית חדשה",
+  "holePattern.randomSizeSpread": "פיזור בגודל",
+  "holePattern.randomTurnSpread": "פיזור בסיבוב",
   "holePattern.randomNote": "המרווח הוא המרחק הקטן ביותר בין מרכזי שני חורים כלשהם. אותו זרע ואותן הגדרות נותנים שוב את אותם החורים.",
   "holePattern.randomFewer": "נמצא מקום ל-{count} מתוך {asked}. גודל, מרווח או שוליים קטנים יותר יוצרים יותר מקום.",
   "holePattern.mode.pattern": "דוגמה",
