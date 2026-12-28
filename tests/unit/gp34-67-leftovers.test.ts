@@ -21,13 +21,13 @@ describe("with the browser's storage full", () => {
   it("the editor reminds of the backup once a day all the same", () => {
     const now = new Date(2026, 11, 24, 10).getTime();
     // A first visit long ago, noted while there was room.
-    takeEditorBackupReminder(now - 400 * DAY);
+    takeEditorBackupReminder({ kind: "never" }, now - 400 * DAY);
     for (const key of Object.keys(window.localStorage)) if (/shown/i.test(key)) window.localStorage.removeItem(key);
     full();
-    expect(takeEditorBackupReminder(now)).not.toBeNull();
-    expect(takeEditorBackupReminder(now + 60_000)).toBeNull();
-    expect(takeEditorBackupReminder(now + 5 * 60 * 60_000)).toBeNull();
-    expect(takeEditorBackupReminder(now + DAY)).not.toBeNull();
+    expect(takeEditorBackupReminder({ kind: "never" }, now)).not.toBeNull();
+    expect(takeEditorBackupReminder({ kind: "never" }, now + 60_000)).toBeNull();
+    expect(takeEditorBackupReminder({ kind: "never" }, now + 5 * 60 * 60_000)).toBeNull();
+    expect(takeEditorBackupReminder({ kind: "never" }, now + DAY)).not.toBeNull();
   });
 
   it("Firefox is still asked to keep the storage", async () => {

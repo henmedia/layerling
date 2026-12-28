@@ -178,48 +178,44 @@ describe("names in the backup folder", () => {
 
 describe("backupUrgency", () => {
   const now = Date.UTC(2026, 10, 11);
-  const designs = (count: number, updatedAt: number) => Array.from({ length: count }, () => ({ updatedAt }));
+  const waiting = (days: number) => ({ kind: "changed" as const, at: now, since: now - days * DAY_MS, missing: [{ name: "Bracket", since: now - days * DAY_MS }] });
 
-  it("stays calm when everything is in the last backup, and as it always was soon after one", () => {
-    expect(backupUrgency({ lastFullBackup: now - 40 * DAY_MS, designs: designs(5, now - 50 * DAY_MS), now, reminderDays: 7 })).toBe("current");
-    expect(backupUrgency({ lastFullBackup: now - 2 * DAY_MS, designs: designs(5, now), now, reminderDays: 7 })).toBe("changed");
+  it("stays calm when every design is in a backup, and as it always was soon after a change", () => {
+    expect(backupUrgency({ state: { kind: "current", at: now - 40 * DAY_MS }, designCount: 5, now, reminderDays: 7 })).toBe("current");
+    expect(backupUrgency({ state: waiting(2), designCount: 5, now, reminderDays: 7 })).toBe("changed");
   });
 
   it("grows louder after the reminder's days, and urgent after a month", () => {
-    expect(backupUrgency({ lastFullBackup: now - 7 * DAY_MS, designs: designs(1, now), now, reminderDays: 7 })).toBe("overdue");
-    expect(backupUrgency({ lastFullBackup: now - 30 * DAY_MS, designs: designs(1, now), now, reminderDays: 7 })).toBe("urgent");
+    expect(backupUrgency({ state: waiting(7), designCount: 1, now, reminderDays: 7 })).toBe("overdue");
+    expect(backupUrgency({ state: waiting(30), designCount: 1, now, reminderDays: 7 })).toBe("urgent");
   });
 
   it("is urgent with more than three designs and no backup at all, not with a few", () => {
-    expect(backupUrgency({ lastFullBackup: null, designs: designs(4, now), now, reminderDays: 7 })).toBe("urgent");
-    expect(backupUrgency({ lastFullBackup: null, designs: designs(3, now), now, reminderDays: 7 })).toBe("changed");
+    expect(backupUrgency({ state: { kind: "never" }, designCount: 4, now, reminderDays: 7 })).toBe("urgent");
+    expect(backupUrgency({ state: { kind: "never" }, designCount: 3, now, reminderDays: 7 })).toBe("changed");
+    expect(backupUrgency({ state: { kind: "never" }, designCount: 0, now, reminderDays: 7 })).toBe("current");
   });
 
   it("never grows louder with reminders switched off", () => {
-    expect(backupUrgency({ lastFullBackup: now - 90 * DAY_MS, designs: designs(9, now), now, reminderDays: 0 })).toBe("changed");
-    expect(backupUrgency({ lastFullBackup: null, designs: designs(9, now), now, reminderDays: 0 })).toBe("changed");
+    expect(backupUrgency({ state: waiting(90), designCount: 9, now, reminderDays: 0 })).toBe("changed");
+    expect(backupUrgency({ state: { kind: "never" }, designCount: 9, now, reminderDays: 0 })).toBe("changed");
   });
 });
 
 describe("editorBackupReminderDue", () => {
   const now = new Date(2026, 10, 11, 15).getTime();
-  const base = { lastFullBackup: now - 8 * DAY_MS, firstUse: now - 100 * DAY_MS, designModifiedAt: now, now, reminderDays: 7, lastShownDay: null };
+  const base = { since: now - 8 * DAY_MS, now, reminderDays: 7, lastShownDay: null };
 
-  it("reminds when the last full backup is older than the days set and the design changed since", () => {
+  it("reminds when work has been in no backup for the days set, not when every design is in one", () => {
     expect(editorBackupReminderDue(base)).toBe(true);
-    expect(editorBackupReminderDue({ ...base, lastFullBackup: now - 3 * DAY_MS })).toBe(false);
-    expect(editorBackupReminderDue({ ...base, designModifiedAt: base.lastFullBackup - 1 })).toBe(false);
+    expect(editorBackupReminderDue({ ...base, since: now - 3 * DAY_MS })).toBe(false);
+    expect(editorBackupReminderDue({ ...base, since: null })).toBe(false);
   });
 
   it("comes once a day at most, and not at all when switched off", () => {
     expect(editorBackupReminderDue({ ...base, lastShownDay: localDay(now) })).toBe(false);
     expect(editorBackupReminderDue({ ...base, lastShownDay: localDay(now - DAY_MS) })).toBe(true);
     expect(editorBackupReminderDue({ ...base, reminderDays: 0 })).toBe(false);
-  });
-
-  it("without any backup, counts from the first day layerling was used here", () => {
-    expect(editorBackupReminderDue({ ...base, lastFullBackup: null, firstUse: now - 2 * DAY_MS })).toBe(false);
-    expect(editorBackupReminderDue({ ...base, lastFullBackup: null, firstUse: now - 7 * DAY_MS })).toBe(true);
   });
 });
 

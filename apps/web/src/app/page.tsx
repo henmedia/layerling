@@ -147,7 +147,7 @@ import { backupCopiesHere, backupDesignAlreadyThere, backupDifference, backupRen
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
-import { LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
+import { DESIGN_BACKUPS_KEY, LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, NO_DESIGN_BACKUPS, backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberZipBackup, type DesignBackups } from "@/lib/backupState";
 import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FILE_BACKUP_SETTINGS_STORAGE_KEY, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
@@ -1817,6 +1817,8 @@ export default function Home() {
   // When "Back up all" last took every design of this browser, for the notice over them; read once on the page.
   const [lastFullBackup, setLastFullBackup] = useState<number | null>(null);
   useEffect(() => setLastFullBackup(readLastFullBackup()), []);
+  // When single designs last went into a file: chosen ones, a folder, a .lyl saved in the editor (#3148).
+  const [designBackups, setDesignBackups] = useState<DesignBackups>(NO_DESIGN_BACKUPS);
   // When all designs last went into the backup folder by themselves.
   const [lastFolderBackup, setLastFolderBackup] = useState<number | null>(null);
   useEffect(() => setLastFolderBackup(readLastFolderBackup()), []);
@@ -1876,6 +1878,7 @@ export default function Home() {
     // Another tab wrote a backup, or chose another folder: this one follows.
     const otherTab = (event: StorageEvent) => {
       if (event.key === LAST_FULL_BACKUP_KEY) setLastFullBackup(readLastFullBackup());
+      if (event.key === DESIGN_BACKUPS_KEY) setDesignBackups(readDesignBackups());
       if (event.key !== LAST_FOLDER_BACKUP_KEY) return;
       setFolderBackupFailed(false);
       setFolderBackupHeld("");
@@ -3409,6 +3412,12 @@ export default function Home() {
   // A project that lives on the server belongs in the folder, not twice in one view; if the server is
   // out of reach the local copy is all there is, so then it appears here rather than vanishing.
   const localDesigns = useMemo(() => (sharedProjectsEnabled ? projects.filter((project) => !project.sharedProject) : projects), [projects, sharedProjectsEnabled]);
+  // Read anew on the way back from the editor too, which notes a design saved as a .lyl.
+  const localDesignIds = useMemo(() => localDesigns.map((project) => project.id).join("\n"), [localDesigns]);
+  useEffect(() => {
+    if (localDesignIds) noteDesignsSeen(localDesignIds.split("\n"), Date.now());
+    setDesignBackups(readDesignBackups());
+  }, [localDesignIds, view]);
   const baseProjectDescriptions = useMemo(() => {
     void descriptionsReloadAll;
     return new Map(localDesigns.map((project) => [project.id, readDesignDescription(project.id)]));
@@ -5269,6 +5278,8 @@ export default function Home() {
     const { createBackupWriter } = await loadBackupZip();
     const writer = createBackupWriter();
     const skipped: string[] = [];
+    // The designs that are in it with their content.
+    const packedIds: string[] = [];
     // Designs the browser holds nothing for: in the backup as empty designs, and named in the notice (#1638).
     const empty: string[] = [];
     // Of these, the ones whose card counts shapes: their content was lost, not never made (#2411).
@@ -5281,6 +5292,7 @@ export default function Home() {
         writer.add(names[index], bytes);
         if (missing) empty.push(designs[index].name);
         if (missing && designs[index].shapes > 0) lost.push(designs[index].name);
+        else packedIds.push(designs[index].id);
       } catch (error) {
         // One design that cannot be read does not cost the backup of the others; the message names it.
         skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
@@ -5308,7 +5320,7 @@ export default function Home() {
     const foldersAlong = !scope ? designFolders : "folderId" in scope ? designFolders.filter((folder) => inFolder(scope.folderId, folder.id)) : [];
     const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
     backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
-    return { zip: writer.finish(), skipped, empty, lost };
+    return { zip: writer.finish(), skipped, empty, lost, packedIds };
   }, [designFolders]);
 
   // Designs of this browser, each as its own .lyl, together in one ZIP. "Back up all" takes every design
@@ -5366,7 +5378,7 @@ export default function Home() {
       return;
     }
     try {
-      const { zip, skipped, empty } = await packBackup(designs, scope, shapeEntries, (index, total, name) => {
+      const { zip, skipped, empty, packedIds } = await packBackup(designs, scope, shapeEntries, (index, total, name) => {
         setDashboardNotice(t("notice.backingUp", { index, total }));
         // Noted before the design is read, so a page that is gone in the middle can say afterwards where it stopped.
         writeBackupProgress({ index, total, name });
@@ -5377,9 +5389,13 @@ export default function Home() {
       // Only a backup that is really out counts as the last one; on an iPad that can be after a tap on the message.
       const finished = () => {
         if (!scope && skipped.length === 0 && designs.length > 0) {
-          rememberFullBackup(startedAt);
+          rememberZipBackup(designs, startedAt, true);
           setLastFullBackup(startedAt);
+        } else {
+          // Chosen designs, a folder, or all but one that could not be read: these are backed up all the same (#3148).
+          rememberZipBackup(designs.filter((design) => packedIds.includes(design.id)), startedAt, false);
         }
+        setDesignBackups(readDesignBackups());
         const missing = [...skipped, ...unreadableShapes];
         const notes = [
           backupDoneNotice(saved, shapeCount, fileName),
@@ -5501,8 +5517,9 @@ export default function Home() {
         rememberFolderBackup(startedAt);
         setLastFolderBackup(startedAt);
         // It is a full backup too, so the reminders for "Back up all" stay quiet.
-        rememberFullBackup(startedAt);
+        rememberZipBackup(current, startedAt, true);
         setLastFullBackup(startedAt);
+        setDesignBackups(readDesignBackups());
         tellShapesLeftOut(leftOut);
       }
     } catch {
@@ -6925,6 +6942,7 @@ export default function Home() {
           openFolderId={openFolderId}
           localDesigns={localDesigns}
           lastFullBackup={lastFullBackup}
+          designBackups={designBackups}
           backupReminderDays={fileBackupSettings.reminderDays}
           backupFolder={backupFolder}
           lastFolderBackup={lastFolderBackup}
@@ -7084,6 +7102,8 @@ export default function Home() {
               onHome={leftEditor}
               leaveRef={leaveEditorRef}
               onOpenLylProjectFile={openLylProjectFromFile}
+              contentRevision={() => (activeProjectId ? Math.max(newestRequestedRevision.get(activeProjectId) ?? 0, activeProject?.revision ?? 0) : 0)}
+              backupState={() => backupNoteState(localDesigns, readLastFullBackup(), readDesignBackups())}
               onBackUpAllDesigns={() => {
                 // The save dialog comes first, while the click still counts; the start page then shows how it goes.
                 void backupAllProjects();
@@ -7310,6 +7330,7 @@ function Dashboard({
   openFolderId,
   localDesigns,
   lastFullBackup,
+  designBackups,
   backupReminderDays,
   backupFolder,
   lastFolderBackup,
@@ -7404,6 +7425,8 @@ function Dashboard({
   localDesigns: DashboardProject[];
   /** When "Back up all" last took all of them, or null. */
   lastFullBackup: number | null;
+  /** When single designs last went into a file (#3148). */
+  designBackups: DesignBackups;
   /** Days without "Back up all" before the notice grows louder; 0 never. */
   backupReminderDays: number;
   /** The backup folder, or null without one (Chrome and Edge only; elsewhere none can be chosen). */
@@ -7497,11 +7520,17 @@ function Dashboard({
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Without a server there are only the browser's designs. When every new design must go to the server and this
   // browser holds none of its own, there are only the server's.
-  const backupNote = useMemo(() => backupNoteState(localDesigns, lastFullBackup), [localDesigns, lastFullBackup]);
+  const backupNote = useMemo(() => backupNoteState(localDesigns, lastFullBackup, designBackups), [localDesigns, lastFullBackup, designBackups]);
   const backupLevel = useMemo(
-    () => backupUrgency({ lastFullBackup, designs: localDesigns, now: Date.now(), reminderDays: backupReminderDays }),
-    [localDesigns, lastFullBackup, backupReminderDays],
+    () => backupUrgency({ state: backupNote, designCount: localDesigns.length, now: Date.now(), reminderDays: backupReminderDays }),
+    [backupNote, localDesigns.length, backupReminderDays],
   );
+  const backupMissing = useMemo(() => {
+    if (backupNote.kind !== "changed") return "";
+    const now = Date.now();
+    const loud = backupLevel === "overdue" || backupLevel === "urgent";
+    return backupMissingNames(backupNote.missing, loud ? (since) => daysBetween(since, now) === daysBetween(backupNote.since, now) : undefined);
+  }, [backupNote, backupLevel]);
   // The folder is set but nothing went into it for a day although designs changed (Discussion #2376).
   const folderStale = useMemo(() => folderBackupStale({ lastFolderBackup, failed: folderBackupFailed, designs: localDesigns, now: Date.now() }), [lastFolderBackup, folderBackupFailed, localDesigns]);
   const backupFolderShown = backupFolderSupported() ? (backupFolder ?? "none") : "unsupported";
@@ -8986,7 +9015,8 @@ function Dashboard({
                   state={backupNote}
                   when={backupNote.kind === "never" ? "" : formatBackupTime(backupNote.at, language)}
                   urgency={backupLevel}
-                  days={backupNote.kind === "never" ? 0 : daysBetween(backupNote.at, Date.now())}
+                  days={backupNote.kind === "changed" ? daysBetween(backupNote.since, Date.now()) : 0}
+                  names={backupMissing}
                   count={localDesigns.length}
                   onBackUpNow={onBackupAll}
                 />

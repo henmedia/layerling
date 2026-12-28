@@ -338,6 +338,7 @@ import { isDesignPreview, ownDesignPreview, serverSavePreview, type OwnDesignPre
 import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedExportName, linkedLylFile, lylFileAccessSupported, lylFileChangedElsewhere, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, readLylFileStamp, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
+import { rememberDesignBackups, type BackupNoteState } from "@/lib/backupState";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
@@ -3834,6 +3835,8 @@ export function LayerlingEditor({
   leaveRef,
   onOpenLylProjectFile,
   onBackUpAllDesigns,
+  backupState,
+  contentRevision,
   onSaveSharedProject,
   onSaveExportFile,
   embedHost = null,
@@ -3878,6 +3881,10 @@ export function LayerlingEditor({
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
   /** "Back up all" of the start page, for the reminder in the status line; it starts with the save dialog. */
   onBackUpAllDesigns?: () => void;
+  /** Where the browser's designs stand against their backups, for the reminder once a day. */
+  backupState?: () => BackupNoteState;
+  /** The revision of what the editor last handed on; it can lie a little ahead of the clock. */
+  contentRevision?: () => number;
   /** `detached`: an earlier state from the History view, written as a new file that the design does not get tied to. */
   onSaveSharedProject?: (request: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => Promise<string>;
   /** An export file put into the server folder instead of the downloads (#779). Resolves to the notice; a file that is there already rejects with `exists`. */
@@ -6857,12 +6864,8 @@ export function LayerlingEditor({
   const flushLiveKeyRunRef = useRef<() => void>(() => undefined);
   const interactionHistoryFlushRef = useRef<() => void>(() => undefined);
 
-  const saveProjectShapesNow = useCallback(() => {
-    // A vase's value in use, or let go of a moment ago, counts: its body is built here.
-    finishVases(undefined, true);
-    flushLiveKeyRunRef.current();
-    interactionHistoryFlushRef.current();
-    flushPendingNoteCommitRef.current();
+  /** Hands on what waits for the pause after a change, or for an interaction to end, and nothing else. */
+  const handOnWaitingShapes = useCallback(() => {
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
@@ -6871,6 +6874,17 @@ export function LayerlingEditor({
     }
     flushHeldProjectShapes();
   }, [emitProjectShapes, flushHeldProjectShapes]);
+  const handOnWaitingShapesRef = useRef(handOnWaitingShapes);
+  handOnWaitingShapesRef.current = handOnWaitingShapes;
+
+  const saveProjectShapesNow = useCallback(() => {
+    // A vase's value in use, or let go of a moment ago, counts: its body is built here.
+    finishVases(undefined, true);
+    flushLiveKeyRunRef.current();
+    interactionHistoryFlushRef.current();
+    flushPendingNoteCommitRef.current();
+    handOnWaitingShapes();
+  }, [handOnWaitingShapes]);
 
   useEffect(() => {
     if (!projectId || !onProjectShapesChange) return;
@@ -32104,6 +32118,13 @@ export function LayerlingEditor({
       // bis zu ihm - was danach kam, gehoert nicht zu diesem Stand.
       // Captured atomically after the async thumbnail encode so shapes, notes, and history[historyIndex] match.
       const view = historyViewStateRef.current;
+      // What this file holds counts as backed up (#3148): a change still on its way to the page would get a later time
+      // than the file, and the design would look changed since.
+      if (liveWholeDesign && !view && target !== "shared") {
+        flushPendingNoteCommitRef.current();
+        handOnWaitingShapesRef.current();
+      }
+      const packedAt = Math.max(Date.now(), contentRevisionRef.current?.() ?? 0);
       const shapesNow = shapesRef.current;
       const notesNow = notesRef.current;
       const assetsNow = projectAssetsRef.current;
@@ -32181,6 +32202,9 @@ export function LayerlingEditor({
       const bytes = packedDesign.bytes;
       if (!bytes) throw new Error(t("status.saveProjectFailed"));
       const trimmedNote = historyTrimmed ? t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total }) : "";
+      const countAsBackup = () => {
+        if (liveWholeDesign && !view && infoNow.projectId) rememberDesignBackups([infoNow.projectId], packedAt);
+      };
       /** A message about the save with the note on the history after it, as a sentence of its own. */
       const withTrimmedNote = (text: string) => (trimmedNote ? `${/[.!?。]$/.test(text) ? text : `${text}.`} ${trimmedNote}` : text);
       const saveSharedProject = parentCallbacksRef.current.onSaveSharedProject;
@@ -32205,6 +32229,7 @@ export function LayerlingEditor({
           writeFailed = true;
           throw new Error(t("status.saveFileFailed", { name: fileHandle.name }));
         }
+        countAsBackup();
         // With the file as it is now, so the next Save can tell when something else has changed it since.
         if (!partShapes && !savingHistoryView) rememberLylFile(projectId, fileHandle, await readLylFileStamp(fileHandle));
         // A different name typed into the file dialog may be on purpose (a version, a date), so
@@ -32243,6 +32268,7 @@ export function LayerlingEditor({
       } else {
         const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
         await downloadBlobFile(projectExportFileName(exportName, "lyl"), new Blob([buffer], { type: LYL_MEDIA_TYPE }));
+        countAsBackup();
         setNotice(
           withTrimmedNote(
             pickerFallback
@@ -32320,6 +32346,10 @@ export function LayerlingEditor({
   const backupFolderAskedRef = useRef(false);
   const onBackUpAllDesignsRef = useRef(onBackUpAllDesigns);
   onBackUpAllDesignsRef.current = onBackUpAllDesigns;
+  const contentRevisionRef = useRef(contentRevision);
+  contentRevisionRef.current = contentRevision;
+  const backupStateRef = useRef(backupState);
+  backupStateRef.current = backupState;
   const takeSnapshotRef = useRef<() => Promise<boolean>>(async () => false);
   takeSnapshotRef.current = async () => {
     const snapshotProjectId = projectInfoRef.current.projectId;
@@ -32404,7 +32434,8 @@ export function LayerlingEditor({
       const previous = snapshotSourceRef.current;
       if (previous && derefOrValue(previous.shapes) === source.shapes && derefOrValue(previous.notes) === source.notes && derefOrValue(previous.attachments) === source.attachments) return;
       if (projectInteractionActiveRef.current || lylExportingRef.current || historyViewStateRef.current) return;
-      const reminder = takeEditorBackupReminder();
+      const standing = backupStateRef.current?.();
+      const reminder = standing ? takeEditorBackupReminder(standing) : null;
       if (reminder) {
         const backUpAll = onBackUpAllDesignsRef.current;
         setNotice(

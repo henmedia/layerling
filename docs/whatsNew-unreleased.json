@@ -103,5 +103,20 @@
     "guide": {
       "section": "edgeTreatment"
     }
+  },
+  {
+    "title": {
+      "en": "Backup reminders count every backup",
+      "de": "Die Erinnerung zählt jede Sicherung",
+      "da": "Påmindelsen tæller hver sikkerhedskopi"
+    },
+    "body": {
+      "en": "Until now only a complete \"Back up all\" counted, so layerling could remind you although you had just backed up.\n\nNow \"Back up\" for chosen designs or a folder counts too, and so does a design saved as a .lyl file. Opening a design without changing it no longer makes its backup look old. The reminder names the designs that are in no backup yet.",
+      "de": "Bisher zählte nur ein vollständiges „Alle sichern“. Darum konnte layerling dich erinnern, obwohl du gerade erst gesichert hattest.\n\nJetzt zählt auch „Sichern“ für ausgewählte Entwürfe oder einen Ordner, ebenso ein Entwurf, den du als .lyl-Datei speicherst. Einen Entwurf nur zu öffnen lässt seine Sicherung nicht mehr alt aussehen. Die Erinnerung nennt die Entwürfe, die noch in keiner Sicherung sind.",
+      "da": "Hidtil talte kun en komplet „Sikkerhedskopiér alle“, så layerling kunne minde dig om det, selv om du lige havde sikkerhedskopieret.\n\nNu tæller „Sikkerhedskopiér“ for valgte designs eller en mappe også, og det gør et design gemt som en .lyl-fil også. At åbne et design uden at ændre det får ikke længere dets sikkerhedskopi til at se gammel ud. Påmindelsen nævner de designs, der endnu ikke er i en sikkerhedskopi."
+    },
+    "guide": {
+      "section": "yourBackup"
+    }
   }
 ]

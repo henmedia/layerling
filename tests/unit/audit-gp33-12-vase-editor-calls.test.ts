@@ -51,7 +51,7 @@ describe("Audit gp33-12: the editor has a vase still being built finished before
 
   it("a drag, saving and closing the design", () => {
     expect(between("const updateProjectInteractionActive = useCallback(", "projectInteractionActiveRef.current = true;")).toMatch(/settleVases\(\);\n\s*flushPendingInteractionHistory\(\);/);
-    expect(between("const saveProjectShapesNow = useCallback(", "flushHeldProjectShapes();")).toMatch(/^[^;]*finishVases\(undefined, true\);/);
+    expect(between("const saveProjectShapesNow = useCallback(", "handOnWaitingShapes();")).toMatch(/^[^;]*finishVases\(undefined, true\);/);
     expect(source).toMatch(/forgetVases\(\);\n\s*releaseIdleVaseWorker\(\);/);
   });
 
