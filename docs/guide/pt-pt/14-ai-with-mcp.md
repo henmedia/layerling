@@ -131,6 +131,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no local que oscilam para os lados ou dobram para cima e para baixo (Flexi joints) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, por cima ou plana, com o ajuste que escolheres e ímanes se quiseres (Lid) |
 | `layerling_make_mold` | faz um molde ou uma matriz a partir de um modelo mestre: um molde de duas partes para vazar (também em quatro partes, vazado pela junta, com furo para pavio), uma caixa de vazamento em silicone, um molde de pele em silicone com a sua concha, um molde de núcleo para um recipiente, duas caixas para vazar as metades de um molde, um molde de gesso em peças para enchimento com barbotina com caixas impressas para as vazar, um molde aberto, ou um cunho e matriz para chapa; responde com o que deves misturar (Mold & die) |
+| `layerling_bar_between_points` | cria uma barra entre dois pontos, um cilindro com um diâmetro e um comprimento que passa além de cada ponto (Barra ao longo de uma medição) |
 | `layerling_make_cable_channel` | abre um canal redondo para um cabo através de um corpo, de uma entrada até uma saída, encontrando o caminho por si próprio com curvas suaves (Cable channel) |
 | `layerling_loft_sketches` | une dois corpos de esboço numa transição de um contorno para o outro (Loft sketches) |
 | `layerling_separate_parts` | separa uma forma nas suas partes soltas, um corpo de esboço num corpo por contorno |

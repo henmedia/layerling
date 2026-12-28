@@ -231,6 +231,8 @@ async function callTool(name, args) {
       return bridgeCommand("make_lid", args, 120000);
     case "layerling_make_mold":
       return bridgeCommand("make_mold", args, 120000);
+    case "layerling_bar_between_points":
+      return bridgeCommand("bar_between_points", args);
     case "layerling_make_cable_channel":
       return bridgeCommand("make_cable_channel", args, 120000);
     case "layerling_loft_sketches":

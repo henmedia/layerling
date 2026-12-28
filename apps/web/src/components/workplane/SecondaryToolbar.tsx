@@ -20,7 +20,7 @@ import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { MyShapeTileButton } from "@/components/workplane/MyShapesSection";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { LIBRARY_TOOL_IDS, storeRecentShape } from "@/lib/shapeLibrarySections";
-import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, Baseline, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, FileText, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, Baseline, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, Cylinder, EyeOff, FilePlus2, FileText, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Presentation, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -1692,6 +1692,8 @@ export function SecondaryToolbar({
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
       // The view bar's buttons without a key of their own, so one taken out of the bar is still here (Antigravity round 39, point 29).
       ...VIEW_BAR_COMMANDS.map(({ id, label }) => plain(`view-bar-${id}`, t(label), t("shortcuts.group.view"), id !== "outlineSketch" || hasSelection, () => window.dispatchEvent(new CustomEvent(VIEW_BAR_COMMAND_EVENT, { detail: { id } })))),
+      // A button of the tape measure, found by what it makes (Discussion #3131).
+      plain("tape-bar", t("camera.tapeBar"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new CustomEvent(VIEW_BAR_COMMAND_EVENT, { detail: { id: "tapeBar" } })), { icon: Cylinder }),
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
       plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
         icon: ToolbarUngroupIcon,

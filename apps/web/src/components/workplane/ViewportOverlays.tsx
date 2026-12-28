@@ -1807,6 +1807,7 @@ export function TapeOverlay({
   startPointId,
   active,
   deleteMode,
+  barMode = false,
   quickDelete = false,
   moveMode,
   onPointPointerDown,
@@ -1821,6 +1822,8 @@ export function TapeOverlay({
   startPointId: string | null;
   active: boolean;
   deleteMode: boolean;
+  /** A click on a measurement makes a bar along it: its line and its label take the click, as while deleting. */
+  barMode?: boolean;
   quickDelete?: boolean;
   moveMode: boolean;
   onPointPointerDown: (event: ReactPointerEvent<SVGCircleElement>, pointId: string) => void;
@@ -1847,8 +1850,9 @@ export function TapeOverlay({
   const hoveredSegment = hovered?.onLabel ? overlay.segments.find((segment) => segment.id === hovered.segmentId && segment.id !== editingLengthId && segment.deltas) : undefined;
   const hoverClass = (segment: { id: string; occluded: boolean }) => `${segment.id === hoveredSegmentId ? "hovered" : ""} ${segment.occluded ? "occluded" : ""}`;
   const hoveredPoint = overlay.points.find((point) => point.id === hoveredPointId && !point.behind);
+  const picksSegment = deleteMode || barMode;
   return (
-    <div className={`tape-overlay ${active ? "active" : ""} ${deleteMode ? "delete-mode" : ""} ${quickDelete ? "quick-delete" : ""} ${moveMode ? "move-mode" : ""}`} aria-label={t("aria.tapeMeasurements")}>
+    <div className={`tape-overlay ${active ? "active" : ""} ${deleteMode ? "delete-mode" : ""} ${barMode ? "bar-mode" : ""} ${quickDelete ? "quick-delete" : ""} ${moveMode ? "move-mode" : ""}`} aria-label={t("aria.tapeMeasurements")}>
       <svg className="tape-guides" width="100%" height="100%" aria-hidden="true">
         {overlay.segments.map((segment) => (
           <g key={segment.id} className={`tape-segment-group ${hoverClass(segment)}`}>
@@ -1909,10 +1913,10 @@ export function TapeOverlay({
           </>
         );
         // What pointing at the label says: the body a typed length moves, or why it cannot be typed (Discussion #610).
-        const hint = onEditLength && !deleteMode ? segment.lengthHint : "";
+        const hint = onEditLength && !picksSegment ? segment.lengthHint : "";
         // A button, so the keyboard reaches it too: Enter or Space opens the field. Its name is the distance with its
         // unit, the hint its description.
-        return segment.editable && onEditLength && !deleteMode ? (
+        return segment.editable && onEditLength && !picksSegment ? (
           <button
             key={`${segment.id}-label`}
             type="button"
@@ -1935,14 +1939,14 @@ export function TapeOverlay({
           </button>
         ) : (
           // A label that cannot be typed says why when it is pointed at, so it catches the pointer like one with a tip.
-          // While deleting, the label takes the click as its line does: on a hole the line is the rim, small and often
+          // While deleting or making bars, the label takes the click as its line does: on a hole the line is the rim, small and often
           // hidden in the hole, and the number is what one clicks (#1613).
           <span
             key={`${segment.id}-label`}
-            className={`tape-label ${hoverClass(segment)} ${segment.deltas ? "has-deltas" : ""} ${hint ? "has-hint" : ""} ${deleteMode || quickDelete ? "deletable" : ""}`}
+            className={`tape-label ${hoverClass(segment)} ${segment.deltas ? "has-deltas" : ""} ${hint ? "has-hint" : ""} ${deleteMode || quickDelete ? "deletable" : ""} ${barMode ? "bar-pick" : ""}`}
             style={{ left: segment.labelX, top: segment.labelY }}
             title={hint || undefined}
-            onPointerDown={deleteMode || quickDelete ? (event) => onSegmentPointerDown(event, segment.id) : undefined}
+            onPointerDown={picksSegment || quickDelete ? (event) => onSegmentPointerDown(event, segment.id) : undefined}
             {...hoverSegment(segment.id, true)}
           >
             {content}
@@ -1969,7 +1973,7 @@ export function TapeOverlay({
           </TapeTip>
         );
       })() : null}
-      {onMarkMiddle && !deleteMode && !quickDelete ? overlay.segments.map((segment) => (
+      {onMarkMiddle && !picksSegment && !quickDelete ? overlay.segments.map((segment) => (
         <button
           key={`${segment.id}-mark`}
           type="button"

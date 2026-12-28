@@ -132,6 +132,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "view-bar-workplaneVisible": ["hide face workplane", "show face workplane", "workplane", "arbeitsebene ausblenden", "arbeitsebene einblenden", "arbeitsebene"],
   "view-bar-section": ["section", "section view", "cross section", "slice", "cutaway", "inside", "schnitt", "schnittansicht", "querschnitt", "aufschneiden", "innen"],
   "view-bar-tape": ["tape", "tape measure", "measure", "distance", "massband", "maßband", "messen", "abstand", "entfernung"],
+  "tape-bar": ["strut", "rod", "bar", "truss", "tie rod", "brace", "beam", "between two points", "strebe", "stange", "stab", "fachwerk", "zugstange", "zwischen zwei punkten"],
   "view-bar-cornerRuler": ["framing square", "corner ruler", "square", "ruler", "measure", "anschlagwinkel", "winkel", "lineal", "messen"],
   "view-bar-protractor": ["protractor", "angle", "degrees", "measure", "winkelmesser", "winkel", "grad", "messen"],
   // Sketch primitive shapes in sketch mode.

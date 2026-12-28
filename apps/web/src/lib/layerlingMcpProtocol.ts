@@ -220,6 +220,7 @@ export type LayerlingMcpCommandName =
   | "make_lid"
   | "make_mold"
   | "make_cable_channel"
+  | "bar_between_points"
   | "loft_sketches"
   | "boolean_cut"
   | "separate_parts"
