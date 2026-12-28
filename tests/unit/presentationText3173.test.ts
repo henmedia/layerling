@@ -2,6 +2,7 @@
 import { act, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { belowButtons } from "@/components/workplane/PresentationTextTool";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { DEFAULT_WORKSPACE_SETTINGS } from "@/lib/workplaneSettings";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -181,6 +182,16 @@ describe("how it is set", () => {
     expect([...picture.data.slice(16, 20)]).toEqual([255, 0, 0, 100]);
     expect([...picture.data.slice(20, 24)]).toEqual([150, 150, 150, 100]);
     expect([...picture.data.slice(0, 12)]).toEqual(new Array(12).fill(100));
+  });
+});
+
+describe("the text on the screen", () => {
+  it("stands below the buttons where they are above it, and nowhere else", () => {
+    const rows = [{ left: 65, right: 365, bottom: 42 }, { left: 80, right: 365, bottom: 80 }];
+    expect(belowButtons({ x: 14, y: 14, width: 200 }, rows)).toBe(90);
+    expect(belowButtons({ x: 14, y: 14, width: 40 }, rows)).toBe(14);
+    expect(belowButtons({ x: 14, y: 300, width: 200 }, rows)).toBe(300);
+    expect(belowButtons({ x: 14, y: 14, width: 200 }, [])).toBe(14);
   });
 });
 

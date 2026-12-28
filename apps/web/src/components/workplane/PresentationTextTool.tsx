@@ -25,8 +25,15 @@ const CORNERS = [
   { corner: "bottomRight", label: "workspace.viewCubePositionBottomRight", Icon: ArrowDownRight },
 ] as const;
 
-/** Where the row of buttons at the top right ends, in pixels. */
-const BELOW_BUTTONS = 52;
+/**
+ * How far down the text has to stand on the screen so that it is not under the presentation's buttons, which are there
+ * while the mouse moves; in a narrow window they take two rows and all of its width. The film has none.
+ */
+export function belowButtons({ x, y, width }: { x: number; y: number; width: number }, buttons: Iterable<Pick<DOMRect, "left" | "right" | "bottom">>) {
+  let top = y;
+  for (const { left, right, bottom } of buttons) if (left < x + width && right > x) top = Math.max(top, bottom + 10);
+  return top;
+}
 
 function usePresentationText(projectId: string | null) {
   return useSyncExternalStore(subscribeToPresentationText, useCallback(() => readPresentationText(projectId), [projectId]), () => DEFAULT_PRESENTATION_TEXT);
@@ -128,11 +135,19 @@ export function PresentationTextBox({ projectId }: { projectId: string | null })
   const shown = usePresentationText(projectId);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [, setSize] = useState("");
+  const [, setBar] = useState(0);
   useLayoutEffect(() => {
     // The full screen comes a moment after the presentation, and a zoomed page has finer pixels.
     const resized = () => setSize(`${window.innerWidth} ${window.innerHeight} ${window.devicePixelRatio}`);
     window.addEventListener("resize", resized);
-    return () => window.removeEventListener("resize", resized);
+    // The buttons break into rows anew when one of them says something longer.
+    const bar = document.querySelector(".view-mode-exit");
+    const watch = bar && typeof ResizeObserver !== "undefined" ? new ResizeObserver(([{ contentRect }]) => setBar(contentRect.height)) : null;
+    if (bar) watch?.observe(bar);
+    return () => {
+      window.removeEventListener("resize", resized);
+      watch?.disconnect();
+    };
   }, []);
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -147,8 +162,8 @@ export function PresentationTextBox({ projectId }: { projectId: string | null })
     canvas.style.width = `${layout.width}px`;
     canvas.style.height = `${layout.height}px`;
     canvas.style.left = `${layout.x}px`;
-    // Not under the buttons, which are there while the mouse moves; the film has none.
-    canvas.style.top = `${shown.corner === "topRight" ? Math.max(layout.y, BELOW_BUTTONS) : layout.y}px`;
+    const buttons = shown.corner.startsWith("top") ? document.querySelectorAll(".view-mode-exit > button, .view-mode-exit > div > button") : [];
+    canvas.style.top = `${belowButtons(layout, Array.from(buttons, (button) => button.getBoundingClientRect()))}px`;
     context.scale(ratio, ratio);
     drawPresentationText(context, layout, shown);
   });
