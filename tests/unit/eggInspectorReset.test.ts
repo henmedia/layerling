@@ -50,6 +50,18 @@ describe("the joint of an egg in the panel", () => {
     expect(render({ eggParts: "slip" }).label("Ridge overlap")).toBeNull();
   });
 
+  it("says how long the pin of a hinged egg is, and has no row for its fixed neck", () => {
+    const { label } = render({ eggParts: "hinge" });
+    const hints = [...host!.querySelectorAll(".property-hint")].map((entry) => entry.textContent);
+    expect(hints).toContain("Close the egg and push a piece of 1.75 mm filament, 20.25 mm long, through the hinge as its pin.");
+    expect(label("Ridge overlap")).not.toBeNull();
+    expect(label("Neck")).toBeNull();
+    act(() => root!.unmount());
+    host!.remove();
+    render({ eggParts: "click" });
+    expect(host!.textContent).not.toContain("filament");
+  });
+
   it("takes the ridge of an older egg back to a new one's, and a slipped egg's clearance to its own start", () => {
     const old = render({ eggParts: "click" }, { eggBead: undefined });
     act(() => old.arrow("Ridge overlap")!.click());

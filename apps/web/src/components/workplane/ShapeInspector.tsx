@@ -1305,6 +1305,8 @@ type SelectPropertyConfig = {
   hint?: string;
   /** The hint says something is wrong or left out, so it is shown without the i being pressed (Discussion #2509). */
   showHint?: boolean;
+  /** A line always shown under the field: what the choice needs besides, such as the pin of a hinged egg (Discussion #3161). */
+  note?: string;
   /** Optional warning shown directly under the select (e.g. Grade 2 translator load failure). */
   warning?: string;
   /** The words a font picker draws every font with: set, the entries are fonts and the field is a picker, not a plain select. */
@@ -18325,7 +18327,7 @@ function TextProperty({ label, value, hint, showHint, warning, multiline, rows =
   ) : row;
 }
 
-function SelectProperty({ label, value, options, wide, hint, showHint, warning, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
+function SelectProperty({ label, value, options, wide, hint, showHint, note, warning, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
   // As for a number: a click on the label goes to the list and does not press the reset arrow.
   const selectId = useId();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -18362,10 +18364,11 @@ function SelectProperty({ label, value, options, wide, hint, showHint, warning, 
       {hint ? <small className="select-property-hint" hidden={!infoOpen && !showHint}>{hint}</small> : null}
     </label>
   );
-  return warning ? (
+  return warning || note ? (
     <>
       {row}
-      <p className="property-hint property-warning" role="status">{warning}</p>
+      {warning ? <p className="property-hint property-warning" role="status">{warning}</p> : null}
+      {note ? <p className="property-hint">{note}</p> : null}
     </>
   ) : row;
 }
