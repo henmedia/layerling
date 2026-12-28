@@ -13313,8 +13313,9 @@ export function LayerlingEditor({
       : null;
     const limitMs = throughChannel?.then((ready) => (ready && shrink && edges === "round" ? CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS
       : ready || (sideways && isCutCableTag(source)) ? CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS : undefined));
-    // A square picture frame with a curved profile holds the kernel up at its mitred corners for minutes, for nothing.
-    const frameStops = source.kind === "pictureFrame" && pictureFrameStopsOffset(source.pictureFrame, sideways);
+    // A square picture frame with a curved profile holds the kernel up at its mitred corners for minutes, for nothing. Sides
+    // only has no other way behind it, so there the kernel keeps its time.
+    const frameStops = !sideways && source.kind === "pictureFrame" && pictureFrameStopsOffset(source.pictureFrame);
     const frameLimitMs = frameStops ? Promise.resolve(CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS) : undefined;
     try {
       return finished(await shellShape(source, distance, "none", edges, target, { shrink, sideways, limitMs: limitMs ?? frameLimitMs }), false);

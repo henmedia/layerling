@@ -120,9 +120,9 @@ describe("a fill and its bar", () => {
     const [, left] = withPartsFollowing([own, treated], [{ ...own, profileBarType: "i" } as WorkplaneShape, treated]);
     expect(left).toMatchObject({ id: treated.id, width: treated.width, depth: treated.depth, height: treated.height });
     expect(left.profileBarFill!.of).toBeUndefined();
-    // Only the fill's own step (worked on, moved) leaves the link as it is.
+    // Only the fill's own step (worked on again) leaves the link as it is.
     const plain = { ...own, profileBarType: "i" } as WorkplaneShape;
-    expect(withPartsFollowing([plain, treated], [plain, { ...treated, x: 3 }])).toHaveLength(2);
+    expect(withPartsFollowing([plain, treated], [plain, { ...treated, edgeTreatments: [{}, {}] as unknown as WorkplaneShape["edgeTreatments"] }])[1].profileBarFill!.of).toBe(treated.profileBarFill!.of);
   });
 
   it("goes with a bar turned into another profile, unless it is locked", () => {

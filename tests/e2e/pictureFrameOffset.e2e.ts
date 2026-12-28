@@ -59,11 +59,10 @@ describe("offsetting a picture frame", () => {
   }, 120_000);
 
   it("leaves the frames the kernel can do to it, and only gives up early on the others", () => {
-    for (const profile of ["cove", "ogee", "channel", "astragal"] as const) expect(pictureFrameStopsOffset({ profile }, false), profile).toBe(true);
-    for (const profile of ["flat", "bevel", "rising", "steps", "bead"] as const) expect(pictureFrameStopsOffset({ profile }, false), profile).toBe(false);
-    expect(pictureFrameStopsOffset({}, true)).toBe(true);
-    expect(pictureFrameStopsOffset({ profile: "astragal" }, true)).toBe(false);
-    for (const outline of ["rounded", "arch", "oval"] as const) expect(pictureFrameStopsOffset({ outline }, false), outline).toBe(false);
+    for (const profile of ["ogee", "channel", "astragal"] as const) expect(pictureFrameStopsOffset({ profile }), profile).toBe(true);
+    for (const profile of ["flat", "bevel", "rising", "steps", "bead", "cove"] as const) expect(pictureFrameStopsOffset({ profile }), profile).toBe(false);
+    expect(pictureFrameStopsOffset({})).toBe(true);
+    for (const outline of ["rounded", "arch", "oval"] as const) expect(pictureFrameStopsOffset({ outline }), outline).toBe(false);
     for (const profile of ["flat", "steps"] as const) {
       const mark = cad.checkpoint();
       try {
@@ -77,6 +76,8 @@ describe("offsetting a picture frame", () => {
   it("says a frame that ran out of its short time is refused, so the mesh way takes over", () => {
     const editor = readFileSync(join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     expect(editor).toContain("limitMs: limitMs ?? frameLimitMs");
+    // Sides only has no mesh way: what the kernel does slowly would be refused.
+    expect(editor).toContain('const frameStops = !sideways && source.kind === "pictureFrame"');
     expect(editor).toContain('if (frameStops && error instanceof Error && error.message.includes("Timed out waiting for the CAD worker")) error.message = "This body cannot be grown');
   });
 });

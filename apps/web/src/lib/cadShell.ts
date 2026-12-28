@@ -1799,6 +1799,8 @@ function lowestOf(cad: OcctKernel, solid: ShapeHandle) {
 /**
  * Whether two flat faces of a body lie on each other, looking opposite ways: a slot the clearance closed exactly. The kernel
  * calls such a body valid, but it is none a wall can be built round, and its thick solid never comes to an end there.
+ * Only that one case: a slot closed but for a hair, or too narrow for clearance and wall, may still run into the time limit
+ * (keeping the thick solid away from the room altogether lost bodies it does build, and did not end those).
  */
 function wallsMeetWithin(cad: OcctKernel, solid: ShapeHandle) {
   const faces = cad.getSubShapes(solid, "face");
