@@ -189,7 +189,7 @@ export function gemstoneLayout(spec: GemstoneSpec): GemstoneLayout {
 /** Proportional height scaling carries the girdle thickness (in mm) along. */
 export function gemstoneScaledPatch(shape: Pick<WorkplaneShape, "gemGirdle">, scaleY: number): Pick<WorkplaneShape, "gemGirdle"> {
   const base = normalizeGemGirdle(shape.gemGirdle);
-  return { gemGirdle: Math.max(MIN_GEM_GIRDLE, roundHundredth(base * scaleY)) };
+  return { gemGirdle: Math.max(MIN_GEM_GIRDLE, base * scaleY) };
 }
 
 export function gemstoneIsStretched(

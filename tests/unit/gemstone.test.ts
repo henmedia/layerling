@@ -22,6 +22,9 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { stepSourceForShape } from "@/lib/stepExport";
+import { groupedShape, groupOpensAsDrawn } from "@/lib/editorBooleans";
+import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { mcpGemstonePatch } from "@/lib/mcpShapeSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function keyOf(p: GemPoint): string {
@@ -259,5 +262,30 @@ describe("gemstone shape", () => {
       .filter((face) => face.level).sort((a, b) => a.low - b.low).map((face) => (Math.atan2(face.high - face.low, face.far - face.near) * 180) / Math.PI);
     expect(steps).toHaveLength(4);
     for (let i = 1; i < steps.length; i += 1) expect(steps[i - 1] - steps[i]).toBeGreaterThan(10);
+  });
+
+  const stone = (extra: Partial<WorkplaneShape> = {}) => ({ ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "gemstone")!, undefined, {}), id: "gem", ...extra }) as WorkplaneShape;
+
+  it("still opens out of a group resized by any share", () => {
+    const box = { id: "box", name: "Box", kind: "box", x: 12, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 4, rotation: 0, color: "#888888" } as WorkplaneShape;
+    const group = groupedShape([stone(), box])!;
+    for (const share of [1.11, 1.33, 1.37, 2]) {
+      const larger = { ...group, width: group.width! * share, depth: group.depth! * share, height: group.height * share, size: group.size * share };
+      expect(groupOpensAsDrawn(larger), String(share)).toBe(true);
+    }
+  });
+
+  it("tells an AI only what the cut has, as built", () => {
+    const told = (extra: Partial<WorkplaneShape>) => mcpShapeSummary(stone(extra)).settings as Record<string, unknown>;
+    expect(Object.keys(told({ gemCut: "cabochon" })).filter((key) => key.startsWith("gem")).sort()).toEqual(["gemCut", "gemGirdle"]);
+    expect(told({})).not.toHaveProperty("gemCrown");
+    expect(told({ gemFlatBack: false })).toMatchObject({ gemCrown: 0.3, gemTable: 0.57, gemFlatBack: false });
+    expect(told({ height: 1, gemGirdle: 1 }).gemGirdle).toBe(0.5);
+  });
+
+  it("takes a width asked for with another cut into its length", () => {
+    expect(mcpGemstonePatch(stone(), { gemCut: "emerald", width: 20 })).toMatchObject({ depth: 28 });
+    expect(mcpGemstonePatch(stone(), { gemCut: "emerald" })).toMatchObject({ depth: 14 });
+    expect(mcpGemstonePatch(stone(), { gemCut: "emerald", width: 20, depth: 15 }).depth ?? 15).toBe(15);
   });
 });

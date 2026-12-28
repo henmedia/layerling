@@ -1151,7 +1151,8 @@ export function mcpGemstonePatch(target: WorkplaneShape, patch: Partial<Workplan
     result.gemCut = nextCut;
     if (patch.depth === undefined) {
       const currentWidth = patch.width ?? target.width ?? target.size;
-      const currentDepth = target.depth ?? target.size;
+      // A new width in the same call takes the length along, or the new cut would come out squashed.
+      const currentDepth = (target.depth ?? target.size) * (currentWidth / (target.width ?? target.size));
       const sized = gemstoneSizeForCut(target.gemCut, nextCut, currentWidth, currentDepth);
       result.depth = sized.depth;
     }

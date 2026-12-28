@@ -6,6 +6,7 @@ import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, norma
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
+import { gemstoneLayout } from "@/lib/gemstone";
 import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { eggSides, isParametricEgg } from "@/lib/eggPlan";
@@ -182,6 +183,16 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       delete settings.profileBarDouble;
     }
     if (type && !PROFILE_BAR_SLOT_TYPES.has(type)) delete settings.profileBarSlot;
+  }
+  // And a gemstone: its rim as built, and only what its cut has.
+  if (shape.kind === "gemstone" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    const gem = gemstoneLayout({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) });
+    settings.gemGirdle = gem.girdle;
+    if (gem.flatBack) delete settings.gemCrown;
+    if (gem.cut === "cabochon") {
+      delete settings.gemTable;
+      delete settings.gemFlatBack;
+    }
   }
   // Durchmesser und Steigung sagen einer KI nicht, dass hier ein G1/2 steht;
   // der Name aus dem Groessenmenue sagt es, und er laesst sich zuruecksenden.
