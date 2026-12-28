@@ -447,7 +447,7 @@ PETG로 출력하세요. PLA에서는 분해할 때 링크의 판이 부러집�
 
 ![네 가지 그립: 별형, 날개형, 포인터형, 홈형.](shot:turning-knob)
 
-노브는 그립이 빌드 플레이트에 닿도록 서고 둥근 칼라가 위쪽 공작물 방향을 향하므로 서포트 없이 출력됩니다. {{ui:prop.turningKnobCenter}}에서 중앙부를 고릅니다: {{ui:turningKnob.center.hex}}(M3~M20 또는 사용자 지정 육각 포켓 + 관통 구멍; {{ui:turningKnob.pocketSide.grip}} 방향에서는 포켓 천장이 출력 시 작은 브리지가 됨), {{ui:turningKnob.center.insert}}(칼라 쪽 열삽입 인서트 구멍, 인서트보다 1 mm 깊음), {{ui:turningKnob.center.shaft}}(원형·D·이중 D·스플라인 축), {{ui:turningKnob.center.round}} 또는 {{ui:turningKnob.center.none}}. 출력 나사산이 있는 노브는 {{ui:shape.thread}} 모양을 사용하세요.
+노브는 그립이 빌드 플레이트에 닿도록 서고 둥근 칼라가 위쪽 공작물 방향을 향하므로 서포트 없이 출력됩니다. {{ui:prop.turningKnobCenter}}에서 중앙부를 고릅니다: {{ui:turningKnob.center.hex}}(M3~M20 또는 사용자 지정 육각 포켓 + 관통 구멍; {{ui:turningKnob.pocketSide.grip}} 방향에서는 포켓 천장이 출력 시 작은 브리지가 됨), {{ui:turningKnob.center.insert}}(칼라 쪽 열삽입 인서트 구멍, 인서트보다 1 mm 깊음), {{ui:turningKnob.center.shaft}}(원형·D·이중 D·스플라인 축), {{ui:turningKnob.center.round}} 또는 {{ui:turningKnob.center.none}}. 출력 나사산이 있는 노브는 {{ui:shape.thread}} 모양을 사용하세요. {{ui:prop.turningKnobPocketSide}}에서 포켓이 열리는 쪽을 정합니다(공작물에 닿는 너트에는 {{ui:turningKnob.pocketSide.collar}}). {{ui:prop.turningKnobPocketRoom}}로 끼워맞춤을 조절하고, {{ui:turningKnob.custom}}에서는 원하는 치수를 입력합니다. 축의 경우 {{ui:prop.turningKnobHoleDepth}}가 0이면 관통하고, 더 큰 값이면 칼라 쪽에 열립니다.
 
 ## 도브테일
 

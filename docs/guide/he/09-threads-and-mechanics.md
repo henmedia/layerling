@@ -447,7 +447,7 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 ![ארבע צורות האחיזה זו לצד זו: כוכב, כנף, מצביע ומחורץ.](shot:turning-knob)
 
-הכפתור עומד על האחיזה על משטח ההדפסה והצווארון העגול למעלה כלפי החלק, כך שהוא מודפס ללא תמיכות. תחת {{ui:prop.turningKnobCenter}} בוחרים את המרכז: {{ui:turningKnob.center.hex}} (כיס משושה M3–M20 או מותאם אישית וחור מעבר; בצד {{ui:turningKnob.pocketSide.grip}} תקרת הכיס היא גשר קטן בהדפסה), {{ui:turningKnob.center.insert}} (חור בצד הצווארון, עמוק ב-1 מ"מ מהתותב), {{ui:turningKnob.center.shaft}} (ציר עגול, D, כפול D או משונן), {{ui:turningKnob.center.round}} או {{ui:turningKnob.center.none}}. לכפתור עם הברגה מודפסת השתמש בצורה {{ui:shape.thread}}.
+הכפתור עומד על האחיזה על משטח ההדפסה והצווארון העגול למעלה כלפי החלק, כך שהוא מודפס ללא תמיכות. תחת {{ui:prop.turningKnobCenter}} בוחרים את המרכז: {{ui:turningKnob.center.hex}} (כיס משושה M3–M20 או מותאם אישית וחור מעבר; בצד {{ui:turningKnob.pocketSide.grip}} תקרת הכיס היא גשר קטן בהדפסה), {{ui:turningKnob.center.insert}} (חור בצד הצווארון, עמוק ב-1 מ"מ מהתותב), {{ui:turningKnob.center.shaft}} (ציר עגול, D, כפול D או משונן), {{ui:turningKnob.center.round}} או {{ui:turningKnob.center.none}}. לכפתור עם הברגה מודפסת השתמש בצורה {{ui:shape.thread}}. {{ui:prop.turningKnobPocketSide}} קובע לאיזה צד נפתח השקע ({{ui:turningKnob.pocketSide.collar}} לאום שנשען על חלק העבודה), {{ui:prop.turningKnobPocketRoom}} מכוונן את ההתאמה, ו-{{ui:turningKnob.custom}} מקבל מידות משלך. בציר, {{ui:prop.turningKnobHoleDepth}} 0 עובר לכל האורך; ערך גדול יותר נפתח בצד הטבעת.
 
 ## זנב יונה
 

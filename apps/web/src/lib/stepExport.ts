@@ -31,7 +31,7 @@ import { hingeWorldParts } from "@/lib/hingeParts";
 import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
-import { groupIsResized, localGroupBounds, meshForShape, type MeshData } from "@/lib/editorMeshCore";
+import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";

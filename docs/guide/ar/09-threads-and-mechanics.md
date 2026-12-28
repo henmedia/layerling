@@ -447,7 +447,7 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 ![المقابض الأربعة جنباً إلى جنب: نجمي، مجنج، مؤشر ومخدد.](shot:turning-knob)
 
-يقف المقبض على لوح الطباعة بينما يكون الطوق الدائري في الأعلى باتجاه قطعة العمل، فيُطبع بدون دعامات. تحت {{ui:prop.turningKnobCenter}} تختار المركز: {{ui:turningKnob.center.hex}} (تجويف سداسي M3–M20 أو مخصص مع ثقب نافذ؛ عند اختيار {{ui:turningKnob.pocketSide.grip}} يكون سقف التجويف جسراً صغيراً أثناء الطباعة)، أو {{ui:turningKnob.center.insert}} (ثقب من جهة الطوق أعمق بـ 1 مم من الحشوة)، أو {{ui:turningKnob.center.shaft}} (عمود دائري أو D أو مزدوج D أو مسنن)، أو {{ui:turningKnob.center.round}} أو {{ui:turningKnob.center.none}}. للمقبض ذي السن اللولبي المطبوع استخدم الشكل {{ui:shape.thread}}.
+يقف المقبض على لوح الطباعة بينما يكون الطوق الدائري في الأعلى باتجاه قطعة العمل، فيُطبع بدون دعامات. تحت {{ui:prop.turningKnobCenter}} تختار المركز: {{ui:turningKnob.center.hex}} (تجويف سداسي M3–M20 أو مخصص مع ثقب نافذ؛ عند اختيار {{ui:turningKnob.pocketSide.grip}} يكون سقف التجويف جسراً صغيراً أثناء الطباعة)، أو {{ui:turningKnob.center.insert}} (ثقب من جهة الطوق أعمق بـ 1 مم من الحشوة)، أو {{ui:turningKnob.center.shaft}} (عمود دائري أو D أو مزدوج D أو مسنن)، أو {{ui:turningKnob.center.round}} أو {{ui:turningKnob.center.none}}. للمقبض ذي السن اللولبي المطبوع استخدم الشكل {{ui:shape.thread}}. يحدد {{ui:prop.turningKnobPocketSide}} جهة فتحة الجيب ({{ui:turningKnob.pocketSide.collar}} لصامولة تستند إلى قطعة العمل)، ويضبط {{ui:prop.turningKnobPocketRoom}} دقة الملاءمة، ويأخذ {{ui:turningKnob.custom}} قياساتك الخاصة. مع العمود، تعني القيمة 0 في {{ui:prop.turningKnobHoleDepth}} ثقباً نافذاً؛ والقيمة الأكبر تفتحه من جهة الطوق.
 
 ## ذيل الحمامة
 

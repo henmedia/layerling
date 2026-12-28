@@ -6,10 +6,6 @@ import { MIN_KNURL_PITCH, maxRoundKnurlDepth, roundKnurlWave } from "@/lib/knurl
 import { nutPocketMeasures } from "@/lib/nutPocketSizes";
 import { metricClearanceHoleDiameter, type MetricScrewHoleSize } from "@/lib/screwHoleSizes";
 import {
-  DEFAULT_BORE_TEETH,
-  MAX_BORE_CLEARANCE,
-  MAX_BORE_TEETH,
-  MIN_BORE_TEETH,
   normalizeBoreClearance,
   normalizeBoreFlat,
   normalizeBoreRotation,

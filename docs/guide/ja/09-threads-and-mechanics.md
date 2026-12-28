@@ -447,7 +447,7 @@ PETG で印刷してください。PLA ではリンクのプレートが分解�
 
 ![4種類のグリップ：スター型、ウイング型、ポインター型、フルート型。](shot:turning-knob)
 
-ノブはグリップ面を下にしてビルドプレートに立ち、上側の丸いカラーがワーク側を向くため、サポートなしで印刷できます。{{ui:prop.turningKnobCenter}} で中央部を選びます：{{ui:turningKnob.center.hex}}（M3〜M20またはカスタムの六角ポケット＋貫通穴。{{ui:turningKnob.pocketSide.grip}} 側ではポケットの天井が印刷時に小さなブリッジになります）、{{ui:turningKnob.center.insert}}（カラー側の熱圧入インサート用穴、インサートより1 mm深め）、{{ui:turningKnob.center.shaft}}（丸・D・両D・スプライン軸）、{{ui:turningKnob.center.round}}、{{ui:turningKnob.center.none}}。印刷ねじ付きノブには {{ui:shape.thread}} を使います。
+ノブはグリップ面を下にしてビルドプレートに立ち、上側の丸いカラーがワーク側を向くため、サポートなしで印刷できます。{{ui:prop.turningKnobCenter}} で中央部を選びます：{{ui:turningKnob.center.hex}}（M3〜M20またはカスタムの六角ポケット＋貫通穴。{{ui:turningKnob.pocketSide.grip}} 側ではポケットの天井が印刷時に小さなブリッジになります）、{{ui:turningKnob.center.insert}}（カラー側の熱圧入インサート用穴、インサートより1 mm深め）、{{ui:turningKnob.center.shaft}}（丸・D・両D・スプライン軸）、{{ui:turningKnob.center.round}}、{{ui:turningKnob.center.none}}。印刷ねじ付きノブには {{ui:shape.thread}} を使います。{{ui:prop.turningKnobPocketSide}}でポケットが開く側を選びます（ナットをワークに当てる場合は{{ui:turningKnob.pocketSide.collar}}）。{{ui:prop.turningKnobPocketRoom}}ではめあいを調整し、{{ui:turningKnob.custom}}では自分の寸法を指定できます。軸の場合、{{ui:prop.turningKnobHoleDepth}}が0なら貫通し、大きい値ではカラー側に開きます。
 
 ## アリ溝
 

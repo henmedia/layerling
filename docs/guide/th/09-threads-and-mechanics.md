@@ -447,7 +447,7 @@ summary: สกรู น็อต และรูต๊าปเกลียว
 
 ![ด้ามจับทั้งสี่แบบเรียงกัน: ทรงดาว ทรงปีก ทรงเข็มชี้ และร่องกลม](shot:turning-knob)
 
-ลูกบิดวางด้านด้ามจับบนแผ่นพิมพ์และมีปลอกกลมด้านบนหันเข้าหาชิ้นงาน จึงพิมพ์ได้โดยไม่ต้องใช้ซัพพอร์ต ที่ {{ui:prop.turningKnobCenter}} เลือกแกนกลางได้ดังนี้ {{ui:turningKnob.center.hex}} (ช่องหกเหลี่ยม M3–M20 หรือกำหนดเองพร้อมรูทะลุ เมื่อเปิดด้าน {{ui:turningKnob.pocketSide.grip}} เพดานช่องจะเป็นสะพานสั้นตอนพิมพ์) {{ui:turningKnob.center.insert}} (รูฝั่งปลอกลึกกว่าปลอกเกลียว 1 มม.) {{ui:turningKnob.center.shaft}} (เพลากลม ทรง D ทรง D คู่ หรือฟันเฟือง) {{ui:turningKnob.center.round}} หรือ {{ui:turningKnob.center.none}} หากต้องการเกลียวพิมพ์ให้ใช้รูปทรง {{ui:shape.thread}}
+ลูกบิดวางด้านด้ามจับบนแผ่นพิมพ์และมีปลอกกลมด้านบนหันเข้าหาชิ้นงาน จึงพิมพ์ได้โดยไม่ต้องใช้ซัพพอร์ต ที่ {{ui:prop.turningKnobCenter}} เลือกแกนกลางได้ดังนี้ {{ui:turningKnob.center.hex}} (ช่องหกเหลี่ยม M3–M20 หรือกำหนดเองพร้อมรูทะลุ เมื่อเปิดด้าน {{ui:turningKnob.pocketSide.grip}} เพดานช่องจะเป็นสะพานสั้นตอนพิมพ์) {{ui:turningKnob.center.insert}} (รูฝั่งปลอกลึกกว่าปลอกเกลียว 1 มม.) {{ui:turningKnob.center.shaft}} (เพลากลม ทรง D ทรง D คู่ หรือฟันเฟือง) {{ui:turningKnob.center.round}} หรือ {{ui:turningKnob.center.none}} หากต้องการเกลียวพิมพ์ให้ใช้รูปทรง {{ui:shape.thread}} {{ui:prop.turningKnobPocketSide}} กำหนดว่าช่องจะเปิดด้านใด ({{ui:turningKnob.pocketSide.collar}} สำหรับน็อตที่แนบกับชิ้นงาน) {{ui:prop.turningKnobPocketRoom}} ปรับความพอดี และ {{ui:turningKnob.custom}} ใช้ขนาดของคุณเอง สำหรับเพลา {{ui:prop.turningKnobHoleDepth}} 0 คือเจาะทะลุ ค่าที่มากกว่าจะเปิดทางด้านปลอก
 
 ## เดือยหางเหยี่ยว
 

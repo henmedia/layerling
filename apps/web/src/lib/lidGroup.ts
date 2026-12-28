@@ -258,7 +258,6 @@ export function lidGroupBodyResized(group: WorkplaneShape, isBox: (child: Workpl
   const children = group.groupedShapes ?? [];
   const at = children.findIndex(isBox);
   if (at < 0 || group.hole) return null;
-  const child = children[at];
   const named = (shape: WorkplaneShape): WorkplaneShape => carryShapePivot(group, carryPreservedShapeMetadata(group, {
     ...shape,
     id: group.id,

@@ -22,7 +22,7 @@ import { closedMeshSolid } from "@/lib/editorBooleans";
 import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { isKeepShapeZone } from "@/lib/keepShapeZone";
 import { loadedManifoldRuntime, manifoldBrokeOn, manifoldRevision, noteManifoldFault } from "@/lib/manifoldHandle";
-import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
+import { canPaintShape, DEFAULT_PAINT_TOOL, PAINT_MAX_OUTLINE_POINTS, PAINT_MAX_STROKES } from "@/lib/paint";
 import { appendPaintStrokeOnMesh, paintBodyMatrix, paintedBodyMesh, paintLassoStroke, rememberPaintedBodyMesh, type PaintLassoView, type PaintedMesh } from "@/lib/paintMesh";
 import { fieldRings, shrinkRaster, softened, type RasterPixels } from "@/lib/rasterTrace";
 import { isNonSolidShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
