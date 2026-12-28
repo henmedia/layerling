@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Group: upright edges of flush bodies stay in one piece (Issue #3147, uninteressant2026):** A plate and a hollowed frame of the same size, aligned and grouped, showed each upright corner as two edges in **Fillet** and **Chamfer**, one per body, and taking all of them together could be refused. The bodies lay about 0.000002 mm apart, a rounding of the mesh that **Align** measured by. Parts of a group whose faces are off by no more than such a rounding are now joined exactly flush, in existing designs too, so the corner is one edge. **Align** measures plain shapes and exact imports by their own size and no longer leaves that rounding behind. Fillets and chamfers already in a design stay on the edges they were laid on, also when you change their size. A group that already has one keeps its edges in two pieces until you remove it and lay it again.
+
 ## 1.217.0
 
 - **Moulding: a profile along picked edges (Discussion #3106; PR #3111 by @yoerin):** A new tool next to **Fillet** and **Chamfer** lays a cornice, a skirting board or a window frame along the edges you click. There are seven profiles (quarter round, cove, ogee, skirting board, bead, batten and chamfer), or you take the outline of a sketch in your design. **Stands out** and **Height** set the size, with a live preview. Straight edges are mitred where they meet, arcs of a circle are followed, and under a sloping roof the moulding runs from the eave up the gable without a gap. It is an exact body of its own, so it can have its own colour; grouped with the wall the two are one piece. In the AI bridge: `layerling_add_moulding`.
