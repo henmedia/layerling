@@ -247,4 +247,48 @@ describe("a slip mold of a vessel hollowed out under its bottom", () => {
     const result = await make(tube, { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
     expect(result.slip!.foot).toBe(0);
   });
+
+  // The floor is 6 mm thick above a 12 mm hollow; the hole's radius goes from the first to the last through it.
+  it.each([
+    ["a step, wide below", [[10, 12], [10, 15], [4, 15], [4, 18]]],
+    ["a cone, wide below", [[10, 12], [4, 18]]],
+    ["a cone, wide above", [[4, 12], [10, 18]]],
+    ["a step, wide above", [[4, 12], [4, 15], [10, 15], [10, 18]]],
+  ] as [string, Point[]][])("fills a drain hole that is no plain cylinder: %s", async (_, wall) => {
+    const k = await kernel;
+    const { outside, body } = await vessel("a cup on a high foot");
+    const [first, last] = [wall[0], wall[wall.length - 1]];
+    const hole = new k.CrossSection([[[0, 11], [first[0], 11], ...wall, [last[0], 19], [0, 19]]]).revolve(48);
+    const result = await make(body.subtract(hole), { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.foot).toBeCloseTo(12, 1);
+    expect(result.slip!.flags).toEqual([]);
+    expect(result.slip!.ok).toBe(true);
+    const { sides, base } = caught(outside, result);
+    expect(sides + base).toBeLessThan(1);
+    expect(upright(result.parts[2]).boundingBox().max[2]).toBeLessThan(12.3);
+  });
+
+  it("keeps the hole in the middle of a dished bottom out of the hollow", async () => {
+    const k = await kernel;
+    const { outside, body } = await vessel("a bowl with a dished bottom");
+    const result = await make(body.subtract(k.Manifold.cylinder(40, 3, 3, 48).translate([0, 0, -1])), { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.foot).toBeGreaterThan(6);
+    expect(result.slip!.ok).toBe(true);
+    const { sides, base } = caught(outside, result);
+    expect(sides + base).toBeLessThan(1);
+  });
+
+  // No hollow under these: the narrowing found going up is the vessel's own neck, not its drain hole.
+  it.each([["half way up", 42, 25], ["low down", 22, 12]] as const)("does not take a vase's neck %s for the drain hole in its flat bottom", async (_, neck, belly) => {
+    const k = await kernel;
+    const wall = (thick: number): Point[] => [[45 - thick, belly], [22 - thick, neck], [32 - thick, 80]];
+    const outside = new k.CrossSection([[[0, 0], [32, 0], ...wall(0), [0, 80]]]).revolve(96);
+    const inside = new k.CrossSection([[[0, 4], [30, 4], ...wall(4), [28, 81], [0, 81]]]).revolve(96);
+    const body = outside.subtract(inside).subtract(k.Manifold.cylinder(10, 5, 5, 48).translate([0, 0, -1]));
+    const result = await make(body, { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.foot).toBeLessThan(0.01);
+    // Every piece shuts on the outside: the mold holds no room beyond the vessel but the keys' play (4 mm³).
+    const room = k.Manifold.cylinder(79, 50, 50, 64).subtract(k.Manifold.union(result.parts.map(upright)));
+    expect(room.subtract(outside).volume()).toBeLessThan(10);
+  });
 });

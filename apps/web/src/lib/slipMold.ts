@@ -187,7 +187,9 @@ export function slipEnvelope(runtime: ManifoldToplevel, created: Kept, body: Man
  * The drain hole between a hollow under a vessel's bottom and its inside: the level the hollow ends at, one the hole still
  * goes up to and one over it, in the inside; null where the inside does not narrow to a hole and widen again. Low down
  * any narrowing counts; higher up, as under a shallow pot, only one to half the hollow's area: a tube with a waist is
- * open below, not hollowed out under a bottom.
+ * open below, not hollowed out under a bottom. An inside that is wider further up than at the very bottom has no hollow
+ * below its hole: the hole opens in a flat bottom, and the narrowing is the vessel's neck. A hole that is a cone or has
+ * a step is the hole from where the hollow drops to it to where it opens into the inside.
  */
 function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: number; to: number; over: number } | null {
   const area = (z: number) => {
@@ -213,12 +215,28 @@ function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: 
     else if (mm2 > 1.2 * least) past = k;
   }
   if (past < 0) return null;
-  const at = areas.findIndex((mm2, k) => k > 0 && mm2 <= least * 1.02);
+  if (areas[0] * 1.2 < widest) return null;
+  const narrowest = areas.findIndex((mm2, k) => k > 0 && mm2 <= least * 1.02);
+  // The level most of the hollow's area ends at, down to a hole: what narrows on above it is the hole's own wall.
+  const drop = areas.findIndex((mm2, k) => k > 0 && k < narrowest && mm2 < widest / 4 && areas[k - 1] - mm2 > (widest - least) / 2);
+  const at = drop > 0 ? drop : narrowest;
+  const holed = drop > 0 ? (areas[at - 1] + areas[at]) / 2 : least * 1.02;
+  // A hole that widens on its way up goes on to where it opens all at once.
+  for (let k = past; k < steps && areas[k - 1] < widest / 2; k += 1) {
+    if (k >= areas.length) {
+      levels.push(bottom + 0.05 + (k * (top - bottom - 0.1)) / steps);
+      areas.push(area(levels[k]));
+    }
+    if (areas[k] > 2 * areas[k - 1]) {
+      past = k;
+      break;
+    }
+  }
   // Between the last level of the hollow and the first of the hole.
   let [below, above] = [levels[at - 1], levels[at]];
   for (let k = 0; k < 12; k += 1) {
     const middle = (below + above) / 2;
-    if (area(middle) <= least * 1.02) above = middle;
+    if (area(middle) <= holed) above = middle;
     else below = middle;
   }
   const share = (above - bottom) / (top - bottom);
