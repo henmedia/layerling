@@ -18,7 +18,7 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel, type Brep, type BrepSolid } from "@/lib/brepKernel";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
-import { asDesignedRound, SIDED_ROUND_KINDS, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
+import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
@@ -564,6 +564,12 @@ const MESH_NOT_EXACT_REASON = "mesh not made exact";
 
 type CachedEnergyChainSolid = { handle: ShapeHandle; hasOffset: boolean; volume: number };
 
+/**
+ * A round part or hole of a cut group: how much of its volume its drawn mesh is off by, as it goes into the file as true
+ * curves and is drawn with the sides it is set to (an eight-sided cylinder lacks a tenth), its volume and half its size.
+ */
+type RoundPart = { share: number; volume: number; reach: number };
+
 export type ExactExportBudget = {
   until: number;
   importedStepCache?: Map<string, BrepSolid | null>;
@@ -571,7 +577,7 @@ export type ExactExportBudget = {
   /** Memoizes openedPartDiffers per (group, part) within one export. */
   differsCache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>;
   /** How the cut group being built takes the stretch of what it holds (buildOpenableGroupScope); unset outside of one. */
-  stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean; /** Some part or hole has a face that is not flat. */ round: boolean };
+  stretching?: { whole: boolean; parts: number; /** Cut the holes one after another. */ oneByOne: boolean; /** Some cut was too large to be measured. */ unmeasured: boolean; /** What went into the cut with a face that is not flat. */ round: RoundPart[] };
 };
 
 /**
@@ -1677,34 +1683,40 @@ function meshHoldsItsVolume({ vertices, faces }: ReturnType<typeof meshForShape>
   return Math.hypot(...open) * across / 3 < STRETCHED_VOLUME_TOLERANCE * volume;
 }
 
-/** The round kinds whose `steps` are the sides they are drawn with from top to bottom. */
-const STEPPED_ROUND_KINDS = new Set<WorkplaneShape["kind"]>(["sphere", "halfSphere", "paraboloid", "torus"]);
+/** Notes a part or hole of the cut group being built that has a face which is not flat. */
+function noteRoundPart(budget: ExactExportBudget, shape: WorkplaneShape, solid: BrepSolid) {
+  if (!budget.stretching || allFlat([solid])) return;
+  const reach = Math.hypot(shapeWidth(shape), shapeDepth(shape), shape.height) / 2;
+  const volume = volumeTakesLong(solid) ? null : volumeAlone(solid);
+  const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
+  // One that cannot be compared may be off by all of it.
+  budget.stretching.round.push(volume && drawn > 0 ? { share: Math.abs(drawn / volume - 1), volume, reach } : { share: Infinity, volume: Infinity, reach });
+}
+
+/** The round parts noted since `from`, taken to the size their group is drawn in. */
+function stretchRoundParts(budget: ExactExportBudget, from: number, stretch: readonly [number, number, number]) {
+  for (const part of budget.stretching?.round.slice(from) ?? []) {
+    part.volume *= Math.abs(stretch[0] * stretch[1] * stretch[2]);
+    part.reach *= Math.max(...stretch.map(Math.abs));
+  }
+}
 
 /**
- * How much volume the drawn mesh of a group may be off by through its round parts, in mm³: they go into the file as true
- * curves (asDesignedRound), and are drawn with the sides they are set to. An eight-sided cylinder lacks a tenth.
+ * How far the volume of a cut group may be from its drawing through its round parts, in mm³. A cutter far larger than the
+ * group counts only where it meets it: a side is off its curve by some three quarters of the share times the radius, and
+ * that on no more than half the surface of the group's box. Never so much that a mere crumb of the group would pass.
  */
-function roundPartsAllowance(group: WorkplaneShape, scale = 1): number {
-  const parts = group.groupedShapes ?? [];
-  if (!parts.length) return 0;
-  const inside = scale * Math.abs(groupedContentScale(group, localGroupBounds(parts)).reduce((product, factor) => product * factor, 1));
-  const solids = parts.filter((part) => !part.hole && !part.hidden);
-  const bounds = localGroupBounds(solids.length ? solids : parts);
-  const [width, depth, height] = [bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ, bounds.maxY - bounds.minY];
-  const surface = 2 * (width * depth + depth * height + height * width);
-  return parts.reduce((total, part) => {
-    if (part.hidden) return total;
-    if (part.groupedShapes?.length) return total + roundPartsAllowance(part, inside);
-    if (!SIDED_ROUND_KINDS.has(part.kind) && part.kind !== "torus") return total;
-    // `steps` counts sides only on these; elsewhere it is the steps of a bevel.
-    const steps = STEPPED_ROUND_KINDS.has(part.kind) ? part.steps ?? 96 : 96;
-    const turn = 2 * Math.PI / Math.max(3, Math.min(part.sides ?? 96, steps));
-    // Twice, as a ball is drawn with too few sides both ways.
-    const lost = Math.min(1, 2 * (1 - Math.sin(turn) / turn)) * shapeWidth(part) * shapeDepth(part) * part.height;
-    // A large cutter only counts where it meets the solids, and there no side is further off its curve than this.
-    const gap = Math.max(shapeWidth(part), shapeDepth(part), part.height) / 2 * (1 - Math.cos(turn / 2));
-    return total + inside * Math.min(lost, 2 * gap * surface);
-  }, 0);
+function roundPartsAllowance(round: readonly RoundPart[], drawing: ReturnType<typeof meshForShape>, drawn: number): number {
+  if (!round.length) return 0;
+  const [low, high] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
+  for (const vertex of drawing.vertices) for (let axis = 0; axis < 3; axis += 1) {
+    low[axis] = Math.min(low[axis], vertex[axis]);
+    high[axis] = Math.max(high[axis], vertex[axis]);
+  }
+  const [x, y, z] = high.map((value, axis) => value - low[axis]);
+  const surface = x * y + y * z + z * x;
+  const most = (0.9 - WRONG_VOLUME_TOLERANCE) * drawn;
+  return Math.min(most, round.reduce((total, { share, volume, reach }) => total + Math.min(share * volume, 0.75 * share * reach * surface), 0));
 }
 
 /** Whether these bodies have flat faces only. */
@@ -1794,7 +1806,7 @@ async function buildOpenableGroupScope(
   if (budget.stretching || !shape.importedMesh) return buildGroupScopeOnce(brep, shape, skipped, budget, join);
   const build = async (whole: boolean, oneByOne = false) => {
     const left: SkippedShape[] = [];
-    budget.stretching = { whole, parts: 0, oneByOne, unmeasured: false, round: false };
+    budget.stretching = { whole, parts: 0, oneByOne, unmeasured: false, round: [] };
     try {
       const parts = await buildGroupScopeOnce(brep, shape, left, budget, join);
       return { parts, left, stretched: budget.stretching.parts > 0, unmeasured: budget.stretching.unmeasured, round: budget.stretching.round };
@@ -1823,7 +1835,7 @@ async function buildOpenableGroupScope(
   // What is left out is named already and is missing in the volume. Bodies that stay apart may overlap and count twice:
   // of them only too little tells. A drawing with a face missing has no volume to go by, and a body that cannot be
   // measured is not known to be wrong.
-  const mayMiss = WRONG_VOLUME_TOLERANCE * drawn + (best.round ? roundPartsAllowance(shape) : 0);
+  const mayMiss = WRONG_VOLUME_TOLERANCE * drawn + roundPartsAllowance(best.round, meshForShape(shape), drawn);
   const isWrong = (built: typeof best, volume: number) => drawn > 0 && Number.isFinite(volume) && built.left.length === 0
     && (isOneBody(built) ? Math.abs(volume - drawn) > mayMiss : volume < drawn - mayMiss)
     && meshHoldsItsVolume(meshForShape(shape), drawn);
@@ -1834,7 +1846,7 @@ async function buildOpenableGroupScope(
     ? off(first) > STRETCHED_VOLUME_TOLERANCE || !best.parts.every((part) => isSound(part.solid))
     : isWrong(best, first));
   // Asked of what went into the cut: what a failed one leaves of a round body may well be flat.
-  const flat = suspect && !best.round;
+  const flat = suspect && !best.round.length;
   const fromMesh = () => {
     meshTried = true;
     const parts = groupFromItsMesh(brep, shape, budget, drawn, flat, best.parts.length === 1);
@@ -1891,7 +1903,9 @@ async function buildGroupScopeOnce(
     const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
     const localSkipped: SkippedShape[] = [];
     markOpenedByTheCut(shape, rawChildren);
+    const noted = budget.stretching?.round.length ?? 0;
     const localParts = await buildScope(brep, visibleChildren, localSkipped, budget, true, join);
+    stretchRoundParts(budget, noted, stretch);
     const transformed: ScopePart[] = [];
     let allOk = localParts.length > 0 || visibleChildren.every((child) => child.hole);
     for (const part of localParts) {
@@ -1934,7 +1948,9 @@ async function collectStretchedGroupHoles(
   const localSkipped: SkippedShape[] = [];
   markOpenedByTheCut(shape, rawChildren);
   const localHoles: ScopeHole[] = [];
+  const noted = budget.stretching?.round.length ?? 0;
   await collectHoles(brep, visibleChildren, localSkipped, localHoles, budget);
+  stretchRoundParts(budget, noted, stretch);
   const transformed: ScopeHole[] = [];
   let allOk = localHoles.length > 0 || localSkipped.length === 0;
   if (allOk) {
@@ -2003,6 +2019,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       continue;
     }
     skipped.push(...describeMissing(shape, built));
+    noteRoundPart(budget, shape, built.solid);
     if (sourced) {
       holes.push({ box: builtAabb(built.solid, shape), solid: built.solid, ...(!stretched && isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}) });
       continue;
@@ -2069,6 +2086,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       continue;
     }
     skipped.push(...describeMissing(shape, built));
+    noteRoundPart(budget, shape, built.solid);
     parts.push({
       solid: built.solid,
       box: builtAabb(built.solid, shape),
@@ -2082,8 +2100,6 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       ...(!stretched && isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}),
     });
   }
-
-  if (budget.stretching && !budget.stretching.round) budget.stretching.round = !allFlat([...parts, ...holes].map(({ solid }) => solid));
 
   // The number of a bundle, and of a tube's bore, counts in this scope only.
   const partOverlaps = parts.map((part) => ({

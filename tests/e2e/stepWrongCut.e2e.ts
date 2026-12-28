@@ -147,6 +147,7 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     ["a pyramid", [shape({ id: "pyramid", kind: "pyramid", sides: 4, size: 40, width: 40, depth: 40, height: 30 }), bore()]],
     ["a cylinder with a far larger flat cutter", [shape({ id: "round", kind: "cylinder", size: 20, width: 20, depth: 20, height: 20 }), shape({ id: "flat", hole: true, x: 50, width: 100, depth: 100, height: 100, elevation: -40 })]],
     ["a box with a far larger round cutter", [shape({ id: "box", width: 20, depth: 20, height: 20 }), shape({ id: "large", kind: "cylinder", hole: true, x: 50, size: 100, width: 100, depth: 100, height: 100, elevation: -40 })]],
+    ["a box with a far larger cutter of twelve sides", [shape({ id: "box", width: 20, depth: 20, height: 20 }), shape({ id: "large", kind: "cylinder", hole: true, x: 50, size: 100, width: 100, depth: 100, height: 100, elevation: -40, sides: 12 })]],
   ])("finds the wrong cut of %s", async (_what, parts) => {
     const group = await grouped(parts);
     mesh.fails = true;
@@ -158,6 +159,8 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
   const notch = () => shape({ id: "notch", name: "Notch", hole: true, x: 8, width: 6, depth: 6, height: 30, elevation: -5 });
   it.each<[string, WorkplaneShape[], string, boolean]>([
     ["cylinder", [pin({ sides: 8 }), notch()], "CYLINDRICAL_SURFACE", false],
+    ["rounded box", [pin({ kind: "roundedBox", cornerFillet: 10, topBottomFillet: 0, roundedBoxQuality: 2 } as Partial<WorkplaneShape>), notch()], "CYLINDRICAL_SURFACE", false],
+    ["slot", [pin({ kind: "slot", width: 24, sides: 6 }), notch()], "CYLINDRICAL_SURFACE", false],
     ["cone", [pin({ kind: "cone", sides: 8 }), notch()], "CONICAL_SURFACE", false],
     ["ball", [pin({ kind: "sphere", sides: 8, steps: 8 }), notch()], "SPHERICAL_SURFACE", false],
     ["bore", [shape({ id: "block", width: 24, depth: 24, height: 10 }), pin({ hole: true, sides: 8, height: 30, elevation: -5 })], "CYLINDRICAL_SURFACE", false],
