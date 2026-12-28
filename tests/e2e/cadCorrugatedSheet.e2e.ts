@@ -47,8 +47,8 @@ describe("corrugated sheet as an exact body", () => {
 
   const count = (solid: ShapeHandle, kind: string) => cad.getSubShapes(solid, "face").filter((face) => cad.surfaceType(face) === kind).length;
 
-  // Flat faces with the two ends and the two edges, and round ones: 8 waves, or 3 ribs or 4 seams of 60 mm.
-  const FACES: Record<CorrugatedType, [number, number]> = { wave: [4, 34], trapezoid: [4 + 2 * 13, 0], rib: [4 + 2 * 37, 0], seam: [4 + 1 + 17, 0] };
+  // Flat faces with the two ends and the two edges, and round ones: 8 waves, 3 ribs, 2 of the wide R and Ag panel, or 4 seams in 60 mm.
+  const FACES: Record<CorrugatedType, [number, number]> = { wave: [4, 34], trapezoid: [4 + 2 * 13, 0], rib: [4 + 2 * 37, 0], rPanel: [4 + 2 * 25, 0], agPanel: [4 + 2 * 33, 0], seam: [4 + 1 + 17, 0] };
 
   it("builds each sheet from planes and cylinders, also turned and mirrored", () => {
     for (const type of CORRUGATED_TYPES) {

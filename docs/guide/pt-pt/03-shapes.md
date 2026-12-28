@@ -576,15 +576,16 @@ Cada perfil é um corpo exato: podes arredondar e chanfrar as suas arestas, e a 
 
 ## Chapa ondulada
 
-{{ui:shape.corrugatedSheet}}, em {{ui:library.section.architecture}}, serve para telhados e paredes de casas, pavilhões e barracões em miniatura. {{ui:prop.corrugatedType}} escolhe a secção: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} ou {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}}, em {{ui:library.section.architecture}}, serve para telhados e paredes de casas, pavilhões e barracões em miniatura. {{ui:prop.corrugatedType}} escolhe a secção: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} ou {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} e {{ui:prop.height}} são as medidas exteriores da secção, {{ui:prop.length}} segue ao longo das ondas. {{ui:prop.corrugatedThickness}} é a espessura da própria chapa.
 - {{ui:prop.corrugatedPitch}} é a distância de uma crista à seguinte. Na largura cabe sempre um número inteiro, por isso a chapa é construída com o passo mais próximo que encaixa; a linha por baixo da definição mostra qual é. As duas margens terminam planas: ponha duas chapas lado a lado e o padrão continua.
+- {{ui:corrugated.rPanel}} e {{ui:corrugated.agPanel}} são as duas chapas que revestem a maioria dos edifícios metálicos da América do Norte. Cada uma começa com as proporções da verdadeira: um passo de 9,6 vezes a altura no painel R (12 por 1 1/4 polegadas) e de 12 vezes no painel Ag (9 por 3/4 de polegada). Faz a chapa com a largura de um número inteiro de passos e ficam exatas.
 - As ondas pequenas imprimem-se com a chapa deitada. Ponha ao alto, sobre a ponta, uma chapa de ondas grandes; caso contrário as cristas precisam de suportes.
 
 A chapa é um corpo exato: pode cortar furos nela e arredondar as suas arestas, e a exportação STEP grava-a como tal.
 
-![As quatro chapas lado a lado: ondulada, trapezoidal, nervurada e de junta agrafada.](shot:corrugated-sheet)
+![As seis chapas lado a lado: ondulada, trapezoidal, nervurada, painel R, painel Ag e de junta agrafada.](shot:corrugated-sheet)
 
 ## Gema
 

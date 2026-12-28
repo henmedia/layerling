@@ -10,6 +10,7 @@ import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /* The corrugated sheet (Discussion #2824): one sheet of one thickness, a whole number of corrugations across the width. */
@@ -115,6 +116,35 @@ describe("corrugated sheet", () => {
     expect(corrugatedLayout(section("wave", { corrugatedPitch: 0 })).count).toBe(120);
     expect(corrugatedLayout(section("wave", { width: 1000, corrugatedPitch: 0.5 })).count).toBe(MAX_CORRUGATIONS);
     expect(corrugatedLayout(section("wave", { corrugatedPitch: NaN, corrugatedThickness: NaN }))).toMatchObject({ count: 8, thickness: 0.8 });
+  });
+
+  it("builds the R panel and the Ag panel in the proportions of the real ones (Discussion #3159)", () => {
+    // At 4 mm to the inch: 36 inches of coverage are three ribs 12 apart, or four 9 apart.
+    for (const [type, high, apart, ribs] of [["rPanel", 1.25, 12, 3], ["agPanel", 0.75, 9, 4]] as const) {
+      const height = high * 4;
+      const start = corrugatedStartFields(type, height);
+      expect(start.corrugatedPitch, type).toBeCloseTo(apart * 4, 9);
+      const shape = { ...start, width: 36 * 4, height };
+      expect(corrugatedLayout(shape), type).toMatchObject({ count: ribs, builtPitch: apart * 4 });
+      // Every tall rib has its crest in the middle of its pitch, with two low ones in each flat between them.
+      const loop = corrugatedLoop(shape);
+      const top = loop.filter((p) => p.y > height - 1e-6);
+      expect(top, type).toHaveLength(2 * ribs);
+      expect((top[0].x + top[1].x) / 2, type).toBeCloseTo(18 * 4 - apart * 2, 6);
+    }
+    // The narrow top of the Ag panel's rib stands on two shoulders, the R panel's rib goes straight up.
+    const levels = (type: CorrugatedType) => new Set(corrugatedLoop({ ...corrugatedStartFields(type, 3), width: 36, height: 3 }).map((p) => p.y.toFixed(3))).size;
+    expect([levels("rPanel"), levels("agPanel")]).toEqual([6, 8]);
+    expect(mcpCorrugatedPatch(sheet("wave"), { corrugatedType: "agPanel" })).toEqual({ corrugatedType: "agPanel", corrugatedPitch: 36 });
+    // A thickness a printer needs fits both as they start, the shoulders of the Ag panel do not hold it back.
+    for (const type of ["rPanel", "agPanel"] as const) expect(corrugatedLayout(section(type)).thickness, type).toBe(0.8);
+  });
+
+  it("keeps the saved default of every type", () => {
+    for (const type of CORRUGATED_TYPES) {
+      const saved = normalizeShapeCustomizations({ corrugatedSheet: { corrugatedType: type } });
+      expect(saved.corrugatedSheet?.corrugatedType, type).toBe(type);
+    }
   });
 
   it("keeps size and thickness when the type changes, and starts the pitch anew", () => {

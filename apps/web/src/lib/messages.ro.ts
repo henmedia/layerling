@@ -4628,6 +4628,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "corrugated.wave": "Ondulată",
   "corrugated.trapezoid": "Trapezoidală",
   "corrugated.rib": "Nervurată",
+  "corrugated.rPanel": "Panou R",
+  "corrugated.agPanel": "Panou Ag",
   "corrugated.seam": "Fălț în picioare",
   "corrugated.pitchHint": "De la o creastă la următoarea. Pe lățime încape mereu un număr întreg, așa că tabla se construiește cu cel mai apropiat pas care se potrivește. Ambele margini se termină plat, iar o a doua tablă alăturată continuă modelul.",
   "corrugated.pitchNote": "{count} pe lățime, câte {pitch} fiecare",

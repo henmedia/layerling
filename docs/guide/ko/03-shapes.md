@@ -576,15 +576,16 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ## 골판
 
-{{ui:library.section.architecture}}에 있는 {{ui:shape.corrugatedSheet}}은 모형 집, 창고, 헛간의 지붕과 외벽에 씁니다. {{ui:prop.corrugatedType}}에서 단면을 고릅니다: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.seam}}.
+{{ui:library.section.architecture}}에 있는 {{ui:shape.corrugatedSheet}}은 모형 집, 창고, 헛간의 지붕과 외벽에 씁니다. {{ui:prop.corrugatedType}}에서 단면을 고릅니다: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}}, {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}}와 {{ui:prop.height}}는 단면의 바깥 치수이고, {{ui:prop.length}}는 골을 따라가는 길이입니다. {{ui:prop.corrugatedThickness}}는 판 자체의 두께입니다.
 - {{ui:prop.corrugatedPitch}}는 한 마루에서 다음 마루까지의 거리입니다. 너비에는 항상 정수 개가 들어가므로 판은 맞는 값 중 가장 가까운 피치로 만들어지며, 설정 아래 줄에 그 값이 표시됩니다. 양쪽 가장자리는 평평하게 끝나므로 두 판을 나란히 놓으면 무늬가 이어집니다.
+- {{ui:corrugated.rPanel}}과 {{ui:corrugated.agPanel}}은 북미의 금속 건물 대부분에 쓰이는 두 가지 판입니다. 둘 다 실제 판의 비율로 시작합니다. 피치는 R 패널이 높이의 9.6배(12 대 1 1/4인치), Ag 패널이 12배(9 대 3/4인치)입니다. 판의 너비를 피치의 정수배로 하면 비율이 정확히 맞습니다.
 - 작은 골은 눕혀서 출력할 수 있습니다. 골이 큰 판은 끝으로 세우세요. 그러지 않으면 마루에 서포트가 필요합니다.
 
 판은 정확한 바디입니다. 구멍을 뚫고 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
 
-![네 가지 골판을 나란히 놓은 모습: 물결형, 사다리꼴, 리브형, 돌출이음.](shot:corrugated-sheet)
+![여섯 가지 골판을 나란히 놓은 모습: 물결형, 사다리꼴, 리브형, R 패널, Ag 패널, 돌출이음.](shot:corrugated-sheet)
 
 ## 보석
 

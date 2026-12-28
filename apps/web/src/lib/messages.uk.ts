@@ -4893,6 +4893,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "corrugated.wave": "Хвиля",
   "corrugated.trapezoid": "Трапецієподібний",
   "corrugated.rib": "Ребристий",
+  "corrugated.rPanel": "Панель R",
+  "corrugated.agPanel": "Панель Ag",
   "corrugated.seam": "Стоячий фальц",
   "corrugated.pitchHint": "Від одного гребеня до наступного. По ширині завжди вміщується ціле число, тому лист будується з найближчим відповідним кроком. Обидва краї закінчуються пласко, і другий лист поруч продовжує візерунок.",
   "corrugated.pitchNote": "{count} по ширині, по {pitch}",

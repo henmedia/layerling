@@ -576,15 +576,16 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 浪板
 
-{{ui:library.section.architecture}} 中的 {{ui:shape.corrugatedSheet}} 用於模型房屋、廠房和棚屋的屋頂與牆面。{{ui:prop.corrugatedType}} 選擇截面：{{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}} 或 {{ui:corrugated.seam}}。
+{{ui:library.section.architecture}} 中的 {{ui:shape.corrugatedSheet}} 用於模型房屋、廠房和棚屋的屋頂與牆面。{{ui:prop.corrugatedType}} 選擇截面：{{ui:corrugated.wave}}、{{ui:corrugated.trapezoid}}、{{ui:corrugated.rib}}、{{ui:corrugated.rPanel}}、{{ui:corrugated.agPanel}} 或 {{ui:corrugated.seam}}。
 
 - {{ui:prop.width}} 和 {{ui:prop.height}} 是截面的外部尺寸，{{ui:prop.length}} 沿波紋方向。{{ui:prop.corrugatedThickness}} 是板材本身的厚度。
 - {{ui:prop.corrugatedPitch}} 是從一個波峰到下一個波峰的距離。寬度內總是容納整數個波，因此板材會以最接近的合適波距產生；設定下方的一行會顯示該值。兩側邊緣都以平面結束：把兩塊板並排放置，圖案就會延續。
+- {{ui:corrugated.rPanel}} 和 {{ui:corrugated.agPanel}} 是北美大多數金屬建築使用的兩種板材。兩者都以真實板材的比例開始：R 型板的波距是高度的 9.6 倍（12 比 1 1/4 英吋），Ag 型板是 12 倍（9 比 3/4 英吋）。讓板寬等於波距的整數倍，比例就完全準確。
 - 小波紋可以平放列印。波紋較大的板請豎立在端面上，否則波峰需要支撐。
 
 此板是精確實體：可以在上面開孔、為邊緣倒圓角，STEP 匯出也會以精確實體寫出。
 
-![四種浪板並排：波浪形、梯形、帶肋和立邊咬合。](shot:corrugated-sheet)
+![六種浪板並排：波浪形、梯形、帶肋、R 型板、Ag 型板和立邊咬合。](shot:corrugated-sheet)
 
 ## 寶石
 

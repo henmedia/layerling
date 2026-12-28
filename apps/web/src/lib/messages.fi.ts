@@ -4460,6 +4460,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Aalto",
   "corrugated.trapezoid": "Trapetsi",
   "corrugated.rib": "Ripapelti",
+  "corrugated.rPanel": "R-paneeli",
+  "corrugated.agPanel": "Ag-paneeli",
   "corrugated.seam": "Pystysauma",
   "corrugated.pitchHint": "Aallon harjalta seuraavalle. Leveydelle mahtuu aina kokonainen määrä, joten pelti rakennetaan lähimmällä sopivalla välillä. Molemmat reunat päättyvät tasaisina, ja viereen asetettu toinen pelti jatkaa kuviota.",
   "corrugated.pitchNote": "{count} leveydellä, kukin {pitch}",

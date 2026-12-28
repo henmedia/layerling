@@ -4549,6 +4549,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Våg",
   "corrugated.trapezoid": "Trapetsplåt",
   "corrugated.rib": "Ribbplåt",
+  "corrugated.rPanel": "R-panel",
+  "corrugated.agPanel": "Ag-panel",
   "corrugated.seam": "Stående fals",
   "corrugated.pitchHint": "Från en vågtopp till nästa. Det ryms alltid ett helt antal över bredden, så plåten byggs med det närmaste avstånd som passar. Båda kanterna slutar plant, och en andra plåt bredvid fortsätter mönstret.",
   "corrugated.pitchNote": "{count} över bredden, {pitch} vardera",

@@ -4747,6 +4747,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "corrugated.wave": "Vlna",
   "corrugated.trapezoid": "Trapézový",
   "corrugated.rib": "Žebrovaný",
+  "corrugated.rPanel": "Panel R",
+  "corrugated.agPanel": "Panel Ag",
   "corrugated.seam": "Stojatá drážka",
   "corrugated.pitchHint": "Od jednoho hřebene k dalšímu. Na šířku se vždy vejde celý počet, proto se plech postaví s nejbližší roztečí, která vyjde. Oba okraje končí naplocho a druhý plech vedle pokračuje ve vzoru.",
   "corrugated.pitchNote": "{count} na šířku, každá {pitch}",

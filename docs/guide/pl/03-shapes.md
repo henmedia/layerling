@@ -576,15 +576,16 @@ Każdy profil jest dokładną bryłą: możesz zaokrąglać i fazować jego kraw
 
 ## Blacha falista
 
-{{ui:shape.corrugatedSheet}} w sekcji {{ui:library.section.architecture}} służy na dachy i ściany modeli domów, hal i szop. {{ui:prop.corrugatedType}} wybiera przekrój: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} lub {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} w sekcji {{ui:library.section.architecture}} służy na dachy i ściany modeli domów, hal i szop. {{ui:prop.corrugatedType}} wybiera przekrój: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} lub {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} i {{ui:prop.height}} to zewnętrzne wymiary przekroju, {{ui:prop.length}} biegnie wzdłuż fal. {{ui:prop.corrugatedThickness}} to grubość samej blachy.
 - {{ui:prop.corrugatedPitch}} to odległość od jednego grzbietu do następnego. Na szerokości zawsze mieści się liczba całkowita, więc blacha powstaje z najbliższym pasującym rozstawem; pokazuje go wiersz pod ustawieniem. Oba brzegi kończą się płasko: połóż dwie blachy obok siebie, a wzór biegnie dalej.
+- {{ui:corrugated.rPanel}} i {{ui:corrugated.agPanel}} to dwie blachy, którymi obita jest większość metalowych budynków w Ameryce Północnej. Każda zaczyna z proporcjami prawdziwej: rozstaw to 9,6 wysokości dla panelu R (12 do 1 1/4 cala) i 12 wysokości dla panelu Ag (9 do 3/4 cala). Zrób blachę szeroką na całkowitą liczbę rozstawów, a proporcje wyjdą dokładnie.
 - Małe fale można drukować na leżąco. Blachę o dużych falach postaw na końcu, inaczej grzbiety potrzebują podpór.
 
 Blacha jest dokładną bryłą: możesz wycinać w niej otwory i zaokrąglać jej krawędzie, a eksport STEP zapisuje ją jako taką.
 
-![Cztery blachy obok siebie: fala, trapezowa, żebrowana i na rąbek stojący.](shot:corrugated-sheet)
+![Sześć blach obok siebie: fala, trapezowa, żebrowana, panel R, panel Ag i na rąbek stojący.](shot:corrugated-sheet)
 
 ## Kamień szlachetny
 

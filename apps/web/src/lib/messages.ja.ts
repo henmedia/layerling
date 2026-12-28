@@ -4468,6 +4468,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "波形",
   "corrugated.trapezoid": "台形",
   "corrugated.rib": "リブ付き",
+  "corrugated.rPanel": "R パネル",
+  "corrugated.agPanel": "Ag パネル",
   "corrugated.seam": "立てはぜ",
   "corrugated.pitchHint": "山から次の山までの距離です。幅にはいつも整数個の山が入るため、板は合う中で最も近いピッチで作られます。両端は平らに終わり、隣に並べた 2 枚目が模様を続けます。",
   "corrugated.pitchNote": "幅に {count} 個、各 {pitch}",

@@ -575,15 +575,16 @@ Každý profil je přesné těleso: jeho hrany můžete zaoblit i zkosit a expor
 
 ## Vlnitý plech
 
-{{ui:shape.corrugatedSheet}} v části {{ui:library.section.architecture}} je na střechy a stěny modelů domů, hal a kůlen. {{ui:prop.corrugatedType}} vybírá průřez: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} nebo {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} v části {{ui:library.section.architecture}} je na střechy a stěny modelů domů, hal a kůlen. {{ui:prop.corrugatedType}} vybírá průřez: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} nebo {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} a {{ui:prop.height}} jsou vnější rozměry průřezu, {{ui:prop.length}} běží podél vln. {{ui:prop.corrugatedThickness}} je tloušťka samotného plechu.
 - {{ui:prop.corrugatedPitch}} je vzdálenost od jednoho hřebene k dalšímu. Na šířku se vždy vejde celý počet, proto se plech postaví s nejbližší roztečí, která vyjde; ukazuje ji řádek pod nastavením. Oba okraje končí naplocho: položte dva plechy vedle sebe a vzor pokračuje.
+- {{ui:corrugated.rPanel}} a {{ui:corrugated.agPanel}} jsou dva plechy, kterými je opláštěna většina kovových staveb v Severní Americe. Každý začíná s poměry skutečného plechu: rozteč je u panelu R 9,6násobek výšky (12 ku 1 1/4 palce), u panelu Ag 12násobek (9 ku 3/4 palce). Udělejte plech široký na celý počet roztečí a poměry vyjdou přesně.
 - Malé vlny se dají tisknout naležato. Plech s velkými vlnami postavte na konec, jinak hřebeny potřebují podpěry.
 
 Plech je přesné těleso: můžete do něj řezat otvory a zaoblovat jeho hrany a export STEP ho tak také zapíše.
 
-![Čtyři plechy vedle sebe: vlna, trapézový, žebrovaný a se stojatou drážkou.](shot:corrugated-sheet)
+![Šest plechů vedle sebe: vlna, trapézový, žebrovaný, panel R, panel Ag a se stojatou drážkou.](shot:corrugated-sheet)
 
 ## Drahokam
 

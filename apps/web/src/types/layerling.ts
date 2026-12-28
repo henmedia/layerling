@@ -541,8 +541,8 @@ export type ShapeCustomization = {
   profileBarDouble?: boolean;
   /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
-  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
-  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, the R panel or the Ag panel of metal buildings, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "rPanel" | "agPanel" | "seam";
   /** Corrugated sheet: how thick the sheet itself is, in mm. */
   corrugatedThickness?: number;
   /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */
@@ -2322,8 +2322,8 @@ export type WorkplaneShape = {
   profileBarDouble?: boolean;
   /** Profile bar as a hole: how much its section grows on every side, in mm. An insert as a solid is that much smaller than its slot. */
   profileBarClearance?: number;
-  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, or standing seams (lib/corrugatedSheet). */
-  corrugatedType?: "wave" | "trapezoid" | "rib" | "seam";
+  /** Corrugated sheet: a wave, trapezoidal ribs, ribs with low stiffeners between them, the R panel or the Ag panel of metal buildings, or standing seams (lib/corrugatedSheet). */
+  corrugatedType?: "wave" | "trapezoid" | "rib" | "rPanel" | "agPanel" | "seam";
   /** Corrugated sheet: how thick the sheet itself is, in mm. */
   corrugatedThickness?: number;
   /** Corrugated sheet: from one crest to the next in mm; built with the nearest pitch that fits a whole number of times across the width. */

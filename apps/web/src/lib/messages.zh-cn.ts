@@ -4418,6 +4418,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "波浪形",
   "corrugated.trapezoid": "梯形",
   "corrugated.rib": "带肋",
+  "corrugated.rPanel": "R 型板",
+  "corrugated.agPanel": "Ag 型板",
   "corrugated.seam": "立边咬合",
   "corrugated.pitchHint": "从一个波峰到下一个波峰的距离。宽度内总是容纳整数个波，因此板材按最接近的合适波距生成。两侧边缘都以平面结束，旁边再放一块板即可延续图案。",
   "corrugated.pitchNote": "宽度内 {count} 个，每个 {pitch}",

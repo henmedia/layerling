@@ -4547,6 +4547,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Ondulada",
   "corrugated.trapezoid": "Trapezoidal",
   "corrugated.rib": "Nervada",
+  "corrugated.rPanel": "Panel R",
+  "corrugated.agPanel": "Panel Ag",
   "corrugated.seam": "Junta alzada",
   "corrugated.pitchHint": "De una cresta a la siguiente. A lo ancho siempre cabe un número entero, así que la chapa se construye con el paso más cercano que encaja. Los dos bordes terminan planos, y una segunda chapa al lado continúa el dibujo.",
   "corrugated.pitchNote": "{count} a lo ancho, {pitch} cada una",

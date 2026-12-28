@@ -4476,6 +4476,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "corrugated.wave": "Welle",
   "corrugated.trapezoid": "Trapezblech",
   "corrugated.rib": "Rippenblech",
+  "corrugated.rPanel": "R-Panel",
+  "corrugated.agPanel": "Ag-Panel",
   "corrugated.seam": "Stehfalz",
   "corrugated.pitchHint": "Von einer Welle zur nächsten. Über die Breite passt immer eine ganze Zahl, deshalb wird das Blech mit dem nächstliegenden passenden Abstand gebaut. Beide Ränder enden flach, und ein zweites Blech daneben setzt das Muster fort.",
   "corrugated.pitchNote": "{count} über die Breite, je {pitch}",

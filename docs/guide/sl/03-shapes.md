@@ -576,15 +576,16 @@ Vsak profil je natančno telo: njegove robove lahko zaokrožiš in posnameš, iz
 
 ## Valovita pločevina
 
-{{ui:shape.corrugatedSheet}} v razdelku {{ui:library.section.architecture}} je za strehe in stene modelov hiš, hal in lop. {{ui:prop.corrugatedType}} izbere prerez: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} ali {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} v razdelku {{ui:library.section.architecture}} je za strehe in stene modelov hiš, hal in lop. {{ui:prop.corrugatedType}} izbere prerez: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} ali {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} in {{ui:prop.height}} sta zunanji meri prereza, {{ui:prop.length}} teče vzdolž valov. {{ui:prop.corrugatedThickness}} je debelina same pločevine.
 - {{ui:prop.corrugatedPitch}} je razdalja od enega grebena do naslednjega. Na širino gre vedno celo število, zato se pločevina zgradi z najbližjim razmikom, ki se izide; pokaže ga vrstica pod nastavitvijo. Oba robova se končata ravno: položi dve pločevini eno ob drugo in vzorec teče naprej.
+- {{ui:corrugated.rPanel}} in {{ui:corrugated.agPanel}} sta pločevini, s katerima je obložena večina kovinskih stavb v Severni Ameriki. Vsaka se začne z razmerji prave: razmik je pri panelu R 9,6-kratnik višine (12 proti 1 1/4 palca), pri panelu Ag 12-kratnik (9 proti 3/4 palca). Naj bo pločevina široka celo število razmikov, pa se razmerja natančno izidejo.
 - Majhni valovi se natisnejo leže. Pločevino z velikimi valovi postavi na konec, sicer grebeni potrebujejo podpore.
 
 Pločevina je natančno telo: vanjo lahko režeš luknje in zaobliš njene robove, izvoz STEP pa jo tako tudi zapiše.
 
-![Štiri pločevine druga ob drugi: val, trapezna, rebrasta in s stoječim zgibom.](shot:corrugated-sheet)
+![Šest pločevin druga ob drugi: val, trapezna, rebrasta, panel R, panel Ag in s stoječim zgibom.](shot:corrugated-sheet)
 
 ## Dragi kamen
 

@@ -4460,6 +4460,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "corrugated.wave": "Dalgalı",
   "corrugated.trapezoid": "Trapez",
   "corrugated.rib": "Nervürlü",
+  "corrugated.rPanel": "R panel",
+  "corrugated.agPanel": "Ag panel",
   "corrugated.seam": "Kenetli",
   "corrugated.pitchHint": "Bir tepeden sonrakine. Genişliğe her zaman tam sayıda dalga sığar, bu yüzden sac uyan en yakın aralıkla oluşturulur. İki kenar da düz biter ve yanına konan ikinci bir sac deseni sürdürür.",
   "corrugated.pitchNote": "Genişlikte {count} adet, her biri {pitch}",

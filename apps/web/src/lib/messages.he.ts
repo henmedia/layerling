@@ -4621,6 +4621,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "corrugated.wave": "גל",
   "corrugated.trapezoid": "טרפזי",
   "corrugated.rib": "מצולע",
+  "corrugated.rPanel": "פאנל R",
+  "corrugated.agPanel": "פאנל Ag",
   "corrugated.seam": "תפר עומד",
   "corrugated.pitchHint": "מפסגה אחת לבאה אחריה. לרוחב נכנס תמיד מספר שלם, ולכן הפח נבנה במרווח הקרוב ביותר שמתאים. שני הקצוות מסתיימים שטוח, ופח שני לידו ממשיך את הדוגמה.",
   "corrugated.pitchNote": "{count} לרוחב, {pitch} כל אחד",

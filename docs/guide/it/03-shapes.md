@@ -576,15 +576,16 @@ Ogni profilo è un corpo esatto: puoi raccordarne e smussarne gli spigoli, e l�
 
 ## Lamiera ondulata
 
-{{ui:shape.corrugatedSheet}} in {{ui:library.section.architecture}} serve per tetti e pareti di case, capannoni e rimesse in miniatura. {{ui:prop.corrugatedType}} sceglie la sezione: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} o {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} in {{ui:library.section.architecture}} serve per tetti e pareti di case, capannoni e rimesse in miniatura. {{ui:prop.corrugatedType}} sceglie la sezione: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} o {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} e {{ui:prop.height}} sono le misure esterne della sezione, {{ui:prop.length}} corre lungo le onde. {{ui:prop.corrugatedThickness}} è lo spessore della lamiera stessa.
 - {{ui:prop.corrugatedPitch}} è la distanza da una cresta alla successiva. Nella larghezza ce ne sta sempre un numero intero, quindi la lamiera viene costruita con il passo più vicino che ci sta; la riga sotto l'impostazione lo mostra. I due bordi finiscono piatti: metti due lamiere fianco a fianco e il motivo continua.
+- {{ui:corrugated.rPanel}} e {{ui:corrugated.agPanel}} sono le due lamiere che rivestono la maggior parte degli edifici in metallo del Nord America. Ognuna parte dalle proporzioni di quella vera: un passo di 9,6 volte l'altezza per il pannello R (12 su 1 1/4 pollici), di 12 volte per il pannello Ag (9 su 3/4 di pollice). Fai la lamiera larga un numero intero di passi e tornano esatte.
 - Le onde piccole si stampano in piano. Metti in piedi, su un'estremità, una lamiera con onde grandi, altrimenti le creste hanno bisogno di supporti.
 
 La lamiera è un corpo esatto: puoi tagliarvi dei fori e raccordare i suoi spigoli, e l'esportazione STEP la scrive come tale.
 
-![Le quattro lamiere fianco a fianco: ondulata, grecata, nervata e aggraffata.](shot:corrugated-sheet)
+![Le sei lamiere fianco a fianco: ondulata, grecata, nervata, pannello R, pannello Ag e aggraffata.](shot:corrugated-sheet)
 
 ## Gemma
 

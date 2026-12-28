@@ -4905,6 +4905,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "corrugated.wave": "Волна",
   "corrugated.trapezoid": "Трапециевидный",
   "corrugated.rib": "Ребристый",
+  "corrugated.rPanel": "Панель R",
+  "corrugated.agPanel": "Панель Ag",
   "corrugated.seam": "Стоячий фальц",
   "corrugated.pitchHint": "От одного гребня до следующего. По ширине всегда помещается целое число, поэтому лист строится с ближайшим подходящим шагом. Оба края заканчиваются плоско, и второй лист рядом продолжает рисунок.",
   "corrugated.pitchNote": "{count} по ширине, по {pitch}",

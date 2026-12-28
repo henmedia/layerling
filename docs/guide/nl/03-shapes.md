@@ -575,15 +575,16 @@ Elk profiel is een exact lichaam: je kunt de randen afronden en afschuinen, en d
 
 ## Golfplaat
 
-{{ui:shape.corrugatedSheet}} onder {{ui:library.section.architecture}} is voor daken en wanden van modelhuizen, hallen en schuren. Met {{ui:prop.corrugatedType}} kies je de doorsnede: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}} of {{ui:corrugated.seam}}.
+{{ui:shape.corrugatedSheet}} onder {{ui:library.section.architecture}} is voor daken en wanden van modelhuizen, hallen en schuren. Met {{ui:prop.corrugatedType}} kies je de doorsnede: {{ui:corrugated.wave}}, {{ui:corrugated.trapezoid}}, {{ui:corrugated.rib}}, {{ui:corrugated.rPanel}}, {{ui:corrugated.agPanel}} of {{ui:corrugated.seam}}.
 
 - {{ui:prop.width}} en {{ui:prop.height}} zijn de buitenmaten van de doorsnede, {{ui:prop.length}} loopt langs de golven. {{ui:prop.corrugatedThickness}} is de dikte van de plaat zelf.
 - {{ui:prop.corrugatedPitch}} is de afstand van de ene golftop tot de volgende. Over de breedte past altijd een heel aantal, daarom wordt de plaat gebouwd met de dichtstbijzijnde afstand die past; de regel onder de instelling toont die. Beide randen eindigen vlak: leg twee platen naast elkaar en het patroon loopt door.
+- {{ui:corrugated.rPanel}} en {{ui:corrugated.agPanel}} zijn de twee platen waarmee de meeste metalen gebouwen in Noord-Amerika bekleed zijn. Beide beginnen met de verhoudingen van de echte plaat: een afstand van 9,6 keer de hoogte bij het R-paneel (12 op 1 1/4 inch), 12 keer bij het Ag-paneel (9 op 3/4 inch). Maak de plaat een heel aantal afstanden breed, dan kloppen ze precies.
 - Kleine golven print je liggend. Zet een plaat met grote golven op zijn kopse kant, anders hebben de golven steun nodig.
 
 De plaat is een exact lichaam: je kunt er gaten in snijden en de randen afronden, en de STEP-export schrijft hem ook zo.
 
-![De vier golfplaten naast elkaar: golf, trapeziumplaat, ribbenplaat en felsnaad.](shot:corrugated-sheet)
+![De zes golfplaten naast elkaar: golf, trapeziumplaat, ribbenplaat, R-paneel, Ag-paneel en felsnaad.](shot:corrugated-sheet)
 
 ## Edelsteen
 
