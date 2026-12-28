@@ -159,7 +159,7 @@ describe("gemstone as an exact CAD body", () => {
     const { solid: emerald } = buildSolid(gem("emerald", { gemFlatBack: true }));
     const topEdges = cad.getSubShapes(emerald, "edge").filter((edge) => {
       const box = cad.getBoundingBox(edge);
-      return Math.abs(box.ymax - 6) < 1e-3 && Math.abs(box.ymin - 6) < 1e-3 && Math.hypot(box.xmax - box.xmin, box.zmax - box.zmin) > 2;
+      return Math.abs(box.ymax - 4) < 1e-3 && Math.abs(box.ymin - 4) < 1e-3 && Math.hypot(box.xmax - box.xmin, box.zmax - box.zmin) > 2;
     });
     expect(topEdges.length).toBeGreaterThan(0);
     const filletedEmerald = cad.fillet(emerald, [topEdges[0]], 0.15);

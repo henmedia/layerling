@@ -32,7 +32,7 @@ export const MIN_GEM_GIRDLE = 0.2;
 
 export const DEFAULT_GEM_FLAT_BACK = true;
 export const DEFAULT_GEM_WIDTH = 10;
-export const DEFAULT_GEM_HEIGHT = 6;
+export const DEFAULT_GEM_HEIGHT = 4;
 
 /** Natural depth / width ratio for each cut when created or when switching cuts. */
 export const GEM_CUT_ASPECT: Readonly<Record<GemCut, number>> = {
@@ -430,8 +430,9 @@ function buildEmeraldFaces(layout: GemstoneLayout): GemPoint[][] {
   const { table, girdleBottom, girdleTop, height, flatBack, crownHeight, pavilionHeight } = layout;
   const gTop = ring(1, girdleTop);
   const gBot = ring(1, girdleBottom);
-  const c1 = ring(1 - 0.35 * (1 - table), girdleTop + 0.42 * crownHeight);
-  const c2 = ring(1 - 0.7 * (1 - table), girdleTop + 0.76 * crownHeight);
+  // Steep at the girdle and flatter from step to step, so each one catches the light on its own.
+  const c1 = ring(1 - 0.2 * (1 - table), girdleTop + 0.42 * crownHeight);
+  const c2 = ring(1 - 0.52 * (1 - table), girdleTop + 0.76 * crownHeight);
   const tRing = ring(table, height);
 
   const interior: GemPoint = { x: 0, y: (girdleBottom + girdleTop) / 2, z: 0 };
@@ -493,10 +494,10 @@ function buildPrincessFaces(layout: GemstoneLayout): GemPoint[][] {
   ];
   const atY = (pts: Vec2[], y: number): GemPoint[] => pts.map((p) => ({ x: p.x, y, z: p.z }));
 
-  const rS = table + 0.6 * (1 - table);
-  const yS = girdleTop + 0.5 * crownHeight;
-  const rE = table + 0.3 * (1 - table);
-  const yE = girdleTop + 0.8 * crownHeight;
+  const rS = table + 0.7 * (1 - table);
+  const yS = girdleTop + 0.55 * crownHeight;
+  const rE = table + 0.35 * (1 - table);
+  const yE = girdleTop + 0.86 * crownHeight;
 
   const tPts = atY(square2D(table), height);
   const ePts = atY(axis2D(rE), yE);

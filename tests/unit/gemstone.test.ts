@@ -167,10 +167,10 @@ describe("gemstone shape", () => {
   });
 
   it("starts elongated cuts with matching aspect ratios and adjusts depth when switching cuts", () => {
-    expect(gemstoneDefaultDimensions("round")).toEqual({ width: 10, depth: 10, height: 6 });
-    expect(gemstoneDefaultDimensions("emerald")).toEqual({ width: 10, depth: 14, height: 6 });
-    expect(gemstoneDefaultDimensions("pear")).toEqual({ width: 10, depth: 15, height: 6 });
-    expect(gemstoneDefaultDimensions("marquise")).toEqual({ width: 10, depth: 20, height: 6 });
+    expect(gemstoneDefaultDimensions("round")).toEqual({ width: 10, depth: 10, height: 4 });
+    expect(gemstoneDefaultDimensions("emerald")).toEqual({ width: 10, depth: 14, height: 4 });
+    expect(gemstoneDefaultDimensions("pear")).toEqual({ width: 10, depth: 15, height: 4 });
+    expect(gemstoneDefaultDimensions("marquise")).toEqual({ width: 10, depth: 20, height: 4 });
 
     expect(gemstoneSizeForCut("round", "emerald", 10, 10)).toEqual({ width: 10, depth: 14 });
     expect(gemstoneSizeForCut("emerald", "marquise", 10, 14)).toEqual({ width: 10, depth: 20 });
@@ -190,7 +190,7 @@ describe("gemstone shape", () => {
     expect(shape.kind).toBe("gemstone");
     expect(shape.width).toBe(10);
     expect(shape.depth).toBe(15);
-    expect(shape.height).toBe(6);
+    expect(shape.height).toBe(4);
     expect(stepSourceForShape(shape)).toBe("profile");
 
     const saved = shapeDefaultsFromShape(shape);
@@ -237,5 +237,25 @@ describe("gemstone shape", () => {
     expect(DEFAULT_GEM_GIRDLE).toBe(0.4);
     expect(DEFAULT_GEM_FLAT_BACK).toBe(true);
     expect(MIN_GEM_GIRDLE).toBe(0.2);
+  });
+
+  it("is convex, and no step of a cut lies as steep as the next", () => {
+    for (const gemCut of GEM_CUTS) for (const gemFlatBack of [true, false]) for (const gemTable of [0.25, 0.57, 0.75]) for (const gemCrown of [0.15, 0.6]) {
+      const faces = gemstoneFaces({ gemCut, gemFlatBack, gemTable, gemCrown, width: 10, depth: 10 * GEM_CUT_ASPECT[gemCut], height: 4 });
+      if (!faces) continue;
+      const corners = faces.flat();
+      for (const [a, b, c] of faces) {
+        const [ux, uy, uz, vx, vy, vz] = [b.x - a.x, b.y - a.y, b.z - a.z, c.x - a.x, c.y - a.y, c.z - a.z];
+        const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+        const length = Math.hypot(...n);
+        for (const p of corners) expect(((p.x - a.x) * n[0] + (p.y - a.y) * n[1] + (p.z - a.z) * n[2]) / length, `${gemCut} ${gemFlatBack} ${gemTable} ${gemCrown}`).toBeLessThan(1e-9);
+      }
+    }
+    // The emerald's three steps, seen from the front, each at least ten degrees flatter than the one below.
+    const steps = gemstoneFaces({ gemCut: "emerald", width: 10, depth: 14, height: 4 })!.filter((face) => face.length === 4 && face.every((p) => p.z > 0) && face.some((p) => Math.abs(p.x) > 1))
+      .map((face) => ({ low: Math.min(...face.map((p) => p.y)), high: Math.max(...face.map((p) => p.y)), near: Math.min(...face.map((p) => p.z)), far: Math.max(...face.map((p) => p.z)), level: Math.abs(face[0].x + face[1].x + face[2].x + face[3].x) < 1e-9 }))
+      .filter((face) => face.level).sort((a, b) => a.low - b.low).map((face) => (Math.atan2(face.high - face.low, face.far - face.near) * 180) / Math.PI);
+    expect(steps).toHaveLength(4);
+    for (let i = 1; i < steps.length; i += 1) expect(steps[i - 1] - steps[i]).toBeGreaterThan(10);
   });
 });
