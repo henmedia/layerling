@@ -39,19 +39,53 @@ type Run = { ends: [End, End]; round: { centre: Vec3; axis: Vec3; angle: number 
 
 /** An edge to lay the moulding along, with the faces that meet there. */
 export type MouldingEdge = { edge: ShapeHandle; faces: ShapeHandle[] };
-/** How many of the picked edges lie on each face, full circles left out: alone in their loop, they have no corner to leave open. */
-type PickedEdges = Map<ShapeHandle, number>;
+/** For each picked edge, how many of them hang together with it on each of its faces. */
+type PickedEdges = Map<ShapeHandle, Map<ShapeHandle, number>>;
+
+/**
+ * Counts the picked edges that hang together on a face. Only those can leave a corner open between them: the rims on both
+ * sides of a hole do not touch, nor does a window touch the outline of its wall. The arcs of one circle count as one.
+ */
+function pickedTogether(cad: OcctKernel, edges: MouldingEdge[]): PickedEdges {
+  const near = 1e-4;
+  const onFace = new Map<ShapeHandle, { edge: ShapeHandle; curve: string; ends: Vec3[] }[]>();
+  for (const { edge, faces } of edges) {
+    const { first, last } = cad.curveParameters(edge);
+    const data = cad.curveData(edge);
+    const curve = data.kind === "circle" ? [data.center.x, data.center.y, data.center.z, data.radius].map((x) => Math.round(x / near)).join() : `${edge}`;
+    const entry = { edge, curve, ends: [first, last].map((param) => cad.curvePointAtParam(edge, param)) };
+    for (const face of new Set(faces)) onFace.set(face, [...(onFace.get(face) ?? []), entry]);
+  }
+  const together: PickedEdges = new Map(edges.map(({ edge }) => [edge, new Map()]));
+  for (const [face, entries] of onFace) {
+    const left = new Set(entries);
+    for (const start of entries) {
+      if (!left.delete(start)) continue;
+      const chain = [start];
+      for (const one of chain) {
+        for (const two of left) {
+          if (!one.ends.some((a) => two.ends.some((b) => distance(a, b) < near))) continue;
+          left.delete(two);
+          chain.push(two);
+        }
+      }
+      const count = new Set(chain.map(({ curve }) => curve)).size;
+      for (const { edge } of chain) together.get(edge)?.set(face, count);
+    }
+  }
+  return together;
+}
 
 /**
  * The wall of an edge: of its two faces the more upright one, so a cornice hangs under the edge of a roof and a skirting
- * board stands on the floor. Of two alike it is the one with more of the picked edges, so that a wall picked as a whole
- * keeps its frame to itself (Discussion #3152), and then the larger one, the wall round a window and not its reveal.
- * A round window picked on both sides of a wall has both rims on its reveal, which is why full circles do not count.
+ * board stands on the floor. Of two alike it is the one where more picked edges hang together with this one, so that a wall
+ * picked as a whole keeps its frame to itself (Discussion #3152), and then the larger one, the wall round a window and
+ * not its reveal.
  */
-function wallFirst(cad: OcctKernel, faces: ShapeHandle[], picked: PickedEdges, middle: Vec3, otherFace: boolean) {
+function wallFirst(cad: OcctKernel, faces: ShapeHandle[], together: Map<ShapeHandle, number> | undefined, middle: Vec3, otherFace: boolean) {
   if (faces.length !== 2) throw new Error(MOULDING_FAILED_MESSAGE);
   const lean = faces.map((face) => Math.abs(normalAt(cad, face, middle).y));
-  const [one, two] = faces.map((face) => picked.get(face) ?? 0);
+  const [one, two] = faces.map((face) => together?.get(face) ?? 0);
   const first = Math.abs(lean[0] - lean[1]) > 0.02 ? lean[0] < lean[1]
     : one !== two ? one > two : cad.getSurfaceArea(faces[0]) >= cad.getSurfaceArea(faces[1]);
   return first === otherFace ? [faces[1], faces[0]] : faces;
@@ -99,7 +133,7 @@ function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, picked: Picked
     })()
   );
   if (!straight && curve.kind !== "circle") throw new Error(MOULDING_CURVE_MESSAGE);
-  const [wall, other] = wallFirst(cad, faces, picked, middle.point, otherFace);
+  const [wall, other] = wallFirst(cad, faces, picked.get(edge), middle.point, otherFace);
   const frameAt = ({ point, tangent }: { point: Vec3; tangent: Vec3 }, fallback?: Vec3): Frame => {
     const out = normalAt(cad, wall, point, fallback);
     return { point, out, away: unit(cross(out, tangent)) };
@@ -569,8 +603,7 @@ export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile,
     const points = mouldingProfilePoints(profile);
     const moments = profileMoments(profile);
     const profileKey = JSON.stringify(profile);
-    const picked: PickedEdges = new Map();
-    for (const face of edges.flatMap(({ edge, faces }) => cad.curveIsClosed(edge) ? [] : faces)) picked.set(face, (picked.get(face) ?? 0) + 1);
+    const picked = pickedTogether(cad, edges);
     const runs = edges.map((edge) => runAlong(cad, edge, picked, otherFace, own));
     openCorners = joinRuns(runs, points);
     const built = runs.map((run) => cachedRunSolid(cad, run, profile, profileKey, points, moments, own));

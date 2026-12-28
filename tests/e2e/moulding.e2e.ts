@@ -139,6 +139,29 @@ describe("a moulding along picked edges", () => {
     expect(made.shared).toBeLessThan(1e-6);
   });
 
+  it("counts only picked edges that hang together: one jamb on both sides, and a window beside a wall picked as a whole (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3), zRange = ({ bounds }: ReturnType<typeof lay>) => [bounds.zmin, bounds.zmax].map((z) => Number(z.toFixed(3)));
+    const wall = cad.cut(box(80, 50, 6), cad.translate(cad.makeBox(20, 25, 20), -10, 12, -10));
+    const jamb = (low: number[], high: number[]) => Math.abs(low[0] - 10) < 1e-3 && Math.abs(high[0] - 10) < 1e-3 && Math.abs(low[2] - high[2]) < 1e-3;
+    expect(edgesOf(wall, jamb)).toHaveLength(2);
+    expect(zRange(lay(wall, jamb, profile))).toEqual([-5, 5]);
+    // A window in the wall of 40 at x = 30, and the whole wall of 60 at z = 20 beside it.
+    const house = cad.cut(box(60, 30, 40), cad.translate(cad.makeBox(10, 12, 16), 25, 9, -8));
+    const both = lay(house, (low, high) => low[2] > 19.99 || (low[0] > 29.99 && low[1] > 8 && high[1] < 22), profile);
+    expect([both.bodies, both.openCorners]).toEqual([2, 0]);
+  });
+
+  it("frames a round window whose rim is cut into arcs by a seam in the wall (PR #3158)", () => {
+    const profile = mouldingProfile("batten", 2, 3);
+    const halves = cad.fuse(cad.translate(cad.makeBox(30, 40, 6), -30, 0, -3), cad.translate(cad.makeBox(30, 40, 6), 0, 0, -3));
+    const wall = cad.cut(halves, cad.translate(cad.makeCylinder(8, 20), 0, 20, -10));
+    const rims = (low: number[], high: number[]) => Math.abs(low[2] - high[2]) < 1e-3 && low[0] > -9 && high[0] < 9 && low[1] > 11 && high[1] < 29;
+    expect(edgesOf(wall, rims).length).toBeGreaterThan(2);
+    const made = lay(wall, rims, profile);
+    expect([made.bodies, made.openCorners]).toEqual([2, 0]);
+    expect([made.bounds.xmin, made.bounds.xmax, made.bounds.zmin, made.bounds.zmax].map((x) => Number(x.toFixed(3)))).toEqual([-11, 11, -5, 5]);
+  });
+
   it("ends square where the picked edges end: a skirting board on three walls", () => {
     const profile = mouldingProfile("skirting", 3, 9), s = section(profile);
     const made = lay(box(60, 30, 40), (low, high) => atHeight(0)(low, high) && low[2] < 19.9, profile);
