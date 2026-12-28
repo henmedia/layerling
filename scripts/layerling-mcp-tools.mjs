@@ -1883,6 +1883,39 @@ export const tools = [
     },
   },
   {
+    name: "layerling_bar_between_points",
+    description: "A bar from one point to another: a strut, a tie rod, a brace, a truss member, like Bar along a measurement among the tape measure's buttons. It is the ordinary cylinder of the shape library with the middle of each end on one of the points, so no angle has to be worked out, and layerling_update_object and every tool work on it afterwards. `past` makes it run on by that much past each point, to reach into the bodies it joins; in a thin wall it can come out on the other side. Points come from layerling_list_edges, layerling_list_faces, layerling_list_reference_points or the objects' positions. The bar does not follow when a body at one of its ends is moved: delete it and make it again. One step of the undo history; no measurement is made. Returns the new object. Points closer than 0.05 mm are refused, as they give no direction.",
+    inputSchema: {
+      ...editorTargetSchema,
+      required: ["from", "to"],
+      properties: {
+        ...editorTargetSchema.properties,
+        from: {
+          type: "object",
+          required: ["x", "z"],
+          description: "The point the bar starts at, in mm.",
+          properties: {
+            x: { type: "number", description: "Position along the plate's X." },
+            z: { type: "number", description: "Position along the plate's depth, positive towards the front. The editor's Y counts the other way, so Y = -z." },
+            elevation: { type: "number", description: "Height above the plate, default 0." },
+          },
+        },
+        to: {
+          type: "object",
+          required: ["x", "z"],
+          description: "The point the bar ends at, in mm.",
+          properties: {
+            x: { type: "number", description: "Position along the plate's X." },
+            z: { type: "number", description: "Position along the plate's depth, positive towards the front. The editor's Y counts the other way, so Y = -z." },
+            elevation: { type: "number", description: "Height above the plate, default 0." },
+          },
+        },
+        diameter: { type: "number", description: "Diameter in mm, 0.01 to 480, default 3." },
+        past: { type: "number", description: "How far the bar runs on past each point, in mm, 0 to 480, default 0." },
+      },
+    },
+  },
+  {
     name: "layerling_make_cable_channel",
     description: "Cut a channel for a cable, an LED lead, a ribbon or a cord through one body, like the editor's Cable channel tool: from `entry` to `exit`, two points {x, y, z} in the editor's coordinates (y is the height, as elevation) on or near the body's surface, each moved to the nearest point of the surface. The way is found by itself: it starts and ends straight along the surface's normal, runs straight where it can and bends where it must, no tighter than `minBend` (centre-line radius in mm, default 25; a cable pushes through about five times its diameter), keeping at least `minWall` mm of material to the hull (1.5) and as far from the hull as it can. A hole of its own that reaches into the body but is not grouped with it yet (a bore for an axle) counts too: the channel keeps its wall to it and goes round it. `diameter` in mm (5). `shape` round (default), square (`diameter` is its side) or slot, a flat rectangle for a ribbon, a strap or a cord (`diameter` is its height, `width` its width in mm, 12; it lies flat at the entry, `upright: true` stands it up). `level: true` moves the exit up or down its face to the entry's height, so a channel through a wall comes out level. The channel becomes a bent tube (solid, as a hole, at most 11 bends) grouped with the body, so the body stays exact and the tube can be changed after `layerling_ungroup_objects`. Returns the group and `channel`: its `length`, `minBend` (null when straight), `minWall`, the number of `segments` and the bent tube's `chain` (each a straight `length`, then a bend of `bendAngle` degrees round `bendRadius`, turned by `roll`), the `entry` and `exit` on the surface (the exit as moved by `level`), its `shape` (and a slot's `width` and `upright`), and `tight`/`thin` when a bend or the wall had to be smaller than asked, and `holesAround`, how many such holes of their own it went round. `apply: false` only reports what it would make. Fails with a message when the ends are too close, the body is too thin at an end, no way keeps the wall, or the way needs more than 11 bends.",
     inputSchema: {

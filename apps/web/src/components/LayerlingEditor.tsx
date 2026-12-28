@@ -76,6 +76,7 @@ import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
 import { FIT_TEST_PIN_DIAMETER, fitTestHoles, fitTestShape, fitTestSpot } from "@/lib/fitTest";
 import { fitTestPinBaseChosen } from "@/lib/breakawayBase";
+import { BAR_DIAMETER, BAR_MAX, barBetweenPoints, type ScenePoint } from "@/lib/barBetweenPoints";
 import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, levelCableEnd, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
 import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/CableChannelPanel";
 import type { CadLidRequest } from "@/lib/cadLid";
@@ -10036,6 +10037,25 @@ export function LayerlingEditor({
     },
     [buildPlates, commitShapes, placementWorkplane, setNotice],
   );
+
+  /** The library's cylinder, its saved defaults included, along the line between two points (Discussion #3131). */
+  const barShape = useCallback((from: ScenePoint, to: ScenePoint, diameter: number, past: number) => {
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "cylinder");
+    const placement = barBetweenPoints(from, to, past);
+    if (!asset || !placement) return null;
+    const customization = libraryAssetCustomization(asset, withPrinterPlay(asset.kind, workspaceSettingsRef.current.shapeCustomizations[asset.kind], getPrinterPlay()));
+    const shape = makeShapeFromAsset(asset, undefined, customization);
+    return canonicalizeShape(prepareNewShape(asset, { ...shape, width: diameter, depth: diameter, size: diameter, ...placement }));
+  }, []);
+
+  const addBarBetweenPoints = useCallback((from: ScenePoint, to: ScenePoint, diameter: number, past: number) => {
+    const bar = barShape(from, to, diameter, past);
+    if (!bar) return "noLine";
+    // A second click on the same measurement, a double click for one, would lay a second bar into the first.
+    const same = (["kind", "x", "z", "elevation", "width", "depth", "height", "rotation", "rotationX", "rotationZ"] as const);
+    if (shapesRef.current.some((shape) => same.every((key) => (shape[key] ?? 0) === (bar[key] ?? 0)))) return "there";
+    return commitShapes([...shapesRef.current, bar], bar.id, t("status.shapeAdded", { name: displayShapeName(bar) })) === false ? "refused" : "made";
+  }, [barShape, commitShapes]);
 
   /** Sets the parts picked up with C down on the face (or the workplane) that was clicked, as one step. */
   const dropCarried = useCallback((target: { point: PlacementPoint; normal: PlacementPoint; workplane: PlacementWorkplane; sunk?: boolean }) => {
@@ -28275,6 +28295,25 @@ export function LayerlingEditor({
         };
       }
 
+      if (command.action === "bar_between_points") {
+        const point = (name: "from" | "to"): ScenePoint => {
+          const value = params[name] as Record<string, unknown> | null | undefined;
+          const [x, y, z] = [value?.x, value?.elevation ?? 0, value?.z];
+          if (![x, y, z].every((entry) => typeof entry === "number" && Number.isFinite(entry))) throw new Error(`Pass ${name} as { x, z, elevation } in mm`);
+          mcpCheckRange([[`${name}.x`, x], [`${name}.z`, z], [`${name}.elevation`, y]], MCP_MAX_POSITION, true);
+          return { x, y, z } as ScenePoint;
+        };
+        const measure = (name: "diameter" | "past", least: number, standard: number) => {
+          const value = params[name] ?? standard;
+          if (typeof value !== "number" || !Number.isFinite(value) || value < least || value > BAR_MAX) throw new Error(`${name} must be ${least} to ${BAR_MAX} mm`);
+          return value;
+        };
+        const bar = barShape(point("from"), point("to"), measure("diameter", MIN_SHAPE_DIMENSION, BAR_DIAMETER), measure("past", 0, 0));
+        if (!bar) throw new Error("from and to lie on top of each other, so there is no direction for the bar");
+        commitShapes([...currentShapes(), bar], bar.id, t("status.shapeAddedMcp", { name: displayShapeName(bar) }));
+        return { object: committedSummary(bar) };
+      }
+
       if (command.action === "make_cable_channel") {
         const target = currentShapes().find((shape) => shape.id === params.id);
         if (!target) throw new Error("Pass the id of the body to run the cable channel through");
@@ -30911,6 +30950,7 @@ export function LayerlingEditor({
     applyCustomFontToSelection,
     addGuideLines,
     addReferencePoints,
+    barShape,
     commitNotes,
     applyCadModifierForMcp,
     changeEdgeTreatmentForMcp,
@@ -35105,6 +35145,7 @@ export function LayerlingEditor({
           onCadFacePick={deleteFaceTool ? toggleDeleteFace : edgeModifier?.facePickMode ? pickModifierFaceEdges : toggleSurfaceFace}
           onNoteAdd={addNote}
           onAddReferencePoints={addReferencePoints}
+          onBarBetweenPoints={addBarBetweenPoints}
           onRemoveAllReferencePoints={removeAllReferencePoints}
           onRemoveAllGuideLines={removeAllGuideLines}
           onNoteUpdate={updateNote}

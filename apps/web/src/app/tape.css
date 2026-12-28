@@ -249,6 +249,25 @@
   opacity: 1;
 }
 
+/* Making bars: the line and the label take the click, in the tape's orange rather than the red of deleting. */
+.tape-overlay.bar-mode .tape-segment-group:hover .tape-segment,
+.tape-overlay.bar-mode .tape-segment-group.hovered .tape-segment {
+  stroke: #b66108;
+  stroke-width: 3;
+}
+
+.tape-label.bar-pick {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tape-label.bar-pick:hover,
+.tape-label.bar-pick.hovered {
+  color: #ad5900;
+  border-color: #ad5900;
+  opacity: 1;
+}
+
 /* Mostly behind a body: still readable, but it no longer looks like it floats in front. */
 .tape-label.occluded,
 .tape-segment-group.occluded,
@@ -404,4 +423,33 @@ html[data-theme="dark"] .tape-segment-casing {
 html[data-theme="dark"] .tape-tip {
   color: #1f1a15;
   background: rgba(250, 246, 240, 0.95);
+}
+
+/* The diameter of a bar and how far it runs on, in the row while bars are made. */
+.tape-bar-fields {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.tape-bar-fields .name-tag-measure {
+  width: 62px;
+}
+
+/* On a phone the row no longer fits beside the view bar: it wraps, and lies over the bar's second column. */
+@media (max-width: 560px) {
+  .tape-tool-popover {
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: calc(100vw - 84px);
+    z-index: 2;
+  }
+
+  .camera-controls > .camera-group:has(.tape-tool-popover) {
+    position: relative;
+    z-index: 1;
+  }
 }
