@@ -338,7 +338,7 @@ const lastShell = (shape: WorkplaneShape) => {
   if (at < 0) return null;
   const shell = features[at];
   // Edges rounded after the hollowing lie their radius further in than the wall: one radius, or several on top of each other.
-  const radii = features.slice(at + 1).map((feature) => Math.max(Math.abs(feature.amount), Math.abs(feature.endAmount ?? 0)));
+  const radii = features.slice(at + 1).map((feature) => Math.max(Math.abs(feature.amount), Math.abs(feature.endAmount ?? 0), Math.abs(feature.sideAmount ?? 0)));
   // No wall lies across an open top, so a floor may reach almost up to it. Only the dividers of a stackable box end below
   // it, to leave the foot of the next one its room; a Gridfinity floor and a loose insert do without that.
   const room = shell.shellStack && shell.shellDividers && !shell.shellDividers.insert && !shell.shellGrid ? shellStackRoom(shell.shellStack) : 0;

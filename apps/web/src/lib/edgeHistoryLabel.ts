@@ -18,6 +18,8 @@ export type EdgeHistoryOption = {
   amount: number;
   /** Only for a variable fillet (#687): the radius at the edge's end. */
   endAmount?: number;
+  /** Only for an uneven fillet (Issue #198): its reach down the side faces. */
+  sideAmount?: number;
   /** Only for a concave fillet (#1160). */
   concave?: boolean;
   /** Only for an outward fillet or chamfer (Discussion #2775). */
@@ -38,7 +40,7 @@ export type EdgeHistoryOption = {
  * note on a body made from a shape (Discussion #2253).
  */
 export function edgeHistoryLabel(
-  option: Pick<EdgeHistoryOption, "kind" | "amount" | "endAmount" | "concave" | "outward" | "edgeCount" | "faceCount">,
+  option: Pick<EdgeHistoryOption, "kind" | "amount" | "endAmount" | "sideAmount" | "concave" | "outward" | "edgeCount" | "faceCount">,
   workspace: LengthWorkspace = DEFAULT_EDGE_HISTORY_WORKSPACE,
 ) {
   const effectiveWorkspace: LengthWorkspace = { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy };
@@ -50,6 +52,8 @@ export function edgeHistoryLabel(
   };
   const size = option.endAmount !== undefined
     ? `${withoutUnit(option.amount)}–${withUnit(option.endAmount)}`
+    : option.sideAmount !== undefined
+    ? `${withoutUnit(option.amount)} × ${withUnit(option.sideAmount)}`
     : withUnit(option.amount);
   if (option.kind === "shell") return t("edge.revertShell", { size });
   if (option.kind === "offset") return t("edge.revertOffset", { size });

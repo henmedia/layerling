@@ -735,6 +735,8 @@ export type CadModifierWorkerRequest =
       chamferAngle: number;
       // Only for "fillet" of one edge (#687): the radius at the edge's end, `amount` the one at its start.
       endAmount?: number;
+      // Only for "fillet" (Issue #198): how far it reaches down the faces beside the flat one, `amount` the reach along that one.
+      sideAmount?: number;
       // Only for "fillet" (#1160): a scoop cut out of the edge instead of a rounding, `amount` the radius.
       concave?: boolean;
       // Only for "fillet" and a 45 degree "chamfer" (Discussion #2775): the edge runs out into a foot along its flat face
@@ -801,6 +803,7 @@ export type CadModifierWorkerRequest =
       amount: number;
       chamferAngle: number;
       endAmount?: number;
+      sideAmount?: number;
       concave?: boolean;
       outward?: boolean;
       // As for "preview".
@@ -834,7 +837,7 @@ export type CadModifierWorkerResponse =
     }
   | { type: "disposed"; requestId: number }
   // amount: the largest size that went through, null when none did; endAmount goes with it for a variable fillet.
-  | { type: "largest"; requestId: number; amount: number | null; endAmount?: number }
+  | { type: "largest"; requestId: number; amount: number | null; endAmount?: number; sideAmount?: number }
   // failedEdgeIds: the selected edges the kernel could not treat together.
   // tightestBend: a fillet refused because a picked curve bends round the outside tighter than its radius, in mm (#1473).
   // staleSession: the request belonged to a prepare another one has replaced since; nothing was computed.

@@ -1690,6 +1690,8 @@ export type EdgeTreatmentFeature = {
   chamferAngle?: number;
   /** Only for a fillet of one edge (#687): the radius at the edge's end, `amount` the one at its start. */
   endAmount?: number;
+  /** Only for a fillet (Issue #198): how far it reaches down the faces beside the flat one it is measured on, `amount` its reach along that one. */
+  sideAmount?: number;
   /** Only for a fillet (#1160): the edges were scooped out (a concave fillet) instead of rounded. */
   concave?: boolean;
   /** Only for a fillet or chamfer (Discussion #2775): the edges were run out into a foot (a negative size) instead of cut back. */

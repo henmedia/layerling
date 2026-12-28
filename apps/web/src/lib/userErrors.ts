@@ -140,6 +140,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /the shape covers no bricks/i, key: "ruin.errorMiss" },
   { pattern: /nothing would be left of the wall/i, key: "ruin.errorNothingLeft" },
   // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
+  { pattern: /uneven fillet needs one flat face/i, key: "edge.unevenFlatFaceOnly" },
+  { pattern: /uneven fillet cannot be built on these edges/i, key: "edge.unevenFailed" },
   { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
   { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },
   // A moulding along edges (Discussion #3106, cadMoulding.ts); the edge panel says the same (cadModifierRuntime).

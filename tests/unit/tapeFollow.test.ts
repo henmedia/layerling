@@ -1,0 +1,268 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { MeshBVH } from "three-mesh-bvh";
+import { createShapeObject, rebuildShapes, tapeShapeTopologyKey, turnTagsShown } from "@/components/workplane/viewportShapeObjects";
+import { followTapeEdges, tapeEdgesOfShape, withTapeTopologyKeys } from "@/components/workplane/viewportTape";
+import { tapeSegmentLengths, type TapeModel, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { PROFILE_BAR_TYPES, profileBarScaledPatch, profileBarStartFields, type ProfileBarType } from "@/lib/profileBar";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { matchTapeEdges } from "@/lib/tapeFollow";
+import { normalizeSavedTape } from "@/lib/tapeStore";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * Discussion #3165: the 17.55 mm across the slot of a 33 mm profile were gone when the bar was made 36 mm wide. The slot
+ * does not grow in step with the bar, so its corner lay at other parts of the size. The lengths wanted here come from the
+ * measures of the shapes, not from the code that follows the corners.
+ */
+
+const start = (kind: string, more: Partial<WorkplaneShape> = {}): WorkplaneShape => ({
+  ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === kind)!, { x: 0, z: 0 }), id: "a", ...more,
+});
+
+const bar = (type: ProfileBarType, width: number, height: number, more: Partial<WorkplaneShape> = {}) => start("profileBar", {
+  width, height, depth: 60, ...profileBarStartFields(type, width, height), ...more,
+});
+
+function lengths(model: TapeModel, shapes: WorkplaneShape[]) {
+  const state = {
+    scene: new THREE.Scene(), shapeLayer: new THREE.Group(), helperLayer: new THREE.Group(), shapeRecords: new Map(),
+    sectionPlane: null, officialShapeLayerActive: false, needsRender: false,
+  } as unknown as ThreeState;
+  rebuildShapes(state, shapes, []);
+  return tapeSegmentLengths(state, model).map((entry) => entry.length);
+}
+
+const partsOf = (shape: WorkplaneShape, point: THREE.Vector3): [number, number, number] => [point.x / shape.width!, point.y / shape.height, point.z / shape.depth!];
+
+/** A measurement between two places given in millimetres from the middle of the body. */
+function measured(shape: WorkplaneShape, from: THREE.Vector3, to: THREE.Vector3, kind: "vertex" | "edge" | "surface" = "vertex"): TapeModel {
+  return {
+    points: [from, to].map((place, index) => ({ id: `p${index}`, x: 0, y: 0, z: 0, attachment: { shapeId: shape.id, kind, normalized: partsOf(shape, place) } })),
+    segments: [{ id: "s", startId: "p0", endId: "p1" }],
+    startPointId: null,
+    hover: null,
+  };
+}
+
+function follow(model: TapeModel, before: WorkplaneShape[], after: WorkplaneShape[]): { model: TapeModel; moved: number } {
+  const byId = (shapes: WorkplaneShape[]) => new Map(shapes.map((shape) => [shape.id, shape]));
+  const { places, edges } = followTapeEdges(model, byId(before), byId(after));
+  return {
+    moved: places.size,
+    model: {
+      ...model,
+      points: model.points.map((point) => (places.has(point.id) ? { ...point, attachment: { ...point.attachment!, normalized: places.get(point.id)! } } : point)),
+      segments: model.segments.map((segment) => (edges.has(segment.id) ? { ...segment, edge: { ...segment.edge!, normalizedPoints: edges.get(segment.id)! } } : segment)),
+    },
+  };
+}
+
+/** The corners of a body on its front, as they are drawn. */
+const frontCorners = (shape: WorkplaneShape) => tapeEdgesOfShape(shape)
+  .flatMap((path) => [path[0], path[path.length - 1]])
+  .filter((point) => Math.abs(point.z - shape.depth! / 2) < 1e-4);
+
+/** The front corner right of the middle nearest to a place, and its mirror image on the left. */
+function pair(shape: WorkplaneShape, x: number, y: number) {
+  const right = frontCorners(shape).reduce((best, point) => (Math.hypot(point.x - x, point.y - y) < Math.hypot(best.x - x, best.y - y) ? point : best));
+  expect(Math.hypot(right.x - x, right.y - y)).toBeLessThan(1e-3);
+  return [right.clone().setX(-right.x), right] as const;
+}
+
+const scaled = (shape: WorkplaneShape, x: number, y: number): WorkplaneShape => ({
+  ...shape, width: shape.width! * x, height: shape.height * y, depth: shape.depth! * x, ...profileBarScaledPatch({ ...shape, width: shape.width! }, x, y),
+});
+
+describe("a measurement goes with the corner it was put on when the body changes (Discussion #3165)", () => {
+  it("reads the slot of a 33 mm profile again at 36 mm, and as before when it is taken back", () => {
+    const before = bar("slotted", 33, 33);
+    const lip = before.height / 2 - before.profileBarFlange!;
+    const model = measured(before, ...pair(before, 17.55 / 2, lip));
+    expect(lengths(model, [before])[0]).toBeCloseTo(17.55, 3);
+
+    const after = scaled(before, 36 / 33, 36 / 33);
+    const there = follow(model, [before], [after]);
+    expect(there.moved).toBe(2);
+    expect(lengths(there.model, [after])[0]).toBeCloseTo(18.6, 3);
+    const back = follow(there.model, [after], [before]);
+    expect(lengths(back.model, [before])[0]).toBeCloseTo(17.55, 3);
+  });
+
+  it("finds them again once picking has sorted the triangles of the drawn body", () => {
+    for (const type of PROFILE_BAR_TYPES) {
+      const before = bar(type, 32, 32);
+      // The drawn body and the edges looked up for the measurement share one geometry; the search tree reorders it in place.
+      createShapeObject(before, true).traverse((child) => {
+        if (child instanceof THREE.Mesh) new MeshBVH(child.geometry);
+      });
+      expect(matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape({ ...before, width: 36 })), type).not.toBeNull();
+    }
+  });
+
+  it.each([1.02, 1.3, 2, 0.6])("keeps reading the web of an I beam when only the width changes, times %s", (factor) => {
+    const before = bar("i", 20, 20, { profileBarRadius: 0 });
+    const model = measured(before, ...pair(before, before.profileBarWeb! / 2, 10 - before.profileBarFlange!));
+    const after = { ...before, width: 20 * factor };
+    const there = follow(model, [before], [after]);
+    expect(lengths(there.model, [after])[0]).toBeCloseTo(before.profileBarWeb!, 3);
+  });
+
+  it("follows a web that is itself made thicker", () => {
+    const before = bar("i", 20, 20, { profileBarRadius: 0 });
+    const model = measured(before, ...pair(before, before.profileBarWeb! / 2, 10 - before.profileBarFlange!));
+    const after = { ...before, profileBarWeb: 5 };
+    expect(lengths(follow(model, [before], [after]).model, [after])[0]).toBeCloseTo(5, 3);
+  });
+
+  it.each(PROFILE_BAR_TYPES)("finds every corner of the profile %s again", (type) => {
+    const before = bar(type, 30, 30);
+    for (const after of [scaled(before, 1.1, 1.1), { ...before, width: 33 }, { ...before, height: 34 }, { ...before, depth: 90 }]) {
+      const match = matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape(after));
+      expect(match).not.toBeNull();
+      const wanted = new Set(frontCorners(after).map((point) => `${point.x.toFixed(3)},${point.y.toFixed(3)}`));
+      const found = new Set(frontCorners(before).map((point) => match!.point(point, true)!).map((point) => `${point.x.toFixed(3)},${point.y.toFixed(3)}`));
+      expect(found).toEqual(wanted);
+    }
+  });
+
+  it("keeps its part of the way along a straight edge, and a whole edge measured", () => {
+    const before = bar("i", 20, 20, { profileBarRadius: 0 });
+    const after = { ...before, width: 40, depth: 90 };
+    const y = 10 - before.profileBarFlange!;
+    const at = (part: number, depth: number) => new THREE.Vector3(before.profileBarWeb! / 2, y, (part - 0.5) * depth);
+    const quarter = follow(measured(before, at(0.25, 60), at(1, 60), "edge"), [before], [after]);
+    expect(lengths(quarter.model, [after])[0]).toBeCloseTo(67.5, 3);
+
+    const model = measured(before, at(0, 60), at(1, 60), "edge");
+    model.segments[0].edge = { key: "k", shapeId: "a", normalizedPoints: [partsOf(before, at(0, 60)), partsOf(before, at(1, 60))] };
+    const whole = follow(model, [before], [after]).model;
+    expect(whole.segments[0].edge!.normalizedPoints[0][0] * 40).toBeCloseTo(before.profileBarWeb! / 2, 3);
+    expect(lengths(whole, [after])[0]).toBeCloseTo(90, 3);
+  });
+
+  it("reads the wall of a tube from rim to rim when the tube grows and the wall stays", () => {
+    const before = start("tube");
+    const after = { ...before, width: before.width! * 1.5, depth: before.depth! * 1.5 };
+    const radii = (shape: WorkplaneShape) => [...new Set(tapeEdgesOfShape(shape).map((path) => new THREE.Box3().setFromPoints(path).max.x.toFixed(3)))].map(Number).sort((a, b) => a - b);
+    const [inner, outer] = radii(before);
+    const model = measured(before, new THREE.Vector3(inner, before.height / 2, 0), new THREE.Vector3(outer, before.height / 2, 0), "edge");
+    const [innerNow, outerNow] = radii(after);
+    const there = follow(model, [before], [after]);
+    expect(there.moved).toBe(2);
+    expect(lengths(there.model, [after])[0]).toBeCloseTo(outerNow - innerNow, 3);
+  });
+
+  it("scales with a plain box, and leaves the other body of a measurement where it is", () => {
+    const before = start("box", { width: 20, depth: 20, height: 20 });
+    const other = start("box", { id: "b", width: 20, depth: 20, height: 20, x: 60 });
+    const corner = (x: number) => new THREE.Vector3(x, 10, 10);
+    const model = measured(before, corner(-10), corner(10));
+    model.points.push({ id: "q", x: 0, y: 0, z: 0, attachment: { shapeId: "b", kind: "vertex", normalized: [-0.5, 0.5, 0.5] } });
+    model.segments.push({ id: "t", startId: "p1", endId: "q" });
+    const after = { ...before, width: 30 };
+    const there = follow(model, [before, other], [after, other]);
+    expect(lengths(there.model, [after, other]).map((length) => Math.round(length * 1000) / 1000)).toEqual([30, 35]);
+  });
+
+  it("does the same for a body turned and mirrored", () => {
+    const placed = { rotation: 30, rotationX: 20, rotationZ: -40, mirrorX: true, x: 12, z: -7, elevation: 5 };
+    const before = bar("i", 20, 20, { profileBarRadius: 0, ...placed });
+    const model = measured(before, ...pair(before, before.profileBarWeb! / 2, 10 - before.profileBarFlange!));
+    const after = { ...before, width: 40 };
+    expect(lengths(follow(model, [before], [after]).model, [after])[0]).toBeCloseTo(before.profileBarWeb!, 3);
+  });
+});
+
+describe("what is left to the check of before", () => {
+  it("knows no corner of one profile on another", () => {
+    for (const from of PROFILE_BAR_TYPES) for (const to of PROFILE_BAR_TYPES) {
+      if (from === to) continue;
+      expect(matchTapeEdges(tapeEdgesOfShape(bar(from, 30, 30)), tapeEdgesOfShape(bar(to, 30, 30))), `${from} to ${to}`).toBeNull();
+    }
+  });
+
+  it("says nothing about a point on a face, a body that only moved, and a group", () => {
+    const before = bar("i", 20, 20);
+    const place = new THREE.Vector3(3, 10, 0);
+    expect(follow(measured(before, place, place, "surface"), [before], [{ ...before, width: 40 }]).moved).toBe(0);
+    const corners = pair(before, 10, 10);
+    expect(follow(measured(before, ...corners), [before], [{ ...before, x: 40, color: "#00ff00" }]).moved).toBe(0);
+    expect(tapeEdgesOfShape({ ...before, groupedShapes: [before] })).toEqual([]);
+  });
+});
+
+describe("what the review by Antigravity turned up", () => {
+  const at = (...place: number[]) => new THREE.Vector3(...place);
+  const box = (x: number, z: number, wide = 2) => {
+    const [a, b, c, d] = [at(x, 0, z), at(x + wide, 0, z), at(x + wide, 0, z + 2), at(x, 0, z + 2)];
+    return [[a, b], [b, c], [d, c], [a, d]];
+  };
+
+  it("tells the two arcs of a keyhole apart, whatever order its triangles lie in", () => {
+    const before = start("keyhole");
+    const after = { ...before, depth: before.depth! * 1.5 };
+    createShapeObject(after, true).traverse((child) => { if (child instanceof THREE.Mesh) new MeshBVH(child.geometry); });
+    const [was, is] = [tapeEdgesOfShape(before), tapeEdgesOfShape(after)];
+    const match = matchTapeEdges(was, is)!;
+    was.filter((path) => path.length > 3 && path[0].distanceTo(path[path.length - 1]) > 0.01).forEach((path) => {
+      const moved = match.edge(path)!;
+      const top = (points: readonly THREE.Vector3[]) => Math.sign(points[Math.floor(points.length / 2)].z - points[0].z);
+      expect(moved.length).toBe(path.length);
+      expect(top(moved)).toBe(top(path));
+    });
+  });
+
+  it("tells holes of one form by their order, and gives no answer when that changes", () => {
+    const before = [...box(0, 0), ...box(10, 0)];
+    const moved = matchTapeEdges(before, [...box(13, 0), ...box(9, 0)])!;
+    expect(moved.point(at(0, 0, 0), true)!.x).toBe(9);
+    expect(moved.point(at(10, 0, 0), true)!.x).toBe(13);
+    expect(matchTapeEdges(before, [...box(0, 0), ...box(0, 10)])).toBeNull();
+  });
+
+  it("tells two edges that leave a corner to the same side by their slope, and gives no answer when that changes", () => {
+    const fork = (a: THREE.Vector3, b: THREE.Vector3) => [[at(0, 0, 0), a], [at(0, 0, 0), b]];
+    expect(matchTapeEdges(fork(at(2, 1, 10), at(3, 5, 1)), fork(at(3, 5, 0.1), at(2, 1, 1)))!.point(at(2, 1, 10), true)!.toArray()).toEqual([2, 1, 1]);
+    expect(matchTapeEdges(fork(at(1, 1, 10), at(2, 1, 1)), fork(at(2, 1, 10), at(1, 1, 1)))).toBeNull();
+  });
+
+  it("still finds every corner of a star, a heart, a gear and a ladder of touching parts", () => {
+    for (const kind of ["star", "heart", "gear", "cagedLadder"]) {
+      const before = start(kind);
+      expect(matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape({ ...before, width: before.width! * 1.1 })), kind).not.toBeNull();
+    }
+  });
+
+  it("knows no lobe of a turning knob on a fluted one", () => {
+    const lobed = start("turningKnob", { turningKnobGrip: "lobed" } as Partial<WorkplaneShape>);
+    expect(matchTapeEdges(tapeEdgesOfShape(lobed), tapeEdgesOfShape({ ...lobed, turningKnobGrip: "fluted" } as WorkplaneShape))).toBeNull();
+  });
+
+  it("follows a body whose tag is shown turned over", () => {
+    const before = bar("l", 30, 30, { profileBarRadius: 0 });
+    const after = { ...before, width: 40 };
+    const straight = tapeEdgesOfShape({ ...before }).map((path) => path.map((point) => point.toArray()));
+    turnTagsShown(null, ["a"]);
+    try {
+      expect(tapeEdgesOfShape(before).map((path) => path.map((point) => point.toArray()))).toEqual(straight);
+      expect(matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape(after))).not.toBeNull();
+    } finally {
+      turnTagsShown(null, []);
+    }
+  });
+
+  it("keeps the form of every shape with a saved measurement, and writes it to one saved without", () => {
+    for (const asset of toolbarShapeAssets) {
+      const shape = makeShapeFromAsset(asset, { x: 0, z: 0 });
+      expect(tapeShapeTopologyKey(shape).length, asset.id).toBeLessThanOrEqual(200);
+    }
+    const before = bar("slotted", 33, 33);
+    const key = tapeShapeTopologyKey(before);
+    expect(tapeShapeTopologyKey({ ...before, profileBarSlot: (before.profileBarSlot ?? 8) + 1 } as WorkplaneShape)).not.toBe(key);
+    const model = withTapeTopologyKeys(measured(before, at(16, 16, 0), at(-16, 16, 0)), () => before);
+    expect(model.points[0].attachment!.topologyKey).toBe(key);
+    expect(withTapeTopologyKeys(model, () => bar("i", 33, 33))).toBe(model);
+    expect(normalizeSavedTape(JSON.parse(JSON.stringify(model)))!.points[0].attachment!.topologyKey).toBe(key);
+  });
+});

@@ -81,6 +81,21 @@
   },
   {
     "title": {
+      "en": "A fillet with two sizes",
+      "de": "Verrundung mit zwei Maßen",
+      "da": "En afrunding med to mål"
+    },
+    "body": {
+      "en": "\"Fillet\" has a new switch, \"Uneven (two sizes)\": the rounding then reaches further along one face than along the other, an oval instead of a quarter circle. A lid can get a soft top edge that runs far down the side, for example, and the top stays almost as large as it was.\n\nSet one size for the flat face and one for the faces beside it; \"Swap sizes\" turns them round. The body stays exact, and \"Edit\" brings both sizes back.",
+      "de": "Das Werkzeug „Verrundung“ hat einen neuen Schalter „Ungleich (zwei Maße)“: Die Rundung reicht dann auf einer Fläche weiter als auf der anderen, ein Oval statt eines Viertelkreises. So bekommt zum Beispiel ein Deckel eine weiche Oberkante, die weit an der Seite herunterläuft, und die Oberseite bleibt fast so groß wie vorher.\n\nEin Maß gilt auf der flachen Fläche, eines auf den Flächen daneben; „Maße tauschen“ dreht beide um. Der Körper bleibt exakt, und „Ändern“ bringt beide Maße zurück.",
+      "da": "Værktøjet \"Rund\" har en ny kontakt, \"Uens (to mål)\": afrundingen når så længere ud på den ene flade end på den anden, en oval i stedet for en kvart cirkel. Et låg kan for eksempel få en blød overkant, der løber langt ned ad siden, mens oversiden bliver næsten lige så stor som før.\n\nEt mål gælder på den flade flade og et på fladerne ved siden af; \"Byt om på mål\" bytter dem. Legemet forbliver eksakt, og \"Redigér\" henter begge mål tilbage."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
+  },
+  {
+    "title": {
       "en": "Magnets that hold without glue",
       "de": "Magnete, die ohne Kleber halten",
       "da": "Magneter der holder uden lim"
@@ -227,6 +242,21 @@
     },
     "guide": {
       "section": "pictureFrame"
+    }
+  },
+  {
+    "title": {
+      "en": "Dimensions go along when a body changes size",
+      "de": "Maße gehen mit, wenn sich ein Körper ändert",
+      "da": "Mål følger med, når et legeme ændres"
+    },
+    "body": {
+      "en": "Measure the slot of a profile bar with the tape measure and then make the bar larger: the dimension stays on its corners and shows the new value. Before, it disappeared or showed a wrong number.\n\nThis works for corners and edges of most shapes.",
+      "de": "Miss mit dem Maßband die Nut eines Profilstabs und mach den Stab dann größer: Das Maß bleibt an seinen Ecken und zeigt den neuen Wert. Bisher verschwand es oder zeigte eine falsche Zahl.\n\nDas klappt an Ecken und Kanten der meisten Formen.",
+      "da": "Mål noten i en profilstang med målebåndet, og gør så stangen større: Målet bliver på sine hjørner og viser den nye værdi. Før forsvandt det eller viste et forkert tal.\n\nDet virker på hjørner og kanter af de fleste former."
+    },
+    "guide": {
+      "section": "tapeMeasure"
     }
   }
 ]
