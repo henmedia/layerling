@@ -21,6 +21,26 @@
   },
   {
     "title": {
+      "en": "A ship's hull from its ribs",
+      "de": "Ein Schiffsrumpf aus seinen Spanten",
+      "da": "Et skibsskrog af sine spanter"
+    },
+    "body": {
+      "en": "“Loft sketches” now runs through up to twelve sketches or SVGs. Stack them lying flat, each at a height of its own, select them all and click the tool.\n\nSwitch on “Smooth through the sketches” for one curve through all of them. Then turn the body to lay the hull down.",
+      "de": "„Übergang aus Skizzen“ geht jetzt durch bis zu zwölf Skizzen oder SVGs. Staple sie flach liegend, jede auf ihrer eigenen Höhe, wähle alle aus und klicke auf das Werkzeug.\n\nMit „Glatt durch die Skizzen“ läuft eine Kurve durch alle hindurch. Danach drehst du den Körper, und der Rumpf liegt.",
+      "da": "“Overgang mellem skitser” går nu gennem op til tolv skitser eller SVG'er. Stabl dem liggende fladt, hver i sin egen højde, vælg dem alle, og klik på værktøjet.\n\nMed “Jævn gennem skitserne” løber én kurve gennem dem alle. Drej derefter legemet for at lægge skroget ned."
+    },
+    "guide": {
+      "section": "intersection"
+    },
+    "image": {
+      "file": "loft-ribs-hull.jpg",
+      "width": 1200,
+      "height": 707
+    }
+  },
+  {
+    "title": {
       "en": "An egg that opens on a hinge",
       "de": "Ein Ei zum Aufklappen",
       "da": "Et æg, der kan klappes op"
