@@ -1,7 +1,7 @@
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { createShapeObject, shapeGeometrySignature, tapeShapeTopologyKey } from "@/components/workplane/viewportShapeObjects";
+import { createShapeObject, shapeGeometrySignature, tapeShapeTopologyKey, tapeShapeTopologyText } from "@/components/workplane/viewportShapeObjects";
 import { cadModifierGridfinityForShape } from "@/lib/cadProfileExtrusion";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { meshForShape } from "@/lib/editorMeshCore";
@@ -4568,7 +4568,7 @@ describe("gridfinity outline", () => {
       expect(tapeShapeTopologyKey(shape)).not.toBe(tapeShapeTopologyKey(other));
       // Drawn as a plain slab until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
       expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":[1-9]/);
-      expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":[1-9]/);
+      expect(tapeShapeTopologyText(shape)).toMatch(/"labelKernel":[1-9]/);
       // The viewport and the editor's mesh hold the L with its twelve sockets, not the 4 x 4 plate of its box.
       const cut = signedVolume(gridfinityLabelledTriangles(runtime, shape));
       expect(cut).toBeLessThan(signedVolume(gridfinityTriangles({ ...shape, gridfinityOutline: undefined })) * 0.8);
@@ -4756,7 +4756,7 @@ describe("gridfinity swallowtail", () => {
     expect(tapeShapeTopologyKey(shape)).not.toBe(tapeShapeTopologyKey({ ...shape, gridfinitySwallowtail: false }));
     // Drawn as the plate on its floor until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
     expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":[1-9]/);
-    expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":[1-9]/);
+    expect(tapeShapeTopologyText(shape)).toMatch(/"labelKernel":[1-9]/);
     expect(shapeGeometrySignature({ ...shape, gridfinitySwallowtail: false })).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
     const drawn = new THREE.Box3().setFromObject(createShapeObject(shape, false, undefined, false));
     expect(drawn.max.y - drawn.min.y).toBeCloseTo(7.4, 3);
@@ -5509,7 +5509,7 @@ describe("gridfinity clip notches", () => {
     // Drawn as the plain plate until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
     rememberManifoldRuntime(runtime);
     expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":[1-9]/);
-    expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":[1-9]/);
+    expect(tapeShapeTopologyText(shape)).toMatch(/"labelKernel":[1-9]/);
     expect(shapeGeometrySignature({ ...shape, gridfinityClipNotches: false })).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
     expect(cadModifierGridfinityForShape(shape)).toMatchObject({ gridfinityClipNotches: true, height: 5 });
     expect(sceneShape(shape)).toMatchObject({ gridfinityClipNotches: true });
@@ -5695,7 +5695,7 @@ describe("gridfinity half cells in a baseplate's padding (Discussion #2078)", { 
     expect((mesh({ ...shape, gridfinityHalfCells: false }) - mesh(shape)) / (4 * HALF_SOCKET)).toBeCloseTo(1, 2);
     // Drawn as the plain plate until Manifold is there, the plate is drawn again when it is: its key holds that revision.
     expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":\d+/);
-    expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":\d+/);
+    expect(tapeShapeTopologyText(shape)).toMatch(/"labelKernel":\d+/);
     expect(shapeGeometrySignature({ ...shape, gridfinityHalfCells: false })).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
     // The viewport draws the half sockets as well.
     const drawn = (fields: WorkplaneShape) => {

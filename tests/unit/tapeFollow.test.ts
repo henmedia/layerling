@@ -227,8 +227,8 @@ describe("what the review by Antigravity turned up", () => {
     expect(matchTapeEdges(fork(at(1, 1, 10), at(2, 1, 1)), fork(at(2, 1, 10), at(1, 1, 1)))).toBeNull();
   });
 
-  it("still finds every corner of a star, a heart and a gear", () => {
-    for (const kind of ["star", "heart", "gear"]) {
+  it("still finds every corner of a star, a heart, a gear and a ladder of touching parts", () => {
+    for (const kind of ["star", "heart", "gear", "cagedLadder"]) {
       const before = start(kind);
       expect(matchTapeEdges(tapeEdgesOfShape(before), tapeEdgesOfShape({ ...before, width: before.width! * 1.1 })), kind).not.toBeNull();
     }

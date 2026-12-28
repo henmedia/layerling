@@ -1254,8 +1254,15 @@ export function tapeEdgesOfShape(shape: WorkplaneShape): THREE.Vector3[][] {
     if (line) paths.push(...tapeWorldPaths(line, line.geometry.getAttribute("position")));
   });
   disposeObject(object);
-  tapeShapeEdgePaths.set(shape, paths);
-  return paths;
+  // Where two parts of a body touch, both have the edge: once is enough, and twice could not be told apart.
+  const seen = new Set<string>();
+  const single = paths.filter((path) => {
+    const places = path.map((point) => point.toArray().map((value) => Math.round(value * 1e4) || 0).join(","));
+    const key = places[0] <= places[places.length - 1] ? places.join(" ") : places.reverse().join(" ");
+    return !seen.has(key) && Boolean(seen.add(key));
+  });
+  tapeShapeEdgePaths.set(shape, single);
+  return single;
 }
 
 /**

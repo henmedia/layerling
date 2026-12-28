@@ -525,6 +525,12 @@ function shortTapeTopologyKey(key: string) {
 }
 
 export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
+  const key = tapeShapeTopologyText(shape);
+  return key.length > TAPE_TOPOLOGY_KEY_LONGEST ? shortTapeTopologyKey(key) : key;
+}
+
+/** The form of a body in full, before a long one is made short. */
+export function tapeShapeTopologyText(shape: WorkplaneShape): string {
   const positions = shape.importedMesh?.positions ?? [];
   const positionSample = positions.length > 0
     ? Array.from({ length: Math.min(12, positions.length) }, (_, index) => positions[Math.floor(index * (positions.length - 1) / Math.max(1, Math.min(12, positions.length) - 1))]?.toFixed(4) ?? "0").join(",")
@@ -533,7 +539,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
   const brepSample = brep.length > 0
     ? Array.from({ length: Math.min(8, brep.length) }, (_, index) => brep.charCodeAt(Math.floor(index * (brep.length - 1) / Math.max(1, Math.min(8, brep.length) - 1)))).join(",")
     : "";
-  const key = JSON.stringify({
+  return JSON.stringify({
     kind: shape.kind,
     radius: shape.radius,
     steps: shape.steps,
@@ -1211,7 +1217,6 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     brep: [brep.length, brepSample],
     treatments: shape.edgeTreatments,
   }) + nestedSignatures(shape.groupedShapes, (child) => [child.id], tapeShapeTopologyKey);
-  return key.length > TAPE_TOPOLOGY_KEY_LONGEST ? shortTapeTopologyKey(key) : key;
 }
 
 /**

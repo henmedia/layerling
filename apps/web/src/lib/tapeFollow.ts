@@ -167,6 +167,15 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
         }
       }
     }
+    // Edges along one line, as where two parts of a body touch: told by the two corners they run between.
+    for (const from of part) for (const edge of old[from].leaving) {
+      if (found.has(edge.path)) continue;
+      const [a, b] = [went.get(from), went.get(edge.to)];
+      if (a === undefined || b === undefined) continue;
+      const alike = now[a].leaving.filter((other) => other.to === b && other.way === edge.way);
+      if (alike.length !== 1) return null;
+      found.set(edge.path, { path: alike[0].path, turned: edge.end !== alike[0].end });
+    }
     const edges = new Set(part.flatMap((corner) => old[corner].leaving.map((edge) => edge.path)));
     const reached = new Set([...found.values()].map((partner) => partner.path));
     return went.size === part.length && found.size === edges.size && reached.size === edges.size ? found : null;
