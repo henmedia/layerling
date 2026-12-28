@@ -125,14 +125,15 @@ export function brickFitChanges(shapes: readonly WorkplaneShape[], fit: BrickFit
 
 /**
  * What the button says when it is done, its numbers written as the language writes them (0,15 mm in German): the fit, and
- * after it the pins' own and the wall thickness (at the normal scale) where they are set, under their names in the panel.
+ * after it the pins' own and the wall thickness where they are set, under their names in the panel. The wall is named as
+ * thick as it is on the brick the fit comes from, whose scale this is (brickMeasures).
  */
-export function brickFitMessage(fit: BrickFit): string {
+export function brickFitMessage(fit: BrickFit, scale = 1): string {
   const own = (label: "brick.playPins" | "brick.wall", value: number) => `${t(label)}: ${(value || 0).toLocaleString(numberLocale(), { maximumFractionDigits: 2 })}`;
   return [
     fitMessage(fit),
     ...(typeof fit.pins === "number" ? [own("brick.playPins", normalizeBrickNumber("brickPlay", fit.pins))] : []),
-    ...(typeof fit.wall === "number" ? [own("brick.wall", normalizeBrickWall(fit.wall)!)] : []),
+    ...(typeof fit.wall === "number" ? [own("brick.wall", normalizeBrickWall(fit.wall)! * scale)] : []),
   ].join(" · ");
 }
 

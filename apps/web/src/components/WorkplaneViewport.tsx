@@ -133,7 +133,7 @@ import { createNavlibCameraModel } from "@/lib/navlibCamera";
 import { isNavlibViewCommand, navlibCommandFace } from "@/lib/navlibCommands";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, WORKSPACE_DEFAULT_STORAGE_KEY, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
-import type { BrickFixedScale } from "@/lib/brick";
+import { brickMeasures, brickSettings, type BrickFixedScale } from "@/lib/brick";
 import { brickFitChanges, brickFitMessage, saveBrickFitForNewDesigns, withBrickFit } from "@/lib/brickFit";
 import { brickResizesFreely } from "@/lib/brickResize";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
@@ -14290,7 +14290,7 @@ export function WorkplaneViewport({
           }}
           onBrickFitForAll={onSelectionUpdateShapes ? (fit) => {
             // One undo step for the bricks there are; new ones start with the fit, in new designs too (Discussion #2995).
-            const message = brickFitMessage(fit);
+            const message = brickFitMessage(fit, brickMeasures(brickSettings(shapeWithParametricSource(shapeInDesign ?? selectedShape))).scale);
             const changes = brickFitChanges(shapes, fit);
             if (changes.length > 0) {
               clearMoveDimensions();

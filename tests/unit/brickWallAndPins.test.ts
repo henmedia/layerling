@@ -118,6 +118,8 @@ describe("the pins' own fit and the wall thickness", () => {
     expect(kept.brick).toEqual({ brickPlayUnder: 0, brickPlayPins: -0.05, brickWall: 1.5 });
     expect(withBrickFit(kept, { play: 0, under: null, pins: null, wall: null }).brick).toBeUndefined();
     expect(brickFitMessage(fit)).toBe("Fit for all bricks: 0 mm, underneath 0 mm · Fit of the pins (mm): -0.05 · Wall thickness (mm): 1.5");
+    // On a large brick the panel shows the wall twice as thick, and so does the message.
+    expect(brickFitMessage({ play: 0, wall: 1.5 }, brickMeasures(brickSettings({ brickScale: "large" })).scale)).toBe("Fit for all bricks: 0 mm · Wall thickness (mm): 3");
 
     // Made through MCP: a fit asked for holds for the pins too, the wall is the kept one unless named or asked to be usual.
     expect(withKeptBrickFit("brick", undefined, kept)).toEqual({ brickPlayUnder: 0, brickPlayPins: -0.05, brickWall: 1.5 });
