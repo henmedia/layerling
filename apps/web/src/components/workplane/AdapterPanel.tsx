@@ -108,6 +108,12 @@ export function AdapterPanel({
         onChange={(value) => onChange({ smooth: value })}
       />
 
+      <label className="edge-modifier-field offset-copy">
+        <input type="checkbox" checked={settings.keepSize} disabled={busy} onChange={(event) => onChange({ keepSize: event.currentTarget.checked })} />
+        <span>{t("adapter.keepSize")}</span>
+      </label>
+      <span className="shell-openings-summary">{t("adapter.keepSizeHint")}</span>
+
       <EdgeModifierSlider
         label={t("adapter.reach")}
         value={settings.reach}

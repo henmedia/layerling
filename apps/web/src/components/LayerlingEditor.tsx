@@ -28253,7 +28253,7 @@ export function LayerlingEditor({
         if (adapterTargets(targets).length !== 2) throw new Error("An adapter goes between two visible solid or hole bodies; show hidden ones first, and leave rulers out");
         const refusal = adapterOptionsRefusal(params);
         if (refusal) throw new Error(refusal);
-        const result = await makeAdapter({ inside: params.inside, wall: params.wall, smooth: params.smooth, reach: params.reach, sideA: params.sideA, sideB: params.sideB }, targets);
+        const result = await makeAdapter({ inside: params.inside, wall: params.wall, smooth: params.smooth, keepSize: params.keepSize, reach: params.reach, sideA: params.sideA, sideB: params.sideB }, targets);
         if (!result.ok) throw new Error(result.message);
         const adapter = currentShapes().find((shape) => shape.id === result.id);
         return { object: adapter ? mcpShapeSummary(adapter) : { id: result.id }, sides: result.sides, openings: result.openings };

@@ -163,3 +163,82 @@ describe("Adapter: a body between the ends of two bodies", () => {
     expect((await make({ ...pipe, hole: true }, duct)).adapter.hole).toBe(false);
   });
 });
+
+describe("Adapter that keeps the diameter (Discussion #3057)", () => {
+  const ring = (id: string, x: number, elevation: number, more: Partial<WorkplaneShape> = {}) => body("cylinder", { id, width: 40, depth: 40, height: 20, x, elevation, ...more });
+  const low = ring("low", 0, 0);
+  /** Side by side and one higher, as in the pictures of the Discussion: an S-bend, and an arch from top to top. */
+  const aside = ring("aside", 130, 170, { z: -60 });
+  const beside = ring("beside", 160, 90);
+  type Solid = Awaited<ReturnType<typeof make>>["solid"];
+  /** How much of a body is cut in a plane through a point; `heading` is square to the plane. */
+  const cutAcross = (solid: Solid, point: THREE.Vector3, heading: THREE.Vector3) => {
+    const turn = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(heading.clone().normalize(), new THREE.Vector3(0, 0, 1)));
+    return solid.transform(turn.elements as never).slice(point.clone().applyMatrix4(turn).z).area();
+  };
+
+  it("is as thick half way as at both ends, where the walls from point to point get thinner", async () => {
+    const thick = Math.PI * 400;
+    // Half way of the S-bend, which is alike both ways, is the middle between the two ends.
+    const middle = new THREE.Vector3(65, 95, -30);
+    const heading = new THREE.Vector3(130 * 1.5, 150 * 1.5 - 150 / 2, -60 * 1.5);
+    const kept = await make(low, aside, { smooth: 100, keepSize: true });
+    const plain = await make(low, aside, { smooth: 100 });
+    expect(Math.abs(cutAcross(kept.solid, middle, heading) / thick - 1)).toBeLessThan(0.01);
+    expect(cutAcross(plain.solid, middle, heading) / thick).toBeLessThan(0.8);
+    // And at both ends it has exactly their outline.
+    for (const y of [20.02, 169.98]) expect(Math.abs(cutAt(kept.solid, y).area / thick - 1)).toBeLessThan(0.01);
+  });
+
+  it("keeps it over an arch from top to top, with the wall as thick at its highest point", async () => {
+    const level = ring("level", 160, 0);
+    const { solid, adapter } = await make(low, level, { sideA: "top", sideB: "top", keepSize: true, inside: "wall", wall: 4 });
+    expect(solid.genus()).toBe(1);
+    // Its highest point is half way: cut there square to the way, it is the ring of the ends.
+    const top = solid.rotate([0, -90, 0]).slice(80);
+    expect(top.area()).toBeCloseTo(Math.PI * (400 - 256), -1);
+    const bounds = top.bounds();
+    expect(bounds.max[0] - bounds.min[0]).toBeCloseTo(40, 1);
+    expect(bounds.max[1] - bounds.min[1]).toBeCloseTo(40, 1);
+    expect(adapter.elevation).toBeCloseTo(20, 2);
+    expect((await make(low, beside, { sideA: "top", sideB: "top", keepSize: true, inside: "wall", wall: 4 })).solid.genus()).toBe(1);
+  });
+
+  it("goes round a corner with a passage from opening to opening", async () => {
+    const lying = body("tube", { id: "lying", width: 40, depth: 40, height: 20, x: 110, elevation: 90, rotationZ: -90 });
+    const made = await make(tube, lying, { inside: "openings", keepSize: true, sideA: "top", sideB: "bottom" });
+    expect(made.openings).toEqual([true, true]);
+    expect(made.solid.genus()).toBe(1);
+  });
+
+  it("holds the outline of two ducts all the way round a bend that also goes sideways", async () => {
+    const place = { x: 150, z: 60, elevation: 130 };
+    const ducts = await make(body("box", { id: "up", width: 20, depth: 40, height: 20 }), body("box", { id: "side", width: 20, depth: 40, height: 20, ...place }), { sideA: "top", sideB: "left", keepSize: true });
+    // A body of one outline is as large as the outline times its middle line, so on the same way a square one measures it.
+    const post = await make(body("box", { id: "up", width: 20, depth: 20, height: 20 }), body("box", { id: "side", width: 20, depth: 20, height: 20, ...place }), { sideA: "top", sideB: "left", keepSize: true });
+    expect(Math.abs(ducts.solid.volume() / (20 * 40) / (post.solid.volume() / (20 * 20)) - 1)).toBeLessThan(0.005);
+  });
+
+  it("is the straight adapter where the ends are in line", async () => {
+    const above = body("box", { id: "above", width: 60, depth: 30, height: 25, elevation: 60 });
+    for (const smooth of [0, 60, 100]) {
+      const [kept, plain] = [await make(pipe, above, { smooth, keepSize: true, inside: "wall" }), await make(pipe, above, { smooth, inside: "wall" })];
+      expect(Math.abs(kept.solid.volume() / plain.solid.volume() - 1), String(smooth)).toBeLessThan(0.005);
+    }
+  });
+
+  it("goes evenly from one size to another", async () => {
+    const thin = ring("thin", 130, 170, { width: 20, depth: 20, z: -60 });
+    const { solid } = await make(low, thin, { keepSize: true });
+    const middle = new THREE.Vector3(65, 95, -30);
+    const cut = cutAcross(solid, middle, new THREE.Vector3(195, 150, -90));
+    expect(Math.abs(cut / (Math.PI * 225) - 1)).toBeLessThan(0.03);
+  });
+
+  it("leaves an end less sharply where a thick tube would fold, and says so where none fits", async () => {
+    // The first curve folds here: its bend at the ends is narrower than the tube.
+    const near = ring("near", 70, 100);
+    expect((await make(low, near, { keepSize: true, inside: "wall" })).solid.genus()).toBe(1);
+    expect(await refused(low, ring("tight", 60, 25), { sideA: "top", sideB: "bottom", keepSize: true })).toBe("tooTight");
+  });
+});

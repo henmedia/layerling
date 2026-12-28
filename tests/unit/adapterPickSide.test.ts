@@ -121,6 +121,19 @@ describe("Clicking the sides in the Adapter window", () => {
     expect(sides()).toEqual(["top", "top"]);
   });
 
+  it("has a switch that keeps the diameter, off until it is asked for", async () => {
+    await openAdapter();
+    const keep = () => panel()!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(keep().checked).toBe(false);
+    await act(async () => keep().click());
+    expect(keep().checked).toBe(true);
+    // Choosing a side afterwards leaves it on.
+    await act(async () => pickButton().click());
+    await click("low", 1, 0, 0);
+    expect(keep().checked).toBe(true);
+    expect(sides()).toEqual(["right", "auto"]);
+  });
+
   it("passes over a click beside the two bodies", async () => {
     await openAdapter();
     await act(async () => pickButton().click());
