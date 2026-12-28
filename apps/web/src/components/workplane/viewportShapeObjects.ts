@@ -3823,7 +3823,7 @@ function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): Workplane
     ? { ...child, finish, paint: ownPaint }
     : { ...child, color: group.color, finish, multicolor: false, gridfinityLabelColor: undefined, paint: undefined };
   if (group.transparent) return { ...tinted, transparent: true };
-  // Switched opaque, a group in one colour is so with see-through parts too (#3163).
+  // Switched opaque, it is so with see-through parts too (#3163).
   if (toldOpaque(group)) return { ...tinted, transparent: false };
   return tinted;
 }

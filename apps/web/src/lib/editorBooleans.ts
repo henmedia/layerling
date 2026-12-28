@@ -26,7 +26,7 @@ import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors, groupStartsInOneColour, multicolorIsFromPaint } from "@/lib/groupColors";
-import { withSharedSeeThrough } from "@/lib/selectionTransparency";
+import { toldOpaque, transparencySetting, withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartPaint, showsForeignPaint } from "@/lib/groupPaint";
@@ -2929,7 +2929,7 @@ async function stretchGroupByParts(
       id: group.id,
       name: group.name,
       hidden: group.hidden,
-      ...(group.transparent ? { transparent: true } : {}),
+      ...(group.transparent ? { transparent: true } : toldOpaque(group) ? { transparent: transparencySetting(part, false) } : {}),
       finish,
       ...appearance,
     }));
@@ -2957,7 +2957,7 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
       ...withNewName(part, name),
       id,
       hidden: group.hidden,
-      ...(group.transparent ? { transparent: true } : {}),
+      ...(group.transparent ? { transparent: true } : toldOpaque(group) ? { transparent: transparencySetting(part, false) } : {}),
       finish,
       ...appearance,
     };
