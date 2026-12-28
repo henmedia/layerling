@@ -7010,11 +7010,12 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
     if (new Set(parts.map((part) => exportColorKey(part.color) ?? part.color)).size < 2) return [shape];
     const restored = restoreGroupedChildren(shape);
-    if (shape.finish === undefined && !shape.transparent) return restored;
+    const opaque = toldOpaque(shape);
+    if (shape.finish === undefined && !shape.transparent && !opaque) return restored;
     return restored.map((part) => ({
       ...part,
       ...(shape.finish !== undefined && part.finish === undefined ? { finish: shape.finish } : {}),
-      ...(shape.transparent ? { transparent: true } : {}),
+      ...(shape.transparent ? { transparent: true } : opaque ? { transparent: transparencySetting(part, false) } : {}),
     }));
   });
 }

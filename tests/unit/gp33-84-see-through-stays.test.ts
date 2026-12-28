@@ -81,6 +81,16 @@ describe("gp33-84: a see-through body stays see-through", () => {
     expect(outer.groupedShapes!.filter((part) => !part.hole).map((part) => part.transparent)).toEqual([true, true]);
   });
 
+  it("#3163 one of two colours switched opaque hands that to its parts too, when it is opened into the group round it", async () => {
+    const plain = await group([body("a", 0, { ...clear, color: "#ff0000" }), body("b", 15, { ...clear, color: "#00ff00" })]);
+    const colours = { ...plain, multicolor: true };
+    const off = { ...colours, transparent: transparencySetting(colours, false) };
+    expect(off.transparent).toBe(false);
+    const outer = await group([off, body("c", 30, clear)]);
+    expect(outer.groupedShapes!.map((part) => Boolean(part.transparent))).toEqual([false, false, true]);
+    expect(transparencySetting(outer, false)).toBeUndefined();
+  });
+
   it("gp33-84 intersection and hull follow the same rule", async () => {
     const both = [body("a", 0, clear), body("b", 10, clear)];
     const mixed = [body("a", 0, clear), body("b", 10)];
