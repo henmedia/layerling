@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { sharedShapeMaterial } from "@/components/workplane/viewportShapeObjects";
-import { buildGroupedShapeFromSelection, buildHullShapeFromSelection, buildIntersectionShapeFromSelection, groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { groupChildAppearance, shapeMaterialSignature, sharedShapeMaterial } from "@/components/workplane/viewportShapeObjects";
+import { buildGroupedShapeFromSelection, buildHullShapeFromSelection, buildIntersectionShapeFromSelection, groupedShape, restoreGroupedChildren, splitShapesByPlane } from "@/lib/editorBooleans";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { nextSelectionTransparency, rebuiltGroupTransparency, transparencySetting } from "@/lib/selectionTransparency";
@@ -81,6 +81,16 @@ describe("gp33-84: a see-through body stays see-through", () => {
     expect(outer.groupedShapes!.filter((part) => !part.hole).map((part) => part.transparent)).toEqual([true, true]);
   });
 
+  it("#3163 one of two colours switched opaque hands that to its parts too, when it is opened into the group round it", async () => {
+    const plain = await group([body("a", 0, { ...clear, color: "#ff0000" }), body("b", 15, { ...clear, color: "#00ff00" })]);
+    const colours = { ...plain, multicolor: true };
+    const off = { ...colours, transparent: transparencySetting(colours, false) };
+    expect(off.transparent).toBe(false);
+    const outer = await group([off, body("c", 30, clear)]);
+    expect(outer.groupedShapes!.map((part) => Boolean(part.transparent))).toEqual([false, false, true]);
+    expect(transparencySetting(outer, false)).toBeUndefined();
+  });
+
   it("gp33-84 intersection and hull follow the same rule", async () => {
     const both = [body("a", 0, clear), body("b", 10, clear)];
     const mixed = [body("a", 0, clear), body("b", 10)];
@@ -135,6 +145,43 @@ describe("gp33-84: a see-through body stays see-through", () => {
     const cut = await group([body("c", 40, clear), hole("h", 40)]);
     const bytes = await exportLylProject({ projectName: "p", createdAt: 1, modifiedAt: 1, shapes: [off, cut], history: [], historyIndex: 0, assets: [] } as never);
     expect((await importLylProject(bytes)).shapes.map((shape) => shape.transparent)).toEqual([false, true]);
+  });
+
+  it("#3163 so can one with a group in it that was resized as a whole, down to the parts of that group", async () => {
+    const inner = await group([body("a", 0, clear), body("b", 15, clear)]);
+    const outer = await group([body("plate", 0, clear), { ...inner, width: inner.width! * 1.5 }]);
+    expect([outer.multicolor, outer.transparent]).toEqual([false, true]);
+    const off = { ...outer, transparent: transparencySetting(outer, false) };
+    expect(off.transparent).toBe(false);
+    const drawn = off.groupedShapes!.map((part) => groupChildAppearance(off, part));
+    expect(drawn.map((part) => part.transparent)).toEqual([false, false]);
+    expect(drawn[1].groupedShapes!.map((part) => groupChildAppearance(drawn[1], part).transparent)).toEqual([false, false]);
+    expect((await group([off, hole("h", 0)])).transparent).toBeUndefined();
+    // With Multicolor on, the parts keep their own looks.
+    const colours = { ...off, multicolor: true };
+    expect(colours.groupedShapes!.map((part) => groupChildAppearance(colours, part).transparent)).toEqual([true, true]);
+  });
+
+  it("#3163 switched opaque, a group is drawn again and stays so when it is split into single parts", async () => {
+    const parts = [body("a", 0, clear), body("b", 40, clear)];
+    const inner = await group([body("c", 40, clear), body("d", 55, clear)]);
+    // Drawn as one body in one colour, with Multicolor on, saved without that choice, and drawn by its parts.
+    const plain = await group(parts);
+    for (const whole of [plain, { ...plain, multicolor: true }, { ...plain, multicolor: undefined }, await group([parts[0], { ...inner, width: inner.width! * 1.1 }])]) {
+      const unset = { ...whole, transparent: undefined };
+      const off = { ...whole, transparent: transparencySetting(whole, false) };
+      expect(off.transparent).toBe(false);
+      expect(shapeMaterialSignature(off)).not.toBe(shapeMaterialSignature(unset));
+      const split = async (target: WorkplaneShape) => {
+        const outcome = await splitShapesByPlane([target], { axis: "x", normal: [1, 0, 0], position: 18 }, () => true, undefined, undefined, undefined, async () => ({ error: "not asked: one part on each side" }));
+        if (outcome.status !== "done") throw new Error(outcome.status);
+        return [...outcome.replacements.values()].flat();
+      };
+      const halves = await split(off);
+      expect(halves).toHaveLength(2);
+      expect(halves.map((half) => Boolean(half.transparent))).toEqual([false, false]);
+      expect((await split({ ...whole, transparent: true })).map((half) => half.transparent)).toEqual([true, true]);
+    }
   });
 
   it("gp33-84 the parts a tool adds to a see-through body take its look", () => {

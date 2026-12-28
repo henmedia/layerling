@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { groupedShape } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -80,6 +80,27 @@ describe("a plain group of overlapping solids in the STEP export (real OCCT kern
     const nested = await exported([group([group([a(), b()]), shape({ id: "c", name: "C", x: 10 })])]);
     expect(nested.exportedCount).toBe(1);
     expect(nested.volume).toBeCloseTo(2000, 3);
+  });
+
+  // Grouped as the editor does it, with no choice about Multicolor: the outer group took the missing choice for Multicolor on.
+  it.each([
+    ["to 80 %", [0.8, 0.8, 0.8], 82752],
+    ["to 200 %", [2, 2, 2], 123600],
+    ["unevenly", [1.5, 0.8, 1], 86450],
+  ])("joins a group resized as a whole %s with the plate it is grouped with (#3163)", async (_name, [x, y, z], volume) => {
+    const made = async (parts: WorkplaneShape[]) => (await buildGroupedShapeFromSelection(parts, 1_000_000)).group!;
+    const post = await made([
+      shape({ id: "post", name: "Post", height: 20 }),
+      shape({ id: "block", name: "Block", width: 20, depth: 20, elevation: 15 }),
+    ]);
+    const resized = { ...post, width: post.width! * x, height: post.height * y, depth: post.depth! * z, elevation: 4 };
+    // In another colour, as parts of one colour would be joined for that alone.
+    const outer = await made([shape({ id: "plate", name: "Plate", width: 160, depth: 100, height: 5, color: "#d12a2a" }), resized]);
+    expect(outer.multicolor).toBe(false);
+    const file = await exported([outer]);
+    expect(file.skipped).toEqual([]);
+    expect(file.solids).toBe(1);
+    expect(file.volume).toBeCloseTo(volume, 1);
   });
 
   it("leaves a part that meets nothing a body of its own", async () => {

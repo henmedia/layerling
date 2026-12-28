@@ -16,12 +16,21 @@ export function nextSelectionTransparency(shapes: Array<Pick<WorkplaneShape, "ho
 
 const isShownSolid = (shape: WorkplaneShape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape);
 
+/**
+ * Whether a group was switched opaque and shows it: one drawn as one body, and any group or bundle in one colour, which
+ * hands it to its parts as it hands them its colour, as with a group in it that was resized (#3163). A bundle or a group
+ * with Multicolor on that is drawn by its parts leaves them their own looks.
+ */
+export function toldOpaque(shape: WorkplaneShape): boolean {
+  return shape.transparent === false && !shape.hole && (shape.multicolor === false || groupDisplayMergeable(shape));
+}
+
 /** Whether a solid is seen through as it is drawn: by its own setting, or, where a group or bundle draws its parts, because every one of them is. */
 function solidSeenThrough(shape: WorkplaneShape): boolean {
   if (shape.transparent) return true;
   // One mesh of its own (a cut, a hull, a loft) or one merged body told to be opaque says itself what it is.
   if (!shape.groupedShapes?.length || shape.importedMesh || shape.groupOperation === "hull" || shape.groupOperation === "blend" || shape.groupOperation === "loft") return false;
-  if (shape.transparent === false && groupDisplayMergeable(shape)) return false;
+  if (toldOpaque(shape)) return false;
   return allSeenThrough(shape.groupedShapes.filter(isShownSolid));
 }
 

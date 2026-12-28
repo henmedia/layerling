@@ -8,6 +8,7 @@ import { partColorFaces, type PartColorFaces, type PartColorInput, type PartColo
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
+import { toldOpaque } from "@/lib/selectionTransparency";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
@@ -1304,7 +1305,8 @@ export function shapeMaterialSignature(shape: WorkplaneShape): string {
     letterColor: gridfinityLabelColor(shape),
     hole: shape.hole ? `${strongHoles ? "strong" : "plain"}:${holeOpacitySetting}:${holeColorSetting.mode}:${holeColorSetting.color}` : false,
     flushFlicker: shape.hole || !keepsMaterialAcrossSelection(shape) ? flushFaces === "flicker" : false,
-    transparent: Boolean(shape.transparent),
+    // A group switched opaque draws see-through parts opaque; one without a setting leaves them as they are.
+    transparent: toldOpaque(shape) ? "off" : Boolean(shape.transparent),
     // A material look of its own (Discussion #1529) draws the body with another material.
     finish: shapeFinish(shape) ?? "",
     multicolor: shape.groupedShapes?.length ? groupShowsPartColors(shape) : undefined,
@@ -3821,6 +3823,8 @@ function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): Workplane
     ? { ...child, finish, paint: ownPaint }
     : { ...child, color: group.color, finish, multicolor: false, gridfinityLabelColor: undefined, paint: undefined };
   if (group.transparent) return { ...tinted, transparent: true };
+  // Switched opaque, it is so with see-through parts too (#3163).
+  if (toldOpaque(group)) return { ...tinted, transparent: false };
   return tinted;
 }
 

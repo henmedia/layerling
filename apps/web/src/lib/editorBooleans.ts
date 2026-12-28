@@ -25,8 +25,8 @@ import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
-import { groupDisplayMergeable, groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
-import { withSharedSeeThrough } from "@/lib/selectionTransparency";
+import { groupDisplayMergeable, groupShowsPartColors, groupStartsInOneColour, multicolorIsFromPaint } from "@/lib/groupColors";
+import { toldOpaque, transparencySetting, withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartPaint, showsForeignPaint } from "@/lib/groupPaint";
@@ -2929,7 +2929,7 @@ async function stretchGroupByParts(
       id: group.id,
       name: group.name,
       hidden: group.hidden,
-      ...(group.transparent ? { transparent: true } : {}),
+      ...(group.transparent ? { transparent: true } : toldOpaque(group) ? { transparent: transparencySetting(part, false) } : {}),
       finish,
       ...appearance,
     }));
@@ -2957,7 +2957,7 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
       ...withNewName(part, name),
       id,
       hidden: group.hidden,
-      ...(group.transparent ? { transparent: true } : {}),
+      ...(group.transparent ? { transparent: true } : toldOpaque(group) ? { transparent: transparencySetting(part, false) } : {}),
       finish,
       ...appearance,
     };
@@ -6015,7 +6015,7 @@ export function rebuiltGroupFinish(
 }
 
 /**
- * A group the person makes of plain solids is drawn as one body, so it starts in one colour; Multicolor brings
+ * A group the person makes of plain solids is one body, so it starts in one colour; Multicolor brings
  * the parts' colours back. Groups saved before keep showing their parts' colours (#1029), and so do the groups
  * the editor makes itself (a name tag's plate and letters). A painted body among them brings its colours along, so the
  * group starts with Multicolor on, as one with a hole cut into it does.
@@ -6024,7 +6024,7 @@ function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   const group = groupedShape(selection);
   if (!group) return null;
   const painted = !group.hole && selection.some((shape) => !shape.locked && showsForeignPaint(shape));
-  if (!groupDisplayMergeable({ ...group, multicolor: false })) return painted ? { ...group, multicolor: true } : group;
+  if (!groupStartsInOneColour(group)) return painted ? { ...group, multicolor: true } : group;
   const finish = sharedSolidFinish(selection);
   return { ...group, multicolor: painted, ...(finish ? { finish } : {}) };
 }
@@ -7010,11 +7010,12 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
     if (new Set(parts.map((part) => exportColorKey(part.color) ?? part.color)).size < 2) return [shape];
     const restored = restoreGroupedChildren(shape);
-    if (shape.finish === undefined && !shape.transparent) return restored;
+    const opaque = toldOpaque(shape);
+    if (shape.finish === undefined && !shape.transparent && !opaque) return restored;
     return restored.map((part) => ({
       ...part,
       ...(shape.finish !== undefined && part.finish === undefined ? { finish: shape.finish } : {}),
-      ...(shape.transparent ? { transparent: true } : {}),
+      ...(shape.transparent ? { transparent: true } : opaque ? { transparent: transparencySetting(part, false) } : {}),
     }));
   });
 }
@@ -7084,7 +7085,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
   // second colour, or drawn as one body. A group set to Multicolor by hand keeps that choice in the group it goes into.
   const byHand = (shape: WorkplaneShape) => showsOwnPartColors(shape) && shape.groupOperation !== "bundle" && shape.multicolor === true && !multicolorIsFromPaint(shape);
   const marked = coloured?.multicolor && selected.some(showsForeignPaint) && !selected.some(byHand)
-    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupDisplayMergeable({ ...coloured, multicolor: false }))
+    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupStartsInOneColour(coloured))
     ? { ...coloured, multicolorFromPaint: true }
     : coloured;
   // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
