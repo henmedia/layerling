@@ -8097,7 +8097,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "moulding.width": "돌출",
   "moulding.height": "높이",
   "moulding.otherFace": "다른 면에 붙이기",
-  "moulding.otherFaceHint": "모서리에서는 두 면이 만납니다. 몰딩은 더 수직에 가까운 면에, 같으면 더 큰 면에 붙습니다. 이 항목은 몰딩을 다른 면으로 옮깁니다.",
+  "moulding.otherFaceHint": "모서리에서는 두 면이 만납니다. 몰딩은 더 수직에 가까운 면에, 같으면 더 큰 면에 붙습니다. 이 항목은 몰딩을 다른 면으로 옮깁니다. 벽 전체를 고르면 몰딩은 그 벽에 그대로 붙습니다.",
   "moulding.errorCurve": "몰딩은 직선 모서리와 원호를 따라갑니다. 선택한 모서리 중 하나는 다른 종류의 곡선입니다.",
   "moulding.errorTooLarge": "몰딩이 이 모서리에 비해 너무 커서 귀퉁이끼리 겹칩니다. 더 작게 하거나 모서리를 적게 선택하세요.",
   "moulding.errorFailed": "이 모서리를 따라서는 몰딩을 만들 수 없습니다. 다른 크기나 더 적은 모서리로 시도하세요.",

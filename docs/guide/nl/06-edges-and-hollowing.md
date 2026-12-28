@@ -81,7 +81,7 @@ Een onderdeel dat als STEP is geïmporteerd houdt ook zijn CAD-geometrie: afschu
 
 Het lijstwerk is een eigen lichaam en kan dus een eigen kleur krijgen. Groepeer het met de muur als je één geheel wilt. Het is een exact lichaam: je kunt het afronden en het staat in een STEP-export.
 
-- **Welk vlak:** bij een rand komen twee vlakken samen, en het lijstwerk ligt tegen het vlak dat het meest rechtop staat. Staan ze allebei rechtop, zoals om een raam, dan neemt het het grootste. {{ui:moulding.otherFace}} legt het op het andere.
+- **Welk vlak:** bij een rand komen twee vlakken samen, en het lijstwerk ligt tegen het vlak dat het meest rechtop staat. Staan ze allebei rechtop, zoals om een raam, dan neemt het het grootste. Kies je een hele wand, dan blijft het lijstwerk op die wand. {{ui:moulding.otherFace}} legt het op het andere.
 - **Hoeken** tussen rechte randen komen in verstek. Het lijstwerk volgt ook cirkelbogen, zoals de rand van een cilinder of de hoeken van een afgeronde plaat. Waar de gekozen randen ophouden, eindigt het recht, zoals een plint bij een deur.
 - {{ui:moulding.sketch}} neemt de buitenste omtrek van een schets in je ontwerp. Teken hem met de muur links en de rand bovenaan; hij wordt uitgerekt tot de maat die je instelt.
 - **Onder een schuin dak** loopt de bovenkant van het lijstwerk door in de helling van het dak. Zo gaat het zonder gat van de goot langs de topgevel omhoog en over de nok. Waar profielen niet op elkaar aan kunnen sluiten, zoals waar een boog wegbuigt van een rechte rand, meldt layerling dat en eindigt het lijstwerk daar in losse stukken.

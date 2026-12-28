@@ -8120,7 +8120,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "moulding.width": "Ausladung",
   "moulding.height": "Höhe",
   "moulding.otherFace": "Auf der anderen Fläche",
-  "moulding.otherFaceHint": "An einer Kante treffen zwei Flächen aufeinander. Die Leiste liegt an der steileren an, bei zwei gleichen an der größeren; damit wechselt sie auf die andere.",
+  "moulding.otherFaceHint": "An einer Kante treffen zwei Flächen aufeinander. Die Leiste liegt an der steileren an, bei zwei gleichen an der größeren; damit wechselt sie auf die andere. Wählst du eine ganze Wand, bleibt die Leiste an dieser Wand.",
   "moulding.errorCurve": "Eine Zierleiste verläuft entlang gerader Kanten und Kreisbögen. Eine der gewählten Kanten ist eine andere Kurve.",
   "moulding.errorTooLarge": "Die Leiste ist für diese Kanten zu groß: Ihre Ecken würden ineinanderlaufen. Mach sie kleiner oder wähle weniger Kanten.",
   "moulding.errorFailed": "Die Leiste lässt sich entlang dieser Kanten nicht bauen. Versuche eine andere Größe oder weniger Kanten.",

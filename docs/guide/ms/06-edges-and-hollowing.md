@@ -81,7 +81,7 @@ Bahagian yang diimport sebagai STEP juga mengekalkan geometri CADnya: chamfer, f
 
 Kumai ialah jasad tersendiri, jadi ia boleh mempunyai warnanya sendiri. Kumpulkannya dengan dinding apabila anda mahu satu bahagian. Ia jasad yang tepat: fillet berfungsi padanya, dan ia ada dalam eksport STEP.
 
-- **Muka yang mana:** dua muka bertemu pada satu tepi, dan kumai bersandar pada yang lebih tegak. Jika kedua-duanya tegak, seperti di sekeliling tingkap, ia mengambil yang lebih besar. {{ui:moulding.otherFace}} memindahkannya ke muka yang satu lagi.
+- **Muka yang mana:** dua muka bertemu pada satu tepi, dan kumai bersandar pada yang lebih tegak. Jika kedua-duanya tegak, seperti di sekeliling tingkap, ia mengambil yang lebih besar. Jika anda memilih seluruh dinding, kumai kekal pada dinding itu. {{ui:moulding.otherFace}} memindahkannya ke muka yang satu lagi.
 - **Bucu** antara tepi lurus dipotong serong (mitre). Kumai juga mengikut lengkok bulatan, seperti bibir silinder atau bucu plat yang dibulatkan. Ia berakhir dengan potongan tegak di tempat tepi yang dipilih berakhir, seperti papan skirting di pintu.
 - {{ui:moulding.sketch}} mengambil garis luar sebuah lakaran dalam reka bentuk anda. Lukis dengan dinding di sebelah kiri dan tepi di bahagian atas; ia diregangkan kepada saiz yang anda tetapkan.
 - **Di bawah bumbung condong** bahagian atas kumai diteruskan mengikut kecerunan bumbung, jadi ia berjalan dari cucur atap naik ke tebar layar dan melepasi perabung tanpa celah. Di tempat profil tidak dapat bertemu, contohnya apabila lengkok membelok menjauhi tepi lurus, layerling memaklumkannya dan kumai berakhir di situ dalam laluan berasingan.

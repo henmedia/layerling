@@ -8097,7 +8097,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Çıkıntı",
   "moulding.height": "Yükseklik",
   "moulding.otherFace": "Diğer yüzde",
-  "moulding.otherFaceHint": "Bir kenarda iki yüz birleşir. Çıta daha dik olana, ikisi benzerse büyük olana yaslanır; bu seçenek onu diğerine taşır.",
+  "moulding.otherFaceHint": "Bir kenarda iki yüz birleşir. Çıta daha dik olana, ikisi benzerse büyük olana yaslanır; bu seçenek onu diğerine taşır. Bir duvarın tamamını seçerseniz çıta o duvarda kalır.",
   "moulding.errorCurve": "Süs çıtası düz kenarlar ve daire yayları boyunca ilerler. Seçilen kenarlardan biri başka bir eğri.",
   "moulding.errorTooLarge": "Süs çıtası bu kenarlar için fazla büyük: köşeleri birbirine girer. Küçültün veya daha az kenar seçin.",
   "moulding.errorFailed": "Süs çıtası bu kenarlar boyunca oluşturulamıyor. Başka bir boyut veya daha az kenar deneyin.",

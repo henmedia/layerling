@@ -8121,7 +8121,7 @@ export const MESSAGES_EN = {
   "moulding.width": "Stands out",
   "moulding.height": "Height",
   "moulding.otherFace": "On the other face",
-  "moulding.otherFaceHint": "Two faces meet at an edge. The moulding lies against the more upright one, or the larger of two alike; this moves it to the other.",
+  "moulding.otherFaceHint": "Two faces meet at an edge. The moulding lies against the more upright one, or the larger of two alike; this moves it to the other. If you pick a whole wall, its moulding stays on that wall.",
   "moulding.errorCurve": "A moulding goes along straight edges and arcs of a circle. One of the picked edges is another curve.",
   "moulding.errorTooLarge": "The moulding is too large for these edges: its corners would run into each other. Make it smaller or pick fewer edges.",
   "moulding.errorFailed": "The moulding cannot be built along these edges. Try another size or fewer edges.",

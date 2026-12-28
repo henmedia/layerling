@@ -81,7 +81,7 @@ A {{ui:editor.tool.fillet}} és a {{ui:editor.tool.chamfer}} mellett található
 
 A díszléc önálló test, ezért saját színe lehet. Csoportosítsd a fallal, ha egy darabot szeretnél. Pontos test: a lekerekítés működik rajta, és benne van a STEP exportban.
 
-- **Melyik lap:** egy élnél két lap találkozik, és a léc a függőlegesebbre simul. Ahol mindkettő függőleges, például egy ablak körül, a nagyobbat választja. A {{ui:moulding.otherFace}} átteszi a másikra.
+- **Melyik lap:** egy élnél két lap találkozik, és a léc a függőlegesebbre simul. Ahol mindkettő függőleges, például egy ablak körül, a nagyobbat választja. Ha egy teljes falat választasz ki, a léc azon a falon marad. A {{ui:moulding.otherFace}} átteszi a másikra.
 - **Az egyenes élek közötti sarkok** gérbe vágva találkoznak. A léc a köríveket is követi, például egy henger peremét vagy egy lekerekített lap sarkait. Ott, ahol a kiválasztott élek véget érnek, egyenesre vágva végződik, mint a szegőléc az ajtónál.
 - A {{ui:moulding.sketch}} egy vázlat külső körvonalát veszi át a tervedből. Úgy rajzold meg, hogy a fal balra, az él felül legyen; a beállított méretre nyúlik.
 - **Ferde tető alatt** a léc teteje a tető lejtésében folytatódik, így az eresztől az oromfalon fel és a gerincen át hézag nélkül fut. Ahol a profilok nem tudnak találkozni, például ahol egy ív elkanyarodik egy egyenes éltől, a layerling jelzi, és a léc ott külön szakaszokban végződik.

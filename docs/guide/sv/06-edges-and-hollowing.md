@@ -81,7 +81,7 @@ En del som importerats som STEP behåller sin CAD-geometri också: avrundning, f
 
 Listen är en egen kropp och kan därför ha en egen färg. Gruppera den med väggen när du vill ha ett stycke. Den är en exakt kropp: avrundningar fungerar på den och den följer med i en STEP-export.
 
-- **Vilken yta:** två ytor möts i en kant, och listen ligger mot den mest upprätta. Står båda upprätt, som runt ett fönster, väljs den största. {{ui:moulding.otherFace}} flyttar den till den andra.
+- **Vilken yta:** två ytor möts i en kant, och listen ligger mot den mest upprätta. Står båda upprätt, som runt ett fönster, väljs den största. Väljer du en hel vägg stannar listen på den väggen. {{ui:moulding.otherFace}} flyttar den till den andra.
 - **Hörn** mellan raka kanter geras. Listen följer också cirkelbågar, till exempel kanten på en cylinder eller hörnen på en rundad platta. Den slutar rakt där de valda kanterna slutar, som en golvsockel vid en dörr.
 - {{ui:moulding.sketch}} tar den yttre konturen av en skiss i din design. Rita den med väggen till vänster och kanten överst; den sträcks till den storlek du ställt in.
 - **Under ett sluttande tak** fortsätter listens överdel i takets lutning, så att den går från takfoten upp längs gaveln och över nocken utan glipa. Där profilerna inte kan mötas, till exempel när en båge viker av från en rak kant, säger layerling till och listen slutar där i separata delar.

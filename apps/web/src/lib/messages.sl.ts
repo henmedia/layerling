@@ -6831,7 +6831,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "moulding.width": "Izstop",
   "moulding.height": "Višina",
   "moulding.otherFace": "Na drugi ploskvi",
-  "moulding.otherFaceHint": "Na robu se stikata dve ploskvi. Letev leži ob bolj pokončni ali ob večji od dveh enakih; to jo prestavi na drugo.",
+  "moulding.otherFaceHint": "Na robu se stikata dve ploskvi. Letev leži ob bolj pokončni ali ob večji od dveh enakih; to jo prestavi na drugo. Če izbereš celo steno, letev ostane na njej.",
   "moulding.errorCurve": "Letev lahko poteka po ravnih robovih in krožnih lokih. Eden od izbranih robov je drugačna krivulja.",
   "moulding.errorTooLarge": "Letev je za te robove prevelika: njeni vogali bi zašli drug v drugega. Zmanjšaj jo ali izberi manj robov.",
   "moulding.errorFailed": "Letve ob teh robovih ni mogoče zgraditi. Poskusi z drugo velikostjo ali manj robovi.",

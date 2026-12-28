@@ -81,7 +81,7 @@ Część zaimportowana jako STEP też zachowuje geometrię CAD: fazowanie, zaokr
 
 Listwa jest osobną bryłą, więc może mieć własny kolor. Zgrupuj ją ze ścianą, jeśli chcesz mieć jeden element. To dokładna bryła: działa na niej zaokrąglanie i trafia do eksportu STEP.
 
-- **Która ściana:** na krawędzi spotykają się dwie ściany i listwa przylega do tej bardziej pionowej. Gdy obie stoją pionowo, jak wokół okna, wybierana jest większa. {{ui:moulding.otherFace}} przenosi listwę na drugą.
+- **Która ściana:** na krawędzi spotykają się dwie ściany i listwa przylega do tej bardziej pionowej. Gdy obie stoją pionowo, jak wokół okna, wybierana jest większa. Jeśli wybierzesz całą ścianę boczną, listwa pozostanie na niej. {{ui:moulding.otherFace}} przenosi listwę na drugą.
 - **Narożniki** między prostymi krawędziami są łączone na ucios. Listwa biegnie też po łukach okręgu, takich jak obrzeże walca czy rogi zaokrąglonej płyty. Tam, gdzie kończą się wybrane krawędzie, kończy się prostym cięciem, jak listwa przypodłogowa przy drzwiach.
 - {{ui:moulding.sketch}} bierze zewnętrzny obrys szkicu z twojego projektu. Narysuj go ze ścianą po lewej i krawędzią u góry; zostanie rozciągnięty do ustawionego rozmiaru.
 - **Pod spadzistym dachem** górna część listwy przechodzi w pochylenie dachu, więc biegnie od okapu w górę szczytu i przez kalenicę bez przerwy. Gdzie profile nie mogą się zejść, na przykład gdy łuk odgina się od prostej krawędzi, layerling o tym informuje, a listwa kończy się tam osobnymi odcinkami.

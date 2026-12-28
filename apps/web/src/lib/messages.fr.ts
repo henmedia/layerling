@@ -8100,7 +8100,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Saillie",
   "moulding.height": "Hauteur",
   "moulding.otherFace": "Sur l'autre face",
-  "moulding.otherFaceHint": "Deux faces se rejoignent à une arête. La moulure s'appuie contre la plus verticale, ou la plus grande de deux semblables ; ceci la passe sur l'autre.",
+  "moulding.otherFaceHint": "Deux faces se rejoignent à une arête. La moulure s'appuie contre la plus verticale, ou la plus grande de deux semblables ; ceci la passe sur l'autre. Si vous choisissez un mur entier, la moulure reste sur ce mur.",
   "moulding.errorCurve": "Une moulure suit des arêtes droites et des arcs de cercle. L'une des arêtes choisies est une autre courbe.",
   "moulding.errorTooLarge": "La moulure est trop grande pour ces arêtes : ses coins se chevaucheraient. Réduisez-la ou choisissez moins d'arêtes.",
   "moulding.errorFailed": "Impossible de construire la moulure le long de ces arêtes. Essayez une autre taille ou moins d'arêtes.",

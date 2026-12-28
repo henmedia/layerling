@@ -8201,7 +8201,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Vuelo",
   "moulding.height": "Alto",
   "moulding.otherFace": "En la otra cara",
-  "moulding.otherFaceHint": "En una arista se juntan dos caras. La moldura se apoya en la más vertical, o en la mayor de dos iguales; esto la pasa a la otra.",
+  "moulding.otherFaceHint": "En una arista se juntan dos caras. La moldura se apoya en la más vertical, o en la mayor de dos iguales; esto la pasa a la otra. Si eliges una pared entera, la moldura se queda en esa pared.",
   "moulding.errorCurve": "Una moldura recorre aristas rectas y arcos de circunferencia. Una de las aristas elegidas es otra curva.",
   "moulding.errorTooLarge": "La moldura es demasiado grande para estas aristas: sus esquinas chocarían entre sí. Hazla más pequeña o elige menos aristas.",
   "moulding.errorFailed": "No se puede construir la moldura a lo largo de estas aristas. Prueba otro tamaño o menos aristas.",

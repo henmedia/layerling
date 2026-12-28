@@ -81,7 +81,7 @@ O piesă importată ca STEP își păstrează și ea geometria CAD: teșiturile,
 
 Bagheta este un corp separat, așa că poate avea propria culoare. Grupeaz-o cu peretele când vrei o singură piesă. Este un corp exact: rotunjirile funcționează pe ea și apare în exportul STEP.
 
-- **Care față:** la o muchie se întâlnesc două fețe, iar bagheta stă lipită de cea mai verticală. Când amândouă sunt verticale, ca în jurul unei ferestre, o alege pe cea mai mare. {{ui:moulding.otherFace}} o mută pe cealaltă.
+- **Care față:** la o muchie se întâlnesc două fețe, iar bagheta stă lipită de cea mai verticală. Când amândouă sunt verticale, ca în jurul unei ferestre, o alege pe cea mai mare. Dacă alegi un perete întreg, bagheta rămâne pe acel perete. {{ui:moulding.otherFace}} o mută pe cealaltă.
 - **Colțurile** dintre muchiile drepte sunt îmbinate la 45 de grade. Bagheta urmează și arcele de cerc, cum sunt marginea unui cilindru sau colțurile unei plăci rotunjite. Se termină drept acolo unde se termină muchiile alese, ca o plintă lângă o ușă.
 - {{ui:moulding.sketch}} preia conturul exterior al unei schițe din proiectul tău. Desenează-l cu peretele în stânga și muchia sus; este întins la mărimea setată.
 - **Sub un acoperiș înclinat** partea de sus a baghetei continuă în panta acoperișului, așa că urcă de la streașină pe fronton și trece peste coamă fără gol. Unde profilele nu se pot întâlni, de exemplu când un arc se depărtează de o muchie dreaptă, layerling te anunță, iar bagheta se termină acolo în tronsoane separate.

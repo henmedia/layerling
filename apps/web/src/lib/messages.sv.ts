@@ -8193,7 +8193,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Utsprång",
   "moulding.height": "Höjd",
   "moulding.otherFace": "På den andra sidan",
-  "moulding.otherFaceHint": "Två sidor möts i en kant. Listen ligger mot den mest upprätta, eller den största av två lika; det här flyttar den till den andra.",
+  "moulding.otherFaceHint": "Två sidor möts i en kant. Listen ligger mot den mest upprätta, eller den största av två lika; det här flyttar den till den andra. Väljer du en hel vägg stannar listen på den väggen.",
   "moulding.errorCurve": "En profillist går längs raka kanter och cirkelbågar. En av de valda kanterna är en annan kurva.",
   "moulding.errorTooLarge": "Listen är för stor för de här kanterna: hörnen skulle gå in i varandra. Gör den mindre eller välj färre kanter.",
   "moulding.errorFailed": "Listen kan inte byggas längs de här kanterna. Prova en annan storlek eller färre kanter.",

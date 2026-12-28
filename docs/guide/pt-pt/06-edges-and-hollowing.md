@@ -81,7 +81,7 @@ Uma peça importada como STEP também mantém a sua geometria CAD: chanfros, arr
 
 A moldura é um corpo próprio, por isso pode ter a sua cor. Agrupa-a com a parede quando quiseres uma só peça. É um corpo exato: os arredondamentos funcionam nela e entra na exportação STEP.
 
-- **Que face:** numa aresta encontram-se duas faces, e a moldura encosta à mais vertical. Quando as duas estão na vertical, como à volta de uma janela, fica na maior. {{ui:moulding.otherFace}} passa-a para a outra.
+- **Que face:** numa aresta encontram-se duas faces, e a moldura encosta à mais vertical. Quando as duas estão na vertical, como à volta de uma janela, fica na maior. Se escolheres uma parede inteira, a moldura fica nessa parede. {{ui:moulding.otherFace}} passa-a para a outra.
 - **Os cantos** entre arestas retas são unidos em meia-esquadria. A moldura também segue arcos de circunferência, como o rebordo de um cilindro ou os cantos de uma placa arredondada. Termina em corte reto onde acabam as arestas escolhidas, como um rodapé junto a uma porta.
 - {{ui:moulding.sketch}} usa o contorno exterior de um esboço do teu projeto. Desenha-o com a parede à esquerda e a aresta no topo; é esticado até ao tamanho que definires.
 - **Sob um telhado inclinado**, a parte de cima da moldura prolonga-se na inclinação do telhado, por isso sobe do beirado pela empena e passa a cumeeira sem falhas. Onde os perfis não se conseguem encontrar, como quando um arco se afasta de uma aresta reta, o layerling avisa e a moldura termina ali em troços separados.

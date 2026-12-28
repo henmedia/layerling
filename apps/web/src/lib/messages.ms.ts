@@ -8097,7 +8097,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Unjuran",
   "moulding.height": "Tinggi",
   "moulding.otherFace": "Pada muka yang lain",
-  "moulding.otherFaceHint": "Dua muka bertemu pada satu tepi. Kumai bersandar pada muka yang lebih tegak, atau yang lebih besar antara dua yang serupa; pilihan ini memindahkannya ke muka yang lain.",
+  "moulding.otherFaceHint": "Dua muka bertemu pada satu tepi. Kumai bersandar pada muka yang lebih tegak, atau yang lebih besar antara dua yang serupa; pilihan ini memindahkannya ke muka yang lain. Jika anda memilih seluruh dinding, kumai kekal pada dinding itu.",
   "moulding.errorCurve": "Kumai mengikut tepi lurus dan lengkok bulatan. Salah satu tepi yang dipilih ialah lengkung jenis lain.",
   "moulding.errorTooLarge": "Kumai terlalu besar untuk tepi ini: bucunya akan bertindih. Kecilkan atau pilih lebih sedikit tepi.",
   "moulding.errorFailed": "Kumai tidak boleh dibina di sepanjang tepi ini. Cuba saiz lain atau kurang tepi.",
