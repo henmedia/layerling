@@ -6411,6 +6411,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceImageTorn": "Peste un colț imaginea se rupe ca un abțibild – rotește-o sau mut-o dacă trebuie să rămână întreagă.",
   "surfaceTexture.bricks": "Cărămizi",
   "inspector.surfaceSpacingBricks": "Lungimea cărămizii",
+  "inspector.surfaceScaleNone": "Setate manual",
+  "inspector.surfaceScaleHint": "Setează dimensiunile la cele ale originalului la această scară, ca să se potrivească cu ferestrele și ușile la aceeași scară. Le poți schimba în continuare mai jos. Rosturile și adâncimile au cel puțin 0,2 mm, ca să se vadă la imprimare.",
   "inspector.surfaceBrickHeight": "Înălțimea rândului",
   "inspector.surfaceBrickJoint": "Lățimea rostului",
   "inspector.surfaceBrickBond": "Prindere",

@@ -1254,6 +1254,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Over et hjørne river billedet i sig som et klistermærke – drej det eller flyt det, hvis det skal være helt.",
   "surfaceTexture.bricks": "Mursten",
   "inspector.surfaceSpacingBricks": "Stenlængde",
+  "inspector.surfaceScaleNone": "Indstillet i hånden",
+  "inspector.surfaceScaleHint": "Sætter målene til den virkelige tings mål i denne målestok, så de passer til vinduer og døre i samme målestok. Du kan stadig ændre dem nedenfor. Fuger og dybder er mindst 0,2 mm, så de kan ses på et print.",
   "inspector.surfaceBrickHeight": "Skiftehøjde",
   "inspector.surfaceBrickJoint": "Fugebredde",
   "inspector.surfaceBrickBond": "Forbandt",

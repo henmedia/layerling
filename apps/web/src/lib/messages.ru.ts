@@ -6702,6 +6702,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceImageTorn": "На углу изображение рвётся, как наклейка, — поверните или сдвиньте его, если оно должно остаться целым.",
   "surfaceTexture.bricks": "Кирпичи",
   "inspector.surfaceSpacingBricks": "Длина кирпича",
+  "inspector.surfaceScaleNone": "Заданы вручную",
+  "inspector.surfaceScaleHint": "Задаёт размеры настоящего образца в этом масштабе, чтобы они подходили к окнам и дверям того же масштаба. Ниже их можно изменить. Швы и глубина не меньше 0,2 мм, чтобы их было видно на отпечатке.",
   "inspector.surfaceBrickHeight": "Высота ряда",
   "inspector.surfaceBrickJoint": "Ширина шва",
   "inspector.surfaceBrickBond": "Перевязка",

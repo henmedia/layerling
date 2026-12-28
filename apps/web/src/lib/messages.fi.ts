@@ -6224,6 +6224,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Kulman yli kulkiessaan kuva repeää kuin tarra – käännä tai siirrä sitä, jos haluat sen pysyvän ehjänä.",
   "surfaceTexture.bricks": "Tiilet",
   "inspector.surfaceSpacingBricks": "Tiilen pituus",
+  "inspector.surfaceScaleNone": "Asetettu käsin",
+  "inspector.surfaceScaleHint": "Asettaa mitat esikuvan mitoiksi tässä mittakaavassa, jotta ne sopivat saman mittakaavan ikkunoihin ja oviin. Voit vielä muuttaa niitä alla. Saumat ja syvyydet ovat vähintään 0,2 mm, jotta ne näkyvät tulosteessa.",
   "inspector.surfaceBrickHeight": "Tiilirivin korkeus",
   "inspector.surfaceBrickJoint": "Sauman leveys",
   "inspector.surfaceBrickBond": "Limitys",

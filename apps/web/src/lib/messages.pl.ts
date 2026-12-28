@@ -6510,6 +6510,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceImageTorn": "Na narożniku obraz rozrywa się jak naklejka. Obróć go albo przesuń, jeśli ma zostać w całości.",
   "surfaceTexture.bricks": "Cegły",
   "inspector.surfaceSpacingBricks": "Długość cegły",
+  "inspector.surfaceScaleNone": "Ustawione ręcznie",
+  "inspector.surfaceScaleHint": "Ustawia wymiary oryginału w tej skali, aby pasowały do okien i drzwi w tej samej skali. Poniżej można je nadal zmieniać. Spoiny i głębokości mają co najmniej 0,2 mm, aby były widoczne na wydruku.",
   "inspector.surfaceBrickHeight": "Wysokość warstwy",
   "inspector.surfaceBrickJoint": "Szerokość spoiny",
   "inspector.surfaceBrickBond": "Wiązanie",

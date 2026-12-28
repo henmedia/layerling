@@ -6230,6 +6230,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Ao passar por um canto, a imagem se rasga como um adesivo: gire-a ou mova-a se ela precisar ficar inteira.",
   "surfaceTexture.bricks": "Tijolos",
   "inspector.surfaceSpacingBricks": "Comprimento do tijolo",
+  "inspector.surfaceScaleNone": "Ajustadas à mão",
+  "inspector.surfaceScaleHint": "Ajusta as medidas para as do original nesta escala, para combinarem com janelas e portas da mesma escala. Você ainda pode mudá-las abaixo. Juntas e profundidades têm pelo menos 0,2 mm, para aparecerem na impressão.",
   "inspector.surfaceBrickHeight": "Altura da fiada",
   "inspector.surfaceBrickJoint": "Largura da junta",
   "inspector.surfaceBrickBond": "Amarração",

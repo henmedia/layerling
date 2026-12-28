@@ -6313,6 +6313,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Över ett hörn rivs bilden upp som ett klistermärke – vrid eller flytta den om den ska förbli hel.",
   "surfaceTexture.bricks": "Tegel",
   "inspector.surfaceSpacingBricks": "Tegellängd",
+  "inspector.surfaceScaleNone": "Inställda för hand",
+  "inspector.surfaceScaleHint": "Ställer in måtten till förlagans i den här skalan, så att de passar till fönster och dörrar i samma skala. Du kan fortfarande ändra dem nedanför. Fogar och djup är minst 0,2 mm, så att de syns på utskriften.",
   "inspector.surfaceBrickHeight": "Skifthöjd",
   "inspector.surfaceBrickJoint": "Fogbredd",
   "inspector.surfaceBrickBond": "Förband",

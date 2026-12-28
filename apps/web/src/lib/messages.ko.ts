@@ -6224,6 +6224,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "모서리를 넘어가면 이미지가 스티커처럼 찢어집니다. 온전하게 유지하려면 회전하거나 위치를 옮기세요.",
   "surfaceTexture.bricks": "벽돌",
   "inspector.surfaceSpacingBricks": "벽돌 길이",
+  "inspector.surfaceScaleNone": "직접 설정",
+  "inspector.surfaceScaleHint": "치수를 이 축척에서의 실물 크기로 맞춰, 같은 축척의 창문과 문에 어울리게 합니다. 아래에서 계속 바꿀 수 있습니다. 줄눈과 깊이는 출력물에서 보이도록 0.2 mm 이상입니다.",
   "inspector.surfaceBrickHeight": "단 높이",
   "inspector.surfaceBrickJoint": "줄눈 너비",
   "inspector.surfaceBrickBond": "쌓기 방식",

@@ -19,6 +19,7 @@ export const SURFACE_TEXTURE_DEFAULT_PATTERNS = [
 
 /** Mirrors `SURFACE_TEXTURE_LIMITS` in `surfaceTexture.ts` (verified by unit test). */
 export const SURFACE_TEXTURE_DEFAULT_LIMITS: Record<string, readonly [number, number]> = {
+  modelScale: [0, 500],
   spacing: [0.5, 200],
   depth: [0.05, 5],
   width: [0.1, 1],

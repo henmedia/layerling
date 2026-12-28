@@ -6177,6 +6177,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "跨过拐角时图片会像贴纸一样撕裂——如果要保持完整，请旋转或移动它。",
   "surfaceTexture.bricks": "砖纹",
   "inspector.surfaceSpacingBricks": "砖长",
+  "inspector.surfaceScaleNone": "手动设置",
+  "inspector.surfaceScaleHint": "把尺寸设为实物在该比例下的尺寸，与同一比例的门窗相配。之后仍可在下方修改。缝宽和深度至少为 0.2 毫米，这样打印后才看得见。",
   "inspector.surfaceBrickHeight": "砖层高度",
   "inspector.surfaceBrickJoint": "缝宽",
   "inspector.surfaceBrickBond": "砌法",

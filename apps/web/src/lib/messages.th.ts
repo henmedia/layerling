@@ -6224,6 +6224,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "เมื่อข้ามมุม รูปภาพจะฉีกเหมือนสติกเกอร์ – หมุนหรือย้ายหากต้องการให้รูปภาพอยู่ครบ",
   "surfaceTexture.bricks": "อิฐ",
   "inspector.surfaceSpacingBricks": "ความยาวอิฐ",
+  "inspector.surfaceScaleNone": "ตั้งค่าเอง",
+  "inspector.surfaceScaleHint": "ตั้งขนาดตามของจริงในมาตราส่วนนี้ เพื่อให้เข้ากับหน้าต่างและประตูในมาตราส่วนเดียวกัน คุณยังเปลี่ยนขนาดได้ที่ด้านล่าง รอยต่อและความลึกจะไม่น้อยกว่า 0.2 มม. เพื่อให้มองเห็นบนชิ้นงานพิมพ์",
   "inspector.surfaceBrickHeight": "ความสูงแถว",
   "inspector.surfaceBrickJoint": "ความกว้างรอยต่อ",
   "inspector.surfaceBrickBond": "รูปแบบการก่อ",

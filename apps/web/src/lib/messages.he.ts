@@ -6396,6 +6396,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceImageTorn": "מעל פינה התמונה נקרעת כמו מדבקה – כדאי לסובב או להזיז אותה אם היא צריכה להישאר שלמה.",
   "surfaceTexture.bricks": "לבנים",
   "inspector.surfaceSpacingBricks": "אורך לבנה",
+  "inspector.surfaceScaleNone": "נקבעו ידנית",
+  "inspector.surfaceScaleHint": "קובע את המידות לפי המקור בקנה מידה זה, כך שיתאימו לחלונות ולדלתות באותו קנה מידה. עדיין אפשר לשנות אותן למטה. המישקים והעומקים הם לפחות 0.2 מ״מ, כדי שייראו בהדפסה.",
   "inspector.surfaceBrickHeight": "גובה נדבך",
   "inspector.surfaceBrickJoint": "רוחב מישק",
   "inspector.surfaceBrickBond": "קשר",

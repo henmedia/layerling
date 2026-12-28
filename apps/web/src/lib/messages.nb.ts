@@ -6224,6 +6224,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.surfaceImageTorn": "Over et hjørne revner bildet som et klistremerke – drei eller flytt det hvis det skal holde seg helt.",
   "surfaceTexture.bricks": "Murstein",
   "inspector.surfaceSpacingBricks": "Steinlengde",
+  "inspector.surfaceScaleNone": "Stilt inn for hånd",
+  "inspector.surfaceScaleHint": "Setter målene til originalens mål i denne målestokken, så de passer til vinduer og dører i samme målestokk. Du kan fortsatt endre dem nedenfor. Fuger og dybder er minst 0,2 mm, så de synes på utskriften.",
   "inspector.surfaceBrickHeight": "Skifthøyde",
   "inspector.surfaceBrickJoint": "Fugebredde",
   "inspector.surfaceBrickBond": "Forband",

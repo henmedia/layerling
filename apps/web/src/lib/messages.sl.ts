@@ -5078,6 +5078,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.surfaceImageTorn": "Čez vogal se slika strga kot nalepka – zasukaj ali premakni jo, če naj ostane cela.",
   "surfaceTexture.bricks": "Opeke",
   "inspector.surfaceSpacingBricks": "Dolžina opeke",
+  "inspector.surfaceScaleNone": "Nastavljeno ročno",
+  "inspector.surfaceScaleHint": "Mere nastavi na mere pravega predmeta v tem merilu, da se ujemajo z okni in vrati v istem merilu. Spodaj jih lahko še spremeniš. Fuge in globine so vsaj 0,2 mm, da so na tisku vidne.",
   "inspector.surfaceBrickHeight": "Višina vrste",
   "inspector.surfaceBrickJoint": "Širina fuge",
   "inspector.surfaceBrickBond": "Vezava",

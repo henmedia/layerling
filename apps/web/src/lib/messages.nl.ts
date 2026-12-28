@@ -6241,6 +6241,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.surfaceImageTorn": "Over een hoek scheurt de afbeelding als een sticker – draai of verschuif haar als ze heel moet blijven.",
   "surfaceTexture.bricks": "Bakstenen",
   "inspector.surfaceSpacingBricks": "Steenlengte",
+  "inspector.surfaceScaleNone": "Met de hand ingesteld",
+  "inspector.surfaceScaleHint": "Zet de maten op die van het origineel in deze modelschaal, zodat ze passen bij ramen en deuren in dezelfde schaal. Je kunt ze hieronder nog aanpassen. Voegen en dieptes zijn minstens 0,2 mm, zodat je ze in de print ziet.",
   "inspector.surfaceBrickHeight": "Laaghoogte",
   "inspector.surfaceBrickJoint": "Voegbreedte",
   "inspector.surfaceBrickBond": "Verband",

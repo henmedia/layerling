@@ -99,6 +99,7 @@ import { crackEdgeNear, crackFillBody, crackNetwork, crackValue, surfaceFillBody
 import { SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
 import { nearestSurfacePoint, unfoldSurface } from "@/lib/surfaceTextureUnfold";
 import { ROOF_KINDS, roofFit, roofValue, sTilePlaces } from "@/lib/surfaceTextureRoof";
+import { normalizeSurfaceTextureScale, surfaceTextureScaleSizes, surfaceTextureTakesScale } from "@/lib/surfaceTextureScale";
 import { BARK_KINDS, BARK_STARTS, BARK_WOOD, barkValue, WOOD_CUTS, WOOD_KINDS, WOOD_RINGS, woodFrame, woodValue, type WoodFrame } from "@/lib/surfaceTextureWood";
 import { holeInsideFaces } from "@/lib/surfaceTextureHoles";
 import { nearestOnOutline, outlineAngle, outlineRing, prismOutline, type SurfaceOutline } from "@/lib/surfaceTextureOutline";
@@ -431,6 +432,11 @@ function normalizeSurfaceTextureRegions(input: unknown): SurfaceTextureRegion[] 
 
 export type SurfaceTextureSettings = {
   pattern: SurfaceTexturePattern;
+  /**
+   * Bricks, siding, half-timbering, stones and roofs: the model scale their sizes were set in, the number behind "1:"
+   * (0: none, sizes set by hand). It fills in the sizes not given (see surfaceTextureScale.ts); the texture is made from those.
+   */
+  modelScale: number;
   /** Distance between grooves or cell centres, in mm (around a cylinder rounded so the pattern closes). */
   spacing: number;
   /** How far the surface moves at the deepest place, in mm. */
@@ -675,6 +681,7 @@ export type SurfaceTextureSettings = {
 
 export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object.freeze({
   pattern: "knurl",
+  modelScale: 0,
   spacing: 3,
   depth: 0.6,
   width: 0.6,
@@ -777,6 +784,8 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
 type NumberKey = { [K in keyof SurfaceTextureSettings]: SurfaceTextureSettings[K] extends number ? K : never }[keyof SurfaceTextureSettings];
 
 export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
+  // From 10 on, 0 being none (see normalizeSurfaceTextureScale).
+  modelScale: [0, 500],
   spacing: [0.5, 200],
   depth: [0.05, 5],
   width: [0.1, 1],
@@ -1045,6 +1054,12 @@ export function normalizeSurfaceTexture(input: unknown): SurfaceTextureSettings 
       if (source[key] === undefined) (target as Record<string, unknown>)[key] = starter[key];
     });
   }
+  // In a model scale the sizes it is not told are the real ones at that scale (Discussion #2924).
+  out.modelScale = surfaceTextureTakesScale(out.pattern) ? normalizeSurfaceTextureScale(out.modelScale) : 0;
+  const scaled = surfaceTextureScaleSizes(out);
+  (Object.keys(scaled) as (keyof typeof scaled)[]).forEach((key) => {
+    if (source[key] === undefined) out[key] = clamp(scaled[key]!, ...SURFACE_TEXTURE_LIMITS[key]);
+  });
   out.patternColor = typeof source.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(source.patternColor) ? source.patternColor.toLowerCase() : "";
   out.imageOwn = normalizeSurfaceTextureOwnImage(source.imageOwn);
   // One's own image asked for without one: the first ready image.

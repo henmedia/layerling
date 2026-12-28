@@ -303,6 +303,44 @@ describe("the surface texture card in a shape's settings", () => {
     expect(rangeNamed(panel, "Spacing")?.value).toBe("3.00");
   });
 
+  it("sets bricks and roofs to a model scale, and knurling after them to its own sizes (Discussion #2924)", async () => {
+    const { panel, calls } = mount(cylinder);
+    expect(selectWith(panel, "87")).toBeUndefined();
+    choosePattern(panel, "Bricks");
+    const scale = () => selectWith(panel, "87")!;
+    expect(scale().value).toBe("none");
+    expect([...scale().options].map((option) => option.textContent)).toEqual(["Set by hand", "O (1:45)", "H0 (1:87)", "TT (1:120)", "N (1:160)", "Own scale"]);
+    choose(scale(), "87");
+    expect(rangeNamed(panel, "Brick length")?.value).toBe("2.59");
+    expect(rangeNamed(panel, "Course height")?.value).toBe("0.86");
+    expect(rangeNamed(panel, "Joint width")?.value).toBe("0.20");
+    // A size changed by hand stays, and so does the scale; taking the scale off keeps the sizes.
+    type(rangeNamed(panel, "Joint width")!, "0.3");
+    expect(scale().value).toBe("87");
+    choose(scale(), "none");
+    expect(rangeNamed(panel, "Brick length")?.value).toBe("2.59");
+    expect(rangeNamed(panel, "Joint width")?.value).toBe("0.30");
+    choose(scale(), "own");
+    expect(rangeNamed(panel, "Own scale 1 :")?.value).toBe("100.00");
+    type(rangeNamed(panel, "Own scale 1 :")!, "76.2");
+    expect(rangeNamed(panel, "Brick length")?.value).toBe("2.95");
+    choose(scale(), "87");
+    expect(rangeNamed(panel, "Own scale 1 :")).toBeUndefined();
+    // The next pattern comes in the same scale, and each covering at the size of its own pieces.
+    choosePattern(panel, "Roof");
+    expect(scale().value).toBe("87");
+    expect(rangeNamed(panel, "Course height")?.value).toBe("1.67");
+    choose(selectWith(panel, "beaver")!, "tiles");
+    expect(rangeNamed(panel, "Course height")?.value).toBe("3.91");
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "roof", roofType: "tiles", modelScale: 87, spacing: 3.91 });
+    choosePattern(panel, "Knurling");
+    expect(selectWith(panel, "87")).toBeUndefined();
+    expect(rangeNamed(panel, "Spacing")?.value).toBe("3.00");
+    choosePattern(panel, "Bricks");
+    expect(rangeNamed(panel, "Course height")?.value).toBe("4.00");
+  });
+
   it("lays half-timbering: its bracing, a storey's height, the beams' width and height, rails and how strong the grain is", async () => {
     const { panel, calls } = mount(cylinder);
     choosePattern(panel, "Half-timbering");
