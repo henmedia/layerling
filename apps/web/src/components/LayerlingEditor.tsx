@@ -180,7 +180,7 @@ import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceToo
 import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRibFace, supportRibShape, writeSupportRibSettings, type SupportRibFace, type SupportRibPlan, type SupportRibSettings } from "@/lib/supportRib";
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
-import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_MARGIN, HOLE_PATTERN_MAX_PERIMETER_START, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, HOLE_PATTERN_MAX_SIZE, HOLE_PATTERN_MAX_SPACING, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_TOP_LAYER_MIN, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
+import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_EDGE_BORDER, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_HOLE_TILT, HOLE_PATTERN_MAX_MARGIN, HOLE_PATTERN_MAX_PERIMETER_START, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, HOLE_PATTERN_MAX_SIZE, HOLE_PATTERN_MAX_SIZE_SPREAD, HOLE_PATTERN_MAX_SPACING, HOLE_PATTERN_MAX_TURN_SPREAD, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_TOP_LAYER_MIN, holeCenterApplies, holeCenterTakesOwnSize, holeSizeSpreads, holeTiltRadians, holeTurnSpreads, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternAsksKernel, holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
@@ -26450,7 +26450,7 @@ export function LayerlingEditor({
           if (!sizes.includes(params.screwSize as ScrewHoleSize)) throw new Error(`perforate_face screwSize for a ${holeType} must be one of ${sizes.join(", ")}`);
           screw = holePatternScrewPatch(holeType, params.screwSize as ScrewHoleSize);
         }
-        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start", "centerHoleSize"]);
+        mcpCheckFiniteNumbers(params, ["size", "height", "depth", "spacing", "rowSpacing", "margin", "holeAngle", "holeTilt", "headSize", "headDepth", "border", "topLayer", "start", "centerHoleSize", "sizeSpread", "turnSpread"]);
         for (const key of ["size", "height", "depth", "spacing", "rowSpacing", "headSize", "headDepth", "topLayer", "centerHoleSize"] as const) {
           const value = params[key];
           // depth 0 stays "right through", as before.
@@ -26476,6 +26476,11 @@ export function LayerlingEditor({
         checkBound("start", 0, HOLE_PATTERN_MAX_PERIMETER_START);
         checkBound("headSize", 1, HOLE_PATTERN_MAX_SIZE);
         checkBound("headDepth", 0.2, HOLE_PATTERN_MAX_SIZE);
+        checkBound("sizeSpread", 0, HOLE_PATTERN_MAX_SIZE_SPREAD);
+        checkBound("turnSpread", 0, HOLE_PATTERN_MAX_TURN_SPREAD);
+        const customFootprint = custom ? holePatternCustomFootprint(custom) : {};
+        if (params.sizeSpread && !holeSizeSpreads({ form, arrangement, holeType })) throw new Error("perforate_face sizeSpread needs arrangement random and holes without a counterbore or countersink");
+        if (params.turnSpread && !holeTurnSpreads({ form, arrangement, ...customFootprint })) throw new Error("perforate_face turnSpread needs arrangement random and form square, rectangle, hexagon, slot or a custom shape that is not round");
         if (typeof params.depth === "number" && params.depth > 0 && params.depth < 0.1) throw new Error("perforate_face depth must be 0 (right through) or at least 0.1 mm");
         if (typeof params.topLayer === "number" && params.topLayer < HOLE_PATTERN_TOP_LAYER_MIN) throw new Error(`perforate_face topLayer must be at least ${HOLE_PATTERN_TOP_LAYER_MIN} mm`);
         if (params.rackUnits !== undefined && params.rackUnits !== null && !(typeof params.rackUnits === "number" && Number.isInteger(params.rackUnits) && params.rackUnits >= 0 && params.rackUnits <= 6)) {
@@ -26515,9 +26520,9 @@ export function LayerlingEditor({
           ...(params.headOnFarSide === true ? { headOnFarSide: true } : {}),
           ...(params.centerHole === true ? { centerHole: true, centerHoleSize: mcpOptionalNumber(params.centerHoleSize) } : {}),
           ...(arrangement === "corners" && count !== undefined ? { cornerCount: count } : {}),
-          ...(arrangement === "random" ? { randomCount: count, randomSeed: mcpOptionalNumber(params.seed) } : {}),
+          ...(arrangement === "random" ? { randomCount: count, randomSeed: mcpOptionalNumber(params.seed), randomSizeSpread: mcpOptionalNumber(params.sizeSpread), randomTurnSpread: mcpOptionalNumber(params.turnSpread) } : {}),
           ...(arrangement === "corners" && params.rack === true ? { rack: true, rackUnits: mcpOptionalNumber(params.rackUnits) } : {}),
-          ...(custom ? holePatternCustomFootprint(custom) : {}),
+          ...customFootprint,
         };
         // Taken before the face is read: joining a group's or bundle's parts takes a moment, and the scene may change meanwhile.
         const sourceFingerprint = projectShapesFingerprint(currentShapes());

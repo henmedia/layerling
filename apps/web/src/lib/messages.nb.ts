@@ -2391,6 +2391,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Tilfeldig",
   "holePattern.randomSeed": "Startverdi",
   "holePattern.randomSeedNew": "Nytt tilfeldig oppsett",
+  "holePattern.randomSizeSpread": "Spredning i størrelse",
+  "holePattern.randomTurnSpread": "Spredning i dreining",
   "holePattern.randomNote": "Avstanden er minste avstand mellom midten av to hull. Samme startverdi og innstillinger gir de samme hullene igjen.",
   "holePattern.randomFewer": "Fant plass til {count} av {asked}. Mindre størrelse, avstand eller marg gir mer plass.",
   "holePattern.mode.pattern": "Mønster",

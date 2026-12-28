@@ -2690,6 +2690,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "holePattern.arrangement.random": "Náhodné",
   "holePattern.randomSeed": "Počáteční hodnota",
   "holePattern.randomSeedNew": "Nové náhodné rozložení",
+  "holePattern.randomSizeSpread": "Rozptyl velikosti",
+  "holePattern.randomTurnSpread": "Rozptyl natočení",
   "holePattern.randomNote": "Rozteč je nejmenší vzdálenost středů kterýchkoli dvou otvorů. Stejná počáteční hodnota a stejné nastavení dají znovu stejné otvory.",
   "holePattern.randomFewer": "Místo se našlo pro {count} z {asked}. Více místa udělá menší rozměr, rozteč nebo okraj.",
   "holePattern.mode.pattern": "Vzor",

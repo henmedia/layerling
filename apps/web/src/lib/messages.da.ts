@@ -3322,6 +3322,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Tilfældig",
   "holePattern.randomSeed": "Startværdi",
   "holePattern.randomSeedNew": "Ny tilfældig fordeling",
+  "holePattern.randomSizeSpread": "Spredning i størrelse",
+  "holePattern.randomTurnSpread": "Spredning i drejning",
   "holePattern.randomNote": "Afstanden er den mindste mellem midten af to vilkårlige huller. Samme startværdi og indstillinger giver de samme huller igen.",
   "holePattern.randomFewer": "Der var plads til {count} af {asked}. En mindre størrelse, afstand eller margen giver mere plads.",
   "holePattern.mode.pattern": "Mønster",

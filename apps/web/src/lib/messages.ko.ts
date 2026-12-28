@@ -2391,6 +2391,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "무작위",
   "holePattern.randomSeed": "시드",
   "holePattern.randomSeedNew": "새 무작위 배치",
+  "holePattern.randomSizeSpread": "크기 편차",
+  "holePattern.randomTurnSpread": "회전 편차",
   "holePattern.randomNote": "간격은 두 구멍 중심 사이의 최소 거리입니다. 같은 시드와 설정을 사용하면 동일한 배치가 다시 생성됩니다.",
   "holePattern.randomFewer": "요청한 {asked}개 중 {count}개만 배치할 공간이 있습니다. 크기, 간격 또는 여백을 줄이면 더 많이 들어갑니다.",
   "holePattern.mode.pattern": "패턴",

@@ -2629,6 +2629,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.arrangement.random": "عشوائي",
   "holePattern.randomSeed": "قيمة البدء",
   "holePattern.randomSeedNew": "توزيع عشوائي جديد",
+  "holePattern.randomSizeSpread": "تفاوت الحجم",
+  "holePattern.randomTurnSpread": "تفاوت الدوران",
   "holePattern.randomNote": "المسافة هي أصغر بُعد بين مركزي أي ثقبين. قيمة البدء والإعدادات نفسها تعطي الثقوب نفسها من جديد.",
   "holePattern.randomFewer": "وُجد مكان لـ {count} من {asked}. حجم أو مسافة أو هامش أصغر يتيح مكانًا أكبر.",
   "holePattern.mode.pattern": "نمط",

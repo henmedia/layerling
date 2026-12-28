@@ -18,7 +18,9 @@ import {
   insetFaceLoops,
   normalizeHolePattern,
   holeTiltRadians,
+  holeScaledBy,
   holeTurn,
+  holeVariations,
   rackSlotSettings,
   roundWallCenters,
   withoutHoleTilt,
@@ -28,11 +30,14 @@ import {
   type RackFit,
   type RoundWallOutline,
 } from "@/lib/holePattern";
+import { groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { groupIsResized } from "@/lib/editorMeshCore";
 import { placementPatchForNewShape, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { facetOfCurvedSurface } from "@/lib/protractor";
 import { rayTriangleDistance } from "@/lib/rayTriangle";
 import { nearestFaceTriangle, planarFaceTriangles } from "@/lib/rotationPivot";
 import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
+import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { isCountersinkOf, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { createLocalId } from "@/lib/localIds";
@@ -465,6 +470,11 @@ function turnedOver(workplane: PlacementWorkplane): PlacementWorkplane {
   };
 }
 
+/** The settings of one hole of a random arrangement, in its own size and turn (`holeVariations`). */
+function holeVaried(settings: HolePatternSettings, own: { scale: number; turn: number }): HolePatternSettings {
+  return { ...holeScaledBy(settings, own.scale), holeAngle: (settings.holeAngle ?? 0) + own.turn };
+}
+
 function turnedWorkplane(workplane: PlacementWorkplane, turn: number): PlacementWorkplane {
   if (turn === 0) return workplane;
   const x = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z);
@@ -542,6 +552,30 @@ export function holePatternCustomFootprint(shape: WorkplaneShape): Pick<HolePatt
 /** A shape and its parts with ids made by `idFor`, so a preview keeps the same ids while the numbers change. */
 function cloneTree(shape: WorkplaneShape, idFor: (id: string) => string): WorkplaneShape {
   return { ...shape, id: idFor(shape.id), groupedShapes: shape.groupedShapes?.map((child) => cloneTree(child, idFor)) };
+}
+
+/**
+ * A group resized evenly, with its parts at the size it is drawn at: grouped with the body, a stretched group keeps the
+ * whole group in Multicolor (`groupDisplayMergeable`), and its parts then leave as bodies of their own.
+ */
+function partsAtGroupSize(group: WorkplaneShape): WorkplaneShape {
+  if (!group.groupedShapes?.length || group.importedMesh || !groupIsResized(group) || !groupOpensAsDrawn(group)) return group;
+  // Opened where a group keeps its parts: about its own middle, on its foot.
+  const flat = { ...group, x: 0, z: 0, elevation: 0, rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined, hidden: false, hole: false };
+  return { ...group, groupedShapes: restoreGroupedChildren(flat).map(partsAtGroupSize), groupedBaseWidth: shapeWidth(group), groupedBaseDepth: shapeDepth(group), groupedBaseHeight: group.height };
+}
+
+/** An own shape `scale` times as large all round. One that has only the one size, or would come out larger than the room kept for it, stays as it is. */
+function scaledCustom(custom: WorkplaneShape, scale: number): WorkplaneShape {
+  if (scale === 1) return custom;
+  const scaled = scaleShapesByPercent([custom], scale * 100, "each", () => Infinity);
+  const patch = scaled.ok ? scaled.patches[0]?.patch : undefined;
+  if (!patch) return custom;
+  const shape = canonicalizeShape({ ...custom, ...patch });
+  // A pulley's teeth or a bearing's balls come in whole numbers, so it can miss the size asked for.
+  const most = Math.max(1, scale);
+  if (shapeWidth(shape) > shapeWidth(custom) * most + 1e-6 || shapeDepth(shape) > shapeDepth(custom) * most + 1e-6) return custom;
+  return partsAtGroupSize(shape);
 }
 
 export type HolePatternPlan = {
@@ -650,6 +684,7 @@ export function holePatternShapes(
   const { centers, tooMany, ring, roundFace, boltCircle, rack, edgeCut, centerHole, countShort } = holePatternCenters(face.outline, settings, tilt === 0 ? 0 : wall);
   // The slots lie along the panel's width, however the face's frame runs.
   if (forRack && rack) settings = rackSlotSettings(settings, rack.angle);
+  const variations = holeVariations(settings, centers.length);
   if (tooMany || centers.length === 0) return { holes: [], tooMany, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}), ...(countShort ? { countShort } : {}) };
 
   if (settings.form === "custom" && custom) {
@@ -663,17 +698,19 @@ export function holePatternShapes(
     const name = custom.name || namePrefix;
     const pieces = centers.map((center, index) => {
       const onFace = origin.clone().addScaledVector(xAxis, center.u).addScaledVector(zAxis, center.v);
-      const base = custom.hole
-        ? onFace.addScaledVector(normal, HOLE_OVERSHOOT - custom.height)
+      const own = variations?.[index];
+      const piece = own ? scaledCustom(custom, own.scale) : custom;
+      const base = piece.hole
+        ? onFace.addScaledVector(normal, HOLE_OVERSHOOT - piece.height)
         : onFace.addScaledVector(normal, -HOLE_OVERSHOOT);
-      const copy = cloneTree(custom, (id) => (previewIdPrefix ? `${previewIdPrefix}-${index}-${id}` : createLocalId(`${id}-pattern`)));
+      const copy = cloneTree(piece, (id) => (previewIdPrefix ? `${previewIdPrefix}-${index}-${id}` : createLocalId(`${id}-pattern`)));
       const placed: WorkplaneShape = {
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
         hidden: false,
         locked: false,
-        ...placementPatchForNewShape(copy, workplane, base),
+        ...placementPatchForNewShape(copy, own ? turnedWorkplane(workplane, -THREE.MathUtils.degToRad(own.turn)) : workplane, base),
       };
       return canonicalizeShape(placed);
     });
@@ -709,22 +746,28 @@ export function holePatternShapes(
   const xAxis = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z);
   const zAxis = new THREE.Vector3(workplane.zAxis.x, workplane.zAxis.y, workplane.zAxis.z);
   // A turned rectangle or slot stands turned in the face as its outline was when the holes were fitted.
-  const turnedFrame = turnedWorkplane(workplane, holeTurn(settings));
   // A hole sloping through the wall stands in that frame tipped about the face's x; `out` is its axis, out of the wall.
-  const holeFrame = tilt === 0 ? turnedFrame : tiltedWorkplane(turnedFrame, workplane, tilt);
+  const frameTurned = (turn: number) => {
+    const turned = turnedWorkplane(workplane, turn);
+    return tilt === 0 ? turned : tiltedWorkplane(turned, workplane, tilt);
+  };
+  const holeFrame = frameTurned(holeTurn(settings));
   const out = new THREE.Vector3(holeFrame.normal.x, holeFrame.normal.y, holeFrame.normal.z);
-  const patternSloped = tilt === 0 ? null : slopedHoleReach(face, settings, tilt, wall, centers.length);
+  const holeSized = (own: HolePatternSettings) => ({
+    size: holeFootprintSize(own),
+    frame: frameTurned(holeTurn(own)),
+    sloped: tilt === 0 ? null : slopedHoleReach(face, own, tilt, wall, centers.length),
+  });
+  const pattern = { size: patternSize, frame: holeFrame, sloped: tilt === 0 ? null : slopedHoleReach(face, settings, tilt, wall, centers.length) };
   // The hole in the middle in a size of its own (Discussion #1904): the same hole, wider or narrower.
   const middleSize = holeCenterOwnSize(settings);
   const middleSettings = middleSize === null ? null : { ...settings, size: middleSize };
   const middle = middleSettings && centerHole && centerHole.index !== null
-    ? { index: centerHole.index, size: holeFootprintSize(middleSettings), sloped: tilt === 0 ? null : slopedHoleReach(face, middleSettings, tilt, wall, centers.length) }
+    ? { index: centerHole.index, ...holeSized(middleSettings) }
     : null;
 
   const holes = centers.map((center, index) => {
-    const own = middle && middle.index === index ? middle : null;
-    const size = own ? own.size : patternSize;
-    const sloped = own ? own.sloped : patternSloped;
+    const { size, frame, sloped } = variations ? holeSized(holeVaried(settings, variations[index])) : middle && middle.index === index ? middle : pattern;
     const onFace = origin.clone().addScaledVector(xAxis, center.u).addScaledVector(zAxis, center.v);
     let top: THREE.Vector3;
     let base: THREE.Vector3;
@@ -761,7 +804,7 @@ export function holePatternShapes(
       },
     );
     const sized = { ...made, ...box, size: Math.max(box.width, box.depth) };
-    const placed = { ...sized, ...placementPatchForNewShape(sized, farSideWall !== null ? turnedOver(holeFrame) : holeFrame, base, false, teardrop ? -90 : 0), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
+    const placed = { ...sized, ...placementPatchForNewShape(sized, farSideWall !== null ? turnedOver(frame) : frame, base, false, teardrop ? -90 : 0), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
     return canonicalizeShape(withHoleMode(placed, true));
   });
   const frame = edgeCut && edgeCut.border > 0 ? holePatternFrame(face, edgeCut.border, namePrefix, previewIdPrefix) : null;
@@ -897,6 +940,7 @@ function roundWallHoleShapes(
   if (result.tooMany || result.centers.length === 0) return { holes: [], tooMany: result.tooMany, wall, ...short };
   // Only a hole right through the wall reaches as far as the wall is thick; an own shape and a hole of a set depth do not ask.
   const places = roundWallPlaces(face, result.centers, settings.form !== "custom" && settings.depth === null);
+  const variations = holeVariations(settings, places.length);
   const radius = round.radius;
   const inward = round.outside;
   /** Distance from the axis, measured the way the hole points into the body: in from the outside, out from a bore. */
@@ -904,20 +948,24 @@ function roundWallHoleShapes(
 
   if (settings.form === "custom" && custom) {
     const name = custom.name || namePrefix;
-    const half = Math.max(shapeWidth(custom), shapeDepth(custom)) / 2;
     const pieces = places.map((place, index) => {
+      const own = variations?.[index];
+      const piece = own ? scaledCustom(custom, own.scale) : custom;
+      const turn = own ? THREE.MathUtils.degToRad(own.turn) : 0;
+      // How far its foot reaches round the wall from its middle, turned or not.
+      const half = turn ? (shapeWidth(piece) * Math.abs(Math.cos(turn)) + shapeDepth(piece) * Math.abs(Math.sin(turn))) / 2 : Math.max(shapeWidth(piece), shapeDepth(piece)) / 2;
       // A body stands sunk in far enough to meet the wall across its whole foot, a hole reaches its height into it.
-      const foot = custom.hole
-        ? (inward ? clearOfSurface(radius + HOLE_OVERSHOOT, half, false) - custom.height : clearOfSurface(radius - HOLE_OVERSHOOT, half, true) + custom.height)
+      const foot = piece.hole
+        ? (inward ? clearOfSurface(radius + HOLE_OVERSHOOT, half, false) - piece.height : clearOfSurface(radius - HOLE_OVERSHOOT, half, true) + piece.height)
         : (inward ? clearOfSurface(radius, half, true) - HOLE_OVERSHOOT : radius + HOLE_OVERSHOOT);
-      const copy = cloneTree(custom, (id) => (previewIdPrefix ? `${previewIdPrefix}-${index}-${id}` : createLocalId(`${id}-pattern`)));
+      const copy = cloneTree(piece, (id) => (previewIdPrefix ? `${previewIdPrefix}-${index}-${id}` : createLocalId(`${id}-pattern`)));
       const placed: WorkplaneShape = {
         ...copy,
         ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}),
         name: `${name} ${index + 1}`,
         hidden: false,
         locked: false,
-        ...placementPatchForNewShape(copy, place.workplane, place.at(foot)),
+        ...placementPatchForNewShape(copy, turnedWorkplane(place.workplane, -turn), place.at(foot)),
       };
       return canonicalizeShape(placed);
     });
@@ -928,18 +976,22 @@ function roundWallHoleShapes(
   const kind = headType ?? FORM_KIND[settings.form];
   const asset = toolbarShapeAssets.find((entry) => entry.kind === kind);
   if (!asset) return { holes: [], tooMany: false, wall };
-  const footprint = holeFootprintSize(settings);
-  const width = headType ? holeHeadSize(settings) : footprint.width;
-  // How far the hole reaches round the wall from its middle: half its width, or more for a turned hole.
-  const turn = holeTurn(settings);
-  const half = turn !== 0 && !headType
-    ? Math.max(...holeFootprintPolygon(fitSettings).map((point) => Math.abs(point.u)))
-    : width / 2;
-  // The open end stands just clear of the face: outside a cylinder in its middle, inside a bore at its edges as well.
-  const top = inward ? radius + HOLE_OVERSHOOT : clearOfSurface(radius - HOLE_OVERSHOOT, half, true);
-  const topOver = Math.abs(top - radius);
+  const holeSized = (own: HolePatternSettings) => {
+    const footprint = holeFootprintSize(own);
+    const width = headType ? holeHeadSize(own) : footprint.width;
+    // How far the hole reaches round the wall from its middle: half its width, or more for a turned hole.
+    const turn = holeTurn(own);
+    const half = turn !== 0 && !headType
+      ? Math.max(...holeFootprintPolygon(own).map((point) => Math.abs(point.u)))
+      : width / 2;
+    // The open end stands just clear of the face: outside a cylinder in its middle, inside a bore at its edges as well.
+    const top = inward ? radius + HOLE_OVERSHOOT : clearOfSurface(radius - HOLE_OVERSHOOT, half, true);
+    return { footprint, turn, half, top, topOver: Math.abs(top - radius) };
+  };
+  const pattern = holeSized(settings);
 
   const holes = places.map((place, index) => {
+    const { footprint, turn, half, top, topOver } = variations ? holeSized(holeVaried(settings, variations[index])) : pattern;
     const through = settings.depth === null;
     // Through: past the far side of the wall by a skin's worth, reached at the hole's edges too where it bends away.
     const far = through ? intoBody(place.thickness + HOLE_OVERSHOOT) : intoBody(settings.depth as number);

@@ -2442,6 +2442,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.arrangement.random": "Aleatoriu",
   "holePattern.randomSeed": "Sămânță",
   "holePattern.randomSeedNew": "Aranjament aleatoriu nou",
+  "holePattern.randomSizeSpread": "Variația mărimii",
+  "holePattern.randomTurnSpread": "Variația rotirii",
   "holePattern.randomNote": "Distanța este cea mai mică distanță dintre mijloacele a oricăror două găuri. Aceeași sămânță și aceleași setări dau din nou aceleași găuri.",
   "holePattern.randomFewer": "S-a găsit loc pentru {count} din {asked}. O mărime, o distanță sau o margine mai mică face mai mult loc.",
   "holePattern.mode.pattern": "Model",

@@ -2403,6 +2403,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "holePattern.arrangement.random": "Willekeurig",
   "holePattern.randomSeed": "Startwaarde",
   "holePattern.randomSeedNew": "Nieuwe willekeurige indeling",
+  "holePattern.randomSizeSpread": "Spreiding in maat",
+  "holePattern.randomTurnSpread": "Spreiding in draaiing",
   "holePattern.randomNote": "De hart-op-hartafstand is de kleinste afstand tussen de middens van twee gaten. Dezelfde startwaarde en instellingen geven weer dezelfde gaten.",
   "holePattern.randomFewer": "Plaats gevonden voor {count} van de {asked}. Een kleinere maat, afstand of marge geeft meer ruimte.",
   "holePattern.mode.pattern": "Patroon",

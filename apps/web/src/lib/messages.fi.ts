@@ -2391,6 +2391,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Satunnainen",
   "holePattern.randomSeed": "Siemenluku",
   "holePattern.randomSeedNew": "Uusi satunnainen asettelu",
+  "holePattern.randomSizeSpread": "Koon vaihtelu",
+  "holePattern.randomTurnSpread": "Kierron vaihtelu",
   "holePattern.randomNote": "Reikäväli on kahden reiän keskipisteen pienin etäisyys toisistaan. Sama siemenluku ja asetukset tuottavat samat reiät uudelleen.",
   "holePattern.randomFewer": "Tilaa löytyi: {count} / {asked}. Pienempi koko, väli tai marginaali antaa lisää tilaa.",
   "holePattern.mode.pattern": "Kuvio",

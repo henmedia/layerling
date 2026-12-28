@@ -2473,6 +2473,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "holePattern.arrangement.random": "Casuale",
   "holePattern.randomSeed": "Valore iniziale",
   "holePattern.randomSeedNew": "Nuova disposizione casuale",
+  "holePattern.randomSizeSpread": "Variazione di dimensione",
+  "holePattern.randomTurnSpread": "Variazione di rotazione",
   "holePattern.randomNote": "La distanza è quella minima tra i centri di due fori qualsiasi. Con lo stesso valore iniziale e le stesse impostazioni tornano gli stessi fori.",
   "holePattern.randomFewer": "C'è posto per {count} su {asked}. Dimensione, distanza o margine più piccoli lasciano più spazio.",
   "holePattern.mode.pattern": "Motivo",

@@ -2532,6 +2532,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.arrangement.random": "Случайно",
   "holePattern.randomSeed": "Начальное значение",
   "holePattern.randomSeedNew": "Новая случайная раскладка",
+  "holePattern.randomSizeSpread": "Разброс размера",
+  "holePattern.randomTurnSpread": "Разброс поворота",
   "holePattern.randomNote": "Шаг — наименьшее расстояние между центрами любых двух отверстий. То же начальное значение и те же настройки снова дают те же отверстия.",
   "holePattern.randomFewer": "Нашлось место: {count} из {asked}. Если уменьшить размер, шаг или отступ, места станет больше.",
   "holePattern.mode.pattern": "Узор",
