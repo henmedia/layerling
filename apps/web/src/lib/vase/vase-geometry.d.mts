@@ -93,7 +93,7 @@ export function isReliefPattern(effect: string): boolean;
 /** Whether a pattern family comes from a picture (its roundness, joints and band width do not apply). */
 export function isPicturePattern(effect: string): boolean;
 /** The vase's profile as a function of the height share 0..1 (radius share 0..1). */
-export function profileFunction(points: ReadonlyArray<ReadonlyArray<number>>): (x: number) => number;
+export function profileFunction(points: ReadonlyArray<ReadonlyArray<number | null>>): (x: number) => number;
 /**
  * The vase's profile as cubic Hermite pieces: knots `xs` (height share), values `ys` (radius share), the slope at each
  * knot for the piece before it (`mL`) and after it (`mR`), and the curve itself (`at`).

@@ -787,15 +787,17 @@ export function normalizeDrawPoints(list) {
 }
 
 /**
- * A handle's values after its kind, checked: [slope], or [slope after, slope before] where the two sides are split - null
- * on a side is a straight one, which stays straight when a neighbour moves. Null: this is no handle.
+ * A handle's kind and slopes, checked: [2, slope], or [2, slope after, slope before] where the two sides are split - null
+ * on a side is a straight one, which stays straight when a neighbour moves; straight on both sides it is a corner. Empty
+ * where there is no usable slope: a round point. A single slope of null reads as 0, as it did before there were two.
  */
 function normalizeHandle(slope, before, limit) {
-  if (before === undefined) return Number.isFinite(Number(slope)) ? [clamp(Number(slope), -limit, limit)] : null
+  if (before === undefined) return Number.isFinite(Number(slope)) ? [PROFILE_HANDLE, clamp(Number(slope), -limit, limit)] : []
+  if (slope === null && before === null) return [PROFILE_CORNER]
+  const usable = (value) => value === null || (value !== '' && typeof value !== 'boolean' && Number.isFinite(Number(value)))
   const side = (value) => (value === null ? null : clamp(Number(value), -limit, limit))
-  const sides = [side(slope), side(before)]
-  if (sides.some(Number.isNaN)) return Number.isFinite(sides[0]) ? [sides[0]] : null
-  return sides
+  if (usable(slope) && usable(before)) return [PROFILE_HANDLE, side(slope), side(before)]
+  return slope !== null && usable(slope) ? [PROFILE_HANDLE, side(slope)] : []
 }
 
 /**
@@ -809,11 +811,10 @@ export function normalizeProfilePoints(list) {
     .map((pt) => (Array.isArray(pt) ? [Number(pt[0]), Number(pt[1]), Number(pt[2]), pt[3], pt[4]] : [Number(pt?.t), Number(pt?.r), Number(pt?.kind), pt?.slope, pt?.slopeBefore]))
     .filter(([t, r]) => Number.isFinite(t) && Number.isFinite(r))
     .map(([t, r, kind, slope, before]) => {
-      const handle = kind === PROFILE_HANDLE ? normalizeHandle(slope, before, MAX_PROFILE_SLOPE) : null
       const q = [clamp(t, 0, 1), clamp(r, 0.03, 1)]
       // Round stays short [height, radius] (as before); corner [.., 1]; handle [.., 2, slope] or, split, [.., 2, slope, slope before].
       if (kind === PROFILE_CORNER) q.push(PROFILE_CORNER)
-      else if (handle) q.push(PROFILE_HANDLE, ...handle)
+      else if (kind === PROFILE_HANDLE) q.push(...normalizeHandle(slope, before, MAX_PROFILE_SLOPE))
       return q
     })
     .sort((a, b) => a[0] - b[0])
@@ -838,10 +839,9 @@ export function normalizeTwistPoints(list) {
     .map((pt) => (Array.isArray(pt) ? [Number(pt[0]), Number(pt[1]), Number(pt[2]), pt[3], pt[4]] : [Number(pt?.t), Number(pt?.angle), Number(pt?.kind), pt?.slope, pt?.slopeBefore]))
     .filter(([t, a]) => Number.isFinite(t) && Number.isFinite(a))
     .map(([t, a, kind, slope, before]) => {
-      const handle = kind === PROFILE_HANDLE ? normalizeHandle(slope, before, MAX_TWIST_SLOPE) : null
       const q = [clamp(t, 0, 1), clamp(a, -MAX_TWIST_ANGLE, MAX_TWIST_ANGLE)]
       if (kind === PROFILE_CORNER) q.push(PROFILE_CORNER)
-      else if (handle) q.push(PROFILE_HANDLE, ...handle)
+      else if (kind === PROFILE_HANDLE) q.push(...normalizeHandle(slope, before, MAX_TWIST_SLOPE))
       return q
     })
     .sort((a, b) => a[0] - b[0])

@@ -350,8 +350,15 @@ describe("handles with two slopes in a vase's settings", () => {
     expect(one(40, -40)).toEqual([0.5, 1, 2, 40, -40]);
     expect(one(1, "x")).toEqual([0.5, 1, 2, 1]);
     expect(one("x", 1)).toEqual([0.5, 1]);
+    expect(one(Infinity, null)).toEqual([0.5, 1]);
+    expect(one("", 1)).toEqual([0.5, 1]);
+    expect(one(1, -Infinity)).toEqual([0.5, 1, 2, 1]);
+    expect(one(null, "x")).toEqual([0.5, 1]);
+    // Straight on both sides is a corner.
+    expect(one(null, null)).toEqual([0.5, 1, 1]);
     // As before there were two: one slope for both sides, none at all is a round point.
     expect(one(0.5)).toEqual([0.5, 1, 2, 0.5]);
+    expect(one(null)).toEqual([0.5, 1, 2, 0]);
     expect(one()).toEqual([0.5, 1]);
   });
 });
