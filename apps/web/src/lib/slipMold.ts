@@ -158,40 +158,59 @@ function shutInBy(runtime: ManifoldToplevel, created: Kept, body: ManifoldSolid)
 /** The foot is looked for up to this share of the vessel's height. */
 const FOOT_SHARE = 0.3;
 
+/** A vessel's outline at a level with all it closes round filled, a little in from its outside. */
+function filledOutline(runtime: ManifoldToplevel, created: Kept, vessel: ManifoldSolid, z: number): CrossSection {
+  const outer = (keep(created, vessel.slice(z)).toPolygons() as unknown as [number, number][][]).filter((polygon) => polygon.reduce((sum, p, k) => {
+    const q = polygon[(k + 1) % polygon.length];
+    return sum + p[0] * q[1] - q[0] * p[1];
+  }, 0) > 0);
+  return keep(created, keep(created, new runtime.CrossSection(outer, "NonZero")).offset(-FOOT_SKIN, "Round", 2, 32));
+}
+
 /** The vessel's outside: its open inside (what is shut in round it below the rim) filled. */
 export function slipEnvelope(runtime: ManifoldToplevel, created: Kept, body: ManifoldSolid): { envelope: ManifoldSolid; hollow: boolean } {
   const box = body.boundingBox();
   const inside = shutInBy(runtime, created, body).filter((piece) => piece.boundingBox().max[2] > box.max[2] - 0.01);
   if (!inside.length) return { envelope: body, hollow: false };
   // Through a drain hole the inside is one with a hollow under the bottom. The hole is filled, the hollow is not.
+  let stopped = false;
   const filled = inside.flatMap((piece) => {
     if (piece.boundingBox().min[2] > box.min[2] + 0.01) return [piece];
     const hole = drainHole(piece, box.min[2], box.max[2]);
     if (!hole) return [piece];
+    stopped = true;
     // A stopper a little wider than the hole, its sides inside the vessel: a fill cut off at a level part way along the
-    // hole's wall would leave cracks as thin as nothing between the two.
-    const steps = 6;
+    // hole's wall would leave cracks as thin as nothing between the two. It stays inside the vessel's outside.
+    const steps = Math.max(6, Math.min(40, Math.ceil(hole.to - hole.from)));
     const deep = (hole.to - hole.from) / steps;
     const stopper = Array.from({ length: steps }, (_, k) => {
       const z = hole.from + k * deep;
       const wide = keep(created, runtime.CrossSection.union([0.02, 0.98].map((share) => keep(created, piece.slice(z + share * deep)))));
-      const step = keep(created, keep(created, wide.offset(FOOT_SKIN, "Round", 2, 32)).extrude(k === steps - 1 ? hole.over - z : deep + 0.01));
+      const tall = k === steps - 1 ? hole.over - z : deep + 0.01;
+      const room = keep(created, runtime.CrossSection.intersection([0, 0.5, 1].map((share) => filledOutline(runtime, created, body, z + share * tall))));
+      const step = keep(created, keep(created, keep(created, wide.offset(FOOT_SKIN, "Round", 2, 32)).intersect(room)).extrude(tall));
       return keep(created, step.translate([0, 0, z]));
     });
-    return [keep(created, piece.trimByPlane([0, 0, 1], (hole.from + hole.to) / 2)), ...stopper];
+    return [keep(created, piece.trimByPlane([0, 0, 1], hole.cut)), ...stopper];
   });
-  return { envelope: keep(created, runtime.Manifold.union([body, ...filled])), hollow: true };
+  const envelope = keep(created, runtime.Manifold.union([body, ...filled]));
+  if (!stopped) return { envelope, hollow: true };
+  // Cut anew, the inside's walls can miss the vessel's by a rounding: slits as thin as nothing, shut in all round. They
+  // are no outside, and would count as places that lock.
+  const solids = envelope.decompose().map((piece) => keep(created, piece)).filter((piece) => piece.volume() > 0);
+  return { envelope: solids.length === 1 ? solids[0] : keep(created, runtime.Manifold.union(solids)), hollow: true };
 }
 
 /**
  * The drain hole between a hollow under a vessel's bottom and its inside: the level the hollow ends at, one the hole still
- * goes up to and one over it, in the inside; null where the inside does not narrow to a hole and widen again. Low down
+ * goes up to and one over it, in the inside, and one in the hole to cut the inside off at; null where the inside does not narrow to a hole and widen again. Low down
  * any narrowing counts; higher up, as under a shallow pot, only one to half the hollow's area: a tube with a waist is
- * open below, not hollowed out under a bottom. An inside that is wider further up than at the very bottom has no hollow
- * below its hole: the hole opens in a flat bottom, and the narrowing is the vessel's neck. A hole that is a cone or has
- * a step is the hole from where the hollow drops to it to where it opens into the inside.
+ * open below, not hollowed out under a bottom. An inside that widens all at once, or a lot, above the very bottom has no
+ * hollow below its hole: the hole opens in a flat bottom, and the narrowing is the vessel's neck. (A ring's rounded or
+ * bevelled inner edge widens the hollow a little.) A hole that is a cone or has a step is the hole from where the hollow
+ * drops to it to where it stops widening, in the inside.
  */
-function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: number; to: number; over: number } | null {
+function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: number; cut: number; to: number; over: number } | null {
   const area = (z: number) => {
     const cut = inside.slice(z);
     const mm2 = cut.area();
@@ -215,22 +234,23 @@ function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: 
     else if (mm2 > 1.2 * least) past = k;
   }
   if (past < 0) return null;
-  if (areas[0] * 1.2 < widest) return null;
-  const narrowest = areas.findIndex((mm2, k) => k > 0 && mm2 <= least * 1.02);
-  // The level most of the hollow's area ends at, down to a hole: what narrows on above it is the hole's own wall.
-  const drop = areas.findIndex((mm2, k) => k > 0 && k < narrowest && mm2 < widest / 4 && areas[k - 1] - mm2 > (widest - least) / 2);
+  const peak = areas.indexOf(widest);
+  if (areas[0] * 2 < widest || areas.some((mm2, k) => k > 0 && k <= peak && mm2 > 1.3 * areas[k - 1])) return null;
+  const narrowest = areas.findIndex((mm2, k) => k > peak && mm2 <= least * 1.02);
+  // The first level the hollow drops to a hole at; what narrows on above it is the hole's own wall. A dome narrows faster
+  // and faster up to its hole, so the drop is where that is over.
+  const fall = (k: number) => areas[k - 1] / Math.max(areas[k], 1e-9);
+  const drop = areas.findIndex((mm2, k) => k > peak && k < narrowest && mm2 < widest * 0.3 && fall(k) > 1.4 && fall(k + 1) < fall(k));
   const at = drop > 0 ? drop : narrowest;
   const holed = drop > 0 ? (areas[at - 1] + areas[at]) / 2 : least * 1.02;
-  // A hole that widens on its way up goes on to where it opens all at once.
-  for (let k = past; k < steps && areas[k - 1] < widest / 2; k += 1) {
-    if (k >= areas.length) {
-      levels.push(bottom + 0.05 + (k * (top - bottom - 0.1)) / steps);
-      areas.push(area(levels[k]));
-    }
-    if (areas[k] > 2 * areas[k - 1]) {
-      past = k;
-      break;
-    }
+  // The inside is cut off within the hole's narrow part: the walls cut there are the hole's own, all behind the stopper.
+  const narrow = levels[past - 1];
+  // A hole that widens on its way up, or a floor that is a funnel, goes on to where the inside stops widening.
+  for (let k = past + 1; k < steps; k += 1) {
+    levels.push(bottom + 0.05 + (k * (top - bottom - 0.1)) / steps);
+    areas.push(area(levels[k]));
+    past = k;
+    if (areas[k] <= areas[k - 1] * 1.02) break;
   }
   // Between the last level of the hollow and the first of the hole.
   let [below, above] = [levels[at - 1], levels[at]];
@@ -242,7 +262,7 @@ function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: 
   const share = (above - bottom) / (top - bottom);
   if (share > FOOT_SHARE && (share > 0.6 || least > widest / 2)) return null;
   const to = levels[past - 1];
-  return to > above ? { from: above, to, over: levels[past] } : null;
+  return narrow > above ? { from: above, cut: (above + narrow) / 2, to, over: levels[past] } : null;
 }
 
 /** The hollow under a vessel's bottom as the base piece fills it: `solid`, and where a point is in it. */
@@ -269,14 +289,7 @@ function footHollow(runtime: ManifoldToplevel, created: Kept, vessel: ManifoldSo
   const even = Math.max(4, Math.min(40, Math.ceil(tall / 0.75)));
   const heights = [0, ...[0.02, 0.05, 0.1, 0.2, 0.4].filter((z) => z < tall / even), ...Array.from({ length: even }, (_, k) => ((k + 1) * tall) / even)];
   const outlinesOf = (cut: CrossSection) => cut.toPolygons() as unknown as [number, number][][];
-  /** The vessel's outline at a level with all it closes round filled, a little in from its outside. */
-  const within = (z: number) => {
-    const outer = outlinesOf(keep(created, vessel.slice(z))).filter((polygon) => polygon.reduce((sum, p, k) => {
-      const q = polygon[(k + 1) % polygon.length];
-      return sum + p[0] * q[1] - q[0] * p[1];
-    }, 0) > 0);
-    return keep(created, keep(created, new runtime.CrossSection(outer, "NonZero")).offset(-FOOT_SKIN, "Round", 2, 32));
-  };
+  const within = (z: number) => filledOutline(runtime, created, vessel, z);
   const steps: ManifoldSolid[] = [];
   const layers: { from: number; to: number; polygons: [number, number][][] }[] = [];
   type Step = { from: number; to: number; cut: CrossSection; room: CrossSection };

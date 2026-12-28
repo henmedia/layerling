@@ -254,6 +254,9 @@ describe("a slip mold of a vessel hollowed out under its bottom", () => {
     ["a cone, wide below", [[10, 12], [4, 18]]],
     ["a cone, wide above", [[4, 12], [10, 18]]],
     ["a step, wide above", [[4, 12], [4, 15], [10, 15], [10, 18]]],
+    ["a wide step, wide below", [[16, 12], [16, 15], [4, 15], [4, 18]]],
+    ["a wide cone, wide below", [[16, 12], [4, 18]]],
+    ["a funnel for a floor", [[4, 12], [31.9, 18]]],
   ] as [string, Point[]][])("fills a drain hole that is no plain cylinder: %s", async (_, wall) => {
     const k = await kernel;
     const { outside, body } = await vessel("a cup on a high foot");
@@ -289,6 +292,37 @@ describe("a slip mold of a vessel hollowed out under its bottom", () => {
     expect(result.slip!.foot).toBeLessThan(0.01);
     // Every piece shuts on the outside: the mold holds no room beyond the vessel but the keys' play (4 mm³).
     const room = k.Manifold.cylinder(79, 50, 50, 64).subtract(k.Manifold.union(result.parts.map(upright)));
+    expect(room.subtract(outside).volume()).toBeLessThan(10);
+  });
+
+  it.each([["bevelled", [[27, 0], [30, 3]]], ["rounded", arc(27, 3, 3, -90, 0)]] as [string, Point[]][])("keeps a hollow whose ring is %s on its inside, over a drain hole", async (_, edge) => {
+    const k = await kernel;
+    const outside = new k.CrossSection([[[0, 12], [30, 12], ...[...edge].reverse(), [36, 0], [40, 90], [0, 90]]]).revolve(96);
+    const body = outside.subtract(k.Manifold.cylinder(90, 20, 36, 96).translate([0, 0, 18])).subtract(k.Manifold.cylinder(40, 5, 5, 48).translate([0, 0, -1]));
+    expect((await make(body, { slipSides: 2, slipBase: true, slipBaseSeam: 0 })).slip!.foot).toBeCloseTo(12, 1);
+  });
+
+  it.each([["a cone", [[10, 11], [4, 18]]], ["a step", [[10, 11], [10, 15], [4, 15], [4, 18]]], ["plain", [[4, 11], [4, 18]]]] as [string, Point[]][])("keeps a domed hollow under a drain hole: %s", async (_, wall) => {
+    const k = await kernel;
+    const dome = Array.from({ length: 25 }, (_, i): Point => { const a = (i * Math.PI) / 48; return [28 * Math.sin(a), 12 * Math.cos(a)]; });
+    const outside = new k.CrossSection([[...dome, [36, 0], [40, 90], [0, 90]]]).revolve(96);
+    const hole = new k.CrossSection([[[0, 11], ...wall, [wall[wall.length - 1][0], 19], [0, 19]]]).revolve(48);
+    const result = await make(outside.subtract(k.Manifold.cylinder(90, 20, 36, 96).translate([0, 0, 18])).subtract(hole), { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.foot).toBeGreaterThan(10.5);
+    expect(result.slip!.foot).toBeLessThan(12.3);
+    expect(result.slip!.ok).toBe(true);
+    const { sides, base } = caught(outside, result);
+    expect(sides + base).toBeLessThan(15);
+  });
+
+  it("keeps the stopper of a drain hole inside a narrow stem", async () => {
+    const k = await kernel;
+    const outside = new k.CrossSection([[[0, 8], [32, 8], [34, 0], [38, 0], [36, 10], [22, 15], [12, 23], [14, 40], [40, 60], [40, 90], [0, 90]]]).revolve(96);
+    const inside = new k.CrossSection([[[0, 12], [16, 15], [8, 23], [10, 40], [36, 60], [36, 91], [0, 91]]]).revolve(96);
+    const result = await make(outside.subtract(inside).subtract(k.Manifold.cylinder(14, 3, 3, 48)), { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.flags.map((flag) => flag.kind)).not.toContain("noHollow");
+    expect(result.slip!.foot).toBeCloseTo(8, 1);
+    const room = k.Manifold.cylinder(89, 42, 42, 64).subtract(k.Manifold.union(result.parts.map(upright)));
     expect(room.subtract(outside).volume()).toBeLessThan(10);
   });
 });
