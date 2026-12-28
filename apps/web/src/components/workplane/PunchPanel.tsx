@@ -7,7 +7,7 @@ import { ArrowLeftRight, Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
-import { MAX_PUNCH_CLEARANCE, PUNCH_AXES } from "@/lib/punchTool";
+import { MAX_PUNCH_CLEARANCE, MIN_PUNCH_DEPTH, PUNCH_AXES } from "@/lib/punchTool";
 import { sectionAxisLetter, type SectionPlaneAxis } from "@/lib/sectionView";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -16,7 +16,7 @@ const PUNCH_STEP = 0.05;
 
 /**
  * Punch (#703): two solids, a punch and a body to punch. The punch's outline, seen along the chosen axis, is cut
- * straight through the other body, wherever the punch stands; the punch stays, to be moved and used again.
+ * straight through the other body or to a depth, wherever the punch stands; the punch stays, to be moved and used again.
  */
 export function PunchPanel({
   punchName,
@@ -24,11 +24,16 @@ export function PunchPanel({
   punchColor,
   targetColor,
   axis,
+  depthMode,
+  depth,
+  maxDepth,
   clearance,
   workspace,
   busy,
   error,
   onAxisChange,
+  onDepthModeChange,
+  onDepthChange,
   onClearanceChange,
   onSwap,
   onApply,
@@ -39,11 +44,16 @@ export function PunchPanel({
   punchColor?: string;
   targetColor?: string;
   axis: SectionPlaneAxis;
+  depthMode: "through" | "depth";
+  depth: number;
+  maxDepth: number;
   clearance: number;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
   onAxisChange: (axis: SectionPlaneAxis) => void;
+  onDepthModeChange: (mode: "through" | "depth") => void;
+  onDepthChange: (value: number) => void;
   onClearanceChange: (value: number) => void;
   onSwap: () => void;
   onApply: () => void;
@@ -51,6 +61,8 @@ export function PunchPanel({
 }) {
   useLanguage();
   const title = t("punch.title");
+  const safeMaxDepth = Math.max(MIN_PUNCH_DEPTH, Number.isFinite(maxDepth) ? maxDepth : MIN_PUNCH_DEPTH);
+  const clampedDepth = Math.min(safeMaxDepth, Math.max(MIN_PUNCH_DEPTH, Number.isFinite(depth) ? depth : MIN_PUNCH_DEPTH));
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel" ariaLabel={title}>
       {(handleProps) => (<>
@@ -103,6 +115,49 @@ export function PunchPanel({
         </div>
       </div>
       <span className="shell-openings-summary">{t("punch.axisHint")}</span>
+
+      <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("punch.depth")}>
+        <span>{t("punch.depth")}</span>
+        <div className="shell-opening-options">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={depthMode === "through"}
+            className={depthMode === "through" ? "active" : ""}
+            disabled={busy}
+            onClick={() => onDepthModeChange("through")}
+          >
+            {t("punch.depthThrough")}
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={depthMode === "depth"}
+            className={depthMode === "depth" ? "active" : ""}
+            disabled={busy}
+            onClick={() => onDepthModeChange("depth")}
+          >
+            {t("punch.depthLimit")}
+          </button>
+        </div>
+      </div>
+
+      {depthMode === "depth" ? (
+        <>
+          <EdgeModifierSlider
+            label={t("punch.depth")}
+            value={clampedDepth}
+            min={MIN_PUNCH_DEPTH}
+            max={safeMaxDepth}
+            step={PUNCH_STEP}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={onDepthChange}
+          />
+          <span className="shell-openings-summary">{t("punch.depthHint")}</span>
+        </>
+      ) : null}
 
       <EdgeModifierSlider
         label={t("punch.clearance")}

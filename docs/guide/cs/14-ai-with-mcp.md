@@ -142,7 +142,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_add_moulding` | položí římsu, soklovou lištu nebo rám podél vybraných hran jako samostatné těleso |
 | `layerling_hollow_object` | vytvoří dutinu s rovnoměrnou stěnou |
 | `layerling_cut_out` | vyřízne jedno nebo více těles z jiného, aby k sobě pasovala: díly zůstanou (`partId` nebo `partIds`), kopie zvětšené o vůli se odečtou od druhého tělesa; s `keepBoth` (pro jeden díl) je díl řezným tvarem a těleso se na místě rozřízne na dvě části |
-| `layerling_punch` | prorazí obrys jednoho tělesa, při pohledu podél x, y nebo z, rovně skrz druhé; razník zůstane a nemusí se ho dotýkat |
+| `layerling_punch` | prorazí obrys jednoho tělesa, při pohledu podél x, y nebo z, skrz druhé nebo do hloubky `depth` mm; razník zůstane a nemusí se ho dotýkat |
 | `layerling_break_bricks` | zboří zeď s volnými cihlami tam, kde ji zakrývá jiné těleso, až na ruinu |
 | `layerling_offset_object` | odsadí všechny plochy tělesa pro vůli lícovaného spoje: zvětší nebo zmenší těleso, nebo přidá zvětšenou kopii jako díru, nebo posune jen boky |
 | `layerling_list_faces` | vypíše plochy přesného tělesa |

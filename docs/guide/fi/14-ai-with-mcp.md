@@ -142,7 +142,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_add_moulding` | asettaa räystäslistan, jalkalistan tai kehyksen valittuja särmiä pitkin omaksi kappaleekseen |
 | `layerling_hollow_object` | kovertaa kappaleen ontoksi tasapaksuisella seinämällä |
 | `layerling_cut_out` | leikkaa yhden tai useamman kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osat jäävät paikalleen (`partId` tai `partIds`), ja välyksen verran kasvatetut kopiot vähennetään toisesta kappaleesta; asetuksella `keepBoth` (yhdelle osalle) osa toimii leikkausmuotona ja kappale leikataan paikalleen kahteen osaan |
-| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
+| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi tai syvyyteen `depth` mm; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
 | `layerling_break_bricks` | rikkoo irtotiiliseinän raunioksi kohdasta, jonka toinen kappale peittää |
 | `layerling_offset_object` | rakentaa puristussovitteen välyksen: kasvattaa tai kutistaa kiinteää kappaletta, lisää kasvatetun kopion reikänä tai siirtää vain sivuja |
 | `layerling_list_faces` | luettelee tarkan kappaleen pinnat |
