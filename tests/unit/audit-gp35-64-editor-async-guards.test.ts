@@ -713,7 +713,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
     expect(lblCommits).toHaveLength(0);
 
     // 5) setHullKeepHoles drops on Undo of another body (same hull fingerprint!) with status.hullChanged
-    const hullCode = transpile(`${sliceBetween("const setHullKeepHoles = useCallback(", "/** A blend built again over another width")}\nreturn setHullKeepHoles;`);
+    const hullCode = transpile(`${sliceBetween("const setHullKeepHoles = useCallback(", "/** A loft through three sketches or more built again")}\nreturn setHullKeepHoles;`);
     let releaseHull!: () => void;
     const hullShape = { id: "h1", groupOperation: "hull", groupedShapes: [{ id: "a" }], hullKeepHoles: false };
     const hullJumpRef = { current: 0 };
