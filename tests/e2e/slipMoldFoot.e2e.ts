@@ -72,6 +72,12 @@ function badEdges(solid: any) {
   return [...edges.values()].filter((count) => count !== 2).length;
 }
 
+/** Openings right through, seen from above: more than the line of no width where two pieces touch. */
+function throughHoles(solid: any) {
+  const area = (polygon: Point[]) => polygon.reduce((sum, p, k) => { const q = polygon[(k + 1) % polygon.length]; return sum + (p[0] * q[1] - q[0] * p[1]) / 2; }, 0);
+  return (solid.project().toPolygons() as Point[][]).filter((polygon) => area(polygon) < -1e-3).length;
+}
+
 describe("a slip mold of a vessel hollowed out under its bottom", () => {
   for (const name of Object.keys(OUTSIDES)) for (const [slipSides, slipBaseSeam] of [[2, 0], [3, 0], [3, 4], [3, 8]]) {
     // Up from a foot that spreads, a seam above the very bottom leaves the base under the widest place: it does lock.
@@ -173,8 +179,72 @@ describe("a slip mold of a vessel hollowed out under its bottom", () => {
     expect(plates.length).toBeGreaterThan(1);
     const all = plates.reduce((sum, part) => sum.add(part.solid), base);
     // Seen from above, no slot runs through the pieces.
-    const plan = all.rotate([90, 0, 0]).project();
-    expect(plan.toPolygons().length).toBe(1);
+    expect(throughHoles(all.rotate([90, 0, 0]))).toBe(0);
     plates.forEach((part) => { expect(bodies(part.solid)).toBe(1); expect(part.solid.intersect(base).volume()).toBeLessThan(0.05); });
+  });
+
+  it.each([["thickened as far as it goes", true, 12], ["not thickened", false, 12], ["thick enough for the hollow", true, 8]] as const)("laps the pieces of a base plate with a recess: %s", async (_, slipThickBase, hollow) => {
+    const k = await kernel;
+    const outside = new k.CrossSection([[[0, hollow], [30, hollow], [31, 0], [36, 0], [40, 90], [0, 90]]]).revolve(96);
+    const body = outside.subtract(k.Manifold.cylinder(90, 20, 36, 96).translate([0, 0, 18]));
+    const options = { slipSides: 3, slipBase: true, slipBaseSeam: 0, slipThickBase };
+    const base = (await make(body, options)).parts[3].solid;
+    const plates = (await make(body, { ...options, slipMake: "cases", slipPlate: [130, 130, 0] })).parts.filter((part) => part.role === "slipBasePlate").map(upright);
+    expect(plates.length).toBeGreaterThan(1);
+    // Seen from above, outside the recess and its boss, each piece runs on under the next.
+    const beside = k.CrossSection.circle(60, 64).subtract(k.CrossSection.circle(37, 64));
+    plates.forEach((plate, index) => {
+      const next = plates[(index + 1) % plates.length];
+      expect(plate.project().intersect(next.project()).intersect(beside).area()).toBeGreaterThan(150);
+      expect(plate.intersect(next).volume()).toBeLessThan(0.05);
+      expect(plate.intersect(base.rotate([90, 0, 0])).volume()).toBeLessThan(0.05);
+      expect(bodies(plate)).toBe(1);
+      expect(badEdges(plate)).toBe(0);
+    });
+    // Nothing runs straight through where two pieces meet, under the hollow neither.
+    expect(throughHoles(k.Manifold.union(plates))).toBe(0);
+  });
+
+  it.each([12.05, 12.15, 12.5])("makes no fin on the base where the outside steps in right above the hollow, at %f mm", async (step) => {
+    const k = await kernel;
+    const outside = new k.CrossSection([[[0, 12], [28, 12], [28, 0], [34, 0], [34, step], [22, step], [24, 90], [0, 90]]]).revolve(96);
+    const body = outside.subtract(k.Manifold.cylinder(80, 14, 20, 96).translate([0, 0, 18]));
+    for (const slipBaseSeam of [0, 4]) {
+      const result = await make(body, { slipSides: 2, slipBase: true, slipBaseSeam });
+      expect(result.slip!.ok).toBe(true);
+      const { sides, base } = caught(outside, result);
+      expect(sides).toBeLessThan(0.5);
+      expect(base).toBeLessThan(0.5);
+      const piece = upright(result.parts[2]);
+      expect(piece.trimByPlane([0, 0, 1], 12.001).intersect(k.Manifold.cylinder(40, 36, 36, 64)).volume()).toBeLessThan(0.05);
+      result.parts.forEach((part) => { expect(bodies(part.solid)).toBe(1); expect(badEdges(part.solid)).toBe(0); });
+    }
+  });
+
+  it("makes no fin where a groove runs round the outside at the hollow's height", async () => {
+    const k = await kernel;
+    // The groove is 0.2 mm high and as deep as the ring is thick, but for a skin.
+    const outside = new k.CrossSection([[[0, 12], [28, 12], [28, 0], [34, 0], [34, 5.1], [28.1, 5.1], [28.1, 5.3], [34, 5.3], [36, 90], [0, 90]]]).revolve(96);
+    const result = await make(outside.subtract(k.Manifold.cylinder(80, 14, 30, 96).translate([0, 0, 18])), { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(caught(outside, result).base).toBeLessThan(0.05);
+  });
+
+  it.each([[35, 10, 4, 5], [22, 9, 4, 5], [35, 10, 4, 12], [160, 10, 3, 4]])("keeps the hollow under a pot %i mm tall with a %i mm foot, a %i mm floor and a drain hole of %i mm radius", async (tall, foot, floor, hole) => {
+    const k = await kernel;
+    const outside = new k.CrossSection([[[0, foot], [30, foot], [31, 0], [36, 0], [46, tall], [0, tall]]]).revolve(96);
+    const body = outside.subtract(k.Manifold.cylinder(tall, 30, 40, 96).translate([0, 0, foot + floor])).subtract(k.Manifold.cylinder(tall, hole, hole, 48).translate([0, 0, -1]));
+    const result = await make(body, { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.foot).toBeCloseTo(foot, 1);
+    expect(result.slip!.ok).toBe(true);
+    const { sides, base } = caught(outside, result);
+    expect(sides + base).toBeLessThan(1);
+  });
+
+  it("does not take the lower half of a waisted tube open at both ends for a hollow", async () => {
+    const k = await kernel;
+    const wall = (grow: number): Point[] => [[40 + grow, 0], [32 + grow, 40], [42 + grow, 100]];
+    const tube = new k.CrossSection([[[0, 0], ...wall(0), [0, 100]]]).revolve(96).subtract(new k.CrossSection([[[0, -1], [36, -1], ...wall(-4), [38, 101], [0, 101]]]).revolve(96));
+    const result = await make(tube, { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.foot).toBe(0);
   });
 });
