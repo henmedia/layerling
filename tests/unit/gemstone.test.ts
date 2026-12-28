@@ -244,12 +244,14 @@ describe("gemstone shape", () => {
       const faces = gemstoneFaces({ gemCut, gemFlatBack, gemTable, gemCrown, width: 10, depth: 10 * GEM_CUT_ASPECT[gemCut], height: 4 });
       if (!faces) continue;
       const corners = faces.flat();
+      let outside = -Infinity;
       for (const [a, b, c] of faces) {
         const [ux, uy, uz, vx, vy, vz] = [b.x - a.x, b.y - a.y, b.z - a.z, c.x - a.x, c.y - a.y, c.z - a.z];
         const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
         const length = Math.hypot(...n);
-        for (const p of corners) expect(((p.x - a.x) * n[0] + (p.y - a.y) * n[1] + (p.z - a.z) * n[2]) / length, `${gemCut} ${gemFlatBack} ${gemTable} ${gemCrown}`).toBeLessThan(1e-9);
+        for (const p of corners) outside = Math.max(outside, ((p.x - a.x) * n[0] + (p.y - a.y) * n[1] + (p.z - a.z) * n[2]) / length);
       }
+      expect(outside, `${gemCut} ${gemFlatBack} ${gemTable} ${gemCrown}`).toBeLessThan(1e-9);
     }
     // The emerald's three steps, seen from the front, each at least ten degrees flatter than the one below.
     const steps = gemstoneFaces({ gemCut: "emerald", width: 10, depth: 14, height: 4 })!.filter((face) => face.length === 4 && face.every((p) => p.z > 0) && face.some((p) => Math.abs(p.x) > 1))
