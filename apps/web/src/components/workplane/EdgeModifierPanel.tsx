@@ -349,6 +349,9 @@ export function EdgeModifierPanel({
   onFindLargest,
   onAmountChange,
   endAmount = null,
+  sideAmount = null,
+  onSideAmountChange,
+  onSwapSizes,
   concave = false,
   onConcaveChange,
   outward = false,
@@ -415,6 +418,11 @@ export function EdgeModifierPanel({
   endAmount?: number | null;
   /** null switches the variable radius off; NaN switches it on at a starting value. */
   onEndAmountChange?: (value: number | null) => void;
+  /** An uneven fillet (Issue #198): its reach down the faces beside the flat one, null for a round one. */
+  sideAmount?: number | null;
+  /** null switches the uneven fillet off; NaN switches it on at a starting value. */
+  onSideAmountChange?: (value: number | null) => void;
+  onSwapSizes?: () => void;
   /** A fillet that scoops the edge out instead of rounding it (#1160). */
   concave?: boolean;
   onConcaveChange?: (value: boolean) => void;
@@ -461,8 +469,9 @@ export function EdgeModifierPanel({
   const amountMin = Math.min(MIN_EDGE_MODIFIER_AMOUNT, Math.max(Number.EPSILON, maxAmount));
   const amountMax = Math.max(amountMin, maxAmount);
   const variable = kind === "fillet" && endAmount !== null;
-  // Negative sizes: a fillet that is neither scooped nor variable, and a plain chamfer.
-  const outwardAvailable = Boolean(onOutwardChange) && ((kind === "fillet" && !concave && !variable) || kind === "chamfer");
+  const uneven = kind === "fillet" && sideAmount !== null;
+  // Negative sizes: a fillet that is neither scooped, variable nor uneven, and a plain chamfer.
+  const outwardAvailable = Boolean(onOutwardChange) && ((kind === "fillet" && !concave && !variable && !uneven) || kind === "chamfer");
   const outwardOn = outwardAvailable && outward;
   // On a short screen the panel scrolls, and the error sits at its foot under
   // the buttons: bring the whole bottom into view whenever a message appears.
@@ -573,17 +582,24 @@ export function EdgeModifierPanel({
         </label>
       ) : null}
 
-      {kind === "fillet" && onEndAmountChange && !concave && !outwardOn ? (
+      {kind === "fillet" && onEndAmountChange && !concave && !outwardOn && !uneven ? (
         <label className="edge-modifier-check" title={t("edge.variableRadiusHint")}>
           <input type="checkbox" checked={variable} disabled={!prepared} onChange={(event) => onEndAmountChange(event.currentTarget.checked ? Number.NaN : null)} />
           <span>{t("edge.variableRadius")}</span>
         </label>
       ) : null}
 
+      {kind === "fillet" && onSideAmountChange && !concave && !outwardOn && !variable ? (
+        <label className="edge-modifier-check" title={t("edge.unevenHint")}>
+          <input type="checkbox" checked={uneven} disabled={!prepared} onChange={(event) => onSideAmountChange(event.currentTarget.checked ? Number.NaN : null)} />
+          <span>{t("edge.uneven")}</span>
+        </label>
+      ) : null}
+
       {mouldingFields}
 
       {moulding ? null : <EdgeModifierSlider
-        label={kind === "fillet" ? t(variable ? "edge.radiusStart" : "edge.radius") : t("edge.distance")}
+        label={kind === "fillet" ? t(variable ? "edge.radiusStart" : uneven ? "edge.unevenFace" : "edge.radius") : t("edge.distance")}
         value={outwardOn ? -amount : amount}
         min={outwardAvailable ? -amountMax : amountMin}
         max={amountMax}
@@ -617,6 +633,26 @@ export function EdgeModifierPanel({
             <button type="button" disabled={!prepared || !onSwapEnds} title={t("edge.swapEndsHint")} onClick={onSwapEnds}>{t("edge.swapEnds")}</button>
           </div>
           {selectedCount > 1 ? <p className="edge-modifier-note" role="note">{t("edge.variableOneEdge")}</p> : null}
+        </>
+      ) : null}
+
+      {uneven && onSideAmountChange ? (
+        <>
+          <EdgeModifierSlider
+            label={t("edge.unevenSides")}
+            value={sideAmount ?? amount}
+            min={amountMin}
+            max={amountMax}
+            step={EDGE_MODIFIER_AMOUNT_STEP}
+            coarse={{ step: lengthDisplayUnit(workspace).label === "in" ? 25.4 / 64 : EDGE_MODIFIER_SLIDER_STEP, max: EDGE_MODIFIER_SLIDER_MAX }}
+            workspace={workspace}
+            length
+            disabled={!prepared || searchingLargest}
+            onChange={onSideAmountChange}
+          />
+          <div className="edge-modifier-quick-actions">
+            <button type="button" disabled={!prepared || !onSwapSizes || searchingLargest} title={t("edge.unevenSwapHint")} onClick={onSwapSizes}>{t("edge.unevenSwap")}</button>
+          </div>
         </>
       ) : null}
 

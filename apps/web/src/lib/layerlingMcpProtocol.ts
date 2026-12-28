@@ -539,6 +539,7 @@ export function mcpEdgeTreatmentUnchanged(
     amount: number;
     chamferAngle?: number;
     endAmount?: number;
+    sideAmount?: number;
     concave?: boolean;
     outward?: boolean;
   },
@@ -567,6 +568,13 @@ export function mcpEdgeTreatmentUnchanged(
     if (rawEnd !== undefined && (typeof rawEnd !== "number" || !Number.isFinite(rawEnd))) return false;
     const nextEnd = !feature.concave && !nextOutward && rawEnd !== undefined ? Math.max(minAmount, rawEnd) : undefined;
     if (nextEnd === undefined ? feature.endAmount !== undefined : feature.endAmount === undefined || Math.abs(nextEnd - feature.endAmount) > 1e-6) {
+      return false;
+    }
+    const clearsSide = params.sideAmount === null || params.sideAmount === 0;
+    const rawSide = clearsSide ? undefined : (params.sideAmount ?? feature.sideAmount);
+    if (rawSide !== undefined && (typeof rawSide !== "number" || !Number.isFinite(rawSide))) return false;
+    const nextSide = !feature.concave && !nextOutward && rawSide !== undefined ? Math.max(minAmount, rawSide) : undefined;
+    if (nextSide === undefined ? feature.sideAmount !== undefined : feature.sideAmount === undefined || Math.abs(nextSide - feature.sideAmount) > 1e-6) {
       return false;
     }
   }

@@ -26,6 +26,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 - 圓角用 **{{ui:edge.radius}}**。倒角則設定 {{ui:edge.distance}} 或 {{ui:edge.angle}}。
 - {{ui:edge.variableRadius}}（僅圓角）讓半徑沿著一條邊變化：一端小、另一端大，中間均勻過渡，例如直壁與斜壁相接處。先點擊單一條邊，再設定 {{ui:edge.radiusStart}} 和 {{ui:edge.radiusEnd}}。哪一端算起點取決於這條邊是如何建立的；如果較大的半徑出現在錯誤的一端，可用 {{ui:edge.swapEnds}} 對調。它一次只處理一條邊，所以多條邊要依序倒圓。{{ui:edge.editAction}} 可把兩個數值叫回來。
 - {{ui:edge.concave}}（僅圓角）把圓角反過來：不是把邊倒圓，而是從邊上切出一個四分之一圓的凹槽，就像盒子上的凹角。凹槽沿邊以所選 {{ui:edge.radius}} 生成，因此適用於兩面之間的任何角度，可用於直邊，也可用於孔或圓柱邊緣這樣的曲邊。在曲邊上半徑必須小於該邊最急的彎曲，且所選的邊彼此間距必須大於半徑的兩倍；否則會出現提示。它不能與 {{ui:edge.variableRadius}} 同時使用。{{ui:edge.editAction}} 可以還原它。
+- {{ui:edge.uneven}}（僅限圓角）讓圓角在一個面上比在另一個面上延伸得更遠：呈橢圓形，而不是四分之一圓（Issue #198）。{{ui:edge.unevenFace}}在選取的邊共有的平面上測量，對頂部的邊來說就是頂面；{{ui:edge.unevenSides}}在旁邊的面上測量；{{ui:edge.unevenSwap}}交換兩者。直邊、彎曲的邊以及轉角處都可以使用。所有選取的邊旁邊都需要有朝向相同的平面；與頂部的邊一起選取的垂直邊會依第一個尺寸均勻倒圓。{{ui:edge.editAction}}會還原兩個尺寸。
 - {{ui:edge.outward}}（圓角和倒角）讓邊向外延伸而不是切掉，就像數值為負；直接輸入負值也會開啟（Discussion #2775）。圓角沿邊旁的平面加一道內凹圓弧，倒角加一個 45° 楔形：實體的底邊像底腳一樣在列印平台上向外展開，如同形狀的 {{ui:prop.flareBottom}}，頂邊形成外簷。邊上的兩個面中取平面，兩個都是平面時取最水平的那個。每條所選邊旁都需要一個平面。此時數值框和歷史中的尺寸帶負號。
 - {{ui:edge.sharpThreshold}} 決定哪些邊算作銳利的邊。設為 25° 時，只有明顯的折角才算邊，平緩的過渡不受影響。
 - {{ui:edge.verticalEdges}} 選取垂直向上的邊，例如長方體的角：一次圓角就能把所有垂直的角一起倒圓。
@@ -38,7 +39,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 - {{ui:edge.keepSize}} 即使之後縮放實體，也讓倒角或圓角保持原本的大小。
 - 當尺寸對所選的邊太大時，訊息下方會出現 {{ui:edge.findLargest}}。它依次嘗試更小的尺寸，直到成功，再逼近可用的最大尺寸（精確到百分之一公釐），並填入輸入框；預覽照常跟上。實體較大時需要幾秒鐘。如果連很小的尺寸也不行，它會說明：這時問題不在尺寸，而在於一起選取的這些邊。
 - {{ui:edge.previewQuality}}（{{ui:edge.draft}}、{{ui:edge.standard}} 或 {{ui:edge.fine}}）決定預覽的計算精細度。零件複雜時 {{ui:edge.draft}} 比較快。
-- 視窗會在此瀏覽器中記住它的設定，倒角、圓角和倒角加圓角各一套：尺寸、角度、閾值、預覽品質、{{ui:edge.onlyVisibleEdges}}和{{ui:edge.concave}}在{{ui:edge.apply}}之後、復原之後以及下次開啟工具時都保持你離開時的樣子。實體容不下的尺寸會讓位於依實體算出的尺寸。{{ui:edge.tangentChains}}會重新開始（實體的第一次倒角或圓角時開啟，之後關閉），而{{ui:edge.variableRadius}}、{{ui:edge.outward}}和{{ui:edge.keepSize}}不會儲存在瀏覽器中。
+- 視窗會在此瀏覽器中記住它的設定，倒角、圓角和倒角加圓角各一套：尺寸、角度、閾值、預覽品質、{{ui:edge.onlyVisibleEdges}}和{{ui:edge.concave}}在{{ui:edge.apply}}之後、復原之後以及下次開啟工具時都保持你離開時的樣子。實體容不下的尺寸會讓位於依實體算出的尺寸。{{ui:edge.tangentChains}}會重新開始（實體的第一次倒角或圓角時開啟，之後關閉），而{{ui:edge.variableRadius}}、{{ui:edge.uneven}}、{{ui:edge.outward}}和{{ui:edge.keepSize}}不會儲存在瀏覽器中。
 
 ![在長方體底邊套用向外圓角，會在底板上形成平滑的凹弧底座。](shot:outward-fillet)
 
