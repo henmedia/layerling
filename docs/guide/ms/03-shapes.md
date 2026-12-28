@@ -596,7 +596,7 @@ Kepingan ini ialah jasad tepat: anda boleh memotong lubang padanya dan membulatk
 
 Setiap potongan ialah jasad tepat yang boleh dibulatkan tepinya dan dieksport ke STEP.
 
-![Enam potongan bersebelahan, dalam tetapan potongan dan bahagian belakang rata.](shot:gemstone)
+![Enam potongan bersebelahan.](shot:gemstone)
 
 ## Silinder boleh bentuk
 

@@ -596,7 +596,7 @@ La chapa es un cuerpo exacto: puedes cortarle agujeros y redondear sus aristas, 
 
 Cada talla es un cuerpo exacto: se pueden redondear aristas y exportar en STEP sin pérdida.
 
-![Las seis tallas una al lado de la otra; en los ajustes, la talla y la base plana.](shot:gemstone)
+![Las seis tallas una al lado de la otra.](shot:gemstone)
 
 ## Cilindro moldeable
 

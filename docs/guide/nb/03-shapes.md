@@ -596,7 +596,7 @@ Platen er et eksakt legeme: du kan skjære hull i den og avrunde kantene, og STE
 
 Hvert slip er et eksakt legeme der kanter kan avrundes og STEP-eksport fungerer rent.
 
-![De seks slipene side om side, i innstillingene slipen og den flate undersiden.](shot:gemstone)
+![De seks slipene side om side.](shot:gemstone)
 
 ## Formbar sylinder
 

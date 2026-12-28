@@ -596,7 +596,7 @@ Tabla este un corp exact: poți tăia găuri în ea și îi poți rotunji muchii
 
 Fiecare tăietură este un corp exact: muchiile pot fi rotunjite și exportul STEP o păstrează precis.
 
-![Cele șase tăieturi una lângă alta, în setări tăietura și spatele plat.](shot:gemstone)
+![Cele șase tăieturi una lângă alta.](shot:gemstone)
 
 ## Cilindru modelabil
 

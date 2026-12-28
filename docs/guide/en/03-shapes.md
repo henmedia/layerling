@@ -595,7 +595,7 @@ The sheet is an exact body: you can cut holes into it and fillet its edges, and 
 
 Every cut is an exact body — planar facets on the faceted cuts and a true curved dome on the cabochon — so edges can be filleted and the STEP export writes it cleanly.
 
-![The six cuts side by side, in the settings the cut and the flat back.](shot:gemstone)
+![The six cuts side by side.](shot:gemstone)
 
 ## Shaped Cylinder
 

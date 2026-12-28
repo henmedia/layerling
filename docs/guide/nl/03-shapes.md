@@ -595,7 +595,7 @@ De plaat is een exact lichaam: je kunt er gaten in snijden en de randen afronden
 
 Elke slijpvorm is een exact lichaam: randen kunnen worden afgerond en STEP-export werkt nauwkeurig.
 
-![De zes slijpvormen naast elkaar, in de instellingen de slijpvorm en de vlakke onderkant.](shot:gemstone)
+![De zes slijpvormen naast elkaar.](shot:gemstone)
 
 ## Vormbare cilinder
 

@@ -596,7 +596,7 @@ La tôle est un corps exact : vous pouvez y découper des trous et arrondir ses 
 
 Chaque taille forme un corps exact : les arêtes peuvent être arrondies et l'export STEP la conserve fidèlement.
 
-![Les six tailles côte à côte, dans les réglages la taille et le dos plat.](shot:gemstone)
+![Les six tailles côte à côte.](shot:gemstone)
 
 ## Cylindre modelable
 

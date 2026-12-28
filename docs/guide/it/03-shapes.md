@@ -596,7 +596,7 @@ La lamiera è un corpo esatto: puoi tagliarvi dei fori e raccordare i suoi spigo
 
 Ogni taglio è un corpo esatto: puoi raccordare gli spigoli ed esportarlo in STEP.
 
-![I sei tagli fianco a fianco, nelle impostazioni il taglio e il retro piatto.](shot:gemstone)
+![I sei tagli fianco a fianco.](shot:gemstone)
 
 ## Cilindro modellabile
 

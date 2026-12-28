@@ -596,7 +596,7 @@ A chapa é um corpo exato: você pode cortar furos nela e arredondar suas aresta
 
 Cada lapidação é um corpo exato: as arestas podem ser arredondadas e a exportação STEP preserva a forma.
 
-![As seis lapidações lado a lado; nas configurações, a lapidação e o fundo plano.](shot:gemstone)
+![As seis lapidações lado a lado.](shot:gemstone)
 
 ## Cilindro moldável
 

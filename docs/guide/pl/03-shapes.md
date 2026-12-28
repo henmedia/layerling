@@ -596,7 +596,7 @@ Blacha jest dokładną bryłą: możesz wycinać w niej otwory i zaokrąglać je
 
 Każdy szlif jest dokładną bryłą CAD: krawędzie można zaokrąglać i eksportować do STEP.
 
-![Sześć szlifów obok siebie, w ustawieniach szlif i płaski spód.](shot:gemstone)
+![Sześć szlifów obok siebie.](shot:gemstone)
 
 ## Walec kształtowany
 

@@ -596,7 +596,7 @@ Plåten är en exakt kropp: du kan skära hål i den och runda dess kanter, och 
 
 Varje slipning är en exakt kropp där kanter kan avrundas och STEP-exporten fungerar rent.
 
-![De sex slipningarna bredvid varandra, i inställningarna slipningen och den plana undersidan.](shot:gemstone)
+![De sex slipningarna bredvid varandra.](shot:gemstone)
 
 ## Formbar cylinder
 

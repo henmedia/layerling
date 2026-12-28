@@ -596,7 +596,7 @@ Sac kesin bir gövdedir: içine delik açabilir ve kenarlarını yuvarlatabilirs
 
 Her kesim tam CAD gövdesidir: kenarlar yuvarlatılabilir ve STEP dışa aktarımı eksiksiz çalışır.
 
-![Altı kesim yan yana, ayarlarda kesim ve düz arka.](shot:gemstone)
+![Altı kesim yan yana.](shot:gemstone)
 
 ## Şekillendirilebilir silindir
 

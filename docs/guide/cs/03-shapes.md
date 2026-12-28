@@ -595,7 +595,7 @@ Plech je přesné těleso: můžete do něj řezat otvory a zaoblovat jeho hrany
 
 Každý brus je přesné těleso: hrany lze zaoblit a export do STEP je přesný.
 
-![Šest brusů vedle sebe, v nastavení brus a plochá spodní strana.](shot:gemstone)
+![Šest brusů vedle sebe.](shot:gemstone)
 
 ## Tvarovatelný válec
 

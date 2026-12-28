@@ -596,7 +596,7 @@ A {{ui:shape.gemstone}} a {{ui:library.section.basic}} részben ékszerekhez és
 
 Minden csiszolás pontos CAD-test, így az élek lekerekíthetők és a STEP-export pontos.
 
-![A hat csiszolás egymás mellett, a beállításokban a csiszolás és a lapos alj.](shot:gemstone)
+![A hat csiszolás egymás mellett.](shot:gemstone)
 
 ## Formázható henger
 
