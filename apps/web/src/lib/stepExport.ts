@@ -578,13 +578,15 @@ export type ExactExportBudget = {
  * One closed piece of a mesh made exact or, where that comes to nothing or runs out of time (a plate with raised
  * letters), a solid of its flat faces (flatMeshSolid). A mostly free-form one throws, as from exactSolidFromMesh.
  */
-function exactOrFlatSolid(kernel: OcctKernel, positions: Float64Array, corners: Uint32Array, budgetMs: number, until: number): ShapeHandle | null {
+function exactOrFlatSolid(kernel: OcctKernel, positions: Float64Array, corners: Uint32Array, budgetMs: number, until: number, keepRound = false): ShapeHandle | null {
   const startedAt = performance.now();
   const exactly = (flatElsewhere: boolean) => {
     const left = budgetMs - (performance.now() - startedAt);
     if (left <= 0) return null;
     return exactSolidFromMesh(kernel, positions, corners, { budgetMs: left, refuseFreeform: true, freeNumbers: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT, flatElsewhere })?.solid ?? null;
   };
+  // What is round stays round or is not made: null once every round face had to be given up.
+  if (keepRound) return exactly(true);
   // Asked before, so that a mesh with no such way is looked at once, with all its time.
   if (!hasFlatSolid(positions, corners)) return exactly(false);
   let failure: unknown = null;
@@ -625,7 +627,7 @@ function plasterPieceSolid(kernel: OcctKernel, positions: Float64Array, corners:
  * planes, cylinders, cones, spheres and tori become real faces (lib/cadMeshExact.ts), or a solid of its flat faces where
  * that fails. A mesh that is mostly free-form stays out, as does one that closes neither way or takes too long.
  */
-function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget): BuildOutcome {
+function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget, keepRound = false): BuildOutcome {
   const kernel = occtKernel();
   if (!kernel) return { skip: `${MESH_NOT_EXACT_REASON}: the CAD kernel is not loaded` };
   const left = budget.until - performance.now();
@@ -680,7 +682,7 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
         }
       }
       const solid = (shape.name === LOOSE_PLASTER_NAME && shape.importedMesh?.sourceFormat === "json" ? plasterPieceSolid(kernel, piecePositions, corners) : null)
-        ?? exactOrFlatSolid(kernel, piecePositions, corners, budgetMs, budget.until);
+        ?? exactOrFlatSolid(kernel, piecePositions, corners, budgetMs, budget.until, keepRound);
       if (solid === null) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
       handles.push(solid);
     }
@@ -1675,6 +1677,24 @@ function meshHoldsItsVolume({ vertices, faces }: ReturnType<typeof meshForShape>
   return Math.hypot(...open) * across / 3 < STRETCHED_VOLUME_TOLERANCE * volume;
 }
 
+/**
+ * How much volume the drawn mesh of a group may be off by through its round parts, in mm³: they go into the file as true
+ * curves (asDesignedRound), and are drawn with the sides they are set to. An eight-sided cylinder lacks a tenth.
+ */
+function roundPartsAllowance(group: WorkplaneShape, scale = 1): number {
+  const parts = group.groupedShapes ?? [];
+  if (!parts.length) return 0;
+  const inside = scale * Math.abs(groupedContentScale(group, localGroupBounds(parts)).reduce((product, factor) => product * factor, 1));
+  return parts.reduce((total, part) => {
+    if (part.hidden) return total;
+    if (part.groupedShapes?.length) return total + roundPartsAllowance(part, inside);
+    const turn = 2 * Math.PI / Math.max(3, Math.min(part.sides ?? 96, part.steps ?? 96));
+    // Twice, as a ball is drawn with too few sides both ways; a hundredth at least, for all that is drawn round without a number.
+    const share = Math.min(1, Math.max(0.01, 2 * (1 - Math.sin(turn) / turn)));
+    return total + share * inside * shapeWidth(part) * shapeDepth(part) * part.height;
+  }, 0);
+}
+
 /** Whether these bodies have flat faces only. */
 function allFlat(solids: readonly BrepSolid[]): boolean {
   return solids.every((solid) => {
@@ -1721,7 +1741,7 @@ function groupFromItsMesh(brep: Brep, shape: WorkplaneShape, budget: ExactExport
     deleteSolid(outcome.solid);
     return false;
   };
-  let built = buildMeshMadeExact(brep, shape, flat ? { ...budget, until: Math.min(budget.until, performance.now() + GROUP_MESH_BUDGET_MS) } : budget);
+  let built = buildMeshMadeExact(brep, shape, flat ? { ...budget, until: Math.min(budget.until, performance.now() + GROUP_MESH_BUDGET_MS) } : budget, !flat);
   if (!isRight(built)) {
     if (!flat) return null;
     built = groupFromItsTriangles(brep, shape);
@@ -1784,13 +1804,16 @@ async function buildOpenableGroupScope(
     return total + (volumeAlone(part.solid) ?? NaN);
   }, 0);
   const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
-  // One body in one colour; the parts of a bundle inside stay bodies of their own.
-  const isOneBody = Boolean(join) && !join?.byColor && !best.parts.some((part) => part.fromBundle);
+  // One body in one colour; the parts of a bundle inside stay bodies of their own, and so do overlapping ones the kernel
+  // could not join.
+  const isOneBody = Boolean(join) && !join?.byColor && !best.parts.some((part, index) => part.fromBundle
+    || best.parts.some((other, later) => later > index && aabbsOverlap(part.box, other.box)));
   // What is left out is named already and is missing in the volume. Bodies that stay apart may overlap and count twice:
   // of them only too little tells. A drawing with a face missing has no volume to go by, and a body that cannot be
   // measured is not known to be wrong.
+  const mayMiss = WRONG_VOLUME_TOLERANCE * drawn + (best.round ? roundPartsAllowance(shape) : 0);
   const isWrong = (built: typeof best, volume: number) => drawn > 0 && Number.isFinite(volume) && built.left.length === 0
-    && (isOneBody ? off(volume) > WRONG_VOLUME_TOLERANCE : volume < (1 - WRONG_VOLUME_TOLERANCE) * drawn)
+    && (isOneBody ? Math.abs(volume - drawn) > mayMiss : volume < drawn - mayMiss)
     && meshHoldsItsVolume(meshForShape(shape), drawn);
   const letGoOf = (parts: ScopePart[]) => parts.forEach((part) => deleteSolid(part.solid));
   let first = volumeOf(best);

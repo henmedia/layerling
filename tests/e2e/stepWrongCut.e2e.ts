@@ -10,7 +10,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * and left out.
  */
 
-const mesh = vi.hoisted(() => ({ fails: false, cutFails: false }));
+const mesh = vi.hoisted(() => ({ fails: false, cutFails: false, joinFails: false }));
 vi.mock("@/lib/cadMeshExact", async (original) => {
   const real = await original<typeof import("@/lib/cadMeshExact")>();
   return { ...real, exactSolidFromMesh: ((...args) => (mesh.fails ? null : real.exactSolidFromMesh(...args))) as typeof real.exactSolidFromMesh };
@@ -21,7 +21,11 @@ vi.mock("@/lib/cadFuzzyCut", async (original) => {
   return { ...real, checkedHoleCut: ((...args) => {
     if (mesh.cutFails) throw new Error("A hole of the group could not be cut cleanly");
     return real.checkedHoleCut(...args);
-  }) as typeof real.checkedHoleCut };
+  }) as typeof real.checkedHoleCut,
+  checkedFuse: ((...args) => {
+    if (mesh.joinFails) throw new Error("does not join");
+    return real.checkedFuse(...args);
+  }) as typeof real.checkedFuse };
 });
 vi.mock("@/lib/facetedSolid", async (original) => {
   const real = await original<typeof import("@/lib/facetedSolid")>();
@@ -30,7 +34,10 @@ vi.mock("@/lib/facetedSolid", async (original) => {
     return real.facetedSolid(...args);
   }) as typeof real.facetedSolid };
 });
-vi.mock("@/lib/cadPlanarMesh", async (original) => ({ ...await original<typeof import("@/lib/cadPlanarMesh")>(), hasFlatSolid: () => false }));
+vi.mock("@/lib/cadPlanarMesh", async (original) => {
+  const real = await original<typeof import("@/lib/cadPlanarMesh")>();
+  return { ...real, flatMeshSolid: ((...args) => (mesh.fails ? null : real.flatMeshSolid(...args))) as typeof real.flatMeshSolid };
+});
 
 vi.mock("@/lib/brepKernel", async () => {
   // An object of its own, so that a test can put another cut in.
@@ -133,5 +140,36 @@ describe("STEP export of a group the kernel cut wrongly without a word", () => {
     expect(skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bracket", code: "meshFailed" }]);
     expect(exportedCount).toBe(1);
     expect(volume).toBeCloseTo(1000, 2);
+  }, 60_000);
+
+  const pin = (overrides: Partial<WorkplaneShape>) => shape({ id: "pin", name: "Pin", kind: "cylinder", size: 20, width: 20, depth: 20, height: 20, ...overrides });
+  const notch = () => shape({ id: "notch", name: "Notch", hole: true, x: 8, width: 6, depth: 6, height: 30, elevation: -5 });
+  it.each<[string, WorkplaneShape[], string, boolean]>([
+    ["cylinder", [pin({ sides: 8 }), notch()], "CYLINDRICAL_SURFACE", false],
+    ["cone", [pin({ kind: "cone", sides: 8 }), notch()], "CONICAL_SURFACE", false],
+    ["ball", [pin({ kind: "sphere", sides: 8, steps: 8 }), notch()], "SPHERICAL_SURFACE", false],
+    ["bore", [shape({ id: "block", width: 24, depth: 24, height: 10 }), pin({ hole: true, sides: 8, height: 30, elevation: -5 })], "CYLINDRICAL_SURFACE", false],
+    ["bore of a Multicolor group", [shape({ id: "block", width: 24, depth: 24, height: 10 }), pin({ hole: true, sides: 8, height: 30, elevation: -5 })], "CYLINDRICAL_SURFACE", true],
+  ])("leaves a %s drawn with eight sides round", async (_what, parts, surface, multicolor) => {
+    const { blob, skipped } = await exportShapesToStep([{ ...await grouped(parts), multicolor }]);
+    expect(skipped).toEqual([]);
+    expect((await blob.text()).includes(surface)).toBe(true);
+  }, 60_000);
+
+  it("writes overlapping parts the kernel cannot join side by side", async () => {
+    const { loadBrepWithOcct } = await import("@/lib/brepKernel");
+    const kernel = await loadBrepWithOcct() as unknown as { fuseAll: unknown };
+    const { fuseAll } = kernel;
+    const group = await grouped([plate(), shape({ id: "post", name: "Post", x: -10, width: 12, depth: 12, height: 20 }), slot()]);
+    kernel.fuseAll = () => ({ ok: false, error: new Error("no") });
+    mesh.joinFails = true;
+    try {
+      const { volume, skipped } = await exportedVolume([group]);
+      expect(skipped).toEqual([]);
+      expect(volume).toBeGreaterThan(5600);
+    } finally {
+      kernel.fuseAll = fuseAll;
+      mesh.joinFails = false;
+    }
   }, 60_000);
 });
