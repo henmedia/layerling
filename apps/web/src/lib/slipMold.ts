@@ -238,9 +238,11 @@ function drainHole(inside: ManifoldSolid, bottom: number, top: number): { from: 
   if (areas[0] * 2 < widest || areas.some((mm2, k) => k > 0 && k <= peak && mm2 > 1.3 * areas[k - 1])) return null;
   const narrowest = areas.findIndex((mm2, k) => k > peak && mm2 <= least * 1.02);
   // The first level the hollow drops to a hole at; what narrows on above it is the hole's own wall. A dome narrows faster
-  // and faster up to its hole, so the drop is where that is over.
+  // and faster up to its hole, so the drop is where that is over. The levels of a tall vessel lie further apart, and so do
+  // the areas of a hollow that only slopes in.
+  const sharp = 1.2 ** ((top - bottom - 0.1) / steps / 0.4);
   const fall = (k: number) => areas[k - 1] / Math.max(areas[k], 1e-9);
-  const drop = areas.findIndex((mm2, k) => k > peak && k < narrowest && mm2 < widest * 0.3 && fall(k) > 1.15 && fall(k + 1) < fall(k));
+  const drop = areas.findIndex((mm2, k) => k > peak && k < narrowest && mm2 < widest * 0.3 && fall(k) > sharp && fall(k + 1) < fall(k));
   const at = drop > 0 ? drop : narrowest;
   const holed = drop > 0 ? (areas[at - 1] + areas[at]) / 2 : least * 1.02;
   // The inside is cut off within the hole's narrow part: the walls cut there are the hole's own, all behind the stopper.

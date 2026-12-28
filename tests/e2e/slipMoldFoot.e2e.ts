@@ -325,4 +325,13 @@ describe("a slip mold of a vessel hollowed out under its bottom", () => {
     const room = k.Manifold.cylinder(89, 42, 42, 64).subtract(k.Manifold.union(result.parts.map(upright)));
     expect(room.subtract(outside).volume()).toBeLessThan(10);
   });
+
+  it.each([[90, 4], [90, 6], [200, 6], [300, 6]])("keeps all of a hollow with a shoulder under a pot %i mm tall with a drain hole, the shoulder %i mm up", async (tall, shoulder) => {
+    const k = await kernel;
+    const outside = new k.CrossSection([[[0, 12], [12, 12], [14, shoulder], [28, 0], [36, 0], [40, tall], [0, tall]]]).revolve(96);
+    const body = outside.subtract(k.Manifold.cylinder(tall, 30, 36, 96).translate([0, 0, 18])).subtract(k.Manifold.cylinder(40, 5, 5, 48).translate([0, 0, -1]));
+    const result = await make(body, { slipSides: 2, slipBase: true, slipBaseSeam: 0 });
+    expect(result.slip!.foot).toBeCloseTo(12, 1);
+    expect(result.slip!.ok).toBe(true);
+  });
 });
