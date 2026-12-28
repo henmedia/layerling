@@ -1,6 +1,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
+import { closedLidFit, closedLidLeastGap, isBoxOfLid, type ClosedLid } from "@/lib/closedLid";
 import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
@@ -53,6 +54,10 @@ export type ClearanceOptions = {
    * print separately and are never compared against each other. Null or one: the design is one plate.
    */
   plateCenters?: Array<[number, number]> | null;
+  /** The box of a lid checked without it, and the other way round (closedLid.ts lidMates): only the lid's fit is measured on them. */
+  lidMates?: readonly WorkplaneShape[];
+  /** Less room than this (mm) beside a closed lid is too tight; without it the tightest fit Make lid offers. */
+  leastLidGap?: number;
 };
 
 export type ClearancePart = {
@@ -90,6 +95,8 @@ export type ClearanceResult = {
   /** Pairs with nothing closer than the search length (their boxes apart, or measured). */
   clearCount: number;
   unchecked: ClearanceUnchecked[];
+  /** Each lid made with Make lid, measured as it closes its box, wherever it lies. */
+  lids: ClosedLid[];
   /** Not enough to check: fewer than two parts. */
   tooFew: boolean;
 };
@@ -711,11 +718,12 @@ export function cavitiesOf(bodies: readonly ManifoldSolid[], cavities: readonly 
 export async function checkClearance(source: readonly WorkplaneShape[], given: Partial<ClearanceOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<ClearanceResult> {
   const options = normalizeClearanceOptions(given);
   const shapes = await clearanceCheckShapes(source);
-  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], tooFew: true };
+  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], tooFew: true };
   if (!shapes.length) return empty;
   const runtime = await getManifoldRuntime();
   const created: ManifoldSolid[] = [];
   const parts: Part[] = [];
+  const wholes = new Map<string, ManifoldSolid>();
   try {
     for (const shape of shapes) {
       // An open mesh too large to cap is refused as "Not manifold" (#1711, as in checkPrint): skip that body like
@@ -732,6 +740,7 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       created.push(solid);
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;
       solid = rightWayRound(runtime, solid, created);
+      wholes.set(lidEndKey(shape), solid);
       const centers = options.plateCenters;
       let plate = 0;
       if (centers && centers.length > 1) {
@@ -818,6 +827,7 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
         }
       }
     }
+    result.lids = await closedLids(runtime, visibleExportShapes([...source, ...(given.lidMates ?? [])]).visible, wholes, { ...options, leastGap: given.leastLidGap ?? closedLidLeastGap(null) }, created);
     return sortClearanceResult(result);
   } finally {
     for (const part of parts) {
@@ -834,6 +844,42 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       }
     }
   }
+}
+
+/** What a lid and its box are found by: their ids, which only within one bundle are sure to be one object's. */
+const lidEndKey = (shape: WorkplaneShape) => `${exportBundleScopeOf(shape) ?? ""}\u0000${shape.id}`;
+
+/** The fit of every lid among `shapes` whose box is there too. `wholes` are the bodies the check has already, holes cut. */
+async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], wholes: Map<string, ManifoldSolid>, options: ClearanceOptions & { leastGap: number }, created: ManifoldSolid[]): Promise<ClosedLid[]> {
+  const solidOf = (shape: WorkplaneShape) => {
+    const have = wholes.get(lidEndKey(shape));
+    if (have) return have;
+    const solid = shapeToManifoldSolid(runtime, shape, created);
+    if (solid) created.push(solid);
+    return solid && solid.status() === "NoError" && solid.numTri() > 0 ? rightWayRound(runtime, solid, created) : null;
+  };
+  const lids: ClosedLid[] = [];
+  for (const lid of shapes) {
+    if (!lid.lidFor || lid.hole) continue;
+    const boxes = shapes.filter((shape) => !shape.hole && exportBundleScopeOf(shape) === exportBundleScopeOf(lid) && isBoxOfLid(shape, lid));
+    const body = boxes.find((shape) => shape.id === lid.lidFor!.body) ?? boxes[0];
+    if (!body) continue;
+    const row = {
+      key: `lid\u0000${lidEndKey(lid)}`,
+      lid: exportBundleScopeOf(lid) ?? lid.id, body: exportBundleScopeOf(body) ?? body.id, lidName: displayShapeName(lid), bodyName: displayShapeName(body),
+      unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, overlap: null,
+    };
+    try {
+      const [lidSolid, bodySolid] = [solidOf(lid), solidOf(body)];
+      if (!lidSolid || !bodySolid) lids.push({ ...row, unchecked: "failed" });
+      else if (lidSolid.numTri() + bodySolid.numTri() > options.triangleLimit) lids.push({ ...row, unchecked: "triangles" });
+      else lids.push({ ...row, ...(await closedLidFit(runtime, { lid, body }, lidSolid, bodySolid, options.leastGap, created)) });
+    } catch (error) {
+      if (noteManifoldFault(error)) throw error;
+      lids.push({ ...row, unchecked: "failed" });
+    }
+  }
+  return lids;
 }
 
 /**

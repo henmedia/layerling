@@ -24,7 +24,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 const box = (min: [number, number, number], max: [number, number, number]) => ({ min, max });
 const gap = (a: string, b: string, gapMm: number): ClearanceGap => ({ a, b, gapMm, pointA: [0, 0, 0], pointB: [gapMm, 0, 0], direction: "side" });
-const result = (patch: Partial<ClearanceResult>): ClearanceResult => ({ parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], tooFew: false, ...patch });
+const result = (patch: Partial<ClearanceResult>): ClearanceResult => ({ parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], tooFew: false, ...patch });
 const cube = (id: string, patch: Partial<WorkplaneShape> = {}) => (
   { id, name: id, kind: "box", color: "#d97813", x: 0, z: 0, elevation: 0, rotation: 0, width: 10, depth: 10, size: 10, height: 10, locked: false, hidden: false, ...patch } as WorkplaneShape
 );

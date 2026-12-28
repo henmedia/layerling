@@ -199,6 +199,7 @@ import { storedCustomFonts } from "@/lib/customFontStore";
 import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
 import type { ClearanceSettings, ClearanceToolState } from "./workplane/ClearancePanel";
 import { clearanceMarkFor, clearanceRowIds, printCheckLineFocus, printCheckLineIds } from "./workplane/checkResultPlaces";
+import { closedLidLeastGap, lidMates } from "@/lib/closedLid";
 import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
 import type { LayerView } from "./workplane/LayerViewOverlay";
@@ -6224,12 +6225,11 @@ export function LayerlingEditor({
   const clearanceStale = useMemo(() => {
     const checked = clearanceTool?.checked;
     if (!checked) return false;
-    const scope = clearanceTool.scopeIds;
-    const current = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
+    const current = clearanceTool.scopeIds ? shapes.filter((shape) => checked.has(shape.id)) : shapes;
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
   }, [clearanceTool?.checked, clearanceTool?.scopeIds, shapes]);
   const clearanceOverlapShapes = useMemo(
-    () => (clearanceTool?.result?.overlaps ?? []).flatMap((overlap, index): WorkplaneShape[] => {
+    () => [...(clearanceTool?.result?.overlaps ?? []), ...(clearanceTool?.result?.lids ?? []).flatMap((lid) => lid.overlap ?? [])].flatMap((overlap, index): WorkplaneShape[] => {
       const shape = clearanceMeshShape(`clearance-overlap-${index}`, t("clearance.kind.overlap"), "#e5484d", overlap.positions);
       return shape ? [{ ...shape, locked: true, previewOnly: true }] : [];
     }),
@@ -6237,9 +6237,11 @@ export function LayerlingEditor({
   );
   const clearanceGhostIds = useMemo(() => {
     const result = clearanceTool?.result;
-    if (!result?.overlaps.length) return null;
+    if (!result) return null;
     const keys = new Set(result.overlaps.flatMap((overlap) => [overlap.a, overlap.b]));
-    return new Set(result.parts.filter((part) => keys.has(part.key)).map((part) => part.id));
+    // A lid that does not go on runs into its box, wherever it lies: only the box is seen through.
+    const ids = [...result.parts.filter((part) => keys.has(part.key)).map((part) => part.id), ...result.lids.flatMap((lid) => (lid.overlap ? [lid.body] : []))];
+    return ids.length ? new Set(ids) : null;
   }, [clearanceTool?.result]);
   // The cable channel's preview: the tube the search found, inside its body seen through, and a mark on each end.
   // While an end is being clicked the body is shown as it is, so the click lands on it.
@@ -20135,14 +20137,15 @@ export function LayerlingEditor({
   const runClearanceCheck = useCallback(async (settings: ClearanceSettings) => {
     const scopeIds = selectedIdsRef.current.length ? [...selectedIdsRef.current] : null;
     const source = scopeIds ? shapesRef.current.filter((shape) => scopeIds.includes(shape.id)) : shapesRef.current;
+    const mates = lidMates(source, shapesRef.current);
     clearanceAbortRef.current?.abort();
     const controller = new AbortController();
     clearanceAbortRef.current = controller;
     setClearanceTool((current) => current ? { ...current, settings, scopeIds, running: true, error: null } : current);
     try {
-      const result = await checkClearanceOffThread(source, { ...settings, plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current) }, controller.signal);
+      const result = await checkClearanceOffThread(source, { ...settings, plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: mates, leastLidGap: closedLidLeastGap(getPrinterPlay()) }, controller.signal);
       if (clearanceAbortRef.current !== controller) return;
-      setClearanceTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), activeRow: null } : current);
+      setClearanceTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map([...source, ...mates].map((shape) => [shape.id, shape])), activeRow: null } : current);
     } catch (error) {
       if (clearanceAbortRef.current !== controller) return;
       const message = localizedThrownError(error);
@@ -30281,7 +30284,8 @@ export function LayerlingEditor({
         // Without a threshold the check starts as the panel does with none chosen: from the printer's play when it is set.
         const options = normalizeClearanceOptions({ threshold: (params.threshold as number | undefined) ?? clearanceStartThreshold(getPrinterPlay()), splitParts: params.splitParts as boolean | undefined, searchLength: params.searchLength as number | undefined, plateCenters: layerCheckPlateCenters(viewedWorkspace()) });
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
-        const result = await checkClearanceOffThread(source, options);
+        const leastLidGap = closedLidLeastGap(getPrinterPlay());
+        const result = await checkClearanceOffThread(source, { ...options, lidMates: lidMates(source, viewedShapes()), leastLidGap });
         const mm = (value: number) => Number(value.toFixed(3));
         const point = (p: readonly number[]) => ({ x: mm(p[0]), z: mm(p[2]), elevation: mm(p[1]) });
         const tightGaps = new Set(result.tight);
@@ -30298,7 +30302,17 @@ export function LayerlingEditor({
             .map((gap) => ({ a: gap.a, b: gap.b, gapMm: mm(gap.gapMm), tooTight: tightGaps.has(gap), direction: gap.direction, pointA: point(gap.pointA), pointB: point(gap.pointB) })),
           clearCount: result.clearCount,
           unchecked: result.unchecked,
-          note: result.tooFew
+          ...(result.lids.length ? {
+            leastLidGap,
+            closedLids: result.lids.map((lid) => ({
+              lid: lid.lid, body: lid.body,
+              ...(lid.unchecked ? { notChecked: lid.unchecked } : lid.overlap ? { goesOn: false, volumeMm3: Number(lid.overlap.volumeMm3.toFixed(3)), center: point(lid.overlap.center) } : {
+                goesOn: true, gapMm: lid.gapMm === null ? null : mm(lid.gapMm), tooTight: lid.tight,
+                ...(lid.pointLid && lid.pointBody ? { pointLid: point(lid.pointLid), pointBody: point(lid.pointBody) } : {}),
+              }),
+            })),
+          } : {}),
+          note: result.tooFew && !result.lids.length
             ? "Fewer than two parts: nothing to check against. Pass two or more objects, or one with separate parts and splitParts true."
             : "Measured on the triangle meshes: round parts can come out a few hundredths of a mm smaller. direction is layer (above or below, between layers) or side (within a layer). Points: x, z (towards the front) and elevation in mm.",
         };
