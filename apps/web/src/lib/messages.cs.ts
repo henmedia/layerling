@@ -8305,7 +8305,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "moulding.width": "Vyložení",
   "moulding.height": "Výška",
   "moulding.otherFace": "Na druhé ploše",
-  "moulding.otherFaceHint": "V hraně se setkávají dvě plochy. Lišta přiléhá k té svislejší, nebo k větší ze dvou stejných; tato volba ji přesune na druhou.",
+  "moulding.otherFaceHint": "V hraně se setkávají dvě plochy. Lišta přiléhá k té svislejší, nebo k větší ze dvou stejných; tato volba ji přesune na druhou. Když vyberete celou stěnu, lišta zůstane na ní.",
   "moulding.errorCurve": "Lišta vede podél rovných hran a kruhových oblouků. Jedna z vybraných hran je jiná křivka.",
   "moulding.errorTooLarge": "Lišta je pro tyto hrany příliš velká: její rohy by se překrývaly. Zmenšete ji nebo vyberte méně hran.",
   "moulding.errorFailed": "Lištu nelze podél těchto hran vytvořit. Zkuste jinou velikost nebo méně hran.",

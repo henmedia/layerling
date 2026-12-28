@@ -81,7 +81,7 @@ Une pièce importée en STEP conserve également sa géométrie CAO : chanfreins
 
 La moulure est un corps à part entière : elle peut donc avoir sa propre couleur. Groupez-la avec le mur si vous voulez une seule pièce. C'est un corps exact : les congés fonctionnent dessus et elle figure dans un export STEP.
 
-- **Quelle face :** deux faces se rejoignent à une arête, et la moulure s'appuie contre la plus verticale. Quand les deux sont verticales, comme autour d'une fenêtre, elle prend la plus grande. {{ui:moulding.otherFace}} la passe sur l'autre.
+- **Quelle face :** deux faces se rejoignent à une arête, et la moulure s'appuie contre la plus verticale. Quand les deux sont verticales, comme autour d'une fenêtre, elle prend la plus grande. Si vous choisissez un mur entier, la moulure reste sur ce mur. {{ui:moulding.otherFace}} la passe sur l'autre.
 - **Les coins** entre arêtes droites sont coupés d'onglet. La moulure suit aussi les arcs de cercle, comme le bord d'un cylindre ou les coins d'une plaque arrondie. Elle se termine d'équerre là où s'arrêtent les arêtes choisies, comme une plinthe devant une porte.
 - {{ui:moulding.sketch}} reprend le contour extérieur d'une esquisse de votre projet. Dessinez-la avec le mur à gauche et l'arête en haut ; elle est étirée à la taille que vous réglez.
 - **Sous un toit en pente**, le haut de la moulure continue selon la pente du toit : elle monte ainsi de l'égout le long du pignon et passe le faîte sans interruption. Là où les profils ne peuvent pas se rejoindre, par exemple quand un arc s'écarte d'une arête droite, layerling le signale et la moulure s'y termine en tronçons séparés.

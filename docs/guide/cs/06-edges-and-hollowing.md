@@ -81,7 +81,7 @@ Přesnou geometrii si zachová i import STEP. Úpravy hran a dutiny pracují s t
 
 Lišta je samostatné těleso, takže může mít vlastní barvu. Když chcete jeden kus, sloučte ji se stěnou. Je to přesné těleso: fungují na něm zaoblení a je i v exportu STEP.
 
-- **Která plocha:** v hraně se setkávají dvě plochy a lišta přiléhá k té svislejší. Kde stojí svisle obě, jako kolem okna, vezme tu větší. {{ui:moulding.otherFace}} ji přesune na druhou.
+- **Která plocha:** v hraně se setkávají dvě plochy a lišta přiléhá k té svislejší. Kde stojí svisle obě, jako kolem okna, vezme tu větší. Když vyberete celou stěnu, lišta zůstane na ní. {{ui:moulding.otherFace}} ji přesune na druhou.
 - **Rohy** mezi rovnými hranami se spojují na pokos. Lišta sleduje i kruhové oblouky, například okraj válce nebo rohy zaoblené desky. Tam, kde vybrané hrany končí, končí kolmým řezem, stejně jako soklová lišta u dveří.
 - {{ui:moulding.sketch}} převezme vnější obrys náčrtu z vašeho návrhu. Nakreslete jej se stěnou vlevo a hranou nahoře; roztáhne se na nastavenou velikost.
 - **Pod šikmou střechou** pokračuje vršek lišty ve sklonu střechy, takže vede od okapu nahoru po štítu a přes hřeben bez mezery. Tam, kde se profily nemohou potkat, například kde se oblouk odklání od rovné hrany, vám to layerling oznámí a lišta tam končí samostatnými úseky.

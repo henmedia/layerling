@@ -8129,7 +8129,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Saliência",
   "moulding.height": "Altura",
   "moulding.otherFace": "Na outra face",
-  "moulding.otherFaceHint": "Duas faces encontram-se numa aresta. A moldura encosta à mais vertical, ou à maior de duas iguais; isto passa-a para a outra.",
+  "moulding.otherFaceHint": "Duas faces encontram-se numa aresta. A moldura encosta à mais vertical, ou à maior de duas iguais; isto passa-a para a outra. Se escolheres uma parede inteira, a moldura fica nessa parede.",
   "moulding.errorCurve": "Uma moldura segue arestas retas e arcos de circunferência. Uma das arestas escolhidas é outro tipo de curva.",
   "moulding.errorTooLarge": "A moldura é demasiado grande para estas arestas: os cantos iriam sobrepor-se. Diminui a moldura ou escolhe menos arestas.",
   "moulding.errorFailed": "Não é possível construir a moldura ao longo destas arestas. Experimenta outro tamanho ou menos arestas.",

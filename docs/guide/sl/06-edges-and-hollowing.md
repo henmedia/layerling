@@ -81,7 +81,7 @@ Del, uvožen kot STEP, prav tako obdrži svojo geometrijo CAD: posnetja, zaokro�
 
 Letev je samostojno telo, zato ima lahko svojo barvo. Združi jo s steno v skupino, če želiš en sam kos. To je natančno telo: zaokrožitve na njem delujejo in je v izvozu STEP.
 
-- **Katera ploskev:** na robu se stikata dve ploskvi in letev leži ob bolj pokončni. Če sta obe pokončni, kot okoli okna, vzame večjo. {{ui:moulding.otherFace}} jo prestavi na drugo.
+- **Katera ploskev:** na robu se stikata dve ploskvi in letev leži ob bolj pokončni. Če sta obe pokončni, kot okoli okna, vzame večjo. Če izbereš celo steno, letev ostane na njej. {{ui:moulding.otherFace}} jo prestavi na drugo.
 - **Vogali** med ravnimi robovi so spojeni zajeralno. Letev sledi tudi krožnim lokom, na primer robu valja ali vogalom zaobljene plošče. Kjer se izbrani robovi končajo, se konča ravno, kot talna letev pri vratih.
 - {{ui:moulding.sketch}} vzame zunanji obris skice v tvojem projektu. Nariši ga s steno na levi in robom na vrhu; raztegne se na nastavljeno velikost.
 - **Pod poševno streho** se vrh letve nadaljuje v naklonu strehe, zato teče od kapi po čelni steni navzgor in čez sleme brez vrzeli. Kjer se profili ne morejo stikati, na primer ko se lok odmakne od ravnega roba, layerling to sporoči in letev se tam konča v ločenih delih.

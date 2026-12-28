@@ -8137,7 +8137,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "moulding.width": "凸出量",
   "moulding.height": "高度",
   "moulding.otherFace": "放到另一个面",
-  "moulding.otherFaceHint": "两个面在边处相交。装饰线条贴在更接近竖直的面上，两面相当时贴在较大的面上；此选项将它移到另一个面。",
+  "moulding.otherFaceHint": "两个面在边处相交。装饰线条贴在更接近竖直的面上，两面相当时贴在较大的面上；此选项将它移到另一个面。选取整面墙时，线条留在这面墙上。",
   "moulding.errorCurve": "装饰线条只能沿直边和圆弧铺设。所选边中有一条是其他曲线。",
   "moulding.errorTooLarge": "装饰线条对这些边来说太大：转角会相互穿插。请缩小尺寸或减少所选的边。",
   "moulding.errorFailed": "无法沿这些边生成装饰线条。请尝试其他尺寸或减少所选的边。",

@@ -71,6 +71,23 @@ describe("a moulding along picked edges", () => {
     expect(made.bounds.ymin).toBeCloseTo(24, 4);
   });
 
+  it("frames a wall picked as a whole on that wall, also the smaller one (Discussion #3152)", () => {
+    const profile = mouldingProfile("quarterRound", 2, 3), s = section(profile);
+    const body = box(60, 30, 40);
+    const on = (axis: 0 | 2, at: number) => (low: number[], high: number[]) => Math.abs(low[axis] - at) < 1e-3 && Math.abs(high[axis] - at) < 1e-3;
+    // [picked wall, the way out of it, how wide it is]: the walls of 40 lie beside the larger ones of 60.
+    for (const [axis, at, width] of [[0, 30, 40], [0, -30, 40], [2, 20, 60], [2, -20, 60]] as const) {
+      const made = lay(body, on(axis, at), profile);
+      expect([made.bodies, made.openCorners]).toEqual([1, 0]);
+      about(made.volume, s.area * (2 * (width + 30) - 8 * s.q));
+      expect(made.shared).toBeLessThan(1e-6);
+      const b = made.bounds, low = [b.xmin, b.ymin, b.zmin], high = [b.xmax, b.ymax, b.zmax], along = axis === 0 ? 2 : 0;
+      // All of it lies before the picked wall and none beside it, on the neighbours.
+      expect([low[along], high[along], low[1], high[1]].map((x) => Number(x.toFixed(4)) + 0)).toEqual([-width / 2, width / 2, 0, 30]);
+      expect([low[axis], high[axis]].map((x) => Number(x.toFixed(4)))).toEqual(at > 0 ? [at, at + 2] : [at - 2, at]);
+    }
+  });
+
   it("has true circles, a quarter where width and height are alike", () => {
     expect(mouldingProfile("bead", 5, 6).sides[0]).toEqual({ kind: "line", to: [2, 0] });
     for (const [w, h] of [[3, 6], [6, 3], [4, 4]]) {

@@ -8129,7 +8129,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Utstikk",
   "moulding.height": "Høyde",
   "moulding.otherFace": "På den andre siden",
-  "moulding.otherFaceHint": "To sider møtes i en kant. Listen ligger mot den mest loddrette, eller den største av to like; dette flytter den til den andre.",
+  "moulding.otherFaceHint": "To sider møtes i en kant. Listen ligger mot den mest loddrette, eller den største av to like; dette flytter den til den andre. Velger du en hel vegg, blir listen på den veggen.",
   "moulding.errorCurve": "En list går langs rette kanter og sirkelbuer. En av de valgte kantene er en annen kurve.",
   "moulding.errorTooLarge": "Listen er for stor for disse kantene: hjørnene ville gå inn i hverandre. Gjør den mindre eller velg færre kanter.",
   "moulding.errorFailed": "Listen kan ikke bygges langs disse kantene. Prøv en annen størrelse eller færre kanter.",

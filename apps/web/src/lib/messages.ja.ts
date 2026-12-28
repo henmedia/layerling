@@ -8137,7 +8137,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "moulding.width": "出幅",
   "moulding.height": "高さ",
   "moulding.otherFace": "もう一方の面に付ける",
-  "moulding.otherFaceHint": "エッジでは 2 つの面が交わります。モールディングは垂直に近い方の面（同じ場合は大きい方）に付きます。これでもう一方の面に移します。",
+  "moulding.otherFaceHint": "エッジでは 2 つの面が交わります。モールディングは垂直に近い方の面（同じ場合は大きい方）に付きます。これでもう一方の面に移します。壁全体を選ぶと、モールディングはその壁に付いたままになります。",
   "moulding.errorCurve": "モールディングは直線のエッジと円弧に沿って付けられます。選んだエッジの 1 つは別の曲線です。",
   "moulding.errorTooLarge": "このエッジにはモールディングが大きすぎて、角どうしがぶつかります。小さくするか、エッジを減らしてください。",
   "moulding.errorFailed": "このエッジに沿ってモールディングを作れません。サイズを変えるか、エッジを減らしてください。",

@@ -81,7 +81,7 @@ STEP olarak içe aktarılan bir parça da CAD geometrisini korur: parça ekranda
 
 Süs çıtası ayrı bir gövdedir, bu yüzden kendi rengi olabilir. Tek parça istiyorsanız duvarla gruplayın. Tam (exact) bir gövdedir: üzerinde yuvarlatma çalışır ve STEP dışa aktarımında yer alır.
 
-- **Hangi yüz:** bir kenarda iki yüz birleşir ve çıta daha dik olana yaslanır. Pencere çevresinde olduğu gibi ikisi de dikse büyük olan seçilir. {{ui:moulding.otherFace}} onu diğerine taşır.
+- **Hangi yüz:** bir kenarda iki yüz birleşir ve çıta daha dik olana yaslanır. Pencere çevresinde olduğu gibi ikisi de dikse büyük olan seçilir. Bir duvarın tamamını seçerseniz çıta o duvarda kalır. {{ui:moulding.otherFace}} onu diğerine taşır.
 - Düz kenarlar arasındaki **köşeler** gönyeli birleştirilir. Çıta, silindirin ağzı veya köşeleri yuvarlatılmış bir plakanın köşeleri gibi daire yaylarını da izler. Seçilen kenarların bittiği yerde, kapıdaki süpürgelik gibi düz kesilerek biter.
 - {{ui:moulding.sketch}}, tasarımınızdaki bir eskizin dış hattını alır. Duvar solda, kenar üstte olacak şekilde çizin; ayarladığınız boyuta esnetilir.
 - **Eğimli bir çatının altında** çıtanın üstü çatı eğiminde devam eder, böylece saçaktan kalkan duvar boyunca yukarı çıkar ve mahyayı boşluksuz geçer. Profillerin buluşamadığı yerde, örneğin bir yay düz bir kenardan uzaklaştığında, layerling bunu bildirir ve çıta orada ayrı parçalar olarak biter.

@@ -7800,7 +7800,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "moulding.width": "Udspring",
   "moulding.height": "Højde",
   "moulding.otherFace": "På den anden side",
-  "moulding.otherFaceHint": "To sider mødes i en kant. Listen ligger mod den mest lodrette, eller den største af to ens; dette flytter den til den anden.",
+  "moulding.otherFaceHint": "To sider mødes i en kant. Listen ligger mod den mest lodrette, eller den største af to ens; dette flytter den til den anden. Vælger du en hel væg, bliver listen på den væg.",
   "moulding.errorCurve": "En liste løber langs lige kanter og cirkelbuer. En af de valgte kanter er en anden kurve.",
   "moulding.errorTooLarge": "Listen er for stor til disse kanter: hjørnerne ville løbe ind i hinanden. Gør den mindre, eller vælg færre kanter.",
   "moulding.errorFailed": "Listen kan ikke bygges langs disse kanter. Prøv en anden størrelse eller færre kanter.",

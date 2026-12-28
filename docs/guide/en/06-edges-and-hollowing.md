@@ -81,7 +81,7 @@ A part imported as STEP keeps its CAD geometry too: chamfers, fillets and hollow
 
 The moulding is a body of its own, so it can have its own colour. Group it with the wall when you want one piece. It is an exact body: fillets work on it, and it is in a STEP export.
 
-- **Which face:** two faces meet at an edge, and the moulding lies against the more upright one. Where both stand upright, as round a window, it takes the larger. {{ui:moulding.otherFace}} moves it to the other.
+- **Which face:** two faces meet at an edge, and the moulding lies against the more upright one. Where both stand upright, as round a window, it takes the larger. If you pick a whole wall, its moulding stays on that wall. {{ui:moulding.otherFace}} moves it to the other.
 - **Corners** between straight edges are mitred. The moulding also follows arcs of a circle, such as the rim of a cylinder or the corners of a rounded plate. It ends square where the picked edges end, as a skirting board does at a door.
 - {{ui:moulding.sketch}} takes the outer outline of a sketch in your design. Draw it with the wall on the left and the edge at the top; it is stretched to the size you set.
 - **Under a sloping roof** the top of the moulding goes on in the slope of the roof, so it runs from the eave up the gable and over the ridge without a gap. Where profiles cannot meet, such as where an arc bends away from a straight edge, layerling says so and the moulding ends there in separate runs.

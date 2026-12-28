@@ -8509,7 +8509,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "moulding.width": "Wysięg",
   "moulding.height": "Wysokość",
   "moulding.otherFace": "Na drugiej ścianie",
-  "moulding.otherFaceHint": "Na krawędzi spotykają się dwie ściany. Listwa przylega do tej bardziej pionowej, a przy dwóch podobnych do większej; ta opcja przenosi ją na drugą.",
+  "moulding.otherFaceHint": "Na krawędzi spotykają się dwie ściany. Listwa przylega do tej bardziej pionowej, a przy dwóch podobnych do większej; ta opcja przenosi ją na drugą. Jeśli wybierzesz całą ścianę boczną, listwa pozostanie na niej.",
   "moulding.errorCurve": "Listwę można poprowadzić wzdłuż prostych krawędzi i łuków okręgu. Jedna z wybranych krawędzi jest inną krzywą.",
   "moulding.errorTooLarge": "Listwa jest za duża dla tych krawędzi: jej narożniki nachodziłyby na siebie. Zmniejsz ją lub wybierz mniej krawędzi.",
   "moulding.errorFailed": "Nie da się zbudować listwy wzdłuż tych krawędzi. Spróbuj innego rozmiaru lub mniejszej liczby krawędzi.",

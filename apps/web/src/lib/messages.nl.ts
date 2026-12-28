@@ -8153,7 +8153,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "moulding.width": "Uitsprong",
   "moulding.height": "Hoogte",
   "moulding.otherFace": "Op het andere vlak",
-  "moulding.otherFaceHint": "Bij een rand komen twee vlakken samen. Het lijstwerk ligt tegen het vlak dat het meest rechtop staat, of tegen het grootste van twee gelijke; dit verplaatst het naar het andere.",
+  "moulding.otherFaceHint": "Bij een rand komen twee vlakken samen. Het lijstwerk ligt tegen het vlak dat het meest rechtop staat, of tegen het grootste van twee gelijke; dit verplaatst het naar het andere. Kies je een hele wand, dan blijft het lijstwerk op die wand.",
   "moulding.errorCurve": "Lijstwerk loopt langs rechte randen en cirkelbogen. Een van de gekozen randen is een andere kromme.",
   "moulding.errorTooLarge": "Het lijstwerk is te groot voor deze randen: de hoeken zouden in elkaar lopen. Maak het kleiner of kies minder randen.",
   "moulding.errorFailed": "Het lijstwerk kan niet langs deze randen worden gebouwd. Probeer een andere maat of minder randen.",

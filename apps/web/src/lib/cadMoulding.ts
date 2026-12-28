@@ -39,15 +39,20 @@ type Run = { ends: [End, End]; round: { centre: Vec3; axis: Vec3; angle: number 
 
 /** An edge to lay the moulding along, with the faces that meet there. */
 export type MouldingEdge = { edge: ShapeHandle; faces: ShapeHandle[] };
+/** How many of the picked edges lie on each face. */
+type PickedEdges = Map<ShapeHandle, number>;
 
 /**
  * The wall of an edge: of its two faces the more upright one, so a cornice hangs under the edge of a roof and a skirting
- * board stands on the floor, and of two alike the larger one, the wall round a window and not its reveal.
+ * board stands on the floor. Of two alike it is the one with more of the picked edges, so that a wall picked as a whole
+ * keeps its frame to itself (Discussion #3152), and then the larger one, the wall round a window and not its reveal.
  */
-function wallFirst(cad: OcctKernel, faces: ShapeHandle[], middle: Vec3, otherFace: boolean) {
+function wallFirst(cad: OcctKernel, faces: ShapeHandle[], picked: PickedEdges, middle: Vec3, otherFace: boolean) {
   if (faces.length !== 2) throw new Error(MOULDING_FAILED_MESSAGE);
   const lean = faces.map((face) => Math.abs(normalAt(cad, face, middle).y));
-  const first = Math.abs(lean[0] - lean[1]) > 0.02 ? lean[0] < lean[1] : cad.getSurfaceArea(faces[0]) >= cad.getSurfaceArea(faces[1]);
+  const [one, two] = faces.map((face) => picked.get(face) ?? 0);
+  const first = Math.abs(lean[0] - lean[1]) > 0.02 ? lean[0] < lean[1]
+    : one !== two ? one > two : cad.getSurfaceArea(faces[0]) >= cad.getSurfaceArea(faces[1]);
   return first === otherFace ? [faces[1], faces[0]] : faces;
 }
 
@@ -68,7 +73,7 @@ function normalAt(cad: OcctKernel, face: ShapeHandle, point: Vec3, fallback?: Ve
   return { x: 0, y: 0, z: 0 };
 }
 
-function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, otherFace: boolean, own: OwnShape): Run {
+function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, picked: PickedEdges, otherFace: boolean, own: OwnShape): Run {
   const curve = cad.curveData(edge);
   const { first, last } = cad.curveParameters(edge);
   const at = (share: number) => {
@@ -93,7 +98,7 @@ function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, otherFace: boo
     })()
   );
   if (!straight && curve.kind !== "circle") throw new Error(MOULDING_CURVE_MESSAGE);
-  const [wall, other] = wallFirst(cad, faces, middle.point, otherFace);
+  const [wall, other] = wallFirst(cad, faces, picked, middle.point, otherFace);
   const frameAt = ({ point, tangent }: { point: Vec3; tangent: Vec3 }, fallback?: Vec3): Frame => {
     const out = normalAt(cad, wall, point, fallback);
     return { point, out, away: unit(cross(out, tangent)) };
@@ -563,7 +568,9 @@ export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile,
     const points = mouldingProfilePoints(profile);
     const moments = profileMoments(profile);
     const profileKey = JSON.stringify(profile);
-    const runs = edges.map((edge) => runAlong(cad, edge, otherFace, own));
+    const picked: PickedEdges = new Map();
+    for (const face of edges.flatMap(({ faces }) => faces)) picked.set(face, (picked.get(face) ?? 0) + 1);
+    const runs = edges.map((edge) => runAlong(cad, edge, picked, otherFace, own));
     openCorners = joinRuns(runs, points);
     const built = runs.map((run) => cachedRunSolid(cad, run, profile, profileKey, points, moments, own));
     const parts = built.map((entry) => entry.solid);
