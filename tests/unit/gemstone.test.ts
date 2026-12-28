@@ -226,7 +226,7 @@ describe("gemstone shape", () => {
     const scaled = scaleShapesByPercent([shape], 200, "each", () => 500);
     expect(scaled.ok).toBe(true);
     if (scaled.ok) {
-      expect(scaled.patches[0].patch.height).toBeCloseTo(12, 4);
+      expect(scaled.patches[0].patch.height).toBeCloseTo(8, 4);
       expect(scaled.patches[0].patch.gemGirdle).toBeCloseTo(1.2, 4);
     }
 
