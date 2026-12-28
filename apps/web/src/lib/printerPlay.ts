@@ -78,6 +78,8 @@ export type PrinterPlaySettingId =
   | "gridfinity.swallowtailClearance"
   | "port.clearance"
   | "sbcBoard.clearance"
+  | "stepperMotor.clearance"
+  | "stepperMotor.connectorClearance"
   | "cutOut.clearance"
   | "punch.clearance"
   | "vase.fitClearance"
@@ -142,6 +144,9 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "port.clearance", takes: null },
   // Room round a bought board's connectors, so they cut their openings through a case wall; it starts at 0.
   { id: "sbcBoard.clearance", takes: null },
+  // Room round a bought motor, and round its connector for the plug; both start at 0.
+  { id: "stepperMotor.clearance", takes: null },
+  { id: "stepperMotor.connectorClearance", takes: null },
   // Cut out and Punch start at 0, an exact cut, for a press fit and for a loose one alike: the room is the person's.
   { id: "cutOut.clearance", takes: null },
   { id: "punch.clearance", takes: null },

@@ -3257,7 +3257,8 @@ function generatedNameLabel(name: string, partsToo = true, language: Language = 
   if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return translate(language, PART_NAME_KEYS[name]);
   for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
     const match = pattern.exec(name);
-    if (match) return translate(language, numbered, { number: match[1] });
+    // "Pin 1" is an everyday name: like the parts above it is only shown in the language.
+    if (match && (partsToo || numbered !== "stepperMotor.part.pin")) return translate(language, numbered, { number: match[1] });
   }
   const chain = ENERGY_CHAIN_NAME.exec(name);
   return chain ? translate(language, "energyChain.name", { size: chain[1] }) : undefined;

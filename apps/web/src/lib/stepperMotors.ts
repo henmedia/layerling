@@ -202,7 +202,7 @@ export function stepperMotorSolids(input: StepperMotorSettings): StepperSolid[] 
   // Its outer end: where it is on the motor, however much room the body gets.
   const outer = Math.min(-half - outlet.depth, side - 0.01);
   if (outlet.kind === "socket") {
-    solids.push(box("Connector bracket", "cap", outlet.tabWidth + 2 * k, Math.min(-half - outlet.tabDepth - k, side - 0.01), side, -Math.max(c, k), outlet.tabHeight - k));
+    solids.push(box("Connector bracket", "cap", outlet.tabWidth + 2 * k, Math.min(Math.max(-half - outlet.tabDepth - k, outer), side - 0.01), side, -c, outlet.tabHeight - k));
     solids.push(box("Connector", "socket", outlet.width + 2 * k, outer, side, outlet.bottom - k, outlet.top + k));
   } else {
     solids.push(box("Cable", "cable", outlet.width + 2 * k, outer, side, outlet.bottom - k, outlet.top + k));

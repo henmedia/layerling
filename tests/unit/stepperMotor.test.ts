@@ -5,7 +5,7 @@ import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { groupMarksOf } from "@/lib/groupMarks";
 import { exportLylProject, importLylProject, type LylProjectDocumentV1 } from "@/lib/lylProject";
-import { displayShapeName, libraryShapeAssets, makeShapeFromAsset, stepperMotorAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { displayShapeName, hasOwnShapeName, libraryShapeAssets, makeShapeFromAsset, stepperMotorAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
 import {
   DEFAULT_STEPPER_MOTOR, MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT,
@@ -97,6 +97,17 @@ describe("what the settings do", () => {
     expect(byName(before, "Connector mouth")).toBeDefined();
   });
 
+  it("keeps the bracket under the connector above the rear cap and behind the connector's end (PR #3160)", () => {
+    for (const motor of STEPPER_MOTOR_ORDER) for (const clearance of [0, 0.3, 2]) for (const connectorClearance of [0, 0.5, 1, 5]) {
+      const solids = stepperMotorSolids({ motor, clearance, connectorClearance });
+      const bracket = byName(solids, "Connector bracket");
+      if (!bracket) continue;
+      expect(bracket.bottom).toBeCloseTo(-clearance, 9);
+      expect(bracket.y0).toBeGreaterThanOrEqual(byName(solids, "Connector").y0 - 1e-9);
+    }
+    expect(byName(stepperMotorSolids({ motor: "nema17x48", clearance: 0, connectorClearance: 5 }), "Connector bracket")).toBeUndefined();
+  });
+
   it("makes the shaft round with clearance, so it turns in its hole", () => {
     expect(byName(stepperMotorSolids({ motor: "nema17x40", clearance: 0 }), "Shaft")).toMatchObject({ form: "dshaft", flat: 4.5, bottom: 43, top: 62 });
     const loose = byName(stepperMotorSolids({ motor: "nema17x40", clearance: 0.25 }), "Shaft");
@@ -140,6 +151,8 @@ describe("saving, the library and the MCP", () => {
     expect(libraryShapeAssets.map((asset) => asset.id)).toContain(stepperMotorAsset.id);
     expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "mechanics")!.shapes).toContain("stepperMotor");
     expect(displayShapeName({ ...body("motor"), name: "NEMA 17 motor, 40 mm" })).toBe("NEMA 17, 40 mm long");
+    // Somebody's own "Pin 1" still counts as a name given by hand (PR #3160).
+    expect(hasOwnShapeName({ ...body("pin"), name: "Pin 1" })).toBe(true);
   });
 
   it("has a tool with the card's choices and limits", () => {

@@ -5,6 +5,7 @@ import { multicolorChoiceOf } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { carryShapePivot } from "@/lib/rotationPivot";
+import { wholeOnThePage } from "@/lib/geometryWorker";
 import { hasToolName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import {
@@ -63,7 +64,7 @@ async function partShape(solid: StepperSolid, toX: (x: number) => number, toZ: (
     const cut = 2;
     const round = makeShapeFromAsset(asset("cylinder"), centre, size);
     const flat = makeShapeFromAsset(asset("box"), { x: centre.x, z: toZ(flatY + cut / 2), elevation: solid.bottom - 0.5 }, { width: size.width + 2, depth: cut, height: size.height + 1 });
-    const built = await buildGroupedShapeFromSelection([round, { ...flat, hole: true }], triangleLimit);
+    const built = await wholeOnThePage(() => buildGroupedShapeFromSelection([round, { ...flat, hole: true }], triangleLimit));
     if (!built.group) throw new Error(built.failureNotice || t("stepperMotor.failed"));
     return { ...built.group, groupOperation: "group" };
   }
@@ -113,7 +114,10 @@ function motorAnchor(settings: StepperMotorSettings) {
   const extent = stepperSolidsExtent(stepperMotorSolids(settings));
   const height = extent.top - extent.bottom;
   const face = STEPPER_MOTORS[settings.motor].length;
-  return { anchor: new THREE.Vector3(-(extent.minX + extent.maxX) / 2, face - extent.bottom - height / 2, (extent.minY + extent.maxY) / 2), height };
+  return {
+    anchor: new THREE.Vector3(-(extent.minX + extent.maxX) / 2, face - extent.bottom - height / 2, (extent.minY + extent.maxY) / 2),
+    width: extent.maxX - extent.minX, height, depth: extent.maxY - extent.minY,
+  };
 }
 
 /**
@@ -136,16 +140,19 @@ export async function regeneratedStepperMotorShape(old: WorkplaneShape, settings
       THREE.MathUtils.degToRad(old.rotationZ ?? 0),
       "XYZ",
     ));
-    const shift = before.anchor.clone().sub(after.anchor)
+    // A motor somebody stretched has its mounting face where the stretching took it.
+    const stretch = new THREE.Vector3(old.width / before.width, old.height / before.height, old.depth / before.depth);
+    const shift = before.anchor.clone().multiply(stretch).sub(after.anchor)
       .multiply(new THREE.Vector3(mirrorSign(old.mirrorX), mirrorSign(old.mirrorY), mirrorSign(old.mirrorZ)))
       .applyQuaternion(turn);
-    const middleHeight = (old.elevation ?? 0) + before.height / 2 + shift.y;
+    const middleHeight = (old.elevation ?? 0) + old.height / 2 + shift.y;
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: middleHeight - after.height / 2 };
     const upright = !old.rotationX && !old.rotationZ && !old.mirrorY;
-    // The rear cap without its clearance: that is what stands on the plate.
-    const rear = (old.elevation ?? 0) - stepperSolidsExtent(stepperMotorSolids(previous)).bottom;
-    if (previous.motor !== next.motor && upright && Math.abs(rear) < 0.01) {
-      place.elevation = stepperSolidsExtent(stepperMotorSolids(next)).bottom;
+    // It stands on the plate with its lowest point, as it is placed, or with the rear cap, the clearance below the plate.
+    const rear = (old.elevation ?? 0) - stepperSolidsExtent(stepperMotorSolids(previous)).bottom * stretch.y;
+    if (previous.motor !== next.motor && upright) {
+      if (Math.abs(old.elevation ?? 0) < 0.01) place.elevation = 0;
+      else if (Math.abs(rear) < 0.01) place.elevation = stepperSolidsExtent(stepperMotorSolids(next)).bottom;
     }
   }
   return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
