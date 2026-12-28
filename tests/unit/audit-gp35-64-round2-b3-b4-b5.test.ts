@@ -101,6 +101,7 @@ ${keepPiece}`;
           partsRemadeNote: (m: string) => m,
           hollowedAsMesh: () => false,
           outwardHollowNote: () => "",
+          shellKeepsOriginal: () => false,
           HollowCalledOff: class HollowCalledOff extends Error {},
           shellToolErrorText: (e: unknown) => String(e),
           commits,

@@ -108,6 +108,8 @@ Asetuksella {{ui:shell.edges}} on merkitystä vain kohdissa, joissa sisäseinäm
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Valinnalla {{ui:shell.direction.outward}} voit jättää tilaa kappaleen ja seinämän väliin, esimerkiksi pidikkeeseen, johon osa liukuu ja josta se tulee pois. Jokainen suljettu puoli saa tämän tilan paitsi pohja, jonka päällä osa seisoo; avoin puoli päättyy siihen, mihin kappale päättyy. Arvo alkaa asetuksesta {{ui:workspace.printerPlay}}, jos olet asettanut sen (katso [Tulostaminen](chapter:printing)), muuten nollasta. Välys tallentuu onton kappaleen mukana: jos muutat pidikkeen kokoa tai seinämiä, tila pysyy samana. Valitse {{ui:shell.keepOriginal}}, niin kappale jää paikalleen ja pidike sen ympärille omana kappaleenaan.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Osio on aluksi suljettuna ja kertoo, mitä siinä on; kun avaat sen kerran, se on auki myös seuraavalla kerralla.

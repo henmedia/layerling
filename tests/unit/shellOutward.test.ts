@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ShellPanel } from "@/components/workplane/ShellPanel";
 import { laidTurned, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { shellInwardThickness, shellOutwardGrowth } from "@/lib/shellLimits";
+import { normalizeShellClearance, shellClearanceSides, shellInwardThickness, shellOutwardGrowth } from "@/lib/shellLimits";
 import { shellPreviewKey } from "@/lib/shellPreview";
 import { hollowStretchSincePicture, shellRebuildReference, shellSizingBody } from "@/lib/workplaneShapes";
 import { lidNeckFitPatch } from "@/lib/lidTool";
@@ -19,6 +19,49 @@ describe("a wall grown outward", () => {
     expect(shellOutwardGrowth({ amount: 2, openings: "top", shellOutward: true })).toEqual({ x: 4, y: 2, z: 4 });
     expect(shellOutwardGrowth({ amount: 2, openings: ["left", "right", "front"], shellOutward: true })).toEqual({ x: 0, y: 4, z: 2 });
     expect(shellOutwardGrowth({ amount: 2, openings: "none" })).toEqual({ x: 0, y: 0, z: 0 });
+  });
+
+  it("adds the clearance on every closed side but the bottom (Discussion #3125)", () => {
+    const growth = (openings: "top" | "none" | "bottom" | ShellSide[], shellOutward = true) => shellOutwardGrowth({ amount: 2, openings, shellOutward, shellClearance: 0.3 });
+    expect(growth("top")).toEqual({ x: 4.6, y: 2, z: 4.6 });
+    expect(growth("none")).toEqual({ x: 4.6, y: 4.3, z: 4.6 });
+    expect(growth("bottom")).toEqual({ x: 4.6, y: 2.3, z: 4.6 });
+    expect(growth(["top", "front"])).toEqual({ x: 4.6, y: 2, z: 2.3 });
+    expect(growth("none", false)).toEqual({ x: 0, y: 0, z: 0 });
+    expect(shellClearanceSides(["top", "front"])).toEqual(["back", "left", "right"]);
+    expect(shellClearanceSides(["top", "front", "back", "left", "right"])).toEqual([]);
+    expect([undefined, Number.NaN, -1, 0.25, 99].map(normalizeShellClearance)).toEqual([0, 0, 0, 0.25, 10]);
+  });
+
+  it("gives the same cavity back however often the body is resized and hollowed again (Discussion #3125)", () => {
+    // What the editor does over and over: the size asked for less walls and room is the body, which grows by the same again.
+    let seed = 7;
+    const random = (from: number, to: number) => { seed = (seed * 16807) % 2147483647; return from + (seed / 2147483647) * (to - from); };
+    const openings = ["top", "none", "bottom", ["front"], ["top", "left"]] as const;
+    for (let run = 0; run < 60; run += 1) {
+      const feature = { kind: "shell" as const, amount: random(0.4, 6), edgeCount: 0, openings: openings[run % openings.length] as "top", shellOutward: true, shellClearance: random(0.05, 3) };
+      const growth = shellOutwardGrowth(feature);
+      let inner = [random(5, 90), random(5, 90), random(5, 90)];
+      const holder = (size: number[]) => {
+        const [width, height, depth] = [size[0] + growth.x, size[1] + growth.y, size[2] + growth.z];
+        const before = { id: "a", kind: "box", name: "Box", x: 0, z: 0, elevation: 0, width: size[0], depth: size[2], height: size[1], size: size[0], rotation: 0, color: "#fff" };
+        const entry = { id: "h", createdAt: 1, feature, before, appliedFrame: frame(width, depth, height, -feature.amount) };
+        return { ...before, kind: "mesh", importedMesh: { vertices: [], faces: [] }, width, depth, height, size: width, elevation: -feature.amount, edgeTreatments: [feature], edgeTreatmentHistory: [entry] } as unknown as WorkplaneShape;
+      };
+      for (let step = 0; step < 12; step += 1) {
+        const body = holder(inner);
+        const sizing = shellSizingBody(body);
+        [sizing.width!, sizing.height, sizing.depth!].forEach((value, axis) => expect(value).toBeCloseTo(inner[axis], 6));
+        const add = [random(-3, 20), random(-3, 20), random(-3, 20)];
+        const pulled = { ...body, width: body.width! + add[0], height: body.height + add[1], depth: body.depth! + add[2] };
+        const back = restoreShapeBeforeEdgeTreatment(pulled, body.edgeTreatmentHistory![0]);
+        const wanted = inner.map((value, axis) => value + add[axis]);
+        if (wanted.some((value) => value < 1)) break;
+        // Sizes are kept to a hundredth.
+        [back.width!, back.height, back.depth!].forEach((value, axis) => expect(Math.abs(value - wanted[axis])).toBeLessThan(0.011));
+        inner = [back.width!, back.height, back.depth!];
+      }
+    }
   });
 
   it("stretches only the cavity when the body is resized, so it comes out the size asked for", () => {

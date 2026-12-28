@@ -108,6 +108,8 @@ Nogle legemer af trekanter, for eksempel en adapter eller et hylster om et tandh
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Med {{ui:shell.direction.outward}} kan du lade der være plads mellem legemet og væggen, til en holder som delen glider ind i og ud af. Hver lukket side får den plads undtagen bunden, som delen står på; en åben side slutter, hvor legemet slutter. Værdien starter fra {{ui:workspace.printerPlay}}, hvis du har indstillet det (se [Printning](chapter:printing)), ellers fra 0. Spillerummet gemmes med udhulningen: ændrer du holderens størrelse eller vægge, forbliver pladsen den samme. Sæt flueben ved {{ui:shell.keepOriginal}}, så bliver legemet stående med holderen omkring sig som et legeme for sig.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Afsnittet er foldet sammen fra starten og nævner, hvad der er i det; folder du det ud én gang, er det også foldet ud næste gang.

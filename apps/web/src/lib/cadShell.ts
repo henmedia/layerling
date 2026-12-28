@@ -1,6 +1,6 @@
 import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
-import { CANNOT_HOLLOW_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, SHELL_SIDES, TOO_THICK_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, SHELL_SIDES, TOO_THICK_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, ShellSide } from "@/types/layerling";
 import type { CadModifierMeshPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
@@ -1778,6 +1778,101 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
     throw new Error(CANNOT_HOLLOW_OUTWARD_MESSAGE);
   } finally {
     releaseAll(cad, extraOwned);
+  }
+}
+
+/**
+ * How low a body reaches. The kernel's box takes a ball cut off across its axis for a whole one and lies too low there,
+ * so the distance to a slab under that box says it.
+ */
+function lowestOf(cad: OcctKernel, solid: ShapeHandle) {
+  const { xmin, xmax, ymin, zmin, zmax } = cad.getBoundingBox(solid, false);
+  const block = cad.makeBox(xmax - xmin + 2, 1, zmax - zmin + 2);
+  const slab = cad.translate(block, xmin - 1, ymin - 2, zmin - 1);
+  try {
+    return ymin - 1 + cad.distanceBetween(solid, slab);
+  } finally {
+    releaseAll(cad, [block, slab]);
+  }
+}
+
+/**
+ * The room a wall grown outward leaves round a body (Discussion #3125): the body grown by the clearance and cut off again
+ * at its own bottom and at every open side, so only the other sides move out. The body still fills its place in it.
+ * `grownBody` grows bodies the kernel's own offset cannot do, as for `shellSolidOutward`.
+ */
+export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearance: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBody?: () => ShapeHandle | null): ShapeHandle {
+  const owned: ShapeHandle[] = [];
+  const own = (handle: ShapeHandle) => {
+    owned.push(handle);
+    return handle;
+  };
+  let handedOn: ShapeHandle | null = null;
+  try {
+    const bodyVolume = cad.getVolume(solid);
+    const faces = cad.getSubShapes(solid, "face");
+    owned.push(...faces);
+    const bySide = shellOpeningFacesBySide(cad, solid, faces, openings);
+    const missing = [...bySide.entries()].find(([, sideFaces]) => sideFaces.length === 0)?.[0];
+    if (missing && (Array.isArray(openings) || [...bySide.values()].flat().length === 0)) throw new Error(`This body has no flat ${missing} face to leave open`);
+    // Where the room ends as the body does: a point on each of those planes, and the way out there.
+    const ends = [...bySide.values()].flatMap((sideFaces) => sideFaces.slice(0, 1).map((face) => {
+      const point = cad.getSurfaceCenterOfMass(face);
+      return { point, out: orientedFaceNormal(cad, face, point) };
+    }));
+    if (!bySide.get("bottom")?.length) ends.push({ point: { x: 0, y: lowestOf(cad, solid), z: 0 }, out: { x: 0, y: -1, z: 0 } });
+    const joins = edges === "sharp" ? [JoinType.Intersection, JoinType.Arc] as const : [JoinType.Arc, JoinType.Intersection] as const;
+    for (const join of joins) {
+      try {
+        let grown = grownBody?.() ?? checkedOffset(cad, solid, clearance, false, [join], [1e-6, 1e-3]);
+        // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over.
+        if (!grown) grown = checkedOffset(cad, own(cad.unifySameDomain(solid)), clearance, false, [join], [1e-6, 1e-3]);
+        if (!grown) continue;
+        let room = own(grown);
+        for (const { point, out } of ends) room = own(cad.common(room, own(cad.halfSpace(point, { x: -out.x, y: -out.y, z: -out.z }))));
+        const solids = cad.isSolid(room) ? [cad.copy(room)] : cad.getSubShapes(room, "solid");
+        owned.push(...solids);
+        if (solids.length !== 1 || !shapeIsValid(cad, solids[0])) continue;
+        // The whole body must fit in it.
+        if (Math.abs(cad.getVolume(own(cad.common(solids[0], solid))) - bodyVolume) > bodyVolume * 1e-5) continue;
+        handedOn = solids[0];
+        return handedOn;
+      } catch (error) {
+        if (mustSurface(error)) throw error;
+      }
+    }
+    throw new Error(CANNOT_CLEARANCE_MESSAGE);
+  } finally {
+    releaseAll(cad, owned.filter((handle) => handle !== handedOn));
+  }
+}
+
+/**
+ * The wall outward with room left between it and the body (Discussion #3125): the wall round the body's room instead of
+ * round the body. `grownBy` grows bodies the kernel's own offset cannot do (a torus, #2187) by any distance; the wall's
+ * outside then ends one wall below the body, as its floor does.
+ */
+export function shellSolidOutwardClear(cad: OcctKernel, solid: ShapeHandle, thickness: number, clearance: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBy?: (distance: number) => ShapeHandle | null) {
+  let room: ShapeHandle | null = null;
+  try {
+    room = shellClearanceRoom(cad, solid, clearance, openings, edges, grownBy && (() => grownBy(clearance)));
+    return shellSolidOutward(cad, room, thickness, openings, edges, grownBy && (() => {
+      const grown = grownBy(clearance + thickness);
+      if (!grown || shellOpenSides(openings).includes("bottom")) return grown;
+      const above = cad.halfSpace({ x: 0, y: lowestOf(cad, solid) - thickness, z: 0 }, { x: 0, y: 1, z: 0 });
+      try {
+        return cad.common(grown, above);
+      } finally {
+        releaseAll(cad, [grown, above]);
+      }
+    }));
+  } catch (error) {
+    if (!(error instanceof Error) || (error.message !== CANNOT_HOLLOW_OUTWARD_MESSAGE && error.message !== CANNOT_CLEARANCE_MESSAGE)) throw error;
+    // The clearance is only to blame where the wall fits without it; where it does not, that refusal is the one to give.
+    releaseAll(cad, [shellSolidOutward(cad, solid, thickness, openings, edges, grownBy && (() => grownBy(thickness)))]);
+    throw new Error(CANNOT_CLEARANCE_MESSAGE);
+  } finally {
+    if (room !== null) releaseAll(cad, [room]);
   }
 }
 

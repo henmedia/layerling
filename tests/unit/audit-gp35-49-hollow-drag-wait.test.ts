@@ -213,6 +213,7 @@ function createStage(projectIdValue = "p1") {
       partsRemadeNote: (msg: string) => msg,
       hollowedAsMesh: () => false,
       outwardHollowNote: () => "",
+      shellKeepsOriginal: () => false,
       findShape: (id: string) => shapesRef.current.find((s) => s.id === id) ?? null,
       mcpCheckFiniteNumbers: () => undefined,
       mcpCheckPositiveNumbers: () => undefined,

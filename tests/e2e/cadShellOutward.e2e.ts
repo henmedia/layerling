@@ -2,8 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
-import { shellSolidOutward } from "@/lib/cadShell";
-import { CANNOT_HOLLOW_OUTWARD_MESSAGE } from "@/lib/shellLimits";
+import { shellSolidOutward, shellSolidOutwardClear } from "@/lib/cadShell";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, shellOpenSides, shellOutwardGrowth, shellSideHasClearance } from "@/lib/shellLimits";
+import type { ShellOpenings, ShellSide } from "@/types/layerling";
 
 // Discussion #2753: the wall grows outward, the body becomes the cavity. Layerling is Y-up; OCCT builds along Z.
 const ROTATE_Z_TO_Y = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
@@ -94,5 +95,67 @@ describe("a wall grown outward with the real OCCT kernel", () => {
       expect(Math.min(...expected.map((one) => Math.abs(one - volume)))).toBeLessThan(1);
       expect(Math.abs(kernel.getVolume(kernel.common(wall, turned)))).toBeLessThan(0.1);
     }
+  });
+
+  describe("with clearance round the body (Discussion #3125)", () => {
+    const OPENINGS: ShellOpenings[] = ["top", "bottom", "top-bottom", "none", ["front"], ["top", "front"], ["left", "right"], ["top", "bottom", "front"], ["top", "front", "back", "left"]];
+    /** The body's box grown by what each side gets. */
+    const grown = (openings: ShellOpenings, wall: number, clearance: number) => {
+      const open = shellOpenSides(openings);
+      const out = (side: ShellSide) => (open.includes(side) ? 0 : wall) + (shellSideHasClearance(side, open) ? clearance : 0);
+      return [-20 - out("left"), 20 + out("right"), -out("bottom"), 20 + out("top"), -15 - out("back"), 15 + out("front")];
+    };
+    const volumeOf = ([x0, x1, y0, y1, z0, z1]: number[]) => (x1 - x0) * (y1 - y0) * (z1 - z0);
+
+    it("leaves the room on every closed side but the bottom, whichever sides are open", () => {
+      for (const openings of OPENINGS) {
+        for (const [wall, clearance] of [[2, 0.2], [0.8, 0.05], [3, 5]]) {
+          const holder = shellSolidOutwardClear(kernel, box(), wall, clearance, openings, "sharp");
+          const label = `${JSON.stringify(openings)} ${wall} ${clearance}`;
+          expect(kernel.isValid(holder), label).toBe(true);
+          const outside = grown(openings, wall, clearance), inside = grown(openings, 0, clearance);
+          size(holder).forEach((value, index) => expect(value, label).toBeCloseTo(outside[index], 3));
+          expect(kernel.getVolume(holder), label).toBeCloseTo(volumeOf(outside) - volumeOf(inside), 2);
+          // The body stands free in it, and the growth the editor reckons with is what came out.
+          expect(kernel.getVolume(kernel.common(holder, box())), label).toBeCloseTo(0, 3);
+          const growth = shellOutwardGrowth({ amount: wall, openings, shellOutward: true, shellClearance: clearance });
+          const [x0, x1, y0, y1, z0, z1] = size(holder);
+          expect([x1 - x0 - 40, y1 - y0 - 20, z1 - z0 - 30].every((value, index) => Math.abs(value - [growth.x, growth.y, growth.z][index]) < 1e-3), label).toBe(true);
+        }
+      }
+    });
+
+    it("keeps that room round a round, a stepped, a sloped and a ball-shaped body", () => {
+      const cup = shellSolidOutwardClear(kernel, up(kernel.makeCylinder(15, 30)), 2, 0.3, "top", "sharp");
+      expect(kernel.getVolume(cup)).toBeCloseTo(Math.PI * (17.3 * 17.3 * 32 - 15.3 * 15.3 * 30), 2);
+      const step = kernel.fuse(box(), block(-20, 0, -15, 15, 35, 30));
+      const cone = up(kernel.makeCone(15, 8, 30));
+      const cases: Array<[string, ShapeHandle, ShellOpenings]> = [["step", step, "top"], ["cone", cone, "top"], ["cone closed", cone, "none"], ["ball", kernel.translate(kernel.makeSphere(15), 0, 15, 0), "none"]];
+      for (const [name, body, openings] of cases) {
+        for (const edges of ["sharp", "round"] as const) {
+          const holder = shellSolidOutwardClear(kernel, body, 2, 0.3, openings, edges);
+          const label = `${name} ${edges}`;
+          expect(kernel.isValid(holder), label).toBe(true);
+          expect(kernel.getVolume(kernel.common(holder, body)), label).toBeCloseTo(0, 3);
+          // Moved a hair less than the clearance the body still stands free; moved further it runs into the wall.
+          const loose = kernel.translate(body, 0.29, 0, 0);
+          expect(kernel.getVolume(kernel.common(holder, loose)), label).toBeCloseTo(0, 3);
+          expect(kernel.getVolume(kernel.common(holder, kernel.translate(body, 0.4, 0, 0))), label).toBeGreaterThan(0.01);
+          // The floor lies one wall under the body, without room between them.
+          expect(kernel.distanceBetween(holder, block(-50, -10, -50, 100, 1, 100)), label).toBeCloseTo(7, 3);
+        }
+      }
+    });
+
+    it("says so when the clearance cannot be built, and never leaves it out", () => {
+      // A slot the wall lines on both sides, with a gap left between them: the clearance closes that gap.
+      const slotted = kernel.cut(box(), block(-2.5, 5, -20, 5, 20, 40));
+      expect(kernel.isValid(shellSolidOutward(kernel, slotted, 2, "top", "sharp"))).toBe(true);
+      expect(() => shellSolidOutwardClear(kernel, slotted, 2, 0.5, "top", "sharp")).toThrow(CANNOT_CLEARANCE_MESSAGE);
+      // Not the clearance's doing: without it the wall cannot be built either.
+      const pocket = kernel.cut(box(), block(-10, 10, -5, 20, 15, 10));
+      expect(() => shellSolidOutwardClear(kernel, pocket, 2, 0.3, "top", "sharp")).toThrow(CANNOT_HOLLOW_OUTWARD_MESSAGE);
+      expect(() => shellSolidOutwardClear(kernel, kernel.makeSphere(15), 2, 0.3, ["top"])).toThrow("no flat top face");
+    });
   });
 });

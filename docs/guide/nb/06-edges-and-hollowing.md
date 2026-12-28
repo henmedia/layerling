@@ -108,6 +108,8 @@ Innstillingen {{ui:shell.edges}} har bare betydning der de innvendige veggene g�
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** Med {{ui:shell.direction.outward}} kan du la det være plass mellom legemet og veggen, til en holder som delen glir inn i og ut av. Hver lukket side får den plassen unntatt bunnen, som delen står på; en åpen side slutter der legemet slutter. Verdien starter fra {{ui:workspace.printerPlay}} hvis du har stilt det inn (se [Utskrift](chapter:printing)), ellers fra 0. Klaringen lagres med uthulingen: endrer du størrelsen på holderen eller veggene, forblir plassen den samme. Huk av for {{ui:shell.keepOriginal}}, så blir legemet stående med holderen rundt seg som et eget legeme.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} Delen er lukket til å begynne med og nevner hva som er i den; åpner du den én gang, er den åpen neste gang også.

@@ -1,5 +1,5 @@
 import { colorForParts } from "@/lib/groupColors";
-import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, withHoleMode } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** Role of the added body when Offset keeps the original (Discussion #2559). */
@@ -27,6 +27,15 @@ export function finishOffsetCopy(offset: WorkplaneShape, copyRole: OffsetCopyRol
   const unpinned = offset.pinnedSizes === undefined ? offset : { ...offset, pinnedSizes: undefined };
   if (copyRole === "hole") return canonicalizeShape(withHoleMode(unpinned, true));
   return canonicalizeShape(withHoleMode(unpinned, false, colorForParts(unpinned, undefined)));
+}
+
+/**
+ * The hollowed body as a new body beside the original it was made round (Discussion #3125): ids of its own, and no size
+ * pinned on the original.
+ */
+export function hollowedBesideOriginal(hollowed: WorkplaneShape): WorkplaneShape {
+  const copy = cloneWorkplaneShapeTreeWithFreshIds(hollowed, "hollow");
+  return copy.pinnedSizes === undefined ? copy : { ...copy, pinnedSizes: undefined };
 }
 
 /**

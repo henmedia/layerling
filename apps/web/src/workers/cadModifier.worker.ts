@@ -24,10 +24,10 @@ import { DIVIDERS_NEEDS_TOP_MESSAGE, GRID_NEEDS_TOP_MESSAGE, normalizeShellDivid
 import { shellRailsSolid } from "@/lib/cadShellRails";
 import { SHELF_NEEDS_TOP_MESSAGE, shellShelvesSolid, shellSideShelvesSolid } from "@/lib/cadShellShelf";
 import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, shellShelfLevels } from "@/lib/shellShelfLimits";
-import { CANNOT_HOLLOW_OUTWARD_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, normalizeShellClearance, shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellSolidWithCavity, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellSolidOutwardClear, shellSolidWithCavity, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
@@ -2261,18 +2261,34 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
       if (request.kind === "shell" && request.shellOutward) {
         // The wall grown outward (Discussion #2753); a torus grows by its tube (#2187), a shaped cylinder by its own offset surfaces.
         const torus = offsetTorus && baseSolids.length === 1 ? offsetTorus : null;
-        const radii = torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale) : null;
+        const torusRadii = (distance: number) => (torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, distance, false, torus.scale) : null);
         const shaped = shapedPart && baseSolids.length === 1 && request.shellEdges !== "sharp" ? shapedPart : null;
         // A name tag with a cable channel comes as its own exact body and that grown by the wall (cableTagWallParts).
         const cableTag = request.shellTag;
         const joined = cableTag && baseSolids.length === 1 ? combinedScope(activeCad, cableTag.tag, 0, true) : null;
         const tags = joined === null ? [] : activeCad.isSolid(joined) ? [joined] : activeCad.getSubShapes(joined, "solid");
         if (cableTag && tags.length !== 1) throw new Error(CANNOT_HOLLOW_OUTWARD_MESSAGE);
+        const grownBy = torus && torusRadii(request.amount) ? (distance: number) => {
+          const radii = torusRadii(distance);
+          return radii && reconstructPrimitiveSolid(activeCad, { ...torus.primitive, ...radii });
+        } : shaped ? (distance: number) => movedShapedCylinderPart(activeCad, shaped, distance) : undefined;
+        // Room between the body and the wall (Discussion #3125); round a cable channel the editor asks for none.
+        const clearance = normalizeShellClearance(request.shellClearance);
+        const withClearance = () => {
+          try {
+            return shellSolidOutwardClear(activeCad, solid, request.amount, clearance, request.shellOpenings ?? "none", request.shellEdges, grownBy);
+          } catch (error) {
+            // Setting the clearance to 0 only helps where every other part of the body takes the wall without it.
+            if (error instanceof Error && error.message === CANNOT_CLEARANCE_MESSAGE) {
+              for (const part of baseSolids.slice(owner + 1)) activeCad.release(shellSolidOutward(activeCad, part, request.amount, request.shellOpenings ?? "none", request.shellEdges));
+            }
+            throw error;
+          }
+        };
         component = cableTag ? shellSolidOutward(activeCad, tags[0], request.amount, request.shellOpenings ?? "none", request.shellEdges,
           () => combinedScope(activeCad, cableTag.grown, 0, true), true)
-          : shellSolidOutward(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges,
-          torus && radii ? () => reconstructPrimitiveSolid(activeCad, { ...torus.primitive, ...radii })
-            : shaped ? () => movedShapedCylinderPart(activeCad, shaped, request.amount) : undefined);
+          : clearance > 0 ? withClearance()
+            : shellSolidOutward(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges, grownBy && (() => grownBy(request.amount)));
       } else if (request.kind === "shell") {
         // A threaded rod or screw is hollowed through its core, a loft through its own cavity; the floor of its own
         // hollows them the same way (Antigravity round 34: the plain shell over a thread ran past the time limit).

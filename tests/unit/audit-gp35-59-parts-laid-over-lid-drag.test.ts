@@ -171,6 +171,7 @@ function createStage() {
       partsRemadeNote: (msg: string) => msg,
       hollowedAsMesh: () => false,
       outwardHollowNote: () => "",
+      shellKeepsOriginal: () => false,
     }),
     "{ updateProjectInteractionActive, keepHollowing }",
   );

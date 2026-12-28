@@ -108,6 +108,8 @@ STEP としてインポートしたパーツも CAD 形状を保っています�
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}：** {{ui:shell.direction.outward}}では、ボディと壁の間にすき間を残せます。部品を出し入れするホルダーなどに使えます。閉じた面にはすべてすき間ができますが、部品が載る底にはできません。開いた面はボディの端で終わります。値は、設定してあれば{{ui:workspace.printerPlay}}から（[プリント](chapter:printing)を参照）、なければ 0 から始まります。すき間は中空の設定と一緒に保存されるので、ホルダーの大きさや壁を変えてもすき間は変わりません。「{{ui:shell.keepOriginal}}」にチェックを入れると、ボディはその場に残り、まわりのホルダーは別のボディになります。
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}}この欄は最初は折りたたまれていて、中にあるものの名前が表示されます。一度開くと、次回も開いたままになります。

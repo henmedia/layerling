@@ -108,6 +108,8 @@ The {{ui:shell.edges}} only matter where the inner walls move apart - at a step 
 
 **{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}
 
+**{{ui:cutOut.clearance}}:** With {{ui:shell.direction.outward}} you can leave room between the body and the wall, for a holder the part slides into and out of. Every closed side gets that room except the bottom, which the part stands on; an open side ends where the body does. It starts from {{ui:workspace.printerPlay}} if you have set one (see [Printing](chapter:printing)), otherwise from 0. The clearance is kept with the hollowing: when you resize the holder or change its walls, the room stays the same. Tick {{ui:shell.keepOriginal}} and the body stays where it is, with the holder round it as a body of its own.
+
 **{{ui:shell.floorOwn}}:** {{ui:shell.floorHint}}
 
 **{{ui:shell.extras}}:** {{ui:shell.extrasHint}} The section starts folded away and names what is inside; once you unfold it, it stays unfolded the next time too.

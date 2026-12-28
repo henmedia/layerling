@@ -1699,6 +1699,8 @@ export type EdgeTreatmentFeature = {
   shellFloor?: number;
   /** Only for "shell" (Discussion #2753): the wall grown outward round the body, which becomes the cavity; missing means inward. Not with a floor of its own, stacking, a Gridfinity floor, dividers or ledges. */
   shellOutward?: boolean;
+  /** Only with `shellOutward` (Discussion #3125): the room in mm between the body and the wall on every closed side but the bottom; missing means none, the cavity exactly as large as the body. */
+  shellClearance?: number;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
