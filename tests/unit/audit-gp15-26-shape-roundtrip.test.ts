@@ -83,7 +83,7 @@ function randomCustomizationForKind(kind: ShapeKind, rng: () => number): Record<
     c.sides = maybe(rng, () => randNum(rng, 3, 96, true));
   }
   if (kind === "egg") {
-    c.eggParts = maybe(rng, () => pick(rng, ["whole", "crack", "broken", "screw", "slip", "click"]));
+    c.eggParts = maybe(rng, () => pick(rng, ["whole", "crack", "broken", "screw", "slip", "click", "hinge"]));
     c.eggWidth = maybe(rng, () => randNum(rng, 5, 200));
     c.eggHeight = maybe(rng, () => randNum(rng, 5, 200));
     c.eggWidest = maybe(rng, () => randNum(rng, 0.2, 0.7));

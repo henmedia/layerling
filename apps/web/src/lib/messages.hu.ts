@@ -4811,6 +4811,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Csavaros",
   "eggParts.slip": "Összetolható",
   "eggParts.click": "Bepattintható",
+  "eggParts.hinge": "Zsanéros",
+  "eggHinge.pinNote": "Csukd be a tojást, és tolj át a zsanéron csapként egy {length} hosszú, 1,75 mm-es filamentdarabot.",
   "prop.eggPartsHint": "A két fél üreges, és egymás mellett áll, nyomtatásra készen. A Részek szétválasztása két objektumot csinál belőlük.",
   "prop.eggTeeth": "Fogak",
   "prop.eggTeethHint": "Hány csipkés foga van a repedésnek a tojás körül.",

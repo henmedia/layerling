@@ -4805,6 +4805,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Vidalı",
   "eggParts.slip": "Geçmeli",
   "eggParts.click": "Tık geçmeli",
+  "eggParts.hinge": "Menteşeli",
+  "eggHinge.pinNote": "Yumurtayı kapatın ve menteşeden pim olarak {length} uzunluğunda 1,75 mm filament geçirin.",
   "prop.eggPartsHint": "İki yarımın içi boştur ve yazdırılmaya hazır yan yana dururlar. Parçaları ayır onları iki nesne yapar.",
   "prop.eggTeeth": "Dişler",
   "prop.eggTeethHint": "Yumurtanın çevresindeki çatlağın kaç dişi olduğu.",

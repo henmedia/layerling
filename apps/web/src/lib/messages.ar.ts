@@ -5357,6 +5357,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "eggParts.screw": "نصفان بسن لولبي",
   "eggParts.slip": "نصفان بالإدخال",
   "eggParts.click": "نصفان بنقرة تثبيت",
+  "eggParts.hinge": "نصفان بمفصلة",
+  "eggHinge.pinNote": "أغلق البيضة وأدخل في المفصلة قطعة فتيل 1.75 مم بطول {length} لتكون محورًا لها.",
   "prop.eggPartsHint": "النصفان مجوّفان ويقفان جنبًا إلى جنب جاهزين للطباعة. ويحوّلهما «فصل الأجزاء» إلى جسمين.",
   "prop.eggTeeth": "الأسنان",
   "prop.eggTeethHint": "عدد الأسنان المدببة في الشق حول البيضة.",

@@ -2,7 +2,8 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { eggCrackCorners, eggCrackHeight, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggCrack } from "@/lib/eggCrack";
 import { profileExtrusionSolid, type ProfileSolidOptions } from "@/lib/cadProfileSolid";
-import { EGG_RUNOUT, eggHasHalves, eggLoop, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggThreadProfile, eggUpperOutline, eggWholeOutline, type EggArc, type EggFields, type EggOutline, type EggPiece, type EggPlan } from "@/lib/eggPlan";
+import { EGG_RUNOUT, eggBeadOutline, eggHasHalves, eggLoop, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggThreadProfile, eggUpperOutline, eggWholeOutline, type EggArc, type EggFields, type EggOutline, type EggPiece, type EggPlan } from "@/lib/eggPlan";
+import { EGG_CATCH, EGG_HINGE_INSET, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHinge, type EggHingeSection } from "@/lib/eggHinge";
 import { facetedSolid } from "@/lib/facetedSolid";
 import { threadPartSolid } from "@/lib/threadSolid";
 
@@ -207,9 +208,49 @@ function brokenShells(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: P
   return { lower: oneBody(cad, own, own(cad.common(lower, below)), "lower shell"), upper: oneBody(cad, own, own(cad.cut(upper, below)), "upper shell") };
 }
 
+/** A section across the hinge's axis, drawn along it from one end to the other; `side` -1 puts it before the egg. */
+function hingePrism(cad: OcctKernel, own: OwnShape, plan: EggPlan, hinge: EggHinge, section: EggHingeSection, from: number, to: number, side: 1 | -1) {
+  const at = (x: number, z: number) => ({ x: side * x, y: from, z: plan.seam + z });
+  // Where it ends in the shell it is drawn on into the egg; what is too much is taken off by the shell's own round.
+  const points = section.points.map((point) => at(point.inside ? plan.radius / 3 : point.x, point.z));
+  const edges = points.map((point, index) => {
+    const next = points[(index + 1) % points.length];
+    const arc = section.arcs.find(({ after }) => after === index);
+    if (!arc) return own(cad.makeLineEdge(point, next));
+    const middle = (arc.start + arc.end) / 2;
+    return own(cad.makeArcEdge(point, at(hinge.x + hinge.radius * Math.cos(middle), hinge.axis + hinge.radius * Math.sin(middle)), next));
+  });
+  return own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, to - from, 0));
+}
+
+/** The halves of an egg that opens on a hinge: the plain ones, with knuckles, tab and the ridge at the front joined on. */
+function hingedHalves(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: ProfileSolidOptions) {
+  const hinge = plan.hinge!;
+  const { seam, radius } = plan;
+  const inside = turned(cad, own, { start: { x: 0, z: seam - plan.lowerAxis + EGG_HINGE_INSET }, pieces: [...arcsBetween(plan, EGG_HINGE_INSET, seam - plan.lowerAxis + EGG_HINGE_INSET, seam + plan.upperAxis - EGG_HINGE_INSET), lineTo(0, seam - plan.lowerAxis + EGG_HINGE_INSET)] });
+  const bored = (half: "lower" | "upper") => hinge.knuckles.filter((knuckle) => knuckle.half === half).map(({ from, to }) => {
+    const section = half === "lower" ? eggLowerKnuckle(hinge, seam) : eggUpperKnuckle(hinge);
+    const rim = own(cad.makeCircleEdge({ x: hinge.x, y: from - 1, z: seam + hinge.axis }, { x: 0, y: 1, z: 0 }, half === "lower" ? hinge.tight : hinge.loose));
+    const bore = own(cad.extrude(own(cad.makeFace(own(cad.makeWire([rim])))), 0, to - from + 2, 0));
+    return own(cad.cut(own(cad.cut(hingePrism(cad, own, plan, hinge, section, from, to, 1), bore)), inside));
+  });
+  const tab = own(cad.cut(hingePrism(cad, own, plan, hinge, eggTab(hinge), hinge.tab.from, hinge.tab.to, -1), inside));
+  // The wedge the ridge is kept in, ending in the middle of where the drawn one fades out.
+  const spread = 2 * radius * Math.tan(EGG_CATCH.half - EGG_CATCH.fade / 2);
+  const corners = [[0, 0], [-2 * radius, spread], [-2 * radius, -spread]].map(([x, y]) => ({ x, y, z: seam - 1 }));
+  const wedge = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(corners.map((corner, index) => own(cad.makeLineEdge(corner, corners[(index + 1) % 3]))))))), 0, 0, plan.joint!.neck + 2));
+  const ridge = own(cad.common(turned(cad, own, eggBeadOutline(plan)), wedge));
+  const join = (half: ShapeHandle, parts: ShapeHandle[], what: string) => oneBody(cad, own, parts.reduce((body, part) => own(cad.fuse(body, part)), half), what);
+  return {
+    lower: join(turned(cad, own, eggLowerOutline(plan, false), options), [...bored("lower"), ridge], "lower half"),
+    upper: join(turned(cad, own, eggUpperOutline(plan), options), [...bored("upper"), tab], "upper half"),
+  };
+}
+
 /** Both halves in the closed egg's place, z up from its bottom. */
 function closedHalves(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: ProfileSolidOptions) {
   if (plan.crack) return brokenShells(cad, own, plan, options);
+  if (plan.hinge) return hingedHalves(cad, own, plan, options);
   const joint = plan.joint!;
   if (joint.kind !== "screw") return { lower: turned(cad, own, eggLowerOutline(plan), options), upper: turned(cad, own, eggUpperOutline(plan), options) };
   const sections = eggScrewSections(plan, 0.4);

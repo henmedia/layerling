@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
+import { EGG_HINGE_INSET, eggCatchShare, eggHingeInner, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHingeSection } from "@/lib/eggHinge";
 import {
   EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
   type EggFields, type EggOutline, type EggPlan,
@@ -31,9 +32,9 @@ function outlinePoints(outline: EggOutline, segments: number): Point[] {
 }
 
 /** Turns an open or closed run of points round the axis; the body lies left of it going along, with `inward` right of it. Rings already there are taken over. */
-function turnRun(builder: Builder, angles: readonly number[], points: readonly Point[], first?: number[], last?: number[], inward = false) {
+function turnRun(builder: Builder, angles: readonly number[], points: readonly Point[], first?: number[], last?: number[], inward = false, radiusAt = (point: Point, _angle: number) => point.x) {
   const ringOf = (point: Point) => {
-    if (point.x > 0) return ring(builder, angles, () => point.x, point.z);
+    if (point.x > 0) return ring(builder, angles, (angle) => radiusAt(point, angle), point.z);
     const pole = ring(builder, [0], () => 0, point.z)[0];
     return angles.map(() => pole);
   };
@@ -45,11 +46,11 @@ function turnRun(builder: Builder, angles: readonly number[], points: readonly P
   }
 }
 
-function turnClosed(builder: Builder, angles: readonly number[], points: readonly Point[], inward = false) {
+function turnClosed(builder: Builder, angles: readonly number[], points: readonly Point[], inward = false, radiusAt?: (point: Point, angle: number) => number) {
   // The last corner is the first again.
   const start = points[0];
   const shared = start.x > 0 ? ring(builder, angles, () => start.x, start.z) : undefined;
-  turnRun(builder, angles, points, shared, shared, inward);
+  turnRun(builder, angles, points, shared, shared, inward, radiusAt);
 }
 
 /** The lower half with the thread on its neck, in the closed egg's place. */
@@ -86,6 +87,66 @@ function screwedUpper(builder: Builder, angles: readonly number[], plan: EggPlan
   const from = ring(builder, angles, () => relief, end);
   capRing(builder, topEdge, from, true);
   turnRun(builder, angles, [{ x: relief, z: end }, ...outlinePoints(upper, segments).slice(1)], from, bottomEdge, true);
+}
+
+/** How finely a knuckle's round side and its bore are drawn. */
+const KNUCKLE_STEP = Math.PI / 12;
+
+/**
+ * A knuckle or the tab as a closed body of its own that reaches into the shell, as the exact one does before it is joined:
+ * a section across the hinge's axis, drawn along it, its inner edge following the round of the shell.
+ */
+function hingePiece(builder: Builder, plan: EggPlan, section: EggHingeSection, from: number, to: number, side: 1 | -1, bore: number) {
+  const hinge = plan.hinge!;
+  const around = (angle: number, radius: number) => ({ x: hinge.x + radius * Math.cos(angle), z: hinge.axis + radius * Math.sin(angle) });
+  const rim = section.points.flatMap((point, index) => {
+    const arc = section.arcs.find(({ after }) => after === index);
+    if (!arc) return [point];
+    const steps = Math.ceil((arc.end - arc.start) / KNUCKLE_STEP);
+    return [point, ...Array.from({ length: steps - 1 }, (_, step) => around(arc.start + ((arc.end - arc.start) * (step + 1)) / steps, hinge.radius))];
+  }) as Array<Point & { inside?: boolean }>;
+  // The shell curves up and down as well: a few more corners on the way let the inner edge follow it.
+  const [last, first] = [rim[rim.length - 1], rim[0]];
+  for (let step = 1; step < 4; step += 1) rim.push({ x: 0, z: last.z + ((first.z - last.z) * step) / 4, inside: true });
+  // Clockwise, as a hole is.
+  const steps = Math.round((2 * Math.PI) / KNUCKLE_STEP);
+  const hole = bore > 0 ? Array.from({ length: steps }, (_, step) => around((-2 * Math.PI * step) / steps, bore)) : [];
+  const round = eggInset(eggRound(plan), EGG_HINGE_INSET);
+  const slices = 8;
+  const { positions, indices } = builder;
+  const rows = Array.from({ length: slices + 1 }, (_, slice) => {
+    const y = from + ((to - from) * slice) / slices;
+    const start = positions.length / 3;
+    for (const point of [...rim, ...hole] as typeof rim) positions.push(side * (point.inside ? eggHingeInner(round, point.z, y) : point.x), plan.seam + point.z, -y);
+    return { start, y };
+  });
+  // Seen from the front of the section (from y below) its corners run counter-clockwise; before the egg it is mirrored.
+  const face = (a: number, b: number, c: number) => (side > 0 ? indices.push(a, b, c) : indices.push(a, c, b));
+  for (let slice = 0; slice < slices; slice += 1) {
+    const [near, far] = [rows[slice].start, rows[slice + 1].start];
+    for (const [offset, count] of [[0, rim.length], [rim.length, hole.length]]) {
+      for (let index = 0; index < count; index += 1) {
+        const [a, b] = [offset + index, offset + ((index + 1) % count)];
+        face(near + a, far + b, near + b);
+        face(near + a, far + a, far + b);
+      }
+    }
+  }
+  const flat = (points: typeof rim, y: number) => points.map((point) => new THREE.Vector2(point.inside ? eggHingeInner(round, point.z, y) : point.x, point.z));
+  for (const { start, y } of [rows[0], rows[slices]]) {
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(flat(rim, y), hole.length ? [flat(hole, y)] : [])) {
+      if (start === rows[0].start) face(start + a, start + b, start + c);
+      else face(start + a, start + c, start + b);
+    }
+  }
+}
+
+/** Knuckles and tab of one half, in the closed egg's place. */
+function hingePieces(builder: Builder, plan: EggPlan, half: "lower" | "upper") {
+  const hinge = plan.hinge!;
+  const section = half === "lower" ? eggLowerKnuckle(hinge, plan.seam) : eggUpperKnuckle(hinge);
+  for (const knuckle of hinge.knuckles) if (knuckle.half === half) hingePiece(builder, plan, section, knuckle.from, knuckle.to, 1, half === "lower" ? hinge.tight : hinge.loose);
+  if (half === "upper") hingePiece(builder, plan, eggTab(hinge), hinge.tab.from, hinge.tab.to, -1, 0);
 }
 
 /** The most pieces a flank is drawn in. */
@@ -242,10 +303,20 @@ export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
   } else {
     const screwed = plan.joint.kind === "screw";
     if (screwed) screwedLower(builder, angles, plan, segments);
-    else turnClosed(builder, angles, outlinePoints(eggLowerOutline(plan), segments));
+    else if (plan.hinge) {
+      // The bead stands out at the front only: elsewhere its crest lies in the neck's wall.
+      const { gap, outer, bead } = plan.joint;
+      const crest = outer - gap + bead!.size;
+      const [low, high] = [plan.seam + bead!.at - bead!.half, plan.seam + bead!.at + bead!.half];
+      turnClosed(builder, angles, outlinePoints(eggLowerOutline(plan), segments), false, (point, angle) => (
+        Math.abs(point.x - crest) < 1e-7 && point.z > low && point.z < high ? point.x - bead!.size * (1 - eggCatchShare(angle)) : point.x
+      ));
+      hingePieces(builder, plan, "lower");
+    } else turnClosed(builder, angles, outlinePoints(eggLowerOutline(plan), segments));
     lowerEnd = builder.positions.length;
     if (screwed) screwedUpper(builder, angles, plan, segments);
     else turnClosed(builder, angles, outlinePoints(eggUpperOutline(plan), segments), true);
+    if (plan.hinge) hingePieces(builder, plan, "upper");
   }
   if (eggHasHalves(fields)) {
     // The lower half is turned over, half a turn about x, and both stand side by side.

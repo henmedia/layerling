@@ -4805,6 +4805,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Berulir",
   "eggParts.slip": "Sorong",
   "eggParts.click": "Klik",
+  "eggParts.hinge": "Berengsel",
+  "eggHinge.pinNote": "Tutup telur dan tolak sekeping filamen 1.75 mm sepanjang {length} melalui engsel sebagai pin.",
   "prop.eggPartsHint": "Kedua-dua belahan berongga dan terletak bersebelahan, sedia dicetak. Asingkan bahagian menjadikannya dua objek.",
   "prop.eggTeeth": "Gigi",
   "prop.eggTeethHint": "Bilangan gigi tajam pada retakan di sekeliling telur.",

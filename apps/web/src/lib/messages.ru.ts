@@ -5265,6 +5265,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "eggParts.screw": "На резьбе",
   "eggParts.slip": "Вставные",
   "eggParts.click": "На защёлке",
+  "eggParts.hinge": "На петле",
+  "eggHinge.pinNote": "Закройте яйцо и вставьте в петлю как ось кусок филамента 1,75 мм длиной {length}.",
   "prop.eggPartsHint": "Половины полые и стоят рядом, готовые к печати. «Разделить на части» делает из них два объекта.",
   "prop.eggTeeth": "Зубцы",
   "prop.eggTeethHint": "Сколько зубцов у трещины вокруг яйца.",

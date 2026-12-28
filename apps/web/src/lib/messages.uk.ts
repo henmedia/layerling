@@ -5253,6 +5253,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "eggParts.screw": "На різьбі",
   "eggParts.slip": "Вставні",
   "eggParts.click": "На клацанні",
+  "eggParts.hinge": "На завісі",
+  "eggHinge.pinNote": "Закрийте яйце і вставте в завісу як вісь шматок філаменту 1,75 мм завдовжки {length}.",
   "prop.eggPartsHint": "Половинки порожнисті й стоять поруч, готові до друку. «Відокремити деталі» робить із них два об’єкти.",
   "prop.eggTeeth": "Зубці",
   "prop.eggTeethHint": "Скільки зубців має тріщина навколо яйця.",

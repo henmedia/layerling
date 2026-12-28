@@ -208,7 +208,7 @@ describe("the egg's sides", () => {
   });
 
   it("never eat up the gap between halves that go into each other", () => {
-    for (const parts of ["screw", "slip", "click"] as EggParts[]) {
+    for (const parts of ["screw", "slip", "click", "hinge"] as EggParts[]) {
       expect(eggSides({ eggParts: parts, eggWidth: 200, eggHeight: 260, sides: 32 })).toBe(160);
       expect(eggSides({ eggParts: parts, eggWidth: 200, eggHeight: 260, sides: 400 })).toBe(400);
     }

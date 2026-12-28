@@ -4822,6 +4822,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "eggParts.screw": "Geschroefd",
   "eggParts.slip": "Geschoven",
   "eggParts.click": "Geklikt",
+  "eggParts.hinge": "Met scharnier",
+  "eggHinge.pinNote": "Sluit het ei en schuif een stuk filament van 1,75 mm, {length} lang, als pen door het scharnier.",
   "prop.eggPartsHint": "De twee helften zijn hol en staan naast elkaar, klaar om te printen. Delen scheiden maakt er twee objecten van.",
   "prop.eggTeeth": "Tanden",
   "prop.eggTeethHint": "Hoeveel tanden de barst rond het ei heeft.",

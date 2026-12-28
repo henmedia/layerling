@@ -546,6 +546,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 - {{ui:prop.width}}和{{ui:prop.height}}始終是合上的蛋的尺寸；兩個部分並排放置會占更多地方。{{ui:prop.eggWidest}}設定蛋在離底部多高處最寬。{{ui:prop.eggBase}}讓它站得穩；沒有平底時，整體的蛋幾乎碰不到列印平台。{{ui:prop.eggHole}}是穿過頂端的繩孔，整體的蛋會一直貫通到底部。
 - 兩半在最寬處分開。{{ui:eggParts.screw}}：由螺紋把兩半固定在一起（{{ui:prop.pitch}}決定螺紋有多粗）。{{ui:eggParts.slip}}：靠摩擦固定。{{ui:eggParts.click}}：凸稜卡入槽中。這樣的蛋至少寬 20 mm、高 30 mm；更小的會放大到這個尺寸。
+- {{ui:eggParts.hinge}}：蛋可以像盒子一樣開合。按擺放的樣子列印兩半，合在一起，再將一段 1.75 mm 線材穿過鉸鏈作為銷軸；所需長度顯示在{{ui:prop.eggParts}}下方。前面有一道凸稜會卡住（鬆緊由{{ui:prop.eggBead}}設定），用它上方的小凸片即可打開。這裡頸部的長度是固定的。
 - {{ui:prop.eggNeck}}是下半部伸入上半部的深度；頸部越長，固定越好。{{ui:prop.bearingClearance}}是兩者之間每側的空隙：太緊就加大，太鬆就減小。對於新建的蛋，用配合測試量出印表機的間隙後（見「列印」一章），它就從該值開始，否則從 0.2 mm 開始。插接的兩半只靠摩擦固定，因此從該值的一半開始。卡扣的鬆緊由{{ui:prop.eggBead}}決定，而不是間隙：扣不上就減小，太容易鬆開就加大。
 - {{ui:eggParts.crack}}：一條槽沿鋸齒線繞蛋一周，由{{ui:prop.eggCrackWidth}}和{{ui:prop.eggCrackDepth}}設定。{{ui:eggParts.broken}}：兩片空心的蛋殼，鋸齒狀邊緣彼此吻合，但沒有固定它們的連接。在這兩種情況下，{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}和{{ui:prop.eggCrackAt}}都決定裂紋的形狀。
 - 蛋會依其尺寸所需的邊數繪製。關閉 {{ui:prop.sidesFollowSize}} 後，你可以自行設定 {{ui:prop.sides}}，範圍為 32 到 512，每次增減 4；此值同時用於環繞方向與由下到上的方向。互相插接的兩半不會比其尺寸所需的更粗糙，以保留兩者之間的間隙。精確實體始終是圓的。

@@ -25,7 +25,7 @@ function drawnVolume(body: ShapeHandle) {
 }
 
 describe("the egg as a hole in a STEP file", () => {
-  it.each(["whole", "slip", "click", "screw"] as const)("%s", { timeout: 120000 }, async (parts) => {
+  it.each(["whole", "slip", "click", "screw", "hinge"] as const)("%s", { timeout: 120000 }, async (parts) => {
     const hole = egg(parts, { elevation: 10, hole: true });
     const own = await stepBody([egg(parts, { elevation: 10 })]);
     const group = { ...block, id: "group", kind: "mesh", name: "Group", groupedShapes: [block, hole] } as WorkplaneShape;
@@ -35,7 +35,7 @@ describe("the egg as a hole in a STEP file", () => {
       expect(Math.abs(120 * 80 * 80 - drawnVolume(body) - drawnVolume(own))).toBeLessThan(drawnVolume(own) * 0.001);
       // Facets would be hundreds of plane faces; the six of the block and the seams of the halves are all there are.
       const planes = cad.getSubShapes(body, "face").filter((face) => String(cad.surfaceType(face)).toLowerCase() === "plane");
-      expect(planes.length).toBeLessThan(20);
+      expect(planes.length).toBeLessThan(parts === "hinge" ? 45 : 20);
     }
   });
 });

@@ -4894,6 +4894,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Skruvade",
   "eggParts.slip": "Instuckna",
   "eggParts.click": "Med klick",
+  "eggParts.hinge": "Med gångjärn",
+  "eggHinge.pinNote": "Stäng ägget och skjut en bit 1,75 mm filament, {length} lång, genom gångjärnet som sprint.",
   "prop.eggPartsHint": "De två halvorna är ihåliga och står bredvid varandra, klara att skriva ut. Separera delar gör två objekt av dem.",
   "prop.eggTeeth": "Taggar",
   "prop.eggTeethHint": "Hur många taggar sprickan har runt ägget.",

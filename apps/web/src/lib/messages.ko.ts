@@ -4805,6 +4805,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "두 반쪽, 나사식",
   "eggParts.slip": "두 반쪽, 끼움식",
   "eggParts.click": "두 반쪽, 딸깍식",
+  "eggParts.hinge": "두 반쪽, 경첩식",
+  "eggHinge.pinNote": "달걀을 닫고 길이 {length}의 1.75 mm 필라멘트를 핀으로 경첩에 끼우세요.",
   "prop.eggPartsHint": "두 반쪽은 속이 비어 있고 바로 출력할 수 있도록 나란히 놓입니다. “파트 분리”로 두 개의 개체가 됩니다.",
   "prop.eggTeeth": "톱니 수",
   "prop.eggTeethHint": "달걀을 한 바퀴 도는 금에 있는 톱니의 수입니다.",

@@ -4113,6 +4113,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "eggParts.screw": "Privijačeni",
   "eggParts.slip": "Nataknjeni",
   "eggParts.click": "Na klik",
+  "eggParts.hinge": "S tečajem",
+  "eggHinge.pinNote": "Zaprite jajce in skozi tečaj kot zatič potisnite {length} dolg kos filamenta 1,75 mm.",
   "prop.eggPartsHint": "Polovici sta votli in stojita druga ob drugi, pripravljeni za tisk. Loči dele naredi iz njiju dva predmeta.",
   "prop.eggTeeth": "Zobci",
   "prop.eggTeethHint": "Koliko zobcev ima razpoka okoli jajca.",

@@ -4971,6 +4971,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "eggParts.screw": "מוברגים",
   "eggParts.slip": "מושחלים",
   "eggParts.click": "בנקישה",
+  "eggParts.hinge": "בציר",
+  "eggHinge.pinNote": "סגרו את הביצה והשחילו בציר כפין פיסת פילמנט 1.75 מ״מ באורך {length}.",
   "prop.eggPartsHint": "שני החצאים חלולים ועומדים זה לצד זה, מוכנים להדפסה. «הפרדת חלקים» הופכת אותם לשני גופים.",
   "prop.eggTeeth": "שיניים",
   "prop.eggTeethHint": "כמה שיניים משוננות יש לסדק סביב הביצה.",

@@ -5338,6 +5338,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Halvdele, skruet sammen",
   "eggParts.slip": "Stiksamling",
   "eggParts.click": "Halvdele, med klik",
+  "eggParts.hinge": "Halvdele, med hængsel",
+  "eggHinge.pinNote": "Luk ægget, og skub et stykke 1,75 mm filament på {length} gennem hængslet som stift.",
   "prop.eggPartsHint": "De to halvdele er hule og står side om side, klar til print. Adskil dele gør dem til to objekter.",
   "prop.eggTeeth": "Takker",
   "prop.eggTeethHint": "Hvor mange spidse takker revnen har rundt om ægget.",

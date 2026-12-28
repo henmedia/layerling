@@ -4805,6 +4805,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Kierteellä",
   "eggParts.slip": "Työntäen",
   "eggParts.click": "Napsauttaen",
+  "eggParts.hinge": "Saranalla",
+  "eggHinge.pinNote": "Sulje muna ja työnnä saranan läpi tapiksi pala 1,75 mm:n filamenttia, pituus {length}.",
   "prop.eggPartsHint": "Puolikkaat ovat onttoja ja seisovat vierekkäin valmiina tulostettaviksi. Erota osat tekee niistä kaksi kohdetta.",
   "prop.eggTeeth": "Hampaat",
   "prop.eggTeethHint": "Kuinka monta terävää hammasta halkeamassa on munan ympäri.",

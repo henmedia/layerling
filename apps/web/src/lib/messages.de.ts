@@ -4821,6 +4821,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "eggParts.screw": "Geschraubt",
   "eggParts.slip": "Gesteckt",
   "eggParts.click": "Eingerastet",
+  "eggParts.hinge": "Mit Scharnier",
+  "eggHinge.pinNote": "Ei schließen und ein {length} langes Stück 1,75-mm-Filament als Stift durch das Scharnier schieben.",
   "prop.eggPartsHint": "Zwei Hälften sind hohl und stehen druckfertig nebeneinander. Teile trennen macht zwei Objekte daraus.",
   "prop.eggTeeth": "Zacken",
   "prop.eggTeethHint": "Wie viele Zacken die Bruchkante rund um das Ei hat.",

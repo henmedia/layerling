@@ -5086,6 +5086,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "eggParts.screw": "Skręcane",
   "eggParts.slip": "Wsuwane",
   "eggParts.click": "Na zatrzask",
+  "eggParts.hinge": "Na zawiasie",
+  "eggHinge.pinNote": "Zamknij jajko i wsuń w zawias kawałek filamentu 1,75 mm o długości {length} jako sworzeń.",
   "prop.eggPartsHint": "Połówki są puste w środku i stoją obok siebie, gotowe do druku. Rozdziel części robi z nich dwa obiekty.",
   "prop.eggTeeth": "Zęby",
   "prop.eggTeethHint": "Ile zębów ma pęknięcie wokół jajka.",

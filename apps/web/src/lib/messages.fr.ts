@@ -4808,6 +4808,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Vissées",
   "eggParts.slip": "Emboîtées",
   "eggParts.click": "Clipsées",
+  "eggParts.hinge": "À charnière",
+  "eggHinge.pinNote": "Fermez l'œuf et enfilez dans la charnière un morceau de filament de 1,75 mm, long de {length}, comme axe.",
   "prop.eggPartsHint": "Les deux moitiés sont creuses et posées côte à côte, prêtes à imprimer. Séparer les pièces en fait deux objets.",
   "prop.eggTeeth": "Dents",
   "prop.eggTeethHint": "Combien de dents la fissure compte autour de l'œuf.",

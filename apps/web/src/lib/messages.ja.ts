@@ -4813,6 +4813,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "2分割、ねじ式",
   "eggParts.slip": "2分割、差し込み式",
   "eggParts.click": "2分割、はめ込み式",
+  "eggParts.hinge": "2分割、ヒンジ式",
+  "eggHinge.pinNote": "卵を閉じ、長さ{length}の1.75 mmフィラメントをピンとしてヒンジに通します。",
   "prop.eggPartsHint": "2つの半分は中空で、すぐ印刷できるように横に並びます。「パーツを分離」で2つのオブジェクトになります。",
   "prop.eggTeeth": "ギザギザの数",
   "prop.eggTeethHint": "卵を一周するひびのギザギザの数です。",

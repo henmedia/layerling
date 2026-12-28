@@ -4981,6 +4981,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "eggParts.screw": "Înșurubate",
   "eggParts.slip": "Glisate",
   "eggParts.click": "Cu clic",
+  "eggParts.hinge": "Cu balama",
+  "eggHinge.pinNote": "Închide oul și împinge prin balama, ca știft, o bucată de filament de 1,75 mm, lungă de {length}.",
   "prop.eggPartsHint": "Cele două jumătăți sunt goale și stau una lângă alta, gata de imprimat. Separă piesele le transformă în două obiecte.",
   "prop.eggTeeth": "Dinți",
   "prop.eggTeethHint": "Câți dinți are crăpătura în jurul oului.",

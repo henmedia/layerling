@@ -4773,6 +4773,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "两半，螺纹",
   "eggParts.slip": "两半，插接",
   "eggParts.click": "两半，卡扣",
+  "eggParts.hinge": "两半，铰链",
+  "eggHinge.pinNote": "合上蛋，将一段长 {length} 的 1.75 mm 耗材穿过铰链作为销轴。",
   "prop.eggPartsHint": "两半是空心的，并排放置，可直接打印。“分离部件”会把它们变成两个对象。",
   "prop.eggTeeth": "锯齿数",
   "prop.eggTeethHint": "裂纹绕蛋一周有多少个锯齿。",

@@ -5097,6 +5097,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "eggParts.screw": "Šroubované",
   "eggParts.slip": "Zasouvané",
   "eggParts.click": "Zacvakávací",
+  "eggParts.hinge": "S pantem",
+  "eggHinge.pinNote": "Zavřete vejce a prostrčte pantem kousek filamentu 1,75 mm dlouhý {length} jako čep.",
   "prop.eggPartsHint": "Poloviny jsou duté a stojí vedle sebe, připravené k tisku. Oddělit části z nich udělá dva objekty.",
   "prop.eggTeeth": "Zuby",
   "prop.eggTeethHint": "Kolik špičatých zubů má prasklina kolem vejce.",

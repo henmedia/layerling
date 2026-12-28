@@ -4902,6 +4902,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Roscadas",
   "eggParts.slip": "Encajadas",
   "eggParts.click": "A presión",
+  "eggParts.hinge": "Con bisagra",
+  "eggHinge.pinNote": "Cierra el huevo y pasa por la bisagra un trozo de filamento de 1,75 mm de {length} de largo como pasador.",
   "prop.eggPartsHint": "Las dos mitades son huecas y están una junto a otra, listas para imprimir. Separar piezas las convierte en dos objetos.",
   "prop.eggTeeth": "Dientes",
   "prop.eggTeethHint": "Cuántos dientes tiene la grieta alrededor del huevo.",

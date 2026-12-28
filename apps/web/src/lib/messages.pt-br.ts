@@ -4811,6 +4811,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Rosqueadas",
   "eggParts.slip": "Encaixadas",
   "eggParts.click": "Com clique",
+  "eggParts.hinge": "Com dobradiça",
+  "eggHinge.pinNote": "Feche o ovo e passe pela dobradiça, como pino, um pedaço de filamento de 1,75 mm com {length} de comprimento.",
   "prop.eggPartsHint": "As duas metades são ocas e ficam lado a lado, prontas para imprimir. Separar peças transforma-as em dois objetos.",
   "prop.eggTeeth": "Dentes",
   "prop.eggTeethHint": "Quantos dentes a rachadura tem ao redor do ovo.",

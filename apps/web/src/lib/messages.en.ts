@@ -4822,6 +4822,8 @@ export const MESSAGES_EN = {
   "eggParts.screw": "Halves, screwed",
   "eggParts.slip": "Halves, slipped",
   "eggParts.click": "Halves, clicked",
+  "eggParts.hinge": "Halves, hinged",
+  "eggHinge.pinNote": "Close the egg and push a piece of 1.75 mm filament, {length} long, through the hinge as its pin.",
   "prop.eggPartsHint": "Two halves are hollow and stand side by side, ready to print. Separate Parts turns them into two objects.",
   "prop.eggTeeth": "Teeth",
   "prop.eggTeethHint": "How many jagged teeth the crack has round the egg.",

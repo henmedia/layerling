@@ -4805,6 +4805,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "สองซีก แบบเกลียว",
   "eggParts.slip": "สองซีก แบบสวม",
   "eggParts.click": "สองซีก แบบคลิก",
+  "eggParts.hinge": "สองซีก แบบบานพับ",
+  "eggHinge.pinNote": "ปิดไข่ แล้วสอดเส้นพลาสติก 1.75 มม. ยาว {length} ผ่านบานพับเป็นสลัก",
   "prop.eggPartsHint": "สองซีกเป็นแบบกลวงและวางเคียงกัน พร้อมพิมพ์ แยกชิ้นส่วน จะแยกเป็นสองวัตถุ",
   "prop.eggTeeth": "จำนวนหยัก",
   "prop.eggTeethHint": "รอยแตกรอบไข่มีกี่หยัก",

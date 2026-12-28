@@ -4887,6 +4887,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "eggParts.screw": "Avvitate",
   "eggParts.slip": "A incastro",
   "eggParts.click": "A scatto",
+  "eggParts.hinge": "Con cerniera",
+  "eggHinge.pinNote": "Chiudi l'uovo e infila nella cerniera un pezzo di filamento da 1,75 mm, lungo {length}, come perno.",
   "prop.eggPartsHint": "Le due metà sono cave e stanno una accanto all'altra, pronte per la stampa. Separa le parti ne fa due oggetti.",
   "prop.eggTeeth": "Denti",
   "prop.eggTeethHint": "Quanti denti ha la crepa intorno all'uovo.",

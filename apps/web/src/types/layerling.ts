@@ -291,7 +291,7 @@ export type ShapeCustomization = {
    */
   headNeckStraight?: boolean;
   /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click" | "hinge";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
@@ -2005,7 +2005,7 @@ export type WorkplaneShape = {
    */
   headNeckStraight?: boolean;
   /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click" | "hinge";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
