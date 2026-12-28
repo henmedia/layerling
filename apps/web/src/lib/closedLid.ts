@@ -4,7 +4,7 @@ import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, restoreGroupedChildren, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { isLidBox, lidBodyUnderTexture, lidBodyUp, lidGroupBody, lidGroupPart } from "@/lib/lidGroup";
-import { localIdBase } from "@/lib/localIds";
+import { isRenamedOwner } from "@/lib/localIds";
 import { DIMPLE_PLAY, LID_FITS, lidBoxTurn, lidForShapes, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -69,7 +69,8 @@ export function closedLidLeastGap(play: number | null) {
 
 /** Whether `lid` was made for `shape`. A box taken into a bundle, or out of one, got an id made from its own. */
 export function isBoxOfLid(shape: WorkplaneShape, lid: WorkplaneShape) {
-  return Boolean(lid.lidFor) && shape.id !== lid.id && localIdBase(shape.id) === localIdBase(lid.lidFor!.body);
+  if (!lid.lidFor || shape.id === lid.id) return false;
+  return shape.id === lid.lidFor.body || (!shape.lidFor && isRenamedOwner(shape.id, lid.lidFor.body));
 }
 
 /** The box of each lid among `shapes`, and the lids of each box, that are visible in the design but not among `shapes`. */

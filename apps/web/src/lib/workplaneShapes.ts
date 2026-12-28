@@ -3,7 +3,7 @@ import { brailleNaturalSize } from "@/lib/braille";
 import { brickSettings } from "@/lib/brick";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { houseRoofFittedPitches } from "@/lib/houseRoof";
-import { createLocalId, localIdBase } from "@/lib/localIds";
+import { createLocalId, isRenamedOwner, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
@@ -153,6 +153,15 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
   const ids = new Map<string, string>();
   // Old base -> the copy's id, for pinned selections, which find their bodies by base (pinnedSizes.ts).
   const idsByBase = new Map<string, string>();
+  // The objects themselves, without what a body remembers of itself: bundled, that memory still has the id the body had
+  // before, and what belongs to the body would go to it.
+  const live = new Map<string, WorkplaneShape>();
+  const liveId = (id: string) => (live.has(id) ? ids.get(id) : undefined);
+  const note = (shape: WorkplaneShape) => {
+    live.set(shape.id, shape);
+    shape.groupedShapes?.forEach(note);
+  };
+  shapes.forEach(note);
   const fresh = (shape: WorkplaneShape): WorkplaneShape => {
     let id = ids.get(shape.id);
     if (!id) {
@@ -182,10 +191,11 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     // in the clearance and print checks (Antigravity round 33).
     else delete next.supportRibFor;
     if (shape.lidFor) {
-      // Bundled, the box has a new id on its old base, which the lid still names.
-      const copied = (id: string) => ids.get(id) ?? idsByBase.get(localIdBase(id));
-      const body = copied(shape.lidFor.body);
-      const parts = shape.lidFor.parts?.flatMap((each) => copied(each) ?? []);
+      // Bundled, the box and the loose parts have new ids on their old bases, which the lid still names.
+      const named = shape.lidFor.body;
+      const box = live.has(named) ? named : [...live.values()].find((each) => !each.lidFor && isRenamedOwner(each.id, named))?.id;
+      const body = box ? liveId(box) : undefined;
+      const parts = shape.lidFor.parts?.flatMap((each) => liveId(each) ?? (localIdBase(each) === localIdBase(named) ? [] : idsByBase.get(localIdBase(each)) ?? []));
       if (!body) delete next.lidFor;
       else {
         next.lidFor = { ...shape.lidFor, body };
@@ -197,23 +207,23 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     if (shape.bentTubeLid) {
       const of = shape.bentTubeLid.of;
       // Grouped, the channel has a new id on its old base, which the lid still names.
-      const channel = of ? ids.get(of) ?? idsByBase.get(localIdBase(of)) : undefined;
+      const channel = of ? liveId(of) ?? idsByBase.get(localIdBase(of)) : undefined;
       next.bentTubeLid = { ...(channel ? { of: channel } : {}), play: shape.bentTubeLid.play };
     }
     // The fill of a slotted bar copied without its bar is a body of its own (Discussion #3039).
     if (shape.profileBarFill) {
       const { of, ...fill } = shape.profileBarFill;
-      const bar = of ? ids.get(of) ?? idsByBase.get(localIdBase(of)) : undefined;
+      const bar = of ? liveId(of) ?? idsByBase.get(localIdBase(of)) : undefined;
       next.profileBarFill = { ...(bar ? { of: bar } : {}), ...fill };
     }
     if (shape.insertFor) {
-      const body = ids.get(shape.insertFor.body);
+      const body = liveId(shape.insertFor.body);
       if (body) next.insertFor = { ...shape.insertFor, body };
       else delete next.insertFor;
     }
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
       if (shape[key] === undefined) continue;
-      const owner = ids.get(shape[key]!);
+      const owner = liveId(shape[key]!);
       if (owner) next[key] = owner;
       else delete next[key];
     }
@@ -225,7 +235,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       delete next.gridfinityLabelOwnText;
     }
     if (shape.moldOf) {
-      const master = ids.get(shape.moldOf.master);
+      const master = liveId(shape.moldOf.master);
       if (!master) delete next.moldOf;
       else {
         let group = molds.get(shape.moldOf.group);
@@ -242,7 +252,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
         if (!entry || !Array.isArray(entry.ids)) return [];
         // A pin made before its bodies were grouped and ungrouped holds their old ids; it still finds them by base,
         // so it has to on the copies too (Antigravity round 30).
-        const copyOf = (each: string) => ids.get(each) ?? (each.includes("-bore-") ? undefined : idsByBase.get(localIdBase(each)));
+        const copyOf = (each: string) => liveId(each) ?? (each.includes("-bore-") ? undefined : idsByBase.get(localIdBase(each)));
         const members = [...new Set(entry.ids.flatMap((each) => copyOf(each) ?? []))].sort();
         return members.length > 1 ? [{ ...entry, key: members.join("|"), ids: members }] : [];
       });

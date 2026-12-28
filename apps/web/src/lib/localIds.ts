@@ -32,3 +32,12 @@ export const CLONED_ID_END = "(?:-(?:copy|paste|insert|restore)(?:-(?!(?:copy|pa
 export function localIdBase(id: string) {
   return id.split(/-(?:group-child|ungroup|bore)-/)[0] || id;
 }
+
+/**
+ * Whether an object can be the one that `ownerId` named before a grouping gave it a derived id. A lid and its loose parts
+ * made up to 1.217.0 for a box taken out of a group have the box's base as well, with what they are behind it.
+ */
+export function isRenamedOwner(id: string, ownerId: string) {
+  const base = localIdBase(ownerId);
+  return localIdBase(id) === base && !/-(?:bore|lid|gasket|hinge-pin|hinge-plugs|latch-[a-z]+|tether)-/.test(id.slice(base.length));
+}

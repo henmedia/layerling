@@ -7902,7 +7902,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     // the body's first id: grouping names a part after that alone, so a mark behind a later one - a body that was once
     // ungrouped has one - would be lost with it.
     const partId = localIdBase(source.id);
-    const shape = splitShapeFromWorldPositions(source, positionsOf(result.lid.getMesh()), createLocalId(`${source.id}-lid`), t("lid.name", { name: displayShapeName(source) }));
+    const shape = splitShapeFromWorldPositions(source, positionsOf(result.lid.getMesh()), createLocalId(`${partId}-lid`), t("lid.name", { name: displayShapeName(source) }));
     if (!shape) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
     const lid = canonicalizeShape({ ...shape, hidden: false });
     let hinge: LidShapeHinge | undefined;
@@ -7910,12 +7910,12 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
       // A pivot lid's part for the body is the ledge it rests on.
       const knuckles = splitShapeFromWorldPositions(source, positionsOf(result.hinge.knuckles.getMesh()), createLocalId(`${partId}-hinge`), t(result.hinge.style === "pivot" ? "lid.pivotLedgeName" : "lid.hingeKnucklesName", { name: displayShapeName(source) }));
       if (!knuckles) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
-      const pin = result.hinge.pin ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.pin.getMesh()), createLocalId(`${source.id}-hinge-pin`), t("lid.hingePinName", { name: displayShapeName(source) })) : null;
+      const pin = result.hinge.pin ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.pin.getMesh()), createLocalId(`${partId}-hinge-pin`), t("lid.hingePinName", { name: displayShapeName(source) })) : null;
       // The slots or pin holes are a hole grouped with the body, as the magnets' pockets are.
       const cutShape = result.hinge.cuts ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.cuts.getMesh()), createLocalId(`${partId}-hinge-cuts`), t("lid.hingeCutsName", { name: displayShapeName(source) })) : null;
       const cuts = cutShape ? canonicalizeShape({ ...cutShape, hole: true, hidden: false }) : null;
       // The end plugs are a body of their own beside the lid, as a pin printed apart is.
-      const plugs = result.hinge.plugs ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.plugs.getMesh()), createLocalId(`${source.id}-hinge-plugs`), t("lid.hingeEndPlugsName", { name: displayShapeName(source) })) : null;
+      const plugs = result.hinge.plugs ? splitShapeFromWorldPositions(source, positionsOf(result.hinge.plugs.getMesh()), createLocalId(`${partId}-hinge-plugs`), t("lid.hingeEndPlugsName", { name: displayShapeName(source) })) : null;
       if (result.hinge.plugs && !plugs) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       hinge = {
         knuckles: canonicalizeShape({ ...knuckles, hidden: false }), pin: pin ? canonicalizeShape({ ...pin, hidden: false }) : null, count: result.hinge.count, cuts, style: result.hinge.style,
@@ -7934,7 +7934,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
         : style === "hook" ? ["bosses", "hooks", "lid.latchBossesName", "lid.hookClaspsName"] as const
         : ["cheeks", "clips", "lid.latchCheeksName", "lid.latchClipsName"] as const;
       const body = splitShapeFromWorldPositions(source, positionsOf(result.latch.body.getMesh()), createLocalId(`${partId}-latch-${names[0]}`), t(names[2], { name: displayShapeName(source) }));
-      const clips = result.latch.clips ? splitShapeFromWorldPositions(source, positionsOf(result.latch.clips.getMesh()), createLocalId(`${source.id}-latch-${names[1]}`), t(names[3], { name: displayShapeName(source) })) : null;
+      const clips = result.latch.clips ? splitShapeFromWorldPositions(source, positionsOf(result.latch.clips.getMesh()), createLocalId(`${partId}-latch-${names[1]}`), t(names[3], { name: displayShapeName(source) })) : null;
       if (!body || (result.latch.clips && !clips)) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       const { count, width, pin, travel, labels, boltLabels, inPlace, arm, clamp: pull } = result.latch;
       latch = { body: canonicalizeShape({ ...body, hidden: false }), ...(clips ? { clips: canonicalizeShape({ ...clips, hidden: false }) } : {}), count, width, pin, style, ...(travel !== undefined ? { travel } : {}), ...(arm !== undefined ? { arm } : {}), ...(pull !== undefined ? { clamp: pull } : {}), ...(inPlace ? { inPlace } : {}), ...(labels ? { labels } : {}), ...(boltLabels ? { boltLabels } : {}) };
@@ -7972,7 +7972,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     }
     let tether: LidShapeTether | undefined;
     if (result.tether) {
-      const part = splitShapeFromWorldPositions(source, positionsOf(result.tether.part.getMesh()), createLocalId(`${source.id}-tether`), t("lid.tetherName", { name: displayShapeName(source) }));
+      const part = splitShapeFromWorldPositions(source, positionsOf(result.tether.part.getMesh()), createLocalId(`${partId}-tether`), t("lid.tetherName", { name: displayShapeName(source) }));
       const bead = splitShapeFromWorldPositions(source, positionsOf(result.tether.bead.getMesh()), createLocalId(`${partId}-tether-bead`), t("lid.tetherBeadName", { name: displayShapeName(source) }));
       if (!part || !bead) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       const { strap, neckRing, capRing } = result.tether;
@@ -7989,7 +7989,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     if (result.gasket) {
       const { width, height, length, added } = result.gasket;
       const groove = splitShapeFromWorldPositions(source, positionsOf(result.gasket.groove.getMesh()), createLocalId(`${partId}-gasket-groove`), t("lid.gasketGrooveName", { name: displayShapeName(source) }));
-      const ring = splitShapeFromWorldPositions(source, positionsOf(result.gasket.ring.getMesh()), createLocalId(`${source.id}-gasket`), t("lid.gasketName", { name: displayShapeName(source) }));
+      const ring = splitShapeFromWorldPositions(source, positionsOf(result.gasket.ring.getMesh()), createLocalId(`${partId}-gasket`), t("lid.gasketName", { name: displayShapeName(source) }));
       const rim = result.gasket.rim ? splitShapeFromWorldPositions(source, positionsOf(result.gasket.rim.getMesh()), createLocalId(`${partId}-gasket-rim`), t("lid.gasketRimName", { name: displayShapeName(source) })) : null;
       if (!groove || !ring || (result.gasket.rim && !rim)) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       gasket = { groove: canonicalizeShape({ ...groove, hole: true, hidden: false }), rim: rim ? canonicalizeShape({ ...rim, hidden: false }) : null, ring: canonicalizeShape({ ...ring, hidden: false }), width, height, length, added };

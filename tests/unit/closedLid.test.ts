@@ -3,12 +3,13 @@ import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { clearanceMarkFor, clearanceRowIds, clearanceRows } from "@/components/workplane/ClearancePanel";
 import { checkClearance, reclassifyClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
-import { closedLidLeastGap, lidMates } from "@/lib/closedLid";
+import { closedLidLeastGap, isBoxOfLid, lidMates } from "@/lib/closedLid";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { setLanguage } from "@/lib/i18n";
 import { lidBodyUp, lidClosedOnBox } from "@/lib/lidGroup";
 import { groupedWithMagnets, lidForShapes, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
+import { derivedLocalId } from "@/lib/localIds";
 import { sceneShape } from "@/lib/shapeCatalog";
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -196,6 +197,26 @@ describe("a lid in the clearance check", () => {
     const found = await fit([bundle, { ...copy, x: 300 }]);
     expect(found.map((entry) => entry.unchecked)).toEqual([null, null]);
     expect(new Set(found.map((entry) => entry.body))).toEqual(new Set([bundle.id, copy.id]));
+    // A hollowed or rounded box remembers how it was, under the id it had before the bundle.
+    const rounded = { ...box, edgeTreatmentHistory: [{ before: { ...box } }] } as unknown as WorkplaneShape;
+    const [other] = cloneWorkplaneShapesWithFreshIds([{ ...groupedShape([lid, rounded])!, groupOperation: "bundle" }], "copy");
+    const [lidCopy, boxCopy] = other.groupedShapes!;
+    expect(lidCopy.lidFor?.body).toBe(boxCopy.id);
+  });
+
+  it("knows the box from the lid and its loose parts where all come from one that was in a group", () => {
+    const part = (id: string, extra: Partial<WorkplaneShape> = {}) => ({ ...sceneShape({ id, name: id, kind: "box", color: "#c00", x: 0, z: 0, elevation: 0, width: 10, depth: 10, height: 10 }), ...extra });
+    const boxId = derivedLocalId("box-1", "ungroup");
+    const [box, gasket] = [part(boxId), part(`${boxId}-gasket-7`)];
+    const lid = part(`${boxId}-lid-7`, { lidFor: { body: boxId, options: {}, parts: [gasket.id] } });
+    expect([box, gasket, lid].map((shape) => isBoxOfLid(shape, lid))).toEqual([true, false, false]);
+    const copyOf = (...shapes: WorkplaneShape[]) => cloneWorkplaneShapesWithFreshIds(shapes, "copy");
+    expect(copyOf(lid)[0].lidFor).toBeUndefined();
+    expect(copyOf(gasket, lid)[1].lidFor).toBeUndefined();
+    const [boxCopy, lidCopy] = copyOf(box, lid);
+    expect(lidCopy.lidFor).toEqual({ body: boxCopy.id, options: {} });
+    const [bundle] = copyOf({ ...groupedShape([lid, box])!, groupOperation: "bundle" });
+    expect(bundle.groupedShapes![0].lidFor?.body).toBe(bundle.groupedShapes![1].id);
   });
 
   it("gives the lid a row of its own, with its place in the view", async () => {
