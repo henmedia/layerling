@@ -177,6 +177,27 @@ export function tubeProfileWallForInnerSize(
   return Math.min(limits.max, Math.max(limits.min, wall));
 }
 
+/**
+ * The outer size that leaves this inner size inside this wall: tubeProfileInnerSize turned round. `sidesAt` gives the
+ * corner count of a round outline at a size, since a wider one may be drawn with more.
+ */
+export function tubeProfileSizeForInnerSize(
+  profile: BentTubeProfile,
+  innerProfile: BentTubeInnerProfile,
+  innerSize: number,
+  wall: number,
+  sidesAt: (size: number) => number,
+): number {
+  if (innerProfile === profile) return innerSize + 2 * wall;
+  const n = polygonSides(innerProfile as BentTubeProfile);
+  const innerCircumradius = n === 0 ? innerSize / 2 : (innerSize / 2) / Math.cos(Math.PI / n);
+  const acrossFlats = 2 * (innerCircumradius + wall);
+  if (profile !== "round") return acrossFlats;
+  let size = acrossFlats;
+  for (let round = 0; round < 3; round += 1) size = acrossFlats / Math.cos(Math.PI / profileQuality(sidesAt(size)));
+  return size;
+}
+
 /** X/Z scale factors mapping the regular profile onto (width, depth); (1, 1) when regular. */
 export function tubeProfileScale(profile: BentTubeProfile, width: number, depth: number): { size: number; scaleX: number; scaleZ: number } {
   const size = tubeProfileSize(profile, width, depth);

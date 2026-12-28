@@ -810,6 +810,7 @@ import {
   tubeProfileInnerSize,
   tubeProfileIsRegular,
   tubeProfileSize,
+  tubeProfileSizeForInnerSize,
   tubeProfileWallForInnerSize,
   tubeProfileWallLimits,
   tubeProfilesOf,
@@ -1209,6 +1210,8 @@ type RangePropertyConfig = {
   max: number;
   /** Highest value accepted when typed, when wider than the slider's `max`. */
   typedMax?: number;
+  /** Highest value the reset arrow sets, where typing more is taken but changes another measure along (Discussion #3169). */
+  resetMax?: number;
   step?: number;
   /** What the row starts with on this very shape, where no default is saved. Its reset stays within the row's range. */
   startsWith?: number;
@@ -8015,7 +8018,8 @@ function getShapePropertiesWithAppLimits(
           min: MIN_TUBE_BORE,
           // With the wall kept the outer diameter grows along, so the slider's end must not move with it.
           max: innerKeepsWall ? 160 : Math.max(MIN_TUBE_BORE, width - 2 * MIN_TUBE_WALL),
-          typedMax: innerKeepsWall ? undefined : Math.max(MIN_TUBE_BORE, width - 2 * MIN_TUBE_WALL),
+          // A wider bore can be typed: the outer diameter then grows by the wall (Discussion #3169). The arrow stays within the tube.
+          resetMax: innerKeepsWall ? undefined : Math.max(MIN_TUBE_BORE, width - 2 * MIN_TUBE_WALL),
           onChange: (value) => typeMeasure("inner", value),
         },
         { id: "thickness", label: t("prop.bentTubeWall"), value: wall, min: MIN_TUBE_WALL, max: 20, onChange: (value) => typeMeasure("wall", value) },
@@ -8086,9 +8090,22 @@ function getShapePropertiesWithAppLimits(
           value: innerSize,
           min: minInner,
           max: maxInner,
-          typedMax: maxInner,
+          resetMax: maxInner,
           step: 0.1,
-          onChange: (nextInner) => onUpdate({ bevel: tubeProfileWallForInnerSize(profile, innerProfile, size, nextInner, sidesCount) }),
+          onChange: (nextInner) => {
+            if (nextInner <= maxInner + 1e-6) {
+              onUpdate({ bevel: tubeProfileWallForInnerSize(profile, innerProfile, size, nextInner, sidesCount) });
+              return;
+            }
+            // No room for it: the wall stays and the tube grows, as the round one does (Discussion #3169).
+            const keptWall = clamp(wall, wallLimits.min, wallLimits.max);
+            const sidesAt = (nextSize: number) => {
+              const box = tubeProfileFootprint(profile, nextSize);
+              return roundSideCount(shape.sides, box.width, box.depth);
+            };
+            const box = tubeProfileFootprint(profile, tubeProfileSizeForInnerSize(profile, innerProfile, nextInner, keptWall, sidesAt));
+            onUpdate({ ...footprintPatch(box.width, box.depth), bevel: keptWall }, { resizeAxis: "width" });
+          },
         });
       }
       properties.push({
@@ -17233,7 +17250,7 @@ function propertyFallback(property: ShapePropertyConfig, defaults?: PropertyDefa
   // A default the part has no room for changed nothing when the arrow was pressed, and the arrow stayed.
   if (property.startsWith === undefined) {
     if (typeof saved !== "number") return saved;
-    const ceiling = property.typedMax === undefined ? typedSizeCeiling(property.id, property.max) : Math.max(property.max, property.typedMax);
+    const ceiling = property.resetMax !== undefined ? property.resetMax : property.typedMax === undefined ? typedSizeCeiling(property.id, property.max) : Math.max(property.max, property.typedMax);
     return Math.max(property.min, Math.min(saved, ceiling));
   }
   const value = typeof saved === "number" ? saved : property.startsWith;
