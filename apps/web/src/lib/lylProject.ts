@@ -53,6 +53,7 @@ import type { ThreeMfReadOptions } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
 import { normalizeDesignDrawingInfo, readDesignDrawingInfo, type DesignDrawingInfo } from "@/lib/drawingInfo";
+import { normalizePresentationText, readPresentationText, type PresentationText } from "@/lib/presentationText";
 import { normalizeDesignDescription, readDesignDescription } from "@/lib/designDescription";
 import { normalizeSavedCornerRulers, readCornerRulers, type SavedCornerRuler } from "@/lib/cornerRulerStore";
 import { normalizeSavedTape, readTape, type SavedTape } from "@/lib/tapeStore";
@@ -386,6 +387,8 @@ export type LylProjectDocumentV1 = {
     selectionSets?: SelectionSet[];
     /** The drawing number and revision of its 2D drawings (forum, Lofo); older readers pass over them. */
     drawingInfo?: DesignDrawingInfo;
+    /** The text of its presentation (Discussion #3173); older readers pass over it. */
+    presentationText?: PresentationText;
     /** The framing square where it was set (#829); older readers pass over it. */
     cornerRulers?: SavedCornerRuler[];
     /** The tape measure's measurements and whether they are shown (#881); older readers pass over it. */
@@ -420,6 +423,8 @@ export type LylProjectExportInput = {
   selectionSets?: SelectionSet[] | null;
   /** The drawing number and revision; when left out, the ones the browser keeps for this design go in. */
   drawingInfo?: DesignDrawingInfo | null;
+  /** The text of the presentation; when left out, the one the browser keeps for this design goes in (Discussion #3173). */
+  presentationText?: PresentationText | null;
   /** The framing square; when left out, the one the browser keeps for this design goes in (#829). */
   cornerRulers?: SavedCornerRuler[] | null;
   /** The tape measure's measurements; when left out, the ones the browser keeps for this design go in (#881). */
@@ -456,6 +461,8 @@ export type LylRestoredProject = {
   selectionSets?: SelectionSet[];
   /** The drawing number and revision, when the file has them. */
   drawingInfo?: DesignDrawingInfo;
+  /** The text of the presentation, when the file has one. */
+  presentationText?: PresentationText;
   /** The framing square, when the file has one (#829). */
   cornerRulers?: SavedCornerRuler[];
   /** The tape measure's measurements, when the file has them (#881). */
@@ -1832,6 +1839,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const savedViews = normalizeSavedViews(input.savedViews === undefined ? readSavedViews(input.projectId) : input.savedViews);
   const selectionSets = normalizeSelectionSets(input.selectionSets === undefined ? readSelectionSets(input.projectId) : input.selectionSets);
   const drawingInfo = normalizeDesignDrawingInfo(input.drawingInfo === undefined ? readDesignDrawingInfo(input.projectId) : input.drawingInfo);
+  const presentationText = normalizePresentationText(input.presentationText === undefined ? readPresentationText(input.projectId) : input.presentationText);
   const description = normalizeDesignDescription(input.description === undefined ? readDesignDescription(input.projectId) : input.description);
   const cornerRulers = normalizeSavedCornerRulers(input.cornerRulers === undefined ? readCornerRulers(input.projectId) : input.cornerRulers);
   const tapeMeasurements = normalizeSavedTape(input.tapeMeasurements === undefined ? readTape(input.projectId) : input.tapeMeasurements);
@@ -1882,6 +1890,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
       ...(savedViews ? { savedViews } : {}),
       ...(selectionSets ? { selectionSets } : {}),
       ...(drawingInfo ? { drawingInfo } : {}),
+      ...(presentationText ? { presentationText } : {}),
       ...(cornerRulers ? { cornerRulers } : {}),
       ...(tapeMeasurements ? { tapeMeasurements } : {}),
     },
@@ -4294,6 +4303,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
   const restoredSavedViews = normalizeSavedViews(document.editor.savedViews);
   const restoredSelectionSets = normalizeSelectionSets(document.editor.selectionSets);
   const restoredDrawingInfo = normalizeDesignDrawingInfo(document.editor.drawingInfo);
+  const restoredPresentationText = normalizePresentationText(document.editor.presentationText);
   const restoredCornerRulers = normalizeSavedCornerRulers(document.editor.cornerRulers);
   const restoredTape = normalizeSavedTape(document.editor.tapeMeasurements);
   // The files were checked with the document; each is copied out of the archive.
@@ -4324,6 +4334,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
     ...(restoredSavedViews ? { savedViews: restoredSavedViews } : {}),
     ...(restoredSelectionSets ? { selectionSets: restoredSelectionSets } : {}),
     ...(restoredDrawingInfo ? { drawingInfo: restoredDrawingInfo } : {}),
+    ...(restoredPresentationText ? { presentationText: restoredPresentationText } : {}),
     ...(restoredCornerRulers ? { cornerRulers: restoredCornerRulers } : {}),
     ...(restoredTape ? { tapeMeasurements: restoredTape } : {}),
     ...(document.formatVersion < LYL_FORMAT_VERSION ? { migratedFromVersion: document.formatVersion } : {}),

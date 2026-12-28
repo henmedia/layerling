@@ -133,6 +133,7 @@ import { readSelectionSets, writeSelectionSets } from "@/lib/selectionSets";
 import { readCornerRulers, seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore";
 import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
+import { readPresentationText, storedPresentationText, writePresentationText } from "@/lib/presentationText";
 import { DESIGN_DESCRIPTION_MAX_LENGTH, DESIGN_DESCRIPTION_STORAGE_PREFIX, normalizeDesignDescription, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
 import { loadServerDescription, saveServerDescription, sendServerDescription, type ServerDescription } from "@/lib/serverDescription";
@@ -842,7 +843,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
 }
 
 /**
- * What the browser keeps beside a design (saved views, named selections, drawing fields, description, framing square,
+ * What the browser keeps beside a design (saved views, named selections, drawing fields, presentation text, description, framing square,
  * tape measure), taken from a file that replaces what is here: one it does not have goes, rather than an older value
  * of this browser being packed with the design. The view is left to the caller: a working copy keeps its own.
  */
@@ -850,6 +851,7 @@ function writeReplacedSidecars(projectId: string, restored: LylRestoredProject) 
   writeSavedViews(projectId, restored.savedViews ?? null);
   writeSelectionSets(projectId, restored.selectionSets ?? null);
   writeDesignDrawingInfo(projectId, restored.drawingInfo ?? null);
+  writePresentationText(projectId, restored.presentationText ?? null);
   writeDesignDescription(projectId, restored.description ?? "");
   writeCornerRulers(projectId, restored.cornerRulers ?? null);
   writeTape(projectId, restored.tapeMeasurements ?? null);
@@ -863,6 +865,7 @@ const DESIGN_SIDECAR_PREFIXES = [
   "layerling.tapeMeasurements.",
   "layerling.drawingInfo.",
   "layerling.designDescription.",
+  "layerling.presentationText.",
 ] as const;
 
 /**
@@ -879,12 +882,12 @@ function hasAnyDesignSidecar(projectId: string): boolean {
 
 type RecoveredSidecars = Pick<
   LylRestoredProject,
-  "view" | "savedViews" | "selectionSets" | "drawingInfo" | "description" | "cornerRulers" | "tapeMeasurements"
+  "view" | "savedViews" | "selectionSets" | "drawingInfo" | "presentationText" | "description" | "cornerRulers" | "tapeMeasurements"
 >;
 
 /**
  * Restores what the browser keeps beside a design from its stored package only when localStorage genuinely lost it
- * (none of the 7 sidecar keys exist). Never overwrites newer state or brings back sidecars the user cleared.
+ * (none of the 8 sidecar keys exist). Never overwrites newer state or brings back sidecars the user cleared.
  */
 function writeRecoveredSidecars(projectId: string, restored: RecoveredSidecars) {
   if (hasAnyDesignSidecar(projectId)) return;
@@ -892,6 +895,7 @@ function writeRecoveredSidecars(projectId: string, restored: RecoveredSidecars) 
   if (restored.savedViews) writeSavedViews(projectId, restored.savedViews);
   if (restored.selectionSets) writeSelectionSets(projectId, restored.selectionSets);
   if (restored.drawingInfo) writeDesignDrawingInfo(projectId, restored.drawingInfo);
+  if (restored.presentationText) writePresentationText(projectId, restored.presentationText);
   if (restored.description) writeDesignDescription(projectId, restored.description);
   if (restored.cornerRulers) writeCornerRulers(projectId, restored.cornerRulers);
   if (restored.tapeMeasurements) writeTape(projectId, restored.tapeMeasurements);
@@ -904,6 +908,7 @@ function sidesHere(project: DashboardProject): DesignSides {
     tapeMeasurements: readTape(project.id),
     cornerRulers: readCornerRulers(project.id),
     drawingInfo: readDesignDrawingInfo(project.id),
+    presentationText: readPresentationText(project.id),
   });
 }
 
@@ -918,6 +923,7 @@ function copyDesignSidecars(sourceId: string, copyId: string) {
   writeCornerRulers(copyId, readCornerRulers(sourceId));
   // The drawing number and revision go with it, to be changed for the copy's own drawings.
   writeDesignDrawingInfo(copyId, readDesignDrawingInfo(sourceId));
+  writePresentationText(copyId, readPresentationText(sourceId));
   writeDesignDescription(copyId, readDesignDescription(sourceId));
 }
 
@@ -1288,6 +1294,7 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Reco
             savedViews: restored.savedViews,
             selectionSets: restored.selectionSets,
             drawingInfo: restored.drawingInfo,
+            presentationText: restored.presentationText,
             description: restored.description,
             cornerRulers: restored.cornerRulers,
             tapeMeasurements: restored.tapeMeasurements,
@@ -2382,6 +2389,7 @@ export default function Home() {
       writeTape(projectId, sides.tape);
       writeCornerRulers(projectId, sides.rulers);
       writeDesignDrawingInfo(projectId, sides.drawing);
+      writePresentationText(projectId, sides.presentation);
     }
     const written = designStorageValues(projectId);
     const undo = () => {
@@ -2390,14 +2398,14 @@ export default function Home() {
     };
     // `whole`: all of it is there. Refused without a word by a full storage, it would count as removed here.
     const kept = (from: DesignSides) => {
-      const { tape, rulers, drawing } = designSidesOf({ tapeMeasurements: from.tape, cornerRulers: from.rulers, drawingInfo: from.drawing });
-      return JSON.stringify([tape?.segments.length ? tape : null, rulers?.length ? rulers : null, drawing?.number || null, drawing?.revision || null, drawing?.dimensions?.length ? drawing.dimensions : null]);
+      const { tape, rulers, drawing, presentation } = designSidesOf({ tapeMeasurements: from.tape, cornerRulers: from.rulers, drawingInfo: from.drawing, presentationText: from.presentation });
+      return JSON.stringify([tape?.segments.length ? tape : null, rulers?.length ? rulers : null, drawing?.number || null, drawing?.revision || null, drawing?.dimensions?.length ? drawing.dimensions : null, presentation]);
     };
     return { undo, whole: !(joined || changedThere) || kept(besideHere(projectId)) === kept(sides) };
   };
   /** Designs as they were before a state of the server file was put to them that their editor has not taken yet. */
   const beforeOpeningRef = useRef(new Map<string, { project: DashboardProject; beside: Map<string, string | null>; sides: DesignSides }>());
-  const besideHere = (projectId: string) => designSidesOf({ tapeMeasurements: readTape(projectId), cornerRulers: readCornerRulers(projectId), drawingInfo: readDesignDrawingInfo(projectId) });
+  const besideHere = (projectId: string) => designSidesOf({ tapeMeasurements: readTape(projectId), cornerRulers: readCornerRulers(projectId), drawingInfo: readDesignDrawingInfo(projectId), presentationText: storedPresentationText(projectId) });
   /**
    * Shows the open view what stands beside the design now, once its editor has the bodies. What the view wrote of its own
    * until then goes with it. Without an editor nobody has to be shown anything.
@@ -2415,6 +2423,7 @@ export default function Home() {
         writeTape(projectId, both.tape);
         writeCornerRulers(projectId, both.rulers);
         writeDesignDrawingInfo(projectId, both.drawing);
+        writePresentationText(projectId, both.presentation);
       }
       if (sidesUnsent({ sides: sidesContents(before) }, besideHere(projectId))) window.dispatchEvent(new CustomEvent(DESIGN_SIDES_EVENT, { detail: projectId }));
     };
@@ -4028,6 +4037,7 @@ export default function Home() {
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
         if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+        if (restored.presentationText) writePresentationText(project.id, restored.presentationText);
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
@@ -4036,6 +4046,7 @@ export default function Home() {
           writeTape(project.id, sides.tape);
           writeCornerRulers(project.id, sides.rulers);
           writeDesignDrawingInfo(project.id, sides.drawing);
+          writePresentationText(project.id, sides.presentation);
         }
       } else if (sharedProject) {
         const { undo, whole } = writeJoinedSides(project.id, restored, activeExisting.sharedProject?.revision !== sharedProject.revision, sides, sidesJoined);
@@ -4573,6 +4584,7 @@ export default function Home() {
         if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
         if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+        if (restored.presentationText) writePresentationText(project.id, restored.presentationText);
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
@@ -4580,6 +4592,7 @@ export default function Home() {
           writeTape(project.id, sides.tape);
           writeCornerRulers(project.id, sides.rulers);
           writeDesignDrawingInfo(project.id, sides.drawing);
+          writePresentationText(project.id, sides.presentation);
         }
       } else {
         // The view stays the copy's own.
@@ -5982,6 +5995,7 @@ export default function Home() {
         if (restored.savedViews) writeSavedViews(local.id, restored.savedViews);
         if (restored.selectionSets) writeSelectionSets(local.id, restored.selectionSets);
         if (restored.drawingInfo) writeDesignDrawingInfo(local.id, restored.drawingInfo);
+        if (restored.presentationText) writePresentationText(local.id, restored.presentationText);
         if (restored.description) writeDesignDescription(local.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(local.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(local.id, restored.tapeMeasurements);

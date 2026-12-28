@@ -4,6 +4,8 @@ import { renderFrame } from "@/components/workplane/renderFrame";
 import { withLensCentred } from "@/components/workplane/viewCentre";
 import { applySectionClipping, overhangUniforms, RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, tagsShownTurnedNow, turnTagsShown, withColorPreviewSuspended } from "@/components/workplane/viewportShapeObjects";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { layPresentationText, presentationTextPicture } from "@/lib/presentationTextDrawing";
+import type { PresentationText } from "@/lib/presentationText";
 import { turnPictureSize, type TurnPictures } from "@/lib/turnRecording";
 
 /** Takes the handles, the frames, the guides and (unless `plate`) the workplane out of the view; returns what brings them back. */
@@ -193,9 +195,9 @@ function withoutFlippedTags<T>(state: ThreeState, fn: () => T): T {
  * The pictures of one turn round the model (Discussion #3031), as the presentation shows it: from the angle and distance
  * the view has now, round the middle of `onlyIds` (the current build plate's parts) or of everything drawn. Drawn with a
  * camera of its own into a picture of its own, so neither the screen nor a hand on the view has a part in it.
- * Null while there is nothing to show.
+ * `text` stands in its corner in every picture (Discussion #3173). Null while there is nothing to show.
  */
-export function openTurnPictures(state: ThreeState, side: number, onlyIds?: readonly string[]): TurnPictures | null {
+export function openTurnPictures(state: ThreeState, side: number, onlyIds?: readonly string[], text?: PresentationText): TurnPictures | null {
   const bounds = withoutFlippedTags(state, () => (onlyIds?.length ? pictureBounds(state, new Set(onlyIds)) : null) ?? pictureBounds(state));
   const view = state.renderer.domElement;
   if (!bounds || view.clientWidth < 2 || view.clientHeight < 2) return null;
@@ -206,6 +208,8 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) return null;
   const image = context.createImageData(width, height);
+  // Drawn once and laid over the pixels themselves: the GIF is made of these, the video of the canvas.
+  const label = text ? presentationTextPicture(text, width, height) : null;
   const pixels = new Uint8Array(width * height * 4);
   const target = new THREE.WebGLRenderTarget(width, height, { samples: 4, stencilBuffer: true });
   target.texture.colorSpace = THREE.SRGBColorSpace;
@@ -268,6 +272,7 @@ export function openTurnPictures(state: ThreeState, side: number, onlyIds?: read
         state.needsRender = true;
         if (targetBound) state.renderer.setRenderTarget(targetBefore);
       }
+      if (label) layPresentationText(image, label);
       context.putImageData(image, 0, 0);
       return image;
     });

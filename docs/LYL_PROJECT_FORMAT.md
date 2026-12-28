@@ -35,7 +35,7 @@ project.lyl
 - `groups`: explicit parent/member references and operation type
 - `workplanes`: base and selected offset workplanes
 - `exactCad`: objects with exact B-Rep or imported STEP sources
-- `editor`: workspace dimensions, units, snap grid, selected workplane elevation, active placement workplanes (`placementWorkplane`, `sketchPlacementWorkplane`), drawing metadata (`drawingInfo`), framing squares (`cornerRulers`), and optional view/measurement state (see below)
+- `editor`: workspace dimensions, units, snap grid, selected workplane elevation, active placement workplanes (`placementWorkplane`, `sketchPlacementWorkplane`), drawing metadata (`drawingInfo`), the text shown in the presentation (`presentationText`: `on`, `text`, `color`, `box` - a colour or `""` for none -, `corner`), framing squares (`cornerRulers`), and optional view/measurement state (see below)
 
 `thumbnail.png` is a PNG of the design as the card on the start page shows it, all its bodies framed from the side the view looked from, at most 512 × 320 pixels. It is there for other programs, a file manager or a library of models, to show the design without building it; layerling writes it when it saves or downloads a design, or puts one on the server, and does not read it. It is not listed in `project.json` and has no hash there. A file written by an older version, through an AI agent while the view has no size, or from the start page's backup has none.
 

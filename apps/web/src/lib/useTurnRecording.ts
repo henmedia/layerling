@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { projectExportFileName } from "@/lib/exportNames";
 import { t } from "@/lib/i18n";
+import type { PresentationText } from "@/lib/presentationText";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { recordTurn, TurnCancelledError, TurnNoVideoError, turnVideoKind, type TurnFormat, type TurnVideoKind } from "@/lib/turnRecording";
 import { localizedThrownError } from "@/lib/userErrors";
@@ -44,11 +45,13 @@ export function useTurnPercent() {
  * belongs to the presentation: leaving that (`allowed` false) ends a recording under way, as the browser keeps Esc for
  * itself in the full screen.
  */
-export function useTurnRecording({ allowed, projectName, plateIds, download }: {
+export function useTurnRecording({ allowed, projectName, plateIds, text, download }: {
   allowed: boolean;
   projectName: () => string;
   /** The parts on the current build plate with several plates; undefined for everything. */
   plateIds: () => readonly string[] | undefined;
+  /** The text beside the model (Discussion #3173). */
+  text?: () => PresentationText;
   download: (fileName: string, blob: Blob) => Promise<void>;
 }) {
   const [state, setState] = useState<TurnSaveState>({ phase: "idle" });
@@ -58,8 +61,8 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
   const runningRef = useRef<AbortController | null>(null);
   const menuOpenRef = useRef(menuOpen);
   menuOpenRef.current = menuOpen;
-  const latest = useRef({ projectName, plateIds, download });
-  latest.current = { projectName, plateIds, download };
+  const latest = useRef({ projectName, plateIds, text, download });
+  latest.current = { projectName, plateIds, text, download };
 
   useEffect(() => {
     if (!allowed) return;
@@ -101,11 +104,13 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
       }
       await window.layerlingColorsDrawn?.();
       if (abort.signal.aborted) throw new TurnCancelledError();
+      // One text for the whole film, also when it is changed while that is being made.
+      const text = latest.current.text?.();
       const made = await recordTurn(format, {
         signal: abort.signal,
         onProgress: (share) => setPercent(Math.min(99, Math.floor(share * 100))),
         open: (side) => {
-          const pictures = window.layerlingTurnPictures?.(side, latest.current.plateIds());
+          const pictures = window.layerlingTurnPictures?.(side, latest.current.plateIds(), text);
           if (!pictures) throw new Error(t("viewMode.saveNothing"));
           return pictures;
         },

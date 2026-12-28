@@ -527,6 +527,8 @@ import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { useTurnRecording } from "@/lib/useTurnRecording";
 import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
+import { PresentationTextBox } from "@/components/workplane/PresentationTextTool";
+import { PRESENTATION_TEXT_CORNERS, PRESENTATION_TEXT_MAX_LENGTH, PRESENTATION_TEXT_MAX_LINES, presentationTextColor, presentationTextOf, readPresentationText, writePresentationText, type PresentationText } from "@/lib/presentationText";
 import { getPresentationBackground, normalizePresentationBackground, setPresentationBackground } from "@/lib/presentationBackground";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
@@ -4692,6 +4694,8 @@ export function LayerlingEditor({
   const turnEscapeRef = useRef<() => boolean>(() => false);
   /** The colour window of the presentation's "Background" (Discussion #3092). */
   const [presentationBackgroundOpen, setPresentationBackgroundOpen] = useState(false);
+  /** The window of its "Text" (Discussion #3173). */
+  const [presentationTextOpen, setPresentationTextOpen] = useState(false);
   turntableRef.current = turntable;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -4725,7 +4729,7 @@ export function LayerlingEditor({
         }
         return;
       }
-      // In the window of "Background" they move the colour (Discussion #3092); it keeps them from the view by itself.
+      // In the windows of "Background" and "Text" they move the colour (Discussion #3092); these keep them from the view by themselves.
       if (viewModeRef.current === "presentation" && event.key.startsWith("Arrow") && event.target instanceof Element && event.target.closest(".view-mode-background-menu")) return;
       // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
       // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
@@ -4741,8 +4745,8 @@ export function LayerlingEditor({
         // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
         if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
-        // The "Save" menu of the turntable and the window of "Background" close first, and a film being made ends first
-        // (Discussions #3031 and #3092).
+        // The "Save" menu of the turntable and the windows of "Background" and "Text" close first, and a film being made
+        // ends first (Discussions #3031, #3092 and #3173).
         if (turnEscapeRef.current()) {
           event.stopPropagation();
           return;
@@ -4782,17 +4786,20 @@ export function LayerlingEditor({
     if (viewMode.mode === "presentation") return;
     setTurntable(false);
     setPresentationBackgroundOpen(false);
+    setPresentationTextOpen(false);
   }, [viewMode.mode]);
   const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
   const turnSaving = useTurnRecording({
     allowed: viewMode.mode === "presentation" && !sketchActive,
     projectName: () => projectInfoRef.current.projectName,
     plateIds: turntableIds,
+    text: () => readPresentationText(projectInfoRef.current.projectId),
     download: downloadBlobFile,
   });
   turnEscapeRef.current = () => {
-    if (!presentationBackgroundOpen) return turnSaving.escape();
+    if (!presentationBackgroundOpen && !presentationTextOpen) return turnSaving.escape();
     setPresentationBackgroundOpen(false);
+    setPresentationTextOpen(false);
     return true;
   };
   useEffect(() => {
@@ -9582,6 +9589,7 @@ export function LayerlingEditor({
       tapeMeasurements: readTape(id),
       cornerRulers: readCornerRulers(id),
       drawingInfo: readDesignDrawingInfo(id),
+      presentationText: readPresentationText(id),
       workspace: workspaceSettingsRef.current,
       snapGrid: snapGridRef.current,
       placementElevation: placementElevationRef.current,
@@ -30431,6 +30439,28 @@ export function LayerlingEditor({
         const background = params.background === undefined ? undefined : params.background === "editor" ? "" : normalizePresentationBackground(params.background) || null;
         if (background === null) throw new Error('background must be a colour such as "#8a949c", or "editor" for the editor\'s own');
         if (background !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The background belongs to the presentation of the 3D view: ask for mode presentation as well.");
+        const textGiven = params.text !== undefined || params.textColor !== undefined || params.textBox !== undefined || params.textCorner !== undefined;
+        const textPatch: Partial<PresentationText> = {};
+        if (params.text !== undefined) {
+          if (typeof params.text !== "string" || presentationTextOf(params.text) !== params.text.replace(/\r\n?/g, "\n").replace(/\t/g, " ")) throw new Error(`text must be a text of at most ${PRESENTATION_TEXT_MAX_LENGTH} characters and ${PRESENTATION_TEXT_MAX_LINES} lines, "" for none`);
+          Object.assign(textPatch, { text: presentationTextOf(params.text), on: true });
+        }
+        if (params.textColor !== undefined) {
+          const color = presentationTextColor(params.textColor);
+          if (!color) throw new Error('textColor must be a colour such as "#333333"');
+          textPatch.color = color;
+        }
+        if (params.textBox !== undefined) {
+          const box = params.textBox === "none" ? "" : presentationTextColor(params.textBox);
+          if (box === null) throw new Error('textBox must be a colour such as "#f3f2f0", or "none"');
+          textPatch.box = box;
+        }
+        if (params.textCorner !== undefined) {
+          const corner = PRESENTATION_TEXT_CORNERS.find((name) => name === params.textCorner);
+          if (!corner) throw new Error(`textCorner must be one of ${PRESENTATION_TEXT_CORNERS.join(", ")}`);
+          textPatch.corner = corner;
+        }
+        if (textGiven && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("The text belongs to the presentation of the 3D view: ask for mode presentation as well.");
         const save = params.save;
         if (save !== undefined && save !== "video" && save !== "gif") throw new Error('save must be "video" or "gif"');
         if (save !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("A turn is saved from the presentation of the 3D view only: ask for mode presentation as well.");
@@ -30442,13 +30472,18 @@ export function LayerlingEditor({
           setTurntable(turning);
         }
         if (background !== undefined && mode === "presentation") setPresentationBackground(background);
-        const backgroundNow = mode === "presentation" && !sketchActiveRef.current ? { background: getPresentationBackground() || "editor" } : {};
-        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning, ...backgroundNow };
+        const designId = projectInfoRef.current.projectId;
+        if (textGiven && mode === "presentation") writePresentationText(designId, { ...readPresentationText(designId), ...textPatch });
+        const textNow = readPresentationText(designId);
+        const presentationNow = mode === "presentation" && !sketchActiveRef.current
+          ? { background: getPresentationBackground() || "editor", text: { shown: textNow.on && textNow.text.trim() !== "", text: textNow.text, color: textNow.color, box: textNow.box || "none", corner: textNow.corner } }
+          : {};
+        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning, ...presentationNow };
         // The workplane and the selection go with the presentation's own drawing: a moment for it.
         if (asked !== undefined) await new Promise((resolve) => window.setTimeout(resolve, 100));
         // Left meanwhile, by hand or by another call.
         if (viewModeRef.current !== "presentation" || sketchActiveRef.current) throw new Error(t("viewMode.saveCancelled"));
-        return { mode, turntable: turning, ...backgroundNow, saved: await turnSaving.save(save) };
+        return { mode, turntable: turning, ...presentationNow, saved: await turnSaving.save(save) };
       }
 
       if (command.action === "focus_mode") {
@@ -32373,6 +32408,7 @@ export function LayerlingEditor({
         tapeMeasurements: besideNow.tape,
         cornerRulers: besideNow.rulers,
         drawingInfo: besideNow.drawing,
+        presentationText: besideNow.presentation,
       });
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go into the file, as
       // the copy in the browser and the backups keep them (Facebook, RD Evans) - the design itself is always whole.
@@ -32914,6 +32950,7 @@ export function LayerlingEditor({
         tapeMeasurements: besideNow.tape,
         cornerRulers: besideNow.rulers,
         drawingInfo: besideNow.drawing,
+        presentationText: besideNow.presentation,
       }), async (bytes) => {
         if (projectInfoRef.current.projectId !== sourceProjectId) return;
         await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName, packed });
@@ -35506,7 +35543,8 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} textOpen={presentationTextOpen} onTextOpenChange={setPresentationTextOpen} projectId={projectId ?? null} /> : null}
+      {presentationOn && !sketchActive ? <PresentationTextBox projectId={projectId ?? null} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} toolCards={workspaceSettings.showToolCards} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

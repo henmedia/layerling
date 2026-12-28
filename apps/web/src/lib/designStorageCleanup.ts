@@ -1,6 +1,6 @@
 /**
  * What the browser keeps beside a design under its id: its view, its saved views, its named selections, its
- * measurements, its drawing's title block. Deleting a design left all of that behind for good, and the named
+ * measurements, its drawing's title block, its presentation's text. Deleting a design left all of that behind for good, and the named
  * selections alone can be large, so over time the browser's small store for settings filled up with the
  * leftovers of designs that no longer exist.
  */
@@ -12,6 +12,7 @@ export const PER_DESIGN_STORAGE_PREFIXES = [
   "layerling.tapeMeasurements.",
   "layerling.drawingInfo.",
   "layerling.designDescription.",
+  "layerling.presentationText.",
   "layerling.serverBase.",
   // "Make default" of the first versions, kept under the design it was pressed in; ".global" since, which is no design's.
   "layerling.workspaceDefault.",

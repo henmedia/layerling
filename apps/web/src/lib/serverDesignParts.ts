@@ -5,6 +5,7 @@ import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { NOTE_COUNT_LIMIT, notesForHistoryIndex, notesSignature } from "@/lib/workplaneNotes";
 import { normalizeSavedCornerRulers, type SavedCornerRuler } from "@/lib/cornerRulerStore";
 import { normalizeDesignDrawingInfo, type DesignDrawingInfo } from "@/lib/drawingInfo";
+import { normalizePresentationText, type PresentationText } from "@/lib/presentationText";
 import { normalizePlacementWorkplane, placementWorkplaneFingerprint, type PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import { highestTapeIdNumber, normalizeSavedTape, type SavedTape, type SavedTapePoint, type SavedTapeSegment } from "@/lib/tapeStore";
 import { normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
@@ -136,12 +137,13 @@ function mergeParts(base: Contents | null, mine: DesignParts, theirs: DesignPart
 
 /**
  * What a design holds beside its scene, all of it in the .lyl and beside the design in the browser: the tape measure's
- * measurements, the framing squares, the drawing's title block, the workplane settings and the placed workplane.
+ * measurements, the framing squares, the drawing's title block, the presentation's text, the workplane settings and the placed workplane.
  */
 export type DesignSides = {
   tape: SavedTape | null;
   rulers: SavedCornerRuler[] | null;
   drawing: DesignDrawingInfo | null;
+  presentation: PresentationText | null;
   workspace: WorkplaneWorkspaceSettings;
   snapGrid: GridSize;
   placementElevation: number;
@@ -152,13 +154,14 @@ export const DESIGN_SIDES_EVENT = "layerling:design-sides";
 
 /** The same out of a file's parts or a browser's, each as it is written into a file. */
 export function designSidesOf(from: {
-  tapeMeasurements?: unknown; cornerRulers?: unknown; drawingInfo?: unknown; workspace?: unknown; snapGrid?: unknown; placementElevation?: number; placementWorkplane?: unknown;
+  tapeMeasurements?: unknown; cornerRulers?: unknown; drawingInfo?: unknown; presentationText?: unknown; workspace?: unknown; snapGrid?: unknown; placementElevation?: number; placementWorkplane?: unknown;
 }): DesignSides {
   const placementElevation = from.placementElevation ?? 0;
   return {
     tape: normalizeSavedTape(from.tapeMeasurements),
     rulers: normalizeSavedCornerRulers(from.cornerRulers),
     drawing: normalizeDesignDrawingInfo(from.drawingInfo),
+    presentation: normalizePresentationText(from.presentationText),
     workspace: normalizeWorkspaceSettings(from.workspace),
     snapGrid: normalizeSnapGrid(from.snapGrid),
     placementElevation,
@@ -181,9 +184,15 @@ function measurementsOf(tape: SavedTape | null): Measurement[] {
 const pointContent = ({ x, y, z, attachment }: SavedTapePoint) => JSON.stringify([x, y, z, attachment ?? null]);
 const measurementContent = ({ start, end, edge }: Measurement) => contentHash([pointContent(start), pointContent(end), edge ?? null]);
 const TAPE = "tape:";
+/**
+ * The presentation's text (Discussion #3173). What is known of a file may be from before there was one: it held none
+ * then. Left unknown, the file would count, and a text typed here would be gone with the next look at it.
+ */
+const PRESENTATION = "presentation";
+const NO_PRESENTATION = "null";
 
 /** Each thing that can be changed for itself, by name. */
-export function sidesContents({ tape, rulers, drawing, workspace, snapGrid, workplane }: DesignSides) {
+export function sidesContents({ tape, rulers, drawing, presentation, workspace, snapGrid, workplane }: DesignSides) {
   const settings = workspace as unknown as Record<string, unknown>;
   const value = (content: unknown) => {
     const text = JSON.stringify(content ?? null);
@@ -196,6 +205,7 @@ export function sidesContents({ tape, rulers, drawing, workspace, snapGrid, work
     ["number", value(drawing?.number || null)],
     ["revision", value(drawing?.revision || null)],
     ["dimensions", value(drawing?.dimensions)],
+    [PRESENTATION, value(presentation)],
     ["plate", value(PLATE_SETTINGS.map((name) => settings[name] ?? null))],
     ["units", value([snapGrid, ...UNIT_SETTINGS.map((name) => settings[name] ?? null)])],
     // Set for a design only in its export window, so most have none.
@@ -242,7 +252,7 @@ function mergeSides(base: Map<string, string>, mine: DesignSides, theirs: Design
   const [own, other] = [sidesContents(mine), sidesContents(theirs)];
   /** The side `name` comes from. What `base` does not name came with a newer version of the program: the file counts, as it always did. */
   const from = (name: string, clash: "mine" | "theirs" = "mine") => {
-    const [here, there, before] = [own.get(name), other.get(name), base.get(name)];
+    const [here, there, before] = [own.get(name), other.get(name), base.get(name) ?? (name === PRESENTATION ? NO_PRESENTATION : undefined)];
     if (here === there || there === before) return mine;
     return before === undefined || here === before || clash === "theirs" ? theirs : mine;
   };
@@ -267,6 +277,7 @@ function mergeSides(base: Map<string, string>, mine: DesignSides, theirs: Design
     tape: mergeTapes(base, mine.tape, theirs.tape, Boolean(from("hidden").tape?.hidden)),
     rulers: from("rulers").rulers,
     drawing: { number: from("number").drawing?.number ?? "", revision: from("revision").drawing?.revision ?? "", ...(dimensions?.length ? { dimensions } : {}) },
+    presentation: from(PRESENTATION).presentation,
     workspace: settings as unknown as WorkplaneWorkspaceSettings,
     snapGrid: units.snapGrid,
     placementElevation: placed.placementElevation,
@@ -310,6 +321,7 @@ export function joinedSides(known: { sides: Map<string, string>; bodies?: string
 /** Whether anything here beside the scene differs from what the file is known to have held. */
 export function sidesUnsent(known: { sides: Map<string, string> }, mine: DesignSides) {
   const own = sidesContents(mine);
+  if (!known.sides.has(PRESENTATION) && own.get(PRESENTATION) !== NO_PRESENTATION) return true;
   return [...known.sides].some(([name, content]) => own.get(name) !== content) || [...own.keys()].some((name) => name.startsWith(TAPE) && !known.sides.has(name));
 }
 
