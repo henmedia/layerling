@@ -71,6 +71,21 @@
   },
   {
     "title": {
+      "en": "Presentation with your own text",
+      "de": "Präsentation mit eigenem Text",
+      "da": "Præsentation med din egen tekst"
+    },
+    "body": {
+      "en": "“Text” beside “Background” puts a few lines into a corner of the presentation: the name of the model, the customer, a job number or the date.\n\nYou choose the corner and the colours, with or without a box. The text is in the saved video and GIF too, and is kept with the design.",
+      "de": "„Text“ neben „Hintergrund“ setzt ein paar Zeilen in eine Ecke der Präsentation: den Namen des Modells, den Kunden, eine Auftragsnummer oder das Datum.\n\nEcke und Farben wählst du selbst, mit oder ohne Kasten. Der Text steht auch im gespeicherten Video und GIF und bleibt beim Entwurf.",
+      "da": "»Tekst« ved siden af »Baggrund« sætter et par linjer i et hjørne af præsentationen: modellens navn, kunden, et ordrenummer eller datoen.\n\nDu vælger selv hjørnet og farverne, med eller uden boks. Teksten er også med i den gemte video og GIF og bliver hos designet."
+    },
+    "guide": {
+      "section": "viewMode"
+    }
+  },
+  {
+    "title": {
       "en": "A bar along a measurement",
       "de": "Ein Stab entlang eines Maßes",
       "da": "En stang langs en måling"
