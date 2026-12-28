@@ -263,7 +263,7 @@ describe("picked faces", () => {
         expect(15 - r, `${x} ${y} ${z}`).toBeLessThan(0.01);
       }
     }
-    expect(still).toBeGreaterThan(100);
+    expect(still).toBeGreaterThan(3);
   }, 60_000);
 
   it("end knurling on a cylinder's mantle in a short wall at both rims, with the top picked too", () => {
@@ -285,7 +285,8 @@ describe("picked faces", () => {
       }
       if (Math.abs(fromRim - 1) < 0.01 && 15 - r > 0.5) full += 1;
     }
-    expect(still).toBeGreaterThan(100);
+    // Next to nothing in between: the smooth strip needs no points of its own (PR #2758).
+    expect(still).toBeLessThan(100);
     expect(full).toBeGreaterThan(20);
   }, 60_000);
 });

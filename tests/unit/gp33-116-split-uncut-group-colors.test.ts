@@ -140,7 +140,9 @@ describe("a split group that is not cut keeps its parts' colours (gp33-116)", ()
 
   it("a texture with its pattern in a colour of its own", async () => {
     const settings: SurfaceTextureSettings = { ...SURFACE_TEXTURE_DEFAULTS, pattern: "voronoi", patternPart: true, patternColor: BLUE, depth: 0.6 };
-    const source = body("wall", GREEN, 0);
+    // Of a size whose body and pattern the kernel joins cleanly for the file: else it holds both as whole shells, and
+    // the floor where they meet counts twice (see unionOverlappingExportMeshesRaw).
+    const source = body("wall", GREEN, 0, { size: 24, width: 24, depth: 24 });
     const wall = surfaceTextureResultShape(source, null, textureSurfacePositions(surfaceTextureInput(source), settings, 20_000), settings, [], "Pattern", 1)!;
     expect(isSurfacePatternBundle(wall)).toBe(true);
     // What of the pattern is seen on the whole body, from its file.

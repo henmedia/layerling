@@ -61,14 +61,15 @@ describe("surface texture on a box with rounded corners (Discussion #2281)", () 
       const [x, y, z] = [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
       // The front of the long wall's outside, away from the corners.
       if (Math.abs(x) > 25 || z < D / 2 - 2) continue;
-      if (y > H - 0.9) {
-        // Above the border (about the fade's width under the rim, its distance measured over the grid) nothing moves:
+      if (y > H - 0.83) {
+        // Above the border's wall (it begins 0.85 mm under the rim, give or take what a cut snaps) nothing moves:
         // before, the row of cells the rim cuts faded out over the grid's triangles there, in broken pieces.
         expect(z, `${x}, ${y}`).toBeCloseTo(D / 2, 6);
         above += 1;
       } else if (y < H - 3 && z < D / 2 - 0.5) deep += 1;
     }
-    expect(above).toBeGreaterThan(20);
+    // Smooth, that strip needs few points (PR #2758).
+    expect(above).toBeGreaterThan(5);
     expect(deep).toBeGreaterThan(100);
   }, 120_000);
 

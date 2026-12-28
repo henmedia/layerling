@@ -113,6 +113,26 @@ describe("a pattern cut in round a knob (PR #2758)", () => {
     }
   }, 60_000);
 
+  it("ends at the ends of a height band in a straight line, not in the steps of its triangles", () => {
+    const band = (settings: Partial<SurfaceTextureSettings>) => {
+      let low = Infinity, high = -Infinity, off = 0;
+      const seen = new Set<string>();
+      for (const { corners } of triangles(applySurfaceTexture(knob(10, 20), { ...KNURL, fade: 0.3, zoneFrom: 25, zoneTo: 60, ...settings }, SMALL))) for (const [x, y, z] of corners) {
+        if (y < 1.1 || y > 18.9 || Math.hypot(x, z) > 9.9) continue;
+        [low, high] = [Math.min(low, y), Math.max(high, y)];
+        // At the wall's top, a fade's width inside the band, the lines are cut in full.
+        if (Math.abs(y - 5.3) < 0.03 && Math.hypot(x, z) < 9.5) seen.add(`${x.toFixed(3)} ${z.toFixed(3)}`);
+        off = Math.max(off, y < 5.12 || y > 11.88 ? 10 - Math.hypot(x, z) : 0);
+      }
+      return { low, high, off, full: seen.size };
+    };
+    const { low, high, off, full } = band({});
+    expect(low).toBeGreaterThan(5.1);
+    expect(high).toBeLessThan(11.9);
+    expect(off).toBe(0);
+    expect(full).toBeGreaterThan(15);
+  }, 60_000);
+
   it("keeps the look of a design saved before where its texture is laid on again unasked", () => {
     const saved = { ...normalizeSurfaceTexture(KNURL) } as Partial<SurfaceTextureSettings>;
     delete saved.asIn1217;

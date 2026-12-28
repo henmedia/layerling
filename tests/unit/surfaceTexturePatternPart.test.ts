@@ -68,10 +68,12 @@ describe("the pattern as a part of its own", () => {
     expect(normalizeSurfaceTexture({ patternColor: "red" }).patternColor).toBe("");
     const without = applySurfaceTexture(input, KNURL);
     expect(without.part).toBeNull();
-    // Asked for, the textured body itself is the same: the part comes beside it.
+    // Asked for, the textured body itself has the same surface: the part comes beside it. Only its nearly flat points
+    // stay, as the part lies on them (see mergeNearlyFlat).
     const withPart = applySurfaceTexture(input, { ...KNURL, patternPart: true });
-    expect(Array.from(withPart.indices)).toEqual(Array.from(without.indices));
     expect(Array.from(withPart.vertices)).toEqual(Array.from(without.vertices));
+    expect(withPart.indices.length).toBeGreaterThan(without.indices.length);
+    expect(Math.abs(volume(surfaceTexturePositions(withPart)) - volume(surfaceTexturePositions(without)))).toBeLessThan(0.002 * plain);
   }, 60_000);
 
   it("raised (knurling), is what stands out of the box: closed, and box plus part is the textured box", () => {

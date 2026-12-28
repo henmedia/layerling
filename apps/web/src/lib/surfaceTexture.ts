@@ -8063,6 +8063,34 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     return next;
   }
 
+  let bandCutCache: { key: string; state: RefinedState } | null = null;
+  /**
+   * The mesh cut along the ends of the height band (see SurfaceTextureSettings.zoneFrom), for a pattern stopping under a
+   * wall there (see endsUnderWall): the border is a line of the mesh's points then, not the steps of its triangles.
+   */
+  function bandCut(state: RefinedState, s: SurfaceTextureSettings, maxTriangles: number): RefinedState {
+    const levels = [s.zoneFrom > 0 ? s.zoneFrom : null, s.zoneTo < 100 ? s.zoneTo : null].filter((at) => at !== null).map((at) => base.min[2] + (at / 100) * (base.size[2] || 1));
+    if (!levels.length || !endsUnderWall(s)) return state;
+    const key = `${state.key}|band:${levels.join()}`;
+    if (bandCutCache?.key === key) return bandCutCache.state;
+    const { vertices: v, indices: I, parents } = state.mesh;
+    const field = Float64Array.from({ length: v.length / 3 }, (_, i) => v[i * 3 + 2]);
+    const smoothFace = state.slice?.smoothFace;
+    const sliced = Uint8Array.from(parents, (parent, f) => {
+      if (smoothFace?.[parent]) return 0;
+      const heights = [field[I[f * 3]], field[I[f * 3 + 1]], field[I[f * 3 + 2]]];
+      return levels.some((level) => Math.min(...heights) < level && Math.max(...heights) > level) ? 1 : 0;
+    });
+    let next = state;
+    if (sliced.includes(1)) {
+      const mesh: SurfaceMesh = sliceByField(state.mesh, field, (i, j) => field[j] - field[i], 1e6, levels, sliced);
+      const limited = state.limited || mesh.indices.length / 3 > maxTriangles;
+      next = { ...withNormals(key, mesh, state.edge, state.crossMax, limited, state.slice, s.edgeAngle), fixed: state.fixed, straightAxis: state.straightAxis };
+    }
+    bandCutCache = { key, state: next };
+    return next;
+  }
+
   /**
    * Per point of a mesh whether the regions keep it smooth, or null without any (see SurfaceTextureSettings.region and
    * exceptRegions): outside the layer's own region or on its outline (cut there, see regionCut), or on no face facing its
@@ -9776,7 +9804,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
             else hi = t;
           }
           const above = over(lo);
-          if (above > SLOPE_RIDGE) {
+          // Not at an end of the edge itself: a second point in the same place.
+          if (above > SLOPE_RIDGE && Math.min(lo, 1 - lo) * Math.hypot(dx, dy, dz) > SURFACE_MIN_EDGE / 2) {
             point = v.length / 3 + heights.length;
             added.push(x + lo * dx, y + lo * dy, z + lo * dz);
             heights.push(above + w[p] + lo * (w[q] - w[p]));
@@ -9963,7 +9992,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (s.pattern === "cracks") layout.crack = crackLines(s, layout, maskFree);
     if (stuckOn(s)) layout.text = textPlacement(s, layout);
     // A region's outline is cut into the mesh, so the pattern ends right at it (see regionCut).
-    const r = regionCut(refined(s, layout, maxTriangles, preview ? 1.5 : 1), s, maxTriangles);
+    const r = bandCut(regionCut(refined(s, layout, maxTriangles, preview ? 1.5 : 1), s, maxTriangles), s, maxTriangles);
 
     // A text goes where it was put, and so does an image once: what stays smooth for a pattern all over (bottom, top, a
     // wall, the height band, sharp edges) does not hold it back - masks do.
@@ -9980,6 +10009,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const zH = base.size[2] || 1;
       const zFrom = zMin + (s.zoneFrom / 100) * zH;
       const zTo = zMin + (s.zoneTo / 100) * zH;
+      // Cut along the band's ends (see bandCut), the points on them belong to what stays smooth: they are its border.
+      const onEnd = endsUnderWall(s) ? SURFACE_MIN_EDGE : -1e-9;
       const cosBottom = Math.cos((s.bottomFree * Math.PI) / 180);
       const cosTop = Math.cos((s.topFree * Math.PI) / 180);
       const [i1, i2] = acrossAxes(s.axis);
@@ -10059,7 +10090,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         else if (keptAt(i)) free = true;
         else if (s.bottomFree > 0 && down[i] >= cosBottom && !bed?.[i]) free = true;
         else if (s.topFree > 0 && up[i] >= cosTop) free = true;
-        else if ((s.zoneFrom > 0 && z < zFrom - 1e-9) || (s.zoneTo < 100 && z > zTo + 1e-9)) free = true;
+        else if ((s.zoneFrom > 0 && z < zFrom + onEnd) || (s.zoneTo < 100 && z > zTo - onEnd)) free = true;
         else if (!s.outside || !s.inside) {
           // A side wall (normal mostly across the axis): when it faces the axis, it is inside.
           const h1 = normals[i * 3 + i1], h2 = normals[i * 3 + i2];
@@ -10087,6 +10118,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         const fade = borderFade(s);
         const reach = fade + s.margin;
         const wall = Math.min(BORDER_WALL, fade);
+        const snap = endsUnderWall(s) ? Math.min(SURFACE_MIN_EDGE + 1e-6, wall / 7) : 0;
         // Per point the axis of a straight face it lies on (255: none).
         const axisAt = new Uint8Array(n).fill(255);
         const I = mesh.indices;
@@ -10101,7 +10133,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           // Round the axis with a flat top or bottom, the side keeps its wall too (not only the flat faces).
           if ((axisOf && axisAt[i] === 255 && !walled) || w0[i] === 0) continue;
           const d = faded.distance[i];
-          faded.weights[i] = d >= reach ? 1 : wall > 0 && d > reach - wall ? (d - (reach - wall)) / wall : 0;
+          // A point the cut along the wall's foot or top took for one on it (see sliceByField) is on it: a hair inside, it
+          // pulled the smooth strip beside it in.
+          faded.weights[i] = d >= reach - snap ? 1 : wall > 0 && d > reach - wall + snap ? (d - (reach - wall)) / wall : 0;
         }
         // Bumps the border would cut stay off whole: a half bump at the frame looked like a mistake.
         if (axisOf && s.pattern === "bumps") {
@@ -10373,7 +10407,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // Flat pieces (faces kept smooth, the flats between bumps) need no fine grid: their inner points are merged away.
     indices = mergeFlatPoints(out, indices).indices;
     // A groove's flanks across a round body's facets are flat but for a hair. The body's own points stay: its roundness is theirs.
-    if (mergesNearlyFlat(s)) indices = mergeNearlyFlat(out, indices, (i) => i < base.vertices.length / 3, Math.min(NEARLY_FLAT[s.detail], s.depth * NEARLY_FLAT_DEPTH)).indices;
+    // Not with the pattern as a part of its own: the two share their floor, point by point.
+    if (mergesNearlyFlat(s) && !s.patternPart) indices = mergeNearlyFlat(out, indices, (i) => i < base.vertices.length / 3, Math.min(NEARLY_FLAT[s.detail], s.depth * NEARLY_FLAT_DEPTH)).indices;
     let tooDeep = 2 * inwardDepth > smallest;
     if (!tooDeep && inwardMoved.length) {
       const step = Math.max(1, Math.floor(inwardMoved.length / WALL_CHECK_SAMPLES));

@@ -188,7 +188,8 @@ describe("texturing a body", () => {
       const want = s.depth * surfaceTextureValueAt(c[0], -c[2], c[1], c[0] / r, -c[2] / r, 0, s, layout);
       if (Math.abs(r - 20 - want) > 0.06) bent += 1;
     }
-    expect(checked).toBeGreaterThan(20_000);
+    // Fewer since nearly flat points are merged away (PR #2758): there were more than 20,000.
+    expect(checked).toBeGreaterThan(10_000);
     expect(bent).toBe(0);
   }, 60_000);
 
