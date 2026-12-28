@@ -56,6 +56,10 @@ export type ClosedLid = {
   /** Where that gap is: on the lid as it is closed, and on the body. */
   pointLid: ClearanceVec3 | null;
   pointBody: ClearanceVec3 | null;
+  /** The two bodies: their ids, and the bundle each is in ("" for none). */
+  ends: { lid: { scope: string; id: string }; body: { scope: string; id: string } };
+  /** The move (a 4 x 4 matrix, column by column) that closes the lid from where it lies, and the turn (x, y, z, w) from closed to how it prints. */
+  closing: { move: number[]; print: [number, number, number, number] } | null;
   /** Set when the closed lid runs into the body: the common volume, as an overlap of the clearance check has it. */
   overlap: { volumeMm3: number; center: ClearanceVec3; box: ClearanceBox; positions: number[] } | null;
 };
@@ -325,8 +329,8 @@ function gapBeside(lid: ManifoldSolid, body: ManifoldSolid, created: ManifoldSol
 export async function closedLidFit(
   runtime: ManifoldToplevel, { lid, body }: LidAndBody, lidSolid: ManifoldSolid, bodySolid: ManifoldSolid,
   least: number, created: ManifoldSolid[],
-): Promise<Pick<ClosedLid, "unchecked" | "gapMm" | "tight" | "pointLid" | "pointBody" | "overlap">> {
-  const none = { unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, overlap: null };
+): Promise<Pick<ClosedLid, "unchecked" | "gapMm" | "tight" | "pointLid" | "pointBody" | "closing" | "overlap">> {
+  const none = { unchecked: null, closing: null, gapMm: null, tight: false, pointLid: null, pointBody: null, overlap: null };
   if (!lid.lidFor || !lidGoesStraightDown(lid.lidFor.options)) return { ...none, unchecked: "kind" };
   // The box with the end up that the lid was made for, about its own middle.
   const [x, y, z] = lid.lidFor.up ?? lidBodyUp(body);
@@ -361,19 +365,23 @@ export async function closedLidFit(
     const lifted = lying.translate([0, rise, 0]);
     const common = lifted.intersect(around);
     created.push(lying, lifted, common);
-    return { lying, common, volumeMm3: common.volume() };
+    return { move, lying, common, volumeMm3: common.volume() };
   };
-  let { lying, common, volumeMm3 } = closedAs(placed.over.move);
+  let { move, lying, common, volumeMm3 } = closedAs(placed.over.move);
   if (volumeMm3 >= LID_OVERLAP_MM3) {
     // A lid that is the same all round goes on in more than one way, and past magnets in the corners in some of them only.
     for (const other of laidOver(runtime, straight, placed.fresh, 0, false, created, true)) {
       if (other.share < SAME_ALL_ROUND) break;
       const turned = closedAs(other.move);
       if (turned.volumeMm3 >= LID_OVERLAP_MM3) continue;
-      ({ lying, common, volumeMm3 } = turned);
+      ({ move, lying, common, volumeMm3 } = turned);
       break;
     }
   }
+  const closed = {
+    move: closing.clone().multiply(move).multiply(matrixOf(quaternionForShape(lid).invert())).toArray(),
+    print: new THREE.Quaternion().setFromRotationMatrix(closing).invert().toArray(),
+  };
   if (volumeMm3 >= LID_OVERLAP_MM3) {
     // As large as the fresh lid but not where that one is: its bumps or its tab went elsewhere, and nothing is in the way for it.
     const astray = placed.over.share < (lid.lidFor.options.clickBumps ? ALIKE : NEARLY_ALIKE) && Math.abs(straight.volume() / placed.fresh.volume() - 1) < 1e-3;
@@ -388,11 +396,11 @@ export async function closedLidFit(
       disposeManifold(mesh);
     }
     const box = boxOf(shown);
-    return { ...none, overlap: { volumeMm3, center: mid(box), box, positions } };
+    return { ...none, closing: closed, overlap: { volumeMm3, center: mid(box), box, positions } };
   }
   const beside = gapBeside(lying, around, created);
   // Click bumps snap into dimples with less room than the lid has: that is their fit, not a lid that is too tight.
   const leastGap = lid.lidFor.options.clickBumps ? Math.min(least, DIMPLE_PLAY) : least;
-  if (!beside) return none;
-  return { ...none, gapMm: beside.gapMm, tight: beside.gapMm < leastGap - LID_GAP_TOLERANCE, pointLid: pointBy(beside.pointLid, closing), pointBody: pointBy(beside.pointBody, closing) };
+  if (!beside) return { ...none, closing: closed };
+  return { ...none, closing: closed, gapMm: beside.gapMm, tight: beside.gapMm < leastGap - LID_GAP_TOLERANCE, pointLid: pointBy(beside.pointLid, closing), pointBody: pointBy(beside.pointBody, closing) };
 }

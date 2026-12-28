@@ -101,7 +101,7 @@ layerling_list_objects({ editorNumber })
 
 ## Before printing
 
-`layerling_check_print` (thin walls, floating parts, small contact with the plate, overhangs, open meshes), `layerling_show_overhangs`, `layerling_check_layers` (cuts through the layers), `layerling_check_clearance` for parts that must move or come apart (print in place, hinges, lids), `layerling_estimate_print` for material. These change nothing; check again after a change. `layerling_printer_play` measures the printer's play with a fit test; once set, clearances of several tools default to it.
+`layerling_check_print` (thin walls, floating parts, small contact with the plate, overhangs, open meshes), `layerling_show_overhangs`, `layerling_check_layers` (cuts through the layers), `layerling_check_clearance` for parts that must move or come apart (print in place, hinges, lids), `layerling_estimate_print` for material. These change nothing; check again after a change. `layerling_fit_piece` cuts the place where two parts go into each other out of both, to print before the parts. `layerling_printer_play` measures the printer's play with a fit test; once set, clearances of several tools default to it.
 
 ## Notes from the user
 
@@ -146,7 +146,7 @@ Body features
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring
-- `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `printer_play`, `brick_fit_test` (twelve small bricks, two and one stud wide, each with another `brickPlay` and its number, to print and try; `brickPlayUnder` is the underside's own fit, `brickPlayPins` that of the pins under bricks one stud wide; `brickWall` 1.5 makes bricks hold at their edge too), `estimate_print`.
+- `check_print`, `check_layers`, `show_overhangs`, `check_clearance`, `fit_piece`, `printer_play`, `brick_fit_test` (twelve small bricks, two and one stud wide, each with another `brickPlay` and its number, to print and try; `brickPlayUnder` is the underside's own fit, `brickPlayPins` that of the pins under bricks one stud wide; `brickWall` 1.5 makes bricks hold at their edge too), `estimate_print`.
 - `measurements` (tape measure), `measure_angle` (protractor), `measure_section`.
 - `add_reference_points`, `list_reference_points`, `remove_reference_points` - marks in space, never printed.
 - `add_guide_lines`, `list_guide_lines`, `remove_guide_lines` - non-printing snap lines along edges or coordinates.

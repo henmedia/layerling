@@ -3161,6 +3161,19 @@ export const tools = [
     },
   },
   {
+    name: "layerling_fit_piece",
+    description: "Cut a small test print out of two parts that fit into each other: only the place where they do, as two small bodies beside the design, one step in the history. The gap stays that of the design and the parts do not change. The two stand as they fit; only a lid of layerling_make_lid may lie beside its box. Not for screw lids or bodies that are not closed. Returns pieces, size, wholeSize (the whole fit), cutThrough (size is below leastSize: the piece tests less) and gapMm.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 2, description: "The two objects." },
+        size: { type: "number", minimum: 5, description: "How much of the fit to keep, in mm. Left out: the whole of a round fit, a dovetail or a small one, else one corner of about 20 mm." },
+      },
+      required: ["ids"],
+    },
+  },
+  {
     name: "layerling_printer_play",
     description: "The printer's play, as \"Printer play\" in the editor's settings (Workplane) keeps it: how much room per side, in mm, a printed pin needs to turn in a printed hole on this printer, measured once with the fit test. It is kept in the browser, not in the design, and null means not measured. One play per printer: it is the play of the printer chosen in the design's settings (Printer); a printer without one of its own uses the play kept without a printer, and setting play then gives the printer its own. When it is set, new uses of the clearances that follow it start from it instead of the built-in value: the lid tool's gap per side and its hinge pin's play, the clearance of a new dovetail, profile bar, snap-fit and bearing, a new egg's gap (halves that slip together: half the play), the clearance of the split tool's connectors and of walls hollowed outward, a new nut's or tapped hole's clearance (twice the play: it is across the diameter) and Check clearance's minimum gap; layerling_create_shape, layerling_make_lid, layerling_split_objects, layerling_split_bolt, layerling_hollow_object (outward) and the tools for folding handles, French cleats, energy chains and cable channels use it for what they are not given. Print-in-place hinges and flexi joints, press fits (magnets except the split tool's, Gridfinity keys) and room for bought parts keep their own starts. Shapes already in a design never change. Call without settings to read it. play sets it, clear: true forgets it, makeFitTest: true places the fit test on the plate new shapes land on, in front of what stands there: a bundle of a 60 x 20 x 4 mm plate with seven holes for a 5 mm pin, each 5 mm plus twice 0.05, 0.10, 0.15, 0.20, 0.25, 0.30 or 0.40 mm, the value raised beside each, and the 5 mm pin standing beside it, chamfered at the top. Printed, the snuggest hole the pin still turns in is the play. Returns play, measured, printer (id and name of the design's printer, or null), playOf (printer: its own play; noPrinter: the play kept without a printer), testedValues, settings (each with takes: perSide, total or own, and startsAt) and, with makeFitTest, fitTest (object, plateId, pinId, pinDiameter, holes with clearance, diameter and label).",
     inputSchema: {

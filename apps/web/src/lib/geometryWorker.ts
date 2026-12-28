@@ -7,6 +7,7 @@ import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, type HullBuildResult, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import { fitPiece, type FitPair, type FitPieceResult } from "@/lib/fitPiece";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
@@ -567,6 +568,15 @@ export function checkClearanceOffThread(source: readonly WorkplaneShape[], optio
   // The box of a lid checked alone comes in the options, and may carry a text as well.
   if (containsText([...source, ...(options.lidMates ?? [])])) return runFallback(onPage, signal);
   return runGeometryTask<ClearanceResult>("clearance", { source: [...source], options }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal);
+}
+
+/** fitPiece (lib/fitPiece.ts) off the page: the size of a fit piece, or its two bodies. One the signal calls off never answers. */
+export function fitPieceOffThread(source: readonly WorkplaneShape[], pair: FitPair, options: { size?: number; make?: boolean }, signal?: AbortSignal): Promise<FitPieceResult> {
+  const onPage = () => fitPiece(source, pair, options);
+  if (containsText([...source])) return runFallback(onPage, signal);
+  return runGeometryTask<FitPieceResult>("fitPiece", { source: [...source], pair, options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);
 }

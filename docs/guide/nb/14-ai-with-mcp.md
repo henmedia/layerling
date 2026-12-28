@@ -165,6 +165,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_show_overhangs` | slår overhengsskraveringen av eller på, stiller inn vinkelen og oppgir for hvert legeme hvor stort område som ville trengt støtte |
 | `layerling_estimate_print` | beregner volum, vekt og filament for utvalget eller hele designet: for et massivt legeme, og som et grovt anslag med vegger og fyll slik som i eksportvinduet |
 | `layerling_check_clearance` | kontrollerer før utskrift hvilke deler som overlapper, berører hverandre eller kommer nærmere enn en minste klaring (Kontroller klaring), også de adskilte delene i ett og samme objekt, og hvor mye plass et lukket lokk har på siden |
+| `layerling_fit_piece` | skjærer stedet der to deler går inn i hverandre, ut av begge, som to små stykker å skrive ut først (Lag prøvestykke) |
 | `layerling_printer_play` | leser av, setter eller nullstiller skriverens spillerom (innstillingen {{ui:workspace.printerPlay}}) og plasserer passprøven som måler det |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | kontrollerer før utskrift hva som ville gått galt: vegger som er for tynne for dysen, svevende deler, liten kontakt mot utskriftsplaten, overheng og åpne nett (Utskriftskontroll) |

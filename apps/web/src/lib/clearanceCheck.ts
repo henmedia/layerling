@@ -97,6 +97,8 @@ export type ClearanceResult = {
   unchecked: ClearanceUnchecked[];
   /** Each lid made with Make lid, measured as it closes its box, wherever it lies. */
   lids: ClosedLid[];
+  /** The names of bodies left out because their mesh is not closed. */
+  notClosed: string[];
   /** Not enough to check: fewer than two parts. */
   tooFew: boolean;
 };
@@ -718,12 +720,13 @@ export function cavitiesOf(bodies: readonly ManifoldSolid[], cavities: readonly 
 export async function checkClearance(source: readonly WorkplaneShape[], given: Partial<ClearanceOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<ClearanceResult> {
   const options = normalizeClearanceOptions(given);
   const shapes = await clearanceCheckShapes(source);
-  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], tooFew: true };
+  const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], notClosed: [], tooFew: true };
   if (!shapes.length) return empty;
   const runtime = await getManifoldRuntime();
   const created: ManifoldSolid[] = [];
   const parts: Part[] = [];
   const wholes = new Map<string, ManifoldSolid>();
+  const notClosed: string[] = [];
   try {
     for (const shape of shapes) {
       // An open mesh too large to cap is refused as "Not manifold" (#1711, as in checkPrint): skip that body like
@@ -735,9 +738,11 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
         // Left out without a word, this body and every one after it would count as clear of the others.
         if (noteManifoldFault(error)) throw error;
         solid = null;
+        notClosed.push(displayShapeName(shape));
       }
       if (!solid) continue;
       created.push(solid);
+      if (solid.status() !== "NoError") notClosed.push(displayShapeName(shape));
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;
       solid = rightWayRound(runtime, solid, created);
       wholes.set(lidEndKey(shape), solid);
@@ -772,7 +777,7 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
     const perPlate = new Map<number, number>();
     for (const part of parts) perPlate.set(part.plate, (perPlate.get(part.plate) ?? 0) + 1);
     const hasSamePlatePair = [...perPlate.values()].some((count) => count >= 2);
-    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, shape: _shape, ...part }) => part), tooFew: !hasSamePlatePair };
+    const result: ClearanceResult = { ...empty, parts: parts.map(({ solid: _solid, geometry: _geometry, plate: _plate, shape: _shape, ...part }) => part), notClosed, tooFew: !hasSamePlatePair };
     for (let i = 0; i < parts.length; i += 1) {
       for (let j = i + 1; j < parts.length; j += 1) {
         const a = parts[i], b = parts[j];
@@ -867,7 +872,8 @@ async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneS
     const row = {
       key: `lid\u0000${lidEndKey(lid)}`,
       lid: exportBundleScopeOf(lid) ?? lid.id, body: exportBundleScopeOf(body) ?? body.id, lidName: displayShapeName(lid), bodyName: displayShapeName(body),
-      unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, overlap: null,
+      unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, closing: null, overlap: null,
+      ends: { lid: { scope: exportBundleScopeOf(lid) ?? "", id: lid.id }, body: { scope: exportBundleScopeOf(body) ?? "", id: body.id } },
     };
     try {
       const [lidSolid, bodySolid] = [solidOf(lid), solidOf(body)];

@@ -3,6 +3,7 @@
 import { AlertTriangle, CircleCheck, CircleSlash, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
+import { FitPieceSection } from "@/components/workplane/FitPieceSection";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
@@ -10,7 +11,7 @@ import { CLEARANCE_SEARCH_MM, clearancePairKey, type ClearanceResult } from "@/l
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
-import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type ClearanceSettings = { threshold: number; splitParts: boolean };
 
@@ -21,9 +22,11 @@ export type ClearanceToolState = {
   running: boolean;
   error: string | null;
   /** The objects as they were checked, by id; null before the first result. */
-  checked: ReadonlyMap<string, unknown> | null;
+  checked: ReadonlyMap<string, WorkplaneShape> | null;
   /** The selection that was checked, or null for every visible object. */
   scopeIds: readonly string[] | null;
+  /** The fit pieces placed since: the result still holds with them on the plate. */
+  fitPieceIds: readonly string[];
   activeRow: string | null;
   /** Counts the clicks on rows: each one brings the camera to the place. */
   request: number;
@@ -89,6 +92,8 @@ export function ClearancePanel({
   stale,
   error,
   activeRow,
+  checked,
+  onFitPiece,
   onChange,
   onCheck,
   onRow,
@@ -104,6 +109,8 @@ export function ClearancePanel({
   stale: boolean;
   error: string | null;
   activeRow: string | null;
+  checked: ReadonlyMap<string, WorkplaneShape> | null;
+  onFitPiece: (pieces: readonly [WorkplaneShape, WorkplaneShape]) => string | null;
   onChange: (patch: Partial<ClearanceSettings>) => void;
   onCheck: () => void;
   onRow: (key: string) => void;
@@ -185,7 +192,6 @@ export function ClearancePanel({
                   type="button"
                   className={`clearance-row ${row.kind}${activeRow === row.key ? " active" : ""}`}
                   aria-pressed={activeRow === row.key}
-                  disabled={row.kind === "unchecked"}
                   onClick={() => onRow(row.key)}
                 >
                   <Icon size={16} aria-hidden="true" />
@@ -198,6 +204,12 @@ export function ClearancePanel({
             );
           })}
         </ul>
+      ) : null}
+
+      {result?.notClosed.length ? <p className="clearance-hint">{t("clearance.notClosed", { names: result.notClosed.join(", ") })}</p> : null}
+
+      {result && checked && activeRow && !stale && !running && rows.some((row) => row.key === activeRow) ? (
+        <FitPieceSection result={result} row={activeRow} source={checked} workspace={workspace} onPlace={onFitPiece} />
       ) : null}
 
       {result && !result.tooFew ? (

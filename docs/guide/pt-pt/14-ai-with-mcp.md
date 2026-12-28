@@ -165,6 +165,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_show_overhangs` | ativa ou desativa o sombreado de saliências, define o ângulo e indica para cada corpo a área que precisaria de suportes |
 | `layerling_estimate_print` | estima o volume, o peso e o filamento para a seleção ou para todo o projeto: para um corpo sólido e como estimativa aproximada com paredes e preenchimento, como a janela de exportação |
 | `layerling_check_clearance` | verifica antes de imprimir quais as partes que se sobrepõem, se tocam ou ficam mais próximas do que uma folga mínima (Check clearance), incluindo as partes separadas de um mesmo objeto, e quanto espaço tem de lado uma tampa fechada |
+| `layerling_fit_piece` | recorta de duas peças o sítio onde uma entra na outra, como duas peças pequenas para imprimir antes (Criar peça de teste) |
 | `layerling_printer_play` | lê, define ou limpa a folga da impressora ({{ui:workspace.printerPlay}} nas definições) e coloca o teste de encaixe que a mede |
 | `layerling_brick_fit_test` | {{ui:library.section.bricks}}: {{ui:workspace.fitTestMake}} |
 | `layerling_check_print` | verifica antes de imprimir o que correria mal: paredes demasiado finas para o bico, partes flutuantes, pouco contacto com a base, saliências e malhas abertas (Print check) |

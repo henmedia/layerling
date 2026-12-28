@@ -1,0 +1,196 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { beforeAll, describe, expect, it } from "vitest";
+import { checkClearance, clearanceMeshShape, clearancePairKey, type ClearanceResult } from "@/lib/clearanceCheck";
+import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, exportSolidVolume, groupedShape, splitShapeIfCrossed } from "@/lib/editorBooleans";
+import { setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { fitPairKey, fitPairOf, fitPiece, fitPieceRefusalText, type FitPieceResult } from "@/lib/fitPiece";
+import { setLanguage } from "@/lib/i18n";
+import { lidBodyUp, lidClosedOnBox } from "@/lib/lidGroup";
+import { lidForShapes, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
+import { derivedLocalId } from "@/lib/localIds";
+import { sceneShape } from "@/lib/shapeCatalog";
+import { normalizeSplitConnectorOptions, splitConnectorDefaults } from "@/lib/splitConnectors";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * The fit piece of Check clearance (Discussion #3128): the place where two parts go into each other, cut out of both. The
+ * pieces are closed bodies with the design's own gap between them, and the design stays as it is.
+ */
+
+beforeAll(() => {
+  setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+  setLanguage("en");
+});
+
+const part = (id: string, given: Partial<WorkplaneShape>) => sceneShape({ id, name: id, color: "#c00", kind: "box", x: 0, z: 0, elevation: 0, rotation: 0, width: 20, depth: 20, height: 20, ...given });
+const group = async (id: string, ...parts: WorkplaneShape[]) =>
+  canonicalizeShape({ ...(await buildGroupedShapeFromSelection(parts, 1_000_000)).group!, groupOperation: "group", id, name: id });
+
+/** A peg in the hole of a plate 60 x 60 x 10, `gap` mm of room all round. */
+async function pegged(kind: "cylinder" | "box", width: number, gap: number): Promise<WorkplaneShape[]> {
+  const side = Math.max(60, width + 20);
+  return [
+    await group("Plate", part("solid", { width: side, depth: side, height: 10 }), part("bore", { kind, width: width + 2 * gap, depth: width + 2 * gap, height: 30, elevation: -5, hole: true })),
+    part("Peg", { kind, width, depth: width, height: 30, elevation: -5 }),
+  ];
+}
+
+async function lidded(given: Partial<LidOptions>, width = 80): Promise<WorkplaneShape[]> {
+  const options = normalizeLidOptions(given);
+  const box = await group("Box", part("outside", { width, depth: 60, height: 30 }), part("inside", { width: width - 4, depth: 56, height: 30, elevation: 2, hole: true }));
+  const made = await lidForShapes([box], options);
+  if (!made.lid) throw new Error(made.error);
+  return [box, { ...(options.placeOnBox ? lidClosedOnBox(made.lid, made.closed!) : made.lid), id: "Lid", name: "Lid", lidFor: { body: box.id, options: { ...options }, up: lidBodyUp(box) } }];
+}
+
+const firstRow = (result: ClearanceResult) => result.lids[0]?.key
+  ?? [...result.overlaps, ...result.touching, ...result.tight, ...result.fine, ...result.unchecked].map((entry) => clearancePairKey(entry.a, entry.b))[0];
+
+async function cut(shapes: WorkplaneShape[], size?: number) {
+  const before = structuredClone(shapes);
+  const result = await checkClearance(shapes);
+  const made = await fitPiece(shapes, fitPairOf(result, firstRow(result))!, { make: true, size });
+  expect(shapes).toEqual(before);
+  return made;
+}
+const volumeOf = async (piece: WorkplaneShape) => (await exportSolidVolume([piece])).volumeMm3;
+function done(made: FitPieceResult) {
+  if (made.refused !== null) throw new Error(made.refused);
+  expect(made.loose).toBe(false);
+  return { ...made, pieces: made.pieces! };
+}
+const gapOf = async (shapes: readonly WorkplaneShape[]) => {
+  const found = await checkClearance([...shapes]);
+  expect(found.overlaps).toEqual([]);
+  expect(found.notClosed).toEqual([]);
+  return [...found.tight, ...found.fine][0]?.gapMm;
+};
+
+describe("a fit piece", () => {
+  it.each([0.1, 0.3])("takes a round peg whole and keeps its gap of %s mm", async (gap) => {
+    const made = done(await cut(await pegged("cylinder", 40, gap)));
+    expect(made.whole).toBeCloseTo(40, 0);
+    expect(made).toMatchObject({ size: made.whole, least: made.whole });
+    const [plate, peg] = made.pieces;
+    expect(plate.name).toBe("Plate (fit piece)");
+    // The wall round the hole and the peg itself, not the plate's 60 mm nor the peg's 30.
+    expect(plate.width).toBeCloseTo(46, 0);
+    expect(peg.height).toBeCloseTo(16, 1);
+    expect(Math.abs((await gapOf(made.pieces))! - gap)).toBeLessThan(0.02);
+  });
+
+  it("takes one corner of a long straight fit, as long as asked", async () => {
+    const shapes = await pegged("box", 100, 0.2);
+    const made = done(await cut(shapes));
+    expect(made).toMatchObject({ size: 20, least: 0 });
+    expect(made.pieces[1].width).toBeCloseTo(20, 0);
+    expect(made.pieces[1].depth).toBeCloseTo(20, 0);
+    expect(await gapOf(made.pieces)).toBeCloseTo(0.2, 2);
+    expect(done(await cut(shapes, 50)).pieces[1].width).toBeCloseTo(50, 0);
+    // No longer than the fit, no shorter than 5 mm.
+    expect(done(await cut(shapes, 1000)).size).toBe(made.whole);
+    expect(done(await cut(shapes, 1)).size).toBe(5);
+  });
+
+  it("cuts a round peg through when asked, and says from where it stays whole", async () => {
+    const made = done(await cut(await pegged("cylinder", 40, 0.2), 15));
+    expect(made.size).toBe(15);
+    expect(made.least).toBeGreaterThan(made.size);
+  });
+
+  it.each([false, true])("cuts a lid as it closes its box, on the box: %s", async (placeOnBox) => {
+    const made = done(await cut(await lidded({ type: "plug", gap: 0.2, placeOnBox })));
+    expect(made.size).toBeLessThan(40);
+    const [lid, box] = made.pieces;
+    for (const piece of [lid, box]) expect(Math.max(piece.width, piece.depth)).toBeLessThan(made.size + 8);
+    // The lid's piece is as the lid prints: its plate down, the rim that goes into the box up.
+    const layer = async (elevation: number) => volumeOf((await buildIntersectionShapeFromSelection([lid, part("slab", { width: 400, depth: 400, height: 0.5, elevation })], 1_000_000)).group!);
+    const bottom = lid.elevation ?? 0;
+    expect(await layer(bottom)).toBeGreaterThan(1.5 * await layer(bottom + lid.height - 0.5));
+  });
+
+  it("cuts the lid of a bundle and of its copy, each from its own box", async () => {
+    const bundle = canonicalizeShape({ ...groupedShape(await lidded({ type: "plug", gap: 0.2 }))!, groupOperation: "bundle", id: "bundle", name: "Bundle" });
+    const [copy] = cloneWorkplaneShapesWithFreshIds([bundle], "copy");
+    const shapes = [bundle, { ...copy, x: 300 }];
+    const result = await checkClearance(shapes);
+    expect(result.lids).toHaveLength(2);
+    for (const { key, body } of result.lids) {
+      const { pieces } = done(await fitPiece(shapes, fitPairOf(result, key)!, { make: true }));
+      expect(pieces.map((piece) => piece.name)).toEqual(["Lid (fit piece)", "Box (fit piece)"]);
+      for (const piece of pieces) expect(piece.x > 150).toBe(body === copy.id);
+    }
+  }, 60_000);
+
+  it("tells a lid from its box where both ids have one base", async () => {
+    // As Make lid named it up to 1.217.0 for a box that was in a group once.
+    const [box, lid] = await lidded({ type: "plug", gap: 0.2 });
+    const id = derivedLocalId("box-1", "ungroup");
+    const shapes = [{ ...box, id }, { ...lid, id: `${id}-lid-7`, lidFor: { ...lid.lidFor!, body: id } }];
+    const bundle = canonicalizeShape({ ...groupedShape(shapes)!, groupOperation: "bundle", id: "bundle", name: "Bundle" });
+    for (const design of [shapes, [bundle]]) {
+      expect(done(await cut(design)).pieces.map((piece) => piece.name)).toEqual(["Lid (fit piece)", "Box (fit piece)"]);
+    }
+  }, 60_000);
+
+  it("keeps a dovetail's section whole", async () => {
+    const block = part("Bar", { width: 80, depth: 40, height: 20 });
+    const { parts } = await splitShapeIfCrossed(block, { axis: "x", normal: [1, 0, 0], position: 0 } as Parameters<typeof splitShapeIfCrossed>[1],
+      normalizeSplitConnectorOptions({ kind: "dovetail", count: 1, clearance: 0.2 }, splitConnectorDefaults(null)));
+    const made = done(await cut(parts!.slice(0, 2)));
+    expect(made.least).toBeGreaterThan(5);
+    expect(made.size).toBeGreaterThanOrEqual(made.least);
+  });
+
+  it("cuts parts that stand turned square to their own faces", async () => {
+    const straight = await pegged("box", 20, 0.2);
+    const turned = done(await cut(straight.map((shape) => ({ ...shape, rotation: 33 }))));
+    expect(Math.abs(await volumeOf(turned.pieces[1]) - 20 * 20 * 16)).toBeLessThan(20);
+    expect(await gapOf(turned.pieces)).toBeCloseTo(0.2, 2);
+  });
+
+  it("finds parts inside a bundle, and takes a loose hole along", async () => {
+    const shapes = await pegged("cylinder", 20, 0.2);
+    const bundle = canonicalizeShape({ ...groupedShape(shapes, { vertices: [], faces: [] }), groupOperation: "bundle", id: "bundle", name: "Bundle" });
+    const plain = done(await cut([bundle]));
+    const drilled = done(await cut([...shapes, part("Drill", { kind: "cylinder", width: 6, depth: 6, height: 60, elevation: -20, hole: true })]));
+    expect(await volumeOf(drilled.pieces[1])).toBeLessThan(await volumeOf(plain.pieces[1]) - 300);
+  });
+
+  it("says why there is none", async () => {
+    const box = (id: string, x: number) => part(id, { x });
+    expect(await cut([box("A", 0), box("B", 20)])).toEqual({ refused: "flat" });
+    expect(await cut([box("A", 0), box("B", 20.5)])).toEqual({ refused: "flat" });
+    expect(await cut(await lidded({ type: "slide" }))).toEqual({ refused: "kind" });
+    const both = (await buildGroupedShapeFromSelection([box("A", 0), box("B", 20.5)], 1_000_000)).group!;
+    expect(await cut([both])).toEqual({ refused: "same" });
+    expect(fitPieceRefusalText("screw")).toBe("No fit piece: screw lids are not possible yet.");
+  });
+
+  it("names a screw lid as one", async () => {
+    const [box, lid] = await lidded({ type: "plug", gap: 0.2 });
+    expect(await cut([box, { ...lid, lidFor: { ...lid.lidFor!, options: { ...lid.lidFor!.options, type: "screw" } } }])).toEqual({ refused: "screw" });
+  });
+
+  it("finds the pair by the two objects' ids, a lid first", async () => {
+    const shapes = await lidded({ type: "plug", gap: 0.2, placeOnBox: true });
+    const result = await checkClearance(shapes);
+    expect(fitPairKey(result, ["Lid", "Box"])).toBe(result.lids[0].key);
+    expect(fitPairKey(result, ["Box", "Lid"])).toBe(result.lids[0].key);
+    expect(fitPairKey(result, ["Box", "Other"])).toBeNull();
+  });
+});
+
+describe("the clearance check and bodies that are not closed", () => {
+  it("names them instead of passing over them", async () => {
+    // Two walls of the cube that meet are missing: an opening the check does not close.
+    const corner = (at: number) => [at & 1, (at >> 1) & 1, at >> 2].map((value) => value * 20);
+    const walls = [[0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [1, 3, 7, 5]];
+    const shell = clearanceMeshShape("shell", "Shell", "#c00", walls.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap(corner)))!;
+    const found = await checkClearance([shell, part("A", { x: 100 }), part("B", { x: 120.2 })]);
+    expect(found.notClosed).toEqual(["Shell"]);
+    expect(found.tight).toHaveLength(1);
+  });
+});
