@@ -44,7 +44,8 @@ import { LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
-import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare } from "@/lib/cadFuzzyCut";
+import { flushMove } from "@/lib/cadFlushParts";
+import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 
 /**
@@ -2085,6 +2086,7 @@ function trackBrepSolids(brep: Brep, owned: Set<BrepSolid>): Brep {
         case "cutAll":
         case "fuseAll":
         case "clone":
+        case "simplify":
           return (...args: unknown[]) => keepResult((value as (...a: unknown[]) => { ok: boolean; value?: unknown }).apply(brep, args));
         case "importSTEP":
           return async (...args: unknown[]) => keepResult(await (value as (...a: unknown[]) => Promise<{ ok: boolean; value?: unknown }>).apply(brep, args));
@@ -2326,10 +2328,89 @@ function withoutSpecks(brep: Brep, joined: BrepSolid): BrepSolid {
   return result;
 }
 
-/** joinedWhole without the specks of the join. */
+/**
+ * The bodies with their walls exactly flush where only rounding keeps them apart (flushMove), as the edge tool joins a
+ * group (Issue #3147): 0.000002 mm off, the file got a step that high round the wall. Each is moved to those before it. A
+ * body that has nothing to win is handed on as it is; `moved` are the new ones, the caller's to let go of.
+ */
+function flushBodies(brep: Brep, bodies: BrepSolid[]): { bodies: BrepSolid[]; moved: BrepSolid[] } {
+  const kernel = occtKernel();
+  const moved: BrepSolid[] = [];
+  if (!kernel) return { bodies, moved };
+  const flush: BrepSolid[] = [];
+  for (const solid of bodies) {
+    let placed = solid;
+    let before: ShapeHandle | null = null;
+    try {
+      const own = kernelBodyOf(solid)?.id;
+      const others = flush.map((other) => kernelBodyOf(other)?.id).filter((id): id is ShapeHandle => id !== undefined);
+      if (own !== undefined && others.length > 0) {
+        if (others.length > 1) before = kernel.makeCompound(others);
+        const move = flushMove(kernel, before ?? others[0], own);
+        if (move) {
+          placed = brep.translate(solid as Parameters<Brep["translate"]>[0], [...move]) as BrepSolid;
+          moved.push(placed);
+        }
+      }
+    } catch (error) {
+      throwIfKernelBroken(error);
+    } finally {
+      if (before !== null && occtKernel() === kernel) releaseKernelHandles(kernel, [before]);
+    }
+    flush.push(placed);
+  }
+  return { bodies: flush, moved };
+}
+
+/**
+ * The join with the faces and edges that run on from one body to the next made one: a frame on a plate of its own size
+ * went out with every wall and upright edge in two pieces. As it was where the kernel makes something else of it: not
+ * valid, not as many bodies, another volume, or a surface with gaps (withoutOpenedMesh).
+ */
+function withSeamsMerged(brep: Brep, joined: BrepSolid): BrepSolid {
+  const body = kernelBodyOf(joined);
+  if (!body || volumeTakesLong(joined)) return joined;
+  const { kernel, id } = body;
+  let merged: BrepSolid | null = null;
+  try {
+    const result = orThrowBroken(brep.simplify(joined as Parameters<Brep["simplify"]>[0]));
+    if (!result.ok) return joined;
+    merged = result.value as BrepSolid;
+    const made = kernelBodyOf(merged)?.id;
+    // Nothing ran on: the join as it is, and nothing to check.
+    if (made !== undefined && (["face", "edge"] as const).every((kind) => kernel.subShapeCount(id, kind) === kernel.subShapeCount(made, kind))) {
+      const spare = merged;
+      merged = null;
+      deleteSolid(spare);
+      return joined;
+    }
+    const isValid = (cad: OcctKernel, shape: ShapeHandle) => Boolean(cad.isValid(shape));
+    const [was, is] = [volumeAlone(joined), volumeAlone(merged)];
+    const same = made !== undefined && was !== null && is !== null && Math.abs(was - is) <= 1e-6 * was + 1e-3
+      && kernel.subShapeCount(id, "solid") === kernel.subShapeCount(made, "solid")
+      && isValid(kernel, made) && withoutOpenedMesh(kernel, made, id, isValid) === made;
+    const [kept, dropped] = same ? [merged, joined] : [joined, merged];
+    merged = null;
+    deleteSolid(dropped);
+    return kept;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    if (merged) deleteSolid(merged);
+    return joined;
+  }
+}
+
+/** joinedWhole with the walls flush, without the specks and the seams of the join. */
 function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
-  const joined = joinedWhole(brep, bodies);
-  return joined && withoutSpecks(brep, joined);
+  const kernel = occtKernel();
+  const flush = flushBodies(brep, bodies);
+  try {
+    const joined = joinedWhole(brep, flush.bodies) ?? (flush.moved.length > 0 ? joinedWhole(brep, bodies) : null);
+    return joined && withSeamsMerged(brep, withoutSpecks(brep, joined));
+  } finally {
+    // Not in a kernel that broke on the way: what it held is gone with it.
+    if (occtKernel() === kernel) for (const solid of flush.moved) deleteSolid(solid);
+  }
 }
 
 /**
