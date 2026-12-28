@@ -1855,16 +1855,18 @@ async function buildOpenableGroupScope(
     return total + (volumeAlone(part.solid) ?? NaN);
   }, 0);
   const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
+  // Bodies whose boxes do not meet cannot overlap and count twice, whether the group keeps its parts' colours or not.
+  const partsStayDisjoint = (built: typeof best) => !built.parts.some((part, index) => part.fromBundle
+    || built.parts.some((other, later) => later > index && aabbsOverlap(part.box, other.box)));
   // One body in one colour; the parts of a bundle inside stay bodies of their own, and so do overlapping ones the kernel
   // could not join.
-  const isOneBody = (built: typeof best) => Boolean(join) && !join?.byColor && !built.parts.some((part, index) => part.fromBundle
-    || built.parts.some((other, later) => later > index && aabbsOverlap(part.box, other.box)));
+  const isOneBody = (built: typeof best) => Boolean(join) && !join?.byColor && partsStayDisjoint(built);
   // What is left out is named already and is missing in the volume. Bodies that stay apart may overlap and count twice:
   // of them only too little tells. A drawing with a face missing has no volume to go by, and a body that cannot be
   // measured is not known to be wrong.
   const mayMiss = (built: typeof best) => WRONG_VOLUME_TOLERANCE * drawn + roundPartsAllowance(built.round, meshForShape(shape), drawn);
   const isWrong = (built: typeof best, volume: number) => drawn > 0 && Number.isFinite(volume) && built.left.length === 0
-    && (isOneBody(built) ? Math.abs(volume - drawn) > mayMiss(built) : volume < drawn - mayMiss(built))
+    && (partsStayDisjoint(built) ? Math.abs(volume - drawn) > mayMiss(built) : volume < drawn - mayMiss(built))
     && meshHoldsItsVolume(meshForShape(shape), drawn);
   const letGoOf = (parts: ScopePart[]) => parts.forEach((part) => deleteSolid(part.solid));
   let first = volumeOf(best);
