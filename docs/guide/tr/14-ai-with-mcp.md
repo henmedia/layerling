@@ -133,7 +133,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_make_mold` | bir ana modelden kalıp veya zımba yapar: içine döküm yapmak için iki parçalı kalıp (ayrıca dört parçalı, birleşim yerinden dökülen, fitil delikli), silikon döküm kutusu, kabuğuyla birlikte silikon cilt kalıbı, bir kap için maça kalıbı, bir kalıbın yarılarını dökmek için iki kalıp kasası, dökmek için basılmış kasalarıyla parçalı alçı döküm çamuru kalıbı, açık kalıp veya sac için damga ve matris; neyin karıştırılacağıyla yanıt verir (Kalıp ve zımba) |
 | `layerling_bar_between_points` | iki nokta arasında bir çubuk oluşturur: çapı ve her noktanın ötesine uzandığı uzunluk verilen bir silindir (Ölçüm boyunca çubuk) |
 | `layerling_make_cable_channel` | bir gövdenin içinden girişten çıkışa doğru yumuşak kıvrımlarla yolunu kendisi bularak kablo için yuvarlak bir kanal geçirir (Kablo kanalı) |
-| `layerling_loft_sketches` | iki eskiz gövdesini bir dış hattan diğerine loft ile birleştirir (Eskizleri loft et) |
+| `layerling_loft_sketches` | 2 ila 12 eskiz gövdesini bir geçişte birleştirir, hattan hatta düz ya da hepsinden pürüzsüz (Eskizleri loft et) |
 | `layerling_separate_parts` | bir şekli ayrı parçalarına, bir eskiz gövdesini ise dış hat başına bir gövdeye ayırır |
 | `layerling_split_objects` | katıları veya delikleri bir düzlemle ikiye böler |
 | `layerling_list_edges` | bir nesnenin gerçek CAD kenarlarını listeler |

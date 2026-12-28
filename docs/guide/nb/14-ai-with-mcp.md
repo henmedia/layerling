@@ -133,7 +133,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_make_mold` | lager en støpeform eller et stempel og matrise fra en originalmodell: en todelt form å støpe i (også i fire deler, støpt gjennom skjøten, med vekehull), en støpekasse for silikon, en silikonhinneform med skall, en kjerneform til en beholder, to kasser til å støpe formhalvdelene i, en gipsform i deler for støpeleire med utskrevne støpekasser å helle dem i, en åpen form, eller et stempel og matrise for plate; verktøyet svarer med hva som skal blandes (Form og stempel) |
 | `layerling_bar_between_points` | lager en stang mellom to punkter, en sylinder med en diameter og en lengde den fortsetter forbi hvert punkt (Stang langs en måling) |
 | `layerling_make_cable_channel` | fører en rund kanal for en kabel gjennom et legeme fra en inngang til en utgang, og finner veien selv med myke bøyer (Kabelkanal) |
-| `layerling_loft_sketches` | forbinder to skisselegemer til et loft fra det ene omrisset til det andre (Loft skisser) |
+| `layerling_loft_sketches` | forbinder 2 til 12 skisselegemer til en loft, rett fra kontur til kontur eller jevnt gjennom alle (Loft skisser) |
 | `layerling_separate_parts` | deler en form opp i de løse delene sine, og et skisselegeme i ett legeme per omriss |
 | `layerling_split_objects` | deler massive former eller hull i to med et plan |
 | `layerling_list_edges` | lister opp de ekte CAD-kantene på et objekt |

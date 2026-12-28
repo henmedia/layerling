@@ -59,7 +59,7 @@ function frustumVolume(bottomSide: number, topSide: number, height: number) {
 describe("audit gp-19: buildSketchLoftSolid hole cut with fuzzyCut fallback", () => {
   it("builds a valid hollow loft when the hole loft is flush with both cap planes", () => {
     const height = 20;
-    const solid = buildSketchLoftSolid(cad, section(15, 6, 0), section(10, 4, height));
+    const solid = buildSketchLoftSolid(cad, [section(15, 6, 0), section(10, 4, height)]);
     expect(cad.isValid(solid)).toBe(true);
     const expected = frustumVolume(30, 20, height) - frustumVolume(12, 8, height);
     expect(cad.getVolume(solid)).toBeCloseTo(expected, 2);
@@ -72,7 +72,7 @@ describe("audit gp-19: buildSketchLoftSolid hole cut with fuzzyCut fallback", ()
     });
     const booleanOpSpy = vi.spyOn(cad, "booleanOp");
 
-    const solid = buildSketchLoftSolid(cad, section(15, 6, 0), section(10, 4, height));
+    const solid = buildSketchLoftSolid(cad, [section(15, 6, 0), section(10, 4, height)]);
     expect(cutSpy).toHaveBeenCalledTimes(1);
     expect(booleanOpSpy).toHaveBeenCalledTimes(1);
     expect(cad.isValid(solid)).toBe(true);
@@ -96,7 +96,7 @@ describe("audit gp-19: buildSketchLoftSolid hole cut with fuzzyCut fallback", ()
     });
     const booleanOpSpy = vi.spyOn(cad, "booleanOp");
 
-    const solid = buildSketchLoftSolid(cad, section(15, 6, 0), section(10, 4, height));
+    const solid = buildSketchLoftSolid(cad, [section(15, 6, 0), section(10, 4, height)]);
     expect(booleanOpSpy).toHaveBeenCalledTimes(1);
     expect(origIsValid(solid)).toBe(true);
     const expected = frustumVolume(30, 20, height) - frustumVolume(12, 8, height);

@@ -236,7 +236,7 @@ async function callTool(name, args) {
     case "layerling_make_cable_channel":
       return bridgeCommand("make_cable_channel", args, 120000);
     case "layerling_loft_sketches":
-      return bridgeCommand("loft_sketches", args, 60000);
+      return bridgeCommand("loft_sketches", args, 130000);
     case "layerling_ungroup_objects":
       return bridgeCommand("ungroup_objects", args);
     case "layerling_boolean_cut":

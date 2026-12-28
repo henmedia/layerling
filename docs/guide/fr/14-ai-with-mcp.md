@@ -133,7 +133,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_make_mold` | crée un moule ou une matrice à partir d'un modèle maître : moule rigide en deux parties (ou quatre, coulé par le joint, avec trou de mèche), coffrage à silicone, moule peau en silicone avec sa coque, moule à noyau pour récipient, deux bacs pour couler les moitiés d'un moule, moule en plâtre en pièces pour coulage en barbotine avec les coffrages imprimés pour les couler, moule ouvert, ou tampon et matrice pour feuille ; répond avec le mélange nécessaire (Moule et matrice) |
 | `layerling_bar_between_points` | crée une barre entre deux points, un cylindre avec un diamètre et une longueur dont il dépasse chaque point (Barre le long d’une mesure) |
 | `layerling_make_cable_channel` | fait passer un canal rond pour un câble à travers un corps d'une entrée à une sortie, en trouvant lui-même son chemin avec des courbes douces (Passage de câble) |
-| `layerling_loft_sketches` | relie deux corps d'esquisse en une transition d'un contour à l'autre (Transition entre esquisses) |
+| `layerling_loft_sketches` | relie 2 à 12 corps d'esquisse par une transition, droite d'un contour au suivant ou lisse à travers tous (Transition entre esquisses) |
 | `layerling_separate_parts` | sépare une forme en ses parties détachées, un corps d'esquisse en un corps par contour |
 | `layerling_split_objects` | coupe des solides ou des trous en deux avec un rabot |
 | `layerling_list_edges` | répertorie les véritables bords CAO d'un objet |

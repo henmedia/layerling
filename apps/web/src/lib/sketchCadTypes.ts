@@ -30,8 +30,8 @@ export type SketchCadBuildRequest = SketchCadRemeshRequest | {
   inset?: SketchInset;
   /** Set for a stroke with a cutting edge (#982): the top edges get a 45° chamfer reaching this far in, in mm. */
   topChamfer?: number;
-  /** Set for a loft between two sketches: its two ends, each placed where its body stands; `profile` is the bottom one, for the fineness. */
-  loft?: { bottom: SketchLoftSection; top: SketchLoftSection };
+  /** Set for a loft through sketches: its sections, lowest first, each placed where its body stands, and whether it runs smoothly through more than two; `profile` is the lowest one, for the fineness. */
+  loft?: { sections: SketchLoftSection[]; smooth?: boolean };
   /** Set for a name tag with a cable channel that was offset (tagCableOffset.ts): the channel is cut along the outline's prism. */
   cable?: { cut: CableCut; bounds: { minX: number; maxX: number; minZ: number; maxZ: number } };
 };

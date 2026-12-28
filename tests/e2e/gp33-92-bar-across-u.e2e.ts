@@ -124,7 +124,7 @@ describe("a bar across a U as a body (gp33-92)", () => {
   it("a loft is refused as for two outlines", async () => {
     const place = { centerX: 0, centerZ: 0, x: 0, z: 0, y: 0, rotation: 0 };
     const section = (outlines: Corners[], y: number) => ({ profile: sketch(outlines), filled: sketch(outlines), place: { ...place, y } });
-    const refused = async (outlines: Corners[]) => cadShapeFromSketchLoft(section(outlines, 0), section(outlines, 10)).then(() => "built", (error: Error) => error.message);
+    const refused = async (outlines: Corners[]) => cadShapeFromSketchLoft([section(outlines, 0), section(outlines, 10)]).then(() => "built", (error: Error) => error.message);
     expect(await refused([u, box(2, 2, 38, 8)])).toBe("built");
     expect(await refused([u, bar])).toBe(await refused([u, box(-2, 20, 42, 25)]));
     expect(await refused([u, bar])).not.toBe("built");

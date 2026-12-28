@@ -133,7 +133,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_make_mold` | laver en form eller en stans ud fra en original: en todelt form at støbe i (også i fire dele, støbt gennem samlingen, med et vægehul), en støbekasse til silikone, en tynd silikonehudform med skal, en kerneform til en beholder, to bakker til at støbe en forms halvdele i, en gipsform i dele til støbeler med printede forskalinger at hælde dem i, en åben form eller et stempel og en matrice til tyndt materiale; den svarer med, hvad der skal blandes (Støbeform & stans) |
 | `layerling_bar_between_points` | laver en stang mellem to punkter, en cylinder med en diameter og en længde, som den fortsætter forbi hvert punkt (Stang langs en måling) |
 | `layerling_make_cable_channel` | lægger en rund kanal til et kabel gennem et legeme fra en indgang til en udgang og finder selv vejen med bløde bøjninger (Kabelkanal) |
-| `layerling_loft_sketches` | forbinder to skitseformer i en overgang fra det ene omrids til det andet (Overgang mellem skitser) |
+| `layerling_loft_sketches` | forbinder 2 til 12 skitselegemer til en overgang, lige fra kontur til kontur eller jævnt gennem dem alle (Overgang mellem skitser) |
 | `layerling_separate_parts` | adskiller en form i dens løse dele, et skitselegeme i ét legeme pr. omrids |
 | `layerling_split_objects` | skærer solider eller huller over med et plan |
 | `layerling_list_edges` | lister objektets rigtige CAD-kanter |

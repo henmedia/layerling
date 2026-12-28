@@ -133,7 +133,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_make_mold` | naredi kalup ali matrico iz modela: dvodelni kalup za ulivanje (tudi štiridelni, ulit skozi šiv, z luknjo za stenj), okvir za vlivanje silikona, tanek silikonski kalup z lupino, kalup z jedrom za posodo, dve ohišji za ulivanje polovic kalupa, mavčni kalup iz delov za vlivanje livne mase z natisnjenimi škatlami za njihovo vlivanje, odprt kalup ali žig in matrico za pločevino; pove, kaj zmešati (Kalup in matrica) |
 | `layerling_bar_between_points` | naredi palico med dvema točkama, valj s premerom in dolžino, za katero sega čez vsako točko (Palica vzdolž meritve) |
 | `layerling_make_cable_channel` | spelje okrogel kanal za kabel skozi telo od vstopa do izstopa in sam najde pot z blagimi ovinki (Kabelski kanal) |
-| `layerling_loft_sketches` | poveže dve telesi iz skice v prehod od enega obrisa do drugega (Prehod med skicama) |
+| `layerling_loft_sketches` | združi od 2 do 12 teles iz skice v prehod, raven od obrisa do obrisa ali gladek skozi vse (Prehod med skicama) |
 | `layerling_separate_parts` | razstavi obliko z ločenimi deli, telo iz skice na eno telo za vsak obris |
 | `layerling_split_objects` | razdeli telesa ali luknje z ravnino na dva dela |
 | `layerling_list_edges` | našteje prave robove CAD objekta |

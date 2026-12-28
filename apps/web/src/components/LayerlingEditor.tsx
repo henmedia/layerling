@@ -496,7 +496,7 @@ import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGav
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
-import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
+import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
@@ -20653,8 +20653,8 @@ export function LayerlingEditor({
     if (!made.ok) setNotice(made.message, true);
   }, [activeRotationPivot, blendShapes, refuseLockedSelection, selectedShapes]);
 
-  /** Loft between two sketches: two sketch or SVG bodies become one body from the outline of one to the other, kept as a group. */
-  const loftSketches = useCallback(async (only?: readonly WorkplaneShape[]) => {
+  /** Loft between sketches: two sketch or SVG bodies or more become one body from the outline of each to the next, kept as a group. */
+  const loftSketches = useCallback(async (only?: readonly WorkplaneShape[], options: { smooth?: boolean } = {}) => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -20665,7 +20665,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.lofting"), true);
-    const result = await buildSketchLoftFromSelection(targets);
+    const result = await buildSketchLoftFromSelection(targets, options);
     if (historyViewStateRef.current) {
       return fail(t("status.historyViewBlocksEdits"));
     }
@@ -21167,7 +21167,7 @@ export function LayerlingEditor({
           ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: drawnBlendRadius(original), detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
-          ? await buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
+          ? await rebuildSketchLoft(original, original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
           : operation === "bundle"
           ? { group: madeToKeep(() => groupedShape(parts)) }
           : await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
@@ -21576,6 +21576,46 @@ export function LayerlingEditor({
     }
     return { ok: true, hull: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
+
+  /** A loft through three sketches or more built again with straight or smooth walls (Discussion #3164), as one step. */
+  const setLoftSmoothNow = useCallback(async (loftId: string, smooth: boolean): Promise<{ ok: true; loft: WorkplaneShape } | { ok: false; message: string }> => {
+    const fail = (message: string) => {
+      setNotice(message, true);
+      return { ok: false as const, message };
+    };
+    const loft = shapesRef.current.find((shape) => shape.id === loftId);
+    if (!loft || !offersSmoothLoft(loft)) return { ok: false, message: t("status.loftNeedsSketches") };
+    if (bodyLocked(loft)) return { ok: false, message: bodyLockRefusalMessage([loft]) };
+    if (Boolean(loft.sketchLoftSmooth) === smooth) return { ok: true, loft };
+    if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
+    setNotice(t("status.lofting"), true);
+    const result = await rebuildGroupFromParts({ ...loft, sketchLoftSmooth: smooth }, restoreGroupedChildren(loft.hidden ? { ...loft, hidden: false } : loft));
+    // Another design is open by now: nothing is said in it about this one.
+    if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { ok: false, message: t("status.loftChanged") };
+    if (historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      return fail(t("status.loftChanged"));
+    }
+    if (!result.group) return fail(result.failure);
+    const rebuilt = result.group;
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === loftId ? rebuilt : shape)), loftId, t("status.lofted"))) {
+      return { ok: false, message: commitRefusalRef.current ?? t("status.loftChanged") };
+    }
+    return { ok: true, loft: rebuilt };
+  }, [commitShapes, rebuildGroupFromParts]);
+  // One change after the other: of two quick clicks on the switch the second was refused as a changed scene.
+  const loftSmoothRunRef = useRef<Promise<unknown>>(Promise.resolve());
+  const setLoftSmooth = useCallback((loftId: string, smooth: boolean) => {
+    const projectId = projectInfoRef.current.projectId;
+    const historyJump = historyJumpRef.current;
+    const run = loftSmoothRunRef.current.then(() => (projectInfoRef.current.projectId === projectId && historyJumpRef.current === historyJump
+      ? setLoftSmoothNow(loftId, smooth)
+      : { ok: false as const, message: t("status.loftChanged") }));
+    loftSmoothRunRef.current = run.catch(() => undefined);
+    return run;
+  }, [setLoftSmoothNow]);
 
   /** A blend built again over another width, or more or less finely, as one step. */
   const setBlendNow = useCallback(async (blendId: string, options: BlendBuildOptions, chain?: { projectId: string | null; historyJump: number; fingerprint: string | null; stopped: boolean; last: Promise<unknown> }): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
@@ -28596,8 +28636,17 @@ export function LayerlingEditor({
       if (command.action === "loft_sketches") {
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
-        if (targets.length !== 2) throw new Error("Pass the ids of the two sketch bodies to loft between");
-        const result = await loftSketches(targets);
+        if (params.smooth !== undefined && typeof params.smooth !== "boolean") throw new Error("smooth must be true or false");
+        if (targets.length !== ids.size) throw new Error("One of the ids is no object of the open scene");
+        // One loft and smooth: that loft built again with straight or smooth walls (Discussion #3164).
+        if (targets.length === 1 && offersSmoothLoft(targets[0]) && typeof params.smooth === "boolean") {
+          const changed = await setLoftSmooth(targets[0].id, params.smooth);
+          if (!changed.ok) throw new Error(changed.message);
+          return { object: committedSummary(changed.loft) };
+        }
+        if (targets.length < 2 || targets.length > MAX_LOFT_SKETCHES) throw new Error(`Pass the ids of 2 to ${MAX_LOFT_SKETCHES} sketch bodies to loft between`);
+        if (params.smooth === true && targets.length === 2) throw new Error("A smooth loft needs three sketch bodies or more; between two the walls are straight");
+        const result = await loftSketches(targets, { smooth: params.smooth === true });
         if (!result.ok) throw new Error(result.message);
         const loft = currentShapes().find((shape) => shape.id === result.id);
         return { object: loft ? mcpShapeSummary(loft) : { id: result.id } };
@@ -35250,6 +35299,7 @@ export function LayerlingEditor({
           boxActions={boxActions}
           onCentreTextOnCircle={centreCurvedTextOnBody}
           onBlendChange={(id, options) => setBlend(id, options)}
+          onLoftSmoothChange={(id, smooth) => void setLoftSmooth(id, smooth)}
           onHullKeepHolesChange={(id, keepHoles) => void setHullKeepHoles(id, keepHoles)}
           onGroupHoleDiameters={(id, change) => void setGroupHoleDiameters(id, change)}
           canSeparateParts={canSeparateSelectedParts || selectedIsSingleBundle}

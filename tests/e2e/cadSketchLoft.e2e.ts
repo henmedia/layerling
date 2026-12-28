@@ -39,7 +39,7 @@ const at = (y: number, extra: Partial<SketchLoftPlace> = {}): SketchLoftPlace =>
 
 /** The loft of two sketches, the bottom one placed by `lower`, the top one by `upper`. */
 const loft = (cad: OcctKernel, bottom: SketchProfile, top: SketchProfile, lower: SketchLoftPlace, upper: SketchLoftPlace, stroke?: SketchStroke) =>
-  buildSketchLoftSolid(cad, { profile: bottom, place: lower, ...(stroke ? { stroke } : {}) }, { profile: top, place: upper, ...(stroke ? { stroke } : {}) });
+  buildSketchLoftSolid(cad, [{ profile: bottom, place: lower, ...(stroke ? { stroke } : {}) }, { profile: top, place: upper, ...(stroke ? { stroke } : {}) }]);
 
 describe("a loft between two sketches with the real OCCT kernel", () => {
   let kernel: OcctKernel;
@@ -172,7 +172,7 @@ describe("a loft between two sketches with the real OCCT kernel", () => {
     }
     const inside: SketchStroke = { width: 3, align: "inside", join: "miter", cap: "flat" };
     const middle: SketchStroke = { width: 3, align: "center", join: "miter", cap: "flat" };
-    const solid = buildSketchLoftSolid(kernel, { profile: frame, stroke: inside, place: at(0) }, { profile: circle(30.25), stroke: middle, place: at(137) });
+    const solid = buildSketchLoftSolid(kernel, [{ profile: frame, stroke: inside, place: at(0) }, { profile: circle(30.25), stroke: middle, place: at(137) }]);
     expect(kernel.isValid(solid)).toBe(true);
     // The wall is what lies between the outer loft and the inner one, which must not reach out of it.
     const outer = loft(kernel, frame, circle(31.75), at(0), at(137));

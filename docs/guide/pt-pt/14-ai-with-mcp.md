@@ -133,7 +133,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_make_mold` | faz um molde ou uma matriz a partir de um modelo mestre: um molde de duas partes para vazar (também em quatro partes, vazado pela junta, com furo para pavio), uma caixa de vazamento em silicone, um molde de pele em silicone com a sua concha, um molde de núcleo para um recipiente, duas caixas para vazar as metades de um molde, um molde de gesso em peças para enchimento com barbotina com caixas impressas para as vazar, um molde aberto, ou um cunho e matriz para chapa; responde com o que deves misturar (Mold & die) |
 | `layerling_bar_between_points` | cria uma barra entre dois pontos, um cilindro com um diâmetro e um comprimento que passa além de cada ponto (Barra ao longo de uma medição) |
 | `layerling_make_cable_channel` | abre um canal redondo para um cabo através de um corpo, de uma entrada até uma saída, encontrando o caminho por si próprio com curvas suaves (Cable channel) |
-| `layerling_loft_sketches` | une dois corpos de esboço numa transição de um contorno para o outro (Loft sketches) |
+| `layerling_loft_sketches` | une de 2 a 12 sólidos de esboço numa transição, reta de um contorno ao seguinte ou suave através de todos (Loft sketches) |
 | `layerling_separate_parts` | separa uma forma nas suas partes soltas, um corpo de esboço num corpo por contorno |
 | `layerling_split_objects` | corta sólidos ou furos em dois com um plano |
 | `layerling_list_edges` | lista as arestas CAD reais de um objeto |

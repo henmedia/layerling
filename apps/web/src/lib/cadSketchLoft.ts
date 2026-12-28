@@ -5,11 +5,13 @@ import { cadSketchRegions, orderedCadSketchPaths, type OrderedCadSketchPath } fr
 import { pathWire } from "@/lib/sketchCadWire";
 import type { SketchProfile, SketchStroke } from "@/types/layerling";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { matchedLoftOutlines, smoothLoftLoops, smoothLoftVolume, smoothLoftWall, straightCubic, type LoftCubic } from "@/lib/sketchLoftThrough";
 
 /**
  * A loft between two sketches: the outline of one sketch body at the bottom, the outline of another at the top,
  * and straight walls between them, as the kernel's loft makes them (ThruSections). A hole in both outlines - a
- * ring, say - is lofted the same way and cut out, so two frames give a hollow wall.
+ * ring, say - is lofted the same way and cut out, so two frames give a hollow wall. With more sketches the walls run
+ * straight from each to the next, or smoothly through all of them (sketchLoftThrough.ts).
  *
  * The sketches are drawn in their own coordinates; `SketchLoftPlace` puts each one where its body stands.
  */
@@ -19,7 +21,7 @@ export type SketchLoftPlace = {
   centerZ: number;
   x: number;
   z: number;
-  /** The height of the section: the bottom of the lower body, the top of the upper one. */
+  /** The height of the section: the bottom of the lowest body, the top of the highest one, the middle of one between. */
   y: number;
   /** The body's turn about the vertical, in degrees, and its mirroring. */
   rotation: number;
@@ -27,12 +29,12 @@ export type SketchLoftPlace = {
   mirrorZ?: boolean;
 };
 
-/** One end of the loft: a sketch, the line it is built as if it has one, and where its body stands. */
+/** One section of the loft: a sketch, the line it is built as if it has one, and where its body stands. */
 export type SketchLoftSection = { profile: SketchProfile; stroke?: SketchStroke; place: SketchLoftPlace };
 
-/** The worker's answer when the two sketches do not have one outline each. */
+/** The worker's answer when the sketches do not have one outline each. */
 export const SKETCH_LOFT_OUTLINES = "loft-outlines";
-/** The worker's answer when the two outlines have a different number of holes. */
+/** The worker's answer when the outlines have a different number of holes. */
 export const SKETCH_LOFT_HOLES = "loft-holes";
 /** The worker's answer when the kernel cannot loft the outlines into one solid. */
 export const SKETCH_LOFT_FAILED = "loft-failed";
@@ -116,18 +118,32 @@ function placed(cad: OcctKernel, loop: Loop, matrix: number[], own: OwnShape): L
   };
 }
 
-/** Each hole of the upper end goes with the hole of the lower one whose middle is nearest. */
+/**
+ * Each hole of the upper end goes with the hole of the lower one whose middle is nearest. Taken one after the other an
+ * early hole can take the partner of a later one and send that one across it: two partners are swapped while that makes
+ * the ways shorter, and the ways then no longer cross.
+ */
 function pairedHoles(lower: Loop[], upper: Loop[]) {
   const remaining = [...upper];
   const distance = (a: Loop, b: Loop) => Math.hypot(a.middle.x - b.middle.x, a.middle.z - b.middle.z);
-  return lower.map((hole) => {
+  const partners = lower.map((hole) => {
     let best = 0;
     remaining.forEach((entry, index) => {
       if (distance(entry, hole) < distance(remaining[best], hole)) best = index;
     });
     const [partner] = remaining.splice(best, 1);
-    return [hole, partner] as const;
+    return partner;
   });
+  for (let swapped = true; swapped;) {
+    swapped = false;
+    for (let a = 0; a < lower.length; a += 1) for (let b = a + 1; b < lower.length; b += 1) {
+      if (distance(lower[a], partners[b]) + distance(lower[b], partners[a]) < distance(lower[a], partners[a]) + distance(lower[b], partners[b]) - 1e-6) {
+        [partners[a], partners[b]] = [partners[b], partners[a]];
+        swapped = true;
+      }
+    }
+  }
+  return lower.map((hole, index) => [hole, partners[index]] as const);
 }
 
 type Corner = { x: number; z: number };
@@ -434,8 +450,8 @@ function pairedOneToOne(a: readonly number[], b: readonly number[]) {
   return a.every((angle, index) => nearest(b[nearest(angle, b)], a) === index);
 }
 
-function loftedSolid(cad: OcctKernel, lower: ShapeHandle, upper: ShapeHandle, own: OwnShape) {
-  const lofted = own(cad.loft([lower, upper], true, true));
+function loftedSolid(cad: OcctKernel, wires: ShapeHandle[], ruled: boolean, own: OwnShape) {
+  const lofted = own(cad.loft(wires, true, ruled));
   const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid").map(own);
   if (solids.length !== 1) throw new Error(SKETCH_LOFT_FAILED);
   // An outline running clockwise lofts inside out; turned the right way it is the same body.
@@ -447,6 +463,15 @@ function singleValidSolid(cad: OcctKernel, shape: ShapeHandle, own: OwnShape): S
   if (solids.length !== 1) return null;
   const solid = solids[0];
   return cad.isValid(solid) && cad.getVolume(solid) > 1e-9 ? solid : null;
+}
+
+/** The parts of a straight loft standing on each other as one body: each two share the outline between them, whole. */
+function fusedParts(cad: OcctKernel, parts: ShapeHandle[], own: OwnShape): ShapeHandle {
+  if (parts.length === 1) return parts[0];
+  const solid = singleValidSolid(cad, own(cad.fuseAll(parts)), own);
+  const expected = parts.reduce((sum, part) => sum + cad.getVolume(part), 0);
+  if (!solid || Math.abs(cad.getVolume(solid) - expected) > 1e-3 * expected) throw new Error(SKETCH_LOFT_FAILED);
+  return solid;
 }
 
 function cutHoleLoft(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, own: OwnShape): ShapeHandle {
@@ -461,27 +486,159 @@ function cutHoleLoft(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, own:
   return own(fuzzyCut(cad, body, hole));
 }
 
-/** The loft from the outline of the bottom sketch to the outline of the top one, each placed where its body stands. */
-export function buildSketchLoftSolid(cad: OcctKernel, bottom: SketchLoftSection, top: SketchLoftSection): ShapeHandle {
-  return withSolidHandles(cad, (own) => {
-    const lowerMatrix = sketchLoftMatrix(bottom.place);
-    const upperMatrix = sketchLoftMatrix(top.place);
-    const lowerLoops = sectionLoops(cad, bottom.profile, bottom.stroke, own);
-    const upperLoops = sectionLoops(cad, top.profile, top.stroke, own);
-    if (lowerLoops.holes.length !== upperLoops.holes.length) throw new Error(SKETCH_LOFT_HOLES);
-    const lower = { outer: placed(cad, lowerLoops.outer, lowerMatrix, own), holes: lowerLoops.holes.map((hole) => placed(cad, hole, lowerMatrix, own)) };
-    const upper = { outer: placed(cad, upperLoops.outer, upperMatrix, own), holes: upperLoops.holes.map((hole) => placed(cad, hole, upperMatrix, own)) };
-    // Outlines with a different number of corners get partners for each other's corners first.
-    const wiresOf = (a: Loop, b: Loop): [ShapeHandle, ShapeHandle] => {
-      // Built where the bodies stand, so these need no placing.
-      const matched = matchedWires(cad, a.path, lowerMatrix, b.path, upperMatrix);
-      if (matched) return [own(matched[0]), own(matched[1])];
-      return matchedByDirection(cad, a.wire, b.wire, own);
-    };
-    let result = loftedSolid(cad, ...wiresOf(lower.outer, upper.outer), own);
-    for (const [hole, partner] of pairedHoles(lower.holes, upper.holes)) {
-      result = cutHoleLoft(cad, result, loftedSolid(cad, ...wiresOf(hole, partner), own), own);
+/** An edge as cubics running from its first parameter to its last: exact for a line, else close to it to a millionth. */
+function edgeCubics(cad: OcctKernel, edge: ShapeHandle): LoftCubic[] {
+  const { first, last } = cad.curveParameters(edge);
+  const at = (parameter: number) => {
+    const { x, z } = cad.curvePointAtParam(edge, parameter);
+    return { x, z };
+  };
+  if (cad.curveType(edge) === "line") return [straightCubic(at(first), at(last))];
+  const step = (last - first) / EDGE_CUBICS;
+  const small = step * 1e-3;
+  /** How fast the curve runs, taken over a small step to both sides, or to the one inside the edge at its ends. */
+  const speed = (parameter: number) => {
+    const point = at(parameter);
+    if (parameter - small < first || parameter + small > last) {
+      const side = parameter - small < first ? small : -small;
+      const [near, far] = [at(parameter + side), at(parameter + 2 * side)];
+      return { x: (4 * near.x - 3 * point.x - far.x) / (2 * side), z: (4 * near.z - 3 * point.z - far.z) / (2 * side) };
     }
+    const [before, after] = [at(parameter - small), at(parameter + small)];
+    return { x: (after.x - before.x) / (2 * small), z: (after.z - before.z) / (2 * small) };
+  };
+  const stops = Array.from({ length: EDGE_CUBICS + 1 }, (_, index) => {
+    const parameter = index === EDGE_CUBICS ? last : first + step * index;
+    return { point: at(parameter), speed: speed(parameter) };
+  });
+  return stops.slice(1).map((to, index): LoftCubic => {
+    const from = stops[index];
+    return [
+      from.point,
+      { x: from.point.x + (from.speed.x * step) / 3, z: from.point.z + (from.speed.z * step) / 3 },
+      { x: to.point.x - (to.speed.x * step) / 3, z: to.point.z - (to.speed.z * step) / 3 },
+      to.point,
+    ];
+  });
+}
+
+/** Pieces an edge that is neither a line nor drawn as a cubic is taken in: a quarter circle in four is right to a ten-millionth of its radius. */
+const EDGE_CUBICS = 4;
+
+/** A closed wire standing in the world as cubics, end to start. */
+function wireCubics(cad: OcctKernel, wire: ShapeHandle, own: OwnShape): LoftCubic[] {
+  const left = cad.getSubShapes(wire, "edge").map(own).map((edge) => edgeCubics(cad, edge));
+  const gap = (a: Corner, b: Corner) => Math.hypot(a.x - b.x, a.z - b.z);
+  const chain = left.shift() ?? [];
+  while (left.length) {
+    const tip = chain[chain.length - 1][3];
+    let best = 0;
+    let turned = false;
+    let nearest = Number.POSITIVE_INFINITY;
+    left.forEach((cubics, index) => {
+      const [start, end] = [gap(cubics[0][0], tip), gap(cubics[cubics.length - 1][3], tip)];
+      if (Math.min(start, end) >= nearest) return;
+      nearest = Math.min(start, end);
+      best = index;
+      turned = end < start;
+    });
+    if (nearest > 1e-3) throw new Error(SKETCH_LOFT_FAILED);
+    const [next] = left.splice(best, 1);
+    chain.push(...(turned ? next.map(([a, b, c, d]): LoftCubic => [d, c, b, a]).reverse() : next));
+  }
+  return chain;
+}
+
+/** A loop of a section as cubics where its body stands: the curves it was drawn with, or the sides of its line read from the kernel. */
+function loopCubics(cad: OcctKernel, loop: Loop, matrix: readonly number[], own: OwnShape): LoftCubic[] {
+  if (!loop.path) return wireCubics(cad, loop.wire, own);
+  const put = (point: Corner) => ({ x: matrix[0] * point.x + matrix[2] * point.z + matrix[3], z: matrix[8] * point.x + matrix[10] * point.z + matrix[11] });
+  return loop.path.steps.map(({ segment, from, to }): LoftCubic => {
+    const forward = segment.startId === from.id;
+    const first = forward ? from.handleOut : from.handleIn;
+    const second = forward ? to.handleIn : to.handleOut;
+    // As pathWire builds it.
+    return (segment.kind ?? "line") !== "line" && first && second ? [put(from), put(first), put(second), put(to)] : straightCubic(put(from), put(to));
+  });
+}
+
+const withHeight = (point: Corner, y: number) => ({ x: point.x, y, z: point.z });
+
+/** How far a smooth body's volume may lie from what its outlines hold on their way up. */
+const SMOOTH_VOLUME_SHARE = 1e-3;
+
+/**
+ * One smooth body through closed outlines standing at `heights`. Its walls are given to the kernel by their poles and
+ * sewn with the two flat ends: the kernel's own loft through many sections swings out between uneven heights, and lets
+ * the start of a round section slide along it.
+ */
+function smoothSolid(cad: OcctKernel, outlines: LoftCubic[][], heights: number[], own: OwnShape): ShapeHandle {
+  const matched = matchedLoftOutlines(outlines);
+  const last = heights.length - 1;
+  const flatEnd = (section: number) => own(cad.makeFace(own(cad.makeWire(matched[section].map((cubic) => own(cad.makeBezierEdge(cubic.map((point) => withHeight(point, heights[section])))))))));
+  const wall = (poles: Array<Array<{ x: number; y: number; z: number }>>, knotsV: number[]) => own(cad.nurbsSurface({
+    poles,
+    knotsU: [0, 1],
+    multiplicitiesU: [4, 4],
+    knotsV,
+    multiplicitiesV: knotsV.map((_knot, index) => (index === 0 || index === knotsV.length - 1 ? 4 : 2)),
+    degreeU: 3,
+    degreeV: 3,
+  }));
+  const wallPoles = matched[0].map((_, piece) => smoothLoftWall(matched, piece, heights));
+  const expected = smoothLoftVolume(smoothLoftLoops(matched, heights), heights);
+  // One wall from the lowest sketch to the highest first. With one gap a thousand times narrower than the next the kernel
+  // measures such a wall wrongly, though it is the right one: then a wall from each sketch to the next, the same surface in pieces.
+  for (const walls of [
+    () => wallPoles.map((poles) => wall(poles, heights)),
+    // The points on a sketch between are no poles of the one wall (it has two about each), a piece begins and ends on them.
+    () => wallPoles.flatMap((poles, piece) => heights.slice(1).map((_height, index) => wall(poles.map((row, point) => [
+      withHeight(matched[index][piece][point], heights[index]),
+      row[2 * index + 1],
+      row[2 * index + 2],
+      withHeight(matched[index + 1][piece][point], heights[index + 1]),
+    ]), [0, 1]))),
+  ]) {
+    const sewn = own(cad.sew([flatEnd(0), flatEnd(last), ...walls()], 1e-4));
+    const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
+    if (shells.length !== 1) continue;
+    // Sewn, the shell may face inwards; made a solid the other way, it faces out.
+    for (const shell of [shells[0], own(cad.reverseShape(shells[0]))]) {
+      const solid = singleValidSolid(cad, own(cad.makeSolid(shell)), own);
+      if (solid && Math.abs(cad.getVolume(solid) - expected) <= SMOOTH_VOLUME_SHARE * expected) return solid;
+    }
+  }
+  throw new Error(SKETCH_LOFT_FAILED);
+}
+
+/**
+ * The loft through the sketches, lowest first, each placed where its body stands: straight from each to the next, or
+ * with `smooth` in one curve through all of them. Two are always joined by straight walls.
+ */
+export function buildSketchLoftSolid(cad: OcctKernel, sections: readonly SketchLoftSection[], smooth = false): ShapeHandle {
+  return withSolidHandles(cad, (own) => {
+    const matrices = sections.map(({ place }) => sketchLoftMatrix(place));
+    const loops = sections.map(({ profile, stroke }, index) => {
+      const { outer, holes } = sectionLoops(cad, profile, stroke, own);
+      return { outer: placed(cad, outer, matrices[index], own), holes: holes.map((hole) => placed(cad, hole, matrices[index], own)) };
+    });
+    if (loops.some(({ holes }) => holes.length !== loops[0].holes.length)) throw new Error(SKETCH_LOFT_HOLES);
+    // The outline all the way up, and each hole of the lowest sketch with its partners above it.
+    const tracks: Loop[][] = [loops.map(({ outer }) => outer), ...loops[0].holes.map((hole) => [hole])];
+    for (let index = 1; index < loops.length; index += 1) {
+      pairedHoles(tracks.slice(1).map((track) => track[index - 1]), loops[index].holes).forEach(([, partner], hole) => tracks[hole + 1].push(partner));
+    }
+    const straight = (track: Loop[]) => fusedParts(cad, track.slice(1).map((upper, index) => {
+      const lower = track[index];
+      // Outlines with a different number of corners get partners for each other's corners first; built where the
+      // bodies stand, those need no placing.
+      const matched = matchedWires(cad, lower.path, matrices[index], upper.path, matrices[index + 1]);
+      return loftedSolid(cad, matched ? matched.map(own) : matchedByDirection(cad, lower.wire, upper.wire, own), true, own);
+    }), own);
+    const solidOf = (track: Loop[]) => (smooth && track.length > 2 ? smoothSolid(cad, track.map((loop, index) => loopCubics(cad, loop, matrices[index], own)), sections.map(({ place }) => place.y), own) : straight(track));
+    const [outer, ...holes] = tracks;
+    let result = solidOf(outer);
+    for (const hole of holes) result = cutHoleLoft(cad, result, solidOf(hole), own);
     const solid = singleValidSolid(cad, result, own);
     if (!solid) throw new Error(SKETCH_LOFT_FAILED);
     return solid;

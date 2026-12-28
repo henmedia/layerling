@@ -1948,13 +1948,14 @@ export const tools = [
   },
   {
     name: "layerling_loft_sketches",
-    description: "Loft between two sketch bodies, like the editor's Loft sketches button: two extruded sketch or SVG bodies, each with one outline (a ring with holes in both is fine, as long as both have as many), become one exact body whose bottom is the outline of the lower body at its bottom and whose top is the outline of the upper body at its top, with straight walls between them - for a funnel, a transition piece or a tapered frame. Each outline is taken where its body stands, turned about the vertical and stretched as the body is; bodies tipped over are refused. The two bodies stay inside the result as a group with groupOperation loft: layerling_open_group opens them, and closing the group builds the loft again. Returns the new object.",
+    description: "Loft between sketch bodies, like the editor's Loft sketches button: 2 to 12 extruded sketch or SVG bodies standing one above the other, each with one outline (a ring with holes is fine, as long as all have as many), become one exact body running from the outline of each to the next. The lowest gives its outline at its bottom, the highest at its top, those between at half their height - for a funnel, a transition piece, a tapered frame, or through the ribs of a ship's hull or a fuselage (stack the ribs flat, then turn the finished body). The walls are straight from each to the next; with three bodies or more `smooth: true` leads them in one curve through all outlines. Each outline is taken where its body stands, turned about the vertical and stretched as the body is; bodies tipped over are refused. The bodies stay inside the result as a group with groupOperation loft: layerling_open_group opens them, and closing the group builds the loft again. One existing loft of three or more with `smooth` given is built again that way. Returns the object.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["ids"],
       properties: {
         ...editorTargetSchema.properties,
-        ids: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 2, description: "The two sketch bodies." },
+        ids: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 12, description: "The sketch bodies, in any order; or one loft of three or more, to switch `smooth`." },
+        smooth: { type: "boolean", description: "Three bodies or more: walls in one smooth curve through all outlines. Default false: straight from each to the next." },
       },
     },
   },

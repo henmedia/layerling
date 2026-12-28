@@ -133,7 +133,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_make_mold` | face o matriță sau o ștanță dintr-un model: o matriță în două părți pentru turnare (și în patru părți, turnată prin linia de îmbinare, cu o gaură pentru fitil), o cutie de turnare pentru silicon, o matriță-piele din silicon cu carcasa ei, o matriță cu miez pentru un vas, două carcase în care se toarnă jumătățile unei matrițe, o matriță de ipsos din bucăți pentru turnarea barbotinei cu cutii tipărite în care se toarnă, o matriță deschisă sau o ștanță și o matriță pentru tablă; răspunde cu ce trebuie amestecat (Matriță și ștanță) |
 | `layerling_bar_between_points` | creează o bară între două puncte, un cilindru cu un diametru și o lungime cu care trece dincolo de fiecare punct (Bară de-a lungul unei măsurători) |
 | `layerling_make_cable_channel` | trece un canal rotund pentru un cablu prin corp, de la o intrare la o ieșire, găsindu-și singur drumul cu curbe line (Cable channel) |
-| `layerling_loft_sketches` | unește două corpuri din schiță într-o tranziție de la un contur la celălalt (Loft sketches) |
+| `layerling_loft_sketches` | unește între 2 și 12 corpuri de schiță într-o tranziție, dreaptă de la un contur la altul sau netedă prin toate (Loft sketches) |
 | `layerling_separate_parts` | desparte o formă în părțile ei libere, un corp din schiță într-un corp pentru fiecare contur |
 | `layerling_split_objects` | taie în două corpuri sau găuri cu un plan |
 | `layerling_list_edges` | listează muchiile CAD reale ale unui obiect |

@@ -70,6 +70,8 @@ export type LayerlingMcpShapeSummary = {
   groupResize?: GroupResizeMode;
   /** A hull: whether the holes and hollows of its parts stay open (Discussion #1440). */
   keepHoles?: boolean;
+  /** A loft through three sketches or more: whether its walls run smoothly through them (Discussion #3164). */
+  smooth?: boolean;
   /** A blend: over how many mm its parts flow into each other, and how finely (Discussion #2166). */
   blendRadius?: number;
   blendDetail?: BlendDetail;

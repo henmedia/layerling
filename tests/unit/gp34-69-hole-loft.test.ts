@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { cloneAsGroupChild, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { sketchLoftPair } from "@/lib/sketchLoft";
+import { sketchLoftParts } from "@/lib/sketchLoft";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -21,9 +21,9 @@ describe("a loft that is a hole, opened with Edit group (gp34-69)", () => {
     } as WorkplaneShape), true);
     const opened = restoreGroupedChildren(loft);
     expect(opened.map((part) => part.hole)).toEqual([true, true]);
-    expect(sketchLoftPair(opened).ok).toBe(false);
-    expect(sketchLoftPair(opened.map((part) => withHoleMode(part, false))).ok).toBe(true);
+    expect(sketchLoftParts(opened).ok).toBe(false);
+    expect(sketchLoftParts(opened.map((part) => withHoleMode(part, false))).ok).toBe(true);
     const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    expect(editor).toContain("buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)");
+    expect(editor).toContain("rebuildSketchLoft(original, original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)");
   });
 });

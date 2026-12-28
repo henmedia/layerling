@@ -133,7 +133,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_make_mold` | vytvoří ze vzoru formu nebo raznici: dvoudílnou formu k odlévání (také ve čtyřech částech, litou spárou, s otvorem pro knot), rámeček na silikon, tenkou silikonovou formu se skořepinou, formu s jádrem pro nádobu, dvě vaničky pro lití polovin formy, sádrovou licí formu z dílů s tištěnými krabicemi k jejich lití, otevřenou formu nebo razník s matricí pro tenký materiál; odpoví, kolik materiálu namíchat (Formy a raznice) |
 | `layerling_bar_between_points` | vytvoří tyč mezi dvěma body, válec s průměrem a délkou, o kterou přesahuje za každý bod (Tyč podél měření) |
 | `layerling_make_cable_channel` | vede kulatý kanál pro kabel tělesem od vstupu k výstupu a sám najde cestu s plynulými ohyby (Kabelový kanál) |
-| `layerling_loft_sketches` | spojí dvě tělesa z náčrtu plynulým přechodem od jednoho obrysu ke druhému (Přechod mezi náčrty) |
+| `layerling_loft_sketches` | spojí 2 až 12 těles z náčrtu do přechodu, rovně od obrysu k obrysu nebo hladce skrz všechny (Přechod mezi náčrty) |
 | `layerling_separate_parts` | rozdělí tvar na jeho nespojené části, těleso z náčrtu na jedno těleso za každý obrys |
 | `layerling_split_objects` | rozdělí tělesa nebo výřezy rovinou na dvě části |
 | `layerling_list_edges` | vypíše skutečné CAD hrany objektu |

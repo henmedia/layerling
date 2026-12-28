@@ -1037,6 +1037,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   }
   // Only a hull keeps its parts' holes, and only when told to: false is the same as left out.
   if (next.hullKeepHoles !== true || next.groupOperation !== "hull") delete next.hullKeepHoles;
+  if (next.sketchLoftSmooth !== true || next.groupOperation !== "loft") delete next.sketchLoftSmooth;
   if (next.groupOperation !== "blend") {
     delete next.blendRadius;
     delete next.blendDetail;
@@ -1858,6 +1859,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     Boolean(a.multicolorFromPaint) === Boolean(b.multicolorFromPaint) &&
     a.groupResize === b.groupResize &&
     Boolean(a.hullKeepHoles) === Boolean(b.hullKeepHoles) &&
+    Boolean(a.sketchLoftSmooth) === Boolean(b.sketchLoftSmooth) &&
     a.blendRadius === b.blendRadius &&
     a.blendDetail === b.blendDetail &&
     // A rib's body, a stencil bridge and a breakaway base are marked for the print check (#1633): a change there is a change.

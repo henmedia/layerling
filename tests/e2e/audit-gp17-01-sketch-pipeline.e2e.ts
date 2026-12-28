@@ -75,7 +75,7 @@ class InProcessSketchCadWorker {
           };
         } else {
           let result: ShapeHandle;
-          if (request.loft) result = buildSketchLoftSolid(kernel, request.loft.bottom, request.loft.top);
+          if (request.loft) result = buildSketchLoftSolid(kernel, request.loft.sections, request.loft.smooth);
           else if (request.revolve) result = buildRevolvedSketchSolid(kernel, request.profile, request.revolve.startAngle, request.revolve.sweepAngle);
           else if (request.sweep) result = buildSweptSketchSolid(kernel, request.profile);
           else if (request.stroke) {
@@ -299,10 +299,10 @@ describe("Audit gp17-01: Seeded sketch pipeline (2D edits -> 3D CAD -> STEP -> r
     const to = makePolygon(rng, genId, 5, 0, 0, 12, 16);
     const ti = makePolygon(rng, genId, 4, 0, 0, 4, 5);
     const top: SketchProfile = { points: [...to.points, ...ti.points], segments: [...to.segments, ...ti.segments] };
-    const loftShape = await cadShapeFromSketchLoft(
+    const loftShape = await cadShapeFromSketchLoft([
       { profile: bot, filled: bot, place: { centerX: 0, centerZ: 0, x: 0, z: 0, y: 0, rotation: 0 } },
       { profile: top, filled: top, place: { centerX: 0, centerZ: 0, x: 4, z: -3, y: 18, rotation: 25 } },
-    );
+    ]);
     assertShapeLaws(loftShape, true);
 
     // 2. Sweep with hole along closed path + re-edit

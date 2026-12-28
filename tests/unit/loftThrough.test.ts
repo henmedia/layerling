@@ -11,11 +11,11 @@ import {
   loftProfileLoops,
   loftStoredMeasures,
   loftThroughStations,
-  monotoneCubic,
   normalizeLoftMeasures,
   normalizeLoftMiddles,
   normalizeLoftThrough,
 } from "@/lib/loftGeometry";
+import { monotoneCubic } from "@/lib/monotoneCubic";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
