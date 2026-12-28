@@ -373,7 +373,7 @@ import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
 import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, snapGridStep, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
-import { pipeClampPlan } from "@/lib/pipeClamp";
+import { pipeClampPlan, validatePipeClampMcpParams } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
 import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/turningKnob";
@@ -25031,6 +25031,7 @@ export function LayerlingEditor({
           throw new Error("shapedBottomMode must be own, follow or mirror");
         }
         if (kind === "turningKnob") validateTurningKnobMcpParams(params);
+        if (kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (kind === "sketch") {
           const sourceProjectId = projectInfoRef.current.projectId;
           // A stroke builds the outline as a frame, as the editor's Stroke does (#154).
@@ -25523,6 +25524,7 @@ export function LayerlingEditor({
         if ((params.portClearance !== undefined || params.portProfile !== undefined) && portOfScrewHoleGroup(target)) {
           throw new Error("This port opening is grouped with its screw holes: ungroup it first (ungroup_objects), then change portClearance or portProfile on the opening.");
         }
+        if (target.kind === "pipeClamp") validatePipeClampMcpParams(params);
         const settings = mcpShapeCustomization(target.kind, shapeParams);
         (Object.keys(settings) as (keyof ShapeCustomization)[]).forEach((key) => {
           const value = settings[key];

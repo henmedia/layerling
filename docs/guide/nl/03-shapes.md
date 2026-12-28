@@ -491,6 +491,7 @@ Voorbeeld (spoor N): 12 × 8 mm met een rand van 0,8 mm, leuningen aan alle vier
 - {{ui:pipeClamp.spacer}} (alleen met {{ui:pipeClamp.strap}}) voegt een losse plaat toe die tussen beugel en muur komt, zodat de buis van de muur af staat volgens {{ui:pipeClamp.spacerThickness}}. De plaat heeft dezelfde omtrek en dezelfde schroefgaten als de beugel en ligt er printklaar naast. Kies schroeven die zoveel langer zijn.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} en {{ui:pipeClamp.wall}} bepalen de ring; {{ui:pipeClamp.widthAlongPipe}} is de hoogte.
 - {{ui:pipeClamp.gap}} is de spleet die de schroef sluit, en {{ui:pipeClamp.screwSize}} kiest het gat, de verzinking en de moeruitsparing van M3 tot M8.
+- {{ui:pipeClamp.earLength}} verlengt de lippen buiten de ring zodat er ruimte is voor sluitringen (niet bij {{ui:pipeClamp.pClip}}). Het gat blijft in het midden en de lip wordt nooit korter dan de schroef en uitsparingen nodig hebben.
 - {{ui:pipeClamp.sinkHead}} en {{ui:pipeClamp.nutPocket}} kun je apart uitzetten voor een gewoon gat.
 - {{ui:pipeClamp.diameter2}} boven 0 zet een tweede ring met eigen diameter naast de eerste, voor twee buizen naast elkaar: in één stuk heeft elke ring aan zijn eigen uiteinde een eigen gleuf en schroef, als twee helften loopt één gleuf door beide ringen en zit er aan elk uiteinde een schroef. {{ui:pipeClamp.screwRows}} zet bij een brede beugel meerdere schroeven naast elkaar; de breedte groeit mee.
 

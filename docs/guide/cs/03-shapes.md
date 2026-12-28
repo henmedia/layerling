@@ -491,6 +491,7 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 - {{ui:pipeClamp.spacer}} (jen u volby {{ui:pipeClamp.strap}}) přidá samostatnou desku, která přijde mezi objímku a zeď, takže trubka je od zdi odsazená o hodnotu {{ui:pipeClamp.spacerThickness}}. Má stejný obrys a stejné otvory pro šrouby jako objímka a leží vedle ní připravená k tisku. Zvolte o to delší šrouby.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} a {{ui:pipeClamp.wall}} určují prstenec; {{ui:pipeClamp.widthAlongPipe}} je výška rámečku.
 - {{ui:pipeClamp.gap}} je mezera, kterou šroub stahuje, a {{ui:pipeClamp.screwSize}} volí rozměry otvoru, zapuštění hlavy a kapsy na matici od M3 do M8.
+- {{ui:pipeClamp.earLength}} prodlužuje uši od kroužku pro místo na podložky (neplatí pro {{ui:pipeClamp.pClip}}). Otvor zůstává uprostřed a ucho není nikdy kratší, než šroub a kapsy potřebují.
 - {{ui:pipeClamp.sinkHead}} a {{ui:pipeClamp.nutPocket}} lze vypnout a nechat na dané straně hladký průchozí otvor.
 - {{ui:pipeClamp.diameter2}} nad 0 přidá vedle první druhý kruh s vlastním průměrem pro dvě trubky vedle sebe: v jednom kuse má každý kruh na svém konci vlastní štěrbinu a šroub, ve dvou polovinách vede jedna štěrbina oběma kruhy a šroub je na každém konci. {{ui:pipeClamp.screwRows}} dá u široké objímky vedle sebe několik šroubů; šířka se tomu přizpůsobí.
 

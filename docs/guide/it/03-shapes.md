@@ -491,6 +491,7 @@ Esempio (scala N): 12 × 8 mm con un telaio di 0,8 mm, parapetti su tutti e quat
 - {{ui:pipeClamp.spacer}} (solo con {{ui:pipeClamp.strap}}) aggiunge una piastra separata da mettere tra collare e parete, così il tubo resta staccato dalla parete in base a {{ui:pipeClamp.spacerThickness}}. Ha lo stesso contorno e gli stessi fori per le viti del collare e sta accanto a esso, pronta da stampare. Scegli viti più lunghe di altrettanto.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} e {{ui:pipeClamp.wall}} definiscono l'anello; {{ui:pipeClamp.widthAlongPipe}} è l'altezza del riquadro.
 - {{ui:pipeClamp.gap}} è la fessura chiusa dalla vite e {{ui:pipeClamp.screwSize}} imposta foro, incasso e sede del dado da M3 a M8.
+- {{ui:pipeClamp.earLength}} allunga le alette oltre l'anello per fare spazio alle rondelle (non per {{ui:pipeClamp.pClip}}). Il foro resta al centro e l'aletta non è mai più corta di quanto richiedono la vite e le sedi.
 - {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} si possono disattivare singolarmente per ottenere un foro semplice su quel lato.
 - {{ui:pipeClamp.diameter2}} sopra 0 aggiunge un secondo anello accanto al primo, con il suo diametro, per due tubi affiancati: in un pezzo ogni anello ha la propria fessura e la propria vite alla sua estremità, in due metà una fessura attraversa entrambi gli anelli e c'è una vite a ogni estremità. {{ui:pipeClamp.screwRows}} mette più viti affiancate su una fascetta larga; la larghezza cresce per ospitarle.
 

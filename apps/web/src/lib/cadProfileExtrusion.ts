@@ -3026,6 +3026,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
         pipeClampPlay: shape.pipeClampPlay,
         pipeClampWall: shape.pipeClampWall,
         pipeClampGap: shape.pipeClampGap,
+        pipeClampEarLength: shape.pipeClampEarLength,
         pipeClampScrewSize: shape.pipeClampScrewSize,
         pipeClampSinkHead: shape.pipeClampSinkHead,
         pipeClampNutPocket: shape.pipeClampNutPocket,

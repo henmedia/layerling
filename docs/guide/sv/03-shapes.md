@@ -491,6 +491,7 @@ Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kante
 - {{ui:pipeClamp.spacer}} (bara med {{ui:pipeClamp.strap}}) lägger till en separat platta som sitter mellan klammer och vägg, så att röret står ut från väggen med {{ui:pipeClamp.spacerThickness}}. Den har samma kontur och samma skruvhål som klammern och ligger bredvid, klar att skriva ut. Välj skruvar som är så mycket längre.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} och {{ui:pipeClamp.wall}} bestämmer ringen; {{ui:pipeClamp.widthAlongPipe}} är höjden.
 - {{ui:pipeClamp.gap}} är spalten som skruven drar ihop, och {{ui:pipeClamp.screwSize}} väljer hål, försänkning och mutterficka från M3 till M8.
+- {{ui:pipeClamp.earLength}} förlänger öronen utanför ringen så att brickor får plats (gäller inte {{ui:pipeClamp.pClip}}). Hålet stannar i mitten och örat blir aldrig kortare än skruven och fickorna kräver.
 - {{ui:pipeClamp.sinkHead}} och {{ui:pipeClamp.nutPocket}} kan stängas av var för sig för ett vanligt hål på den sidan.
 - {{ui:pipeClamp.diameter2}} över 0 sätter en andra ring med egen diameter bredvid den första, för två rör sida vid sida: i ett stycke har varje ring sin egen springa och skruv i änden, som två halvor går en springa genom båda ringarna och en skruv sitter i varje ände. {{ui:pipeClamp.screwRows}} sätter flera skruvar sida vid sida på en bred klammer; bredden växer med.
 

@@ -139,8 +139,9 @@ function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<
 
 /**
  * A pipe clamp (Discussion #2523) is its pipe, wall and screws, and its box always theirs: the pipe and the wall grow
- * with it, and so do the flexible slots (Discussion #2725) and the stand-off plate (Discussion #2730); the play, the gap and the screws, which are bought, stay, and
- * the box is what they make.
+ * with it, and so do the flexible slots (Discussion #2725) and the stand-off plate (Discussion #2730); the play, the
+ * gap, the screws and any set ear length (Discussion #3176, sized for bought screws and washers; automatic stays
+ * automatic) stay, and the box is what they make.
  */
 function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: number): Partial<WorkplaneShape> {
   const parts = normalizePipeClampParts(shape.pipeClampParts);

@@ -491,6 +491,7 @@ Przykład (skala N): 12 × 8 mm z ramą 0,8 mm, balustradą na wszystkich cztere
 - {{ui:pipeClamp.spacer}} (tylko przy opcji {{ui:pipeClamp.strap}}) dodaje osobną płytkę, która trafia między obejmę a ścianę, dzięki czemu rura jest odsunięta od ściany o wartość {{ui:pipeClamp.spacerThickness}}. Ma ten sam obrys i te same otwory na śruby co obejma i leży obok niej, gotowa do druku. Wybierz odpowiednio dłuższe śruby.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} i {{ui:pipeClamp.wall}} określają pierścień; {{ui:pipeClamp.widthAlongPipe}} to wysokość bryły.
 - {{ui:pipeClamp.gap}} to szczelina ściskana śrubą, a {{ui:pipeClamp.screwSize}} dobiera otwór, pogłębienie i gniazdo nakrętki od M3 do M8.
+- {{ui:pipeClamp.earLength}} wydłuża uszy poza pierścień, dając miejsce na podkładki (nie dotyczy {{ui:pipeClamp.pClip}}). Otwór pozostaje pośrodku, a ucho nigdy nie jest krótsze, niż wymagają śruba i gniazda.
 - {{ui:pipeClamp.sinkHead}} i {{ui:pipeClamp.nutPocket}} można osobno wyłączyć.
 - {{ui:pipeClamp.diameter2}} powyżej 0 dodaje obok pierwszego drugi pierścień o własnej średnicy, na dwie rury obok siebie: w jednym kawałku każdy pierścień ma na swoim końcu własną szczelinę i śrubę, w dwóch połówkach jedna szczelina biegnie przez oba pierścienie, a na każdym końcu jest śruba. {{ui:pipeClamp.screwRows}} ustawia w szerokiej obejmie kilka śrub obok siebie; szerokość rośnie, by je pomieścić.
 

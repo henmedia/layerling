@@ -491,6 +491,7 @@ Example (N scale): 12 × 8 mm with a 0.8 mm frame, railings on all four edges an
 - {{ui:pipeClamp.spacer}} (with {{ui:pipeClamp.strap}} only) adds a separate plate that goes between strap and wall, so the pipe stands off the wall by {{ui:pipeClamp.spacerThickness}}. It has the strap's outline and the same screw holes, and lies beside the strap ready to print. Choose screws that much longer.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} and {{ui:pipeClamp.wall}} set the ring; {{ui:pipeClamp.widthAlongPipe}} is the box height.
 - {{ui:pipeClamp.gap}} is the slit the screw closes, and {{ui:pipeClamp.screwSize}} picks the clearance hole, head counterbore and hex nut pocket from M3 to M8.
+- {{ui:pipeClamp.earLength}} extends the ears past the ring for washers (not for {{ui:pipeClamp.pClip}}). The hole stays in the middle, and the ear is never shorter than the screw and pockets need.
 - {{ui:pipeClamp.sinkHead}} and {{ui:pipeClamp.nutPocket}} can each be turned off for a plain hole on that side.
 - {{ui:pipeClamp.diameter2}} above 0 adds a second ring beside the first, with its own diameter, for two pipes side by side: in one piece each ring has its own gap and screw at its end, as two halves one gap runs through both rings and a screw sits at each end. {{ui:pipeClamp.screwRows}} puts several screws side by side on a wide clamp; the width grows to hold them.
 

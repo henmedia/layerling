@@ -639,6 +639,7 @@ export const shapeSettingSchema = {
   pipeClampPlay: { type: "number", description: "Pipe clamp only: extra play on the pipe diameter in mm, 0 to 3 (default 0.4). The inner bore diameter is pipeClampDiameter + pipeClampPlay." },
   pipeClampWall: { type: "number", description: "Pipe clamp only: ring wall thickness in mm, 1.2 to 20 (default 4)." },
   pipeClampGap: { type: "number", description: "Pipe clamp only: clamping gap between the ears in mm, 0.5 to 20 (default 3)." },
+  pipeClampEarLength: { type: "number", minimum: 0, maximum: 100, description: "Pipe clamp only (not pClip): ear length from the ring's outside to the ear's outer end in mm, 0 to 100 (default 0 = automatic, as short as the screw and pockets allow; longer ears keep the hole centred)." },
   pipeClampScrewSize: { type: "string", enum: ["M3", "M4", "M5", "M6", "M8"], description: "Pipe clamp only: metric screw size (default M4). Sets clearance hole (ISO 273 medium), head counterbore (DIN 974-1) and hex nut pocket (ISO 4032 + 0.4 mm)." },
   pipeClampSinkHead: { type: "boolean", description: "Pipe clamp only: counterbore for the socket head cap screw on one ear (default true); false leaves a plain clearance hole. Ignored in pClip mode." },
   pipeClampNutPocket: { type: "boolean", description: "Pipe clamp only: hexagonal nut pocket on the opposite ear (default true); false leaves a plain clearance hole. Ignored in strap and pClip modes." },

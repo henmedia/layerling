@@ -290,4 +290,24 @@ describe("exact OCCT bodies for pipeClamp", () => {
       expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume, JSON.stringify(extra)).toBeLessThan(0.015);
     }
   });
+
+  it("extended ear length (Discussion #3176): onePiece, twoHalves, double and strap match the display mesh in solid count, box and volume", () => {
+    const cases: Array<[string, Partial<WorkplaneShape>, number]> = [
+      ["onePiece 22 mm", { pipeClampParts: "onePiece", pipeClampEarLength: 22 }, 1],
+      ["twoHalves M5 plain 20 mm", { pipeClampParts: "twoHalves", pipeClampScrewSize: "M5", pipeClampSinkHead: false, pipeClampNutPocket: false, pipeClampEarLength: 20 }, 2],
+      ["double onePiece 24 mm", { pipeClampParts: "onePiece", pipeClampDiameter: 25, pipeClampDiameter2: 18, pipeClampScrewSize: "M5", height: 15, pipeClampEarLength: 24 }, 1],
+      ["double twoHalves 24 mm", { pipeClampParts: "twoHalves", pipeClampDiameter: 25, pipeClampDiameter2: 18, pipeClampScrewSize: "M5", height: 15, pipeClampEarLength: 24 }, 2],
+      ["strap 24 mm", { pipeClampParts: "strap", pipeClampEarLength: 24 }, 1],
+      ["strap single ear 24 mm", { pipeClampParts: "strap", pipeClampSingleEar: true, pipeClampEarLength: 24 }, 1],
+      ["strap with spacer 24 mm", { pipeClampParts: "strap", pipeClampSpacer: true, pipeClampSpacerThickness: 5, pipeClampEarLength: 24 }, 2],
+    ];
+    for (const [label, extra, expectedSolids] of cases) {
+      const { solid, expected } = buildExact(clampShape(extra));
+      const solids = cad.getSubShapes(solid, "solid");
+      expect(solids, label).toHaveLength(expectedSolids);
+      for (const part of solids) expect(cad.isValid(part), label).toBe(true);
+      expect(surfaceTypes(solid).every((t) => t === "plane" || t === "cylinder"), label).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume, label).toBeLessThan(0.015);
+    }
+  });
 });

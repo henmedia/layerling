@@ -491,6 +491,7 @@ Ejemplo (escala N): 12 × 8 mm con un marco de 0,8 mm, barandillas en los cuatro
 - {{ui:pipeClamp.spacer}} (solo con {{ui:pipeClamp.strap}}) añade una placa aparte que va entre la abrazadera y la pared, de modo que el tubo queda separado de la pared según {{ui:pipeClamp.spacerThickness}}. Tiene el mismo contorno y los mismos agujeros para tornillos que la abrazadera y queda a su lado, lista para imprimir. Elige tornillos más largos en esa medida.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} y {{ui:pipeClamp.wall}} definen el anillo; {{ui:pipeClamp.widthAlongPipe}} es la altura de la caja.
 - {{ui:pipeClamp.gap}} es la ranura que cierra el tornillo y {{ui:pipeClamp.screwSize}} ajusta el agujero, el avellanado y el hueco de tuerca de M3 a M8.
+- {{ui:pipeClamp.earLength}} alarga las orejas más allá del anillo para dejar sitio a las arandelas (no en {{ui:pipeClamp.pClip}}). El agujero queda en el centro y la oreja nunca es más corta de lo que necesitan el tornillo y los alojamientos.
 - {{ui:pipeClamp.sinkHead}} y {{ui:pipeClamp.nutPocket}} se pueden desactivar por separado para dejar un agujero liso.
 - {{ui:pipeClamp.diameter2}} por encima de 0 añade un segundo anillo junto al primero, con su propio diámetro, para dos tubos uno junto al otro: en una pieza cada anillo tiene su propia ranura y su tornillo en su extremo; en dos mitades una ranura atraviesa ambos anillos y hay un tornillo en cada extremo. {{ui:pipeClamp.screwRows}} pone varios tornillos uno junto a otro en una abrazadera ancha; el ancho crece para alojarlos.
 

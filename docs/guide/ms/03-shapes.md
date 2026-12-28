@@ -491,6 +491,7 @@ Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tep
 - {{ui:pipeClamp.spacer}} (dengan {{ui:pipeClamp.strap}} sahaja) menambah plat berasingan di antara pengapit dan dinding, supaya paip berjarak daripada dinding sebanyak {{ui:pipeClamp.spacerThickness}}. Garis luar dan lubang skrunya sama dengan pengapit, dan ia terletak di sebelah pengapit sedia untuk dicetak. Pilih skru yang lebih panjang sebanyak itu.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} dan {{ui:pipeClamp.wall}} menetapkan gelang; {{ui:pipeClamp.widthAlongPipe}} ialah tinggi kotak.
 - {{ui:pipeClamp.gap}} ialah celah yang dirapatkan skru dan {{ui:pipeClamp.screwSize}} memilih lubang, benaman kepala dan poket nat dari M3 hingga M8.
+- {{ui:pipeClamp.earLength}} memanjangkan telinga di luar gelang supaya sesendal muat (tidak untuk {{ui:pipeClamp.pClip}}). Lubang kekal di tengah dan telinga tidak pernah lebih pendek daripada yang diperlukan oleh skru dan poket.
 - {{ui:pipeClamp.sinkHead}} dan {{ui:pipeClamp.nutPocket}} boleh dimatikan secara berasingan.
 - {{ui:pipeClamp.diameter2}} melebihi 0 menambah gelang kedua di sebelah yang pertama, dengan diameternya sendiri, untuk dua paip bersebelahan: dalam satu kepingan setiap gelang mempunyai celah dan skru sendiri di hujungnya, sebagai dua separuh satu celah melalui kedua-dua gelang dan terdapat satu skru di setiap hujung. {{ui:pipeClamp.screwRows}} meletakkan beberapa skru bersebelahan pada pengapit yang lebar; lebar bertambah untuk memuatkannya.
 

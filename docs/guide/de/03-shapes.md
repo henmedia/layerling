@@ -491,6 +491,7 @@ Beispiel (Spur N): 12 × 8 mm mit 0,8 mm Rahmen, Geländer an allen vier Kanten 
 - {{ui:pipeClamp.spacer}} (nur bei {{ui:pipeClamp.strap}}) legt eine eigene Platte dazu, die zwischen Schelle und Wand kommt, damit das Rohr um die {{ui:pipeClamp.spacerThickness}} von der Wand absteht. Sie hat denselben Umriss und dieselben Schraubenlöcher wie die Schelle und liegt druckfertig daneben. Nimm entsprechend längere Schrauben.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} und {{ui:pipeClamp.wall}} bestimmen den Ring; {{ui:pipeClamp.widthAlongPipe}} ist die Höhe des Rahmens.
 - {{ui:pipeClamp.gap}} ist der Spalt, den die Schraube zusammenzieht, und {{ui:pipeClamp.screwSize}} wählt Durchgangsloch, Kopfsenkung und Sechskant-Mutterntasche von M3 bis M8.
+- {{ui:pipeClamp.earLength}} verlängert die Ohren über den Ring hinaus, damit Unterlegscheiben Platz haben (nicht bei {{ui:pipeClamp.pClip}}). Das Loch bleibt in der Mitte, und das Ohr wird nie kürzer, als Schraube und Taschen es brauchen.
 - {{ui:pipeClamp.sinkHead}} und {{ui:pipeClamp.nutPocket}} lassen sich einzeln abschalten, dann bleibt auf dieser Seite ein einfaches Durchgangsloch.
 - {{ui:pipeClamp.diameter2}} über 0 setzt einen zweiten Ring mit eigenem Durchmesser neben den ersten, für zwei Rohre nebeneinander: einteilig hat jeder Ring an seinem Ende einen eigenen Spalt und eine eigene Schraube, als zwei Hälften geht ein Spalt durch beide Ringe und an jedem Ende sitzt eine Schraube. {{ui:pipeClamp.screwRows}} setzt bei einer breiten Schelle mehrere Schrauben nebeneinander; die Breite wächst mit.
 
