@@ -1,6 +1,36 @@
 [
   {
     "title": {
+      "en": "New shape: gemstones in six cuts",
+      "de": "Neue Form: Edelsteine in sechs Schliffen",
+      "da": "Ny form: ædelsten i seks slibninger"
+    },
+    "body": {
+      "en": "Decorate boxes, jewellery or an egg: round brilliant, emerald, princess, pear, marquise and a smooth cabochon.\n\nThe stone has a flat back for gluing and prints without supports. Switch Flat back off for the whole stone with its point.",
+      "de": "Zum Verzieren von Dosen, Schmuck oder einem Ei: Brillant-, Smaragd-, Prinzess- und Tropfenschliff, Marquise und ein glatter Cabochon.\n\nDer Stein ist unten flach zum Aufkleben und druckt ohne Stützen. Schalte „Flache Unterseite“ aus, und du bekommst den ganzen Stein mit Spitze.",
+      "da": "Til at pynte æsker, smykker eller et æg: brillant, smaragd, prinsesse, dråbe, marquise og en glat cabochon.\n\nStenen er flad på undersiden, så den kan limes på, og den printes uden støtte. Slå den flade underside fra, og du får hele stenen med spids."
+    },
+    "guide": {
+      "section": "gemstone"
+    }
+  },
+  {
+    "title": {
+      "en": "An egg that opens on a hinge",
+      "de": "Ein Ei zum Aufklappen",
+      "da": "Et æg, der kan klappes op"
+    },
+    "body": {
+      "en": "Under Parts, choose “Halves, hinged”: the egg opens like a box, snaps shut at the front and has a small tab to open it by.\n\nPrint both halves as they stand, put them together and push a piece of 1.75 mm filament through the hinge. The settings say how long it has to be.",
+      "de": "Wähle beim Ei unter „Teile“ „Mit Scharnier“: Es geht auf wie eine Dose, rastet vorn ein und hat eine kleine Lasche zum Öffnen.\n\nDrucke beide Hälften, wie sie stehen, setze sie zusammen und schiebe ein Stück 1,75-mm-Filament durch das Scharnier. Wie lang es sein muss, steht in den Einstellungen.",
+      "da": "Vælg “Halvdele, med hængsel” ved ægget under “Dele”: Det åbnes som en æske, klikker i foran og har en lille flig at åbne med.\n\nPrint begge halvdele, som de står, sæt dem sammen, og skub et stykke 1,75 mm filament gennem hængslet. Indstillingerne siger, hvor langt det skal være."
+    },
+    "guide": {
+      "section": "egg"
+    }
+  },
+  {
+    "title": {
       "en": "New shape: a stepper motor to build around",
       "de": "Neue Form: ein Schrittmotor zum Drumherumbauen",
       "da": "Ny form: en stepmotor at bygge omkring"
