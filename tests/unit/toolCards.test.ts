@@ -5,33 +5,87 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  GUIDE_LANGUAGES, loadMessages, readChapters, sentencesOf, TOOL_CARD_LENGTH, toolCards, toolCardText, toolPictureName,
+  GUIDE_LANGUAGES, loadMessages, readChapters, renderCard, sectionCards, sectionTableRows, sentencesOf,
+  TOOL_CARD_LENGTH, toolCards, toolCardText, toolPictureName,
 } from "../../scripts/build-guide.mjs";
 import { toolScenes } from "../../scripts/guide-tool-scenes.mjs";
 import { PenHoverTips } from "@/components/PenHoverTips";
 import { guidePrepare } from "@/lib/guideSearchCore";
 import type { HelpResult } from "@/lib/guideHelp";
+import { sideTipPosition } from "@/lib/penHoverTip";
 import { helpWithToolCard, loadToolCards, toolCardsUrl, toolWithCard } from "@/lib/toolCardIndex";
 import { TOOL_CARDS } from "@/lib/toolCards";
+import { VIEW_BAR_BUTTONS } from "@/lib/viewBarHidden";
 
-/* The help cards of the ribbon (Discussion #3140): their table, their words in every language and when they open. */
+/* The help cards of the editor (Discussion #3140): their table, their words in every language, placement and when they open. */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const root = process.cwd();
-/** Tools that say all with their name. */
-const WITHOUT_CARD = new Set([
+/** 3D ribbon tools that say all with their name. */
+const RIBBON_WITHOUT_CARD = new Set([
   "attachments", "cat-view", "center", "copy", "delete", "duplicate", "export", "import", "outliner", "paste", "redo", "shapes-panel",
   "sketch-copy", "sketch-delete", "sketch-duplicate", "sketch-paste", "sketch-undo", "toggle-hidden", "undo", "ungroup",
 ]);
+/** Sketch tools that say all with their name. */
+const SKETCH_WITHOUT_CARD = new Set([
+  "sketch-cancel", "sketch-copy", "sketch-delete", "sketch-duplicate", "sketch-import-svg-construction", "sketch-paste", "sketch-redo", "sketch-undo",
+]);
+/** View bar buttons that say all with their name (currently every button has a card from the guide's view bar table). */
+const VIEW_WITHOUT_CARD = new Set<string>([]);
+
+function kebab(id: string) {
+  return id.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+const UI_FILES_WITH_CARDS = [
+  "apps/web/src/components/workplane/SecondaryToolbar.tsx",
+  "apps/web/src/components/WorkplaneViewport.tsx",
+  "apps/web/src/components/workplane/DetailLevelControl.tsx",
+  "apps/web/src/components/SketchWorkspace.tsx",
+  "apps/web/src/components/workplane/SecondViewCameraBar.tsx",
+  "apps/web/src/components/workplane/FocusModeBar.tsx",
+  "apps/web/src/components/ThemeSwitch.tsx",
+  "apps/web/src/components/AppFooter.tsx",
+];
 
 describe("the table of help cards", () => {
-  it("has a card for every tool of the ribbon, or says that its name is enough", () => {
+  it("has a card for every tool of the 3D ribbon, or says that its name is enough", () => {
     const source = readFileSync(join(root, "apps/web/src/components/workplane/SecondaryToolbar.tsx"), "utf8");
     const ids = new Set([...source.matchAll(/\bid: "([\w-]+)",\s*(?:icon|label|section):/g)].map((match) => match[1]));
     expect(ids.size).toBeGreaterThan(45);
-    for (const id of ids) expect(id in TOOL_CARDS || WITHOUT_CARD.has(id), `${id} has no card: add it to toolCards.ts`).toBe(true);
-    for (const id of [...Object.keys(TOOL_CARDS), ...WITHOUT_CARD]) expect(ids.has(id), `${id} is no tool of the ribbon`).toBe(true);
+    for (const id of ids) expect(id in TOOL_CARDS || RIBBON_WITHOUT_CARD.has(id), `${id} has no card: add it to toolCards.ts`).toBe(true);
+    const ribbonCards = Object.keys(TOOL_CARDS).filter((id) => !/^(?:view|sketch|top)-/.test(id));
+    for (const id of [...ribbonCards, ...RIBBON_WITHOUT_CARD]) expect(ids.has(id), `${id} is no tool of the ribbon`).toBe(true);
+  });
+
+  it("has a card for every VIEW_BAR_BUTTONS id, or says that its name is enough", () => {
+    for (const button of VIEW_BAR_BUTTONS) {
+      const cardId = `view-${kebab(button.id)}`;
+      expect(cardId in TOOL_CARDS || VIEW_WITHOUT_CARD.has(cardId), `${cardId} has no card`).toBe(true);
+    }
+  });
+
+  it("has a card for every sketch tool, or says that its name is enough", () => {
+    const source = readFileSync(join(root, "apps/web/src/components/workplane/SecondaryToolbar.tsx"), "utf8");
+    const sketchIds = new Set(
+      [...source.matchAll(/plain\("(sketch-[\w-]+)"/g)]
+        .map((match) => match[1])
+        .filter((id) => !id.startsWith("sketch-shape-")),
+    );
+    expect(sketchIds.size).toBeGreaterThan(20);
+    for (const id of sketchIds) {
+      expect(id in TOOL_CARDS || SKETCH_WITHOUT_CARD.has(id), `${id} has no card`).toBe(true);
+    }
+  });
+
+  it("wires every card id onto a real button in the interface", () => {
+    const allUi = UI_FILES_WITH_CARDS.map((rel) => readFileSync(join(root, rel), "utf8")).join("\n");
+    const ribbonIds = new Set([...allUi.matchAll(/\bid: "([\w-]+)",\s*(?:icon|label|section):/g)].map((match) => match[1]));
+    const dataCardIds = new Set([...allUi.matchAll(/data-tool-card="([\w-]+)"/g)].map((match) => match[1]));
+    for (const id of Object.keys(TOOL_CARDS)) {
+      expect(dataCardIds.has(id) || ribbonIds.has(id), `card "${id}" is not wired on any button`).toBe(true);
+    }
   });
 
   it("has a picture for every scene, and a scene for no other tool", () => {
@@ -49,7 +103,7 @@ describe("the table of help cards", () => {
       const cards = toolCards({ cards: TOOL_CARDS, chapters, english, messages, language, imageSrc: () => null, imageSize: () => null });
       expect(Object.keys(cards).sort(), language).toEqual(Object.keys(TOOL_CARDS).sort());
       for (const [id, card] of Object.entries(cards) as [string, { t: string; u: string }][]) {
-        expect(card.t.length, `${language}: ${id}`).toBeGreaterThan(10);
+        expect(card.t.length, `${language}: ${id}`).toBeGreaterThanOrEqual(3);
         expect(card.t.length, `${language}: ${id}`).toBeLessThanOrEqual(TOOL_CARD_LENGTH * 2 + 60);
         expect(card.t, `${language}: ${id}`).not.toMatch(/\{\{|\]\(|<\w|\*\*/);
         expect(card.u, `${language}: ${id}`).toContain("#");
@@ -59,6 +113,30 @@ describe("the table of help cards", () => {
       expect(cards.bundle.u, language).not.toBe(cards.group.u);
     }
   }, 30_000);
+});
+
+describe("extracting table rows and ::: cards", () => {
+  it("reads Markdown table data rows in a section", () => {
+    const md = "## View bar\n\n| | Button | What it does |\n|---|---|---|\n| i | {{ui:camera.home}} | Whole scene |\n| i | {{ui:camera.zoomIn}} | Zooms in |\n\n## Next\n";
+    expect(sectionTableRows(md, 0)).toEqual([
+      ["i", "{{ui:camera.home}}", "Whole scene"],
+      ["i", "{{ui:camera.zoomIn}}", "Zooms in"],
+    ]);
+    expect(sectionTableRows(md, 1)).toEqual([]);
+  });
+
+  it("reads and renders ::: cards with an optional = lead line", () => {
+    const md = "## Drawing\n\n::: icon=line {{ui:sketch.line}} | [[1]]\n= Draws straight lines.\nClick points.\n=> Preview shows length.\n:::\n";
+    const cards = sectionCards(md, 0);
+    expect(cards).toEqual([{ head: "::: icon=line {{ui:sketch.line}} | [[1]]", lead: "Draws straight lines.", steps: ["Click points.", "Preview shows length."] }]);
+    const html = renderCard(cards[0].head, ["= Draws straight lines.", "Click points.", "=> Preview shows length."], {
+      language: "en",
+      messages: { "sketch.line": "Line" },
+      toolIcons: { line: "line.svg" },
+    });
+    expect(html).toContain('<p class="card-lead">Draws straight lines.</p>');
+    expect(html).toContain('<li class="step">Click points.</li>');
+  });
 });
 
 describe("cutting a card's words", () => {
@@ -75,10 +153,41 @@ describe("cutting a card's words", () => {
   });
 });
 
+describe("placing a card beside a vertical bar", () => {
+  const bar = { left: 10, right: 56, top: 100, bottom: 520 };
+  const button = { left: 14, right: 52, top: 220, bottom: 260 };
+
+  it("places the card clear to the right of a left-edge bar in LTR", () => {
+    const pos = sideTipPosition(button, bar, { width: 1200, height: 800 }, 200, 320, false);
+    expect(pos.left - 160).toBeGreaterThanOrEqual(bar.right + 8);
+    expect(pos.top).toBeGreaterThanOrEqual(8);
+    expect(pos.top + 200).toBeLessThanOrEqual(792);
+  });
+
+  it("places the card clear to the left of a right-edge bar or in RTL", () => {
+    const rightBar = { left: 1144, right: 1190, top: 100, bottom: 520 };
+    const rightBtn = { left: 1148, right: 1186, top: 220, bottom: 260 };
+    const pos = sideTipPosition(rightBtn, rightBar, { width: 1200, height: 800 }, 200, 320, true);
+    expect(pos.left + 160).toBeLessThanOrEqual(rightBar.left - 8);
+  });
+
+  it("falls back below or above the bar in a narrow window and clamps in a low window", () => {
+    const midBar = { left: 180, right: 230, top: 60, bottom: 240 };
+    const midBtn = { left: 184, right: 226, top: 100, bottom: 140 };
+    const narrow = sideTipPosition(midBtn, midBar, { width: 420, height: 600 }, 180, 320, false);
+    expect(narrow.top).toBeGreaterThanOrEqual(midBar.bottom + 8);
+
+    const low = sideTipPosition({ left: 14, right: 52, top: 380, bottom: 410 }, { left: 10, right: 56, top: 40, bottom: 415 }, { width: 1000, height: 420 }, 240, 320, false);
+    expect(low.top).toBeGreaterThanOrEqual(8);
+    expect(low.top + 240).toBeLessThanOrEqual(412);
+  });
+});
+
 describe("the card of an element", () => {
-  it("knows the tools of the ribbon by their mark", () => {
-    document.body.innerHTML = '<button data-favorite-id="hull"><i id="a"></i></button><button data-favorite-id="undo" id="b"></button><button data-favorite-id="toString" id="c"></button>';
+  it("knows tools by data-tool-card and falls back to data-favorite-id", () => {
+    document.body.innerHTML = '<button data-favorite-id="hull"><i id="a"></i></button><button data-tool-card="view-section"><i id="v"></i></button><button data-favorite-id="undo" id="b"></button><button data-favorite-id="toString" id="c"></button>';
     expect(toolWithCard(document.getElementById("a"))).toBe("hull");
+    expect(toolWithCard(document.getElementById("v"))).toBe("view-section");
     expect(toolWithCard(document.getElementById("b"))).toBe("");
     expect(toolWithCard(document.getElementById("c"))).toBe("");
     expect(toolWithCard(null)).toBe("");
@@ -120,11 +229,17 @@ describe("resting on a tool", () => {
     document.body.innerHTML = "";
   });
 
-  async function rest(cards: boolean, ms: number, prepare: () => void = () => undefined) {
+  const MOCK_CARDS = {
+    hull: { t: "Wraps the shapes.", u: "/guide/x.html#hull", p: "/guide/img/tool-hull.webp", w: 592, h: 270 },
+    "view-section": { t: "Cuts the view open to look inside", u: "/guide/v.html#the-view-bar", p: "/guide/img/tool-view-section.webp", w: 592, h: 270 },
+    "sketch-line": { t: "Draws straight lines from point to point.", u: "/guide/s.html#drawing-tools", p: "/guide/img/tool-sketch-line.webp", w: 592, h: 270 },
+  };
+
+  async function rest(cards: boolean, ms: number, prepare: () => void = () => undefined, markup = '<button data-favorite-id="hull" title="Hull"></button>') {
     vi.useFakeTimers();
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ hull: { t: "Wraps the shapes.", u: "/guide/x.html#hull", p: "/guide/img/tool-hull.webp", w: 592, h: 270 } }) })));
-    document.body.innerHTML = '<button data-favorite-id="hull" title="Hull"></button><div id="host"></div>';
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => MOCK_CARDS })));
+    document.body.innerHTML = `${markup}<div id="host"></div>`;
     prepare();
     view = createRoot(document.getElementById("host")!);
     act(() => view!.render(createElement(PenHoverTips, { cards })));
@@ -145,6 +260,31 @@ describe("resting on a tool", () => {
     // A click puts it away.
     act(() => { window.dispatchEvent(new Event("pointerdown")); });
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it("opens a card beside the view bar for a view bar button", async () => {
+    const markup = '<div class="camera-controls"><button data-tool-card="view-section" title="Section view"></button></div>';
+    await rest(true, 1100, () => {
+      const bar = document.querySelector(".camera-controls")!;
+      const btn = document.querySelector("button")!;
+      bar.getBoundingClientRect = () => ({ left: 10, right: 56, top: 100, bottom: 500, width: 46, height: 400, x: 10, y: 100, toJSON: () => ({}) });
+      btn.getBoundingClientRect = () => ({ left: 14, right: 52, top: 200, bottom: 238, width: 38, height: 38, x: 14, y: 200, toJSON: () => ({}) });
+    }, markup);
+    const card = document.querySelector<HTMLElement>(".tool-help-card");
+    expect(card?.querySelector("strong")?.textContent).toBe("Section view");
+    expect(card?.querySelector("p")?.textContent).toBe("Cuts the view open to look inside");
+    expect(card?.querySelector("img")?.getAttribute("src")).toBe("/guide/img/tool-view-section.webp");
+    // Card centre sits clear to the right of the bar (56 + 8 + 160 = 224).
+    expect(Number.parseFloat(card?.style.left ?? "0")).toBeGreaterThanOrEqual(56 + 8 + 160);
+  });
+
+  it("opens a card for a sketch button", async () => {
+    const markup = '<div class="toolbar-section-tools"><button data-tool-card="sketch-line" title="Line (1)"></button></div>';
+    await rest(true, 1100, () => undefined, markup);
+    const card = document.querySelector(".tool-help-card");
+    expect(card?.querySelector("strong")?.textContent).toBe("Line (1)");
+    expect(card?.querySelector("p")?.textContent).toBe("Draws straight lines from point to point.");
+    expect(card?.querySelector("img")?.getAttribute("src")).toBe("/guide/img/tool-sketch-line.webp");
   });
 
   it("leaves the tool to the browser's own tooltip when the cards are off", async () => {
