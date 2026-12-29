@@ -2569,6 +2569,105 @@ function sectionCameraPosition(state: { camera: THREE.Camera; controls: { target
   return state.controls.target.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), -distance);
 }
 
+export function finishPaintDragPointer(args: {
+  event: { pointerId: number; pointerType: string; currentTarget: { hasPointerCapture(id: number): boolean; releasePointerCapture(id: number): void } };
+  cancelled: boolean;
+  paintBrushRef: { current: { pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick } | null };
+  paintLassoRef: { current: { pointerId: number; points: Array<[number, number]>; region?: LayFlatPick } | null };
+  touchPointersRef: { current: Map<number, { x: number; y: number }> };
+  cameraTouchRef: { current: boolean };
+  setPaintBrushMarks: (marks: null) => void;
+  setPaintLassoPoints: (points: null) => void;
+  enableControls: () => void;
+  commitBrush: (brush: { samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick }) => void;
+  commitLasso: (lasso: { points: Array<[number, number]>; region?: LayFlatPick }) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}): boolean {
+  const { event, cancelled, paintBrushRef, paintLassoRef, touchPointersRef, cameraTouchRef, setPaintBrushMarks, setPaintLassoPoints, enableControls, commitBrush, commitLasso, onInteractionActiveChange } = args;
+  const brush = paintBrushRef.current;
+  if (brush && brush.pointerId === event.pointerId) {
+    paintBrushRef.current = null;
+    setPaintBrushMarks(null);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    enableControls();
+    // A cancelled press (the browser took the pen for a gesture) paints nothing; a circle that was not dragged is one patch.
+    if (!cancelled) commitBrush(brush);
+    if (event.pointerType === "touch") {
+      touchPointersRef.current.delete(event.pointerId);
+      if (touchPointersRef.current.size === 0) cameraTouchRef.current = false;
+    }
+    onInteractionActiveChange?.(false);
+    return true;
+  }
+  const lasso = paintLassoRef.current;
+  if (lasso && lasso.pointerId === event.pointerId) {
+    paintLassoRef.current = null;
+    setPaintLassoPoints(null);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    enableControls();
+    // Three points that span a few pixels make a shape; a click without a drag paints nothing.
+    // Spans by a loop, not by spreading every point into Math.max (that throws past some 125,000 points; round 35).
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [x, y] of lasso.points) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    // A cancelled press paints nothing, as for the brush (Antigravity, round 28).
+    if (!cancelled && lasso.points.length >= 3 && maxX - minX + maxY - minY > 6) commitLasso(lasso);
+    if (event.pointerType === "touch") {
+      touchPointersRef.current.delete(event.pointerId);
+      if (touchPointersRef.current.size === 0) cameraTouchRef.current = false;
+    }
+    onInteractionActiveChange?.(false);
+    return true;
+  }
+  return false;
+}
+
+export function finishMoldOrSplitDragPointer(args: {
+  event: { pointerId: number; clientX: number; clientY: number; currentTarget: { hasPointerCapture(id: number): boolean; releasePointerCapture(id: number): void } };
+  cancelled: boolean;
+  moldDragRef: { current: { pointerId: number; startDirection: [number, number, number]; moved?: boolean } | null };
+  splitDragRef: { current: SplitPlaneDragState | null };
+  isPointerHeld: (id: number) => boolean;
+  cancelActiveDrag: () => void;
+  finishSplitHover: (clientX: number, clientY: number) => void;
+  enableControls: () => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}): boolean {
+  const { event, cancelled, moldDragRef, splitDragRef, isPointerHeld, cancelActiveDrag, finishSplitHover, enableControls, onInteractionActiveChange } = args;
+  const moldDrag = moldDragRef.current;
+  if (moldDrag) {
+    if (!pointerOwnsDrag(moldDrag, event.pointerId, isPointerHeld)) return true;
+    if (event.currentTarget.hasPointerCapture(moldDrag.pointerId)) event.currentTarget.releasePointerCapture(moldDrag.pointerId);
+    if (cancelled) {
+      cancelActiveDrag();
+      return true;
+    }
+    moldDragRef.current = null;
+    enableControls();
+    onInteractionActiveChange?.(false);
+    return true;
+  }
+  const splitDrag = splitDragRef.current;
+  if (splitDrag) {
+    if (!pointerOwnsDrag(splitDrag, event.pointerId, isPointerHeld)) return true;
+    if (event.currentTarget.hasPointerCapture(splitDrag.pointerId)) event.currentTarget.releasePointerCapture(splitDrag.pointerId);
+    if (cancelled) {
+      cancelActiveDrag();
+      return true;
+    }
+    splitDragRef.current = null;
+    finishSplitHover(event.clientX, event.clientY);
+    enableControls();
+    onInteractionActiveChange?.(false);
+    return true;
+  }
+  return false;
+}
+
 export function WorkplaneViewport({
   shapes,
   selectedIds,
@@ -11614,60 +11713,36 @@ export function WorkplaneViewport({
       // A capture lost while the button is still down does not end the drag (#2825).
       if (captureLostMidDrag(event)) return;
       const cancelled = event.type === "pointercancel" || event.type === "lostpointercapture";
-      const brush = paintBrushRef.current;
-      if (brush && brush.pointerId === event.pointerId) {
-        paintBrushRef.current = null;
-        setPaintBrushMarks(null);
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-        const state = threeRef.current;
-        if (state) state.controls.enabled = true;
-        // A cancelled press (the browser took the pen for a gesture) paints nothing; a circle that was not dragged is one patch.
-        if (!cancelled) {
+      if (finishPaintDragPointer({
+        event,
+        cancelled,
+        paintBrushRef,
+        paintLassoRef,
+        touchPointersRef,
+        cameraTouchRef,
+        setPaintBrushMarks,
+        setPaintLassoPoints,
+        enableControls: () => {
+          const state = threeRef.current;
+          if (state) state.controls.enabled = true;
+        },
+        commitBrush: (brush) => {
           const first = brush.marks[0];
           const dragged = brush.marks.some((mark) => Math.hypot(mark.x - first.x, mark.y - first.y) > 4);
           if (brush.press && !dragged) onPaintPickRef.current?.(brush.press);
           else onPaintBrushRef.current?.(brush.samples);
-        }
-        if (event.pointerType === "touch") {
-          touchPointersRef.current.delete(event.pointerId);
-          if (touchPointersRef.current.size === 0) cameraTouchRef.current = false;
-        }
-        onInteractionActiveChange?.(false);
-        return;
-      }
-      const lasso = paintLassoRef.current;
-      if (lasso && lasso.pointerId === event.pointerId) {
-        paintLassoRef.current = null;
-        setPaintLassoPoints(null);
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-        const state = threeRef.current;
-        if (state) {
-          state.controls.enabled = true;
-          // Three points that span a few pixels make a shape; a click without a drag paints nothing.
-          // Spans by a loop, not by spreading every point into Math.max (that throws past some 125,000 points; round 35).
-          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-          for (const [x, y] of lasso.points) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-          // A cancelled press paints nothing, as for the brush (Antigravity, round 28).
-          if (!cancelled && lasso.points.length >= 3 && maxX - minX + maxY - minY > 6) {
-            // A lasso of the paint tool is smoothed as its panel says; a surface texture's region is laid as drawn.
-            const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
-            const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
-            if (drawn && lasso.region) onSurfaceRegionLassoRef.current?.(lasso.region, drawn.view, drawn.outline);
-            else if (drawn) onPaintLassoRef.current?.({ ...drawn.view, cutAway: hasActiveClipping(state) }, drawn.outline);
-          }
-        }
-        if (event.pointerType === "touch") {
-          touchPointersRef.current.delete(event.pointerId);
-          if (touchPointersRef.current.size === 0) cameraTouchRef.current = false;
-        }
-        onInteractionActiveChange?.(false);
-        return;
-      }
+        },
+        commitLasso: (lasso) => {
+          const state = threeRef.current;
+          if (!state) return;
+          // A lasso of the paint tool is smoothed as its panel says; a surface texture's region is laid as drawn.
+          const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
+          const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
+          if (drawn && lasso.region) onSurfaceRegionLassoRef.current?.(lasso.region, drawn.view, drawn.outline);
+          else if (drawn) onPaintLassoRef.current?.({ ...drawn.view, cutAway: hasActiveClipping(state) }, drawn.outline);
+        },
+        onInteractionActiveChange,
+      })) return;
       const rightPress = rightPressRef.current;
       if (rightPress && (event.button === 2 || cancelled) && event.pointerId === rightPress.pointerId) {
         rightPressRef.current = null;
@@ -11712,36 +11787,22 @@ export function WorkplaneViewport({
         return;
       }
       const state = threeRef.current;
-      const moldDrag = moldDragRef.current;
-      if (moldDrag) {
-        if (!pointerOwnsDrag(moldDrag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
-        if (event.currentTarget.hasPointerCapture(moldDrag.pointerId)) event.currentTarget.releasePointerCapture(moldDrag.pointerId);
-        if (cancelled) {
-          cancelActiveDragRef.current();
-          return;
-        }
-        moldDragRef.current = null;
-        if (state) state.controls.enabled = true;
-        onInteractionActiveChange?.(false);
-        return;
-      }
-      const splitDrag = splitDragRef.current;
-      if (splitDrag) {
-        if (!pointerOwnsDrag(splitDrag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
-        if (event.currentTarget.hasPointerCapture(splitDrag.pointerId)) {
-          event.currentTarget.releasePointerCapture(splitDrag.pointerId);
-        }
-        if (cancelled) {
-          cancelActiveDragRef.current();
-          return;
-        }
-        splitDragRef.current = null;
-        setSplitDragReadout(null);
-        setSplitHandleState(state && pickSplitPlaneHandle(state, event.clientX, event.clientY) ? "hover" : null);
-        if (state) state.controls.enabled = true;
-        onInteractionActiveChange?.(false);
-        return;
-      }
+      if (finishMoldOrSplitDragPointer({
+        event,
+        cancelled,
+        moldDragRef,
+        splitDragRef,
+        isPointerHeld: (id) => pointersHeldRef.current.has(id),
+        cancelActiveDrag: () => { cancelActiveDragRef.current(); },
+        finishSplitHover: (clientX, clientY) => {
+          setSplitDragReadout(null);
+          setSplitHandleState(state && pickSplitPlaneHandle(state, clientX, clientY) ? "hover" : null);
+        },
+        enableControls: () => {
+          if (state) state.controls.enabled = true;
+        },
+        onInteractionActiveChange,
+      })) return;
       const transform = transformRef.current;
       if (transform) {
         // Another finger let go is no end of the handle drag (Antigravity, round 28).

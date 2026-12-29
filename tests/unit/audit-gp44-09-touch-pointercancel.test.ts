@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { act, createElement as h } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { SketchWorkspace } from "@/components/SketchWorkspace";
+import { finishMoldOrSplitDragPointer, finishPaintDragPointer } from "@/components/WorkplaneViewport";
 import { TransformOverlay } from "@/components/workplane/TransformOverlay";
 import type { TransformOverlayState } from "@/components/workplane/transformOverlayTypes";
 import { linkedFieldsShown, setLinkedFields } from "@/lib/linkedInspectorFields";
@@ -221,30 +220,138 @@ describe("audit gp44-09: TransformOverlay rotation protractor clears linked fiel
 });
 
 describe("audit gp44-09: WorkplaneViewport finishDrag touch cleanup and pointercancel reverts", () => {
-  const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
-  const finishStart = source.indexOf("const finishDrag = useCallback(");
-  const finishEnd = source.indexOf("finishDragRef.current = finishDrag;", finishStart);
-  const finishBlock = source.slice(finishStart, finishEnd);
+  const makeTarget = (capturedId: number) => {
+    const captured = new Set([capturedId]);
+    return {
+      hasPointerCapture: (id: number) => captured.has(id),
+      releasePointerCapture: vi.fn((id: number) => { captured.delete(id); }),
+    };
+  };
 
-  it("removes touch pointers from touchPointersRef before early returns for paintBrush and paintLasso", () => {
-    const brushStart = finishBlock.indexOf("const brush = paintBrushRef.current;");
-    const lassoStart = finishBlock.indexOf("const lasso = paintLassoRef.current;");
-    const rightStart = finishBlock.indexOf("const rightPress = rightPressRef.current;");
-    const brushBlock = finishBlock.slice(brushStart, lassoStart);
-    const lassoBlock = finishBlock.slice(lassoStart, rightStart);
+  it("removes touch pointers from touchPointersRef and clears cameraTouchRef on paintBrush and paintLasso release/cancel", () => {
+    for (const kind of ["brush", "lasso"] as const) {
+      for (const cancelled of [false, true]) {
+        const touchPointersRef = { current: new Map<number, { x: number; y: number }>([[7, { x: 10, y: 20 }]]) };
+        const cameraTouchRef = { current: true };
+        const paintBrushRef = {
+          current: kind === "brush"
+            ? { pointerId: 7, samples: [], marks: [{ x: 10, y: 20, width: 4 }, { x: 30, y: 20, width: 4 }] }
+            : null,
+        };
+        const paintLassoRef = {
+          current: kind === "lasso"
+            ? { pointerId: 7, points: [[0, 0], [20, 0], [10, 20]] as Array<[number, number]> }
+            : null,
+        };
+        const target = makeTarget(7);
+        const enableControls = vi.fn();
+        const commitBrush = vi.fn();
+        const commitLasso = vi.fn();
+        const onInteractionActiveChange = vi.fn();
 
-    expect(brushBlock).toContain("touchPointersRef.current.delete(event.pointerId)");
-    expect(lassoBlock).toContain("touchPointersRef.current.delete(event.pointerId)");
+        const handled = finishPaintDragPointer({
+          event: { pointerId: 7, pointerType: "touch", currentTarget: target },
+          cancelled,
+          paintBrushRef,
+          paintLassoRef,
+          touchPointersRef,
+          cameraTouchRef,
+          setPaintBrushMarks: vi.fn(),
+          setPaintLassoPoints: vi.fn(),
+          enableControls,
+          commitBrush,
+          commitLasso,
+          onInteractionActiveChange,
+        });
+
+        expect(handled).toBe(true);
+        expect(touchPointersRef.current.has(7)).toBe(false);
+        expect(touchPointersRef.current.size).toBe(0);
+        expect(cameraTouchRef.current).toBe(false);
+        expect(target.releasePointerCapture).toHaveBeenCalledWith(7);
+        expect(enableControls).toHaveBeenCalledTimes(1);
+        expect(onInteractionActiveChange).toHaveBeenCalledWith(false);
+        if (kind === "brush") {
+          expect(paintBrushRef.current).toBeNull();
+          expect(commitBrush).toHaveBeenCalledTimes(cancelled ? 0 : 1);
+        } else {
+          expect(paintLassoRef.current).toBeNull();
+          expect(commitLasso).toHaveBeenCalledTimes(cancelled ? 0 : 1);
+        }
+      }
+    }
   });
 
-  it("reverts moldDrag and splitDrag on pointercancel / lostpointercapture instead of committing", () => {
-    const moldStart = finishBlock.indexOf("const moldDrag = moldDragRef.current;");
-    const splitStart = finishBlock.indexOf("const splitDrag = splitDragRef.current;");
-    const transformStart = finishBlock.indexOf("const transform = transformRef.current;");
-    const moldBlock = finishBlock.slice(moldStart, splitStart);
-    const splitBlock = finishBlock.slice(splitStart, transformStart);
+  it("reverts moldDrag and splitDrag via cancelActiveDrag on pointercancel/lostpointercapture and commits only on normal release", () => {
+    for (const kind of ["mold", "split"] as const) {
+      // Cancelled drag calls cancelActiveDrag (which reverts direction/position) and does not commit.
+      const moldDragRef = { current: kind === "mold" ? { pointerId: 3, startDirection: [0, 1, 0] as [number, number, number], moved: true } : null };
+      const splitDragRef = { current: kind === "split" ? ({ pointerId: 3, startPosition: 5, lastPosition: 12 } as never) : null };
+      const targetCancel = makeTarget(3);
+      const cancelActiveDrag = vi.fn();
+      const enableControls = vi.fn();
+      const finishSplitHover = vi.fn();
+      const onInteractionActiveChange = vi.fn();
 
-    expect(moldBlock).toContain("if (cancelled)");
-    expect(splitBlock).toContain("if (cancelled)");
+      // Another finger lifting while pointer 3 is still held must not end or cancel the drag.
+      const foreignHandled = finishMoldOrSplitDragPointer({
+        event: { pointerId: 9, clientX: 50, clientY: 50, currentTarget: targetCancel },
+        cancelled: true,
+        moldDragRef,
+        splitDragRef,
+        isPointerHeld: (id) => id === 3,
+        cancelActiveDrag,
+        finishSplitHover,
+        enableControls,
+        onInteractionActiveChange,
+      });
+      expect(foreignHandled).toBe(true);
+      expect(cancelActiveDrag).not.toHaveBeenCalled();
+
+      // Cancelling pointer 3 invokes cancelActiveDrag to revert to startDirection / startPosition.
+      const cancelledHandled = finishMoldOrSplitDragPointer({
+        event: { pointerId: 3, clientX: 50, clientY: 50, currentTarget: targetCancel },
+        cancelled: true,
+        moldDragRef,
+        splitDragRef,
+        isPointerHeld: () => false,
+        cancelActiveDrag,
+        finishSplitHover,
+        enableControls,
+        onInteractionActiveChange,
+      });
+      expect(cancelledHandled).toBe(true);
+      expect(targetCancel.releasePointerCapture).toHaveBeenCalledWith(3);
+      expect(cancelActiveDrag).toHaveBeenCalledTimes(1);
+      expect(enableControls).not.toHaveBeenCalled();
+
+      // Normal pointerup clears the drag, updates hover, re-enables controls, and ends interaction without reverting.
+      const targetUp = makeTarget(4);
+      const moldUpRef = { current: kind === "mold" ? { pointerId: 4, startDirection: [0, 1, 0] as [number, number, number], moved: true } : null };
+      const splitUpRef = { current: kind === "split" ? ({ pointerId: 4, startPosition: 5, lastPosition: 12 } as never) : null };
+      const cancelUp = vi.fn();
+      const enableUp = vi.fn();
+      const hoverUp = vi.fn();
+      const activeUp = vi.fn();
+
+      const upHandled = finishMoldOrSplitDragPointer({
+        event: { pointerId: 4, clientX: 60, clientY: 70, currentTarget: targetUp },
+        cancelled: false,
+        moldDragRef: moldUpRef,
+        splitDragRef: splitUpRef,
+        isPointerHeld: () => false,
+        cancelActiveDrag: cancelUp,
+        finishSplitHover: hoverUp,
+        enableControls: enableUp,
+        onInteractionActiveChange: activeUp,
+      });
+      expect(upHandled).toBe(true);
+      expect(cancelUp).not.toHaveBeenCalled();
+      expect(moldUpRef.current).toBeNull();
+      expect(splitUpRef.current).toBeNull();
+      expect(enableUp).toHaveBeenCalledTimes(1);
+      expect(activeUp).toHaveBeenCalledWith(false);
+      if (kind === "split") expect(hoverUp).toHaveBeenCalledWith(60, 70);
+    }
   });
 });
