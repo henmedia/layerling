@@ -566,9 +566,13 @@ export function checkLayersOfSolid(
 
     // The whole first.
     if (z0 < -OVERHANG_PLATE_TOLERANCE) {
+      const hasCavities = shells.some((shell) => shell.volume() < 0 && hasThickness(shell));
+      const bedCut = hasCavities ? keep(up.slice(0)) : null;
       for (const { piece, box } of pieces) {
         if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE) continue;
-        const cut = keep(piece.slice(0));
+        const cut = bedCut
+          ? (pieces.length === 1 ? bedCut : keep(keep(piece.slice(0)).intersect(bedCut)))
+          : keep(piece.slice(0));
         add({
           kind: "inBed", level: "problem", areaMm2: cut.area(), value: -box.min[2], unit: "mm",
           point: scenePoint((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, 0),
