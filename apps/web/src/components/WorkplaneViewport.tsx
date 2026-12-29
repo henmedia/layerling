@@ -92,7 +92,7 @@ import { BAR_DIAMETER, BAR_MAX, readBarDiameter, straightEnds, writeBarDiameter,
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneContentBounds, sceneSpanFromBounds, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
+import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { captureCleanImage, openTurnPictures, showWholeDesign } from "@/components/workplane/turnPictures";
 import type { TurnPictures } from "@/lib/turnRecording";
@@ -14647,9 +14647,8 @@ export function constrainCamera(state: ThreeState, workspace: WorkspaceSettings)
     reach ? { minY: reach.min.y, maxY: reach.max.y } : null,
   );
   state.pivotLimits = { halfWidth, halfDepth, minY, maxY };
-  const contentBounds = sceneContentBounds(workspace, shapes);
-  state.contentBounds = contentBounds;
-  applyCameraReach(state, sceneSpanFromBounds(contentBounds, reach));
+  state.plateWorkspace = workspace;
+  applyCameraReach(state, sceneReachSpan(workspace, shapes, reach));
   const target = state.controls.target;
   const previousTarget = target.clone();
   target.x = clamp(target.x, -halfWidth, halfWidth);

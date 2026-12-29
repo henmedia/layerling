@@ -6,10 +6,12 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react"
 import type * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { stopCameraTurn } from "@/components/workplane/cameraRig";
+import { plateCount, platesPerRow } from "@/lib/buildPlates";
 import { FOCUS_MODE_CHANGE_EVENT } from "@/lib/focusMode";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
-import { pivotBoxCorners, scrollAxisMetrics, scrollDistance, scrollViewAlong, viewScrollFrame, viewScrollbarsNeeded, wheelScrollFraction, type ScrollAxisMetrics, type ScrollbarVisibility } from "@/lib/viewScroll";
+import { buildScrollContentCorners, pivotBoxCorners, scrollAxisMetrics, scrollDistance, scrollViewAlong, viewScrollFrame, viewScrollbarsNeeded, wheelScrollFraction, type ScrollAxisMetrics, type ScrollContentCorners, type ScrollbarVisibility } from "@/lib/viewScroll";
+import type { WorkplaneShape } from "@/types/layerling";
 
 /**
  * Scrollbars along the right and bottom edge of the 3D view (Discussion #1241), switched in the view bar. Dragging
@@ -30,6 +32,15 @@ const REPEAT_EVERY_MS = 30;
 
 type Drag = { axis: Axis; pointerId: number; heldBy: Element | null; startPx: number; trackPx: number; metrics: ScrollAxisMetrics; window: number; moved: number; direction: THREE.Vector3 };
 
+function* stateShownShapes(state: ThreeState): Iterable<WorkplaneShape> {
+  if (state.officialShapeLayerActive) {
+    if (state.officialShapes) yield* state.officialShapes;
+    return;
+  }
+  if (!state.shapeRecords) return;
+  for (const record of state.shapeRecords.values()) yield record.shape;
+}
+
 export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeState | null> }) {
   useLanguage();
   const root = useRef<HTMLDivElement>(null);
@@ -40,16 +51,56 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
   const drag = useRef<Drag | null>(null);
   const repeat = useRef<{ axis: Axis | null; timer: number | null; interval: number | null }>({ axis: null, timer: null, interval: null });
   const hovered = useRef<{ x: boolean; y: boolean }>({ x: false, y: false });
+  const cornersRef = useRef<ScrollContentCorners>({ coords: new Float64Array(0), length: 0 });
+  const contentStampRef = useRef<Float64Array>(new Float64Array(8).fill(Number.NaN));
+  const contentStateRef = useRef<ThreeState | null>(null);
   // Bars stay hidden until the first visibility decision so they never flash when content already fits.
   const [visible, setVisible] = useState<ScrollbarVisibility>({ x: false, y: false });
   const visibleRef = useRef<ScrollbarVisibility>(visible);
 
   const barInUse = (axis: Axis) => drag.current?.axis === axis || repeat.current.axis === axis || hovered.current[axis];
 
+  const ensureScrollContent = (state: ThreeState): ScrollContentCorners | null => {
+    const workspace = state.plateWorkspace;
+    if (!workspace) return null;
+    const stamp = contentStampRef.current;
+    const width = workspace.width;
+    const depth = workspace.depth;
+    const count = plateCount(workspace);
+    const perRow = platesPerRow(workspace);
+    const revision = state.scrollContentRevision ?? 0;
+    const official = state.officialShapeLayerActive ? 1 : 0;
+    const bodyCount = official ? (state.officialShapes?.length ?? 0) : (state.shapeRecords?.size ?? 0);
+    if (
+      contentStateRef.current !== state
+      || stamp[0] !== 1
+      || stamp[1] !== width
+      || stamp[2] !== depth
+      || stamp[3] !== count
+      || stamp[4] !== perRow
+      || stamp[5] !== revision
+      || stamp[6] !== official
+      || stamp[7] !== bodyCount
+    ) {
+      contentStateRef.current = state;
+      stamp[0] = 1;
+      stamp[1] = width;
+      stamp[2] = depth;
+      stamp[3] = count;
+      stamp[4] = perRow;
+      stamp[5] = revision;
+      stamp[6] = official;
+      stamp[7] = bodyCount;
+      buildScrollContentCorners(workspace, stateShownShapes(state), cornersRef.current);
+    }
+    return cornersRef.current;
+  };
+
   const syncVisibility = (state: ThreeState) => {
-    if (!state.contentBounds) return;
+    const content = ensureScrollContent(state);
+    if (!content) return;
     const prev = visibleRef.current;
-    const needed = viewScrollbarsNeeded(state.contentBounds, state.camera, prev);
+    const needed = viewScrollbarsNeeded(content, state.camera, prev);
     const next: ScrollbarVisibility = {
       x: needed.x || (prev.x && barInUse("x")),
       y: needed.y || (prev.y && barInUse("y")),
@@ -167,7 +218,9 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
       const { camera, controls } = state;
       const canvas = state.renderer.domElement;
       const proj = camera.projectionMatrix.elements;
-      const bounds = state.contentBounds;
+      const workspace = state.plateWorkspace;
+      const official = state.officialShapeLayerActive ? 1 : 0;
+      const bodyCount = official ? (state.officialShapes?.length ?? 0) : (state.shapeRecords?.size ?? 0);
       put(0, camera.position.x);
       put(1, camera.position.y);
       put(2, camera.position.z);
@@ -188,17 +241,18 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
       put(17, state.pivotLimits?.halfDepth ?? 0);
       put(18, state.pivotLimits?.minY ?? 0);
       put(19, state.pivotLimits?.maxY ?? 0);
-      put(20, bounds ? 1 : 0);
-      put(21, bounds?.minX ?? 0);
-      put(22, bounds?.maxX ?? 0);
-      put(23, bounds?.minY ?? 0);
-      put(24, bounds?.maxY ?? 0);
-      put(25, bounds?.minZ ?? 0);
-      put(26, bounds?.maxZ ?? 0);
-      put(27, proj[0]);
-      put(28, proj[5]);
-      put(29, proj[8]);
-      put(30, proj[9]);
+      put(20, workspace ? 1 : 0);
+      put(21, workspace?.width ?? 0);
+      put(22, workspace?.depth ?? 0);
+      put(23, workspace ? plateCount(workspace) : 0);
+      put(24, workspace ? platesPerRow(workspace) : 0);
+      put(25, state.scrollContentRevision ?? 0);
+      put(26, official);
+      put(27, bodyCount);
+      put(28, proj[0]);
+      put(29, proj[5]);
+      put(30, proj[8]);
+      put(31, proj[9]);
       return changed;
     };
     const syncFrame = () => {

@@ -10,6 +10,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
+import { type PlateWorkspace } from "@/lib/buildPlates";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
 import { shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
@@ -89,8 +90,10 @@ export type ShapeRenderRecord = {
 export type ThreeState = {
   /** How far the orbit pivot may travel (the plate), as the camera clamp last saw it; the wheel zoom stays within it. */
   pivotLimits?: { halfWidth: number; halfDepth: number; minY: number; maxY: number };
-  /** Real 3D bounds of all build plates and shown bodies (within scene reach), used to decide when scrollbars are needed. */
-  contentBounds?: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+  /** Build-plate layout last synced to the viewport, read by ViewScrollbars to pack plate corners on demand. */
+  plateWorkspace?: PlateWorkspace;
+  /** Bumped by rebuildShapes whenever shown bodies change, so ViewScrollbars rebuilds its cached corners only then. */
+  scrollContentRevision?: number;
   /** Real 3D diagonal of all build plates, shown bodies and focus reach, in mm; drives camera reach and depth range. */
   sceneSpan?: number;
   /** Where "Center view" last went: a part beyond the plate edge may be centred, so the pivot may reach as far as that part. */

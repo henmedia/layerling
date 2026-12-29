@@ -7,7 +7,9 @@ import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SketchScrollbars } from "@/components/SketchScrollbars";
 import { ViewScrollbars } from "@/components/workplane/ViewScrollbars";
-import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import type { ShapeRenderRecord, ThreeState } from "@/components/workplane/ViewportOverlays";
+import * as viewScroll from "@/lib/viewScroll";
+import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -37,24 +39,66 @@ function pointerEvent(type: string, init: { pointerId?: number; pointerType?: st
   return event;
 }
 
+function makeShape(over: Partial<WorkplaneShape>): WorkplaneShape {
+  return {
+    id: "s1",
+    name: "Box",
+    kind: "box",
+    color: "#cc6600",
+    x: 0,
+    z: 0,
+    elevation: 0,
+    size: 20,
+    width: 20,
+    depth: 20,
+    height: 20,
+    rotation: 0,
+    ...over,
+  };
+}
+
+function makeRecords(shapes: readonly WorkplaneShape[]): Map<string, ShapeRenderRecord> {
+  return new Map(
+    shapes.map((shape) => [
+      shape.id,
+      {
+        object: new THREE.Group(),
+        shape,
+        transformSignature: "",
+        materialSignature: "",
+        geometrySignature: "",
+        selected: false,
+      },
+    ]),
+  );
+}
+
 function makeThreeState(
   halfHeight: number,
-  contentBounds?: ThreeState["contentBounds"],
+  plateWorkspace?: ThreeState["plateWorkspace"],
+  shapes: readonly WorkplaneShape[] = [],
+  camera?: THREE.PerspectiveCamera | THREE.OrthographicCamera,
 ): ThreeState {
   const aspect = 4 / 3;
-  const camera = new THREE.OrthographicCamera(-halfHeight * aspect, halfHeight * aspect, halfHeight, -halfHeight, -9000, 9000);
-  camera.position.set(0, 200, 0);
-  camera.lookAt(0, 0, 0);
-  camera.updateMatrixWorld();
+  const activeCamera = camera ?? (() => {
+    const ortho = new THREE.OrthographicCamera(-halfHeight * aspect, halfHeight * aspect, halfHeight, -halfHeight, -9000, 9000);
+    ortho.position.set(0, 200, 0);
+    ortho.lookAt(0, 0, 0);
+    ortho.updateMatrixWorld();
+    return ortho;
+  })();
   const canvas = document.createElement("canvas");
   Object.defineProperty(canvas, "clientWidth", { value: 800, configurable: true });
   Object.defineProperty(canvas, "clientHeight", { value: 600, configurable: true });
   return {
     renderer: { domElement: canvas },
-    camera,
+    camera: activeCamera,
     controls: { target: new THREE.Vector3(), update: () => undefined },
     pivotLimits: { halfWidth: 200, halfDepth: 200, minY: -50, maxY: 120 },
-    contentBounds,
+    plateWorkspace,
+    shapeRecords: makeRecords(shapes),
+    officialShapeLayerActive: false,
+    scrollContentRevision: 0,
     cameraTurn: null,
     needsRender: false,
   } as unknown as ThreeState;
@@ -88,7 +132,7 @@ afterEach(() => {
 });
 
 describe("ViewScrollbars auto-visibility", () => {
-  it("keeps bars hidden before contentBounds exist and hides hidden bars via display: none while keeping the root mounted", () => {
+  it("keeps bars hidden before plateWorkspace exists and hides hidden bars via display: none while keeping the root mounted", () => {
     const css = readFileSync(resolve(process.cwd(), "apps/web/src/app/viewScrollbars.css"), "utf8");
     expect(css).toMatch(/\.view-scrollbar\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
 
@@ -102,32 +146,68 @@ describe("ViewScrollbars auto-visibility", () => {
     expect(barY.hidden).toBe(true);
   });
 
-  it("re-decides when contentBounds change while the camera stands still", () => {
-    const state = makeThreeState(140, { minX: -80, maxX: 80, minY: 0, maxY: 0, minZ: -60, maxZ: 60 });
+  it("re-decides when a body changes while the camera stands still, including a move inside the same union box", () => {
+    // 200 x 200 plate and a tall narrow 20 x 20 x 120 pillar at the centre, viewed with a 42 deg perspective camera at 370 mm.
+    const cam = new THREE.PerspectiveCamera(42, 4 / 3, 0.1, 6000);
+    const el = THREE.MathUtils.degToRad(30);
+    const az = THREE.MathUtils.degToRad(45);
+    cam.position.set(370 * Math.cos(el) * Math.sin(az), 370 * Math.sin(el), 370 * Math.cos(el) * Math.cos(az));
+    cam.lookAt(0, 0, 0);
+    cam.updateMatrixWorld();
+
+    const pillar = makeShape({ id: "pillar", x: 0, z: 0, width: 20, depth: 20, height: 120 });
+    const mover = makeShape({ id: "mover", x: 0, z: 0, elevation: 100, width: 20, depth: 20, height: 20 });
+    const state = makeThreeState(140, { width: 200, depth: 200 }, [pillar, mover], cam);
+
     act(() => root.render(createElement(ViewScrollbars, { threeRef: { current: state } })));
     const barX = host.querySelector<HTMLElement>(".view-scrollbar-x")!;
     const barY = host.querySelector<HTMLElement>(".view-scrollbar-y")!;
     expect(barX.hidden).toBe(true);
     expect(barY.hidden).toBe(true);
 
-    // A wide body is added while the camera stands still: horizontal bar appears, vertical stays hidden.
-    state.contentBounds = { minX: -240, maxX: 240, minY: 0, maxY: 20, minZ: -60, maxZ: 60 };
+    // Move the elevated cube to the back plate corner (still inside the same [-100, 100] x [0, 120] x [-100, 100]
+    // union box) while the camera and pivotLimits stand completely still: only its own corners cross the top edge.
+    state.shapeRecords.get("mover")!.shape = { ...mover, x: -90, z: -90 };
+    state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
     flushFrame();
-    expect(barX.hidden).toBe(false);
-    expect(barY.hidden).toBe(true);
+    expect(barX.hidden).toBe(true);
+    expect(barY.hidden).toBe(false);
 
-    // Body deleted: bar hides again.
-    state.contentBounds = { minX: -80, maxX: 80, minY: 0, maxY: 0, minZ: -60, maxZ: 60 };
+    // Move it back to the centre: vertical bar hides again.
+    state.shapeRecords.get("mover")!.shape = mover;
+    state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
     flushFrame();
     expect(barX.hidden).toBe(true);
     expect(barY.hidden).toBe(true);
+  });
+
+  it("does not rebuild content corners when only the camera moves", () => {
+    const buildSpy = vi.spyOn(viewScroll, "buildScrollContentCorners");
+    const state = makeThreeState(140, { width: 200, depth: 140 }, [makeShape({ id: "a", height: 40 })]);
+    act(() => root.render(createElement(ViewScrollbars, { threeRef: { current: state } })));
+    expect(buildSpy).toHaveBeenCalledTimes(1);
+
+    // Orbit/pan camera over multiple frames without changing bodies or plates.
+    state.camera.position.set(10, 200, 10);
+    state.camera.lookAt(0, 0, 0);
+    flushFrame();
+    state.camera.position.set(25, 190, 25);
+    state.camera.lookAt(0, 0, 0);
+    flushFrame();
+    expect(buildSpy).toHaveBeenCalledTimes(1);
+
+    // Changing a body rebuilds corners once.
+    state.shapeRecords.get("a")!.shape = makeShape({ id: "a", x: 50, height: 40 });
+    state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
+    flushFrame();
+    expect(buildSpy).toHaveBeenCalledTimes(2);
   });
 
   it("never hides a bar while hovered, dragged, or holding an arrow, and re-decides once use ends", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
       left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100, x: 0, y: 0, toJSON: () => ({}),
     } as DOMRect);
-    const state = makeThreeState(60, { minX: -120, maxX: 120, minY: 0, maxY: 0, minZ: -100, maxZ: 100 });
+    const state = makeThreeState(60, { width: 240, depth: 200 });
     act(() => root.render(createElement(ViewScrollbars, { threeRef: { current: state } })));
     const barX = host.querySelector<HTMLElement>(".view-scrollbar-x")!;
     const barY = host.querySelector<HTMLElement>(".view-scrollbar-y")!;
@@ -142,8 +222,8 @@ describe("ViewScrollbars auto-visibility", () => {
       arrowY.dispatchEvent(pointerEvent("pointerdown", { pointerType: "touch", button: 0 }));
     });
 
-    // Shrink content so both bars would fit; both must stay visible while in use.
-    state.contentBounds = { minX: -20, maxX: 20, minY: 0, maxY: 0, minZ: -20, maxZ: 20 };
+    // Shrink plate so both bars would fit; both must stay visible while in use.
+    state.plateWorkspace = { width: 40, depth: 40 };
     flushFrame();
     expect(barX.hidden).toBe(false);
     expect(barY.hidden).toBe(false);

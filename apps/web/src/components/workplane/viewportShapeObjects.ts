@@ -3280,6 +3280,7 @@ function drawShapes(
     state.shapeRecords.clear();
     state.officialShapeLayerActive = true;
     state.officialShapes = visibleShapes;
+    state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
     visibleShapes.forEach((shape) => {
       const depthRank = shapeRank.get(shape.id) ?? 0;
       const { object, colors } = withDrawnColors(() => createShapeObject(shape, selected.has(shape.id), () => {
@@ -3298,6 +3299,7 @@ function drawShapes(
   }
 
   const wasOfficial = state.officialShapeLayerActive;
+  let bodiesChanged = wasOfficial;
   if (wasOfficial) {
     disposeChildren(state.shapeLayer);
     state.shapeRecords.clear();
@@ -3312,6 +3314,7 @@ function drawShapes(
     state.shapeLayer.remove(record.object);
     disposeObject(record.object);
     state.shapeRecords.delete(id);
+    bodiesChanged = true;
   });
 
   visibleShapes.forEach((shape) => {
@@ -3358,6 +3361,7 @@ function drawShapes(
         selected: selectedShape,
       };
       state.shapeRecords.set(shape.id, record);
+      bodiesChanged = true;
       if (colors.length) recordColors.set(record, colors);
       recordDrawnWith.set(record, drawnWith);
       recordGroupDisplay.set(record, groupDisplayStamp);
@@ -3378,6 +3382,7 @@ function drawShapes(
         state.needsRender = true;
       }, undefined, depthRank);
     }
+    if (record.shape !== shape) bodiesChanged = true;
     record.shape = shape;
     record.transformSignature = transformSignature;
     record.materialSignature = materialSignature;
@@ -3387,6 +3392,10 @@ function drawShapes(
     recordGroupDisplay.set(record, groupDisplayStamp);
     recordDepthRank.set(record, depthRank);
   });
+
+  if (bodiesChanged) {
+    state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
+  }
 
 
   const colorPreview = activeColorPreview.get(state);

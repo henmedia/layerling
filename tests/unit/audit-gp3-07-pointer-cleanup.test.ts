@@ -41,7 +41,7 @@ describe("Audit gp3-07: pointer, drag, and blur cleanup", () => {
       camera,
       controls: { target, update },
       pivotLimits: { halfWidth: 200, halfDepth: 200, minY: -50, maxY: 100 },
-      contentBounds: { minX: -200, maxX: 200, minY: 0, maxY: 100, minZ: -200, maxZ: 200 },
+      plateWorkspace: { width: 400, depth: 400 },
       cameraTurn: null,
       needsRender: false,
     } as unknown as ThreeState;
