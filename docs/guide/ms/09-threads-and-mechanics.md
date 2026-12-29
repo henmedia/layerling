@@ -19,7 +19,7 @@ Pilih {{ui:shape.thread}} dalam pustaka bentuk. Di bawah {{ui:inspector.threadRo
 
 ![Skru dengan kepala silinder. Di sebelah kanan: jenis dan bentuk kepala, lebih ke bawah ialah saiz, pic dan profil.](shot:thread-screw)
 
-Anda memilih saiz di bawah {{ui:prop.threadSize}} daripada senarai: metrik dari M2 hingga M24, saiz inci UNC dan UNF dari No. 4 hingga 1 inci serta UNEF dari No. 12 hingga 1 11/16 inci, ulir paip G1/16 hingga G4, serta ulir NPT dan botol (di bahagian bawah). Untuk saiz lain, ubah sendiri {{ui:prop.diameter}} atau {{ui:prop.pitch}}; senarai itu kemudian menunjukkan {{ui:thread.customSize}}. Untuk saiz inci, saiz G atau saiz NPT, medan ini meminta {{ui:prop.threadsPerInch}} berbanding pic dalam milimeter.
+Anda memilih saiz di bawah {{ui:prop.threadSize}} daripada senarai: metrik dari M2 hingga M24, saiz inci UNC dan UNF dari No. 4 hingga 1 inci UNEF dari No. 12 hingga 1 11/16 inci serta 8-UN dari 1 1/8 hingga 2 1/4 inci, ulir paip G1/16 hingga G4, serta ulir NPT dan botol (di bahagian bawah). Untuk saiz lain, ubah sendiri {{ui:prop.diameter}} atau {{ui:prop.pitch}}; senarai itu kemudian menunjukkan {{ui:thread.customSize}}. Untuk saiz inci, saiz G atau saiz NPT, medan ini meminta {{ui:prop.threadsPerInch}} berbanding pic dalam milimeter.
 
 Senarai ini mengumpulkan saiz mengikut siri, dan satu baris di bawah medan menamakan siri bagi saiz yang anda pilih, berserta contoh yang biasa anda lihat dalam kehidupan seharian:
 
@@ -27,6 +27,7 @@ Senarai ini mengumpulkan saiz mengikut siri, dan satu baris di bawah medan menam
 - **UNC, inci kasar AS:** skru kamera dan tripod ialah 1/4"-20 UNC (ISO 1222), manakala kepala tripod yang lebih besar menggunakan 3/8"-16 UNC.
 - **UNF, inci halus AS:** diameter yang sama seperti UNC dengan pic yang lebih halus (ASME B1.1).
 - **UNEF, inci ekstra halus AS:** dari No. 12 hingga 1 11/16 inci, pic lebih halus lagi untuk dinding nipis dan pelarasan halus (ASME B1.1).
+- **8-UN, inci AS 8 ulir seinci:** dari 1 1/8 hingga 2 1/4 inci, 8 ulir seinci pada setiap diameter (ASME B1.1; 1"-8 sudah berada dalam kumpulan UNC). Digunakan pada gelendong dan cuk mesin larik kayu serta bolt besar – contohnya untuk pemegang cuk di dinding, pelindung ulir atau tolok ujian.
 - **G, ulir paip:** hos pancuran mandi disambungkan dengan G1/2, manakala hos masuk mesin basuh menggunakan G3/4. Pili taman berakhir dengan G3/4, dan pili yang lebih kecil dengan G1/2; di situlah penyambung pili sistem hos klik diskrukan.
 - **{{ui:thread.group.NPT}}:** ulir paip tirus Amerika mengikut ASME B1.20.1, dari 1/16" hingga 4", yang terdapat pada pepasangan, injap, tolok tekanan dan alat udara. Ia menutup kedap pada bahagian tirusnya, biasanya dengan pita atau bahan pengedap. Saiznya merujuk kepada paip: diameternya ialah diameter luar paip, yang terdapat pada hujung ulir yang lebar. Memilih saiz NPT akan menghidupkan {{ui:prop.threadTaper}} dan menetapkan profil kepada {{ui:thread.profileCustom}} dengan rusuk 60°; memilih saiz lain selepas itu menjadikan ulir lurus semula.
 

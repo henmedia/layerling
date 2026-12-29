@@ -19,7 +19,7 @@ Válaszd az alakzattárban a {{ui:shape.thread}} alakzatot. A {{ui:inspector.thr
 
 ![Egy hengeres fejű csavar. Jobbra: fajta és fejforma, lejjebb méret, menetemelkedés és profil.](shot:thread-screw)
 
-A méretet a {{ui:prop.threadSize}} alatt egy listából választod: metrikusat M2-től M24-ig, az UNC és UNF colos méreteket No. 4-től 1 colig és az UNEF-et No. 12-től 1 11/16 colig, a G1/16–G4 csőmeneteket, valamint NPT- és palackmeneteket (lejjebb). Bármilyen más mérethez módosítsd magad az {{ui:prop.diameter}} vagy a {{ui:prop.pitch}} értékét; a lista ekkor az {{ui:thread.customSize}} bejegyzést mutatja. Colos, G vagy NPT méretnél a mező a milliméterben megadott menetemelkedés helyett a {{ui:prop.threadsPerInch}} értéket kéri.
+A méretet a {{ui:prop.threadSize}} alatt egy listából választod: metrikusat M2-től M24-ig, az UNC és UNF colos méreteket No. 4-től 1 colig az UNEF-et No. 12-től 1 11/16 colig és a 8-UN-t 1 1/8-tól 2 1/4 colig, a G1/16–G4 csőmeneteket, valamint NPT- és palackmeneteket (lejjebb). Bármilyen más mérethez módosítsd magad az {{ui:prop.diameter}} vagy a {{ui:prop.pitch}} értékét; a lista ekkor az {{ui:thread.customSize}} bejegyzést mutatja. Colos, G vagy NPT méretnél a mező a milliméterben megadott menetemelkedés helyett a {{ui:prop.threadsPerInch}} értéket kéri.
 
 A lista sorozatonként csoportosítja a méreteket, a mező alatti sor pedig megnevezi a kiválasztott méret sorozatát, a hétköznapokból ismert példákkal:
 
@@ -27,6 +27,7 @@ A lista sorozatonként csoportosítja a méreteket, a mező alatti sor pedig meg
 - **UNC, amerikai col, normál:** a fényképezőgép- és állványcsavar 1/4"-20 UNC (ISO 1222), a nagyobb állványfejek 3/8"-16 UNC-t használnak.
 - **UNF, amerikai col, finom:** ugyanazok az átmérők, mint az UNC-nél, finomabb menetemelkedéssel (ASME B1.1).
 - **UNEF, amerikai col, extrafinom:** No. 12-től 1 11/16 colig, még finomabb menetemelkedés vékony falakhoz és finombeállításhoz (ASME B1.1).
+- **8-UN, amerikai col, 8 menet/col:** 1 1/8-tól 2 1/4 colig, minden átmérőn 8 menet/col (ASME B1.1; az 1"-8 már az UNC csoportban szerepel). Faeszterga-orsókon, tokmányokon és nagy csavarokon használják – például fali tokmánytartóhoz, menetvédőhöz vagy próbamenethez.
 - **G, csőmenet:** a zuhanytömlő G1/2-vel csatlakozik, a mosógép befolyótömlője G3/4-gyel. A kerti csap G3/4-ben végződik, a kisebb csapok G1/2-ben; erre csavarodik rá egy gyorscsatlakozós tömlőrendszer csapcsatlakozója.
 - **{{ui:thread.group.NPT}}:** az amerikai kúpos csőmenet az ASME B1.20.1 szerint, 1/16"-tól 4"-ig, idomokon, szelepeken, nyomásmérőkön és sűrített levegős szerszámokon. A kúpban tömít, többnyire szalaggal vagy tömítőanyaggal. A méret a csövet nevezi meg: az átmérő a cső külső átmérője, amelyet a menet a széles végén mér. Egy NPT-méret bekapcsolja a(z) {{ui:prop.threadTaper}} beállítást, és a profilt {{ui:thread.profileCustom}} értékre állítja 60°-os oldalakkal; az utána választott másik méret ismét egyenessé teszi a menetet.
 

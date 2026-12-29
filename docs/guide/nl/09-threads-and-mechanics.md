@@ -19,7 +19,7 @@ Kies {{ui:shape.thread}} in de vormenbibliotheek. Onder {{ui:inspector.threadRol
 
 ![Een schroef met een cilinderkop. Rechts: soort en kopvorm, verder omlaag maat, spoed en profiel.](shot:thread-screw)
 
-De maat kies je onder {{ui:prop.threadSize}} uit een lijst: metrisch van M2 tot M24, de inchmaten UNC en UNF van No. 4 tot 1 inch en UNEF van No. 12 tot 1 11/16 inch, de pijpdraden G1/16 tot G4, en NPT- en flessendraden (verderop). Voor elke andere maat pas je {{ui:prop.diameter}} of {{ui:prop.pitch}} zelf aan; de lijst toont dan {{ui:thread.customSize}}. Bij een inchmaat, een G-maat of een NPT-maat vraagt het veld om {{ui:prop.threadsPerInch}} in plaats van de spoed in millimeters.
+De maat kies je onder {{ui:prop.threadSize}} uit een lijst: metrisch van M2 tot M24, de inchmaten UNC en UNF van No. 4 tot 1 inch UNEF van No. 12 tot 1 11/16 inch en 8-UN van 1 1/8 tot 2 1/4 inch, de pijpdraden G1/16 tot G4, en NPT- en flessendraden (verderop). Voor elke andere maat pas je {{ui:prop.diameter}} of {{ui:prop.pitch}} zelf aan; de lijst toont dan {{ui:thread.customSize}}. Bij een inchmaat, een G-maat of een NPT-maat vraagt het veld om {{ui:prop.threadsPerInch}} in plaats van de spoed in millimeters.
 
 De lijst groepeert de maten per serie, en een regel onder het veld noemt de serie van de maat die je koos, met voorbeelden die je uit het dagelijks leven kent:
 
@@ -27,6 +27,7 @@ De lijst groepeert de maten per serie, en een regel onder het veld noemt de seri
 - **UNC, Amerikaanse inch grof:** de camera- en statiefschroef is 1/4"-20 UNC (ISO 1222), grotere statiefkoppen gebruiken 3/8"-16 UNC.
 - **UNF, Amerikaanse inch fijn:** dezelfde diameters als UNC met een fijnere spoed (ASME B1.1).
 - **UNEF, Amerikaanse inch extra fijn:** van No. 12 tot 1 11/16 inch, een nog fijnere spoed voor dunne wanden en fijn afstellen (ASME B1.1).
+- **8-UN, Amerikaanse inch met 8 gangen per inch:** van 1 1/8 tot 2 1/4 inch, steeds 8 gangen per inch (ASME B1.1; 1"-8 staat al in de UNC-groep). Gebruikt op spindels en klauwplaten van houtdraaibanken en op grote bouten – bijvoorbeeld voor een wandhouder voor een klauwplaat, een draadbeschermer of een testkaliber.
 - **G, pijpdraad:** een doucheslang sluit aan met G1/2, een toevoerslang van een wasmachine met G3/4. Een buitenkraan eindigt in G3/4, kleinere kranen in G1/2; daar schroef je de kraanaansluiting van een kliksysteem voor tuinslangen op.
 - **{{ui:thread.group.NPT}}:** de Amerikaanse conische pijpdraad volgens ASME B1.20.1, van 1/16" tot 4", op fittingen, kranen, manometers en persluchtgereedschap. Hij dicht af in de conus, meestal met tape of afdichtmiddel. De maat noemt de pijp: de diameter is de buitendiameter, die de draad aan het brede eind heeft. Een NPT-maat zet {{ui:prop.threadTaper}} aan en stelt het profiel in op {{ui:thread.profileCustom}} met flanken van 60°; een andere maat die je daarna kiest, maakt de draad weer recht.
 

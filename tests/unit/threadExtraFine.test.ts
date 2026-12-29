@@ -3,6 +3,7 @@ import {
   THREAD_SIZE_GROUPS,
   THREAD_SIZES,
   createThreadGeometry,
+  defaultThreadPitch,
   threadNaturalFootprint,
   threadNaturalHeight,
   threadSeriesFor,
@@ -13,7 +14,9 @@ import {
   threadSizeSpec,
   threadStandardSize,
   threadUsesInchPitch,
+  type ThreadRole,
 } from "@/lib/threadGeometry";
+import { mcpThreadSizeName, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { threadSizeNames } from "../../scripts/layerling-mcp-tools.mjs";
 
 describe("UNEF standard sizes", () => {
@@ -82,5 +85,102 @@ describe("UNEF standard sizes", () => {
     expect(spec.id).toBe('1/2"-28 UNEF');
     expect(spec.diameter).toBeCloseTo(12.7, 6);
     expect(spec.pitch).toBeCloseTo(25.4 / 28, 6);
+  });
+});
+
+function openEdgesCount(position: Float32Array) {
+  const key = (at: number) => `${position[at]},${position[at + 1]},${position[at + 2]}`;
+  const edges = new Map<string, number>();
+  for (let at = 0; at < position.length; at += 9) {
+    const corners = [key(at), key(at + 3), key(at + 6)];
+    if (new Set(corners).size < 3) continue;
+    for (let side = 0; side < 3; side += 1) {
+      const edge = `${corners[side]}|${corners[(side + 1) % 3]}`;
+      edges.set(edge, (edges.get(edge) ?? 0) + 1);
+    }
+  }
+  return [...edges].filter(([edge, count]) => {
+    const [from, to] = edge.split("|");
+    return count !== (edges.get(`${to}|${from}`) ?? 0);
+  }).length;
+}
+
+describe("8-UN constant-pitch 8-thread series (ASME B1.1)", () => {
+  const group = THREAD_SIZE_GROUPS.find((entry) => entry.series === "8UN")!;
+  const expectedIds = [
+    '1 1/8"-8 UN',
+    '1 1/4"-8 UN',
+    '1 3/8"-8 UN',
+    '1 1/2"-8 UN',
+    '1 3/4"-8 UN',
+    '2"-8 UN',
+    '2 1/4"-8 UN',
+  ];
+
+  it("lists exactly the seven sizes above 1\" directly after UNEF, each with pitch 3.175 mm", () => {
+    const order = THREAD_SIZE_GROUPS.map((entry) => entry.series);
+    expect(order.indexOf("8UN")).toBe(order.indexOf("UNEF") + 1);
+    expect(group.sizes.map((size) => size.id)).toEqual(expectedIds);
+    expect(threadSizeById('1"-8 UN')).toBeNull();
+    expect(threadSizeById('1"-8 UNC')).not.toBeNull();
+    for (const size of group.sizes) {
+      expect(size.system).toBe("inch");
+      expect(size.profile).toBe("v");
+      expect(size.pitch).toBeCloseTo(3.175, 9);
+      expect(threadUsesInchPitch(size.diameter)).toBe(true);
+      expect(threadSizeById(size.id)).toBe(size);
+      expect(threadSizeFor(size.diameter, size.pitch)).toBe(size);
+      expect(threadSeriesFor(size)).toBe("8UN");
+      expect(threadStandardSize({ diameter: size.diameter, pitch: size.pitch, taper: false })).toBe(size);
+      expect(threadSizeSettings(size, "whitworth", null).profile).toBe("v");
+    }
+  });
+
+  it("keeps threadUsesInchPitch true for 1 3/4\", 2\" and 2 1/4\" without affecting metric diameters or defaultThreadPitch", () => {
+    expect(threadUsesInchPitch(1.75 * 25.4)).toBe(true);
+    expect(threadUsesInchPitch(2 * 25.4)).toBe(true);
+    expect(threadUsesInchPitch(2.25 * 25.4)).toBe(true);
+    for (const metric of [44, 44.5, 45, 50, 51, 57, 58]) {
+      expect(threadUsesInchPitch(metric), `M${metric}`).toBe(false);
+    }
+    // Existing saved free threads above 1" keep their nearest SCREW_SIZES pitch (1"-8 UNC = 3.175 mm or M24 = 3 mm depending on distance).
+    expect(defaultThreadPitch(38.1)).toBeCloseTo(25.4 / 8, 9);
+    expect(defaultThreadPitch(50)).toBeCloseTo(25.4 / 8, 9);
+  });
+
+  it("round-trips 8-UN names through the MCP bridge and recognises saved free threads", () => {
+    for (const size of group.sizes) {
+      const resolved = mcpThreadSizeParams({ threadSize: size.id, threadRole: "rod" }, "whitworth");
+      expect(resolved.threadDiameter).toBeCloseTo(size.diameter, 9);
+      expect(resolved.threadPitch).toBeCloseTo(3.175, 9);
+      expect(resolved.threadProfile).toBe("v");
+      expect(mcpThreadSizeName({ kind: "thread", threadDiameter: size.diameter, threadPitch: size.pitch })).toBe(size.id);
+    }
+    const saved = threadSizeSpec(1.5 * 25.4, 3.175);
+    expect(saved.id).toBe('1 1/2"-8 UN');
+    expect(saved.diameter).toBeCloseTo(38.1, 6);
+    expect(saved.pitch).toBeCloseTo(3.175, 6);
+  });
+
+  it.each(["rod", "screw", "nut", "bore"] as const)("builds a closed mesh for 1 1/2\"-8 UN as a %s", (role: ThreadRole) => {
+    const size = threadSizeById('1 1/2"-8 UN')!;
+    const fields = {
+      threadRole: role,
+      threadDiameter: size.diameter,
+      threadPitch: size.pitch,
+    };
+    const settings = threadSettings(fields);
+    const footprint = threadNaturalFootprint(settings);
+    const height = role === "nut" ? size.nutHeight : Math.max(40, size.headHeight + 24);
+    const geo = createThreadGeometry({
+      ...fields,
+      width: footprint.width,
+      depth: footprint.depth,
+      height,
+    });
+    const position = geo.getAttribute("position").array as Float32Array;
+    expect(position.length).toBeGreaterThan(0);
+    expect(openEdgesCount(position)).toBe(0);
+    geo.dispose();
   });
 });

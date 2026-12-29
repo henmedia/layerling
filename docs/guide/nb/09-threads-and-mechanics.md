@@ -19,7 +19,7 @@ Velg {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} be
 
 ![En skrue med sylinderhode. Til høyre: type og hodeform, lenger ned størrelse, stigning og profil.](shot:thread-screw)
 
-Du velger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tommestørrelsene UNC og UNF fra No. 4 til 1 tomme og UNEF fra No. 12 til 1 11/16 tomme, rørgjengene G1/16 til G4, samt NPT- og flaskegjenger (lenger ned). For enhver annen størrelse endrer du {{ui:prop.diameter}} eller {{ui:prop.pitch}} selv; listen viser da {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse spør feltet etter {{ui:prop.threadsPerInch}} i stedet for stigningen i millimeter.
+Du velger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tommestørrelsene UNC og UNF fra No. 4 til 1 tomme UNEF fra No. 12 til 1 11/16 tomme og 8-UN fra 1 1/8 til 2 1/4 tomme, rørgjengene G1/16 til G4, samt NPT- og flaskegjenger (lenger ned). For enhver annen størrelse endrer du {{ui:prop.diameter}} eller {{ui:prop.pitch}} selv; listen viser da {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse spør feltet etter {{ui:prop.threadsPerInch}} i stedet for stigningen i millimeter.
 
 Listen grupperer størrelsene etter serie, og en linje under feltet oppgir serien til størrelsen du valgte, med eksempler du kjenner fra hverdagen:
 
@@ -27,6 +27,7 @@ Listen grupperer størrelsene etter serie, og en linje under feltet oppgir serie
 - **UNC, amerikansk grov tommegjenge:** kamera- og stativskruen er 1/4"-20 UNC (ISO 1222), større stativhoder bruker 3/8"-16 UNC.
 - **UNF, amerikansk fin tommegjenge:** de samme diametrene som UNC, men med finere stigning (ASME B1.1).
 - **UNEF, amerikansk ekstra fin tommegjenge:** fra No. 12 til 1 11/16 tomme, en enda finere stigning for tynne vegger og finjustering (ASME B1.1).
+- **8-UN, amerikansk tommegjenge med 8 gjenger per tomme:** fra 1 1/8 til 2 1/4 tomme, alltid 8 gjenger per tomme (ASME B1.1; 1"-8 ligger allerede i UNC-gruppen). Brukes på spindler og chucker til tredreiebenker samt store bolter – for eksempel til en veggholder for chuck, en gjengebeskytter eller et prøvelære.
 - **G, rørgjenge:** en dusjslange kobles til med G1/2, en inntaksslange til vaskemaskin med G3/4. En hagekran ender i G3/4, mindre kraner i G1/2; det er der krankoblingen til et hurtigkoblingssystem for hageslange skrus på.
 - **{{ui:thread.group.NPT}}:** den amerikanske koniske rørgjengen etter ASME B1.20.1, fra 1/16" til 4", som finnes på nipler, ventiler, trykkmålere og trykkluftverktøy. Den tetter i konen, vanligvis med gjengetape eller gjengetetning. Størrelsen angir røret: diameteren er rørets utvendige diameter, som gjengen har i den brede enden. Når du velger en NPT-størrelse, slås {{ui:prop.threadTaper}} på og profilen settes til {{ui:thread.profileCustom}} med 60° flanker; velger du en annen størrelse etterpå, blir gjengen rett igjen.
 

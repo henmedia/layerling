@@ -19,7 +19,7 @@ Elige {{ui:shape.thread}} en la biblioteca de formas. En {{ui:inspector.threadRo
 
 ![Un tornillo de cabeza cilíndrica. A la derecha, el tipo y la forma de la cabeza; más abajo, el tamaño, el paso y el perfil.](shot:thread-screw)
 
-El tamaño se elige de una lista en {{ui:prop.threadSize}}: métricas de M2 a M24, las medidas en pulgadas UNC y UNF del n.º 4 a 1 pulgada y UNEF del n.º 12 a 1 11/16 pulgadas, las roscas de tubo de G1/16 a G4, y roscas NPT y de botella (más abajo). Para cualquier otro tamaño, cambia tú el {{ui:prop.diameter}} o el {{ui:prop.pitch}}; la lista muestra entonces {{ui:thread.customSize}}. En una medida en pulgadas, en una G o en una NPT, el campo pide {{ui:prop.threadsPerInch}} en lugar del paso en milímetros.
+El tamaño se elige de una lista en {{ui:prop.threadSize}}: métricas de M2 a M24, las medidas en pulgadas UNC y UNF del n.º 4 a 1 pulgada UNEF del n.º 12 a 1 11/16 pulgadas y 8-UN de 1 1/8 a 2 1/4 pulgadas, las roscas de tubo de G1/16 a G4, y roscas NPT y de botella (más abajo). Para cualquier otro tamaño, cambia tú el {{ui:prop.diameter}} o el {{ui:prop.pitch}}; la lista muestra entonces {{ui:thread.customSize}}. En una medida en pulgadas, en una G o en una NPT, el campo pide {{ui:prop.threadsPerInch}} en lugar del paso en milímetros.
 
 La lista agrupa los tamaños por series, y una línea bajo el campo indica la serie del tamaño elegido, con ejemplos que conoces del día a día:
 
@@ -27,6 +27,7 @@ La lista agrupa los tamaños por series, y una línea bajo el campo indica la se
 - **UNC, pulgada estadounidense de paso grueso:** el tornillo de las cámaras y los trípodes es de 1/4"-20 UNC (ISO 1222); las rótulas de trípode más grandes usan 3/8"-16 UNC.
 - **UNF, pulgada estadounidense de paso fino:** los mismos diámetros que UNC, con un paso más fino (ASME B1.1).
 - **UNEF, pulgada estadounidense de paso extrafino:** del n.º 12 a 1 11/16 pulgadas, un paso aún más fino para paredes delgadas y ajuste fino (ASME B1.1).
+- **8-UN, pulgada estadounidense de 8 hilos por pulgada:** de 1 1/8 a 2 1/4 pulgadas, siempre 8 hilos por pulgada (ASME B1.1; 1"-8 ya está en el grupo UNC). Se usa en husillos y platos de tornos para madera y en pernos grandes: por ejemplo, para un soporte de pared para el plato, un protector de rosca o una galga de prueba.
 - **G, rosca de tubo:** el flexo de la ducha se conecta con G1/2, y la manguera de toma de agua de la lavadora, con G3/4. Un grifo de jardín termina en G3/4, y los grifos más pequeños, en G1/2; ahí se enrosca el adaptador para grifo de un sistema de conexión rápida de mangueras.
 - **{{ui:thread.group.NPT}}:** la rosca de tubo cónica americana según ASME B1.20.1, de 1/16" a 4", en racores, válvulas, manómetros y herramientas neumáticas. Sella en el cono, normalmente con cinta o sellador. La medida nombra el tubo: el diámetro es su diámetro exterior, el que tiene la rosca en su extremo ancho. Elegir una medida NPT activa {{ui:prop.threadTaper}} y pone el perfil en {{ui:thread.profileCustom}} con flancos de 60°; otra medida elegida después vuelve a dejar la rosca recta.
 

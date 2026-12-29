@@ -19,7 +19,7 @@ Wähle {{ui:shape.thread}} in der Formenbibliothek. Unter {{ui:inspector.threadR
 
 ![Eine Schraube mit Zylinderkopf. Rechts stehen Art und Kopfform, weiter unten Größe, Steigung und Profil.](shot:thread-screw)
 
-Die Größe suchst du bei {{ui:prop.threadSize}} aus einer Liste: metrisch von M2 bis M24, die Zollgrößen UNC und UNF von Nr. 4 bis 1 Zoll und UNEF von Nr. 12 bis 1 11/16 Zoll, die Rohrgewinde G1/16 bis G4 sowie NPT- und Flaschengewinde (weiter unten). Für jede andere Größe änderst du {{ui:prop.diameter}} oder {{ui:prop.pitch}} selbst; die Liste zeigt dann {{ui:thread.customSize}}. Bei einer Zoll-, G- oder NPT-Größe fragt das Feld nach {{ui:prop.threadsPerInch}} statt nach der Steigung in Millimetern.
+Die Größe suchst du bei {{ui:prop.threadSize}} aus einer Liste: metrisch von M2 bis M24, die Zollgrößen UNC und UNF von Nr. 4 bis 1 Zoll UNEF von Nr. 12 bis 1 11/16 Zoll und 8-UN von 1 1/8 bis 2 1/4 Zoll, die Rohrgewinde G1/16 bis G4 sowie NPT- und Flaschengewinde (weiter unten). Für jede andere Größe änderst du {{ui:prop.diameter}} oder {{ui:prop.pitch}} selbst; die Liste zeigt dann {{ui:thread.customSize}}. Bei einer Zoll-, G- oder NPT-Größe fragt das Feld nach {{ui:prop.threadsPerInch}} statt nach der Steigung in Millimetern.
 
 Die Liste ordnet die Größen nach Reihen, und eine Zeile unter dem Feld nennt die Reihe der gewählten Größe, mit Beispielen aus dem Alltag:
 
@@ -27,6 +27,7 @@ Die Liste ordnet die Größen nach Reihen, und eine Zeile unter dem Feld nennt d
 - **UNC, US-Zoll grob:** Die Kamera- und Stativschraube ist 1/4"-20 UNC (ISO 1222), größere Stativköpfe nehmen 3/8"-16 UNC.
 - **UNF, US-Zoll fein:** dieselben Durchmesser wie UNC mit feinerer Steigung (ASME B1.1).
 - **UNEF, US-Zoll extra fein:** von Nr. 12 bis 1 11/16 Zoll, eine noch feinere Steigung für dünne Wände und feines Einstellen (ASME B1.1).
+- **8-UN, US-Zoll mit 8 Gängen je Zoll:** von 1 1/8 bis 2 1/4 Zoll, stets 8 Gänge je Zoll (ASME B1.1; 1"-8 steht schon in der UNC-Gruppe). Üblich an Drechselbank-Spindeln, Spannfuttern und großen Schrauben – zum Beispiel für einen Wandhalter fürs Futter, einen Gewindeschutz oder eine Prüflehre.
 - **G, Rohrgewinde:** Ein Duschschlauch wird mit G1/2 angeschlossen, ein Waschmaschinen-Zulaufschlauch mit G3/4. Ein Gartenwasserhahn endet in G3/4, kleinere Hähne in G1/2; dort wird der Hahnverbinder eines Schlauch-Stecksystems aufgeschraubt.
 - **{{ui:thread.group.NPT}}:** das amerikanische kegelige Rohrgewinde nach ASME B1.20.1, von 1/16" bis 4", an Fittings, Ventilen, Manometern und Druckluftwerkzeug. Es dichtet im Kegel, meist mit Band oder Dichtmittel. Die Größe nennt das Rohr: Der Durchmesser ist sein Außendurchmesser, den das Gewinde am weiten Ende hat. Eine NPT-Größe schaltet {{ui:prop.threadTaper}} ein und setzt das Profil auf {{ui:thread.profileCustom}} mit 60° Flankenwinkel; eine danach gewählte andere Größe macht das Gewinde wieder gerade.
 

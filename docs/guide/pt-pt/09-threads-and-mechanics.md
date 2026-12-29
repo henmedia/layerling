@@ -19,7 +19,7 @@ Escolhe {{ui:shape.thread}} na biblioteca de formas. Em {{ui:inspector.threadRol
 
 ![Um parafuso com cabeça cilíndrica. À direita: tipo e formato da cabeça, mais abaixo tamanho, passo e perfil.](shot:thread-screw)
 
-Escolhes o tamanho em {{ui:prop.threadSize}} a partir de uma lista: métrica de M2 a M24, os tamanhos em polegadas UNC e UNF de No. 4 a 1 polegada e UNEF de No. 12 a 1 11/16 polegada, as roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altera {{ui:prop.diameter}} ou {{ui:prop.pitch}} manualmente; a lista mostra então {{ui:thread.customSize}}. Para um tamanho em polegadas, um tamanho G ou um tamanho NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros.
+Escolhes o tamanho em {{ui:prop.threadSize}} a partir de uma lista: métrica de M2 a M24, os tamanhos em polegadas UNC e UNF de No. 4 a 1 polegada UNEF de No. 12 a 1 11/16 polegada e 8-UN de 1 1/8 a 2 1/4 polegadas, as roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altera {{ui:prop.diameter}} ou {{ui:prop.pitch}} manualmente; a lista mostra então {{ui:thread.customSize}}. Para um tamanho em polegadas, um tamanho G ou um tamanho NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros.
 
 A lista agrupa os tamanhos por séries, e uma linha por baixo do campo indica o nome da série do tamanho escolhido, com exemplos conhecidos do dia a dia:
 
@@ -27,6 +27,7 @@ A lista agrupa os tamanhos por séries, e uma linha por baixo do campo indica o 
 - **UNC, polegada americana passo grosso:** o parafuso de câmaras e tripés é 1/4"-20 UNC (ISO 1222); cabeças de tripé maiores usam 3/8"-16 UNC.
 - **UNF, polegada americana passo fino:** os mesmos diâmetros que UNC com um passo mais fino (ASME B1.1).
 - **UNEF, polegada americana passo extrafino:** de No. 12 a 1 11/16 polegada, um passo ainda mais fino para paredes finas e ajuste fino (ASME B1.1).
+- **8-UN, polegada americana com 8 fios por polegada:** de 1 1/8 a 2 1/4 polegadas, sempre 8 fios por polegada (ASME B1.1; 1"-8 já está no grupo UNC). Usada em veios e buchas de tornos para madeira e em parafusos grandes – por exemplo, para um suporte de parede para a bucha, um protetor de rosca ou um calibre de teste.
 - **G, rosca de tubo:** uma mangueira de chuveiro liga com G1/2, uma mangueira de entrada de máquina de lavar roupa com G3/4. Uma torneira de jardim termina em G3/4, torneiras mais pequenas em G1/2; é aí que enrosca o adaptador de torneira de um sistema de mangueira de engate rápido.
 - **{{ui:thread.group.NPT}}:** a rosca cónica americana para tubos segundo a ASME B1.20.1, de 1/16" a 4", usada em acessórios, válvulas, manómetros e ferramentas pneumáticas. Veda pela conicidade, normalmente com fita ou vedante. O tamanho dá o nome ao tubo: o diâmetro é o seu diâmetro exterior, que a rosca tem na extremidade mais larga. Escolher um tamanho NPT ativa {{ui:prop.threadTaper}} e define o perfil como {{ui:thread.profileCustom}} com flancos de 60°; escolher outro tamanho depois volta a tornar a rosca reta.
 

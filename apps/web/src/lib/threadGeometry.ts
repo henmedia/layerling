@@ -254,6 +254,32 @@ const INCH_EXTRA_FINE_SIZES: readonly ThreadSizeSpec[] = INCH_EXTRA_FINE_ROWS.ma
   };
 });
 
+/** ASME B1.1 constant-pitch 8-thread series (8-UN): 8 threads per inch across all diameters
+ *  above 1" (1"-8 is already in UNC). Used on wood lathe spindles, chucks and large bolts;
+ *  B1.1 specifies the thread only, so head and nut sizes use proportionalHeadSizes.
+ */
+const INCH_EIGHT_ROWS: ReadonlyArray<{ label: string; diameter: number }> = [
+  { label: "1 1/8\"", diameter: 1.125 },
+  { label: "1 1/4\"", diameter: 1.25 },
+  { label: "1 3/8\"", diameter: 1.375 },
+  { label: "1 1/2\"", diameter: 1.5 },
+  { label: "1 3/4\"", diameter: 1.75 },
+  { label: "2\"", diameter: 2 },
+  { label: "2 1/4\"", diameter: 2.25 },
+];
+
+const INCH_EIGHT_SIZES: readonly ThreadSizeSpec[] = INCH_EIGHT_ROWS.map((row) => {
+  const diameter = row.diameter * MILLIMETRES_PER_INCH;
+  return {
+    id: `${row.label}-8 UN`,
+    system: "inch",
+    diameter,
+    pitch: MILLIMETRES_PER_INCH / 8,
+    profile: "v",
+    ...proportionalHeadSizes(diameter),
+  };
+});
+
 /**
  * Kopf- und Mutternmasse fuer einen Durchmesser, zu dem keine Norm sie
  * vorgibt: freie Durchmesser und die Rohrgewinde.
@@ -402,7 +428,7 @@ const BOTTLE_SIZES: readonly ThreadSizeSpec[] = [
 ];
 
 /** Die Reihen im Groessenmenue: metrisches Regelgewinde, Zoll grob und fein, Rohrgewinde G und NPT, Flaschenhaelse. */
-export type ThreadSeries = "metric" | "UNC" | "UNF" | "UNEF" | "G" | "NPT" | "bottle";
+export type ThreadSeries = "metric" | "UNC" | "UNF" | "UNEF" | "8UN" | "G" | "NPT" | "bottle";
 
 /**
  * Was das Groessenmenue zu jeder Reihe zeigt: eine kurze Ueberschrift ueber
@@ -415,6 +441,7 @@ export const THREAD_SERIES_TEXT = {
   UNC: { group: "thread.group.UNC", hint: "thread.hint.UNC" },
   UNF: { group: "thread.group.UNF", hint: "thread.hint.UNF" },
   UNEF: { group: "thread.group.UNEF", hint: "thread.hint.UNEF" },
+  "8UN": { group: "thread.group.8UN", hint: "thread.hint.8UN" },
   G: { group: "thread.group.G", hint: "thread.hint.G" },
   NPT: { group: "thread.group.NPT", hint: "thread.hint.NPT" },
   bottle: { group: "thread.group.bottle", hint: "thread.hint.bottle" },
@@ -425,6 +452,7 @@ export const THREAD_SIZE_GROUPS: ReadonlyArray<{ series: ThreadSeries; sizes: re
   { series: "UNC", sizes: INCH_COARSE_SIZES },
   { series: "UNF", sizes: INCH_FINE_SIZES },
   { series: "UNEF", sizes: INCH_EXTRA_FINE_SIZES },
+  { series: "8UN", sizes: INCH_EIGHT_SIZES },
   { series: "G", sizes: PIPE_SIZES },
   { series: "NPT", sizes: NPT_SIZES },
   { series: "bottle", sizes: BOTTLE_SIZES },
@@ -450,6 +478,7 @@ function pipeSizeAt(diameter: number) {
 export function threadUsesInchPitch(diameter: number) {
   return INCH_ROWS.some((row) => Math.abs(row.diameter * MILLIMETRES_PER_INCH - diameter) < SIZE_MATCH_TOLERANCE)
     || INCH_EXTRA_FINE_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE)
+    || INCH_EIGHT_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE)
     || pipeSizeAt(diameter) !== null
     || NPT_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE);
 }
