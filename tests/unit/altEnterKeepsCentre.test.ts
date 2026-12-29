@@ -68,7 +68,7 @@ describe("the diameter of a round body lying on its side grows round its axis (D
   const lying = (kind: string, extra: Partial<WorkplaneShape> = {}) => ({ id: kind, name: kind, kind, color: "#888888", x: 0, z: 0, elevation: 15, size: 20, width: 20, depth: 20, height: 40, rotation: 0, rotationX: 90, ...extra }) as WorkplaneShape;
 
   it("keeps the axis of a cylinder and a tube on their side, without a key", () => {
-    for (const kind of ["cylinder", "tube", "cone", "ellipse"]) {
+    for (const kind of ["cylinder", "tube", "cone", "ellipse", "ring"]) {
       const before = lying(kind);
       const sized = { width: 30, depth: 30, size: 30 };
       expect(diameterKeepsAxis(before, sized, "width")).toBe(true);

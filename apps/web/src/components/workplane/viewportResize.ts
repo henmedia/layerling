@@ -618,7 +618,7 @@ export function patchKeepingWorldCenterWhenResized(shape: WorkplaneShape, patch:
 }
 
 /** Round bodies whose width and depth are a diameter round their own axis. */
-const AXIS_ROUND_KINDS = new Set<string>(["cylinder", "tube", "cone", "ellipse"]);
+const AXIS_ROUND_KINDS = new Set<string>(["cylinder", "tube", "cone", "ellipse", "ring"]);
 
 /**
  * Whether a size typed for this body only changes its diameter while it lies tilted, so it should grow round its axis.
