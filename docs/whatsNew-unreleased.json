@@ -523,5 +523,20 @@
     "guide": {
       "section": "yourBackup"
     }
+  },
+  {
+    "title": {
+      "en": "Focus mode: the footer at the bottom edge",
+      "de": "Fokusmodus: die Fußzeile am unteren Rand",
+      "da": "Fokustilstand: sidefoden ved den nederste kant"
+    },
+    "body": {
+      "en": "In focus mode, rest the mouse at the bottom edge of the window and the footer slides in over the view, with the guide and the bug report. Move away and it goes again. The view keeps its size.",
+      "de": "Ruht die Maus im Fokusmodus am unteren Fensterrand, blendet sich die Fußzeile über der Ansicht ein, mit Anleitung und Fehlerbericht. Ziehst du die Maus weg, verschwindet sie wieder. Die Ansicht behält ihre Größe.",
+      "da": "Hold musen ved vinduets nederste kant i fokustilstand, så glider sidefoden ind over visningen, med vejledningen og fejlrapporten. Flyt musen væk, og den forsvinder igen. Visningen beholder sin størrelse."
+    },
+    "guide": {
+      "section": "focusMode"
+    }
   }
 ]
