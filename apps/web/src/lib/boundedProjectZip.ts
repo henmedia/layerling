@@ -65,6 +65,14 @@ export function forgetDeflatedProjectEntries() {
 /** How long small files are deflated on the page's thread before it is handed back for a click or a frame. */
 export const PROJECT_ZIP_SLICE_MS = 8;
 
+/**
+ * How long a compression worker may go without answering before it counts as lost (plus 1 s per MB).
+ * fflate's browser worker wrapper attaches no `onerror` handler, so a worker killed by OOM or blocked
+ * by policy otherwise leaves `boundedProjectZip` unsettled forever and wedges the autosave queue.
+ */
+export const PROJECT_ZIP_WORKER_TIMEOUT_MS = 60_000;
+const zipWorkerTimeoutMs = (bytes: number) => PROJECT_ZIP_WORKER_TIMEOUT_MS + Math.ceil(bytes / (1024 * 1024)) * 1000;
+
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 // A hidden window may be frozen or closed at any moment, and its timers run late: there the archive is finished in one go.
@@ -114,8 +122,18 @@ export function boundedProjectZip(
     let resting = false;
     let breather: MessageChannel | undefined;
     const workers = new Set<AsyncZipDeflate>();
+    const workerTimers = new Map<AsyncZipDeflate, ReturnType<typeof setTimeout>>();
+    const clearWorkerTimer = (stream: AsyncZipDeflate) => {
+      const timer = workerTimers.get(stream);
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        workerTimers.delete(stream);
+      }
+    };
     const settle = () => {
       settled = true;
+      for (const timer of workerTimers.values()) clearTimeout(timer);
+      workerTimers.clear();
       breather?.port1.close();
       breather?.port2.close();
       breather = undefined;
@@ -204,7 +222,15 @@ export function boundedProjectZip(
               : onThread ? new ZipDeflate(name, { level })
                 : new AsyncZipDeflate(name, { level });
           }
-          if (stream instanceof AsyncZipDeflate) workers.add(stream);
+          const isAsyncDeflate = stream instanceof AsyncZipDeflate;
+          const armWorkerTimer = () => {
+            if (!isAsyncDeflate) return;
+            clearWorkerTimer(stream);
+            workerTimers.set(stream, setTimeout(() => {
+              fail(new Error("Compressing the design timed out"));
+            }, zipWorkerTimeoutMs(size)));
+          };
+          if (isAsyncDeflate) workers.add(stream);
           // DOS dates use local getters; UTC midnight can become 1979 west of UTC.
           stream.mtime = new Date(1980, 0, 1);
           archive.add(stream);
@@ -214,6 +240,10 @@ export function boundedProjectZip(
           active++;
           stream.ondata = (error, data, final) => {
             if (settled) return;
+            if (isAsyncDeflate) {
+              if (error || final) clearWorkerTimer(stream);
+              else armWorkerTimer();
+            }
             try {
               forward(error, data, final);
             } catch (failure) {
@@ -226,7 +256,7 @@ export function boundedProjectZip(
             }
             if (deflated && data.length > 0) deflated.push(data);
             if (final) {
-              if (stream instanceof AsyncZipDeflate) workers.delete(stream);
+              if (isAsyncDeflate) workers.delete(stream);
               if (deflated && key !== undefined) {
                 keepDeflatedEntry(key, { data: joinedBytes(deflated), size: stream.size, crc: stream.crc, flag: (stream as { flag?: number }).flag });
               }
@@ -246,11 +276,13 @@ export function boundedProjectZip(
           } else if (isLazyZipFile(file)) {
             const bytes = sizedLazyBytes(name, file);
             // Made for this archive, so the worker may take the buffer: no copy as below.
+            armWorkerTimer();
             stream.push(bytes, true);
           } else {
             // AsyncZipDeflate transfers its input buffer to the worker. Keep the
             // caller's assets intact, as the previous zip() API did by default.
-            stream.push(stream instanceof AsyncZipDeflate ? file.slice() : file, true);
+            armWorkerTimer();
+            stream.push(isAsyncDeflate ? file.slice() : file, true);
           }
         }
       } catch (error) {

@@ -1597,19 +1597,46 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
       }
       // Stream through AsyncInflate in bounded slices instead of one-shot inflate({ size }): fflate's one-shot inflate
       // truncates to `size` without failing after decompressing the entire bomb stream.
+      // fflate's browser worker wrapper attaches no `onerror`, so a worker killed by OOM or blocked by policy would hang
+      // opening forever; if it stalls past the budget, fall back to bounded synchronous inflation on the intact bytes.
+      const workerTimeoutMs = 60_000 + Math.ceil(entry.expanded / (1024 * 1024)) * 1000;
       let done = false;
       let filled = 0;
       const chunks: Uint8Array[] = [];
       let inflater: AsyncInflate;
+      let watchdog: ReturnType<typeof setTimeout> | null = null;
+      const clearWatchdog = () => {
+        if (watchdog !== null) {
+          clearTimeout(watchdog);
+          watchdog = null;
+        }
+      };
       const terminate = () => {
+        clearWatchdog();
         if (done) return;
         done = true;
         inflater.terminate();
+      };
+      const armWatchdog = () => {
+        clearWatchdog();
+        watchdog = setTimeout(() => {
+          if (done || failed) return;
+          done = true;
+          running.delete(terminate);
+          inflater.terminate();
+          try {
+            files[entry.name] = inflateBounded(entry.packed, entry.expanded, entry.name);
+            startNext();
+          } catch (error) {
+            fail(error);
+          }
+        }, workerTimeoutMs);
       };
       try {
         inflater = new AsyncInflate((error, chunk, final) => {
           if (done || failed) return;
           if (error) {
+            clearWatchdog();
             done = true;
             running.delete(terminate);
             inflater.terminate();
@@ -1618,6 +1645,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
           }
           if (chunk && chunk.byteLength > 0) {
             if (filled + chunk.byteLength > entry.expanded) {
+              clearWatchdog();
               done = true;
               running.delete(terminate);
               inflater.terminate();
@@ -1628,6 +1656,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
             filled += chunk.byteLength;
           }
           if (final) {
+            clearWatchdog();
             done = true;
             running.delete(terminate);
             inflater.terminate();
@@ -1644,6 +1673,8 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
             }
             files[entry.name] = out;
             startNext();
+          } else {
+            armWatchdog();
           }
         });
       } catch (error) {
@@ -1658,8 +1689,10 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         const piece = entry.packed.slice(at, end);
         at = end;
         try {
+          armWatchdog();
           inflater.push(piece, at >= entry.packed.byteLength);
         } catch (error) {
+          clearWatchdog();
           done = true;
           running.delete(terminate);
           inflater.terminate();
