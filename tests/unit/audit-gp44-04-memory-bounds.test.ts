@@ -190,8 +190,8 @@ describe("audit gp44-04: 300-command memory and ref bounds", () => {
     expect(surfSlice).toContain("surfaceTextureRunsRef.current.delete(current.id)");
 
     const skIdx = src.indexOf("const sketchRebuildFailedRef = useRef");
-    const skSlice = src.slice(skIdx, skIdx + 500);
-    expect(skSlice).toContain("while (failed.size > 64)");
+    // No limit of its own: with more failing bodies than it held, the first came round again for ever. A project change clears it.
+    expect(src.slice(skIdx, skIdx + 300)).not.toContain(".size >");
 
     const projChangeIdx = src.indexOf("lastProjectIdRef.current = projectId;");
     const projChangeSlice = src.slice(projChangeIdx, projChangeIdx + 600);

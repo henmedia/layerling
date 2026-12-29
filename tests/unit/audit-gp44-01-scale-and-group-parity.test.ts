@@ -173,6 +173,10 @@ const LEGACY_KEPT_FEATURE_VOLUME_DIFF = new Set([
   "patties",
   "windowFrame",
   "box (boxFrame)",
+  // Only in height: its screw holes stay round.
+  "pipeClamp",
+  "pipeClamp (slots+spacer)",
+  "pipeClamp (twoPipes)",
 ]);
 
 // Discrete/fixed-feature shapes that intentionally quantize or shift box center when scaled 200% -> 50%:
@@ -338,6 +342,10 @@ describe("Audit gp44-01: restoreGroupedChildren vs scaleShapesByPercent parity a
       size: Math.max(shapeWidth(base) * 1.5, shapeDepth(base) * 0.8),
     });
     expect(groupOpensAsDrawn(nonUniform)).toBe(false);
+
+    // Sideways alone the rungs stay where they are: it opens as drawn, as in 1.218.0, and its edges keep their numbers.
+    const sideways = canonicalizeShape({ ...base, width: shapeWidth(base) * 1.3, size: Math.max(shapeWidth(base) * 1.3, shapeDepth(base)) });
+    expect(groupOpensAsDrawn(sideways)).toBe(true);
   });
 
   it("scales pipeClamp mm settings on group ungroup while leaving unresized groups and baked meshes unchanged", () => {
@@ -366,9 +374,9 @@ describe("Audit gp44-01: restoreGroupedChildren vs scaleShapesByPercent parity a
     expect(restored.pipeClampSlotPitch).toBeCloseTo(clamp.pipeClampSlotPitch! * 1.5, 4);
     expect(restored.pipeClampSlotDepth).toBeCloseTo(clamp.pipeClampSlotDepth! * 1.5, 4);
 
-    // Height-only stretch of pipeClamp keeps groupOpensAsDrawn false (screw holes would stretch oval in drawn mesh).
+    // Stretched in height alone it opens as in 1.218.0: edges treated on such a group keep their numbers.
     const tallOnly = canonicalizeShape({ ...base, height: base.height * 1.5 });
-    expect(groupOpensAsDrawn(tallOnly)).toBe(false);
+    expect(groupOpensAsDrawn(tallOnly)).toBe(true);
 
     // Baked (importedMesh) pipeClamp in a stretched group scales its box without overwriting settings.
     const baked = canonicalizeShape({

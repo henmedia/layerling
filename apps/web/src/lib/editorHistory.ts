@@ -342,6 +342,7 @@ type ShapeSerialization = {
   stringEpoch?: number;
 };
 
+const MAX_KEPT_SERIALIZATION = 16_384;
 const shapeSerializations = new WeakMap<WorkplaneShape, ShapeSerialization>();
 
 function serializeCanonicalShape(shape: WorkplaneShape): ShapeSerialization {
@@ -374,7 +375,9 @@ function serializeCanonicalShape(shape: WorkplaneShape): ShapeSerialization {
       stringEpoch: strings.length ? epoch : undefined,
     };
   }
-  shapeSerializations.set(shape, result);
+  // A long text (painted strokes, an own picture) is made again each time: kept for every undo step, each version of
+  // the body held a copy of its own.
+  if (result.json.length <= MAX_KEPT_SERIALIZATION) shapeSerializations.set(shape, result);
   return result;
 }
 

@@ -1115,6 +1115,11 @@ function resizeShapeFromFrameHandleBox(
         uniformScale = 1;
       } else if (Boolean(signs.x) !== Boolean(signs.z)) {
         uniformScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+        // The pulled side stays (fixed, or not far enough for the next step): the other one stays as well, or it alone grew.
+        if (Math.abs(uniformScale - 1) < 1e-9) {
+          nextWidth = width;
+          nextDepth = depth;
+        }
       } else {
         uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
       }
@@ -1275,6 +1280,11 @@ function resizeShapeFromFrameHandleBox(
         uniformScale = 1;
       } else if (Boolean(signs.x) !== Boolean(signs.z)) {
         uniformScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+        // The pulled side stays (fixed, or not far enough for the next step): the other one stays as well, or it alone grew.
+        if (Math.abs(uniformScale - 1) < 1e-9) {
+          nextWidth = width;
+          nextDepth = depth;
+        }
       } else {
         uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
       }
@@ -1364,6 +1374,11 @@ function resizeShapeFromFrameHandleBox(
         uniformScale = 1;
       } else if (Boolean(signs.x) !== Boolean(signs.z)) {
         uniformScale = signs.x ? nextWidth / Math.max(MIN_SHAPE_SIZE, width) : nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+        // The pulled side stays (fixed, or not far enough for the next step): the other one stays as well, or it alone grew.
+        if (Math.abs(uniformScale - 1) < 1e-9) {
+          nextWidth = width;
+          nextDepth = depth;
+        }
       } else {
         uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
       }
@@ -1412,7 +1427,12 @@ function resizeShapeFromFrameHandleBox(
       if (draggedW && draggedD) uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
       else if (draggedW) uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
       else if (draggedD) uniformScale = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
-      else uniformScale = 1;
+      else {
+        // Only the fixed thickness was pulled: the other side stays as well, or it alone grew.
+        uniformScale = 1;
+        if (!signs.x) nextWidth = width;
+        if (!signs.z) nextDepth = depth;
+      }
     }
   } else {
     const least = leastOwnSizes(shape);
@@ -1595,7 +1615,9 @@ export function resizeKeepingProportionsFromHeight(
     }
     if (isParametricShelfConnector(startShape)) {
       const minSc = shelfConnectorSizedPatch(startShape, { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE });
-      return Math.max((minSc.height ?? startShape.height) / startShape.height, (minSc.width ?? shapeWidth(startShape)) / shapeWidth(startShape), (minSc.depth ?? shapeDepth(startShape)) / shapeDepth(startShape));
+      // A straight one has a fixed depth, which holds nothing back.
+      const depthRatio = startShape.shelfConnectorType === "straight" ? 0 : (minSc.depth ?? shapeDepth(startShape)) / shapeDepth(startShape);
+      return Math.max((minSc.height ?? startShape.height) / startShape.height, (minSc.width ?? shapeWidth(startShape)) / shapeWidth(startShape), depthRatio);
     }
     if (isParametricThread(startShape)) {
       const minThread = threadFootprintPatch({ ...startShape, width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE });

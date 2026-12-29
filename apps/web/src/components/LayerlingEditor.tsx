@@ -16588,15 +16588,6 @@ export function LayerlingEditor({
    */
   const sketchRebuildBusyRef = useRef(false);
   const sketchRebuildFailedRef = useRef(new Set<string>());
-  const rememberSketchRebuildFailure = (fingerprint: string) => {
-    const failed = sketchRebuildFailedRef.current;
-    failed.add(fingerprint);
-    while (failed.size > 64) {
-      const oldest = failed.values().next().value;
-      if (oldest === undefined) break;
-      failed.delete(oldest);
-    }
-  };
   const [sketchRebuildRound, setSketchRebuildRound] = useState(0);
   // Whether the rebuild below is held back by an open tool, for the AI bridge's wait (Discussion #2591).
   const sketchRebuildHeldRef = useRef(false);
@@ -16631,7 +16622,7 @@ export function LayerlingEditor({
             replaceRebuiltShape(stale.id, fingerprint, placeSketchShape(extrusion, placementWorkplaneRef.current, stale));
           })
           .catch((error) => {
-            rememberSketchRebuildFailure(fingerprint);
+            sketchRebuildFailedRef.current.add(fingerprint);
             setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
           })
           .finally(() => {
@@ -16666,13 +16657,13 @@ export function LayerlingEditor({
             ...(stale.formulas ? { formulas: stale.formulas } : {}),
           });
           if (revolveBodyStretch(placed)) {
-            rememberSketchRebuildFailure(fingerprint);
+            sketchRebuildFailedRef.current.add(fingerprint);
             return;
           }
           replaceRebuiltShape(stale.id, fingerprint, placed);
         })
         .catch((error) => {
-          rememberSketchRebuildFailure(fingerprint);
+          sketchRebuildFailedRef.current.add(fingerprint);
           setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
         })
         .finally(() => {
@@ -23429,7 +23420,11 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint([current]);
     const { area, name } = await svgIconArea(source.name, source.svg, stack.width, Boolean(source.picture));
     const next = await layeredIconShape(area, stack.layers, stack.place, stack.ids, current.id, withNewName(current, name), stack.keyring, stack.flush, stack.back);
-    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return false;
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return false;
+    if (historyJumpRef.current !== sourceHistoryJump) {
+      setNotice(t("threadInsert.status.changedWhile"));
+      return false;
+    }
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return false;
@@ -23614,7 +23609,9 @@ export function LayerlingEditor({
     }
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
-    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || historyViewStateRef.current) return;
+    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
+    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
     if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));

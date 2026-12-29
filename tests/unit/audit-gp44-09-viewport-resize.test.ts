@@ -13,6 +13,7 @@ import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObj
 import { framePoint } from "@/components/workplane/viewportTransformOverlays";
 import { quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { brickSizedPatch } from "@/lib/brickResize";
+import { shelfConnectorSizedPatch } from "@/lib/shelfConnector";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import {
   makeShapeFromAsset,
@@ -248,5 +249,31 @@ describe("audit gp44-09: viewportResize keeps opposite side and center pinned ac
     const sf = selectionFrameForShapes([slope], [slope.id], wp)!;
     const slopeShrink = dragSide(slope, "near-mid", { z: -sf.depth + 0.5 }, { keep: true });
     expect(anchorDriftZ(slopeShrink.startFrame, slopeShrink.afterFrame)).toBeLessThan(0.01);
+  });
+
+  it("a straight shelf connector shrinks with the height arrow under Keep proportions, its fixed depth holds nothing back", () => {
+    const base = make("shelfConnector");
+    const straight = canonicalizeShape({ ...base, ...shelfConnectorSizedPatch({ ...base, shelfConnectorType: "straight" }, { width: 60, height: 28 }), shelfConnectorType: "straight" });
+    const small = dragHeight(straight, straight.height * 0.6, false, true);
+    expect(small.after.height).toBeLessThan(straight.height * 0.7);
+    expect(small.after.width!).toBeLessThan(straight.width! * 0.8);
+    expect(small.after.depth!).toBeCloseTo(straight.depth!, 4);
+  });
+
+  it("no lying body grows along one side alone when the pulled side cannot follow", () => {
+    const openGrid = canonicalizeShape({ ...makeShapeFromAsset(skadisOpenGridAsset, { x: 0, z: 0, elevation: 0 }), id: "og" });
+    const own = (shape: WorkplaneShape) => [shape.width!, shape.depth!, shape.height];
+    for (const base of [openGrid, make("gridfinity"), make("brick")]) {
+      for (const turn of [{ rotationX: 90 }, { rotationZ: 90 }] as Partial<WorkplaneShape>[]) {
+        const shape = canonicalizeShape({ ...base, ...turn });
+        const frame = selectionFrameForShapes([shape], [shape.id], wp)!;
+        for (const [handle, delta] of [["right-mid", { x: frame.width * 0.4 }], ["near-mid", { z: frame.depth * 0.4 }]] as const) {
+          const { after, afterFrame } = dragSide(shape, handle, delta, { keep: true });
+          const pulled = handle === "right-mid" ? [frame.width, afterFrame.width] : [frame.depth, afterFrame.depth];
+          if (Math.abs(pulled[1] - pulled[0]) > 1e-6) continue;
+          own(after).forEach((size, index) => expect(size, `${base.kind} ${JSON.stringify(turn)} ${handle}`).toBeCloseTo(own(shape)[index], 4));
+        }
+      }
+    }
   });
 });

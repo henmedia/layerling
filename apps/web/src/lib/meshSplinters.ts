@@ -430,11 +430,10 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   let largestRoot = -1;
   let largestCount = -1;
   triangles.forEach((count, root) => {
-    if (isEnclosedNegative(root)) return;
-    if (count > largestCount) {
-      largestCount = count;
-      largestRoot = root;
-    }
+    // The count first: looking for the shell round a cavity goes through all pieces.
+    if (count <= largestCount || isEnclosedNegative(root)) return;
+    largestCount = count;
+    largestRoot = root;
   });
   if (largestRoot === -1) {
     triangles.forEach((count, root) => {

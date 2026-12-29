@@ -6335,8 +6335,9 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
     if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
-    // A pipe clamp's horizontal screw holes stretch oval when scaled in height alone.
-    if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1)) return false;
+    // A pipe clamp made wider and higher takes its mm settings along when opened. Stretched in height alone it opens as it
+    // did in 1.218.0, its screw holes round: its exact edges keep their numbers.
+    if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1) && !(even(partScale.width, 1) && even(partScale.depth, 1))) return false;
     // A keyhole's circular head and a screw boss's circular post cannot stretch unevenly across X and Z.
     if ((child.kind === "keyhole" || child.kind === "screwBoss") && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
     // Letters fill their box by its smaller side and keep their proportions: opened, a lettering stretched unevenly is
@@ -6372,7 +6373,8 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       if (child.kind === "profileBar" && !profileBarIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "gemstone" && !gemstoneIsStretched({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, { ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) })) return false;
-      if (child.kind === "cagedLadder" && (!even(partScale.width, partScale.depth) || !even(partScale.width, partScale.height) || !cagedLadderIsStretched(child, restored, partScale.width))) return false;
+      // Its rungs and hoops follow the height; stretched sideways alone it opens as drawn, and its edges keep their numbers.
+      if (child.kind === "cagedLadder" && !even(partScale.height, 1) && (!even(partScale.width, partScale.depth) || !even(partScale.width, partScale.height) || !cagedLadderIsStretched(child, restored, partScale.width))) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
