@@ -187,7 +187,7 @@ export function iconLayersOf(all: WorkplaneShape[]): IconLayerStack | null {
   const bodies = shapes as Array<WorkplaneShape & { sketchProfile: SketchProfile }>;
   if (new Set(bodies.map((shape) => outlineKey(shape.sketchProfile))).size !== 1) return null;
   // Ordered along the tag's own up, which is not the world's on a side face (#696).
-  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(bodies[0]));
+  const up = new THREE.Vector3(0, bodies[0].mirrorY ? -1 : 1, 0).applyQuaternion(quaternionForShape(bodies[0]));
   const footOf = (shape: WorkplaneShape) => new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z).addScaledVector(up, -shape.height / 2);
   // Laid in flush (#215) the layers above the bottom one start on one level: the narrower is the one above.
   const grownBy = (shape: WorkplaneShape & { sketchProfile: SketchProfile }) => {
