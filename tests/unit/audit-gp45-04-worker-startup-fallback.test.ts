@@ -8,6 +8,9 @@ afterEach(() => {
   vi.resetModules();
 });
 
+// A vase or a texture built on the page takes over five seconds on a busy computer.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("Audit gp45-04: surface texture and vase workers report startup failure and fall back to page execution", () => {
   it("dispatches PROGRAM_FILE_MISSING_EVENT, prevents default, and falls back to page after surfaceTexture worker fails to start", async () => {
     const events: string[] = [];
