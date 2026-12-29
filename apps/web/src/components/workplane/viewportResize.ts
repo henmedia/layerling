@@ -31,6 +31,7 @@ import { canonicalizeShape, cleanNearZero, isOvalFootprint, keepsRoundFootprint,
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
+import { isBakedShelfConnector } from "@/lib/shelfConnector";
 import { measuredShapeExtent, measuredShapesExtent, projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, boxDimensionsAlongAxes, clamp, selectionFrameForShapes } from "./viewportShapeObjects";
 import { framePoint, frameLocalPoint, selectionFrameCorners } from "./viewportTransformOverlays";
@@ -763,7 +764,7 @@ export function patchWithUniformHeightScale(
   const turningKnobPreScaled = (shape.kind === "turningKnob" || shape.kind === "shelfConnector") && hasOwnParametricSetting(shape, patch) && wantedHeight !== undefined;
   if (!isParametricShapedCylinder(shape) && !turningKnobPreScaled) patch = pulleySizedPatch(shape, patch);
   // A brick of the free scale (and a 3D shelf corner) took its height along with its width or depth: scaled below as well, it grew twice.
-  const corner3dGrew = shape.kind === "shelfConnector" && shape.shelfConnectorType === "corner3d" && (wantedWidth !== undefined || wantedDepth !== undefined);
+  const corner3dGrew = shape.kind === "shelfConnector" && !isBakedShelfConnector(shape) && shape.shelfConnectorType === "corner3d" && (wantedWidth !== undefined || wantedDepth !== undefined);
   const grownWhole = (isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined)) || turningKnobPreScaled || corner3dGrew;
   // Its elevation was worked out for the old height: the middle stays where the patch put it, or a tilted brick and one
   // on a wall slid along the face they stand on.

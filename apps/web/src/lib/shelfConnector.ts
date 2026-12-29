@@ -2081,15 +2081,16 @@ function solveCorner3dArmLength(
   return round4((lo + hi) / 2);
 }
 
+/** A split, rounded, hollowed or cut connector: a body of its own that stretches with its box. */
+export const isBakedShelfConnector = (shape: Partial<WorkplaneShape>) =>
+  Boolean(shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length);
+
 /**
  * Handles viewport handle drags and typed box dimensions (hooked into `pulleySizedPatch`):
  * - For flat types: width/depth change arm length (one common value); height changes grip depth.
  * - For 3D corner: dragging ANY handle (width, depth or height) changes arm length uniformly.
  * - Board thickness, clearance, wall, base and screw holes are never stretched.
  */
-const isBakedShelfConnector = (shape: Partial<WorkplaneShape>) =>
-  Boolean(shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length);
-
 export function shelfConnectorSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (shape.kind !== "shelfConnector" || isBakedShelfConnector(shape)) return patch;
   const current = shelfConnectorPlan(shelfConnectorFieldsOf(shape));
