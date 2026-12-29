@@ -19,6 +19,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { isSaveShortcut } from "@/lib/keyPressed";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { normalizeWheelStep } from "@/lib/wheelValueStep";
 import { useSettingsSearch } from "@/lib/useSettingsSearch";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { SpaceMouseSetting } from "@/components/workplane/SpaceMouseSetting";
@@ -3028,7 +3029,7 @@ function WorkspaceToggle({
  * One step of the mouse wheel, typed in the unit shown (`perUnit` of the stored unit each). Emptied, a field that
  * allows Auto goes back to it; otherwise an empty or unreadable entry keeps the step it had.
  */
-function WheelStepField({
+export function WheelStepField({
   id,
   label,
   description,
@@ -3049,7 +3050,13 @@ function WheelStepField({
 }) {
   const shown = allowAuto && value <= 0 ? "" : String(Math.round((value / perUnit) * 1e6) / 1e6);
   const [draft, setDraft] = useState<string | null>(null);
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      setDraft(null);
+      return;
+    }
     if (draft === null) return;
     setDraft(null);
     if (draft.trim() === "") {
@@ -3057,7 +3064,10 @@ function WheelStepField({
       return;
     }
     const parsed = parseMeasurementInput(draft);
-    if (Number.isFinite(parsed) && (parsed > 0 || (allowAuto && parsed === 0))) onChange(parsed * perUnit);
+    if (!Number.isFinite(parsed) || !(parsed > 0 || (allowAuto && parsed === 0))) return;
+    const raw = parsed * perUnit;
+    if (!Number.isFinite(raw)) return;
+    onChange(normalizeWheelStep(raw, value, allowAuto));
   };
   return (
     <div className="workspace-select workspace-wheel-step" data-help={label}>
@@ -3070,12 +3080,24 @@ function WheelStepField({
           data-wheel-step="off"
           value={draft ?? shown}
           placeholder={allowAuto ? t("workspace.wheelAuto") : undefined}
-          onFocus={(event) => selectWholeValue(event.currentTarget)}
+          onFocus={(event) => {
+            cancelledRef.current = false;
+            selectWholeValue(event.currentTarget);
+          }}
           onChange={(event) => setDraft(event.currentTarget.value)}
           onBlur={commit}
           onKeyDown={(event) => {
             if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-            if (event.key === "Enter") event.currentTarget.blur();
+            if (event.key === "Enter") {
+              event.currentTarget.blur();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
+              cancelledRef.current = true;
+              setDraft(null);
+              event.currentTarget.blur();
+            }
           }}
         />
         <span>{unitLabel}</span>
