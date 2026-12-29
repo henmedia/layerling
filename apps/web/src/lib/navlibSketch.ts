@@ -35,6 +35,7 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
   const hit = { from: [0, 0, CAMERA_HEIGHT], direction: [0, 0, -1] };
   // Whether 3DxWare read the view or extents since its last step, and what it last sent (as in navlibCamera.ts).
   let inMotion = false;
+  let motionEnded = -Infinity;
   let readSinceStep = false;
   let lastSent: { x: number; z: number } | null = null;
   let readExtentsSinceStep = false;
@@ -117,9 +118,10 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
         const view = host.view();
         const { width, depth } = host.plate();
         const factors = navlibMotionFactors(host.motion?.());
-        // The step from 3DxWare's last camera (within a motion) or from where the view is now, sideways and up the screen.
+        // The step from 3DxWare's last camera (within a motion or a trailing frame right after) or from where the view is now.
+        const trailing = !inMotion && performance.now() - motionEnded <= 300;
         const ref =
-          inMotion && !readFirst && sentBefore && Math.abs(sentBefore.x) < NAVLIB_REACH && Math.abs(sentBefore.z) < NAVLIB_REACH
+          (inMotion || trailing) && !readFirst && sentBefore && Math.abs(sentBefore.x) < NAVLIB_REACH && Math.abs(sentBefore.z) < NAVLIB_REACH
             ? sentBefore
             : view.pan;
         const x = view.pan.x + (sent.x - ref.x) * factors.shift;
@@ -143,7 +145,8 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
         const half = host.visibleHalf();
         if (!half || host.held?.()) return true;
         const view = host.view();
-        const refHalfHeight = inMotion && !readFirst && sentBefore !== null ? sentBefore : half.height;
+        const trailing = !inMotion && performance.now() - motionEnded <= 300;
+        const refHalfHeight = (inMotion || trailing) && !readFirst && sentBefore !== null ? sentBefore : half.height;
         const step = (refHalfHeight / nextHalfHeight) ** navlibMotionFactors(host.motion?.()).zoom;
         host.setView({ ...view, zoom: clamp(view.zoom * step, host.minZoom?.() ?? SKETCH_MIN_ZOOM, SKETCH_MANUAL_MAX_ZOOM) });
         return true;
@@ -167,10 +170,11 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
       case "transaction":
         return true;
       case "motion":
-        if (value !== true || !inMotion) {
+        if (value === true && !inMotion) {
           lastSent = null;
           lastSentHalfHeight = null;
         }
+        if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;
         return true;
       default:

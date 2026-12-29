@@ -220,10 +220,15 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   const hit = { from: new THREE.Vector3(), direction: new THREE.Vector3(0, 0, -1), selectionOnly: false };
   let pendingTarget: THREE.Vector3 | null = null;
   let pivot: THREE.Vector3 | null = null;
+  // The pivot 3DxWare orbits around while it has not written `pivot.position` itself: captured from `host.target()`
+  // when a motion begins (or when 3DxWare reads `pivot.position`/`view.target`), so moving `host.target()` during a
+  // scaled or clamped motion does not inject phantom pan into subsequent frames.
+  let motionPivot: THREE.Vector3 | null = null;
   let inMotion = false;
   let motionEnded = -Infinity;
-  // Whether 3DxWare read the camera or extents since its last step, and what it last sent: during a motion 3DxWare
-  // keeps its own camera and rarely reads ours, so each step is taken from its last one rather than from the page's.
+  // Whether 3DxWare read the camera or extents since its last step, and what it last sent: during a motion (and on
+  // a trailing frame right after `motion: false`) 3DxWare keeps its own camera and rarely reads ours, so each step is
+  // taken from its last one rather than from the page's.
   let readSinceStep = false;
   let lastSent: number[] | null = null;
   let readExtentsSinceStep = false;
@@ -266,6 +271,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         return [-halfWidth + shift, -halfHeight, -camera.far, halfWidth + shift, halfHeight, camera.far];
       }
       case "view.target":
+        if (!pivot) motionPivot = host.target().clone();
         return host.target().toArray();
       case "view.rotatable":
         // Also while a view button holds the view, which takes back the turn itself: a view 3DxWare may not turn
@@ -287,6 +293,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
       case "selection.extents":
         return boxArray(host.selectionBox() ?? host.modelBox() ?? fallbackBox());
       case "pivot.position":
+        if (!pivot) motionPivot = host.target().clone();
         return (pivot ?? host.target()).toArray();
       case "pivot.user":
         return false;
@@ -323,11 +330,14 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const rotation = new THREE.Quaternion();
     new THREE.Matrix4().fromArray(matrix).decompose(sentPosition, rotation, new THREE.Vector3());
     const before = camera.quaternion.clone();
-    // Within a motion and without a read in between, measure 3DxWare's step from the camera it sent last, not from the
-    // page's (which diverges whenever speed != 1, a direction is reversed, a limit holds it back, or turntable drops roll).
+    // Within a motion (or on a trailing frame right after `motion: false`) and without a read in between, measure
+    // 3DxWare's step from the camera it sent last, not from the page's (which diverges whenever speed != 1, a
+    // direction is reversed, a limit holds it back, or turntable drops roll).
+    const trailing = !inMotion && performance.now() - motionEnded <= 300;
+    const continuing = (inMotion || trailing) && !readFirst && sentBefore !== null;
     let refPosition = camera.position.clone();
     let refRotation = before.clone();
-    if (inMotion && !readFirst && sentBefore) {
+    if (continuing) {
       const prevPosition = new THREE.Vector3();
       const prevRotation = new THREE.Quaternion();
       new THREE.Matrix4().fromArray(sentBefore).decompose(prevPosition, prevRotation, new THREE.Vector3());
@@ -336,18 +346,20 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         refRotation = prevRotation;
       }
     }
+    const sent = rotation.clone().multiply(refRotation.clone().invert());
     // 3DxWare's own view buttons set the camera square to a side: that is the view button of the same name. Away
-    // from a motion of the cap it is one, pressed again too; within one, or just after it (a last frame), only a
-    // move onto a side that 3DxWare's camera was not square to already (a pan in a square view stays square).
+    // from a motion of the cap it is one, pressed again too; on the first frame of a motion (not mid-orbit, where a
+    // cap turn passing a 90° face must not hijack the view), or on a sudden snap right after motion ended, only a move
+    // onto a side that 3DxWare's camera was not square to already (a pan in a square view stays square).
     const face = squareFace(rotation);
-    const pressed = !inMotion && performance.now() - motionEnded > 300;
-    if (face && host.squareView && (pressed || face !== squareFace(refRotation))) {
+    const pressed = !inMotion && !trailing;
+    const snapped = face !== null && face !== squareFace(refRotation) && (!continuing || (!inMotion && angleOf(sent) > 10));
+    if (face && host.squareView && (pressed || snapped)) {
       host.squareView(face);
       return;
     }
     // 3DxWare turned its camera about the pivot and moved it; the move is kept as it is, the turn is the mouse's
     // (none while a view button holds the view to its side).
-    const sent = rotation.clone().multiply(refRotation.clone().invert());
     const recorded = spaceMouseReportRecording()
       ? {
           readFirst,
@@ -356,8 +368,10 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
           start: camera.position.clone(),
         }
       : null;
-    const about = (pivot ?? target).clone();
-    const turnedOnly = refPosition.clone().sub(about).applyQuaternion(sent).add(about);
+    if ((inMotion || trailing) && !pivot && !motionPivot) motionPivot = target.clone();
+    const driverAbout = (pivot ?? (inMotion || trailing ? motionPivot : null) ?? target).clone();
+    const pageAbout = (pivot ?? target).clone();
+    const turnedOnly = refPosition.clone().sub(driverAbout).applyQuaternion(sent).add(driverAbout);
     const moved = sentPosition.clone().sub(turnedOnly);
     const factors = navlibMotionFactors(host.motion?.());
     const turned = host.locked?.() ? null : turntableTurn(before, sent, factors, refRotation);
@@ -367,16 +381,16 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     // screen it is a shift sideways, a shift up or down and a zoom, each scaled and turned round as the settings say.
     moved.applyQuaternion(rotation.clone().invert());
     moved.set(moved.x * factors.shift, moved.y * factors.lift, moved.z * factors.zoom).applyQuaternion(orientation);
-    const position = camera.position.clone().sub(about).applyQuaternion(turn).add(about).add(moved);
+    const position = camera.position.clone().sub(pageAbout).applyQuaternion(turn).add(pageAbout).add(moved);
     // A matrix of numbers may still give no camera (a side squeezed to nothing, a place past every number): the view
     // stays, or it would show nothing until the page is loaded again.
     if (!(position.length() < NAVLIB_REACH) || ![orientation.x, orientation.y, orientation.z, orientation.w].every(Number.isFinite)) return;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(orientation).normalize();
     const depthOf = (point: THREE.Vector3) => point.clone().sub(position).dot(forward);
     const closest = host.minDistance();
-    // `pendingTarget` is in 3DxWare's own frame: measure its depth against the camera 3DxWare sent.
+    // `pendingTarget` is in 3DxWare's own unscaled frame: only adopt its absolute depth when zoom is unscaled.
     const sentForward = new THREE.Vector3(0, 0, -1).applyQuaternion(rotation).normalize();
-    const named = pendingTarget ? pendingTarget.clone().sub(sentPosition).dot(sentForward) : 0;
+    const named = pendingTarget && factors.zoom === 1 && !continuing ? pendingTarget.clone().sub(sentPosition).dot(sentForward) : 0;
     let depth = named > 1e-6 && named < NAVLIB_REACH ? named : depthOf(target);
     if (!(depth > closest * 1.5)) {
       // Nearly at the target, or past it: aim at what lies further ahead. Right at a surface the camera stops
@@ -425,9 +439,10 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
             lastSentHalfHeight = halfHeight;
             if (camera instanceof THREE.OrthographicCamera && !host.held?.()) {
               const range = host.zoomRange();
-              // The zoom 3DxWare asks for, as a step from its last extents (within a motion) or from the zoom now.
+              // The zoom 3DxWare asks for, as a step from its last extents (within a motion or trailing frame) or from the zoom now.
+              const trailing = !inMotion && performance.now() - motionEnded <= 300;
               const step =
-                inMotion && !readFirst && sentBefore !== null
+                (inMotion || trailing) && !readFirst && sentBefore !== null
                   ? sentBefore / halfHeight
                   : (camera.top - camera.bottom) / (2 * halfHeight) / camera.zoom;
               camera.zoom = THREE.MathUtils.clamp(camera.zoom * step ** navlibMotionFactors(host.motion?.()).zoom, range.min, range.max);
@@ -442,7 +457,10 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         // The field of view stays the app's own; 3DxWare zooms a normal view by moving the camera.
         return true;
       case "pivot.position":
-        if (isVector(value)) pivot = new THREE.Vector3(value[0], value[1], value[2]);
+        if (isVector(value)) {
+          pivot = new THREE.Vector3(value[0], value[1], value[2]);
+          motionPivot = null;
+        }
         return true;
       case "pivot.visible":
         host.showPivot(value === true ? (pivot ?? host.target()).clone() : null);
@@ -467,10 +485,12 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         if (typeof value === "number" && value > 0) pendingTarget = null;
         return true;
       case "motion":
-        // Also at its start: a view button or a late frame may have come in between.
-        if (value !== true || !inMotion) {
+        // Reset at the start of a new motion; keep `lastSent` / `lastSentHalfHeight` across `motion: false` briefly
+        // so a trailing frame right after motion ends still steps from 3DxWare's own last camera without jumping.
+        if (value === true && !inMotion) {
           lastSent = null;
           lastSentHalfHeight = null;
+          motionPivot = null;
         }
         if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;
