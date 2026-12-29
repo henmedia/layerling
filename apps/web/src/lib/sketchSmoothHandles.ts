@@ -181,8 +181,8 @@ export function withSegmentHandles(profile: SketchProfile, segmentIds: ReadonlyS
     if (!start || !end) return;
     const dx = (end.x - start.x) / 3;
     const dz = (end.z - start.z) / 3;
-    if (!start.handleOut) start.handleOut = { x: start.x + dx, z: start.z + dz };
-    if (!end.handleIn) end.handleIn = { x: end.x - dx, z: end.z - dz };
+    if (!start.locked && !start.handleOut) start.handleOut = { x: start.x + dx, z: start.z + dz };
+    if (!end.locked && !end.handleIn) end.handleIn = { x: end.x - dx, z: end.z - dz };
   });
   return next;
 }
@@ -237,7 +237,7 @@ export function tidyFreedSketchPoints(profile: SketchProfile, pointIds: Readonly
   if (!pointIds.size) return;
   const curved = (pointId: string, role: "start" | "end") => profile.segments.some((entry) =>
     (entry.kind ?? "line") !== "line" && (role === "start" ? entry.startId === pointId : entry.endId === pointId));
-  const points = profile.points.filter((point) => pointIds.has(point.id));
+  const points = profile.points.filter((point) => pointIds.has(point.id) && !point.locked);
   for (const point of points) {
     if (!curved(point.id, "start")) point.handleOut = undefined;
     if (!curved(point.id, "end")) point.handleIn = undefined;
@@ -272,8 +272,17 @@ export function sketchWithPointMode(profile: SketchProfile, id: string, mode: "c
     // On the outline only its own sides turn into curves: a construction line that meets the point stays the
     // straight helper it is. A point that only construction lines use (a sweep path) bends those.
     const onOutline = next.segments.some((segment) => !isConstructionSegment(segment) && (segment.startId === id || segment.endId === id));
-    const bends = (segment: SketchProfile["segments"][number]) =>
-      (segment.startId === id || segment.endId === id) && !(onOutline && isConstructionSegment(segment) && (segment.kind ?? "line") === "line");
+    const pointById = new Map(next.points.map((entry) => [entry.id, entry]));
+    const bends = (segment: SketchProfile["segments"][number]) => {
+      if (segment.startId !== id && segment.endId !== id) return false;
+      if (onOutline && isConstructionSegment(segment) && (segment.kind ?? "line") === "line") return false;
+      if (!point.locked) {
+        const start = pointById.get(segment.startId);
+        const end = pointById.get(segment.endId);
+        if ((start?.locked && !start.handleOut) || (end?.locked && !end.handleIn)) return false;
+      }
+      return true;
+    };
     next.segments = next.segments.map((segment) => bends(segment) ? { ...segment, kind: "bezier" } : segment);
     // The point's own handles along its neighbours; the segments around it then need the handle at
     // their other end too, or they would stay straight.
