@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ToolInsertPanel } from "@/components/workplane/ToolInsertPanel";
 import { loadTextFonts } from "@/lib/textFonts";
+import { picturePixels } from "@/lib/pictureIcon";
 import { boxOfRings, normalizeToolInsertSettings, type PocketOutline, type ToolInsertRecord, type ToolInsertSettings } from "@/lib/toolInsert";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
@@ -14,7 +17,21 @@ import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+vi.mock("@/lib/pictureIcon", async (original) => ({ ...(await original<object>()), picturePixels: vi.fn() }));
+
 const SIDE = 600;
+/** A photo of a white sheet on a dark table, with a dark tool on it. */
+function photo() {
+  const width = 320;
+  const height = 240;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
+    const paper = x >= 30 && x < 290 && y >= 28 && y < 212;
+    const tool = x >= 120 && x < 190 && y >= 90 && y < 130;
+    data.set([...(paper && !tool ? [244, 244, 240] : [48, 44, 40]), 255], (y * width + x) * 4);
+  }
+  return { width, height, data };
+}
 const cleanups: Array<() => void> = [];
 type Matrix = { a: number; b: number; e: number; f: number; inverse: () => Matrix };
 beforeAll(async () => {
@@ -96,6 +113,11 @@ describe("zooming in the picture of the tools", () => {
     expect(wheel(100, spot, { ctrlKey: true })).toBe(true);
   });
 
+  it("keeps the window from scrolling after what moves in the picture", () => {
+    const css = readFileSync(resolve(process.cwd(), "apps/web/src/app/globals.css"), "utf8");
+    expect(/\.tool-insert-panel \.tool-insert-preview \{[^}]*\}/.exec(css)![0]).toContain("overflow-anchor: none");
+  });
+
   it("zooms with the buttons, also in the large picture, which shows the same part", () => {
     mount();
     const before = viewBox();
@@ -175,14 +197,115 @@ describe("zooming in the picture of the tools", () => {
   });
 });
 
+describe("the picture's own presses and the zoom", () => {
+  it("does nothing with Ctrl and the left button while the whole picture is shown", () => {
+    mount({ grips: [{ id: "grip-1", x: 50, y: 40 }] });
+    const press = (spot: [number, number], target?: Element) => {
+      pointer("pointerdown", spot, { ctrlKey: true }, target);
+      pointer("pointerup", spot, { ctrlKey: true }, target);
+    };
+    press(at(100, 40));
+    press(at(50, 40), grips()[0]);
+    expect(grips()).toHaveLength(1);
+    click("tool-insert-click-pocket");
+    press(at(30, 30));
+    expect(document.querySelector('[data-testid="tool-insert-pocket-dropped"]')).toBeNull();
+  });
+
+  it("draws no recess where the pointer was before the wheel zoomed", () => {
+    mount();
+    pointer("pointermove", at(100, 40));
+    expect(find("tool-insert-grip-ghost")).not.toBeNull();
+    wheel(-100, at(100, 40));
+    expect(find("tool-insert-grip-ghost")).toBeNull();
+  });
+});
+
+describe("the photo with the sheet's corners", () => {
+  const sheet = () => find<SVGSVGElement>("tool-insert-sheet");
+  const box = () => sheet().getAttribute("viewBox")!.split(" ").map(Number);
+  const corners = () => [...document.querySelectorAll(".tool-insert-corner")];
+  const spotOf = (corner: Element): [number, number] => {
+    const [left, top, width] = box();
+    return [((Number(corner.getAttribute("cx")) - left) * SIDE) / width, ((Number(corner.getAttribute("cy")) - top) * SIDE) / width];
+  };
+  const by = ([x, y]: [number, number], dx: number, dy: number): [number, number] => [x + dx, y + dy];
+  async function choosePhoto() {
+    vi.mocked(picturePixels).mockResolvedValueOnce(photo());
+    const input = find<HTMLInputElement>("tool-insert-file");
+    Object.defineProperty(input, "files", { value: [new File(["photo"], "tools.png", { type: "image/png" })], configurable: true });
+    await act(async () => { input.dispatchEvent(new Event("change", { bubbles: true })); await Promise.resolve(); await Promise.resolve(); });
+    act(() => { [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((button) => button.textContent === "Photo")!.click(); });
+  }
+
+  it("is zoomed and moved like the pockets, with corners as large on the screen as before", async () => {
+    mount();
+    await choosePhoto();
+    const whole = box();
+    const radius = () => (Number(corners()[0].getAttribute("r")) * SIDE) / box()[2];
+    const before = radius();
+    click("tool-insert-zoom-in");
+    click("tool-insert-zoom-in");
+    expect(radius()).toBeCloseTo(before);
+    const zoomed = box();
+    pointer("pointerdown", [300, 200], {}, sheet());
+    pointer("pointermove", [280, 200], {}, sheet());
+    pointer("pointerup", [280, 200], {}, sheet());
+    expect(box()[0]).toBeCloseTo(zoomed[0] + (20 * zoomed[2]) / SIDE);
+    // A corner dragged goes with the pointer, and the picture stays.
+    const still = box();
+    const from = spotOf(corners()[0]);
+    const cx = Number(corners()[0].getAttribute("cx"));
+    pointer("pointerdown", from, {}, corners()[0]);
+    pointer("pointermove", by(from, 30, 0), {}, corners()[0]);
+    pointer("pointerup", by(from, 30, 0), {}, corners()[0]);
+    expect(box()).toEqual(still);
+    expect(Number(corners()[0].getAttribute("cx"))).toBeCloseTo(cx + (30 * still[2]) / SIDE);
+    click("tool-insert-zoom-whole");
+    expect(box()).toEqual(whole);
+  });
+
+  it("keeps a corner being dragged when a second finger comes and goes, and makes a pinch of two resting ones", async () => {
+    mount();
+    await choosePhoto();
+    const whole = box();
+    const corner = corners()[0];
+    const from = spotOf(corner);
+    const cx = Number(corner.getAttribute("cx"));
+    finger("pointerdown", 1, from, corner);
+    finger("pointermove", 1, by(from, 20, 0), corner);
+    finger("pointerdown", 2, [400, 200], sheet());
+    finger("pointermove", 2, [450, 200], sheet());
+    finger("pointerup", 2, [450, 200], sheet());
+    finger("pointermove", 1, by(from, 40, 0), corner);
+    finger("pointerup", 1, by(from, 40, 0), corner);
+    expect(box()).toEqual(whole);
+    const moved = Number(corner.getAttribute("cx"));
+    expect(moved).toBeCloseTo(cx + (40 * whole[2]) / SIDE);
+
+    const pressed = spotOf(corner);
+    finger("pointerdown", 1, pressed, corner);
+    finger("pointerdown", 2, by(pressed, 100, 0), sheet());
+    finger("pointermove", 2, by(pressed, 200, 0), sheet());
+    finger("pointerup", 1, pressed, corner);
+    finger("pointerup", 2, by(pressed, 200, 0), sheet());
+    expect(box()[2]).toBeCloseTo(whole[2] / 2);
+    expect(Number(corner.getAttribute("cx"))).toBeCloseTo(moved);
+  });
+});
+
 describe("two fingers in the picture of the tools", () => {
   it("zoom and move it, and take back what the first finger set", () => {
     mount();
     const before = viewBox();
     finger("pointerdown", 1, [250, 80]);
     expect(grips()).toHaveLength(1);
-    finger("pointerdown", 2, [350, 80]);
+    // The second finger on the very recess the first one set, which is taken back: the picture holds both fingers.
+    const captured: number[] = [];
+    (picture() as unknown as { setPointerCapture: (id: number) => void }).setPointerCapture = (id) => { captured.push(id); };
+    finger("pointerdown", 2, [350, 80], grips()[0]);
     expect(grips()).toHaveLength(0);
+    expect(captured).toEqual([1, 2]);
     const middle = [before[0] + before[2] / 2, before[1] + (80 * before[2]) / SIDE];
     finger("pointermove", 1, [200, 80]);
     finger("pointermove", 2, [400, 80]);

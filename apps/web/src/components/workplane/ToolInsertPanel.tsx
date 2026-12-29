@@ -446,7 +446,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   // The room for the corners, and half a handle more, so a handle at its edge is seen whole.
   const sheetWhole = room ? { left: room.left - handle, top: room.top - handle, width: room.right - room.left + 2 * handle, height: room.bottom - room.top + 2 * handle } : null;
   const moveCorner = (event: React.PointerEvent) => {
-    if (!dragged || !photo || !room) return;
+    if (!dragged || !photo || !room || event.isPrimary === false) return;
     const spot = pointerIn(sheetRef.current, event);
     if (!spot) return;
     const next = [...dragged.corners] as PaperCorners;
@@ -492,6 +492,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
     zoomSpeed: workspace.zoomSpeed,
     dragging: Boolean(dragged || gripDrag || labelDrag || outlineDrag),
     clickSlack: CLICK_SLACK,
+    onZoom: () => setHover(null),
     onPinch: () => {
       setDragged(null);
       setGripDrag(null);
@@ -557,7 +558,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       setCorrectionSteps([]);
     }
   }, [format, customWidth, customHeight, drawingWidth, corners]);
-  const primaryPointer = (event: React.PointerEvent) => !zoomer.holds() && event.isPrimary !== false && (event.pointerType !== "mouse" || event.button === 0);
+  // The left button with Ctrl or Cmd moves the picture; with the whole picture shown it does nothing, rather than something else.
+  const primaryPointer = (event: React.PointerEvent) => !zoomer.holds() && event.isPrimary !== false && (event.pointerType !== "mouse" || (event.button === 0 && !event.ctrlKey && !event.metaKey));
   const outlineReach = (event: React.PointerEvent) => reachIn(pocketsRef.current, event.pointerType === "touch" ? OUTLINE_TOUCH_REACH : OUTLINE_REACH);
   const takeOutline = (event: React.PointerEvent, spot: TracePoint) => {
     if (!kept || !frame || outlineDrag) return;
@@ -727,9 +729,9 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       // Beside the corners the picture itself is moved.
       onPointerDown={(event) => { if (primaryPointer(event)) zoomer.startPan(event); }}
       onPointerMove={(event) => { if (!zoomer.move(event)) moveCorner(event); }}
-      onPointerUp={(event) => { zoomer.release(event); dropCorner(); }}
-      onPointerCancel={(event) => { zoomer.release(event); setDragged(null); }}
-      onLostPointerCapture={(event) => { zoomer.release(event); dropCorner(); }}
+      onPointerUp={(event) => { zoomer.release(event); if (event.isPrimary !== false) dropCorner(); }}
+      onPointerCancel={(event) => { zoomer.release(event); if (event.isPrimary !== false) setDragged(null); }}
+      onLostPointerCapture={(event) => { zoomer.release(event); if (event.isPrimary !== false) dropCorner(); }}
     >
       <rect x={sheetWhole.left} y={sheetWhole.top} width={sheetWhole.width} height={sheetWhole.height} fill="#9aa1a8" opacity={0.35} />
       {source?.kind === "photo" && source.url ? <image href={source.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="none" /> : null}

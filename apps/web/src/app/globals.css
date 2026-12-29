@@ -21727,6 +21727,8 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   position: relative;
   height: 264px;
   padding: 6px;
+  /* The browser would hold on to a number in the picture and scroll the window after it as the picture is zoomed. */
+  overflow-anchor: none;
 }
 
 /* The button that shows the picture large, at the preview's top right corner. */

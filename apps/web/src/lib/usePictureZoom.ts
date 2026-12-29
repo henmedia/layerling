@@ -34,7 +34,7 @@ export function reachIn(svg: SVGSVGElement | null, pixels: number) {
  * A pinch begins with one finger, whose press the window has already answered: `onPinch` tells it to take that back. A
  * drag of the window's own that is under way (`dragging`) is left alone by a second finger.
  */
-export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomSpeed, dragging, clickSlack, onPinch }: {
+export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomSpeed, dragging, clickSlack, onZoom, onPinch }: {
   svgRef: RefObject<SVGSVGElement | null>;
   /** Another key means another drawing on the page: the wheel is listened to there, and fingers on the old one are forgotten. */
   pictureKey: string;
@@ -44,6 +44,8 @@ export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomS
   zoomSpeed: number;
   dragging: boolean;
   clickSlack: number;
+  /** The wheel or a trackpad zoomed: what was under the pointer may lie elsewhere now. */
+  onZoom: () => void;
   onPinch: () => void;
 }) {
   const fingersRef = useRef(new Map<number, Finger>());
@@ -56,8 +58,8 @@ export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomS
   };
 
   // The listeners below stay the same while the picture changes under them.
-  const nowRef = useRef({ whole, part, setPart, zoomSpeed });
-  nowRef.current = { whole, part, setPart, zoomSpeed };
+  const nowRef = useRef({ whole, part, setPart, zoomSpeed, onZoom });
+  nowRef.current = { whole, part, setPart, zoomSpeed, onZoom };
   useEffect(() => {
     const svg = svgRef.current;
     const fingers = fingersRef.current;
@@ -65,7 +67,9 @@ export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomS
     const zoomAt = (event: { clientX: number; clientY: number }, factor: number) => {
       const { whole: frame, setPart: set } = nowRef.current;
       const at = pointerIn(svg, event);
-      if (frame && at) set((current) => zoomedPart(current, frame, at, factor));
+      if (!frame || !at) return;
+      set((current) => zoomedPart(current, frame, at, factor));
+      nowRef.current.onZoom();
     };
     // Not React's onWheel, which cannot keep the window from scrolling along.
     const onWheel = (event: WheelEvent) => {
@@ -119,6 +123,9 @@ export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomS
     if (!at) return;
     endPan();
     onPinch();
+    // What a finger pressed may be taken back and gone, as a recess the first one set under the second: the picture holds both.
+    capturePointer(svgRef.current, firstId);
+    capturePointer(svgRef.current, secondId);
     pinchRef.current = { ids: [firstId, secondId], part, whole, at, x, y, distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)), perPixel: reachIn(svgRef.current, 1) };
   };
 
