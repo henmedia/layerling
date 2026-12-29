@@ -334,7 +334,7 @@ Se zaškrtnutou volbou {{ui:offset.copy}} lze přepnout na {{ui:offset.copyAsSol
 
 Označte několik těles a nástroj posune každé zvlášť o stejnou vzdálenost a se stejným nastavením; každý výsledek zůstane samostatným tělesem. Hodí se to pro mnoho malých otvorů, které mají všechny dostat stejnou vůli. Nejde-li některé posunout, nezmění se žádné a okno ho pojmenuje.
 
-Zaškrtněte {{ui:offset.sideways}}, když se má zvětšit nebo zmenšit jen obrys: boky se posunou o vzdálenost, každá rovná horní a spodní plocha zůstane ve své výšce. Cedule dostane okraj dokola, podstavec se rozšíří a těleso nebude vyšší. U stupňovitého tělesa si každý stupeň ponechá svou výšku. Text, který se odsazuje přes své obrysy, si pak také ponechá svou výšku.
+Zaškrtněte {{ui:offset.sideways}}, když se má zvětšit nebo zmenšit jen obrys: boky se posunou o vzdálenost, každá rovná horní a spodní plocha zůstane ve své výšce. Cedule dostane okraj dokola, podstavec se rozšíří a těleso nebude vyšší. U stupňovitého tělesa si každý stupeň ponechá svou výšku. Text, který se odsazuje přes své obrysy, si pak také ponechá svou výšku. Zaoblená nebo špičatá horní či spodní část se posouvá spolu s boky.
 
 Bez zaškrtnutí u {{ui:offset.copy}} se odsadí samotné těleso. Stane se pevným přesným tělesem, jako po zkosení: seznam nahoře v okně odsazení vezme zpět a {{ui:edge.editAction}} znovu otevře nástroj se starou vzdáleností. Takto to funguje u přesných CAD těles - kvádry, válce a další tvary, jejich skupiny, importované díly STEP. Těleso, které je jen trojúhelníková síť, jako mnoho importů STL, se odsadí jako síť, jak je popsáno níže. Vzdálenost příliš velká pro těleso, například zmenšení za nejtenčí stěnu, se odmítne.
 

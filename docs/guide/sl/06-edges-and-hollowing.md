@@ -334,7 +334,7 @@ Ko je obkljukano {{ui:offset.copy}}, lahko preklopiš na {{ui:offset.copyAsSolid
 
 Izberi več teles in orodje vsako premakne posebej, za isto razdaljo in z istimi nastavitvami; vsak rezultat ostane samostojno telo. To je primerno za veliko majhnih lukenj, ki naj vse dobijo enak odmik. Če ene ni mogoče premakniti, se nobena ne spremeni, okno pa jo poimenuje.
 
-Označi {{ui:offset.sideways}}, ko naj se poveča ali zmanjša le obris: stranice se premaknejo za razdaljo, vsaka ravna zgornja in spodnja ploskev pa ostane na svoji višini. Tabla dobi rob naokoli, podstavek postane širši, telo pa ne postane višje. Pri stopničastem telesu vsaka stopnica obdrži svojo višino. Tudi besedilo, ki se odmakne prek svojih obrisov, takrat obdrži svojo višino.
+Označi {{ui:offset.sideways}}, ko naj se poveča ali zmanjša le obris: stranice se premaknejo za razdaljo, vsaka ravna zgornja in spodnja ploskev pa ostane na svoji višini. Tabla dobi rob naokoli, podstavek postane širši, telo pa ne postane višje. Pri stopničastem telesu vsaka stopnica obdrži svojo višino. Tudi besedilo, ki se odmakne prek svojih obrisov, takrat obdrži svojo višino. Zaobljena ali koničasta zgornja ali spodnja stran se premakne skupaj s stranicami.
 
 Brez kljukice pri {{ui:offset.copy}} se odmakne samo telo. Postane fiksno natančno telo, kot po posnetju: seznam na vrhu okna odmik vzame nazaj, {{ui:edge.editAction}} pa orodje znova odpre s staro razdaljo. To deluje na natančnih telesih CAD – kvadrih, valjih in drugih oblikah, njihovih skupinah ter uvoženih delih STEP. Telo, ki je samo trikotniška mreža, kot mnogi uvozi STL, se odmakne kot mreža, kot je opisano spodaj. Razdalja, ki je za telo prevelika, na primer zmanjšanje čez najtanjšo steno, se zavrne.
 
