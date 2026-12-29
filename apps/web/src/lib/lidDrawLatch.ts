@@ -266,25 +266,19 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
   // Beside the hook's upright inner wall it keeps the play, not only the gap: side by side lines fuse more easily.
   const inner = hookInside - g;
   const supRightO = hook[0] + inner;
+  // It stands on a flat pad on top of the lever's ring, in the slot: a part of the lever, from the ring's far side to
+  // under the pin, above the box's cheeks too, which are larger than the ring on a wide latch. Its foot is one flat face.
   const ringClear = ring + sGap;
-
-  // Its flat foot on the crest of the lever's ring, above the box's cheeks too, which are larger on a wide latch.
-  const crestZ = pivot[1] + Math.max(ring, measures.cheekRadius) + sGap;
-  const crestHalf = Math.sqrt(Math.max(0, ring * ring - (ring - 0.22) ** 2));
-  // Wide enough that 45 degrees from the foot reach under the tip, even where the foot then stands a little past the crest.
-  const baseLeftO = Math.min(pivot[0] - crestHalf, leftO + Math.max(0, tipTargetZ - crestZ));
-  const baseRightO = Math.min(pivot[0] + crestHalf, supRightO);
-  const leftKneeZ = Math.min(tipTargetZ, crestZ + Math.max(0, baseLeftO - leftO));
-  const rightKneeZ = crestZ + Math.max(0, supRightO - baseRightO);
+  const padTop = pivot[1] + Math.max(ring, measures.cheekRadius);
+  const pad = polygon([[leftO, pivot[1]], [pivot[0], pivot[1]], [supRightO, padTop], [leftO, padTop]]);
+  const leverWithPad = keep(union(leverMiddle, keep(pad.subtract(hole))));
   const pedestal = polygon([
-    [baseLeftO, crestZ],
-    [baseRightO, crestZ],
-    [supRightO, rightKneeZ],
+    [leftO, padTop + sGap],
+    [supRightO, padTop + sGap],
     [supRightO, tipCapZ],
     [hook[0] - inner, tipCapZ],
     [hook[0] - inner, tipTargetZ],
     [leftO, tipTargetZ],
-    [leftO, leftKneeZ],
   ]);
   const cavityUpper = keep(
     circle(hook, hookInside).intersect(
@@ -302,5 +296,5 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
 
   const restOut = handleIn + FOOT_FLAT + 0.15;
   const rest = polygon([[-EMBED, restTop], [restOut, restTop], [restOut, restTop - REST_TIP], [-EMBED, restTop - REST_TIP - (restOut + EMBED)]]);
-  return { leverSide, leverMiddle, link: linkPart, rest, hookSupport, angles: { low, high } };
+  return { leverSide, leverMiddle: leverWithPad, link: linkPart, rest, hookSupport, angles: { low, high } };
 }

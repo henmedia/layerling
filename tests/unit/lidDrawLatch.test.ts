@@ -179,7 +179,7 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
 
           const supportPolys = parts.hookSupport.toPolygons() as [number, number][][];
           // The loose support under the hook's tip prints on the lever's ring, and the hook prints on it.
-          checkPrintable(`w=${width} c=${clamp} support`, parts.hookSupport, [parts.leverMiddle, pin], [leverMiddlePolys, pinPolys], { air: 0.85 });
+          checkPrintable(`w=${width} c=${clamp} support`, parts.hookSupport, [parts.leverMiddle, pin], [leverMiddlePolys, pinPolys]);
           checkPrintable(`w=${width} c=${clamp} link`, parts.link, [parts.leverMiddle, parts.hookSupport, pin, parts.rest], [leverMiddlePolys, supportPolys, pinPolys, restPolys]);
           checkPrintable(`w=${width} c=${clamp} leverSide`, parts.leverSide, [parts.rest, pin], [restPolys, pinPolys]);
           checkPrintable(`w=${width} c=${clamp} leverMiddle`, parts.leverMiddle, [parts.rest, pin], [restPolys, pinPolys], { bridged: parts.leverSide });
