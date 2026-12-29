@@ -138,6 +138,17 @@ export function VaseDrawingWindow({
     };
   }, [panelRef]);
 
+  // A press beside the open snap menu closes it, also one that takes hold of the window: the menu stands on the page and
+  // would stay behind.
+  useEffect(() => {
+    if (!snapOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".snap-menu, .vase-drawing-window .snap-row")) setSnapOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside, true);
+    return () => document.removeEventListener("pointerdown", closeOutside, true);
+  }, [snapOpen]);
+
   const title = t("inspector.vaseDraw");
   // The zero lines take the axis arrows' colours, as in the sketch, unless those are switched off.
   const sheetStyle = {

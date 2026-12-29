@@ -9,7 +9,7 @@ import { profileEditor, sectionEditor, twistEditor } from "@/lib/vase/vase-edito
 import { dropVases } from "@/lib/vaseDraft";
 import { normalizeVaseSettings } from "@/lib/vaseSettings";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { CustomSnapGrid, WorkplaneShape } from "@/types/layerling";
 
 /**
  * The vase's drawing window stands beside the sketch and looks like it (Discussion #3091): the view's buttons at the
@@ -233,7 +233,7 @@ describe("the window's snap grid field (Discussion #3091)", () => {
     const host = document.createElement("div");
     document.body.append(host);
     root = createRoot(host);
-    const workspace = { ...DEFAULT_WORKPLANE_WORKSPACE, sketchPlateColor: "#ddeeff" };
+    const workspace = { ...DEFAULT_WORKPLANE_WORKSPACE, sketchPlateColor: "#ddeeff", customSnapGrids: [{ size: 3, name: "Rib" }] as CustomSnapGrid[] };
     act(() => root!.render(createElement(VaseDrawingWindow, { shape, workspace, disabled: false, onUpdate: () => {}, onClose })));
     const panel = document.querySelector<HTMLElement>(".vase-drawing-window")!;
     const field = panel.querySelector<HTMLButtonElement>(".edge-modifier-footer .snap-select")!;
@@ -246,6 +246,16 @@ describe("the window's snap grid field (Discussion #3091)", () => {
     escape();
     expect(document.querySelector(".snap-menu")).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
+
+    // A press beside the menu closes it, one in it does not.
+    const press = (target: Element) => act(() => { target.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true })); });
+    for (const outside of [".edge-modifier-header", ".vz-board > svg"]) {
+      act(() => field.click());
+      press(document.querySelector(".snap-menu button")!);
+      expect(document.querySelector(".snap-menu")).not.toBeNull();
+      press(panel.querySelector(outside)!);
+      expect(document.querySelector(".snap-menu")).toBeNull();
+    }
 
     act(() => field.click());
     act(() => [...document.querySelectorAll<HTMLButtonElement>(".snap-menu button")].find((button) => /^5\.0 mm$/.test(button.textContent!))!.click());
