@@ -32926,6 +32926,8 @@ export function LayerlingEditor({
   const serverSaveEditorGoneRef = useRef(false);
   /** The picture taken of the view on the way out, while it was still there (see the clean-up below). */
   const serverSaveLeavingPictureRef = useRef<Promise<string> | null>(null);
+  /** In-flight canvas capture started by saveToServerNow so leaveEditor waits for it before unmounting the canvas. */
+  const serverSaveCaptureRef = useRef<Promise<string> | null>(null);
 
   /**
    * Noch einmal ansetzen. Wer hier vorbeikommt, hat etwas zu speichern, konnte
@@ -32967,8 +32969,17 @@ export function LayerlingEditor({
       // own preview so the live thumbnail is kept, but without one still capture so the change reaches the server.
       const inHistoryView = historyViewStateRef.current;
       const ownPreview = ownDesignPreview(ownPreviewRef.current, sourceProjectId);
+      const trackCapture = (pending: Promise<string> | undefined): Promise<string> | "" => {
+        if (!pending) return "";
+        const tracked = pending.catch(() => "");
+        serverSaveCaptureRef.current = tracked;
+        void tracked.finally(() => {
+          if (serverSaveCaptureRef.current === tracked) serverSaveCaptureRef.current = null;
+        });
+        return tracked;
+      };
       const captured = await Promise.race([
-        (editorGone ? serverSaveLeavingPictureRef.current : (inHistoryView && ownPreview ? "" : window.layerlingCaptureCanvasAsync?.())) ?? "",
+        (editorGone ? serverSaveLeavingPictureRef.current : (inHistoryView && ownPreview ? "" : trackCapture(window.layerlingCaptureCanvasAsync?.()))) ?? "",
         // In a window in the background the picture may never come, and whoever waits for this save would wait with it.
         new Promise<string>((resolve) => { window.setTimeout(() => resolve(""), SERVER_SAVE_PICTURE_MS); }),
       ]);
@@ -33263,7 +33274,9 @@ export function LayerlingEditor({
     sketchDraftWriteRef.current?.();
     saveProjectShapesNow();
     void saveToServerRef.current();
-    void flushProjectSnapshot({ evenIfUnchanged: true }).finally(leave);
+    const waitSnapshot = flushProjectSnapshot({ evenIfUnchanged: true });
+    const waitServerCapture = serverSaveCaptureRef.current;
+    void (waitServerCapture ? Promise.allSettled([waitSnapshot, waitServerCapture]) : waitSnapshot).finally(leave);
   }, [countDesignItems, flushProjectSnapshot, saveProjectShapesNow]);
 
   const leaveToDashboard = useCallback(() => {
@@ -33273,7 +33286,7 @@ export function LayerlingEditor({
 
   const leaveForNewDesign = useCallback(() => {
     if (!onNewDesign || embedHost || isFramed()) return;
-    if (sketchOnScreenRef.current || projectInteractionActiveRef.current || vaseBeingDragged()) return;
+    if (sketchOnScreenRef.current || projectInteractionActiveRef.current || vaseBeingDragged() || viewModeRef.current === "presentation") return;
     if (countDesignItems() === 0) {
       // Cancel any pending Home transition so the latest user action wins cleanly.
       leaveRunRef.current += 1;
