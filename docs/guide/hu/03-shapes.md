@@ -527,7 +527,8 @@ Illeszkedik a már meglévő építőkockáid bütykeire.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} sima lapot ad, {{ui:brick.studs.center}} eltolt lapot. {{ui:brick.hollow}} adja a csöveket, amelyek az alatta lévő bütyköket fogják; kikapcsolva az alsó oldal tömör, mint az alaplapnál.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} mindent megkétszerez, {{ui:brick.scale.mini}} megfelez. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Az értéket itt állítod be: {{ui:brick.playUnder}}.
+- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Az értéket itt állítod be: {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 A keret követi a beállításokat. A szabad méretet kivéve a keret húzása vagy egy beírt méret a legközelebbi egész bütyköket és lapokat veszi fel, így az alkatrész sosem nyúlik meg és továbbra is illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.

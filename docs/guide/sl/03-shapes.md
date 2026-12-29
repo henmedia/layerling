@@ -527,7 +527,8 @@ Ustreza zatičem kock, ki jih že imaš.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} naredi gladko ploščico, {{ui:brick.studs.center}} zamaknjeno ploščico. {{ui:brick.hollow}} da cevke, ki primejo čepke spodaj; ko je izklopljeno, je spodnja stran polna kot pri osnovni plošči.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podvoji vse, {{ui:brick.scale.mini}} prepolovi. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} prilagodi ujem tvojemu tiskalniku: najprej natisni gradnik 2 × 2 in ga preizkusi na gradnikih, ki jih imaš. Pretesno: povečaj za 0,05; preohlapno: zmanjšaj. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Vrednost nastaviš pod {{ui:brick.playUnder}}.
+- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Vrednost nastaviš pod {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Okvir sledi nastavitvam. Razen pri prosti velikosti vlečenje okvirja ali vpis velikosti vzame najbližje cele čepke in ploščice, tako da se del nikoli ne raztegne in še naprej ustreza drugim gradnikom. Gradnike tiskaj s čepki navzgor in brez podpor.

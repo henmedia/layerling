@@ -544,7 +544,7 @@ Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-
 
 ### Moje kostky drží příliš pevně, nebo příliš volně. Jak najdu správnou vůli?
 
-Vyberte kostku a v jejím nastavení klikněte na {{ui:workspace.fitTestMake}}. Na desku se položí dvanáct malých kostek, každá s jinou vůlí a jejím číslem na přední straně. Vytiskněte je a vyzkoušejte na kostkách, které máte. Číslo té, která drží nejlépe, zadejte u některé kostky do pole {{ui:brick.play}} a klikněte na {{ui:brick.playForAll}}: tuto vůli dostanou všechny kostky v návrhu a nové kostky s ní začínají. Zamčené kostky a kostky ve skupinách si nechají svou. Pokud dole drží lépe jiné číslo, zapněte {{ui:brick.playUnderOwn}} a zadejte ho do pole {{ui:brick.playUnder}}.
+Vyberte kostku a v jejím nastavení klikněte na {{ui:workspace.fitTestMake}}. Na desku se položí dvanáct malých kostek, každá s jinou vůlí a jejím číslem na přední straně. Vytiskněte je a vyzkoušejte na kostkách, které máte. Číslo té, která drží nejlépe, zadejte u některé kostky do pole {{ui:brick.play}} a klikněte na {{ui:brick.playForAll}}: tuto vůli dostanou všechny kostky v návrhu a nové kostky s ní začínají. Zamčené kostky a kostky ve skupinách si nechají svou. Pokud dole drží lépe jiné číslo, zapněte {{ui:brick.playUnderOwn}} a zadejte ho do pole {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
 
 Více: [Stavebnicové kostky](chapter:shapes#stavebnicove-kostky)
 

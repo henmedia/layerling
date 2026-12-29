@@ -43,6 +43,9 @@ function brickPatch(shape: WorkplaneShape, asked: BrickFields, unstretch: boolea
     boreRotation: settings.boreRotation,
     // The underside's own fit likewise: without one it follows the fit again.
     brickPlayUnder: settings.brickPlayUnder,
+    // And the pins' own fit and the wall thickness, which follow the underside and the usual one.
+    brickPlayPins: settings.brickPlayPins,
+    brickWall: settings.brickWall,
     // The same for the distance between studs, which only the free scale has.
     brickPitch: settings.brickPitch,
     // A type that is taken out of a shape becomes a hole, and one that is not becomes solid again (Discussion #1865).

@@ -5,7 +5,7 @@ import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS } from "@/
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
-import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
+import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 import { customFontEntry, readingPassingFonts, registerCustomFont } from "@/lib/textFonts";
@@ -3320,11 +3320,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.brickPitch !== undefined && finiteNumber(definition.brickPitch, `${label}.brickPitch`) <= 0) throw new Error(`${label}.brickPitch must be above 0`);
     // A gear's turned cross hole (lib/shaftBore), as on the other gears; null reads as not set.
     if (definition.boreRotation !== undefined && definition.boreRotation !== null) finiteNumber(definition.boreRotation, `${label}.boreRotation`);
-    // The underside's own fit, within the limits of the fit; null reads as not set, so the underside follows brickPlay.
-    if (definition.brickPlayUnder !== undefined && definition.brickPlayUnder !== null) {
-      const { min, max } = BRICK_LIMITS.brickPlay;
-      const under = finiteNumber(definition.brickPlayUnder, `${label}.brickPlayUnder`);
-      if (under < min || under > max) throw new Error(`${label}.brickPlayUnder must be between ${min} and ${max}`);
+    // The own fits of the underside and its pins, within the limits of the fit, and the wall thickness within its own;
+    // null reads as not set, so they follow brickPlay and the usual wall.
+    for (const [key, { min, max }] of [["brickPlayUnder", BRICK_LIMITS.brickPlay], ["brickPlayPins", BRICK_LIMITS.brickPlay], ["brickWall", BRICK_WALL_LIMITS]] as const) {
+      if (definition[key] === undefined || definition[key] === null) continue;
+      const value = finiteNumber(definition[key], `${label}.${key}`);
+      if (value < min || value > max) throw new Error(`${label}.${key} must be between ${min} and ${max}`);
     }
     if (definition.brickV2 !== undefined && typeof definition.brickV2 !== "boolean") {
       throw new Error(`${label}.brickV2 must be true or false`);

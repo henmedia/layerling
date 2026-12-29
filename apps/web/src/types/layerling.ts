@@ -673,6 +673,10 @@ export type ShapeCustomization = {
   brickPlay?: number;
   /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
   brickPlayUnder?: number;
+  /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
+  brickPlayPins?: number;
+  /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
+  brickWall?: number;
   brickArm?: number;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
@@ -2464,6 +2468,10 @@ export type WorkplaneShape = {
   brickPlay?: number;
   /** The underside's own fit in mm (tubes, pins, holes for studs); left out, the underside follows brickPlay (Discussion #1865). */
   brickPlayUnder?: number;
+  /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
+  brickPlayPins?: number;
+  /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
+  brickWall?: number;
   brickArm?: number;
   /** Version gate for building bricks created since 1.209.0 (trimmed pinHole/cone exact build and axleHole cutting through the centre stud); missing on older saved designs so released bricks stay bit-identical. */
   brickV2?: true;

@@ -544,7 +544,7 @@ Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyom
 
 ### Az építőkockáim túl szorosak vagy túl lazák. Hogyan találom meg a megfelelő illesztést?
 
-Jelölj ki egy kockát, és a beállításaiban kattints erre: {{ui:workspace.fitTestMake}}. Tizenkét kis kocka kerül a tálcára, mindegyik más illesztéssel, a számával az elején. Nyomtasd ki, és próbáld ki őket a meglévő kockáidon. Írd be a legjobban tartó kocka számát egy kocka {{ui:brick.play}} mezőjébe, és kattints erre: {{ui:brick.playForAll}}. A terv minden kockája ezt az illesztést kapja, és az új kockák ezzel indulnak. A zárolt és a csoportban lévő kockák megtartják a sajátjukat. Ha alul egy másik szám tart jobban, kapcsold be ezt: {{ui:brick.playUnderOwn}}, és írd be ide: {{ui:brick.playUnder}}.
+Jelölj ki egy kockát, és a beállításaiban kattints erre: {{ui:workspace.fitTestMake}}. Tizenkét kis kocka kerül a tálcára, mindegyik más illesztéssel, a számával az elején. Nyomtasd ki, és próbáld ki őket a meglévő kockáidon. Írd be a legjobban tartó kocka számát egy kocka {{ui:brick.play}} mezőjébe, és kattints erre: {{ui:brick.playForAll}}. A terv minden kockája ezt az illesztést kapja, és az új kockák ezzel indulnak. A zárolt és a csoportban lévő kockák megtartják a sajátjukat. Ha alul egy másik szám tart jobban, kapcsold be ezt: {{ui:brick.playUnderOwn}}, és írd be ide: {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
 
 Bővebben: [Építőkockák](chapter:shapes#epitokockak)
 

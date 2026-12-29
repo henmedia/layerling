@@ -75,7 +75,7 @@ function cellBody(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickMeas
   const frame = brickFrameOpening(settings, m);
   if (settings.brickHollow) {
     for (const { cells: group, top } of brickHollowGroups(settings, m, cells, height)) {
-      const inner = keep(cellFootprint(rt, keep, settings, m, group).offset(-m.wall, "Miter"));
+      const inner = keep(cellFootprint(rt, keep, settings, m, group).offset(-m.hollowWall, "Miter"));
       if (inner.area() > EPS && top > EPS) body = keep(body.subtract(raise(rt, keep, inner, -1, top)));
       const grips = top > EPS ? supports(rt, keep, settings, m, group, top) : [];
       if (grips.length) body = keep(rt.Manifold.union([body, ...grips]));
@@ -91,7 +91,7 @@ function cellBody(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickMeas
     if (settings.brickHollow && sleeves.length) body = keep(rt.Manifold.union([body, ...sleeves]));
     // One stud long, the sleeve fills the hollow from wall to wall and would close in the room above it: that is filled.
     if (settings.brickHollow && sleeves.length && settings.brickLength === 1) {
-      const inner = keep(cellFootprint(rt, keep, settings, m, cells).offset(-m.wall, "Miter"));
+      const inner = keep(cellFootprint(rt, keep, settings, m, cells).offset(-m.hollowWall, "Miter"));
       if (inner.area() > EPS && height - m.top > centre) body = keep(rt.Manifold.union([body, raise(rt, keep, inner, centre, height - m.top + 1e-3)]));
     }
     const outer = raise(rt, keep, cellFootprint(rt, keep, settings, m, cells), 0, height);
@@ -305,7 +305,7 @@ function adapterBody(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickM
   const segments = tubes.length + pins.length > MANY_ROUND_PIECES ? FEW_STUD_SEGMENTS : STUD_SEGMENTS;
   const circles = (spotsOf: [number, number][], radius: number) =>
     spotsOf.map(([gx, gz]) => keep(keep(rt.CrossSection.circle(radius, segments)).translate([gridX(settings, m, gx), -gridZ(settings, m, gz)])));
-  let plan = keep(cellFootprint(rt, keep, settings, m, cells).offset(-m.wall, "Miter"));
+  let plan = keep(cellFootprint(rt, keep, settings, m, cells).offset(-m.hollowWall, "Miter"));
   const grips = [...circles(tubes, m.tubeOuter / 2), ...circles(pins, m.pin / 2)];
   if (grips.length) plan = keep(plan.subtract(keep(rt.CrossSection.union(grips))));
   if (tubes.length) plan = keep(plan.add(keep(rt.CrossSection.union(circles(tubes, m.tubeInner / 2)))));
@@ -322,16 +322,16 @@ function slopeBody(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickMea
   const outer = along(profile, length);
   let body = outer;
   if (settings.brickHollow) {
-    const inner = keep(profile.offset(-m.wall, "Miter"));
-    if (inner.area() > EPS && length - 2 * m.wall > EPS) {
+    const inner = keep(profile.offset(-m.hollowWall, "Miter"));
+    if (inner.area() > EPS && length - 2 * m.hollowWall > EPS) {
       // Open at the bottom: the inner outline's lowest edge is carried down out of the part.
-      const lowest = inner.toPolygons().flat().filter(([, z]) => z <= m.wall + 1e-4);
+      const lowest = inner.toPolygons().flat().filter(([, z]) => z <= m.hollowWall + 1e-4);
       const ys = lowest.map(([y]) => y);
       // Without a floor to open it through (an inverted slope one stud wide stands on an edge) the hollow would be
       // closed in, which no printer can make: such a part stays solid.
       if (ys.length >= 2 && Math.max(...ys) - Math.min(...ys) > EPS) {
-        const opened = keep(rt.CrossSection.union([inner, keep(keep(rt.CrossSection.square([Math.max(...ys) - Math.min(...ys), m.wall + 1 + 1e-3])).translate([Math.min(...ys), -1]))]));
-        body = keep(body.subtract(along(opened, length - 2 * m.wall)));
+        const opened = keep(rt.CrossSection.union([inner, keep(keep(rt.CrossSection.square([Math.max(...ys) - Math.min(...ys), m.hollowWall + 1 + 1e-3])).translate([Math.min(...ys), -1]))]));
+        body = keep(body.subtract(along(opened, length - 2 * m.hollowWall)));
         const grips = supports(rt, keep, settings, m, brickCells(settings), height - m.top);
         if (grips.length) body = keep(rt.Manifold.union([body, keep(keep(rt.Manifold.union(grips)).intersect(outer))]));
         // Under an inverted slope the sloped wall would close the tubes from below into hollows no printer can make:
@@ -367,7 +367,7 @@ function roundBody(rt: Runtime, keep: Keep, settings: BrickSettings, m: BrickMea
     // One stud wide: a socket just as wide as a stud. Wider: hollow to the wall, tubes inside.
     const cavity = settings.brickLength === 1
       ? keep(keep(rt.Manifold.cylinder(top + 1, m.tubeInner / 2, m.tubeInner / 2, STUD_SEGMENTS)).translate([0, 0, -1]))
-      : keep(keep(rt.Manifold.cylinder(top + 1, radius - m.wall, Math.max(m.wall, topRadius - m.wall), segments)).translate([0, 0, -1]));
+      : keep(keep(rt.Manifold.cylinder(top + 1, radius - m.hollowWall, Math.max(m.hollowWall, topRadius - m.hollowWall), segments)).translate([0, 0, -1]));
     body = keep(body.subtract(cavity));
     const grips = supports(rt, keep, settings, m, brickCells(settings), top);
     if (grips.length) body = keep(rt.Manifold.union([body, keep(keep(rt.Manifold.union(grips)).intersect(outer))]));

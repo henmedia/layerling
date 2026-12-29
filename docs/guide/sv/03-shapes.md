@@ -527,7 +527,8 @@ Passar på knopparna på de byggklossar du redan har.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ger en slät platta, {{ui:brick.studs.center}} en förskjuten platta. {{ui:brick.hollow}} ger rören som greppar knopparna under; avstängt är undersidan massiv som på en basplatta.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} fördubblar allt, {{ui:brick.scale.mini}} halverar det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} anpassar passningen till din skrivare: skriv först ut en 2 × 2-kloss och prova den på klossar du har. För trång: höj med 0,05; för lös: sänk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Värdet ställer du in under {{ui:brick.playUnder}}.
+- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Värdet ställer du in under {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Ramen följer inställningarna. Utom vid fri storlek tar det att dra i ramen eller skriva in en storlek närmaste hela knoppar och plattor, så delen sträcks aldrig och passar fortfarande på andra klossar. Skriv ut klossar med knopparna uppåt och utan stöd.

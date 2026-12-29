@@ -526,7 +526,8 @@ summary: Бібліотека фігур, розміри числом і мар�
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} робить плитку, {{ui:brick.studs.center}} – пластинку-перехідник. {{ui:brick.hollow}} дає трубки, що охоплюють шипи знизу; якщо вимкнути, нижній бік суцільний, як у базової плити.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} подвоює все, {{ui:brick.scale.mini}} зменшує вдвічі. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} підганяє посадку під ваш принтер: спершу надрукуйте цеглинку 2 × 2 і приміряйте її до своїх цеглинок. Якщо надто туго, збільште значення на 0,05; якщо надто вільно, зменште його. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
-- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Значення задається в полі {{ui:brick.playUnder}}.
+- {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Значення задається в полі {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}}
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Габаритна рамка змінюється за параметрами. Крім вільного розміру, якщо тягнути рамку або ввести розмір, береться найближче ціле число шипів і пластинок, тож деталь ніколи не розтягується й далі підходить до інших цеглинок. Друкуйте цеглинки шипами вгору, без підтримок.

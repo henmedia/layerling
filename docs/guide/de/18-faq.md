@@ -544,7 +544,7 @@ Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:printing#spiel-deines-
 
 ### Meine Bausteine sitzen zu fest oder zu locker. Wie finde ich die richtige Passung?
 
-Wähle einen Baustein aus und klicke in seinen Einstellungen auf {{ui:workspace.fitTestMake}}. Das legt zwölf kleine Steine auf die Platte, sechs zwei Noppen und sechs eine Noppe breit, jeder mit seiner Passung als Zahl auf der Vorderseite. Drucke sie aus und probiere sie an Steinen, die du hast. Trag die Zahl des Steins, der am besten hält, bei einem Baustein unter {{ui:brick.play}} ein und klicke auf {{ui:brick.playForAll}}: Alle Bausteine im Entwurf bekommen diese Passung, und neue Steine fangen damit an. Gesperrte Steine und Steine in Gruppen behalten ihre. Hält unten eine andere Zahl besser, schalte {{ui:brick.playUnderOwn}} ein und trag sie unter {{ui:brick.playUnder}} ein.
+Wähle einen Baustein aus und klicke in seinen Einstellungen auf {{ui:workspace.fitTestMake}}. Das legt zwölf kleine Steine auf die Platte, sechs zwei Noppen und sechs eine Noppe breit, jeder mit seiner Passung als Zahl auf der Vorderseite. Drucke sie aus und probiere sie an Steinen, die du hast. Trag die Zahl des Steins, der am besten hält, bei einem Baustein unter {{ui:brick.play}} ein und klicke auf {{ui:brick.playForAll}}: Alle Bausteine im Entwurf bekommen diese Passung, und neue Steine fangen damit an. Gesperrte Steine und Steine in Gruppen behalten ihre. Hält unten eine andere Zahl besser, schalte {{ui:brick.playUnderOwn}} ein und trag sie dort ein: bei einem breiten Stein unter {{ui:brick.playTubes}}, bei einem schmalen unter {{ui:brick.playPins}}. Lösen sich Steine, die nur mit dem Rand auf Noppen sitzen, erhöhe {{ui:brick.wall}}.
 
 Mehr dazu: [Bausteine](chapter:shapes#bausteine)
 
