@@ -1438,7 +1438,7 @@ export function WorkspaceSettingsModal({
                     presets={SURFACE_COLOR_PRESETS}
                     onChange={(nextSurface) => patchWorkspace({ surfaceColor: nextSurface })}
                   />
-                  <label className="workspace-range" data-help={t("workspace.surfaceOpacityBelowHint")}>
+                  <label className="workspace-range" data-help={t("workspace.surfaceOpacityBelow")} title={t("workspace.surfaceOpacityBelowHint")}>
                     <span>{t("workspace.surfaceOpacityBelow")}: {workspace.surfaceOpacityBelow} %</span>
                     <input
                       type="range"
@@ -1481,7 +1481,7 @@ export function WorkspaceSettingsModal({
                     checked={workspace.strongHoles}
                     onChange={(strongHoles) => patchWorkspace({ strongHoles })}
                   />
-                  <label className="workspace-range" data-help={t("workspace.holeOpacityHint")}>
+                  <label className="workspace-range" data-help={t("workspace.holeOpacity")} title={t("workspace.holeOpacityHint")}>
                     <span>
                       {t("workspace.holeOpacity")}: {effectiveHoleOpacity(workspace)} %
                       {workspace.holeOpacity ? "" : ` (${t("workspace.holeOpacityAuto")})`}
@@ -1499,7 +1499,7 @@ export function WorkspaceSettingsModal({
                       <span>{t("workspace.holeOpacitySolid")}</span>
                     </small>
                   </label>
-                  <label className="workspace-select" data-help={t("workspace.holeColorHint")}>
+                  <label className="workspace-select" data-help={t("workspace.holeColor")}>
                     <span>{t("workspace.holeColor")}</span>
                     <select
                       value={workspace.holeColorMode}
@@ -1519,7 +1519,7 @@ export function WorkspaceSettingsModal({
                     disabled={workspace.holeColorMode !== "custom"}
                     onChange={(holeColor) => patchWorkspace({ holeColor })}
                   />
-                  <label className="workspace-select" data-help={t("workspace.flushFacesHint")}>
+                  <label className="workspace-select" data-help={t("workspace.flushFaces")}>
                     <span>{t("workspace.flushFaces")}</span>
                     <select
                       value={workspace.flushFaces}
@@ -1682,7 +1682,7 @@ export function WorkspaceSettingsModal({
                     checked={workspace.viewCentredOnOpenArea}
                     onChange={(viewCentredOnOpenArea) => patchWorkspace({ viewCentredOnOpenArea })}
                   />
-                  <div className="workspace-reset-row" data-help={t("workspace.startViewHint")}>
+                  <div className="workspace-reset-row" data-help={t("workspace.startView")}>
                     <span>{t("workspace.startView")}</span>
                     <div className="property-defaults-actions">
                       {onSaveStartView ? (
@@ -1944,7 +1944,7 @@ export function WorkspaceSettingsModal({
                       <span>{t("workspace.fast")}</span>
                     </small>
                   </label>
-                  <label className="workspace-range" data-help={t("workspace.panSpeedHint")}>
+                  <label className="workspace-range" data-help={t("workspace.panSpeed")} title={t("workspace.panSpeedHint")}>
                     <span>{t("workspace.panSpeed")}</span>
                     <input
                       type="range"
@@ -3290,7 +3290,7 @@ function CustomSnapGridList({
           </button>
         ) : null}
         {grids.length > 1 ? (
-          <button type="button" className="workspace-custom-snap-add" data-help={t("workspace.customSnapGridSortHint")} disabled={sorted} onClick={() => reorder(sortCustomSnapGridsBySize(grids))}>
+          <button type="button" className="workspace-custom-snap-add" data-help={t("workspace.customSnapGridSort")} title={t("workspace.customSnapGridSortHint")} disabled={sorted} onClick={() => reorder(sortCustomSnapGridsBySize(grids))}>
             <ArrowDownWideNarrow size={15} />
             <span>{t("workspace.customSnapGridSort")}</span>
           </button>

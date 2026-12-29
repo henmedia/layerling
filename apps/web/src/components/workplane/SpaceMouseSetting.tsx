@@ -205,7 +205,7 @@ export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }
         </fieldset>
       ) : null}
       {controlsVisible ? (
-        <label className="workspace-range workspace-space-mouse-speed" data-help={t("workspace.spaceMouseSpeedHint")}>
+        <label className="workspace-range workspace-space-mouse-speed" data-help={t("workspace.spaceMouseSpeed")} title={t("workspace.spaceMouseSpeedHint")}>
           <span>{t("workspace.spaceMouseSpeed")}</span>
           <input
             type="range"

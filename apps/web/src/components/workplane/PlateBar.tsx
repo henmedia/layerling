@@ -104,7 +104,7 @@ export function PlateBar({
   const activePlate = plates[active];
 
   return (
-    <div className="plate-bar" role="toolbar" aria-label={t("plates.bar")} data-help={t("plates.barHint")}>
+    <div className="plate-bar" role="toolbar" aria-label={t("plates.bar")} data-help-section="buildPlates" title={t("plates.barHint")}>
       <div ref={tablistRef} className="plate-bar-chips" role="tablist" aria-label={t("plates.bar")}>
         {plates.map((plate, index) => (
           renaming === index ? (
