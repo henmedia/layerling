@@ -6373,7 +6373,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // turned frame from the side view in lidDrawLatch.ts (o out from the wall's face, z up from the lid's pin, the parts
     // drawn out along the wall). The box gets two cheeks with the lever's pin between them, as a clip's, and a rest under
     // the lever's foot; the lid a pin between two cheeks hanging from a nose at its edge, as a clip's; and the lever with
-    // the link on its cross pin print in place on the box, shut, a body of their own as the bolts are.
+    // the link on its cross pin print in place on the box, shut, a body of their own as the bolts are, together with the
+    // loose support under each hook.
     let drawParts: ManifoldSolid | null = null;
     let drawWidth = 0;
     let drawPin = 0;
@@ -6437,6 +6438,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           sideParts.push(along(sections.leverSide, middle - half, middle - slot), along(sections.leverSide, middle + slot, middle + half));
           sideParts.push(along(sections.leverMiddle, middle - slot, middle + slot));
           sideParts.push(along(sections.link, middle - m.linkWidth / 2, middle + m.linkWidth / 2));
+          // The loose support under the hook's tip, as wide as the link, pulled out after printing (#3166).
+          sideParts.push(along(sections.hookSupport, middle - m.linkWidth / 2, middle + m.linkWidth / 2));
           latchCount += 1;
         }
         const back = (solid: ManifoldSolid) => (sideTurn ? keep(created, solid.rotate([0, 0, -sideTurn])) : solid);
