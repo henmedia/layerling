@@ -119,8 +119,26 @@ const META_CACHE = "layerling-meta";
 const FONT_CACHE = "layerling-fonts";
 const GUIDE_CACHE = "layerling-guide";
 const VERSIONS_KEY = "/__layerling-versions";
+const GUIDE_RELEASED_KEY = "/__layerling-guide-released";
+const GUIDE_RELEASE_PAUSE_MS = 30 * 24 * 60 * 60 * 1000;
 // How many files are fetched at the same time on install.
 const INSTALL_PARALLEL = 6;
+
+// If the app freed the offline guide copy to make room for a save (#2565), skip re-caching the guide for 30 days.
+async function guidePaused(existingNames) {
+  if (!existingNames.includes(META_CACHE)) return false;
+  try {
+    const meta = await caches.open(META_CACHE);
+    const stored = await meta.match(GUIDE_RELEASED_KEY);
+    if (!stored) return false;
+    const data = await stored.json();
+    const at = data && typeof data.at === "number" ? data.at : NaN;
+    const age = Date.now() - at;
+    return Number.isFinite(age) && age >= 0 && age < GUIDE_RELEASE_PAUSE_MS;
+  } catch {
+    return false;
+  }
+}
 
 // Where a guide file is kept: its path with its content hash, so a changed page is a new entry.
 function guideKey(path) {
@@ -167,10 +185,12 @@ async function inTurns(items, count, work) {
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
+    const existingNames = await caches.keys();
+    const skipGuide = await guidePaused(existingNames);
     const cache = await caches.open(CACHE);
-    const guide = await caches.open(GUIDE_CACHE);
+    const guide = skipGuide ? null : await caches.open(GUIDE_CACHE);
     // Opened once for all files, the newest first: that is the one most likely to hold a file as it is now.
-    const olderNames = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
+    const olderNames = existingNames.filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
     const olderCaches = await Promise.all(olderNames.reverse().map((name) => caches.open(name)));
     const addedGuideKeys = [];
     const store = async (path, target, key, trackGuide = false) => {
@@ -201,13 +221,16 @@ self.addEventListener("install", (event) => {
     };
     try {
       await inTurns(PRECACHE, INSTALL_PARALLEL, (path) => store(path, cache, path));
-      await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path), true));
+      if (guide) await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path), true));
       await self.skipWaiting();
     } catch (error) {
       // A half-written new version cache after QuotaExceededError leaves origin storage full and breaks IndexedDB autosaves.
       if (error && error.name === "QuotaExceededError") {
+        // One by one: while this worker holds the cache open, deleting it as a whole gives no room back (Issue #2565).
+        const written = await cache.keys().catch(() => []);
+        await Promise.all(written.map((key) => cache.delete(key).catch(() => {})));
         await caches.delete(CACHE).catch(() => {});
-        await Promise.all(addedGuideKeys.map((key) => guide.delete(key).catch(() => {})));
+        if (guide) await Promise.all(addedGuideKeys.map((key) => guide.delete(key).catch(() => {})));
       }
       throw error;
     }
@@ -238,11 +261,13 @@ self.addEventListener("activate", (event) => {
     const names = await caches.keys();
     await Promise.all(names.filter((name) => name.startsWith("layerling-") && !keep.has(name)).map((name) => caches.delete(name)));
     // Guide pages this version no longer has, or has with other content, go: the guide is kept once, as it is now.
-    const guide = await caches.open(GUIDE_CACHE);
-    const current = new Set(GUIDE.map(guideKey));
-    for (const request of await guide.keys()) {
-      const url = new URL(request.url);
-      if (!current.has(url.pathname + url.search)) await guide.delete(request);
+    if (names.includes(GUIDE_CACHE)) {
+      const guide = await caches.open(GUIDE_CACHE);
+      const current = new Set(GUIDE.map(guideKey));
+      for (const request of await guide.keys()) {
+        const url = new URL(request.url);
+        if (!current.has(url.pathname + url.search)) await guide.delete(request);
+      }
     }
     if (versions.length === 1) await noteFirstPages(meta);
     await self.clients.claim();
@@ -269,6 +294,8 @@ function guidePageOf(path) {
 async function storedPage(path) {
   const page = guidePageOf(path);
   if (page) return caches.match(guideKey(page), { cacheName: GUIDE_CACHE });
+  // Never fall back to the start page for guide URLs when the guide is not stored offline.
+  if (path === "/guide" || path.startsWith("/guide/")) return undefined;
   const html = (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path) + ".html";
   const target = PRECACHED.has(path) ? path : PRECACHED.has(html) ? html : "/";
   return caches.match(target, { cacheName: CACHE });

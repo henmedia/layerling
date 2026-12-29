@@ -8880,7 +8880,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Tus cambios más recientes solo están en esta pestaña: no la cierres ni la recargues. Guarda una copia con Exportar → LYL.",
   "notice.designNotSavedSaveCopy": "Guardar una copia en este ordenador",
   "notice.designNotSavedSaveCopyHint": "La copia contiene el diseño tal como está ahora, sin sus pasos para deshacer, como archivo LYL en tus descargas. En el navegador no cambia nada.",
-  "notice.storageBroken": "El navegador no guarda nada de layerling, aunque tiene libre la mayor parte del espacio: su almacenamiento para este sitio probablemente está dañado y borrar diseños no servirá. Guarda este diseño con Exportar → LYL y los demás con «{backupAll}» en la página de inicio. Después borra los datos del sitio layerling.com en los ajustes del navegador (en Chrome: chrome://settings/content/all), vuelve a abrir layerling y restaura la copia.",
+  "notice.storageBroken": "El navegador no guarda nada de layerling, aunque indica que hay espacio libre: a menudo está configurado para borrar los datos de sitios al cerrar, con lo que solo da a layerling unos 300 MB y también puede borrar tus diseños al cerrar. Primero guarda este diseño con Exportar → LYL y los demás con «{backupAll}» en la página de inicio. Después permite a los sitios guardar datos (en Chrome: chrome://settings/content/siteData); solo si no era eso, borra los datos del sitio layerling.com en los ajustes del navegador y restaura la copia.",
   "notice.designNotSavedDetail": "Detalles: {detail}",
   "notice.designNotSavedFold": "Plegar",
   "notice.designNotSavedUnfold": "Mostrar el aviso",

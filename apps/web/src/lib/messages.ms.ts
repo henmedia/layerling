@@ -8773,7 +8773,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Perubahan terkini hanya terdapat dalam tab ini: jangan tutup atau muat semula tab. Simpan salinan melalui Eksport → LYL.",
   "notice.designNotSavedSaveCopy": "Simpan salinan ke komputer ini",
   "notice.designNotSavedSaveCopyHint": "Salinan itu mengandungi reka bentuk seperti sekarang, tanpa langkah buat asal, sebagai fail LYL dalam muat turun anda. Tiada apa-apa yang berubah dalam pelayar.",
-  "notice.storageBroken": "Pelayar enggan menyimpan apa-apa untuk layerling walaupun kebanyakan ruang masih kosong: storan untuk laman ini mungkin rosak dan memadam reka bentuk tidak akan membantu. Simpan reka bentuk ini melalui Eksport → LYL dan reka bentuk lain menggunakan \"{backupAll}\" pada halaman mula. Kemudian padamkan data laman layerling.com dalam tetapan pelayar (Chrome: chrome://settings/content/all), buka layerling semula dan pulihkan sandaran.",
+  "notice.storageBroken": "Pelayar enggan menyimpan apa-apa untuk layerling walaupun ia melaporkan ruang kosong: selalunya ia ditetapkan untuk memadam data tapak semasa ditutup, yang hanya memberi layerling kira-kira 300 MB dan mungkin juga memadam reka bentuk anda apabila ditutup. Mula-mula simpan reka bentuk ini melalui Eksport → LYL dan reka bentuk lain menggunakan \"{backupAll}\" pada halaman mula. Kemudian benarkan tapak menyimpan data (Chrome: chrome://settings/content/siteData); hanya jika bukan itu puncanya, padamkan data laman layerling.com dalam tetapan pelayar dan pulihkan sandaran.",
   "notice.designNotSavedDetail": "Butiran: {detail}",
   "notice.designNotSavedFold": "Lipat",
   "notice.designNotSavedUnfold": "Tunjukkan mesej",

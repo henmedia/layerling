@@ -45,6 +45,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **Ring lying on its side: grows round its axis (found in our own check):** Typing a diameter for a ring turned on its side moved it upwards. It now stays on its axis, as a cylinder and a tube do.
 - **Sketch editor: an imported SVG stays true to the drawing (found in our own check):** Where a long curve met its neighbour at a slight kink, smoothing the kink moved the outline, by several millimetres on a hull-shaped drawing. Only a short piece beside the kink is smoothed now, so the outline stays within 0.1 mm and still takes a chamfer or fillet.
 - **FAQ: three more answers in every language of the guide:** How to recess a logo into a part to a set depth, how to build a hull or fuselage from its cross-sections, and how to check before printing that a lid fits its box.
+- **Saving where the browser gives layerling only about 300 MB (Issue #2565, irDragon and kelskyg-design):** Chrome and Edge allow a site only that much when they are set to delete site data on closing, but still report 10 GB, and layerling's own copy for working offline takes most of it. When the browser refuses a save, layerling now frees the offline copy of the guide, then those of older versions, and saves again at once, before any undo step is dropped. The guide is then read online and stored again after 30 days at the earliest. The red note and the FAQ name this setting as a frequent cause, and warn that the browser may delete the designs along with the data.
 
 ## 1.217.0
 

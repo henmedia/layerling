@@ -226,7 +226,7 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 ### 存储空间几乎是空的，设计却保存不了，怎么办？
 
-这说明浏览器为 layerling.com 保留的存储可能已经损坏：即使还有空间，它也会拒绝每一次写入，删除设计或更新都无济于事。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`；已安装的应用也包括在内），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
+浏览器常常设置为关闭时删除网站数据：即使它报告还有大量空闲空间，也只会给 layerling.com 大约 300 MB，用满后就会拒绝保存，而且在关闭所有窗口时还可能把你的设计一起删掉。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后允许网站在你的设备上保存数据（Chrome 中在 `chrome://settings/content/siteData`；已安装的应用也包括在内）。只有在不是这个原因时，才在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 

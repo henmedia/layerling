@@ -8773,7 +8773,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "최신 변경 사항은 이 탭에만 있으므로 닫거나 새로고침하지 마세요. 내보내기 → LYL로 사본을 저장하세요.",
   "notice.designNotSavedSaveCopy": "이 컴퓨터에 사본 저장",
   "notice.designNotSavedSaveCopyHint": "사본에는 실행 취소 단계 없이 지금 상태의 디자인이 LYL 파일로 다운로드 폴더에 저장됩니다. 브라우저 안에서는 아무것도 바뀌지 않습니다.",
-  "notice.storageBroken": "공간이 대부분 비어 있는데도 브라우저가 layerling의 데이터 저장을 거부하고 있습니다. 이 사이트용 저장소가 손상된 것으로 보이며 디자인을 삭제해도 해결되지 않습니다. 이 디자인은 내보내기 → LYL로 저장하고, 다른 디자인은 개요 화면의 “{backupAll}”으로 저장하세요. 그런 다음 브라우저 설정(Chrome: chrome://settings/content/all)에서 layerling.com의 사이트 데이터를 삭제하고 layerling을 다시 열어 백업을 복원하세요.",
+  "notice.storageBroken": "브라우저가 여유 공간이 있다고 표시하면서도 layerling의 데이터 저장을 거부합니다. 닫을 때 사이트 데이터를 삭제하도록 설정된 경우가 많으며, 이 경우 layerling에는 약 300 MB만 허용되고 브라우저를 닫을 때 디자인도 삭제될 수 있습니다. 먼저 이 디자인은 내보내기 → LYL로, 다른 디자인은 개요 화면의 “{backupAll}”으로 저장하세요. 그런 다음 사이트가 데이터를 저장하도록 허용하세요(Chrome: chrome://settings/content/siteData). 원인이 그것이 아닐 때만 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고 백업을 복원하세요.",
   "notice.designNotSavedDetail": "세부 정보: {detail}",
   "notice.designNotSavedFold": "접기",
   "notice.designNotSavedUnfold": "알림 펼치기",
