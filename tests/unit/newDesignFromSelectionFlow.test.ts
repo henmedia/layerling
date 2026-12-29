@@ -263,6 +263,8 @@ describe("LayerlingEditor new design from selection flow (#3191)", () => {
     const shapes = (props.initialShapes as WorkplaneShape[] | undefined) ?? await makeBoxes(2);
     const initialSelected = (props.initialSelectedIds as string[] | undefined) ?? [];
     const { initialSelectedIds: _drop, ...editorProps } = props;
+    // One editor at a time: an earlier one still mounted can draw late under load and put its own viewport props in place.
+    act(() => { cleanups.splice(0).reverse().forEach((cleanup) => cleanup()); });
     latestViewportProps = {};
     const host = document.createElement("div");
     document.body.appendChild(host);
@@ -419,7 +421,7 @@ describe("LayerlingEditor new design from selection flow (#3191)", () => {
     await act(async () => {
       hostFail.querySelector<HTMLButtonElement>(".toolbar-title-new")!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
     });
-    const dialogFail = document.body.querySelectorAll<HTMLElement>('[data-testid="new-from-selection-dialog"]')[1]!;
+    const dialogFail = document.body.querySelector<HTMLElement>('[data-testid="new-from-selection-dialog"]')!;
     await act(async () => {
       dialogFail.querySelector<HTMLInputElement>('[data-testid="new-from-selection-remove"]')!.click();
     });
