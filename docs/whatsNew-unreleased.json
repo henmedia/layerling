@@ -433,5 +433,20 @@
     "guide": {
       "section": "brick"
     }
+  },
+  {
+    "title": {
+      "en": "Head: no more groove after an offset",
+      "de": "Kopf: keine Rille mehr nach dem Versetzen",
+      "da": "Hoved: ingen rille mere efter en forskydning"
+    },
+    "body": {
+      "en": "\"Offset\" could put a groove across the top of an oval head, and so could \"Hollow\" at some sizes. The top now stays smooth, and with sharp corners the edge at the neck stays sharp.\n\nDoes your helmet already have the groove? Make it once more from the head.",
+      "de": "„Versatz“ konnte oben auf einem ovalen Kopf eine Rille hinterlassen, „Aushöhlen“ bei manchen Größen auch. Jetzt bleibt der Kopf oben glatt, und mit scharfen Ecken bleibt die Kante am Hals scharf.\n\nHat dein Helm die Rille schon? Erzeuge ihn einmal neu aus dem Kopf.",
+      "da": "\"Forskydning\" kunne lave en rille hen over toppen af et ovalt hoved, og det kunne \"Udhul\" også ved nogle størrelser. Nu forbliver toppen glat, og med skarpe hjørner forbliver kanten ved halsen skarp.\n\nHar din hjelm allerede rillen? Lav den én gang til ud fra hovedet."
+    },
+    "guide": {
+      "section": "offset"
+    }
   }
 ]
