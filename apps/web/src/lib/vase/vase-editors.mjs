@@ -2,7 +2,8 @@
  * Drawing boards for vases, both in millimetres: top view (cross-section at the widest place,
  * base piece + symmetry) and side view (body form, left of the axis as in the sketch's revolve, mirrored on the right). Grid in
  * mm, zooming (wheel, two fingers, buttons), panning (drag the background), fitting, snapping
- * to 1 mm. The selected point has rows as in the editor's properties (position and angle: name,
+ * to the step the window's snap grid field asks for (`snap`). The grid, the zero lines and the lines have the sketch's
+ * look (Discussion #3091). The selected point has rows as in the editor's properties (position and angle: name,
  * number, a slider under them) and a handle line that
  * drags the angle of the curve. As in the sketch: Alt + drag bends the line, Alt + click on a point switches between
  * corner and round, Alt + drag on a handle splits it, and a tool that stays on adds and removes points by a click.
@@ -33,8 +34,14 @@ const SVG = 'http://www.w3.org/2000/svg'
 /** The most points a body form and a twist curve can have (as in the core). */
 const MAX_PROFILE_POINTS = 40
 const MAX_POINTS_TWIST = 40
+/** The zoom bar's buttons, and the strip at the board's left edge the bar takes, a knob's reach included (px). */
+const ZOOM_BUTTON_PX = 36
+const ZOOM_BAR_PX = 62
+/** How far down the zoom bar reaches, a number's height included (px). */
+const ZOOM_BAR_BOTTOM_PX = 140
 const STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100]
-const MAJOR = { 0.5: 5, 1: 10, 2: 10, 5: 50, 10: 50, 20: 100, 50: 250, 100: 500 }
+/** The darker lines: every fifth, as on the sketch's sheet (the finest grid: every whole 5 mm, so the numbers stay whole). */
+const MAJOR = { 0.5: 5, 1: 5, 2: 10, 5: 25, 10: 50, 20: 100, 50: 250, 100: 500 }
 /** Grid in degrees (twist curve): minor and major divisions. */
 const DEG_STEPS = [1, 5, 15, 45, 90, 180]
 const DEG_MAJOR = { 1: 15, 5: 45, 15: 90, 45: 180, 90: 360, 180: 720 }
@@ -170,28 +177,35 @@ function injectStyle() {
   const style = document.createElement('style')
   style.textContent = `
   .vz { display: grid; gap: 8px; min-width: 0; --vz-accent: var(--accent, #d27009); --vz-bg: var(--surface, #fffdf9);
-    --vz-grid: var(--grid, #e6d6b0); --vz-major: var(--grid-major, #c9a45a); --vz-label: var(--label, #8a7a66); --vz-edge: var(--field-edge, #e1d6c6); }
+    --vz-grid: var(--grid, #e6d6b0); --vz-major: var(--grid-major, #c9a45a); --vz-label: var(--label, #8a7a66); --vz-edge: var(--field-edge, #e1d6c6);
+    --vz-line: var(--line, var(--vz-accent)); --vz-fill: var(--fill, color-mix(in srgb, var(--vz-accent) 13%, transparent)); --vz-knob: var(--knob, var(--vz-bg)); --vz-knob-edge: var(--knob-edge, var(--vz-accent));
+    --vz-knob-sel: var(--knob-sel, var(--vz-accent)); --vz-bend: var(--bend, var(--vz-accent)); --vz-zero-x: var(--zero-x, var(--vz-major)); --vz-zero-y: var(--zero-y, var(--vz-major));
+    --vz-revolve: var(--revolve, var(--vz-label)); --vz-revolve-text: var(--revolve-text, var(--vz-label)); }
   .vz-board { position: relative; }
   .vz-side { display: contents; }
   .vz-board > svg { display: block; width: 100%; height: var(--vz-height, 320px); background: var(--vz-bg); border: 1px solid var(--vz-edge);
     border-radius: 8px; touch-action: none; user-select: none; cursor: grab; outline: none; }
   .vz-board > svg:focus-visible { box-shadow: 0 0 0 2px var(--vz-accent); }
   .vz-board > svg.vz-panning { cursor: grabbing; }
-  .vz .vz-g-minor { fill: none; stroke: var(--vz-grid); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: .55; }
-  .vz .vz-g-major { fill: none; stroke: var(--vz-major); stroke-width: 1px; vector-effect: non-scaling-stroke; opacity: .55; }
+  .vz .vz-g-minor { fill: none; stroke: var(--vz-grid); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .vz .vz-g-major { fill: none; stroke: var(--vz-major); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .vz .vz-g-zero-x, .vz .vz-g-zero-y { fill: none; stroke: var(--vz-zero-x); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+  .vz .vz-g-zero-y { stroke: var(--vz-zero-y); }
+  .vz .vz-revolve { fill: none; stroke: var(--vz-revolve); stroke-width: 2.5px; stroke-dasharray: 8 5; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .vz .vz-revolve-label { fill: var(--vz-revolve-text); font-weight: 600; letter-spacing: .08em; text-anchor: end; pointer-events: none; }
   .vz .vz-g-label { fill: var(--vz-label); font-family: Arial, sans-serif; font-weight: 600; }
   .vz .vz-axis { fill: none; stroke: var(--vz-label); stroke-width: 1px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
   .vz .vz-axis-label { fill: var(--vz-label); font-family: Arial, sans-serif; font-weight: 600; }
-  .vz .vz-shape { fill: var(--vz-accent); fill-opacity: .13; stroke: var(--vz-accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-  .vz .vz-ghost { fill: var(--vz-accent); fill-opacity: .05; stroke: var(--vz-accent); stroke-opacity: .35; stroke-width: 1px; vector-effect: non-scaling-stroke; }
-  .vz .vz-edit { fill: none; stroke: var(--vz-accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
+  .vz .vz-shape { fill: var(--vz-fill); stroke: var(--vz-line); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  .vz .vz-ghost { fill: var(--vz-line); fill-opacity: .05; stroke: var(--vz-line); stroke-opacity: .35; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .vz .vz-edit { fill: none; stroke: var(--vz-line); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
   .vz .vz-curve-hit { fill: none; stroke: transparent; stroke-width: 14px; vector-effect: non-scaling-stroke; cursor: copy; }
   .vz .vz-hit { fill: transparent; cursor: move; }
-  .vz-board > svg.vz-alt .vz-curve-hit:hover, .vz-board > svg.vz-bending .vz-curve-hit { stroke: var(--vz-accent); stroke-opacity: .3; cursor: grab; }
+  .vz-board > svg.vz-alt .vz-curve-hit:hover, .vz-board > svg.vz-bending .vz-curve-hit { stroke: var(--vz-bend); stroke-opacity: .3; cursor: grab; }
   .vz-board > svg.vz-alt .vz-hit, .vz-board > svg.vz-pointing .vz-hit { cursor: pointer; }
   .vz-board > svg.vz-bending, .vz-board > svg.vz-bending .vz-curve-hit { cursor: grabbing; }
-  .vz .vz-knob { fill: var(--vz-bg); stroke: var(--vz-accent); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .vz .vz-knob.sel { fill: var(--vz-accent); }
+  .vz .vz-knob { fill: var(--vz-knob); stroke: var(--vz-knob-edge); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .vz .vz-knob.sel { fill: var(--vz-knob-sel); }
   .vz .vz-tangent { stroke: var(--vz-accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .vz .vz-trace { fill: #e5484d; fill-opacity: .08; stroke: #e5484d; stroke-width: 2px; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; pointer-events: none; }
   .vz .vz-trace-knob { fill: #fff; stroke: #e5484d; stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -204,10 +218,12 @@ function injectStyle() {
   .vz .vz-tknob { fill: var(--vz-bg); stroke: var(--vz-accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
   .vz .vz-readonly { position: absolute; inset: auto 10px 10px 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--vz-bg) 88%, transparent); border: 1px solid var(--vz-edge); font-size: 12.5px; }
-  .vz .vz-zoom { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
-  .vz .vz-zoom button, .vz .vz-row button { min-height: 30px; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--vz-edge); background: var(--vz-bg);
+  .vz .vz-zoom { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 1px; padding: 3px;
+    background: var(--vz-bg); border: 1px solid var(--vz-edge); border-radius: 14px; }
+  .vz .vz-zoom button { display: grid; width: ${ZOOM_BUTTON_PX}px; height: ${ZOOM_BUTTON_PX}px; padding: 0; place-items: center; color: inherit; background: transparent;
+    border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
+  .vz .vz-row button { min-height: 30px; padding: 4px 10px; border-radius: 7px; border: 1px solid var(--vz-edge); background: var(--vz-bg);
     font: 700 12.5px/1 var(--font-ui, system-ui, sans-serif); color: inherit; cursor: pointer; }
-  .vz .vz-zoom button { min-width: 30px; padding: 4px 0; }
   .vz button[aria-pressed="true"] { border-color: var(--vz-accent); color: var(--vz-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vz-accent) 22%, transparent); }
   .vz button:disabled { opacity: .45; cursor: default; }
   .vz .vz-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -352,7 +368,6 @@ function drawingBoard(api) {
 
   // View: lower left corner (x0, y0) and width w in mm; the height follows the aspect ratio.
   let view = null
-  let snap = false
   let selected = null
   let drag = null
   // Add or Remove Points, as in the sketch: a click on the line adds a point, one on a point removes it, until it is
@@ -372,9 +387,15 @@ function drawingBoard(api) {
     const [cw, ch] = size()
     const margin = 0.12
     const bw = (bx1 - bx0) * (1 + 2 * margin) || 10, bh = (by1 - by0) * (1 + 2 * margin) || 10
-    const w = Math.max(bw, (bh * cw) / ch)
+    let w = Math.max(bw, (bh * cw) / ch)
+    let x0 = (bx0 + bx1) / 2 - w / 2
+    // On a narrow board the shape would run under the zoom buttons, and its points there out of reach: it moves aside.
+    if (((bx0 - x0) / w) * cw < ZOOM_BAR_PX && cw > 4 * ZOOM_BAR_PX) {
+      w = Math.max(w, ((bx1 - bx0) * (1 + margin) * cw) / (cw - ZOOM_BAR_PX))
+      x0 = bx0 - (ZOOM_BAR_PX / cw) * w
+    }
     const h = (w * ch) / cw
-    view = { x0: (bx0 + bx1) / 2 - w / 2, y0: (by0 + by1) / 2 - h / 2, w }
+    view = { x0, y0: (by0 + by1) / 2 - h / 2, w }
     render()
   }
   // Whether the whole shape lies inside the view: only a view that shows all of it follows the shape as it grows.
@@ -399,15 +420,21 @@ function drawingBoard(api) {
   }
   // Across, the view can have a unit of its own (twist curve: degrees); `xScale` = mm per unit.
   const xScale = () => (api.xScale ? api.xScale() : 1)
-  const snapped = ([x, y]) => (snap ? [Math.round(x / xScale()) * xScale(), Math.round(y)] : [x, y])
+  // The snap grid's step in mm, 0 = off; an angle across snaps to whole degrees with any of them.
+  const snapStep = () => Math.max(0, api.snap?.() || 0)
+  const toStep = (v, step) => (step > 0 ? Math.round(v / step) * step : v)
+  const snappedAcross = (v) => toStep(v, api.xScale && snapStep() ? 1 : snapStep())
+  const snapped = ([x, y]) => [snappedAcross(x / xScale()) * xScale(), toStep(y, snapStep())]
 
-  button(zoom, '+', tr('vaseDraw.zoomIn'), () => zoomAt(1 / 1.3, view.x0 + view.w / 2, view.y0 + view.h / 2))
-  button(zoom, '−', tr('vaseDraw.zoomOut'), () => zoomAt(1.3, view.x0 + view.w / 2, view.y0 + view.h / 2))
-  button(zoom, '⤢', tr('vaseDraw.fit'), () => fit())
-  const snapText = api.xScale ? ['1°', tr('vaseDraw.snapDegrees')] : ['1 mm', tr('vaseDraw.snapMm')]
-  const snapBtn = button(zoom, snapText[0], snapText[1], () => { snap = !snap; snapBtn.setAttribute('aria-pressed', String(snap)) })
-  snapBtn.setAttribute('aria-pressed', 'false')
-  snapBtn.style.minWidth = '44px'
+  // The view's buttons with the sketch's signs, in the order of its bar: fit, closer, further away (Discussion #3091).
+  const zoomButton = (title, paths, fn) => {
+    const icon = svgEl('svg', { viewBox: '0 0 24 24', width: 22, height: 22, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })
+    svgEl('path', { d: paths }, icon)
+    button(zoom, '', title, fn).append(icon)
+  }
+  zoomButton(tr('vaseDraw.fit'), 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M22 12h-4M6 12H2M12 6V2M12 22v-4', () => fit())
+  zoomButton(tr('vaseDraw.zoomIn'), 'M5 12h14M12 5v14', () => zoomAt(1 / 1.3, view.x0 + view.w / 2, view.y0 + view.h / 2))
+  zoomButton(tr('vaseDraw.zoomOut'), 'M5 12h14', () => zoomAt(1.3, view.x0 + view.w / 2, view.y0 + view.h / 2))
 
   // Kind of the selected point, and tools.
   const kindBtns = {}
@@ -529,9 +556,11 @@ function drawingBoard(api) {
     input.inputMode = 'decimal'
     input.autocomplete = 'off'
     input.dataset.key = key
-    const { wrap: wrapS } = measureRow(label, { input, unit: 'mm' })
+    const range = document.createElement('input')
+    range.step = '0.1'
+    const { wrap: wrapS, place } = measureRow(label, { input, unit: 'mm', range })
     wrapS.title = title
-    return { wrap: wrapS, input, edited: false }
+    return { wrap: wrapS, input, range, place, limits: LIMITS[key], edited: false }
   }
   const sizeH = sizeField(tr('vaseDraw.objectHeight'), 'height', tr('vaseDraw.objectHeightTitle'))
   const sizeD = sizeField(tr('vaseDraw.objectWidth'), 'diameter', tr('vaseDraw.objectWidthTitle'))
@@ -542,11 +571,22 @@ function drawingBoard(api) {
     const d = sizeD.edited ? parseNum(sizeD.input.value) : null
     return { height: clamp(h > 0 ? h : v.height, ...LIMITS.height), diameter: clamp(d > 0 ? d : v.diameter, ...LIMITS.diameter) }
   }
+  // The size's slider being dragged, and whether the vase has followed it: like a point's drag, one step of undo.
+  let sizing = null
+  let sizingVase = false
   const syncSize = () => {
     const v = api.photo ? api.photoSize() : null
     if (!v) return
-    if (!sizeH.edited && document.activeElement !== sizeH.input) sizeH.input.value = nf(v.height, 1)
-    if (!sizeD.edited && document.activeElement !== sizeD.input) sizeD.input.value = nf(v.diameter, 1)
+    const size = objectSize()
+    for (const f of [sizeH, sizeD]) {
+      const key = f.input.dataset.key
+      if (!f.edited && document.activeElement !== f.input) f.input.value = nf(v[key], 1)
+      if (sizing === f) continue
+      f.range.min = String(f.limits[0])
+      f.range.max = String(sliderEnd(size[key], f.limits[1]))
+      f.range.value = String(size[key])
+      f.place()
+    }
   }
   /** Lays the photo onto the found object and gives the vase its measures. */
   function placeFound() {
@@ -885,6 +925,33 @@ function drawingBoard(api) {
       }
       f.input.addEventListener('change', commit)
       f.input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit() } })
+      // The slider: the photo and the vase follow it roughly, and finely once it is let go; the view waits until then.
+      f.range.addEventListener('input', () => {
+        sizing = f
+        f.edited = true
+        f.input.value = nf(Number(f.range.value), 1)
+        if (trace) {
+          clearTimeout(traceTimer)
+          traceTimer = setTimeout(() => { traceTimer = 0; updateTrace() }, 60)
+        } else if (photo && found?.ok) {
+          const size = objectSize()
+          Object.assign(photo, photoPlacement(photoPx, found.box, size))
+          sizingVase = true
+          api.photoFit(size, true)
+          render()
+        }
+      })
+      const letGo = () => {
+        if (sizing !== f || disposed) return
+        sizing = null
+        const whole = sizingVase
+        sizingVase = false
+        if (whole) api.finish()
+        if (whole && !trace && photo && found?.ok) placeFound()
+        else syncSize()
+      }
+      // 'change' does not come when the slider is let go where it was taken (see `field`).
+      for (const type of ['change', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur']) f.range.addEventListener(type, letGo)
     }
     photoBtn = button(photoRow, tr('vaseDraw.addPhoto'), tr('vaseDraw.addPhotoTitle'), () => photoFile.click())
     outlineBtn = button(photoRow, tr('vaseDraw.takeOutline'), tr('vaseDraw.takeOutlineTitle'), () => {
@@ -1006,7 +1073,7 @@ function drawingBoard(api) {
       if (!sliding) slideWhole = shapeInView()
       sliding = range
       const n = Number(range.value)
-      onSet(snaps && snap ? Math.round(n) : n, true)
+      onSet(snaps ? snaps(n) : n, true)
     })
     // 'change' does not come when the slider is let go where it was taken: the release ends the drag as well.
     for (const type of ['change', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur']) range.addEventListener(type, endSlide)
@@ -1027,9 +1094,9 @@ function drawingBoard(api) {
   }
   const [la, lb, lc] = api.fieldLabels
   const [ua, ub] = api.fieldUnits ?? ['mm', 'mm']
-  const fA = field(la, ua, (n, draft) => api.setCoord(selected, 0, n, draft), true)
-  const fB = field(lb, ub, (n, draft) => api.setCoord(selected, 1, n, draft), true)
-  const fAngle = field(lc, '°', (n, draft) => api.setAngle(selected, n, draft), false)
+  const fA = field(la, ua, (n, draft) => api.setCoord(selected, 0, n, draft), snappedAcross)
+  const fB = field(lb, ub, (n, draft) => api.setCoord(selected, 1, n, draft), (n) => toStep(n, snapStep()))
+  const fAngle = field(lc, '°', (n, draft) => api.setAngle(selected, n, draft))
 
   /* ---------- Drawing ---------- */
   function drawGrid() {
@@ -1057,6 +1124,9 @@ function drawingBoard(api) {
     }
     svgEl('path', { class: 'vz-g-minor', d: minor }, gridG)
     svgEl('path', { class: 'vz-g-major', d: majorD }, gridG)
+    // The zero lines in their axes' colours, as on the sketch's sheet.
+    svgEl('path', { class: 'vz-g-zero-x', d: `M${view.x0} 0H${x1}` }, gridG)
+    svgEl('path', { class: 'vz-g-zero-y', d: `M0 ${view.y0}V${y1}` }, gridG)
     // Labels of the major lines in mm, along the bottom and the left edge.
     const font = 11 / ppm
     for (let v = Math.ceil(view.x0 / xs / majorX) * majorX; v * xs <= x1; v += majorX) {
@@ -1064,7 +1134,9 @@ function drawingBoard(api) {
     }
     for (let y = Math.ceil(view.y0 / major) * major; y <= y1; y += major) {
       if (Math.abs(y - view.y0) < 12 / ppm) continue
-      svgEl('text', { class: 'vz-g-label', x: view.x0 + 4 / ppm, y: -(y + 3 / ppm), 'font-size': font }, labelG).textContent = nf(Math.abs(y) < 1e-9 ? 0 : y, 0)
+      // Beside the zoom buttons, not under them.
+      const beside = (y1 - y) * ppm < ZOOM_BAR_BOTTOM_PX
+      svgEl('text', { class: 'vz-g-label', x: view.x0 + (beside ? ZOOM_BAR_PX - 4 : 4) / ppm, y: -(y + 3 / ppm), 'font-size': font }, labelG).textContent = nf(Math.abs(y) < 1e-9 ? 0 : y, 0)
     }
   }
 
@@ -1077,7 +1149,7 @@ function drawingBoard(api) {
     shapeG.replaceChildren()
     knobG.replaceChildren()
     const ppm = pxPerMm()
-    const ctx = { ppm, labelG, shapeG, svgEl }
+    const ctx = { ppm, labelG, shapeG, svgEl, view }
     api.drawShape(shapeG, ctx)
     drawTrace(ppm)
     const ro = api.readonly?.()
@@ -1346,7 +1418,7 @@ function drawingBoard(api) {
 /* ------------------------------------------------------------------ */
 
 /** Drawing the cross-section: one base piece in mm; the symmetry makes the outline from it. */
-export function sectionEditor({ get, set, notify, tr = (key) => key, note = (text) => text, locale, readMesh }) {
+export function sectionEditor({ get, set, notify, snap, tr = (key) => key, note = (text) => text, locale, readMesh }) {
   if (locale) numberLocale = locale
   const R = () => get().diameter / 2
   // Drawn also when only the upper cross-section (transition) is drawn.
@@ -1467,6 +1539,7 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
 
   const board = drawingBoard({
     tr,
+    snap,
     note,
     ariaLabel: tr('vaseDraw.sectionAria'),
     maxPoints: MAX_DRAW_POINTS,
@@ -1730,7 +1803,7 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
  * revolve (Discussion #3091), and the right is its mirror image. Only the board has it on the left: the points
  * are kept as radius and height as before, so a vase drawn earlier stays as it is.
  */
-export function profileEditor({ get, set, notify, tr = (key) => key, note = (text) => text, locale, readMesh, edgeLasso }) {
+export function profileEditor({ get, set, notify, snap, tr = (key) => key, note = (text) => text, locale, readMesh, edgeLasso }) {
   if (locale) numberLocale = locale
   const drawn = () => get().profile === 'gezeichnet'
   /** Normalised points [height 0..1, radius 0..1, kind?, slope?] - drawn or from the preset. */
@@ -1805,13 +1878,14 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
 
   return drawingBoard({
     tr,
+    snap,
     note,
     ariaLabel: tr('vaseDraw.profileAria'),
     photo: true,
     // Photo: the vase's measures as the default for the object; measures entered are taken on by the vase.
     photoSize: () => ({ height: get().height, diameter: get().diameter }),
-    photoFit({ height, diameter }) {
-      if (Math.abs(height - get().height) > 1e-6 || Math.abs(diameter - get().diameter) > 1e-6) set({ height: Math.round(height * 10) / 10, diameter: Math.round(diameter * 10) / 10 })
+    photoFit({ height, diameter }, draft = false) {
+      if (Math.abs(height - get().height) > 1e-6 || Math.abs(diameter - get().diameter) > 1e-6) set({ height: Math.round(height * 10) / 10, diameter: Math.round(diameter * 10) / 10 }, { draft })
     },
     photoProfile: (r) => takeProfile(r, 'photo'),
     // Trace's magnetic lasso, when Layerling hands over the way along the edges.
@@ -1846,16 +1920,15 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
       return [-R * 1.05, -H * 0.04, R * 1.05, H * 1.04]
     },
     drawShape(g, ctx) {
-      const { H } = scale()
       const drawnSide = this.editCurve()
       const outline = [...drawnSide, ...drawnSide.slice().reverse().map(([x, y]) => [-x, y])]
       svgEl('path', { class: 'vz-shape', d: pathOf(outline, true) }, g)
       svgEl('path', { class: 'vz-edit', d: pathOf(drawnSide, false) }, g)
-      // Axis of rotation and print bed.
-      svgEl('line', { class: 'vz-axis', x1: 0, y1: -H * 0.03, x2: 0, y2: H * 1.03 }, g)
-      svgEl('line', { class: 'vz-axis', x1: -scale().R * 1.3, y1: 0, x2: scale().R * 1.3, y2: 0 }, g)
-      const t = svgEl('text', { class: 'vz-axis-label', x: 4 / ctx.ppm, y: -(H * 1.03 - 4 / ctx.ppm), 'font-size': 10 / ctx.ppm }, ctx.labelG)
-      t.textContent = tr('vaseDraw.axis')
+      // The axis of rotation as the sketch's revolve shows it: up the whole board, its name at the top, left of it. The
+      // print bed is the grid's zero line.
+      const { y0, h } = ctx.view
+      svgEl('line', { class: 'vz-revolve', x1: 0, y1: y0, x2: 0, y2: y0 + h }, g)
+      svgEl('text', { class: 'vz-revolve-label', x: -5 / ctx.ppm, y: -(y0 + h - 18 / ctx.ppm), 'font-size': 12 / ctx.ppm }, ctx.labelG).textContent = tr('sketch.revolveAxis')
     },
     editCurve: () => radiusCurve().map(([x, y]) => [-x, y]),
     pointsMm() {
@@ -1963,7 +2036,7 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
  * upwards. One point at the bottom and one at the top; free in between. While the twist is even
  * (sliders), the board only shows it - "Draw as a curve" takes it over as points.
  */
-export function twistEditor({ get, set, notify, tr = (key) => key, note = (text) => text, locale, readMesh }) {
+export function twistEditor({ get, set, notify, snap, tr = (key) => key, note = (text) => text, locale, readMesh }) {
   if (locale) numberLocale = locale
   const curve = () => get().twistMode === 'kurve'
   const H = () => get().height
@@ -1997,6 +2070,7 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
   }
   return drawingBoard({
     tr,
+    snap,
     note,
     ariaLabel: tr('vaseDraw.twistAria'),
     hint: tr('vaseDraw.twistHint'),
@@ -2029,9 +2103,7 @@ export function twistEditor({ get, set, notify, tr = (key) => key, note = (text)
     },
     drawShape(g, ctx) {
       const h = H()
-      // Zero line (no twist), print bed and rim.
-      svgEl('line', { class: 'vz-axis', x1: 0, y1: -h * 0.03, x2: 0, y2: h * 1.03 }, g)
-      svgEl('line', { class: 'vz-axis', x1: -400 * xs(), y1: 0, x2: 400 * xs(), y2: 0 }, g)
+      // The rim; the print bed and the line without twist are the grid's zero lines.
       svgEl('line', { class: 'vz-axis', x1: -400 * xs(), y1: h, x2: 400 * xs(), y2: h }, g)
       const t = svgEl('text', { class: 'vz-axis-label', x: 4 / ctx.ppm, y: -(h * 1.03 - 4 / ctx.ppm), 'font-size': 10 / ctx.ppm }, ctx.labelG)
       t.textContent = tr('vaseDraw.noTwist')

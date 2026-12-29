@@ -2,8 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
-import { SnapGridControl } from "@/components/workplane/ShapeInspector";
-import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
+import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { placeCustomShape } from "@/lib/customShapePackage";
 import { WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";

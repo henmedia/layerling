@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type SetStateAction } from "react";
+import { ChevronDown } from "lucide-react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 import { BrickUnitIcon } from "@/components/BrickUnitIcon";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -64,6 +65,119 @@ export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObje
         </label>
       ) : null}
     </>
+  );
+}
+
+export function SnapGridControl({
+  units,
+  scale,
+  customGrids,
+  snap,
+  snapOpen,
+  onSnapChange,
+  onSnapOpenChange,
+  objectSnap,
+  onObjectSnapChange,
+  snapHighlight,
+  onSnapHighlightChange,
+  onUnitsChange,
+  showStuds,
+}: {
+  units: string;
+  /** The workspace scale, so the unit switch names it (Issue #2884). */
+  scale?: string;
+  /** Switches between the unit systems without the settings window (#422). */
+  onUnitsChange?: (units: string) => void;
+  /** Whether to offer the "stud" button (in addition to when `units === "Bricks"`). */
+  showStuds?: boolean;
+  /** The user's own snap measures, listed after the fixed steps. */
+  customGrids?: CustomSnapGrid[];
+  snap: GridSize;
+  snapOpen: boolean;
+  onSnapChange: Dispatch<SetStateAction<GridSize>>;
+  onSnapOpenChange: Dispatch<SetStateAction<boolean>>;
+  /** Only the 3D editor passes these: snapping to other shapes, switched in the same menu. */
+  objectSnap?: boolean;
+  onObjectSnapChange?: (enabled: boolean) => void;
+  snapHighlight?: boolean;
+  onSnapHighlightChange?: (enabled: boolean) => void;
+}) {
+  const label = (size: GridSize) => customSnapGridLabel(size, customGrids) ?? measurementOptionLabel(size);
+  // The menu goes onto the page itself: the corner of the 3D view lies under the toolbar and its pinned Shapes
+  // panel, so no z-index within it could bring the menu over them (#616, still behind it after 1.93.0).
+  const selectRef = useRef<HTMLButtonElement>(null);
+  const [menuPlace, setMenuPlace] = useState<CSSProperties | null>(null);
+  useLayoutEffect(() => {
+    if (!snapOpen) {
+      setMenuPlace(null);
+      return;
+    }
+    const place = () => {
+      const row = selectRef.current?.parentElement?.getBoundingClientRect();
+      if (!row) return;
+      setMenuPlace({
+        position: "fixed",
+        right: Math.max(4, window.innerWidth - row.right),
+        bottom: window.innerHeight - row.top + 4,
+        // The room above the field, and never more than 70% of the window (Discussion #2122).
+        maxHeight: Math.max(120, Math.min(row.top - 12, window.innerHeight * 0.7)),
+        zIndex: 75,
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [snapOpen]);
+  useEffect(() => {
+    if (!snapOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld()) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      onSnapOpenChange(false);
+      selectRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [snapOpen, onSnapOpenChange]);
+  return (
+    <div className="snap-row">
+      <span>{t("inspector.snapGrid")}</span>
+      <button
+        ref={selectRef}
+        type="button"
+        className="snap-select"
+        aria-label={`${t("inspector.snapGrid")}: ${label(snap)}`}
+        aria-expanded={snapOpen}
+        aria-haspopup="dialog"
+        data-help={t("inspector.snapGrid")}
+        onClick={() => onSnapOpenChange((value) => !value)}
+      >
+        <span className="snap-select-label">{label(snap)}</span>
+        <ChevronDown size={12} fill="currentColor" aria-hidden="true" />
+      </button>
+      {onUnitsChange ? (
+        <UnitsSwitch units={units} scale={scale} showStuds={showStuds} onUnitsChange={onUnitsChange} />
+      ) : null}
+      {snapOpen && menuPlace ? createPortal(
+        <div className="snap-menu" role="dialog" aria-label={t("inspector.snapGrid")} style={menuPlace}>
+          <SnapGridMenuItems
+            units={units}
+            customGrids={customGrids}
+            snap={snap}
+            objectSnap={objectSnap}
+            onObjectSnapChange={onObjectSnapChange}
+            snapHighlight={snapHighlight}
+            onSnapHighlightChange={onSnapHighlightChange}
+            onPick={(size) => {
+              onSnapChange(size);
+              onSnapOpenChange(false);
+            }}
+          />
+        </div>,
+        document.body,
+      ) : null}
+    </div>
   );
 }
 
