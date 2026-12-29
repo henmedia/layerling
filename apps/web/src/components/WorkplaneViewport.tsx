@@ -14,6 +14,7 @@ import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { isRepeatedClick } from "@/lib/repeatedClick";
 import type { ProfileBarFillControls } from "@/components/workplane/ShapeInspector";
+import { carriagesOn, linearRailOf, linearSlideAxis, linearSlideRange, railUnder } from "@/lib/editorLinearRail";
 import { selectionHoldsFollowingPart } from "@/lib/followingParts";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -53,7 +54,7 @@ import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
-import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type LinearCarriageControls, type LinearRailControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
@@ -456,6 +457,8 @@ type WorkplaneViewportProps = {
   fan?: FanControls | null;
   /** The stepper motor card's wiring. */
   stepperMotor?: StepperMotorControls | null;
+  linearRail?: LinearRailControls | null;
+  linearCarriage?: LinearCarriageControls | null;
   /** The folding handle card's wiring (Discussion #1897). */
   foldingHandle?: FoldingHandleControls | null;
   frenchCleat?: FrenchCleatControls | null;
@@ -888,6 +891,11 @@ type DragState = {
   alongShape?: boolean;
   /** The pink guides of such a drag, in the shape's frame: the selection's box, those of shapes turned alike and the reference points. */
   shapeSnap?: { moving: FrameBox; targets: SnapBox[] };
+  /**
+   * A linear carriage held on its rail: it slides along `axis` only, from `min` to `max` mm of free rail before it, `from`
+   * where the drag began; `grab` is the pointer's place along the axis then.
+   */
+  slide?: { axis: THREE.Vector3; origin: THREE.Vector3; grab: number; from: number; min: number; max: number };
   /** What the mouse wheel has added to the move, in millimetres; kept until the drag lets go. */
   wheelNudge?: number;
   /** The last move of the pointer, so a turn of the wheel can work the drag out again without a move. */
@@ -946,6 +954,11 @@ type TapePointDragState = {
 };
 
 type ShapeUpdatePatch = Partial<WorkplaneShape> & { bakeTransform?: boolean; textBoxDone?: boolean };
+
+/** The frame without what turns, lifts or pushes the selection, where those would do nothing. */
+function withoutPushing<Box extends { handles: { kind: string }[]; rotateHandles: unknown[]; slideHandles: unknown[] }>(box: Box, off: boolean): Box {
+  return off ? { ...box, handles: box.handles.filter((handle) => handle.kind !== "lift"), rotateHandles: [], slideHandles: [] } : box;
+}
 
 function previewShapesForDrag(shapes: WorkplaneShape[], drag: DragState | null) {
   if (!drag) {
@@ -2809,6 +2822,8 @@ export function WorkplaneViewport({
   sbcBoard,
   fan,
   stepperMotor,
+  linearRail,
+  linearCarriage,
   foldingHandle,
   frenchCleat,
   energyChain,
@@ -2982,6 +2997,14 @@ export function WorkplaneViewport({
   const selectedPinTarget = useMemo(
     () => (selectedIds.length === 1 ? shapes.find((shape) => shape.id === selectedIds[0]) ?? null : null),
     [selectedIds, shapes],
+  );
+  // A carriage on its rail is only slid along it: nothing to turn, lift or push it sideways by.
+  const selectionOnRail = useMemo(
+    () => selectedIds.length > 0 && selectedIds.every((id) => {
+      const rail = railUnder(shapesById.get(id), shapes);
+      return rail !== null && !selectedIds.includes(rail.id);
+    }),
+    [selectedIds, shapes, shapesById],
   );
   const suppressNextRotationEditRef = useRef(false);
   const [activeRotationWheel, setActiveRotationWheel] = useState(false);
@@ -10931,10 +10954,38 @@ export function WorkplaneViewport({
       if (items.length === 0) {
         return;
       }
+      const copies = event.altKey && Boolean(onDuplicateShapesMoved);
+      // The carriages of a rail are seen going along with it, locked ones too; where they land is the editor's to say.
+      if (!copies) {
+        const held = new Set(dragIds);
+        for (const rail of shapesRef.current.filter((entry) => held.has(entry.id) && linearRailOf(entry))) {
+          for (const carriage of carriagesOn(rail, shapesRef.current)) {
+            if (held.has(carriage.id)) continue;
+            const visual = findShapeObject(state, carriage.id);
+            items.push({
+              id: carriage.id, startX: carriage.x, startZ: carriage.z, startElevation: carriage.elevation ?? 0,
+              nextX: carriage.x, nextZ: carriage.z, nextElevation: carriage.elevation ?? 0,
+              startVisualY: visual?.position.y ?? (carriage.elevation ?? 0) + carriage.height / 2,
+              visual, helper: null, helperBox: null, hadPreviewSimplified: false, follows: true,
+            });
+          }
+        }
+      }
+      // A carriage on its rail, held by itself, only slides along it.
+      const slide = copies || items.length !== 1 ? undefined : (() => {
+        const rail = railUnder(shape, shapesRef.current);
+        const range = rail ? linearSlideRange(rail, shape, shapesRef.current) : null;
+        if (!rail || !range) return undefined;
+        const axis = linearSlideAxis(rail);
+        const origin = new THREE.Vector3(point.x, point.y, point.z);
+        const grab = splitAxisParameter(state, event.clientX, event.clientY, origin, axis);
+        // Looking along the rail there is no telling where the pointer is on it: the carriage stays.
+        return grab === null ? { axis, origin, grab: 0, from: range.at, min: range.at, max: range.at } : { axis, origin, grab, from: range.at, min: range.min, max: range.max };
+      })();
       setEditingCorner(null);
       // Along the shape's own axes (J held, or the setting), decided now and kept for the whole drag. Seen nearly
       // edge-on, the shape's plane would throw the shape about: the drag then stays on the workplane.
-      const axisShape = movesAlongShapeAxes(workspaceRef.current.moveAlongShapeAxes, shapeAxisKeyHeld())
+      const axisShape = !slide && movesAlongShapeAxes(workspaceRef.current.moveAlongShapeAxes, shapeAxisKeyHeld())
         ? shapeGivingAxes(dragIds, shapesRef.current)
         : null;
       const shapeFrame = axisShape ? shapeDragFrameAtGrab(state, shapesRef.current, event.clientX, event.clientY, event.pointerType, id, axisShape, activeWorkplane, toRawPlanePoint, held?.at) : null;
@@ -10953,6 +11004,7 @@ export function WorkplaneViewport({
         primaryStartX: shape.x,
         primaryStartZ: shape.z,
         items,
+        slide,
         toggleOnClick,
         onEmptySpace: Boolean(held),
         startClient: { x: event.clientX, y: event.clientY },
@@ -10986,7 +11038,7 @@ export function WorkplaneViewport({
           draggedAsSeen,
           snapReferencePoints(notesRef.current, notesVisibleRef.current),
         ) ?? undefined;
-      } else if (!shapeFrame && workspaceRef.current.objectSnap && usesWorldHorizontalAxes && dragRef.current) {
+      } else if (!shapeFrame && !slide && workspaceRef.current.objectSnap && usesWorldHorizontalAxes && dragRef.current) {
         dragRef.current.snapMoving = unionSnapBox(shapesRef.current.flatMap((entry) => (draggedAsSeen.has(entry.id) ? [worldSnapBox(entry)] : [])));
         dragRef.current.snapTargets = moveSnapTargets(
           shapesRef.current,
@@ -11355,6 +11407,16 @@ export function WorkplaneViewport({
         deltaZ = axisLock.delta.z;
       }
       const state = threeRef.current;
+      if (drag.slide && state) {
+        // On its rail the pointer counts along the rail alone, in steps of the grid from the rail's end, and never past it.
+        const { axis, origin, grab, from, min, max } = drag.slide;
+        const held = splitAxisParameter(state, event.clientX, event.clientY, origin, axis);
+        const wanted = held === null ? from : snapValue(from + held - grab, snapStep(snapRef.current)) + (drag.wheelNudge ?? 0);
+        const travelled = clamp(wanted, min, max) - from;
+        deltaX = axis.x * travelled;
+        deltaY = axis.y * travelled;
+        deltaZ = axis.z * travelled;
+      }
       if (drag.shapeSnap && state && !axisLock?.still) {
         // Along the shape's own axes: edges and middles line up with those of shapes turned alike and with the
         // reference points, measured in the shape's frame from the unsnapped pointer. The height along up is not pulled.
@@ -11406,7 +11468,7 @@ export function WorkplaneViewport({
         syncObjectSnapGuides(state, detailRef.current.snapGuides ? guides : [], drag.guideY + 0.06, undefined, workspaceRef.current.snapHighlight);
       }
       // The mouse wheel's fine step goes on after the grid and the snapping, along the axis the move follows more.
-      if (drag.wheelNudge) {
+      if (drag.wheelNudge && !drag.slide) {
         const along = dragAxisLock(drag.workplane, deltaX, deltaY, deltaZ, axisLock?.along);
         const axis = along.along === "x" ? drag.workplane.xAxis : drag.workplane.zAxis;
         const travelled = along.delta.x * axis.x + along.delta.y * axis.y + along.delta.z * axis.z;
@@ -11966,6 +12028,7 @@ export function WorkplaneViewport({
         if (item.visual && item.hadPreviewSimplified) {
           setComplexEdgeVisibility(item.visual, true);
         }
+        if (item.follows) return;
         const shape = shapesRef.current.find((entry) => entry.id === item.id);
         if (shape && (shape.x !== item.nextX || shape.z !== item.nextZ || (shape.elevation ?? 0) !== item.nextElevation)) {
           movedShape = true;
@@ -14101,7 +14164,7 @@ export function WorkplaneViewport({
             <TransformOverlay
               // Q leaves out what shows by itself; a handle pointed at still shows its size.
               // Height above the plate belongs to "Distances" in the Detail level (Discussion #2673).
-              box={transformOverlayForDetail(transformOverlay, !dimensionsHidden && detail.dimensions, !dimensionsHidden && detail.distances)}
+              box={withoutPushing(transformOverlayForDetail(transformOverlay, !dimensionsHidden && detail.dimensions, !dimensionsHidden && detail.distances), selectionOnRail)}
               measureKey={pinnedMeasureKey ?? hoverMeasureKey}
               editingDimension={editingDimension}
               editingCorner={editingCorner}
@@ -14461,6 +14524,8 @@ export function WorkplaneViewport({
           sbcBoard={sbcBoard}
           fan={fan}
           stepperMotor={stepperMotor}
+          linearRail={linearRail}
+          linearCarriage={linearCarriage}
           foldingHandle={foldingHandle}
           frenchCleat={frenchCleat}
           energyChain={energyChain}

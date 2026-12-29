@@ -26,7 +26,8 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.holes}}：** ねじの頭用の{{ui:shape.counterbore}}と{{ui:shape.countersink}}、横向きの穴用の{{ui:shape.teardrop}}、USB・HDMI・DisplayPort・RJ45 コネクター用の{{ui:shape.port}}。{{ui:threadInsert.title}}と{{ui:magnetPocket.title}}は、選んだボディに直接穴を切り抜きます（デザインの中にドラッグして置くものではありません）。{{ui:shape.keyhole}} を使うと、部品を壁の釘やねじに掛けられます。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（全ねじ棒、ねじ、ナット、めねじ穴）、皿ねじの下に敷く{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、{{ui:shape.turningKnob}}（市販のボルト・ナット・インサート・シャフト用のスター／ウイング／ポインター／フルート型）、組み立てたまま一度に印刷できる{{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（平らに折りたためる持ち手で、そのまま印刷できます）、{{ui:shape.dovetail}}、{{ui:shape.pipeClamp}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
-- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。{{ui:shape.stepperMotor}}は、マウントやケースをまわりに作るための実寸のNEMA 17モーターです。
+- **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、{{ui:shape.bearing}}。
+- **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}}は、マウントやケースをまわりに作るための実寸のNEMA 17モーターです。{{ui:shape.linearRail}}は、キャリッジ付きの実寸のMGN9またはMGN12レールです。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}と{{ui:shape.shelfConnector}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
@@ -147,7 +148,13 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.pulley}} | フランジ、ハブ、モーター軸またはベアリング用の穴を備えたGT2タイミングベルト・Vベルト用プーリーです。{{ui:prop.pulleyGroove}}でベルト種類を選び、{{ui:prop.pulleyBearing}}でベアリング座を追加できます。 |
 | {{ui:shape.ropePulley}} | ひも、ロープ、ワイヤー用の丸底溝と両側フランジを持つ滑車ホイールで、オプションで{{ui:prop.pulleyBearing}}も付けられます。 |
 | {{ui:shape.bearing}} | 外れない2つのリングがサポートなしで一体印刷できる滑り軸受です。608などの{{ui:prop.bearingPreset}}を選び、お使いのプリンターに合わせて{{ui:prop.bearingClearance}}を調整してください。 |
+
+**{{ui:library.section.machineParts}}**
+
+| 形状 | 用途 |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | マウントやケース設計用の実寸NEMA 17ステッピングモーターのテンプレートです。{{ui:stepperMotor.clearance}}と{{ui:stepperMotor.pilotReach}}を設定して{{ui:inspector.hole}}に切り替えると、モーター用の穴を自動でくり抜けます。 |
+| {{ui:shape.linearRail}} | プリンターなどの機械を設計するための、キャリッジ付きの実寸のMGN9またはMGN12レール。キャリッジはレールに沿ってドラッグでき、どちらも{{ui:inspector.hole}}に切り替えると、収まる場所とねじ穴を切り抜きます。 |
 
 **{{ui:library.section.systems}}**
 

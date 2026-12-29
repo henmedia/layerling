@@ -26,7 +26,8 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 및 {{ui:magnetPocket.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 구멍을 직접 뚫습니다. {{ui:shape.keyhole}}를 쓰면 부품을 벽의 못이나 나사에 걸 수 있습니다.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, {{ui:shape.turningKnob}}(시판 볼트·너트·인서트·샤프트용 별형·날개형·포인터형·홈형 그립), 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, {{ui:shape.dovetail}} 및 {{ui:shape.pipeClamp}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} 및 {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다. {{ui:shape.linearRail}}은 캐리지가 함께 있는 실제 치수의 MGN9 또는 MGN12 레일입니다.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}} 및 {{ui:shape.shelfConnector}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
@@ -147,7 +148,13 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
 | {{ui:shape.ropePulley}} | 줄, 끈, 케이블용 둥근 홈과 양옆 플랜지가 있는 도르래 휠이며, 선택적으로 {{ui:prop.pulleyBearing}} 자리도 넣을 수 있습니다. |
 | {{ui:shape.bearing}} | 서포트 없이 한 번에 출력되어 돌아가는 두 개의 결합 링 구조 일체형 평베어링입니다. 608 같은 {{ui:prop.bearingPreset}} 규격을 고르고 프린터에 맞춰 {{ui:prop.bearingClearance}} 유격을 조절하세요. |
+
+**{{ui:library.section.machineParts}}**
+
+| 모양 | 용도 |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | 마운트와 케이스 설계를 위한 실물 크기 NEMA 17 스테퍼 모터 템플릿입니다. {{ui:stepperMotor.clearance}} 및 {{ui:stepperMotor.pilotReach}} 값을 지정해 {{ui:inspector.hole}} 상태로 바꾸면 모터 구멍을 자동으로 뚫어 줍니다. |
+| {{ui:shape.linearRail}} | 프린터와 그 밖의 기계를 설계하기 위한 실제 치수의 MGN9 또는 MGN12 레일과 캐리지입니다. 캐리지를 레일을 따라 드래그하고, 둘 중 하나를 {{ui:inspector.hole}}(으)로 전환하면 들어갈 자리와 나사 구멍을 잘라냅니다. |
 
 **{{ui:library.section.systems}}**
 

@@ -26,7 +26,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} و{{ui:shape.countersink}} لرؤوس البراغي، و{{ui:shape.teardrop}} للثقوب الأفقية، و{{ui:shape.port}} لمقابس USB وHDMI وDisplayPort وRJ45. تقطع {{ui:threadInsert.title}} و{{ui:magnetPocket.title}} ثقوبهما مباشرة في الجسم الذي حددته؛ ولا تُسحبان إلى التصميم. مع {{ui:shape.keyhole}} تُعلَّق القطعة على مسمار أو برغي في الجدار.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (قضيب ملولب، برغي، صامولة وثقب ملولب)، و{{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} تحت برغي غاطس الرأس، و{{ui:shape.turningKnob}} (نجمي أو مجنج أو مؤشر أو مخدد لبرغي أو صامولة أو حشوة أو عمود جاهز)، و{{ui:shape.hinge}} التي تُطبع جاهزة للحركة، و{{ui:shape.foldingHandle}} (مقبض حمل ينطوي مسطحًا ويُطبع جاهزًا)، و{{ui:shape.dovetail}} و{{ui:shape.pipeClamp}}. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} للحشوات الملولبة التي تُثبَّت بالحرارة وللبراغي ذاتية التسنين، و{{ui:shape.snapFit}} مع نتوء الإمساك المقابل له، و{{ui:shape.latch}} و{{ui:shape.rib}} أو الدعامة الزاوية. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}} و{{ui:shape.gear}} و{{ui:shape.wormGearSet}} و{{ui:shape.hirth}} و{{ui:shape.pulley}} و{{ui:shape.ropePulley}} و{{ui:shape.bearing}}. {{ui:shape.stepperMotor}} محرك NEMA 17 بمقاسه الحقيقي لتبني حوله حاملًا أو علبة.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}} و{{ui:shape.gear}} و{{ui:shape.wormGearSet}} و{{ui:shape.hirth}} و{{ui:shape.pulley}} و{{ui:shape.ropePulley}} و{{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} محرك NEMA 17 بمقاسه الحقيقي لتبني حوله حاملًا أو علبة. {{ui:shape.linearRail}} سكة MGN9 أو MGN12 بمقاسها الحقيقي مع عربتها.
 - **{{ui:library.section.systems}}:** علب وألواح {{ui:shape.gridfinity}}، و{{ui:shape.toolInsert}}، و{{ui:shape.sbcBoard}}، حاسوب أحادي اللوحة بمقاسه الحقيقي لتبني حوله علبة، و{{ui:shape.fan}}، مراوح شعاعية ومحورية يمكن لثقوب براغيها وفتحات هوائها أن تمتد عبر الجدار، و{{ui:shape.vesaPlate75}}، و{{ui:shape.energyChain}}، و{{ui:shape.marbleTrack}} لألعاب الكرات المتدحرجة.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}} و{{ui:shape.skadisBin}} و{{ui:shape.skadisCup}} و{{ui:shape.skadisBoard}}، للألواح المثقّبة ذات الشقوق 5 × 15 مم على شبكة 40 مم، إضافة إلى {{ui:shape.skadisRail}} و{{ui:shape.skadisRailPeg}} و{{ui:shape.skadisOpenGrid}} و{{ui:shape.skadisOpenGridSnap}} و{{ui:shape.skadisOpenGridConnector}} و{{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} و{{ui:shape.skadisJoiner}} و{{ui:shape.skadisEdgeJoiner}} و{{ui:shape.skadisSnapPeg}}، و{{ui:shape.frenchCleat}} و{{ui:shape.shelfConnector}} لأي جدار. المزيد في [الأسنان اللولبية والميكانيكا](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
@@ -147,7 +148,13 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 | {{ui:shape.pulley}} | بكرة لسير توقيت GT2 أو سير V بحواف جانبية وصرّة وثقب لمحور المحرك أو المحمل. اختر نوع السير من {{ui:prop.pulleyGroove}} وأضف مقعد محمل من {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | عجلة بكرة بمجرى دائري وحواف جانبية للحبال والخيوط والكابلات، مع خيار {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | محمل انزلاقي يُطبع قطعة واحدة من حلقتين متشابكتين ويدور دون دعامات. اختر {{ui:prop.bearingPreset}} مثل 608 واضبط {{ui:prop.bearingClearance}} ليناسب طابعتك. |
+
+**{{ui:library.section.machineParts}}**
+
+| الشكل | لماذا يُستخدم |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | قالب مطابق للأبعاد الحقيقية لمحرك خطوي NEMA 17 لتصميم الحوامل والعلب. حوّله إلى {{ui:inspector.hole}} مع {{ui:stepperMotor.clearance}} و{{ui:stepperMotor.pilotReach}} لقص فتحات المحرك تلقائياً. |
+| {{ui:shape.linearRail}} | سكة MGN9 أو MGN12 بمقاسها الحقيقي مع عربتها، لتصميم الطابعات وآلات أخرى. اسحب العربة على طول السكة، وحوّل أيًّا منهما إلى {{ui:inspector.hole}} لتقطع مكانها وثقوب براغيها. |
 
 **{{ui:library.section.systems}}**
 

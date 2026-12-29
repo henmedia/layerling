@@ -3342,6 +3342,10 @@ export type WorkplaneShape = {
    * properties panel can make it again. On the group that holds its parts.
    */
   stepperMotor?: StepperMotorSettings;
+  /** A linear rail: its size, length and how it cuts, so it can be made again. On the group that holds its parts. */
+  linearRail?: LinearRailSettings;
+  /** A linear rail's carriage, by itself or on a rail (`rail`). On the group that holds its parts. */
+  linearCarriage?: LinearCarriageSettings;
   /**
    * A folding handle (Discussion #1897): its mount and measures, so the properties panel can make it
    * again. On the group that holds the handle, its lugs and pins, and for a recessed one its tray.
@@ -3855,6 +3859,39 @@ export type StepperMotorSettings = {
   connectorReach?: number;
   /** Extra room in mm round the connector, 0 to 5, so its plug fits through as well; missing is 0. */
   connectorClearance?: number;
+};
+
+/** The miniature linear rails the shape library knows, by their width. */
+export type LinearRailSize = "mgn9" | "mgn12";
+/** The carriage's length: C the short one, H the long one. */
+export type LinearCarriageType = "c" | "h";
+
+export type LinearRailSettings = {
+  size: LinearRailSize;
+  /** The rail's length in mm. */
+  length: number;
+  /** From the rail's start to the middle of its first screw hole in mm; missing leaves the same rest at both ends. */
+  firstHole?: number;
+  /** As a hole: extra room in mm at the sides, the ends and the top, 0 to 2. */
+  clearance: number;
+  /** How far in mm the screw holes reach on behind the face the rail is screwed down with, 0 to 50; missing is 0. */
+  holeReach?: number;
+  /** Made as the room it needs, for cutting; follows the shape being a hole. */
+  cut?: true;
+};
+
+export type LinearCarriageSettings = {
+  size: LinearRailSize;
+  type: LinearCarriageType;
+  /** As a hole: extra room in mm at the sides, the ends and below, 0 to 2. */
+  clearance: number;
+  /** How far in mm the four screw holes reach up through the part on the carriage, 0 to 50; missing is 0. */
+  holeReach?: number;
+  /** The gap in mm between its slot and the rail all round, for sliding on a printed one, 0.05 to 0.5; missing is 0.2. */
+  slotGap?: number;
+  cut?: true;
+  /** The rail it sits on, and the free rail in mm between the rail's start and the carriage. Missing: a body of its own. */
+  rail?: { of: string; at: number };
 };
 
 export type QrCodeSettings = {

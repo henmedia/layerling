@@ -26,7 +26,8 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} in {{ui:shape.countersink}} za glave vijakov, {{ui:shape.teardrop}} za vodoravne luknje in {{ui:shape.port}} za vtičnice USB, HDMI, DisplayPort in RJ45. {{ui:threadInsert.title}} in {{ui:magnetPocket.title}} izrežeta svoje luknje neposredno v izbrano telo; ne povlečeš ju v načrt. {{ui:shape.keyhole}} omogoča, da del obesiš na žebelj ali vijak v steni.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (navojna palica, vijak, matica in navojna luknja), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} pod vijak s pogreznjeno glavo, {{ui:shape.turningKnob}} (zvezdast, krilat, kazalec ali žlebljen oprijem za kupljen vijak, matico, vložek ali gred), tiskljivi {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (ročaj za nošenje, ki se zloži ploščato, natisnjen v enem kosu), {{ui:shape.dovetail}} in {{ui:shape.pipeClamp}}. Več v poglavju [Navoji in mehanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} za vtisne vložke in samorezne vijake, {{ui:shape.snapFit}} z zaskočko, {{ui:shape.latch}} ter {{ui:shape.rib}} ali vozlovna pločevina. Več v poglavju [Navoji in mehanika](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} in {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} je motor NEMA 17 v resnični velikosti, okoli katerega zgradiš nosilec ali ohišje.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} in {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} je motor NEMA 17 v resnični velikosti, okoli katerega zgradiš nosilec ali ohišje. {{ui:shape.linearRail}} je vodilo MGN9 ali MGN12 v resnični velikosti s svojim vozičkom.
 - **{{ui:library.section.systems}}:** posode in podstavki {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, enoploščni računalnik v pravi velikosti, okoli katerega zgradiš ohišje, {{ui:shape.fan}}, radialni in aksialni ventilatorji, katerih luknje za vijake in zračne odprtine lahko segajo skozi steno, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} ter {{ui:shape.marbleTrack}}, ki jo sestaviš iz več kosov.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} in {{ui:shape.skadisBoard}} za luknjaste plošče z režami 5 × 15 mm v mreži 40 mm, poleg tega {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} in {{ui:shape.skadisSnapPeg}}, za vsako steno pa {{ui:shape.frenchCleat}} in {{ui:shape.shelfConnector}}. Več v poglavju [Navoji in mehanika](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, tudi na krožnem loku ali lastni krivulji, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} in {{ui:shape.qrCode}}. Več v poglavju [Besedilo](chapter:text).
@@ -147,7 +148,13 @@ Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad p
 | {{ui:shape.pulley}} | Jermenica za zobati jermen GT2 ali klinasti jermen s prirobnicama, pestom in luknjo za gred motorja ali ležaj. Vrsto utora izberi pod {{ui:prop.pulleyGroove}}, ležišče ležaja pa dodaj pod {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Vrvni škripec z okroglim žlebom in stranskima prirobnicama za vrvice, vrvi in pletenice, po želji z {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | V enem kosu natisnjen drsni ležaj iz dveh ujetih obročev, ki se vrti brez podpor. Izberi {{ui:prop.bearingPreset}}, na primer 608, in prilagodi {{ui:prop.bearingClearance}} svojemu tiskalniku. |
+
+**{{ui:library.section.machineParts}}**
+
+| Oblika | Čemu je namenjena |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | Merilno točna predloga koračnega motorja NEMA 17 za snovanje nosilcev in ohišij. Preklopi jo v {{ui:inspector.hole}} z {{ui:stepperMotor.clearance}} in {{ui:stepperMotor.pilotReach}} za samodejni izrez odprtin. |
+| {{ui:shape.linearRail}} | Vodilo MGN9 ali MGN12 v resnični velikosti z vozičkom za načrtovanje tiskalnikov in drugih strojev. Povleci voziček vzdolž vodila in katerega koli preklopi na {{ui:inspector.hole}}, da izreže svoje ležišče in luknje za vijake. |
 
 **{{ui:library.section.systems}}**
 

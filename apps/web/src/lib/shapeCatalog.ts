@@ -1,4 +1,5 @@
 import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
+import { LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_LABELS, LINEAR_RAIL_ORDER, linearCarriageLabel, linearCarriageName, linearRailName } from "@/lib/linearRails";
 import { STEPPER_MOTOR_LABEL_KEYS, STEPPER_MOTOR_NAMES, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -362,7 +363,8 @@ import {
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_DIAMETER, DEFAULT_HIRTH_HEIGHT, DEFAULT_HIRTH_TEETH, hirthRightAngleToothHeight, normalizeHirthBore, normalizeHirthSteepFlank, normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 import { SHAPE_LABEL_KEYS, SHAPE_MENU_LABEL_KEYS, shapeLibraryIcon } from "@/lib/shapeLibraryData";
 
-export type ToolbarShapeAsset = ShapeAsset & { menuIcon: string };
+/** `colorIcon`: the picture in the parts' own colours, for a shape of several; the others take the one colour they land in. */
+export type ToolbarShapeAsset = ShapeAsset & { menuIcon: string; colorIcon?: string };
 
 export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "box", name: "Box", src: "assets/editor/shape-icons-gray/box.png", menuIcon: "assets/editor/shape-icons-gray/box.png", kind: "box", color: "#d41721" },
@@ -526,8 +528,20 @@ export const stepperMotorAsset: ToolbarShapeAsset = {
   name: "Stepper motor",
   src: "assets/editor/shape-icons-gray/stepperMotor.png",
   menuIcon: "assets/editor/shape-icons-gray/stepperMotor.png",
+  colorIcon: "assets/editor/shape-icons-color/stepperMotor.png",
   kind: "box",
   color: "#2b2c30",
+};
+
+/** The linear rail (MGN9, MGN12) true to size, with its screw holes and its carriage on it; the kind only names its picture. */
+export const linearRailAsset: ToolbarShapeAsset = {
+  id: "linearRail",
+  name: "Linear rail",
+  src: "assets/editor/shape-icons-gray/linearRail.png",
+  menuIcon: "assets/editor/shape-icons-gray/linearRail.png",
+  colorIcon: "assets/editor/shape-icons-color/linearRail.png",
+  kind: "box",
+  color: "#c4c8cd",
 };
 
 /**
@@ -900,7 +914,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -3203,6 +3217,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
   "Stepper motor": "shape.stepperMotor",
+  "Linear rail": "shape.linearRail",
+  "Linear carriage": "shape.linearCarriage",
   "Folding handle": "shape.foldingHandle",
   "French cleat": "shape.frenchCleat",
   "SBC board": "sbcBoard.title",
@@ -3239,6 +3255,13 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   "Connector mouth": "stepperMotor.part.mouth",
   "Connector opening": "stepperMotor.part.opening",
   Cable: "stepperMotor.part.cable",
+  Carriage: "shape.linearCarriage",
+  Block: "linearCarriage.part.block",
+  "Block middle": "linearCarriage.part.middle",
+  "End cap": "linearCarriage.part.cap",
+  "End seal": "linearCarriage.part.seal",
+  "Cap screw": "linearCarriage.part.capScrew",
+  "Oil hole": "linearCarriage.part.oilHole",
   Eye: "foldingHandle.part.eye",
   Arm: "foldingHandle.part.arm",
   Lug: "foldingHandle.part.lug",
@@ -3258,6 +3281,8 @@ const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
   [/^Lug (\d+)$/, "fan.part.lug"],
   [/^Screw hole (\d+)$/, "fan.part.screwHole"],
   [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
+  [/^Screw head (\d+)$/, "linearRail.part.head"],
+  [/^Threaded hole (\d+)$/, "linearCarriage.part.thread"],
   [/^Pin (\d+)$/, "stepperMotor.part.pin"],
 ];
 
@@ -3283,6 +3308,13 @@ function generatedNameLabel(name: string, partsToo = true, language: Language = 
     const match = pattern.exec(name);
     // "Pin 1" is an everyday name: like the parts above it is only shown in the language.
     if (match && (partsToo || numbered !== "stepperMotor.part.pin")) return translate(language, numbered, { number: match[1] });
+  }
+  // A linear rail and its carriage are called after their size ("MGN12 rail", "MGN12H carriage").
+  const rail = LINEAR_RAIL_ORDER.find((size) => linearRailName(size) === name);
+  if (rail) return translate(language, "linearRail.name", { size: LINEAR_RAIL_LABELS[rail] });
+  for (const size of LINEAR_RAIL_ORDER) {
+    const type = LINEAR_CARRIAGE_TYPES.find((entry) => linearCarriageName(size, entry) === name);
+    if (type) return translate(language, "linearCarriage.name", { size: linearCarriageLabel(size, type) });
   }
   const chain = ENERGY_CHAIN_NAME.exec(name);
   return chain ? translate(language, "energyChain.name", { size: chain[1] }) : undefined;

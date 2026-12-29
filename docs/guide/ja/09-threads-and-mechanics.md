@@ -499,6 +499,20 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 
 穴にして部品とグループ化すると、自分の収まる場所を切り抜きます。{{ui:stepperMotor.clearance}}は全周にすき間を足します。印刷した部品なら0.2〜0.5 mmです。このときシャフトはDカットのない丸い形になり、穴の中で回せます。{{ui:stepperMotor.pilotReach}}と{{ui:stepperMotor.screwReach}}は、モーターをねじ止めする壁にインローとねじ穴を貫通させ、{{ui:stepperMotor.connectorReach}}はコネクターの開口をケースの壁を貫いて横へ伸ばします。どれも壁の厚さより少し多めにします。何を変えても、ねじ穴の位置は動きません。
 
+### リニアレール
+
+{{ui:shape.linearRail}}は実寸のミニチュアレールで、MGN9とMGN12があり、キャリッジも一緒に置かれます。プリンターや機械の部品をまわりに作れます。カードには{{ui:linearRail.size}}と{{ui:prop.length}}(50〜1500 mm)があります。{{ui:linearRail.centred}}では、ねじ穴の残りが両はしで同じになります。お使いのレールで位置がちがうときは、これをオフにして{{ui:linearRail.firstHole}}を設定してください。寸法は公開されている図面によるものなので、印刷の前にご自分のレールを測ってください。
+
+![形状ライブラリにあるリニアレールとキャリッジ。](shot:linear-rail)
+
+キャリッジはレールに沿ってドラッグできます。レールを動かしたり回したりすると、一緒に動きます。{{ui:linearRail.carriage}}をオフにすると、レールの横に独立したボディとして置かれ、レールなしでも使えます。Cが短いキャリッジ、Hが長いキャリッジです。
+
+レールかキャリッジを穴にして自分の部品とグループ化すると、収まる場所を切り抜きます。{{ui:stepperMotor.clearance}}は空間を広げ、{{ui:stepperMotor.screwReach}}はねじ穴を部品の中へ伸ばします。レールは後ろへ、キャリッジは上へ伸びます。
+
+印刷したキャリッジは、印刷したレールの上をすべります。溝の中の2本のくさびがボール溝にはまります。{{ui:linearCarriage.slotGap}}はそのあいだのすき間で、最初は0.2 mmです。きついときは大きく、ゆるいときは小さくしてください。キャリッジは立てたまま、サポートなしで印刷します。溝の上のきれいなブリッジには、Bambu Studioでブリッジの流量を1.6、ブリッジの速度を10 mm/sにします。これはPETGと0.4 mmノズルを使い、Bambu Lab P2Sで試した値です。
+
+![印刷するときの向きでプレートに立つキャリッジ。溝は下側です。](still:linear-carriage-print)
+
 ## 座ぐりと皿穴
 
 ねじの頭が表面から出っぱらないようにしたいことはよくあります。{{ui:shape.counterbore}}はキャップボルト（DIN 912）用の丸いくぼみをほり、{{ui:shape.countersink}}は皿ねじ（DIN 7991）用の円すい型のくぼみをほります。どちらも頭側が上になって立っています。{{ui:prop.screwHoleHead}}はくぼみや円すいの直径、{{ui:prop.screwHoleShaft}}はその下の軸穴の太さ、{{ui:prop.screwHoleLength}}は全体の長さです。座ぐりでは{{ui:prop.screwHoleHeadDepth}}を、皿穴では{{ui:prop.screwHoleAngle}}（90° が皿ねじに合います）を設定します。初期値は M3 のねじに合っています。

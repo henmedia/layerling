@@ -6433,6 +6433,14 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   pointer-events: none;
 }
 
+/* A shape of several colours has a picture in those: it covers the grey one, which stays for "Shapes in colour" off. */
+.shape-menu-item .shape-menu-thumb.own-colors::after {
+  background: var(--shape-icon) center / contain no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  mix-blend-mode: normal;
+}
+
 /* A building part's tile stands for its whole style: the number of parts in it sits on the picture's corner
    (Issue #2510), so the nine tiles do not read as nine parts. Inside the picture it stays with "icons only" too. */
 .shape-menu-item .shape-menu-thumb .shape-menu-count {
@@ -24639,7 +24647,7 @@ html[data-theme="dark"] .name-tag-logo-header {
   }
 }
 
-/* The energy chain's print hint: marked words show their picture in a bubble when pointed at or tapped. */
+/* The print hint of the energy chain and the linear carriage: marked words show their picture in a bubble when pointed at or tapped. */
 .shape-inspector .energy-chain-print-hint {
   position: relative;
 }
@@ -24685,7 +24693,8 @@ html[data-theme="dark"] .name-tag-logo-header {
 .shape-inspector .energy-chain-tip-bubble img + img {
   margin-top: 6px;
 }
-.shape-inspector .energy-chain-tip-settings img {
+.shape-inspector .energy-chain-tip-settings img,
+.shape-inspector .energy-chain-tip-bridge img {
   width: auto;
   max-width: 100%;
   max-height: 42vh;

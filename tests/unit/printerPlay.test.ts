@@ -211,6 +211,7 @@ describe("which settings follow the play, and how", () => {
       ["snapFit.clearance", "perSide"],
       ["thread.clearance", "total"],
       ["clearance.threshold", "perSide"],
+      ["linearCarriage.slotGap", "perSide"],
       ["split.connectorClearance", "perSide"],
       ["bearing.clearance", "perSide"],
       ["egg.gap", "perSide"],

@@ -107,6 +107,10 @@ export function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] 
     }
     if (next.bentTubeLid?.of && !present.has(next.bentTubeLid.of)) next.bentTubeLid = { play: next.bentTubeLid.play };
     if (next.profileBarFill?.of && !present.has(next.profileBarFill.of)) next.profileBarFill = withoutBar(next.profileBarFill);
+    if (next.linearCarriage?.rail && !present.has(next.linearCarriage.rail.of)) {
+      const { rail: _rail, ...carriage } = next.linearCarriage;
+      next.linearCarriage = carriage;
+    }
     if (next.insertFor && !present.has(next.insertFor.body)) delete next.insertFor;
     if (next.supportRibFor !== undefined && !bases.has(next.supportRibFor)) delete next.supportRibFor;
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {

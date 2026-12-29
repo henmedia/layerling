@@ -2,7 +2,7 @@ import { describe, it } from "vitest";
 import { writeFileSync } from "node:fs";
 import { encodePng } from "./png";
 import type * as THREE from "three";
-import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Shape, TorusGeometry, Vector2 } from "three";
+import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute, Shape, TorusGeometry, Vector2 } from "three";
 import { regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { createPrismGeometry } from "@/lib/prismGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
@@ -142,6 +142,8 @@ type Variant = {
   lay: boolean;
   azimuth: number;
   elevation: number;
+  /** For a shape of several colours: where its picture in those goes too. The geometry then has a `color` per corner. */
+  colorName?: string;
 };
 
 /**
@@ -151,7 +153,7 @@ type Variant = {
  */
 const ONLY = (process.env.ICONS ?? "").split(",").map((word) => word.trim().toLowerCase()).filter(Boolean);
 
-function render({ name, build, height, lay, azimuth, elevation }: Variant) {
+function render({ name, build, height, lay, azimuth, elevation, colorName }: Variant) {
   if (ONLY.length && !ONLY.some((word) => (name.split("/").pop() ?? name).toLowerCase().includes(word))) return;
   {
     const project = makeProject((azimuth * Math.PI) / 180, (elevation * Math.PI) / 180, lay);
@@ -159,6 +161,8 @@ function render({ name, build, height, lay, azimuth, elevation }: Variant) {
     const position = geometry.getAttribute("position");
     const normal = geometry.getAttribute("normal");
     const count = position.count;
+    const color = colorName ? geometry.getAttribute("color") : null;
+    const owner = new Int32Array(W * W);
 
     const px = new Float64Array(count);
     const py = new Float64Array(count);
@@ -213,6 +217,7 @@ function render({ name, build, height, lay, azimuth, elevation }: Variant) {
           if (z <= depth[index]) continue;
           depth[index] = z;
           cover[index] = 1;
+          owner[index] = t;
           let vx = nx[t] * w2 + nx[t + 2] * w0 + nx[t + 1] * w1;
           let vy = ny[t] * w2 + ny[t + 2] * w0 + ny[t + 1] * w1;
           let vz = nz[t] * w2 + nz[t + 2] * w0 + nz[t + 1] * w1;
@@ -253,6 +258,7 @@ function render({ name, build, height, lay, azimuth, elevation }: Variant) {
     const thickSilhouette = maxFilter(silhouette, SILHOUETTE_RADIUS);
     const thickCrease = maxFilter(crease, CREASE_RADIUS);
 
+    const draw = (file: string, own: typeof color) => {
     const big = new Uint8Array(W * W * 4);
     for (let i = 0; i < W * W; i += 1) {
       const isLine = thickSilhouette[i] || thickCrease[i];
@@ -263,9 +269,10 @@ function render({ name, build, height, lay, azimuth, elevation }: Variant) {
         big[i * 4 + 3] = 255;
       } else if (cover[i]) {
         const grey = Math.max(0, Math.min(255, Math.round(126 + 129 * shade[i])));
-        big[i * 4] = grey;
-        big[i * 4 + 1] = grey;
-        big[i * 4 + 2] = grey;
+        // A colour keeps the grey's shading, as the library's tint does.
+        big[i * 4] = Math.round(grey * (own ? own.getX(owner[i]) : 1));
+        big[i * 4 + 1] = Math.round(grey * (own ? own.getY(owner[i]) : 1));
+        big[i * 4 + 2] = Math.round(grey * (own ? own.getZ(owner[i]) : 1));
         big[i * 4 + 3] = 255;
       }
     }
@@ -290,8 +297,19 @@ function render({ name, build, height, lay, azimuth, elevation }: Variant) {
       }
     }
 
-    writeFileSync(name, encodePng(small, SIZE));
+    writeFileSync(file, encodePng(small, SIZE));
+    };
+    draw(name, null);
+    if (colorName) draw(colorName, color);
   }
+}
+
+/** A part in its colour, as its hex value says, for a picture with a `colorName`. */
+function painted(geometry: THREE.BufferGeometry, hex: string) {
+  const rgb = [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255);
+  const { count } = geometry.getAttribute("position");
+  geometry.setAttribute("color", new Float32BufferAttribute(Array.from({ length: count }, () => rgb).flat(), 3));
+  return geometry;
 }
 
 describe("palette icons", () => {
@@ -1087,6 +1105,7 @@ describe("palette icon of the SBC board (#1098)", () => {
 describe("palette icon of the stepper motor", () => {
   it("renders the NEMA 17 from its own data", async () => {
     const { stepperMotorSolids } = await import("@/lib/stepperMotors");
+    const { STEPPER_PART_COLORS } = await import("@/lib/editorStepperMotor");
     const plain = (geometry: THREE.BufferGeometry) => {
       const flat = geometry.index ? geometry.toNonIndexed() : geometry;
       for (const name of Object.keys(flat.attributes)) if (name !== "position" && name !== "normal") flat.deleteAttribute(name);
@@ -1112,17 +1131,38 @@ describe("palette icon of the stepper motor", () => {
         const tall = solid.name.startsWith("Screw hole") ? 1 : height;
         geometry = new CylinderGeometry(width / 2, width / 2, tall, 64).translate(0, tall / 2, 0);
       }
-      return plain(geometry.translate((solid.x0 + solid.x1) / 2, solid.bottom, -(solid.y0 + solid.y1) / 2));
+      return painted(plain(geometry.translate((solid.x0 + solid.x1) / 2, solid.bottom, -(solid.y0 + solid.y1) / 2)), STEPPER_PART_COLORS[solid.role]);
     });
     const merged = mergeGeometries(parts, false);
     render({
       name: "apps/web/public/assets/editor/shape-icons-gray/stepperMotor.png",
+      colorName: "apps/web/public/assets/editor/shape-icons-color/stepperMotor.png",
       height: Math.max(...solids.map((solid) => solid.top)),
       lay: false,
       azimuth: 30,
       elevation: 28,
       build: () => merged,
     });
+  });
+});
+
+describe("palette icon of the linear rail", () => {
+  it("renders it with its carriage from their own data", async () => {
+    const { linearCarriageSolids, linearRailSolids } = await import("@/lib/linearRails");
+    const { linearSectionPositions } = await import("@/lib/linearRailMesh");
+    const { LINEAR_PART_COLORS } = await import("@/lib/editorLinearRail");
+    const { BufferGeometry } = await import("three");
+    // With its carriage on it, so it is known at once; by itself it reads as a bar with holes.
+    const solids = [...linearRailSolids({ size: "mgn12", length: 78, clearance: 0 }), ...linearCarriageSolids({ size: "mgn12", type: "h", clearance: 0 })];
+    const parts = solids.flatMap(({ section, role }) => {
+      if (!section) return [];
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new Float32BufferAttribute(linearSectionPositions(section), 3));
+      geometry.computeVertexNormals();
+      return [painted(geometry, LINEAR_PART_COLORS[role])];
+    });
+    const merged = mergeGeometries(parts, false);
+    render({ name: "apps/web/public/assets/editor/shape-icons-gray/linearRail.png", colorName: "apps/web/public/assets/editor/shape-icons-color/linearRail.png", height: 13, lay: false, azimuth: 42, elevation: 38, build: () => merged });
   });
 });
 

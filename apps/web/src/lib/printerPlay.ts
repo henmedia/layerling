@@ -80,6 +80,9 @@ export type PrinterPlaySettingId =
   | "sbcBoard.clearance"
   | "stepperMotor.clearance"
   | "stepperMotor.connectorClearance"
+  | "linearRail.clearance"
+  | "linearCarriage.clearance"
+  | "linearCarriage.slotGap"
   | "cutOut.clearance"
   | "punch.clearance"
   | "vase.fitClearance"
@@ -147,6 +150,11 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   // Room round a bought motor, and round its connector for the plug; both start at 0.
   { id: "stepperMotor.clearance", takes: null },
   { id: "stepperMotor.connectorClearance", takes: null },
+  // Room round a bought rail or carriage once it is a hole; both start at 0.
+  { id: "linearRail.clearance", takes: null },
+  { id: "linearCarriage.clearance", takes: null },
+  // A printed carriage sliding on a printed rail is such a fit.
+  { id: "linearCarriage.slotGap", takes: "perSide" },
   // Cut out and Punch start at 0, an exact cut, for a press fit and for a loose one alike: the room is the person's.
   { id: "cutOut.clearance", takes: null },
   { id: "punch.clearance", takes: null },

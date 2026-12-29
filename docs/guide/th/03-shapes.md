@@ -26,7 +26,8 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} และ {{ui:shape.countersink}} สำหรับหัวสกรู, {{ui:shape.teardrop}} สำหรับรูแนวนอน และ {{ui:shape.port}} สำหรับช่องเสียบ USB, HDMI, DisplayPort และ RJ45 ส่วน {{ui:threadInsert.title}} และ {{ui:magnetPocket.title}} จะเจาะรูลงในชิ้นงานที่คุณเลือกโดยตรง โดยไม่ได้ลากเข้ามาวางในการออกแบบ {{ui:shape.keyhole}} ช่วยให้แขวนชิ้นงานกับตะปูหรือสกรูบนผนังได้
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (แกนเกลียว สกรู น็อต และรูต๊าปเกลียว), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} สำหรับรองใต้สกรูหัวจม, {{ui:shape.turningKnob}} (ทรงดาว ทรงปีก ทรงเข็มชี้ หรือร่องกลมสำหรับโบลท์ น็อต ปลอกเกลียว หรือเพลาสำเร็จรูป), {{ui:shape.hinge}} แบบพิมพ์พร้อมใช้งานทันที (print-in-place), {{ui:shape.foldingHandle}} (มือจับสำหรับหิ้วที่พับแบนได้ พิมพ์พร้อมใช้งานทันที), {{ui:shape.dovetail}} และ {{ui:shape.pipeClamp}} อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} สำหรับพุกทองเหลืองแบบให้ความร้อนและสกรูเกลียวปล่อย, {{ui:shape.snapFit}} พร้อมตัวล็อก, {{ui:shape.latch}} และ {{ui:shape.rib}} หรือครีบเสริมแรง อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} และ {{ui:shape.bearing}} {{ui:shape.stepperMotor}} คือมอเตอร์ NEMA 17 ขนาดจริงสำหรับสร้างขายึดหรือเคสรอบตัว
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} และ {{ui:shape.bearing}}
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} คือมอเตอร์ NEMA 17 ขนาดจริงสำหรับสร้างขายึดหรือเคสรอบตัว {{ui:shape.linearRail}} คือราง MGN9 หรือ MGN12 ขนาดจริงพร้อมแคร่
 - **{{ui:library.section.systems}}:** กล่องและแผ่นฐาน {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}} ซึ่งเป็นบอร์ดคอมพิวเตอร์ขนาดจริงเพื่อใช้ออกแบบเคสครอบ, {{ui:shape.fan}} ทั้งพัดลมหอยโข่ง (radial blower) และพัดลมแกน (axial fan) ที่รูสกรูและช่องลมสามารถเจาะทะลุผนังได้, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} และ {{ui:shape.marbleTrack}} สำหรับต่อเป็นทางวิ่งลูกแก้ว
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} และ {{ui:shape.skadisBoard}} สำหรับแผ่นเพ็กบอร์ดที่มีร่อง 5 × 15 mm บนกริด 40 mm รวมถึง {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} และ {{ui:shape.skadisSnapPeg}} และ {{ui:shape.frenchCleat}} และ {{ui:shape.shelfConnector}} สำหรับผนังทุกแบบ อ่านเพิ่มเติมได้ใน [เกลียวและกลไก](chapter:threads-and-mechanics)
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
@@ -147,7 +148,13 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 | {{ui:shape.pulley}} | มู่เล่ย์สายพานไทม์มิ่ง GT2 หรือสายพานร่องวี พร้อมขอบกันตก ดุม และรูแกนมอเตอร์หรือลูกปืน เลือกชนิดร่องสายพานใน {{ui:prop.pulleyGroove}} และเพิ่มเบ้ารองลูกปืนใน {{ui:prop.pulleyBearing}} |
 | {{ui:shape.ropePulley}} | ล้อรอกที่มีร่องกลมและขอบกั้นสองด้านสำหรับเชือก สายสลิง และสายเคเบิล พร้อมตัวเลือกเพิ่ม {{ui:prop.pulleyBearing}} |
 | {{ui:shape.bearing}} | ตลับลูกปืนผิวเรียบแบบพิมพ์เสร็จในชิ้นเดียวที่มีวงแหวนคล้องกันสองวงและหมุนได้โดยไม่ต้องใช้ซัพพอร์ต เลือกขนาดมาตรฐานใน {{ui:prop.bearingPreset}} เช่น 608 แล้วปรับระยะเผื่อ {{ui:prop.bearingClearance}} ให้เหมาะกับเครื่องพิมพ์ของคุณ |
+
+**{{ui:library.section.machineParts}}**
+
+| รูปทรง | การใช้งาน |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | แม่แบบสเต็ปเปอร์มอเตอร์ NEMA 17 ขนาดเท่าของจริงสำหรับออกแบบแท่นยึดและกล่องเคส เปลี่ยนเป็นตัวเจาะ {{ui:inspector.hole}} พร้อมค่า {{ui:stepperMotor.clearance}} และ {{ui:stepperMotor.pilotReach}} เพื่อตัดช่องมอเตอร์โดยอัตโนมัติ |
+| {{ui:shape.linearRail}} | ราง MGN9 หรือ MGN12 ขนาดจริงพร้อมแคร่ สำหรับออกแบบเครื่องพิมพ์และเครื่องจักรอื่นๆ ลากแคร่ไปตามราง และเปลี่ยนชิ้นใดชิ้นหนึ่งเป็น {{ui:inspector.hole}} เพื่อตัดที่วางและรูสกรู |
 
 **{{ui:library.section.systems}}**
 

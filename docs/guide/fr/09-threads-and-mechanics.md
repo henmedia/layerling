@@ -498,6 +498,20 @@ Le {{ui:shape.stepperMotor}} est un moteur NEMA 17 en taille réelle, pour const
 
 Faites-en un trou et groupez-le avec votre pièce : il découpe sa propre place. {{ui:stepperMotor.clearance}} ajoute de l'espace tout autour, 0,2 à 0,5 mm pour une pièce imprimée. L'arbre est alors rond, sans son méplat, pour pouvoir tourner dans son trou. {{ui:stepperMotor.pilotReach}} et {{ui:stepperMotor.screwReach}} prolongent l'épaulement et les trous de vis à travers la paroi sur laquelle le moteur est vissé, et {{ui:stepperMotor.connectorReach}} prolonge l'ouverture du connecteur sur le côté à travers la paroi du boîtier : à chaque fois un peu plus que l'épaisseur de la paroi. Les trous de vis restent à leur place, quoi que vous changiez.
 
+### Rails linéaires
+
+Le {{ui:shape.linearRail}} est un rail miniature en taille réelle, MGN9 ou MGN12, fourni avec son chariot, pour construire autour des pièces d'imprimante et de machine. Sa carte propose {{ui:linearRail.size}} et {{ui:prop.length}}, de 50 à 1500 mm. Avec {{ui:linearRail.centred}}, les trous de vis laissent le même reste aux deux bouts ; si ceux de votre rail sont placés autrement, désactivez cette option et réglez {{ui:linearRail.firstHole}}. Les cotes viennent de plans publiés, mesurez donc votre propre rail avant d'imprimer.
+
+![Un rail linéaire avec son chariot dans la bibliothèque de formes.](shot:linear-rail)
+
+Faites glisser le chariot le long du rail ; il suit le rail quand vous le déplacez ou le tournez. Désactivez {{ui:linearRail.carriage}}, et il est posé à côté du rail comme un corps à part, que vous pouvez aussi utiliser sans rail. C est le chariot court, H le long.
+
+Faites du rail ou du chariot un trou et groupez-le avec votre pièce : il découpe sa place. {{ui:stepperMotor.clearance}} ajoute de l'espace, et {{ui:stepperMotor.screwReach}} prolonge les trous de vis à travers votre pièce : ceux du rail vers l'arrière, ceux du chariot vers le haut.
+
+Imprimé, le chariot glisse sur un rail imprimé : deux coins de sa rainure se logent dans les gorges à billes. {{ui:linearCarriage.slotGap}} est l'espace entre eux, 0,2 mm au départ : choisissez plus s'il coince, moins s'il a du jeu. Imprimez le chariot debout, tel quel, sans supports. Pour un pont net au-dessus de sa rainure, réglez dans Bambu Studio le débit des ponts sur 1,6 et leur vitesse sur 10 mm/s. Ces valeurs ont été essayées en PETG avec une buse de 0,4 mm sur une Bambu Lab P2S.
+
+![Le chariot debout sur le plateau, comme il est imprimé, rainure en bas.](still:linear-carriage-print)
+
 ## Lamage et fraisage
 
 Une tête de vis ne devrait souvent pas être fière. Le {{ui:shape.counterbore}} découpe une poche ronde pour une vis à tête creuse (DIN 912), le {{ui:shape.countersink}} un cône pour une vis à tête fraisée (DIN 7991). Les deux se tiennent avec la tête vers le haut : le {{ui:prop.screwHoleHead}} est le diamètre de la poche ou du cône, le {{ui:prop.screwHoleShaft}} l'alésage en dessous, le {{ui:prop.screwHoleLength}} toute la longueur. Sur le lamage, vous placez le {{ui:prop.screwHoleHeadDepth}}, sur le fraisage le {{ui:prop.screwHoleAngle}} (90° convient aux vis à tête fraisée). Les valeurs par défaut correspondent à une vis M3.

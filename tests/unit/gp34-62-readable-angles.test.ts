@@ -61,10 +61,10 @@ describe("the angles of a part turned by more than a quarter", () => {
       return editor.slice(at, editor.indexOf(end, at));
     };
     expect(body("function applyShapeMoveDelta(", "\n}")).toContain("return withReadableAngles({ ...moved, ...rotationFromQuaternion(delta.rotationDelta.clone().multiply(quaternionForShape(moved))) });");
-    expect(body("function separateShapeParts(", "\n}")).toContain("restoreGroupedChildren(shape).map(withReadableAngles)");
-    expect(body("const openGroupForEditing = ", "\n  }, [")).toContain("restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group).map(withReadableAngles)");
+    expect(body("function separateShapeParts(", "\n}")).toContain("restoreGroupedChildren(withoutWaitingPart(shape)).map(withReadableAngles)");
+    expect(body("const openGroupForEditing = ", "\n  }, [")).toContain("restoreGroupedChildren(withoutWaitingPart(group.hidden ? { ...group, hidden: false } : group)).map(withReadableAngles)");
     const takeOut = body("const takePartOutOfGroup = ", "\n  }, [");
-    expect(takeOut).toContain("restoreGroupedChildren(group).map(withReadableAngles)");
+    expect(takeOut).toContain("restoreGroupedChildren(shown).map(withReadableAngles)");
   });
 });
 

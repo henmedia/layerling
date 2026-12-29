@@ -499,6 +499,20 @@ O {{ui:shape.stepperMotor}} é um motor NEMA 17 à escala real, para construir u
 
 Transforma-o em forma de corte e agrupa-o com a tua peça, e ele recorta o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço à volta, 0,2 a 0,5 mm para uma peça impressa. O veio fica então redondo, sem a face plana, para poder rodar no seu furo. {{ui:stepperMotor.pilotReach}} e {{ui:stepperMotor.screwReach}} levam o ressalto e os furos dos parafusos através da parede à qual o motor é aparafusado, e {{ui:stepperMotor.connectorReach}} leva a abertura do conector para o lado, através da parede da caixa: em cada caso, um pouco mais do que a espessura da parede. Os furos dos parafusos ficam no mesmo sítio, seja o que for que alteres.
 
+### Calhas lineares
+
+A {{ui:shape.linearRail}} é uma calha em miniatura à escala real, MGN9 ou MGN12, e vem com o seu carro, para construir peças de impressoras e máquinas à volta. No cartão estão {{ui:linearRail.size}} e {{ui:prop.length}}, de 50 a 1500 mm. Com {{ui:linearRail.centred}}, os furos dos parafusos deixam a mesma sobra nas duas pontas; se na tua calha estiverem noutro sítio, desliga isso e define {{ui:linearRail.firstHole}}. As medidas vêm de desenhos publicados, por isso mede a tua própria calha antes de imprimir.
+
+![Uma calha linear com o seu carro na biblioteca de formas.](shot:linear-rail)
+
+Arrasta o carro ao longo da calha; acompanha a calha quando a moves ou rodas. Desliga {{ui:linearRail.carriage}}, e ele fica ao lado da calha como um corpo próprio, que também podes usar sem calha. C é o carro curto, H o comprido.
+
+Transforma a calha ou o carro numa forma de corte e agrupa-o com a tua peça, e abre o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço, e {{ui:stepperMotor.screwReach}} leva os furos dos parafusos através da tua peça: os da calha para trás, os do carro para cima.
+
+Impresso, o carro desliza numa calha impressa: duas cunhas na ranhura encaixam nos canais das esferas. {{ui:linearCarriage.slotGap}} é o espaço entre eles, 0,2 mm para começar: escolhe mais se prender, menos se ficar solto. Imprime o carro de pé, como está, sem suportes. Para uma ponte limpa sobre a ranhura, define no Bambu Studio o fluxo da ponte para 1,6 e a velocidade da ponte para 10 mm/s. Estes valores foram testados com PETG e um bico de 0,4 mm numa Bambu Lab P2S.
+
+![O carro de pé na base, como é impresso, com a ranhura em baixo.](still:linear-carriage-print)
+
 ## Rebaixo cilíndrico e escareado
 
 Muitas vezes, a cabeça de um parafuso não deve ficar saliente. A forma {{ui:shape.counterbore}} abre um alojamento redondo para um parafuso de cabeça cilíndrica com sextavado interior (DIN 912), e a forma {{ui:shape.countersink}} um cone para um parafuso de cabeça escareada (DIN 7991). Ambas ficam com a extremidade da cabeça para cima: {{ui:prop.screwHoleHead}} é o diâmetro do alojamento ou do cone, {{ui:prop.screwHoleShaft}} é o furo abaixo dele e {{ui:prop.screwHoleLength}} é o comprimento total. No rebaixo cilíndrico defines {{ui:prop.screwHoleHeadDepth}} e no escareado {{ui:prop.screwHoleAngle}} (90° serve para parafusos de cabeça escareada). Os valores predefinidos servem para um parafuso M3.

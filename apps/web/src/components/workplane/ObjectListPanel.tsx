@@ -14,6 +14,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import { getLanguage, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { displayShapeName, hasOwnShapeName } from "@/lib/shapeCatalog";
 import { stepSourceForShape } from "@/lib/stepExport";
+import { withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import {
   hasMatchingPart as partMatchesSearch,
   isObjectListOrder,
@@ -449,7 +450,7 @@ export const ObjectListPanel = memo(function ObjectListPanel({
     if (shape.groupedShapes?.length) {
       // Says which it is even after a rename: a group (merged) or a bundle (parts stay what they are).
       const kindName = t(shape.groupOperation === "bundle" ? "shape.bundle" : "shape.group");
-      return `${kindName} · ${tPlural(shape.groupedShapes.length, "outliner.children", "outliner.children")}`;
+      return `${kindName} · ${tPlural(withoutWaitingPart(shape).groupedShapes!.length, "outliner.children", "outliner.children")}`;
     }
     // A rounded, hollowed or imported body says whether the STEP export can write it exactly (#1237).
     if (shape.kind === "mesh") return t(meshWritesExactly(shape) ? "shape.exactBody" : "shape.mesh");
@@ -1349,7 +1350,7 @@ export const ObjectListPanel = memo(function ObjectListPanel({
 
         {isGroup && isExpanded && shape.groupedShapes ? (
           <ul className="outliner-children-list">
-            {renderGroupParts(shape.groupedShapes, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !groupHeld(shape) ? shape : undefined)}
+            {renderGroupParts(withoutWaitingPart(shape).groupedShapes!, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !groupHeld(shape) ? shape : undefined)}
           </ul>
         ) : null}
       </li>

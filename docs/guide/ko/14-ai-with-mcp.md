@@ -157,6 +157,8 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_create_sbc_board` | 도형 라이브러리의 {{ui:shape.sbcBoard}} 도형처럼 실제 크기의 SBC 보드를 배치합니다. Raspberry Pi, Pico, Arduino, ESP32, BIGTREETECH Pi 등 27종의 보드를 지원하며 나사 구멍과 커넥터, 측면 커넥터 주변 유격, 위치 설정 및 케이스 절단용 구멍 변환을 제공합니다 |
 | `layerling_create_fan` | 도형 라이브러리의 {{ui:shape.fan}} 도형처럼 16종의 블로워 팬과 축류 팬(예: 5015 블로워 또는 30 × 10 축류 팬)을 실제 크기로 배치합니다. 흡입구, 배출구 및 나사 구멍을 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
 | `layerling_create_stepper_motor` | 도형 라이브러리의 {{ui:shape.stepperMotor}} 도형처럼 스테핑 모터를 실제 크기로 배치합니다(NEMA 17, 몸체 길이 20, 34, 40, 48 또는 60 mm). 센터링 보스, 나사 구멍 및 커넥터를 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
+| `layerling_create_linear_rail` | 도형 라이브러리의 {{ui:shape.linearRail}}처럼 실제 치수의 리니어 레일을 배치합니다 - MGN9 또는 MGN12, 길이 50~1500 mm; 구멍으로 만들면 들어갈 자리와 나사 구멍을 잘라냅니다 |
+| `layerling_create_linear_carriage` | 그런 레일의 캐리지를 배치합니다 - MGN9C, MGN9H, MGN12C 또는 MGN12H; `rail`을 지정하면 그 레일 위에 놓여 레일을 따라 미끄러집니다 |
 | `layerling_create_folding_handle` | 도형 라이브러리의 {{ui:shape.foldingHandle}} 도형처럼 러그와 핀이 일체형으로 출력되는 접이식 운반 손잡이를 면 위나 전용 매립 트레이 안에 배치합니다 |
 | `layerling_create_french_cleat` | 도형 라이브러리의 {{ui:shape.frenchCleat}} 도형처럼 프렌치 클리트를 배치합니다: 벽용 레일, 물건용 레일 또는 둘 다이며, 경사면과 접시머리 나사 구멍이 있습니다 |
 | `layerling_create_energy_chain` | 도형 라이브러리의 {{ui:shape.energyChain}}처럼 케이블 체인을 놓습니다: 링크를 나선형으로 한 번에 출력하며, 10 × 15 또는 15 × 20, 원하면 끝 부품과 문을 포함합니다 |

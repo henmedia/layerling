@@ -3023,6 +3023,46 @@ export const tools = [
     },
   },
   {
+    name: "layerling_create_linear_rail",
+    description: "A miniature linear rail true to size (MGN9 or MGN12), like Linear rail in the editor's shape library, to build machine parts around: it lies along x, screwed down with its underside, its screw holes 20 or 25 mm apart with the same rest at both ends unless firstHole is given. As a hole it is a plain box of the room it needs, and its screw holes reach on behind its underside. Its carriages are shapes of their own (layerling_create_linear_carriage) that follow it.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        size: { type: "string", enum: ["mgn9", "mgn12"], description: "The rail's size (default mgn12)." },
+        length: { type: "number", minimum: 50, maximum: 1500, description: "The rail's length in mm (default 200)." },
+        firstHole: { type: "number", minimum: 3.5, maximum: 25, description: "From the rail's start to its first screw hole in mm; up to 20 on mgn9 (default: the same rest at both ends)." },
+        clearance: { type: "number", minimum: 0, maximum: 2, description: "As a hole: extra room at the sides, the ends and the top, in mm (default 0)." },
+        holeReach: { type: "number", minimum: 0, maximum: 50, description: "How far the 3.5 mm screw holes reach on behind the underside, in mm (default 0)." },
+        x: { type: "number", description: "Move its middle to this x (mm)." },
+        z: { type: "number", description: "Move its middle to this z (mm)." },
+        asHole: { type: "boolean", description: "Make the rail a hole (default false)." },
+        name: { type: "string", description: "The object's name (default: the rail's name)." },
+      },
+    },
+  },
+  {
+    name: "layerling_create_linear_carriage",
+    description: "The carriage of a linear rail true to size (MGN9C, MGN9H, MGN12C, MGN12H), which Linear rail in the editor's shape library places with its rail: a steel block with end caps and four M3 threaded holes on top, open below for the rail. By itself it stands on the plate; with `rail` it is put on that rail and from then on goes where the rail goes and can only be slid along it. As a hole it is a plain box of the room it needs, and its screw holes reach up through the part on it.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        size: { type: "string", enum: ["mgn9", "mgn12"], description: "The rail it belongs on (default mgn12)." },
+        type: { type: "string", enum: ["c", "h"], description: "c the short carriage, h the long one (default h)." },
+        rail: { type: "string", description: "Id of a linear rail of the same size to put it on." },
+        at: { type: "number", minimum: 0, maximum: 1500, description: "With rail: the free rail between the rail's start and the carriage, in mm (default: the middle)." },
+        clearance: { type: "number", minimum: 0, maximum: 2, description: "As a hole: extra room at the sides, the ends and below, in mm (default 0)." },
+        slotGap: { type: "number", minimum: 0.05, maximum: 0.5, description: "The gap between its slot and the rail all round, in mm, for sliding on a printed rail; the outside stays (default: the printer's measured play, else 0.2)." },
+        holeReach: { type: "number", minimum: 0, maximum: 50, description: "How far the four 3.4 mm screw holes reach up from the top, in mm (default 0)." },
+        x: { type: "number", description: "Move its middle to this x (mm); not with rail." },
+        z: { type: "number", description: "Move its middle to this z (mm); not with rail." },
+        asHole: { type: "boolean", description: "Make the carriage a hole (default false)." },
+        name: { type: "string", description: "The object's name (default: the carriage's name)." },
+      },
+    },
+  },
+  {
     name: "layerling_create_folding_handle",
     description: "A folding carry handle, like Folding handle in the editor's shape library (Discussion #1897), printed in place in one go: a bar with an arm at each end, each arm ending in a round eye that turns on a pin standing out of a lug beside it. It is a group of exact bodies (boxes, lying cylinders, lying tubes) and is made folded: the pins' axis lies along x, the bar towards +z, the folded handle `play` above what it stands on, so it breaks free with a push after printing and turns from then on. `mount` external (default) has the lugs stand on the face it is put on - group it with the body and the lugs join it; recessed puts the handle in a tray of its own (a 1.6 mm floor and a 2.4 mm rim round a pocket the folded handle lies in, its top flush with the rim, with 14 mm room for the fingers in front of the bar), to sink into a wall as thick or set into an opening of the tray's size. Measures in mm, each optional: `span` (15 to 300, default 80) the room between the arms, `reach` (15 to 200, default 40) from the pins' axis to the bar's far side, at least half the thickness plus the bar plus 2, `grip` (4 to 40, default 12) the bar along the reach, `armWidth` (3 to 40, default 8), `thickness` (4 to 30, default 8) of bar, arms and eyes, `pin` (1.5 to 20, default 4; held small enough to leave the eye a 1.2 mm ring), `play` (0.1 to 1; default the printer's measured play, else 0.3) round the pins, beside the eyes and under the handle. `x` and `z` move its middle (mm). The settings stay on the body (summary `foldingHandle`) and its properties card makes it again. One undo step.",
     inputSchema: {

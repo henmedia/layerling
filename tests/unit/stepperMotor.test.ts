@@ -147,9 +147,9 @@ describe("saving, the library and the MCP", () => {
     await expect(importLylProject(await withDefinition({ stepperMotor: { ...ALL, shaftLength: "9" } }))).rejects.toThrow(/stepperMotor\.shaftLength/);
   });
 
-  it("is in the library among the mechanics, and shows its name in the language", () => {
+  it("is in the library among the machine parts, and shows its name in the language", () => {
     expect(libraryShapeAssets.map((asset) => asset.id)).toContain(stepperMotorAsset.id);
-    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "mechanics")!.shapes).toContain("stepperMotor");
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "machineParts")!.shapes).toContain("stepperMotor");
     expect(displayShapeName({ ...body("motor"), name: "NEMA 17 motor, 40 mm" })).toBe("NEMA 17, 40 mm long");
     // Somebody's own "Pin 1" still counts as a name given by hand (PR #3160).
     expect(hasOwnShapeName({ ...body("pin"), name: "Pin 1" })).toBe(true);

@@ -499,6 +499,20 @@ På Raspberry Pi-korten är microSD-kortplatsen också en kontakt vid vänstra k
 
 Gör den till ett hål och gruppera den med din del, så skär den ut sin egen plats. {{ui:stepperMotor.clearance}} ger utrymme runt om, 0,2 till 0,5 mm för en utskriven del. Axeln är då rund, utan sin plana yta, så att den kan snurra i sitt hål. {{ui:stepperMotor.pilotReach}} och {{ui:stepperMotor.screwReach}} för kragen och skruvhålen genom väggen som motorn skruvas fast i, och {{ui:stepperMotor.connectorReach}} för kontaktens öppning ut åt sidan genom chassiväggen: varje gång lite mer än väggens tjocklek. Skruvhålen står kvar där de är, vad du än ändrar.
 
+### Linjärskenor
+
+{{ui:shape.linearRail}} är en miniatyrskena i verklig storlek, MGN9 eller MGN12, och kommer med sin vagn, att bygga skrivar- och maskindelar runt. På kortet finns {{ui:linearRail.size}} och {{ui:prop.length}}, 50 till 1500 mm. Med {{ui:linearRail.centred}} lämnar skruvhålen lika mycket kvar i båda ändarna; sitter hålen någon annanstans på din skena, stäng av det och ställ in {{ui:linearRail.firstHole}}. Måtten kommer från publicerade ritningar, så mät din egen skena innan du skriver ut.
+
+![En linjärskena med sin vagn i formbiblioteket.](shot:linear-rail)
+
+Dra vagnen längs skenan; den följer med när du flyttar eller vrider skenan. Stäng av {{ui:linearRail.carriage}}, så ligger den bredvid skenan som en egen kropp, som du också kan använda utan skena. C är den korta vagnen, H den långa.
+
+Gör skenan eller vagnen till ett hål och gruppera den med din del, så skär den ut sin egen plats. {{ui:stepperMotor.clearance}} ger extra plats, och {{ui:stepperMotor.screwReach}} för skruvhålen vidare genom din del: skenans bakåt, vagnens uppåt.
+
+Utskriven glider vagnen på en utskriven skena: två kilar i spåret sitter i kulspåren. {{ui:linearCarriage.slotGap}} är platsen mellan dem, 0,2 mm till att börja med: välj mer om den kärvar, mindre om den glappar. Skriv ut vagnen stående som den är, utan stöd. För en ren bro över spåret ställer du i Bambu Studio in broflödet på 1,6 och brohastigheten på 10 mm/s. Värdena är provade med PETG och ett 0,4 mm-munstycke på en Bambu Lab P2S.
+
+![Vagnen står på plattan som den skrivs ut, med spåret nedtill.](still:linear-carriage-print)
+
 ## Planförsänkning och försänkning
 
 En skruvskalle ska ofta inte sticka upp. {{ui:shape.counterbore}} skär ut en rund ficka för en cylindrisk skruv (DIN 912), {{ui:shape.countersink}} en kon för en försänkt skruv (DIN 7991). Båda står med skalländen uppåt: {{ui:prop.screwHoleHead}} är diametern på fickan eller konen, {{ui:prop.screwHoleShaft}} hålet nedanför, {{ui:prop.screwHoleLength}} hela längden. På planförsänkningen ställer du in {{ui:prop.screwHoleHeadDepth}}, på försänkningen {{ui:prop.screwHoleAngle}} (90° passar försänkta skruvar). Standardvärdena passar en M3-skruv.

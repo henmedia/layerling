@@ -1468,8 +1468,8 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
         }}
       >
         <span
-          className="shape-menu-thumb"
-          style={{ "--shape-icon": `url(/${shape.menuIcon.replace(/^\/+/, "")})` } as CSSProperties}
+          className={shape.colorIcon ? "shape-menu-thumb own-colors" : "shape-menu-thumb"}
+          style={{ "--shape-icon": `url(/${(shape.colorIcon ?? shape.menuIcon).replace(/^\/+/, "")})` } as CSSProperties}
         >
           <img src={shape.menuIcon} alt="" draggable={false} />
           {partCount > 0 ? <span className="shape-menu-count" aria-hidden="true">{partCount}</span> : null}

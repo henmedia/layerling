@@ -26,7 +26,8 @@ What the library offers:
 - **{{ui:library.section.holes}}:** the {{ui:shape.counterbore}} and {{ui:shape.countersink}} for screw heads, the {{ui:shape.teardrop}} for horizontal holes and the {{ui:shape.port}} for USB, HDMI, DisplayPort and RJ45 sockets. The {{ui:threadInsert.title}} and {{ui:magnetPocket.title}} cut their holes directly into the body you selected; they are not dragged into the design. With the {{ui:shape.keyhole}} a part hangs on a nail or a screw in the wall.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (threaded rod, screw, nut and tapped hole), the {{ui:shape.washer}} (ISO 7089), the {{ui:shape.finishingWasher}} under a countersunk screw, the {{ui:shape.turningKnob}} (star, wing, pointer or fluted grip for a bought bolt, nut, insert or shaft), the print-in-place {{ui:shape.hinge}}, the {{ui:shape.foldingHandle}} (a carry handle that folds flat, printed in place), the {{ui:shape.dovetail}} and the {{ui:shape.pipeClamp}}. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** the {{ui:shape.screwBoss}} for heat-set inserts and self-tapping screws, the {{ui:shape.snapFit}} with its catch, the {{ui:shape.latch}} and the {{ui:shape.rib}} or gusset. More in [Threads and mechanics](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, the {{ui:shape.hirth}}, the {{ui:shape.pulley}}, the {{ui:shape.ropePulley}} and the {{ui:shape.bearing}}. The {{ui:shape.stepperMotor}} is a NEMA 17 motor true to size, to build a mount or a case around.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, the {{ui:shape.hirth}}, the {{ui:shape.pulley}}, the {{ui:shape.ropePulley}} and the {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** The {{ui:shape.stepperMotor}} is a NEMA 17 motor true to size, to build a mount or a case around. The {{ui:shape.linearRail}} is an MGN9 or MGN12 rail true to size with its carriage.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} bins and baseplates, the {{ui:shape.toolInsert}}, the {{ui:shape.sbcBoard}}, a single-board computer true to size to build a case around, the {{ui:shape.fan}}, radial blowers and axial fans whose screw holes and air openings can reach through a wall, the {{ui:shape.vesaPlate75}}, the {{ui:shape.energyChain}} and the {{ui:shape.marbleTrack}} for marble runs.
 - **{{ui:library.section.wallSystem}}:** the {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} and {{ui:shape.skadisBoard}} for pegboards with 5 × 15 mm slots on a 40 mm grid, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} and {{ui:shape.skadisSnapPeg}}, and the {{ui:shape.frenchCleat}} for any wall and the {{ui:shape.shelfConnector}} for joining boards into a shelf unit. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, also along a circular arc or a curve of your own, {{ui:shape.braille}}, the {{ui:shape.nameTag}}, the {{ui:shape.iconTag}} and the {{ui:shape.qrCode}}. More in [Text](chapter:text).
@@ -147,7 +148,13 @@ Every shape of the library in its sections, with its picture and name. The butto
 | {{ui:shape.pulley}} | A GT2 timing-belt or V-belt pulley with flanges, hub and motor-shaft or bearing bore. Choose the belt type under {{ui:prop.pulleyGroove}} and add a bearing seat under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | A grooved pulley wheel with a round channel and side flanges for cords, strings and cables, with an optional {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | A print-in-place plain bearing of two captive rings that turns without supports. Pick a {{ui:prop.bearingPreset}} such as 608 and tune {{ui:prop.bearingClearance}} for your printer. |
+
+**{{ui:library.section.machineParts}}**
+
+| Shape | What it is for |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | A true-to-size NEMA 17 stepper motor template for designing mounts and housings. Switch it to a {{ui:inspector.hole}} with {{ui:stepperMotor.clearance}} and {{ui:stepperMotor.pilotReach}} to cut motor openings automatically. |
+| {{ui:shape.linearRail}} | A true-to-size MGN9 or MGN12 rail with its carriage for designing printers and other machines. Drag the carriage along the rail, and switch either to a {{ui:inspector.hole}} to cut its seat and screw holes. |
 
 **{{ui:library.section.systems}}**
 

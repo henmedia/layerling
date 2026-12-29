@@ -498,6 +498,20 @@ Na deskách Raspberry Pi je slot na kartu microSD také konektor na levém okraj
 
 Udělejte z něj otvor a seskupte ho se svým dílem: vyřízne si vlastní místo. {{ui:stepperMotor.clearance}} přidá místo kolem dokola, pro tištěný díl 0,2 až 0,5 mm. Hřídel je pak kulatá, bez plošky, aby se mohla ve svém otvoru otáčet. {{ui:stepperMotor.pilotReach}} a {{ui:stepperMotor.screwReach}} protáhnou osazení a otvory pro šrouby stěnou, ke které je motor přišroubovaný, a {{ui:stepperMotor.connectorReach}} vyvede otvor konektoru do strany skrz stěnu krabičky: pokaždé o něco víc, než je tloušťka stěny. Otvory pro šrouby zůstanou na svém místě, ať změníte cokoli.
 
+### Lineární kolejnice
+
+{{ui:shape.linearRail}} je miniaturní kolejnice ve skutečné velikosti, MGN9 nebo MGN12, a přichází s vozíkem, abyste kolem ní mohli stavět díly tiskáren a strojů. Na kartě najdete {{ui:linearRail.size}} a {{ui:prop.length}}, 50 až 1500 mm. S volbou {{ui:linearRail.centred}} nechávají otvory pro šrouby na obou koncích stejný zbytek; pokud je má vaše kolejnice jinde, vypněte ji a nastavte {{ui:linearRail.firstHole}}. Rozměry pocházejí ze zveřejněných výkresů, proto si před tiskem změřte vlastní kolejnici.
+
+![Lineární kolejnice s vozíkem v knihovně tvarů.](shot:linear-rail)
+
+Táhněte vozík podél kolejnice; když kolejnici posunete nebo otočíte, jede s ní. Vypněte {{ui:linearRail.carriage}} a vozík se položí vedle kolejnice jako samostatné těleso, které lze použít i bez ní. C je krátký vozík, H dlouhý.
+
+Udělejte z kolejnice nebo vozíku otvor a seskupte jej se svým dílem: vyřízne si vlastní místo. {{ui:stepperMotor.clearance}} přidá prostor a {{ui:stepperMotor.screwReach}} vede otvory pro šrouby dál vaším dílem: u kolejnice dozadu, u vozíku nahoru.
+
+Vytištěný vozík klouže po vytištěné kolejnici: dva klíny v jeho drážce sedí v kuličkových drážkách. {{ui:linearCarriage.slotGap}} je místo mezi nimi, na začátku 0,2 mm: pokud drhne, zvolte víc, pokud se viklá, míň. Vozík tiskněte ve stoje, jak je, bez podpěr. Pro čistý most nad drážkou nastavte v Bambu Studiu průtok mostu na 1,6 a rychlost mostu na 10 mm/s. Tyto hodnoty jsou vyzkoušené s PETG a tryskou 0,4 mm na Bambu Lab P2S.
+
+![Vozík stojí na podložce tak, jak se tiskne, drážkou dole.](still:linear-carriage-print)
+
 ## Válcové a kuželové zahloubení
 
 Pro zapuštěnou hlavu šroubu slouží {{ui:shape.counterbore}} jako válcová kapsa pro válcovou hlavu DIN 912 a {{ui:shape.countersink}} jako kužel pro zápustnou hlavu DIN 7991. Oba tvary míří hlavou vzhůru. {{ui:prop.screwHoleHead}} je průměr kapsy či kužele, {{ui:prop.screwHoleShaft}} průměr průchozího otvoru a {{ui:prop.screwHoleLength}} celková délka. U válcového nastavujete {{ui:prop.screwHoleHeadDepth}}, u kuželového {{ui:prop.screwHoleAngle}}, obvykle 90°. Výchozí hodnoty odpovídají M3.

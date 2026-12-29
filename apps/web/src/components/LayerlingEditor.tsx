@@ -128,6 +128,11 @@ import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, nu
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
+import { besideLinearParts, carriagePutOn, carriagesOn, carriageTakenOff, linearCarriageOf, linearCarriageShape, linearRailOf, linearRailShape, linearSlideRange, nearestFreeCarriage, nearestRailFor, newCarriageOn, railUnder } from "@/lib/editorLinearRail";
+import {
+  DEFAULT_LINEAR_CARRIAGE, DEFAULT_LINEAR_RAIL, LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_ORDER, linearFirstHoleRange, MAX_LINEAR_CLEARANCE, MAX_LINEAR_RAIL_LENGTH, MAX_LINEAR_REACH, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP,
+  MIN_LINEAR_RAIL_LENGTH, normalizeLinearCarriageSettings, normalizeLinearRailSettings, type LinearCarriageSettings, type LinearCarriageType, type LinearRailSettings, type LinearRailSize,
+} from "@/lib/linearRails";
 import { regeneratedStepperMotorShape, stepperMotorOf, stepperMotorShape } from "@/lib/editorStepperMotor";
 import {
   DEFAULT_STEPPER_MOTOR, MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT,
@@ -288,7 +293,7 @@ import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, edgeTreatmentsToRelay, laidTurned, newerEdgeTreatmentsToRelay, restoreShapeBeforeEdgeTreatment, sketchRebuildDropsTreatments, tubeBeforeEdgeTreatments, wasGroupBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { canMergeGroup, mergedGroupBody } from "@/components/workplane/mergeGroup";
 import { poseChangeMatrix, rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
-import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
+import { hasGroupsInside, ungroupAllLevels, ungroupedParts, withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
 import { objectStepTouch } from "@/lib/historyObjectSteps";
 import { historyStepText } from "@/lib/historyStepText";
@@ -354,7 +359,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, stepperMotorAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -516,7 +521,7 @@ import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
 import { sketchToolAfterInsert } from "@/lib/sketchInsertTool";
 import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
-import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpStrokeParam, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
+import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpSceneSummary, mcpShapeSummary, mcpSketchFillProfile, mcpStrokeParam, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, releaseIdleSketchCadWorker, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferencePictureOnWorkplane, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout, type SketchReferencePicture } from "@/lib/editorSketchCad";
 import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
@@ -526,7 +531,8 @@ import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawi
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_STEP, MIN_TEXT_BLOCK_STEP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, tagSourceForBack, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
-import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
+import { groupLinksOf, groupMarksOf, partsUntouched } from "@/lib/groupMarks";
+import { withTurnOf } from "@/lib/keptTurn";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltArrowInWindows, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { useTurnRecording } from "@/lib/useTurnRecording";
@@ -1423,7 +1429,7 @@ function shapeWithEdgeTreatmentRecord(
   preserveEdgeSize: boolean,
   createdAt: number,
 ) {
-  return canonicalizeShape({
+  return linearPartInItsTurn(before, canonicalizeShape({
     ...shape,
     edgeResizeMode: preserveEdgeSize ? "preserve" : "scale",
     edgeTreatments: [
@@ -1443,7 +1449,12 @@ function shapeWithEdgeTreatmentRecord(
         appliedFrame: edgeTreatmentAppliedFrame(shape),
       },
     ],
-  });
+  }));
+}
+
+/** A linear rail or its carriage with worked edges still lies as it did, for the one to slide along the other. */
+function linearPartInItsTurn(before: WorkplaneShape, made: WorkplaneShape) {
+  return before.linearRail || before.linearCarriage ? withTurnOf(made, before) : made;
 }
 
 /** The body a step made of `base`, no group any more: what a group showed in its parts' colours stays on it as paint. */
@@ -1609,7 +1620,7 @@ function groupedShapeWithComponentEdgeTreatment(
   }
 
   const elevation = preview.elevation ?? 0;
-  return canonicalizeShape({
+  return linearPartInItsTurn(base, canonicalizeShape({
     ...preview,
     edgeResizeMode: session.preserveEdgeSize ? "preserve" : "scale",
     edgeTreatments: base.edgeTreatments,
@@ -1618,7 +1629,7 @@ function groupedShapeWithComponentEdgeTreatment(
     groupedBaseDepth: shapeDepth(preview),
     groupedBaseHeight: preview.height,
     groupedShapes: updatedSources.map((shape) => cloneAsGroupChild(shape, preview.x, preview.z, elevation)),
-  });
+  }));
 }
 
 function edgeTreatmentFeatureCount(shape: WorkplaneShape): number {
@@ -3198,7 +3209,7 @@ export function separablePartCount(shape: WorkplaneShape) {
 export function separateShapeParts(shape: WorkplaneShape) {
   if (bodyLocked(shape)) return [];
   if (shape.groupedShapes?.length && !shape.importedMesh) {
-    const restored = restoreGroupedChildren(shape).map(withReadableAngles);
+    const restored = restoreGroupedChildren(withoutWaitingPart(shape)).map(withReadableAngles);
     return restored.length > 1 ? restored : [];
   }
   if (shape.kind === "archPart" && !shape.importedMesh) return separateArchPartPieces(shape);
@@ -4601,6 +4612,8 @@ export function LayerlingEditor({
   /** Builds a fan from the library (Discussion #1962), as the SBC board is built. */
   /** Builds a stepper motor from the library, as the fan is built. */
   const placeStepperMotorRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
+  /** Lays a linear rail, or stands a carriage of one, on the plate from the library. */
+  const placeLinearRailRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
   const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
@@ -5694,7 +5707,7 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -5734,6 +5747,11 @@ export function LayerlingEditor({
     // The stepper motor too.
     if (asset.id === stepperMotorAsset.id) {
       void placeStepperMotorRef.current?.();
+      return;
+    }
+    // The linear rail too, with its carriage.
+    if (asset.id === linearRailAsset.id) {
+      placeLinearRailRef.current?.();
       return;
     }
     // The folding handle (Discussion #1897) too.
@@ -10041,6 +10059,10 @@ export function LayerlingEditor({
         void placeStepperMotorRef.current?.(point, onFace);
         return;
       }
+      if (asset.id === linearRailAsset.id) {
+        placeLinearRailRef.current?.(point, onFace);
+        return;
+      }
       if (asset.id === foldingHandleAsset.id) {
         placeFoldingHandleRef.current?.(point, onFace);
         return;
@@ -10475,7 +10497,7 @@ export function LayerlingEditor({
           return canonical;
         });
         // A U channel's lid follows the channel's settings (Discussion #2929), in the same step.
-        if (changed) next = withPartsFollowingOne(current, next, id);
+        if (changed) next = withPartsFollowingOne(current, next, id, projectInteractionActiveRef.current ? interactionStartShapesRef.current : null);
         return { changed, next };
       };
 
@@ -21346,7 +21368,7 @@ export function LayerlingEditor({
     // A shape lock says what it is (Antigravity round 28): "locked" sent the user looking for a lock the group has not.
     if (groupHeld(group)) return refuseOpenGroupStep(t(group.shapeLocked && !group.locked ? "status.shapeLockRefused" : "status.objectLocked"));
     // A hidden group opens with its parts shown: hidden, Done left them out of its body and the group lost it. Done hides the group again.
-    const parts = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group).map(withReadableAngles);
+    const parts = restoreGroupedChildren(withoutWaitingPart(group.hidden ? { ...group, hidden: false } : group)).map(withReadableAngles);
     const childIds = parts.map((shape) => shape.id);
     const message = t("status.groupOpened", { name: displayShapeName(group) });
     commitOpenGroupTransition(
@@ -21393,6 +21415,8 @@ export function LayerlingEditor({
    * It also keeps what it does with its parts when it is resized (Discussion #526).
    */
   const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], paintedInside?: readonly NewPartPaint[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
+    // Opened and closed with nothing changed, a rail or its carriage stays what it is, turned or a hole as it was.
+    if ((original.linearRail || original.linearCarriage) && partsUntouched(original, parts)) return { group: original, mergeWarning: "" };
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "blend" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
@@ -21633,7 +21657,7 @@ export function LayerlingEditor({
     setOpenGroupBusy(true);
     try {
       // Its parts shown: a hidden group's parts come back hidden and the new cut would leave them out; it stays hidden itself.
-      const result = await rebuildGroupFromParts(group, [...restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group), ...added]);
+      const result = await rebuildGroupFromParts(group, [...restoreGroupedChildren(withoutWaitingPart(group.hidden ? { ...group, hidden: false } : group)), ...added]);
       if (geometryAbortRef.current?.signal.aborted) return { ok: false, message: t("status.groupChanged") };
       if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
         return refuseOpenGroupStep(t("status.groupChanged"));
@@ -21670,9 +21694,10 @@ export function LayerlingEditor({
     const group = shapesRef.current.find((shape) => shape.id === groupId);
     if (!group?.groupedShapes?.length) return refuseOpenGroupStep(t("status.selectGroupFirst"));
     if (groupHeld(group)) return refuseOpenGroupStep(bodyLockRefusalMessage([group]));
-    const index = group.groupedShapes.findIndex((part) => part.id === partId);
+    const shown = withoutWaitingPart(group);
+    const index = shown.groupedShapes!.findIndex((part) => part.id === partId);
     if (index < 0) return refuseOpenGroupStep(t("status.groupChanged"));
-    const parts = restoreGroupedChildren(group).map(withReadableAngles);
+    const parts = restoreGroupedChildren(shown).map(withReadableAngles);
     const taken = parts[index];
     const rest = parts.filter((_, at) => at !== index);
     // A group left with one part is that part, under another id: in front of the group is in front of it.
@@ -23774,6 +23799,19 @@ export function LayerlingEditor({
   }, [droppedUnderHistory, commitShapes, newShapeOrigin, setNotice]);
   placeStepperMotorRef.current = placeStepperMotor;
 
+  /** The linear rail from the library with a carriage on it, as its tile shows, on the workplane at the point, the rail selected. */
+  const placeLinearRail = useCallback((point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    const built = linearRailShape(DEFAULT_LINEAR_RAIL);
+    const workplane = onFace ?? placementWorkplaneRef.current;
+    const placed = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
+    // A click puts everything in the middle: it would stand inside the rail that was put there before it.
+    const carriage = newCarriageOn(placed, [...shapesRef.current, placed], { slotGap: getPrinterPlay() ?? undefined });
+    const both = carriage ? [placed, carriage] : [placed];
+    const made = point || onFace || !placementWorkplaneIsBase(workplane) ? both : besideLinearParts(both, shapesRef.current).map((shape) => canonicalizeShape(shape));
+    commitShapes([...shapesRef.current, ...made], [placed.id], t("status.stepperMotorAdded", { name: displayShapeName(placed) }));
+  }, [commitShapes, newShapeOrigin]);
+  placeLinearRailRef.current = placeLinearRail;
+
   /**
    * The folding handle from the library (Discussion #1897): the default handle, with the printer's play where one is
    * known, standing on the face it was dropped on or on the workplane at the point, selected.
@@ -23949,6 +23987,81 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? stepperMotorOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedStepperMotor } : null;
   }, [regenerateSelectedStepperMotor, selectedShape, selectedShapes.length]);
+
+  /**
+   * The switch that puts a carriage on a rail and takes it off. On a rail: the nearest free carriage of its size, or a new
+   * one in the middle; off takes every carriage off and stands it beside the rail. On a carriage: the nearest rail.
+   */
+  const setLinearCarriageOnRail = useCallback((on: boolean) => {
+    const target = selectedShapes.length === 1 ? selectedShape : null;
+    if (!target || bodyLocked(target)) return;
+    const shapes = shapesRef.current;
+    const replace = (made: WorkplaneShape, message: string) => commitShapes(shapes.map((shape) => (shape.id === made.id ? made : shape)), [target.id], message);
+    if (linearRailOf(target)) {
+      if (on) {
+        const free = nearestFreeCarriage(target, shapes);
+        const seated = free ? carriagePutOn(free, target, shapes) : null;
+        if (seated) {
+          replace(seated, t("status.linearCarriageOn", { name: displayShapeName(seated) }));
+          return;
+        }
+        const made = newCarriageOn(target, shapes, { slotGap: getPrinterPlay() ?? undefined });
+        if (made) commitShapes([...shapes, made], [target.id], t("status.linearCarriageOn", { name: displayShapeName(made) }));
+        return;
+      }
+      const sitting = carriagesOn(target, shapes);
+      const locked = sitting.filter(bodyLocked);
+      if (locked.length) {
+        setNotice(bodyLockRefusalMessage(locked));
+        return;
+      }
+      let next = shapes;
+      for (const carriage of sitting) {
+        const off = carriageTakenOff(carriage, target, next.filter((shape) => shape.id === carriage.id || !sitting.includes(shape)));
+        next = next.map((shape) => (shape.id === off.id ? off : shape));
+      }
+      if (next !== shapes) commitShapes(next, [target.id], t("status.linearCarriageOff", { name: displayShapeName(sitting[0]) }));
+      return;
+    }
+    if (!linearCarriageOf(target)) return;
+    if (on) {
+      const rail = nearestRailFor(target, shapes);
+      const seated = rail ? carriagePutOn(target, rail, shapes) : null;
+      if (seated) replace(seated, t("status.linearCarriageOn", { name: displayShapeName(seated) }));
+      return;
+    }
+    const rail = railUnder(target, shapes);
+    if (rail) replace(carriageTakenOff(target, rail, shapes), t("status.linearCarriageOff", { name: displayShapeName(target) }));
+  }, [commitShapes, selectedShape, selectedShapes.length, setNotice]);
+
+  /** The linear rail's or the carriage's card. */
+  const linearRailControls = useMemo(() => {
+    const shown = selectedShapes.length === 1 && selectedShape && !bodyLocked(selectedShape) ? selectedShape : null;
+    const settings = linearRailOf(shown);
+    if (!shown || !settings) return null;
+    const on = carriagesOn(shown, shapes);
+    return {
+      settings,
+      hole: Boolean(shown.hole),
+      carriages: on.length,
+      onChange: (linearRail: LinearRailSettings) => updateShape(shown.id, { linearRail }),
+      onCarriage: setLinearCarriageOnRail,
+    };
+  }, [selectedShape, selectedShapes.length, setLinearCarriageOnRail, shapes, updateShape]);
+  const linearCarriageControls = useMemo(() => {
+    const shown = selectedShapes.length === 1 && selectedShape && !bodyLocked(selectedShape) ? selectedShape : null;
+    const settings = linearCarriageOf(shown);
+    if (!shown || !settings) return null;
+    const rail = railUnder(shown, shapes);
+    return {
+      settings,
+      hole: Boolean(shown.hole),
+      slide: rail ? linearSlideRange(rail, shown, shapes) : null,
+      fits: rail ? true : Boolean(nearestRailFor(shown, shapes)),
+      onChange: (linearCarriage: LinearCarriageSettings) => updateShape(shown.id, { linearCarriage }),
+      onRail: setLinearCarriageOnRail,
+    };
+  }, [selectedShape, selectedShapes.length, setLinearCarriageOnRail, shapes, updateShape]);
 
   /** The folding handle card: another mount or other measures, made again round the pins' axis where it stands. */
   const regenerateSelectedFoldingHandle = useCallback(async (settings: FoldingHandleSettings) => {
@@ -24546,8 +24659,8 @@ export function LayerlingEditor({
       snap: snapGridRef.current ?? null,
       // With several build plates (#456) each object says which one it stands on, counted from 1.
       shapes: buildPlateCount(workspace) > 1
-        ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
-        : currentShapes.map(mcpShapeSummary),
+        ? currentShapes.map((shape) => ({ ...mcpSceneSummary(shape, currentShapes), plate: plateOfShape(workspace, shape) + 1 }))
+        : currentShapes.map((shape) => mcpSceneSummary(shape, currentShapes)),
       // The innermost level, as before nesting existed; openGroups has every level, outermost first.
       openGroup: openGroupSummaries.at(-1) ?? null,
       openGroups: openGroupSummaries,
@@ -24999,7 +25112,7 @@ export function LayerlingEditor({
     const mcpTargetShape = (id: unknown) => mcpResolveTargetShape(id, currentShapes(), selectedIdsRef.current);
     const findShape = (id: unknown) => (typeof id === "string" ? currentShapes().find((shape) => shape.id === id) ?? null : null);
     // Summarize the committed scene shape after commitShapes so folder inheritance (keepListFolders/replaceInFolders) and canonicalization match the scene.
-    const committedSummary = (shape: WorkplaneShape) => mcpShapeSummary(findShape(shape.id) ?? shape);
+    const committedSummary = (shape: WorkplaneShape) => mcpSceneSummary(findShape(shape.id) ?? shape, currentShapes());
 
     try {
       lastMcpErrorRef.current = null;
@@ -25052,8 +25165,8 @@ export function LayerlingEditor({
         const workspace = viewedWorkspace();
         return {
           objects: buildPlateCount(workspace) > 1
-            ? listed.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
-            : listed.map(mcpShapeSummary),
+            ? listed.map((shape) => ({ ...mcpSceneSummary(shape, listed), plate: plateOfShape(workspace, shape) + 1 }))
+            : listed.map((shape) => mcpSceneSummary(shape, listed)),
         };
       }
 
@@ -28230,6 +28343,51 @@ export function LayerlingEditor({
         const shape = canonicalizeShape(params.asHole === true ? withHoleMode(base, true) : base);
         commitShapes([...currentShapes(), shape], shape.id, t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
+      }
+
+      if (command.action === "create_linear_rail" || command.action === "create_linear_carriage") {
+        const isRail = command.action === "create_linear_rail";
+        const size = params.size ?? DEFAULT_LINEAR_RAIL.size;
+        if (typeof size !== "string" || !LINEAR_RAIL_ORDER.includes(size as LinearRailSize)) throw new Error(`size must be one of ${LINEAR_RAIL_ORDER.join(", ")}`);
+        const type = params.type ?? DEFAULT_LINEAR_CARRIAGE.type;
+        if (!isRail && (typeof type !== "string" || !LINEAR_CARRIAGE_TYPES.includes(type as LinearCarriageType))) throw new Error(`type must be one of ${LINEAR_CARRIAGE_TYPES.join(", ")}`);
+        const first = linearFirstHoleRange(size as LinearRailSize);
+        const measures: Record<string, number> = {};
+        for (const [key, min, max] of [
+          ["clearance", 0, MAX_LINEAR_CLEARANCE],
+          ["holeReach", 0, MAX_LINEAR_REACH],
+          ...(isRail ? [["length", MIN_LINEAR_RAIL_LENGTH, MAX_LINEAR_RAIL_LENGTH], ["firstHole", first.min, first.max]] as const : [["at", 0, MAX_LINEAR_RAIL_LENGTH], ["slotGap", MIN_LINEAR_SLOT_GAP, MAX_LINEAR_SLOT_GAP]] as const),
+        ] as const) {
+          const value = params[key];
+          if (value === undefined) continue;
+          if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) throw new Error(`${key} must be ${min} to ${max} mm`);
+          measures[key] = value;
+        }
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const cut = params.asHole === true ? { cut: true } : {};
+        const built = isRail
+          ? linearRailShape(normalizeLinearRailSettings({ ...DEFAULT_LINEAR_RAIL, ...measures, ...cut, size })!)
+          : linearCarriageShape(normalizeLinearCarriageSettings({ ...DEFAULT_LINEAR_CARRIAGE, slotGap: getPrinterPlay() ?? undefined, ...measures, ...cut, size, type })!);
+        let shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
+        });
+        if (!isRail && params.rail !== undefined) {
+          const rail = currentShapes().find((entry) => entry.id === params.rail);
+          const railSettings = linearRailOf(rail);
+          if (!rail || !railSettings) throw new Error("rail must be the id of a linear rail");
+          if (railSettings.size !== size) throw new Error(`The rail is ${railSettings.size}; the carriage must have the same size`);
+          const seated = carriagePutOn(canonicalizeShape({ ...shape, x: rail.x, z: rail.z }), rail, currentShapes(), measures.at);
+          if (!seated) throw new Error("There is no room for this carriage on the rail");
+          shape = seated;
+        }
+        commitShapes([...currentShapes(), shape], shape.id, t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
+        return { object: mcpShapeSummary(currentShapes().find((entry) => entry.id === shape.id) ?? shape) };
       }
 
       if (command.action === "create_folding_handle") {
@@ -36047,6 +36205,8 @@ export function LayerlingEditor({
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
           stepperMotor={historyViewState ? null : stepperMotorControls}
+          linearRail={historyViewState ? null : linearRailControls}
+          linearCarriage={historyViewState ? null : linearCarriageControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
           frenchCleat={historyViewState ? null : frenchCleatControls}
           energyChain={historyViewState ? null : energyChainControls}

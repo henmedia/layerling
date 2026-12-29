@@ -501,6 +501,20 @@ A {{ui:shape.stepperMotor}} valós méretű NEMA 17 motor, amely köré tartót 
 
 Tedd lyukká, és csoportosítsd az alkatrészeddel: kivágja a saját helyét. A(z) {{ui:stepperMotor.clearance}} körben ráhagyást ad, nyomtatott alkatrészhez 0,2–0,5 mm-t. Ilyenkor a tengely kerek, lapolás nélküli, hogy el tudjon forogni a furatában. A(z) {{ui:stepperMotor.pilotReach}} és a(z) {{ui:stepperMotor.screwReach}} a peremet és a csavarfuratokat viszi át azon a falon, amelyre a motort csavarozod, a(z) {{ui:stepperMotor.connectorReach}} pedig a csatlakozó nyílását oldalra, a doboz falán át: mindegyik kicsit több legyen, mint a fal vastagsága. A csavarfuratok a helyükön maradnak, bármit állítasz.
 
+### Lineáris sínek
+
+A {{ui:shape.linearRail}} valós méretű miniatűr sín, MGN9 vagy MGN12, és a kocsijával együtt érkezik, hogy nyomtató- és gépalkatrészeket építs köré. A kártyáján van a {{ui:linearRail.size}} és a {{ui:prop.length}}, 50 és 1500 mm között. A(z) {{ui:linearRail.centred}} kapcsolóval a csavarfuratok mindkét végen ugyanannyi helyet hagynak; ha a te sínednél máshol vannak, kapcsold ki, és állítsd be ezt: {{ui:linearRail.firstHole}}. A méretek közzétett rajzokból származnak, ezért nyomtatás előtt mérd le a saját sínedet.
+
+![Lineáris sín a kocsijával az alakzatkönyvtárban.](shot:linear-rail)
+
+Húzd a kocsit a sín mentén; ha a sínt elmozdítod vagy elforgatod, vele megy. Kapcsold ki ezt: {{ui:linearRail.carriage}}, és önálló testként a sín mellé kerül, így sín nélkül is használhatod. A C a rövid kocsi, a H a hosszú.
+
+Tedd lyukká a sínt vagy a kocsit, és csoportosítsd az alkatrészeddel: kivágja a saját helyét. A(z) {{ui:stepperMotor.clearance}} többlethelyet ad, a(z) {{ui:stepperMotor.screwReach}} pedig továbbviszi a csavarfuratokat az alkatrészeden át: a sínét hátrafelé, a kocsiét felfelé.
+
+Kinyomtatva a kocsi csúszik a kinyomtatott sínen: a vájatában lévő két ék a golyópályákba ül. A(z) {{ui:linearCarriage.slotGap}} a köztük lévő hely, kezdetben 0,2 mm: ha szorul, állítsd nagyobbra, ha lötyög, kisebbre. A kocsit úgy nyomtasd, ahogy áll, támasz nélkül. Szép áthidaláshoz a vájata fölött a Bambu Studióban az áthidalás áramlását állítsd 1,6-ra, a sebességét 10 mm/s-ra. Ezeket az értékeket PETG-vel, 0,4 mm-es fúvókával, Bambu Lab P2S-en próbáltuk ki.
+
+![A kocsi a tálcán állva, ahogy nyomtatódik, a vájata alul van.](still:linear-carriage-print)
+
 ## Hengeres és kúpos süllyesztés
 
 Egy csavarfej gyakran ne álljon ki. A {{ui:shape.counterbore}} egy belső kulcsnyílású, hengeres fejű csavarhoz (DIN 912) vág kerek zsebet, a {{ui:shape.countersink}} egy süllyesztett fejű csavarhoz (DIN 7991) kúpot. Mindkettő a fej felőli végével felfelé áll: a {{ui:prop.screwHoleHead}} a zseb vagy a kúp átmérője, a {{ui:prop.screwHoleShaft}} az alatta lévő furat, a {{ui:prop.screwHoleLength}} a teljes hossz. A hengeres süllyesztésnél a {{ui:prop.screwHoleHeadDepth}}, a kúposnál a {{ui:prop.screwHoleAngle}} értékét állítod be (a 90° a süllyesztett fejű csavarokhoz illik). Az alapértékek M3-as csavarhoz illenek.

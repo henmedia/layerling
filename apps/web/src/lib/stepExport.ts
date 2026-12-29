@@ -1663,6 +1663,15 @@ function groupScalesWhole(group: WorkplaneShape, budget: ExactExportBudget): boo
   return (Boolean(budget.stretching?.whole) || stretchIsEven(groupedContentScale(group, localGroupBounds(group.groupedShapes!)))) && groupPartsDiffer(group, budget.differsCache);
 }
 
+/**
+ * A linear rail or carriage that is turned: layers and wedges laid flush, some of them turned themselves. Opened, each has
+ * its angles rounded to hundredths of a degree, and turned about two axes or more they no longer meet over the rail's
+ * length. Joined as it lies along its own axes and then turned as one it is the same body at every turn.
+ */
+function isTurnedLinearPart(group: WorkplaneShape): boolean {
+  return Boolean(group.linearRail || group.linearCarriage) && Boolean(group.rotation || group.rotationX || group.rotationZ);
+}
+
 /** How far the volume of these parts may be from the drawn group's before the other way is tried. */
 const STRETCHED_VOLUME_TOLERANCE = 0.005;
 /** From this far on they are not what the group is drawn as, whatever its round faces lose to their triangles. */
@@ -1929,7 +1938,7 @@ async function buildGroupScopeOnce(
 ): Promise<ScopePart[]> {
   const rawChildren = shape.groupedShapes ?? [];
   const visibleChildren = rawChildren.filter((child) => !child.hidden);
-  if (visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread") && (!groupOpensAsDrawn(shape) || groupScalesWhole(shape, budget))) {
+  if (visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread") && (!groupOpensAsDrawn(shape) || groupScalesWhole(shape, budget) || isTurnedLinearPart(shape))) {
     const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
     const localSkipped: SkippedShape[] = [];
     markOpenedByTheCut(shape, rawChildren);

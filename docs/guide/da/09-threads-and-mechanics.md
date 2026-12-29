@@ -499,6 +499,20 @@ På Raspberry Pi-kortene er microSD-kortholderen også et stik ved den venstre k
 
 Gør den til et hul, og gruppér den med din del, så skærer den sin egen plads. {{ui:stepperMotor.clearance}} giver plads hele vejen rundt, 0,2 til 0,5 mm til en printet del. Akslen er så rund, uden sin flade, så den kan dreje i sit hul. {{ui:stepperMotor.pilotReach}} og {{ui:stepperMotor.screwReach}} fører kraven og skruehullerne gennem den væg, motoren skrues på, og {{ui:stepperMotor.connectorReach}} fører stikkets åbning ud til siden gennem kabinetvæggen: hver gang lidt mere end væggen er tyk. Skruehullerne bliver, hvor de er, uanset hvad du ændrer.
 
+### Lineære skinner
+
+{{ui:shape.linearRail}} er en miniatureskinne i fuld størrelse, MGN9 eller MGN12, og den kommer med sin vogn, til at bygge printer- og maskindele omkring. På kortet står {{ui:linearRail.size}} og {{ui:prop.length}}, 50 til 1500 mm. Med {{ui:linearRail.centred}} giver skruehullerne lige meget rest i begge ender; sidder hullerne anderledes på din skinne, så slå det fra, og indstil {{ui:linearRail.firstHole}}. Målene kommer fra offentliggjorte tegninger, så mål din egen skinne, før du printer.
+
+![En lineær skinne med sin vogn i formbiblioteket.](shot:linear-rail)
+
+Træk vognen langs skinnen; den følger med, når du flytter eller drejer skinnen. Slå {{ui:linearRail.carriage}} fra, så ligger den ved siden af skinnen som en form for sig, som du også kan bruge uden skinne. C er den korte vogn, H den lange.
+
+Gør skinnen eller vognen til et hul, og gruppér den med din del, så skærer den sin egen plads. {{ui:stepperMotor.clearance}} giver mere plads, og {{ui:stepperMotor.screwReach}} fører skruehullerne videre gennem din del: skinnens bagud, vognens opad.
+
+Printet glider vognen på en printet skinne: to kiler i dens not sidder i kuglesporene. {{ui:linearCarriage.slotGap}} er pladsen mellem dem, 0,2 mm til at begynde med: vælg mere, hvis den klemmer, og mindre, hvis den slingrer. Print vognen stående, som den er, uden støtte. For en pæn bro over noten sætter du i Bambu Studio broens flow til 1,6 og broens hastighed til 10 mm/s. Værdierne er afprøvet med PETG og en 0,4 mm-dyse på en Bambu Lab P2S.
+
+![Vognen står på pladen, som den printes, med noten nederst.](still:linear-carriage-print)
+
 ## Forsænkning og undersænkning
 
 Et skruehoved bør ofte ikke stå ovenpå. {{ui:shape.counterbore}} skærer en rund lomme til en unbrakoskrue (DIN 912), {{ui:shape.countersink}} en kegle til en skrue med undersænket hoved (DIN 7991). Begge står med hovedenden opad: {{ui:prop.screwHoleHead}} er diameteren af lommen eller keglen, {{ui:prop.screwHoleShaft}} boringen under den, {{ui:prop.screwHoleLength}} den samlede længde. På forsænkningen sætter du {{ui:prop.screwHoleHeadDepth}}, på undersænkningen {{ui:prop.screwHoleAngle}} (90° passer til undersænkede skruer). Standardværdierne passer til en M3-skrue.

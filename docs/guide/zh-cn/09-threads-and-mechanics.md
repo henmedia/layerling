@@ -499,6 +499,20 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 把它设为孔并与你的零件分组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 在四周增加空间，打印的零件取 0.2 到 0.5 mm。此时轴为圆形，没有平面，这样它能在孔中转动。{{ui:stepperMotor.pilotReach}} 和 {{ui:stepperMotor.screwReach}} 让止口和螺丝孔穿过电机所固定的墙壁，{{ui:stepperMotor.connectorReach}} 让接口的开口向侧面穿过外壳壁：每项都比壁厚稍大一些。无论更改什么，螺丝孔都保持在原位。
 
+### 直线导轨
+
+{{ui:shape.linearRail}} 是按实际尺寸制作的微型导轨，有 MGN9 和 MGN12 两种，并附带滑块，可围绕它设计打印机和机器零件。它的卡片上有 {{ui:linearRail.size}} 和 {{ui:prop.length}}，范围为 50 到 1500 mm。启用 {{ui:linearRail.centred}} 时，螺丝孔在两端留出相同的余量；如果你的导轨孔位不同，请关闭它并设置 {{ui:linearRail.firstHole}}。尺寸来自公开的图纸，打印前请测量你自己的导轨。
+
+![形状库中的直线导轨及其滑块。](shot:linear-rail)
+
+沿导轨拖动滑块；移动或旋转导轨时，滑块会跟着走。关闭 {{ui:linearRail.carriage}}，滑块就会作为独立的物体放到导轨旁边，不用导轨也能使用。C 是短滑块，H 是长滑块。
+
+把导轨或滑块设为孔，并与你的零件编组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 增加空间，{{ui:stepperMotor.screwReach}} 让螺丝孔继续穿过你的零件：导轨的向后，滑块的向上。
+
+打印出来的滑块可在打印的导轨上滑动：滑槽里的两条楔形卡在滚珠槽中。{{ui:linearCarriage.slotGap}} 是它们之间的空间，起始为 0.2 mm：太紧就加大，太松就减小。滑块按原样立着打印，无需支撑。想让滑槽上方的桥接干净，请在 Bambu Studio 中把桥接流量设为 1.6，桥接速度设为 10 mm/s。这些数值是用 PETG 和 0.4 mm 喷嘴在 Bambu Lab P2S 上试过的。
+
+![滑块按打印时的方向立在打印板上，滑槽在下方。](still:linear-carriage-print)
+
 ## 沉孔与锥形沉孔
 
 螺钉头常常不应该凸出。{{ui:shape.counterbore}} 为内六角螺钉（DIN 912）切出圆形的沉孔，{{ui:shape.countersink}} 为沉头螺钉（DIN 7991）切出锥形沉孔。两者都以头部一端朝上：{{ui:prop.screwHoleHead}} 是沉孔或锥面的直径，{{ui:prop.screwHoleShaft}} 是其下方的孔，{{ui:prop.screwHoleLength}} 是总长度。沉孔上你设置 {{ui:prop.screwHoleHeadDepth}}，锥形沉孔上设置 {{ui:prop.screwHoleAngle}}（90° 适合沉头螺钉）。默认值适合 M3 螺钉。
