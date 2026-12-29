@@ -119,7 +119,10 @@ export async function keptPartsGroup(group: WorkplaneShape, rebuild: KeptPartsRe
     shrunk += inner.shrunk;
     mergeWarning ||= inner.mergeWarning;
   }
-  const result = await rebuild(group, parts);
+  // The parts are laid out in the group's unturned frame, so `rebuild` sees the original unturned too
+  // (otherwise rebasing paint rotates strokes and face cuts by the group's own turn).
+  const unturned = group.rotation || group.rotationX || group.rotationZ ? { ...group, rotation: 0, rotationX: 0, rotationZ: 0 } : group;
+  const result = await rebuild(unturned, parts);
   if (!result.group) return result;
   return { group: placeKeptPartsGroup(result.group, group), mergeWarning: result.mergeWarning || mergeWarning, shrunk };
 }
@@ -142,6 +145,7 @@ export function placeKeptPartsGroup(rebuilt: WorkplaneShape, resized: WorkplaneS
   const offset = new THREE.Vector3(rebuilt.x, (rebuilt.elevation ?? 0) + rebuilt.height / 2, rebuilt.z).sub(middle).applyQuaternion(quaternionForShape(resized));
   const placed: WorkplaneShape = { ...resized };
   for (const key of REBUILT_KEYS) (placed as Record<string, unknown>)[key] = rebuilt[key];
+  if (rebuilt.paint !== undefined) placed.paint = rebuilt.paint;
   placed.x = middle.x + offset.x;
   placed.z = middle.z + offset.z;
   placed.elevation = middle.y + offset.y - rebuilt.height / 2;
