@@ -5501,7 +5501,7 @@ export default function Home() {
   const autoBackupEnteredRef = useRef(false);
   const tellShapesLeftOut = useShapesLeftOut(view === "dashboard" && !dashboardNoticeAction, setDashboardNotice);
   const backupAllIntoFolder = useCallback(async () => {
-    if (autoBackupEnteredRef.current || backupBusyRef.current) return;
+    if (autoBackupEnteredRef.current || backupBusyRef.current || restoreBusyRef.current) return;
     const designs = autoBackupDesignsRef.current;
     // A try that wrote nothing waits an hour before the next, but what changed is counted from the last ZIP written:
     // a try held back for a design without content (#2411) must not hide the changes made before it (Antigravity).
@@ -5525,8 +5525,8 @@ export default function Home() {
       // Packing every design takes a while on the main thread: not in the middle of a drag or while typing.
       watchUserInput();
       await waitForInputPause();
-      // A backup started by hand meanwhile goes first; this one tries again in a minute.
-      if (backupBusyRef.current) return;
+      // A backup or restore started by hand meanwhile goes first; this one tries again in a minute.
+      if (backupBusyRef.current || restoreBusyRef.current) return;
       // The designs as they are now, after the wait: one made, imported or deleted meanwhile counts as it is.
       const current = autoBackupDesignsRef.current;
       if (current.length === 0) return;
