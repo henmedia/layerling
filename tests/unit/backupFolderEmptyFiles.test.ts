@@ -132,9 +132,9 @@ describe("a backup by hand beside the hourly one", () => {
     const guard = page.slice(page.indexOf("const oneBackupAtATime"), page.indexOf("const handOverBackup"));
     expect(guard).toContain("autoBackupRunningRef.current");
     expect(guard).toContain('t("notice.autoBackupRunning")');
-    // And the hourly one does not start beside a backup by hand.
+    // And the hourly one does not start beside a backup or restore by hand.
     const hourly = page.slice(page.indexOf("const backupAllIntoFolder"), page.indexOf("const chooseBackupFolderNow"));
-    expect(hourly).toContain("if (autoBackupEnteredRef.current || backupBusyRef.current) return;");
+    expect(hourly).toContain("if (autoBackupEnteredRef.current || backupBusyRef.current || restoreBusyRef.current) return;");
     // A manual backup is held back only from when the hourly one packs, not while it waits for a pause in the input.
     expect(hourly.indexOf("autoBackupRunningRef.current = true")).toBeGreaterThan(hourly.indexOf("await waitForInputPause()"));
   });
