@@ -78,5 +78,35 @@
     "guide": {
       "section": "sketchDrawing"
     }
+  },
+  {
+    "title": {
+      "en": "Tool insert: zoom into the picture",
+      "de": "Werkzeugeinlage: ins Bild hineinzoomen",
+      "da": "Værktøjsindsats: zoom ind på billedet"
+    },
+    "body": {
+      "en": "Many small tools on one sheet? Zoom into the picture with the mouse wheel, two fingers or the buttons at its right edge, and take each point of an outline on its own. Drag with the right mouse button or two fingers to move the picture.\n\nThis works in the small and the large picture, and for the corners of the sheet too.",
+      "de": "Viele kleine Werkzeuge auf einem Blatt? Vergrößere das Bild mit dem Mausrad, mit zwei Fingern oder mit den Knöpfen am rechten Rand und greife jeden Punkt eines Umrisses einzeln. Mit der rechten Maustaste oder zwei Fingern verschiebst du das Bild.\n\nDas geht im kleinen und im großen Bild und auch bei den Ecken des Blatts.",
+      "da": "Mange små værktøjer på ét ark? Zoom ind på billedet med musehjulet, to fingre eller knapperne ved højre kant, og tag fat i hvert punkt i et omrids for sig. Træk med højre museknap eller to fingre for at flytte billedet.\n\nDet virker i både det lille og det store billede og også for arkets hjørner."
+    },
+    "guide": {
+      "section": "toolInsert"
+    }
+  },
+  {
+    "title": {
+      "en": "Draw the vase like a sketch",
+      "de": "Die Vase zeichnen wie eine Skizze",
+      "da": "Tegn vasen som en skitse"
+    },
+    "body": {
+      "en": "The window for drawing a vase now looks like the sketch, with the view buttons at the top left. The snap grid at the bottom right has all the steps you know from the editor.\n\nIf you work from a photo, sliders set how tall and how wide the object is, and the vase follows while you drag.",
+      "de": "Das Fenster zum Zeichnen einer Vase sieht jetzt aus wie die Skizze, mit den Knöpfen für die Ansicht oben links. Das Raster unten rechts hat alle Schrittweiten, die du aus dem Editor kennst.\n\nArbeitest du nach einem Foto, stellst du mit Reglern ein, wie hoch und wie breit der Gegenstand ist, und die Vase folgt beim Ziehen.",
+      "da": "Vinduet til at tegne en vase ligner nu skitsen, med knapperne til visningen øverst til venstre. Gitteret nederst til højre har alle de trin, du kender fra editoren.\n\nArbejder du ud fra et foto, indstiller du med skydere, hvor høj og hvor bred genstanden er, og vasen følger med, mens du trækker."
+    },
+    "guide": {
+      "section": "vase"
+    }
   }
 ]
