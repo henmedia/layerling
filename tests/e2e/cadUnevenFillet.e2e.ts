@@ -1,9 +1,9 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import { unevenFilletSolid } from "@/lib/cadUnevenFillet";
-import { UNEVEN_FILLET_FLAT_FACE_MESSAGE } from "@/lib/cadUnevenFilletMessages";
+import { UNEVEN_FILLET_FAILED_MESSAGE, UNEVEN_FILLET_FLAT_FACE_MESSAGE } from "@/lib/cadUnevenFilletMessages";
 
 /* A fillet that reaches further along one face than along the other (Issue #198), on the real kernel. y is up. */
 describe("an uneven fillet", () => {
@@ -119,5 +119,18 @@ describe("an uneven fillet", () => {
     const seam = cad.getSubShapes(cross, "edge").filter((edge) => cad.curveType(edge) !== "line" && cad.curveType(edge) !== "circle");
     expect(seam.length).toBeGreaterThan(0);
     expect(() => unevenFilletSolid(cad, cross, seam, 1, 2)).toThrow(UNEVEN_FILLET_FLAT_FACE_MESSAGE);
+  });
+
+  it("says so in its own words where the kernel cannot stretch the body", () => {
+    const solid = cad.makeBox(40, 20, 30);
+    const edges = top(solid);
+    const before = cad.shapeCount;
+    const stretch = vi.spyOn(cad, "generalTransform").mockImplementation(() => { throw new Error("generalTransform: Geom_TrimmedCurve::U1 == U2"); });
+    try {
+      expect(() => unevenFilletSolid(cad, solid, edges, 1, 2)).toThrow(UNEVEN_FILLET_FAILED_MESSAGE);
+    } finally {
+      stretch.mockRestore();
+    }
+    expect(cad.shapeCount).toBe(before);
   });
 });
