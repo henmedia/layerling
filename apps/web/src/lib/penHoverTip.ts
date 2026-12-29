@@ -79,7 +79,17 @@ export function sideTipPosition(
   // Narrow and low viewport: place on the wider side, clamped inside the viewport.
   const rawLeft = putRightCompact ? bar.right + PEN_TIP_GAP + half : bar.left - PEN_TIP_GAP - half;
   const left = Math.min(Math.max(rawLeft, half + 8), Math.max(viewport.width - half - 8, half + 8));
-  return { left, top: clampTop(), above: false };
+  if (left - half >= button.right || left + half <= button.left) return { left, top: clampTop(), above: false };
+  // A panel that fills the window (the shape library on a small screen): the card may lie over other tiles, never over
+  // the one the pointer rests on. So beside that tile, or else below or above it.
+  const besideRight = button.right + PEN_TIP_GAP + half;
+  const besideLeft = button.left - PEN_TIP_GAP - half;
+  const rightInside = besideRight + half <= viewport.width - 8;
+  const leftInside = besideLeft - half >= 8;
+  if (rightInside || leftInside) {
+    return { left: rightInside && (!rtl || !leftInside) ? besideRight : besideLeft, top: clampTop(), above: false };
+  }
+  return penTipPosition(button, viewport, false, height, half);
 }
 
 /**

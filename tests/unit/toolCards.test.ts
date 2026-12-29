@@ -285,6 +285,24 @@ describe("placing a card beside a vertical bar", () => {
     expect(besideWide.maxWidth).toBe(250);
     expect(besideWide.left - (besideWide.maxWidth ?? 320) / 2).toBeGreaterThanOrEqual(widePanel.right + 8);
   });
+
+  it("never covers the hovered tile when the shape library fills a small window", () => {
+    const panel = { left: 10, right: 890, top: 80, bottom: 540 };
+    const view = { width: 900, height: 560 };
+    for (const rtl of [false, true]) {
+      for (const [left, right] of [[19, 228], [232, 441], [445, 653], [657, 866]]) {
+        const tile = { left, right, top: 326, bottom: 386 };
+        const pos = sideTipPosition(tile, panel, view, 261, 320, rtl);
+        const top = pos.above ? pos.top - 261 : pos.top;
+        expect(pos.left - 160).toBeGreaterThanOrEqual(8);
+        expect(pos.left + 160).toBeLessThanOrEqual(892);
+        expect(top).toBeGreaterThanOrEqual(8);
+        expect(top + 261).toBeLessThanOrEqual(552);
+        const covers = pos.left - 160 < right && pos.left + 160 > left && top < tile.bottom && top + 261 > tile.top;
+        expect(covers, `${left}, rtl ${rtl}`).toBe(false);
+      }
+    }
+  });
 });
 
 describe("the card of an element", () => {
