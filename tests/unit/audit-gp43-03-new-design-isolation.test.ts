@@ -314,7 +314,7 @@ describe("audit gp43-03: new design isolation on save refusal and cancelled serv
     expect([...database.stored.keys()]).toEqual(["old-s"]);
   }, 30_000);
 
-  it("cleans up local and server empty design when slow putProjectOnServer succeeds after user pressed Home mid-flight", async () => {
+  it("keeps the empty design on the server when its slow upload succeeds after the user pressed Home, as someone may have it open", async () => {
     server.enabled = true;
     server.setting = "always";
     server.failPut = false;
@@ -358,11 +358,9 @@ describe("audit gp43-03: new design isolation on save refusal and cancelled serv
     releasePut();
     await settle(120);
 
-    // Must not leave an orphaned empty design in projects, IDB, or on the server.
-    expect(storedCards().map((c) => c.id)).toEqual(["old-s2"]);
-    expect([...database.stored.keys()]).toEqual(["old-s2"]);
-    expect(server.deletedUrls).toHaveLength(1);
-    expect(server.deletedUrls[0]).toContain("fileName=New.lyl");
+    // The file may be open somewhere by now: deleting it would hide what is drawn there.
+    expect(server.deletedUrls).toEqual([]);
+    expect(storedCards()).toHaveLength(2);
   }, 30_000);
 
   it("preserves unsaved shapes in memory when creating a new design while old design save hits quota", async () => {
@@ -402,6 +400,8 @@ describe("audit gp43-03: new design isolation on save refusal and cancelled serv
     });
     await until(() => expect(editor.projectId && editor.projectId !== "old-q").toBe(true));
     await settle(80);
+    // Its save failed only once the new design was open: said there, with the name of the design it is about.
+    await until(() => expect(editor.saveFailures.some((entry) => entry.projectId !== "old-q" && (entry.failure as { message: string } | null)?.message.startsWith("QuotaDesign: "))).toBe(true));
 
     // Go back to dashboard and reopen old-q: edited shapes must still be intact in memory (no data loss).
     await act(async () => { editor.triggerHome!(); });

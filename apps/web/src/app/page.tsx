@@ -2583,7 +2583,7 @@ export default function Home() {
   };
   // What an import on this page has to say beyond "done", for the editor it opens: the notice here is hidden behind it.
   const [openedMessage, setOpenedMessage] = useState<{ projectId: string; text: string; wrong: boolean; historyTrimmed?: boolean } | null>(null);
-  const [projectSaveFailure, setProjectSaveFailure] = useState<{ projectId: string; message: string; at: number; historyTrimmed?: boolean } | null>(null);
+  const [projectSaveFailure, setProjectSaveFailure] = useState<{ projectId: string; message: string; at: number; historyTrimmed?: boolean; saidIn?: string } | null>(null);
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
   const unsavedProjectsRef = useRef(new Map<string, number>());
@@ -3804,7 +3804,11 @@ export default function Home() {
           const reason = kind === "outOfMemory" ? raw || t("error.outOfMemory") : kind === "tooLarge" || kind === "partTooLarge" ? raw : "";
           const message = reason ? t("notice.projectShapesSaveFailedWhy", { reason }) : t("notice.projectShapesSaveFailed");
           setDashboardNotice(message, true);
-          setProjectSaveFailure({ projectId: snapshot.projectId, message, at: Date.now() });
+          // The last save of a design just left may fail only once the next one is open: said there too, with its name.
+          const openNow = activeProjectIdRef.current;
+          const elsewhere = openNow && openNow !== snapshot.projectId ? openNow : undefined;
+          const itsName = elsewhere && projectsRef.current.find((project) => project.id === snapshot.projectId)?.name;
+          setProjectSaveFailure({ projectId: snapshot.projectId, message: itsName ? `${itsName}: ${message}` : message, at: Date.now(), saidIn: elsewhere });
           unsavedProjectsRef.current.set(snapshot.projectId, Math.max(unsavedProjectsRef.current.get(snapshot.projectId) ?? 0, revision));
           // The error itself, in the note, the console and the bug report, so a screenshot says why the browser refused (#1639).
           const detail = describeSaveError(error);
@@ -5119,20 +5123,15 @@ export default function Home() {
         break;
       }
     }
-    if (shouldOpen && !shouldOpen()) {
+    // Once it is on the server it stays, as an empty design: someone may have opened it from there meanwhile, and
+    // deleting the file under their work would hide that work.
+    if (!binding && shouldOpen && !shouldOpen()) {
       setProjectShapesById((current) => {
         const { [project.id]: _dropped, ...rest } = current;
         return rest;
       });
       await deleteProjectShapes(project.id).catch(() => undefined);
       removeDesignStorage([project.id]);
-      if (binding) {
-        await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(binding.path ?? "", binding.fileName)}`, {
-          method: "DELETE",
-          headers: { "If-Match": `"${binding.revision}"` },
-        }).catch(() => undefined);
-        void refreshSharedProjects();
-      }
       return;
     }
     if (prepareNotice) setOpenedMessage({ projectId: named.id, text: prepareNotice, wrong: true });
@@ -7203,7 +7202,7 @@ export default function Home() {
               onProjectSnapshot={updateProjectSnapshot}
               isProjectThumbnailMissing={isProjectThumbnailMissing}
               openedMessage={openedMessage}
-              projectSaveFailure={projectSaveFailure?.projectId === activeProjectId ? projectSaveFailure : null}
+              projectSaveFailure={projectSaveFailure && (projectSaveFailure.saidIn ?? projectSaveFailure.projectId) === activeProjectId ? projectSaveFailure : null}
               projectUnsaved={activeProjectId ? unsavedDesignsById[activeProjectId] ?? null : null}
               onProjectWorkspaceChange={updateProjectWorkspace}
               onProjectNameChange={(name) => {
