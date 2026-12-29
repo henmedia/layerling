@@ -73,6 +73,18 @@ describe("Audit gp43-09: Escape exits vase point tool from anywhere inside VaseD
     expect(closed).toBe(false);
     expect(toolBtn.getAttribute("aria-pressed")).toBe("false");
 
+    // With the snap menu open and a tool in hand, Escape closes the menu first and leaves the tool.
+    act(() => { toolBtn.click(); });
+    const snapBtn = panel.querySelector<HTMLButtonElement>(".snap-row button")!;
+    act(() => { snapBtn.click(); });
+    expect(document.querySelector(".snap-menu")).not.toBeNull();
+    const escapeOnSnap = () => act(() => { snapBtn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+    escapeOnSnap();
+    expect(document.querySelector(".snap-menu")).toBeNull();
+    expect([toolBtn.getAttribute("aria-pressed"), closed]).toEqual(["true", false]);
+    escapeOnSnap();
+    expect([toolBtn.getAttribute("aria-pressed"), closed]).toEqual(["false", false]);
+
     // Next Escape closes the window now that no tool is active.
     act(() => {
       panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
