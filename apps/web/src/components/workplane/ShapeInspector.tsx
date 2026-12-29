@@ -18897,7 +18897,7 @@ export function RangeProperty({
  * field is uncontrolled: the shape's text is written into it only while it is not being edited,
  * and a word being composed (Japanese, Chinese, Korean) is committed once, when it is done.
  */
-function TextProperty({ id, label, value, hint, showHint, warning, multiline, rows = 3, disabled, maxLength = 24, target, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
+export function TextProperty({ id, label, value, hint, showHint, warning, multiline, rows = 3, disabled, maxLength = 24, target, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const targetId = useRowTarget(target);
   const editingTargetRef = useRef<string | null>(null);
@@ -18905,11 +18905,14 @@ function TextProperty({ id, label, value, hint, showHint, warning, multiline, ro
   const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const editing = useRef(false);
   const composing = useRef(false);
+  const openingValueRef = useRef(value);
+  const cancelledRef = useRef(false);
   useEffect(() => {
     if (editingTargetRef.current !== null && editingTargetRef.current !== targetId) {
       editingTargetRef.current = null;
       editing.current = false;
       composing.current = false;
+      cancelledRef.current = false;
       holdInteraction(false);
       field.current?.blur();
     }
@@ -18921,6 +18924,8 @@ function TextProperty({ id, label, value, hint, showHint, warning, multiline, ro
     maxLength,
     spellCheck: false,
     onFocus: () => {
+      cancelledRef.current = false;
+      openingValueRef.current = value;
       editingTargetRef.current = targetId;
       editing.current = true;
       holdInteraction(true);
@@ -18929,9 +18934,34 @@ function TextProperty({ id, label, value, hint, showHint, warning, multiline, ro
       editingTargetRef.current = null;
       editing.current = false;
       composing.current = false;
+      if (cancelledRef.current) {
+        cancelledRef.current = false;
+        return;
+      }
       holdInteraction(false);
       // What the shape kept of the text (trimmed, cut to length), now that the editing is over.
       if (event.currentTarget.value !== value) event.currentTarget.value = value;
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+      if (event.key === "Enter" && !multiline) {
+        event.preventDefault();
+        event.currentTarget.blur();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        markEscapeHandled(event.nativeEvent);
+        editingTargetRef.current = null;
+        editing.current = false;
+        composing.current = false;
+        cancelledRef.current = true;
+        if (event.currentTarget.value !== openingValueRef.current) {
+          event.currentTarget.value = openingValueRef.current;
+          onChange(openingValueRef.current);
+        }
+        holdInteraction(false);
+        event.currentTarget.blur();
+      }
     },
     onCompositionStart: () => {
       composing.current = true;
