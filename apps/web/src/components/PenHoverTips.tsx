@@ -51,7 +51,7 @@ function cardPosition(
   viewport: { width: number; height: number },
   height: number,
   width = CARD_HALF_WIDTH * 2,
-) {
+): { left: number; top: number; above: boolean; maxWidth?: number } {
   return bar
     ? sideTipPosition(anchor, bar, viewport, height, width, isRtlDocument())
     : penTipPosition(anchor, viewport, false, height, width / 2);
@@ -148,7 +148,7 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
           if (!card || !text || cardTimer !== asked || current !== found.element || !found.element.isConnected) return;
           const { anchor, bar } = cardAnchor(found.element);
           const position = cardPosition(anchor, bar, { width: window.innerWidth, height: window.innerHeight }, PEN_TIP_HEIGHT);
-          setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, maxWidth: "maxWidth" in position ? position.maxWidth : undefined, anchor, bar, preferAbove: false, card });
+          setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, maxWidth: position.maxWidth, anchor, bar, preferAbove: false, card });
         });
       }, CARD_DELAY_MS);
     };
@@ -189,8 +189,8 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     const position = tip.card
       ? cardPosition(tip.anchor, tip.bar, viewport, height, CARD_HALF_WIDTH * 2)
-      : penTipPosition(tip.anchor, viewport, tip.preferAbove, height);
-    setTip({ ...tip, left: position.left, top: position.top, above: position.above, maxWidth: "maxWidth" in position ? position.maxWidth : undefined, height });
+      : { ...penTipPosition(tip.anchor, viewport, tip.preferAbove, height), maxWidth: undefined };
+    setTip({ ...tip, left: position.left, top: position.top, above: position.above, maxWidth: position.maxWidth, height });
   }, [tip]);
 
   if (!tip) return null;
