@@ -14,7 +14,12 @@
           "da": "Saml brædder til en reol eller en kasse: hjørne, T, kryds, lige og et 3D-hjørne til tre brædder, for eksempel bund, side og bagside.\n\nAngiv tykkelsen på dine brædder og spillerummet, og derefter armlængde, vægge, afstivning og skruehuller. Den kan printes uden støtte."
         },
         "guide": {
-          "chapter": "threads"
+          "section": "shelfConnector"
+        },
+        "image": {
+          "file": "shelf-connectors.jpg",
+          "width": 1200,
+          "height": 708
         }
       },
       {
@@ -30,6 +35,11 @@
         },
         "guide": {
           "section": "stepperMotor"
+        },
+        "image": {
+          "file": "stepper-motor.jpg",
+          "width": 1200,
+          "height": 708
         }
       },
       {
