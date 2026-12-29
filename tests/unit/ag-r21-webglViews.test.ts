@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import type { DirectionalLight, Mesh, Scene } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -10,6 +11,7 @@ const made: FakeRenderer[] = [];
 class FakeRenderer {
   domElement: HTMLCanvasElement;
   renders = 0;
+  drawn: Scene | null = null;
   disposed = false;
   lost = false;
   shadowMap = { enabled: false, type: 0 };
@@ -27,7 +29,10 @@ class FakeRenderer {
   setScissor() {}
   setScissorTest() {}
   setClearColor() {}
-  render() { this.renders += 1; }
+  render(scene: Scene) {
+    this.renders += 1;
+    this.drawn = scene;
+  }
   dispose() { this.disposed = true; }
   forceContextLoss() { this.lost = true; }
   getContext() { return { isContextLost: () => false }; }
@@ -90,6 +95,23 @@ describe("AG round 21: WebGL views", () => {
     act(() => root.render(createElement(SketchRevolvePreview, { positions: box(10) })));
     expect(made).toHaveLength(2);
     expect(made[1].renders).toBeGreaterThan(0);
+  });
+
+  it("the revolve preview casts no shadows, so none is cut off across a body larger than the light's shadow camera (Issue #3180)", () => {
+    act(() => root.render(createElement(SketchRevolvePreview, { positions: box(28) })));
+    const renderer = made[0];
+    expect(renderer.shadowMap.enabled).toBe(false);
+    const meshes: Mesh[] = [];
+    const lights: DirectionalLight[] = [];
+    renderer.drawn!.traverse((object) => {
+      if ((object as Mesh).isMesh) meshes.push(object as Mesh);
+      if ((object as DirectionalLight).isDirectionalLight) lights.push(object as DirectionalLight);
+    });
+    expect(meshes).toHaveLength(1);
+    expect([meshes[0].castShadow, meshes[0].receiveShadow]).toEqual([false, false]);
+    // Still lit from two sides, so the faces differ by how they stand to the light.
+    expect(lights).toHaveLength(2);
+    expect(lights.some((light) => light.castShadow)).toBe(false);
   });
 
   it("the 3D view asks for a frame when its lost context comes back", () => {
