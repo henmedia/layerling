@@ -221,9 +221,25 @@ export function shouldTriggerFocusFooter(clientY: number, viewportHeight: number
 }
 
 /**
+ * Open windows and menus, which the footer never covers. Panels at the side are not among them: the lowest
+ * FOCUS_FOOTER_ALWAYS_EDGE_PX reveal it over those too.
+ */
+const FOCUS_FOOTER_BLOCKED_SELECTOR = '[role="dialog"], [role="menu"], [role="listbox"], .workspace-modal, .guide-modal';
+
+/** Whether the pointer is over an open window or menu. */
+export function isFocusFooterBlockedTarget(target: EventTarget | null) {
+  return target instanceof Element && Boolean(target.closest(FOCUS_FOOTER_BLOCKED_SELECTOR));
+}
+
+/** Whether a sketch drawing stroke is actively in progress (click-move-click with no button held). */
+function isSketchDrawingActive() {
+  return typeof document !== "undefined" && Boolean(document.querySelector(".sketch-preview-line, .sketch-preview-curve, .sketch-plate .draft"));
+}
+
+/**
  * In focus mode (outside preview/presentation), reveals the editor footer as an overlay when a mouse or hovering pen
  * rests at the bottom edge of the window, keeps it while pointed at or holding keyboard focus, and hides it shortly
- * after leaving. Dragging with a pressed button never triggers it.
+ * after leaving. Dragging with a pressed button, drawing in a sketch, or hovering an open window/menu never triggers it.
  */
 export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLElement | null>) {
   const [shown, setShown] = useState(false);
@@ -276,7 +292,7 @@ export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLEle
       if (visible || showTimer !== null) return;
       showTimer = window.setTimeout(() => {
         showTimer = null;
-        if (!document.documentElement.hasAttribute("data-view-mode") && footerRef.current) {
+        if (!document.documentElement.hasAttribute("data-view-mode") && footerRef.current && !isSketchDrawingActive()) {
           reveal();
         }
       }, FOCUS_FOOTER_SHOW_MS);
@@ -304,7 +320,7 @@ export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLEle
 
       if (!visible) {
         pointerInsideFooter = false;
-        if (event.buttons !== 0) {
+        if (event.buttons !== 0 || isFocusFooterBlockedTarget(event.target) || isSketchDrawingActive()) {
           clearShow();
           return;
         }
@@ -316,9 +332,16 @@ export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLEle
         return;
       }
 
+      const insideFooter = event.target instanceof Node && footer.contains(event.target);
+      if (event.buttons !== 0 && !insideFooter) {
+        pointerInsideFooter = false;
+        hideNow();
+        return;
+      }
+
       const footerHeight = footer.offsetHeight || 30;
       const overFooter =
-        (event.target instanceof Node && footer.contains(event.target)) ||
+        insideFooter ||
         isAtBottomEdge(event.clientY, window.innerHeight, Math.max(FOCUS_FOOTER_EDGE_PX, footerHeight));
 
       if (overFooter) {
@@ -332,10 +355,15 @@ export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLEle
 
     const onPointerDown = (event: PointerEvent) => {
       clearShow();
-      if (!visible || focusInsideFooter) return;
-      if (!(event.target instanceof Node && footerRef.current?.contains(event.target))) {
+      if (!visible) return;
+      const footer = footerRef.current;
+      if (!(event.target instanceof Node && footer?.contains(event.target))) {
         pointerInsideFooter = false;
-        scheduleHide();
+        focusInsideFooter = false;
+        if (document.activeElement instanceof HTMLElement && footer?.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        hideNow();
       }
     };
 
