@@ -629,6 +629,6 @@ Lagi: [Melaporkan pepijat](chapter:files-and-saving#reporting-a-bug) dan [Bantua
 
 ### Di manakah saya boleh memuat turun logo layerling?
 
-Tanda ikon, tanda nama untuk latar cerah dan gelap serta ikon aplikasi tersedia sebagai SVG, PNG lutsinar dan satu arkib ZIP di [halaman logo](/logos.html?lang=ms). Anda dialu-alukan menggunakannya dalam video, tutorial, artikel atau hantaran forum tentang layerling.
+Tanda ikon, tanda nama untuk latar cerah dan gelap serta ikon aplikasi tersedia sebagai SVG, PNG lutsinar dan satu arkib ZIP di [halaman logo](/logos.html?lang=ms). Anda dialu-alukan menggunakannya dalam video, tutorial, artikel atau hantaran forum tentang layerling. Halaman yang sama juga ada sepanduk profil, contohnya untuk MakerWorld, dan lencana “Made in layerling.com” untuk sudut foto model anda.
 
 Lagi: [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)

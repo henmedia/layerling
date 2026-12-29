@@ -358,6 +358,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "announcement.hide": "非表示",
   "dashboard.welcomeLink": "クイックガイド",
   "dashboard.facebookGroup": "Facebook グループ",
+  "dashboard.logosLink": "ロゴ・バナー・バッジをダウンロード",
   "whatsNew.excerpt": "ここにあるのは一部だけです。リリースには、ほかにも小さな変更やバグ修正があることがあります。",
   "whatsNew.releaseNotes": "すべての変更は、GitHubのリリースノートにあります。",
   "palette.open": "コマンドを検索（Ctrl+K）",

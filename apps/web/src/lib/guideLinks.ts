@@ -395,3 +395,8 @@ export function guideChapterForShape(shape: GuideShape): GuideChapter {
   // The chapter always matches the section the question mark jumps to.
   return GUIDE_SECTIONS[guideSectionForShape(shape)].chapter;
 }
+
+/** The page with the logos, profile banners and badges to download (public/logos.html). */
+export function logosHref(language: Language): string {
+  return `/logos.html?lang=${encodeURIComponent(language)}`;
+}

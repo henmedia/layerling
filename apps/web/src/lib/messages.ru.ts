@@ -373,6 +373,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "announcement.hide": "Скрыть",
   "dashboard.welcomeLink": "Быстрый старт",
   "dashboard.facebookGroup": "Группа в Facebook",
+  "dashboard.logosLink": "Скачать логотипы, баннеры и значки",
   "whatsNew.excerpt": "Это только выдержка. Релиз может содержать и другие, более мелкие изменения и исправления ошибок.",
   "whatsNew.releaseNotes": "Все изменения перечислены в примечаниях к релизу на GitHub.",
   "palette.open": "Поиск команд (Ctrl+K)",

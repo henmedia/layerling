@@ -629,6 +629,6 @@ Mais informações: [Comunicar um erro](chapter:files-and-saving#reporting-a-bug
 
 ### Onde posso transferir o logótipo do layerling?
 
-O símbolo, o logótipo com o nome para fundos claros e escuros e o ícone da aplicação estão disponíveis em SVG, PNG transparente e num único arquivo ZIP na [página de logótipos](/logos.html?lang=pt-pt). Pode usá-los à vontade em vídeos, tutoriais, artigos ou mensagens de fóruns sobre o layerling.
+O símbolo, o logótipo com o nome para fundos claros e escuros e o ícone da aplicação estão disponíveis em SVG, PNG transparente e num único arquivo ZIP na [página de logótipos](/logos.html?lang=pt-pt). Pode usá-los à vontade em vídeos, tutoriais, artigos ou mensagens de fóruns sobre o layerling. Na mesma página há também faixas de perfil, por exemplo para o MakerWorld, e selos “Made in layerling.com” para o canto das fotografias dos modelos.
 
 Mais informações: [Ajuda e feedback](chapter:offline-and-install#help-and-feedback)

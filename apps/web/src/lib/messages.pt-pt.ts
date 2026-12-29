@@ -350,6 +350,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "announcement.hide": "Ocultar",
   "dashboard.welcomeLink": "Guia rápido",
   "dashboard.facebookGroup": "Grupo no Facebook",
+  "dashboard.logosLink": "Transferir logótipos, faixas e selos",
   "whatsNew.excerpt": "Este é apenas um resumo parcial. Uma versão pode incluir outras pequenas alterações e correções de erros.",
   "whatsNew.releaseNotes": "Todas as alterações estão nas notas da versão no GitHub.",
   "palette.open": "Pesquisar comandos (Ctrl+K)",

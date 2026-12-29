@@ -629,6 +629,6 @@ Mer: [Rapportera ett fel](chapter:files-and-saving#rapportera-ett-fel) och [Hjä
 
 ### Var kan jag ladda ner layerlings logotyp?
 
-Bildmärket, ordmärket för ljusa och mörka bakgrunder och appikonen finns som SVG, transparent PNG och samlat i en ZIP-fil på [logotypsidan](/logos.html?lang=sv). Använd dem gärna i videor, guider, artiklar eller foruminlägg om layerling.
+Bildmärket, ordmärket för ljusa och mörka bakgrunder och appikonen finns som SVG, transparent PNG och samlat i en ZIP-fil på [logotypsidan](/logos.html?lang=sv). Använd dem gärna i videor, guider, artiklar eller foruminlägg om layerling. På samma sida finns också profilbanners, till exempel för MakerWorld, och märken med ”Made in layerling.com” för hörnet av dina modellfoton.
 
 Mer: [Hjälp och återkoppling](chapter:offline-and-install#hjaelp-och-aterkoppling)

@@ -629,6 +629,6 @@ Meer: [Een fout melden](chapter:files-and-saving#een-fout-melden) en [Hulp en fe
 
 ### Waar kan ik het logo van layerling downloaden?
 
-Het beeldmerk, het woordmerk voor lichte en donkere achtergronden en het app-pictogram staan als SVG, transparante PNG en als één ZIP-archief op de [logopagina](/logos.html?lang=nl). Gebruik ze gerust in video's, uitleg, artikelen of forumberichten over layerling.
+Het beeldmerk, het woordmerk voor lichte en donkere achtergronden en het app-pictogram staan als SVG, transparante PNG en als één ZIP-archief op de [logopagina](/logos.html?lang=nl). Gebruik ze gerust in video's, uitleg, artikelen of forumberichten over layerling. Op dezelfde pagina staan ook profielbanners, bijvoorbeeld voor MakerWorld, en badges met “Made in layerling.com” voor de hoek van je modelfoto's.
 
 Meer: [Hulp en feedback](chapter:offline-and-install#hulp-en-feedback)

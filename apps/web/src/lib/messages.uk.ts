@@ -360,6 +360,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "announcement.hide": "Сховати",
   "dashboard.welcomeLink": "Короткий посібник",
   "dashboard.facebookGroup": "Група у Facebook",
+  "dashboard.logosLink": "Завантажити логотипи, банери та значки",
   "whatsNew.excerpt": "Це лише витяг. Випуск може містити й інші, менші зміни та виправлення помилок.",
   "whatsNew.releaseNotes": "Усі зміни – у примітках до випуску на GitHub.",
   "palette.open": "Пошук команд (Ctrl+K)",

@@ -629,6 +629,6 @@ Więcej: [Zgłaszanie błędu](chapter:files-and-saving#zglaszanie-bledu) i [Pom
 
 ### Skąd mogę pobrać logo layerling?
 
-Sygnet, logotyp na jasne i ciemne tło oraz ikonę aplikacji znajdziesz na [stronie z logo](/logos.html?lang=pl) jako SVG, przezroczyste PNG i w jednym archiwum ZIP. Możesz ich swobodnie używać w filmach, poradnikach, artykułach i wpisach na forach o layerling.
+Sygnet, logotyp na jasne i ciemne tło oraz ikonę aplikacji znajdziesz na [stronie z logo](/logos.html?lang=pl) jako SVG, przezroczyste PNG i w jednym archiwum ZIP. Możesz ich swobodnie używać w filmach, poradnikach, artykułach i wpisach na forach o layerling. Na tej samej stronie są też banery profilowe, na przykład na MakerWorld, oraz odznaki „Made in layerling.com” do rogu zdjęć modeli.
 
 Więcej: [Pomoc i opinie](chapter:offline-and-install#pomoc-i-opinie)

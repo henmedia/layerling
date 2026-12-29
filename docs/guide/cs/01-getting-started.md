@@ -86,7 +86,7 @@ Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} mění jednotku, mříž
 
 ### Zápatí
 
-Dole v okně: {{ui:dashboard.sponsor}} vede na stránku, kde můžete projekt podpořit; {{ui:dashboard.userGuide}} otevře tuto příručku; {{ui:dashboard.faq}} otevře její stránku s častými dotazy; {{ui:dashboard.forum}} vede na místo pro otázky, nápady a hlášení chyb (diskuse na GitHubu, v němčině fórum drucktipps3d); **Facebook** vede do tamní uživatelské skupiny; {{ui:editor.bugReport}} vytvoří ZIP pro hlášení chyby; **GitHub** vede na projekt na GitHubu a číslo verze otevře poznámky k vydání. Odkazy na provozovatele a ochranu osobních údajů patří tomu, kdo provozuje kopii layerlingu, kterou používáte. Na úvodní stránce otevře {{ui:dashboard.shortcutsLink}} seznam klávesových zkratek a tiráž a zásady ochrany soukromí jsou v malém řádku pod tím, vedle poznámky o ochranné známce.
+Dole v okně: {{ui:dashboard.sponsor}} vede na stránku, kde můžete projekt podpořit; {{ui:dashboard.userGuide}} otevře tuto příručku; {{ui:dashboard.faq}} otevře její stránku s častými dotazy; {{ui:dashboard.forum}} vede na místo pro otázky, nápady a hlášení chyb (diskuse na GitHubu, v němčině fórum drucktipps3d); **Facebook** vede do tamní uživatelské skupiny; {{ui:editor.bugReport}} vytvoří ZIP pro hlášení chyby; **GitHub** vede na projekt na GitHubu a číslo verze otevře poznámky k vydání. Odkazy na provozovatele a ochranu osobních údajů patří tomu, kdo provozuje kopii layerlingu, kterou používáte. Na úvodní stránce otevře {{ui:dashboard.shortcutsLink}} seznam klávesových zkratek a tiráž a zásady ochrany soukromí jsou v malém řádku pod tím, vedle poznámky o ochranné známce. **Logos** tam vede k logům, profilovým bannerům a odznakům ke stažení.
 
 ### Režim soustředění
 

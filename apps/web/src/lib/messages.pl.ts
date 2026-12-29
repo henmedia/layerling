@@ -371,6 +371,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "announcement.hide": "Ukryj",
   "dashboard.welcomeLink": "Krótki przewodnik",
   "dashboard.facebookGroup": "Grupa na Facebooku",
+  "dashboard.logosLink": "Pobierz logo, banery i odznaki",
   "whatsNew.excerpt": "To tylko wybór. Wydanie może zawierać więcej, drobniejszych zmian i poprawek błędów.",
   "whatsNew.releaseNotes": "Wszystkie zmiany są w informacjach o wydaniu na GitHubie.",
   "palette.open": "Szukaj poleceń (Ctrl+K)",

@@ -629,6 +629,6 @@ Více: [Hlášení chyby](chapter:files-and-saving#hlaseni-chyby) a [Pomoc a zp�
 
 ### Kde si můžu stáhnout logo layerling?
 
-Obrazovou značku, nápis pro světlé i tmavé pozadí a ikonu aplikace najdete na [stránce s logy](/logos.html?lang=cs) jako SVG, průhledné PNG i v jednom archivu ZIP. Klidně je použijte ve videích, návodech, článcích nebo příspěvcích na fórech o layerling.
+Obrazovou značku, nápis pro světlé i tmavé pozadí a ikonu aplikace najdete na [stránce s logy](/logos.html?lang=cs) jako SVG, průhledné PNG i v jednom archivu ZIP. Klidně je použijte ve videích, návodech, článcích nebo příspěvcích na fórech o layerling. Na stejné stránce jsou i profilové bannery, například pro MakerWorld, a odznaky „Made in layerling.com“ do rohu fotek modelů.
 
 Více: [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)

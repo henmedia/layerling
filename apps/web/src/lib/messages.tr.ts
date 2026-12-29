@@ -350,6 +350,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "announcement.hide": "Gizle",
   "dashboard.welcomeLink": "Hızlı rehber",
   "dashboard.facebookGroup": "Facebook grubu",
+  "dashboard.logosLink": "Logoları, afişleri ve rozetleri indir",
   "whatsNew.excerpt": "Bu sadece bir özet. Bir sürüm daha fazla küçük değişiklik ve hata düzeltmesi içerebilir.",
   "whatsNew.releaseNotes": "Tüm değişiklikler GitHub'daki sürüm notlarında.",
   "palette.open": "Komut ara (Ctrl+K)",

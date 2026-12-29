@@ -629,6 +629,6 @@ Lisätietoja: [Virheestä ilmoittaminen](chapter:files-and-saving#reporting-a-bu
 
 ### Mistä voin ladata layerling-logon?
 
-Kuvamerkki, sanamerkki vaalealle ja tummalle taustalle sekä sovelluskuvake ovat saatavilla [logosivulla](/logos.html?lang=fi) SVG-tiedostoina, läpinäkyvinä PNG-kuvina ja yhtenä ZIP-pakettina. Voit käyttää niitä vapaasti layerlingistä kertovissa videoissa, ohjeissa, artikkeleissa ja foorumiviesteissä.
+Kuvamerkki, sanamerkki vaalealle ja tummalle taustalle sekä sovelluskuvake ovat saatavilla [logosivulla](/logos.html?lang=fi) SVG-tiedostoina, läpinäkyvinä PNG-kuvina ja yhtenä ZIP-pakettina. Voit käyttää niitä vapaasti layerlingistä kertovissa videoissa, ohjeissa, artikkeleissa ja foorumiviesteissä. Samalla sivulla on myös profiilibannereita, esimerkiksi MakerWorldiin, ja ”Made in layerling.com” -merkkejä mallikuvien kulmaan.
 
 Lisätietoja: [Ohje ja palaute](chapter:offline-and-install#help-and-feedback)

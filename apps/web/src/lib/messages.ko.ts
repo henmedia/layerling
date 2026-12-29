@@ -350,6 +350,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "announcement.hide": "숨기기",
   "dashboard.welcomeLink": "빠른 안내",
   "dashboard.facebookGroup": "Facebook 그룹",
+  "dashboard.logosLink": "로고, 배너, 배지 다운로드",
   "whatsNew.excerpt": "이것은 발췌본일 뿐입니다. 릴리스에는 더 많은 소소한 변경 사항과 버그 수정이 포함될 수 있습니다.",
   "whatsNew.releaseNotes": "모든 변경 사항은 GitHub의 릴리스 노트에 있습니다.",
   "palette.open": "명령 검색 (Ctrl+K)",

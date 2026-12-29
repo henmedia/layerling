@@ -376,6 +376,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "announcement.hide": "إخفاء",
   "dashboard.welcomeLink": "دليل سريع",
   "dashboard.facebookGroup": "مجموعة فيسبوك",
+  "dashboard.logosLink": "تنزيل الشعارات واللافتات والشارات",
   "whatsNew.excerpt": "هذا مجرد مقتطف. قد يتضمن الإصدار تغييرات أصغر وإصلاحات أخطاء إضافية.",
   "whatsNew.releaseNotes": "كل التغييرات موجودة في ملاحظات الإصدار على GitHub.",
   "palette.open": "البحث عن الأوامر (Ctrl+K)",

@@ -3,7 +3,7 @@
 import { Heart, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFocusFooterPeek } from "@/lib/focusMode";
-import { guideHref } from "@/lib/guideLinks";
+import { guideHref, logosHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useSimpleMode } from "@/lib/useSimpleMode";
@@ -218,6 +218,13 @@ export function AppFooter({
           <a href={FACEBOOK_GROUP_URL} target="_blank" rel="noreferrer" key="facebook" title={t("dashboard.facebookGroup")}>
             Facebook
           </a>,
+          // Logos, profile banners and badges to download: on the start page only, the editor's row is full (there the
+          // command search finds the page). The short word keeps the row on one line, the tooltip says the rest.
+          variant === "dashboard" ? (
+            <a href={logosHref(language)} target="_blank" rel="noreferrer" key="logos" title={t("dashboard.logosLink")}>
+              Logos
+            </a>
+          ) : null,
           // Ein Link in Knopfrolle: so traegt er die Farben der Fusszeile in
           // jedem Thema, und die Werkzeugleiste wird nicht breiter.
           onBugReport ? (
@@ -286,9 +293,6 @@ export function AppFooter({
             ...legalLinks(language).map((link) => (
               <a key={link.href} href={link.href}>{link.label}</a>
             )),
-            <a key="logos" href={`/logos.html?lang=${encodeURIComponent(language)}`}>
-              Logos
-            </a>,
             <span key="trademark">{t("footer.trademark")}</span>,
           ])}
         </p>

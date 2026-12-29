@@ -86,7 +86,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 頁尾
 
-視窗底部：{{ui:dashboard.sponsor}} 通往可以贊助本專案的頁面；{{ui:dashboard.userGuide}} 開啟本指南；{{ui:dashboard.faq}} 開啟其中的常見問題頁面；{{ui:dashboard.forum}} 通往提問、分享想法與回報錯誤的地方（GitHub 上的討論區，德語使用者則是 drucktipps3d 論壇）；**Facebook** 通往那裡的使用者社群；{{ui:editor.bugReport}} 會產生一份回報錯誤用的 ZIP；**GitHub** 通往 GitHub 上的專案，版本號則會開啟版本說明。法律聲明與隱私權政策的連結，屬於你所使用的那份 layerling 的營運者。在開始頁面，{{ui:dashboard.shortcutsLink}}會開啟鍵盤快速鍵清單，版權資訊與隱私權政策位於下方的小行中，在商標說明旁邊。
+視窗底部：{{ui:dashboard.sponsor}} 通往可以贊助本專案的頁面；{{ui:dashboard.userGuide}} 開啟本指南；{{ui:dashboard.faq}} 開啟其中的常見問題頁面；{{ui:dashboard.forum}} 通往提問、分享想法與回報錯誤的地方（GitHub 上的討論區，德語使用者則是 drucktipps3d 論壇）；**Facebook** 通往那裡的使用者社群；{{ui:editor.bugReport}} 會產生一份回報錯誤用的 ZIP；**GitHub** 通往 GitHub 上的專案，版本號則會開啟版本說明。法律聲明與隱私權政策的連結，屬於你所使用的那份 layerling 的營運者。在開始頁面，{{ui:dashboard.shortcutsLink}}會開啟鍵盤快速鍵清單，版權資訊與隱私權政策位於下方的小行中，在商標說明旁邊。那裡的 **Logos** 可開啟標誌、個人檔案橫幅和徽章的下載頁面。
 
 ### 專注模式
 

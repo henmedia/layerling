@@ -629,6 +629,6 @@ Per saperne di più: [Segnalare un problema](chapter:files-and-saving#segnalare-
 
 ### Dove posso scaricare il logo di layerling?
 
-Il simbolo, il logo con il nome per sfondi chiari e scuri e l’icona dell’app sono disponibili come SVG, PNG trasparente e in un unico archivio ZIP nella [pagina dei loghi](/logos.html?lang=it). Puoi usarli in video, tutorial, articoli o messaggi nei forum che parlano di layerling.
+Il simbolo, il logo con il nome per sfondi chiari e scuri e l’icona dell’app sono disponibili come SVG, PNG trasparente e in un unico archivio ZIP nella [pagina dei loghi](/logos.html?lang=it). Puoi usarli in video, tutorial, articoli o messaggi nei forum che parlano di layerling. Nella stessa pagina ci sono anche banner per il profilo, per esempio per MakerWorld, e badge “Made in layerling.com” per l’angolo delle foto dei modelli.
 
 Per saperne di più: [Aiuto e commenti](chapter:offline-and-install#aiuto-e-commenti)

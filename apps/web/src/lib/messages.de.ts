@@ -357,6 +357,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "announcement.hide": "Ausblenden",
   "dashboard.welcomeLink": "Kurzanleitung",
   "dashboard.facebookGroup": "Facebook-Gruppe",
+  "dashboard.logosLink": "Logos, Banner & Badges herunterladen",
   "whatsNew.excerpt": "Das ist nur ein Auszug. Ein Release kann weitere, kleinere Änderungen und Fehlerbehebungen enthalten.",
   "whatsNew.releaseNotes": "Alle Änderungen stehen in den Versionshinweisen auf GitHub.",
   "palette.open": "Befehle suchen (Strg+K)",

@@ -629,6 +629,6 @@ Mehr dazu: [Einen Fehler melden](chapter:files-and-saving#einen-fehler-melden) u
 
 ### Wo kann ich das layerling-Logo herunterladen?
 
-Die Bildmarke, die Wortmarke für helle und dunkle Hintergründe sowie das App-Symbol gibt es als SVG, transparentes PNG und als Komplettpaket (ZIP) auf der [Logo-Seite](/logos.html?lang=de). Du kannst sie gerne in Videos, Anleitungen, Artikeln oder Forenbeiträgen zu layerling verwenden.
+Die Bildmarke, die Wortmarke für helle und dunkle Hintergründe sowie das App-Symbol gibt es als SVG, transparentes PNG und als Komplettpaket (ZIP) auf der [Logo-Seite](/logos.html?lang=de). Du kannst sie gerne in Videos, Anleitungen, Artikeln oder Forenbeiträgen zu layerling verwenden. Dort liegen auch Profilbanner, zum Beispiel für MakerWorld, und „Made in layerling.com“-Badges für die Ecke deiner Modellfotos.
 
 Mehr dazu: [Hilfe und Rückmeldung](chapter:offline-and-install#hilfe-und-rueckmeldung)

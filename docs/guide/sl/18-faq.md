@@ -629,6 +629,6 @@ Več: [Poročilo o napaki](chapter:files-and-saving#porocilo-o-napaki) in [Pomo�
 
 ### Kje lahko prenesem logotip layerling?
 
-Slikovni znak, napis za svetla in temna ozadja ter ikona aplikacije so na [strani z logotipi](/logos.html?lang=sl) na voljo kot SVG, prosojni PNG in v enem arhivu ZIP. Z veseljem jih uporabi v videih, vodičih, člankih ali objavah na forumih o layerling.
+Slikovni znak, napis za svetla in temna ozadja ter ikona aplikacije so na [strani z logotipi](/logos.html?lang=sl) na voljo kot SVG, prosojni PNG in v enem arhivu ZIP. Z veseljem jih uporabi v videih, vodičih, člankih ali objavah na forumih o layerling. Na isti strani so tudi profilne pasice, na primer za MakerWorld, in značke »Made in layerling.com« za kot fotografij modelov.
 
 Več: [Pomoč in povratne informacije](chapter:offline-and-install#pomoc-in-povratne-informacije)

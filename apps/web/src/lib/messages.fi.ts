@@ -350,6 +350,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "announcement.hide": "Piilota",
   "dashboard.welcomeLink": "Pikaopas",
   "dashboard.facebookGroup": "Facebook-ryhmä",
+  "dashboard.logosLink": "Lataa logot, bannerit ja merkit",
   "whatsNew.excerpt": "Tämä on vain ote. Julkaisu voi sisältää muita pienempiä muutoksia ja virheenkorjauksia.",
   "whatsNew.releaseNotes": "Kaikki muutokset ovat GitHubin julkaisutiedoissa.",
   "palette.open": "Hae komentoja (Ctrl+K)",

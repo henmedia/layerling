@@ -350,6 +350,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "announcement.hide": "Skjul",
   "dashboard.welcomeLink": "Kort guide",
   "dashboard.facebookGroup": "Facebook-gruppe",
+  "dashboard.logosLink": "Last ned logoer, bannere og merker",
   "whatsNew.excerpt": "Dette er bare et utdrag. En utgivelse kan inneholde flere, mindre endringer og feilrettinger.",
   "whatsNew.releaseNotes": "Alle endringer står i utgivelsesnotatene på GitHub.",
   "palette.open": "Søk i kommandoer (Ctrl+K)",

@@ -629,6 +629,6 @@ Bővebben: [Hiba jelentése](chapter:files-and-saving#hiba-jelentese) és [Segí
 
 ### Honnan tölthetem le a layerling logóját?
 
-A képjel, a szóvédjegy világos és sötét háttérre, valamint az alkalmazásikon SVG-ként, átlátszó PNG-ként és egyetlen ZIP-archívumban is letölthető a [logók oldaláról](/logos.html?lang=hu). Nyugodtan használd őket a layerlingről szóló videókban, útmutatókban, cikkekben vagy fórumbejegyzésekben.
+A képjel, a szóvédjegy világos és sötét háttérre, valamint az alkalmazásikon SVG-ként, átlátszó PNG-ként és egyetlen ZIP-archívumban is letölthető a [logók oldaláról](/logos.html?lang=hu). Nyugodtan használd őket a layerlingről szóló videókban, útmutatókban, cikkekben vagy fórumbejegyzésekben. Ugyanott profilbannerek is vannak, például a MakerWorldhöz, és „Made in layerling.com” jelvények a modellfotók sarkába.
 
 Bővebben: [Segítség és visszajelzés](chapter:offline-and-install#segitseg-es-visszajelzes)

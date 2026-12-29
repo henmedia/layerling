@@ -629,6 +629,6 @@ Mer: [Melde inn en feil](chapter:files-and-saving#reporting-a-bug) og [Hjelp og 
 
 ### Hvor kan jeg laste ned layerling-logoen?
 
-Bildemerket, ordmerket for lyse og mørke bakgrunner og appikonet finnes som SVG, gjennomsiktig PNG og samlet i en ZIP-fil på [logosiden](/logos.html?lang=nb). Du kan gjerne bruke dem i videoer, veiledninger, artikler eller foruminnlegg om layerling.
+Bildemerket, ordmerket for lyse og mørke bakgrunner og appikonet finnes som SVG, gjennomsiktig PNG og samlet i en ZIP-fil på [logosiden](/logos.html?lang=nb). Du kan gjerne bruke dem i videoer, veiledninger, artikler eller foruminnlegg om layerling. På samme side finnes også profilbannere, for eksempel til MakerWorld, og «Made in layerling.com»-merker til hjørnet av modellbildene dine.
 
 Mer: [Hjelp og tilbakemelding](chapter:offline-and-install#help-and-feedback)

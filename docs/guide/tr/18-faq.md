@@ -629,6 +629,6 @@ Daha fazla bilgi: [Hata bildirme](chapter:files-and-saving#reporting-a-bug) ve [
 
 ### layerling logosunu nereden indirebilirim?
 
-Simge, açık ve koyu zeminler için yazı logosu ve uygulama simgesi [logo sayfasında](/logos.html?lang=tr) SVG, saydam PNG ve tek bir ZIP arşivi olarak bulunur. Bunları layerling hakkındaki videolarda, öğreticilerde, yazılarda veya forum iletilerinde rahatça kullanabilirsiniz.
+Simge, açık ve koyu zeminler için yazı logosu ve uygulama simgesi [logo sayfasında](/logos.html?lang=tr) SVG, saydam PNG ve tek bir ZIP arşivi olarak bulunur. Bunları layerling hakkındaki videolarda, öğreticilerde, yazılarda veya forum iletilerinde rahatça kullanabilirsiniz. Aynı sayfada, örneğin MakerWorld için profil afişleri ve model fotoğraflarının köşesi için “Made in layerling.com” rozetleri de var.
 
 Daha fazla bilgi: [Yardım ve geri bildirim](chapter:offline-and-install#help-and-feedback)

@@ -350,6 +350,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "announcement.hide": "ซ่อน",
   "dashboard.welcomeLink": "คู่มือย่อ",
   "dashboard.facebookGroup": "กลุ่ม Facebook",
+  "dashboard.logosLink": "ดาวน์โหลดโลโก้ แบนเนอร์ และป้าย",
   "whatsNew.excerpt": "นี่เป็นเพียงส่วนหนึ่ง การออกรุ่นอาจมีการเปลี่ยนแปลงเล็ก ๆ และการแก้บั๊กอีกมาก",
   "whatsNew.releaseNotes": "การเปลี่ยนแปลงทั้งหมดอยู่ในบันทึกการออกรุ่นบน GitHub",
   "palette.open": "ค้นหาคำสั่ง (Ctrl+K)",

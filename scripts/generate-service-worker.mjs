@@ -63,6 +63,8 @@ export function precachePaths(relativeFiles) {
     if (path.startsWith("/whats-new/")) continue;
     // The pictures on its cards add up over the versions; offline a card stands without its picture.
     if (path.startsWith("/assets/whats-new/")) continue;
+    // The brand kit's large pictures and its ZIP are for downloading; the logo page shows the badges from their SVGs.
+    if (/^\/assets\/layerling\/layerling-(?:banner-.*\.png|badge-.*\.png|brand-kit\.zip)$/.test(path)) continue;
     // The guide's pages are small text and worth having offline; its pictures
     // are not, and would triple the download for a page few people open. English
     // keeps its own in guide/img, every other language in guide/<code>/img.

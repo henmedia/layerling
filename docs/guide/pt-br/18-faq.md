@@ -629,6 +629,6 @@ Saiba mais: [Relatando um erro](chapter:files-and-saving#reporting-a-bug) e [Aju
 
 ### Onde posso baixar o logotipo do layerling?
 
-O símbolo, o logotipo com o nome para fundos claros e escuros e o ícone do aplicativo estão disponíveis em SVG, PNG transparente e em um único arquivo ZIP na [página de logotipos](/logos.html?lang=pt-br). Fique à vontade para usá-los em vídeos, tutoriais, artigos ou posts em fóruns sobre o layerling.
+O símbolo, o logotipo com o nome para fundos claros e escuros e o ícone do aplicativo estão disponíveis em SVG, PNG transparente e em um único arquivo ZIP na [página de logotipos](/logos.html?lang=pt-br). Fique à vontade para usá-los em vídeos, tutoriais, artigos ou posts em fóruns sobre o layerling. Na mesma página há também banners de perfil, por exemplo para o MakerWorld, e selos “Made in layerling.com” para o canto das fotos dos seus modelos.
 
 Saiba mais: [Ajuda e feedback](chapter:offline-and-install#ajuda-e-feedback)

@@ -629,6 +629,6 @@ Mere: [Fejlrapportering](chapter:files-and-saving#fejlrapportering) og [Hjælp o
 
 ### Hvor kan jeg hente layerling-logoet?
 
-Billedmærket, ordmærket til lyse og mørke baggrunde og app-ikonet findes som SVG, gennemsigtig PNG og samlet i et ZIP-arkiv på [logosiden](/logos.html?lang=da). Du må gerne bruge dem i videoer, vejledninger, artikler eller forumindlæg om layerling.
+Billedmærket, ordmærket til lyse og mørke baggrunde og app-ikonet findes som SVG, gennemsigtig PNG og samlet i et ZIP-arkiv på [logosiden](/logos.html?lang=da). Du må gerne bruge dem i videoer, vejledninger, artikler eller forumindlæg om layerling. På samme side ligger også profilbannere, for eksempel til MakerWorld, og badges med »Made in layerling.com« til hjørnet af dine modelfotos.
 
 Mere: [Hjælp og feedback](chapter:offline-and-install#hj-lp-og-feedback)

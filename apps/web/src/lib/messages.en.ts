@@ -358,6 +358,7 @@ export const MESSAGES_EN = {
   "announcement.hide": "Hide",
   "dashboard.welcomeLink": "Quick guide",
   "dashboard.facebookGroup": "Facebook group",
+  "dashboard.logosLink": "Download logos, banners & badges",
   "whatsNew.excerpt": "This is only an excerpt. A release can contain more, smaller changes and bug fixes.",
   "whatsNew.releaseNotes": "All changes are in the release notes on GitHub.",
   "palette.open": "Search commands (Ctrl+K)",

@@ -629,6 +629,6 @@ layerling은 계정 없이 사용할 수 있는 AGPL-3.0 라이선스 기반의 
 
 ### layerling 로고는 어디에서 내려받나요?
 
-심볼 마크, 밝은 배경과 어두운 배경용 워드마크, 앱 아이콘은 [로고 페이지](/logos.html?lang=ko)에서 SVG, 투명 PNG, 하나의 ZIP 파일로 받을 수 있습니다. layerling을 다루는 영상, 튜토리얼, 글, 포럼 게시물에 자유롭게 사용하세요.
+심볼 마크, 밝은 배경과 어두운 배경용 워드마크, 앱 아이콘은 [로고 페이지](/logos.html?lang=ko)에서 SVG, 투명 PNG, 하나의 ZIP 파일로 받을 수 있습니다. layerling을 다루는 영상, 튜토리얼, 글, 포럼 게시물에 자유롭게 사용하세요. 같은 페이지에 MakerWorld 등에 쓸 수 있는 프로필 배너와 모델 사진 모서리에 넣는 “Made in layerling.com” 배지도 있습니다.
 
 자세히 보기: [도움말 및 피드백](chapter:offline-and-install#help-and-feedback)

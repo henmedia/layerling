@@ -629,6 +629,6 @@ layerling 是采用 AGPL-3.0 许可证的自由软件，无需账户。该许可
 
 ### 在哪里可以下载 layerling 的标志？
 
-图形标志、适用于浅色和深色背景的文字标志以及应用图标，都可以在[标志页面](/logos.html?lang=zh-cn)下载，提供 SVG、透明背景 PNG 和一个完整的 ZIP 压缩包。欢迎在介绍 layerling 的视频、教程、文章或论坛帖子中使用。
+图形标志、适用于浅色和深色背景的文字标志以及应用图标，都可以在[标志页面](/logos.html?lang=zh-cn)下载，提供 SVG、透明背景 PNG 和一个完整的 ZIP 压缩包。欢迎在介绍 layerling 的视频、教程、文章或论坛帖子中使用。同一页面还提供个人主页横幅（例如用于 MakerWorld），以及可放在模型照片角落的“Made in layerling.com”徽章。
 
 更多：[帮助与反馈](chapter:offline-and-install#help-and-feedback)

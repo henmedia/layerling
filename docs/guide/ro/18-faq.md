@@ -629,6 +629,6 @@ Mai mult: [Raportarea unei erori](chapter:files-and-saving#reporting-a-bug) și 
 
 ### De unde pot descărca logoul layerling?
 
-Simbolul, logoul cu nume pentru fundaluri deschise și închise și pictograma aplicației sunt disponibile ca SVG, PNG transparent și într-o singură arhivă ZIP pe [pagina cu logouri](/logos.html?lang=ro). Le poți folosi în videoclipuri, tutoriale, articole sau postări pe forumuri despre layerling.
+Simbolul, logoul cu nume pentru fundaluri deschise și închise și pictograma aplicației sunt disponibile ca SVG, PNG transparent și într-o singură arhivă ZIP pe [pagina cu logouri](/logos.html?lang=ro). Le poți folosi în videoclipuri, tutoriale, articole sau postări pe forumuri despre layerling. Pe aceeași pagină sunt și bannere de profil, de exemplu pentru MakerWorld, și insigne „Made in layerling.com” pentru colțul fotografiilor cu modele.
 
 Mai mult: [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)
