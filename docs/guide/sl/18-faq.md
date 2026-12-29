@@ -64,7 +64,7 @@ Več: [Okno nastavitev](chapter:view-and-workplane#okno-nastavitev)
 
 ### Kako dele znova uporabim v drugih načrtih?
 
-Del, ki ga želiš uporabljati v več načrtih, shrani v {{ui:myShapes.title}}: izberi ga, odpri knjižnico oblik in klikni {{ui:myShapes.saveSelection}}. Če naj izbrani deli postanejo samostojen načrt, uporabi {{ui:newFromSelection.command}} (ali [[Shift]]/[[Ctrl]]+klik na gumb plus); trenutni načrt lahko ostane nespremenjen, kopirane dele lahko odstraniš ali nov načrt takoj odpreš.
+Del, ki ga želiš v veliko načrtov, shrani med {{ui:myShapes.title}}: izberi ga, odpri knjižnico oblik in klikni {{ui:myShapes.saveSelection}}. Nato ga v kateri koli načrt vstaviš s klikom ali z vlečenjem. Če naj izbrani deli raje postanejo samostojen načrt, iz katerega začneš nekaj novega, uporabi {{ui:newFromSelection.command}} (ali [[Shift]]/[[Ctrl]]+klik na gumb plus); odprti načrt lahko ostane nespremenjen, kopirane dele lahko odstraniš iz njega ali nov načrt takoj odpreš.
 
 Več: [Oblike po meri](chapter:shapes#oblike-po-meri), [Nov načrt iz izbora](chapter:shapes#nov-nacrt-iz-izbora)
 

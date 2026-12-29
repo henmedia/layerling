@@ -64,7 +64,7 @@ Lagi: [Tetingkap tetapan](chapter:view-and-workplane#tetingkap-tetapan)
 
 ### Bagaimana saya guna semula bahagian dalam reka bentuk lain?
 
-Untuk bahagian yang ingin digunakan dalam banyak reka bentuk, simpan dalam {{ui:myShapes.title}}: pilihnya, buka pustaka bentuk dan klik {{ui:myShapes.saveSelection}}. Jika bahagian terpilih lebih sesuai menjadi reka bentuk sendiri, gunakan {{ui:newFromSelection.command}} (atau [[Shift]]/[[Ctrl]]+klik pada butang tambah); anda boleh mengekalkan reka bentuk semasa tanpa perubahan, membuang bahagian yang disalin atau membuka reka bentuk baharu serta-merta.
+Bahagian yang mahu dimasukkan ke dalam banyak reka bentuk disimpan dalam {{ui:myShapes.title}}: pilih bahagian itu, buka pustaka bentuk dan klik {{ui:myShapes.saveSelection}}. Selepas itu, masukkannya ke mana-mana reka bentuk dengan satu klik atau seretan. Jika bahagian yang dipilih patut menjadi reka bentuk tersendiri sebagai permulaan sesuatu yang baharu, gunakan {{ui:newFromSelection.command}} (atau [[Shift]]/[[Ctrl]]+klik pada butang tambah); anda boleh mengekalkan reka bentuk yang terbuka tanpa perubahan, membuang bahagian yang disalin daripadanya atau membuka reka bentuk baharu serta-merta.
 
 Lagi: [Bentuk tersuai](chapter:shapes#bentuk-tersuai), [Reka bentuk baharu daripada pilihan](chapter:shapes#reka-bentuk-baharu-daripada-pilihan)
 

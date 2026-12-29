@@ -64,7 +64,7 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 
 ### 다른 디자인에서 부품을 다시 쓰려면 어떻게 하나요?
 
-여러 디자인에서 반복해 쓸 부품은 {{ui:myShapes.title}}에 저장하세요. 부품을 선택하고 모양 라이브러리를 연 뒤 {{ui:myShapes.saveSelection}}을 클릭하면 됩니다. 선택한 부품을 별도의 디자인으로 만들려면 {{ui:newFromSelection.command}}(또는 플러스 버튼 [[Shift]]/[[Ctrl]]+클릭)을 사용하세요. 현재 디자인을 그대로 두거나 복사한 부품을 제거하거나 새 디자인을 바로 열 수 있습니다.
+여러 디자인에 넣을 부품은 {{ui:myShapes.title}}에 저장하세요. 부품을 선택하고 도형 라이브러리를 연 다음 {{ui:myShapes.saveSelection}}을(를) 클릭합니다. 이후에는 어느 디자인에서든 클릭하거나 끌어서 넣을 수 있습니다. 선택한 부품을 별도의 디자인으로 만들어 새 작업의 출발점으로 삼으려면 {{ui:newFromSelection.command}}(또는 플러스 버튼 [[Shift]]/[[Ctrl]]+클릭)을(를) 사용하세요. 열려 있는 디자인을 그대로 두거나 복사한 부품을 제거하거나 새 디자인을 바로 열 수 있습니다.
 
 자세히 보기: [사용자 지정 도형](chapter:shapes#custom-shapes), [선택 항목으로 새 디자인](chapter:shapes#new-design-from-selection)
 

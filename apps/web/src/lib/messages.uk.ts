@@ -74,7 +74,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.copyOfNumbered": "{name} (копія {number})",
   "notice.createdFromHistory": "Із цього стану створено «{name}». Проєкт чекає в огляді.",
   "notice.createdFromSelection": "Із вибраного створено «{name}». Проєкт чекає в огляді.",
-  "notice.createdFromSelectionOpened": "Створено проєкт «{name}» із вибраного.",
+  "notice.createdFromSelectionOpened": "Із вибраного створено «{name}».",
   "dashboard.projectOnGitHub": "Більше на GitHub",
   "dashboard.releaseNotes": "v{version}",
   "dashboard.releaseNotesTitle": "Примітки до випуску",

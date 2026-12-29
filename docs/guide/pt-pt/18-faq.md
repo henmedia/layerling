@@ -64,7 +64,7 @@ Mais informações: [A janela de definições](chapter:view-and-workplane#a-jane
 
 ### Como reutilizo peças noutros desenhos?
 
-Para uma peça que queira reutilizar em muitos projetos, guarde-a em {{ui:myShapes.title}}: selecione-a, abra a biblioteca de formas e clique em {{ui:myShapes.saveSelection}}. Se as peças selecionadas devem antes formar um projeto próprio, use {{ui:newFromSelection.command}} (ou [[Shift]]/[[Ctrl]]+clique no botão de mais); pode deixar o projeto atual inalterado, remover as peças copiadas ou abrir o novo projeto imediatamente.
+Uma peça que vai entrar em muitos projetos guarda-se em {{ui:myShapes.title}}: seleciona-a, abre a biblioteca de formas e clica em {{ui:myShapes.saveSelection}}. Depois podes inseri-la em qualquer projeto com um clique ou arrastando-a. Se as peças selecionadas devem antes passar a ser um projeto próprio, para começar algo novo a partir delas, usa {{ui:newFromSelection.command}} (ou [[Shift]]/[[Ctrl]]+clique no botão mais); podes deixar o projeto aberto inalterado, remover as peças copiadas dele ou abrir o novo projeto imediatamente.
 
 Mais informações: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo projeto a partir da seleção](chapter:shapes#novo-projeto-a-partir-da-selecao)
 

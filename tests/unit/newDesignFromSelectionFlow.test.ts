@@ -167,6 +167,27 @@ describe("NewDesignFromSelectionDialog ticks & body text (#3191)", () => {
     expect(document.activeElement).toBe(dialog2.querySelector('[data-testid="new-from-selection-input"]'));
   });
 
+  it("updates displayed count when removeCount differs from count as Remove is toggled (#3191)", () => {
+    mountNode(createElement(NewDesignFromSelectionDialog, {
+      initialName: "Channel selection",
+      count: 1,
+      removeCount: 2,
+      busy: false,
+      defaultOpen: false,
+      canOpen: true,
+      onConfirm: vi.fn(),
+      onCancel: vi.fn(),
+    }));
+    const dialog = document.body.querySelector<HTMLElement>('[data-testid="new-from-selection-dialog"]')!;
+    const removeTick = dialog.querySelector<HTMLInputElement>('[data-testid="new-from-selection-remove"]')!;
+
+    expect(dialog.textContent).toContain(tPlural(1, "newFromSelection.bodyOne", "newFromSelection.body"));
+    act(() => removeTick.click());
+    expect(dialog.textContent).toContain(tPlural(2, "newFromSelection.countOne", "newFromSelection.count"));
+    act(() => removeTick.click());
+    expect(dialog.textContent).toContain(tPlural(1, "newFromSelection.bodyOne", "newFromSelection.body"));
+  });
+
   it("hides Open when canOpen is false and disables Remove when removeDisabledReason is set", () => {
     const onConfirm = vi.fn();
     mountNode(createElement(NewDesignFromSelectionDialog, {
@@ -512,11 +533,11 @@ describe("LayerlingEditor new design from selection flow (#3191)", () => {
     });
   });
 
-  it("keeps an unselected U-channel lid when only its channel is copied and removed", async () => {
+  it("copies and removes an unlocked U-channel lid with its channel when Remove is on, keeps it linked, and updates dialog count; keeps Remove off unchanged and leaves a locked lid behind", async () => {
     const { canonicalizeShape } = await import("@/lib/workplaneShapes");
     const { newUChannelLid } = await import("@/lib/bentTubeLid");
-    const channel = canonicalizeShape({
-      id: "chan-1",
+    const makeChannel = (id: string) => canonicalizeShape({
+      id,
       kind: "bentTube",
       name: "Channel",
       x: 0,
@@ -533,16 +554,18 @@ describe("LayerlingEditor new design from selection flow (#3191)", () => {
       bentTubeWall: 2,
       bentTubeSegments: [{ length: 100, bendAngle: 0, bendRadius: 0, roll: 0 }],
     } as WorkplaneShape);
-    const lid = newUChannelLid(channel, 0.2);
 
-    const createdRequests: HistoryProjectRequest[] = [];
+    // 1. Unlocked lid + Remove on: dialog count follows tick (1 -> 2), both copied (lid still linked), both removed, 1 Undo restores both.
+    const channel = makeChannel("chan-1");
+    const lid = newUChannelLid(channel, 0.2);
+    const createdWithRemove: HistoryProjectRequest[] = [];
     const { host } = await renderEditor({
       initialShapes: [channel, lid],
       initialSelectedIds: ["chan-1"],
       onCreateProjectFromState: async (req: HistoryProjectRequest) => {
-        createdRequests.push(req);
-        req.onCreated?.({ id: "p-chan", name: "Channel only" });
-        return t("notice.createdFromSelection", { name: "Channel only" });
+        createdWithRemove.push(req);
+        req.onCreated?.({ id: "p-chan", name: "Channel and lid" });
+        return t("notice.createdFromSelection", { name: "Channel and lid" });
       },
     });
 
@@ -550,19 +573,122 @@ describe("LayerlingEditor new design from selection flow (#3191)", () => {
       host.querySelector<HTMLButtonElement>(".toolbar-title-new")!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
     });
     const dialog = document.body.querySelector<HTMLElement>('[data-testid="new-from-selection-dialog"]')!;
+    expect(dialog.textContent).toContain(tPlural(1, "newFromSelection.countOne", "newFromSelection.count"));
     await act(async () => {
       dialog.querySelector<HTMLInputElement>('[data-testid="new-from-selection-open"]')!.click();
       dialog.querySelector<HTMLInputElement>('[data-testid="new-from-selection-remove"]')!.click();
     });
+    expect(dialog.textContent).toContain(tPlural(2, "newFromSelection.countOne", "newFromSelection.count"));
     await act(async () => {
       dialog.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
       await Promise.resolve();
       await Promise.resolve();
     });
 
-    // Only the selected channel was copied and only the selected channel was removed; the unselected lid stays!
-    expect(createdRequests[0].shapes.map((s) => s.id)).toEqual(["chan-1"]);
-    expect(latestViewportProps.shapes?.map((s) => s.id)).toEqual([lid.id]);
+    expect(createdWithRemove[0].shapes.map((s) => s.id)).toEqual(["chan-1", lid.id]);
+    expect(createdWithRemove[0].shapes[1].bentTubeLid).toEqual({ of: "chan-1", play: 0.2 });
+    expect(latestViewportProps.shapes).toEqual([]);
+    expect(host.querySelector(".editor-status")?.textContent).toContain(tPlural(2, "newFromSelection.removedOne", "newFromSelection.removed"));
+
+    // Single Undo brings both channel and lid back.
+    await act(async () => {
+      host.querySelector<HTMLButtonElement>('[data-layerling-tool="undo"]')!.click();
+    });
+    expect(latestViewportProps.shapes?.map((s) => s.id)).toEqual(["chan-1", lid.id]);
+
+    // 2. Remove off: only the selected channel is copied, no lid pulled in, scene unchanged.
+    const createdCopyOnly: HistoryProjectRequest[] = [];
+    const { host: hostCopy } = await renderEditor({
+      initialShapes: [channel, lid],
+      initialSelectedIds: ["chan-1"],
+      onCreateProjectFromState: async (req: HistoryProjectRequest) => {
+        createdCopyOnly.push(req);
+        req.onCreated?.({ id: "p-copy", name: "Channel only" });
+        return t("notice.createdFromSelection", { name: "Channel only" });
+      },
+    });
+    await act(async () => {
+      hostCopy.querySelector<HTMLButtonElement>(".toolbar-title-new")!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+    });
+    const dialogCopy = document.body.querySelector<HTMLElement>('[data-testid="new-from-selection-dialog"]')!;
+    await act(async () => {
+      dialogCopy.querySelector<HTMLInputElement>('[data-testid="new-from-selection-open"]')!.click();
+    });
+    await act(async () => {
+      dialogCopy.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(createdCopyOnly[0].shapes.map((s) => s.id)).toEqual(["chan-1"]);
+    expect(latestViewportProps.shapes?.map((s) => s.id)).toEqual(["chan-1", lid.id]);
+
+    // 3. Locked lid + Remove on: dialog count stays 1, only channel copied and removed, locked lid stays.
+    const lockedLid = { ...lid, locked: true };
+    const createdLocked: HistoryProjectRequest[] = [];
+    const { host: hostLocked } = await renderEditor({
+      initialShapes: [channel, lockedLid],
+      initialSelectedIds: ["chan-1"],
+      onCreateProjectFromState: async (req: HistoryProjectRequest) => {
+        createdLocked.push(req);
+        req.onCreated?.({ id: "p-locked-lid", name: "Channel without locked lid" });
+        return t("notice.createdFromSelection", { name: "Channel without locked lid" });
+      },
+    });
+    await act(async () => {
+      hostLocked.querySelector<HTMLButtonElement>(".toolbar-title-new")!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+    });
+    const dialogLocked = document.body.querySelector<HTMLElement>('[data-testid="new-from-selection-dialog"]')!;
+    await act(async () => {
+      dialogLocked.querySelector<HTMLInputElement>('[data-testid="new-from-selection-open"]')!.click();
+      dialogLocked.querySelector<HTMLInputElement>('[data-testid="new-from-selection-remove"]')!.click();
+    });
+    expect(dialogLocked.textContent).toContain(tPlural(1, "newFromSelection.countOne", "newFromSelection.count"));
+    await act(async () => {
+      dialogLocked.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(createdLocked[0].shapes.map((s) => s.id)).toEqual(["chan-1"]);
+    expect(latestViewportProps.shapes?.map((s) => s.id)).toEqual([lockedLid.id]);
+    expect(hostLocked.querySelector(".editor-status")?.textContent).toContain(tPlural(1, "newFromSelection.removedOne", "newFromSelection.removed"));
+
+    // 4. Channel changes while saving -> both channel and its lid stay in the original design.
+    let finishRace!: () => void;
+    const { host: hostRace } = await renderEditor({
+      initialShapes: [channel, lid],
+      initialSelectedIds: ["chan-1"],
+      onCreateProjectFromState: (req: HistoryProjectRequest) => new Promise<string>((resolve) => {
+        finishRace = () => {
+          req.onCreated?.({ id: "p-chan-race", name: "Channel race" });
+          resolve(t("notice.createdFromSelection", { name: "Channel race" }));
+        };
+      }),
+    });
+    await act(async () => {
+      hostRace.querySelector<HTMLButtonElement>(".toolbar-title-new")!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: true }));
+    });
+    const dialogRace = document.body.querySelector<HTMLElement>('[data-testid="new-from-selection-dialog"]')!;
+    await act(async () => {
+      dialogRace.querySelector<HTMLInputElement>('[data-testid="new-from-selection-open"]')!.click();
+      dialogRace.querySelector<HTMLInputElement>('[data-testid="new-from-selection-remove"]')!.click();
+    });
+    await act(async () => {
+      dialogRace.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    await act(async () => {
+      latestViewportProps.onSelectShape?.(["chan-1"], "replace");
+    });
+    await act(async () => {
+      latestViewportProps.onSelectionColor?.("#00ff00");
+    });
+    await act(async () => {
+      finishRace();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(latestViewportProps.shapes?.map((s) => s.id)).toEqual(["chan-1", lid.id]);
+    expect(hostRace.querySelector(".editor-status")?.textContent).toContain(tPlural(2, "newFromSelection.keptChangedOne", "newFromSelection.keptChanged"));
   });
 
   it("disables Remove while a group is open for editing but still allows copying without removing", async () => {

@@ -64,7 +64,7 @@ Bővebben: [A beállítások ablaka](chapter:view-and-workplane#a-beallitasok-ab
 
 ### Hogyan használhatom újra az alkatrészeket más tervekben?
 
-Egy sok tervben használt alkatrészt őrizz meg a {{ui:myShapes.title}} könyvtárban: jelöld ki, nyisd meg az alakzatkönyvtárat és kattints a {{ui:myShapes.saveSelection}} gombra. Ha a kijelölt részekből inkább önálló tervet készítenél, használd a {{ui:newFromSelection.command}} parancsot (vagy [[Shift]]/[[Ctrl]]+kattintást a plusz gombon); a jelenlegi tervet hagyhatod változatlanul, eltávolíthatod belőle a másolt részeket, vagy azonnal megnyithatod az új tervet.
+Amit sok tervbe be szeretnél tenni, azt mentsd a {{ui:myShapes.title}} közé: jelöld ki, nyisd meg az alakzattárat, és kattints erre: {{ui:myShapes.saveSelection}}. Ezután bármelyik tervbe egy kattintással vagy húzással beteheted. Ha a kijelölt részekből inkább külön terv legyen, amelyből valami újat kezdesz, használd ezt: {{ui:newFromSelection.command}} (vagy [[Shift]]/[[Ctrl]]+kattintást a plusz gombon); a megnyitott tervet hagyhatod változatlanul, eltávolíthatod belőle a másolt részeket, vagy azonnal megnyithatod az új tervet.
 
 Bővebben: [Saját alakzatok](chapter:shapes#sajat-alakzatok), [Új terv a kijelölésből](chapter:shapes#uj-terv-a-kijeloelesbol)
 

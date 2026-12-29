@@ -74,7 +74,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.copyOfNumbered": "{name} (copie {number})",
   "notice.createdFromHistory": "„{name}” a fost creat din acea stare. Îl găsești în prezentare generală.",
   "notice.createdFromSelection": "„{name}” a fost creat din selecție. Te așteaptă în prezentarea generală.",
-  "notice.createdFromSelectionOpened": "Creat „{name}” din selecție.",
+  "notice.createdFromSelectionOpened": "„{name}” a fost creat din selecție.",
   "dashboard.projectOnGitHub": "Mai multe pe GitHub",
   "dashboard.releaseNotes": "v{version}",
   "dashboard.releaseNotesTitle": "Note de lansare",

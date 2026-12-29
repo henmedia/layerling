@@ -2255,14 +2255,14 @@ export const tools = [
   },
   {
     name: "layerling_new_design_from_selection",
-    description: "Create a new design holding only the selected bodies (or the given ids), keeping their spots on their build plates (only plates holding a selected body stay, compacted from plate 1), rotations, groups, bundles, colours, holes, edge treatments, texts, imported meshes/CAD (with only the assets they use), hidden/locked flags, object-list folders, workspace settings, snap grid and camera view. Starts a fresh history with no attachments, notes or reference points. By default the open design stays unchanged; set remove: true to remove the exact copied bodies from the open design in one undo step after the new design is saved (refused before creating if any target is locked or a group is open for editing; bodies changed while saving stay). Places the new design where new designs land (the server store or this browser). Returns id, name, shapes count, notice message and (when remove is true) removed, removedIds and keptChangedIds if any changed while saving.",
+    description: "Create a new design holding only the selected bodies (or the given ids), keeping their spots on their build plates (only plates holding a selected body stay, compacted from plate 1), rotations, groups, bundles, colours, holes, edge treatments, texts, imported meshes/CAD (with only the assets they use), hidden/locked flags, object-list folders, workspace settings, snap grid and camera view. Starts a fresh history with no attachments, notes or reference points. By default the open design stays unchanged and only the selected bodies are copied; set remove: true to copy and remove them (along with unlocked lids of selected U channels, staying linked in the new design; locked lids stay as with Delete) from the open design in one undo step after the new design is saved (refused before creating if any selected target is locked or a group is open for editing; bodies changed while saving stay, along with a kept channel's lid). Places the new design where new designs land (the server store or this browser). Returns id, name, shapes count, notice message and (when remove is true) removed, removedIds and keptChangedIds if any changed while saving.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
         ...editorTargetSchema.properties,
         ids: { type: "array", items: { type: "string" }, description: "The bodies to include; defaults to the current selection." },
         name: { type: "string", description: "Name of the new design (max 80 chars; a taken name becomes a copy name). Defaults to \"<design> selection\"." },
-        remove: { type: "boolean", description: "When true, remove the copied bodies from the open design in one undo step after the new design is saved (default false). Refused if any target is locked or a group is open for editing; bodies changed while saving are kept." },
+        remove: { type: "boolean", description: "When true, copy and remove the selected bodies — plus unlocked lids of selected U channels — from the open design in one undo step after the new design is saved (default false). Refused if any selected target is locked or a group is open for editing; bodies changed while saving (and a kept channel's lid) stay." },
       },
     },
   },

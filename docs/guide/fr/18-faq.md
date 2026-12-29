@@ -64,7 +64,7 @@ Pour en savoir plus : [La fenêtre des réglages](chapter:view-and-workplane#la-
 
 ### Comment réutiliser des pièces dans d'autres designs ?
 
-Pour une pièce réutilisée dans de nombreux projets, gardez-la dans {{ui:myShapes.title}} : sélectionnez-la, ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Si les pièces sélectionnées doivent devenir un projet indépendant, utilisez {{ui:newFromSelection.command}} (ou [[Maj]]/[[Ctrl]]+clic sur le bouton plus) ; vous pouvez laisser le projet courant inchangé, retirer les pièces copiées ou ouvrir immédiatement le nouveau projet.
+Une pièce à placer dans de nombreux designs se range dans {{ui:myShapes.title}} : sélectionnez-la, ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Vous l'insérez ensuite dans n'importe quel design d'un clic ou en la faisant glisser. Si les pièces sélectionnées doivent plutôt former un design à part, point de départ d'autre chose, utilisez {{ui:newFromSelection.command}} (ou [[Maj]]/[[Ctrl]]+clic sur le bouton plus) ; vous pouvez laisser le design ouvert inchangé, en retirer les pièces copiées ou ouvrir le nouveau design tout de suite.
 
 Pour en savoir plus : [Formes personnalisées](chapter:shapes#formes-personnalisees), [Nouveau design depuis la sélection](chapter:shapes#nouveau-design-depuis-la-selection)
 

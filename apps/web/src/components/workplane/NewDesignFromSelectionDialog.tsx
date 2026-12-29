@@ -20,6 +20,7 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
 export function NewDesignFromSelectionDialog({
   initialName,
   count,
+  removeCount = count,
   busy,
   defaultOpen = false,
   canOpen = true,
@@ -31,6 +32,8 @@ export function NewDesignFromSelectionDialog({
 }: {
   initialName: string;
   count: number;
+  /** Number of objects copied and removed when "Remove from this design" is ticked (includes unlocked U-channel lids). */
+  removeCount?: number;
   busy: boolean;
   /** Whether "Open the new design right away" starts ticked (true from the plus button, false otherwise). */
   defaultOpen?: boolean;
@@ -58,10 +61,11 @@ export function NewDesignFromSelectionDialog({
 
   const effectiveOpen = canOpen && openRightAway;
   const effectiveRemove = !removeDisabledReason && removeFromCurrent;
+  const displayedCount = effectiveRemove ? removeCount : count;
   const bodyKeys = newDesignFromSelectionBodyKeys(effectiveOpen, effectiveRemove);
   const bodyText = bodyKeys.kind === "default"
-    ? tPlural(count, bodyKeys.one, bodyKeys.many)
-    : `${tPlural(count, bodyKeys.one, bodyKeys.many)} ${t(bodyKeys.effect)}`;
+    ? tPlural(displayedCount, bodyKeys.one, bodyKeys.many)
+    : `${tPlural(displayedCount, bodyKeys.one, bodyKeys.many)} ${t(bodyKeys.effect)}`;
 
   useModalDialog(dialogRef, {
     onEscape: () => {

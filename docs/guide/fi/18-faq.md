@@ -64,7 +64,7 @@ Lisätietoja: [Asetusikkuna](chapter:view-and-workplane#asetusikkuna)
 
 ### Miten käytän osia uudelleen muissa malleissa?
 
-Osalle, jota käytät monissa malleissa, tallenna se kohtaan {{ui:myShapes.title}}: valitse se, avaa muotokirjasto ja napsauta {{ui:myShapes.saveSelection}}. Jos valituista osista halutaan oma mallinsa, käytä komentoa {{ui:newFromSelection.command}} (tai [[Shift]]/[[Ctrl]]+napsautusta pluspainikkeesta); nykyinen malli voi jäädä ennalleen, kopioidut osat voidaan poistaa tai uusi malli avata heti.
+Osa, jonka haluat moneen malliin, kannattaa tallentaa kohtaan {{ui:myShapes.title}}: valitse se, avaa muotokirjasto ja napsauta {{ui:myShapes.saveSelection}}. Sen jälkeen lisäät sen mihin tahansa malliin napsauttamalla tai vetämällä. Jos valituista osista pitää tulla oma mallinsa, josta aloitat jotain uutta, käytä toimintoa {{ui:newFromSelection.command}} (tai [[Shift]]/[[Ctrl]]+napsautusta pluspainikkeesta); voit jättää avoimen mallin ennalleen, poistaa kopioidut osat siitä tai avata uuden mallin heti.
 
 Lisätietoja: [Omat muodot](chapter:shapes#omat-muodot), [Uusi malli valinnasta](chapter:shapes#uusi-malli-valinnasta)
 

@@ -347,7 +347,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "dashboard.copyOfNumbered": "{name} (kopie {number})",
   "notice.createdFromHistory": "Z vybraného stavu vznikl projekt „{name}“. Najdete ho v přehledu.",
   "notice.createdFromSelection": "Vytvořen nový návrh „{name}“ z výběru. Čeká v přehledu.",
-  "notice.createdFromSelectionOpened": "Vytvořen návrh „{name}“ z výběru.",
+  "notice.createdFromSelectionOpened": "Vytvořen nový návrh „{name}“ z výběru.",
   "dashboard.projectOnGitHub": "Více na GitHubu",
   "dashboard.releaseNotes": "v{version}",
   "dashboard.releaseNotesTitle": "Poznámky k vydání",

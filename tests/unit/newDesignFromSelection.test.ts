@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withTheirLids } from "@/lib/bentTubeLid";
 import { plateCenterX, plateCenterZ } from "@/lib/buildPlates";
 import {
   buildDesignFromSelection,
@@ -344,9 +345,46 @@ describe("newDesignFromSelection", () => {
     expect(result!.shapes[1].z).toBeCloseTo(plateCenterZ(result!.workspace, 1) + 23, 6);
   });
 
-  it("planSelectionRemovalAfterCopy removes only exact copied bodies, keeps unselected partners, changed/locked bodies and newly added bodies (#3191)", () => {
+  it("keeps bentTubeLid.of linked when a U channel and its lid are taken together via withTheirLids (#3191)", () => {
+    const workspace = { ...DEFAULT_WORKPLANE_WORKSPACE };
     const channel = makeShape({ id: "u-chan", kind: "bentTube", bentTubeProfile: "uChannel" });
     const lid = makeShape({ id: "u-lid", kind: "bentTube", bentTubeProfile: "uChannel", bentTubeLid: { of: "u-chan", play: 0.2 } });
+    const lockedChannel = makeShape({ id: "u-chan-2", kind: "bentTube", bentTubeProfile: "uChannel" });
+    const lockedLid = makeShape({ id: "u-lid-2", kind: "bentTube", bentTubeProfile: "uChannel", locked: true, bentTubeLid: { of: "u-chan-2", play: 0.2 } });
+    const shapes = [channel, lid, lockedChannel, lockedLid];
+
+    // With Remove on: unlocked lid goes along with its channel and stays linked in the new design.
+    const taken = withTheirLids(shapes, new Set(["u-chan", "u-chan-2"]));
+    expect(taken.map((s) => s.id)).toEqual(["u-chan", "u-lid", "u-chan-2"]);
+    const built = buildDesignFromSelection({
+      shapes,
+      selectedIds: taken.map((s) => s.id),
+      assets: [],
+      workspace,
+      snapGrid: 1,
+    })!;
+    expect(built.shapes.map((s) => s.id)).toEqual(["u-chan", "u-lid", "u-chan-2"]);
+    expect(built.shapes[1].bentTubeLid).toEqual({ of: "u-chan", play: 0.2 });
+
+    // With Remove off: only the selected channel is copied; its lid is not pulled in.
+    const copyOnly = buildDesignFromSelection({
+      shapes,
+      selectedIds: ["u-chan"],
+      assets: [],
+      workspace,
+      snapGrid: 1,
+    })!;
+    expect(copyOnly.shapes.map((s) => s.id)).toEqual(["u-chan"]);
+  });
+
+  it("planSelectionRemovalAfterCopy removes copied channels with their lids, keeps lids of changed channels, and keeps changed/locked/new bodies (#3191)", () => {
+    const channel = makeShape({ id: "u-chan", kind: "bentTube", bentTubeProfile: "uChannel" });
+    const lid = makeShape({ id: "u-lid", kind: "bentTube", bentTubeProfile: "uChannel", bentTubeLid: { of: "u-chan", play: 0.2 } });
+    const changedChannel = makeShape({ id: "u-chan-2", kind: "bentTube", bentTubeProfile: "uChannel", x: 50 });
+    const lidOfChanged = makeShape({ id: "u-lid-2", kind: "bentTube", bentTubeProfile: "uChannel", bentTubeLid: { of: "u-chan-2", play: 0.2 } });
+    const channelWithLockedLid = makeShape({ id: "u-chan-3", kind: "bentTube", bentTubeProfile: "uChannel", x: 100 });
+    const newlyLockedLid = makeShape({ id: "u-lid-3", kind: "bentTube", bentTubeProfile: "uChannel", bentTubeLid: { of: "u-chan-3", play: 0.2 } });
+    const alreadyLockedLid = makeShape({ id: "u-lid-locked", kind: "bentTube", bentTubeProfile: "uChannel", locked: true, bentTubeLid: { of: "u-chan", play: 0.2 } });
     const box = makeShape({ id: "box-1", x: 10 });
     const grp = makeShape({ id: "grp-1", groupedShapes: [makeShape({ id: "c1" }), makeShape({ id: "c2" })] });
     const bnd = makeShape({ id: "bnd-1", groupOperation: "bundle", groupedShapes: [makeShape({ id: "b1" })] });
@@ -355,17 +393,40 @@ describe("newDesignFromSelection", () => {
     const fp = (shape: WorkplaneShape) => JSON.stringify(shape);
     const copied = new Map<string, string>([
       [channel.id, fp(channel)],
+      [lid.id, fp(lid)],
+      [changedChannel.id, fp(changedChannel)],
+      [lidOfChanged.id, fp(lidOfChanged)],
+      [channelWithLockedLid.id, fp(channelWithLockedLid)],
+      [newlyLockedLid.id, fp(newlyLockedLid)],
       [box.id, fp(box)],
       [grp.id, fp(grp)],
       [bnd.id, fp(bnd)],
       [gone.id, fp(gone)],
     ]);
 
-    // While saving: box moved, bnd was locked, gone was already deleted, newShape was added; lid was never selected.
+    // While saving:
+    // - changedChannel changed color (its lid lidOfChanged was untouched -> must stay with its channel!)
+    // - newlyLockedLid became locked (its channel channelWithLockedLid was untouched -> channel removed, locked lid stays)
+    // - box moved, bnd was locked, gone was already deleted, newShape was added, alreadyLockedLid was never copied.
     const movedBox = { ...box, x: 55 };
     const lockedBnd = { ...bnd, locked: true };
+    const recoloredChannel = { ...changedChannel, color: "#00ff00" };
+    const lockedLidNow = { ...newlyLockedLid, locked: true };
     const newShape = makeShape({ id: "added-later" });
-    const liveScene = [channel, lid, movedBox, grp, lockedBnd, newShape];
+    // Put lidOfChanged before recoloredChannel to prove order does not matter.
+    const liveScene = [
+      channel,
+      lid,
+      alreadyLockedLid,
+      lidOfChanged,
+      recoloredChannel,
+      channelWithLockedLid,
+      lockedLidNow,
+      movedBox,
+      grp,
+      lockedBnd,
+      newShape,
+    ];
 
     const plan = planSelectionRemovalAfterCopy(
       liveScene,
@@ -374,11 +435,18 @@ describe("newDesignFromSelection", () => {
       (shape) => Boolean(shape.locked || shape.shapeLocked),
     );
 
-    expect(plan.removedIds).toEqual(["u-chan", "grp-1"]);
-    expect(plan.keptChangedIds).toEqual(["box-1", "bnd-1"]);
+    expect(plan.removedIds).toEqual(["u-chan", "u-lid", "u-chan-3", "grp-1"]);
+    expect(plan.keptChangedIds).toEqual(["u-lid-2", "u-chan-2", "u-lid-3", "box-1", "bnd-1"]);
     expect(plan.alreadyGoneIds).toEqual(["gone-1"]);
-    // Unselected U-channel lid, moved box, newly locked bundle, and newly added shape all stay.
-    expect(plan.remaining.map((s) => s.id)).toEqual(["u-lid", "box-1", "bnd-1", "added-later"]);
+    expect(plan.remaining.map((s) => s.id)).toEqual([
+      "u-lid-locked",
+      "u-lid-2",
+      "u-chan-2",
+      "u-lid-3",
+      "box-1",
+      "bnd-1",
+      "added-later",
+    ]);
   });
 
   it("newDesignFromSelectionBodyKeys selects distinct truthful keys for every tick combination (#3191)", () => {

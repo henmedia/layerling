@@ -64,7 +64,7 @@ Meer: [Het instellingenvenster](chapter:view-and-workplane#het-instellingenvenst
 
 ### Hoe gebruik ik onderdelen opnieuw in andere ontwerpen?
 
-Voor een onderdeel dat je in veel ontwerpen wilt gebruiken, bewaar je het in {{ui:myShapes.title}}: selecteer het, open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Als de geselecteerde onderdelen juist een eigen ontwerp moeten worden, gebruik dan {{ui:newFromSelection.command}} (of [[Shift]]/[[Ctrl]]+klik op de plusknop); je kunt het huidige ontwerp ongewijzigd laten, de gekopieerde delen verwijderen of het nieuwe ontwerp meteen openen.
+Een onderdeel dat in veel ontwerpen moet komen, bewaar je bij {{ui:myShapes.title}}: selecteer het, open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Daarna zet je het in elk ontwerp met een klik of door te slepen. Moeten de geselecteerde onderdelen liever een eigen ontwerp worden om iets nieuws mee te beginnen, gebruik dan {{ui:newFromSelection.command}} (of [[Shift]]/[[Ctrl]]+klik op de plusknop); je kunt het open ontwerp ongewijzigd laten, de gekopieerde onderdelen eruit verwijderen of het nieuwe ontwerp meteen openen.
 
 Meer: [Eigen vormen](chapter:shapes#eigen-vormen), [Nieuw ontwerp uit selectie](chapter:shapes#nieuw-ontwerp-uit-selectie)
 

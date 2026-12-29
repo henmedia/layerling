@@ -80,7 +80,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "dashboard.copyOfNumbered": "{name} (kopie {number})",
   "notice.createdFromHistory": "“{name}” is gemaakt vanuit die toestand. Het staat klaar in het overzicht.",
   "notice.createdFromSelection": "\"{name}\" aangemaakt uit de selectie. Het staat klaar in het overzicht.",
-  "notice.createdFromSelectionOpened": "\"{name}\" gemaakt uit de selectie.",
+  "notice.createdFromSelectionOpened": "\"{name}\" aangemaakt uit de selectie.",
   "dashboard.projectOnGitHub": "Meer op GitHub",
   "dashboard.releaseNotes": "v{version}",
   "dashboard.releaseNotesTitle": "Release notes",

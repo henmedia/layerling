@@ -188,7 +188,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_simplify_mesh` | 가져온 메시의 삼각형 개수를 백분율 또는 지정한 삼각형 수로 줄입니다 |
 | `layerling_make_exact` | 가져온 메시를 정밀 CAD 바디로 변환합니다. 평면, 원기둥, 원뿔, 구 및 토러스가 실제 CAD 면으로 변환되어 모서리 둥글리기가 깔끔하게 적용되고 STEP 파일에도 그대로 저장됩니다 |
 | `layerling_save_custom_shape` | 다른 디자인에서도 불러와 사용할 수 있도록 바디를 서버 또는 브라우저에 사용자 정의 도형으로 저장합니다 |
-| `layerling_new_design_from_selection` | 선택한 본체(또는 `ids`)만으로 현재 시점을 유지한 새 디자인을 만듭니다. 선택 사항인 `remove: true`를 지정하면 저장 후 복사된 본체를 한 번의 실행 취소 단계로 열린 디자인에서 제거합니다 |
+| `layerling_new_design_from_selection` | 선택한 바디(또는 `ids`)만으로 현재 시점을 유지한 새 디자인을 만듭니다. 선택 사항인 `remove: true`를 지정하면 저장 후 복사된 바디를 한 번의 실행 취소 단계로 열려 있는 디자인에서 제거합니다 |
 | `layerling_list_custom_shapes` | 서버와 브라우저에 저장된 사용자 정의 도형 목록을 조회합니다 |
 | `layerling_insert_custom_shape` | 열려 있는 디자인에 사용자 정의 도형을 삽입합니다. 원하는 경우 x/z 좌표를 지정할 수 있습니다 |
 | `layerling_delete_custom_shape` | 사용자 정의 도형을 삭제합니다. 이미 디자인에 삽입된 바디는 유지됩니다 |

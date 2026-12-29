@@ -64,7 +64,7 @@ Ayrıntılar: [Ayarlar penceresi](chapter:view-and-workplane#ayarlar-penceresi)
 
 ### Parçaları başka tasarımlarda yeniden nasıl kullanırım?
 
-Birçok tasarımda kullanacağınız bir parçayı {{ui:myShapes.title}} içinde saklayın: parçayı seçin, şekil kitaplığını açın ve {{ui:myShapes.saveSelection}} düğmesine tıklayın. Seçili parçaların ayrı bir tasarım olmasını istiyorsanız {{ui:newFromSelection.command}} komutunu (veya artı düğmesinde [[Shift]]/[[Ctrl]]+tık) kullanın; geçerli tasarımı değiştirmeden bırakabilir, kopyalanan parçaları kaldırabilir veya yeni tasarımı hemen açabilirsiniz.
+Birçok tasarıma koymak istediğiniz parçayı {{ui:myShapes.title}} bölümünde saklayın: parçayı seçin, şekil kitaplığını açın ve {{ui:myShapes.saveSelection}} düğmesine tıklayın. Sonra onu herhangi bir tasarıma tek tıklamayla veya sürükleyerek eklersiniz. Seçilen parçalar yeni bir işe başlamak için ayrı bir tasarım olacaksa {{ui:newFromSelection.command}} komutunu (veya artı düğmesinde [[Shift]]/[[Ctrl]]+tık) kullanın; açık tasarımı değiştirmeden bırakabilir, kopyalanan parçaları kaldırabilir veya yeni tasarımı hemen açabilirsiniz.
 
 Ayrıntılar: [Özel şekiller](chapter:shapes#oezel-sekiller), [Seçimden yeni tasarım](chapter:shapes#secimden-yeni-tasar-m)
 

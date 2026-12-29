@@ -64,7 +64,7 @@ Mehr dazu: [Das Einstellungsfenster](chapter:view-and-workplane#das-einstellungs
 
 ### Wie verwende ich Teile in anderen Entwürfen wieder?
 
-Für ein Teil, das in viele Entwürfe soll, leg es in {{ui:myShapes.title}}: auswählen, Formenbibliothek öffnen und {{ui:myShapes.saveSelection}} klicken. In jedem Entwurf genügt ein Klick oder Ziehen. Sollen die ausgewählten Teile stattdessen ein eigener Entwurf werden, nutze {{ui:newFromSelection.command}} (oder [[Umschalt]]-/[[Strg]]+Klick auf das Plus-Symbol); der bisherige Entwurf kann dabei unverändert bleiben, die kopierten Teile können entfernt werden und der neue Entwurf lässt sich sofort öffnen.
+Ein Teil, das in viele Entwürfe soll, gehört in die {{ui:myShapes.title}}: markieren, die Formenliste öffnen und auf {{ui:myShapes.saveSelection}} klicken. In jedem Entwurf setzt du es dann mit einem Klick oder durch Ziehen ein. Sollen die ausgewählten Teile lieber ein eigener Entwurf werden, um darauf Neues aufzubauen, nimm {{ui:newFromSelection.command}} (oder [[Umschalt]]/[[Strg]]+Klick auf den Plus-Knopf); der offene Entwurf kann unverändert bleiben, die kopierten Teile lassen sich entfernen und der neue Entwurf sofort öffnen.
 
 Mehr dazu: [Eigene Formen](chapter:shapes#eigene-formen), [Neuer Entwurf aus der Auswahl](chapter:shapes#neuer-entwurf-aus-der-auswahl)
 

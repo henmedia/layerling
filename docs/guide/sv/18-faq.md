@@ -64,7 +64,7 @@ Mer: [Inställningsfönstret](chapter:view-and-workplane#instaellningsfoenstret)
 
 ### Hur återanvänder jag delar i andra designer?
 
-För en del du vill använda i många designer, spara den i {{ui:myShapes.title}}: markera den, öppna formbiblioteket och klicka på {{ui:myShapes.saveSelection}}. Om de markerade delarna i stället ska bli en egen design använder du {{ui:newFromSelection.command}} (eller [[Skift]]/[[Ctrl]]+klick på plusknappen); du kan lämna den aktuella designen oförändrad, ta bort de kopierade delarna eller öppna den nya designen direkt.
+En del som ska in i många designer sparar du under {{ui:myShapes.title}}: markera den, öppna formbiblioteket och klicka på {{ui:myShapes.saveSelection}}. Sedan sätter du in den i vilken design som helst med ett klick eller genom att dra. Ska de markerade delarna hellre bli en egen design att bygga vidare på, använd {{ui:newFromSelection.command}} (eller [[Skift]]/[[Ctrl]]+klick på plusknappen); du kan lämna den öppna designen oförändrad, ta bort de kopierade delarna från den eller öppna den nya designen direkt.
 
 Mer: [Egna former](chapter:shapes#egna-former), [Ny design från markering](chapter:shapes#ny-design-fran-markering)
 

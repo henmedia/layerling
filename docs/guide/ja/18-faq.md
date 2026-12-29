@@ -64,7 +64,7 @@ layerling には、ファイル App に表示されるものだけが見えま�
 
 ### 部品を別のデザインで再利用するには？
 
-多くのデザインで繰り返し使うパーツは {{ui:myShapes.title}} に保存します。パーツを選択してシェイプライブラリを開き、{{ui:myShapes.saveSelection}} をクリックします。選択したパーツを独立したデザインにしたい場合は {{ui:newFromSelection.command}}（またはプラスボタンの [[Shift]]/[[Ctrl]]+クリック）を使い、元のデザインをそのまま残すか、コピーしたパーツを削除するか、新しいデザインをすぐ開くかを選べます。
+いろいろなデザインで使う部品は{{ui:myShapes.title}}に保存します。部品を選択して形状ライブラリを開き、{{ui:myShapes.saveSelection}}をクリックします。以後はどのデザインでも、クリックかドラッグで配置できます。選択した部品を独立したデザインにして、そこから新しいものを作りたい場合は{{ui:newFromSelection.command}}（またはプラスボタンの [[Shift]]/[[Ctrl]]+クリック）を使います。開いているデザインをそのまま残すか、コピーした部品を削除するか、新しいデザインをすぐに開くかを選べます。
 
 くわしくは：[カスタムシェイプ](chapter:shapes#custom-shapes), [選択から新しいデザイン](chapter:shapes#new-design-from-selection)
 

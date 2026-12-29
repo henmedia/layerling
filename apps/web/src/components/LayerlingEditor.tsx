@@ -11505,9 +11505,12 @@ export function LayerlingEditor({
         return refuse(message);
       }
     }
+    // With Remove on, unlocked U-channel lids go along with their channels (like Cut/Delete),
+    // so both are copied (linked) into the new design and removed together; locked lids stay.
+    const taken = remove ? withTheirLids(shapesRef.current, wanted) : picked;
     const payload = buildDesignFromSelection({
       shapes: shapesRef.current,
-      selectedIds: ids,
+      selectedIds: taken.map((shape) => shape.id),
       assets: projectAssetsRef.current,
       workspace: workspaceSettingsRef.current,
       snapGrid,
@@ -11516,7 +11519,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const capturedView = (typeof window !== "undefined" ? window.layerlingCurrentDesignView?.() : null) ?? readDesignView(sourceProjectId);
     const copiedFingerprints = remove
-      ? new Map(picked.map((shape) => [shape.id, projectShapesFingerprint([shape])]))
+      ? new Map(taken.map((shape) => [shape.id, projectShapesFingerprint([shape])]))
       : null;
     const shouldOpen = Boolean(options?.open && parentCallbacksRef.current.onOpenCreatedDesign && !embedHost && !isFramed());
     newFromSelectionBusyRef.current = true;
@@ -35843,6 +35846,7 @@ export function LayerlingEditor({
             t("newFromSelection.fallbackName"),
           )}
           count={selectedShapes.length}
+          removeCount={withTheirLids(shapes, new Set(selectedIds)).length}
           busy={newFromSelectionBusy}
           defaultOpen={newFromSelectionDefaultOpen}
           canOpen={Boolean(onOpenCreatedDesign && !embedHost && !isFramed())}

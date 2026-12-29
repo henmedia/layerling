@@ -208,8 +208,9 @@ export type SelectionRemovalPlan = {
 /**
  * Decides what to remove from the current design after a new design has been saved from a
  * selection (#3191). Reads the live scene as it stands now rather than writing back an old
- * snapshot: removes only the exact top-level shapes that were copied (never unselected partners
- * such as U-channel lids), keeps every body that was changed or locked while saving ran, and
+ * snapshot: removes only the copied top-level shapes (including any unlocked U-channel lids
+ * taken along by `withTheirLids`), keeps every copied body that was changed or locked while
+ * saving, keeps a U-channel's lid alongside its channel whenever that channel is kept, and
  * leaves newly added bodies untouched.
  */
 export function planSelectionRemovalAfterCopy(
@@ -218,19 +219,35 @@ export function planSelectionRemovalAfterCopy(
   fingerprintOf: (shape: WorkplaneShape) => string,
   isLocked: (shape: WorkplaneShape) => boolean,
 ): SelectionRemovalPlan {
-  const remaining: WorkplaneShape[] = [];
-  const removedIds: string[] = [];
-  const keptChangedIds: string[] = [];
+  const keptIds = new Set<string>();
   const seenCopied = new Set<string>();
 
   for (const shape of currentShapes) {
     const expected = copiedFingerprints.get(shape.id);
-    if (expected === undefined) {
+    if (expected === undefined) continue;
+    seenCopied.add(shape.id);
+    if (isLocked(shape) || fingerprintOf(shape) !== expected) {
+      keptIds.add(shape.id);
+    }
+  }
+
+  // If a U channel changed or was locked while saving and is therefore kept, its lid stays with it.
+  for (const shape of currentShapes) {
+    if (seenCopied.has(shape.id) && shape.bentTubeLid?.of && keptIds.has(shape.bentTubeLid.of)) {
+      keptIds.add(shape.id);
+    }
+  }
+
+  const remaining: WorkplaneShape[] = [];
+  const removedIds: string[] = [];
+  const keptChangedIds: string[] = [];
+
+  for (const shape of currentShapes) {
+    if (!copiedFingerprints.has(shape.id)) {
       remaining.push(shape);
       continue;
     }
-    seenCopied.add(shape.id);
-    if (isLocked(shape) || fingerprintOf(shape) !== expected) {
+    if (keptIds.has(shape.id)) {
       remaining.push(shape);
       keptChangedIds.push(shape.id);
       continue;

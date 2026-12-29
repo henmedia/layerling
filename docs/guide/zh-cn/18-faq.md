@@ -64,7 +64,7 @@ layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件
 
 ### 怎样在其他设计中重复使用零件？
 
-如果某个零件要在多个设计中反复使用，请保存到{{ui:myShapes.title}}：选中它，打开形状库并点击{{ui:myShapes.saveSelection}}。如果想把所选零件变成一个独立设计，请使用{{ui:newFromSelection.command}}（或在加号按钮上按 [[Shift]]/[[Ctrl]]+点击），可保持当前设计不变、移除已复制的零件或立即打开新设计。
+需要放进很多设计里的零件，请保存到{{ui:myShapes.title}}：选中它，打开形状库，点击{{ui:myShapes.saveSelection}}。之后在任何设计中点击或拖动即可放入。如果想让所选零件成为一个独立的设计，以它为起点做新的东西，请使用{{ui:newFromSelection.command}}（或在加号按钮上按 [[Shift]]/[[Ctrl]]+点击）；你可以让当前打开的设计保持不变、从中移除已复制的零件，或立即打开新设计。
 
 更多：[自定义形状](chapter:shapes#custom-shapes), [从所选内容新建设计](chapter:shapes#new-design-from-selection)
 

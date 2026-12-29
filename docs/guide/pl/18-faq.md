@@ -64,7 +64,7 @@ Więcej: [Okno ustawień](chapter:view-and-workplane#okno-ustawien)
 
 ### Jak użyć części ponownie w innych projektach?
 
-Część potrzebną w wielu projektach zapisz w {{ui:myShapes.title}}: zaznacz ją, otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Jeśli zaznaczone części mają stać się osobnym projektem, użyj {{ui:newFromSelection.command}} (albo [[Shift]]/[[Ctrl]]+kliknięcia przycisku plus); możesz zostawić bieżący projekt bez zmian, usunąć z niego skopiowane części lub od razu otworzyć nowy projekt.
+Część, która ma trafiać do wielu projektów, zapisz w sekcji {{ui:myShapes.title}}: zaznacz ją, otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Potem wstawisz ją do dowolnego projektu kliknięciem lub przeciągnięciem. Jeśli zaznaczone części mają raczej stać się osobnym projektem, od którego zaczniesz coś nowego, użyj {{ui:newFromSelection.command}} (albo [[Shift]]/[[Ctrl]]+kliknięcia przycisku plusa); możesz zostawić otwarty projekt bez zmian, usunąć z niego skopiowane części lub od razu otworzyć nowy projekt.
 
 Więcej: [Własne kształty](chapter:shapes#wlasne-ksztalty), [Nowy projekt z zaznaczenia](chapter:shapes#nowy-projekt-z-zaznaczenia)
 
