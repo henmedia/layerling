@@ -63,5 +63,20 @@
         "section": "focusMode"
       }
     ]
+  },
+  {
+    "title": {
+      "en": "Sketch: Esc ends the line, the tool stays",
+      "de": "Skizze: Esc beendet die Linie, das Werkzeug bleibt",
+      "da": "Skitse: Esc afslutter linjen, værktøjet bliver"
+    },
+    "body": {
+      "en": "Drawing several separate lines, such as construction lines? Esc now ends only the line you are drawing, and you can start the next one right away. Press Esc a second time to go back to Select.\n\nThis works with Line, Bezier Curve and Smooth Curve.",
+      "de": "Du zeichnest mehrere einzelne Linien, zum Beispiel Hilfslinien? Esc beendet jetzt nur die angefangene Linie, und du kannst gleich die nächste beginnen. Ein zweites Esc bringt dich zurück zu „Auswählen“.\n\nDas gilt für die Linie, die Bézier-Kurve und die weiche Kurve.",
+      "da": "Tegner du flere enkelte linjer, for eksempel konstruktionslinjer? Esc afslutter nu kun den linje, du er i gang med, og du kan straks begynde på den næste. Tryk på Esc en gang til for at gå tilbage til Vælg.\n\nDet gælder for linje, Bézier-kurve og glat kurve."
+    },
+    "guide": {
+      "section": "sketchDrawing"
+    }
   }
 ]
