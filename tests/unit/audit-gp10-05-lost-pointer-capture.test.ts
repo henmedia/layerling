@@ -125,7 +125,7 @@ describe("lostpointercapture cleanup (audit gp10-05)", () => {
     const pocketsIdx = source.indexOf('data-testid="tool-insert-pockets"');
     expect(sheetIdx).toBeGreaterThan(-1);
     expect(pocketsIdx).toBeGreaterThan(-1);
-    expect(source.slice(sheetIdx, sheetIdx + 240)).toContain("onLostPointerCapture={dropCorner}");
-    expect(source.slice(pocketsIdx, pocketsIdx + 320)).toContain("onLostPointerCapture={() => setGripDrag(null)}");
+    expect(source.slice(sheetIdx, source.indexOf("<rect", sheetIdx))).toMatch(/onLostPointerCapture=\{[^\n]*\bdropCorner\(\)/);
+    expect(source.slice(pocketsIdx, source.indexOf("<rect", pocketsIdx))).toMatch(/onLostPointerCapture=\{[^\n]*\bsetGripDrag\(null\)/);
   });
 });

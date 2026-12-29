@@ -5278,6 +5278,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Vis bildet stort",
   "toolInsert.shrink": "Vis bildet lite igjen",
   "toolInsert.shownLarge": "Bildet vises stort.",
+  "toolInsert.zoomWhole": "Vis hele bildet",
+  "toolInsert.zoomHint": "Musehjulet eller to fingre zoomer inn i bildet; dra det med høyre museknapp eller to fingre for å flytte det.",
   "toolInsert.sheetFound": "Rammen viser arket. Hvis et hjørne sitter feil, drar du det til hjørnet av arket.",
   "toolInsert.sheetMissing": "Fant ikke noe ark. Dra de fire hjørnene til hjørnene av arket.",
   "toolInsert.sheetBad": "Disse fire hjørnene danner ikke et ark. Dra dem til hjørnene av arket.",

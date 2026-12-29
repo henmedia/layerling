@@ -5744,6 +5744,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.enlarge": "Показать картинку крупно",
   "toolInsert.shrink": "Снова показать картинку мелко",
   "toolInsert.shownLarge": "Картинка показана крупно.",
+  "toolInsert.zoomWhole": "Показать картинку целиком",
+  "toolInsert.zoomHint": "Колесо мыши или два пальца приближают картинку; чтобы сдвинуть её, тяните правой кнопкой мыши или двумя пальцами.",
   "toolInsert.sheetFound": "Рамка отмечает лист. Если какой-то угол стоит не на месте, перетащите его на угол листа.",
   "toolInsert.sheetMissing": "Лист не найден. Перетащите четыре угла на углы листа.",
   "toolInsert.sheetBad": "Эти четыре угла не образуют лист. Перетащите их на углы листа.",

@@ -5281,6 +5281,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Afficher l'image en grand",
   "toolInsert.shrink": "Afficher l'image en petit",
   "toolInsert.shownLarge": "L'image est affichée en grand.",
+  "toolInsert.zoomWhole": "Afficher toute l'image",
+  "toolInsert.zoomHint": "La molette ou deux doigts agrandissent l'image ; faites-la glisser avec le bouton droit de la souris ou deux doigts pour la déplacer.",
   "toolInsert.sheetFound": "Le cadre indique la feuille. Si un coin est mal placé, faites-le glisser sur le coin de la feuille.",
   "toolInsert.sheetMissing": "Aucune feuille n'a été trouvée. Faites glisser les quatre coins sur les coins de la feuille.",
   "toolInsert.sheetBad": "Ces quatre coins ne forment pas une feuille. Faites-les glisser sur les coins de la feuille.",

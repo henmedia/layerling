@@ -5294,6 +5294,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "toolInsert.enlarge": "Bild groß zeigen",
   "toolInsert.shrink": "Bild wieder klein zeigen",
   "toolInsert.shownLarge": "Das Bild ist groß geöffnet.",
+  "toolInsert.zoomWhole": "Ganzes Bild zeigen",
+  "toolInsert.zoomHint": "Mit dem Mausrad oder zwei Fingern vergrößerst du das Bild. Ziehe es mit der rechten Maustaste oder zwei Fingern, um es zu verschieben.",
   "toolInsert.sheetFound": "Der Rahmen zeigt das Blatt. Sitzt eine Ecke nicht, ziehe sie auf die Ecke des Blatts.",
   "toolInsert.sheetMissing": "Es wurde kein Blatt gefunden. Ziehe die vier Ecken auf die Ecken des Blatts.",
   "toolInsert.sheetBad": "Diese vier Ecken ergeben kein Blatt. Ziehe sie auf die Ecken des Blatts.",

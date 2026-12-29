@@ -5278,6 +5278,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Näytä kuva suurena",
   "toolInsert.shrink": "Näytä kuva taas pienenä",
   "toolInsert.shownLarge": "Kuva näytetään suurena.",
+  "toolInsert.zoomWhole": "Näytä koko kuva",
+  "toolInsert.zoomHint": "Hiiren rulla tai kaksi sormea lähentää kuvaa; siirrä kuvaa vetämällä hiiren oikealla painikkeella tai kahdella sormella.",
   "toolInsert.sheetFound": "Kehys näyttää arkin. Jos kulma on väärässä kohdassa, vedä se arkin kulmaan.",
   "toolInsert.sheetMissing": "Arkkia ei löytynyt. Vedä neljä kulmaa arkin kulmiin.",
   "toolInsert.sheetBad": "Nämä neljä kulmaa eivät muodosta arkkia. Vedä ne arkin kulmiin.",

@@ -5295,6 +5295,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "toolInsert.enlarge": "Afbeelding groot tonen",
   "toolInsert.shrink": "Afbeelding weer klein tonen",
   "toolInsert.shownLarge": "De afbeelding wordt groot getoond.",
+  "toolInsert.zoomWhole": "Hele afbeelding tonen",
+  "toolInsert.zoomHint": "Met het muiswiel of twee vingers zoom je in op de afbeelding; sleep haar met de rechtermuisknop of twee vingers om haar te verschuiven.",
   "toolInsert.sheetFound": "Het kader geeft het vel aan. Zit een hoek niet goed, sleep hem dan naar de hoek van het vel.",
   "toolInsert.sheetMissing": "Er is geen vel gevonden. Sleep de vier hoeken naar de hoeken van het vel.",
   "toolInsert.sheetBad": "Deze vier hoeken vormen geen vel. Sleep ze naar de hoeken van het vel.",

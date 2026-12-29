@@ -5246,6 +5246,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "放大顯示圖片",
   "toolInsert.shrink": "恢復小圖顯示",
   "toolInsert.shownLarge": "圖片正在放大顯示。",
+  "toolInsert.zoomWhole": "顯示整張圖片",
+  "toolInsert.zoomHint": "用滑鼠滾輪或兩根手指可放大圖片；用滑鼠右鍵或兩根手指拖曳可移動圖片。",
   "toolInsert.sheetFound": "邊框標出了紙張。如果某個角沒對準，把它拖曳到紙張的角上。",
   "toolInsert.sheetMissing": "沒有找到紙張。把四個角拖曳到紙張的四個角上。",
   "toolInsert.sheetBad": "這四個角構不成一張紙。把它們拖曳到紙張的四個角上。",

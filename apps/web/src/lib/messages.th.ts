@@ -5278,6 +5278,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "แสดงภาพขนาดใหญ่",
   "toolInsert.shrink": "แสดงภาพขนาดเล็กอีกครั้ง",
   "toolInsert.shownLarge": "กำลังแสดงภาพขนาดใหญ่",
+  "toolInsert.zoomWhole": "แสดงภาพทั้งหมด",
+  "toolInsert.zoomHint": "ใช้ล้อเมาส์หรือสองนิ้วเพื่อซูมภาพ ลากด้วยปุ่มขวาของเมาส์หรือสองนิ้วเพื่อเลื่อนภาพ",
   "toolInsert.sheetFound": "กรอบแสดงตำแหน่งของกระดาษ ถ้ามุมไหนไม่ตรง ให้ลากไปวางที่มุมของกระดาษ",
   "toolInsert.sheetMissing": "ไม่พบกระดาษ ลากมุมทั้งสี่ไปวางที่มุมของกระดาษ",
   "toolInsert.sheetBad": "มุมทั้งสี่นี้ไม่เป็นรูปกระดาษ ลากไปวางที่มุมของกระดาษ",

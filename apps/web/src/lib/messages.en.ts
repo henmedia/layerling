@@ -5295,6 +5295,8 @@ export const MESSAGES_EN = {
   "toolInsert.enlarge": "Show the picture large",
   "toolInsert.shrink": "Show the picture small again",
   "toolInsert.shownLarge": "The picture is shown large.",
+  "toolInsert.zoomWhole": "Show the whole picture",
+  "toolInsert.zoomHint": "The mouse wheel or two fingers zoom in the picture; drag it with the right mouse button or two fingers to move it.",
   "toolInsert.sheetFound": "The frame marks the sheet. If a corner is off, drag it onto the sheet's corner.",
   "toolInsert.sheetMissing": "No sheet was found. Drag the four corners onto the corners of the sheet.",
   "toolInsert.sheetBad": "These four corners do not make a sheet. Drag them onto the corners of the sheet.",

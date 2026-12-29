@@ -5284,6 +5284,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Kép nagyban",
   "toolInsert.shrink": "Kép ismét kicsiben",
   "toolInsert.shownLarge": "A kép nagyban látszik.",
+  "toolInsert.zoomWhole": "Teljes kép",
+  "toolInsert.zoomHint": "Az egérgörgő vagy két ujj nagyítja a képet; húzd a jobb egérgombbal vagy két ujjal az eltolásához.",
   "toolInsert.sheetFound": "A keret a papírlapot jelöli. Ha egy sarok nincs a helyén, húzd a papírlap sarkára.",
   "toolInsert.sheetMissing": "Nem található papírlap. Húzd a négy sarkot a papírlap sarkaira.",
   "toolInsert.sheetBad": "Ez a négy sarok nem ad ki papírlapot. Húzd őket a papírlap sarkaira.",

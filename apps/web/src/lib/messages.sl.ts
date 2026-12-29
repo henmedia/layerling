@@ -9145,6 +9145,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.enlarge": "Pokaži sliko veliko",
   "toolInsert.shrink": "Pokaži sliko spet majhno",
   "toolInsert.shownLarge": "Slika je prikazana velika.",
+  "toolInsert.zoomWhole": "Pokaži celotno sliko",
+  "toolInsert.zoomHint": "S kolescem miške ali dvema prstoma sliko povečaš; povleci jo z desno tipko miške ali dvema prstoma, da jo premakneš.",
   "toolInsert.sheetFound": "Okvir označuje list. Če kateri vogal ni na mestu, ga povleci na vogal lista.",
   "toolInsert.sheetMissing": "Lista ni bilo mogoče najti. Povleci štiri vogale na vogale lista.",
   "toolInsert.sheetBad": "Ti štirje vogali ne tvorijo lista. Povleci jih na vogale lista.",

@@ -5278,6 +5278,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Tunjukkan gambar besar",
   "toolInsert.shrink": "Tunjukkan gambar kecil semula",
   "toolInsert.shownLarge": "Gambar ditunjukkan besar.",
+  "toolInsert.zoomWhole": "Tunjukkan seluruh gambar",
+  "toolInsert.zoomHint": "Roda tetikus atau dua jari mengezum masuk gambar; seret dengan butang kanan tetikus atau dua jari untuk mengalihkannya.",
   "toolInsert.sheetFound": "Bingkai menandakan kertas. Jika satu bucu tidak tepat, seret bucu itu ke bucu kertas.",
   "toolInsert.sheetMissing": "Tiada kertas ditemui. Seret keempat-empat bucu ke bucu kertas.",
   "toolInsert.sheetBad": "Empat bucu ini tidak membentuk sehelai kertas. Seret bucu-bucu itu ke bucu kertas.",

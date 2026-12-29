@@ -5360,6 +5360,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Mostra l'immagine in grande",
   "toolInsert.shrink": "Mostra di nuovo l'immagine piccola",
   "toolInsert.shownLarge": "L'immagine è mostrata in grande.",
+  "toolInsert.zoomWhole": "Mostra l'immagine intera",
+  "toolInsert.zoomHint": "La rotella del mouse o due dita ingrandiscono l'immagine; trascinala con il tasto destro del mouse o con due dita per spostarla.",
   "toolInsert.sheetFound": "La cornice indica il foglio. Se un angolo non combacia, trascinalo sull'angolo del foglio.",
   "toolInsert.sheetMissing": "Non è stato trovato nessun foglio. Trascina i quattro angoli sugli angoli del foglio.",
   "toolInsert.sheetBad": "Questi quattro angoli non formano un foglio. Trascinali sugli angoli del foglio.",
