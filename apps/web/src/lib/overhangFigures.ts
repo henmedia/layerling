@@ -518,20 +518,22 @@ export function overhangFigures(shapes: readonly WorkplaneShape[], angle: number
   return { angle, areaMm2, steepest };
 }
 
-/** Square centimetres the way the line says them: two places below 1, one below 10, none above. */
+/** Square centimetres the way the line says them: two places below 1 (more when tiny so positive area never reads as 0), one below 10, none above. */
 function squareCentimetres(areaMm2: number) {
   const cm2 = areaMm2 / 100;
-  return cm2.toLocaleString(numberLocale(), { maximumFractionDigits: cm2 < 1 ? 2 : cm2 < 10 ? 1 : 0 });
+  const digits = cm2 > 0 && cm2 < 0.005 ? Math.min(6, Math.ceil(-Math.log10(cm2))) : cm2 < 1 ? 2 : cm2 < 10 ? 1 : 0;
+  return cm2.toLocaleString(numberLocale(), { maximumFractionDigits: digits });
 }
 
 /**
- * The line under the view while overhangs are shown. The steepest angle is rounded down, so a face just past the limit
- * never reads as the limit itself; the area is what the hatching marks.
+ * The line under the view while overhangs are shown. Below the limit the steepest angle is rounded down; once faces
+ * pass the limit it never rounds down to the limit itself. The area is what the hatching marks.
  */
 export function overhangFiguresText(figures: OverhangFigures) {
   const { angle, areaMm2, steepest } = figures;
   if (!steepest) return t("overhang.figuresNone");
-  const degrees = Math.floor(steepest.degrees);
+  const floored = Math.floor(steepest.degrees);
+  const degrees = areaMm2 > 0 && steepest.degrees > angle && floored <= angle ? Math.ceil(steepest.degrees) : floored;
   if (areaMm2 <= 0) return t("overhang.figuresBelow", { angle: degrees, name: steepest.name, limit: angle });
   return t("overhang.figures", { angle: degrees, name: steepest.name, area: squareCentimetres(areaMm2), limit: angle });
 }
