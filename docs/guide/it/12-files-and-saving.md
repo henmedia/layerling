@@ -209,6 +209,8 @@ Per una mesh piccola con facce rotonde, fino a 4.000 triangoli, gli strumenti pe
 
 ## Segnalare un problema
 
+= Salva il progetto e i dettagli tecnici (versione, browser, dimensioni dello schermo, ultimi messaggi ed errori) in un file ZIP da allegare nel forum o su GitHub.
+
 Se layerling si comporta in modo imprevisto, salva una segnalazione con {{ui:editor.bugReport}}: trovi il collegamento nel piè di pagina, in basso. È un file ZIP perché GitHub e molti forum non accettano direttamente un file `.lyl`. Al suo interno ci sono il progetto in formato `.lyl` e un breve file di testo con la versione, il browser, le dimensioni dello schermo, gli ultimi messaggi e gli eventuali errori. La pagina iniziale apre lo ZIP come un backup; in alternativa puoi estrarlo e aprire il file `.lyl`. Non contiene dati personali. Allega il file al tuo post sul forum o su GitHub, così il problema potrà essere riprodotto con il tuo stesso progetto.
 
 Se layerling si blocca a causa di un errore, al posto della pagina vuota appare una finestra con il messaggio. Da lì puoi salvare come `.lyl` l’ultimo stato del progetto memorizzato nel browser, tornare alla panoramica o iniziare un nuovo progetto. Il messaggio d’errore e il file salvato sono utili quando segnali il problema.

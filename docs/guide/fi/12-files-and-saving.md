@@ -209,6 +209,8 @@ Pienelle verkolle, jossa on pyöreitä pintoja ja enintään 4 000 kolmiota, sä
 
 ## Virheestä ilmoittaminen
 
+= Tallentaa mallin ja tekniset tiedot (versio, selain, ruudun koko, viimeisimmät viestit ja virheet) ZIP-tiedostoksi foorumille tai GitHubiin liitettäväksi.
+
 Jos layerling tekee jotakin odottamatonta, tallenna {{ui:editor.bugReport}}: linkki on alareunan alatunnisteessa. Se on ZIP-tiedosto, koska GitHub ja monet foorumit hylkäävät pelkän .lyl-tiedoston: sisällä on suunnitelmasi .lyl-tiedostona sekä lyhyt tekstitiedosto, jossa ovat versio, selain, näytön koko, viimeisimmät viestit ja mahdolliset virheet. Aloitussivu avaa ZIP-tiedoston kuin varmuuskopion, tai voit purkaa sen ja avata .lyl-tiedoston. Siinä ei ole mitään henkilökohtaista. Liitä tiedosto viestiisi foorumilla tai GitHubissa, jotta ongelmaa voidaan tutkia juuri sinun suunnitelmallasi.
 
 Jos layerling pysähtyy virheeseen, tyhjän sivun sijaan näkyy virheviestin sisältävä ikkuna. Siitä voit tallentaa selaimeen viimeksi tallennetun suunnitelman tilan .lyl-tiedostona, palata yleisnäkymään tai aloittaa uuden suunnitelman. Ikkunan virheviesti ja tallennettu tiedosto auttavat, kun ilmoitat virheestä.

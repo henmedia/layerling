@@ -218,6 +218,8 @@ Com nada selecionado, dê um clique duplo em um ponto vazio para levá-lo para o
 > {{ui:workspace.doubleClickCentersView}} nas configurações desativa o clique duplo.
 :::
 
+= {{ui:sketch.showMeasurements}} oculta e mostra os comprimentos das linhas, ângulos e coordenadas dos pontos no esboço.
+
 ::: Dimensões
 Clique em uma linha ou em um ponto.
 => O esboço mostra o comprimento da linha ou, para um ponto, os comprimentos das linhas que se encontram ali.
@@ -269,6 +271,9 @@ Um canto não mostra ângulo onde encontra uma curva, nem onde mais de duas linh
 
 ## Arredondando ou chanfrando cantos
 
+= {{ui:sketch.chamferCorner}}: corta um canto do contorno em ângulo.
+= {{ui:sketch.filletCorner}}: arredonda um canto do contorno com o raio definido.
+
 Clique em um ponto de canto e escolha {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}}. Aparece um pequeno campo para o {{ui:sketch.filletRadius}} ou a {{ui:sketch.chamferDistance}}. Digite a medida e confirme com o sinal de visto. Isso funciona em cantos entre dois trechos retos. O campo começa com a última medida usada, separada para arredondamento e chanfro, então o próximo canto recebe o mesmo com um clique e [[Enter]].
 
 Vários cantos de uma vez também funcionam: selecione-os com [[Shift]] e um clique em cada, ou puxe uma moldura em volta deles, e escolha {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}} na barra que aparece. Todos recebem o mesmo raio ou distância. Onde dois cantos selecionados compartilham um lado, cada um usa no máximo 45 % dele, para que um retângulo arredondado em toda a volta saia igual em todos os cantos. Pontos que não são um canto entre duas linhas retas ficam de fora, e a mensagem informa quantos. Uma moldura em volta de uma forma inteira, ou um clique dentro dela, seleciona os cantos e as linhas juntos, e a barra passa a oferecer {{ui:sketch.curveLine}} e {{ui:sketch.straightenLine}} para todas as linhas selecionadas ao lado das ferramentas de canto.
@@ -276,6 +281,8 @@ Vários cantos de uma vez também funcionam: selecione-os com [[Shift]] e um cli
 ![O canto no alto à esquerda está arredondado com raio de 12 mm.](shot:sketch-fillet)
 
 ## Espelhando
+
+= Espelha uma cópia dos pontos e linhas selecionados em um eixo vertical ou horizontal, ou em uma linha reta.
 
 Selecione pontos e linhas (clique, [[Shift]] e clique, ou puxe uma moldura em volta deles) e clique em {{ui:sketch.mirror}} na barra. Depois escolha o eixo: {{ui:sketch.mirrorLeftRight}} espelha pelo eixo vertical que passa pelo meio da mesa, {{ui:sketch.mirrorTopBottom}} pelo horizontal e {{ui:sketch.mirrorAcrossLine}} por uma linha reta do esboço em que você clica em seguida. A cópia é adicionada do outro lado e o original fica; nada fica vinculado, então você pode alterar cada um por conta própria. Pontos que ficam sobre o eixo são compartilhados, de modo que meio contorno cujas pontas estejam sobre o eixo vira um único contorno fechado: desenhe metade de um suporte, selecione-a, espelhe-a e crie o corpo. Uma linha de construção é um ótimo eixo. [[Esc]] cancela.
 
@@ -297,6 +304,8 @@ Clique em {{ui:sketch.finishSketch}}. O contorno fica como um corpo sobre o plan
 Um esboço vazio é simplesmente fechado por {{ui:sketch.finishSketch}}, assim como por {{ui:sketch.cancel}}. Se você abriu o esboço de um corpo e apagou tudo dentro dele, {{ui:sketch.finishSketch}} remove o corpo; Desfazer o traz de volta. Se o contorno não estiver fechado, a mensagem avisa e as pontas abertas ficam circuladas em vermelho até você alterar o esboço.
 
 Cada contorno fechado precisa estar bem definido. Onde três ou mais linhas se encontram deixando isso em aberto — por exemplo, dois cantos de um retângulo ligados por um segundo caminho —, {{ui:sketch.finishSketch}} não constrói nada: esses pontos ficam circulados em vermelho até você apagar as linhas que não precisa ali. Dois contornos que compartilham apenas um ponto funcionam sem problema. Linhas fora de qualquer contorno fechado, como uma ponta sobrando, não fazem parte do corpo, e a mensagem informa quantas eram. Um lado sem comprimento, deixado ao arrastar um ponto para cima do vizinho, é descartado.
+
+= {{ui:sketch.showPartEdges}} alterna entre mostrar todas as arestas de outros corpos no plano do esboço, apenas contornos suaves ou ocultá-los.
 
 Se o plano de trabalho estiver na lateral de um corpo, você desenha da forma como olha para aquela lateral: para cima no esboço também é para cima no corpo pronto. O contorno claro do corpo na vista do esboço mostra onde ele fica. Se o plano de trabalho cortar através de um corpo, a vista do esboço mostra o contorno desse corte, de modo que um corpo oco aparece como um anel e você pode alinhar o esboço às paredes dele. Um ponto que você coloca ou arrasta perto de um canto desses contornos se encaixa exatamente nele; um pequeno anel azul indica isso. Assim você traz arestas de outros corpos para o esboço, mesmo quando o plano de trabalho não está exatamente sobre elas. Para contornar um trabalho existente, ative {{ui:sketch.showPartEdges}} (o botão de camadas nos botões de vista à esquerda): todas as arestas dos corpos passam a ser desenhadas no plano do esboço, finas e claras, como se você olhasse através delas, em qualquer altura que estejam. Um plano em pé, colocado numa face frontal por exemplo, mostra a vista frontal dessa forma. A escolha fica guardada no navegador.
 O botão com as camadas na barra de visualização tem três estados: as peças com todas as arestas, apenas os contornos claros delas, ou ocultas por completo, quando só atrapalham; peças ocultadas não servem de encaixe. Um ponto que você desenha ou arrasta perto da altura ou da lateral de outro ponto do esboço se alinha com ele, e uma linha azul tracejada mostra isso; [[Alt]] mantém o ponto só na grade. Um clique dentro da moldura de uma seleção, sem acertar nenhuma das linhas dela, desfaz a seleção, assim você não precisa afastar o zoom para achar um lugar vazio.

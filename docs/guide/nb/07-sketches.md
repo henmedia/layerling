@@ -218,6 +218,8 @@ Når ingenting er valgt, kan du dobbeltklikke på et tomt sted for å flytte det
 > Valget {{ui:workspace.doubleClickCentersView}} i innstillingene slår av dette dobbeltklikket.
 :::
 
+= {{ui:sketch.showMeasurements}} skjuler og viser linjelengder, vinkler og punktkoordinater i skissen.
+
 ::: Mål
 Klikk på en linje eller et punkt.
 => Skissen viser lengden på linjen, eller for et punkt lengden på linjene som møtes der.
@@ -269,6 +271,9 @@ Et hjørne viser ingen vinkel der en kurve møter det, eller der mer enn to linj
 
 ## Avrunde eller fase hjørner
 
+= {{ui:sketch.chamferCorner}}: kutter et hjørne av omrisset på skrå.
+= {{ui:sketch.filletCorner}}: runder av et hjørne av omrisset med den valgte radiusen.
+
 Klikk på et hjørnepunkt og velg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}}. Et lite felt dukker opp for {{ui:sketch.filletRadius}} eller {{ui:sketch.chamferDistance}}. Skriv inn størrelsen og bekreft med haken. Dette fungerer for hjørner mellom to rette linjer. Feltet starter med størrelsen du brukte sist, hver for seg for avrunding og fas, så neste hjørne får det samme med et klikk og [[Enter]].
 
 Flere hjørner på én gang fungerer også: velg dem med [[Shift]] og et klikk på hvert, eller dra en ramme rundt dem, og velg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}} fra linjen som dukker opp. Alle får samme radius eller avstand. Der to valgte hjørner deler en side, tar hvert av dem høyst 45 % av den, slik at et rektangel som avrundes hele veien rundt, blir likt i alle hjørner. Punkter som ikke er et hjørne mellom to rette linjer, blir utelatt, og meldingen sier hvor mange. En ramme rundt en hel form, eller et klikk inni den, velger hjørnene og linjene sammen, og linjen tilbyr da {{ui:sketch.curveLine}} og {{ui:sketch.straightenLine}} for alle de valgte linjene ved siden av hjørneverktøyene.
@@ -276,6 +281,8 @@ Flere hjørner på én gang fungerer også: velg dem med [[Shift]] og et klikk p
 ![Hjørnet øverst til venstre er avrundet med 12 mm radius.](shot:sketch-fillet)
 
 ## Speiling
+
+= Speiler en kopi av de merkede punktene og linjene over en loddrett eller vannrett akse, eller over en rett linje.
 
 Velg punkter og linjer (klikk, [[Shift]] og klikk, eller dra en ramme rundt dem) og klikk på {{ui:sketch.mirror}} på linjen. Velg deretter aksen: {{ui:sketch.mirrorLeftRight}} speiler over den loddrette aksen gjennom midten av platen, {{ui:sketch.mirrorTopBottom}} over den vannrette, og {{ui:sketch.mirrorAcrossLine}} over en rett linje i skissen som du klikker på etterpå. Kopien legges til på den andre siden mens originalen blir stående; ingenting er koblet sammen, så du kan endre hver av dem for seg. Punkter som ligger på aksen, deles, slik at et halvt omriss der endene sitter på aksen, blir til ett lukket omriss: tegn halvparten av en brakett, velg den, speil den og lag legemet. En konstruksjonslinje egner seg godt som akse. [[Esc]] avbryter.
 
@@ -297,6 +304,8 @@ Klikk på {{ui:sketch.finishSketch}}. Omrisset står som et legeme på arbeidspl
 En skisse uten innhold blir rett og slett lukket av {{ui:sketch.finishSketch}}, akkurat som av {{ui:sketch.cancel}}. Hvis du åpnet skissen til et legeme og slettet alt inni den, fjerner {{ui:sketch.finishSketch}} legemet; Angre henter det tilbake. Hvis omrisset ikke er lukket, sier meldingen fra om det, og de åpne endene får en rød ring rundt seg til du endrer skissen.
 
 Hvert lukkede omriss må være entydig. Hvis tre eller flere linjer møtes slik at dette blir uklart, for eksempel to hjørner i et rektangel som er forbundet med en ekstra vei, bygger ikke {{ui:sketch.finishSketch}} noe: disse punktene får en rød ring rundt seg til du sletter de overflødige linjene der. To omriss som bare deler ett enkelt punkt, går helt fint. Linjer som ikke tilhører noe lukket omriss, som en ende som stikker ut, blir ikke en del av legemet, og meldingen sier hvor mange slike det var. En side uten lengde, som oppstår ved at et punkt dras oppå nabopunktet, faller bort av seg selv.
+
+= {{ui:sketch.showPartEdges}} veksler mellom å vise alle kanter fra andre legemer på skisseplanet, bare svake omriss eller skjule dem.
 
 Hvis arbeidsplanet ligger på siden av et legeme, tegner du slik du ser på den siden: opp i skissen er opp på det ferdige legemet også. Det svake omrisset av legemet i skissevisningen viser hvor det står. Hvis arbeidsplanet skjærer gjennom et legeme, viser skissevisningen i stedet omrisset av det snittet, slik at et hult legeme vises som en ring og du kan rette inn skissen etter veggene. Et punkt du setter eller drar nær et hjørne på disse omrissene, fester seg nøyaktig til det; en liten blå ring viser det. Slik tar du kanter fra andre legemer inn i skissen, selv når arbeidsplanet ikke ligger nøyaktig på dem. For å tegne langs eksisterende arbeid slår du på {{ui:sketch.showPartEdges}} (knappen med lagene blant visningsknappene til venstre): da tegnes alle kantene til legemene tynt og svakt på skisseplanet, som om du så gjennom dem, uansett hvilken høyde de ligger i. Et plan som står loddrett, for eksempel satt på en frontflate, viser frontvisningen på denne måten. Valget huskes i nettleseren.
 Knappen med lagene på visningslinjen har tre tilstander: delene med alle kantene sine, bare de svake omrissene deres, eller helt utelatt når de bare er i veien; deler som er utelatt, festes det ikke til. Et punkt du tegner eller drar nær høyden eller siden til et annet punkt i skissen, retter seg inn etter det, og en stiplet blå linje viser det; [[Alt]] holder punktet bare på rutenettet. Et klikk inni rammen rundt et utvalg, utenfor linjene, slipper utvalget, slik at du ikke trenger å zoome ut for å finne et tomt sted.

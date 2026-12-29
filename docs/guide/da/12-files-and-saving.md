@@ -209,6 +209,8 @@ For et lille mesh med runde flader, op til 4.000 trekanter, gør kantværktøjer
 
 ## Fejlrapportering
 
+= Gemmer designet og tekniske oplysninger (version, browser, skærmstørrelse, seneste beskeder og fejl) som en ZIP-fil til at vedhæfte i forummet eller på GitHub.
+
 Hvis layerling gør noget uventet, så gem en {{ui:editor.bugReport}}: linket sidder i sidefoden forneden. Det er en ZIP-fil, fordi GitHub og mange fora afviser en bare .lyl: indeni er dit design som en .lyl og en kort tekstfil med versionen, browseren, skærmstørrelsen, de seneste beskeder og eventuelle fejl. Startsiden åbner ZIP'en som en sikkerhedskopi, eller du pakker den ud og åbner .lyl. Intet personligt er i den. Vedhæft filen til dit indlæg i forumet eller på GitHub, så problemet kan følges med præcis dit design.
 
 Hvis layerling stopper med en fejl, vises et vindue med fejlmeddelelsen i stedet for en tom side. Derfra kan du gemme den sidst gemte tilstand af designet i browseren som en .lyl-fil, gå tilbage til overblikket, eller starte et nyt design. Fejlmeddelelsen fra vinduet og den gemte fil hjælper når du rapporterer det.

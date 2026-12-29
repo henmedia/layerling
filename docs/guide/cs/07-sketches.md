@@ -218,6 +218,8 @@ Bez výběru posune dvojklik na prázdné místo toto místo doprostřed pohledu
 > {{ui:workspace.doubleClickCentersView}} v nastavení dvojklik vypíná.
 :::
 
+= {{ui:sketch.showMeasurements}} skrývá a zobrazuje délky čar, úhly a souřadnice bodů v náčrtu.
+
 ::: Kóty
 Klikněte na čáru nebo bod.
 => Náčrt zobrazí délku čáry, nebo u bodu délky čar, které se v něm stýkají.
@@ -269,6 +271,9 @@ Posun bodu mění úhel v něm i ve dvou sousedních rozích. Zobrazují se prot
 
 ## Zaoblení a zkosení rohů
 
+= {{ui:sketch.chamferCorner}}: zkoseně seřízne roh obrysu.
+= {{ui:sketch.filletCorner}}: zaoblí roh obrysu nastaveným poloměrem.
+
 Vyberte rohový bod a {{ui:sketch.filletCorner}} nebo {{ui:sketch.chamferCorner}}. Zadejte {{ui:sketch.filletRadius}} či {{ui:sketch.chamferDistance}} a potvrďte zaškrtnutím. Funguje pro rohy mezi dvěma úsečkami. Pole začíná naposledy použitou hodnotou, zvlášť pro zaoblení a zkosení, takže další roh dostane totéž kliknutím a klávesou [[Enter]].
 
 Více rohů vyberte pomocí [[Shift]]+klik nebo rámečkem a zvolte {{ui:sketch.filletCorner}} či {{ui:sketch.chamferCorner}} v liště. Všechny dostanou stejnou hodnotu. Sdílejí-li dva vybrané rohy stranu, každý použije nejvýše 45 % její délky, aby například celý obdélník měl stejná zaoblení. Nevhodné body se vynechají a hlášení uvede jejich počet. Výběr celého tvaru rámečkem nebo kliknutím dovnitř zahrne body i čáry; vedle úprav rohů pak lišta nabízí {{ui:sketch.curveLine}} a {{ui:sketch.straightenLine}} pro všechny vybrané čáry.
@@ -276,6 +281,8 @@ Více rohů vyberte pomocí [[Shift]]+klik nebo rámečkem a zvolte {{ui:sketch.
 ![Levý horní roh zaoblený poloměrem 12 mm.](shot:sketch-fillet)
 
 ## Zrcadlení
+
+= Zrcadlí kopii vybraných bodů a čar podle svislé nebo vodorovné osy, případně podle přímky.
 
 Vyberte body a čáry (kliknutím, [[Shift]] a kliknutím nebo rámečkem kolem nich) a v liště klikněte na {{ui:sketch.mirror}}. Pak zvolte osu: {{ui:sketch.mirrorLeftRight}} zrcadlí podle svislé osy středem podložky, {{ui:sketch.mirrorTopBottom}} podle vodorovné a {{ui:sketch.mirrorAcrossLine}} podle přímé čáry náčrtu, na kterou poté kliknete. Kopie se objeví na druhé straně a originál zůstane; nic není propojené, takže každý můžete měnit zvlášť. Body na ose jsou společné, takže poloviční obrys s konci na ose se stane uzavřeným obrysem: nakreslete polovinu držáku, vyberte ji, zrcadlete a vytvořte těleso. Dobrou osou je pomocná čára. [[Esc]] zruší.
 
@@ -297,6 +304,8 @@ Konstrukční čára pomáhá umísťovat body, ale netvoří těleso. Kreslí s
 Náčrt, ve kterém nic není, {{ui:sketch.finishSketch}} prostě zavře, stejně jako {{ui:sketch.cancel}}. Pokud jste otevřeli náčrt tělesa a vše v něm smazali, {{ui:sketch.finishSketch}} těleso odstraní; Zpět ho vrátí. Není-li obrys uzavřený, řekne to hlášení a otevřené konce jsou červeně zakroužkované, dokud náčrt nezměníte.
 
 Každý uzavřený obrys musí být jednoznačný. Pokud se tři nebo více čar setkají tak, že to jasné není, třeba dva rohy obdélníku spojené ještě druhou cestou, {{ui:sketch.finishSketch}} nic nevytvoří: tyto body jsou zakroužkované červeně, dokud tam nesmažete nepotřebné čáry. Dva obrysy, které sdílejí jen jeden bod, nevadí. Čáry mimo uzavřený obrys, třeba přečnívající konec, k tělesu nepatří a zpráva řekne, kolik jich bylo. Strana bez délky, která vznikne přetažením bodu na sousední, se prostě vypustí.
+
+= {{ui:sketch.showPartEdges}} přepíná mezi zobrazením všech hran ostatních těles v rovině náčrtu, pouze bledými obrysy nebo jejich skrytím.
 
 Je-li pracovní rovina na boční ploše, kreslíte při pohledu na ni a horní směr náčrtu bude horním směrem hotového dílu. Jemný obrys ukazuje polohu původního tělesa. Prochází-li rovina tělesem, zobrazí se jeho řez; duté těleso tak vypadá jako prstenec a náčrt můžete srovnat se stěnami. Nový nebo přesouvaný bod poblíž rohu obrysu se k němu přichytí, což ukáže modrý kroužek. Do náčrtu tak převezmete polohu hran i mimo přesný povrch původního tělesa. Pro obkreslení existujících dílů zapněte {{ui:sketch.showPartEdges}}, tlačítko s vrstvami mezi ovládacími prvky pohledu vlevo. Všechny hrany těles se pak jemně promítnou do roviny náčrtu bez ohledu na jejich výšku, jako při pohledu skrz tělesa. Na svislé rovině položené na přední stěnu tak uvidíte nárys dílu. Volba se pamatuje v prohlížeči.
 Tlačítko s vrstvami v liště pohledu má tři stavy: díly se všemi hranami, jen jejich bledé obrysy, nebo úplně skryté, když jen překážejí; ke skrytým dílům se nic nepřichytává. Bod, který kreslíte nebo táhnete blízko výšky nebo strany jiného bodu náčrtu, se s ním zarovná a ukáže to čárkovaná modrá čára; [[Alt]] drží bod jen na mřížce. Kliknutí do rámečku výběru, mimo jeho čáry, výběr zruší, takže nemusíte oddalovat, abyste našli volné místo.

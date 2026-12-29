@@ -209,6 +209,8 @@ För en liten mesh med runda ytor, upp till 4 000 trianglar, gör kantverktygen 
 
 ## Rapportera ett fel
 
+= Sparar designen och tekniska uppgifter (version, webbläsare, skärmstorlek, senaste meddelanden och fel) som en ZIP-fil att bifoga i forumet eller på GitHub.
+
 Om layerling gör något oväntat sparar du en {{ui:editor.bugReport}}: länken sitter i sidfoten längst ned. Det är en ZIP-fil, eftersom GitHub och många forum nekar en ren .lyl: inuti ligger din design som en .lyl och en kort textfil med version, webbläsare, skärmstorlek, de senaste meddelandena och eventuella fel. Startsidan öppnar ZIP-filen som en säkerhetskopia, eller så packar du upp den och öppnar .lyl-filen. Ingenting personligt finns i den. Bifoga filen till ditt inlägg i forumet eller på GitHub så att problemet går att följa med exakt din design.
 
 Om layerling stannar med ett fel visas ett fönster med felmeddelandet i stället för en tom sida. Därifrån kan du spara det tillstånd av designen som senast lagrades i webbläsaren som en .lyl-fil, gå tillbaka till översikten eller börja på en ny design. Felmeddelandet från fönstret och den sparade filen hjälper när du rapporterar det.

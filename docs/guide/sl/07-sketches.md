@@ -218,6 +218,8 @@ Ko ni nič izbrano, dvoklikni prazno mesto, da ga premakneš na sredino pogleda.
 > {{ui:workspace.doubleClickCentersView}} v nastavitvah izklopi dvoklik.
 :::
 
+= {{ui:sketch.showMeasurements}} skrije in prikaže dolžine črt, kote in koordinate točk v skici.
+
 ::: Mere
 Klikni črto ali točko.
 => Skica pokaže dolžino črte, pri točki pa dolžine črt, ki se tam srečajo.
@@ -269,6 +271,9 @@ Kjer krivulja trči ob vogal ali se steka več kot dve črti, kota ni. Gumb {{ui
 
 ## Zaokroževanje ali posnetje vogalov
 
+= {{ui:sketch.chamferCorner}}: poševno odreže vogal obrisa.
+= {{ui:sketch.filletCorner}}: zaokroži vogal obrisa z izbranim polmerom.
+
 Klikni oglišče in izberi {{ui:sketch.filletCorner}} ali {{ui:sketch.chamferCorner}}. Pokaže se majhno polje za {{ui:sketch.filletRadius}} oziroma {{ui:sketch.chamferDistance}}. Vpiši mero in potrdi s kljukico. To gre za vogale med dvema ravnima črtama. Polje se začne z nazadnje uporabljeno mero, ločeno za zaokrožitev in posnetje, zato naslednje oglišče dobi isto s klikom in [[Enter]].
 
 Tudi več oglišč naenkrat deluje: izberi jih s [[Shift]] in klikom na vsako ali jih obkroži z okvirjem ter v vrstici, ki se pokaže, izberi {{ui:sketch.filletCorner}} ali {{ui:sketch.chamferCorner}}. Vsa dobijo isti polmer ali razdaljo. Kjer si dve izbrani oglišči delita stranico, vsako vzame največ 45 % nje, zato pravokotnik, zaokrožen povsod, na vseh ogliščih izpade enako. Točke, ki niso oglišče med dvema ravnima črtama, se izpustijo, sporočilo pa pove, koliko jih je. Okvir okoli cele oblike ali klik vanjo izbere njena oglišča in črte skupaj, vrstica pa poleg orodij za oglišča ponudi še {{ui:sketch.curveLine}} in {{ui:sketch.straightenLine}} za vse izbrane črte.
@@ -276,6 +281,8 @@ Tudi več oglišč naenkrat deluje: izberi jih s [[Shift]] in klikom na vsako al
 ![Vogal zgoraj levo se zaobli s polmerom 12 mm.](shot:sketch-fillet)
 
 ## Zrcaljenje
+
+= Zrcali kopijo izbranih točk in črt čez navpično ali vodoravno os oziroma čez ravno črto.
 
 Izberi točke in črte (s klikom, [[Shift]] in klikom ali z okvirjem okoli njih) in v vrstici klikni {{ui:sketch.mirror}}. Nato izberi os: {{ui:sketch.mirrorLeftRight}} zrcali čez navpično os skozi sredino plošče, {{ui:sketch.mirrorTopBottom}} čez vodoravno, {{ui:sketch.mirrorAcrossLine}} pa čez ravno črto skice, ki jo nato klikneš. Kopija se pojavi na drugi strani, izvirnik ostane; nič ni povezano, zato lahko vsakega spreminjaš posebej. Točke na osi so skupne, tako da polovični obris s konci na osi postane sklenjen obris: nariši polovico nosilca, jo izberi, zrcali in naredi telo. Dobra os je pomožna črta. [[Esc]] prekliče.
 
@@ -297,6 +304,8 @@ Klikni {{ui:sketch.finishSketch}}. Obris stoji kot telo na delovni ravnini in no
 Skico, v kateri ni ničesar, {{ui:sketch.finishSketch}} preprosto zapre, tako kot {{ui:sketch.cancel}}. Če si odprl skico telesa in v njej vse izbrisal, {{ui:sketch.finishSketch}} telo odstrani; Razveljavi ga vrne. Če obris ni zaprt, to pove sporočilo, odprti konci pa so rdeče obkroženi, dokler skice ne spremeniš.
 
 Vsak sklenjen obris mora biti nedvoumen. Če se tri ali več črt stikajo tako, da to ni jasno, na primer dva vogala pravokotnika povezana še po drugi poti, {{ui:sketch.finishSketch}} ne zgradi ničesar: te točke so obkrožene z rdečo, dokler tam ne izbrišeš odvečnih črt. Dva obrisa, ki si delita le eno točko, nista težava. Črte zunaj sklenjenega obrisa, na primer štrleč konec, niso del telesa, sporočilo pa pove, koliko jih je bilo. Stranica brez dolžine, ki nastane, ko točko povlečeš na sosednjo, preprosto izgine.
+
+= {{ui:sketch.showPartEdges}} preklaplja med prikazom vseh robov drugih teles na ravnini skice, le bledih obrisov ali njihovim skrivanjem.
 
 Če delovna ravnina leži na strani telesa, riši tako, kot gledaš na to stran: zgoraj v skici je zgoraj tudi na končnem telesu. Bledi obris telesa v pogledu skice kaže, kje stoji. Če delovna ravnina seka telo, pogled skice namesto tega pokaže obris tega preseka: izdolbeno telo se pokaže kot obroč in skico lahko poravnaš ob njegove stene. Točka, ki jo postaviš ali povlečeš blizu vogala teh obrisov, se tam natanko zaskoči; majhen modri obroč to pokaže. Tako v skico prevzameš robove drugih teles, tudi če delovna ravnina ne leži natanko na njih. Če želiš slediti obstoječemu delu, vklopi {{ui:sketch.showPartEdges}} (gumb s plastmi med gumbi pogleda na levi): vsi robovi teles so potem narisani na ravnini skice, tanki in bledi, kot da bi gledal skozi, ne glede na to, na kateri višini ležijo. Pokončna ravnina, postavljena na primer na sprednjo ploskev, tako pokaže pogled od spredaj. Izbira se shrani v brskalniku.
 Gumb s plastmi v vrstici pogleda ima tri stanja: dele z vsemi robovi, samo njihove blede obrise ali povsem skrite, kadar so le v napoto; na skrite dele se nič ne pripenja. Točka, ki jo rišeš ali vlečeš blizu višine ali strani druge točke skice, se poravna z njo, kar pokaže črtkana modra črta; [[Alt]] drži točko samo na mreži. Klik znotraj okvirja izbora, na nobeno njegovo črto, izbor spusti, zato ti ni treba oddaljiti pogleda, da bi našel prazno mesto.

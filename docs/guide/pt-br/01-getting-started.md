@@ -9,6 +9,8 @@ layerling é um programa de modelagem para impressão 3D que roda direto no seu 
 
 ## Criando um projeto
 
+= {{ui:dashboard.createDesign}} mantém o projeto atual salvo e abre um novo vazio; clicar com [[Shift]] ou [[Ctrl]] com uma seleção leva as peças selecionadas.
+
 Abra [layerling.com](https://layerling.com/). Na página inicial, clique em {{ui:dashboard.createDesign}}. O editor abre com um plano de trabalho vazio, a grade sobre a qual tudo toma forma.
 
 Se você já tem um arquivo para continuar, use {{ui:dashboard.importGeometry}}. Isso funciona tanto para projetos do layerling (`.lyl`) quanto para arquivos STL, OBJ, 3MF, STEP, SVG, DXF, PNG ou JPG. Você também pode arrastar o arquivo do gerenciador de arquivos para a página inicial.
@@ -54,6 +56,8 @@ Passe o mouse sobre um botão para ver o nome dele. Se não tiver certeza do que
 
 ### Renomear projeto
 
+= {{ui:dashboard.nameAndDescription}} abre uma única janela para o nome e a descrição do projeto.
+
 {{ui:editor.renameProject}}: o lápis ao lado do nome, bem no topo. Digite o novo nome e pressione [[Enter]]. O botão ao lado, {{ui:dashboard.nameAndDescription}}, abre uma única janela para os dois, o nome e a descrição.
 
 ### Nome do projeto
@@ -90,6 +94,8 @@ No rodapé você encontra: {{ui:dashboard.sponsor}}, que leva à página onde vo
 
 ### Modo foco
 
+= Dá mais espaço ao trabalho ocultando a barra de título e o rodapé; clique no botão de saída na barra compacta de foco ou pressione [[Ctrl]]+[[Shift]]+[[F]] para voltar.
+
 Em uma tela pequena, o {{ui:focusMode.enter}} deixa a linha do título e o rodapé para o trabalho: o botão com as duas setas para fora no canto superior direito, [[Ctrl]]+[[Shift]]+[[F]] ou a pesquisa de comandos o ativam. A barra de opções sobe e a vista chega até a borda da janela. Uma pequena barra abaixo da faixa mantém a casinha para a página inicial, o botão de mais para {{ui:dashboard.createDesign}}, as abas {{ui:editor.modeGeometry}} e {{ui:editor.modeSketch}}, a lupa, as configurações e o botão com as duas setas para dentro, que encerra o modo; arraste a barra pela alça para outro lugar, e um clique duplo na alça a devolve. O layerling lembra a escolha neste navegador e, enquanto o navegador ocupa a tela inteira (F11), passa sozinho para o modo foco.
 A barra também mostra o nome do projeto; clique nele para renomeá-lo sem sair do modo foco.
 Deixe o ponteiro do mouse na borda inferior da janela para exibir o rodapé sobre a visualização; ele desaparece novamente logo após você afastá-lo.
@@ -117,6 +123,8 @@ Por exemplo, vamos montar um cubo com um furo.
 É assim que se fazem furos, rasgos e cavidades. O capítulo [Sólidos e buracos](chapter:solids-and-holes) explica isso em detalhes.
 
 ## Novidades desde a sua última visita
+
+= Abre a lista de novidades de cada versão, da mais recente para a mais antiga.
 
 Quando você abre o layerling de novo depois de uma atualização, um cartão na página inicial lista o que foi adicionado desde a sua última visita: cada versão desde então, a mais nova primeiro. Depois de muito tempo sem abrir o layerling, você rola a lista dentro do cartão. Abaixo da lista, {{ui:whatsNew.earlier}} acrescenta também as versões de antes da sua última visita. Feche o cartão com {{ui:whatsNew.dismiss}} e ele não aparece mais até a próxima atualização. {{ui:whatsNew.footerLink}}, no rodapé da página inicial, mostra as últimas novidades de novo a qualquer momento. No editor, o botão {{ui:whatsNew.footerLink}} ao lado de {{ui:editor.guide}}, no canto superior direito, ou a pesquisa de comandos abre a mesma lista; ela fica aberta ao lado do seu projeto enquanto você experimenta as novidades. O navegador lembra a última versão que você viu, e nada sobre você sai dele.
 

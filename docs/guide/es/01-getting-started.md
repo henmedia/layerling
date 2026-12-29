@@ -9,6 +9,8 @@ layerling es un programa de diseño para impresión 3D que funciona directamente
 
 ## Crear un diseño
 
+= {{ui:dashboard.createDesign}} deja guardado el diseño actual y abre uno nuevo vacío; clic con [[Mayús]] o [[Ctrl]] sobre una selección lleva las piezas seleccionadas al nuevo diseño.
+
 Abre [layerling.com](https://layerling.com/). En la página de inicio, haz clic en {{ui:dashboard.createDesign}}. Se abre el editor con un plano de trabajo vacío: la cuadrícula sobre la que va tomando forma todo.
 
 Si ya tienes un archivo con el que quieres seguir trabajando, usa {{ui:dashboard.importGeometry}}. Sirve tanto para diseños de layerling (`.lyl`) como para archivos STL, OBJ, 3MF, STEP, SVG, DXF, PNG o JPG. También puedes arrastrar el archivo desde el explorador de archivos hasta la página de inicio.
@@ -54,6 +56,8 @@ Pasa el ratón por encima de un botón para ver su nombre. Si no tienes claro qu
 
 ### Cambiar nombre del diseño
 
+= {{ui:dashboard.nameAndDescription}} abre una sola ventana para el nombre y la descripción del diseño.
+
 {{ui:editor.renameProject}}: el lápiz que hay junto al nombre, arriba del todo. Escribe el nombre nuevo y pulsa [[Intro]]. El botón de al lado, {{ui:dashboard.nameAndDescription}}, abre una sola ventana para ambas cosas, el nombre y la descripción.
 
 ### Nombre del diseño
@@ -90,6 +94,8 @@ En la parte de abajo de la ventana: {{ui:dashboard.sponsor}} lleva a la página 
 
 ### Modo concentración
 
+= Da más espacio al trabajo ocultando la barra de título y el pie de página; pulsa el botón de salida en la barra compacta de enfoque o [[Ctrl]]+[[Mayús]]+[[F]] para volver.
+
 En una pantalla pequeña, {{ui:focusMode.enter}} cede la fila del título y el pie de página al trabajo: lo activan el botón con las dos flechas hacia fuera arriba a la derecha, [[Ctrl]]+[[Mayús]]+[[F]] o la búsqueda de comandos. La cinta sube y la vista llega hasta el borde de la ventana. Una pequeña barra bajo la cinta conserva la casa para la página de inicio, el botón más para {{ui:dashboard.createDesign}}, las pestañas {{ui:editor.modeGeometry}} y {{ui:editor.modeSketch}}, la lupa, los ajustes y el botón con las dos flechas hacia dentro, que termina el modo; arrastra la barra por su asa a otro sitio, y un doble clic en el asa la devuelve. layerling recuerda la elección en este navegador y, mientras el navegador ocupa toda la pantalla (F11), pasa solo al modo concentración.
 La barra también muestra el nombre del diseño; haz clic en él para cambiarlo sin salir del modo concentración.
 Si dejas reposar el puntero del ratón en el borde inferior de la ventana, el pie de página reaparece sobre la vista y vuelve a ocultarse poco después de apartarlo.
@@ -117,6 +123,8 @@ Como ejemplo, vamos a construir un cubo con un orificio.
 Así se hacen orificios, ranuras y huecos. El capítulo [Sólidos y orificios](chapter:solids-and-holes) lo explica con detalle.
 
 ## Novedades desde tu última visita
+
+= Abre la lista de novedades de cada versión, de la más reciente a la más antigua.
 
 Cuando vuelves a abrir layerling después de una actualización, una tarjeta en la página de inicio muestra lo que se ha añadido desde tu última visita: cada versión publicada desde entonces, empezando por la más reciente. Si llevabas mucho tiempo sin entrar, desplázate hacia abajo dentro de la tarjeta. Debajo, {{ui:whatsNew.earlier}} añade también las versiones anteriores a tu última visita. Ciérrala con {{ui:whatsNew.dismiss}} y no volverá a aparecer hasta la próxima actualización. {{ui:whatsNew.footerLink}}, en el pie de la página de inicio, vuelve a mostrar las últimas novedades cuando quieras. En el editor, el botón {{ui:whatsNew.footerLink}} junto a {{ui:editor.guide}}, arriba a la derecha, o la búsqueda de comandos abre la misma lista; se queda abierta junto a tu diseño mientras pruebas lo nuevo. El navegador recuerda la última versión que viste, y nada sobre ti sale de él.
 

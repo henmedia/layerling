@@ -209,6 +209,8 @@ Bu yüzeylerin hiçbirine uymayan kısımlar küçük düz fasetler olarak kalı
 
 ## Hata bildirme
 
+= Tasarımı ve teknik bilgileri (sürüm, tarayıcı, ekran boyutu, son mesajlar ve hatalar) forumda veya GitHub'da eklemek üzere ZIP dosyası olarak kaydeder.
+
 layerling beklenmedik bir şey yaparsa bir {{ui:editor.bugReport}} kaydedin: bağlantısı en alttaki alt bilgidedir. GitHub ve birçok forum tek başına .lyl dosyasını kabul etmediği için bu bir ZIP dosyasıdır: içinde tasarımınız .lyl olarak ve sürüm, tarayıcı, ekran boyutu, son mesajlar ile varsa hataları içeren kısa bir metin dosyası bulunur. Başlangıç sayfası ZIP dosyasını bir yedek gibi açar veya dosyayı açıp .lyl dosyasını açabilirsiniz. İçinde kişisel hiçbir bilgi yoktur. Sorunun tam olarak sizin tasarımınızla izlenebilmesi için dosyayı forumdaki gönderinize veya GitHub'a ekleyin.
 
 layerling bir hatayla durursa boş bir sayfa yerine hata mesajını içeren bir pencere gösterilir. Bu pencereden tasarımın tarayıcıda son saklanan durumunu bir .lyl dosyası olarak kaydedebilir, genel bakışa dönebilir veya yeni bir tasarım başlatabilirsiniz. Penceredeki hata mesajı ve kaydedilen dosya, hatayı bildirirken yardımcı olur.

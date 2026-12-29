@@ -218,6 +218,8 @@ När inget är markerat dubbelklickar du på en tom plats för att skjuta den ti
 > {{ui:workspace.doubleClickCentersView}} i inställningarna stänger av dubbelklicket.
 :::
 
+= {{ui:sketch.showMeasurements}} döljer och visar linjelängder, vinklar och punktkoordinater i skissen.
+
 ::: Mått
 Klicka på en linje eller en punkt.
 => Skissen visar linjens längd, eller för en punkt längderna på de linjer som möts där.
@@ -269,6 +271,9 @@ Ett hörn visar ingen vinkel där en kurva möter det, eller där fler än två 
 
 ## Avrunda eller fasa hörn
 
+= {{ui:sketch.chamferCorner}}: skär av ett hörn på konturen i vinkel.
+= {{ui:sketch.filletCorner}}: rundar av ett hörn på konturen med den radie du anger.
+
 Klicka på en hörnpunkt och välj {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}}. Ett litet fält dyker upp för {{ui:sketch.filletRadius}} eller {{ui:sketch.chamferDistance}}. Skriv in storleken och bekräfta med bocken. Det här fungerar för hörn mellan två raka linjer. Fältet börjar med det mått du använde senast, var för sig för avrundning och fasning, så nästa hörn får samma med ett klick och [[Enter]].
 
 Flera hörn på en gång fungerar också: markera dem med [[Skift]] och ett klick på varje, eller dra en ram runt dem, och välj {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}} i listen som visas. Alla får samma radie eller avstånd. Där två markerade hörn delar en sida tar vardera högst 45 % av den, så en rektangel som rundas av runt om blir likadan i alla hörn. Punkter som inte är ett hörn mellan två raka linjer hoppas över, och meddelandet anger hur många. En ram runt en hel form, eller ett klick inuti den, markerar både dess hörn och dess linjer, och listen erbjuder då {{ui:sketch.curveLine}} och {{ui:sketch.straightenLine}} för alla markerade linjer bredvid hörnverktygen.
@@ -276,6 +281,8 @@ Flera hörn på en gång fungerar också: markera dem med [[Skift]] och ett klic
 ![Hörnet uppe till vänster är avrundat med 12 mm radie.](shot:sketch-fillet)
 
 ## Spegla
+
+= Speglar en kopia av de markerade punkterna och linjerna över en lodrät eller vågrät axel, eller över en rak linje.
 
 Markera punkter och linjer (klicka, [[Skift]] och klicka, eller dra en ram runt dem) och klicka på {{ui:sketch.mirror}} i listen. Välj sedan axel: {{ui:sketch.mirrorLeftRight}} speglar över den lodräta axeln genom plattans mitt, {{ui:sketch.mirrorTopBottom}} över den vågräta och {{ui:sketch.mirrorAcrossLine}} över en rak linje i skissen som du klickar på härnäst. Kopian läggs till på andra sidan och originalet ligger kvar; inget är länkat, så du kan ändra vardera för sig. Punkter som ligger på axeln delas, så en halv kontur vars ändar sitter på axeln blir en enda sluten kontur: rita halvan av ett fäste, markera den, spegla den och gör kroppen. En konstruktionslinje är en bra axel. [[Esc]] avbryter.
 
@@ -297,6 +304,8 @@ Klicka på {{ui:sketch.finishSketch}}. Konturen står nu som en kropp på arbets
 En skiss utan något i stängs helt enkelt av {{ui:sketch.finishSketch}}, precis som av {{ui:sketch.cancel}}. Har du öppnat en kropps skiss och tagit bort allt i den, tar {{ui:sketch.finishSketch}} bort kroppen; Ångra hämtar tillbaka den. Är konturen inte sluten säger meddelandet det, och de öppna ändarna är inringade i rött tills du ändrar skissen.
 
 Varje sluten kontur måste vara entydig. Möts tre eller fler linjer så att det inte framgår, till exempel två hörn i en rektangel som även förbinds en andra väg, bygger {{ui:sketch.finishSketch}} ingenting: punkterna ringas in med rött tills du tar bort de överflödiga linjerna där. Två konturer som bara delar en punkt går bra. Linjer utanför en sluten kontur, som en ände som sticker ut, ingår inte i kroppen, och meddelandet säger hur många det var. En sida utan längd, som blir kvar när en punkt dras till sin granne, tas helt enkelt bort.
+
+= {{ui:sketch.showPartEdges}} växlar mellan att visa alla kanter från andra kroppar på skissplanet, bara svaga konturer eller dölja dem.
 
 Ligger arbetsytan på sidan av en kropp ritar du så som du tittar mot den sidan: uppåt i skissen är uppåt på den färdiga kroppen också. Den svaga konturen av kroppen i skissvyn visar var den står. Skär arbetsytan genom en kropp visar skissvyn i stället konturen av det snittet, så en ihålig kropp syns som en ring och du kan passa in skissen mot dess väggar. En punkt som du sätter eller drar nära ett hörn på dessa konturer fäster exakt på det; en liten blå ring visar det. På så vis hämtar du kanter från andra kroppar in i skissen, även när arbetsytan inte ligger exakt på dem. För att rita längs befintliga delar slår du på {{ui:sketch.showPartEdges}} (lagerknappen bland vyknapparna till vänster): alla kanter på kropparna ritas då på skissplanet, tunna och svaga, som om du tittade rakt igenom dem oavsett vilken höjd de ligger på. Ett plan som står upprätt, exempelvis lagt på en framsida, visar framsidan på det här sättet. Valet sparas i webbläsaren.
 Knappen med lagren i vyfältet har tre lägen: delarna med alla sina kanter, bara deras bleka konturer, eller helt dolda när de bara är i vägen; dolda delar fästs det inte mot. En punkt som du ritar eller drar nära höjden eller sidan av en annan punkt i skissen linjerar med den, och en streckad blå linje visar det; [[Alt]] håller punkten enbart på rutnätet. Ett klick innanför en markerings ram, på ingen av dess linjer, släpper markeringen, så du behöver inte zooma ut för att hitta en tom plats.

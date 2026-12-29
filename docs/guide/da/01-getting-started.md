@@ -9,6 +9,8 @@ layerling er et designprogram til 3D-print der kører direkte i din browser. Du 
 
 ## Opret et design
 
+= {{ui:dashboard.createDesign}} lader det aktuelle design forblive gemt og åbner et nyt tomt; [[Shift]]- eller [[Ctrl]]-klik med en markering tager de valgte dele med.
+
 Åbn [layerling.com](https://layerling.com/). Klik på {{ui:dashboard.createDesign}} på startsiden. Editoren åbner med et tomt arbejdsplan, det gitter som alt tager form på.
 
 Har du allerede en fil du vil fortsætte med, så brug {{ui:dashboard.importGeometry}}. Det virker for layerling-designs (`.lyl`) samt STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- eller JPG-filer. Du kan også trække filen fra din filhåndtering over på startsiden.
@@ -55,6 +57,8 @@ Hold musen over en knap for at se dens navn. Er du i tvivl om, hvad en knap gør
 
 ### Omdøb design
 
+= {{ui:dashboard.nameAndDescription}} åbner ét vindue til både navn og beskrivelse af designet.
+
 {{ui:editor.renameProject}}: blyanten ved siden af navnet helt øverst. Skriv det nye navn og tryk [[Enter]]. Knappen ved siden af, {{ui:dashboard.nameAndDescription}}, åbner ét vindue til begge dele, navnet og beskrivelsen.
 
 ### Designnavn
@@ -91,6 +95,8 @@ Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden, hvor du kan støtt
 
 ### Fokustilstand
 
+= Giver mere plads til arbejdet ved at skjule titellinjen og sidefoden; klik på tilbageknappen i den kompakte fokuslinje eller tryk [[Ctrl]]+[[Shift]]+[[F]] for at vende tilbage.
+
 På en lille skærm giver {{ui:focusMode.enter}} titellinjen og sidefoden til arbejdet: knappen med de to pile, der peger udad, øverst til højre, [[Ctrl]]+[[Shift]]+[[F]] eller kommandosøgningen slår den til. Båndet rykker op, og visningen når ned til vinduets kant. En lille bjælke under båndet beholder huset til startsiden, plusknappen til {{ui:dashboard.createDesign}}, fanerne {{ui:editor.modeGeometry}} og {{ui:editor.modeSketch}}, forstørrelsesglasset, indstillingerne og knappen med de to pile, der peger indad, som afslutter fokustilstanden; træk bjælken i dens greb et andet sted hen, et dobbeltklik på grebet sætter den tilbage. layerling husker valget i denne browser, og mens browseren fylder hele skærmen (F11), skifter den selv til fokustilstand.
 Bjælken viser også designets navn; klik på det for at omdøbe designet uden at forlade fokustilstand.
 Lad musemarkøren hvile ved vinduets nederste kant for at skyde sidefoden ind over visningen; den forsvinder igen kort efter, du flytter den væk.
@@ -118,6 +124,8 @@ Som eksempel bygger vi en kasse med et hul.
 Sådan laves borehuller, slidser og lommer. Kapitlet [Solider og huller](chapter:solids-and-holes) forklarer det i detaljer.
 
 ## Nyt siden dit seneste besøg
+
+= Åbner listen over nyheder i hver version med den nyeste øverst.
 
 Når du åbner layerling igen efter en opdatering, viser et kort på startsiden hvad der er tilføjet siden du var her sidst: hver version siden da, den nyeste først. Efter et langt fravær scroller du ned i kortet. Nedenunder tilføjer {{ui:whatsNew.earlier}} også versionerne fra før dit seneste besøg. Luk det med {{ui:whatsNew.dismiss}} og det forbliver væk indtil næste opdatering. {{ui:whatsNew.footerLink}} i sidefoden på startsiden viser de seneste tilføjelser igen til enhver tid. I editoren åbner knappen {{ui:whatsNew.footerLink}} ved siden af {{ui:editor.guide}} øverst til højre den samme liste, og det gør kommandosøgningen også; den bliver åben ved siden af dit design, mens du prøver det nye. Browseren husker den seneste version du så, og intet om dig forlader den.
 

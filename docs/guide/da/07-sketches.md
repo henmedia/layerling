@@ -218,6 +218,8 @@ Uden markering skubber et dobbeltklik på et tomt sted det ind i midten af visni
 > {{ui:workspace.doubleClickCentersView}} i indstillingerne slår dobbeltklikket fra.
 :::
 
+= {{ui:sketch.showMeasurements}} skjuler og viser linjelængder, vinkler og punktkoordinater i skitsen.
+
 ::: Mål
 Klik på en linje eller et punkt.
 => Skitsen viser længden af linjen, eller for et punkt længden af de linjer der mødes dér.
@@ -269,6 +271,9 @@ Et hjørne viser ingen vinkel hvor en kurve møder det, eller hvor mere end to l
 
 ## Runding eller fasing af hjørner
 
+= {{ui:sketch.chamferCorner}}: skærer et hjørne af omridset skråt af.
+= {{ui:sketch.filletCorner}}: afrunder et hjørne af omridset med den valgte radius.
+
 Klik et hjørnepunkt og vælg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}}. Et lille felt dukker op for {{ui:sketch.filletRadius}} eller {{ui:sketch.chamferDistance}}. Indtast størrelsen og bekræft med fluebenet. Det virker for hjørner mellem to lige linjer. Feltet starter med den størrelse, du brugte sidst, hver for sig for afrunding og fas, så det næste hjørne får det samme med et klik og [[Enter]].
 
 Flere hjørner på én gang virker også: vælg dem med [[Shift]] og et klik hver, eller træk en ramme omkring dem, og vælg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}} fra den bjælke der dukker op. Alle får den samme radius eller afstand. Hvor to valgte hjørner deler en side, tager hver højst 45 % af den, så et rektangel rundet hele vejen rundt bliver ens ved hvert hjørne. Punkter der ikke er et hjørne mellem to lige linjer udelades, og beskeden siger hvor mange. En ramme omkring en hel form, eller et klik inden i den, vælger dens hjørner og dens linjer sammen, og bjælken tilbyder så {{ui:sketch.curveLine}} og {{ui:sketch.straightenLine}} for alle de valgte linjer ved siden af hjørneværktøjerne.
@@ -276,6 +281,8 @@ Flere hjørner på én gang virker også: vælg dem med [[Shift]] og et klik hve
 ![Hjørnet øverst til venstre er rundet med 12 mm radius.](shot:sketch-fillet)
 
 ## Spejling
+
+= Spejler en kopi af de markerede punkter og linjer over en lodret eller vandret akse eller over en lige linje.
 
 Markér punkter og linjer (klik, [[Shift]] og klik, eller træk en ramme om dem), og klik på {{ui:sketch.mirror}} i bjælken. Vælg så aksen: {{ui:sketch.mirrorLeftRight}} spejler om den lodrette akse gennem midten af pladen, {{ui:sketch.mirrorTopBottom}} om den vandrette, og {{ui:sketch.mirrorAcrossLine}} om en ret linje i skitsen, som du klikker på bagefter. Kopien lander på den anden side, og originalen bliver; intet er knyttet sammen, så du kan ændre hver for sig. Punkter på aksen deles, så et halvt omrids, hvis ender ligger på aksen, bliver til ét lukket omrids: tegn halvdelen af en vinkelbeslag, markér den, spejl den og lav legemet. En hjælpelinje er en god akse. [[Esc]] annullerer.
 
@@ -297,6 +304,8 @@ Klik på {{ui:sketch.finishSketch}}. Omridset står som en form på arbejdsplane
 En skitse uden noget i lukkes blot af {{ui:sketch.finishSketch}}, som af {{ui:sketch.cancel}}. Har du åbnet en krops skitse og slettet alt i den, fjerner {{ui:sketch.finishSketch}} kroppen; Fortryd henter den tilbage. Er omridset ikke lukket, siger meddelelsen det, og de åbne ender har en rød ring, indtil du ændrer skitsen.
 
 Hvert lukket omrids skal være entydigt. Mødes tre eller flere linjer, så det ikke er til at se, for eksempel to hjørner af et rektangel forbundet ad en ekstra vej, bygger {{ui:sketch.finishSketch}} ingenting: punkterne får røde ringe, indtil du sletter de overflødige linjer dér. To omrids, der kun deler ét punkt, er i orden. Linjer uden for et lukket omrids, fx en ende, der stikker ud, hører ikke med til legemet, og meddelelsen siger, hvor mange der var. En side uden længde, opstået ved at trække et punkt hen på naboen, foldes væk.
+
+= {{ui:sketch.showPartEdges}} skifter mellem at vise alle kanter fra andre legemer på skitseplanet, kun svage omrids eller skjule dem.
 
 Ligger arbejdsplanet på siden af en form, tegner du den måde du ser på den side: op i skitsen er også op på den færdige form. Det svage omrids af formen i skitsevisningen viser hvor den står. Hvis arbejdsplanet skærer gennem en form, viser skitsevisningen omridset af det snit i stedet, så en hul form vises som en ring og du kan justere skitsen med dens vægge. Et punkt du sætter eller trækker tæt på et hjørne af disse omrids snapper præcis på det; en lille blå ring viser det. Sådan tager du kanter af andre former med i skitsen, selv når arbejdsplanet ikke ligger præcis på dem. For at spore rundt om eksisterende arbejde slår du {{ui:sketch.showPartEdges}} til (lagknappen i visningsknapperne til venstre): alle kanter på formerne tegnes så på skitseplanet, tynde og svage, som om du kiggede gennem dem, uanset hvilken højde de ligger på. Et plan der står lodret, sat på en frontflade for eksempel, viser forsiden på denne måde. Valget gemmes i browseren.
 Knappen med lagene i visningsbjælken har tre tilstande: delene med alle deres kanter, kun deres blege omrids, eller helt skjult, når de bare er i vejen; skjulte dele fanges der ikke til. Et punkt, du tegner eller trækker tæt på højden eller siden af et andet punkt i skitsen, retter sig ind efter det, og en stiplet blå linje viser det; [[Alt]] holder punktet til gitteret alene. Et klik inden for en markerings ramme, på ingen af dens linjer, slipper markeringen, så du ikke behøver zoome ud for at finde et tomt sted.

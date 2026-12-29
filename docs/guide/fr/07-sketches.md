@@ -218,6 +218,8 @@ Sans sélection, double-cliquez sur un endroit vide pour le faire glisser au mil
 > {{ui:workspace.doubleClickCentersView}} dans les réglages désactive le double-clic.
 :::
 
+= {{ui:sketch.showMeasurements}} masque et affiche les longueurs de lignes, les angles et les coordonnées des points dans l'esquisse.
+
 ::: Dimensions
 Cliquez sur une ligne ou un point.
 => L'esquisse affiche la longueur de la ligne, ou pour un point, les longueurs des lignes qui s'y rejoignent.
@@ -269,6 +271,9 @@ Un coin ne montre aucun angle à l'endroit où une courbe le rencontre, ni à l'
 
 ## Arrondir ou chanfreiner les coins
 
+= {{ui:sketch.chamferCorner}} : coupe en biseau un coin du contour.
+= {{ui:sketch.filletCorner}} : arrondit un coin du contour selon le rayon choisi.
+
 Cliquez sur un point d'angle et choisissez {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}}. Un petit champ apparaît pour le {{ui:sketch.filletRadius}} ou le {{ui:sketch.chamferDistance}}. Saisissez la taille et confirmez avec la coche. Cela fonctionne pour les coins entre deux lignes droites. Le champ reprend la dernière valeur utilisée, séparément pour l'arrondi et le chanfrein : le coin suivant reçoit la même chose d'un clic puis [[Enter]].
 
 Plusieurs coins fonctionnent également : sélectionnez-les avec [[Maj]] et cliquez sur chacun, ou tracez un cadre autour d'eux et choisissez {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}} dans la barre qui apparaît. Tous ont le même rayon ou distance. Lorsque deux coins sélectionnés partagent un côté, chacun en occupe au maximum 45 %, de sorte qu'un rectangle arrondi sur tout son pourtour ressort pareil à chaque coin. Les points qui ne constituent pas un coin entre deux lignes droites sont laissés de côté et le message indique leur nombre. Un cadre autour d'une forme entière, ou un clic à l'intérieur de celle-ci, sélectionne ses coins et ses lignes ensemble, et la barre propose alors {{ui:sketch.curveLine}} et {{ui:sketch.straightenLine}} pour toutes les lignes sélectionnées à côté des outils de coin.
@@ -276,6 +281,8 @@ Plusieurs coins fonctionnent également : sélectionnez-les avec [[Maj]] et cli
 ![Le coin en haut à gauche est arrondi avec un rayon de 12 mm.](shot:sketch-fillet)
 
 ## Symétrie
+
+= Crée une copie en miroir des points et lignes sélectionnés par rapport à un axe vertical ou horizontal, ou par rapport à une ligne droite.
 
 Sélectionnez des points et des lignes (clic, [[Maj]] et clic, ou un cadre tiré autour) et cliquez sur {{ui:sketch.mirror}} dans la barre. Choisissez ensuite l'axe : {{ui:sketch.mirrorLeftRight}} fait la symétrie par rapport à l'axe vertical passant par le milieu de la plaque, {{ui:sketch.mirrorTopBottom}} par rapport à l'horizontal, et {{ui:sketch.mirrorAcrossLine}} par rapport à une ligne droite de l'esquisse sur laquelle vous cliquez ensuite. La copie se place de l'autre côté et l'original reste ; rien n'est lié, vous pouvez modifier chacun séparément. Les points sur l'axe sont partagés : un demi-contour dont les extrémités sont sur l'axe devient un contour fermé. Dessinez la moitié d'une équerre, sélectionnez-la, faites la symétrie et créez le corps. Une ligne de construction fait un bon axe. [[Échap]] annule.
 
@@ -297,6 +304,8 @@ Cliquez sur {{ui:sketch.finishSketch}}. Le contour constitue un corps sur le pla
 Une esquisse qui ne contient rien est simplement fermée par {{ui:sketch.finishSketch}}, comme par {{ui:sketch.cancel}}. Si vous avez ouvert l’esquisse d’un corps et tout supprimé, {{ui:sketch.finishSketch}} retire le corps ; Annuler le ramène. Si le contour n’est pas fermé, le message le dit et les extrémités ouvertes sont entourées en rouge jusqu’à ce que vous modifiiez l’esquisse.
 
 Chaque contour fermé doit être sans ambiguïté. Quand trois lignes ou plus se rejoignent de sorte que ce n'est pas clair, par exemple deux coins d'un rectangle reliés par un second chemin, {{ui:sketch.finishSketch}} ne construit rien : ces points sont entourés de rouge tant que vous n'y supprimez pas les lignes en trop. Deux contours qui ne partagent qu'un point ne posent pas de problème. Les lignes hors d'un contour fermé, comme un bout qui dépasse, ne font pas partie du corps, et le message dit combien il y en avait. Un côté sans longueur, laissé en tirant un point sur son voisin, est simplement supprimé.
+
+= {{ui:sketch.showPartEdges}} bascule entre l'affichage de toutes les arêtes des autres corps sur le plan d'esquisse, des contours pâles uniquement ou leur masquage.
 
 Si le plan de travail se trouve sur le côté d'un corps, vous dessinez la façon dont vous regardez ce côté : le haut dans l'esquisse se trouve également sur le corps fini. Le léger contour du corps dans la vue d’esquisse montre où il se trouve. Si le plan de travail traverse un corps, la vue d'esquisse affiche à la place le contour de cette coupe, de sorte qu'un corps creux apparaît comme un anneau et que vous pouvez aligner l'esquisse avec ses parois. Un point que vous définissez ou faites glisser près d'un coin de ces contours s'aligne exactement dessus ; un petit anneau bleu le montre. De cette façon, vous incorporez les bords d'autres corps dans l'esquisse, même lorsque le plan de travail ne repose pas exactement sur eux. Pour tracer autour d'un travail existant, activez {{ui:sketch.showPartEdges}} (le bouton des calques dans les boutons de vue à gauche) : toutes les arêtes des corps sont alors dessinées sur le plan de l'esquisse, fines et pâles, comme si vous regardiez à travers, à quelque hauteur qu'elles se trouvent. Un plan debout, posé sur une face avant par exemple, montre ainsi la vue de face. Le choix est gardé dans le navigateur.
 Le bouton des calques dans la barre de vue a trois états : les pièces avec toutes leurs arêtes, seulement leurs contours pâles, ou masquées entièrement quand elles gênent ; rien ne s’accroche aux pièces masquées. Un point dessiné ou déplacé près de la hauteur ou du côté d’un autre point de l’esquisse s’aligne sur lui, et une ligne bleue en pointillés le montre ; [[Alt]] garde le point sur la grille seule. Un clic dans le cadre d’une sélection, sur aucune de ses lignes, lâche la sélection : inutile de dézoomer pour trouver un endroit vide.

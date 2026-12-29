@@ -14,8 +14,8 @@ export type ToolCardSource = {
    * one it takes the section's opening, where that says what the tool does and names the tool only further down.
    */
   key?: string;
-  /** Where in the section the text lives: a paragraph (default), a Markdown table row (`table`), or a `:::` tool card (`card`). */
-  from?: "table" | "card";
+  /** Where in the section the text lives: a paragraph (default), a Markdown table row (`table`), a `:::` tool card (`card`), or a standalone `= ` lead line (`lead`). */
+  from?: "table" | "card" | "lead";
   /** Begin at the sentence that names the tool: the text is about something else before it. */
   fromKey?: boolean;
   /** Begin right after the sentence that writes this message key: the text is about something else up to there. */
@@ -96,8 +96,8 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "view-protractor": { chapter: "02", section: "the-view-bar", key: "camera.protractor", from: "table" },
   "view-note": { chapter: "02", section: "the-view-bar", key: "editor.tool.note", from: "table" },
   "view-note-visible": { chapter: "02", section: "the-view-bar", key: "visibility.notes", from: "table" },
-  "view-sketch-measurements": { chapter: "07", section: "view-and-dimensions", key: "sketch.showMeasurements", fromKey: true, sentences: 1 },
-  "view-sketch-part-edges": { chapter: "07", section: "making-a-body-from-it", key: "sketch.showPartEdges", fromKey: true, sentences: 1 },
+  "view-sketch-measurements": { chapter: "07", section: "view-and-dimensions", key: "sketch.showMeasurements", from: "lead" },
+  "view-sketch-part-edges": { chapter: "07", section: "making-a-body-from-it", key: "sketch.showPartEdges", from: "lead" },
 
   // Sketch mode tools
   "sketch-line": { chapter: "07", section: "drawing-tools", key: "sketch.line", from: "card" },
@@ -113,10 +113,10 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "sketch-select": { chapter: "07", section: "select-and-change", key: "sketch.select", from: "card" },
   "sketch-image": { chapter: "07", section: "select-and-change", key: "sketch.addImage", from: "card" },
   "sketch-refine": { chapter: "07", section: "select-and-change", key: "sketch.refine", from: "card" },
-  "sketch-chamfer": { chapter: "07", section: "rounding-or-chamfering-corners", key: "sketch.chamferCorner", sentences: 1 },
-  "sketch-fillet": { chapter: "07", section: "rounding-or-chamfering-corners", key: "sketch.filletCorner", sentences: 1 },
+  "sketch-chamfer": { chapter: "07", section: "rounding-or-chamfering-corners", key: "sketch.chamferCorner", from: "lead" },
+  "sketch-fillet": { chapter: "07", section: "rounding-or-chamfering-corners", key: "sketch.filletCorner", from: "lead" },
   "sketch-erase": { chapter: "07", section: "select-and-change", key: "sketch.erase", from: "card" },
-  "sketch-mirror": { chapter: "07", section: "mirroring", key: "sketch.mirror", sentences: 2 },
+  "sketch-mirror": { chapter: "07", section: "mirroring", from: "lead" },
   "sketch-stroke": { chapter: "07", section: "building-as-a-stroke", key: "sketch.stroke", sentences: 2 },
   "sketch-finish": { chapter: "07", section: "making-a-body-from-it", key: "sketch.finishSketch", sentences: 2 },
   "sketch-extrude": { chapter: "07", section: "starting-a-sketch", key: "sketch.extrude" },
@@ -125,13 +125,13 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "sketch-edit": { chapter: "07", section: "making-a-body-from-it", key: "inspector.editSketch", fromKey: true, sentences: 1 },
 
   // Title row and footer tools
-  "top-focus-mode": { chapter: "01", section: "focus-mode", key: "focusMode.enter", sentences: 1 },
+  "top-focus-mode": { chapter: "01", section: "focus-mode", from: "lead" },
   "top-command-search": { chapter: "01", section: "search-commands", key: "palette.open" },
-  "top-whats-new": { chapter: "01", section: "new-since-your-last-visit", sentences: 1 },
-  "top-interactive-help": { chapter: "13", section: "interactive-help", sentences: 3 },
-  "top-new-design": { chapter: "01", section: "creating-a-design", key: "dashboard.createDesign", fromKey: true, sentences: 2 },
-  "top-bug-report": { chapter: "12", section: "reporting-a-bug", key: "editor.bugReport", sentences: 2 },
-  "top-name-description": { chapter: "01", section: "rename-design", key: "dashboard.nameAndDescription", fromKey: true, sentences: 1 },
+  "top-whats-new": { chapter: "01", section: "new-since-your-last-visit", from: "lead" },
+  "top-interactive-help": { chapter: "13", section: "interactive-help", from: "lead" },
+  "top-new-design": { chapter: "01", section: "creating-a-design", key: "dashboard.createDesign", from: "lead" },
+  "top-bug-report": { chapter: "12", section: "reporting-a-bug", from: "lead" },
+  "top-name-description": { chapter: "01", section: "rename-design", key: "dashboard.nameAndDescription", from: "lead" },
   "top-settings": { chapter: "01", section: "workspace-settings", key: "editor.workspaceSettings", sentences: 1 },
   "top-theme": { chapter: "01", section: "theme", key: "common.theme", sentences: 1 },
 };

@@ -218,6 +218,8 @@ Hiçbir şey seçili değilken boş bir noktaya çift tıklayarak orayı görün
 > Ayarlardaki {{ui:workspace.doubleClickCentersView}} seçeneği çift tıklamayı kapatır.
 :::
 
+= {{ui:sketch.showMeasurements}} çizimdeki çizgi uzunluklarını, açıları ve nokta koordinatlarını gizler ve gösterir.
+
 ::: Ölçüler
 Bir çizgiye veya noktaya tıklayın.
 => Çizim, çizginin uzunluğunu ya da bir nokta için orada buluşan çizgilerin uzunluklarını gösterir.
@@ -269,6 +271,9 @@ Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede a
 
 ## Köşeleri yuvarlama veya pah kırma
 
+= {{ui:sketch.chamferCorner}}: dış hattın bir köşesini eğik olarak keser.
+= {{ui:sketch.filletCorner}}: dış hattın bir köşesini belirlediğiniz yarıçapla yuvarlar.
+
 Bir köşe noktasına tıklayın ve {{ui:sketch.filletCorner}} veya {{ui:sketch.chamferCorner}} seçeneğini seçin. {{ui:sketch.filletRadius}} veya {{ui:sketch.chamferDistance}} için küçük bir alan belirir. Boyutu girin ve onay işaretiyle onaylayın. Bu, iki düz çizgi arasındaki köşeler için çalışır. Alan, yuvarlatma ve pah için ayrı ayrı, en son kullandığınız ölçüyle başlar; böylece sonraki köşe bir tık ve [[Enter]] ile aynısını alır.
 
 Aynı anda birden fazla köşe de yapılabilir: bunları [[Shift]] ile tek tek tıklayarak veya etraflarına bir çerçeve çekerek seçin ve beliren çubuktan {{ui:sketch.filletCorner}} veya {{ui:sketch.chamferCorner}} seçeneğini seçin. Hepsi aynı yarıçapı veya mesafeyi alır. İki seçili köşe bir kenarı paylaştığında her biri kenarın en fazla %45'ini alır; böylece her tarafı yuvarlatılan bir dikdörtgenin her köşesi eşit çıkar. İki düz çizgi arasındaki bir köşe olmayan noktalar hariç tutulur ve mesaj kaç tane olduğunu bildirir. Tüm şeklin etrafına çekilen bir çerçeve veya içine yapılan bir tıklama, şeklin köşelerini ve çizgilerini birlikte seçer ve çubuk o zaman köşe araçlarının yanında tüm seçili çizgiler için {{ui:sketch.curveLine}} ve {{ui:sketch.straightenLine}} seçeneklerini sunar.
@@ -276,6 +281,8 @@ Aynı anda birden fazla köşe de yapılabilir: bunları [[Shift]] ile tek tek t
 ![Sol üstteki köşe 12 mm yarıçapla yuvarlatılmış.](shot:sketch-fillet)
 
 ## Aynalama
+
+= Seçili nokta ve çizgilerin bir kopyasını dikey veya yatay bir eksene ya da düz bir çizgiye göre aynalar.
 
 Noktaları ve çizgileri seçin (tıklayın, [[Shift]] ile tıklayın veya etraflarına bir çerçeve çekin) ve çubuktaki {{ui:sketch.mirror}} düğmesine tıklayın. Ardından ekseni seçin: {{ui:sketch.mirrorLeftRight}} tablanın ortasından geçen dikey eksen boyunca, {{ui:sketch.mirrorTopBottom}} yatay eksen boyunca ve {{ui:sketch.mirrorAcrossLine}} ise ardından tıkladığınız çizimdeki düz bir çizgi boyunca aynalar. Kopya diğer tarafa eklenir ve orijinal kalır; hiçbir şey birbirine bağlı değildir, bu nedenle her birini tek başına değiştirebilirsiniz. Eksen üzerinde yer alan noktalar paylaşılır; böylece uçları eksen üzerinde duran yarım bir dış hat tek bir kapalı dış hat haline gelir: bir braketin yarısını çizin, seçin, aynalayın ve gövdeyi oluşturun. Bir yardımcı çizgi iyi bir eksen oluşturur. [[Esc]] iptal eder.
 
@@ -297,6 +304,8 @@ Yardımcı çizgi, gövdenin bir parçası olmadan noktaları yerleştirmenize y
 İçinde hiçbir şey olmayan bir eskiz, tıpkı {{ui:sketch.cancel}} ile olduğu gibi {{ui:sketch.finishSketch}} ile doğrudan kapatılır. Bir gövdenin eskizini açıp içindeki her şeyi sildiyseniz, {{ui:sketch.finishSketch}} gövdeyi kaldırır; Geri Al işlemi gövdeyi geri getirir. Dış hat kapalı değilse, mesaj bunu bildirir ve siz eskizi değiştirene kadar açık uçlar kırmızı halkayla işaretlenir.
 
 Her kapalı dış hat açıkça ayırt edilebilir olmalıdır. Örneğin bir dikdörtgenin iki köşesinin ikinci bir yolla birbirine bağlanması gibi üç veya daha fazla çizginin kesişip belirsizlik oluşturduğu yerlerde {{ui:sketch.finishSketch}} hiçbir şey oluşturmaz: Oradaki gereksiz çizgileri silene kadar söz konusu noktalar kırmızı halkayla gösterilir. Yalnızca tek bir noktayı paylaşan iki dış hat sorun oluşturmaz. Dışarı taşan bir uç gibi hiçbir kapalı dış hatta ait olmayan çizgiler gövdeye dahil edilmez ve mesajda bunlardan kaç tane olduğu belirtilir. Bir noktanın komşusunun üzerine sürüklenmesiyle uzunluğu sıfıra düşen kenarlar otomatik olarak kapatılıp kaldırılır.
+
+= {{ui:sketch.showPartEdges}} çizim düzleminde diğer gövdelerin tüm kenarlarını gösterme, yalnızca soluk dış hatlar veya gizleme arasında geçiş yapar.
 
 Çalışma düzlemi bir gövdenin yan yüzeyi üzerindeyse, o yüzeye baktığınız yönden çizim yaparsınız: Eskizdeki yukarı yön, tamamlanan gövdede de yukarı yöndür. Eskiz görünümündeki gövdenin soluk dış hattı, gövdenin nerede durduğunu gösterir. Çalışma düzlemi bir gövdeyi kesip geçiyorsa, eskiz görünümü bunun yerine o kesitin dış hattını gösterir; böylece içi boş bir gövde halka şeklinde görünür ve eskizi duvarlarıyla hizalayabilirsiniz. Bu dış hatların bir köşesine yakın bir yere koyduğunuz veya sürüklediğiniz bir nokta tam olarak köşeye yakalanır; bunu küçük mavi bir halka gösterir. Bu sayede çalışma düzlemi tam olarak üzerlerinde olmasa bile diğer gövdelerin kenarlarını eskize alabilirsiniz. Mevcut bir parçanın üzerinden çizim yapmak için {{ui:sketch.showPartEdges}} seçeneğini (soldaki görünüm düğmelerindeki katmanlar düğmesi) açın: Hangi yükseklikte olurlarsa olsunlar, gövdelerin tüm kenarları sanki içlerinden bakıyormuşsunuz gibi eskiz düzlemine ince ve soluk biçimde çizilir. Örneğin bir ön yüzeye yerleştirilmiş dik bir düzlem, bu şekilde ön görünümü gösterir. Bu tercih tarayıcıda saklanır.
 Görünüm çubuğundaki katmanlar simgeli düğmenin üç durumu vardır: tüm kenarlarıyla parçalar, yalnızca soluk dış hatları ya da sadece engel oluyorlarsa tamamen gizlenmiş hali; gizlenen parçalara yakalama yapılmaz. Eskizdeki başka bir noktanın hizasına veya yanına yakın çizdiğiniz ya da sürüklediğiniz bir nokta onunla hizalanır ve kesikli mavi bir çizgi bunu gösterir; [[Alt]] noktayı yalnızca ızgara üzerinde tutar. Bir seçimin çerçevesi içinde, çizgilerinden hiçbirine değmeden tıklamak seçimi bırakır; böylece boş bir yer bulmak için uzaklaşmanız gerekmez.

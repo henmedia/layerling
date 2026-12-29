@@ -46,6 +46,8 @@ Een toets die de editor al gebruikt, een die de browser voor zichzelf houdt (zoa
 
 ## Interactieve hulp
 
+= Klik op een knop, veld of handvat voor een korte uitleg en om het bijbehorende gedeelte in de handleiding te openen ([[Shift]]+[[F1]]).
+
 Weet je niet waar je over een knop of een veld kunt lezen? Laat het programma je erheen brengen. Klik op het vraagteken in het gebied {{ui:editor.group.help}} of druk op [[Shift]]+[[F1]]. De aanwijzer wordt een vraagteken en alles wat eronder ligt, krijgt een rand.
 
 - Klik op een knop, een veld, een schakelaar, een greep, een groep van het lint of de titelbalk van een venster. Het doet dan **niet** wat het anders doet. In plaats daarvan opent een klein venster met de naam van het element, een korte samenvatting van het deel van deze handleiding dat erover gaat, maximaal twee andere plekken waar het genoemd wordt en {{ui:interactiveHelp.open}}.

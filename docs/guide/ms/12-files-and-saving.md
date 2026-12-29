@@ -209,6 +209,8 @@ Bagi mesh kecil dengan muka bulat, sehingga 4,000 segi tiga, alat tepi melakukan
 
 ## Melaporkan pepijat
 
+= Menyimpan reka bentuk dan butiran teknikal (versi, pelayar, saiz skrin, mesej terkini dan ralat) sebagai fail ZIP untuk dilampirkan di forum atau GitHub.
+
 Jika layerling melakukan sesuatu yang tidak dijangka, simpan {{ui:editor.bugReport}}: pautannya terletak di bahagian kaki halaman di bawah. Ia merupakan fail ZIP, kerana GitHub dan banyak forum menolak fail .lyl kosong: di dalamnya terdapat reka bentuk anda sebagai .lyl dan fail teks ringkas dengan versi, pelayar, saiz skrin, mesej terakhir dan sebarang ralat. Halaman mula membuka ZIP itu seperti sandaran, atau anda boleh menyahpadatnya dan membuka fail .lyl tersebut. Tiada maklumat peribadi di dalamnya. Lampirkan fail itu pada hantaran anda di forum atau di GitHub, supaya masalah tersebut dapat diteliti dengan tepat menggunakan reka bentuk anda.
 
 Jika layerling berhenti dengan ralat, tetingkap bersama mesej ralat akan dipaparkan dan bukannya halaman kosong. Daripadanya anda boleh menyimpan keadaan reka bentuk yang terakhir disimpan dalam pelayar sebagai fail .lyl, kembali ke halaman gambaran keseluruhan, atau memulakan reka bentuk baharu. Mesej ralat daripada tetingkap itu dan fail yang disimpan sangat membantu semasa anda melaporkannya.

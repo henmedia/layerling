@@ -218,6 +218,8 @@ Senza nulla selezionato, fai doppio clic su un punto vuoto per portarlo al centr
 > {{ui:workspace.doubleClickCentersView}} nelle impostazioni disattiva il doppio clic.
 :::
 
+= {{ui:sketch.showMeasurements}} nasconde e mostra lunghezze delle linee, angoli e coordinate dei punti nello schizzo.
+
 ::: Misure
 Fai clic su una linea o su un punto.
 => Lo schizzo mostra la lunghezza della linea oppure, per un punto, le lunghezze delle linee che vi si incontrano.
@@ -269,6 +271,9 @@ Un angolo non viene mostrato se in quel punto si incontra una curva o se si unis
 
 ## Arrotondare o smussare gli angoli
 
+= {{ui:sketch.chamferCorner}}: taglia in diagonale un angolo del contorno.
+= {{ui:sketch.filletCorner}}: arrotonda un angolo del contorno con il raggio impostato.
+
 Fai clic su un punto d’angolo e scegli {{ui:sketch.filletCorner}} oppure {{ui:sketch.chamferCorner}}. Compare un piccolo campo per impostare {{ui:sketch.filletRadius}} o {{ui:sketch.chamferDistance}}. Inserisci la misura e confermala con il segno di spunta. Lo strumento funziona sugli angoli formati da due linee rette. Il campo parte dall'ultima misura usata, distinta per raccordo e smusso, così l'angolo successivo riceve la stessa con un clic e [[Enter]].
 
 Puoi modificare più angoli insieme: selezionali tenendo premuto [[Maiusc]] e facendo clic su ciascuno, oppure racchiudili in un riquadro, quindi scegli {{ui:sketch.filletCorner}} o {{ui:sketch.chamferCorner}} dalla barra che appare. Tutti ricevono lo stesso raggio o la stessa distanza. Se due angoli selezionati condividono un lato, ciascuno può occupare al massimo il 45% di quel lato: un rettangolo arrotondato su tutti i lati risulterà quindi uniforme. I punti che non sono angoli tra due linee rette vengono esclusi e un messaggio indica quanti. Un riquadro attorno a un’intera forma, o un clic al suo interno, seleziona insieme angoli e linee; la barra propone allora {{ui:sketch.curveLine}} e {{ui:sketch.straightenLine}} per tutte le linee selezionate, accanto agli strumenti per gli angoli.
@@ -276,6 +281,8 @@ Puoi modificare più angoli insieme: selezionali tenendo premuto [[Maiusc]] e fa
 ![L’angolo in alto a sinistra è arrotondato con un raggio di 12 mm.](shot:sketch-fillet)
 
 ## Specchiare
+
+= Specchia una copia dei punti e delle linee selezionati rispetto a un asse verticale o orizzontale, oppure rispetto a una linea retta.
 
 Seleziona punti e linee, facendo clic, tenendo premuto [[Maiusc]] mentre fai clic oppure trascinando un riquadro attorno agli elementi. Poi fai clic su {{ui:sketch.mirror}} nella barra e scegli l’asse: {{ui:sketch.mirrorLeftRight}} riflette rispetto all’asse verticale al centro della piastra; {{ui:sketch.mirrorTopBottom}} rispetto all’asse orizzontale; {{ui:sketch.mirrorAcrossLine}} rispetto a una linea retta dello schizzo che selezioni con un clic. La copia viene aggiunta dall’altro lato e l’originale resta dov’è; non sono collegati, quindi puoi modificarli separatamente. I punti che si trovano sull’asse vengono condivisi: se le estremità di un contorno a metà coincidono con l’asse, il contorno risultante si chiude. Puoi quindi disegnare metà di una staffa, selezionarla, specchiarla e creare il corpo. Una linea di costruzione è un buon asse. [[Esc]] annulla.
 
@@ -297,6 +304,8 @@ Fai clic su {{ui:sketch.finishSketch}}. Il contorno diventa un corpo appoggiato 
 Uno schizzo senza nulla dentro viene semplicemente chiuso da {{ui:sketch.finishSketch}}, come da {{ui:sketch.cancel}}. Se hai aperto lo schizzo di un corpo e cancellato tutto, {{ui:sketch.finishSketch}} rimuove il corpo; Annulla lo riporta indietro. Se il contorno non è chiuso, il messaggio lo dice e le estremità aperte sono cerchiate in rosso finché non modifichi lo schizzo.
 
 Ogni contorno chiuso deve essere inequivocabile. Se tre o più linee si incontrano in modo che non sia chiaro, per esempio due angoli di un rettangolo uniti da un secondo percorso, {{ui:sketch.finishSketch}} non crea nulla: quei punti restano cerchiati in rosso finché lì non elimini le linee in più. Due contorni che condividono un solo punto vanno bene. Le linee fuori da un contorno chiuso, come un'estremità che sporge, non fanno parte del corpo, e il messaggio dice quante erano. Un lato senza lunghezza, rimasto trascinando un punto sul suo vicino, viene semplicemente eliminato.
+
+= {{ui:sketch.showPartEdges}} alterna tra mostrare tutti gli spigoli degli altri corpi sul piano dello schizzo, solo i contorni tenui o nasconderli.
 
 Se il piano di lavoro è appoggiato sul lato di un corpo, disegni guardando quel lato: anche sul corpo finale, la parte superiore dello schizzo sarà rivolta verso l’alto. Il contorno tenue del corpo nella vista Schizzo ne mostra la posizione. Se invece il piano di lavoro attraversa un corpo, la vista Schizzo mostra il contorno del taglio: per esempio, un corpo cavo appare come un anello e puoi allineare lo schizzo alle sue pareti. I punti posizionati o trascinati vicino a un angolo di questi contorni si agganciano esattamente a esso; un piccolo cerchio blu indica l’aggancio. Così puoi includere nello schizzo gli spigoli di altri corpi anche quando il piano di lavoro non vi coincide esattamente. Per ricalcare un oggetto esistente, attiva {{ui:sketch.showPartEdges}} (il pulsante con i livelli tra i comandi della vista a sinistra): tutti gli spigoli dei corpi vengono disegnati sul piano dello schizzo, sottili e tenui, come visti in trasparenza, a qualsiasi altezza si trovino. Un piano verticale, per esempio appoggiato a una faccia anteriore, mostra così la vista frontale. La scelta viene ricordata dal browser.
 Il pulsante dei livelli nella barra della vista ha tre stati: i pezzi con tutti i loro spigoli, solo i loro contorni tenui, oppure nascosti del tutto quando danno solo fastidio; ai pezzi nascosti non ci si aggancia. Un punto disegnato o trascinato vicino all’altezza o al lato di un altro punto dello schizzo si allinea ad esso, e una linea blu tratteggiata lo mostra; [[Alt]] tiene il punto solo sulla griglia. Un clic dentro il riquadro di una selezione, su nessuna delle sue linee, rilascia la selezione, così non serve allontanare la vista per trovare un punto vuoto.

@@ -9,6 +9,8 @@ A layerling egy 3D nyomtatáshoz készült tervezőprogram, amely közvetlenül 
 
 ## Terv létrehozása
 
+= {{ui:dashboard.createDesign}} mentve hagyja a jelenlegi tervet, és új üres tervet nyit; kijelöléssel [[Shift]]- vagy [[Ctrl]]-kattintás a kijelölt részeket is átviszi.
+
 Nyisd meg a [layerling.com](https://layerling.com/) oldalt. A kezdőlapon kattints az {{ui:dashboard.createDesign}} gombra. Megnyílik a szerkesztő egy üres munkasíkkal: ez az a rács, amelyen minden elkészül.
 
 Ha már van egy fájlod, amellyel folytatnád, használd a {{ui:dashboard.importGeometry}} lehetőséget. Ez layerling tervekkel (`.lyl`) és STL, OBJ, 3MF, STEP, SVG, DXF, PNG vagy JPG fájlokkal is működik. A fájlt a fájlkezelőből a kezdőlapra is húzhatod.
@@ -54,6 +56,8 @@ Vidd az egeret egy gomb fölé, és látod a nevét. Ha nem vagy biztos benne, m
 
 ### Terv átnevezése
 
+= {{ui:dashboard.nameAndDescription}} egyetlen ablakot nyit meg a terv nevéhez és leírásához.
+
 {{ui:editor.renameProject}}: a ceruza a név mellett egészen fent. Írd be az új nevet, és nyomd meg az [[Enter]] billentyűt. A mellette lévő gomb, a {{ui:dashboard.nameAndDescription}}, egyetlen ablakot nyit mindkettőhöz, a névhez és a leíráshoz.
 
 ### A terv neve
@@ -90,6 +94,8 @@ Az ablak alján: a {{ui:dashboard.sponsor}} arra az oldalra vezet, ahol támogat
 
 ### Fókusz mód
 
+= Több helyet ad a munkának a címsor és az lábléc elrejtésével; a kompakt fókuszsáv kilépés gombja vagy a [[Ctrl]]+[[Shift]]+[[F]] hozza vissza őket.
+
 Kis képernyőn a {{ui:focusMode.enter}} átadja a címsort és a láblécet a munkának: a jobb felső sarokban a két kifelé mutató nyíllal jelölt gomb, a [[Ctrl]]+[[Shift]]+[[F]] vagy a parancskereső kapcsolja be. A szalag feljebb kerül, a nézet pedig az ablak széléig ér. A szalag alatti kis sáv megtartja a házat a kezdőlaphoz, a plusz gombot az {{ui:dashboard.createDesign}} művelethez, a {{ui:editor.modeGeometry}} és {{ui:editor.modeSketch}} fület, a nagyítót, a beállításokat és a két befelé mutató nyíllal jelölt gombot, amely kilép a módból; a sávot a fogantyújánál fogva máshová húzhatod, a fogantyúra kettőt kattintva visszakerül. A layerling ebben a böngészőben megjegyzi a választást, és amíg a böngésző kitölti az egész képernyőt (F11), magától fókusz módba vált.
 A sáv a terv nevét is mutatja; rákattintva átnevezheted a tervet anélkül, hogy kilépnél a fókusz módból.
 Ha az egérmutatót röviden az ablak alsó szélén pihenteted, a lábléc előcsúszik a nézet fölé, majd elmozdítás után hamarosan újra eltűnik.
@@ -117,6 +123,8 @@ Példaként egy lyukas kockát építünk.
 Így készülnek a furatok, hornyok és zsebek. A [Tömör testek és lyukak](chapter:solids-and-holes) fejezet részletesen elmagyarázza.
 
 ## Újdonságok a legutóbbi látogatásod óta
+
+= Megnyitja az egyes verziók újdonságainak listáját, a legújabbal kezdve.
 
 Ha egy frissítés után újra megnyitod a layerlinget, a kezdőlapon egy kártya felsorolja, mi került be azóta, hogy utoljára itt jártál: minden azóta megjelent verziót, a legújabbal kezdve. Hosszabb távollét után a kártyán belül görgethetsz lefelé. Alattuk a {{ui:whatsNew.earlier}} a legutóbbi látogatásod előtti verziókat is hozzáadja. Az {{ui:whatsNew.dismiss}} gombbal bezárod, és a következő frissítésig nem jelenik meg. A kezdőlap láblécében a {{ui:whatsNew.footerLink}} bármikor újra megmutatja a legutóbbi újdonságokat. A szerkesztőben ugyanezt a listát nyitja meg a jobb felső sarokban, a {{ui:editor.guide}} mellett lévő {{ui:whatsNew.footerLink}} gomb vagy a parancskeresés; nyitva marad a terved mellett, amíg kipróbálod az újdonságokat. A böngésző megjegyzi az utoljára látott verziót, és rólad semmi sem hagyja el.
 

@@ -209,6 +209,8 @@ Pentru o plasă mică cu fețe rotunde, până la 4.000 de triunghiuri, uneltele
 
 ## Raportarea unei erori
 
+= Salvează proiectul și detaliile tehnice (versiune, browser, dimensiunea ecranului, mesaje recente și erori) într-un fișier ZIP de atașat pe forum sau GitHub.
+
 Dacă layerling face ceva neașteptat, salvează un {{ui:editor.bugReport}}: legătura se află în subsol, jos. Este un fișier ZIP, deoarece GitHub și multe forumuri refuză un .lyl simplu: înăuntru se află proiectul tău ca .lyl și un scurt fișier text cu versiunea, browserul, dimensiunea ecranului, ultimele mesaje și eventualele erori. Pagina de start deschide ZIP-ul ca pe o copie de siguranță, sau îl despachetezi și deschizi .lyl-ul. Nu conține nimic personal. Atașează fișierul la postarea ta de pe forum sau de pe GitHub, astfel încât problema să poată fi urmărită exact pe proiectul tău.
 
 Dacă layerling se oprește cu o eroare, în locul unei pagini goale apare o fereastră cu mesajul de eroare. Din ea poți salva ca fișier .lyl starea proiectului stocată ultima dată în browser, te poți întoarce la prezentarea generală sau poți începe un proiect nou. Mesajul de eroare din fereastră și fișierul salvat ajută când raportezi.

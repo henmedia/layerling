@@ -218,6 +218,8 @@ Ist nichts ausgewählt, schiebt ein Doppelklick auf eine freie Stelle sie in die
 > {{ui:workspace.doubleClickCentersView}} in den Einstellungen schaltet den Doppelklick ab.
 :::
 
+= {{ui:sketch.showMeasurements}} blendet Linienlängen, Winkel und Punktkoordinaten in der Skizze aus und wieder ein.
+
 ::: Maße
 Eine Linie oder einen Punkt anklicken.
 => Die Skizze zeigt bei einer Linie ihre Länge, bei einem Punkt die Längen der Linien, die dort zusammentreffen.
@@ -269,6 +271,9 @@ Wo eine Kurve an die Ecke stößt oder mehr als zwei Linien zusammenlaufen, gibt
 
 ## Ecken runden oder fasen
 
+= {{ui:sketch.chamferCorner}}: schneidet eine Ecke des Umrisses schräg ab.
+= {{ui:sketch.filletCorner}}: rundet eine Ecke des Umrisses mit dem eingestellten Radius ab.
+
 Klicke auf einen Eckpunkt und wähle {{ui:sketch.filletCorner}} oder {{ui:sketch.chamferCorner}}. Es erscheint ein kleines Feld für den {{ui:sketch.filletRadius}} beziehungsweise den {{ui:sketch.chamferDistance}}. Trage das Maß ein und bestätige mit dem Haken. Das geht für Ecken zwischen zwei geraden Linien. Das Feld beginnt mit dem zuletzt benutzten Maß, für Rundung und Fase getrennt: Die nächste Ecke bekommt dasselbe mit einem Klick und [[Enter]].
 
 Auch mehrere Ecken auf einmal gehen: Wähle sie mit [[Umschalt]] und je einem Klick oder ziehe einen Rahmen darum, und nimm {{ui:sketch.filletCorner}} oder {{ui:sketch.chamferCorner}} aus der Leiste, die erscheint. Alle bekommen denselben Radius oder Abstand. Teilen sich zwei gewählte Ecken eine Seite, nimmt jede höchstens 45 % davon, ein Rechteck rundherum verrundet wird also an jeder Ecke gleich. Punkte, die keine Ecke zwischen zwei geraden Linien sind, bleiben außen vor, und die Meldung sagt, wie viele. Ein Rahmen um eine ganze Form oder ein Klick hinein wählt ihre Ecken und ihre Linien zusammen aus, und die Leiste bietet dann neben den Eckenwerkzeugen {{ui:sketch.curveLine}} und {{ui:sketch.straightenLine}} für alle gewählten Linien an.
@@ -276,6 +281,8 @@ Auch mehrere Ecken auf einmal gehen: Wähle sie mit [[Umschalt]] und je einem Kl
 ![Die Ecke oben links wird mit 12 mm Radius verrundet.](shot:sketch-fillet)
 
 ## Spiegeln
+
+= Spiegelt eine Kopie der ausgewählten Punkte und Linien an einer senkrechten oder waagerechten Achse oder an einer geraden Linie.
 
 Wähle Punkte und Linien aus (anklicken, [[Umschalt]] und Klick, oder einen Rahmen darum ziehen) und klicke in der Leiste auf {{ui:sketch.mirror}}. Dann wählst du die Achse: {{ui:sketch.mirrorLeftRight}} spiegelt an der senkrechten Achse durch die Mitte der Platte, {{ui:sketch.mirrorTopBottom}} an der waagerechten, und {{ui:sketch.mirrorAcrossLine}} an einer geraden Linie der Skizze, die du danach anklickst. Die Kopie kommt auf die andere Seite, das Original bleibt; nichts ist verknüpft, du kannst beide einzeln ändern. Punkte, die auf der Achse liegen, werden geteilt, so wird aus einem halben Umriss, dessen Enden auf der Achse sitzen, ein geschlossener Umriss: Zeichne die Hälfte eines Winkels, wähle sie aus, spiegle sie und mache den Körper daraus. Eine Hilfslinie eignet sich gut als Achse. [[Esc]] bricht ab.
 
@@ -297,6 +304,8 @@ Klicke auf {{ui:sketch.finishSketch}}. Der Umriss steht als Körper auf der Arbe
 Eine Skizze, in der nichts ist, wird von {{ui:sketch.finishSketch}} einfach geschlossen, wie von {{ui:sketch.cancel}}. Hast du die Skizze eines Körpers geöffnet und alles darin gelöscht, entfernt {{ui:sketch.finishSketch}} den Körper; Rückgängig holt ihn zurück. Ist der Umriss nicht geschlossen, sagt es die Meldung, und die offenen Enden sind rot umringt, bis du die Skizze änderst.
 
 Jeder geschlossene Umriss muss eindeutig sein. Treffen sich drei oder mehr Linien so, dass das offen bleibt, etwa zwei Ecken eines Rechtecks, die ein zweiter Weg verbindet, baut {{ui:sketch.finishSketch}} nichts: Diese Punkte sind rot eingekreist, bis du dort die überflüssigen Linien löschst. Zwei Umrisse, die sich nur einen Punkt teilen, sind in Ordnung. Linien ohne geschlossenen Umriss, etwa ein überstehendes Ende, gehören nicht zum Körper, und die Meldung sagt, wie viele es waren. Eine Seite ohne Länge, entstanden durch das Ziehen eines Punkts auf seinen Nachbarn, fällt einfach weg.
+
+= {{ui:sketch.showPartEdges}} schaltet um zwischen allen Kanten anderer Körper auf der Skizzenebene, nur blassen Umrissen oder ganz ausgeblendet.
 
 Liegt die Arbeitsebene auf einer Seite eines Körpers, zeichnest du so, wie du auf diese Seite schaust: Oben in der Skizze ist auch am fertigen Körper oben. Der blasse Umriss des Körpers in der Skizzenansicht zeigt, wo er steht. Schneidet die Arbeitsebene durch einen Körper, zeigt die Skizzenansicht stattdessen den Umriss dieses Schnitts: Ein ausgehöhlter Körper erscheint als Ring, und du kannst die Skizze an seinen Wänden ausrichten. Ein Punkt, den du nahe an eine Ecke dieser Umrisse setzt oder ziehst, rastet genau dort ein; ein kleiner blauer Ring zeigt das an. So übernimmst du Kanten anderer Körper in die Skizze, auch wenn die Arbeitsebene nicht genau auf ihnen liegt. Um an vorhandener Arbeit entlangzuzeichnen, schaltest du {{ui:sketch.showPartEdges}} ein (der Knopf mit den Schichten bei den Ansichtsknöpfen links): Dann werden alle Kanten der Körper dünn und blass auf die Skizzenebene gezeichnet, als sähest du durch sie hindurch, in welcher Höhe sie auch liegen. Eine senkrecht stehende Ebene, etwa auf eine Vorderfläche gelegt, zeigt so die Vorderansicht. Die Wahl wird im Browser gemerkt.
 Der Knopf mit den Ebenen in der Ansichtsleiste hat drei Zustände: die Teile mit allen Kanten, nur ihre blassen Umrisse, oder ganz ausgeblendet, wenn sie nur stören; an ausgeblendeten Teilen rastet nichts ein. Ein Punkt, den du nahe der Höhe oder der Seite eines anderen Punkts der Skizze setzt oder ziehst, richtet sich daran aus, und eine gestrichelte blaue Linie zeigt es; [[Alt]] hält den Punkt allein am Raster. Ein Klick in den Rahmen einer Auswahl, auf keine ihrer Linien, hebt die Auswahl auf, du musst also nicht herauszoomen, um eine freie Stelle zu finden.

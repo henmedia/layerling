@@ -9,6 +9,8 @@ layerling on suoraan selaimessa toimiva suunnitteluohjelma 3D-tulostukseen. Rake
 
 ## Suunnitelman luominen
 
+= {{ui:dashboard.createDesign}} jättää nykyisen mallin tallennetuksi ja avaa uuden tyhjän; [[Shift]]- tai [[Ctrl]]-napsautus valinnan kanssa ottaa valitut osat mukaan.
+
 Avaa [layerling.com](https://layerling.com/). Napsauta aloitussivulla painiketta {{ui:dashboard.createDesign}}. Editori avautuu tyhjän työtason kanssa – se on ruudukko, jolla kaikki muotoutuu.
 
 Jos sinulla on jo tiedosto, jolla haluat jatkaa, valitse toiminto {{ui:dashboard.importGeometry}}. Se toimii sekä layerling-suunnitelmien (`.lyl`) että STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- ja JPG-tiedostojen kanssa. Voit myös vetää tiedoston tiedostonhallinnasta aloitussivulle.
@@ -54,6 +56,8 @@ Aivan ylhäällä oleva {{ui:common.theme}} määrittää, miltä layerling näy
 
 ### Nimeä suunnitelma uudelleen
 
+= {{ui:dashboard.nameAndDescription}} avaa yhden ikkunan sekä mallin nimelle että kuvaukselle.
+
 {{ui:editor.renameProject}}: kynäkuvake nimen vieressä aivan ylhäällä. Kirjoita uusi nimi ja paina [[Enter]]. Sen vieressä oleva painike {{ui:dashboard.nameAndDescription}} avaa yhden ikkunan, jossa ovat molemmat, nimi ja kuvaus.
 
 ### Suunnitelman nimi
@@ -90,6 +94,8 @@ Ikkunan alareunassa: {{ui:dashboard.sponsor}} vie sivulle, jolla voit tukea proj
 
 ### Keskittymistila
 
+= Antaa lisää tilaa työlle piilottamalla otsikkorivin ja alatunnisteen; tiiviin keskittymispalkin paluupainike tai [[Ctrl]]+[[Shift]]+[[F]] palauttaa ne.
+
 Pienellä näytöllä {{ui:focusMode.enter}} vapauttaa otsikkorivin ja alatunnisteen työtilan käyttöön: saat sen päälle oikean yläkulman kahdella ulospäin osoittavalla nuolella varustetusta painikkeesta, yhdistelmällä [[Ctrl]]+[[Shift]]+[[F]] tai komentohaulla. Valintanauha siirtyy ylemmäs ja näkymä ulottuu ikkunan alareunaan saakka. Valintanauhan alla olevassa pienessä palkissa säilyvät aloitussivulle vievä talokuvake, pluspainike toiminnolle {{ui:dashboard.createDesign}}, välilehdet {{ui:editor.modeGeometry}} ja {{ui:editor.modeSketch}}, suurennuslasi, asetukset sekä kahdella sisäänpäin osoittavalla nuolella varustettu painike, joka lopettaa keskittymistilan; voit vetää palkin kahvasta toiseen kohtaan, ja kaksoisnapsautus kahvasta palauttaa sen paikalleen. layerling muistaa valinnan tässä selaimessa, ja kun selain on koko näytön tilassa (F11), ohjelma siirtyy keskittymistilaan itsestään.
 Palkissa näkyy myös suunnitelman nimi; napsauta sitä nimetäksesi suunnitelman uudelleen poistumatta keskittymistilasta.
 Kun pidät hiiren osoitinta hetken ikkunan alareunassa, alatunniste liukuu esiin näkymän päälle ja katoaa taas pian siirtyessäsi pois.
@@ -117,6 +123,8 @@ Esimerkkinä rakennamme kuution, jossa on reikä.
 Näin tehdään reiät, urat ja taskut. Luvussa [Kiinteät muodot ja reiät](chapter:solids-and-holes) tämä selitetään tarkemmin.
 
 ## Uutta edellisen käyntisi jälkeen
+
+= Avaa luettelon kunkin version uudistuksista uusin ensin.
 
 Kun avaat layerling-ohjelman uudelleen päivityksen jälkeen, aloitussivun kortti listaa, mitä on lisätty edellisen käyntisi jälkeen: jokaisen sen jälkeisen version, uusin ensin. Pidemmän tauon jälkeen voit vierittää kortin sisältöä alaspäin. Niiden alla painike {{ui:whatsNew.earlier}} lisää listaan myös edellistä käyntiäsi edeltäneet versiot. Sulje kortti painikkeella {{ui:whatsNew.dismiss}}, niin se pysyy poissa seuraavaan päivitykseen saakka. Aloitussivun alatunnisteen linkki {{ui:whatsNew.footerLink}} näyttää viimeisimmät lisäykset uudelleen milloin tahansa. Editorissa saman listan avaa oikean yläkulman painikkeen {{ui:editor.guide}} vieressä oleva painike {{ui:whatsNew.footerLink}} tai komentohaku; lista pysyy avoinna suunnitelmasi rinnalla samalla, kun kokeilet uusia ominaisuuksia. Selain muistaa viimeksi näkemäsi version, eikä mikään sinua koskeva tieto poistu selaimesta.
 

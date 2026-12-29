@@ -9,6 +9,8 @@ Layerling je modelovací program pro 3D tisk, který běží přímo v prohlíž
 
 ## Vytvoření projektu
 
+= {{ui:dashboard.createDesign}} ponechá aktuální návrh uložený a otevře nový prázdný; kliknutí se [[Shift]] nebo [[Ctrl]] při výběru přenese vybrané díly do nového návrhu.
+
 Otevřete [layerling.com](https://layerling.com/) a na úvodní stránce klikněte na {{ui:dashboard.createDesign}}. Editor otevře prázdnou pracovní rovinu, tedy podložku s mřížkou, na které budete modelovat.
 
 Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP, SVG, DXF, PNG nebo JPG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.
@@ -54,6 +56,8 @@ Najeďte myší na tlačítko a uvidíte jeho název. Pokud si nejste jistí, co
 
 ### Přejmenovat projekt
 
+= {{ui:dashboard.nameAndDescription}} otevře jedno okno pro název i popis návrhu.
+
 {{ui:editor.renameProject}}: tužka vedle názvu úplně nahoře. Napište nový název a stiskněte [[Enter]]. Tlačítko vedle ní, {{ui:dashboard.nameAndDescription}}, otevře jedno okno pro obojí, název i popis.
 
 ### Název projektu
@@ -90,6 +94,8 @@ Dole v okně: {{ui:dashboard.sponsor}} vede na stránku, kde můžete projekt po
 
 ### Režim soustředění
 
+= Přidá více místa pro práci skrytím titulkového řádku a zápatí; tlačítko v kompaktní liště soustředění nebo [[Ctrl]]+[[Shift]]+[[F]] je vrátí zpět.
+
 Na malé obrazovce {{ui:focusMode.enter}} přenechá titulní řádek a zápatí práci: zapne ho tlačítko se dvěma šipkami ven vpravo nahoře, [[Ctrl]]+[[Shift]]+[[F]] nebo hledání příkazů. Pás nástrojů se posune nahoru a pohled sahá až k okraji okna. Malá lišta pod pásem ponechá domeček na úvodní stránku, tlačítko plus pro {{ui:dashboard.createDesign}}, karty {{ui:editor.modeGeometry}} a {{ui:editor.modeSketch}}, lupu, nastavení a tlačítko se dvěma šipkami dovnitř, které režim ukončí; za úchyt lištu přetáhnete jinam, dvojklik na úchyt ji vrátí. layerling si volbu pamatuje v tomto prohlížeči a dokud prohlížeč vyplňuje celou obrazovku (F11), přepne se do režimu soustředění sám.
 Lišta ukazuje také název projektu; kliknutím na něj projekt přejmenujete, aniž byste opustili režim soustředění.
 Když podržíte ukazatel myši u spodního okraje okna, zápatí se vysune nad pohled a po oddálení kurzoru zase zmizí.
@@ -117,6 +123,8 @@ Jako příklad vytvoříme kvádr s otvorem.
 Takto se vytvářejí otvory, drážky i kapsy. Podrobnosti najdete v kapitole [Tělesa a výřezy](chapter:solids-and-holes).
 
 ## Novinky od poslední návštěvy
+
+= Otevře seznam novinek v jednotlivých verzích, od nejnovější.
 
 Po aktualizaci se na úvodní stránce zobrazí karta s novinkami od vaší poslední návštěvy. Obsahuje jednotlivá vydání od nejnovějšího. Po delší nepřítomnosti můžete uvnitř karty posouvat seznam. Volba {{ui:whatsNew.earlier}} přidá i starší vydání. Kartu zavřete přes {{ui:whatsNew.dismiss}}; znovu se objeví až po další aktualizaci. Poslední novinky lze kdykoliv otevřít pomocí {{ui:whatsNew.footerLink}} v zápatí úvodní stránky. V editoru otevře stejný seznam tlačítko {{ui:whatsNew.footerLink}} vedle {{ui:editor.guide}} vpravo nahoře nebo vyhledávání příkazů; zůstane otevřený vedle vašeho návrhu, zatímco zkoušíte novinky. Poslední zobrazenou verzi si pamatuje prohlížeč a žádné vaše údaje se přitom neodesílají.
 

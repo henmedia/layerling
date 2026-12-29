@@ -46,6 +46,8 @@ Düzenleyicinin zaten kullandığı, tarayıcının kendine ayırdığı (örne�
 
 ## Etkileşimli Yardım
 
+= Kısa bir açıklama görmek ve kılavuzdaki ilgili bölümü açmak için herhangi bir düğmeye, alana veya tutamaca tıklayın ([[Shift]]+[[F1]]).
+
 Bir düğme veya alan hakkındaki açıklamayı nerede okuyacağınızı bulamıyor musunuz? Bırakın program sizi oraya götürsün. {{ui:editor.group.help}} alanındaki soru işaretine tıklayın veya [[Shift]]+[[F1]] tuşlarına basın. İmleç bir soru işaretine dönüşür ve altında kalan öğe dış hatla vurgulanır.
 
 - Bir düğmeye, alana, anahtara, tutamaca, şerit grubuna veya bir pencerenin başlık çubuğuna tıklayın. Öğe normalde yaptığı işlemi **yapmaz**. Bunun yerine, öğenin adını, bu kılavuzun onunla ilgili bölümünün kısa bir özetini, ondan bahseden en fazla iki ek yeri ve {{ui:interactiveHelp.open}} düğmesini içeren küçük bir pencere açılır.

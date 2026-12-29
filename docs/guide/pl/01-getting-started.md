@@ -9,6 +9,8 @@ layerling to program do projektowania na potrzeby druku 3D, który działa wpros
 
 ## Tworzenie projektu
 
+= {{ui:dashboard.createDesign}} zachowuje bieżący projekt zapisany i otwiera nowy pusty; kliknięcie z [[Shift]] lub [[Ctrl]] przy zaznaczeniu przenosi zaznaczone części do nowego projektu.
+
 Otwórz [layerling.com](https://layerling.com/). Na stronie startowej kliknij {{ui:dashboard.createDesign}}. Otworzy się edytor z pustą płaszczyzną roboczą, czyli siatką, na której wszystko nabiera kształtu.
 
 Jeśli masz już plik, nad którym chcesz pracować dalej, użyj {{ui:dashboard.importGeometry}}. Działa to z projektami layerling (`.lyl`), a także z plikami STL, OBJ, 3MF, STEP, SVG, DXF, PNG i JPG. Plik możesz też przeciągnąć z menedżera plików na stronę startową.
@@ -54,6 +56,8 @@ Najedź na przycisk, aby zobaczyć jego nazwę. Jeśli nie wiesz, co robi dany p
 
 ### Zmiana nazwy projektu
 
+= {{ui:dashboard.nameAndDescription}} otwiera jedno okno do edycji nazwy i opisu projektu.
+
 {{ui:editor.renameProject}}: ołówek obok nazwy na samej górze. Wpisz nową nazwę i naciśnij [[Enter]]. Przycisk obok, {{ui:dashboard.nameAndDescription}}, otwiera jedno okno na jedno i drugie: nazwę i opis.
 
 ### Nazwa projektu
@@ -90,6 +94,8 @@ Na dole okna: {{ui:dashboard.sponsor}} prowadzi do strony, na której możesz we
 
 ### Tryb skupienia
 
+= Daje więcej miejsca na pracę, ukrywając pasek tytułu i stopkę; przycisk wyjścia na kompaktowym pasku skupienia lub [[Ctrl]]+[[Shift]]+[[F]] przywracają je.
+
 Na małym ekranie {{ui:focusMode.enter}} oddaje pracy wiersz tytułu i stopkę: włącza go przycisk z dwiema strzałkami skierowanymi na zewnątrz w prawym górnym rogu, [[Ctrl]]+[[Shift]]+[[F]] lub wyszukiwanie poleceń. Wstążka przesuwa się w górę, a widok sięga do krawędzi okna. Mały pasek pod wstążką zachowuje domek do strony startowej, przycisk plusa dla {{ui:dashboard.createDesign}}, karty {{ui:editor.modeGeometry}} i {{ui:editor.modeSketch}}, lupę, ustawienia i przycisk z dwiema strzałkami skierowanymi do środka, który kończy tryb; pasek można przeciągnąć za uchwyt w inne miejsce, a dwuklik na uchwycie przywraca go. layerling zapamiętuje wybór w tej przeglądarce, a gdy przeglądarka wypełnia cały ekran (F11), sam przechodzi w tryb skupienia.
 Pasek pokazuje też nazwę projektu; kliknij ją, aby zmienić nazwę bez wychodzenia z trybu skupienia.
 Przytrzymaj kursor myszy przy dolnej krawędzi okna, aby wysunąć stopkę nad widok; zniknie ponownie chwilę po odsunięciu kursora.
@@ -117,6 +123,8 @@ Jako przykład zbudujemy sześcian z otworem.
 Tak powstają otwory, rowki i kieszenie. Szczegółowo wyjaśnia to rozdział [Bryły i otwory](chapter:solids-and-holes).
 
 ## Nowości od ostatniej wizyty
+
+= Otwiera listę nowości w kolejnych wersjach, od najnowszej.
 
 Gdy po aktualizacji znów otworzysz layerling, karta na stronie startowej pokaże, co dodano od Twojej ostatniej wizyty: każdą wersję od tamtego czasu, od najnowszej. Po długiej przerwie przewiniesz listę wewnątrz karty. Pod nimi {{ui:whatsNew.earlier}} dokłada też wersje sprzed Twojej ostatniej wizyty. Zamknij kartę przyciskiem {{ui:whatsNew.dismiss}}, a nie pojawi się do następnej aktualizacji. {{ui:whatsNew.footerLink}} w stopce strony startowej w każdej chwili znów pokaże najnowsze zmiany. W edytorze tę samą listę otwiera przycisk {{ui:whatsNew.footerLink}} obok {{ui:editor.guide}} w prawym górnym rogu albo wyszukiwarka poleceń; zostaje otwarta obok projektu, gdy wypróbowujesz nowości. Przeglądarka zapamiętuje ostatnią wersję, którą widziałeś, i nic o Tobie jej nie opuszcza.
 

@@ -209,6 +209,8 @@ Przy małej siatce z okrągłymi ścianami, do 4000 trójkątów, narzędzia kra
 
 ## Zgłaszanie błędu
 
+= Zapisuje projekt i dane techniczne (wersję, przeglądarkę, rozmiar ekranu, ostatnie komunikaty i błędy) jako plik ZIP do załączenia na forum lub GitHubie.
+
 Jeśli layerling robi coś nieoczekiwanego, zapisz {{ui:editor.bugReport}}: odnośnik jest w stopce na dole. To plik ZIP, bo GitHub i wiele forów nie przyjmuje samego pliku .lyl: w środku jest Twój projekt jako .lyl i krótki plik tekstowy z wersją, przeglądarką, rozmiarem ekranu, ostatnimi komunikatami i ewentualnymi błędami. Strona startowa otwiera ten ZIP jak kopię zapasową, albo rozpakowujesz go i otwierasz .lyl. Nie ma w nim nic osobistego. Dołącz plik do swojego wpisu na forum albo na GitHubie, żeby problem dało się odtworzyć dokładnie na Twoim projekcie.
 
 Jeśli layerling zatrzyma się z błędem, zamiast pustej strony pokaże się okno z komunikatem błędu. Z niego możesz zapisać ostatni stan projektu zapisany w przeglądarce jako plik .lyl, wrócić do przeglądu projektów albo zacząć nowy projekt. Komunikat błędu z okna i zapisany plik pomagają przy zgłoszeniu.

@@ -218,6 +218,8 @@ Kun mitään ei ole valittuna, kaksoisnapsauta tyhjää kohtaa liu'uttaaksesi se
 > Asetuksista löytyvä {{ui:workspace.doubleClickCentersView}} poistaa kaksoisnapsautuksen käytöstä.
 :::
 
+= {{ui:sketch.showMeasurements}} piilottaa ja näyttää viivojen pituudet, kulmat ja pisteiden koordinaatit luonnoksessa.
+
 ::: Mitat
 Napsauta viivaa tai pistettä.
 => Luonnos näyttää viivan pituuden – tai pisteen kohdalla siinä kohtaavien viivojen pituudet.
@@ -269,6 +271,9 @@ Kulmassa ei näy astelukua, jos siihen liittyy kaari tai jos siinä kohtaa useam
 
 ## Kulmien pyöristäminen ja viistäminen
 
+= {{ui:sketch.chamferCorner}}: viistää ääriviivan kulman vinoon.
+= {{ui:sketch.filletCorner}}: pyöristää ääriviivan kulman asetetulla säteellä.
+
 Napsauta kulmapistettä ja valitse {{ui:sketch.filletCorner}} tai {{ui:sketch.chamferCorner}}. Näkyviin tulee pieni kenttä arvolle {{ui:sketch.filletRadius}} tai {{ui:sketch.chamferDistance}}. Syötä mitta ja vahvista valintamerkillä. Tämä toimii kahden suoran viivan välisissä kulmissa. Kentässä on valmiina viimeksi käytetty mitta, pyöristykselle ja viisteelle erikseen, joten seuraava kulma saa saman napsautuksella ja [[Enter]]-näppäimellä.
 
 Useamman kulman käsittely kerralla onnistuu myös: valitse ne pitämällä [[Shift]] painettuna ja napsauttamalla jokaista, tai vedä kehys niiden ympärille, ja valitse esiin tulevasta palkista {{ui:sketch.filletCorner}} tai {{ui:sketch.chamferCorner}}. Kaikki saavat saman säteen tai etäisyyden. Jos kahdella valitulla kulmalla on yhteinen sivu, kumpikin käyttää siitä enintään 45 %, joten joka kulmasta pyöristetty suorakulmio tulee tasainen kaikista kulmistaan. Pisteet, jotka eivät ole kahden suoran välinen kulma, jätetään väliin, ja ilmoitus kertoo kuinka monta. Koko muodon ympärille vedetty kehys – tai napsautus sen sisäpuolella – valitsee sen kulmat ja viivat yhdessä, ja palkki tarjoaa tällöin kulmatyökalujen rinnalla kaikille valituille viivoille toiminnot {{ui:sketch.curveLine}} ja {{ui:sketch.straightenLine}}.
@@ -276,6 +281,8 @@ Useamman kulman käsittely kerralla onnistuu myös: valitse ne pitämällä [[Sh
 ![Vasemman yläkulman kulma pyöristetään 12 mm säteellä.](shot:sketch-fillet)
 
 ## Peilaus
+
+= Peilaa kopion valituista pisteistä ja viivoista pysty- tai vaaka-akselin tai suoran viivan yli.
 
 Valitse pisteet ja viivat (napsauta, pidä [[Shift]] painettuna ja napsauta, tai vedä kehys niiden ympärille) ja napsauta palkissa {{ui:sketch.mirror}}. Valitse sitten akseli: {{ui:sketch.mirrorLeftRight}} peilaa alustan keskikohdan läpi kulkevan pystyakselin suhteen, {{ui:sketch.mirrorTopBottom}} vaaka-akselin suhteen ja {{ui:sketch.mirrorAcrossLine}} peilaa luonnoksen suoran viivan yli, jota napsautat seuraavaksi. Kopio lisätään toiselle puolelle ja alkuperäinen jää paikalleen; mikään ei ole linkitettyä, joten voit muokata kumpaakin erikseen. Akselilla olevat pisteet yhdistyvät, joten puolikas ääriviiva, jonka molemmat päät osuvat akselille, muuttuu yhdeksi suljetuksi ääriviivaksi: piirrä puolikas kulmakannake, valitse se, peilaa se ja tee siitä kappale. Apuviiva toimii hyvin akselina. [[Esc]] peruuttaa.
 
@@ -297,6 +304,8 @@ Napsauta {{ui:sketch.finishSketch}}. Ääriviiva seisoo nyt kappaleena työtasol
 Jos luonnoksessa ei ole mitään, {{ui:sketch.finishSketch}} vain sulkee sen samoin kuin {{ui:sketch.cancel}}. Jos avasit kappaleen luonnoksen ja poistit siitä kaiken, {{ui:sketch.finishSketch}} poistaa kappaleen; Kumoa palauttaa sen. Jos ääriviiva ei ole suljettu, ilmoitus kertoo siitä ja avoimet päät ympäröidään punaisella renkaalla, kunnes muutat luonnosta.
 
 Jokaisen suljetun ääriviivan on oltava yksiselitteinen. Jos kolme tai useampi viiva kohtaa niin, että reitti jää tulkinnanvaraiseksi – esimerkiksi suorakulmion kaksi kulmaa on yhdistetty toista kautta – {{ui:sketch.finishSketch}} ei rakenna mitään: kyseiset pisteet ympäröidään punaisella, kunnes poistat ylimääräiset viivat. Kaksi ääriviivaa, joilla on vain yksi yhteinen piste, ovat kunnossa. Suljettuun ääriviivaan kuulumattomat viivat, kuten yli työntyvä pää, eivät tule osaksi kappaletta, ja ilmoitus kertoo niiden määrän. Pituudeton sivu, joka jää pisteen vetämisestä naapurinsa päälle, poistuu automaattisesti.
+
+= {{ui:sketch.showPartEdges}} vaihtaa muiden kappaleiden kaikkien reunojen näyttämisen luonnostasolla, vain haaleiden ääriviivojen tai piilottamisen välillä.
 
 Jos työtaso on kappaleen kyljellä, piirrät siitä suunnasta, josta katsot kyseistä sivua: ylhäällä luonnoksessa on ylhäällä myös valmiissa kappaleessa. Kappaleen haalea ääriviiva luonnosnäkymässä näyttää, missä se sijaitsee. Jos työtaso leikkaa kappaleen läpi, luonnosnäkymä näyttää sen sijaan kyseisen leikkauksen ääriviivan, joten ontto kappale näkyy renkaana ja voit kohdistaa luonnoksen sen seinämiin. Lähelle näiden ääriviivojen kulmaa asettamasi tai vetämäsi piste tarttuu tarkalleen siihen; pieni sininen rengas näyttää sen. Näin tuot muiden kappaleiden särmiä luonnokseen, vaikka työtaso ei olisikaan täsmälleen niiden kohdalla. Jos haluat piirtää olemassa olevien osien reunoja pitkin, ota käyttöön asetus {{ui:sketch.showPartEdges}} (tasopainike vasemman reunan näkymäpainikkeissa): tällöin kaikki kappaleiden särmät piirretään luonnostasolle ohuina ja haaleina aivan kuin katsoisit niiden läpi, millä korkeudella ne sitten ovatkin. Pystysuorassa oleva taso – esimerkiksi etupinnalle asetettu – näyttää näin etunäkymän. Valinta säilyy selaimessa.
 Näkymäpalkin tasopainikkeella on kolme tilaa: osat kaikkine särmineen, vain niiden haaleat ääriviivat tai jätettynä kokonaan pois silloin, kun ne vain ovat tiellä; pois jätettyihin osiin pisteet eivät tartu. Piste, jonka piirrät tai vedät lähelle toisen luonnospisteen korkeutta tai sivua, tasautuu siihen ja sininen katkoviiva näyttää sen; [[Alt]] pitää pisteen pelkästään ruudukolla. Napsautus valinnan kehyksen sisällä – osumatta mihinkään sen viivaan – vapauttaa valinnan, joten sinun ei tarvitse loitontaa tyhjän kohdan löytämiseksi.

@@ -46,6 +46,8 @@ Uma tecla que o editor já usa, uma que o navegador reserva para si (como [[Ctrl
 
 ## Ajuda interativa
 
+= Clique em qualquer botão, campo ou pega para ver uma breve explicação e abrir a respetiva secção do guia ([[Shift]]+[[F1]]).
+
 Não encontras onde ler sobre um botão ou um campo? Deixa o programa levar-te até lá. Clica no ponto de interrogação na área {{ui:editor.group.help}}, ou prime [[Shift]]+[[F1]]. O ponteiro transforma-se num ponto de interrogação e tudo o que estiver por baixo fica contornado.
 
 - Clica num botão, num campo, num interruptor, numa pega, num grupo do friso ou na barra de título de uma janela. Ele **não** faz o que faz normalmente. Em vez disso, abre-se uma pequena janela com o nome do elemento, um breve resumo da parte deste guia que trata dele, até mais dois locais que o mencionam e {{ui:interactiveHelp.open}}.

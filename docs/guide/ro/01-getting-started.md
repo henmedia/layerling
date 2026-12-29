@@ -9,6 +9,8 @@ layerling este un program de proiectare pentru printare 3D care rulează direct 
 
 ## Crearea unui proiect
 
+= {{ui:dashboard.createDesign}} păstrează proiectul curent salvat și deschide unul nou gol; clic cu [[Shift]] sau [[Ctrl]] pe o selecție preia piesele selectate în noul proiect.
+
 Deschide [layerling.com](https://layerling.com/). Pe pagina de start fă clic pe {{ui:dashboard.createDesign}}. Se deschide editorul cu un plan de lucru gol, grila pe care prinde formă totul.
 
 Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP, SVG, DXF, PNG sau JPG. Poți, de asemenea, să tragi fișierul din managerul de fișiere pe pagina de start.
@@ -54,6 +56,8 @@ Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previ
 
 ### Redenumire proiect
 
+= {{ui:dashboard.nameAndDescription}} deschide o singură fereastră atât pentru numele, cât și pentru descrierea proiectului.
+
 {{ui:editor.renameProject}}: creionul de lângă nume, în partea cea mai de sus. Scrie noul nume și apasă [[Enter]]. Butonul de lângă el, {{ui:dashboard.nameAndDescription}}, deschide o singură fereastră pentru amândouă, numele și descrierea.
 
 ### Numele proiectului
@@ -90,6 +94,8 @@ Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, 
 
 ### Modul de concentrare
 
+= Oferă mai mult spațiu de lucru ascunzând bara de titlu și subsolul; apasă butonul de ieșire din bara compactă de focalizare sau [[Ctrl]]+[[Shift]]+[[F]] pentru a reveni.
+
 Pe un ecran mic, {{ui:focusMode.enter}} dă lucrului rândul de titlu și subsolul: butonul cu cele două săgeți îndreptate spre exterior din dreapta sus, [[Ctrl]]+[[Shift]]+[[F]] sau căutarea de comenzi îl pornesc. Panglica urcă, iar vizualizarea ajunge până la marginea ferestrei. O bară mică sub panglică păstrează căsuța pentru pagina de start, butonul plus pentru {{ui:dashboard.createDesign}}, filele {{ui:editor.modeGeometry}} și {{ui:editor.modeSketch}}, lupa, setările și butonul cu cele două săgeți îndreptate spre interior, care încheie modul de concentrare; trage bara de mâner în alt loc, iar un dublu clic pe mâner o pune la loc. layerling ține minte alegerea în acest browser, iar când browserul umple tot ecranul (F11), trece singur în modul de concentrare.
 Bara arată și numele proiectului; fă clic pe el ca să redenumești proiectul fără a părăsi modul de concentrare.
 Ține scurt cursorul mouse-ului la marginea de jos a ferestrei pentru a afișa subsolul peste vedere; acesta dispare din nou la scurt timp după ce îl muți.
@@ -117,6 +123,8 @@ Ca exemplu, construim un cub cu o gaură.
 Așa se fac alezajele, canalele și buzunarele. Capitolul [Corpuri și găuri](chapter:solids-and-holes) îl explică în detaliu.
 
 ## Noutăți de la ultima ta vizită
+
+= Deschide lista noutăților din fiecare versiune, începând cu cea mai recentă.
 
 Când deschizi din nou layerling după o actualizare, un card de pe pagina de start enumeră ce s-a adăugat de la ultima ta vizită: fiecare versiune de atunci, cea mai nouă prima. După o lungă absență derulezi în jos în interiorul cardului. Sub ele, {{ui:whatsNew.earlier}} adaugă și versiunile dinainte de ultima ta vizită. Închide-l cu {{ui:whatsNew.dismiss}} și rămâne închis până la următoarea actualizare. {{ui:whatsNew.footerLink}} din subsolul paginii de start arată din nou ultimele adăugiri oricând. În editor, butonul {{ui:whatsNew.footerLink}} de lângă {{ui:editor.guide}} din dreapta sus, sau căutarea de comenzi, deschide aceeași listă; rămâne deschisă lângă proiectul tău cât timp încerci noutățile. Browserul ține minte ultima versiune pe care ai văzut-o, iar nimic despre tine nu pleacă din el.
 

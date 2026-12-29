@@ -46,6 +46,8 @@ Tipka, ki jo urejevalnik že uporablja, tipka, ki jo brskalnik zadrži zase (na 
 
 ## Interaktivna pomoč
 
+= Klikni kateri koli gumb, polje ali ročico za kratko razlago in odprtje ustreznega razdelka v priročniku ([[Shift]]+[[F1]]).
+
 Ne najdeš, kje prebrati o gumbu ali polju? Naj te program pripelje tja. Klikni vprašaj v območju {{ui:editor.group.help}} ali pritisni [[Shift]]+[[F1]]. Kazalec postane vprašaj, vse pod njim pa dobi okvir.
 
 - Klikni gumb, polje, stikalo, ročaj, skupino traku ali naslovno vrstico okna. Ne naredi **tistega**, kar sicer naredi. Namesto tega se odpre majhno okno z imenom elementa, kratkim povzetkom dela tega priročnika, ki govori o njem, do dvema dodatnima mestoma, kjer je omenjen, in {{ui:interactiveHelp.open}}.

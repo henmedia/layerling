@@ -9,6 +9,8 @@ layerling est un logiciel de modélisation pour l'impression 3D qui fonctionne d
 
 ## Créer un design
 
+= {{ui:dashboard.createDesign}} conserve le design actuel enregistré et ouvre un nouveau design vide ; [[Maj]]- ou [[Ctrl]]-clic avec une sélection emporte les pièces sélectionnées.
+
 Ouvrez [layerling.com](https://layerling.com/). Sur la page d'accueil, cliquez sur {{ui:dashboard.createDesign}}. L'éditeur s'ouvre avec un plan de travail vierge, la grille sur laquelle chaque forme prend vie.
 
 Si vous avez déjà un fichier à poursuivre, utilisez {{ui:dashboard.importGeometry}}. Cela fonctionne aussi bien pour les fichiers de design layerling (`.lyl`) que pour les fichiers STL, OBJ, 3MF, STEP, SVG, DXF, PNG ou JPG. Vous pouvez aussi faire glisser le fichier depuis votre gestionnaire de fichiers sur la page d'accueil.
@@ -54,6 +56,8 @@ Passez la souris sur un bouton pour voir son nom. Si vous ne savez pas ce que fa
 
 ### Renommer le design
 
+= {{ui:dashboard.nameAndDescription}} ouvre une seule fenêtre pour modifier le nom et la description du design.
+
 {{ui:editor.renameProject}} : le crayon à côté du nom tout en haut. Tapez le nouveau nom et appuyez sur [[Enter]]. Le bouton à côté, {{ui:dashboard.nameAndDescription}}, ouvre une seule fenêtre pour les deux, le nom et la description.
 
 ### Nom du design
@@ -90,6 +94,8 @@ En bas de la fenêtre : {{ui:dashboard.sponsor}} mène à la page où vous pouve
 
 ### Mode concentration
 
+= Donne plus de place au travail en masquant la barre de titre et le pied de page ; cliquez sur le bouton de sortie dans la barre compacte ou appuyez sur [[Ctrl]]+[[Maj]]+[[F]] pour revenir.
+
 Sur un petit écran, le {{ui:focusMode.enter}} laisse la ligne de titre et le pied de page au travail : le bouton aux deux flèches tournées vers l’extérieur en haut à droite, [[Ctrl]]+[[Maj]]+[[F]] ou la recherche de commandes l’activent. Le ruban remonte et la vue descend jusqu’au bord de la fenêtre. Une petite barre sous le ruban garde la maison vers la page d’accueil, le bouton plus pour {{ui:dashboard.createDesign}}, les onglets {{ui:editor.modeGeometry}} et {{ui:editor.modeSketch}}, la loupe, les réglages et le bouton aux deux flèches tournées vers l’intérieur, qui quitte le mode ; faites glisser la barre par sa poignée ailleurs, un double-clic sur la poignée la remet en place. layerling retient ce choix dans ce navigateur et, tant que le navigateur remplit tout l’écran (F11), passe de lui-même en mode concentration.
 La barre affiche aussi le nom du design ; un clic dessus permet de le renommer sans quitter le mode concentration.
 Laissez le pointeur de la souris au bord inférieur de la fenêtre pour faire réapparaître le pied de page au-dessus de la vue ; il disparaît peu après lorsque vous l’éloignez.
@@ -117,6 +123,8 @@ Pour regarder le modèle sans l'éditeur autour, [[Ctrl]]+[[Alt]]+[[P]] active l
 C'est ainsi que sont créés les perçages, fentes et poches. Le chapitre [Solides et perçages](chapter:solids-and-holes) l'explique en détail.
 
 ## Nouveau depuis votre dernière visite
+
+= Ouvre la liste des nouveautés de chaque version, de la plus récente à la plus ancienne.
 
 Lorsque vous ouvrez à nouveau layerling après une mise à jour, une carte sur la page d'accueil liste ce qui a été ajouté depuis votre dernière visite : chaque version depuis lors, la plus récente en premier. Après une longue absence, vous pouvez faire défiler l'intérieur de la carte. En dessous, {{ui:whatsNew.earlier}} affiche également les versions antérieures à votre dernière visite. Fermez-la avec {{ui:whatsNew.dismiss}} et elle restera masquée jusqu'à la prochaine mise à jour. {{ui:whatsNew.footerLink}} dans le pied de page de la page d'accueil affiche à tout moment les derniers ajouts. Dans l'éditeur, le bouton {{ui:whatsNew.footerLink}} à côté de {{ui:editor.guide}} en haut à droite, ou la recherche de commandes, ouvre la même liste ; elle reste ouverte à côté de votre design pendant que vous essayez les nouveautés. Le navigateur se souvient de la dernière version consultée, et aucune donnée personnelle ne quitte votre machine.
 

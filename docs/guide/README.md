@@ -34,6 +34,7 @@ paragraphs, lists, tables, `> **Tip:**` boxes, code. Beyond that:
 | `{{shortcuts}}` | the table of keyboard shortcuts, read from `ShortcutsModal.tsx` - keep the word as it is in a translation, or the page shows the placeholder instead of the table |
 | `{{print-table}}` | placed on a line of its own right before a Markdown table, adds a button above the table that prints that table alone (or saves it as a PDF) - keep the word as it is in a translation |
 | `::: icon=line {{ui:sketch.line}}` ... `:::` | a tool card with one step per line (`=>` marks what happens next, `>` a tip); an optional first line starting with `= ` gives a one-sentence summary shown under the title and used as the tool's hover card |
+| `= One-sentence summary.` | placed right below a `##`/`###` heading (or where a section introduces a button) outside a `:::` block, renders as a lead sentence of the section and can be picked as a tool's hover card (`from: "lead"`); when a section has two leads, each names its button with `{{ui:key}}` |
 | `{{shape-sheet}}` | placed on a line of its own, draws the whole shape library in its sections (read from `apps/web/src/lib/shapeLibraryData.ts`) with a print button above it and a line for notes under each shape in print - keep the word as it is in a translation |
 
 **Never type a button's name by hand.** Use `{{ui:...}}`. Explain in your own words, name in the program's words.
@@ -64,7 +65,7 @@ A new picture needs a scene in `guide-scenes.mjs` that calls `ctx.shot("<name>")
 ### The help cards for tools
 
 Tools across the ribbon, sketch mode, view bar and title row explain themselves in a card when the mouse rests on them, and Interactive Help shows the same. The words
-are the guide's: `apps/web/src/lib/toolCards.ts` names the section and the text for each tool (a paragraph, a table row with `from: "table"`, or a `:::` card with `from: "card"`), and the build writes them to
+are the guide's: `apps/web/src/lib/toolCards.ts` names the section and the text for each tool (a paragraph, a table row with `from: "table"`, a `:::` card with `from: "card"`, or a standalone `= ` lead line with `from: "lead"`), and the build writes them to
 `tool-cards.json` in every language. Whoever rewords such a paragraph, table row or `= ` lead line changes the card with it, so its first sentence
 should say what the tool does. A new tool needs a line in that table (a test asks for it).
 

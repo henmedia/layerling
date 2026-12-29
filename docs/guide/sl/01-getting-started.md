@@ -9,6 +9,8 @@ layerling je program za konstruiranje za 3D-tisk, ki teče kar v brskalniku. Del
 
 ## Ustvari načrt
 
+= {{ui:dashboard.createDesign}} pusti trenutni načrt shranjen in odpre novega praznega; klik s [[Shift]] ali [[Ctrl]] ob izbiri prenese izbrane dele v nov načrt.
+
 Odpri [layerling.com](https://layerling.com/). Na začetni strani klikni {{ui:dashboard.createDesign}}. Odpre se urejevalnik s prazno delovno ravnino, mrežo, na kateri nastane vse.
 
 Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP, SVG, DXF, PNG ali JPG. Datoteko lahko tudi povlečeš iz upravitelja datotek na začetno stran.
@@ -54,6 +56,8 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Preimenuj projekt
 
+= {{ui:dashboard.nameAndDescription}} odpre eno okno za ime in opis načrta.
+
 {{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpiši novo ime in pritisni [[Enter]]. Gumb ob njem, {{ui:dashboard.nameAndDescription}}, odpre eno okno za oboje, za ime in opis.
 
 ### Ime projekta
@@ -90,6 +94,8 @@ Na dnu okna: {{ui:dashboard.sponsor}} vodi na stran, kjer lahko podpreš projekt
 
 ### Način osredotočenja
 
+= Doda več prostora za delo s skrivanjem naslovne vrstice in noge; gumb za izhod v kompaktni vrstici osredotočenja ali [[Ctrl]]+[[Shift]]+[[F]] ju vrneta.
+
 Na majhnem zaslonu {{ui:focusMode.enter}} prepusti naslovno vrstico in nogo delu: vklopi ga gumb z dvema puščicama navzven zgoraj desno, [[Ctrl]]+[[Shift]]+[[F]] ali iskanje ukazov. Trak se pomakne navzgor, pogled pa sega do roba okna. Majhna vrstica pod trakom obdrži hišico za začetno stran, gumb plus za {{ui:dashboard.createDesign}}, zavihka {{ui:editor.modeGeometry}} in {{ui:editor.modeSketch}}, lupo, nastavitve in gumb z dvema puščicama navznoter, ki način konča; vrstico za ročaj povleci drugam, dvoklik na ročaj jo vrne. layerling si izbiro zapomni v tem brskalniku, in dokler brskalnik zapolnjuje cel zaslon (F11), sam preklopi v način osredotočenja.
 Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenuješ, ne da bi zapustil način osredotočenja.
 Zadržite kazalec miške ob spodnjem robu okna, da se noga prikaže čez pogled; kmalu po odmiku spet izgine.
@@ -117,6 +123,8 @@ Za primer zgradimo kocko z izvrtino.
 Natanko tako nastanejo izvrtine, utori in žepi. Poglavje [Telesa in luknje](chapter:solids-and-holes) to razloži podrobno.
 
 ## Novo od tvojega zadnjega obiska
+
+= Odpre seznam novosti v posameznih različicah, najnovejše na vrhu.
 
 Ko po posodobitvi spet odpreš layerling, ti kartica na začetni strani pokaže, kaj je prišlo zraven od tvojega zadnjega obiska: vsako različico od takrat, najnovejšo na vrhu. Če te dolgo ni bilo, se v kartici pomakni navzdol. Pod njo {{ui:whatsNew.earlier}} doda tudi različice izpred tvojega zadnjega obiska. Z {{ui:whatsNew.dismiss}} jo zapreš in ostane skrita do naslednje posodobitve. {{ui:whatsNew.footerLink}} v nogi začetne strani vedno znova pokaže zadnje novosti. V urejevalniku isti seznam odpre gumb {{ui:whatsNew.footerLink}} poleg {{ui:editor.guide}} zgoraj desno ali iskanje ukazov; ostane odprt ob tvojem modelu, medtem ko preizkušaš novosti. Brskalnik si zapomni nazadnje videno različico in nič o tebi ne zapusti brskalnika.
 

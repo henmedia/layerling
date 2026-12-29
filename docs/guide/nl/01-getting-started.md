@@ -9,6 +9,8 @@ layerling is een ontwerpprogramma voor 3D-printen dat gewoon in je browser draai
 
 ## Een ontwerp maken
 
+= {{ui:dashboard.createDesign}} laat het huidige ontwerp opgeslagen en opent een nieuw leeg ontwerp; [[Shift]]- of [[Ctrl]]-klik met een selectie neemt de gekozen delen mee.
+
 Open [layerling.com](https://layerling.com/). Klik op de startpagina op {{ui:dashboard.createDesign}}. De editor opent met een leeg werkvlak, het raster waarop alles vorm krijgt.
 
 Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- en JPG-bestanden. Je kunt het bestand ook vanuit je bestandsbeheer naar de startpagina slepen.
@@ -54,6 +56,8 @@ Houd de muis boven een knop om de naam te zien. Weet je niet zeker wat een knop 
 
 ### Ontwerp hernoemen
 
+= {{ui:dashboard.nameAndDescription}} opent één venster voor zowel de naam als de beschrijving van het ontwerp.
+
 {{ui:editor.renameProject}}: het potlood naast de naam helemaal bovenaan. Typ de nieuwe naam en druk op [[Enter]]. De knop ernaast, {{ui:dashboard.nameAndDescription}}, opent één venster voor beide, de naam en de beschrijving.
 
 ### Naam van het ontwerp
@@ -90,6 +94,8 @@ Onderaan het venster: {{ui:dashboard.sponsor}} leidt naar de pagina waar je het 
 
 ### Focusmodus
 
+= Geeft meer ruimte aan het werk door de titelbalk en voettekst te verbergen; klik op de sluitknop in de compacte focusbalk of druk op [[Ctrl]]+[[Shift]]+[[F]] om terug te keren.
+
 Op een klein scherm geeft de {{ui:focusMode.enter}} de titelregel en de voettekst aan het werk: de knop met de twee naar buiten wijzende pijlen rechtsboven, [[Ctrl]]+[[Shift]]+[[F]] of het zoeken naar opdrachten zet hem aan. Het lint schuift omhoog en de weergave reikt tot de rand van het venster. Een kleine balk onder het lint houdt het huisje naar de startpagina, de plusknop voor {{ui:dashboard.createDesign}}, de tabbladen {{ui:editor.modeGeometry}} en {{ui:editor.modeSketch}}, het vergrootglas, de instellingen en de knop met de twee naar binnen wijzende pijlen, die de modus beëindigt; sleep de balk aan zijn greep naar een andere plek, een dubbelklik op de greep zet hem terug. layerling onthoudt de keuze in deze browser, en zolang de browser het hele scherm vult (F11), schakelt het vanzelf naar de focusmodus.
 De balk toont ook de naam van het ontwerp; klik erop om het te hernoemen zonder de focusmodus te verlaten.
 Laat de muisaanwijzer kort op de onderrand van het venster rusten om de voettekst over de weergave te tonen; zodra je hem wegbeweegt, verdwijnt hij weer.
@@ -117,6 +123,8 @@ Als voorbeeld bouwen we een blok met een gat.
 Zo maak je boringen, sleuven en kamers. Het hoofdstuk [Lichamen en gaten](chapter:solids-and-holes) legt het uitgebreid uit.
 
 ## Nieuw sinds je laatste bezoek
+
+= Opent de lijst met nieuwigheden per versie, de nieuwste bovenaan.
 
 Open je layerling opnieuw na een update, dan toont een kaart op de startpagina wat er is bijgekomen sinds je hier het laatst was: elke versie sindsdien, de nieuwste eerst. Na een lange afwezigheid scrol je binnen de kaart naar beneden. Daaronder voegt {{ui:whatsNew.earlier}} ook de versies van vóór je laatste bezoek toe. Sluit hem met {{ui:whatsNew.dismiss}} en hij blijft weg tot de volgende update. {{ui:whatsNew.footerLink}} onderaan de startpagina toont de nieuwste toevoegingen op elk moment opnieuw. In de editor opent de knop {{ui:whatsNew.footerLink}} naast {{ui:editor.guide}} rechtsboven dezelfde lijst, net als het zoeken naar opdrachten; hij blijft open naast je ontwerp terwijl je het nieuwe uitprobeert. De browser onthoudt de laatste versie die je hebt gezien, en niets over jou verlaat de browser.
 

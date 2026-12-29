@@ -471,7 +471,7 @@ export function renderBlocks(markdown, context) {
   let index = 0;
   // Counted across the tips rendered inside this chapter as well, as headingIds counts them.
   context.headingCount ??= { value: 0 };
-  const startsBlock = (line) => /^(#{1,3} |> ?|\s*[-*] |\s*\d+\. |```|---+$|\||:::|\{\{(?:shortcuts|print-table|shape-sheet)\}\}\s*$)/.test(line) || /^!\[[^\]]*\]\((?:shot|still):/.test(line);
+  const startsBlock = (line) => /^(#{1,3} |> ?|= |\s*[-*] |\s*\d+\. |```|---+$|\||:::|\{\{(?:shortcuts|print-table|shape-sheet)\}\}\s*$)/.test(line) || /^!\[[^\]]*\]\((?:shot|still):/.test(line);
 
   while (index < lines.length) {
     const line = lines[index];
@@ -511,6 +511,12 @@ export function renderBlocks(markdown, context) {
     if (/^---+$/.test(line)) { html.push("<hr>"); index += 1; continue; }
     if (/^\{\{shortcuts\}\}\s*$/.test(line)) {
       html.push(context.shortcutsHtml ?? "");
+      index += 1;
+      continue;
+    }
+    const sectionLead = /^=\s+(.*)$/.exec(line);
+    if (sectionLead) {
+      html.push(`<p class="section-lead">${renderInline(sectionLead[1].trim(), context)}</p>`);
       index += 1;
       continue;
     }
@@ -893,6 +899,8 @@ aside.tip > :last-child { margin-bottom: 0; }
 .card-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .card-keys { margin-inline-start: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
 .card-lead { margin: 2px 0 6px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.section-lead { margin: 4px 0 10px; color: var(--muted); font-size: 15.5px; line-height: 1.5; }
+.section-lead + .section-lead { margin-top: -6px; }
 .tool-card:not(.no-icon) .card-lead { padding-inline-start: 52px; }
 .card-steps { list-style: none; margin: 0; padding: 0; }
 .tool-card:not(.no-icon) .card-steps { padding-inline-start: 52px; }
@@ -1150,7 +1158,7 @@ export function sectionTexts(markdown, position) {
     if (code) continue;
     if (/^#{1,3} /.test(line)) { heading += 1; open = false; continue; }
     if (heading !== position) continue;
-    if (!line.trim() || /^(\||:::|---+$|!\[|\{\{(?:shortcuts|print-table|shape-sheet)\}\}\s*$)/.test(line)) { open = false; continue; }
+    if (!line.trim() || /^(\||:::|= |---+$|!\[|\{\{(?:shortcuts|print-table|shape-sheet)\}\}\s*$)/.test(line)) { open = false; continue; }
     const item = /^\s*(?:[-*]|\d+\.) (.*)$/.exec(line);
     const text = (item ? item[1] : line.replace(/^> ?/, "")).trim();
     if (open && !item) texts[texts.length - 1] += ` ${text}`;
@@ -1224,6 +1232,25 @@ export function sectionCards(markdown, position) {
   return cards;
 }
 
+/** The standalone `= ` lead lines under one heading of a chapter, outside code blocks and `:::` cards. */
+export function sectionLeads(markdown, position) {
+  const leads = [];
+  let heading = -1;
+  let code = false;
+  let card = false;
+  for (const line of markdown.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^:::/.test(line)) { card = !/^:::\s*$/.test(line); continue; }
+    if (card) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading !== position) continue;
+    const lead = /^=\s+(.*)$/.exec(line);
+    if (lead) leads.push(lead[1].trim());
+  }
+  return leads;
+}
+
 /**
  * The help cards of the editor in one language (Discussion #3140): for each tool of TOOL_CARDS the words the guide has
  * about it, the address of their section and the tool's picture (toolPictureName). The text is
@@ -1250,6 +1277,11 @@ export function toolCards({ cards, chapters, english, messages, language, imageS
       const sectionCardList = sectionCards(chapter.body, position);
       const card = sectionCardList.find((entry) => entry.head.includes(token));
       written = card ? (card.lead || card.steps[0]) : undefined;
+    } else if (source.from === "lead") {
+      const leads = sectionLeads(chapter.body, position);
+      written = source.key
+        ? (leads.find((lead) => lead.includes(token)) ?? (leads.length === 1 ? leads[0] : undefined))
+        : leads[0];
     } else {
       const texts = sectionTexts(chapter.body, position);
       written = source.key ? texts.find((text) => text.includes(token)) : texts[0];

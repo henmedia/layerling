@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  GUIDE_LANGUAGES, loadMessages, readChapters, renderCard, sectionCards, sectionTableRows, sentencesOf,
+  GUIDE_LANGUAGES, loadMessages, readChapters, renderBlocks, renderCard, sectionCards, sectionLeads, sectionTableRows, sectionTexts, sentencesOf,
   TOOL_CARD_LENGTH, toolCards, toolCardText, toolPictureName,
 } from "../../scripts/build-guide.mjs";
 import { toolScenes } from "../../scripts/guide-tool-scenes.mjs";
@@ -111,6 +111,17 @@ describe("the table of help cards", () => {
       }
       // Two headings of the same words (French has both as "Regroupement") still have an address each.
       expect(cards.bundle.u, language).not.toBe(cards.group.u);
+      // No two card ids share the same text in any language (except the pre-existing 3D chamfer/fillet pair whose opening explains both).
+      const byText = new Map<string, string[]>();
+      for (const [id, card] of Object.entries(cards) as [string, { t: string }][]) {
+        const list = byText.get(card.t) ?? [];
+        list.push(id);
+        byText.set(card.t, list);
+      }
+      const shared = [...byText.entries()]
+        .filter(([, ids]) => ids.length > 1)
+        .filter(([, ids]) => !(ids.length === 2 && ids.includes("chamfer") && ids.includes("fillet")));
+      expect(shared, `${language}: duplicate card texts`).toEqual([]);
     }
   }, 30_000);
 });
@@ -136,6 +147,22 @@ describe("extracting table rows and ::: cards", () => {
     });
     expect(html).toContain('<p class="card-lead">Draws straight lines.</p>');
     expect(html).toContain('<li class="step">Click points.</li>');
+  });
+
+  it("reads and renders standalone = lead lines under a heading outside ::: cards", () => {
+    const md = "## Corners\n\n= {{ui:sketch.chamferCorner}}: cuts a corner.\n= {{ui:sketch.filletCorner}}: rounds a corner.\n\nClick a corner.\n\n::: {{ui:sketch.line}}\n= Card lead only.\nStep.\n:::\n";
+    expect(sectionLeads(md, 0)).toEqual([
+      "{{ui:sketch.chamferCorner}}: cuts a corner.",
+      "{{ui:sketch.filletCorner}}: rounds a corner.",
+    ]);
+    expect(sectionTexts(md, 0)).toContain("Click a corner.");
+    expect(sectionTexts(md, 0).some((t: string) => t.startsWith("= "))).toBe(false);
+    const rendered = renderBlocks(md, {
+      language: "en",
+      messages: { "sketch.chamferCorner": "Chamfer corner", "sketch.filletCorner": "Fillet corner", "sketch.line": "Line" },
+    });
+    expect(rendered.html).toContain('<p class="section-lead"><strong class="ui">\u201cChamfer corner\u201d</strong>: cuts a corner.</p>');
+    expect(rendered.html).toContain('<p class="section-lead"><strong class="ui">\u201cFillet corner\u201d</strong>: rounds a corner.</p>');
   });
 });
 

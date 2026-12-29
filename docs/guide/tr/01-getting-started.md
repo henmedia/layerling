@@ -9,6 +9,8 @@ layerling, doğrudan tarayıcınızda çalışan bir 3D baskı tasarım program�
 
 ## Tasarım oluşturma
 
+= {{ui:dashboard.createDesign}} geçerli tasarımı kayıtlı bırakır ve yeni boş bir tasarım açar; seçim varken [[Shift]] veya [[Ctrl]] ile tıklamak seçili parçaları yeni tasarıma taşır.
+
 [layerling.com](https://layerling.com/) adresini açın. Başlangıç sayfasında {{ui:dashboard.createDesign}} öğesine tıklayın. Düzenleyici, her şeyin üzerinde şekillendiği ızgaralı boş bir çalışma düzlemiyle açılır.
 
 Üzerinde çalışmaya devam edeceğiniz bir dosyanız zaten varsa {{ui:dashboard.importGeometry}} seçeneğini kullanın. Bu seçenek hem layerling tasarımları (`.lyl`) hem de STL, OBJ, 3MF, STEP, SVG, DXF, PNG veya JPG dosyaları için çalışır. Dosyayı dosya yöneticisinden başlangıç sayfasına sürükleyip bırakabilirsiniz.
@@ -54,6 +56,8 @@ En üstteki {{ui:common.theme}}, layerling görünümünü seçer: sisteminizle 
 
 ### Tasarımı yeniden adlandır
 
+= {{ui:dashboard.nameAndDescription}} tasarımın hem adını hem açıklamasını düzenlemek için tek bir pencere açar.
+
 {{ui:editor.renameProject}}: en üstteki adın yanında bulunan kalem simgesi. Yeni adı yazın ve [[Enter]] tuşuna basın. Yanındaki {{ui:dashboard.nameAndDescription}} düğmesi, her ikisi için, ad ve açıklama için tek bir pencere açar.
 
 ### Tasarım adı
@@ -90,6 +94,8 @@ Pencerenin en altında: {{ui:dashboard.sponsor}} projeyi destekleyebileceğiniz 
 
 ### Odak modu
 
+= Başlık satırını ve alt bilgiyi gizleyerek çalışmaya daha fazla alan açar; kompakt odak çubuğundaki çıkış düğmesi veya [[Ctrl]]+[[Shift]]+[[F]] geri getirir.
+
 Küçük bir ekranda {{ui:focusMode.enter}}, başlık satırını ve alt bilgiyi çalışma alanına verir: sağ üstte dışa bakan iki oklu düğme, [[Ctrl]]+[[Shift]]+[[F]] veya komut arama bu modu açar. Şerit yukarı kayar ve görünüm pencerenin kenarına kadar uzanır. Şeridin altındaki küçük bir çubuk başlangıç sayfası için ev simgesini, {{ui:dashboard.createDesign}} için artı düğmesini, {{ui:editor.modeGeometry}} ve {{ui:editor.modeSketch}} sekmelerini, büyüteci, ayarları ve odak modunu kapatan içe bakan iki oklu düğmeyi tutar; çubuğu tutamağından başka bir yere sürükleyebilirsiniz, tutamağa çift tıklamak onu yerine geri koyar. layerling bu seçimi bu tarayıcıda hatırlar ve tarayıcı tüm ekranı kapladığında (F11) kendiliğinden odak moduna geçer.
 Çubuk ayrıca tasarımın adını da gösterir; odak modundan çıkmadan tasarımı yeniden adlandırmak için adına tıklayın.
 Fare imlecini pencerenin alt kenarında kısa süre beklettiğinizde alt bilgi görünümün üzerine açılır; uzaklaştırdığınızda kısa süre sonra yeniden gizlenir.
@@ -117,6 +123,8 @@ Modele çevresindeki düzenleyici olmadan bakmak için [[Ctrl]]+[[Alt]]+[[P]] {{
 Delikler, yuvalar ve cepler bu şekilde yapılır. [Katılar ve delikler](chapter:solids-and-holes) bölümü bunu ayrıntılı olarak açıklar.
 
 ## Son ziyaretinizden bu yana yenilikler
+
+= Her sürümdeki yeniliklerin listesini en yenisi en üstte olacak şekilde açar.
 
 Bir güncellemeden sonra layerling uygulamasını yeniden açtığınızda, başlangıç sayfasındaki bir kart son gelişinizden bu yana eklenenleri listeler: o zamandan beri çıkan her sürüm, en yenisi en üstte. Uzun bir aradan sonra kartın içinde aşağı kaydırabilirsiniz. Bunların altında {{ui:whatsNew.earlier}}, son ziyaretinizden önceki sürümleri de ekler. {{ui:whatsNew.dismiss}} ile kapatın; bir sonraki güncellemeye kadar bir daha görünmez. Başlangıç sayfasının alt bilgisindeki {{ui:whatsNew.footerLink}} en son eklenenleri istediğiniz zaman yeniden gösterir. Düzenleyicide sağ üstteki {{ui:editor.guide}} yanındaki {{ui:whatsNew.footerLink}} düğmesi veya komut arama aynı listeyi açar; yenilikleri denerken tasarımınızın yanında açık kalır. Tarayıcı gördüğünüz son sürümü hatırlar ve sizinle ilgili hiçbir bilgi dışarı çıkmaz.
 

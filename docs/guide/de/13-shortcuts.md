@@ -46,6 +46,8 @@ Eine Taste, die der Editor schon nutzt, eine, die der Browser für sich behält 
 
 ## Interaktive Hilfe
 
+= Klicke auf einen beliebigen Knopf, ein Feld oder einen Griff, um eine kurze Erklärung zu sehen und den passenden Abschnitt im Handbuch zu öffnen ([[Umschalt]]+[[F1]]).
+
 Du findest nicht, wo etwas über einen Knopf oder ein Feld steht? Lass dich vom Programm hinführen. Klicke auf das Fragezeichen im Bereich {{ui:editor.group.help}} oder drücke [[Umschalt]]+[[F1]]. Der Mauszeiger wird zum Fragezeichen, und was darunter liegt, bekommt einen Rahmen.
 
 - Klicke auf einen Knopf, ein Feld, einen Schalter, einen Griff, eine Gruppe des Menübands oder die Titelleiste eines Fensters. Es tut dann **nicht**, was es sonst tut. Stattdessen öffnet sich ein kleines Fenster mit dem Namen des Elements, einer kurzen Zusammenfassung des Teils dieser Anleitung, der davon handelt, bis zu zwei weiteren Stellen, die es erwähnen, und {{ui:interactiveHelp.open}}.

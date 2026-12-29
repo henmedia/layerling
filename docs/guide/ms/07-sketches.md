@@ -218,6 +218,8 @@ Apabila tiada apa-apa dipilih, klik dua kali pada tempat kosong untuk menggesern
 > {{ui:workspace.doubleClickCentersView}} dalam tetapan mematikan klik dua kali tersebut.
 :::
 
+= {{ui:sketch.showMeasurements}} menyembunyikan dan memaparkan panjang garis, sudut serta koordinat titik dalam lakaran.
+
 ::: Dimensi
 Klik garis atau titik.
 => Lakaran menunjukkan panjang garis, atau bagi titik, panjang garis-garis yang bertemu di situ.
@@ -269,6 +271,9 @@ Bucu tidak menunjukkan sudut di tempat lengkung bertemu dengannya, atau di tempa
 
 ## Membulatkan atau menyerongkan bucu
 
+= {{ui:sketch.chamferCorner}}: memotong bucu garis luar secara serong.
+= {{ui:sketch.filletCorner}}: membulatkan bucu garis luar mengikut jejari yang anda tetapkan.
+
 Klik titik bucu dan pilih {{ui:sketch.filletCorner}} atau {{ui:sketch.chamferCorner}}. Medan kecil muncul untuk {{ui:sketch.filletRadius}} atau {{ui:sketch.chamferDistance}}. Masukkan saiz dan sahkan dengan tanda semak. Ini berfungsi untuk bucu di antara dua garis lurus. Medan itu bermula dengan saiz yang terakhir anda gunakan, berasingan untuk pembundaran dan chamfer, jadi bucu seterusnya mendapat yang sama dengan satu klik dan [[Enter]].
 
 Beberapa bucu serentak juga berfungsi: pilihnya dengan [[Shift]] dan satu klik setiap satu, atau tarik bingkai di sekelilingnya, dan pilih {{ui:sketch.filletCorner}} atau {{ui:sketch.chamferCorner}} daripada bar yang muncul. Kesemuanya mendapat jejari atau jarak yang sama. Apabila dua bucu yang dipilih berkongsi satu sisi, setiap satu mengambil paling banyak 45 % daripadanya, jadi segi empat tepat yang dibulatkan sekelilingnya terhasil sama pada setiap bucu. Titik yang bukan bucu di antara dua garis lurus dikecualikan, dan mesej menyatakan bilangannya. Bingkai di sekeliling keseluruhan bentuk, atau klik di dalamnya, memilih bucu dan garisnya bersama-sama, dan bar kemudian menawarkan {{ui:sketch.curveLine}} dan {{ui:sketch.straightenLine}} untuk semua garis yang dipilih di sebelah alat bucu.
@@ -276,6 +281,8 @@ Beberapa bucu serentak juga berfungsi: pilihnya dengan [[Shift]] dan satu klik s
 ![Bucu di sebelah kiri atas dibulatkan dengan jejari 12 mm.](shot:sketch-fillet)
 
 ## Memantulkan
+
+= Mencerminkan salinan titik dan garis yang dipilih merentasi paksi menegak atau mendatar, atau merentasi garis lurus.
 
 Pilih titik dan garis (klik, [[Shift]] dan klik, atau tarik bingkai di sekelilingnya) dan klik {{ui:sketch.mirror}} pada bar. Kemudian pilih paksi: {{ui:sketch.mirrorLeftRight}} memantulkan merentasi paksi menegak melalui tengah plat, {{ui:sketch.mirrorTopBottom}} merentasi paksi mendatar, dan {{ui:sketch.mirrorAcrossLine}} merentasi garis lurus lakaran yang anda klik seterusnya. Salinan ditambah di sebelah satu lagi dan yang asal kekal; tiada apa yang berpaut, jadi anda boleh mengubah mana-mana satu secara berasingan. Titik yang terletak pada paksi dikongsi, jadi separuh garis luar yang hujungnya terletak pada paksi menjadi satu garis luar tertutup: lukis separuh pendakap, pilihnya, pantulkannya dan jadikan jasad. Garis binaan menjadi paksi yang baik. [[Esc]] membatalkan.
 
@@ -297,6 +304,8 @@ Klik {{ui:sketch.finishSketch}}. Garisan luar itu berdiri sebagai satu jasad di 
 Lakaran yang tiada apa-apa di dalamnya sekadar ditutup oleh {{ui:sketch.finishSketch}}, sama seperti {{ui:sketch.cancel}}. Jika anda membuka lakaran jasad dan memadam semua isinya, {{ui:sketch.finishSketch}} akan membuang jasad itu; Buat Asal mengembalikannya. Jika garisan luar tidak tertutup, mesej akan menyatakannya dan hujung yang terbuka akan dilingkari warna merah sehingga anda mengubah lakaran tersebut.
 
 Setiap garisan luar tertutup mestilah jelas kelihatan. Di mana tiga atau lebih garisan bertemu sehingga laluan itu terbuka, contohnya dua bucu segi empat tepat disambungkan melalui laluan kedua, {{ui:sketch.finishSketch}} tidak membina apa-apa: titik-titik tersebut dilingkari warna merah sehingga anda memadam garisan yang tidak diperlukan di situ. Dua garisan luar yang berkongsi hanya satu titik adalah dibolehkan. Garisan yang tidak berada pada mana-mana garisan luar tertutup, seperti hujung yang terkeluar, bukan sebahagian daripada jasad, dan mesej akan menyatakan berapa banyak garisan sedemikian yang ada. Sisi yang tiada panjang, yang terhasil akibat menyeret titik ke atas titik jirannya, akan dilipat hilang.
+
+= {{ui:sketch.showPartEdges}} bertukar antara memaparkan semua tepi jasad lain pada satah lakaran, garis luar samar sahaja, atau menyembunyikannya.
 
 Jika satah kerja terletak pada sisi sesuatu jasad, anda melukis mengikut cara anda melihat sisi tersebut: arah atas dalam lakaran adalah arah atas pada jasad yang siap juga. Garisan luar jasad yang samar dalam paparan lakaran menunjukkan tempat ia berdiri. Jika satah kerja memotong merentasi jasad, paparan lakaran menunjukkan garisan luar keratan itu sebaliknya, jadi jasad berongga kelihatan seperti gegelang dan anda boleh menjajarkan lakaran dengan dindingnya. Titik yang anda tetapkan atau seret berhampiran bucu garisan luar ini melekap tepat ke atasnya; gegelang biru kecil menunjukkannya. Dengan cara itu anda membawa tepi jasad lain ke dalam lakaran, walaupun satah kerja tidak terletak tepat padanya. Untuk menyurih di sekeliling hasil kerja sedia ada, hidupkan {{ui:sketch.showPartEdges}} (butang lapisan dalam butang paparan di sebelah kiri): semua tepi jasad kemudiannya dilukis pada satah lakaran, nipis dan samar, seolah-olah anda melihat menembusinya, walau pada ketinggian mana pun ia terletak. Satah yang berdiri tegak, contohnya diletakkan pada muka hadapan, menunjukkan paparan hadapan dengan cara ini. Pilihan ini disimpan dalam pelayar.
 Butang dengan ikon lapisan dalam bar paparan mempunyai tiga keadaan: bahagian dengan semua tepinya, garisan luarnya yang pudar sahaja, atau ditinggalkan sama sekali apabila ia hanya mengganggu; bahagian yang ditinggalkan tidak akan dilekapi. Titik yang anda lukis atau seret berhampiran ketinggian atau sisi titik lain dalam lakaran sejajar dengannya, dan garisan biru putus-putus menunjukkannya; [[Alt]] mengekalkan titik pada grid sahaja. Klik di dalam bingkai pilihan, bukan pada mana-mana garisannya, untuk melepaskan pilihan tersebut, jadi anda tidak perlu mengezum keluar untuk mencari ruang kosong.

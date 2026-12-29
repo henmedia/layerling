@@ -46,6 +46,8 @@ Un tasto che l’editor usa già, uno che il browser tiene per sé (come [[Ctrl]
 
 ## Guida interattiva
 
+= Fai clic su qualsiasi pulsante, campo o maniglia per vedere una breve spiegazione e aprire la relativa sezione della guida ([[Maiusc]]+[[F1]]).
+
 Non sai dove trovare le informazioni su un pulsante o un campo? Lascia che sia l’applicazione a indicartelo. Fai clic sul punto interrogativo nell’area {{ui:editor.group.help}} oppure premi [[Maiusc]]+[[F1]]. Il puntatore diventa un punto interrogativo e l’elemento sotto di esso viene evidenziato.
 
 - Fai clic su un pulsante, un campo, un interruttore, una maniglia, un gruppo della barra o sulla barra del titolo di una finestra. L’elemento **non** esegue la sua normale funzione: si apre invece una piccola finestra con il nome dell’elemento, un breve riepilogo della sezione pertinente della guida, fino a due altri riferimenti e {{ui:interactiveHelp.open}}.

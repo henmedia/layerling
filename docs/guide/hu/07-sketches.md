@@ -218,6 +218,8 @@ Ha semmi sincs kijelölve, egy üres helyre duplán kattintva a nézet közepér
 > A beállításokban a {{ui:workspace.doubleClickCentersView}} kapcsolja ki a dupla kattintást.
 :::
 
+= {{ui:sketch.showMeasurements}} elrejti és megjeleníti a vonalhosszakat, szögeket és pontkoordinátákat a vázlatban.
+
 ::: Méretek
 Kattints egy vonalra vagy egy pontra.
 => A vázlat megmutatja a vonal hosszát, egy pontnál pedig az ott találkozó vonalak hosszát.
@@ -269,6 +271,9 @@ Egy sarok nem mutat szöget, ha egy görbe találkozik vele, vagy ha kettőnél 
 
 ## Sarkok lekerekítése vagy letörése
 
+= {{ui:sketch.chamferCorner}}: ferdén lemetszi a körvonal egyik sarkát.
+= {{ui:sketch.filletCorner}}: a beállított sugárral lekerekíti a körvonal egyik sarkát.
+
 Kattints egy sarokpontra, és válaszd a {{ui:sketch.filletCorner}} vagy a {{ui:sketch.chamferCorner}} lehetőséget. Egy kis mező jelenik meg a {{ui:sketch.filletRadius}} vagy a {{ui:sketch.chamferDistance}} számára. Add meg a méretet, és erősítsd meg a pipával. Ez két egyenes vonal közötti sarkoknál működik. A mező a legutóbb használt mérettel indul, külön a lekerekítéshez és a letöréshez, így a következő sarok egy kattintással és [[Enter]] billentyűvel ugyanazt kapja.
 
 Egyszerre több sarok is megy: jelöld ki őket [[Shift]] billentyűvel és egy-egy kattintással, vagy húzz köréjük keretet, és válaszd a megjelenő sávon a {{ui:sketch.filletCorner}} vagy a {{ui:sketch.chamferCorner}} lehetőséget. Mindegyik ugyanazt a sugarat vagy távolságot kapja. Ahol két kijelölt saroknak közös oldala van, mindegyik legfeljebb 45%-ot vehet el belőle, így egy körben lekerekített téglalap minden sarkán egyforma lesz. Azok a pontok, amelyek nem két egyenes vonal közötti sarkok, kimaradnak, és az üzenet megmondja, hány. Egy egész alakzat köré húzott keret vagy egy kattintás a belsejébe a sarkait és a vonalait együtt jelöli ki, és a sáv ilyenkor a saroklehetőségek mellett az összes kijelölt vonalhoz kínálja a {{ui:sketch.curveLine}} és az {{ui:sketch.straightenLine}} parancsot.
@@ -276,6 +281,8 @@ Egyszerre több sarok is megy: jelöld ki őket [[Shift]] billentyűvel és egy-
 ![A bal felső sarok 12 mm-es sugárral lekerekítve.](shot:sketch-fillet)
 
 ## Tükrözés
+
+= A kijelölt pontok és vonalak másolatát tükrözi függőleges vagy vízszintes tengelyre, illetve egy egyenes vonalra.
 
 Jelölj ki pontokat és vonalakat (kattintással, [[Shift]]+kattintással vagy keret húzásával), és kattints a sávban a {{ui:sketch.mirror}} gombra. Ezután válassz tengelyt: a {{ui:sketch.mirrorLeftRight}} a lap közepén átmenő függőleges tengelyre tükröz, a {{ui:sketch.mirrorTopBottom}} a vízszintesre, a {{ui:sketch.mirrorAcrossLine}} pedig a vázlat egy egyenes vonalára, amelyre utána kattintasz. A másolat a másik oldalra kerül, az eredeti marad; semmi sincs összekötve, így mindkettőt külön módosíthatod. A tengelyen lévő pontok közösek, ezért a félkörvonal, amelynek végei a tengelyen vannak, zárt körvonallá válik: rajzold meg egy konzol felét, jelöld ki, tükrözd, és készítsd el a testet. Jó tengely a segédvonal. Az [[Esc]] megszakítja.
 
@@ -297,6 +304,8 @@ Kattints a {{ui:sketch.finishSketch}} gombra. A körvonal testként áll a munka
 Az üres vázlatot a {{ui:sketch.finishSketch}} egyszerűen bezárja, ahogy a {{ui:sketch.cancel}} is. Ha megnyitottad egy test vázlatát, és mindent töröltél belőle, a {{ui:sketch.finishSketch}} eltávolítja a testet; a Visszavonás visszahozza. Ha a körvonal nincs lezárva, az üzenet ezt jelzi, és a nyitott végek piros karikát kapnak, amíg a vázlatot meg nem változtatod.
 
 Minden zárt körvonalnak egyértelműnek kell lennie. Ha három vagy több vonal úgy találkozik, hogy ez nem derül ki, például egy téglalap két sarkát egy második út is összeköti, a(z) {{ui:sketch.finishSketch}} semmit sem épít: ezek a pontok pirossal be vannak karikázva, amíg ott nem törlöd a felesleges vonalakat. Két körvonal, amely csak egy ponton osztozik, rendben van. A zárt körvonalhoz nem tartozó vonalak, például egy kilógó vég, nem részei a testnek, és az üzenet megmondja, hány volt. A hossz nélküli oldal, amely egy pontnak a szomszédjára húzásakor marad, egyszerűen eltűnik.
+
+= {{ui:sketch.showPartEdges}} vált a többi test összes élének megjelenítése a vázlatsíkon, csak halvány körvonalak vagy teljes elrejtés között.
 
 Ha a munkasík egy test oldalán fekszik, úgy rajzolsz, ahogy arra az oldalra nézel: ami a vázlatban fent van, az a kész testen is fent lesz. A test halvány körvonala a vázlatnézetben mutatja, hol áll. Ha a munkasík átvág egy testen, a vázlatnézet helyette ennek a vágásnak a körvonalát mutatja, így egy üreges test gyűrűként jelenik meg, és a vázlatot a falaihoz igazíthatod. Egy pont, amelyet ezeknek a körvonalaknak egy sarka közelébe teszel vagy húzol, pontosan ráilleszkedik; egy kis kék gyűrű jelzi. Így vehetsz át más testek éleit a vázlatba, akkor is, ha a munkasík nem pontosan rajtuk fekszik. Ha meglévő munka mentén rajzolnál, kapcsold be az {{ui:sketch.showPartEdges}} gombot (a rétegek gomb a bal oldali nézetgombok között): ilyenkor a testek összes éle vékonyan és halványan a vázlatsíkra rajzolódik, mintha átnéznél rajtuk, akármilyen magasan fekszenek. Egy függőlegesen álló, például egy elülső lapra helyezett sík így az elölnézetet mutatja. A választás a böngészőben megmarad.
 A nézetsáv rétegek gombjának három állapota van: az alkatrészek minden élükkel, csak halvány körvonalaikkal, vagy teljesen elrejtve, ha csak útban vannak; az elrejtett alkatrészekhez semmi sem illeszkedik. A vázlat egy másik pontjának magasságához vagy oldalához közel rajzolt vagy húzott pont hozzáigazodik, és ezt szaggatott kék vonal mutatja; az [[Alt]] csak a rácson tartja a pontot. A kijelölés keretén belüli kattintás, amely egyik vonalát sem éri, megszünteti a kijelölést, így nem kell kicsinyítened, hogy üres helyet találj.

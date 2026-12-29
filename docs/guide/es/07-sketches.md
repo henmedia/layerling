@@ -218,6 +218,8 @@ Sin nada seleccionado, un doble clic en un sitio vacío lo desliza al centro de 
 > {{ui:workspace.doubleClickCentersView}} en los ajustes desactiva el doble clic.
 :::
 
+= {{ui:sketch.showMeasurements}} oculta y muestra las longitudes de línea, ángulos y coordenadas de puntos en el boceto.
+
 ::: Medidas
 Haz clic en una línea o un punto.
 => El boceto muestra la longitud de la línea o, en un punto, las longitudes de las líneas que se juntan en él.
@@ -269,6 +271,9 @@ Una esquina no muestra ningún ángulo si llega a ella una curva o si se juntan 
 
 ## Redondear o achaflanar esquinas
 
+= {{ui:sketch.chamferCorner}}: corta en ángulo una esquina del contorno.
+= {{ui:sketch.filletCorner}}: redondea una esquina del contorno con el radio que indiques.
+
 Haz clic en un punto de esquina y elige {{ui:sketch.filletCorner}} o {{ui:sketch.chamferCorner}}. Aparece un pequeño campo para el {{ui:sketch.filletRadius}} o la {{ui:sketch.chamferDistance}}. Escribe la medida y confírmala con la marca de verificación. Funciona en esquinas entre dos líneas rectas. El campo empieza con la medida que usaste por última vez, por separado para redondeo y chaflán, así que la siguiente esquina recibe lo mismo con un clic e [[Intro]].
 
 También puedes hacer varias esquinas a la vez: selecciónalas con [[Mayús]] y un clic en cada una, o arrastra un marco a su alrededor, y elige {{ui:sketch.filletCorner}} o {{ui:sketch.chamferCorner}} en la barra que aparece. Todas reciben el mismo radio o la misma distancia. Cuando dos esquinas seleccionadas comparten un lado, cada una ocupa como mucho el 45 % de él, así que un rectángulo redondeado por completo queda igual en todas sus esquinas. Los puntos que no son una esquina entre dos líneas rectas se dejan fuera, y el mensaje dice cuántos son. Un marco alrededor de una forma entera, o un clic dentro de ella, selecciona a la vez sus esquinas y sus líneas, y la barra ofrece entonces, además de las herramientas de esquinas, {{ui:sketch.curveLine}} y {{ui:sketch.straightenLine}} para todas las líneas seleccionadas.
@@ -276,6 +281,8 @@ También puedes hacer varias esquinas a la vez: selecciónalas con [[Mayús]] y 
 ![La esquina superior izquierda se redondea con un radio de 12 mm.](shot:sketch-fillet)
 
 ## Reflejar
+
+= Refleja una copia de los puntos y líneas seleccionados respecto a un eje vertical u horizontal, o respecto a una línea recta.
 
 Selecciona puntos y líneas (con un clic, con [[Mayús]] y clic, o arrastrando un marco a su alrededor) y haz clic en {{ui:sketch.mirror}} en la barra. Después elige el eje: {{ui:sketch.mirrorLeftRight}} refleja respecto al eje vertical que pasa por el centro de la placa; {{ui:sketch.mirrorTopBottom}}, respecto al horizontal, y {{ui:sketch.mirrorAcrossLine}}, respecto a una línea recta del boceto en la que haces clic a continuación. La copia se añade al otro lado y el original se queda; no hay ningún vínculo, así que puedes cambiar cada uno por separado. Los puntos que están sobre el eje se comparten, de modo que medio contorno con los extremos sobre el eje se convierte en un único contorno cerrado: dibuja la mitad de un soporte, selecciónala, refléjala y haz el cuerpo. Una línea de construcción sirve muy bien de eje. [[Esc]] cancela.
 
@@ -297,6 +304,8 @@ Haz clic en {{ui:sketch.finishSketch}}. El contorno queda como un cuerpo sobre e
 Un boceto sin nada dentro simplemente se cierra con {{ui:sketch.finishSketch}}, igual que con {{ui:sketch.cancel}}. Si has abierto el boceto de un cuerpo y has borrado todo, {{ui:sketch.finishSketch}} quita el cuerpo; Deshacer lo recupera. Si el contorno no está cerrado, el mensaje lo dice y los extremos abiertos quedan rodeados en rojo hasta que cambies el boceto.
 
 Cada contorno cerrado tiene que ser inequívoco. Si tres o más líneas se juntan de modo que no queda claro, por ejemplo dos esquinas de un rectángulo unidas por un segundo camino, {{ui:sketch.finishSketch}} no construye nada: esos puntos quedan rodeados en rojo hasta que borres allí las líneas que sobran. Dos contornos que solo comparten un punto no son problema. Las líneas fuera de un contorno cerrado, como un extremo que sobresale, no forman parte del cuerpo, y el mensaje dice cuántas eran. Un lado sin longitud, que queda al arrastrar un punto sobre su vecino, se elimina sin más.
+
+= {{ui:sketch.showPartEdges}} alterna entre mostrar todas las aristas de otros cuerpos en el plano del boceto, solo contornos tenues u ocultarlos.
 
 Si el plano de trabajo está sobre un lateral de un cuerpo, dibujas tal como ves ese lateral: lo que está arriba en el boceto también queda arriba en el cuerpo terminado. El contorno tenue del cuerpo en la vista del boceto muestra dónde está. Si el plano de trabajo atraviesa un cuerpo, la vista del boceto muestra en su lugar el contorno de ese corte, de modo que un cuerpo vaciado aparece como un anillo y puedes alinear el boceto con sus paredes. Un punto que colocas o arrastras cerca de una esquina de estos contornos se ajusta exactamente a ella; lo indica un pequeño anillo azul. Así llevas al boceto aristas de otros cuerpos, aunque el plano de trabajo no esté justo sobre ellas. Para calcar sobre lo que ya tienes hecho, activa {{ui:sketch.showPartEdges}} (el botón de las capas, entre los botones de vista de la izquierda): todas las aristas de los cuerpos se dibujan entonces sobre el plano del boceto, finas y tenues, como si miraras a través de ellos, estén a la altura que estén. Un plano vertical, colocado por ejemplo sobre una cara frontal, muestra así la vista de frente. La elección se guarda en el navegador.
 El botón de las capas en la barra de vista tiene tres estados: las piezas con todas sus aristas, solo sus contornos pálidos, u ocultas del todo cuando solo estorban; a las piezas ocultas no se ajusta nada. Un punto que dibujas o arrastras cerca de la altura o del lado de otro punto del boceto se alinea con él, y una línea azul discontinua lo muestra; [[Alt]] mantiene el punto solo en la cuadrícula. Un clic dentro del marco de una selección, fuera de sus líneas, suelta la selección, así que no hace falta alejar la vista para encontrar un lugar vacío.

@@ -209,6 +209,8 @@ Bij een kleine mesh met ronde vlakken, tot 4.000 driehoeken, doen de randgereeds
 
 ## Een fout melden
 
+= Slaat het ontwerp en technische gegevens (versie, browser, schermgrootte, recente meldingen en fouten) op als ZIP-bestand om op het forum of GitHub bij te voegen.
+
 Doet layerling iets onverwachts, sla dan een {{ui:editor.bugReport}} op: de link staat in de voettekst onderaan. Het is een ZIP-bestand, omdat GitHub en veel forums een kaal .lyl weigeren: erin zitten je ontwerp als .lyl en een kort tekstbestand met de versie, de browser, de schermgrootte, de laatste meldingen en eventuele fouten. De startpagina opent de ZIP zoals een back-up, of je pakt hem uit en opent het .lyl. Er staat niets persoonlijks in. Voeg het bestand toe aan je bericht op het forum of op GitHub, zodat het probleem met precies jouw ontwerp kan worden nagespeeld.
 
 Stopt layerling met een fout, dan verschijnt er een venster met de foutmelding in plaats van een lege pagina. Van daaruit kun je de toestand van het ontwerp die het laatst in de browser is opgeslagen als .lyl-bestand bewaren, teruggaan naar het overzicht of een nieuw ontwerp beginnen. De foutmelding uit het venster en het opgeslagen bestand helpen als je het meldt.

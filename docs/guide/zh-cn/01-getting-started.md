@@ -9,6 +9,8 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ## 创建设计
 
+= {{ui:dashboard.createDesign}}会保留当前设计已保存的状态并打开一个新的空白设计；选中部件时按住 [[Shift]] 或 [[Ctrl]] 点击可将所选部件带入新设计。
+
 打开 [layerling.com](https://layerling.com/)。在起始页点击 {{ui:dashboard.createDesign}}。编辑器会带着一个空的工作平面打开，所有东西都在这个网格上成形。
 
 如果你已经有文件想接着做，用 {{ui:dashboard.importGeometry}}。它支持 layerling 设计（`.lyl`），也支持 STL、OBJ、3MF、STEP、SVG、DXF、PNG 或 JPG 文件。也可以把文件从文件管理器拖到起始页上。
@@ -54,6 +56,8 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ### 重命名设计
 
+= {{ui:dashboard.nameAndDescription}}打开一个窗口，同时编辑设计的名称和说明。
+
 {{ui:editor.renameProject}}：最上方名称旁边的铅笔图标。输入新名称并按 [[Enter]]。旁边的{{ui:dashboard.nameAndDescription}}按钮会打开一个窗口，名称和说明都在其中。
 
 ### 设计名称
@@ -90,6 +94,8 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ### 专注模式
 
+= 隐藏标题栏和页脚以腾出更多工作空间；点击紧凑专注栏中的退出按钮或按 [[Ctrl]]+[[Shift]]+[[F]] 即可恢复。
+
 在小屏幕上，{{ui:focusMode.enter}}把标题栏和页脚让给工作区：右上角带两个向外箭头的按钮、[[Ctrl]]+[[Shift]]+[[F]] 或命令搜索都可以开启它。功能区上移，视图一直延伸到窗口边缘。功能区下方的小工具条保留了返回起始页的房子图标、用于{{ui:dashboard.createDesign}}的加号按钮、{{ui:editor.modeGeometry}} 和 {{ui:editor.modeSketch}} 选项卡、放大镜、设置以及带两个向内箭头的按钮（用于退出专注模式）；拖动小工具条的手柄可以把它移到别处，双击手柄可放回原位。layerling 会在此浏览器中记住这个选择；当浏览器占满整个屏幕（F11）时，会自动进入专注模式。
 该栏还显示设计的名称；点击它即可在不退出专注模式的情况下重命名设计。
 将鼠标指针在窗口底边稍作停留，页脚就会浮现于视图上方；移开后片刻又会隐藏。
@@ -117,6 +123,8 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 孔、槽和凹坑就是这样做的。[实体与孔](chapter:solids-and-holes)一章有详细说明。
 
 ## 上次访问之后的新内容
+
+= 按最新版本优先的顺序打开各版本的新增功能列表。
 
 更新之后再次打开 layerling 时，起始页上的一张卡片会列出你上次离开之后新增的内容：从那时起的每个版本，最新的在最上面。隔了很久没来，就在卡片里向下滚动。在它们下面，{{ui:whatsNew.earlier}} 会把上次访问之前的版本也加进来。用 {{ui:whatsNew.dismiss}} 关掉它，它就会一直消失到下一次更新。起始页页脚的 {{ui:whatsNew.footerLink}} 随时可以再次显示最新的新增内容。在编辑器中，右上角 {{ui:editor.guide}} 旁边的 {{ui:whatsNew.footerLink}} 按钮或命令搜索会打开同一份列表；你试用新功能时，它一直开在设计旁边。浏览器会记住你上次看到的版本，关于你的任何信息都不会离开它。
 

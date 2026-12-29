@@ -209,6 +209,8 @@ Pri majhni mreži z okroglimi ploskvami, do 4.000 trikotnikov, to orodja za robo
 
 ## Poročilo o napaki
 
+= Shrani načrt in tehnične podatke (različico, brskalnik, velikost zaslona, zadnja sporočila in napake) v datoteko ZIP za prilogo na forumu ali GitHubu.
+
 Če layerling naredi kaj nepričakovanega, shrani {{ui:editor.bugReport}}: povezava je spodaj v nogi. To je datoteka ZIP, ker GitHub in mnogi forumi zavračajo goli .lyl: v njej sta tvoj načrt kot .lyl in kratka besedilna datoteka z različico, brskalnikom, velikostjo zaslona, zadnjimi sporočili in nastalimi napakami. Začetna stran odpre ZIP kot varnostno kopijo, ali pa ga razpakiraš in odpreš .lyl. Osebnih podatkov v njej ni. Datoteko priloži svojemu prispevku na forumu ali pri GitHubu, potem je napako mogoče ponoviti natanko s tvojim načrtom.
 
 Če se layerling zaustavi z napako, se namesto prazne strani pokaže okno s sporočilom o napaki. V njem shraniš nazadnje v brskalniku shranjeno stanje načrta kot datoteko .lyl, se vrneš na pregled ali začneš nov načrt. Sporočilo o napaki iz okna in shranjena datoteka pomagata pri prijavi.

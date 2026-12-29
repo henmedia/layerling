@@ -218,6 +218,8 @@ Gdy nic nie jest zaznaczone, kliknij dwukrotnie puste miejsce, aby przesunąć j
 > {{ui:workspace.doubleClickCentersView}} w ustawieniach wyłącza dwuklik.
 :::
 
+= {{ui:sketch.showMeasurements}} ukrywa i pokazuje długości linii, kąty oraz współrzędne punktów na szkicu.
+
 ::: Wymiary
 Kliknij linię albo punkt.
 => Szkic pokazuje długość linii, a dla punktu długości linii, które się w nim spotykają.
@@ -269,6 +271,9 @@ Narożnik nie pokazuje kąta tam, gdzie dochodzi do niego krzywa albo gdzie spot
 
 ## Zaokrąglanie lub fazowanie narożników
 
+= {{ui:sketch.chamferCorner}}: ścina narożnik obrysu pod kątem.
+= {{ui:sketch.filletCorner}}: zaokrągla narożnik obrysu zadanym promieniem.
+
 Kliknij punkt narożny i wybierz {{ui:sketch.filletCorner}} albo {{ui:sketch.chamferCorner}}. Pojawi się małe pole na {{ui:sketch.filletRadius}} albo {{ui:sketch.chamferDistance}}. Wpisz rozmiar i potwierdź znaczkiem ptaszka. Działa to dla narożników między dwiema prostymi liniami. Pole zaczyna się od ostatnio użytej wartości, osobno dla zaokrąglenia i fazy, więc kolejny narożnik dostaje to samo po kliknięciu i [[Enter]].
 
 Kilka narożników naraz też działa: zaznacz je przez [[Shift]] i kliknięcie każdego albo obejmij je ramką i wybierz {{ui:sketch.filletCorner}} albo {{ui:sketch.chamferCorner}} z paska, który się pojawi. Wszystkie dostaną ten sam promień albo odległość. Gdy dwa zaznaczone narożniki mają wspólny bok, każdy bierze najwyżej 45 % jego długości, więc prostokąt zaokrąglony dookoła wychodzi jednakowo w każdym narożniku. Punkty, które nie są narożnikiem między dwiema prostymi liniami, są pomijane, a komunikat mówi, ile ich jest. Ramka wokół całego kształtu albo kliknięcie w jego wnętrzu zaznacza jego narożniki i linie razem, a pasek oferuje wtedy obok narzędzi narożników także {{ui:sketch.curveLine}} i {{ui:sketch.straightenLine}} dla wszystkich zaznaczonych linii.
@@ -276,6 +281,8 @@ Kilka narożników naraz też działa: zaznacz je przez [[Shift]] i kliknięcie 
 ![Narożnik w lewym górnym rogu zaokrąglony promieniem 12 mm.](shot:sketch-fillet)
 
 ## Odbicie lustrzane
+
+= Odbija kopię zaznaczonych punktów i linii względem osi pionowej lub poziomej albo względem prostej linii.
 
 Zaznacz punkty i linie (kliknięciem, [[Shift]] i kliknięciem albo ramką wokół nich) i kliknij {{ui:sketch.mirror}} na pasku. Potem wybierz oś: {{ui:sketch.mirrorLeftRight}} odbija względem pionowej osi przez środek płyty, {{ui:sketch.mirrorTopBottom}} względem poziomej, a {{ui:sketch.mirrorAcrossLine}} względem prostej linii szkicu, którą potem klikniesz. Kopia ląduje po drugiej stronie, a oryginał zostaje; nic nie jest powiązane, więc możesz zmieniać każdy osobno. Punkty leżące na osi są wspólne, więc połowa konturu, której końce leżą na osi, staje się konturem zamkniętym: narysuj połowę wspornika, zaznacz ją, odbij i zrób bryłę. Dobrą osią jest linia pomocnicza. [[Esc]] anuluje.
 
@@ -297,6 +304,8 @@ Kliknij {{ui:sketch.finishSketch}}. Kontur stanie jako bryła na płaszczyźnie 
 Szkic, w którym nic nie ma, {{ui:sketch.finishSketch}} po prostu zamyka, tak jak {{ui:sketch.cancel}}. Jeśli otworzyłeś szkic bryły i usunąłeś z niego wszystko, {{ui:sketch.finishSketch}} usuwa bryłę; Cofnij ją przywraca. Jeśli obrys nie jest zamknięty, mówi o tym komunikat, a otwarte końce są zakreślone na czerwono, dopóki nie zmienisz szkicu.
 
 Każdy zamknięty obrys musi być jednoznaczny. Gdy trzy lub więcej linii spotyka się tak, że nie jest to jasne, np. dwa rogi prostokąta połączone jeszcze drugą drogą, {{ui:sketch.finishSketch}} niczego nie buduje: te punkty są zakreślone na czerwono, dopóki nie usuniesz tam zbędnych linii. Dwa obrysy mające wspólny tylko jeden punkt są w porządku. Linie spoza zamkniętego obrysu, np. wystający koniec, nie należą do bryły, a komunikat mówi, ile ich było. Bok bez długości, powstały po przeciągnięciu punktu na sąsiedni, po prostu znika.
+
+= {{ui:sketch.showPartEdges}} przełącza między pokazywaniem wszystkich krawędzi innych brył na płaszczyźnie szkicu, samych bladych obrysów lub ich ukryciem.
 
 Jeśli płaszczyzna robocza leży na boku bryły, rysujesz tak, jak patrzysz na ten bok: góra w szkicu to także góra gotowej bryły. Blady kontur bryły w widoku szkicu pokazuje, gdzie ona stoi. Jeśli płaszczyzna robocza przecina bryłę, widok szkicu pokazuje zamiast tego kontur tego przekroju, więc wydrążona bryła wygląda jak pierścień, a szkic możesz wyrównać do jej ścianek. Punkt, który postawisz albo przeciągniesz blisko narożnika tych konturów, przyciąga się dokładnie do niego, co pokazuje małe niebieskie kółko. Tak przenosisz do szkicu krawędzie innych brył, nawet gdy płaszczyzna robocza nie leży dokładnie na nich. Aby obrysować istniejącą pracę, włącz {{ui:sketch.showPartEdges}} (przycisk warstw wśród przycisków widoku po lewej): wszystkie krawędzie brył są wtedy rysowane na płaszczyźnie szkicu, cienko i blado, jakbyś patrzył przez nie, niezależnie od wysokości, na której leżą. Płaszczyzna stojąca pionowo, na przykład położona na przedniej ścianie, pokazuje w ten sposób widok z przodu. Ten wybór zapamiętuje przeglądarka.
 Przycisk z warstwami na pasku widoku ma trzy stany: części ze wszystkimi krawędziami, tylko ich blade obrysy albo całkiem ukryte, gdy tylko przeszkadzają; do ukrytych części nic się nie przyciąga. Punkt rysowany lub przeciągany blisko wysokości albo boku innego punktu szkicu wyrównuje się do niego, a pokazuje to przerywana niebieska linia; [[Alt]] trzyma punkt tylko na siatce. Kliknięcie wewnątrz ramki zaznaczenia, poza jego liniami, zwalnia zaznaczenie, więc nie trzeba oddalać widoku, żeby znaleźć puste miejsce.

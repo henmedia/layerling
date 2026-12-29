@@ -218,6 +218,8 @@ Is er niets geselecteerd, dubbelklik dan op een lege plek om die naar het midden
 > {{ui:workspace.doubleClickCentersView}} in de instellingen zet de dubbelklik uit.
 :::
 
+= {{ui:sketch.showMeasurements}} verbergt en toont lijnlengtes, hoeken en puntcoördinaten in de schets.
+
 ::: Maten
 Klik op een lijn of een punt.
 => De schets toont de lengte van de lijn, of bij een punt de lengtes van de lijnen die daar samenkomen.
@@ -269,6 +271,9 @@ Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee l
 
 ## Hoeken afronden of afschuinen
 
+= {{ui:sketch.chamferCorner}}: snijdt een hoek van de omtrek schuin af.
+= {{ui:sketch.filletCorner}}: rondt een hoek van de omtrek af met de ingestelde straal.
+
 Klik op een hoekpunt en kies {{ui:sketch.filletCorner}} of {{ui:sketch.chamferCorner}}. Er verschijnt een klein veld voor de {{ui:sketch.filletRadius}} of de {{ui:sketch.chamferDistance}}. Vul de maat in en bevestig met het vinkje. Dit werkt voor hoeken tussen twee rechte lijnen. Het veld begint met de laatst gebruikte maat, voor afronden en afschuinen apart, zodat de volgende hoek met een klik en [[Enter]] hetzelfde krijgt.
 
 Meerdere hoeken tegelijk kan ook: selecteer ze met [[Shift]] en telkens een klik, of trek er een kader omheen, en kies {{ui:sketch.filletCorner}} of {{ui:sketch.chamferCorner}} in de balk die verschijnt. Ze krijgen allemaal dezelfde straal of afstand. Waar twee geselecteerde hoeken een zijde delen, neemt elk er hoogstens 45 % van, zodat een rechthoek die rondom wordt afgerond bij elke hoek gelijk uitkomt. Punten die geen hoek tussen twee rechte lijnen zijn, worden overgeslagen, en de melding zegt hoeveel. Een kader om een hele vorm, of een klik erbinnen, selecteert de hoeken en de lijnen samen, en de balk biedt dan naast de hoekgereedschappen ook {{ui:sketch.curveLine}} en {{ui:sketch.straightenLine}} voor alle geselecteerde lijnen.
@@ -276,6 +281,8 @@ Meerdere hoeken tegelijk kan ook: selecteer ze met [[Shift]] en telkens een klik
 ![De hoek linksboven is afgerond met een straal van 12 mm.](shot:sketch-fillet)
 
 ## Spiegelen
+
+= Spiegelt een kopie van de geselecteerde punten en lijnen over een verticale of horizontale as, of over een rechte lijn.
 
 Selecteer punten en lijnen (klikken, [[Shift]] en klikken, of er een kader omheen trekken) en klik in de balk op {{ui:sketch.mirror}}. Kies dan de as: {{ui:sketch.mirrorLeftRight}} spiegelt in de verticale as door het midden van de plaat, {{ui:sketch.mirrorTopBottom}} in de horizontale, en {{ui:sketch.mirrorAcrossLine}} in een rechte lijn van de schets die je daarna aanklikt. De kopie komt aan de andere kant, het origineel blijft; niets is gekoppeld, dus je kunt beide apart aanpassen. Punten op de as worden gedeeld, zodat een halve omtrek waarvan de uiteinden op de as liggen één gesloten omtrek wordt: teken de helft van een beugel, selecteer die, spiegel hem en maak het lichaam. Een hulplijn is een goede as. [[Esc]] breekt af.
 
@@ -297,6 +304,8 @@ Klik op {{ui:sketch.finishSketch}}. De omtrek staat als lichaam op het werkvlak.
 Een schets waar niets in staat wordt door {{ui:sketch.finishSketch}} gewoon gesloten, net als door {{ui:sketch.cancel}}. Heb je de schets van een lichaam geopend en alles erin verwijderd, dan verwijdert {{ui:sketch.finishSketch}} het lichaam; Ongedaan maken haalt het terug. Is de omtrek niet gesloten, dan zegt de melding dat en zijn de open uiteinden rood omcirkeld tot je de schets wijzigt.
 
 Elke gesloten omtrek moet eenduidig zijn. Komen drie of meer lijnen zo samen dat dat niet duidelijk is, bijvoorbeeld twee hoeken van een rechthoek die ook langs een tweede weg verbonden zijn, dan bouwt {{ui:sketch.finishSketch}} niets: die punten zijn rood omcirkeld tot je daar de overbodige lijnen verwijdert. Twee omtrekken die maar één punt delen, zijn geen probleem. Lijnen zonder gesloten omtrek, zoals een uitstekend einde, horen niet bij het lichaam, en de melding zegt hoeveel het er waren. Een zijde zonder lengte, ontstaan door een punt op zijn buur te slepen, valt gewoon weg.
+
+= {{ui:sketch.showPartEdges}} schakelt tussen alle randen van andere lichamen op het schetsvlak, alleen vage omtrekken of verbergen.
 
 Ligt het werkvlak op de zijkant van een lichaam, dan teken je zoals je naar die zijkant kijkt: boven in de schets is ook boven op het afgewerkte lichaam. De vage omtrek van het lichaam in de schetsweergave laat zien waar het staat. Snijdt het werkvlak door een lichaam, dan toont de schetsweergave in plaats daarvan de omtrek van die doorsnede, zodat een hol lichaam als een ring verschijnt en je de schets op zijn wanden kunt uitlijnen. Een punt dat je dicht bij een hoek van deze omtrekken zet of sleept, klikt er precies op vast; een kleine blauwe ring laat dat zien. Zo neem je randen van andere lichamen over in de schets, ook als het werkvlak er niet precies op ligt. Om langs bestaand werk te tekenen, zet je {{ui:sketch.showPartEdges}} aan (de knop met de lagen bij de weergaveknoppen links): alle randen van de lichamen worden dan dun en vaag op het schetsvlak getekend, alsof je erdoorheen kijkt, op welke hoogte ze ook liggen. Een rechtopstaand vlak, bijvoorbeeld op een voorvlak gezet, toont zo het vooraanzicht. De keuze wordt in de browser onthouden.
 De knop met de lagen in de weergavebalk heeft drie standen: de onderdelen met al hun randen, alleen hun vage omtrekken, of helemaal verborgen als ze alleen in de weg zitten; aan verborgen onderdelen wordt niet vastgeklikt. Een punt dat je tekent of sleept dicht bij de hoogte of de zijde van een ander punt van de schets lijnt daarmee uit, en een blauwe stippellijn laat dat zien; [[Alt]] houdt het punt alleen op het raster. Een klik binnen het kader van een selectie, op geen van de lijnen, laat de selectie los, zodat je niet hoeft uit te zoomen om een lege plek te vinden.

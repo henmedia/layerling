@@ -218,6 +218,8 @@ Fără nimic selectat, fă dublu clic pe un loc gol ca să-l glisezi în mijlocu
 > {{ui:workspace.doubleClickCentersView}} din setări dezactivează dublul clic.
 :::
 
+= {{ui:sketch.showMeasurements}} ascunde și afișează lungimile liniilor, unghiurile și coordonatele punctelor din schiță.
+
 ::: Cote
 Fă clic pe o linie sau pe un punct.
 => Schița arată lungimea liniei sau, pentru un punct, lungimile liniilor care se întâlnesc acolo.
@@ -269,6 +271,9 @@ Un colț nu arată unghi acolo unde se întâlnește cu o curbă sau unde se în
 
 ## Rotunjirea sau teșirea colțurilor
 
+= {{ui:sketch.chamferCorner}}: taie oblic un colț al conturului.
+= {{ui:sketch.filletCorner}}: rotunjește un colț al conturului cu raza aleasă.
+
 Fă clic pe un punct de colț și alege {{ui:sketch.filletCorner}} sau {{ui:sketch.chamferCorner}}. Apare un mic câmp pentru {{ui:sketch.filletRadius}} sau {{ui:sketch.chamferDistance}}. Introdu dimensiunea și confirmă cu bifa. Funcționează pentru colțuri dintre două linii drepte. Câmpul pornește cu ultima mărime folosită, separat pentru rotunjire și teșire, așa că următorul colț primește la fel cu un clic și [[Enter]].
 
 Merg și mai multe colțuri deodată: selectează-le cu [[Shift]] și un clic pe fiecare sau trage un chenar în jurul lor, apoi alege {{ui:sketch.filletCorner}} sau {{ui:sketch.chamferCorner}} din bara care apare. Toate primesc aceeași rază sau distanță. Unde două colțuri selectate au o latură comună, fiecare ia cel mult 45 % din ea, așa că un dreptunghi rotunjit peste tot iese la fel în fiecare colț. Punctele care nu sunt un colț între două linii drepte sunt lăsate deoparte, iar mesajul spune câte. Un chenar în jurul unei forme întregi sau un clic în interiorul ei îi selectează colțurile și liniile împreună, iar bara oferă atunci {{ui:sketch.curveLine}} și {{ui:sketch.straightenLine}} pentru toate liniile selectate, alături de uneltele pentru colțuri.
@@ -276,6 +281,8 @@ Merg și mai multe colțuri deodată: selectează-le cu [[Shift]] și un clic pe
 ![Colțul din stânga sus este rotunjit cu o rază de 12 mm.](shot:sketch-fillet)
 
 ## Oglindire
+
+= Oglindește o copie a punctelor și liniilor selectate față de o axă verticală sau orizontală ori față de o linie dreaptă.
 
 Selectează puncte și linii (clic, [[Shift]] și clic sau un chenar în jurul lor) și fă clic pe {{ui:sketch.mirror}} în bară. Apoi alege axa: {{ui:sketch.mirrorLeftRight}} oglindește față de axa verticală prin mijlocul plăcii, {{ui:sketch.mirrorTopBottom}} față de cea orizontală, iar {{ui:sketch.mirrorAcrossLine}} față de o linie dreaptă a schiței pe care faci clic apoi. Copia este adăugată pe cealaltă parte, iar originalul rămâne; nimic nu este legat, așa că poți modifica oricare separat. Punctele aflate pe axă sunt comune, așa că un contur pe jumătate, ale cărui capete stau pe axă, devine un singur contur închis: desenează jumătate dintr-un suport, selectează-o, oglindește-o și creează corpul. O linie de construcție face o axă bună. [[Esc]] anulează.
 
@@ -297,6 +304,8 @@ Fă clic pe {{ui:sketch.finishSketch}}. Conturul stă ca un corp pe planul de lu
 O schiță fără nimic în ea este pur și simplu închisă de {{ui:sketch.finishSketch}}, ca de {{ui:sketch.cancel}}. Dacă ai deschis schița unui corp și ai șters tot din ea, {{ui:sketch.finishSketch}} elimină corpul; Anulare îl readuce. Dacă conturul nu este închis, mesajul spune asta, iar capetele deschise sunt încercuite în roșu până modifici schița.
 
 Fiecare contur închis trebuie să fie clar de văzut. Unde trei sau mai multe linii se întâlnesc astfel încât asta nu mai este valabil, de exemplu două colțuri ale unui dreptunghi unite printr-un al doilea drum ocolitor, {{ui:sketch.finishSketch}} nu construiește nimic: acele puncte sunt încercuite în roșu până ștergi liniile de care nu ai nevoie acolo. Două contururi care au în comun un singur punct sunt în regulă. Liniile care nu fac parte din niciun contur închis, cum ar fi un capăt care iese în afară, nu sunt parte din corp, iar mesajul spune câte au fost. O latură fără lungime, rămasă prin tragerea unui punct peste vecinul lui, este eliminată.
+
+= {{ui:sketch.showPartEdges}} comută între afișarea tuturor muchiilor celorlalte corpuri pe planul schiței, doar contururi pale sau ascunderea lor.
 
 Dacă planul de lucru se află pe latura unui corp, desenezi așa cum privești acea latură: sus în schiță este sus și pe corpul finalizat. Conturul slab al corpului din vizualizarea schiței arată unde stă. Dacă planul de lucru taie un corp, vizualizarea schiței arată în schimb conturul acelei tăieturi, așa că un corp scobit apare ca un inel și poți alinia schița cu pereții lui. Un punct pe care îl pui sau îl tragi aproape de un colț al acestor contururi se fixează exact pe el; un mic inel albastru arată asta. Astfel preiei în schiță muchii ale altor corpuri, chiar dacă planul de lucru nu se află exact pe ele. Ca să copiezi în jurul lucrărilor existente, activează {{ui:sketch.showPartEdges}} (butonul cu straturi din butoanele de vizualizare din stânga): toate muchiile corpurilor sunt atunci desenate pe planul schiței, subțiri și șterse, ca și cum te-ai uita prin ele, indiferent la ce înălțime se află. Un plan în picioare, așezat de exemplu pe o față frontală, arată astfel vederea din față. Alegerea este păstrată în browser.
 Butonul cu straturile din bara de vizualizare are trei stări: piesele cu toate muchiile lor, doar contururile lor palide sau lăsate complet deoparte, când doar te încurcă; pe piesele lăsate deoparte nu se face fixare. Un punct pe care îl desenezi sau îl tragi aproape de înălțimea sau de latura unui alt punct al schiței se aliniază cu el, iar o linie albastră punctată arată asta; [[Alt]] ține punctul doar pe grilă. Un clic în interiorul cadrului unei selecții, pe niciuna dintre liniile ei, eliberează selecția, așa că nu trebuie să micșorezi vizualizarea ca să găsești un loc gol.

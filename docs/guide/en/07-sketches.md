@@ -218,6 +218,8 @@ With nothing selected, double-click an empty spot to slide it to the middle of t
 > {{ui:workspace.doubleClickCentersView}} in the settings switches the double-click off.
 :::
 
+= {{ui:sketch.showMeasurements}} hides and shows line lengths, angles and point coordinates in the sketch.
+
 ::: Dimensions
 Click a line or a point.
 => The sketch shows the length of the line, or for a point the lengths of the lines that meet there.
@@ -269,6 +271,9 @@ A corner shows no angle where a curve meets it, or where more than two lines mee
 
 ## Rounding or chamfering corners
 
+= {{ui:sketch.chamferCorner}}: cuts a corner of the outline off at an angle.
+= {{ui:sketch.filletCorner}}: rounds a corner of the outline with the radius you set.
+
 Click a corner point and choose {{ui:sketch.filletCorner}} or {{ui:sketch.chamferCorner}}. A small field appears for the {{ui:sketch.filletRadius}} or the {{ui:sketch.chamferDistance}}. Enter the size and confirm with the check mark. This works for corners between two straight lines. The field starts with the size you used last, kept apart for rounding and chamfering, so the next corner gets the same with a click and [[Enter]].
 
 Several corners at once work too: select them with [[Shift]] and a click each, or pull a frame round them, and choose {{ui:sketch.filletCorner}} or {{ui:sketch.chamferCorner}} from the bar that appears. All of them get the same radius or distance. Where two selected corners share a side, each takes at most 45 % of it, so a rectangle rounded all round comes out alike at every corner. Points that are not a corner between two straight lines are left out, and the message says how many. A frame round a whole shape, or a click inside it, selects its corners and its lines together, and the bar then offers {{ui:sketch.curveLine}} and {{ui:sketch.straightenLine}} for all the selected lines next to the corner tools.
@@ -276,6 +281,8 @@ Several corners at once work too: select them with [[Shift]] and a click each, o
 ![The corner at the top left is rounded with a 12 mm radius.](shot:sketch-fillet)
 
 ## Mirroring
+
+= Mirrors a copy of the selected points and lines across a vertical or horizontal axis, or across a straight line.
 
 Select points and lines (click, [[Shift]] and click, or pull a frame round them) and click {{ui:sketch.mirror}} in the bar. Then choose the axis: {{ui:sketch.mirrorLeftRight}} mirrors across the vertical axis through the middle of the plate, {{ui:sketch.mirrorTopBottom}} across the horizontal one, and {{ui:sketch.mirrorAcrossLine}} across a straight line of the sketch that you click next. The copy is added on the other side and the original stays; nothing is linked, so you can change either on its own. Points that lie on the axis are shared, so a half outline whose ends sit on the axis becomes one closed outline: draw half of a bracket, select it, mirror it and make the body. A construction line makes a good axis. [[Esc]] cancels.
 
@@ -297,6 +304,8 @@ Click {{ui:sketch.finishSketch}}. The outline stands as a body on the workplane.
 A sketch with nothing in it is simply closed by {{ui:sketch.finishSketch}}, as by {{ui:sketch.cancel}}. If you opened a body's sketch and deleted everything in it, {{ui:sketch.finishSketch}} removes the body; Undo brings it back. If the outline is not closed, the message says so and the open ends are ringed in red until you change the sketch.
 
 Each closed outline must be plain to see. Where three or more lines meet so that this is open, say two corners of a rectangle joined by a second way round, {{ui:sketch.finishSketch}} builds nothing: those points are ringed in red until you delete the lines you don't need there. Two outlines that share just one point are fine. Lines on no closed outline, such as an end that sticks out, are not part of the body, and the message says how many there were. A side with no length, left by dragging a point onto its neighbour, is folded away.
+
+= {{ui:sketch.showPartEdges}} switches between showing all edges of other bodies on the sketch plane, pale outlines only, or hiding them.
 
 If the workplane lies on the side of a body, you draw the way you look at that side: up in the sketch is up on the finished body too. The faint outline of the body in the sketch view shows where it stands. If the workplane cuts through a body, the sketch view shows the outline of that cut instead, so a hollow body appears as a ring and you can line the sketch up with its walls. A point you set or drag close to a corner of these outlines snaps exactly onto it; a small blue ring shows it. That way you take edges of other bodies into the sketch, even when the workplane does not lie exactly on them. To trace round existing work, switch on {{ui:sketch.showPartEdges}} (the layers button in the view buttons on the left): all the edges of the bodies are then drawn on the sketch plane, thin and faint, as if you looked through them, whatever height they lie at. A plane that stands upright, set on a front face for example, shows the front view this way. The choice is kept in the browser.
 The button with the layers in the view bar has three states: the parts with all their edges, their pale outlines only, or left out altogether, when they only get in the way; parts that are left out are not snapped to. A point you draw or drag close to the height or the side of another point of the sketch lines up with it, and a dashed blue line shows it; [[Alt]] keeps the point on the grid alone. A click inside the frame of a selection, on none of its lines, lets the selection go, so you need not zoom out to find an empty place.
