@@ -9791,6 +9791,9 @@ export function LayerlingEditor({
       lastProjectIdRef.current = projectId;
       owedToPageRef.current = false;
       openGroupHistoryRef.current.clear();
+      sketchRebuildFailedRef.current.clear();
+      honeycombConvertedRef.current.clear();
+      surfaceTextureRunsRef.current.clear();
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
       const nextAssets = dedupeProjectAssets(fromAssets);
@@ -11228,6 +11231,12 @@ export function LayerlingEditor({
         stoppedRuns.set(ref, runs);
       }
       runs.add(value);
+      // Bound idle run snapshots across repeated History view opens on the same design.
+      while (runs.size > 32) {
+        const oldest = runs.values().next().value;
+        if (oldest === undefined) break;
+        runs.delete(oldest);
+      }
     }
     historyStoppedRunsRef.current = { projectId: projectInfoRef.current.projectId, runs: stoppedRuns };
     if (cruiseAssetRef.current) setCruiseAsset(null);
@@ -16578,6 +16587,15 @@ export function LayerlingEditor({
    */
   const sketchRebuildBusyRef = useRef(false);
   const sketchRebuildFailedRef = useRef(new Set<string>());
+  const rememberSketchRebuildFailure = (fingerprint: string) => {
+    const failed = sketchRebuildFailedRef.current;
+    failed.add(fingerprint);
+    while (failed.size > 64) {
+      const oldest = failed.values().next().value;
+      if (oldest === undefined) break;
+      failed.delete(oldest);
+    }
+  };
   const [sketchRebuildRound, setSketchRebuildRound] = useState(0);
   // Whether the rebuild below is held back by an open tool, for the AI bridge's wait (Discussion #2591).
   const sketchRebuildHeldRef = useRef(false);
@@ -16612,7 +16630,7 @@ export function LayerlingEditor({
             replaceRebuiltShape(stale.id, fingerprint, placeSketchShape(extrusion, placementWorkplaneRef.current, stale));
           })
           .catch((error) => {
-            sketchRebuildFailedRef.current.add(fingerprint);
+            rememberSketchRebuildFailure(fingerprint);
             setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
           })
           .finally(() => {
@@ -16647,13 +16665,13 @@ export function LayerlingEditor({
             ...(stale.formulas ? { formulas: stale.formulas } : {}),
           });
           if (revolveBodyStretch(placed)) {
-            sketchRebuildFailedRef.current.add(fingerprint);
+            rememberSketchRebuildFailure(fingerprint);
             return;
           }
           replaceRebuiltShape(stale.id, fingerprint, placed);
         })
         .catch((error) => {
-          sketchRebuildFailedRef.current.add(fingerprint);
+          rememberSketchRebuildFailure(fingerprint);
           setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
         })
         .finally(() => {
@@ -22517,16 +22535,21 @@ export function LayerlingEditor({
     setNotice(working, "working");
     const run = Symbol(current.id);
     surfaceTextureRunsRef.current.set(current.id, run);
+    const finish = <T,>(result: T): T => {
+      if (surfaceTextureRunsRef.current.get(current.id) === run) surfaceTextureRunsRef.current.delete(current.id);
+      return result;
+    };
     const overtaken = () => surfaceTextureRunsRef.current.get(current.id) !== run;
     const gone = () => overtaken() || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump;
     // For another design nobody asked for it any more: its message goes, a newer one stays - also the same one of the
     // texture that overtook it.
     const dropped = () => {
       if (!overtaken() && !geometryAbortRef.current?.signal.aborted && noticeRef.current === working) dismissNotice();
-      return null;
+      return finish(null);
     };
     // The masks in the design that reach into the body go with the settings, and are kept with the texture. The kernel
     // is loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
+    try {
     await getManifoldRuntime().catch(() => null);
     if (gone()) return dropped();
     let masks: SurfaceTextureMask[];
@@ -22642,6 +22665,9 @@ export function LayerlingEditor({
     const patternPart = surfacePatternPartOf(textured);
     if (patternPart && used.patternColor) rememberPatternColor(patternPart.color);
     return { textured, gold, message };
+    } finally {
+      finish(null);
+    }
   }, [dismissNotice, setNotice]);
 
   /** Lays a surface texture onto the selected body, as the texture card's Apply does. */
