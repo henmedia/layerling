@@ -269,16 +269,16 @@ function onlyLockMissing(key: ToolNeed, facts: SelectionFacts) {
   }
 }
 
-/**
- * Why a greyed-out tool sleeps, for its tooltip ("Select one body"), as the sketch's corner tools say it,
- * so it need not be guessed why nothing happens (31.10.2026). The lock is named only where it is all that
- * is missing; one locked box does not make Group say "unlock it". Null for a tool that is on, or one with nothing to name.
- */
 /** Read-only analysis tools that run on locked and shape-locked bodies alike. */
 const LOCK_FREE_TOOLS = new Set(["clearance-check", "print-check", "layer-check"]);
 /** Tools that do not refuse shape-locked bodies, so unlocking the shape would not enable them. */
 const SHAPE_LOCK_FREE_TOOLS = new Set(["paint", "lid", "mold", "group", "bundle", "align", "pivot", "array", "snap", "drop", "layFlat", "mateFaces", "center", "copy", "duplicate", ...LOCK_FREE_TOOLS]);
 
+/**
+ * Why a greyed-out tool sleeps, for its tooltip ("Select one body"), as the sketch's corner tools say it,
+ * so it need not be guessed why nothing happens (31.10.2026). The lock is named only where it is all that
+ * is missing; one locked box does not make Group say "unlock it". Null for a tool that is on, or one with nothing to name.
+ */
 export function missingForTool(tool: { id: string; enabled: boolean; needs?: ToolNeed }, historyViewActive: boolean, facts: SelectionFacts) {
   if (tool.enabled) return null;
   if (historyViewActive && tool.id !== "history") return t("editor.needs.historyView");
