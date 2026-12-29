@@ -1733,6 +1733,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "분리된 조각 {count}개를 제거했습니다.",
   "status.cutLooseLeftOne": "안쪽에 분리된 조각 1개가 남았습니다. ‘파트 분리’로 별도 오브젝트로 만들거나 ‘분리된 조각 제거’를 켜세요.",
   "status.cutLooseLeftMany": "안쪽에 분리된 조각 {count}개가 남았습니다. ‘파트 분리’로 별도 오브젝트로 만들거나 ‘분리된 조각 제거’를 켜세요.",
+  "status.cutLooseCouldNotRemoveOne": "분리된 조각 1개를 제거할 수 없었습니다. ‘파트 분리’로 별도 오브젝트로 만들 수 있습니다.",
+  "status.cutLooseCouldNotRemoveMany": "분리된 조각 {count}개를 제거할 수 없었습니다. ‘파트 분리’로 별도 오브젝트로 만들 수 있습니다.",
   "status.cutOutMcpMany": "MCP가 {host}에서 부품 {count}개를 도려냈습니다",
   "editor.tool.punch": "펀치",
   "editor.tool.ruin": "폐허",

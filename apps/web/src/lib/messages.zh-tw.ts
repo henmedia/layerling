@@ -1701,6 +1701,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "已移除 {count} 個游離塊。",
   "status.cutLooseLeftOne": "內部留有 1 個游離塊——「分離部件」可將其變為獨立實體，或開啟「移除游離塊」。",
   "status.cutLooseLeftMany": "內部留有 {count} 個游離塊——「分離部件」可將其變為獨立實體，或開啟「移除游離塊」。",
+  "status.cutLooseCouldNotRemoveOne": "未能移除 1 個游離塊——「分離部件」可將其變為獨立實體。",
+  "status.cutLooseCouldNotRemoveMany": "未能移除 {count} 個游離塊——「分離部件」可將其變為獨立實體。",
   "status.cutOutMcpMany": "MCP 已從 {host} 中挖出 {count} 個部件",
   "editor.tool.punch": "沖孔",
   "editor.tool.ruin": "廢墟",

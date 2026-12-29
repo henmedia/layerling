@@ -1817,6 +1817,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} lösa delar borttagna.",
   "status.cutLooseLeftOne": "1 lös del blev kvar inuti – ”Separera delar” gör den till en egen kropp, eller slå på ”Ta bort lösa delar”.",
   "status.cutLooseLeftMany": "{count} lösa delar blev kvar inuti – ”Separera delar” gör dem till egna kroppar, eller slå på ”Ta bort lösa delar”.",
+  "status.cutLooseCouldNotRemoveOne": "1 lös del kunde inte tas bort – ”Separera delar” gör den till en egen kropp.",
+  "status.cutLooseCouldNotRemoveMany": "{count} lösa delar kunde inte tas bort – ”Separera delar” gör dem till egna kroppar.",
   "status.cutOutMcpMany": "MCP skar ut {count} delar ur {host}",
   "editor.tool.punch": "Stansa",
   "editor.tool.ruin": "Ruin",

@@ -1739,6 +1739,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} peças soltas removidas.",
   "status.cutLooseLeftOne": "1 peça solta ficou no interior — “Separar peças” a transforma em um corpo próprio, ou ative “Remover peças soltas”.",
   "status.cutLooseLeftMany": "{count} peças soltas ficaram no interior — “Separar peças” as transforma em corpos próprios, ou ative “Remover peças soltas”.",
+  "status.cutLooseCouldNotRemoveOne": "Não foi possível remover 1 peça solta — “Separar peças” a transforma em um corpo próprio.",
+  "status.cutLooseCouldNotRemoveMany": "Não foi possível remover {count} peças soltas — “Separar peças” as transforma em corpos próprios.",
   "status.cutOutMcpMany": "MCP recortou {count} peças de {host}",
   "editor.tool.punch": "Puncionar",
   "editor.tool.ruin": "Ruína",

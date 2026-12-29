@@ -1733,6 +1733,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} løse biter fjernet.",
   "status.cutLooseLeftOne": "1 løs bit ble igjen inni – «Skill ut deler» gjør den til et eget objekt, eller slå på «Fjern løse biter».",
   "status.cutLooseLeftMany": "{count} løse biter ble igjen inni – «Skill ut deler» gjør dem til egne objekter, eller slå på «Fjern løse biter».",
+  "status.cutLooseCouldNotRemoveOne": "1 løs bit kunne ikke fjernes – «Skill ut deler» gjør den til et eget objekt.",
+  "status.cutLooseCouldNotRemoveMany": "{count} løse biter kunne ikke fjernes – «Skill ut deler» gjør dem til egne objekter.",
   "status.cutOutMcpMany": "MCP skar {count} deler ut av {host}",
   "editor.tool.punch": "Stans",
   "editor.tool.ruin": "Ruin",

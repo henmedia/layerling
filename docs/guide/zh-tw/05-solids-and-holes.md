@@ -114,8 +114,8 @@ summary: 簡單的形狀如何變成內孔、槽與凹槽，以及之後如何�
 
 選中三個或更多實體時，layerling 會選擇與其他實體重疊最多的那個，在一步內挖出所有空腔；你也可以在 {{ui:cutOut.host}} 中改選其他實體。其餘部件保持原樣，{{ui:cutOut.clearance}} 應用於全部部件，{{ui:editor.tool.ungroup}} 會將每個空腔單獨拆開；{{ui:cutOut.keepBoth}} 僅適用於兩個實體。
 
-
 當管子或鏤空實體等中空切割形狀在內部留下游離芯塊時，開啟 {{ui:cutOut.removeLoose}} 即可一併移除該塊；實體仍保持為一個群組，並盡可能保留精確幾何。
+
 ## 將輪廓沖穿實體
 
 要把一個實體的輪廓筆直切穿另一個實體或切至指定深度，請先選擇沖頭，再選擇要沖孔的實體，然後在 {{ui:editor.group.combine}} 區域點擊 {{ui:editor.tool.punch}}，或按右鍵選擇它。兩者不必接觸：沖頭可以放在實體前面的任何位置，只有沿{{ui:punch.axis}}看到的輪廓才算數。因此，舉在板子上方的茶壺會在板上留下茶壺形狀的開口或凹槽。layerling 預設選沖頭離實體最遠的那條軸；X 從左到右，Y 從前到後，Z 向上。選擇 {{ui:punch.depthThrough}} 可完全穿透，選擇 {{ui:punch.depthLimit}} 並設定 {{ui:punch.depth}} 則切出平底凹槽——深度從沖頭所在一側起算，以輪廓下方實體的最外側點為準。{{ui:punch.swap}} 交換兩者的角色，{{ui:punch.clearance}} 讓開口向四周橫向變大，要讓列印件貼合時用 0.2 公釐。{{ui:punch.apply}} 會把開口作為設為孔的精確草圖實體與該實體組成群組，所以 {{ui:editor.tool.ungroup}} 可以再把它取出；沖頭留在原處。移動或旋轉沖頭後再沖一次，可得到另一個開口。

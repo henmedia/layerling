@@ -1815,6 +1815,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} pezzi sciolti rimossi.",
   "status.cutLooseLeftOne": "È rimasto 1 pezzo sciolto all’interno: «Separa le parti» lo rende un corpo a sé, oppure attiva «Rimuovi pezzi sciolti».",
   "status.cutLooseLeftMany": "Sono rimasti {count} pezzi sciolti all’interno: «Separa le parti» li rende corpi a sé, oppure attiva «Rimuovi pezzi sciolti».",
+  "status.cutLooseCouldNotRemoveOne": "Impossibile rimuovere 1 pezzo sciolto: «Separa le parti» lo rende un corpo a sé.",
+  "status.cutLooseCouldNotRemoveMany": "Impossibile rimuovere {count} pezzi sciolti: «Separa le parti» li rende corpi a sé.",
   "status.cutOutMcpMany": "MCP ha ritagliato {count} parti da {host}",
   "editor.tool.punch": "Punzonare",
   "editor.tool.ruin": "Rudere",

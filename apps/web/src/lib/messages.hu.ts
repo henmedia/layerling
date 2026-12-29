@@ -1739,6 +1739,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} laza darab eltávolítva.",
   "status.cutLooseLeftOne": "1 laza darab maradt belül – a „Részek szétválasztása” külön testté teszi, vagy kapcsold be a „Laza darabok eltávolítása” opciót.",
   "status.cutLooseLeftMany": "{count} laza darab maradt belül – a „Részek szétválasztása” külön testekké teszi őket, vagy kapcsold be a „Laza darabok eltávolítása” opciót.",
+  "status.cutLooseCouldNotRemoveOne": "1 laza darabot nem sikerült eltávolítani – a „Részek szétválasztása” külön testté teszi.",
+  "status.cutLooseCouldNotRemoveMany": "{count} laza darabot nem sikerült eltávolítani – a „Részek szétválasztása” külön testekké teszi őket.",
   "status.cutOutMcpMany": "Az MCP kivágott {count} részt ebből: {host}",
   "editor.tool.punch": "Átlyukasztás",
   "editor.tool.ruin": "Rom",

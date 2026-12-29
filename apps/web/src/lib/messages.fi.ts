@@ -1733,6 +1733,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} irrallista palaa poistettu.",
   "status.cutLooseLeftOne": "Sisälle jäi 1 irrallinen pala – ”Erota osat” tekee siitä oman kappaleen, tai ota ”Poista irralliset palat” käyttöön.",
   "status.cutLooseLeftMany": "Sisälle jäi {count} irrallista palaa – ”Erota osat” tekee niistä omat kappaleet, tai ota ”Poista irralliset palat” käyttöön.",
+  "status.cutLooseCouldNotRemoveOne": "1 irrallista palaa ei voitu poistaa – ”Erota osat” tekee siitä oman kappaleen.",
+  "status.cutLooseCouldNotRemoveMany": "{count} irrallista palaa ei voitu poistaa – ”Erota osat” tekee niistä omat kappaleet.",
   "status.cutOutMcpMany": "MCP leikkasi {count} osaa pois kappaleesta {host}",
   "editor.tool.punch": "Lävistä",
   "editor.tool.ruin": "Raunio",

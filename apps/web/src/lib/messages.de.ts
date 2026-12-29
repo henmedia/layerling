@@ -1744,6 +1744,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.cutLooseRemovedMany": "{count} lose Teile entfernt.",
   "status.cutLooseLeftOne": "1 loses Teil blieb innen zurück – „Teile trennen“ macht es zu einem eigenen Körper, oder schalte „Lose Teile entfernen“ ein.",
   "status.cutLooseLeftMany": "{count} lose Teile blieben innen zurück – „Teile trennen“ macht sie zu eigenen Körpern, oder schalte „Lose Teile entfernen“ ein.",
+  "status.cutLooseCouldNotRemoveOne": "1 loses Teil konnte nicht entfernt werden – „Teile trennen“ macht es zu einem eigenen Körper.",
+  "status.cutLooseCouldNotRemoveMany": "{count} lose Teile konnten nicht entfernt werden – „Teile trennen“ macht sie zu eigenen Körpern.",
   "status.cutOutMcpMany": "MCP hat {count} Teile aus {host} ausgeschnitten",
   "editor.tool.punch": "Stanzen",
   "editor.tool.ruin": "Ruine",

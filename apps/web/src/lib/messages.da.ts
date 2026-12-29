@@ -705,6 +705,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} løse stykker fjernet.",
   "status.cutLooseLeftOne": "1 løst stykke blev tilbage indeni – ”Adskil dele” gør det til et eget objekt, eller slå ”Fjern løse stykker” til.",
   "status.cutLooseLeftMany": "{count} løse stykker blev tilbage indeni – ”Adskil dele” gør dem til egne objekter, eller slå ”Fjern løse stykker” til.",
+  "status.cutLooseCouldNotRemoveOne": "1 løst stykke kunne ikke fjernes – ”Adskil dele” gør det til et eget objekt.",
+  "status.cutLooseCouldNotRemoveMany": "{count} løse stykker kunne ikke fjernes – ”Adskil dele” gør dem til egne objekter.",
   "status.cutOutMcpMany": "MCP skar {count} dele ud af {host}",
   "editor.tool.punch": "Udstans",
   "editor.tool.ruin": "Ruin",

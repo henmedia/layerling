@@ -1745,6 +1745,8 @@ export const MESSAGES_EN = {
   "status.cutLooseRemovedMany": "{count} loose pieces removed.",
   "status.cutLooseLeftOne": "1 loose piece was left inside — Separate Parts makes it a body of its own, or turn on Remove loose pieces.",
   "status.cutLooseLeftMany": "{count} loose pieces were left inside — Separate Parts makes them bodies of their own, or turn on Remove loose pieces.",
+  "status.cutLooseCouldNotRemoveOne": "1 loose piece could not be removed — Separate Parts makes it a body of its own.",
+  "status.cutLooseCouldNotRemoveMany": "{count} loose pieces could not be removed — Separate Parts makes them bodies of their own.",
   "status.cutOutMcpMany": "MCP cut {count} parts out of {host}",
   "editor.tool.punch": "Punch",
   "editor.tool.ruin": "Ruin",

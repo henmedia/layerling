@@ -1733,6 +1733,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} kepingan longgar dibuang.",
   "status.cutLooseLeftOne": "1 kepingan longgar tertinggal di dalam — “Asingkan bahagian” menjadikannya jasad sendiri, atau hidupkan “Buang kepingan longgar”.",
   "status.cutLooseLeftMany": "{count} kepingan longgar tertinggal di dalam — “Asingkan bahagian” menjadikannya jasad sendiri, atau hidupkan “Buang kepingan longgar”.",
+  "status.cutLooseCouldNotRemoveOne": "1 kepingan longgar tidak dapat dibuang — “Asingkan bahagian” menjadikannya jasad sendiri.",
+  "status.cutLooseCouldNotRemoveMany": "{count} kepingan longgar tidak dapat dibuang — “Asingkan bahagian” menjadikannya jasad sendiri.",
   "status.cutOutMcpMany": "MCP memotong {count} bahagian daripada {host}",
   "editor.tool.punch": "Penebuk",
   "editor.tool.ruin": "Runtuhan",

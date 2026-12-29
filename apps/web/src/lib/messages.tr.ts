@@ -1733,6 +1733,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} serbest parça kaldırıldı.",
   "status.cutLooseLeftOne": "İçeride 1 serbest parça kaldı — “Parçaları ayır” bunu ayrı bir gövdeye dönüştürür veya “Serbest parçaları kaldır” seçeneğini açın.",
   "status.cutLooseLeftMany": "İçeride {count} serbest parça kaldı — “Parçaları ayır” bunları ayrı gövdelere dönüştürür veya “Serbest parçaları kaldır” seçeneğini açın.",
+  "status.cutLooseCouldNotRemoveOne": "1 serbest parça kaldırılamadı — “Parçaları ayır” bunu ayrı bir gövdeye dönüştürür.",
+  "status.cutLooseCouldNotRemoveMany": "{count} serbest parça kaldırılamadı — “Parçaları ayır” bunları ayrı gövdelere dönüştürür.",
   "status.cutOutMcpMany": "MCP, {host} gövdesinden {count} parça kesip çıkardı",
   "editor.tool.punch": "Zımbala",
   "editor.tool.ruin": "Harabe",

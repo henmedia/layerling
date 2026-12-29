@@ -1733,6 +1733,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "ลบชิ้นส่วนที่หลุดออก {count} ชิ้นแล้ว",
   "status.cutLooseLeftOne": "มีชิ้นส่วนที่หลุดออกเหลืออยู่ด้านใน 1 ชิ้น — ใช้ “แยกชิ้นส่วน” เพื่อแยกเป็นวัตถุอิสระ หรือเปิด “ลบชิ้นส่วนที่หลุดออก”",
   "status.cutLooseLeftMany": "มีชิ้นส่วนที่หลุดออกเหลืออยู่ด้านใน {count} ชิ้น — ใช้ “แยกชิ้นส่วน” เพื่อแยกเป็นวัตถุอิสระ หรือเปิด “ลบชิ้นส่วนที่หลุดออก”",
+  "status.cutLooseCouldNotRemoveOne": "ไม่สามารถลบชิ้นส่วนที่หลุดออก 1 ชิ้นได้ — ใช้ “แยกชิ้นส่วน” เพื่อแยกเป็นวัตถุอิสระ",
+  "status.cutLooseCouldNotRemoveMany": "ไม่สามารถลบชิ้นส่วนที่หลุดออก {count} ชิ้นได้ — ใช้ “แยกชิ้นส่วน” เพื่อแยกเป็นวัตถุอิสระ",
   "status.cutOutMcpMany": "MCP เจาะ {count} ชิ้นส่วนออกจาก {host} แล้ว",
   "editor.tool.punch": "เจาะ",
   "editor.tool.ruin": "ซากปรักหักพัง",

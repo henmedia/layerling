@@ -1744,6 +1744,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.cutLooseRemovedMany": "{count} losse stukken verwijderd.",
   "status.cutLooseLeftOne": "Er bleef 1 los stuk binnenin achter – ‘Delen scheiden’ maakt er een eigen lichaam van, of schakel ‘Losse stukken verwijderen’ in.",
   "status.cutLooseLeftMany": "Er bleven {count} losse stukken binnenin achter – ‘Delen scheiden’ maakt er eigen lichamen van, of schakel ‘Losse stukken verwijderen’ in.",
+  "status.cutLooseCouldNotRemoveOne": "1 los stuk kon niet worden verwijderd – ‘Delen scheiden’ maakt er een eigen lichaam van.",
+  "status.cutLooseCouldNotRemoveMany": "{count} losse stukken konden niet worden verwijderd – ‘Delen scheiden’ maakt er eigen lichamen van.",
   "status.cutOutMcpMany": "MCP heeft {count} delen uit {host} gesneden",
   "editor.tool.punch": "Ponsen",
   "editor.tool.ruin": "Ruïne",

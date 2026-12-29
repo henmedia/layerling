@@ -1825,6 +1825,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "Se eliminaron {count} piezas sueltas.",
   "status.cutLooseLeftOne": "Quedó 1 pieza suelta en el interior: «Separar piezas» la convierte en un cuerpo propio, o active «Eliminar piezas sueltas».",
   "status.cutLooseLeftMany": "Quedaron {count} piezas sueltas en el interior: «Separar piezas» las convierte en cuerpos propios, o active «Eliminar piezas sueltas».",
+  "status.cutLooseCouldNotRemoveOne": "No se pudo eliminar 1 pieza suelta: «Separar piezas» la convierte en un cuerpo propio.",
+  "status.cutLooseCouldNotRemoveMany": "No se pudieron eliminar {count} piezas sueltas: «Separar piezas» las convierte en cuerpos propios.",
   "status.cutOutMcpMany": "MCP recortó {count} piezas de {host}",
   "editor.tool.punch": "Troquelar",
   "editor.tool.ruin": "Ruina",

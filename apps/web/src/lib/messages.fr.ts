@@ -1735,6 +1735,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "{count} morceaux détachés supprimés.",
   "status.cutLooseLeftOne": "1 morceau détaché est resté à l’intérieur – « Séparer les pièces » en fait un corps séparé, ou activez « Supprimer les morceaux détachés ».",
   "status.cutLooseLeftMany": "{count} morceaux détachés sont restés à l’intérieur – « Séparer les pièces » en fait des corps séparés, ou activez « Supprimer les morceaux détachés ».",
+  "status.cutLooseCouldNotRemoveOne": "1 morceau détaché n’a pas pu être supprimé – « Séparer les pièces » en fait un corps séparé.",
+  "status.cutLooseCouldNotRemoveMany": "{count} morceaux détachés n’ont pas pu être supprimés – « Séparer les pièces » en fait des corps séparés.",
   "status.cutOutMcpMany": "MCP a découpé {count} pièces dans {host}",
   "editor.tool.punch": "Poinçonner",
   "editor.tool.ruin": "Ruine",

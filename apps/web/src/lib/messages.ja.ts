@@ -1741,6 +1741,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.cutLooseRemovedMany": "切り離された部分を {count} 個取り除きました。",
   "status.cutLooseLeftOne": "内側に切り離された部分が 1 個残りました。「パーツを分離」で別の立体にできるほか、「切り離された部分を取り除く」をオンにできます。",
   "status.cutLooseLeftMany": "内側に切り離された部分が {count} 個残りました。「パーツを分離」で別の立体にできるほか、「切り離された部分を取り除く」をオンにできます。",
+  "status.cutLooseCouldNotRemoveOne": "切り離された部分 1 個を取り除けませんでした。「パーツを分離」で別の立体にできます。",
+  "status.cutLooseCouldNotRemoveMany": "切り離された部分 {count} 個を取り除けませんでした。「パーツを分離」で別の立体にできます。",
   "status.cutOutMcpMany": "MCP が {count} 個のパーツで {host} を型抜きしました",
   "editor.tool.punch": "打ち抜き",
   "editor.tool.ruin": "廃墟",
