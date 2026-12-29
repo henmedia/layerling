@@ -41,6 +41,7 @@ import {
 import { normalizeQrSettings } from "@/lib/qrCode";
 import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
+import { LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_ORDER, linearFirstHoleRange, MAX_LINEAR_CLEARANCE, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP, MAX_LINEAR_RAIL_LENGTH, MAX_LINEAR_REACH, MIN_LINEAR_RAIL_LENGTH } from "@/lib/linearRails";
 import { MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
@@ -2447,6 +2448,33 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max)) {
         throw new Error(`${label}.stepperMotor.${key} is outside the supported range`);
       }
+    }
+  }
+  // A linear rail's and a carriage's settings: a known size, everything within its limits. Old projects have none.
+  for (const key of ["linearRail", "linearCarriage"] as const) {
+    if (definition[key] === undefined) continue;
+    const settings = definition[key] as Record<string, unknown> | null;
+    if (!settings || typeof settings !== "object" || !LINEAR_RAIL_ORDER.includes(settings.size as never)) {
+      throw new Error(`${label}.${key}.size must be one of ${LINEAR_RAIL_ORDER.join(", ")}`);
+    }
+    const isRail = key === "linearRail";
+    if (!isRail && !LINEAR_CARRIAGE_TYPES.includes(settings.type as never)) {
+      throw new Error(`${label}.${key}.type must be one of ${LINEAR_CARRIAGE_TYPES.join(", ")}`);
+    }
+    const first = linearFirstHoleRange(settings.size as (typeof LINEAR_RAIL_ORDER)[number]);
+    for (const [name, value, min, max] of [
+      ["clearance", settings.clearance, 0, MAX_LINEAR_CLEARANCE],
+      ["holeReach", settings.holeReach, 0, MAX_LINEAR_REACH],
+      ...(isRail ? [["length", settings.length, MIN_LINEAR_RAIL_LENGTH, MAX_LINEAR_RAIL_LENGTH], ["firstHole", settings.firstHole, first.min, first.max]] as const : [["slotGap", settings.slotGap, MIN_LINEAR_SLOT_GAP, MAX_LINEAR_SLOT_GAP]] as const),
+    ] as const) {
+      if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max)) {
+        throw new Error(`${label}.${key}.${name} is outside the supported range`);
+      }
+    }
+    if (settings.cut !== undefined && typeof settings.cut !== "boolean") throw new Error(`${label}.${key}.cut must be true or false`);
+    const on = settings.rail as Record<string, unknown> | null | undefined;
+    if (!isRail && on !== undefined && (!on || typeof on !== "object" || typeof on.of !== "string" || typeof on.at !== "number" || !Number.isFinite(on.at) || on.at < 0 || on.at > MAX_LINEAR_RAIL_LENGTH)) {
+      throw new Error(`${label}.${key}.rail is not a place on a rail`);
     }
   }
   // A folding handle's settings (Discussion #1897): a known mount and every measure within its limits. Old projects have none.

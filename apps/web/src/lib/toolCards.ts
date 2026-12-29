@@ -194,6 +194,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "shape-ropePulley": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.ropePulley", from: "table" },
   "shape-bearing": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.bearing", from: "table" },
   "shape-stepperMotor": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.stepperMotor", from: "table" },
+  "shape-linearRail": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.linearRail", from: "table" },
   "shape-gridfinity": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.gridfinity", from: "table" },
   "shape-toolInsert": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.toolInsert", from: "table" },
   "shape-sbcBoard": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.sbcBoard", from: "table" },

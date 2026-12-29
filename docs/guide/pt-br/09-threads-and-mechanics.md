@@ -499,6 +499,20 @@ O {{ui:shape.stepperMotor}} é um motor NEMA 17 em tamanho real, para construir 
 
 Transforme-o em furo e agrupe-o com a sua peça, e ele recorta o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço em volta, 0,2 a 0,5 mm para uma peça impressa. O eixo então é redondo, sem o lado plano, para poder girar no furo. {{ui:stepperMotor.pilotReach}} e {{ui:stepperMotor.screwReach}} levam o ressalto e os furos dos parafusos através da parede em que o motor é aparafusado, e {{ui:stepperMotor.connectorReach}} leva a abertura do conector para o lado, através da parede da caixa: em cada caso, um pouco mais que a espessura da parede. Os furos dos parafusos ficam onde estão, não importa o que você mude.
 
+### Trilhos lineares
+
+O {{ui:shape.linearRail}} é um trilho em miniatura em tamanho real, MGN9 ou MGN12, e vem com o seu carro, para construir peças de impressoras e máquinas ao redor. No cartão ficam {{ui:linearRail.size}} e {{ui:prop.length}}, de 50 a 1500 mm. Com {{ui:linearRail.centred}}, os furos dos parafusos deixam a mesma sobra nas duas pontas; se no seu trilho eles ficam em outro lugar, desligue isso e ajuste {{ui:linearRail.firstHole}}. As medidas vêm de desenhos publicados, então meça o seu próprio trilho antes de imprimir.
+
+![Um trilho linear com o seu carro na biblioteca de formas.](shot:linear-rail)
+
+Arraste o carro ao longo do trilho; ele acompanha o trilho quando você o move ou gira. Desligue {{ui:linearRail.carriage}}, e ele fica ao lado do trilho como um corpo próprio, que você também pode usar sem trilho. C é o carro curto, H o longo.
+
+Transforme o trilho ou o carro em buraco e agrupe-o com a sua peça, e ele recorta o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço, e {{ui:stepperMotor.screwReach}} leva os furos dos parafusos através da sua peça: os do trilho para trás, os do carro para cima.
+
+Impresso, o carro desliza em um trilho impresso: duas cunhas na ranhura se encaixam nos canais das esferas. {{ui:linearCarriage.slotGap}} é o espaço entre eles, 0,2 mm para começar: escolha mais se ficar justo, menos se ficar frouxo. Imprima o carro em pé, como ele está, sem suportes. Para uma ponte limpa sobre a ranhura, ajuste no Bambu Studio o fluxo de ponte para 1,6 e a velocidade de ponte para 10 mm/s. Esses valores foram testados com PETG e um bico de 0,4 mm em uma Bambu Lab P2S.
+
+![O carro em pé na mesa, como é impresso, com a ranhura embaixo.](still:linear-carriage-print)
+
 ## Rebaixo e escareado
 
 Muitas vezes a cabeça de um parafuso não deve ficar saliente. O {{ui:shape.counterbore}} corta um alojamento redondo para um parafuso de cabeça cilíndrica (DIN 912), o {{ui:shape.countersink}} um cone para um parafuso escareado (DIN 7991). Ambos ficam em pé com a ponta da cabeça para cima: {{ui:prop.screwHoleHead}} é o diâmetro do alojamento ou do cone, {{ui:prop.screwHoleShaft}} o furo abaixo dele, {{ui:prop.screwHoleLength}} o comprimento total. No rebaixo você define a {{ui:prop.screwHoleHeadDepth}}; no escareado, o {{ui:prop.screwHoleAngle}} (90° serve para parafusos escareados). Os valores iniciais servem para um parafuso M3.

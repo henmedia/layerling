@@ -498,6 +498,20 @@ Na ploščah Raspberry Pi je reža za kartico microSD prav tako priključek na l
 
 Spremeni ga v luknjo in ga združi s svojim delom, pa si izreže svoj prostor. {{ui:stepperMotor.clearance}} doda prostor vsenaokrog, za natisnjen del 0,2 do 0,5 mm. Gred je takrat okrogla, brez ploskve, da se v svoji luknji lahko vrti. {{ui:stepperMotor.pilotReach}} in {{ui:stepperMotor.screwReach}} podaljšata centrirni rob in luknje za vijake skozi steno, na katero je motor privit, {{ui:stepperMotor.connectorReach}} pa podaljša odprtino priključka vstran skozi steno ohišja: vsakič malo več, kot je stena debela. Luknje za vijake ostanejo na svojem mestu, karkoli spremeniš.
 
+### Linearna vodila
+
+{{ui:shape.linearRail}} je miniaturno vodilo v resnični velikosti, MGN9 ali MGN12, in pride skupaj z vozičkom, da okoli njega gradiš dele tiskalnikov in strojev. Na kartici sta {{ui:linearRail.size}} in {{ui:prop.length}}, od 50 do 1500 mm. Z možnostjo {{ui:linearRail.centred}} luknje za vijake pustijo na obeh koncih enak ostanek; če so na tvojem vodilu drugje, jo izklopi in nastavi {{ui:linearRail.firstHole}}. Mere so iz objavljenih risb, zato pred tiskanjem izmeri svoje vodilo.
+
+![Linearno vodilo z vozičkom v knjižnici oblik.](shot:linear-rail)
+
+Povleci voziček vzdolž vodila; ko vodilo premakneš ali zavrtiš, gre z njim. Izklopi {{ui:linearRail.carriage}} in voziček leži poleg vodila kot samostojno telo, ki ga lahko uporabiš tudi brez vodila. C je kratek voziček, H dolg.
+
+Naredi iz vodila ali vozička luknjo in ga združi s svojim delom, pa izreže svoje mesto. {{ui:stepperMotor.clearance}} doda prostor, {{ui:stepperMotor.screwReach}} pa pelje luknje za vijake naprej skozi tvoj del: pri vodilu nazaj, pri vozičku navzgor.
+
+Natisnjen voziček drsi po natisnjenem vodilu: dva klina v njegovem utoru sedita v kroglinih žlebovih. {{ui:linearCarriage.slotGap}} je prostor med njimi, za začetek 0,2 mm: izberi več, če zatika, in manj, če je ohlapen. Voziček natisni stoje, kot je, brez podpor. Za čist most nad utorom v Bambu Studiu nastavi pretok mostu na 1,6 in hitrost mostu na 10 mm/s. Te vrednosti so preizkušene s PETG in šobo 0,4 mm na Bambu Lab P2S.
+
+![Voziček stoji na plošči, kot se tiska, z utorom spodaj.](still:linear-carriage-print)
+
 ## Stopničasta in udirna izvrtina
 
 Glava vijaka pogosto ne sme štrleti. {{ui:shape.counterbore}} za to izreže okroglo žep za valjasto glavo (DIN 912), {{ui:shape.countersink}} stožec za vijak z udirno glavo (DIN 7991). Obe stojita z glavo navzgor: {{ui:prop.screwHoleHead}} je premer žepa ali stožca, {{ui:prop.screwHoleShaft}} izvrtina pod njim, {{ui:prop.screwHoleLength}} celotna dolžina. Pri stopničasti izvrtini nastaviš {{ui:prop.screwHoleHeadDepth}}, pri udirni {{ui:prop.screwHoleAngle}} (90° ustreza vijakom z udirno glavo). Privzete vrednosti ustrezajo vijaku M3.

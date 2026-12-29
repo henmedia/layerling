@@ -500,6 +500,20 @@ Il {{ui:shape.stepperMotor}} è un motore NEMA 17 in scala reale, attorno a cui 
 
 Trasformalo in foro e raggruppalo con il tuo pezzo: ritaglia il proprio posto. {{ui:stepperMotor.clearance}} aggiunge spazio tutt'attorno, da 0,2 a 0,5 mm per un pezzo stampato. L'albero è allora tondo, senza spianatura, così può girare nel suo foro. {{ui:stepperMotor.pilotReach}} e {{ui:stepperMotor.screwReach}} portano il collare e i fori per le viti attraverso la parete a cui si avvita il motore, e {{ui:stepperMotor.connectorReach}} porta l'apertura del connettore di lato attraverso la parete del case: ogni volta un po' più dello spessore della parete. I fori per le viti restano dove sono, qualunque cosa cambi.
 
+### Guide lineari
+
+La {{ui:shape.linearRail}} è una guida in miniatura in scala reale, MGN9 o MGN12, e arriva con il suo carrello, per costruirci attorno parti di stampanti e macchine. Sulla sua scheda ci sono {{ui:linearRail.size}} e {{ui:prop.length}}, da 50 a 1500 mm. Con {{ui:linearRail.centred}} i fori per le viti lasciano lo stesso resto alle due estremità; se sulla tua guida sono in un altro punto, disattivalo e imposta {{ui:linearRail.firstHole}}. Le misure vengono da disegni pubblicati, quindi misura la tua guida prima di stampare.
+
+![Una guida lineare con il suo carrello nella libreria delle forme.](shot:linear-rail)
+
+Trascina il carrello lungo la guida; la segue quando la sposti o la ruoti. Disattiva {{ui:linearRail.carriage}} e il carrello finisce accanto alla guida come corpo a sé, che puoi usare anche senza guida. C è il carrello corto, H quello lungo.
+
+Trasforma la guida o il carrello in un foro e raggruppalo con la tua parte: taglia il proprio posto. {{ui:stepperMotor.clearance}} aggiunge spazio, e {{ui:stepperMotor.screwReach}} prolunga i fori per le viti attraverso la tua parte: quelli della guida all'indietro, quelli del carrello verso l'alto.
+
+Stampato, il carrello scorre su una guida stampata: due cunei nella sua scanalatura stanno nelle gole delle sfere. {{ui:linearCarriage.slotGap}} è lo spazio tra loro, 0,2 mm per cominciare: scegli di più se è duro, di meno se balla. Stampa il carrello in piedi, così com'è, senza supporti. Per un ponte pulito sopra la scanalatura, in Bambu Studio imposta il flusso del ponte a 1,6 e la velocità del ponte a 10 mm/s. Questi valori sono stati provati con PETG e un ugello da 0,4 mm su una Bambu Lab P2S.
+
+![Il carrello in piedi sul piatto, come viene stampato, con la scanalatura in basso.](still:linear-carriage-print)
+
 ## Lamatura e svasatura
 
 Spesso la testa di una vite non deve sporgere dalla superficie. {{ui:shape.counterbore}} crea una sede cilindrica per una vite a testa cilindrica con esagono incassato (DIN 912); {{ui:shape.countersink}} crea una sede conica per una vite a testa svasata (DIN 7991). Entrambe le forme si posizionano con la testa rivolta verso l’alto: {{ui:prop.screwHoleHead}} è il diametro della sede o del cono, {{ui:prop.screwHoleShaft}} quello del foro sottostante e {{ui:prop.screwHoleLength}} la lunghezza totale. Per la lamatura imposti {{ui:prop.screwHoleHeadDepth}}; per la svasatura imposti {{ui:prop.screwHoleAngle}} (90° è adatto alle viti svasate). I valori iniziali corrispondono a una vite M3.

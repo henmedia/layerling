@@ -153,6 +153,8 @@ export const GUIDE_SECTIONS = {
   sbcBoard: { chapter: "threads", "pt-br": "placas-sbc", de: "sbc-platinen", en: "sbc-boards", nl: "sbc-borden", ru: "platy-sbc", cs: "desky-sbc", hu: "sbc-lapok", es: "placas-sbc", sv: "sbc-kort", uk: "plati-sbc" },
   // The stepper motor has its section after the SBC boards.
   stepperMotor: { chapter: "threads", en: "stepper-motors", cs: "krokove-motory", da: "stepmotorer", de: "schrittmotoren", es: "motores-paso-a-paso", fi: "askelmoottorit", fr: "moteurs-pas-a-pas", hu: "leptetomotorok", it: "motori-passo-passo", ms: "motor-pelangkah", nb: "steppermotorer", nl: "stappenmotoren", pl: "silniki-krokowe", "pt-br": "motores-de-passo", "pt-pt": "motores-de-passo", ro: "motoare-pas-cu-pas", ru: "shagovye-dvigateli", sl: "koracni-motorji", sv: "stegmotorer", tr: "step-motorlar", uk: "krokovi-dviguni" },
+  // The linear rail and its carriage come right after it.
+  linearRail: { chapter: "threads", en: "linear-rails", cs: "linearni-kolejnice", da: "line-re-skinner", de: "linearschienen", es: "railes-lineales", fi: "lineaarijohteet", fr: "rails-lineaires", hu: "linearis-sinek", it: "guide-lineari", ms: "rel-linear", nb: "line-rskinner", nl: "lineaire-rails", pl: "szyny-liniowe", "pt-br": "trilhos-lineares", "pt-pt": "calhas-lineares", ro: "sine-liniare", ru: "lineynye-napravlyayushchie", sl: "linearna-vodila", sv: "linjaerskenor", tr: "lineer-raylar", uk: "liniyni-napryamni" },
   screwHoles: { chapter: "threads", "pt-br": "rebaixo-e-escareado", de: "stufen-und-senkbohrung", en: "counterbore-and-countersink", nl: "verzinkboring-en-verzinking", ru: "tsekovka-i-zenkovka", cs: "valcove-a-kuzelove-zahloubeni", sl: "stopnicasta-in-udirna-izvrtina", hu: "hengeres-es-kupos-suellyesztes", es: "escariado-y-avellanado", sv: "planfoersaenkning-och-foersaenkning", uk: "tsekuvannya-y-zenkuvannya" },
   ruler: { chapter: "measuring", "pt-br": "a-regua", de: "das-lineal", en: "the-ruler", nl: "de-liniaal", ru: "lineyka", cs: "pravitko", sl: "ravnilo", hu: "a-vonalzo", es: "la-regla", sv: "linjalen", uk: "liniyka" },
   printer: { chapter: "printing", de: "den-drucker-waehlen", en: "choosing-your-printer", nl: "je-printer-kiezen", "pt-br": "escolhendo-a-sua-impressora", ru: "vybor-printera", cs: "vyber-tiskarny", sl: "izbira-tiskalnika", hu: "a-nyomtatod-kivalasztasa", es: "elegir-tu-impresora", sv: "vaelja-skrivare", uk: "vibir-printera" },
@@ -253,6 +255,8 @@ type GuideShape = {
   imagePlate?: unknown;
   fan?: unknown;
   stepperMotor?: unknown;
+  linearRail?: unknown;
+  linearCarriage?: unknown;
   foldingHandle?: unknown;
   frenchCleat?: unknown;
   energyChain?: unknown;
@@ -269,6 +273,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.sbcBoard) return "sbcBoard";
   // A stepper motor has its section right after them.
   if (shape.stepperMotor) return "stepperMotor";
+  // A linear rail and its carriage have theirs after the motor.
+  if (shape.linearRail || shape.linearCarriage) return "linearRail";
   // A reference image (#680) is explained with the other measuring aids.
   if (shape.imagePlate) return "referenceImage";
   // A fan is a group, but it comes from the shape library and is named where the library is explained.

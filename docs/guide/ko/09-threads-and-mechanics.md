@@ -499,6 +499,20 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 
 구멍으로 전환하고 부품과 그룹화하면 모터가 들어갈 자리를 파냅니다. {{ui:stepperMotor.clearance}} 값은 둘레에 여유 공간을 더하며, 3D 출력 부품에는 0.2~0.5 mm가 적당합니다. 이때 축은 평평한 면이 없는 둥근 모양이 되어 구멍 안에서 회전할 수 있습니다. {{ui:stepperMotor.pilotReach}} 및 {{ui:stepperMotor.screwReach}} 값은 센터링 보스와 나사 구멍을 모터를 고정하는 벽 너머까지 늘리고, {{ui:stepperMotor.connectorReach}} 값은 커넥터 개구부를 옆으로 케이스 벽 너머까지 늘립니다. 각각 벽 두께보다 약간 더 길게 설정하세요. 무엇을 변경해도 나사 구멍의 위치는 그대로입니다.
 
+### 리니어 레일
+
+{{ui:shape.linearRail}}은 실제 치수의 미니 레일로 MGN9와 MGN12가 있으며, 캐리지와 함께 배치됩니다. 프린터와 기계 부품을 그 둘레에 설계할 수 있습니다. 카드에는 {{ui:linearRail.size}}와 {{ui:prop.length}}(50~1500 mm)가 있습니다. {{ui:linearRail.centred}}를 켜면 나사 구멍이 양 끝에 같은 여유를 남깁니다. 사용하는 레일의 구멍 위치가 다르면 이 옵션을 끄고 {{ui:linearRail.firstHole}}를 설정하세요. 치수는 공개된 도면에서 가져왔으므로 출력하기 전에 사용할 레일을 재 보세요.
+
+![도형 라이브러리의 리니어 레일과 캐리지.](shot:linear-rail)
+
+캐리지를 레일을 따라 드래그하세요. 레일을 옮기거나 돌리면 함께 움직입니다. {{ui:linearRail.carriage}}를 끄면 레일 옆에 독립된 바디로 놓이며, 레일 없이도 사용할 수 있습니다. C는 짧은 캐리지, H는 긴 캐리지입니다.
+
+레일이나 캐리지를 구멍으로 만들어 부품과 그룹으로 묶으면 들어갈 자리를 잘라냅니다. {{ui:stepperMotor.clearance}}은 공간을 넓히고, {{ui:stepperMotor.screwReach}}는 나사 구멍을 부품 속으로 이어 줍니다. 레일은 뒤쪽으로, 캐리지는 위쪽으로 이어집니다.
+
+출력한 캐리지는 출력한 레일 위에서 미끄러집니다. 홈 안의 쐐기 두 개가 볼 홈에 들어갑니다. {{ui:linearCarriage.slotGap}}은 그 사이의 공간이며 처음 값은 0.2 mm입니다. 뻑뻑하면 늘리고, 헐거우면 줄이세요. 캐리지는 세워진 그대로 서포트 없이 출력하세요. 홈 위의 깔끔한 브리지를 위해 Bambu Studio에서 브리지 유량을 1.6, 브리지 속도를 10 mm/s로 설정하세요. PETG와 0.4 mm 노즐로 Bambu Lab P2S에서 시험한 값입니다.
+
+![출력되는 방향 그대로 플레이트에 서 있는 캐리지. 홈이 아래쪽입니다.](still:linear-carriage-print)
+
 ## 카운터보어 및 카운터싱크
 
 나사 머리가 부품 표면 위로 튀어나오지 않게 묻어야 할 때가 많습니다. {{ui:shape.counterbore}} 도형은 소켓 헤드 볼트(렌치 볼트, DIN 912)용 원통형 턱 구멍을, {{ui:shape.countersink}} 도형은 접시머리 나사(DIN 7991)용 원뿔형 구멍을 뚫습니다. 두 도형 모두 머리 쪽이 위를 향하며, {{ui:prop.screwHoleHead}} 값은 머리 자리(턱 또는 원뿔)의 지름, {{ui:prop.screwHoleShaft}} 값은 아래쪽 축 구멍 지름, {{ui:prop.screwHoleLength}} 값은 전체 길이를 정합니다. 카운터보어에서는 {{ui:prop.screwHoleHeadDepth}} 값을, 카운터싱크에서는 {{ui:prop.screwHoleAngle}}(접시머리 나사는 90° 적합) 값을 설정합니다. 기본값은 M3 나사에 맞춰져 있습니다.

@@ -26,7 +26,8 @@ Knihovna nabízí:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} a {{ui:shape.countersink}} pro hlavy šroubů, {{ui:shape.teardrop}} pro vodorovné otvory a {{ui:shape.port}} pro zásuvky USB, HDMI, DisplayPort a RJ45. {{ui:threadInsert.title}} a {{ui:magnetPocket.title}} vyříznou své otvory přímo do vybraného tělesa; nepřetahují se do návrhu. {{ui:shape.keyhole}} umožní pověsit díl na hřebík nebo šroub ve zdi.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} jako závitová tyč, šroub, matice a závitový otvor, {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} pod šroub se zápustnou hlavou, {{ui:shape.turningKnob}} (hvězdicový, křídlový, ukazatel nebo drážkovaný pro koupený šroub, matici, vložku nebo hřídel), {{ui:shape.hinge}} tisknutelný vcelku, {{ui:shape.foldingHandle}} (nosné držadlo, které se složí naplocho a tiskne se vcelku), {{ui:shape.dovetail}} a {{ui:shape.pipeClamp}}. Viz [Závity a mechanické díly](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} pro zatavovací matice a samořezné šrouby, {{ui:shape.snapFit}} se západkou, {{ui:shape.latch}} a {{ui:shape.rib}} nebo výztuha. Více v kapitole [Závity a mechanické díly](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} a {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} je motor NEMA 17 ve skutečné velikosti, kolem kterého postavíte držák nebo krabičku.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} a {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} je motor NEMA 17 ve skutečné velikosti, kolem kterého postavíte držák nebo krabičku. {{ui:shape.linearRail}} je kolejnice MGN9 nebo MGN12 ve skutečné velikosti i s vozíkem.
 - **{{ui:library.section.systems}}:** krabičky a nosné desky {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, jednodeskový počítač ve skutečné velikosti, kolem kterého postavíte krabičku, {{ui:shape.fan}}, radiální a axiální ventilátory, jejichž otvory pro šrouby a vzduchové otvory mohou procházet stěnou, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} a {{ui:shape.marbleTrack}}, kterou složíte z jednotlivých dílů.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} a {{ui:shape.skadisBoard}} pro děrované desky se štěrbinami 5 × 15 mm v rastru 40 mm, dále {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} a {{ui:shape.skadisSnapPeg}}, a k tomu {{ui:shape.frenchCleat}} a {{ui:shape.shelfConnector}} na jakoukoli zeď. Viz [Závity a mechanické díly](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, i po oblouku nebo po vlastní křivce, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} a {{ui:shape.qrCode}}, viz [Text](chapter:text).
@@ -147,7 +148,13 @@ Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tla
 | {{ui:shape.pulley}} | Řemenice pro ozubený řemen GT2 nebo klínový řemen s bočnicemi, nábojem a otvorem pro hřídel motoru nebo ložisko. Typ drážky vyberete v {{ui:prop.pulleyGroove}} a uložení ložiska přidáte v {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Lanová kladka s půlkulatou drážkou a bočnicemi pro šňůry, provazy a lanka, volitelně s {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | V jednom kuse tištěné kluzné ložisko ze dvou nerozebíratelných kroužků, které se otáčí bez podpor. Vyberte {{ui:prop.bearingPreset}}, například 608, a dolaďte {{ui:prop.bearingClearance}} pro svou tiskárnu. |
+
+**{{ui:library.section.machineParts}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | Rozměrově přesná šablona krokového motoru NEMA 17 pro návrh držáků a krytů. Přepněte ji na {{ui:inspector.hole}} s {{ui:stepperMotor.clearance}} a {{ui:stepperMotor.pilotReach}}, aby automaticky vyřízla otvory. |
+| {{ui:shape.linearRail}} | Kolejnice MGN9 nebo MGN12 ve skutečné velikosti s vozíkem pro návrh tiskáren a dalších strojů. Táhněte vozík podél kolejnice a kterýkoli z nich přepněte na {{ui:inspector.hole}}, aby vyřízl své lůžko a otvory pro šrouby. |
 
 **{{ui:library.section.systems}}**
 

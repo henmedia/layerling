@@ -499,6 +499,20 @@ Pada papan Raspberry Pi, slot kad microSD juga merupakan penyambung di tepi kiri
 
 Jadikannya lubang dan kumpulkannya dengan bahagian anda, lalu ia memotong tempatnya sendiri. {{ui:stepperMotor.clearance}} menambah ruang di sekelilingnya, 0.2 hingga 0.5 mm untuk bahagian bercetak. Aci ketika itu bulat, tanpa sisi rata, supaya dapat berputar di dalam lubangnya. {{ui:stepperMotor.pilotReach}} dan {{ui:stepperMotor.screwReach}} membawa kolar dan lubang skru menembusi dinding tempat motor diskrukan, manakala {{ui:stepperMotor.connectorReach}} membawa bukaan penyambung ke sisi menembusi dinding kotak: setiap satunya sedikit lebih daripada ketebalan dinding. Lubang skru kekal di tempatnya, walau apa pun yang anda ubah.
 
+### Rel linear
+
+{{ui:shape.linearRail}} ialah rel mini mengikut saiz sebenar, MGN9 atau MGN12, dan datang bersama gerabaknya, untuk membina bahagian pencetak dan mesin di sekelilingnya. Kadnya mempunyai {{ui:linearRail.size}} dan {{ui:prop.length}}, 50 hingga 1500 mm. Dengan {{ui:linearRail.centred}}, lubang skru meninggalkan baki yang sama di kedua-dua hujung; jika lubang pada rel anda berada di tempat lain, matikan pilihan ini dan tetapkan {{ui:linearRail.firstHole}}. Ukuran ini diambil daripada lukisan yang diterbitkan, jadi ukur rel anda sendiri sebelum mencetak.
+
+![Rel linear bersama gerabaknya dalam pustaka bentuk.](shot:linear-rail)
+
+Seret gerabak sepanjang rel; ia bergerak bersama rel apabila anda mengalihkan atau memutar rel itu. Matikan {{ui:linearRail.carriage}}, dan gerabak diletakkan di sebelah rel sebagai jasad tersendiri yang juga boleh digunakan tanpa rel. C ialah gerabak pendek, H yang panjang.
+
+Jadikan rel atau gerabak sebagai lubang dan kumpulkannya dengan bahagian anda, dan ia memotong tempatnya sendiri. {{ui:stepperMotor.clearance}} menambah ruang, dan {{ui:stepperMotor.screwReach}} meneruskan lubang skru melalui bahagian anda: lubang rel ke belakang, lubang gerabak ke atas.
+
+Apabila dicetak, gerabak menggelongsor pada rel bercetak: dua baji dalam alurnya duduk dalam alur bebola. {{ui:linearCarriage.slotGap}} ialah ruang di antaranya, 0.2 mm sebagai permulaan: pilih lebih jika ketat, kurang jika longgar. Cetak gerabak berdiri seperti kedudukannya, tanpa sokongan. Untuk jambatan yang kemas di atas alurnya, tetapkan aliran jambatan kepada 1.6 dan kelajuan jambatan kepada 10 mm/s dalam Bambu Studio. Nilai ini dicuba dengan PETG dan muncung 0.4 mm pada Bambu Lab P2S.
+
+![Gerabak berdiri di atas plat seperti semasa dicetak, dengan alurnya di bawah.](still:linear-carriage-print)
+
 ## Lubang benam silinder dan kon
 
 Kepala skru sering kali tidak sepatutnya menonjol keluar. {{ui:shape.counterbore}} memotong poket bulat untuk skru kepala soket (DIN 912), manakala {{ui:shape.countersink}} memotong kon untuk skru kepala benam (DIN 7991). Kedua-duanya berdiri dengan hujung kepala di atas: {{ui:prop.screwHoleHead}} ialah diameter poket atau kon, {{ui:prop.screwHoleShaft}} ialah lubang batang di bawahnya, dan {{ui:prop.screwHoleLength}} ialah panjang keseluruhan. Pada lubang benam silinder anda menetapkan {{ui:prop.screwHoleHeadDepth}}, manakala pada lubang benam kon anda menetapkan {{ui:prop.screwHoleAngle}} (90° sesuai untuk skru kepala benam). Nilai lalai padan untuk skru M3.

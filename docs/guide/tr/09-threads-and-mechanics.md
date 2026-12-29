@@ -499,6 +499,20 @@ Raspberry Pi kartlarında microSD kart yuvası da kartın altında (Zero 2 W'de 
 
 Onu delik yapıp parçanızla gruplayın; kendi yerini açar. {{ui:stepperMotor.clearance}} her yandan yer ekler, basılmış bir parça için 0,2–0,5 mm. Mil o zaman düz yanı olmadan yuvarlaktır, böylece deliğinde dönebilir. {{ui:stepperMotor.pilotReach}} ve {{ui:stepperMotor.screwReach}}, merkezleme çıkıntısını ve vida deliklerini motorun vidalandığı duvardan geçirir; {{ui:stepperMotor.connectorReach}} ise konektörün açıklığını yana doğru kasa duvarından dışarı taşır: her biri duvar kalınlığından biraz fazla olmalıdır. Neyi değiştirirseniz değiştirin, vida delikleri yerinde kalır.
 
+### Lineer raylar
+
+{{ui:shape.linearRail}}, gerçek boyutlu minyatür bir raydır, MGN9 veya MGN12, ve arabasıyla birlikte gelir; etrafına yazıcı ve makine parçaları tasarlayabilirsiniz. Kartında {{ui:linearRail.size}} ve {{ui:prop.length}} bulunur, 50 ile 1500 mm arası. {{ui:linearRail.centred}} açıkken vida delikleri iki uçta aynı payı bırakır; rayınızdaki delikler başka yerdeyse bunu kapatın ve {{ui:linearRail.firstHole}} değerini ayarlayın. Ölçüler yayımlanmış çizimlerden gelir, bu yüzden basmadan önce kendi rayınızı ölçün.
+
+![Şekil kitaplığında arabasıyla birlikte bir lineer ray.](shot:linear-rail)
+
+Arabayı ray boyunca sürükleyin; rayı taşıdığınızda veya döndürdüğünüzde onunla gider. {{ui:linearRail.carriage}} seçeneğini kapatın, araba rayın yanına ayrı bir gövde olarak konur ve ray olmadan da kullanılabilir. C kısa araba, H uzun olandır.
+
+Rayı veya arabayı delik yapıp parçanızla gruplayın, kendi yerini açar. {{ui:stepperMotor.clearance}} yer ekler, {{ui:stepperMotor.screwReach}} ise vida deliklerini parçanızın içinden devam ettirir: rayınkileri arkaya, arabanınkileri yukarıya.
+
+Basılmış araba, basılmış bir rayda kayar: kanalındaki iki kama bilye oluklarına oturur. {{ui:linearCarriage.slotGap}} aralarındaki yerdir, başlangıçta 0,2 mm: sıkıysa artırın, gevşekse azaltın. Arabayı durduğu gibi dik, destek olmadan basın. Kanalın üstünde temiz bir köprü için Bambu Studio'da köprü akışını 1,6, köprü hızını 10 mm/s yapın. Bu değerler PETG ve 0,4 mm nozul ile Bambu Lab P2S üzerinde denendi.
+
+![Araba, basıldığı gibi tablada duruyor, kanalı altta.](still:linear-carriage-print)
+
 ## Silindirik havşa ve konik havşa
 
 Vida başının dışarıda çıkıntı yapmaması çoğu zaman tercih edilir. {{ui:shape.counterbore}} silindir başlı imbus vida (DIN 912) için yuvarlak bir cep, {{ui:shape.countersink}} ise havşa başlı vida (DIN 7991) için bir koni keser. Her ikisi de baş kısmı yukarı bakacak şekilde durur: {{ui:prop.screwHoleHead}} cebin veya koninin çapıdır, {{ui:prop.screwHoleShaft}} altındaki delik çapıdır, {{ui:prop.screwHoleLength}} ise tüm uzunluktur. Silindirik havşada {{ui:prop.screwHoleHeadDepth}} değerini, konik havşada ise {{ui:prop.screwHoleAngle}} değerini ayarlarsınız (90° havşa başlı vidalar için uygundur). Varsayılan değerler M3 vidaya uygundur.

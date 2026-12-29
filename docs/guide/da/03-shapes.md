@@ -26,7 +26,8 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} og {{ui:shape.countersink}} til skruehoveder, {{ui:shape.teardrop}} til vandrette huller og {{ui:shape.port}} til USB-, HDMI-, DisplayPort- og RJ45-stik. {{ui:threadInsert.title}} og {{ui:magnetPocket.title}} skærer deres huller direkte ind i det legeme, du har valgt; de trækkes ikke ind i tegningen. Med {{ui:shape.keyhole}} hænger en del på et søm eller en skrue i væggen.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (gevindstang, skrue, møtrik og gevindhul), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} under en undersænket skrue, {{ui:shape.turningKnob}} (stjerne-, vinge-, viser- eller riflet greb til købt bolt, møtrik, indsats eller aksel), det print-in-place {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (et bærehåndtag, der kan klappes fladt, printet i ét stykke), {{ui:shape.dovetail}} og {{ui:shape.pipeClamp}}. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} til varmeindsatser og selvskærende skruer, {{ui:shape.snapFit}} med sin lås, {{ui:shape.latch}} og {{ui:shape.rib}} eller knudepladen. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} er en NEMA 17-motor i fuld størrelse, til at bygge et beslag eller et kabinet omkring.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} er en NEMA 17-motor i fuld størrelse, til at bygge et beslag eller et kabinet omkring. {{ui:shape.linearRail}} er en MGN9- eller MGN12-skinne i fuld størrelse med sin vogn.
 - **{{ui:library.section.systems}}:** Gridfinity-bakke og -grundplader med {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, en enkortscomputer i fuld størrelse at bygge et kabinet omkring, {{ui:shape.fan}}, radial- og aksialblæsere, hvis skruehuller og luftåbninger kan nå gennem en væg, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} og {{ui:shape.marbleTrack}} med lige stykker, kurver og spiraler.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} og {{ui:shape.skadisBoard}} til hulplader med slidser på 5 × 15 mm i et raster på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} og {{ui:shape.skadisSnapPeg}} samt {{ui:shape.frenchCleat}} og {{ui:shape.shelfConnector}} til enhver væg. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
@@ -147,7 +148,13 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.pulley}} | En GT2-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | En remskive med rund rille og sideflanger til snore, reb og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Et print-på-plads glideleje af to indespærrede ringe, der drejer uden støtte. Vælg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} til din printer. |
+
+**{{ui:library.section.machineParts}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | En målfast NEMA 17-steppermotorskabelon til beslag og kabinetter. Skift den til et {{ui:inspector.hole}} med {{ui:stepperMotor.clearance}} og {{ui:stepperMotor.pilotReach}} for automatisk at skære motoråbninger. |
+| {{ui:shape.linearRail}} | En MGN9- eller MGN12-skinne i fuld størrelse med sin vogn, til at konstruere printere og andre maskiner. Træk vognen langs skinnen, og gør en af dem til et {{ui:inspector.hole}}, så skærer den sin plads og sine skruehuller. |
 
 **{{ui:library.section.systems}}**
 

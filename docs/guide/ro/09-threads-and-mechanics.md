@@ -499,6 +499,20 @@ Pe plăcile Raspberry Pi, slotul pentru cardul microSD este tot un conector la m
 
 Transformă-l în gaură și grupează-l cu piesa ta, iar el își taie locul. {{ui:stepperMotor.clearance}} adaugă loc de jur împrejur, 0,2 până la 0,5 mm pentru o piesă printată. Axul este atunci rotund, fără fața plată, ca să se poată roti în gaura lui. {{ui:stepperMotor.pilotReach}} și {{ui:stepperMotor.screwReach}} duc gulerul și găurile pentru șuruburi prin peretele de care se înșurubează motorul, iar {{ui:stepperMotor.connectorReach}} duce deschiderea conectorului în lateral, prin peretele carcasei: de fiecare dată puțin mai mult decât grosimea peretelui. Găurile pentru șuruburi rămân la locul lor, orice ai schimba.
 
+### Șine liniare
+
+{{ui:shape.linearRail}} este o șină în miniatură la scară reală, MGN9 sau MGN12, și vine cu căruciorul ei, pentru a construi în jur piese de imprimantă și de mașini. Pe cardul ei sunt {{ui:linearRail.size}} și {{ui:prop.length}}, între 50 și 1500 mm. Cu {{ui:linearRail.centred}}, găurile pentru șuruburi lasă același rest la ambele capete; dacă pe șina ta sunt în altă parte, oprește opțiunea și setează {{ui:linearRail.firstHole}}. Dimensiunile provin din desene publicate, așa că măsoară-ți propria șină înainte să tipărești.
+
+![O șină liniară cu căruciorul ei în biblioteca de forme.](shot:linear-rail)
+
+Trage căruciorul de-a lungul șinei; merge împreună cu șina când o muți sau o rotești. Oprește {{ui:linearRail.carriage}}, iar căruciorul stă lângă șină ca un corp separat, pe care îl poți folosi și fără șină. C este căruciorul scurt, H cel lung.
+
+Transformă șina sau căruciorul în gaură și grupează-l cu piesa ta, iar el își taie locul. {{ui:stepperMotor.clearance}} adaugă spațiu, iar {{ui:stepperMotor.screwReach}} duce găurile pentru șuruburi mai departe prin piesa ta: ale șinei în spate, ale căruciorului în sus.
+
+Tipărit, căruciorul alunecă pe o șină tipărită: două pene din canalul lui stau în canalele bilelor. {{ui:linearCarriage.slotGap}} este spațiul dintre ele, 0,2 mm la început: alege mai mult dacă merge greu, mai puțin dacă are joc. Tipărește căruciorul în picioare, așa cum stă, fără suporturi. Pentru o punte curată deasupra canalului, setează în Bambu Studio debitul punții la 1,6 și viteza punții la 10 mm/s. Aceste valori au fost încercate cu PETG și o duză de 0,4 mm pe un Bambu Lab P2S.
+
+![Căruciorul stă pe placă așa cum se tipărește, cu canalul jos.](still:linear-carriage-print)
+
 ## Lamare și înecare
 
 Capul unui șurub nu ar trebui adesea să iasă în afară. {{ui:shape.counterbore}} taie un buzunar rotund pentru un șurub cu cap cilindric (DIN 912), {{ui:shape.countersink}} un con pentru un șurub cu cap înecat (DIN 7991). Ambele stau cu capătul capului în sus: {{ui:prop.screwHoleHead}} este diametrul buzunarului sau al conului, {{ui:prop.screwHoleShaft}} alezajul de sub el, {{ui:prop.screwHoleLength}} lungimea totală. La lamare setezi {{ui:prop.screwHoleHeadDepth}}, la înecare {{ui:prop.screwHoleAngle}} (90° convine șuruburilor cu cap înecat). Valorile implicite se potrivesc unui șurub M3.

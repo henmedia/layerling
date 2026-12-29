@@ -363,6 +363,8 @@ export type DragItem = {
   helper: THREE.Box3Helper | null;
   helperBox: THREE.Box3 | null;
   hadPreviewSimplified: boolean;
+  /** Only shown going along with a body that is dragged (a carriage on its rail); the drop itself does not move it. */
+  follows?: true;
 };
 
 export function quaternionForShape(shape: WorkplaneShape) {

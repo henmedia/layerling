@@ -506,6 +506,20 @@ Der {{ui:shape.stepperMotor}} ist ein NEMA-17-Motor in echter Größe, um eine H
 
 Mach ihn zum Loch und gruppiere ihn mit deinem Teil, dann schneidet er seinen Platz aus. {{ui:stepperMotor.clearance}} gibt rundum Platz, 0,2 bis 0,5 mm für ein gedrucktes Teil. Die Welle ist dann rund, ohne Abflachung, damit sie sich in ihrem Loch drehen kann. {{ui:stepperMotor.pilotReach}} und {{ui:stepperMotor.screwReach}} führen den Bund und die Schraubenlöcher durch die Wand, an die der Motor geschraubt wird, und {{ui:stepperMotor.connectorReach}} führt die Öffnung des Steckers seitlich durch die Gehäusewand: jeweils etwas mehr, als die Wand dick ist. Die Schraubenlöcher bleiben an ihrem Platz, egal was du änderst.
 
+### Linearschienen
+
+Die {{ui:shape.linearRail}} ist eine Miniaturschiene in echter Größe, MGN9 oder MGN12, und kommt mit ihrem Wagen, um Drucker- und Maschinenteile darum zu bauen. Auf ihrer Karte stehen {{ui:linearRail.size}} und {{ui:prop.length}}, 50 bis 1500 mm. Mit {{ui:linearRail.centred}} lassen die Schraubenlöcher an beiden Enden gleich viel Rest; sitzen sie bei deiner Schiene anders, schalte das aus und stell {{ui:linearRail.firstHole}} ein. Die Maße stammen aus veröffentlichten Zeichnungen, miss deshalb vor dem Drucken deine eigene Schiene nach.
+
+![Eine Linearschiene mit ihrem Wagen in der Formenbibliothek.](shot:linear-rail)
+
+Zieh den Wagen an der Schiene entlang; er geht mit, wenn du die Schiene verschiebst oder drehst. Schalte {{ui:linearRail.carriage}} aus, dann liegt er als eigener Körper neben der Schiene, den du auch ohne Schiene nutzen kannst. C ist der kurze Wagen, H der lange.
+
+Mach die Schiene oder den Wagen zum Loch und gruppiere sie mit deinem Teil, dann schneiden sie ihren Platz aus. {{ui:stepperMotor.clearance}} gibt mehr Raum, und {{ui:stepperMotor.screwReach}} führt die Schraubenlöcher durch dein Teil weiter: bei der Schiene nach hinten, beim Wagen nach oben.
+
+Gedruckt gleitet der Wagen auf einer gedruckten Schiene: Zwei Keile in seiner Nut sitzen in den Kugelrillen. {{ui:linearCarriage.slotGap}} ist der Platz dazwischen, am Anfang 0,2 mm: Klemmt er, wähle mehr, wackelt er, weniger. Druck den Wagen stehend, wie er ist, ohne Stützen. Für eine saubere Brücke über seiner Nut stell in Bambu Studio den Brückenfluss auf 1,6 und die Brückengeschwindigkeit auf 10 mm/s. Diese Werte sind mit PETG und einer 0,4-mm-Düse auf einem Bambu Lab P2S erprobt.
+
+![Der Wagen steht auf der Platte, wie er gedruckt wird, die Nut unten.](still:linear-carriage-print)
+
 ## Stufen- und Senkbohrung
 
 Ein Schraubenkopf soll oft nicht überstehen. Die {{ui:shape.counterbore}} schneidet dafür eine runde Tasche für einen Zylinderkopf (DIN 912), die {{ui:shape.countersink}} einen Kegel für eine Senkkopfschraube (DIN 7991). Beide stehen mit dem Kopf nach oben: Der {{ui:prop.screwHoleHead}} ist der Durchmesser der Tasche oder des Kegels, der {{ui:prop.screwHoleShaft}} die Bohrung darunter, die {{ui:prop.screwHoleLength}} die ganze Länge. Bei der Stufenbohrung stellst du die {{ui:prop.screwHoleHeadDepth}} ein, bei der Senkbohrung den {{ui:prop.screwHoleAngle}} (90° passt zu Senkschrauben). Die Vorgaben passen zu einer M3-Schraube.

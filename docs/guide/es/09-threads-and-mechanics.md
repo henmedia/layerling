@@ -499,6 +499,20 @@ El {{ui:shape.stepperMotor}} es un motor NEMA 17 a tamaño real, para construir 
 
 Conviértelo en orificio y agrúpalo con tu pieza, y recortará su propio sitio. {{ui:stepperMotor.clearance}} añade espacio alrededor, de 0,2 a 0,5 mm para una pieza impresa. Entonces el eje es redondo, sin su cara plana, para que pueda girar en su orificio. {{ui:stepperMotor.pilotReach}} y {{ui:stepperMotor.screwReach}} llevan el resalte y los agujeros de tornillo a través de la pared a la que se atornilla el motor, y {{ui:stepperMotor.connectorReach}} lleva la abertura del conector hacia el lado a través de la pared de la caja: en cada caso, un poco más que el grosor de la pared. Los agujeros de tornillo se quedan en su sitio, cambies lo que cambies.
 
+### Raíles lineales
+
+El {{ui:shape.linearRail}} es un raíl en miniatura a tamaño real, MGN9 o MGN12, y viene con su carro, para construir a su alrededor piezas de impresoras y máquinas. En su tarjeta están {{ui:linearRail.size}} y {{ui:prop.length}}, de 50 a 1500 mm. Con {{ui:linearRail.centred}} los agujeros de tornillo dejan lo mismo en ambos extremos; si en tu raíl están en otro sitio, desactívalo y ajusta {{ui:linearRail.firstHole}}. Las medidas salen de planos publicados, así que mide tu propio raíl antes de imprimir.
+
+![Un raíl lineal con su carro en la biblioteca de formas.](shot:linear-rail)
+
+Arrastra el carro a lo largo del raíl; va con él cuando mueves o giras el raíl. Desactiva {{ui:linearRail.carriage}} y queda al lado del raíl como un cuerpo aparte, que también puedes usar sin raíl. C es el carro corto, H el largo.
+
+Convierte el raíl o el carro en orificio y agrúpalo con tu pieza, y corta su propio sitio. {{ui:stepperMotor.clearance}} añade espacio, y {{ui:stepperMotor.screwReach}} prolonga los agujeros de tornillo a través de tu pieza: los del raíl hacia atrás, los del carro hacia arriba.
+
+Impreso, el carro se desliza por un raíl impreso: dos cuñas de su ranura encajan en los surcos de las bolas. {{ui:linearCarriage.slotGap}} es el espacio entre ellos, 0,2 mm para empezar: elige más si va duro, menos si baila. Imprime el carro de pie, tal como está, sin soportes. Para un puente limpio sobre su ranura, en Bambu Studio pon el flujo de puente en 1,6 y la velocidad de puente en 10 mm/s. Estos valores se probaron con PETG y una boquilla de 0,4 mm en una Bambu Lab P2S.
+
+![El carro de pie sobre la placa, tal como se imprime, con la ranura abajo.](still:linear-carriage-print)
+
 ## Escariado y avellanado
 
 A menudo, la cabeza de un tornillo no debe sobresalir. El {{ui:shape.counterbore}} recorta un alojamiento redondo para un tornillo de cabeza cilíndrica (DIN 912), y el {{ui:shape.countersink}}, un cono para un tornillo de cabeza avellanada (DIN 7991). Los dos se colocan con el lado de la cabeza hacia arriba: {{ui:prop.screwHoleHead}} es el diámetro del alojamiento o del cono; {{ui:prop.screwHoleShaft}}, el del taladro de debajo, y {{ui:prop.screwHoleLength}}, la longitud completa. En el escariado ajustas {{ui:prop.screwHoleHeadDepth}}, y en el avellanado, {{ui:prop.screwHoleAngle}} (90° va bien para tornillos de cabeza avellanada). Los valores predeterminados sirven para un tornillo M3.

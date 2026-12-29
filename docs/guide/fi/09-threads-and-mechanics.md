@@ -499,6 +499,20 @@ Raspberry Pi -levyillä myös microSD-korttipaikka on vasemman reunan liitin pii
 
 Tee siitä reikä ja ryhmittele se osasi kanssa, niin se leikkaa oman paikkansa. {{ui:stepperMotor.clearance}} lisää tilaa joka puolelle, tulostetulle osalle 0,2–0,5 mm. Akseli on silloin pyöreä, ilman tasoviistettä, jotta se pääsee pyörimään reiässään. {{ui:stepperMotor.pilotReach}} ja {{ui:stepperMotor.screwReach}} vievät olakkeen ja ruuvinreiät sen seinämän läpi, johon moottori ruuvataan, ja {{ui:stepperMotor.connectorReach}} vie liittimen aukon sivulle kotelon seinämän läpi: kukin hieman seinämän paksuutta enemmän. Ruuvinreiät pysyvät paikallaan, muutitpa mitä tahansa.
 
+### Lineaarijohteet
+
+{{ui:shape.linearRail}} on oikean kokoinen pienoisjohde, MGN9 tai MGN12, ja sen mukana tulee vaunu, jotta voit rakentaa tulostimen ja koneen osia sen ympärille. Sen kortissa ovat {{ui:linearRail.size}} ja {{ui:prop.length}}, 50–1500 mm. Kun {{ui:linearRail.centred}} on päällä, ruuvinreiät jättävät molempiin päihin saman verran; jos johteesi reiät ovat muualla, kytke se pois ja aseta {{ui:linearRail.firstHole}}. Mitat ovat julkaistuista piirustuksista, joten mittaa oma johteesi ennen tulostusta.
+
+![Lineaarijohde vaunuineen muotokirjastossa.](shot:linear-rail)
+
+Vedä vaunua johdetta pitkin; se kulkee mukana, kun siirrät tai käännät johdetta. Kytke {{ui:linearRail.carriage}} pois, niin vaunu siirtyy johteen viereen omaksi kappaleekseen, jota voit käyttää myös ilman johdetta. C on lyhyt vaunu, H pitkä.
+
+Tee johteesta tai vaunusta reikä ja ryhmitä se osasi kanssa, niin se leikkaa oman paikkansa. {{ui:stepperMotor.clearance}} lisää tilaa, ja {{ui:stepperMotor.screwReach}} jatkaa ruuvinreikiä osasi läpi: johteen taaksepäin, vaunun ylöspäin.
+
+Tulostettuna vaunu liukuu tulostetulla johteella: uran kaksi kiilaa istuvat kuulaurissa. {{ui:linearCarriage.slotGap}} on niiden välinen tila, aluksi 0,2 mm: valitse enemmän, jos se on tiukka, ja vähemmän, jos se on väljä. Tulosta vaunu pystyssä sellaisenaan ilman tukia. Siistiin siltaan uran yllä aseta Bambu Studiossa sillan virtaukseksi 1,6 ja sillan nopeudeksi 10 mm/s. Arvot on kokeiltu PETG:llä ja 0,4 mm:n suuttimella Bambu Lab P2S:llä.
+
+![Vaunu seisoo alustalla niin kuin se tulostetaan, ura alhaalla.](still:linear-carriage-print)
+
 ## Tasaupotus ja kartioupotus
 
 Ruuvin kannan ei useinkaan kuulu jäädä koholle. {{ui:shape.counterbore}} leikkaa pyöreän syvennyksen kuusiokoloruuvin kannalle (DIN 912), ja {{ui:shape.countersink}} leikkaa kartion uppokantaruuvin kannalle (DIN 7991). Molemmat seisovat kantapää ylöspäin: {{ui:prop.screwHoleHead}} on syvennyksen tai kartion halkaisija, {{ui:prop.screwHoleShaft}} sen alla oleva varsi ja {{ui:prop.screwHoleLength}} kokonaispituus. Tasaupotuksessa asetat arvon {{ui:prop.screwHoleHeadDepth}}, kartioupotuksessa arvon {{ui:prop.screwHoleAngle}} (90° sopii uppokantaruuveille). Oletusarvot sopivat M3-ruuville.

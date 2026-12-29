@@ -1371,6 +1371,7 @@ function libraryTileScene(name, key) {
 }
 libraryTileScene("energy-chain", "shape.energyChain");
 libraryTileScene("french-cleat", "shape.frenchCleat");
+libraryTileScene("linear-rail", "shape.linearRail");
 // The egg in one piece with its crack behind, the two halves that screw together before it, whose settings show.
 scenes["egg"] = async (ctx) => {
   await freshEditor(ctx);

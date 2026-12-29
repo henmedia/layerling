@@ -499,6 +499,20 @@ På Raspberry Pi-kortene er sporet for microSD-kort også en kontakt på venstre
 
 Gjør den til et hull og grupper den med delen din, så skjærer den ut sin egen plass. {{ui:stepperMotor.clearance}} gir plass hele veien rundt, 0,2 til 0,5 mm for en utskrevet del. Akselen er da rund, uten den flate siden, slik at den kan dreie i hullet sitt. {{ui:stepperMotor.pilotReach}} og {{ui:stepperMotor.screwReach}} fører kragen og skruehullene gjennom veggen motoren skrus fast i, og {{ui:stepperMotor.connectorReach}} fører åpningen til kontakten ut til siden gjennom kabinettveggen: hver gang litt mer enn veggtykkelsen. Skruehullene blir stående der de er, uansett hva du endrer.
 
+### Lineærskinner
+
+{{ui:shape.linearRail}} er en miniatyrskinne i virkelig størrelse, MGN9 eller MGN12, og kommer med vognen sin, til å bygge skriver- og maskindeler rundt. På kortet står {{ui:linearRail.size}} og {{ui:prop.length}}, 50 til 1500 mm. Med {{ui:linearRail.centred}} blir det like mye igjen i begge ender etter skruehullene; sitter hullene et annet sted på skinnen din, slår du det av og stiller inn {{ui:linearRail.firstHole}}. Målene kommer fra publiserte tegninger, så mål din egen skinne før du skriver ut.
+
+![En lineærskinne med vognen sin i formbiblioteket.](shot:linear-rail)
+
+Dra vognen langs skinnen; den følger med når du flytter eller dreier skinnen. Slå av {{ui:linearRail.carriage}}, så ligger den ved siden av skinnen som en egen kropp, som du også kan bruke uten skinne. C er den korte vognen, H den lange.
+
+Gjør skinnen eller vognen til et hull og grupper den med delen din, så skjærer den ut sin egen plass. {{ui:stepperMotor.clearance}} gir ekstra plass, og {{ui:stepperMotor.screwReach}} fører skruehullene videre gjennom delen din: skinnens bakover, vognens oppover.
+
+Utskrevet glir vognen på en utskrevet skinne: to kiler i sporet sitter i kulesporene. {{ui:linearCarriage.slotGap}} er plassen mellom dem, 0,2 mm til å begynne med: velg mer hvis den går tregt, mindre hvis den er løs. Skriv ut vognen stående som den er, uten støtte. For en pen bro over sporet setter du broflyten til 1,6 og brohastigheten til 10 mm/s i Bambu Studio. Verdiene er prøvd med PETG og en 0,4 mm-dyse på en Bambu Lab P2S.
+
+![Vognen står på platen slik den skrives ut, med sporet nederst.](still:linear-carriage-print)
+
 ## Plansenking og konisk senking
 
 Et skruehoved bør ofte ikke stikke opp. {{ui:shape.counterbore}} skjærer ut en rund lomme for en sylinderhodeskrue (DIN 912), og {{ui:shape.countersink}} skjærer ut en kon for en senkeskrue (DIN 7991). Begge står med hodeenden opp: {{ui:prop.screwHoleHead}} er diameteren på lommen eller konen, {{ui:prop.screwHoleShaft}} er boringen under den, og {{ui:prop.screwHoleLength}} er hele lengden. På plansenkingen stiller du inn {{ui:prop.screwHoleHeadDepth}}, og på den koniske senkingen {{ui:prop.screwHoleAngle}} (90° passer til senkeskruer). Standardverdiene passer til en M3-skrue.

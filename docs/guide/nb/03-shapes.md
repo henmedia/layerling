@@ -26,7 +26,8 @@ Dette tilbyr biblioteket:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} og {{ui:shape.countersink}} til skruehoder, {{ui:shape.teardrop}} til vannrette hull og {{ui:shape.port}} til USB-, HDMI-, DisplayPort- og RJ45-kontakter. {{ui:threadInsert.title}} og {{ui:magnetPocket.title}} skjærer hullene sine direkte inn i legemet du har valgt; de dras ikke inn i designet. Med {{ui:shape.keyhole}} henger en del på en spiker eller skrue i veggen.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (gjengestang, skrue, mutter og gjenget hull), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} under en senkeskrue, {{ui:shape.turningKnob}} (stjerne-, vinge-, peker- eller rillet grep for kjøpt bolt, mutter, innsats eller aksel), {{ui:shape.hinge}} som skrives ut ferdig montert, {{ui:shape.foldingHandle}} (et bærehåndtak som brettes flatt, skrevet ut ferdig montert), {{ui:shape.dovetail}} og {{ui:shape.pipeClamp}}. Mer i [Gjenger og mekanikk](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} for gjengeinnsatser og selvgjengende skruer, {{ui:shape.snapFit}} med motparten sin, {{ui:shape.latch}} og {{ui:shape.rib}} eller forsterkningskile. Mer i [Gjenger og mekanikk](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} er en NEMA 17-motor i virkelig størrelse, til å bygge et feste eller et kabinett rundt.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} er en NEMA 17-motor i virkelig størrelse, til å bygge et feste eller et kabinett rundt. {{ui:shape.linearRail}} er en MGN9- eller MGN12-skinne i virkelig størrelse med vognen sin.
 - **{{ui:library.section.systems}}:** bokser og bunnplater med {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, en enkortsdatamaskin i virkelig størrelse å bygge et kabinett rundt, {{ui:shape.fan}}, radialvifter og aksialvifter der skruehull og luftåpninger kan nå gjennom en vegg, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} og {{ui:shape.marbleTrack}} med rette deler, kurver og spiraler.
 - **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} og {{ui:shape.skadisBoard}} for hullplater med spor på 5 × 15 mm i et rutenett på 40 mm, pluss {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} og {{ui:shape.skadisSnapPeg}}, samt {{ui:shape.frenchCleat}} og {{ui:shape.shelfConnector}} til en hvilken som helst vegg. Mer i [Gjenger og mekanikk](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en sirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mer i [Tekst](chapter:text).
@@ -147,7 +148,13 @@ Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappe
 | {{ui:shape.pulley}} | En GT2-tannreimskive eller kileremskive med flenser, nav og aksel- eller lagerhull. Velg remtype under {{ui:prop.pulleyGroove}} og legg til et lagersete under {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | En trinse med rund rille og sideflenser for snorer, tau og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Et print-på-plass glidelager av to innestengte ringer som roterer uten støtte. Velg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} for din printer. |
+
+**{{ui:library.section.machineParts}}**
+
+| Form | Hva den er til |
+| --- | --- |
 | {{ui:shape.stepperMotor}} | En målfast NEMA 17-steppermotormal for å lage fester og kabinetter. Bytt den til et {{ui:inspector.hole}} med {{ui:stepperMotor.clearance}} og {{ui:stepperMotor.pilotReach}} for å skjære motoråpninger automatisk. |
+| {{ui:shape.linearRail}} | En MGN9- eller MGN12-skinne i virkelig størrelse med vogn, til å konstruere skrivere og andre maskiner. Dra vognen langs skinnen, og gjør en av dem til {{ui:inspector.hole}}, så skjærer den ut plassen og skruehullene sine. |
 
 **{{ui:library.section.systems}}**
 

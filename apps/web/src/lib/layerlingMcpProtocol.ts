@@ -126,6 +126,8 @@ export type LayerlingMcpShapeSummary = {
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
   stepperMotor?: WorkplaneShape["stepperMotor"];
+  linearRail?: WorkplaneShape["linearRail"];
+  linearCarriage?: WorkplaneShape["linearCarriage"];
   energyChain?: WorkplaneShape["energyChain"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
   frenchCleat?: WorkplaneShape["frenchCleat"];
@@ -279,6 +281,8 @@ export type LayerlingMcpCommandName =
   | "create_sbc_board"
   | "create_fan"
   | "create_stepper_motor"
+  | "create_linear_rail"
+  | "create_linear_carriage"
   | "create_energy_chain"
   | "create_folding_handle"
   | "create_french_cleat"

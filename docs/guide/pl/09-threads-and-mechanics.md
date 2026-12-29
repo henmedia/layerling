@@ -499,6 +499,20 @@ W płytkach Raspberry Pi gniazdo karty microSD to też złącze przy lewej kraw�
 
 Zrób z niego otwór i zgrupuj go ze swoją częścią, a wytnie sobie miejsce. {{ui:stepperMotor.clearance}} dodaje miejsca dookoła, 0,2 do 0,5 mm dla drukowanej części. Wał jest wtedy okrągły, bez ścięcia, aby mógł obracać się w swoim otworze. {{ui:stepperMotor.pilotReach}} i {{ui:stepperMotor.screwReach}} przeprowadzają kołnierz i otwory na śruby przez ściankę, do której przykręcasz silnik, a {{ui:stepperMotor.connectorReach}} wyprowadza otwór złącza w bok przez ściankę obudowy: za każdym razem nieco więcej niż grubość ścianki. Otwory na śruby zostają na swoim miejscu, cokolwiek zmienisz.
 
+### Szyny liniowe
+
+{{ui:shape.linearRail}} to miniaturowa szyna w rzeczywistym rozmiarze, MGN9 lub MGN12, i pojawia się razem z wózkiem, aby zbudować wokół niej części drukarek i maszyn. Na jej karcie są {{ui:linearRail.size}} i {{ui:prop.length}}, od 50 do 1500 mm. Przy opcji {{ui:linearRail.centred}} otwory na śruby zostawiają tyle samo na obu końcach; jeśli w Twojej szynie są gdzie indziej, wyłącz ją i ustaw {{ui:linearRail.firstHole}}. Wymiary pochodzą z opublikowanych rysunków, więc przed drukiem zmierz własną szynę.
+
+![Szyna liniowa z wózkiem w bibliotece kształtów.](shot:linear-rail)
+
+Przeciągaj wózek wzdłuż szyny; idzie razem z nią, gdy ją przesuwasz lub obracasz. Wyłącz {{ui:linearRail.carriage}}, a wózek wyląduje obok szyny jako osobna bryła, której możesz użyć także bez szyny. C to krótki wózek, H długi.
+
+Zrób z szyny lub wózka otwór i zgrupuj go ze swoją częścią, a wytnie swoje miejsce. {{ui:stepperMotor.clearance}} dodaje miejsca, a {{ui:stepperMotor.screwReach}} prowadzi otwory na śruby dalej przez Twoją część: w szynie do tyłu, w wózku w górę.
+
+Wydrukowany wózek ślizga się po wydrukowanej szynie: dwa kliny w jego rowku siedzą w bieżniach kulek. {{ui:linearCarriage.slotGap}} to miejsce między nimi, na początek 0,2 mm: wybierz więcej, jeśli chodzi ciężko, a mniej, jeśli jest luźny. Drukuj wózek na stojąco, tak jak stoi, bez podpór. Aby most nad rowkiem był czysty, ustaw w Bambu Studio przepływ mostu na 1,6, a prędkość mostu na 10 mm/s. Te wartości sprawdzono z PETG i dyszą 0,4 mm na Bambu Lab P2S.
+
+![Wózek stoi na płycie tak, jak się drukuje, rowkiem w dół.](still:linear-carriage-print)
+
 ## Pogłębienie walcowe i stożkowe
 
 Łeb śruby często nie powinien wystawać. {{ui:shape.counterbore}} wycina okrągłą kieszeń pod śrubę z łbem walcowym z gniazdem (DIN 912), a {{ui:shape.countersink}} stożek pod śrubę z łbem stożkowym (DIN 7991). Oba stoją końcem na łeb do góry: {{ui:prop.screwHoleHead}} to średnica kieszeni albo stożka, {{ui:prop.screwHoleShaft}} to otwór poniżej, a {{ui:prop.screwHoleLength}} to cała długość. Na pogłębieniu walcowym ustawiasz {{ui:prop.screwHoleHeadDepth}}, a na stożkowym {{ui:prop.screwHoleAngle}} (90° pasuje do śrub z łbem stożkowym). Wartości domyślne pasują do śruby M3.

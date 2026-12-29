@@ -289,11 +289,11 @@ describe("finding the name tag (#215)", () => {
     // The name tag, the icon tag, the QR code (#553), the tool insert, the SBC board (#1098), the fan (Discussion #1962), the folding
     // handle (Discussion #1897), the plant pot and the lampshade after the vase and the Nordic Box, Cup and Board, the
     // Slot Back and the Slot Peg (Discussion #2449), the openGrid Board and Snap (Discussion #2492) with its Connector (Discussion #2714), the T-Clip and its
-    // seat (Discussion #2482), the Joiner and the Edge Joiner (Discussion #2533) and the Snap Peg (Discussion #2921) after the Nordic Hook and the Washer (Discussion #2556) the VESA plate for 100 mm after the one for 75, the Rope pulley and the Worm gear set (Discussion #2603) and the energy chain (Discussion #2032) are the library's twenty-seven entries
+    // seat (Discussion #2482), the Joiner and the Edge Joiner (Discussion #2533) and the Snap Peg (Discussion #2921) after the Nordic Hook and the Washer (Discussion #2556) the VESA plate for 100 mm after the one for 75, the Rope pulley and the Worm gear set (Discussion #2603) and the energy chain (Discussion #2032) are the library's twenty-eight entries
     // beyond the kinds, plus the thread
     // insert and magnet pocket tools and the roof (#1931), and the building parts' eight further styles. The double
-    // countersink is not listed on its own (#621): one entry less. The building bricks add thirty-five more sizes, types and parts (six fewer since Discussion #1865). The French cleat (Discussion #1625) is one more, and the stepper motor another.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 73);
+    // countersink is not listed on its own (#621): one entry less. The building bricks add thirty-five more sizes, types and parts (six fewer since Discussion #1865). The French cleat (Discussion #1625) is one more, the stepper motor another, and the linear rail one more.
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 74);
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });

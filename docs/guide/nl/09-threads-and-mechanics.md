@@ -498,6 +498,20 @@ De {{ui:shape.stepperMotor}} is een NEMA 17-motor op ware grootte, om een houder
 
 Maak er een gat van en groepeer hem met je onderdeel, dan snijdt hij zijn eigen plaats uit. {{ui:stepperMotor.clearance}} geeft rondom ruimte, 0,2 tot 0,5 mm voor een geprint onderdeel. De as is dan rond, zonder afvlakking, zodat hij in zijn gat kan draaien. {{ui:stepperMotor.pilotReach}} en {{ui:stepperMotor.screwReach}} brengen de kraag en de schroefgaten door de wand waaraan de motor wordt geschroefd, en {{ui:stepperMotor.connectorReach}} brengt de opening van de connector opzij door de wand van de behuizing: telkens iets meer dan de wand dik is. De schroefgaten blijven op hun plaats, wat je ook verandert.
 
+### Lineaire rails
+
+De {{ui:shape.linearRail}} is een miniatuurrail op ware grootte, MGN9 of MGN12, en komt met zijn wagen, om printer- en machineonderdelen omheen te bouwen. Op de kaart staan {{ui:linearRail.size}} en {{ui:prop.length}}, 50 tot 1500 mm. Met {{ui:linearRail.centred}} laten de schroefgaten aan beide uiteinden evenveel over; zitten ze bij jouw rail anders, zet dit dan uit en stel {{ui:linearRail.firstHole}} in. De maten komen uit gepubliceerde tekeningen, dus meet je eigen rail na voor je print.
+
+![Een lineaire rail met zijn wagen in de vormenbibliotheek.](shot:linear-rail)
+
+Sleep de wagen langs de rail; hij gaat mee als je de rail verplaatst of draait. Zet {{ui:linearRail.carriage}} uit, dan ligt hij als eigen lichaam naast de rail, en je kunt hem ook zonder rail gebruiken. C is de korte wagen, H de lange.
+
+Maak van de rail of de wagen een gat en groepeer die met je onderdeel, dan snijdt hij zijn eigen plek uit. {{ui:stepperMotor.clearance}} geeft extra ruimte, en {{ui:stepperMotor.screwReach}} laat de schroefgaten doorgaan door je onderdeel: die van de rail naar achteren, die van de wagen omhoog.
+
+Geprint schuift de wagen over een geprinte rail: twee wiggen in zijn sleuf zitten in de kogelgroeven. {{ui:linearCarriage.slotGap}} is de ruimte ertussen, om te beginnen 0,2 mm: kies meer als hij klemt, minder als hij wiebelt. Print de wagen rechtop zoals hij staat, zonder support. Voor een nette brug boven zijn sleuf zet je in Bambu Studio de bridge flow op 1,6 en de brugsnelheid op 10 mm/s. Deze waarden zijn beproefd met PETG en een 0,4 mm-nozzle op een Bambu Lab P2S.
+
+![De wagen staat op de plaat zoals hij geprint wordt, met de sleuf onderaan.](still:linear-carriage-print)
+
 ## Verzinkboring en verzinking
 
 Een schroefkop moet vaak niet uitsteken. De {{ui:shape.counterbore}} snijdt een ronde kamer voor een cilinderkopschroef met binnenzeskant (DIN 912), de {{ui:shape.countersink}} een kegel voor een verzonken schroef (DIN 7991). Beide staan met het kopeinde omhoog: de {{ui:prop.screwHoleHead}} is de diameter van de kamer of de kegel, de {{ui:prop.screwHoleShaft}} de boring eronder, de {{ui:prop.screwHoleLength}} de hele lengte. Bij de verzinkboring stel je de {{ui:prop.screwHoleHeadDepth}} in, bij de verzinking de {{ui:prop.screwHoleAngle}} (90° past bij verzonken schroeven). De standaardwaarden passen bij een M3-schroef.

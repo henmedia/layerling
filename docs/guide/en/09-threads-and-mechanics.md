@@ -506,6 +506,20 @@ The {{ui:shape.stepperMotor}} is a NEMA 17 motor true to size, to build a mount 
 
 Make it a hole and group it with your part, and it cuts its own place. {{ui:stepperMotor.clearance}} adds room all round, 0.2 to 0.5 mm for a printed part. The shaft is round then, without its flat, so that it can turn in its hole. {{ui:stepperMotor.pilotReach}} and {{ui:stepperMotor.screwReach}} take the pilot and the screw holes through the wall the motor is screwed to, and {{ui:stepperMotor.connectorReach}} takes the connector's opening out sideways through the case wall: each a little more than the wall is thick. The screw holes stay where they are, whatever you change.
 
+### Linear rails
+
+The {{ui:shape.linearRail}} is a miniature rail true to size, MGN9 or MGN12, and comes with its carriage, to build printer and machine parts around. Its card has {{ui:linearRail.size}} and {{ui:prop.length}}, 50 to 1500 mm. With {{ui:linearRail.centred}} the screw holes leave the same rest at both ends; if your rail's holes sit differently, switch it off and set {{ui:linearRail.firstHole}}. The sizes come from published drawings, so measure your own rail before you print.
+
+![A linear rail with its carriage in the shape library.](shot:linear-rail)
+
+Drag the carriage along the rail; it goes with the rail when you move or turn that. Switch {{ui:linearRail.carriage}} off, and it lies beside the rail as a body of its own, which you can also use without a rail. C is the short carriage, H the long one.
+
+Make the rail or the carriage a hole and group it with your part, and it cuts its own place. {{ui:stepperMotor.clearance}} adds room, and {{ui:stepperMotor.screwReach}} takes the screw holes on through your part: the rail's behind it, the carriage's upwards.
+
+Printed, the carriage slides on a printed rail: two wedges in its slot sit in the ball grooves. {{ui:linearCarriage.slotGap}} is the room between them, 0.2 mm to start with: choose more if it sticks, less if it is loose. Print the carriage standing as it is, without supports. For a clean bridge over its slot, set the bridge flow to 1.6 and the bridge speed to 10 mm/s in Bambu Studio. These values were tried with PETG and a 0.4 mm nozzle on a Bambu Lab P2S.
+
+![The carriage standing on the plate as it is printed, its slot at the bottom.](still:linear-carriage-print)
+
 ## Counterbore and countersink
 
 A screw head often should not stand proud. The {{ui:shape.counterbore}} cuts a round pocket for a socket-head screw (DIN 912), the {{ui:shape.countersink}} a cone for a countersunk screw (DIN 7991). Both stand with the head end up: the {{ui:prop.screwHoleHead}} is the diameter of the pocket or the cone, the {{ui:prop.screwHoleShaft}} the bore below it, the {{ui:prop.screwHoleLength}} the whole length. On the counterbore you set the {{ui:prop.screwHoleHeadDepth}}, on the countersink the {{ui:prop.screwHoleAngle}} (90° suits countersunk screws). The defaults fit an M3 screw.

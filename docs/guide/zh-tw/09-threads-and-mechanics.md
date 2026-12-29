@@ -499,6 +499,20 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 把它設為孔並與你的零件組成群組，它就會切出自己的位置。{{ui:stepperMotor.clearance}} 在四周增加空間，列印的零件取 0.2 到 0.5 mm。此時軸為圓形，沒有平面，這樣它能在孔中轉動。{{ui:stepperMotor.pilotReach}} 和 {{ui:stepperMotor.screwReach}} 讓止口和螺絲孔穿過馬達所固定的壁面，{{ui:stepperMotor.connectorReach}} 讓接頭的開口向側面穿過外殼壁：每項都比壁厚稍大一些。無論變更什麼，螺絲孔都保持在原位。
 
+### 線性滑軌
+
+{{ui:shape.linearRail}} 是依實際尺寸製作的微型滑軌，有 MGN9 和 MGN12 兩種，並附帶滑塊，可圍繞它設計印表機和機器零件。它的卡片上有 {{ui:linearRail.size}} 和 {{ui:prop.length}}，範圍為 50 到 1500 mm。啟用 {{ui:linearRail.centred}} 時，螺絲孔在兩端留出相同的餘量；如果你的滑軌孔位不同，請關閉它並設定 {{ui:linearRail.firstHole}}。尺寸來自公開的圖面，列印前請測量你自己的滑軌。
+
+![形狀庫中的線性滑軌及其滑塊。](shot:linear-rail)
+
+沿滑軌拖曳滑塊；移動或旋轉滑軌時，滑塊會跟著走。關閉 {{ui:linearRail.carriage}}，滑塊就會作為獨立的物體放到滑軌旁邊，不用滑軌也能使用。C 是短滑塊，H 是長滑塊。
+
+把滑軌或滑塊設為孔，並與你的零件群組，它就會切出自己的位置。{{ui:stepperMotor.clearance}} 增加空間，{{ui:stepperMotor.screwReach}} 讓螺絲孔繼續穿過你的零件：滑軌的向後，滑塊的向上。
+
+列印出來的滑塊可在列印的滑軌上滑動：滑槽裡的兩條楔形卡在滾珠槽中。{{ui:linearCarriage.slotGap}} 是它們之間的空間，起始為 0.2 mm：太緊就加大，太鬆就減小。滑塊依原樣立著列印，不需支撐。想讓滑槽上方的橋接乾淨，請在 Bambu Studio 中把橋接流量設為 1.6，橋接速度設為 10 mm/s。這些數值是用 PETG 和 0.4 mm 噴嘴在 Bambu Lab P2S 上試過的。
+
+![滑塊依列印時的方向立在列印板上，滑槽在下方。](still:linear-carriage-print)
+
 ## 沉頭孔與錐形沉頭孔
 
 螺絲頭常常不該凸出。{{ui:shape.counterbore}} 為內六角螺絲（DIN 912）切出圓形沉頭孔，{{ui:shape.countersink}} 為沉頭螺絲（DIN 7991）切出錐形沉頭孔。兩者都以頭部一端朝上：{{ui:prop.screwHoleHead}} 是沉頭孔或錐面的直徑，{{ui:prop.screwHoleShaft}} 是其下方的孔，{{ui:prop.screwHoleLength}} 是總長度。沉頭孔上你設定 {{ui:prop.screwHoleHeadDepth}}，錐形沉頭孔上設定 {{ui:prop.screwHoleAngle}}（90° 適合沉頭螺絲）。預設值適合 M3 螺絲。

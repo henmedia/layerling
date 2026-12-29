@@ -6,7 +6,7 @@ import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function isParametricPartGroup(shape: WorkplaneShape) {
-  return Boolean(shape.sbcBoard || shape.fan || shape.stepperMotor || shape.foldingHandle || shape.frenchCleat || shape.energyChain || shape.toolInsert || shape.qrCode);
+  return Boolean(shape.sbcBoard || shape.fan || shape.stepperMotor || shape.linearRail || shape.linearCarriage || shape.foldingHandle || shape.frenchCleat || shape.energyChain || shape.toolInsert || shape.qrCode);
 }
 
 /**
@@ -27,10 +27,19 @@ export function hasGroupsInside(group: WorkplaneShape): boolean {
   return Boolean(opened.groupedShapes?.some(opensFurther));
 }
 
+/**
+ * A group without the part that only waits in it: a linear rail or carriage switched to Hole keeps its solid with worked
+ * edges hidden among its parts (`editorLinearRail.ts`), and whoever takes the group apart gets none of that.
+ */
+export function withoutWaitingPart(group: WorkplaneShape): WorkplaneShape {
+  if (!(group.linearRail || group.linearCarriage) || !group.groupedShapes?.some((part) => part.hidden)) return group;
+  return { ...group, groupedShapes: group.groupedShapes.filter((part) => !part.hidden) };
+}
+
 /** The parts of one group where they stand; a group with a fillet or chamfer takes its edge features back first (#514). */
 export function ungroupedParts(group: WorkplaneShape): WorkplaneShape[] {
   const opened = group.groupedShapes?.length ? group : groupBeforeEdgeTreatments(group);
-  return opened ? restoreGroupedChildren(opened).map(withReadableAngles) : [];
+  return opened ? restoreGroupedChildren(withoutWaitingPart(opened)).map(withReadableAngles) : [];
 }
 
 /** The parts of a group with the groups inside it taken apart as well, down to the last one. */

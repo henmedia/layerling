@@ -14,6 +14,7 @@ export type ShapeLibrarySectionId =
   | "connections"
   | "enclosure"
   | "mechanics"
+  | "machineParts"
   | "systems"
   | "wallSystem"
   | "lettering"
@@ -38,7 +39,9 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket"] },
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "turningKnob", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
-  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "bearing", "stepperMotor"] },
+  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "bearing"] },
+  // Bought parts true to size, to build a printer, a CNC router or a plotter around (PR #3160).
+  { id: "machineParts", shapes: ["stepperMotor", "linearRail"] },
   { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain", "marbleTrack"] },
   // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots, the slot back with its peg for walls
   // on a 25 mm grid, openGrid's board, snap and connector, and the T-Clip with its seat: one kind (`skadis`), one section.
@@ -65,6 +68,7 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
   connections: "library.section.connections",
   enclosure: "library.section.enclosure",
   mechanics: "library.section.mechanics",
+  machineParts: "library.section.machineParts",
   systems: "library.section.systems",
   wallSystem: "library.section.wallSystem",
   lettering: "library.section.lettering",
@@ -176,6 +180,8 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
   stepperMotor: "shape.stepperMotor",
+  linearRail: "shape.linearRail",
+  linearCarriage: "shape.linearCarriage",
   foldingHandle: "shape.foldingHandle",
   frenchCleat: "shape.frenchCleat",
   energyChain: "shape.energyChain",

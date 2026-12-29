@@ -1,4 +1,5 @@
 
+import { linearCarriageOf, linearRailOf } from "@/lib/editorLinearRail";
 import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
@@ -34,6 +35,7 @@ import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
+import { withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import type { ShapeKind, SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 export function debugShapeSummary(shape: WorkplaneShape): Record<string, unknown> {
@@ -275,6 +277,14 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
 
+/** A body as it is among the others: a carriage whose rail is not there (in a group, opened as one) is on none. */
+export function mcpSceneSummary(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): LayerlingMcpShapeSummary {
+  const of = shape.linearCarriage?.rail?.of;
+  if (!of || scene.some((other) => other.id === of)) return mcpShapeSummary(shape);
+  const { rail: _rail, ...linearCarriage } = shape.linearCarriage!;
+  return mcpShapeSummary({ ...shape, linearCarriage });
+}
+
 function shapeSummary(shape: WorkplaneShape, left: { parts: number }): LayerlingMcpShapeSummary {
   return {
     id: shape.id,
@@ -359,6 +369,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.sbcBoard ? { sbcBoard: shape.sbcBoard } : {}),
     ...(shape.fan ? { fan: shape.fan } : {}),
     ...(shape.stepperMotor ? { stepperMotor: shape.stepperMotor } : {}),
+    ...(linearRailOf(shape) ? { linearRail: shape.linearRail } : {}),
+    ...(linearCarriageOf(shape) ? { linearCarriage: shape.linearCarriage } : {}),
     ...(shape.energyChain ? { energyChain: shape.energyChain } : {}),
     ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
@@ -369,7 +381,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),
     // Paint (paint.ts): how many strokes the body carries and the colours they show.
     ...(shape.paint?.length ? { paint: { strokes: shape.paint.length, colors: paintColors(shape) } } : {}),
-    ...(shape.groupedShapes ? mcpGroupParts(shape.groupedShapes, left) : {}),
+    ...(shape.groupedShapes ? mcpGroupParts(withoutWaitingPart(shape).groupedShapes!, left) : {}),
   };
 }
 
