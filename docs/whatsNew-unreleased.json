@@ -36,6 +36,21 @@
   },
   {
     "title": {
+      "en": "Cut out and Punch without a loose core",
+      "de": "Ausschneiden und Stanzen ohne losen Kern",
+      "da": "Skær ud og udstans uden løs kerne"
+    },
+    "body": {
+      "en": "Cut a tube out of a body, and a loose core stays behind in the middle. The new switch \"Remove loose pieces\" takes it away in the same step. It is in the Cut out window, and in the Punch window with \"Straight through\". It also removes the insides of letters such as B, O and A.\n\nWith the switch off, a message tells you when loose pieces were left.",
+      "de": "Schneidest du ein Rohr aus einem Körper aus, bleibt in der Mitte ein loser Kern stehen. Der neue Schalter „Lose Teile entfernen“ nimmt ihn im selben Schritt mit weg. Du findest ihn im Fenster von Ausschneiden und bei „Ganz durch“ auch im Fenster von Stanzen. Auch das Innere von Buchstaben wie B, O und A verschwindet damit.\n\nIst der Schalter aus, sagt dir eine Meldung, wenn lose Teile übrig geblieben sind.",
+      "da": "Skærer du et rør ud af et legeme, bliver der en løs kerne tilbage i midten. Den nye kontakt \"Fjern løse stykker\" tager den med i samme trin. Den findes i vinduet til Skær ud og, med \"Lige igennem\", i vinduet til Udstans. Den fjerner også det indre af bogstaver som B, O og A.\n\nEr kontakten slået fra, fortæller en meddelelse dig, når der er løse stykker tilbage."
+    },
+    "guide": {
+      "section": "cutOut"
+    }
+  },
+  {
+    "title": {
       "en": "Help cards for many more tools, all shapes and the settings",
       "de": "Hilfekarten für viele weitere Werkzeuge, alle Formen und die Einstellungen",
       "da": "Hjælpekort til mange flere værktøjer, alle former og indstillingerne"
