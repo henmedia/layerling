@@ -353,7 +353,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     // onto a side that 3DxWare's camera was not square to already (a pan in a square view stays square).
     const face = squareFace(rotation);
     const pressed = !inMotion && !trailing;
-    const snapped = face !== null && face !== squareFace(refRotation) && (!continuing || (!inMotion && angleOf(sent) > 10));
+    const snapped = face !== null && face !== squareFace(refRotation) && (!continuing || angleOf(sent) > 10);
     if (face && host.squareView && (pressed || snapped)) {
       host.squareView(face);
       return;
