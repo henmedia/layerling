@@ -101,8 +101,8 @@ describe("Gridfinity labels (11)", () => {
     // Discussion #2509: a wall's pocket needs no Swappable labels, and "none" stands for not set, as the pulley's bearing does.
     expect(editor).toContain('selectedShape?.kind === "gridfinity" && (selectedShape.gridfinityLabelSwap === true || gridfinityLabelOutsideSet(selectedShape)) && !historyViewState');
     expect(editor).toContain('if (params[key] === "none") patch[key] = undefined;');
-    // Its message says where the labels go: into shelves, into walls, or both.
-    expect(editor).toContain('t(walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed", { count: labels.length })');
+    // Its message says where the labels go: into shelves, into walls, or both, and in front of a bin or a tray.
+    expect(editor).toContain('t(`${walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed"}${bin.gridfinityType === "tray" ? "Tray" : ""}`, { count: labels.length })');
   });
 
   it("the part a group comes down to keeps the group's links", () => {

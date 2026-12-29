@@ -1,6 +1,18 @@
 [
   {
     "title": {
+      "en": "Gridfinity: wall labels in your size, and on trays",
+      "de": "Gridfinity: Wandetiketten in deiner Größe, auch an Schalen",
+      "da": "Gridfinity: vægetiketter i din størrelse, også på skåle"
+    },
+    "body": {
+      "en": "Each wall label now has its own Label length and Label width, in a pocket and on a wedge alike, so a long name fits on one label. A wider label on a wedge makes the wedge stand further out.\n\nTrays take wall labels too: a pocket in the wall or a wedge outside it, also with the stacking rim. Where a label is too wide for its bin or tray, a note says how high the bin or tray has to be or how narrow the label must be.",
+      "de": "Jedes Wandetikett hat jetzt eine eigene „Länge des Etiketts“ und „Breite des Etiketts“, in einer Tasche wie auf einem Keil, sodass ein langer Name auf ein Etikett passt. Ein breiteres Etikett auf einem Keil lässt den Keil weiter herausstehen.\n\nAuch Schalen bekommen Wandetiketten: eine Tasche in der Wand oder einen Keil außen an ihr, auch mit Stapelrand. Ist ein Etikett zu breit für seinen Behälter oder seine Schale, sagt ein Hinweis, welche Höhe nötig ist oder wie schmal das Etikett sein muss.",
+      "da": "Hver vægetiket har nu sin egen længde og bredde, i en lomme og på en kile, så et langt navn kan stå på én etiket. En bredere etiket på en kile får kilen til at stikke længere ud.\n\nOgså skåle kan få vægetiketter: en lomme i væggen eller en kile uden på den, også med stabelkrave. Er en etiket for bred til sin bakke eller skål, siger en note, hvor høj den skal være, eller hvor smal etiketten skal være."
+    }
+  },
+  {
+    "title": {
       "en": "New shape: gemstones in six cuts",
       "de": "Neue Form: Edelsteine in sechs Schliffen",
       "da": "Ny form: ædelsten i seks slibninger"
