@@ -15,6 +15,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -567,6 +568,7 @@ export function printCheckSmallContact(footprintMm2: number, heightMm: number) {
  */
 export async function checkPrint(source: readonly WorkplaneShape[], given: Partial<PrintCheckOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<PrintCheckResult> {
   const options = normalizePrintCheckOptions(given);
+  await ensureVasePatternMapsForShapes(source);
   const shapes = await clearanceCheckShapes(source);
   const result: PrintCheckResult = {
     nozzleMm: options.nozzle,

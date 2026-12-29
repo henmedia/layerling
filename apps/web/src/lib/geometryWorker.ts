@@ -40,6 +40,7 @@ import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { looseBricks, type LooseBricks } from "@/lib/surfaceTextureLooseBricks";
 import { ruinedBricks, type RuinBrick, type RuinResult, type RuinSettings } from "@/lib/brickRuin";
+import { ensureVasePatternMapsForValue } from "@/lib/vasePatternMaps";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -338,7 +339,11 @@ function startWorker(): Promise<Worker | null> {
  */
 async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: () => Promise<T>, timedOut: () => T, signal?: AbortSignal, quiet = false, progress?: (fraction: number) => void, finishCalledOff = false, stopAtWork = false): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
-  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(fallback, signal);
+  const safeFallback = async () => {
+    await ensureVasePatternMapsForValue(args);
+    return fallback();
+  };
+  if (disabled || typeof Worker === "undefined" || typeof window === "undefined") return runFallback(safeFallback, signal);
   const waiter = { signal };
   startingTasks.add(waiter);
   let ready: Worker | null;
@@ -348,14 +353,14 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
     // If another task dropped the worker while we awaited startWorker(), `ready` is already terminated:
     // posting to it would hang until GEOMETRY_WORKER_TIMEOUT_MS and later drop the replacement worker.
     while (ready && ready !== worker) {
-      if (disabled) return runFallback(fallback, signal);
+      if (disabled) return runFallback(safeFallback, signal);
       ready = await startWorker();
       if (signal?.aborted) return new Promise<T>(() => {});
     }
   } finally {
     startingTasks.delete(waiter);
   }
-  if (!ready) return runFallback(fallback, signal);
+  if (!ready) return runFallback(safeFallback, signal);
   const requestId = ++requestCounter;
   const packed = packValue(args);
   const requestOf = ({ value, buffers }: typeof packed): GeometryWorkerRequest => ({
@@ -413,7 +418,7 @@ async function runGeometryTask<T>(task: GeometryTask, args: unknown, fallback: (
         }
       });
     };
-    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback, timer: startTimer(), sharedLists: packed.lists, quiet, task, handOverAgain, ...(progress ? { progress } : {}), ...(signal ? { signal, stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
+    pending.set(requestId, { resolve: resolve as (value: unknown) => void, reject, fallback: safeFallback, timer: startTimer(), sharedLists: packed.lists, quiet, task, handOverAgain, ...(progress ? { progress } : {}), ...(signal ? { signal, stopListening: () => signal.removeEventListener("abort", onAbort) } : {}) });
     notifyBusy();
     signal?.addEventListener("abort", onAbort, { once: true });
     try {

@@ -14,6 +14,7 @@ export { readingPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUM
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { loadRepairing } from "@/lib/programFileRepair";
+import { ensureVasePatternMaps, historyNeedsVasePatternMaps, shapesNeedVasePatternMaps } from "@/lib/vasePatternMaps";
 import { AsyncInflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded, MAX_DEFLATE_RATIO } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
@@ -4764,7 +4765,11 @@ export async function importLylProject(input: ArrayBuffer | Uint8Array, options:
     }
     const document = objectRecord(raw, "Legacy .lyl project");
     if (!knownSchema(document.schema)) throw new Error("This file is not a layerling project");
-    if (document.formatVersion === 0) return migrateV0(document);
+    if (document.formatVersion === 0) {
+      const migrated = migrateV0(document);
+      if (shapesNeedVasePatternMaps(migrated.shapes) || historyNeedsVasePatternMaps(migrated.history)) await ensureVasePatternMaps();
+      return migrated;
+    }
     if (typeof document.formatVersion === "number" && document.formatVersion > LYL_FORMAT_VERSION) {
       throw new Error(`This project uses project format ${document.formatVersion}, which requires a newer layerling version`);
     }
@@ -4781,6 +4786,9 @@ export async function importLylProject(input: ArrayBuffer | Uint8Array, options:
     restored = await restoreV1(validated.document, validated.assetById, files, options);
   } catch (error) {
     throw newerDesignError(savedWith, error);
+  }
+  if (shapesNeedVasePatternMaps(restored.shapes) || historyNeedsVasePatternMaps(restored.history)) {
+    await ensureVasePatternMaps();
   }
   // Opened, but saved by a newer layerling: what it added may look different here.
   return isNewerLayerlingVersion(savedWith, LYL_CREATED_WITH_VERSION) ? { ...restored, savedWithNewerVersion: savedWith } : restored;

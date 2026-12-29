@@ -38,6 +38,7 @@ import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
 import { ruinedBricks, type RuinBrick, type RuinSettings } from "@/lib/brickRuin";
+import { ensureVasePatternMapsForValue } from "@/lib/vasePatternMaps";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -83,6 +84,7 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     await setLanguage(request.language, false);
     const received = new Map<unknown[], number>();
     const args = unpackValue(request.payload, request.buffers, [], received);
+    await ensureVasePatternMapsForValue(args);
     // A body's display mesh is built in full (Skadis holes, Gridfinity dividers, frames' round ends) only once
     // Manifold has loaded, and a fresh worker - after a timeout or a called-off request - has not loaded it yet:
     // without this an export, estimate, face read or overhang figure could take the stand-in mesh, and a STEP

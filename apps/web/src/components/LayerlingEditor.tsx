@@ -478,6 +478,7 @@ import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
 import { dropVases, finishVases, forgetVases, useVaseSteps, vaseBeingDragged } from "@/lib/vaseDraft";
 import { useVasesSettledFirst } from "@/lib/vaseSettling";
 import { releaseIdleVaseWorker, sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
+import { ensureVasePatternMaps, onVasePatternLoadError, shapesNeedVasePatternMaps, vaseNeedsPatternMaps } from "@/lib/vasePatternMaps";
 import { clearRegisteredSessionCaches } from "@/lib/sessionCacheRelease";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
 import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
@@ -6320,6 +6321,9 @@ export function LayerlingEditor({
     return preview;
   }, [cableSearch?.result, cableTool]);
   const vaseSteps = useVaseSteps();
+  useEffect(() => onVasePatternLoadError((error) => {
+    setNotice(localizedThrownError(error), true);
+  }), []);
   const viewportShapes = useMemo(() => {
     let shown = baseViewportShapes;
     // A vase whose value is held is shown at a coarse step; the scene has it once its own body is there (vaseDraft.ts).
@@ -11023,6 +11027,23 @@ export function LayerlingEditor({
     if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) {
       setNotice(t("status.pasteCancelled"));
       return;
+    }
+    if (shapesNeedVasePatternMaps(sourceClipboard)) {
+      try {
+        await ensureVasePatternMaps();
+      } catch (error) {
+        setNotice(localizedThrownError(error), true);
+        return;
+      }
+      if (geometryAbortRef.current?.signal.aborted || sketchOnScreenRef.current) return;
+      if (historyViewStateRef.current) {
+        setNotice(t("status.historyViewBlocksEdits"), true);
+        return;
+      }
+      if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) {
+        setNotice(t("status.pasteCancelled"));
+        return;
+      }
     }
     if (newest && newest.copiedAt !== clipboardCopiedAtRef.current) {
       clipboardCopiedAtRef.current = newest.copiedAt;
@@ -25562,7 +25583,9 @@ export function LayerlingEditor({
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
             if (params.vase !== undefined && !requested) throw new Error("vase must be an object of vase settings, or its JSON text");
-            shape = { ...shape, ...vaseShapePatch(shape, normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase))) };
+            const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase));
+            if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
+            shape = { ...shape, ...vaseShapePatch(shape, vase) };
           }
           // A picture frame (Discussion #2448) at its own size for its settings, unless a size is asked for.
           if (shape.kind === "pictureFrame") {
@@ -26192,8 +26215,10 @@ export function LayerlingEditor({
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
+          const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
+          if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
           const withSettings = { ...target, ...patch };
-          Object.assign(patch, vaseShapePatch({ width: shapeWidth(withSettings), depth: shapeDepth(withSettings), height: withSettings.height }, normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase))));
+          Object.assign(patch, vaseShapePatch({ width: shapeWidth(withSettings), depth: shapeDepth(withSettings), height: withSettings.height }, vase));
         }
         if (target.kind === "gridfinity") Object.assign(patch, mcpGridfinityPatch(params));
         if (target.kind === "gridfinity" && params.gridfinityLabelFont !== undefined) patch.gridfinityLabelFont = mcpGridfinityLabelFont(params.gridfinityLabelFont);

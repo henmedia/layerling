@@ -9,6 +9,7 @@ import { exportMeshesToStl, exportTriangleSoupsToStl } from "@/lib/stlExport";
 import { exportMeshesTo3mfAsync } from "@/lib/threemfExport";
 import type { FilamentNumbers } from "@/lib/filamentNumbers";
 import { isNonSolidShape, mirroredAxisCount } from "@/lib/workplaneShapes";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type MeshExportFormat = "stl" | "3mf" | "obj";
@@ -38,6 +39,7 @@ export type MeshExportFile = {
  * (meshExportFileOffThread in lib/geometryWorker.ts): on the page it held the editor for seconds on a large design.
  */
 export async function meshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
+  await ensureVasePatternMapsForShapes(shapes);
   return (await importedMeshesExportFile(shapes, format, title, thumbnail, options)) ?? joinedMeshExportFile(shapes, format, title, thumbnail, options);
 }
 

@@ -18,6 +18,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/e2e/**/*.e2e.ts"],
+    setupFiles: ["tests/vaseMapsLoaded.setup.ts"],
     testTimeout: 120000,
     hookTimeout: 120000,
     maxWorkers: shareTheMachine(),

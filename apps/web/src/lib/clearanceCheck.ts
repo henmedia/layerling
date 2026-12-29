@@ -13,6 +13,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -718,6 +719,7 @@ export function cavitiesOf(bodies: readonly ManifoldSolid[], cavities: readonly 
  */
 export async function checkClearance(source: readonly WorkplaneShape[], given: Partial<ClearanceOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<ClearanceResult> {
   const options = normalizeClearanceOptions(given);
+  await ensureVasePatternMapsForShapes(source);
   const shapes = await clearanceCheckShapes(source);
   const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], tooFew: true };
   if (!shapes.length) return empty;

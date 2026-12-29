@@ -30,8 +30,36 @@
  */
 import { inflateSync } from 'fflate'
 import { ownPicturePlaceholder, ownPictureTile } from './vase-own-picture.mjs'
-import { LEAF_MAPS, PATTERN_MAPS } from './vase-pattern-maps.mjs'
 import { COMPUTED_PATTERNS, computedDetail, computedHeight, isComputedPattern } from './vase-computed-patterns.mjs'
+
+// Loaded on demand from `./vase-pattern-maps.mjs` so designs without a picture pattern never download it up front.
+let patternMaps = null
+let leafMaps = null
+let mapsLoading = null
+
+export function patternMapsLoaded() {
+  return patternMaps !== null && leafMaps !== null
+}
+
+export function loadPatternMaps(loader = () => import('./vase-pattern-maps.mjs')) {
+  if (patternMaps && leafMaps) return Promise.resolve()
+  mapsLoading ??= loader()
+    .then((mod) => {
+      patternMaps = mod.PATTERN_MAPS
+      leafMaps = mod.LEAF_MAPS
+    })
+    .catch((error) => {
+      mapsLoading = null
+      throw error
+    })
+  return mapsLoading
+}
+
+export function resetPatternMaps() {
+  patternMaps = null
+  leafMaps = null
+  mapsLoading = null
+}
 
 /** The pattern families with their German names (the editor shows its own, translated). */
 export const PATTERNS = {
@@ -83,6 +111,18 @@ const LEAF_WIDTH_MM = 66
 const DRAWN_LEAF = { tulpe: { aspect: 1.9, width: 1.0 }, eigen: { aspect: 1.7, width: 1.0 } }
 /** Leaves from pictures: width per cell (their length per width is the picture's own). */
 const PICTURE_LEAF_WIDTH = { ginkgo: 1.15, lotus: 1.05, efeu: 1.1, ahorn: 1.1, monstera: 1.1, farn: 1.0, eiche: 1.05, linde: 1.05, weide: 1.0 }
+/** Length per width of each picture leaf, matching `(base - tip) / (2 * half)` in `vase-pattern-maps.mjs`. */
+const PICTURE_LEAF_ASPECT = {
+  ginkgo: (0.9531 - 0.0477) / (2 * 0.4635),
+  weide: (0.9632 - 0.0368) / (2 * 0.1818),
+  monstera: (0.9636 - 0.0364) / (2 * 0.4201),
+  efeu: (0.9582 - 0.0433) / (2 * 0.4634),
+  ahorn: (0.963 - 0.037) / (2 * 0.4487),
+  farn: (0.9633 - 0.0367) / (2 * 0.3804),
+  lotus: (0.9598 - 0.0418) / (2 * 0.4636),
+  eiche: (0.9631 - 0.0369) / (2 * 0.2993),
+  linde: (0.9634 - 0.0366) / (2 * 0.2883),
+}
 /** How far a leaf over another stands above it (share of the relief depth). */
 const OVERLAP_STEP = 0.2
 /** The lowest a leaf's edge stands above the background. */
@@ -117,7 +157,7 @@ export function isReliefPattern(effect) {
 
 /** Whether a family comes from a picture (and so ignores roundness, joints and band width): a built-in one, or one's own. */
 export function isPicturePattern(effect) {
-  return effect === 'bild' || Object.prototype.hasOwnProperty.call(PATTERN_MAPS, effect)
+  return effect === 'bild' || Object.prototype.hasOwnProperty.call(MOTIFS_PER_TILE, effect)
 }
 
 /**
@@ -125,12 +165,15 @@ export function isPicturePattern(effect) {
  * (null while it has none, and the wall stays smooth).
  */
 function pictureOf(p) {
-  return p.effect === 'bild' ? ownPictureTile(p.patternImage) : PATTERN_MAPS[p.effect] ?? null
+  if (p.effect === 'bild') return ownPictureTile(p.patternImage)
+  if (!Object.prototype.hasOwnProperty.call(MOTIFS_PER_TILE, p.effect)) return null
+  if (!patternMaps) throw new Error('Vase pattern maps are not loaded yet')
+  return patternMaps[p.effect] ?? null
 }
 
 /** Whether a leaf comes from a picture. */
 export function isPictureLeaf(shape) {
-  return Object.prototype.hasOwnProperty.call(LEAF_MAPS, shape)
+  return Object.prototype.hasOwnProperty.call(PICTURE_LEAF_WIDTH, shape)
 }
 
 /** A map's numbers, unpacked once: deflated rows of differences from the left neighbour. */
@@ -339,7 +382,9 @@ function veins(t, xn) {
  */
 export function leafHeight(shape, t, xn, curve, withVeins, points, halfWidthInLengths = 0.3) {
   if (t < -0.02 || t > 1.02) return -1
-  const picture = LEAF_MAPS[shape]
+  const isPic = Object.prototype.hasOwnProperty.call(PICTURE_LEAF_WIDTH, shape)
+  if (isPic && !leafMaps) throw new Error('Vase pattern maps are not loaded yet')
+  const picture = isPic ? leafMaps[shape] : null
   let dome
   let vein = 0
   if (picture) {
@@ -427,8 +472,10 @@ export function patternDetail(p) {
 
 /** The width of a leaf in cells and its length per width. */
 function leafForm(shape, leafAspect) {
-  const picture = LEAF_MAPS[shape]
-  if (picture) return { width: PICTURE_LEAF_WIDTH[shape] ?? 1, aspect: pictureLeafAspect(picture) * leafAspect }
+  if (Object.prototype.hasOwnProperty.call(PICTURE_LEAF_WIDTH, shape)) {
+    const picture = leafMaps?.[shape]
+    return { width: PICTURE_LEAF_WIDTH[shape] ?? 1, aspect: (picture ? pictureLeafAspect(picture) : PICTURE_LEAF_ASPECT[shape]) * leafAspect }
+  }
   const drawn = DRAWN_LEAF[shape] ?? DRAWN_LEAF.tulpe
   return { width: drawn.width, aspect: drawn.aspect * leafAspect }
 }

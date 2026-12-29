@@ -10,6 +10,7 @@ import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { hasThickness } from "@/lib/manifoldSkin";
 import { OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
@@ -1148,6 +1149,7 @@ export function checkLayersOfSolid(
 /** The bodies among `source` (visible, no holes or rulers), checked layer by layer; the design does not change. */
 export async function checkLayers(source: readonly WorkplaneShape[], given: Partial<LayerCheckOptions> = {}, hooks: LayerCheckHooks = {}): Promise<LayerCheckResult> {
   const options = normalizeLayerCheckOptions(given);
+  await ensureVasePatternMapsForShapes(source);
   const shapes = await clearanceCheckShapes(source);
   const empty: LayerCheckResult = {
     layerHeight: options.layerHeight, coarsened: false, layers: [], outlines: [], findings: [], box: null, minimumWallMm: layerCheckMinimumWall(options), unchecked: [], millis: 0, triangles: 0,

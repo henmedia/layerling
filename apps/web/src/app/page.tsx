@@ -124,6 +124,7 @@ import {
   type PlacementWorkplane,
 } from "@/lib/placementWorkplaneFrame";
 import { loadRepairing } from "@/lib/programFileRepair";
+import { ensureVasePatternMaps, historyNeedsVasePatternMaps, shapesNeedVasePatternMaps, vasePatternMapsReady as areVasePatternMapsReady } from "@/lib/vasePatternMaps";
 import { dedupeProjectAssets, dedupeProjectAssetsKeepingBytes } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
@@ -6972,6 +6973,40 @@ export default function Home() {
     return latest?.thumbnailUrl ?? null;
   }, [projects]);
 
+  // Designs with a picture-patterned vase wait for the on-demand pattern maps chunk before the editor mounts.
+  const activeProjectShapeEntryForMaps = activeProjectId ? projectShapesById[activeProjectId] : null;
+  const [vaseMapsLoaded, setVaseMapsLoaded] = useState(() => areVasePatternMapsReady());
+  const activeDesignNeedsVaseMaps = useMemo(
+    () => Boolean(activeProjectShapeEntryForMaps && (
+      shapesNeedVasePatternMaps(activeProjectShapeEntryForMaps.shapes)
+      || historyNeedsVasePatternMaps(activeProjectShapeEntryForMaps.history)
+    )),
+    [activeProjectShapeEntryForMaps],
+  );
+  useEffect(() => {
+    if (!activeDesignNeedsVaseMaps || vaseMapsLoaded) return;
+    if (areVasePatternMapsReady()) {
+      setVaseMapsLoaded(true);
+      return;
+    }
+    let cancelled = false;
+    void ensureVasePatternMaps().then(
+      () => {
+        if (!cancelled) setVaseMapsLoaded(true);
+      },
+      (error) => {
+        if (cancelled) return;
+        setDashboardNotice(localizedThrownError(error), true);
+        setActiveProjectId(null);
+        setView("dashboard");
+        showStartAddress();
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDesignNeedsVaseMaps, vaseMapsLoaded]);
+
   if (!mounted) {
     return <StaticIntro />;
   }
@@ -6981,7 +7016,8 @@ export default function Home() {
   const activeProjectShapeEntry = activeProjectId ? projectShapesById[activeProjectId] : null;
   // Without a design only where one is on its way (a bare /?editor=1): behind the start page, once the open design was
   // deleted or replaced, an empty editor kept a canvas and a place in the AI bridge, and stored nothing.
-  const canRenderEditor = activeProjectId ? Boolean(activeProject && activeProjectShapeEntry) : view === "editor";
+  const canRenderEditor = (activeProjectId ? Boolean(activeProject && activeProjectShapeEntry) : view === "editor")
+    && (!activeDesignNeedsVaseMaps || vaseMapsLoaded);
 
   return (
     <>

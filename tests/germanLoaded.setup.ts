@@ -1,5 +1,5 @@
 import { ensureLanguageLoaded } from "@/lib/i18n";
+import { ensureVasePatternMaps } from "@/lib/vasePatternMaps";
 
-// German is fetched like the other languages since Antigravity round 31; the tests switch to it and read its sentences
-// at once, as before, so its file is there before each test file starts.
-await ensureLanguageLoaded("de");
+// German and the vase's pattern maps are fetched on demand; tests read them synchronously, so both are loaded before each test file starts.
+await Promise.all([ensureLanguageLoaded("de"), ensureVasePatternMaps()]);

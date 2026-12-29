@@ -7,6 +7,9 @@ export const DEFAULT_LEAF_POINTS: ReadonlyArray<readonly [number, number]>;
 export function isReliefPattern(effect: string): boolean;
 export function isPicturePattern(effect: string): boolean;
 export function isPictureLeaf(shape: string): boolean;
+export function patternMapsLoaded(): boolean;
+export function loadPatternMaps(loader?: () => Promise<typeof import("./vase-pattern-maps.mjs")>): Promise<void>;
+export function resetPatternMaps(): void;
 export function normalizeLeafPoints(list: unknown): number[][] | null;
 /** Heights 0..1 of a family on an unrolled cylinder, `columns` x `rows`, row 0 at the bottom. */
 export function patternPreview(p: Record<string, unknown>, columns?: number, rows?: number, cellsAcross?: number | null): Float32Array;
