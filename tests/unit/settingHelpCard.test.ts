@@ -6,18 +6,25 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { settingScenes } from "../../scripts/guide-tool-scenes.mjs";
 import { PenHoverTips } from "@/components/PenHoverTips";
+import { getShapeProperties } from "@/components/workplane/ShapeInspector";
+import { setLanguage } from "@/lib/i18n";
 import { MESSAGES_DE } from "@/lib/messages.de";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import {
   DEFAULT_PROPERTY_HINT_KEYS,
   PROPERTY_PICTURE,
   SETTING_PICTURE_IDS,
+  defaultPropertyHintKey,
   inlineHelpCardFor,
   settingCardOf,
   settingHintProps,
   settingPictureName,
   settingPictureUrl,
 } from "@/lib/settingHelpCard";
+import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
+import { loadTextFonts } from "@/lib/textFonts";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -25,15 +32,18 @@ const root = process.cwd();
 
 /**
  * Self-evident settings that stay WITHOUT a help card: their label alone says all there is to say.
- * Checked below so none of them accidentally gains a fallback hint.
+ * Checked below so none of them accidentally gains a fallback hint, and every other setting across
+ * every library entry and variant must have a hint.
  */
-const SELF_EVIDENT_PROPERTIES = new Set([
+export const SELF_EVIDENT_PROPERTIES = new Set([
+  // Basic dimensions & transform
   "width",
   "length",
   "height",
   "diameter",
   "outerDiameter",
   "innerDiameter",
+  "thickness",
   "positionX",
   "positionY",
   "positionZ",
@@ -43,24 +53,207 @@ const SELF_EVIDENT_PROPERTIES = new Set([
   "pivotX",
   "pivotY",
   "pivotZ",
-  "text",
-  "nameTagText",
-  "archPartText",
-  "tagBackFont",
   "bottomWidth",
   "bottomLength",
   "topWidth",
   "topLength",
   "baseRadius",
+  // Text & labels
+  "text",
+  "font",
+  "nameTagText",
+  "archPartText",
+  "tagBackFont",
+  "vase.patternText",
+  // Threads, fasteners, holes
   "headHeight",
   "headDiameter",
   "collarHeight",
   "collarDiameter",
   "threadLength",
+  "driveDepth",
+  "wingWidth",
+  "keyholeDepth",
+  "keyholeHead",
+  "keyholeLength",
+  "screwBossHole",
+  "screwBossHoleDepth",
+  "screwHoleHead",
+  "screwHoleHeadDepth",
+  "screwHoleShaft",
+  // Basic shape dimensions
+  "arrowHead",
+  "arrowHeadWidth",
+  "arrowShaft",
+  "bentTubeInner",
+  "bentTubeProfileWidth",
+  "bentTubeSize",
+  "bentTubeWall",
+  "bentTubeSegmentLength",
+  "boxFrameX",
+  "boxFrameY",
+  "boxFrameZ",
+  "braillePlateThickness",
+  "corrugatedThickness",
+  "crescentThickness",
+  "eggHeight",
+  "eggWidth",
+  "starOuterSize",
+  "vesaCorner",
+  "latchWidth",
+  "ribLength",
+  "marbleTrackLength",
+  // Loft dimensions
+  "loftBottomDepth",
+  "loftBottomWidth",
+  "loftSectionDepth",
+  "loftSectionWidth",
+  "loftTopDepth",
+  "loftTopWidth",
+  // Hinge & pipe clamp dimensions
+  "hingeCornerRadius",
+  "hingeLeafThickness",
+  "hingePinDiameter",
+  "hingeScrewDiameter",
   "pipeClampDiameter",
+  "pipeClampScrewSize",
+  "pipeClampSlotDepth",
+  "pipeClampSlotPitch",
+  "pipeClampSlotWidth",
+  "pipeClampSpacerThickness",
+  "pipeClampWall",
+  // Bricks & architecture dimensions
+  "brickArm",
+  "brickLength",
+  "brickWidth",
+  "archPartArch",
+  "archPartPanes",
+  "archPartScaleOwn",
+  "archPartWall",
+  "archPartWidth",
+  "houseRoofWidth",
   "windowFrameBorder",
   "windowFrameColumns",
   "windowFrameRows",
+  // Gridfinity dimensions & text inputs
+  "gridfinityUnitsX",
+  "gridfinityUnitsY",
+  "gridfinityUnitsZ",
+  "gridfinityCompartmentColumn",
+  "gridfinityCompartmentLabelAlign",
+  "gridfinityCompartmentLabelWidth",
+  "gridfinityCompartmentRow",
+  "gridfinityDividerThickness",
+  "gridfinityLabelBackText",
+  "gridfinityLabelBackTextOutside",
+  "gridfinityLabelBackWidth",
+  "gridfinityLabelFrontText",
+  "gridfinityLabelFrontTextOutside",
+  "gridfinityLabelFrontWidth",
+  "gridfinityLabelLeftText",
+  "gridfinityLabelLeftTextOutside",
+  "gridfinityLabelLeftWidth",
+  "gridfinityLabelRightText",
+  "gridfinityLabelRightTextOutside",
+  "gridfinityLabelRightWidth",
+  "gridfinityOpeningDepthBack",
+  "gridfinityOpeningDepthFront",
+  "gridfinityOpeningDepthLeft",
+  "gridfinityOpeningDepthRight",
+  "gridfinityOpeningWidthBack",
+  "gridfinityOpeningWidthFront",
+  "gridfinityOpeningWidthLeft",
+  "gridfinityOpeningWidthRight",
+  // Skadis & shelf connector dimensions
+  "skadisArm",
+  "skadisArmThickness",
+  "skadisDividersX",
+  "skadisDividerThickness",
+  "skadisFloor",
+  "skadisLabelHeight",
+  "skadisLabelPartHeight",
+  "skadisLabelWidth",
+  "skadisPlate",
+  "skadisRailDepth",
+  "skadisWall",
+  "shelfConnectorArmLength",
+  "shelfConnectorBase",
+  "shelfConnectorBoardBack",
+  "shelfConnectorBoardBottom",
+  "shelfConnectorBoardFront",
+  "shelfConnectorBoardLeft",
+  "shelfConnectorBoardRight",
+  "shelfConnectorBoardSide",
+  "shelfConnectorBoardThickness",
+  "shelfConnectorWall",
+  // Ladder, grating platform, entry stairs dimensions
+  "ladderBracketBottom",
+  "ladderBrackets",
+  "ladderBracketThickness",
+  "ladderBracketTop",
+  "ladderCageBars",
+  "ladderCageDepth",
+  "ladderCageEnd",
+  "ladderCageStart",
+  "ladderCageWidth",
+  "ladderHoopSpacing",
+  "ladderHoopThickness",
+  "ladderRail",
+  "ladderRung",
+  "ladderRungSpacing",
+  "ladderWidth",
+  "platformBar",
+  "platformCrossBar",
+  "platformCrossSpacing",
+  "platformFrame",
+  "platformGap",
+  "platformLength",
+  "platformOpeningOffset",
+  "platformOpeningWidth",
+  "platformPostSpacing",
+  "platformRailBack",
+  "platformRailFront",
+  "platformRailHeight",
+  "platformRailLeft",
+  "platformRailRight",
+  "platformRailThickness",
+  "platformReliefDepth",
+  "platformThickness",
+  "platformToeHeight",
+  "platformWidth",
+  "stairsPlank",
+  "stairsRailHeight",
+  "stairsRailThickness",
+  "stairsRise",
+  "stairsStringer",
+  "stairsWidth",
+  // Picture frame, patties, turning knob dimensions
+  "pictureFrame.artHeight",
+  "pictureFrame.artThickness",
+  "pictureFrame.artWidth",
+  "pictureFrame.backerThickness",
+  "pictureFrame.profileHeight",
+  "pictureFrame.profileWidth",
+  "pattiesCount",
+  "pattiesFanBottom",
+  "pattiesFanSide",
+  "pattiesFanTop",
+  "pattiesFrame",
+  "turningKnobArmTipWidth",
+  "turningKnobArmWidth",
+  "turningKnobCollarDiameter",
+  "turningKnobDiameter",
+  "turningKnobHexAcrossFlats",
+  "turningKnobHexHoleDiameter",
+  "turningKnobHexSize",
+  "turningKnobHubDiameter",
+  "turningKnobInsertDiameter",
+  "turningKnobInsertLength",
+  "turningKnobInsertSize",
+  "turningKnobLength",
+  "turningKnobLobes",
+  "turningKnobPocketDepth",
+  "turningKnobTipRadius",
 ]);
 
 function pointerMove(target: Element, init: { pointerType?: string; buttons?: number } = {}) {
@@ -70,12 +263,90 @@ function pointerMove(target: Element, init: { pointerType?: string; buttons?: nu
   target.dispatchEvent(event);
 }
 
+/** Collect every setting built for a library entry across its base state, every select option, and toggles turned on. */
+function collectAssetProperties(asset: (typeof toolbarShapeAssets)[number], seen: Set<string>) {
+  const base = makeShapeFromAsset(asset);
+  const keyOf = (s: WorkplaneShape) =>
+    [s.kind, ...Object.entries(s).filter(([, v]) => typeof v === "string" || typeof v === "boolean").map(([k, v]) => `${k}=${v}`)].sort().join("|");
+  const baseKey = keyOf(base);
+  if (seen.has(baseKey)) return [];
+  seen.add(baseKey);
+
+  const collected: ReturnType<typeof getShapeProperties> = [];
+  const views: Array<{ loftSection?: "bottom" | "top" } | undefined> =
+    base.kind === "loft" ? [{ loftSection: "bottom" }, { loftSection: "top" }] : [undefined];
+
+  const visit = (shape: WorkplaneShape, expandSelects: boolean, expandToggles: boolean) => {
+    const nextSelects: WorkplaneShape[] = [];
+    const togglePatches: Partial<WorkplaneShape>[] = [];
+    for (const view of views) {
+      let lastPatch: Partial<WorkplaneShape> | null = null;
+      const props = getShapeProperties(shape, (patch) => { lastPatch = patch; }, DEFAULT_WORKPLANE_WORKSPACE, view);
+      collected.push(...props);
+      for (const prop of props) {
+        if (expandSelects && prop.type === "select" && prop.options) {
+          for (const opt of prop.options) {
+            if (opt.value === prop.value) continue;
+            lastPatch = null;
+            try { prop.onChange(opt.value); } catch { /* ignore */ }
+            if (lastPatch) {
+              const candidate = { ...shape, ...lastPatch };
+              const k = keyOf(candidate);
+              if (!seen.has(k)) {
+                seen.add(k);
+                nextSelects.push(candidate);
+              }
+            }
+          }
+        } else if (expandToggles && prop.type === "toggle" && !prop.value) {
+          lastPatch = null;
+          try { prop.onChange(true); } catch { /* ignore */ }
+          if (lastPatch) togglePatches.push(lastPatch);
+        }
+      }
+    }
+    if (togglePatches.length > 0) {
+      const combined = Object.assign({}, shape, ...togglePatches) as WorkplaneShape;
+      const k = keyOf(combined);
+      if (!seen.has(k)) {
+        seen.add(k);
+        nextSelects.push(combined);
+      }
+    }
+    return nextSelects;
+  };
+
+  const depth1 = visit(base, true, true);
+  for (const variant of depth1) {
+    const depth2 = visit(variant, false, true);
+    for (const leaf of depth2) visit(leaf, false, false);
+  }
+  return collected;
+}
+
 describe("setting help cards data and exceptions", () => {
   it("keeps self-evident properties out of the default hint table", () => {
     for (const id of SELF_EVIDENT_PROPERTIES) {
       expect(id in DEFAULT_PROPERTY_HINT_KEYS, `${id} is self-evident and should stay without a card`).toBe(false);
     }
   });
+
+  it("explains every non-self-evident setting across every library entry and its variants", async () => {
+    await loadTextFonts();
+    setLanguage("en");
+    const seen = new Set<string>();
+    const unexplained = new Map<string, string>();
+    for (const asset of [...toolbarShapeAssets, vesaPlate100Asset]) {
+      for (const prop of collectAssetProperties(asset, seen)) {
+        if (prop.hint?.trim() || defaultPropertyHintKey(prop.id) || SELF_EVIDENT_PROPERTIES.has(prop.id)) continue;
+        if (!unexplained.has(prop.id)) unexplained.set(prop.id, `${prop.id} ("${prop.label}" on ${asset.id})`);
+      }
+    }
+    expect(
+      [...unexplained.values()],
+      "Every setting must either have a hint (inline or in DEFAULT_PROPERTY_HINT_KEYS) or be listed in SELF_EVIDENT_PROPERTIES so new settings are not forgotten.",
+    ).toEqual([]);
+  }, 60_000);
 
   it("maps every default hint key to real EN and DE messages", () => {
     for (const [id, key] of Object.entries(DEFAULT_PROPERTY_HINT_KEYS)) {
@@ -128,7 +399,7 @@ describe("resting on a setting or tool option name", () => {
   }
 
   it("shows the exact runtime hint text and picture when resting on a hinted name, and holds native title", async () => {
-    const hint = "Rounds the four upright corners of the shape.";
+    const hint = "Rounds the upright corners of the shape.";
     mountTips(`
       <aside class="shape-inspector">
         <label class="range-property">
@@ -168,8 +439,8 @@ describe("resting on a setting or tool option name", () => {
     expect(settingCardOf(infoBtn)).toBeNull();
   });
 
-  it("does not appear while dragging, typing, or with a select open, and hides on click, key, wheel, scroll", async () => {
-    const hint = "Number of flat faces around the curve.";
+  it("suppresses only while dragging, actively typing/wheeling (2 s), or with a select open, and recovers when focus stays or same option is picked", async () => {
+    const hint = "Number of flat faces around the shape.";
     mountTips(`
       <aside class="shape-inspector">
         <label class="range-property">
@@ -191,28 +462,66 @@ describe("resting on a setting or tool option name", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
     expect(document.querySelector(".tool-help-card")).toBeNull();
 
-    // While typing (input focused): no card.
+    // Merely clicking/focusing a number field without typing does NOT block hovering names.
     act(() => { num.focus(); pointerMove(name); });
-    await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(document.querySelector(".tool-help-card")).not.toBeNull();
+
+    // Actively typing (keydown) suppresses cards for 2 seconds, then cards work again even while focused.
+    act(() => {
+      num.dispatchEvent(new KeyboardEvent("keydown", { key: "5", bubbles: true }));
+      pointerMove(name);
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1200); });
     expect(document.querySelector(".tool-help-card")).toBeNull();
-    act(() => { num.blur(); });
+    // After 2 seconds since the last key, moving onto a name shows the card again without blurring num.
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    act(() => { pointerMove(name); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(document.querySelector(".tool-help-card")).not.toBeNull();
+
+    // Turning the mouse wheel suppresses cards for 2 seconds.
+    act(() => { window.dispatchEvent(new Event("wheel")); pointerMove(name); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1200); });
+    expect(document.querySelector(".tool-help-card")).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
 
     // While select is open: no card.
     act(() => {
       sel.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+      sel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
       pointerMove(name);
     });
     await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
     expect(document.querySelector(".tool-help-card")).toBeNull();
-    act(() => { sel.dispatchEvent(new Event("change", { bubbles: true })); });
 
-    // Normal hover shows card, then disappears on click, key, wheel, scroll.
+    // Picking the same option (click with no change event) clears selectOpen so cards work again.
+    act(() => {
+      sel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      pointerMove(name);
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(document.querySelector(".tool-help-card")).not.toBeNull();
+
+    // Opening select and closing it by clicking the select again also clears selectOpen.
+    act(() => {
+      sel.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+      sel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      sel.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+      sel.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      pointerMove(name);
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+    expect(document.querySelector(".tool-help-card")).not.toBeNull();
+
+    // Normal dismiss on click, key, wheel, scroll.
     for (const dismiss of [
       () => window.dispatchEvent(new Event("pointerdown")),
       () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "a" })),
       () => window.dispatchEvent(new Event("wheel")),
       () => window.dispatchEvent(new Event("scroll")),
     ]) {
+      await act(async () => { await vi.advanceTimersByTimeAsync(2100); });
       act(() => { document.body.dispatchEvent(new MouseEvent("pointermove", { bubbles: true })); });
       act(() => { pointerMove(name); });
       await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
@@ -276,7 +585,7 @@ describe("resting on a setting or tool option name", () => {
   it("resolves the same text and picture for Interactive Help from either the name or the field", () => {
     document.body.innerHTML = `
       <label class="range-property">
-        <span class="range-property-name" ${attrs("Corner fillet", "Rounds the four upright corners.", "corner-fillet")}>Corner fillet</span>
+        <span class="range-property-name" ${attrs("Corner fillet", "Rounds the upright corners.", "corner-fillet")}>Corner fillet</span>
         <input id="field" type="text" value="4" />
       </label>
       <label class="range-property">
@@ -286,7 +595,7 @@ describe("resting on a setting or tool option name", () => {
     `;
     const fromField = inlineHelpCardFor(document.getElementById("field"));
     expect(fromField?.title).toBe("Corner fillet");
-    expect(fromField?.card.t).toBe("Rounds the four upright corners.");
+    expect(fromField?.card.t).toBe("Rounds the upright corners.");
     expect(fromField?.card.p).toBe(settingPictureUrl("corner-fillet"));
     expect(inlineHelpCardFor(document.getElementById("plain"))).toBeNull();
   });
