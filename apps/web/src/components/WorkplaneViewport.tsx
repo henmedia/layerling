@@ -33,7 +33,7 @@ import { useModalDialog } from "@/lib/useModalDialog";
 import { useViewBars } from "@/lib/viewBars";
 import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, sectionBoundsFor, sectionDesignMiddle, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionFrameOfCamera, sectionOffsetAtEnd, sectionOffsetInFrame, sectionOffsetStepped, SECTION_DEPTH_STEP_MM, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
-import { normalizeSectionCutFace, SECTION_CUT_FACES, sectionCapMesh, sectionHatchSpacing, sectionHatchTexture, sectionHatchTurned, sectionHatchUvs, type SectionCutFace } from "@/lib/sectionCaps";
+import { normalizeSectionCutFace, SECTION_CUT_FACES, sectionCapMaterial, sectionCapMesh, sectionHatchSpacing, sectionHatchTexture, sectionHatchTurned, sectionHatchUvs, type SectionCutFace } from "@/lib/sectionCaps";
 import { sectionMeasurement, sectionMeasureShapesChanged, sectionPointToWorld, snapSectionPoint, type SectionSnap } from "@/lib/sectionMeasure";
 import * as THREE from "three";
 import { triangleTouchesRect, type ScreenRect } from "@/lib/screenRectHit";
@@ -14865,18 +14865,7 @@ function buildSectionCaps(state: ThreeState, bodies: readonly SectionBody[], axi
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     if (hatch) geometry.setAttribute("uv", new THREE.Float32BufferAttribute(sectionHatchUvs(cap.points, spacing, turned[index]), 2));
     geometry.setIndex(cap.triangles);
-    const material = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(body.color).multiplyScalar(0.78),
-      map: hatch,
-      // A see-through body keeps a see-through cut face (#575), as dim as the body itself.
-      transparent: Boolean(body.seeThrough),
-      opacity: body.seeThrough ? TRANSPARENT_SOLID_OPACITY : 1,
-      depthWrite: !body.seeThrough,
-      side: THREE.DoubleSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -4,
-    });
+    const material = sectionCapMaterial(body.color, hatch, Boolean(body.seeThrough), TRANSPARENT_SOLID_OPACITY);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = "SectionCap";
     mesh.userData.sectionCapColor = body.color;

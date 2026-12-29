@@ -1,6 +1,7 @@
 "use client";
 
 import * as THREE from "three";
+import { sectionCapMaterial } from "@/lib/sectionCaps";
 import { canPreviewColorOnShapes, shapeWithPreviewColor, type ColorPreview } from "@/lib/colorPreviewEvents";
 import { callOffPartColorJob, callOffPartColorJobs, partColorJobOf, partColorJobsDone, partColorsCanWait, startPartColorJob, type PartColorJob } from "@/components/workplane/partColorJobs";
 import { showBusyWhile } from "@/lib/geometryWorker";
@@ -3152,10 +3153,19 @@ export function syncSectionCapColorPreview(state: ThreeState | null) {
         return Boolean(record && !drawnForTextureLook(record.shape));
       }),
     );
-    const wanted = new THREE.Color(previewed ? preview!.color : baseColor).multiplyScalar(SECTION_CAP_SHADE);
-    if (!mat.color.equals(wanted)) {
-      mat.color.copy(wanted);
-      changed = true;
+    const targetColor = previewed ? preview!.color : baseColor;
+    if (mat.userData.cached) {
+      const next = sectionCapMaterial(targetColor, (mat.map as THREE.DataTexture | null) ?? null, mat.transparent, mat.opacity);
+      if (child.material !== next) {
+        child.material = next;
+        changed = true;
+      }
+    } else {
+      const wanted = new THREE.Color(targetColor).multiplyScalar(SECTION_CAP_SHADE);
+      if (!mat.color.equals(wanted)) {
+        mat.color.copy(wanted);
+        changed = true;
+      }
     }
   });
   if (changed) state.needsRender = true;

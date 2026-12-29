@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 import type { SectionLoop, SectionPoint } from "@/lib/sectionSvg";
 import { loopArea } from "@/lib/sectionSvg";
 
@@ -236,3 +237,49 @@ export function sectionHatchTexture(size = 32) {
   texture.needsUpdate = true;
   return texture;
 }
+
+const SECTION_CAP_SHADE = 0.78;
+const MAX_SECTION_CAP_MATERIALS = 128;
+const sectionCapMaterials = new Map<string, THREE.MeshBasicMaterial>();
+
+/**
+ * Shared section-cap materials keyed by look (marked cached so clearSectionCaps leaves them):
+ * dragging the section slider rebuilds cap meshes on every step, and creating/disposing a new
+ * MeshBasicMaterial per body forced Three.js to re-look up and recompile shaders every frame.
+ */
+export function sectionCapMaterial(color: string, hatch: THREE.DataTexture | null, seeThrough: boolean, transparentOpacity: number) {
+  const key = `${color}|${hatch ? hatch.id : 0}|${seeThrough ? transparentOpacity : 1}`;
+  const kept = sectionCapMaterials.get(key);
+  if (kept) {
+    sectionCapMaterials.delete(key);
+    sectionCapMaterials.set(key, kept);
+    return kept;
+  }
+  const material = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(color).multiplyScalar(SECTION_CAP_SHADE),
+    map: hatch,
+    // A see-through body keeps a see-through cut face (#575), as dim as the body itself.
+    transparent: seeThrough,
+    opacity: seeThrough ? transparentOpacity : 1,
+    depthWrite: !seeThrough,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -4,
+  });
+  material.userData.cached = true;
+  sectionCapMaterials.set(key, material);
+  while (sectionCapMaterials.size > MAX_SECTION_CAP_MATERIALS) {
+    const oldest = sectionCapMaterials.keys().next().value;
+    if (oldest === undefined) break;
+    const removed = sectionCapMaterials.get(oldest);
+    sectionCapMaterials.delete(oldest);
+    removed?.dispose();
+  }
+  return material;
+}
+
+registerSessionCacheCleanup(() => {
+  sectionCapMaterials.forEach((material) => material.dispose());
+  sectionCapMaterials.clear();
+});
