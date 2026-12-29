@@ -2924,14 +2924,29 @@ export function moldMixNames(material: MoldCastMaterial): [string, string] {
   return material === "plaster" || material === "concrete" ? [t("mold.mix.powder"), t("mold.mix.water")] : [t("mold.mix.partA"), t("mold.mix.partB")];
 }
 
+/** Decimal places for a positive mold figure: at least `baseDigits`, or enough so a tiny positive value never reads as 0. */
+export function moldFigureDigits(value: number, baseDigits: number, maxDigits = 6) {
+  return value > 0 && value < 0.5 * 10 ** -baseDigits ? Math.min(maxDigits, Math.ceil(-Math.log10(value))) : baseDigits;
+}
+
+function formatMoldNoteNumber(value: number, baseDigits: number, fixed = false) {
+  const digits = moldFigureDigits(value, baseDigits);
+  const scale = 10 ** digits;
+  const rounded = Math.round(value * scale) / scale;
+  return (Object.is(rounded, -0) ? 0 : rounded).toLocaleString(
+    numberLocale(),
+    fixed ? { minimumFractionDigits: digits, maximumFractionDigits: digits } : { maximumFractionDigits: digits },
+  );
+}
+
 /** The mixing sheet in words: the weight to mix with the allowance, split in two where the material is mixed from two, and the cost. */
 export function moldMixNotes(mix: MoldMix) {
-  const grams = (value: number) => Math.round(value).toLocaleString(numberLocale());
+  const grams = (value: number) => formatMoldNoteNumber(value, 0);
   const [nameA, nameB] = moldMixNames(mix.material);
   const notes = [mix.bG > 0.5
     ? t("mold.note.mix", { g: grams(mix.totalG), percent: mix.allowance.toLocaleString(numberLocale()), a: grams(mix.aG), b: grams(mix.bG), nameA, nameB })
     : t("mold.note.mixOne", { g: grams(mix.totalG), percent: mix.allowance.toLocaleString(numberLocale()) })];
-  if (mix.cost !== null) notes.push(t("mold.note.cost", { cost: (Math.round(mix.cost * 100) / 100).toLocaleString(numberLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }));
+  if (mix.cost !== null) notes.push(t("mold.note.cost", { cost: formatMoldNoteNumber(mix.cost, 2, true) }));
   return notes;
 }
 
@@ -2940,8 +2955,8 @@ export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind:
   const notes: string[] = [];
   // In ml and in US fluid ounces, the unit resin and silicone are sold by in the US.
   if (kind !== "die") notes.push(t(kind === "box" || kind === "skin" ? "mold.note.silicone" : kind === "slip" ? "mold.note.slip" : kind === "halves" ? "mold.note.poured" : "mold.note.volume", {
-    ml: (Math.round(result.volume * 10) / 10).toLocaleString(numberLocale()),
-    oz: (Math.round((result.volume / MOLD_ML_PER_US_FL_OZ) * 100) / 100).toLocaleString(numberLocale()),
+    ml: formatMoldNoteNumber(result.volume, 1),
+    oz: formatMoldNoteNumber(result.volume / MOLD_ML_PER_US_FL_OZ, 2),
   }));
   if (result.saved !== undefined && result.saved >= 1 && result.volume > 0) notes.push(t("mold.note.saved", {
     ml: Math.round(result.saved).toLocaleString(numberLocale()),
@@ -2953,7 +2968,7 @@ export function moldNotes(result: Extract<MoldResult, { parts: unknown }>, kind:
       const { tilt, turn } = moldOpeningAngles(analysis.up);
       notes.push(t("mold.note.directionFree", { tilt, turn }));
     } else notes.push(t("mold.note.direction", { direction: t(`mold.direction.${analysis.axis}`) }));
-    if (kind === "twoPart") notes.push(t("mold.note.weight", { g: Math.round(analysis.weightG).toLocaleString(numberLocale()) }));
+    if (kind === "twoPart") notes.push(t("mold.note.weight", { g: formatMoldNoteNumber(analysis.weightG, 0) }));
     if (analysis.pourUp) notes.push(t("mold.note.seam"));
   }
   if (result.parts.some((part) => part.role === "quarter")) notes.push(t("mold.note.fourParts"));

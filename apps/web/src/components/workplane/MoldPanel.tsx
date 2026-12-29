@@ -14,7 +14,7 @@ import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
 import {
   MOLD_BOX_SHAPES, MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DIE_DETAILS, MOLD_DIE_MODES, MOLD_DIRECTIONS, MOLD_KINDS, MOLD_LIMITS, MOLD_MATERIALS, MOLD_MIN_STRONG_WALL, MOLD_ML_PER_US_FL_OZ,
-  MOLD_OPENING_KINDS, MOLD_OUTERS, MOLD_OUTPUTS, MOLD_PIECES, MOLD_POURS, moldDieClearance, moldMixNames, moldWarningText,
+  MOLD_OPENING_KINDS, MOLD_OUTERS, MOLD_OUTPUTS, MOLD_PIECES, MOLD_POURS, moldDieClearance, moldFigureDigits, moldMixNames, moldWarningText,
   type MoldAnalysis, type MoldDirection, type MoldFigures, type MoldOpeningKind, type MoldOptions,
 } from "@/lib/moldTool";
 import { useLanguage } from "@/lib/useLanguage";
@@ -160,7 +160,8 @@ export function MoldPanel({
     return text;
   };
   const shownWarnings = (figures?.warnings ?? []).filter((warning) => !listed.includes(warning));
-  const grams = (value: number) => formatEstimateNumber(value, 0);
+  const moldFigure = (value: number, baseDigits: number) => formatEstimateNumber(value, moldFigureDigits(value, baseDigits));
+  const grams = (value: number) => moldFigure(value, 0);
   // A slip mold's cases, each poured on its own: the mix shared out by each piece's plaster, and the panels larger than
   // the plate (turned either way on it) or taller than the printer prints.
   const slipDry = slip ? slip.pieces.reduce((sum, piece) => sum + piece.dryKg, 0) : 0;
@@ -595,7 +596,7 @@ export function MoldPanel({
           {analysis ? (
             <div className={`mold-analysis${analysing ? " stale" : ""}`} aria-live="polite">
               <p>{t("mold.analysis.outer", { x: outerAxis(analysis.outer[0]), y: outerAxis(analysis.outer[1]), z: length(analysis.outer[2]) })}</p>
-              {kind === "twoPart" ? <p>{t("mold.analysis.volume", { ml: formatEstimateNumber(analysis.volume, 1), oz: formatEstimateNumber(analysis.volume / MOLD_ML_PER_US_FL_OZ, 2) })} · {t("mold.analysis.weight", { g: formatEstimateNumber(analysis.weightG, 0) })}</p> : null}
+              {kind === "twoPart" ? <p>{t("mold.analysis.volume", { ml: moldFigure(analysis.volume, 1), oz: moldFigure(analysis.volume / MOLD_ML_PER_US_FL_OZ, 2) })} · {t("mold.analysis.weight", { g: grams(analysis.weightG) })}</p> : null}
               <p>{analysis.rating.undercutMm2 >= 5
                 ? t("mold.analysis.undercut", { area: formatPrintCheckArea(analysis.rating.undercutMm2), percent: percent(analysis.rating.undercutPercent) })
                 : t("mold.analysis.noUndercut")}</p>
@@ -626,14 +627,14 @@ export function MoldPanel({
           {figures ? (
             <div className={`mold-analysis${analysing ? " stale" : ""}`} aria-live="polite">
               {kind !== "twoPart" && kind !== "halves" && figures.outer ? <p>{t("mold.analysis.outer", { x: outerAxis(figures.outer[0]), y: outerAxis(figures.outer[1]), z: length(figures.outer[2]) })}</p> : null}
-              <p>{t("mold.analysis.poured", { ml: formatEstimateNumber(figures.volume, 1), oz: formatEstimateNumber(figures.volume / MOLD_ML_PER_US_FL_OZ, 2) })}</p>
+              <p>{t("mold.analysis.poured", { ml: moldFigure(figures.volume, 1), oz: moldFigure(figures.volume / MOLD_ML_PER_US_FL_OZ, 2) })}</p>
               {figures.saved !== undefined && figures.saved >= 1 ? <p>{t("mold.analysis.saved", { ml: formatEstimateNumber(figures.saved, 0), percent: formatEstimateNumber((figures.saved / (figures.saved + figures.volume)) * 100, 0) })}</p> : null}
               {mix ? (
                 <p>{mix.bG > 0.5
                   ? t("mold.analysis.mix", { g: grams(mix.totalG), percent: formatEstimateNumber(mix.allowance, 0), a: grams(mix.aG), b: grams(mix.bG), nameA: moldMixNames(mix.material)[0], nameB: moldMixNames(mix.material)[1] })
                   : t("mold.analysis.mixOne", { g: grams(mix.totalG), percent: formatEstimateNumber(mix.allowance, 0) })}</p>
               ) : null}
-              {mix && mix.cost !== null ? <p>{t("mold.analysis.cost", { cost: formatEstimateNumber(mix.cost, 2) })}</p> : null}
+              {mix && mix.cost !== null ? <p>{t("mold.analysis.cost", { cost: moldFigure(mix.cost, 2) })}</p> : null}
               {shownWarnings.length ? (
                 <ul className="layer-check-list" aria-label={t("mold.mix")}>
                   {shownWarnings.map((warning) => (
