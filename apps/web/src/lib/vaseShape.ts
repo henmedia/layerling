@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { BUILD_ID, buildsDiffer, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { printVolume, printWeight, vaseChecks, VASE_MODE_BOTTOM } from "@/lib/vase/vase-geometry.mjs";
 import { patternMapsLoaded } from "@/lib/vase/vase-patterns.mjs";
 import { assemblyCollisions } from "@/lib/vase/vase-collisions.mjs";
@@ -59,6 +60,7 @@ function rememberVaseBody(key: string, body: VaseBody) {
 
 let worker: Worker | null = null;
 let workerDisabled = false;
+let workerHeardFrom = false;
 let requestCounter = 0;
 /**
  * Steps of a held value (see vaseShapePatchOffThread) are shown some way apart: showing one takes the editor a
@@ -190,6 +192,7 @@ export function releaseIdleVaseWorker() {
   if (worker) {
     worker.terminate();
     worker = null;
+    workerHeardFrom = false;
     released = true;
   }
   builtCache.clear();
@@ -212,6 +215,7 @@ function dropWorker(reason: string) {
   });
   worker?.terminate();
   worker = null;
+  workerHeardFrom = false;
   for (const entry of lost) {
     try {
       entry.reject(new Error(reason));
@@ -231,8 +235,10 @@ export function giveUpVaseWorker(shapeId: string | undefined) {
 function ensureWorker() {
   if (worker) return worker;
   const next = new Worker(new URL("../workers/vaseBody.worker.ts", import.meta.url), { type: "module" });
+  workerHeardFrom = false;
   next.onmessage = (event: MessageEvent<VaseBodyWorkerResponse>) => {
     if (worker !== next) return;
+    workerHeardFrom = true;
     if (isBuildMessage(event.data)) {
       reportWorkerBuild(event.data);
       if (buildsDiffer(BUILD_ID, event.data.build)) {
@@ -251,8 +257,16 @@ function ensureWorker() {
       }
     });
   };
-  next.onerror = () => {
-    if (worker === next) dropWorker("The vase worker stopped");
+  next.onerror = (event) => {
+    event?.preventDefault?.();
+    if (worker !== next) return;
+    if (!workerHeardFrom) {
+      workerDisabled = true;
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "vaseBody worker failed to start" }));
+      }
+    }
+    dropWorker("The vase worker stopped");
   };
   // An answer that arrives but cannot be read never reaches onmessage: without this, the queue waited for it forever.
   next.onmessageerror = () => {
