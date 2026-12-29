@@ -2863,7 +2863,10 @@ export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifi
   if (uniformScale !== null) local.premultiply(new THREE.Matrix4().makeScale(uniformScale, uniformScale, uniformScale));
   const transform = profileTransformForShape(shape, local);
   if (transform && !transform.every(Number.isFinite)) return null;
-  return { key: JSON.stringify([spec, settings.windows, ref.piece]), ...exact, transform };
+  const cacheKey = ref.piece === "door"
+    ? JSON.stringify([spec.W, spec.end, "door"])
+    : JSON.stringify([spec, ref.piece === "link" ? settings.windows : false, ref.piece]);
+  return { key: cacheKey, ...exact, transform };
 }
 
 /**
