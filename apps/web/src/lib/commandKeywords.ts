@@ -302,7 +302,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   rib: ["rib", "gusset", "stiffener", "web", "brace", "rippe", "versteifung", "knotenblech", "stützrippe", "stuetzrippe", "steg", "verstärkung", "verstaerkung"],
   egg: ["easter", "oval", "container", "sweets", "candy", "screw egg", "crack", "cracked", "eggshell", "ostern", "osterei", "eierform", "eierschale", "bruchkante", "dose", "behälter", "pâques", "oeuf", "huevo", "pascua", "uovo", "pasqua", "ovo", "páscoa"],
   head: ["helmet", "mannequin", "skull", "cosplay", "bust", "kopf", "helm", "schaufensterpuppe", "büste", "tête", "casque"],
-  trapezohedron: ["dice", "die", "d10", "polyhedron", "bipyramid", "kite", "roller", "trapezoeder", "würfel", "wuerfel", "polyeder", "zehnseitig", "drachen"],
+  trapezohedron: ["dice", "die", "d10", "polyhedron", "bipyramid", "kite", "roller", "diamond", "gem", "antiprism", "trapezoeder", "würfel", "wuerfel", "polyeder", "zehnseitig", "drachen", "diamant", "edelstein", "antiprisma"],
   ellipse: ["oval", "elliptic", "ovale", "elliptisch"],
   vase: ["pot", "planter", "bowl", "cup", "vase mode", "topf", "blumentopf", "schale", "becher", "gefäß", "gefaess"],
   // The vase's own library entries for a plant pot and a lampshade (shapeCatalog.ts).

@@ -885,13 +885,21 @@ function pyramidProfile(shape: WorkplaneShape, width: number, depth: number): Ca
 }
 
 /**
- * A trapezohedron (trapezohedronShape.ts): 2n flat kite faces sewn into an exact solid of plane faces.
+ * A trapezohedron (trapezohedronShape.ts): planar kite, pentagon or triangle side faces plus optional
+ * flat top/bottom caps sewn into an exact solid of plane faces.
  */
 function trapezohedronProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart {
   const part: CadModifierProfilePart = {
     kind: "polyhedron",
     loops: [],
-    faces: trapezohedronFaces(Math.max(0.01, width), Math.max(0.01, shape.height), Math.max(0.01, depth), shape.sides),
+    faces: trapezohedronFaces(
+      Math.max(0.01, width),
+      Math.max(0.01, shape.height),
+      Math.max(0.01, depth),
+      shape.sides,
+      shape.trapezohedronTopFlat,
+      shape.trapezohedronBottomFlat,
+    ),
     height: shape.height,
     transform: profileTransformForShape(shape),
   };

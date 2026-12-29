@@ -226,7 +226,7 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 ### Návrh se neukládá, i když je úložiště skoro prázdné. Co teď?
 
-Pak je úložiště prohlížeče pro layerling.com nejspíš poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku. Červené hlášení lze šipkou vpravo nahoře sbalit do malého pruhu a přesunout za jeho záhlaví.
+Prohlížeč má často nastaveno mazat data webů při zavření: pak dá webu layerling.com jen asi 300 MB, i když hlásí mnohem více volného místa, po zaplnění odmítá ukládat a při zavření všech oken může smazat i vaše návrhy. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Pak webům povolte ukládat data do vašeho zařízení (v Chrome pod `chrome://settings/content/siteData`; platí to i pro nainstalovanou aplikaci). Teprve když to nebyla příčina, smažte v nastavení prohlížeče data webu layerling.com (v Chrome pod `chrome://settings/content/all`), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku. Červené hlášení lze šipkou vpravo nahoře sbalit do malého pruhu a přesunout za jeho záhlaví.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
@@ -415,6 +415,12 @@ Více: [Změna velikosti o procenta](chapter:select-and-arrange#zmena-velikosti-
 Otevřete prohlížení historie, posuňte posuvník na stav, který díl ještě obsahoval, klikněte na díl a zvolte {{ui:historyView.bringBack}}. Do aktuálního návrhu se vloží kopie taková, jaká byla, a tam, kde byla, s časem v názvu.
 
 Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
+
+### Jak vyplním otvor, který už nepotřebuji?
+
+Pokud je otvor stále součástí skupiny, rozdělte ji nástrojem {{ui:editor.tool.ungroup}}, smažte těleso, které tvoří výřez, a zbytek znovu seskupte. Patří-li k samotnému tělesu, vyberte těleso, klikněte na {{ui:editor.tool.deleteFace}}, podržte [[Shift]] a klikněte dovnitř otvoru, aby byla vybraná celá jeho stěna, a pak stiskněte [[Delete]]: okolní plochy mezeru uzavřou. U hranatého otvoru klikněte na každou stěnu a u otvoru se dnem i na dno. Importovaný soubor STL, OBJ nebo 3MF potřebuje nejprve {{ui:editor.tool.makeExact}}. Pokud layerling oznámí, že mezeru nelze uzavřít, vložte do otvoru vlastní plné těleso a obojí seskupte.
+
+Více: [Mazání ploch](chapter:edges-and-hollowing#mazani-ploch)
 
 ### Jak umístím díru do středu trojúhelníku?
 

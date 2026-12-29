@@ -658,7 +658,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       geometry = createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred);
       break;
     case "trapezohedron":
-      geometry = createTrapezohedronGeometry(width, height, depth, shape.sides);
+      geometry = createTrapezohedronGeometry(width, height, depth, shape.sides, shape.trapezohedronTopFlat, shape.trapezohedronBottomFlat);
       break;
     case "roof":
       geometry = createBooleanRoofGeometry(width, height, depth);

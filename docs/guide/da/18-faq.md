@@ -226,7 +226,7 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 ### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
 
-Så er browserens lager for layerling.com sandsynligvis beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
+Ofte er browseren sat til at slette websitedata ved lukning: så giver den kun layerling.com omkring 300 MB, selv om den melder meget mere ledig plads, nægter at gemme når den plads er brugt, og kan også slette dine designs, når alle vinduer lukkes. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Tillad derefter websteder at gemme data på din enhed (i Chrome under `chrome://settings/content/siteData`; det gælder også den installerede app). Kun hvis det ikke var årsagen, skal du slette webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`), åbne layerling igen og hente det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -415,6 +415,12 @@ Mere: [Skalér med procent](chapter:select-and-arrange#skaler-med-procent)
 Åbn historikvisningen, flyt skyderen til den tilstand, der stadig havde delen, klik på delen, og vælg {{ui:historyView.bringBack}}. En kopi lander i det nuværende design, som delen var, og hvor den var, med tidspunktet i navnet.
 
 Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-historikvisningen)
+
+### Hvordan fylder jeg et hul, jeg ikke længere har brug for?
+
+Er hullet stadig en del af en gruppe, så skil gruppen ad med {{ui:editor.tool.ungroup}}, slet den form, der laver hullet, og gruppér resten igen. Hører det til selve formen, så vælg formen, klik på {{ui:editor.tool.deleteFace}}, hold [[Shift]] nede og klik inde i hullet, så hele dets væg er valgt, og tryk derefter [[Delete]]: fladerne omkring det lukker åbningen. Klik på hver væg i et kantet hul, og i et hul med bund også på bunden. En importeret STL-, OBJ- eller 3MF-fil skal først bruge {{ui:editor.tool.makeExact}}. Siger layerling, at åbningen ikke kan lukkes, så sæt din egen solid ind i hullet og gruppér de to.
+
+Mere: [Slet flader](chapter:edges-and-hollowing#slet-flader)
 
 ### Hvordan sætter jeg et hul midt i en trekant?
 

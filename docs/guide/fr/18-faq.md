@@ -226,7 +226,7 @@ Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#v
 
 ### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
 
-Le stockage du navigateur pour layerling.com est alors probablement endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
+Le navigateur est souvent réglé pour supprimer les données des sites à la fermeture : il ne laisse alors à layerling.com qu'environ 300 Mo bien qu'il annonce beaucoup plus d'espace libre, refuse d'enregistrer une fois cette limite atteinte et risque aussi de supprimer vos designs lorsque toutes les fenêtres se ferment. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Autorisez ensuite les sites à enregistrer des données sur votre appareil (dans Chrome sous `chrome://settings/content/siteData` ; cela vaut aussi pour l'application installée). Seulement si ce n'était pas la cause, supprimez les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all`), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
 
 Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#vos-designs-votre-sauvegarde)
 
@@ -415,6 +415,12 @@ Pour en savoir plus : [Mise à l'échelle en pourcentage](chapter:select-and-arr
 Ouvrez la vue historique, amenez le curseur sur l'état qui contenait encore la pièce, cliquez sur la pièce et choisissez {{ui:historyView.bringBack}}. Une copie arrive dans le design actuel, telle qu'elle était et là où elle était, avec l'heure dans son nom.
 
 Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-arrange#retrospective-la-vue-historique)
+
+### Comment boucher un trou dont je n'ai plus besoin ?
+
+Si le trou fait encore partie d'un groupe, séparez-le avec {{ui:editor.tool.ungroup}}, supprimez le corps qui forme le trou et regroupez le reste. S'il appartient au corps lui-même, sélectionnez le corps, cliquez sur {{ui:editor.tool.deleteFace}}, maintenez [[Maj]] et cliquez à l'intérieur du trou pour sélectionner toute sa paroi, puis appuyez sur [[Suppr]] : les faces autour referment le vide. Pour un trou à angles, cliquez sur chaque paroi et, pour un trou avec un fond, aussi sur le fond. Un fichier STL, OBJ ou 3MF importé a d'abord besoin de {{ui:editor.tool.makeExact}}. Si layerling signale que le vide ne peut pas être refermé, placez un solide à vous dans le trou et regroupez les deux.
+
+Pour en savoir plus : [Supprimer des faces](chapter:edges-and-hollowing#supprimer-des-faces)
 
 ### Comment placer un trou au centre d'un triangle ?
 

@@ -226,7 +226,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com troligen skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
+Ofta är webbläsaren inställd på att radera webbplatsdata vid stängning: då ger den layerling.com bara omkring 300 MB trots att den anger mycket mer ledigt utrymme, vägrar spara när det blir fullt och kan även radera dina designer när alla fönster stängs. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Tillåt sedan webbplatser att spara data på din enhet (i Chrome under `chrome://settings/content/siteData`; det gäller även den installerade appen). Bara om det inte var orsaken, ta bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -415,6 +415,12 @@ Mer: [Skala i procent](chapter:select-and-arrange#skala-i-procent)
 Öppna historikvyn, dra reglaget till det läge som fortfarande hade delen, klicka på delen och välj {{ui:historyView.bringBack}}. En kopia hamnar i den aktuella designen, som delen var och där den var, med tidpunkten i namnet.
 
 Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
+
+### Hur fyller jag ett hål som jag inte längre behöver?
+
+Om hålet fortfarande är en del av en grupp, ta isär den med {{ui:editor.tool.ungroup}}, ta bort kroppen som gör hålet och gruppera resten igen. Hör det till själva kroppen, markera kroppen, klicka på {{ui:editor.tool.deleteFace}}, håll inne [[Skift]] och klicka inuti hålet så att hela dess vägg blir vald, och tryck sedan på [[Del]]: ytorna runt omkring sluter luckan. I ett kantigt hål klickar du på varje vägg, och i ett hål med botten även på bottnen. En importerad STL-, OBJ- eller 3MF-fil behöver {{ui:editor.tool.makeExact}} först. Säger layerling att luckan inte går att sluta, sätt in en egen solid i hålet och gruppera de två.
+
+Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor)
 
 ### Hur sätter jag ett hål i mitten av en triangel?
 

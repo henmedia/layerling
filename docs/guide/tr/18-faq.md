@@ -226,7 +226,7 @@ Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-desi
 
 ### Depolama alanı neredeyse boş olmasına rağmen tasarım kaydedilmiyor. Ne yapmalıyım?
 
-O halde tarayıcının layerling.com için depolama alanı büyük olasılıkla bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
+Tarayıcı çoğu zaman kapandığında site verilerini silecek şekilde ayarlıdır: bu durumda çok daha fazla boş alan bildirse de layerling.com'a yalnızca yaklaşık 300 MB verir, bu sınır dolduğunda kaydetmeyi reddeder ve tüm pencereler kapandığında tasarımlarınızı da silebilir. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından sitelerin cihazınıza veri kaydetmesine izin verin (Chrome'da `chrome://settings/content/siteData` altında; bu, yüklü uygulamayı da kapsar). Yalnızca sorun bundan kaynaklanmıyorsa tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ Daha fazla bilgi: [Yüzdeyle ölçekleme](chapter:select-and-arrange#yuezdeyle-o
 Geçmiş görünümünü açın, kaydırıcıyı parçanın hâlâ bulunduğu duruma getirin, parçaya tıklayın ve {{ui:historyView.bringBack}} seçeneğini seçin. Mevcut tasarıma, adında zaman bilgisiyle birlikte olduğu gibi ve bulunduğu yere bir kopyası eklenir.
 
 Daha fazla bilgi: [Geriye bakış: geçmiş görünümü](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Artık ihtiyacım olmayan bir deliği nasıl doldururum?
+
+Delik hâlâ bir grubun parçasıysa grubu {{ui:editor.tool.ungroup}} ile ayırın, deliği oluşturan gövdeyi silin ve geri kalanını yeniden gruplayın. Doğrudan gövdenin kendisine aitse gövdeyi seçin, {{ui:editor.tool.deleteFace}} öğesine tıklayın, [[Shift]] tuşunu basılı tutup deliğin içine tıklayarak tüm duvarını seçin, ardından [[Delete]] tuşuna basın: çevredeki yüzeyler boşluğu kapatır. Köşeli bir delikte her duvara, tabanı olan bir delikte tabana da tıklayın. İçe aktarılan bir STL, OBJ veya 3MF dosyası için önce {{ui:editor.tool.makeExact}} gerekir. layerling boşluğun kapanmadığını söylerse deliğin içine kendi katı gövdenizi yerleştirin ve ikisini gruplayın.
+
+Daha fazla bilgi: [Yüzeyleri silme](chapter:edges-and-hollowing#yuezeyleri-silme)
 
 ### Bir üçgenin tam ortasına nasıl delik açarım?
 

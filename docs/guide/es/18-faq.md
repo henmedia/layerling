@@ -226,7 +226,7 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 ### El diseño no se guarda, aunque el almacenamiento está casi vacío. ¿Y ahora qué?
 
-Entonces el almacenamiento del navegador para layerling.com probablemente está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco. El aviso rojo se puede plegar a una tira pequeña con la flecha de arriba a la derecha y mover desde su barra de título.
+A menudo el navegador está configurado para borrar los datos de sitios al cerrar: entonces solo da a layerling.com unos 300 MB aunque indique mucho más espacio libre, rechaza guardar en cuanto se llena y también puede borrar tus diseños al cerrar todas las ventanas. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después permite a los sitios guardar datos en tu dispositivo (en Chrome en `chrome://settings/content/siteData`; esto incluye la app instalada). Solo si esa no era la causa, elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco. El aviso rojo se puede plegar a una tira pequeña con la flecha de arriba a la derecha y mover desde su barra de título.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -415,6 +415,12 @@ Más información: [Escalar en porcentaje](chapter:select-and-arrange#escalar-en
 Abre la vista del historial, mueve el control deslizante al estado que todavía tenía la pieza, haz clic en ella y elige {{ui:historyView.bringBack}}. En el diseño actual aparece una copia, tal como era y donde estaba, con la hora en el nombre.
 
 Más información: [Mirar atrás: la vista del historial](chapter:select-and-arrange#mirar-atras-la-vista-del-historial)
+
+### ¿Cómo relleno un orificio que ya no necesito?
+
+Si el orificio sigue formando parte de un grupo, sepáralo con {{ui:editor.tool.ungroup}}, elimina el cuerpo que hace el orificio y vuelve a agrupar el resto. Si pertenece al propio cuerpo, selecciona el cuerpo, haz clic en {{ui:editor.tool.deleteFace}}, mantén pulsada [[Mayús]] y haz clic dentro del orificio para seleccionar toda su pared, y luego pulsa [[Supr]]: las caras de alrededor cierran el hueco. En un orificio con esquinas, haz clic en cada pared, y en uno con fondo, también en el fondo. Un archivo STL, OBJ o 3MF importado necesita antes {{ui:editor.tool.makeExact}}. Si layerling dice que el hueco no se puede cerrar, coloca un sólido propio dentro del orificio y agrupa ambos.
+
+Más información: [Eliminar caras](chapter:edges-and-hollowing#eliminar-caras)
 
 ### ¿Cómo pongo un agujero en el centro de un triángulo?
 

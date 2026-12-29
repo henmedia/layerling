@@ -226,7 +226,7 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 ### O projeto não é guardado, embora o armazenamento esteja quase vazio. E agora?
 
-Então o armazenamento do navegador para layerling.com provavelmente está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido numa pequena faixa com a seta no canto superior direito e movido pela barra de título.
+Muitas vezes o navegador está configurado para apagar os dados dos sites ao fechar: nesse caso dá ao layerling.com apenas cerca de 300 MB mesmo indicando muito mais espaço livre, recusa guardar quando esse limite enche e também pode apagar os teus projetos quando todas as janelas fecham. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois permite que os sites guardem dados no teu dispositivo (no Chrome em `chrome://settings/content/siteData`; isto vale também para a app instalada). Só se não for essa a causa, elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido numa pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ Mais informações: [Escalar por percentagem](chapter:select-and-arrange#escalar
 Abre a vista do histórico, move o controlo deslizante para o estado que ainda tinha a peça, clica na peça e escolhe {{ui:historyView.bringBack}}. É colocada no projeto atual uma cópia, tal como era e onde estava, com a hora no nome.
 
 Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Como preencho um furo de que já não preciso?
+
+Se o furo ainda faz parte de um grupo, separa o grupo com {{ui:editor.tool.ungroup}}, elimina o corpo que faz o furo e volta a agrupar o resto. Se pertence ao próprio corpo, seleciona o corpo, clica em {{ui:editor.tool.deleteFace}}, mantém premida a tecla [[Shift]] e clica dentro do furo para selecionar toda a sua parede, e depois prime [[Delete]]: as faces à volta fecham a abertura. Num furo com cantos, clica em cada parede e, num furo com fundo, também no fundo. Um ficheiro STL, OBJ ou 3MF importado precisa primeiro de {{ui:editor.tool.makeExact}}. Se o layerling avisar que a abertura não fecha, coloca um sólido teu dentro do furo e agrupa os dois.
+
+Mais informações: [Eliminar faces](chapter:edges-and-hollowing#eliminar-faces)
 
 ### Como coloco um furo no meio de um triângulo?
 

@@ -226,7 +226,7 @@ Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-yo
 
 ### Reka bentuk tidak disimpan, walaupun storan hampir kosong. Apa sekarang?
 
-Jika begitu, storan pelayar untuk layerling.com mungkin telah rosak: ia menolak setiap penulisan walaupun masih ada ruang, dan memadamkan reka bentuk mahupun kemas kini tidak membantu. Simpan reka bentuk anda dahulu: yang ini dengan eksport sebagai .lyl, dan yang lain dengan {{ui:dashboard.backupAll}} pada halaman mula. Kemudian padamkan data tapak layerling.com dalam tetapan pelayar (dalam Chrome di bawah `chrome://settings/content/all`; itu turut merangkumi aplikasi yang dipasang), buka layerling semula dan kembalikan semua dengan {{ui:dashboard.restoreBackup}}. Jika mesej itu muncul semula, semak baki ruang kosong pada cakera. Nota merah boleh dilipat menjadi jalur kecil dengan anak panah di bahagian atas kanan, dan dialihkan melalui bar tajuknya.
+Selalunya pelayar ditetapkan untuk memadam data tapak semasa ditutup: ia kemudian hanya memberi layerling.com kira-kira 300 MB walaupun ia melaporkan jauh lebih banyak ruang kosong, menolak penyimpanan apabila penuh, dan mungkin juga memadam reka bentuk anda apabila semua tetingkap ditutup. Simpan reka bentuk anda dahulu: yang ini dengan eksport sebagai .lyl, dan yang lain dengan {{ui:dashboard.backupAll}} pada halaman mula. Kemudian benarkan tapak menyimpan data pada peranti anda (dalam Chrome di bawah `chrome://settings/content/siteData`; itu turut merangkumi aplikasi yang dipasang). Hanya jika bukan itu puncanya, padamkan data tapak layerling.com dalam tetapan pelayar (dalam Chrome di bawah `chrome://settings/content/all`), buka layerling semula dan kembalikan semua dengan {{ui:dashboard.restoreBackup}}. Jika mesej itu muncul semula, semak baki ruang kosong pada cakera. Nota merah boleh dilipat menjadi jalur kecil dengan anak panah di bahagian atas kanan, dan dialihkan melalui bar tajuknya.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ Lagi: [Menskala mengikut peratus](chapter:select-and-arrange#menskala-mengikut-p
 Buka paparan sejarah, gerakkan peluncur ke keadaan yang masih mempunyai bahagian itu, klik bahagian tersebut dan pilih {{ui:historyView.bringBack}}. Satu salinan akan masuk ke dalam reka bentuk semasa sebagaimana keadaan dan kedudukannya dahulu, dengan masa tertera pada namanya.
 
 Lagi: [Melihat semula: paparan sejarah](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Bagaimanakah cara mengisi lubang yang tidak lagi saya perlukan?
+
+Jika lubang itu masih sebahagian daripada satu kumpulan, pisahkan kumpulan itu dengan {{ui:editor.tool.ungroup}}, padam jasad yang membentuk lubang tersebut dan kumpulkan bakinya semula. Jika ia milik jasad itu sendiri, pilih jasad tersebut, klik {{ui:editor.tool.deleteFace}}, tahan [[Shift]] dan klik di dalam lubang supaya keseluruhan dindingnya dipilih, kemudian tekan [[Del]]: muka di sekelilingnya akan menutup jurang tersebut. Bagi lubang bersudut, klik setiap dinding, dan bagi lubang yang berdasar, klik dasarnya juga. Fail STL, OBJ atau 3MF yang diimport memerlukan {{ui:editor.tool.makeExact}} terlebih dahulu. Jika layerling memaklumkan bahawa jurang tidak dapat ditutup, letakkan pepejal anda sendiri ke dalam lubang dan kumpulkan kedua-duanya.
+
+Lagi: [Memadam muka](chapter:edges-and-hollowing#memadam-muka)
 
 ### Bagaimanakah cara meletakkan lubang di tengah-tengah segi tiga?
 

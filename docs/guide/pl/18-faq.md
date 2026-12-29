@@ -226,7 +226,7 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 ### Projekt się nie zapisuje, chociaż pamięć jest prawie pusta. Co teraz?
 
-Wtedy pamięć przeglądarki dla layerling.com jest prawdopodobnie uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku. Czerwony komunikat można zwinąć do małego paska strzałką w prawym górnym rogu i przesunąć za jego pasek tytułu.
+Przeglądarka często ma ustawione usuwanie danych witryn przy zamykaniu: daje wtedy layerling.com tylko około 300 MB, mimo że zgłasza znacznie więcej wolnego miejsca, po zapełnieniu odmawia zapisu i przy zamykaniu wszystkich okien może też usunąć twoje projekty. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem zezwól witrynom na zapisywanie danych na urządzeniu (w Chrome w `chrome://settings/content/siteData`; dotyczy to też zainstalowanej aplikacji). Dopiero jeśli to nie było przyczyną, usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku. Czerwony komunikat można zwinąć do małego paska strzałką w prawym górnym rogu i przesunąć za jego pasek tytułu.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -415,6 +415,12 @@ Więcej: [Skalowanie o procent](chapter:select-and-arrange#skalowanie-o-procent)
 Otwórz widok historii, przesuń suwak na stan, w którym ta część jeszcze była, kliknij ją i wybierz {{ui:historyView.bringBack}}. W obecnym projekcie pojawia się jej kopia, taka jaka była i tam, gdzie była, z godziną w nazwie.
 
 Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzenie-wstecz-widok-historii)
+
+### Jak wypełnić otwór, którego już nie potrzebuję?
+
+Jeśli otwór jest jeszcze częścią grupy, rozdziel ją poleceniem {{ui:editor.tool.ungroup}}, usuń bryłę tworzącą otwór i zgrupuj resztę ponownie. Jeśli należy do samej bryły, zaznacz ją, kliknij {{ui:editor.tool.deleteFace}}, przytrzymaj [[Shift]] i kliknij wewnątrz otworu, aby zaznaczyć całą jego ściankę, a następnie naciśnij [[Delete]]: sąsiednie ściany zamkną lukę. W otworze z narożnikami kliknij każdą ściankę, a w otworze z dnem także dno. Zaimportowany plik STL, OBJ lub 3MF wymaga najpierw polecenia {{ui:editor.tool.makeExact}}. Jeśli layerling informuje, że luki nie da się zamknąć, wstaw w otwór własną bryłę i zgrupuj oba elementy.
+
+Więcej: [Usuwanie ścian](chapter:edges-and-hollowing#usuwanie-scian)
 
 ### Jak umieścić otwór na środku trójkąta?
 

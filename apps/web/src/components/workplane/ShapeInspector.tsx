@@ -745,7 +745,15 @@ import {
   normalizeShapedWall, normalizeShapedWidest, SHAPED_BOTTOM_MODES, shapedBulgeRange, shapedBulges, shapedCylinderPatch, shapedCylinderPlan, shapedEdgeHeight, type ShapedCylinderFields,
 } from "@/lib/shapedCylinder";
 import { normalizeHeadCrown, normalizeHeadJaw, normalizeHeadNeck, normalizeHeadTop } from "@/lib/headShape";
-import { MAX_TRAPEZOHEDRON_SIDES, MIN_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
+import {
+  MAX_TRAPEZOHEDRON_FLAT,
+  MAX_TRAPEZOHEDRON_SIDES,
+  MIN_TRAPEZOHEDRON_FLAT,
+  MIN_TRAPEZOHEDRON_SIDES,
+  normalizeTrapezohedronFlat,
+  normalizeTrapezohedronSides,
+  trapezohedronSizeForSides,
+} from "@/lib/trapezohedronShape";
 import { screwBossFootprint, screwBossPlan, screwBossSize, screwBossSizes, normalizeScrewBossFastener, MAX_SCREW_BOSS_GUSSETS, type ScrewBossFastener } from "@/lib/screwBoss";
 import { LATCH_PARTS, latchBox, latchPartSwitch, latchPlan, MAX_LATCH_GRIP, MAX_LATCH_SPACING, MAX_LATCH_WIDTH, MIN_LATCH_GRIP, MIN_LATCH_WIDTH, normalizeLatchPart, type LatchFields } from "@/lib/latchShape";
 import { snapFitCatchBox, snapFitPlan, SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH, type SnapFitPart } from "@/lib/snapFit";
@@ -7904,6 +7912,28 @@ function getShapePropertiesWithAppLimits(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      {
+        id: "trapezohedronTopFlat",
+        label: t("prop.trapezohedronTopFlat"),
+        value: normalizeTrapezohedronFlat(shape.trapezohedronTopFlat),
+        min: MIN_TRAPEZOHEDRON_FLAT,
+        max: MAX_TRAPEZOHEDRON_FLAT,
+        typedMax: MAX_TRAPEZOHEDRON_FLAT,
+        step: 1,
+        hint: t("prop.trapezohedronTopFlatHint"),
+        onChange: (value) => onUpdate({ trapezohedronTopFlat: normalizeTrapezohedronFlat(value) }),
+      },
+      {
+        id: "trapezohedronBottomFlat",
+        label: t("prop.trapezohedronBottomFlat"),
+        value: normalizeTrapezohedronFlat(shape.trapezohedronBottomFlat),
+        min: MIN_TRAPEZOHEDRON_FLAT,
+        max: MAX_TRAPEZOHEDRON_FLAT,
+        typedMax: MAX_TRAPEZOHEDRON_FLAT,
+        step: 1,
+        hint: t("prop.trapezohedronBottomFlatHint"),
+        onChange: (value) => onUpdate({ trapezohedronBottomFlat: normalizeTrapezohedronFlat(value) }),
+      },
     ];
   }
 

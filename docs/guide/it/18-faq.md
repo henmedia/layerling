@@ -226,7 +226,7 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Il progetto non viene salvato, anche se lo spazio di archiviazione è quasi vuoto. E adesso?
 
-Allora lo spazio di archiviazione del browser per layerling.com è probabilmente danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
+Spesso il browser è impostato per eliminare i dati dei siti alla chiusura: allora concede a layerling.com solo circa 300 MB anche se segnala molto più spazio libero, rifiuta di salvare appena questo limite è pieno e rischia anche di eliminare i tuoi progetti alla chiusura di tutte le finestre. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi consenti ai siti di salvare dati sul tuo dispositivo (in Chrome in `chrome://settings/content/siteData`; vale anche per l’app installata). Solo se non era questa la causa, elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -415,6 +415,12 @@ Per saperne di più: [Ridimensionare in percentuale](chapter:select-and-arrange#
 Apri la vista cronologia, sposta il cursore sullo stato che aveva ancora la parte, fai clic sulla parte e scegli {{ui:historyView.bringBack}}. Nel progetto attuale arriva una copia, com’era e dov’era, con l’ora nel nome.
 
 Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#rivedere-la-cronologia)
+
+### Come riempio un foro che non mi serve più?
+
+Se il foro fa ancora parte di un gruppo, separalo con {{ui:editor.tool.ungroup}}, elimina il corpo che crea il foro e raggruppa di nuovo il resto. Se appartiene al corpo stesso, seleziona il corpo, fai clic su {{ui:editor.tool.deleteFace}}, tieni premuto [[Maiusc]] e fai clic dentro il foro così da selezionare tutta la sua parete, poi premi [[Canc]]: le facce attorno chiudono il vuoto. In un foro con spigoli fai clic su ogni parete e, in un foro con il fondo, anche sul fondo. Un file STL, OBJ o 3MF importato richiede prima {{ui:editor.tool.makeExact}}. Se layerling segnala che il vuoto non si chiude, inserisci un tuo solido nel foro e raggruppa i due corpi.
+
+Per saperne di più: [Eliminare facce](chapter:edges-and-hollowing#eliminare-facce)
 
 ### Come metto un foro al centro di un triangolo?
 

@@ -226,7 +226,7 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-d
 
 ### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
 
-Dann ist der Speicher des Browsers für layerling.com vermutlich beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
+Oft ist der Browser so eingestellt, dass er Websitedaten beim Schließen löscht: Er gibt layerling.com dann nur rund 300 MB, obwohl er viel mehr freien Platz meldet, verweigert ab da das Speichern und löscht beim Schließen aller Fenster womöglich auch deine Entwürfe. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Erlaube Websites danach das Speichern von Daten auf deinem Gerät (in Chrome unter `chrome://settings/content/siteData`; das gilt auch für die installierte App). Nur wenn das nicht die Ursache war, lösche in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-deine-sicherung)
 
@@ -415,6 +415,12 @@ Mehr dazu: [Um Prozent skalieren](chapter:select-and-arrange#um-prozent-skaliere
 Öffne die Verlaufsansicht, schiebe den Regler auf den Stand, der das Teil noch hatte, klicke das Teil an und wähle {{ui:historyView.bringBack}}. Eine Kopie landet im aktuellen Entwurf, so wie sie war und wo sie war, mit der Uhrzeit im Namen.
 
 Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:select-and-arrange#zurueckschauen-die-verlaufsansicht)
+
+### Wie fülle ich ein Loch, das ich nicht mehr brauche?
+
+Ist das Loch noch ein Teil einer Gruppe, löse sie mit {{ui:editor.tool.ungroup}} auf, lösche den Körper, der das Loch macht, und gruppiere den Rest wieder. Gehört es zum Körper selbst, wähle den Körper aus, klicke auf {{ui:editor.tool.deleteFace}}, halte [[Umschalt]] und klicke in das Loch, damit seine ganze Wand gewählt ist, und drücke [[Entf]]: Die Flächen ringsum schließen die Lücke. Klicke bei einem eckigen Loch jede Wand an und bei einem Loch mit Boden auch den Boden. Eine importierte STL-, OBJ- oder 3MF-Datei braucht vorher {{ui:editor.tool.makeExact}}. Sagt layerling, dass sich die Lücke nicht schließen lässt, setze einen eigenen Körper in das Loch und gruppiere beide.
+
+Mehr dazu: [Flächen löschen](chapter:edges-and-hollowing#flaechen-loeschen)
 
 ### Wie setze ich ein Loch in die Mitte eines Dreiecks?
 

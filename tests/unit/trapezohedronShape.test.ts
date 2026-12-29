@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import type * as THREE from "three";
 import {
   createTrapezohedronGeometry,
+  DEFAULT_TRAPEZOHEDRON_FLAT,
   DEFAULT_TRAPEZOHEDRON_SIDES,
+  MAX_TRAPEZOHEDRON_FLAT,
   MAX_TRAPEZOHEDRON_SIDES,
+  MIN_TRAPEZOHEDRON_FLAT,
   MIN_TRAPEZOHEDRON_SIDES,
+  normalizeTrapezohedronFlat,
   normalizeTrapezohedronSides,
   TRAPEZOHEDRON_CUBE_HEIGHT_RATIO,
   trapezohedronAspect,
@@ -213,5 +217,134 @@ describe("trapezohedron geometry", () => {
       const aspect = trapezohedronAspect(sides);
       expect((shape.depth ?? 0) / (shape.width ?? 1), `sides=${sides}`).toBeCloseTo(aspect.depth / aspect.width, 3);
     }
+  });
+
+  it("normalises flat-end percentages and snaps endpoint slivers", () => {
+    expect(normalizeTrapezohedronFlat(undefined)).toBe(DEFAULT_TRAPEZOHEDRON_FLAT);
+    expect(normalizeTrapezohedronFlat(Number.NaN)).toBe(DEFAULT_TRAPEZOHEDRON_FLAT);
+    expect(normalizeTrapezohedronFlat(-10)).toBe(MIN_TRAPEZOHEDRON_FLAT);
+    expect(normalizeTrapezohedronFlat(0.05)).toBe(MIN_TRAPEZOHEDRON_FLAT);
+    expect(normalizeTrapezohedronFlat(50)).toBe(50);
+    expect(normalizeTrapezohedronFlat(99.95)).toBe(MAX_TRAPEZOHEDRON_FLAT);
+    expect(normalizeTrapezohedronFlat(150)).toBe(MAX_TRAPEZOHEDRON_FLAT);
+  });
+
+  it("builds closed, planar, outward-facing meshes when flattened at top, bottom, or both ends", () => {
+    const flatCases: Array<[number, number]> = [
+      [50, 0],
+      [0, 50],
+      [45, 35],
+      [100, 0],
+      [0, 100],
+      [100, 100],
+      [1, 99],
+    ];
+    const sizeCases: Array<[number, number, number]> = [
+      [20, 20, 20],
+      [30, 1.5, 18],
+      [12, 120, 16],
+    ];
+    for (const sides of TEST_SIDES) {
+      for (const [topFlat, bottomFlat] of flatCases) {
+        for (const [width, height, depth] of sizeCases) {
+          const { vertices, faces } = trapezohedronData(width, height, depth, sides, topFlat, bottomFlat);
+          const expectedFaces = 2 * sides + (topFlat > 0 ? 1 : 0) + (bottomFlat > 0 ? 1 : 0);
+          expect(faces, `sides=${sides} flat=${topFlat}/${bottomFlat}`).toHaveLength(expectedFaces);
+
+          // Every directed half-edge must have an exact opposite half-edge (watertight closed manifold).
+          const halfEdges = new Map<string, number>();
+          for (const face of faces) {
+            expect(face.length).toBeGreaterThanOrEqual(3);
+            for (let i = 0; i < face.length; i += 1) {
+              const u = face[i];
+              const v = face[(i + 1) % face.length];
+              const key = `${u}->${v}`;
+              halfEdges.set(key, (halfEdges.get(key) ?? 0) + 1);
+            }
+            // Every polygon face must be strictly planar.
+            const a = vertices[face[0]];
+            const b = vertices[face[1]];
+            const c = vertices[face[2]];
+            const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
+            const vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+            const nx = uy * vz - uz * vy;
+            const ny = uz * vx - ux * vz;
+            const nz = ux * vy - uy * vx;
+            const len = Math.hypot(nx, ny, nz);
+            expect(len).toBeGreaterThan(1e-9);
+            for (let i = 3; i < face.length; i += 1) {
+              const p = vertices[face[i]];
+              const dist = Math.abs((p.x - a.x) * nx + (p.y - a.y) * ny + (p.z - a.z) * nz) / len;
+              expect(dist, `planar sides=${sides} flat=${topFlat}/${bottomFlat}`).toBeLessThan(1e-11);
+            }
+          }
+          for (const [key, count] of halfEdges) {
+            expect(count).toBe(1);
+            const [u, v] = key.split("->");
+            expect(halfEdges.get(`${v}->${u}`), `twin for ${key} sides=${sides} flat=${topFlat}/${bottomFlat}`).toBe(1);
+          }
+
+          const geometry = createTrapezohedronGeometry(width, height, depth, sides, topFlat, bottomFlat);
+          expect(signedMeshVolume(geometry)).toBeGreaterThan(0);
+
+          // Every triangle normal points outward from an interior point (0, height / 2, 0).
+          const pos = geometry.getAttribute("position");
+          const norm = geometry.getAttribute("normal");
+          for (let i = 0; i + 2 < pos.count; i += 3) {
+            const cx = (pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2)) / 3;
+            const cy = (pos.getY(i) + pos.getY(i + 1) + pos.getY(i + 2)) / 3 - height / 2;
+            const cz = (pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2)) / 3;
+            const dot = cx * norm.getX(i) + cy * norm.getY(i) + cz * norm.getZ(i);
+            expect(dot, `outward sides=${sides} flat=${topFlat}/${bottomFlat}`).toBeGreaterThan(0);
+          }
+
+          // Bounding box fills [-width/2, width/2] x [0, height] x [-depth/2, depth/2] exactly.
+          geometry.computeBoundingBox();
+          const box = geometry.boundingBox!;
+          expect(box.min.x).toBeCloseTo(-width / 2, 5);
+          expect(box.max.x).toBeCloseTo(width / 2, 5);
+          expect(box.min.y).toBeCloseTo(0, 5);
+          expect(box.max.y).toBeCloseTo(height, 5);
+          expect(box.min.z).toBeCloseTo(-depth / 2, 5);
+          expect(box.max.z).toBeCloseTo(depth / 2, 5);
+        }
+      }
+    }
+  });
+
+  it("leaves existing designs without flat-end fields identical to 0/0", () => {
+    const legacy = trapezohedronData(20, 20, 19.02, 5);
+    const explicitZero = trapezohedronData(20, 20, 19.02, 5, 0, 0);
+    expect(legacy).toEqual(explicitZero);
+  });
+
+  it("survives a .lyl round trip with flat-end settings intact", async () => {
+    const asset = toolbarShapeAssets.find((entry) => entry.id === "trapezohedron")!;
+    const shape = makeShapeFromAsset(asset, { x: 4, z: -6 }, {
+      sides: 8,
+      trapezohedronTopFlat: 55,
+      trapezohedronBottomFlat: 30,
+    });
+    expect(shape.trapezohedronTopFlat).toBe(55);
+    expect(shape.trapezohedronBottomFlat).toBe(30);
+
+    const bytes = await exportLylProject({
+      projectName: "Flat Trapezohedron Round Trip",
+      createdAt: 1_700_000_000_000,
+      modifiedAt: 1_700_000_100_000,
+      shapes: [shape],
+      history: [editorHistoryEntry([shape], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const restored = await importLylProject(bytes);
+    const loaded = restored.shapes[0] as WorkplaneShape;
+    expect(loaded.kind).toBe("trapezohedron");
+    expect(loaded.sides).toBe(8);
+    expect(loaded.trapezohedronTopFlat).toBe(55);
+    expect(loaded.trapezohedronBottomFlat).toBe(30);
   });
 });

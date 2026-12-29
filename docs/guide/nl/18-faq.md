@@ -226,7 +226,7 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:files-and-saving#jouw-ontwerpen-jou
 
 ### Het ontwerp wordt niet opgeslagen, hoewel de opslag bijna leeg is. Wat nu?
 
-Dan is de opslag van de browser voor layerling.com waarschijnlijk beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
+Vaak staat de browser ingesteld om sitegegevens bij het sluiten te wissen: hij geeft layerling.com dan maar ongeveer 300 MB terwijl hij veel meer vrije ruimte meldt, weigert op te slaan zodra dat vol is en kan bij het sluiten van alle vensters ook je ontwerpen wissen. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Sta daarna toe dat sites gegevens op je apparaat opslaan (in Chrome onder `chrome://settings/content/siteData`; dat geldt ook voor de geïnstalleerde app). Verwijder alleen als dat niet de oorzaak was de sitegegevens van layerling.com in de instellingen van de browser (in Chrome onder `chrome://settings/content/all`), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:files-and-saving#jouw-ontwerpen-jouw-back-up)
 
@@ -415,6 +415,12 @@ Meer: [Schalen in procenten](chapter:select-and-arrange#schalen-in-procenten)
 Open de geschiedenisweergave, schuif de regelaar naar de stand die het onderdeel nog had, klik op het onderdeel en kies {{ui:historyView.bringBack}}. Er komt een kopie in het huidige ontwerp, zoals het onderdeel was en waar het stond, met de tijd in de naam.
 
 Meer: [Terugkijken: de geschiedenisweergave](chapter:select-and-arrange#terugkijken-de-geschiedenisweergave)
+
+### Hoe vul ik een gat dat ik niet meer nodig heb?
+
+Is het gat nog onderdeel van een groep, haal de groep uit elkaar met {{ui:editor.tool.ungroup}}, verwijder het lichaam dat het gat maakt en groepeer de rest opnieuw. Hoort het bij het lichaam zelf, selecteer dan het lichaam, klik op {{ui:editor.tool.deleteFace}}, houd [[Shift]] ingedrukt en klik in het gat zodat de hele wand is gekozen, en druk op [[Delete]]: de vlakken eromheen sluiten de opening. Klik bij een hoekig gat op elke wand en bij een gat met een bodem ook op de bodem. Een geïmporteerde STL, OBJ of 3MF heeft eerst {{ui:editor.tool.makeExact}} nodig. Zegt layerling dat de opening niet kan worden gesloten, zet dan een eigen lichaam in het gat en groepeer beide.
+
+Meer: [Vlakken verwijderen](chapter:edges-and-hollowing#vlakken-verwijderen)
 
 ### Hoe zet ik een gat in het midden van een driehoek?
 

@@ -226,7 +226,7 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 ### Proiectul nu se salvează, deși spațiul de stocare este aproape gol. Ce fac?
 
-Atunci spațiul de stocare al browserului pentru layerling.com este probabil deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
+Adesea browserul este setat să șteargă datele site-urilor la închidere: atunci îi oferă lui layerling.com doar aproximativ 300 MB, deși raportează mult mai mult spațiu liber, refuză să salveze odată ce se umple și poate șterge și proiectele când se închid toate ferestrele. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi permite site-urilor să salveze date pe dispozitiv (în Chrome la `chrome://settings/content/siteData`; asta acoperă și aplicația instalată). Doar dacă nu aceasta era cauza, șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ Mai mult: [Scalare în procente](chapter:select-and-arrange#scalare-in-procente)
 Deschide vederea istoricului, mută cursorul la starea în care piesa mai exista, fă clic pe piesă și alege {{ui:historyView.bringBack}}. O copie ajunge în proiectul curent așa cum era și unde era, cu ora în nume.
 
 Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Cum umplu o gaură de care nu mai am nevoie?
+
+Dacă gaura face încă parte dintr-un grup, desparte grupul cu {{ui:editor.tool.ungroup}}, șterge corpul care face gaura și grupează din nou restul. Dacă aparține corpului însuși, selectează corpul, fă clic pe {{ui:editor.tool.deleteFace}}, ține apăsat [[Shift]] și fă clic în interiorul găurii ca să fie ales întregul ei perete, apoi apasă [[Delete]]: fețele din jur închid golul. La o gaură cu colțuri, fă clic pe fiecare perete, iar la o gaură cu fund, și pe fund. Un fișier STL, OBJ sau 3MF importat are nevoie mai întâi de {{ui:editor.tool.makeExact}}. Dacă layerling spune că golul nu se închide, pune un corp al tău în gaură și grupează cele două.
+
+Mai mult: [Ștergerea fețelor](chapter:edges-and-hollowing#stergerea-fetelor)
 
 ### Cum fac o gaură exact în mijlocul unui triunghi?
 
