@@ -550,3 +550,13 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 תחת {{ui:prop.ribFootShape}} הבסיס הוא {{ui:rib.footSquare}} או {{ui:rib.footOval}}. הבסיס האליפטי הוא אליפסה במבט מלמעלה, ללא פינות שעלולות להתרומם מהמשטח כשהפלסטיק מתכווץ בזמן שהוא מתקרר. הוא רחב כמו הבסיס וארוך מספיק כך שבשני קצות הצלע הוא עדיין רחב פי שניים מהצלע, כך שגם הקצוות עומדים עליו (מתחת למשולש תמיכה זו חצי אליפסה, מהדופן עד מעבר לקצה). בבסיס צר מכ-2.7 פעמים הצלע האליפסה הייתה מתארכת: היא נעצרת באורך של פעם וחצי מאורך הצלע, אך אף פעם לא קצרה כל כך שהקצוות יעמדו על כלום. הצורה גדלה בכמות שמגיעה מעבר לקצוות; הצלע שומרת על אורכה.
 
 צלע בעובי דומה לדופן או קצת דקה ממנה, כפולה של רוחב הקו (0.8 או 1.6 מ"מ עם דיזה של 0.4 מ"מ), וגבוהה בכמה מונים מעוביה, מקשיחה בלי למשוך את הדופן מצורתה. כמה צלעות בשורה מגיעות מ-{{ui:editor.tool.array}}; קבצו אותן עם הקופסה.
+
+## מחברי מדפים
+
+{{ui:shape.shelfConnector}} תחת {{ui:library.section.wallSystem}} יוצר מחברים לחיבור לוחות ליחידת מדפים: {{ui:shelfConnector.type.corner}}, {{ui:shelfConnector.type.t}}, {{ui:shelfConnector.type.cross}} ו-{{ui:shelfConnector.type.straight}}. כל זרוע היא תעלת U על בסיס סגור משותף ללא מחיצות פנימיות בצומת, כך שאחד הלוחות יכול לעבור ברצף והשני להישען עליו.
+
+![ארבעת סוגי מחברי המדפים זה לצד זה: פינה, T, צלב וישר, עם ההגדרות מימין.](shot:shelf-connector)
+
+יש להדפיס את המחבר כשהבסיס הסגור מונח שטוח על מיטת ההדפסה והתעלות פתוחות כלפי מעלה, ללא צורך בתמיכות. {{ui:prop.shelfConnectorBoardThickness}} קובע את העובי האמיתי של הלוחות ו-{{ui:prop.shelfConnectorClearance}} מוסיף מרווח כולל לרוחב התעלה. הפעלת {{ui:prop.shelfConnectorPerArm}} מאפשרת עובי שונה לכל זרוע, וכאשר שתי זרועות נגדיות שונות, {{ui:prop.shelfConnectorAlign}} מיישר אותן {{ui:shelfConnector.align.centered}} או {{ui:shelfConnector.align.flush}}. {{ui:prop.shelfConnectorArmLength}}, {{ui:prop.shelfConnectorGripDepth}}, {{ui:prop.shelfConnectorWall}}, {{ui:prop.shelfConnectorBase}} ו-{{ui:prop.shelfConnectorBrace}} שולטים בממדים, וגרירת המסגרת משנה רק את אורך הזרוע ועומק האחיזה.
+
+{{ui:prop.shelfConnectorBaseScrews}} מוסיף חור בורג שקוע דרך הבסיס אל שפת הלוח, ו-{{ui:prop.shelfConnectorSideScrews}} דרך שתי הדפנות אל פני הלוח. ברגי צד מחזיקים חזק בהרבה מברגים המוברגים לקצה של MDF או דיקט. השוואת {{ui:prop.shelfConnectorScrewHead}} ל-{{ui:prop.shelfConnectorScrewHole}} מבטלת את השיקוע; בורג שאינו נכנס מושמט והלוח מציין את הערך המינימלי הנדרש. המחבר הוא גוף CAD מדויק לכלי קצוות וייצוא STEP.

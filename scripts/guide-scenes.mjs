@@ -1470,6 +1470,21 @@ scenes["turning-knob"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("turning-knob");
 };
+// The four shelf connector types side by side: corner, T, cross and straight, with the corner's settings on the right (Discussion #3181).
+scenes["shelf-connector"] = async (ctx) => {
+  await freshEditor(ctx);
+  const cornerId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "corner", shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorBaseScrews: true, x: -55, z: -38, color: "#4a6fa5" });
+  const tId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "t", shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true, x: 40, z: -38, color: "#e0793a" });
+  const crossId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "cross", shelfConnectorBrace: "straight", shelfConnectorBraceSize: 8, shelfConnectorBaseScrews: true, x: -45, z: 45, color: "#5aa469" });
+  const straightId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "straight", shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true, x: 45, z: 45, color: "#8e7cc3" });
+  await ctx.wait(3000);
+  await select(ctx, [cornerId, tId, crossId, straightId]);
+  await frameSelection(ctx);
+  await select(ctx, [cornerId]);
+  await ctx.reveal(ctx.t("prop.shelfConnectorBaseScrews"));
+  await quiet(ctx);
+  await ctx.shot("shelf-connector");
+};
 // A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
 scenes["shaped-cylinder"] = async (ctx) => {
   await freshEditor(ctx);

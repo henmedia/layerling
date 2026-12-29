@@ -550,3 +550,13 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 {{ui:prop.ribFootShape}} 可选 {{ui:rib.footSquare}} 或 {{ui:rib.footOval}}。椭圆形底脚从上面看是一个椭圆，没有转角，塑料冷却收缩时不会从打印平台上翘起。它和底脚一样宽，长度恰好让它在筋的两端仍有筋的两倍宽，这样两端也立在底脚上（三角加强板下面则是半个椭圆，从壁面一直伸到尖端之外）。底脚比筋的约 2.7 倍还窄时，椭圆会很长：它最长到筋长的 1.5 倍，但绝不会短到让两端悬空。形状会因伸出两端的部分而变长，筋本身的长度不变。
 
 厚度与壁厚相当或略薄、为线宽整数倍（0.4 mm 喷嘴用 0.8 或 1.6 mm）、高度为厚度几倍的加强筋，既能加强又不会让壁面变形。多条排成一行用 {{ui:editor.tool.array}}；把它们与盒子分组。
+
+## 层板连接件
+
+{{ui:library.section.wallSystem}}中的{{ui:shape.shelfConnector}}用于把板材组装成置物架：{{ui:shelfConnector.type.corner}}、{{ui:shelfConnector.type.t}}、{{ui:shelfConnector.type.cross}}和{{ui:shelfConnector.type.straight}}。每条臂都是共用封闭底板的 U 型槽，节点内部没有隔墙，任何一块板都可以贯穿而另一块顶接在其侧面。
+
+![四种层板连接件并排展示：转角、T形、十字和直连，右侧为设置面板。](shot:shelf-connector)
+
+打印时将封闭底板平放在打印板上、槽口朝上，无需支撑。{{ui:prop.shelfConnectorBoardThickness}}填写板材实际厚度，{{ui:prop.shelfConnectorClearance}}为槽宽增加总间隙。开启{{ui:prop.shelfConnectorPerArm}}可为各臂分别设置板厚；相对两臂厚度不同时，{{ui:prop.shelfConnectorAlign}}可选择{{ui:shelfConnector.align.centered}}或{{ui:shelfConnector.align.flush}}（T形沿远离支臂的背面齐平）。{{ui:prop.shelfConnectorArmLength}}、{{ui:prop.shelfConnectorGripDepth}}、{{ui:prop.shelfConnectorWall}}、{{ui:prop.shelfConnectorBase}}和{{ui:prop.shelfConnectorBrace}}控制尺寸，拖动外框手柄只改变臂长和夹持深度，不会拉伸板厚、壁厚或孔径。
+
+{{ui:prop.shelfConnectorBaseScrews}}会在底板开设通向板材端面的沉头螺钉孔，{{ui:prop.shelfConnectorSideScrews}}则穿过两侧壁打入板面。在密度板（MDF）或胶合板上，侧面螺钉的握钉力远优于拧入板材端面的底面螺钉。将{{ui:prop.shelfConnectorScrewHead}}设为等于{{ui:prop.shelfConnectorScrewHole}}即可取消沉孔；空间不足的螺钉孔会自动省略并提示所需的最小值。该连接件为精确 CAD 实体，支持倒角圆角和 STEP 导出。

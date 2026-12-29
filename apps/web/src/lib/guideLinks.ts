@@ -140,6 +140,7 @@ export const GUIDE_SECTIONS = {
   flexi: { chapter: "threads", "pt-br": "articulacoes-flexi", de: "flexi-gelenke", en: "flexi-joints", nl: "flexi-scharnieren", ru: "fleksi-sharniry", cs: "flexi-klouby", sl: "flexi-zgibi", hu: "flexi-csuklok", es: "articulaciones-flexi", fr: "articulations-flexi", sv: "flexileder", uk: "gnuchki-sharniri" },
   knurl: { chapter: "threads", "pt-br": "serrilhado", de: "raendelung", en: "knurling", nl: "kartel", ru: "nakatka", cs: "ryhovane-uchopy", sl: "narebricenje", hu: "recezes", es: "moleteado", sv: "laettring", uk: "nakatka" },
   turningKnob: { chapter: "threads", en: "turning-knobs", de: "drehknoepfe", cs: "otocne-knofliky", da: "drejeknapper", es: "perillas-giratorias", fi: "kaeaentoenupit", fr: "boutons-rotatifs", hu: "tekerogombok", it: "manopole-girevoli", ms: "tombol-pusing", nb: "dreieknapper", nl: "draaiknoppen", pl: "pokretla", "pt-br": "botoes-giratorios", "pt-pt": "botoes-rotativos", ro: "butoane-rotative", ru: "povorotnye-ruchki", sl: "vrtljivi-gumbi", sv: "vred", tr: "cevirme-duegmeleri", uk: "povorotni-ruchki" },
+  shelfConnector: { chapter: "threads", en: "shelf-connectors", de: "regalverbinder", cs: "spojky-polic", da: "hyldesamlere", es: "conectores-de-estante", fi: "hyllyliittimet", fr: "connecteurs-d-etagere", hu: "polcoesszekoetok", it: "connettori-per-mensole", ms: "penyambung-rak", nb: "hyllekoblinger", nl: "plankverbinders", pl: "laczniki-polek", "pt-br": "conectores-de-prateleira", "pt-pt": "conectores-de-prateleira", ro: "conectori-de-raft", ru: "soediniteli-polok", sl: "spojniki-za-police", sv: "hyllkopplingar", tr: "raf-baglant-parcalar", uk: "z-yednuvachi-polits" },
   dovetail: { chapter: "threads", "pt-br": "rabo-de-andorinha", de: "schwalbenschwanz", en: "dovetail", nl: "zwaluwstaart", ru: "lastochkin-khvost", cs: "rybinovy-spoj", sl: "lastovicji-rep", hu: "fecskefark", es: "cola-de-milano", sv: "laxstjaert", uk: "lastivchin-khvist" },
   screwBoss: { chapter: "threads", "pt-br": "torre-para-parafuso", de: "schraubdom", en: "screw-boss", nl: "schroefpaal", fr: "bossage-a-vis", ru: "bobyshka-pod-vint", cs: "sroubovy-sloupek", sl: "vijacni-steber", da: "skruetap", hu: "csavaroszlop", es: "torreta-para-tornillo", it: "torretta-per-viti", pl: "tulejka-na-wkret", ar: "screw-boss", sv: "skruvfaeste", uk: "stiyka-pid-gvint" },
   snapFit: { chapter: "threads", "pt-br": "trava-de-encaixe", de: "schnapphaken", en: "snap-fit", nl: "klikhaak", fr: "clip-a-encliqueter", ru: "zashchelka", cs: "zaklapavaci-hacek", sl: "zaskocna-kljukica", da: "snaplas", hu: "pattintos-kampo", es: "clip-de-encaje", it: "gancio-a-scatto", pl: "zatrzask", ar: "snap-fit", sv: "snaepplas", uk: "zashchipka" },
@@ -351,6 +352,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "knurl";
     case "turningKnob":
       return "turningKnob";
+    case "shelfConnector":
+      return "shelfConnector";
     case "dovetail":
       return "dovetail";
     case "screwBoss":

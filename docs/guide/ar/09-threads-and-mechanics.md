@@ -550,3 +550,13 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 في {{ui:prop.ribFootShape}} تكون القاعدة {{ui:rib.footSquare}} أو {{ui:rib.footOval}}. القاعدة البيضاوية إهليلج إذا نظرت إليها من فوق، بلا زوايا قد ترتفع عن سرير الطباعة حين ينكمش البلاستيك وهو يبرد. عرضها عرض القاعدة، وطولها بالقدر الذي يجعلها عند طرفي الضلع لا تزال ضعف عرض الضلع، فيقف الطرفان عليها أيضًا (وتحت الدعامة المثلثة هي نصف إهليلج من الجدار إلى ما بعد الرأس). وإذا كانت القاعدة أضيق من نحو 2.7 مرة من سماكة الضلع لطال الإهليلج كثيرًا: فيتوقف عند مرة ونصف من طول الضلع، لكنه لا يقصر أبدًا حتى يبقى الطرفان في الهواء. يطول الشكل بقدر ما يمتد بعد الطرفين، ويحتفظ الضلع بطوله.
 
 الضلع الذي بسماكة الجدار تقريبًا أو أرفع قليلًا، ومضاعف لعرض الخط (0.8 أو 1.6 مم مع فوهة 0.4 مم)، وأعلى من سماكته بضع مرات، يقوّي دون أن يشوّه الجدار. عدة أضلاع في صف عبر {{ui:editor.tool.array}}؛ اجمعها مع العلبة.
+
+## موصلات الرفوف
+
+ينشئ {{ui:shape.shelfConnector}} ضمن {{ui:library.section.wallSystem}} موصلات لربط الألواح في وحدة رفوف: {{ui:shelfConnector.type.corner}} و{{ui:shelfConnector.type.t}} و{{ui:shelfConnector.type.cross}} و{{ui:shelfConnector.type.straight}}. يتكون كل ذراع من قناة على شكل U فوق قاعدة مغلقة مشتركة، وتلتقي القنوات عند العقدة بلا جدران داخلية حتى يمر أحد اللوحين ويستند الآخر إليه.
+
+![أنواع موصلات الرفوف الأربعة جنبًا إلى جنب: زاوية وT ومتقاطع ومستقيم مع الإعدادات.](shot:shelf-connector)
+
+يُطبع الموصل مستلقيًا على قاعدته المغلقة مع فتح القنوات للأعلى دون حاجة إلى دعامات طباعة. يحدد {{ui:prop.shelfConnectorBoardThickness}} السماكة الحقيقية للألواح ويضيف {{ui:prop.shelfConnectorClearance}} الخلوص الكلي للعرض. يتيح {{ui:prop.shelfConnectorPerArm}} سماكة مختلفة لكل ذراع، وعند اختلاف ذراعين متقابلين يضبط {{ui:prop.shelfConnectorAlign}} المحاذاة على {{ui:shelfConnector.align.centered}} أو {{ui:shelfConnector.align.flush}}. وتضبط {{ui:prop.shelfConnectorArmLength}} و{{ui:prop.shelfConnectorGripDepth}} و{{ui:prop.shelfConnectorWall}} و{{ui:prop.shelfConnectorBase}} و{{ui:prop.shelfConnectorBrace}} أبعاد الموصل، بينما يغيّر سحب الإطار طول الذراع وعمق الإدخال فقط.
+
+يضيف {{ui:prop.shelfConnectorBaseScrews}} ثقب برغي غاطسًا في القاعدة نحو حافة اللوح، ويضيف {{ui:prop.shelfConnectorSideScrews}} ثقبًا عبر الجدارين الجانبيين نحو وجهي اللوح. تثبت البراغي الجانبية بقوة أكبر بكثير من البراغي المثبتة في حافة ألواح MDF أو الخشب الرقائقي. عند تساوي {{ui:prop.shelfConnectorScrewHead}} مع {{ui:prop.shelfConnectorScrewHole}} يُلغى الغاطس، وأي برغي لا يتسع يُحذف مع بيان القيمة الكافية. الموصل جسم CAD دقيق للأدوات وتصدير STEP.

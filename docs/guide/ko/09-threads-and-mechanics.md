@@ -550,3 +550,13 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 {{ui:prop.ribFootShape}} 옵션에서는 {{ui:rib.footSquare}} 또는 {{ui:rib.footOval}} 발판 모양을 선택합니다. 타원형 발판은 위에서 보았을 때 타원 모양이라 플라스틱이 식으면서 수축할 때 모서리가 들뜨는 현상을 막아 줍니다. 너비는 발판 너비와 같고 길이는 리브 양 끝에서도 여전히 리브 두께의 2배 너비가 확보되어 리브 끝이 발판 위에 안정적으로 얹히도록 결정됩니다(거셋 아래에서는 벽에서 출발해 끝을 지나치는 반타원 형태). 발판이 리브 두께의 약 2.7배보다 좁을 때는 타원이 너무 길어지지 않도록 리브 길이의 1.5배까지만 늘어나되, 리브 끝이 공중에 뜨지 않을 최소 길이는 유지합니다. 전체 도형 크기는 발판이 끝으로 뻗은 만큼 커지지만 리브 자체의 길이는 유지됩니다.
 
 벽 두께와 같거나 약간 얇고 노즐 선폭의 배수(0.4 mm 노즐 기준 0.8 mm 또는 1.6 mm)인 두께에, 두께의 몇 배 높이로 리브를 세우면 벽을 뒤틀리게 하지 않으면서도 튼튼하게 보강할 수 있습니다. 여러 개의 리브를 일정 간격으로 늘어놓으려면 {{ui:editor.tool.array}} 도구를 사용한 뒤 상자와 그룹화하세요.
+
+## 선반 커넥터
+
+{{ui:library.section.wallSystem}}의 {{ui:shape.shelfConnector}}는 판재를 선반으로 연결하는 브래킷을 만듭니다: {{ui:shelfConnector.type.corner}}, {{ui:shelfConnector.type.t}}, {{ui:shelfConnector.type.cross}}, {{ui:shelfConnector.type.straight}}. 각 암은 닫힌 바닥 위의 U자 홈이며, 교차부에는 내부 벽이 없어 어느 판재든 통과시키고 다른 판재를 맞댈 수 있습니다.
+
+![네 가지 선반 커넥터(코너, T자, 십자, 직선)와 오른쪽 설정 패널.](shot:shelf-connector)
+
+닫힌 바닥이 빌드 플레이트에 닿고 홈이 위를 향하도록 놓고 출력하면 서포트가 필요하지 않습니다. {{ui:prop.shelfConnectorBoardThickness}}에는 실제 판재 두께를, {{ui:prop.shelfConnectorClearance}}에는 홈 전체 여유 간격을 입력합니다. {{ui:prop.shelfConnectorPerArm}}을 켜면 암마다 다른 두께를 지정할 수 있고, 마주 보는 암이 다르면 {{ui:prop.shelfConnectorAlign}}에서 {{ui:shelfConnector.align.centered}} 또는 {{ui:shelfConnector.align.flush}}를 선택합니다. {{ui:prop.shelfConnectorArmLength}}, {{ui:prop.shelfConnectorGripDepth}}, {{ui:prop.shelfConnectorWall}}, {{ui:prop.shelfConnectorBase}}, {{ui:prop.shelfConnectorBrace}}로 크기를 조절하며, 프레임 핸들을 끌면 암 길이와 삽입 깊이만 바뀝니다.
+
+{{ui:prop.shelfConnectorBaseScrews}}는 바닥을 통해 판재 단면으로, {{ui:prop.shelfConnectorSideScrews}}는 양쪽 측벽을 통해 판재 면으로 접시머리 나사 구멍을 냅니다. MDF나 합판에서는 단면에 박는 바닥 나사보다 측면 나사가 훨씬 강하게 고정됩니다. {{ui:prop.shelfConnectorScrewHead}}를 {{ui:prop.shelfConnectorScrewHole}}과 같게 두면 접시머리 가공이 생략되며, 공간이 부족한 나사는 자동으로 제외되고 필요한 최소값이 표시됩니다. 모서리 편집과 STEP 내보내기를 지원하는 정확한 CAD 솔리드입니다.

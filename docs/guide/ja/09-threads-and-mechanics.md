@@ -550,3 +550,13 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 {{ui:prop.ribFootShape}}では{{ui:rib.footSquare}}または{{ui:rib.footOval}}を選べます。だ円の足は上から見るとだ円形になっており、プラスチックが冷えてちぢむときにベッドからめくれ上がる原因になる角がありません。幅は足の幅と同じで、長さはリブの両はしでもリブの 2 倍の幅が残るくらいのちょうどよい長さになり、両はしもしっかり足の上に乗ります（三角リブの下では壁から先端をこえるまで半分のだ円形になります）。足の幅がリブの約 2.7 倍よりせまいとだ円が長くなりすぎるため、リブの長さの 1.5 倍で止まりますが、両はしがはみ出すほど短くなることはありません。両はしから飛び出したぶんだけシェイプが長くなりますが、リブそのものの長さは変わりません。
 
 リブの厚さは壁と同じくらいか少しうすめ（0.4 mm ノズルならライン幅の倍数の 0.8 mm や 1.6 mm）にし、高さを厚さの何倍かにすると、壁をゆがませずにしっかり支えられます。同じものをいくつか並べるには{{ui:editor.tool.array}}を使い、箱とグループ化してください。
+
+## 棚コネクタ
+
+{{ui:library.section.wallSystem}}にある{{ui:shape.shelfConnector}}は、板を組み合わせて棚を作るための接続パーツです。{{ui:shelfConnector.type.corner}}・{{ui:shelfConnector.type.t}}・{{ui:shelfConnector.type.cross}}・{{ui:shelfConnector.type.straight}}の4種類があり、各アームは共通の底面を持つU字溝になっています。交差部には内壁がないため、どちらの板も通しやすく突き当てて組めます。
+
+![4種類の棚コネクタ（コーナー、T字、十字、直線）と右側の設定画面。](shot:shelf-connector)
+
+閉じた底面をビルドプレートに下向きに置き、溝を上向きにして印刷するためサポートは不要です。{{ui:prop.shelfConnectorBoardThickness}}には実際の板厚を、{{ui:prop.shelfConnectorClearance}}には溝幅の合計すき間を入力します。{{ui:prop.shelfConnectorPerArm}}をオンにするとアームごとに板厚を変えられ、向かい合うアームが異なる場合は{{ui:prop.shelfConnectorAlign}}で{{ui:shelfConnector.align.centered}}または{{ui:shelfConnector.align.flush}}を選べます。{{ui:prop.shelfConnectorArmLength}}、{{ui:prop.shelfConnectorGripDepth}}、{{ui:prop.shelfConnectorWall}}、{{ui:prop.shelfConnectorBase}}、{{ui:prop.shelfConnectorBrace}}で形を調整でき、枠のドラッグはアーム長と差し込み深さだけを変えます。
+
+{{ui:prop.shelfConnectorBaseScrews}}は底面から板の木口（端面）へ、{{ui:prop.shelfConnectorSideScrews}}は両側壁から板の表面へ皿ねじ穴を開けます。MDFや合板では、木口に打つ底面ねじよりも側面ねじの方がしっかり固定できます。{{ui:prop.shelfConnectorScrewHead}}を{{ui:prop.shelfConnectorScrewHole}}と同じにすると皿ザグリなしになり、収まらないねじ穴は省略されて必要な最小値が表示されます。エッジ加工やSTEP出力に対応する正確なCADソリッドです。

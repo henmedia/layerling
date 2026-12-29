@@ -549,3 +549,13 @@ Zaponka s sponko, kot na pokrovu baterije fotoaparata, ki jo sam postaviš na ka
 V {{ui:prop.ribFootShape}} izbereš {{ui:rib.footSquare}} ali {{ui:rib.footOval}}. Ovalno podnožje je od zgoraj elipsa brez vogalov, ki bi se lahko dvignili s podlage, ko se plastika ob ohlajanju krči. Široko je kot podnožje in ravno toliko dolgo, da je na obeh koncih rebra še dvakrat širše od rebra, tako da tudi konca stojita na njem (pod vozlovno pločevino je to polovica elipse od stene do čez konico). Če je podnožje ožje od približno 2,7-kratnika rebra, bi bila elipsa dolga: konča se pri poldrugi dolžini rebra, a nikoli tako kratko, da bi konca visela v zraku. Oblika se podaljša za to, kar sega čez konca; rebro obdrži svojo dolžino.
 
 Rebro približno tako debelo kot stena ali nekoliko tanjše, mnogokratnik širine linije (0,8 ali 1,6 mm pri šobi 0,4 mm) in nekajkrat višje kot debelo ojača, ne da bi steno zvilo. Več v vrsti naredi {{ui:editor.tool.array}}; združi jih s škatlo.
+
+## Spojniki za police
+
+{{ui:shape.shelfConnector}} pod {{ui:library.section.wallSystem}} izdela spojnike za spajanje plošč v regal: {{ui:shelfConnector.type.corner}}, {{ui:shelfConnector.type.t}}, {{ui:shelfConnector.type.cross}} in {{ui:shelfConnector.type.straight}}. Vsak krak je U-kanal na skupnem zaprtem dnu brez notranjih sten v vozlišču, tako da lahko ena plošča teče skozi, druga pa se nasloni nanjo.
+
+![Vse štiri vrste spojnikov za police druga ob drugi: kot, T, križ in raven, desno z nastavitvami.](shot:shelf-connector)
+
+Natisni ga plosko na zaprtem dnu s kanali navzgor – podpore niso potrebne. {{ui:prop.shelfConnectorBoardThickness}} je dejanska debelina plošč, {{ui:prop.shelfConnectorClearance}} pa skupna dodatna zračnost kanala. Z {{ui:prop.shelfConnectorPerArm}} nastaviš debelino za vsak krak posebej; pri različnih nasprotnih krakih {{ui:prop.shelfConnectorAlign}} izbere {{ui:shelfConnector.align.centered}} ali {{ui:shelfConnector.align.flush}}. {{ui:prop.shelfConnectorArmLength}}, {{ui:prop.shelfConnectorGripDepth}}, {{ui:prop.shelfConnectorWall}}, {{ui:prop.shelfConnectorBase}} in {{ui:prop.shelfConnectorBrace}} določajo mere, vlečenje okvirja pa spremeni le dolžino krakov in globino objema.
+
+{{ui:prop.shelfConnectorBaseScrews}} doda ugreznjeno izvrtino skozi dno v čelni rob plošče, {{ui:prop.shelfConnectorSideScrews}} pa skozi obe stranski steni v ploskvi plošče. Stranski vijaki v MDF ali vezani plošči držijo bistveno bolje kot vijaki v čelni rob. Nastavi {{ui:prop.shelfConnectorScrewHead}} enako {{ui:prop.shelfConnectorScrewHole}} za izvrtine brez ugreza; vijaki, za katere ni prostora, se izpustijo z navedbo najmanjše potrebne mere. Spojnik je natančno CAD telo za robove in izvoz STEP.
