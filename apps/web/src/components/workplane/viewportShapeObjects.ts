@@ -3397,7 +3397,6 @@ function drawShapes(
     state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
   }
 
-
   const colorPreview = activeColorPreview.get(state);
   if (colorPreview) {
     setShapeColorPreview(state, colorPreview, shapes);
