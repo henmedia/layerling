@@ -500,6 +500,18 @@ Plasser teksten slik at den rekker like dypt inn i delen som den skal ligge innf
 
 Mer: [Skjære ut et legeme av et annet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hvordan feller jeg en logo inn i en del til en bestemt dybde?
+
+Plasser logoen, for eksempel en skisse eller en importert SVG, foran flaten den skal inn i, for eksempel over et lokk; de to trenger ikke å berøre hverandre. Velg først logoen, deretter delen, og klikk på {{ui:editor.tool.punch}}. Velg {{ui:punch.depthLimit}}, still inn {{ui:punch.depth}}, for eksempel 1 mm, og klikk på {{ui:punch.apply}}: Delen får en lomme med flat bunn i logoens form. Logoen blir stående der den er; slett eller skjul den hvis du ikke trenger den lenger. Skal et stykke i en annen farge ligge i lommen, setter du en {{ui:punch.clearance}} slik at det passer inn.
+
+Mer: [Stanse et omriss gjennom et legeme](chapter:solids-and-holes#stanse-et-omriss-gjennom-et-legeme)
+
+### Hvordan bygger jeg et skipsskrog eller en flykropp ut fra tverrsnittene?
+
+Tegn hvert tverrsnitt (spant) som sin egen skisse eller importer det som en SVG, hver med ett omriss. Stable dem liggende flatt, hvert i den høyden det hører hjemme langs skroget, velg alle sammen, opptil tolv, og klikk på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i innstillingene fører veggene i én kurve gjennom alle sammen. Drei deretter det ferdige legemet for å legge skroget ned. Vil du endre et tverrsnitt senere, åpner du legemet med {{ui:group.edit}}.
+
+Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#skj-ring)
+
 ## Utskrift og eksport
 
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?
@@ -559,6 +571,12 @@ Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-prin
 layerling simulerer ikke bevegelse, ledd eller strømning, men du kan kontrollere delene én stilling om gangen. {{ui:editor.tool.clearance}} viser for hvert par om delene overlapper, berører hverandre eller står for tett. For en del som dreier, setter du rotasjonspunktet på aksen med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} og kontrollerer på nytt. Slik finner du bare kollisjoner i de stillingene du prøver.
 
 Mer: [Kontrollere klaring](chapter:measuring-and-notes#kontrollere-klaring), [Rotere og sette rotasjonspunkt](chapter:select-and-arrange#rotere-og-sette-rotasjonspunkt)
+
+### Hvordan kontrollerer jeg før utskrift om et lokk passer på boksen sin?
+
+Velg lokket eller boksen og klikk på {{ui:editor.tool.clearance}}. Et lokk laget med {{ui:editor.tool.lid}} får sin egen rad, også når det ligger ved siden av boksen: Kontrollen setter det i tankene lukket på boksen og viser den smaleste klaringen på siden. Går ikke lokket på, vises det som er i veien i rødt. Er klaringen for trang, lager du lokket på nytt med en større verdi ved {{ui:lid.gap}}. Lokk som skrus på, har bajonett, skyves inn, har hengsel, låser eller stropp eller er delt, står som {{ui:clearance.kind.unchecked}} i listen; skriv ut et lite prøvepar for disse.
+
+Mer: [Kontrollere klaring](chapter:measuring-and-notes#kontrollere-klaring)
 
 ### Hvorfor sier layerling at en del ikke får plass i skriveren?
 

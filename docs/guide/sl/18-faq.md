@@ -500,6 +500,18 @@ Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegov
 
 Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje-enega-telesa-iz-drugega)
 
+### Kako vdelam logotip v del do določene globine?
+
+Postavi logotip, na primer skico ali uvožen SVG, pred ploskev, v katero naj gre, na primer nad pokrov; telesi se ne rabita dotikati. Najprej izberi logotip, nato del in klikni {{ui:editor.tool.punch}}. Izberi {{ui:punch.depthLimit}}, nastavi {{ui:punch.depth}}, na primer 1 mm, in klikni {{ui:punch.apply}}: del dobi žep z ravnim dnom v obliki logotipa. Logotip ostane, kjer je; izbriši ga ali skrij, če ga ne potrebuješ več. Če naj v žepu leži kos druge barve, nastavi {{ui:punch.clearance}}, da se prilega.
+
+Več: [Izsekovanje obrisa skozi telo](chapter:solids-and-holes#izsekovanje-obrisa-skozi-telo)
+
+### Kako zgradim trup ladje ali letala iz njegovih prerezov?
+
+Nariši vsak prerez (rebro) kot samostojno skico ali ga uvozi kot SVG, vsakega z enim obrisom. Zloži jih plosko drugega nad drugega, vsakega na višino, na kateri stoji vzdolž trupa, izberi vse, do dvanajst, in klikni {{ui:editor.tool.loftSketches}}. Možnost {{ui:inspector.loftSmooth}} v nastavitvah vodi stene v eni krivulji skozi vse prereze. Nato obrni končano telo, da položiš trup. Če boš pozneje želel spremeniti prerez, odpri telo z {{ui:group.edit}}.
+
+Več: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#presek)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?
@@ -559,6 +571,12 @@ Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 layerling ne simulira gibanja, zgibov ali pretoka, lahko pa dele preverjaš položaj za položajem. {{ui:editor.tool.clearance}} za vsak par pokaže, ali se dela prekrivata, dotikata ali sta preblizu skupaj. Pri delu, ki se vrti, z orodjem {{ui:editor.tool.rotationPivot}} postavi vrtišče na os, pod {{ui:inspector.rotation}} vpiši kot in preveri znova. Tako najdeš trke samo v položajih, ki jih preizkusiš.
 
 Več: [Preverjanje zračnosti](chapter:measuring-and-notes#preverjanje-zracnosti), [Vrtenje in postavitev vrtišča](chapter:select-and-arrange#vrtenje-in-postavitev-vrtisca)
+
+### Kako pred tiskom preverim, ali pokrov ustreza svoji škatli?
+
+Izberi pokrov ali njegovo škatlo in klikni {{ui:editor.tool.clearance}}. Pokrov, narejen z orodjem {{ui:editor.tool.lid}}, dobi svojo vrstico, tudi če leži poleg škatle: preverjanje ga v mislih postavi zaprtega na škatlo in pokaže najožjo režo ob strani. Če pokrov ne gre na škatlo, se rdeče prikaže, kar je v napoto. Če je reža pretesna, naredi pokrov znova z večjo vrednostjo pri {{ui:lid.gap}}. Priviti, bajonetni, drsni in razdeljeni pokrovi ter pokrovi s tečajem, zaponkami ali trakom so na seznamu navedeni kot {{ui:clearance.kind.unchecked}}; zanje natisni majhen poskusni par.
+
+Več: [Preverjanje zračnosti](chapter:measuring-and-notes#preverjanje-zracnosti)
 
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 

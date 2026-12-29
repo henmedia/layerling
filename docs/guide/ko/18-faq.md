@@ -500,6 +500,18 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [다른 바디에서 도려내기](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 부품에 로고를 지정한 깊이만큼 파내려면 어떻게 하나요?
+
+스케치나 가져온 SVG 같은 로고를 파낼 면 앞(예: 뚜껑 위)에 놓습니다. 두 도형이 서로 닿아 있을 필요는 없습니다. 먼저 로고를 선택하고 다음으로 부품을 선택한 뒤 {{ui:editor.tool.punch}} 도구를 클릭합니다. {{ui:punch.depthLimit}}을(를) 선택하고 {{ui:punch.depth}}를 예를 들어 1 mm로 설정한 다음 {{ui:punch.apply}} 버튼을 클릭하면 부품에 로고 모양의 바닥이 평평한 홈이 생깁니다. 로고는 제자리에 남으므로 더 이상 필요하지 않으면 삭제하거나 숨기세요. 다른 색의 조각이 홈 안에 들어가야 한다면 잘 맞도록 {{ui:punch.clearance}} 값을 설정하세요.
+
+자세히 보기: [바디를 관통하여 윤곽 펀치하기](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### 단면들로 선체나 항공기 동체를 만들려면 어떻게 하나요?
+
+각 단면(늑골)을 별도의 스케치로 그리거나 윤곽선이 하나씩 있는 SVG로 가져옵니다. 선체를 따라 놓이는 각 높이에 평평하게 쌓아 두고, 최대 12개까지 모두 선택한 뒤 {{ui:editor.tool.loftSketches}} 도구를 클릭합니다. 설정의 {{ui:inspector.loftSmooth}} 옵션을 사용하면 벽면이 모든 단면을 하나의 곡선으로 부드럽게 지나갑니다. 완성된 바디를 돌려 선체를 눕히세요. 나중에 단면을 바꾸고 싶다면 {{ui:group.edit}} 기능으로 바디를 엽니다.
+
+자세히 보기: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?
@@ -559,6 +571,12 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품을 한 위치씩 확인할 수 있습니다. {{ui:editor.tool.clearance}} 기능은 각 쌍마다 부품이 겹치는지, 닿는지, 간격이 너무 좁은지 보여 줍니다. 회전하는 부품은 {{ui:editor.tool.rotationPivot}} 기능으로 회전 중심점을 축에 놓고, {{ui:inspector.rotation}} 항목에 각도를 입력한 뒤 다시 확인하세요. 이 방법으로는 시험해 본 위치에서의 충돌만 찾을 수 있습니다.
 
 자세히 보기: [유격 확인](chapter:measuring-and-notes#checking-clearance), [회전 및 회전 중심점 설정하기](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
+### 출력하기 전에 뚜껑이 상자에 맞는지 어떻게 확인하나요?
+
+뚜껑이나 상자를 선택하고 {{ui:editor.tool.clearance}} 도구를 클릭합니다. {{ui:editor.tool.lid}} 도구로 만든 뚜껑은 상자 옆에 놓여 있어도 별도의 행으로 표시됩니다. 검사는 뚜껑을 상자에 닫은 것으로 가정하고 옆의 가장 좁은 간격을 보여 줍니다. 뚜껑이 들어가지 않으면 걸리는 부분이 빨간색으로 표시됩니다. 간격이 너무 좁다면 {{ui:lid.gap}} 값을 더 크게 해서 뚜껑을 다시 만드세요. 나사형, 바요넷형, 슬라이드형 뚜껑과 경첩, 걸쇠, 연결 끈이 있거나 나눈 뚜껑은 목록에 {{ui:clearance.kind.unchecked}} 항목으로 표시되므로 작은 시험용 한 쌍을 출력해 확인하세요.
+
+자세히 보기: [유격 확인](chapter:measuring-and-notes#checking-clearance)
 
 ### layerling이 부품이 프린터에 맞지 않는다고 하는 이유는 무엇인가요?
 

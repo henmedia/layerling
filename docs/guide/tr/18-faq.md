@@ -500,6 +500,18 @@ Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
+
+Logoyu — örneğin bir eskizi veya içe aktarılmış bir SVG'yi — içine gireceği yüzeyin önüne, örneğin bir kapağın üstüne yerleştirin; ikisinin birbirine dokunması gerekmez. Önce logoyu, sonra parçayı seçin ve {{ui:editor.tool.punch}} aracına tıklayın. {{ui:punch.depthLimit}} seçeneğini seçin, {{ui:punch.depth}} değerini örneğin 1 mm olarak ayarlayın ve {{ui:punch.apply}} düğmesine tıklayın: parçada logo biçiminde düz tabanlı bir cep oluşur. Logo yerinde kalır; artık ihtiyacınız yoksa silin veya gizleyin. Cebin içine ikinci bir renkte parça oturacaksa, yerine sığması için bir {{ui:punch.clearance}} ayarlayın.
+
+Daha fazla bilgi: [Bir dış hattı gövdeden zımbalama](chapter:solids-and-holes#bir-d-s-hatt-goevdeden-z-mbalama)
+
+### Kesitlerinden bir gemi gövdesi veya uçak gövdesi nasıl oluştururum?
+
+Her kesiti (posta) ayrı bir eskiz olarak çizin veya her biri tek bir dış hatta sahip SVG olarak içe aktarın. Hepsini düz yatay biçimde, gövde boyunca ait oldukları yükseklikte üst üste dizin; en fazla on iki tanesini birden seçin ve {{ui:editor.tool.loftSketches}} aracına tıklayın. Ayarlardaki {{ui:inspector.loftSmooth}} duvarları tek bir eğri halinde hepsinin içinden geçirir. Ardından gövdeyi yatırmak için bitmiş gövdeyi döndürün. Daha sonra bir kesiti değiştirmek isterseniz gövdeyi {{ui:group.edit}} ile açın.
+
+Daha fazla bilgi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#kesisim)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?
@@ -559,6 +571,12 @@ Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#
 layerling hareket, mafsal veya akış simülasyonu yapmaz, ama parçaları konum konum kontrol edebilirsiniz. {{ui:editor.tool.clearance}}, her çift için parçaların çakışıp çakışmadığını, birbirine değip değmediğini veya fazla sıkı olup olmadığını gösterir. Dönen bir parçada {{ui:editor.tool.rotationPivot}} ile pivotu eksenin üzerine koyun, {{ui:inspector.rotation}} altına bir açı yazın ve yeniden kontrol edin. Bu yolla yalnızca denediğiniz konumlardaki çarpışmaları bulursunuz.
 
 Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue), [Döndürme ve pivotu ayarlama](chapter:select-and-arrange#doenduerme-ve-pivotu-ayarlama)
+
+### Yazdırmadan önce bir kapağın kutusuna uyup uymadığını nasıl kontrol ederim?
+
+Kapağı veya kutusunu seçin ve {{ui:editor.tool.clearance}} aracına tıklayın. {{ui:editor.tool.lid}} ile yapılan bir kapak, kutunun yanında dursa bile kendi satırını alır: kontrol onu kutunun üzerinde kapalı varsayar ve yanındaki en dar boşluğu gösterir. Kapak yerine oturmuyorsa engel olan kısım kırmızı görünür. Boşluk fazla darsa, kapağı {{ui:lid.gap}} için daha büyük bir değerle yeniden yapın. Vidalı, bayonet, sürgülü, menteşeli, mandallı, bağlı veya bölünmüş kapaklar listede {{ui:clearance.kind.unchecked}} olarak görünür; bunlar için küçük bir deneme çifti yazdırın.
+
+Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue)
 
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 

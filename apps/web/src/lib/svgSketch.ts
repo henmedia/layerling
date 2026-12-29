@@ -317,7 +317,11 @@ function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
   // Where each piece's handles turn to at its ends, all read from the drawing before anything is cut.
   const turns = chain.map((): { start?: { x: number; y: number; length: number }; end?: { x: number; y: number; length: number } } => ({}));
   // A handle of length l turned by the chord c between both directions moves its end by l * c, and the curve by 4/9 of that at most.
-  const kept = (length: number, from: SvgPoint, to: SvgPoint) => Math.min(length, (SMOOTH_JOIN_SHIFT_MM * 9) / 4 / Math.max(1e-12, distance(from, to)));
+  // One only a little too long turns whole: cutting it would leave a sliver of a piece.
+  const kept = (length: number, from: SvgPoint, to: SvgPoint) => {
+    const allowed = (SMOOTH_JOIN_SHIFT_MM * 9) / 4 / Math.max(1e-12, distance(from, to));
+    return allowed > length * 0.9 ? length : allowed;
+  };
   for (let index = 0; index < (closed ? chain.length : chain.length - 1); index += 1) {
     const following = (index + 1) % chain.length;
     const piece = chain[index];

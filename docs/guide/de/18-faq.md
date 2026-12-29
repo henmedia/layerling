@@ -500,6 +500,18 @@ Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein s
 
 Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
+### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
+
+Setze das Logo, etwa eine Skizze oder eine importierte SVG, vor die Fläche, in die es soll, zum Beispiel über einen Deckel; berühren müssen sich die beiden nicht. Wähle zuerst das Logo, dann das Teil und klicke auf {{ui:editor.tool.punch}}. Wähle {{ui:punch.depthLimit}}, stelle {{ui:punch.depth}} ein, zum Beispiel 1 mm, und klicke auf {{ui:punch.apply}}: Das Teil bekommt eine Tasche mit ebenem Boden in Form des Logos. Das Logo bleibt, wo es ist; lösche es oder blende es aus, wenn du es nicht mehr brauchst. Soll ein Stück in einer zweiten Farbe in der Tasche liegen, stelle ein {{ui:punch.clearance}} ein, damit es hineinpasst.
+
+Mehr dazu: [Einen Umriss durch einen Körper stanzen](chapter:solids-and-holes#einen-umriss-durch-einen-koerper-stanzen)
+
+### Wie baue ich einen Schiffs- oder Flugzeugrumpf aus seinen Querschnitten?
+
+Zeichne jeden Querschnitt (Spant) als eigene Skizze oder importiere ihn als SVG, jeweils mit einem Umriss. Staple sie flach liegend, jeden auf der Höhe, auf der er im Rumpf sitzt, wähle alle aus, bis zu zwölf, und klicke auf {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in den Einstellungen führt die Wände in einer Kurve durch alle hindurch. Drehe danach den fertigen Körper, um den Rumpf hinzulegen. Willst du später einen Querschnitt ändern, öffne den Körper mit {{ui:group.edit}}.
+
+Mehr dazu: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#schnittmenge)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -559,6 +571,12 @@ Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fue
 layerling simuliert keine Bewegungen, Gelenke oder Strömungen, aber du kannst die Teile Stellung für Stellung prüfen. {{ui:editor.tool.clearance}} zeigt für jedes Paar, ob sich die Teile überlappen, berühren oder zu eng stehen. Setze bei einem Teil, das sich dreht, mit {{ui:editor.tool.rotationPivot}} den Drehpunkt auf die Achse, gib unter {{ui:inspector.rotation}} einen Winkel ein und prüfe erneut. So findest du Kollisionen nur in den Stellungen, die du ausprobierst.
 
 Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen), [Drehen und den Drehpunkt setzen](chapter:select-and-arrange#drehen-und-den-drehpunkt-setzen)
+
+### Wie prüfe ich vor dem Drucken, ob ein Deckel auf seine Box passt?
+
+Wähle den Deckel oder seine Box und klicke auf {{ui:editor.tool.clearance}}. Ein Deckel aus {{ui:editor.tool.lid}} bekommt eine eigene Zeile, auch wenn er neben der Box liegt: Die Prüfung setzt ihn in Gedanken geschlossen auf die Box und zeigt den engsten Spalt an der Seite. Geht der Deckel nicht drauf, erscheint rot, was im Weg ist. Ist der Spalt zu eng, mach den Deckel neu mit einem größeren Wert bei {{ui:lid.gap}}. Deckel, die gedreht oder eingeschoben werden, und solche mit Scharnier, Verschlüssen oder Band sowie geteilte stehen als {{ui:clearance.kind.unchecked}} in der Liste; drucke dafür ein kleines Probepaar.
+
+Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen)
 
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 

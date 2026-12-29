@@ -500,6 +500,18 @@ Umístěte text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěn
 
 Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Jak zapustím logo do dílu do zvolené hloubky?
+
+Umístěte logo, například náčrt nebo importované SVG, před plochu, do které má přijít, třeba nad víko; obě části se nemusí dotýkat. Vyberte nejprve logo, potom díl a klikněte na {{ui:editor.tool.punch}}. Zvolte {{ui:punch.depthLimit}}, nastavte {{ui:punch.depth}}, například 1 mm, a klikněte na {{ui:punch.apply}}: díl dostane kapsu s rovným dnem ve tvaru loga. Logo zůstane na svém místě; smažte ho nebo skryjte, pokud ho už nepotřebujete. Má-li v kapse ležet díl v druhé barvě, nastavte {{ui:punch.clearance}}, aby se dovnitř vešel.
+
+Více: [Proražení obrysu tělesem](chapter:solids-and-holes#prorazeni-obrysu-telesem)
+
+### Jak postavím trup lodi nebo letadla z jeho příčných řezů?
+
+Nakreslete každý příčný řez jako samostatný náčrt nebo ho importujte jako SVG, každý s jedním obrysem. Naskládejte je naležato, každý ve výšce, kam podél trupu patří, vyberte všechny, až dvanáct, a klikněte na {{ui:editor.tool.loftSketches}}. Volba {{ui:inspector.loftSmooth}} v nastavení povede stěny jednou křivkou skrz všechny řezy. Hotové těleso pak otočte, abyste trup položili. Pokud budete chtít některý řez později upravit, otevřete těleso pomocí {{ui:group.edit}}.
+
+Více: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#prunik)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?
@@ -559,6 +571,12 @@ Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 layerling nesimuluje pohyb, klouby ani proudění, ale díly můžete kontrolovat polohu po poloze. {{ui:editor.tool.clearance}} u každé dvojice ukáže, zda se díly překrývají, dotýkají nebo jsou příliš těsně u sebe. U dílu, který se otáčí, umístěte pomocí {{ui:editor.tool.rotationPivot}} střed otáčení na osu, zadejte úhel v části {{ui:inspector.rotation}} a zkontrolujte znovu. Kolize tak najdete jen v polohách, které vyzkoušíte.
 
 Více: [Kontrola vůle](chapter:measuring-and-notes#kontrola-vule), [Otáčení a střed otáčení](chapter:select-and-arrange#otaceni-a-stred-otaceni)
+
+### Jak před tiskem zkontroluji, zda víko pasuje na svou krabičku?
+
+Vyberte víko nebo jeho krabičku a klikněte na {{ui:editor.tool.clearance}}. Víko vytvořené nástrojem {{ui:editor.tool.lid}} dostane vlastní řádek, i když leží vedle krabičky: kontrola je v myšlenkách nasadí zavřené na krabičku a ukáže nejužší mezeru po straně. Pokud víko nejde nasadit, zobrazí se červeně to, co mu překáží. Je-li mezera příliš těsná, vytvořte víko znovu s větší hodnotou u {{ui:lid.gap}}. Víka šroubovací, bajonetová, posuvná, s pantem, se zámky, s poutkem i rozdělená jsou v seznamu uvedena jako {{ui:clearance.kind.unchecked}}; pro ta vytiskněte malý zkušební pár.
+
+Více: [Kontrola vůle](chapter:measuring-and-notes#kontrola-vule)
 
 ### Proč layerling hlásí, že se díl nevejde do tiskárny?
 

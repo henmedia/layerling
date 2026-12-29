@@ -500,6 +500,18 @@ Placér teksten, så den rækker lige så dybt ind i delen, som den skal være i
 
 Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hvordan forsænker jeg et logo til en bestemt dybde i en del?
+
+Placér logoet, for eksempel en skitse eller en importeret SVG, foran den flade, det skal ind i, for eksempel over et låg; de to behøver ikke at røre hinanden. Vælg først logoet, derefter delen, og klik på {{ui:editor.tool.punch}}. Vælg {{ui:punch.depthLimit}}, indstil {{ui:punch.depth}}, for eksempel 1 mm, og klik på {{ui:punch.apply}}: Delen får en lomme med flad bund i logoets form. Logoet bliver, hvor det er; slet eller skjul det, hvis du ikke længere skal bruge det. Skal et stykke i en anden farve ligge i lommen, så indstil et {{ui:punch.clearance}}, så det passer i.
+
+Mere: [Udstansning af et omrids gennem et legeme](chapter:solids-and-holes#udstansning-af-et-omrids-gennem-et-legeme)
+
+### Hvordan bygger jeg et skibsskrog eller en flykrop ud fra sine tværsnit?
+
+Tegn hvert tværsnit (spant) som sin egen skitse eller importér det som SVG, hver med ét omrids. Stabl dem liggende fladt, hvert i den højde, det sidder i langs skroget, vælg dem alle, op til tolv, og klik på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i indstillingerne fører væggene i én kurve gennem dem alle. Drej bagefter det færdige legeme for at lægge skroget ned. Vil du senere ændre et tværsnit, så åbn legemet med {{ui:group.edit}}.
+
+Mere: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#f-lles)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?
@@ -559,6 +571,12 @@ Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
 layerling simulerer ikke bevægelse, led eller strømning, men du kan kontrollere delene én stilling ad gangen. {{ui:editor.tool.clearance}} viser for hvert par, om delene overlapper, rører hinanden eller sidder for tæt. Sæt rotationspunktet på aksen med {{ui:editor.tool.rotationPivot}} for en del, der drejer, skriv en vinkel under {{ui:inspector.rotation}}, og kontrollér igen. Det finder kun kollisioner i de stillinger, du prøver.
 
 Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum), [Rotation og indstilling af rotationspunkt](chapter:select-and-arrange#rotation-og-indstilling-af-rotationspunkt)
+
+### Hvordan kontrollerer jeg før print, om et låg passer på sin kasse?
+
+Vælg låget eller dets kasse og klik på {{ui:editor.tool.clearance}}. Et låg lavet med {{ui:editor.tool.lid}} får sin egen række, også selv om det ligger ved siden af kassen: Kontrollen sætter det i tankerne lukket på kassen og viser det smalleste mellemrum ved siden. Går låget ikke på, vises det, der er i vejen, med rødt. Er mellemrummet for snævert, så lav låget igen med en større værdi ved {{ui:lid.gap}}. Låg, der drejes eller skydes ind, samt låg med hængsel, låse eller strop og delte låg står som {{ui:clearance.kind.unchecked}} i listen; print et lille prøvepar til dem.
+
+Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum)
 
 ### Hvorfor siger layerling, at en del ikke passer i printeren?
 

@@ -500,6 +500,18 @@ Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen u
 
 Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Miten upotan logon kappaleeseen tiettyyn syvyyteen?
+
+Aseta logo, esimerkiksi luonnos tai tuotu SVG, sen pinnan eteen, johon sen pitää tulla, vaikkapa kannen yläpuolelle; kappaleiden ei tarvitse koskettaa toisiaan. Valitse ensin logo, sitten kappale, ja napsauta työkalua {{ui:editor.tool.punch}}. Valitse {{ui:punch.depthLimit}}, aseta {{ui:punch.depth}}, esimerkiksi 1 mm, ja napsauta {{ui:punch.apply}}: kappaleeseen tulee logon muotoinen tasapohjainen tasku. Logo jää paikalleen; poista tai piilota se, jos et enää tarvitse sitä. Jos taskuun tulee toisen värinen osa, aseta {{ui:punch.clearance}}, jotta se mahtuu sisään.
+
+Lisätietoja: [Ääriviivan lävistäminen kappaleen läpi](chapter:solids-and-holes#aeaeriviivan-laevistaeminen-kappaleen-laepi)
+
+### Miten rakennan laivan tai lentokoneen rungon sen poikkileikkauksista?
+
+Piirrä jokainen poikkileikkaus (kaari) omana luonnoksenaan tai tuo se SVG-tiedostona, jokaisessa yksi ääriviiva. Pinoa ne vaakatasoon, kukin sille korkeudelle, jolle se rungossa kuuluu, valitse kaikki, enintään kaksitoista, ja napsauta työkalua {{ui:editor.tool.loftSketches}}. Asetusten valinta {{ui:inspector.loftSmooth}} ohjaa seinämät yhtenä kaarena kaikkien läpi. Käännä lopuksi valmis kappale, jotta runko asettuu makuulle. Jos haluat myöhemmin muuttaa poikkileikkausta, avaa kappale komennolla {{ui:group.edit}}.
+
+Lisätietoja: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#leikkaus)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?
@@ -559,6 +571,12 @@ Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-f
 layerling ei simuloi liikettä, niveliä eikä virtausta, mutta voit tarkistaa osat asento kerrallaan. {{ui:editor.tool.clearance}} näyttää jokaisesta parista, menevätkö osat päällekkäin, koskettavatko ne toisiaan vai ovatko ne liian lähekkäin. Aseta pyörivän osan kiertopiste akselille työkalulla {{ui:editor.tool.rotationPivot}}, kirjoita kulma kohtaan {{ui:inspector.rotation}} ja tarkista uudelleen. Näin löydät törmäykset vain niistä asennoista, joita kokeilet.
 
 Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-tarkistaminen), [Kiertäminen ja kiertopisteen asettaminen](chapter:select-and-arrange#kiertaeminen-ja-kiertopisteen-asettaminen)
+
+### Miten tarkistan ennen tulostamista, sopiiko kansi laatikkoonsa?
+
+Valitse kansi tai sen laatikko ja napsauta työkalua {{ui:editor.tool.clearance}}. Työkalulla {{ui:editor.tool.lid}} tehty kansi saa oman rivinsä, vaikka se olisi laatikon vieressä: tarkistus asettaa sen ajatuksissa suljettuna laatikon päälle ja näyttää kapeimman raon sivulla. Jos kansi ei mene paikalleen, tiellä oleva kohta näkyy punaisena. Jos rako on liian ahdas, tee kansi uudelleen suuremmalla arvolla kohdassa {{ui:lid.gap}}. Kierrettävät, bajonetti-, liuku-, saranoitu, salvalliset, hihnalliset ja jaetut kannet näkyvät luettelossa merkinnällä {{ui:clearance.kind.unchecked}}; tulosta niitä varten pieni koepari.
+
+Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-tarkistaminen)
 
 ### Miksi layerling sanoo, että osa ei mahdu tulostimeen?
 

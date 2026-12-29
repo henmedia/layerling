@@ -500,6 +500,18 @@ Helyezd el a szöveget úgy, hogy olyan mélyen nyúljon az alkatrészbe, amilye
 
 Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hogyan süllyeszthetek egy logót adott mélységig egy alkatrészbe?
+
+Helyezd a logót, például egy vázlatot vagy importált SVG-t, az elé a felület elé, amelybe bele kell kerülnie, például egy fedél fölé; a kettőnek nem kell érintkeznie. Először a logót jelöld ki, aztán az alkatrészt, és kattints a(z) {{ui:editor.tool.punch}} gombra. Válaszd a(z) {{ui:punch.depthLimit}} opciót, állítsd be a(z) {{ui:punch.depth}} értékét, például 1 mm-re, és kattints a(z) {{ui:punch.apply}} gombra: az alkatrész lapos fenekű, logó alakú zsebet kap. A logó a helyén marad; töröld vagy rejtsd el, ha már nincs rá szükséged. Ha egy második színű darabnak kell a zsebbe kerülnie, állíts be egy {{ui:punch.clearance}} értéket, hogy beleilljen.
+
+Bővebben: [Körvonal átütése egy testen](chapter:solids-and-holes#koervonal-atuetese-egy-testen)
+
+### Hogyan építhetek hajótestet vagy repülőgéptörzset a keresztmetszeteiből?
+
+Rajzolj meg minden keresztmetszetet (bordát) külön vázlatként vagy importáld SVG-ként, mindegyiket egyetlen körvonallal. Halmozd őket laposan egymás fölé, mindegyiket abba a magasságba, ahol a törzsben áll, jelöld ki mindet, legfeljebb tizenkettőt, és kattints a(z) {{ui:editor.tool.loftSketches}} eszközre. A beállításokban a(z) {{ui:inspector.loftSmooth}} egyetlen görbében vezeti át a falakat mindegyiken. Ezután forgasd el a kész testet, hogy lefektesd a törzset. Ha később módosítani akarsz egy keresztmetszetet, nyisd meg a testet a(z) {{ui:group.edit}} gombbal.
+
+Bővebben: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#metszet)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
@@ -559,6 +571,12 @@ Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-n
 A layerling nem szimulál mozgást, csuklókat vagy áramlást, de az alkatrészeket állásonként ellenőrizheted. A(z) {{ui:editor.tool.clearance}} minden párnál megmutatja, hogy az alkatrészek átfedik vagy érintik-e egymást, vagy túl szorosan állnak-e. Forgó alkatrésznél tedd a forgatási pontot a tengelyre ezzel: {{ui:editor.tool.rotationPivot}}, írj be egy szöget itt: {{ui:inspector.rotation}}, majd ellenőrizd újra. Így csak azokban az állásokban találod meg az ütközéseket, amelyeket kipróbálsz.
 
 Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese), [Forgatás és a forgatási pont megadása](chapter:select-and-arrange#forgatas-es-a-forgatasi-pont-megadasa)
+
+### Hogyan ellenőrizhetem nyomtatás előtt, hogy a fedél illik-e a dobozára?
+
+Jelöld ki a fedelet vagy a dobozát, és kattints a(z) {{ui:editor.tool.clearance}} gombra. A(z) {{ui:editor.tool.lid}} eszközzel készült fedél saját sort kap, akkor is, ha a doboz mellett fekszik: az ellenőrzés gondolatban zárva a dobozra teszi, és megmutatja a legszűkebb rést oldalt. Ha a fedél nem megy rá, pirossal jelenik meg, ami útjában van. Ha a rés túl szűk, készítsd el újra a fedelet nagyobb {{ui:lid.gap}} értékkel. A csavaros, bajonettzáras, becsúsztatható, zsanéros, záras, pántos vagy felosztott fedelek {{ui:clearance.kind.unchecked}} jelzéssel szerepelnek a listában; ezekhez nyomtass egy kis próbapárt.
+
+Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese)
 
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 
