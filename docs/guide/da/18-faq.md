@@ -64,7 +64,7 @@ Mere: [Indstillingsvinduet](chapter:view-and-workplane#indstillingsvinduet)
 
 ### Hvordan genbruger jeg dele i andre designs?
 
-En del, du vil sætte ind i mange designs, gemmer du under {{ui:myShapes.title}}: markér den, åbn formbiblioteket og klik på {{ui:myShapes.saveSelection}}. I ethvert design sætter du den ind med et klik eller ved at trække. Skal de markerede dele hellere blive deres eget design, som du bygger videre på, så brug {{ui:newFromSelection.command}}; det åbne design forbliver, som det er.
+For en del, du vil bruge i mange designs, gem den i {{ui:myShapes.title}}: markér den, åbn formbiblioteket og klik på {{ui:myShapes.saveSelection}}. Skal de markerede dele i stedet blive et eget design, brug {{ui:newFromSelection.command}} (eller [[Shift]]/[[Ctrl]]+klik på plusknappen); du kan lade det aktuelle design være uændret, fjerne de kopierede dele eller åbne det nye design med det samme.
 
 Mere: [Egne former](chapter:shapes#egne-former), [Nyt design fra markering](chapter:shapes#nyt-design-fra-markering)
 

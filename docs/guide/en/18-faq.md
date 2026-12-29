@@ -64,7 +64,7 @@ More: [The settings window](chapter:view-and-workplane#the-settings-window)
 
 ### How do I reuse parts in other designs?
 
-For a part you want to put into many designs, keep it in the {{ui:myShapes.title}}: select it, open the shape library and click {{ui:myShapes.saveSelection}}. In any design one click or a drag puts it in. If the selected parts should rather become a design of their own, to start something new from them, use {{ui:newFromSelection.command}}; the design you are in stays as it is.
+For a part you want to put into many designs, keep it in the {{ui:myShapes.title}}: select it, open the shape library and click {{ui:myShapes.saveSelection}}. In any design one click or a drag puts it in. If the selected parts should rather become a design of their own, to start something new from them, use {{ui:newFromSelection.command}} (or [[Shift]]/[[Ctrl]]+click on the plus button); you can leave the current design unchanged, remove the copied parts from it, or open the new design right away.
 
 More: [Custom shapes](chapter:shapes#custom-shapes), [New design from selection](chapter:shapes#new-design-from-selection)
 

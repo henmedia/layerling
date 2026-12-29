@@ -202,7 +202,7 @@ A `Custom shapes` mappa a kezdőlapon is megjelenik. Nyiss meg ott egy alakzatot
 
 ### Új terv a kijelölésből
 
-Ha a kijelölt részekből saját alakzat helyett önálló tervet szeretnél, válaszd a {{ui:newFromSelection.command}} parancsot a jobb kattintásos menüből, az objektumlista címsorából vagy a parancskeresőből ([[Ctrl+K]]). Adj meg egy nevet és erősítsd meg: az új terv csak ezeket a testeket tartalmazza változatlanul, a csoportokkal, mappákkal, munkaterület-beállításokkal és ráccsal, és tiszta előzménnyel indul mellékletek, jegyzetek és referenciapontok nélkül. A megnyitott terv érintetlen marad, az új pedig oda kerül, ahová az új tervek.
+Ha a kijelölt részek saját tervvé váljanak egyéni alakzat helyett, válaszd a {{ui:newFromSelection.command}} parancsot a helyi menüből, az objektumlista címsorából vagy a parancskeresőből ([[Ctrl+K]]), vagy tartsd nyomva a [[Shift]] vagy [[Ctrl]] billentyűt és kattints a plusz gombra ({{ui:dashboard.createDesign}}) a címsorban vagy fókusz módban. Adj meg nevet és erősítsd meg: az új terv csak ezeket a testeket tartalmazza a jelenlegi helyzetükben, csoportjaikkal, mappáikkal, munkafelület-beállításokkal, ráccsal és az aktuális nézettel együtt, tiszta előzményekkel, mellékletek, jegyzetek és referenciapontok nélkül. Két jelölőnégyzet dönt a folytatásról: a {{ui:newFromSelection.openRightAway}} elmenti a jelenlegi tervet és ugyanazon a lapon megnyitja az újat (a plusz gombról nyitva már be van pipálva), a {{ui:newFromSelection.removeFromCurrent}} pedig az új terv mentése után egyetlen visszavonási lépésben eltávolítja a másolt testeket a jelenlegi tervből. Ha mindkettő ki van kapcsolva, a nyitott terv változatlan marad, az új pedig az új tervek helyére kerül.
 
 ## Hengerre tekerés
 

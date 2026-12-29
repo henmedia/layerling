@@ -202,7 +202,7 @@ Folder `Custom shapes` widać też na stronie startowej. Otwórz tam kształt ja
 
 ### Nowy projekt z zaznaczenia
 
-Jeśli zaznaczone części mają stać się osobnym projektem zamiast własnego kształtu, wybierz {{ui:newFromSelection.command}} w menu kontekstowym, na pasku tytułu listy obiektów lub w wyszukiwarce poleceń ([[Ctrl+K]]). Wpisz nazwę i zatwierdź: nowy projekt zawiera tylko te bryły tak, jak stoją, wraz z grupami, folderami, ustawieniami obszaru roboczego i siatką, i zaczyna się od czystej historii bez załączników, notatek ani punktów odniesienia. Otwarty projekt pozostaje bez zmian, a nowy trafia tam, gdzie trafiają nowe projekty.
+Jeśli zaznaczone części mają stać się osobnym projektem zamiast własnego kształtu, wybierz {{ui:newFromSelection.command}} z menu kontekstowego, paska tytułu listy obiektów lub wyszukiwania poleceń ([[Ctrl+K]]), albo przytrzymaj [[Shift]] lub [[Ctrl]] i kliknij przycisk plus ({{ui:dashboard.createDesign}}) na pasku tytułu lub w trybie skupienia. Wpisz nazwę i potwierdź: nowy projekt zawiera tylko te bryły tak, jak stoją, z grupami, folderami, ustawieniami przestrzeni roboczej, siatką i bieżącym widokiem, oraz zaczyna od czystej historii bez załączników, notatek i punktów odniesienia. Dwie opcje w oknie decydują o dalszym kroku: {{ui:newFromSelection.openRightAway}} zapisuje bieżący projekt i otwiera nowy w tej samej karcie (domyślnie zaznaczona po kliknięciu przycisku plus), a {{ui:newFromSelection.removeFromCurrent}} po zapisaniu nowego projektu usuwa skopiowane bryły z bieżącego projektu w jednym kroku cofania. Gdy obie są wyłączone, otwarty projekt pozostaje otwarty i bez zmian, a nowy trafia tam, gdzie nowe projekty.
 
 ## Owijanie wokół walca
 

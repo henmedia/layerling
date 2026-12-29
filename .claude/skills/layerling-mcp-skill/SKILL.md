@@ -122,7 +122,7 @@ Creating
 - `text_block`, `layer_text` / `layer_icon` (multicolour layered tags), `create_qr_code`, `create_sbc_board` (true-to-size SBCs), `create_fan`, `create_stepper_motor` (NEMA 17, true to size), `create_folding_handle`, `create_french_cleat` (sloped wall and object rails), `create_energy_chain` (cable chain printed in one piece), `create_tool_insert` (pockets from photo/SVG; box or Gridfinity, `magnets`, `labels` engraved beside the pockets, `outlines` to correct a pocket), `reference_image` (`paint` puts the picture as paint onto the bodies it lies over, each keeping its share: a logo across a wall of bricks).
 - `sweep_sketch`, `loft_sketches` (2 to 12 stacked sketch bodies; `smooth: true` from three on), `sketch_from_section`, `sketch_from_face` (project a face), `sketch_from_outline` (project objects onto workplane).
 - `import_file` (STL, OBJ, 3MF with its slicer paint, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
-- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - reusable shapes; `new_design_from_selection` - copy selection into a new design.
+- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - reusable shapes; `new_design_from_selection` - copy selection into a new design (`remove: true` removes the copied bodies from the open design after saving).
 
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, folder, pivot, view-only `finish`, sketch/text fill, `settings`.

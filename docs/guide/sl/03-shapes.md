@@ -202,7 +202,7 @@ Mapa `Custom shapes` se pokaže tudi na začetni strani. Tam obliko odpreš kot 
 
 ### Nov načrt iz izbora
 
-Če naj izbrani deli postanejo samostojen načrt namesto lastne oblike, izberi {{ui:newFromSelection.command}} v priročnem meniju, v naslovni vrstici seznama predmetov ali v iskanju ukazov ([[Ctrl+K]]). Vnesi ime in potrdi: novi načrt vsebuje samo ta telesa takšna, kot so, z njihovimi skupinami, mapami, nastavitvami delovne površine in mrežo, ter začne s čisto zgodovino brez prilog, opomb in referenčnih točk. Odprti načrt ostane nespremenjen, novi pa se shrani tja, kamor gredo novi načrti.
+Če naj izbrani deli postanejo samostojen načrt namesto lastne oblike, izberi {{ui:newFromSelection.command}} v priročnem meniju, v naslovni vrstici seznama predmetov ali v iskanju ukazov ([[Ctrl+K]]), ali pa drži [[Shift]] oziroma [[Ctrl]] in klikni gumb plus ({{ui:dashboard.createDesign}}) v naslovni vrstici ali načinu osredotočenja. Vnesi ime in potrdi: nov načrt vsebuje samo ta telesa tako, kot stojijo, z njihovimi skupinami, mapami, nastavitvami delovne površine, mrežo in trenutnim pogledom, ter začne s čisto zgodovino brez prilog, opomb ali referenčnih točk. Dve možnosti v oknu določata nadaljevanje: {{ui:newFromSelection.openRightAway}} shrani trenutni načrt in novega odpre v istem zavihku (že označena pri odpiranju z gumbom plus), {{ui:newFromSelection.removeFromCurrent}} pa po shranjevanju novega načrta odstrani kopirana telesa iz trenutnega načrta v enem koraku razveljavitve. Če sta obe izklopljeni, odprti načrt ostane odprt in nespremenjen, nov pa se shrani tja, kamor gredo novi načrti.
 
 ## Ovijanje okoli valja
 

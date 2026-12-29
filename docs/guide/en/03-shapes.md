@@ -202,7 +202,7 @@ The `Custom shapes` folder shows on the start page as well. Open a shape there l
 
 ### New design from selection
 
-If selected parts should become a design of their own rather than a custom shape, choose {{ui:newFromSelection.command}} in the right-click menu, the title bar of the object list or the command search ([[Ctrl+K]]). Enter a name and confirm: the new design holds only those bodies as they stand, with their groups, folders, workspace settings and snap grid, and starts with a fresh history without attachments, notes or reference points. The open design stays unchanged, and the new one lands where new designs go.
+If selected parts should become a design of their own rather than a custom shape, choose {{ui:newFromSelection.command}} in the right-click menu, the title bar of the object list or the command search ([[Ctrl+K]]), or hold [[Shift]] or [[Ctrl]] and click the plus button ({{ui:dashboard.createDesign}}) in the title row or in focus mode. Enter a name and confirm: the new design holds only those bodies as they stand, with their groups, folders, workspace settings, snap grid and the current view, and starts with a fresh history without attachments, notes or reference points. Two options in the window decide what happens next: {{ui:newFromSelection.openRightAway}} saves the current design and opens the new one in the same tab (already ticked when opened from the plus button), and {{ui:newFromSelection.removeFromCurrent}} removes the copied bodies from the current design in one undo step once the new design is saved. With both unticked, the open design stays open and unchanged, and the new one lands where new designs go.
 
 ## Wrapping around a cylinder
 

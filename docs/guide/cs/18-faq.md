@@ -64,7 +64,7 @@ Více: [Okno nastavení](chapter:view-and-workplane#okno-nastaveni)
 
 ### Jak použiji díly znovu v jiných návrzích?
 
-Díl, který chcete dávat do mnoha návrhů, uložte mezi {{ui:myShapes.title}}: označte ho, otevřete knihovnu tvarů a klikněte na {{ui:myShapes.saveSelection}}. V každém návrhu ho pak vložíte kliknutím nebo přetažením. Pokud se mají vybrané díly raději stát samostatným návrhem, ze kterého začnete něco nového, použijte {{ui:newFromSelection.command}}; otevřený návrh zůstane beze změny.
+Díl, který chcete používat v mnoha návrzích, uložte do {{ui:myShapes.title}}: vyberte jej, otevřete knihovnu tvarů a klikněte na {{ui:myShapes.saveSelection}}. Pokud se vybrané díly mají stát samostatným návrhem, použijte {{ui:newFromSelection.command}} (nebo [[Shift]]/[[Ctrl]]+kliknutí na tlačítko plus); aktuální návrh můžete nechat beze změny, zkopírované díly z něj odstranit nebo nový návrh hned otevřít.
 
 Více: [Vlastní tvary](chapter:shapes#vlastni-tvary), [Nový návrh z výběru](chapter:shapes#novy-navrh-z-vyberu)
 

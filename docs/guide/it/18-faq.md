@@ -64,7 +64,7 @@ Per saperne di più: [La finestra delle impostazioni](chapter:view-and-workplane
 
 ### Come riuso dei pezzi in altri progetti?
 
-Un pezzo da inserire in molti progetti va tra le {{ui:myShapes.title}}: selezionalo, apri la libreria delle forme e fai clic su {{ui:myShapes.saveSelection}}. Poi lo inserisci in qualsiasi progetto con un clic o trascinandolo. Se invece i pezzi selezionati devono diventare un progetto a sé, da cui partire per qualcosa di nuovo, usa {{ui:newFromSelection.command}}; il progetto aperto resta com'è.
+Per una parte da riutilizzare in molti progetti, salvala in {{ui:myShapes.title}}: selezionala, apri la libreria delle forme e fai clic su {{ui:myShapes.saveSelection}}. Se invece le parti selezionate devono diventare un progetto a parte, usa {{ui:newFromSelection.command}} (o [[Maiusc]]/[[Ctrl]]+clic sul pulsante più); puoi lasciare invariato il progetto corrente, rimuovere le parti copiate o aprire subito il nuovo progetto.
 
 Per saperne di più: [Forme personalizzate](chapter:shapes#forme-personalizzate), [Nuovo progetto dalla selezione](chapter:shapes#nuovo-progetto-dalla-selezione)
 

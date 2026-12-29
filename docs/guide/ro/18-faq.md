@@ -64,7 +64,7 @@ Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
 
 ### Cum refolosesc piese în alte proiecte?
 
-O piesă pe care o vrei în multe proiecte se păstrează la {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Apoi o pui în orice proiect cu un clic sau prin tragere. Dacă piesele selectate trebuie mai degrabă să devină un proiect separat, de la care pornești ceva nou, folosește {{ui:newFromSelection.command}}; proiectul deschis rămâne cum este.
+Pentru o piesă pe care vrei s-o folosești în multe proiecte, păstreaz-o în {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Dacă piesele selectate trebuie să devină un proiect propriu, folosește {{ui:newFromSelection.command}} (sau [[Shift]]/[[Ctrl]]+clic pe butonul plus); poți lăsa proiectul curent neschimbat, poți elimina piesele copiate sau poți deschide imediat proiectul nou.
 
 Mai mult: [Forme proprii](chapter:shapes#forme-proprii), [Proiect nou din selecție](chapter:shapes#proiect-nou-din-selectie)
 
