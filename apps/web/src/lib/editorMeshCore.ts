@@ -219,14 +219,16 @@ export function deformFrameOf(vertices: readonly Vec3[]): DeformFrame | undefine
   let maxX = Number.NEGATIVE_INFINITY;
   let minZ = Number.POSITIVE_INFINITY;
   let maxZ = Number.NEGATIVE_INFINITY;
-  vertices.forEach(([x, y, z]) => {
-    minY = Math.min(minY, y);
-    maxY = Math.max(maxY, y);
-    minX = Math.min(minX, x);
-    maxX = Math.max(maxX, x);
-    minZ = Math.min(minZ, z);
-    maxZ = Math.max(maxZ, z);
-  });
+  for (let i = 0; i < vertices.length; i += 1) {
+    const v = vertices[i];
+    const x = v[0], y = v[1], z = v[2];
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
   return { minY, maxY, centerX: (minX + maxX) / 2, centerZ: (minZ + maxZ) / 2 };
 }
 
@@ -286,10 +288,8 @@ export function extrudeDeformOf(shape: WorkplaneShape, vertices: readonly Vec3[]
   return { at, turnAt, minY: minLocalY, maxY: maxLocalY };
 }
 
-/** Where a point of the body's own mesh (after its taper and twist) lands in the design: mirrored, turned and placed. */
-export function shapePlacementOf(shape: WorkplaneShape) {
-  const centerY = shape.height / 2;
-  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+function shapeRotationMatrix(shape: WorkplaneShape): THREE.Matrix4 {
+  return new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
       THREE.MathUtils.degToRad(meshYawDegrees(shape)),
@@ -297,6 +297,12 @@ export function shapePlacementOf(shape: WorkplaneShape) {
       "XYZ",
     ),
   );
+}
+
+/** Where a point of the body's own mesh (after its taper and twist) lands in the design: mirrored, turned and placed. */
+export function shapePlacementOf(shape: WorkplaneShape) {
+  const centerY = shape.height / 2;
+  const matrix = shapeRotationMatrix(shape);
   const inverse = matrix.clone().invert();
   const m = matrix.elements;
   const m00 = m[0], m01 = m[4], m02 = m[8], e12 = m[12];
@@ -339,25 +345,90 @@ export function shapePlacementOf(shape: WorkplaneShape) {
 }
 
 export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: DeformFrame): MeshData {
+  const tapered = shapeHasTaper(shape);
   const deformed = shapeHasExtrudeDeform(shape);
-  const extent = frame ?? (mesh.vertices.length ? deformFrameOf(mesh.vertices as Vec3[]) : undefined);
+  const along = shapeHasAlongDeform(shape);
+  const reversedWinding = mirroredAxisCount(shape) % 2 === 1;
+
+  // Common path: undeformed bodies skip deformFrameOf, extrudeDeformOf, matrix inversion, and the intermediate vertex copy.
+  if (!tapered && !deformed && !along) {
+    const centerY = shape.height / 2;
+    const m = shapeRotationMatrix(shape).elements;
+    const m00 = m[0], m01 = m[4], m02 = m[8], e12 = m[12];
+    const m10 = m[1], m11 = m[5], m12 = m[9], e13 = m[13];
+    const m20 = m[2], m21 = m[6], m22 = m[10], e14 = m[14];
+    const tx = shape.x;
+    const elev = shape.elevation ?? 0;
+    const tz = shape.z;
+    const mirrorX = mirrorSign(shape.mirrorX);
+    const mirrorY = mirrorSign(shape.mirrorY);
+    const mirrorZ = mirrorSign(shape.mirrorZ);
+    const src = mesh.vertices;
+    const vertices = new Array<Vec3>(src.length);
+    for (let i = 0; i < src.length; i += 1) {
+      const v = src[i];
+      const px = v[0] * mirrorX;
+      const py = (v[1] - centerY) * mirrorY;
+      const pz = v[2] * mirrorZ;
+      vertices[i] = [
+        (m00 * px + m01 * py + m02 * pz + e12) + tx,
+        (m10 * px + m11 * py + m12 * pz + e13) + elev + centerY,
+        (m20 * px + m21 * py + m22 * pz + e14) + tz,
+      ];
+    }
+    return {
+      ...mesh,
+      vertices,
+      faces: reversedWinding ? mesh.faces.map(([a, b, c]) => [a, c, b] as [number, number, number]) : mesh.faces,
+    };
+  }
+
+  const extent = (tapered || deformed)
+    ? (frame ?? (mesh.vertices.length ? deformFrameOf(mesh.vertices as Vec3[]) : undefined))
+    : undefined;
   // A twist needs vertices partway up to turn: cut the mesh into bands first, as the viewport does (#184).
   const bands = deformed ? twistBandCount(shape.extrudeTwist ?? 0) : 1;
   if (bands > 1 && mesh.vertices.length && extent) {
     const sliced = meshForTwist(mesh.vertices as Vec3[], mesh.faces as Array<[number, number, number]>, extent.minY, extent.maxY, shape.extrudeTwist ?? 0);
     mesh = { ...mesh, vertices: sliced.vertices, faces: sliced.faces };
   }
-  const deform = extrudeDeformOf(shape, mesh.vertices as Vec3[], extent);
-  const { place } = shapePlacementOf(shape);
-  const reversedWinding = mirroredAxisCount(shape) % 2 === 1;
-  const local = mesh.vertices.map((vertex) => deform.at(vertex as Vec3));
+  const local = (tapered || deformed)
+    ? (() => {
+        const deform = extrudeDeformOf(shape, mesh.vertices as Vec3[], extent);
+        return mesh.vertices.map((vertex) => deform.at(vertex as Vec3));
+      })()
+    : (mesh.vertices as Vec3[]);
   // A slope along (slopeAlong.ts) lowers the top towards one end, after the taper and the twist, as the viewport does.
-  const sloped = shapeHasAlongDeform(shape)
+  const sloped = along
     ? slopeMesh(local, mesh.faces as Array<[number, number, number]>, shape)
     : { vertices: local, faces: mesh.faces as Array<[number, number, number]> };
+  const centerY = shape.height / 2;
+  const m = shapeRotationMatrix(shape).elements;
+  const m00 = m[0], m01 = m[4], m02 = m[8], e12 = m[12];
+  const m10 = m[1], m11 = m[5], m12 = m[9], e13 = m[13];
+  const m20 = m[2], m21 = m[6], m22 = m[10], e14 = m[14];
+  const tx = shape.x;
+  const elev = shape.elevation ?? 0;
+  const tz = shape.z;
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const src = sloped.vertices;
+  const vertices = new Array<Vec3>(src.length);
+  for (let i = 0; i < src.length; i += 1) {
+    const v = src[i];
+    const px = v[0] * mirrorX;
+    const py = (v[1] - centerY) * mirrorY;
+    const pz = v[2] * mirrorZ;
+    vertices[i] = [
+      (m00 * px + m01 * py + m02 * pz + e12) + tx,
+      (m10 * px + m11 * py + m12 * pz + e13) + elev + centerY,
+      (m20 * px + m21 * py + m22 * pz + e14) + tz,
+    ];
+  }
   return {
     ...mesh,
-    vertices: sloped.vertices.map((vertex) => place(vertex)),
+    vertices,
     faces: reversedWinding ? sloped.faces.map(([a, b, c]) => [a, c, b] as [number, number, number]) : sloped.faces,
   };
 }
@@ -1347,9 +1418,9 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 }
 
 /** A body's mesh before it is put in its place, kept (rememberUnplacedMesh) or built. */
-function unplacedMesh(shape: WorkplaneShape): MeshData {
+function unplacedMesh(shape: WorkplaneShape, copyFaces = true): MeshData {
   const cached = cachedUnplacedMesh(shape);
-  if (cached) return { name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) };
+  if (cached) return copyFaces ? { name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) } : cached;
   const giveUps = manifoldGiveUps();
   const raw =
     geometryMeshForShape(shape) ??
@@ -1439,7 +1510,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
   const m10 = m[1], m11 = m[5], m12 = m[9];
   const m20 = m[2], m21 = m[6], m22 = m[10];
   const tx = shape.x;
-  const ty = (shape.elevation ?? 0) + centerY;
+  const elev = shape.elevation ?? 0;
   const tz = shape.z;
   const mirrorX = mirrorSign(shape.mirrorX);
   const mirrorY = mirrorSign(shape.mirrorY);
@@ -1450,9 +1521,9 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
     const py = (ly - centerY) * mirrorY;
     const pz = lz * mirrorZ;
     visit(
-      m00 * px + m01 * py + m02 * pz + tx,
-      m10 * px + m11 * py + m12 * pz + ty,
-      m20 * px + m21 * py + m22 * pz + tz,
+      (m00 * px + m01 * py + m02 * pz) + tx,
+      (m10 * px + m11 * py + m12 * pz) + elev + centerY,
+      (m20 * px + m21 * py + m22 * pz) + tz,
     );
   };
 
@@ -1608,7 +1679,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
   }
 
   // Any other body by its kept or built mesh, as meshForShape takes it: a body turned step by step is built once.
-  const { vertices } = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape));
+  const { vertices } = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape, false)) : madeWhole(() => unplacedMesh(shape, false));
   for (let i = 0; i < vertices.length; i += 1) {
     const vertex = vertices[i];
     emitLocal(vertex[0], vertex[1], vertex[2]);
@@ -2292,7 +2363,7 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
     maxY = turned.maxY + (shape.elevation ?? 0) + centerY;
     minZ = turned.minZ + shape.z;
     maxZ = turned.maxZ + shape.z;
-  } else if (!forEachImportedMeshWorldPoint(shape, widen)) {
+  } else if (!forEachImportedMeshWorldPoint(shape, widen) && !visitFramingShapeVertices(shape, widen)) {
     const mesh = framingMeshForShape(shape);
     if (mesh.vertices.length === 0) {
       return shapeAabb(shape);
