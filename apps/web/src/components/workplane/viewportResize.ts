@@ -1427,11 +1427,11 @@ function resizeShapeFromFrameHandleBox(
       if (draggedW && draggedD) uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
       else if (draggedW) uniformScale = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
       else if (draggedD) uniformScale = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
-      else {
-        // Only the fixed thickness was pulled: the other side stays as well, or it alone grew.
-        uniformScale = 1;
-        if (!signs.x) nextWidth = width;
-        if (!signs.z) nextDepth = depth;
+      else uniformScale = 1;
+      // The fixed thickness was pulled, or not far enough for the next cell: the other side stays as well, or it alone grew.
+      if (Boolean(signs.x) !== Boolean(signs.z) && Math.abs(uniformScale - 1) < 1e-9) {
+        nextWidth = width;
+        nextDepth = depth;
       }
     }
   } else {
