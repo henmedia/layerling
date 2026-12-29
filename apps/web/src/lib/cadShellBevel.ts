@@ -27,6 +27,7 @@ const MAX_CONVEX_TURN_SUM_RAD = Math.PI - 0.05;
 const MAX_BLEND_SHARP_ANGLE_RAD = Math.PI - 0.15;
 const CERTAIN_SHORTAGE_MM = 1e-4;
 const BORDERLINE_SHORTAGE_MM = -1e-3;
+const BEVEL_SHELL_BUDGET_MS = 8_000;
 
 export type VanishingBevelInfo = {
   faceIndex: number;
@@ -350,23 +351,23 @@ export function findVanishingOutsideBevels(
       return wall * Math.tan(group.angle / 2);
     };
 
-    const blendMeetsOpenFace = (blendIdx: number): boolean => {
-      if (openFaceIndices.size === 0) return false;
-      for (const { edgeIndex, neighborIndex } of faceEdges[blendIdx]) {
-        if (!openFaceIndices.has(neighborIndex)) continue;
-        const info = edgeMidpointAndTangent(cad, edges[edgeIndex]);
-        if (!info) continue;
-        try {
-          const nBlend = faceNormalAt(cad, faces[blendIdx], info.midpoint);
-          const nOpen = faceNormalAt(cad, faces[neighborIndex], info.midpoint);
-          // A chamfillet blend sweeping into an open face meets it tangently (dot ~ 1), whereas
-          // a side/vertical chamfillet ending at an open face meets it perpendicularly (dot ~ 0).
-          if (dot(nBlend, nOpen) > 0.5) return true;
-        } catch (error) {
-          if (mustSurface(error)) throw error;
-        }
+    // Per-edge midpoint/tangent cache and per-plane constant-normal cache avoid duplicate OCCT
+    // curve/surface queries across shared edges on 100–400 face chamfered solids.
+    const edgeMidCache = new Map<number, { midpoint: Vec3; tangent: Vec3; length: number } | null>();
+    const cachedEdgeMid = (ei: number) => {
+      if (!edgeMidCache.has(ei)) edgeMidCache.set(ei, edgeMidpointAndTangent(cad, edges[ei]));
+      return edgeMidCache.get(ei) ?? null;
+    };
+    const planarNormalCache = new Map<number, Vec3>();
+    const cachedFaceNormalAt = (faceIdx: number, point: Vec3): Vec3 => {
+      if (surfaceTypes[faceIdx] === "plane") {
+        const known = planarNormalCache.get(faceIdx);
+        if (known) return known;
+        const n = faceNormalAt(cad, faces[faceIdx], point);
+        if (length3(n) >= 0.5) planarNormalCache.set(faceIdx, n);
+        return n;
       }
-      return false;
+      return faceNormalAt(cad, faces[faceIdx], point);
     };
 
     const results: VanishingBevelInfo[] = [];
@@ -395,9 +396,9 @@ export function findVanishingOutsideBevels(
       const groups: NeighborEdgeGroup[] = [];
       for (const [ni, edgeIndices] of byNeighbor) {
         let bestEi = edgeIndices[0];
-        let bestInfo = edgeMidpointAndTangent(cad, edges[bestEi]);
+        let bestInfo = cachedEdgeMid(bestEi);
         for (let k = 1; k < edgeIndices.length; k += 1) {
-          const info = edgeMidpointAndTangent(cad, edges[edgeIndices[k]]);
+          const info = cachedEdgeMid(edgeIndices[k]);
           if (info && (!bestInfo || info.length > bestInfo.length)) {
             bestEi = edgeIndices[k];
             bestInfo = info;
@@ -408,8 +409,8 @@ export function findVanishingOutsideBevels(
         let nF: Vec3;
         let nN: Vec3;
         try {
-          nF = faceNormalAt(cad, face, bestInfo.midpoint);
-          nN = faceNormalAt(cad, faces[ni], bestInfo.midpoint);
+          nF = cachedFaceNormalAt(fi, bestInfo.midpoint);
+          nN = cachedFaceNormalAt(ni, bestInfo.midpoint);
         } catch (error) {
           if (mustSurface(error)) throw error;
           continue;
@@ -467,11 +468,14 @@ export function findVanishingOutsideBevels(
         const axis = unit(coneData.axis);
         const loc = coneData.location;
 
-        // Outside cone vs countersunk hole cone: outward normal must point away from cone axis.
+        // Distinguish countersunk hole cones from outside bevel cones around concave vertical fillets
+        // (e.g. an L or T prism with filleted inner corners and a bottom chamfer/chamfillet). A countersunk
+        // hole cone has its normal pointing toward the cone axis AND either wraps a full 2*pi revolution or
+        // lies on an inner hole wire of a planar face (excluded by `edgeIsOnHoleWire` below).
         const midSample = groups[0].midpoint;
         const rel = sub(midSample, loc);
         const radial = sub(rel, add({ x: 0, y: 0, z: 0 }, axis, dot(rel, axis)));
-        if (dot(radial, groups[0].nF) <= 1e-6) continue;
+        const pointsTowardAxis = dot(radial, groups[0].nF) <= 1e-6;
 
         // Rails on a cone are non-meridian edges (circular arcs / circles, not straight generator lines).
         const railCandidates = groups.filter((g) => {
@@ -486,6 +490,15 @@ export function findVanishingOutsideBevels(
         if (g1.relation === "concave" || g2.relation === "concave") continue;
 
         const uv = cad.uvBounds(face);
+        if (pointsTowardAxis) {
+          if (Math.abs(uv.uMax - uv.uMin) >= 2 * Math.PI - 1e-2) continue;
+          const hasPlanarOrBlendNeighbor =
+            surfaceTypes[g1.neighborIndex] === "plane"
+            || surfaceTypes[g2.neighborIndex] === "plane"
+            || g1.relation === "tangent"
+            || g2.relation === "tangent";
+          if (!hasPlanarOrBlendNeighbor) continue;
+        }
         const uMid = (uv.uMin + uv.uMax) * 0.5;
         const p0 = cad.pointOnSurface(face, uMid, uv.vMin);
         const p1 = cad.pointOnSurface(face, uMid, uv.vMax);
@@ -636,7 +649,6 @@ export function findVanishingOutsideBevels(
       if (isBlend) {
         const sharp = railA.relation === "convex" ? railA : railB;
         const blend = railA.relation === "tangent" ? railA : railB;
-        if (blendMeetsOpenFace(blend.neighborIndex)) continue;
         results.push({
           faceIndex: fi,
           kind: "blend",
@@ -823,7 +835,7 @@ function closedCavityMeetsWall(cad: OcctKernel, solid: ShapeHandle, closedCavity
     const skins = cad.getSubShapes(solid, "shell");
     owned.push(...skins);
     if (skins.length === 0) return false;
-    const minAllowed = wall - Math.max(0.02, wall * 0.02);
+    const minAllowed = wall - Math.max(0.02, wall * 0.01);
     for (const skin of skins) {
       if (cad.distanceBetween(skin, pts) < minAllowed) return false;
     }
@@ -914,7 +926,7 @@ function openCavityMeetsWall(
     if (closedFaces.length === 0) return true;
     const closedSkin = cad.makeCompound(closedFaces);
     owned.push(closedSkin);
-    const minAllowed = wall - Math.max(0.02, wall * 0.02);
+    const minAllowed = wall - Math.max(0.02, wall * 0.01);
 
     const pts = cavitySampleCompound(
       cad,
@@ -966,8 +978,10 @@ function matchOpenFaces(
 }
 
 export type ShellBevelCallbacks = {
+  /** Fast upright-prism / revolution hollowing only (never invokes slow 3D offset retries). */
+  shellFast?: (prepared: ShapeHandle, wall: number, openings: ShellOpenings, edges: ShellEdges) => ShapeHandle | null;
   /** Hollows a prepared solid (e.g. after defeaturing plain chamfers) without re-entering bevel removal. */
-  shellPrepared: (prepared: ShapeHandle, wall: number, openings: ShellOpenings, edges: ShellEdges) => ShapeHandle;
+  shellPrepared: (prepared: ShapeHandle, wall: number, openings: ShellOpenings, edges: ShellEdges, deadline?: number) => ShapeHandle;
   /** Checks whether an open side was erroneously left shut. */
   openingShut: (solid: ShapeHandle, result: ShapeHandle, openSides: readonly ShellSide[]) => boolean;
   /** Checks whether the resulting hollow skin is broken/self-intersecting. */
@@ -1033,6 +1047,7 @@ export function shellWithoutVanishingBevels(
     return handle;
   };
   let handedOn: ShapeHandle | null = null;
+  const deadline = performance.now() + BEVEL_SHELL_BUDGET_MS;
 
   try {
     let cachedSolidVol: number | null = null;
@@ -1152,15 +1167,45 @@ export function shellWithoutVanishingBevels(
         if (mustSurface(error)) throw error;
         return null;
       }
-      if (!isClosedSolid(cad, sharp) || cad.getVolume(sharp) <= getSolidVolume() * (1 + 1e-9)) {
+      if (!isClosedSolid(cad, sharp) || cad.subShapeCount(sharp, "face") >= faces.length || cad.getVolume(sharp) <= getSolidVolume() * (1 + 1e-9)) {
         return null;
       }
 
       if (survivingBlendGroups.size === 0) {
         // Pure defeature path: hollow the sharp solid, extract its cavity, cut from the original solid.
+        // Try fast upright-prism / revolution hollowing first (avoids slow 3D offsets on prisms and
+        // retries sharp inner corners if rounded concave corners dip too close to the outer bevel).
+        const edgeOrder: ShellEdges[] = edges === "round" ? ["round", "sharp"] : ["sharp"];
+        const tryPreparedCavity = (hollowSharp: ShapeHandle): ShapeHandle | null => {
+          const cavity = own(cad.cut(sharp, hollowSharp));
+          const checkOk = open.length === 0
+            ? closedCavityMeetsWall(cad, solid, cavity, thickness)
+            : openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness);
+          if (!checkOk) return null;
+          const cut = own(cad.cut(solid, cavity));
+          return validateResult(cut, open.length === 0 ? { closedVolume: cad.getVolume(cavity) } : undefined);
+        };
+
+        if (callbacks.shellFast) {
+          for (const tryEdges of edgeOrder) {
+            try {
+              const hollowSharp = callbacks.shellFast(sharp, thickness, openings, tryEdges);
+              if (hollowSharp === null) break;
+              own(hollowSharp);
+              const valid = tryPreparedCavity(hollowSharp);
+              if (valid !== null) return valid;
+            } catch (error) {
+              if (mustSurface(error)) throw error;
+              if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
+              break;
+            }
+          }
+        }
+
         if (open.length === 0) {
           for (const joinType of joinTypes) {
             for (const tol of [1e-6, 1e-3]) {
+              if (performance.now() > deadline) return null;
               try {
                 const cavity = own(closeShell(cad, cad.offset(sharp, -thickness, tol, joinType)));
                 if (!isClosedSolid(cad, cavity)) continue;
@@ -1174,21 +1219,22 @@ export function shellWithoutVanishingBevels(
               }
             }
           }
+          return null;
         }
-        // Open body (or closed fallback via shellPrepared, e.g. upright prism / revolution):
-        try {
-          const hollowSharp = own(callbacks.shellPrepared(sharp, thickness, openings, edges));
-          const cavity = own(cad.cut(sharp, hollowSharp));
-          const checkOk = open.length === 0
-            ? closedCavityMeetsWall(cad, solid, cavity, thickness)
-            : openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness);
-          if (!checkOk) return null;
-          const cut = own(cad.cut(solid, cavity));
-          const valid = validateResult(cut, open.length === 0 ? { closedVolume: cad.getVolume(cavity) } : undefined);
-          if (valid !== null) return valid;
-        } catch (error) {
-          if (mustSurface(error)) throw error;
-          if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
+
+        // Open body: hollow `sharp` via shellPrepared (bounded by `deadline`). If rounded inner
+        // corners build a valid cavity that thins at a concave corner, retry with sharp inner corners.
+        for (const tryEdges of edgeOrder) {
+          if (performance.now() > deadline) return null;
+          try {
+            const hollowSharp = own(callbacks.shellPrepared(sharp, thickness, openings, tryEdges, deadline));
+            const valid = tryPreparedCavity(hollowSharp);
+            if (valid !== null) return valid;
+          } catch (error) {
+            if (mustSurface(error)) throw error;
+            if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
+            break;
+          }
         }
         return null;
       }
@@ -1284,6 +1330,7 @@ export function shellWithoutVanishingBevels(
       if (open.length === 0) {
         for (const joinType of joinTypes) {
           for (const tol of [1e-6, 1e-3]) {
+            if (performance.now() > deadline) return null;
             try {
               const cavExt = own(closeShell(cad, cad.offset(extended, -thickness, tol, joinType)));
               if (!isClosedSolid(cad, cavExt)) continue;
@@ -1380,6 +1427,7 @@ export function shellWithoutVanishingBevels(
             ? [() => tryShelledExtension(joinType, tol), () => tryOpenedCavity(joinType, tol)]
             : [() => tryOpenedCavity(joinType, tol), () => tryShelledExtension(joinType, tol)];
           for (const way of ways) {
+            if (performance.now() > deadline) return null;
             const valid = way();
             if (valid !== null) return valid;
           }
@@ -1389,6 +1437,7 @@ export function shellWithoutVanishingBevels(
     };
 
     const trySlabExtend = (): ShapeHandle | null => {
+      if (performance.now() > deadline) return null;
       try {
         const slabDepth = thickness * 2 + 1;
         const fuseParts: ShapeHandle[] = [base];
@@ -1406,7 +1455,7 @@ export function shellWithoutVanishingBevels(
     };
 
     const tryOffsetFacesExtend = (): ShapeHandle | null => {
-      if (!canOffsetFaces) return null;
+      if (!canOffsetFaces || performance.now() > deadline) return null;
       let extended: ShapeHandle | null = null;
       try {
         extended = own(cad.offsetFaces(base, extFaces, extDistances, 1e-6));

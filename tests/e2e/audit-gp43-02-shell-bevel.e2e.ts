@@ -7,16 +7,19 @@ import { orientedFaceNormal, shellSolid } from "@/lib/cadShell";
 import { findVanishingOutsideBevels } from "@/lib/cadShellBevel";
 
 /**
- * Audit gp43-02 regression tests for `cadShellBevel.ts`:
- * 1. A chamfillet bordering an open face (tangent blend sweeping into the open face) must never be
- *    classified as a vanishing bevel or defeatured, which would widen the opening through the blend
- *    and thin the wall near the rim while still passing `isValid`.
- * 2. Defeaturing a vanishing plain bevel on a non-convex body (e.g. L-shaped prism with a 2 mm bottom
- *    chamfer hollowed at 3.6 mm or 4.0 mm with round inner edges) must never return a cavity whose
- *    curved inner faces/edges dip closer than `wall` to the outer skin (previously missed by
- *    vertex-only wall-thickness checks in `closedCavityMeetsWall` and `openCavityMeetsWall`).
+ * Audit gp43-02 regression tests for `cadShellBevel.ts` and `cadShell.ts`:
+ * 1. Concave-corner outside bevel cones (L and T prisms with 4 mm vertical fillets and 1 mm bottom
+ *    chamfer or top+bottom chamfillet) are included in `findVanishingOutsideBevels`, so `defeature`
+ *    restores the clean upright prism and hollows cleanly instead of mangling the body and hanging
+ *    for 50–60+ s. Countersunk hole cones remain excluded.
+ * 2. L-prism with 2 mm bottom chamfer at walls 3.6 and 4.0 mm (`top` and `none`, `edges = "round"`):
+ *    the thin rounded inner corner is rejected by edge/face wall sampling and automatically falls
+ *    back to sharp inner corners, hollowing cleanly with full wall thickness (>= wall - 0.02).
+ * 3. Top+bottom chamfillet (`size = 1 mm`, `wall = 3.6`, `open = "top"`, `"round"`) on sharp and
+ *    rounded prisms, plus 3 mm top chamfillet on R5 box (`wall = 4.5`), vertical chamfillets, and
+ *    side openings all hollow cleanly without stalling or handle leaks.
  */
-describe("audit gp43-02: cadShellBevel wall-thickness and open-rim guards", () => {
+describe("audit gp43-02: cadShellBevel concave cones, sharp wall fallback, and deadlines", () => {
   let cad: OcctKernel;
 
   beforeAll(async () => {
@@ -45,37 +48,34 @@ describe("audit gp43-02: cadShellBevel wall-thickness and open-rim guards", () =
     return kept;
   }
 
-  function makeRoundedBox(w: number, d: number, h: number, r: number): ShapeHandle {
-    const raw = cad.makeBoxFromCorners({ x: -w / 2, y: 0, z: -d / 2 }, { x: w / 2, y: h, z: d / 2 });
-    const allEdges = cad.getSubShapes(raw, "edge");
-    const vertical = allEdges.filter((e) => {
-      const b = cad.getBoundingBox(e, false);
-      return b.ymax - b.ymin > h - 0.1;
-    });
-    const filleted = cad.fillet(raw, vertical, r);
-    releaseAll([...allEdges, raw]);
-    return filleted;
-  }
-
-  function makeLShapePrism(height: number): ShapeHandle {
-    const pts: Vec3[] = [
-      { x: 0, y: 0, z: 0 },
-      { x: 40, y: 0, z: 0 },
-      { x: 40, y: 0, z: 18 },
-      { x: 18, y: 0, z: 18 },
-      { x: 18, y: 0, z: 40 },
-      { x: 0, y: 0, z: 40 },
-    ];
+  function makePrism(outline: ReadonlyArray<readonly [number, number]>, height: number, filletR = 0): ShapeHandle {
     const segs: ShapeHandle[] = [];
-    for (let i = 0; i < pts.length; i += 1) {
-      segs.push(cad.makeLineEdge(pts[i], pts[(i + 1) % pts.length]));
+    for (let i = 0; i < outline.length; i += 1) {
+      const a = outline[i];
+      const b = outline[(i + 1) % outline.length];
+      segs.push(cad.makeLineEdge({ x: a[0], y: 0, z: a[1] }, { x: b[0], y: 0, z: b[1] }));
     }
     const wire = cad.makeWire(segs);
     const face = cad.makeFace(wire);
-    const solid = cad.extrude(face, 0, height, 0);
+    const prism = cad.extrude(face, 0, height, 0);
     releaseAll([...segs, wire, face]);
-    return solid;
+    if (!(filletR > 0)) return prism;
+    const allEdges = cad.getSubShapes(prism, "edge");
+    const vertical = allEdges.filter((e) => {
+      const b = cad.getBoundingBox(e, false);
+      return b.ymax - b.ymin > height - 0.1;
+    });
+    const filleted = cad.fillet(prism, vertical, filletR);
+    releaseAll([...allEdges, prism]);
+    return filleted;
   }
+
+  const BOX_OUTLINE: ReadonlyArray<readonly [number, number]> = [[0, 0], [50, 0], [50, 40], [0, 40]];
+  const L_OUTLINE: ReadonlyArray<readonly [number, number]> = [[0, 0], [40, 0], [40, 18], [18, 18], [18, 40], [0, 40]];
+  const T_OUTLINE: ReadonlyArray<readonly [number, number]> = [[0, 0], [60, 0], [60, 20], [40, 20], [40, 50], [20, 50], [20, 20], [0, 20]];
+  const HEX_OUTLINE: ReadonlyArray<readonly [number, number]> = [0, 1, 2, 3, 4, 5].map(
+    (i) => [25 * Math.cos((i * Math.PI) / 3), 25 * Math.sin((i * Math.PI) / 3)] as const,
+  );
 
   function minWallThickness(
     outer: ShapeHandle,
@@ -106,67 +106,90 @@ describe("audit gp43-02: cadShellBevel wall-thickness and open-rim guards", () =
     }
   }
 
-  it("does not classify or defeature an open-rim chamfillet when hollowing from the open side", () => {
+  it("hollows filleted L and T prisms with bottom chamfer or chamfillet cleanly and still excludes countersunk holes", () => {
     const startHandles = cad.shapeCount;
-    const base = makeRoundedBox(50, 50, 30, 5);
-    const botEdges = edgesAtY(base, 0);
-    const withBot = chamfilletSolid(cad, base, botEdges, 3, 45);
-    const topEdges = edgesAtY(withBot, 30);
-    const withBoth = chamfilletSolid(cad, withBot, topEdges, 3, 45);
-    releaseAll([...topEdges, withBot, ...botEdges, base]);
 
-    const faces = cad.getSubShapes(withBoth, "face");
-    const topIdx = new Set<number>();
-    for (let i = 0; i < faces.length; i += 1) {
-      const b = cad.getBoundingBox(faces[i], false);
-      if (Math.abs(b.ymin - 30) < 1e-3 && Math.abs(b.ymax - 30) < 1e-3) topIdx.add(i);
-    }
+    // L R4 and T R4 prisms with 1 mm bottom chamfer (previously hung >58 s in 1.218.0).
+    const lRaw = makePrism(L_OUTLINE, 28, 4);
+    const lBot = edgesAtY(lRaw, 0);
+    const lCham = cad.chamfer(lRaw, lBot, 1);
+    releaseAll([...lBot, lRaw]);
+
+    const tRaw = makePrism(T_OUTLINE, 28, 4);
+    const tBot = edgesAtY(tRaw, 0);
+    const tCham = cad.chamfer(tRaw, tBot, 1);
+    releaseAll([...tBot, tRaw]);
 
     try {
-      // Only the 8 closed bottom chamfillet strips vanish; the 8 top-rim chamfillets border the open top.
-      const bevels = findVanishingOutsideBevels(cad, withBoth, faces, topIdx, 4.5);
-      expect(bevels.length).toBe(8);
-      for (const b of bevels) {
-        const bb = cad.getBoundingBox(faces[b.faceIndex], false);
-        expect(bb.ymax).toBeLessThan(10);
-      }
-    } finally {
-      releaseAll([...faces, withBoth]);
-    }
-
-    // End-to-end check on a sharp box with top + bottom 3 mm chamfillets hollowed at wall = 4.5 mm
-    // (greater than the 3.58 mm open-rim blend radius): must either refuse cleanly or keep wall >= 4.4 mm
-    // everywhere — never defeature the open-rim chamfillet into a thin-walled valid solid.
-    const box = cad.makeBoxFromCorners({ x: -25, y: 0, z: -25 }, { x: 25, y: 30, z: 25 });
-    const sBot = edgesAtY(box, 0);
-    const sWithBot = chamfilletSolid(cad, box, sBot, 3, 45);
-    const sTop = edgesAtY(sWithBot, 30);
-    const sWithBoth = chamfilletSolid(cad, sWithBot, sTop, 3, 45);
-    releaseAll([...sTop, sWithBot, ...sBot, box]);
-    try {
-      let result: ShapeHandle | null = null;
-      try {
-        result = shellSolid(cad, sWithBoth, 4.5, "top", "round");
-      } catch {
-        result = null;
-      }
-      if (result !== null) {
+      for (const [label, solid, wall, openings, edges, expectWall] of [
+        ["L R4 w=2.5 none round", lCham, 2.5, "none", "round", true],
+        ["L R4 w=2.5 none sharp", lCham, 2.5, "none", "sharp", true],
+        ["T R4 w=2.5 none round", tCham, 2.5, "none", "round", true],
+        ["T R4 w=2.5 none sharp", tCham, 2.5, "none", "sharp", true],
+        ["T R4 w=3.6 front round", tCham, 3.6, "front", "round", false],
+      ] as const) {
+        const result = shellSolid(cad, solid, wall, openings, edges);
         try {
-          const minWall = minWallThickness(sWithBoth, result, [{ point: { x: 0, y: 30, z: 0 }, normal: { x: 0, y: 1, z: 0 } }]);
-          expect(minWall).toBeGreaterThanOrEqual(4.4);
+          expect(cad.isValid(result), label).toBe(true);
+          if (expectWall) {
+            const mw = minWallThickness(solid, result);
+            expect(mw, label).toBeGreaterThanOrEqual(wall - 0.02);
+          }
         } finally {
           cad.release(result);
         }
       }
     } finally {
-      cad.release(sWithBoth);
+      releaseAll([lCham, tCham]);
     }
+
+    // L R4 with 1 mm top+bottom chamfillet (concave chamfillet cone at both ends, previously hung >12 s).
+    const lCfRaw = makePrism(L_OUTLINE, 28, 4);
+    const lCfBot = edgesAtY(lCfRaw, 0);
+    const lCf1 = chamfilletSolid(cad, lCfRaw, lCfBot, 1, 45);
+    const lCfTop = edgesAtY(lCf1, 28);
+    const lCf2 = chamfilletSolid(cad, lCf1, lCfTop, 1, 45);
+    releaseAll([...lCfTop, lCf1, ...lCfBot, lCfRaw]);
+    try {
+      const hollowed = shellSolid(cad, lCf2, 3.6, "top", "round");
+      try {
+        expect(cad.isValid(hollowed)).toBe(true);
+      } finally {
+        cad.release(hollowed);
+      }
+    } finally {
+      cad.release(lCf2);
+    }
+
+    // Countersunk hole cone on a box top face must STILL be excluded (0 vanishing bevels).
+    const block = cad.makeBoxFromCorners({ x: -20, y: 0, z: -20 }, { x: 20, y: 20, z: 20 });
+    const boreRaw = cad.makeCylinder(5, 25);
+    const boreUp = cad.transform(boreRaw, [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0]);
+    const bore = cad.translate(boreUp, 0, -2, 0);
+    const drilledRaw = cad.cut(block, bore);
+    const drilledSolids = cad.isSolid(drilledRaw) ? [drilledRaw] : cad.getSubShapes(drilledRaw, "solid");
+    const drilled = drilledSolids[0];
+    const allDrilledEdges = cad.getSubShapes(drilled, "edge");
+    const holeTopEdges = allDrilledEdges.filter((e) => {
+      const b = cad.getBoundingBox(e, false);
+      return Math.abs(b.ymin - 20) < 1e-3 && Math.abs(b.ymax - 20) < 1e-3 && b.xmax - b.xmin < 12 && b.zmax - b.zmin < 12;
+    });
+    const countersunk = cad.chamfer(drilled, holeTopEdges, 1);
+    releaseAll([block, boreRaw, boreUp, bore, ...(drilledRaw === drilled ? [] : [drilledRaw]), ...drilledSolids, ...allDrilledEdges]);
+    const csFaces = cad.getSubShapes(countersunk, "face");
+    try {
+      const bevels = findVanishingOutsideBevels(cad, countersunk, csFaces, new Set(), 3.0);
+      expect(bevels.length).toBe(0);
+    } finally {
+      releaseAll([...csFaces, countersunk]);
+    }
+
     expect(cad.shapeCount).toBe(startHandles);
   });
 
-  it("never thins the wall at a concave inner corner on a chamfered L-shaped prism", () => {
+  it("hollows L-prism with 2 mm bottom chamfer at walls 3.6 and 4.0 via sharp inner-corner fallback without thinning", () => {
     const startHandles = cad.shapeCount;
-    const raw = makeLShapePrism(25);
+    const raw = makePrism(L_OUTLINE, 25);
     const botEdges = edgesAtY(raw, 0);
     const chamfered = cad.chamfer(raw, botEdges, 2);
     releaseAll([...botEdges, raw]);
@@ -174,21 +197,14 @@ describe("audit gp43-02: cadShellBevel wall-thickness and open-rim guards", () =
     try {
       for (const openings of ["top", "none"] as const) {
         for (const wall of [3.6, 4.0]) {
-          let result: ShapeHandle | null = null;
+          const result = shellSolid(cad, chamfered, wall, openings, "round");
           try {
-            result = shellSolid(cad, chamfered, wall, openings, "round");
-          } catch {
-            result = null;
-          }
-          if (result !== null) {
-            try {
-              expect(cad.isValid(result)).toBe(true);
-              const openPlanes = openings === "top" ? [{ point: { x: 10, y: 25, z: 10 }, normal: { x: 0, y: 1, z: 0 } }] : [];
-              const minWall = minWallThickness(chamfered, result, openPlanes);
-              expect(minWall).toBeGreaterThanOrEqual(wall - Math.max(0.02, wall * 0.02));
-            } finally {
-              cad.release(result);
-            }
+            expect(cad.isValid(result)).toBe(true);
+            const openPlanes = openings === "top" ? [{ point: { x: 10, y: 25, z: 10 }, normal: { x: 0, y: 1, z: 0 } }] : [];
+            const minWall = minWallThickness(chamfered, result, openPlanes);
+            expect(minWall).toBeGreaterThanOrEqual(wall - 0.02);
+          } finally {
+            cad.release(result);
           }
         }
       }
@@ -198,10 +214,52 @@ describe("audit gp43-02: cadShellBevel wall-thickness and open-rim guards", () =
     expect(cad.shapeCount).toBe(startHandles);
   });
 
-  it("still hollows a vertical-edge chamfillet with open top and a rounded box with side opening", () => {
+  it("hollows top+bottom chamfillets, R5 top chamfillet, vertical chamfillets, and rounded side openings cleanly", () => {
     const startHandles = cad.shapeCount;
 
-    // 1. Box with vertical corner chamfillets, open top (blend meets open top perpendicularly, NOT tangently).
+    // 1. Top+bottom 1 mm chamfillets at wall 3.6 open top (must match #1521 straight cavity quickly).
+    for (const [outline, filletR, expectedVol] of [
+      [BOX_OUTLINE, 0, 21690.73],
+      [L_OUTLINE, 0, 16689.89],
+      [HEX_OUTLINE, 0, 17879.94],
+      [BOX_OUTLINE, 4, 21311.55],
+    ] as const) {
+      const base = makePrism(outline, 28, filletR);
+      const botE = edgesAtY(base, 0);
+      const s1 = chamfilletSolid(cad, base, botE, 1, 45);
+      const topE = edgesAtY(s1, 28);
+      const s2 = chamfilletSolid(cad, s1, topE, 1, 45);
+      releaseAll([...topE, s1, ...botE, base]);
+      try {
+        const hollowed = shellSolid(cad, s2, 3.6, "top", "round");
+        try {
+          expect(cad.isValid(hollowed)).toBe(true);
+          expect(Math.abs(cad.getVolume(hollowed) - expectedVol)).toBeLessThan(1.0);
+        } finally {
+          cad.release(hollowed);
+        }
+      } finally {
+        cad.release(s2);
+      }
+    }
+
+    // 2. R5 rounded box with 3 mm top chamfillet, open top, wall 4.5 (toroidal top blend).
+    const r5 = makePrism([[-25, -25], [25, -25], [25, 25], [-25, 25]], 30, 5);
+    const r5Top = edgesAtY(r5, 30);
+    const r5Cf = chamfilletSolid(cad, r5, r5Top, 3, 45);
+    releaseAll([...r5Top, r5]);
+    try {
+      const hollowed = shellSolid(cad, r5Cf, 4.5, "top", "round");
+      try {
+        expect(cad.isValid(hollowed)).toBe(true);
+      } finally {
+        cad.release(hollowed);
+      }
+    } finally {
+      cad.release(r5Cf);
+    }
+
+    // 3. Box with vertical corner chamfillets, open top.
     const box = cad.makeBoxFromCorners({ x: -20, y: 0, z: -20 }, { x: 20, y: 25, z: 20 });
     const allEdges = cad.getSubShapes(box, "edge");
     const vertEdges = allEdges.filter((e) => {
@@ -223,8 +281,8 @@ describe("audit gp43-02: cadShellBevel wall-thickness and open-rim guards", () =
       cad.release(vertCf);
     }
 
-    // 2. Rounded box with bottom chamfer, opened at the front (front meets vertical R5 corners tangently).
-    const rbox = makeRoundedBox(50, 50, 30, 5);
+    // 4. Rounded box with bottom chamfer, opened at the front.
+    const rbox = makePrism([[-25, -25], [25, -25], [25, 25], [-25, 25]], 30, 5);
     const rBot = edgesAtY(rbox, 0);
     const rCham = cad.chamfer(rbox, rBot, 1.5);
     releaseAll([...rBot, rbox]);

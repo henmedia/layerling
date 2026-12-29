@@ -180,13 +180,13 @@ function extendOverOpenings(cad: OcctKernel, solid: ShapeHandle, open: ShapeHand
  * side is hollowed, which the kernel does well - and the cavity is cut from the body as it was. The
  * slab is taller than the wall, so the cavity reaches right up to the open face and through it.
  */
-function shellByExtension(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle[], wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, cutFrom: ShapeHandle = solid, preExtended?: () => ShapeHandle | null) {
+function shellByExtension(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle[], wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, cutFrom: ShapeHandle = solid, preExtended?: () => ShapeHandle | null, preSharpenedExtended?: () => ShapeHandle | null) {
   let ownGrown: ShapeHandle | null = null;
   let cavity: ShapeHandle | null = null;
   try {
     const grown = preExtended ? preExtended() : (ownGrown = extendOverOpenings(cad, solid, open, wall));
     if (grown === null) throw new Error("invalid shell");
-    cavity = hollowCavity(cad, grown, wall, tolerance, joinType, undefined, open);
+    cavity = hollowCavity(cad, grown, wall, tolerance, joinType, preSharpenedExtended, open);
     return cad.cut(cutFrom, cavity);
   } finally {
     if (cavity !== null) releaseAll(cad, [cavity]);
@@ -297,6 +297,8 @@ const MIN_PROBE_WALL = 0.01;
 const MESH_SHELL_MAX_FACES = 48;
 /** Cap the 16x + 16x retry loop in shellBody after the first attempt so unhollowable complex solids refuse quickly. */
 const SHELL_RETRY_BUDGET_MS = 2000;
+/** Cap retries on solids with torus/bspline/offset faces (even with <= 48 faces) so slow toroidal offsets do not stall >60 s. */
+const SHELL_CURVED_RETRY_BUDGET_MS = 10_000;
 
 export type ShellSolidOptions = {
   /** True when the solid was rebuilt from a display mesh (not an exact parametric/STEP/BREP body). */
@@ -344,7 +346,7 @@ function unifyForPlanarOpenings(
   }
 }
 
-function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }, options?: ShellSolidOptions, skipBevels = false): ShapeHandle {
+function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }, options?: ShellSolidOptions, skipBevels = false, externalDeadline?: number): ShapeHandle {
   // Rounded inner corners are tried first. An outline made of many short straight pieces, such as
   // a traced drawing, can defeat the arc joins at every wall thickness while sharp joins build it
   // without trouble (forum 618422), so a rounded request falls back to sharp ones.
@@ -406,14 +408,21 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
           return (extended = null);
         }
       };
+      let sharpExtended: ShapeHandle | null | undefined;
+      const sharpenedExtended = () => {
+        if (sharpExtended !== undefined) return sharpExtended;
+        const grown = extendedOverOpen();
+        return (sharpExtended = grown !== null ? withoutSmallOutsideRounds(cad, grown, wall) : null);
+      };
       try {
-        return attemptWith(wall, sharpened, extendedOverOpen, deadline, triedRef);
+        return attemptWith(wall, sharpened, extendedOverOpen, sharpenedExtended, deadline, triedRef);
       } finally {
+        if (sharpExtended) cad.release(sharpExtended);
         if (sharp) cad.release(sharp);
         if (extended) cad.release(extended);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, sharpenedExtended: () => ShapeHandle | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       for (const joinType of joinTypes) {
         for (const tolerance of [1e-6, 1e-3]) {
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
@@ -446,7 +455,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
           const builds: Array<() => ShapeHandle> = open.length > 0
             ? [
               ...(preferOpenedCavity ? [openedCavity, directThick] : [directThick, openedCavity]),
-              () => shellByExtension(cad, target, open, wall, tolerance, joinType, target, extendedOverOpen),
+              () => shellByExtension(cad, target, open, wall, tolerance, joinType, target, extendedOverOpen, sharpenedExtended),
               () => shellBySharpenedExtension(cad, target, sharpened(), openings, wall, tolerance, joinType),
             ]
             : [() => {
@@ -517,7 +526,16 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       if (outlinedBspline) return outlinedBspline;
       throw new Error(CANNOT_HOLLOW_MESSAGE);
     }
-    const retryDeadline = faces.length > MESH_SHELL_MAX_FACES ? performance.now() + SHELL_RETRY_BUDGET_MS : Infinity;
+    const hasSlowCurvedFace = faces.length <= MESH_SHELL_MAX_FACES && faces.some((face) => {
+      const t = cad.surfaceType(face);
+      return t === "torus" || t === "bspline" || t === "offset";
+    });
+    const ownDeadline = faces.length > MESH_SHELL_MAX_FACES
+      ? performance.now() + SHELL_RETRY_BUDGET_MS
+      : hasSlowCurvedFace
+        ? performance.now() + SHELL_CURVED_RETRY_BUDGET_MS
+        : Infinity;
+    const retryDeadline = externalDeadline !== undefined ? Math.min(ownDeadline, externalDeadline) : ownDeadline;
     const triedRef = { count: 0 };
     const openFaceIndices = new Set<number>();
     for (const oFace of open) {
@@ -525,8 +543,20 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       if (idx >= 0) openFaceIndices.add(idx);
     }
     const bevelCallbacks = {
-      shellPrepared: (prepared: ShapeHandle, wall: number, preparedOpenings: ShellOpenings, preparedEdges: ShellEdges) =>
-        shellBody(cad, prepared, wall, preparedOpenings, preparedEdges, undefined, options, true),
+      shellFast: (prepared: ShapeHandle, wall: number, preparedOpenings: ShellOpenings, preparedEdges: ShellEdges) => {
+        const fastOutline = shellByOutline(cad, prepared, wall, preparedOpenings, preparedEdges);
+        if (fastOutline) return fastOutline;
+        const prepSides = shellOpenSides(preparedOpenings);
+        if (prepSides.every((side) => side === "top" || side === "bottom")) {
+          const prepJoins: Array<JoinType.Arc | JoinType.Intersection> =
+            preparedEdges === "sharp" ? [JoinType.Intersection] : [JoinType.Arc, JoinType.Intersection];
+          const fastRev = shellByRevolution(cad, prepared, wall, prepJoins, prepSides, false);
+          if (fastRev) return fastRev;
+        }
+        return null;
+      },
+      shellPrepared: (prepared: ShapeHandle, wall: number, preparedOpenings: ShellOpenings, preparedEdges: ShellEdges, deadline?: number) =>
+        shellBody(cad, prepared, wall, preparedOpenings, preparedEdges, undefined, options, true, deadline),
       openingShut: (before: ShapeHandle, result: ShapeHandle, sides: readonly ShellSide[]) =>
         openingShut(cad, before, result, sides),
       skinBroken: (before: ShapeHandle, hollowed: ShapeHandle) =>
@@ -604,7 +634,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // hollowed with a very thin wall is a body whose wall was too thick. A body that fails even
     // then is not clean for the kernel (forum 618422: an imported house whose door was cut down
     // to its bottom edge, so that the cutout touches the outline).
-    if (thickness > probe * 1.01 && performance.now() <= retryDeadline) {
+    if (!skipBevels && thickness > probe * 1.01 && performance.now() <= retryDeadline) {
       const thin = attempt(probe, retryDeadline, triedRef);
       if (thin) {
         cad.release(thin);
