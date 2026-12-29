@@ -13551,7 +13551,8 @@ export function LayerlingEditor({
       // The mesh keeps how the body looks and the point it turns about, as the kernel's way does.
       // Its folder in the object list and its links too: it is built again under the same id (Antigravity round 33).
       if (!meshed) return null;
-      const offset = carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed)));
+      const offsetFeature = { kind: "offset" as const, amount: distance, edgeCount: 0, openings: "none" as const, ...(shrink ? { offsetShrink: true } : {}) };
+      const offset = shapeWithEdgeTreatmentRecord(carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed))), source, offsetFeature, true, Date.now());
       // Its paint as well, laid on the grown surface as the kernel's way lays it.
       if (source.groupedShapes?.length && groupShowsPartColors(source)) return withGroupColorsAsPaint(source, offset, { newSurface: false });
       return source.paint?.length && canPaintShape(offset) ? withRebasedPaint(source, offset) : offset;
@@ -13602,7 +13603,9 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId || !current || projectShapesFingerprint([current]) !== sourceFingerprint) {
           throw new Error("The object or project changed while it was being hollowed; try again");
         }
-        return finished(copyRole !== "hole" && source.groupedShapes?.length && source.paint?.length && canPaintShape(asOutline) ? withRebasedPaint(source, asOutline) : asOutline, false);
+        const outlineFeature = { kind: "offset" as const, amount: distance, edgeCount: 0, openings: "none" as const, ...(edges === "sharp" ? { shellEdges: edges } : {}), ...(shrink ? { offsetShrink: true } : {}), ...(sideways ? { offsetSideways: true } : {}) };
+        const colored = copyRole !== "hole" && source.groupedShapes?.length && source.paint?.length && canPaintShape(asOutline) ? withRebasedPaint(source, asOutline) : asOutline;
+        return finished(shapeWithEdgeTreatmentRecord(colored, source, outlineFeature, true, Date.now()), false);
       }
       // Too dense for the kernel is too dense for the mesh way too, which takes fewer still: it is what names the count the
       // body has to come down to, or simplifying to the kernel's limit led into a second refusal.
