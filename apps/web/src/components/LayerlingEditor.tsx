@@ -6324,6 +6324,12 @@ export function LayerlingEditor({
   useEffect(() => onVasePatternLoadError((error) => {
     setNotice(localizedThrownError(error), true);
   }), []);
+  // Fetched once the editor stands and has had a moment, so whatever brings in a patterned vase finds them there. A
+  // failure says nothing: the places that need them ask again.
+  useEffect(() => {
+    const timer = window.setTimeout(() => void ensureVasePatternMaps().catch(() => {}), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
   const viewportShapes = useMemo(() => {
     let shown = baseViewportShapes;
     // A vase whose value is held is shown at a coarse step; the scene has it once its own body is there (vaseDraft.ts).

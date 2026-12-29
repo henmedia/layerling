@@ -76,6 +76,9 @@ export function valueNeedsVasePatternMaps(value: unknown, seen = new Set<object>
   if (seen.has(value)) return false;
   seen.add(value);
   if (Array.isArray(value)) {
+    // Long lists are the numbers and triangles of a mesh, a million of them in a large import: no vase lies in there.
+    const start = value[0];
+    if (typeof start === "number" || (Array.isArray(start) && typeof start[0] === "number")) return false;
     for (const item of value) if (valueNeedsVasePatternMaps(item, seen)) return true;
     return false;
   }
@@ -113,11 +116,11 @@ export function ensureVasePatternMaps(): Promise<void> {
 }
 
 export async function ensureVasePatternMapsForShapes(shapes: readonly unknown[] | null | undefined): Promise<void> {
-  if (shapesNeedVasePatternMaps(shapes)) await ensureVasePatternMaps();
+  if (!ready && shapesNeedVasePatternMaps(shapes)) await ensureVasePatternMaps();
 }
 
 export async function ensureVasePatternMapsForValue(value: unknown): Promise<void> {
-  if (valueNeedsVasePatternMaps(value)) await ensureVasePatternMaps();
+  if (!ready && valueNeedsVasePatternMaps(value)) await ensureVasePatternMaps();
 }
 
 /** Subscribe to vase pattern chunk load failures triggered by background UI controls (inspector tiles / pattern picks). */

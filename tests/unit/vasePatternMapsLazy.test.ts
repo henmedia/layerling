@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildVase } from "@/lib/vase/vase-geometry.mjs";
 import {
@@ -89,6 +90,21 @@ describe("vase pattern maps loaded on demand", () => {
     const patterned = fittedVaseMesh(shape);
     const plain = fittedVaseMesh({ ...shape, id: "v-plain", vase: normalizeVaseSettings({ effect: "keine", quality: "entwurf" }) });
     expect(patterned.triangleCount).toBeGreaterThan(plain.triangleCount);
+  });
+
+  it("passes the numbers and triangles of a mesh by, and still finds a vase beside them", () => {
+    let read = 0;
+    const face = new Proxy([0, 1, 2], { get: (list, key, self) => { read += 1; return Reflect.get(list, key, self); } });
+    const mesh = { positions: Array(9).fill(0), faces: Array(1000).fill(face) };
+    expect(valueNeedsVasePatternMaps([mesh, { kind: "box" }])).toBe(false);
+    expect(read).toBeLessThan(10);
+    expect(valueNeedsVasePatternMaps([mesh, { groupedShapes: [{ kind: "vase", vase: { effect: "blueten" } }] }])).toBe(true);
+  });
+
+  it("keeps the running editor up when a pattern is picked in it and the design is saved", () => {
+    // The page's own state learns of maps the editor loaded one draw later: the loader is asked as well.
+    const page = readFileSync(new URL("../../apps/web/src/app/page.tsx", import.meta.url), "utf8");
+    expect(page).toContain("(!activeDesignNeedsVaseMaps || vaseMapsLoaded || areVasePatternMapsReady())");
   });
 
   it("recovers cleanly after a failed map load so a retry succeeds", async () => {

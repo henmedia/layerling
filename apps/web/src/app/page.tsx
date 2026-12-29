@@ -7017,7 +7017,9 @@ export default function Home() {
   // Without a design only where one is on its way (a bare /?editor=1): behind the start page, once the open design was
   // deleted or replaced, an empty editor kept a canvas and a place in the AI bridge, and stored nothing.
   const canRenderEditor = (activeProjectId ? Boolean(activeProject && activeProjectShapeEntry) : view === "editor")
-    && (!activeDesignNeedsVaseMaps || vaseMapsLoaded);
+    // Asked of the loader too: a pattern picked in the open editor had them loaded there, and the state here learns of it
+    // one draw later. Without that the first save after the pick took the running editor down for that one draw.
+    && (!activeDesignNeedsVaseMaps || vaseMapsLoaded || areVasePatternMapsReady());
 
   return (
     <>
