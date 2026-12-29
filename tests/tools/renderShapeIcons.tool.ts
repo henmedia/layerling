@@ -33,6 +33,7 @@ import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
 import { createGemstoneGeometry } from "@/lib/gemstoneGeometry";
 import { createTurningKnobGeometry } from "@/lib/turningKnob";
+import { createShelfConnectorGeometry } from "@/lib/shelfConnector";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -672,6 +673,15 @@ describe("palette icons", () => {
       azimuth: 30,
       elevation: 38,
       build: () => createTurningKnobGeometry({ turningKnobGrip: "star", turningKnobDiameter: 40, turningKnobLobes: 6, turningKnobNotchDepth: 5, turningKnobTipRadius: 4.5, turningKnobCollarHeight: 3.5, turningKnobCollarDiameter: 22, turningKnobChamfer: 1, turningKnobCenter: "hex", turningKnobHexSize: "M8", turningKnobPocketSide: "collar", height: 15 }),
+    });
+    render({
+      // A corner shelf connector with rounded inner brace and base screw holes so the open U-channels, brace and holes read clearly (Discussion #3181).
+      name: "apps/web/public/assets/editor/shape-icons-gray/shelfConnector.png",
+      height: 28,
+      lay: false,
+      azimuth: 38,
+      elevation: 40,
+      build: () => createShelfConnectorGeometry({ shelfConnectorType: "corner", shelfConnectorBoardThickness: 18, shelfConnectorClearance: 0.4, shelfConnectorArmLength: 30, shelfConnectorGripDepth: 25, shelfConnectorWall: 3.5, shelfConnectorBase: 3.5, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 10, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: false, shelfConnectorScrewHole: 4, shelfConnectorScrewHead: 8 }),
     });
     render({
       // A post with its hole and four gussets, from above so the hole shows.

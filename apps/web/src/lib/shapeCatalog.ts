@@ -34,6 +34,24 @@ import {
   normalizeTurningKnobGrip,
   turningKnobPlan,
 } from "@/lib/turningKnob";
+import {
+  DEFAULT_SHELF_CONNECTOR_ALIGN,
+  DEFAULT_SHELF_CONNECTOR_ARM_LENGTH,
+  DEFAULT_SHELF_CONNECTOR_BASE,
+  DEFAULT_SHELF_CONNECTOR_BASE_SCREWS,
+  DEFAULT_SHELF_CONNECTOR_BOARD,
+  DEFAULT_SHELF_CONNECTOR_BRACE,
+  DEFAULT_SHELF_CONNECTOR_BRACE_SIZE,
+  DEFAULT_SHELF_CONNECTOR_CLEARANCE,
+  DEFAULT_SHELF_CONNECTOR_GRIP_DEPTH,
+  DEFAULT_SHELF_CONNECTOR_PER_ARM,
+  DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
+  DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
+  DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS,
+  DEFAULT_SHELF_CONNECTOR_TYPE,
+  DEFAULT_SHELF_CONNECTOR_WALL,
+  shelfConnectorPlan,
+} from "@/lib/shelfConnector";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
 import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { DEFAULT_EGG_BASE, DEFAULT_EGG_BEAD, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings, normalizeEggSides } from "@/lib/eggPlan";
@@ -481,6 +499,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   washer: "shape.washer",
   finishingWasher: "shape.finishingWasher",
   turningKnob: "shape.turningKnob",
+  shelfConnector: "shape.shelfConnector",
   thread: "shape.thread",
   spring: "shape.spring",
   gridfinity: "shape.gridfinity",
@@ -528,6 +547,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "thread", name: "Thread", src: "assets/editor/shape-icons-gray/thread.png", menuIcon: "assets/editor/shape-icons-gray/thread.png", kind: "thread", color: "#8a98a6" },
   { id: "finishingWasher", name: "Finishing Washer", src: "assets/editor/shape-icons-gray/finishingWasher.png", menuIcon: "assets/editor/shape-icons-gray/finishingWasher.png", kind: "finishingWasher", color: "#9aa4ae" },
   { id: "turningKnob", name: "Turning Knob", src: "assets/editor/shape-icons-gray/turningKnob.png", menuIcon: "assets/editor/shape-icons-gray/turningKnob.png", kind: "turningKnob", color: "#52606d" },
+  { id: "shelfConnector", name: "Shelf Connector", src: "assets/editor/shape-icons-gray/shelfConnector.png", menuIcon: "assets/editor/shape-icons-gray/shelfConnector.png", kind: "shelfConnector", color: "#4a6fa5" },
   { id: "spring", name: "Spring", src: "assets/editor/shape-icons-gray/spring.png", menuIcon: "assets/editor/shape-icons-gray/spring.png", kind: "spring", color: "#18b99a" },
   { id: "gridfinity", name: "Gridfinity", src: "assets/editor/shape-icons-gray/gridfinity.png", menuIcon: "assets/editor/shape-icons-gray/gridfinity.png", kind: "gridfinity", color: "#4f7fa8" },
   { id: "skadis", name: "Nordic Hook", src: "assets/editor/shape-icons-gray/skadis.png", menuIcon: "assets/editor/shape-icons-gray/skadis.png", kind: "skadis", color: "#5f7f9a" },
@@ -1261,6 +1281,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     const plan = turningKnobPlan({});
     return { width: plan.width, depth: plan.depth, height: plan.totalHeight };
   }
+  if (kind === "shelfConnector") {
+    const plan = shelfConnectorPlan({});
+    return { width: plan.width, depth: plan.depth, height: plan.totalHeight };
+  }
   // A blank head, life size: 150 mm wide, 190 mm long, 230 mm from the neck to the crown.
   // About a goose egg: room for sweets once it is in halves.
   if (kind === "egg") return eggFootprint({});
@@ -1328,6 +1352,25 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       turningKnobInsertSize: DEFAULT_TURNING_KNOB_INSERT_SIZE,
       turningKnobHoleDepth: DEFAULT_TURNING_KNOB_HOLE_DEPTH,
       centerHoleSize: DEFAULT_TURNING_KNOB_HOLE_DIAMETER,
+    };
+  }
+  if (kind === "shelfConnector") {
+    return {
+      shelfConnectorType: DEFAULT_SHELF_CONNECTOR_TYPE,
+      shelfConnectorBoardThickness: DEFAULT_SHELF_CONNECTOR_BOARD,
+      shelfConnectorPerArm: DEFAULT_SHELF_CONNECTOR_PER_ARM,
+      shelfConnectorAlign: DEFAULT_SHELF_CONNECTOR_ALIGN,
+      shelfConnectorClearance: DEFAULT_SHELF_CONNECTOR_CLEARANCE,
+      shelfConnectorArmLength: DEFAULT_SHELF_CONNECTOR_ARM_LENGTH,
+      shelfConnectorGripDepth: DEFAULT_SHELF_CONNECTOR_GRIP_DEPTH,
+      shelfConnectorWall: DEFAULT_SHELF_CONNECTOR_WALL,
+      shelfConnectorBase: DEFAULT_SHELF_CONNECTOR_BASE,
+      shelfConnectorBrace: DEFAULT_SHELF_CONNECTOR_BRACE,
+      shelfConnectorBraceSize: DEFAULT_SHELF_CONNECTOR_BRACE_SIZE,
+      shelfConnectorBaseScrews: DEFAULT_SHELF_CONNECTOR_BASE_SCREWS,
+      shelfConnectorSideScrews: DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS,
+      shelfConnectorScrewHole: DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
+      shelfConnectorScrewHead: DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
     };
   }
   if (kind === "keyhole") return { keyholeShank: DEFAULT_KEYHOLE_SHANK, keyholeLip: DEFAULT_KEYHOLE_LIP };
@@ -2235,7 +2278,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, shapedCylinder: true, head: true, egg: true, torus: true, tube: true, bentTube: true,
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
-  doubleCountersink: true, finishingWasher: true, turningKnob: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
+  doubleCountersink: true, finishingWasher: true, turningKnob: true, shelfConnector: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
   gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
@@ -2543,7 +2586,40 @@ export function makeShapeFromAsset(
         }),
     });
   })() : null;
-  const naturalWidth = washerStart?.width ?? skadisSnapPegBox?.width ?? bearingFields?.width ?? eggPatch?.width ?? turningKnobStart?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
+  const shelfConnectorStart = asset.kind === "shelfConnector" ? (() => {
+    const hasPerArm =
+      customization.shelfConnectorPerArm === true
+      || customization.shelfConnectorBoardRight !== undefined
+      || customization.shelfConnectorBoardLeft !== undefined
+      || customization.shelfConnectorBoardFront !== undefined
+      || customization.shelfConnectorBoardBack !== undefined;
+    const basePlan = shelfConnectorPlan({
+      ...customization,
+      ...(hasPerArm ? { shelfConnectorPerArm: customization.shelfConnectorPerArm ?? true } : {}),
+    });
+    // If width/depth/height were supplied without explicit armLength/gripDepth (e.g. MCP create), honour them.
+    let armLength = customization.shelfConnectorArmLength;
+    if (armLength === undefined) {
+      const xArms = basePlan.type === "corner" ? 1 : 2;
+      const zArms = basePlan.type === "straight" ? 0 : basePlan.type === "cross" ? 2 : 1;
+      if (typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
+        armLength = (customization.width - basePlan.nodeSpanX) / xArms;
+      } else if (zArms > 0 && typeof customization.depth === "number" && Number.isFinite(customization.depth) && Math.abs(customization.depth - basePlan.depth) > 1e-4) {
+        armLength = (customization.depth - basePlan.nodeSpanZ) / zArms;
+      }
+    }
+    let gripDepth = customization.shelfConnectorGripDepth;
+    if (gripDepth === undefined && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.totalHeight) > 1e-4) {
+      gripDepth = customization.height - basePlan.base;
+    }
+    return shelfConnectorPlan({
+      ...customization,
+      ...(hasPerArm ? { shelfConnectorPerArm: customization.shelfConnectorPerArm ?? true } : {}),
+      ...(armLength !== undefined ? { shelfConnectorArmLength: armLength } : {}),
+      ...(gripDepth !== undefined ? { shelfConnectorGripDepth: gripDepth } : {}),
+    });
+  })() : null;
+  const naturalWidth = washerStart?.width ?? skadisSnapPegBox?.width ?? bearingFields?.width ?? eggPatch?.width ?? turningKnobStart?.width ?? shelfConnectorStart?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? (asset.kind === "gear" ? gearWidthAsked : customization.width) ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;
@@ -2559,8 +2635,8 @@ export function makeShapeFromAsset(
   // A cylinder is always circular - depth follows width here too, so it never
   // snaps between insert and first render (canonicalizeShape enforces this
   // again afterwards as the actual safety net).
-  const rawDepth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? skadisSnapPegBox?.depth ?? bearingFields?.depth ?? eggPatch?.depth ?? turningKnobStart?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
-  const rawHeight = washerStart?.height ?? skadisSnapPegBox?.height ?? bearingFields?.height ?? eggPatch?.height ?? turningKnobStart?.totalHeight ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
+  const rawDepth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? skadisSnapPegBox?.depth ?? bearingFields?.depth ?? eggPatch?.depth ?? turningKnobStart?.depth ?? shelfConnectorStart?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customDepth ?? coneDiameter ?? defaults.depth;
+  const rawHeight = washerStart?.height ?? skadisSnapPegBox?.height ?? bearingFields?.height ?? eggPatch?.height ?? turningKnobStart?.totalHeight ?? shelfConnectorStart?.totalHeight ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customHeight ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
   // On an oval foot the box is the ellipse's: the new rib is as long as without, the box longer by what reaches past
   // its ends, unless a width was asked for, which is the box's as a depth asked for is the foot's width.
   const ribFootShape = asset.kind === "rib" && (customization.ribFootShape === "square" || customization.ribFootShape === "oval") ? customization.ribFootShape : undefined;
@@ -2706,6 +2782,25 @@ export function makeShapeFromAsset(
     turningKnobInsertDiameter: turningKnobStart?.insertSize === "custom" ? turningKnobStart.insertDiameter : undefined,
     turningKnobInsertLength: turningKnobStart?.insertSize === "custom" ? turningKnobStart.insertLength : undefined,
     turningKnobHoleDepth: turningKnobStart?.holeDepth,
+    shelfConnectorType: shelfConnectorStart?.type,
+    shelfConnectorBoardThickness: shelfConnectorStart?.boardThickness,
+    shelfConnectorPerArm: shelfConnectorStart?.perArm,
+    shelfConnectorBoardRight: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.right : undefined,
+    shelfConnectorBoardLeft: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.left : undefined,
+    shelfConnectorBoardFront: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.front : undefined,
+    shelfConnectorBoardBack: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.back : undefined,
+    shelfConnectorAlign: shelfConnectorStart?.hasUnequalOpposite ? shelfConnectorStart.align : undefined,
+    shelfConnectorClearance: shelfConnectorStart?.clearance,
+    shelfConnectorArmLength: shelfConnectorStart?.armLength,
+    shelfConnectorGripDepth: shelfConnectorStart?.gripDepth,
+    shelfConnectorWall: shelfConnectorStart?.wall,
+    shelfConnectorBase: shelfConnectorStart?.base,
+    shelfConnectorBrace: shelfConnectorStart && shelfConnectorStart.type !== "straight" ? shelfConnectorStart.brace : undefined,
+    shelfConnectorBraceSize: shelfConnectorStart && shelfConnectorStart.type !== "straight" && shelfConnectorStart.brace !== "none" ? shelfConnectorStart.braceSize : undefined,
+    shelfConnectorBaseScrews: shelfConnectorStart?.baseScrewsEnabled,
+    shelfConnectorSideScrews: shelfConnectorStart?.sideScrewsEnabled,
+    shelfConnectorScrewHole: shelfConnectorStart?.screwHole,
+    shelfConnectorScrewHead: shelfConnectorStart?.screwHead,
     arrowStyle: asset.kind === "arrow" ? normalizeArrowStyle(customization.arrowStyle) : undefined,
     arrowShaft: asset.kind === "arrow" ? customization.arrowShaft ?? DEFAULT_ARROW_SHAFT : undefined,
     arrowHead: asset.kind === "arrow" ? customization.arrowHead ?? DEFAULT_ARROW_HEAD : undefined,

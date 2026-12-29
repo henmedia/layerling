@@ -210,6 +210,38 @@ import {
   TURNING_KNOB_MIN_LOBES,
   turningKnobPlan,
 } from "@/lib/turningKnob";
+import {
+  DEFAULT_SHELF_CONNECTOR_ARM_LENGTH,
+  DEFAULT_SHELF_CONNECTOR_BASE,
+  DEFAULT_SHELF_CONNECTOR_BOARD,
+  DEFAULT_SHELF_CONNECTOR_BRACE,
+  DEFAULT_SHELF_CONNECTOR_BRACE_SIZE,
+  DEFAULT_SHELF_CONNECTOR_CLEARANCE,
+  DEFAULT_SHELF_CONNECTOR_GRIP_DEPTH,
+  DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
+  DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
+  DEFAULT_SHELF_CONNECTOR_TYPE,
+  DEFAULT_SHELF_CONNECTOR_WALL,
+  SHELF_CONNECTOR_BRACES,
+  SHELF_CONNECTOR_MAX_ARM_LENGTH,
+  SHELF_CONNECTOR_MAX_BASE,
+  SHELF_CONNECTOR_MAX_BOARD,
+  SHELF_CONNECTOR_MAX_CLEARANCE,
+  SHELF_CONNECTOR_MAX_GRIP_DEPTH,
+  SHELF_CONNECTOR_MAX_SCREW_HEAD,
+  SHELF_CONNECTOR_MAX_SCREW_HOLE,
+  SHELF_CONNECTOR_MAX_WALL,
+  SHELF_CONNECTOR_MIN_ARM_LENGTH,
+  SHELF_CONNECTOR_MIN_BASE,
+  SHELF_CONNECTOR_MIN_BOARD,
+  SHELF_CONNECTOR_MIN_BRACE_SIZE,
+  SHELF_CONNECTOR_MIN_CLEARANCE,
+  SHELF_CONNECTOR_MIN_GRIP_DEPTH,
+  SHELF_CONNECTOR_MIN_SCREW_HOLE,
+  SHELF_CONNECTOR_MIN_WALL,
+  SHELF_CONNECTOR_TYPES,
+  shelfConnectorPlan,
+} from "@/lib/shelfConnector";
 import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_SHAFT, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT } from "@/lib/arrowShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
@@ -357,13 +389,14 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
+  | "shelfConnectorBoardThickness" | "shelfConnectorClearance" | "shelfConnectorArmLength" | "shelfConnectorGripDepth" | "shelfConnectorWall" | "shelfConnectorBase" | "shelfConnectorBraceSize" | "shelfConnectorScrewHole" | "shelfConnectorScrewHead"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth"
   | "gemTable" | "gemCrown" | "gemGirdle";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -735,6 +768,26 @@ export function specialFieldsForShape(
       { type: "select", key: "turningKnobHexSize", label: t("prop.turningKnobHexSize"), defaultValue: DEFAULT_TURNING_KNOB_HEX_SIZE, options: [...TURNING_KNOB_METRIC_HEX_SIZES.map((value) => ({ value, label: value })), { value: "custom", label: t("turningKnob.custom") }] },
     ];
   }
+  if (kind === "shelfConnector") {
+    const plan = shelfConnectorPlan(customization);
+    return [
+      { type: "select", key: "shelfConnectorType", label: t("prop.shelfConnectorType"), defaultValue: DEFAULT_SHELF_CONNECTOR_TYPE, options: SHELF_CONNECTOR_TYPES.map((value) => ({ value, label: t(`shelfConnector.type.${value}`) })) },
+      { type: "number", key: "shelfConnectorBoardThickness", label: t("prop.shelfConnectorBoardThickness"), defaultValue: DEFAULT_SHELF_CONNECTOR_BOARD, min: SHELF_CONNECTOR_MIN_BOARD, max: SHELF_CONNECTOR_MAX_BOARD, step: 0.01, unit: "mm" },
+      { type: "number", key: "shelfConnectorClearance", label: t("prop.shelfConnectorClearance"), defaultValue: DEFAULT_SHELF_CONNECTOR_CLEARANCE, min: SHELF_CONNECTOR_MIN_CLEARANCE, max: SHELF_CONNECTOR_MAX_CLEARANCE, step: 0.01, unit: "mm" },
+      { type: "number", key: "shelfConnectorArmLength", label: t("prop.shelfConnectorArmLength"), defaultValue: DEFAULT_SHELF_CONNECTOR_ARM_LENGTH, min: SHELF_CONNECTOR_MIN_ARM_LENGTH, max: SHELF_CONNECTOR_MAX_ARM_LENGTH, step: 0.01, unit: "mm" },
+      { type: "number", key: "shelfConnectorGripDepth", label: t("prop.shelfConnectorGripDepth"), defaultValue: DEFAULT_SHELF_CONNECTOR_GRIP_DEPTH, min: SHELF_CONNECTOR_MIN_GRIP_DEPTH, max: SHELF_CONNECTOR_MAX_GRIP_DEPTH, step: 0.01, unit: "mm" },
+      { type: "number", key: "shelfConnectorWall", label: t("prop.shelfConnectorWall"), defaultValue: DEFAULT_SHELF_CONNECTOR_WALL, min: SHELF_CONNECTOR_MIN_WALL, max: SHELF_CONNECTOR_MAX_WALL, step: 0.01, unit: "mm" },
+      { type: "number", key: "shelfConnectorBase", label: t("prop.shelfConnectorBase"), defaultValue: DEFAULT_SHELF_CONNECTOR_BASE, min: SHELF_CONNECTOR_MIN_BASE, max: SHELF_CONNECTOR_MAX_BASE, step: 0.01, unit: "mm" },
+      ...(plan.type !== "straight" ? [
+        { type: "select" as const, key: "shelfConnectorBrace" as const, label: t("prop.shelfConnectorBrace"), defaultValue: DEFAULT_SHELF_CONNECTOR_BRACE, options: SHELF_CONNECTOR_BRACES.map((value) => ({ value, label: t(`shelfConnector.brace.${value}`) })) },
+        ...(plan.brace !== "none" ? [
+          { type: "number" as const, key: "shelfConnectorBraceSize" as const, label: t("prop.shelfConnectorBraceSize"), defaultValue: DEFAULT_SHELF_CONNECTOR_BRACE_SIZE, min: SHELF_CONNECTOR_MIN_BRACE_SIZE, max: plan.armLength, step: 0.01, unit: "mm" },
+        ] : []),
+      ] : []),
+      { type: "number", key: "shelfConnectorScrewHole", label: t("prop.shelfConnectorScrewHole"), defaultValue: DEFAULT_SHELF_CONNECTOR_SCREW_HOLE, min: SHELF_CONNECTOR_MIN_SCREW_HOLE, max: SHELF_CONNECTOR_MAX_SCREW_HOLE, step: 0.01, unit: "mm" },
+      { type: "number", key: "shelfConnectorScrewHead", label: t("prop.shelfConnectorScrewHead"), defaultValue: DEFAULT_SHELF_CONNECTOR_SCREW_HEAD, min: plan.screwHole, max: SHELF_CONNECTOR_MAX_SCREW_HEAD, step: 0.01, unit: "mm" },
+    ];
+  }
   if (kind === "profileBar") {
     const type = normalizeProfileBarType(customization.profileBarType);
     const start = profileBarStartFields(type, dimensions.width, dimensions.height, { double: customization.profileBarDouble, clearance: customization.profileBarClearance ?? defaults.profileBarClearance });
@@ -1025,7 +1078,7 @@ export function WorkspaceSettingsModal({
   // Ein gebogenes Rohr bekommt seinen Rahmen ganz aus Profil und Segmenten.
   // Ein Uebergang bekommt Breite und Tiefe aus seinen beiden Enden, nur die Hoehe ist frei.
   // A GT2 pulley's box follows from its teeth, belt width, flanges and hub; a bearing's from its outer diameter and width.
-  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "egg" || selectedShapeKind === "braille"
+  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "egg" || selectedShapeKind === "braille" || selectedShapeKind === "shelfConnector"
     ? []
     : selectedShapeKind === "loft" || selectedShapeKind === "turningKnob"
     ? ["height"]

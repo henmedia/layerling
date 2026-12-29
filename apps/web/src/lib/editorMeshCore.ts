@@ -69,6 +69,7 @@ import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, c
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
+import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -680,6 +681,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "turningKnob":
       geometry = createTurningKnobGeometry(turningKnobFieldsOf(shape));
+      break;
+    case "shelfConnector":
+      geometry = createShelfConnectorGeometry(shelfConnectorFieldsOf(shape));
       break;
     case "screwBoss":
       geometry = createScrewBossGeometry({ ...shape, width, depth, height });

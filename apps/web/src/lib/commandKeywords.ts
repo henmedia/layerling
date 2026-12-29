@@ -295,6 +295,11 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     "drehknopf", "sterngriff", "flügelgriff", "fluegelgriff", "flügelmutter", "fluegelmutter", "klemmknopf", "klemmschraube", "zeigerknopf", "zeiger", "rändelknopf", "raendelknopf", "handrad", "knauf",
     "bouton", "bouton moleté", "bouton étoile", "écrou papillon", "perilla", "pomo", "tuerca de mariposa", "manopola", "pomello", "draaiknop", "sterknop", "vleugelmoer", "pokrętło", "otočný knoflík", "tekerőgomb", "ручка", "барашек", "маховик", "рукоятка", "旋钮", "つまみ", "노브",
   ],
+  shelfConnector: [
+    "shelf", "shelf connector", "shelf corner", "shelf bracket", "board connector", "board joiner", "panel connector", "corner bracket", "t bracket", "cross bracket", "cube shelf", "bookcase", "rack", "u channel", "plywood", "mdf",
+    "regal", "regalverbinder", "regalecke", "regalwinkel", "brettverbinder", "plattenverbinder", "eckverbinder", "t-verbinder", "kreuzverbinder", "steckverbinder", "winkel", "holzverbinder",
+    "connecteur d'étagère", "équerre d'étagère", "conector de estante", "escuadra", "connettore per mensole", "plankverbinder", "hoekverbinder", "łącznik półek", "spojka polic", "polcösszekötő", "соединитель полок", "уголок", "层板连接件", "棚コネクタ", "선반 커넥터",
+  ],
   curvedCone: ["pseudosphere", "hyperbolic", "trumpet", "horn", "flared cone", "funnel", "gebogener kegel", "trompete", "trichter", "horn"],
   screwBoss: ["boss", "screw boss", "standoff", "screw post", "heat-set insert", "heat set insert", "threaded insert", "insert", "self-tapping", "schraubdom", "dom", "einschmelzmutter", "einpressmutter", "abstandshalter", "schraubsäule", "schraubsaeule"],
   snapFit: ["snap", "snap fit", "snap-fit", "clip", "hook", "cantilever", "catch", "schnapphaken", "rasthaken", "schnappverbindung", "raste", "klipp", "klick", "einrasten"],

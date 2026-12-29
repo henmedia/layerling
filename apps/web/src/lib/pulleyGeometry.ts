@@ -5,6 +5,7 @@ import { bearingSizedPatch } from "@/lib/bearingGeometry";
 import { eggSizedPatch } from "@/lib/eggPlan";
 import { shapedSizedPatch } from "@/lib/shapedCylinder";
 import { turningKnobSizedPatch } from "@/lib/turningKnob";
+import { shelfConnectorSizedPatch } from "@/lib/shelfConnector";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { brickSizedPatch } from "@/lib/brickResize";
 import { brailleSizedPatch } from "@/lib/brailleResize";
@@ -542,6 +543,7 @@ export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "egg") return eggSizedPatch(shape, patch);
   if (shape.kind === "shapedCylinder") return shapedSizedPatch(shape, patch);
   if (shape.kind === "turningKnob") return turningKnobSizedPatch(shape, patch);
+  if (shape.kind === "shelfConnector") return shelfConnectorSizedPatch(shape, patch);
   // A building brick takes the size as whole studs and plates, never stretched; it shares this hook too.
   if (shape.kind === "brick") return brickSizedPatch(shape, patch);
   // Braille keeps ISO 17049 dots untouched; width/depth size the plate independently and height adjusts only plate thickness.

@@ -107,7 +107,7 @@ function isParametricSized(shape: WorkplaneShape) {
     || isParametricEgg(shape)
     || isParametricLatch(shape)
     || isParametricShapedCylinder(shape)
-    || ((shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "turningKnob") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
+    || ((shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "turningKnob" || shape.kind === "shelfConnector") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
 
 /** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
@@ -121,6 +121,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
   if (shape.kind === "turningKnob") return keys.some((key) => key.startsWith("turningKnob") || key === "centerHoleSize" || key.startsWith("bore"));
+  if (shape.kind === "shelfConnector") return keys.some((key) => key.startsWith("shelfConnector"));
   return false;
 }
 
@@ -759,7 +760,7 @@ export function patchWithUniformHeightScale(
   // with an opening would take a height that keeps its wall, and the step below scaled that one: 23.85 mm instead of 20.
   // A turning knob's keptProportionsPatch (turningKnobScaledPatch) already scaled its height, collarHeight and box.
   const wantedHeight = patch.height;
-  const turningKnobPreScaled = shape.kind === "turningKnob" && hasOwnParametricSetting(shape, patch) && wantedHeight !== undefined;
+  const turningKnobPreScaled = (shape.kind === "turningKnob" || shape.kind === "shelfConnector") && hasOwnParametricSetting(shape, patch) && wantedHeight !== undefined;
   if (!isParametricShapedCylinder(shape) && !turningKnobPreScaled) patch = pulleySizedPatch(shape, patch);
   // A brick of the free scale took its height along with its width or depth: scaled below as well, it grew twice.
   const grownWhole = (isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined)) || turningKnobPreScaled;
@@ -2193,7 +2194,7 @@ export function scaleSelectionItems(
     };
     // A GT2 pulley (Discussion #1319) takes its new size as teeth before a Shift scale sets its belt width from them.
     // A shaped cylinder whose height is scaled below keeps its old one until then; a turning knob scaled by keptProportionsPatch is already sized.
-    const patch = ((isParametricShapedCylinder(item.startShape) && Math.abs(itemUniformScale - 1) >= 1e-6) || (item.startShape.kind === "turningKnob" && hasOwnParametricSetting(item.startShape, box))) ? box : pulleySizedPatch(item.startShape, box);
+    const patch = ((isParametricShapedCylinder(item.startShape) && Math.abs(itemUniformScale - 1) >= 1e-6) || ((item.startShape.kind === "turningKnob" || item.startShape.kind === "shelfConnector") && hasOwnParametricSetting(item.startShape, box))) ? box : pulleySizedPatch(item.startShape, box);
     return {
       id: item.id,
       // From the shape the drag began with, not step by step on the shape as it is (a pin held at its least size would stay small).
@@ -2209,7 +2210,7 @@ export function scaleSelectionItems(
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
   // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
-  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
+  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape) || (shape.kind === "shelfConnector" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));

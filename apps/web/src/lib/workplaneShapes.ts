@@ -11,6 +11,7 @@ import { bearingFootprint } from "@/lib/bearingGeometry";
 import { eggFootprint, eggHasHalves, eggSize, isParametricEgg, normalizeEggSides } from "@/lib/eggPlan";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
+import { shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
@@ -319,7 +320,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1036,6 +1037,14 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.height = knob.totalHeight;
     next.size = resizedShapeSize(knob.width, knob.depth);
   }
+  // A shelf connector (Discussion #3181): its box always matches its resolved arms, walls, base and grip depth.
+  if (shape.kind === "shelfConnector" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const sc = shelfConnectorPlan(shelfConnectorFieldsOf(next));
+    next.width = sc.width;
+    next.depth = sc.depth;
+    next.height = sc.totalHeight;
+    next.size = resizedShapeSize(sc.width, sc.depth);
+  }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
   // creation, edit and project load runs through canonicalizeShape.
@@ -1208,6 +1217,25 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.turningKnobInsertDiameter === b.turningKnobInsertDiameter &&
     a.turningKnobInsertLength === b.turningKnobInsertLength &&
     a.turningKnobHoleDepth === b.turningKnobHoleDepth &&
+    a.shelfConnectorType === b.shelfConnectorType &&
+    a.shelfConnectorBoardThickness === b.shelfConnectorBoardThickness &&
+    a.shelfConnectorPerArm === b.shelfConnectorPerArm &&
+    a.shelfConnectorBoardRight === b.shelfConnectorBoardRight &&
+    a.shelfConnectorBoardLeft === b.shelfConnectorBoardLeft &&
+    a.shelfConnectorBoardFront === b.shelfConnectorBoardFront &&
+    a.shelfConnectorBoardBack === b.shelfConnectorBoardBack &&
+    a.shelfConnectorAlign === b.shelfConnectorAlign &&
+    a.shelfConnectorClearance === b.shelfConnectorClearance &&
+    a.shelfConnectorArmLength === b.shelfConnectorArmLength &&
+    a.shelfConnectorGripDepth === b.shelfConnectorGripDepth &&
+    a.shelfConnectorWall === b.shelfConnectorWall &&
+    a.shelfConnectorBase === b.shelfConnectorBase &&
+    a.shelfConnectorBrace === b.shelfConnectorBrace &&
+    a.shelfConnectorBraceSize === b.shelfConnectorBraceSize &&
+    a.shelfConnectorBaseScrews === b.shelfConnectorBaseScrews &&
+    a.shelfConnectorSideScrews === b.shelfConnectorSideScrews &&
+    a.shelfConnectorScrewHole === b.shelfConnectorScrewHole &&
+    a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
     a.arrowStyle === b.arrowStyle &&
     a.arrowShaft === b.arrowShaft &&
     a.arrowHead === b.arrowHead &&
