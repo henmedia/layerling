@@ -3,6 +3,7 @@ import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { packValue, unpackValue } from "@/lib/geometryTransfer";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { checkLayers } from "@/lib/layerCheck";
 import { checkPrint, printCheckFloating, printCheckSmallContacts, PRINT_CHECK_CONTACT_MM2_PER_MM } from "@/lib/printCheck";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -144,5 +145,36 @@ describe("the print check (real Manifold kernel)", () => {
     const answer = packValue(await checkPrint(args.source, args.options), received);
     const viaWorker = unpackValue(structuredClone(answer.value), answer.buffers.map((buffer) => buffer.slice()), request.lists);
     expect(viaWorker).toEqual(direct);
+  });
+
+  it("passes a closed imported cylinder whose seam straddles the 1e-4 mm grid in both checkPrint and checkLayers", async () => {
+    const segs = 32;
+    const radius = 10.000049;
+    const height = 20;
+    const seamEps = 2e-6;
+    const soup: number[] = [];
+    const push = (a: number[], b: number[], c: number[]) => soup.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    const pt = (i: number, y: number, isEnd: boolean) => {
+      if (isEnd && i === segs) return [radius + seamEps, y, seamEps];
+      const ang = (i / segs) * Math.PI * 2;
+      return [Math.cos(ang) * radius, y, Math.sin(ang) * radius];
+    };
+    for (let i = 0; i < segs; i += 1) {
+      const end = i === segs - 1;
+      const b0 = pt(i, 0, false), b1 = pt(i + 1, 0, end);
+      const t0 = pt(i, height, false), t1 = pt(i + 1, height, end);
+      push(b0, t0, t1);
+      push(b0, t1, b1);
+      push([0, 0, 0], b0, b1);
+      push([0, height, 0], t1, t0);
+    }
+    const base = clearanceMeshShape("straddle-cyl", "straddle-cyl", "#19c37d", soup)!;
+    const shape = { ...base, importedMesh: { ...base.importedMesh!, sourceFormat: "stl" as const } } as WorkplaneShape;
+    const printRes = await checkPrint([shape], { nozzle: 0.4 });
+    expect(printRes.openMeshes).toEqual([]);
+    expect(printRes.unchecked).toEqual([]);
+    const layerRes = await checkLayers([shape], { layerHeight: 0.4 });
+    expect(layerRes.findings.filter((f) => f.kind === "openMesh")).toEqual([]);
+    expect(layerRes.unchecked).toEqual([]);
   });
 });

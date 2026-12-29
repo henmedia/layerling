@@ -1,5 +1,5 @@
 import { EdgeTable } from "@/lib/edgeTable";
-import { GridWelder } from "@/lib/gridWeld";
+import { GridWelder, mergeStraddlingOpenCorners } from "@/lib/gridWeld";
 import { touchPlanesToCylinders } from "@/lib/meshSurfaceTouch";
 import {
   type AnalyticSurface,
@@ -136,85 +136,21 @@ export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<numbe
  */
 function closeStraddlingSeam(points: V3[], triangles: [number, number, number][], tolerance: number): WeldedMesh {
   if (triangles.length < 4) return { points, triangles };
-  const edges = new EdgeTable(triangles.length * 3);
-  const uses = new Uint8Array(edges.capacity);
-  let open = 0;
+  const flatCorners = new Uint32Array(triangles.length * 3);
   for (let t = 0; t < triangles.length; t += 1) {
     const tri = triangles[t];
-    for (let k = 0; k < 3; k += 1) {
-      const slot = edges.slot(tri[k], tri[(k + 1) % 3]);
-      const u = uses[slot];
-      if (u === 0) { uses[slot] = 1; open += 1; }
-      else if (u === 1) { uses[slot] = 2; open -= 1; }
-      else if (u === 2) { uses[slot] = 3; }
-    }
+    flatCorners[t * 3] = tri[0];
+    flatCorners[t * 3 + 1] = tri[1];
+    flatCorners[t * 3 + 2] = tri[2];
   }
-  if (open === 0) return { points, triangles };
-
-  const onOpen = new Uint8Array(points.length);
-  const loose: number[] = [];
-  const note = (v: number) => {
-    if (onOpen[v]) return;
-    const p = points[v];
-    if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || !Number.isFinite(p[2])) return;
-    onOpen[v] = 1;
-    loose.push(v);
-  };
-  for (let t = 0; t < triangles.length; t += 1) {
-    const tri = triangles[t];
-    for (let k = 0; k < 3; k += 1) {
-      const a = tri[k], b = tri[(k + 1) % 3];
-      if (uses[edges.slot(a, b)] === 1) { note(a); note(b); }
-    }
-  }
-  if (loose.length < 2) return { points, triangles };
-
-  // Sort along the widest axis of the open vertices to avoid quadratic sweeps on flat seam planes.
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const v of loose) {
-    const [x, y, z] = points[v];
-    if (x < minX) minX = x; if (x > maxX) maxX = x;
-    if (y < minY) minY = y; if (y > maxY) maxY = y;
-    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
-  }
-  const dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ;
-  const axis = dx >= dy && dx >= dz ? 0 : dy >= dz ? 1 : 2;
-  loose.sort((a, b) => points[a][axis] - points[b][axis]);
-
-  const parent = new Int32Array(points.length);
-  for (let i = 0; i < points.length; i += 1) parent[i] = i;
-  const find = (v: number): number => {
-    let r = v;
-    while (parent[r] !== r) r = parent[r];
-    while (parent[v] !== v) { const next = parent[v]; parent[v] = r; v = next; }
-    return r;
-  };
-  let merged = false;
-  for (let i = 0; i < loose.length; i += 1) {
-    const vi = loose[i];
-    const pi = points[vi];
-    const limit = pi[axis] + tolerance;
-    for (let j = i + 1; j < loose.length; j += 1) {
-      const vj = loose[j];
-      const pj = points[vj];
-      if (pj[axis] > limit) break;
-      if (Math.abs(pj[0] - pi[0]) <= tolerance && Math.abs(pj[1] - pi[1]) <= tolerance && Math.abs(pj[2] - pi[2]) <= tolerance) {
-        const ra = find(vi), rb = find(vj);
-        if (ra !== rb) {
-          if (ra < rb) parent[rb] = ra;
-          else parent[ra] = rb;
-          merged = true;
-        }
-      }
-    }
-  }
-  if (!merged) return { points, triangles };
+  const parent = mergeStraddlingOpenCorners(flatCorners, points.length, (v, axis) => points[v][axis], tolerance);
+  if (!parent) return { points, triangles };
 
   const remap = new Int32Array(points.length).fill(-1);
   const keptPoints: V3[] = [];
   const keptTriangles: [number, number, number][] = [];
   const mapVert = (v: number) => {
-    const root = find(v);
+    const root = parent[v];
     let id = remap[root];
     if (id === -1) {
       id = keptPoints.length;
@@ -225,7 +161,7 @@ function closeStraddlingSeam(points: V3[], triangles: [number, number, number][]
   };
   for (let t = 0; t < triangles.length; t += 1) {
     const [rawA, rawB, rawC] = triangles[t];
-    const ra = find(rawA), rb = find(rawB), rc = find(rawC);
+    const ra = parent[rawA], rb = parent[rawB], rc = parent[rawC];
     if (ra === rb || rb === rc || ra === rc) continue;
     keptTriangles.push([mapVert(ra), mapVert(rb), mapVert(rc)]);
   }

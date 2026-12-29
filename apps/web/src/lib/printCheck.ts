@@ -4,7 +4,7 @@ import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
-import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
+import { mergeStraddlingOpenCorners, weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
@@ -448,12 +448,15 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
     // million small arrays first. Only a tapered, twisted or sloped one still goes that way.
     const flat = importedMeshWorldPositions(shape);
     let ids: Int32Array;
+    let first: number[];
     let count: number;
     let corners: Uint32Array;
+    let coord: (vertex: number, axis: 0 | 1 | 2) => number;
     const box: ClearanceBox = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
     if (flat) {
       if (!flat.length) continue;
-      ({ ids, count } = weldFlatOnGrid(flat, 1e-4));
+      ({ ids, first, count } = weldFlatOnGrid(flat, 1e-4));
+      coord = (vertex, axis) => flat[first[vertex] * 3 + axis];
       corners = new Uint32Array(ids.length);
       let kept = 0;
       for (let a = 0; a + 2 < ids.length; a += 3) {
@@ -469,7 +472,8 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
     } else {
       const mesh = meshForShape(shape);
       if (!mesh.faces.length) continue;
-      ({ ids, count } = weldOnGrid(mesh.vertices, 1e-4));
+      ({ ids, first, count } = weldOnGrid(mesh.vertices, 1e-4));
+      coord = (vertex, axis) => mesh.vertices[first[vertex]][axis];
       const list: number[] = [];
       for (const [a, b, c] of mesh.faces) {
         if (ids[a] !== ids[b] && ids[b] !== ids[c] && ids[c] !== ids[a]) list.push(ids[a], ids[b], ids[c]);
@@ -482,8 +486,33 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
         }
       }
     }
-    const report = surfaceMeshReport(corners, count, false);
+    let report = surfaceMeshReport(corners, count, false);
     if (!report.openEdges && !report.nonManifoldEdges) continue;
+    // Second look only when the first count found open edges: seam corners within 1e-4 mm that straddled a grid line
+    // are joined and recounted, leaving sound meshes on their fast path and never hiding shared (non-manifold) edges.
+    if (report.openEdges > 0) {
+      const merged = mergeStraddlingOpenCorners(corners, count, coord, 1e-4);
+      if (merged) {
+        const nextCorners = new Uint32Array(corners.length);
+        let kept = 0;
+        for (let a = 0; a + 2 < corners.length; a += 3) {
+          const v0 = merged[corners[a]];
+          const v1 = merged[corners[a + 1]];
+          const v2 = merged[corners[a + 2]];
+          if (v0 !== v1 && v1 !== v2 && v2 !== v0) {
+            nextCorners[kept] = v0;
+            nextCorners[kept + 1] = v1;
+            nextCorners[kept + 2] = v2;
+            kept += 3;
+          }
+        }
+        const rechecked = surfaceMeshReport(nextCorners.subarray(0, kept), count, false);
+        if (rechecked.nonManifoldEdges >= report.nonManifoldEdges) {
+          report = rechecked;
+          if (!report.openEdges && !report.nonManifoldEdges) continue;
+        }
+      }
+    }
     if (flat) {
       for (let index = 0; index < flat.length; index += 1) {
         const axis = index % 3;
