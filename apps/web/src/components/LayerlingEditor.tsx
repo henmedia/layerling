@@ -13611,7 +13611,10 @@ export function LayerlingEditor({
         }
         const outlineFeature = { kind: "offset" as const, amount: distance, edgeCount: 0, openings: "none" as const, ...(edges === "sharp" ? { shellEdges: edges } : {}), ...(shrink ? { offsetShrink: true } : {}), ...(sideways ? { offsetSideways: true } : {}) };
         const colored = copyRole !== "hole" && source.groupedShapes?.length && source.paint?.length && canPaintShape(asOutline) ? withRebasedPaint(source, asOutline) : asOutline;
-        return finished(shapeWithEdgeTreatmentRecord(colored, source, outlineFeature, true, Date.now()), false);
+        // Only a plain mesh keeps the offset as an entry. A text, a sketch body and a group with its parts stay what they
+        // are: taking an entry off them would bring back letters typed over since, and they could not be offset again.
+        const plainMesh = Boolean(colored.importedMesh) && !colored.sketchProfile && !colored.groupedShapes?.length;
+        return finished(plainMesh ? shapeWithEdgeTreatmentRecord(colored, source, outlineFeature, true, Date.now()) : colored, false);
       }
       // Too dense for the kernel is too dense for the mesh way too, which takes fewer still: it is what names the count the
       // body has to come down to, or simplifying to the kernel's limit led into a second refusal.

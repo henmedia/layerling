@@ -33,6 +33,15 @@ describe("Audit gp45-05: mesh and outline offset fallbacks record edgeTreatmentH
     expect(block).toContain('kind: "offset"');
   });
 
+  it("only a plain mesh out of the outlines gets the entry: a text, a sketch body or a group stays as it is", () => {
+    const line = /const plainMesh = (.+);/.exec(editor)![1];
+    const plain = (colored: object) => new Function("colored", `return ${line};`)(colored) as boolean;
+    expect(plain({ kind: "mesh", importedMesh: {} })).toBe(true);
+    expect(plain({ kind: "text", text: "HI" })).toBe(false);
+    expect(plain({ importedMesh: {}, sketchProfile: {} })).toBe(false);
+    expect(plain({ importedMesh: {}, groupedShapes: [{}, {}] })).toBe(false);
+  });
+
   it("a kernel that a body of many triangles brought down is followed by the mesh way, as a refusal is", () => {
     const start = editor.indexOf("const cannot = error instanceof Error && (", editor.indexOf("const offsetShape = useCallback("));
     expect(start).toBeGreaterThan(0);

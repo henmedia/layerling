@@ -123,6 +123,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Timed out waiting for the CAD worker/i, key: "status.computeTimedOut" },
   { pattern: /The CAD worker could not start|The CAD worker was closed|The CAD worker is not ready|The CAD worker rejected the request|CAD worker could not start/i, key: "edge.errorWorkerFailed" },
   { pattern: /The surface texture took too long/i, key: "status.computeTimedOut" },
+  { pattern: /Compressing the design timed out/i, key: "status.computeTimedOut" },
   { pattern: /The surface texture worker stopped/i, key: "edge.errorWorkerRestarted" },
   { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${shownNumber(Number(m[1]))} mm` }) },
   { pattern: /cannot be filleted together/i, key: "edge.errorFilletTogether" },
