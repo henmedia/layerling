@@ -418,6 +418,23 @@ html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) {
 }
 
 html[data-theme="dark"] .camera-controls.favorites-bar .favorite-slot > .toolbar-icon.active {
-  color: #c0a890;
-  background: color-mix(in srgb, var(--group-color) 22%, #2b2116);
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color) 45%, #2b2116);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--group-color);
+}
+
+html[data-theme="dark"] .camera-controls.favorites-bar .favorite-slot > .toolbar-icon.active:not(.disabled):hover {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color) 50%, #2b2116);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--group-color) 82%, #ffffff);
+}
+
+html[data-theme="dark"] .camera-controls.favorites-bar .favorite-slot > .toolbar-icon.active.disabled,
+html[data-theme="dark"] .camera-controls.favorites-bar .favorite-slot > .toolbar-icon.active:disabled {
+  color: var(--toolbar-icon-disabled);
+  background: color-mix(in srgb, var(--group-color) 20%, #2b2116);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--group-color) 45%, #2b2116);
 }

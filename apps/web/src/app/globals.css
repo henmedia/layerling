@@ -17262,11 +17262,7 @@ html[data-theme="dark"] {
   --toolbar-tile: #33271b;
   --toolbar-hover-bg: rgba(255, 255, 255, 0.08);
   --toolbar-hover-ring: rgba(130, 111, 90, 0.5);
-  --group-neutral: #99846f;
-}
-
-html[data-theme="dark"] .toolbar-icon.active {
-  background: color-mix(in srgb, var(--group-color) 22%, #2b2116);
+  --group-neutral: #a08a74;
 }
 
 html[data-theme="dark"] .move-dimension-line {
@@ -17758,6 +17754,41 @@ html[data-theme="dark"] .toolbar-workspace-tabs button:hover {
   background: #463727;
 }
 
+/* Armed toolbar tools in dark and Graphite: stronger group-tinted fill (45%)
+   plus a 2px inner ring in the group colour and white icons. Measured across
+   all group colours: >= 3:1 ring against tile, >= 4.5:1 white icon against fill. */
+html[data-theme="dark"] .toolbar-icon.active {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color) 45%, #2b2116);
+  box-shadow: inset 0 0 0 2px var(--group-color);
+}
+
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color) 50%, #2b2116);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--group-color) 82%, #ffffff);
+}
+
+html[data-theme="dark"] .toolbar-icon.active.disabled,
+html[data-theme="dark"] .toolbar-icon.active:disabled {
+  color: var(--toolbar-icon-disabled);
+  background: color-mix(in srgb, var(--group-color) 20%, #2b2116);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--group-color) 45%, #2b2116);
+  cursor: default;
+}
+
+html[data-theme="dark"] .toolbar-icon:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .toolbar-vector-art-icon {
+  color: #ffffff;
+  opacity: 1;
+}
+
 html[data-theme="dark"] .toolbar-title-home,
 html[data-theme="dark"] .toolbar-title-new {
   color: #e3d3c0;
@@ -18103,6 +18134,30 @@ html[data-theme="dark"] .camera-controls button:hover {
   color: #f9f7f2;
   background: rgba(84, 66, 46, 0.9);
   border-color: #79634c;
+}
+
+/* Active toggles in the view bar (3D and sketch): keep them dark-themed with a
+   clear amber fill, 2px ring plus the view bar's 3px left accent, and crisp white
+   icons instead of inheriting the light cream ground under light beige ink. */
+html[data-theme="dark"] .camera-controls button.active:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)),
+html[data-theme="dark"] .camera-controls button[aria-pressed="true"]:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)) {
+  color: #ffffff;
+  background: color-mix(in srgb, #e68a24 42%, #281e14);
+  border-color: #ff9e2c;
+  box-shadow: inset 3px 0 0 #ff9e2c, inset 0 0 0 1px #ff9e2c;
+}
+
+html[data-theme="dark"] .camera-controls button.active:hover:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)),
+html[data-theme="dark"] .camera-controls button[aria-pressed="true"]:hover:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)) {
+  color: #ffffff;
+  background: color-mix(in srgb, #e68a24 50%, #281e14);
+  border-color: #ffb85c;
+  box-shadow: inset 3px 0 0 #ffb85c, inset 0 0 0 1px #ffb85c;
+}
+
+html[data-theme="dark"] .camera-controls button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
 }
 
 html[data-theme="dark"] .section-tool-popover .section-toggle-btn {
@@ -18833,6 +18888,25 @@ html[data-theme="dark"] .sketch-command-button:hover:not(:disabled):not(.disable
   border-color: #745d46;
 }
 
+html[data-theme="dark"] .sketch-command-button.active {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color, var(--primary)) 45%, #2b2116);
+  border-color: var(--group-color, var(--primary));
+  box-shadow: inset 0 0 0 1px var(--group-color, var(--primary));
+}
+
+html[data-theme="dark"] .sketch-command-button.active:hover:not(:disabled) {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color, var(--primary)) 50%, #2b2116);
+  border-color: color-mix(in srgb, var(--group-color, var(--primary)) 82%, #ffffff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--group-color, var(--primary)) 82%, #ffffff);
+}
+
+html[data-theme="dark"] .sketch-command-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
 html[data-theme="dark"] .sketch-command-button.disabled,
 html[data-theme="dark"] .sketch-command-button:disabled {
   color: #a58d75;
@@ -18859,11 +18933,29 @@ html[data-theme="dark"] .sketch-selection-position input {
   border-color: #554438;
 }
 
-html[data-theme="dark"] .sketch-point-actions button:hover,
-html[data-theme="dark"] .sketch-point-actions button.active {
+html[data-theme="dark"] .sketch-point-actions button:hover {
   color: #f7fafc;
   background: #2d241e;
   border-color: #554438;
+}
+
+html[data-theme="dark"] .sketch-point-actions button.active {
+  color: #ffffff;
+  background: color-mix(in srgb, #f08a1a 42%, #1e1a16);
+  border-color: #ff9e2c;
+  box-shadow: inset 0 0 0 1px #ff9e2c;
+}
+
+html[data-theme="dark"] .sketch-point-actions button.active:hover:not(:disabled) {
+  color: #ffffff;
+  background: color-mix(in srgb, #f08a1a 50%, #1e1a16);
+  border-color: #ffb85c;
+  box-shadow: inset 0 0 0 1px #ffb85c;
+}
+
+html[data-theme="dark"] .sketch-point-actions button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
 }
 
 html[data-theme="dark"] .sketch-point-divider {
@@ -18936,6 +19028,45 @@ html[data-theme="dark"] .toolbar-icon:not(.disabled):hover .toolbar-sprite-icon,
 html[data-theme="dark"] .toolbar-icon:not(.disabled):hover .vector-toolbar-sprite-icon,
 html[data-theme="dark"] .shape-menu-trigger:hover .vector-toolbar-sprite-icon {
   filter: grayscale(0.35) brightness(1.85) contrast(1) drop-shadow(0 0 5px rgba(214, 121, 22, 0.32));
+}
+
+/* Sprite and sketch-reference icons on dark/Graphite active fills: keep bright
+   and legible against the 45% group-tinted background (including on hover). */
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .toolbar-sprite-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .vector-toolbar-sprite-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover .toolbar-sprite-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover .vector-toolbar-sprite-icon {
+  filter: grayscale(1) brightness(1.95) contrast(1.15) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  opacity: 1;
+}
+
+/* The sketch PNGs are drawn in dark charcoal for light paper; invert them in
+   dark and Graphite so strokes read light on dark tiles and bright white when active. */
+html[data-theme="dark"] .sketch-reference-icon {
+  filter: invert(0.92) brightness(1.06);
+  opacity: 0.94;
+}
+
+html[data-theme="dark"] .toolbar-icon.disabled .sketch-reference-icon,
+html[data-theme="dark"] .toolbar-icon:disabled .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button.disabled .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button:disabled .sketch-reference-icon {
+  filter: invert(0.85) grayscale(1);
+  opacity: 0.3;
+}
+
+html[data-theme="dark"] .toolbar-icon:not(.disabled):hover .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button:hover:not(:disabled) .sketch-reference-icon {
+  filter: invert(0.96) brightness(1.1);
+  opacity: 1;
+}
+
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .sketch-reference-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button.active:not(.disabled) .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button.active:not(.disabled):hover .sketch-reference-icon {
+  filter: invert(1) brightness(1.12) contrast(1.06) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  opacity: 1;
 }
 
 html[data-theme="dark"] .action-buttons button {
