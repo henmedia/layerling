@@ -819,11 +819,6 @@ export type ShellBevelCallbacks = {
   skinBroken: (before: ShapeHandle, hollowed: ShapeHandle) => boolean;
 };
 
-/**
- * Hollows `solid` when one or more outside bevels vanish at `thickness`, building the exact inward offset
- * cavity without modifying the outside of `solid`. Returns `null` when a true exact cavity cannot be built
- * (never returns an approximate result).
- */
 function hasOffsetSurface(cad: OcctKernel, shape: ShapeHandle): boolean {
   const faces = cad.getSubShapes(shape, "face");
   try {
@@ -858,6 +853,11 @@ function interiorPointOf(cad: OcctKernel, cavity: ShapeHandle): Vec3 | null {
   return null;
 }
 
+/**
+ * Hollows `solid` when one or more outside bevels vanish at `thickness`, building the exact inward offset
+ * cavity without modifying the outside of `solid`. Returns `null` when a true exact cavity cannot be built
+ * (never returns an approximate result).
+ */
 export function shellWithoutVanishingBevels(
   cad: OcctKernel,
   solid: ShapeHandle,
