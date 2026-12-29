@@ -599,15 +599,16 @@ function mcpTurningKnobSettings(shape: WorkplaneShape): Record<string, string | 
 /** The shelf connector's active values as built (shelfConnectorPlan), matching ShapeInspector. */
 function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
   const plan = shelfConnectorPlan(shelfConnectorFieldsOf(shape));
+  const is3d = plan.type === "corner3d";
   const out: Record<string, string | number | boolean> = {
     shelfConnectorType: plan.type,
+    ...(is3d ? { shelfConnectorStandOnCorner: plan.standOnCorner } : {}),
     shelfConnectorPerArm: plan.perArm,
     shelfConnectorClearance: plan.clearance,
     shelfConnectorArmLength: plan.armLength,
-    shelfConnectorGripDepth: plan.gripDepth,
+    ...(!is3d ? { shelfConnectorGripDepth: plan.gripDepth } : {}),
     shelfConnectorWall: plan.wall,
-    shelfConnectorBase: plan.base,
-    shelfConnectorBaseScrews: plan.baseScrewsEnabled,
+    ...(!is3d ? { shelfConnectorBase: plan.base, shelfConnectorBaseScrews: plan.baseScrewsEnabled } : {}),
     shelfConnectorSideScrews: plan.sideScrewsEnabled,
   };
   if (plan.perArm) {
@@ -615,6 +616,8 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
     if (plan.arms.includes("left")) out.shelfConnectorBoardLeft = plan.armBoards.left;
     if (plan.arms.includes("front")) out.shelfConnectorBoardFront = plan.armBoards.front;
     if (plan.arms.includes("back")) out.shelfConnectorBoardBack = plan.armBoards.back;
+    if (plan.arms.includes("bottom")) out.shelfConnectorBoardBottom = plan.armBoards.bottom;
+    if (plan.arms.includes("side")) out.shelfConnectorBoardSide = plan.armBoards.side;
     if (plan.hasUnequalOpposite) out.shelfConnectorAlign = plan.align;
   } else {
     out.shelfConnectorBoardThickness = plan.boardThickness;
@@ -623,7 +626,7 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
     out.shelfConnectorBrace = plan.brace;
     if (plan.brace !== "none") out.shelfConnectorBraceSize = plan.braceSize;
   }
-  if (plan.baseScrewsEnabled || plan.sideScrewsEnabled) {
+  if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
     out.shelfConnectorScrewHole = plan.screwHole;
     out.shelfConnectorScrewHead = plan.screwHead;
   }

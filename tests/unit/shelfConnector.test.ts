@@ -38,6 +38,7 @@ import {
   SHELF_CONNECTOR_MIN_SCREW_HOLE,
   SHELF_CONNECTOR_MIN_WALL,
   shelfConnectorChannelLoop,
+  shelfConnectorCorner3dPlateLoop,
   shelfConnectorFieldsOf,
   shelfConnectorMcpUpdatePatch,
   shelfConnectorOuterLoop,
@@ -215,6 +216,38 @@ describe("shelfConnector plan, defaults, limits and screw fit rules (Discussion 
     expect(straightPlan.brace).toBe("none");
     expect(straightPlan.braceSize).toBe(0);
     expect(straightPlan.baseScrews).toHaveLength(2);
+
+    const c3Plan = shelfConnectorPlan({ shelfConnectorType: "corner3d" });
+    expect(c3Plan.arms).toEqual(["bottom", "side", "back"]);
+    expect(c3Plan.standOnCorner).toBe(true);
+    expect(c3Plan.hasUnequalOpposite).toBe(false);
+    expect(c3Plan.baseScrews).toHaveLength(0);
+    expect(c3Plan.sideScrews).toHaveLength(0);
+    expect(c3Plan.corner3d).toBeDefined();
+    expect(c3Plan.corner3d!.screws).toHaveLength(0); // side screws default off
+    // Foot plane distance from (w, w, w) is exactly w / 2.
+    expect((3 * c3Plan.wall - c3Plan.corner3d!.footD) / Math.sqrt(3)).toBeCloseTo(c3Plan.wall / 2, 6);
+    // Engaged plates reach 2w + s_other + L = 6 + 18.4 + 30 = 54.4
+    expect(c3Plan.corner3d!.ex).toBeCloseTo(54.4, 4);
+    expect(c3Plan.corner3d!.ey).toBeCloseTo(54.4, 4);
+    expect(c3Plan.corner3d!.ez).toBeCloseTo(54.4, 4);
+
+    // 3D corner with board screws on, and omitted when straight far-corner bevel crowds the center
+    const c3Screws = shelfConnectorPlan({ shelfConnectorType: "corner3d", shelfConnectorSideScrews: true });
+    expect(c3Screws.corner3d!.screws).toHaveLength(3);
+    expect(c3Screws.omittedSideScrews).toHaveLength(0);
+
+    const c3Crowded = shelfConnectorPlan({
+      shelfConnectorType: "corner3d",
+      shelfConnectorArmLength: 20,
+      shelfConnectorBrace: "straight",
+      shelfConnectorBraceSize: 18,
+      shelfConnectorSideScrews: true,
+    });
+    expect(c3Crowded.corner3d!.screws).toHaveLength(0);
+    expect(c3Crowded.omittedSideScrews).toHaveLength(3);
+    expect(c3Crowded.omittedSideScrews[0].armTooShort).toBe(true);
+    expect(c3Crowded.omittedSideScrews[0].minArmLength).toBeGreaterThan(20);
   });
 
   it("clamps all parameters to limits and handles NaN/extreme inputs cleanly", () => {
@@ -336,13 +369,19 @@ describe("shelfConnector plan, defaults, limits and screw fit rules (Discussion 
 });
 
 describe("shelfConnector mesh watertightness, exact bounding box and random sweep", () => {
-  const types: ShelfConnectorType[] = ["corner", "t", "cross", "straight"];
+  const types: ShelfConnectorType[] = ["corner", "t", "cross", "straight", "corner3d"];
   const braces: ShelfConnectorBrace[] = ["none", "straight", "rounded"];
 
   const gridCases: Array<[string, ShelfConnectorFields]> = [];
   for (const type of types) {
     for (const brace of braces) {
       if (type === "straight" && brace !== "none") continue;
+      if (type === "corner3d") {
+        gridCases.push([`corner3d standing + ${brace} + no screws`, { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: brace, shelfConnectorSideScrews: false }]);
+        gridCases.push([`corner3d standing + ${brace} + screws`, { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: brace, shelfConnectorSideScrews: true }]);
+        gridCases.push([`corner3d axis-parallel + ${brace} + screws`, { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: false, shelfConnectorBrace: brace, shelfConnectorSideScrews: true }]);
+        continue;
+      }
       gridCases.push([`${type} + ${brace} + base`, { shelfConnectorType: type, shelfConnectorBrace: brace, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: false }]);
       gridCases.push([`${type} + ${brace} + both screws`, { shelfConnectorType: type, shelfConnectorBrace: brace, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true }]);
       gridCases.push([`${type} + ${brace} + no screws`, { shelfConnectorType: type, shelfConnectorBrace: brace, shelfConnectorBaseScrews: false, shelfConnectorSideScrews: false }]);
@@ -356,6 +395,14 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
     ["Straight unequal flush", { shelfConnectorType: "straight", shelfConnectorPerArm: true, shelfConnectorBoardLeft: 28, shelfConnectorBoardRight: 12, shelfConnectorAlign: "flush", shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true }],
     ["Straight unequal w > L", { shelfConnectorType: "straight", shelfConnectorPerArm: true, shelfConnectorBoardLeft: 24, shelfConnectorBoardRight: 12, shelfConnectorAlign: "centered", shelfConnectorWall: 12, shelfConnectorArmLength: 8, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true }],
     ["Brace equals arm length", { shelfConnectorType: "corner", shelfConnectorArmLength: 20, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 20, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true }],
+    ["3D corner 3 unequal standing + screws", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorSideScrews: true }],
+    ["3D corner 3 unequal axis-parallel + screws", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: false, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18, shelfConnectorBrace: "straight", shelfConnectorBraceSize: 10, shelfConnectorSideScrews: true }],
+    ["3D corner w > L extreme (60/3/12, w=12, L=8)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 60, shelfConnectorBoardSide: 3, shelfConnectorBoardBack: 12, shelfConnectorWall: 12, shelfConnectorArmLength: 8, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorSideScrews: true }],
+    ["3D corner brace equals arm length (straight)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorArmLength: 20, shelfConnectorBrace: "straight", shelfConnectorBraceSize: 20, shelfConnectorSideScrews: true }],
+    ["3D corner brace equals arm length (rounded)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorArmLength: 20, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 20, shelfConnectorSideScrews: true }],
+    ["3D corner straight holes (head = hole)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorSideScrews: true, shelfConnectorScrewHole: 4, shelfConnectorScrewHead: 4 }],
+    ["3D corner min limits", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBoardThickness: SHELF_CONNECTOR_MIN_BOARD, shelfConnectorClearance: 0, shelfConnectorArmLength: SHELF_CONNECTOR_MIN_ARM_LENGTH, shelfConnectorWall: SHELF_CONNECTOR_MIN_WALL, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 1, shelfConnectorSideScrews: true }],
+    ["3D corner max limits", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBoardThickness: SHELF_CONNECTOR_MAX_BOARD, shelfConnectorClearance: SHELF_CONNECTOR_MAX_CLEARANCE, shelfConnectorArmLength: SHELF_CONNECTOR_MAX_ARM_LENGTH, shelfConnectorWall: SHELF_CONNECTOR_MAX_WALL, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 50, shelfConnectorSideScrews: true, shelfConnectorScrewHole: SHELF_CONNECTOR_MAX_SCREW_HOLE, shelfConnectorScrewHead: SHELF_CONNECTOR_MAX_SCREW_HEAD }],
     ["Minimum all limits", { shelfConnectorType: "cross", shelfConnectorBoardThickness: SHELF_CONNECTOR_MIN_BOARD, shelfConnectorClearance: 0, shelfConnectorArmLength: SHELF_CONNECTOR_MIN_ARM_LENGTH, shelfConnectorGripDepth: SHELF_CONNECTOR_MIN_GRIP_DEPTH, shelfConnectorWall: SHELF_CONNECTOR_MIN_WALL, shelfConnectorBase: SHELF_CONNECTOR_MIN_BASE, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 1, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true }],
     ["Maximum all limits", { shelfConnectorType: "cross", shelfConnectorBoardThickness: SHELF_CONNECTOR_MAX_BOARD, shelfConnectorClearance: SHELF_CONNECTOR_MAX_CLEARANCE, shelfConnectorArmLength: SHELF_CONNECTOR_MAX_ARM_LENGTH, shelfConnectorGripDepth: SHELF_CONNECTOR_MAX_GRIP_DEPTH, shelfConnectorWall: SHELF_CONNECTOR_MAX_WALL, shelfConnectorBase: SHELF_CONNECTOR_MAX_BASE, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 50, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true, shelfConnectorScrewHole: SHELF_CONNECTOR_MAX_SCREW_HOLE, shelfConnectorScrewHead: SHELF_CONNECTOR_MAX_SCREW_HEAD }],
     ["Straight holes (head = hole)", { shelfConnectorType: "t", shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true, shelfConnectorScrewHole: 4, shelfConnectorScrewHead: 4 }],
@@ -364,8 +411,15 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
   for (const [name, fields] of gridCases) {
     it(`${name}: closed two-manifold, positive volume, exact bounding box, continuous OCCT loops`, () => {
       const plan = shelfConnectorPlan(fields);
-      verifyLoopContinuity(shelfConnectorOuterLoop(plan));
-      verifyLoopContinuity(shelfConnectorChannelLoop(plan, 1));
+      if (plan.type === "corner3d") {
+        const c3 = plan.corner3d!;
+        verifyLoopContinuity(shelfConnectorCorner3dPlateLoop(c3.ex, c3.ey, plan.brace, plan.braceSize));
+        verifyLoopContinuity(shelfConnectorCorner3dPlateLoop(c3.ey, c3.ez, plan.brace, plan.braceSize));
+        verifyLoopContinuity(shelfConnectorCorner3dPlateLoop(c3.ez, c3.ex, plan.brace, plan.braceSize));
+      } else {
+        verifyLoopContinuity(shelfConnectorOuterLoop(plan));
+        verifyLoopContinuity(shelfConnectorChannelLoop(plan, 1));
+      }
       const geom = createShelfConnectorGeometry(fields);
       const check = checkClosedManifold(geom);
       geom.dispose();
@@ -380,10 +434,74 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
     });
   }
 
-  it("produces closed two-manifold meshes with positive volume across 120 seeded random configurations", () => {
+  it("3D corner standing on the corner has a planar foot at y = 0 and no downward face flatter than 45 degrees outside screw holes and the foot", () => {
+    const configs: ShelfConnectorFields[] = [
+      { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: "none", shelfConnectorSideScrews: false },
+      { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: "straight", shelfConnectorBraceSize: 10, shelfConnectorSideScrews: true },
+      { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 12, shelfConnectorSideScrews: true, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18 },
+    ];
+    for (const fields of configs) {
+      const plan = shelfConnectorPlan(fields);
+      const c3 = plan.corner3d!;
+      const [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11] = c3.matrix12;
+      const toLocal = (wx: number, wy: number, wz: number): [number, number, number] => {
+        const dx = wx - m3, dy = wy - m7, dz = wz - m11;
+        return [
+          m0 * dx + m4 * dy + m8 * dz,
+          m1 * dx + m5 * dy + m9 * dz,
+          m2 * dx + m6 * dy + m10 * dz,
+        ];
+      };
+      const isInScrewHole = (lx: number, ly: number, lz: number) =>
+        c3.screws.some((s) => {
+          const rMax = s.effectiveHead / 2 + 0.05;
+          if (s.axis === "x") return Math.hypot(ly - s.u, lz - s.v) <= rMax;
+          if (s.axis === "y") return Math.hypot(lz - s.u, lx - s.v) <= rMax;
+          return Math.hypot(lx - s.u, ly - s.v) <= rMax;
+        });
+
+      const geom = createShelfConnectorGeometry(fields);
+      const pos = geom.getAttribute("position");
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+      const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
+      let footArea = 0;
+      let minNonFootNy = 1;
+      for (let t = 0; t < pos.count / 3; t += 1) {
+        a.fromBufferAttribute(pos, t * 3);
+        b.fromBufferAttribute(pos, t * 3 + 1);
+        c.fromBufferAttribute(pos, t * 3 + 2);
+        e1.subVectors(b, a);
+        e2.subVectors(c, a);
+        n.crossVectors(e1, e2);
+        const area = n.length() / 2;
+        if (area < 1e-8) continue;
+        n.normalize();
+        const atFoot = Math.abs(a.y) < 1e-3 && Math.abs(b.y) < 1e-3 && Math.abs(c.y) < 1e-3;
+        if (atFoot) {
+          expect(n.y).toBeCloseTo(-1, 4);
+          footArea += area;
+          continue;
+        }
+        const mx = (a.x + b.x + c.x) / 3;
+        const my = (a.y + b.y + c.y) / 3;
+        const mz = (a.z + b.z + c.z) / 3;
+        const [lx, ly, lz] = toLocal(mx, my, mz);
+        if (isInScrewHole(lx, ly, lz)) continue;
+        minNonFootNy = Math.min(minNonFootNy, n.y);
+      }
+      geom.dispose();
+      // Expected equilateral foot triangle area = sqrt(3)/2 * footD^2.
+      expect(footArea).toBeCloseTo((Math.sqrt(3) / 2) * c3.footD * c3.footD, 2);
+      // Every non-foot, non-hole downward face must be steeper than 45 degrees (ny >= -cos(45°), in fact -1/sqrt(3) = -0.5774).
+      expect(minNonFootNy).toBeGreaterThan(-Math.SQRT1_2 + 0.05);
+      expect(minNonFootNy).toBeGreaterThan(-1 / Math.sqrt(3) - 1e-3);
+    }
+  });
+
+  it("produces closed two-manifold meshes with positive volume across 150 seeded random configurations (all 5 types)", () => {
     const rand = mulberry32(318101);
     const aligns: ShelfConnectorAlign[] = ["centered", "flush"];
-    for (let i = 0; i < 120; i += 1) {
+    for (let i = 0; i < 150; i += 1) {
       const type = types[i % types.length];
       const perArm = rand() < 0.5;
       const hole = 2 + rand() * 6;
@@ -397,6 +515,8 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
           shelfConnectorBoardLeft: 3 + rand() * 57,
           shelfConnectorBoardFront: 3 + rand() * 57,
           shelfConnectorBoardBack: 3 + rand() * 57,
+          shelfConnectorBoardBottom: 3 + rand() * 57,
+          shelfConnectorBoardSide: 3 + rand() * 57,
         } : {}),
         shelfConnectorAlign: aligns[Math.floor(rand() * aligns.length)],
         shelfConnectorClearance: rand() * 2,
@@ -410,40 +530,18 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
         shelfConnectorSideScrews: rand() < 0.7,
         shelfConnectorScrewHole: hole,
         shelfConnectorScrewHead: rand() < 0.25 ? hole : hole + rand() * (16 - hole),
+        shelfConnectorStandOnCorner: rand() < 0.7,
       };
       const plan = shelfConnectorPlan(fields);
-      verifyLoopContinuity(shelfConnectorOuterLoop(plan));
-      verifyLoopContinuity(shelfConnectorChannelLoop(plan, 1));
+      if (plan.type === "corner3d") {
+        const c3 = plan.corner3d!;
+        verifyLoopContinuity(shelfConnectorCorner3dPlateLoop(c3.ex, c3.ey, plan.brace, plan.braceSize));
+      } else {
+        verifyLoopContinuity(shelfConnectorOuterLoop(plan));
+        verifyLoopContinuity(shelfConnectorChannelLoop(plan, 1));
+      }
       const geom = createShelfConnectorGeometry(fields);
       const check = checkClosedManifold(geom);
-      if (check.openEdges > 0) {
-        const pos = geom.getAttribute("position");
-        const vm = new Map<string, number>();
-        const w: number[] = [];
-        let n = 0;
-        for (let i = 0; i < pos.count; i += 1) {
-          const k = `${Math.round(pos.getX(i) * 1e4)},${Math.round(pos.getY(i) * 1e4)},${Math.round(pos.getZ(i) * 1e4)}`;
-          if (!vm.has(k)) vm.set(k, n++);
-          w.push(vm.get(k)!);
-        }
-        const inv = new Map<number, string>([...vm.entries()].map(([k, v]) => [v, k]));
-        const u = new Map<string, number>();
-        for (let t = 0; t < pos.count / 3; t += 1) {
-          const vs = [w[t * 3], w[t * 3 + 1], w[t * 3 + 2]];
-          if (vs[0] === vs[1] || vs[1] === vs[2] || vs[2] === vs[0]) continue;
-          for (let e = 0; e < 3; e += 1) {
-            const a = vs[e], b = vs[(e + 1) % 3];
-            const key = a < b ? `${a}:${b}` : `${b}:${a}`;
-            u.set(key, (u.get(key) ?? 0) + 1);
-          }
-        }
-        for (const [k, c] of u) {
-          if (c !== 2) {
-            const [a, b] = k.split(":").map(Number);
-            console.log(`OPEN EDGE [${name}] count=${c}: ${inv.get(a)} -> ${inv.get(b)}`);
-          }
-        }
-      }
       geom.dispose();
       expect(check.openEdges, `case ${i}`).toBe(0);
       expect(check.nonManifoldEdges, `case ${i}`).toBe(0);
@@ -451,6 +549,7 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
       expect(check.signedVolume, `case ${i}`).toBeGreaterThan(0);
       expect(check.box.max.x - check.box.min.x, `case ${i}`).toBeCloseTo(plan.width, 2);
       expect(check.box.max.z - check.box.min.z, `case ${i}`).toBeCloseTo(plan.depth, 2);
+      expect(check.box.min.y, `case ${i}`).toBeCloseTo(0, 2);
       expect(check.box.max.y, `case ${i}`).toBeCloseTo(plan.totalHeight, 2);
     }
   });
@@ -502,11 +601,43 @@ describe("shelfConnector frame, resizing, node stability, mirroring, and scaling
     const sDepth = shelfConnectorSizedPatch(straight, { depth: 80 });
     expect(sDepth.depth).toBeCloseTo(straight.depth, 3);
     expect(sDepth.shelfConnectorArmLength).toBeCloseTo(30, 3);
+
+    // 3D corner (both standing and axis-parallel): dragging width, depth, OR height changes only armLength uniformly.
+    for (const standOnCorner of [true, false]) {
+      const c3 = makeConnector({ shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: standOnCorner, shelfConnectorArmLength: 30, shelfConnectorWall: 3, shelfConnectorBoardThickness: 18 });
+      const byWidth = shelfConnectorSizedPatch(c3, { width: c3.width + 20 });
+      expect(byWidth.shelfConnectorArmLength).toBeGreaterThan(30);
+      expect(byWidth.width).toBeCloseTo(c3.width + 20, 2);
+      expect(byWidth.depth).toBeGreaterThan(c3.depth);
+      expect(byWidth.height).toBeGreaterThan(c3.height);
+      expect(byWidth.shelfConnectorBoardThickness).toBeUndefined();
+      expect(byWidth.shelfConnectorWall).toBeUndefined();
+
+      const byHeight = shelfConnectorSizedPatch(c3, { height: c3.height + 15 });
+      expect(byHeight.shelfConnectorArmLength).toBeGreaterThan(30);
+      expect(byHeight.height).toBeCloseTo(c3.height + 15, 2);
+      expect(byHeight.width).toBeGreaterThan(c3.width);
+      expect(byHeight.depth).toBeGreaterThan(c3.depth);
+
+      // Node stability when arm length or unequal thicknesses change
+      const node0 = worldNodePoint(c3);
+      const longer = { ...c3, ...shelfConnectorResolvedPatch(c3, { shelfConnectorArmLength: 55 }) };
+      expect(worldNodePoint(longer).distanceTo(node0)).toBeLessThan(1e-3);
+      const unequal = { ...longer, ...shelfConnectorResolvedPatch(longer, { shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18 }) };
+      expect(worldNodePoint(unequal).distanceTo(node0)).toBeLessThan(1e-3);
+    }
   });
 
-  it("scales height once on Shift+corner drag, Alt+Shift+corner drag, multi-select Shift drag, and typed proportional scale", () => {
-    for (const type of ["corner", "t", "cross", "straight"] as const) {
-      const sc = makeConnector({ shelfConnectorType: type, shelfConnectorArmLength: 30, shelfConnectorGripDepth: 25, shelfConnectorBase: 3 });
+  it("scales height once on Shift+corner drag, Alt+Shift+corner drag, multi-select Shift drag, and typed proportional scale (all 5 types)", () => {
+    for (const cfg of [
+      { shelfConnectorType: "corner" as const },
+      { shelfConnectorType: "t" as const },
+      { shelfConnectorType: "cross" as const },
+      { shelfConnectorType: "straight" as const },
+      { shelfConnectorType: "corner3d" as const, shelfConnectorStandOnCorner: true },
+      { shelfConnectorType: "corner3d" as const, shelfConnectorStandOnCorner: false },
+    ]) {
+      const sc = makeConnector({ ...cfg, shelfConnectorArmLength: 30, shelfConnectorGripDepth: 25, shelfConnectorBase: 3 });
       const frame = selectionFrameForShapes([sc], [sc.id])!;
       const anchor = new THREE.Vector3(-frame.width / 2, 0, -frame.depth / 2);
       const startPt = new THREE.Vector3(frame.width / 2, 0, frame.depth / 2);
@@ -539,11 +670,22 @@ describe("shelfConnector frame, resizing, node stability, mirroring, and scaling
         scaleStartPoint: startPt,
       };
 
-      const expectedHeight = sc.height * 1.5; // 28 * 1.5 = 42 (base stays 3, gripDepth becomes 39)
+      const is3d = cfg.shelfConnectorType === "corner3d";
+      const expectedHeight = sc.height * 1.5;
       const shiftCorner = resizeShapeFromFrameHandle(drag, endPt, "corner-px-pz", true, false, 0, 500)!;
       expect(shiftCorner.height).toBeCloseTo(expectedHeight, 2);
-      expect(shiftCorner.shelfConnectorGripDepth).toBeCloseTo(expectedHeight - 3, 2);
+      if (!is3d) expect(shiftCorner.shelfConnectorGripDepth).toBeCloseTo(expectedHeight - 3, 2);
       expect(shiftCorner.elevation ?? 0).toBeCloseTo(0, 2);
+
+      // Non-Shift corner drag on corner3d also updates armLength and keeps height in sync with the solved plan.
+      if (is3d) {
+        const plainCorner = resizeShapeFromFrameHandle(drag, endPt, "corner-px-pz", false, false, 0, 500)!;
+        const plainPlan = shelfConnectorPlan(shelfConnectorFieldsOf({ ...sc, ...plainCorner }));
+        expect(plainCorner.width).toBeCloseTo(plainPlan.width, 2);
+        expect(plainCorner.depth).toBeCloseTo(plainPlan.depth, 2);
+        expect(plainCorner.height).toBeCloseTo(plainPlan.totalHeight, 2);
+        expect(plainCorner.elevation ?? 0).toBeCloseTo(0, 2);
+      }
 
       const altShiftCorner = resizeShapeFromFrameHandle(drag, startPt.clone().multiplyScalar(1.5), "corner-px-pz", true, true, 0, 500)!;
       expect(altShiftCorner.height).toBeCloseTo(expectedHeight, 2);
@@ -575,12 +717,15 @@ describe("shelfConnector frame, resizing, node stability, mirroring, and scaling
         0,
         500,
       );
-      expect(multiPatches[0].patch.height).toBeCloseTo(expectedHeight, 2);
-      expect(multiPatches[1].patch.height).toBeCloseTo(expectedHeight, 2);
+      const expectedMultiHeight = is3d
+        ? shelfConnectorScaledPatch(sc, 1.5, 1.5, 1.5).height!
+        : expectedHeight;
+      expect(multiPatches[0].patch.height).toBeCloseTo(expectedMultiHeight, 2);
+      expect(multiPatches[1].patch.height).toBeCloseTo(expectedMultiHeight, 2);
 
       const typedFollowers = keptProportionsPatch(sc, 1.5);
       const typedPatch = patchWithUniformHeightScale(sc, { ...typedFollowers, width: sc.width * 1.5 }, 1.5, 0, 0);
-      expect(typedPatch.height).toBeCloseTo(expectedHeight, 2);
+      expect(typedPatch.height).toBeCloseTo(expectedMultiHeight, 2);
       expect(typedPatch.elevation ?? 0).toBeCloseTo(0, 2);
     }
   });
@@ -679,6 +824,47 @@ describe("shelfConnector wiring: STEP, lylProject, settings, multi-select, MCP, 
     expect(fields.map((f) => f.key)).not.toContain("shelfConnectorBrace");
     const cornerFields = specialFieldsForShape("shelfConnector", shapeAssetDefaultDimensions("shelfConnector"), { shelfConnectorType: "corner" });
     expect(cornerFields.map((f) => f.key)).toContain("shelfConnectorBrace");
+    const corner3dFields = specialFieldsForShape("shelfConnector", shapeAssetDefaultDimensions("shelfConnector"), { shelfConnectorType: "corner3d" });
+    expect(corner3dFields.map((f) => f.key)).toContain("shelfConnectorBrace");
+    expect(corner3dFields.map((f) => f.key)).not.toContain("shelfConnectorGripDepth");
+    expect(corner3dFields.map((f) => f.key)).not.toContain("shelfConnectorBase");
+
+    // 3D corner round-trip, equality, and MCP summary/validation
+    const c3 = makeConnector({
+      shelfConnectorType: "corner3d",
+      shelfConnectorPerArm: true,
+      shelfConnectorBoardBottom: 24,
+      shelfConnectorBoardSide: 12,
+      shelfConnectorBoardBack: 18,
+      shelfConnectorStandOnCorner: false,
+      shelfConnectorSideScrews: true,
+    });
+    expect(workplaneShapesEqual(c3, { ...c3, shelfConnectorStandOnCorner: true })).toBe(false);
+    expect(workplaneShapesEqual(c3, { ...c3, shelfConnectorBoardBottom: 20 })).toBe(false);
+    const c3Export = await exportLylProject({
+      projectName: "Shelf 3D Test",
+      shapes: [c3],
+      selectedIds: [],
+      snapGrid: DEFAULT_SNAP_GRID,
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      assets: [],
+    });
+    const c3Loaded = await importLylProject(c3Export);
+    expect(c3Loaded.shapes[0].shelfConnectorType).toBe("corner3d");
+    expect(c3Loaded.shapes[0].shelfConnectorBoardBottom).toBe(24);
+    expect(c3Loaded.shapes[0].shelfConnectorBoardSide).toBe(12);
+    expect(c3Loaded.shapes[0].shelfConnectorBoardBack).toBe(18);
+    expect(c3Loaded.shapes[0].shelfConnectorStandOnCorner).toBe(false);
+
+    const c3Summary = mcpShapeSummary(c3);
+    expect(c3Summary.settings?.shelfConnectorType).toBe("corner3d");
+    expect(c3Summary.settings?.shelfConnectorStandOnCorner).toBe(false);
+    expect(c3Summary.settings?.shelfConnectorBoardBottom).toBe(24);
+    expect(c3Summary.settings?.shelfConnectorBoardSide).toBe(12);
+    expect(c3Summary.settings?.shelfConnectorBoardBack).toBe(18);
+    expect(c3Summary.settings?.shelfConnectorGripDepth).toBeUndefined();
+    expect(c3Summary.settings?.shelfConnectorBase).toBeUndefined();
+    expect(c3Summary.settings?.shelfConnectorBaseScrews).toBeUndefined();
 
     // Multi-select
     const a = makeConnector({ shelfConnectorType: "corner", shelfConnectorBoardThickness: 18 });
@@ -696,10 +882,14 @@ describe("shelfConnector wiring: STEP, lylProject, settings, multi-select, MCP, 
     expect(() => validateShelfConnectorMcpParams({ shelfConnectorAlign: "left" })).toThrow(/shelfConnectorAlign/);
     expect(() => validateShelfConnectorMcpParams({ shelfConnectorBrace: "fillet" })).toThrow(/shelfConnectorBrace/);
     expect(() => validateShelfConnectorMcpParams({ shelfConnectorSideScrews: "yes" })).toThrow(/shelfConnectorSideScrews/);
+    expect(() => validateShelfConnectorMcpParams({ shelfConnectorStandOnCorner: "true" })).toThrow(/shelfConnectorStandOnCorner/);
 
     const updated = shelfConnectorMcpUpdatePatch(a, { width: a.width + 15, height: 35 }, { width: a.width + 15, height: 35 });
     expect(updated.shelfConnectorArmLength).toBeCloseTo(45, 2);
     expect(updated.shelfConnectorGripDepth).toBeCloseTo(32, 2);
+
+    const c3Updated = shelfConnectorMcpUpdatePatch(c3, { height: c3.height + 10 }, { height: c3.height + 10 });
+    expect(c3Updated.shelfConnectorArmLength).toBeCloseTo(40, 2);
 
     const summary = mcpShapeSummary(a);
     expect(summary.settings?.shelfConnectorType).toBe("corner");
@@ -715,6 +905,7 @@ describe("shelfConnector wiring: STEP, lylProject, settings, multi-select, MCP, 
     const label = (s: (typeof libraryShapeAssets)[number]) => shapeAssetMenuLabel(s).replace(/\s+/g, " ");
     const find = (q: string) => searchShapeLibrary(sections, q, label).flatMap((sec) => sec.shapes.map((s) => s.id));
     expect(find("shelf corner")).toContain("shelfConnector");
+    expect(find("3d corner")).toContain("shelfConnector");
     expect(find("bracket")).toContain("shelfConnector");
     expect(find("Regalverbinder")).toContain("shelfConnector");
 

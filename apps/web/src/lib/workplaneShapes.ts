@@ -1224,6 +1224,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorBoardLeft === b.shelfConnectorBoardLeft &&
     a.shelfConnectorBoardFront === b.shelfConnectorBoardFront &&
     a.shelfConnectorBoardBack === b.shelfConnectorBoardBack &&
+    a.shelfConnectorBoardBottom === b.shelfConnectorBoardBottom &&
+    a.shelfConnectorBoardSide === b.shelfConnectorBoardSide &&
     a.shelfConnectorAlign === b.shelfConnectorAlign &&
     a.shelfConnectorClearance === b.shelfConnectorClearance &&
     a.shelfConnectorArmLength === b.shelfConnectorArmLength &&
@@ -1236,6 +1238,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorSideScrews === b.shelfConnectorSideScrews &&
     a.shelfConnectorScrewHole === b.shelfConnectorScrewHole &&
     a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
+    a.shelfConnectorStandOnCorner === b.shelfConnectorStandOnCorner &&
     a.arrowStyle === b.arrowStyle &&
     a.arrowShaft === b.arrowShaft &&
     a.arrowHead === b.arrowHead &&

@@ -261,7 +261,7 @@ export type ShapeCustomization = {
   /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
   turningKnobHoleDepth?: number;
   /** Shelf connector (shelfConnector.ts, Discussion #3181): layout type. */
-  shelfConnectorType?: "corner" | "t" | "cross" | "straight";
+  shelfConnectorType?: "corner" | "t" | "cross" | "straight" | "corner3d";
   /** Shelf connector: common board thickness, mm. */
   shelfConnectorBoardThickness?: number;
   /** Shelf connector: whether each arm has its own board thickness. */
@@ -272,32 +272,38 @@ export type ShapeCustomization = {
   shelfConnectorBoardLeft?: number;
   /** Shelf connector: board thickness of the front (+Z) arm, mm. */
   shelfConnectorBoardFront?: number;
-  /** Shelf connector: board thickness of the back (-Z) arm, mm. */
+  /** Shelf connector: board thickness of the back (-Z) arm or 3D corner back board, mm. */
   shelfConnectorBoardBack?: number;
+  /** Shelf connector (3D corner): board thickness of the bottom board, mm. */
+  shelfConnectorBoardBottom?: number;
+  /** Shelf connector (3D corner): board thickness of the side board, mm. */
+  shelfConnectorBoardSide?: number;
   /** Shelf connector: alignment when opposite arms differ in thickness. */
   shelfConnectorAlign?: "centered" | "flush";
   /** Shelf connector: total extra width added to each channel (channel = board + clearance), mm. */
   shelfConnectorClearance?: number;
-  /** Shelf connector: how far each arm extends from the edge of the node to the open end, mm. */
+  /** Shelf connector: how far each arm extends from the edge of the node (or pocket back wall on 3D corner) to the open end, mm. */
   shelfConnectorArmLength?: number;
   /** Shelf connector: depth of the U-channel above the base, mm. */
   shelfConnectorGripDepth?: number;
-  /** Shelf connector: side wall thickness, mm. */
+  /** Shelf connector: side wall thickness (or plate wall thickness on 3D corner), mm. */
   shelfConnectorWall?: number;
   /** Shelf connector: closed base thickness on the build plate, mm. */
   shelfConnectorBase?: number;
-  /** Shelf connector: inner corner brace between neighbouring arms. */
+  /** Shelf connector: inner corner brace (flat types) or free far-corner treatment (3D corner). */
   shelfConnectorBrace?: "none" | "straight" | "rounded";
-  /** Shelf connector: inner corner brace size / radius, mm. */
+  /** Shelf connector: inner corner brace size / far-corner bevel or fillet size, mm. */
   shelfConnectorBraceSize?: number;
   /** Shelf connector: screw hole through the base into each board's end edge. */
   shelfConnectorBaseScrews?: boolean;
-  /** Shelf connector: screw hole through both side walls of each arm into the board faces. */
+  /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
   shelfConnectorScrewHead?: number;
+  /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
+  shelfConnectorStandOnCorner?: boolean;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -2033,7 +2039,7 @@ export type WorkplaneShape = {
   /** Turning knob: blind hole depth for shaft and round centres, mm (0 = through). */
   turningKnobHoleDepth?: number;
   /** Shelf connector (shelfConnector.ts, Discussion #3181): layout type. */
-  shelfConnectorType?: "corner" | "t" | "cross" | "straight";
+  shelfConnectorType?: "corner" | "t" | "cross" | "straight" | "corner3d";
   /** Shelf connector: common board thickness, mm. */
   shelfConnectorBoardThickness?: number;
   /** Shelf connector: whether each arm has its own board thickness. */
@@ -2044,32 +2050,38 @@ export type WorkplaneShape = {
   shelfConnectorBoardLeft?: number;
   /** Shelf connector: board thickness of the front (+Z) arm, mm. */
   shelfConnectorBoardFront?: number;
-  /** Shelf connector: board thickness of the back (-Z) arm, mm. */
+  /** Shelf connector: board thickness of the back (-Z) arm or 3D corner back board, mm. */
   shelfConnectorBoardBack?: number;
+  /** Shelf connector (3D corner): board thickness of the bottom board, mm. */
+  shelfConnectorBoardBottom?: number;
+  /** Shelf connector (3D corner): board thickness of the side board, mm. */
+  shelfConnectorBoardSide?: number;
   /** Shelf connector: alignment when opposite arms differ in thickness. */
   shelfConnectorAlign?: "centered" | "flush";
   /** Shelf connector: total extra width added to each channel (channel = board + clearance), mm. */
   shelfConnectorClearance?: number;
-  /** Shelf connector: how far each arm extends from the edge of the node to the open end, mm. */
+  /** Shelf connector: how far each arm extends from the edge of the node (or pocket back wall on 3D corner) to the open end, mm. */
   shelfConnectorArmLength?: number;
   /** Shelf connector: depth of the U-channel above the base, mm. */
   shelfConnectorGripDepth?: number;
-  /** Shelf connector: side wall thickness, mm. */
+  /** Shelf connector: side wall thickness (or plate wall thickness on 3D corner), mm. */
   shelfConnectorWall?: number;
   /** Shelf connector: closed base thickness on the build plate, mm. */
   shelfConnectorBase?: number;
-  /** Shelf connector: inner corner brace between neighbouring arms. */
+  /** Shelf connector: inner corner brace (flat types) or free far-corner treatment (3D corner). */
   shelfConnectorBrace?: "none" | "straight" | "rounded";
-  /** Shelf connector: inner corner brace size / radius, mm. */
+  /** Shelf connector: inner corner brace size / far-corner bevel or fillet size, mm. */
   shelfConnectorBraceSize?: number;
   /** Shelf connector: screw hole through the base into each board's end edge. */
   shelfConnectorBaseScrews?: boolean;
-  /** Shelf connector: screw hole through both side walls of each arm into the board faces. */
+  /** Shelf connector: screw hole through both walls/plates into the board faces. */
   shelfConnectorSideScrews?: boolean;
   /** Shelf connector: screw clearance hole diameter, mm. */
   shelfConnectorScrewHole?: number;
   /** Shelf connector: screw countersink head diameter, mm (equal to hole = no countersink). */
   shelfConnectorScrewHead?: number;
+  /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
+  shelfConnectorStandOnCorner?: boolean;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */

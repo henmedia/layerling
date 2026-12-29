@@ -14,6 +14,7 @@ import {
   DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
   DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
   DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS,
+  DEFAULT_SHELF_CONNECTOR_STAND_ON_CORNER,
   DEFAULT_SHELF_CONNECTOR_TYPE,
   DEFAULT_SHELF_CONNECTOR_WALL,
   SHELF_CONNECTOR_BASE_SCREW_BOARD_MARGIN,
@@ -127,6 +128,49 @@ export type ShelfConnectorSideScrewOmission = {
   minArmLength: number;
 };
 
+export type ShelfConnectorCorner3dBoardAxis = "x" | "y" | "z";
+
+export type ShelfConnectorCorner3dScrew = {
+  arm: "side" | "bottom" | "back";
+  axis: ShelfConnectorCorner3dBoardAxis;
+  /** Center on the two in-plane axes (u, v) in cyclic order: x->(y,z), y->(z,x), z->(x,y). */
+  u: number;
+  v: number;
+  holeDiameter: number;
+  effectiveHead: number;
+  countersinkDepth: number;
+};
+
+export type ShelfConnectorCorner3dPlan = {
+  standOnCorner: boolean;
+  /** Local slot widths s_i = board_i + clearance: x = side, y = bottom, z = back. */
+  sx: number;
+  sy: number;
+  sz: number;
+  /** Inner plate inner face coordinates: a_i = w + s_i. */
+  ax: number;
+  ay: number;
+  az: number;
+  /** Pocket back-wall / inner plate outer face coordinates: b_i = 2*w + s_i. */
+  bx: number;
+  by: number;
+  bz: number;
+  /** Far edge coordinates: E_i = 2*w + s_i + L. */
+  ex: number;
+  ey: number;
+  ez: number;
+  /** Foot plane constant d = w * (3 - sqrt(3)/2) in local x + y + z = d when standOnCorner is true, else 0. */
+  footD: number;
+  /** Row-major 3x4 rigid transform from local (x, y, z) to centred world (X, Y, Z) with bottom at Y = 0. */
+  matrix12: readonly [
+    number, number, number, number,
+    number, number, number, number,
+    number, number, number, number,
+  ];
+  /** Active board face screws (one per board, through outer and inner plate). */
+  screws: ShelfConnectorCorner3dScrew[];
+};
+
 export type ShelfConnectorPlan = {
   type: ShelfConnectorType;
   arms: readonly ShelfConnectorArm[];
@@ -147,11 +191,12 @@ export type ShelfConnectorPlan = {
   sideScrewsEnabled: boolean;
   screwHole: number;
   screwHead: number;
+  standOnCorner: boolean;
   baseScrewCountersinkDepth: number;
   baseScrewEffectiveHead: number;
   sideScrewCountersinkDepth: number;
   sideScrewEffectiveHead: number;
-  /** Bounding box dimensions (width along X, depth along Z, totalHeight = base + gripDepth along Y). */
+  /** Bounding box dimensions (width along X, depth along Z, totalHeight along Y). */
   width: number;
   depth: number;
   totalHeight: number;
@@ -179,7 +224,70 @@ export type ShelfConnectorPlan = {
   /** Omitted screw holes with reasons and minimum values that would fit. */
   omittedBaseScrews: ShelfConnectorBaseScrewOmission[];
   omittedSideScrews: ShelfConnectorSideScrewOmission[];
+  /** Resolved 3D-corner-specific geometry and rigid transform (defined only when type === "corner3d"). */
+  corner3d?: ShelfConnectorCorner3dPlan;
 };
+
+const INV_SQRT2 = Math.SQRT1_2;
+const INV_SQRT3 = 1 / Math.sqrt(3);
+const INV_SQRT6 = 1 / Math.sqrt(6);
+const STAND_E1: readonly [number, number, number] = [INV_SQRT2, 0, -INV_SQRT2];
+const STAND_E2: readonly [number, number, number] = [INV_SQRT3, INV_SQRT3, INV_SQRT3];
+const STAND_E3: readonly [number, number, number] = [INV_SQRT6, -2 * INV_SQRT6, INV_SQRT6];
+
+function maxDotCorner3dPlate(
+  n0: number,
+  n1: number,
+  eU: number,
+  eV: number,
+  brace: ShelfConnectorBrace,
+  r: number,
+  vn: number,
+  vu: number,
+  vv: number,
+): number {
+  const nMax = Math.max(vn * n0, vn * n1);
+  let best = Math.max(0, vu * eU, vv * eV);
+  if (brace === "none" || r <= 1e-9) {
+    best = Math.max(best, vu * eU + vv * eV);
+  } else {
+    best = Math.max(best, vu * (eU - r) + vv * eV, vu * eU + vv * (eV - r));
+    if (brace === "rounded" && vu > 0 && vv > 0) {
+      const len = Math.hypot(vu, vv);
+      const uStar = eU - r + (r * vu) / len;
+      const vStar = eV - r + (r * vv) / len;
+      best = Math.max(best, vu * uStar + vv * vStar);
+    }
+  }
+  return nMax + best;
+}
+
+function maxDotCorner3dBody(
+  w: number,
+  ax: number,
+  ay: number,
+  az: number,
+  bx: number,
+  by: number,
+  bz: number,
+  ex: number,
+  ey: number,
+  ez: number,
+  brace: ShelfConnectorBrace,
+  r: number,
+  vx: number,
+  vy: number,
+  vz: number,
+): number {
+  return Math.max(
+    maxDotCorner3dPlate(0, w, ey, ez, brace, r, vx, vy, vz),
+    maxDotCorner3dPlate(ax, bx, ey, ez, brace, r, vx, vy, vz),
+    maxDotCorner3dPlate(0, w, ez, ex, brace, r, vy, vz, vx),
+    maxDotCorner3dPlate(ay, by, ez, ex, brace, r, vy, vz, vx),
+    maxDotCorner3dPlate(0, w, ex, ey, brace, r, vz, vx, vy),
+    maxDotCorner3dPlate(az, bz, ex, ey, brace, r, vz, vx, vy),
+  );
+}
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -205,10 +313,12 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
     left: perArm ? armBoard(fields.shelfConnectorBoardLeft) : boardThickness,
     front: perArm ? armBoard(fields.shelfConnectorBoardFront) : boardThickness,
     back: perArm ? armBoard(fields.shelfConnectorBoardBack) : boardThickness,
+    bottom: perArm ? armBoard(fields.shelfConnectorBoardBottom) : boardThickness,
+    side: perArm ? armBoard(fields.shelfConnectorBoardSide) : boardThickness,
   };
 
   const hasUnequalOpposite =
-    perArm && (
+    type !== "corner3d" && perArm && (
       (hasLeft && hasRight && Math.abs(armBoards.left - armBoards.right) > 1e-4)
       || (hasFront && hasBack && Math.abs(armBoards.front - armBoards.back) > 1e-4)
     );
@@ -228,6 +338,7 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
 
   const baseScrewsEnabled = fields.shelfConnectorBaseScrews ?? DEFAULT_SHELF_CONNECTOR_BASE_SCREWS;
   const sideScrewsEnabled = fields.shelfConnectorSideScrews ?? DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS;
+  const standOnCorner = fields.shelfConnectorStandOnCorner ?? DEFAULT_SHELF_CONNECTOR_STAND_ON_CORNER;
   const screwHole = round4(clamp(finite(fields.shelfConnectorScrewHole, DEFAULT_SHELF_CONNECTOR_SCREW_HOLE), SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HOLE));
   const screwHead = round4(clamp(finite(fields.shelfConnectorScrewHead, DEFAULT_SHELF_CONNECTOR_SCREW_HEAD), screwHole, SHELF_CONNECTOR_MAX_SCREW_HEAD));
 
@@ -242,7 +353,169 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
     left: round4(armBoards.left + clearance),
     front: round4(armBoards.front + clearance),
     back: round4(armBoards.back + clearance),
+    bottom: round4(armBoards.bottom + clearance),
+    side: round4(armBoards.side + clearance),
   };
+
+  if (type === "corner3d") {
+    // Local corner frame (vertex at origin, growing toward +x, +y, +z):
+    // x = Side board normal, y = Bottom board normal, z = Back board normal.
+    const sx = armChannels.side;
+    const sy = armChannels.bottom;
+    const sz = armChannels.back;
+    const ax = round4(wall + sx);
+    const ay = round4(wall + sy);
+    const az = round4(wall + sz);
+    const bx = round4(2 * wall + sx);
+    const by = round4(2 * wall + sy);
+    const bz = round4(2 * wall + sz);
+    const ex = round4(bx + armLength);
+    const ey = round4(by + armLength);
+    const ez = round4(bz + armLength);
+    const footD = standOnCorner ? wall * (3 - Math.sqrt(3) / 2) : 0;
+
+    let width: number;
+    let depth: number;
+    let totalHeight: number;
+    let nodeX: number;
+    let nodeZ: number;
+    let matrix12: readonly [
+      number, number, number, number,
+      number, number, number, number,
+      number, number, number, number,
+    ];
+
+    if (standOnCorner) {
+      const qXMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, STAND_E1[0], STAND_E1[1], STAND_E1[2]);
+      const qXMin = -maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, -STAND_E1[0], -STAND_E1[1], -STAND_E1[2]);
+      const qYMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, STAND_E2[0], STAND_E2[1], STAND_E2[2]);
+      const qYMin = footD * INV_SQRT3;
+      const qZMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, STAND_E3[0], STAND_E3[1], STAND_E3[2]);
+      const qZMin = -maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, -STAND_E3[0], -STAND_E3[1], -STAND_E3[2]);
+      width = round4(qXMax - qXMin);
+      depth = round4(qZMax - qZMin);
+      totalHeight = round4(qYMax - qYMin);
+      const tx = -(qXMin + qXMax) / 2;
+      const ty = -qYMin;
+      const tz = -(qZMin + qZMax) / 2;
+      nodeX = round4(tx);
+      nodeZ = round4(tz);
+      matrix12 = [
+        STAND_E1[0], STAND_E1[1], STAND_E1[2], tx,
+        STAND_E2[0], STAND_E2[1], STAND_E2[2], ty,
+        STAND_E3[0], STAND_E3[1], STAND_E3[2], tz,
+      ];
+    } else {
+      width = ex;
+      depth = ez;
+      totalHeight = ey;
+      const tx = -ex / 2;
+      const tz = -ez / 2;
+      nodeX = round4(tx);
+      nodeZ = round4(tz);
+      matrix12 = [
+        1, 0, 0, tx,
+        0, 1, 0, 0,
+        0, 0, 1, tz,
+      ];
+    }
+
+    const screws: ShelfConnectorCorner3dScrew[] = [];
+    const omittedSideScrews: ShelfConnectorSideScrewOmission[] = [];
+    if (sideScrewsEnabled) {
+      const reqRadius = sideScrewEffectiveHead / 2 + SHELF_CONNECTOR_SCREW_EDGE_MARGIN;
+      const minArmRaw = brace === "none"
+        ? 2 * reqRadius
+        : brace === "straight"
+        ? Math.max(2 * reqRadius, braceSize + Math.SQRT2 * reqRadius)
+        : Math.max(2 * reqRadius, braceSize * (2 - Math.SQRT2) + Math.SQRT2 * reqRadius);
+      const minArm = ceil2(minArmRaw);
+      if (armLength + 1e-6 < minArm) {
+        for (const arm of arms) {
+          omittedSideScrews.push({
+            arm,
+            gripTooSmall: false,
+            armTooShort: true,
+            minGripDepth: 0,
+            minArmLength: minArm,
+          });
+        }
+      } else {
+        // One hole per board through outer and inner plate at the middle of the engaged area.
+        screws.push(
+          { arm: "side", axis: "x", u: round4(by + armLength / 2), v: round4(bz + armLength / 2), holeDiameter: screwHole, effectiveHead: sideScrewEffectiveHead, countersinkDepth: sideScrewCountersinkDepth },
+          { arm: "bottom", axis: "y", u: round4(bz + armLength / 2), v: round4(bx + armLength / 2), holeDiameter: screwHole, effectiveHead: sideScrewEffectiveHead, countersinkDepth: sideScrewCountersinkDepth },
+          { arm: "back", axis: "z", u: round4(bx + armLength / 2), v: round4(by + armLength / 2), holeDiameter: screwHole, effectiveHead: sideScrewEffectiveHead, countersinkDepth: sideScrewCountersinkDepth },
+        );
+      }
+    }
+
+    return {
+      type,
+      arms,
+      boardThickness,
+      perArm,
+      armBoards,
+      armChannels,
+      hasUnequalOpposite: false,
+      align: DEFAULT_SHELF_CONNECTOR_ALIGN,
+      clearance,
+      armLength,
+      gripDepth,
+      wall,
+      base,
+      brace,
+      braceSize,
+      baseScrewsEnabled,
+      sideScrewsEnabled,
+      screwHole,
+      screwHead,
+      standOnCorner,
+      baseScrewCountersinkDepth,
+      baseScrewEffectiveHead,
+      sideScrewCountersinkDepth,
+      sideScrewEffectiveHead,
+      width,
+      depth,
+      totalHeight,
+      nodeX,
+      nodeZ,
+      xMin: round4(-width / 2),
+      xMax: round4(width / 2),
+      zMin: round4(-depth / 2),
+      zMax: round4(depth / 2),
+      nodeSpanX: bx,
+      nodeSpanZ: bz,
+      zL: [0, 0],
+      zR: [0, 0],
+      xF: [0, 0],
+      xB: [0, 0],
+      cH: 0,
+      cV: 0,
+      baseScrews: [],
+      sideScrews: [],
+      omittedBaseScrews: [],
+      omittedSideScrews,
+      corner3d: {
+        standOnCorner,
+        sx,
+        sy,
+        sz,
+        ax,
+        ay,
+        az,
+        bx,
+        by,
+        bz,
+        ex,
+        ey,
+        ez,
+        footD,
+        matrix12,
+        screws,
+      },
+    };
+  }
 
   // Node-frame intervals before centering to the bounding box.
   const cH = Math.max(hasLeft ? armChannels.left : 0, hasRight ? armChannels.right : 0);
@@ -438,6 +711,7 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
     sideScrewsEnabled,
     screwHole,
     screwHead,
+    standOnCorner,
     baseScrewCountersinkDepth,
     baseScrewEffectiveHead,
     sideScrewCountersinkDepth,
@@ -944,6 +1218,39 @@ export function shelfConnectorChannelLoop(plan: ShelfConnectorPlan, reach = 1): 
   return pathItemsToProfileLoop(buildConnector2DPaths(plan, reach).channel, true);
 }
 
+/** Exact 2D plate profile loop in (x, z) in [0, eU] x [0, eV] with optional far-corner chamfer or true circular arc for 3D corner OCCT extrusion. */
+export function shelfConnectorCorner3dPlateLoop(
+  eU: number,
+  eV: number,
+  brace: ShelfConnectorBrace,
+  braceSize: number,
+): CadModifierProfileLoop {
+  const r = brace === "none" ? 0 : braceSize;
+  const items: PathItem[] = [pt(0, 0), pt(0, eV)];
+  if (brace === "none" || r <= 1e-6) {
+    items.push(pt(eU, eV));
+  } else if (brace === "straight") {
+    items.push(pt(eU - r, eV), pt(eU, eV - r));
+  } else {
+    const cx = eU - r;
+    const cz = eV - r;
+    items.push({
+      kind: "arc",
+      arc: {
+        cx,
+        cz,
+        r,
+        start: Math.PI / 2,
+        end: 0,
+        startPt: { x: eU - r, z: eV },
+        endPt: { x: eU, z: eV - r },
+      },
+    });
+  }
+  items.push(pt(eU, 0));
+  return pathItemsToProfileLoop(items, true);
+}
+
 // ---------------------------------------------------------------------------
 // Analytic closed two-manifold Three.js display mesh
 // ---------------------------------------------------------------------------
@@ -965,9 +1272,333 @@ type PlanarHoleOpening = {
   e1z: number;
 };
 
+function sampleCorner3dArcSegments(radius: number): number {
+  const raw = Math.max(16, Math.min(48, Math.ceil(radius * 1.5)));
+  return raw % 2 === 0 ? raw : raw + 1;
+}
+
+function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
+  const c3 = plan.corner3d!;
+  const { wall: w, armLength: L, brace, braceSize } = plan;
+  const r = brace === "none" ? 0 : braceSize;
+  const { ax, ay, az, bx, by, bz, ex, ey, ez, footD, standOnCorner, matrix12, screws } = c3;
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11] = matrix12;
+
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const vertexMap = new Map<string, number>();
+
+  const toWorld = (lx: number, ly: number, lz: number): [number, number, number] => [
+    m0 * lx + m1 * ly + m2 * lz + m3,
+    m4 * lx + m5 * ly + m6 * lz + m7,
+    m8 * lx + m9 * ly + m10 * lz + m11,
+  ];
+
+  const normToWorld = (nx: number, ny: number, nz: number): [number, number, number] => [
+    m0 * nx + m1 * ny + m2 * nz,
+    m4 * nx + m5 * ny + m6 * nz,
+    m8 * nx + m9 * ny + m10 * nz,
+  ];
+
+  const addLocalVertex = (lx: number, ly: number, lz: number): number => {
+    const key = `${Math.round(lx * 1e5)},${Math.round(ly * 1e5)},${Math.round(lz * 1e5)}`;
+    const existing = vertexMap.get(key);
+    if (existing !== undefined) return existing;
+    const [wx, wy, wz] = toWorld(lx, ly, lz);
+    const id = positions.length / 3;
+    positions.push(wx, wy, wz);
+    vertexMap.set(key, id);
+    return id;
+  };
+
+  const pushLocalTri = (
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    targetLocalNormal: [number, number, number],
+  ) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    if (nx * nx + ny * ny + nz * nz < 1e-22) return;
+    const dot = nx * targetLocalNormal[0] + ny * targetLocalNormal[1] + nz * targetLocalNormal[2];
+    const ia = addLocalVertex(a[0], a[1], a[2]);
+    const ib = addLocalVertex(b[0], b[1], b[2]);
+    const ic = addLocalVertex(c[0], c[1], c[2]);
+    if (ia === ib || ib === ic || ic === ia) return;
+    // matrix12 is always a proper rotation (det = +1), so local winding matches world winding.
+    if (dot >= 0) indices.push(ia, ib, ic);
+    else indices.push(ia, ic, ib);
+  };
+
+  const pushLocalQuad = (
+    p00: [number, number, number],
+    p10: [number, number, number],
+    p11: [number, number, number],
+    p01: [number, number, number],
+    normal: [number, number, number],
+  ) => {
+    pushLocalTri(p00, p10, p11, normal);
+    pushLocalTri(p00, p11, p01, normal);
+  };
+
+  const pushRingBand = (
+    ringA: Array<[number, number, number]>,
+    ringB: Array<[number, number, number]>,
+    centerA: [number, number, number],
+    centerB: [number, number, number],
+  ) => {
+    const n = ringA.length;
+    for (let k = 0; k < n; k += 1) {
+      const next = (k + 1) % n;
+      const a0 = ringA[k];
+      const a1 = ringA[next];
+      const b0 = ringB[k];
+      const b1 = ringB[next];
+      const mx = (a0[0] + a1[0] + b0[0] + b1[0]) / 4;
+      const my = (a0[1] + a1[1] + b0[1] + b1[1]) / 4;
+      const mz = (a0[2] + a1[2] + b0[2] + b1[2]) / 4;
+      const cx = (centerA[0] + centerB[0]) / 2;
+      const cy = (centerA[1] + centerB[1]) / 2;
+      const cz = (centerA[2] + centerB[2]) / 2;
+      pushLocalQuad(a0, a1, b1, b0, [cx - mx, cy - my, cz - mz]);
+    }
+  };
+
+  const farCornerCurve = (eU: number, eV: number): Array<[number, number]> => {
+    if (brace === "none" || r <= 1e-6) return [[eU, eV]];
+    if (brace === "straight") return [[eU, eV - r], [eU - r, eV]];
+    const steps = sampleCorner3dArcSegments(r);
+    const pts: Array<[number, number]> = [];
+    for (let k = 0; k <= steps; k += 1) {
+      if (k === 0) pts.push([eU, eV - r]);
+      else if (k === steps) pts.push([eU - r, eV]);
+      else {
+        const phi = (Math.PI / 2) * (k / steps);
+        pts.push([eU - r + r * Math.cos(phi), eV - r + r * Math.sin(phi)]);
+      }
+    }
+    return pts;
+  };
+
+  const circleUV = (cu: number, cv: number, radius: number): Array<[number, number]> => {
+    const ring: Array<[number, number]> = [];
+    for (let k = 0; k < HOLE_SEGMENTS; k += 1) {
+      const a = (Math.PI * 2 * k) / HOLE_SEGMENTS;
+      ring.push([cu + radius * Math.cos(a), cv + radius * Math.sin(a)]);
+    }
+    return ring;
+  };
+
+  type AxisSpec = {
+    axis: ShelfConnectorCorner3dBoardAxis;
+    aU: number; bU: number; eU: number;
+    aV: number; bV: number; eV: number;
+    aN: number; bN: number; eN: number;
+    toLocal: (u: number, v: number, n: number) => [number, number, number];
+    nPlus: [number, number, number];
+    nMinus: [number, number, number];
+    vecLocal: (du: number, dv: number, dn: number) => [number, number, number];
+  };
+
+  const axisSpecs: AxisSpec[] = [
+    {
+      axis: "x",
+      aU: ay, bU: by, eU: ey,
+      aV: az, bV: bz, eV: ez,
+      aN: ax, bN: bx, eN: ex,
+      toLocal: (u, v, n) => [n, u, v],
+      nPlus: [1, 0, 0],
+      nMinus: [-1, 0, 0],
+      vecLocal: (du, dv, dn) => [dn, du, dv],
+    },
+    {
+      axis: "y",
+      aU: az, bU: bz, eU: ez,
+      aV: ax, bV: bx, eV: ex,
+      aN: ay, bN: by, eN: ey,
+      toLocal: (u, v, n) => [v, n, u],
+      nPlus: [0, 1, 0],
+      nMinus: [0, -1, 0],
+      vecLocal: (du, dv, dn) => [dv, dn, du],
+    },
+    {
+      axis: "z",
+      aU: ax, bU: bx, eU: ex,
+      aV: ay, bV: by, eV: ey,
+      aN: az, bN: bz, eN: ez,
+      toLocal: (u, v, n) => [u, v, n],
+      nPlus: [0, 0, 1],
+      nMinus: [0, 0, -1],
+      vecLocal: (du, dv, dn) => [du, dv, dn],
+    },
+  ];
+
+  for (const spec of axisSpecs) {
+    const { axis, aU, bU, eU, aV, bV, eV, aN, bN, eN, toLocal, nPlus, nMinus, vecLocal } = spec;
+    const screw = screws.find((s) => s.axis === axis);
+    const farCurve = farCornerCurve(eU, eV);
+
+    const pushPlanarUV = (
+      nCoord: number,
+      contour: Array<[number, number]>,
+      holes: Array<Array<[number, number]>>,
+      normal: [number, number, number],
+    ) => {
+      const contourV2 = contour.map(([u, v]) => new THREE.Vector2(u, v));
+      const holesV2 = holes.map((h) => h.map(([u, v]) => new THREE.Vector2(u, v)));
+      const allUV: Array<[number, number]> = [...contour, ...holes.flat()];
+      const tris = THREE.ShapeUtils.triangulateShape(contourV2, holesV2);
+      for (const [i0, i1, i2] of tris) {
+        const p0 = allUV[i0];
+        const p1 = allUV[i1];
+        const p2 = allUV[i2];
+        pushLocalTri(toLocal(p0[0], p0[1], nCoord), toLocal(p1[0], p1[1], nCoord), toLocal(p2[0], p2[1], nCoord), normal);
+      }
+    };
+
+    const pushRectUV = (nCoord: number, u0: number, v0: number, u1: number, v1: number, normal: [number, number, number]) => {
+      pushLocalQuad(
+        toLocal(u0, v0, nCoord),
+        toLocal(u1, v0, nCoord),
+        toLocal(u1, v1, nCoord),
+        toLocal(u0, v1, nCoord),
+        normal,
+      );
+    };
+
+    // 1. Outer plate outer face at n = 0 (normal -n), optionally clipped at corner (0,0) by the foot plane and punched by outer countersink.
+    const outerContour: Array<[number, number]> = standOnCorner
+      ? [[footD, 0], [eU, 0], ...farCurve, [0, eV], [0, footD]]
+      : [[0, 0], [eU, 0], ...farCurve, [0, eV]];
+    const outerHoles = screw ? [circleUV(screw.u, screw.v, screw.effectiveHead / 2)] : [];
+    pushPlanarUV(0, outerContour, outerHoles, nMinus);
+
+    // 2. The three interior/clamping planes: n = w (+n), n = aN (-n), n = bN (+n).
+    const fullBraceCut = brace !== "none" && r >= L - 1e-6;
+    const engagedContour: Array<[number, number]> = fullBraceCut
+      ? [[bU, bV], ...farCurve]
+      : [[bU, bV], [eU, bV], ...farCurve, [bU, eV]];
+
+    const planeLevels: Array<{ nCoord: number; normal: [number, number, number]; holeR: number }> = [
+      { nCoord: w, normal: nPlus, holeR: screw ? screw.holeDiameter / 2 : 0 },
+      { nCoord: aN, normal: nMinus, holeR: screw ? screw.holeDiameter / 2 : 0 },
+      { nCoord: bN, normal: nPlus, holeR: screw ? screw.effectiveHead / 2 : 0 },
+    ];
+    for (const lvl of planeLevels) {
+      pushRectUV(lvl.nCoord, w, w, aU, aV, lvl.normal);
+      pushRectUV(lvl.nCoord, w, bV, aU, eV, lvl.normal);
+      pushRectUV(lvl.nCoord, bU, w, eU, aV, lvl.normal);
+      const holes = screw && lvl.holeR > 0 ? [circleUV(screw.u, screw.v, lvl.holeR)] : [];
+      pushPlanarUV(lvl.nCoord, engagedContour, holes, lvl.normal);
+    }
+
+    // 3. Far end-cap at n = eN (normal +n), triangulated explicitly with zero T-junctions on u = 0 and v = 0.
+    const uEnd = r >= L - 1e-6 ? bU : eU - r;
+    const vEnd = r >= L - 1e-6 ? bV : eV - r;
+    const hasUTab = uEnd > bU + 1e-6;
+    const hasVTab = vEnd > bV + 1e-6;
+    const P = (u: number, v: number) => toLocal(u, v, eN);
+    // Bottom band (v in [0, w], single edge (0,0)->(uEnd,0) matching v = 0 outer face):
+    pushLocalTri(P(0, 0), P(uEnd, 0), P(uEnd, w), nPlus);
+    if (hasUTab) pushLocalTri(P(0, 0), P(uEnd, w), P(bU, w), nPlus);
+    pushLocalTri(P(0, 0), P(bU, w), P(aU, w), nPlus);
+    pushLocalTri(P(0, 0), P(aU, w), P(w, w), nPlus);
+    // Left band (u in [0, w], single edge (0,0)->(0,vEnd) matching u = 0 outer face):
+    pushLocalTri(P(0, 0), P(w, w), P(w, aV), nPlus);
+    pushLocalTri(P(0, 0), P(w, aV), P(w, bV), nPlus);
+    if (hasVTab) pushLocalTri(P(0, 0), P(w, bV), P(w, vEnd), nPlus);
+    pushLocalTri(P(0, 0), P(w, vEnd), P(0, vEnd), nPlus);
+    // Frame rectangles around edge-tube hole [w, aU] x [w, aV]:
+    pushRectUV(eN, aU, w, bU, aV, nPlus);
+    pushRectUV(eN, w, aV, aU, bV, nPlus);
+    pushRectUV(eN, aU, aV, bU, bV, nPlus);
+    if (hasUTab) pushRectUV(eN, bU, aV, uEnd, bV, nPlus);
+    if (hasVTab) pushRectUV(eN, aU, bV, bU, vEnd, nPlus);
+
+    // 4. Far-corner brace strips on outer plate (0..w) and inner plate (aN..bN).
+    if (brace !== "none" && r > 1e-6) {
+      for (let k = 0; k < farCurve.length - 1; k += 1) {
+        const p0 = farCurve[k];
+        const p1 = farCurve[k + 1];
+        const du = p1[0] - p0[0];
+        const dv = p1[1] - p0[1];
+        const len = Math.hypot(du, dv);
+        if (len <= 1e-7) continue;
+        const bNormal = vecLocal(dv / len, -du / len, 0);
+        pushLocalQuad(
+          toLocal(p0[0], p0[1], 0),
+          toLocal(p1[0], p1[1], 0),
+          toLocal(p1[0], p1[1], w),
+          toLocal(p0[0], p0[1], w),
+          bNormal,
+        );
+        pushLocalQuad(
+          toLocal(p0[0], p0[1], aN),
+          toLocal(p1[0], p1[1], aN),
+          toLocal(p1[0], p1[1], bN),
+          toLocal(p0[0], p0[1], bN),
+          bNormal,
+        );
+      }
+    }
+
+    // 5. Screw hole interiors through outer plate (0..w, countersunk on 0) and inner plate (aN..bN, countersunk on bN).
+    if (screw) {
+      const rOuter = screw.effectiveHead / 2;
+      const rInner = screw.holeDiameter / 2;
+      const ringAt = (nCoord: number, radius: number) =>
+        circleUV(screw.u, screw.v, radius).map(([u, v]) => toLocal(u, v, nCoord));
+      const cAt = (nCoord: number) => toLocal(screw.u, screw.v, nCoord);
+
+      const out0 = ringAt(0, rOuter);
+      const outW = ringAt(w, rInner);
+      if (screw.countersinkDepth > 1e-6) {
+        const outMid = ringAt(screw.countersinkDepth, rInner);
+        pushRingBand(out0, outMid, cAt(0), cAt(screw.countersinkDepth));
+        pushRingBand(outMid, outW, cAt(screw.countersinkDepth), cAt(w));
+      } else {
+        pushRingBand(out0, outW, cAt(0), cAt(w));
+      }
+
+      const inA = ringAt(aN, rInner);
+      const inB = ringAt(bN, rOuter);
+      if (screw.countersinkDepth > 1e-6) {
+        const midN = bN - screw.countersinkDepth;
+        const inMid = ringAt(midN, rInner);
+        pushRingBand(inA, inMid, cAt(aN), cAt(midN));
+        pushRingBand(inMid, inB, cAt(midN), cAt(bN));
+      } else {
+        pushRingBand(inA, inB, cAt(aN), cAt(bN));
+      }
+    }
+  }
+
+  // 6. Flat triangular foot cut at x + y + z = footD (world Y = 0, normal -Y).
+  if (standOnCorner) {
+    pushLocalTri([footD, 0, 0], [0, footD, 0], [0, 0, footD], [-1, -1, -1]);
+  }
+
+  // Keep unused helper reference clean
+  void normToWorld;
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  const crisp = geometry.toNonIndexed();
+  geometry.dispose();
+  crisp.computeVertexNormals();
+  crisp.computeBoundingBox();
+  crisp.computeBoundingSphere();
+  return crisp;
+}
+
 /** Builds a clean closed two-manifold BufferGeometry from a ShelfConnectorPlan. */
 export function createShelfConnectorGeometry(fields: ShelfConnectorFields = {}): THREE.BufferGeometry {
   const plan = shelfConnectorPlan(fields);
+  if (plan.type === "corner3d") return buildCorner3dGeometry(plan);
   const paths = buildConnector2DPaths(plan, 0);
   const outerPts = samplePathToPoints(paths.outer);
   const channelPts = samplePathToPoints(paths.channel);
@@ -1309,6 +1940,8 @@ export function shelfConnectorResolvedPatch(shape: WorkplaneShape, edits: Partia
     if (merged.shelfConnectorBoardLeft === undefined) merged.shelfConnectorBoardLeft = baseBoard;
     if (merged.shelfConnectorBoardFront === undefined) merged.shelfConnectorBoardFront = baseBoard;
     if (merged.shelfConnectorBoardBack === undefined) merged.shelfConnectorBoardBack = baseBoard;
+    if (merged.shelfConnectorBoardBottom === undefined) merged.shelfConnectorBoardBottom = baseBoard;
+    if (merged.shelfConnectorBoardSide === undefined) merged.shelfConnectorBoardSide = baseBoard;
   }
   const plan = shelfConnectorPlan(shelfConnectorFieldsOf(merged));
   const nodePatch = shelfConnectorNodeKeepPatch(shape, plan);
@@ -1332,11 +1965,16 @@ export function shelfConnectorResolvedPatch(shape: WorkplaneShape, edits: Partia
     shelfConnectorScrewHole: plan.screwHole,
     shelfConnectorScrewHead: plan.screwHead,
   };
+  if (plan.type === "corner3d" || shape.shelfConnectorStandOnCorner !== undefined || edits.shelfConnectorStandOnCorner !== undefined) {
+    resolved.shelfConnectorStandOnCorner = plan.standOnCorner;
+  }
   if (plan.perArm) {
     resolved.shelfConnectorBoardRight = plan.armBoards.right;
     resolved.shelfConnectorBoardLeft = plan.armBoards.left;
     resolved.shelfConnectorBoardFront = plan.armBoards.front;
     resolved.shelfConnectorBoardBack = plan.armBoards.back;
+    resolved.shelfConnectorBoardBottom = plan.armBoards.bottom;
+    resolved.shelfConnectorBoardSide = plan.armBoards.side;
   }
   if (plan.hasUnequalOpposite) {
     resolved.shelfConnectorAlign = plan.align;
@@ -1348,10 +1986,30 @@ export function shelfConnectorResolvedPatch(shape: WorkplaneShape, edits: Partia
   return resolved;
 }
 
+function solveCorner3dArmLength(
+  baseFields: ShelfConnectorFields,
+  dimKey: "width" | "depth" | "totalHeight",
+  targetDim: number,
+): number {
+  const measure = (armLength: number) => shelfConnectorPlan({ ...baseFields, shelfConnectorArmLength: armLength })[dimKey];
+  const loVal = measure(SHELF_CONNECTOR_MIN_ARM_LENGTH);
+  if (targetDim <= loVal) return SHELF_CONNECTOR_MIN_ARM_LENGTH;
+  const hiVal = measure(SHELF_CONNECTOR_MAX_ARM_LENGTH);
+  if (targetDim >= hiVal) return SHELF_CONNECTOR_MAX_ARM_LENGTH;
+  let lo = SHELF_CONNECTOR_MIN_ARM_LENGTH;
+  let hi = SHELF_CONNECTOR_MAX_ARM_LENGTH;
+  for (let i = 0; i < 36; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (measure(mid) < targetDim) lo = mid;
+    else hi = mid;
+  }
+  return round4((lo + hi) / 2);
+}
+
 /**
  * Handles viewport handle drags and typed box dimensions (hooked into `pulleySizedPatch`):
- * - Width / depth handle drags change arm length (one common value, so the other side follows).
- * - Height handle drags change grip depth (base never stretches).
+ * - For flat types: width/depth change arm length (one common value); height changes grip depth.
+ * - For 3D corner: dragging ANY handle (width, depth or height) changes arm length uniformly.
  * - Board thickness, clearance, wall, base and screw holes are never stretched.
  */
 export function shelfConnectorSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
@@ -1366,6 +2024,32 @@ export function shelfConnectorSizedPatch(shape: WorkplaneShape, patch: Partial<W
 
   const wChange = changeRatio(patch.width, current.width);
   const dChange = changeRatio(patch.depth, current.depth);
+  const hChange = changeRatio(patch.height, current.totalHeight);
+
+  if (current.type === "corner3d") {
+    const maxChange = Math.max(wChange, dChange, hChange);
+    if (maxChange > 0) {
+      const baseFields = shelfConnectorFieldsOf({ ...shape, ...patch });
+      if (hChange >= wChange && hChange >= dChange) {
+        edits.shelfConnectorArmLength = solveCorner3dArmLength(baseFields, "totalHeight", patch.height as number);
+      } else if (dChange > wChange) {
+        edits.shelfConnectorArmLength = solveCorner3dArmLength(baseFields, "depth", patch.depth as number);
+      } else {
+        edits.shelfConnectorArmLength = solveCorner3dArmLength(baseFields, "width", patch.width as number);
+      }
+    }
+    const nextPlan = shelfConnectorPlan(shelfConnectorFieldsOf({ ...shape, ...patch, ...edits }));
+    return {
+      ...patch,
+      ...edits,
+      width: nextPlan.width,
+      depth: nextPlan.depth,
+      size: Math.max(nextPlan.width, nextPlan.depth),
+      height: nextPlan.totalHeight,
+      shelfConnectorArmLength: nextPlan.armLength,
+      ...(nextPlan.brace !== "none" ? { shelfConnectorBraceSize: nextPlan.braceSize } : {}),
+    };
+  }
 
   const xArmsCount = current.type === "corner" ? 1 : 2;
   const zArmsCount = current.type === "straight" ? 0 : current.type === "cross" ? 2 : 1;
@@ -1433,7 +2117,9 @@ export function shelfConnectorMcpUpdatePatch(
     params.shelfConnectorBoardRight !== undefined
     || params.shelfConnectorBoardLeft !== undefined
     || params.shelfConnectorBoardFront !== undefined
-    || params.shelfConnectorBoardBack !== undefined;
+    || params.shelfConnectorBoardBack !== undefined
+    || params.shelfConnectorBoardBottom !== undefined
+    || params.shelfConnectorBoardSide !== undefined;
   if (hasPerArmParam && params.shelfConnectorPerArm === undefined && !target.shelfConnectorPerArm) {
     basePatch.shelfConnectorPerArm = true;
   }
@@ -1442,21 +2128,22 @@ export function shelfConnectorMcpUpdatePatch(
   const hasBoxWidth = typeof patch.width === "number" && Number.isFinite(patch.width);
   const hasBoxDepth = typeof patch.depth === "number" && Number.isFinite(patch.depth);
   const hasBoxHeight = typeof patch.height === "number" && Number.isFinite(patch.height);
+  const nextType = normalizeShelfConnectorType(basePatch.shelfConnectorType ?? target.shelfConnectorType);
 
   if (
-    (params.shelfConnectorArmLength === undefined && (hasBoxWidth || hasBoxDepth))
-    || (params.shelfConnectorGripDepth === undefined && hasBoxHeight)
+    (params.shelfConnectorArmLength === undefined && (hasBoxWidth || hasBoxDepth || (nextType === "corner3d" && hasBoxHeight)))
+    || (nextType !== "corner3d" && params.shelfConnectorGripDepth === undefined && hasBoxHeight)
   ) {
     const intermediate: WorkplaneShape = { ...target, ...basePatch };
     const sized = shelfConnectorSizedPatch(intermediate, {
       ...(params.shelfConnectorArmLength === undefined && hasBoxWidth ? { width: patch.width } : {}),
       ...(params.shelfConnectorArmLength === undefined && hasBoxDepth ? { depth: patch.depth } : {}),
-      ...(params.shelfConnectorGripDepth === undefined && hasBoxHeight ? { height: patch.height } : {}),
+      ...((params.shelfConnectorGripDepth === undefined || nextType === "corner3d") && hasBoxHeight ? { height: patch.height } : {}),
     });
     if (params.shelfConnectorArmLength === undefined && sized.shelfConnectorArmLength !== undefined) {
       basePatch.shelfConnectorArmLength = sized.shelfConnectorArmLength;
     }
-    if (params.shelfConnectorGripDepth === undefined && sized.shelfConnectorGripDepth !== undefined) {
+    if (nextType !== "corner3d" && params.shelfConnectorGripDepth === undefined && sized.shelfConnectorGripDepth !== undefined) {
       basePatch.shelfConnectorGripDepth = sized.shelfConnectorGripDepth;
     }
   }

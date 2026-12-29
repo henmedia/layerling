@@ -770,18 +770,23 @@ export function specialFieldsForShape(
   }
   if (kind === "shelfConnector") {
     const plan = shelfConnectorPlan(customization);
+    const is3d = plan.type === "corner3d";
     return [
       { type: "select", key: "shelfConnectorType", label: t("prop.shelfConnectorType"), defaultValue: DEFAULT_SHELF_CONNECTOR_TYPE, options: SHELF_CONNECTOR_TYPES.map((value) => ({ value, label: t(`shelfConnector.type.${value}`) })) },
       { type: "number", key: "shelfConnectorBoardThickness", label: t("prop.shelfConnectorBoardThickness"), defaultValue: DEFAULT_SHELF_CONNECTOR_BOARD, min: SHELF_CONNECTOR_MIN_BOARD, max: SHELF_CONNECTOR_MAX_BOARD, step: 0.01, unit: "mm" },
       { type: "number", key: "shelfConnectorClearance", label: t("prop.shelfConnectorClearance"), defaultValue: DEFAULT_SHELF_CONNECTOR_CLEARANCE, min: SHELF_CONNECTOR_MIN_CLEARANCE, max: SHELF_CONNECTOR_MAX_CLEARANCE, step: 0.01, unit: "mm" },
       { type: "number", key: "shelfConnectorArmLength", label: t("prop.shelfConnectorArmLength"), defaultValue: DEFAULT_SHELF_CONNECTOR_ARM_LENGTH, min: SHELF_CONNECTOR_MIN_ARM_LENGTH, max: SHELF_CONNECTOR_MAX_ARM_LENGTH, step: 0.01, unit: "mm" },
-      { type: "number", key: "shelfConnectorGripDepth", label: t("prop.shelfConnectorGripDepth"), defaultValue: DEFAULT_SHELF_CONNECTOR_GRIP_DEPTH, min: SHELF_CONNECTOR_MIN_GRIP_DEPTH, max: SHELF_CONNECTOR_MAX_GRIP_DEPTH, step: 0.01, unit: "mm" },
+      ...(!is3d ? [
+        { type: "number" as const, key: "shelfConnectorGripDepth" as const, label: t("prop.shelfConnectorGripDepth"), defaultValue: DEFAULT_SHELF_CONNECTOR_GRIP_DEPTH, min: SHELF_CONNECTOR_MIN_GRIP_DEPTH, max: SHELF_CONNECTOR_MAX_GRIP_DEPTH, step: 0.01, unit: "mm" },
+      ] : []),
       { type: "number", key: "shelfConnectorWall", label: t("prop.shelfConnectorWall"), defaultValue: DEFAULT_SHELF_CONNECTOR_WALL, min: SHELF_CONNECTOR_MIN_WALL, max: SHELF_CONNECTOR_MAX_WALL, step: 0.01, unit: "mm" },
-      { type: "number", key: "shelfConnectorBase", label: t("prop.shelfConnectorBase"), defaultValue: DEFAULT_SHELF_CONNECTOR_BASE, min: SHELF_CONNECTOR_MIN_BASE, max: SHELF_CONNECTOR_MAX_BASE, step: 0.01, unit: "mm" },
+      ...(!is3d ? [
+        { type: "number" as const, key: "shelfConnectorBase" as const, label: t("prop.shelfConnectorBase"), defaultValue: DEFAULT_SHELF_CONNECTOR_BASE, min: SHELF_CONNECTOR_MIN_BASE, max: SHELF_CONNECTOR_MAX_BASE, step: 0.01, unit: "mm" },
+      ] : []),
       ...(plan.type !== "straight" ? [
-        { type: "select" as const, key: "shelfConnectorBrace" as const, label: t("prop.shelfConnectorBrace"), defaultValue: DEFAULT_SHELF_CONNECTOR_BRACE, options: SHELF_CONNECTOR_BRACES.map((value) => ({ value, label: t(`shelfConnector.brace.${value}`) })) },
+        { type: "select" as const, key: "shelfConnectorBrace" as const, label: t(is3d ? "prop.shelfConnectorCorner" : "prop.shelfConnectorBrace"), defaultValue: DEFAULT_SHELF_CONNECTOR_BRACE, options: SHELF_CONNECTOR_BRACES.map((value) => ({ value, label: t(is3d && value === "none" ? "shelfConnector.corner.none" : `shelfConnector.brace.${value}`) })) },
         ...(plan.brace !== "none" ? [
-          { type: "number" as const, key: "shelfConnectorBraceSize" as const, label: t("prop.shelfConnectorBraceSize"), defaultValue: DEFAULT_SHELF_CONNECTOR_BRACE_SIZE, min: SHELF_CONNECTOR_MIN_BRACE_SIZE, max: plan.armLength, step: 0.01, unit: "mm" },
+          { type: "number" as const, key: "shelfConnectorBraceSize" as const, label: t(is3d ? "prop.shelfConnectorCornerSize" : "prop.shelfConnectorBraceSize"), defaultValue: DEFAULT_SHELF_CONNECTOR_BRACE_SIZE, min: SHELF_CONNECTOR_MIN_BRACE_SIZE, max: plan.armLength, step: 0.01, unit: "mm" },
         ] : []),
       ] : []),
       { type: "number", key: "shelfConnectorScrewHole", label: t("prop.shelfConnectorScrewHole"), defaultValue: DEFAULT_SHELF_CONNECTOR_SCREW_HOLE, min: SHELF_CONNECTOR_MIN_SCREW_HOLE, max: SHELF_CONNECTOR_MAX_SCREW_HOLE, step: 0.01, unit: "mm" },

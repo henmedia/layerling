@@ -4,12 +4,12 @@
  * through workplaneSettings.ts and must not load three.js.
  */
 
-export type ShelfConnectorType = "corner" | "t" | "cross" | "straight";
+export type ShelfConnectorType = "corner" | "t" | "cross" | "straight" | "corner3d";
 export type ShelfConnectorAlign = "centered" | "flush";
 export type ShelfConnectorBrace = "none" | "straight" | "rounded";
-export type ShelfConnectorArm = "right" | "left" | "front" | "back";
+export type ShelfConnectorArm = "right" | "left" | "front" | "back" | "bottom" | "side";
 
-export const SHELF_CONNECTOR_TYPES: readonly ShelfConnectorType[] = ["corner", "t", "cross", "straight"];
+export const SHELF_CONNECTOR_TYPES: readonly ShelfConnectorType[] = ["corner", "t", "cross", "straight", "corner3d"];
 export const SHELF_CONNECTOR_ALIGNS: readonly ShelfConnectorAlign[] = ["centered", "flush"];
 export const SHELF_CONNECTOR_BRACES: readonly ShelfConnectorBrace[] = ["none", "straight", "rounded"];
 
@@ -51,6 +51,7 @@ export const DEFAULT_SHELF_CONNECTOR_BASE_SCREWS = true;
 export const DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS = false;
 export const DEFAULT_SHELF_CONNECTOR_SCREW_HOLE = 3.5;
 export const DEFAULT_SHELF_CONNECTOR_SCREW_HEAD = 7;
+export const DEFAULT_SHELF_CONNECTOR_STAND_ON_CORNER = true;
 
 export type ShelfConnectorFields = {
   shelfConnectorType?: ShelfConnectorType;
@@ -60,6 +61,8 @@ export type ShelfConnectorFields = {
   shelfConnectorBoardLeft?: number;
   shelfConnectorBoardFront?: number;
   shelfConnectorBoardBack?: number;
+  shelfConnectorBoardBottom?: number;
+  shelfConnectorBoardSide?: number;
   shelfConnectorAlign?: ShelfConnectorAlign;
   shelfConnectorClearance?: number;
   shelfConnectorArmLength?: number;
@@ -72,6 +75,7 @@ export type ShelfConnectorFields = {
   shelfConnectorSideScrews?: boolean;
   shelfConnectorScrewHole?: number;
   shelfConnectorScrewHead?: number;
+  shelfConnectorStandOnCorner?: boolean;
 };
 
 export const SHELF_CONNECTOR_KEYS: readonly (keyof ShelfConnectorFields)[] = [
@@ -82,6 +86,8 @@ export const SHELF_CONNECTOR_KEYS: readonly (keyof ShelfConnectorFields)[] = [
   "shelfConnectorBoardLeft",
   "shelfConnectorBoardFront",
   "shelfConnectorBoardBack",
+  "shelfConnectorBoardBottom",
+  "shelfConnectorBoardSide",
   "shelfConnectorAlign",
   "shelfConnectorClearance",
   "shelfConnectorArmLength",
@@ -94,10 +100,11 @@ export const SHELF_CONNECTOR_KEYS: readonly (keyof ShelfConnectorFields)[] = [
   "shelfConnectorSideScrews",
   "shelfConnectorScrewHole",
   "shelfConnectorScrewHead",
+  "shelfConnectorStandOnCorner",
 ] as const;
 
 export function isShelfConnectorType(value: unknown): value is ShelfConnectorType {
-  return value === "corner" || value === "t" || value === "cross" || value === "straight";
+  return value === "corner" || value === "t" || value === "cross" || value === "straight" || value === "corner3d";
 }
 
 export function normalizeShelfConnectorType(value: unknown): ShelfConnectorType {
@@ -127,6 +134,7 @@ export function shelfConnectorArmsForType(type: ShelfConnectorType): readonly Sh
     case "t": return ["left", "right", "front"];
     case "cross": return ["left", "right", "front", "back"];
     case "straight": return ["left", "right"];
+    case "corner3d": return ["bottom", "side", "back"];
   }
 }
 
@@ -141,7 +149,7 @@ export function validateShelfConnectorMcpParams(params: Record<string, unknown>)
   if (params.shelfConnectorBrace !== undefined && !isShelfConnectorBrace(params.shelfConnectorBrace)) {
     throw new Error(`shelfConnectorBrace must be one of ${SHELF_CONNECTOR_BRACES.join(", ")}`);
   }
-  for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews"] as const) {
+  for (const key of ["shelfConnectorPerArm", "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorStandOnCorner"] as const) {
     if (params[key] !== undefined && typeof params[key] !== "boolean") {
       throw new Error(`${key} must be a boolean`);
     }

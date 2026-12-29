@@ -737,6 +737,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.shelfConnectorBoardLeft = optionalShapeNumber(source.shelfConnectorBoardLeft, fallbackEntry?.shelfConnectorBoardLeft, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
       entry.shelfConnectorBoardFront = optionalShapeNumber(source.shelfConnectorBoardFront, fallbackEntry?.shelfConnectorBoardFront, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
       entry.shelfConnectorBoardBack = optionalShapeNumber(source.shelfConnectorBoardBack, fallbackEntry?.shelfConnectorBoardBack, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorBoardBottom = optionalShapeNumber(source.shelfConnectorBoardBottom, fallbackEntry?.shelfConnectorBoardBottom, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
+      entry.shelfConnectorBoardSide = optionalShapeNumber(source.shelfConnectorBoardSide, fallbackEntry?.shelfConnectorBoardSide, SHELF_CONNECTOR_MIN_BOARD, SHELF_CONNECTOR_MAX_BOARD);
       entry.shelfConnectorAlign = source.shelfConnectorAlign !== undefined ? normalizeShelfConnectorAlign(source.shelfConnectorAlign) : fallbackEntry?.shelfConnectorAlign;
       entry.shelfConnectorClearance = optionalShapeNumber(source.shelfConnectorClearance, fallbackEntry?.shelfConnectorClearance, SHELF_CONNECTOR_MIN_CLEARANCE, SHELF_CONNECTOR_MAX_CLEARANCE);
       entry.shelfConnectorArmLength = optionalShapeNumber(source.shelfConnectorArmLength, fallbackEntry?.shelfConnectorArmLength, SHELF_CONNECTOR_MIN_ARM_LENGTH, SHELF_CONNECTOR_MAX_ARM_LENGTH);
@@ -749,6 +751,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.shelfConnectorSideScrews = typeof source.shelfConnectorSideScrews === "boolean" ? source.shelfConnectorSideScrews : fallbackEntry?.shelfConnectorSideScrews;
       entry.shelfConnectorScrewHole = optionalShapeNumber(source.shelfConnectorScrewHole, fallbackEntry?.shelfConnectorScrewHole, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HOLE);
       entry.shelfConnectorScrewHead = optionalShapeNumber(source.shelfConnectorScrewHead, fallbackEntry?.shelfConnectorScrewHead, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HEAD);
+      entry.shelfConnectorStandOnCorner = typeof source.shelfConnectorStandOnCorner === "boolean" ? source.shelfConnectorStandOnCorner : fallbackEntry?.shelfConnectorStandOnCorner;
     }
     if (kind === "tube" || kind === "ring") {
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.1, 250);

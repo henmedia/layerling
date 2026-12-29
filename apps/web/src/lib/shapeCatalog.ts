@@ -48,6 +48,7 @@ import {
   DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
   DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
   DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS,
+  DEFAULT_SHELF_CONNECTOR_STAND_ON_CORNER,
   DEFAULT_SHELF_CONNECTOR_TYPE,
   DEFAULT_SHELF_CONNECTOR_WALL,
   shelfConnectorPlan,
@@ -1371,6 +1372,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       shelfConnectorSideScrews: DEFAULT_SHELF_CONNECTOR_SIDE_SCREWS,
       shelfConnectorScrewHole: DEFAULT_SHELF_CONNECTOR_SCREW_HOLE,
       shelfConnectorScrewHead: DEFAULT_SHELF_CONNECTOR_SCREW_HEAD,
+      shelfConnectorStandOnCorner: DEFAULT_SHELF_CONNECTOR_STAND_ON_CORNER,
     };
   }
   if (kind === "keyhole") return { keyholeShank: DEFAULT_KEYHOLE_SHANK, keyholeLip: DEFAULT_KEYHOLE_LIP };
@@ -2789,6 +2791,8 @@ export function makeShapeFromAsset(
     shelfConnectorBoardLeft: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.left : undefined,
     shelfConnectorBoardFront: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.front : undefined,
     shelfConnectorBoardBack: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.back : undefined,
+    shelfConnectorBoardBottom: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.bottom : undefined,
+    shelfConnectorBoardSide: shelfConnectorStart?.perArm ? shelfConnectorStart.armBoards.side : undefined,
     shelfConnectorAlign: shelfConnectorStart?.hasUnequalOpposite ? shelfConnectorStart.align : undefined,
     shelfConnectorClearance: shelfConnectorStart?.clearance,
     shelfConnectorArmLength: shelfConnectorStart?.armLength,
@@ -2801,6 +2805,7 @@ export function makeShapeFromAsset(
     shelfConnectorSideScrews: shelfConnectorStart?.sideScrewsEnabled,
     shelfConnectorScrewHole: shelfConnectorStart?.screwHole,
     shelfConnectorScrewHead: shelfConnectorStart?.screwHead,
+    shelfConnectorStandOnCorner: shelfConnectorStart?.type === "corner3d" ? shelfConnectorStart.standOnCorner : undefined,
     arrowStyle: asset.kind === "arrow" ? normalizeArrowStyle(customization.arrowStyle) : undefined,
     arrowShaft: asset.kind === "arrow" ? customization.arrowShaft ?? DEFAULT_ARROW_SHAFT : undefined,
     arrowHead: asset.kind === "arrow" ? customization.arrowHead ?? DEFAULT_ARROW_HEAD : undefined,

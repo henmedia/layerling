@@ -762,8 +762,9 @@ export function patchWithUniformHeightScale(
   const wantedHeight = patch.height;
   const turningKnobPreScaled = (shape.kind === "turningKnob" || shape.kind === "shelfConnector") && hasOwnParametricSetting(shape, patch) && wantedHeight !== undefined;
   if (!isParametricShapedCylinder(shape) && !turningKnobPreScaled) patch = pulleySizedPatch(shape, patch);
-  // A brick of the free scale took its height along with its width or depth: scaled below as well, it grew twice.
-  const grownWhole = (isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined)) || turningKnobPreScaled;
+  // A brick of the free scale (and a 3D shelf corner) took its height along with its width or depth: scaled below as well, it grew twice.
+  const corner3dGrew = shape.kind === "shelfConnector" && shape.shelfConnectorType === "corner3d" && (wantedWidth !== undefined || wantedDepth !== undefined);
+  const grownWhole = (isFreeBrick(shape) && (wantedWidth !== undefined || wantedDepth !== undefined)) || turningKnobPreScaled || corner3dGrew;
   // Its elevation was worked out for the old height: the middle stays where the patch put it, or a tilted brick and one
   // on a wall slid along the face they stand on.
   if (grownWhole && (wantedHeight === undefined || turningKnobPreScaled) && patch.elevation !== undefined && patch.height !== undefined) {

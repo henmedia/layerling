@@ -60,9 +60,11 @@ const SHAPE_DEFAULT_FIELDS = [
   // Shelf connector (Discussion #3181).
   "shelfConnectorType", "shelfConnectorBoardThickness", "shelfConnectorPerArm",
   "shelfConnectorBoardRight", "shelfConnectorBoardLeft", "shelfConnectorBoardFront", "shelfConnectorBoardBack",
+  "shelfConnectorBoardBottom", "shelfConnectorBoardSide",
   "shelfConnectorAlign", "shelfConnectorClearance", "shelfConnectorArmLength", "shelfConnectorGripDepth",
   "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBrace", "shelfConnectorBraceSize",
   "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorScrewHole", "shelfConnectorScrewHead",
+  "shelfConnectorStandOnCorner",
   "gemCut", "gemTable", "gemCrown", "gemGirdle", "gemFlatBack",
 ] as const;
 
