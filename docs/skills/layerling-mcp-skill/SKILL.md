@@ -132,7 +132,7 @@ Changing and placing
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `blend_objects` (a smooth union: shapes flow into each other over `radius` mm, the parts stay editable), `make_adapter` (a body of its own between two bodies: a round port onto a square duct, a gear onto a shaft, solid or with a passage; `keepSize: true` keeps the diameter of a bent tube), `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts` (building parts split into one mesh per colour), `split_objects` (plane cut with connectors, `fitPrinter`, `byColor`, or `stretch`), `split_bolt`, `cut_out` (`partId` or `partIds`, with clearance or `keepBoth` for one part), `punch` (silhouette through a body), `offset_object` (`copyAs: "solid"` makes original a hole).
+- `separate_parts` (building parts split into one mesh per colour), `split_objects` (plane cut with connectors, `fitPrinter`, `byColor`, or `stretch`), `split_bolt`, `cut_out` (`partId` or `partIds`, with clearance or `keepBoth` for one part), `punch` (silhouette through a body, or to `depth` mm), `offset_object` (`copyAs: "solid"` makes original a hole).
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.

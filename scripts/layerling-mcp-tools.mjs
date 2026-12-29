@@ -2482,7 +2482,7 @@ export const tools = [
   },
   {
     name: "layerling_punch",
-    description: "Punch the outline of one solid straight through another, like the editor's Punch tool: the punch's silhouette, seen along `direction`, is cut through the whole target, wherever the punch stands in front of it - the two need not touch. A teapot held over a plate leaves a teapot-shaped opening; move or turn the punch and call again for another. The opening is an exact sketch body set to hole and grouped with the target, so ungrouping takes it out again; the punch is returned unchanged. Coordinates are as in a slicer: X to the right, Y to the back, Z up. Without `direction` the axis along which the punch stands furthest from the target is taken (the result names it). `clearance` (millimetres, 0 to 10, default 0) grows the outline on every side, so a printed part passes through (0.2 is usual). Fails with a message when the outline misses the target along that direction. Both must be unlocked solids, neither a hole nor a bundle.",
+    description: "Punch the outline of one solid through another, straight through or to a depth, like the editor's Punch tool: the punch's silhouette, seen along `direction`, is cut into the target, wherever the punch stands in front of it - the two need not touch. A teapot held over a plate leaves a teapot-shaped opening or pocket; move or turn the punch and call again for another. The opening is an exact sketch body set to hole and grouped with the target, so ungrouping takes it out again; the punch is returned unchanged. Coordinates are as in a slicer: X to the right, Y to the back, Z up. Without `direction` the axis along which the punch stands furthest from the target is taken (the result names it). `depth` (millimetres, greater than 0; omitted cuts straight through) cuts a flat-bottomed pocket that deep from the side the punch stands on, measured from the target's outermost point under the outline before clearance; a depth reaching the far side cuts straight through (`through: true` in the result, together with `depth` and `from`). `clearance` (millimetres, 0 to 10, default 0) grows the outline sideways on every side, so a printed part fits (0.2 is usual). Fails with a message when the outline misses the target along that direction. Both must be unlocked solids, neither a hole nor a bundle.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["punchId", "targetId"],
@@ -2491,7 +2491,8 @@ export const tools = [
         punchId: { type: "string", description: "The body whose outline is punched; it stays as it is." },
         targetId: { type: "string", description: "The body that gets the opening, such as a plate, a lid or a wall." },
         direction: { type: "string", enum: ["x", "y", "z"], description: "Axis the punch goes along: x left/right, y front/back, z up/down. Picked from where the punch stands when omitted." },
-        clearance: { type: "number", minimum: 0, maximum: 10, description: "Extra room all round in millimetres, 0 to 10; 0 when omitted." },
+        depth: { type: "number", exclusiveMinimum: 0, description: "Pocket depth in millimetres, measured from the side the punch stands on (from the target's outermost point under the outline); omitted cuts straight through. A depth reaching the far side cuts straight through as well." },
+        clearance: { type: "number", minimum: 0, maximum: 10, description: "Extra room sideways all round in millimetres, 0 to 10; 0 when omitted." },
       },
     },
   },

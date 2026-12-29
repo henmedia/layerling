@@ -151,6 +151,21 @@
   },
   {
     "title": {
+      "en": "Punch to a depth",
+      "de": "Stanzen bis zu einer Tiefe",
+      "da": "Udstans til en dybde"
+    },
+    "body": {
+      "en": "Punch can now stop at a depth instead of cutting straight through: the outline of one body becomes a pocket with a flat floor in another, for a logo in a lid or a place for a part to sit in.\n\nSelect the punch and then the body, click Punch, choose To a depth and set how deep. The punch stays, to be moved and used again.",
+      "de": "Stanzen kann jetzt in einer Tiefe aufhören, statt ganz durchzugehen: Der Umriss eines Körpers wird zur Tasche mit ebenem Boden in einem anderen, für ein Logo im Deckel oder einen Platz, in dem ein Teil sitzt.\n\nWähle den Stempel und dann den Körper, klicke auf Stanzen, wähle Bis zu einer Tiefe und stell ein, wie tief. Der Stempel bleibt, zum Verschieben und Wiederverwenden.",
+      "da": "Udstans kan nu stoppe i en dybde i stedet for at gå lige igennem: Omridset af et legeme bliver til en lomme med flad bund i et andet, til et logo i et låg eller en plads, hvor en del kan sidde.\n\nVælg stemplet og derefter legemet, klik på Udstans, vælg Til en dybde og angiv hvor dyb. Stemplet bliver, så du kan flytte det og bruge det igen."
+    },
+    "guide": {
+      "section": "punch"
+    }
+  },
+  {
+    "title": {
       "en": "Draw the vase like a sketch",
       "de": "Die Vase zeichnen wie eine Skizze",
       "da": "Tegn vasen som en skitse"

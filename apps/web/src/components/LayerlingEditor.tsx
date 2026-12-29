@@ -165,7 +165,7 @@ import { alignAxesForWorkplane, type AlignAxes } from "@/lib/alignFrame";
 import { WorkplaneViewport, type LayFlatPick, type ViewportToolMemory } from "./WorkplaneViewport";
 import { layFlatRotation } from "@/lib/layFlat";
 import type { SketchMeasurement, SketchPrimitive, SketchSelection, SketchTool } from "./SketchWorkspace";
-import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleShape, punchPlan } from "@/lib/punchTool";
+import { defaultPunchDepth, MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, meshSpanAlong, MIN_PUNCH_DEPTH, punchAxisBetween, punchHoleShape, punchPlan, punchSideName } from "@/lib/punchTool";
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS, normalizeCookieCutterSettings } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
@@ -4905,7 +4905,7 @@ export function LayerlingEditor({
   const [cutOutTool, setCutOutTool] = useState<{ targetIds: string[]; hostId: string; clearance: number; keepBoth: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
   // `ruin`: the other tool in which one body shows where another one is cut (Discussion #3107), the "punch" there the shape
   // that covers the fallen part and the target the house with loose bricks. One of the two is open, so they share this.
-  const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; busy: boolean; error: string | null; ruin?: RuinSettings } | null>(null);
+  const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; depthMode: "through" | "depth"; depth: number; busy: boolean; error: string | null; ruin?: RuinSettings } | null>(null);
   const [ruinShown, setRuinShown] = useState<{ key: string; house: WorkplaneShape | null; shape: WorkplaneShape | null; fallen: number | null; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
   const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
@@ -13760,11 +13760,26 @@ export function LayerlingEditor({
     setCutOutTool((current) => current && !current.busy && (otherToolOpen || !(selectedIds.length === current.targetIds.length && current.targetIds.every((id) => selectedIds.includes(id))) || toolTargetsGone(current.targetIds, shapes, true)) ? null : current);
   }, [alignFramePickMode, alignMode, arrayTool, cableTool, adapterTool, cookieCutterTool, cutOutTool?.busy, deleteFaceTool, edgeModifier, faceTool, flexiTool, holePatternTool, layFlatPickMode, lidTool, mateTool, mirrorMode, moldTool, paintTool, pivotPickMode, punchTool, scalePercentTool, selectedIds, shapes, shellTool, simplifyToolId, splitSession, stencilBridgeTool, supportRibTool, threadInsertTool]);
 
+  const punchTargetSizeAlong = useCallback((shape: WorkplaneShape | undefined, axis: SectionPlaneAxis) => {
+    if (!shape) return MIN_PUNCH_DEPTH;
+    const span = measuredForView(() => meshSpanAlong(meshForShape(shape), axis));
+    const size = span.max - span.min;
+    return Number.isFinite(size) && size > MIN_PUNCH_DEPTH ? size : MIN_PUNCH_DEPTH;
+  }, []);
+
+  const punchTargetShape = punchTool && !punchTool.ruin ? shapes.find((shape) => shape.id === punchTool.targetId) : undefined;
+  const punchTargetMaxDepth = useMemo(
+    () => (punchTargetShape && punchTool && !punchTool.ruin ? punchTargetSizeAlong(punchTargetShape, punchTool.axis) : MIN_PUNCH_DEPTH),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measure only when target, axis or kernel changes
+    [punchTargetShape, punchTool?.axis, punchTool?.ruin, punchTargetSizeAlong, splitKernel],
+  );
+
   /**
-   * Punch (#703): the outline of `punch` seen along `axis`, grown by `clearance`, cut straight through `target` as a
-   * sketch body set to hole and grouped with it. The punch stays where it is, to be moved, turned and used again.
+   * Punch (#703): the outline of `punch` seen along `axis`, grown by `clearance`, cut through `target` straight through
+   * or to `depth` mm as a sketch body set to hole and grouped with it. The punch stays where it is, to be moved, turned
+   * and used again.
    */
-  const punchShape = useCallback(async (punch: WorkplaneShape, target: WorkplaneShape, axis: SectionPlaneAxis, clearance: number) => {
+  const punchShape = useCallback(async (punch: WorkplaneShape, target: WorkplaneShape, axis: SectionPlaneAxis, clearance: number, depth?: number) => {
     for (const shape of [punch, target]) {
       if (bodyLocked(shape)) throw new Error("Unlock both objects before punching one through the other");
       if (shape.hole || isNonSolidShape(shape)) throw new Error("Punching needs two solids");
@@ -13776,7 +13791,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     const changed = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
-    const plan = punchPlan(await getManifoldRuntime(), madeToKeep(() => meshForShape(punch)), madeToKeep(() => meshForShape(target)), axis, clearance);
+    const plan = punchPlan(await getManifoldRuntime(), madeToKeep(() => meshForShape(punch)), madeToKeep(() => meshForShape(target)), axis, clearance, depth);
     if (!plan.ok) {
       throw new Error(plan.problem === "miss"
         ? t("status.punchMiss", names)
@@ -13789,6 +13804,8 @@ export function LayerlingEditor({
     if (!result.group && !result.consumed) throw new Error(result.failureNotice);
     return {
       group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([target], result.group.name), groupOperation: "group" }) : null,
+      side: plan.side,
+      through: plan.through,
       openGapEdges: result.openGapEdges,
       mergeWarning: result.mergeWarning,
       closedHoles: result.closedHoles,
@@ -13863,12 +13880,19 @@ export function LayerlingEditor({
     setShellTool((current) => (current && !current.busy ? null : current));
     setDeleteFaceTool((current) => (current && !current.busy ? null : current));
     if (ruin) {
-      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, busy: false, error: null, ruin: ruinSettingsRef.current });
+      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, depthMode: "through", depth: 2, busy: false, error: null, ruin: ruinSettingsRef.current });
       // Only the shape stays selected, so dragging moves it and not the house along with it.
       setSelectedIds([punch.id]);
       return;
     }
-    setPunchTool({ punchId: punch.id, targetId: target.id, axis: measuredForView(() => punchAxisBetween(meshForShape(punch), meshForShape(target))), clearance: 0, busy: false, error: null });
+    const { axis, maxDepth } = measuredForView(() => {
+      const punchMesh = meshForShape(punch);
+      const targetMesh = meshForShape(target);
+      const nextAxis = punchAxisBetween(punchMesh, targetMesh);
+      const span = meshSpanAlong(targetMesh, nextAxis);
+      return { axis: nextAxis, maxDepth: Math.max(MIN_PUNCH_DEPTH, span.max - span.min) };
+    });
+    setPunchTool({ punchId: punch.id, targetId: target.id, axis, clearance: 0, depthMode: "through", depth: defaultPunchDepth(maxDepth), busy: false, error: null });
   }, [adapterTool?.busy, cableTool?.busy, closeSplit, cookieCutterTool?.busy, cutOutTool?.busy, deleteFaceTool?.busy, edgeModifier, faceTool?.busy, flexiTool?.busy, holePatternTool?.busy, invalidateCadModifierSession, lidTool?.busy, moldTool?.busy, punchTool, refuseLockedSelection, selectedIds, selectedShapes, shellTool?.busy, stencilBridgeTool?.busy, supportRibTool?.busy, threadInsertTool?.busy, refuseBodyLockedSelection, stopCruise]);
 
   const applyPunchTool = useCallback(() => {
@@ -13879,11 +13903,12 @@ export function LayerlingEditor({
       setPunchTool(null);
       return;
     }
-    const { axis, clearance } = punchTool;
+    const { axis, clearance, depthMode, depth } = punchTool;
+    const appliedDepth = depthMode === "depth" ? Math.min(punchTargetMaxDepth, Math.max(MIN_PUNCH_DEPTH, depth)) : undefined;
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void punchShape(punch, target, axis, clearance)
+    void punchShape(punch, target, axis, clearance, appliedDepth)
       .then(({ group, ...news }) => {
         if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
@@ -13897,7 +13922,7 @@ export function LayerlingEditor({
         const message = error instanceof Error ? localizedError(error.message) : String(error);
         setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
-  }, [commitShapes, droppedUnderHistory, punchShape, punchTool]);
+  }, [commitShapes, droppedUnderHistory, punchShape, punchTargetMaxDepth, punchTool]);
 
   // The ruin as it would be, worked out a moment after the settings or one of the two bodies change.
   const ruinShape = punchTool?.ruin ? shapes.find((shape) => shape.id === punchTool.punchId) : undefined;
@@ -29764,18 +29789,24 @@ export function LayerlingEditor({
         if (punch.hidden || target.hidden) throw new Error("Show both objects before punching one through the other");
         mcpCheckEnum(params.direction, ["x", "y", "z"], "direction", { caseInsensitive: true });
         mcpCheckFiniteNumbers(params, ["clearance"]);
+        mcpCheckPositiveNumbers(params, ["depth"]);
         if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > MAX_PUNCH_CLEARANCE)) throw new Error(`clearance must be from 0 to ${MAX_PUNCH_CLEARANCE} mm`);
         // As in the other tools' parameters, z is up: the scene's y.
         const given = typeof params.direction === "string" ? params.direction.toLowerCase() : "";
         const axis: SectionPlaneAxis = given === "x" ? "x" : given === "y" ? "z" : given === "z" ? "y" : madeToKeep(() => punchAxisBetween(meshForShape(punch), meshForShape(target)));
         const clearance = Math.min(MAX_PUNCH_CLEARANCE, Math.max(0, mcpNumber(params.clearance, 0)));
-        const { group, ...news } = await punchShape(punch, target, axis, clearance);
+        const depth = typeof params.depth === "number" ? params.depth : undefined;
+        const { group, side, through, ...news } = await punchShape(punch, target, axis, clearance, depth);
         const { closedHoles } = news;
         const warning = cutResultWarning({ group, ...news });
         const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
         commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, cutResultNotice(t("status.punchMcp", { punch: displayShapeName(punch), target: displayShapeName(target) }), { group, ...news }));
         const direction = axis === "x" ? "x" : axis === "z" ? "y" : "z";
-        return group ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, punch: committedSummary(punch), direction, clearance };
+        const from = punchSideName(axis, side);
+        const depthInfo = depth !== undefined ? { depth, from, ...(through ? { through: true } : {}) } : {};
+        return group
+          ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...depthInfo, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) }
+          : { consumed: true, punch: committedSummary(punch), direction, clearance, ...depthInfo };
       }
 
       if (command.action === "break_bricks") {
@@ -36188,13 +36219,28 @@ export function LayerlingEditor({
           punchColor={shapeColorById(punchTool.punchId)}
           targetColor={shapeColorById(punchTool.targetId)}
           axis={punchTool.axis}
+          depthMode={punchTool.depthMode}
+          depth={punchTool.depth}
+          maxDepth={punchTargetMaxDepth}
           clearance={punchTool.clearance}
           workspace={workspaceSettings}
           busy={punchTool.busy}
           error={punchTool.error}
-          onAxisChange={(axis) => setPunchTool((current) => current ? { ...current, axis, error: null } : current)}
+          onAxisChange={(axis) => setPunchTool((current) => {
+            if (!current) return current;
+            const target = shapesRef.current.find((shape) => shape.id === current.targetId);
+            const nextMax = punchTargetSizeAlong(target, axis);
+            return { ...current, axis, depth: Math.min(nextMax, Math.max(MIN_PUNCH_DEPTH, current.depth)), error: null };
+          })}
+          onDepthModeChange={(depthMode) => setPunchTool((current) => current ? { ...current, depthMode, depth: Math.min(punchTargetMaxDepth, Math.max(MIN_PUNCH_DEPTH, current.depth)), error: null } : current)}
+          onDepthChange={(value) => setPunchTool((current) => current ? { ...current, depth: Math.min(punchTargetMaxDepth, Math.max(MIN_PUNCH_DEPTH, value)), error: null } : current)}
           onClearanceChange={(value) => setPunchTool((current) => current ? { ...current, clearance: value, error: null } : current)}
-          onSwap={() => setPunchTool((current) => current ? { ...current, punchId: current.targetId, targetId: current.punchId, error: null } : current)}
+          onSwap={() => setPunchTool((current) => {
+            if (!current) return current;
+            const nextTarget = shapesRef.current.find((shape) => shape.id === current.punchId);
+            const nextMax = punchTargetSizeAlong(nextTarget, current.axis);
+            return { ...current, punchId: current.targetId, targetId: current.punchId, depth: Math.min(nextMax, Math.max(MIN_PUNCH_DEPTH, current.depth)), error: null };
+          })}
           onApply={applyPunchTool}
           onCancel={() => { punchRunRef.current += 1; setPunchTool(null); }}
         />

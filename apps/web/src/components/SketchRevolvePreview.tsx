@@ -45,19 +45,17 @@ export function SketchRevolvePreview({ positions, mouseScheme }: { positions: nu
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
 
+    // No cast shadows here: the 3D view lays them on the workplane only, never on a body, and this preview has no workplane.
+    // It had them, whatever the settings said, cut off at the edges of the light's 10 mm wide shadow camera (Issue #3180).
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 5000);
     const material = new THREE.MeshStandardMaterial({ color: "#8ccf79", roughness: 0.68, metalness: 0.02, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
     scene.add(mesh);
     scene.add(new THREE.HemisphereLight("#ffffff", "#b7cadd", 2.2));
     const key = new THREE.DirectionalLight("#ffffff", 3.2);
     key.position.set(-3, 5, 4);
-    key.castShadow = true;
     scene.add(key);
     const fill = new THREE.DirectionalLight("#b9ddff", 1.2);
     fill.position.set(4, 2, -3);

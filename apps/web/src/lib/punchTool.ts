@@ -11,24 +11,69 @@ import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /*
- * Punch (Algotz, #703): the outline of one body, seen along an axis, cut straight through another, as a cookie
- * cutter goes through dough. The punch may stand anywhere in front of the target; only its outline and where it
- * sits across the axis count. The opening is a sketch body set to hole and grouped with the target, so it stays an
- * exact body, can be edited as a sketch and taken out again by ungrouping. The punch itself stays, to be moved,
- * turned and used again.
+ * Punch (#703): the outline of one body, seen along an axis, cut through another — straight through or to a depth — as
+ * a cookie cutter goes through dough. The punch may stand anywhere in front of the target; only its outline and where
+ * it sits across the axis count. The opening is a sketch body set to hole and grouped with the target, so it stays an
+ * exact body, can be edited as a sketch and taken out again by ungrouping. The punch itself stays, to be moved, turned
+ * and used again.
  */
 
 /** The axes a punch goes along, in the scene's terms (y is up). */
 export const PUNCH_AXES: readonly SectionPlaneAxis[] = ["x", "z", "y"];
 
-/** How far the opening reaches past the target on both sides, so no skin is left on either face. */
-const PUNCH_MARGIN = 1;
+/** How far the opening reaches past the target on the open side(s), so no skin is left on a face. */
+export const PUNCH_MARGIN = 1;
 
 /** The largest clearance the tool takes, in mm. */
 export const MAX_PUNCH_CLEARANCE = 10;
 
+/** The smallest pocket depth the panel offers, in mm. */
+export const MIN_PUNCH_DEPTH = 0.05;
+
+/** The largest default depth the panel starts with, in mm (half the target's span along the axis, up to this). */
+export const DEFAULT_PUNCH_DEPTH_MAX = 2;
+
+/** Within this distance (mm) of the far side, a pocket becomes a straight-through cut so no skin or coplanar face remains. */
+const DEPTH_THROUGH_TOLERANCE = 1e-3;
+
+/** Clipped triangle area (mm²) below which a touch at the outline's edge is ignored as a sliver. */
+const SURFACE_SLIVER_AREA = 1e-7;
+
+/** Inward margin (mm) used when measuring the surface under the outline so flush rounding noise beside a taller step is ignored. */
+const SURFACE_INSET = 1e-3;
+
+/** Maximum number of triangles clipped in one WASM batch while skipping misses. */
+const MAX_CLIP_BATCH = 256;
+
+/** Minimum |cos(angle)| between a triangle's normal and the punch axis; smaller counts as edge-on. */
+const EDGE_ON_COSINE = 1e-4;
+
 /** How much the outline may be straightened, in mm: first hardly at all, more only when it has too many pieces for a sketch. */
 const SIMPLIFY_STEPS = [0.002, 0.01, 0.03, 0.08];
+
+export type PunchSide = "min" | "max";
+export type PunchFaceSide = "left" | "right" | "front" | "back" | "top" | "bottom";
+
+/** Default depth for the panel: half of the target's size along the axis, at most 2 mm, at least MIN_PUNCH_DEPTH. */
+export function defaultPunchDepth(spanSize: number): number {
+  const maxDepth = Math.max(MIN_PUNCH_DEPTH, Number.isFinite(spanSize) ? spanSize : MIN_PUNCH_DEPTH);
+  const half = Number((maxDepth / 2).toFixed(2));
+  return Math.min(maxDepth, Math.max(MIN_PUNCH_DEPTH, Math.min(DEFAULT_PUNCH_DEPTH_MAX, half)));
+}
+
+/** Which side of the target the punch enters from along `axis`: max when punch middle >= target middle, else min. */
+export function punchEntrySide(punch: MeshData, target: MeshData, axis: SectionPlaneAxis): PunchSide {
+  const punchSpan = meshSpanAlong(punch, axis);
+  const targetSpan = meshSpanAlong(target, axis);
+  return (punchSpan.min + punchSpan.max) / 2 >= (targetSpan.min + targetSpan.max) / 2 ? "max" : "min";
+}
+
+/** The entry side in slicer/user terms (scene y is up; scene z runs towards the front, opposite to slicer Y). */
+export function punchSideName(axis: SectionPlaneAxis, side: PunchSide): PunchFaceSide {
+  if (axis === "x") return side === "max" ? "right" : "left";
+  if (axis === "y") return side === "max" ? "top" : "bottom";
+  return side === "max" ? "front" : "back";
+}
 
 const coordinate = (point: Vec3, axis: SectionPlaneAxis) => (axis === "x" ? point[0] : axis === "y" ? point[1] : point[2]);
 
@@ -172,30 +217,251 @@ function sectionLoops(section: CrossSection): SectionLoop[] {
   return section.toPolygons().map((ring) => ({ closed: true, points: ring.map(([u, v]) => ({ u, v })) }));
 }
 
+/**
+ * Mapping from a 3D point into the section view's (u, v) and depth coordinate w along `axis`, matching
+ * `projectSectionPoint` (`u = p[uIdx] * uSign`, `v = p[vIdx] * vSign`, `w = p[wIdx]`).
+ */
+const AXIS_PROJECTION: Record<SectionPlaneAxis, readonly [0 | 1 | 2, 1 | -1, 0 | 1 | 2, 1 | -1, 0 | 1 | 2]> = {
+  x: [2, -1, 1, -1, 0],
+  y: [0, 1, 2, 1, 1],
+  z: [0, 1, 1, -1, 2],
+};
+
+/**
+ * The outermost coordinate of `target` along `axis` (maximum when `fromMax`, minimum otherwise) that lies under
+ * `outline`. Works on open meshes too: triangles outside the outline's bounding box, seen edge-on, or
+ * touching only in a sliver are skipped; the remaining triangles are checked outermost first (batching consecutive
+ * misses) and stop as soon as none can beat the best corner already found on a clipped piece.
+ */
+function surfaceCoordinateUnderOutline(
+  runtime: ManifoldToplevel,
+  target: MeshData,
+  axis: SectionPlaneAxis,
+  fromMax: boolean,
+  outline: CrossSection,
+): number | null {
+  const { min: [oMinU, oMinV], max: [oMaxU, oMaxV] } = outline.bounds();
+  if (!(oMaxU > oMinU && oMaxV > oMinV)) return null;
+  const { vertices, faces } = target;
+  const sign = fromMax ? 1 : -1;
+  const faceOuter = new Float64Array(faces.length);
+  const candidates: number[] = [];
+  const triBuf = new Float64Array(9);
+  const [uIdx, uSign, vIdx, vSign, wIdx] = AXIS_PROJECTION[axis];
+  const projectFace = (faceIndex: number) => {
+    const face = faces[faceIndex];
+    const p0 = vertices[face[0]];
+    const p1 = vertices[face[1]];
+    const p2 = vertices[face[2]];
+    triBuf[0] = p0[uIdx] * uSign; triBuf[1] = p0[vIdx] * vSign; triBuf[2] = p0[wIdx];
+    triBuf[3] = p1[uIdx] * uSign; triBuf[4] = p1[vIdx] * vSign; triBuf[5] = p1[wIdx];
+    triBuf[6] = p2[uIdx] * uSign; triBuf[7] = p2[vIdx] * vSign; triBuf[8] = p2[wIdx];
+  };
+
+  for (let i = 0; i < faces.length; i += 1) {
+    projectFace(i);
+    const u0 = triBuf[0], v0 = triBuf[1], w0 = triBuf[2];
+    const u1 = triBuf[3], v1 = triBuf[4], w1 = triBuf[5];
+    const u2 = triBuf[6], v2 = triBuf[7], w2 = triBuf[8];
+
+    const minU = u0 < u1 ? (u0 < u2 ? u0 : u2) : (u1 < u2 ? u1 : u2);
+    const maxU = u0 > u1 ? (u0 > u2 ? u0 : u2) : (u1 > u2 ? u1 : u2);
+    if (maxU <= oMinU || minU >= oMaxU) continue;
+    const minV = v0 < v1 ? (v0 < v2 ? v0 : v2) : (v1 < v2 ? v1 : v2);
+    const maxV = v0 > v1 ? (v0 > v2 ? v0 : v2) : (v1 > v2 ? v1 : v2);
+    if (maxV <= oMinV || minV >= oMaxV) continue;
+
+    const du1 = u1 - u0, dv1 = v1 - v0;
+    const du2 = u2 - u0, dv2 = v2 - v0;
+    const twice = du1 * dv2 - dv1 * du2;
+    const absTwice = Math.abs(twice);
+    if (absTwice < 1e-10) continue;
+    const dw1 = w1 - w0, dw2 = w2 - w0;
+    const nx = dv1 * dw2 - dw1 * dv2;
+    const ny = dw1 * du2 - du1 * dw2;
+    const area3DTwice = Math.hypot(nx, ny, twice);
+    if (absTwice < area3DTwice * EDGE_ON_COSINE) continue;
+
+    const s0 = sign * w0, s1 = sign * w1, s2 = sign * w2;
+    faceOuter[i] = s0 > s1 ? (s0 > s2 ? s0 : s2) : (s1 > s2 ? s1 : s2);
+    candidates.push(i);
+  }
+
+  candidates.sort((a, b) => faceOuter[b] - faceOuter[a]);
+
+  let bestSigned = -Infinity;
+  const clipSingle = (i: number): boolean => {
+    projectFace(i);
+    const u0 = triBuf[0], v0 = triBuf[1], w0 = triBuf[2];
+    const u1 = triBuf[3], v1 = triBuf[4], w1 = triBuf[5];
+    const u2 = triBuf[6], v2 = triBuf[7], w2 = triBuf[8];
+    const du1 = u1 - u0, dv1 = v1 - v0;
+    const du2 = u2 - u0, dv2 = v2 - v0;
+    const twice = du1 * dv2 - dv1 * du2;
+    const tri: [number, number][] = twice > 0
+      ? [[u0, v0], [u1, v1], [u2, v2]]
+      : [[u0, v0], [u2, v2], [u1, v1]];
+
+    const triSection = new runtime.CrossSection([tri], "Positive");
+    let clipped: CrossSection | null = null;
+    try {
+      clipped = triSection.intersect(outline);
+      if (clipped.area() < SURFACE_SLIVER_AREA) return false;
+      const minW = Math.min(w0, w1, w2);
+      const maxW = Math.max(w0, w1, w2);
+      const dw1 = w1 - w0;
+      const dw2 = w2 - w0;
+      for (const ring of clipped.toPolygons()) {
+        for (const [u, v] of ring) {
+          const du = u - u0;
+          const dv = v - v0;
+          const s = (du * dv2 - dv * du2) / twice;
+          const t = (du1 * dv - dv1 * du) / twice;
+          const w = Math.max(minW, Math.min(maxW, w0 + s * dw1 + t * dw2));
+          const signed = sign * w;
+          if (signed > bestSigned) bestSigned = signed;
+        }
+      }
+      return true;
+    } finally {
+      clipped?.delete();
+      triSection.delete();
+    }
+  };
+
+  let batchSize = 1;
+  let c = 0;
+  while (c < candidates.length) {
+    if (faceOuter[candidates[c]] <= bestSigned) break;
+    if (batchSize === 1 || candidates.length - c < 4) {
+      const hit = clipSingle(candidates[c]);
+      c += 1;
+      batchSize = hit ? 1 : Math.min(MAX_CLIP_BATCH, batchSize * 4);
+      continue;
+    }
+    const end = Math.min(candidates.length, c + batchSize);
+    const batchTris: [number, number][][] = [];
+    let actualEnd = c;
+    for (; actualEnd < end; actualEnd += 1) {
+      const idx = candidates[actualEnd];
+      if (faceOuter[idx] <= bestSigned) break;
+      projectFace(idx);
+      const u0 = triBuf[0], v0 = triBuf[1];
+      const u1 = triBuf[3], v1 = triBuf[4];
+      const u2 = triBuf[6], v2 = triBuf[7];
+      const twice = (u1 - u0) * (v2 - v0) - (v1 - v0) * (u2 - u0);
+      batchTris.push(twice > 0 ? [[u0, v0], [u1, v1], [u2, v2]] : [[u0, v0], [u2, v2], [u1, v1]]);
+    }
+    if (batchTris.length === 0) break;
+    const batchSection = new runtime.CrossSection(batchTris, "Positive");
+    let batchHit: CrossSection | null = null;
+    let mayHit = false;
+    try {
+      batchHit = batchSection.intersect(outline);
+      mayHit = batchHit.area() >= SURFACE_SLIVER_AREA * 0.5;
+    } finally {
+      batchHit?.delete();
+      batchSection.delete();
+    }
+    if (!mayHit) {
+      c = actualEnd;
+      batchSize = Math.min(MAX_CLIP_BATCH, batchSize * 4);
+      continue;
+    }
+    let anyHit = false;
+    for (let k = c; k < actualEnd; k += 1) {
+      const idx = candidates[k];
+      if (faceOuter[idx] <= bestSigned) break;
+      if (clipSingle(idx)) anyHit = true;
+    }
+    c = actualEnd;
+    batchSize = anyHit ? 1 : Math.min(MAX_CLIP_BATCH, batchSize * 4);
+  }
+
+  return Number.isFinite(bestSigned) ? sign * bestSigned : null;
+}
+
 export type PunchPlan =
-  | { ok: true; profile: SketchProfile; workplane: ReturnType<typeof placementWorkplaneFromSurface>; height: number; outlines: number }
+  | {
+      ok: true;
+      profile: SketchProfile;
+      workplane: ReturnType<typeof placementWorkplaneFromSurface>;
+      height: number;
+      outlines: number;
+      side: PunchSide;
+      through: boolean;
+    }
   | { ok: false; problem: "miss" | "empty" | "tooMany" };
 
 /**
- * The sketch of the opening: the punch's outline along `axis`, grown by `clearance`, on a plane just before the
- * target, facing along the axis, and how far it reaches to come out just behind the target.
+ * The sketch of the opening: the punch's outline along `axis`, grown by `clearance`, reaching straight through the
+ * target when `depth` is omitted, or to a flat floor `depth` mm below the target's outermost surface under the
+ * outline (seen from the side the punch stands on). A depth reaching the far side within 1e-3 mm goes straight through.
  */
-export function punchPlan(runtime: ManifoldToplevel, punch: MeshData, target: MeshData, axis: SectionPlaneAxis, clearance: number): PunchPlan {
+export function punchPlan(
+  runtime: ManifoldToplevel,
+  punch: MeshData,
+  target: MeshData,
+  axis: SectionPlaneAxis,
+  clearance: number,
+  depth?: number | null,
+): PunchPlan {
+  if (depth !== undefined && depth !== null && (!Number.isFinite(depth) || depth <= 0)) {
+    return { ok: false, problem: "empty" };
+  }
   const made: CrossSection[] = [];
   const keep = (section: CrossSection) => {
     made.push(section);
     return section;
   };
   try {
-    let outline = keep(meshSilhouette(runtime, punch, axis));
-    if (outline.isEmpty()) return { ok: false, problem: "empty" };
+    const rawOutline = keep(meshSilhouette(runtime, punch, axis));
+    if (rawOutline.isEmpty()) return { ok: false, problem: "empty" };
     const grow = Math.max(0, Math.min(MAX_PUNCH_CLEARANCE, clearance));
-    if (grow > 1e-4) outline = keep(outline.offset(grow, "Round", 2, 64));
-    const hit = keep(outline.intersect(keep(meshSilhouette(runtime, target, axis))));
+    const outline = grow > 1e-4 ? keep(rawOutline.offset(grow, "Round", 2, 64)) : rawOutline;
+    const targetOutline = keep(meshSilhouette(runtime, target, axis));
+    const hit = keep(outline.intersect(targetOutline));
     if (hit.area() < 1e-4) return { ok: false, problem: "miss" };
     const span = meshSpanAlong(target, axis);
-    const start = span.min - PUNCH_MARGIN;
-    const height = span.max - span.min + PUNCH_MARGIN * 2;
+    const side = punchEntrySide(punch, target, axis);
+    const fromMax = side === "max";
+    let start = span.min - PUNCH_MARGIN;
+    let height = span.max - span.min + PUNCH_MARGIN * 2;
+    let through = true;
+    if (depth !== undefined && depth !== null) {
+      const measureSurface = (fromMaxSide: boolean, baseOutline: CrossSection): number | null => {
+        const shrunk = keep(baseOutline.offset(-SURFACE_INSET, "Miter", 2));
+        if (!shrunk.isEmpty()) {
+          const hitSurface = surfaceCoordinateUnderOutline(runtime, target, axis, fromMaxSide, shrunk);
+          if (hitSurface !== null) return hitSurface;
+        }
+        return surfaceCoordinateUnderOutline(runtime, target, axis, fromMaxSide, baseOutline);
+      };
+      let measureOutline = rawOutline;
+      if (grow > 1e-4) {
+        const rawHit = keep(rawOutline.intersect(targetOutline));
+        if (rawHit.area() < 1e-4) measureOutline = outline;
+      }
+      let entry = measureSurface(fromMax, measureOutline);
+      if (entry === null && measureOutline !== outline) {
+        entry = measureSurface(fromMax, outline);
+      }
+      if (entry === null) entry = fromMax ? span.max : span.min;
+      const far = measureSurface(!fromMax, outline) ?? (fromMax ? span.min : span.max);
+      const wayToFar = fromMax ? entry - far : far - entry;
+      if (depth < wayToFar - DEPTH_THROUGH_TOLERANCE) {
+        if (fromMax) {
+          const floor = entry - depth;
+          start = floor;
+          height = span.max + PUNCH_MARGIN - floor;
+        } else {
+          const floor = entry + depth;
+          start = span.min - PUNCH_MARGIN;
+          height = floor - start;
+        }
+        through = false;
+      }
+    }
     const normal = { x: axis === "x" ? 1 : 0, y: axis === "y" ? 1 : 0, z: axis === "z" ? 1 : 0 };
     const origin = { x: axis === "x" ? start : 0, y: axis === "y" ? start : 0, z: axis === "z" ? start : 0 };
     const workplane = placementWorkplaneFromSurface(origin, normal, axis === "x" ? { x: 0, y: 0, z: -1 } : { x: 1, y: 0, z: 0 }, false, true);
@@ -204,7 +470,7 @@ export function punchPlan(runtime: ManifoldToplevel, punch: MeshData, target: Me
       const sketch = sectionSketchProfile(sectionLoops(simple), axis, start, null, workplane);
       if (sketch.tooMany) continue;
       if (!sketch.profile) return { ok: false, problem: "empty" };
-      return { ok: true, profile: sketch.profile, workplane, height, outlines: sketch.outlines };
+      return { ok: true, profile: sketch.profile, workplane, height, outlines: sketch.outlines, side, through };
     }
     return { ok: false, problem: "tooMany" };
   } finally {
