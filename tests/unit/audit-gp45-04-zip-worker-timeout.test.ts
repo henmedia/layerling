@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AsyncZipDeflate, Zip } from "fflate";
-import { boundedProjectZip, forgetDeflatedProjectEntries, PROJECT_ZIP_WORKER_TIMEOUT_MS } from "@/lib/boundedProjectZip";
+import { boundedProjectZip, forgetDeflatedProjectEntries, PROJECT_ZIP_WORKER_GRACE_MS, PROJECT_ZIP_WORKER_TIMEOUT_MS } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -89,7 +89,7 @@ describe("Audit gp45-04: hung fflate compression/decompression workers do not we
     const payload = new Uint8Array(200_000);
     const pending = expect(boundedProjectZip({ "meshes/big.bin": payload }, 1)).rejects.toThrow("Compressing the design timed out");
 
-    await vi.advanceTimersByTimeAsync(PROJECT_ZIP_WORKER_TIMEOUT_MS + 2_000);
+    await vi.advanceTimersByTimeAsync(PROJECT_ZIP_WORKER_TIMEOUT_MS + PROJECT_ZIP_WORKER_GRACE_MS + 2_000);
     await pending;
     expect(workerTerminated).toBe(true);
     expect(terminateZip).toHaveBeenCalled();

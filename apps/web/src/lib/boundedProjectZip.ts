@@ -71,6 +71,11 @@ export const PROJECT_ZIP_SLICE_MS = 8;
  * by policy otherwise leaves `boundedProjectZip` unsettled forever and wedges the autosave queue.
  */
 export const PROJECT_ZIP_WORKER_TIMEOUT_MS = 60_000;
+/**
+ * How long a worker has after that: a computer that slept through the limit runs this timer first thing on waking,
+ * before the worker, which slept as well, got to answer.
+ */
+export const PROJECT_ZIP_WORKER_GRACE_MS = 15_000;
 const zipWorkerTimeoutMs = (bytes: number) => PROJECT_ZIP_WORKER_TIMEOUT_MS + Math.ceil(bytes / (1024 * 1024)) * 1000;
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
@@ -227,7 +232,9 @@ export function boundedProjectZip(
             if (!asyncStream) return;
             clearWorkerTimer(asyncStream);
             workerTimers.set(asyncStream, setTimeout(() => {
-              fail(new Error("Compressing the design timed out"));
+              workerTimers.set(asyncStream, setTimeout(() => {
+                fail(new Error("Compressing the design timed out"));
+              }, PROJECT_ZIP_WORKER_GRACE_MS));
             }, zipWorkerTimeoutMs(size)));
           };
           if (asyncStream) workers.add(asyncStream);
