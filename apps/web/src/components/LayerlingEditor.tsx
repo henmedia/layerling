@@ -13582,7 +13582,9 @@ export function LayerlingEditor({
       const tooDense = error instanceof MeshTooDenseError;
       // The short time is over: said as the refusal it would have come to.
       if (frameStops && error instanceof Error && error.message.includes("Timed out waiting for the CAD worker")) error.message = "This body cannot be grown or shrunk by this distance. Choose a smaller distance.";
-      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker") || (cableTag !== null && ["memory fault and reset", "returned an empty body"].some((message) => error.message.includes(message))));
+      const cannot = error instanceof Error && (error.message.includes("This body cannot be grown or shrunk by this distance") || error.message.includes("Timed out waiting for the CAD worker")
+        // A body of many small triangles brings the kernel down now and then; it starts anew, and the ways below need none.
+        || error.message.includes("memory fault and reset") || (cableTag !== null && error.message.includes("returned an empty body")));
       if (!cannot && !tooDense) throw error;
       // A group with a cable tag in it that the kernel refuses has come out of the mesh way so far and still does; only where
       // that gives nothing, or the kernel gave no answer, its outlines are taken.

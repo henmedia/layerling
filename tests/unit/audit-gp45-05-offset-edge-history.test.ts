@@ -33,6 +33,19 @@ describe("Audit gp45-05: mesh and outline offset fallbacks record edgeTreatmentH
     expect(block).toContain('kind: "offset"');
   });
 
+  it("a kernel that a body of many triangles brought down is followed by the mesh way, as a refusal is", () => {
+    const start = editor.indexOf("const cannot = error instanceof Error && (", editor.indexOf("const offsetShape = useCallback("));
+    expect(start).toBeGreaterThan(0);
+    const statement = editor.slice(start, editor.indexOf(";\n", start) + 1);
+    const cannot = (message: string, cableTag: object | null = null) =>
+      new Function("error", "cableTag", `${statement} return cannot;`)(new Error(message), cableTag) as boolean;
+    expect(cannot("The CAD kernel hit a memory fault and reset. Start the edge tool again; no page refresh is needed.")).toBe(true);
+    expect(cannot("Timed out waiting for the CAD worker; the worker was restarted")).toBe(true);
+    expect(cannot("The offset returned an empty body")).toBe(false);
+    expect(cannot("The offset returned an empty body", {})).toBe(true);
+    expect(cannot("Select one unlocked object to hollow")).toBe(false);
+  });
+
   it("removing a recorded offset entry restores the hollowed body and its earlier hollow entry", () => {
     const plain = canonicalizeShape({
       id: "box-1",

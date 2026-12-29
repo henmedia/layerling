@@ -2457,10 +2457,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
         try {
           // Grown with sharp edges a body without rims stays sharp: that is left to the kernel.
           const own = shapedPart && baseSolids.length === 1 && (request.offsetShrink || request.shellEdges !== "sharp") && !sidewaysAppliesTo(activeCad, solid, request) ? shapedPart : null;
-          const offsetOptions = meshRebuiltSolids > 0 ? { meshRebuilt: true } : undefined;
-          component = (own && movedShapedCylinderPart(activeCad, own, request.offsetShrink ? -request.amount : request.amount)) ?? (request.offsetSideways
-            ? offsetSolidSideways(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges)
-            : offsetSolid(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges, offsetOptions));
+          component = (own && movedShapedCylinderPart(activeCad, own, request.offsetShrink ? -request.amount : request.amount)) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges);
         } catch (error) {
           if (isFatalKernelFault(error)) throw error;
           const joined = offsetGroupByParts(activeCad, request);
