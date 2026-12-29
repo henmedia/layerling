@@ -44,6 +44,8 @@ export type PrintCheckToolState = {
   error: string | null;
   /** The objects as they were checked, by id; null before the first result. */
   checked: ReadonlyMap<string, unknown> | null;
+  /** The overhang limit of the settings the result was counted at; another limit since then makes it stale. */
+  checkedOverhangAngle?: number;
   /** The selection the panel was opened for, or null for every visible object; Check again checks the same. */
   scopeIds: readonly string[] | null;
   active: PrintCheckLine | null;
