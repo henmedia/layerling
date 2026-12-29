@@ -124,8 +124,9 @@ describe("picking, keys and plates (20, 21)", () => {
   });
 
   it("the plate bar and plate moves wait for split, edge tool and open groups", () => {
-    expect(editor).toContain("disabled={Boolean(historyViewState || splitSession || edgeModifier)}");
-    expect(editor).toContain("onRemove={(index) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); }}");
+    expect(editor).toContain("const plateBarDisabled = Boolean(historyViewState || splitSession || edgeModifier);");
+    expect(editor).toContain("disabled={plateBarDisabled}");
+    expect(editor).toContain("onRemove: (index: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); },");
     expect(editor).toContain('(op === "remove" || op === "move" || op === "move_objects" || op === "arrange" || op === "layout") && openGroupsRef.current.length');
   });
 
