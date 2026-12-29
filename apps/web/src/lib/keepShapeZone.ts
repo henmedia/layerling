@@ -21,6 +21,9 @@ import { hasFollowers, selectionHoldsFollowingPart } from "@/lib/followingParts"
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
+import { canPaintShape } from "@/lib/paint";
+import { paintedWorldMesh } from "@/lib/paintMesh";
+import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { madeToKeep } from "@/lib/manifoldHandle";
 
 /** Kinds of body that can be a keep-shape zone: the simple solids, as for a texture mask. */
@@ -162,6 +165,52 @@ export function cutTrianglesAtPlanes(positions: readonly number[], axis: number,
   return out;
 }
 
+/** Cuts triangles at all planes on `axis`, keeping a 1:1 colour per output triangle when `colors` is given. */
+function cutTrianglesAtPlanesWithColors(
+  positions: readonly number[],
+  axis: number,
+  values: readonly number[],
+  colors: readonly string[],
+): { positions: number[]; colors: string[] } {
+  const planes = [...new Set(values)].sort((p, q) => p - q);
+  if (!planes.length) return { positions: [...positions], colors: [...colors] };
+  const out: number[] = [];
+  const outColors: string[] = [];
+  for (let base = 0, tri = 0; base + 8 < positions.length; base += 9, tri += 1) {
+    const color = colors[tri];
+    const corners = [base, base + 3, base + 6];
+    const heights = corners.map((corner) => positions[corner + axis]);
+    const low = Math.min(...heights);
+    const high = Math.max(...heights);
+    const inside = planes.filter((value) => value > low && value < high);
+    if (!inside.length) {
+      for (let k = 0; k < 9; k += 1) out.push(positions[base + k]);
+      outColors.push(color);
+      continue;
+    }
+    const outline: Array<[number, number, number]> = [];
+    for (let k = 0; k < 3; k += 1) {
+      const a = corners[k];
+      const b = corners[(k + 1) % 3];
+      outline.push([positions[a], positions[a + 1], positions[a + 2]]);
+      const from = positions[a + axis];
+      const to = positions[b + axis];
+      const crossed = inside.filter((value) => value > Math.min(from, to) && value < Math.max(from, to));
+      if (to < from) crossed.reverse();
+      crossed.forEach((value) => outline.push(edgePoint(positions, a, b, axis, value)));
+    }
+    const bounds = [low, ...inside, high];
+    for (let k = 0; k + 1 < bounds.length; k += 1) {
+      const piece = outline.filter((point) => point[axis] >= bounds[k] && point[axis] <= bounds[k + 1]);
+      for (let j = 1; j + 1 < piece.length; j += 1) {
+        out.push(...piece[0], ...piece[j], ...piece[j + 1]);
+        outColors.push(color);
+      }
+    }
+  }
+  return { positions: out, colors: outColors };
+}
+
 /** The cuts grouped by axis, each axis cut in one pass. */
 function cutTrianglesAtAll(positions: readonly number[], cuts: ReadonlyArray<[number, number]>) {
   let cut: number[] = [...positions];
@@ -170,6 +219,25 @@ function cutTrianglesAtAll(positions: readonly number[], cuts: ReadonlyArray<[nu
     if (values.length) cut = cutTrianglesAtPlanes(cut, axis, values);
   }
   return cut;
+}
+
+/** Cuts grouped by axis while carrying each triangle's painted colour onto every piece it splits into. */
+function cutTrianglesAtAllWithColors(
+  positions: readonly number[],
+  cuts: ReadonlyArray<[number, number]>,
+  colors: readonly string[],
+): { positions: number[]; colors: string[] } {
+  let cutPos: number[] = [...positions];
+  let cutColors: string[] = [...colors];
+  for (let axis = 0; axis < 3; axis += 1) {
+    const values = cuts.filter(([along]) => along === axis).map(([, value]) => value);
+    if (values.length) {
+      const next = cutTrianglesAtPlanesWithColors(cutPos, axis, values, cutColors);
+      cutPos = next.positions;
+      cutColors = next.colors;
+    }
+  }
+  return { positions: cutPos, colors: cutColors };
 }
 
 /**
@@ -375,11 +443,23 @@ function scaledKeepingZones(
         patches.push({ id: shape.id, patch: { x: cleanNearZero(shape.x + to[0] - middle[0], 0.0005), z: cleanNearZero(shape.z + to[2] - middle[2], 0.0005), elevation: cleanNearZero((shape.elevation ?? 0) + to[1] - middle[1], 0.0005) } });
         continue;
       }
-      const mesh = meshForShape(shape);
+      const painted = shape.paint?.length && canPaintShape(shape) ? paintedWorldMesh(shape) : null;
+      const mesh = painted ? painted.mesh : meshForShape(shape);
       if (!mesh.faces.length) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
       const positions: number[] = [];
       mesh.faces.forEach((face) => face.forEach((index) => positions.push(...mesh.vertices[index])));
-      const moved = blendAroundZones(positions, cuts, scaled, placed);
+      let moved: number[];
+      let movedColors: string[] | null = null;
+      if (painted) {
+        const cut = cutTrianglesAtAllWithColors(positions, cuts, painted.faceColors);
+        moved = [];
+        for (let i = 0; i + 2 < cut.positions.length; i += 3) {
+          moved.push(...blendPointAroundZones([cut.positions[i], cut.positions[i + 1], cut.positions[i + 2]], scaled, placed));
+        }
+        movedColors = cut.colors;
+      } else {
+        moved = blendAroundZones(positions, cuts, scaled, placed);
+      }
       const sizes = [0, 1, 2].map((axis) => {
         let low = Infinity;
         let high = -Infinity;
@@ -393,7 +473,8 @@ function scaledKeepingZones(
       if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: displayShapeName(shape) };
       const rebuilt = splitShapeFromWorldPositions(shape, moved, shape.id, shape.name);
       if (!rebuilt) return { ok: false, reason: "zoneMesh", name: displayShapeName(shape) };
-      const withMeta = carryPreservedShapeMetadata(shape, rebuilt);
+      const colored = movedColors ? withFaceColors(rebuilt, movedColors) : rebuilt;
+      const withMeta = carryPreservedShapeMetadata(shape, colored);
       const worldPivot = shapePivotWorld(shape);
       const mappedPivot = worldPivot ? blendPointAroundZones([worldPivot.x, worldPivot.y, worldPivot.z], scaled, placed) : null;
       const withPivot = mappedPivot ? { ...withMeta, rotationPivot: shapePivotFromWorld(withMeta, { x: mappedPivot[0], y: mappedPivot[1], z: mappedPivot[2] }) } : withMeta;
@@ -545,7 +626,8 @@ function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneSh
   const hulls = zones.map(zoneHullOf).filter((hull): hull is ZoneHull => hull !== null);
   if (!hulls.length) return { ok: false, reason: "noZones" };
   const plain = { ...shape, ...UNDEFORMED_PATCH } as WorkplaneShape;
-  const mesh = meshForShape(plain);
+  const painted = plain.paint?.length && canPaintShape(plain) ? paintedWorldMesh(plain) : null;
+  const mesh = painted ? painted.mesh : meshForShape(plain);
   if (!mesh.faces.length) return { ok: false, reason: "zoneMesh" };
   const { place, unplace } = shapePlacementOf(shape);
   // The body in its own frame, before it is turned and placed: the frame its taper and twist work in.
@@ -572,7 +654,14 @@ function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneSh
       values.filter((value) => value > min + 1e-4 && value < max - 1e-4).forEach((value) => cuts.push([axis, value]));
     }
   });
-  local = cutTrianglesAtAll(local, cuts);
+  let localColors: string[] | null = null;
+  if (painted) {
+    const cut = cutTrianglesAtAllWithColors(local, cuts, painted.faceColors);
+    local = cut.positions;
+    localColors = cut.colors;
+  } else {
+    local = cutTrianglesAtAll(local, cuts);
+  }
   const deform = extrudeDeformOf(shape, localVertices);
   // Each zone moves as its middle does: carried along by the deformation there, turned by the twist there, unscaled.
   const rigid = hulls.map((hull) => {
@@ -617,7 +706,8 @@ function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneSh
   }
   const rebuilt = splitShapeFromWorldPositions(plain, out, shape.id, shape.name);
   if (!rebuilt) return { ok: false, reason: "zoneMesh" };
-  const withMeta = carryPreservedShapeMetadata(shape, rebuilt);
+  const colored = localColors ? withFaceColors(rebuilt, localColors) : rebuilt;
+  const withMeta = carryPreservedShapeMetadata(shape, colored);
   const worldPivot = shapePivotWorld(shape);
   const mappedPivot = worldPivot ? place(deformLocalPoint(unplace([worldPivot.x, worldPivot.y, worldPivot.z]))) : null;
   const withPivot = mappedPivot ? { ...withMeta, rotationPivot: shapePivotFromWorld(withMeta, { x: mappedPivot[0], y: mappedPivot[1], z: mappedPivot[2] }) } : withMeta;
