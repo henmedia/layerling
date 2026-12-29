@@ -387,7 +387,7 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 
 | Tipka | Učinek |
 | --- | --- |
-| [[Esc]] | odloži orodje za opombe; sicer konča začeto črto, odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
+| [[Esc]] | odloži orodje za opombe; sicer končaj začeto črto, odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
 | [[Del]] | izbriši izbrani element |
 | [[Ctrl]]+[[C]] | kopiraj izbor |
 | [[Ctrl]]+[[X]] | izreži izbor |
