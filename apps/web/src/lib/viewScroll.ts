@@ -14,11 +14,83 @@ import { visibleViewHeight, type ViewCamera } from "@/lib/viewArrowKeys";
 
 export type PivotLimits = { halfWidth: number; halfDepth: number; minY: number; maxY: number };
 
+/** Real 3D bounds of the plates and shown bodies, used to decide whether each scrollbar is needed. */
+export type ContentBounds = { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+
+/** Whether the horizontal (`x`) and vertical (`y`) scrollbars should be shown. */
+export type ScrollbarVisibility = { x: boolean; y: boolean };
+
 /** One scrollbar's reading: where the thumb starts and how long it is, both as parts of the track (0 to 1). */
 export type ScrollAxisMetrics = { start: number; size: number; min: number; length: number };
 
 /** The shortest thumb, as a part of the track, so it stays easy to catch. */
 const MIN_THUMB = 0.06;
+
+/**
+ * Hysteresis thresholds in NDC (half-view units, where 1 is the canvas edge): a bar appears once content reaches a
+ * little past the edge and hides only once clearly inside, preventing flicker near the boundary.
+ */
+export const SCROLLBAR_SHOW_EDGE = 1.01;
+export const SCROLLBAR_HIDE_EDGE = 0.98;
+
+const projViewMatrix = new THREE.Matrix4();
+const cornerClip = new THREE.Vector4();
+
+/** Hysteresis decision for one axis from its farthest content reach (1 = canvas edge). */
+export function axisNeedsScrollbar(reach: number, wasShown: boolean): boolean {
+  if (!Number.isFinite(reach)) return true;
+  return wasShown ? reach > SCROLLBAR_HIDE_EDGE : reach > SCROLLBAR_SHOW_EDGE;
+}
+
+/**
+ * Whether the horizontal and vertical scrollbars are needed in the 3D view for `bounds` seen through `camera`
+ * (perspective or orthographic). Projects all corners against the whole canvas (`[-1, 1]` NDC) with hysteresis from
+ * `previous`. Any corner at or behind a perspective camera (`w <= 0`) counts as outside on both axes.
+ */
+export function viewScrollbarsNeeded(
+  bounds: ContentBounds,
+  camera: THREE.PerspectiveCamera | THREE.OrthographicCamera,
+  previous: ScrollbarVisibility = { x: false, y: false },
+): ScrollbarVisibility {
+  camera.updateMatrixWorld();
+  projViewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  let reachX = 0;
+  let reachY = 0;
+  const xs = [bounds.minX, bounds.maxX];
+  const ys = bounds.minY === bounds.maxY ? [bounds.minY] : [bounds.minY, bounds.maxY];
+  const zs = [bounds.minZ, bounds.maxZ];
+  for (let ix = 0; ix < xs.length; ix += 1) {
+    for (let iy = 0; iy < ys.length; iy += 1) {
+      for (let iz = 0; iz < zs.length; iz += 1) {
+        cornerClip.set(xs[ix], ys[iy], zs[iz], 1).applyMatrix4(projViewMatrix);
+        if (!(cornerClip.w > 1e-9)) {
+          return { x: true, y: true };
+        }
+        const ndcX = Math.abs(cornerClip.x / cornerClip.w);
+        const ndcY = Math.abs(cornerClip.y / cornerClip.w);
+        if (!Number.isFinite(ndcX) || !Number.isFinite(ndcY)) {
+          return { x: true, y: true };
+        }
+        if (ndcX > reachX) reachX = ndcX;
+        if (ndcY > reachY) reachY = ndcY;
+      }
+    }
+  }
+  return {
+    x: axisNeedsScrollbar(reachX, previous.x),
+    y: axisNeedsScrollbar(reachY, previous.y),
+  };
+}
+
+/**
+ * Whether one scrollbar is needed in a flat 2D view (the sketch): content runs from `low` to `high`, the view shows
+ * `window` centred on `centre`.
+ */
+export function rangeNeedsScrollbar(low: number, high: number, centre: number, window: number, wasShown = false): boolean {
+  if (!(window > 0) || !Number.isFinite(window) || !Number.isFinite(low) || !Number.isFinite(high) || !Number.isFinite(centre)) return false;
+  const reach = Math.max(Math.abs(low - centre), Math.abs(high - centre)) / (window / 2);
+  return axisNeedsScrollbar(reach, wasShown);
+}
 
 /** The eight corners of the box the pivot may move in. */
 export function pivotBoxCorners(limits: PivotLimits): THREE.Vector3[] {

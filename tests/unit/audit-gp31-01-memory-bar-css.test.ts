@@ -43,5 +43,12 @@ describe("memory bar and plate bar clearance with scrollbars and narrow viewport
     const narrowPlateSection = css.slice(css.indexOf("@media (max-width: 700px) {\n  .plate-bar {"));
     const narrowScrollPlate = px(narrowPlateSection, /\.workplane-stage:has\(> \.view-scrollbars\) \.plate-bar \{\s*bottom: (\d+)px;/);
     expect(narrowScrollPlate).toBeGreaterThanOrEqual(22);
+
+    // Focus mode lifts the bottom scrollbar by 10 px (to leave the 12 px footer reveal strip free) and lifts everything above it by 10 px too.
+    expect(px(css, /html\[data-focus-mode="on"\] \.workplane-stage:has\(> \.view-scrollbars\):not\(:has\(> \.history-memory-meter\.over-view\)\) \.plate-bar \{\s*bottom: (\d+)px;/)).toBe(footerScrollPlate + 10);
+    expect(px(narrowPlateSection, /html\[data-focus-mode="on"\] \.workplane-stage:has\(> \.view-scrollbars\) \.plate-bar \{\s*bottom: (\d+)px;/)).toBe(narrowScrollPlate + 10);
+    expect(px(narrow, /html\[data-focus-mode="on"\] body:has\(\.plate-bar\) \.workplane-stage:has\(> \.view-scrollbars\) > \.history-memory-meter\.over-view \{\s*bottom: (\d+)px;/)).toBe(89);
+    expect(narrow).toMatch(/html\[data-focus-mode="on"\] body:has\(\.history-memory-meter\.over-view\):has\(\.view-scrollbars\) \{\s*--memory-bar-room: 85px;\s*--plate-bar-room: 85px;/);
+    expect(narrow).toMatch(/html\[data-focus-mode="on"\] body:has\(\.history-memory-meter\.over-view\):has\(\.plate-bar\):has\(\.view-scrollbars\) \{\s*--plate-bar-room: 109px;/);
   });
 });

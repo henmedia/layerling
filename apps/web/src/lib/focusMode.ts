@@ -153,9 +153,45 @@ export function useFocusMode() {
 }
 
 /** Bottom-edge trigger band (px) and dwell/hide delays (ms) for revealing the footer in focus mode. */
-export const FOCUS_FOOTER_EDGE_PX = 5;
+export const FOCUS_FOOTER_EDGE_PX = 12;
+/** Lower edge band (px) that reveals the footer everywhere, even over controls. */
+export const FOCUS_FOOTER_ALWAYS_EDGE_PX = 5;
 export const FOCUS_FOOTER_SHOW_MS = 300;
 export const FOCUS_FOOTER_HIDE_MS = 300;
+
+/** Interactive controls that keep their own pointer area between FOCUS_FOOTER_ALWAYS_EDGE_PX and FOCUS_FOOTER_EDGE_PX. */
+const FOCUS_FOOTER_CONTROL_SELECTOR = [
+  "button",
+  "a[href]",
+  "input",
+  "select",
+  "textarea",
+  "label",
+  "summary",
+  '[contenteditable="true"]',
+  '[contenteditable=""]',
+  '[role="button"]',
+  '[role="link"]',
+  '[role="scrollbar"]',
+  '[role="slider"]',
+  '[role="combobox"]',
+  '[role="listbox"]',
+  '[role="menuitem"]',
+  '[role="option"]',
+  '[role="checkbox"]',
+  '[role="radio"]',
+  '[role="switch"]',
+  '[role="tab"]',
+  '[role="textbox"]',
+  '[role="spinbutton"]',
+  '[tabindex]:not([tabindex="-1"])',
+  ".view-scrollbar",
+  ".grid-settings",
+  ".plate-bar",
+  ".view-cube",
+  ".camera-controls",
+  ".shape-inspector",
+].join(", ");
 
 /** Only a mouse or hovering pen reveals the footer at the bottom edge; touch does not. */
 export function isFocusFooterPointer(pointerType: string) {
@@ -165,6 +201,23 @@ export function isFocusFooterPointer(pointerType: string) {
 /** Whether the pointer sits in the bottom few pixels of the window. */
 export function isAtBottomEdge(clientY: number, viewportHeight: number, edgePx = FOCUS_FOOTER_EDGE_PX) {
   return viewportHeight > 0 && Number.isFinite(clientY) && clientY >= viewportHeight - edgePx && clientY <= viewportHeight;
+}
+
+/** Whether `target` lies inside an interactive control that should not be interrupted by the outer edge band. */
+export function isFocusFooterControlTarget(target: EventTarget | null): boolean {
+  if (typeof Element === "undefined" || !target) return false;
+  const element = target instanceof Element ? target : target instanceof Node ? target.parentElement : null;
+  return element ? element.closest(FOCUS_FOOTER_CONTROL_SELECTOR) !== null : false;
+}
+
+/**
+ * Whether a pointer at `clientY` over `target` should trigger the focus-mode footer reveal: always in the lower
+ * 5 px, and between 5 and 12 px only when not over a control.
+ */
+export function shouldTriggerFocusFooter(clientY: number, viewportHeight: number, target: EventTarget | null): boolean {
+  if (!isAtBottomEdge(clientY, viewportHeight, FOCUS_FOOTER_EDGE_PX)) return false;
+  if (isAtBottomEdge(clientY, viewportHeight, FOCUS_FOOTER_ALWAYS_EDGE_PX)) return true;
+  return !isFocusFooterControlTarget(target);
 }
 
 /**
@@ -255,7 +308,7 @@ export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLEle
           clearShow();
           return;
         }
-        if (isAtBottomEdge(event.clientY, window.innerHeight)) {
+        if (shouldTriggerFocusFooter(event.clientY, window.innerHeight, event.target)) {
           scheduleShow();
         } else {
           clearShow();

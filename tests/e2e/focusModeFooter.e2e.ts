@@ -191,4 +191,67 @@ describe("focus mode footer reveal at bottom edge", () => {
     const footer = renderFooter();
     expect(footer).toBeNull();
   });
+
+  it("triggers in the outer 5-12 px band on empty space, ignores controls there, and still triggers in the lower 5 px everywhere", () => {
+    const footer = renderFooter()!;
+    const canvas = document.body.appendChild(document.createElement("canvas"));
+    const button = document.body.appendChild(document.createElement("button"));
+    const span = button.appendChild(document.createElement("span"));
+    const select = document.body.appendChild(document.createElement("select"));
+    const input = document.body.appendChild(document.createElement("input"));
+    const link = document.body.appendChild(document.createElement("a"));
+    link.href = "#top";
+    const scrollbar = document.body.appendChild(document.createElement("div"));
+    scrollbar.className = "view-scrollbar view-scrollbar-x";
+    const track = scrollbar.appendChild(document.createElement("div"));
+    track.setAttribute("role", "scrollbar");
+
+    try {
+      // Between 5 and 12 px (y = 890 on innerHeight 900): controls do not trigger the footer.
+      for (const control of [button, span, select, input, link, scrollbar, track]) {
+        act(() => {
+          control.dispatchEvent(pointerEvent("pointermove", { clientY: 890, pointerType: "mouse" }));
+          vi.advanceTimersByTime(FOCUS_FOOTER_SHOW_MS + 50);
+        });
+        expect(footer.classList.contains("focus-footer-shown")).toBe(false);
+      }
+
+      // Moving from empty space onto a control within 5-12 px cancels a pending dwell.
+      act(() => {
+        canvas.dispatchEvent(pointerEvent("pointermove", { clientY: 890, pointerType: "mouse" }));
+        vi.advanceTimersByTime(FOCUS_FOOTER_SHOW_MS - 50);
+        button.dispatchEvent(pointerEvent("pointermove", { clientY: 890, pointerType: "mouse" }));
+        vi.advanceTimersByTime(FOCUS_FOOTER_SHOW_MS + 50);
+      });
+      expect(footer.classList.contains("focus-footer-shown")).toBe(false);
+
+      // Dwelling on empty canvas at 10 px from bottom (y = 890) reveals the footer.
+      act(() => {
+        canvas.dispatchEvent(pointerEvent("pointermove", { clientY: 890, pointerType: "mouse" }));
+        vi.advanceTimersByTime(FOCUS_FOOTER_SHOW_MS);
+      });
+      expect(footer.classList.contains("focus-footer-shown")).toBe(true);
+
+      // Hide again before testing the lower 5 px over a control.
+      act(() => {
+        canvas.dispatchEvent(pointerEvent("pointermove", { clientY: 400, pointerType: "mouse" }));
+        vi.advanceTimersByTime(FOCUS_FOOTER_HIDE_MS + 50);
+      });
+      expect(footer.classList.contains("focus-footer-shown")).toBe(false);
+
+      // Lower 5 px (y = 897) triggers even over a button.
+      act(() => {
+        button.dispatchEvent(pointerEvent("pointermove", { clientY: 897, pointerType: "mouse" }));
+        vi.advanceTimersByTime(FOCUS_FOOTER_SHOW_MS);
+      });
+      expect(footer.classList.contains("focus-footer-shown")).toBe(true);
+    } finally {
+      canvas.remove();
+      button.remove();
+      select.remove();
+      input.remove();
+      link.remove();
+      scrollbar.remove();
+    }
+  });
 });

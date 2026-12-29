@@ -170,16 +170,15 @@ export function platesSceneSpan(workspace: PlateWorkspace): number {
   return Math.hypot(extentX.maxX - extentX.minX, extentZ.maxZ - extentZ.minZ);
 }
 
+export type SceneContentBounds = { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number };
+
 /**
- * Real 3D diagonal of all build plates together with every shown body and any framed focus reach, in mm.
- * Uses the actual union bounds (not a doubled symmetric box about the origin), so normal plates, multi-plate
- * beds up to 3600 mm and parts parked beside the plate keep their original reach while wider or taller scenes expand.
+ * Real 3D union bounds of all build plates (at plate height) together with every shown body within scene reach.
  */
-export function sceneReachSpan(
+export function sceneContentBounds(
   workspace: PlateWorkspace,
   shapes: Iterable<WorkplaneShape> = [],
-  focusReach?: THREE.Box3 | null,
-): number {
+): SceneContentBounds {
   const extentX = platesExtentX(workspace);
   const extentZ = platesExtentZ(workspace);
   let minX = extentX.minX;
@@ -225,6 +224,12 @@ export function sceneReachSpan(
     }
   }
 
+  return { minX, maxX, minY, maxY, minZ, maxZ };
+}
+
+/** Real 3D diagonal of `bounds` together with any framed `focusReach`, in mm. */
+export function sceneSpanFromBounds(bounds: SceneContentBounds, focusReach?: THREE.Box3 | null): number {
+  let { minX, maxX, minY, maxY, minZ, maxZ } = bounds;
   if (focusReach && !focusReach.isEmpty()) {
     if (withinSceneReach(focusReach.min.x)) minX = Math.min(minX, focusReach.min.x);
     if (withinSceneReach(focusReach.max.x)) maxX = Math.max(maxX, focusReach.max.x);
@@ -233,8 +238,20 @@ export function sceneReachSpan(
     if (withinSceneReach(focusReach.min.z)) minZ = Math.min(minZ, focusReach.min.z);
     if (withinSceneReach(focusReach.max.z)) maxZ = Math.max(maxZ, focusReach.max.z);
   }
-
   return Math.hypot(maxX - minX, maxY - minY, maxZ - minZ);
+}
+
+/**
+ * Real 3D diagonal of all build plates together with every shown body and any framed focus reach, in mm.
+ * Uses the actual union bounds (not a doubled symmetric box about the origin), so normal plates, multi-plate
+ * beds up to 3600 mm and parts parked beside the plate keep their original reach while wider or taller scenes expand.
+ */
+export function sceneReachSpan(
+  workspace: PlateWorkspace,
+  shapes: Iterable<WorkplaneShape> = [],
+  focusReach?: THREE.Box3 | null,
+): number {
+  return sceneSpanFromBounds(sceneContentBounds(workspace, shapes), focusReach);
 }
 
 /**
