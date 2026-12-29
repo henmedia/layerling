@@ -183,14 +183,18 @@ function smoothedRing(ring: SvgPiece[]): SvgPiece[] {
  * The SVG's visible outlines as a sketch, read as the top view shows the plate: x across, the
  * drawing's y down the page running to the front (+z), centred on the middle of its outline - so a
  * letter reads right from above. Null when the drawing cannot become a sketch, so the import keeps
- * the mesh.
+ * the mesh. `asDrawn`: its near-smooth joins stay kinks (see sketchProfileFromSvgPaths).
  */
-export function sketchProfileFromSvg(source: string): SketchProfile | null {
-  return sketchProfileFromSvgPaths(svgProfilePaths(parseSvgForImport(source).paths));
+export function sketchProfileFromSvg(source: string, asDrawn = false): SketchProfile | null {
+  return sketchProfileFromSvgPaths(svgProfilePaths(parseSvgForImport(source).paths), asDrawn);
 }
 
-/** The sketch of some of a drawing's profile paths, as {@link sketchProfileFromSvg} reads them: one colour of it, say (#818). */
-export function sketchProfileFromSvgPaths(profilePaths: readonly THREE.ShapePath[]): SketchProfile | null {
+/**
+ * The sketch of some of a drawing's profile paths, as {@link sketchProfileFromSvg} reads them: one colour of it, say (#818).
+ * `asDrawn` leaves the near-smooth joins alone. Turning the long handle of a wide curve, a hull running from its straight
+ * side into the bow, moves the outline by millimetres; the body is then refused, and as drawn it is right (Discussion #3164).
+ */
+export function sketchProfileFromSvgPaths(profilePaths: readonly THREE.ShapePath[], asDrawn = false): SketchProfile | null {
   let extent = 1;
   profilePaths.forEach((path) => path.subPaths.forEach((subPath) => subPath.curves.forEach((curve) => {
     const point = (curve as THREE.Curve<THREE.Vector2>).getPoint(0);
@@ -206,7 +210,7 @@ export function sketchProfileFromSvgPaths(profilePaths: readonly THREE.ShapePath
       if (ring.length < 3) continue;
       total += ring.length;
       if (total > MAX_SVG_SKETCH_SEGMENTS) return null;
-      rings.push(smoothedRing(ring));
+      rings.push(asDrawn ? ring : smoothedRing(ring));
     }
   }
   if (!rings.length) return null;

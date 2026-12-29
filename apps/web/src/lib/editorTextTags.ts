@@ -364,13 +364,18 @@ export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width
  */
 export async function svgIconArea(fileName: string, text: string, width: number, traced = false) {
   const unreadable = () => new Error(t(traced ? "iconTag.pictureUnreadable" : "iconTag.unreadable"));
-  const profile = sketchProfileFromSvg(text);
-  if (!profile) throw unreadable();
-  const probe = await cadShapeFromSketchProfile(profile, 1).catch(() => null);
-  if (!probe) throw unreadable();
+  if (!sketchProfileFromSvg(text)) throw unreadable();
   const mesh = { ...importedShapeFromSvg(fileName, text), mirrorZ: true };
-  if (!svgSketchMatchesMesh(probe, mesh) && !svgSketchTrimmedInMesh(await getManifoldRuntime(), profile, probe, mesh)) throw unreadable();
-  const area = await iconTagArea(iconSourceProfile(profile), probe.width, width);
+  const read = async (asDrawn: boolean) => {
+    const profile = sketchProfileFromSvg(text, asDrawn);
+    const probe = profile && await cadShapeFromSketchProfile(profile, 1).catch(() => null);
+    if (!profile || !probe) return null;
+    return svgSketchMatchesMesh(probe, mesh) || svgSketchTrimmedInMesh(await getManifoldRuntime(), profile, probe, mesh) ? { profile, width: probe.width } : null;
+  };
+  // Where smoothing its joins moves the outline too far, as drawn, like the import.
+  const icon = await read(false) ?? await read(true);
+  if (!icon) throw unreadable();
+  const area = await iconTagArea(iconSourceProfile(icon.profile), icon.width, width);
   return { area, name: iconFileName(fileName) || "Icon tag" };
 }
 

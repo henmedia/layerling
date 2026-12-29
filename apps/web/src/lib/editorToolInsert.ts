@@ -69,7 +69,8 @@ export type ToolDrawing = { profile: NonNullable<ReturnType<typeof sketchProfile
 export function toolDrawingFromSvg(source: string): ToolDrawing {
   let profile: ReturnType<typeof sketchProfileFromSvg> = null;
   try {
-    profile = sketchProfileFromSvg(source);
+    // As drawn: a pocket is to have the tool's outline, and no edge of the drawing itself is filleted.
+    profile = sketchProfileFromSvg(source, true);
   } catch {
     profile = null;
   }

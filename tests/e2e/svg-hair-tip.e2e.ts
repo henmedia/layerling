@@ -166,6 +166,23 @@ describe("an SVG with a hair-thin tip (Discussion #3164)", () => {
     expect(crossed.sketchProfile).toBeUndefined();
   });
 
+  it("a hull that runs from its straight side into the bow comes in as drawn", async () => {
+    // The side meets the bow's long curve at 7.6 degrees: made smooth, that curve would bulge by a millimetre.
+    const hull = (width: number, depth: number, fill = "") => `<path ${fill} d="M0 0 L${width * 0.6} 0 Q${width} ${depth * 0.4} ${width} ${depth / 2} Q${width} ${depth * 0.6} ${width * 0.6} ${depth} L0 ${depth} Z"/>`;
+    for (const depth of [8, 10, 12]) {
+      const [body] = await imported(drawing(60, depth, hull(60, depth)));
+      expect(body.sketchProfile).toBeTruthy();
+      expect([body.width, body.depth]).toEqual([expect.closeTo(60, 3), expect.closeTo(depth, 3)]);
+      expect(Math.abs(area(body) / (depth * 49.6) - 1)).toBeLessThan(0.003);
+    }
+    const [typed] = await imported(drawing(60, 8, hull(60, 8)), { svgWidth: 120 });
+    expect(typed.sketchProfile).toBeTruthy();
+    expect(typed.width).toBeCloseTo(120, 1);
+    const colours = await imported(drawing(60, 30, `${hull(60, 8, `fill="#f00"`)}<path fill="#00f" d="M0 12H20V30H0Z"/>`));
+    expect(colours.map((shape) => Boolean(shape.sketchProfile))).toEqual([true, true]);
+    await expect(svgIconArea("hull.svg", drawing(60, 8, hull(60, 8)), 30)).resolves.toMatchObject({ name: "hull" });
+  });
+
   it("an icon tag takes such a drawing too", async () => {
     await expect(svgIconArea("rib.svg", RIB, 30)).resolves.toMatchObject({ name: "rib" });
   });

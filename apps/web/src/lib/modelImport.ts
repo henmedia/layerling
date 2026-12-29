@@ -412,6 +412,16 @@ export async function importModelFiles(
         const countCrossing = (mesh: WorkplaneShape, crossing: CrossingOutlines, sketched: WorkplaneShape | null) => {
           if (crossing.count > 0 && !(sketched && svgSketchHasCrossingOutlines(sketched, mesh, crossing.area))) leftOut += crossing.count;
         };
+        // Its near-smooth joins made smooth first, so its edges can be filleted (#996); where that moves the outline too far, as drawn.
+        const asSketch = async (mesh: WorkplaneShape, profileOf: (asDrawn?: boolean) => SketchProfile | null, keepsPlace: boolean) => {
+          if (!options.svgAsSketch) return null;
+          const profile = profileOf();
+          if (!profile) return null;
+          const sketched = await options.svgAsSketch(mesh, profile, keepsPlace).catch(() => null);
+          if (sketched || options.cancelled?.()) return sketched;
+          const drawn = profileOf(true);
+          return drawn && JSON.stringify(drawn) !== JSON.stringify(profile) ? options.svgAsSketch(mesh, drawn, keepsPlace).catch(() => null) : null;
+        };
         const sayLeftOut = () => {
           if (leftOut > 0) result.notes.push(tPlural(leftOut, "status.importSvgSkippedOne", "status.importSvgSkipped", { name: file.name }));
         };
@@ -421,8 +431,7 @@ export async function importModelFiles(
             const bodies: WorkplaneShape[] = [];
             for (const part of parts) {
               const mesh = { ...part.shape, mirrorZ: true };
-              const profile = options.svgAsSketch ? sketchProfileFromSvgPaths(part.paths) : null;
-              const sketched = profile ? await options.svgAsSketch!(mesh, profile, true).catch(() => null) : null;
+              const sketched = await asSketch(mesh, (asDrawn) => sketchProfileFromSvgPaths(part.paths, asDrawn), true);
               countCrossing(mesh, part.crossingOutlines, sketched);
               if (sketched) sketchedParts += 1;
               bodies.push(sketched ?? { ...mesh, importedMesh: { ...mesh.importedMesh!, sourceFormat: "json" } });
@@ -450,17 +459,15 @@ export async function importModelFiles(
           continue;
         }
         // A sketch body carries its outline itself and needs neither the file nor its mesh.
-        const profile = options.svgAsSketch ? sketchProfileFromSvg(text) : null;
-        let sketched = profile ? await options.svgAsSketch!(shape, profile, svg.pageKept === true).catch(() => null) : null;
+        let sketched = await asSketch(shape, (asDrawn) => sketchProfileFromSvg(text, asDrawn), svg.pageKept === true);
         // The typed size was met by the mesh, which loses a hair-thin tip (Discussion #3164): the body is to have it, tip and all.
         const typed = sketched && typedSize ? (wishedWidth && wishedWidth > 0 ? [wishedWidth, sketched.width] : [wishedHeight!, sketched.depth]) : null;
         if (typed && Math.abs(typed[0] - typed[1]) > 0.02) {
           const fitted = scaleSvgText(text, typed[0] / typed[1]);
-          const fittedProfile = fitted === text ? null : sketchProfileFromSvg(fitted);
-          if (fittedProfile) {
+          if (fitted !== text) {
             const fittedSvg = importedShapeFromSvgWithReport(file.name, fitted, { keepPagePosition });
             const fittedShape = { ...fittedSvg.shape, mirrorZ: true, color: importColor };
-            const again = await options.svgAsSketch!(fittedShape, fittedProfile, fittedSvg.pageKept === true).catch(() => null);
+            const again = await asSketch(fittedShape, (asDrawn) => sketchProfileFromSvg(fitted, asDrawn), fittedSvg.pageKept === true);
             if (again) {
               sketched = again;
               shape = fittedShape;
