@@ -216,6 +216,73 @@ function bodyOf(runtime: ManifoldToplevel, mesh: { vertices: Vec3[]; faces: [num
 }
 
 /**
+ * Rebuilds a solid from decomposed shell components while keeping internal cavities (negative-volume shells).
+ * `Manifold.compose` discards standalone negative-volume shells, which silently fills hollow colour pieces solid.
+ */
+function composePreservingCavities(runtime: ManifoldToplevel, parts: readonly Solid[]): Solid {
+  if (!parts.some((part) => part.volume() < 0)) return runtime.Manifold.compose([...parts]);
+  const meshes: Array<ReturnType<Solid["getMesh"]>> = [];
+  let combined: InstanceType<ManifoldToplevel["Mesh"]> | null = null;
+  try {
+    let totalVerts = 0;
+    let totalTris = 0;
+    for (const part of parts) {
+      const mesh = part.getMesh();
+      meshes.push(mesh);
+      totalVerts += mesh.vertProperties.length / mesh.numProp;
+      totalTris += mesh.triVerts.length;
+    }
+    const vertProperties = new Float32Array(totalVerts * 3);
+    const triVerts = new Uint32Array(totalTris);
+    let vertOffset = 0;
+    let triOffset = 0;
+    for (const mesh of meshes) {
+      const count = mesh.vertProperties.length / mesh.numProp;
+      const { numProp } = mesh;
+      for (let i = 0; i < count; i += 1) {
+        const src = i * numProp;
+        const dst = (vertOffset + i) * 3;
+        vertProperties[dst] = mesh.vertProperties[src];
+        vertProperties[dst + 1] = mesh.vertProperties[src + 1];
+        vertProperties[dst + 2] = mesh.vertProperties[src + 2];
+      }
+      for (let i = 0; i < mesh.triVerts.length; i += 1) triVerts[triOffset + i] = mesh.triVerts[i] + vertOffset;
+      vertOffset += count;
+      triOffset += mesh.triVerts.length;
+    }
+    combined = new runtime.Mesh({ numProp: 3, vertProperties, triVerts });
+    return runtime.Manifold.ofMesh(combined);
+  } finally {
+    meshes.forEach((mesh) => (mesh as Disposable).delete?.());
+    (combined as Disposable | null)?.delete?.();
+  }
+}
+
+/** Assigns each negative-volume cavity shell to the smallest positive-volume body whose box encloses it. */
+function assignCavitiesToBodies(bodies: readonly Solid[], cavities: readonly Solid[]): Map<Solid, Solid[]> {
+  const map = new Map<Solid, Solid[]>();
+  const ranked = bodies
+    .map((body) => ({ body, vol: body.volume(), box: body.boundingBox() }))
+    .sort((a, b) => a.vol - b.vol);
+  for (const cavity of cavities) {
+    const cVol = -cavity.volume();
+    const cBox = cavity.boundingBox();
+    const holder = ranked.find(
+      ({ vol, box }) =>
+        vol > cVol &&
+        box.min[0] <= cBox.min[0] + 1e-4 && box.max[0] >= cBox.max[0] - 1e-4 &&
+        box.min[1] <= cBox.min[1] + 1e-4 && box.max[1] >= cBox.max[1] - 1e-4 &&
+        box.min[2] <= cBox.min[2] + 1e-4 && box.max[2] >= cBox.max[2] - 1e-4,
+    );
+    if (!holder) continue;
+    const list = map.get(holder.body);
+    if (list) list.push(cavity);
+    else map.set(holder.body, [cavity]);
+  }
+  return map;
+}
+
+/**
  * The body of `mesh` cut into a solid per colour (see the top of this file), the colour with the most area last: what is
  * left of the body. Every solid made, kept or not, is put in `created` for the caller to free.
  */
@@ -305,15 +372,29 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
       created.push(piece);
     }
     // Slivers the grid leaves along a border stay with the rest: an island far smaller than the patch's own solid.
+    // Negative-volume shells are internal cavities of a hollow body, never slivers: keep them with their enclosing body.
     const islands = piece.decompose();
     created.push(...islands);
     const total = islands.reduce((sum, island) => sum + island.volume(), 0);
-    const solids = islands.filter((island) => island.volume() > Math.min(spacing ** 3, total * 0.02));
+    const minIsland = Math.min(spacing ** 3, total * 0.02);
+    const cavities = islands.filter((island) => island.volume() < 0);
+    let solids: Solid[];
+    if (cavities.length === 0) {
+      solids = islands.filter((island) => island.volume() > minIsland);
+    } else {
+      const bodies = islands.filter((island) => island.volume() > 0);
+      const owned = assignCavitiesToBodies(bodies, cavities);
+      const keptBodies = bodies.filter((island) => {
+        const net = island.volume() + (owned.get(island)?.reduce((sum, c) => sum + c.volume(), 0) ?? 0);
+        return net > minIsland;
+      });
+      solids = keptBodies.flatMap((island) => [island, ...(owned.get(island) ?? [])]);
+    }
     if (!solids.length) {
       fine.add(color);
       continue;
     }
-    const taken = solids.length === islands.length ? piece : runtime.Manifold.compose(solids);
+    const taken = solids.length === islands.length ? piece : composePreservingCavities(runtime, solids);
     if (taken !== piece) created.push(taken);
     takenSoFar.push({ solid: taken, box: boxOf(taken) });
     madeOf.set(color, [...(madeOf.get(color) ?? []), taken]);
@@ -335,26 +416,36 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
   });
   const restIslands = rest.decompose();
   created.push(...restIslands);
-  if (restIslands.length > 1) {
-    const largest = Math.max(...restIslands.map((island) => island.volume()));
+  const restCavities = restIslands.filter((island) => island.volume() < 0);
+  const restBodies = restCavities.length === 0 ? restIslands : restIslands.filter((island) => island.volume() > 0);
+  if (restBodies.length > 1) {
+    const ownedCavities = restCavities.length ? assignCavitiesToBodies(restBodies, restCavities) : null;
+    const netVolume = (island: Solid) => island.volume() + (ownedCavities?.get(island)?.reduce((sum, c) => sum + c.volume(), 0) ?? 0);
+    const largest = Math.max(...restBodies.map(netVolume));
     const pieceBoxes = pieces.map((piece) => {
       const other = piece.solid.boundingBox();
       return new THREE.Box3(new THREE.Vector3(...other.min), new THREE.Vector3(...other.max));
     });
     const extras = new Map<number, Solid[]>();
     const keep: Solid[] = [];
-    for (const island of restIslands) {
-      const volume = island.volume();
+    let moved = false;
+    for (const island of restBodies) {
+      const volume = netVolume(island);
+      const ownCavities = ownedCavities?.get(island);
       const box = island.boundingBox();
       const islandBox = new THREE.Box3(new THREE.Vector3(...box.min), new THREE.Vector3(...box.max)).expandByScalar(1e-3);
-      const touchedIndex = volume < largest * 0.01 ? pieceBoxes.findIndex((otherBox) => islandBox.intersectsBox(otherBox)) : -1;
+      const touchedIndex = volume > 0 && volume < largest * 0.01 && !ownCavities?.length
+        ? pieceBoxes.findIndex((otherBox) => islandBox.intersectsBox(otherBox))
+        : -1;
       if (touchedIndex >= 0) {
+        moved = true;
         const list = extras.get(touchedIndex);
         if (list) list.push(island);
         else extras.set(touchedIndex, [island]);
         pieceBoxes[touchedIndex].expandByPoint(new THREE.Vector3(...box.min)).expandByPoint(new THREE.Vector3(...box.max));
       } else {
         keep.push(island);
+        if (ownCavities) keep.push(...ownCavities);
       }
     }
     for (const [index, islands] of extras) {
@@ -364,8 +455,8 @@ export function splitSolidByColors(runtime: ManifoldToplevel, input: ColorSplitM
       piece.solid = joined;
     }
     // All islands kept: `rest` stays the very handle it was, which is in `created` already (a second push would let it go twice).
-    if (keep.length !== restIslands.length) {
-      rest = runtime.Manifold.compose(keep);
+    if (moved) {
+      rest = composePreservingCavities(runtime, keep);
       created.push(rest);
     }
   }
