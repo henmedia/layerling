@@ -5,6 +5,7 @@ import { EdgeTable } from "@/lib/edgeTable";
 import { weldOnGrid } from "@/lib/gridWeld";
 import type { Vec3 } from "@/lib/editorMeshCore";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { composePreservingCavities } from "@/lib/manifoldSkin";
 
 /*
  * Split by colour: a body with colours on its faces (painted in the editor, or a 3MF whose triangles carry colours) cut
@@ -212,49 +213,6 @@ function bodyOf(runtime: ManifoldToplevel, mesh: { vertices: Vec3[]; faces: [num
   } catch (error) {
     if (noteManifoldFault(error)) throw error;
     return null;
-  }
-}
-
-/**
- * Rebuilds a solid from decomposed shell components while keeping internal cavities (negative-volume shells).
- * `Manifold.compose` discards standalone negative-volume shells, which silently fills hollow colour pieces solid.
- */
-function composePreservingCavities(runtime: ManifoldToplevel, parts: readonly Solid[]): Solid {
-  if (!parts.some((part) => part.volume() < 0)) return runtime.Manifold.compose([...parts]);
-  const meshes: Array<ReturnType<Solid["getMesh"]>> = [];
-  let combined: InstanceType<ManifoldToplevel["Mesh"]> | null = null;
-  try {
-    let totalVerts = 0;
-    let totalTris = 0;
-    for (const part of parts) {
-      const mesh = part.getMesh();
-      meshes.push(mesh);
-      totalVerts += mesh.vertProperties.length / mesh.numProp;
-      totalTris += mesh.triVerts.length;
-    }
-    const vertProperties = new Float32Array(totalVerts * 3);
-    const triVerts = new Uint32Array(totalTris);
-    let vertOffset = 0;
-    let triOffset = 0;
-    for (const mesh of meshes) {
-      const count = mesh.vertProperties.length / mesh.numProp;
-      const { numProp } = mesh;
-      for (let i = 0; i < count; i += 1) {
-        const src = i * numProp;
-        const dst = (vertOffset + i) * 3;
-        vertProperties[dst] = mesh.vertProperties[src];
-        vertProperties[dst + 1] = mesh.vertProperties[src + 1];
-        vertProperties[dst + 2] = mesh.vertProperties[src + 2];
-      }
-      for (let i = 0; i < mesh.triVerts.length; i += 1) triVerts[triOffset + i] = mesh.triVerts[i] + vertOffset;
-      vertOffset += count;
-      triOffset += mesh.triVerts.length;
-    }
-    combined = new runtime.Mesh({ numProp: 3, vertProperties, triVerts });
-    return runtime.Manifold.ofMesh(combined);
-  } finally {
-    meshes.forEach((mesh) => (mesh as Disposable).delete?.());
-    (combined as Disposable | null)?.delete?.();
   }
 }
 
