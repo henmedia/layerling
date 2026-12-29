@@ -1031,7 +1031,7 @@ export const SBC_BOARDS: Record<SbcBoardType, SbcBoard> = {
       { name: "GPIO header (front)", x0: 5.69, x1: 38.31, y0: 0.21, y1: 5.29, height: 8.3, kind: "header", pins: [13, 2], gpio: true },
       { name: "GPIO header (back)", x0: 5.29, x1: 37.91, y0: 44.71, y1: 49.79, height: 8.3, kind: "header", pins: [13, 2], gpio: true },
       { name: "PoE module header", x0: 28.43, x1: 30.97, y0: 23.63, y1: 33.79, height: 8.3, kind: "header", pins: [4, 1] },
-      { name: "PoE / 5V header", x0: 5.29, x1: 10.37, y0: 41.88, y1: 44.42, height: 8.5, kind: "header", pins: [2, 2] },
+      { name: "PoE / 5V header", x0: 5.29, x1: 10.37, y0: 41.88, y1: 44.42, height: 8.5, kind: "header", pins: [2, 1] },
       { name: "speaker connector", x0: 39.05, x1: 44.05, y0: 0.9, y1: 4.1, height: 4.7, kind: "header" },
       { name: "RTC battery connector", x0: 26.72, x1: 31.72, y0: 37.3, y1: 40.5, height: 4.7, kind: "header" },
       { name: "BOOT button", press: "left", x0: -0.45, x1: 3.55, y0: 34.29, y1: 39.49, height: 3.3, kind: "button" },
