@@ -16,6 +16,7 @@ export const FONT_CACHE = "layerling-fonts";
 export const VERSIONS_KEY = "/__layerling-versions";
 export const GUIDE_RELEASED_KEY = "/__layerling-guide-released";
 export const GUIDE_RELEASE_PAUSE_MS = 30 * 24 * 60 * 60 * 1000;
+const RECENT_GUIDE_RELEASE_MS = 60 * 1000;
 
 const DEFAULT_TIMEOUT_MS = 3000;
 const ESTIMATE_TIMEOUT_MS = 500;
@@ -27,6 +28,8 @@ export type OfflineCopyReleaseResult = {
   stage: OfflineCopyReleaseStage;
   /** True only when at least one cache entry was actually deleted. */
   released: boolean;
+  /** True when another tab freed this stage moments ago so a retry can use the newly freed space. */
+  releasedElsewhere?: boolean;
   /** Number of cache entries deleted. */
   entries: number;
   /** Number of caches that had entries removed. */
@@ -41,10 +44,12 @@ export type OfflineCopyReleaseResult = {
  */
 const RELEASE_AGAIN_MS = 10 * 60 * 1000;
 const attemptedStages = new Map<OfflineCopyReleaseStage, number>();
+const inFlightStages = new Map<OfflineCopyReleaseStage, Promise<OfflineCopyReleaseResult>>();
 
 /** Forgets when the stages ran (for unit tests). */
 export function resetOfflineCopyReleaseForTests() {
   attemptedStages.clear();
+  inFlightStages.clear();
 }
 
 function isProgramVersionCache(name: string): boolean {
@@ -144,42 +149,61 @@ function urlPathname(raw: string): string | null {
   }
 }
 
+async function guideRecentlyReleased(storage: CacheStorage, names: readonly string[]): Promise<boolean> {
+  if (!names.includes(META_CACHE)) return false;
+  try {
+    const meta = await storage.open(META_CACHE);
+    const stored = await meta.match(GUIDE_RELEASED_KEY);
+    if (!stored) return false;
+    const data = (await stored.json()) as { at?: unknown } | null;
+    const at = typeof data?.at === "number" ? data.at : NaN;
+    const age = Date.now() - at;
+    return Number.isFinite(age) && age >= 0 && age < RECENT_GUIDE_RELEASE_MS;
+  } catch {
+    return false;
+  }
+}
+
 async function releaseStage1(storage: CacheStorage, deadline: number): Promise<OfflineCopyReleaseResult> {
   const empty: OfflineCopyReleaseResult = { stage: 1, released: false, entries: 0, cachesCleared: 0 };
   const names = await storage.keys();
-  if (!names.includes(GUIDE_CACHE)) return empty;
+  if (!names.includes(GUIDE_CACHE)) {
+    return (await guideRecentlyReleased(storage, names)) ? { ...empty, releasedElsewhere: true } : empty;
+  }
   const guide = await storage.open(GUIDE_CACHE);
   const keys = await guide.keys();
-  if (keys.length === 0) return empty;
+  if (keys.length === 0) {
+    return (await guideRecentlyReleased(storage, names)) ? { ...empty, releasedElsewhere: true } : empty;
+  }
 
   const before = await estimateUsage(deadline);
   const results = await Promise.all(keys.map((request) => guide.delete(request).catch(() => false)));
   const entries = results.filter(Boolean).length;
-  if (entries === 0) return empty;
+  if (entries === 0) {
+    return (await guideRecentlyReleased(storage, names)) ? { ...empty, releasedElsewhere: true } : empty;
+  }
 
   // Remember the release time in layerling-meta so the service worker skips re-caching the guide for 30 days.
-  const metaRemaining = Math.min(ESTIMATE_TIMEOUT_MS, deadline - Date.now());
-  if (metaRemaining > 0) {
-    await new Promise<void>((resolve) => {
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        resolve();
-      };
-      const timer = setTimeout(finish, metaRemaining);
-      Promise.resolve()
-        .then(() => storage.open(META_CACHE))
-        .then((meta) =>
-          meta.put(
-            GUIDE_RELEASED_KEY,
-            new Response(JSON.stringify({ at: Date.now() }), { headers: { "content-type": "application/json" } }),
-          ),
-        )
-        .then(finish, finish);
-    });
-  }
+  // Always record it even if deleting many entries ran past the caller's deadline, so the SW never re-fills the guide.
+  await new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, ESTIMATE_TIMEOUT_MS);
+    Promise.resolve()
+      .then(() => storage.open(META_CACHE))
+      .then((meta) =>
+        meta.put(
+          GUIDE_RELEASED_KEY,
+          new Response(JSON.stringify({ at: Date.now() }), { headers: { "content-type": "application/json" } }),
+        ),
+      )
+      .then(finish, finish);
+  });
 
   const after = await estimateUsage(deadline);
   const freedBytes = before !== undefined && after !== undefined && before > after ? before - after : undefined;
@@ -212,7 +236,9 @@ async function releaseStage2(storage: CacheStorage, deadline: number): Promise<O
   if (versions.length === 0) return empty;
   const newest = versions[versions.length - 1];
 
-  const candidates = names.filter((name) => isProgramVersionCache(name) && name !== newest);
+  // Clear only known older activated versions from VERSIONS_KEY, never an untracked cache an installing SW is writing.
+  const olderVersions = new Set(versions.filter((name) => name !== newest));
+  const candidates = names.filter((name) => olderVersions.has(name));
   if (candidates.length === 0) return empty;
 
   // Keep every older version that holds a /_next/static/ script this page runs and the newest version does not hold.
@@ -284,6 +310,26 @@ export function releaseOfflineCopy(
   options?: { timeoutMs?: number },
 ): Promise<OfflineCopyReleaseResult> {
   const empty: OfflineCopyReleaseResult = { stage, released: false, entries: 0, cachesCleared: 0 };
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const bounded = (work: Promise<OfflineCopyReleaseResult>) =>
+    new Promise<OfflineCopyReleaseResult>((resolve) => {
+      let settled = false;
+      const finish = (result: OfflineCopyReleaseResult) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (typeof window !== "undefined") window.removeEventListener("pagehide", onPageHide);
+        resolve(result);
+      };
+      const onPageHide = () => finish(empty);
+      const timer = setTimeout(() => finish(empty), timeoutMs);
+      if (typeof window !== "undefined") window.addEventListener("pagehide", onPageHide);
+      work.then(finish, () => finish(empty));
+    });
+
+  const running = inFlightStages.get(stage);
+  if (running) return bounded(running);
+
   const last = attemptedStages.get(stage);
   if (last !== undefined && Math.abs(Date.now() - last) < RELEASE_AGAIN_MS) return Promise.resolve(empty);
 
@@ -298,24 +344,15 @@ export function releaseOfflineCopy(
   }
 
   attemptedStages.set(stage, Date.now());
-  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const deadline = Date.now() + timeoutMs;
-  const work = (stage === 1 ? releaseStage1(storage, deadline) : releaseStage2(storage, deadline)).catch(() => empty);
+  const work = (stage === 1 ? releaseStage1(storage, deadline) : releaseStage2(storage, deadline))
+    .catch(() => empty)
+    .finally(() => {
+      if (inFlightStages.get(stage) === work) inFlightStages.delete(stage);
+    });
+  inFlightStages.set(stage, work);
 
-  return new Promise<OfflineCopyReleaseResult>((resolve) => {
-    let settled = false;
-    const finish = (result: OfflineCopyReleaseResult) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      if (typeof window !== "undefined") window.removeEventListener("pagehide", onPageHide);
-      resolve(result);
-    };
-    const onPageHide = () => finish(empty);
-    const timer = setTimeout(() => finish(empty), timeoutMs);
-    if (typeof window !== "undefined") window.addEventListener("pagehide", onPageHide);
-    work.then(finish, () => finish(empty));
-  });
+  return bounded(work);
 }
 
 /** Human-readable summary for the bug report's Errors list. */
@@ -323,6 +360,7 @@ export function describeOfflineCopyRelease(
   result: OfflineCopyReleaseResult,
   formatSize: (bytes: number) => string,
 ): string {
+  if (result.releasedElsewhere) return "offline guide copy already freed by another tab";
   const target =
     result.stage === 1
       ? "offline guide copy"

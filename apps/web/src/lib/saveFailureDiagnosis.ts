@@ -134,7 +134,7 @@ export function retryQuotaWrite(
       for (const stage of [1, 2] as const) {
         const released = await releaseOfflineCopy(stage);
         requireCurrent();
-        if (!released.released) continue;
+        if (!released.released && !released.releasedElsewhere) continue;
         releasedAny = true;
         const detail = `IndexedDB retry (${bytes.byteLength} bytes) after ${describeSaveError(lastError)} (${describeOfflineCopyRelease(released, formatBytes)})`;
         try {

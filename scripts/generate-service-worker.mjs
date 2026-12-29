@@ -223,7 +223,22 @@ self.addEventListener("install", (event) => {
     };
     try {
       await inTurns(PRECACHE, INSTALL_PARALLEL, (path) => store(path, cache, path));
-      if (guide) await inTurns(GUIDE, INSTALL_PARALLEL, (path) => store(path, guide, guideKey(path), true));
+      if (guide && !(await guidePaused(await caches.keys()))) {
+        let guideStopped = false;
+        let guideChecked = 0;
+        await inTurns(GUIDE, INSTALL_PARALLEL, async (path) => {
+          if (guideStopped) return;
+          if (++guideChecked % 16 === 0 && (await guidePaused([META_CACHE]))) {
+            guideStopped = true;
+            return;
+          }
+          await store(path, guide, guideKey(path), true);
+        });
+        // If an autosave freed the guide while this install was writing it, remove what we added so it stays free.
+        if (guideStopped || (await guidePaused([META_CACHE]))) {
+          await Promise.all(addedGuideKeys.map((key) => guide.delete(key).catch(() => {})));
+        }
+      }
       await self.skipWaiting();
     } catch (error) {
       // A half-written new version cache after QuotaExceededError leaves origin storage full and breaks IndexedDB autosaves.
