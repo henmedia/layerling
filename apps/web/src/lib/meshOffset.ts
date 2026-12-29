@@ -2,6 +2,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { composePreservingCavities } from "@/lib/manifoldSkin";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -110,7 +111,7 @@ function withoutTinyCrumbs(kernel: ManifoldToplevel, solid: ManifoldSolid, befor
     const crumb = Math.min(beforeVolume * 1e-3, distance ** 3);
     const kept = pieces.filter((piece) => Math.abs(piece.volume()) > crumb);
     if (kept.length === pieces.length || kept.length === 0) return null;
-    const cleaned = kernel.Manifold.compose(kept);
+    const cleaned = composePreservingCavities(kernel, kept);
     if (cleaned.status() === "NoError" && !cleaned.isEmpty()) return cleaned;
     disposeManifold(cleaned);
     return null;
