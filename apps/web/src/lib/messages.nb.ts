@@ -4516,6 +4516,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Sideskrue utelatt ({arms}): armlengden må være minst {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Sideskruer utelatt: krever minst {minGrip} grepdybde og {minArm} armlengde.",
   "shelfConnector.type.corner3d": "3D-hjørne",
+  "shelfConnector.type.corner3dHint": "Skjøter tre plater i hjørnet av en kasse, f.eks. bunn, side og bakplate.",
   "prop.shelfConnectorStandOnCorner": "Stå på hjørnet",
   "prop.shelfConnectorStandOnCornerHint": "Skrives ut uten støtte.",
   "shelfConnector.arm.bottom": "Bunn",

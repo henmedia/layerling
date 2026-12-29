@@ -4474,6 +4474,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "已省略側面螺絲（{arms}）：臂長至少需要 {min}。",
   "shelfConnector.sideScrewOmittedBoth": "已省略側面螺絲：夾持深度至少需要 {minGrip}，臂長至少需要 {minArm}。",
   "shelfConnector.type.corner3d": "立體角",
+  "shelfConnector.type.corner3dHint": "在箱體角部連接三塊板材，例如底板、側板與背板。",
   "prop.shelfConnectorStandOnCorner": "以角著地",
   "prop.shelfConnectorStandOnCornerHint": "無需支撐即可列印。",
   "shelfConnector.arm.bottom": "底板",

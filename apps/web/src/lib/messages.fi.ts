@@ -4516,6 +4516,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Sivuruuvi jätetty pois ({arms}): haaran pituuden on oltava vähintään {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Sivuruuvit jätetty pois: vaatii vähintään {minGrip} urasyvyyden ja {minArm} haaran pituuden.",
   "shelfConnector.type.corner3d": "3D-kulma",
+  "shelfConnector.type.corner3dHint": "Yhdistää kolme levyä laatikon kulmassa, esim. pohja, sivu ja tausta.",
   "prop.shelfConnectorStandOnCorner": "Seiso kulman varassa",
   "prop.shelfConnectorStandOnCornerHint": "Tulostuu ilman tukia.",
   "shelfConnector.arm.bottom": "Pohja",

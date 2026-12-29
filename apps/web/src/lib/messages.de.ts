@@ -4532,6 +4532,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shelfConnector.sideScrewOmittedArmArms": "Seitenschraube weggelassen ({arms}): Armlänge braucht mindestens {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Seitenschrauben weggelassen: braucht mindestens {minGrip} Einstecktiefe und {minArm} Armlänge.",
   "shelfConnector.type.corner3d": "3D-Ecke",
+  "shelfConnector.type.corner3dHint": "Verbindet drei Bretter an der Ecke einer Kiste, z. B. Boden, Seite und Rückwand.",
   "prop.shelfConnectorStandOnCorner": "Auf der Ecke stehen",
   "prop.shelfConnectorStandOnCornerHint": "Druckt ohne Stützen.",
   "shelfConnector.arm.bottom": "Boden",

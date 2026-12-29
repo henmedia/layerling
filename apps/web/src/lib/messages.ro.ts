@@ -4684,6 +4684,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shelfConnector.sideScrewOmittedArmArms": "Șurub lateral omis ({arms}): lungimea brațului necesită cel puțin {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Șuruburile laterale omise: necesită adâncime de cel puțin {minGrip} și braț de cel puțin {minArm}.",
   "shelfConnector.type.corner3d": "Colț 3D",
+  "shelfConnector.type.corner3dHint": "Îmbină trei plăci la colțul unei cutii, de ex. bază, lateral și spate.",
   "prop.shelfConnectorStandOnCorner": "Sprijinit pe colț",
   "prop.shelfConnectorStandOnCornerHint": "Se printează fără suporturi.",
   "shelfConnector.arm.bottom": "Bază",

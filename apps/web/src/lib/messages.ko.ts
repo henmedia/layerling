@@ -4516,6 +4516,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "측면 나사 생략 ({arms}): 암 길이가 최소 {min} 이상이어야 합니다.",
   "shelfConnector.sideScrewOmittedBoth": "측면 나사 생략: 삽입 깊이 {minGrip} 이상, 암 길이 {minArm} 이상이 필요합니다.",
   "shelfConnector.type.corner3d": "3D 코너",
+  "shelfConnector.type.corner3dHint": "상자 모서리에서 바닥, 측면, 뒷면 같은 세 판재를 연결합니다.",
   "prop.shelfConnectorStandOnCorner": "모서리로 세우기",
   "prop.shelfConnectorStandOnCornerHint": "서포트 없이 출력됩니다.",
   "shelfConnector.arm.bottom": "바닥",

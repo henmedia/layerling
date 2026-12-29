@@ -4516,6 +4516,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "งดรูสกรูด้านข้าง ({arms}): ความยาวแขนต้องได้อย่างน้อย {min}",
   "shelfConnector.sideScrewOmittedBoth": "งดรูสกรูด้านข้าง: ต้องมีความลึกช่องสวมอย่างน้อย {minGrip} และความยาวแขนอย่างน้อย {minArm}",
   "shelfConnector.type.corner3d": "มุม 3 มิติ",
+  "shelfConnector.type.corner3dHint": "เชื่อมต่อแผ่นไม้สามแผ่นที่มุมกล่อง เช่น แผ่นล่าง แผ่นข้าง และแผ่นหลัง",
   "prop.shelfConnectorStandOnCorner": "ตั้งบนมุม",
   "prop.shelfConnectorStandOnCornerHint": "พิมพ์ได้โดยไม่ต้องใช้ซัพพอร์ต",
   "shelfConnector.arm.bottom": "แผ่นล่าง",

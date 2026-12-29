@@ -4516,6 +4516,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Skru sisi ditinggalkan ({arms}): panjang lengan perlu sekurang-kurangnya {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Skru sisi ditinggalkan: perlu kedalaman cengkaman sekurang-kurangnya {minGrip} dan panjang lengan {minArm}.",
   "shelfConnector.type.corner3d": "Sudut 3D",
+  "shelfConnector.type.corner3dHint": "Menyambung tiga papan di sudut kotak, cth. bawah, sisi dan belakang.",
   "prop.shelfConnectorStandOnCorner": "Berdiri di bucu",
   "prop.shelfConnectorStandOnCornerHint": "Mencetak tanpa sokongan.",
   "shelfConnector.arm.bottom": "Bawah",

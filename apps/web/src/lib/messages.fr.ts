@@ -4519,6 +4519,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Vis latérale omise ({arms}) : la longueur de bras doit être d'au moins {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Vis latérales omises : nécessite au moins {minGrip} de profondeur et {minArm} de bras.",
   "shelfConnector.type.corner3d": "Angle 3D",
+  "shelfConnector.type.corner3dHint": "Assemble trois planches à l'angle d'un caisson, par ex. fond, côté et dos.",
   "prop.shelfConnectorStandOnCorner": "Poser sur le coin",
   "prop.shelfConnectorStandOnCornerHint": "S'imprime sans supports.",
   "shelfConnector.arm.bottom": "Fond",

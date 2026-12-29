@@ -4803,6 +4803,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shelfConnector.sideScrewOmittedArmArms": "Boční šroub vynechán ({arms}): délka ramene musí být alespoň {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Boční šrouby vynechány: potřebují hloubku zasunutí alespoň {minGrip} a délku ramene alespoň {minArm}.",
   "shelfConnector.type.corner3d": "3D roh",
+  "shelfConnector.type.corner3dHint": "Spojuje tři desky v rohu skříňky, např. dno, bok a záda.",
   "prop.shelfConnectorStandOnCorner": "Postavit na roh",
   "prop.shelfConnectorStandOnCornerHint": "Tiskne se bez podpěr.",
   "shelfConnector.arm.bottom": "Dno",

@@ -5043,6 +5043,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shelfConnector.sideScrewOmittedArmArms": "حُذف البرغي الجانبي ({arms}): طول الذراع يحتاج إلى {min} على الأقل.",
   "shelfConnector.sideScrewOmittedBoth": "حُذفت البراغي الجانبية: يحتاج إلى عمق إدخال {minGrip} وطول ذراع {minArm} على الأقل.",
   "shelfConnector.type.corner3d": "زاوية ثلاثية الأبعاد",
+  "shelfConnector.type.corner3dHint": "يربط ثلاثة ألواح عند زاوية صندوق، مثل القاعدة والجانب والظهر.",
   "prop.shelfConnectorStandOnCorner": "الوقوف على الزاوية",
   "prop.shelfConnectorStandOnCornerHint": "يُطبع بدون دعامات.",
   "shelfConnector.arm.bottom": "القاعدة",

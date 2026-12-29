@@ -4533,6 +4533,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shelfConnector.sideScrewOmittedArmArms": "Zijschroef weggelaten ({arms}): armlengte heeft minstens {min} nodig.",
   "shelfConnector.sideScrewOmittedBoth": "Zijschroeven weggelaten: heeft minstens {minGrip} steekdiepte en {minArm} armlengte nodig.",
   "shelfConnector.type.corner3d": "3D-hoek",
+  "shelfConnector.type.corner3dHint": "Verbindt drie planken op de hoek van een kist, bijv. bodem, zijkant en achterwand.",
   "prop.shelfConnectorStandOnCorner": "Op de hoek staan",
   "prop.shelfConnectorStandOnCornerHint": "Print zonder steunen.",
   "shelfConnector.arm.bottom": "Bodem",

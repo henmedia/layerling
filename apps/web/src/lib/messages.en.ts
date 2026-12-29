@@ -4533,6 +4533,7 @@ export const MESSAGES_EN = {
   "shelfConnector.sideScrewOmittedArmArms": "Side screw omitted ({arms}): arm length needs at least {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Side screws omitted: needs grip depth at least {minGrip} and arm length at least {minArm}.",
   "shelfConnector.type.corner3d": "3D corner",
+  "shelfConnector.type.corner3dHint": "Joins three boards at the corner of a box, e.g. bottom, side and back.",
   "prop.shelfConnectorStandOnCorner": "Stand on the corner",
   "prop.shelfConnectorStandOnCornerHint": "Prints without supports.",
   "shelfConnector.arm.bottom": "Bottom",

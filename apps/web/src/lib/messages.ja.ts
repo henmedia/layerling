@@ -4524,6 +4524,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "側面ねじ穴を省略 ({arms}): アームの長さは {min} 以上必要です。",
   "shelfConnector.sideScrewOmittedBoth": "側面ねじ穴を省略: 差し込み深さ {minGrip} 以上、アームの長さ {minArm} 以上が必要です。",
   "shelfConnector.type.corner3d": "3Dコーナー",
+  "shelfConnector.type.corner3dHint": "箱の角で3枚の板（例：底板・側板・背板）を接合します。",
   "prop.shelfConnectorStandOnCorner": "角で立てる",
   "prop.shelfConnectorStandOnCornerHint": "サポートなしで造形できます。",
   "shelfConnector.arm.bottom": "底板",

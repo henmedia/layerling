@@ -4677,6 +4677,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shelfConnector.sideScrewOmittedArmArms": "בורג הצד הושמט ({arms}): אורך הזרוע צריך להיות לפחות {min}.",
   "shelfConnector.sideScrewOmittedBoth": "ברגי הצד הושמטו: נדרש עומק אחיזה של לפחות {minGrip} ואורך זרוע של לפחות {minArm}.",
   "shelfConnector.type.corner3d": "פינה תלת-ממדית",
+  "shelfConnector.type.corner3dHint": "מחבר שלושה לוחות בפינה של ארגז, למשל תחתית, דופן וגב.",
   "prop.shelfConnectorStandOnCorner": "עמידה על הפינה",
   "prop.shelfConnectorStandOnCornerHint": "מדפיס ללא תמיכות.",
   "shelfConnector.arm.bottom": "תחתית",

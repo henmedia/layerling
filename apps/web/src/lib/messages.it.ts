@@ -4588,6 +4588,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Vite laterale omessa ({arms}): la lunghezza del braccio richiede almeno {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Viti laterali omesse: servono almeno {minGrip} di profondità sede e {minArm} di braccio.",
   "shelfConnector.type.corner3d": "Angolo 3D",
+  "shelfConnector.type.corner3dHint": "Unisce tre pannelli nell'angolo di una scatola, ad es. fondo, fianco e schienale.",
   "prop.shelfConnectorStandOnCorner": "Poggia sullo spigolo",
   "prop.shelfConnectorStandOnCornerHint": "Stampa senza supporti.",
   "shelfConnector.arm.bottom": "Fondo",

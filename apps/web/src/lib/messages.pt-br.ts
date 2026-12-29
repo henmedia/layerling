@@ -4522,6 +4522,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Parafuso lateral omitido ({arms}): o braço precisa ter pelo menos {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Parafusos laterais omitidos: precisa de profundidade de pelo menos {minGrip} e braço de pelo menos {minArm}.",
   "shelfConnector.type.corner3d": "Canto 3D",
+  "shelfConnector.type.corner3dHint": "Une três tábuas no canto de uma caixa, por ex. base, lateral e fundo.",
   "prop.shelfConnectorStandOnCorner": "Apoiar no canto",
   "prop.shelfConnectorStandOnCornerHint": "Imprime sem suportes.",
   "shelfConnector.arm.bottom": "Base",

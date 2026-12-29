@@ -555,10 +555,10 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:library.section.wallSystem}} 下的 {{ui:shape.shelfConnector}} 用於產生將板材組裝成層架的連接件：{{ui:shelfConnector.type.corner}}、{{ui:shelfConnector.type.t}}、{{ui:shelfConnector.type.cross}}、{{ui:shelfConnector.type.straight}} 與 {{ui:shelfConnector.type.corner3d}}。四種平面類型在共用的封閉底面上形成 U 形槽，節點內部無隔牆，板材可直接頂緊拼接。
 
-![五種層板連接件並列展示，右側為設定面板。](shot:shelf-connector)
+![五種層板連接件（角、T、十字、直連與立在底腳上的立體角），另展示一次沿座標軸放置且槽口內插有三塊木板的立體角，右側為設定面板。](shot:shelf-connector)
 
 四種平面類型以封閉底面平放於列印平台、槽口朝上即可免支撐列印。{{ui:prop.shelfConnectorBoardThickness}} 輸入板材實際厚度，{{ui:prop.shelfConnectorClearance}} 為槽寬增加總間隙。開啟 {{ui:prop.shelfConnectorPerArm}} 可為各臂分別設定板厚；相對兩臂不同時，{{ui:prop.shelfConnectorAlign}} 可選 {{ui:shelfConnector.align.centered}} 或 {{ui:shelfConnector.align.flush}}。{{ui:prop.shelfConnectorArmLength}}、{{ui:prop.shelfConnectorGripDepth}}、{{ui:prop.shelfConnectorWall}}、{{ui:prop.shelfConnectorBase}} 與 {{ui:prop.shelfConnectorBrace}}（{{ui:shelfConnector.brace.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}）控制比例。
 
-{{ui:shelfConnector.type.corner3d}} 以單一實體連接三塊相互垂直的板材（{{ui:shelfConnector.arm.bottom}}、{{ui:shelfConnector.arm.side}} 與 {{ui:shelfConnector.arm.back}}）。每塊板兩面夾在朝節點封閉的槽口中，槽底由另兩塊板的內板構成，因此板材彼此不接觸，沿盒邊保留一個壁厚的間隙。預設開啟 {{ui:prop.shelfConnectorStandOnCorner}} 時，連接件以 54.7° 斜立在切平的三角形腳面上，無需支撐即可列印；因腳面較小，建議加 Brim 幫助附著。關閉後則沿軸向平放且不切腳面。{{ui:prop.shelfConnectorCorner}} 控制外角形狀（{{ui:shelfConnector.corner.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}），{{ui:prop.shelfConnectorFaceScrews}} 為每塊板在外板與內板上各開一個外側沉頭孔。
+{{ui:shelfConnector.type.corner3d}}在箱體角部連接三塊板材，例如{{ui:shelfConnector.arm.bottom}}、{{ui:shelfConnector.arm.side}}與{{ui:shelfConnector.arm.back}}。角節點與三條邊皆為實心，僅保留三個板材槽口；每塊板兩面夾緊，沿箱邊留出一個壁厚的間隙。預設開啟 {{ui:prop.shelfConnectorStandOnCorner}} 時，連接件立在實心角上切出的寬大平底腳上，所有板面呈 54.7°，無需支撐即可列印；底腳穩固貼合列印平台（僅壁厚很薄或臂很長時才需加 Brim）。關閉後則沿軸向平放且不切底腳。{{ui:prop.shelfConnectorCorner}} 控制外角形狀（{{ui:shelfConnector.corner.none}}、{{ui:shelfConnector.brace.straight}} 或 {{ui:shelfConnector.brace.rounded}}），{{ui:prop.shelfConnectorFaceScrews}} 為每塊板在外板與內板上各開一個外側沉頭孔。
 
 平面類型中，{{ui:prop.shelfConnectorBaseScrews}} 經底面鎖入板端面，{{ui:prop.shelfConnectorSideScrews}} 經兩側壁鎖入板面；在密底板或合板中，側壁螺絲比端面螺絲牢固得多。將 {{ui:prop.shelfConnectorScrewHead}} 設為與 {{ui:prop.shelfConnectorScrewHole}} 相等可建立直孔，空間不足的螺絲會自動省略並提示最小尺寸。支援邊緣處理與 STEP 匯出的精確 CAD 實體。

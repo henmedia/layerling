@@ -4777,6 +4777,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shelfConnector.sideScrewOmittedArmArms": "Pominięto wkręt boczny ({arms}): długość ramienia wymaga co najmniej {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Pominięto wkręty boczne: wymaga co najmniej {minGrip} głębokości osadzenia i {minArm} długości ramienia.",
   "shelfConnector.type.corner3d": "Narożnik 3D",
+  "shelfConnector.type.corner3dHint": "Łączy trzy płyty w narożniku skrzynki, np. dno, bok i tył.",
   "prop.shelfConnectorStandOnCorner": "Stój na narożniku",
   "prop.shelfConnectorStandOnCornerHint": "Drukuje się bez podpór.",
   "shelfConnector.arm.bottom": "Dno",

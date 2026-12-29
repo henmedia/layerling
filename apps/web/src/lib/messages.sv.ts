@@ -4605,6 +4605,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Sidoskruv utelämnad ({arms}): armlängden kräver minst {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Sidoskruvar utelämnade: kräver minst {minGrip} greppdjup och {minArm} armlängd.",
   "shelfConnector.type.corner3d": "3D-hörn",
+  "shelfConnector.type.corner3dHint": "Fogar samman tre skivor i hörnet av en låda, t.ex. botten, sida och bakstycke.",
   "prop.shelfConnectorStandOnCorner": "Stå på hörnet",
   "prop.shelfConnectorStandOnCornerHint": "Skrivs ut utan stöd.",
   "shelfConnector.arm.bottom": "Botten",

@@ -4603,6 +4603,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Tornillo lateral omitido ({arms}): la longitud de brazo necesita al menos {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Tornillos laterales omitidos: necesita profundidad de al menos {minGrip} y longitud de brazo de al menos {minArm}.",
   "shelfConnector.type.corner3d": "Esquina 3D",
+  "shelfConnector.type.corner3dHint": "Une tres tableros en la esquina de una caja, p. ej. base, lateral y trasera.",
   "prop.shelfConnectorStandOnCorner": "Apoyar en la esquina",
   "prop.shelfConnectorStandOnCornerHint": "Se imprime sin soportes.",
   "shelfConnector.arm.bottom": "Base",

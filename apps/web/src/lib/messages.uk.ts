@@ -4949,6 +4949,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shelfConnector.sideScrewOmittedArmArms": "Бічний гвинт пропущено ({arms}): довжина плеча має бути не менше {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Бічні гвинти пропущено: потрібна глибина паза не менше {minGrip} і довжина плеча не менше {minArm}.",
   "shelfConnector.type.corner3d": "3D-кутник",
+  "shelfConnector.type.corner3dHint": "З'єднує три плити в куті короба, напр. дно, бік і задню стінку.",
   "prop.shelfConnectorStandOnCorner": "Поставити на кут",
   "prop.shelfConnectorStandOnCornerHint": "Друкується без підтримок.",
   "shelfConnector.arm.bottom": "Дно",

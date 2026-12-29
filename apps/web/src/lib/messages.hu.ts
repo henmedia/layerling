@@ -4522,6 +4522,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Oldalcsavar elhagyva ({arms}): a karhossz legalább {min} legyen.",
   "shelfConnector.sideScrewOmittedBoth": "Oldalcsavarok elhagyva: legalább {minGrip} horonymélység és {minArm} karhossz szükséges.",
   "shelfConnector.type.corner3d": "3D sarok",
+  "shelfConnector.type.corner3dHint": "Három lapot köt össze egy doboz sarkánál, pl. alj, oldal és hátlap.",
   "prop.shelfConnectorStandOnCorner": "Sarkon állva",
   "prop.shelfConnectorStandOnCornerHint": "Támasz nélkül nyomtatható.",
   "shelfConnector.arm.bottom": "Alj",

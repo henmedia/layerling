@@ -4961,6 +4961,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shelfConnector.sideScrewOmittedArmArms": "Боковой винт пропущен ({arms}): длина плеча должна быть не менее {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Боковые винты пропущены: нужна глубина паза не менее {minGrip} и длина плеча не менее {minArm}.",
   "shelfConnector.type.corner3d": "3D-уголок",
+  "shelfConnector.type.corner3dHint": "Соединяет три плиты в углу короба, например дно, бок и заднюю стенку.",
   "prop.shelfConnectorStandOnCorner": "Поставить на угол",
   "prop.shelfConnectorStandOnCornerHint": "Печатается без поддержек.",
   "shelfConnector.arm.bottom": "Дно",

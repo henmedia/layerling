@@ -3807,6 +3807,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shelfConnector.sideScrewOmittedArmArms": "Stranski vijak izpuščen ({arms}): dolžina kraka mora biti vsaj {min}.",
   "shelfConnector.sideScrewOmittedBoth": "Stranski vijaki izpuščeni: potrebujeta se vsaj {minGrip} globine objema in {minArm} dolžine kraka.",
   "shelfConnector.type.corner3d": "3D-kotnik",
+  "shelfConnector.type.corner3dHint": "Združi tri plošče na kotu škatle, npr. dno, stranico in hrbet.",
   "prop.shelfConnectorStandOnCorner": "Stoj na vogalu",
   "prop.shelfConnectorStandOnCornerHint": "Tiska se brez podpor.",
   "shelfConnector.arm.bottom": "Dno",

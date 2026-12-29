@@ -4516,6 +4516,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shelfConnector.sideScrewOmittedArmArms": "Yan vida atlandı ({arms}): kol uzunluğu en az {min} olmalıdır.",
   "shelfConnector.sideScrewOmittedBoth": "Yan vidalar atlandı: en az {minGrip} yuva derinliği ve {minArm} kol uzunluğu gerekir.",
   "shelfConnector.type.corner3d": "3B köşe",
+  "shelfConnector.type.corner3dHint": "Bir kutunun köşesinde üç levhayı birleştirir; ör. alt, yan ve arka.",
   "prop.shelfConnectorStandOnCorner": "Köşe üzerinde dur",
   "prop.shelfConnectorStandOnCornerHint": "Desteksiz basılır.",
   "shelfConnector.arm.bottom": "Alt",
