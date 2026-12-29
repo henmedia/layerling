@@ -1098,6 +1098,11 @@ html[data-theme="dark"] .dashboard-trademark {
   align-self: center;
 }
 
+.toolbar-title-row-actions .toolbar-title-settings {
+  width: 32px;
+  height: 32px;
+}
+
 .dashboard-topbar-actions .language-switch,
 .dashboard-topbar-actions .theme-switch,
 .toolbar-title-row-actions .language-switch,
@@ -7049,7 +7054,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 0 5px;
+  padding: 0 2px;
   color: #73604c;
   font-size: 11px;
   font-weight: 600;
@@ -7906,6 +7911,12 @@ html[data-theme="dark"] .visibility-hidden-badge {
   white-space: nowrap;
 }
 
+.dashboard-legal.editor-legal a.dashboard-legal-sponsor {
+  margin-block: 0;
+  padding: 2px 10px;
+  line-height: 1.15;
+}
+
 @media (max-width: 900px) {
   .dashboard-legal.editor-legal {
     padding: 0 10px;
@@ -7921,10 +7932,25 @@ html[data-theme="dark"] .visibility-hidden-badge {
      of hard-clipping the pill or truncating the version number (e.g. v1.2...). */
   .dashboard-legal.editor-legal a.dashboard-legal-sponsor {
     flex: 0 0 auto;
-    padding: 4px 9px;
+    padding: 2px 9px;
   }
 
   .dashboard-legal.editor-legal .dashboard-legal-group:last-child {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-legal.editor-legal {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dashboard-legal.editor-legal .dashboard-legal-group {
+    flex: 0 0 auto;
+  }
+
+  .dashboard-legal.editor-legal .dashboard-legal-group a {
     flex: 0 0 auto;
   }
 }
