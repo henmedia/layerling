@@ -93,12 +93,17 @@ const distance = (a: SvgPoint, b: SvgPoint) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** A piece cut in two at its middle. */
 export function splitPiece(piece: SvgPiece): [SvgPiece, SvgPiece] {
-  const mid = (a: SvgPoint, b: SvgPoint) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  return splitPieceAt(piece, 0.5);
+}
+
+/** A piece cut in two at `share` of its parameter; both together are the piece itself. */
+function splitPieceAt(piece: SvgPiece, share: number): [SvgPiece, SvgPiece] {
+  const mid = (a: SvgPoint, b: SvgPoint) => ({ x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share });
   if (!piece.c1 || !piece.c2) {
     const centre = mid(piece.start, piece.end);
     return [{ start: piece.start, end: centre }, { start: centre, end: piece.end }];
   }
-  // de Casteljau at one half.
+  // de Casteljau.
   const a = mid(piece.start, piece.c1);
   const b = mid(piece.c1, piece.c2);
   const c = mid(piece.c2, piece.end);
@@ -294,18 +299,29 @@ function pieceSpan(piece: SvgPiece): number {
   return Math.max(chord, poly);
 }
 
-/** Smooths near-smooth joins along a closed ring or an open chain (never wrapping an open chain's ends). */
+/** How far turning one handle at a near-smooth join may move the outline in the sketch editor, in mm. */
+const SMOOTH_JOIN_SHIFT_MM = 0.05;
+
+/**
+ * Smooths near-smooth joins along a closed ring or an open chain (never wrapping an open chain's ends), and stays with
+ * the drawing: turning a whole long handle moves the outline by millimetres, so such a curve is cut a little way from
+ * the join, exactly on itself, and only the short handle there turns.
+ */
 function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
-  if (closed) return smoothedRing(chain);
   if (chain.length < 2) return chain;
   const limit = Math.cos((SMOOTH_JOIN_DEGREES * Math.PI) / 180);
   const unit = (from: SvgPoint, to: SvgPoint) => {
     const length = distance(from, to);
     return length > 0 ? { x: (to.x - from.x) / length, y: (to.y - from.y) / length, length } : null;
   };
-  for (let index = 0; index < chain.length - 1; index += 1) {
+  // Where each piece's handles turn to at its ends, all read from the drawing before anything is cut.
+  const turns = chain.map((): { start?: { x: number; y: number; length: number }; end?: { x: number; y: number; length: number } } => ({}));
+  // A handle of length l turned by the chord c between both directions moves its end by l * c, and the curve by 4/9 of that at most.
+  const kept = (length: number, from: SvgPoint, to: SvgPoint) => Math.min(length, (SMOOTH_JOIN_SHIFT_MM * 9) / 4 / Math.max(1e-12, distance(from, to)));
+  for (let index = 0; index < (closed ? chain.length : chain.length - 1); index += 1) {
+    const following = (index + 1) % chain.length;
     const piece = chain[index];
-    const next = chain[index + 1];
+    const next = chain[following];
     const join = piece.end;
     const arriving = piece.c2 ? unit(piece.c2, join) : unit(piece.start, join);
     const leaving = next.c1 ? unit(join, next.c1) : unit(join, next.end);
@@ -314,10 +330,27 @@ function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
     if (cos < limit || cos > 1 - 1e-15) continue;
     const along = !piece.c2 ? arriving : !next.c1 ? leaving : unit({ x: 0, y: 0 }, { x: arriving.x + leaving.x, y: arriving.y + leaving.y });
     if (!along) continue;
-    if (piece.c2) piece.c2 = { x: join.x - along.x * arriving.length, y: join.y - along.y * arriving.length };
-    if (next.c1) next.c1 = { x: join.x + along.x * leaving.length, y: join.y + along.y * leaving.length };
+    if (piece.c2) turns[index].end = { x: along.x, y: along.y, length: kept(arriving.length, arriving, along) };
+    if (next.c1) turns[following].start = { x: along.x, y: along.y, length: kept(leaving.length, leaving, along) };
   }
-  return chain;
+  return chain.flatMap((piece, index) => {
+    const { start, end } = turns[index];
+    const pieces = [piece];
+    if (start) {
+      const share = start.length / distance(piece.start, pieces[0].c1!);
+      if (share < 1) pieces.splice(0, 1, ...splitPieceAt(pieces[0], share));
+      pieces[0].c1 = { x: piece.start.x + start.x * start.length, y: piece.start.y + start.y * start.length };
+    }
+    if (end) {
+      const last = pieces.length - 1;
+      const share = end.length / distance(pieces[last].c2!, piece.end);
+      if (share < 1) pieces.splice(last, 1, ...splitPieceAt(pieces[last], 1 - share));
+      const cut = pieces[pieces.length - 1];
+      const length = Math.min(end.length, distance(cut.c2!, piece.end));
+      cut.c2 = { x: piece.end.x - end.x * length, y: piece.end.y - end.y * length };
+    }
+    return pieces;
+  });
 }
 
 /** One closed ring or open chain from a sub-path, dropping sub-0.01 mm pieces and merging near-coincident ends. */
@@ -371,7 +404,7 @@ function subPathChain(path: THREE.Path, closed: boolean, tolerance: number): Svg
       pieces.splice(longest, 1, ...splitPiece(pieces[longest]));
     }
   }
-  return smoothedChain(pieces, closed);
+  return pieces;
 }
 
 /**
@@ -428,7 +461,7 @@ export function sketchImportFromSvg(
         MAX_SVG_SKETCH_SEGMENTS,
       );
     }
-    chains.push({ pieces: chain, closed });
+    chains.push({ pieces: smoothedChain(chain, closed), closed });
   }
   if (!chains.length) {
     throw new SvgSketchImportError("empty", "SVG has no drawable paths");
