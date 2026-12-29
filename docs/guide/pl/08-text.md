@@ -32,7 +32,7 @@ Krawędzie tekstu też można fazować albo zaokrąglać, prostego i na łuku, z
 
 ## Twoje czcionki
 
-Lista {{ui:prop.font}} rysuje każdą czcionkę jej własnymi literami, słowami twojego tekstu, więc widzisz, jak będzie wyglądać, zanim ją wybierzesz. W oknie opisanym niżej wszystkie czcionki pokazują swoje nazwy własnymi literami. Na liście działają strzałki i [[Enter]], a litera przeskakuje do następnej czcionki, która się od niej zaczyna.
+Lista {{ui:prop.font}} rysuje każdą czcionkę jej własnymi literami, słowami twojego tekstu, więc widzisz, jak będzie wyglądać, zanim ją wybierzesz. Najedź wskaźnikiem na pozycję albo przejdź do niej strzałkami, a tekst w widoku 3D na ten czas przybierze tę czcionkę; nic się nie zmienia, dopóki jej nie wybierzesz, a zamknięcie listy przywraca poprzednią czcionkę. W oknie opisanym niżej wszystkie czcionki pokazują swoje nazwy własnymi literami. Na liście działają strzałki i [[Enter]], a litera przeskakuje do następnej czcionki, która się od niej zaczyna.
 
 Oprócz ośmiu wbudowanych krojów możesz użyć dowolnej własnej czcionki: pliku czcionki z komputera albo, w Chrome i Edge, czcionki zainstalowanej na komputerze. Wybierz {{ui:font.manage}} na dole listy {{ui:prop.font}}. Otworzy się okno {{ui:font.title}}.
 

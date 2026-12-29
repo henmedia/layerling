@@ -298,7 +298,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 {{ui:workspace.startWithScrollbars}}: projekt otwiera się wtedy z paskami przewijania widoku. Ustawienie zapisuje się z projektem i przez {{ui:workspace.makeDefault}}.
 
-{{ui:workspace.showViewBar}}: wyłączone, paska widoku nie ma w edytorze 3D; szkic zachowuje swój. Narzędzia pomiarowe znikają razem z nim, chyba że włączone jest {{ui:workspace.measureBar}}: wtedy są na własnym pasku, który przesuwa się, ciągnąc strzałkę, i zwija kliknięciem. Oba ustawienia pamięta ta przeglądarka, nie projekt.
+{{ui:workspace.showViewBar}}: wyłączone, paska widoku nie ma w edytorze 3D; szkic zachowuje swój. Narzędzia pomiarowe znikają razem z nim, chyba że włączone jest {{ui:workspace.measureBar}}: wtedy „Zmierz”, kątownik, kątomierz i widok przekroju są na własnym pasku, który przesuwa się, ciągnąc strzałkę, i zwija jej kliknięciem. Oba ustawienia pamięta ta przeglądarka, nie projekt.
 
 {{ui:workspace.viewBarOpensOnHover}}: zwinięty pasek widoku otwiera się, gdy mysz jest nad jego strzałką, i zwija się ponownie chwilę po tym, jak mysz go opuści, chyba że używasz jednego z jego narzędzi. Kliknięcie strzałki, gdy jest tak otwarty, pozostawia go otwartym. Działa tylko z myszą; na ekranie dotykowym pasek otwiera stuknięcie, jak dotąd.
 
