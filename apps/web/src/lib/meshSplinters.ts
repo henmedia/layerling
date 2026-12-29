@@ -413,10 +413,17 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   }
   const candidates = new Set<number>();
   triangles.forEach((_count, root) => candidates.add(root));
-  // The piece with the most triangles is the body itself, whatever its size.
+  const { volume, box } = measuredPieces(mesh, pieces);
+  // The piece with the most triangles is the body itself, whatever its size. Prefer positive-volume outer shells
+  // so a finely tessellated internal cavity (negative volume) never displaces a simpler outer shell.
+  let hasPositive = false;
+  triangles.forEach((_count, root) => {
+    if ((volume.get(root) ?? 0) > 0) hasPositive = true;
+  });
   let largestRoot = -1;
   let largestCount = -1;
   triangles.forEach((count, root) => {
+    if (hasPositive && !((volume.get(root) ?? 0) > 0)) return;
     if (count > largestCount) {
       largestCount = count;
       largestRoot = root;
@@ -460,15 +467,19 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
     if (edgeUses[slot] !== 2) openRoots.add(find(edgeCorner[slot]));
   }
 
-  const { volume, box } = measuredPieces(mesh, pieces);
-
+  const positiveRoots = hasPositive ? [...triangles.keys()].filter((root) => (volume.get(root) ?? 0) > 0) : [];
   const splinters = new Set<number>();
   candidates.forEach((root) => {
     const bounds = box.get(root)!;
     const boxVolume = (bounds[3] - bounds[0]) * (bounds[4] - bounds[1]) * (bounds[5] - bounds[2]);
-    const solid = Math.abs(volume.get(root) ?? 0);
+    const rawVolume = volume.get(root) ?? 0;
+    const solid = Math.abs(rawVolume);
     if (solid < SPLINTER_NO_VOLUME) {
       splinters.add(root);
+      return;
+    }
+    // A closed negative-volume shell enclosed inside a positive-volume body is an internal cavity, never a loose splinter.
+    if (rawVolume < 0 && !openRoots.has(root) && positiveRoots.some((other) => (volume.get(other) ?? 0) > solid && boxWithin(bounds, box.get(other)!))) {
       return;
     }
     if (Math.max(bounds[3] - bounds[0], bounds[4] - bounds[1], bounds[5] - bounds[2]) >= SPLINTER_MAX_SIZE) return;
