@@ -528,7 +528,7 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Valoarea se setează la {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}} La dimensiunea normală, 1,2 mm este valoarea obișnuită, iar de la 1,5 mm pereții ating butonii de dedesubt. Încearcă mai întâi pe o singură piesă: cu pereți mai groși, piesele se desprind mai greu. {{ui:brick.playForAll}} transmite mai departe și grosimea peretelui.
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} La dimensiunea normală, 1,2 mm este valoarea obișnuită, iar de la 1,5 mm pereții ating nopii de dedesubt. Încearcă mai întâi pe o singură cărămidă: cu pereți mai groși, cărămizile se desprind mai greu. {{ui:brick.playForAll}} transmite mai departe și grosimea peretelui.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Cadrul urmează setările. Cu excepția mărimii libere, tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.

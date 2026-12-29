@@ -31221,6 +31221,8 @@ export function LayerlingEditor({
         const bytes = await exportLylProject({
           projectId: sourceProjectId,
           ...saveFields,
+          // Named here because a design never saved keeps its text without an id.
+          presentationText: readPresentationText(sourceProjectId),
           extraFiles,
           shapes: projectShapes,
           notes: view ? view.notes : notesRef.current,
