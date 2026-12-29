@@ -2100,7 +2100,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "退出工作平面或卷尺模式；关闭其他测量工具和剖视图的工具窗口（剖切保留）",
   "shortcuts.tapeWholeEdges": "卷尺：这一次点击改为整条边而不是点，或反过来",
   "shortcuts.tapeDelete": "卷尺：删除点击的测量",
-  "shortcuts.sketchEscape": "放下工具（回到“选择”），然后清除选择",
+  "shortcuts.sketchEscape": "结束画线，放下工具（回到“选择”），然后清除选择",
   "shortcuts.sketchDelete": "删除选中的元素",
   "shortcuts.sketchRotate": "将闭合草图旋转 45°",
   "shortcuts.sketchLockImage": "锁定或解锁选中的轮廓或参考图",

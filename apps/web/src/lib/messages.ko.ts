@@ -2132,7 +2132,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "작업 평면 또는 줄자 모드 종료, 다른 측정 도구 및 단면 보기의 도구 창 닫기(단면은 그대로 유지)",
   "shortcuts.tapeWholeEdges": "줄자: 이번 클릭에서 점 대신 모서리 전체 선택(또는 그 반대)",
   "shortcuts.tapeDelete": "줄자: 클릭한 측정값 삭제",
-  "shortcuts.sketchEscape": "도구 내려놓기(선택 모드로 복귀) 후 선택 해제",
+  "shortcuts.sketchEscape": "선 마치기, 도구 내려놓기(선택 모드로 복귀) 후 선택 해제",
   "shortcuts.sketchDelete": "선택한 요소 삭제",
   "shortcuts.sketchRotate": "닫힌 스케치를 45° 회전",
   "shortcuts.sketchLockImage": "선택한 윤곽선 또는 참고 이미지 잠금/잠금 해제",

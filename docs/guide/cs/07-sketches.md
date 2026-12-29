@@ -62,6 +62,7 @@ Klikejte na body jeden po druhém.
 ::: Uzavření nebo ukončení čáry
 Obrys uzavřete posledním kliknutím na první bod.
 Řadu čar ukončíte bez uzavření obrysu pravým kliknutím bez pohybu ukazatele nebo dvojklikem na poslední bod.
+Řadu ukončí i [[Esc]] a nástroj zůstane aktivní pro další čáru; druhé [[Esc]] se vrátí k {{ui:sketch.select}}.
 Když uprostřed řady přepnete na {{ui:sketch.line}}, {{ui:sketch.bezier}} nebo {{ui:sketch.smooth}}, čára pokračuje od posledního bodu.
 => Těleso vzniká pouze z **uzavřeného** obrysu.
 :::
@@ -386,7 +387,7 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 
 | Klávesa | Význam |
 | --- | --- |
-| [[Esc]] | odložení nástroje pro poznámky; jinak odložení nástroje (zpět na {{ui:sketch.select}}), pak zrušení výběru |
+| [[Esc]] | odložení nástroje pro poznámky; jinak ukončení rozkreslené čáry, potom odložení nástroje (zpět na {{ui:sketch.select}}), pak zrušení výběru |
 | [[Delete]] | odstranění vybraného prvku |
 | [[Ctrl]]+[[C]] | kopírování |
 | [[Ctrl]]+[[X]] | vyjmutí |

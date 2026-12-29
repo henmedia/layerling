@@ -2216,7 +2216,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Lämna arbetsyte- eller måttbandsläge; stäng de andra mätverktygen och snittvyns verktygsfönster (snittet ligger kvar)",
   "shortcuts.tapeWholeEdges": "Måttband: för det här klicket hela kanter i stället för punkter, eller tvärtom",
   "shortcuts.tapeDelete": "Måttband: ta bort den klickade mätningen",
-  "shortcuts.sketchEscape": "Lägg ner verktyget (tillbaka till Markera), rensa sedan markeringen",
+  "shortcuts.sketchEscape": "Avsluta linjen, lägg ner verktyget (tillbaka till Markera), rensa sedan markeringen",
   "shortcuts.sketchDelete": "Ta bort det markerade elementet",
   "shortcuts.sketchRotate": "Rotera en sluten skiss 45°",
   "shortcuts.sketchLockImage": "Lås eller lås upp den markerade konturen eller referensbilden",

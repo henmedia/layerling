@@ -2187,7 +2187,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.leaveMode": "יציאה ממצב מישור עבודה או סרט מדידה; סגירת שאר כלי המדידה וחלון הכלי של תצוגת החתך (החתך נשאר)",
   "shortcuts.tapeWholeEdges": "סרט מדידה: בלחיצה הזו, קצוות שלמים במקום נקודות, או להפך",
   "shortcuts.tapeDelete": "סרט מדידה: למחוק את המדידה שנלחצה",
-  "shortcuts.sketchEscape": "הנחת הכלי (חזרה ל«בחירה»), ואז ניקוי הבחירה",
+  "shortcuts.sketchEscape": "סיום הקו, הנחת הכלי (חזרה ל«בחירה»), ואז ניקוי הבחירה",
   "shortcuts.sketchDelete": "מחיקת הרכיב הנבחר",
   "shortcuts.sketchRotate": "סיבוב סקיצה סגורה ב-45°",
   "shortcuts.sketchLockImage": "נעילה או ביטול נעילה של קו המתאר הנבחר או תמונת הייחוס",

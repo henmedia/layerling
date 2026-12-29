@@ -2346,7 +2346,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.leaveMode": "مغادرة وضع سطح العمل أو شريط القياس؛ إغلاق أدوات القياس الأخرى ونافذة أداة عرض المقطع (يبقى المقطع)",
   "shortcuts.tapeWholeEdges": "شريط القياس: لهذه النقرة حواف كاملة بدل النقاط، أو العكس",
   "shortcuts.tapeDelete": "شريط القياس: حذف القياس الذي تم النقر عليه",
-  "shortcuts.sketchEscape": "ترك الأداة (العودة إلى «تحديد»)، ثم إلغاء التحديد",
+  "shortcuts.sketchEscape": "إنهاء الخط، ثم ترك الأداة (العودة إلى «تحديد»)، ثم إلغاء التحديد",
   "shortcuts.sketchDelete": "حذف العنصر المحدد",
   "shortcuts.sketchRotate": "تدوير رسم تخطيطي مغلق بـ 45 درجة",
   "shortcuts.sketchLockImage": "قفل الحد الخارجي المحدد أو الصورة المرجعية أو فتح قفلهما",

@@ -62,6 +62,7 @@ Kattints egymás után pontokra.
 ::: Vonal lezárása vagy befejezése
 A körvonal lezárásához a végén kattints újra az első pontra.
 Ha a vonalláncot a körvonal lezárása nélkül fejeznéd be, kattints jobb gombbal a mutató mozgatása nélkül, vagy kattints duplán az utolsó pontra.
+Az [[Esc]] is befejezi a láncot, és az eszköz aktív marad a következő vonalhoz; egy második [[Esc]] visszatér a {{ui:sketch.select}} eszközhöz.
 Ha a lánc közepén átváltasz a {{ui:sketch.line}}, {{ui:sketch.bezier}} vagy {{ui:sketch.smooth}} eszközre, a vonal az utolsó ponttól folytatódik.
 => Test csak **zárt** körvonalból lesz.
 :::
@@ -386,7 +387,7 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 
 | Billentyű | Hatás |
 | --- | --- |
-| [[Esc]] | a jegyzeteszköz letétele; különben az eszköz letétele (vissza: {{ui:sketch.select}}), majd a kijelölés megszüntetése |
+| [[Esc]] | a jegyzeteszköz letétele; különben a megkezdett vonal befejezése, aztán az eszköz letétele (vissza: {{ui:sketch.select}}), majd a kijelölés megszüntetése |
 | [[Delete]] | a kijelölt elem törlése |
 | [[Ctrl]]+[[C]] | a kijelölés másolása |
 | [[Ctrl]]+[[X]] | a kijelölés kivágása |

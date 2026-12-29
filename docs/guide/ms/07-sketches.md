@@ -62,6 +62,7 @@ Klik titik satu demi satu.
 ::: Menutup atau menamatkan garis
 Untuk menutup garis luar, klik titik pertama semula di penghujungnya.
 Untuk menamatkan rantaian garis tanpa menutup garis luar, klik kanan tanpa menggerakkan penunjuk, atau klik dua kali pada titik terakhir.
+[[Esc]] juga menamatkan rantaian, dan alat kekal aktif untuk garis seterusnya; [[Esc]] kedua kembali ke {{ui:sketch.select}}.
 Jika anda bertukar kepada {{ui:sketch.line}}, {{ui:sketch.bezier}} atau {{ui:sketch.smooth}} di pertengahan rantaian, garis bersambung dari titik terakhirnya.
 => Jasad hanya terhasil daripada garis luar yang **tertutup**.
 :::
@@ -386,7 +387,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 
 | Kekunci | Kesan |
 | --- | --- |
-| [[Esc]] | letakkan alat nota; jika tidak, letakkan alat semasa (kembali ke {{ui:sketch.select}}), kemudian kosongkan pilihan |
+| [[Esc]] | letakkan alat nota; jika tidak, tamatkan garis yang sedang dilukis, kemudian letakkan alat semasa (kembali ke {{ui:sketch.select}}), kemudian kosongkan pilihan |
 | [[Del]] | padam elemen yang dipilih |
 | [[Ctrl]]+[[C]] | salin pilihan |
 | [[Ctrl]]+[[X]] | potong pilihan |

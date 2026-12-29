@@ -62,6 +62,7 @@ Haz clic en un punto tras otro.
 ::: Cerrar o terminar una línea
 Para cerrar el contorno, al final vuelve a hacer clic en el primer punto.
 Para terminar la cadena de líneas sin cerrar el contorno, haz clic derecho sin mover el puntero o doble clic en el último punto.
+[[Esc]] también termina la cadena, y la herramienta sigue activa para la línea siguiente; un segundo [[Esc]] vuelve a {{ui:sketch.select}}.
 Si en medio de la cadena cambias a {{ui:sketch.line}}, {{ui:sketch.bezier}} o {{ui:sketch.smooth}}, la línea sigue desde el último punto.
 => Un cuerpo solo sale de un contorno **cerrado**.
 :::
@@ -386,7 +387,7 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 
 | Tecla | Efecto |
 | --- | --- |
-| [[Esc]] | soltar la herramienta de notas; si no, soltar la herramienta (volver a {{ui:sketch.select}}) y, después, quitar la selección |
+| [[Esc]] | soltar la herramienta de notas; si no, terminar la línea en curso y luego soltar la herramienta (volver a {{ui:sketch.select}}) y, después, quitar la selección |
 | [[Supr]] | eliminar el elemento seleccionado |
 | [[Ctrl]]+[[C]] | copiar la selección |
 | [[Ctrl]]+[[X]] | cortar la selección |

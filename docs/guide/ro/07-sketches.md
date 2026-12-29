@@ -62,6 +62,7 @@ Fă clic pe puncte unul după altul.
 ::: Închiderea sau încheierea unei linii
 Ca să închizi conturul, fă clic din nou pe primul punct la sfârșit.
 Ca să încheii lanțul de linii fără a închide conturul, fă clic dreapta fără a mișca cursorul sau fă dublu clic pe ultimul punct.
+Și [[Esc]] încheie lanțul, iar instrumentul rămâne activ pentru linia următoare; un al doilea [[Esc]] revine la {{ui:sketch.select}}.
 Dacă treci la {{ui:sketch.line}}, {{ui:sketch.bezier}} sau {{ui:sketch.smooth}} în mijlocul unui lanț, linia continuă din ultimul ei punct.
 => Un corp rezultă doar dintr-un contur **închis**.
 :::
@@ -386,7 +387,7 @@ Copacul de lângă o casă, o siluetă în fața unui fundal aglomerat – acolo
 
 | Tastă | Efect |
 | --- | --- |
-| [[Esc]] | lasă jos instrumentul de notițe; altfel lasă jos instrumentul (înapoi la {{ui:sketch.select}}), apoi golește selecția |
+| [[Esc]] | lasă jos instrumentul de notițe; altfel încheie linia începută, lasă jos instrumentul (înapoi la {{ui:sketch.select}}), apoi golește selecția |
 | [[Delete]] | șterge elementul selectat |
 | [[Ctrl]]+[[C]] | copiază selecția |
 | [[Ctrl]]+[[X]] | taie selecția |

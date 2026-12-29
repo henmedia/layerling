@@ -2247,7 +2247,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.leaveMode": "Вийти з режиму робочої площини або рулетки; закрити інші вимірювальні інструменти й вікно інструмента розрізу (розріз лишається)",
   "shortcuts.tapeWholeEdges": "Рулетка: для цього клацання цілі ребра замість точок або навпаки",
   "shortcuts.tapeDelete": "Рулетка: видалити вимір, на якому клацнули",
-  "shortcuts.sketchEscape": "Відкласти інструмент (назад до «Вибрати»), потім зняти вибір",
+  "shortcuts.sketchEscape": "Завершити лінію, відкласти інструмент (назад до «Вибрати»), потім зняти вибір",
   "shortcuts.sketchDelete": "Видалити вибраний елемент",
   "shortcuts.sketchRotate": "Повернути замкнений ескіз на 45°",
   "shortcuts.sketchLockImage": "Заблокувати або розблокувати вибраний контур чи опорне зображення",

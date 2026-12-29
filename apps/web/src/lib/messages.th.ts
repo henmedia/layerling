@@ -2132,7 +2132,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "ออกจากโหมดระนาบทำงานหรือตลับเมตร ปิดเครื่องมือวัดอื่นและหน้าต่างเครื่องมือของมุมมองตัดขวาง (รอยตัดยังคงอยู่)",
   "shortcuts.tapeWholeEdges": "ตลับเมตร: สำหรับการคลิกครั้งนี้ ใช้ทั้งขอบแทนจุด หรือกลับกัน",
   "shortcuts.tapeDelete": "ตลับเมตร: ลบการวัดที่คลิก",
-  "shortcuts.sketchEscape": "วางเครื่องมือลง (กลับไปเลือก) แล้วยกเลิกการเลือก",
+  "shortcuts.sketchEscape": "จบเส้น วางเครื่องมือลง (กลับไปเลือก) แล้วยกเลิกการเลือก",
   "shortcuts.sketchDelete": "ลบองค์ประกอบที่เลือก",
   "shortcuts.sketchRotate": "หมุนสเก็ตช์ปิด 45°",
   "shortcuts.sketchLockImage": "ล็อกหรือปลดล็อกเส้นขอบที่เลือกหรือภาพอ้างอิง",

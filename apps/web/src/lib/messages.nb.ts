@@ -2132,7 +2132,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Forlat arbeidsplan- eller målebåndmodus; lukk de andre måleverktøyene og verktøyvinduet til snittvisningen (snittet blir værende)",
   "shortcuts.tapeWholeEdges": "Målebånd: for dette klikket, hele kanter i stedet for punkter, eller omvendt",
   "shortcuts.tapeDelete": "Målebånd: slett målingen du klikker på",
-  "shortcuts.sketchEscape": "Legg fra deg verktøyet (tilbake til Velg), og fjern deretter utvalget",
+  "shortcuts.sketchEscape": "Avslutt linjen, legg fra deg verktøyet (tilbake til Velg), og fjern deretter utvalget",
   "shortcuts.sketchDelete": "Slett det valgte elementet",
   "shortcuts.sketchRotate": "Roter en lukket skisse 45°",
   "shortcuts.sketchLockImage": "Lås eller lås opp det valgte omrisset eller referansebildet",

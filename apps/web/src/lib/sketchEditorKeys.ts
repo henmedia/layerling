@@ -3,7 +3,7 @@ import { escapeWasHandled } from "@/lib/escapeHandled";
 
 /** What the editor does for each key in sketch mode; the key handling itself lives here. */
 export type SketchEditorKeyActions = {
-  /** Esc: put the tool down, then clear the selection (#664). */
+  /** Esc: end the line being drawn (#3190), put the tool down, then clear the selection (#664). */
   escape: () => void;
   deleteSelection: () => void;
   undo: () => void;

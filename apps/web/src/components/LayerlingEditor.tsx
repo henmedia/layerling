@@ -33905,14 +33905,19 @@ export function LayerlingEditor({
       if (sketchActive && toolbarMode === "sketch") {
         handleSketchEditorKey(event, {
           escape: () => {
-            // As in 3D: first a carried shape or tool goes down, then the selection (#664, #2526).
+            // As in 3D: first a carried shape or tool goes down, then the selection (#664, #2526). A line being drawn
+            // ends before its tool does (#3190), as with a right click.
+            const lineOpen = sketchActivePointId !== null && sketchProfile.points.some((point) => point.id === sketchActivePointId);
+            const escapeAction = sketchEscapeAction(sketchTool, lineOpen);
             if (sketchCruisePrimitiveRef.current) {
               setSketchCruisePrimitive(null);
               setNotice("");
             } else if (noteMode) {
               setNoteMode(false);
               setNotice("");
-            } else if (sketchEscapeAction(sketchTool) === "selectTool") {
+            } else if (escapeAction === "endLine") {
+              setSketchActivePointId(null);
+            } else if (escapeAction === "selectTool") {
               setActiveSketchTool("select");
             } else if (!sketchSelection && viewModeRef.current === "preview") {
               // Nothing left to put down: the preview ends (Discussion #2954).
@@ -34439,6 +34444,7 @@ export function LayerlingEditor({
     chooseSketchTool,
     openSketchImagePicker,
     sketchSelection,
+    sketchActivePointId,
     sketchTool,
     setActiveSketchTool,
     sketchUndo,

@@ -2143,7 +2143,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.leaveMode": "Arbeitsebenen- oder Maßband-Modus verlassen; die anderen Messwerkzeuge und das Werkzeugfenster der Schnittansicht schließen (der Schnitt bleibt)",
   "shortcuts.tapeWholeEdges": "Maßband: für diesen Klick ganze Kanten statt Punkte, oder umgekehrt",
   "shortcuts.tapeDelete": "Maßband: die angeklickte Messung löschen",
-  "shortcuts.sketchEscape": "Werkzeug ablegen (zurück zu Auswählen), dann Auswahl aufheben",
+  "shortcuts.sketchEscape": "Linie beenden, Werkzeug ablegen (zurück zu Auswählen), dann Auswahl aufheben",
   "shortcuts.sketchDelete": "Gewähltes Element löschen",
   "shortcuts.sketchRotate": "Geschlossene Skizze um 45° drehen",
   "shortcuts.sketchLockImage": "Gewählten Umriss oder Vorlagenbild sperren oder entsperren",

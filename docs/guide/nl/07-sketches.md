@@ -62,6 +62,7 @@ Klik punten na elkaar aan.
 ::: Een lijn sluiten of beëindigen
 Om de omtrek te sluiten klik je aan het eind het eerste punt weer aan.
 Om de reeks lijnen te beëindigen zonder de omtrek te sluiten klik je met rechts zonder de aanwijzer te bewegen, of dubbelklik je op het laatste punt.
+Ook [[Esc]] beëindigt de reeks, en het gereedschap blijft actief voor de volgende lijn; een tweede [[Esc]] gaat terug naar {{ui:sketch.select}}.
 Schakel je midden in de reeks over op {{ui:sketch.line}}, {{ui:sketch.bezier}} of {{ui:sketch.smooth}}, dan gaat de lijn verder vanaf het laatste punt.
 => Een lichaam ontstaat alleen uit een **gesloten** omtrek.
 :::
@@ -386,7 +387,7 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 
 | Toets | Werking |
 | --- | --- |
-| [[Esc]] | notitiegereedschap neerleggen; anders gereedschap neerleggen (terug naar {{ui:sketch.select}}), dan selectie opheffen |
+| [[Esc]] | notitiegereedschap neerleggen; anders de begonnen lijn beëindigen, dan gereedschap neerleggen (terug naar {{ui:sketch.select}}), dan selectie opheffen |
 | [[Delete]] | geselecteerd element verwijderen |
 | [[Ctrl]]+[[C]] | selectie kopiëren |
 | [[Ctrl]]+[[X]] | selectie knippen |

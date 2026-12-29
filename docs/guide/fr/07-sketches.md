@@ -62,6 +62,7 @@ Cliquez des points l'un après l'autre.
 ::: Fermer ou terminer une ligne
 Pour fermer le contour, cliquez à nouveau sur le premier point à la fin.
 Pour terminer la suite de lignes sans fermer le contour, faites un clic droit sans bouger le pointeur, ou double-cliquez sur le dernier point.
+[[Esc]] termine aussi la suite, et l'outil reste actif pour la ligne suivante ; un deuxième [[Esc]] revient à {{ui:sketch.select}}.
 Si vous passez à {{ui:sketch.line}}, {{ui:sketch.bezier}} ou {{ui:sketch.smooth}} au milieu d'une suite, la ligne continue depuis son dernier point.
 => Un corps vient uniquement d'un contour **fermé**.
 :::
@@ -386,7 +387,7 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 
 | Clé | Effet |
 | --- | --- |
-| [[Esc]] | reposer l'outil de note ; sinon reposer l'outil (retour à {{ui:sketch.select}}), puis effacer la sélection |
+| [[Esc]] | reposer l'outil de note ; sinon terminer la ligne en cours, puis reposer l'outil (retour à {{ui:sketch.select}}), puis effacer la sélection |
 | [[Suppr]] | supprimer l'élément sélectionné |
 | [[Ctrl]]+[[C]] | copier la sélection |
 | [[Ctrl]]+[[X]] | couper la sélection |

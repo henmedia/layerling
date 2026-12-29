@@ -2132,7 +2132,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Keluar daripada mod Workplane atau pita ukur; tutup alat pengukuran lain dan tetingkap alat paparan keratan (potongan kekal)",
   "shortcuts.tapeWholeEdges": "Pita ukur: untuk klik ini, pilih tepi penuh dan bukannya titik, atau sebaliknya",
   "shortcuts.tapeDelete": "Pita ukur: padam ukuran yang diklik",
-  "shortcuts.sketchEscape": "Letakkan alat (kembali ke Pilih), kemudian kosongkan pilihan",
+  "shortcuts.sketchEscape": "Tamatkan garis, letakkan alat (kembali ke Pilih), kemudian kosongkan pilihan",
   "shortcuts.sketchDelete": "Padam elemen yang dipilih",
   "shortcuts.sketchRotate": "Putar lakaran tertutup sebanyak 45°",
   "shortcuts.sketchLockImage": "Kunci atau buka kunci garis luar atau imej rujukan yang dipilih",

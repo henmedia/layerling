@@ -2143,7 +2143,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.leaveMode": "Werkvlak- of meetlintmodus verlaten; de andere meetgereedschappen en het gereedschapsvenster van de doorsnede sluiten (de doorsnede blijft)",
   "shortcuts.tapeWholeEdges": "Meetlint: voor deze klik hele randen in plaats van punten, of andersom",
   "shortcuts.tapeDelete": "Meetlint: de aangeklikte meting verwijderen",
-  "shortcuts.sketchEscape": "Gereedschap neerleggen (terug naar Selecteren), dan selectie opheffen",
+  "shortcuts.sketchEscape": "Lijn beëindigen, gereedschap neerleggen (terug naar Selecteren), dan selectie opheffen",
   "shortcuts.sketchDelete": "Geselecteerd element verwijderen",
   "shortcuts.sketchRotate": "Gesloten schets 45° draaien",
   "shortcuts.sketchLockImage": "Geselecteerde omtrek of referentieafbeelding vergrendelen of ontgrendelen",

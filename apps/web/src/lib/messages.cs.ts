@@ -2427,7 +2427,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shortcuts.leaveMode": "Ukončit režim pracovní roviny nebo měření; zavřít ostatní měřicí nástroje a okno nástroje pohledu v řezu (řez zůstane)",
   "shortcuts.tapeWholeEdges": "Měření: pro toto kliknutí celé hrany místo bodů, nebo naopak",
   "shortcuts.tapeDelete": "Měření: smazat kliknutou míru",
-  "shortcuts.sketchEscape": "Odložit nástroj (zpět na Vybrat), pak zrušit výběr",
+  "shortcuts.sketchEscape": "Ukončit čáru, odložit nástroj (zpět na Vybrat), pak zrušit výběr",
   "shortcuts.sketchDelete": "Smazat vybraný prvek",
   "shortcuts.sketchRotate": "Otočit uzavřený náčrt o 45°",
   "shortcuts.sketchLockImage": "Zamknout nebo odemknout vybraný obrys či referenční obrázek",

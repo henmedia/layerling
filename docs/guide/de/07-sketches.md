@@ -62,6 +62,7 @@ Punkte nacheinander anklicken.
 ::: Eine Linie schließen oder beenden
 Um den Umriss zu schließen, klickst du am Ende wieder auf den ersten Punkt.
 Die Linienkette beendest du, ohne den Umriss zu schließen, mit einem Rechtsklick ohne Bewegung oder einem Doppelklick auf den letzten Punkt.
+Auch [[Esc]] beendet die Kette, und das Werkzeug bleibt für die nächste Linie aktiv; ein zweites [[Esc]] kehrt zu {{ui:sketch.select}} zurück.
 Wechselst du mitten in der Kette zu {{ui:sketch.line}}, {{ui:sketch.bezier}} oder {{ui:sketch.smooth}}, geht die Linie am letzten Punkt weiter.
 => Ein Körper entsteht nur aus einem **geschlossenen** Umriss.
 :::
@@ -386,7 +387,7 @@ Den Baum neben einem Haus, eine Figur vor unruhigem Hintergrund – wo keine Far
 
 | Taste | Wirkung |
 | --- | --- |
-| [[Esc]] | das Notizwerkzeug ablegen; sonst Werkzeug ablegen (zurück zu {{ui:sketch.select}}), dann Auswahl aufheben |
+| [[Esc]] | das Notizwerkzeug ablegen; sonst die angefangene Linie beenden, dann Werkzeug ablegen (zurück zu {{ui:sketch.select}}), dann Auswahl aufheben |
 | [[Entf]] | gewähltes Element löschen |
 | [[Strg]]+[[C]] | Auswahl kopieren |
 | [[Strg]]+[[X]] | Auswahl ausschneiden |

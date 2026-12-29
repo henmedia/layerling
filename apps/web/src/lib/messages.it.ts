@@ -2214,7 +2214,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Esci dalla modalità piano di lavoro o misurazione; chiudi gli altri strumenti di misura e la finestra dello strumento della vista in sezione (il taglio resta)",
   "shortcuts.tapeWholeEdges": "Misurazione: per questo clic, spigoli interi invece di punti, o viceversa",
   "shortcuts.tapeDelete": "Misurazione: elimina la misura su cui si fa clic",
-  "shortcuts.sketchEscape": "Posa lo strumento (torna a Seleziona), poi deseleziona tutto",
+  "shortcuts.sketchEscape": "Termina la linea, posa lo strumento (torna a Seleziona), poi deseleziona tutto",
   "shortcuts.sketchDelete": "Elimina l'elemento selezionato",
   "shortcuts.sketchRotate": "Ruota uno schizzo chiuso di 45°",
   "shortcuts.sketchLockImage": "Blocca o sblocca il contorno selezionato o l'immagine di riferimento",

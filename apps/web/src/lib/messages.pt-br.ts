@@ -2138,7 +2138,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Sair do modo plano de trabalho ou trena; fechar as outras ferramentas de medição e a janela de ferramenta da vista em corte (o corte permanece)",
   "shortcuts.tapeWholeEdges": "Trena: para este clique, arestas inteiras em vez de pontos, ou o contrário",
   "shortcuts.tapeDelete": "Trena: excluir a medida clicada",
-  "shortcuts.sketchEscape": "Largar a ferramenta (voltar a Selecionar), depois limpar a seleção",
+  "shortcuts.sketchEscape": "Encerrar a linha, largar a ferramenta (voltar a Selecionar), depois limpar a seleção",
   "shortcuts.sketchDelete": "Excluir o elemento selecionado",
   "shortcuts.sketchRotate": "Girar um esboço fechado em 45°",
   "shortcuts.sketchLockImage": "Bloquear ou desbloquear o contorno selecionado ou a imagem de referência",

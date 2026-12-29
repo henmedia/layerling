@@ -62,6 +62,7 @@ Clica nos pontos um após outro.
 ::: Fechar ou terminar uma linha
 Para fechar o contorno, clica novamente no primeiro ponto no final.
 Para terminar a cadeia de linhas sem fechar o contorno, clica com o botão direito sem mover o ponteiro ou faz duplo clique no último ponto.
+[[Esc]] também termina a cadeia, e a ferramenta continua ativa para a linha seguinte; um segundo [[Esc]] regressa a {{ui:sketch.select}}.
 Se mudares para {{ui:sketch.line}}, {{ui:sketch.bezier}} ou {{ui:sketch.smooth}} a meio de uma cadeia, a linha continua a partir do seu último ponto.
 => Só se obtém um corpo a partir de um contorno **fechado**.
 :::
@@ -386,7 +387,7 @@ A árvore ao lado de uma casa, uma figura diante de um fundo carregado — onde 
 
 | Tecla | Efeito |
 | --- | --- |
-| [[Esc]] | pousa a ferramenta de notas; caso contrário, pousa a ferramenta atual (regressa a {{ui:sketch.select}}) e depois limpa a seleção |
+| [[Esc]] | pousa a ferramenta de notas; caso contrário, termina a linha em curso, pousa a ferramenta atual (regressa a {{ui:sketch.select}}) e depois limpa a seleção |
 | [[Delete]] | elimina o elemento selecionado |
 | [[Ctrl]]+[[C]] | copia a seleção |
 | [[Ctrl]]+[[X]] | corta a seleção |

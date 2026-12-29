@@ -62,6 +62,7 @@ Napsauta pisteitä peräkkäin.
 ::: Viivan sulkeminen tai päättäminen
 Sulje ääriviiva napsauttamalla lopuksi uudelleen ensimmäistä pistettä.
 Päätä viivaketju sulkematta ääriviivaa napsauttamalla hiiren oikeaa painiketta liikuttamatta osoitinta tai kaksoisnapsauttamalla viimeistä pistettä.
+Myös [[Esc]] päättää ketjun, ja työkalu jää käyttöön seuraavaa viivaa varten; toinen [[Esc]] palaa työkaluun {{ui:sketch.select}}.
 Jos vaihdat kesken ketjun työkaluun {{ui:sketch.line}}, {{ui:sketch.bezier}} tai {{ui:sketch.smooth}}, viiva jatkuu viimeisestä pisteestään.
 => Kappale syntyy vain **suljetusta** ääriviivasta.
 :::
@@ -386,7 +387,7 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 
 | Näppäin | Toiminto |
 | --- | --- |
-| [[Esc]] | lopeta muistiinpanotyökalu; muuten poistu työkalusta (takaisin työkaluun {{ui:sketch.select}}) ja tyhjennä sitten valinta |
+| [[Esc]] | lopeta muistiinpanotyökalu; muuten päätä keskeneräinen viiva, poistu sitten työkalusta (takaisin työkaluun {{ui:sketch.select}}) ja tyhjennä sitten valinta |
 | [[Delete]] | poista valittu kohde |
 | [[Ctrl]]+[[C]] | kopioi valinta |
 | [[Ctrl]]+[[X]] | leikkaa valinta |

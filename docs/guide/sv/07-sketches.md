@@ -62,6 +62,7 @@ Klicka ut punkter en efter en.
 ::: Stänga eller avsluta en linje
 För att stänga konturen klickar du på den första punkten igen på slutet.
 För att avsluta linjekedjan utan att stänga konturen högerklickar du utan att flytta pekaren, eller dubbelklickar på den sista punkten.
+Även [[Esc]] avslutar kedjan, och verktyget förblir aktivt för nästa linje; ett andra [[Esc]] går tillbaka till {{ui:sketch.select}}.
 Byter du till {{ui:sketch.line}}, {{ui:sketch.bezier}} eller {{ui:sketch.smooth}} mitt i en kedja fortsätter linjen från den sista punkten.
 => En kropp skapas bara av en **sluten** kontur.
 :::
@@ -386,7 +387,7 @@ Trädet bredvid ett hus, en figur framför en rörig bakgrund – där ingen fä
 
 | Tangent | Verkan |
 | --- | --- |
-| [[Esc]] | lägg ifrån dig anteckningsverktyget; annars lägg ifrån dig verktyget (tillbaka till {{ui:sketch.select}}), rensa sedan markeringen |
+| [[Esc]] | lägg ifrån dig anteckningsverktyget; annars avsluta den påbörjade linjen, lägg ifrån dig verktyget (tillbaka till {{ui:sketch.select}}), rensa sedan markeringen |
 | [[Del]] | ta bort det markerade elementet |
 | [[Ctrl]]+[[C]] | kopiera markeringen |
 | [[Ctrl]]+[[X]] | klipp ut markeringen |

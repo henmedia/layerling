@@ -62,6 +62,7 @@ Klikaj punkty jeden po drugim.
 ::: Zamykanie albo kończenie linii
 Aby zamknąć kontur, na końcu kliknij ponownie pierwszy punkt.
 Aby zakończyć ciąg linii bez zamykania konturu, kliknij prawym przyciskiem bez ruszania wskaźnikiem albo kliknij dwukrotnie ostatni punkt.
+[[Esc]] też kończy ciąg, a narzędzie pozostaje aktywne dla następnej linii; drugie [[Esc]] wraca do {{ui:sketch.select}}.
 Jeśli w trakcie rysowania ciągu przełączysz się na {{ui:sketch.line}}, {{ui:sketch.bezier}} albo {{ui:sketch.smooth}}, linia biegnie dalej od ostatniego punktu.
 => Bryła powstaje tylko z **zamkniętego** konturu.
 :::
@@ -386,7 +387,7 @@ Drzewo obok domu, postać na pstrokatym tle: tam, gdzie żaden kolor nie odróż
 
 | Klawisz | Działanie |
 | --- | --- |
-| [[Esc]] | odkłada narzędzie notatki; w przeciwnym razie odkłada narzędzie (powrót do {{ui:sketch.select}}), potem czyści zaznaczenie |
+| [[Esc]] | odkłada narzędzie notatki; w przeciwnym razie kończy rysowaną linię, następnie odkłada narzędzie (powrót do {{ui:sketch.select}}), potem czyści zaznaczenie |
 | [[Delete]] | usuwa zaznaczony element |
 | [[Ctrl]]+[[C]] | kopiuje zaznaczenie |
 | [[Ctrl]]+[[X]] | wycina zaznaczenie |

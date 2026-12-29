@@ -2144,7 +2144,7 @@ export const MESSAGES_EN = {
   "shortcuts.leaveMode": "Leave workplane or tape measure mode; close the other measuring tools and the section view's tool window (the cut stays)",
   "shortcuts.tapeWholeEdges": "Tape measure: for this click, whole edges instead of points, or the other way round",
   "shortcuts.tapeDelete": "Tape measure: delete the clicked measurement",
-  "shortcuts.sketchEscape": "Put the tool down (back to Select), then clear the selection",
+  "shortcuts.sketchEscape": "End the line, put the tool down (back to Select), then clear the selection",
   "shortcuts.sketchDelete": "Delete the selected element",
   "shortcuts.sketchRotate": "Rotate a closed sketch by 45°",
   "shortcuts.sketchLockImage": "Lock or unlock the selected outline or the reference image",

@@ -2138,7 +2138,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Kilépés a munkasík vagy a mérőszalag módból; a többi mérőeszköz és a metszeti nézet eszközablakának bezárása (a vágás megmarad)",
   "shortcuts.tapeWholeEdges": "Mérőszalag: ehhez a kattintáshoz teljes élek a pontok helyett, vagy fordítva",
   "shortcuts.tapeDelete": "Mérőszalag: a kattintott mérés törlése",
-  "shortcuts.sketchEscape": "Az eszköz letétele (vissza a Kijelöléshez), majd a kijelölés megszüntetése",
+  "shortcuts.sketchEscape": "A vonal befejezése, az eszköz letétele (vissza a Kijelöléshez), majd a kijelölés megszüntetése",
   "shortcuts.sketchDelete": "A kijelölt elem törlése",
   "shortcuts.sketchRotate": "Zárt vázlat forgatása 45°-kal",
   "shortcuts.sketchLockImage": "A kijelölt körvonal vagy a mintakép zárolása vagy feloldása",

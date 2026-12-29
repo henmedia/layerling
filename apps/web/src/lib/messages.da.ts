@@ -3061,7 +3061,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Forlad arbejdsplan- eller målebåndstilstand; luk de andre måleværktøjer og snitvisningens værktøjsvindue (snittet bliver)",
   "shortcuts.tapeWholeEdges": "Målebånd: for dette klik hele kanter i stedet for punkter, eller omvendt",
   "shortcuts.tapeDelete": "Målebånd: slet den klikkede måling",
-  "shortcuts.sketchEscape": "Læg værktøjet fra dig (tilbage til Vælg), ryd derefter markeringen",
+  "shortcuts.sketchEscape": "Afslut linjen, læg værktøjet fra dig (tilbage til Vælg), ryd derefter markeringen",
   "shortcuts.sketchDelete": "Slet det valgte element",
   "shortcuts.sketchRotate": "Rotér en lukket skitse 45°",
   "shortcuts.sketchLockImage": "Lås eller lås op for det valgte omrids eller referencebilledet",

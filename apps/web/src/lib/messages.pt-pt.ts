@@ -2132,7 +2132,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Sair do modo de plano de trabalho ou de fita métrica; fechar as outras ferramentas de medição e o painel da vista em corte (o corte mantém-se)",
   "shortcuts.tapeWholeEdges": "Fita métrica: para este clique, arestas inteiras em vez de pontos, ou vice-versa",
   "shortcuts.tapeDelete": "Fita métrica: eliminar a medição clicada",
-  "shortcuts.sketchEscape": "Desativar a ferramenta (regressar a Selecionar) e depois limpar a seleção",
+  "shortcuts.sketchEscape": "Terminar a linha, desativar a ferramenta (regressar a Selecionar) e depois limpar a seleção",
   "shortcuts.sketchDelete": "Eliminar o elemento selecionado",
   "shortcuts.sketchRotate": "Rodar um esboço fechado 45°",
   "shortcuts.sketchLockImage": "Bloquear ou desbloquear o contorno selecionado ou a imagem de referência",

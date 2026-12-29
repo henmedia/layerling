@@ -2132,7 +2132,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Çalışma düzlemi veya şerit metre modundan çık; diğer ölçüm araçlarını ve kesit görünümünün araç penceresini kapat (kesit açık kalır)",
   "shortcuts.tapeWholeEdges": "Şerit metre: bu tıklama için noktalar yerine tüm kenarları veya tam tersini seç",
   "shortcuts.tapeDelete": "Şerit metre: tıklanan ölçümü sil",
-  "shortcuts.sketchEscape": "Aracı bırak (Seç'e dön), sonra seçimi temizle",
+  "shortcuts.sketchEscape": "Çizgiyi bitir, aracı bırak (Seç'e dön), sonra seçimi temizle",
   "shortcuts.sketchDelete": "Seçili öğeyi sil",
   "shortcuts.sketchRotate": "Kapalı bir eskizi 45° döndür",
   "shortcuts.sketchLockImage": "Seçili dış hattı veya referans resmini kilitle ya da kilidini aç",

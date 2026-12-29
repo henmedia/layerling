@@ -62,6 +62,7 @@ Click points one after another.
 ::: Closing or ending a line
 To close the outline, click the first point again at the end.
 To end the chain of lines without closing the outline, right-click without moving the pointer, or double-click the last point.
+[[Esc]] ends the chain too, and the tool stays in hand for the next line; a second [[Esc]] goes back to {{ui:sketch.select}}.
 If you switch to {{ui:sketch.line}}, {{ui:sketch.bezier}} or {{ui:sketch.smooth}} in the middle of a chain, the line goes on from its last point.
 => A body comes only from a **closed** outline.
 :::
@@ -386,7 +387,7 @@ The tree beside a house, a figure before a busy background – where no colour t
 
 | Key | Effect |
 | --- | --- |
-| [[Esc]] | put the note tool down; otherwise put the tool down (back to {{ui:sketch.select}}), then clear the selection |
+| [[Esc]] | put the note tool down; otherwise end the line being drawn, then put the tool down (back to {{ui:sketch.select}}), then clear the selection |
 | [[Delete]] | delete the selected element |
 | [[Ctrl]]+[[C]] | copy the selection |
 | [[Ctrl]]+[[X]] | cut the selection |

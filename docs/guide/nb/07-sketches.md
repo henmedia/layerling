@@ -62,6 +62,7 @@ Klikk punkter etter hverandre.
 ::: Lukke eller avslutte en linje
 For å lukke omrisset klikker du på det første punktet igjen til slutt.
 For å avslutte kjeden av linjer uten å lukke omrisset høyreklikker du uten å flytte pekeren, eller dobbeltklikker på det siste punktet.
+[[Esc]] avslutter også kjeden, og verktøyet forblir aktivt til neste linje; et nytt trykk på [[Esc]] går tilbake til {{ui:sketch.select}}.
 Hvis du bytter til {{ui:sketch.line}}, {{ui:sketch.bezier}} eller {{ui:sketch.smooth}} midt i en kjede, fortsetter linjen fra det siste punktet.
 => Et legeme kan bare lages av et **lukket** omriss.
 :::
@@ -386,7 +387,7 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 
 | Tast | Virkning |
 | --- | --- |
-| [[Esc]] | legg fra deg notatverktøyet; ellers legg fra deg verktøyet (tilbake til {{ui:sketch.select}}), og tøm deretter utvalget |
+| [[Esc]] | legg fra deg notatverktøyet; ellers avslutt den påbegynte linjen, og legg så fra deg verktøyet (tilbake til {{ui:sketch.select}}), og tøm deretter utvalget |
 | [[Delete]] | slett det valgte elementet |
 | [[Ctrl]]+[[C]] | kopier utvalget |
 | [[Ctrl]]+[[X]] | klipp ut utvalget |

@@ -2132,7 +2132,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Poistu työtaso- tai mittanauhatilasta; sulje muut mittaustyökalut ja leikkauskuvan työkaluikkuna (leikkaus pysyy)",
   "shortcuts.tapeWholeEdges": "Mittanauha: valitse tällä napsautuksella pisteiden sijaan kokonaiset särmät tai päinvastoin",
   "shortcuts.tapeDelete": "Mittanauha: poista napsautettu mittaus",
-  "shortcuts.sketchEscape": "Laske työkalu alas (palaa Valitse-tilaan) ja tyhjennä sitten valinta",
+  "shortcuts.sketchEscape": "Päätä viiva, laske työkalu alas (palaa Valitse-tilaan) ja tyhjennä sitten valinta",
   "shortcuts.sketchDelete": "Poista valittu kohde",
   "shortcuts.sketchRotate": "Kierrä suljettua luonnosta 45°",
   "shortcuts.sketchLockImage": "Lukitse valittu ääriviiva tai mallikuva tai avaa sen lukitus",

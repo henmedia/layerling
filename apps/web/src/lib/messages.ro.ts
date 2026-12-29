@@ -2178,7 +2178,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.leaveMode": "Ieși din modul plan de lucru sau ruletă; închide celelalte instrumente de măsurare și fereastra uneltei pentru vederea în secțiune (tăietura rămâne)",
   "shortcuts.tapeWholeEdges": "Ruletă: pentru acest clic, muchii întregi în loc de puncte, sau invers",
   "shortcuts.tapeDelete": "Ruletă: șterge măsurătoarea pe care ai făcut clic",
-  "shortcuts.sketchEscape": "Lasă instrumentul jos (înapoi la Selectează), apoi șterge selecția",
+  "shortcuts.sketchEscape": "Încheie linia, lasă instrumentul jos (înapoi la Selectează), apoi șterge selecția",
   "shortcuts.sketchDelete": "Șterge elementul selectat",
   "shortcuts.sketchRotate": "Rotește o schiță închisă cu 45°",
   "shortcuts.sketchLockImage": "Blochează sau deblochează conturul selectat sau imaginea de referință",

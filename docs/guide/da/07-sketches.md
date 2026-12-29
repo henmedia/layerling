@@ -62,6 +62,7 @@ Klik punkter ét efter ét.
 ::: Luk eller afslut en linje
 For at lukke omridset klikker du på det første punkt igen til sidst.
 For at afslutte linjekæden uden at lukke omridset højreklikker du uden at flytte markøren, eller dobbeltklikker på det sidste punkt.
+[[Esc]] afslutter også kæden, og værktøjet forbliver aktivt til næste linje; endnu et tryk på [[Esc]] går tilbage til {{ui:sketch.select}}.
 Skifter du til {{ui:sketch.line}}, {{ui:sketch.bezier}} eller {{ui:sketch.smooth}} midt i en kæde, fortsætter linjen fra det sidste punkt.
 => En form kommer kun fra et **lukket** omrids.
 :::
@@ -386,7 +387,7 @@ Træet ved siden af et hus, en figur foran en urolig baggrund – hvor ingen far
 
 | Taste | Virkning |
 | --- | --- |
-| [[Esc]] | læg noteværktøjet fra dig; ellers læg værktøjet fra dig (tilbage til {{ui:sketch.select}}), ryd derefter markeringen |
+| [[Esc]] | læg noteværktøjet fra dig; ellers afslut den påbegyndte linje, og læg så værktøjet fra dig (tilbage til {{ui:sketch.select}}), ryd derefter markeringen |
 | [[Delete]] | slet det valgte element |
 | [[Ctrl]]+[[C]] | kopier markeringen |
 | [[Ctrl]]+[[X]] | klip markeringen |

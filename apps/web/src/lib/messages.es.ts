@@ -2224,7 +2224,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "Salir del modo de plano de trabajo o de cinta métrica; cerrar las demás herramientas de medida y la ventana de herramienta de la vista de sección (el corte se mantiene)",
   "shortcuts.tapeWholeEdges": "Cinta métrica: en este clic, aristas enteras en vez de puntos, o al revés",
   "shortcuts.tapeDelete": "Cinta métrica: eliminar la medida en la que se hace clic",
-  "shortcuts.sketchEscape": "Soltar la herramienta (volver a Seleccionar) y después quitar la selección",
+  "shortcuts.sketchEscape": "Terminar la línea, soltar la herramienta (volver a Seleccionar) y después quitar la selección",
   "shortcuts.sketchDelete": "Eliminar el elemento seleccionado",
   "shortcuts.sketchRotate": "Girar 45° un boceto cerrado",
   "shortcuts.sketchLockImage": "Bloquear o desbloquear el contorno seleccionado o la imagen de referencia",

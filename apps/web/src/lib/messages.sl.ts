@@ -1883,7 +1883,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.leaveMode": "Zapusti način delovne ravnine ali merilnega traku; zapri druga merilna orodja in okno orodja za prerez (prerez ostane)",
   "shortcuts.tapeWholeEdges": "Merilni trak: za ta klik celi robovi namesto točk ali obratno",
   "shortcuts.tapeDelete": "Merilni trak: izbriši kliknjeno meritev",
-  "shortcuts.sketchEscape": "Odloži orodje (nazaj na Izberi), nato počisti izbor",
+  "shortcuts.sketchEscape": "Končaj črto, odloži orodje (nazaj na Izberi), nato počisti izbor",
   "shortcuts.sketchDelete": "Izbriši izbrani element",
   "shortcuts.sketchRotate": "Zavrti sklenjeno skico za 45°",
   "shortcuts.sketchLockImage": "Zakleni ali odkleni izbrani obris ali referenčno sliko",

@@ -2186,7 +2186,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.leaveMode": "Wyjdź z trybu płaszczyzny roboczej lub narzędzia Zmierz; zamknij pozostałe narzędzia pomiarowe i okno narzędzia widoku przekroju (przekrój zostaje)",
   "shortcuts.tapeWholeEdges": "Zmierz: dla tego kliknięcia całe krawędzie zamiast punktów albo odwrotnie",
   "shortcuts.tapeDelete": "Zmierz: usuń kliknięty pomiar",
-  "shortcuts.sketchEscape": "Odłóż narzędzie (powrót do Zaznacz), potem wyczyść zaznaczenie",
+  "shortcuts.sketchEscape": "Zakończ linię, odłóż narzędzie (powrót do Zaznacz), potem wyczyść zaznaczenie",
   "shortcuts.sketchDelete": "Usuń zaznaczony element",
   "shortcuts.sketchRotate": "Obróć zamknięty szkic o 45°",
   "shortcuts.sketchLockImage": "Zablokuj lub odblokuj zaznaczony obrys albo obraz referencyjny",

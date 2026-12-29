@@ -62,6 +62,7 @@ Noktalara birbiri ardına tıklayın.
 ::: Çizgiyi kapatma veya sonlandırma
 Dış hattı kapatmak için sonunda ilk noktaya tekrar tıklayın.
 Dış hattı kapatmadan çizgi zincirini sonlandırmak için işaretçiyi hareket ettirmeden sağ tıklayın veya son noktaya çift tıklayın.
+[[Esc]] de zinciri sonlandırır ve araç bir sonraki çizgi için etkin kalır; ikinci bir [[Esc]] {{ui:sketch.select}} aracına geri döner.
 Bir zincirin ortasında {{ui:sketch.line}}, {{ui:sketch.bezier}} veya {{ui:sketch.smooth}} aracına geçerseniz çizgi son noktasından devam eder.
 => Gövde yalnızca **kapalı** bir dış hattan oluşur.
 :::
@@ -386,7 +387,7 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 
 | Tuş | İşlev |
 | --- | --- |
-| [[Esc]] | not aracını bırak; aksi halde etkin aracı bırak ({{ui:sketch.select}} aracına dön), ardından seçimi temizle |
+| [[Esc]] | not aracını bırak; aksi halde çizilen çizgiyi bitir, etkin aracı bırak ({{ui:sketch.select}} aracına dön), ardından seçimi temizle |
 | [[Delete]] | seçili öğeyi sil |
 | [[Ctrl]]+[[C]] | seçimi kopyala |
 | [[Ctrl]]+[[X]] | seçimi kes |

@@ -2140,7 +2140,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.leaveMode": "作業平面またはメジャーモードを終了、ほかの測定ツールと断面表示のツールウィンドウを閉じる（切断はそのまま残ります）",
   "shortcuts.tapeWholeEdges": "メジャー: このクリックだけ、点ではなくエッジ全体を選ぶ（またはその逆）",
   "shortcuts.tapeDelete": "メジャー: クリックした寸法を削除",
-  "shortcuts.sketchEscape": "ツールを置く（選択にもどる）、次に選択を解除",
+  "shortcuts.sketchEscape": "線を終える、次にツールを置く（選択にもどる）、次に選択を解除",
   "shortcuts.sketchDelete": "選択した要素を削除",
   "shortcuts.sketchRotate": "閉じたスケッチを45°回転",
   "shortcuts.sketchLockImage": "選択した輪郭または参照画像をロックまたはロック解除",

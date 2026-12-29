@@ -62,6 +62,7 @@ Klikaj točke eno za drugo.
 ::: Sklenitev ali konec črte
 Za sklenitev obrisa na koncu znova klikni prvo točko.
 Verigo črt končaš brez sklenitve obrisa z desnim klikom brez premikanja kazalca ali z dvojnim klikom na zadnjo točko.
+Tudi [[Esc]] konča verigo, orodje pa ostane dejavno za naslednjo črto; drugi [[Esc]] se vrne na {{ui:sketch.select}}.
 Če sredi verige preklopiš na {{ui:sketch.line}}, {{ui:sketch.bezier}} ali {{ui:sketch.smooth}}, se črta nadaljuje od zadnje točke.
 => Telo nastane samo iz **sklenjenega** obrisa.
 :::
@@ -386,7 +387,7 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 
 | Tipka | Učinek |
 | --- | --- |
-| [[Esc]] | odloži orodje za opombe; sicer odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
+| [[Esc]] | odloži orodje za opombe; sicer konča začeto črto, odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
 | [[Del]] | izbriši izbrani element |
 | [[Ctrl]]+[[C]] | kopiraj izbor |
 | [[Ctrl]]+[[X]] | izreži izbor |
