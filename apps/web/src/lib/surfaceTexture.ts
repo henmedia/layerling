@@ -90,6 +90,7 @@ import {
   hasNeedles,
   refinePlanar,
   SURFACE_MIN_EDGE,
+  surfaceFaceNormals,
   sliceByField,
   subdivide,
   type Adjacency,
@@ -3650,13 +3651,14 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
   const sx: number[] = [], sy: number[] = [], sw: number[] = [], snx: number[] = [], sny: number[] = [];
   // Per side face from where to where along the axis it reaches, and whether it stands along it.
   const axial = AXIS_INDEX[s.axis], slow: number[] = [], shigh: number[] = [], supright: boolean[] = [];
+  const baseNormals = surfaceFaceNormals(base);
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], c = I[t + 2];
     if (!kept[a] || !kept[b] || !kept[c]) continue;
     const [x, y, z] = faceCross(v, a, b, c);
     const l = Math.hypot(x, y, z);
     if (l === 0) continue;
-    const fn = [x / l, y / l, z / l];
+    const fn = [baseNormals[t], baseNormals[t + 1], baseNormals[t + 2]];
     if ((s.bottomFree > 0 && -fn[2] >= cosBottom) || (s.topFree > 0 && fn[2] >= cosTop)) continue;
     const h = Math.hypot(fn[i1], fn[i2]);
     if (h < 0.5) continue;
@@ -4029,12 +4031,13 @@ function roundBodyInfo(base: SurfaceBase, axis: SurfaceTextureAxis): { round: bo
     { minAxisR: Infinity, capProj: 0, flatProj: 0, innerProj: 0, innerS: 0, outerProj: 0, outerS: 0 },
     { minAxisR: Infinity, capProj: 0, flatProj: 0, innerProj: 0, innerS: 0, outerProj: 0, outerS: 0 },
   ];
+  const baseNormals = surfaceFaceNormals(base);
   for (let t = 0; t < I.length; t += 3) {
     const a = I[t], b = I[t + 1], c = I[t + 2];
     const [x, y, z] = faceCross(v, a, b, c);
     const l = Math.hypot(x, y, z);
     if (l === 0) continue;
-    const n = [x / l, y / l, z / l];
+    const n = [baseNormals[t], baseNormals[t + 1], baseNormals[t + 2]];
     const h = Math.hypot(n[i1], n[i2]);
     if (h >= 0.5) {
       side += l;
@@ -4161,16 +4164,14 @@ function sidesAlongAxes(outline: SurfaceOutline) {
  * axis - a wall pattern takes faces leaning further too (see LEANING_FLAT).
  */
 function straightFaces(base: SurfaceBase, smoothFace: Uint8Array, within = STRAIGHT_FLAT) {
-  const v = base.vertices, I = base.indices;
+  const I = base.indices;
+  const normals = surfaceFaceNormals(base);
   const axisOf = new Uint8Array(I.length / 3).fill(255);
   let any = false;
   for (let t = 0; t < I.length; t += 3) {
     if (smoothFace[t / 3]) continue;
-    const n = faceCross(v, I[t], I[t + 1], I[t + 2]);
-    const l = Math.hypot(n[0], n[1], n[2]);
-    if (l === 0) continue;
     for (let k = 0; k < 3; k += 1) {
-      if (Math.abs(n[k]) / l >= within) {
+      if (Math.abs(normals[t + k]) >= within) {
         axisOf[t / 3] = k;
         any = true;
       }
@@ -7067,15 +7068,8 @@ function triangleCurvatures(base: SurfaceBase, normals: Float64Array, cosLimit: 
  * `count` faces.
  */
 export function surfaceTextureFaceIds(base: SurfaceBase, edgeAngle: number) {
-  const v = base.vertices, I = base.indices, T = I.length / 3;
-  const normals = new Float64Array(T * 3);
-  for (let t = 0; t < T; t += 1) {
-    const [x, y, z] = faceCross(v, I[t * 3], I[t * 3 + 1], I[t * 3 + 2]);
-    const l = Math.hypot(x, y, z) || 1;
-    normals[t * 3] = x / l;
-    normals[t * 3 + 1] = y / l;
-    normals[t * 3 + 2] = z / l;
-  }
+  const I = base.indices, T = I.length / 3;
+  const normals = surfaceFaceNormals(base);
   // Triangles by edge, for walking over to the neighbours.
   const byEdge = trianglesByEdge(I);
   const { edgeOf, start, list } = byEdge;
@@ -7835,9 +7829,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (!known[t]) {
       const v = base.vertices, I = base.indices;
       const [i1, i2] = acrossAxes(SURFACE_TEXTURE_AXES[ax]);
-      const n = faceCross(v, I[t * 3], I[t * 3 + 1], I[t * 3 + 2]);
+      const fn = surfaceFaceNormals(base);
+      const n1 = fn[t * 3 + i1], n2 = fn[t * 3 + i2];
       const at = (k: number) => (v[I[t * 3] * 3 + k] + v[I[t * 3 + 1] * 3 + k] + v[I[t * 3 + 2] * 3 + k]) / 3;
-      known[t] = Math.hypot(n[i1], n[i2]) > 1e-12 && innerWall(at(0), at(1), at(2), n[i1], n[i2], i1, i2) ? 1 : 2;
+      known[t] = Math.hypot(n1, n2) > 1e-12 && innerWall(at(0), at(1), at(2), n1, n2, i1, i2) ? 1 : 2;
     }
     return known[t] === 1;
   };
@@ -7859,15 +7854,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const area = new Float64Array(count);
     // Facing the axis and seeing nothing across: 1 while its wall is not known yet.
     const open = new Uint8Array(count);
+    const fn = surfaceFaceNormals(base);
     let anyOpen = false;
     for (let t = 0; t < count; t += 1) {
       const n = faceCross(v, I[t * 3], I[t * 3 + 1], I[t * 3 + 2]);
       const l = Math.hypot(n[0], n[1], n[2]);
-      if (l === 0 || Math.hypot(n[i1], n[i2]) < 0.5 * l) continue;
+      const n1 = fn[t * 3 + i1], n2 = fn[t * 3 + i2];
+      if (l === 0 || Math.hypot(n1, n2) < 0.5) continue;
       const c1 = (v[I[t * 3] * 3 + i1] + v[I[t * 3 + 1] * 3 + i1] + v[I[t * 3 + 2] * 3 + i1]) / 3 - center[0];
       const c2 = (v[I[t * 3] * 3 + i2] + v[I[t * 3 + 1] * 3 + i2] + v[I[t * 3 + 2] * 3 + i2]) / 3 - center[1];
       const r = Math.hypot(c1, c2);
-      if (!(r > 1e-9) || (n[i1] * c1 + n[i2] * c2) / (r * l) >= -0.3) continue;
+      if (!(r > 1e-9) || (n1 * c1 + n2 * c2) / r >= -0.3) continue;
       area[t] = l / 2;
       if (faceAcross(t, ax)) inner[t] = 1;
       else {
@@ -7952,13 +7949,12 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const dx = x - middle[0], dy = z - middle[1], dz = -y - middle[2];
       return [dx * right[0] + dy * right[1] + dz * right[2], dx * up[0] + dy * up[1] + dz * up[2]];
     };
-    const v = base.vertices, I = base.indices;
+    const I = base.indices;
+    const fn = surfaceFaceNormals(base);
     const [nx, ny, nz] = region.normal;
     const facing = new Uint8Array(I.length / 3);
     for (let t = 0; t < facing.length; t += 1) {
-      const c = faceCross(v, I[t * 3], I[t * 3 + 1], I[t * 3 + 2]);
-      const l = Math.hypot(c[0], c[1], c[2]);
-      if (l > 0 && c[0] * nx + c[2] * ny - c[1] * nz >= REGION_FACING * l) facing[t] = 1;
+      if (fn[t * 3] * nx + fn[t * 3 + 2] * ny - fn[t * 3 + 1] * nz >= REGION_FACING) facing[t] = 1;
     }
     const outline = Float64Array.from(region.points.flat());
     const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -8168,12 +8164,13 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   function baseFaceKinds(ax: number) {
     let kinds = faceKinds.get(ax);
     if (!kinds) {
-      const v = base.vertices, I = base.indices;
+      const I = base.indices;
+      const fn = surfaceFaceNormals(base);
       kinds = new Uint8Array(I.length / 3);
       for (let f = 0; f < kinds.length; f += 1) {
-        const n = faceCross(v, I[f * 3], I[f * 3 + 1], I[f * 3 + 2]);
-        const l = Math.hypot(n[0], n[1], n[2]);
-        kinds[f] = Math.abs(n[ax]) < 0.1 * l ? 1 : Math.abs(n[ax]) > 0.99 * l ? 2 : 4;
+        const l = Math.hypot(fn[f * 3], fn[f * 3 + 1], fn[f * 3 + 2]);
+        const na = Math.abs(fn[f * 3 + ax]);
+        kinds[f] = l === 0 ? 4 : na < 0.1 ? 1 : na > 0.99 ? 2 : 4;
       }
       faceKinds.set(ax, kinds);
     }
@@ -8183,9 +8180,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   /** Per input triangle whether it is not one of `rim`'s top or bottom with the pattern: what cuts there skip. */
   function notOnRim(rim: SurfaceRim, smoothFace: Uint8Array, ax: number) {
     const v = base.vertices, I = base.indices;
+    const fn = surfaceFaceNormals(base);
     const kinds = baseFaceKinds(ax);
     return Uint8Array.from({ length: I.length / 3 }, (_, f) => {
-      if (smoothFace[f] || kinds[f] !== 2 || faceCross(v, I[f * 3], I[f * 3 + 1], I[f * 3 + 2])[ax] * rim.sign <= 0) return 1;
+      if (smoothFace[f] || kinds[f] !== 2 || fn[f * 3 + ax] * rim.sign <= 0) return 1;
       return [0, 1, 2].every((k) => Math.abs(v[I[f * 3 + k] * 3 + ax] - rim.level) <= RIM_LEVEL) ? 0 : 1;
     });
   }
@@ -8378,14 +8376,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (s.pattern !== "roof" || s.roofType !== "sTile") return null;
     const v = base.vertices, I = base.indices, count = I.length / 3;
     const round = s.projection === "cylinder" && s.axis === "z";
-    const normal = new Float64Array(count * 3), across = new Float64Array(count);
+    const normal = surfaceFaceNormals(base), across = new Float64Array(count);
     const byEdge = new Map<number, number>();
     const neighbours = Array.from({ length: count }, () => [] as number[]);
     for (let f = 0; f < count; f += 1) {
-      const n = faceCross(v, I[f * 3], I[f * 3 + 1], I[f * 3 + 2]);
-      const l = Math.hypot(n[0], n[1], n[2]) || 1;
       for (let k = 0; k < 3; k += 1) {
-        normal[f * 3 + k] = n[k] / l;
         const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
         const key = Math.min(p, q) * 67108864 + Math.max(p, q);
         const other = byEdge.get(key);
@@ -8762,12 +8757,12 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const faces = new Uint8Array(I.length / 3);
     const chosen = chosenFaces(s);
     const except = exceptedFaces(s);
+    const baseNormals = surfaceFaceNormals(base);
     const inner = !chosen && (!s.outside || !s.inside) ? innerWallFaces(AXIS_INDEX[s.axis], layout.center) : null;
     for (let t = 0; t < I.length; t += 3) {
-      const [x, y, z] = faceCross(v, I[t], I[t + 1], I[t + 2]);
-      const l = Math.hypot(x, y, z);
-      if (l === 0) continue;
-      const fn = [x / l, y / l, z / l];
+      const fnx = baseNormals[t], fny = baseNormals[t + 1], fnz = baseNormals[t + 2];
+      if (fnx === 0 && fny === 0 && fnz === 0) continue;
+      const fn = [fnx, fny, fnz];
       let smooth = false;
       // Picked faces go before the top and bottom kept smooth and the walls; faces another layer takes stay smooth.
       if (chosen) smooth = !chosen[t / 3];
@@ -8810,13 +8805,13 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const rims: SurfaceRim[] = [];
     const kinds = baseFaceKinds(ax);
     if (!kinds.some((k, f) => k === 1 && (chosen ? chosen[f] : !smooth![f]))) return rims;
+    const fn = surfaceFaceNormals(base);
     for (const sign of [1, -1] as const) {
       const level = sign > 0 ? base.max[ax] : base.min[ax];
       let radius = 0, found = false;
       for (let f = 0; f < I.length / 3; f += 1) {
         if (chosen ? !chosen[f] : smooth![f]) continue;
-        const n = faceCross(v, I[f * 3], I[f * 3 + 1], I[f * 3 + 2]);
-        if (n[ax] * sign < 0.99 * Math.hypot(n[0], n[1], n[2])) continue;
+        if (fn[f * 3 + ax] * sign < 0.99) continue;
         const corners = [I[f * 3], I[f * 3 + 1], I[f * 3 + 2]];
         if (corners.some((i) => Math.abs(v[i * 3 + ax] - level) > RIM_LEVEL)) continue;
         found = true;
@@ -8844,17 +8839,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const smooth = chosen ? null : smoothBaseVertices(s, layout).faces;
     const gets = (f: number) => (chosen ? chosen[f] === 1 : !smooth![f]);
     const T0 = BI.length / 3;
-    const unit = new Float64Array(T0 * 3);
+    const unit = surfaceFaceNormals(base);
     // The bed: input faces looking straight down at the body's lowest level that stay smooth.
     const bedFace = new Uint8Array(T0);
     for (let f = 0; f < T0; f += 1) {
-      const [x, y, z] = faceCross(bv, BI[f * 3], BI[f * 3 + 1], BI[f * 3 + 2]);
-      const l = Math.hypot(x, y, z);
-      if (l === 0) continue;
-      unit[f * 3] = x / l;
-      unit[f * 3 + 1] = y / l;
-      unit[f * 3 + 2] = z / l;
-      if (!gets(f) && z / l < -0.99 && [0, 1, 2].every((k) => Math.abs(bv[BI[f * 3 + k] * 3 + 2] - base.min[2]) <= RIM_LEVEL)) bedFace[f] = 1;
+      if (!gets(f) && unit[f * 3 + 2] < -0.99 && [0, 1, 2].every((k) => Math.abs(bv[BI[f * 3 + k] * 3 + 2] - base.min[2]) <= RIM_LEVEL)) bedFace[f] = 1;
     }
     const v = mesh.vertices, I = mesh.indices, n = v.length / 3;
     const onBed = new Uint8Array(n), other = new Uint8Array(n), bent = new Uint8Array(n);
@@ -9427,11 +9416,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const v = base.vertices, I = base.indices;
     const smooth = smoothBaseVertices(s, layout).faces;
     const limit = Math.cos((s.edgeAngle * Math.PI) / 180);
-    const unit = (f: number) => {
-      const [x, y, z] = faceCross(v, I[f * 3], I[f * 3 + 1], I[f * 3 + 2]);
-      const l = Math.hypot(x, y, z) || 1;
-      return [x / l, y / l, z / l];
-    };
+    const fn = surfaceFaceNormals(base);
+    const unit = (f: number) => [fn[f * 3], fn[f * 3 + 1], fn[f * 3 + 2]];
     const byEdge = new Map<number, number[]>();
     for (let f = 0; f < I.length / 3; f += 1) {
       for (let k = 0; k < 3; k += 1) {
@@ -9916,9 +9902,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   }
 
   const triangleNormal = (t: number): [number, number, number] => {
-    const [x, y, z] = faceCross(base.vertices, base.indices[t * 3], base.indices[t * 3 + 1], base.indices[t * 3 + 2]);
-    const l = Math.hypot(x, y, z) || 1;
-    return [x / l, y / l, z / l];
+    const fn = surfaceFaceNormals(base);
+    return [fn[t * 3], fn[t * 3 + 1], fn[t * 3 + 2]];
   };
 
   // The points a pattern laid evenly lies round (see evenSites), kept while they stay the same.
@@ -9975,11 +9960,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       layout.flatCaps = Boolean(capFaces(base, chosen ? chosen.map((c) => (c ? 0 : 1)) : smoothBaseVertices(s, layout).faces, AXIS_INDEX[s.axis]));
       if (chosen && layout.flatCaps) {
         const ax = AXIS_INDEX[s.axis];
-        goesRound = chosen.some((c, f) => {
-          if (!c) return false;
-          const n = faceCross(base.vertices, base.indices[f * 3], base.indices[f * 3 + 1], base.indices[f * 3 + 2]);
-          return Math.abs(n[ax]) <= 0.8 * Math.hypot(n[0], n[1], n[2]);
-        });
+        const fn = surfaceFaceNormals(base);
+        goesRound = chosen.some((c, f) => Boolean(c) && Math.abs(fn[f * 3 + ax]) <= 0.8);
       }
     }
     if (layout.flatCaps) {
@@ -10065,13 +10047,14 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           ofPoint = { start, faces };
         }
         const inner = innerWallFaces(AXIS_INDEX[s.axis], layout.center);
+        const fn = surfaceFaceNormals(base);
         let seen = 0;
         for (let k = ofPoint.start[i]; k < ofPoint.start[i + 1]; k += 1) {
           const t = ofPoint.faces[k];
-          const fn = faceCross(base.vertices, base.indices[t * 3], base.indices[t * 3 + 1], base.indices[t * 3 + 2]);
-          if (Math.hypot(fn[i1], fn[i2]) < 0.5 * Math.hypot(fn[0], fn[1], fn[2])) continue;
+          const n1 = fn[t * 3 + i1], n2 = fn[t * 3 + i2];
+          if (Math.hypot(n1, n2) < 0.5) continue;
           // The sides of a hole in the wall look past the axis: the wall says where the point lies.
-          if (!inner[t] && fn[i1] * (v[i * 3 + i1] - layout.center[0]) + fn[i2] * (v[i * 3 + i2] - layout.center[1]) >= -0.3 * Math.hypot(fn[0], fn[1], fn[2]) * Math.hypot(v[i * 3 + i1] - layout.center[0], v[i * 3 + i2] - layout.center[1])) continue;
+          if (!inner[t] && n1 * (v[i * 3 + i1] - layout.center[0]) + n2 * (v[i * 3 + i2] - layout.center[1]) >= -0.3 * Math.hypot(v[i * 3 + i1] - layout.center[0], v[i * 3 + i2] - layout.center[1])) continue;
           seen |= inner[t] ? 1 : 2;
           if (seen === 3) break;
         }
@@ -10375,10 +10358,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const picked = placed ? null : chosenFaces(s);
     let bottomPicked = false;
     if (picked) {
+      const fn = surfaceFaceNormals(base);
       for (let f = 0; f < picked.length && !bottomPicked; f += 1) {
         if (!picked[f]) continue;
-        const n = faceCross(base.vertices, base.indices[f * 3], base.indices[f * 3 + 1], base.indices[f * 3 + 2]);
-        bottomPicked = n[2] < -0.5 * Math.hypot(n[0], n[1], n[2]);
+        bottomPicked = fn[f * 3 + 2] < -0.5;
       }
     }
     const keepOnBed = placed ? !onBottom : picked ? !bottomPicked : s.bottomFree > 0;
