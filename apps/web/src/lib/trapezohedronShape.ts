@@ -133,16 +133,25 @@ export function trapezohedronData(
   const tanHalf = Math.tan(Math.PI / (2 * n));
   const alpha = tanHalf * tanHalf;
 
-  // Normalized vertical coordinates in [-1, 1] before rescaling to [0, safeHeight].
-  const yTop = 1 - topFrac * (1 - alpha);
-  const yBottom = -1 + bottomFrac * (1 - alpha);
-  const ySpan = yTop - yBottom;
-  const mapY = (yn: number) => (safeHeight * (yn - yBottom)) / ySpan;
-
   const ringCount = 2 * n;
   const vertices: TrapezohedronPoint[] = [];
-  const upperY = topFrac >= 1 ? safeHeight : mapY(alpha);
-  const lowerY = bottomFrac >= 1 ? 0 : mapY(-alpha);
+  let upperY: number;
+  let lowerY: number;
+  if (topFrac <= 0 && bottomFrac <= 0) {
+    // Keep exact 1.217.0 float64 belt heights so designs saved without flat fields stay bit-identical.
+    const halfHeight = safeHeight / 2;
+    const offsetY = halfHeight * tanHalf * tanHalf;
+    upperY = halfHeight + offsetY;
+    lowerY = halfHeight - offsetY;
+  } else {
+    // Normalized vertical coordinates in [-1, 1] before rescaling to [0, safeHeight].
+    const yTop = 1 - topFrac * (1 - alpha);
+    const yBottom = -1 + bottomFrac * (1 - alpha);
+    const ySpan = yTop - yBottom;
+    const mapY = (yn: number) => (safeHeight * (yn - yBottom)) / ySpan;
+    upperY = topFrac >= 1 ? safeHeight : mapY(alpha);
+    lowerY = bottomFrac >= 1 ? 0 : mapY(-alpha);
+  }
 
   // 0 .. 2n - 1: equatorial ring, even k above the middle plane, odd k below.
   for (let k = 0; k < ringCount; k += 1) {
