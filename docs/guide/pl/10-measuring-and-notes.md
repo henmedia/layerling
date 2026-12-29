@@ -109,7 +109,7 @@ Sprawdzenie mierzy siatkę trójkątów, którą dostaje też slicer. Okrągła 
 
 ## Notatki
 
-Notatka zapisuje to, czego geometria nie mówi: „Ta śruba jest o 0,3 mm za ciasna”, „jeszcze wydrukować pokrywkę”, „wymiar od Piotra”. Umieść ją przez {{ui:editor.tool.note}} albo klawiszem [[N]].
+Notatka zapisuje to, czego geometria nie mówi: „Ta śruba jest o 0,3 mm za ciasna”, „jeszcze wydrukować pokrywkę”, „wymiar od Piotra”. Umieść ją przez {{ui:editor.tool.note}} albo klawiszem [[N]] i kliknięciem; kursor jest już w nowej notatce, więc możesz od razu pisać.
 
 ![Notatka przypięta do bryły wyświetla się jako ponumerowana pinezka.](shot:notes)
 

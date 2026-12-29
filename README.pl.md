@@ -299,7 +299,9 @@ całego magazynu, a wygrywa ostatnie zapisane w dowolnej przeglądarce. Usuń pl
 
 Otwarcie projektu z serwera daje Ci prywatną lokalną kopię roboczą. Zapis z powrotem najpierw sprawdza wersję na serwerze.
 Jeśli w międzyczasie ktoś inny zmienił plik, layerling odmawia nadpisania go i prosi o przeładowanie albo zapis
-pod inną nazwą. To wspólny magazyn plików, a nie jednoczesna edycja.
+pod inną nazwą. Po ponownym otwarciu ze strony startowej projekt ma pliki, notatki i pomiary z obu stron.
+Jeśli po obu stronach zmieniły się także bryły, otwiera się wersja z serwera, a Twoja zostaje w przeglądarce jako osobny
+projekt, z komunikatem, który podaje jego nazwę. To wspólny magazyn plików, a nie jednoczesna edycja.
 
 Za odwrotnym proxy z uwierzytelnianiem (takim jak Authelia, oauth2-proxy, Cloudflare Access albo HTTP Basic Auth) ustaw `LAYERLING_USER_HEADER` na nagłówek, który ustawia Twoje proxy (np. `LAYERLING_USER_HEADER=X-Forwarded-Email` albo w Apache `SetEnv LAYERLING_USER_HEADER Remote-User`), aby oddzielić projekty każdego użytkownika w `.users/<user>/`. Jest to bezpieczne tylko wtedy, gdy layerling jest osiągalny wyłącznie przez proxy, tak żeby nikt nie mógł wysyłać dowolnych nagłówków bezpośrednio do serwera.
 
@@ -429,9 +431,12 @@ Najważniejsze narzędzia to `layerling_list_editors`, `layerling_read_scene`, `
 
 ### Claude Code
 
-Nic do instalowania: repozytorium zawiera już `.mcp.json`, który rejestruje serwer MCP dla tego projektu, oraz kopię
-skilla w `.claude/skills/layerling-mcp-skill`, gdzie Claude Code go szuka. Otwórz folder layerling w
-Claude Code i poproś:
+Nic do instalowania: repozytorium zawiera już `.mcp.json`, który rejestruje serwer MCP (stdio) dla tego projektu, więc
+Claude Code uruchamia go automatycznie, oraz kopię skilla w `.claude/skills/layerling-mcp-skill/SKILL.md` (Claude Code
+szuka skilli w `.claude/skills/<name>/SKILL.md`). Zarówno `.claude/skills/layerling-mcp-skill/SKILL.md`, jak i
+`.agents/skills/layerling-mcp-skill/SKILL.md` to prawdziwe kopie `docs/skills/layerling-mcp-skill/SKILL.md`, których
+zgodności pilnuje test jednostkowy, a nie dowiązania symboliczne: w systemie Windows bez trybu dewelopera dowiązanie
+zapisuje się jako plik tekstowy ze ścieżką. Otwórz folder layerling w Claude Code i poproś:
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
@@ -449,7 +454,7 @@ Use the layerling MCP tools to list open editors, inspect the scene, and modify 
 
 ### Codex
 
-Skopiuj skill z `docs/skills/layerling-mcp-skill` do folderu skilli Codex.
+Skopiuj skill z `docs/skills/layerling-mcp-skill` do folderu skilli Codex (`~/.codex/skills/layerling-mcp-skill`).
 
 Windows PowerShell:
 
