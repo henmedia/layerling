@@ -2,6 +2,7 @@
 // arrow between them. They hold no words, so every language shows the ones in images/en. The names are those of
 // toolPictureName in build-guide.mjs; a tool without a scene here has a card without a picture.
 import { toolPictureName } from "./build-guide.mjs";
+import { diagramScenes } from "./guide-tool-diagrams.mjs";
 
 const BLUE = "#3f8fd2";
 const ORANGE = "#e0793a";
@@ -214,4 +215,74 @@ export const toolScenes = Object.fromEntries([
   toolScene("mateFaces",
     async (ctx) => ({ still: await make(ctx, "box", { x: -16, width: 24, depth: 30, height: 28 }), moving: await make(ctx, "box", { x: 26, width: 18, depth: 22, height: 14, rotation: 35, color: ORANGE }) }),
     (ctx, { still, moving }) => ctx.mcp("mate_faces", { id: moving, face: "left", targetId: still, targetFace: "right" })),
+  toolScene("mirror",
+    (ctx) => make(ctx, "wedge", { x: -24, width: 26, depth: 24, height: 26, color: BLUE }),
+    async (ctx) => { await make(ctx, "wedge", { x: 24, width: 26, depth: 24, height: 26, rotation: 180, color: ORANGE }); }, { face: "front-top", frame: 96 }),
+  toolScene("ruin",
+    async (ctx) => {
+      const wall = await make(ctx, "box", { width: 52, depth: 14, height: 34, color: "#b94e2a" });
+      const textured = await ctx.mcp("texture_surface", { id: wall, pattern: "bricks", patternPart: true, brickLoose: true, color: "#b94e2a" });
+      const houseId = textured.object?.id ?? textured.id ?? wall;
+      const cover = await make(ctx, "box", { x: 18, z: 0, width: 26, depth: 24, height: 26, elevation: 14, color: BLUE, hole: true });
+      return { houseId, cover };
+    },
+    async (ctx, { houseId, cover }) => {
+      await ctx.mcp("break_bricks", { id: houseId, shapeId: cover, ragged: 0.6, seed: 42 });
+      await ctx.mcp("delete_objects", { ids: [cover] });
+    }, { frame: 74 }),
+  toolScene("loftSketches",
+    async (ctx) => [
+      await make(ctx, "box", { width: 42, depth: 42, height: 2, elevation: 0, color: BLUE }),
+      await make(ctx, "cylinder", { width: 24, depth: 24, height: 2, elevation: 32, color: ORANGE }),
+    ],
+    async (ctx, ids) => {
+      await ctx.mcp("delete_objects", { ids });
+      await make(ctx, "loft", {
+        width: 42, depth: 42, height: 34, color: BLUE,
+        loftBottomOutline: "rectangle", loftBottomWidth: 42, loftBottomDepth: 42,
+        loftTopOutline: "circle", loftTopWidth: 24, loftTopDepth: 24,
+      });
+    }, { frame: 72 }),
+  toolScene("moulding",
+    (ctx) => make(ctx, "box", { width: 46, depth: 40, height: 24 }),
+    async (ctx, id) => {
+      const before = await all(ctx);
+      await ctx.mcp("add_moulding", { id, edgeIds: "top", profile: "ogee", width: 6, height: 6 });
+      for (const other of await all(ctx)) if (!before.includes(other)) await ctx.mcp("update_object", { id: other, color: ORANGE });
+    }),
+  toolScene("cableChannel",
+    (ctx) => make(ctx, "box", { width: 48, depth: 36, height: 26 }),
+    (ctx, id) => ctx.mcp("make_cable_channel", { id, entry: { x: 0, y: 26, z: 0 }, exit: { x: 24, y: 12, z: 0 }, diameter: 10 })),
+  toolScene("deleteFace",
+    async (ctx) => {
+      const box = await make(ctx, "box", { width: 46, depth: 40, height: 24 });
+      const chamfered = await ctx.mcp("apply_edge_treatment", { id: box, kind: "chamfer", edgeIds: "top", amount: 9 });
+      return chamfered.object?.id ?? chamfered.id ?? box;
+    },
+    async (ctx, id) => {
+      const faces = (await ctx.mcp("list_faces", { id })).faces ?? [];
+      const slanted = faces.filter((f) => f.normal && Math.abs(f.normal[1]) > 0.2 && Math.abs(f.normal[1]) < 0.95).map((f) => f.id);
+      if (slanted.length) await ctx.mcp("delete_faces", { id, faceIds: slanted });
+    }),
+  toolScene("makeExact",
+    (ctx) => make(ctx, "cylinder", { width: 38, depth: 38, height: 34, sides: 10, color: ORANGE }),
+    async (ctx, id) => {
+      await ctx.mcp("delete_objects", { ids: [id] });
+      await make(ctx, "cylinder", { width: 38, depth: 38, height: 34, sides: 64, color: ORANGE });
+    }, { frame: 64 }),
+  toolScene("buildPlates",
+    async (ctx) => [
+      await make(ctx, "box", { width: 64, depth: 54, height: 2, color: "#c9c2b4" }),
+      await make(ctx, "box", { x: -14, z: -6, width: 22, depth: 22, height: 18, elevation: 2, color: BLUE }),
+      await make(ctx, "cylinder", { x: 14, z: 8, width: 22, depth: 22, height: 22, elevation: 2, color: ORANGE }),
+    ],
+    async (ctx, ids) => {
+      await ctx.mcp("delete_objects", { ids });
+      await make(ctx, "box", { x: -38, width: 60, depth: 54, height: 2, color: "#c9c2b4" });
+      await make(ctx, "box", { x: 38, width: 60, depth: 54, height: 2, color: "#c9c2b4" });
+      await make(ctx, "box", { x: -38, width: 24, depth: 24, height: 18, elevation: 2, color: BLUE });
+      await make(ctx, "cylinder", { x: 38, width: 24, depth: 24, height: 22, elevation: 2, color: ORANGE });
+    }, { frame: 136, apart: true }),
 ]);
+
+Object.assign(toolScenes, diagramScenes);
