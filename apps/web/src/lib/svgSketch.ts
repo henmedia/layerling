@@ -9,7 +9,7 @@ import {
 } from "@/lib/svgImport";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
 import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
-import { freeManifold } from "@/lib/manifoldHandle";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -571,7 +571,8 @@ export function svgSketchTrimmedInMesh(runtime: ManifoldToplevel, profile: Sketc
       return { x: middle(wholeBox, 0) - middle(box, 0), z: middle(wholeBox, 1) - middle(box, 1) };
     }
     return null;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     made.forEach(freeManifold);
