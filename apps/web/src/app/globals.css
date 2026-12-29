@@ -21176,27 +21176,28 @@ html[data-theme="dark"] .color-recent {
   min-height: 0;
 }
 
-/* The bar over the board and the snap grid beside "Done" stand where the sketch and the editor have them. */
-.vase-drawing-window .vz-zoom {
+/* The bar over the board and the snap grid beside "Done" stand where the sketch and the editor have them.
+   (.vz in the selectors: the board's own style comes later on the page and would win otherwise.) */
+.vase-drawing-window .vz .vz-zoom {
   color: #5a3917;
   background: #faf7f3;
   border-color: rgba(219, 207, 194, 0.9);
   box-shadow: 0 4px 12px rgba(84, 59, 32, 0.14);
 }
 
-.vase-drawing-window .vz-zoom button:hover {
+.vase-drawing-window .vz .vz-zoom button:hover {
   color: #321d07;
   background: rgba(247, 235, 223, 0.82);
   border-color: rgba(207, 182, 155, 0.7);
 }
 
-html[data-theme="dark"] .vase-drawing-window .vz-zoom {
+html[data-theme="dark"] .vase-drawing-window .vz .vz-zoom {
   color: #d5c4b3;
   background: rgba(40, 30, 20, 0.97);
   border-color: #5b4b3a;
 }
 
-html[data-theme="dark"] .vase-drawing-window .vz-zoom button:hover {
+html[data-theme="dark"] .vase-drawing-window .vz .vz-zoom button:hover {
   color: #f9f7f2;
   background: rgba(84, 66, 46, 0.9);
   border-color: #79634c;
