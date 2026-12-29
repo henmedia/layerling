@@ -274,15 +274,20 @@ function onlyLockMissing(key: ToolNeed, facts: SelectionFacts) {
  * so it need not be guessed why nothing happens (31.10.2026). The lock is named only where it is all that
  * is missing; one locked box does not make Group say "unlock it". Null for a tool that is on, or one with nothing to name.
  */
+/** Read-only analysis tools that run on locked and shape-locked bodies alike. */
+const LOCK_FREE_TOOLS = new Set(["clearance-check", "print-check", "layer-check"]);
+/** Tools that do not refuse shape-locked bodies, so unlocking the shape would not enable them. */
+const SHAPE_LOCK_FREE_TOOLS = new Set(["paint", "lid", "mold", "group", "bundle", "align", "pivot", "array", "snap", "drop", "layFlat", "mateFaces", "center", "copy", "duplicate", ...LOCK_FREE_TOOLS]);
+
 export function missingForTool(tool: { id: string; enabled: boolean; needs?: ToolNeed }, historyViewActive: boolean, facts: SelectionFacts) {
   if (tool.enabled) return null;
   if (historyViewActive && tool.id !== "history") return t("editor.needs.historyView");
   if (!tool.needs) return null;
-  if (facts.locked && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
+  if (facts.locked && !LOCK_FREE_TOOLS.has(tool.id) && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
   // One group of separate parts is no "hole": Paint says it takes single bodies and where the parts are (Discussion #1198).
   if (tool.id === "paint" && facts.count === 1 && facts.hasGroup) return t("status.paintNeedsSolid");
-  // Paint takes shape-locked bodies, so unlocking the shape would not enable it.
-  if (facts.bodyLocked && tool.id !== "paint" && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
+  // Tools that accept shape-locked bodies: unlocking the shape would not enable them.
+  if (facts.bodyLocked && !SHAPE_LOCK_FREE_TOOLS.has(tool.id) && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
   return needText(tool.needs);
 }
 
