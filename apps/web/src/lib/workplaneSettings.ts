@@ -101,6 +101,7 @@ import {
   TURNING_KNOB_MAX_FLUTES,
   TURNING_KNOB_MAX_HEIGHT,
   TURNING_KNOB_MAX_LOBES,
+  TURNING_KNOB_MAX_POCKET_DEPTH,
   TURNING_KNOB_MAX_POCKET_ROOM,
   TURNING_KNOB_MIN_FLUTE_DEPTH,
   TURNING_KNOB_MIN_FLUTES,
@@ -726,13 +727,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.turningKnobHexSize = isTurningKnobHexSize(source.turningKnobHexSize) ? source.turningKnobHexSize : fallbackEntry?.turningKnobHexSize;
       entry.turningKnobHexAcrossFlats = optionalShapeNumber(source.turningKnobHexAcrossFlats, fallbackEntry?.turningKnobHexAcrossFlats, 2, 100);
       entry.turningKnobHexHoleDiameter = optionalShapeNumber(source.turningKnobHexHoleDiameter, fallbackEntry?.turningKnobHexHoleDiameter, 0.5, 99);
-      entry.turningKnobPocketDepth = optionalShapeNumber(source.turningKnobPocketDepth, fallbackEntry?.turningKnobPocketDepth, 1, TURNING_KNOB_MAX_HEIGHT);
+      entry.turningKnobPocketDepth = optionalShapeNumber(source.turningKnobPocketDepth, fallbackEntry?.turningKnobPocketDepth, 1, TURNING_KNOB_MAX_POCKET_DEPTH);
       entry.turningKnobPocketSide = source.turningKnobPocketSide !== undefined ? normalizeTurningKnobPocketSide(source.turningKnobPocketSide) : fallbackEntry?.turningKnobPocketSide;
       entry.turningKnobPocketRoom = optionalShapeNumber(source.turningKnobPocketRoom, fallbackEntry?.turningKnobPocketRoom, 0, TURNING_KNOB_MAX_POCKET_ROOM);
       entry.turningKnobInsertSize = isTurningKnobInsertSize(source.turningKnobInsertSize) ? (source.turningKnobInsertSize as string) : fallbackEntry?.turningKnobInsertSize;
       entry.turningKnobInsertDiameter = optionalShapeNumber(source.turningKnobInsertDiameter, fallbackEntry?.turningKnobInsertDiameter, 1, 60);
       entry.turningKnobInsertLength = optionalShapeNumber(source.turningKnobInsertLength, fallbackEntry?.turningKnobInsertLength, 1, 100);
-      entry.turningKnobHoleDepth = optionalShapeNumber(source.turningKnobHoleDepth, fallbackEntry?.turningKnobHoleDepth, 0, TURNING_KNOB_MAX_HEIGHT);
+      entry.turningKnobHoleDepth = optionalShapeNumber(source.turningKnobHoleDepth, fallbackEntry?.turningKnobHoleDepth, 0, TURNING_KNOB_MAX_POCKET_DEPTH);
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 1, 100);
     }
     if (kind === "shelfConnector") {
