@@ -46,6 +46,21 @@
   },
   {
     "title": {
+      "en": "Change a lid even after the box has holes",
+      "de": "Deckel ändern, auch wenn die Box schon Löcher hat",
+      "da": "Ret låget, også når kassen allerede har huller"
+    },
+    "body": {
+      "en": "Your box has a lid, and you have since grouped the box with holes or a handle? You can still change the lid. Select the box, open \"Lid\" again, and set what you want, for example that it slides in from the front instead of the back. The lid changes in its place, and holes and other parts stay.\n\nThis also works in designs you saved before.",
+      "de": "Deine Box hat einen Deckel, und du hast sie danach mit Löchern oder einem Griff gruppiert? Den Deckel kannst du trotzdem noch ändern. Wähle die Box aus, öffne noch einmal „Deckel“ und stelle ein, was du möchtest, zum Beispiel, dass er von vorn statt von hinten einschiebt. Der Deckel ändert sich an seinem Platz, Löcher und andere Teile bleiben.\n\nDas klappt auch in Entwürfen, die du schon früher gespeichert hast.",
+      "da": "Har din kasse et låg, og har du siden grupperet den med huller eller et håndtag? Du kan stadig ændre låget. Vælg kassen, åbn \"Låg\" igen, og indstil det, du vil, for eksempel at det skydes ind forfra i stedet for bagfra. Låget ændres på sin plads, og huller og andre dele bliver.\n\nDet virker også i designs, du har gemt tidligere."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "title": {
       "en": "Lids for curvy boxes keep their rim",
       "de": "Deckel für geschwungene Dosen behalten ihren Rand",
       "da": "Låg til buede æsker beholder deres kant"
