@@ -159,17 +159,21 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
   // Where a link is looked up: among the objects copied, and in what a body remembers of itself first among what it
   // remembers, then outside. The other way round a link never leads there: bundled, that memory still has the id the
   // body had before, and a lid went to it instead of the box.
-  type Scope = { shapes: Map<string, WorkplaneShape>; bases: Map<string, string>; idsByBase: Map<string, string> };
+  type Scope = { shapes: Map<string, WorkplaneShape>; bases: Map<string, string>; idsByBase: Map<string, string>; lidOwnersByBase: Map<string, string> };
   const scopeOf = (roots: readonly WorkplaneShape[]): Scope => {
     // Old base -> the copy's base for ribs, and -> the copy's id for pinned selections, which find their bodies by base (pinnedSizes.ts).
-    const scope: Scope = { shapes: new Map(), bases: new Map(), idsByBase: new Map() };
+    const scope: Scope = { shapes: new Map(), bases: new Map(), idsByBase: new Map(), lidOwnersByBase: new Map() };
     const note = (shape: WorkplaneShape) => {
       const [base, id] = [localIdBase(shape.id), ids.get(shape.id)!];
       scope.shapes.set(shape.id, shape);
-      // A bore a tool put into a body shares the body's base; a rib is the body's.
-      if (!shape.id.includes("-bore-") && !scope.bases.has(base)) {
+      // A bore or a 1.217.0 lid/part put onto an ungrouped body shares the body's base; a rib or pin is the body's.
+      const owner = isRenamedOwner(shape.id, base);
+      if (owner && !scope.bases.has(base)) {
         scope.bases.set(base, localIdBase(id));
         scope.idsByBase.set(base, id);
+      }
+      if (owner && !shape.lidFor && !scope.lidOwnersByBase.has(base)) {
+        scope.lidOwnersByBase.set(base, id);
       }
       shape.groupedShapes?.forEach(note);
     };
@@ -202,10 +206,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     else delete next.supportRibFor;
     if (shape.lidFor) {
       const named = shape.lidFor.body;
-      const body = first((scope) => {
-        const box = scope.shapes.has(named) ? named : [...scope.shapes.values()].find((each) => !each.lidFor && isRenamedOwner(each.id, named))?.id;
-        return box && ids.get(box);
-      });
+      const body = first((scope) => (scope.shapes.has(named) ? ids.get(named) : scope.lidOwnersByBase.get(localIdBase(named))));
       const parts = shape.lidFor.parts?.flatMap((each) => (localIdBase(each) === localIdBase(named) ? copyOf(each) : copyByBase(each)) ?? []);
       if (!body) delete next.lidFor;
       else {
