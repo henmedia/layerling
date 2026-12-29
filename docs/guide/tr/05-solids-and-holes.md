@@ -114,11 +114,15 @@ Birbirine geçmesi gereken parçalar için — bir yaka içinde bir mil, bir kas
 
 Üç veya daha fazla katı gövde seçildiğinde layerling diğerleriyle en çok çakışan gövdeyi seçip tüm oyukları tek adımda açar; {{ui:cutOut.host}} altından başka bir gövde seçebilirsiniz. Parçalar olduğu gibi kalır, {{ui:cutOut.clearance}} hepsi için geçerlidir ve {{ui:editor.tool.ungroup}} her oyuğu ayrı verir; {{ui:cutOut.keepBoth}} yalnızca iki gövde için kullanılabilir.
 
+
+Boru veya içi oyulmuş bir gövde gibi içi boş bir kesici şekil içeride serbest bir çekirdek bıraktığında, o parçayı da kaldırmak için {{ui:cutOut.removeLoose}} seçeneğini açın; gövde tek grup olarak kalır ve mümkün olan her yerde kesin biçimini korur.
 ## Bir dış hattı gövdeden zımbalama
 
 Bir gövdenin dış hattını diğerinin içinden boydan boya veya belirli bir derinliğe kadar kesmek için önce zımbayı, ardından zımbalanacak gövdeyi seçin ve {{ui:editor.group.combine}} alanındaki {{ui:editor.tool.punch}} aracına tıklayın ya da sağ tıklayıp oradan seçin. İkisinin birbirine dokunması gerekmez: zımba gövdenin önünde herhangi bir yerde durabilir ve yalnızca {{ui:punch.axis}} boyunca görülen dış hattı sayılır; dolayısıyla bir plakanın üzerinde tutulan bir çaydanlık çaydanlık biçiminde bir açıklık veya cep bırakır. layerling zımbanın gövdeye en uzak durduğu eksenle başlar; X soldan sağa, Y önden arkaya, Z yukarı doğru uzanır. Tamamen kesmek için {{ui:punch.depthThrough}} seçeneğini ya da zımbanın durduğu taraftan dış hattın altındaki gövdenin en dış noktasından ölçülen düz tabanlı bir cep için {{ui:punch.depthLimit}} seçeneğini seçip {{ui:punch.depth}} değerini ayarlayın. {{ui:punch.swap}} rolleri tersine çevirir ve {{ui:punch.clearance}} açıklığı yanlara doğru her yandan büyütür; yerine oturması gereken basılmış bir parça için 0,2 mm uygundur. {{ui:punch.apply}} açıklığı delik olarak ayarlanmış tam bir eskiz gövdesi biçiminde gövdeyle gruplar, böylece {{ui:editor.tool.ungroup}} onu yeniden çıkarır; zımba yerinde kalır. Başka bir açıklık için onu taşıyın veya döndürün ve yeniden zımbalayın.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+{{ui:punch.depthThrough}} için {{ui:cutOut.removeLoose}}, içi boş bir dış çizginin iç halkalarını da doldurarak kesimin içinde serbest çekirdek kalmamasını sağlar.
 
 ## Tuğla duvarı yıkıp harabeye çevirme
 

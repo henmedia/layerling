@@ -141,8 +141,8 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_change_edge_treatment` | dă o altă dimensiune unei teșituri sau rotunjiri pe care corpul o are deja; cele mai noi sunt refăcute |
 | `layerling_add_moulding` | așază o cornișă, o plintă sau o ramă de-a lungul muchiilor alese, ca un corp separat |
 | `layerling_hollow_object` | scobește un corp cu un perete uniform |
-| `layerling_cut_out` | decupează unul sau mai multe corpuri din altul ca să se potrivească: piesele rămân (`partId` sau `partIds`), iar copii mărite cu jocul sunt scăzute din celălalt corp; cu `keepBoth` (pentru o singură piesă) piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc |
-| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, complet prin altul sau până la `depth` mm; ștanța rămâne și nu trebuie să-l atingă |
+| `layerling_cut_out` | decupează unul sau mai multe corpuri din altul ca să se potrivească: piesele rămân (`partId` sau `partIds`), iar copii mărite cu jocul sunt scăzute din celălalt corp; cu `keepBoth` (pentru o singură piesă) piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc; `removeLoose` elimină și bucățile desprinse rămase într-o formă de tăiere goală |
+| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, complet prin altul sau până la `depth` mm; ștanța rămâne și nu trebuie să-l atingă; la tăierile străpunse, `removeLoose` elimină miezurile desprinse dintr-un contur gol |
 | `layerling_break_bricks` | sparge un zid de cărămizi separate acolo unde îl acoperă alt corp, până devine ruină |
 | `layerling_offset_object` | construiește jocul unei potriviri presate: mărește sau micșorează un corp, ori adaugă copia mărită ca gaură, ori mută doar laturile |
 | `layerling_list_faces` | listează fețele unui corp exact |

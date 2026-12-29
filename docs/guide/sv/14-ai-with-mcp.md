@@ -141,8 +141,8 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_change_edge_treatment` | ger en befintlig fasning eller avrundning ett annat mått; de nyare läggs på igen |
 | `layerling_add_moulding` | lägger en taklist, golvsockel eller ram längs valda kanter, som en egen kropp |
 | `layerling_hollow_object` | gröper ur en kropp med jämntjock vägg |
-| `layerling_cut_out` | skär ut en eller flera solider ur en annan så att de passar: delarna blir kvar (`partId` eller `partIds`), kopior utökade med spelrummet dras ifrån den andra kroppen; med `keepBoth` (för en del) är delen en skärform och kroppen skärs i två delar på plats |
-| `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan eller till djupet `depth` mm; stansen ligger kvar och behöver inte röra vid den |
+| `layerling_cut_out` | skär ut en eller flera solider ur en annan så att de passar: delarna blir kvar (`partId` eller `partIds`), kopior utökade med spelrummet dras ifrån den andra kroppen; med `keepBoth` (för en del) är delen en skärform och kroppen skärs i två delar på plats; `removeLoose` tar även bort lösa delar som lämnas kvar inuti en ihålig skärform |
+| `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan eller till djupet `depth` mm; stansen ligger kvar och behöver inte röra vid den; vid genomgående stansning tar `removeLoose` bort lösa kärnor inuti en ihålig kontur |
 | `layerling_break_bricks` | bryter ner en mur av lösa stenar där en annan kropp täcker den, till en ruin |
 | `layerling_offset_object` | bygger spelrummet för en presspassning: förstorar eller krymper en solid, lägger till den förstorade kopian som ett hål, eller flyttar bara sidorna |
 | `layerling_list_faces` | listar ytorna på en exakt kropp |

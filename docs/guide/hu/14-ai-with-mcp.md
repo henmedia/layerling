@@ -141,8 +141,8 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_change_edge_treatment` | más méretet ad egy meglévő letörésnek vagy lekerekítésnek; az újabbak újra felkerülnek |
 | `layerling_add_moulding` | párkányt, szegőlécet vagy keretet helyez el a kiválasztott élek mentén, önálló testként |
 | `layerling_hollow_object` | egyenletes fallal üregel ki egy testet |
-| `layerling_cut_out` | kivág egy vagy több testet egy másikból, hogy illeszkedjenek: az alkatrészek maradnak (`partId` vagy `partIds`), a hézaggal megnövelt másolatokat kivonja a másik testből; a `keepBoth` opcióval (egy alkatrésznél) az alkatrész vágóforma, a test pedig a helyén két darabra vágódik |
-| `layerling_punch` | egy test körvonalát x, y vagy z mentén nézve teljesen átüti egy másikon vagy `depth` mm mélyen belevágja; a lyukasztó megmarad, és nem kell érintenie |
+| `layerling_cut_out` | kivág egy vagy több testet egy másikból, hogy illeszkedjenek: az alkatrészek maradnak (`partId` vagy `partIds`), a hézaggal megnövelt másolatokat kivonja a másik testből; a `keepBoth` opcióval (egy alkatrésznél) az alkatrész vágóforma, a test pedig a helyén két darabra vágódik; a `removeLoose` az üreges vágóforma belsejében maradó laza darabokat is eltávolítja |
+| `layerling_punch` | egy test körvonalát x, y vagy z mentén nézve teljesen átüti egy másikon vagy `depth` mm mélyen belevágja; a lyukasztó megmarad, és nem kell érintenie; átmenő lyukasztásnál a `removeLoose` eltávolítja az üreges körvonalon belüli laza magokat |
 | `layerling_break_bricks` | egy másik test által takart helyen rommá bontja a különálló téglás falat |
 | `layerling_offset_object` | eltolja a test minden lapját az illesztés játékához: nagyítja vagy kicsinyíti, vagy lyukként adja hozzá a megnagyobbított másolatot, vagy csak az oldalakat tolja el |
 | `layerling_list_faces` | felsorolja egy pontos test lapjait |

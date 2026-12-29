@@ -114,11 +114,15 @@ Con {{ui:cutOut.keepBoth}} la pieza es solo una forma de corte: el cuerpo sale e
 
 Con tres o más sólidos seleccionados, layerling elige el cuerpo que se solapa con más de los otros para recibir todas sus cavidades en un solo paso; puedes elegir otro en {{ui:cutOut.host}}. Las piezas se quedan como están, {{ui:cutOut.clearance}} se aplica a todas y {{ui:editor.tool.ungroup}} separa cada cavidad por sí sola; {{ui:cutOut.keepBoth}} solo está disponible para dos cuerpos.
 
+
+Cuando una forma de corte hueca, como un tubo o un cuerpo ahuecado, deja un núcleo suelto en su interior, active {{ui:cutOut.removeLoose}} para eliminar también esa pieza; el cuerpo sigue siendo un grupo y conserva su forma exacta siempre que sea posible.
 ## Troquelar un contorno a través de un cuerpo
 
 Para cortar el contorno de un cuerpo de lado a lado en otro o hasta una profundidad, selecciona primero el troquel y luego el cuerpo a troquelar, y haz clic en {{ui:editor.tool.punch}} en la zona {{ui:editor.group.combine}}, o elígelo con un clic derecho. No hace falta que se toquen: el troquel puede estar en cualquier lugar delante del cuerpo y solo cuenta su contorno visto a lo largo de la {{ui:punch.axis}}. Así, una tetera sostenida sobre una placa deja una abertura o cavidad con forma de tetera. layerling empieza con el eje en el que el troquel está más lejos del cuerpo; X va de izquierda a derecha, Y de delante hacia atrás, Z hacia arriba. Elige {{ui:punch.depthThrough}} para cortar de lado a lado, o {{ui:punch.depthLimit}} y ajusta {{ui:punch.depth}} para una cavidad de fondo plano medida desde el lado en que está el troquel, desde el punto más externo del cuerpo bajo el contorno. {{ui:punch.swap}} invierte los papeles, y la {{ui:punch.clearance}} agranda la abertura lateralmente por todos lados, 0,2 mm para una pieza impresa que deba encajar. {{ui:punch.apply}} agrupa la abertura con el cuerpo como un cuerpo de boceto exacto en modo orificio, de modo que {{ui:editor.tool.ungroup}} la vuelve a quitar; el troquel se queda donde está. Muévelo o gíralo y vuelve a troquelar para otra abertura.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+En {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} también rellena los anillos interiores de un contorno hueco para que no quede ningún núcleo suelto dentro del corte.
 
 ## Convertir un muro de ladrillo en una ruina
 

@@ -114,11 +114,15 @@ Mit {{ui:cutOut.keepBoth}} ist das Teil nur eine Schneidform: Der Körper kommt 
 
 Sind drei oder mehr Körper gewählt, nimmt layerling den Körper, der die meisten anderen berührt (etwa einen Balken quer über zwei anderen), und schneidet alle Aussparungen in einem Schritt; unter {{ui:cutOut.host}} kannst du einen anderen wählen. Die Teile bleiben, wie sie sind, {{ui:cutOut.clearance}} gilt für alle, und {{ui:editor.tool.ungroup}} löst jede Aussparung einzeln heraus; {{ui:cutOut.keepBoth}} gibt es nur bei zwei Körpern.
 
+
+Wenn eine hohle Schnittform wie ein Rohr oder ein ausgehöhlter Körper innen einen losen Kern zurücklässt, schalte {{ui:cutOut.removeLoose}} ein, um dieses Stück gleich mit zu entfernen; der Körper bleibt eine Gruppe und behält nach Möglichkeit seine exakte Form.
 ## Einen Umriss durch einen Körper stanzen
 
 Um den Umriss eines Körpers ganz durch einen anderen oder bis zu einer Tiefe zu schneiden, wählst du zuerst den Stempel und dann den Körper zum Stanzen und klickst im Bereich {{ui:editor.group.combine}} auf {{ui:editor.tool.punch}}, oder du wählst es nach einem Rechtsklick. Die beiden müssen sich nicht berühren: Der Stempel kann irgendwo vor dem Körper stehen, es zählt nur sein Umriss entlang der {{ui:punch.axis}}. Eine Teekanne über einer Platte hinterlässt so eine Öffnung oder Tasche in Form einer Teekanne. layerling beginnt mit der Achse, entlang der der Stempel am weitesten vom Körper entfernt steht; X läuft von links nach rechts, Y von vorn nach hinten, Z nach oben. Wähle {{ui:punch.depthThrough}} für einen Durchbruch, oder {{ui:punch.depthLimit}} mit {{ui:punch.depth}} für eine Tasche mit ebenem Boden – gemessen von der Seite, auf der der Stempel steht, vom äußersten Punkt des Körpers unter dem Umriss. {{ui:punch.swap}} dreht die Rollen um, und das {{ui:punch.clearance}} macht die Öffnung seitlich ringsum größer, 0,2 mm für ein gedrucktes Teil, das hineinpassen soll. {{ui:punch.apply}} gruppiert die Öffnung als exakten Skizzenkörper, der auf Aussparung steht, mit dem Körper, {{ui:editor.tool.ungroup}} nimmt sie also wieder heraus; der Stempel bleibt, wo er ist. Verschiebe oder drehe ihn und stanze noch einmal für eine andere Öffnung.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Bei {{ui:punch.depthThrough}} füllt {{ui:cutOut.removeLoose}} auch die inneren Ringe eines hohlen Umrisses, sodass innen kein loser Kern zurückbleibt.
 
 ## Eine Ziegelmauer zur Ruine machen
 

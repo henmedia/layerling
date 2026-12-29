@@ -116,11 +116,15 @@ Med {{ui:cutOut.keepBoth}} er delen kun en skæreform: legemet kommer ud i to st
 
 Med tre eller flere solide legemer valgt vælger layerling det legeme, der overlapper flest af de andre, til at få alle deres hulrum i ét trin; du kan vælge et andet under {{ui:cutOut.host}}. Delene forbliver som de er, {{ui:cutOut.clearance}} gælder for dem alle, og {{ui:editor.tool.ungroup}} giver hvert hulrum for sig; {{ui:cutOut.keepBoth}} er kun tilgængelig for to legemer.
 
+
+Når en hul skæreform som et rør eller et udhulet objekt efterlader en løs kerne indeni, kan du slå {{ui:cutOut.removeLoose}} til for også at fjerne det stykke; objektet forbliver én gruppe og bevarer sin nøjagtige form, hvor det er muligt.
 ## Udstansning af et omrids gennem et legeme
 
 For at skære omridset af et legeme lige gennem et andet eller til en bestemt dybde vælger du først stemplet og derefter legemet, der skal udstanses, og klikker på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}}, eller vælger det efter et højreklik. De to behøver ikke at røre hinanden: stemplet kan stå hvor som helst foran legemet, og kun dets omrids set langs {{ui:punch.axis}} tæller. En tekande holdt over en plade efterlader altså en åbning eller fordybning formet som en tekande. layerling begynder med den akse, langs hvilken stemplet står længst fra legemet; X går fra venstre mod højre, Y forfra og bagud, Z opad. Vælg {{ui:punch.depthThrough}} for at skære helt igennem, eller {{ui:punch.depthLimit}} og indstil {{ui:punch.depth}} for en lomme med flad bund målt fra den side, hvor stemplet står, fra det yderste punkt på legemet under omridset. {{ui:punch.swap}} bytter rollerne, og {{ui:punch.clearance}} gør åbningen større til siderne hele vejen rundt, 0,2 mm for en printet del, der skal passe i. {{ui:punch.apply}} grupperer åbningen med legemet som et præcist skitselegeme sat til hul, så {{ui:editor.tool.ungroup}} tager det ud igen; stemplet bliver, hvor det er. Flyt eller drej det og udstans igen for en anden åbning.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Ved {{ui:punch.depthThrough}} udfylder {{ui:cutOut.removeLoose}} også de indre ringe i et hult omrids, så der ikke bliver en løs kerne tilbage i udskæringen.
 
 ## Gør en murstensmur til en ruin
 

@@ -141,8 +141,8 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_change_edge_treatment` | nadaje istniejącej fazie albo zaokrągleniu inny wymiar; nowsze są nakładane ponownie |
 | `layerling_add_moulding` | układa gzyms, listwę przypodłogową lub ramę wzdłuż wybranych krawędzi, jako osobną bryłę |
 | `layerling_hollow_object` | drąży bryłę z równą ścianką |
-| `layerling_cut_out` | wycina jedną lub więcej brył z innej, aby do siebie pasowały: części zostają (`partId` lub `partIds`), a kopie powiększone o luz są odejmowane od drugiej bryły; z `keepBoth` (dla jednej części) część jest kształtem tnącym, a bryła zostaje przecięta na dwie części na miejscu |
-| `layerling_punch` | wykrawa zarys jednej bryły, widziany wzdłuż x, y lub z, na wylot przez drugą lub na głębokość `depth` mm; stempel zostaje i nie musi jej dotykać |
+| `layerling_cut_out` | wycina jedną lub więcej brył z innej, aby do siebie pasowały: części zostają (`partId` lub `partIds`), a kopie powiększone o luz są odejmowane od drugiej bryły; z `keepBoth` (dla jednej części) część jest kształtem tnącym, a bryła zostaje przecięta na dwie części na miejscu; `removeLoose` usuwa również luźne kawałki pozostawione wewnątrz pustego kształtu tnącego |
+| `layerling_punch` | wykrawa zarys jednej bryły, widziany wzdłuż x, y lub z, na wylot przez drugą lub na głębokość `depth` mm; stempel zostaje i nie musi jej dotykać; przy przebijaniu na wylot `removeLoose` usuwa luźne rdzenie wewnątrz pustego obrysu |
 | `layerling_break_bricks` | burzy mur z luźnymi cegłami tam, gdzie zakrywa go inna bryła, aż do ruiny |
 | `layerling_offset_object` | odsuwa wszystkie ściany bryły na luz pasowania: powiększa lub zmniejsza ją albo dodaje powiększoną kopię jako otwór albo przesuwa tylko boki |
 | `layerling_list_faces` | wypisuje ściany dokładnej bryły |

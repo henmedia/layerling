@@ -141,8 +141,8 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_change_edge_treatment` | 給已有的倒角或圓角換一個尺寸；較新的會重新套用 |
 | `layerling_add_moulding` | 沿所選的邊鋪設簷口、踢腳板或邊框，作為獨立的實體 |
 | `layerling_hollow_object` | 以均勻壁厚抽殼實體 |
-| `layerling_cut_out` | 從一個實體中挖出一個或多個實體使它們配合：零件保留（`partId` 或 `partIds`），依間隙放大的副本從另一個實體中減去；使用 `keepBoth`（僅限單一零件）時零件作為切割形狀，實體在原位切成兩部分 |
-| `layerling_punch` | 沿 x、y 或 z 把一個實體的輪廓完全沖穿另一個實體或切至 `depth` 公釐深；沖頭保留，且不必接觸它 |
+| `layerling_cut_out` | 從一個實體中挖出一個或多個實體使它們配合：零件保留（`partId` 或 `partIds`），依間隙放大的副本從另一個實體中減去；使用 `keepBoth`（僅限單一零件）時零件作為切割形狀，實體在原位切成兩部分；`removeLoose` 還會移除中空切割形狀內部留下的游離塊 |
+| `layerling_punch` | 沿 x、y 或 z 把一個實體的輪廓完全沖穿另一個實體或切至 `depth` 公釐深；沖頭保留，且不必接觸它；貫穿沖切時 `removeLoose` 可移除中空輪廓內的游離芯塊 |
 | `layerling_break_bricks` | 在另一個實體覆蓋處拆掉帶獨立磚塊的牆，拆成廢墟 |
 | `layerling_offset_object` | 移動實體的所有面以得到配合間隙：放大或縮小實體，或把放大的副本作為孔加入，或只移動側面 |
 | `layerling_list_faces` | 列出精確實體的面 |

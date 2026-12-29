@@ -114,11 +114,15 @@ Med {{ui:cutOut.keepBoth}} är delen bara en skärform: kroppen kommer ut i två
 
 Med tre eller fler solider markerade väljer layerling den kropp som överlappar flest av de andra för att få alla hålrum i ett steg; du kan välja en annan under {{ui:cutOut.host}}. Delarna förblir som de är, {{ui:cutOut.clearance}} gäller för alla och {{ui:editor.tool.ungroup}} ger varje hålrum för sig; {{ui:cutOut.keepBoth}} är endast tillgängligt för två kroppar.
 
+
+När en ihålig skärform, till exempel ett rör eller en urholkad kropp, lämnar en lös kärna inuti kan du slå på {{ui:cutOut.removeLoose}} för att ta bort även den delen; kroppen förblir en grupp och behåller sin exakta form där det går.
 ## Stansa en kontur genom en kropp
 
 För att skära konturen av en kropp rakt genom en annan eller till ett visst djup markerar du först stansen och sedan kroppen som ska stansas, och klickar på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}} eller väljer det i högerklicksmenyn. De två behöver inte röra vid varandra: stansen kan stå var som helst framför kroppen och bara dess kontur sedd längs {{ui:punch.axis}} räknas, så en tekanna hållen över en bricka lämnar en tekannformad öppning eller ficka. layerling börjar med den axel längs vilken stansen står längst från kroppen; X går vänster–höger, Y fram–bak, Z uppåt. Välj {{ui:punch.depthThrough}} för att skära rakt igenom, eller {{ui:punch.depthLimit}} och ange {{ui:punch.depth}} för en ficka med plan botten, mätt från den sida stansen står på, från kroppens yttersta punkt under konturen. {{ui:punch.swap}} byter roller, och {{ui:punch.clearance}} vidgar öppningen i sidled åt alla håll – 0,2 mm för en utskriven del som ska passa. {{ui:punch.apply}} grupperar öppningen med kroppen som en exakt skisskropp satt till hål, så {{ui:editor.tool.ungroup}} frigör den igen; stansen ligger kvar där den står. Flytta eller vrid den och stansa igen för fler öppningar.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+För {{ui:punch.depthThrough}} fyller {{ui:cutOut.removeLoose}} även de inre ringarna i en ihålig kontur så att ingen lös kärna blir kvar i snittet.
 
 ## Göra en tegelmur till en ruin
 

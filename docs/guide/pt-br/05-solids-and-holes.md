@@ -114,11 +114,15 @@ Com {{ui:cutOut.keepBoth}} a peça é só uma forma de corte: o corpo sai em dua
 
 Com três ou mais sólidos selecionados, o layerling escolhe o corpo que sobrepõe mais dos outros para receber todas as cavidades em uma etapa; você pode escolher outro em {{ui:cutOut.host}}. As peças ficam como estão, {{ui:cutOut.clearance}} vale para todas e {{ui:editor.tool.ungroup}} separa cada cavidade; {{ui:cutOut.keepBoth}} só está disponível para dois corpos.
 
+
+Quando uma forma de corte oca, como um tubo ou um corpo escavado, deixa um núcleo solto no interior, ative {{ui:cutOut.removeLoose}} para remover essa peça também; o corpo continua sendo um único grupo e mantém sua forma exata sempre que possível.
 ## Puncionando um contorno através de um sólido
 
 Para cortar o contorno de um sólido de lado a lado em outro ou até uma profundidade, selecione primeiro o punção e depois o sólido a puncionar e clique em {{ui:editor.tool.punch}} na área {{ui:editor.group.combine}}, ou escolha com um clique direito. Os dois não precisam se tocar: o punção pode ficar em qualquer lugar na frente do sólido, e só conta o seu contorno visto ao longo da {{ui:punch.axis}}. Assim, um bule segurado sobre uma placa deixa nela uma abertura ou cavidade com a forma de um bule. layerling começa pelo eixo ao longo do qual o punção está mais longe do sólido; X vai da esquerda para a direita, Y da frente para trás, Z para cima. Escolha {{ui:punch.depthThrough}} para cortar de lado a lado, ou {{ui:punch.depthLimit}} e defina {{ui:punch.depth}} para uma cavidade de fundo plano medida a partir do lado em que o punção está, a partir do ponto mais externo do sólido sob o contorno. {{ui:punch.swap}} inverte os papéis, e a {{ui:punch.clearance}} aumenta a abertura lateralmente em todos os lados, 0,2 mm para uma peça impressa que precisa encaixar. {{ui:punch.apply}} agrupa a abertura (um sólido de esboço exato definido como buraco) com o sólido, então {{ui:editor.tool.ungroup}} a retira de novo; o punção fica onde está. Mova ou gire o punção e puncione de novo para outra abertura.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Em {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} também preenche os anéis internos de um contorno oco para que nenhum núcleo solto fique no corte.
 
 ## Transformando uma parede de tijolos em ruína
 

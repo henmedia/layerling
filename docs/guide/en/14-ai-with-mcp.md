@@ -141,8 +141,8 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_change_edge_treatment` | gives a chamfer or fillet the body already has another size; the newer ones are laid again |
 | `layerling_add_moulding` | lays a cornice, skirting board or frame along chosen edges, as a body of its own |
 | `layerling_hollow_object` | hollows a body with an even wall |
-| `layerling_cut_out` | cuts one or more solids out of another so they fit: the parts stay (`partId` or `partIds`), copies grown by the clearance are subtracted from the other body; with `keepBoth` (for one part) the part is a cutting shape and the body is cut in two pieces in place |
-| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another or to `depth` mm; the punch stays and need not touch it |
+| `layerling_cut_out` | cuts one or more solids out of another so they fit: the parts stay (`partId` or `partIds`), copies grown by the clearance are subtracted from the other body; with `keepBoth` (for one part) the part is a cutting shape and the body is cut in two pieces in place; `removeLoose` also removes loose pieces left inside a hollow cutter |
+| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another or to `depth` mm; the punch stays and need not touch it; for straight-through cuts `removeLoose` removes loose cores left inside a hollow outline |
 | `layerling_break_bricks` | breaks a wall with loose bricks where another body covers it, down to a ruin |
 | `layerling_offset_object` | builds the clearance of a press fit: grows or shrinks a solid, or adds the grown copy as a hole, or moves only the sides |
 | `layerling_list_faces` | lists the faces of an exact body |

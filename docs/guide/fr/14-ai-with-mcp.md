@@ -141,8 +141,8 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_change_edge_treatment` | donne une autre taille à un chanfrein ou un congé existant ; les plus récents sont réappliqués |
 | `layerling_add_moulding` | pose une corniche, une plinthe ou un cadre le long d'arêtes choisies, comme un corps à part |
 | `layerling_hollow_object` | creuse un corps avec une paroi plane |
-| `layerling_cut_out` | découpe un ou plusieurs solides dans un autre pour qu'ils s'ajustent : les pièces restent (`partId` ou `partIds`), des copies agrandies du jeu sont soustraites de l'autre corps ; avec `keepBoth` (pour une seule pièce), la pièce est une forme de coupe et le corps est coupé en deux morceaux sur place |
-| `layerling_punch` | poinçonne le contour d'un solide, vu selon x, y ou z, de part en part dans un autre ou sur `depth` mm ; le poinçon reste et n'a pas besoin de le toucher |
+| `layerling_cut_out` | découpe un ou plusieurs solides dans un autre pour qu'ils s'ajustent : les pièces restent (`partId` ou `partIds`), des copies agrandies du jeu sont soustraites de l'autre corps ; avec `keepBoth` (pour une seule pièce), la pièce est une forme de coupe et le corps est coupé en deux morceaux sur place ; `removeLoose` supprime aussi les morceaux détachés restés dans une forme creuse |
+| `layerling_punch` | poinçonne le contour d'un solide, vu selon x, y ou z, de part en part dans un autre ou sur `depth` mm ; le poinçon reste et n'a pas besoin de le toucher ; pour les coupes traversantes, `removeLoose` supprime les noyaux détachés dans un contour creux |
 | `layerling_break_bricks` | casse un mur de briques séparées là où un autre corps le recouvre, jusqu'à la ruine |
 | `layerling_offset_object` | décale toutes les faces d'un corps pour le jeu d'un ajustement : l'agrandit ou le réduit, ou ajoute la copie agrandie comme trou, ou ne déplace que les côtés |
 | `layerling_list_faces` | répertorie les faces d'un corps exact |

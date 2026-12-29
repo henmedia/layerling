@@ -114,11 +114,15 @@ Met {{ui:cutOut.keepBoth}} is het onderdeel alleen een snijvorm: het lichaam kom
 
 Met drie of meer massieve lichamen geselecteerd kiest layerling het lichaam dat de meeste andere overlapt en snijdt alle holtes in één stap uit; onder {{ui:cutOut.host}} kun je een ander kiezen. De delen blijven zoals ze zijn, {{ui:cutOut.clearance}} geldt voor allemaal en {{ui:editor.tool.ungroup}} geeft elke holte apart terug; {{ui:cutOut.keepBoth}} is alleen beschikbaar voor twee lichamen.
 
+
+Wanneer een holle snijvorm zoals een buis of een uitgehold lichaam binnenin een losse kern achterlaat, schakel je {{ui:cutOut.removeLoose}} in om dat stuk mee te verwijderen; het lichaam blijft één groep en behoudt waar mogelijk zijn exacte vorm.
 ## Een omtrek door een lichaam ponsen
 
 Om de omtrek van een lichaam helemaal door een ander of tot een diepte te snijden, selecteer je eerst de stempel en dan het lichaam om te ponsen, en klik je op {{ui:editor.tool.punch}} in het gebied {{ui:editor.group.combine}}, of kies je het na een rechtsklik. De twee hoeven elkaar niet te raken: de stempel mag overal voor het lichaam staan, alleen zijn omtrek langs de {{ui:punch.axis}} telt. Een theepot boven een plaat laat zo een opening of verdieping in de vorm van een theepot achter. layerling begint met de as waarlangs de stempel het verst van het lichaam staat; X loopt van links naar rechts, Y van voor naar achter, Z omhoog. Kies {{ui:punch.depthThrough}} om er helemaal doorheen te snijden, of {{ui:punch.depthLimit}} en stel {{ui:punch.depth}} in voor een uitsparing met vlakke bodem, gemeten vanaf de kant waar de stempel staat, vanaf het buitenste punt van het lichaam onder de omtrek. {{ui:punch.swap}} draait de rollen om, en de {{ui:punch.clearance}} maakt de opening zijdelings rondom groter, 0,2 mm voor een geprint onderdeel dat moet passen. {{ui:punch.apply}} groepeert de opening met het lichaam als exact schetslichaam dat op gat staat, dus {{ui:editor.tool.ungroup}} haalt haar er weer uit; de stempel blijft staan. Verschuif of draai hem en pons opnieuw voor een andere opening.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Bij {{ui:punch.depthThrough}} vult {{ui:cutOut.removeLoose}} ook de binnenringen van een holle omtrek, zodat er geen losse kern in de snede achterblijft.
 
 ## Een bakstenen muur tot ruïne maken
 

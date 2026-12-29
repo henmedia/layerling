@@ -141,8 +141,8 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_change_edge_treatment` | geeft een bestaande afschuining of afronding een andere maat; de nieuwere worden opnieuw aangebracht |
 | `layerling_add_moulding` | legt een kroonlijst, plint of raamlijst langs gekozen randen, als eigen lichaam |
 | `layerling_hollow_object` | holt een lichaam uit met een gelijkmatige wand |
-| `layerling_cut_out` | snijdt een of meer lichamen uit een ander zodat ze passen: de onderdelen blijven (`partId` of `partIds`), met de speling vergrote kopieën worden van het andere lichaam afgetrokken; met `keepBoth` (voor één onderdeel) is het onderdeel een snijvorm en wordt het lichaam op zijn plek in twee stukken gesneden |
-| `layerling_punch` | ponst de omtrek van een lichaam, gezien langs x, y of z, helemaal door een ander of `depth` mm diep; de stempel blijft en hoeft het niet te raken |
+| `layerling_cut_out` | snijdt een of meer lichamen uit een ander zodat ze passen: de onderdelen blijven (`partId` of `partIds`), met de speling vergrote kopieën worden van het andere lichaam afgetrokken; met `keepBoth` (voor één onderdeel) is het onderdeel een snijvorm en wordt het lichaam op zijn plek in twee stukken gesneden; `removeLoose` verwijdert ook losse stukken die in een holle snijvorm achterblijven |
+| `layerling_punch` | ponst de omtrek van een lichaam, gezien langs x, y of z, helemaal door een ander of `depth` mm diep; de stempel blijft en hoeft het niet te raken; bij doorlopend stansen verwijdert `removeLoose` losse kernen binnen een holle omtrek |
 | `layerling_break_bricks` | breekt een muur van losse stenen open waar een ander lichaam eroverheen staat, tot een ruïne |
 | `layerling_offset_object` | verschuift alle vlakken van een lichaam voor de speling van een pasvorm: vergroot of verkleint het, of voegt de vergrote kopie als gat toe, of verschuift alleen de zijkanten |
 | `layerling_list_faces` | somt de vlakken van een exact lichaam op |

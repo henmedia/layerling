@@ -114,11 +114,15 @@ summary: 简单的形状如何变成内孔、槽和凹槽，以及之后如何�
 
 选中三个或更多实体时，layerling 会选择与其他实体重叠最多的那个，在一步内挖出所有空腔；你也可以在 {{ui:cutOut.host}} 中改选其他实体。其余部件保持原样，{{ui:cutOut.clearance}} 应用于全部部件，{{ui:editor.tool.ungroup}} 会将每个空腔单独拆开；{{ui:cutOut.keepBoth}} 仅适用于两个实体。
 
+
+当管子或镂空实体等中空切割形状在内部留下游离芯块时，开启 {{ui:cutOut.removeLoose}} 即可一并移除该块；实体仍保持为一个组合，并尽可能保留精确几何。
 ## 将轮廓冲穿实体
 
 要把一个实体的轮廓笔直切穿另一个实体或切至指定深度，请先选择冲头，再选择要冲孔的实体，然后在 {{ui:editor.group.combine}} 区域点击 {{ui:editor.tool.punch}}，或右键选择它。两者不必接触：冲头可以放在实体前面的任何位置，只有沿{{ui:punch.axis}}看到的轮廓才算数。因此，举在板上方的茶壶会在板上留下茶壶形状的开口或凹槽。layerling 默认选冲头离实体最远的那条轴；X 从左到右，Y 从前到后，Z 向上。选择 {{ui:punch.depthThrough}} 可完全穿透，选择 {{ui:punch.depthLimit}} 并设置 {{ui:punch.depth}} 则切出平底凹槽——深度从冲头所在一侧起算，以轮廓下方实体的最外侧点为准。{{ui:punch.swap}} 交换两者的角色，{{ui:punch.clearance}} 让开口向四周横向变大，要让打印件贴合时用 0.2 毫米。{{ui:punch.apply}} 会把开口作为设为孔的精确草图实体与该实体分组，所以 {{ui:editor.tool.ungroup}} 可以再把它取出；冲头留在原处。移动或旋转冲头后再冲一次，可得到另一个开口。
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+在 {{ui:punch.depthThrough}} 模式下，{{ui:cutOut.removeLoose}} 还会填充中空轮廓的内环，避免切割后在内部留下游离芯块。
 
 ## 把砖墙拆成废墟
 
