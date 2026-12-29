@@ -65,143 +65,143 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.box}} | Ein rechteckiger Block für Wände, Platten und Gehäuse. Mit Rahmen wird er in einem Schritt zum offenen Gestell aus zwölf Stäben, mit Eckenradius zu weichen Kanten. |
-| {{ui:shape.roundedBox}} | Ein Quader mit abgerundeten Seiten-, Ober- und Unterkanten. Eckenradius und Oben/unten runden stellen die Rundung ein; als Rahmen entsteht ein abgerundetes Gestell. |
-| {{ui:shape.cylinder}} | Eine runde Säule, Scheibe oder ein Stift mit einem Durchmesser. Ein Winkel unter 360° schneidet ein Tortenstück heraus, Seiten bestimmt die Glätte. |
-| {{ui:shape.shapedCylinder}} | Ein Zylinder, dessen Ober- und Unterseite sich zu Kuppeln, Schalen oder Linsen wölben. Oben, Unten und Öffnung formen die Flächen oder machen daraus einen Ring. |
-| {{ui:shape.slot}} | Ein abgerundeter Stab oder ein Langloch mit halbrunden Enden, auch für Riemenabdeckungen. Kleines Ende verjüngt eine Seite bei festem Achsabstand. |
-| {{ui:shape.ellipse}} | Eine ovale Säule oder Scheibe mit unabhängig einstellbarer Länge und Breite. Seiten legt fest, wie glatt die ovale Kontur gezeichnet wird. |
-| {{ui:shape.polygon}} | Ein regelmäßiges Prisma mit 3 bis 24 Seiten für Dreiecke, Sechskant-Taschen und Mehrkante. Seiten, Eckenradius und Flache Seite vorn richten die Kanten aus. |
-| {{ui:shape.wedge}} | Ein rechtwinkliges Dreiecksprisma für Rampen, Stützen und schräge Halter. Ein eingegebener Winkel passt die Höhe bei gleicher Breite automatisch an. |
-| {{ui:shape.cove}} | Eine hohle Leiste für Innenecken, an denen zwei Wände aufeinandertreffen. Radius flacht die Rundung ab, Ansatz stumpft die dünnen Enden druckgerecht ab. |
-| {{ui:shape.profileBar}} | Ein Profilstab mit I-, T-, U-, C-, Z-, L-, Hutschienen-, Nutprofil- oder Nutabdeckungs-Querschnitt. Profilart wählt die Form, Steg und Flansch die Wandstärken. |
-| {{ui:shape.sphere}} | Eine vollständige Kugel für Knäufe, Kugelgelenke und Zierelemente. Durchmesser und Seiten bestimmen Größe und Glätte. |
-| {{ui:shape.cone}} | Ein spitzer oder abgestumpfter Kegel für Trichter, Füße und Düsen. Oberer Radius 0 ergibt eine Spitze, größere Werte einen Kegelstumpf. |
-| {{ui:shape.curvedCone}} | Ein Kegel, dessen Wand sich nach innen zur Trompete oder nach außen zur Kuppel biegt. Oberer Durchmesser und Biegung steuern die Krümmung. |
-| {{ui:shape.pyramid}} | Eine Pyramide mit 3 bis 24 Seiten, deren Grundfläche beim Ändern der Seiten gleichseitig bleibt. Werte über 0 oben erzeugen eine abgeflachte Spitze. |
-| {{ui:shape.trapezohedron}} | Ein Polyeder mit Drachenflächen aus 3 bis 24 Seiten, standardmäßig ein zehnseitiger Würfel. Oben abflachen und Unten abflachen kappen die Spitzen. |
-| {{ui:shape.gemstone}} | Ein Zierstein im Rund-, Smaragd-, Prinzess-, Tropfen-, Marquise- oder Cabochon-Schliff. Flache Rückseite kappt die Unterseite zum Aufkleben und stützenfreien Druck. |
-| {{ui:shape.roof}} | Ein gleichschenkliges Dreiecksprisma, das wie ein Satteldach flach auf der Grundfläche liegt. Der obere Griff ändert die Firsthöhe bei fester Basis. |
-| {{ui:shape.roundRoof}} | Ein liegender Halbzylinder für Bögen, Tunnel und abgerundete Deckel. Seiten macht die Wölbung glatt; im Inspektor lassen sich die Enden abschrägen. |
-| {{ui:shape.halfSphere}} | Eine Halbkugel auf flacher Basis für Kuppeln, Gerätefüße und Knöpfe. Durchmesser und Seiten regeln Größe und Glätte. |
-| {{ui:shape.paraboloid}} | Eine glatte parabolische Kuppel mit gerundeter Spitze für Reflektoren, Nasen und Füße. Durchmesser, Höhe und Seiten formen die Kurve. |
-| {{ui:shape.head}} | Ein glatter Kopf- und Helmrohling ohne Gesichtszüge für Cosplay-Helme und Büsten. Krone, Kiefer, Hals und Oberseite formen die Silhouette. |
-| {{ui:shape.egg}} | Ein volles Ei oder zwei hohle Druckhälften mit Schraub-, Steck-, Klick-, Scharnier- oder Bruchfuge. Teile wählt den Verschluss, Standfläche sorgt für Halt. |
-| {{ui:shape.torus}} | Ein runder Ring für Griffe, Dichtungen und Ösen. Rohrdicke bestimmt die Stärke des Rings, Seiten und Schritte die Glätte. |
-| {{ui:shape.sector}} | Ein flaches Kreissegment oder gebogenes Langloch mit Winkel von 1 bis 360°. Innendurchmesser macht daraus einen Ringbogen, Endradius rundet die Enden. |
-| {{ui:shape.arrow}} | Ein flacher gerader oder gebogener Pfeil zur Richtungsanzeige auf Knöpfen und Gehäusen. Er lässt sich gerade, gebogen oder mit Doppelspitze einstellen. |
+| {{ui:shape.box}} | Ein rechteckiger Block für Wände, Platten und Gehäuse. Mit {{ui:prop.boxFrame}} entsteht in einem Schritt ein Gestell aus zwölf Stäben, mit {{ui:prop.cornerFillet}} werden die Kanten weich. |
+| {{ui:shape.roundedBox}} | Ein Quader mit rundum abgerundeten Kanten. Über {{ui:prop.cornerFillet}} und {{ui:prop.topBottomFillet}} passt du die Rundung an; mit {{ui:prop.boxFrame}} wird daraus ein abgerundetes Gestell. |
+| {{ui:shape.cylinder}} | Eine runde Säule, Scheibe oder ein Stift. Ein Wert unter 360° bei {{ui:prop.cylinderAngle}} schneidet ein Tortenstück heraus. |
+| {{ui:shape.shapedCylinder}} | Ein Zylinder, dessen Ober- und Unterseite sich nach außen zu Kuppeln oder nach innen zu Schalen wölben. {{ui:prop.shapedOpening}} macht daraus einen Ring. |
+| {{ui:shape.slot}} | Ein abgerundeter Stab oder ein Langloch mit halbrunden Enden, etwa für Riemenabdeckungen. {{ui:prop.slotSmallEnd}} macht eine Seite schmaler, während {{ui:prop.slotCentreDistance}} gleich bleibt. |
+| {{ui:shape.ellipse}} | Eine ovale Säule oder Scheibe, deren Länge und Breite du unabhängig voneinander einstellst. |
+| {{ui:shape.polygon}} | Eine gleichmäßige Säule mit 3 bis 24 Seiten für Dreiecke, Sechskant-Taschen und Mehrkante. {{ui:prop.polygonFlat}} dreht eine flache Seite nach vorn. |
+| {{ui:shape.wedge}} | Ein rechtwinkliger Keil für Rampen, Stützen und schräge Halter. Gibst du einen {{ui:prop.wedgeAngle}} ein, passt sich die Höhe bei gleicher Breite von selbst an. |
+| {{ui:shape.cove}} | Eine hohle Leiste für Innenecken, an denen zwei Wände aufeinandertreffen. {{ui:prop.coveLand}} stumpft die dünnen Ränder ab, damit sie sauber drucken. |
+| {{ui:shape.profileBar}} | Ein Profilstab als I-, T-, U-, C-, Z-, L-Profil, Hutschiene, Nutprofil oder Nuteinsatz, wählbar über {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | Eine volle Kugel für Knäufe, Kugelgelenke und runde Abschlüsse. |
+| {{ui:shape.cone}} | Ein spitzer oder oben abgeflachter Kegel für Trichter, Füße und Düsen. Bei {{ui:prop.topRadius}} auf 0 läuft er spitz zu, darüber entsteht eine flache Oberseite. |
+| {{ui:shape.curvedCone}} | Ein Kegel, dessen Wand sich über {{ui:prop.curvedConeBend}} nach innen wie eine Trompete oder nach außen wie eine Kuppel biegt. |
+| {{ui:shape.pyramid}} | Eine Pyramide mit 3 bis 24 Seiten, deren Grundfläche beim Ändern von {{ui:prop.sides}} gleichmäßig bleibt. Ein Wert über 0 bei {{ui:prop.topWidth}} flacht die Spitze ab. |
+| {{ui:shape.trapezohedron}} | Eine Form aus 3 bis 24 rautenförmigen Flächen, voreingestellt als zehnseitiger Würfel. {{ui:prop.trapezohedronTopFlat}} und {{ui:prop.trapezohedronBottomFlat}} kappen die Spitzen. |
+| {{ui:shape.gemstone}} | Ein Zierstein im Rund-, Smaragd-, Prinzess-, Tropfen-, Marquise- oder Cabochon-Schliff. Mit {{ui:prop.gemFlatBack}} wird die Unterseite glatt zum Aufkleben und stützenfreien Druck. |
+| {{ui:shape.roof}} | Ein Satteldach, das flach auf seiner Grundfläche liegt. Über den oberen Griff änderst du die Firsthöhe, während die Basis auf der Platte bleibt. |
+| {{ui:shape.roundRoof}} | Ein liegender Halbzylinder für Bögen, Tunnel und abgerundete Deckel. |
+| {{ui:shape.halfSphere}} | Eine Halbkugel auf flacher Basis für Kuppeln, Gerätefüße und Knöpfe. |
+| {{ui:shape.paraboloid}} | Eine glatte, spitz zulaufende Kuppel mit gerundeter Spitze für Reflektoren, Nasen und Füße. |
+| {{ui:shape.head}} | Ein glatter Kopf- und Helmrohling ohne Gesichtszüge für Cosplay-Helme und Ständer. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} und {{ui:prop.headTop}} formen ihn vom Ei bis zum Zylinder. |
+| {{ui:shape.egg}} | Ein volles Ei oder zwei hohle Hälften, die über {{ui:prop.eggParts}} geschraubt, gesteckt, geklickt, geklappt oder gezackt getrennt werden. Mit {{ui:prop.eggBase}} steht es sicher. |
+| {{ui:shape.torus}} | Ein runder Ring für Griffe, Dichtungen und Ösen. {{ui:prop.torusTube}} bestimmt seine Stärke, und {{ui:prop.torusHollow}} macht daraus ein hohles Ringrohr. |
+| {{ui:shape.sector}} | Ein flaches Kreissegment, ein Ringbogen oder ein gebogenes Langloch, zugeschnitten über {{ui:prop.sectorAngle}}. {{ui:prop.innerDiameter}} macht daraus einen Ring, {{ui:prop.sectorEndRadius}} rundet die Enden. |
+| {{ui:shape.arrow}} | Ein flacher Pfeil zur Richtungsanzeige auf Knöpfen, Deckeln und Gehäusen. Über {{ui:prop.arrowStyle}} wählst du {{ui:arrow.straight}} oder {{ui:arrow.curved}}, mit {{ui:prop.arrowDouble}} zeigt er in beide Richtungen. |
 
 **{{ui:library.section.vessels}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.loft}} | Ein Übergang zwischen verschiedenen Querschnitten, etwa von eckig auf rund für Schlauchadapter. Wand macht ihn hohl, Weich formt eine S-Kurve. |
-| {{ui:shape.tube}} | Ein gerades hohles Rohr oder eine Buchse mit rundem, eckigem, sechs- oder achteckigem Profil. Zwei Werte aus Außen-, Innendurchmesser und Wand ergeben den dritten. |
-| {{ui:shape.bentTube}} | Ein Rohr oder U-Kanal aus bis zu zwölf geraden Stücken und Bögen für Leitungen und Kabel. Länge, Biegewinkel und Drehung werden je Abschnitt eingestellt. |
-| {{ui:shape.vase}} | Ein geformtes Gefäß mit einstellbarem Profil, Rippen, Drehung und Ausschnitten für Vasen und Körbe. Zweck, Profil und Wandstärke prägen die Form. |
-| {{ui:vase.purposePot}} | Ein Pflanztopf in klassischer, Wannen- oder Schalenform mit Ablauflöchern sowie Untersetzer, Einsatz oder Wandhalter. Ablauflöcher und Untersetzer steuern das Zubehör. |
-| {{ui:prop.vaseLamp}} | Ein stützenfreier Lampenschirm in Kegel-, Glocken-, Kuppel-, Laternen- oder Trommelform mit Fassungsträger oder Fuß. Form, Speichen und Leuchtmittel-Prüfung passen ihn an. |
+| {{ui:shape.loft}} | Ein Übergang zwischen verschiedenen Querschnitten, etwa von eckig auf rund für Schlauchadapter. {{ui:prop.loftWall}} macht ihn hohl, {{ui:prop.loftSmooth}} formt eine sanfte S-Kurve. |
+| {{ui:shape.tube}} | Ein gerades hohles Rohr oder eine Buchse mit rundem, eckigem, sechs- oder achteckigem Profil. Zwei Werte aus {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} und {{ui:prop.bentTubeWall}} ergeben den dritten. |
+| {{ui:shape.bentTube}} | Ein Rohr oder U-Kanal aus bis zu zwölf geraden Stücken und Bögen für Leitungen und Kabel. Ein U-Kanal bekommt auf Wunsch einen {{ui:prop.uChannelLid}}. |
+| {{ui:shape.vase}} | Ein Gefäß mit eigener Form, Rippen, Drehung und Mustern für Vasen und Körbe. Mit {{ui:prop.vaseVaseMode}} druckt es sich in einer durchgehenden Spiralwand. |
+| {{ui:vase.purposePot}} | Ein Pflanztopf mit {{ui:prop.vaseDrainHoles}} im Boden und auf Wunsch passendem {{ui:prop.vaseSaucer}}, Einsatz oder Wandhalter. |
+| {{ui:prop.vaseLamp}} | Ein stützenfreier Lampenschirm in Kegel-, Glocken-, Kuppel-, Laternen- oder Trommelform mit Fassungsträger oder Sockel. {{ui:prop.vaseLampBulb}} prüft, ob das Leuchtmittel hineinpasst. |
 
 **{{ui:library.section.holes}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.counterbore}} | Eine Stufenbohrung, die Zylinderkopfschrauben (DIN 912) unter der Oberfläche versenkt. Schraubengröße (M2–M30) stellt die Normmaße ein, Langloch erlaubt Spiel zum Ausrichten. |
-| {{ui:shape.countersink}} | Eine konische Bohrung, die Senkkopfschrauben (DIN 7991) bündig aufnimmt. Schraubengröße wählt die Normmaße, Beidseitig senkt Platten von beiden Seiten an. |
-| {{ui:shape.teardrop}} | Eine waagerechte Bohrung mit 45°-Spitze oben, damit Brücken beim Druck ohne Stützen nicht durchhängen. Durchmesser und Länge bestimmen die Durchführung. |
-| {{ui:shape.port}} | Ein seitlicher Gehäuseausschnitt für USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, Audio oder Taster. Anschluss wählt die Normform, Spiel gibt Luft für den Druck. |
-| {{ui:shape.keyhole}} | Ein Schlüsselloch-Ausschnitt für die Rückseite eines Bauteils zum Aufhängen an Schraube oder Nagel. Kopfdurchmesser, Schaftbreite und Schlitzlänge passen ihn an. |
-| {{ui:threadInsert.title}} | Schneidet ein passendes Sackloch für einen Einschmelz-Gewindeeinsatz direkt in den gewählten Körper. Größe wählen und den Ring auf eine Fläche ziehen. |
-| {{ui:magnetPocket.title}} | Schneidet eine versenkte Tasche mit schmalerer Klebekammer für einen Rundmagneten direkt in den gewählten Körper. Magnetgröße wählen und auf der Fläche platzieren. |
+| {{ui:shape.counterbore}} | Eine gestufte {{ui:inspector.hole}}, die Zylinderkopfschrauben (DIN 912) unter der Oberfläche versenkt. {{ui:prop.screwHoleSize}} setzt die Normmaße, {{ui:prop.screwHoleSlot}} gibt Spiel zum Ausrichten. |
+| {{ui:shape.countersink}} | Eine kegelförmige {{ui:inspector.hole}}, die Senkkopfschrauben (DIN 7991) bündig aufnimmt. Mit {{ui:prop.screwHoleBothSides}} senkst du eine Platte von beiden Seiten an. |
+| {{ui:shape.teardrop}} | Eine waagerechte {{ui:inspector.hole}} mit 45°-Spitze oben, damit liegende Schraubenlöcher ohne Stützen nicht durchhängen. |
+| {{ui:shape.port}} | Eine {{ui:inspector.hole}} für Gehäusewände mit fertigen Formen für USB, HDMI, DisplayPort, RJ45, Audio, Taster, XT60 oder D-Sub. Über {{ui:prop.portPreset}} wählst du den Anschluss, {{ui:prop.portClearance}} gibt Luft für den Druck. |
+| {{ui:shape.keyhole}} | Eine Schlüsselloch-{{ui:inspector.hole}} für die Rückseite eines Bauteils, damit es sich über eine Wandschraube oder einen Nagel hängen lässt. |
+| {{ui:threadInsert.title}} | Schneidet direkt ein passendes Sackloch für einen Einschmelz-Gewindeeinsatz in den gewählten Körper. Wähle {{ui:threadInsert.size}} und klicke die gewünschte Fläche an. |
+| {{ui:magnetPocket.title}} | Schneidet direkt eine versenkte Tasche samt Klebermulde für einen runden Magneten in den gewählten Körper. Wähle {{ui:magnetPocket.size}} und klicke die gewünschte Fläche an. |
 
 **{{ui:library.section.connections}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.thread}} | Gewindestange, Schraube mit Kopf und Antrieb, Mutter oder Innengewinde in metrischen, Zoll-, Rohr- oder Flaschenmaßen. Art, Größe und Spiel regeln die Passung. |
-| {{ui:shape.washer}} | Eine flache Unterlegscheibe nach ISO 7089 zum Verteilen der Schraubenkraft oder als Abstandshalter. Schraubengröße wählt die Normmaße oder eigene Werte. |
-| {{ui:shape.finishingWasher}} | Eine gewölbte Rosette, die einer Senkkopfschraube auf Holz oder Blenden einen sauberen Sitz gibt. Schraubengröße (M2–M20) setzt Bohrung und Senkung. |
-| {{ui:shape.turningKnob}} | Ein Stern-, Flügel-, Zeiger- oder Rändel-Drehknopf für gekaufte Schrauben, Muttern, Einsätze oder Wellen. Griffform und Mitte passen ihn an das Verbindungsteil an. |
-| {{ui:shape.hinge}} | Ein in einem Stück gedrucktes Scharnier als Stift-, stiftloses, Kegel-, Aushänge- oder Klickscharnier. Spiel regelt die Gängigkeit, Winkel zeigt das Einklappen. |
-| {{ui:shape.foldingHandle}} | Ein in einem Stück gedruckter Klappgriff, der flach aufliegt oder in einer Griffmulde verschwindet. Spannweite, Reichweite, Montageart und Spiel steuern die Passung. |
-| {{ui:shape.dovetail}} | Eine Schwalbenschwanz-Verbindung, die zwei Teile seitlich formschlüssig ineinanderschiebt. Als Bohrung mit Spiel dupliziert entsteht das passende Gegenstück. |
-| {{ui:shape.pipeClamp}} | Eine Schelle für ein oder zwei Rohre oder Kabel als einteiliger Ring, zwei Hälften, Wandschelle oder P-Clip. Rohrdurchmesser, Bauart und Schraube bestimmen die Form. |
+| {{ui:shape.thread}} | Erzeugt über {{ui:inspector.threadRole}} Gewindestange, Schraube, Mutter oder Innengewinde als {{ui:inspector.hole}} in metrischen, Zoll-, Rohr- oder Flaschenmaßen. {{ui:prop.clearance}} sorgt dafür, dass gedruckte Gewinde leicht laufen. |
+| {{ui:shape.washer}} | Eine flache Unterlegscheibe nach ISO 7089 zum Verteilen der Schraubenkraft oder als Abstandshalter, einstellbar über {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | Eine gewölbte Rosette, die einer Senkkopfschraube auf Holz oder Blenden einen sauberen Sitz gibt, abgestimmt über {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | Ein Drehknopf für gekaufte Schrauben, Muttern, Einsätze oder Wellen. {{ui:prop.turningKnobGrip}} wählt die Griffform, {{ui:prop.turningKnobCenter}} die passende Tasche oder Bohrung. |
+| {{ui:shape.hinge}} | Ein in einem Stück gedrucktes Scharnier in fünf Bauarten mit optionalen Schraubenlöchern. {{ui:prop.hingeClearance}} sorgt für leichten Lauf, und {{ui:prop.hingeAngle}} zeigt das Auf- und Zuklappen. |
+| {{ui:shape.foldingHandle}} | Ein in einem Stück gedruckter Klappgriff, der über {{ui:foldingHandle.mount}} flach aufliegt oder in einer Mulde verschwindet. {{ui:foldingHandle.play}} regelt, wie leicht sich das Gelenk löst. |
+| {{ui:shape.dovetail}} | Eine Schwalbenschwanz-Verbindung, die zwei Teile beim Zusammenschieben sicher zusammenhält. Dupliziert als {{ui:inspector.hole}} mit {{ui:prop.dovetailClearance}} schneidet sie das passende Gegenstück. |
+| {{ui:shape.pipeClamp}} | Eine Schelle für ein oder zwei Rohre oder Kabel. Über {{ui:pipeClamp.parts}} wechselst du zwischen {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} und {{ui:pipeClamp.pClip}}. |
 
 **{{ui:library.section.enclosure}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.screwBoss}} | Ein runder Schraubdom mit angefaster Bohrung für Einschmelzmuttern oder Blechschrauben in Gehäusen. Befestigung, Größe und Rippen passen Halt und Stabilität an. |
-| {{ui:shape.snapFit}} | Ein federnder Schnapphaken mit Gegenstück, damit Deckel ohne Schrauben einrasten. Teil, Hinterschnitt und Haltewinkel regeln dauerhaften oder lösbaren Sitz. |
-| {{ui:shape.latch}} | Ein äußerer Schnappriegel aus zwei Bolzen und einem aufsteckbaren Bügel für Boxen und Deckel. Breite, Griff und Bolzenabstand passen ihn an die Trennfuge an. |
-| {{ui:shape.rib}} | Eine gerade Verstärkungsrippe oder dreieckige Eckstütze für dünne Wände und Böden. Fuß ergänzt eine breitere Grundplatte für besseren Halt. |
+| {{ui:shape.screwBoss}} | Ein runder Schraubdom mit angefaster Bohrung für Einschmelzmuttern oder Schneidschrauben in Gehäusen. Über {{ui:prop.screwBossFastener}} wählst du die Befestigung, {{ui:prop.screwBossGussets}} stützen hohe Dome ab. |
+| {{ui:shape.snapFit}} | Ein federnder Schnapphaken mit Gegenstück, damit Deckel ohne Schrauben einrasten. {{ui:prop.snapFitPart}} setzt beide Teile oder nur eines, und {{ui:prop.snapFitRetainAngle}} bestimmt, ob sich der Verschluss wieder öffnen lässt. |
+| {{ui:shape.latch}} | Ein äußerer Kistenverschluss aus zwei Wandstiften und einem aufsteckbaren Bügel. Über {{ui:prop.snapFitPart}} platzierst du beide zusammen oder getrennt, und {{ui:prop.latchSpacing}} passt ihn an die Trennfuge an. |
+| {{ui:shape.rib}} | Eine gerade Rippe oder dreieckige Eckstütze, die dünne Wände und Böden versteift. {{ui:prop.ribFoot}} ergänzt eine breitere Grundplatte für sicheren Halt auf dem Druckbett. |
 
 **{{ui:library.section.mechanics}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.spring}} | Eine Schrauben-, flache Wellen- oder Spiralfeder für nachgiebige Mechaniken. Federform wählt die Bauart, Windungen und Draht- oder Bandstärke die Härte. |
-| {{ui:shape.gear}} | Ein Stirn-, Schräg-, Pfeil-, Kegel-, Hohl-, Zahnstangen-, Schnecken- oder Sperrrad. Typ, Zähnezahl und Modul sorgen für sauberes Ineinandergreifen. |
-| {{ui:shape.wormGearSet}} | Fügt eine abgestimmte Schnecke samt Schneckenrad direkt im Eingriff für hohe Übersetzungen im rechten Winkel ein. Modul, Zähnezahl und Gänge regeln das Verhältnis. |
-| {{ui:shape.hirth}} | Eine selbstzentrierende Stirnverzahnung, deren umgedrehte Kopie in festen Winkelstufen einrastet. Zähne, Zahnhöhe und symmetrisches oder Sägezahnprofil steuern den Eingriff. |
-| {{ui:shape.pulley}} | Eine GT2-Zahnriemenscheibe (2 mm Teilung) oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. Zähne, Riemenbreite und Bohrung passen sie an. |
-| {{ui:shape.ropePulley}} | Eine Seilrolle mit halbrunder Rille und seitlichen Bordscheiben für Schnüre, Seile und Züge. Seildurchmesser, Rollendurchmesser und Lageraufnahme steuern die Passung. |
-| {{ui:shape.bearing}} | Ein in einem Stück gedrucktes Gleitlager aus zwei unverlierbaren Ringen mit 45°-V-Nut, das ohne Stützen druckt. Vorlage (wie 608) und Spiel bestimmen Größe und Lauf. |
-| {{ui:shape.stepperMotor}} | Ein maßgetreuer NEMA-17-Schrittmotor als Vorlage für Halter und Gehäuse. Als Bohrung mit Spiel und Reichweite schneidet er Zentrierung, Schrauben und Stecker frei. |
+| {{ui:shape.spring}} | Eine Schrauben-, Flach- oder Spiralfeder für federnde Druckteile, wählbar unter {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Erzeugt über {{ui:inspector.gearType}} Stirn-, Schräg-, Pfeil-, Kegel-, Hohl-, Schnecken- und Sperrräder sowie Zahnstangen und Schnecken. Zusammenlaufende Räder brauchen denselben {{ui:prop.gearModule}}. |
+| {{ui:shape.wormGearSet}} | Setzt eine Schnecke samt passendem Schneckenrad direkt im Eingriff ein, ideal für kompakte Winkelantriebe mit hoher Untersetzung. |
+| {{ui:shape.hirth}} | Eine verzahnte Kupplungsscheibe, die mit einer umgedrehten Kopie in festen Winkelstufen einrastet. Mit {{ui:prop.hirthProfile}} auf {{ui:hirth.profileSaw}} sperrt sie nur in eine Richtung. |
+| {{ui:shape.pulley}} | Eine GT2-Zahnriemen- oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. {{ui:prop.pulleyGroove}} wählt die Rillenart, {{ui:prop.pulleyBearing}} ergänzt bei Bedarf einen Lagersitz. |
+| {{ui:shape.ropePulley}} | Eine Seilrolle mit halbrunder Rille und seitlichen Bordscheiben für Schnüre, Seile und Züge, auf Wunsch mit {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | Ein in einem Stück gedrucktes Gleitlager aus zwei unverlierbaren Ringen, das ohne Stützen druckt. Wähle eine {{ui:prop.bearingPreset}} wie 608 und passe {{ui:prop.bearingClearance}} an deinen Drucker an. |
+| {{ui:shape.stepperMotor}} | Eine maßgetreue NEMA-17-Schrittmotor-Vorlage für Halter und Gehäuse. Als {{ui:inspector.hole}} mit {{ui:stepperMotor.clearance}} und {{ui:stepperMotor.pilotReach}} schneidet sie Zentrierung, Schrauben und Stecker direkt aus. |
 
 **{{ui:library.section.systems}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.gridfinity}} | Modulare Gridfinity-Boxen und Grundplatten im 42-mm-Raster mit Trennwänden, Etiketten, Greifmulden und Stapelrand. Rastereinheiten, Höhe und Bauteilart legen den Aufbau fest. |
-| {{ui:shape.toolInsert}} | Eine passgenaue Werkzeugeinlage mit Konturausschnitten für Werkzeuge oder Fotos, wahlweise auf Gridfinity-Basis. Größe, Tiefe und Ausschnitte werden im Dialog eingerichtet. |
-| {{ui:shape.sbcBoard}} | Maßgetreue Vorlagen für Raspberry Pi, ESP32, Arduino und weitere Platinen für den Gehäusebau. Als Bohrung mit Reichweite schneiden die Anschlüsse durch die Gehäusewand. |
-| {{ui:shape.fan}} | Maßgetreue Vorlagen für 16 Radiallüfter und Axiallüfter (wie 5015 oder 4010) für Luftkanäle und Halter. Als Bohrung mit Reichweite schneiden sie Luft- und Schraubenöffnungen. |
-| {{ui:shape.vesaPlate}} | Eine flache Halteplatte mit dem VESA-Vierlochbild 75 × 75 mm oder 100 × 100 mm für Monitore und Mini-PCs. Lochbild, Dicke und Lochdurchmesser passen sie an. |
-| {{ui:shape.energyChain}} | Eine in einem Stück spiralförmig gedruckte Kabelschleppkette für bewegte Leitungen samt optionalen Endstücken. Größe (10×15 oder 15×20), Länge und Stiftspiel steuern sie. |
-| {{ui:shape.marbleTrack}} | Gerade, gebogene oder spiralförmige Streckenstücke für Murmelbahnen und kleine Autos mit Stiftlöchern für Filament. Typ, Gefälle, Boden und Kugeldurchmesser passen sie an. |
+| {{ui:shape.gridfinity}} | Modulare Gridfinity-Behälter, Schalen und Bodenplatten im 42-mm-Raster mit Trennwänden, Etiketten, Greifmulden und Stapelrand, wählbar über {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | Eine passgenaue Werkzeugeinlage mit Mulden, die aus einem Foto oder einer SVG-Datei nachgezeichnet werden, wahlweise für Schubladen oder auf {{ui:toolInsert.base.gridfinity}}-Basis. |
+| {{ui:shape.sbcBoard}} | Maßgetreue Vorlagen für Raspberry Pi, ESP32, Arduino und ähnliche Platinen für den Gehäusebau. Als {{ui:inspector.hole}} mit {{ui:sbcBoard.reach}} schneiden die Buchsen direkt durch die Gehäusewand. |
+| {{ui:shape.fan}} | Maßgetreue Vorlagen für Radial- und Axiallüfter (wie 5015 oder 4010) für Luftkanäle und Halter. Als {{ui:inspector.hole}} mit {{ui:fan.inletReach}} und {{ui:fan.outletReach}} schneiden sie Luft- und Schraubenöffnungen aus. |
+| {{ui:shape.vesaPlate}} | Eine flache Halteplatte mit dem VESA-Vierlochbild 75 × 75 mm oder 100 × 100 mm für Monitore und Mini-PCs, wählbar über {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | Eine in einem Stück spiralförmig gedruckte Kabelschleppkette für bewegte Leitungen samt optionalen Endstücken. Über {{ui:energyChain.size}} wählst du das Innenmaß, {{ui:energyChain.pinPlay}} sorgt für bewegliche Glieder. |
+| {{ui:shape.marbleTrack}} | Gerade, gebogene oder spiralförmige Streckenstücke für Murmelbahnen und kleine Spielzeugautos, mit Stiftlöchern für Filament als Verbinder. |
 
 **{{ui:library.section.wallSystem}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.skadis}} | Eine Hakenplatte für Lochwände mit 5 × 15-mm-Schlitzen im 40-mm-Raster, glatt oder mit J-Haken, Doppelarm, Gabel, Ablage oder Stiften. Hakenform und Rastzunge passen sie an. |
-| {{ui:shape.skadisBin}} | Eine oben offene Lochwand-Box mit Rückenhaken, optionalem Etikettenfach, Griffmulden und Trennwänden. Breite, Tiefe, Fächer und Rastzunge passen sie an. |
-| {{ui:shape.skadisCup}} | Ein runder oder ovaler Lochwand-Becher mit Rückenhaken für Stifte, Werkzeug oder Dosen (Boden 0 ergibt einen Ring). Durchmesser, Tiefe und Boden legen die Form fest. |
-| {{ui:shape.skadisBoard}} | Eine druckbare Lochwand mit 5 × 15-mm-Schlitzen im 40-mm-Raster, Wandabstandhaltern, Leichtbau-Muster und optionaler Teilung. Größe, Muster und Druckbett-Teilung steuern sie. |
-| {{ui:shape.skadisRail}} | Eine Rückplatte mit senkrechten Schlitzen im 25-mm-Raster zum Aufschieben auf runde oder achteckige Wandzapfen. Schlitzart und Plattendicke passen sie an. |
-| {{ui:shape.skadisRailPeg}} | Ein einzelner 20-mm-Rundzapfen mit Senkloch für eine 4-mm-Schraube als Gegenstück zur Slot Back. An Wand oder Brett geschraubt trägt er aufgeschobene Halter. |
-| {{ui:shape.skadisOpenGrid}} | Eine modulare openGrid-Wandplatte im 28-mm-Zellenraster mit Taschen für Randverbinder. Voll (6,8 mm, beidseitig) oder Lite (4 mm, geschraubt) und Zellenzahl legen sie fest. |
-| {{ui:shape.skadisOpenGridSnap}} | Ein vorn bündiger Clip, der in eine 28-mm-openGrid-Zelle einrastet, um eigene Halter daran zu gruppieren. Voll oder Lite passt die Dicke an die Platte an. |
-| {{ui:shape.skadisOpenGridConnector}} | Ein zweiseitiger Clip, der in die Randtaschen zweier benachbarter openGrid-Platten einrastet und sie nahtlos verbindet. Passt für Voll- und Lite-Platten. |
-| {{ui:shape.skadisTClip}} | Ein Vierteldreh-Riegel, der durch einen T-Clip Seat im 5 × 15-mm-Schlitz ohne Stützen verriegelt. Standard (Drehbügel) oder Bündig sowie Plattendicke passen ihn an. |
-| {{ui:shape.skadisTClipSeat}} | Die versenkte Aufnahme für einen Nordic T-Clip am eigenen Bauteil. Mit Loch schneiden und Wandstärke fräst sie beim Gruppieren ihre Bohrung selbst aus. |
-| {{ui:shape.skadisJoiner}} | Eine flache Rückenplatte mit Zapfen, die zwei Lochwände von hinten verbindet und das 40-mm-Raster über die Fuge hält. Plattendicke und Spiel regeln den Sitz. |
-| {{ui:shape.skadisEdgeJoiner}} | Ein flacher Randclip, der über die Außenkante zweier aneinanderstoßender Lochwände greift, ohne Schlitze zu belegen. Plattendicke und Spiel stellen den Halt ein. |
-| {{ui:shape.skadisSnapPeg}} | Ein einzelner Lochwand-Zapfen mit integrierter Feder, der im 5 × 15-mm-Schlitz einrastet und beim Abnehmen fest sitzen bleibt. Armlänge und Spitze bestimmen die Form. |
-| {{ui:shape.frenchCleat}} | Ein Paar ineinandergreifender Keilleisten, an denen Gegenstände sicher an der Wand hängen und sich abheben lassen. Teil, Winkel, Länge und Schrauben passen sie an. |
-| {{ui:shape.shelfConnector}} | Ein U-Profil-Verbinder, der Bretter oder Platten zu einem Regal als Ecke, T, Kreuz, Gerade oder 3D-Ecke verbindet. Typ, Brettstärke und Spiel stellen die Passung ein. |
+| {{ui:shape.skadis}} | Eine Hakenplatte für Lochwände mit 5 × 15-mm-Schlitzen im 40-mm-Raster, wahlweise glatt oder mit Haken, Gabel, Ablage oder Stiften über {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} verhindert das Herausrutschen. |
+| {{ui:shape.skadisBin}} | Eine oben offene Lochwand-Kiste mit Rückenhaken, optionalem Schildhalter, Griffmulden und Trennstegen. Mit {{ui:prop.skadisSnapLock}} rutscht sie beim Hineingreifen nicht heraus. |
+| {{ui:shape.skadisCup}} | Ein runder oder ovaler Lochwand-Becher mit Rückenhaken für Stifte, Werkzeug oder Dosen. Mit {{ui:prop.skadisFloor}} auf 0 entsteht ein unten offener Ringhalter. |
+| {{ui:shape.skadisBoard}} | Eine druckbare Lochwand mit 5 × 15-mm-Schlitzen im 40-mm-Raster, Wandabstandhaltern und Leichtbau-Mustern. Mit {{ui:prop.skadisSplit}} passt auch eine große Wand auf dein Druckbett. |
+| {{ui:shape.skadisRail}} | Eine Rückplatte mit senkrechten Schlitzen im 25-mm-Raster zum Aufschieben auf runde oder achteckige Wandknöpfe, wählbar über {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | Ein einzelner 20-mm-Rundknopf mit gesenktem Schraubenloch als Gegenstück zu {{ui:shape.skadisRail}}. An Wand oder Brett geschraubt trägt er aufgeschobene Halter. |
+| {{ui:shape.skadisOpenGrid}} | Eine modulare openGrid-Wandplatte im 28-mm-Zellenraster mit Taschen für Randverbinder. Über {{ui:prop.skadisOpenGridType}} wählst du {{ui:skadis.openGridFull}} oder {{ui:skadis.openGridLite}}. |
+| {{ui:shape.skadisOpenGridSnap}} | Ein vorn bündiger Clip, der in eine 28-mm-openGrid-Zelle einrastet, um eigene Halter daran zu gruppieren. Über {{ui:prop.skadisOpenGridType}} passt du ihn an {{ui:skadis.openGridSnapFull}} oder {{ui:skadis.openGridSnapLite}} an. |
+| {{ui:shape.skadisOpenGridConnector}} | Ein zweiseitiger Clip, der in die Randtaschen zweier benachbarter openGrid-Platten einrastet und sie nahtlos verbindet. |
+| {{ui:shape.skadisTClip}} | Ein Vierteldreh-Riegel, der durch einen {{ui:shape.skadisTClipSeat}} ohne Stützen im 5 × 15-mm-Schlitz verriegelt. Zur Wahl stehen {{ui:skadis.tClipStandard}} und {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | Die versenkte Aufnahme für einen {{ui:shape.skadisTClip}} am eigenen Bauteil. Mit {{ui:prop.tClipSeatHole}} und {{ui:prop.tClipSeatWall}} schneidet sie beim Gruppieren ihr rundes Loch selbst aus. |
+| {{ui:shape.skadisJoiner}} | Eine flache Rückenplatte mit Zapfen, die zwei Lochwände von hinten verbindet und das 40-mm-Raster über die Fuge hält. |
+| {{ui:shape.skadisEdgeJoiner}} | Eine flache Randklammer, die über die Außenkante zweier aneinanderstoßender Lochwände greift, ohne Schlitze zu belegen. |
+| {{ui:shape.skadisSnapPeg}} | Ein einzelner Lochwand-Stift mit eingebauter Feder, der im 5 × 15-mm-Schlitz einrastet und beim Abnehmen fest sitzen bleibt. |
+| {{ui:shape.frenchCleat}} | Ein Paar ineinandergreifender Keilleisten, an denen auch schwere Gegenstände sicher hängen und sich nach oben abheben lassen. Über {{ui:frenchCleat.part}} wählst du beide Leisten oder nur eine Hälfte. |
+| {{ui:shape.shelfConnector}} | Ein U-Profil-Verbinder, der Bretter oder Platten über {{ui:prop.shelfConnectorType}} als Ecke, T, Kreuz, Gerade oder 3D-Ecke zu einem Regal verbindet. |
 
 **{{ui:library.section.lettering}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.text}} | 3D-Schrift in eingebauten oder eigenen Schriftarten, gerade, entlang eines Kreisbogens oder einer freien Kurve. Text, Schriftart, Höhe und Bogen steuern das Bild. |
-| {{ui:shape.braille}} | Erhabene tastbare Braille-Punkte nach Standardmaß (Marburg Medium) für Schilder und Beschriftungen. Text eingeben und Vollschrift oder Kurzschrift wählen. |
-| {{ui:shape.nameTag}} | Ein fertiges Namens- oder Schlüsselanhänger-Schild mit erhöhtem Rand, Öse und Text in druckbaren Farbschichten. Text, Rand, Lochposition und Schrift passen es an. |
-| {{ui:shape.iconTag}} | Ein druckbares Schild, das ein Symbol aus der Bibliothek mit optionalem Text, Rahmen und Aufhängeöse verbindet. Symbol, Grundform und Rahmen werden im Dialog gewählt. |
-| {{ui:shape.qrCode}} | Ein erhabener oder vertiefter 3D-QR-Code für Links, WLAN-Zugänge oder Kontakte, bereit für zweifarbigen Druck. Inhalt, Modulgröße und Fehlerkorrektur legen ihn fest. |
+| {{ui:shape.text}} | 3D-Schrift in eingebauten oder eigenen Schriftarten. Mit {{ui:prop.textCurved}} läuft sie auf einem Kreisbogen, mit {{ui:prop.textPath}} entlang einer eigenen Kurve. |
+| {{ui:shape.braille}} | Erhabene tastbare Braille-Punkte nach ISO 17049 für Schilder und Beschriftungen. Tippe den Text ein und wähle den {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Ein fertiges Namens- oder Schlüsselanhänger-Schild mit Text, Rand und Öse in druckbaren Farbschichten. Mit {{ui:nameTag.flush}} liegen alle Farben bündig in einer glatten Vorderseite. |
+| {{ui:shape.iconTag}} | Ein druckbares Schild aus deiner eigenen SVG-, PNG- oder JPG-Grafik in farbigen Schichten, auf Wunsch direkt mehrfach für eine volle Druckplatte. |
+| {{ui:shape.qrCode}} | Ein 3D-QR-Code für Links, WLAN-Zugänge oder Kontakte, bereit für den Zweifarbdruck. Über {{ui:qrCode.style}} wählst du reinen Code, erhaben auf Platte oder graviert. |
 
 **{{ui:library.section.decorative}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.star}} | Ein vielzackiger Stern für Deko, Stempel und Aussparungen. Zacken und Innenradius bestimmen, ob er spitz strahlt oder kompakt wirkt. |
-| {{ui:shape.heart}} | Eine symmetrische 3D-Herzform für Geschenke, Anhänger und Ausstecher. Breite, Länge und Höhe formen sie; mit Aushöhlen oder Ausstecher wird sie zum Rahmen. |
-| {{ui:shape.crescent}} | Eine gebogene Mondsichel für Schmuck, Anhänger und Ziereinlagen. Über die Abmessungen und den Ausschnitt wird die Sichel schmal oder kräftig. |
-| {{ui:shape.knurl}} | Ein runder Griffzylinder mit geraden, gekreuzten oder weichen runden Rillen für Knöpfe und Griffe. Muster, Anzahl, Tiefe und Fase formen die Griffigkeit. |
-| {{ui:shape.patties}} | Eine Musterplatte mit wiederkehrenden Löchern oder erhabenen Motiven (Waben, Gitter, Streifen) für Schablonen, Lüftungsgitter und Stempel. Muster, Abstand und Rand passen sie an. |
-| {{ui:shape.pictureFrame}} | Ein druckbarer Rahmen mit Falz, Rückwand, Aufsteller oder Wandaufhängung für Fotos und Lithophane. Bildbreite, Bildhöhe, Rahmenbreite und Rückseite legen ihn fest. |
+| {{ui:shape.star}} | Ein Stern für Deko, Stempel und Aussparungen. Über {{ui:prop.starPoints}} und {{ui:prop.starInnerSize}} wird er von spitz strahlend bis kompakt. |
+| {{ui:shape.heart}} | Ein 3D-Herz für Geschenke, Anhänger und Einlagen. {{ui:prop.heartTipFillet}} rundet die untere Spitze weich ab, und {{ui:editor.tool.cookieCutter}} macht daraus eine Ausstechform. |
+| {{ui:shape.crescent}} | Eine Mondsichel für Schmuck, Anhänger und Einlagen. {{ui:prop.crescentThickness}} macht die Sichel schmal oder kräftig, und {{ui:prop.crescentTipFillet}} rundet die beiden Spitzen ab. |
+| {{ui:shape.knurl}} | Ein runder Griffzylinder mit geraden, gekreuzten oder weichen runden Rillen für Knöpfe und Werkzeuggriffe, wählbar über {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | Eine Platte mit wiederkehrenden Löchern oder erhabenen Figuren (Waben, Gitter, Streifen, Herzen) für Schablonen, Lüftungsgitter und Stempel, einstellbar über {{ui:prop.pattiesPattern}} und {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | Ein druckbarer Rahmen mit Falz, Rückwand, Aufsteller oder Wandaufhängung für Fotos und Lithophane. |
 
 **{{ui:library.section.helpers}}**
 
@@ -213,82 +213,82 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | Englische Cottage-Türen, Rautenfenster, geteilte Stalltüren, Fledermausgauben und Steinkamine (8 Teile) für Modellhäuser. Modell und Maßstab (0 bis N) wählen. |
-| {{ui:archPart.cat.klinker_stadthaus}} | Klinker- und Stadthaus-Fenster, Einfahrtstore, Ladenfronten, Ziegelbögen und Mauerabdeckungen (13 Teile) für Modellbahnen. Modell, Maßstab und Wandöffnung wählen. |
-| {{ui:archPart.cat.viktorianisch}} | Viktorianische Zwillingsbogenfenster, Schiebefenster, englische Ladenfronten, Arkaden und Erker (5 Teile) für Altstadt-Gebäude. Modell und Maßstab wählen. |
-| {{ui:archPart.cat.industrie}} | Gusseiserne Fabrikfenster, Werkstore, Schiebetore, Sheddach-Oberlichter und hohle Fabrikschlote (8 Teile) für Industriegebäude. Modell, Maßstab und Öffnung wählen. |
-| {{ui:archPart.cat.western}} | Saloon-Schwingtüren, Western-Fassaden, Verandatüren mit Vordach und Giebelfenster (4 Teile) für Western-Dioramen. Modell und Maßstab wählen. |
-| {{ui:archPart.cat.gotik}} | Gotische Spitzbogen- und Maßwerkfenster, Zwillingslanzetten, Rosetten, Portale, Schießscharten und Wasserspeier (6 Teile). Modell und Maßstab wählen. |
-| {{ui:archPart.cat.schilder}} | Historische Ausleger-, Wappen-, Galgen- und Fassadenschilder mit eigenem Schriftzug (4 Teile). Text und Beidseitig beschriften sie druckgerecht. |
-| {{ui:archPart.cat.klassisch}} | Klassische Rundbogen-, Sprossen-, Blumenkasten- und Rundfenster sowie Kassetten-, Scheunentore und Erker (9 Teile). Modell, Maßstab und Wandöffnung wählen. |
-| {{ui:archPart.cat.dach}} | Sattel-, Dreiecks-, Tonnen- und Schleppdachgauben sowie ein Rauch-Kamin (5 Teile), die direkt auf Schrägdächern landen. Modell und Dachneigung anpassen. |
-| {{ui:shape.houseRoof}} | Ein fertiges Modellhausdach als Sattel-, Walm-, Krüppelwalm-, Mansard- oder Pultdach für stützenfreien Druck. Dachform, Neigung und Überstand steuern die Form. |
-| {{ui:shape.corrugatedSheet}} | Wellblech-Dächer und -Verkleidungen als Wellen-, Trapez-, Rippen-, R-, Ag- oder Stehfalzprofil. Profilart, Teilung und Blechstärke bestimmen das Muster. |
-| {{ui:shape.windowFrame}} | Ein flacher Fensterrahmen mit gleichmäßigen Feldern nach Millimetermaß für Modellbauten. Spalten, Reihen, Rahmen- und Sprossenbreite teilen die Öffnungen ein. |
-| {{ui:shape.cagedLadder}} | Eine stehende Steigleiter mit optionalem Rückenschutzkorb für Modellsilos, Tanks und Industriewände. Höhe, Sprossenabstand und Schutzkorb passen sie an. |
-| {{ui:shape.entryStairs}} | Eine kurze Modellbau-Eingangstreppe mit Podest aus massivem Beton oder offenem Holz samt Geländer. Höhe, Stufenzahl, Stil und Geländer legen sie fest. |
-| {{ui:shape.gratingPlatform}} | Ein Industrie-Podest mit Relief- oder offenem Gitterrost und einzeln schaltbaren Geländern samt Leiteröffnung. Rostart, Geländer und Öffnung passen es an. |
+| {{ui:archPart.cat.cottage}} | Englische Cottage-Türen, Rautenfenster, geteilte Stalltüren, Fledermausgauben und Steinkamine für Modellhäuser, passend für gängige Modellbahn-Maßstäbe. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Klinker- und Stadthaus-Fenster, Einfahrtstore, Ladenfronten, Ziegelbögen und Mauerabdeckungen für Modellbahnen. {{ui:archPart.addCutout}} legt gleich die passende Wandöffnung dazu. |
+| {{ui:archPart.cat.viktorianisch}} | Viktorianische Zwillingsbogenfenster, Schiebefenster, englische Ladenfronten, Arkaden und Erker für historische Modellgebäude. |
+| {{ui:archPart.cat.industrie}} | Gusseiserne Fabrikfenster, Werkstore, Schiebetore, Sheddach-Oberlichter und hohle Schlote für Industriemodelle. {{ui:archPart.addCutout}} legt die passende Wandöffnung dazu. |
+| {{ui:archPart.cat.western}} | Saloon-Schwingtüren, Western-Fassaden, Verandatüren mit Vordach und Giebelfenster für Western-Dioramen. |
+| {{ui:archPart.cat.gotik}} | Gotische Spitzbogen- und Maßwerkfenster, Zwillingslanzetten, Rosetten, Portale, Schießscharten und Wasserspeier für Burgen und Kirchen. |
+| {{ui:archPart.cat.schilder}} | Historische Ausleger-, Wappen-, Galgen- und Fassadenschilder mit eigenem Schriftzug. Mit {{ui:archPart.textBothSides}} sind Hängeschilder von beiden Seiten lesbar. |
+| {{ui:archPart.cat.klassisch}} | Klassische Rundbogen-, Sprossen-, Blumenkasten- und Rundfenster sowie Kassetten-, Scheunentore und Erker. {{ui:archPart.addCutout}} legt die passende Wandöffnung dazu. |
+| {{ui:archPart.cat.dach}} | Sattel-, Dreiecks-, Tonnen- und Schleppdachgauben sowie ein hohler Kamin, die direkt auf Schrägdächern sitzen. {{ui:archPart.roofAngle}} passt sie an das Dach an. |
+| {{ui:shape.houseRoof}} | Ein fertiges Modellhausdach als Sattel-, Walm-, Krüppelwalm-, Mansard- oder Pultdach über {{ui:houseRoof.type}}, flach und stützenfrei druckbar. |
+| {{ui:shape.corrugatedSheet}} | Wellblech-Dächer und -Verkleidungen als Wellen-, Trapez-, Rippen-, R-, Ag- oder Stehfalzprofil über {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | Ein flacher Fensterrahmen mit gleichmäßigen Feldern nach Millimetermaß für Modellbauten. |
+| {{ui:shape.cagedLadder}} | Eine stehende Steigleiter für Modellsilos, Tanks und Industriewände, auf Wunsch mit {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | Eine kurze Modellbau-Eingangstreppe mit Podest und optionalem Geländer, über {{ui:entryStairs.style}} in massivem Beton oder offenem Holz. |
+| {{ui:shape.gratingPlatform}} | Ein Industrie-Podest mit einzeln schaltbaren Geländern und optionaler Leiteröffnung, über {{ui:gratingPlatform.grating}} als Relief oder offener Rost. |
 
 **{{ui:library.section.bricks}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:brick.entry.plate}} | Eine flache Klemmbaustein-Platte (1 Platte = 3,2 mm hoch) mit Noppen oben und Röhren unten für Böden und Schichten. Länge, Breite in Noppen und Spiel passen sie an. |
-| {{ui:brick.entry.tile}} | Eine glatte Klemmbaustein-Fliese (1 Platte hoch) ohne Noppen oben für saubere Abschlüsse und Böden. Länge, Breite in Noppen und Spiel stellen sie ein. |
-| {{ui:brick.entry.jumper}} | Eine flache Versatzplatte mit mittig gesetzten Noppen, um Aufbauten um eine halbe Noppe zu versetzen. Länge, Breite in Noppen und Spiel steuern sie. |
-| {{ui:brick.entry.corner}} | Eine L-förmige Eckplatte (1 Platte hoch), die Wände und Ränder sauber um 90°-Ecken führt. Länge, Breite und Plattenhöhe passen sie an. |
-| {{ui:brick.entry.baseplate}} | Eine große flache 16 × 16-Grundplatte mit geschlossenem Boden als stabiles Fundament auf dem Tisch. Länge, Breite in Noppen und Spiel bestimmen das Format. |
-| {{ui:shape.brick}} | Ein klassischer Klemmbaustein (3 Platten = 9,6 mm hoch) im 8-mm-Noppenraster, startend bei 2 × 4 Noppen. Länge, Breite, Platten und Spiel passen ihn an. |
-| {{ui:brick.entry.slope}} | Ein klassischer 45°-Dachstein (3 Platten hoch) mit oberer Noppenreihe für Schrägdächer und Abschrägungen. Länge, Breite und Plattenhöhe steuern den Winkel. |
-| {{ui:brick.entry.slopeFlat}} | Ein flach geneigter Dachstein (2 × 4 Noppen) für flache Dächer, Rampen und Motorhauben. Länge, Breite und Plattenhöhe ändern die Neigung. |
-| {{ui:brick.entry.slopeSteep}} | Ein hoher, steiler Dachstein (6 Platten hoch) für spitze Giebel, Türme und steile Flanken. Länge, Breite und Plattenhöhe passen die Steigung an. |
-| {{ui:brick.entry.slopeInverted}} | Ein umgekehrter Dachstein mit nach innen fliehender Unterseite für Überhänge, Konsolen und Rümpfe. Länge, Breite und Plattenhöhe steuern die Form. |
-| {{ui:brick.entry.ridge}} | Ein zweiseitig abgeschrägter Firststein als Abschluss auf dem Giebel zweier Dachflächen. Länge, Breite und Plattenhöhe passen ihn an das Dach an. |
-| {{ui:brick.entry.round}} | Ein zylindrischer Rundstein (2 × 2 Noppen, 3 Platten hoch) für Säulen, Türme und Tanks. Durchmesser in Noppen, Plattenhöhe und Spiel legen ihn fest. |
-| {{ui:brick.entry.roundPlate}} | Eine flache runde Platte (1 × 1 Noppe, 1 Platte hoch) für Lampen, Knöpfe und runde Schichten. Durchmesser in Noppen und Spiel bestimmen Größe und Sitz. |
-| {{ui:brick.entry.cone}} | Ein kegelförmiger Baustein mit Noppe oben für Turmspitzen, Raketen, Schornsteine und Nasen. Durchmesser in Noppen und Plattenhöhe bestimmen die Form. |
-| {{ui:brick.entry.arch}} | Ein Brücken- und Bogenstein mit rundem Durchgang unten für Tore, Brücken und Arkaden. Spannweite in Noppen, Breite und Plattenhöhe passen ihn an. |
-| {{ui:brick.entry.steps}} | Ein abgestufter Baustein, der Reihe für Reihe nach hinten ansteigt, für Miniatur-Treppen. Breite, Tiefe in Noppen und Plattenhöhe bestimmen die Stufen. |
-| {{ui:brick.entry.gutter}} | Ein noppenfreier Rinnenstein mit durchlaufender Mulde oben für Dachrinnen, Bahnen oder Kabelführungen. Länge, Breite und Plattenhöhe passen ihn an. |
-| {{ui:brick.type.figure}} | Eine einteilige Baustein-Figur, die auf zwei Noppen steht, mit Nase zur Kennzeichnung der Vorderseite. Plattenhöhe macht aus ihr ein Kind oder einen Erwachsenen. |
-| {{ui:brick.type.movingFigure}} | Eine vierteilige Baustein-Figur, deren Kopf sich nach dem Zusammenstecken dreht und deren Arme schwingen. Spiel regelt, wie stramm die Gelenke sitzen. |
-| {{ui:brick.entry.pinHole}} | Ein Lochstein mit waagerechten runden Seitenbohrungen für Achsen und Verbindungsstifte. Länge in Noppen, Breite und Spiel bestimmen die Ausführung. |
-| {{ui:brick.entry.large}} | Ein Baustein in doppelter Größe (16 mm Noppenabstand) für große, griffige Blöcke und stabile Bauten. Länge, Breite, Platten und Spiel passen ihn an. |
-| {{ui:brick.entry.mini}} | Ein Mini-Baustein in halber Größe (4 mm Noppenabstand) für kompakte Mikromodelle und feine Details. Länge, Breite, Platten und Spiel steuern ihn. |
+| {{ui:brick.entry.plate}} | Eine flache Klemmbaustein-Platte (3,2 mm hoch) mit Noppen oben und Klemmröhren unten für Böden und dünne Schichten. |
+| {{ui:brick.entry.tile}} | Eine glatte Klemmbaustein-Fliese ohne Noppen oben für saubere Böden, Deckflächen und Abschlüsse. |
+| {{ui:brick.entry.jumper}} | Eine flache Versatzplatte mit mittig gesetzten Noppen, um Aufbauten um eine halbe Noppe zu versetzen. |
+| {{ui:brick.entry.corner}} | Eine L-förmige Eckplatte, die Wände und Ränder sauber um 90°-Ecken führt. |
+| {{ui:brick.entry.baseplate}} | Eine große, flache 16 × 16-Grundplatte mit geschlossenem Boden als stabiles Fundament auf dem Tisch. |
+| {{ui:shape.brick}} | Ein klassischer Klemmbaustein (3 Platten = 9,6 mm hoch) im 8-mm-Noppenraster. Über {{ui:brick.play}} stellst du ein, wie stramm gedruckte Steine klemmen. |
+| {{ui:brick.entry.slope}} | Ein klassischer 45°-Dachstein mit oberer Noppenreihe für Schrägdächer und Abschrägungen. |
+| {{ui:brick.entry.slopeFlat}} | Ein flach geneigter Dachstein für flache Dächer, Rampen und Motorhauben. |
+| {{ui:brick.entry.slopeSteep}} | Ein hoher, steiler Dachstein (6 Platten hoch) für spitze Giebel, Türme und steile Flanken. |
+| {{ui:brick.entry.slopeInverted}} | Ein umgekehrter Dachstein mit nach innen laufender Schräge unten für Überhänge, Bögen und Rümpfe. |
+| {{ui:brick.entry.ridge}} | Ein zweiseitig abgeschrägter Firststein als Abschluss oben auf zwei Dachflächen. |
+| {{ui:brick.entry.round}} | Ein zylindrischer Rundstein (3 Platten hoch) für Säulen, Türme und Tanks. |
+| {{ui:brick.entry.roundPlate}} | Eine flache runde Platte (1 Platte hoch) für Lampen, Knöpfe und runde Schichten. |
+| {{ui:brick.entry.cone}} | Ein kegelförmiger Baustein mit Noppe oben für Turmspitzen, Raketen, Schornsteine und Nasen. |
+| {{ui:brick.entry.arch}} | Ein Bogenstein mit rundem Durchgang unten für Tore, Brücken und Arkaden. |
+| {{ui:brick.entry.steps}} | Ein abgestufter Baustein, der Reihe für Reihe nach hinten ansteigt, für Miniatur-Treppen. |
+| {{ui:brick.entry.gutter}} | Ein noppenfreier Rinnenstein mit durchlaufender Mulde oben für Dachrinnen, Bahnen oder Kabelführungen. |
+| {{ui:brick.type.figure}} | Eine einteilige Baustein-Figur, die auf zwei Noppen steht, mit Nase an der Vorderseite. Über {{ui:brick.plates}} wird daraus ein Kind oder ein Erwachsener. |
+| {{ui:brick.type.movingFigure}} | Eine vierteilige Baustein-Figur, die flach druckt; nach dem Zusammenstecken dreht sich der Kopf und die Arme schwingen. {{ui:brick.play}} regelt, wie stramm die Gelenke sitzen. |
+| {{ui:brick.entry.pinHole}} | Ein Lochstein mit waagerechten runden Seitenbohrungen für Achsen und Verbindungsstifte. |
+| {{ui:brick.entry.large}} | Ein Baustein in doppelter Größe (16 mm Noppenabstand) für große, griffige Blöcke und stabile Bauten. |
+| {{ui:brick.entry.mini}} | Ein Mini-Baustein in halber Größe (4 mm Noppenabstand) für kompakte Mikromodelle und feine Details. |
 
 **{{ui:library.section.bricksBuild}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:brick.entry.window}} | Ein hoher 4-Noppen-Fensterrahmen (9 Platten hoch), der direkt in Baustein-Wände klemmt. Länge, Plattenhöhe und Spiel passen ihn an. |
-| {{ui:brick.entry.windowWide}} | Ein breiter 6-Noppen-Fensterrahmen (6 Platten hoch) für Panoramafronten und Schaufenster. Länge, Plattenhöhe und Spiel legen die Größe fest. |
-| {{ui:brick.entry.door}} | Ein hoher 4-Noppen-Türrahmen (18 Platten hoch), passend für Baustein-Figuren. Länge, Plattenhöhe und Spiel passen den Durchgang an. |
-| {{ui:brick.entry.fence}} | Ein 4 Noppen breiter Zaun (3 Platten hoch) mit Latten für Geländer, Gärten und Balkone. Länge, Plattenhöhe und Spiel bestimmen die Breite. |
+| {{ui:brick.entry.window}} | Ein hoher 4-Noppen-Fensterrahmen (9 Platten hoch), der direkt in Baustein-Wände klemmt. |
+| {{ui:brick.entry.windowWide}} | Ein breiter 6-Noppen-Fensterrahmen (6 Platten hoch) für breite Hausfronten und Schaufenster. |
+| {{ui:brick.entry.door}} | Ein hoher 4-Noppen-Türrahmen (18 Platten hoch), durch den Baustein-Figuren hindurchpassen. |
+| {{ui:brick.entry.fence}} | Ein 4 Noppen breiter Zaun mit Latten (3 Platten hoch) für Geländer, Gärten und Balkone. |
 
 **{{ui:library.section.bricksMotion}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:brick.entry.gear}} | Ein kleines Baustein-Zahnrad (2 Noppen, 16 Zähne) mit Kreuzachsloch für Antriebe im Noppenraster. Bohrungsdrehung richtet die Zähne aus. |
-| {{ui:brick.entry.gearMedium}} | Ein mittleres Baustein-Zahnrad (3 Noppen, 24 Zähne) mit Kreuzachsloch für Getriebe im Noppenraster. Zwei 3-Noppen-Räder greifen bei 3 Noppen Abstand ineinander. |
-| {{ui:brick.entry.gearLarge}} | Ein großes Baustein-Zahnrad (5 Noppen, 40 Zähne) mit Kreuzachsloch für starke Untersetzungen. Bohrungsdrehung und Spiel passen es an die Achse an. |
-| {{ui:brick.entry.wheel}} | Ein 3 Noppen großes Baustein-Rad mit Kreuzachsloch für Fahrzeuge und Rollen, das flach druckt. Durchmesser, Breite und Spiel legen es fest. |
-| {{ui:brick.entry.axleHole}} | Eine 2 × 2-Platte mit senkrechtem Achsloch genau zwischen vier Noppen, damit Wellen nach unten durchgehen. Länge, Breite und Spiel passen sie an. |
+| {{ui:brick.entry.gear}} | Ein kleines Baustein-Zahnrad (2 Noppen, 16 Zähne) mit Kreuzachsloch für Antriebe im Noppenraster. {{ui:prop.boreRotation}} richtet die Zähne auf der Achse aus. |
+| {{ui:brick.entry.gearMedium}} | Ein mittleres Baustein-Zahnrad (3 Noppen, 24 Zähne) mit Kreuzachsloch; zwei davon greifen genau 3 Noppen auseinander ineinander. |
+| {{ui:brick.entry.gearLarge}} | Ein großes Baustein-Zahnrad (5 Noppen, 40 Zähne) mit Kreuzachsloch für kräftige Untersetzungen im Noppenraster. |
+| {{ui:brick.entry.wheel}} | Ein 3 Noppen großes Baustein-Rad mit Kreuzachsloch für Fahrzeuge und Rollen, das flach druckt. |
+| {{ui:brick.entry.axleHole}} | Eine 2 × 2-Platte mit senkrechtem Achsloch genau zwischen vier Noppen, damit Wellen nach unten durchgehen. |
 
 **{{ui:library.section.bricksHinge}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | Eine schmale 1 × 2-Scharnierplatte, die mit einer gedrehten Kopie auf einem Stück 1,75-mm-Filament ein Gelenk bildet. Länge, Breite und Spiel passen sie an. |
-| {{ui:brick.entry.hingeWide}} | Eine breite 2 × 4-Scharnierplatte für schwerere Klappen, Rampen und klappbare Wände auf einem 1,75-mm-Filamentstift. Länge, Breite und Spiel passen sie an. |
+| {{ui:brick.entry.hinge}} | Eine schmale 1 × 2-Scharnierplatte: Zwei drucken, eine umdrehen und ein Stück 1,75-mm-Filament als Achse durchschieben. |
+| {{ui:brick.entry.hingeWide}} | Eine breite 2 × 4-Scharnierplatte für schwerere Klappen, Rampen und klappbare Wände, verbunden mit einem Stück 1,75-mm-Filament. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | Ein Raster einzelner Noppenloch-Bohrungen zum Gruppieren mit beliebigen flachen Unterseiten, damit eigene Formen auf Steine klemmen. Länge, Breite und Spiel passen es an. |
-| {{ui:brick.type.undersideHole}} | Schneidet den kompletten Hohlraum samt Klemmröhren einer Baustein-Platte in einem Schritt in eigene Formen. Länge, Breite, Tiefe und Spiel regeln den Halt. |
-| {{ui:brick.type.looseStuds}} | Ein Raster einzelner Noppen ohne Platte zum Gruppieren auf beliebige flache Oberseiten, damit Bausteine darauf klemmen. Länge, Breite und Spiel passen es an. |
+| {{ui:brick.type.studHoles}} | Ein Raster einzelner Noppenloch-Aussparungen zum Gruppieren mit flachen Unterseiten, damit eigene Formen auf Bausteine klemmen. |
+| {{ui:brick.type.undersideHole}} | Schneidet den kompletten Hohlraum samt Klemmröhren einer Baustein-Platte in einem Schritt in eigene Formen. |
+| {{ui:brick.type.looseStuds}} | Ein Raster einzelner Noppen ohne Platte zum Gruppieren auf flache Oberseiten, damit Bausteine darauf klemmen. |
 
 ## Die Einstellungen der Form
 

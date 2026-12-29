@@ -65,230 +65,230 @@ Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luett
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.box}} | Suorakulmainen kappale seinille, levyille ja koteloille. Kytke Kehys päälle muuttaaksesi sen 12-sauvaiseksi kehikoksi tai käytä Kulmapyöristystä pehmeisiin reunoihin. |
-| {{ui:shape.roundedBox}} | Kappale, jonka sivu-, ylä- ja alareunat on jo pyöristetty. Säädä Kulmapyöristys ja Ylä/ala-pyöristys tai valitse Kehys pyöristetylle rungolle. |
-| {{ui:shape.cylinder}} | Pyöreä pylväs, kiekko tai tappi yhdellä halkaisijalla. Laske Kulma alle 360° piirakkaviipaletta varten tai säädä Sivut sileämmille kaarille. |
-| {{ui:shape.shapedCylinder}} | Lieriö, jonka ylä- ja alapinta kupertuvat tai kovertuvat kupoleiksi, kulhoiksi tai linsseiksi. Yläosa, Alaosa ja Aukko muovaavat pinnat tai tekevät renkaan. |
-| {{ui:shape.slot}} | Pyöristetty tanko tai ura-aukko puoliympyrän muotoisilla päillä, myös hihnasuojuksiin. Pieni pää kaventaa toista päätä säilyttäen keskiövälin. |
-| {{ui:shape.ellipse}} | Soikea pylväs tai kiekko, jonka pituus ja leveys asetetaan erikseen. Säädä Sivut määrittääksesi, kuinka sileänä soikea kaari piirretään. |
-| {{ui:shape.polygon}} | Säännöllinen 3–24-sivuinen prisma kolmioille, kuusiokolotaskuille ja monikulmaisille pylväille. Sivut, Kulmapyöristys ja Tasainen etuosa kohdistavat sivut. |
-| {{ui:shape.wedge}} | Suorakulmainen kolmioprisma rampeille, kulmatuille ja viistokiinnikkeille. Syötä Kallistuskulma, niin korkeus säätyy samalla leveydellä automaattisesti. |
-| {{ui:shape.cove}} | Kovera lista sisäkulmien pyöristämiseen kahden seinän yhtymäkohdassa. Säde loiventaa kaarta ja Reuna tasaa ohuet päät siistiä tulostusta varten. |
-| {{ui:shape.profileBar}} | Rakennepalkki I-, T-, U-, C-, Z-, L-, DIN-kisko-, uraprofiili- tai urasisäkepoikkileikkauksella. Valitse Profiilityyppi sekä Uuma- ja Laippapaksuus. |
-| {{ui:shape.sphere}} | Täysi pallo nupeille, pallonivelille ja koristekupoleille. Aseta Halkaisija ja Sivut koon ja pinnan sileyden hallintaan. |
-| {{ui:shape.cone}} | Kapeneva lieriö tai terävä kartio suppiloille, jaloille ja suuttimille. Aseta Yläsäde arvoon 0 terävää kärkeä varten tai suuremmaksi katkaistulle kartiolle. |
-| {{ui:shape.curvedCone}} | Kartio, jonka seinämä kaareutuu sisäänpäin torveksi tai ulospäin kupoliksi. Ylähalkaisija ja Taivutus muotoilevat kaartumisen. |
-| {{ui:shape.pyramid}} | 3–24-sivuinen pyramidi, jonka pohja pysyy tasasivuisena sivumäärää muutettaessa. Yläkoko yli 0 luo tasapäisen katkaistun pyramidin. |
-| {{ui:shape.trapezohedron}} | Leijapintainen monitahokas 3–24 sivulla, oletuksena kymmensivuinen noppa. Ylä- ja alatasaus leikkaavat kärjet jalokiviksi tai pelinappuloiksi. |
-| {{ui:shape.gemstone}} | Koristekivi pyöreä-, smaragdi-, prinsessa-, pisara-, markii- tai cabochon-hionnalla. Tasainen tausta tekee pohjasta litteän tuetta tulostukseen ja liimaukseen. |
-| {{ui:shape.roof}} | Tasakylkinen kolmioprisma tasaisena pohjallaan kuin harjakatto. Vedä yläkahvasta harjakorkeutta varten pohjan pysyessä tulostusalustalla. |
-| {{ui:shape.roundRoof}} | Kyljellään oleva puolilieriö kaarille, tunneleille ja pyöristetyille kansille. Sivut silottaa holvin, ja tarkastimessa päät voi viistää. |
-| {{ui:shape.halfSphere}} | Tasaisella pohjalla lepäävä puolipallo kupoleille, laitejaloille ja painikkeille. Aseta Halkaisija ja Sivut koon ja pinnan sileyden säätöön. |
-| {{ui:shape.paraboloid}} | Sileä parabolinen kupoli, joka kapenee pyöreään kärkeen heijastimille, nokille ja jaloille. Halkaisija, Korkeus ja Sivut muovaavat kaaren. |
-| {{ui:shape.head}} | Sileä pää- ja kypäräaihio ilman kasvonpiirteitä cosplay-kypärille ja rintakuville. Päälaki, Leuka, Kaula ja Yläosa muovaavat profiilin munasta putkeen. |
-| {{ui:shape.egg}} | Kiinteä muna tai kaksi onttoa tulostettavaa puolikasta, jotka kiertyvät, liukuvat, napsahtavat, saranoituvat tai murtuvat. Osat valitsee liitoksen, Tasapohja tukee. |
-| {{ui:shape.torus}} | Pyöreä rengas tai donitsi kahvoille, tiivisteille ja lenkeille. Putkipaksuus määrää renkaan vahvuuden, kun taas Torussivut ja Askeleet säätävät sileyden. |
-| {{ui:shape.sector}} | Litteä ympyräsektori tai kaareva ura kulmalla 1–360°. Lisää Sisähalkaisija rengaskaarelle ja Päätesäde pyöristetyille uran päille. |
-| {{ui:shape.arrow}} | Litteä suora tai kaareva nuoli suunnan merkitsemiseen nuppeihin ja koteloihin. Vaihda suoran ja kaarevan välillä tai lisää Kaksoispää molempiin suuntiin. |
+| {{ui:shape.box}} | Suorakulmainen kappale seinille, levyille ja koteloille. Kytke {{ui:prop.boxFrame}} päälle saadaksesi kahdestatoista tangosta koostuvan avoimen kehikon, tai pyöristä reunat asetuksella {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | Laatikko, jonka sivu-, ylä- ja alareunat on jo pyöristetty. Säädä pyöristystä asetuksilla {{ui:prop.cornerFillet}} ja {{ui:prop.topBottomFillet}}, tai tee pyöristetty kehikko kytkemällä {{ui:prop.boxFrame}} päälle. |
+| {{ui:shape.cylinder}} | Pyöreä pylväs, kiekko tai tappi. Laske arvoa {{ui:prop.cylinderAngle}} alle 360° leikataksesi siitä piirakkapalan. |
+| {{ui:shape.shapedCylinder}} | Sylinteri, jonka ylä- ja alapinta pullistuvat ulospäin kuvuiksi tai kaartuvat sisäänpäin kulhoiksi tai linsseiksi. Asetus {{ui:prop.shapedOpening}} muuttaa sen renkaaksi. |
+| {{ui:shape.slot}} | Pyöristetty tanko tai puoliympyräpäinen pitkä reikä, kätevä myös hihnasuojuksiin. {{ui:prop.slotSmallEnd}} kaventaa toisen pään säilyttäen arvon {{ui:prop.slotCentreDistance}}. |
+| {{ui:shape.ellipse}} | Soikea pylväs tai kiekko, jonka pituuden ja leveyden voi asettaa erikseen. |
+| {{ui:shape.polygon}} | Tasasivuinen 3–24-sivuinen pylväs kolmioille, kuusiomutteripesille ja monikulmioille. {{ui:prop.polygonFlat}} kääntää tasaisen sivun eteenpäin. |
+| {{ui:shape.wedge}} | Suorakulmainen kiila rampeille, tuille ja viistoille kiinnikkeille. Syötä {{ui:prop.wedgeAngle}}, niin korkeus säätyy automaattisesti samalla leveydellä. |
+| {{ui:shape.cove}} | Ontto kaareva lista, joka pyöristää sisänurkan kahden seinän kohdatessa. {{ui:prop.coveLand}} tasaa ohuet reunat, jotta ne tulostuvat siististi. |
+| {{ui:shape.profileBar}} | Palkki I-, T-, U-, C-, Z-, L-, DIN-kisko-, uraprofiili- tai urakiila-poikkileikkauksella, joka valitaan kohdasta {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | Täysi pallo nupeille, pallonivelille ja pyöreille päätteille. |
+| {{ui:shape.cone}} | Terävä- tai tasakärkinen kartio suppiloille, jaloille ja suuttimille. Pidä {{ui:prop.topRadius}} arvossa 0 terävää kärkeä varten tai nosta sitä tasaisen yläpinnan saamiseksi. |
+| {{ui:shape.curvedCone}} | Kartio, jonka kylki kaartuu sisäänpäin kuin trumpetti tai ulospäin kuin kupoli asetuksella {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | 3–24-sivuinen pyramidi, jonka pohja pysyy tasasivuisena muuttaessasi arvoa {{ui:prop.sides}}. Nosta arvoa {{ui:prop.topWidth}} yli 0:n saadaksesi tasaisen huipun. |
+| {{ui:shape.trapezohedron}} | 3–24 vinoneliötahkoista muodostuva jalokivi- tai noppamuoto, joka alkaa kymmentahoisena noppana. {{ui:prop.trapezohedronTopFlat}} ja {{ui:prop.trapezohedronBottomFlat}} leikkaavat kärjet tasaisiksi. |
+| {{ui:shape.gemstone}} | Koristekivi pyöreänä, smaragdi-, prinsessa-, päärynä-, markiisi- tai cabochon-hionnana. Kytke {{ui:prop.gemFlatBack}} päälle tasaisen liimattavan ja tuetta tulostuvan pohjan saamiseksi. |
+| {{ui:shape.roof}} | Harjakatto, joka makaa tasaisesti pohjansa päällä. Vedä yläkahvasta muuttaaksesi harjan korkeutta pohjan pysyessä tulostusalustalla. |
+| {{ui:shape.roundRoof}} | Tasaisen sivunsa varassa makaava puolisylinteri holveille, tunneleille ja pyöristetyille kansille. |
+| {{ui:shape.halfSphere}} | Tasaisella pohjalla lepäävä kupoli jaloille, napeille ja pyöreille kuvuille. |
+| {{ui:shape.paraboloid}} | Sileä kupoli, joka kapenee kohti pyöristettyä kärkeä, kätevä heijastimille, nokkakartioille ja jaloille. |
+| {{ui:shape.head}} | Sileä pään ja kypärän perusmuoto ilman kasvonpiirteitä cosplay-kypäriin tai telineisiin. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} ja {{ui:prop.headTop}} muovaavat sen munasta putkeksi. |
+| {{ui:shape.egg}} | Kiinteä muna tai kaksi onttoa tulostettavaa puolikasta, jotka kiertyvät, liukuvat, napsahtavat, saranoituvat tai murtuvat erilleen valinnalla {{ui:prop.eggParts}}. {{ui:prop.eggBase}} saa sen pysymään pystyssä. |
+| {{ui:shape.torus}} | Pyöreä rengas tai donitsi kahvoille, tiivisteille ja lenkeille. {{ui:prop.torusTube}} määrittää renkaan paksuuden ja {{ui:prop.torusHollow}} tekee siitä onton putkirenkaan. |
+| {{ui:shape.sector}} | Litteä piirakkapala, rengaskaari tai kaareva ura, joka leikataan asetuksella {{ui:prop.sectorAngle}}. Lisää {{ui:prop.innerDiameter}} rengasosalle ja {{ui:prop.sectorEndRadius}} päiden pyöristämiseen. |
+| {{ui:shape.arrow}} | Litteä nuoli suunnan merkitsemiseen nuppeihin, kansiin ja koteloihin. Vaihda {{ui:prop.arrowStyle}} valintojen {{ui:arrow.straight}} ja {{ui:arrow.curved}} välillä tai lisää {{ui:prop.arrowDouble}}. |
 
 **{{ui:library.section.vessels}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.loft}} | Sujuva siirtymä eri ala- ja ylämuotojen välillä, kuten neliöstä pyöreään letkusovittimissa. Seinä tekee siitä onton ja Pehmeä luo S-kaaren. |
-| {{ui:shape.tube}} | Suora ontto putki tai holkki pyöreällä, neliömäisellä, kuusi- tai kahdeksankulmaisella profiililla. Syötä kaksi arvoista Ulko-, Sisähalkaisija ja Seinäpaksuus. |
-| {{ui:shape.bentTube}} | Enintään kahdestatoista suorasta osasta ja mutkasta koostuva putki tai U-kouru kanaville ja johdoille. Aseta Osan pituus, Taivutuskulma ja Kierto osaa kohden. |
-| {{ui:shape.vase}} | Muotoiltu astia säädettävällä profiililla, rivoilla, kierteellä ja valinnaisilla aukoilla maljakoille ja koreille. Käyttötarkoitus, Profiili ja Seinäpaksuus ohjaavat. |
-| {{ui:vase.purposePot}} | Kukkaruukku klassisena, altaana tai maljana tyhjennysrei'illä sekä valinnaisella aluslautasella, sisäruukulla tai seinätelineellä. Poistoreiät ja Lautanen säätävät. |
-| {{ui:prop.vaseLamp}} | Tuetta tulostuva lampunvarjostin kartio-, kello-, kupoli-, lyhty- tai rumpumuodossa kannattimella tai jalustalla. Varjostinprofiili, Puolat ja Polttimovara säätävät. |
+| {{ui:shape.loft}} | Tasainen muutos kahden eri ääriviivan välillä, kuten neliöstä pyöreään letkusovittimia varten. Aseta {{ui:prop.loftWall}} ontolle kanavalle ja {{ui:prop.loftSmooth}} S-kaarelle. |
+| {{ui:shape.tube}} | Suora ontto putki tai holkki pyöreällä, neliömäisellä, kuusikulmaisella tai kahdeksankulmaisella profiililla. Syötä mitkä tahansa kaksi arvoista {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} ja {{ui:prop.bentTubeWall}}, niin kolmas lasketaan automaattisesti. |
+| {{ui:shape.bentTube}} | Enintään kahdestatoista suorasta osasta ja mutkasta koottu putki tai U-kouru kanaville ja kaapeleille. U-kouruun voi lisätä myös osan {{ui:prop.uChannelLid}}. |
+| {{ui:shape.vase}} | Astia omalla ääriviivalla, rivoilla, kierteellä ja pintakuvioilla maljakoille ja koreille. Kytke {{ui:prop.vaseVaseMode}} päälle yksiseinäistä spiraalitulostusta varten. |
+| {{ui:vase.purposePot}} | Kukkaruukku, jonka pohjassa on {{ui:prop.vaseDrainHoles}} ja halutessa sopiva {{ui:prop.vaseSaucer}}, sisäruukku tai seinäkiinnike. |
+| {{ui:prop.vaseLamp}} | Ilman tukia tulostuva lampunvarjostin kartio-, kello-, kupoli-, lyhty- tai rumpumuodossa kannattimella tai jalustalla. {{ui:prop.vaseLampBulb}} tarkistaa, mahtuuko lamppusi sisään. |
 
 **{{ui:library.section.holes}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.counterbore}} | Lieriömäinen upotusreikä, joka upottaa kuusiokoloruuvin (DIN 912) pinnan alle. Valitse Ruuvikoko (M2–M30) tai kytke Pitkä reikä säätövaraa varten. |
-| {{ui:shape.countersink}} | Kartiomainen reikä, joka asettaa uppokantaruuvin (DIN 7991) pinnan tasalle. Valitse Ruuvikoko tai Molemmat puolet kaksipuoliselle viisteelle. |
-| {{ui:shape.teardrop}} | Vaakasuora ruuvinreikä 45°-kärjellä ylhäällä, jotta sillat eivät roiku tuetta tulostettaessa. Säädä Halkaisija ja Pituus seinämän läpäisyyn. |
-| {{ui:shape.port}} | Sivupaneelin aukko USB-, HDMI-, DisplayPort-, RJ45-, XT60-, D-Sub-, ääni- tai painikeliitännöille. Valitse Liitin ja lisää Välys tulostetuille koteloille. |
-| {{ui:shape.keyhole}} | Avaimenreiän muotoinen ripustusaukko osan taustaan seinäruuville tai naulalle. Kannan halkaisija, Varren leveys ja Uran pituus sovittavat sen. |
-| {{ui:threadInsert.title}} | Leikkaa mitoitetun umpipohjareiän kuumasulatettavalle messinkikierreholkille suoraan valittuun kappaleeseen. Valitse holkkikoko ja vedä rengas pinnalle. |
-| {{ui:magnetPocket.title}} | Leikkaa upotetun taskun kapeammalla liimasyvennyksellä pyöreälle magneetille suoraan valittuun kappaleeseen. Valitse Magneettikoko ja sijoita pinnalle. |
+| {{ui:shape.counterbore}} | Porrastettu {{ui:inspector.hole}}, joka upottaa kuusiokoloruuvin (DIN 912) pinnan alle. Valitse {{ui:prop.screwHoleSize}} tai kytke {{ui:prop.screwHoleSlot}} päälle säätövaraa varten. |
+| {{ui:shape.countersink}} | Kartiomainen {{ui:inspector.hole}}, joka upottaa uppokantaruuvin (DIN 7991) pinnan tasalle. Kytke {{ui:prop.screwHoleBothSides}} päälle levyn upottamiseksi molemmilta puolilta. |
+| {{ui:shape.teardrop}} | Vaakasuuntainen ruuvin {{ui:inspector.hole}} terävällä 45° huipulla, jotta vaakareiät tulostuvat siististi roikkumatta ja ilman tukia. |
+| {{ui:shape.port}} | Paneeliaukko tilassa {{ui:inspector.hole}} USB-, HDMI-, DisplayPort-, RJ45-, ääni-, painike-, XT60- tai D-Sub-liittimille. Valitse {{ui:prop.portPreset}} ja lisää {{ui:prop.portClearance}}, jotta liittimet mahtuvat tulostettuihin seiniin. |
+| {{ui:shape.keyhole}} | Avaimenreiän muotoinen {{ui:inspector.hole}} osan taustapuolelle, jotta se liukuu seinäruuvin tai naulan päälle ja riippuu tasaisesti. |
+| {{ui:threadInsert.title}} | Leikkaa valittuun kappaleeseen sopivan pohjareiän kuumakiinnitettävälle messinkikierreholkille. Valitse {{ui:threadInsert.size}} ja sijoita napsauttamalla pintaa. |
+| {{ui:magnetPocket.title}} | Leikkaa valittuun kappaleeseen upotetun taskun ja sen alle pienemmän liimasyvennyksen pyöreälle magneetille. Valitse {{ui:magnetPocket.size}} ja sijoita napsauttamalla pintaa. |
 
 **{{ui:library.section.connections}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.thread}} | Kierretanko, ruuvi kannalla ja vääntiöllä, mutteri tai kierteitetty reikä metrisenä, tuumaisena, putki- tai pullokokona. Rooli, Koko ja Välys takaavat sopivuuden. |
-| {{ui:shape.washer}} | Litteä pyöreä aluslevy standardin ISO 7089 mukaan kuorman jakamiseen tai välikkeeksi. Valitse Ruuvikoko tai syötä omat ulko-, sisä- ja paksuusmitat. |
-| {{ui:shape.finishingWasher}} | Kupera koristerikka, joka antaa uppokantaruuvilla siistin istuvuuden puulle tai kansille. Valitse Ruuvikoko (M2–M20) sopivalle reiälle ja upotukselle. |
-| {{ui:shape.turningKnob}} | Tähti-, siipi-, osoitin- tai uritettu kiertonuppi ostetulle pultille, mutterille, holkille tai akselille. Otemalli ja Keskikolo sovittavat kiinnikkeeseen. |
-| {{ui:shape.hinge}} | Yhtenä kappaleena tulostuva sarana tappi-, tapittomana, kartio-, nosto- tai napsautussaranana ruuvinrei'illä. Välys varmistaa liikkeen ja Kulma näyttää taittumisen. |
-| {{ui:shape.foldingHandle}} | Yhtenä kappaleena tulostuva kantokahva, joka taittuu litteäksi pintaa vasten tai syvennykseen. Jänneväli, Ulottuma, Kiinnitys ja Välys irrottavat sen siististi. |
-| {{ui:shape.dovetail}} | Liukuva lohenpyrstöliitos, joka lukitsee kaksi osaa yhteen akselia pitkin. Monista se reikänä lisä-Välyksellä, jotta tulostettu pari liukuu kevyesti. |
-| {{ui:shape.pipeClamp}} | Kiinnike yhdelle tai kahdelle putkelle tai johdolle yksiosaisena renkaana, kahtena puolikkaana, seinäpannana tai P-kiinnikkeenä. Putkikoko, Malli ja Ruuvi säätävät. |
+| {{ui:shape.thread}} | Luo kierretangon, ruuvin, mutterin tai sisäkierteen tilassa {{ui:inspector.hole}} metrisinä, tuuma-, putki- tai pullokokoina kohdassa {{ui:inspector.threadRole}}. Lisää arvoa {{ui:prop.clearance}}, jotta tulostetut kierteet kiertyvät sujuvasti. |
+| {{ui:shape.washer}} | Litteä pyöreä aluslaatta standardin ISO 7089 mukaan pulttikuorman jakamiseen tai välykseen, koko asetetaan kohdasta {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | Kupumainen kaulusaluslaatta, joka antaa uppokantaruuvin istua siististi puussa tai paneelissa, mitoitetaan asetuksella {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | Käsinkierrettävä nuppi ostetuille pulteille, muttereille, inserteille tai akseleille. Valitse ulkomuoto kohdasta {{ui:prop.turningKnobGrip}} ja kiinnikepesä kohdasta {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | Yhtenä kappaleena tulostuva sarana tapilla, tapittomana, kartiona, nostettavana tai napsautettavana valinnaisilla ruuvinrei'illä. {{ui:prop.hingeClearance}} pitää liikkeen kevyenä ja {{ui:prop.hingeAngle}} näyttää taittumisen. |
+| {{ui:shape.foldingHandle}} | Yhtenä kappaleena tulostuva kantokahva, joka taittuu litteästi seinää vasten tai syvennykseen asetuksella {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} säätää, kuinka helposti nivel irtoaa tulostuksen jälkeen. |
+| {{ui:shape.dovetail}} | Liukuva lohenpyrstöliitos, joka lukitsee kaksi osaa yhteen yhteen suuntaan. Monista se tilaan {{ui:inspector.hole}} asetuksella {{ui:prop.dovetailClearance}} leikataksesi vastakkaisen uran. |
+| {{ui:shape.pipeClamp}} | Kiinnike yhdelle tai kahdelle putkelle tai kaapelille. Vaihda {{ui:pipeClamp.parts}} valintojen {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} ja {{ui:pipeClamp.pClip}} välillä. |
 
 **{{ui:library.section.enclosure}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.screwBoss}} | Pyöreä ruuvitorni viistetyllä reiällä kierreholkeille tai peltiruuveille koteloiden sisällä. Kiinnitin, Koko ja Rivat lisäävät lujuutta. |
-| {{ui:shape.snapFit}} | Joustava napsautuskynsi vastakappaleineen, jotta kannet sulkeutuvat ilman ruuveja. Osa, Alipäästö ja Pitokulma määräävät pysyvän tai avattavan lukituksen. |
-| {{ui:shape.latch}} | Ulkoinen kaksitappinen napsautussalpa rasioille ja kansille erillisillä tapeilla ja päälle painettavalla salvalla. Leveys, Ote ja Tappiväli sovittavat saumaan. |
-| {{ui:shape.rib}} | Suora jäykisteripa tai kolmiomainen kulmatuki ohuiden seinämien ja pohjien vahvistamiseen. Kytke Jalka päälle leveämpää alustaa varten vääntymistä vastaan. |
+| {{ui:shape.screwBoss}} | Pyöreä ruuvitorni viistetyllä reiällä kierreholkeille tai itsekierteittäville ruuveille koteloiden sisään. Valitse {{ui:prop.screwBossFastener}} ja tue korkeita torneja valinnalla {{ui:prop.screwBossGussets}}. |
+| {{ui:shape.snapFit}} | Joustava napsautuskoukku vastakappaleineen, jotta kannet sulkeutuvat ilman ruuveja. Valitse {{ui:prop.snapFitPart}} asettaaksesi molemmat tai toisen puoliskon ja säädä pysyvä tai avattava lukitus asetuksella {{ui:prop.snapFitRetainAngle}}. |
+| {{ui:shape.latch}} | Ulkopuolinen laatikkosalpa kahdesta seinätapista ja päälle napsautettavasta salvasta. Valitse {{ui:prop.snapFitPart}} molemmille yhdessä tai erikseen ja sovita kannen sauma asetuksella {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | Suora jäykisteripa tai kolmiomainen kulmatuki, joka vahvistaa ohuita seiniä ja pohjia. Kytke {{ui:prop.ribFoot}} päälle saadaksesi leveämmän jalan vääntymistä vastaan. |
 
 **{{ui:library.section.mechanics}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.spring}} | Kierrejousi, litteä aaltojousi tai kellotyylinen spiraalijousi joustaville mekanismeille. Valitse Jousityyppi ja säädä Kierrokset sekä Lanka- tai Nauhapaksuus. |
-| {{ui:shape.gear}} | Suora-, vino-, nuoli-, kartio-, sisä-, hammastanko-, mato-, kierukkapyörä- tai räikkähammaspyörä. Tyyppi, Hampaat ja Moduuli takaavat tarkan hammaskosketuksen. |
-| {{ui:shape.wormGearSet}} | Lisää yhteensopivan kierukkaruuvin ja kouristetun kierukkapyörän valmiiksi kosketukseen suuren välityssuhteen kulmavaihteisiin. Moduuli, Hampaat ja Aloitukset säätävät. |
-| {{ui:shape.hirth}} | Itsekeskittyvä hammaskytkin, jonka käännetty kopio lukittuu tasaisiin kulma-askeliin. Hampaat, Hampaan korkeus ja Symmetrinen tai Sahaprofiili ohjaavat räikkää. |
-| {{ui:shape.pulley}} | GT2-hammashihnapyörä (2 mm jako) tai kiilahihnapyörä laipoilla, navalla ja moottoriakseli- tai laakerireiällä. Hampaat, Hihnan leveys ja Reikä sovittavat sen. |
-| {{ui:shape.ropePulley}} | Uritettu köysipyörä puoliympyrän muotoisella uralla ja sivulaipoilla naruille, köysille ja vaijereille. Köyden halkaisija, Uran halkaisija ja laakeripesä säätävät. |
-| {{ui:shape.bearing}} | Yhtenä kappaleena tulostuva liukulaakeri kahdesta samankeskisestä renkaasta 45° V-harjalla, joka pyörii ilman tukia. Valitse Laakeriesiasetus (kuten 608) ja Välys. |
-| {{ui:shape.stepperMotor}} | Mittatarkka NEMA 17 -askelmoottorimalli kiinnikkeiden ja koteloiden suunnitteluun. Vaihda reiäksi Välyksellä ja Ulottumalla keskitys-, ruuvi- ja johtoaukkoihin. |
+| {{ui:shape.spring}} | Kierre-, aalto- tai kellomainen spiraalijousi joustaville tulosteosille, valittavissa kohdasta {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Luo suora-, vino-, nuoli-, kartio-, sisä-, hammastanko-, mato-, kierukkapyörä- ja räikkähammaspyöriä kohdasta {{ui:inspector.gearType}}. Toisiinsa kytkeytyvillä rattailla on oltava sama {{ui:prop.gearModule}}. |
+| {{ui:shape.wormGearSet}} | Asettaa valmiiksi kohdistetun matoruuvin ja kaarevan kierukkapyörän kosketukseen kompakteja suuren välityssuhteen kulmavaihteita varten. |
+| {{ui:shape.hirth}} | Hammastettu kytkinlevy, joka lukittuu kiinteisiin kulmiin käännetyn kopionsa kanssa. Vaihda {{ui:prop.hirthProfile}} valintaan {{ui:hirth.profileSaw}} yksisuuntaista räikkää varten. |
+| {{ui:shape.pulley}} | GT2-hammashihnapyörä tai kiilahihnapyörä laipoilla, navalla sekä moottoriakseli- tai laakerireiällä. Valitse hihnatyyppi kohdasta {{ui:prop.pulleyGroove}} ja lisää laakeripesä kohdasta {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | Pyöreäurainen ja sivulaipallinen köysipyörä naruille, köysille ja vaijereille, valinnaisella asetuksella {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | Yhtenä kappaleena tulostuva liukulaakeri kahdesta sisäkkäisestä renkaasta, joka pyörii ilman tukia. Valitse {{ui:prop.bearingPreset}} kuten 608 ja säädä {{ui:prop.bearingClearance}} tulostimellesi sopivaksi. |
+| {{ui:shape.stepperMotor}} | Mittatarkka NEMA 17 -askelmoottorimalli kiinnikkeiden ja koteloiden suunnitteluun. Vaihda se tilaan {{ui:inspector.hole}} asetuksilla {{ui:stepperMotor.clearance}} ja {{ui:stepperMotor.pilotReach}} leikataksesi moottorin aukot automaattisesti. |
 
 **{{ui:library.section.systems}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.gridfinity}} | Modulaariset Gridfinity-laatikot ja pohjalevyt 42 mm ruudukossa jakajilla, tarroilla, kauhoreunoilla ja pinontahuulilla. Ruudut, Korkeus ja Osatyyppi säätävät. |
-| {{ui:shape.toolInsert}} | Vaahtomainen järjestelyalusta työkaluille tai valokuville piirretyillä aukoilla, valinnaisesti Gridfinity-pohjalla. Alustakoko, Syvyys ja aukot asetetaan valintaikkunassa. |
-| {{ui:shape.sbcBoard}} | Mittatarkat mallit Raspberry Pi-, ESP32-, Arduino- ja muille korteille koteloiden suunnitteluun. Reikänä Ulottumalla liitännät leikkautuvat siististi seinän läpi. |
-| {{ui:shape.fan}} | Mittatarkat mallit 16 keskipako- ja aksiaalipuhaltimelle (kuten 5015 tai 4010) ilmakanaville ja telineille. Reikänä Ulottumalla ne leikkaavat ilma- ja ruuviaukot. |
-| {{ui:shape.vesaPlate}} | Litteä asennuslevy 75 × 75 mm tai 100 × 100 mm VESA-nelireikäkuviolla näytöille ja minitietokoneille. Kuvio, Paksuus ja Reiän halkaisija mukauttavat sitä. |
-| {{ui:shape.energyChain}} | Yhtenä kappaleena spiraaliksi tulostuva energiaketju liikkuville kaapeleille valinnaisin päätykiinnikkein. Koko (10×15 tai 15×20), Pituus ja Tappivälys säätävät. |
-| {{ui:shape.marbleTrack}} | Suorat, kaarevat tai spiraalimaiset rataosat kuularadoille ja pikkuautoille filamenttitappien kohdistusrei'illä. Tyyppi, Kaltevuus, Pohja ja Kuulan koko säätävät. |
+| {{ui:shape.gridfinity}} | Modulaariset Gridfinity-laatikot, lokerot ja pohjalevyt 42 mm ruudukossa väliseinillä, nimilapuilla, kaarevilla pohjilla ja pinontareunoilla, valittavissa kohdasta {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | Mittatilaustyökalupeti valokuvasta tai SVG-tiedostosta piirretyillä taskuilla, valmiina laatikkoon tai pohjalle {{ui:toolInsert.base.gridfinity}}. |
+| {{ui:shape.sbcBoard}} | Mittatarkat mallit Raspberry Pi-, ESP32-, Arduino- ja muille vastaaville piirilevyille koteloiden rakentamiseen. Tilassa {{ui:inspector.hole}} asetuksella {{ui:sbcBoard.reach}} liittimet leikkaavat suoraan kotelon seinän läpi. |
+| {{ui:shape.fan}} | Mittatarkat mallit keskipako- ja aksiaalipuhaltimille (kuten 5015 tai 4010) ilmakanavia ja kiinnikkeitä varten. Aseta tilaan {{ui:inspector.hole}} asetuksilla {{ui:fan.inletReach}} ja {{ui:fan.outletReach}} ilma- ja ruuviaukkojen leikkaamiseksi. |
+| {{ui:shape.vesaPlate}} | Litteä kiinnityslevy 75 × 75 mm tai 100 × 100 mm VESA-nelireikäkuviolla näytöille ja minitietokoneille, valittavissa kohdasta {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | Yhtenä kappaleena spiraalille tulostuva energiaketju liikkuvien kaapelien ohjaukseen valinnaisilla päätykiinnikkeillä. Valitse {{ui:energyChain.size}} ja säädä {{ui:energyChain.pinPlay}}, jotta lenkit liikkuvat vapaasti. |
+| {{ui:shape.marbleTrack}} | Suorat, kaarevat tai spiraalimaiset rataosat kuularadoille ja pikkuautoille, filamentille mitoitetuilla kohdistustappirei'illä. |
 
 **{{ui:library.section.wallSystem}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.skadis}} | Reikälevykoukku 5 × 15 mm rakoihin 40 mm ruudukossa, sileänä tai J-koukulla, tuplavarrella, haarukalla, hyllyllä tai tapeilla. Koukutyyppi ja Lukko säätävät. |
-| {{ui:shape.skadisBin}} | Avoin reikälevylokero takakoukuilla, valinnaisella etikettitaskulla, oteurilla ja jakajilla. Leveys, Syvyys, Jakajat ja Napsautuslukko mukauttavat sitä. |
-| {{ui:shape.skadisCup}} | Pyöreä tai soikea reikälevykuppi takakoukuilla kynille, työkaluille tai spraypulloille (pohja 0 tekee renkaan). Halkaisija, Syvyys ja Pohjapaksuus muovaavat sen. |
-| {{ui:shape.skadisBoard}} | Tulostettava reikälevy 5 × 15 mm raoilla 40 mm jaolla, seinävälikkeillä, kevennyskuvioilla ja palapeli-jaolla. Koko, Kuvio ja Jako sovittavat tulostusalustalle. |
-| {{ui:shape.skadisRail}} | Kiinnitystaustalevy pystysuorilla avaimenreikärakoilla 25 mm jaolla pyöreille tai kahdeksankulmaisille seinätapeille. Rakotyyppi ja Levypaksuus säätävät sitä. |
-| {{ui:shape.skadisRailPeg}} | Yksittäinen 20 mm pyöreä seinätappi upotetulla 4 mm ruuvinreiällä, joka sopii Rako-taustalevyyn. Ruuvaa seinään tai levyyn tarvikkeiden ripustamiseksi. |
-| {{ui:shape.skadisOpenGrid}} | Modulaarinen openGrid-seinälaatta 28 mm soluruudukossa reunaliitostaskuilla. Valitse Täysi (6,8 mm, kaksipuolinen) tai Lite (4 mm, ruuvattava) ja solumäärä. |
-| {{ui:shape.skadisOpenGridSnap}} | Etuosaltaan tasainen pidike, joka napsahtaa 28 mm openGrid-soluun oman telineen ryhmittelyä varten. Valitse Täysi tai Lite paksuus levyn mukaan. |
-| {{ui:shape.skadisOpenGridConnector}} | Kaksipäinen pidike, joka napsahtaa kahden vierekkäisen openGrid-levyn reunataskuihin ja lukitsee ne reunakkain. Sopii sekä Täysi- että Lite-levyille. |
-| {{ui:shape.skadisTClip}} | Neljänneskierroslukko, joka lukittuu T-Clip Seat -istukan läpi 5 × 15 mm rakoon ilman tukia. Valitse Vakio (kääntötanko) tai Tasainen ja Levypaksuus. |
-| {{ui:shape.skadisTClipSeat}} | Upotettu istukka, joka pitää Nordic T-Clipin omassa osassasi. Kytke Leikkaa reikä ja Seinäpaksuus päälle, niin ryhmittely leikkaa asennusreiän automaattisesti. |
-| {{ui:shape.skadisJoiner}} | Tasainen taustalevy tapeilla, joka yhdistää kaksi reikälevyä takaa ja pitää 40 mm rakojaon kohdallaan. Levypaksuus ja Välys säätävät tiukkuuden. |
-| {{ui:shape.skadisEdgeJoiner}} | Matala C-pidike, joka liukuu kahden reikälevyn ulkoreunan yli tukkimatta yhtäkään rakoa. Levypaksuus ja Välys takaavat tukevan otteen. |
-| {{ui:shape.skadisSnapPeg}} | Yksittäinen reikälevytappi kiinteällä yläjousella, joka napsahtaa 5 × 15 mm rakoon ja pysyy paikoillaan nostettaessa. Varren pituus ja Kärkikorkeus säätävät. |
-| {{ui:shape.frenchCleat}} | Pari toisiinsa lukittuvia 45°-viistettyjä seinälistoja, joilla raskaat esineet riippuvat tukevasti ja nousevat suoraan pois. Valitse Osa, Kulma, Pituus ja Ruuvit. |
-| {{ui:shape.shelfConnector}} | U-profiililiitin puu- tai tulostuslevyjen yhdistämiseen hyllyksi kulma-, T-, risti-, suora- tai 3D-kulmamuodossa. Tyyppi, Levypaksuus ja Välys säätävät istuvuuden. |
+| {{ui:shape.skadis}} | Reikälevyn koukkulevy 5 × 15 mm raoille 40 mm ruudukossa, sileänä tai J-koukulla, kaksoisvarrella, haarukalla, hyllyllä tai tapeilla valinnalla {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} estää sitä irtoamasta ylöspäin. |
+| {{ui:shape.skadisBin}} | Päältä avoin reikälevykori takakoukuilla, valinnaisella nimikyltin pidikkeellä, sormiurilla ja väliseinillä. Kytke {{ui:prop.skadisSnapLock}} päälle, jotta se pysyy paikallaan tavaroita otettaessa. |
+| {{ui:shape.skadisCup}} | Pyöreä tai soikea reikälevymuki takakoukuilla kynille, työkaluille tai spraypurkeille. Aseta {{ui:prop.skadisFloor}} arvoon 0 muuttaaksesi sen avoimeksi rengaspidikkeeksi. |
+| {{ui:shape.skadisBoard}} | Tulostettava reikälevy 5 × 15 mm raoilla 40 mm ruudukossa, seinävälikappaleilla ja kevennyskuvioilla. Käytä asetusta {{ui:prop.skadisSplit}}, kun levy on suurempi kuin tulostusalustasi. |
+| {{ui:shape.skadisRail}} | Taustalevy pystysuuntaisilla avaimenreikärakoilla 25 mm ruudukossa, joka liukuu pyöreiden tai kahdeksankulmaisten seinänuppien päälle, valitaan kohdasta {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | Yksittäinen 20 mm pyöreä seinänuppi upotetulla ruuvinreiällä, joka sopii osaan {{ui:shape.skadisRail}}. Ruuvaa se seinään tai levyyn ripustaaksesi tarvikkeita. |
+| {{ui:shape.skadisOpenGrid}} | Modulaarinen openGrid-seinälaatta 28 mm soluruudukossa reunaliitintaskuilla. Valitse {{ui:skadis.openGridFull}} tai {{ui:skadis.openGridLite}} kohdasta {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | Etupinnalta tasainen kiinnike, joka napsahtaa 28 mm openGrid-soluun oman pidikkeen ryhmittelyä varten. Sovita se levyyn kohdasta {{ui:prop.skadisOpenGridType}} valinnoilla {{ui:skadis.openGridSnapFull}} tai {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | Kaksipäinen liitin, joka napsahtaa kahden vierekkäisen openGrid-levyn reunataskuihin lukiten ne reuna reunaa vasten. |
+| {{ui:shape.skadisTClip}} | Neljänneskierroksen reikälevylukko, joka lukittuu osan {{ui:shape.skadisTClipSeat}} läpi 5 × 15 mm rakoon ilman tukia. Valitse {{ui:skadis.tClipStandard}} tai {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | Upotettu pesä, joka pitää osan {{ui:shape.skadisTClip}} omassa kappaleessasi. Kytke {{ui:prop.tClipSeatHole}} päälle ja aseta {{ui:prop.tClipSeatWall}}, niin ryhmittely leikkaa pyöreän kiinnitysreiän automaattisesti. |
+| {{ui:shape.skadisJoiner}} | Litteä taustalevy tapeilla, joka ylittää kahden reikälevyn välisen sauman pitäen 40 mm raot linjassa. |
+| {{ui:shape.skadisEdgeJoiner}} | Ohut C-klipsi, joka liukuu kahden reikälevyn yhtymäkohdan ulkoreunan päälle tukkimatta rakoja. |
+| {{ui:shape.skadisSnapPeg}} | Yksittäinen reikälevytappi sisäänrakennetulla yläjousella, joka napsahtaa 5 × 15 mm rakoon ja pysyy paikallaan tavaroita nostettaessa. |
+| {{ui:shape.frenchCleat}} | Pari toisiinsa lukittuvia viistoja seinälistoja, jotta painavat tavarat riippuvat tukevasti ja nostetaan suoraan ylös. Valitse molemmat listat tai toinen puolisko kohdasta {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | U-profiililiitin, joka liittää puu- tai tulostuslevyt hyllyköksi kulma-, T-, risti-, suora- tai 3D-kulmamuodossa valinnalla {{ui:prop.shelfConnectorType}}. |
 
 **{{ui:library.section.lettering}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.text}} | 3D-teksti sisäänrakennetuilla tai omilla fonteilla suorana, ympyränkaarella tai vapaalla käyrällä. Teksti, Fontti, Korkeus ja Kaari tai Käyrä ohjaavat ilmettä. |
-| {{ui:shape.braille}} | Koholla olevat tuntopisteet kansainvälisen pistekirjoitusstandardin (Marburg Medium) mukaan kylteille. Kirjoita teksti ja valitse Taso 1 tai Taso 2. |
-| {{ui:shape.nameTag}} | Valmis avaimenperä- tai matkalaukkulappu kohoreunalla, ripustusreiällä ja omalla tekstillä tulostettavina värikerroksina. Teksti, Reuna, Reikäpaikka ja Fontti säätävät. |
-| {{ui:shape.iconTag}} | Tulostettava merkki tai lappu, jossa yhdistyvät kirjaston kuvake sekä valinnainen teksti, reunus ja ripustusreikä. Valitse Kuvake, Muoto ja Kehys dialogissa. |
-| {{ui:shape.qrCode}} | Kohotettu tai upotettu 3D QR-koodi linkeille, Wi-Fi-kirjautumiselle tai käyntikorteille kaksiväritulostukseen. Syötä sisältö ja aseta Moduulikoko ja Virheenkorjaus. |
+| {{ui:shape.text}} | 3D-teksti sisäänrakennetuilla tai omilla fonteilla. Kytke {{ui:prop.textCurved}} päälle ympyräkaarelle tai {{ui:prop.textPath}} tekstin asettamiseksi vapaalle kaarelle. |
+| {{ui:shape.braille}} | Koholla olevat tuntopisteet standardin ISO 17049 koossa kylteille ja tarroille. Kirjoita tekstisi ja valitse muunnos kohdasta {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Valmis avaimenperä tai matkalaukkulappu kohotekstillä, reunuksella ja lenkillä tulostettavissa värikerroksissa. Kytke {{ui:nameTag.flush}} päälle tulostaaksesi kaikki värit tasaisesti etupuoli alaspäin. |
+| {{ui:shape.iconTag}} | Tulostettava merkki tai kyltti omasta SVG-, PNG- tai JPG-kuvakkeestasi värikerroksina, valinnaisella kappalemäärällä tulostusalustan täyttämiseksi. |
+| {{ui:shape.qrCode}} | 3D QR-koodi linkeille, Wi-Fi-kirjautumiselle tai käyntikorteille, valmiina kaksiväritulostukseen. Valitse pelkkä koodi, kohotettu tai kaiverrettu kohdasta {{ui:qrCode.style}}. |
 
 **{{ui:library.section.decorative}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.star}} | Monisakarainen tähtiprisma koristeille, leimasimille ja kuvioleikkauksille. Sakarat ja Sisäsäde määräävät, tuleeko siitä teräväsäteinen vai tukeva merkki. |
-| {{ui:shape.heart}} | Symmetrinen 3D-sydänmuoto lahjoille, riipuksille ja piparkakkumuoteille. Leveys, Pituus ja Korkeus muovaavat sen, tai yhdistä Ontto- ja Muotti-toimintoihin. |
-| {{ui:shape.crescent}} | Kaareva kuunsirppi koruille, riipuksille ja koristeupotuksille. Säädä Sisäsiirtoa ja Kokoa tehdäksesi sirpistä ohuen tai täyteläisen. |
-| {{ui:shape.knurl}} | Pyöreä otesylinteri suorilla, ristikkäisillä tai pehmeillä pyöreillä urilla nupeille ja kahvoille. Kuvio, Uramäärä, Syvyys ja Päätyviiste muovaavat pidon. |
-| {{ui:shape.patties}} | Kuviolevy toistuvilla rei'illä tai kohokuvioilla (hunajakenno, ruudukko, raidat, sydämet) sapluunoille ja säleiköille. Kuvio, Välistys ja Reuna säätävät. |
-| {{ui:shape.pictureFrame}} | Tulostettava kehys kyntteellä, taustalevyllä, jalustalla tai seinäripustimella valokuville ja litofaaneille. Kuvan leveys, Korkeus, Reunus ja Taustatyyppi säätävät. |
+| {{ui:shape.star}} | Monisakarainen tähti koristeille, leimasimille ja aukoille. Muuta asetuksia {{ui:prop.starPoints}} ja {{ui:prop.starInnerSize}} siirtyäksesi terävistä säteistä tukevaan merkkiin. |
+| {{ui:shape.heart}} | 3D-sydän lahjoille, riipuksille ja upotuksille. {{ui:prop.heartTipFillet}} pehmentää terävän alakärjen ja {{ui:editor.tool.cookieCutter}} muuttaa sen piparimuotiksi. |
+| {{ui:shape.crescent}} | Kuunsirppi koruille, riipuksille ja upotuksille. {{ui:prop.crescentThickness}} tekee kaaresta ohuen tai täyteläisen ja {{ui:prop.crescentTipFillet}} pehmentää molemmat kärjet. |
+| {{ui:shape.knurl}} | Pyöreä otesylinteri suorilla, ristikkäisillä tai pehmeillä pyöreillä urilla nupeille ja työkalukahvoille, valittavissa kohdasta {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | Levy täynnä toistuvia reikiä tai kohokuvioita (hunajakenno, ruudukko, raidat, sydämet) sabluunoille, ritilöille ja leimasimille. Valitse {{ui:prop.pattiesPattern}} ja {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | Tulostettava kehys takahuulloksella, taustalevyllä, jalustalla tai seinäripustuksella valokuville ja litofaaneille. |
 
 **{{ui:library.section.helpers}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:shape.ruler}} | Elävä mittaviivain, joka näyttää ja muokkaa sitä koskettavien muotojen mitat suoraan näkymässä eikä koskaan vientitiedostossa. Nosta pystyyn korkeuksien mittaukseen. |
+| {{ui:shape.ruler}} | Toimiva mittaviivain, joka näyttää ja muuttaa koskettavien muotojen koon suoraan näkymässä eikä koskaan tallennu vientiin. Nosta se pystyyn korkeuksien mittaamiseksi. |
 
 **{{ui:library.section.architecture}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | Englantilaiset mökkiovet, vinoruutuikkunat, jaetut tallinovet, kaari-ikkunalyhdyt ja kivipiiput (8 osaa) pienoistaloille. Valitse Malli ja Mittakaava (O–N). |
-| {{ui:archPart.cat.klinker_stadthaus}} | Tiilitalon ikkunat, ajoportit, myymäläjulkisivut, tiilikaaret ja muurinharjat (13 osaa) pienoisrautateille. Valitse Malli, Mittakaava ja Seinäaukko. |
-| {{ui:archPart.cat.viktorianisch}} | Viktoriaaniset pari-ikkunat, nostoikkunat, englantilaiset liikejulkisivut, kaarikäytävät ja erkkerit (5 osaa) vanhoihin taloihin. Valitse Malli ja Mittakaava. |
-| {{ui:archPart.cat.industrie}} | Teolliset valurautaikkunat, tehdasportit, liukuovet, sahakattoikkunat ja ontot savupiiput (8 osaa). Valitse Malli, Mittakaava ja Aukko. |
-| {{ui:archPart.cat.western}} | Villien länsi-saluunojen heiluriovet, kulissijulkisivut, kuistiovet katoksineen ja päätyikkunat (4 osaa) lännen dioraamoihin. Valitse Malli ja Mittakaava. |
-| {{ui:archPart.cat.gotik}} | Goottilaiset suippokaari- ja ruusustoikkunat, kaksoislansetit, ruusuikkunat, portaalit, ampuma-aukot ja vedensyöksijät (6 osaa). Valitse Malli ja Mittakaava. |
-| {{ui:archPart.cat.schilder}} | Historialliset riippukyltit, vaakunakilvet, lännen hirsipuukyltit ja liikekyltit omalla tekstillä (4 osaa). Aseta Teksti ja Molemmat puolet. |
-| {{ui:archPart.cat.klassisch}} | Klassiset eurooppalaiset kaari-ikkunat, luukku- ja kukkalaatikkoikkunat, pyöreät ikkunat, peiliovet, ladonovet ja erkkerit (9 osaa). Valitse Malli ja Mittakaava. |
-| {{ui:archPart.cat.dach}} | Harja-, kolmio-, tynnyri- ja pulpettilyhdyt sekä savuvalmis kattopiippu (5 osaa), jotka asettuvat suoraan kalteville katoille. Valitse Malli ja Kattokulma. |
-| {{ui:shape.houseRoof}} | Täydellinen pienoistalon katto harja-, auma-, puoliauma-, mansardi- tai pulpettimuodossa, tulostuu tasaisesti ilman tukia. Kattotyyppi, Kaltevuus ja Räystäs säätävät. |
-| {{ui:shape.corrugatedSheet}} | Aaltopelti katoille ja julkisivuihin aalto-, trapetsi-, ripa-, R-, Ag- tai konesaumaprofiilina. Profiilityyppi, Jako ja Levypaksuus määräävät kuvion. |
-| {{ui:shape.windowFrame}} | Litteä ristikkoikkunakehys tasavälisin ruuduin millimetrimitoilla pienoismalleihin. Sarakkeet, Rivit, Kehys- ja Puitteen leveys jakavat aukot. |
-| {{ui:shape.cagedLadder}} | Pystysuora kiinteä tikas valinnaisilla turvahäkkikaarilla pienoissiiloihin, säiliöihin ja teollisuusseinille. Korkeus, Puolaväli ja Turvahäkki säätävät sitä. |
-| {{ui:shape.entryStairs}} | Lyhyet pienoismallin sisäänkäyntiportaat ylätasanteella massiivibetoni- tai avopuurakenteena kaiteineen. Nousu, Askelmat, Tyyli ja Kaide säätävät muotoa. |
-| {{ui:shape.gratingPlatform}} | Teollinen kulkutaso kiinteällä kohokuviolla tai avoimella tankoritilällä ja reunakaiteilla tikasaukolla. Ritilätila, Kaiteet ja Aukko ohjaavat sitä. |
+| {{ui:archPart.cat.cottage}} | Englantilaiset mökkiovet, salmiakkilyijylasi-ikkunat, jaetut tallinovet, kaarevat kattoikkunat ja kivipiiput pienoisrautateiden mittakaavoihin sopivina. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Tiilikaupunkitalojen ikkunat, ajoportit, myymäläjulkisivut, tiiliholvit ja muurinhatut pienoismalleihin. {{ui:archPart.addCutout}} lisää automaattisesti sopivan seinäaukon. |
+| {{ui:archPart.cat.viktorianisch}} | Viktoriaaniset pariholvi-ikkunat, nostoikkunat, englantilaiset myymäläjulkisivut, arkadit ja erkkerit historiallisiin pienoismallirakennuksiin. |
+| {{ui:archPart.cat.industrie}} | Valurautaiset tehdasikkunat, tehdasportit, liukuovet, sahakattoikkunat ja ontot savupiiput teollisuusmalleihin. {{ui:archPart.addCutout}} lisää sopivan seinäaukon. |
+| {{ui:archPart.cat.western}} | Vanhan lännen saluunan heiluriovet, kulissijulkisivut, kuistiovet katoksineen ja päätyikkunat lännen dioraamoihin. |
+| {{ui:archPart.cat.gotik}} | Goottilaiset suippokaari-ikkunat ruodokkeineen, parilansetit, ruusuikkunat, päätyportaalit, ampuma-aukot ja vedensyöksijät linnoihin ja kirkkoihin. |
+| {{ui:archPart.cat.schilder}} | Historialliset majatalon riippukyltit, vaakunakilvet, hirsipuukyltit ja kauppaliikkeen kyltit omalla tekstilläsi. Kytke {{ui:archPart.textBothSides}} päälle riippukylttejä varten. |
+| {{ui:archPart.cat.klassisch}} | Klassiset eurooppalaiset kaari-ikkunat, ikkunaluukulliset ja kukkalaatikolliset ikkunat, pyöreät häränsilmät, peiliovet, navetanovet ja erkkerit. {{ui:archPart.addCutout}} lisää sopivan seinäaukon. |
+| {{ui:archPart.cat.dach}} | Harja-, kolmio-, tynnyri- ja pulpettikattoiset kattoikkunat sekä ontto savupiippu, jotka istuvat suoraan vinoille katoille. Sovita kattokulma asetuksella {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | Täydellinen pienoismallitalon katto harja-, auma-, puoliauma-, mansardi- tai pulpettimuodossa valinnalla {{ui:houseRoof.type}}, suunniteltu tulostumaan tasaisesti ilman tukia. |
+| {{ui:shape.corrugatedSheet}} | Aaltopeltikate ja -verhous aalto-, trapetsi-, rivoitus-, R-, Ag- tai konesaumaprofiililla valinnalla {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | Litteä ristikkoikkunan kehys tasavälisin ruuduin millimetrimitoilla pienoismallirakennuksiin. |
+| {{ui:shape.cagedLadder}} | Pystysuora kiinteä tikas pienoismallisiiloille, säiliöille ja teollisuusseinille, valinnaisella osalla {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | Lyhyt pienoismallirakennuksen sisäänkäyntiporras ylätasanteella ja valinnaisilla kaiteilla, massiivibetonina tai avopuuna valinnalla {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | Teollinen kulkutaso reunakohtaisilla kaiteilla ja valinnaisilla tikasaukoilla, kohokuviona tai avoimena ritilänä valinnalla {{ui:gratingPlatform.grating}}. |
 
 **{{ui:library.section.bricks}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:brick.entry.plate}} | Litteä 1-levyn korkuinen rakennuslevy (3,2 mm) nupeilla päällä ja putkilla alla lattioille ja kerroksille. Nuppipituus, Leveys ja Välys sovittavat sen. |
-| {{ui:brick.entry.tile}} | Sileä 1-levyn korkuinen rakennuslaatta ilman ylänuppeja viimeistellyille lattioille, kansille ja listoille. Nuppipituus, Leveys ja Välys asettavat sen. |
-| {{ui:brick.entry.jumper}} | 1-levyn korkuinen siirtolevy keskitetyllä puolinuppijaolla, jotta ylemmät palikat siirtyvät puoli nuppia. Nuppipituus, Leveys ja Välys säätävät sitä. |
-| {{ui:brick.entry.corner}} | L-muotoinen kulmalevy (1 levyn korkuinen), joka kääntää seinät ja reunat siististi 90° kulmiin. Aseta Pituus, Leveys ja Levykorkeus. |
-| {{ui:brick.entry.baseplate}} | Suuri tasainen 16 × 16 nupin pohjalevy umpinaisella pohjalla, joka lepää vakaasti suoraan pöydällä. Nuppipituus, Leveys ja Välys määräävät koon. |
-| {{ui:shape.brick}} | Vakio 3-levyn korkuinen rakennuspalikka (9,6 mm) 8 mm nuppiruudukossa alkaen 2 × 4 nupista. Pituus, Leveys, Levyt ja Välys mukauttavat sitä. |
-| {{ui:brick.entry.slope}} | Vakio 45° kattopalikka (3 levyä korkea) yhdellä ylänuppirivillä viistokatoille ja viisteille. Pituus, Leveys ja Levyt ohjaavat. |
-| {{ui:brick.entry.slopeFlat}} | Loiva matalakulmainen kattopalikka (2 × 4 nuppia) loiville katoille, rampeille ja konepelleille. Pituus, Leveys ja Levyt säätävät kaltevuutta. |
-| {{ui:brick.entry.slopeSteep}} | Korkea 6-levyinen jyrkkä kattopalikka teräville päädyille, torneille ja jyrkille seinille. Pituus, Leveys ja Levyt muuttavat kaltevuutta. |
-| {{ui:brick.entry.slopeInverted}} | Ylösalaisin oleva kattopalikka, jonka alapinta viistää sisäänpäin konsoleille, rungoille ja kaarille. Pituus, Leveys ja Levyt määräävät muodon. |
-| {{ui:brick.entry.ridge}} | Kaksipuolinen harjapalikka, joka peittää huipun kahden kattolappeen yhtymäkohdassa. Pituus, Leveys ja Levyt sovittavat sen kattoon. |
-| {{ui:brick.entry.round}} | Lieriömäinen 3-levyn korkuinen pyöreä palikka (2 × 2 nuppia) pylväille, torneille ja säiliöille. Halkaisija nuppeina, Levyt ja Välys määrittävät sen. |
-| {{ui:brick.entry.roundPlate}} | Ohut pyöreä 1-levyn korkuinen levy (1 × 1 nuppi) valoille, napeille ja pyöreille kerroksille. Halkaisija nuppeina ja Välys säätävät koon ja istuvuuden. |
-| {{ui:brick.entry.cone}} | Kapeneva pyöreä kartiopalikka ylänupilla torneille, raketeille, piipuille ja nokille. Halkaisija nuppeina ja Levykorkeus antavat muodon. |
-| {{ui:brick.entry.arch}} | Silta- ja kaaripalikka kaarevalla alikululla silloille, porteille ja kaarikäytäville. Jänneväli nuppeina, Leveys ja Levykorkeus mukauttavat sitä. |
-| {{ui:brick.entry.steps}} | Porraspalikka, joka nousee yhden nuppirivin kerrallaan taaksepäin pienoisportaille. Leveys, Askelsyvyys ja Levykorkeus määräävät portaat. |
-| {{ui:brick.entry.gutter}} | Nupiton kourupalikka yläpinnan pituussuuntaisella kaukalolla räystäskouruille, radoille tai johto-ohjaimille. Pituus, Leveys ja Levyt sovittavat sen. |
-| {{ui:brick.type.figure}} | Yksiosainen pienoisukko, joka seisoo kahdella nupilla ja jonka nenä osoittaa etupuolen. Säädä Levykorkeutta luodaksesi lapsen tai aikuisen. |
-| {{ui:brick.type.movingFigure}} | Neliosainen hahmo litteänä, niin että pää kääntyy ja kädet heiluvat napsauttamisen jälkeen. Välys tekee napsautusnivelistä tiukempia tai löysempiä. |
-| {{ui:brick.entry.pinHole}} | Palkkipalikka vaakasuorilla pyöreillä tappirei'illä sivussa akseleille ja liitostapeille. Pituus nuppeina, Leveys ja Välys säätävät toteutuksen. |
-| {{ui:brick.entry.large}} | Kaksinkertaisen mittakaavan rakennuspalikka (16 mm nuppiväli) taaperokoon palikoille ja tukeville rakennelmille. Pituus, Leveys, Levyt ja Välys säätävät. |
-| {{ui:brick.entry.mini}} | Puolikkaan mittakaavan minipalikka (4 mm nuppiväli) kompakteille mikromalleille ja tarkoille yksityiskohdille. Pituus, Leveys, Levyt ja Välys ohjaavat. |
+| {{ui:brick.entry.plate}} | Litteä 1-levyn korkuinen rakennuspalikkalevy (3,2 mm), jossa on nupit päällä ja tartuntaputket alla lattioille ja ohuille kerroksille. |
+| {{ui:brick.entry.tile}} | Sileä 1-levyn korkuinen rakennuspalikkalaatta ilman ylänuppeja viimeistellyille lattioille, kansille ja siisteille reunoille. |
+| {{ui:brick.entry.jumper}} | Litteä siirtolevy, jonka ylänupit sijaitsevat ruudukkopisteiden keskellä, jotta ylemmät palikat siirtyvät puolen nupin verran. |
+| {{ui:brick.entry.corner}} | L-muotoinen kulmalevy, joka ohjaa seinät ja reunukset siististi 90° kulmien ympäri. |
+| {{ui:brick.entry.baseplate}} | Suuri litteä 16 × 16 nupin pohjalevy umpinaisella alapinnalla, joka lepää tukevasti pöydällä. |
+| {{ui:shape.brick}} | Tavallinen 3-levyn korkuinen rakennuspalikka (9,6 mm) 8 mm nuppiruudukossa. Säädä arvoa {{ui:brick.play}}, jotta tulostetut palikat tarttuvat juuri sopivasti tulostimellasi. |
+| {{ui:brick.entry.slope}} | Klassinen 45° kattokaltopalikka yhdellä ylänuppirivillä harjakattoihin ja viistoreunoihin. |
+| {{ui:brick.entry.slopeFlat}} | Loivasti viisto palikka matalille katoille, rampeille ja konepelleille. |
+| {{ui:brick.entry.slopeSteep}} | Korkea 6-levyn jyrkkä kattopalikka teräville päädyille, torneille ja jyrkille seinille. |
+| {{ui:brick.entry.slopeInverted}} | Ylösalainen viistopalikka, jonka kalteva pinta viettää sisäänpäin alaosassa ulokkeille, kaarille ja laivanrungoille. |
+| {{ui:brick.entry.ridge}} | Kaksipuolisesti viistetty harjapalikka, joka peittää huipun kahden lappeen kohdatessa. |
+| {{ui:brick.entry.round}} | Sylinterimäinen 3-levyn korkuinen pyöreä palikka pylväille, torneille ja säiliöille. |
+| {{ui:brick.entry.roundPlate}} | Ohut pyöreä 1-levyn korkuinen levy lampuille, napeille ja pyöreille kerroksille. |
+| {{ui:brick.entry.cone}} | Kapeneva pyöreä kartiopalikka ylänupilla torneihin, raketteihin, savupiippuihin ja nokkiin. |
+| {{ui:brick.entry.arch}} | Kaaripalikka, jonka alla on kaareva aukko silloille, porteille ja holvikäytäville. |
+| {{ui:brick.entry.steps}} | Porrastettu rakennuspalikka, joka nousee nuppirivi kerrallaan taaksepäin pienoismallien portaisiin. |
+| {{ui:brick.entry.gutter}} | Nupiton kourupalikka, jonka yläreunassa kulkee kouru räystäskouruille, radoille tai kaapeliohjaimille. |
+| {{ui:brick.type.figure}} | Yksiosainen miniatyyrihahmo, joka seisoo kahdella nupilla ja jonka nenä osoittaa etupuolen. Muuta arvoa {{ui:brick.plates}} tehdäksesi lapsen tai aikuisen. |
+| {{ui:brick.type.movingFigure}} | Neliosainen tasaisesti tulostuva rakennuspalikkahahmo, jonka pää kääntyy ja kädet heiluvat napsauttamalla kokoamisen jälkeen. Säädä arvoa {{ui:brick.play}} tiukempia tai löysempiä niveliä varten. |
+| {{ui:brick.entry.pinHole}} | Palkkipalikka vaakasuuntaisilla pyöreillä tappirei'illä sivussa akseleita ja liitostappeja varten. |
+| {{ui:brick.entry.large}} | Kaksinkertaisen mittakaavan rakennuspalikka (16 mm nuppiväli) isoille, helposti tartuttaville palikoille ja tukeville rakennelmille. |
+| {{ui:brick.entry.mini}} | Puolikkaan mittakaavan minirakennuspalikka (4 mm nuppiväli) kompakteille mikromalleille ja hienoille yksityiskohdille. |
 
 **{{ui:library.section.bricksBuild}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:brick.entry.window}} | Korkea 4 nupin levyinen ikkunakehys (9 levyä korkea), joka napsahtaa suoraan palikkaseiniin. Pituus, Levykorkeus ja Välys mukauttavat sitä. |
-| {{ui:brick.entry.windowWide}} | Leveä 6 nupin ikkunakehys (6 levyä korkea) panoraamajulkisivuille ja näyteikkunoille. Pituus, Levykorkeus ja Välys määräävät koon. |
-| {{ui:brick.entry.door}} | Täyskorkea 4 nupin ovikehys (18 levyä korkea) mitoitettuna hahmojen kulkea läpi. Pituus, Levykorkeus ja Välys sovittavat aukon. |
-| {{ui:brick.entry.fence}} | 4 nuppia leveä säleaita (3 levyä korkea) kaiteille, pihoille ja parvekkeille. Pituus, Levykorkeus ja Välys määräävät leveyden. |
+| {{ui:brick.entry.window}} | Korkea 4 nupin levyinen ikkunakehys (9 levyä korkea), joka napsahtaa suoraan palikkaseiniin. |
+| {{ui:brick.entry.windowWide}} | Leveä 6 nupin ikkunakehys (6 levyä korkea) leveisiin julkisivuihin ja näyteikkunoihin. |
+| {{ui:brick.entry.door}} | Täyskorkea 4 nupin ovikehys (18 levyä korkea), jonka läpi rakennuspalikkahahmot mahtuvat kulkemaan. |
+| {{ui:brick.entry.fence}} | 4 nupin levyinen rimoitettu aita (3 levyä korkea) kaiteille, pihoille ja parvekkeille. |
 
 **{{ui:library.section.bricksMotion}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:brick.entry.gear}} | Pieni 2 nupin hammaspyörä (16 hammasta) ristiakselireiällä, joka kytkeytyy nuppiruudukkoon. Reiän kierto tai puolihampaan siirto kohdistaa hampaat. |
-| {{ui:brick.entry.gearMedium}} | Keskikokoinen 3 nupin hammaspyörä (24 hammasta) ristiakselireiällä vaihteistoihin. Kaksi 3-nupin pyörää kytkeytyy tasan 3 nupin etäisyydellä. |
-| {{ui:brick.entry.gearLarge}} | Suuri 5 nupin hammaspyörä (40 hammasta) ristiakselireiällä suureen alennukseen. Reiän kierto ja Välys sovittavat sen akseliisi. |
-| {{ui:brick.entry.wheel}} | 3 nuppia leveä pyörä ristiakselireiällä ajoneuvoille ja hihnapyörille, tulostetaan litteänä. Halkaisija nuppeina, Leveys ja Välys määräävät sen. |
-| {{ui:brick.entry.axleHole}} | 2 × 2 levy pystysuoralla akselireiällä keskellä neljän nupin risteyksessä, jotta akselit kulkevat suoraan alas. Pituus, Leveys ja Välys säätävät. |
+| {{ui:brick.entry.gear}} | Pieni 2 nupin hammaspyörä (16 hammasta) ristiakselireiällä, joka kytkeytyy nuppiruudukossa. Käytä asetusta {{ui:prop.boreRotation}} hampaiden kohdistamiseen akselilla. |
+| {{ui:brick.entry.gearMedium}} | Keskikokoinen 3 nupin hammaspyörä (24 hammasta) ristiakselireiällä; kaksi kappaletta kytkeytyy siististi 3 nupin etäisyydellä. |
+| {{ui:brick.entry.gearLarge}} | Suuri 5 nupin hammaspyörä (40 hammasta) ristiakselireiällä hitaille ja vääntäville palikkakäytöille. |
+| {{ui:brick.entry.wheel}} | 3 nupin levyinen pyörä ristiakselireiällä ajoneuvoille ja hihnapyörille, muotoiltu tulostumaan tasaisesti. |
+| {{ui:brick.entry.axleHole}} | 2 × 2 -levy pystysuoralla akselireiällä neljän nupin keskellä, jotta akselit kulkevat suoraan läpi alaspäin. |
 
 **{{ui:library.section.bricksHinge}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | Kompakti 1 × 2 saranalevy, joka muodostaa nivelen käännetyn kopion kanssa 1.75 mm filamenttipalalla tappina. Pituus, Leveys ja Välys säätävät. |
-| {{ui:brick.entry.hingeWide}} | Leveämpi 2 × 4 saranalevy raskaammille kansille, rampeille ja taittuville seinille 1.75 mm filamenttitapilla. Pituus, Leveys ja Välys säätävät. |
+| {{ui:brick.entry.hinge}} | Kompakti 1 × 2 -saranalevy; tulosta kaksi, käännä toinen ympäri ja työnnä pätkä 1,75 mm filamenttia tapiksi läpi. |
+| {{ui:brick.entry.hingeWide}} | Leveämpi 2 × 4 -saranalevy painavammille luukuille, rampeille ja taittuville seinille, yhdistettynä 1,75 mm filamenttitapilla. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | Muoto | Mihin se on |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | Yksittäisten nuppireikien ruudukko ryhmiteltäväksi tasaiseen pohjaan, jotta oma muotosi napsahtaa palikoihin. Pituus, Leveys ja Välys säätävät. |
-| {{ui:brick.type.undersideHole}} | Leikkaa koko onton alapuolen puristusputkineen rakennuslevystä omaan muotoosi yhdellä askeleella. Pituus, Leveys, Levysyvyys ja Välys säätävät. |
-| {{ui:brick.type.looseStuds}} | Irtonuppien ruudukko ilman pohjalevyä ryhmiteltäväksi tasaiselle yläpinnalle, jotta palikat napsahtavat päälle. Pituus, Leveys ja Välys säätävät. |
+| {{ui:brick.type.studHoles}} | Nuppireikäaukkojen ruudukko ryhmiteltäväksi mihin tahansa tasaiseen alapintaan, jotta oma muotosi napsahtaa palikoihin. |
+| {{ui:brick.type.undersideHole}} | Leikkaa rakennuspalikkalevyn koko onton alapinnan tartuntaputkineen omaan muotoosi yhdellä kertaa. |
+| {{ui:brick.type.looseStuds}} | Irtonuppien ruudukko ilman pohjalevyä sijoitettavaksi ja ryhmiteltäväksi mille tahansa tasaiselle yläpinnalle, jotta palikat napsahtavat päälle. |
 
 ## Muodon asetukset
 

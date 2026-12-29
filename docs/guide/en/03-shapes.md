@@ -65,230 +65,230 @@ Every shape of the library in its sections, with its picture and name. The butto
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.box}} | A rectangular block for walls, plates and housings. Switch on Frame to turn it into an open 12-bar frame, or use Corner rounding for soft edges. |
-| {{ui:shape.roundedBox}} | A box whose vertical edges and top and bottom edges are already rounded. Set Corner rounding and Top/bottom rounding, or switch on Frame for a rounded skeleton. |
-| {{ui:shape.cylinder}} | A round column, disc or peg with a single diameter. Lower Angle below 360° for a pie slice, or set Sides for smoother curves. |
-| {{ui:shape.shapedCylinder}} | A cylinder whose top and bottom bulge out or curve inward into domes, dishes or lenses. Top, Bottom and Opening shape the faces and turn it into a ring. |
-| {{ui:shape.slot}} | A rounded bar or slot cutout with semicircular ends, also for belt guards. Set Small end to taper one end narrower while keeping the Centre distance. |
-| {{ui:shape.ellipse}} | An oval column or disc whose length and width are set independently. Use Sides to control how smoothly the oval curve is drawn. |
-| {{ui:shape.polygon}} | A regular prism with 3 to 24 sides for triangles, hex nut pockets and multi-sided columns. Set Sides, Corner rounding and Flat front to align flat sides. |
-| {{ui:shape.wedge}} | A right-angled triangular prism for ramps, gussets and angled mounts. Type a Slope angle and the height adjusts to match at the same width. |
-| {{ui:shape.cove}} | A concave strip for rounding inside corners where two walls meet. Cove radius flattens the curve and Land squares off the thin ends for clean printing. |
-| {{ui:shape.profileBar}} | A structural beam in I, T, U, C, Z, L, DIN-rail, slotted extrusion or slot-insert cross-section. Pick Profile type and set Web and Flange thickness. |
-| {{ui:shape.sphere}} | A full ball for knobs, ball joints and decorative domes. Set Diameter and Sides to control its size and smoothness. |
-| {{ui:shape.cone}} | A tapered cylinder or pointed cone for funnels, feet and nozzles. Set Top radius to 0 for a sharp tip or wider for a frustum. |
-| {{ui:shape.curvedCone}} | A cone whose side curves inward into a trumpet or outward into a dome. Set Top diameter and Bend to shape the flare. |
-| {{ui:shape.pyramid}} | A multi-sided pyramid with 3 to 24 sides whose base stays equal-sided as you change Sides. Set Top size above 0 for a flat-topped frustum. |
-| {{ui:shape.trapezohedron}} | A kite-faced polyhedron with 3 to 24 sides, defaulting to a ten-sided die. Top flat and Bottom flat trim either tip for gem or game-piece shapes. |
-| {{ui:shape.gemstone}} | A decorative stone in round, emerald, princess, pear, marquise or cabochon cut for jewellery and ornaments. Flat back cuts the underside flat for glue-on printing. |
-| {{ui:shape.roof}} | An isosceles triangular prism laid flat on its base like a pitched roof. Drag the top handle for peak height while the base stays on the plate. |
-| {{ui:shape.roundRoof}} | A half-cylinder laid on its flat side for arches, tunnels and rounded caps. Set Sides for a smooth vault or slope its ends in the inspector. |
-| {{ui:shape.halfSphere}} | A hemisphere resting on its flat base for domes, feet and buttons. Set Diameter and Sides for size and surface smoothness. |
-| {{ui:shape.paraboloid}} | A smooth parabolic dome tapering to a rounded tip for reflectors, noses and feet. Set Diameter, Height and Sides to shape the curve. |
-| {{ui:shape.head}} | A smooth head and helmet blank without facial features for cosplay helmets and mannequins. Crown, Jaw, Neck and Top adjust its silhouette from egg to tube. |
-| {{ui:shape.egg}} | A solid egg or two hollow printable halves that screw, slip, click, hinge or crack apart. Parts picks the joint style and Flat base lets it stand upright. |
-| {{ui:shape.torus}} | A round ring or doughnut for handles, gaskets and loops. Tube thickness sets the ring thickness while Torus sides and Steps control smoothness. |
-| {{ui:shape.sector}} | A flat circular wedge or curved slot cut by Angle from 1 to 360°. Add Inner diameter for a ring segment and End radius for rounded slot ends. |
-| {{ui:shape.arrow}} | A flat straight or curved arrow for marking direction on knobs and housings. Switch between straight and curved, or add Double head for both directions. |
+| {{ui:shape.box}} | A rectangular block for walls, plates and housings. Switch on {{ui:prop.boxFrame}} for an open 12-bar frame, or round the edges with {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | A box whose side, top and bottom edges are already rounded. Use {{ui:prop.cornerFillet}} and {{ui:prop.topBottomFillet}} for softer edges, or switch on {{ui:prop.boxFrame}} for a rounded frame. |
+| {{ui:shape.cylinder}} | A round column, disc or peg. Lower {{ui:prop.cylinderAngle}} below 360° to cut a pie slice out of it. |
+| {{ui:shape.shapedCylinder}} | A cylinder whose top and bottom bulge outward or curve inward into domes, bowls or lenses. {{ui:prop.shapedOpening}} turns it into a ring. |
+| {{ui:shape.slot}} | A rounded bar or long hole with half-round ends, also handy for belt guards. {{ui:prop.slotSmallEnd}} makes one end narrower while keeping {{ui:prop.slotCentreDistance}}. |
+| {{ui:shape.ellipse}} | An oval column or disc whose length and width can be set separately. |
+| {{ui:shape.polygon}} | An even-sided column with 3 to 24 sides for triangles, hex nut pockets and multi-sided posts. {{ui:prop.polygonFlat}} turns a flat side to the front. |
+| {{ui:shape.wedge}} | A right-angled triangle block for ramps, braces and angled mounts. Type a {{ui:prop.wedgeAngle}} and the height adjusts automatically at the same width. |
+| {{ui:shape.cove}} | A hollow curved strip that rounds an inside corner where two walls meet. {{ui:prop.coveLand}} squares off the thin edges so they print cleanly. |
+| {{ui:shape.profileBar}} | A beam with an I, T, U, C, Z, L, DIN rail, slotted extrusion or slot-insert cross-section, chosen under {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | A full ball for knobs, ball joints and round caps. |
+| {{ui:shape.cone}} | A pointed or flat-topped cone for funnels, feet and nozzles. Keep {{ui:prop.topRadius}} at 0 for a sharp tip, or raise it for a flat top. |
+| {{ui:shape.curvedCone}} | A cone whose side curves inward like a trumpet or outward like a dome, shaped with {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | A 3- to 24-sided pyramid whose base stays even-sided when you change {{ui:prop.sides}}. Raise {{ui:prop.topWidth}} above 0 for a flat top. |
+| {{ui:shape.trapezohedron}} | A 3- to 24-sided gem or game-die shape with diamond-shaped faces, starting as a ten-sided die. {{ui:prop.trapezohedronTopFlat}} and {{ui:prop.trapezohedronBottomFlat}} cut either tip flat. |
+| {{ui:shape.gemstone}} | A decorative stone in round, emerald, princess, pear, marquise or cabochon cut. Switch on {{ui:prop.gemFlatBack}} to cut the bottom flat for glue-on printing. |
+| {{ui:shape.roof}} | A pitched roof block lying flat on its base. Drag the top handle to change its peak height while the base stays on the plate. |
+| {{ui:shape.roundRoof}} | A half-cylinder lying on its flat side for arches, tunnels and rounded lids. |
+| {{ui:shape.halfSphere}} | A dome resting on its flat base for feet, buttons and rounded caps. |
+| {{ui:shape.paraboloid}} | A smooth dome that narrows to a rounded tip, useful for reflectors, nose cones and feet. |
+| {{ui:shape.head}} | A smooth head and helmet blank without facial features for cosplay helmets or stands. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} and {{ui:prop.headTop}} shape it from an egg to a tube. |
+| {{ui:shape.egg}} | A solid egg or two hollow printable halves that screw, slip, click, hinge or crack apart under {{ui:prop.eggParts}}. {{ui:prop.eggBase}} lets it stand upright. |
+| {{ui:shape.torus}} | A round ring or doughnut for handles, seals and loops. {{ui:prop.torusTube}} sets how thick the ring is, and {{ui:prop.torusHollow}} makes it a hollow pipe ring. |
+| {{ui:shape.sector}} | A flat pie slice, ring arc or curved slot cut by {{ui:prop.sectorAngle}}. Add {{ui:prop.innerDiameter}} for a ring segment and {{ui:prop.sectorEndRadius}} to round the ends. |
+| {{ui:shape.arrow}} | A flat arrow for marking direction on knobs, lids and housings. Switch {{ui:prop.arrowStyle}} between {{ui:arrow.straight}} and {{ui:arrow.curved}}, or add {{ui:prop.arrowDouble}}. |
 
 **{{ui:library.section.vessels}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.loft}} | A smooth transition between different bottom and top outlines, such as square to round for hose adapters. Set Wall for a hollow duct and Smooth for an S-curve. |
-| {{ui:shape.tube}} | A straight hollow pipe or bushing with round, square, hex or octagon outer and inner profiles. Type any two of Outer diameter, Inner diameter and Wall. |
-| {{ui:shape.bentTube}} | A pipe or U-channel built from up to twelve straight segments and bends for ducts and cable routing. Set Segment length, Bend angle and Roll per section. |
-| {{ui:shape.vase}} | A sculpted vessel with customizable profile, ribs, twist and optional cutouts for decorative vases and baskets. Set Purpose, Profile and Wall thickness. |
-| {{ui:vase.purposePot}} | A plant pot with classic, tub or bowl profiles, drainage holes and optional matching saucer, inner pot or wall mount. Set Drain holes and Saucer in its card. |
-| {{ui:prop.vaseLamp}} | A support-free lampshade in cone, bell, dome, lantern or drum form with a socket carrier or lamp base. Set Shade profile, Socket spokes and Bulb clearance check. |
+| {{ui:shape.loft}} | A smooth transition between two different outlines, such as square to round for hose adapters. Set {{ui:prop.loftWall}} for a hollow duct and {{ui:prop.loftSmooth}} for an S-curve. |
+| {{ui:shape.tube}} | A straight hollow pipe or sleeve with round, square, hex or octagon profiles. Enter any two of {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} and {{ui:prop.bentTubeWall}} and the third follows. |
+| {{ui:shape.bentTube}} | A pipe or U-channel built from up to twelve straight pieces and bends for ducts and cable runs. A U-channel can also get a {{ui:prop.uChannelLid}}. |
+| {{ui:shape.vase}} | A vessel with custom outline, ribs, twist and surface patterns for vases and baskets. Switch on {{ui:prop.vaseVaseMode}} for single-wall spiral printing. |
+| {{ui:vase.purposePot}} | A plant pot with {{ui:prop.vaseDrainHoles}} in the bottom and an optional matching {{ui:prop.vaseSaucer}}, inner pot or wall mount. |
+| {{ui:prop.vaseLamp}} | A support-free lampshade in cone, bell, dome, lantern or drum form with a socket holder or lamp base. {{ui:prop.vaseLampBulb}} checks whether your bulb fits inside. |
 
 **{{ui:library.section.holes}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.counterbore}} | A cylindrical stepped hole that sinks a socket-head screw (DIN 912) below the surface. Pick Screw size (M2–M30) or enable Slotted hole for adjustment. |
-| {{ui:shape.countersink}} | A conical hole that seats a countersunk screw (DIN 7991) flush with the surface. Pick Screw size, or switch on Both sides for a double-chamfered plate hole. |
-| {{ui:shape.teardrop}} | A horizontal screw hole with a 45° pointed top so bridges do not sag when printed without supports. Set Diameter and Length to pass through the wall. |
-| {{ui:shape.port}} | A side-facing panel cutout hole for USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio or panel buttons. Pick Socket preset and add Clearance for printed cases. |
-| {{ui:shape.keyhole}} | A keyhole slot hole cut into the back of a part so it hangs on a wall screw or nail. Set Head diameter, Shank width and Slot length. |
-| {{ui:threadInsert.title}} | Cuts a measured blind hole for a heat-set brass thread insert directly into the selected body. Pick insert size and drag the ring on any face. |
-| {{ui:magnetPocket.title}} | Cuts a recessed pocket with a narrower glue well underneath for a round magnet directly into the selected body. Pick Magnet size and place it on a face. |
+| {{ui:shape.counterbore}} | A stepped {{ui:inspector.hole}} that sinks a socket-head screw (DIN 912) below the surface. Pick {{ui:prop.screwHoleSize}} or switch on {{ui:prop.screwHoleSlot}} for adjustment room. |
+| {{ui:shape.countersink}} | A cone-shaped {{ui:inspector.hole}} that seats a countersunk screw (DIN 7991) flush with the surface. Switch on {{ui:prop.screwHoleBothSides}} to countersink a plate from both sides. |
+| {{ui:shape.teardrop}} | A sideways screw {{ui:inspector.hole}} with a pointed 45° top so horizontal holes print cleanly without sagging or supports. |
+| {{ui:shape.port}} | A panel cutout {{ui:inspector.hole}} for USB, HDMI, DisplayPort, RJ45, audio, panel buttons, XT60 or D-Sub plugs. Pick {{ui:prop.portPreset}} and add {{ui:prop.portClearance}} so plugs fit printed walls. |
+| {{ui:shape.keyhole}} | A keyhole {{ui:inspector.hole}} for the back of a part so it slips over a wall screw or nail and hangs flush. |
+| {{ui:threadInsert.title}} | Cuts a matching blind hole for a heat-set brass insert straight into the selected body. Pick {{ui:threadInsert.size}} and click a face to place it. |
+| {{ui:magnetPocket.title}} | Cuts a recessed pocket with a smaller glue well underneath for a round magnet straight into the selected body. Pick {{ui:magnetPocket.size}} and click a face to place it. |
 
 **{{ui:library.section.connections}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.thread}} | A threaded rod, screw with head and drive, matching nut or tapped hole in metric, inch, pipe or bottle sizes. Set Role, Size and Clearance for printable fits. |
-| {{ui:shape.washer}} | A flat round washer sized to ISO 7089 to spread bolt load or space parts apart. Pick Screw size or type custom outer, inner and thickness dimensions. |
-| {{ui:shape.finishingWasher}} | A domed rosette washer that gives a countersunk screw a neat seat on wood or covers. Pick Screw size (M2–M20) for matching bore and countersink. |
-| {{ui:shape.turningKnob}} | A star, wing, pointer or fluted hand-tightening knob for a bought bolt, nut, insert or shaft. Pick Grip style and Center pocket for your fastener. |
-| {{ui:shape.hinge}} | A print-in-place hinge in pin, pinless, cone, lift-off or snap style with optional screw holes. Set Clearance for free movement and Angle to preview folding. |
-| {{ui:shape.foldingHandle}} | A print-in-place carry handle that folds flat onto a surface or into a recessed tray. Set Span, Reach, Mount type and Play so it breaks free cleanly. |
-| {{ui:shape.dovetail}} | A sliding dovetail joint that locks two parts together along one axis. Duplicate it as a hole with Clearance added so the printed pair slides smoothly. |
-| {{ui:shape.pipeClamp}} | A clamp that grips one or two pipes or cables as a one-piece ring, two halves, wall strap or P-clip. Set Pipe diameter, Clamp style and Screw size. |
+| {{ui:shape.thread}} | Builds a threaded rod, screw, nut or tapped {{ui:inspector.hole}} in metric, inch, pipe or bottle sizes under {{ui:inspector.threadRole}}. Add {{ui:prop.clearance}} so printed threads turn smoothly. |
+| {{ui:shape.washer}} | A flat round washer to ISO 7089 for spreading bolt load or spacing parts apart, sized via {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | A domed collar washer that gives a countersunk screw a neat seat on wood or panels, sized with {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | A hand-tightening knob for a bought bolt, nut, insert or shaft. Pick the outer shape under {{ui:prop.turningKnobGrip}} and the fastener pocket under {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | A print-in-place hinge in pin, pinless, cone, lift-off or snap-on style with optional screw holes. {{ui:prop.hingeClearance}} keeps it moving freely, and {{ui:prop.hingeAngle}} previews how it folds. |
+| {{ui:shape.foldingHandle}} | A print-in-place carry handle that folds flat onto a wall or into a recessed tray under {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} sets how easily the hinge breaks free. |
+| {{ui:shape.dovetail}} | A sliding wedge joint that locks two parts together along one direction. Duplicate it as a {{ui:inspector.hole}} with {{ui:prop.dovetailClearance}} to cut the matching slot. |
+| {{ui:shape.pipeClamp}} | A clamp that holds one or two pipes or cables. Switch {{ui:pipeClamp.parts}} between {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} and {{ui:pipeClamp.pClip}}. |
 
 **{{ui:library.section.enclosure}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.screwBoss}} | A round standoff post with a chamfered hole for heat-set inserts or self-tapping screws inside enclosures. Set Fastener type, Size and Gussets for strength. |
-| {{ui:shape.snapFit}} | A cantilever snap hook paired with its matching catch so lids click shut without screws. Set Part, Undercut and Retain angle for permanent or releasable hold. |
-| {{ui:shape.latch}} | A two-pin external clip latch for boxes and lids, with separate pins and snap-on clip. Set Width, Grip and Pin spacing to match the lid seam. |
-| {{ui:shape.rib}} | A straight stiffening rib or triangular corner gusset that reinforces thin walls and floors. Switch on Foot for a wider base plate against bed warping. |
+| {{ui:shape.screwBoss}} | A round post with a chamfered screw hole for heat-set inserts or self-tapping screws inside enclosures. Pick {{ui:prop.screwBossFastener}} and add {{ui:prop.screwBossGussets}} to brace tall posts. |
+| {{ui:shape.snapFit}} | A springy snap hook with its matching catch so lids click shut without screws. Pick {{ui:prop.snapFitPart}} to place both or either half, and use {{ui:prop.snapFitRetainAngle}} for a permanent or releasable hold. |
+| {{ui:shape.latch}} | An external box latch made of two wall pins and a snap-on clip. Choose {{ui:prop.snapFitPart}} for both together or pins and clip separately, and match the lid seam with {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | A straight stiffening rib or triangular corner brace that strengthens thin walls and floors. Switch on {{ui:prop.ribFoot}} for a wider base against warping. |
 
 **{{ui:library.section.mechanics}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.spring}} | A helical coil spring, flat wave spring or clock-style spiral spring for compliant mechanisms. Pick Spring form and tune Turns, Wire or Band thickness. |
-| {{ui:shape.gear}} | A spur, helical, herringbone, bevel, internal ring, rack, worm, worm wheel or ratchet gear. Set Gear type, Teeth and Module so mating gears mesh cleanly. |
-| {{ui:shape.wormGearSet}} | Inserts a matched worm and throated worm wheel already positioned in mesh for high-ratio right-angle drives. Set Module, Wheel teeth and Worm starts. |
-| {{ui:shape.hirth}} | A self-centering toothed coupling disc whose inverted copy locks in at discrete angles. Set Teeth, Tooth height and Symmetric or Saw profile for one-way ratcheting. |
-| {{ui:shape.pulley}} | A GT2 timing-belt pulley with 2 mm pitch or a V-belt pulley, with flanges, hub and motor-shaft or bearing bore. Set Teeth, Belt width and Bore. |
-| {{ui:shape.ropePulley}} | A grooved pulley wheel with semicircular channel and side flanges for cords, strings and cables. Set Rope diameter, Groove diameter and optional bearing seat. |
-| {{ui:shape.bearing}} | A print-in-place plain bearing of two captive concentric rings with a 45° V-ridge that turns without supports. Pick Bearing preset (like 608) and Clearance. |
-| {{ui:shape.stepperMotor}} | A true-to-size NEMA 17 stepper motor template for designing mounts and housings. Switch it to a hole with Clearance and Reach to cut pilot, screw and cable openings. |
+| {{ui:shape.spring}} | A coil, flat wave or clock-style spiral spring for printed parts that flex, chosen under {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Builds spur, helical, herringbone, bevel, internal ring, rack, worm, worm wheel and ratchet gears under {{ui:inspector.gearType}}. Mating gears need the same {{ui:prop.gearModule}} to mesh. |
+| {{ui:shape.wormGearSet}} | Places a matching worm and curved worm wheel already lined up in mesh for compact right-angle drives with high gear reduction. |
+| {{ui:shape.hirth}} | A toothed coupling disc that locks together with a flipped copy of itself at fixed angles. Switch {{ui:prop.hirthProfile}} to {{ui:hirth.profileSaw}} for a one-way ratchet. |
+| {{ui:shape.pulley}} | A GT2 timing-belt or V-belt pulley with flanges, hub and motor-shaft or bearing bore. Choose the belt type under {{ui:prop.pulleyGroove}} and add a bearing seat under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | A grooved pulley wheel with a round channel and side flanges for cords, strings and cables, with an optional {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | A print-in-place plain bearing of two captive rings that turns without supports. Pick a {{ui:prop.bearingPreset}} such as 608 and tune {{ui:prop.bearingClearance}} for your printer. |
+| {{ui:shape.stepperMotor}} | A true-to-size NEMA 17 stepper motor template for designing mounts and housings. Switch it to a {{ui:inspector.hole}} with {{ui:stepperMotor.clearance}} and {{ui:stepperMotor.pilotReach}} to cut motor openings automatically. |
 
 **{{ui:library.section.systems}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.gridfinity}} | Modular Gridfinity storage bins and baseplates on the 42 mm grid, with dividers, labels, scoops and stacking lips. Set Grid units, Height and Part type. |
-| {{ui:shape.toolInsert}} | A foam-style organiser tray with cutouts traced around tools or photos, optionally on a Gridfinity base. Set Tray size, Depth and cutout shapes in its dialog. |
-| {{ui:shape.sbcBoard}} | True-to-size templates for Raspberry Pi, ESP32, Arduino and other boards to design cases around. As a hole with Reach, its ports cut cleanly through case walls. |
-| {{ui:shape.fan}} | True-to-size templates for 16 radial blowers and axial fans (such as 5015 or 4010) for ducts and mounts. Set as a hole with Reach to cut air and screw openings. |
-| {{ui:shape.vesaPlate}} | A flat mounting plate with the 75 × 75 mm or 100 × 100 mm VESA four-hole pattern for monitors and mini PCs. Set Pattern, Thickness and Hole diameter. |
-| {{ui:shape.energyChain}} | A print-in-place drag chain laid out in a spiral for guiding moving cables, with optional mounting ends. Set Size (10×15 or 15×20), Length and Pin play. |
-| {{ui:shape.marbleTrack}} | Straight, curved or spiral track sections for marble runs and toy cars with filament alignment pin holes. Set Type, Slope, Floor shape and Marble diameter. |
+| {{ui:shape.gridfinity}} | Modular Gridfinity storage bins, trays and baseplates on the 42 mm grid, with dividers, labels, scoops and stacking lips, chosen under {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | A custom organiser tray with pockets traced around tools from a photo or SVG, ready for a drawer or a {{ui:toolInsert.base.gridfinity}} base. |
+| {{ui:shape.sbcBoard}} | True-to-size templates for Raspberry Pi, ESP32, Arduino and similar boards to build cases around. As a {{ui:inspector.hole}} with {{ui:sbcBoard.reach}}, its connectors cut straight through the case wall. |
+| {{ui:shape.fan}} | True-to-size templates for radial blowers and axial fans (such as 5015 or 4010) for ducts and mounts. Set as a {{ui:inspector.hole}} with {{ui:fan.inletReach}} and {{ui:fan.outletReach}} to cut air and screw openings. |
+| {{ui:shape.vesaPlate}} | A flat mounting plate with the 75 × 75 mm or 100 × 100 mm VESA four-hole layout for monitors and mini PCs, chosen under {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | A print-in-place drag chain coiled in a spiral for guiding moving cables, with optional mounting ends. Pick {{ui:energyChain.size}} and tune {{ui:energyChain.pinPlay}} so the links move freely. |
+| {{ui:shape.marbleTrack}} | Straight, curved or spiral track sections for marble runs and small toy cars, with alignment pin holes sized for filament. |
 
 **{{ui:library.section.wallSystem}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.skadis}} | A pegboard hook plate for 5 × 15 mm slots on a 40 mm grid, plain or with J-hook, double arm, fork, shelf or pins. Set Hook style and Snap lock. |
-| {{ui:shape.skadisBin}} | An open-top pegboard storage box with hooks on the back, optional label pocket, grip notches and compartment dividers. Set Width, Depth, Dividers and Snap lock. |
-| {{ui:shape.skadisCup}} | A round or oval pegboard cup with back hooks for pens, tools or spray cans (open bottom at floor 0). Set Diameter, Depth, Floor thickness and Grip notch. |
-| {{ui:shape.skadisBoard}} | A printable pegboard with 5 × 15 mm slots on a 40 mm grid, wall spacers, lightweight patterns and optional puzzle split. Set Size, Pattern and Split for your bed. |
-| {{ui:shape.skadisRail}} | A mounting backplate with vertical keyhole slots on a 25 mm grid that slides onto round or octagon wall pegs. Set Slot type and Plate thickness. |
-| {{ui:shape.skadisRailPeg}} | A single 20 mm round wall peg with a countersunk 4 mm screw hole that mates with the Slot Back. Screw it to a wall or board to hang accessories. |
-| {{ui:shape.skadisOpenGrid}} | A modular openGrid wall tile on a 28 mm cell grid with edge connector pockets. Pick Full (6.8 mm, double-sided) or Lite (4 mm, screw-mounted) and cell count. |
-| {{ui:shape.skadisOpenGridSnap}} | A flush-front clip that snaps into a 28 mm openGrid cell so you can group your own holder onto it. Pick Full or Lite thickness to match the board. |
-| {{ui:shape.skadisOpenGridConnector}} | A double-ended clip that clicks into the edge pockets of two adjacent openGrid boards to lock them edge to edge. Fits both Full and Lite boards. |
-| {{ui:shape.skadisTClip}} | A quarter-turn pegboard fastener that locks through a T-Clip Seat into a 5 × 15 mm slot without supports. Pick Standard (turn bar) or Flush and Board thickness. |
-| {{ui:shape.skadisTClipSeat}} | The recessed socket that holds a Nordic T-Clip on your own part. Switch on Cut hole with your Wall thickness so grouping cuts the mounting bore automatically. |
-| {{ui:shape.skadisJoiner}} | A flat backplate with pegs that bridges the seam behind two pegboards so their 40 mm slot grid stays aligned. Set Board thickness and Clearance. |
-| {{ui:shape.skadisEdgeJoiner}} | A low-profile C-clip that slides over the outer rim where two pegboards meet without blocking any slots. Set Board thickness and Clearance for a snug grip. |
-| {{ui:shape.skadisSnapPeg}} | A single pegboard peg with an integrated top spring that clicks into one 5 × 15 mm slot and stays put when lifting items off. Set Arm length and Tip height. |
-| {{ui:shape.frenchCleat}} | A pair of interlocking 45°-sloped wall rails so heavy items hang securely and lift straight off. Pick Both, Wall or Hanger rail and set Angle, Length and Screws. |
-| {{ui:shape.shelfConnector}} | A U-channel bracket that joins wooden or printed boards into a shelf unit in corner, T, cross, straight or 3D-corner form. Set Type, Board thickness and Clearance. |
+| {{ui:shape.skadis}} | A pegboard hook plate for 5 × 15 mm slots on a 40 mm grid, plain or with J-hook, double arm, fork, shelf or pins under {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} keeps it from lifting off. |
+| {{ui:shape.skadisBin}} | An open-top pegboard box with back hooks, optional label holder, grip notches and dividers. Switch on {{ui:prop.skadisSnapLock}} so it stays put when you reach in. |
+| {{ui:shape.skadisCup}} | A round or oval pegboard cup with back hooks for pens, tools or spray cans. Set {{ui:prop.skadisFloor}} to 0 to turn it into an open ring holder. |
+| {{ui:shape.skadisBoard}} | A printable pegboard with 5 × 15 mm slots on a 40 mm grid, wall spacers and lightweight patterns. Use {{ui:prop.skadisSplit}} when a board is larger than your print bed. |
+| {{ui:shape.skadisRail}} | A backplate with vertical keyhole slots on a 25 mm grid that slides onto round or octagon wall pegs, chosen under {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | A single 20 mm round wall peg with a countersunk screw hole that matches {{ui:shape.skadisRail}}. Screw it to a wall or board to hang accessories. |
+| {{ui:shape.skadisOpenGrid}} | A modular openGrid wall tile on a 28 mm cell grid with edge connector pockets. Pick {{ui:skadis.openGridFull}} or {{ui:skadis.openGridLite}} under {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | A flush-front clip that snaps into a 28 mm openGrid cell so you can group your own holder onto it. Match the board under {{ui:prop.skadisOpenGridType}} with {{ui:skadis.openGridSnapFull}} or {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | A double-ended clip that clicks into the edge pockets of two neighbouring openGrid boards to lock them edge to edge. |
+| {{ui:shape.skadisTClip}} | A quarter-turn pegboard fastener that locks through a {{ui:shape.skadisTClipSeat}} into a 5 × 15 mm slot without supports. Pick {{ui:skadis.tClipStandard}} or {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | The recessed socket that holds a {{ui:shape.skadisTClip}} on your own part. Switch on {{ui:prop.tClipSeatHole}} and set {{ui:prop.tClipSeatWall}} so grouping cuts the round mounting hole automatically. |
+| {{ui:shape.skadisJoiner}} | A flat backplate with pegs that bridges the seam behind two pegboards so their 40 mm slot grid stays lined up. |
+| {{ui:shape.skadisEdgeJoiner}} | A slim C-clip that slides over the outer rim where two pegboards meet without blocking any slots. |
+| {{ui:shape.skadisSnapPeg}} | A single pegboard peg with a built-in top spring that clicks into one 5 × 15 mm slot and stays put when you lift items off. |
+| {{ui:shape.frenchCleat}} | A pair of interlocking angled wall rails so heavy items hang securely and lift straight off. Pick both rails or one half under {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | A U-channel bracket that joins wooden or printed boards into a shelf unit in corner, T, cross, straight or 3D-corner form under {{ui:prop.shelfConnectorType}}. |
 
 **{{ui:library.section.lettering}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.text}} | 3D lettering in built-in or your own fonts, straight, along a circular arc or on a custom curve. Set Text, Font, Height and Arc or Curve options. |
-| {{ui:shape.braille}} | Raised tactile Braille dots sized to international standards (Marburg Medium) for labels and signs. Type your text and pick Grade 1 or Grade 2 translation. |
-| {{ui:shape.nameTag}} | A ready-made keyring or luggage tag with raised border, eyelet and custom text in printable colour layers. Set Text, Border, Hole position and Font. |
-| {{ui:shape.iconTag}} | A printable badge or tag combining an icon from the library with optional text, border and hanging eyelet. Pick Icon, Shape and Frame in its dialog. |
-| {{ui:shape.qrCode}} | A raised or recessed 3D QR code for links, Wi-Fi login or contact cards, ready for two-colour printing. Type the content and set Module size and Error correction. |
+| {{ui:shape.text}} | 3D lettering in built-in or your own fonts. Switch on {{ui:prop.textCurved}} for a circular arc or {{ui:prop.textPath}} to wrap text along a free curve. |
+| {{ui:shape.braille}} | Raised tactile Braille dots sized to ISO 17049 for labels and signs. Type your text and pick the translation under {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | A ready-made keyring or luggage tag with raised text, border and eyelet in printable colour layers. Switch on {{ui:nameTag.flush}} to print all colours flat face down. |
+| {{ui:shape.iconTag}} | A printable badge or tag built from your own SVG, PNG or JPG icon in coloured layers, with optional count to fill a print plate. |
+| {{ui:shape.qrCode}} | A 3D QR code for links, Wi-Fi login or contact cards, ready for two-colour printing. Choose code only, raised or engraved under {{ui:qrCode.style}}. |
 
 **{{ui:library.section.decorative}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.star}} | A multi-pointed star prism for ornaments, stamps and decorative cutouts. Set Points and Inner radius to move from sharp rays to a chunky badge. |
-| {{ui:shape.heart}} | A symmetric 3D heart shape for gifts, pendants and cookie cutters. Set Width, Length and Height, or combine it with Hollow and Cookie cutter. |
-| {{ui:shape.crescent}} | A curved crescent moon shape for jewellery, pendants and decorative inlays. Adjust Inner offset and Size to make the crescent thin or full. |
-| {{ui:shape.knurl}} | A round grip cylinder with straight, diamond-crossed or soft round grooves for knobs and tool handles. Set Pattern, Groove count, Depth and end Chamfer. |
-| {{ui:shape.patties}} | A pattern plate filled with repeating holes or raised motifs (honeycomb, grid, stripes, hearts) for stencils, grilles and stamps. Pick Pattern, Spacing and Border. |
-| {{ui:shape.pictureFrame}} | A printable frame with rabbet recess, back plate, stand or wall hanger for photos and lithophanes. Set Picture width, Picture height, Border and Back type. |
+| {{ui:shape.star}} | A multi-pointed star for ornaments, stamps and cutouts. Change {{ui:prop.starPoints}} and {{ui:prop.starInnerSize}} to go from sharp rays to a chunky badge. |
+| {{ui:shape.heart}} | A 3D heart for gifts, pendants and inlays. {{ui:prop.heartTipFillet}} softens the sharp bottom tip, and {{ui:editor.tool.cookieCutter}} turns it into a cookie cutter. |
+| {{ui:shape.crescent}} | A crescent moon for jewellery, pendants and inlays. {{ui:prop.crescentThickness}} makes the arc thin or full, and {{ui:prop.crescentTipFillet}} softens the two pointed tips. |
+| {{ui:shape.knurl}} | A round grip cylinder with straight, crossed or soft round grooves for knobs and tool handles, chosen under {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | A plate filled with repeating holes or raised figures (honeycomb, grid, stripes, hearts) for stencils, grilles and stamps. Pick {{ui:prop.pattiesPattern}} and {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | A printable frame with a back recess, rear plate, stand or wall hanger for photos and lithophanes. |
 
 **{{ui:library.section.helpers}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:shape.ruler}} | A live measuring ruler that shows and edits the size of touching shapes right in the viewport and never exports. Stand it upright to measure heights. |
+| {{ui:shape.ruler}} | A live measuring ruler that shows and edits the size of touching shapes right in the view and never exports. Stand it upright to measure heights. |
 
 **{{ui:library.section.architecture}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | English cottage doors, diamond-leaded windows, split stable doors, eyebrow dormers and stone chimneys (8 parts) for model houses. Pick Model and Scale (O–N). |
-| {{ui:archPart.cat.klinker_stadthaus}} | Brick town-house windows, carriage gates, shopfronts, rowlock brick arches and wall capping courses (13 parts) for model layouts. Pick Model, Scale and Cutout. |
-| {{ui:archPart.cat.viktorianisch}} | Victorian twin-arch windows, Georgian sash windows, English shopfronts, arcades and box-bay oriels (5 parts) for period buildings. Pick Model and Scale. |
-| {{ui:archPart.cat.industrie}} | Industrial cast-iron factory windows, sunburst mill gates, sliding doors, sawtooth skylights and hollow smokestacks (8 parts). Pick Model, Scale and Cutout. |
-| {{ui:archPart.cat.western}} | Old West saloon batwing doors, false-front facades, veranda doors with canopies and pediment windows (4 parts) for Western dioramas. Pick Model and Scale. |
-| {{ui:archPart.cat.gotik}} | Gothic pointed tracery windows, twin lancets, cathedral rose windows, gabled portals, arrow slits and dragon gargoyles (6 parts). Pick Model and Scale. |
-| {{ui:archPart.cat.schilder}} | Historic hanging tavern brackets, heraldic shields, Western gallows signs and fascia shop boards with custom text (4 parts). Set Text and Both sides. |
-| {{ui:archPart.cat.klassisch}} | Classic European arch windows, shuttered and flower-box windows, round bullseyes, panelled doors, barn doors and bay windows (9 parts). Pick Model and Scale. |
-| {{ui:archPart.cat.dach}} | Gable, triangular, barrel and shed roof dormers plus a smoke-ready roof chimney (5 parts) that land straight on sloped roofs. Pick Model and Roof angle. |
-| {{ui:shape.houseRoof}} | A complete model-house roof in gable, hip, half-hip, gambrel, mansard or shed style that prints flat without supports. Set Roof type, Pitch and Overhang. |
-| {{ui:shape.corrugatedSheet}} | Corrugated metal roofing and siding in wave, trapezoid, rib, R-panel, Ag-panel or standing-seam profile. Set Profile type, Pitch and Sheet thickness. |
-| {{ui:shape.windowFrame}} | A flat grid window frame with evenly spaced panes measured in millimetres for model buildings. Set Columns, Rows, Border and Divider width. |
-| {{ui:shape.cagedLadder}} | An upright fixed ladder with optional safety cage hoops for model silos, tanks and industrial walls. Set Height, Rung spacing and Safety cage. |
-| {{ui:shape.entryStairs}} | A short flight of model-building entry steps with top landing, in solid concrete or open wood style with railings. Set Rise, Risers, Style and Railing. |
-| {{ui:shape.gratingPlatform}} | An industrial walkway deck with solid-backed relief or open bar grating and per-edge railings with ladder openings. Set Grating mode, Railings and Opening. |
+| {{ui:archPart.cat.cottage}} | English cottage doors, diamond-leaded windows, split stable doors, eyebrow dormers and stone chimneys for model houses, scaled for model-railway gauges. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Brick town-house windows, carriage gates, shopfronts, brick arches and wall capping for model layouts. {{ui:archPart.addCutout}} adds the matching wall opening. |
+| {{ui:archPart.cat.viktorianisch}} | Victorian twin-arch windows, sash windows, English shopfronts, arcades and box-bay oriels for historic model buildings. |
+| {{ui:archPart.cat.industrie}} | Cast-iron factory windows, mill gates, sliding doors, sawtooth skylights and hollow smokestacks for industrial models. {{ui:archPart.addCutout}} adds the matching wall opening. |
+| {{ui:archPart.cat.western}} | Old West saloon batwing doors, false-front facades, veranda doors with canopies and pediment windows for Western dioramas. |
+| {{ui:archPart.cat.gotik}} | Gothic pointed tracery windows, twin lancets, rose windows, gabled portals, arrow slits and gargoyles for castles and churches. |
+| {{ui:archPart.cat.schilder}} | Historic hanging tavern brackets, heraldic shields, Western gallows signs and shop boards with your own text. Switch on {{ui:archPart.textBothSides}} for hanging signs. |
+| {{ui:archPart.cat.klassisch}} | Classic European arch windows, shuttered and flower-box windows, round bullseyes, panelled doors, barn doors and bay windows. {{ui:archPart.addCutout}} adds the matching wall opening. |
+| {{ui:archPart.cat.dach}} | Gable, triangular, barrel and shed roof dormers plus a hollow chimney that sit straight on sloped roofs. Match the roof slope with {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | A complete model-house roof in gable, hip, half-hip, gambrel, mansard or shed style under {{ui:houseRoof.type}}, designed to print flat without supports. |
+| {{ui:shape.corrugatedSheet}} | Corrugated metal roofing and siding in wave, trapezoid, rib, R-panel, Ag-panel or standing-seam form under {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | A flat grid window frame with evenly spaced panes measured in millimetres for model buildings. |
+| {{ui:shape.cagedLadder}} | An upright fixed ladder for model silos, tanks and industrial walls, with an optional {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | A short flight of model-building entry steps with a top landing and optional handrails, in solid concrete or open wood under {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | An industrial walkway deck with per-edge railings and optional ladder openings, in relief or open bar style under {{ui:gratingPlatform.grating}}. |
 
 **{{ui:library.section.bricks}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:brick.entry.plate}} | A flat 1-plate-high clamping brick (3.2 mm) with studs on top and tubes underneath for floors and layers. Set Stud length, Width and Play. |
-| {{ui:brick.entry.tile}} | A smooth 1-plate-high clamping tile without top studs for finished floors, tops and trim. Set Stud length, Width and Play. |
-| {{ui:brick.entry.jumper}} | A 1-plate-high offset plate with centred half-stud alignment so upper bricks shift by half a stud. Set Stud length, Width and Play. |
-| {{ui:brick.entry.corner}} | An L-shaped clamping corner plate (1 plate high) that turns walls and trims neatly around 90° corners. Set Length, Width and Plates height. |
-| {{ui:brick.entry.baseplate}} | A large flat 16 × 16 stud foundation plate with a solid underside that rests directly on a table. Set Stud length, Width and Play. |
-| {{ui:shape.brick}} | A standard 3-plate-high clamping brick (9.6 mm) on the 8 mm stud grid, starting at 2 × 4 studs. Set Length, Width, Plates and Play. |
-| {{ui:brick.entry.slope}} | A standard 45° roof slope brick (3 plates high) with one top stud row for pitched roofs and chamfers. Set Length, Width and Plates. |
-| {{ui:brick.entry.slopeFlat}} | A gentle low-angle slope brick (2 × 4 studs) for shallow roofs, ramps and vehicle hoods. Set Length, Width and Plates to tune the angle. |
-| {{ui:brick.entry.slopeSteep}} | A tall 6-plate-high steep slope brick for sharp gables, towers and steep walls. Set Length, Width and Plates to change the pitch. |
-| {{ui:brick.entry.slopeInverted}} | An upside-down slope brick whose overhang slopes inward underneath for corbels, hulls and arches. Set Length, Width and Plates. |
-| {{ui:brick.entry.ridge}} | A double-sided pitched ridge brick that caps the peak where two roof slopes meet. Set Length, Width and Plates to match the roof. |
-| {{ui:brick.entry.round}} | A cylindrical 3-plate-high round brick (2 × 2 studs) for pillars, towers and tanks. Set Diameter in studs, Plates and Play. |
-| {{ui:brick.entry.roundPlate}} | A thin circular 1-plate-high round plate (1 × 1 stud) for lights, studs and round layers. Set Diameter in studs and Play. |
-| {{ui:brick.entry.cone}} | A tapered round cone brick with a top stud for spires, rockets, chimneys and noses. Set Diameter in studs and Plates height. |
-| {{ui:brick.entry.arch}} | A spanning brick with a curved cutout underneath for bridges, gateways and arcades. Set Span length, Width and Plates height. |
-| {{ui:brick.entry.steps}} | A stepped clamping brick that rises one stud row at a time toward the back for miniature staircases. Set Width, Steps depth and Plates height. |
-| {{ui:brick.entry.gutter}} | A stud-free channel brick with a trough running along its top for roof gutters, tracks or cable guides. Set Length, Width and Plates. |
-| {{ui:brick.type.figure}} | A one-piece miniature brick figure standing on two studs with a nose marking its front. Adjust Plates height to make a child or an adult. |
-| {{ui:brick.type.movingFigure}} | A four-part brick figure laid out flat so its head turns and arms swing after clicking together. Adjust Play to make the snap joints tighter or looser. |
-| {{ui:brick.entry.pinHole}} | A beam brick with horizontal round pin holes along its side for axles and connector pins. Set Length in studs, Width and Play. |
-| {{ui:brick.entry.large}} | A double-scale clamping brick (16 mm stud pitch) for toddler-sized blocks and large sturdy builds. Set Length, Width, Plates and Play. |
-| {{ui:brick.entry.mini}} | A half-scale mini clamping brick (4 mm stud pitch) for compact micro models and fine detail. Set Length, Width, Plates and Play. |
+| {{ui:brick.entry.plate}} | A flat 1-plate-high clamping brick (3.2 mm) with studs on top and grip tubes underneath for floors and thin layers. |
+| {{ui:brick.entry.tile}} | A smooth 1-plate-high clamping tile without top studs for finished floors, tops and clean borders. |
+| {{ui:brick.entry.jumper}} | A flat offset plate whose top studs sit centred between grid spots so upper bricks shift by half a stud. |
+| {{ui:brick.entry.corner}} | An L-shaped clamping corner plate that leads walls and trims cleanly around 90° corners. |
+| {{ui:brick.entry.baseplate}} | A large flat 16 × 16 stud foundation plate with a solid underside that rests directly on a table. |
+| {{ui:shape.brick}} | A standard 3-plate-high clamping brick (9.6 mm) on the 8 mm stud grid. Adjust {{ui:brick.play}} so printed bricks grip just right on your printer. |
+| {{ui:brick.entry.slope}} | A classic 45° roof slope brick with one top stud row for pitched roofs and angled trims. |
+| {{ui:brick.entry.slopeFlat}} | A gentle low-angle slope brick for shallow roofs, ramps and vehicle hoods. |
+| {{ui:brick.entry.slopeSteep}} | A tall 6-plate-high steep slope brick for sharp gables, towers and steep walls. |
+| {{ui:brick.entry.slopeInverted}} | An upside-down slope brick whose angled face slopes inward underneath for overhangs, arches and hulls. |
+| {{ui:brick.entry.ridge}} | A double-sided pitched ridge brick that caps the peak where two roof slopes meet. |
+| {{ui:brick.entry.round}} | A cylindrical 3-plate-high round brick for pillars, towers and tanks. |
+| {{ui:brick.entry.roundPlate}} | A thin circular 1-plate-high round plate for lights, buttons and round layers. |
+| {{ui:brick.entry.cone}} | A tapered round cone brick with a top stud for spires, rockets, chimneys and noses. |
+| {{ui:brick.entry.arch}} | A spanning brick with a curved opening underneath for bridges, gateways and arcades. |
+| {{ui:brick.entry.steps}} | A stepped clamping brick that rises one stud row at a time toward the back for miniature staircases. |
+| {{ui:brick.entry.gutter}} | A stud-free channel brick with a trough along its top for roof gutters, tracks or cable guides. |
+| {{ui:brick.type.figure}} | A one-piece miniature brick figure standing on two studs with a nose marking its front. Change {{ui:brick.plates}} to make a child or an adult. |
+| {{ui:brick.type.movingFigure}} | A four-part brick figure laid out flat so its head turns and arms swing after clicking together. Tune {{ui:brick.play}} to make the snap joints tighter or looser. |
+| {{ui:brick.entry.pinHole}} | A beam brick with horizontal round pin holes along its side for axles and connector pins. |
+| {{ui:brick.entry.large}} | A double-scale clamping brick (16 mm stud spacing) for big, easy-to-grip blocks and sturdy builds. |
+| {{ui:brick.entry.mini}} | A half-scale mini clamping brick (4 mm stud spacing) for compact micro models and fine detail. |
 
 **{{ui:library.section.bricksBuild}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:brick.entry.window}} | A tall 4-stud-wide clamping window frame (9 plates high) that snaps directly into brick walls. Set Length, Plates height and Play. |
-| {{ui:brick.entry.windowWide}} | A wide 6-stud clamping window frame (6 plates high) for panoramic house fronts and shop windows. Set Length, Plates height and Play. |
-| {{ui:brick.entry.door}} | A full-height 4-stud clamping door frame (18 plates high) sized for brick figures to walk through. Set Length, Plates height and Play. |
-| {{ui:brick.entry.fence}} | A 4-stud-wide slatted clamping fence (3 plates high) for railings, yards and balconies. Set Length, Plates height and Play. |
+| {{ui:brick.entry.window}} | A tall 4-stud-wide clamping window frame (9 plates high) that snaps straight into brick walls. |
+| {{ui:brick.entry.windowWide}} | A wide 6-stud clamping window frame (6 plates high) for wide house fronts and shop windows. |
+| {{ui:brick.entry.door}} | A full-height 4-stud clamping door frame (18 plates high) sized for brick figures to walk through. |
+| {{ui:brick.entry.fence}} | A 4-stud-wide slatted clamping fence (3 plates high) for railings, yards and balconies. |
 
 **{{ui:library.section.bricksMotion}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:brick.entry.gear}} | A small 2-stud clamping gear (16 teeth) with a cross-axle bore that meshes on the stud grid. Set Bore rotation or half-tooth offset for alignment. |
-| {{ui:brick.entry.gearMedium}} | A medium 3-stud clamping gear (24 teeth) with a cross-axle bore for mid-ratio brick gear trains. Two 3-stud gears mesh exactly 3 studs apart. |
-| {{ui:brick.entry.gearLarge}} | A large 5-stud clamping gear (40 teeth) with a cross-axle bore for high-reduction brick drives. Set Bore rotation and Play for your axle. |
-| {{ui:brick.entry.wheel}} | A 3-stud-wide brick wheel with a cross-axle bore for vehicles and pulleys, printed flat. Set Diameter in studs, Width and Play. |
-| {{ui:brick.entry.axleHole}} | A 2 × 2 clamping plate with a vertical axle bore centred where four studs meet so shafts pass straight down. Set Length, Width and Play. |
+| {{ui:brick.entry.gear}} | A small 2-stud clamping gear (16 teeth) with a cross-axle hole that meshes on the stud grid. Use {{ui:prop.boreRotation}} to line up the teeth on the axle. |
+| {{ui:brick.entry.gearMedium}} | A medium 3-stud clamping gear (24 teeth) with a cross-axle hole; two of them mesh cleanly 3 studs apart. |
+| {{ui:brick.entry.gearLarge}} | A large 5-stud clamping gear (40 teeth) with a cross-axle hole for slow, high-torque brick drives. |
+| {{ui:brick.entry.wheel}} | A 3-stud brick wheel with a cross-axle hole for vehicles and pulleys, shaped to print flat. |
+| {{ui:brick.entry.axleHole}} | A 2 × 2 clamping plate with a vertical axle hole centred between four studs so shafts pass straight down. |
 
 **{{ui:library.section.bricksHinge}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | A compact 1 × 2 clamping hinge plate that pairs with a turned copy on a piece of 1.75 mm filament as a pin. Set Length, Width and Play. |
-| {{ui:brick.entry.hingeWide}} | A wider 2 × 4 clamping hinge plate for heavier lids, ramps and folding brick walls on a 1.75 mm filament pin. Set Length, Width and Play. |
+| {{ui:brick.entry.hinge}} | A compact 1 × 2 clamping hinge plate; print two, turn one around and push a piece of 1.75 mm filament through as the pin. |
+| {{ui:brick.entry.hingeWide}} | A wider 2 × 4 clamping hinge plate for heavier lids, ramps and folding walls, joined with a 1.75 mm filament pin. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | Shape | What it is for |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | A grid of individual stud-hole cutouts to group with any flat underside so your own shape clicks onto bricks. Set Length, Width and Play. |
-| {{ui:brick.type.undersideHole}} | Cuts the full hollow underside with grip tubes of a clamping plate into your own shape in one step. Set Length, Width, Plates depth and Play. |
-| {{ui:brick.type.looseStuds}} | A grid of loose studs without a baseplate to place and group onto any flat top so bricks click on top. Set Length, Width and Play. |
+| {{ui:brick.type.studHoles}} | A grid of stud-hole cutouts to group with any flat underside so your own shape clicks onto bricks. |
+| {{ui:brick.type.undersideHole}} | Cuts the full hollow underside with grip tubes of a clamping plate into your own shape in one step. |
+| {{ui:brick.type.looseStuds}} | A grid of loose studs without a baseplate to place and group onto any flat top so bricks click on top. |
 
 ## The shape's settings
 

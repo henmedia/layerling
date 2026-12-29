@@ -65,230 +65,230 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.box}} | En rektangulær klods til vægge, plader og kabinetter. Slå Ramme til for et åbent stel af 12 stænger, eller brug Hjørnerunding til bløde kanter. |
-| {{ui:shape.roundedBox}} | En klods hvor side-, top- og bundkanter allerede er afrundede. Indstil Hjørnerunding og Top/bund-afrunding, eller slå Ramme til for et afrundet skelet. |
-| {{ui:shape.cylinder}} | En rund søjle, skive eller tap med én diameter. Sænk Vinkel under 360° for et lagkagesnit, eller indstil Sider for glattere kurver. |
-| {{ui:shape.shapedCylinder}} | En cylinder hvis top og bund buer ud eller ind til kupler, skåle eller linser. Top, Bund og Åbning former fladerne eller gør den til en ring. |
-| {{ui:shape.slot}} | En afrundet stang eller slidsudskæring med halvcirkelformede ender, også til remskærme. Lille ende gør den smallere i den ene ende med fast centerafstand. |
-| {{ui:shape.ellipse}} | En oval søjle eller skive hvor længde og bredde indstilles hver for sig. Brug Sider til at styre, hvor glat den ovale kontur tegnes. |
-| {{ui:shape.polygon}} | Et regulært prisme med 3 til 24 sider til trekanter, sekskantlommer og mangekantede søjler. Sider, Hjørnerunding og Flad front justerer siderne. |
-| {{ui:shape.wedge}} | Et retvinklet trekantsprisme til ramper, hjørneforstærkninger og skrå beslag. Indtast en Hældningsvinkel, så tilpasses højden automatisk ved samme bredde. |
-| {{ui:shape.cove}} | En konkav liste til at runde indvendige hjørner, hvor to vægge mødes. Radius flader buen ud, og Kant afstumper de tynde ender til rent print. |
-| {{ui:shape.profileBar}} | En profilstang i I-, T-, U-, C-, Z-, L-, DIN-skinne-, notprofil- eller notindsats-tværsnit. Vælg Profiltype og indstil Krop- og Flangetykkelse. |
-| {{ui:shape.sphere}} | En hel kugle til greb, kugleled og pyntekupler. Indstil Diameter og Sider for at styre størrelse og glathed. |
-| {{ui:shape.cone}} | En tilspidset cylinder eller spids kegle til tragte, fødder og dyser. Sæt Topradius til 0 for en skarp spids eller højere for en keglestub. |
-| {{ui:shape.curvedCone}} | En kegle hvor væggen buer indad som en trompet eller udad som en kuppel. Topdiameter og Bøjning former krumningen. |
-| {{ui:shape.pyramid}} | En flersidet pyramide med 3 til 24 sider, hvor grundfladen forbliver ligesidet. Topstørrelse over 0 giver en flad afskåret top. |
-| {{ui:shape.trapezohedron}} | Et polyeder med drageflader på 3 til 24 sider, som standard en tisidet terning. Flad top og Flad bund skærer spidserne af til sten eller spillebrikker. |
-| {{ui:shape.gemstone}} | En pyntesten i rund-, smaragd-, prinsesse-, dråbe-, marquise- eller cabochonslibning. Flad bagside skærer undersiden flad til limning og støttefrit print. |
-| {{ui:shape.roof}} | Et ligebenet trekantsprisme der ligger fladt på sin bund som et sadeltag. Træk i tophåndtaget for kipning, mens bunden bliver på byggepladen. |
-| {{ui:shape.roundRoof}} | En liggende halvcylinder til buer, tunneler og afrundede låg. Sider gør hvælvingen glat, og i inspektøren kan enderne skrånes. |
-| {{ui:shape.halfSphere}} | En halvkugle på flad bund til kupler, apparatfødder og knapper. Indstil Diameter og Sider for størrelse og overfladeglathed. |
-| {{ui:shape.paraboloid}} | En glat parabolsk kuppel der spidser til mod en afrundet top for reflektorer, næser og fødder. Diameter, Højde og Sider former kurven. |
-| {{ui:shape.head}} | En glat hoved- og hjelmmodel uden ansigtstræk til cosplayhjelme og buster. Isse, Kæbe, Hals og Top former silhuetten fra æg til rør. |
-| {{ui:shape.egg}} | Et massivt æg eller to hule printbare halvdele der skrues, skubbes, klikkes, hængsles eller knækkes op. Dele vælger låsen, og Flad bund lader det stå. |
-| {{ui:shape.torus}} | En rund ring eller doughnut til håndtag, pakninger og øjer. Rørtykkelse sætter ringens tykkelse, mens Torussider og Trin styrer glatheden. |
-| {{ui:shape.sector}} | En flad cirkelsektor eller buet slids skåret med Vinkel fra 1 til 360°. Tilføj Inderdiameter for et ringsegment og Enderadius for runde ender. |
-| {{ui:shape.arrow}} | En flad lige eller buet pil til at vise retning på knapper og kabinetter. Skift mellem lige og buet, eller slå Dobbelt hoved til. |
+| {{ui:shape.box}} | En rektangulær klods til vægge, plader og kabinetter. Slå {{ui:prop.boxFrame}} til for en åben ramme af tolv stænger, eller rund kanterne med {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | En klods hvor side-, top- og bundkanter allerede er afrundede. Brug {{ui:prop.cornerFillet}} og {{ui:prop.topBottomFillet}} for blødere kanter, eller slå {{ui:prop.boxFrame}} til for en afrundet ramme. |
+| {{ui:shape.cylinder}} | En rund søjle, skive eller tap. Sænk {{ui:prop.cylinderAngle}} under 360° for at skære et lagkagestykke ud. |
+| {{ui:shape.shapedCylinder}} | En cylinder hvis top og bund buer udad som kupler eller indad som skåle eller linser. {{ui:prop.shapedOpening}} gør den til en ring. |
+| {{ui:shape.slot}} | En afrundet stang eller et langhul med halvcirkelformede ender, også praktisk til rembeskyttelser. {{ui:prop.slotSmallEnd}} gør den ene ende smallere, mens {{ui:prop.slotCentreDistance}} bevares. |
+| {{ui:shape.ellipse}} | En oval søjle eller skive, hvor længde og bredde kan indstilles hver for sig. |
+| {{ui:shape.polygon}} | En ligesidet søjle med 3 til 24 sider til trekanter, sekskantede møtriklommer og mangekanter. {{ui:prop.polygonFlat}} drejer en flad side fremad. |
+| {{ui:shape.wedge}} | En retvinklet kile til ramper, afstivere og skrå beslag. Indtast en {{ui:prop.wedgeAngle}}, så tilpasser højden sig automatisk ved samme bredde. |
+| {{ui:shape.cove}} | En hul buet liste, der afrunder et indvendigt hjørne, hvor to vægge mødes. {{ui:prop.coveLand}} flader de tynde kanter lidt ud, så de printer pænt. |
+| {{ui:shape.profileBar}} | En bjælke med I-, T-, U-, C-, Z-, L-, DIN-skinne-, notprofil- eller notindsats-tværsnit, valgt under {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | En massiv kugle til knopper, kugleled og runde afslutninger. |
+| {{ui:shape.cone}} | En spids eller fladtoppet kegle til tragte, fødder og dyser. Hold {{ui:prop.topRadius}} på 0 for en skarp spids, eller hæv den for en flad top. |
+| {{ui:shape.curvedCone}} | En kegle hvis side buer indad som en trompet eller udad som en kuppel, formet med {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | En pyramide med 3 til 24 sider, hvor grundfladen forbliver ligesidet, når du ændrer {{ui:prop.sides}}. Hæv {{ui:prop.topWidth}} over 0 for en flad top. |
+| {{ui:shape.trapezohedron}} | En form med 3 til 24 rombeformede flader til ædelsten eller terninger, som starter som en tisidet terning. {{ui:prop.trapezohedronTopFlat}} og {{ui:prop.trapezohedronBottomFlat}} skærer spidserne flade. |
+| {{ui:shape.gemstone}} | En pyntesten i rund-, smaragd-, princess-, pære-, marquise- eller cabochonslibning. Slå {{ui:prop.gemFlatBack}} til for at gøre bunden flad til limning og print uden støtte. |
+| {{ui:shape.roof}} | Et saddeltag der ligger fladt på sin grundflade. Træk i det øverste håndtag for at ændre rygningens højde, mens bunden bliver på byggepladen. |
+| {{ui:shape.roundRoof}} | En liggende halvcylinder på sin flade side til buer, tunneller og afrundede låg. |
+| {{ui:shape.halfSphere}} | En kuppel på flad bund til fødder, knapper og runde kapper. |
+| {{ui:shape.paraboloid}} | En glat kuppel der spidser til mod en afrundet spids, god til reflektorer, næsekegler og fødder. |
+| {{ui:shape.head}} | En glat hoved- og hjelmform uden ansigtstræk til cosplay-hjelme eller stativer. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} og {{ui:prop.headTop}} former den fra æg til rør. |
+| {{ui:shape.egg}} | Et massivt æg eller to hule printbare halvdele, der skrues, skubbes, klikkes, hængsles eller knækkes fra hinanden under {{ui:prop.eggParts}}. {{ui:prop.eggBase}} får det til at stå oprejst. |
+| {{ui:shape.torus}} | En rund ring eller donut til greb, pakninger og øjer. {{ui:prop.torusTube}} bestemmer ringens tykkelse, og {{ui:prop.torusHollow}} gør den til et hult rør. |
+| {{ui:shape.sector}} | Et fladt lagkagestykke, en ringbue eller en buet slids skåret med {{ui:prop.sectorAngle}}. Tilføj {{ui:prop.innerDiameter}} for et ringstykke og {{ui:prop.sectorEndRadius}} for at runde enderne. |
+| {{ui:shape.arrow}} | En flad pil til retningsvisning på knapper, låg og kabinetter. Skift {{ui:prop.arrowStyle}} mellem {{ui:arrow.straight}} og {{ui:arrow.curved}}, eller tilføj {{ui:prop.arrowDouble}}. |
 
 **{{ui:library.section.vessels}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.loft}} | En glidende overgang mellem forskellige bund- og topformer, f.eks. firkant til rund for slangeadaptere. Væg gør den hul, og Blød giver en S-kurve. |
-| {{ui:shape.tube}} | Et lige hult rør eller bøsning med rund, firkantet, sekskantet eller ottekantet profil. Indtast to af Yderdiameter, Inderdiameter og Vægtykkelse. |
-| {{ui:shape.bentTube}} | Et rør eller U-kanal af op til tolv lige stykker og bøjninger til rør- og kabelføring. Indstil Stykke-længde, Bøjningsvinkel og Rul pr. sektion. |
-| {{ui:shape.vase}} | En formet beholder med justerbar profil, ribber, snoning og valgfri udskæringer til vaser og kurve. Formål, Profil og Vægtykkelse styrer formen. |
-| {{ui:vase.purposePot}} | En urtepotte i klassisk, kar- eller skålform med drænhuller samt valgfri underskål, inderpotte eller vægbeslag. Drænhuller og Underskål styrer tilbehøret. |
-| {{ui:prop.vaseLamp}} | En støttefri lampeskærm i kegle-, klokke-, kuppel-, lanterne- eller tromleform med fatningsholder eller lampefod. Skærmform, Eger og Pærefrigang tilpasser den. |
+| {{ui:shape.loft}} | En jævn overgang mellem to forskellige omrids, som firkantet til rund til slangeadaptere. Indstil {{ui:prop.loftWall}} for en hul kanal og {{ui:prop.loftSmooth}} for en S-kurve. |
+| {{ui:shape.tube}} | Et lige hult rør eller en bøsning med rund, firkantet, sekskantet eller ottekantet profil. Indtast to af {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} og {{ui:prop.bentTubeWall}}, så følger den tredje. |
+| {{ui:shape.bentTube}} | Et rør eller en U-kanal bygget af op til tolv lige stykker og bøjninger til føringer og kabler. En U-kanal kan også få et {{ui:prop.uChannelLid}}. |
+| {{ui:shape.vase}} | En beholder med eget omrids, ribber, vrid og overflademønstre til vaser og kurve. Slå {{ui:prop.vaseVaseMode}} til for print i én ubrudt spiralvæg. |
+| {{ui:vase.purposePot}} | En urtepotte med {{ui:prop.vaseDrainHoles}} i bunden og valgfri matchende {{ui:prop.vaseSaucer}}, inderpotte eller vægbeslag. |
+| {{ui:prop.vaseLamp}} | En støttefri lampeskærm i kegle-, klokke-, kuppel-, lanterne- eller tromleform med fatningsholder eller fod. {{ui:prop.vaseLampBulb}} tjekker om din pære passer indeni. |
 
 **{{ui:library.section.holes}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.counterbore}} | Et cylindrisk forsænket hul der sænker en unbrakoskrue (DIN 912) under overfladen. Vælg Skruestørrelse (M2–M30) eller slå Langhul til for justering. |
-| {{ui:shape.countersink}} | Et konisk hul der sænker en undersænket skrue (DIN 7991) plant med overfladen. Vælg Skruestørrelse eller Begge sider for dobbelt affasning. |
-| {{ui:shape.teardrop}} | Et vandret skruehul med en 45°-spids øverst, så broer ikke synker ved print uden støtte. Indstil Diameter og Længde gennem væggen. |
-| {{ui:shape.port}} | En sidevendt paneludskæring til USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, lyd eller trykknapper. Vælg Stiktype og tilføj Frigang til printede kabinetter. |
-| {{ui:shape.keyhole}} | En nøglehulsudskæring i bagsiden af en del til ophængning på vægskrue eller søm. Hoveddiameter, Skaftbredde og Slidslængde tilpasser den. |
-| {{ui:threadInsert.title}} | Skærer et nøjagtigt bundhul til en indsmeltet messing-gevindbøsning direkte i det valgte emne. Vælg bøsningsstørrelse og træk ringen hen på en flade. |
-| {{ui:magnetPocket.title}} | Skærer en forsænket lomme med smallere limbrønd under til en rund magnet direkte i det valgte emne. Vælg Magnetstørrelse og placér den på en flade. |
+| {{ui:shape.counterbore}} | Et trindelt {{ui:inspector.hole}}, der sænker en cylinderskrue (DIN 912) under overfladen. Vælg {{ui:prop.screwHoleSize}} eller slå {{ui:prop.screwHoleSlot}} til for justeringsrum. |
+| {{ui:shape.countersink}} | Et kegleformet {{ui:inspector.hole}}, der lader en undersænket skrue (DIN 7991) flugte med overfladen. Slå {{ui:prop.screwHoleBothSides}} til for at undersænke en plade fra begge sider. |
+| {{ui:shape.teardrop}} | Et vandret skrue-{{ui:inspector.hole}} med en 45° spids top, så vandrette huller printer rent uden at hænge eller kræve støtte. |
+| {{ui:shape.port}} | En udskæring som {{ui:inspector.hole}} til paneler til USB, HDMI, DisplayPort, RJ45, lyd, panelknapper, XT60 eller D-Sub-stik. Vælg {{ui:prop.portPreset}} og tilføj {{ui:prop.portClearance}}, så stikkene passer i printede vægge. |
+| {{ui:shape.keyhole}} | Et nøglehuls-{{ui:inspector.hole}} til bagsiden af en del, så den glider over en vægskrue eller et søm og hænger fladt. |
+| {{ui:threadInsert.title}} | Skærer et matchende bundhul til en indsmeltningsbøsning af messing direkte ind i den valgte krop. Vælg {{ui:threadInsert.size}} og klik på en flade for at placere det. |
+| {{ui:magnetPocket.title}} | Skærer en forsænket lomme med en mindre limbrønd nedenunder til en rund magnet direkte ind i den valgte krop. Vælg {{ui:magnetPocket.size}} og klik på en flade for at placere den. |
 
 **{{ui:library.section.connections}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.thread}} | Gevindstang, skrue med hoved og kærv, tilhørende møtrik eller gevindhul i metrisk, tomme, rør eller flaske. Rolle, Størrelse og Frigang sikrer god pasning. |
-| {{ui:shape.washer}} | En flad rund skive efter ISO 7089 til at fordele bolttryk eller skabe afstand. Vælg Skruestørrelse eller indtast egne ydre, indre og tykkelsesmål. |
-| {{ui:shape.finishingWasher}} | En hvælvet rosetskive der giver en undersænket skrue et pænt leje på træ eller dæksler. Vælg Skruestørrelse (M2–M20) for matchende hul og forsænkning. |
-| {{ui:shape.turningKnob}} | Et stjerne-, vinge-, viser- eller riflet drejegreb til en købt bolt, møtrik, bøsning eller aksel. Grebstil og Centerlomme tilpasser til delen. |
-| {{ui:shape.hinge}} | Et hængsel printet i ét stykke som stift-, stiftløst, kegle-, aftageligt eller klikhængsel med skruehuller. Frigang styrer gangen, Vinkel viser foldning. |
-| {{ui:shape.foldingHandle}} | Et bærehåndtag printet i ét stykke der folder fladt mod en flade eller ned i en fordybning. Spænd, Rækkevidde, Montering og Spillerum gør det frit. |
-| {{ui:shape.dovetail}} | En glidende svalehalesamling der låser to dele langs én akse. Duplikér den som hul med ekstra Frigang, så det printede par glider let. |
-| {{ui:shape.pipeClamp}} | En klamme til ét eller to rør eller kabler som hel ring, to halvdele, vægbøjle eller P-klips. Rørdiameter, Klammestil og Skruestørrelse bestemmer formen. |
+| {{ui:shape.thread}} | Bygger en gevindstang, skrue, møtrik eller indvendigt gevind som {{ui:inspector.hole}} i metriske, tomme-, rør- eller flaskemål under {{ui:inspector.threadRole}}. Tilføj {{ui:prop.clearance}}, så printede gevind drejer let. |
+| {{ui:shape.washer}} | En flad rund skive efter ISO 7089 til at fordele skruetryk eller skabe afstand mellem dele, indstillet via {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | En hvælvet pynteskive, der giver en undersænket skrue et pænt leje på træ eller paneler, tilpasset med {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | En drejeknap til købte bolte, møtrikker, indsatser eller aksler. Vælg ydre form under {{ui:prop.turningKnobGrip}} og lommen til beslaget under {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | Et print-på-plads hængsel med stift, uden stift, konisk, aftageligt eller klikbart, med valgfrie skruehuller. {{ui:prop.hingeClearance}} holder det letgående, og {{ui:prop.hingeAngle}} viser hvordan det folder. |
+| {{ui:shape.foldingHandle}} | Et print-på-plads bærehåndtag, der folder fladt ind mod en væg eller ned i en fordybning under {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} styrer hvor let leddet løsner sig. |
+| {{ui:shape.dovetail}} | En glidende svalehalesamling, der låser to dele sammen i én retning. Duplikér den som et {{ui:inspector.hole}} med {{ui:prop.dovetailClearance}} for at skære den tilsvarende rille. |
+| {{ui:shape.pipeClamp}} | En bøjle til ét eller to rør eller kabler. Skift {{ui:pipeClamp.parts}} mellem {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} og {{ui:pipeClamp.pClip}}. |
 
 **{{ui:library.section.enclosure}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.screwBoss}} | En rund skruetårn med affaset hul til indsmeltemøtrikker eller selvskærende skruer i kabinetter. Fastgørelse, Størrelse og Ribber øger styrken. |
-| {{ui:shape.snapFit}} | En fjedrende snaphage med tilhørende modpart, så låg klikker i uden skruer. Del, Underskæring og Holdevinkel styrer fast eller aftagelig låsning. |
-| {{ui:shape.latch}} | En udvendig to-pins kliklås til æsker og låg med separate tappe og påklikket bøjle. Bredde, Greb og Tapafstand tilpasser til samlingen. |
-| {{ui:shape.rib}} | En lige afstivningsribbe eller trekantet hjørnekile der styrker tynde vægge og bunde. Slå Fod til for en bredere fodplade mod vridning. |
+| {{ui:shape.screwBoss}} | En rund skruetårn med affaset skruehul til indsmeltningsmøtrikker eller selvskærende skruer i kabinetter. Vælg {{ui:prop.screwBossFastener}} og tilføj {{ui:prop.screwBossGussets}} til at afstive høje tårne. |
+| {{ui:shape.snapFit}} | En fjedrende klikkrog med modstykke, så låg klikker i uden skruer. Vælg {{ui:prop.snapFitPart}} for begge eller én halvdel, og brug {{ui:prop.snapFitRetainAngle}} for fast eller aftagelig lås. |
+| {{ui:shape.latch}} | En udvendig kasselås af to vægstifter og en klikbøjle. Vælg {{ui:prop.snapFitPart}} for begge sammen eller hver for sig, og tilpas lågsamlingen med {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | En lige afstivningsribbe eller trekantet hjørnestøtte, der styrker tynde vægge og bunde. Slå {{ui:prop.ribFoot}} til for en bredere fod mod vridning. |
 
 **{{ui:library.section.mechanics}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.spring}} | En skruefjeder, flad bølgefjeder eller spiralfjeder til eftergivende mekanismer. Vælg Fjedertype og justér Vindinger samt Tråd- eller Båndtykkelse. |
-| {{ui:shape.gear}} | Et lige-, skrå-, sildebens-, kegle-, indvendigt, tandstangs-, snekke-, snekkehjuls- eller skraldetandhjul. Type, Tænder og Modul sikrer rent indgreb. |
-| {{ui:shape.wormGearSet}} | Indsætter en matchet snekke og snekkehjul direkte i indgreb til vinkelgear med høj udveksling. Modul, Hjultænder og Snekkeindgange styrer det. |
-| {{ui:shape.hirth}} | En selvcentrerende tandkobling hvis omvendte kopi låser i faste vinkeltrin. Tænder, Tandhøjde og Symmetrisk eller Savprofil styrer skraldefunktion. |
-| {{ui:shape.pulley}} | En GT2-tandremsskive (2 mm deling) eller kileremsskive med flanger, nav og motoraksel- eller lejehul. Tænder, Rembredde og Hul tilpasser den. |
-| {{ui:shape.ropePulley}} | Et rillet rebhjul med halvcirkelformet spor og sideflanger til snore, liner og kabler. Rebdiameter, Spordiameter og valgfrit lejesæde styrer pasformen. |
-| {{ui:shape.bearing}} | Et glideleje printet i ét stykke af to koncentriske ringe med 45° V-ryg, der drejer uden støtte. Vælg Lejeforvalg (som 608) og Frigang. |
-| {{ui:shape.stepperMotor}} | En målfast NEMA 17-stepmotor som skabelon til beslag og kabinetter. Skift til hul med Frigang og Rækkevidde for center-, skrue- og kabelhuller. |
+| {{ui:shape.spring}} | En skrue-, bølge- eller urværks-spiralfjeder til printede dele der skal fjedre, valgt under {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Bygger lige-, skrå-, pile-, kegle-, indvendige-, tandstangs-, snekke-, snekkehjul- og skraldetandhjul under {{ui:inspector.gearType}}. Sammenkobler du tandhjul, skal de have samme {{ui:prop.gearModule}}. |
+| {{ui:shape.wormGearSet}} | Placerer en matchende snekke og et buet snekkehjul direkte i indgreb til kompakte vinkeldrev med høj udveksling. |
+| {{ui:shape.hirth}} | En fortandet koblingsskive, der låser sammen med en vendt kopi af sig selv i faste vinkler. Skift {{ui:prop.hirthProfile}} til {{ui:hirth.profileSaw}} for en envejsskralde. |
+| {{ui:shape.pulley}} | En GT2-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | En remskive med rund rille og sideflanger til snore, reb og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | Et print-på-plads glideleje af to indespærrede ringe, der drejer uden støtte. Vælg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} til din printer. |
+| {{ui:shape.stepperMotor}} | En målfast NEMA 17-steppermotorskabelon til beslag og kabinetter. Skift den til et {{ui:inspector.hole}} med {{ui:stepperMotor.clearance}} og {{ui:stepperMotor.pilotReach}} for automatisk at skære motoråbninger. |
 
 **{{ui:library.section.systems}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.gridfinity}} | Modulære Gridfinity-kasser og bundplader på 42 mm-nettet med skillerum, etiketter, skovlkant og stablekant. Gitterenheder, Højde og Deltype styrer. |
-| {{ui:shape.toolInsert}} | En skumlignende værktøjsbakke med udskæringer omkring værktøj eller fotos, valgfrit på Gridfinity-bund. Bakkemål, Dybde og udskæringer sættes i dialogen. |
-| {{ui:shape.sbcBoard}} | Målfaste skabeloner til Raspberry Pi, ESP32, Arduino og andre printkort til kabinetdesign. Som hul med Rækkevidde skæres portene rent gennem væggen. |
-| {{ui:shape.fan}} | Målfaste skabeloner til 16 radialblæsere og aksialblæsere (som 5015 eller 4010) til luftkanaler. Som hul med Rækkevidde skæres luft- og skrueåbninger. |
-| {{ui:shape.vesaPlate}} | En flad monteringsplade med 75 × 75 mm eller 100 × 100 mm VESA-hulbillede til skærme og mini-pc'er. Mønster, Tykkelse og Huldiameter tilpasser den. |
-| {{ui:shape.energyChain}} | En energikæde printet i ét stykke i spiral til bevægelige kabler med valgfri endebeslag. Størrelse (10×15 eller 15×20), Længde og Stiftslør styrer den. |
-| {{ui:shape.marbleTrack}} | Lige, buede eller spiralformede banestykker til kuglebaner og små biler med filament-styrehuller. Type, Hældning, Bundform og Kuglediameter tilpasser. |
+| {{ui:shape.gridfinity}} | Modulære Gridfinity-kasser, bakker og bundplader på 42 mm-gitteret, med skillevægge, etiketter, gribeflader og stablekanter, valgt under {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | En skræddersyet værktøjsindsats med lommer aftegnet fra et foto eller en SVG, klar til en skuffe eller en {{ui:toolInsert.base.gridfinity}}-bund. |
+| {{ui:shape.sbcBoard}} | Målfaste skabeloner til Raspberry Pi, ESP32, Arduino og lignende kort til at bygge kabinetter omkring. Som {{ui:inspector.hole}} med {{ui:sbcBoard.reach}} skærer stikkene direkte gennem kabinetvæggen. |
+| {{ui:shape.fan}} | Målfaste skabeloner til radialblæsere og aksialblæsere (som 5015 eller 4010) til luftkanaler og beslag. Sæt som {{ui:inspector.hole}} med {{ui:fan.inletReach}} og {{ui:fan.outletReach}} for at skære luft- og skrueåbninger. |
+| {{ui:shape.vesaPlate}} | En flad monteringsplade med VESA-firehulsmønsteret på 75 × 75 mm eller 100 × 100 mm til skærme og mini-pc'er, valgt under {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | En print-på-plads kabelkæde rullet op i en spiral til bevægelige kabler, med valgfrie endeled. Vælg {{ui:energyChain.size}} og juster {{ui:energyChain.pinPlay}}, så leddene bevæger sig frit. |
+| {{ui:shape.marbleTrack}} | Lige, buede eller spiralformede banestykker til kuglebaner og små legetøjsbiler, med styrestifthuller tilpasset filament. |
 
 **{{ui:library.section.wallSystem}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.skadis}} | En hulplade-krogplade til 5 × 15 mm slidser i 40 mm gitter, glat eller med J-krog, dobbeltarm, gaffel, hylde eller tappe. Krogstil og Kliklås tilpasser. |
-| {{ui:shape.skadisBin}} | En åben hulplade-boks med bagkroge, valgfri etiketlomme, grebsudskæring og skillerum. Bredde, Dybde, Skillerum og Kliklås indstiller den. |
-| {{ui:shape.skadisCup}} | Et rundt eller ovalt hulplade-bæger med bagkroge til penne, værktøj eller dåser (bund 0 giver åben bund). Diameter, Dybde og Bundtykkelse former det. |
-| {{ui:shape.skadisBoard}} | En printbar hulplade med 5 × 15 mm slidser i 40 mm gitter, vægafstande, letvægtsmønstre og puslespilsdeling. Størrelse, Mønster og Deling passer til dit bed. |
-| {{ui:shape.skadisRail}} | En bagplade med lodrette nøglehulsslidser i 25 mm gitter der skubbes ned på runde eller ottekantede vægtappe. Slidstype og Pladetykkelse indstilles. |
-| {{ui:shape.skadisRailPeg}} | En enkelt 20 mm rund vægtap med forsænket 4 mm skruehul der passer til Slidsbagpladen. Skru den på væg eller plade for at hænge tilbehør. |
-| {{ui:shape.skadisOpenGrid}} | En modulær openGrid-vægflise på 28 mm cellegitter med kantkoblingslommer. Vælg Fuld (6,8 mm, dobbeltsidet) eller Lite (4 mm, skruet) og celletal. |
-| {{ui:shape.skadisOpenGridSnap}} | En frontplan klips der klikker i en 28 mm openGrid-celle, så du kan gruppere din egen holder på den. Vælg Fuld eller Lite tykkelse til pladen. |
-| {{ui:shape.skadisOpenGridConnector}} | En dobbeltsidet klips der klikker i kantlommerne på to tilstødende openGrid-plader og låser dem kant mod kant. Passer til både Fuld og Lite. |
-| {{ui:shape.skadisTClip}} | En kvartomdrejningslås der låser gennem et T-Clip Seat i en 5 × 15 mm slids uden støtte. Vælg Standard (drejestang) eller Plan samt Pladetykkelse. |
-| {{ui:shape.skadisTClipSeat}} | Det forsænkede sæde der holder en Nordic T-Clip på din egen del. Slå Skær hul til med din Vægtykkelse, så gruppering skærer monteringshullet selv. |
-| {{ui:shape.skadisJoiner}} | En flad bagplade med tappe der samler to hulplader bagfra, så 40 mm-gitteret flugter hen over samlingen. Pladetykkelse og Frigang styrer pasningen. |
-| {{ui:shape.skadisEdgeJoiner}} | En lav C-klips der glider over yderkanten hvor to hulplader mødes uden at spærre slidser. Pladetykkelse og Frigang giver et fast greb. |
-| {{ui:shape.skadisSnapPeg}} | En enkelt hulpladetap med indbygget topfjeder der klikker i én 5 × 15 mm slids og bliver siddende ved løft. Armlængde og Spidshøjde tilpasser den. |
-| {{ui:shape.frenchCleat}} | Et sæt sammenlåsende 45°-skrå væglister så tunge ting hænger sikkert og løftes lige af. Vælg Begge, Væg- eller Bærelister samt Vinkel, Længde og Skruer. |
-| {{ui:shape.shelfConnector}} | Et U-profilbeslag der samler træ- eller printplader til en reol som hjørne, T, kryds, lige eller 3D-hjørne. Type, Pladetykkelse og Frigang styrer pasningen. |
+| {{ui:shape.skadis}} | En hultavle-krogplade til 5 × 15 mm-slidser på et 40 mm-gitter, glat eller med J-krog, dobbeltarm, gaffel, hylde eller stifter under {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} forhindrer den i at løfte sig af. |
+| {{ui:shape.skadisBin}} | En åben hultavlekasse med bagkroge, valgfri etiketholder, gribefordybninger og skillevægge. Slå {{ui:prop.skadisSnapLock}} til, så den bliver siddende, når du tager noget op. |
+| {{ui:shape.skadisCup}} | En rund eller oval hultavlekop med bagkroge til kuglepenne, værktøj eller spraydåser. Sæt {{ui:prop.skadisFloor}} til 0 for at gøre den til en åben ringholder. |
+| {{ui:shape.skadisBoard}} | En printbar hultavle med 5 × 15 mm-slidser på et 40 mm-gitter, vægafstandsstykker og letvægtsmønstre. Brug {{ui:prop.skadisSplit}}, når tavlen er større end dit printbed. |
+| {{ui:shape.skadisRail}} | En bagplade med lodrette nøglehulsslidser på et 25 mm-gitter, der glider ned over runde eller ottekantede vægknopper, valgt under {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | En enkelt 20 mm rund vægknop med undersænket skruehul, der passer til {{ui:shape.skadisRail}}. Skru den fast på en væg eller plade for at hænge tilbehør på. |
+| {{ui:shape.skadisOpenGrid}} | En modulær openGrid-vægplade på et 28 mm-cellegitter med lommer til kantsamlere. Vælg {{ui:skadis.openGridFull}} eller {{ui:skadis.openGridLite}} under {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | En frontplan klemme, der klikker ind i en 28 mm openGrid-celle, så du kan gruppere din egen holder på den. Tilpas den til pladen under {{ui:prop.skadisOpenGridType}} med {{ui:skadis.openGridSnapFull}} eller {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | En dobbeltsidet klemme, der klikker ind i kantlommerne på to tilstødende openGrid-plader for at låse dem kant mod kant. |
+| {{ui:shape.skadisTClip}} | En kvartomdrejnings-hultavlelås, der låser gennem et {{ui:shape.skadisTClipSeat}} ind i en 5 × 15 mm-slids uden støtte. Vælg {{ui:skadis.tClipStandard}} eller {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | Det forsænkede sæde, der holder en {{ui:shape.skadisTClip}} på din egen del. Slå {{ui:prop.tClipSeatHole}} til og indstil {{ui:prop.tClipSeatWall}}, så gruppering automatisk skærer det runde monteringshul. |
+| {{ui:shape.skadisJoiner}} | En flad bagplade med tappe, der bygger bro over samlingen bag to hultavler, så deres 40 mm-slidsgitter holder linjen. |
+| {{ui:shape.skadisEdgeJoiner}} | En slank C-klemme, der glider over yderkanten hvor to hultavler mødes, uden at blokere nogen slidser. |
+| {{ui:shape.skadisSnapPeg}} | En enkelt hultavlestift med indbygget topfjeder, der klikker ind i én 5 × 15 mm-slids og bliver siddende, når du løfter ting af. |
+| {{ui:shape.frenchCleat}} | Et par indgribende skrå væglister, så tunge ting hænger sikkert og kan løftes lige af. Vælg begge lister eller én halvdel under {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | Et U-profilbeslag, der samler træ- eller printede plader til en reol som hjørne, T, kryds, lige eller 3D-hjørne under {{ui:prop.shelfConnectorType}}. |
 
 **{{ui:library.section.lettering}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.text}} | 3D-tekst i indbyggede eller egne skrifttyper, lige, langs en cirkelbue eller på en fri kurve. Tekst, Skrifttype, Højde og Bue eller Kurve styrer udtrykket. |
-| {{ui:shape.braille}} | Hævede taktile brailleprikker efter international standard (Marburg Medium) til skilte og mærkater. Skriv teksten og vælg Grad 1 eller Grad 2. |
-| {{ui:shape.nameTag}} | Et færdigt nøglerings- eller bagageskilt med hævet kant, øje og egen tekst i printbare farvelag. Tekst, Kant, Hulposition og Skrifttype tilpasser det. |
-| {{ui:shape.iconTag}} | Et printbart skilt eller mærke der kombinerer et ikon fra biblioteket med valgfri tekst, kant og ophængsøje. Vælg Ikon, Form og Ramme i dialogen. |
-| {{ui:shape.qrCode}} | En hævet eller forsænket 3D QR-kode til links, wi-fi-login eller visitkort, klar til tofarvet print. Indtast indhold og sæt Modulstørrelse og Fejlkorrektion. |
+| {{ui:shape.text}} | 3D-tekst i indbyggede eller dine egne skrifttyper. Slå {{ui:prop.textCurved}} til for en cirkelbue eller {{ui:prop.textPath}} for at lægge tekst langs en fri kurve. |
+| {{ui:shape.braille}} | Hævede følbare braillepunkter i størrelse efter ISO 17049 til etiketter og skilte. Skriv din tekst og vælg oversættelsen under {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Et færdigt nøglerings- eller bagageskilt med hævet tekst, kant og øje i printbare farvelag. Slå {{ui:nameTag.flush}} til for at printe alle farver fladt med forsiden nedad. |
+| {{ui:shape.iconTag}} | Et printbart skilt eller badge lavet af dit eget SVG-, PNG- eller JPG-ikon i farvelag, eventuelt med antal til at fylde en byggeplade. |
+| {{ui:shape.qrCode}} | En 3D QR-kode til links, wifi-login eller visitkort, klar til tofarvet print. Vælg kun kode, hævet eller graveret under {{ui:qrCode.style}}. |
 
 **{{ui:library.section.decorative}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.star}} | Et flertakket stjerneprisme til pynt, stempler og dekorative udskæringer. Takker og Inderradius afgør om den får skarpe stråler eller en kompakt form. |
-| {{ui:shape.heart}} | En symmetrisk 3D-hjerteform til gaver, vedhæng og kageudstikkere. Indstil Bredde, Længde og Højde, eller kombinér med Hul og Udstikker. |
-| {{ui:shape.crescent}} | En buet halvmåneform til smykker, vedhæng og dekorative indlæg. Justér Indre forskydning og Størrelse for at gøre halvmånen smal eller fyldig. |
-| {{ui:shape.knurl}} | En rund grebcylinder med lige, krydsede eller bløde runde riller til knapper og værktøjsgreb. Mønster, Antal riller, Dybde og Endefasning styrer grebet. |
-| {{ui:shape.patties}} | En mønsterplade fyldt med gentagne huller eller hævede motiver (bikube, gitter, striber, hjerter) til skabeloner og gitre. Mønster, Afstand og Kant styrer. |
-| {{ui:shape.pictureFrame}} | En printbar billedramme med fals, bagplade, støttefod eller vægophæng til fotos og litofaner. Billedbredde, Billedhøjde, Kant og Bagtype tilpasser. |
+| {{ui:shape.star}} | En mange-takket stjerne til pynt, stempler og udskæringer. Ændr {{ui:prop.starPoints}} og {{ui:prop.starInnerSize}} fra skarpe stråler til et kompakt emblem. |
+| {{ui:shape.heart}} | Et 3D-hjerte til gaver, vedhæng og indlæg. {{ui:prop.heartTipFillet}} bløder den skarpe bundspids op, og {{ui:editor.tool.cookieCutter}} gør det til en kageudstikker. |
+| {{ui:shape.crescent}} | En halvmåne til smykker, vedhæng og indlæg. {{ui:prop.crescentThickness}} gør buen tynd eller fyldig, og {{ui:prop.crescentTipFillet}} bløder de to spidser op. |
+| {{ui:shape.knurl}} | En rund grebscylinder med lige, krydsede eller bløde runde riller til knapper og værktøjsgreb, valgt under {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | En plade fyldt med gentagne huller eller hævede figurer (bikage, gitter, striber, hjerter) til skabeloner, gitre og stempler. Vælg {{ui:prop.pattiesPattern}} og {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | En printbar ramme med fals, bagplade, fod eller vægophæng til billeder og litofaner. |
 
 **{{ui:library.section.helpers}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:shape.ruler}} | En aktiv målelineal der viser og ændrer målene på berørende former direkte i visningen og aldrig eksporteres. Stil den op for at måle højder. |
+| {{ui:shape.ruler}} | En aktiv målelineal, der viser og ændrer størrelsen på berørende former direkte i visningen og aldrig eksporteres. Stil den oprejst for at måle højder. |
 
 **{{ui:library.section.architecture}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | Engelske cottage-døre, blyindfattede ruder, delte stalddøre, kviste og stenskorstene (8 dele) til modelhuse. Vælg Model og Skala (O–N). |
-| {{ui:archPart.cat.klinker_stadthaus}} | Murstensvinduer, vognporte, butiksfacader, stikskifter og murkroner (13 dele) til modelbaner. Vælg Model, Skala og Murudskæring. |
-| {{ui:archPart.cat.viktorianisch}} | Viktorianske dobbeltbuevinduer, skydevinduer, engelske butiksfacader, arkader og karnapper (5 dele) til ældre bygninger. Vælg Model og Skala. |
-| {{ui:archPart.cat.industrie}} | Industrielle støbejernsvinduer, fabriksporte, skydedøre, shedtagsvinduer og hule skorstene (8 dele). Vælg Model, Skala og Åbning. |
-| {{ui:archPart.cat.western}} | Old West svingdøre, falske facader, verandadøre med halvtag og gavlvinduer (4 dele) til western-dioramaer. Vælg Model og Skala. |
-| {{ui:archPart.cat.gotik}} | Gotiske spidsbue- og stavværksvinduer, tvillingelancetter, rosetvinduer, portaler, skydeskår og gargoyler (6 dele). Vælg Model og Skala. |
-| {{ui:archPart.cat.schilder}} | Historiske udhængsskilte, våbenskjolde, westerngalgeskilte og facadeskilte med egen tekst (4 dele). Indstil Tekst og Begge sider. |
-| {{ui:archPart.cat.klassisch}} | Klassiske europæiske buevinduer, skodde- og altankassevinduer, runde okuli, fyldings-, ladeporte og karnapper (9 dele). Vælg Model og Skala. |
-| {{ui:archPart.cat.dach}} | Sadel-, trekant-, tønde- og pultkviste samt en røg-klar tagskorsten (5 dele), der lander lige på skrå tage. Vælg Model og Taghældning. |
-| {{ui:shape.houseRoof}} | Et komplet modelhustag som sadel-, valm-, halvvalm-, mansard- eller pulttag der printer fladt uden støtte. Tagtype, Hældning og Udhæng bestemmer formen. |
-| {{ui:shape.corrugatedSheet}} | Bølgeplader til tag og facade i bølge-, trapez-, ribbe-, R-, Ag- eller stående fals-profil. Profiltype, Deling og Pladetykkelse styrer mønstret. |
-| {{ui:shape.windowFrame}} | En flad vinduesramme med jævnt fordelte ruder målt i millimeter til modelbygninger. Kolonner, Rækker, Kant- og Sprossebredde inddeler åbningerne. |
-| {{ui:shape.cagedLadder}} | En opretstående fast stige med valgfri sikkerhedskurv til modelsiloer, tanke og industrivægge. Højde, Trinafstand og Sikkerhedskurv tilpasser den. |
-| {{ui:shape.entryStairs}} | En kort indgangstrappe til modelbygninger med øverste repos i massiv beton eller åbent træ med gelænder. Stigning, Trin, Stil og Gelænder tilpasser den. |
-| {{ui:shape.gratingPlatform}} | Et industrielt gangdæk med massivt relief eller åben stangrist og kantgelændere med stigeåbning. Risttilstand, Gelændere og Åbning styrer. |
+| {{ui:archPart.cat.cottage}} | Engelske cottage-døre, blyindfattede ruder med romber, delte stalddøre, øjenbrynskviste og stenskorstene til modelhuse i gængse modeltogsstørrelser. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Murstens-byhusvinduer, portåbninger, butiksfacader, murstensbuer og murafdækninger til modelanlæg. {{ui:archPart.addCutout}} tilføjer automatisk den matchende vægåbning. |
+| {{ui:archPart.cat.viktorianisch}} | Viktorianske tvillingebuevinduer, skydevinduer, engelske butiksfacader, arkader og karnapper til historiske modelbygninger. |
+| {{ui:archPart.cat.industrie}} | Støbejerns-fabriksvinduer, fabriksporte, skydedøre, savtaks-ovenlys og hule skorstene til industrimodeller. {{ui:archPart.addCutout}} tilføjer den matchende vægåbning. |
+| {{ui:archPart.cat.western}} | Gamle western-saloon svingdøre, falske facader, verandadøre med halvtag og gavlindrammede vinduer til western-dioramaer. |
+| {{ui:archPart.cat.gotik}} | Gotiske spidsbuevinduer med stavværk, tvillingelancetter, rosetvinduer, gavlportaler, skydeskår og vandspyd til borge og kirker. |
+| {{ui:archPart.cat.schilder}} | Historiske kro-hængeskilte, våbenskjolde, galgeskilte og butiksskilte med din egen tekst. Slå {{ui:archPart.textBothSides}} til på hængeskilte. |
+| {{ui:archPart.cat.klassisch}} | Klassiske europæiske buevinduer, vinduer med skodder eller blomsterkasser, runde okseøjer, fyldningsdøre, ladedøre og karnapper. {{ui:archPart.addCutout}} tilføjer den matchende vægåbning. |
+| {{ui:archPart.cat.dach}} | Saddel-, trekant-, tønde- og pulttagskviste samt en hul skorsten, der sidder direkte på skrå tage. Tilpas taghældningen med {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | Et komplet modelhustag som saddel-, valm-, halvvalm-, mansard- eller pulttag under {{ui:houseRoof.type}}, designet til at printe fladt uden støtte. |
+| {{ui:shape.corrugatedSheet}} | Bølgeplader til tage og facader i bølge-, trapez-, ribbe-, R-, Ag- eller stående fals-profil under {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | En flad vinduesramme med jævnt fordelte ruder målt i millimeter til modelbygninger. |
+| {{ui:shape.cagedLadder}} | En opretstående fast stige til modelsiloer, tanke og industrivægge, med valgfri {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | En kort indgangstrappe til modelbygninger med repos øverst og valgfrit gelænder, i massiv beton eller åbent træ under {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | Et industrielt gangdæk med gelændere for hver kant og valgfrie stigeåbninger, i relief eller åben rist under {{ui:gratingPlatform.grating}}. |
 
 **{{ui:library.section.bricks}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:brick.entry.plate}} | En flad 1-plade høj byggeplade (3,2 mm) med knopper på toppen og rør under til gulve og lag. Knoplængde, Bredde og Slør tilpasser den. |
-| {{ui:brick.entry.tile}} | En glat 1-plade høj byggeflise uden topknopper til færdige gulve, afslutninger og kanter. Knoplængde, Bredde og Slør indstiller den. |
-| {{ui:brick.entry.jumper}} | En 1-plade høj forskydningsplade med centreret halvknop-placering så øvre klodser flyttes en halv knop. Knoplængde, Bredde og Slør styrer. |
-| {{ui:brick.entry.corner}} | En L-formet hjørneplade (1 plade høj) der fører vægge og kanter pænt omkring 90°-hjørner. Indstil Længde, Bredde og Pladehøjde. |
-| {{ui:brick.entry.baseplate}} | En stor flad 16 × 16 knop grundplade med massiv underside der ligger stabilt direkte på et bord. Knoplængde, Bredde og Slør bestemmer formatet. |
-| {{ui:shape.brick}} | En standard 3-plade høj byggeklods (9,6 mm) på 8 mm knopnettet fra 2 × 4 knopper. Længde, Bredde, Plader og Slør tilpasser den. |
-| {{ui:brick.entry.slope}} | En standard 45° tagklods (3 plader høj) med én række knopper øverst til skråtage og affasninger. Længde, Bredde og Plader styrer. |
-| {{ui:brick.entry.slopeFlat}} | En flad lavvinklet tagklods (2 × 4 knopper) til flade tage, ramper og motorhjelme. Længde, Bredde og Plader justerer hældningen. |
-| {{ui:brick.entry.slopeSteep}} | En høj 6-plade stejl tagklods til spidse gavle, tårne og stejle sider. Længde, Bredde og Plader ændrer hældningen. |
-| {{ui:brick.entry.slopeInverted}} | En omvendt tagklods hvor undersiden skråner indad til konsoller, skrog og buer. Længde, Bredde og Plader styrer formen. |
-| {{ui:brick.entry.ridge}} | En dobbeltsidet rygningklods der dækker kippen, hvor to tagflader mødes. Længde, Bredde og Plader tilpasses taget. |
-| {{ui:brick.entry.round}} | En cylindrisk 3-plade høj rundklods (2 × 2 knopper) til søjler, tårne og tanke. Diameter i knopper, Plader og Slør bestemmer den. |
-| {{ui:brick.entry.roundPlate}} | En tynd rund 1-plade høj plade (1 × 1 knop) til lygter, knapper og runde lag. Diameter i knopper og Slør styrer størrelse og pasform. |
-| {{ui:brick.entry.cone}} | En tilspidset rund kegleklods med topknop til spir, raketter, skorstene og næser. Diameter i knopper og Pladehøjde giver formen. |
-| {{ui:brick.entry.arch}} | En bro- og bueklods med buet gennemgang under til broer, porte og arkader. Spænd i knopper, Bredde og Pladehøjde tilpasser den. |
-| {{ui:brick.entry.steps}} | En trappeklods der stiger én knoprække ad gangen bagud til miniaturetrapper. Bredde, Trindybde og Pladehøjde bestemmer trinene. |
-| {{ui:brick.entry.gutter}} | En knopfri rendeklods med en rende langs toppen til tagrender, baner eller kabelføring. Længde, Bredde og Plader tilpasser den. |
-| {{ui:brick.type.figure}} | En miniaturefigur i ét stykke der står på to knopper med en næse der markerer forsiden. Justér Pladehøjde for barn eller voksen. |
-| {{ui:brick.type.movingFigure}} | En firedelt figur lagt fladt ud så hovedet drejer og armene svinger efter samling. Slør gør klikleddene strammere eller løsere. |
-| {{ui:brick.entry.pinHole}} | En bjælkeklods med vandrette runde pindhuller langs siden til aksler og samlestifter. Længde i knopper, Bredde og Slør styrer udførelsen. |
-| {{ui:brick.entry.large}} | En byggeklods i dobbelt skala (16 mm knopdeling) til store børneklodser og robuste byggerier. Længde, Bredde, Plader og Slør tilpasser. |
-| {{ui:brick.entry.mini}} | En miniklodsskala i halv størrelse (4 mm knopdeling) til kompakte mikromodeller og fine detaljer. Længde, Bredde, Plader og Slør styrer. |
+| {{ui:brick.entry.plate}} | En flad 1-plade høj byggeklodsplade (3,2 mm) med knopper på toppen og griberør underneden til gulve og tynde lag. |
+| {{ui:brick.entry.tile}} | En glat 1-plade høj byggeklodsflise uden topknopper til færdige gulve, topflader og rene kanter. |
+| {{ui:brick.entry.jumper}} | En flad forskydningsplade, hvor topknopperne sidder midt mellem gitterpunkterne, så øvre klodser flyttes en halv knop. |
+| {{ui:brick.entry.corner}} | En L-formet hjørneplade, der fører vægge og kanter pænt rundt om 90°-hjørner. |
+| {{ui:brick.entry.baseplate}} | En stor flad 16 × 16 knopper bundplade med massiv underside, der hviler direkte på et bord. |
+| {{ui:shape.brick}} | En standard 3-plade høj byggeklods (9,6 mm) på 8 mm-knopgitteret. Juster {{ui:brick.play}}, så printede klodser klemmer helt rigtigt på din printer. |
+| {{ui:brick.entry.slope}} | En klassisk 45° tagklods med én række topknopper til skrå tage og skrå kanter. |
+| {{ui:brick.entry.slopeFlat}} | En blidt skrånende klods til flade tage, ramper og motorhjelme. |
+| {{ui:brick.entry.slopeSteep}} | En høj 6-plade stejl tagklods til spidse gavle, tårne og stejle vægge. |
+| {{ui:brick.entry.slopeInverted}} | En omvendt skråklods, hvor den skrå flade hælder indad nedadtil til udhæng, buer og skrog. |
+| {{ui:brick.entry.ridge}} | En dobbeltsidet kipklods, der dækker toppen hvor to tagflader mødes. |
+| {{ui:brick.entry.round}} | En cylindrisk 3-plade høj rund klods til søjler, tårne og tanke. |
+| {{ui:brick.entry.roundPlate}} | En tynd cirkulær 1-plade høj rund plade til lygter, knapper og runde lag. |
+| {{ui:brick.entry.cone}} | En tilspidset rund kegleklods med topknop til spir, raketter, skorstene og næser. |
+| {{ui:brick.entry.arch}} | En bueklods med buet åbning underneden til broer, porte og arkader. |
+| {{ui:brick.entry.steps}} | En trindelt byggeklods, der stiger én knoprække ad gangen bagud til miniaturetrapper. |
+| {{ui:brick.entry.gutter}} | En knopfri rendeklods med en trugformet rille øverst til tagrender, spor eller kabelstyringer. |
+| {{ui:brick.type.figure}} | En hel-støbt miniaturefigur, der står på to knopper med en næse som forside. Ændr {{ui:brick.plates}} for at lave et barn eller en voksen. |
+| {{ui:brick.type.movingFigure}} | En firedelt byggeklodsfigur lagt fladt til print, så hovedet drejer og armene svinger efter samling. Juster {{ui:brick.play}} for strammere eller løsere klikled. |
+| {{ui:brick.entry.pinHole}} | En bjælkeklods med vandrette runde stifthuller langs siden til aksler og samlestifter. |
+| {{ui:brick.entry.large}} | En byggeklods i dobbelt størrelse (16 mm knopafstand) til store, letgrebne blokke og robuste byggerier. |
+| {{ui:brick.entry.mini}} | En miniklods i halv størrelse (4 mm knopafstand) til kompakte mikromodeller og fine detaljer. |
 
 **{{ui:library.section.bricksBuild}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:brick.entry.window}} | En høj 4 knopper bred vinduesramme (9 plader høj) der klikker direkte i klodsvægge. Længde, Pladehøjde og Slør tilpasser den. |
-| {{ui:brick.entry.windowWide}} | En bred 6 knopper vinduesramme (6 plader høj) til panoramafacader og butiksvinduer. Længde, Pladehøjde og Slør fastlægger målene. |
-| {{ui:brick.entry.door}} | En fuldhøj 4 knopper dørramme (18 plader høj) dimensioneret så figurer kan gå igennem. Længde, Pladehøjde og Slør tilpasser åbningen. |
-| {{ui:brick.entry.fence}} | Et 4 knopper bredt stakit (3 plader højt) til gelændere, gårde og altaner. Længde, Pladehøjde og Slør styrer bredden. |
+| {{ui:brick.entry.window}} | En høj 4-knopper bred vinduesramme (9 plader høj), der klikker direkte ind i klodsvægge. |
+| {{ui:brick.entry.windowWide}} | En bred 6-knopper vinduesramme (6 plader høj) til brede husfacader og butiksvinduer. |
+| {{ui:brick.entry.door}} | En fuldhøjde 4-knopper dørramme (18 plader høj), der passer til at byggeklodsfigurer kan gå igennem. |
+| {{ui:brick.entry.fence}} | Et 4 knopper bredt stakithegn med tremmer (3 plader højt) til gelændere, haver og altaner. |
 
 **{{ui:library.section.bricksMotion}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:brick.entry.gear}} | Et lille 2 knopper tandhjul (16 tænder) med krydsakselhul der griber ind på knopnettet. Akseldrejning eller halvtandsforskydning justerer tænderne. |
-| {{ui:brick.entry.gearMedium}} | Et mellemstort 3 knopper tandhjul (24 tænder) med krydsakselhul til gearserier. To 3-knops hjul griber præcis 3 knopper fra hinanden. |
-| {{ui:brick.entry.gearLarge}} | Et stort 5 knopper tandhjul (40 tænder) med krydsakselhul til kraftig nedgiring. Akseldrejning og Slør tilpasser til din aksel. |
-| {{ui:brick.entry.wheel}} | Et 3 knopper bredt hjul med krydsakselhul til køretøjer og trisser, printet fladt. Diameter i knopper, Bredde og Slør fastlægger det. |
-| {{ui:brick.entry.axleHole}} | En 2 × 2 plade med et lodret akselhul centreret mellem fire knopper, så aksler går lige igennem nedad. Længde, Bredde og Slør tilpasser. |
+| {{ui:brick.entry.gear}} | Et lille 2-knoppers tandhjul (16 tænder) med krydsakselhul, der passer på knopgitteret. Brug {{ui:prop.boreRotation}} til at rette tænderne ind på akslen. |
+| {{ui:brick.entry.gearMedium}} | Et mellemstort 3-knoppers tandhjul (24 tænder) med krydsakselhul; to styk går rent i indgreb med 3 knoppers afstand. |
+| {{ui:brick.entry.gearLarge}} | Et stort 5-knoppers tandhjul (40 tænder) med krydsakselhul til langsomme, stærke klodsdrev. |
+| {{ui:brick.entry.wheel}} | Et 3-knoppers hjul med krydsakselhul til køretøjer og remskiver, formet til at printe fladt. |
+| {{ui:brick.entry.axleHole}} | En 2 × 2-plade med et lodret akselhul centreret mellem fire knopper, så aksler kan gå lige igennem. |
 
 **{{ui:library.section.bricksHinge}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | En kompakt 1 × 2 hængselplade der danner led med en drejet kopi på et stykke 1.75 mm filament som stift. Længde, Bredde og Slør tilpasser. |
-| {{ui:brick.entry.hingeWide}} | En bredere 2 × 4 hængselplade til tungere låg, ramper og foldevægge på en 1.75 mm filamentstift. Længde, Bredde og Slør tilpasser. |
+| {{ui:brick.entry.hinge}} | En kompakt 1 × 2 hængselplade; print to, vend den ene om og skub et stykke 1,75 mm filament igennem som stift. |
+| {{ui:brick.entry.hingeWide}} | En bredere 2 × 4 hængselplade til tungere låger, ramper og foldevægge, samlet med en stift af 1,75 mm filament. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | Form | Hvad den bruges til |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | Et gitter af enkelte knophulsudskæringer til at gruppere med en flad underside, så din form klikker på klodser. Længde, Bredde og Slør tilpasser. |
-| {{ui:brick.type.undersideHole}} | Skærer hele den hule underside med klemrør fra en byggeplade ind i din egen form i ét trin. Længde, Bredde, Pladedybde og Slør styrer. |
-| {{ui:brick.type.looseStuds}} | Et gitter af løse knopper uden bundplade til gruppering på en flad overside, så klodser klikker fast ovenpå. Længde, Bredde og Slør tilpasser. |
+| {{ui:brick.type.studHoles}} | Et gitter af knophul-udskæringer til at gruppere med en flad underside, så din egen form klikker fast på klodser. |
+| {{ui:brick.type.undersideHole}} | Skærer hele den hule underside med griberør fra en byggeklodsplade ind i din egen form i ét trin. |
+| {{ui:brick.type.looseStuds}} | Et gitter af løse knopper uden bundplade til at placere og gruppere på en flad overside, så klodser klikker fast ovenpå. |
 
 ## Formens indstillinger
 

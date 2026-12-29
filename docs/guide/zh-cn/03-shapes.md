@@ -65,230 +65,230 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.box}} | 用于墙体、底板和外壳的矩形方块。开启“框架”可转为12根杆的镂空框架，或用“圆角”柔化边缘。 |
-| {{ui:shape.roundedBox}} | 立边与上下边均已倒圆的方盒。可设转角圆角和上下圆角，或开启“框架”生成圆角骨架。 |
-| {{ui:shape.cylinder}} | 单一外径的圆柱、圆盘或销钉。将角度调至360°以下可切出扇形，或调节边数使曲面更平滑。 |
-| {{ui:shape.shapedCylinder}} | 顶底面可凹凸成穹顶、浅盘或透镜的圆柱。通过顶部、底部和开口参数塑形并可转为圆环。 |
-| {{ui:shape.slot}} | 两端为半圆形的圆角条或长圆槽孔，也可作皮带护罩。调节“小端”可在中心距不变时缩窄一端。 |
-| {{ui:shape.ellipse}} | 可独立设置长宽的椭圆立柱或圆盘。通过边数控制椭圆轮廓的平滑程度。 |
-| {{ui:shape.polygon}} | 3至24边的正多棱柱，用于三角形、六角螺母槽和多边柱。可设边数、圆角和“正面平直”以对齐平边。 |
-| {{ui:shape.wedge}} | 用于坡道、加强筋和斜装支架的直角三棱柱。输入坡度角后，宽度不变而高度自动匹配。 |
-| {{ui:shape.cove}} | 用于圆滑两面交接内角的凹弧压条。弧半径调节弯度，端台将薄边缘改平以便打印。 |
-| {{ui:shape.profileBar}} | I、T、U、C、Z、L、DIN导轨、铝型材槽或槽盖截面的结构梁。选择截面类型并设定腹板与翼缘厚度。 |
-| {{ui:shape.sphere}} | 用于旋钮、球形关节和装饰穹顶的实心球体。设置直径与边数控制大小和平滑度。 |
-| {{ui:shape.cone}} | 用于漏斗、支脚和喷嘴的锥体或平顶圆台。上半径设为0可得尖顶，增大则成圆台。 |
-| {{ui:shape.curvedCone}} | 侧面可向内凹成喇叭状或向外鼓成穹顶的圆锥。通过上直径和弯曲度调节扩张轮廓。 |
-| {{ui:shape.pyramid}} | 3至24边的正棱锥，调整边数时底面始终保持等边。顶部尺寸大于0时生成平顶棱台。 |
-| {{ui:shape.trapezohedron}} | 3至24面的风筝面多面体，默认为十面骰子。顶部和底部削平可修剪尖端，制成宝石或棋子。 |
-| {{ui:shape.gemstone}} | 圆钻、祖母绿、公主方、水滴、马眼或蛋面切工的装饰宝石。平底背面便于无支撑打印并粘贴。 |
-| {{ui:shape.roof}} | 底面平放如人字屋顶的等腰三棱柱。拖动顶部手柄调节屋脊高度，底面始终贴合打印板。 |
-| {{ui:shape.roundRoof}} | 平放的半圆柱，适用于拱门、隧道和圆顶盖。调节边数可使拱面光滑，或在属性栏将两端切斜。 |
-| {{ui:shape.halfSphere}} | 底面平放的半球体，用于穹顶、设备支脚和按钮。调节直径和边数以控制尺寸和表面光滑度。 |
-| {{ui:shape.paraboloid}} | 向上收拢至圆头的平滑抛物面穹顶，用于反光罩、鼻锥和支脚。调节直径、高度和边数塑造曲线。 |
-| {{ui:shape.head}} | 无面部特征的光滑头模与头盔坯体，用于Cosplay头盔和人台。通过头顶、下颌、颈部和顶部参数调整轮廓。 |
-| {{ui:shape.egg}} | 实心蛋或可螺旋、插接、卡扣、铰链或裂纹开合的中空两半蛋壳。“部件”选接口样式，“平底”可直立放置。 |
-| {{ui:shape.torus}} | 用于把手、密封圈和圆环的圆环体。管壁厚度决定环粗细，圆环边数与步数控制平滑度。 |
-| {{ui:shape.sector}} | 按1至360°角度切出的扇形片或弧形槽。添加内径可成圆环段，端半径可使槽端变圆。 |
-| {{ui:shape.arrow}} | 用于在旋钮和外壳上标示方向的扁平直箭头或弯箭头。可切换直弯样式，或开启“双箭头”表示双向。 |
+| {{ui:shape.box}} | 用于制作墙体、底板和外壳的矩形方块。开启{{ui:prop.boxFrame}}选项可生成由12根杆件组成的镂空框架，或使用{{ui:prop.cornerFillet}}将边角倒圆。 |
+| {{ui:shape.roundedBox}} | 侧面、顶面和底面边缘都已做圆角处理的方块。可通过{{ui:prop.cornerFillet}}和{{ui:prop.topBottomFillet}}调整圆润度，或开启{{ui:prop.boxFrame}}变成圆角框架。 |
+| {{ui:shape.cylinder}} | 圆柱、圆盘或销钉。将{{ui:prop.cylinderAngle}}调到360°以下，即可像切蛋糕一样切出扇形缺口。 |
+| {{ui:shape.shapedCylinder}} | 顶面和底面可向外鼓起或向内凹陷的圆柱，用来做出穹顶、碗状或透镜效果。设置{{ui:prop.shapedOpening}}参数后可变成圆环。 |
+| {{ui:shape.slot}} | 两端为半圆形的圆角条或长圆孔，也很适合用来做皮带护罩。通过{{ui:prop.slotSmallEnd}}可在保持{{ui:prop.slotCentreDistance}}不变的同时把一端收窄。 |
+| {{ui:shape.ellipse}} | 可单独设定长和宽的椭圆柱或椭圆盘。 |
+| {{ui:shape.polygon}} | 可设为3到24条边的正多棱柱，适合制作三角形、六角螺母槽和多边形立柱。开启{{ui:prop.polygonFlat}}可让一条平边朝向正前方。 |
+| {{ui:shape.wedge}} | 用于斜坡、加强筋和倾斜支架的直角三角形楔块。输入{{ui:prop.wedgeAngle}}后，宽度保持不变，高度会自动随之调整。 |
+| {{ui:shape.cove}} | 用来圆滑两面墙相交内角的凹面弧形压条。开启{{ui:prop.coveLand}}可把薄边切平，打印时更干净利落。 |
+| {{ui:shape.profileBar}} | 截面为工字、T、U、C、Z、L形、DIN导轨、开槽铝型材或槽内嵌条的型材棒，截面形状在{{ui:prop.profileBarType}}中选择。 |
+| {{ui:shape.sphere}} | 用于旋钮、球形关节和圆头盖帽的完整球体。 |
+| {{ui:shape.cone}} | 用于漏斗、支脚和喷嘴的尖顶或平顶圆锥体。将{{ui:prop.topRadius}}设为0就是尖顶，调大数值则变为平顶。 |
+| {{ui:shape.curvedCone}} | 侧面可像喇叭一样向内收弧或像穹顶一样向外鼓起的圆锥体，弧度由{{ui:prop.curvedConeBend}}控制。 |
+| {{ui:shape.pyramid}} | 3到24条边的棱锥，更改{{ui:prop.sides}}时底面仍会保持正多边形。将{{ui:prop.topWidth}}调到大于0即可做出平顶棱锥。 |
+| {{ui:shape.trapezohedron}} | 由3到24对菱形面组成的宝石或骰子造型，默认为十面骰。通过{{ui:prop.trapezohedronTopFlat}}和{{ui:prop.trapezohedronBottomFlat}}可将上下两端切平。 |
+| {{ui:shape.gemstone}} | 提供圆形、祖母绿形、公主方形、水滴形、马眼形和素面弧形切割的装饰宝石。开启{{ui:prop.gemFlatBack}}可把背面切平，方便免支撑打印和粘贴。 |
+| {{ui:shape.roof}} | 底面平放的人字坡屋顶模块。拖动顶部手柄即可调整屋脊高度，同时底面保持紧贴打印平台。 |
+| {{ui:shape.roundRoof}} | 平底朝下横放的半圆柱体，适合做拱门、隧道和圆弧盖子。 |
+| {{ui:shape.halfSphere}} | 平底放置的半圆穹顶，适合做设备支脚、按钮和圆顶盖帽。 |
+| {{ui:shape.paraboloid}} | 向上平滑收窄至圆润顶端的抛物面穹顶，适合制作反光杯、整流罩和垫脚。 |
+| {{ui:shape.head}} | 不带五官的光滑头部和头盔素坯，适合制作Cosplay头盔或头模支架。通过{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}}和{{ui:prop.headTop}}可从蛋形微调到圆筒形。 |
+| {{ui:shape.egg}} | 实心蛋，或按{{ui:prop.eggParts}}拆成螺纹、插接、卡扣、铰链或锯齿咬合的两半空心可打印蛋壳。开启{{ui:prop.eggBase}}可让它稳稳立住。 |
+| {{ui:shape.torus}} | 用于把手、密封圈和吊环的圆环（甜甜圈造型）。{{ui:prop.torusTube}}设置环管粗细，{{ui:prop.torusHollow}}可把它变成空心管环。 |
+| {{ui:shape.sector}} | 按{{ui:prop.sectorAngle}}切出的平面扇形、圆环弧或弯槽。加上{{ui:prop.innerDiameter}}就是圆环片段，调整{{ui:prop.sectorEndRadius}}可把两端倒圆。 |
+| {{ui:shape.arrow}} | 用于在旋钮、盖子和外壳上标记方向的平面箭头。可在{{ui:prop.arrowStyle}}中切换{{ui:arrow.straight}}或{{ui:arrow.curved}}，或加上{{ui:prop.arrowDouble}}双向箭头。 |
 
 **{{ui:library.section.vessels}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.loft}} | 在不同顶底轮廓间平滑过渡（如方转圆软管接头）。设置壁厚可成中空风道，平滑选项可生成S形曲线。 |
-| {{ui:shape.tube}} | 内外截面可选圆形、方形、六角或八角的直管与轴套。输入外径、内径和壁厚中的任意两项即可确定第三项。 |
-| {{ui:shape.bentTube}} | 由最多12段直管与弯头组成的管道或U形槽，用于风道和布线。每段可分别设定长度、弯角和扭转角。 |
-| {{ui:shape.vase}} | 可定制轮廓、筋条、扭转和镂空花纹的造型容器，用于花瓶与篮筐。通过用途、轮廓和壁厚参数塑造外观。 |
-| {{ui:vase.purposePot}} | 提供经典、槽型或碗型轮廓的花盆，带排水孔及可选配的托盘、内胆或壁挂件。在卡片中设置排水孔和托盘。 |
-| {{ui:prop.vaseLamp}} | 锥形、钟形、穹顶、灯笼或鼓形无支撑灯罩，配灯座支架或底座。可设灯罩轮廓、灯座辐条和灯泡间隙检查。 |
+| {{ui:shape.loft}} | 在两个不同轮廓之间平滑过渡的造型，比如方转圆气管接头。设置{{ui:prop.loftWall}}可变成空心风道，开启{{ui:prop.loftSmooth}}可得到柔和的S形曲线。 |
+| {{ui:shape.tube}} | 圆形、方形、六边形或八边形截面的直空心管或轴套。在{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}和{{ui:prop.bentTubeWall}}中任意输入两项，第三项会自动算出。 |
+| {{ui:shape.bentTube}} | 最多由12段直管和弯头拼接而成的管道或U型槽，适合风道与走线。U型槽还可以配上{{ui:prop.uChannelLid}}。 |
+| {{ui:shape.vase}} | 可自定义轮廓、棱肋、扭转和表面纹理的花瓶或收纳篮器型。开启{{ui:prop.vaseVaseMode}}即可用单壁螺旋花瓶模式打印。 |
+| {{ui:vase.purposePot}} | 底部带有{{ui:prop.vaseDrainHoles}}的花盆，还可根据需要配上尺寸匹配的{{ui:prop.vaseSaucer}}、内胆盆或壁挂支架。 |
+| {{ui:prop.vaseLamp}} | 免支撑打印的灯罩，提供圆锥、钟形、穹顶、灯笼和圆鼓造型，并带灯座支架或底座。{{ui:prop.vaseLampBulb}}可检查灯泡能否装入内部。 |
 
 **{{ui:library.section.holes}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.counterbore}} | 用于将内六角圆柱头螺钉(DIN 912)沉入表面以下的阶梯沉头孔。可选M2–M30螺钉规格或长圆调节孔。 |
-| {{ui:shape.countersink}} | 用于使沉头螺钉(DIN 7991)与表面齐平的锥形沉孔。选择螺钉规格，或开启“双面”对板材两面倒角。 |
-| {{ui:shape.teardrop}} | 顶部呈45°尖角的水滴形水平螺孔，无需支撑打印也不会下垂。设置直径和长度即可贯穿壁面。 |
-| {{ui:shape.port}} | 用于USB、HDMI、DisplayPort、RJ45、XT60、D-Sub、音频或按钮的侧面板开孔。选择接口预设并留出打印间隙。 |
-| {{ui:shape.keyhole}} | 切在零件背面的葫芦形挂孔，用于挂在墙面螺钉或钉子上。可设置孔头直径、槽杆宽度和槽长。 |
-| {{ui:threadInsert.title}} | 直接在所选实体上切出用于热熔铜螺母的标准盲孔。选择规格后将圆环拖到任意表面即可定位。 |
-| {{ui:magnetPocket.title}} | 直接在所选实体上切出圆磁铁沉槽及底部较窄的溢胶槽。选择磁铁尺寸并放置到平面上即可。 |
+| {{ui:shape.counterbore}} | 阶梯沉头{{ui:inspector.hole}}形状，可将圆柱头内六角螺钉（DIN 912）头部埋入表面之下。选择{{ui:prop.screwHoleSize}}即可定好尺寸，或开启{{ui:prop.screwHoleSlot}}留出调节余量。 |
+| {{ui:shape.countersink}} | 锥形埋头{{ui:inspector.hole}}形状，让沉头螺钉（DIN 7991）拧紧后与表面齐平。开启{{ui:prop.screwHoleBothSides}}可从板材正反两面同时倒角。 |
+| {{ui:shape.teardrop}} | 侧面安装的横向螺钉{{ui:inspector.hole}}，顶部带有45°尖角，使水平圆孔不用加支撑也能打印圆整不塌陷。 |
+| {{ui:shape.port}} | 用于USB、HDMI、DisplayPort、RJ45、音频、面板按键、XT60或D-Sub接口的面板开孔{{ui:inspector.hole}}。在{{ui:prop.portPreset}}中选好接口类型，并加上{{ui:prop.portClearance}}以匹配打印壁的配合间隙。 |
+| {{ui:shape.keyhole}} | 放在零件背面的钥匙孔型{{ui:inspector.hole}}，能直接挂在墙上的螺钉或钉子上并紧贴墙面。 |
+| {{ui:threadInsert.title}} | 直接在所选实体上切出匹配热熔铜螺母的盲孔。选好{{ui:threadInsert.size}}后，点击需要开孔的表面即可放置。 |
+| {{ui:magnetPocket.title}} | 直接在所选实体上切出圆磁铁沉孔，底部还带一个较小的溢胶槽。选好{{ui:magnetPocket.size}}后，点击目标表面即可放置。 |
 
 **{{ui:library.section.connections}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.thread}} | 公制、英制、管螺纹或瓶口规格的螺杆、带头螺钉、螺母或内螺纹孔。设置角色、规格和间隙以保证打印配合。 |
-| {{ui:shape.washer}} | 按ISO 7089标准制作以分散螺栓载荷或垫高的平垫圈。选择螺钉规格，或自定义外径、内径与厚度。 |
-| {{ui:shape.finishingWasher}} | 让沉头螺钉在木材或面板上美观落座的弧面装饰垫圈。选择螺钉规格(M2–M20)即可匹配孔径与沉角。 |
-| {{ui:shape.turningKnob}} | 用于市购螺栓、螺母、嵌件或转轴的星形、翼形、指针或滚花手拧旋钮。选择握柄样式和中心安装槽。 |
-| {{ui:shape.hinge}} | 轴销、无销、锥销、可卸或卡扣式一体打印铰链，可选带螺孔。设置活动间隙，并用角度预览折叠效果。 |
-| {{ui:shape.foldingHandle}} | 可平折在表面或凹槽内的一体打印提手。设置跨距、伸出长度、安装方式和活动间隙，打印后顺畅掰开。 |
-| {{ui:shape.dovetail}} | 沿单轴锁紧两个零件的燕尾滑轨接头。复制为带间隙的孔体，即可得到打印后顺滑滑动的配合槽。 |
-| {{ui:shape.pipeClamp}} | 用于固定一或两根管线的卡箍，支持一体环、两半式、墙扣或P型夹。设置管径、卡箍样式和螺钉规格。 |
+| {{ui:shape.thread}} | 通过{{ui:inspector.threadRole}}生成公制、英制、管螺纹或瓶口规格的螺杆、螺钉、螺母或内螺纹{{ui:inspector.hole}}。增加{{ui:prop.clearance}}可让打印出的螺纹顺滑拧动。 |
+| {{ui:shape.washer}} | 符合ISO 7089标准的平垫圈，用于分散螺栓压力或垫开零件间距，尺寸通过{{ui:prop.washerSize}}设置。 |
+| {{ui:shape.finishingWasher}} | 弧面碗状装饰垫圈，让沉头螺钉锁在木材或面板上时更加整洁服帖，尺寸随{{ui:prop.screwHoleSize}}设定。 |
+| {{ui:shape.turningKnob}} | 套在成品螺栓、螺母、螺母嵌件或光轴上的手拧旋钮。在{{ui:prop.turningKnobGrip}}中选择外圈握持外形，在{{ui:prop.turningKnobCenter}}中选对应的紧固件孔槽。 |
+| {{ui:shape.hinge}} | 一体成型打印铰链，提供带销、无销、锥形、可拆式和卡扣式五种结构，并可选螺钉孔。{{ui:prop.hingeClearance}}保证活动顺畅，{{ui:prop.hingeAngle}}可预览折叠角度。 |
+| {{ui:shape.foldingHandle}} | 一体成型打印的折叠提手，通过{{ui:foldingHandle.mount}}可设为贴壁平折或收入凹槽内。调整{{ui:foldingHandle.play}}可控制铰链松动掰开的难易程度。 |
+| {{ui:shape.dovetail}} | 沿单一方向滑入锁紧两个零件的燕尾槽楔形接头。把它复制为带{{ui:prop.dovetailClearance}}的{{ui:inspector.hole}}，就能直接切出相配的母槽。 |
+| {{ui:shape.pipeClamp}} | 固定单根或两根管道、线缆的管卡。通过{{ui:pipeClamp.parts}}可在{{ui:pipeClamp.onePiece}}、{{ui:pipeClamp.twoHalves}}、{{ui:pipeClamp.strap}}和{{ui:pipeClamp.pClip}}之间切换。 |
 
 **{{ui:library.section.enclosure}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.screwBoss}} | 外壳内部用于热熔嵌件或自攻螺钉的带倒角圆螺柱。设置紧固件类型、规格和加强筋以提升强度。 |
-| {{ui:shape.snapFit}} | 成对的悬臂卡扣钩与卡槽，无需螺钉即可将盖子咔哒扣紧。设置部件、倒扣和保持角以实现永久或可拆固定。 |
-| {{ui:shape.latch}} | 用于盒盖的双销外置搭扣，包含独立销钉与卡扣片。调节宽度、握持力和销距以贴合盒盖接缝。 |
-| {{ui:shape.rib}} | 用于加固薄壁与底板的直条加强筋或三角角撑。开启“底座”可增加宽底脚，防止打印翘边。 |
+| {{ui:shape.screwBoss}} | 外壳内部用于安装热熔嵌件或自攻螺钉的带倒角圆螺柱。在{{ui:prop.screwBossFastener}}中选择紧固件类型，较长的螺柱可开启{{ui:prop.screwBossGussets}}增加加强肋。 |
+| {{ui:shape.snapFit}} | 自带弹性的卡钩与配套卡槽，让盖子不用螺丝也能咔哒扣紧。通过{{ui:prop.snapFitPart}}可同时放置或单独放置其中一半，用{{ui:prop.snapFitRetainAngle}}决定是永久卡死还是可拆开。 |
+| {{ui:shape.latch}} | 由两个箱壁定位销和一个扣环组成的外置箱扣。通过{{ui:prop.snapFitPart}}选择成套放置或分开摆放，用{{ui:prop.latchSpacing}}配合箱盖接缝位置。 |
+| {{ui:shape.rib}} | 用来加固薄壁和底板的直加强筋或三角形拐角撑。开启{{ui:prop.ribFoot}}可加上更宽的底座，防止打印翘边。 |
 
 **{{ui:library.section.mechanics}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.spring}} | 用于柔性机构的螺旋弹簧、扁平波浪弹簧或发条式涡卷弹簧。选择弹簧形式并调节圈数和线径或带厚。 |
-| {{ui:shape.gear}} | 直齿、斜齿、人字齿、锥齿、内齿、齿条、蜗杆、蜗轮或棘轮。设置齿轮类型、齿数和模数以保证精准啮合。 |
-| {{ui:shape.wormGearSet}} | 一键生成已精准啮合的蜗杆与环面蜗轮组，适合大减速比直角传动。设置模数、蜗轮齿数和蜗杆头数。 |
-| {{ui:shape.hirth}} | 与翻转副本按离散角度自定心锁合的端面齿联轴器圆盘。设置齿数、齿高，以及对称齿或单向棘轮锯齿轮廓。 |
-| {{ui:shape.pulley}} | 2 mm齿距GT2同步带轮或V型带轮，带挡边、轮毂及电机轴或轴承孔。设置齿数、皮带宽度和内孔。 |
-| {{ui:shape.ropePulley}} | 带半圆形绳槽和两侧挡边的滑轮，用于绳索、拉线和线缆。设置绳径、槽径和可选轴承座。 |
-| {{ui:shape.bearing}} | 45° V形槽无支撑一体打印平面轴承，两同心环不可分离且可顺畅转动。选择608等预设与打印间隙。 |
-| {{ui:shape.stepperMotor}} | 用于设计支架和外壳的1:1 NEMA 17步进电机模板。设为带间隙和延伸距离的孔，即可切出止口、螺孔和出线孔。 |
+| {{ui:shape.spring}} | 适合打印弹性零件的螺旋弹簧、波浪片簧或发条式涡卷弹簧，造型在{{ui:prop.springForm}}中选择。 |
+| {{ui:shape.gear}} | 在{{ui:inspector.gearType}}中可生成直齿轮、斜齿轮、人字齿轮、锥齿轮、内齿轮、齿条、蜗杆、蜗轮和棘轮。相互啮合的齿轮必须使用相同的{{ui:prop.gearModule}}。 |
+| {{ui:shape.wormGearSet}} | 直接放置一对已经对齐啮合好的蜗杆和弧面蜗轮，轻松构建紧凑大减速比的直角传动机构。 |
+| {{ui:shape.hirth}} | 带端面齿的联轴盘，与翻转后的复制件按固定角度咬合锁紧。将{{ui:prop.hirthProfile}}切换为{{ui:hirth.profileSaw}}可变成单向棘轮。 |
+| {{ui:shape.pulley}} | 带挡边、轮毂以及电机轴孔或轴承孔的GT2同步带轮和V型带轮。在{{ui:prop.pulleyGroove}}选择皮带槽型，在{{ui:prop.pulleyBearing}}按需添加轴承座。 |
+| {{ui:shape.ropePulley}} | 用于绳索和拉线的圆弧槽滑轮，带两侧防脱挡边，还可按需添加{{ui:prop.pulleyBearing}}。 |
+| {{ui:shape.bearing}} | 免支撑一体成型打印的滑动轴承，由两个互锁套环组成。选择如608等{{ui:prop.bearingPreset}}预设，并根据你的打印机微调{{ui:prop.bearingClearance}}。 |
+| {{ui:shape.stepperMotor}} | 用于设计电机支架和外壳的1:1实寸NEMA 17步进电机模板。设为带{{ui:stepperMotor.clearance}}和{{ui:stepperMotor.pilotReach}}的{{ui:inspector.hole}}后，会自动切出电机安装孔位。 |
 
 **{{ui:library.section.systems}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.gridfinity}} | 基于42 mm网格的模块化Gridfinity收纳盒与底板，含隔板、标签、斜坡和堆叠唇。设置格数、高度和部件类型。 |
-| {{ui:shape.toolInsert}} | 按工具或照片轮廓挖槽的泡棉风格收纳托盘，可选Gridfinity底座。在对话框中设置托盘尺寸、深度和挖槽形状。 |
-| {{ui:shape.sbcBoard}} | 用于围绕Raspberry Pi、ESP32、Arduino等开发板设计外壳的1:1模板。设为带延伸的孔即可干净切出外壳接口孔。 |
-| {{ui:shape.fan}} | 含5015、4010等16种离心与轴流风扇的1:1模板，用于风道和支架。设为带延伸的孔即可切出风口和螺孔。 |
-| {{ui:shape.vesaPlate}} | 用于显示器和迷你主机的75×75 mm或100×100 mm VESA四孔安装板。设置孔距规格、板厚和孔径。 |
-| {{ui:shape.energyChain}} | 螺旋排布的一体打印拖链，用于引导运动线缆，可选配安装端头。设置规格(10×15或15×20)、长度和销轴间隙。 |
-| {{ui:shape.marbleTrack}} | 带耗材丝定位孔的弹珠轨道和小车轨道（直道、弯道或螺旋）。设置轨道类型、坡度、槽底形状和弹珠直径。 |
+| {{ui:shape.gridfinity}} | 遵循42 mm网格标准的模块化Gridfinity收纳盒、托盘和底板，可在{{ui:prop.gridfinityType}}中选择，并支持分隔板、标签、取物弧面和堆叠唇边。 |
+| {{ui:shape.toolInsert}} | 从照片或SVG描边生成工具凹槽的定制收纳托盘，可直接放进抽屉或搭配{{ui:toolInsert.base.gridfinity}}底座使用。 |
+| {{ui:shape.sbcBoard}} | 用于围绕Raspberry Pi、ESP32、Arduino等开发板设计外壳的实寸模板。设为带{{ui:sbcBoard.reach}}的{{ui:inspector.hole}}时，板载接口会直接穿透外壳侧壁开孔。 |
+| {{ui:shape.fan}} | 用于设计风道和支架的鼓风机及轴流风扇（如5015或4010）实寸模板。设为带{{ui:fan.inletReach}}和{{ui:fan.outletReach}}的{{ui:inspector.hole}}，即可切出进出风口和螺钉孔。 |
+| {{ui:shape.vesaPlate}} | 带有75 × 75 mm或100 × 100 mm VESA四孔布局的平板支架，适用于显示器和迷你主机，孔距在{{ui:vesaPlate.pattern}}中选择。 |
+| {{ui:shape.energyChain}} | 盘成螺旋状一体打印的拖链，用于保护和引导移动线缆，两端可选配安装接头。选择{{ui:energyChain.size}}并微调{{ui:energyChain.pinPlay}}，让链节活动自如。 |
+| {{ui:shape.marbleTrack}} | 用于弹珠轨道或小玩具车的直道、弯道和螺旋轨道件，两端带有适配1.75 mm耗材丝的对齐插销孔。 |
 
 **{{ui:library.section.wallSystem}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.skadis}} | 适配40 mm间距5×15 mm槽孔的洞洞板挂钩板，可选平板、J钩、双臂、叉架、托架或挂钉。设置钩型和防脱卡扣。 |
-| {{ui:shape.skadisBin}} | 带背挂钩的敞口洞洞板收纳盒，可选标签槽、指槽和隔板。设置宽度、深度、隔板和防脱卡扣。 |
-| {{ui:shape.skadisCup}} | 带背挂钩的圆形或椭圆形洞洞板笔筒（底厚设为0即成敞底杯），可放笔、工具或喷罐。设置直径、深度、底厚和指槽。 |
-| {{ui:shape.skadisBoard}} | 40 mm间距5×15 mm槽孔的可打印洞洞板，带墙距垫柱、减重纹样和拼图分块。按打印床设置尺寸、纹样和分块。 |
-| {{ui:shape.skadisRail}} | 带25 mm间距竖向葫芦槽的安装背板，可挂在圆形或八角墙钉上。设置槽型和背板厚度。 |
-| {{ui:shape.skadisRailPeg}} | 与Slot Back配套的20 mm圆形墙钉，带4 mm沉头螺孔。用螺钉固定在墙面或板上即可悬挂配件。 |
-| {{ui:shape.skadisOpenGrid}} | 带边缘连接槽的28 mm单元格openGrid墙板。可选Full(6.8 mm双面)或Lite(4 mm螺钉安装)及格数。 |
-| {{ui:shape.skadisOpenGridSnap}} | 齐平卡入28 mm openGrid方格的卡扣，方便将自制支架组合到上面。按墙板选择Full或Lite厚度。 |
-| {{ui:shape.skadisOpenGridConnector}} | 卡入两块相邻openGrid墙板边缘槽口以实现平齐拼接的双头卡扣。同时适配Full和Lite墙板。 |
-| {{ui:shape.skadisTClip}} | 无需支撑、穿过T-Clip Seat旋锁进5×15 mm槽孔的四分之一转快装扣。选择标准旋柄或齐平款及板厚。 |
-| {{ui:shape.skadisTClipSeat}} | 用于在自制零件上安装Nordic T-Clip的沉头座。开启“切孔”并设定壁厚，组合时即可自动切出安装孔。 |
-| {{ui:shape.skadisJoiner}} | 带定位销的扁平背接板，用于在背面桥接两块洞洞板并保持40 mm槽孔网格对齐。设置板厚和间隙。 |
-| {{ui:shape.skadisEdgeJoiner}} | 不占用任何槽孔、卡在两块洞洞板拼接外缘上的薄型C形卡扣。设置板厚和间隙即可紧固。 |
-| {{ui:shape.skadisSnapPeg}} | 顶部带一体弹片的单个洞洞板挂钉，卡入5×15 mm槽孔后拿取物品也不易脱落。设置臂长和钉尖高度。 |
-| {{ui:shape.frenchCleat}} | 45°斜坡互锁壁挂导轨组，重物也能稳固悬挂并垂直取下。可选整套、墙轨或挂轨，并设定角度、长度和螺孔。 |
-| {{ui:shape.shelfConnector}} | 将木板或打印板拼成货架的U形槽连接件，支持直角、T形、十字、直连或三维角。设置类型、板厚和间隙。 |
+| {{ui:shape.skadis}} | 适配40 mm间距、5 × 15 mm长孔洞洞板的挂钩背板，可选光板或在{{ui:prop.skadisHookStyle}}中选择J型钩、双臂钩、叉钩、置物架或插销。开启{{ui:prop.skadisSnapLock}}可防止挂件向上滑脱。 |
+| {{ui:shape.skadisBin}} | 带背挂钩的敞口洞洞板收纳盒，可选配标签槽、指扣缺口和分隔片。开启{{ui:prop.skadisSnapLock}}后，伸手拿取物品时盒子不会跟着脱落。 |
+| {{ui:shape.skadisCup}} | 带背挂钩的圆形或椭圆形洞洞板笔筒，适合装笔、工具或喷雾罐。将{{ui:prop.skadisFloor}}设为0即可变成底部敞开的圆环架。 |
+| {{ui:shape.skadisBoard}} | 可打印的洞洞板，带有40 mm网格的5 × 15 mm插槽、靠墙垫柱和减重镂空纹。尺寸超过打印热床时可用{{ui:prop.skadisSplit}}拆分成多块。 |
+| {{ui:shape.skadisRail}} | 背面带有25 mm间距竖向钥匙孔槽的挂板，可挂在圆形或八角形墙面挂钉上，槽型在{{ui:prop.skadisRailSlot}}中选择。 |
+| {{ui:shape.skadisRailPeg}} | 与{{ui:shape.skadisRail}}配套的单个20 mm圆形墙面挂钉，带沉头螺丝孔，拧在墙面或木板上即可挂置配件。 |
+| {{ui:shape.skadisOpenGrid}} | 采用28 mm方格网格、边缘带连接插槽的模块化openGrid墙面基板。在{{ui:prop.skadisOpenGridType}}中选择{{ui:skadis.openGridFull}}或{{ui:skadis.openGridLite}}。 |
+| {{ui:shape.skadisOpenGridSnap}} | 正面齐平、可卡入28 mm openGrid方格的卡扣件，方便把自制支架组合上去。在{{ui:prop.skadisOpenGridType}}中选用匹配基板的{{ui:skadis.openGridSnapFull}}或{{ui:skadis.openGridSnapLite}}。 |
+| {{ui:shape.skadisOpenGridConnector}} | 双向连接卡扣，可按入两块相邻openGrid基板的边缘插槽，将它们边对边稳固拼在一起。 |
+| {{ui:shape.skadisTClip}} | 免支撑打印的四分之一圈旋转锁扣，穿过{{ui:shape.skadisTClipSeat}}卡紧在5 × 15 mm洞洞板槽孔中。可选{{ui:skadis.tClipStandard}}或{{ui:skadis.tClipFlush}}。 |
+| {{ui:shape.skadisTClipSeat}} | 用来在自制零件上安放{{ui:shape.skadisTClip}}的沉头底座。开启{{ui:prop.tClipSeatHole}}并设置{{ui:prop.tClipSeatWall}}后，组合时会自动挖出圆形安装孔。 |
+| {{ui:shape.skadisJoiner}} | 带定位销的扁平背接板，跨越两块洞洞板的接缝从背面相连，让40 mm孔距对齐不断档。 |
+| {{ui:shape.skadisEdgeJoiner}} | 贴合在两块洞洞板相接外缘上的纤细C型夹，不占用任何插槽孔位。 |
+| {{ui:shape.skadisSnapPeg}} | 顶部自带弹性卡簧的单个洞洞板挂销，咔哒卡进5 × 15 mm槽孔后，取下挂物时不会跟着掉出。 |
+| {{ui:shape.frenchCleat}} | 一对斜切咬合的法式挂条，可稳妥挂起重物并直接向上提起取下。在{{ui:frenchCleat.part}}中选择成对生成或只生成其中一半。 |
+| {{ui:shape.shelfConnector}} | 将木板或打印板拼接成置物架的U型槽连接件，可在{{ui:prop.shelfConnectorType}}中选择转角、T型、十字、直连或三维角接头。 |
 
 **{{ui:library.section.lettering}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.text}} | 支持内置或自选字体的3D立体文字，可直排、沿圆弧或沿自定义曲线排列。设置文字、字体、高度及弧线选项。 |
-| {{ui:shape.braille}} | 符合国际标准(Marburg Medium)尺寸的凸起触觉盲文点，用于标签与标牌。输入文本并选择一级或二级盲文。 |
-| {{ui:shape.nameTag}} | 带凸边、挂孔和可分色打印文字层的钥匙扣或行李牌。设置文字、边框、孔位和字体即可完成。 |
-| {{ui:shape.iconTag}} | 将图标库图案与可选文字、边框和挂孔结合的可打印徽章或标牌。在对话框中选择图标、底形和边框。 |
-| {{ui:shape.qrCode}} | 适用于网址、Wi-Fi或名片的双色打印凹凸3D二维码。输入内容并设置码元大小和纠错等级。 |
+| {{ui:shape.text}} | 使用内置或本地字体制作立体文字。开启{{ui:prop.textCurved}}可排成圆弧文字，使用{{ui:prop.textPath}}可让文字沿任意自定义曲线排列。 |
+| {{ui:shape.braille}} | 符合ISO 17049标准的凸起触觉盲文点阵，适合制作标牌和标签。输入文字后在{{ui:braille.grade}}中选择对应等级。 |
+| {{ui:shape.nameTag}} | 带有立体文字、边框和挂孔的成品钥匙牌或行李牌，按可打印色层分组。开启{{ui:nameTag.flush}}可将所有颜色正面朝下平齐打印。 |
+| {{ui:shape.iconTag}} | 利用你的SVG、PNG或JPG图标生成分色层可打印徽章或标牌，并可设置数量直接铺满一整盘打印板。 |
+| {{ui:shape.qrCode}} | 支持双色打印的立体QR码，可用于网页链接、Wi-Fi密码或名片信息。在{{ui:qrCode.style}}中选择纯码、凸起或凹刻样式。 |
 
 **{{ui:library.section.decorative}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.star}} | 用于装饰、印章和镂空的多角星棱柱。调节角数和内半径，可从锐利光芒变成厚实徽章。 |
-| {{ui:shape.heart}} | 用于礼品、吊坠和饼干模的对称3D心形。设置宽、长、高，或结合抽壳与饼干模工具使用。 |
-| {{ui:shape.crescent}} | 用于首饰、吊坠和装饰镶嵌的弯月形。调整内侧偏移和尺寸可做出纤细或饱满的新月。 |
-| {{ui:shape.knurl}} | 带直纹、菱形交叉纹或圆弧槽的圆形防滑握柄柱，用于旋钮和工具柄。设置纹样、槽数、深度和端面倒角。 |
-| {{ui:shape.patties}} | 布满重复孔洞或凸起图案（蜂窝、网格、条纹、心形等）的图案板，用于镂空模版、格栅和印章。选择图案、间距和边框。 |
-| {{ui:shape.pictureFrame}} | 用于照片和透光浮雕的可打印相框，带槽口、背板、支架或壁挂件。设置画面宽高、边框和背板类型。 |
+| {{ui:shape.star}} | 用于挂饰、印章和镂空造型等多角星形。调整{{ui:prop.starPoints}}和{{ui:prop.starInnerSize}}，可从尖锐光芒变为饱满厚实的徽章。 |
+| {{ui:shape.heart}} | 用于礼物、吊坠和镶嵌图案的立体爱心。{{ui:prop.heartTipFillet}}可柔化底部尖角，搭配{{ui:editor.tool.cookieCutter}}还能直接变成饼干模具。 |
+| {{ui:shape.crescent}} | 用于饰品、吊坠和镶嵌的弯月造型。{{ui:prop.crescentThickness}}调节月牙的粗细，{{ui:prop.crescentTipFillet}}可把两端尖角磨圆。 |
+| {{ui:shape.knurl}} | 带有直纹、交叉网纹或圆滑滚花沟槽的圆柱手柄，适合做旋钮和工具握柄，纹路在{{ui:prop.knurlPattern}}中选择。 |
+| {{ui:shape.patties}} | 布满蜂窝、网格、条纹或爱心等重复孔洞或凸起图案的板件，适合做模板、散热栅和印章。通过{{ui:prop.pattiesPattern}}和{{ui:prop.pattiesMode}}设定图案与凹凸方式。 |
+| {{ui:shape.pictureFrame}} | 带有背面卡槽、背板、桌面支架或壁挂孔的可打印相框，适用于照片和立体浮雕画（Lithophane）。 |
 
 **{{ui:library.section.helpers}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:shape.ruler}} | 可在视图中实时显示和修改相接模型尺寸的测量尺，且永不导出。将其竖立即可测量高度。 |
+| {{ui:shape.ruler}} | 实时测量标尺，直接在视图中显示并修改与其接触形状的尺寸，且导出时不会包含。竖直立起即可测量高度。 |
 
 **{{ui:library.section.architecture}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | 模型房屋用英式乡村门、菱形铅条窗、上下分体马厩门、眉形老虎窗和石砌烟囱(8种)。选择型号与比例(O–N)。 |
-| {{ui:archPart.cat.klinker_stadthaus}} | 模型场景用砖砌联排窗、马车大门、商铺门面、立砖拱券和墙顶压顶石(13种)。选择型号、比例和开孔。 |
-| {{ui:archPart.cat.viktorianisch}} | 复古建筑模型用维多利亚双拱窗、上下推拉窗、英式商铺门面、拱廊和凸肚飘窗(5种)。选择型号与比例。 |
-| {{ui:archPart.cat.industrie}} | 铸铁工厂窗、日光扇形车间大门、推拉门、锯齿形天窗和中空大烟囱(8种)。选择型号、比例和开孔。 |
-| {{ui:archPart.cat.western}} | 西部荒野布景用沙龙双向弹簧门、假面立面墙、带雨棚走廊门和山墙窗(4种)。选择型号与比例。 |
-| {{ui:archPart.cat.gotik}} | 哥特式尖拱窗花窗、双柳叶窗、教堂玫瑰窗、尖顶门廊、箭垛缝和石像鬼排水口(6种)。选择型号与比例。 |
-| {{ui:archPart.cat.schilder}} | 带自定义文字的复古悬挂酒馆招牌、纹章盾牌、西部悬臂牌和店铺门头匾(4种)。设置文字和双面显示。 |
-| {{ui:archPart.cat.klassisch}} | 欧式古典拱窗、百叶窗、花槽窗、牛眼圆窗、镶板门、谷仓门和凸窗(9种)。选择型号与比例。 |
-| {{ui:archPart.cat.dach}} | 可直接贴合斜屋顶的山墙、三角、拱形和单坡老虎窗及带烟孔屋顶烟囱(5种)。选择型号与屋顶坡度。 |
-| {{ui:shape.houseRoof}} | 无需支撑即可平放打印的完整模型屋顶，含双坡、四坡、半四坡、复折、孟莎或单坡样式。设置屋顶类型、坡度和出檐。 |
-| {{ui:shape.corrugatedSheet}} | 波浪、梯形、肋形、R型板、Ag型板或立边咬合式金属屋面与墙板。设置截面样式、波距和板厚。 |
-| {{ui:shape.windowFrame}} | 按毫米精分均匀窗格的扁平网格窗框，适用于建筑模型。设置列数、行数、边框宽和窗棂宽。 |
-| {{ui:shape.cagedLadder}} | 用于模型筒仓、储罐和工业墙面的直立固定爬梯，可选护笼。设置高度、踏棍间距和安全护笼。 |
-| {{ui:shape.entryStairs}} | 带顶平台的模型建筑短入口台阶，可选实心混凝土或带栏杆的镂空木质样式。设置踏步高、步数、样式和栏杆。 |
-| {{ui:shape.gratingPlatform}} | 带背板浮雕或贯通格栅的工业走道平台，每条边可单独开关栏杆与爬梯开口。设置格栅模式、栏杆和开口。 |
+| {{ui:archPart.cat.cottage}} | 按模型铁路比例缩放的英式农舍门、菱形铅条窗、上下对开马厩门、眉形老虎窗和石砌烟囱，适合搭建模型小屋。 |
+| {{ui:archPart.cat.klinker_stadthaus}} | 适用于沙盘微缩场景的砖砌联排住宅窗、马车大门、商铺门面、砖拱门和墙顶压檐。{{ui:archPart.addCutout}}可一并生成匹配的墙体开洞。 |
+| {{ui:archPart.cat.viktorianisch}} | 用于复古历史建筑模型的维多利亚双拱窗、上下推拉窗、英式商铺橱窗、拱廊和方凸窗组件。 |
+| {{ui:archPart.cat.industrie}} | 用于工业模型场景的铸铁工厂窗、车间大门、推拉门、锯齿屋顶天窗和空心烟囱。{{ui:archPart.addCutout}}可同步添加对应的墙体洞口。 |
+| {{ui:archPart.cat.western}} | 用于西部荒野场景模型的小酒馆弹簧对开门、高门面假立面、带雨棚的走廊门和山墙窗。 |
+| {{ui:archPart.cat.gotik}} | 用于城堡与教堂模型的哥特尖拱花格窗、双连尖窗、玫瑰窗、山墙大门、箭垛射孔和滴水兽雕像。 |
+| {{ui:archPart.cat.schilder}} | 可填上自定义文字的复古酒馆吊牌支架、纹章盾牌、西部木架挂牌和店铺招牌。制作双面吊牌时可开启{{ui:archPart.textBothSides}}。 |
+| {{ui:archPart.cat.klassisch}} | 经典欧式拱形窗、带百叶窗和花箱的窗户、圆形牛眼窗、镶板门、谷仓门和飘窗。{{ui:archPart.addCutout}}可同时添加匹配的墙体开孔。 |
+| {{ui:archPart.cat.dach}} | 可直接安放在斜屋顶上的双坡、三角、圆拱和单坡老虎窗以及空心烟囱，通过{{ui:archPart.roofAngle}}贴合屋面坡度。 |
+| {{ui:shape.houseRoof}} | 在{{ui:houseRoof.type}}中可选双坡、四坡、半四坡、复折、孟莎或单坡样式的完整模型屋顶，专为平放免支撑打印而设计。 |
+| {{ui:shape.corrugatedSheet}} | 波浪形、梯形、肋条、R型板、Ag型板或直立锁边样式的彩钢瓦屋面与墙板，板型在{{ui:prop.corrugatedType}}中选择。 |
+| {{ui:shape.windowFrame}} | 按毫米精确定距划分均匀窗格的平板网格窗框，适合建筑模型使用。 |
+| {{ui:shape.cagedLadder}} | 用于模型筒仓、储罐和工业厂房外墙的直立固定爬梯，可按需加上{{ui:cagedLadder.cage}}。 |
+| {{ui:shape.entryStairs}} | 带顶部平台和可选扶手的建筑模型入口短台阶，在{{ui:entryStairs.style}}中可选实心水泥样式或镂空木梯样式。 |
+| {{ui:shape.gratingPlatform}} | 各边栏杆可独立开关且带可选爬梯口的高架工业走道平台，在{{ui:gratingPlatform.grating}}中可选浮雕格栅或真镂空钢格栅。 |
 
 **{{ui:library.section.bricks}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:brick.entry.plate}} | 1单位薄板高(3.2 mm)的平顶积木板，顶面带凸粒、底面带套筒，用于铺地和分层。设置颗粒长宽与间隙。 |
-| {{ui:brick.entry.tile}} | 顶面无凸粒的光滑1单位薄板光面砖，用于地面收口、顶面和饰边。设置颗粒长宽与间隙。 |
-| {{ui:brick.entry.jumper}} | 凸粒居中偏半格的1单位高错位板，可让上方积木错开半颗颗粒。设置颗粒长宽与间隙。 |
-| {{ui:brick.entry.corner}} | 可将墙面和饰边沿90°直角顺滑转弯的L形积木角板(1薄板高)。设置长度、宽度和薄板层高。 |
-| {{ui:brick.entry.baseplate}} | 底面实心平直的16×16大底板，可直接稳固平放在桌面上。设置颗粒长宽与间隙。 |
-| {{ui:shape.brick}} | 8 mm颗粒网格、3薄板高(9.6 mm)的标准积木块，起配2×4颗粒。设置长度、宽度、薄板层数和间隙。 |
-| {{ui:brick.entry.slope}} | 顶排带单列凸粒的标准45°屋顶斜坡积木(3薄板高)，用于坡顶和倒角。设置长度、宽度和薄板层高。 |
-| {{ui:brick.entry.slopeFlat}} | 用于缓坡屋顶、斜坡道和车头盖的缓角度斜坡积木(2×4颗粒)。调节长度、宽度和薄板层高改变坡度。 |
-| {{ui:brick.entry.slopeSteep}} | 用于尖耸山墙、塔楼和陡壁的高挑6薄板高陡坡积木。调节长度、宽度和薄板层高改变斜率。 |
-| {{ui:brick.entry.slopeInverted}} | 底部向内倾斜悬挑的反斜坡积木，用于托架、船体和拱券。设置长度、宽度和薄板层高。 |
-| {{ui:brick.entry.ridge}} | 盖在两片斜屋顶交汇脊线上的双面坡脊瓦积木。按屋顶规格设置长度、宽度和薄板层高。 |
-| {{ui:brick.entry.round}} | 用于立柱、塔楼和储罐的3薄板高圆柱积木(2×2颗粒)。设置颗粒直径、薄板层高和间隙。 |
-| {{ui:brick.entry.roundPlate}} | 用于车灯、圆点和圆形薄层的1薄板高小圆片(1×1颗粒)。设置颗粒直径和间隙。 |
-| {{ui:brick.entry.cone}} | 顶部带单颗凸粒的圆锥积木，用于塔尖、火箭、烟囱和机鼻。设置颗粒直径和薄板层高。 |
-| {{ui:brick.entry.arch}} | 底部掏出弧形门洞的跨桥拱门积木，用于桥梁、城门和拱廊。设置跨度长、宽度和薄板层高。 |
-| {{ui:brick.entry.steps}} | 逐排向后升高一格的阶梯积木，用于搭建微缩楼梯。设置宽度、台阶进深和薄板层高。 |
-| {{ui:brick.entry.gutter}} | 顶面无凸粒且贯通凹槽的水槽积木，用于屋檐天沟、轨道或线槽。设置长度、宽度和薄板层高。 |
-| {{ui:brick.type.figure}} | 站在两颗凸粒上的一体式积木小人，用鼻子标识正面方向。调整薄板层高即可变成儿童或成人比例。 |
-| {{ui:brick.type.movingFigure}} | 平放打印后咔哒拼装的四件套可动人偶，头部可转、手臂可摆。调节间隙可让卡扣关节更紧或更松。 |
-| {{ui:brick.entry.pinHole}} | 侧面带横向圆销孔的梁式积木，用于安装车轴和连接销。设置颗粒长度、宽度和间隙。 |
-| {{ui:brick.entry.large}} | 双倍比例(16 mm颗粒距)大号积木，适合幼儿大颗粒积木和大型稳固搭建。设置长宽、薄板层数和间隙。 |
-| {{ui:brick.entry.mini}} | 半比例(4 mm颗粒距)迷你积木，适合紧凑微缩模型与精细细节。设置长宽、薄板层数和间隙。 |
+| {{ui:brick.entry.plate}} | 标准1层薄片高度（3.2 mm）的扁平颗粒积木底板，顶部带凸点、底部带咬合管，用于铺地板和薄层结构。 |
+| {{ui:brick.entry.tile}} | 顶部无凸点的光滑1层薄片高度积木光面板，适合平整地面、封顶和收边。 |
+| {{ui:brick.entry.jumper}} | 顶部凸点居于网格正中之间的扁平错位板，能让上层积木向旁错开半个颗粒距。 |
+| {{ui:brick.entry.corner}} | L形转角积木薄板，顺畅连接90°转角处的墙体与边框。 |
+| {{ui:brick.entry.baseplate}} | 平底实心、16 × 16颗粒的大块底板，可直接稳稳放在桌面上充当搭建基座。 |
+| {{ui:shape.brick}} | 8 mm颗粒间距的标准3片高（9.6 mm）颗粒积木。调整{{ui:brick.play}}可让打印出的积木在你机器上松紧刚好。 |
+| {{ui:brick.entry.slope}} | 带有一排顶部凸点的经典45°斜坡积木，用于拼搭斜屋顶和斜角装饰。 |
+| {{ui:brick.entry.slopeFlat}} | 坡度平缓的低角度斜坡积木，适合浅坡屋顶、斜道和车头引擎盖。 |
+| {{ui:brick.entry.slopeSteep}} | 高度相当于6片薄板的高陡斜坡积木，适合尖山墙、高塔和陡峭墙面。 |
+| {{ui:brick.entry.slopeInverted}} | 斜面朝下向内收进的倒斜坡积木，适合拼出悬挑、拱门和船体底部。 |
+| {{ui:brick.entry.ridge}} | 两侧同时带斜面的屋脊积木，用来盖住两面斜屋顶交汇的顶端。 |
+| {{ui:brick.entry.round}} | 3片薄板高度的圆柱积木，适合用来搭立柱、塔楼和储罐。 |
+| {{ui:brick.entry.roundPlate}} | 1片薄板厚度的扁平圆形薄片，适合做车灯、按钮和圆形叠层。 |
+| {{ui:brick.entry.cone}} | 顶部带一个凸点的锥形积木，用于尖顶、火箭头、烟囱和机鼻。 |
+| {{ui:brick.entry.arch}} | 下方镂空为弧形的跨接拱门积木，适合拼桥梁、城门和拱廊。 |
+| {{ui:brick.entry.steps}} | 向后逐排递升一格颗粒的阶梯积木，用于拼搭微缩楼梯。 |
+| {{ui:brick.entry.gutter}} | 顶面无凸点但贯穿一条凹槽的槽型积木，适合充当屋檐排水沟、轨道或走线槽。 |
+| {{ui:brick.type.figure}} | 站在两个凸点上的一体式微缩积木小人，用鼻子标示正面朝向。修改{{ui:brick.plates}}可调成小孩或大人身高。 |
+| {{ui:brick.type.movingFigure}} | 平铺打印的四件套可动积木小人，卡扣拼合后头部可转动、手臂能摆动。调节{{ui:brick.play}}可让关节更紧或更松。 |
+| {{ui:brick.entry.pinHole}} | 侧面开有一排横向圆销孔的科技梁积木，可穿入车轴与连接插销。 |
+| {{ui:brick.entry.large}} | 双倍比例（16 mm颗粒间距）的大号积木，适合大块易抓握且结实的拼搭结构。 |
+| {{ui:brick.entry.mini}} | 一半比例（4 mm颗粒间距）的迷你积木，适合精致微缩模型与小巧细节。 |
 
 **{{ui:library.section.bricksBuild}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:brick.entry.window}} | 可直接卡入积木墙的4颗粒宽立式高窗框(9薄板高)。设置长度、薄板层高和间隙。 |
-| {{ui:brick.entry.windowWide}} | 用于全景外立面和橱窗的6颗粒宽窗框(6薄板高)。设置长度、薄板层高和间隙。 |
-| {{ui:brick.entry.door}} | 按积木人偶通行尺寸设计的4颗粒宽通高门框(18薄板高)。设置长度、薄板层高和间隙。 |
-| {{ui:brick.entry.fence}} | 用于栏杆、庭院和阳台的4颗粒宽格栅围栏(3薄板高)。设置长度、薄板层高和间隙。 |
+| {{ui:brick.entry.window}} | 直接卡进积木墙体的4颗粒宽、9片高长窗框。 |
+| {{ui:brick.entry.windowWide}} | 适合宽敞建筑正面和商铺橱窗的6颗粒宽、6片高横窗框。 |
+| {{ui:brick.entry.door}} | 尺寸可供积木小人通行的4颗粒宽、18片高全高门框。 |
+| {{ui:brick.entry.fence}} | 用于护栏、庭院和阳台的4颗粒宽、3片高条栅围栏。 |
 
 **{{ui:library.section.bricksMotion}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:brick.entry.gear}} | 带十字轴孔的小型2颗粒积木齿轮(16齿)，可在颗粒网格上啮合。可设轴孔旋转或半齿偏移以对齐。 |
-| {{ui:brick.entry.gearMedium}} | 带十字轴孔的中型3颗粒积木齿轮(24齿)，用于中速比积木传动。两枚3颗粒齿轮在3格中心距上精确啮合。 |
-| {{ui:brick.entry.gearLarge}} | 带十字轴孔的大型5颗粒积木齿轮(40齿)，用于高减速比积木驱动。根据转轴设定轴孔旋转和间隙。 |
-| {{ui:brick.entry.wheel}} | 可平放打印、带十字轴孔的3颗粒宽积木轮，用于车辆和滑轮。设置颗粒直径、宽度和间隙。 |
-| {{ui:brick.entry.axleHole}} | 四颗凸粒正中心开有竖向轴孔的2×2积木板，可让转轴垂直穿过。设置长度、宽度和间隙。 |
+| {{ui:brick.entry.gear}} | 可在颗粒网格上咬合的小号2颗粒宽积木齿轮（16齿），带十字轴孔。用{{ui:prop.boreRotation}}调整齿位与十字轴的对齐角度。 |
+| {{ui:brick.entry.gearMedium}} | 带十字轴孔的中号3颗粒宽积木齿轮（24齿），两个相距3颗粒即可顺畅啮合。 |
+| {{ui:brick.entry.gearLarge}} | 带十字轴孔的大号5颗粒宽积木齿轮（40齿），适合慢速高扭矩的积木传动。 |
+| {{ui:brick.entry.wheel}} | 专为平放打印造型设计的3颗粒宽积木车轮，带十字轴孔，可用于车辆和滑轮。 |
+| {{ui:brick.entry.axleHole}} | 2 × 2积木薄板，四个凸点正中开有竖直轴孔，方便传动力轴垂直穿过。 |
 
 **{{ui:library.section.bricksHinge}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | 以1.75 mm耗材丝为轴销、与翻转副本配对的紧凑1×2铰链板。设置长度、宽度和间隙。 |
-| {{ui:brick.entry.hingeWide}} | 以1.75 mm耗材丝为轴销的宽版2×4铰链板，适合较重的盖板、坡道和折叠墙。设置长度、宽度和间隙。 |
+| {{ui:brick.entry.hinge}} | 小巧的1 × 2铰链薄板；打印两片后将其中一片掉转，穿入一段1.75 mm耗材丝作转轴即可。 |
+| {{ui:brick.entry.hingeWide}} | 用于较重盖板、斜坡和折叠墙的宽版2 × 4铰链薄板，同样用1.75 mm耗材丝作连接销。 |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | 形状 | 用途 |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | 用于与任意平坦底面组合的一组独立颗粒孔，使自制造型能卡上积木。设置长度、宽度和间隙。 |
-| {{ui:brick.type.undersideHole}} | 一步在自制造型中挖出带夹持套筒的完整积木板中空底面。设置长度、宽度、薄板深度和间隙。 |
-| {{ui:brick.type.looseStuds}} | 无底板的散装凸粒阵列，可放置并组合到任意平坦顶面以扣接积木。设置长度、宽度和间隙。 |
+| {{ui:brick.type.studHoles}} | 一排颗粒底孔挖槽，与任意平整底面组合后，就能让你自建的零件扣在积木上。 |
+| {{ui:brick.type.undersideHole}} | 一步为你自建的形状切出带有咬合圆管的完整积木薄板空心底面结构。 |
+| {{ui:brick.type.looseStuds}} | 不带底板的独立凸点阵列，放在任意平整顶面并组合，就能让其他积木往上拼搭。 |
 
 ## 形状的设置
 

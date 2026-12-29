@@ -65,230 +65,230 @@ Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad p
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.box}} | Pravokotni kvader za stene, plošče in ohišja. Vklopite Okvir za odprto ogrodje iz 12 palic ali Zaokrožitev vogalov za mehke robove. |
-| {{ui:shape.roundedBox}} | Kvader z že zaokroženimi navpičnimi ter zgornjimi in spodnjimi robovi. Nastavite Zaokrožitev vogalov in Zaokrožitev zgoraj/spodaj ali vklopite Okvir. |
-| {{ui:shape.cylinder}} | Okrogel steber, disk ali zatič z enim premerom. Zmanjšajte Kot pod 360° za izsek ali nastavite Stranice za bolj gladko krivuljo. |
-| {{ui:shape.shapedCylinder}} | Valj, katerega vrh in dno se izbočita ali ubočita v kupole, sklede ali leče. Zgoraj, Spodaj in Odprtina oblikujejo ploskve ali naredijo obroč. |
-| {{ui:shape.slot}} | Zaokrožena palica ali podolgovata reža s polkrožnima koncema, tudi za ščitnike jermenov. Majhen konec zoži eno stran pri fiksnem osnem razmiku. |
-| {{ui:shape.ellipse}} | Ovalen steber ali disk z ločeno nastavljivo dolžino in širino. Parameter Stranice določa, kako gladko je narisan ovalni obris. |
-| {{ui:shape.polygon}} | Pravilna prizma s 3 do 24 stranicami za trikotnike, ležišča šesterokotnih matic in stebre. Stranice, Zaokrožitev in Ravna sprednja stran poravnajo robove. |
-| {{ui:shape.wedge}} | Pravokotna trikotna prizma za rampe, ojačitve in poševne nosilce. Vnos Kota naklona samodejno prilagodi višino pri isti širini. |
-| {{ui:shape.cove}} | Vbočena letev za zaokroževanje notranjih kotov, kjer se stikata dve steni. Polmer splošči krivuljo, Rob pa odreže tanke konce za čist tisk. |
-| {{ui:shape.profileBar}} | Konstrukcijski nosilec s prerezom I, T, U, C, Z, L, DIN-letve, utornega profila ali vložka. Vrsta profila izbere obliko, Stojina in Prirobnica debelino. |
-| {{ui:shape.sphere}} | Polna krogla za ročaje, kroglične zglobe in okrasne kupole. Premer in Stranice določata njeno velikost in gladkost. |
-| {{ui:shape.cone}} | Zoženi valj ali koničasti stožec za lijake, nogice in šobe. Zgornji polmer 0 naredi ostro konico, večja vrednost pa prisekan stožec. |
-| {{ui:shape.curvedCone}} | Stožec, katerega stena se ukrivlja navznoter kot trobenta ali navzven kot kupola. Zgornji premer in Upogib oblikujeta krivuljo. |
-| {{ui:shape.pyramid}} | Piramida s 3 do 24 stranicami, katere osnova ostaja enakostranična ob spreminjanju stranic. Zgornja velikost nad 0 ustvari prisekan vrh. |
-| {{ui:shape.trapezohedron}} | Polieder z deltoidnimi ploskvami (3–24 stranic), privzeto desetstrana kocka. Ravnanje zgoraj in spodaj odreže konici za dragulje ali figure. |
-| {{ui:shape.gemstone}} | Okrasni kamen v okroglem, smaragdnem, princess, hruškastem, markiznem ali kabošon brusu. Ravna hrbtna stran poravna dno za tisk in lepljenje. |
-| {{ui:shape.roof}} | Enakokraka trikotna prizma, položena ravno kot dvokapna streha. Povlecite zgornjo ročico za višino slemena, medtem ko osnova ostane na podlagi. |
-| {{ui:shape.roundRoof}} | Položen polvalj za oboke, predore in zaobljene pokrove. Stranice zgladijo obok, v pregledovalniku pa lahko odrežete oba konca. |
-| {{ui:shape.halfSphere}} | Polkrogla na ravni osnovi za kupole, nogice in gumbe. Premer in Stranice uravnavata velikost in gladkost površine. |
-| {{ui:shape.paraboloid}} | Gladka parabolična kupola, ki se zoži v zaobljeno konico za reflektorje, konice in noge. Premer, Višina in Stranice oblikujejo krivuljo. |
-| {{ui:shape.head}} | Gladka osnova glave in čelade brez potez obraza za cosplay čelade in lutke. Teme, Čeljust, Vrat in Vrh prilagodijo silhueto od jajca do cevi. |
-| {{ui:shape.egg}} | Polno jajce ali dve votli polovici, ki se privijeta, vtakneta, zaskočita, odpreta na tečaju ali razlomita. Deli izberejo spoj, Ravno dno omogoči stanje. |
-| {{ui:shape.torus}} | Okrogel obroč za ročaje, tesnila in zanke. Debelina cevi določa debelino obroča, Stranice in Koraki pa gladkost. |
-| {{ui:shape.sector}} | Raven krožni izsek ali ukrivljena reža, izrezana s Kotom od 1 do 360°. Notranji premer naredi obročasti lok, Polmer konca pa zaokroži konce. |
-| {{ui:shape.arrow}} | Ravna ali ukrivljena ploščata puščica za označevanje smeri na gumbih in ohišjih. Preklapljajte med ravno in ukrivljeno ali dodajte Dvojno konico. |
+| {{ui:shape.box}} | Pravokoten kvader za stene, plošče in ohišja. Vklopi možnost {{ui:prop.boxFrame}} za odprt okvir iz 12 palic ali zaobli robove z možnostjo {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | Kvader, katerega stranski, zgornji in spodnji robovi so že zaobljeni. Z možnostma {{ui:prop.cornerFillet}} in {{ui:prop.topBottomFillet}} zmehčaš robove ali pa z {{ui:prop.boxFrame}} ustvariš zaobljen okvir. |
+| {{ui:shape.cylinder}} | Okrogel steber, ploščica ali čep. Zmanjšaj vrednost {{ui:prop.cylinderAngle}} pod 360°, da iz njega izrežeš izsek kot kos torte. |
+| {{ui:shape.shapedCylinder}} | Valj, katerega vrh in dno se izbočita navzven v kupole ali ukrivita navznoter v sklede in leče. {{ui:prop.shapedOpening}} ga spremeni v obroč. |
+| {{ui:shape.slot}} | Zaobljena palica ali podolgovata luknja s polkrožnima koncema, priročna tudi za ščitnike jermenov. {{ui:prop.slotSmallEnd}} zoži en konec, pri čemer {{ui:prop.slotCentreDistance}} ostane enaka. |
+| {{ui:shape.ellipse}} | Ovalen steber ali ploščica, katerih dolžino in širino nastaviš ločeno. |
+| {{ui:shape.polygon}} | Pravilna prizma s 3 do 24 stranicami za trikotnike, ležišča za šestrobo matico in večkotne stebričke. {{ui:prop.polygonFlat}} obrne ravno stranico naprej. |
+| {{ui:shape.wedge}} | Pravokotni trikotni klin za rampe, opornike in poševne nosilce. Vnesi {{ui:prop.wedgeAngle}} in višina se samodejno prilagodi pri enaki širini. |
+| {{ui:shape.cove}} | Vdolbena ukrivljena letev, ki zaobli notranji kot ob stiku dveh sten. {{ui:prop.coveLand}} prireže tanke robove v ravnino, da se lepše natisnejo. |
+| {{ui:shape.profileBar}} | Nosilec s prerezom I, T, U, C, Z, L, DIN letve, profila z utorom ali vložka za utor, izbran pod {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | Polna krogla za gumbe, kroglične zglobe in okrogle zaključke. |
+| {{ui:shape.cone}} | Koničast ali prisekan stožec za lijake, nogice in šobe. Pusti {{ui:prop.topRadius}} na 0 za ostro konico ali vrednost povečaj za raven vrh. |
+| {{ui:shape.curvedCone}} | Stožec, katerega stena se ukrivlja navznoter kot trobenta ali navzven kot kupola, oblikovan z {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | Piramida s 3 do 24 stranicami, katere osnova ostane enakostranična ob spremembi {{ui:prop.sides}}. Dvigni {{ui:prop.topWidth}} nad 0 za raven vrh. |
+| {{ui:shape.trapezohedron}} | Oblika dragulja ali igralne kocke s 3 do 24 rombastimi ploskvami, ki začne kot desetstrana kocka. {{ui:prop.trapezohedronTopFlat}} in {{ui:prop.trapezohedronBottomFlat}} odrežeta izbrano konico naravnost. |
+| {{ui:shape.gemstone}} | Okrasni kamen z okroglim, smaragdnim, princess, kapljičnim, markiznim ali kabošon brusom. Vklopi {{ui:prop.gemFlatBack}}, da spodnjo stran poravnaš za lepljenje in tisk brez podpor. |
+| {{ui:shape.roof}} | Dvokapna streha, ki leži ravno na svoji osnovi. Povleci zgornjo ročico za spremembo višine slemena, medtem ko osnova ostane na plošči. |
+| {{ui:shape.roundRoof}} | Polvalj, položen na ravno stran, za loke, predore in zaobljene pokrove. |
+| {{ui:shape.halfSphere}} | Kupola na ravni osnovi za nogice, gumbe in zaobljene pokrovčke. |
+| {{ui:shape.paraboloid}} | Gladka kupola, ki se zoži v zaobljeno konico, uporabna za reflektorje, konice in nogice. |
+| {{ui:shape.head}} | Gladek model glave in čelade brez obraznih potez za cosplay čelade ali stojala. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} in {{ui:prop.headTop}} ga oblikujejo od jajca do valja. |
+| {{ui:shape.egg}} | Polno jajce ali dve votli polovici za tisk, ki se pod {{ui:prop.eggParts}} privijeta, natakneta, zaskočita, odpreta na tečaju ali razcepita. {{ui:prop.eggBase}} mu omogoča, da stoji pokonci. |
+| {{ui:shape.torus}} | Okrogel obroč za ročaje, tesnila in ušesa. {{ui:prop.torusTube}} določa debelino obroča, {{ui:prop.torusHollow}} pa ga spremeni v votlo cevasto obliko. |
+| {{ui:shape.sector}} | Ploski krožni izsek, lok obroča ali ukrivljen utor, izrezan z {{ui:prop.sectorAngle}}. Dodaj {{ui:prop.innerDiameter}} za obročasti izsek in {{ui:prop.sectorEndRadius}} za zaoblitev koncev. |
+| {{ui:shape.arrow}} | Ploska puščica za označevanje smeri na gumbih, pokrovih in ohišjih. Preklopi {{ui:prop.arrowStyle}} med {{ui:arrow.straight}} in {{ui:arrow.curved}} ali dodaj {{ui:prop.arrowDouble}}. |
 
 **{{ui:library.section.vessels}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.loft}} | Gladek prehod med različnima spodnjim in zgornjim obrisom, npr. iz kvadrata v krog za cevne adapterje. Stena naredi votel kanal, Gladkost krivuljo S. |
-| {{ui:shape.tube}} | Ravna votla cev ali puša z okroglim, kvadratnim, šesterokotnim ali osmerokotnim prerezom. Vnesite poljubni dve od Zunanji, Notranji premer in Stena. |
-| {{ui:shape.bentTube}} | Cev ali U-kanal iz do dvanajstih ravnih odsekov in kolen za napeljavo kablov in vodov. Dolžina, Kot upogiba in Zasuk se nastavijo za vsak odsek. |
-| {{ui:shape.vase}} | Oblikovana posoda z nastavljivim profilom, rebri, zasukom in izrezi za vaze ter košare. Namen, Profil in Debelina stene določajo obliko. |
-| {{ui:vase.purposePot}} | Cvetlični lonec klasične, koritaste ali skledaste oblike z odtočnimi luknjami, podstavkom, vložkom ali stenskim nosilcem. Odtoki in Podstavek nastavijo opremo. |
-| {{ui:prop.vaseLamp}} | Senčnik za tisk brez podpor v obliki stožca, zvona, kupole, svetilke ali valja z nosilcem grla ali podstavkom. Profil, Napere in Preverjanje žarnice ga prilagodijo. |
+| {{ui:shape.loft}} | Gladek prehod med dvema različnima obrisoma, na primer iz kvadrata v krog za cevne nastavke. Nastavi {{ui:prop.loftWall}} za votel kanal in {{ui:prop.loftSmooth}} za S-krivuljo. |
+| {{ui:shape.tube}} | Ravna votla cev ali puša z okroglim, kvadratnim, šestkotnim ali osemkotnim prerezom. Vnesi kateri koli dve vrednosti od {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} in {{ui:prop.bentTubeWall}}, tretja pa se izračuna sama. |
+| {{ui:shape.bentTube}} | Cev ali U-kanal iz do dvanajstih ravnih delov in kolen za napeljave in kable. U-kanal lahko dobi tudi {{ui:prop.uChannelLid}}. |
+| {{ui:shape.vase}} | Posoda z lastnim obrisom, rebri, zasukom in površinskimi vzorci za vaze in košarice. Vklopi {{ui:prop.vaseVaseMode}} za enostensko spiralno tiskanje. |
+| {{ui:vase.purposePot}} | Cvetlični lonec z odprtinami {{ui:prop.vaseDrainHoles}} na dnu ter po želji ujemajočim elementom {{ui:prop.vaseSaucer}}, notranjim lončkom ali stenskim nosilcem. |
+| {{ui:prop.vaseLamp}} | Senčnik za tisk brez podpor v obliki stožca, zvona, kupole, svetilke ali bobna z držalom za grlo ali podstavkom. {{ui:prop.vaseLampBulb}} preveri, ali gre žarnica noter. |
 
 **{{ui:library.section.holes}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.counterbore}} | Valjasta stopničasta izvrtina, ki poglobi imbus vijak (DIN 912) pod površino. Izberite Velikost vijaka (M2–M30) ali Podolgovato luknjo za nastavitev. |
-| {{ui:shape.countersink}} | Stožčasta izvrtina za poravnano namestitev ugreznega vijaka (DIN 7991). Izberite Velikost vijaka ali Obe strani za dvojno posnetje plošče. |
-| {{ui:shape.teardrop}} | Vodoravna luknja za vijak s 45° konico zgoraj, da se mostički pri tisku brez podpor ne povesijo. Premer in Dolžina določata preboj skozi steno. |
-| {{ui:shape.port}} | Stranski izrez v ohišju za USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, avdio ali gumbe. Izberite Priključek in dodajte Zračnost za tiskana ohišja. |
-| {{ui:shape.keyhole}} | Izrez v obliki ključavnice na zadnji strani dela za obešanje na vijak ali žebelj. Premer glave, Širina stebla in Dolžina reže določajo mere. |
-| {{ui:threadInsert.title}} | Izreže natančno slepo luknjo za toplotno vloženo medeninasto navojno pušo neposredno v izbrano telo. Izberite velikost vložka in povlecite obroč na ploskev. |
-| {{ui:magnetPocket.title}} | Izreže poglobljeno ležišče z ožjim prostorom za lepilo pod okroglim magnetom neposredno v izbrano telo. Izberite velikost magneta in ga postavite na ploskev. |
+| {{ui:shape.counterbore}} | Stopničast izrez {{ui:inspector.hole}}, ki skrije vijak z valjasto glavo (DIN 912) pod površino. Izberi {{ui:prop.screwHoleSize}} ali vklopi {{ui:prop.screwHoleSlot}} za prostor za nastavitev. |
+| {{ui:shape.countersink}} | Stožčast izrez {{ui:inspector.hole}}, ki vijak z ugreznjeno glavo (DIN 7991) poravna s površino. Vklopi {{ui:prop.screwHoleBothSides}} za grezenje plošče z obeh strani. |
+| {{ui:shape.teardrop}} | Prečni vijačni izrez {{ui:inspector.hole}} s koničastim vrhom pod kotom 45°, da se vodoravne luknje natisnejo čisto brez povešanja in podpor. |
+| {{ui:shape.port}} | Izrez za ploščo {{ui:inspector.hole}} za priključke USB, HDMI, DisplayPort, RJ45, avdio, stikalne gumbe, XT60 ali D-Sub. Izberi {{ui:prop.portPreset}} in dodaj {{ui:prop.portClearance}}, da se vtikači prilegajo natisnjenim stenam. |
+| {{ui:shape.keyhole}} | Izrez v obliki ključavnice {{ui:inspector.hole}} za zadnjo stran dela, da ga natakneš na stenski vijak ali žebelj in lepo visi ob steni. |
+| {{ui:threadInsert.title}} | Naravnost v izbrano telo vreže slepo luknjo, ki ustreza medeninastemu navojnemu vložku za vtalitev. Izberi {{ui:threadInsert.size}} in klikni na ploskev za namestitev. |
+| {{ui:magnetPocket.title}} | Naravnost v izbrano telo vreže ugreznjen žep za okrogel magnet z manjšo vdolbino za lepilo spodaj. Izberi {{ui:magnetPocket.size}} in klikni na ploskev za namestitev. |
 
 **{{ui:library.section.connections}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.thread}} | Navojna palica, vijak z glavo in pogonom, matica ali notranji navoj v metričnih, colskih, cevnih in stekleničnih merah. Vloga, Velikost in Zračnost uredijo prileganje. |
-| {{ui:shape.washer}} | Ravna okrogla podložka po ISO 7089 za porazdelitev sile vijaka ali distančnik. Izberite Velikost vijaka ali vnesite lastne premere in debelino. |
-| {{ui:shape.finishingWasher}} | Izbočena rozeta, ki ugreznemu vijaku daje čisto ležišče na lesu ali pokrovu. Velikost vijaka (M2–M20) nastavi ustrezno izvrtino in ugrez. |
-| {{ui:shape.turningKnob}} | Zvezdast, krilni, kazalni ali narebričen ročni gumb za vijak, matico, vložek ali gred. Oblika oprijema in Sredinsko ležišče se prilagodita vezilu. |
-| {{ui:shape.hinge}} | Tečaj za tisk v enem kosu kot zatični, brezzatični, stožčasti, snemljivi ali zaskočni z luknjami za vijake. Zračnost zagotovi tek, Kot pokaže zlaganje. |
-| {{ui:shape.foldingHandle}} | Zložljiv ročaj za tisk v enem kosu, ki se zloži ravno na površino ali v poglobljeno ležišče. Razpon, Doseg, Montaža in Zračnost omogočijo prosto gibanje. |
-| {{ui:shape.dovetail}} | Drsni lastovičji spoj, ki zaklene dva dela vzdolž ene osi. Podvojite ga kot luknjo z dodano Zračnostjo, da tiskani par gladko drsi. |
-| {{ui:shape.pipeClamp}} | Objemka za eno ali dve cevi ali kabla kot enodelni obroč, dve polovici, stenski trak ali P-sponka. Premer cevi, Vrsta objemke in Vijak določajo obliko. |
+| {{ui:shape.thread}} | Ustvari navojno palico, vijak, matico ali navojni izrez {{ui:inspector.hole}} v metričnih, colskih, cevnih ali stekleničnih merah pod {{ui:inspector.threadRole}}. Dodaj {{ui:prop.clearance}}, da se natisnjeni navoji gladko vrtijo. |
+| {{ui:shape.washer}} | Ploska okrogla podložka po ISO 7089 za porazdelitev sile vijaka ali razmik med deli, nastavljena prek {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | Izbočena podložka z robom, ki ugreznjenemu vijaku daje čisto ležišče na lesu ali ploščah, določena z {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | Vrtljivi gumb za ročno privijanje kupljenega vijaka, matice, vložka ali gredi. Zunanjo obliko izberi pod {{ui:prop.turningKnobGrip}}, ležišče za vezni element pa pod {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | V enem kosu natisnjen tečaj z zatičem, brez zatiča, stožčasti, snemljivi ali zaskočni z izbirnimi luknjami za vijake. {{ui:prop.hingeClearance}} ohranja gladko gibanje, {{ui:prop.hingeAngle}} pa prikaže zlaganje. |
+| {{ui:shape.foldingHandle}} | V enem kosu natisnjen zložljiv ročaj, ki se pod {{ui:foldingHandle.mount}} zloži ravno ob steno ali v ugreznjeno vdolbino. {{ui:foldingHandle.play}} določa, kako zlahka se zglob sprosti. |
+| {{ui:shape.dovetail}} | Drsni lastovičji spoj, ki poveže dva dela v eni smeri. Podvoji ga kot {{ui:inspector.hole}} z {{ui:prop.dovetailClearance}}, da izrežeš ujemajoči utor. |
+| {{ui:shape.pipeClamp}} | Objemka, ki drži eno ali dve cevi oziroma kabla. Preklapljaj {{ui:pipeClamp.parts}} med {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} in {{ui:pipeClamp.pClip}}. |
 
 **{{ui:library.section.enclosure}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.screwBoss}} | Okrogel steber s posneto luknjo za toplotne vložke ali samorezne vijake v ohišjih. Vrsta vezila, Velikost in Rebra povečajo trdnost. |
-| {{ui:shape.snapFit}} | Prožna zaskočna kljuka z ustreznim ležiščem, da se pokrovi zaprejo brez vijakov. Del, Podrez in Kot zadržanja določajo trajen ali snemljiv spoj. |
-| {{ui:shape.latch}} | Zunanja sponka z dvema zatičema in natičnim zapahom za škatle ter pokrove. Širina, Oprijem in Razmik zatičev se ujemajo s stikom pokrova. |
-| {{ui:shape.rib}} | Ravno ojačitveno rebro ali trikotna vogalna opora za krepitev tankih sten in dna. Vklopite Stopalo za širšo osnovo proti zvijanju med tiskom. |
+| {{ui:shape.screwBoss}} | Okrogel stebriček s posneto luknjo za vtalne vložke ali samorezne vijake v notranjosti ohišij. Izberi {{ui:prop.screwBossFastener}} in dodaj {{ui:prop.screwBossGussets}} za ojačitev visokih stebričkov. |
+| {{ui:shape.snapFit}} | Prožna zaskočna kljukica z ujemajočim se zapahom, da se pokrovi zaprejo brez vijakov. Izberi {{ui:prop.snapFitPart}} za obe ali eno polovico in uporabi {{ui:prop.snapFitRetainAngle}} za trajno ali snemljivo zapiranje. |
+| {{ui:shape.latch}} | Zunanji zapah za škatlo iz dveh stenskih zatičev in zaskočne sponke. Izberi {{ui:prop.snapFitPart}} za oba skupaj ali ločeno in prilagodi režo pokrova z {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | Ravna ojačitvena rebra ali trikotna kotna opornica za utrjevanje tankih sten in dna. Vklopi {{ui:prop.ribFoot}} za širšo peto proti zvijanju. |
 
 **{{ui:library.section.mechanics}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.spring}} | Vijačna vzmet, ravna valovita vzmet ali urarska spiralna vzmet za prožne mehanizme. Oblika vzmeti, Ovoji ter Debelina žice ali traku določajo trdoto. |
-| {{ui:shape.gear}} | Zobnik z ravnimi, poševnimi, puščičastimi ali stožčastimi zobmi, notranji obroč, zobata letev, polž ali raglja. Vrsta, Zobje in Modul zagotovijo čisto ubiranje. |
-| {{ui:shape.wormGearSet}} | Vstavi usklajenega polža in polžasto kolo že v ubiranju za visoka pravokotna prestavna razmerja. Modul, Zobje kolesa in Število hodov polža nastavijo prenos. |
-| {{ui:shape.hirth}} | Samocentrirna čelna zobata sklopka, katere obrnjena kopija se zaskoči pod določenimi koti. Zobje, Višina in Simetrični ali Žagasti profil vodijo enosmerni zaskok. |
-| {{ui:shape.pulley}} | Jermenica GT2 z delitvijo 2 mm ali klinasta jermenica s prirobnicama, pestom in izvrtino za gred ali ležaj. Zobje, Širina jermena in Izvrtina jo prilagodijo. |
-| {{ui:shape.ropePulley}} | Vrvni škripec s polkrožnim žlebom in stranskima prirobnicama za vrvi, žice in pletenice. Premer vrvi, Premer žleba in ležišče ležaja določajo tek. |
-| {{ui:shape.bearing}} | Drsni ležaj za tisk v enem kosu iz dveh koncentričnih obročev s 45° V-grebenom, ki se vrti brez podpor. Izberite Predlogo (npr. 608) in Zračnost. |
-| {{ui:shape.stepperMotor}} | Merilno natančna predloga koračnega motorja NEMA 17 za snovanje nosilcev in ohišij. Kot luknja z Zračnostjo in Dosegom izreže odprtine za gred, vijake in kabel. |
+| {{ui:shape.spring}} | Vijačna, valovita ploščata ali urna spiralna vzmet za prožne natisnjene dele, izbrana pod {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Ustvari čelne, poševne, puščičaste, stožčaste in notranje zobnike, zobate letve, polže, polžasta kolesa ter zaporne zobnike pod {{ui:inspector.gearType}}. Zobniki v paru potrebujejo enak {{ui:prop.gearModule}}. |
+| {{ui:shape.wormGearSet}} | Postavi ujemajoča se polža in ukrivljeno polžasto kolo že poravnana v ubiranju za kompaktne kotne pogone z velikim prestavnim razmerjem. |
+| {{ui:shape.hirth}} | Ozobljena sklopna plošča, ki se zaskoči z obrnjeno kopijo same sebe pod določenimi koti. Preklopi {{ui:prop.hirthProfile}} na {{ui:hirth.profileSaw}} za enosmerno ragljo. |
+| {{ui:shape.pulley}} | Jermenica za zobati jermen GT2 ali klinasti jermen s prirobnicama, pestom in luknjo za gred motorja ali ležaj. Vrsto utora izberi pod {{ui:prop.pulleyGroove}}, ležišče ležaja pa dodaj pod {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | Vrvni škripec z okroglim žlebom in stranskima prirobnicama za vrvice, vrvi in pletenice, po želji z {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | V enem kosu natisnjen drsni ležaj iz dveh ujetih obročev, ki se vrti brez podpor. Izberi {{ui:prop.bearingPreset}}, na primer 608, in prilagodi {{ui:prop.bearingClearance}} svojemu tiskalniku. |
+| {{ui:shape.stepperMotor}} | Merilno točna predloga koračnega motorja NEMA 17 za snovanje nosilcev in ohišij. Preklopi jo v {{ui:inspector.hole}} z {{ui:stepperMotor.clearance}} in {{ui:stepperMotor.pilotReach}} za samodejni izrez odprtin. |
 
 **{{ui:library.section.systems}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.gridfinity}} | Modularni predali in osnovne plošče Gridfinity v 42 mm mreži s pregradami, etiketami, zajemom in robom za zlaganje. Enote mreže, Višina in Vrsta določajo kos. |
-| {{ui:shape.toolInsert}} | Vložek organizatorja z izrezi po obrisu orodja ali fotografij, opcijsko na osnovi Gridfinity. Velikost pladnja, Globino in oblike izrezov nastavite v oknu. |
-| {{ui:shape.sbcBoard}} | Merilno natančne predloge plošč Raspberry Pi, ESP32, Arduino in drugih za gradnjo ohišij. Kot luknja z Dosegom čisto izrežejo priključke skozi stene. |
-| {{ui:shape.fan}} | Merilno natančne predloge 16 radialnih puhal in aksialnih ventilatorjev (npr. 5015 ali 4010) za šobe in nosilce. Kot luknja z Dosegom izrežejo zrak in vijake. |
-| {{ui:shape.vesaPlate}} | Ravna montažna plošča s štirimi luknjami VESA 75 × 75 mm ali 100 × 100 mm za monitorje in mini PC-je. Vzorec, Debelina in Premer lukenj določajo ploščo. |
-| {{ui:shape.energyChain}} | Kabelska veriga, tiskana v enem kosu v spirali za vodenje gibljivih kablov z opcijskimi konci. Velikost (10×15 ali 15×20), Dolžina in Zračnost zatičev uravnavajo gibanje. |
-| {{ui:shape.marbleTrack}} | Ravni, ukrivljeni ali spiralni odseki steze za frnikole in avtomobilčke z luknjami za poravnavo s filamentom. Vrsta, Naklon, Oblika dna in Premer kroglice oblikujejo progo. |
+| {{ui:shape.gridfinity}} | Modularne shranjevalne škatle, pladnji in osnovne plošče Gridfinity v mreži 42 mm z pregradami, etiketami, zajemalnimi robovi in zlagalnimi ustnicami, izbrane pod {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | Organizacijski vložek po meri z žepi, prerisanimi okrog orodja s fotografije ali iz SVG, pripravljen za predal ali osnovo {{ui:toolInsert.base.gridfinity}}. |
+| {{ui:shape.sbcBoard}} | Merilno točne predloge za Raspberry Pi, ESP32, Arduino in podobne plošče za izdelavo ohišij. Kot {{ui:inspector.hole}} z {{ui:sbcBoard.reach}} priključki vrežejo odprtine naravnost skozi steno ohišja. |
+| {{ui:shape.fan}} | Merilno točne predloge za radialne pihalnike in aksialne ventilatorje (kot sta 5015 ali 4010) za zračne kanale in nosilce. Nastavi kot {{ui:inspector.hole}} z {{ui:fan.inletReach}} in {{ui:fan.outletReach}} za izrez zračnih in vijačnih odprtin. |
+| {{ui:shape.vesaPlate}} | Ploska montažna plošča s štiritočkovnim vzorcem VESA 75 × 75 mm ali 100 × 100 mm za monitorje in mini računalnike, izbrana pod {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | V enem kosu spiralno navita energijska veriga za vodenje gibljivih kablov z izbirnimi montažnimi konci. Izberi {{ui:energyChain.size}} in prilagodi {{ui:energyChain.pinPlay}}, da se členi prosto gibljejo. |
+| {{ui:shape.marbleTrack}} | Ravni, ukrivljeni ali spiralni odseki steze za frnikole in majhne avtomobilčke z luknjami za poravnalne zatiče v velikosti filamenta. |
 
 **{{ui:library.section.wallSystem}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.skadis}} | Plošča s kljukami za luknjičasto steno z režami 5 × 15 mm v 40 mm mreži: J-kljuka, dvojna roka, vilice, polica ali zatiči. Oblika kljuke in Zaskočni jeziček uredita držalo. |
-| {{ui:shape.skadisBin}} | Odprt zabojček za luknjičasto steno z zadnjimi kljukami, žepkom za etiketo, izrezi in pregradami. Širina, Globina, Pregrade in Zaskočni jeziček nastavijo zaboj. |
-| {{ui:shape.skadisCup}} | Okrogel ali ovalen lonček z zadnjimi kljukami za pisala, orodje ali pločevinke (dno 0 naredi odprt obroč). Premer, Globina, Debelina dna in Izrez določajo obliko. |
-| {{ui:shape.skadisBoard}} | Tiskljiva luknjičasta plošča z režami 5 × 15 mm v 40 mm mreži, distančniki, lahkimi vzorci in sestavljanko. Velikost, Vzorec in Razdelitev jo prilagodijo mizi. |
-| {{ui:shape.skadisRail}} | Montažna hrbtna plošča z navpičnimi ključavničnimi režami v 25 mm mreži za nasaditev na okrogle ali osemkotne zatiče. Vrsta reže in Debelina plošče določata mero. |
-| {{ui:shape.skadisRailPeg}} | Posamezen 20 mm okrogel stenski zatič z ugrezno luknjo za 4 mm vijak, ki se ujema s Slot Back. Privijte ga na steno ali ploščo za obešanje dodatkov. |
-| {{ui:shape.skadisOpenGrid}} | Modularna stenska ploščica openGrid v 28 mm mreži z žepki za robne spojke. Izberite Full (6,8 mm, obojestranska) ali Lite (4 mm, vijačena) in število celic. |
-| {{ui:shape.skadisOpenGridSnap}} | Spredaj poravnana sponka, ki se zaskoči v 28 mm celico openGrid za združevanje z lastnim držalom. Izberite debelino Full ali Lite glede na ploščo. |
-| {{ui:shape.skadisOpenGridConnector}} | Dvostranska sponka, ki se zaskoči v robne žepke dveh sosednjih plošč openGrid in ju poveže rob ob rob. Prilega se ploščam Full in Lite. |
-| {{ui:shape.skadisTClip}} | Četrt-obratni zatič, ki se skozi ležišče T-Clip Seat zaklene v režo 5 × 15 mm brez podpor. Izberite Standard (vrtljiva ročica) ali Poravnan ter Debelino plošče. |
-| {{ui:shape.skadisTClipSeat}} | Poglobljeno ležišče za zapah Nordic T-Clip na vašem delu. Vklopite Izreži luknjo z Debelino stene, da združevanje samodejno izreže montažno odprtino. |
-| {{ui:shape.skadisJoiner}} | Ravna hrbtna plošča z zatiči, ki zadaj premosti stik dveh luknjičastih plošč in ohrani 40 mm mrežo. Debelina plošče in Zračnost poskrbita za prileganje. |
-| {{ui:shape.skadisEdgeJoiner}} | Nizka C-sponka, ki zdrsne čez zunanji rob stika dveh luknjičastih plošč brez blokiranja rež. Debelina plošče in Zračnost zagotovita tesen oprijem. |
-| {{ui:shape.skadisSnapPeg}} | Posamezen zatič z vgrajeno zgornjo vzmetjo, ki se zaskoči v režo 5 × 15 mm in ostane na mestu pri snemanju predmetov. Dolžina roke in Višina konice ga oblikujeta. |
-| {{ui:shape.frenchCleat}} | Par zaskočnih stenskih letev pod kotom 45° za varno obešanje težkih predmetov in enostavno snemanje. Izberite Obe, Stensko ali Visečo letev ter Kot, Dolžino in Vijake. |
-| {{ui:shape.shelfConnector}} | U-profilni spojnik za sestavljanje polic iz lesenih ali tiskanih plošč v obliki kota, T, križa, ravne zveze ali 3D-kota. Vrsta, Debelina plošče in Zračnost nastavijo prileganje. |
+| {{ui:shape.skadis}} | Plošča s kavlji za luknjičasto steno z režami 5 × 15 mm v mreži 40 mm, gladka ali z J-kavljem, dvojno ročico, vilicami, polico ali zatiči pod {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} prepreči snemanje. |
+| {{ui:shape.skadisBin}} | Zgoraj odprt zabojček za luknjičasto steno z zadnjimi kavlji, izbirnim držalom za nalepko, prijemalnimi zarezami in pregradami. Vklopi {{ui:prop.skadisSnapLock}}, da ostane na mestu, ko sežeš vanj. |
+| {{ui:shape.skadisCup}} | Okrogel ali ovalen lonček za luknjičasto steno z zadnjimi kavlji za pisala, orodje ali razpršila. Nastavi {{ui:prop.skadisFloor}} na 0, da ga spremeniš v odprt obročasti nosilec. |
+| {{ui:shape.skadisBoard}} | Natisljiva luknjičasta plošča z režami 5 × 15 mm v mreži 40 mm, stenskimi distančniki in lahkotnimi vzorci. Uporabi {{ui:prop.skadisSplit}}, kadar je plošča večja od tiskalne mize. |
+| {{ui:shape.skadisRail}} | Hrbtna plošča z navpičnimi ključavničnimi režami v mreži 25 mm, ki zdrsne na okrogle ali osemkotne stenske čepe, izbrane pod {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | Posamezen 20-milimetrski okrogel stenski čep z ugreznjeno luknjo za vijak, ki se ujema z {{ui:shape.skadisRail}}. Privij ga na steno ali ploščo za obešanje dodatkov. |
+| {{ui:shape.skadisOpenGrid}} | Modularna stenska plošča openGrid v mreži celic 28 mm z žepi za robne spojke. Izberi {{ui:skadis.openGridFull}} ali {{ui:skadis.openGridLite}} pod {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | Spredaj poravnana sponka, ki se zaskoči v 28-milimetrsko celico openGrid, da nanjo združiš lasten nosilec. Prilagodi jo plošči pod {{ui:prop.skadisOpenGridType}} z {{ui:skadis.openGridSnapFull}} ali {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | Dvostranska sponka, ki se zaskoči v robne žepe dveh sosednjih plošč openGrid in ju poveže rob ob robu. |
+| {{ui:shape.skadisTClip}} | Četrt-obratni zapah za luknjičasto steno, ki se brez podpor zaklene skozi {{ui:shape.skadisTClipSeat}} v režo 5 × 15 mm. Izberi {{ui:skadis.tClipStandard}} ali {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | Ugreznjeno ležišče na tvojem delu, ki drži {{ui:shape.skadisTClip}}. Vklopi {{ui:prop.tClipSeatHole}} in nastavi {{ui:prop.tClipSeatWall}}, da združevanje samodejno izreže okroglo montažno luknjo. |
+| {{ui:shape.skadisJoiner}} | Ploska hrbtna plošča z zatiči, ki zadaj premosti stik dveh luknjičastih plošč in ohranja njuno 40-milimetrsko mrežo poravnano. |
+| {{ui:shape.skadisEdgeJoiner}} | Vitka C-sponka, ki zdrsne čez zunanji rob stika dveh luknjičastih plošč, ne da bi prekrila katero koli režo. |
+| {{ui:shape.skadisSnapPeg}} | Posamezen zatič za luknjičasto steno z vgrajeno zgornjo vzmetjo, ki se zaskoči v režo 5 × 15 mm in ostane na mestu, ko snemaš predmete. |
+| {{ui:shape.frenchCleat}} | Par poševnih stenskih letev, ki se zatakneta druga v drugo, tako da težki predmeti varno visijo in se snamejo naravnost navzgor. Izberi obe letvi ali eno polovico pod {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | U-profilni spojnik, ki poveže lesene ali natisnjene plošče v regal v obliki kota, T, križa, ravnine ali 3D-kota pod {{ui:prop.shelfConnectorType}}. |
 
 **{{ui:library.section.lettering}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.text}} | 3D-napisi v vgrajenih ali lastnih pisavah, naravnost, po krožnem loku ali po poljubni krivulji. Besedilo, Pisava, Višina ter možnosti Loka ali Krivulje oblikujejo napis. |
-| {{ui:shape.braille}} | Dvignjene otipne Braillove pike po mednarodnem standardu (Marburg Medium) za oznake in table. Vnesite besedilo in izberite polnopis (Grade 1) ali kratkopis (Grade 2). |
-| {{ui:shape.nameTag}} | Pripravljen obesek za ključe ali prtljago z dvignjenim robom, ušesom in napisom v barvnih slojih. Besedilo, Rob, Položaj luknje in Pisava prilagodijo obesek. |
-| {{ui:shape.iconTag}} | Tiskljiva ploščica, ki združuje ikono iz knjižnice z izbirnim besedilom, okvirjem in zanko. Ikono, Obliko in Okvir izberete v njenem pogovornem oknu. |
-| {{ui:shape.qrCode}} | Dvignjena ali poglobljena 3D koda QR za povezave, Wi-Fi ali vizitke, pripravljena za dvobarvni tisk. Vnesite vsebino ter nastavite Velikost modula in Popravljanje napak. |
+| {{ui:shape.text}} | 3D-napisi v vgrajenih ali lastnih pisavah. Vklopi {{ui:prop.textCurved}} za krožni lok ali {{ui:prop.textPath}} za postavitev besedila vzdolž poljubne krivulje. |
+| {{ui:shape.braille}} | Dvignjene tipne Braillove pike po standardu ISO 17049 za nalepke in table. Vtipkaj besedilo in izberi pretvorbo pod {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Pripravljen obesek za ključe ali prtljago z dvignjenim besedilom, robom in ušesom v natisljivih barvnih plasteh. Vklopi {{ui:nameTag.flush}}, da vse barve natisneš ravno z licem navzdol. |
+| {{ui:shape.iconTag}} | Natisljiva značka ali obesek iz tvoje ikone SVG, PNG ali JPG v barvnih plasteh, z izbirnim številom kosov za zapolnitev tiskalne plošče. |
+| {{ui:shape.qrCode}} | 3D QR-koda za povezave, prijavo v Wi-Fi ali vizitke, pripravljena za dvobarvni tisk. Izberi samo kodo, dvignjeno ali gravirano pod {{ui:qrCode.style}}. |
 
 **{{ui:library.section.decorative}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.star}} | Večkraka zvezda za okraske, žige in dekorativne izreze. Število krakov in Notranji polmer jo spremenita iz ostre zvezde v poln emblem. |
-| {{ui:shape.heart}} | Simetrično 3D-srce za darila, obeske in modelčke za piškote. Širina, Dolžina in Višina ga oblikujejo, z Votlenjem ali Modelčkom pa postane obris. |
-| {{ui:shape.crescent}} | Ukrivljen polmesec za nakit, obeske in okrasne vložke. Notranji odmik in Velikost določata, ali je srp tanek ali poln. |
-| {{ui:shape.knurl}} | Okrogel oprijemalni valj z ravnimi, križnimi ali mehkimi okroglimi žlebovi za gumbe in ročaje. Vzorec, Število žlebov, Globina in Posnetje roba oblikujejo oprijem. |
-| {{ui:shape.patties}} | Vzorčna plošča s ponavljajočimi se luknjami ali dvignjenimi motivi (satovje, mreža, črte, srca) za šablone in rešetke. Vzorec, Razmik in Rob določajo razpored. |
-| {{ui:shape.pictureFrame}} | Tiskljiv okvir za slike s falcem, zadnjo ploščo, stojalom ali stenskim obešalom za fotografije in litofane. Širina, Višina slike, Rob in Zadnja stran sestavijo okvir. |
+| {{ui:shape.star}} | Večkraka zvezda za okraske, štampiljke in izreze. Spremeni {{ui:prop.starPoints}} in {{ui:prop.starInnerSize}} za prehod od ostrih žarkov do čokate značke. |
+| {{ui:shape.heart}} | 3D-srce za darila, obeske in intarzije. {{ui:prop.heartTipFillet}} zmehča ostro spodnjo konico, {{ui:editor.tool.cookieCutter}} pa ga spremeni v modelček za piškote. |
+| {{ui:shape.crescent}} | Polmesec za nakit, obeske in intarzije. {{ui:prop.crescentThickness}} naredi lok tanek ali poln, {{ui:prop.crescentTipFillet}} pa zaobli obe ostri konici. |
+| {{ui:shape.knurl}} | Okrogel prijemalni valj z ravnimi, križnimi ali mehkimi okroglimi žlebovi za gumbe in ročaje orodja, izbran pod {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | Plošča s ponavljajočimi se luknjami ali dvignjenimi liki (satovje, mreža, črte, srca) za šablone, rešetke in štampiljke. Izberi {{ui:prop.pattiesPattern}} in {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | Natisljiv okvir z zadnjo stopničko, hrbtno ploščo, stojalom ali stenskim obešalom za fotografije in litofane. |
 
 **{{ui:library.section.helpers}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:shape.ruler}} | Živo merilno ravnilo, ki v pogledu prikaže in ureja mere dotikajočih se oblik ter se nikoli ne izvozi. Postavite ga pokonci za merjenje višin. |
+| {{ui:shape.ruler}} | Aktivno merilno ravnilo, ki neposredno v pogledu prikazuje in ureja mere dotikajočih se oblik ter se nikoli ne izvozi. Postavi ga pokonci za merjenje višin. |
 
 **{{ui:library.section.architecture}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | Angleška podeželska vrata, diamantna okna, hlevska vrata, frčade in kamniti dimniki (8 delov) za makete hiš. Izberite Model in Merilo (0–N). |
-| {{ui:archPart.cat.klinker_stadthaus}} | Opečna mestna okna, prevozna vrata, izložbe, opečni loki in zidne kape (13 delov) za makete. Izberite Model, Merilo in Izrez. |
-| {{ui:archPart.cat.viktorianisch}} | Viktorijanska dvojna ločna okna, dvižna okna, angleške izložbe, arkade in škatlasti erkerji (5 delov) za zgodovinske stavbe. Izberite Model in Merilo. |
-| {{ui:archPart.cat.industrie}} | Industrijska litoželezna okna, tovarniška vrata, drsna vrata, žagasti strešniki in votli dimniki (8 delov). Izberite Model, Merilo in Izrez. |
-| {{ui:archPart.cat.western}} | Nihajna vrata salona, zahodnjaška pročelja, verande z nadstreškom in čelna okna (4 deli) za diorame Divjega zahoda. Izberite Model in Merilo. |
-| {{ui:archPart.cat.gotik}} | Gotska krogovična okna, dvojne lancete, katedralne rozete, portali, strelne line in bruhalniki (6 delov). Izberite Model in Merilo. |
-| {{ui:archPart.cat.schilder}} | Zgodovinski viseči izveski, grbovni ščiti, zahodnjaški obešeni znaki in napisne table z lastnim besedilom (4 deli). Nastavite Besedilo in Obe strani. |
-| {{ui:archPart.cat.klassisch}} | Klasična evropska ločna okna, okna z polkni in cvetličnim koritom, okrogla okna, vrata in erkerji (9 delov). Izberite Model in Merilo. |
-| {{ui:archPart.cat.dach}} | Dvokapne, trikotne, banjaste in enokapne frčade ter dimnik z dimom (5 delov), ki sedejo naravnost na poševne strehe. Izberite Model in Naklon strehe. |
-| {{ui:shape.houseRoof}} | Popolna streha makete hiše v dvokapni, štirikapni, čopasti, mansardni ali enokapni obliki za ploski tisk brez podpor. Vrsta, Naklon in Napušč jo določijo. |
-| {{ui:shape.corrugatedSheet}} | Valovita pločevina za strehe in fasade v valovitem, trapeznem, rebrastem, R-, Ag- ali stoječem šivnem profilu. Profil, Korak in Debelina pločevine nastavijo ploščo. |
-| {{ui:shape.windowFrame}} | Raven mrežast okenski okvir z enakomernimi šipami v milimetrih za makete zgradb. Stolpci, Vrstice, Okvir in Širina prečk razdelijo odprtine. |
-| {{ui:shape.cagedLadder}} | Pokončna fiksna lestev z opcijskimi obroči zaščitne kletke za modelne silose, cisterne in industrijske stene. Višina, Razmik prečk in Zaščitna kletka uredijo kos. |
-| {{ui:shape.entryStairs}} | Kratke vhodne stopnice z zgornjim podestom v polnem betonskem ali odprtem lesenem slogu z ograjo. Višina, Število stopnic, Slog in Ograja določijo obliko. |
-| {{ui:shape.gratingPlatform}} | Industrijski podest s polnim reliefom ali odprto rešetko ter posamično nastavljivimi ograjami in odprtino za lestev. Način rešetke, Ograje in Odprtina ga prilagodijo. |
+| {{ui:archPart.cat.cottage}} | Angleška podeželska vrata, okna z rombastimi svinčenimi letvicami, deljena hlevska vrata, polkrožne frčade in kamniti dimniki za modelne hiše v merilih železniških maket. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Opečnata mestna okna, uvozna vrata, izložbe, opečnati loki in zidne kape za makete. {{ui:archPart.addCutout}} doda ujemajočo se stensko odprtino. |
+| {{ui:archPart.cat.viktorianisch}} | Viktorijanska dvojna ločna okna, dvižna okna, angleške izložbe, arkade in pravokotni izzidki za zgodovinske modelne stavbe. |
+| {{ui:archPart.cat.industrie}} | Litoželezna tovarniška okna, tovarniška vrata, drsna vrata, žagasta strešna okna in votli dimniki za industrijske modele. {{ui:archPart.addCutout}} doda ujemajočo se stensko odprtino. |
+| {{ui:archPart.cat.western}} | Nihajna vrata za saloon, lažna pročelja, verandna vrata z nadstreškom in okna s trikotnim čelom za vestern diorame. |
+| {{ui:archPart.cat.gotik}} | Gotska šilastoločna okna s krogovičjem, dvojna lancetna okna, rozete, portali s čelom, strelne line in bruhalniki za gradove in cerkve. |
+| {{ui:archPart.cat.schilder}} | Zgodovinski viseči gostilniški izveski na konzoli, grbovni ščiti, vestern table na vislicah in trgovske table s tvojim napisom. Vklopi {{ui:archPart.textBothSides}} za dvostranske viseče table. |
+| {{ui:archPart.cat.klassisch}} | Klasična evropska ločna okna, okna s polkni in cvetličnimi koriti, okrogla okenca, kasetirana vrata, skedenjska vrata in izzidki. {{ui:archPart.addCutout}} doda ujemajočo se stensko odprtino. |
+| {{ui:archPart.cat.dach}} | Dvokapne, trikotne, banjaste in enokapne strešne frčade ter votel dimnik, ki sedejo naravnost na poševne strehe. Naklon strehe prilagodiš z {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | Celotna streha za modelno hišo v dvokapni, štirikapni, čopasti, mansardni, lomljeni ali enokapni izvedbi pod {{ui:houseRoof.type}}, zasnovana za ploski tisk brez podpor. |
+| {{ui:shape.corrugatedSheet}} | Valovita kovinska strešna kritina in obloga v obliki valov, trapeza, reber, R-panela, Ag-panela ali stoječega zgiba pod {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | Plosk okenski okvir z enakomerno razporejeno mrežo okenc v milimetrih za makete stavb. |
+| {{ui:shape.cagedLadder}} | Pokončna pritrjena lestev za modelne silose, cisterne in industrijske stene, z izbirno zaščito {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | Kratke vhodne stopnice za modelne stavbe z zgornjim podestom in izbirnimi ograjami, v izvedbi polnega betona ali odprtega lesa pod {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | Industrijski pohodno-rešetkasti podest z ograjami za vsak rob posebej in izbirnimi odprtinami za lestev, v reliefnem ali odprtem paličnem slogu pod {{ui:gratingPlatform.grating}}. |
 
 **{{ui:library.section.bricks}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:brick.entry.plate}} | Ravna kockasta plošča višine 1 plošče (3,2 mm) s čepi zgoraj in cevmi spodaj za tla in sloje. Dolžina, Širina v čepih in Zračnost določijo mero. |
-| {{ui:brick.entry.tile}} | Gladka ploščica višine 1 plošče brez zgornjih čepov za zaključena tla, vrhove in obrobe. Dolžina, Širina v čepih in Zračnost nastavijo velikost. |
-| {{ui:brick.entry.jumper}} | Zamikajoča plošča višine 1 plošče s sredinskim zamikom za pol čepa za premik zgornjih kock. Dolžina, Širina in Zračnost prilagodijo del. |
-| {{ui:brick.entry.corner}} | Kotna plošča v obliki črke L (višina 1 plošče), ki čisto vodi stene in obrobe okoli 90° vogalov. Dolžina, Širina in Višina v ploščah določajo kos. |
-| {{ui:brick.entry.baseplate}} | Velika ravna osnovna plošča 16 × 16 čepov s polnim dnom, ki leži neposredno na mizi. Dolžina, Širina v čepih in Zračnost nastavijo format. |
-| {{ui:shape.brick}} | Standardna kocka višine 3 plošč (9,6 mm) v 8 mm mreži, od velikosti 2 × 4 čepov naprej. Dolžina, Širina, Plošče in Zračnost prilagodijo kocko. |
-| {{ui:brick.entry.slope}} | Klasična 45° strešna poševnina (višina 3 plošč) z eno vrsto čepov zgoraj za poševne strehe in posnetja. Dolžina, Širina in Plošče spreminjajo naklon. |
-| {{ui:brick.entry.slopeFlat}} | Blago nagnjena strešna kocka (2 × 4 čepov) za položnejše strehe, rampe in pokrove motorjev. Dolžina, Širina in Višina v ploščah nastavijo naklon. |
-| {{ui:brick.entry.slopeSteep}} | Visoka strma poševnina (6 plošč) za ostre zatrepe, stolpe in strme stene. Dolžina, Širina in Višina v ploščah določata strmino. |
-| {{ui:brick.entry.slopeInverted}} | Obrnjena poševna kocka s spodnjim naklonom navznoter za konzole, trupe in oboke. Dolžina, Širina in Višina v ploščah oblikujejo naklon. |
-| {{ui:brick.entry.ridge}} | Dvostransko poševna slemena kocka, ki zapre vrh, kjer se stikata dve strešni poševnini. Dolžina, Širina in Plošče jo uskladijo s streho. |
-| {{ui:brick.entry.round}} | Valjasta okrogla kocka (2 × 2 čepa, višina 3 plošč) za stebre, stolpe in rezervoarje. Premer v čepih, Plošče in Zračnost nastavijo del. |
-| {{ui:brick.entry.roundPlate}} | Tanka okrogla plošča (1 × 1 čep, višina 1 plošče) za luči, gumbe in okrogle sloje. Premer v čepih in Zračnost določita velikost. |
-| {{ui:brick.entry.cone}} | Zožena stožčasta kocka z zgornjim čepom za zvonike, rakete, dimnike in konice. Premer v čepih in Višina v ploščah oblikujeta stožec. |
-| {{ui:brick.entry.arch}} | Ločna kocka z ukrivljenim prehodom spodaj za mostove, vrata in arkade. Razpon, Širina in Višina v ploščah nastavijo lok. |
-| {{ui:brick.entry.steps}} | Stopničasta kocka, ki se dviga po eno vrsto čepov proti zadnji strani za miniaturna stopnišča. Širina, Globina stopnic in Višina v ploščah zgradijo stopnice. |
-| {{ui:brick.entry.gutter}} | Kocka brez čepov z vzdolžnim žlebom po vrhu za strešne žlebove, steze ali vodila kablov. Dolžina, Širina in Plošče prilagodijo profil. |
-| {{ui:brick.type.figure}} | Enodelna figurica, ki stoji na dveh čepih, z nosom za označbo sprednje strani. Višina v ploščah jo spremeni iz otroka v odraslega. |
-| {{ui:brick.type.movingFigure}} | Štiridelna figurica, položena ravno, katere glava se po sestavljanju vrti in roke nihajo. Zračnost uravnava tesnost zaskočnih sklepov. |
-| {{ui:brick.entry.pinHole}} | Nosilna kocka z vodoravnimi okroglimi luknjami ob strani za osi in spojne zatiče. Dolžina v čepih, Širina in Zračnost določijo izvedbo. |
-| {{ui:brick.entry.large}} | Kocka v dvojnem merilu (16 mm razmik čepov) za velike otroške kocke in močne gradnje. Dolžina, Širina, Plošče in Zračnost nastavijo blok. |
-| {{ui:brick.entry.mini}} | Miniaturna kocka v polovičnem merilu (4 mm razmik čepov) za kompaktne mikromodele in fine podrobnosti. Dolžina, Širina, Plošče in Zračnost določajo mero. |
+| {{ui:brick.entry.plate}} | Ploska gradbena plošča višine 1 plošče (3,2 mm) s čepki zgoraj in prijemalnimi cevkami spodaj za tla in tanke plasti. |
+| {{ui:brick.entry.tile}} | Gladka ploščica višine 1 plošče brez zgornjih čepkov za zaključena tla, vrhove in čiste robove. |
+| {{ui:brick.entry.jumper}} | Ploska zamaknjena plošča, katere zgornji čepki sedijo na sredini med mesti mreže, tako da se zgornje kocke zamaknejo za pol čepka. |
+| {{ui:brick.entry.corner}} | Kotna plošča v obliki črke L, ki čisto pelje stene in robove okrog kotov 90°. |
+| {{ui:brick.entry.baseplate}} | Velika ploska osnovna plošča 16 × 16 čepkov s polno spodnjo stranjo, ki leži neposredno na mizi. |
+| {{ui:shape.brick}} | Standardna kocka višine 3 plošč (9,6 mm) na mreži čepkov 8 mm. Nastavi {{ui:brick.play}}, da se natisnjene kocke na tvojem tiskalniku ravno prav oprijemajo. |
+| {{ui:brick.entry.slope}} | Klasična 45° strešna poševna kocka z eno zgornjo vrsto čepkov za poševne strehe in prirezane robove. |
+| {{ui:brick.entry.slopeFlat}} | Blago nagnjena poševna kocka za nizke strehe, rampe in pokrove motorjev. |
+| {{ui:brick.entry.slopeSteep}} | Visoka strma poševna kocka (višina 6 plošč) za ostre zatrepne stene, stolpe in strme stene. |
+| {{ui:brick.entry.slopeInverted}} | Obrnjena poševna kocka, katere poševna stran teče navznoter spodaj za previse, loke in ladijske trupe. |
+| {{ui:brick.entry.ridge}} | Dvostranska poševna slemenjak kocka, ki zapre vrh na stiku dveh strešnih poševnin. |
+| {{ui:brick.entry.round}} | Valjasta okrogla kocka višine 3 plošč za stebre, stolpe in rezervoarje. |
+| {{ui:brick.entry.roundPlate}} | Tanka okrogla plošča višine 1 plošče za luči, gumbe in okrogle plasti. |
+| {{ui:brick.entry.cone}} | Zožena okrogla stožčasta kocka s čepkom na vrhu za zvonike, rakete, dimnike in konice. |
+| {{ui:brick.entry.arch}} | Ločna kocka z ukrivljeno odprtino spodaj za mostove, vrata in arkade. |
+| {{ui:brick.entry.steps}} | Stopničasta kocka, ki se proti zadnji strani dviga po eno vrsto čepkov naenkrat za miniaturna stopnišča. |
+| {{ui:brick.entry.gutter}} | Kocka brez čepkov z vzdolžnim žlebom na vrhu za strešne žlebove, steze ali vodila kablov. |
+| {{ui:brick.type.figure}} | Enodelna figurica iz kock, ki stoji na dveh čepkih in ima nos na sprednji strani. Spremeni {{ui:brick.plates}}, da narediš otroka ali odraslega. |
+| {{ui:brick.type.movingFigure}} | Štiridelna figurica, položena ravno za tisk, katere glava se vrti in roke mahajo, ko jo sestaviš s klikom. Prilagodi {{ui:brick.play}}, da bodo zaskočni zglobi tesnejši ali ohlapnejši. |
+| {{ui:brick.entry.pinHole}} | Nosilna kocka z vodoravnimi okroglimi luknjami vzdolž strani za osi in vezne zatiče. |
+| {{ui:brick.entry.large}} | Kocka v dvojnem merilu (razmik čepkov 16 mm) za velike, priročne bloke in trdne gradnje. |
+| {{ui:brick.entry.mini}} | Mini kocka v polovičnem merilu (razmik čepkov 4 mm) za kompaktne mikromodele in drobne podrobnosti. |
 
 **{{ui:library.section.bricksBuild}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:brick.entry.window}} | Visok okenski okvir širine 4 čepov (višina 9 plošč), ki se zaskoči v stene iz kock. Dolžina, Višina v ploščah in Zračnost prilagodijo okvir. |
-| {{ui:brick.entry.windowWide}} | Širok okenski okvir širine 6 čepov (višina 6 plošč) za panoramska pročelja in izložbe. Dolžina, Višina v ploščah in Zračnost določijo velikost. |
-| {{ui:brick.entry.door}} | Polnovišinski vratni okvir širine 4 čepov (višina 18 plošč), skozi katerega gredo figurice. Dolžina, Višina v ploščah in Zračnost nastavijo prehod. |
-| {{ui:brick.entry.fence}} | Letvasta ograja širine 4 čepov (višina 3 plošč) za ograje, dvorišča in balkone. Dolžina, Višina v ploščah in Zračnost določijo kos. |
+| {{ui:brick.entry.window}} | Visok okenski okvir širine 4 čepkov (višina 9 plošč), ki se zaskoči naravnost v stene iz kock. |
+| {{ui:brick.entry.windowWide}} | Širok okenski okvir širine 6 čepkov (višina 6 plošč) za široka pročelja hiš in izložbe. |
+| {{ui:brick.entry.door}} | Polnovisok vratni okvir širine 4 čepkov (višina 18 plošč), skozi katerega lahko stopijo figurice. |
+| {{ui:brick.entry.fence}} | Letvasta ograja širine 4 čepkov (višina 3 plošč) za ograje, dvorišča in balkone. |
 
 **{{ui:library.section.bricksMotion}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:brick.entry.gear}} | Majhen zobnik širine 2 čepov (16 zob) s križno izvrtino za os v mreži čepov. Zasuk izvrtine ali polzobni zamik poravnata zobce. |
-| {{ui:brick.entry.gearMedium}} | Srednji zobnik širine 3 čepov (24 zob) s križno izvrtino za srednje prenose. Dva 3-čepna zobnika ubirata natanko 3 čepe narazen. |
-| {{ui:brick.entry.gearLarge}} | Velik zobnik širine 5 čepov (40 zob) s križno izvrtino za močna prestavna razmerja. Zasuk izvrtine in Zračnost prilagodijo os. |
-| {{ui:brick.entry.wheel}} | Kolo širine 3 čepov s križno izvrtino za vozila in škripce, tiskano ravno. Premer v čepih, Širina in Zračnost določijo obliko. |
-| {{ui:brick.entry.axleHole}} | Plošča 2 × 2 z navpično luknjo za os na stičišču štirih čepov, da gredi tečejo navzdol. Dolžina, Širina in Zračnost uredijo prileganje. |
+| {{ui:brick.entry.gear}} | Majhen zobnik velikosti 2 čepkov (16 zob) s križno luknjo za os, ki se ubira na mreži čepkov. Z {{ui:prop.boreRotation}} poravnaš zobe na osi. |
+| {{ui:brick.entry.gearMedium}} | Srednji zobnik velikosti 3 čepkov (24 zob) s križno luknjo za os; dva takšna zobnika se čisto ubirata na razdalji 3 čepkov. |
+| {{ui:brick.entry.gearLarge}} | Velik zobnik velikosti 5 čepkov (40 zob) s križno luknjo za os za počasne pogone z velikim navorom. |
+| {{ui:brick.entry.wheel}} | Kolo velikosti 3 čepkov s križno luknjo za os za vozila in jermenice, oblikovano za ploski tisk. |
+| {{ui:brick.entry.axleHole}} | Plošča 2 × 2 z navpično luknjo za os na sredini med štirimi čepki, da gredi potekajo naravnost navzdol. |
 
 **{{ui:library.section.bricksHinge}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | Kompaktna tečajna plošča 1 × 2, ki se z obrnjeno kopijo spoji na kosu 1.75 mm filamenta kot osi. Dolžina, Širina in Zračnost nastavijo gib. |
-| {{ui:brick.entry.hingeWide}} | Širša tečajna plošča 2 × 4 za težje pokrove, rampe in zložljive stene na osi iz 1.75 mm filamenta. Dolžina, Širina in Zračnost zagotovijo trdnost. |
+| {{ui:brick.entry.hinge}} | Kompaktna tečajna plošča 1 × 2; natisni dve, eno obrni in potisni skozi kos 1,75 mm filamenta kot os. |
+| {{ui:brick.entry.hingeWide}} | Širša tečajna plošča 2 × 4 za težje pokrove, rampe in zložljive stene, povezana z osjo iz 1,75 mm filamenta. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | Oblika | Čemu je namenjena |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | Mreža posameznih lukenj za čepe za združevanje z ravnim dnom, da se lastna oblika zaskoči na kocke. Dolžina, Širina in Zračnost uredijo oprijem. |
-| {{ui:brick.type.undersideHole}} | V enem koraku izreže celotno votlo spodnjo stran s prijemalnimi cevmi plošče v vašo obliko. Dolžina, Širina, Globina in Zračnost nastavijo stik. |
-| {{ui:brick.type.looseStuds}} | Mreža samostojnih čepov brez podloge za združevanje na raven vrh, da se kocke pritrdijo nanj. Dolžina, Širina in Zračnost nastavijo mrežo. |
+| {{ui:brick.type.studHoles}} | Mreža izrezov za čepke, ki jo združiš s poljubno ravno spodnjo ploskvijo, da se tvoja oblika zaskoči na kocke. |
+| {{ui:brick.type.undersideHole}} | V enem koraku izreže v tvojo obliko celotno votlo spodnjo stran gradbene plošče skupaj s prijemalnimi cevkami. |
+| {{ui:brick.type.looseStuds}} | Mreža prostih čepkov brez osnovne plošče, ki jo postaviš in združiš na poljubno ravno zgornjo ploskev, da se kocke pritrdijo nanjo. |
 
 ## Nastavitve oblike
 

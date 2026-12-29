@@ -65,230 +65,230 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.box}} | 벽, 판, 케이스용 직육면체입니다. 프레임을 켜면 12개 막대 구조가 되며 모서리 둥글기로 모서리를 다듬습니다. |
-| {{ui:shape.roundedBox}} | 세로 모서리와 상하 모서리가 둥글게 처리된 상자입니다. 모서리·상하 둥글기를 설정하거나 프레임으로 둥근 뼈대를 만듭니다. |
-| {{ui:shape.cylinder}} | 단일 지름의 원기둥, 원판 또는 핀입니다. 각도를 360° 미만으로 낮추면 부채꼴이 되며 변 수로 곡면을 매끄럽게 합니다. |
-| {{ui:shape.shapedCylinder}} | 상하면이 돔, 접시, 렌즈 모양으로 볼록하거나 오목한 원기둥입니다. 상단, 하단, 개구부로 면을 성형하거나 링으로 만듭니다. |
-| {{ui:shape.slot}} | 양 끝이 반원형인 둥근 막대나 장공으로 벨트 가드에도 씁니다. 작은 끝 설정으로 중심 거리를 유지한 채 한쪽을 가늘게 합니다. |
-| {{ui:shape.ellipse}} | 길이와 너비를 따로 정하는 타원 기둥이나 원판입니다. 변 수로 타원 곡선의 매끄러움을 조절합니다. |
-| {{ui:shape.polygon}} | 삼각형, 육각 너트 홈, 다각 기둥용 3~24각 정다각기둥입니다. 변 수, 모서리 둥글기, 앞면 평탄화로 면을 맞춥니다. |
-| {{ui:shape.wedge}} | 경사로, 보강재, 경사 마운트용 직각삼각기둥입니다. 경사각을 입력하면 같은 너비를 유지한 채 높이가 자동 조절됩니다. |
-| {{ui:shape.cove}} | 두 벽이 만나는 안쪽 모서리를 둥글게 메우는 오목 몰딩입니다. 반지름으로 곡률을 펴고 끝단 평면화로 출력성을 높입니다. |
-| {{ui:shape.profileBar}} | I, T, U, C, Z, L, DIN 레일, 프로파일 홈·커버 단면의 구조 빔입니다. 프로파일 유형과 웹·플랜지 두께를 설정합니다. |
-| {{ui:shape.sphere}} | 손잡이, 볼 조인트, 장식 돔용 완전한 구입니다. 지름과 변 수로 크기와 표면 매끄러움을 조절합니다. |
-| {{ui:shape.cone}} | 깔때기, 다리, 노즐용 원뿔 또는 원뿔대입니다. 상단 반지름을 0으로 하면 뾰족해지고 크게 하면 절두 원뿔이 됩니다. |
-| {{ui:shape.curvedCone}} | 옆면이 안쪽 나팔형이나 바깥쪽 돔형으로 휘는 원뿔입니다. 상단 지름과 굽힘 정도로 퍼짐 모양을 잡습니다. |
-| {{ui:shape.pyramid}} | 변 수를 바꿔도 밑면 정다각형을 유지하는 3~24각 각뿔입니다. 상단 크기를 0보다 크게 하면 평평한 각뿔대가 됩니다. |
-| {{ui:shape.trapezohedron}} | 기본 10면 주사위 형태의 3~24면 연꼴 다면체입니다. 상단·하단 평면화로 꼭짓점을 깎아 보석이나 말 모양을 만듭니다. |
-| {{ui:shape.gemstone}} | 라운드, 에메랄드, 프린세스, 페어, 마퀴즈, 카보션 컷 장식 보석입니다. 뒷면 평면화로 서포트 없이 출력해 부착할 수 있습니다. |
-| {{ui:shape.roof}} | 박공지붕처럼 밑면을 바닥에 눕힌 이등변삼각기둥입니다. 바닥에 고정된 상태에서 상단 핸들로 용마루 높이를 조절합니다. |
-| {{ui:shape.roundRoof}} | 아치, 터널, 둥근 덮개용으로 눕힌 반원기둥입니다. 변 수로 둥글기를 다듬고 인스펙터에서 양 끝을 경사지게 깎습니다. |
-| {{ui:shape.halfSphere}} | 돔, 기기 받침발, 버튼용 평면 바닥 반구입니다. 지름과 변 수로 크기와 표면 매끄러움을 설정합니다. |
-| {{ui:shape.paraboloid}} | 반사경, 노즈콘, 받침발용으로 둥글게 좁아지는 포물면 돔입니다. 지름, 높이, 변 수로 곡선을 성형합니다. |
-| {{ui:shape.head}} | 코스프레 헬멧이나 마네킹용 이목구비 없는 두상 원형입니다. 정수리, 턱, 목, 상단 값으로 달걀형부터 원통형까지 조절합니다. |
-| {{ui:shape.egg}} | 속찬 달걀 또는 나사·끼움·클릭·경첩·분할로 열리는 중공 반쪽 2개입니다. 부품 방식으로 결합을, 평면 바닥으로 직립을 정합니다. |
-| {{ui:shape.torus}} | 손잡이, 개스킷, 고리용 도넛형 원환입니다. 튜브 두께로 고리 굵기를, 토러스 변 수와 단계로 매끄러움을 설정합니다. |
-| {{ui:shape.sector}} | 1~360° 각도로 자른 부채꼴 또는 굽은 장공입니다. 안쪽 지름을 넣으면 링 호가 되며 끝 반지름으로 양 끝을 둥글립니다. |
-| {{ui:shape.arrow}} | 노브나 케이스에 방향을 표시하는 평면 직선·곡선 화살표입니다. 직선과 곡선을 전환하거나 양방향 머리를 추가합니다. |
+| {{ui:shape.box}} | 벽면, 판, 케이스 등에 쓰는 직육면체 블록입니다. {{ui:prop.boxFrame}} 설정을 켜면 12개 막대로 된 열린 프레임이 되고, {{ui:prop.cornerFillet}} 값으로 모서리를 둥글게 다듬습니다. |
+| {{ui:shape.roundedBox}} | 옆면과 위아래 모서리가 이미 둥글게 처리된 상자입니다. {{ui:prop.cornerFillet}} 및 {{ui:prop.topBottomFillet}} 설정으로 둥근 정도를 조절하거나, {{ui:prop.boxFrame}} 옵션으로 둥근 프레임을 만들 수 있습니다. |
+| {{ui:shape.cylinder}} | 둥근 기둥, 원반, 핀을 만들 수 있습니다. {{ui:prop.cylinderAngle}} 값을 360°보다 낮추면 파이 조각처럼 잘라낼 수 있습니다. |
+| {{ui:shape.shapedCylinder}} | 윗면과 아랫면이 바깥으로 볼록하거나 안으로 오목해져 돔, 그릇, 렌즈 모양이 되는 원기둥입니다. {{ui:prop.shapedOpening}} 설정을 조절하면 고리 모양이 됩니다. |
+| {{ui:shape.slot}} | 양 끝이 반원인 둥근 막대나 긴 구멍으로, 벨트 가드 등에도 유용합니다. {{ui:prop.slotSmallEnd}} 값으로 {{ui:prop.slotCentreDistance}} 간격은 유지한 채 한쪽 끝만 좁힐 수 있습니다. |
+| {{ui:shape.ellipse}} | 길이와 너비를 따로 정할 수 있는 타원형 기둥 또는 원반입니다. |
+| {{ui:shape.polygon}} | 삼각형, 육각 너트 홈, 다각 기둥 등에 쓰는 3~24면 정다각 기둥입니다. {{ui:prop.polygonFlat}} 옵션을 켜면 평평한 면이 정면을 향합니다. |
+| {{ui:shape.wedge}} | 경사로, 보강재, 경사 마운트에 쓰는 직각삼각형 블록입니다. {{ui:prop.wedgeAngle}} 값을 입력하면 같은 너비에 맞춰 높이가 자동으로 조정됩니다. |
+| {{ui:shape.cove}} | 두 벽이 만나는 안쪽 모서리를 둥글게 메워 주는 오목한 곡선 몰딩입니다. {{ui:prop.coveLand}} 설정으로 얇은 가장자리를 직각으로 다듬어 깔끔하게 출력할 수 있습니다. |
+| {{ui:shape.profileBar}} | I, T, U, C, Z, L형, DIN 레일, 프로파일 압출재, 슬롯 인서트 단면을 가진 막대입니다. 단면 형태는 {{ui:prop.profileBarType}} 항목에서 고릅니다. |
+| {{ui:shape.sphere}} | 손잡이, 볼 조인트, 둥근 마개 등에 쓰는 완전한 구 형태입니다. |
+| {{ui:shape.cone}} | 깔때기, 다리, 노즐에 쓰는 끝이 뾰족하거나 윗면이 평평한 원뿔입니다. {{ui:prop.topRadius}} 값을 0으로 두면 뾰족해지고, 높이면 윗면이 평평해집니다. |
+| {{ui:shape.curvedCone}} | 옆면이 나팔처럼 안으로 휘거나 돔처럼 밖으로 볼록하게 휘어진 원뿔입니다. 휨 정도는 {{ui:prop.curvedConeBend}} 값으로 조절합니다. |
+| {{ui:shape.pyramid}} | {{ui:prop.sides}} 값을 바꿔도 밑면이 정다각형으로 유지되는 3~24면 피라미드입니다. {{ui:prop.topWidth}} 값을 0보다 크게 하면 꼭대기가 평평해집니다. |
+| {{ui:shape.trapezohedron}} | 마름모꼴 면으로 이루어진 3~24면 보석이나 주사위 모양으로, 기본값은 10면 주사위입니다. {{ui:prop.trapezohedronTopFlat}} 및 {{ui:prop.trapezohedronBottomFlat}} 설정으로 위아래 끝을 평평하게 깎습니다. |
+| {{ui:shape.gemstone}} | 라운드, 에메랄드, 프린세스, 페어, 마키즈, 카보숑 컷의 장식용 보석입니다. {{ui:prop.gemFlatBack}} 옵션을 켜면 바닥이 평평해져 접착용으로 서포트 없이 출력하기 좋습니다. |
+| {{ui:shape.roof}} | 바닥에 평평하게 놓인 박공지붕 블록입니다. 위쪽 핸들을 드래그하면 바닥이 출력판에 붙은 채로 지붕 꼭대기 높이를 바꿀 수 있습니다. |
+| {{ui:shape.roundRoof}} | 평평한 면을 아래로 두고 눕힌 반원기둥으로, 아치, 터널, 둥근 뚜껑 등에 씁니다. |
+| {{ui:shape.halfSphere}} | 평평한 바닥 위에 놓인 반구 돔으로, 받침대, 버튼, 둥근 덮개에 알맞습니다. |
+| {{ui:shape.paraboloid}} | 끝으로 갈수록 둥글고 매끄럽게 좁아지는 포물면 돔으로, 반사경, 노즈콘, 받침 발에 유용합니다. |
+| {{ui:shape.head}} | 코스프레 헬멧이나 거치대 제작을 위한 이목구비 없는 매끈한 머리·헬멧 기본형입니다. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}}, {{ui:prop.headTop}} 값으로 달걀형부터 원통형까지 다듬을 수 있습니다. |
+| {{ui:shape.egg}} | 속이 찬 달걀 또는 {{ui:prop.eggParts}} 옵션에 따라 나사식, 끼움식, 클릭식, 경첩식, 톱니식으로 갈라져 출력되는 속 빈 두 조각 달걀입니다. {{ui:prop.eggBase}} 설정을 켜면 세워 둘 수 있습니다. |
+| {{ui:shape.torus}} | 손잡이, 패킹, 고리에 쓰는 둥근 링(도넛) 모양입니다. {{ui:prop.torusTube}} 값으로 링 두께를 정하고, {{ui:prop.torusHollow}} 옵션을 켜면 속이 빈 파이프 링이 됩니다. |
+| {{ui:shape.sector}} | {{ui:prop.sectorAngle}} 값만큼 잘라낸 납작한 부채꼴, 고리 호, 또는 휘어진 장공입니다. {{ui:prop.innerDiameter}} 값을 넣으면 고리 조각이 되고 {{ui:prop.sectorEndRadius}} 설정으로 끝을 둥글립니다. |
+| {{ui:shape.arrow}} | 노브, 뚜껑, 케이스에 방향을 표시할 때 쓰는 납작한 화살표입니다. {{ui:prop.arrowStyle}} 항목에서 {{ui:arrow.straight}} 또는 {{ui:arrow.curved}} 모양을 고르거나 {{ui:prop.arrowDouble}} 옵션을 추가합니다. |
 
 **{{ui:library.section.vessels}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.loft}} | 호스 어댑터처럼 사각에서 원형 등 다른 상하 윤곽을 잇는 형태입니다. 벽 두께로 중공 덕트를, 부드럽기로 S자 곡선을 만듭니다. |
-| {{ui:shape.tube}} | 내외부가 원, 사각, 육각, 팔각형인 직관 또는 부싱입니다. 바깥 지름, 안쪽 지름, 벽 두께 중 둘을 입력하면 나머지가 정해집니다. |
-| {{ui:shape.bentTube}} | 배관과 케이블 배선용 최대 12개 직선·곡선 구간 파이프 또는 U채널입니다. 구간별로 길이, 굽힘 각도, 회전을 설정합니다. |
-| {{ui:shape.vase}} | 장식 꽃병과 바구니용 윤곽·리브·비틀림·절개 맞춤 용기입니다. 용도, 윤곽, 벽 두께를 설정해 형태를 만듭니다. |
-| {{ui:vase.purposePot}} | 클래식·욕조·볼 형태 화분으로 배수구와 받침, 내피, 벽걸이를 선택합니다. 배수구와 받침 옵션으로 부속품을 설정합니다. |
-| {{ui:prop.vaseLamp}} | 소켓 지지대나 스탠드가 포함된 서포트 불필요 원뿔·종·돔·랜턴·드럼형 전등갓입니다. 모양, 스포크, 전구 간섭 확인을 설정합니다. |
+| {{ui:shape.loft}} | 호스 어댑터처럼 사각형에서 원형 등 서로 다른 두 단면을 부드럽게 이어 주는 형태입니다. {{ui:prop.loftWall}} 값으로 속이 빈 덕트를 만들고 {{ui:prop.loftSmooth}} 옵션으로 S자 곡선을 줍니다. |
+| {{ui:shape.tube}} | 원형, 사각, 육각, 팔각 단면을 가진 곧은 속 빈 파이프나 슬리브입니다. {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}}, {{ui:prop.bentTubeWall}} 중 두 가지를 입력하면 나머지 하나가 자동으로 정해집니다. |
+| {{ui:shape.bentTube}} | 배관이나 케이블 통로용으로 직선 구간과 굽힘 구간을 최대 12개까지 이어 만든 파이프 또는 U자 채널입니다. U자 채널에는 {{ui:prop.uChannelLid}} 덮개도 추가할 수 있습니다. |
+| {{ui:shape.vase}} | 꽃병이나 바구니용으로 윤곽, 리브, 비틀림, 표면 무늬를 자유롭게 넣을 수 있는 용기입니다. {{ui:prop.vaseVaseMode}} 옵션을 켜면 한 겹 나선형(꽃병 모드)으로 출력됩니다. |
+| {{ui:vase.purposePot}} | 바닥에 {{ui:prop.vaseDrainHoles}} 물구멍이 있는 화분으로, 필요하면 딱 맞는 {{ui:prop.vaseSaucer}}, 속화분, 벽걸이 거치대도 함께 만듭니다. |
+| {{ui:prop.vaseLamp}} | 원뿔, 종, 돔, 랜턴, 드럼 형태 중 선택하고 소켓 홀더나 스탠드를 갖춘 서포트 없는 전등갓입니다. {{ui:prop.vaseLampBulb}} 설정으로 전구가 안에 들어가는지 확인할 수 있습니다. |
 
 **{{ui:library.section.holes}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.counterbore}} | 육각 소켓 볼트(DIN 912) 머리를 묻는 단차 카운터보어 구멍입니다. 나사 규격(M2–M30)이나 위치 조정용 장공을 선택합니다. |
-| {{ui:shape.countersink}} | 접시머리 나사(DIN 7991)를 평평하게 앉히는 원뿔 카운터싱크 구멍입니다. 나사 규격을 고르거나 양면 모따기를 켭니다. |
-| {{ui:shape.teardrop}} | 서포트 없이 출력할 때 상단이 처지지 않도록 45° 뾰족하게 만든 가로 나사 구멍입니다. 지름과 길이로 벽을 관통합니다. |
-| {{ui:shape.port}} | USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, 오디오·버튼용 측면 패널 구멍입니다. 단자 프리셋과 여유 간격을 고릅니다. |
-| {{ui:shape.keyhole}} | 벽 나사나 못에 걸 수 있도록 부품 뒷면에 파내는 열쇠구멍 슬롯입니다. 머리 지름, 자루 너비, 슬롯 길이를 설정합니다. |
-| {{ui:threadInsert.title}} | 선택한 몸체에 황동 열압입 인서트 너트용 정밀 막힌 구멍을 직접 팝니다. 규격을 고르고 링을 원하는 면으로 드래그하세요. |
-| {{ui:magnetPocket.title}} | 선택한 몸체에 원형 자석용 오목 홈과 아래쪽 좁은 접착제 홈을 직접 팝니다. 자석 크기를 고르고 면에 배치하세요. |
+| {{ui:shape.counterbore}} | 육각 렌치 볼트(DIN 912) 머리를 표면 아래로 묻히게 하는 계단형 {{ui:inspector.hole}} 도형입니다. {{ui:prop.screwHoleSize}} 항목에서 규격을 고르거나 위치 조절 여유를 위해 {{ui:prop.screwHoleSlot}} 옵션을 켜세요. |
+| {{ui:shape.countersink}} | 접시머리 나사(DIN 7991)를 표면과 평평하게 맞추는 원뿔형 {{ui:inspector.hole}} 도형입니다. {{ui:prop.screwHoleBothSides}} 설정을 켜면 판의 양쪽 모두 접시 파기를 적용합니다. |
+| {{ui:shape.teardrop}} | 수평 방향 나사 구멍이 처지거나 서포트 없이 깔끔하게 출력되도록 위쪽을 45°로 뾰족하게 만든 측면 {{ui:inspector.hole}} 도형입니다. |
+| {{ui:shape.port}} | USB, HDMI, DisplayPort, RJ45, 오디오, 패널 버튼, XT60, D-Sub 단자용 패널 컷아웃 {{ui:inspector.hole}} 도형입니다. {{ui:prop.portPreset}} 목록에서 규격을 고르고 출력 벽면에 맞게 {{ui:prop.portClearance}} 여유를 더하세요. |
+| {{ui:shape.keyhole}} | 부품 뒷면에 배치해 벽의 나사나 못에 걸어 벽면에 밀착해 매달 수 있게 하는 열쇠구멍 모양 {{ui:inspector.hole}} 도형입니다. |
+| {{ui:threadInsert.title}} | 선택한 본체에 열압입 황동 인서트용 막힌 구멍을 바로 파냅니다. {{ui:threadInsert.size}} 항목을 고른 뒤 배치할 면을 클릭하세요. |
+| {{ui:magnetPocket.title}} | 선택한 본체에 원형 자석이 들어갈 홈과 바닥의 작은 본드 홈을 바로 파냅니다. {{ui:magnetPocket.size}} 항목을 고른 뒤 배치할 면을 클릭하세요. |
 
 **{{ui:library.section.connections}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.thread}} | 미터, 인치, 파이프, 병 규격의 나사봉, 볼트, 너트, 암나사 구멍입니다. 역할, 규격, 여유 간격으로 출력 맞춤을 조절합니다. |
-| {{ui:shape.washer}} | 볼트 하중 분산이나 간격 유지용 ISO 7089 규격 평와셔입니다. 나사 규격을 고르거나 외경, 내경, 두께를 직접 입력합니다. |
-| {{ui:shape.finishingWasher}} | 목재나 커버 위에서 접시머리 나사를 깔끔하게 받쳐주는 돔형 장식 와셔입니다. 나사 규격(M2–M20)으로 내경과 접시각을 맞춥니다. |
-| {{ui:shape.turningKnob}} | 시판 볼트, 너트, 인서트, 축에 끼우는 별·날개·포인터·널링 손잡이입니다. 그립 스타일과 체결부 중앙 포켓을 고릅니다. |
-| {{ui:shape.hinge}} | 핀·무핀·원뿔·분리·스냅 방식의 일체형 출력 경첩(나사 구멍 선택 가능)입니다. 간격으로 회전을, 각도로 접힘을 미리 봅니다. |
-| {{ui:shape.foldingHandle}} | 표면이나 오목 트레이에 평평하게 접히는 일체형 출력 운반 손잡이입니다. 너비, 깊이, 장착 방식, 유격을 설정해 매끄럽게 분리합니다. |
-| {{ui:shape.dovetail}} | 한 축을 따라 두 부품을 맞물려 고정하는 도브테일 이음쇠입니다. 여유 간격을 더한 구멍으로 복제하면 매끄럽게 조립됩니다. |
-| {{ui:shape.pipeClamp}} | 파이프나 케이블 1~2개를 일체형 링, 2분할, 벽 스트랩, P클립으로 고정하는 클램프입니다. 관 지름, 형식, 나사 규격을 설정합니다. |
+| {{ui:shape.thread}} | {{ui:inspector.threadRole}} 설정에 따라 미터법, 인치, 파이프, 병뚜껑 규격의 나사봉, 볼트, 너트 또는 암나사 {{ui:inspector.hole}} 도형을 만듭니다. 출력된 나사가 부드럽게 돌도록 {{ui:prop.clearance}} 여유를 추가하세요. |
+| {{ui:shape.washer}} | 볼트 하중을 분산하거나 부품 간 간격을 띄우는 ISO 7089 규격의 납작한 원형 와셔로, {{ui:prop.washerSize}} 항목에서 크기를 정합니다. |
+| {{ui:shape.finishingWasher}} | 목재나 패널 위에서 접시머리 나사가 깔끔하게 자리 잡도록 돕는 돔형 마감 와셔입니다. {{ui:prop.screwHoleSize}} 항목으로 크기를 맞춥니다. |
+| {{ui:shape.turningKnob}} | 기성 볼트, 너트, 인서트 또는 축에 끼워 손으로 돌리는 손잡이입니다. {{ui:prop.turningKnobGrip}} 항목에서 바깥 손잡이 모양을, {{ui:prop.turningKnobCenter}} 항목에서 체결 홈을 고릅니다. |
+| {{ui:shape.hinge}} | 핀형, 무핀형, 원뿔형, 분리형, 스냅형 다섯 가지 방식과 선택형 나사 구멍을 갖춘 일체형 출력 경첩입니다. {{ui:prop.hingeClearance}} 값으로 부드러운 움직임을 확보하고 {{ui:prop.hingeAngle}} 설정으로 접히는 모습을 미리 봅니다. |
+| {{ui:shape.foldingHandle}} | {{ui:foldingHandle.mount}} 설정에 따라 벽면에 납작하게 접히거나 오목한 홈 안으로 들어가는 일체형 출력 운반 손잡이입니다. {{ui:foldingHandle.play}} 값으로 경첩이 쉽게 풀리도록 유격을 맞춥니다. |
+| {{ui:shape.dovetail}} | 두 부품을 한 방향으로 밀어 끼워 단단히 고정하는 도브테일 쐐기 이음입니다. {{ui:prop.dovetailClearance}} 값을 주어 {{ui:inspector.hole}} 형태로 복제하면 맞물리는 홈을 파낼 수 있습니다. |
+| {{ui:shape.pipeClamp}} | 파이프나 케이블 1~2개를 고정하는 클램프입니다. {{ui:pipeClamp.parts}} 항목에서 {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}}, {{ui:pipeClamp.pClip}} 형태를 전환합니다. |
 
 **{{ui:library.section.enclosure}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.screwBoss}} | 케이스 내부에서 열압입 인서트나 태핑 나사를 받는 모따기 원형 보스입니다. 체결 방식, 규격, 보강 리브를 설정합니다. |
-| {{ui:shape.snapFit}} | 나사 없이 뚜껑이 딸깍 닫히도록 짝을 이루는 외팔보 스냅 후크와 걸쇠입니다. 부품, 언더컷, 유지 각도로 영구·분리형을 정합니다. |
-| {{ui:shape.latch}} | 상자와 뚜껑용 외부 2핀 클립 걸쇠로, 분리된 핀과 끼움 클립으로 구성됩니다. 너비, 그립, 핀 간격을 뚜껑 이음매에 맞춥니다. |
-| {{ui:shape.rib}} | 얇은 벽과 바닥을 보강하는 직선 보강 리브 또는 삼각 코너 거셋입니다. 풋 옵션을 켜면 뒤틀림을 막는 넓은 바닥판이 붙습니다. |
+| {{ui:shape.screwBoss}} | 케이스 내부에서 열압입 인서트나 셀프태핑 나사를 고정하는 모따기 나사 구멍이 있는 둥근 보스 기둥입니다. {{ui:prop.screwBossFastener}} 항목에서 체결 방식을 고르고, 높은 기둥에는 {{ui:prop.screwBossGussets}} 보강대를 추가하세요. |
+| {{ui:shape.snapFit}} | 나사 없이 뚜껑이 딸깍 닫히도록 만드는 탄성 스냅 후크와 걸쇠 세트입니다. {{ui:prop.snapFitPart}} 항목에서 양쪽 모두 또는 한쪽만 배치하고, {{ui:prop.snapFitRetainAngle}} 값으로 영구 고정과 분리 가능 여부를 정합니다. |
+| {{ui:shape.latch}} | 벽면 핀 두 개와 딸깍 끼우는 클립으로 구성된 외장형 상자 걸쇠입니다. {{ui:prop.snapFitPart}} 항목에서 일체 또는 개별 배치를 고르고 {{ui:prop.latchSpacing}} 값으로 뚜껑 틈새에 맞춥니다. |
+| {{ui:shape.rib}} | 얇은 벽면과 바닥을 보강하는 직선 보강 리브 또는 삼각형 모서리 브래킷입니다. {{ui:prop.ribFoot}} 옵션을 켜면 뒤틀림을 막는 넓은 바닥판이 붙습니다. |
 
 **{{ui:library.section.mechanics}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.spring}} | 유연 기구용 코일 스프링, 평면 웨이브 스프링, 태엽형 스파이럴 스프링입니다. 형태를 고르고 감김 수와 선·띠 두께를 조절합니다. |
-| {{ui:shape.gear}} | 평·헬리컬·헤링본·베벨·내접·랙·웜·웜휠·래칫 기어입니다. 기어 유형, 잇수, 모듈을 맞춰 부드럽게 맞물리게 합니다. |
-| {{ui:shape.wormGearSet}} | 고감속 직각 구동용으로 이미 맞물려 배치된 웜과 웜휠 세트입니다. 모듈, 휠 잇수, 웜 줄수를 설정합니다. |
-| {{ui:shape.hirth}} | 뒤집은 복사본과 특정 각도로 자가 중심 맞물림되는 톱니 커플링 디스크입니다. 잇수, 이 높이, 대칭·단방향 톱니를 설정합니다. |
-| {{ui:shape.pulley}} | 플랜지, 허브, 축·베어링 보어가 있는 2 mm 피치 GT2 타이밍 풀리 또는 V벨트 풀리입니다. 잇수, 벨트 폭, 보어를 설정합니다. |
-| {{ui:shape.ropePulley}} | 코드, 끈, 케이블용 반원 홈과 측면 플랜지가 있는 도르래 휠입니다. 로프 지름, 홈 지름, 베어링 자리를 설정합니다. |
-| {{ui:shape.bearing}} | 서포트 없이 출력되어 회전하는 45° V홈 일체형 평베어링입니다. 608 같은 프리셋과 여유 간격을 고릅니다. |
-| {{ui:shape.stepperMotor}} | 마운트와 하우징 설계용 실물 크기 NEMA 17 스테퍼 모터 템플릿입니다. 여유 간격·리치 구멍으로 바꾸면 축·나사·케이블 구멍을 뚫습니다. |
+| {{ui:shape.spring}} | 휘어지는 출력 부품용 코일 스프링, 판형 웨이브 스프링, 태엽식 나선 스프링입니다. 형태는 {{ui:prop.springForm}} 항목에서 고릅니다. |
+| {{ui:shape.gear}} | {{ui:inspector.gearType}} 설정으로 평기어, 헬리컬 기어, 헤링본 기어, 베벨 기어, 내접 기어, 랙, 웜, 웜휠, 래칫 기어를 만듭니다. 맞물리는 기어는 {{ui:prop.gearModule}} 값이 같아야 합니다. |
+| {{ui:shape.wormGearSet}} | 높은 감속비의 소형 직각 구동을 바로 만들 수 있도록 웜과 곡면 웜휠을 맞물린 상태로 나란히 배치합니다. |
+| {{ui:shape.hirth}} | 뒤집은 복제본과 정해진 각도마다 맞물려 잠기는 톱니형 커플링 원반입니다. {{ui:prop.hirthProfile}} 항목을 {{ui:hirth.profileSaw}} 값으로 바꾸면 한 방향 래칫이 됩니다. |
+| {{ui:shape.pulley}} | 플랜지, 허브, 모터 축 또는 베어링 구멍을 갖춘 GT2 타이밍 벨트 및 V-벨트 풀리입니다. {{ui:prop.pulleyGroove}} 항목에서 벨트 종류를 고르고 {{ui:prop.pulleyBearing}} 설정으로 베어링 자리를 추가하세요. |
+| {{ui:shape.ropePulley}} | 줄, 끈, 케이블용 둥근 홈과 양옆 플랜지가 있는 도르래 휠이며, 선택적으로 {{ui:prop.pulleyBearing}} 자리도 넣을 수 있습니다. |
+| {{ui:shape.bearing}} | 서포트 없이 한 번에 출력되어 돌아가는 두 개의 결합 링 구조 일체형 평베어링입니다. 608 같은 {{ui:prop.bearingPreset}} 규격을 고르고 프린터에 맞춰 {{ui:prop.bearingClearance}} 유격을 조절하세요. |
+| {{ui:shape.stepperMotor}} | 마운트와 케이스 설계를 위한 실물 크기 NEMA 17 스테퍼 모터 템플릿입니다. {{ui:stepperMotor.clearance}} 및 {{ui:stepperMotor.pilotReach}} 값을 지정해 {{ui:inspector.hole}} 상태로 바꾸면 모터 구멍을 자동으로 뚫어 줍니다. |
 
 **{{ui:library.section.systems}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.gridfinity}} | 칸막이, 라벨, 스쿱, 적층 립을 갖춘 42 mm 그리드 Gridfinity 수납함과 베이스플레이트입니다. 그리드 칸, 높이, 부품 유형을 설정합니다. |
-| {{ui:shape.toolInsert}} | 도구나 사진 윤곽을 따라 파낸 폼 스타일 정리 트레이(Gridfinity 바닥 선택 가능)입니다. 대화상자에서 크기와 컷아웃을 설정합니다. |
-| {{ui:shape.sbcBoard}} | Raspberry Pi, ESP32, Arduino 등 보드 케이스 설계용 실물 템플릿입니다. 리치 구멍으로 설정하면 포트 구멍이 벽을 깔끔히 뚫습니다. |
-| {{ui:shape.fan}} | 덕트와 마운트 설계용 5015, 4010 등 16종 블로워·축류 팬 실물 템플릿입니다. 리치 구멍으로 바꾸면 통풍구와 나사 구멍을 뚫습니다. |
-| {{ui:shape.vesaPlate}} | 모니터·미니 PC용 75×75 mm 또는 100×100 mm VESA 4홀 장착판입니다. 규격, 두께, 구멍 지름을 설정합니다. |
-| {{ui:shape.energyChain}} | 가동 케이블을 안내하는 나선형 일체 출력 에너지 체인(장착 끝단 선택 가능)입니다. 규격(10×15·15×20), 길이, 핀 유격을 설정합니다. |
-| {{ui:shape.marbleTrack}} | 필라멘트 정렬 핀 구멍이 있는 구슬 굴리기·장난감 차용 직선·곡선·나선 트랙입니다. 유형, 경사, 바닥 모양, 구슬 지름을 설정합니다. |
+| {{ui:shape.gridfinity}} | 42 mm 그리드 규격의 모듈형 Gridfinity 수납함, 트레이, 베이스플레이트를 {{ui:prop.gridfinityType}} 항목에서 골라 만듭니다. 칸막이, 라벨, 꺼내기 홈, 적층 테두리도 넣을 수 있습니다. |
+| {{ui:shape.toolInsert}} | 사진이나 SVG에서 공구 윤곽을 따와 홈을 판 맞춤형 정리 트레이로, 서랍용이나 {{ui:toolInsert.base.gridfinity}} 바닥 규격에 바로 맞습니다. |
+| {{ui:shape.sbcBoard}} | Raspberry Pi, ESP32, Arduino 등의 보드 케이스를 제작할 때 쓰는 실물 크기 템플릿입니다. {{ui:sbcBoard.reach}} 값을 설정해 {{ui:inspector.hole}} 상태로 바꾸면 커넥터들이 케이스 벽을 바로 뚫어 줍니다. |
+| {{ui:shape.fan}} | 덕트와 거치대용 5015 블로워나 4010 축류 팬 등의 실물 크기 템플릿입니다. {{ui:fan.inletReach}} 및 {{ui:fan.outletReach}} 값을 주어 {{ui:inspector.hole}} 상태로 설정하면 공기 구멍과 나사 구멍을 파냅니다. |
+| {{ui:shape.vesaPlate}} | 모니터와 미니 PC용 75 × 75 mm 또는 100 × 100 mm VESA 4홀 규격을 갖춘 평판 마운트입니다. 배열은 {{ui:vesaPlate.pattern}} 항목에서 고릅니다. |
+| {{ui:shape.energyChain}} | 움직이는 케이블을 안내하는 나선형 말림 구조의 일체형 출력 케이블 체인이며, 양 끝 마운트도 붙일 수 있습니다. {{ui:energyChain.size}} 항목을 고르고 마디가 잘 움직이도록 {{ui:energyChain.pinPlay}} 유격을 조절하세요. |
+| {{ui:shape.marbleTrack}} | 구슬 굴리기나 작은 장난감 자동차용 직선, 곡선, 나선형 트랙 조각으로, 필라멘트 규격의 정렬 핀 구멍이 있습니다. |
 
 **{{ui:library.section.wallSystem}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.skadis}} | 40 mm 격자 5×15 mm 슬롯용 타공판 후크 플레이트(일반·J후크·이중암·포크·선반·핀)입니다. 후크 모양과 스냅 잠금을 설정합니다. |
-| {{ui:shape.skadisBin}} | 라벨 포켓, 손잡이 홈, 칸막이, 뒷면 후크를 갖춘 상단 개방형 타공판 수납함입니다. 너비, 깊이, 칸막이, 스냅 잠금을 설정합니다. |
-| {{ui:shape.skadisCup}} | 펜, 공구, 스프레이 캔용 뒷면 후크 원형·타원 타공판 컵(바닥 두께 0이면 하단 개방)입니다. 지름, 깊이, 바닥 두께, 홈을 설정합니다. |
-| {{ui:shape.skadisBoard}} | 40 mm 격자 5×15 mm 슬롯과 벽 스페이서, 경량 패턴, 퍼즐 분할이 있는 출력용 타공판입니다. 크기, 패턴, 분할을 설정합니다. |
-| {{ui:shape.skadisRail}} | 원형 또는 팔각형 벽 페그에 끼우는 25 mm 격자 세로 열쇠구멍 장착 백플레이트입니다. 슬롯 유형과 판 두께를 설정합니다. |
-| {{ui:shape.skadisRailPeg}} | Slot Back과 맞물리는 4 mm 접시머리 나사 구멍이 있는 20 mm 원형 벽 페그입니다. 벽이나 보드에 나사로 고정해 걸 수 있습니다. |
-| {{ui:shape.skadisOpenGrid}} | 가장자리 커넥터 포켓이 있는 28 mm 셀 격자 openGrid 벽 타일입니다. Full(6.8 mm 양면) 또는 Lite(4 mm)와 셀 수를 고릅니다. |
-| {{ui:shape.skadisOpenGridSnap}} | 직접 만든 홀더를 결합하도록 28 mm openGrid 셀에 끼우는 평면 클립입니다. 보드 두께에 맞춰 Full 또는 Lite를 고릅니다. |
-| {{ui:shape.skadisOpenGridConnector}} | 인접한 두 openGrid 보드의 가장자리 포켓에 끼워 나란히 연결하는 양쪽 클립입니다. Full과 Lite 보드 모두에 맞습니다. |
-| {{ui:shape.skadisTClip}} | 서포트 없이 T-Clip Seat을 통해 5×15 mm 슬롯에 90° 회전 잠금되는 고정구입니다. 표준형·매립형과 보드 두께를 고릅니다. |
-| {{ui:shape.skadisTClipSeat}} | 내 부품에 Nordic T-Clip을 장착하는 오목 소켓입니다. 구멍 절단과 벽 두께를 켜면 그룹화 시 장착 구멍이 자동 절단됩니다. |
-| {{ui:shape.skadisJoiner}} | 두 타공판 뒷면 이음매를 연결해 40 mm 슬롯 격자를 정렬 유지하는 페그 달린 평판입니다. 보드 두께와 여유 간격을 설정합니다. |
-| {{ui:shape.skadisEdgeJoiner}} | 슬롯을 가리지 않고 맞닿은 두 타공판 바깥 테두리를 잡아주는 슬림 C클립입니다. 보드 두께와 여유 간격으로 단단히 고정합니다. |
-| {{ui:shape.skadisSnapPeg}} | 상단 스프링이 일체화되어 5×15 mm 슬롯에 딸깍 고정되고 물건을 들 때도 빠지지 않는 페그입니다. 암 길이와 팁 높이를 설정합니다. |
-| {{ui:shape.frenchCleat}} | 무거운 물건을 안정적으로 걸고 수직으로 들어 빼는 45° 경사 맞물림 벽 레일 쌍입니다. 부품, 각도, 길이, 나사를 설정합니다. |
-| {{ui:shape.shelfConnector}} | 판재를 코너, T자, 십자, 직선, 3D 코너 선반으로 조립하는 U채널 브래킷입니다. 유형, 판재 두께, 여유 간격을 설정합니다. |
+| {{ui:shape.skadis}} | 40 mm 간격 5 × 15 mm 슬롯용 타공판 후크 플레이트입니다. 기본 판 외에 {{ui:prop.skadisHookStyle}} 항목에서 J후크, 이중 암, 포크, 선반, 핀을 고를 수 있고 {{ui:prop.skadisSnapLock}} 옵션으로 들려 빠지는 것을 막습니다. |
+| {{ui:shape.skadisBin}} | 뒤쪽 고리와 선택형 라벨 홀더, 손잡이 홈, 칸막이를 갖춘 상단 개방형 타공판 수납함입니다. {{ui:prop.skadisSnapLock}} 옵션을 켜면 손을 넣어도 움직이지 않고 고정됩니다. |
+| {{ui:shape.skadisCup}} | 펜, 공구, 스프레이 캔용 뒤쪽 고리가 달린 원형 또는 타원형 타공판 컵입니다. {{ui:prop.skadisFloor}} 값을 0으로 두면 바닥이 뚫린 고리 홀더가 됩니다. |
+| {{ui:shape.skadisBoard}} | 40 mm 간격 5 × 15 mm 슬롯과 벽면 스페이서, 경량화 패턴을 갖춘 출력용 타공판입니다. 프린터 베드보다 클 때는 {{ui:prop.skadisSplit}} 설정으로 분할하세요. |
+| {{ui:shape.skadisRail}} | 둥근형 또는 팔각형 벽 페그에 끼우도록 25 mm 간격의 세로 열쇠구멍 슬롯이 있는 뒷판입니다. 형태는 {{ui:prop.skadisRailSlot}} 항목에서 고릅니다. |
+| {{ui:shape.skadisRailPeg}} | {{ui:shape.skadisRail}} 판과 맞물리는 접시 나사 구멍이 뚫린 20 mm 원형 벽 페그 낱개입니다. 벽이나 보드에 나사로 고정해 액세서리를 겁니다. |
+| {{ui:shape.skadisOpenGrid}} | 28 mm 셀 격자와 가장자리 연결 홈을 갖춘 모듈형 openGrid 벽면 타일입니다. {{ui:prop.skadisOpenGridType}} 항목에서 {{ui:skadis.openGridFull}} 또는 {{ui:skadis.openGridLite}} 규격을 고르세요. |
+| {{ui:shape.skadisOpenGridSnap}} | 자신만의 홀더를 그룹으로 묶어 붙일 수 있도록 28 mm openGrid 칸에 앞면이 평평하게 딱 끼는 클립입니다. {{ui:prop.skadisOpenGridType}} 항목에서 보드에 맞춰 {{ui:skadis.openGridSnapFull}} 또는 {{ui:skadis.openGridSnapLite}} 규격을 선택하세요. |
+| {{ui:shape.skadisOpenGridConnector}} | 이웃한 두 openGrid 보드의 가장자리 홈에 딸깍 끼워 판과 판을 나란히 연결하는 양방향 클립입니다. |
+| {{ui:shape.skadisTClip}} | 서포트 없이 {{ui:shape.skadisTClipSeat}} 홈을 통과해 5 × 15 mm 슬롯에 90° 돌려 잠그는 타공판 고정 클립입니다. {{ui:skadis.tClipStandard}} 또는 {{ui:skadis.tClipFlush}} 중 선택하세요. |
+| {{ui:shape.skadisTClipSeat}} | 자작 부품에 {{ui:shape.skadisTClip}} 클립을 끼우기 위한 오목한 자리입니다. {{ui:prop.tClipSeatHole}} 옵션을 켜고 {{ui:prop.tClipSeatWall}} 두께를 정하면 그룹화 시 원형 장착 구멍을 자동으로 파냅니다. |
+| {{ui:shape.skadisJoiner}} | 두 타공판의 이음새 뒤쪽에 대어 40 mm 슬롯 격자 줄을 맞춰 주는 핀 달린 납작한 연결판입니다. |
+| {{ui:shape.skadisEdgeJoiner}} | 두 타공판이 만나는 바깥 테두리에 끼워 슬롯을 가리지 않고 고정해 주는 슬림한 C형 클립입니다. |
+| {{ui:shape.skadisSnapPeg}} | 상단에 스프링 구조가 일체화되어 5 × 15 mm 슬롯 하나에 딸깍 고정되며 물건을 들어 올려도 빠지지 않는 낱개 타공판 페그입니다. |
+| {{ui:shape.frenchCleat}} | 무거운 물건도 안전하게 걸고 위로 들어 올려 바로 뺄 수 있는 경사 맞물림 벽면 레일 한 쌍입니다. {{ui:frenchCleat.part}} 항목에서 양쪽 모두 또는 한쪽만 고르세요. |
+| {{ui:shape.shelfConnector}} | 나무 판재나 출력한 판재를 끼워 선반을 조립하는 U자 채널 브래킷입니다. {{ui:prop.shelfConnectorType}} 항목에서 코너, T자, 십자, 직선, 3D 코너 모양을 고릅니다. |
 
 **{{ui:library.section.lettering}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.text}} | 내장·사용자 글꼴로 직선, 원호, 사용자 곡선을 따라 배치하는 3D 글자입니다. 텍스트, 글꼴, 높이, 호·곡선 옵션을 설정합니다. |
-| {{ui:shape.braille}} | 라벨과 안내판용 국제 규격(Marburg Medium) 양각 점자입니다. 텍스트를 입력하고 1급 또는 2급 점자 변환을 선택합니다. |
-| {{ui:shape.nameTag}} | 색상별 출력 레이어가 적용된 양각 테두리, 고리 구멍, 맞춤 문구 키링·수하물 태그입니다. 문구, 테두리, 구멍 위치, 글꼴을 설정합니다. |
-| {{ui:shape.iconTag}} | 라이브러리 아이콘에 문구, 테두리, 걸이 구멍을 조합한 출력용 배지·태그입니다. 대화상자에서 아이콘, 모양, 프레임을 고릅니다. |
-| {{ui:shape.qrCode}} | 링크, Wi-Fi, 연락처용 2색 출력 지원 양·음각 3D QR 코드입니다. 내용을 입력하고 모듈 크기와 오류 복원 등급을 설정합니다. |
+| {{ui:shape.text}} | 내장 글꼴이나 사용자 글꼴로 입체 글자를 만듭니다. {{ui:prop.textCurved}} 옵션을 켜면 원호 모양으로, {{ui:prop.textPath}} 기능을 쓰면 자유 곡선을 따라 글자를 감쌉니다. |
+| {{ui:shape.braille}} | 라벨과 안내판용 ISO 17049 규격의 볼록 점자입니다. 문구를 입력하고 {{ui:braille.grade}} 항목에서 변환 등급을 선택하세요. |
+| {{ui:shape.nameTag}} | 입체 글자, 테두리, 고리 구멍을 색상별 레이어로 출력할 수 있는 완성형 열쇠고리·수하물 이름표입니다. {{ui:nameTag.flush}} 옵션을 켜면 모든 색상이 바닥면으로 평평하게 출력됩니다. |
+| {{ui:shape.iconTag}} | 가지고 있는 SVG, PNG, JPG 아이콘을 색상 레이어로 변환해 만드는 출력용 배지·태그이며, 출력판을 채울 수량도 지정할 수 있습니다. |
+| {{ui:shape.qrCode}} | 링크, Wi-Fi 접속, 명함 정보용 2색 출력 지원 입체 QR 코드입니다. {{ui:qrCode.style}} 항목에서 코드만, 양각, 음각 형태를 고르세요. |
 
 **{{ui:library.section.decorative}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.star}} | 장식, 스탬프, 컷아웃용 다각 별 프리즘입니다. 꼭짓점 수와 안쪽 반지름을 조절해 뾰족한 별부터 묵직한 배지까지 만듭니다. |
-| {{ui:shape.heart}} | 선물, 펜던트, 쿠키 커터용 대칭 3D 하트입니다. 너비, 길이, 높이를 설정하고 비우기나 쿠키 커터 기능과 결합할 수 있습니다. |
-| {{ui:shape.crescent}} | 주얼리, 펜던트, 상감 장식용 초승달 모양입니다. 안쪽 오프셋과 크기를 조절해 가느다란 달부터 통통한 달까지 만듭니다. |
-| {{ui:shape.knurl}} | 노브와 공구 손잡이용 직선·다이아몬드·둥근 홈이 있는 그립 원기둥입니다. 패턴, 홈 수, 깊이, 끝단 모따기를 설정합니다. |
-| {{ui:shape.patties}} | 스텐실, 그릴, 스탬프용 반복 구멍·양각 패턴(벌집, 격자, 줄무늬, 하트 등) 판입니다. 패턴, 간격, 테두리를 고릅니다. |
-| {{ui:shape.pictureFrame}} | 사진과 리토페인용 턱 홈, 뒷판, 스탠드, 벽걸이가 있는 출력용 액자입니다. 사진 너비, 높이, 테두리, 뒷면 유형을 설정합니다. |
+| {{ui:shape.star}} | 장식, 도장, 컷아웃에 쓰는 다각 별 모양입니다. {{ui:prop.starPoints}} 및 {{ui:prop.starInnerSize}} 값을 조절해 뾰족한 별부터 묵직한 배지 형태까지 바꿀 수 있습니다. |
+| {{ui:shape.heart}} | 선물, 펜던트, 상감 장식용 입체 하트입니다. {{ui:prop.heartTipFillet}} 값으로 아래쪽 뾰족한 끝을 부드럽게 다듬고, {{ui:editor.tool.cookieCutter}} 도구를 적용해 쿠키 커터로도 바꿀 수 있습니다. |
+| {{ui:shape.crescent}} | 장신구, 펜던트, 상감 장식용 초승달입니다. {{ui:prop.crescentThickness}} 값으로 굵기를 조절하고 {{ui:prop.crescentTipFillet}} 설정으로 양 끝 뾰족한 부분을 둥글게 만듭니다. |
+| {{ui:shape.knurl}} | 손잡이와 공구 그립용으로 직선, 격자 또는 부드러운 원형 홈이 새겨진 둥근 손잡이 원기둥입니다. 무늬는 {{ui:prop.knurlPattern}} 항목에서 고릅니다. |
+| {{ui:shape.patties}} | 스텐실, 그릴, 도장용으로 벌집, 격자, 줄무늬, 하트 등의 반복 구멍이나 양각 무늬를 채운 판입니다. {{ui:prop.pattiesPattern}} 및 {{ui:prop.pattiesMode}} 항목을 선택하세요. |
+| {{ui:shape.pictureFrame}} | 사진과 리소페인용 뒷면 단차 홈, 뒷판, 받침대, 벽걸이 고리를 갖춘 출력형 액자입니다. |
 
 **{{ui:library.section.helpers}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:shape.ruler}} | 뷰포트에서 맞닿은 도형 치수를 실시간 표시·편집하며 내보내지 않는 자입니다. 세워 두면 높이도 측정합니다. |
+| {{ui:shape.ruler}} | 맞닿은 도형의 크기를 화면에서 바로 보여 주고 편집할 수 있는 실시간 자이며, 내보내기에는 포함되지 않습니다. 세워 두면 높이를 잽니다. |
 
 **{{ui:library.section.architecture}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | 모형 주택용 영국 코티지 문, 마름모 납유리 창, 상하 분할 마구간 문, 눈썹 다락창, 돌 굴뚝(8종)입니다. 모델과 축척(O–N)을 고릅니다. |
-| {{ui:archPart.cat.klinker_stadthaus}} | 모형 디오라마용 벽돌 타운하우스 창, 마차 문, 상점 앞면, 벽돌 아치, 벽 두겁(13종)입니다. 모델, 축척, 절개 옵션을 고릅니다. |
-| {{ui:archPart.cat.viktorianisch}} | 시대 건축 모형용 빅토리아 쌍둥이 아치 창, 오르내리창, 영국식 상점 앞면, 아케이드, 돌출창(5종)입니다. 모델과 축척을 고릅니다. |
-| {{ui:archPart.cat.industrie}} | 주철 공장 창, 선버스트 공장 문, 미닫이문, 톱니지붕 채광창, 중공 굴뚝(8종)입니다. 모델, 축척, 절개 옵션을 고릅니다. |
-| {{ui:archPart.cat.western}} | 서부극 디오라마용 살룬 여닫이문, 가짜 정면 외벽, 차양 달린 베란다 문, 박공 창(4종)입니다. 모델과 축척을 고릅니다. |
-| {{ui:archPart.cat.gotik}} | 고딕 뾰족 트레이서리 창, 쌍란셋 창, 장미 창, 박공 포털, 화살 틈, 가고일(6종)입니다. 모델과 축척을 고릅니다. |
-| {{ui:archPart.cat.schilder}} | 맞춤 문구를 넣는 고풍스러운 매달린 간판, 문장 방패, 서부식 교수대 간판, 상점 간판(4종)입니다. 문구와 양면 표시를 설정합니다. |
-| {{ui:archPart.cat.klassisch}} | 유럽풍 아치 창, 덧문·화분 창, 원형 창, 패널 문, 헛간 문, 돌출창(9종)입니다. 모델과 축척을 고릅니다. |
-| {{ui:archPart.cat.dach}} | 경사 지붕 위에 바로 놓이는 박공·삼각·반원통·외쪽 지붕 다락창과 연통 굴뚝(5종)입니다. 모델과 지붕 경사를 고릅니다. |
-| {{ui:shape.houseRoof}} | 서포트 없이 평평하게 출력하는 박공, 모임, 반모임, 갬브렐, 맨사드, 외쪽 모형 지붕입니다. 유형, 경사, 처마 돌출을 설정합니다. |
-| {{ui:shape.corrugatedSheet}} | 파형, 사다리꼴, 리브, R패널, Ag패널, 돌출이음 금속 지붕·외장재입니다. 프로파일 유형, 피치, 판 두께를 설정합니다. |
-| {{ui:shape.windowFrame}} | 건축 모형용으로 밀리미터 단위로 균등 분할된 평면 격자 창틀입니다. 열 수, 행 수, 테두리, 살 너비를 설정합니다. |
-| {{ui:shape.cagedLadder}} | 모형 사일로, 탱크, 산업용 벽에 세우는 안전 케이지 선택형 고정 사다리입니다. 높이, 발판 간격, 안전 케이지를 설정합니다. |
-| {{ui:shape.entryStairs}} | 상단 참이 있는 모형 건물용 짧은 현관 계단(솔리드 콘크리트 또는 난간 포함 목재 오픈형)입니다. 단 높이, 단 수, 스타일, 난간을 설정합니다. |
-| {{ui:shape.gratingPlatform}} | 솔리드 뒷판 부조 또는 개방형 막대 그레이팅과 사다리 개구부별 난간이 있는 산업용 보행 데크입니다. 방식, 난간, 개구부를 설정합니다. |
+| {{ui:archPart.cat.cottage}} | 모형 철도 스케일에 맞춘 영국식 코티지 문, 마름모 격자 창문, 상하 분리형 마구간 문, 눈썹형 다락창, 돌 굴뚝 모형 부품입니다. |
+| {{ui:archPart.cat.klinker_stadthaus}} | 모형 디오라마용 벽돌 타운하우스 창문, 마차 대문, 상가 정면, 벽돌 아치, 담장 두겁석입니다. {{ui:archPart.addCutout}} 옵션을 쓰면 벽체 절개 구멍도 함께 만듭니다. |
+| {{ui:archPart.cat.viktorianisch}} | 역사 건축 모형용 빅토리아 양식 쌍아치 창, 오르내리 창, 영국식 상점 외관, 아케이드, 돌출형 창틀 부품입니다. |
+| {{ui:archPart.cat.industrie}} | 산업 모형용 주철 공장 창문, 공장 대문, 미닫이문, 톱니형 지붕 천창, 속이 빈 굴뚝입니다. {{ui:archPart.addCutout}} 옵션으로 벽면 개구부를 함께 추가할 수 있습니다. |
+| {{ui:archPart.cat.western}} | 서부극 디오라마용 살룬 스윙 도어, 가짜 정면 파사드, 차양이 달린 베란다 문, 박공 창문 부품입니다. |
+| {{ui:archPart.cat.gotik}} | 성곽과 성당 모형용 고딕 첨두 트레이서리 창, 쌍랜싯 창, 장미창, 박공 출입구, 화살구멍, 가고일 조각입니다. |
+| {{ui:archPart.cat.schilder}} | 원하는 글자를 넣을 수 있는 고전적인 매달림 선술집 간판 브래킷, 문장 방패, 서부극 교수대형 간판, 상점 간판입니다. 매달림 간판에는 {{ui:archPart.textBothSides}} 옵션을 켜서 양면 글자를 표시하세요. |
+| {{ui:archPart.cat.klassisch}} | 고전 유럽식 아치 창, 덧문과 화분대 창, 둥근 황소눈 창, 패널 문, 헛간 문, 돌출 창 부품입니다. {{ui:archPart.addCutout}} 옵션으로 벽체 구멍도 함께 추가합니다. |
+| {{ui:archPart.cat.dach}} | 경사 지붕 위에 바로 올리는 박공·삼각·아치·외쪽 지붕 다락창과 속이 빈 굴뚝입니다. {{ui:archPart.roofAngle}} 값으로 지붕 경사에 맞추세요. |
+| {{ui:shape.houseRoof}} | 박공, 모임지붕, 반모임지붕, 꺾인지붕, 만사르, 외쪽지붕 중 {{ui:houseRoof.type}} 항목에서 고르는 모형 집 지붕 세트로, 서포트 없이 바닥에 평평하게 출력되도록 설계되었습니다. |
+| {{ui:shape.corrugatedSheet}} | 물결, 사다리꼴, 리브, R패널, Ag패널, 징크 입체접기 형태의 골함석 지붕재 및 외장재입니다. 형태는 {{ui:prop.corrugatedType}} 항목에서 고릅니다. |
+| {{ui:shape.windowFrame}} | 건축 모형용으로 밀리미터 단위에 맞춰 칸이 고르게 나뉜 납작한 격자 창틀입니다. |
+| {{ui:shape.cagedLadder}} | 모형 사일로, 탱크, 공장 벽면용 직립 고정 사다리로, 선택적으로 {{ui:cagedLadder.cage}} 안전망을 추가할 수 있습니다. |
+| {{ui:shape.entryStairs}} | 위쪽 계단참과 선택형 난간이 있는 짧은 모형 건물 입구 계단으로, {{ui:entryStairs.style}} 항목에서 튼튼한 콘크리트형 또는 개방형 목재형을 고릅니다. |
+| {{ui:shape.gratingPlatform}} | 각 변마다 난간을 켜고 끄며 사다리 구멍도 넣을 수 있는 산업용 통로 발판입니다. {{ui:gratingPlatform.grating}} 항목에서 양각 무늬형 또는 관통 격자형을 선택하세요. |
 
 **{{ui:library.section.bricks}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:brick.entry.plate}} | 바닥과 층 쌓기용으로 위에 스터드, 아래에 튜브가 있는 1플레이트 높이(3.2 mm) 블록 판입니다. 길이, 너비, 유격을 설정합니다. |
-| {{ui:brick.entry.tile}} | 마감 바닥과 상단 장식용으로 윗면 스터드가 없는 매끄러운 1플레이트 높이 타일입니다. 스터드 길이, 너비, 유격을 설정합니다. |
-| {{ui:brick.entry.jumper}} | 위쪽 블록을 반 스터드 어긋나게 쌓는 중앙 반스터드 배치 1플레이트 오프셋 판입니다. 스터드 길이, 너비, 유격을 설정합니다. |
-| {{ui:brick.entry.corner}} | 벽과 마감재를 90° 모서리로 깔끔하게 꺾는 L자형 블록 코너 판(1플레이트 높이)입니다. 길이, 너비, 플레이트 높이를 설정합니다. |
-| {{ui:brick.entry.baseplate}} | 책상 위에 바로 놓는 바닥이 막힌 대형 16×16 스터드 기초판입니다. 스터드 길이, 너비, 유격을 설정합니다. |
-| {{ui:shape.brick}} | 2×4 스터드 기준 8 mm 격자, 3플레이트 높이(9.6 mm) 표준 블록입니다. 길이, 너비, 플레이트 수, 유격을 설정합니다. |
-| {{ui:brick.entry.slope}} | 경사 지붕과 모따기용으로 상단 1줄 스터드가 있는 표준 45° 경사 블록(3플레이트 높이)입니다. 길이, 너비, 플레이트 높이를 설정합니다. |
-| {{ui:brick.entry.slopeFlat}} | 완만한 지붕, 경사로, 차량 보닛용 완경사 블록(2×4 스터드)입니다. 길이, 너비, 플레이트 높이로 각도를 조절합니다. |
-| {{ui:brick.entry.slopeSteep}} | 뾰족한 박공, 탑, 가파른 벽용 6플레이트 높이 급경사 블록입니다. 길이, 너비, 플레이트 높이로 경사를 바꿉니다. |
-| {{ui:brick.entry.slopeInverted}} | 까치발, 선체, 아치용으로 아래쪽이 안으로 기울어진 역경사 블록입니다. 길이, 너비, 플레이트 높이를 설정합니다. |
-| {{ui:brick.entry.ridge}} | 두 지붕 경사가 만나는 용마루를 덮는 양면 경사 마루 블록입니다. 지붕에 맞춰 길이, 너비, 플레이트 높이를 설정합니다. |
-| {{ui:brick.entry.round}} | 기둥, 탑, 탱크용 3플레이트 높이 원통형 블록(2×2 스터드)입니다. 스터드 지름, 플레이트 높이, 유격을 설정합니다. |
-| {{ui:brick.entry.roundPlate}} | 조명, 스터드, 둥근 층용 얇은 1플레이트 높이 원형 판(1×1 스터드)입니다. 스터드 지름과 유격을 설정합니다. |
-| {{ui:brick.entry.cone}} | 첨탑, 로켓, 굴뚝, 기수용 상단 스터드가 있는 원뿔 블록입니다. 스터드 지름과 플레이트 높이를 설정합니다. |
-| {{ui:brick.entry.arch}} | 다리, 성문, 아케이드용으로 아래가 아치형으로 뚫린 가교 블록입니다. 경간 길이, 너비, 플레이트 높이를 설정합니다. |
-| {{ui:brick.entry.steps}} | 미니어처 계단용으로 뒤로 갈수록 한 줄씩 높아지는 계단 블록입니다. 너비, 계단 깊이, 플레이트 높이를 설정합니다. |
-| {{ui:brick.entry.gutter}} | 지붕 물받이, 트랙, 케이블 가이드용으로 윗면에 홈이 파인 스터드 없는 수로 블록입니다. 길이, 너비, 플레이트 높이를 설정합니다. |
-| {{ui:brick.type.figure}} | 앞면을 뜻하는 코가 있고 두 스터드 위에 서는 일체형 미니어처 피규어입니다. 플레이트 높이로 어린이와 어른을 조절합니다. |
-| {{ui:brick.type.movingFigure}} | 평평하게 출력해 딸깍 조립하면 머리가 돌고 팔이 움직이는 4부품 가동 피규어입니다. 유격으로 관절 헐거움을 조절합니다. |
-| {{ui:brick.entry.pinHole}} | 축과 연결 핀용 수평 원형 핀 구멍이 측면에 뚫린 빔 블록입니다. 스터드 길이, 너비, 유격을 설정합니다. |
-| {{ui:brick.entry.large}} | 유아용 대형 블록과 튼튼한 조립용 2배 크기(16 mm 스터드 간격) 블록입니다. 길이, 너비, 플레이트 수, 유격을 설정합니다. |
-| {{ui:brick.entry.mini}} | 소형 마이크로 모델과 세밀한 디테일용 절반 크기(4 mm 스터드 간격) 미니 블록입니다. 길이, 너비, 플레이트 수, 유격을 설정합니다. |
+| {{ui:brick.entry.plate}} | 바닥과 얇은 층을 쌓을 때 쓰는, 위에 스터드가 있고 아래에 결합 튜브가 있는 납작한 1플레이트 높이(3.2 mm) 블록 판입니다. |
+| {{ui:brick.entry.tile}} | 깔끔한 바닥, 상판 마감, 테두리에 쓰는 윗면 스터드가 없는 매끈한 1플레이트 높이 블록 타일입니다. |
+| {{ui:brick.entry.jumper}} | 윗면 스터드가 격자 칸 한가운데에 자리해 위쪽 브릭을 반 칸 어긋나게 쌓을 수 있는 납작한 오프셋 플레이트입니다. |
+| {{ui:brick.entry.corner}} | 벽과 마감 테두리를 90° 모서리에 맞춰 깔끔하게 이어 주는 L자형 코너 플레이트입니다. |
+| {{ui:brick.entry.baseplate}} | 바닥면이 막혀 있어 책상 위에 바로 올려놓고 기초를 잡는 커다란 16 × 16 스터드 밑판입니다. |
+| {{ui:shape.brick}} | 8 mm 스터드 간격을 따르는 기본 3플레이트 높이(9.6 mm) 조립 브릭입니다. 프린터에 딱 맞는 결합력을 얻으려면 {{ui:brick.play}} 값을 조절하세요. |
+| {{ui:brick.entry.slope}} | 경사 지붕과 빗면 마감용으로 위쪽에 스터드 한 줄이 있는 기본 45° 경사 브릭입니다. |
+| {{ui:brick.entry.slopeFlat}} | 완만한 지붕, 경사로, 자동차 보닛에 어울리는 완경사 브릭입니다. |
+| {{ui:brick.entry.slopeSteep}} | 뾰족한 박공, 탑, 가파른 벽면에 쓰는 6플레이트 높이의 급경사 브릭입니다. |
+| {{ui:brick.entry.slopeInverted}} | 처마 돌출부, 아치, 선체 아래쪽에 쓰도록 아래쪽 경사면이 안으로 파고드는 역경사 브릭입니다. |
+| {{ui:brick.entry.ridge}} | 두 경사 지붕이 만나는 꼭대기를 덮는 양쪽 경사 마룻대 브릭입니다. |
+| {{ui:brick.entry.round}} | 기둥, 탑, 탱크 제작에 쓰는 3플레이트 높이의 원통형 브릭입니다. |
+| {{ui:brick.entry.roundPlate}} | 조명, 버튼, 둥근 층 표현에 쓰는 1플레이트 두께의 얇은 원형 플레이트입니다. |
+| {{ui:brick.entry.cone}} | 첨탑, 로켓, 굴뚝, 기수용으로 꼭대기에 스터드가 하나 달린 원뿔형 브릭입니다. |
+| {{ui:brick.entry.arch}} | 다리, 성문, 아케이드에 쓰도록 아래쪽이 아치형으로 뚫린 연결 브릭입니다. |
+| {{ui:brick.entry.steps}} | 미니어처 계단을 만들 때 쓰도록 뒤쪽으로 갈수록 한 스터드 줄씩 높아지는 계단형 브릭입니다. |
+| {{ui:brick.entry.gutter}} | 지붕 물받이, 트랙, 케이블 가이드용으로 윗면을 따라 홈이 패어 있고 스터드가 없는 수로형 브릭입니다. |
+| {{ui:brick.type.figure}} | 두 개의 스터드 위에 서 있으며 앞면을 알려 주는 코가 달린 일체형 미니 브릭 피규어입니다. {{ui:brick.plates}} 값을 조절해 어린이나 어른 키로 바꿀 수 있습니다. |
+| {{ui:brick.type.movingFigure}} | 바닥에 펼쳐서 출력한 뒤 끼워 맞추면 머리가 돌아가고 팔이 흔들리는 4부품 가동 브릭 피규어입니다. {{ui:brick.play}} 값으로 관절의 빡빡하거나 헐거운 정도를 맞춥니다. |
+| {{ui:brick.entry.pinHole}} | 축과 연결 핀을 꽂을 수 있도록 측면에 둥근 가로 구멍이 뚫린 빔 브릭입니다. |
+| {{ui:brick.entry.large}} | 크고 쥐기 쉬운 블록과 튼튼한 조립물을 위한 2배 크기(16 mm 스터드 간격) 대형 브릭입니다. |
+| {{ui:brick.entry.mini}} | 아담한 마이크로 모델과 섬세한 디테일 표현을 위한 절반 크기(4 mm 스터드 간격) 미니 브릭입니다. |
 
 **{{ui:library.section.bricksBuild}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:brick.entry.window}} | 블록 벽에 바로 끼워지는 높은 4스터드 폭 창틀(9플레이트 높이)입니다. 길이, 플레이트 높이, 유격을 설정합니다. |
-| {{ui:brick.entry.windowWide}} | 파노라마 정면과 쇼윈도용 넓은 6스터드 폭 창틀(6플레이트 높이)입니다. 길이, 플레이트 높이, 유격을 설정합니다. |
-| {{ui:brick.entry.door}} | 블록 피규어가 통과할 수 있는 높은 4스터드 폭 문틀(18플레이트 높이)입니다. 길이, 플레이트 높이, 유격을 설정합니다. |
-| {{ui:brick.entry.fence}} | 난간, 마당, 발코니용 4스터드 폭 살창 울타리(3플레이트 높이)입니다. 길이, 플레이트 높이, 유격을 설정합니다. |
+| {{ui:brick.entry.window}} | 브릭 벽면에 바로 끼워 넣는 4스터드 폭, 9플레이트 높이의 세로로 긴 창틀입니다. |
+| {{ui:brick.entry.windowWide}} | 넓은 집 정면과 상점 진열창용 6스터드 폭, 6플레이트 높이의 가로로 넓은 창틀입니다. |
+| {{ui:brick.entry.door}} | 브릭 피규어가 드나들 수 있는 크기의 4스터드 폭, 18플레이트 높이 문틀입니다. |
+| {{ui:brick.entry.fence}} | 난간, 마당, 발코니에 쓰는 4스터드 폭, 3플레이트 높이의 살대 울타리입니다. |
 
 **{{ui:library.section.bricksMotion}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:brick.entry.gear}} | 스터드 격자 위에서 맞물리는 십자 축 구멍 소형 2스터드 기어(16치)입니다. 축 회전이나 반치 오프셋으로 정렬합니다. |
-| {{ui:brick.entry.gearMedium}} | 블록 기어 열용 십자 축 구멍 중형 3스터드 기어(24치)입니다. 3스터드 기어 둘은 정확히 3스터드 간격에서 맞물립니다. |
-| {{ui:brick.entry.gearLarge}} | 고감속 블록 구동용 십자 축 구멍 대형 5스터드 기어(40치)입니다. 축에 맞춰 축 구멍 회전과 유격을 설정합니다. |
-| {{ui:brick.entry.wheel}} | 평평하게 출력해 차량과 도르래에 쓰는 십자 축 구멍 3스터드 폭 바퀴입니다. 스터드 지름, 너비, 유격을 설정합니다. |
-| {{ui:brick.entry.axleHole}} | 축이 수직 관통하도록 4개 스터드 중앙에 수직 축 구멍이 뚫린 2×2 판입니다. 길이, 너비, 유격을 설정합니다. |
+| {{ui:brick.entry.gear}} | 스터드 격자 위에서 맞물리며 십자 축 구멍이 있는 작은 2스터드 크기 브릭 기어(톱니 16개)입니다. {{ui:prop.boreRotation}} 값으로 축에 맞춰 톱니 각도를 정렬하세요. |
+| {{ui:brick.entry.gearMedium}} | 십자 축 구멍이 있는 중간 3스터드 크기 브릭 기어(톱니 24개)로, 두 개를 3스터드 간격으로 두면 깔끔하게 맞물립니다. |
+| {{ui:brick.entry.gearLarge}} | 저속·고토크 브릭 구동 장치용 십자 축 구멍이 있는 큰 5스터드 크기 브릭 기어(톱니 40개)입니다. |
+| {{ui:brick.entry.wheel}} | 바닥에 평평하게 출력되도록 다듬은, 차량과 도르래용 십자 축 구멍이 있는 3스터드 크기 브릭 바퀴입니다. |
+| {{ui:brick.entry.axleHole}} | 축이 아래로 곧바로 통과하도록 네 스터드 정중앙에 수직 축 구멍이 있는 2 × 2 조립 판입니다. |
 
 **{{ui:library.section.bricksHinge}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | 1.75 mm 필라멘트를 핀으로 삼아 뒤집은 복사본과 결합하는 소형 1×2 경첩 판입니다. 길이, 너비, 유격을 설정합니다. |
-| {{ui:brick.entry.hingeWide}} | 무거운 뚜껑, 경사로, 접이식 벽을 1.75 mm 필라멘트 핀으로 잇는 넓은 2×4 경첩 판입니다. 길이, 너비, 유격을 설정합니다. |
+| {{ui:brick.entry.hinge}} | 작은 1 × 2 경첩 플레이트입니다. 두 개를 출력해 하나를 돌린 뒤 1.75 mm 필라멘트를 핀으로 끼워 연결하세요. |
+| {{ui:brick.entry.hingeWide}} | 무거운 뚜껑, 경사로, 접이식 벽면용으로 1.75 mm 필라멘트 핀으로 연결하는 넓은 2 × 4 경첩 플레이트입니다. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | 모양 | 용도 |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | 내 모양이 블록 위에 끼워지도록 평평한 바닥에 그룹화하는 개별 스터드 구멍 배열입니다. 길이, 너비, 유격을 설정합니다. |
-| {{ui:brick.type.undersideHole}} | 고정 튜브가 있는 블록 판의 속빈 아랫면을 내 모양에 한 번에 파냅니다. 길이, 너비, 플레이트 깊이, 유격을 설정합니다. |
-| {{ui:brick.type.looseStuds}} | 위에 블록을 끼울 수 있도록 평평한 윗면에 배치해 그룹화하는 바닥판 없는 스터드 배열입니다. 길이, 너비, 유격을 설정합니다. |
+| {{ui:brick.type.studHoles}} | 평평한 바닥면과 그룹화해 직접 만든 도형이 브릭 위에 끼워지도록 만드는 스터드 구멍 배열입니다. |
+| {{ui:brick.type.undersideHole}} | 브릭 판의 결합 튜브가 포함된 속 빈 바닥 구조를 직접 만든 도형에 한 번에 파냅니다. |
+| {{ui:brick.type.looseStuds}} | 밑판 없이 스터드만 격자로 배치한 도형으로, 평평한 윗면에 배치하고 그룹화하면 다른 브릭을 위에 꽂을 수 있습니다. |
 
 ## 도형 설정
 

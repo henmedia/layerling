@@ -65,230 +65,230 @@ Kütüphanedeki tüm şekiller, bölümlerine göre resmi ve adıyla birlikte. L
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.box}} | Duvarlar, plakalar ve muhafazalar için dikdörtgen blok. Çerçeve seçeneği onu 12 çubuklu açık bir iskelete, Köşe yuvarlama ise yumuşak kenarlara dönüştürür. |
-| {{ui:shape.roundedBox}} | Dikey, üst ve alt kenarları önceden yuvarlatılmış kutu. Köşe ve Üst/alt yuvarlama yarıçapı ayarlar; Çerçeve yuvarlatılmış bir iskelet oluşturur. |
-| {{ui:shape.cylinder}} | Tek çaplı yuvarlak sütun, disk veya pim. Açı değerini 360° altına düşürmek dilim keser, Kenarlar eğrilerin pürüzsüzlüğünü ayarlar. |
-| {{ui:shape.shapedCylinder}} | Üstü ve altı kubbe, çanak veya mercek gibi kavislenen silindir. Üst, Alt ve Açıklık yüzeyleri şekillendirir ya da parçayı halkaya çevirir. |
-| {{ui:shape.slot}} | Yarım daire uçlu yuvarlatılmış çubuk veya kanal; kayış koruyucular için de uygundur. Küçük uç, eksen mesafesini koruyarak bir ucu daraltır. |
-| {{ui:shape.ellipse}} | Uzunluğu ve genişliği bağımsız ayarlanan oval sütun veya disk. Oval eğrinin ne kadar pürüzsüz çizileceğini Kenarlar belirler. |
-| {{ui:shape.polygon}} | Üçgenler, somun yuvaları ve çokgen sütunlar için 3–24 kenarlı düzgün prizma. Kenarlar, Köşe yuvarlama ve Düz ön kenarları hizalar. |
-| {{ui:shape.wedge}} | Rampalar, bayrak levhaları ve açılı tutucular için dik üçgen prizma. Eğim açısı girildiğinde yükseklik aynı genişlikte otomatik ayarlanır. |
-| {{ui:shape.cove}} | İki duvarın birleştiği iç köşeleri yuvarlatan içbükey şerit. Yarıçap eğriyi düzleştirir, Kenar payı temiz baskı için ince uçları kütler. |
-| {{ui:shape.profileBar}} | I, T, U, C, Z, L, DIN rayı, kanallı profil veya kanal kapağı kesitli yapı kirişi. Profil tipi şekli, Gövde ve Flanş kalınlığı et kalınlığını belirler. |
-| {{ui:shape.sphere}} | Topuzlar, küresel mafsallar ve süs kubbeleri için tam küre. Çap ve Kenarlar boyutunu ve yüzey pürüzsüzlüğünü kontrol eder. |
-| {{ui:shape.cone}} | Huniler, ayaklar ve nozullar için sivri veya kesik koni. Üst yarıçap 0 iken sivri uç, daha büyük değerlerde kesik koni oluşur. |
-| {{ui:shape.curvedCone}} | Yan yüzeyi içe doğru borazan veya dışa doğru kubbe biçiminde kavislenen koni. Üst çap ve Büküm açılım eğrisini ayarlar. |
-| {{ui:shape.pyramid}} | Kenar sayısı değiştikçe tabanı eşkenar kalan 3–24 kenarlı piramit. Üst boyut 0'dan büyük olduğunda düz tepeli kesik piramit olur. |
-| {{ui:shape.trapezohedron}} | Varsayılanı 10 yüzlü zar olan 3–24 kenarlı deltoid yüzlü çokyüzlü. Üst düz ve Alt düz uçları taş veya oyun taşı formunda keser. |
-| {{ui:shape.gemstone}} | Takı ve süsler için yuvarlak, zümrüt, prenses, damla, markiz veya kaboşon kesim taş. Düz arka yapıştırmalı ve desteksiz baskı için altı düzler. |
-| {{ui:shape.roof}} | Tabanı üzerine düz yatırılmış beşik çatı biçiminde ikizkenar üçgen prizma. Taban yerde kalırken üst tutamaç mahya yüksekliğini değiştirir. |
-| {{ui:shape.roundRoof}} | Kemerler, tüneller ve yuvarlak kapaklar için düz yüzeyi üzerine yatırılmış yarım silindir. Kenarlar tonozu yumuşatır; uçlar denetçide eğilebilir. |
-| {{ui:shape.halfSphere}} | Kubbeler, cihaz ayakları ve düğmeler için düz tabanlı yarım küre. Çap ve Kenarlar boyutu ve yüzey pürüzsüzlüğünü ayarlar. |
-| {{ui:shape.paraboloid}} | Reflektörler, burun konileri ve ayaklar için yuvarlak uçlu parabolik kubbe. Çap, Yükseklik ve Kenarlar eğriyi biçimlendirir. |
-| {{ui:shape.head}} | Cosplay kaskları ve mankenler için yüz hatsız pürüzsüz baş ve kask kalıbı. Tepe, Çene, Boyun ve Üst silüeti yumurtadan tüpe değiştirir. |
-| {{ui:shape.egg}} | Dolu yumurta veya vidalı, geçmeli, çıtçıtlı, menteşeli ya da kırık iki boş yarım. Parçalar kilidi seçer, Düz taban dik durmasını sağlar. |
-| {{ui:shape.torus}} | Kulplar, contalar ve halkalar için yuvarlak simit halka. Boru kalınlığı halka etini, Simit kenarları ve Adımlar pürüzsüzlüğü belirler. |
-| {{ui:shape.sector}} | 1–360° Açılı düz daire dilimi veya kavisli kanal. İç çap parçayı halka yayına çevirir, Uç yarıçapı kanal uçlarını yuvarlar. |
-| {{ui:shape.arrow}} | Düğmeler ve kutular üzerinde yön göstermek için düz veya kavisli ok. Düz ya da kavisli seçilebilir, Çift uç ile iki yön eklenebilir. |
+| {{ui:shape.box}} | Duvarlar, plakalar ve muhafazalar için dikdörtgen bir blok. Açık 12 çubuklu bir çerçeve için {{ui:prop.boxFrame}} seçeneğini açın veya kenarları {{ui:prop.cornerFillet}} ile yuvarlayın. |
+| {{ui:shape.roundedBox}} | Yan, üst ve alt kenarları zaten yuvarlatılmış bir kutu. Daha yumuşak kenarlar için {{ui:prop.cornerFillet}} ve {{ui:prop.topBottomFillet}} ayarlarını kullanın ya da yuvarlatılmış çerçeve için {{ui:prop.boxFrame}} seçeneğini açın. |
+| {{ui:shape.cylinder}} | Yuvarlak bir sütun, disk veya pim. Pasta dilimi gibi bir parça kesmek için {{ui:prop.cylinderAngle}} değerini 360° altına düşürün. |
+| {{ui:shape.shapedCylinder}} | Üstü ve altı dışa kubbe gibi kabaran ya da içe kase veya mercek gibi kavislenen silindir. {{ui:prop.shapedOpening}} ayarı onu bir halkaya dönüştürür. |
+| {{ui:shape.slot}} | Yarım yuvarlak uçlu yuvarlatılmış çubuk veya uzun delik; kayış koruyucular için de kullanışlıdır. {{ui:prop.slotSmallEnd}} ayarı, {{ui:prop.slotCentreDistance}} mesafesini koruyarak bir ucu daraltır. |
+| {{ui:shape.ellipse}} | Uzunluğu ve genişliği ayrı ayrı ayarlanabilen oval sütun veya disk. |
+| {{ui:shape.polygon}} | Üçgenler, altıgen somun yuvaları ve çok kenarlı direkler için 3 ila 24 kenarlı düzgün sütun. {{ui:prop.polygonFlat}} ayarı düz bir kenarı öne çevirir. |
+| {{ui:shape.wedge}} | Rampalar, destekler ve açılı bağlantılar için dik açılı üçgen blok. Bir {{ui:prop.wedgeAngle}} değeri girdiğinizde genişlik aynı kalarak yükseklik otomatik ayarlanır. |
+| {{ui:shape.cove}} | İki duvarın birleştiği iç köşeyi yuvarlatan içbükey şerit. {{ui:prop.coveLand}} ayarı ince kenarları küt bırakarak temiz baskı sağlar. |
+| {{ui:shape.profileBar}} | {{ui:prop.profileBarType}} altında seçilen I, T, U, C, Z, L, DIN rayı, kanallı profil veya kanal içi parça kesitine sahip kiriş. |
+| {{ui:shape.sphere}} | Tutamaklar, küresel mafsallar ve yuvarlak kapaklar için dolu küre. |
+| {{ui:shape.cone}} | Huniler, ayaklar ve nozullar için sivri veya düz tepeli koni. Sivri uç için {{ui:prop.topRadius}} değerini 0 bırakın, düz tepe için yükseltin. |
+| {{ui:shape.curvedCone}} | Yan yüzeyi trompet gibi içe veya kubbe gibi dışa kavislenen koni; eğim {{ui:prop.curvedConeBend}} ile şekillendirilir. |
+| {{ui:shape.pyramid}} | {{ui:prop.sides}} değiştirildiğinde tabanı düzgün kalan 3–24 kenarlı piramit. Düz bir tepe için {{ui:prop.topWidth}} değerini 0 üstüne çıkarın. |
+| {{ui:shape.trapezohedron}} | Başlangıçta on yüzlü zar olarak gelen, baklava dilimi yüzeyli 3–24 kenarlı taş veya oyun zarı şekli. {{ui:prop.trapezohedronTopFlat}} ve {{ui:prop.trapezohedronBottomFlat}} ayarları uçları düz keser. |
+| {{ui:shape.gemstone}} | Yuvarlak, zümrüt, prenses, damla, markiz veya kabaşon kesimli süs taşı. Desteksiz baskı ve yapıştırma için altını düz kesmek üzere {{ui:prop.gemFlatBack}} seçeneğini açın. |
+| {{ui:shape.roof}} | Tabanı düz olarak zemine oturan beşik çatı bloğu. Tabanı plakada sabit tutarak mahya yüksekliğini değiştirmek için üst tutamacı sürükleyin. |
+| {{ui:shape.roundRoof}} | Kemerler, tüneller ve yuvarlak kapaklar için düz tarafı üzerine yatan yarım silindir. |
+| {{ui:shape.halfSphere}} | Ayaklar, düğmeler ve yuvarlak başlıklar için düz tabanı üzerine oturan kubbe. |
+| {{ui:shape.paraboloid}} | Reflektörler, burun konileri ve ayaklar için kullanışlı, yuvarlak bir uca doğru daralan pürüzsüz kubbe. |
+| {{ui:shape.head}} | Cosplay kaskları veya stantlar için yüz hatları olmayan pürüzsüz baş ve kask kalıbı. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} ve {{ui:prop.headTop}} ayarları onu yumurtadan tüpe kadar şekillendirir. |
+| {{ui:shape.egg}} | {{ui:prop.eggParts}} altında vidalı, geçmeli, çıtçıtlı, menteşeli veya çatlak ayrılan iki içi boş yarım ya da dolu yumurta. {{ui:prop.eggBase}} ayarı dik durmasını sağlar. |
+| {{ui:shape.torus}} | Kulplar, contalar ve halkalar için yuvarlak halka veya simit. Halkanın kalınlığını {{ui:prop.torusTube}} belirler, {{ui:prop.torusHollow}} ise onu içi boş boru halkaya dönüştürür. |
+| {{ui:shape.sector}} | {{ui:prop.sectorAngle}} ile kesilen düz pasta dilimi, halka yayı veya kavisli yuva. Halka segmenti için {{ui:prop.innerDiameter}}, uçları yuvarlamak için {{ui:prop.sectorEndRadius}} ekleyin. |
+| {{ui:shape.arrow}} | Düğmeler, kapaklar ve kutular üzerinde yön göstermek için düz ok. {{ui:prop.arrowStyle}} ayarını {{ui:arrow.straight}} ile {{ui:arrow.curved}} arasında değiştirin veya {{ui:prop.arrowDouble}} ekleyin. |
 
 **{{ui:library.section.vessels}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.loft}} | Farklı alt ve üst profiller arasında yumuşak geçiş; örneğin hortum adaptörü için kareden daireye. Duvar içini boşaltır, Yumuşak S-eğrisi verir. |
-| {{ui:shape.tube}} | Yuvarlak, kare, altıgen veya sekizgen profilli düz boş boru veya burç. Dış çap, İç çap ve Duvar değerlerinden ikisini girin. |
-| {{ui:shape.bentTube}} | Kablo ve hava kanalları için en fazla 12 düz parça ve dirsekten oluşan boru veya U-kanal. Her bölüm için Uzunluk, Büküm açısı ve Dönüş ayarlanır. |
-| {{ui:shape.vase}} | Vazo ve sepetler için özelleştirilebilir profil, nervür, burgu ve kesimli kap. Amaç, Profil ve Duvar kalınlığı formu şekillendirir. |
-| {{ui:vase.purposePot}} | Klasik, küvet veya kase formlu; drenaj delikli, uyumlu altlıklı, iç saksılı veya duvar askılı saksı. Delikleri ve Altlığı karttan ayarlayın. |
-| {{ui:prop.vaseLamp}} | Duy taşıyıcılı veya lambalı koni, çan, kubbe, fener ya da davul formunda desteksiz abajur. Profil, duy kolları ve ampul boşluğunu ayarlayın. |
+| {{ui:shape.loft}} | Örneğin hortum adaptörleri için kareden yuvarlağa gibi iki farklı kesit arasında pürüzsüz geçiş. İçi boş kanal için {{ui:prop.loftWall}}, S kıvrımı için {{ui:prop.loftSmooth}} ayarlayın. |
+| {{ui:shape.tube}} | Yuvarlak, kare, altıgen veya sekizgen kesitli düz içi boş boru ya da manşon. {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} ve {{ui:prop.bentTubeWall}} değerlerinden herhangi ikisini girin, üçüncüsü otomatik hesaplanır. |
+| {{ui:shape.bentTube}} | Kablo ve hava hatları için en fazla on iki düz parça ve dirsekten oluşan boru veya U kanal. U kanal için ayrıca {{ui:prop.uChannelLid}} eklenebilir. |
+| {{ui:shape.vase}} | Vazolar ve sepetler için özel kontur, kaburga, büküm ve yüzey desenli kap. Tek duvarlı spiral baskı için {{ui:prop.vaseVaseMode}} seçeneğini açın. |
+| {{ui:vase.purposePot}} | Tabanında {{ui:prop.vaseDrainHoles}} bulunan saksı; isteğe bağlı uyumlu {{ui:prop.vaseSaucer}}, iç saksı veya duvar askısı ile. |
+| {{ui:prop.vaseLamp}} | Duy tutuculu veya lamba tabanlı; koni, çan, kubbe, fener ya da silindir biçimli desteksiz basılabilen abajur. {{ui:prop.vaseLampBulb}} ayarı ampulün içine sığıp sığmadığını kontrol eder. |
 
 **{{ui:library.section.holes}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.counterbore}} | Silindir başlı vidayı (DIN 912) yüzeyin altına gömen kademeli silindirik delik. Vida boyutu (M2–M30) seçin veya ayar için Uzun delik açın. |
-| {{ui:shape.countersink}} | Havşa başlı vidayı (DIN 7991) yüzeye sıfır oturtan konik delik. Vida boyutu seçin veya çift taraflı havşa için İki tarafı açın. |
-| {{ui:shape.teardrop}} | Desteksiz baskıda köprülerin sarkmaması için üstü 45° sivri yatay vida deliği. Çap ve Uzunluk duvar geçişini ayarlar. |
-| {{ui:shape.port}} | USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, ses veya panel düğmeleri için yan panel yuvası. Soket ön ayarını seçin ve baskı için Boşluk ekleyin. |
-| {{ui:shape.keyhole}} | Parçayı duvardaki vida veya çiviye asmak için arka yüzeye açılan anahtar deliği kanalı. Baş çapı, Gövde genişliği ve Kanal uzunluğu ayarlanır. |
-| {{ui:threadInsert.title}} | Seçilen gövdeye pirinç ısıtmalı somun için doğrudan ölçülü kör delik açar. Ek parça boyutunu seçip halkayı herhangi bir yüzeye sürükleyin. |
-| {{ui:magnetPocket.title}} | Seçilen gövdeye yuvarlak mıknatıs için altında daha dar yapıştırıcı hazneli girinti açar. Mıknatıs boyutunu seçip yüzeye yerleştirin. |
+| {{ui:shape.counterbore}} | Silindir başlı vidayı (DIN 912) yüzeyin altına gömen kademeli {{ui:inspector.hole}} şekli. {{ui:prop.screwHoleSize}} seçin veya ayar payı için {{ui:prop.screwHoleSlot}} seçeneğini açın. |
+| {{ui:shape.countersink}} | Havşa başlı vidayı (DIN 7991) yüzeyle aynı hizaya oturtan konik {{ui:inspector.hole}} şekli. Plakayı her iki taraftan havşalamak için {{ui:prop.screwHoleBothSides}} seçeneğini açın. |
+| {{ui:shape.teardrop}} | Yatay deliklerin sarkma ve destek olmadan temiz basılması için üstü 45° sivri yatay vida {{ui:inspector.hole}} şekli. |
+| {{ui:shape.port}} | USB, HDMI, DisplayPort, RJ45, ses, panel düğmeleri, XT60 veya D-Sub fişleri için panel kesiti {{ui:inspector.hole}} şekli. {{ui:prop.portPreset}} seçin ve basılı duvarlara rahat oturması için {{ui:prop.portClearance}} ekleyin. |
+| {{ui:shape.keyhole}} | Bir parçanın duvardaki vida veya çiviye geçip duvara sıfır asılması için arka yüze konulan anahtar deliği {{ui:inspector.hole}} şekli. |
+| {{ui:threadInsert.title}} | Seçili gövdeye doğrudan ısıyla takılan pirinç dişli ek parça için uygun kör delik açar. {{ui:threadInsert.size}} seçip yerleştirmek istediğiniz yüzeye tıklayın. |
+| {{ui:magnetPocket.title}} | Seçili gövdeye doğrudan yuvarlak mıknatıs için altında küçük yapıştırıcı çukuru bulunan gömme yuva açar. {{ui:magnetPocket.size}} seçip bir yüzeye tıklayın. |
 
 **{{ui:library.section.connections}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.thread}} | Metrik, inç, boru veya şişe ölçülerinde saplama, başlı vida, somun veya dişli delik. Görev, Boyut ve Boşluk basılabilir uyumu ayarlar. |
-| {{ui:shape.washer}} | Cıvata yükünü dağıtan veya ara parça olan ISO 7089 düz pul. Vida boyutu seçin ya da özel dış çap, iç çap ve kalınlık girin. |
-| {{ui:shape.finishingWasher}} | Ahşap veya kapaklarda havşa başlı vidaya temiz yuva sağlayan bombeli rozet pul. Vida boyutu (M2–M20) delik ve havşayı ayarlar. |
-| {{ui:shape.turningKnob}} | Hazır cıvata, somun, insert veya mil için yıldız, kanat, ibre ya da tırtıllı el düğmesi. Kavrama şekli ve Orta yuva bağlantıya uyar. |
-| {{ui:shape.hinge}} | Pimli, pimsiz, konik, çıkarılabilir veya çıtçıtlı tek parça baskı menteşe. Boşluk rahat hareketi, Açı ise katlanma önizlemesini ayarlar. |
-| {{ui:shape.foldingHandle}} | Yüzeye düz katlanan veya gömme tepsiye oturan tek parça baskı taşıma kulpu. Açıklık, Erişim, Montaj tipi ve Pay temiz ayrılmayı sağlar. |
-| {{ui:shape.dovetail}} | İki parçayı tek eksen boyunca kilitleyen kayar kırlangıçkuyruğu bağlantı. Pürüzsüz kayma için Boşluk ekleyerek delik olarak çoğaltın. |
-| {{ui:shape.pipeClamp}} | Tek parça halka, iki yarım, duvar kelepçesi veya P-klips olarak bir ya da iki boruyu tutan kelepçe. Boru çapı, Kelepçe tipi ve Vida seçilir. |
+| {{ui:shape.thread}} | {{ui:inspector.threadRole}} altında metrik, inç, boru veya şişe ölçülerinde dişli çubuk, vida, somun veya iç diş {{ui:inspector.hole}} oluşturur. Basılı dişlerin rahat dönmesi için {{ui:prop.clearance}} ekleyin. |
+| {{ui:shape.washer}} | Cıvata yükünü yaymak veya parçalar arası boşluk bırakmak için {{ui:prop.washerSize}} ile boyutlandırılan ISO 7089 düz yuvarlak pul. |
+| {{ui:shape.finishingWasher}} | Ahşap veya panellerde havşa başlı vidaya düzgün bir oturma yüzeyi veren, {{ui:prop.screwHoleSize}} ile boyutlandırılan bombeli rozet pul. |
+| {{ui:shape.turningKnob}} | Hazır cıvata, somun, ek parça veya mil için elle sıkma topuzu. Dış kavrama şeklini {{ui:prop.turningKnobGrip}} altında, bağlantı yuvasını {{ui:prop.turningKnobCenter}} altında seçin. |
+| {{ui:shape.hinge}} | Pimli, pimsiz, konik, ayrılabilir veya geçmeli tipte, isteğe bağlı vida delikli, tek parça basılan menteşe. {{ui:prop.hingeClearance}} rahat hareket sağlar, {{ui:prop.hingeAngle}} katlanmayı önizler. |
+| {{ui:shape.foldingHandle}} | {{ui:foldingHandle.mount}} altında duvara düz katlanan veya gömme tepsiye oturan, tek parça basılan taşıma kulpu. {{ui:foldingHandle.play}} ayarı menteşenin ne kadar kolay açılacağını belirler. |
+| {{ui:shape.dovetail}} | İki parçayı tek doğrultuda birbirine kilitleyen kayar kırlangıç kuyruğu bağlantı. Eşleşen yuvayı kesmek için bunu {{ui:prop.dovetailClearance}} payıyla bir {{ui:inspector.hole}} olarak çoğaltın. |
+| {{ui:shape.pipeClamp}} | Bir veya iki boruyu ya da kabloyu tutan kelepçe. {{ui:pipeClamp.parts}} ayarını {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} ve {{ui:pipeClamp.pClip}} arasında değiştirin. |
 
 **{{ui:library.section.enclosure}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.screwBoss}} | Kutular içinde ısıtmalı somun veya sac vidası için pahlı delikli yuvarlak vida yuvası. Bağlantı tipi, Boyut ve Destek kanatları sağlamlığı artırır. |
-| {{ui:shape.snapFit}} | Kapakların vidasız çıt diye kapanması için esnek geçme tırnağı ve karşılık yuvası. Parça, Alt kesim ve Tutma açısı kalıcı veya açılır tutuş verir. |
-| {{ui:shape.latch}} | Kutular ve kapaklar için ayrı pimli ve takılır klipsli iki pimli dış mandal. Genişlik, Kavrama ve Pim aralığı kapak birleşimine uyar. |
-| {{ui:shape.rib}} | İnce duvarları ve tabanları güçlendiren düz takviye kaburgası veya üçgen köşebent. Ayak seçeneği tabla kalkmasına karşı geniş taban ekler. |
+| {{ui:shape.screwBoss}} | Kutuların içinde ısıyla takılan ek parçalar veya sac vidaları için pahlı vida delikli yuvarlak direk. {{ui:prop.screwBossFastener}} seçin ve yüksek direkleri desteklemek için {{ui:prop.screwBossGussets}} ekleyin. |
+| {{ui:shape.snapFit}} | Kapakların vidasız çıt diye kapanması için esnek geçme tırnağı ve karşılığı. İki parçayı veya tekini koymak için {{ui:prop.snapFitPart}} seçin; kalıcı ya da açılabilir tutuş için {{ui:prop.snapFitRetainAngle}} kullanın. |
+| {{ui:shape.latch}} | İki duvar pimi ve geçmeli klipsle yapılan dış kutu mandalı. İkisini birlikte veya ayrı yerleştirmek için {{ui:prop.snapFitPart}} seçin, kapak birleşim boşluğunu {{ui:prop.latchSpacing}} ile eşleştirin. |
+| {{ui:shape.rib}} | İnce duvarları ve tabanları güçlendiren düz takviye kaburgası veya üçgen köşe desteği. Çarpılmaya karşı daha geniş taban için {{ui:prop.ribFoot}} seçeneğini açın. |
 
 **{{ui:library.section.mechanics}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.spring}} | Esnek mekanizmalar için helisel yay, düz dalga yayı veya saat tipi spiral yay. Yay formu, Sarım sayısı ve Tel/bant kalınlığı sertliği ayarlar. |
-| {{ui:shape.gear}} | Düz, helis, ok, konik, iç dişli, kremayer, sonsuz vida veya cırcır dişlisi. Dişli tipi, Diş sayısı ve Modül uyumlu kavramayı sağlar. |
-| {{ui:shape.wormGearSet}} | Yüksek oranlı dik açılı tahrikler için birbirine oturmuş uyumlu sonsuz vida ve dişli çiftini ekler. Modül, Diş sayısı ve Ağız sayısı ayarlanır. |
-| {{ui:shape.hirth}} | Ters çevrilmiş kopyasıyla belirli açılarda kilitlenen kendinden merkezlemeli dişli kavrama. Diş sayısı, Yükseklik ve Simetrik/Testere profili seçilir. |
-| {{ui:shape.pulley}} | Flanşlı, göbekli ve mil/rulman delikli 2 mm adımlı GT2 triger kasnağı veya V-kayış kasnağı. Diş sayısı, Kayış genişliği ve Delik ayarlanır. |
-| {{ui:shape.ropePulley}} | Halat, ip ve kablolar için yarım daire kanallı ve yan flanşlı makara tekeri. Halat çapı, Kanal çapı ve isteğe bağlı rulman yuvası ayarlanır. |
-| {{ui:shape.bearing}} | Desteksiz dönen 45° V-sırtlı iki iç içe halkadan oluşan tek parça baskı kaymalı rulman. Rulman ön ayarını (608 gibi) ve Boşluğu seçin. |
-| {{ui:shape.stepperMotor}} | Tutucu ve gövde tasarlamak için birebir NEMA 17 step motor şablonu. Boşluk ve Erişim ile delik modunda merkez, vida ve kablo açıklığı açar. |
+| {{ui:shape.spring}} | Esneyen basılı parçalar için {{ui:prop.springForm}} altında seçilen helis, düz dalga veya saat tipi spiral yay. |
+| {{ui:shape.gear}} | {{ui:inspector.gearType}} altında düz, helis, ok, konik, iç halka, kremayer, sonsuz vida, sonsuz dişli ve cırcır dişlileri oluşturur. Birbirine geçen dişlilerin aynı {{ui:prop.gearModule}} değerine sahip olması gerekir. |
+| {{ui:shape.wormGearSet}} | Yüksek redüksiyonlu kompakt dik açılı tahrikler için birbirine geçirilmiş hazır hizalı sonsuz vida ve kavisli sonsuz dişli çarkı yerleştirir. |
+| {{ui:shape.hirth}} | Ters çevrilmiş kopyasıyla sabit açılarda kilitlenen dişli kavrama diski. Tek yönlü cırcır için {{ui:prop.hirthProfile}} ayarını {{ui:hirth.profileSaw}} yapın. |
+| {{ui:shape.pulley}} | Flanşlı, göbekli ve motor mili veya rulman delikli GT2 triger ya da V kayış kasnağı. Kayış tipini {{ui:prop.pulleyGroove}} altında seçin ve {{ui:prop.pulleyBearing}} altında rulman yatağı ekleyin. |
+| {{ui:shape.ropePulley}} | İpler, sicimler ve kablolar için yuvarlak kanallı ve yan flanşlı oluklu makara tekeri; isteğe bağlı {{ui:prop.pulleyBearing}} ile. |
+| {{ui:shape.bearing}} | Desteksiz dönen, birbirinden ayrılmayan iki halkalı tek parça basılan kaymalı yatak. 608 gibi bir {{ui:prop.bearingPreset}} seçin ve {{ui:prop.bearingClearance}} değerini yazıcınıza göre ayarlayın. |
+| {{ui:shape.stepperMotor}} | Montaj parçaları ve muhafazalar tasarlamak için gerçek ölçülerde NEMA 17 step motor şablonu. Motor açıklıklarını otomatik kesmek için {{ui:stepperMotor.clearance}} ve {{ui:stepperMotor.pilotReach}} ile bir {{ui:inspector.hole}} olarak ayarlayın. |
 
 **{{ui:library.section.systems}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.gridfinity}} | 42 mm ızgara üzerinde bölücülü, etiketli, kaşık eğimli ve istif kenarlı modüler Gridfinity kutuları ve taban plakaları. Birim, Yükseklik ve Parça seçin. |
-| {{ui:shape.toolInsert}} | Alet veya fotoğraf konturlarına göre kesilmiş, isteğe bağlı Gridfinity tabanlı köpük tarzı düzenleyici tepsi. Boyut, Derinlik ve kesimler diyalogdan ayarlanır. |
-| {{ui:shape.sbcBoard}} | Muhafaza tasarlamak için Raspberry Pi, ESP32, Arduino ve diğer kartların birebir şablonları. Erişimli delik modunda portlar duvarı temizce deler. |
-| {{ui:shape.fan}} | Hava kanalları ve tutucular için 16 radyal salyangoz ve eksenel fanın (5015, 4010 gibi) birebir şablonları. Erişimli delik hava ve vida deliği açar. |
-| {{ui:shape.vesaPlate}} | Monitörler ve mini PC'ler için 75 × 75 mm veya 100 × 100 mm VESA dört delikli düz montaj plakası. Düzen, Kalınlık ve Delik çapı ayarlanır. |
-| {{ui:shape.energyChain}} | Hareketli kabloları yönlendirmek için spiral dizilimli tek parça baskı kablo zinciri ve montaj uçları. Boyut (10×15 veya 15×20), Uzunluk ve Pim payı ayarlanır. |
-| {{ui:shape.marbleTrack}} | Misket yolları ve oyuncak arabalar için filament hizalama pim delikli düz, kavisli veya spiral parkurlar. Tip, Eğim, Taban ve Bilye çapı ayarlanır. |
+| {{ui:shape.gridfinity}} | {{ui:prop.gridfinityType}} altında seçilen, bölmeli, etiketli, parmak oluklu ve istif kenarlı, 42 mm ızgaraya uygun modüler Gridfinity saklama kutuları, tepsileri ve taban plakaları. |
+| {{ui:shape.toolInsert}} | Bir fotoğraf veya SVG dosyasından aletlerin etrafı çizilerek oluşturulan, çekmeceye veya {{ui:toolInsert.base.gridfinity}} tabanına hazır özel düzenleyici tepsi. |
+| {{ui:shape.sbcBoard}} | Etrafına kutu tasarlamak için Raspberry Pi, ESP32, Arduino ve benzeri kartların gerçek ölçülerde şablonları. {{ui:sbcBoard.reach}} ayarıyla {{ui:inspector.hole}} olarak konulduğunda portlar kutu duvarını doğrudan keser. |
+| {{ui:shape.fan}} | Hava kanalları ve bağlantılar için 5015 veya 4010 gibi salyangoz ve eksenel fanların gerçek ölçülerde şablonları. Hava ve vida açıklıklarını kesmek için {{ui:fan.inletReach}} ve {{ui:fan.outletReach}} ile {{ui:inspector.hole}} olarak ayarlayın. |
+| {{ui:shape.vesaPlate}} | Monitörler ve mini bilgisayarlar için {{ui:vesaPlate.pattern}} altında seçilen 75 × 75 mm veya 100 × 100 mm VESA dört delik düzenine sahip düz montaj plakası. |
+| {{ui:shape.energyChain}} | Hareketli kabloları yönlendirmek için spiral sarılı, tek parça basılan kablo taşıyıcı zincir; isteğe bağlı uç bağlantılarıyla. {{ui:energyChain.size}} seçin ve baklaların rahat dönmesi için {{ui:energyChain.pinPlay}} ayarını yapın. |
+| {{ui:shape.marbleTrack}} | Misket pistleri ve küçük oyuncak arabalar için düz, kavisli veya spiral yol parçaları; filament parçasına göre hizalama pim delikleriyle. |
 
 **{{ui:library.section.wallSystem}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.skadis}} | 40 mm ızgarada 5 × 15 mm yuvalar için düz veya J-kancalı, çift kollu, çatallı, raflı ya da pimli pano kancası. Kanca tipi ve Kilit tırnağı ayarlanır. |
-| {{ui:shape.skadisBin}} | Arka kancalı, isteğe bağlı etiket cepli, tutma çentikli ve bölmeli üstü açık pano kutusu. Genişlik, Derinlik, Bölmeler ve Kilit ayarlanır. |
-| {{ui:shape.skadisCup}} | Kalem, alet veya sprey kutuları için arka kancalı yuvarlak ya da oval pano kabı (taban 0 halka yapar). Çap, Derinlik, Taban ve Çentik ayarlanır. |
-| {{ui:shape.skadisBoard}} | 40 mm ızgarada 5 × 15 mm yuvalı, duvar ara parçalı, hafifletme desenli ve yapboz bölmeli basılabilir delikli pano. Boyut, Desen ve Bölme seçilir. |
-| {{ui:shape.skadisRail}} | Yuvarlak veya sekizgen duvar pimlerine kayan 25 mm aralıklı dikey anahtar delikli montaj plakası. Yuva tipi ve Plaka kalınlığı ayarlanır. |
-| {{ui:shape.skadisRailPeg}} | Slot Back ile eşleşen 4 mm havşalı vida delikli tek 20 mm yuvarlak duvar pimi. Aksesuarları asmak için duvara veya panoya vidalanır. |
-| {{ui:shape.skadisOpenGrid}} | Kenar bağlayıcı cepli 28 mm hücre ızgaralı modüler openGrid duvar karosu. Full (6,8 mm, çift taraflı) veya Lite (4 mm, vidalı) ve hücre sayısı seçilir. |
-| {{ui:shape.skadisOpenGridSnap}} | Kendi tutucunuzu üzerine gruplamak için 28 mm openGrid hücresine oturan sıfır yüzeyli klips. Panoya uyan Full veya Lite kalınlığı seçin. |
-| {{ui:shape.skadisOpenGridConnector}} | İki bitişik openGrid panosunu kenardan kenara kilitlemek için kenar ceplerine oturan çift taraflı klips. Full ve Lite panolarla uyumludur. |
-| {{ui:shape.skadisTClip}} | T-Clip Seat içinden 5 × 15 mm yuvaya desteksiz kilitlenen çeyrek turlu pano bağlantısı. Standart veya Gömme tip ile Pano kalınlığını seçin. |
-| {{ui:shape.skadisTClipSeat}} | Kendi parçanızda Nordic T-Clip tutan gömme yuva. Gruplarken montaj deliğini otomatik açması için Duvar kalınlığı ile Delik kes seçeneğini açın. |
-| {{ui:shape.skadisJoiner}} | İki delikli panoyu arkadan birleştirip 40 mm yuva ızgarasını hizalı tutan pimli düz arka plaka. Pano kalınlığı ve Boşluk ayarlanır. |
-| {{ui:shape.skadisEdgeJoiner}} | Yuvaları kapatmadan iki delikli panonun dış kenar birleşimine kayan ince profilli C-klips. Sıkı tutuş için Pano kalınlığı ve Boşluk ayarlanır. |
-| {{ui:shape.skadisSnapPeg}} | 5 × 15 mm yuvaya oturan ve eşya alırken çıkmayan dahili üst yaylı tek pano pimi. Kol uzunluğu ve Uç yüksekliği ayarlanır. |
-| {{ui:shape.frenchCleat}} | Ağır eşyaları güvenle asıp düz kaldırmak için birbirine geçen 45° eğimli duvar çıtası çifti. İkisi, Duvar veya Askı ile Açı, Uzunluk ve Vidalar seçilir. |
-| {{ui:shape.shelfConnector}} | Ahşap veya baskı levhaları köşe, T, artı, düz ya da 3B köşe olarak birleştiren U-kanal raf bağlantısı. Tip, Levha kalınlığı ve Boşluk ayarlanır. |
+| {{ui:shape.skadis}} | 40 mm ızgarada 5 × 15 mm yuvalı delikli pano kanca plakası; düz veya {{ui:prop.skadisHookStyle}} altında J kanca, çift kol, çatal, raf ya da pimli. {{ui:prop.skadisSnapLock}} yerinden çıkmasını önler. |
+| {{ui:shape.skadisBin}} | Arka kancalı, isteğe bağlı etiketlikli, tutma çentikli ve bölmeli üstü açık delikli pano kutusu. İçine elinizi uzattığınızda yerinden oynamaması için {{ui:prop.skadisSnapLock}} seçeneğini açın. |
+| {{ui:shape.skadisCup}} | Kalemler, aletler veya sprey kutuları için arka kancalı yuvarlak ya da oval delikli pano kabı. Altı açık halka tutucuya çevirmek için {{ui:prop.skadisFloor}} değerini 0 yapın. |
+| {{ui:shape.skadisBoard}} | 40 mm ızgarada 5 × 15 mm yuvalı, duvar ara parçalı ve hafifletme desenli basılabilir delikli pano. Pano baskı tablanızdan büyükse {{ui:prop.skadisSplit}} kullanın. |
+| {{ui:shape.skadisRail}} | {{ui:prop.skadisRailSlot}} altında seçilen yuvarlak veya sekizgen duvar düğmelerine kayarak oturan, 25 mm ızgarada dikey anahtar delikli arka plaka. |
+| {{ui:shape.skadisRailPeg}} | {{ui:shape.skadisRail}} ile eşleşen, havşa vida delikli tekli 20 mm yuvarlak duvar pimi. Aksesuar asmak için duvara veya panoya vidalayın. |
+| {{ui:shape.skadisOpenGrid}} | Kenar birleştirme cepli, 28 mm hücre ızgaralı modüler openGrid duvar karosu. {{ui:prop.skadisOpenGridType}} altında {{ui:skadis.openGridFull}} veya {{ui:skadis.openGridLite}} seçin. |
+| {{ui:shape.skadisOpenGridSnap}} | Kendi tutucunuzu üzerine gruplayabilmeniz için 28 mm openGrid hücresine sıfır oturan geçme klips. {{ui:prop.skadisOpenGridType}} altında panoya göre {{ui:skadis.openGridSnapFull}} veya {{ui:skadis.openGridSnapLite}} seçin. |
+| {{ui:shape.skadisOpenGridConnector}} | Komşu iki openGrid panosunun kenar ceplerine tıklayarak panoları kenardan kenara kilitleyen çift taraflı klips. |
+| {{ui:shape.skadisTClip}} | Bir {{ui:shape.skadisTClipSeat}} içinden geçip 5 × 15 mm yuvaya desteksiz kilitlenen çeyrek turlu pano bağlantı elemanı. {{ui:skadis.tClipStandard}} veya {{ui:skadis.tClipFlush}} seçin. |
+| {{ui:shape.skadisTClipSeat}} | Kendi parçanızda bir {{ui:shape.skadisTClip}} tutan gömme yuva. Gruplarken yuvarlak montaj deliğinin otomatik kesilmesi için {{ui:prop.tClipSeatHole}} seçeneğini açın ve {{ui:prop.tClipSeatWall}} ayarını yapın. |
+| {{ui:shape.skadisJoiner}} | İki delikli panonun arkasındaki birleşim yerini köprüleyerek 40 mm yuva ızgarasını hizada tutan pimli düz arka plaka. |
+| {{ui:shape.skadisEdgeJoiner}} | İki delikli panonun birleştiği dış kenara geçerek hiçbir yuvayı kapatmayan ince C klips. |
+| {{ui:shape.skadisSnapPeg}} | 5 × 15 mm yuvaya tıklayarak oturan ve eşya alırken yerinde kalan, üstten yaylı tekli pano pimi. |
+| {{ui:shape.frenchCleat}} | Ağır eşyaların güvenle asılıp yukarı kaldırılarak çıkarılmasını sağlayan birbirine geçmeli açılı duvar rayı çifti. {{ui:frenchCleat.part}} altında iki rayı veya tek yarısını seçin. |
+| {{ui:shape.shelfConnector}} | {{ui:prop.shelfConnectorType}} altında köşe, T, artı, düz veya 3B köşe biçiminde ahşap ya da basılı plakaları rafa birleştiren U profilli bağlantı parçası. |
 
 **{{ui:library.section.lettering}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.text}} | Yerleşik veya kendi yazı tiplerinizle düz, dairesel yay veya özel eğri boyunca 3B yazı. Metin, Yazı tipi, Yükseklik ve Yay/Eğri ayarlanır. |
-| {{ui:shape.braille}} | Etiketler ve tabelalar için uluslararası standarda (Marburg Medium) uygun kabartma Braille noktaları. Metni yazın ve 1. veya 2. derece çeviri seçin. |
-| {{ui:shape.nameTag}} | Renkli katmanlarda basılabilen kabartma kenarlıklı, halkalı ve özel yazılı hazır anahtarlık veya valiz etiketi. Metin, Çerçeve, Delik konumu ve Font seçilir. |
-| {{ui:shape.iconTag}} | Kitaplıktan bir simgeyi isteğe bağlı metin, çerçeve ve askı halkasıyla birleştiren basılabilir rozet veya etiket. Diyalogdan Simge, Şekil ve Çerçeve seçilir. |
-| {{ui:shape.qrCode}} | Bağlantılar, Wi-Fi girişi veya kartvizitler için iki renkli baskıya hazır kabartma ya da gömme 3B QR kodu. İçerik, Modül boyutu ve Hata düzeltme ayarlanır. |
+| {{ui:shape.text}} | Dahili veya kendi yazı tiplerinizle 3B yazı. Dairesel yay için {{ui:prop.textCurved}} veya serbest bir eğri boyunca yazı dizmek için {{ui:prop.textPath}} seçeneğini açın. |
+| {{ui:shape.braille}} | Etiketler ve tabelalar için ISO 17049 ölçülerinde kabartma dokunsal Braille noktaları. Metninizi yazın ve çeviriyi {{ui:braille.grade}} altında seçin. |
+| {{ui:shape.nameTag}} | Basılabilir renk katmanlarında kabartma yazı, çerçeve ve halkalı hazır anahtarlık veya valiz etiketi. Tüm renkleri yüzüstü düz basmak için {{ui:nameTag.flush}} seçeneğini açın. |
+| {{ui:shape.iconTag}} | Renkli katmanlarda kendi SVG, PNG veya JPG simgenizden oluşan, isteğe bağlı olarak baskı tablasını dolduracak sayıda basılabilir rozet veya etiket. |
+| {{ui:shape.qrCode}} | İki renkli baskıya hazır, bağlantılar, Wi-Fi girişi veya kartvizitler için 3B QR kodu. {{ui:qrCode.style}} altında yalnızca kod, kabartma veya oyma seçin. |
 
 **{{ui:library.section.decorative}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.star}} | Süsler, damgalar ve dekoratif kesimler için çok köşeli yıldız prizma. Uç sayısı ve İç yarıçap sivri ışınlardan dolgun rozete geçiş yapar. |
-| {{ui:shape.heart}} | Hediyeler, kolyeler ve kurabiye kalıpları için simetrik 3B kalp şekli. Genişlik, Uzunluk ve Yükseklik ayarlayın ya da Boşluk ve Kurabiye kalıbı ile birleştirin. |
-| {{ui:shape.crescent}} | Takılar, kolyeler ve dekoratif kakmalar için kavisli hilal şekli. İç kaydırma ve Boyut hilali ince veya dolgun yapar. |
-| {{ui:shape.knurl}} | Düğmeler ve alet sapları için düz, baklava çapraz veya yumuşak yuvarlak kanallı tutma silindiri. Desen, Kanal sayısı, Derinlik ve Pah ayarlanır. |
-| {{ui:shape.patties}} | Şablon, ızgara ve damgalar için tekrarlayan delikli veya kabartmalı desen plakası (petek, ızgara, çizgi, kalp). Desen, Aralık ve Kenarlık seçilir. |
-| {{ui:shape.pictureFrame}} | Fotoğraflar ve litofanlar için faturalı, arka plakalı, ayaklı veya duvar askılı basılabilir çerçeve. Resim genişliği, yüksekliği, Kenar ve Arka tip ayarlanır. |
+| {{ui:shape.star}} | Süsler, damgalar ve kesimler için çok köşeli yıldız. Keskin ışınlardan kalın bir rozete geçmek için {{ui:prop.starPoints}} ve {{ui:prop.starInnerSize}} ayarlarını değiştirin. |
+| {{ui:shape.heart}} | Hediyeler, kolyeler ve kakmalar için 3B kalp. {{ui:prop.heartTipFillet}} sivri alt ucu yumuşatır ve {{ui:editor.tool.cookieCutter}} onu kurabiye kalıbına çevirir. |
+| {{ui:shape.crescent}} | Takılar, kolyeler ve kakmalar için hilal. {{ui:prop.crescentThickness}} yayı inceltir veya dolgunlaştırır, {{ui:prop.crescentTipFillet}} ise iki sivri ucu yuvarlar. |
+| {{ui:shape.knurl}} | Düğmeler ve alet sapları için {{ui:prop.knurlPattern}} altında seçilen düz, çapraz veya yumuşak yuvarlak oluklu kavrama silindiri. |
+| {{ui:shape.patties}} | Şablonlar, ızgaralar ve damgalar için tekrarlayan delikler veya kabartma şekillerle (petek, ızgara, çizgiler, kalpler) dolu plaka. {{ui:prop.pattiesPattern}} ve {{ui:prop.pattiesMode}} seçin. |
+| {{ui:shape.pictureFrame}} | Fotoğraflar ve litofanlar için arka girintili, arka plakalı, ayaklı veya duvar askılı basılabilir çerçeve. |
 
 **{{ui:library.section.helpers}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:shape.ruler}} | Temas eden şekillerin boyutunu doğrudan görünümde gösterip düzenleyen ve dışa aktarılmayan canlı ölçüm cetveli. Yükseklik ölçmek için dik tutun. |
+| {{ui:shape.ruler}} | Dokunan şekillerin boyutunu doğrudan görünümde gösteren, düzenleyen ve asla dışa aktarılmayan canlı ölçüm cetveli. Yükseklik ölçmek için dik tutun. |
 
 **{{ui:library.section.architecture}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:archPart.cat.cottage}} | Model evler için İngiliz kır evi kapıları, baklava pencereler, bölünmüş ahır kapıları, kaş çatı pencereleri ve taş bacalar (8 parça). Model ve Ölçek (O–N) seçin. |
-| {{ui:archPart.cat.klinker_stadthaus}} | Maketler için tuğla şehir evi pencereleri, araba kapıları, vitrinler, tuğla kemerler ve duvar harpuştaları (13 parça). Model, Ölçek ve Kesim seçin. |
-| {{ui:archPart.cat.viktorianisch}} | Dönem binaları için Viktorya ikiz kemer ve sürme pencereler, İngiliz vitrinleri, arkadlar ve cumbalar (5 parça). Model ve Ölçek seçin. |
-| {{ui:archPart.cat.industrie}} | Dökme demir fabrika pencereleri, değirmen kapıları, sürgülü kapılar, testere çatı pencereleri ve boş bacalar (8 parça). Model, Ölçek ve Kesim seçin. |
-| {{ui:archPart.cat.western}} | Vahşi Batı dioramaları için salon döner kapıları, sahte cepheler, sundurmalı veranda kapıları ve alınlık pencereleri (4 parça). Model ve Ölçek seçin. |
-| {{ui:archPart.cat.gotik}} | Gotik sivri kemerli pencereler, ikiz mızraklar, katedral gül pencereleri, portallar, mazgallar ve çörtenler (6 parça). Model ve Ölçek seçin. |
-| {{ui:archPart.cat.schilder}} | Özel yazılı tarihi han asma tabelaları, arma kalkanları, Vahşi Batı darağacı tabelaları ve dükkan alınlıkları (4 parça). Metin ve İki taraf ayarlanır. |
-| {{ui:archPart.cat.klassisch}} | Klasik Avrupa kemer, panjurlu ve çiçeklikli pencereler, öküzgözleri, panelli kapılar, ahır kapıları ve cumbalar (9 parça). Model ve Ölçek seçin. |
-| {{ui:archPart.cat.dach}} | Eğimli çatılara doğrudan oturan beşik, üçgen, tonoz ve sundurma çatı pencereleri ile dumanlı çatı bacası (5 parça). Model ve Çatı açısı seçin. |
-| {{ui:shape.houseRoof}} | Desteksiz düz basılan beşik, kırma, yarım kırma, gambrel, mansard veya tek eğimli tam model ev çatısı. Çatı tipi, Eğim ve Saçak ayarlanır. |
-| {{ui:shape.corrugatedSheet}} | Dalga, trapez, nervür, R-panel, Ag-panel veya kenet profilli oluklu metal çatı ve cephe kaplaması. Profil tipi, Adım ve Sac kalınlığı ayarlanır. |
-| {{ui:shape.windowFrame}} | Model binalar için milimetre cinsinden eşit bölmeli düz ızgara pencere çerçevesi. Sütun, Satır, Kenarlık ve Kayıt genişliği ayarlanır. |
-| {{ui:shape.cagedLadder}} | Model silolar, tanklar ve endüstriyel duvarlar için isteğe bağlı güvenlik kafesli dikey sabit merdiven. Yükseklik, Basamak aralığı ve Kafes ayarlanır. |
-| {{ui:shape.entryStairs}} | Korkuluklu masif beton veya açık ahşap stilde, üst sahanlıklı kısa model bina giriş merdiveni. Yükselti, Basamak, Stil ve Korkuluk ayarlanır. |
-| {{ui:shape.gratingPlatform}} | Tek parça kabartmalı veya açık ızgaralı ve merdiven açıklıklı kenar korkuluklu endüstriyel yürüme platformu. Izgara modu, Korkuluk ve Açıklık seçilir. |
+| {{ui:archPart.cat.cottage}} | Model demiryolu ölçeklerine göre ayarlanmış model evler için İngiliz kır evi kapıları, baklava camlı pencereler, iki parçalı ahır kapıları, kaş çatı pencereleri ve taş bacalar. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Model düzenleri için tuğla şehir evi pencereleri, araba kapıları, dükkan cepheleri, tuğla kemerler ve duvar harpuştaları. {{ui:archPart.addCutout}} ayarı uygun duvar boşluğunu da ekler. |
+| {{ui:archPart.cat.viktorianisch}} | Tarihi model binalar için Viktorya dönemi ikiz kemerli pencereler, giyotin pencereler, İngiliz dükkan cepheleri, kemeraltları ve kutu cumbalar. |
+| {{ui:archPart.cat.industrie}} | Endüstriyel modeller için dökme demir fabrika pencereleri, tesis kapıları, sürgülü kapılar, testere çatı ışıklıkları ve içi boş bacalar. {{ui:archPart.addCutout}} ayarı uygun duvar boşluğunu da ekler. |
+| {{ui:archPart.cat.western}} | Vahşi Batı dioramaları için salon kanatlı kapıları, sahte ön cepheler, sundurmalı veranda kapıları ve alınlıklı pencereler. |
+| {{ui:archPart.cat.gotik}} | Kaleler ve kiliseler için Gotik sivri oyma pencereler, ikiz mızrak pencereler, gül pencereler, üçgen alınlıklı portallar, ok mazgalları ve çörtenler. |
+| {{ui:archPart.cat.schilder}} | Kendi metninizle tarihi asma han braketleri, arma kalkanları, Vahşi Batı darağacı tabelaları ve dükkan levhaları. Asma tabelalar için {{ui:archPart.textBothSides}} seçeneğini açın. |
+| {{ui:archPart.cat.klassisch}} | Klasik Avrupa kemerli pencereler, kepenkli ve çiçeklikli pencereler, yuvarlak pencereler, panelli kapılar, ahır kapıları ve cumbalar. {{ui:archPart.addCutout}} ayarı uygun duvar boşluğunu da ekler. |
+| {{ui:archPart.cat.dach}} | Eğimli çatılara doğrudan oturan beşik, üçgen, beşik tonoz ve tek eğimli çatı pencereleri ile içi boş baca. Çatı eğimini {{ui:archPart.roofAngle}} ile eşleştirin. |
+| {{ui:shape.houseRoof}} | {{ui:houseRoof.type}} altında beşik, kırma, yarım kırma, kırık beşik, mansard veya tek eğimli tarzda, desteksiz düz basılmak üzere tasarlanmış eksiksiz model ev çatısı. |
+| {{ui:shape.corrugatedSheet}} | {{ui:prop.corrugatedType}} altında dalga, trapez, nervür, R panel, Ag panel veya kenet formunda oluklu metal çatı ve cephe kaplaması. |
+| {{ui:shape.windowFrame}} | Model binalar için milimetre cinsinden ölçülmüş eşit aralıklı bölmeli düz ızgara pencere çerçevesi. |
+| {{ui:shape.cagedLadder}} | Model silolar, tanklar ve endüstriyel duvarlar için isteğe bağlı {{ui:cagedLadder.cage}} ile dikey sabit merdiven. |
+| {{ui:shape.entryStairs}} | {{ui:entryStairs.style}} altında masif beton veya açık ahşap tarzında, üst sahanlıklı ve isteğe bağlı tırabzanlı kısa model bina giriş basamakları. |
+| {{ui:shape.gratingPlatform}} | {{ui:gratingPlatform.grating}} altında kabartma veya açık çubuk tarzında, kenarlara göre ayarlanabilen korkuluklu ve isteğe bağlı merdiven açıklıklı endüstriyel yürüme platformu. |
 
 **{{ui:library.section.bricks}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:brick.entry.plate}} | Zeminler ve katmanlar için üstü çıkıntılı ve altı borulu düz 1 plaka yüksekliğinde (3.2 mm) yapı plakası. Çıkıntı uzunluğu, Genişlik ve Pay ayarlanır. |
-| {{ui:brick.entry.tile}} | Temiz zeminler, üst yüzeyler ve kaplamalar için üstü çıkıntısız pürüzsüz 1 plaka yüksekliğinde karo. Çıkıntı uzunluğu, Genişlik ve Pay ayarlanır. |
-| {{ui:brick.entry.jumper}} | Üstteki blokları yarım çıkıntı kaydırmak için ortalanmış yarı çıkıntı hizalı 1 plaka yüksekliğinde kaydırma plakası. Uzunluk, Genişlik ve Pay ayarlanır. |
-| {{ui:brick.entry.corner}} | Duvarları ve kenarları 90° köşelerden temizce döndüren L biçimli köşe plakası (1 plaka yükseklik). Uzunluk, Genişlik ve Plaka yüksekliği ayarlanır. |
-| {{ui:brick.entry.baseplate}} | Masa üzerine doğrudan oturan altı dolu büyük 16 × 16 çıkıntılı temel plaka. Çıkıntı uzunluğu, Genişlik ve Pay ayarlanır. |
-| {{ui:shape.brick}} | 2 × 4'ten başlayan, 8 mm ızgarada standart 3 plaka yüksekliğinde (9.6 mm) yapı bloğu. Uzunluk, Genişlik, Plaka ve Pay ayarlanır. |
-| {{ui:brick.entry.slope}} | Eğimli çatılar ve pahlar için tek üst çıkıntı sıralı standart 45° çatı eğim bloğu (3 plaka). Uzunluk, Genişlik ve Plaka ayarlanır. |
-| {{ui:brick.entry.slopeFlat}} | Sığ çatılar, rampalar ve araç kaputları için hafif eğimli blok (2 × 4 çıkıntı). Açıyı ayarlamak için Uzunluk, Genişlik ve Plakayı değiştirin. |
-| {{ui:brick.entry.slopeSteep}} | Sivri alınlıklar, kuleler ve dik duvarlar için 6 plaka yüksekliğinde dik eğimli blok. Eğimi değiştirmek için Uzunluk, Genişlik ve Plakayı ayarlayın. |
-| {{ui:brick.entry.slopeInverted}} | Konsollar, gövdeler ve kemerler için alt çıkıntısı içe doğru eğilen ters eğim bloğu. Uzunluk, Genişlik ve Plaka ayarlanır. |
-| {{ui:brick.entry.ridge}} | İki çatı eğiminin birleştiği tepeyi kapatan çift taraflı eğimli mahya bloğu. Çatıya uyması için Uzunluk, Genişlik ve Plakayı ayarlayın. |
-| {{ui:brick.entry.round}} | Sütunlar, kuleler ve tanklar için silindirik 3 plaka yüksekliğinde yuvarlak blok (2 × 2 çıkıntı). Çıkıntı çapı, Plaka ve Pay ayarlanır. |
-| {{ui:brick.entry.roundPlate}} | Farlar, düğmeler ve yuvarlak katmanlar için ince dairesel 1 plaka yüksekliğinde yuvarlak plaka (1 × 1). Çıkıntı çapı ve Pay ayarlanır. |
-| {{ui:brick.entry.cone}} | Kule uçları, roketler, bacalar ve burunlar için üstü çıkıntılı konik blok. Çıkıntı çapı ve Plaka yüksekliği ayarlanır. |
-| {{ui:brick.entry.arch}} | Köprüler, geçitler ve arkadlar için altı kavisli kesimli kemer bloğu. Açıklık uzunluğu, Genişlik ve Plaka yüksekliği ayarlanır. |
-| {{ui:brick.entry.steps}} | Minyatür merdivenler için arkaya doğru her sırada bir adım yükselen basamaklı blok. Genişlik, Basamak derinliği ve Plaka yüksekliği ayarlanır. |
-| {{ui:brick.entry.gutter}} | Çatı olukları, raylar veya kablo kanalları için üstünde oluk uzanan çıkıntısız kanal bloğu. Uzunluk, Genişlik ve Plaka ayarlanır. |
-| {{ui:brick.type.figure}} | Önünü gösteren burunlu, iki çıkıntı üzerinde duran tek parça minyatür figür. Çocuk veya yetişkin yapmak için Plaka yüksekliğini ayarlayın. |
-| {{ui:brick.type.movingFigure}} | Takıldıktan sonra başı dönen ve kolları sallanan, düz serilmiş dört parçalı figür. Eklemleri sıkı veya gevşek yapmak için Payı ayarlayın. |
-| {{ui:brick.entry.pinHole}} | Miller ve bağlantı pimleri için yanında yatay yuvarlak pim delikleri bulunan kiriş blok. Çıkıntı uzunluğu, Genişlik ve Pay ayarlanır. |
-| {{ui:brick.entry.large}} | Büyük ve sağlam yapılar için çift ölçekli (16 mm çıkıntı adımı) yapı bloğu. Uzunluk, Genişlik, Plaka ve Pay ayarlanır. |
-| {{ui:brick.entry.mini}} | Kompakt mikro modeller ve ince ayrıntılar için yarı ölçekli (4 mm çıkıntı adımı) mini blok. Uzunluk, Genişlik, Plaka ve Pay ayarlanır. |
+| {{ui:brick.entry.plate}} | Zeminler ve ince katmanlar için üstünde çıkıntıları ve altında tutma boruları olan 1 plaka yüksekliğinde (3,2 mm) düz yapı taşı plakası. |
+| {{ui:brick.entry.tile}} | Bitmiş zeminler, üst yüzeyler ve temiz kenarlar için üst çıkıntısız 1 plaka yüksekliğinde pürüzsüz yapı taşı karosu. |
+| {{ui:brick.entry.jumper}} | Üstteki taşların yarım çıkıntı kayması için üst çıkıntıları ızgara noktalarının tam ortasına yerleştirilmiş düz kaydırma plakası. |
+| {{ui:brick.entry.corner}} | Duvarları ve kenar şeritlerini 90° köşelerden düzgünce döndüren L biçimli yapı taşı köşe plakası. |
+| {{ui:brick.entry.baseplate}} | Doğrudan masa üzerine oturan, altı kapalı büyük ve düz 16 × 16 çıkıntılı taban plakası. |
+| {{ui:shape.brick}} | 8 mm çıkıntı ızgarasında standart 3 plaka yüksekliğinde (9,6 mm) yapı taşı. Basılı taşların yazıcınızda tam kıvamında tutması için {{ui:brick.play}} ayarını yapın. |
+| {{ui:brick.entry.slope}} | Eğimli çatılar ve açılı kenarlar için üstünde tek sıra çıkıntı bulunan klasik 45° çatı eğim taşı. |
+| {{ui:brick.entry.slopeFlat}} | Alçak çatılar, rampalar ve araç kaputları için hafif düşük açılı eğim taşı. |
+| {{ui:brick.entry.slopeSteep}} | Sivri alınlıklar, kuleler ve dik duvarlar için 6 plaka yüksekliğinde uzun dik eğim taşı. |
+| {{ui:brick.entry.slopeInverted}} | Çıkıntılar, kemerler ve gövdeler için eğimli yüzeyi alttan içe doğru eğilen ters eğim taşı. |
+| {{ui:brick.entry.ridge}} | İki çatı eğiminin buluştuğu tepeyi kapatan çift taraflı eğimli mahya taşı. |
+| {{ui:brick.entry.round}} | Sütunlar, kuleler ve tanklar için 3 plaka yüksekliğinde silindirik yuvarlak taş. |
+| {{ui:brick.entry.roundPlate}} | Farlar, düğmeler ve yuvarlak katmanlar için 1 plaka yüksekliğinde ince dairesel plaka. |
+| {{ui:brick.entry.cone}} | Kule külahları, roketler, bacalar ve burunlar için üstünde çıkıntı bulunan konik yuvarlak taş. |
+| {{ui:brick.entry.arch}} | Köprüler, geçit kapıları ve kemeraltları için altında kavisli açıklık bulunan kemer taşı. |
+| {{ui:brick.entry.steps}} | Minyatür merdivenler için arkaya doğru her seferinde bir çıkıntı sırası yükselen basamaklı yapı taşı. |
+| {{ui:brick.entry.gutter}} | Çatı olukları, pistler veya kablo kanalları için üstü boydan boya oluklu, çıkıntısız kanal taşı. |
+| {{ui:brick.type.figure}} | Ön yüzünü burnun gösterdiği, iki çıkıntı üzerinde duran tek parça minyatür taş figür. Çocuk veya yetişkin yapmak için {{ui:brick.plates}} ayarını değiştirin. |
+| {{ui:brick.type.movingFigure}} | Birleştirildikten sonra başının dönmesi ve kollarının sallanması için düz yatırılmış dört parçalı taş figür. Geçme eklemleri sıkmak veya gevşetmek için {{ui:brick.play}} ayarını yapın. |
+| {{ui:brick.entry.pinHole}} | Akslar ve bağlantı pimleri için yanında yatay yuvarlak pim delikleri bulunan kiriş taşı. |
+| {{ui:brick.entry.large}} | Büyük, kolay kavranan bloklar ve sağlam yapılar için çift ölçekli (16 mm çıkıntı aralığı) yapı taşı. |
+| {{ui:brick.entry.mini}} | Kompakt mikro modeller ve ince ayrıntılar için yarı ölçekli (4 mm çıkıntı aralığı) mini yapı taşı. |
 
 **{{ui:library.section.bricksBuild}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:brick.entry.window}} | Blok duvarlara doğrudan oturan 4 çıkıntı genişliğinde uzun pencere çerçevesi (9 plaka yükseklik). Uzunluk, Plaka yüksekliği ve Pay ayarlanır. |
-| {{ui:brick.entry.windowWide}} | Panoramik ev cepheleri ve vitrinler için 6 çıkıntı genişliğinde pencere çerçevesi (6 plaka). Uzunluk, Plaka yüksekliği ve Pay ayarlanır. |
-| {{ui:brick.entry.door}} | Minyatür figürlerin içinden geçebileceği 4 çıkıntı genişliğinde tam boy kapı çerçevesi (18 plaka). Uzunluk, Plaka yüksekliği ve Pay ayarlanır. |
-| {{ui:brick.entry.fence}} | Korkuluklar, bahçeler ve balkonlar için 4 çıkıntı genişliğinde çıtalı çit (3 plaka yükseklik). Uzunluk, Plaka yüksekliği ve Pay ayarlanır. |
+| {{ui:brick.entry.window}} | Doğrudan taş duvarlara oturan, 4 çıkıntı genişliğinde yüksek pencere çerçevesi (9 plaka yüksekliğinde). |
+| {{ui:brick.entry.windowWide}} | Geniş ev cepheleri ve vitrinler için 6 çıkıntı genişliğinde (6 plaka yüksekliğinde) geniş pencere çerçevesi. |
+| {{ui:brick.entry.door}} | Taş figürlerin içinden geçebileceği boyda, 4 çıkıntı genişliğinde tam boy kapı çerçevesi (18 plaka yüksekliğinde). |
+| {{ui:brick.entry.fence}} | Korkuluklar, bahçeler ve balkonlar için 4 çıkıntı genişliğinde çıtalı çit (3 plaka yüksekliğinde). |
 
 **{{ui:library.section.bricksMotion}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:brick.entry.gear}} | Çıkıntı ızgarasında kavrayan artı milli küçük 2 çıkıntı dişli (16 diş). Hizalama için Delik dönüşü veya yarım diş kaydırma ayarlanır. |
-| {{ui:brick.entry.gearMedium}} | Orta oranlı dişli düzenekleri için artı milli 3 çıkıntı orta dişli (24 diş). İki 3 çıkıntı dişli tam 3 çıkıntı mesafede kavrar. |
-| {{ui:brick.entry.gearLarge}} | Yüksek düşürmeli tahrikler için artı milli büyük 5 çıkıntı dişli (40 diş). Miliniz için Delik dönüşü ve Pay ayarlanır. |
-| {{ui:brick.entry.wheel}} | Düz basılan, araçlar ve kasnaklar için artı milli 3 çıkıntı genişliğinde tekerlek. Çıkıntı çapı, Genişlik ve Pay ayarlanır. |
-| {{ui:brick.entry.axleHole}} | Millerin dik aşağı geçmesi için dört çıkıntının tam ortasında dikey mil delikli 2 × 2 plaka. Uzunluk, Genişlik ve Pay ayarlanır. |
+| {{ui:brick.entry.gear}} | Çıkıntı ızgarasında kavrayan haç aks delikli küçük 2 çıkıntılı dişli (16 diş). Dişleri aks üzerinde hizalamak için {{ui:prop.boreRotation}} kullanın. |
+| {{ui:brick.entry.gearMedium}} | Haç aks delikli orta boy 3 çıkıntılı dişli (24 diş); ikisi 3 çıkıntı arayla temiz şekilde kavrar. |
+| {{ui:brick.entry.gearLarge}} | Yavaş ve yüksek torklu taş tahrikleri için haç aks delikli büyük 5 çıkıntılı dişli (40 diş). |
+| {{ui:brick.entry.wheel}} | Araçlar ve makaralar için haç aks delikli, düz basılacak biçimde tasarlanmış 3 çıkıntılı taş tekerlek. |
+| {{ui:brick.entry.axleHole}} | Millerin dikey olarak aşağı geçmesi için dört çıkıntının tam ortasında dikey aks deliği bulunan 2 × 2 yapı taşı plakası. |
 
 **{{ui:library.section.bricksHinge}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | Pim olarak 1.75 mm filament parçası üzerinde döndürülmüş kopyasıyla eşleşen 1 × 2 menteşe plakası. Uzunluk, Genişlik ve Pay ayarlanır. |
-| {{ui:brick.entry.hingeWide}} | 1.75 mm filament pimi üzerinde ağır kapaklar, rampalar ve katlanır duvarlar için geniş 2 × 4 menteşe plakası. Uzunluk, Genişlik ve Pay ayarlanır. |
+| {{ui:brick.entry.hinge}} | Kompakt 1 × 2 menteşe plakası; iki adet basın, birini çevirin ve pim olarak 1,75 mm filament parçası geçirin. |
+| {{ui:brick.entry.hingeWide}} | Daha ağır kapaklar, rampalar ve katlanır duvarlar için 1,75 mm filament pimle birleştirilen daha geniş 2 × 4 menteşe plakası. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | Şekil | Ne işe yarar |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | Kendi şeklinizin bloklara takılması için herhangi bir düz alt yüzeyle gruplanacak tekil çıkıntı deliği ızgarası. Uzunluk, Genişlik ve Pay ayarlanır. |
-| {{ui:brick.type.undersideHole}} | Bir yapı plakasının tutma borulu tüm boş altını tek adımda kendi şeklinize keser. Uzunluk, Genişlik, Plaka derinliği ve Pay ayarlanır. |
-| {{ui:brick.type.looseStuds}} | Üstüne blokların takılması için herhangi bir düz üste yerleştirip gruplanacak tabansız gevşek çıkıntı ızgarası. Uzunluk, Genişlik ve Pay ayarlanır. |
+| {{ui:brick.type.studHoles}} | Kendi şeklinizin taşlara tutunması için herhangi bir düz alt yüzle gruplanacak çıkıntı deliği kesitleri ızgarası. |
+| {{ui:brick.type.undersideHole}} | Bir yapı taşı plakasının tutma borularıyla birlikte tüm içi boş alt kısmını tek adımda kendi şeklinize keser. |
+| {{ui:brick.type.looseStuds}} | Üstüne taşların takılması için herhangi bir düz üst yüze yerleştirip gruplayabileceğiniz taban plakasız serbest çıkıntılar ızgarası. |
 
 ## Şeklin ayarları
 

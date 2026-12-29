@@ -1286,8 +1286,8 @@ export function toolCards({ cards, chapters, english, messages, language, imageS
     let written;
     if (source.from === "table") {
       const rows = tableRowsFor(chapter.body, position);
-      const row = rows.find((cells) => cells.some((cell) => cell.includes(token)));
-      const cellIndex = row ? row.findIndex((cell) => cell.includes(token)) : -1;
+      const row = rows.find((cells) => cells.slice(0, -1).some((cell) => cell.includes(token)));
+      const cellIndex = row ? row.slice(0, -1).findIndex((cell) => cell.includes(token)) : -1;
       written = cellIndex >= 0 ? row[cellIndex + 1] : undefined;
     } else if (source.from === "card") {
       const sectionCardList = sectionCards(chapter.body, position);
