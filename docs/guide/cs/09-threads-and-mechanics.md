@@ -412,6 +412,8 @@ Změna velikosti pantu se zapnutým {{ui:inspector.keepProportions}} zvětší �
 
 {{ui:shape.foldingHandle}} v sekci {{ui:library.section.connections}} je držadlo k nošení, které se sklopí naplocho a tiskne se rovnou smontované najednou: třmen s ramenem na každém konci a každé rameno končí kulatým okem, které se otáčí na čepu vyčnívajícím z držáku vedle. Vzniká sklopené. Držáky a čepy stojí na ploše a držadlo leží {{ui:foldingHandle.play}} nad ní, jako mezera, kterou slicer nechává mezi dílem a podpěrami: po tisku ho jednou zatlačte nahoru, uvolní se a otáčí. V jeho kartě nastavíte {{ui:foldingHandle.span}} (místo mezi rameny), {{ui:foldingHandle.reach}} (od čepů k vnější straně třmenu), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} a {{ui:foldingHandle.pin}}; čep zůstane tak tenký, aby oku zůstal prstenec 1,2 mm, ale nikdy není tenčí než 1,5 mm. {{ui:foldingHandle.play}} je mezera kolem každého čepu, vedle každého oka a pod sklopeným držadlem, pro začátek 0,3 mm; pokud jste změřili vůli své tiskárny, držadlo začne s ní.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 V {{ui:foldingHandle.mount}} postaví {{ui:foldingHandle.mount.external}} držáky na plochu, na kterou držadlo pustíte: slučte ho s tělesem a držáky se s ním spojí, zatímco držadlo zůstane volné. {{ui:foldingHandle.mount.recessed}} vloží držadlo do vlastní misky, dna a okraje kolem prohlubně, v níž sklopené držadlo leží, zarovnané s okrajem a s místem pro prsty před třmenem. Karta ukazuje velikost misky: zapusťte ji do stejně silné stěny, nebo vyřízněte otvor té velikosti kvádrovou dírou a misku vložte. Každá změna vytvoří držadlo znovu kolem čepů, takže zůstane, kde je.
 
 ## Energetický řetěz
@@ -538,6 +540,8 @@ Chcete-li srazit ostrou hranu na okraji zahloubení, nastavte u {{ui:shape.count
 
 {{ui:shape.screwBoss}} je sloupek, ke kterému se v krabičce přišroubuje víko nebo deska: kulatý, s dírou shora. V poli {{ui:prop.screwBossFastener}} zvolíte, co do něj přijde. {{ui:screwBoss.insert}} je mosazná vložka, kterou zatavíte páječkou: {{ui:prop.screwBossSize}} nabízí M2 až M5 a #2-56 až 1/4-20, díru takovou, jakou chtějí běžné vložky (M3: 4,0 mm pro vložku dlouhou 5,7 mm), o milimetr hlubší než vložka, aby vytlačený plast měl kam, a sloupek zhruba dvakrát silnější než díra. {{ui:screwBoss.selfTapping}} si závit vyřízne sám: ST2,2 až ST4,2 (DIN 7981), šrouby do plastu 2,5 až 5 mm (K25–K50) nebo #2 až #10, s předvrtáním asi 0,8 × šroub, sloupkem 2,5 × a dírou o milimetr hlubší než 2,5 × šroub. {{ui:screwBoss.custom}} vezme průměr a hloubku, které zadáte.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} a {{ui:prop.screwBossDiameter}} lze měnit ručně; pod průměrem je uvedeno, jak silná je stěna kolem díry, s varováním, když je tenčí, než upevnění chce. Díra hluboká jako sloupek je průchozí. Ústí díry má malé zkosení, aby vložka nebo šroub našly cestu. {{ui:prop.screwBossGussets}} přidá jedno až šest tenkých žeber ze sloupku ke dnu; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} a {{ui:prop.screwBossGussetThickness}} určují jejich dosah, výšku a tloušťku.
 
 Postavte sloupek na dno vydlabané krabičky a slučte ho s ní; ve víku nad ním přijme hlavu šroubu {{ui:shape.counterbore}} jako díra. Nastavený jako díra a sloučený s plným dílem vyřízne jen svůj otvor – kapsu pro vložku nebo šroub i se zkosením –, takže vlastní blok nebo sloupek dostane slepý otvor pro vložku; otvor začíná tam, kde je jeho horní plocha. Tištěné díry vycházejí o něco menší, než jsou nakreslené: nejdřív vytiskněte jeden sloupek na zkoušku a {{ui:prop.screwBossHole}} upravte o desetinu či dvě.
@@ -563,6 +567,8 @@ Přezka se sponou jako na krytu baterie fotoaparátu, kterou si sami dáte na ja
 ## Žebra
 
 {{ui:shape.rib}} vyztuží dno nebo stěnu. Jako {{ui:rib.straight}} je tak dlouhé, vysoké a silné, jak nastavíte, {{ui:prop.ribTop}} rovná, zaoblená nebo zkosená. Jako {{ui:rib.gusset}} je to trojúhelník, který podepře stěnu proti dnu: {{ui:prop.ribGussetFoot}} podél dna, {{ui:prop.ribGussetLeg}} nahoru po stěně, oba konce krátce useknuté, aby se čistě tiskly.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Když zapnete {{ui:prop.ribFoot}}, stojí žebro po celé délce na tenké desce, uprostřed na ní a užší než ona (u výztuhy pod stranou na dně); deska drží žebro na podložce nebo na dně, takže obstojí i tenčí žebro. Patka je zpočátku třikrát širší než žebro a 0,8 mm tlustá; {{ui:prop.ribFootWidth}} se měří přes celou šířku, tvar je tedy stejně široký jako patka, a {{ui:prop.ribFootThickness}} odspodu nahoru.
 

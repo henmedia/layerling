@@ -413,6 +413,8 @@ Scalarea unei balamale cu {{ui:inspector.keepProportions}} scalează odată cu e
 
 {{ui:shape.foldingHandle}} din {{ui:library.section.connections}} este un mâner de transport care se pliază plat, printat pe loc dintr-o dată: o bară cu un braț la fiecare capăt, iar fiecare braț se termină într-un ochi rotund care se învârte pe un ax ieșit dintr-o ureche de lângă el. Este făcut pliat. Urechile și axele stau pe față, iar mânerul se află cu {{ui:foldingHandle.play}} deasupra ei, spațiul pe care un slicer îl lasă între o piesă și suporturile ei: după printare, împinge-l o dată în sus și se desprinde și se rotește. Cardul lui stabilește {{ui:foldingHandle.span}} (spațiul dintre brațe), {{ui:foldingHandle.reach}} (de la axe până la partea îndepărtată a barei), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} și {{ui:foldingHandle.pin}}; axul rămâne destul de subțire ca să lase ochiului un inel de 1,2 mm, dar nu este niciodată mai subțire de 1,5 mm. {{ui:foldingHandle.play}} este spațiul din jurul fiecărui ax, de lângă fiecare ochi și de sub mânerul pliat, 0,3 mm la început; dacă ai măsurat jocul imprimantei tale, mânerul pornește cu el.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 La {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} pune urechile pe fața pe care este lăsat mânerul: grupează-l cu corpul și urechile se unesc cu el, în timp ce mânerul rămâne liber. {{ui:foldingHandle.mount.recessed}} pune mânerul într-o tavă proprie, o podea și un cant în jurul unui buzunar în care stă mânerul pliat, cu partea de sus la același nivel cu cantul și cu loc pentru degete în fața barei. Cardul arată dimensiunea tăvii: înfundă-o într-un perete la fel de gros sau taie o deschidere de acea mărime cu o gaură în formă de cutie și așază tava în ea. Fiecare modificare face din nou mânerul în jurul axelor lui, așa că rămâne unde este.
 
 ## Lanț portcablu
@@ -539,6 +541,8 @@ Ca să îndepărtezi muchia ascuțită de pe marginea unei lamări, setează {{u
 
 {{ui:shape.screwBoss}} este stâlpul de care se înșurubează un capac sau o placă într-o carcasă: un stâlp rotund cu o gaură de sus. La {{ui:prop.screwBossFastener}} alegi ce intră în el. O {{ui:screwBoss.insert}} este o inserție din alamă presată cu un letcon: {{ui:prop.screwBossSize}} oferă de la M2 la M5 și de la #2-56 la 1/4-20, gaura așa cum o cer inserțiile obișnuite (M3: 4,0 mm pentru o inserție lungă de 5,7 mm), cu un milimetru mai adâncă decât inserția ca plasticul împins deoparte să aibă loc, iar stâlpul de aproximativ două ori cât gaura. Un {{ui:screwBoss.selfTapping}} își taie singur filetul: de la ST2.2 la ST4.2 (DIN 7981), șuruburi pentru plastic de 2,5 până la 5 mm (K25–K50) sau de la #2 la #10, cu o gaură pilot de aproximativ 0,8 ori șurubul, stâlpul de 2,5 ori și gaura cu un milimetru mai adâncă decât de 2,5 ori șurubul. {{ui:screwBoss.custom}} ia diametrul și adâncimea pe care le tastezi.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} și {{ui:prop.screwBossDiameter}} pot fi schimbate manual; sub diametru panoul spune cât de gros este peretele în jurul găurii și avertizează când este mai subțire decât vrea elementul de fixare. O gaură la fel de adâncă ca stâlpul trece prin el. Gura găurii are o mică teșitură, ca inserția sau șurubul să-și găsească drumul înăuntru. {{ui:prop.screwBossGussets}} adaugă de la una la șase nervuri subțiri de la stâlp în jos până la podea; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} și {{ui:prop.screwBossGussetThickness}} stabilesc cât de departe ies, cât de înalte și cât de groase sunt.
 
 Pune stâlpul pe podeaua unei cutii scobite și grupează-l cu cutia; în capac, o {{ui:shape.counterbore}} ca gaură deasupra lui primește capul șurubului. Setat ca gaură și grupat cu o piesă plină, stâlpul taie doar gaura lui – buzunarul pentru inserție sau șurub, cu teșitura – așa că un bloc sau un stâlp al tău primește o gaură oarbă pentru o inserție; gaura se deschide unde se află partea de sus a stâlpului. Găurile printate ies puțin mai mici decât au fost desenate: printează mai întâi un stâlp și ajustează {{ui:prop.screwBossHole}} cu o zecime sau două.
@@ -564,6 +568,8 @@ O închizătoare cu clemă, ca la o cutie de baterie de aparat foto, pe care o p
 ## Nervuri
 
 {{ui:shape.rib}} întărește o podea sau un perete. Ca {{ui:rib.straight}}, are lungimea, înălțimea și grosimea pe care le setezi, cu {{ui:prop.ribTop}} plat, rotunjit sau teșit. Ca {{ui:rib.gusset}}, este un triunghi care sprijină un perete de podea: {{ui:prop.ribGussetFoot}} de-a lungul podelei, {{ui:prop.ribGussetLeg}} în sus pe perete, ambele capete tăiate scurt ca să se printeze curat.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Cu {{ui:prop.ribFoot}} activat, nervura stă pe o placă subțire de-a lungul întregii ei lungimi, centrată sub ea și mai lată decât ea (cea a unui gusset se află sub latura lui de pe podea), care o ține pe platforma de printare sau pe podea, așa că și o nervură mai subțire rămâne în picioare. Talpa începe cu o lățime de trei ori cât a nervurii și o grosime de 0,8 mm; {{ui:prop.ribFootWidth}} se măsoară pe toată lățimea, deci forma este la fel de lată ca talpa, iar {{ui:prop.ribFootThickness}} de jos în sus.
 

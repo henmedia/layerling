@@ -413,6 +413,8 @@ Al escalar una bisagra con {{ui:inspector.keepProportions}}, se escalan junto co
 
 El {{ui:shape.foldingHandle}} de {{ui:library.section.connections}} es un asa de transporte que se pliega en plano y se imprime en su sitio de una vez: una barra con un brazo en cada extremo, y cada brazo acaba en un ojo redondo que gira sobre un pasador que sale de un soporte a su lado. Se crea plegada. Soportes y pasadores se apoyan en la cara, y el asa queda {{ui:foldingHandle.play}} por encima, el hueco que un laminador deja entre una pieza y sus soportes: tras imprimir, empújala una vez hacia arriba, se suelta y gira. En su tarjeta ajustas {{ui:foldingHandle.span}} (el espacio entre los brazos), {{ui:foldingHandle.reach}} (de los pasadores al borde exterior de la barra), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} y {{ui:foldingHandle.pin}}; el pasador se queda lo bastante fino para dejar al ojo un anillo de 1,2 mm, pero nunca mide menos de 1,5 mm. {{ui:foldingHandle.play}} es el hueco alrededor de cada pasador, junto a cada ojo y bajo el asa plegada, 0,3 mm para empezar; si has medido la holgura de tu impresora, el asa empieza con ella.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 En {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} pone los soportes en la cara donde sueltas el asa: agrúpala con el cuerpo y los soportes se unen a él, mientras el asa queda libre. {{ui:foldingHandle.mount.recessed}} mete el asa en una bandeja propia, un fondo y un borde alrededor de un hueco donde queda el asa plegada, enrasada con el borde y con sitio para los dedos delante de la barra. La tarjeta muestra el tamaño de la bandeja: húndela en una pared igual de gruesa, o corta una abertura de ese tamaño con un hueco de caja y coloca la bandeja. Cada cambio vuelve a crear el asa alrededor de sus pasadores, así que se queda donde está.
 
 ## Cadena portacables
@@ -539,6 +541,8 @@ La {{ui:shape.finishingWasher}} (una roseta, Discussion #1131) es la arandela ab
 
 La {{ui:shape.screwBoss}} es el poste al que se atornilla una tapa o una placa dentro de una caja: redonda, con un orificio desde arriba. En {{ui:prop.screwBossFastener}} eliges qué entra en ella. Un {{ui:screwBoss.insert}} es un casquillo de latón que se mete con el soldador: {{ui:prop.screwBossSize}} ofrece M2 a M5 y #2-56 a 1/4-20, el orificio como lo piden los insertos habituales (M3: 4,0 mm para un inserto de 5,7 mm), un milímetro más profundo que el inserto para que el plástico desplazado tenga sitio, y la torreta de unas dos veces el orificio. Un {{ui:screwBoss.selfTapping}} talla su propia rosca: ST2,2 a ST4,2 (DIN 7981), tornillos para plástico de 2,5 a 5 mm (K25–K50) o #2 a #10, con un agujero guía de unas 0,8 veces el tornillo, la torreta de 2,5 veces y el orificio un milímetro más profundo que 2,5 tornillos. {{ui:screwBoss.custom}} toma el diámetro y la profundidad que escribas.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} y {{ui:prop.screwBossDiameter}} se cambian a mano; bajo el diámetro se indica el grosor de la pared alrededor del orificio, con un aviso si es más fina de lo que pide la fijación. Un orificio tan profundo como la torreta es pasante. La boca del orificio tiene un pequeño chaflán para que el inserto o el tornillo entren. {{ui:prop.screwBossGussets}} añade de uno a seis nervios finos desde la torreta hasta el fondo; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} y {{ui:prop.screwBossGussetThickness}} fijan su alcance, altura y grosor.
 
 Pon la torreta en el fondo de una caja vaciada y agrúpala con ella; en la tapa, un {{ui:shape.counterbore}} como orificio encima aloja la cabeza del tornillo. Puesto como orificio y agrupado con una pieza maciza, solo corta su agujero – el alojamiento del inserto o del tornillo, con su chaflán –, así un bloque o un poste propio recibe un agujero ciego para un inserto; el agujero se abre donde queda su parte superior. Los orificios impresos salen algo más pequeños de lo dibujado: imprime primero una torreta de prueba y ajusta {{ui:prop.screwBossHole}} una o dos décimas.
@@ -564,6 +568,8 @@ Un cierre de clip como el de la tapa de batería de una cámara, para poner tú 
 ## Nervios
 
 El {{ui:shape.rib}} refuerza un fondo o una pared. Como {{ui:rib.straight}} tiene la longitud, altura y grosor que ajustes, su {{ui:prop.ribTop}} plana, redonda o achaflanada. Como {{ui:rib.gusset}} es un triángulo que apuntala una pared contra el fondo: {{ui:prop.ribGussetFoot}} a lo largo del fondo, {{ui:prop.ribGussetLeg}} por la pared, con ambos extremos recortados para que se impriman limpios.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Si activas {{ui:prop.ribFoot}}, el nervio se apoya en toda su longitud sobre una placa fina, centrado encima y más estrecho que ella (en una cartela, bajo su lado en el suelo); la placa lo sujeta a la cama o al fondo, así que también se sostiene un nervio más fino. El pie empieza tres veces más ancho que el nervio y con 0,8 mm de grosor; {{ui:prop.ribFootWidth}} se mide de lado a lado, así que la forma es tan ancha como el pie, y {{ui:prop.ribFootThickness}} desde abajo.
 

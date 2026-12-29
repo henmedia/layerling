@@ -413,6 +413,8 @@ Saranan skaalaaminen asetuksella {{ui:inspector.keepProportions}} skaalaa mukana
 
 Muoto {{ui:shape.foldingHandle}} kohdassa {{ui:library.section.connections}} on litteäksi taittuva kantokahva, joka tulostetaan paikalleen yhdellä kertaa: tanko, jonka kummassakin päässä on varsi, ja kumpikin varsi päättyy pyöreään silmukkaan, joka kääntyy vieressä olevasta korvakkeesta ulkonevan tapin varassa. Se luodaan taitettuna. Korvakkeet ja tapit seisovat pinnalla, ja kahva lepää asetuksen {{ui:foldingHandle.play}} verran sen yläpuolella – saman raon päässä, jonka viipalointiohjelma jättää osan ja sen tukien väliin: nosta sitä kerran tulostuksen jälkeen, niin se irtoaa ja kääntyy. Sen kortti asettaa mitat {{ui:foldingHandle.span}} (varsien välinen tila), {{ui:foldingHandle.reach}} (tapeista tangon ulkoreunaan), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} ja {{ui:foldingHandle.pin}}; tappi pysyy niin ohuena, että silmukkaan jää 1,2 mm:n rengas, mutta se ei ole koskaan ohuempi kuin 1,5 mm. {{ui:foldingHandle.play}} on rako jokaisen tapin ympärillä, kunkin silmukan vieressä ja taitetun kahvan alla, lähtöarvona 0,3 mm; jos olet mitannut tulostimesi välyksen, kahva alkaa sillä.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Kohdassa {{ui:foldingHandle.mount}} valinta {{ui:foldingHandle.mount.external}} asettaa korvakkeet sille pinnalle, jolle kahva pudotetaan: ryhmitä se kappaleen kanssa, niin korvakkeet liittyvät siihen kahvan pysyessä vapaana. {{ui:foldingHandle.mount.recessed}} asettaa kahvan omaan kaukaloonsa, jossa on pohja ja kehys taitetun kahvan ympäröivän syvennyksen ympärillä niin, että sen yläpinta on tasan kehyksen kanssa ja tangon edessä on tilaa sormille. Kortti näyttää kaukalon koon: upota se yhtä paksuun seinämään tai leikkaa sen kokoinen aukko laatikkoreiällä ja aseta kaukalo sisään. Jokainen muutos luo kahvan uudelleen tappiensa ympärille, joten se pysyy paikallaan.
 
 ## Kaapeliketju
@@ -539,6 +541,8 @@ Sylinterikantaiset kuusiokoloruuvit myydään kannan alaisen pituuden mukaan, up
 
 {{ui:shape.screwBoss}} on pylväs, johon kansi tai piirilevy ruuvataan kotelossa: pyöreä tappi, jossa on ylhäältä alaspäin reikä. Kohdassa {{ui:prop.screwBossFastener}} valitset, mitä siihen kiinnitetään. {{ui:screwBoss.insert}} on juotoskolvilla sisään painettava messinkinen kierreholkki: {{ui:prop.screwBossSize}} tarjoaa koot M2–M5 ja #2-56 – 1/4-20, reiän yleisimpien kierreholkkien vaatimusten mukaisesti (M3: 4,0 mm halkaisijaltaan 5,7 mm pitkälle holkille), millimetrin holkkia syvempänä jotta syrjäytyvällä muovilla on tilaa, ja tapin lähes kaksi kertaa reiän paksuisena. {{ui:screwBoss.selfTapping}} leikkaa oman kierteensä: ST2.2–ST4.2 (DIN 7981), 2,5–5 mm:n muoviruuvit (K25–K50) tai #2–#10, joilla alkureikä on noin 0,8 kertaa ruuvi, tappi 2,5 kertaa ruuvi ja reikä millimetrin syvempi kuin 2,5 kertaa ruuvi. {{ui:screwBoss.custom}} ottaa syöttämäsi halkaisijan ja syvyyden.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 Arvoja {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} ja {{ui:prop.screwBossDiameter}} voi muuttaa käsin; halkaisijan alapuolella paneeli kertoo, kuinka paksu seinämä reiän ympärillä on, ja varoittaa, jos se on kiinnikkeen vaatimusta ohuempi. Yhtä syvä reikä kuin tappi menee läpi. Reiän suulla on pieni viiste, jotta holkki tai ruuvi ohjautuu sisään. {{ui:prop.screwBossGussets}} lisää yhdestä kuuteen ohutta tukiripaa tapista alas pohjaan; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} ja {{ui:prop.screwBossGussetThickness}} määräävät, kuinka kauas, kuinka korkealle ja kuinka paksuina ne tulevat.
 
 Aseta ruuvitappi ontoksi tehdyn kotelon pohjalle ja ryhmitä se kotelon kanssa; kannessa sen yläpuolella oleva reikämuotoinen {{ui:shape.counterbore}} ottaa vastaan ruuvin kannan. Kun ruuvitappi asetetaan reiäksi ja ryhmitetään kiinteän osan kanssa, se leikkaa vain reikänsä – holkin tai ruuvin syvennyksen viisteineen – joten omatekoinen palikka tai pylväs saa umpinaisen reiän kierreholkille; reikä avautuu tapin yläpinnan kohdalta. Tulostetut reiät jäävät hieman piirrettyä pienemmiksi: tulosta yksi tappi ensin ja säädä mittaa {{ui:prop.screwBossHole}} kymmenesosalla tai kahdella.
@@ -564,6 +568,8 @@ Kameran paristokotelon kaltainen kiinnikesalpa, jonka voit lisätä mihin tahans
 ## Rivat
 
 {{ui:shape.rib}} jäykistää pohjan tai seinämän. Vaihtoehtona {{ui:rib.straight}} se on asettamasi pituinen, korkuinen ja paksuinen, ja sen {{ui:prop.ribTop}} on tasainen, pyöreä tai viistetty. Vaihtoehtona {{ui:rib.gusset}} se on kolmio, joka tukee seinämää pohjaa vasten: {{ui:prop.ribGussetFoot}} määrittää mitan pohjan suuntaisesti ja {{ui:prop.ribGussetLeg}} ylöspäin seinämää vasten, ja molemmat päät on leikattu tylpiksi siistiä tulostusta varten.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Kun {{ui:prop.ribFoot}} on päällä, ripa seisoo ohuen levyn päällä koko pituudeltaan, keskellä sen alla ja sitä leveämpänä (kulmatuessa pohjaa pitkin kulkevan sivun alla), mikä pitää sen kiinni alustassa tai pohjassa, joten ohuempikin ripa pysyy pystyssä. Jalka on aluksi kolme kertaa rivan levyinen ja 0,8 mm paksu; {{ui:prop.ribFootWidth}} mitataan kokonaan poikki, joten muoto on jalan levyinen, ja {{ui:prop.ribFootThickness}} alhaalta ylös.
 

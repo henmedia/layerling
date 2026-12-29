@@ -598,6 +598,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:shape.patties}}は模様の入った平らなプレートで、絵付けやペイントのステンシル、スタンプ、ねん土に模様を写すマット、なべ敷き、通気口カバーなどになります。ライブラリの{{ui:library.section.decorative}}にあります。プレートは毎回設定から作り直されるので、保存したあとでもいつでも全部変えられます。
 
+![{{ui:shape.patties}}](shot:tool-shape-patties)
+
 - {{ui:prop.pattiesPattern}}：{{ui:patties.pattern.warp}}、{{ui:patties.pattern.dots}}、{{ui:patties.pattern.petals}}、{{ui:patties.pattern.scales}}、{{ui:patties.pattern.waves}}、{{ui:patties.pattern.cells}}、{{ui:patties.pattern.bricks}}、{{ui:patties.pattern.triangles}}、{{ui:patties.pattern.diamonds}}、{{ui:patties.pattern.weave}}、{{ui:patties.pattern.herringbone}}、{{ui:patties.pattern.rays}}、{{ui:patties.pattern.pegboard}}。{{ui:patties.group.patterns}}の下では形が互いにかみ合い、{{ui:patties.group.figures}}の下ではハート、しずく、月、十字、葉、足あと、六角形、星から選べて、それぞれが独立した図形です。模様を選ぶとちょうどよい最初の値になり、その下の行にはその模様で使う項目だけが表示されます。らんの下の行には、プレートに何個の図形が入り、プレートのどれくらいの割合を占めるかが書かれます。
 - {{ui:prop.pattiesMode}}：図形でプレートをくり抜くか、プレートの上に立てるか、プレートにへこませるか、プレートなしで図形だけを出すかを選べます。図形だけにして「穴」に変え、ほかのボディとグループ化すると、そのボディに模様を切り抜けます。
 - {{ui:prop.pattiesGap}}：2 つの図形のあいだに残るプレートのいちばんせまい幅（mm）です。2 つの図形のあいだの橋はこれより細くならないので、ステンシルがバラバラにならず橋の部分もちゃんと印刷できます。花の花びらのあいだでは橋の幅は半分になりますが、少なくとも 0.4 mm（一般的なノズルで引く線 1 本分の幅）はあります。{{ui:patties.mode.raised}} では橋は図形のあいだの溝にすぎず印刷されないので、0.05 mm 刻みで 0.2 mm まで細くできます。鉄道模型のレンガの細い目地に使えます。{{ui:prop.pattiesFrame}}は模様のまわりのつまったふちの幅です。

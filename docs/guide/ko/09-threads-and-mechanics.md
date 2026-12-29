@@ -413,6 +413,8 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:library.section.connections}} 분류의 {{ui:shape.foldingHandle}} 도형은 한 번에 일체형(print-in-place)으로 출력되어 평평하게 접히는 운반 손잡이입니다. 막대 양 끝에 팔이 달리고 각 팔 끝의 둥근 고리 구멍이 옆에 서 있는 러그(지지대)에서 나온 핀에 끼워져 회전하는 구조입니다. 기본 상태는 접힌 모양입니다. 러그와 핀은 부착면 위에 서 있고 손잡이는 그 위에서 슬라이서가 부품과 서포트 사이에 남기는 간격인 {{ui:foldingHandle.play}}만큼 띄워져 있으므로, 출력 후 한 번 위로 젖혀 주면 떨어져 나와 자유롭게 회전합니다. 속성 카드에서 {{ui:foldingHandle.span}}(양쪽 팔 사이 간격), {{ui:foldingHandle.reach}}(핀에서 손잡이 막대 바깥쪽까지의 길이), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}}, {{ui:foldingHandle.pin}} 값을 설정할 수 있으며, 고리 둘레에 최소 1.2 mm 살 두께가 남도록 핀 지름 상한이 유지되지만, 핀이 1.5 mm보다 가늘어지지는 않습니다. {{ui:foldingHandle.play}} 값은 각 핀 둘레, 각 고리 옆면, 접힌 손잡이 아래쪽의 간격으로 기본 0.3 mm입니다(프린터 유격을 측정해 등록해 둔 경우 그 값으로 시작합니다).
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 {{ui:foldingHandle.mount}} 설정에서 {{ui:foldingHandle.mount.external}} 옵션을 선택하면 손잡이가 놓인 면 위에 러그만 올라가므로, 바디와 그룹화하면 러그는 바디에 합쳐지고 손잡이만 움직일 수 있게 남습니다. {{ui:foldingHandle.mount.recessed}} 옵션을 선택하면 손잡이 전용 함몰 트레이가 생겨, 바닥판과 테두리가 있는 포켓 안에 손잡이가 접혀 들어가고 윗면이 테두리와 나란히 맞춰지며 막대 앞쪽에는 손가락을 넣을 공간이 남습니다. 카드에 트레이의 전체 치수가 표시되므로 그 두께만큼 벽 안쪽으로 파묻거나 상자 구멍으로 그 크기만큼 개구부를 뚫어 트레이를 끼워 넣으세요. 치수를 바꿀 때마다 핀 축 위치를 기준으로 손잡이가 다시 생성되므로 제자리가 유지됩니다.
 
 ## 케이블 체인
@@ -539,6 +541,8 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 
 {{ui:shape.screwBoss}} 도형은 케이스 내부에서 뚜껑이나 회로를 나사로 고정하기 위해 바닥에 세우는, 위쪽에서 구멍이 뚫린 원형 기둥(보스)입니다. {{ui:prop.screwBossFastener}} 항목에서 어떤 체결 부품을 넣을지 고릅니다. {{ui:screwBoss.insert}} 옵션은 인두기로 녹여 박는 황동 열삽입 인서트용으로, {{ui:prop.screwBossSize}} 목록에서 M2~M5 및 #2-56~1/4-20 규격을 고르면 흔히 쓰이는 인서트에 맞춘 구멍(M3: 길이 5.7 mm 인서트용 4.0 mm)이 뚫리며 녹아 밀려난 플라스틱이 고일 수 있도록 인서트보다 1 mm 더 깊게 파이고 기둥 지름은 구멍의 약 2배가 됩니다. {{ui:screwBoss.selfTapping}} 옵션은 스스로 나사산을 내며 박히는 태핑 나사용으로, ST2.2~ST4.2(DIN 7981), 2.5~5 mm 플라스틱 전용 나사(K25–K50) 또는 #2~#10을 선택하면 나사 지름의 약 0.8배 파일럿 구멍, 나사 지름의 2.5배 기둥 지름, 나사 지름의 2.5배에 1 mm를 더한 구멍 깊이로 설정됩니다. {{ui:screwBoss.custom}} 옵션은 사용자가 입력한 구멍 지름과 깊이를 그대로 사용합니다.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}}, {{ui:prop.screwBossDiameter}} 값은 수동으로 바꿀 수 있으며, 지름 항목 아래에는 구멍 주위의 벽 두께가 표시되고 체결 부품이 요구하는 두께보다 얇아지면 경고가 뜹니다. 구멍 깊이를 기둥 높이와 같게 두면 관통 구멍이 됩니다. 구멍 입구에는 인서트나 나사가 쉽게 들어가도록 작은 모따기가 들어가 있습니다. {{ui:prop.screwBossGussets}} 항목을 사용하면 기둥에서 바닥까지 내려오는 얇은 보강 리브를 1개에서 6개까지 추가할 수 있으며, {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}}, {{ui:prop.screwBossGussetThickness}} 값으로 리브가 뻗는 거리, 높이, 두께를 조절합니다.
 
 속을 비운 상자의 바닥 위에 보스를 세워 상자와 그룹화하고, 뚜껑에는 그 바로 위 위치에 {{ui:shape.counterbore}} 구멍을 뚫어 나사 머리를 수용하세요. 반대로 보스를 구멍으로 바꾸어 솔리드 부품과 그룹화하면 기둥 없이 내부의 인서트·나사용 구멍과 입구 모따기만 깎아 내므로, 직접 만든 블록이나 기둥에 인서트용 막힌 구멍을 간편하게 뚫을 수 있습니다(보스의 꼭대기 위치에 구멍 입구가 열립니다). 출력된 구멍은 모델링 치수보다 약간 작게 나오는 경향이 있으므로 보스 하나를 먼저 테스트 출력해 보고 {{ui:prop.screwBossHole}} 값을 0.1~0.2 mm가량 조정하세요.
@@ -564,6 +568,8 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 ## 리브
 
 {{ui:shape.rib}} 도형은 바닥이나 벽면의 강성을 보강합니다. {{ui:rib.straight}} 형태는 설정한 길이, 높이, 두께의 일자 보강대이며 {{ui:prop.ribTop}} 모양을 평평함, 둥근형, 모따기 중에서 고를 수 있습니다. {{ui:rib.gusset}} 형태는 바닥과 벽을 삼각형으로 잇는 보강대(거셋)로, 바닥을 따라 뻗는 {{ui:prop.ribGussetFoot}} 길이와 벽을 따라 올라가는 {{ui:prop.ribGussetLeg}} 높이를 설정하며 두 끝부분은 깔끔하게 출력되도록 살짝 잘려 있습니다.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 {{ui:prop.ribFoot}} 옵션을 켜면 리브 전체 길이를 따라 그 중심 아래에 리브보다 넓은 얇은 바닥판(발판)이 깔려(거셋에서는 바닥에 닿는 면 아래에 위치), 얇은 리브도 빌드 플레이트나 바닥에 잘 붙어 서 있도록 도와줍니다. 발판은 리브 두께의 3배 너비, 0.8 mm 두께로 시작하며, {{ui:prop.ribFootWidth}} 값은 전체 가로 너비, {{ui:prop.ribFootThickness}} 값은 바닥에서 위로의 두께를 정합니다.
 

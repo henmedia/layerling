@@ -76,6 +76,8 @@ Nervür bir ağ gövdesidir: değiştirmek için silip yeniden oluşturun. Her k
 
 Her yazıcı delikleri çizilenden biraz daha küçük, pimleri ise biraz daha kalın basar; üstelik her biri farklı miktarda. Bu yüzden basılan iki parçanın ihtiyaç duyacağı boşluk payı başlangıçta bir tahmindir. Bunun yerine bir kez ölçüm yapın. Ayarlarda {{ui:workspace.workplane}} altında {{ui:workspace.fitTestMake}}, tablaya bir geçme testi yerleştirir: üzerinde 5 mm'lik bir pim için yedi deliği bulunan 60 × 20 × 4 mm'lik bir plaka (her delik 5 mm artı 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 veya 0,40 mm'nin iki katı olarak çizilmiştir, yanında kabartmalı değeri yazar) ve plakanın yanında duran, üstü hafif pahlı 5 mm'lik pimin kendisi. Sıradan şekillerden oluştuğu için tabladaki diğer parçalarla birlikte desteksiz olarak basılır.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Tablası ileri geri hareket eden bir yazıcıda uzun ve ince pim, etek (brim) olsa bile sallanıp yerinden çıkabilir veya dibi dalgalı basılabilir. Geçme testini oluşturmadan önce {{ui:workspace.fitTestBase}} seçeneğini işaretleyin: pim böylece tablaya tutunan 10 mm'lik küçük bir plaka üzerinde durur. Plakanın yuvasına değmez, tabanındaki küçük bir çıkıntı üzerinde durur; basıldıktan sonra pimi ileri geri bükün, kolayca kopup ayrılır.
 
 Olduğu gibi basın, ardından pimi pahlı ucu önde olacak şekilde en dar delikten başlayarak deliklere itin. **Pimin içinde hâlâ dönebildiği en sıkı delik** yazıcınızın boşluk payını verir. Bu sayıyı {{ui:workspace.printerPlay}} altına yazın veya alanın altındaki değerler arasından tıklayın. Boşluk payı kenar başına milimetre cinsindendir ve tarayıcı bunu her tasarım için saklar; boş bir alan ölçüm yapılmadığı anlamına gelir.

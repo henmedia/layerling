@@ -76,6 +76,8 @@ Työkalut {{ui:clearance.title}} ja {{ui:printCheck.title}} tunnistavat rivan: s
 
 Jokainen tulostin tulostaa reiät hieman pienempinä ja tapit hieman paksumpina kuin ne on piirretty, kukin oman määränsä verran, joten kahden tulostetun osan tarvitsema välys on aluksi arvaus. Mittaa se sen sijaan kerran. Asetuksissa kohdassa {{ui:workspace.workplane}} painike {{ui:workspace.fitTestMake}} asettaa tulostusalustalle sovitustestin: 60 × 20 × 4 mm:n levyn, jossa on seitsemän reikää yhtä 5 mm:n tappia varten – jokainen piirretty 5 mm plus kahdesti 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 tai 0,40 mm, ja vastaava arvo kohokirjoitettuna vieressä – sekä itse 5 mm:n tapin, joka seisoo levyn vieressä pieni viiste yläpäässään. Testi koostuu tavallisista muodoista, joten se tulostuu muun alustan mukana ilman tukia.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Tulostimessa, jonka tulostusalusta liikkuu edestakaisin, korkea ja ohut tappi voi huojua irti tai jäädä alaosastaan aaltoilevaksi, olipa reunus (brim) käytössä tai ei. Valitse {{ui:workspace.fitTestBase}} ennen kuin luot sovitustestin: tappi seisoo tällöin pienen 10 mm:n levyn päällä, joka pitää sen kiinni alustassa. Se ei kosketa levyn syvennystä, vaan lepää sen pohjassa olevan pienen nystyrän päällä; tulostuksen jälkeen taita tappia edestakaisin, niin se napsahtaa irti.
 
 Tulosta testi sellaisenaan ja työnnä sitten tappi viistetty pää edellä reikiin tiukimmasta alkaen. **Tiukin reikä, jossa tappi vielä kiertyy**, kertoo tulostimesi välyksen. Kirjoita sen luku kohtaan {{ui:workspace.printerPlay}} tai napsauta sitä kentän alla olevista arvoista. Välys on per puoli ja millimetreinä, ja selain säilyttää sen kaikkia suunnitelmia varten; tyhjä kenttä tarkoittaa, ettei välystä ole mitattu.

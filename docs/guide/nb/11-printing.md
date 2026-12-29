@@ -76,6 +76,8 @@ Verktøyene {{ui:clearance.title}} og {{ui:printCheck.title}} kjenner til ribben
 
 Alle skrivere skriver ut hull litt mindre og pinner litt tykkere enn de er tegnet, hver med sitt eget avvik, så klaringen to utskrevne deler trenger er først en gjetning. Mål den én gang i stedet. I innstillingene under {{ui:workspace.workplane}} legger knappen {{ui:workspace.fitTestMake}} en pasningstest på platen: en plate på 60 × 20 × 4 mm med sju hull for én 5 mm pinne, hvert tegnet som 5 mm pluss to ganger 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 eller 0,40 mm, med verdien i opphøyd skrift ved siden av, samt selve pinnen på 5 mm som står ved siden av platen med en liten fas på toppen. Den består av vanlige former, så den skrives ut sammen med resten av platen uten støtte.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 På en skriver der utskriftsplaten beveger seg frem og tilbake, kan den høye, tynne pinnen vingle løs eller bli bølgete nederst, enten du bruker brem (brim) eller ikke. Kryss av for {{ui:workspace.fitTestBase}} før du lager pasningstesten: da står pinnen på en liten 10 mm plate som holder seg fast i utskriftsplaten. Den berører ikke veggen i fordypningen på platen, men hviler på en liten knast i bunnen av den; når den er skrevet ut, bøyer du pinnen frem og tilbake, så knekker den løs.
 
 Skriv den ut slik den ligger, og trykk deretter pinnen, med den fasede enden først, inn i hullene fra det trangeste og utover. **Det trangeste hullet pinnen fortsatt kan dreies i,** gir skriverens spillerom. Skriv inn tallet under {{ui:workspace.printerPlay}}, eller klikk på det blant verdiene under feltet. Spillerommet gjelder per side, i millimeter, og nettleseren tar vare på det for alle design; et tomt felt betyr at det ikke er målt.

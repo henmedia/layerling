@@ -76,6 +76,8 @@ Ribban är en nätkropp: vill du ändra den tar du bort den och skapar en ny. Va
 
 Varje skrivare skriver ut hål en aning mindre och tappar en aning tjockare än de är ritade, olika mycket från maskin till maskin, så rätt spelrum mellan två utskrivna delar är i början en gissning. Mät upp det en gång i stället. Under {{ui:workspace.workplane}} i inställningarna lägger {{ui:workspace.fitTestMake}} ett passningstest på plattan: en bricka på 60 × 20 × 4 mm med sju hål för en 5 mm tapp, ritade som 5 mm plus två gånger 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 eller 0,40 mm med siffran upphöjd bredvid, samt själva 5 mm-tappen stående bredvid brickan med en liten fas i toppen. Det består av vanliga former och kan skrivas ut ihop med annat på plattan utan stöd.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 På skrivare där byggbädden åker fram och tillbaka kan den smala, höga tappen börja vibrera loss eller bli vågig nedtill, även med brim. Bocka för {{ui:workspace.fitTestBase}} innan du skapar testet: då står tappen på en liten 10 mm basplatta som fäster stadigt i bädden. Den sitter inte fast i plattans hylsa utan vilar på en liten tapp i botten; efter utskrift vickar du bara tappen fram och tillbaka så snäpper den loss.
 
 Skriv ut testet som det ligger och tryck sedan in tappen, med den fasade änden först, i hålen med början från det trängsta. **Det trängsta hål där tappen fortfarande kan vridas runt** ger din skrivares spel. Skriv in det värdet under {{ui:workspace.printerPlay}}, eller klicka på rätt siffra i listan under fältet. Spelet anges per sida i millimeter och sparas i webbläsaren för alla designer; ett tomt fält betyder att inget värde är uppmätt.

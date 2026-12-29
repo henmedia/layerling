@@ -76,6 +76,8 @@ A nervura é um corpo de malha: para a alterar, apaga-a e volta a criá-la. Cada
 
 Cada impressora imprime os furos um pouco mais pequenos e os pinos um pouco mais grossos do que são desenhados, cada uma na sua medida, pelo que a folga de que duas peças impressas precisam é, de início, uma estimativa. Em vez disso, mede-a uma vez. Nas definições em {{ui:workspace.workplane}}, {{ui:workspace.fitTestMake}} coloca um teste de encaixe na placa: uma placa de 60 × 20 × 4 mm com sete furos para um pino de 5 mm, cada um desenhado com 5 mm mais o dobro de 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 ou 0,40 mm, com o valor em relevo ao lado, e o próprio pino de 5 mm, de pé ao lado da placa com um pequeno chanfro no topo. É feito de formas normais, por isso imprime com o resto da placa, sem suportes.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Numa impressora cuja base se move para a frente e para trás, o pino alto e fino pode abanar e soltar-se ou sair ondulado na base, com ou sem aba (brim). Marca {{ui:workspace.fitTestBase}} antes de criares o teste de encaixe: o pino fica então sobre uma pequena placa de 10 mm que agarra bem à base. Não toca no encaixe da placa, mas assenta numa pequena saliência no fundo; depois de impresso, dobra o pino para a frente e para trás e ele parte-se.
 
 Imprime-o tal como está e depois empurra o pino, com a extremidade chanfrada primeiro, para dentro dos furos a partir do mais apertado. **O furo mais justo em que o pino ainda roda** dá a folga da tua impressora. Escreve o respetivo número em {{ui:workspace.printerPlay}}, ou clica nele entre os valores abaixo do campo. A folga é por lado, em milímetros, e o navegador guarda-a para todos os projetos; um campo vazio significa que não foi medida.

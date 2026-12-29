@@ -881,3 +881,81 @@ export const diagramScenes = Object.fromEntries([
     c.restore();
   `),
 ]);
+
+/** Before/after diagrams for guide features that have no toolbar button of their own. */
+export const guideDiagramScenes = Object.fromEntries([
+  diagramScene("referencePoints", `
+    const drawPin = (x, y, glow = false) => {
+      c.save();
+      if (glow) {
+        c.strokeStyle = GUIDE; c.lineWidth = 2.8;
+        c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.stroke();
+      }
+      c.strokeStyle = ACCENT; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.moveTo(x, y - 9); c.lineTo(x, y + 9); c.stroke();
+      c.fillStyle = "#ffb24b"; c.strokeStyle = "#9d4d00"; c.lineWidth = 2.2;
+      c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.restore();
+    };
+    // Left: larger blue block with marked reference points (corners + top center) and a separate orange block nearby
+    const bL = isoBox(108, 174, 72, 62, 54, BLUE_LIGHT, BLUE, BLUE_DARK);
+    const cL = [(bL.t0[0] + bL.t2[0]) / 2, (bL.t0[1] + bL.t2[1]) / 2];
+    [bL.t0, bL.t1, bL.t2, bL.t3].forEach(([x, y]) => drawPin(x, y, false));
+    drawPin(cL[0], cL[1], true);
+    isoBox(216, 214, 28, 28, 28, ORANGE_LIGHT, ORANGE, ORANGE_DARK);
+    // Right: same blue block with the orange block snapped squarely onto the top-center reference point
+    const bR = isoBox(454, 186, 72, 62, 54, BLUE_LIGHT, BLUE, BLUE_DARK);
+    const cR = [(bR.t0[0] + bR.t2[0]) / 2, (bR.t0[1] + bR.t2[1]) / 2];
+    [bR.t0, bR.t1, bR.t2, bR.t3].forEach(([x, y]) => drawPin(x, y, false));
+    // Glow ring under the snapped part on the center reference point
+    c.save(); c.strokeStyle = GUIDE; c.lineWidth = 2.8;
+    c.beginPath(); c.ellipse(cR[0], cR[1], 24, 12.5, 0, 0, Math.PI * 2); c.stroke(); c.restore();
+    isoBox(cR[0], cR[1] + 12.3, 28, 28, 28, ORANGE_LIGHT, ORANGE, ORANGE_DARK);
+  `),
+
+  diagramScene("guideLines", `
+    // Isometric ground coordinate helper (u down-right, v down-left)
+    const iso = (ox, oy, u, v, z = 0) => [ox + (u - v) * 0.86, oy + (u + v) * 0.44 - z];
+    const drawPlate = (ox, oy) => {
+      // Faint isometric plate diamond
+      poly([iso(ox, oy, -76, -76), iso(ox, oy, 76, -76), iso(ox, oy, 76, 76), iso(ox, oy, -76, 76)], {
+        close: true, fill: "rgba(92, 57, 20, 0.04)", stroke: "rgba(92, 57, 20, 0.16)", lw: 1.4,
+      });
+      // Blue reference block sitting in the back quadrant (u in [-54, -8], v in [-54, -10])
+      const u0 = -54, u1 = -8, v0 = -54, v1 = -10, h = 36;
+      const t0 = iso(ox, oy, u0, v0, h), t1 = iso(ox, oy, u1, v0, h), t2 = iso(ox, oy, u1, v1, h), t3 = iso(ox, oy, u0, v1, h);
+      const b1 = iso(ox, oy, u1, v0, 0), b2 = iso(ox, oy, u1, v1, 0), b3 = iso(ox, oy, u0, v1, 0);
+      poly([t0, t1, t2, t3], { close: true, fill: BLUE_LIGHT, stroke: BLUE_DARK, lw: 1.5 });
+      poly([t3, t2, b2, b3], { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 1.5 });
+      poly([t2, t1, b1, b2], { close: true, fill: BLUE_DARK, stroke: BLUE_DARK, lw: 1.5 });
+      // Two dashed guide lines parallel to its front edges at u = 10 and v = 10
+      const g1a = iso(ox, oy, 10, -76), g1b = iso(ox, oy, 10, 76);
+      const g2a = iso(ox, oy, -76, 10), g2b = iso(ox, oy, 76, 10);
+      dashed(g1a[0], g1a[1], g1b[0], g1b[1], GUIDE, 2.6, [8, 5]);
+      dashed(g2a[0], g2a[1], g2b[0], g2b[1], GUIDE, 2.6, [8, 5]);
+      // Orange handles on the guide lines
+      const h1 = iso(ox, oy, 10, -56), h2 = iso(ox, oy, 56, 10);
+      pt(h1[0], h1[1], { r: 4.8, selected: true });
+      pt(h2[0], h2[1], { r: 4.8, selected: true });
+      // Crossing point at (10, 10)
+      return iso(ox, oy, 10, 10);
+    };
+    // Left: block + two offset guide lines + highlighted crossing
+    const crossL = drawPlate(138, 150);
+    c.save(); c.strokeStyle = GUIDE; c.lineWidth = 2.6;
+    c.beginPath(); c.arc(crossL[0], crossL[1], 10, 0, Math.PI * 2); c.stroke(); c.restore();
+    pt(crossL[0], crossL[1], { r: 4.2, color: GUIDE });
+    // Right: orange block in front-left quadrant (u in [-28, 10], v in [10, 48]) with its visible right base corner snapped right onto (10, 10)
+    const crossR = drawPlate(454, 150);
+    const oxR = 454, oyR = 150, ou0 = -28, ou1 = 10, ov0 = 10, ov1 = 48, oh = 32;
+    const ot0 = iso(oxR, oyR, ou0, ov0, oh), ot1 = iso(oxR, oyR, ou1, ov0, oh), ot2 = iso(oxR, oyR, ou1, ov1, oh), ot3 = iso(oxR, oyR, ou0, ov1, oh);
+    const ob1 = iso(oxR, oyR, ou1, ov0, 0), ob2 = iso(oxR, oyR, ou1, ov1, 0), ob3 = iso(oxR, oyR, ou0, ov1, 0);
+    poly([ot0, ot1, ot2, ot3], { close: true, fill: ORANGE_LIGHT, stroke: ORANGE_DARK, lw: 1.5 });
+    poly([ot3, ot2, ob2, ob3], { close: true, fill: ORANGE, stroke: ORANGE_DARK, lw: 1.5 });
+    poly([ot2, ot1, ob1, ob2], { close: true, fill: ORANGE_DARK, stroke: ORANGE_DARK, lw: 1.5 });
+    // Snap ring right on the visible corner ob1 == crossR = (10, 10, 0)!
+    c.save(); c.strokeStyle = GUIDE; c.lineWidth = 2.6;
+    c.beginPath(); c.arc(crossR[0], crossR[1], 10, 0, Math.PI * 2); c.stroke(); c.restore();
+    pt(crossR[0], crossR[1], { r: 4.2, color: GUIDE });
+  `),
+]);

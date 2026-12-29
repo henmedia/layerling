@@ -412,6 +412,8 @@ Redimensionner une charnière avec {{ui:inspector.keepProportions}} adapte aussi
 
 La {{ui:shape.foldingHandle}} dans {{ui:library.section.connections}} est une poignée de transport qui se rabat à plat, imprimée en place d'un seul coup : une barre avec un bras à chaque bout, et chaque bras finit par un œil rond qui tourne sur un axe sortant d'une chape à côté. Elle est créée rabattue. Chapes et axes reposent sur la face, et la poignée se trouve à {{ui:foldingHandle.play}} au-dessus, l'écart qu'un trancheur laisse entre une pièce et ses supports : après l'impression, poussez-la une fois vers le haut, elle se détache et tourne. Sa carte règle {{ui:foldingHandle.span}} (l'espace entre les bras), {{ui:foldingHandle.reach}} (des axes au bord extérieur de la barre), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} et {{ui:foldingHandle.pin}} ; l'axe reste assez fin pour laisser à l'œil un anneau de 1,2 mm, mais ne fait jamais moins de 1,5 mm. {{ui:foldingHandle.play}} est l'espace autour de chaque axe, à côté de chaque œil et sous la poignée rabattue, 0,3 mm pour commencer ; si vous avez mesuré le jeu de votre imprimante, la poignée part de celui-ci.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Sous {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} pose les chapes sur la face où vous déposez la poignée : groupez-la avec la pièce et les chapes font corps avec elle, tandis que la poignée reste libre. {{ui:foldingHandle.mount.recessed}} met la poignée dans un bac à elle, un fond et un bord autour d'un logement où repose la poignée rabattue, le dessus à fleur du bord, avec de la place pour les doigts devant la barre. La carte indique la taille du bac : enfoncez-le dans une paroi de même épaisseur, ou découpez une ouverture de cette taille avec un trou en boîte et posez le bac dedans. Chaque modification refait la poignée autour de ses axes, elle reste donc en place.
 
 ## Chaîne porte-câbles
@@ -538,6 +540,8 @@ La {{ui:shape.finishingWasher}} (une rosace, Discussion #1131) est la rondelle b
 
 Le {{ui:shape.screwBoss}} est le plot sur lequel on visse un couvercle ou une carte dans un boîtier : rond, percé par le haut. Sous {{ui:prop.screwBossFastener}}, vous choisissez ce qui y entre. Un {{ui:screwBoss.insert}} est une douille en laiton enfoncée au fer à souder : {{ui:prop.screwBossSize}} propose M2 à M5 et #2-56 à 1/4-20, le trou comme le veulent les inserts courants (M3 : 4,0 mm pour un insert de 5,7 mm), un millimètre plus profond que l'insert pour que le plastique repoussé ait de la place, et le plot environ deux fois le trou. Une {{ui:screwBoss.selfTapping}} taille son propre filet : ST2,2 à ST4,2 (DIN 7981), vis pour plastique de 2,5 à 5 mm (K25–K50) ou #2 à #10, avec un avant-trou d'environ 0,8 fois la vis, un plot de 2,5 fois et un trou plus profond d'un millimètre que 2,5 fois la vis. {{ui:screwBoss.custom}} prend le diamètre et la profondeur que vous saisissez.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} et {{ui:prop.screwBossDiameter}} se changent à la main ; sous le diamètre, le panneau indique l'épaisseur de paroi autour du trou et avertit si elle est trop fine pour la fixation. Un trou aussi profond que le plot le traverse. L'entrée du trou a un petit chanfrein pour guider l'insert ou la vis. {{ui:prop.screwBossGussets}} ajoute une à six fines nervures du plot jusqu'au fond ; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} et {{ui:prop.screwBossGussetThickness}} règlent leur portée, leur hauteur et leur épaisseur.
 
 Posez le bossage sur le fond d'une boîte évidée et groupez-le avec elle ; dans le couvercle, un {{ui:shape.counterbore}} en trou au-dessus reçoit la tête de vis. Mis en trou et groupé avec une pièce pleine, il ne découpe que son trou – le logement de l'insert ou de la vis, avec son chanfrein –, ainsi un bloc ou un plot à vous reçoit un trou borgne pour un insert ; le trou s'ouvre là où se trouve son sommet. Les trous imprimés sortent un peu plus petits que dessinés : imprimez d'abord un bossage d'essai et ajustez {{ui:prop.screwBossHole}} d'un ou deux dixièmes.
@@ -563,6 +567,8 @@ Un loquet à agrafe comme sur une trappe de batterie d'appareil photo, à poser 
 ## Nervures
 
 La {{ui:shape.rib}} rigidifie un fond ou une paroi. En {{ui:rib.straight}}, elle a la longueur, la hauteur et l'épaisseur que vous réglez, son {{ui:prop.ribTop}} plat, arrondi ou chanfreiné. En {{ui:rib.gusset}}, c'est un triangle qui renforce une paroi contre le fond : {{ui:prop.ribGussetFoot}} le long du fond, {{ui:prop.ribGussetLeg}} le long de la paroi, les deux bouts coupés court pour s'imprimer proprement.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Si vous activez {{ui:prop.ribFoot}}, la nervure repose sur toute sa longueur sur une plaque mince, centrée dessus et plus étroite qu'elle (celle d'un gousset passe sous son côté au sol) ; la plaque tient la nervure sur le plateau ou le fond, si bien qu'une nervure plus fine tient aussi. Le pied commence trois fois plus large que la nervure et épais de 0,8 mm ; {{ui:prop.ribFootWidth}} se mesure d'un bord à l'autre, la forme est donc aussi large que le pied, et {{ui:prop.ribFootThickness}} depuis le bas.
 

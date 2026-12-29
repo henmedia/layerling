@@ -129,6 +129,8 @@ Notatki zapisują się w projekcie, nie pojawiają się w żadnym eksporcie i mo
 
 Punkt odniesienia to sam znak w przestrzeni, jak kreska ołówkiem albo punkt trasowania w warsztacie: nie należy do żadnej bryły, nigdy nie jest drukowany, a inne rzeczy się do niego przyciągają. Kliknij bryłę prawym przyciskiem i wybierz {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} albo {{ui:contextMenu.markMidpoints}}: punkty pojawią się na górnej ścianie bryły (całego zaznaczenia, jeśli zaznaczyłeś kilka). {{ui:contextMenu.markFaceCenter}} ustawia natomiast punkt na środku płaskiej ściany, na którą kliknięto prawym przyciskiem, na przykład z boku lub na końcu. Gdy ustawiono punkt obrotu, {{ui:contextMenu.markPivot}} stawia punkt dokładnie na nim, więc środek innej części przyciąga się do punktu, wokół którego obraca się zaznaczenie.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Przeciągnij punkt, aby go przesunąć: przyciąga się do narożników, środków krawędzi i ścian brył, do ich rzeczywistych narożników i do innych punktów. Przytrzymaj [[Alt]], aby przesuwać go swobodnie. Albo kliknij go, aby zobaczyć jego współrzędne i wpisać nowe. Są w ustawionej jednostce. Każdą kartę można odsunąć za tytuł, jeśli coś zasłania, osobno: pozostałe zostają na miejscu, a dwukrotne kliknięcie tytułu odkłada ją z powrotem. Karta dotknięta ostatnio stoi przed pozostałymi. **Usuń wszystkie** w karcie albo **Usuń wszystkie punkty odniesienia** w menu prawego przycisku (na bryle albo na pustym miejscu widoku 3D) usuwa naraz wszystkie punkty. {{ui:common.delete}} usuwa punkt.
 - Narzędzie Zmierz też potrafi postawić punkt: {{ui:camera.tapeMarkMiddle}}, do połowy wypełniony znacznik w środku pomiaru, stawia go w jego środku, na przykład w środku okrągłego otworu. Mierzy też od punktu: przyciąga się do punktów odniesienia jak do narożników.
 - Gdy przeciągasz kształt, jego krawędzie i środek przyciągają się do punktu, tak jak do innych kształtów ({{ui:workspace.objectSnap}}). Kątownik też przyciąga się do punktów.
@@ -136,6 +138,8 @@ Punkt odniesienia to sam znak w przestrzeni, jak kreska ołówkiem albo punkt tr
 - AI może je stawiać, wypisywać i usuwać poleceniami `layerling_add_reference_points`, `layerling_list_reference_points` i `layerling_remove_reference_points`.
 
 **Linie pomocnicze:** Kliknij bryłę prawym przyciskiem i wybierz {{ui:contextMenu.guideLine}}, aby umieścić przerywane linie konstrukcyjne równoległe do jednej lub kilku krawędzi jej górnej ściany z odsunięciem w mm (dodatnie = do wewnątrz, ujemne = na zewnątrz, 0 = na krawędzi). Każda linia biegnie do brzegów aktywnej płyty, nigdy nie jest drukowana i jest pokazywana lub ukrywana razem z punktami odniesienia ({{ui:visibility.notes}}). Przesuwane i skalowane kształty przyciągają krawędzie i środek do linii pomocniczych, a przecięcie dwóch linii działa również jako punkt przyciągania. Kliknij pomarańczowy uchwyt linii, aby ją sprawdzić lub usunąć, albo użyj {{ui:contextMenu.removeAllGuideLines}}. AI może je dodawać, wyświetlać i usuwać za pomocą `layerling_add_guide_lines`, `layerling_list_guide_lines` i `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Obrazy referencyjne
 

@@ -598,6 +598,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 {{ui:shape.patties}} لوح مسطّح يحمل نقشًا: استنسل للتزجيج أو الطلاء، أو ختم، أو بساط لدحرجة نقش في الطين، أو قاعدة للأواني، أو شبكة تهوية. تجده في المكتبة تحت {{ui:library.section.decorative}}. يُبنى اللوح من إعداداته في كل مرة، ولذلك يمكن تغيير كل شيء في أي وقت، حتى بعد الحفظ:
 
+![{{ui:shape.patties}}](shot:tool-shape-patties)
+
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}} و{{ui:patties.pattern.dots}} و{{ui:patties.pattern.petals}} و{{ui:patties.pattern.scales}} و{{ui:patties.pattern.waves}} و{{ui:patties.pattern.cells}} و{{ui:patties.pattern.bricks}} و{{ui:patties.pattern.triangles}} و{{ui:patties.pattern.diamonds}} و{{ui:patties.pattern.weave}} و{{ui:patties.pattern.herringbone}} و{{ui:patties.pattern.rays}}، {{ui:patties.pattern.pegboard}} ضمن {{ui:patties.group.patterns}}، وأشكالها تتداخل معًا؛ وضمن {{ui:patties.group.figures}} قلب أو قطرة أو قمر أو صليب أو ورقة أو كفّ حيوان أو سداسي أو نجمة، وكل منها شكل قائم بذاته. اختيار نقش يضعه على بداية جيدة؛ والصفوف التي تحته تعرض بعد ذلك ما يستخدمه هذا النقش فقط. السطر تحت الحقل يذكر عدد الأشكال في اللوح والجزء الذي تأخذه منه.
 - {{ui:prop.pattiesMode}}: الأشكال مقصوصة عبر اللوح، أو واقفة عليه، أو مضغوطة فيه، أو وحدها بلا لوح. الأشكال وحدها، إذا حُوّلت إلى فتحة وجُمعت مع جسم، قصّت نقشها في ذلك الجسم.
 - {{ui:prop.pattiesGap}}: أقل عرض للّوح بين شكلين، بالمليمتر. لا يوجد جسر بين شكلين أرقّ من ذلك، فيبقى الاستنسل قطعة واحدة وتُطبع جسوره. وبين بتلات الزهرة تكون الجسور بنصف هذا العرض، لكن لا تقل عن 0.4 مم، وهو خط واحد من فوهة شائعة. مع {{ui:patties.mode.raised}} تكون الجسور مجرد أخاديد بين الأشكال ولا تُطبع، لذلك تنزل حتى 0.2 مم بخطوات 0.05 مم: فواصل دقيقة بين الطوب لنماذج القطارات. {{ui:prop.pattiesFrame}} هو الحافة المصمتة حول النقش.

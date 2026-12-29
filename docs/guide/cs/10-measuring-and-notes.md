@@ -129,6 +129,8 @@ Poznámky se ukládají v projektu, do exportu se nezahrnují a jejich viditelno
 
 Referenční bod je samostatná značka v prostoru, podobná rysce při práci v dílně. Nepatří žádnému tělesu, netiskne se a ostatní objekty se na něj přichytávají. Klikněte pravým tlačítkem na těleso a vyberte {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} nebo {{ui:contextMenu.markMidpoints}}. Body vzniknou na horní ploše tělesa, případně celého výběru. {{ui:contextMenu.markFaceCenter}} místo toho umístí bod doprostřed rovné stěny, na kterou jste klikli pravým tlačítkem, třeba na boku nebo na konci. Je-li nastaven střed otáčení, {{ui:contextMenu.markPivot}} umístí bod přesně na něj, takže se střed jiného dílu zachytí v bodě, kolem kterého se výběr otáčí.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Bod přesunete tažením: přichytává se k rohům, středům hran a ploch těles, k jejich skutečným rohům a k dalším bodům; podržením [[Alt]] jej uvolníte. Nebo na něj klikněte, abyste viděli souřadnice a zadali nové v nastavených jednotkách. Každou kartu lze přetáhnout za záhlaví samostatně; ostatní zůstanou na místě. Dvojklik ji vrátí a naposledy použitá karta se zobrazí vpředu. **Odstranit všechny** na kartě nebo v nabídce pravého tlačítka odstraní všechny body najednou. {{ui:common.delete}} odstraní jednotlivý bod.
 - Bod vytvoří i měřicí nástroj: {{ui:camera.tapeMarkMiddle}}, napůl vyplněná značka uprostřed měření, označí jeho střed, například střed kruhového otvoru. Měřit lze také od takového bodu: pásmo se k referenčním bodům přichytává stejně jako k rohům.
 - Při tažení se na body přichytávají hrany i středy tvarů, stejně jako na jiná tělesa při {{ui:workspace.objectSnap}}. Přichytává se i úhelník.
@@ -136,6 +138,8 @@ Referenční bod je samostatná značka v prostoru, podobná rysce při práci v
 - AI je může vytvářet, vypisovat a odstraňovat pomocí `layerling_add_reference_points`, `layerling_list_reference_points` a `layerling_remove_reference_points`.
 
 **Vodicí čáry:** Klikněte pravým tlačítkem na těleso a zvolte {{ui:contextMenu.guideLine}}, abyste umístili přerušované konstrukční čáry rovnoběžné s jednou nebo více hranami horní plochy, s odsazením v mm (kladné = dovnitř, záporné = ven, 0 = na hraně). Každá čára sahá k okrajům aktivní podložky, nikdy se netiskne a zobrazuje či skrývá se společně s referenčními body ({{ui:visibility.notes}}). Přetahované a škálované tvary se okraji i středem přichytávají k vodicím čarám a křížení dvou čar funguje rovněž jako záchytný bod. Kliknutím na oranžový úchyt čáry ji zobrazíte nebo smažete, případně použijte {{ui:contextMenu.removeAllGuideLines}}. AI je umí přidávat, vypisovat a mazat pomocí `layerling_add_guide_lines`, `layerling_list_guide_lines` a `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referenční obrázky
 

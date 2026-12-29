@@ -412,6 +412,8 @@ Schaal je een scharnier met {{ui:inspector.keepProportions}}, dan schalen pen, b
 
 De {{ui:shape.foldingHandle}} onder {{ui:library.section.connections}} is een draaggreep die plat klapt en in één keer kant-en-klaar wordt geprint: een beugel met aan elk eind een arm, en elke arm eindigt in een rond oog dat draait om een pen die uit een lager ernaast steekt. Hij wordt dichtgeklapt gemaakt. Lagers en pennen staan op het vlak, en de greep ligt {{ui:foldingHandle.play}} erboven, de spleet die een slicer tussen een onderdeel en zijn steunen laat: druk hem na het printen één keer omhoog en hij komt los en draait. In zijn kaart stel je {{ui:foldingHandle.span}} (de ruimte tussen de armen), {{ui:foldingHandle.reach}} (van de pennen tot de buitenkant van de beugel), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} en {{ui:foldingHandle.pin}} in; de pen blijft dun genoeg om het oog een ring van 1,2 mm te laten, maar is nooit dunner dan 1,5 mm. {{ui:foldingHandle.play}} is de spleet rond elke pen, naast elk oog en onder de dichtgeklapte greep, om te beginnen 0,3 mm; heb je de speling van je printer gemeten, dan begint de greep daarmee.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Onder {{ui:foldingHandle.mount}} zet {{ui:foldingHandle.mount.external}} de lagers op het vlak waar je de greep op laat vallen: groepeer hem met het lichaam en de lagers worden er één mee, terwijl de greep vrij blijft. {{ui:foldingHandle.mount.recessed}} legt de greep in een eigen bak, een bodem en een rand rond een uitsparing waarin de dichtgeklapte greep ligt, bovenkant gelijk met de rand en met ruimte voor de vingers voor de beugel. De kaart toont de maat van de bak: laat hem zakken in een even dikke wand, of snijd met een balkgat een opening van die maat en zet de bak erin. Elke wijziging maakt de greep opnieuw rond zijn pennen, zodat hij blijft waar hij is.
 
 ## Kabelrups
@@ -538,6 +540,8 @@ De {{ui:shape.finishingWasher}} (een rozet, Discussion #1131) is de gewelfde rin
 
 De {{ui:shape.screwBoss}} is de paal waaraan in een behuizing een deksel of een printplaat wordt geschroefd: rond, met een gat van boven. Onder {{ui:prop.screwBossFastener}} kies je wat erin komt. Een {{ui:screwBoss.insert}} is een messing insert die je met de soldeerbout inperst: {{ui:prop.screwBossSize}} biedt M2 tot M5 en #2-56 tot 1/4-20, het gat zoals gangbare inserts het willen (M3: 4,0 mm voor een insert van 5,7 mm lang), een millimeter dieper dan de insert zodat het verdrongen plastic ruimte heeft, en de paal ongeveer twee keer het gat. Een {{ui:screwBoss.selfTapping}} snijdt zelf zijn draad: ST2,2 tot ST4,2 (DIN 7981), kunststofschroeven van 2,5 tot 5 mm (K25–K50) of #2 tot #10, met een voorboring van ongeveer 0,8 × de schroef, de paal 2,5 × en het gat een millimeter dieper dan 2,5 × de schroef. {{ui:screwBoss.custom}} neemt de diameter en diepte die je invult.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} en {{ui:prop.screwBossDiameter}} pas je met de hand aan; onder de diameter staat hoe dik de wand rond het gat is, met een waarschuwing als die dunner is dan de bevestiging wil. Een gat zo diep als de paal gaat erdoor. De opening heeft een kleine afschuining, zodat insert of schroef de weg vinden. {{ui:prop.screwBossGussets}} zet een tot zes dunne ribben van de paal naar de bodem; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} en {{ui:prop.screwBossGussetThickness}} bepalen hoe ver, hoe hoog en hoe dik.
 
 Zet de paal op de bodem van een uitgeholde doos en groepeer hem ermee; in het deksel neemt een {{ui:shape.counterbore}} als gat erboven de schroefkop op. Als gat ingesteld en gegroepeerd met een massief deel snijdt hij alleen zijn gat – de holte voor het inzetstuk of de schroef, met de afschuining –, zodat een eigen blok of paaltje een blind gat voor een inzetstuk krijgt; het gat begint waar zijn bovenkant ligt. Geprinte gaten worden iets kleiner dan getekend: print eerst één paal als proef en pas {{ui:prop.screwBossHole}} een of twee tiende aan.
@@ -563,6 +567,8 @@ Een klemsluiting zoals op een batterijvak van een camera, om zelf op elke doos o
 ## Ribben
 
 De {{ui:shape.rib}} verstijft een bodem of een wand. Als {{ui:rib.straight}} is hij zo lang, hoog en dik als je instelt, de {{ui:prop.ribTop}} vlak, rond of afgeschuind. Als {{ui:rib.gusset}} is het een driehoek die een wand tegen de bodem steunt: {{ui:prop.ribGussetFoot}} over de bodem, {{ui:prop.ribGussetLeg}} tegen de wand, beide uiteinden kort afgesneden zodat ze netjes printen.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Zet je {{ui:prop.ribFoot}} aan, dan staat de rib over zijn hele lengte op een dunne plaat, in het midden erop en smaller dan die plaat (bij een knoopplaat onder de kant langs de bodem); de plaat houdt de rib vast op het printbed of de bodem, zodat ook een dunnere rib blijft staan. De voet begint drie keer zo breed als de rib en 0,8 mm dik; {{ui:prop.ribFootWidth}} meet je over de hele breedte, dus de vorm is zo breed als de voet, en {{ui:prop.ribFootThickness}} van onderen naar boven.
 

@@ -413,6 +413,8 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:library.section.connections}}にある{{ui:shape.foldingHandle}}は、1 回のプリントで組み立てまでできる、平らに折りたためる持ち手です。バーの両はしにアームが付いており、各アームの先の丸い輪が、となりの支えから出たピンのまわりで回ります。できたときは折りたたんだ状態です。支えとピンは面の上に立ち、ハンドル本体はその上に{{ui:foldingHandle.play}}（スライサーがパーツとサポートのあいだに空けるのと同じすき間）だけ浮いています。プリントしたあと一度上に押し上げると、くっつきが外れて回るようになります。設定カードでは{{ui:foldingHandle.span}}（アームとアームのあいだの幅）、{{ui:foldingHandle.reach}}（ピンからバーの外側までの長さ）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}}、{{ui:foldingHandle.pin}}を決められます。ピンの太さは、アームの輪に 1.2 mm の厚さが残る範囲におさえられますが、1.5 mm より細くなることはありません。{{ui:foldingHandle.play}}はピンのまわり、輪の横、折りたたんだハンドルの下に空くすき間で、最初は 0.3 mm（プリンターのあそびを測ったことがあればその値）から始まります。
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 {{ui:foldingHandle.mount}}の{{ui:foldingHandle.mount.external}}では、置いた面の上に支えが置かれます。ボディとグループ化すると支えがボディと一体になり、ハンドルは動くまま残ります。{{ui:foldingHandle.mount.recessed}}ではハンドル専用のトレイの中におさまり、折りたたんだハンドルがくぼみの中に入って上面がふちと平らになり、バーの手前には指を入れるスペースもできます。カードにはトレイの大きさが表示されるので、同じ厚さの壁にうめこむか、ボックスの穴で同じ大きさの切り欠きを作ってトレイをはめこんでください。設定を変えるたびにピンの位置を中心に作り直されるため、ハンドルがその場からずれません。
 
 ## ケーブルチェーン
@@ -539,6 +541,8 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 
 {{ui:shape.screwBoss}}は、ケースの中でふたや基板をねじ留めするための柱（上から穴が開いた丸い柱）です。{{ui:prop.screwBossFastener}}で中に入れるものを選びます。{{ui:screwBoss.insert}}ははんだごてで押しこむ真ちゅう製のナットです。{{ui:prop.screwBossSize}}では M2〜M5 と #2-56〜1/4-20 が選べ、一般的なインサートに合う穴（M3 の長さ 5.7 mm のインサートなら 4.0 mm）が開き、押し出されたプラスチックが逃げられるようインサートより 1 mm 深く、柱の太さは穴の約 2 倍になります。{{ui:screwBoss.selfTapping}}は自分でねじ山を切って入るねじです。ST2.2〜ST4.2（DIN 7981）、プラスチック用ねじ 2.5〜5 mm（K25〜K50）、#2〜#10 があり、下穴はねじの約 0.8 倍、柱は 2.5 倍、穴の深さはねじの太さの 2.5 倍に 1 mm を足した値になります。{{ui:screwBoss.custom}}では穴の直径と深さを自分で入力できます。
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}、{{ui:prop.screwBossHoleDepth}}、{{ui:prop.screwBossDiameter}}は手入力で変えられます。直径の下には穴のまわりの壁の厚さが表示され、留めるものに必要な厚さよりうすくなると警告が出ます。柱と同じ深さにすると貫通穴になります。穴の入口にはインサートやねじが入りやすいよう小さな面取りがあります。{{ui:prop.screwBossGussets}}を使うと、柱から底面に向かって 1〜6 本のうすい三角リブを追加できます。{{ui:prop.screwBossReach}}、{{ui:prop.screwBossGussetHeight}}、{{ui:prop.screwBossGussetThickness}}で、どれだけ外へ広げ、どれだけ高くし、どれだけ厚くするかを決めます。
 
 中空にした箱の底面にボスを立てて箱とグループ化し、ふた側の真上に穴にした{{ui:shape.counterbore}}を置いてねじの頭を受けます。ボスそのものを穴にしてソリッドのパーツとグループ化すると、ボスの穴の部分だけ（インサートやねじが入るくぼみと面取り）が切り抜かれるので、自分で作ったブロックや柱にもインサート用の止まり穴を開けられます（穴はボスの上面の位置から開きます）。プリントした穴は設計図より少し小さめに出るので、まずボスを 1 つプリントして{{ui:prop.screwBossHole}}を 0.1〜0.2 mm 調整してください。
@@ -564,6 +568,8 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 ## リブ
 
 {{ui:shape.rib}}は底や壁をじょうぶにします。{{ui:rib.straight}}では設定した長さ・高さ・厚さのリブになり、{{ui:prop.ribTop}}を平ら・丸い・面取りから選べます。{{ui:rib.gusset}}では壁と底を斜めに支える三角形になり、{{ui:prop.ribGussetFoot}}で底に沿う長さ、{{ui:prop.ribGussetLeg}}で壁に沿う高さを決め、両はしはきれいにプリントできるよう少し切り落とされています。
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 {{ui:prop.ribFoot}}をオンにすると、リブはその全長にわたって、真ん中に乗るようにそれより広い（三角リブでは底に沿う辺の下にある）うすい板の上に立ちます。これによりベッドや底にしっかりくっつき、うすいリブでも倒れず立ちます。足は最初はリブの 3 倍の幅、厚さ 0.8 mm で始まります。{{ui:prop.ribFootWidth}}は全体の幅で測るためシェイプの幅は足と同じになり、{{ui:prop.ribFootThickness}}は底から上へ測ります。
 

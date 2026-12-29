@@ -129,6 +129,8 @@ Notities worden in het ontwerp opgeslagen, komen in geen enkele export terecht e
 
 Een referentiepunt is een kaal merkteken in de ruimte, zoals een potloodstreep of een aftekenpunt in een werkplaats: het hoort bij geen enkel lichaam, wordt nooit geprint, en andere dingen klikken eraan vast. Klik met rechts op een lichaam en kies {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} of {{ui:contextMenu.markMidpoints}}: de punten verschijnen op het bovenvlak van het lichaam (van de hele selectie, als je er meerdere hebt geselecteerd). {{ui:contextMenu.markFaceCenter}} zet er in plaats daarvan een in het midden van het vlakke vlak waarop je rechtsklikte, bijvoorbeeld aan een zijkant of een uiteinde. Is er een draaipunt gezet, dan zet {{ui:contextMenu.markPivot}} er precies een op, zodat het midden van een ander onderdeel vastklikt op het punt waar de selectie om draait.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Sleep een punt om het te verplaatsen: het klikt vast aan de hoeken, het midden van randen en vlakken van lichamen, aan hun echte hoeken en aan andere punten; houd [[Alt]] ingedrukt om het vrij te laten. Of klik erop om de coördinaten te zien en nieuwe te typen; ze gebruiken de eenheid die je hebt ingesteld. Elke kaart kun je aan zijn titel wegslepen als die iets bedekt, en wel afzonderlijk: de andere blijven waar ze zijn, en een dubbelklik op de titel zet hem terug. De kaart die je het laatst hebt aangeraakt, ligt voor de andere. **Alles verwijderen** in een kaart, of **Alle referentiepunten verwijderen** in het rechtsklikmenu (van een lichaam of van een lege plek van de 3D-weergave), verwijdert alle punten in één keer. {{ui:common.delete}} verwijdert het punt.
 - Het meetlint kan ook een punt zetten: {{ui:camera.tapeMarkMiddle}}, het half gevulde merkteken in het midden van een meting, zet er een in het midden, bijvoorbeeld in het middelpunt van een rond gat. En het meet vanaf een punt: het meetlint klikt vast aan referentiepunten zoals aan hoeken.
 - Sleep je een vorm, dan klikken zijn randen en zijn midden vast aan een punt, zoals ze aan andere vormen vastklikken ({{ui:workspace.objectSnap}}). Ook de winkelhaak klikt vast aan punten.
@@ -136,6 +138,8 @@ Een referentiepunt is een kaal merkteken in de ruimte, zoals een potloodstreep o
 - Een AI kan ze markeren, opsommen en verwijderen met `layerling_add_reference_points`, `layerling_list_reference_points` en `layerling_remove_reference_points`.
 
 **Hulplijnen:** Klik met rechts op een lichaam en kies {{ui:contextMenu.guideLine}} om gestippelde hulplijnen parallel aan een of meer randen van het bovenvlak te plaatsen, met een afstand in mm (positief = naar binnen, negatief = naar buiten, 0 = op de rand). Elke lijn loopt tot de randen van de actieve bouwplaat, wordt nooit geprint en wordt samen met de referentiepunten getoond of verborgen ({{ui:visibility.notes}}). Vormen die worden versleept of geschaald klikken met randen en midden vast aan hulplijnen, en kruispunten van twee hulplijnen werken ook als snap-punt. Klik op de oranje greep van een hulplijn om die te bekijken of te verwijderen, of gebruik {{ui:contextMenu.removeAllGuideLines}}. Een AI kan ze toevoegen, opvragen en verwijderen met `layerling_add_guide_lines`, `layerling_list_guide_lines` en `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referentieafbeeldingen
 

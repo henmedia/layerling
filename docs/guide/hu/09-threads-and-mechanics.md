@@ -413,6 +413,8 @@ Egy zsanér átméretezése a {{ui:inspector.keepProportions}} opcióval együtt
 
 A {{ui:library.section.connections}} alatti {{ui:shape.foldingHandle}} laposra lehajtható hordfogantyú, amely egyben, összeszerelve nyomtatódik: egy kengyel, mindkét végén egy karral, és mindegyik kar egy kerek szemben végződik, amely a mellette lévő fülből kiálló csapon fordul. Lehajtva készül. A fülek és a csapok a felületen állnak, a fogantyú pedig {{ui:foldingHandle.play}} távolságra fekszik fölötte, ahogy a szeletelő rést hagy az alkatrész és a támaszai között: nyomtatás után told fel egyszer, elválik és fordul. A kártyáján beállítod a {{ui:foldingHandle.span}} (a karok közti hely), a {{ui:foldingHandle.reach}} (a csapoktól a kengyel külső oldaláig), a {{ui:foldingHandle.grip}}, a {{ui:foldingHandle.armWidth}}, a {{ui:foldingHandle.thickness}} és a {{ui:foldingHandle.pin}} értékét; a csap elég vékony marad, hogy a szemnek 1,2 mm-es gyűrűje maradjon, de a csap sosem vékonyabb 1,5 mm-nél. A {{ui:foldingHandle.play}} a rés minden csap körül, minden szem mellett és a lehajtott fogantyú alatt, kezdetnek 0,3 mm; ha megmérted a nyomtatód hézagát, a fogantyú azzal indul.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 A {{ui:foldingHandle.mount}} alatt a {{ui:foldingHandle.mount.external}} a füleket arra a felületre teszi, amelyre a fogantyút ejted: csoportosítsd a testtel, és a fülek egybeolvadnak vele, a fogantyú pedig szabad marad. A {{ui:foldingHandle.mount.recessed}} a fogantyút saját tálcába teszi, egy fenékbe és peremmel körülvett mélyedésbe, amelyben a lehajtott fogantyú fekszik, egy síkban a peremmel és hellyel az ujjaknak a kengyel előtt. A kártya mutatja a tálca méretét: süllyeszd egy ugyanolyan vastag falba, vagy vágj ekkora nyílást egy téglatest lyukkal, és tedd bele a tálcát. Minden változtatás a csapjai körül építi újra a fogantyút, így ott marad, ahol van.
 
 ## Energialánc
@@ -541,6 +543,8 @@ A(z) {{ui:shape.finishingWasher}} (rozetta, Discussion #1131) a süllyesztett va
 
 A {{ui:shape.screwBoss}} az az oszlop, amelyre egy dobozban a fedelet vagy a panelt csavarozzák: kerek, felülről furattal. A {{ui:prop.screwBossFastener}} mezőben választod ki, mi kerül bele. A {{ui:screwBoss.insert}} pákával beolvasztott sárgaréz betét: a {{ui:prop.screwBossSize}} M2–M5 és #2-56–1/4-20 méreteket kínál, a furatot úgy, ahogy a szokásos betétek kérik (M3: 4,0 mm egy 5,7 mm hosszú betéthez), egy milliméterrel mélyebben, mint a betét, hogy a kiszorított műanyagnak legyen helye, az oszlopot pedig nagyjából kétszer olyan vastagra, mint a furat. A {{ui:screwBoss.selfTapping}} maga vágja a menetet: ST2,2–ST4,2 (DIN 7981), 2,5–5 mm (K25–K50)-es műanyagcsavarok vagy #2–#10, a furat kb. 0,8-szorosa a csavarnak, az oszlop 2,5-szöröse, a furat pedig egy milliméterrel mélyebb 2,5 csavarnyinál. A {{ui:screwBoss.custom}} a beírt átmérőt és mélységet veszi.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 A {{ui:prop.screwBossHole}}, a {{ui:prop.screwBossHoleDepth}} és a {{ui:prop.screwBossDiameter}} kézzel is módosítható; az átmérő alatt látszik, milyen vastag a fal a furat körül, és figyelmeztetés jön, ha vékonyabb, mint amit a rögzítés kér. Az oszlopnyi mély furat átmenő. A furat szája kis letörést kap, hogy a betét vagy a csavar betaláljon. A {{ui:prop.screwBossGussets}} egy–hat vékony bordát tesz az oszloptól az aljig; a {{ui:prop.screwBossReach}}, a {{ui:prop.screwBossGussetHeight}} és a {{ui:prop.screwBossGussetThickness}} szabja meg, milyen messzire, magasra és vastagra.
 
 Állítsd az oszlopot egy kiüregelt doboz aljára, és csoportosítsd vele; a fedélben fölötte egy furatként használt {{ui:shape.counterbore}} fogadja a csavarfejet. Furatként beállítva és tömör alkatrésszel csoportosítva csak a saját furatát vágja ki – a betét vagy a csavar fészkét, a letöréssel együtt –, így egy saját tömb vagy oszlop zsákfuratot kap a betétnek; a furat ott kezdődik, ahol a teteje van. A nyomtatott furatok kicsit kisebbek a rajzoltnál: először nyomtass egy próbaoszlopot, és állíts a {{ui:prop.screwBossHole}} értékén egy-két tizedet.
@@ -566,6 +570,8 @@ A {{ui:lid.latchWidth}} és a {{ui:lid.latchGrip}} úgy működik, mint a fedél
 ## Bordák
 
 A {{ui:shape.rib}} egy alapot vagy falat merevít. {{ui:rib.straight}} formájában olyan hosszú, magas és vastag, amilyenre állítod, a {{ui:prop.ribTop}} lapos, kerek vagy letört. {{ui:rib.gusset}} formájában háromszög, amely a falat az aljhoz támasztja: {{ui:prop.ribGussetFoot}} az alj mentén, {{ui:prop.ribGussetLeg}} fel a falon, mindkét vége röviden levágva, hogy szépen nyomtatódjon.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Ha bekapcsolod a {{ui:prop.ribFoot}} kapcsolót, a borda teljes hosszában egy vékony lemezen áll, annak közepén, és a lemez szélesebb nála ({{ui:rib.gusset}} formájában az alj mentén futó oldala alatt); a lemez a tárgyasztalon vagy az aljon tartja a bordát, így a vékonyabb borda is megáll. A talp kezdetben háromszor olyan széles, mint a borda, és 0,8 mm vastag; a {{ui:prop.ribFootWidth}} a teljes szélességet méri, így az alakzat olyan széles, mint a talp, a {{ui:prop.ribFootThickness}} pedig alulról felfelé értendő.
 

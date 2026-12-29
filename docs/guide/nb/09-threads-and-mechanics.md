@@ -413,6 +413,8 @@ Skalerer du et hengsel med {{ui:inspector.keepProportions}}, skaleres også pinn
 
 Formen {{ui:shape.foldingHandle}} i {{ui:library.section.connections}} er et bærehåndtak som felles flatt ned, skrevet ut ferdig montert i én omgang: en stang med en arm i hver ende, der hver arm ender i et rundt øye som dreier på en pinne som stikker ut av et festeøre ved siden av. Det lages nedfelt. Festeører og pinner står på flaten, og håndtaket ligger {{ui:foldingHandle.play}} over den, det samme mellomrommet en slicer legger mellom en del og støtten sin: etter utskrift trykker du det opp én gang, så løsner det og dreier. Kortet til formen stiller inn {{ui:foldingHandle.span}} (rommet mellom armene), {{ui:foldingHandle.reach}} (fra pinnene til den fjerne siden av stangen), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} og {{ui:foldingHandle.pin}}; pinnen holdes tynn nok til at øyet beholder en ring på 1,2 mm, men blir aldri tynnere enn 1,5 mm. {{ui:foldingHandle.play}} er spalten rundt hver pinne, ved siden av hvert øye og under det nedfelte håndtaket, 0,3 mm fra starten av; hvis du har målt skriverens spillerom, starter håndtaket med det.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Under {{ui:foldingHandle.mount}} setter {{ui:foldingHandle.mount.external}} festeørene på flaten håndtaket slippes ned på: grupper det med legemet, så føyes festeørene sammen med det, mens håndtaket forblir fritt. {{ui:foldingHandle.mount.recessed}} legger håndtaket inn i et eget trau, en bunn og en kant rundt en lomme som det nedfelte håndtaket ligger i, med toppen i flukt med kanten og med plass til fingrene foran stangen. Kortet viser størrelsen på trauet: senk det inn i en vegg som er like tykk, eller skjær ut en åpning i den størrelsen med et bokshull og sett trauet inn. Hver endring lager håndtaket på nytt rundt pinnene sine, så det blir stående der det er.
 
 ## Kabelkjede
@@ -539,6 +541,8 @@ Sylinderhodeskruer selges etter lengden under hodet, mens senkeskruer selges ett
 
 Formen {{ui:shape.screwBoss}} er stolpen som et lokk eller et kretskort skrus fast i inne i et kabinett: en rund stolpe med et hull ovenfra. Under {{ui:prop.screwBossFastener}} velger du hva som skal inn i den. En {{ui:screwBoss.insert}} er en messinginnsats som presses inn med en loddebolt: {{ui:prop.screwBossSize}} tilbyr M2 til M5 og #2-56 til 1/4-20, med hullet slik vanlige innsatser krever det (M3: 4,0 mm for en 5,7 mm lang innsats), én millimeter dypere enn innsatsen slik at plasten den skyver unna har plass, og stolpen omtrent dobbelt så tykk som hullet. En {{ui:screwBoss.selfTapping}} skjærer sin egen gjenge: ST2.2 til ST4.2 (DIN 7981), plastskruer på 2,5 til 5 mm (K25–K50) eller #2 til #10, med et forboringshull på omtrent 0,8 ganger skruen, stolpen 2,5 ganger skruen og hullet én millimeter dypere enn 2,5 skruediametere. {{ui:screwBoss.custom}} tar den diameteren og dybden du skriver inn.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} og {{ui:prop.screwBossDiameter}} kan endres for hånd; under diameteren viser panelet hvor tykk veggen rundt hullet er, og advarer når den er tynnere enn festeelementet krever. Et hull som er like dypt som stolpen går rett gjennom. Munningen på hullet har en liten fas, slik at innsatsen eller skruen finner veien inn. {{ui:prop.screwBossGussets}} legger til én til seks tynne ribber fra stolpen ned til bunnen; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} og {{ui:prop.screwBossGussetThickness}} bestemmer hvor langt ut, hvor høye og hvor tykke de er.
 
 Sett sokkelen på bunnen av en uthulet boks og grupper den med boksen; i lokket tar en {{ui:shape.counterbore}} som hull over den imot skruehodet. Satt som hull og gruppert med en massiv del skjærer sokkelen bare ut hullet sitt – lommen for innsatsen eller skruen, med fasen sin – slik at en blokk eller en egen stolpe får et blindhull til en innsats; hullet åpner seg der toppen av sokkelen er. Utskrevne hull blir litt mindre enn tegnet: skriv ut én sokkel først og juster {{ui:prop.screwBossHole}} med en tidel eller to.
@@ -564,6 +568,8 @@ En klipslås som på batteriluken på et kamera, til å sette på en hvilken som
 ## Ribber
 
 Formen {{ui:shape.rib}} stiver av en bunn eller en vegg. Som {{ui:rib.straight}} er den så lang, høy og tykk som du stiller inn, med {{ui:prop.ribTop}} flat, rund eller faset. Som {{ui:rib.gusset}} er den en trekant som støtter opp en vegg mot bunnen: {{ui:prop.ribGussetFoot}} langs bunnen og {{ui:prop.ribGussetLeg}} oppover veggen, begge ender skåret kort av slik at de skrives ut rent.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Med {{ui:prop.ribFoot}} slått på står ribben på en tynn plate langs hele lengden sin, sentrert under den og bredere enn den (foten på en forsterkningskile ligger under siden langs bunnen), som holder den fast på utskriftsplaten eller bunnen slik at også en tynnere ribbe står støtt. Foten starter tre ganger så bred som ribben og 0,8 mm tykk; {{ui:prop.ribFootWidth}} måles helt på tvers, så formen er så bred som foten, og {{ui:prop.ribFootThickness}} måles nedenfra og opp.
 

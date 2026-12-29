@@ -413,6 +413,8 @@ Skalowanie zawiasu z włączonym {{ui:inspector.keepProportions}} skaluje wraz z
 
 {{ui:shape.foldingHandle}} w {{ui:library.section.connections}} to uchwyt do noszenia, który składa się na płasko i drukuje od razu w całości: pałąk z ramieniem na każdym końcu, a każde ramię kończy się okrągłym oczkiem, które obraca się na sworzniu wystającym z ucha obok. Powstaje złożony. Ucha i sworznie stoją na ścianie, a uchwyt leży {{ui:foldingHandle.play}} nad nią, jak szczelina, którą slicer zostawia między częścią a podporami: po wydruku pchnij go raz w górę, odklei się i obraca. Na jego karcie ustawiasz {{ui:foldingHandle.span}} (miejsce między ramionami), {{ui:foldingHandle.reach}} (od sworzni do zewnętrznej krawędzi pałąka), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} i {{ui:foldingHandle.pin}}; sworzeń pozostaje na tyle cienki, by oczku został pierścień 1,2 mm, ale nigdy nie jest cieńszy niż 1,5 mm. {{ui:foldingHandle.play}} to szczelina wokół każdego sworznia, obok każdego oczka i pod złożonym uchwytem, na początek 0,3 mm; jeśli zmierzyłeś luz swojej drukarki, uchwyt zaczyna od niego.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 W {{ui:foldingHandle.mount}} opcja {{ui:foldingHandle.mount.external}} stawia ucha na ścianie, na którą upuszczasz uchwyt: zgrupuj go z bryłą, a ucha się z nią połączą, podczas gdy uchwyt pozostaje wolny. {{ui:foldingHandle.mount.recessed}} kładzie uchwyt we własnym korytku, dnie i obrzeżu wokół wgłębienia, w którym leży złożony uchwyt, równo z krawędzią i z miejscem na palce przed pałąkiem. Karta pokazuje rozmiar korytka: wpuść je w równie grubą ściankę albo wytnij otwór tego rozmiaru otworem prostopadłościennym i włóż korytko. Każda zmiana tworzy uchwyt od nowa wokół sworzni, więc zostaje tam, gdzie jest.
 
 ## Prowadnik kabli
@@ -539,6 +541,8 @@ Aby stępić ostrą krawędź na brzegu pogłębienia walcowego, ustaw {{ui:prop
 
 {{ui:shape.screwBoss}} to słupek, do którego w obudowie przykręca się pokrywkę albo płytkę: okrągły, z otworem od góry. W polu {{ui:prop.screwBossFastener}} wybierasz, co do niego wejdzie. {{ui:screwBoss.insert}} to mosiężna wkładka wtapiana lutownicą: {{ui:prop.screwBossSize}} oferuje M2 do M5 i #2-56 do 1/4-20, otwór taki, jakiego chcą typowe wkładki (M3: 4,0 mm na wkładkę długości 5,7 mm), o milimetr głębszy niż wkładka, żeby wypchnięte tworzywo miało miejsce, a tulejkę około dwa razy grubszą od otworu. {{ui:screwBoss.selfTapping}} sam nacina gwint: ST2,2 do ST4,2 (DIN 7981), wkręty do tworzyw 2,5 do 5 mm (K25–K50) albo #2 do #10, z otworem wstępnym około 0,8 średnicy wkrętu, tulejką 2,5 razy grubszą i otworem o milimetr głębszym niż 2,5 średnicy wkrętu. {{ui:screwBoss.custom}} bierze średnicę i głębokość, które wpiszesz.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} i {{ui:prop.screwBossDiameter}} można zmienić ręcznie; pod średnicą podana jest grubość ścianki wokół otworu, z ostrzeżeniem, gdy jest cieńsza, niż wymaga mocowanie. Otwór tak głęboki jak tulejka jest przelotowy. Wlot otworu ma małą fazę, żeby wkładka albo wkręt trafiły. {{ui:prop.screwBossGussets}} dodaje od jednego do sześciu cienkich żeber od tulejki do dna; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} i {{ui:prop.screwBossGussetThickness}} ustalają ich zasięg, wysokość i grubość.
 
 Postaw tulejkę na dnie wydrążonego pudełka i zgrupuj z nim; w pokrywce nad nią {{ui:shape.counterbore}} jako otwór przyjmie łeb śruby. Ustawiony jako otwór i zgrupowany z pełną częścią wycina tylko swój otwór (gniazdo na wkładkę lub wkręt, z fazą), więc własny blok lub słupek dostaje ślepy otwór na wkładkę; otwór zaczyna się tam, gdzie jest jego góra. Drukowane otwory wychodzą nieco mniejsze niż narysowane: najpierw wydrukuj jedną tulejkę na próbę i popraw {{ui:prop.screwBossHole}} o jedną, dwie dziesiąte.
@@ -564,6 +568,8 @@ Zapięcie z klipsem jak na klapce baterii aparatu, do samodzielnego założenia 
 ## Żebra
 
 {{ui:shape.rib}} usztywnia dno albo ściankę. Jako {{ui:rib.straight}} ma długość, wysokość i grubość, jakie ustawisz, {{ui:prop.ribTop}} płaską, zaokrągloną albo fazowaną. Jako {{ui:rib.gusset}} jest trójkątem, który podpiera ściankę o dno: {{ui:prop.ribGussetFoot}} wzdłuż dna, {{ui:prop.ribGussetLeg}} w górę ścianki, oba końce krótko ścięte, żeby ładnie się drukowały.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Gdy włączysz {{ui:prop.ribFoot}}, żebro stoi na całej długości na cienkiej płytce, pośrodku niej i węższe od niej (przy węzłówce pod bokiem leżącym na dnie); płytka trzyma żebro na stole drukarki albo na dnie, więc stoi też cieńsze żebro. Stopka jest na początku trzy razy szersza od żebra i ma 0,8 mm grubości; {{ui:prop.ribFootWidth}} liczy się na całą szerokość, więc kształt jest tak szeroki jak stopka, a {{ui:prop.ribFootThickness}} od dołu w górę.
 

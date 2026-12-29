@@ -412,6 +412,8 @@ Scaling a hinge with {{ui:inspector.keepProportions}} scales the pin, leaf thick
 
 The {{ui:shape.foldingHandle}} in {{ui:library.section.connections}} is a carry handle that folds flat, printed in place in one go: a bar with an arm at each end, and each arm ends in a round eye that turns on a pin standing out of a lug beside it. It is made folded. Lugs and pins stand on the face, and the handle lies {{ui:foldingHandle.play}} above it, the gap a slicer leaves between a part and its supports: after printing, push it up once and it breaks free and turns. Its card sets {{ui:foldingHandle.span}} (the room between the arms), {{ui:foldingHandle.reach}} (from the pins to the far side of the bar), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} and {{ui:foldingHandle.pin}}; the pin stays thin enough to leave the eye a ring of 1.2 mm, but is never thinner than 1.5 mm. {{ui:foldingHandle.play}} is the gap round each pin, beside each eye and under the folded handle, 0.3 mm to start with; if you have measured your printer's play, the handle starts with it.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Under {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} puts the lugs on the face the handle is dropped on: group it with the body and the lugs join it, while the handle stays free. {{ui:foldingHandle.mount.recessed}} puts the handle into a tray of its own, a floor and a rim round a pocket the folded handle lies in, its top flush with the rim and with room for the fingers in front of the bar. The card shows the tray's size: sink it into a wall just as thick, or cut an opening of that size with a box hole and set the tray in. Every change makes the handle again round its pins, so it stays where it is.
 
 ## Energy chain
@@ -546,6 +548,8 @@ The {{ui:shape.finishingWasher}} (a rosette, Discussion #1131) is the domed wash
 
 The {{ui:shape.screwBoss}} is the post a lid or a board is screwed to in an enclosure: a round post with a hole from the top. Under {{ui:prop.screwBossFastener}} you choose what goes into it. A {{ui:screwBoss.insert}} is a brass insert pressed in with a soldering iron: {{ui:prop.screwBossSize}} offers M2 to M5 and #2-56 to 1/4-20, the hole as the common inserts want it (M3: 4.0 mm for an insert 5.7 mm long), a millimetre deeper than the insert so the plastic it pushes aside has room, and the post about twice the hole. A {{ui:screwBoss.selfTapping}} cuts its own thread: ST2.2 to ST4.2 (DIN 7981), plastics screws of 2.5 to 5 mm (K25–K50) or #2 to #10, with a pilot hole of about 0.8 times the screw, the post 2.5 times it and the hole a millimetre deeper than 2.5 screws. {{ui:screwBoss.custom}} takes the diameter and depth you type in.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} and {{ui:prop.screwBossDiameter}} can be changed by hand; below the diameter the panel says how thick the wall round the hole is, and warns when it is thinner than the fastener wants. A hole as deep as the post goes through. The hole's mouth has a small chamfer, so the insert or the screw finds its way in. {{ui:prop.screwBossGussets}} adds one to six thin ribs from the post down to the floor; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} and {{ui:prop.screwBossGussetThickness}} set how far out, how high and how thick they are.
 
 Stand the boss on the floor of a hollowed box and group it with the box; in the lid, a {{ui:shape.counterbore}} as a hole over it takes the screw head. Set as a hole and grouped with a solid part, the boss cuts only its hole – the pocket for the insert or the screw, with its chamfer – so a block or a post of your own gets a blind hole for an insert; the hole opens where the boss's top is. Printed holes come out a little smaller than drawn: print one boss first and adjust {{ui:prop.screwBossHole}} by a tenth or two.
@@ -571,6 +575,8 @@ A clip latch like on a camera battery box, to put on any box or lid yourself. Th
 ## Ribs
 
 The {{ui:shape.rib}} stiffens a floor or a wall. As a {{ui:rib.straight}} it is as long, high and thick as you set, its {{ui:prop.ribTop}} flat, round or chamfered. As a {{ui:rib.gusset}} it is a triangle that braces a wall against the floor: {{ui:prop.ribGussetFoot}} along the floor, {{ui:prop.ribGussetLeg}} up the wall, both ends cut off short so they print cleanly.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 With {{ui:prop.ribFoot}} switched on, the rib stands on a thin plate along its whole length, centred under it and wider than it (a gusset's lies under its side along the floor), which holds it on the bed or the floor, so a thinner rib still stands. The foot starts three times as wide as the rib and 0.8 mm thick; {{ui:prop.ribFootWidth}} is measured all the way across, so the shape is as wide as the foot, and {{ui:prop.ribFootThickness}} from the bottom up.
 

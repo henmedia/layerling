@@ -129,6 +129,8 @@ Le note vengono salvate nel progetto, non compaiono nelle esportazioni e possono
 
 Un punto di riferimento è un semplice segno nello spazio, come una tacca fatta a matita o un punto di tracciatura in officina: non appartiene a un corpo, non viene mai stampato e permette agli altri oggetti di agganciarsi. Fai clic destro su un corpo e scegli {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} o {{ui:contextMenu.markMidpoints}}: i punti vengono posizionati sulla faccia superiore del corpo o, se hai selezionato più corpi, dell’intera selezione. {{ui:contextMenu.markFaceCenter}} mette invece un punto al centro della faccia piana su cui hai fatto clic destro, per esempio su un lato o su un’estremità. Con un punto di rotazione impostato, {{ui:contextMenu.markPivot}} ne mette uno esattamente lì, così il centro di un'altra parte si aggancia al punto attorno a cui ruota la selezione.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Trascina un punto per spostarlo: si aggancia agli spigoli, ai punti medi degli spigoli e delle facce dei corpi, ai loro vertici reali e ad altri punti; tieni premuto [[Alt]] per spostarlo liberamente. Oppure fai clic per visualizzarne le coordinate e digitarne di nuove; viene usata l’unità selezionata. Puoi spostare ogni scheda trascinandone la barra del titolo, senza influenzare le altre. Un doppio clic sulla barra la riporta al suo posto. L’ultima scheda toccata appare sopra le altre. **Elimina tutto** in una scheda o **Elimina tutti i punti di riferimento** nel menu che si apre facendo clic destro (su un corpo o in uno spazio vuoto della vista 3D) rimuove tutti i punti in una volta. {{ui:common.delete}} elimina il punto selezionato.
 - Anche il metro a nastro può creare un punto: {{ui:camera.tapeMarkMiddle}}, il segno pieno a metà al centro di una misura, lo posiziona al centro; per esempio, al centro di un foro rotondo. Puoi anche misurare a partire da un punto: il metro si aggancia ai punti di riferimento come agli angoli.
 - Quando trascini una forma, i suoi spigoli e il suo centro si agganciano ai punti proprio come si agganciano alle altre forme ({{ui:workspace.objectSnap}}). Anche la squadra si aggancia ai punti.
@@ -136,6 +138,8 @@ Un punto di riferimento è un semplice segno nello spazio, come una tacca fatta 
 - Un’IA può crearli, elencarli ed eliminarli con `layerling_add_reference_points`, `layerling_list_reference_points` e `layerling_remove_reference_points`.
 
 **Linee guida:** Fai clic destro su un corpo e scegli {{ui:contextMenu.guideLine}} per posizionare linee di costruzione tratteggiate parallele a uno o più spigoli della faccia superiore, con uno scostamento in mm (positivo = verso l'interno, negativo = verso l'esterno, 0 = sullo spigolo). Ogni linea si estende fino ai bordi del piatto attivo, non viene mai stampata e si mostra o nasconde insieme ai punti di riferimento ({{ui:visibility.notes}}). Le forme trascinate o ridimensionate si agganciano con bordi e centro alle linee guida, e l'incrocio di due linee guida funge anch'esso da punto di aggancio. Fai clic sulla maniglia arancione di una linea guida per controllarla o eliminarla, oppure usa {{ui:contextMenu.removeAllGuideLines}}. Un'IA può aggiungerle, elencarle ed eliminarle con `layerling_add_guide_lines`, `layerling_list_guide_lines` e `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Immagini di riferimento
 

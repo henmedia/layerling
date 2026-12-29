@@ -413,6 +413,8 @@ Skalerer du et hængsel med {{ui:inspector.keepProportions}}, skaleres stiften, 
 
 {{ui:shape.foldingHandle}} under {{ui:library.section.connections}} er et bærehåndtag, der klappes fladt og printes færdigsamlet i ét hug: en bøjle med en arm i hver ende, og hver arm ender i et rundt øje, der drejer om en tap, som stikker ud af et beslag ved siden af. Det laves klappet ned. Beslag og tappe står på fladen, og håndtaget ligger {{ui:foldingHandle.play}} over den, den spalte en slicer lader mellem en del og dens støtter: skub det op én gang efter printet, så går det fri og drejer. I dets kort indstiller du {{ui:foldingHandle.span}} (pladsen mellem armene), {{ui:foldingHandle.reach}} (fra tappene til bøjlens yderside), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} og {{ui:foldingHandle.pin}}; tappen holdes så tynd, at øjet får en ring på 1,2 mm, men bliver aldrig tyndere end 1,5 mm. {{ui:foldingHandle.play}} er spalten om hver tap, ved siden af hvert øje og under det nedklappede håndtag, 0,3 mm til at begynde med; har du målt din printers spil, starter håndtaget med det.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Under {{ui:foldingHandle.mount}} sætter {{ui:foldingHandle.mount.external}} beslagene på den flade, du slipper håndtaget på: gruppér det med legemet, så bliver beslagene ét med det, mens håndtaget forbliver frit. {{ui:foldingHandle.mount.recessed}} lægger håndtaget i en egen skål, en bund og en kant om en fordybning, hvor det nedklappede håndtag ligger, i plan med kanten og med plads til fingrene foran bøjlen. Kortet viser skålens størrelse: sænk den ned i en lige så tyk væg, eller skær en åbning i den størrelse med et kassehul og sæt skålen i. Hver ændring laver håndtaget igen omkring tappene, så det bliver, hvor det er.
 
 ## Kabelkæde
@@ -539,6 +541,8 @@ Skruer med cylinderhoved sælges efter længden under hovedet, undersænkede skr
 
 {{ui:shape.screwBoss}} er tappen, som et låg eller et printkort skrues fast på i et kabinet: rund, med et hul fra oven. Under {{ui:prop.screwBossFastener}} vælger du, hvad der skal i. En {{ui:screwBoss.insert}} er en messingindsats, der presses i med en loddekolbe: {{ui:prop.screwBossSize}} tilbyder M2 til M5 og #2-56 til 1/4-20, hullet som de almindelige indsatser vil have det (M3: 4,0 mm til en indsats på 5,7 mm), en millimeter dybere end indsatsen, så den fortrængte plast har plads, og tappen omtrent dobbelt så tyk som hullet. En {{ui:screwBoss.selfTapping}} skærer selv sit gevind: ST2,2 til ST4,2 (DIN 7981), plastskruer på 2,5 til 5 mm (K25–K50) eller #2 til #10, med en forboring på cirka 0,8 × skruen, tappen 2,5 × og hullet en millimeter dybere end 2,5 skruer. {{ui:screwBoss.custom}} tager den diameter og dybde, du skriver.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} og {{ui:prop.screwBossDiameter}} kan ændres i hånden; under diameteren står, hvor tyk væggen om hullet er, med en advarsel, hvis den er tyndere, end fastgørelsen vil have. Et hul så dybt som tappen går igennem. Hullets munding har en lille affasning, så indsatsen eller skruen finder vej. {{ui:prop.screwBossGussets}} sætter én til seks tynde ribber fra tappen ned til bunden; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} og {{ui:prop.screwBossGussetThickness}} bestemmer, hvor langt, hvor højt og hvor tykt.
 
 Stil tappen på bunden af en udhulet kasse og gruppér den med kassen; i låget tager en {{ui:shape.counterbore}} som hul over den skruehovedet. Sat som hul og grupperet med en massiv del skærer den kun sit hul – lommen til indsatsen eller skruen, med sin affasning – så en egen blok eller stolpe får et blindhul til en indsats; hullet åbner sig, hvor dens top er. Printede huller bliver lidt mindre end tegnet: print først én tap som prøve og justér {{ui:prop.screwBossHole}} en eller to tiendedele.
@@ -564,6 +568,8 @@ Et clipslukke som på batteridækslet på et kamera, som du selv sætter på enh
 ## Ribber
 
 {{ui:shape.rib}} afstiver en bund eller en væg. Som {{ui:rib.straight}} er den så lang, høj og tyk, som du indstiller, {{ui:prop.ribTop}} flad, rund eller affaset. Som {{ui:rib.gusset}} er den en trekant, der afstiver en væg mod bunden: {{ui:prop.ribGussetFoot}} langs bunden, {{ui:prop.ribGussetLeg}} op ad væggen, begge ender skåret kort af, så de printes pænt.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Slår du {{ui:prop.ribFoot}} til, står ribben i hele sin længde på en tynd plade, midt på den og smallere end den (på en knudeplade under siden langs bunden); pladen holder ribben fast på byggepladen eller bunden, så også en tyndere ribbe står. Foden starter tre gange så bred som ribben og 0,8 mm tyk; {{ui:prop.ribFootWidth}} måles hele vejen på tværs, så formen er lige så bred som foden, og {{ui:prop.ribFootThickness}} nedefra og op.
 

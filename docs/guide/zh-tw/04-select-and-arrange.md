@@ -210,6 +210,8 @@ AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事�
 
 熱熔螺紋嵌件用烙鐵壓入塑膠零件，為螺絲提供不會磨損的螺紋。{{ui:threadInsert.title}} 會在你點擊的位置開出所需的孔，並先告訴你零件在那裡的材料是否足夠。只選取一個實體，開啟形狀庫，在 {{ui:library.section.holes}} 下點擊 {{ui:threadInsert.title}}。也可以用 [[Ctrl]]+[[K]] 找到它。與其他形狀不同，它不能拖入設計，因為它作用於你選取的實體。
 
+![{{ui:threadInsert.title}}](shot:tool-shape-thread-insert)
+
 1. 在視窗中選擇 {{ui:threadInsert.size}}：M2 至 M8、較短的 M3、M4 和 M5，或 1/4-20。選 {{ui:threadInsert.custom}} 時，輸入孔徑和嵌件長度；孔周圍必須保留的壁厚由孔徑決定。視窗會顯示孔的直徑和深度以及這個壁厚。
 2. 點擊零件上的位置。平面可以，圓柱或圓管的外側壁也可以；其他曲面會被拒絕並給出提示。圓環顯示孔：當零件在孔旁的壁厚和孔後的深度都滿足嵌件的需要時為綠色，其中任何一項不足時為紅色。紅色會說明是哪一項、差多少，以及孔周圍的零件需要多寬。
 3. 在零件上拖曳即可移動圓環，也可以在 {{ui:threadInsert.position}} 下輸入到平面左邊緣和下邊緣的距離。{{ui:threadInsert.center}} 會把它放到面的中心，紫色標記顯示該中心。每次移動都會重新量測。 {{ui:threadInsert.corner}} 選擇距離從哪個角算起，{{ui:threadInsert.allCorners}} 會依這些距離在四個角各做一個。{{ui:magnetPocket.title}} 視窗也有這兩項；四個都做時，與該面相接的零件不會得到凹槽。

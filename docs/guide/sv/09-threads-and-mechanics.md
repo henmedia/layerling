@@ -413,6 +413,8 @@ Skalar du ett gångjärn med {{ui:inspector.keepProportions}} följer pinne, bla
 
 {{ui:shape.foldingHandle}} under {{ui:library.section.connections}} är ett bärhandtag som fälls ned platt och skrivs ut färdigmonterat i ett svep: en bygel med en arm i varje ände, och varje arm slutar i ett runt öga som vrider sig kring en tapp som sticker ut ur ett fäste bredvid. Det skapas nedfällt. Fästen och tappar står på ytan, och handtaget ligger {{ui:foldingHandle.play}} ovanför, springan en slicer lämnar mellan en del och dess stöd: tryck upp det en gång efter utskriften så lossnar det och vrider sig. I dess kort ställer du in {{ui:foldingHandle.span}} (utrymmet mellan armarna), {{ui:foldingHandle.reach}} (från tapparna till bygelns yttersida), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} och {{ui:foldingHandle.pin}}; tappen hålls så smal att ögat får en ring på 1,2 mm, men blir aldrig smalare än 1,5 mm. {{ui:foldingHandle.play}} är springan runt varje tapp, bredvid varje öga och under det nedfällda handtaget, 0,3 mm till att börja med; har du mätt din skrivares spel börjar handtaget med det.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Under {{ui:foldingHandle.mount}} ställer {{ui:foldingHandle.mount.external}} fästena på ytan du släpper handtaget på: gruppera det med kroppen så blir fästena ett med den, medan handtaget förblir fritt. {{ui:foldingHandle.mount.recessed}} lägger handtaget i ett eget tråg, en botten och en kant runt en fördjupning där det nedfällda handtaget ligger, i jämnhöjd med kanten och med plats för fingrarna framför bygeln. Kortet visar trågets storlek: sänk ned det i en lika tjock vägg, eller skär en öppning av den storleken med ett lådhål och sätt i tråget. Varje ändring gör om handtaget kring tapparna, så det stannar där det är.
 
 ## Kabelkedja
@@ -539,6 +541,8 @@ Skruvar med cylindriskt huvud säljs efter längden under skallen, försänkta s
 
 {{ui:shape.screwBoss}} är stolpen som ett lock eller ett kretskort skruvas fast i i ett chassi: en rund stolpe med ett hål uppifrån. Under {{ui:prop.screwBossFastener}} väljer du vad som ska ned i den. {{ui:screwBoss.insert}} är en gänginsats i mässing som pressas in med lödkolv: {{ui:prop.screwBossSize}} erbjuder M2 till M5 och #2-56 till 1/4-20, hålet så som vanliga insatser vill ha det (M3: 4,0 mm för en 5,7 mm lång insats), en millimeter djupare än insatsen så att plasten som trängs undan får plats, och stolpen omkring dubbla hålet. {{ui:screwBoss.selfTapping}} skär sin egen gänga: ST2.2 till ST4.2 (DIN 7981), plastskruvar på 2,5 till 5 mm (K25–K50) eller #2 till #10, med ett förborrat hål på omkring 0,8 gånger skruven, stolpen 2,5 gånger den och hålet en millimeter djupare än 2,5 skruvdiametrar. {{ui:screwBoss.custom}} tar den diameter och det djup du skriver in.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} och {{ui:prop.screwBossDiameter}} kan ändras för hand; under diametern talar panelen om hur tjock väggen runt hålet är, och varnar när den blir tunnare än fästelementet kräver. Ett hål lika djupt som stolpen går rakt igenom. Hålets mynning har en liten fasning så att insatsen eller skruven hittar in. {{ui:prop.screwBossGussets}} lägger till en till sex tunna stödfenor från stolpen ned till botten; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} och {{ui:prop.screwBossGussetThickness}} anger hur långt ut, hur högt och hur tjocka de är.
 
 Ställ skruvfästet på botten av en urgröpt låda och gruppera det med lådan; i locket tar en {{ui:shape.counterbore}} som hål ovanför emot skruvskallen. Inställt som hål och grupperat med en solid del skär skruvfästet bara ut sitt hål – fickan för insatsen eller skruven, med sin fasning – så att ett block eller en egen stolpe får ett bottenhål för en insats; hålet öppnas där fästets topp sitter. Utskrivna hål blir något mindre än ritade: skriv ut ett skruvfäste först och justera {{ui:prop.screwBossHole}} med en tiondel eller två.
@@ -564,6 +568,8 @@ Ett klämspänne som på batteriluckan till en kamera, att själv sätta på vil
 ## Ribbor
 
 {{ui:shape.rib}} styvar upp en botten eller en vägg. Som {{ui:rib.straight}} är den så lång, hög och tjock som du ställer in, med {{ui:prop.ribTop}} plan, rund eller fasad. Som {{ui:rib.gusset}} är den en triangel som stagar upp en vägg mot botten: {{ui:prop.ribGussetFoot}} längs botten, {{ui:prop.ribGussetLeg}} upp längs väggen, båda ändarna avkapade en bit så att de skrivs ut rent.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Med {{ui:prop.ribFoot}} påslagen står ribban på en tunn platta längs hela sin längd, centrerad under den och bredare än den (ett vinkelstöds fot ligger under dess sida längs botten), som håller fast den på byggbädden eller botten så att en tunnare ribba ändå står kvar. Foten börjar tre gånger så bred som ribban och 0,8 mm tjock; {{ui:prop.ribFootWidth}} mäts rakt över hela bredden, så formen blir lika bred som foten, och {{ui:prop.ribFootThickness}} nedifrån och upp.
 

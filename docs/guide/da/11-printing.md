@@ -76,6 +76,8 @@ Ribben er en mesh-form: for at ændre den sletter du den og laver den igen. Hver
 
 Hver printer printer huller lidt mindre og stifter lidt tykkere, end de er tegnet, hver med sit eget mål. Det spillerum, to printede dele har brug for, er derfor først et gæt. Mål det hellere én gang: i indstillingerne under {{ui:workspace.workplane}} lægger {{ui:workspace.fitTestMake}} en pasprøve på pladen. Det er en plade på 60 × 20 × 4 mm med syv huller til én stift på 5 mm, hvert tegnet som 5 mm plus to gange 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 eller 0,40 mm, med værdien hævet ved siden af, og selve stiften på 5 mm, der står ved siden af pladen med en lille fas foroven. Den består af almindelige former, så den printes sammen med resten af pladen, uden støtte.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 På en printer, hvor pladen bevæger sig frem og tilbage, kan den høje, tynde stift vakle løs eller blive bølget forneden, med eller uden brim. Sæt flueben ved {{ui:workspace.fitTestBase}}, før du laver pasningstesten: stiften står så på en lille 10 mm plade, der holder fast på pladen. Den rører ikke fatningens væg, men står på en lille knop i bunden; efter print vipper du stiften frem og tilbage, så knækker den af.
 
 Print den, som den ligger, og stik så stiften med fasen forrest ind i hullerne, det snævreste først. **Det snævreste hul, som stiften stadig kan dreje i,** giver din printers spillerum. Skriv tallet under {{ui:workspace.printerPlay}}, eller klik på det blandt værdierne under feltet. Spillerummet gælder pr. side, i millimeter, og browseren gemmer det for alle designs; et tomt felt betyder ikke målt.

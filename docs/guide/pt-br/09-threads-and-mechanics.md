@@ -413,6 +413,8 @@ Escalar uma dobradiça com {{ui:inspector.keepProportions}} escala junto o pino,
 
 A {{ui:shape.foldingHandle}} em {{ui:library.section.connections}} é uma alça de transporte que dobra rente, impressa no lugar de uma vez só: uma barra com um braço em cada ponta, e cada braço termina em um olhal redondo que gira em um pino que sai de uma orelha ao lado dele. Ela nasce dobrada. Orelhas e pinos apoiam-se na face, e a alça fica {{ui:foldingHandle.play}} acima dela, o vão que um fatiador deixa entre uma peça e seus suportes: depois de imprimir, empurre-a para cima uma vez e ela se solta e gira. O cartão dela define {{ui:foldingHandle.span}} (o espaço entre os braços), {{ui:foldingHandle.reach}} (dos pinos até o lado externo da barra), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} e {{ui:foldingHandle.pin}}; o pino continua fino o bastante para deixar um anel de 1,2 mm no olhal, mas nunca fica mais fino que 1,5 mm. {{ui:foldingHandle.play}} é o vão em volta de cada pino, ao lado de cada olhal e sob a alça dobrada, 0,3 mm para começar; se você já mediu a folga da sua impressora, a alça já começa com ela.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Em {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} coloca as orelhas na face em que a alça é solta: agrupe-a com o corpo e as orelhas se unem a ele, enquanto a alça continua livre. {{ui:foldingHandle.mount.recessed}} coloca a alça em uma bandeja própria, um fundo e uma borda em volta de um alojamento onde a alça dobrada se deita, com o topo rente à borda e espaço para os dedos na frente da barra. O cartão mostra o tamanho da bandeja: afunde-a em uma parede com essa mesma espessura, ou recorte uma abertura desse tamanho com uma caixa como buraco e encaixe a bandeja dentro. Cada alteração refaz a alça em torno dos pinos dela, então ela fica onde está.
 
 ## Esteira porta-cabos
@@ -539,6 +541,8 @@ A {{ui:shape.finishingWasher}} (uma roseta, Discussion #1131) é a arruela abaul
 
 A {{ui:shape.screwBoss}} é a torre onde uma tampa ou uma placa é aparafusada dentro de uma caixa: uma coluna redonda com um furo por cima. Em {{ui:prop.screwBossFastener}} você escolhe o que vai dentro dela. Um {{ui:screwBoss.insert}} é um inserto de latão prensado com ferro de solda: {{ui:prop.screwBossSize}} oferece de M2 a M5 e de #2-56 a 1/4-20, o furo na medida que os insertos comuns pedem (M3: 4,0 mm para um inserto de 5,7 mm de comprimento), um milímetro mais fundo que o inserto para o plástico empurrado para o lado ter espaço, e a torre com cerca de duas vezes o furo. Um {{ui:screwBoss.selfTapping}} abre a própria rosca: ST2.2 a ST4.2 (DIN 7981), parafusos para plástico de 2,5 a 5 mm (K25–K50) ou #2 a #10, com furo piloto de cerca de 0,8 vez o parafuso, a torre com 2,5 vezes e o furo um milímetro mais fundo que 2,5 parafusos. {{ui:screwBoss.custom}} usa o diâmetro e a profundidade que você digitar.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} e {{ui:prop.screwBossDiameter}} podem ser alterados manualmente; abaixo do diâmetro, o painel informa a espessura da parede em volta do furo e avisa quando fica mais fina do que o fixador pede. Um furo tão fundo quanto a torre atravessa até o outro lado. A boca do furo tem um pequeno chanfro, para que o inserto ou o parafuso encontre o caminho. {{ui:prop.screwBossGussets}} adiciona de uma a seis nervuras finas da torre até o fundo; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} e {{ui:prop.screwBossGussetThickness}} definem o alcance para fora, a altura e a espessura delas.
 
 Apoie a torre no fundo de uma caixa vazada e agrupe-a com a caixa; na tampa, um {{ui:shape.counterbore}} como buraco acima dela recebe a cabeça do parafuso. Definida como buraco e agrupada com um sólido, a torre corta só o furo dela — o alojamento para o inserto ou para o parafuso, com o chanfro — para que um bloco ou uma torre sua ganhe um furo cego para inserto; o furo abre onde fica o topo da torre. Furos impressos saem um pouco menores que o desenhado: imprima uma torre primeiro e ajuste {{ui:prop.screwBossHole}} em um ou dois décimos.
@@ -564,6 +568,8 @@ Uma trava de clipe como a de uma caixa de bateria de câmera, para colocar por c
 ## Nervuras
 
 A {{ui:shape.rib}} enrijece um fundo ou uma parede. Como {{ui:rib.straight}}, ela tem o comprimento, a altura e a espessura que você definir, com seu {{ui:prop.ribTop}} plano, redondo ou chanfrado. Como {{ui:rib.gusset}}, é um triângulo que escora uma parede contra o fundo: {{ui:prop.ribGussetFoot}} ao longo do fundo, {{ui:prop.ribGussetLeg}} subindo pela parede, com as duas pontas aparadas curtas para imprimir limpo.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Com {{ui:prop.ribFoot}} ativada, a nervura apoia-se em uma placa fina ao longo de todo o comprimento, centralizada embaixo dela e mais larga que ela (a de uma mão-francesa fica sob o lado ao longo do fundo), o que a segura na mesa ou no fundo para que uma nervura mais fina ainda pare em pé. O pé começa três vezes mais largo que a nervura e com 0,8 mm de espessura; {{ui:prop.ribFootWidth}} é medida de ponta a ponta na largura, então a forma fica tão larga quanto o pé, e {{ui:prop.ribFootThickness}} de baixo para cima.
 

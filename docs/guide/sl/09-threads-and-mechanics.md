@@ -412,6 +412,8 @@ Povečava ali pomanjšava tečaja z vklopljeno možnostjo {{ui:inspector.keepPro
 
 {{ui:shape.foldingHandle}} v {{ui:library.section.connections}} je ročaj za nošenje, ki se zloži na ploščato in natisne naenkrat že sestavljen: lok z roko na vsakem koncu, in vsaka roka se konča z okroglim očesom, ki se vrti na zatiču, ki štrli iz nosilca ob njem. Nastane zložen. Nosilca in zatiča stojita na ploskvi, ročaj pa leži {{ui:foldingHandle.play}} nad njo, kot reža, ki jo rezalnik pusti med delom in podporami: po tisku ga enkrat potisni navzgor, odlepi se in vrti. V njegovi kartici nastaviš {{ui:foldingHandle.span}} (prostor med rokama), {{ui:foldingHandle.reach}} (od zatičev do zunanje strani loka), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} in {{ui:foldingHandle.pin}}; zatič ostane dovolj tanek, da očesu ostane obroč 1,2 mm, vendar sam ni nikoli tanjši od 1,5 mm. {{ui:foldingHandle.play}} je reža okoli vsakega zatiča, ob vsakem očesu in pod zloženim ročajem, za začetek 0,3 mm; če si izmeril zračnost svojega tiskalnika, ročaj začne z njo.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 Pod {{ui:foldingHandle.mount}} postavi {{ui:foldingHandle.mount.external}} nosilca na ploskev, na katero spustiš ročaj: združi ga s telesom in nosilca se spojita z njim, ročaj pa ostane prost. {{ui:foldingHandle.mount.recessed}} položi ročaj v lastno korito, dno in rob okoli vdolbine, v kateri leži zloženi ročaj, poravnan z robom in s prostorom za prste pred lokom. Kartica pokaže velikost korita: pogrezni ga v enako debelo steno ali z luknjo kvadra izreži odprtino te velikosti in vstavi korito. Vsaka sprememba naredi ročaj znova okoli zatičev, zato ostane, kjer je.
 
 ## Energijska veriga
@@ -538,6 +540,8 @@ Vijake s cilindrično glavo prodajajo po dolžini pod glavo, vijake s pogreznjen
 
 {{ui:shape.screwBoss}} je steber, na katerega se v ohišju privije pokrov ali tiskanina: okrogel, z luknjo od zgoraj. Pri {{ui:prop.screwBossFastener}} izbereš, kaj pride vanj. {{ui:screwBoss.insert}} je medeninast vložek, ki ga vtisneš s spajkalnikom: {{ui:prop.screwBossSize}} ponuja M2 do M5 in #2-56 do 1/4-20, luknjo takšno, kot jo želijo običajni vložki (M3: 4,0 mm za vložek dolžine 5,7 mm), milimeter globljo od vložka, da ima izrinjena plastika prostor, in steber približno dvakrat debelejši od luknje. {{ui:screwBoss.selfTapping}} si navoj ureže sam: ST2,2 do ST4,2 (DIN 7981), vijaki za plastiko od 2,5 do 5 mm (K25–K50) ali #2 do #10, s predvrtino približno 0,8 × vijak, stebrom 2,5 × in luknjo, ki je milimeter globlja od 2,5 vijaka. {{ui:screwBoss.custom}} vzame premer in globino, ki ju vpišeš.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} in {{ui:prop.screwBossDiameter}} lahko spremeniš ročno; pod premerom piše, kako debela je stena okoli luknje, z opozorilom, če je tanjša, kot jo potrebuje pritrditev. Luknja, globoka kot steber, gre skozi. Ustje luknje ima majhen posnetek, da vložek ali vijak najde pot. {{ui:prop.screwBossGussets}} doda eno do šest tankih reber od stebra do dna; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} in {{ui:prop.screwBossGussetThickness}} določajo, kako daleč, kako visoka in kako debela so.
 
 Postavi steber na dno izdolbljene škatle in ga združi z njo; v pokrovu nad njim sprejme glavo vijaka {{ui:shape.counterbore}} kot luknja. Nastavljen kot luknja in združen s polnim delom izreže le svojo luknjo – ležišče za vložek ali vijak, s posnetim robom –, tako dobi lasten blok ali steber slepo luknjo za vložek; luknja se začne tam, kjer je njegov vrh. Natisnjene luknje so nekoliko manjše, kot so narisane: najprej natisni en steber za preizkus in {{ui:prop.screwBossHole}} popravi za desetinko ali dve.
@@ -563,6 +567,8 @@ Zaponka s sponko, kot na pokrovu baterije fotoaparata, ki jo sam postaviš na ka
 ## Rebra
 
 {{ui:shape.rib}} ojača dno ali steno. Kot {{ui:rib.straight}} je dolgo, visoko in debelo, kot nastaviš, {{ui:prop.ribTop}} raven, zaobljen ali posnet. Kot {{ui:rib.gusset}} je trikotnik, ki podpre steno ob dno: {{ui:prop.ribGussetFoot}} vzdolž dna, {{ui:prop.ribGussetLeg}} navzgor po steni, oba konca na kratko odrezana, da se lepo natisneta.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Če vklopiš {{ui:prop.ribFoot}}, stoji rebro po vsej dolžini na tanki plošči, na sredini nje in ožje od nje (pri vozlovni pločevini pod stranico ob dnu); plošča drži rebro na tiskalni podlagi ali dnu, zato stoji tudi tanjše rebro. Podnožje je na začetku trikrat širše od rebra in debelo 0,8 mm; {{ui:prop.ribFootWidth}} se meri čez vso širino, zato je oblika enako široka kot podnožje, {{ui:prop.ribFootThickness}} pa od spodaj navzgor.
 

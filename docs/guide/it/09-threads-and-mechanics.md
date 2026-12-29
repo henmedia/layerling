@@ -414,6 +414,8 @@ Ridimensionare una cerniera con {{ui:inspector.keepProportions}} scala insieme p
 
 La {{ui:shape.foldingHandle}} in {{ui:library.section.connections}} è una maniglia da trasporto che si ripiega in piano, stampata già montata in un colpo solo: una barra con un braccio a ogni estremità, e ogni braccio termina in un occhiello tondo che ruota su un perno che esce da un supporto accanto. Viene creata ripiegata. Supporti e perni poggiano sulla faccia, e la maniglia sta {{ui:foldingHandle.play}} più su, lo spazio che uno slicer lascia tra un pezzo e i suoi supporti: dopo la stampa spingila su una volta, si stacca e gira. Nella sua scheda imposti {{ui:foldingHandle.span}} (lo spazio tra i bracci), {{ui:foldingHandle.reach}} (dai perni al lato esterno della barra), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} e {{ui:foldingHandle.pin}}; il perno resta abbastanza sottile da lasciare all'occhiello un anello di 1,2 mm, ma non è mai più sottile di 1,5 mm. {{ui:foldingHandle.play}} è lo spazio attorno a ogni perno, accanto a ogni occhiello e sotto la maniglia ripiegata, 0,3 mm per cominciare; se hai misurato il gioco della tua stampante, la maniglia parte da quello.
 
+![{{ui:shape.foldingHandle}}](shot:tool-shape-folding-handle)
+
 In {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} mette i supporti sulla faccia su cui lasci cadere la maniglia: raggruppala col corpo e i supporti si uniscono a esso, mentre la maniglia resta libera. {{ui:foldingHandle.mount.recessed}} mette la maniglia in una vaschetta sua, un fondo e un bordo attorno a un incavo in cui sta la maniglia ripiegata, a filo col bordo e con spazio per le dita davanti alla barra. La scheda mostra la misura della vaschetta: affondala in una parete dello stesso spessore, oppure taglia un'apertura di quella misura con un foro a parallelepipedo e inserisci la vaschetta. Ogni modifica ricrea la maniglia attorno ai suoi perni, quindi resta dov'è.
 
 ## Catena portacavi
@@ -540,6 +542,8 @@ La {{ui:shape.finishingWasher}} (una rosetta, Discussion #1131) è la rondella b
 
 La {{ui:shape.screwBoss}} è il perno a cui in una scatola si avvita un coperchio o una scheda: tonda, con un foro dall'alto. In {{ui:prop.screwBossFastener}} scegli cosa ci va. Un {{ui:screwBoss.insert}} è una boccola in ottone inserita con il saldatore: {{ui:prop.screwBossSize}} offre da M2 a M5 e da #2-56 a 1/4-20, il foro come lo vogliono gli inserti comuni (M3: 4,0 mm per un inserto lungo 5,7 mm), un millimetro più profondo dell'inserto perché la plastica spostata abbia spazio, e la torretta circa il doppio del foro. Una {{ui:screwBoss.selfTapping}} taglia da sé la filettatura: da ST2,2 a ST4,2 (DIN 7981), viti per plastica da 2,5 a 5 mm (K25–K50) o da #2 a #10, con un preforo di circa 0,8 volte la vite, la torretta 2,5 volte e il foro un millimetro più profondo di 2,5 volte la vite. {{ui:screwBoss.custom}} prende il diametro e la profondità che inserisci.
 
+![{{ui:shape.screwBoss}}](shot:tool-shape-screw-boss)
+
 {{ui:prop.screwBossHole}}, {{ui:prop.screwBossHoleDepth}} e {{ui:prop.screwBossDiameter}} si cambiano a mano; sotto il diametro è indicato lo spessore della parete intorno al foro, con un avviso se è più sottile di quanto chiede il fissaggio. Un foro profondo quanto la torretta è passante. L'imbocco del foro ha un piccolo smusso, così l'inserto o la vite trovano la strada. {{ui:prop.screwBossGussets}} aggiunge da una a sei sottili nervature dalla torretta al fondo; {{ui:prop.screwBossReach}}, {{ui:prop.screwBossGussetHeight}} e {{ui:prop.screwBossGussetThickness}} ne fissano sporgenza, altezza e spessore.
 
 Metti la torretta sul fondo di una scatola svuotata e raggruppala con essa; nel coperchio, un {{ui:shape.counterbore}} come foro sopra accoglie la testa della vite. Impostato come foro e raggruppato con un pezzo pieno, taglia solo il suo foro – la sede dell'inserto o della vite, con lo smusso –, così un blocco o un montante tuo riceve un foro cieco per un inserto; il foro si apre dove sta la sua sommità. I fori stampati vengono un po' più piccoli del disegno: stampa prima una torretta di prova e correggi {{ui:prop.screwBossHole}} di un decimo o due.
@@ -565,6 +569,8 @@ Una chiusura a fermaglio come quella del vano batteria di una fotocamera, da met
 ## Nervature
 
 La {{ui:shape.rib}} irrigidisce un fondo o una parete. Come {{ui:rib.straight}} è lunga, alta e spessa quanto imposti, la {{ui:prop.ribTop}} piatta, arrotondata o smussata. Come {{ui:rib.gusset}} è un triangolo che sostiene una parete contro il fondo: {{ui:prop.ribGussetFoot}} lungo il fondo, {{ui:prop.ribGussetLeg}} su per la parete, entrambe le estremità tagliate corte perché si stampino pulite.
+
+![{{ui:shape.rib}}](shot:tool-shape-rib)
 
 Se attivi {{ui:prop.ribFoot}}, la nervatura poggia per tutta la lunghezza su una piastra sottile, centrata sopra e più stretta di essa (in un fazzoletto, sotto il lato sul fondo); la piastra tiene la nervatura sul piatto di stampa o sul fondo, così sta in piedi anche una nervatura più sottile. Il piede parte tre volte più largo della nervatura e spesso 0,8 mm; {{ui:prop.ribFootWidth}} si misura da un bordo all'altro, quindi la forma è larga quanto il piede, e {{ui:prop.ribFootThickness}} dal basso verso l'alto.
 

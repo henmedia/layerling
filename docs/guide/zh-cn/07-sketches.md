@@ -363,6 +363,8 @@ X 和 Y 字段显示选区中心的位置，以你设定的单位计，从草图
 
 不用打开草图也能设置描边：在草图实体的属性里，在 {{ui:prop.sketchFill}} 下选择 {{ui:prop.sketchFill.area}}、{{ui:prop.sketchFill.outside}}、{{ui:prop.sketchFill.inside}} 或 {{ui:prop.sketchFill.center}}，并设置 {{ui:prop.sketchLineWidth}} 和 {{ui:sketch.strokeJoin}}。实体会立刻在原位重建。这些对应 Tinkercad 导入 SVG 的填充模式：默认、外线和内线。{{ui:prop.sketchFill.grow}} 保持区域填充，并向四周扩展一个线宽，角可以是尖角、圆角或斜角：多色打印时标志下方的一层底色，仅用外侧描边只会得到一个环。{{ui:prop.sketchFill.shrink}} 相反：区域保持填充，边缘向四周内缩一个线宽，孔也算在内（孔会变大）。在同一草图的副本上两者都用，可以做配合：孔保持画的尺寸，穿过它的零件用 {{ui:prop.sketchFill.shrink}} 缩 0.5 mm，或者在同一轮廓切出的形状里做一层壁。宽度超过轮廓允许的范围就什么都不剩。在草图的描边窗口里，这两个选项位于 {{ui:sketch.strokeAlign}} 下。 使用外侧、内侧或居中的线时，{{ui:prop.sketchCuttingEdge}} 会让壁的顶部变锋利：顶部以两侧各 45° 的倒角收窄到该宽度，就像饼干模一样。0 保持平顶；更改线宽时刃口保持不变。
 
+![{{ui:prop.sketchFill}}](shot:tool-sketch-fill)
+
 {{ui:prop.sketchSilhouette}} 略过所有位于其他轮廓内部的轮廓：孔以及孔里的东西。只保留外侧轮廓。与 {{ui:prop.sketchFill.outside}} 一起就能做出饼干模具：把同一个 SVG 导入两次，一次用剪影作为底部的面，一次用剪影加外侧 1 到 2 mm 描边作为壁。在草图模式下，这个开关也在 {{ui:sketch.stroke}} 窗口里。
 
 实体重建时，边上的圆角和倒角会消失。{{ui:inspector.taper}}和{{ui:inspector.twist}}会保留；锥度随轮廓一起放大或缩小。

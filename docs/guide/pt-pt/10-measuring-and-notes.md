@@ -129,6 +129,8 @@ As notas são guardadas no projeto, não aparecem em nenhuma exportação e pode
 
 Um ponto de referência é uma simples marca no espaço, como uma marca a lápis ou um ponto de traçagem numa oficina: não pertence a nenhum corpo, nunca é impresso e outros elementos ajustam-se a ele. Clica com o botão direito num corpo e escolhe {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} ou {{ui:contextMenu.markMidpoints}}: os pontos aparecem na face superior do corpo (ou de toda a seleção, se tiveres selecionado vários). Já {{ui:contextMenu.markFaceCenter}} coloca um ponto no centro da face plana onde clicaste com o botão direito, por exemplo numa lateral ou numa extremidade. Com um ponto de rotação definido, {{ui:contextMenu.markPivot}} coloca um ponto exatamente sobre ele, para que o centro de outra peça se ajuste ao ponto em torno do qual a seleção roda.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Arrasta um ponto para o moveres: ajusta-se aos cantos, aos pontos médios das arestas e das faces dos corpos, aos seus cantos reais e a outros pontos; mantém [[Alt]] premida para o deixar livre. Ou clica nele para veres as suas coordenadas e escreveres novas; estas usam a unidade que definiste. Cada cartão pode ser arrastado pelo título se estiver a tapar alguma coisa, de forma independente: os outros ficam onde estão e um duplo clique no título volta a colocá-lo no lugar. O cartão em que tocaste por último fica à frente dos outros. **Eliminar tudo** num cartão, ou **Eliminar todos os pontos de referência** no menu do botão direito (de um corpo ou de uma zona vazia da vista 3D), elimina todos os pontos de uma só vez. {{ui:common.delete}} remove-o.
 - A fita métrica também pode marcar um ponto: {{ui:camera.tapeMarkMiddle}}, a marca meio preenchida a meio de uma medição, coloca um ponto no centro da medição — no centro de um furo redondo, por exemplo. E também mede a partir de um ponto: a fita ajusta-se aos pontos de referência tal como aos cantos.
 - Quando arrastas uma forma, as suas arestas e o seu centro ajustam-se a um ponto, tal como se ajustam a outras formas ({{ui:workspace.objectSnap}}). O esquadro também se ajusta aos pontos.
@@ -136,6 +138,8 @@ Um ponto de referência é uma simples marca no espaço, como uma marca a lápis
 - Uma IA pode marcá-los, listá-los e removê-los com `layerling_add_reference_points`, `layerling_list_reference_points` e `layerling_remove_reference_points`.
 
 **Linhas guia:** Clica com o botão direito num corpo e escolhe {{ui:contextMenu.guideLine}} para colocar linhas de construção tracejadas paralelas a uma ou mais arestas da face superior, com um deslocamento em mm (positivo = para dentro, negativo = para fora, 0 = na aresta). Cada linha estende-se até às bordas da mesa ativa, nunca é impressa e é mostrada ou ocultada juntamente com os pontos de referência ({{ui:visibility.notes}}). As formas arrastadas ou redimensionadas encaixam as bordas e o centro nas linhas guia, e o cruzamento entre duas linhas guia também serve de ponto de encaixe. Clica na pega laranja de uma linha guia para a inspecionar ou eliminar, ou usa {{ui:contextMenu.removeAllGuideLines}}. Uma IA pode adicioná-las, listá-las e eliminá-las com `layerling_add_guide_lines`, `layerling_list_guide_lines` e `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Imagens de referência
 

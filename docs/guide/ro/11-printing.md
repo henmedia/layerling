@@ -76,6 +76,8 @@ Nervura este un corp de tip plasă (mesh): pentru a o modifica, șterge-o și f�
 
 Fiecare imprimantă printează găurile puțin mai mici și bolțurile puțin mai groase decât sunt desenate, fiecare cu propria abatere, așa că jocul de care au nevoie două piese printate este la început o presupunere. Măsoară-l o dată în schimb. În setări, sub {{ui:workspace.workplane}}, {{ui:workspace.fitTestMake}} pune pe platformă un test de potrivire: o placă de 60 × 20 × 4 mm cu șapte găuri pentru un bolț de 5 mm, fiecare desenată la 5 mm plus de două ori 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 sau 0,40 mm, cu valoarea în relief alături, și bolțul de 5 mm în sine, stând lângă placă, cu o mică teșitură deasupra. Este făcut din forme obișnuite, așa că se printează cu restul platformei, fără suporturi.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 La o imprimantă al cărei pat se mișcă înainte și înapoi, bolțul înalt și subțire se poate clătina sau poate ieși ondulat la bază, cu sau fără brim. Bifează {{ui:workspace.fitTestBase}} înainte de a face testul de potrivire: bolțul stă atunci pe o mică placă de 10 mm care se prinde de pat. Nu atinge locașul plăcii, ci se sprijină pe un mic nub din fundul acestuia; după printare, îndoaie bolțul încoace și încolo și se rupe.
 
 Printează-l așa cum stă, apoi împinge bolțul, cu capătul teșit înainte, în găuri, începând de la cea mai strânsă. **Cea mai strânsă gaură în care bolțul se mai rotește** dă jocul imprimantei tale. Introdu numărul ei sub {{ui:workspace.printerPlay}} sau fă clic pe el printre valorile de sub câmp. Jocul este pe fiecare parte, în milimetri, iar browserul îl păstrează pentru fiecare proiect; un câmp gol înseamnă nemăsurat.

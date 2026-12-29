@@ -2,7 +2,7 @@
 // arrow between them. They hold no words, so every language shows the ones in images/en. The names are those of
 // toolPictureName in build-guide.mjs; a tool without a scene here has a card without a picture.
 import { toolPictureName } from "./build-guide.mjs";
-import { diagramScenes } from "./guide-tool-diagrams.mjs";
+import { diagramScenes, guideDiagramScenes } from "./guide-tool-diagrams.mjs";
 
 const BLUE = "#3f8fd2";
 const ORANGE = "#e0793a";
@@ -363,6 +363,49 @@ export const toolScenes = Object.fromEntries([
   toolScene("shape-profileBar",
     (ctx) => make(ctx, "profileBar", { width: 22, depth: 52, height: 22, profileBarType: "i" }),
     (ctx, id) => ctx.mcp("update_object", { id, profileBarType: "slotted", color: ORANGE }), { frame: 68, apart: true }),
+  toolScene("shape-patties",
+    (ctx) => make(ctx, "box", { width: 56, depth: 56, height: 3, color: BLUE }),
+    async (ctx, id) => {
+      await ctx.mcp("delete_objects", { ids: [id] });
+      await make(ctx, "patties", {
+        width: 56, depth: 56, height: 3, color: ORANGE,
+        patties: { pattern: "warp", mode: "stencil", count: 5, gap: 2.0, bulge: 45, frame: 3.5 },
+      });
+    }, { face: "front-right-top", frame: 68 }),
+  toolScene("shape-threadInsert",
+    async (ctx) => {
+      const plate = await make(ctx, "box", { width: 32, depth: 24, height: 18, color: BLUE });
+      const insert = await make(ctx, "knurl", { width: 10, depth: 10, height: 11, elevation: 22, knurlPattern: "diamond", knurlCount: 16, knurlDepth: 0.7, color: ORANGE });
+      return { plate, insert };
+    },
+    async (ctx, { plate, insert }) => {
+      await ctx.mcp("delete_objects", { ids: [insert] });
+      const res = await ctx.mcp("thread_insert", { targetId: plate, targetFace: "top", size: "M8" });
+      const host = res.object?.id ?? res.id ?? (await all(ctx))[0];
+      const cut = await make(ctx, "box", { z: 14, width: 48, depth: 28, height: 26, elevation: -4, hole: true });
+      await ctx.mcp("group_objects", { ids: [host, cut] });
+    }, { frame: 56, apart: true }),
+  toolScene("shape-screwBoss",
+    (ctx) => make(ctx, "screwBoss", { screwBossFastener: "insert", screwBossSize: "M5", screwBossDiameter: 12, height: 22, screwBossGussets: 0, color: BLUE }),
+    (ctx, id) => ctx.mcp("update_object", { id, screwBossGussets: 4, width: 28, depth: 28, screwBossGussetHeight: 17, screwBossGussetThickness: 2.2, color: ORANGE }), { frame: 48, apart: true }),
+  toolScene("shape-rib",
+    (ctx) => make(ctx, "rib", { ribStyle: "straight", width: 46, depth: 4, height: 22, ribThickness: 4, ribTop: "round", ribFoot: false, color: BLUE }),
+    (ctx, id) => ctx.mcp("update_object", { id, ribStyle: "gusset", width: 32, height: 26, ribThickness: 4, ribFoot: true, ribFootShape: "oval", ribFootThickness: 2, color: ORANGE }), { frame: 60, apart: true }),
+  toolScene("shape-foldingHandle",
+    async (ctx) => {
+      const res = await ctx.mcp("create_folding_handle", { mount: "external", span: 58, reach: 32, grip: 10, armWidth: 7, thickness: 7 });
+      const id = res.object?.id ?? res.id ?? (await all(ctx))[0];
+      await ctx.mcp("ungroup_objects", { ids: [id] });
+      for (const part of await all(ctx)) await ctx.mcp("update_object", { id: part, color: BLUE });
+      return null;
+    },
+    async (ctx) => {
+      await ctx.clearScene();
+      const res = await ctx.mcp("create_folding_handle", { mount: "recessed", span: 58, reach: 32, grip: 10, armWidth: 7, thickness: 7 });
+      const next = res.object?.id ?? res.id ?? (await all(ctx))[0];
+      await ctx.mcp("ungroup_objects", { ids: [next] });
+      for (const part of await all(ctx)) await ctx.mcp("update_object", { id: part, color: ORANGE });
+    }, { frame: 96, apart: true }),
 ]);
 
 function settingScene(id, before, after, opts) {
@@ -518,3 +561,42 @@ export const settingScenes = Object.fromEntries([
 ]);
 
 Object.assign(toolScenes, diagramScenes);
+
+/** Before/after scenes for guide features that have no button in TOOL_CARDS. */
+export const guideFeatureScenes = Object.fromEntries([
+  toolScene("fitTest",
+    async (ctx) => {
+      const res = await ctx.mcp("printer_play", { makeFitTest: true, pinBase: false });
+      const bundleId = res.fitTest?.object?.id ?? res.fitTest?.id ?? (await all(ctx))[0];
+      await ctx.mcp("ungroup_objects", { ids: [bundleId] });
+      const shapes = (await ctx.mcp("get_scene")).shapes;
+      const plate = shapes.reduce((best, s) => ((s.width ?? 0) > (best.width ?? 0) ? s : best));
+      const pin = shapes.find((s) => s.id !== plate.id);
+      await ctx.mcp("update_object", { id: plate.id, color: BLUE });
+      if (pin) await ctx.mcp("update_object", { id: pin.id, color: ORANGE });
+      return { plateId: plate.id, pinId: pin?.id, holes: res.fitTest?.holes ?? [] };
+    },
+    async (ctx, { plateId, pinId, holes }) => {
+      if (!pinId) return;
+      const plate = (await ctx.mcp("get_scene")).shapes.find((s) => s.id === plateId);
+      const mid = holes[3] ?? holes[Math.floor(holes.length / 2)];
+      const targetX = typeof mid?.x === "number" ? mid.x : (plate?.x ?? 0);
+      const targetZ = typeof mid?.z === "number" ? mid.z : (plate?.z ?? 0);
+      await ctx.mcp("update_object", { id: pinId, x: targetX, z: targetZ, elevation: 0 });
+    }, { face: "front-right-top", frame: 76 }),
+  toolScene("sketchFill",
+    async (ctx) => {
+      const outer = await make(ctx, "roundedBox", { width: 46, depth: 46, height: 10, cornerFillet: 8, color: BLUE });
+      const hole = await make(ctx, "cylinder", { width: 20, depth: 20, height: 18, elevation: -4, hole: true });
+      const res = await ctx.mcp("group_objects", { ids: [outer, hole] });
+      return res.object?.id ?? res.id ?? (await all(ctx))[0];
+    },
+    async (ctx, id) => {
+      await ctx.mcp("delete_objects", { ids: [id] });
+      const outer = await make(ctx, "roundedBox", { width: 50, depth: 50, height: 10, cornerFillet: 10, color: ORANGE });
+      const inner = await make(ctx, "roundedBox", { width: 42, depth: 42, height: 18, elevation: -4, cornerFillet: 6, hole: true });
+      await ctx.mcp("group_objects", { ids: [outer, inner] });
+    }, { frame: 64 }),
+]);
+
+Object.assign(guideFeatureScenes, guideDiagramScenes);
