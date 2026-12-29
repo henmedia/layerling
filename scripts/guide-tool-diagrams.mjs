@@ -460,13 +460,31 @@ export const diagramScenes = Object.fromEntries([
 
   diagramScene("sketch-finish", `
     grid(26, 26, 224, 218);
+    // Exact same L outline in [0, 1] x [0, 1] coordinates (u right, v down in 2D)
+    const Luv = [[0, 0], [0.46, 0], [0.46, 0.54], [1, 0.54], [1, 1], [0, 1]];
     // Left: flat L-shaped sketch outline
-    const L = [[66, 66], [134, 66], [134, 140], [208, 140], [208, 204], [66, 204]];
-    poly(L, { close: true, fill: FILL_TINT, stroke: LINE, lw: 3.4 });
-    L.forEach(([x, y]) => pt(x, y, { r: 4.5, kind: "diamond" }));
-    // Right: 3D extruded L-block
-    isoBox(436, 170, 56, 90, 52, BLUE_LIGHT, BLUE, BLUE_DARK);
-    isoBox(476, 192, 56, 46, 52, BLUE_LIGHT, BLUE, BLUE_DARK);
+    const L2d = Luv.map(([u, v]) => [68 + u * 140, 66 + v * 140]);
+    poly(L2d, { close: true, fill: FILL_TINT, stroke: LINE, lw: 3.4 });
+    L2d.forEach(([x, y]) => pt(x, y, { r: 4.5, kind: "diamond" }));
+    // Right: exact same L extruded into one seamless 3D solid
+    const ox = 456, oy = 148, S = 116, H3 = 44;
+    const iso = (u, v, z) => [
+      ox + (u - 0.5) * S * 0.86 - (v - 0.5) * S * 0.86,
+      oy + (u - 0.5) * S * 0.44 + (v - 0.5) * S * 0.44 - z,
+    ];
+    const top = Luv.map(([u, v]) => iso(u, v, H3));
+    const bot = Luv.map(([u, v]) => iso(u, v, 0));
+    const wall = (i, j, fill) => poly([top[i], top[j], bot[j], bot[i]], { close: true, fill, stroke: BLUE_DARK, lw: 1.4 });
+    // Visible front/side walls of the L:
+    // inner vertical leg (1->2, faces +u -> right-facing dark)
+    wall(1, 2, BLUE_DARK);
+    // inner horizontal step (2->3, faces -v -> hidden from front-bottom)
+    // right end of lower arm (3->4, faces +u -> right-facing dark)
+    wall(3, 4, BLUE_DARK);
+    // front face of lower arm (4->5, faces +v -> front-left medium blue)
+    wall(4, 5, BLUE);
+    // Seamless single L top face
+    poly(top, { close: true, fill: BLUE_LIGHT, stroke: BLUE_DARK, lw: 1.4 });
   `),
 
   diagramScene("sketch-extrude", `
@@ -484,44 +502,77 @@ export const diagramScenes = Object.fromEntries([
 
   diagramScene("sketch-revolve", `
     grid(26, 26, 224, 218);
-    // Left: axis + half vase profile to the left of it
-    dashed(182, 42, 182, 228, GUIDE, 2.8, [9, 5]);
-    const prof = [[182, 70], [116, 70], [92, 120], [126, 158], [108, 206], [182, 206]];
+    // Shared exact profile: [radius, y] from top (y=72) to bottom (y=204), closed against axis r=0 (solid!)
+    const knots = [
+      [34, 72],
+      [56, 108],
+      [32, 152],
+      [52, 204],
+    ];
+    // Left: axis + solid half profile to its left
+    const axisX = 186;
+    dashed(axisX, 42, axisX, 228, GUIDE, 2.8, [9, 5]);
+    const prof = [[axisX, 72], ...knots.map(([r, y]) => [axisX - r, y]), [axisX, 204]];
     poly(prof, { close: true, fill: FILL_TINT, stroke: LINE, lw: 3.4 });
     prof.forEach(([x, y]) => pt(x, y, { r: 4.3, kind: "diamond" }));
-    // Right: 3D revolved vase silhouette with shading
+    // Right: exact solid body of revolution matching the same [radius, y] knots
+    const cx = 454, tilt = 0.28;
+    const drawBand = (rTop, yTop, rBot, yBot, shade) => {
+      const g = c.createLinearGradient(cx - Math.max(rTop, rBot), 0, cx + Math.max(rTop, rBot), 0);
+      if (shade === "up") {
+        g.addColorStop(0, "#2f74b0"); g.addColorStop(0.35, "#7cc0f2"); g.addColorStop(0.72, BLUE); g.addColorStop(1, BLUE_DARK);
+      } else {
+        g.addColorStop(0, "#225888"); g.addColorStop(0.35, "#59a1db"); g.addColorStop(0.72, "#2f74b0"); g.addColorStop(1, "#1c4a73");
+      }
+      c.save();
+      c.fillStyle = g;
+      c.beginPath();
+      c.ellipse(cx, yTop, rTop, rTop * tilt, 0, Math.PI, 0, true);
+      c.lineTo(cx + rBot, yBot);
+      c.ellipse(cx, yBot, rBot, rBot * tilt, 0, 0, Math.PI, false);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = "rgba(31, 82, 128, 0.55)";
+      c.lineWidth = 1.4;
+      c.stroke();
+      c.restore();
+    };
+    // Draw from bottom to top so upper solid rims overlap cleanly
+    drawBand(knots[2][0], knots[2][1], knots[3][0], knots[3][1], "up");
+    drawBand(knots[1][0], knots[1][1], knots[2][0], knots[2][1], "down");
+    drawBand(knots[0][0], knots[0][1], knots[1][0], knots[1][1], "up");
+    // Solid flat top cap (filled BLUE_LIGHT, not hollow!)
     c.save();
-    const grad = c.createLinearGradient(392, 0, 516, 0);
-    grad.addColorStop(0, BLUE_DARK); grad.addColorStop(0.38, BLUE_LIGHT); grad.addColorStop(0.75, BLUE); grad.addColorStop(1, BLUE_DARK);
-    c.fillStyle = grad;
+    c.fillStyle = BLUE_LIGHT;
+    c.strokeStyle = BLUE_DARK;
+    c.lineWidth = 1.8;
     c.beginPath();
-    c.moveTo(418, 72); c.bezierCurveTo(384, 114, 412, 152, 404, 204);
-    c.ellipse(454, 204, 50, 14, 0, Math.PI, 0, true);
-    c.bezierCurveTo(496, 152, 524, 114, 490, 72);
-    c.closePath(); c.fill();
-    c.fillStyle = "#225786";
-    c.beginPath(); c.ellipse(454, 72, 36, 11, 0, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = BLUE_LIGHT; c.lineWidth = 2; c.stroke();
+    c.ellipse(cx, knots[0][1], knots[0][0], knots[0][0] * tilt, 0, 0, Math.PI * 2);
+    c.fill(); c.stroke();
     c.restore();
   `),
 
   diagramScene("sketch-sweep", `
     grid(26, 26, 224, 218);
-    // Left: small circular cross-section + dashed curved path
+    // Left: filled circular cross-section + dashed curved path
     c.save(); c.strokeStyle = GUIDE; c.lineWidth = 3; c.setLineDash([8, 6]);
     c.beginPath(); c.moveTo(86, 198); c.bezierCurveTo(86, 100, 134, 86, 214, 86); c.stroke(); c.restore();
     c.save(); c.fillStyle = FILL_TINT; c.strokeStyle = LINE; c.lineWidth = 3.2;
     c.beginPath(); c.arc(86, 198, 22, 0, Math.PI * 2); c.fill(); c.stroke(); c.restore();
-    // Right: swept 3D elbow pipe
+    // Right: swept solid 3D elbow rod with solid end face
     c.save();
     c.strokeStyle = BLUE_DARK; c.lineWidth = 42; c.lineCap = "butt";
     c.beginPath(); c.moveTo(396, 204); c.bezierCurveTo(396, 106, 444, 92, 528, 92); c.stroke();
-    c.strokeStyle = BLUE; c.lineWidth = 34;
+    c.strokeStyle = BLUE; c.lineWidth = 36;
     c.beginPath(); c.moveTo(396, 204); c.bezierCurveTo(396, 106, 444, 92, 528, 92); c.stroke();
     c.strokeStyle = BLUE_LIGHT; c.lineWidth = 12;
     c.beginPath(); c.moveTo(390, 202); c.bezierCurveTo(390, 102, 438, 86, 528, 86); c.stroke();
-    c.fillStyle = "#225786"; c.strokeStyle = BLUE_LIGHT; c.lineWidth = 2.4;
-    c.beginPath(); c.ellipse(528, 92, 8, 20, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Solid flat end face at the right end (light blue solid disc, not dark hollow bore)
+    c.fillStyle = BLUE_LIGHT; c.strokeStyle = BLUE_DARK; c.lineWidth = 2.4;
+    c.beginPath(); c.ellipse(528, 92, 9, 20.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    // Solid bottom cap for clean finish
+    c.fillStyle = BLUE_DARK;
+    c.beginPath(); c.ellipse(396, 204, 20.5, 6, 0, 0, Math.PI); c.fill();
     c.restore();
   `),
 
@@ -569,43 +620,116 @@ export const diagramScenes = Object.fromEntries([
 
   // --- View bar tools (only where a picture helps) ---
   diagramScene("view-projection", `
-    // Left: perspective cube (converging edges)
-    const pTop = [[78, 76], [192, 76], [220, 112], [58, 112]];
-    const pFront = [[58, 112], [220, 112], [206, 208], [72, 208]];
-    poly(pTop, { close: true, fill: BLUE_LIGHT, stroke: BLUE_DARK, lw: 2 });
-    poly(pFront, { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 2 });
-    dashed(78, 76, 138, 26, ACCENT, 1.8, [4, 4]);
-    dashed(192, 76, 138, 26, ACCENT, 1.8, [4, 4]);
-    // Right: orthographic flat cube (parallel edges)
-    isoBox(454, 184, 78, 78, 78, BLUE_LIGHT, BLUE, BLUE_DARK);
-    dashed(366, 98, 444, 54, ACCENT, 1.8, [5, 4]);
-    dashed(464, 212, 542, 168, ACCENT, 1.8, [5, 4]);
+    // Same cube, exact same orientation (yaw 34 deg, pitch 24 deg): left perspective (converging), right orthographic (parallel)
+    const yaw = 0.60, pitch = 0.42;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const cam = (x, y, z) => {
+      const rx = x * cy + z * sy;
+      const rz = -x * sy + z * cy;
+      const ry = y * cp - rz * sp;
+      const d = y * sp + rz * cp;
+      return [rx, ry, d];
+    };
+    const makeCube = (cx, cy0, persp) => {
+      const dist = 4.3;
+      const scale = persp ? 185 : 52;
+      const P = (x, y, z) => {
+        const [rx, ry, d] = cam(x, y, z);
+        const f = persp ? scale / (dist - d) : scale;
+        return [cx + rx * f, cy0 - ry * f];
+      };
+      // Cube corners: x in [-1,1], y in [-1,1] (up), z in [-1,1] (towards viewer)
+      const fbl = P(-1, -1,  1), fbr = P( 1, -1,  1), ftl = P(-1,  1,  1), ftr = P( 1,  1,  1);
+      const bbl = P(-1, -1, -1), bbr = P( 1, -1, -1), btl = P(-1,  1, -1), btr = P( 1,  1, -1);
+      // Visible faces: top (ftl, ftr, btr, btl), front (fbl, fbr, ftr, ftl), right (fbr, bbr, btr, ftr) — wait: with +yaw we see left (-x) and front (+z)
+      // Check x of bbl vs fbr: rotate(1,0,0) -> (cy, 0, -sy), rotate(0,0,1) -> (sy, 0, cy). So +x is right-back, +z is right-front; -x is left-front!
+      // Visible faces: top (y=+1), front (z=+1), left (x=-1)
+      poly([ftl, ftr, btr, btl], { close: true, fill: BLUE_LIGHT, stroke: BLUE_DARK, lw: 1.8 });
+      poly([fbl, fbr, ftr, ftl], { close: true, fill: BLUE_DARK, stroke: BLUE_DARK, lw: 1.8 });
+      poly([bbl, fbl, ftl, btl], { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 1.8 });
+      return { fbl, fbr, ftl, ftr, bbl, bbr, btl, btr };
+    };
+    const ext = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    // Left: perspective cube with converging guide rays along the -z receding edges
+    const L = makeCube(146, 146, true);
+    const l1 = ext(L.ftl, L.btl, 1.95);
+    const l2 = ext(L.ftr, L.btr, 1.95);
+    const l3 = ext(L.fbl, L.bbl, 1.95);
+    dashed(L.btl[0], L.btl[1], l1[0], l1[1], ACCENT, 1.8, [5, 4]);
+    dashed(L.btr[0], L.btr[1], l2[0], l2[1], ACCENT, 1.8, [5, 4]);
+    dashed(L.bbl[0], L.bbl[1], l3[0], l3[1], ACCENT, 1.8, [5, 4]);
+    // Right: orthographic cube with strictly parallel guide rays along the same -z edges
+    const R = makeCube(466, 146, false);
+    const r1 = ext(R.ftl, R.btl, 1.75);
+    const r2 = ext(R.ftr, R.btr, 1.75);
+    const r3 = ext(R.fbl, R.bbl, 1.75);
+    dashed(R.btl[0], R.btl[1], r1[0], r1[1], ACCENT, 1.8, [5, 4]);
+    dashed(R.btr[0], R.btr[1], r2[0], r2[1], ACCENT, 1.8, [5, 4]);
+    dashed(R.bbl[0], R.bbl[1], r3[0], r3[1], ACCENT, 1.8, [5, 4]);
   `),
 
   diagramScene("view-section", `
-    // Left: solid closed box
-    isoBox(138, 188, 82, 76, 74, BLUE_LIGHT, BLUE, BLUE_DARK);
-    // Right: cut-open box with orange hatched cut face flush on the front-left cut plane and dark cavity inside
-    const b = isoBox(454, 188, 82, 46, 74, BLUE_LIGHT, BLUE, BLUE_DARK);
-    // Flush orange cut face on the front-left face [t3, t2, b2, b3]
-    poly([b.t3, b.t2, b.b2, b.b3], { close: true, fill: ORANGE_LIGHT, stroke: ORANGE_DARK, lw: 2.2 });
-    // Hatch lines across the cut face
+    // Isometric projection: u along front-right, v along back-right, z up
+    const proj = (ox, oy, u, v, z) => [ox + (u - v) * 0.86, oy + (u + v) * 0.44 - z];
+    // Left: solid closed box (u in [0, 84], v in [0, 84], z in [0, 76]) with dashed section plane across the middle
+    const oxL = 138, oyL = 148;
+    const PL = (u, v, z) => proj(oxL, oyL, u - 42, v - 42, z - 38);
+    // Visible faces of closed box: top (z=76), front-left (v=84), front-right (u=84)
+    poly([PL(0,0,76), PL(84,0,76), PL(84,84,76), PL(0,84,76)], { close: true, fill: BLUE_LIGHT, stroke: BLUE_DARK, lw: 1.6 });
+    poly([PL(0,84,76), PL(84,84,76), PL(84,84,0), PL(0,84,0)], { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 1.6 });
+    poly([PL(84,84,76), PL(84,0,76), PL(84,0,0), PL(84,84,0)], { close: true, fill: BLUE_DARK, stroke: BLUE_DARK, lw: 1.6 });
+    // Section plane indicator on left box at v = 42
+    dashed(PL(-16, 42, 76)[0], PL(-16, 42, 76)[1], PL(100, 42, 76)[0], PL(100, 42, 76)[1], GUIDE, 2.6, [7, 5]);
+    dashed(PL(84, 42, 76)[0], PL(84, 42, 76)[1], PL(84, 42, -10)[0], PL(84, 42, -10)[1], GUIDE, 2.6, [7, 5]);
+
+    // Right: same box cut at v = 42 (near half v in [42, 84] is GONE), revealing hatched cut face & open 3D cavity inside!
+    const oxR = 458, oyR = 148;
+    const PR = (u, v, z) => proj(oxR, oyR, u - 42, v - 42, z - 38);
+    // Outer top (v in [0, 42]) and outer right side (u = 84, v in [0, 42])
+    poly([PR(0,0,76), PR(84,0,76), PR(84,42,76), PR(0,42,76)], { close: true, fill: BLUE_LIGHT, stroke: BLUE_DARK, lw: 1.6 });
+    poly([PR(84,42,76), PR(84,0,76), PR(84,0,0), PR(84,42,0)], { close: true, fill: BLUE_DARK, stroke: BLUE_DARK, lw: 1.6 });
+
+    // Open 3D cavity inside (u in [18, 66], v in [10, 42], z in [16, 60]), clipped cleanly to the cut opening!
+    const outerCut = [PR(0,42,76), PR(84,42,76), PR(84,42,0), PR(0,42,0)];
+    const innerCut = [PR(18,42,60), PR(66,42,60), PR(66,42,16), PR(18,42,16)];
     c.save();
-    c.beginPath(); c.moveTo(b.t3[0], b.t3[1]); c.lineTo(b.t2[0], b.t2[1]); c.lineTo(b.b2[0], b.b2[1]); c.lineTo(b.b3[0], b.b3[1]); c.closePath(); c.clip();
-    c.strokeStyle = "rgba(184, 92, 36, 0.45)"; c.lineWidth = 1.6;
-    for (let k = -80; k < 140; k += 12) {
-      c.beginPath(); c.moveTo(b.t3[0] + k, b.t3[1]); c.lineTo(b.t3[0] + k - 40, b.b3[1] + 40); c.stroke();
+    c.beginPath();
+    innerCut.forEach(([x, y], i) => (i === 0 ? c.moveTo(x, y) : c.lineTo(x, y)));
+    c.closePath();
+    c.clip();
+    // Fill cavity background with deep back-wall shade, then draw left inner wall (u=18) and floor (z=16)
+    poly(innerCut, { close: true, fill: "#1b3a57", stroke: null });
+    poly([PR(18,10,60), PR(18,42,60), PR(18,42,16), PR(18,10,16)], { close: true, fill: "#2a5d8a", stroke: "#13293d", lw: 1.4 });
+    poly([PR(18,10,16), PR(66,10,16), PR(66,42,16), PR(18,42,16)], { close: true, fill: "#3e7bb0", stroke: "#13293d", lw: 1.4 });
+    c.restore();
+
+    // Hatched orange cut face at v = 42 with the cavity punched out (evenodd fill + clip!)
+    const traceCutRing = () => {
+      c.beginPath();
+      outerCut.forEach(([x, y], i) => (i === 0 ? c.moveTo(x, y) : c.lineTo(x, y)));
+      c.closePath();
+      innerCut.forEach(([x, y], i) => (i === 0 ? c.moveTo(x, y) : c.lineTo(x, y)));
+      c.closePath();
+    };
+    c.save();
+    traceCutRing();
+    c.fillStyle = ORANGE_LIGHT;
+    c.fill("evenodd");
+    c.clip("evenodd");
+    c.strokeStyle = "rgba(184, 92, 36, 0.55)";
+    c.lineWidth = 1.8;
+    for (let k = -90; k < 170; k += 10) {
+      c.beginPath();
+      c.moveTo(outerCut[0][0] + k, outerCut[0][1] - 10);
+      c.lineTo(outerCut[0][0] + k - 48, outerCut[3][1] + 48);
+      c.stroke();
     }
     c.restore();
-    // Dark hollow cavity centered inside the cut face
-    const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-    const c0 = lerp(lerp(b.t3, b.t2, 0.22), lerp(b.b3, b.b2, 0.22), 0.22);
-    const c1 = lerp(lerp(b.t3, b.t2, 0.78), lerp(b.b3, b.b2, 0.78), 0.22);
-    const c2 = lerp(lerp(b.t3, b.t2, 0.78), lerp(b.b3, b.b2, 0.78), 0.78);
-    const c3 = lerp(lerp(b.t3, b.t2, 0.22), lerp(b.b3, b.b2, 0.22), 0.78);
-    poly([c0, c1, c2, c3], { close: true, fill: "#244766", stroke: ORANGE_DARK, lw: 1.8 });
-    // Dashed blue section plane edge extending beyond the cut
-    dashed(b.t3[0] - 24, b.t3[1] - 12, b.t2[0] + 24, b.t2[1] + 12, GUIDE, 2.6, [7, 5]);
+    // Crisp borders on outer cut frame and inner cavity opening
+    poly(outerCut, { close: true, stroke: ORANGE_DARK, lw: 2.2 });
+    poly(innerCut, { close: true, stroke: ORANGE_DARK, lw: 2.0 });
+    // Dashed section plane edge extending past the cut
+    dashed(PR(-16, 42, 76)[0], PR(-16, 42, 76)[1], PR(100, 42, 76)[0], PR(100, 42, 76)[1], GUIDE, 2.4, [7, 5]);
   `),
 
   diagramScene("view-second-view", `
@@ -688,17 +812,27 @@ export const diagramScenes = Object.fromEntries([
   `),
 
   diagramScene("view-look-onto-workplane", `
-    // Left: tilted perspective workplane grid with shape
-    const plane = [[42, 168], [166, 98], [236, 138], [112, 208]];
-    poly(plane, { close: true, fill: "rgba(224,121,58,0.16)", stroke: ORANGE, lw: 2.6 });
-    for (let t = 0.25; t < 1; t += 0.25) {
-      dashed(42 + 124*t, 168 - 70*t, 112 + 124*t, 208 - 70*t, ORANGE, 1.4, [4, 3]);
+    // Same 4x4 square workplane grid ([-1,1]x[-1,1]) with a centered 2x2 square shape ([-0.5,0.5]x[-0.5,0.5])
+    // Left: tilted isometric view of the exact square plane and square shape
+    const ox = 138, oy = 142, S = 74;
+    const tp = (u, v) => [ox + (u - v) * S * 0.86, oy + (u + v) * S * 0.44];
+    poly([tp(-1,-1), tp(1,-1), tp(1,1), tp(-1,1)], { close: true, fill: "rgba(224,121,58,0.14)", stroke: ORANGE, lw: 2.6 });
+    for (const k of [-0.5, 0, 0.5]) {
+      const a0 = tp(k, -1), a1 = tp(k, 1);
+      const b0 = tp(-1, k), b1 = tp(1, k);
+      dashed(a0[0], a0[1], a1[0], a1[1], ORANGE, 1.3, [4, 3]);
+      dashed(b0[0], b0[1], b1[0], b1[1], ORANGE, 1.3, [4, 3]);
     }
-    poly([[110, 152], [156, 126], [176, 138], [130, 164]], { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 2 });
-    // Right: square straight-on view of the same grid & shape
-    grid(366, 48, 176, 176, 22);
-    poly([[366, 48], [542, 48], [542, 224], [366, 224]], { close: true, stroke: ORANGE, lw: 2.8 });
-    poly([[410, 92], [498, 92], [498, 180], [410, 180]], { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 2.2 });
+    poly([tp(-0.5,-0.5), tp(0.5,-0.5), tp(0.5,0.5), tp(-0.5,0.5)], { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 2.2 });
+
+    // Right: straight-on top-down view of the exact same 4x4 grid and 2x2 square shape
+    const rx = 366, ry = 48, R = 176;
+    poly([[rx, ry], [rx + R, ry], [rx + R, ry + R], [rx, ry + R]], { close: true, fill: "rgba(224,121,58,0.08)", stroke: ORANGE, lw: 2.8 });
+    for (const k of [0.25, 0.5, 0.75]) {
+      dashed(rx + R * k, ry, rx + R * k, ry + R, ORANGE, 1.3, [4, 3]);
+      dashed(rx, ry + R * k, rx + R, ry + R * k, ORANGE, 1.3, [4, 3]);
+    }
+    poly([[rx + R * 0.25, ry + R * 0.25], [rx + R * 0.75, ry + R * 0.25], [rx + R * 0.75, ry + R * 0.75], [rx + R * 0.25, ry + R * 0.75]], { close: true, fill: BLUE, stroke: BLUE_DARK, lw: 2.2 });
   `),
 
   diagramScene("view-tape", `
