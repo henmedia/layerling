@@ -258,5 +258,50 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Large designs: noticeably quicker",
+      "de": "Große Entwürfe: spürbar schneller",
+      "da": "Store design: mærkbart hurtigere"
+    },
+    "body": {
+      "en": "Opening a design with hundreds of bodies, selecting everything, grouping, dragging and Undo now take a fraction of the computing time.",
+      "de": "Einen Entwurf mit Hunderten Körpern öffnen, alles auswählen, gruppieren, ziehen und rückgängig machen braucht jetzt nur noch einen Bruchteil der Rechenzeit.",
+      "da": "At åbne et design med hundredvis af legemer, vælge alt, gruppere, trække og fortryde kræver nu kun en brøkdel af beregningstiden."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "title": {
+      "en": "Resizing: the far side stays put",
+      "de": "Größe ziehen: die Gegenseite bleibt stehen",
+      "da": "Ændr størrelse: den modsatte side bliver stående"
+    },
+    "body": {
+      "en": "Drag a turning knob, thread, latch or shelf connector larger or smaller, and the opposite side now stays exactly where it is.",
+      "de": "Ziehst du einen Drehknopf, ein Gewinde, einen Riegel oder einen Regalverbinder größer oder kleiner, bleibt die gegenüberliegende Seite jetzt genau stehen.",
+      "da": "Når du trækker en drejeknap, et gevind, en lukke eller en hyldesamler større eller mindre, bliver den modsatte side nu præcis, hvor den er."
+    },
+    "guide": {
+      "chapter": "select"
+    }
+  },
+  {
+    "title": {
+      "en": "Hollow bodies stay hollow",
+      "de": "Hohle Körper bleiben hohl",
+      "da": "Hule legemer forbliver hule"
+    },
+    "body": {
+      "en": "Split a hollow body by colour, offset it or give it flexi joints: the closed hollow inside now stays.",
+      "de": "Teilst du einen hohlen Körper nach Farbe, versetzt seine Flächen oder gibst ihm Flexi-Gelenke, bleibt der geschlossene Hohlraum im Inneren jetzt erhalten.",
+      "da": "Del et hult legeme efter farve, forskyd dets flader eller giv det flexi-led: det lukkede hulrum indeni bevares nu."
+    },
+    "guide": {
+      "chapter": "edges"
+    }
   }
 ]
