@@ -123,10 +123,11 @@ export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomS
     if (!at) return;
     endPan();
     onPinch();
+    pinchRef.current = { ids: [firstId, secondId], part, whole, at, x, y, distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)), perPixel: reachIn(svgRef.current, 1) };
     // What a finger pressed may be taken back and gone, as a recess the first one set under the second: the picture holds both.
+    // After the pinch has begun, so that a press told that it lost its finger does not end as if it were let go.
     capturePointer(svgRef.current, firstId);
     capturePointer(svgRef.current, secondId);
-    pinchRef.current = { ids: [firstId, secondId], part, whole, at, x, y, distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)), perPixel: reachIn(svgRef.current, 1) };
   };
 
   return {

@@ -731,7 +731,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       onPointerMove={(event) => { if (!zoomer.move(event)) moveCorner(event); }}
       onPointerUp={(event) => { zoomer.release(event); if (event.isPrimary !== false) dropCorner(); }}
       onPointerCancel={(event) => { zoomer.release(event); if (event.isPrimary !== false) setDragged(null); }}
-      onLostPointerCapture={(event) => { zoomer.release(event); if (event.isPrimary !== false) dropCorner(); }}
+      onLostPointerCapture={(event) => { zoomer.release(event); if (event.isPrimary !== false && !zoomer.holds()) dropCorner(); }}
     >
       <rect x={sheetWhole.left} y={sheetWhole.top} width={sheetWhole.width} height={sheetWhole.height} fill="#9aa1a8" opacity={0.35} />
       {source?.kind === "photo" && source.url ? <image href={source.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="none" /> : null}
@@ -765,7 +765,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
       onPointerCancel={cancelPictureDrag}
       onLostPointerCapture={(event) => { zoomer.release(event); setGripDrag(null); }}
     >
-      <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} onLostPointerCapture={() => dropOutline()} />
+      <rect className="tool-insert-ground" x={frame.left} y={frame.top} width={frame.width} height={frame.height} onPointerDown={addGrip} onLostPointerCapture={() => { if (!zoomer.holds()) dropOutline(); }} />
       {pictureUrl && pictureSize ? <image href={pictureUrl} x={0} y={0} width={pictureSize.width} height={pictureSize.height} preserveAspectRatio="none" pointerEvents="none" /> : null}
       {kept?.box ? (
         <rect

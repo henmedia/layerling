@@ -96,6 +96,14 @@ async function madeRings(create: ReturnType<typeof mount>["create"]) {
   return create.mock.calls[create.mock.calls.length - 1][0].rings.map((ring) => ring.nodes.map(({ x, y }) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
 }
 
+async function choosePhoto() {
+  vi.mocked(picturePixels).mockResolvedValueOnce(photo());
+  const input = find<HTMLInputElement>("tool-insert-file");
+  Object.defineProperty(input, "files", { value: [new File(["photo"], "tools.png", { type: "image/png" })], configurable: true });
+  await act(async () => { input.dispatchEvent(new Event("change", { bubbles: true })); await Promise.resolve(); await Promise.resolve(); });
+  act(() => { [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((button) => button.textContent === "Photo")!.click(); });
+}
+
 describe("zooming in the picture of the tools", () => {
   it("zooms with the wheel at the pointer, and lets the wheel scroll the window where there is nothing to zoom out of", () => {
     mount();
@@ -230,13 +238,6 @@ describe("the photo with the sheet's corners", () => {
     return [((Number(corner.getAttribute("cx")) - left) * SIDE) / width, ((Number(corner.getAttribute("cy")) - top) * SIDE) / width];
   };
   const by = ([x, y]: [number, number], dx: number, dy: number): [number, number] => [x + dx, y + dy];
-  async function choosePhoto() {
-    vi.mocked(picturePixels).mockResolvedValueOnce(photo());
-    const input = find<HTMLInputElement>("tool-insert-file");
-    Object.defineProperty(input, "files", { value: [new File(["photo"], "tools.png", { type: "image/png" })], configurable: true });
-    await act(async () => { input.dispatchEvent(new Event("change", { bubbles: true })); await Promise.resolve(); await Promise.resolve(); });
-    act(() => { [...document.querySelectorAll<HTMLElement>('[role="radio"]')].find((button) => button.textContent === "Photo")!.click(); });
-  }
 
   it("is zoomed and moved like the pockets, with corners as large on the screen as before", async () => {
     mount();
@@ -360,5 +361,42 @@ describe("two fingers in the picture of the tools", () => {
     finger("pointerup", 1, at(70, 40), grips()[0]);
     expect(viewBox()).toEqual(before);
     expect(Number(grips()[0].getAttribute("cx"))).toBeCloseTo(70, 0);
+  });
+
+  it("take the capture from what the first one pressed without ending its drag as if it were let go", async () => {
+    // As a browser that says at once that a finger's capture has moved from what it pressed to the picture.
+    const moveCapture = (svg: Element, pressed: Element) => {
+      (svg as unknown as { setPointerCapture: (id: number) => void }).setPointerCapture = (id) => {
+        const event = new MouseEvent("lostpointercapture", { bubbles: true });
+        Object.defineProperty(event, "pointerId", { value: id });
+        Object.defineProperty(event, "isPrimary", { value: id === 1 });
+        pressed.dispatchEvent(event);
+      };
+    };
+    const { create } = mount();
+    click("tool-insert-click-outline");
+    const ground = document.querySelector(".tool-insert-ground")!;
+    // On the line between two points, where the press sets a new one.
+    const line = at(50, 20);
+    finger("pointerdown", 1, line);
+    moveCapture(picture(), ground);
+    finger("pointerdown", 2, [line[0] + 100, line[1]]);
+    finger("pointerup", 1, line);
+    finger("pointerup", 2, [line[0] + 100, line[1]]);
+    expect(find("tool-insert-outline-undo")).toBeNull();
+    expect((await madeRings(create))[0]).toHaveLength(4);
+
+    await choosePhoto();
+    const corner = document.querySelector(".tool-insert-corner")!;
+    const cx = corner.getAttribute("cx");
+    const [left, top, width] = find("tool-insert-sheet").getAttribute("viewBox")!.split(" ").map(Number);
+    const spot: [number, number] = [((Number(cx) - left) * SIDE) / width, ((Number(corner.getAttribute("cy")) - top) * SIDE) / width];
+    finger("pointerdown", 1, spot, corner);
+    finger("pointermove", 1, [spot[0] + 3, spot[1]], corner);
+    moveCapture(find("tool-insert-sheet"), corner);
+    finger("pointerdown", 2, [spot[0] + 100, spot[1]], find("tool-insert-sheet"));
+    finger("pointerup", 1, [spot[0] + 3, spot[1]], corner);
+    finger("pointerup", 2, [spot[0] + 100, spot[1]], find("tool-insert-sheet"));
+    expect(corner.getAttribute("cx")).toBe(cx);
   });
 });
