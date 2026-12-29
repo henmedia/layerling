@@ -6460,7 +6460,7 @@ export function LayerlingEditor({
     }
     // Mid-drag in the same design no picture is taken whether the scene changed or not: the whole design is not written
     // out for its fingerprint each frame of the drag only to be thrown away. The end of the drag runs this again.
-    if (projectInteractionActive && lastProjectSnapshotRef.current?.projectId === projectId && !projectHydratingRef.current) {
+    if ((projectInteractionActive || historyViewState) && lastProjectSnapshotRef.current?.projectId === projectId && !projectHydratingRef.current) {
       return;
     }
     const sceneKey = { projectId, fingerprint: projectShapesFingerprint(shapes) };
@@ -6471,20 +6471,20 @@ export function LayerlingEditor({
     if (!projectThumbnailSceneChanged(lastProjectSnapshotRef.current, sceneKey)) {
       return;
     }
-    if (projectInteractionActive) {
+    if (projectInteractionActive || historyViewState) {
       return;
     }
 
     let stopped = false;
     let uploadController: AbortController | null = null;
     const capture = async () => {
-      if (stopped || projectSnapshotRunRef.current !== runId) {
+      if (stopped || projectSnapshotRunRef.current !== runId || historyViewStateRef.current) {
         return true;
       }
       const image = window.layerlingCaptureCanvasAsync
         ? await window.layerlingCaptureCanvasAsync()
         : window.layerlingCaptureCanvas?.() ?? "";
-      if (stopped || projectSnapshotRunRef.current !== runId) {
+      if (stopped || projectSnapshotRunRef.current !== runId || historyViewStateRef.current) {
         return true;
       }
       if (image && image.length > 100) {
@@ -6532,7 +6532,7 @@ export function LayerlingEditor({
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
     };
-  }, [onProjectSnapshot, projectId, projectInteractionActive, shapes, thumbnailMissingCheck]);
+  }, [historyViewState, onProjectSnapshot, projectId, projectInteractionActive, shapes, thumbnailMissingCheck]);
 
   useEffect(() => {
     if (!projectId || !isProjectThumbnailMissing) return;
@@ -32965,7 +32965,7 @@ export function LayerlingEditor({
       // Once the editor is gone the view on screen is another design's, and its picture went to the server as this
       // design's. Only the picture taken on the way out is this design's own then.
       const captured = await Promise.race([
-        (editorGone ? serverSaveLeavingPictureRef.current : window.layerlingCaptureCanvasAsync?.()) ?? "",
+        (editorGone ? serverSaveLeavingPictureRef.current : (historyViewStateRef.current ? "" : window.layerlingCaptureCanvasAsync?.())) ?? "",
         // In a window in the background the picture may never come, and whoever waits for this save would wait with it.
         new Promise<string>((resolve) => { window.setTimeout(() => resolve(""), SERVER_SAVE_PICTURE_MS); }),
       ]);
@@ -33158,7 +33158,7 @@ export function LayerlingEditor({
   };
   useLayoutEffect(() => () => {
     oweLastChangeRef.current();
-    if (!serverSavePendingRef.current) return;
+    if (!serverSavePendingRef.current || historyViewStateRef.current) return;
     serverSaveLeavingPictureRef.current = window.layerlingCaptureCanvasAsync?.().catch(() => "") ?? null;
   }, []);
 
@@ -33172,7 +33172,7 @@ export function LayerlingEditor({
    * Seite darueber und ueberlebt dieses Bauteil.
    */
   const flushProjectSnapshot = useCallback(async ({ evenIfUnchanged = false } = {}) => {
-    if (!projectId || !onProjectSnapshot || typeof window === "undefined") return;
+    if (!projectId || !onProjectSnapshot || typeof window === "undefined" || historyViewStateRef.current) return;
     const currentShapes = shapesRef.current;
     const sceneKey = { projectId, fingerprint: projectShapesFingerprint(currentShapes) };
     // Leaving takes the picture even when no shape changed: zooming or turning
@@ -33184,6 +33184,7 @@ export function LayerlingEditor({
       ? await window.layerlingCaptureCanvasAsync()
       : window.layerlingCaptureCanvas?.() ?? "";
     if (projectInfoRef.current.projectId !== projectId) return;
+    if (historyViewStateRef.current) return;
     if (!image || image.length <= 100) return;
     if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
     lastProjectSnapshotRef.current = sceneKey;
