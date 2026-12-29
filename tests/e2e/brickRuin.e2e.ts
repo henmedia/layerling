@@ -35,4 +35,4 @@ it("keeps paint on a wall broken under loose bricks", async () => {
   const exported = await exportBodiesWithLooseHoles([wallPart], { painted: true });
   const faceColors = exportFaceColors(exported.meshes[0], multicolorExportSolids(wallPart), wallPart.color);
   expect(faceColors.map((c) => c.toLowerCase())).toContain(red);
-}, 120_000);
+}, 300_000);

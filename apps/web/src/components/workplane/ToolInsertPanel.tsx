@@ -22,7 +22,6 @@ import {
   uprightPaperCorners,
   type PaperCorners,
   type PaperFormat,
-  type PaperPoint,
 } from "@/lib/paperPhoto";
 import { MAX_PICTURE_ZOOM, PICTURE_ZOOM_STEP, partWithin, pictureZoomOf, scaledPart, zoomedPart, type PicturePart } from "@/lib/pictureZoom";
 import { isPictureFile, PICTURE_FILE_ACCEPT, picturePixels } from "@/lib/pictureIcon";

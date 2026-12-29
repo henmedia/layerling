@@ -10,7 +10,7 @@ import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridControl } from "@/components/workplane/SnapGridMenu";
-import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
+import { hasBrickShape } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Paintbrush, Pencil, Pin, PinOff, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";

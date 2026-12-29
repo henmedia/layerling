@@ -177,15 +177,22 @@ async function mountEditor(shapes: WorkplaneShape[], extraProps: Record<string, 
     await act(async () => {
       (latestToolbarProps.onToggleOutliner as () => void)?.();
     });
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 30));
-    });
   }
+  // On a busy computer the lazy chunk takes longer: waited for until it stands.
+  const standing = async (selector: string) => {
+    for (let tries = 0; tries < 400 && !host.querySelector(selector); tries += 1) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 25)); });
+    }
+    expect(host.querySelector(selector), selector).not.toBeNull();
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+  };
+  await standing(".outliner-panel");
 
   // Open plate bar as well so we can verify its stability too.
   await act(async () => {
     (latestToolbarProps.onBuildPlates as () => void)?.();
   });
+  await standing(".plate-bar");
 
   return { host, root };
 }

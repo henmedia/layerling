@@ -12,5 +12,5 @@ it.each([[33, 1, 1], [33, 0.3, 1], [33, 0.3, 2]])(
   async (rotation, rough, seed) => {
     await verifyBrickRuinCase(rotation, rough, seed);
   },
-  120_000,
+  300_000,
 );

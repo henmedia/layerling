@@ -1486,7 +1486,7 @@ export function framingMeshForShape(shape: WorkplaneShape): MeshData {
  */
 export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void): boolean {
   if (
-    shape.importedMesh?.positions?.length
+    (shape.importedMesh?.positions && (shape.kind === "mesh" || shape.importedMesh.positions.length > 0))
     || shape.groupedShapes?.length
     || cutterMeshPads.has(shape)
     || shapeHasExtrudeDeform(shape)
