@@ -226,7 +226,7 @@ Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-desi
 
 ### Depolama alanı neredeyse boş olmasına rağmen tasarım kaydedilmiyor. Ne yapmalıyım?
 
-O halde tarayıcının layerling.com için depolama alanı büyük olasılıkla bozulmuştur: yer olmasına rağmen her yazmayı reddeder ve ne tasarımları silmek ne de güncelleme yapmak işe yarar. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında; bu, yüklü uygulamayı da kapsar), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
+Tarayıcı çoğu zaman kapandığında site verilerini silecek şekilde ayarlıdır: bu durumda çok daha fazla boş alan bildirse de layerling.com'a yalnızca yaklaşık 300 MB verir, bu sınır dolduğunda kaydetmeyi reddeder ve tüm pencereler kapandığında tasarımlarınızı da silebilir. Önce tasarımlarınızı koruyun: bunu .lyl olarak dışa aktarmayla, diğerlerini başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile. Ardından sitelerin cihazınıza veri kaydetmesine izin verin (Chrome'da `chrome://settings/content/siteData` altında; bu, yüklü uygulamayı da kapsar). Yalnızca sorun bundan kaynaklanmıyorsa tarayıcı ayarlarından layerling.com site verilerini silin (Chrome'da `chrome://settings/content/all` altında), layerling'i tekrar açın ve {{ui:dashboard.restoreBackup}} ile her şeyi geri getirin. İleti geri gelirse diskte ne kadar boş alan kaldığını kontrol edin. Kırmızı uyarı, sağ üstteki okla küçük bir şeride katlanabilir ve başlık çubuğundan taşınabilir.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ Geçmiş görünümünü açın, kaydırıcıyı parçanın hâlâ bulunduğu du
 
 Daha fazla bilgi: [Geriye bakış: geçmiş görünümü](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Artık ihtiyacım olmayan bir deliği nasıl doldururum?
+
+Delik hâlâ bir grubun parçasıysa grubu {{ui:editor.tool.ungroup}} ile ayırın, deliği oluşturan gövdeyi silin ve geri kalanını yeniden gruplayın. Doğrudan gövdenin kendisine aitse gövdeyi seçin, {{ui:editor.tool.deleteFace}} öğesine tıklayın, [[Shift]] tuşunu basılı tutup deliğin içine tıklayarak tüm duvarını seçin, ardından [[Delete]] tuşuna basın: çevredeki yüzeyler boşluğu kapatır. Köşeli bir delikte her duvara, tabanı olan bir delikte tabana da tıklayın. İçe aktarılan bir STL, OBJ veya 3MF dosyası için önce {{ui:editor.tool.makeExact}} gerekir. layerling boşluğun kapanmadığını söylerse deliğin içine kendi katı gövdenizi yerleştirin ve ikisini gruplayın.
+
+Daha fazla bilgi: [Yüzeyleri silme](chapter:edges-and-hollowing#yuezeyleri-silme)
+
 ### Bir üçgenin tam ortasına nasıl delik açarım?
 
 {{ui:editor.tool.align}}, üç kenarlı bir {{ui:shape.polygon}} şeklini zaten doğal geometrik merkezine — bir milin veya vidanın ait olduğu, her üç köşeye de eşit uzaklıktaki noktaya — ortalar. Deliği {{ui:editor.tool.align}} ile sağdan sola ve önden arkaya ortaladığınızda ekstra bir kaydırma gerekmeden tam ortaya yerleşir. Bir {{ui:shape.polygon}} şeklinin üç kenarı da {{ui:prop.length}} değeri {{ui:prop.width}} çarpı 0,866 olduğunda eşit olur: 30 mm genişlikte uzunluk 25,98 mm'dir.
@@ -500,6 +506,18 @@ Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
+
+Logoyu — örneğin bir eskizi veya içe aktarılmış bir SVG'yi — içine gireceği yüzeyin önüne, örneğin bir kapağın üstüne yerleştirin; ikisinin birbirine dokunması gerekmez. Önce logoyu, sonra parçayı seçin ve {{ui:editor.tool.punch}} aracına tıklayın. {{ui:punch.depthLimit}} seçeneğini seçin, {{ui:punch.depth}} değerini örneğin 1 mm olarak ayarlayın ve {{ui:punch.apply}} düğmesine tıklayın: parçada logo biçiminde düz tabanlı bir cep oluşur. Logo yerinde kalır; artık ihtiyacınız yoksa silin veya gizleyin. Cebin içine ikinci bir renkte parça oturacaksa, yerine sığması için bir {{ui:punch.clearance}} ayarlayın.
+
+Daha fazla bilgi: [Bir dış hattı gövdeden zımbalama](chapter:solids-and-holes#bir-d-s-hatt-goevdeden-z-mbalama)
+
+### Kesitlerinden bir gemi gövdesi veya uçak gövdesi nasıl oluştururum?
+
+Her kesiti (posta) ayrı bir eskiz olarak çizin veya her biri tek bir dış hatta sahip SVG olarak içe aktarın. Hepsini düz yatay biçimde, gövde boyunca ait oldukları yükseklikte üst üste dizin; en fazla on iki tanesini birden seçin ve {{ui:editor.tool.loftSketches}} aracına tıklayın. Ayarlardaki {{ui:inspector.loftSmooth}} duvarları tek bir eğri halinde hepsinin içinden geçirir. Ardından gövdeyi yatırmak için bitmiş gövdeyi döndürün. Daha sonra bir kesiti değiştirmek isterseniz gövdeyi {{ui:group.edit}} ile açın.
+
+Daha fazla bilgi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#kesisim)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?
@@ -559,6 +577,12 @@ Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#
 layerling hareket, mafsal veya akış simülasyonu yapmaz, ama parçaları konum konum kontrol edebilirsiniz. {{ui:editor.tool.clearance}}, her çift için parçaların çakışıp çakışmadığını, birbirine değip değmediğini veya fazla sıkı olup olmadığını gösterir. Dönen bir parçada {{ui:editor.tool.rotationPivot}} ile pivotu eksenin üzerine koyun, {{ui:inspector.rotation}} altına bir açı yazın ve yeniden kontrol edin. Bu yolla yalnızca denediğiniz konumlardaki çarpışmaları bulursunuz.
 
 Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue), [Döndürme ve pivotu ayarlama](chapter:select-and-arrange#doenduerme-ve-pivotu-ayarlama)
+
+### Yazdırmadan önce bir kapağın kutusuna uyup uymadığını nasıl kontrol ederim?
+
+Kapağı veya kutusunu seçin ve {{ui:editor.tool.clearance}} aracına tıklayın. {{ui:editor.tool.lid}} ile yapılan bir kapak, kutunun yanında dursa bile kendi satırını alır: kontrol onu kutunun üzerinde kapalı varsayar ve yanındaki en dar boşluğu gösterir. Kapak yerine oturmuyorsa engel olan kısım kırmızı görünür. Boşluk fazla darsa, kapağı {{ui:lid.gap}} için daha büyük bir değerle yeniden yapın. Vidalı, bayonet, sürgülü, menteşeli, mandallı, bağlı veya bölünmüş kapaklar listede {{ui:clearance.kind.unchecked}} olarak görünür; bunlar için küçük bir deneme çifti yazdırın.
+
+Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue)
 
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 

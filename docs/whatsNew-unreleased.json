@@ -1,6 +1,36 @@
 [
   {
     "title": {
+      "en": "Gridfinity: wall labels in your size, and on trays",
+      "de": "Gridfinity: Wandetiketten in deiner Größe, auch an Schalen",
+      "da": "Gridfinity: vægetiketter i din størrelse, også på skåle"
+    },
+    "body": {
+      "en": "Each wall label now has its own Label length and Label width, in a pocket and on a wedge alike, so a long name fits on one label. A wider label on a wedge makes the wedge stand further out.\n\nTrays take wall labels too: a pocket in the wall or a wedge outside it, also with the stacking rim. Where a label is too wide for its bin or tray, a note says how high the bin or tray has to be or how narrow the label must be.",
+      "de": "Jedes Wandetikett hat jetzt eine eigene „Länge des Etiketts“ und „Breite des Etiketts“, in einer Tasche wie auf einem Keil, sodass ein langer Name auf ein Etikett passt. Ein breiteres Etikett auf einem Keil lässt den Keil weiter herausstehen.\n\nAuch Schalen bekommen Wandetiketten: eine Tasche in der Wand oder einen Keil außen an ihr, auch mit Stapelrand. Ist ein Etikett zu breit für seinen Behälter oder seine Schale, sagt ein Hinweis, welche Höhe nötig ist oder wie schmal das Etikett sein muss.",
+      "da": "Hver vægetiket har nu sin egen længde og bredde, i en lomme og på en kile, så et langt navn kan stå på én etiket. En bredere etiket på en kile får kilen til at stikke længere ud.\n\nOgså skåle kan få vægetiketter: en lomme i væggen eller en kile uden på den, også med stabelkrave. Er en etiket for bred til sin bakke eller skål, siger en note, hvor høj den skal være, eller hvor smal etiketten skal være."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "title": {
+      "en": "Threads: the extra-fine inch series UNEF",
+      "de": "Gewinde: die extrafeine Zollreihe UNEF",
+      "da": "Gevind: den ekstra fine tommeserie UNEF"
+    },
+    "body": {
+      "en": "The size list of the thread has 25 new sizes, from #12-32 to 1 11/16\"-18. Their pitch is even finer than UNF, which suits thin walls and fine adjustment. Choose one under \"Size\", for a screw, a nut, a rod or a tapped hole.",
+      "de": "Die Größenliste des Gewindes hat 25 neue Größen, von #12-32 bis 1 11/16\"-18. Ihre Steigung ist noch feiner als bei UNF, gut für dünne Wände und feines Einstellen. Wähle eine unter „Größe“, für Schraube, Mutter, Stange oder Gewindeloch.",
+      "da": "Gevindets størrelsesliste har 25 nye størrelser, fra #12-32 til 1 11/16\"-18. Stigningen er endnu finere end UNF, godt til tynde vægge og finjustering. Vælg en under \"Størrelse\", til en skrue, en møtrik, en stang eller et gevindhul."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "New shape: gemstones in six cuts",
       "de": "Neue Form: Edelsteine in sechs Schliffen",
       "da": "Ny form: ædelsten i seks slibninger"
@@ -271,6 +301,21 @@
   },
   {
     "title": {
+      "en": "Start a new design right in the editor",
+      "de": "Neuer Entwurf direkt im Editor",
+      "da": "Start et nyt design direkte i editoren"
+    },
+    "body": {
+      "en": "Beside the house at the top left there is now a plus button. It saves the open design and starts a new one, without going back to the start page first.\n\nIt is in focus mode and in the command search too.",
+      "de": "Neben dem Haus oben links gibt es jetzt einen Plus-Knopf. Er speichert den offenen Entwurf und beginnt gleich einen neuen, ohne Umweg über die Startseite.\n\nAuch im Fokusmodus und in der Befehlssuche ist er zu finden.",
+      "da": "Ved siden af huset øverst til venstre er der nu en plusknap. Den gemmer det åbne design og starter et nyt med det samme, uden at du først skal tilbage til startsiden.\n\nDen findes også i fokustilstand og i kommandosøgningen."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "title": {
       "en": "Upright edges of a group stay in one piece",
       "de": "Senkrechte Kanten einer Gruppe bleiben ganz",
       "da": "Lodrette kanter i en gruppe forbliver hele"
@@ -447,6 +492,36 @@
     },
     "guide": {
       "section": "offset"
+    }
+  },
+  {
+    "title": {
+      "en": "Hollow: thicker walls on chamfered boxes",
+      "de": "Aushöhlen: dickere Wände bei Kästen mit Fase",
+      "da": "Udhul: tykkere vægge på kasser med fas"
+    },
+    "body": {
+      "en": "A box with a chamfer often could not be hollowed as soon as the wall was thicker than the chamfer allowed. Now it works.\n\nThe wall is as thick as you set it everywhere, and the outside stays as it is.",
+      "de": "Ein Kasten mit Fase ließ sich oft nicht aushöhlen, sobald die Wand dicker war, als die Fase zuließ. Jetzt klappt es.\n\nDie Wand ist überall so dick, wie du sie einstellst, und außen bleibt alles, wie es ist.",
+      "da": "En kasse med fas kunne ofte ikke udhules, så snart væggen var tykkere, end fasen tillod. Nu virker det.\n\nVæggen er overalt så tyk, som du indstiller den, og ydersiden forbliver, som den er."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "title": {
+      "en": "Restore backup: no more false alarm",
+      "de": "Sicherung einspielen: kein Fehlalarm mehr",
+      "da": "Gendan backup: ingen falsk alarm mere"
+    },
+    "body": {
+      "en": "While a backup was restored on a new computer, the start page warned in red that there was no backup yet.\n\nNow it keeps quiet until everything is back. Restored designs count as backed up until you change them.",
+      "de": "Beim Einspielen einer Sicherung auf einem neuen Computer warnte die Startseite in Rot, es gebe noch keine Sicherung.\n\nJetzt bleibt sie ruhig, bis alles zurück ist. Wiederhergestellte Entwürfe gelten als gesichert, bis du sie änderst.",
+      "da": "Når en backup blev gendannet på en ny computer, advarede startsiden med rødt om, at der ikke var nogen backup endnu.\n\nNu er den stille, indtil alt er tilbage. Gendannede designs tæller som sikkerhedskopierede, indtil du ændrer dem."
+    },
+    "guide": {
+      "section": "yourBackup"
     }
   }
 ]

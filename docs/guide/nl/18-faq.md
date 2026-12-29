@@ -226,7 +226,7 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:files-and-saving#jouw-ontwerpen-jou
 
 ### Het ontwerp wordt niet opgeslagen, hoewel de opslag bijna leeg is. Wat nu?
 
-Dan is de opslag van de browser voor layerling.com waarschijnlijk beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
+Vaak staat de browser ingesteld om sitegegevens bij het sluiten te wissen: hij geeft layerling.com dan maar ongeveer 300 MB terwijl hij veel meer vrije ruimte meldt, weigert op te slaan zodra dat vol is en kan bij het sluiten van alle vensters ook je ontwerpen wissen. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Sta daarna toe dat sites gegevens op je apparaat opslaan (in Chrome onder `chrome://settings/content/siteData`; dat geldt ook voor de geïnstalleerde app). Verwijder alleen als dat niet de oorzaak was de sitegegevens van layerling.com in de instellingen van de browser (in Chrome onder `chrome://settings/content/all`), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:files-and-saving#jouw-ontwerpen-jouw-back-up)
 
@@ -416,6 +416,12 @@ Open de geschiedenisweergave, schuif de regelaar naar de stand die het onderdeel
 
 Meer: [Terugkijken: de geschiedenisweergave](chapter:select-and-arrange#terugkijken-de-geschiedenisweergave)
 
+### Hoe vul ik een gat dat ik niet meer nodig heb?
+
+Is het gat nog onderdeel van een groep, haal de groep uit elkaar met {{ui:editor.tool.ungroup}}, verwijder het lichaam dat het gat maakt en groepeer de rest opnieuw. Hoort het bij het lichaam zelf, selecteer dan het lichaam, klik op {{ui:editor.tool.deleteFace}}, houd [[Shift]] ingedrukt en klik in het gat zodat de hele wand is gekozen, en druk op [[Delete]]: de vlakken eromheen sluiten de opening. Klik bij een hoekig gat op elke wand en bij een gat met een bodem ook op de bodem. Een geïmporteerde STL, OBJ of 3MF heeft eerst {{ui:editor.tool.makeExact}} nodig. Zegt layerling dat de opening niet kan worden gesloten, zet dan een eigen lichaam in het gat en groepeer beide.
+
+Meer: [Vlakken verwijderen](chapter:edges-and-hollowing#vlakken-verwijderen)
+
 ### Hoe zet ik een gat in het midden van een driehoek?
 
 {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} al op zijn natuurlijke geometrische middelpunt — het punt dat even ver van alle drie de hoeken ligt, waar een as of schroef hoort. Centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, dan zit het zonder extra verschuiving precies in het midden. De drie zijden van een {{ui:shape.polygon}} zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm.
@@ -500,6 +506,18 @@ Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inlegg
 
 Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-lichaam-uit-het-andere-snijden)
 
+### Hoe laat ik een logo tot een bepaalde diepte in een onderdeel verzinken?
+
+Plaats het logo, bijvoorbeeld een schets of een geïmporteerde SVG, voor het vlak waarin het moet komen, bijvoorbeeld boven een deksel; de twee hoeven elkaar niet te raken. Selecteer eerst het logo, dan het onderdeel, en klik op {{ui:editor.tool.punch}}. Kies {{ui:punch.depthLimit}}, stel {{ui:punch.depth}} in, bijvoorbeeld 1 mm, en klik op {{ui:punch.apply}}: het onderdeel krijgt een uitsparing met vlakke bodem in de vorm van het logo. Het logo blijft staan waar het staat; verwijder of verberg het als je het niet meer nodig hebt. Als er een stuk in een tweede kleur in de uitsparing moet liggen, stel dan een {{ui:punch.clearance}} in zodat het past.
+
+Meer: [Een omtrek door een lichaam ponsen](chapter:solids-and-holes#een-omtrek-door-een-lichaam-ponsen)
+
+### Hoe bouw ik een scheepsromp of vliegtuigromp uit zijn dwarsdoorsneden?
+
+Teken elke dwarsdoorsnede (spant) als eigen schets of importeer haar als SVG, elk met één omtrek. Stapel ze plat liggend, elk op de hoogte waar het in de romp zit, selecteer ze allemaal, tot twaalf stuks, en klik op {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in de instellingen leidt de wanden in één vloeiende lijn door alle doorsneden heen. Draai daarna het voltooide lichaam om de romp neer te leggen. Wil je later een dwarsdoorsnede aanpassen, open het lichaam dan met {{ui:group.edit}}.
+
+Meer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#doorsnijding)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
@@ -559,6 +577,12 @@ Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-
 layerling simuleert geen beweging, scharnieren of stroming, maar je kunt de onderdelen stand voor stand controleren. {{ui:editor.tool.clearance}} toont voor elk paar of de onderdelen elkaar overlappen, raken of te krap staan. Zet bij een onderdeel dat draait het draaipunt op de as met {{ui:editor.tool.rotationPivot}}, typ een hoek onder {{ui:inspector.rotation}} en controleer opnieuw. Zo vind je alleen botsingen in de standen die je probeert.
 
 Meer: [Speling controleren](chapter:measuring-and-notes#speling-controleren), [Draaien en het draaipunt instellen](chapter:select-and-arrange#draaien-en-het-draaipunt-instellen)
+
+### Hoe controleer ik vóór het printen of een deksel op zijn doos past?
+
+Selecteer het deksel of zijn doos en klik op {{ui:editor.tool.clearance}}. Een deksel dat je met {{ui:editor.tool.lid}} maakt, krijgt een eigen regel, ook als het naast de doos ligt: de controle zet het in gedachten gesloten op de doos en toont de smalste speling aan de zijkant. Gaat het deksel er niet op, dan verschijnt rood wat in de weg zit. Is de speling te krap, maak het deksel dan opnieuw met een grotere waarde bij {{ui:lid.gap}}. Schroefdeksels, schuifdeksels, gedeelde deksels en deksels met bajonet, scharnier, sluitingen of bandje staan als {{ui:clearance.kind.unchecked}} in de lijst; print daarvoor een klein proefpaar.
+
+Meer: [Speling controleren](chapter:measuring-and-notes#speling-controleren)
 
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 

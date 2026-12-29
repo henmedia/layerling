@@ -6,9 +6,9 @@ import { weldFlatScaled } from "@/lib/gridWeld";
 import { segmentSegmentDistance } from "@/lib/holePattern";
 import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, SketchProfile, WorkplaneShape } from "@/types/layerling";
-import { MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, normalizeGridfinityLabelWedgePull } from "@/lib/shapeSettingLimits";
+import { MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, normalizeGridfinityLabelWedgePull, MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth } from "@/lib/shapeSettingLimits";
 
-export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, MIN_GRIDFINITY_LABEL_WEDGE_PULL, MAX_GRIDFINITY_LABEL_WEDGE_PULL, normalizeGridfinityLabelWedgePull } from "@/lib/shapeSettingLimits";
+export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, MIN_GRIDFINITY_LABEL_WEDGE_PULL, MAX_GRIDFINITY_LABEL_WEDGE_PULL, normalizeGridfinityLabelWedgePull, MIN_GRIDFINITY_LABEL_OUTSIDE_LENGTH, MAX_GRIDFINITY_LABEL_OUTSIDE_LENGTH, MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH, MAX_GRIDFINITY_LABEL_OUTSIDE_WIDTH, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth } from "@/lib/shapeSettingLimits";
 
 /*
  * Gridfinity (#381), the open storage system by Zack Freedman: bins on a 42 mm grid
@@ -539,6 +539,15 @@ export type GridfinityShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
   gridfinityLabelWedgePullFront?: number;
   gridfinityLabelWedgePullLeft?: number;
   gridfinityLabelWedgePullRight?: number;
+  /** A wall label's own length along its wall and width (Discussion #2509), mm; missing is the default. */
+  gridfinityLabelOutsideLengthBack?: number;
+  gridfinityLabelOutsideLengthFront?: number;
+  gridfinityLabelOutsideLengthLeft?: number;
+  gridfinityLabelOutsideLengthRight?: number;
+  gridfinityLabelOutsideWidthBack?: number;
+  gridfinityLabelOutsideWidthFront?: number;
+  gridfinityLabelOutsideWidthLeft?: number;
+  gridfinityLabelOutsideWidthRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -666,13 +675,33 @@ export function gridfinityTrayMinHeight(shape: GridfinityShapeFields) {
   return gridfinityHasTrayRim(shape) ? MIN_GRIDFINITY_TRAY_RIM_HEIGHT : MIN_GRIDFINITY_TRAY_HEIGHT;
 }
 
-/** A tray's box (#837): its width, depth and height in mm as they are, kept to the tray's limits; with the rim at least its lowest height. */
+/** A tray's body (#837): its width, depth and height in mm as they are, kept to the tray's limits; with the rim at least its lowest height. */
 function gridfinityTraySize(shape: GridfinityShapeFields) {
   return {
     width: clampLabel(shape.width, DEFAULT_GRIDFINITY_TRAY_SIZE.width, MIN_GRIDFINITY_TRAY_SIZE, MAX_GRIDFINITY_BED_REACH),
     depth: clampLabel(shape.depth ?? shape.width, DEFAULT_GRIDFINITY_TRAY_SIZE.depth, MIN_GRIDFINITY_TRAY_SIZE, MAX_GRIDFINITY_BED_REACH),
     height: clampLabel(shape.height, DEFAULT_GRIDFINITY_TRAY_SIZE.height, gridfinityTrayMinHeight(shape), MAX_GRIDFINITY_TRAY_HEIGHT),
   };
+}
+
+/**
+ * A length with what reaches past its two sides added, or taken off where given less than 0, to 0.01 mm, as the shape's
+ * box is kept; a length nothing reaches past stays as it is (Discussion #2232).
+ */
+function gridfinitySpan(length: number, before: number, after: number) {
+  return before + after !== 0 ? Math.round((length + before + after) * 100) / 100 : length;
+}
+
+/** A tray's body: its box less the reach of its wall labels' wedges (Discussion #2509), kept to the tray's limits. */
+function gridfinityTrayBody(shape: GridfinityShapeFields, reach: Record<GridfinityWall, number>) {
+  return gridfinityTraySize({ ...shape, width: gridfinitySpan(shape.width, -reach.left, -reach.right), depth: gridfinitySpan(shape.depth ?? shape.width, -reach.back, -reach.front) });
+}
+
+/** A tray's box: its body (gridfinityTrayBody) and outside it its wedges' reach, which the box takes in as a bin's does. */
+function gridfinityTrayBox(shape: GridfinityShapeFields) {
+  const reach = gridfinityLabelWedgeReach(shape);
+  const body = gridfinityTrayBody(shape, reach);
+  return { width: gridfinitySpan(body.width, reach.left, reach.right), depth: gridfinitySpan(body.depth, reach.back, reach.front), height: body.height };
 }
 
 function units(value: number | undefined, fallback: number, max: number) {
@@ -759,7 +788,7 @@ export function gridfinitySize(type: GridfinityType, count: { x: number; z: numb
  * sits exactly on the body again. A tray's size is free, only kept to its limits.
  */
 export function gridfinityFootprintPatch(shape: GridfinityShapeFields) {
-  if (normalizeGridfinityType(shape.gridfinityType) === "tray") return gridfinityTraySize(shape);
+  if (normalizeGridfinityType(shape.gridfinityType) === "tray") return gridfinityTrayBox(shape);
   if (normalizeGridfinityType(shape.gridfinityType) === "baseplate" && normalizeGridfinityOutline(shape.gridfinityOutline)) return gridfinityOutlineSize(shape);
   if (gridfinityIsStrip(shape)) return gridfinityStripSize(shape);
   return gridfinitySize(normalizeGridfinityType(shape.gridfinityType), gridfinityUnits(shape), shape.gridfinityLip !== false, gridfinityPitch(shape), gridfinityGrowth(shape), shape.gridfinitySwallowtail === true, shape.gridfinityMagnets === true);
@@ -798,8 +827,9 @@ export function gridfinityShapePatch(shape: GridfinityShapeFields, next: { type?
   }
   const dropBox = { ...(outlined ? { gridfinityOutline: undefined } : {}), ...(strip ? { gridfinityStrip: undefined } : {}) };
   if (type === "tray") {
-    const box = { width: shape.width, depth: shape.depth ?? shape.width, height: currentType === "baseplate" ? DEFAULT_GRIDFINITY_TRAY_SIZE.height : shape.height };
-    return { gridfinityType: type, gridfinityLip: lip, ...(next.halfGrid !== undefined ? { gridfinityHalfGrid: halfGrid } : {}), ...dropBox, ...gridfinityTraySize({ ...shape, ...box, gridfinityType: type }) };
+    const reach = currentType === "baseplate" ? gridfinityLabelWedgeReach({ ...shape, gridfinityType: type }) : NO_GRIDFINITY_PADDING;
+    const box = { width: shape.width + reach.left + reach.right, depth: (shape.depth ?? shape.width) + reach.back + reach.front, height: currentType === "baseplate" ? DEFAULT_GRIDFINITY_TRAY_SIZE.height : shape.height };
+    return { gridfinityType: type, gridfinityLip: lip, ...(next.halfGrid !== undefined ? { gridfinityHalfGrid: halfGrid } : {}), ...dropBox, ...gridfinityTrayBox({ ...shape, ...box, gridfinityType: type }) };
   }
   const grid = { gridfinityType: type, gridfinityHalfGrid: halfGrid, gridfinityLargePlate: largePlate };
   const pitch = gridfinityPitch(grid);
@@ -913,7 +943,7 @@ export function gridfinityOverhang(shape: Pick<GridfinityShapeFields, "gridfinit
  * it no longer leaves there, as the overhang is measured from the grid line, and how far a wall label's wedge stands out
  * (gridfinityLabelWedgeReach).
  */
-export function gridfinityGrowth(shape: Pick<GridfinityShapeFields, "gridfinityType" | "gridfinityPaddingBack" | "gridfinityPaddingFront" | "gridfinityPaddingLeft" | "gridfinityPaddingRight" | "gridfinityOverhangBack" | "gridfinityOverhangFront" | "gridfinityOverhangLeft" | "gridfinityOverhangRight" | "gridfinityPuzzle" | "gridfinityPuzzleSides" | "gridfinityPuzzleFit" | "gridfinityOutline" | "gridfinityLabelOutsideBack" | "gridfinityLabelOutsideFront" | "gridfinityLabelOutsideLeft" | "gridfinityLabelOutsideRight" | "gridfinityLabelWedgeAngle" | "gridfinityOpenBack" | "gridfinityOpenFront" | "gridfinityOpenLeft" | "gridfinityOpenRight">): Record<GridfinityWall, number> {
+export function gridfinityGrowth(shape: Pick<GridfinityShapeFields, "gridfinityType" | "gridfinityPaddingBack" | "gridfinityPaddingFront" | "gridfinityPaddingLeft" | "gridfinityPaddingRight" | "gridfinityOverhangBack" | "gridfinityOverhangFront" | "gridfinityOverhangLeft" | "gridfinityOverhangRight" | "gridfinityPuzzle" | "gridfinityPuzzleSides" | "gridfinityPuzzleFit" | "gridfinityOutline" | "gridfinityLabelOutsideBack" | "gridfinityLabelOutsideFront" | "gridfinityLabelOutsideLeft" | "gridfinityLabelOutsideRight" | "gridfinityLabelWedgeAngle" | (typeof GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)[GridfinityWall] | "gridfinityOpenBack" | "gridfinityOpenFront" | "gridfinityOpenLeft" | "gridfinityOpenRight">): Record<GridfinityWall, number> {
   const type = normalizeGridfinityType(shape.gridfinityType);
   if (type === "baseplate") {
     const padding = gridfinityPadding(shape);
@@ -950,8 +980,13 @@ export function gridfinityOverhangPatch(shape: GridfinityShapeFields, next: Part
 function gridfinityBinGrowthPatch<Fields extends Partial<GridfinityShapeFields>>(shape: GridfinityShapeFields, fields: Fields) {
   const before = gridfinityGrowth(shape);
   const after = gridfinityGrowth({ ...shape, ...fields });
-  const { width, depth } = gridfinitySize("bin", gridfinityUnits(shape), shape.gridfinityLip !== false, gridfinityPitch(shape), after);
   const shift = { x: (after.right - before.right - (after.left - before.left)) / 2, z: (after.front - before.front - (after.back - before.back)) / 2 };
+  // A tray's size is free: its body keeps its size, and its box takes the wedges' new reach in.
+  if (normalizeGridfinityType(shape.gridfinityType) === "tray") {
+    const body = gridfinityTrayBody(shape, before);
+    return { fields, width: gridfinitySpan(body.width, after.left, after.right), depth: gridfinitySpan(body.depth, after.back, after.front), shift };
+  }
+  const { width, depth } = gridfinitySize("bin", gridfinityUnits(shape), shape.gridfinityLip !== false, gridfinityPitch(shape), after);
   return { fields, width, depth, shift };
 }
 
@@ -1406,7 +1441,10 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const tray = type === "tray";
   // Swallowtail (#1061) on a grid baseplate: an outline plate is one piece for the whole drawer.
   const swallowtail = type === "baseplate" && !outline && shape.gridfinitySwallowtail === true;
-  const size = tray ? gridfinityTraySize(shape) : outline ? gridfinityOutlineSize(shape) : strip ? gridfinityStripSize(shape) : gridfinitySize(type, count, lip, pitch, growth, swallowtail, magnets);
+  // What reaches out of the body into the box: a plate's puzzle tabs, or a bin's or a tray's wall label wedges (Discussion
+  // #2509). A tray's box takes them in, so its body is the box less their reach.
+  const outReach = type !== "baseplate" ? gridfinityLabelWedgeReach(shape) : gridfinityPuzzleReach(shape);
+  const size = tray ? gridfinityTrayBody(shape, outReach) : outline ? gridfinityOutlineSize(shape) : strip ? gridfinityStripSize(shape) : gridfinitySize(type, count, lip, pitch, growth, swallowtail, magnets);
   // The grid moves away from the padded or overhung sides: its middle is half the difference off the box's.
   const centre = { x: (growth.left - growth.right) / 2, z: (growth.back - growth.front) / 2 };
   // A tray stands on a flat bottom, with no grid of feet under it.
@@ -1524,12 +1562,7 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   // The GridFlock puzzle's sides, its fit, and the box round the body and its tabs, the body set off in it.
   const puzzle = gridfinityPuzzleSides(shape);
   const puzzleFit = gridfinityPuzzleFit(shape);
-  // What reaches out of the body into the box: a plate's puzzle tabs, or a bin's wall label wedges (Discussion #2509).
-  const outReach = type === "bin" ? gridfinityLabelWedgeReach(shape) : gridfinityPuzzleReach(shape);
-  // To 0.01 mm where something reaches past a side, as the shape's box is kept; a tray's or an outline
-  // plate's free size stays as it is (Discussion #2232).
-  const span = (length: number, before: number, after: number) => (before + after > 0 ? Math.round((length + before + after) * 100) / 100 : length);
-  const box = { width: span(size.width, outReach.left, outReach.right), depth: span(size.depth, outReach.back, outReach.front) };
+  const box = { width: gridfinitySpan(size.width, outReach.left, outReach.right), depth: gridfinitySpan(size.depth, outReach.back, outReach.front) };
   const offset = { x: (outReach.left - outReach.right) / 2, z: (outReach.back - outReach.front) / 2 };
   // A strip's sides with joins meet the next strip or plate, so the corners beside them are square; the drawer's keep their rounding.
   const stripJoined = strip ? Object.fromEntries(PUZZLE_SIDES.map((side) => [side, strip[side] !== undefined])) as Record<GridfinityWall, boolean> : null;
@@ -3033,9 +3066,21 @@ export function gridfinitySwapLabelProfile(length: number): SketchProfile {
 
 /** Each wall's label on its outside (Discussion #2509): "wall" puts it in a pocket in the wall, "wedge" on a wedge outside it. */
 export const GRIDFINITY_LABEL_OUTSIDE_KEYS = { back: "gridfinityLabelOutsideBack", front: "gridfinityLabelOutsideFront", left: "gridfinityLabelOutsideLeft", right: "gridfinityLabelOutsideRight" } as const;
-/** A wall label: this long where the wall has room, the same on every bin that has it, and this high. */
+/** A wall label: this long where the wall has room and this high, until a length or a width of its own is set. */
 const LABEL_OUTSIDE_LENGTH = 30;
 const LABEL_OUTSIDE_WIDTH = 17;
+/**
+ * Each wall's label length along the wall and width (Discussion #2509): a pocket's label reaches that far down the wall,
+ * a wedge's slope is that much longer than its label. Missing is LABEL_OUTSIDE_LENGTH and LABEL_OUTSIDE_WIDTH, or the
+ * width a wedge's angle gives (labelWedgeMeasures).
+ */
+export const GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS = { back: "gridfinityLabelOutsideLengthBack", front: "gridfinityLabelOutsideLengthFront", left: "gridfinityLabelOutsideLengthLeft", right: "gridfinityLabelOutsideLengthRight" } as const;
+export const GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS = { back: "gridfinityLabelOutsideWidthBack", front: "gridfinityLabelOutsideWidthFront", left: "gridfinityLabelOutsideWidthLeft", right: "gridfinityLabelOutsideWidthRight" } as const;
+/**
+ * How far a pocket's floor, and a flat tray's wedge's foot, stay over where the wall starts: the feet, a tray's rim foot
+ * or its underside. On a bin of 3 units the 17 mm label leaves 1.25 mm.
+ */
+const LABEL_OUTSIDE_LEDGE = 1.2;
 /** How far its top stands over the wall's top, to take hold of it by; a bin stacked on this one keeps its foot clear of it. */
 const LABEL_OUTSIDE_RISE = 2;
 /** The wall behind the pocket: the pocket's depth and the thinnest wall behind it, as thick as the stacking lip's support at the wall's top. */
@@ -3092,8 +3137,9 @@ export type GridfinityLabelPocket = {
 
 /**
  * Whether a wall's label on its outside is built, set in a pocket on a wall that has a label shelf or of a solid bin, set
- * without the room, set on a wedge that would reach below the top of the bin's feet, set on a side switched open or with
- * an overhang ("blocked"), or not set; "unfit" on a wall that cannot take one at all, which shows no choice for it.
+ * without the room, set on a wedge that would reach below the top of the bin's feet or on a wall too low for the label's
+ * width ("low"), set on a side switched open or with an overhang ("blocked"), or not set; "unfit" on a wall that cannot
+ * take one at all, which shows no choice for it.
  */
 type GridfinityLabelOutsideState = "built" | "shelf" | "solid" | "noRoom" | "low" | "blocked" | "off" | "unfit";
 
@@ -3118,30 +3164,120 @@ export function normalizeGridfinityLabelWedgeAngle(value: unknown) {
   return clamp(Math.round(value / GRIDFINITY_LABEL_WEDGE_ANGLE_STEP) * GRIDFINITY_LABEL_WEDGE_ANGLE_STEP, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE);
 }
 
+/** A wall label's length as set (Discussion #2509), the default where none is set. */
+function labelOutsideSetLength(shape: Pick<GridfinityShapeFields, (typeof GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS)[GridfinityWall]>, wall: GridfinityWall) {
+  return normalizeGridfinityLabelOutsideLength(shape[GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS[wall]]) ?? LABEL_OUTSIDE_LENGTH;
+}
+
+type LabelOutsideWidthFields = Pick<GridfinityShapeFields, (typeof GRIDFINITY_LABEL_OUTSIDE_KEYS)[GridfinityWall] | (typeof GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)[GridfinityWall] | "gridfinityLabelWedgeAngle">;
+
+/** A wall label's width where none of its own is set (Discussion #2509): LABEL_OUTSIDE_WIDTH in a pocket, a wedge's angle's. */
+function labelOutsideDefaultWidth(shape: LabelOutsideWidthFields, wall: GridfinityWall) {
+  return shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] === "wedge" ? labelWedgeMeasures(normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle)).width : LABEL_OUTSIDE_WIDTH;
+}
+
+/** A wall label's own width (Discussion #2509), none where none is set or the default is: that is no width of its own. */
+function labelOutsideSetWidth(shape: LabelOutsideWidthFields, wall: GridfinityWall) {
+  const width = normalizeGridfinityLabelOutsideWidth(shape[GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS[wall]]);
+  return width === labelOutsideDefaultWidth(shape, wall) ? undefined : width;
+}
+
+/** The length and width a wall's label is set to, the defaults where none is set: its rows' values in the panel. */
+export function gridfinityLabelOutsideSize(shape: GridfinityShapeFields, wall: GridfinityWall) {
+  return { length: labelOutsideSetLength(shape, wall), width: normalizeGridfinityLabelOutsideWidth(shape[GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS[wall]]) ?? labelOutsideDefaultWidth(shape, wall) };
+}
+
+/** The top of a bin's or a tray's wedges: LABEL_WEDGE_DROP under the top of the stacking lip, and lower by its chamfer, or under the wall's top. */
+function labelWedgeTop(plan: GridfinityPlan) {
+  return (plan.lip ? plan.top + GRIDFINITY_LIP_HEIGHT - plan.lipChamfer : plan.top) - LABEL_WEDGE_DROP;
+}
+
+/**
+ * How high a wall label of `width` needs its wall: the top of the wall (plan.top) for a pocket, its floor LABEL_OUTSIDE_LEDGE
+ * over where the wall starts (plan.base); the wedges' top (labelWedgeTop) for a wedge, its underside meeting the wall no
+ * lower than that, or on a tray without the rim its foot LABEL_OUTSIDE_LEDGE over the underside.
+ */
+function labelOutsideNeededTop(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall, width: number) {
+  if (shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] !== "wedge") return plan.base + LABEL_OUTSIDE_LEDGE + width - LABEL_OUTSIDE_RISE;
+  const { sin, slope, depth } = labelWedgeMeasures(normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle), width);
+  return plan.base + (labelWedgeOnPlate(plan) ? LABEL_OUTSIDE_LEDGE + slope * sin : depth);
+}
+
+/** The top a wall label's needed top is held against: the wedges' (labelWedgeTop) for a wedge, the wall's for a pocket. */
+function labelOutsideTop(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall) {
+  return shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] === "wedge" ? labelWedgeTop(plan) : plan.top;
+}
+
+/** Whether a wall is too low for a label of `width`: its needed top (labelOutsideNeededTop) over the wall's (labelOutsideTop). */
+function labelOutsideTooLow(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall, width: number) {
+  return labelOutsideNeededTop(shape, plan, wall, width) > labelOutsideTop(shape, plan, wall) + 1e-9;
+}
+
+/** Whether a wall label's wedge stands on the plate, with no underside of its own: on a tray without the stacking rim. */
+function labelWedgeOnPlate(plan: GridfinityPlan) {
+  return plan.type === "tray" && !plan.rim;
+}
+
+/**
+ * The widest label a wall takes on this bin or tray (Discussion #2509), to 0.01 mm down, as a pocket or a wedge as it
+ * is set: the width whose needed top (labelOutsideNeededTop) is the wall's own (labelOutsideTop), which it rises to
+ * evenly with the width; under 0 where not even a label of no width would fit.
+ */
+export function gridfinityLabelOutsideMaxWidth(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall) {
+  const [none, one] = [0, 1].map((width) => labelOutsideNeededTop(shape, plan, wall, width));
+  return Math.floor(((labelOutsideTop(shape, plan, wall) - none) / (one - none)) * 100 + 1e-9) / 100;
+}
+
+/**
+ * What a wall label set too wide for its wall needs (Discussion #2509): `need`, on a tray the height it must have, to
+ * 0.1 mm up, on a bin the height units, and the widest label the wall takes as it is, none where it takes none. A bin's
+ * wedge at the default width has none: it is too low for the bin's height or its lip's chamfer, which its note says.
+ */
+export function gridfinityLabelOutsideLowFix(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall) {
+  if (plan.type === "bin" && shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] === "wedge" && labelOutsideSetWidth(shape, wall) === undefined) return null;
+  const most = gridfinityLabelOutsideMaxWidth(shape, plan, wall);
+  // The wall's top rises with the tray's height or the bin's units, and with it the wedges' top: by as much as is missing.
+  const missing = labelOutsideNeededTop(shape, plan, wall, gridfinityLabelOutsideSize(shape, wall).width) - labelOutsideTop(shape, plan, wall);
+  const need = plan.type === "tray" ? Math.ceil((plan.size.height + missing) * 10 - 1e-9) / 10 : Math.min(MAX_GRIDFINITY_HEIGHT_UNITS, plan.count.y + Math.ceil(missing / GRIDFINITY_HEIGHT_UNIT - 1e-9));
+  return { need, width: most >= MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH ? most : null };
+}
+
+/** The longest label a wall takes (Discussion #2509): what its straight part leaves between the corners (labelOutsideRun), to 0.01 mm down. */
+export function gridfinityLabelOutsideMaxLength(plan: GridfinityPlan, wall: GridfinityWall) {
+  return Math.floor(labelOutsideRun(plan, wall) * 100 + 1e-9) / 100;
+}
+
+/** How long a label the straight part of a wall leaves room for between its corners, with the slot's rails and play. */
+function labelOutsideRun(plan: GridfinityPlan, wall: GridfinityWall) {
+  return 2 * ((wall === "back" || wall === "front" ? plan.size.width : plan.size.depth) / 2 - plan.wallRadius - LABEL_SWAP_RAIL - LABEL_SWAP_PLAY);
+}
+
 /**
  * A wedge's measures at an angle, the same on every bin, with the slope's sine and cosine they are worked out with: the
  * block behind the slope, deep enough that the channel's floor carried on up the slope passes LABEL_WEDGE_CLEAR over the
  * bin's top, and the slope as long as a 3-unit bin with the lip has room for down to LABEL_WEDGE_ABOVE_FEET over its feet,
- * with the 40-degree underside under it. `reach` is how far it stands out from the wall, to 0.01 mm up.
+ * with the 40-degree underside under it, or as long as a label `width` wide needs (Discussion #2509). `reach` is how far
+ * it stands out from the wall, to 0.01 mm up, and `width` its label's.
  */
-function labelWedgeMeasures(angle: number) {
+function labelWedgeMeasures(angle: number, setWidth?: number) {
   const radians = (angle * Math.PI) / 180;
   const [sin, cos] = [Math.sin(radians), Math.cos(radians)];
   const block = Math.ceil(((LABEL_WEDGE_DROP + LABEL_WEDGE_CLEAR + LABEL_SWAP_FLOOR / cos) / Math.tan(radians)) * 4 - 1e-9) / 4;
   const top = MIN_GRIDFINITY_LABEL_HEIGHT_UNITS * GRIDFINITY_HEIGHT_UNIT + GRIDFINITY_LIP_HEIGHT - LABEL_WEDGE_DROP;
-  const slope = Math.floor(((top - GRIDFINITY_FOOT_HEIGHT - LABEL_WEDGE_ABOVE_FEET - block / LABEL_OUTSIDE_SLOPE) / (sin + cos / LABEL_OUTSIDE_SLOPE)) * 100 + 1e-9) / 100;
+  const slope = setWidth !== undefined ? Math.round((setWidth + LABEL_WEDGE_STOP + 2 * LABEL_WEDGE_PLAY) * 100) / 100 : Math.floor(((top - GRIDFINITY_FOOT_HEIGHT - LABEL_WEDGE_ABOVE_FEET - block / LABEL_OUTSIDE_SLOPE) / (sin + cos / LABEL_OUTSIDE_SLOPE)) * 100 + 1e-9) / 100;
+  const width = Math.round((slope - LABEL_WEDGE_STOP - 2 * LABEL_WEDGE_PLAY) * 100) / 100;
   const reach = Math.ceil((block + slope * cos) * 100 - 1e-9) / 100;
   // From the wedge's top down to where its underside meets the wall.
   const depth = slope * sin + (slope * cos + block) / LABEL_OUTSIDE_SLOPE;
-  return { sin, cos, block, slope, reach, depth };
+  return { sin, cos, block, slope, reach, depth, width };
 }
 
 /**
- * A wedge outside a bin's wall for a label printed apart (Discussion #2509): a sloped face, the label sliding down it from
- * the top in a channel to a stop at the bottom. `section` is the wedge across the wall (u out from the middle, y up) pushed
- * `along` it, and `pull` the ridge at its foot where it has one, joined after the channel is cut, as it stands over the
- * channel's end at steep angles; the channel is the swappable label's slot section `outline` (across along the wall, out
- * of the face) pushed `length` down the slope from `origin`, in the shape's frame.
+ * A wedge outside a bin's or a tray's wall for a label printed apart (Discussion #2509): a sloped face, the label sliding
+ * down it from the top in a channel to a stop at the bottom. `section` is the wedge across the wall (u out from the
+ * middle, y up) pushed `along` it, and `pull` the ridge at its foot where it has one, joined after the channel is cut, as
+ * it stands over the channel's end at steep angles; the channel is the swappable label's slot section `outline` (across
+ * along the wall, out of the face) pushed `length` down the slope from `origin`, in the shape's frame.
  */
 export type GridfinityLabelWedge = {
   wall: GridfinityWall;
@@ -3174,8 +3310,9 @@ function shelfWallsOf(shape: GridfinityShapeFields) {
 
 /**
  * A wall's pocket, or why it has none (labelOutsideRefusal). It has to be a bin's wall on its own outline, 3 units high as
- * for label shelves, not switched open and without an overhang, and not a solid bin's or one filled to the lip's top.
- * Its top is at plan.top at least 21 mm up, so the pocket's floor is clear of the feet.
+ * for label shelves, or a tray's, not switched open and without an overhang, and not a solid bin's or one filled to the
+ * lip's top. Its floor stays LABEL_OUTSIDE_LEDGE over the feet, a tray's rim foot or its underside, and a wall too low for
+ * its label's width has none ("low").
  */
 function labelPocket(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall, shelves: ReadonlySet<GridfinityWall>): GridfinityLabelPocket | Exclude<GridfinityLabelOutsideState, "built"> {
   const refusal = labelOutsideRefusal(shape, plan, wall);
@@ -3184,10 +3321,12 @@ function labelPocket(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: G
   if (plan.solid || plan.filled) return "solid";
   // The wall takes one label or the other: a shelf's slot would be filled by the pad, and both would carry its text.
   if (shelves.has(wall)) return "shelf";
-  const place = labelOutsidePlace(plan, wall);
+  const place = labelOutsidePlace(plan, wall, labelOutsideSetLength(shape, wall));
   if (!place) return "noRoom";
   const { face, length, from, to } = place;
-  const bottom = plan.top + LABEL_OUTSIDE_RISE - LABEL_OUTSIDE_WIDTH;
+  const { width } = gridfinityLabelOutsideSize(shape, wall);
+  if (labelOutsideTooLow(shape, plan, wall, width)) return "low";
+  const bottom = plan.top + LABEL_OUTSIDE_RISE - width;
   const { normal, along } = OVERHANG_SIDE_FRAME[wall];
   // A point `a` along the wall and `d` in from its outer face.
   const point = ([a, d]: [number, number]): FlatPoint => ({ x: normal[0] * (face - d) + along[0] * a, z: normal[1] * (face - d) + along[1] * a });
@@ -3207,10 +3346,18 @@ function labelPocket(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: G
     const [inner, intoWall] = [face - LABEL_OUTSIDE_WALL, face - plan.wallThickness + LABEL_OUTSIDE_INTO];
     const full = bottom - MIN_GRIDFINITY_WALL_THICKNESS;
     const end = full - (intoWall - inner) / LABEL_OUTSIDE_SLOPE;
-    const section: Array<[number, number]> = full <= plan.floor + LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, plan.floor], [inner, plan.floor]] : end >= plan.floor - LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, end], [inner, full]] : [[intoWall, plan.floor], [inner + (full - plan.floor) * LABEL_OUTSIDE_SLOPE, plan.floor], [inner, full]];
+    // In a tray's hollow foot (Discussion #2399) the outside steps in under the foot's top and the inside follows it at
+    // 45 degrees, a wall's thickness in: a pad that would come down into it stands full depth down to where the inside
+    // meets it, or to the floor, its underside running inside the foot back up to the wall at the foot's top.
+    const footTop = rimFootTop(plan.wallThickness);
+    const low = Math.max(plan.floor, footTop - (LABEL_OUTSIDE_WALL - plan.wallThickness));
+    const meet = face - plan.wallThickness - (footTop - low);
+    const section: Array<[number, number]> = full <= plan.floor + LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, plan.floor], [inner, plan.floor]]
+      : gridfinityFloorInRimFoot(plan) && end < footTop - LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, footTop], ...(meet - inner > LABEL_OUTSIDE_PAD_SNAP ? [[meet, low] as [number, number]] : []), [inner, low]]
+      : end >= plan.floor - LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, end], [inner, full]] : [[intoWall, plan.floor], [inner + (full - plan.floor) * LABEL_OUTSIDE_SLOPE, plan.floor], [inner, full]];
     pad = { section: [...section, [inner, plan.top], [intoWall, plan.top]], along: span };
   }
-  return { wall, from, to, label: { length, width: LABEL_OUTSIDE_WIDTH }, bottom, above, outline, notch, pad };
+  return { wall, from, to, label: { length, width }, bottom, above, outline, notch, pad };
 }
 
 /**
@@ -3222,25 +3369,24 @@ function labelOutsideSideTaken(shape: Pick<GridfinityShapeFields, "gridfinityTyp
 }
 
 /**
- * Why a wall cannot take a label on its outside, null where it can: "unfit" where it is not a bin's wall 3 units high,
- * or its side is taken (labelOutsideSideTaken) with no label set; a label set there keeps its row, to say so and to be
- * taken off ("blocked").
+ * Why a wall cannot take a label on its outside, null where it can: "unfit" where it is not a bin's wall 3 units high nor
+ * a tray's, or its side is taken (labelOutsideSideTaken) with no label set; a label set there keeps its row, to say so and
+ * to be taken off ("blocked"). A tray takes one at any height: where its wall is too low for the label, it says so.
  */
 function labelOutsideRefusal(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall): "unfit" | "blocked" | null {
-  if (plan.type !== "bin" || plan.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS) return "unfit";
+  if (plan.type === "baseplate" || (plan.type === "bin" && plan.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS)) return "unfit";
   if (!labelOutsideSideTaken(shape, wall)) return null;
   return normalizeGridfinityLabelOutside(shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]]) === undefined ? "unfit" : "blocked";
 }
 
 /**
  * Where a wall's label on its outside lies along the wall, null where the wall has no room for it: the wall's outer face
- * out from the middle, the label's length, LABEL_OUTSIDE_LENGTH or what the straight wall between the corners leaves,
- * and the slot's ends either side of the middle.
+ * out from the middle, the label's length, as set or what the straight wall between the corners leaves, and the slot's
+ * ends either side of the middle.
  */
-function labelOutsidePlace(plan: GridfinityPlan, wall: GridfinityWall) {
+function labelOutsidePlace(plan: GridfinityPlan, wall: GridfinityWall, setLength: number) {
   const across = wall === "back" || wall === "front";
-  const run = (across ? plan.size.width : plan.size.depth) / 2 - plan.wallRadius;
-  const length = Math.min(LABEL_OUTSIDE_LENGTH, 2 * (run - LABEL_SWAP_RAIL - LABEL_SWAP_PLAY));
+  const length = Math.min(setLength, labelOutsideRun(plan, wall));
   if (length < LABEL_SWAP_MIN_LENGTH - 1e-9) return null;
   const to = length / 2 + LABEL_SWAP_PLAY;
   return { face: (across ? plan.size.depth : plan.size.width) / 2, length, from: -to, to };
@@ -3257,30 +3403,44 @@ function labelSlotSection(from: number, to: number): Array<[number, number]> {
 
 /**
  * A wall's wedge, or why it has none (labelOutsideRefusal). Its top is LABEL_WEDGE_DROP under the bin's top, and under a
- * chamfer on the lip's edge as much lower; its measures are its angle's (labelWedgeMeasures), so a bin too low for them
- * has none: 3 units without the lip, or 3 units with a lip chamfer over 0.1 mm. A solid bin, or one filled to the lip's
- * top, takes one, as it stands outside the wall; a wall's label shelf keeps its place inside.
+ * chamfer on the lip's edge as much lower; its measures are its angle's and its label's width (labelWedgeMeasures), so a
+ * bin too low for them has none: at the default width, 3 units without the lip or with a lip chamfer over 0.1 mm; with a
+ * width of its own, where its underside would come under the feet. A solid bin, or one filled to the lip's top, takes
+ * one, as it stands outside the wall; a wall's label shelf keeps its place inside. A tray has no feet: its wedge stands
+ * straight down from the slope's foot to the underside, its foot LABEL_OUTSIDE_LEDGE over it; with the rim it goes down to
+ * the rim foot's top as far as its 40-degree underside lets it, as the tray stands in the lip of the one under it.
  */
 function labelWedge(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: GridfinityWall): GridfinityLabelWedge | Exclude<GridfinityLabelOutsideState, "built"> {
   const refusal = labelOutsideRefusal(shape, plan, wall);
   if (refusal) return refusal;
   if (shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] !== "wedge") return "off";
-  const place = labelOutsidePlace(plan, wall);
+  const place = labelOutsidePlace(plan, wall, labelOutsideSetLength(shape, wall));
   if (!place) return "noRoom";
   const { face, length, from, to } = place;
-  const { sin, cos, block, slope, depth } = labelWedgeMeasures(normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle));
-  const top = (plan.lip ? plan.top + GRIDFINITY_LIP_HEIGHT - plan.lipChamfer : plan.top) - LABEL_WEDGE_DROP;
-  const lowest = top - depth;
+  const setWidth = labelOutsideSetWidth(shape, wall);
+  const { sin, cos, block, slope, depth, width } = labelWedgeMeasures(normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle), setWidth);
+  const top = labelWedgeTop(plan);
   // At 3 units the slope is measured to come down LABEL_WEDGE_ABOVE_FEET over the feet, so it takes a lip chamfer up to
-  // that and no more, at every angle, though the slope's length rounded down leaves some angles a little more.
-  if (lowest < GRIDFINITY_FOOT_HEIGHT - 1e-9 || (plan.count.y === MIN_GRIDFINITY_LABEL_HEIGHT_UNITS && plan.lipChamfer > LABEL_WEDGE_ABOVE_FEET + 1e-9)) return "low";
+  // that and no more, at every angle, though the slope's length rounded down leaves some angles a little more; a label's
+  // own width only has to keep the underside over the feet.
+  const chamferLow = plan.type === "bin" && setWidth === undefined && plan.count.y === MIN_GRIDFINITY_LABEL_HEIGHT_UNITS && plan.lipChamfer > LABEL_WEDGE_ABOVE_FEET + 1e-9;
+  if (labelOutsideTooLow(shape, plan, wall, width) || chamferLow) return "low";
   // Out from the wall's face: the block's top, the slope down to its foot and the underside back to the wall at 40 degrees.
   const fromFace = (d: number, y: number): [number, number] => [face + d, y];
   // A point `s` up the slope from its foot and `n` out of its face.
   const onSlope = (s: number, n = 0) => fromFace(block + (slope - s) * cos + n * sin, top - (slope - s) * sin + n * cos);
   const foot = onSlope(0);
-  // Into the wall the underside rises on at 40 degrees, so no flat underside meets the wall's face.
-  const section = [fromFace(-LABEL_OUTSIDE_INTO, top), fromFace(block, top), foot, fromFace(0, lowest), fromFace(-LABEL_OUTSIDE_INTO, lowest + LABEL_OUTSIDE_INTO / LABEL_OUTSIDE_SLOPE)];
+  // Into the wall the underside rises on at 40 degrees, so no flat underside meets the wall's face. On a tray without
+  // the rim the wedge stands on the plate instead, its outer face upright under the slope's foot; with the rim it stands
+  // straight down from the foot until its underside meets the wall at the rim foot's top.
+  const section = [fromFace(-LABEL_OUTSIDE_INTO, top), fromFace(block, top), foot];
+  if (labelWedgeOnPlate(plan)) section.push(fromFace(block + slope * cos, plan.base), fromFace(-LABEL_OUTSIDE_INTO, plan.base));
+  else {
+    const meets = plan.type === "tray" ? plan.base : top - depth;
+    const under = meets + (foot[0] - face) / LABEL_OUTSIDE_SLOPE;
+    if (foot[1] - under > LABEL_OUTSIDE_PAD_SNAP) section.push([foot[0], under]);
+    section.push(fromFace(0, meets), fromFace(-LABEL_OUTSIDE_INTO, meets + LABEL_OUTSIDE_INTO / LABEL_OUTSIDE_SLOPE));
+  }
   // The pull stands on the slope from its foot, its inner face upright, up the slope to where that face meets it, or
   // where its top does on a pull lower than the slope rises under the ridge. From 55 degrees that can be past the stop,
   // and there it roofs the channel's end LABEL_SWAP_SKIN deep, as the lips do the label's ends, so it is as thick all the
@@ -3308,28 +3468,28 @@ function labelWedge(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: Gr
     down: [normal[0] * cos, -sin, normal[1] * cos] as [number, number, number],
     length: slope - LABEL_WEDGE_STOP - start,
   };
-  const width = Math.round((slope - LABEL_WEDGE_STOP - 2 * LABEL_WEDGE_PLAY) * 100) / 100;
   return { wall, label: { length, width }, section, pull, along: [from - LABEL_SWAP_RAIL, to + LABEL_SWAP_RAIL], channel };
 }
 
 /**
- * How far each wall's wedge stands out from the bin, from the settings only (Discussion #2509): a bin's wall set to a
- * wedge, not switched open and without an overhang on it (labelOutsideSideTaken), as far as its angle makes it, also where
- * the bin is too low to build it.
+ * How far each wall's wedge stands out from the bin or tray, from the settings only (Discussion #2509): a wall set to a
+ * wedge, not switched open and without an overhang on it (labelOutsideSideTaken), as far as its angle and its label's
+ * width make it, also where the bin is too low to build it.
  */
-export function gridfinityLabelWedgeReach(shape: Pick<GridfinityShapeFields, "gridfinityType" | "gridfinityLabelOutsideBack" | "gridfinityLabelOutsideFront" | "gridfinityLabelOutsideLeft" | "gridfinityLabelOutsideRight" | "gridfinityLabelWedgeAngle" | "gridfinityOpenBack" | "gridfinityOpenFront" | "gridfinityOpenLeft" | "gridfinityOpenRight" | "gridfinityOverhangBack" | "gridfinityOverhangFront" | "gridfinityOverhangLeft" | "gridfinityOverhangRight">): Record<GridfinityWall, number> {
-  if (normalizeGridfinityType(shape.gridfinityType) !== "bin") return NO_GRIDFINITY_PADDING;
-  const { reach } = labelWedgeMeasures(normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle));
-  const of = (wall: GridfinityWall) => (shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] === "wedge" && !labelOutsideSideTaken(shape, wall) ? reach : 0);
+export function gridfinityLabelWedgeReach(shape: Pick<GridfinityShapeFields, "gridfinityType" | "gridfinityLabelOutsideBack" | "gridfinityLabelOutsideFront" | "gridfinityLabelOutsideLeft" | "gridfinityLabelOutsideRight" | "gridfinityLabelWedgeAngle" | (typeof GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)[GridfinityWall] | "gridfinityOpenBack" | "gridfinityOpenFront" | "gridfinityOpenLeft" | "gridfinityOpenRight" | "gridfinityOverhangBack" | "gridfinityOverhangFront" | "gridfinityOverhangLeft" | "gridfinityOverhangRight">): Record<GridfinityWall, number> {
+  if (normalizeGridfinityType(shape.gridfinityType) === "baseplate") return NO_GRIDFINITY_PADDING;
+  const angle = normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle);
+  const of = (wall: GridfinityWall) => (shape[GRIDFINITY_LABEL_OUTSIDE_KEYS[wall]] === "wedge" && !labelOutsideSideTaken(shape, wall) ? labelWedgeMeasures(angle, labelOutsideSetWidth(shape, wall)).reach : 0);
   return { back: of("back"), front: of("front"), left: of("left"), right: of("right") };
 }
 
 /**
- * What a change of a wall label, the wedges' angle or a side's open switch writes to a bin (Discussion #2509): the
- * settings and the box the wedges' reach makes with the same units, and how far the box's middle moves in the bin's own
- * frame (x across, z towards the front), so the feet stay where they are, as for an overhang.
+ * What a change of a wall label, its width, the wedges' angle or a side's open switch writes to a bin or a tray
+ * (Discussion #2509): the settings and the box the wedges' reach makes with the same units, or round a tray's same body,
+ * and how far the box's middle moves in its own frame (x across, z towards the front), so the feet or the tray's body
+ * stay where they are, as for an overhang.
  */
-export function gridfinityLabelWedgePatch(shape: GridfinityShapeFields, fields: Partial<Record<(typeof GRIDFINITY_LABEL_OUTSIDE_KEYS)[GridfinityWall], GridfinityLabelOutside | undefined>> & Partial<Record<(typeof GRIDFINITY_OPEN_WALL_KEYS)[GridfinityWall], boolean>> & { gridfinityLabelWedgeAngle?: number }) {
+export function gridfinityLabelWedgePatch(shape: GridfinityShapeFields, fields: Partial<Record<(typeof GRIDFINITY_LABEL_OUTSIDE_KEYS)[GridfinityWall], GridfinityLabelOutside | undefined>> & Partial<Record<(typeof GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)[GridfinityWall], number | undefined>> & Partial<Record<(typeof GRIDFINITY_OPEN_WALL_KEYS)[GridfinityWall], boolean>> & { gridfinityLabelWedgeAngle?: number }) {
   return gridfinityBinGrowthPatch(shape, fields);
 }
 
@@ -5877,12 +6037,14 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const pockets = outside?.pockets ?? [];
     const pocketPrism = (outline: FlatPoint[], from: number, to: number) => keep(standingPrism(Manifold, keep, outline.map(({ x, z }): [number, number] => [x, -z]), from, to).translate(LABEL_MESH_NUDGE));
     const pads = pockets.flatMap(({ wall, pad }) => (pad ? [keep(sideSection(Manifold, keep, wall, pad.section, pad.along).translate(LABEL_MESH_NUDGE))] : []));
-    // The wedges outside the walls joined with them, and their channels cut down the slope.
+    // The wedges outside the walls joined with them, and their channels cut down the slope. A wedge standing on the plate
+    // is not moved down with the rest, or it would stand under the tray's underside.
     const labelWedges = outside?.labelWedges ?? [];
-    const wedgeBodies = labelWedges.map(({ wall, section, along }) => keep(sideSection(Manifold, keep, wall, section, along).translate(LABEL_MESH_NUDGE)));
+    const wedgeNudge: Vec3 = labelWedgeOnPlate(plan) ? [LABEL_MESH_NUDGE[0], 0, LABEL_MESH_NUDGE[2]] : LABEL_MESH_NUDGE;
+    const wedgeBodies = labelWedges.map(({ wall, section, along }) => keep(sideSection(Manifold, keep, wall, section, along).translate(wedgeNudge)));
     const channels = labelWedges.map(({ channel: { outline, origin, across, out, down, length } }) => {
       const [x, y, z] = origin;
-      return keep(keep(Manifold.extrude([counterClockwise(outline)], length)).transform([...across, 0, ...out, 0, ...down, 0, x + LABEL_MESH_NUDGE[0], y + LABEL_MESH_NUDGE[1], z + LABEL_MESH_NUDGE[2], 1]));
+      return keep(keep(Manifold.extrude([counterClockwise(outline)], length)).transform([...across, 0, ...out, 0, ...down, 0, x + wedgeNudge[0], y + wedgeNudge[1], z + wedgeNudge[2], 1]));
     });
     // The lip stoppers (Discussion #2724), each less the feet of a bin stacked on it, grown by the clearance. The stoppers
     // along a wall are one shape moved along it: each wall's first is built and moved to the other lines.
@@ -5899,7 +6061,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const joined = keep(Manifold.union([bin, ...parts, ...pads, ...wedgeBodies, ...stopperBodies]));
     const notched = cuts.length > 0 ? keep(joined.subtract(keep(Manifold.union(cuts)))) : joined;
     // The wedges' pulls after their channels, which they roof at the stop at steep angles.
-    const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [keep(sideSection(Manifold, keep, wall, pull, along).translate(LABEL_MESH_NUDGE))] : []));
+    const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [keep(sideSection(Manifold, keep, wall, pull, along).translate(wedgeNudge))] : []));
     const pulled = pulls.length > 0 ? keep(Manifold.union([notched, ...pulls])) : notched;
     // After every cut inside the bin, as the exact body fuses them (the wall labels' pockets never reach them): nothing
     // above the shelves' top would be left of them otherwise.
@@ -6100,8 +6262,8 @@ function gridfinityDisplayTriangles(shape: GridfinityShapeFields, letters?: Grid
 /** A closed, watertight bin or baseplate from y = 0 up, centred on x and z, with the letters on its shelves (#1308). */
 export function createGridfinityGeometry(shape: GridfinityShapeFields, letters?: GridfinityLabelLetters): THREE.BufferGeometry {
   const positions: number[] = [];
-  // A plate with the GridFlock puzzle, or a bin with a wall label's wedge, is built round its body's middle and set off in
-  // its box, which takes the tabs or the wedges in.
+  // A plate with the GridFlock puzzle, or a bin or a tray with a wall label's wedge, is built round its body's middle and
+  // set off in its box, which takes the tabs or the wedges in.
   const { offset } = gridfinityPlan(shape);
   gridfinityDisplayTriangles(shape, letters).forEach((triangle) => triangle.forEach(([x, y, z]) => positions.push(x + offset.x, y, z + offset.z)));
   const raw = new THREE.BufferGeometry();

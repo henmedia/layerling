@@ -226,7 +226,7 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 ### Proiectul nu se salvează, deși spațiul de stocare este aproape gol. Ce fac?
 
-Atunci spațiul de stocare al browserului pentru layerling.com este probabil deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
+Adesea browserul este setat să șteargă datele site-urilor la închidere: atunci îi oferă lui layerling.com doar aproximativ 300 MB, deși raportează mult mai mult spațiu liber, refuză să salveze odată ce se umple și poate șterge și proiectele când se închid toate ferestrele. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi permite site-urilor să salveze date pe dispozitiv (în Chrome la `chrome://settings/content/siteData`; asta acoperă și aplicația instalată). Doar dacă nu aceasta era cauza, șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ Deschide vederea istoricului, mută cursorul la starea în care piesa mai exista
 
 Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Cum umplu o gaură de care nu mai am nevoie?
+
+Dacă gaura face încă parte dintr-un grup, desparte grupul cu {{ui:editor.tool.ungroup}}, șterge corpul care face gaura și grupează din nou restul. Dacă aparține corpului însuși, selectează corpul, fă clic pe {{ui:editor.tool.deleteFace}}, ține apăsat [[Shift]] și fă clic în interiorul găurii ca să fie ales întregul ei perete, apoi apasă [[Delete]]: fețele din jur închid golul. La o gaură cu colțuri, fă clic pe fiecare perete, iar la o gaură cu fund, și pe fund. Un fișier STL, OBJ sau 3MF importat are nevoie mai întâi de {{ui:editor.tool.makeExact}}. Dacă layerling spune că golul nu se închide, pune un corp al tău în gaură și grupează cele două.
+
+Mai mult: [Ștergerea fețelor](chapter:edges-and-hollowing#stergerea-fetelor)
+
 ### Cum fac o gaură exact în mijlocul unui triunghi?
 
 {{ui:editor.tool.align}} centrează deja un {{ui:shape.polygon}} cu trei laturi pe centrul său geometric natural — punctul aflat la aceeași distanță de toate trei colțurile, unde îi este locul unui ax sau unui șurub. Centrează gaura cu {{ui:editor.tool.align}} de la stânga la dreapta și din față în spate și va sta exact în mijloc, fără nicio mutare suplimentară. Toate cele trei laturi ale unui {{ui:shape.polygon}} sunt egale când {{ui:prop.length}} este {{ui:prop.width}} înmulțit cu 0,866: la o lățime de 30 mm, lungimea este de 25,98 mm.
@@ -500,6 +506,18 @@ Așază textul astfel încât să pătrundă în piesă cât de adânc vrei să 
 
 Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Cum îngrop un logo într-o piesă până la o anumită adâncime?
+
+Așază logo-ul, de exemplu o schiță sau un SVG importat, în fața feței în care trebuie să intre, deasupra unui capac de pildă; cele două nu trebuie să se atingă. Selectează mai întâi logo-ul, apoi piesa și fă clic pe {{ui:editor.tool.punch}}. Alege {{ui:punch.depthLimit}}, setează {{ui:punch.depth}}, de exemplu 1 mm, și fă clic pe {{ui:punch.apply}}: piesa primește un locaș cu fund plat în forma logo-ului. Logo-ul rămâne unde este; șterge-l sau ascunde-l dacă nu mai ai nevoie de el. Dacă în locaș trebuie să intre o piesă de altă culoare, setează un {{ui:punch.clearance}} ca să încapă.
+
+Mai mult: [Ștanțarea unui contur printr-un corp](chapter:solids-and-holes#stantarea-unui-contur-printr-un-corp)
+
+### Cum construiesc coca unei nave sau fuzelajul unui avion din secțiunile sale transversale?
+
+Desenează fiecare secțiune transversală (coastă) ca schiță separată sau import-o ca SVG, fiecare cu un singur contur. Așază-le una peste alta culcate, fiecare la înălțimea unde stă de-a lungul cocii, selectează-le pe toate, până la douăsprezece, și fă clic pe {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} din setări duce pereții într-o singură curbă prin toate. Rotește apoi corpul terminat ca să culci coca. Dacă vrei să modifici o secțiune mai târziu, deschide corpul cu {{ui:group.edit}}.
+
+Mai mult: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersectia)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?
@@ -559,6 +577,12 @@ Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-
 layerling nu simulează mișcări, articulații sau curgeri, dar poți verifica piesele poziție cu poziție. {{ui:editor.tool.clearance}} arată pentru fiecare pereche dacă piesele se suprapun, se ating sau sunt prea strânse. La o piesă care se rotește, pune pivotul pe axă cu {{ui:editor.tool.rotationPivot}}, scrie un unghi la {{ui:inspector.rotation}} și verifică din nou. Așa găsești coliziuni doar în pozițiile pe care le încerci.
 
 Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului), [Rotirea și setarea pivotului](chapter:select-and-arrange#rotirea-si-setarea-pivotului)
+
+### Cum verific înainte de printare dacă un capac se potrivește pe cutia lui?
+
+Selectează capacul sau cutia lui și fă clic pe {{ui:editor.tool.clearance}}. Un capac făcut cu {{ui:editor.tool.lid}} primește propriul rând, chiar dacă stă lângă cutie: verificarea îl așază în gând închis pe cutie și arată cel mai îngust spațiu pe lateral. Dacă capacul nu intră, apare cu roșu ce îl încurcă. Dacă spațiul este prea strâns, fă capacul din nou cu o valoare mai mare la {{ui:lid.gap}}. Capacele înșurubate, cu baionetă, glisante, cu balama, cu închizători, cu bandă sau împărțite apar în listă ca {{ui:clearance.kind.unchecked}}; pentru ele printează o mică pereche de probă.
+
+Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului)
 
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 

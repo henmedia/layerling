@@ -226,7 +226,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com troligen skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
+Ofta är webbläsaren inställd på att radera webbplatsdata vid stängning: då ger den layerling.com bara omkring 300 MB trots att den anger mycket mer ledigt utrymme, vägrar spara när det blir fullt och kan även radera dina designer när alla fönster stängs. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Tillåt sedan webbplatser att spara data på din enhet (i Chrome under `chrome://settings/content/siteData`; det gäller även den installerade appen). Bara om det inte var orsaken, ta bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -416,6 +416,12 @@ Mer: [Skala i procent](chapter:select-and-arrange#skala-i-procent)
 
 Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
+### Hur fyller jag ett hål som jag inte längre behöver?
+
+Om hålet fortfarande är en del av en grupp, ta isär den med {{ui:editor.tool.ungroup}}, ta bort kroppen som gör hålet och gruppera resten igen. Hör det till själva kroppen, markera kroppen, klicka på {{ui:editor.tool.deleteFace}}, håll inne [[Skift]] och klicka inuti hålet så att hela dess vägg blir vald, och tryck sedan på [[Del]]: ytorna runt omkring sluter luckan. I ett kantigt hål klickar du på varje vägg, och i ett hål med botten även på bottnen. En importerad STL-, OBJ- eller 3MF-fil behöver {{ui:editor.tool.makeExact}} först. Säger layerling att luckan inte går att sluta, sätt in en egen solid i hålet och gruppera de två.
+
+Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor)
+
 ### Hur sätter jag ett hål i mitten av en triangel?
 
 {{ui:editor.tool.align}} centrerar redan en tresidig {{ui:shape.polygon}} på sin naturliga geometriska mittpunkt — den punkt som ligger lika långt från alla tre hörnen, där en axel eller skruv ska sitta. Centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, så sitter det precis i mitten utan någon extra förskjutning. De tre sidorna på en {{ui:shape.polygon}} är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm.
@@ -500,6 +506,18 @@ Placera texten så att den når lika djupt in i delen som den ska vara infälld,
 
 Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hur fäller jag in en logotyp till ett bestämt djup i en del?
+
+Placera logotypen, till exempel en skiss eller en importerad SVG, framför ytan den ska in i, till exempel ovanför ett lock; de två behöver inte röra vid varandra. Markera först logotypen, sedan delen, och klicka på {{ui:editor.tool.punch}}. Välj {{ui:punch.depthLimit}}, ange {{ui:punch.depth}}, till exempel 1 mm, och klicka på {{ui:punch.apply}}: delen får en ficka med plan botten i logotypens form. Logotypen ligger kvar där den är; ta bort eller dölj den om du inte längre behöver den. Ska en bit i en andra färg ligga i fickan, ange ett {{ui:punch.clearance}} så att den passar i.
+
+Mer: [Stansa en kontur genom en kropp](chapter:solids-and-holes#stansa-en-kontur-genom-en-kropp)
+
+### Hur bygger jag ett fartygsskrov eller en flygplanskropp utifrån sina tvärsnitt?
+
+Rita varje tvärsnitt (spant) som en egen skiss eller importera det som en SVG, vart och ett med en kontur. Stapla dem platt liggande, vart och ett på den höjd där det sitter längs skrovet, markera alla, upp till tolv, och klicka på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i inställningarna leder väggarna i en kurva genom alla tvärsnitten. Vrid sedan den färdiga kroppen för att lägga skrovet ner. Vill du ändra ett tvärsnitt senare öppnar du kroppen med {{ui:group.edit}}.
+
+Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#snitt)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
@@ -559,6 +577,12 @@ Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-ut
 layerling simulerar inte rörelser, leder eller flöden, men du kan kontrollera delarna ett läge i taget. {{ui:editor.tool.clearance}} visar för varje par om delarna överlappar, rör vid varandra eller sitter för tätt. För en del som vrider sig sätter du rotationspunkten på axeln med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} och kontrollerar igen. Så hittar du bara kollisioner i de lägen du provar.
 
 Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum), [Vrida och ställa in rotationspunkten](chapter:select-and-arrange#vrida-och-staella-in-rotationspunkten)
+
+### Hur kontrollerar jag före utskrift om ett lock passar på sin låda?
+
+Markera locket eller dess låda och klicka på {{ui:editor.tool.clearance}}. Ett lock som gjorts med {{ui:editor.tool.lid}} får en egen rad, även om det ligger bredvid lådan: kontrollen sätter det i tanken stängt på lådan och visar det smalaste mellanrummet vid sidan. Går locket inte på visas det som är i vägen i rött. Är mellanrummet för trångt, gör om locket med ett större värde för {{ui:lid.gap}}. Lock som skruvas på, har bajonett, skjuts in, har gångjärn, lås eller rem eller är delade står som {{ui:clearance.kind.unchecked}} i listan; skriv ut ett litet provpar för dem.
+
+Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum)
 
 ### Varför säger layerling att en del inte får plats i skrivaren?
 

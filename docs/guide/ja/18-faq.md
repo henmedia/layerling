@@ -226,7 +226,7 @@ STL は三角形が集まったメッシュなので、とても大きなもの�
 
 ### 空き容量がまだ十分あるのに、デザインが保存されません。どうすればよいですか？
 
-ブラウザーの中にある layerling.com 用の保存場所がこわれている可能性が高いです。空き容量があっても書きこみをすべてことわるようになり、デザインを消してもアップデートしてもなおりません。まずデザインを守りましょう。開いているものは .lyl としてエクスポートし、ほかのものはスタートページの{{ui:dashboard.backupAll}}で保存します。そのあとで、ブラウザーの設定から layerling.com のサイトデータを消します（Chrome では `chrome://settings/content/all` にあり、インストールしたアプリもここにふくまれます）。それから layerling を開き直し、{{ui:dashboard.restoreBackup}}ですべてもどしてください。もう一度同じメッセージが出るときは、ディスクにどれくらい空き容量が残っているかを確かめてください。 赤いメッセージは、右上の矢印で小さな帯にたたむことができ、タイトルバーをドラッグして動かせます。
+ブラウザーが閉じるときにサイトデータを削除する設定になっていることが多くあります。その場合、十分な空き容量があると表示されていても layerling.com に使えるのは約 300 MB までになり、いっぱいになると保存をことわるほか、すべてのウィンドウを閉じたときにデザインも消えるおそれがあります。まずデザインを守りましょう。開いているものは .lyl としてエクスポートし、ほかのものはスタートページの{{ui:dashboard.backupAll}}で保存します。次に、サイトがデバイスにデータを保存できるようにします（Chrome では `chrome://settings/content/siteData` にあり、インストールしたアプリもここにふくまれます）。原因がそれではなかったときだけ、ブラウザーの設定から layerling.com のサイトデータを消し（Chrome では `chrome://settings/content/all`）、layerling を開き直して{{ui:dashboard.restoreBackup}}ですべてもどしてください。もう一度同じメッセージが出るときは、ディスクにどれくらい空き容量が残っているかを確かめてください。 赤いメッセージは、右上の矢印で小さな帯にたたむことができ、タイトルバーをドラッグして動かせます。
 
 くわしくは：[自分のデザインは自分でバックアップ](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[過去を振り返る：履歴表示](chapter:select-and-arrange#looking-back-the-history-view)
 
+### もう要らない穴を埋めるにはどうしますか？
+
+穴がまだグループの一部なら、{{ui:editor.tool.ungroup}}でグループを解き、穴を作っているボディを削除して、残りをもう一度グループ化します。ボディそのものに開いている穴なら、ボディを選んで{{ui:editor.tool.deleteFace}}をクリックし、[[Shift]] を押しながら穴の中をクリックして壁全体を選び、[[Delete]] を押します。まわりの面がすき間をふさぎます。角のある穴では壁を 1 つずつ、底のある穴では底もクリックします。インポートした STL、OBJ、3MF は先に{{ui:editor.tool.makeExact}}が必要です。すき間をふさげないと layerling が知らせたときは、別のソリッドを穴に入れて 2 つをグループ化します。
+
+くわしくは：[面を削除する](chapter:edges-and-hollowing#deleting-faces)
+
 ### 三角形のまん中に穴を開けるにはどうしますか？
 
 {{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}を、すでに自然な幾何学的中心（3 つの角から同じ距離にある、軸やねじがくる点）にそろえます。穴を{{ui:editor.tool.align}}で左右と前後のまん中にそろえるだけで、追加でずらさなくてもちょうど中心に収まります。{{ui:shape.polygon}}は{{ui:prop.length}}が{{ui:prop.width}}に 0.866 をかけた値になると 3 つの辺が同じ長さになります。幅が 30 mm のときは長さが 25.98 mm になります。
@@ -500,6 +506,18 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[ボディでほかのボディを型抜きする](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### パーツにロゴを指定した深さまで埋め込むにはどうすればいいですか？
+
+スケッチや読みこんだ SVG などのロゴを、掘り下げたい面の前（たとえばふたの上）に置きます。2 つがふれている必要はありません。先にロゴ、次にパーツの順に選び、{{ui:editor.tool.punch}}をクリックします。{{ui:punch.depthLimit}}を選び、{{ui:punch.depth}}をたとえば 1 mm に設定して{{ui:punch.apply}}をクリックすると、パーツにロゴの形の平らな底のポケットができます。ロゴはそのまま残るので、もう不要なら削除するか非表示にしてください。2 色目のパーツをポケットに収める場合は、はまるように{{ui:punch.clearance}}を設定します。
+
+くわしくは：[輪郭をボディに打ち抜く](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### 断面から船体や航空機の胴体を作るにはどうすればいいですか？
+
+それぞれの断面（肋骨）を個別のスケッチとして描くか、1 つずつ輪郭を持つ SVG として読みこみます。船体に沿ったそれぞれの高さに平らに積み重ね、最大 12 個まですべて選んで{{ui:editor.tool.loftSketches}}をクリックします。設定の{{ui:inspector.loftSmooth}}を使うと、壁がすべての断面を 1 本の曲線でなめらかに通ります。できあがったボディを回転させて船体を横に寝かせます。あとから断面を変更したいときは、{{ui:group.edit}}でボディを開きます。
+
+くわしくは：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
 ## プリントとエクスポート
 
 ### STL、3MF、OBJ、STEP：どれを選べばよいですか？
@@ -559,6 +577,12 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 layerling には動きや関節、流れのシミュレーションはありませんが、パーツを一つの位置ごとにチェックできます。{{ui:editor.tool.clearance}} は、パーツの組ごとに、重なっているか、接しているか、すき間が狭すぎるかを表示します。回転するパーツは、{{ui:editor.tool.rotationPivot}} で回転の中心を軸の上に置き、{{ui:inspector.rotation}} に角度を入力して、もう一度チェックします。見つかるのは、試した位置での衝突だけです。
 
 くわしくは：[すき間をチェックする](chapter:measuring-and-notes#checking-clearance), [回転と回転の中心の設定](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
+### プリントする前に、ふたが箱に合うかどうか確認するにはどうすればいいですか？
+
+ふた、または箱を選んで{{ui:editor.tool.clearance}}をクリックします。{{ui:editor.tool.lid}}で作ったふたは、箱の横に置いてあっても専用の行に表示されます。チェックでは、ふたを箱に閉じた状態に置いたものとして、横のいちばん狭いすき間を示します。ふたがはまらないときは、じゃまになっている部分が赤く表示されます。すき間が狭すぎるときは、{{ui:lid.gap}}の値を大きくしてふたを作り直してください。ねじ、バヨネット、スライド式、ヒンジ付き、留め具付き、ひも付き、分割したふたはリストに{{ui:clearance.kind.unchecked}}と表示されます。これらは小さなテスト用の組をプリントして確かめてください。
+
+くわしくは：[すき間をチェックする](chapter:measuring-and-notes#checking-clearance)
 
 ### パーツがプリンターにおさまらないと layerling が知らせるのはなぜですか？
 

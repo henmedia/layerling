@@ -7,7 +7,7 @@ import { comboLabel } from "@/lib/keyNames";
 import { t } from "@/lib/i18n";
 import { FOCUS_MODE_SHORTCUT, focusBarReachesPanels } from "@/lib/focusMode";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { ToolbarHomeIcon, ToolbarSettingsIcon } from "../icons";
+import { ToolbarHomeIcon, ToolbarNewDesignIcon, ToolbarSettingsIcon } from "../icons";
 
 /**
  * In focus mode (Discussion #1554) the title row and the footer give their room to the work, and what of them is
@@ -30,6 +30,8 @@ export function FocusModeBar({
   onSelectMode,
   onHome,
   homeDisabled,
+  onNewDesign,
+  newDesignDisabled,
   onSearch,
   onSettings,
   onLeave,
@@ -41,6 +43,8 @@ export function FocusModeBar({
   onSelectMode: (mode: "geometry" | "sketch") => void;
   onHome?: () => void;
   homeDisabled: boolean;
+  onNewDesign?: () => void;
+  newDesignDisabled?: boolean;
   onSearch: () => void;
   onSettings: () => void;
   onLeave: () => void;
@@ -93,6 +97,18 @@ export function FocusModeBar({
           onClick={onHome}
         >
           <ToolbarHomeIcon />
+        </button>
+      ) : null}
+      {onNewDesign ? (
+        <button
+          className="action-icon-button editor-new-design-control"
+          type="button"
+          aria-label={t("dashboard.createDesign")}
+          title={t("dashboard.createDesign")}
+          disabled={newDesignDisabled}
+          onClick={onNewDesign}
+        >
+          <ToolbarNewDesignIcon />
         </button>
       ) : null}
       <div className="toolbar-workspace-tabs focus-mode-bar-tabs" role="tablist" aria-label={t("editor.modeLabel")}>

@@ -95,6 +95,38 @@ export function rememberDesignBackups(ids: readonly string[], at: number) {
   writeDesignBackups(own);
 }
 
+export type RestoredBackupOutcome = "restored" | "same" | "unreadable" | "newerHere" | "skipped";
+
+export type RestoredDesignForBackup = {
+  id: string;
+  revision?: number;
+  updatedAt: number;
+  shapes: number;
+  sharedProject?: unknown;
+};
+
+/**
+ * The revision to note for a design restored from (or found identical in) a backup file, or null when it must not
+ * count as backed up: server designs need nothing here, and a design the backup holds empty (`shapes === 0`), one
+ * that could not be read, or one that differed (`newerHere` / `skipped`) does not count. A shorter undo history alone
+ * still leaves the design's current content whole (Discussion #3188).
+ */
+export function restoredBackupRevision(design: RestoredDesignForBackup, outcome: RestoredBackupOutcome = "restored"): number | null {
+  if (outcome !== "restored" && outcome !== "same") return null;
+  if (design.sharedProject) return null;
+  if (design.shapes <= 0) return null;
+  const revision = design.revision ?? design.updatedAt;
+  return Number.isFinite(revision) && revision > 0 ? revision : null;
+}
+
+/** Notes a design that came whole from a backup file (or matched one already here), per design id at its revision. */
+export function rememberRestoredDesignBackup(design: RestoredDesignForBackup, outcome: RestoredBackupOutcome = "restored"): boolean {
+  const revision = restoredBackupRevision(design, outcome);
+  if (revision === null) return false;
+  rememberDesignBackups([design.id], revision);
+  return true;
+}
+
 /**
  * These designs went into a ZIP begun at `startedAt`, all of the browser's (`full`) or some. A design's revision can lie
  * a little ahead of the clock (a restore numbers its designs on, a clock was set back): such a design is noted with its

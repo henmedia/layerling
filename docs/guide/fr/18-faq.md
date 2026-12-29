@@ -226,7 +226,7 @@ Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#v
 
 ### Le design n'est pas enregistré alors que le stockage est presque vide. Que faire ?
 
-Le stockage du navigateur pour layerling.com est alors probablement endommagé : il refuse toute écriture alors qu'il reste de la place, et ni supprimer des designs ni une mise à jour n'y change rien. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Supprimez ensuite les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all` ; cela vaut aussi pour l'application installée), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
+Le navigateur est souvent réglé pour supprimer les données des sites à la fermeture : il ne laisse alors à layerling.com qu'environ 300 Mo bien qu'il annonce beaucoup plus d'espace libre, refuse d'enregistrer une fois cette limite atteinte et risque aussi de supprimer vos designs lorsque toutes les fenêtres se ferment. Mettez d'abord vos designs à l'abri : celui-ci avec l'export au format .lyl, les autres avec {{ui:dashboard.backupAll}} sur la page d'accueil. Autorisez ensuite les sites à enregistrer des données sur votre appareil (dans Chrome sous `chrome://settings/content/siteData` ; cela vaut aussi pour l'application installée). Seulement si ce n'était pas la cause, supprimez les données du site layerling.com dans les paramètres du navigateur (dans Chrome sous `chrome://settings/content/all`), rouvrez layerling et récupérez tout avec {{ui:dashboard.restoreBackup}}. Si le message revient, vérifiez l'espace libre restant sur le disque. L'avis rouge se réduit en une petite bande avec la flèche en haut à droite et se déplace par sa barre de titre.
 
 Pour en savoir plus : [Vos designs, votre sauvegarde](chapter:files-and-saving#vos-designs-votre-sauvegarde)
 
@@ -416,6 +416,12 @@ Ouvrez la vue historique, amenez le curseur sur l'état qui contenait encore la 
 
 Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-arrange#retrospective-la-vue-historique)
 
+### Comment boucher un trou dont je n'ai plus besoin ?
+
+Si le trou fait encore partie d'un groupe, séparez-le avec {{ui:editor.tool.ungroup}}, supprimez le corps qui forme le trou et regroupez le reste. S'il appartient au corps lui-même, sélectionnez le corps, cliquez sur {{ui:editor.tool.deleteFace}}, maintenez [[Maj]] et cliquez à l'intérieur du trou pour sélectionner toute sa paroi, puis appuyez sur [[Suppr]] : les faces autour referment le vide. Pour un trou à angles, cliquez sur chaque paroi et, pour un trou avec un fond, aussi sur le fond. Un fichier STL, OBJ ou 3MF importé a d'abord besoin de {{ui:editor.tool.makeExact}}. Si layerling signale que le vide ne peut pas être refermé, placez un solide à vous dans le trou et regroupez les deux.
+
+Pour en savoir plus : [Supprimer des faces](chapter:edges-and-hollowing#supprimer-des-faces)
+
 ### Comment placer un trou au centre d'un triangle ?
 
 {{ui:editor.tool.align}} centre déjà un {{ui:shape.polygon}} à trois côtés sur son centre géométrique naturel — le point situé à égale distance des trois sommets, là où doit passer un axe ou une vis. Centrez le trou avec {{ui:editor.tool.align}} de gauche à droite et d'avant en arrière, et il se place exactement au milieu sans décalage supplémentaire. Les trois côtés d'un {{ui:shape.polygon}} sont égaux quand {{ui:prop.length}} vaut {{ui:prop.width}} multiplié par 0,866 : pour une largeur de 30 mm, cela donne une longueur de 25,98 mm.
@@ -500,6 +506,18 @@ Placez le texte de façon qu'il pénètre dans la pièce aussi profondément que
 
 Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Comment encastrer un logo dans une pièce sur une profondeur donnée ?
+
+Placez le logo, par exemple une esquisse ou un SVG importé, devant la face dans laquelle il doit entrer, au-dessus d'un couvercle par exemple ; les deux n'ont pas besoin de se toucher. Sélectionnez d'abord le logo, puis la pièce, et cliquez sur {{ui:editor.tool.punch}}. Choisissez {{ui:punch.depthLimit}}, réglez {{ui:punch.depth}}, par exemple 1 mm, et cliquez sur {{ui:punch.apply}} : la pièce reçoit une poche à fond plat en forme de logo. Le logo reste où il est ; supprimez-le ou masquez-le si vous n'en avez plus besoin. Si une pièce d'une seconde couleur doit se loger dans la poche, réglez un {{ui:punch.clearance}} pour qu'elle s'y ajuste.
+
+Pour en savoir plus : [Poinçonner un contour à travers un corps](chapter:solids-and-holes#poinconner-un-contour-a-travers-un-corps)
+
+### Comment construire une coque de bateau ou un fuselage à partir de ses couples ?
+
+Dessinez chaque section (couple) comme une esquisse à part ou importez-la en SVG, avec un seul contour chacune. Empilez-les à plat, chacune à la hauteur où elle se trouve le long de la coque, sélectionnez-les toutes, jusqu'à douze, et cliquez sur {{ui:editor.tool.loftSketches}}. L'option {{ui:inspector.loftSmooth}} dans les réglages fait passer les parois en une seule courbe à travers toutes les sections. Tournez ensuite le corps terminé pour coucher la coque. Pour modifier une section plus tard, ouvrez le corps avec {{ui:group.edit}}.
+
+Pour en savoir plus : [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
@@ -559,6 +577,12 @@ Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mecha
 layerling ne simule ni les mouvements, ni les articulations, ni les écoulements, mais vous pouvez vérifier les pièces position par position. {{ui:editor.tool.clearance}} indique pour chaque paire si les pièces se chevauchent, se touchent ou sont trop serrées. Pour une pièce qui tourne, placez son pivot sur l'axe avec {{ui:editor.tool.rotationPivot}}, saisissez un angle sous {{ui:inspector.rotation}} et vérifiez à nouveau. Vous ne trouvez ainsi que les collisions des positions que vous essayez.
 
 Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu), [Rotation et réglage du pivot](chapter:select-and-arrange#rotation-et-reglage-du-pivot)
+
+### Comment vérifier avant l'impression qu'un couvercle s'ajuste sur sa boîte ?
+
+Sélectionnez le couvercle ou sa boîte et cliquez sur {{ui:editor.tool.clearance}}. Un couvercle créé avec {{ui:editor.tool.lid}} reçoit sa propre ligne, même s'il est posé à côté de la boîte : la vérification le pose en pensée fermé sur la boîte et indique l'espace le plus étroit sur le côté. Si le couvercle ne se met pas en place, ce qui gêne apparaît en rouge. Si l'espace est trop juste, refaites le couvercle avec une valeur plus grande pour {{ui:lid.gap}}. Les couvercles vissés, à baïonnette, coulissants, à charnière, à fermetures, à attache ou divisés figurent comme {{ui:clearance.kind.unchecked}} dans la liste ; pour ceux-là, imprimez une petite paire d'essai.
+
+Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu)
 
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 

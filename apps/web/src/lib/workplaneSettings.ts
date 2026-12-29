@@ -86,6 +86,8 @@ import {
   normalizeSkadisHookMarks,
   normalizeSkadisHookCount,
   ratchetDirectionOf,
+  normalizeGridfinityLabelOutsideLength,
+  normalizeGridfinityLabelOutsideWidth,
 } from "@/lib/shapeSettingLimits";
 import { MAX_EGG_CRACK_AT, MAX_EGG_CRACK_DEPTH, MAX_EGG_CRACK_WIDTH, MAX_EGG_TEETH, MAX_EGG_TOOTH_HEIGHT, MIN_EGG_CRACK_AT, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { isShapedBottomMode, MAX_SHAPED_BULGE, MAX_SHAPED_RIM, MAX_SHAPED_WALL, MAX_SHAPED_WIDEST, MIN_SHAPED_WIDEST, normalizeShapedWall } from "@/lib/shapedCylinderSettings";
@@ -656,6 +658,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         entry.topWidth = optionalShapeNumber(source.topWidth, fallbackEntry?.topWidth, 0, MAX_CUSTOM_SHAPE_DIMENSION);
         entry.topDepth = optionalShapeNumber(source.topDepth, fallbackEntry?.topDepth, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       }
+      if (kind === "trapezohedron") {
+        entry.trapezohedronTopFlat = optionalShapeNumber(source.trapezohedronTopFlat, fallbackEntry?.trapezohedronTopFlat, 0, 100);
+        entry.trapezohedronBottomFlat = optionalShapeNumber(source.trapezohedronBottomFlat, fallbackEntry?.trapezohedronBottomFlat, 0, 100);
+      }
     } else if (kind === "roundRoof") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 4, MAX_HIGH_RESOLUTION_SIDES, true);
     }
@@ -1080,6 +1086,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityLabelWedgePullFront = typeof source.gridfinityLabelWedgePullFront === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullFront) : fallbackEntry?.gridfinityLabelWedgePullFront;
       entry.gridfinityLabelWedgePullLeft = typeof source.gridfinityLabelWedgePullLeft === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullLeft) : fallbackEntry?.gridfinityLabelWedgePullLeft;
       entry.gridfinityLabelWedgePullRight = typeof source.gridfinityLabelWedgePullRight === "number" ? normalizeGridfinityLabelWedgePull(source.gridfinityLabelWedgePullRight) : fallbackEntry?.gridfinityLabelWedgePullRight;
+      // A wall label's own length and width (Discussion #2509), as the geometry and canonicalizeShape read them.
+      entry.gridfinityLabelOutsideLengthBack = typeof source.gridfinityLabelOutsideLengthBack === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthBack) : fallbackEntry?.gridfinityLabelOutsideLengthBack;
+      entry.gridfinityLabelOutsideLengthFront = typeof source.gridfinityLabelOutsideLengthFront === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthFront) : fallbackEntry?.gridfinityLabelOutsideLengthFront;
+      entry.gridfinityLabelOutsideLengthLeft = typeof source.gridfinityLabelOutsideLengthLeft === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthLeft) : fallbackEntry?.gridfinityLabelOutsideLengthLeft;
+      entry.gridfinityLabelOutsideLengthRight = typeof source.gridfinityLabelOutsideLengthRight === "number" ? normalizeGridfinityLabelOutsideLength(source.gridfinityLabelOutsideLengthRight) : fallbackEntry?.gridfinityLabelOutsideLengthRight;
+      entry.gridfinityLabelOutsideWidthBack = typeof source.gridfinityLabelOutsideWidthBack === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthBack) : fallbackEntry?.gridfinityLabelOutsideWidthBack;
+      entry.gridfinityLabelOutsideWidthFront = typeof source.gridfinityLabelOutsideWidthFront === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthFront) : fallbackEntry?.gridfinityLabelOutsideWidthFront;
+      entry.gridfinityLabelOutsideWidthLeft = typeof source.gridfinityLabelOutsideWidthLeft === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthLeft) : fallbackEntry?.gridfinityLabelOutsideWidthLeft;
+      entry.gridfinityLabelOutsideWidthRight = typeof source.gridfinityLabelOutsideWidthRight === "number" ? normalizeGridfinityLabelOutsideWidth(source.gridfinityLabelOutsideWidthRight) : fallbackEntry?.gridfinityLabelOutsideWidthRight;
       entry.gridfinityLabelFont = typeof source.gridfinityLabelFont === "string" && GRIDFINITY_LABEL_FONTS.includes(source.gridfinityLabelFont) ? source.gridfinityLabelFont : fallbackEntry?.gridfinityLabelFont;
       entry.gridfinityLabelColor = normalizeHexColor(typeof source.gridfinityLabelColor === "string" ? source.gridfinityLabelColor : undefined) ?? fallbackEntry?.gridfinityLabelColor;
       // A letter size under 3 mm is stored as 3, as the settings row stores it (#1308); MCP comes through here too.

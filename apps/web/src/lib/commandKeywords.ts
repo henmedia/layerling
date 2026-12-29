@@ -81,6 +81,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "view-preview": ["preview", "hide interface", "hide ui", "hide panels", "hide toolbar", "clean view", "more room", "vorschau", "oberfläche ausblenden", "leisten ausblenden", "aufgeräumt", "mehr platz"],
   "view-presentation": ["presentation", "present", "show", "full screen", "fullscreen", "screenshot", "hide everything", "model only", "turntable", "spin", "rotate view", "präsentation", "vorführen", "zeigen", "vollbild", "bildschirmfoto", "nur das modell", "drehteller", "ansicht drehen", "video", "movie", "mp4", "gif", "animation", "film", "background", "hintergrund", "caption", "title", "customer", "beschriftung", "titel", "kunde"],
   "name-and-description": ["rename", "name", "description", "title", "notes", "tags", "umbenennen", "beschreibung", "projektname", "entwurfsname", "notizen"],
+  "new-design": ["new", "new design", "new 3d design", "create design", "create new design", "create new 3d design", "blank", "empty", "neu", "neuer entwurf", "neues projekt", "neuen 3d-entwurf anlegen", "neuen entwurf anlegen", "leer"],
   "focus-mode": ["focus mode", "full screen", "fullscreen", "zen", "distraction free", "more room", "small screen", "laptop", "hide header", "hide footer", "fokusmodus", "vollbild", "mehr platz", "kleiner bildschirm", "kopfzeile ausblenden", "fusszeile ausblenden", "fußzeile ausblenden"],
   "toggle-workplane": ["hide", "show", "toggle", "workplane", "work plane", "build plate", "plate", "grid", "underside", "below", "bottom", "arbeitsebene", "druckplatte", "raster", "gitter", "ausblenden", "einblenden", "unterseite"],
   "look-onto-workplane": ["look at", "normal to", "perpendicular", "square", "top view", "plan view", "face on", "camera", "senkrecht", "draufsicht", "kamera", "ansicht", "arbeitsebene"],
@@ -307,7 +308,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   rib: ["rib", "gusset", "stiffener", "web", "brace", "rippe", "versteifung", "knotenblech", "stützrippe", "stuetzrippe", "steg", "verstärkung", "verstaerkung"],
   egg: ["easter", "oval", "container", "sweets", "candy", "screw egg", "crack", "cracked", "eggshell", "ostern", "osterei", "eierform", "eierschale", "bruchkante", "dose", "behälter", "pâques", "oeuf", "huevo", "pascua", "uovo", "pasqua", "ovo", "páscoa"],
   head: ["helmet", "mannequin", "skull", "cosplay", "bust", "kopf", "helm", "schaufensterpuppe", "büste", "tête", "casque"],
-  trapezohedron: ["dice", "die", "d10", "polyhedron", "bipyramid", "kite", "roller", "trapezoeder", "würfel", "wuerfel", "polyeder", "zehnseitig", "drachen"],
+  trapezohedron: ["dice", "die", "d10", "polyhedron", "bipyramid", "kite", "roller", "diamond", "gem", "antiprism", "trapezoeder", "würfel", "wuerfel", "polyeder", "zehnseitig", "drachen", "diamant", "edelstein", "antiprisma"],
   ellipse: ["oval", "elliptic", "ovale", "elliptisch"],
   vase: ["pot", "planter", "bowl", "cup", "vase mode", "topf", "blumentopf", "schale", "becher", "gefäß", "gefaess"],
   // The vase's own library entries for a plant pot and a lampshade (shapeCatalog.ts).

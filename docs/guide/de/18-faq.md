@@ -226,7 +226,7 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-d
 
 ### Der Entwurf wird nicht gespeichert, obwohl der Speicher fast leer ist. Was nun?
 
-Dann ist der Speicher des Browsers für layerling.com vermutlich beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
+Oft ist der Browser so eingestellt, dass er Websitedaten beim Schließen löscht: Er gibt layerling.com dann nur rund 300 MB, obwohl er viel mehr freien Platz meldet, verweigert ab da das Speichern und löscht beim Schließen aller Fenster womöglich auch deine Entwürfe. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Erlaube Websites danach das Speichern von Daten auf deinem Gerät (in Chrome unter `chrome://settings/content/siteData`; das gilt auch für die installierte App). Nur wenn das nicht die Ursache war, lösche in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist. Die rote Meldung lässt sich mit dem Pfeil oben rechts zu einem schmalen Streifen zuklappen und an ihrer Titelleiste verschieben.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-deine-sicherung)
 
@@ -416,6 +416,12 @@ Mehr dazu: [Um Prozent skalieren](chapter:select-and-arrange#um-prozent-skaliere
 
 Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:select-and-arrange#zurueckschauen-die-verlaufsansicht)
 
+### Wie fülle ich ein Loch, das ich nicht mehr brauche?
+
+Ist das Loch noch ein Teil einer Gruppe, löse sie mit {{ui:editor.tool.ungroup}} auf, lösche den Körper, der das Loch macht, und gruppiere den Rest wieder. Gehört es zum Körper selbst, wähle den Körper aus, klicke auf {{ui:editor.tool.deleteFace}}, halte [[Umschalt]] und klicke in das Loch, damit seine ganze Wand gewählt ist, und drücke [[Entf]]: Die Flächen ringsum schließen die Lücke. Klicke bei einem eckigen Loch jede Wand an und bei einem Loch mit Boden auch den Boden. Eine importierte STL-, OBJ- oder 3MF-Datei braucht vorher {{ui:editor.tool.makeExact}}. Sagt layerling, dass sich die Lücke nicht schließen lässt, setze einen eigenen Körper in das Loch und gruppiere beide.
+
+Mehr dazu: [Flächen löschen](chapter:edges-and-hollowing#flaechen-loeschen)
+
 ### Wie setze ich ein Loch in die Mitte eines Dreiecks?
 
 {{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} bereits auf seinen natürlichen geometrischen Mittelpunkt - also den Punkt, der von allen drei Ecken gleich weit entfernt ist und an den eine Welle oder Schraube gehört. Zentriere das Loch einfach mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, dann sitzt es ohne weitere Verschiebung genau in der Mitte. Alle drei Seiten eines {{ui:shape.polygon}} sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ergibt das eine Länge von 25,98 mm.
@@ -500,6 +506,18 @@ Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein s
 
 Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
+### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
+
+Setze das Logo, etwa eine Skizze oder eine importierte SVG, vor die Fläche, in die es soll, zum Beispiel über einen Deckel; berühren müssen sich die beiden nicht. Wähle zuerst das Logo, dann das Teil und klicke auf {{ui:editor.tool.punch}}. Wähle {{ui:punch.depthLimit}}, stelle {{ui:punch.depth}} ein, zum Beispiel 1 mm, und klicke auf {{ui:punch.apply}}: Das Teil bekommt eine Tasche mit ebenem Boden in Form des Logos. Das Logo bleibt, wo es ist; lösche es oder blende es aus, wenn du es nicht mehr brauchst. Soll ein Stück in einer zweiten Farbe in der Tasche liegen, stelle ein {{ui:punch.clearance}} ein, damit es hineinpasst.
+
+Mehr dazu: [Einen Umriss durch einen Körper stanzen](chapter:solids-and-holes#einen-umriss-durch-einen-koerper-stanzen)
+
+### Wie baue ich einen Schiffs- oder Flugzeugrumpf aus seinen Querschnitten?
+
+Zeichne jeden Querschnitt (Spant) als eigene Skizze oder importiere ihn als SVG, jeweils mit einem Umriss. Staple sie flach liegend, jeden auf der Höhe, auf der er im Rumpf sitzt, wähle alle aus, bis zu zwölf, und klicke auf {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in den Einstellungen führt die Wände in einer Kurve durch alle hindurch. Drehe danach den fertigen Körper, um den Rumpf hinzulegen. Willst du später einen Querschnitt ändern, öffne den Körper mit {{ui:group.edit}}.
+
+Mehr dazu: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#schnittmenge)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -559,6 +577,12 @@ Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fue
 layerling simuliert keine Bewegungen, Gelenke oder Strömungen, aber du kannst die Teile Stellung für Stellung prüfen. {{ui:editor.tool.clearance}} zeigt für jedes Paar, ob sich die Teile überlappen, berühren oder zu eng stehen. Setze bei einem Teil, das sich dreht, mit {{ui:editor.tool.rotationPivot}} den Drehpunkt auf die Achse, gib unter {{ui:inspector.rotation}} einen Winkel ein und prüfe erneut. So findest du Kollisionen nur in den Stellungen, die du ausprobierst.
 
 Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen), [Drehen und den Drehpunkt setzen](chapter:select-and-arrange#drehen-und-den-drehpunkt-setzen)
+
+### Wie prüfe ich vor dem Drucken, ob ein Deckel auf seine Box passt?
+
+Wähle den Deckel oder seine Box und klicke auf {{ui:editor.tool.clearance}}. Ein Deckel aus {{ui:editor.tool.lid}} bekommt eine eigene Zeile, auch wenn er neben der Box liegt: Die Prüfung setzt ihn in Gedanken geschlossen auf die Box und zeigt den engsten Spalt an der Seite. Geht der Deckel nicht drauf, erscheint rot, was im Weg ist. Ist der Spalt zu eng, mach den Deckel neu mit einem größeren Wert bei {{ui:lid.gap}}. Deckel, die gedreht oder eingeschoben werden, und solche mit Scharnier, Verschlüssen oder Band sowie geteilte stehen als {{ui:clearance.kind.unchecked}} in der Liste; drucke dafür ein kleines Probepaar.
+
+Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen)
 
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 

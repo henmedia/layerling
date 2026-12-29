@@ -5249,12 +5249,13 @@ html[data-theme="dark"] .cable-channel-status.warning {
   }
 }
 
-/* Back to the start page, before the tabs (Stefan, 29.10.2026). */
-.toolbar-title-home {
+/* Back to the start page, and starting a new design, before the tabs (Stefan, 29.10.2026; Discussion #3185). */
+.toolbar-title-home,
+.toolbar-title-new {
   display: grid;
   flex: 0 0 auto;
   width: 44px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   place-items: center;
   color: #634729;
   background: transparent;
@@ -5263,16 +5264,23 @@ html[data-theme="dark"] .cable-channel-status.warning {
   cursor: pointer;
 }
 
-.toolbar-title-home svg {
+.toolbar-title-new {
+  margin-inline-start: 2px;
+}
+
+.toolbar-title-home svg,
+.toolbar-title-new svg {
   width: 30px;
   height: 30px;
 }
 
-.toolbar-title-home:hover:not(:disabled) {
+.toolbar-title-home:hover:not(:disabled),
+.toolbar-title-new:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.58);
 }
 
-.toolbar-title-home:disabled {
+.toolbar-title-home:disabled,
+.toolbar-title-new:disabled {
   cursor: default;
   opacity: 0.35;
 }
@@ -5415,12 +5423,14 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
     display: none;
   }
 
-  .toolbar-title-row .toolbar-title-home {
+  .toolbar-title-row .toolbar-title-home,
+  .toolbar-title-row .toolbar-title-new {
     width: 34px;
-    margin-left: 2px;
+    margin-inline-start: 2px;
   }
 
-  .toolbar-title-row .toolbar-title-home svg {
+  .toolbar-title-row .toolbar-title-home svg,
+  .toolbar-title-row .toolbar-title-new svg {
     width: 24px;
     height: 24px;
   }
@@ -5486,9 +5496,10 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
     margin-right: 0;
   }
 
-  .toolbar-title-row .toolbar-title-home {
+  .toolbar-title-row .toolbar-title-home,
+  .toolbar-title-row .toolbar-title-new {
     width: 30px;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .toolbar-title-row .toolbar-workspace-tabs {
@@ -17682,11 +17693,13 @@ html[data-theme="dark"] .toolbar-workspace-tabs button:hover {
   background: #463727;
 }
 
-html[data-theme="dark"] .toolbar-title-home {
+html[data-theme="dark"] .toolbar-title-home,
+html[data-theme="dark"] .toolbar-title-new {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] .toolbar-title-home:hover:not(:disabled) {
+html[data-theme="dark"] .toolbar-title-home:hover:not(:disabled),
+html[data-theme="dark"] .toolbar-title-new:hover:not(:disabled) {
   background: #463727;
 }
 

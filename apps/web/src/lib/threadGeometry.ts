@@ -188,7 +188,7 @@ const INCH_ROWS: readonly InchSizeRow[] = [
   { label: "1\"", diameter: 1, coarse: 8, fine: 12, headDiameter: 1.5, headHeight: 1, socket: 0.75, acrossFlats: 1.5, nutHeight: 0.859, countersunkDiameter: 1.5 },
 ];
 
-function inchSpec(row: InchSizeRow, threadsPerInch: number, series: "UNC" | "UNF"): ThreadSizeSpec {
+function inchSpec(row: InchSizeRow, threadsPerInch: number, series: "UNC" | "UNF" | "UNEF"): ThreadSizeSpec {
   const inches = (value: number) => value * MILLIMETRES_PER_INCH;
   return {
     id: `${row.label}-${threadsPerInch} ${series}`,
@@ -207,6 +207,52 @@ function inchSpec(row: InchSizeRow, threadsPerInch: number, series: "UNC" | "UNF
 
 const INCH_COARSE_SIZES: readonly ThreadSizeSpec[] = INCH_ROWS.map((row) => inchSpec(row, row.coarse, "UNC"));
 const INCH_FINE_SIZES: readonly ThreadSizeSpec[] = INCH_ROWS.map((row) => inchSpec(row, row.fine, "UNF"));
+
+/** ASME B1.1-2003 Table 8: the graded extra-fine series, not the constant-pitch UN series.
+ *  B1.1 specifies the thread, not the fastener head; reuse the known inch head sizes
+ *  and the existing proportional defaults where there is no matching inch row.
+ */
+const INCH_EXTRA_FINE_ROWS: ReadonlyArray<{ label: string; diameter: number; threadsPerInch: number }> = [
+  { label: "#12", diameter: 0.216, threadsPerInch: 32 },
+  { label: "1/4\"", diameter: 0.25, threadsPerInch: 32 },
+  { label: "5/16\"", diameter: 0.3125, threadsPerInch: 32 },
+  { label: "3/8\"", diameter: 0.375, threadsPerInch: 32 },
+  { label: "7/16\"", diameter: 0.4375, threadsPerInch: 28 },
+  { label: "1/2\"", diameter: 0.5, threadsPerInch: 28 },
+  { label: "9/16\"", diameter: 0.5625, threadsPerInch: 24 },
+  { label: "5/8\"", diameter: 0.625, threadsPerInch: 24 },
+  { label: "11/16\"", diameter: 0.6875, threadsPerInch: 24 },
+  { label: "3/4\"", diameter: 0.75, threadsPerInch: 20 },
+  { label: "13/16\"", diameter: 0.8125, threadsPerInch: 20 },
+  { label: "7/8\"", diameter: 0.875, threadsPerInch: 20 },
+  { label: "15/16\"", diameter: 0.9375, threadsPerInch: 20 },
+  { label: "1\"", diameter: 1, threadsPerInch: 20 },
+  { label: "1 1/16\"", diameter: 1.0625, threadsPerInch: 18 },
+  { label: "1 1/8\"", diameter: 1.125, threadsPerInch: 18 },
+  { label: "1 3/16\"", diameter: 1.1875, threadsPerInch: 18 },
+  { label: "1 1/4\"", diameter: 1.25, threadsPerInch: 18 },
+  { label: "1 5/16\"", diameter: 1.3125, threadsPerInch: 18 },
+  { label: "1 3/8\"", diameter: 1.375, threadsPerInch: 18 },
+  { label: "1 7/16\"", diameter: 1.4375, threadsPerInch: 18 },
+  { label: "1 1/2\"", diameter: 1.5, threadsPerInch: 18 },
+  { label: "1 9/16\"", diameter: 1.5625, threadsPerInch: 18 },
+  { label: "1 5/8\"", diameter: 1.625, threadsPerInch: 18 },
+  { label: "1 11/16\"", diameter: 1.6875, threadsPerInch: 18 },
+];
+
+const INCH_EXTRA_FINE_SIZES: readonly ThreadSizeSpec[] = INCH_EXTRA_FINE_ROWS.map((row) => {
+  const known = INCH_ROWS.find((size) => size.diameter === row.diameter);
+  if (known) return inchSpec(known, row.threadsPerInch, "UNEF");
+  const diameter = row.diameter * MILLIMETRES_PER_INCH;
+  return {
+    id: `${row.label}-${row.threadsPerInch} UNEF`,
+    system: "inch",
+    diameter,
+    pitch: MILLIMETRES_PER_INCH / row.threadsPerInch,
+    profile: "v",
+    ...proportionalHeadSizes(diameter),
+  };
+});
 
 /**
  * Kopf- und Mutternmasse fuer einen Durchmesser, zu dem keine Norm sie
@@ -356,7 +402,7 @@ const BOTTLE_SIZES: readonly ThreadSizeSpec[] = [
 ];
 
 /** Die Reihen im Groessenmenue: metrisches Regelgewinde, Zoll grob und fein, Rohrgewinde G und NPT, Flaschenhaelse. */
-export type ThreadSeries = "metric" | "UNC" | "UNF" | "G" | "NPT" | "bottle";
+export type ThreadSeries = "metric" | "UNC" | "UNF" | "UNEF" | "G" | "NPT" | "bottle";
 
 /**
  * Was das Groessenmenue zu jeder Reihe zeigt: eine kurze Ueberschrift ueber
@@ -368,6 +414,7 @@ export const THREAD_SERIES_TEXT = {
   metric: { group: "thread.group.metric", hint: "thread.hint.metric" },
   UNC: { group: "thread.group.UNC", hint: "thread.hint.UNC" },
   UNF: { group: "thread.group.UNF", hint: "thread.hint.UNF" },
+  UNEF: { group: "thread.group.UNEF", hint: "thread.hint.UNEF" },
   G: { group: "thread.group.G", hint: "thread.hint.G" },
   NPT: { group: "thread.group.NPT", hint: "thread.hint.NPT" },
   bottle: { group: "thread.group.bottle", hint: "thread.hint.bottle" },
@@ -377,6 +424,7 @@ export const THREAD_SIZE_GROUPS: ReadonlyArray<{ series: ThreadSeries; sizes: re
   { series: "metric", sizes: METRIC_SIZES },
   { series: "UNC", sizes: INCH_COARSE_SIZES },
   { series: "UNF", sizes: INCH_FINE_SIZES },
+  { series: "UNEF", sizes: INCH_EXTRA_FINE_SIZES },
   { series: "G", sizes: PIPE_SIZES },
   { series: "NPT", sizes: NPT_SIZES },
   { series: "bottle", sizes: BOTTLE_SIZES },
@@ -401,6 +449,7 @@ function pipeSizeAt(diameter: number) {
  */
 export function threadUsesInchPitch(diameter: number) {
   return INCH_ROWS.some((row) => Math.abs(row.diameter * MILLIMETRES_PER_INCH - diameter) < SIZE_MATCH_TOLERANCE)
+    || INCH_EXTRA_FINE_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE)
     || pipeSizeAt(diameter) !== null
     || NPT_SIZES.some((size) => Math.abs(size.diameter - diameter) < SIZE_MATCH_TOLERANCE);
 }

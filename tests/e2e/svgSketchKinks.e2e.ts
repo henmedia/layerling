@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { OcctKernel } from "occt-wasm";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
-import { sketchProfileFromSvg } from "@/lib/svgSketch";
+import { sketchImportFromSvg, sketchProfileFromSvg } from "@/lib/svgSketch";
 
 /*
  * #996: a traced outline (VTracer) joins its curves with kinks of a few degrees where the picture
@@ -50,8 +50,7 @@ function kinkedOutline(rx: number, ry: number, pieces: number, kink: number, lea
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path d="${d}Z"/></svg>`;
 }
 
-function chamferTop(svg: string, distance: number) {
-  const profile = sketchProfileFromSvg(svg)!;
+function chamferTop(svg: string, distance: number, profile = sketchProfileFromSvg(svg)!) {
   const [region] = cadSketchRegions(profile);
   const solid = cad.extrude(cad.makeFace(pathWire(cad, region.outer)), 0, 10, 0);
   const top = cad.getSubShapes(solid, "edge").filter((edge) => {
@@ -75,6 +74,13 @@ describe("traced SVG outlines take a chamfer (#996)", () => {
   it("chamfers an oval of curves meeting at kinks of several degrees", () => {
     const { valid } = chamferTop(kinkedOutline(60, 30, 8, 6), 1);
     expect(valid).toBe(true);
+  });
+
+  it("chamfers it as well when the SVG comes into the sketch editor, which smooths only close to each kink", () => {
+    for (const kink of [2, 6, 11]) {
+      const svg = kinkedOutline(60, 30, 8, kink);
+      expect(chamferTop(svg, 1, sketchImportFromSvg(svg)).valid).toBe(true);
+    }
   });
 
   it("still builds a true circle as cylinder walls", () => {

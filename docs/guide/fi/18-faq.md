@@ -226,7 +226,7 @@ Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#you
 
 ### Suunnitelma ei tallennu, vaikka tallennustila on lähes tyhjä. Mitä nyt?
 
-Silloin sivuston layerling.com tallennustila selaimessa on luultavasti vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
+Usein selain on asetettu poistamaan sivustojen tiedot suljettaessa: silloin se antaa sivustolle layerling.com vain noin 300 MB, vaikka se ilmoittaa paljon enemmän vapaata tilaa, kieltäytyy tallentamasta tuon rajan täyttyessä ja saattaa myös poistaa suunnitelmasi kaikkien ikkunoiden sulkeutuessa. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Salli sitten sivustojen tallentaa tietoja laitteellesi (Chromessa kohdasta `chrome://settings/content/siteData`; tämä koskee myös asennettua sovellusta). Vain jos se ei ollut syynä, poista sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ Avaa historianäkymä, siirrä liukusäädin tilaan, jossa osa vielä oli mukana
 
 Lisätietoja: [Palaaminen taaksepäin: historianäkymä](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Miten täytän reiän, jota en enää tarvitse?
+
+Jos reikä on yhä osa ryhmää, pura ryhmä komennolla {{ui:editor.tool.ungroup}}, poista reiän tekevä kappale ja ryhmittele loput uudelleen. Jos reikä kuuluu itse kappaleeseen, valitse kappale, napsauta työkalua {{ui:editor.tool.deleteFace}}, pidä näppäintä [[Shift]] pohjassa ja napsauta reiän sisällä, jotta sen koko seinämä valitaan, ja paina sitten [[Delete]]: ympäröivät pinnat sulkevat aukon. Kulmikkaassa reiässä napsauta jokaista seinämää ja pohjallisessa reiässä myös pohjaa. Tuotu STL-, OBJ- tai 3MF-tiedosto vaatii ensin työkalun {{ui:editor.tool.makeExact}}. Jos layerling ilmoittaa, ettei aukkoa voi sulkea, aseta oma kiinteä kappale reikään ja ryhmittele ne keskenään.
+
+Lisätietoja: [Pintojen poistaminen](chapter:edges-and-hollowing#pintojen-poistaminen)
+
 ### Miten sijoitan reiän kolmion keskelle?
 
 Työkalu {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon jo valmiiksi sen luonnolliseen geometriseen keskipisteeseen – pisteeseen, joka on yhtä kaukana kaikista kolmesta kärjestä ja johon akseli tai ruuvi kuuluu. Keskitä reikä työkalulla {{ui:editor.tool.align}} vasemmalta oikealle ja edestä taakse, niin se osuu suoraan keskelle ilman lisäsiirtoa. Muodon {{ui:shape.polygon}} kaikki kolme sivua ovat yhtä pitkiä, kun {{ui:prop.length}} on {{ui:prop.width}} kerrottuna luvulla 0,866: kun leveys on 30 mm, pituus on 25,98 mm.
@@ -500,6 +506,18 @@ Aseta teksti niin, että se ulottuu kappaleeseen niin syvälle kuin haluat sen u
 
 Lisätietoja: [Kappaleen leikkaaminen pois toisesta](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Miten upotan logon kappaleeseen tiettyyn syvyyteen?
+
+Aseta logo, esimerkiksi luonnos tai tuotu SVG, sen pinnan eteen, johon sen pitää tulla, vaikkapa kannen yläpuolelle; kappaleiden ei tarvitse koskettaa toisiaan. Valitse ensin logo, sitten kappale, ja napsauta työkalua {{ui:editor.tool.punch}}. Valitse {{ui:punch.depthLimit}}, aseta {{ui:punch.depth}}, esimerkiksi 1 mm, ja napsauta {{ui:punch.apply}}: kappaleeseen tulee logon muotoinen tasapohjainen tasku. Logo jää paikalleen; poista tai piilota se, jos et enää tarvitse sitä. Jos taskuun tulee toisen värinen osa, aseta {{ui:punch.clearance}}, jotta se mahtuu sisään.
+
+Lisätietoja: [Ääriviivan lävistäminen kappaleen läpi](chapter:solids-and-holes#aeaeriviivan-laevistaeminen-kappaleen-laepi)
+
+### Miten rakennan laivan tai lentokoneen rungon sen poikkileikkauksista?
+
+Piirrä jokainen poikkileikkaus (kaari) omana luonnoksenaan tai tuo se SVG-tiedostona, jokaisessa yksi ääriviiva. Pinoa ne vaakatasoon, kukin sille korkeudelle, jolle se rungossa kuuluu, valitse kaikki, enintään kaksitoista, ja napsauta työkalua {{ui:editor.tool.loftSketches}}. Asetusten valinta {{ui:inspector.loftSmooth}} ohjaa seinämät yhtenä kaarena kaikkien läpi. Käännä lopuksi valmis kappale, jotta runko asettuu makuulle. Jos haluat myöhemmin muuttaa poikkileikkausta, avaa kappale komennolla {{ui:group.edit}}.
+
+Lisätietoja: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#leikkaus)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?
@@ -559,6 +577,12 @@ Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-f
 layerling ei simuloi liikettä, niveliä eikä virtausta, mutta voit tarkistaa osat asento kerrallaan. {{ui:editor.tool.clearance}} näyttää jokaisesta parista, menevätkö osat päällekkäin, koskettavatko ne toisiaan vai ovatko ne liian lähekkäin. Aseta pyörivän osan kiertopiste akselille työkalulla {{ui:editor.tool.rotationPivot}}, kirjoita kulma kohtaan {{ui:inspector.rotation}} ja tarkista uudelleen. Näin löydät törmäykset vain niistä asennoista, joita kokeilet.
 
 Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-tarkistaminen), [Kiertäminen ja kiertopisteen asettaminen](chapter:select-and-arrange#kiertaeminen-ja-kiertopisteen-asettaminen)
+
+### Miten tarkistan ennen tulostamista, sopiiko kansi laatikkoonsa?
+
+Valitse kansi tai sen laatikko ja napsauta työkalua {{ui:editor.tool.clearance}}. Työkalulla {{ui:editor.tool.lid}} tehty kansi saa oman rivinsä, vaikka se olisi laatikon vieressä: tarkistus asettaa sen ajatuksissa suljettuna laatikon päälle ja näyttää kapeimman raon sivulla. Jos kansi ei mene paikalleen, tiellä oleva kohta näkyy punaisena. Jos rako on liian ahdas, tee kansi uudelleen suuremmalla arvolla kohdassa {{ui:lid.gap}}. Kierrettävät, bajonetti-, liuku-, saranoitu, salvalliset, hihnalliset ja jaetut kannet näkyvät luettelossa merkinnällä {{ui:clearance.kind.unchecked}}; tulosta niitä varten pieni koepari.
+
+Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-tarkistaminen)
 
 ### Miksi layerling sanoo, että osa ei mahdu tulostimeen?
 

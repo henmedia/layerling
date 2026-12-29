@@ -226,7 +226,7 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 ### Designet bliver ikke gemt, selv om lageret næsten er tomt. Hvad nu?
 
-Så er browserens lager for layerling.com sandsynligvis beskadiget: det afviser enhver skrivning, selv om der er plads, og hverken at slette designs eller en opdatering hjælper. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slet så webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`; det gælder også den installerede app), åbn layerling igen, og hent det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
+Ofte er browseren sat til at slette websitedata ved lukning: så giver den kun layerling.com omkring 300 MB, selv om den melder meget mere ledig plads, nægter at gemme når den plads er brugt, og kan også slette dine designs, når alle vinduer lukkes. Gem først dine designs: dette ved at eksportere som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Tillad derefter websteder at gemme data på din enhed (i Chrome under `chrome://settings/content/siteData`; det gælder også den installerede app). Kun hvis det ikke var årsagen, skal du slette webstedsdata for layerling.com i browserens indstillinger (i Chrome under `chrome://settings/content/all`), åbne layerling igen og hente det hele tilbage med {{ui:dashboard.restoreBackup}}. Kommer beskeden igen, så tjek, hvor meget ledig plads der er tilbage på disken. Den røde besked kan foldes sammen til en lille stribe med pilen øverst til højre og flyttes i sin titellinje.
 
 Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-din-sikkerhedskopi)
 
@@ -416,6 +416,12 @@ Mere: [Skalér med procent](chapter:select-and-arrange#skaler-med-procent)
 
 Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-historikvisningen)
 
+### Hvordan fylder jeg et hul, jeg ikke længere har brug for?
+
+Er hullet stadig en del af en gruppe, så skil gruppen ad med {{ui:editor.tool.ungroup}}, slet den form, der laver hullet, og gruppér resten igen. Hører det til selve formen, så vælg formen, klik på {{ui:editor.tool.deleteFace}}, hold [[Shift]] nede og klik inde i hullet, så hele dets væg er valgt, og tryk derefter [[Delete]]: fladerne omkring det lukker åbningen. Klik på hver væg i et kantet hul, og i et hul med bund også på bunden. En importeret STL-, OBJ- eller 3MF-fil skal først bruge {{ui:editor.tool.makeExact}}. Siger layerling, at åbningen ikke kan lukkes, så sæt din egen solid ind i hullet og gruppér de to.
+
+Mere: [Slet flader](chapter:edges-and-hollowing#slet-flader)
+
 ### Hvordan sætter jeg et hul midt i en trekant?
 
 {{ui:editor.tool.align}} centrerer allerede en tresidet {{ui:shape.polygon}} på dens naturlige geometriske centrum — det punkt, der ligger lige langt fra alle tre hjørner, hvor en aksel eller skrue skal sidde. Centrér hullet med {{ui:editor.tool.align}} fra venstre mod højre og forfra og bagud, så sidder det lige i midten uden ekstra forskydning. De tre sider på en {{ui:shape.polygon}} er lige lange, når {{ui:prop.length}} er {{ui:prop.width}} gange 0,866: med en bredde på 30 mm giver det en længde på 25,98 mm.
@@ -500,6 +506,18 @@ Placér teksten, så den rækker lige så dybt ind i delen, som den skal være i
 
 Mere: [Skær et legeme ud af et andet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hvordan forsænker jeg et logo til en bestemt dybde i en del?
+
+Placér logoet, for eksempel en skitse eller en importeret SVG, foran den flade, det skal ind i, for eksempel over et låg; de to behøver ikke at røre hinanden. Vælg først logoet, derefter delen, og klik på {{ui:editor.tool.punch}}. Vælg {{ui:punch.depthLimit}}, indstil {{ui:punch.depth}}, for eksempel 1 mm, og klik på {{ui:punch.apply}}: Delen får en lomme med flad bund i logoets form. Logoet bliver, hvor det er; slet eller skjul det, hvis du ikke længere skal bruge det. Skal et stykke i en anden farve ligge i lommen, så indstil et {{ui:punch.clearance}}, så det passer i.
+
+Mere: [Udstansning af et omrids gennem et legeme](chapter:solids-and-holes#udstansning-af-et-omrids-gennem-et-legeme)
+
+### Hvordan bygger jeg et skibsskrog eller en flykrop ud fra sine tværsnit?
+
+Tegn hvert tværsnit (spant) som sin egen skitse eller importér det som SVG, hver med ét omrids. Stabl dem liggende fladt, hvert i den højde, det sidder i langs skroget, vælg dem alle, op til tolv, og klik på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i indstillingerne fører væggene i én kurve gennem dem alle. Drej bagefter det færdige legeme for at lægge skroget ned. Vil du senere ændre et tværsnit, så åbn legemet med {{ui:group.edit}}.
+
+Mere: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#f-lles)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?
@@ -559,6 +577,12 @@ Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
 layerling simulerer ikke bevægelse, led eller strømning, men du kan kontrollere delene én stilling ad gangen. {{ui:editor.tool.clearance}} viser for hvert par, om delene overlapper, rører hinanden eller sidder for tæt. Sæt rotationspunktet på aksen med {{ui:editor.tool.rotationPivot}} for en del, der drejer, skriv en vinkel under {{ui:inspector.rotation}}, og kontrollér igen. Det finder kun kollisioner i de stillinger, du prøver.
 
 Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum), [Rotation og indstilling af rotationspunkt](chapter:select-and-arrange#rotation-og-indstilling-af-rotationspunkt)
+
+### Hvordan kontrollerer jeg før print, om et låg passer på sin kasse?
+
+Vælg låget eller dets kasse og klik på {{ui:editor.tool.clearance}}. Et låg lavet med {{ui:editor.tool.lid}} får sin egen række, også selv om det ligger ved siden af kassen: Kontrollen sætter det i tankerne lukket på kassen og viser det smalleste mellemrum ved siden. Går låget ikke på, vises det, der er i vejen, med rødt. Er mellemrummet for snævert, så lav låget igen med en større værdi ved {{ui:lid.gap}}. Låg, der drejes eller skydes ind, samt låg med hængsel, låse eller strop og delte låg står som {{ui:clearance.kind.unchecked}} i listen; print et lille prøvepar til dem.
+
+Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum)
 
 ### Hvorfor siger layerling, at en del ikke passer i printeren?
 

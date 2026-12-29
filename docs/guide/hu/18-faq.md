@@ -226,7 +226,7 @@ Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-te
 
 ### Nem mentődik a terv, pedig a tárhely szinte üres. Mit tegyek?
 
-Ilyenkor a böngésző tárhelye a layerling.com számára valószínűleg megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
+A böngésző gyakran úgy van beállítva, hogy bezáráskor törölje a webhelyadatokat: ilyenkor a layerling.com számára csak körülbelül 300 MB-ot ad, még akkor is, ha sokkal több szabad helyet jelez, amint ez betelik, megtagadja a mentést, és az összes ablak bezárásakor a terveidet is törölheti. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Ezután engedélyezd a webhelyeknek, hogy adatokat mentsenek az eszközödre (Chrome-ban: `chrome://settings/content/siteData`; ez a telepített alkalmazásra is vonatkozik). Csak ha nem ez volt az ok, töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -416,6 +416,12 @@ Nyisd meg az előzménynézetet, húzd a csúszkát arra az állapotra, amelyben
 
 Bővebben: [Visszatekintés: az előzménynézet](chapter:select-and-arrange#visszatekintes-az-elozmenynezet)
 
+### Hogyan tömök be egy lyukat, amelyre már nincs szükségem?
+
+Ha a lyuk még egy csoport része, bontsd fel a csoportot a {{ui:editor.tool.ungroup}} gombbal, töröld a lyukat képező testet, majd csoportosítsd újra a többit. Ha magához a testhez tartozik, jelöld ki a testet, kattints a {{ui:editor.tool.deleteFace}} gombra, tartsd lenyomva a [[Shift]] billentyűt és kattints a lyuk belsejébe, hogy az egész fala kijelölődjön, majd nyomd meg a [[Delete]] billentyűt: a körülötte lévő lapok bezárják a rést. Szögletes lyuknál kattints minden falra, fenekes lyuknál a fenekére is. Egy importált STL-, OBJ- vagy 3MF-fájlnál előbb a {{ui:editor.tool.makeExact}} eszközre van szükség. Ha a layerling jelzi, hogy a rés nem zárható be, tegyél egy saját tömör testet a lyukba, és csoportosítsd a kettőt.
+
+Bővebben: [Lapok törlése](chapter:edges-and-hollowing#lapok-toerlese)
+
 ### Hogyan teszek lyukat egy háromszög közepére?
 
 Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot már eleve a természetes geometriai középpontjára igazítja — arra a pontra, amely mindhárom csúcstól egyforma messze van, és ahová a tengely vagy a csavar való. Igazítsd a lyukat az {{ui:editor.tool.align}} eszközzel balról jobbra és elölről hátra középre, és extra eltolás nélkül pontosan középre kerül. A(z) {{ui:shape.polygon}} három oldala akkor egyenlő, ha a(z) {{ui:prop.length}} a(z) {{ui:prop.width}} 0,866-szorosa: 30 mm szélességnél a hossz 25,98 mm.
@@ -500,6 +506,18 @@ Helyezd el a szöveget úgy, hogy olyan mélyen nyúljon az alkatrészbe, amilye
 
 Bővebben: [Egy test kivágása egy másikból](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hogyan süllyeszthetek egy logót adott mélységig egy alkatrészbe?
+
+Helyezd a logót, például egy vázlatot vagy importált SVG-t, az elé a felület elé, amelybe bele kell kerülnie, például egy fedél fölé; a kettőnek nem kell érintkeznie. Először a logót jelöld ki, aztán az alkatrészt, és kattints a(z) {{ui:editor.tool.punch}} gombra. Válaszd a(z) {{ui:punch.depthLimit}} opciót, állítsd be a(z) {{ui:punch.depth}} értékét, például 1 mm-re, és kattints a(z) {{ui:punch.apply}} gombra: az alkatrész lapos fenekű, logó alakú zsebet kap. A logó a helyén marad; töröld vagy rejtsd el, ha már nincs rá szükséged. Ha egy második színű darabnak kell a zsebbe kerülnie, állíts be egy {{ui:punch.clearance}} értéket, hogy beleilljen.
+
+Bővebben: [Körvonal átütése egy testen](chapter:solids-and-holes#koervonal-atuetese-egy-testen)
+
+### Hogyan építhetek hajótestet vagy repülőgéptörzset a keresztmetszeteiből?
+
+Rajzolj meg minden keresztmetszetet (bordát) külön vázlatként vagy importáld SVG-ként, mindegyiket egyetlen körvonallal. Halmozd őket laposan egymás fölé, mindegyiket abba a magasságba, ahol a törzsben áll, jelöld ki mindet, legfeljebb tizenkettőt, és kattints a(z) {{ui:editor.tool.loftSketches}} eszközre. A beállításokban a(z) {{ui:inspector.loftSmooth}} egyetlen görbében vezeti át a falakat mindegyiken. Ezután forgasd el a kész testet, hogy lefektesd a törzset. Ha később módosítani akarsz egy keresztmetszetet, nyisd meg a testet a(z) {{ui:group.edit}} gombbal.
+
+Bővebben: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#metszet)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?
@@ -559,6 +577,12 @@ Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-n
 A layerling nem szimulál mozgást, csuklókat vagy áramlást, de az alkatrészeket állásonként ellenőrizheted. A(z) {{ui:editor.tool.clearance}} minden párnál megmutatja, hogy az alkatrészek átfedik vagy érintik-e egymást, vagy túl szorosan állnak-e. Forgó alkatrésznél tedd a forgatási pontot a tengelyre ezzel: {{ui:editor.tool.rotationPivot}}, írj be egy szöget itt: {{ui:inspector.rotation}}, majd ellenőrizd újra. Így csak azokban az állásokban találod meg az ütközéseket, amelyeket kipróbálsz.
 
 Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese), [Forgatás és a forgatási pont megadása](chapter:select-and-arrange#forgatas-es-a-forgatasi-pont-megadasa)
+
+### Hogyan ellenőrizhetem nyomtatás előtt, hogy a fedél illik-e a dobozára?
+
+Jelöld ki a fedelet vagy a dobozát, és kattints a(z) {{ui:editor.tool.clearance}} gombra. A(z) {{ui:editor.tool.lid}} eszközzel készült fedél saját sort kap, akkor is, ha a doboz mellett fekszik: az ellenőrzés gondolatban zárva a dobozra teszi, és megmutatja a legszűkebb rést oldalt. Ha a fedél nem megy rá, pirossal jelenik meg, ami útjában van. Ha a rés túl szűk, készítsd el újra a fedelet nagyobb {{ui:lid.gap}} értékkel. A csavaros, bajonettzáras, becsúsztatható, zsanéros, záras, pántos vagy felosztott fedelek {{ui:clearance.kind.unchecked}} jelzéssel szerepelnek a listában; ezekhez nyomtass egy kis próbapárt.
+
+Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese)
 
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 

@@ -226,7 +226,7 @@ Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-you
 
 ### Designet blir ikke lagret, selv om lagringsplassen nesten er tom. Hva nå?
 
-Da er nettleserens lagring for layerling.com sannsynligvis skadet: den nekter enhver skriving selv om det er plass, og verken å slette design eller en oppdatering hjelper. Ta vare på designene dine først: dette med eksport som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slett deretter nettstedsdataene for layerling.com i nettleserens innstillinger (i Chrome under `chrome://settings/content/all`; det gjelder også den installerte appen), åpne layerling på nytt og hent alt tilbake med {{ui:dashboard.restoreBackup}}. Hvis meldingen kommer tilbake, sjekk hvor mye ledig plass som er igjen på disken. Den røde meldingen kan brettes sammen til en liten stripe med pilen øverst til høyre og flyttes i tittellinjen.
+Ofte er nettleseren satt til å slette nettstedsdata ved lukking: da gir den layerling.com bare rundt 300 MB selv om den melder mye mer ledig plass, nekter å lagre når den plassen er full, og kan også slette designene dine når alle vinduene lukkes. Ta vare på designene dine først: dette med eksport som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Tillat deretter nettsteder å lagre data på enheten din (i Chrome under `chrome://settings/content/siteData`; det gjelder også den installerte appen). Bare hvis det ikke var årsaken, slett nettstedsdataene for layerling.com i nettleserens innstillinger (i Chrome under `chrome://settings/content/all`), åpne layerling på nytt og hent alt tilbake med {{ui:dashboard.restoreBackup}}. Hvis meldingen kommer tilbake, sjekk hvor mye ledig plass som er igjen på disken. Den røde meldingen kan brettes sammen til en liten stripe med pilen øverst til høyre og flyttes i tittellinjen.
 
 Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ Mer: [Skalere i prosent](chapter:select-and-arrange#skalere-i-prosent)
 
 Mer: [Se tilbake: historikkvisningen](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Hvordan fyller jeg et hull jeg ikke lenger trenger?
+
+Hvis hullet fortsatt er en del av en gruppe, del den opp med {{ui:editor.tool.ungroup}}, slett legemet som lager hullet, og grupper resten igjen. Hører det til selve legemet, velg legemet, klikk på {{ui:editor.tool.deleteFace}}, hold inne [[Shift]] og klikk inni hullet slik at hele veggen blir valgt, og trykk deretter [[Delete]]: flatene rundt lukker åpningen. I et kantet hull klikker du på hver vegg, og i et hull med bunn også på bunnen. En importert STL-, OBJ- eller 3MF-fil trenger {{ui:editor.tool.makeExact}} først. Hvis layerling sier at åpningen ikke lar seg lukke, sett en egen massiv form inn i hullet og grupper de to.
+
+Mer: [Slette flater](chapter:edges-and-hollowing#slette-flater)
+
 ### Hvordan setter jeg et hull midt i en trekant?
 
 Verktøyet {{ui:editor.tool.align}} sentrerer allerede et tresidet {{ui:shape.polygon}} på sitt naturlige geometriske sentrum — punktet som ligger like langt fra alle tre hjørnene, der en aksel eller en skrue hører hjemme. Sentrer hullet med {{ui:editor.tool.align}} fra venstre mot høyre og forfra og bakover, så havner det rett i midten uten ekstra forskyvning. Alle tre sidene på et {{ui:shape.polygon}} er like lange når {{ui:prop.length}} er {{ui:prop.width}} ganger 0,866: med en bredde på 30 mm blir lengden 25,98 mm.
@@ -500,6 +506,18 @@ Plasser teksten slik at den rekker like dypt inn i delen som den skal ligge innf
 
 Mer: [Skjære ut et legeme av et annet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hvordan feller jeg en logo inn i en del til en bestemt dybde?
+
+Plasser logoen, for eksempel en skisse eller en importert SVG, foran flaten den skal inn i, for eksempel over et lokk; de to trenger ikke å berøre hverandre. Velg først logoen, deretter delen, og klikk på {{ui:editor.tool.punch}}. Velg {{ui:punch.depthLimit}}, still inn {{ui:punch.depth}}, for eksempel 1 mm, og klikk på {{ui:punch.apply}}: Delen får en lomme med flat bunn i logoens form. Logoen blir stående der den er; slett eller skjul den hvis du ikke trenger den lenger. Skal et stykke i en annen farge ligge i lommen, setter du en {{ui:punch.clearance}} slik at det passer inn.
+
+Mer: [Stanse et omriss gjennom et legeme](chapter:solids-and-holes#stanse-et-omriss-gjennom-et-legeme)
+
+### Hvordan bygger jeg et skipsskrog eller en flykropp ut fra tverrsnittene?
+
+Tegn hvert tverrsnitt (spant) som sin egen skisse eller importer det som en SVG, hver med ett omriss. Stable dem liggende flatt, hvert i den høyden det hører hjemme langs skroget, velg alle sammen, opptil tolv, og klikk på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i innstillingene fører veggene i én kurve gjennom alle sammen. Drei deretter det ferdige legemet for å legge skroget ned. Vil du endre et tverrsnitt senere, åpner du legemet med {{ui:group.edit}}.
+
+Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#skj-ring)
+
 ## Utskrift og eksport
 
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?
@@ -559,6 +577,12 @@ Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-prin
 layerling simulerer ikke bevegelse, ledd eller strømning, men du kan kontrollere delene én stilling om gangen. {{ui:editor.tool.clearance}} viser for hvert par om delene overlapper, berører hverandre eller står for tett. For en del som dreier, setter du rotasjonspunktet på aksen med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} og kontrollerer på nytt. Slik finner du bare kollisjoner i de stillingene du prøver.
 
 Mer: [Kontrollere klaring](chapter:measuring-and-notes#kontrollere-klaring), [Rotere og sette rotasjonspunkt](chapter:select-and-arrange#rotere-og-sette-rotasjonspunkt)
+
+### Hvordan kontrollerer jeg før utskrift om et lokk passer på boksen sin?
+
+Velg lokket eller boksen og klikk på {{ui:editor.tool.clearance}}. Et lokk laget med {{ui:editor.tool.lid}} får sin egen rad, også når det ligger ved siden av boksen: Kontrollen setter det i tankene lukket på boksen og viser den smaleste klaringen på siden. Går ikke lokket på, vises det som er i veien i rødt. Er klaringen for trang, lager du lokket på nytt med en større verdi ved {{ui:lid.gap}}. Lokk som skrus på, har bajonett, skyves inn, har hengsel, låser eller stropp eller er delt, står som {{ui:clearance.kind.unchecked}} i listen; skriv ut et lite prøvepar for disse.
+
+Mer: [Kontrollere klaring](chapter:measuring-and-notes#kontrollere-klaring)
 
 ### Hvorfor sier layerling at en del ikke får plass i skriveren?
 

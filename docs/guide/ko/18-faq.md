@@ -226,7 +226,7 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 ### 저장 공간이 거의 비어 있는데도 디자인이 저장되지 않습니다. 어떻게 해야 하나요?
 
-layerling.com에 대한 브라우저 저장소가 손상되었을 가능성이 높습니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 개요 화면의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
+브라우저가 닫을 때 사이트 데이터를 삭제하도록 설정된 경우가 많습니다. 이 경우 훨씬 더 많은 여유 공간이 있다고 표시하면서도 layerling.com에는 약 300 MB만 허용하고, 그 용량이 차면 저장을 거부하며 모든 창을 닫을 때 디자인도 함께 삭제할 수 있습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 개요 화면의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 사이트가 기기에 데이터를 저장하도록 허용하세요(Chrome에서는 `chrome://settings/content/siteData`, 설치된 앱도 포함됨). 원인이 그것이 아닐 때만 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [이전 상태 보기: 작업 내역 보기](chapter:select-and-arrange#looking-back-the-history-view)
 
+### 더 이상 필요 없는 구멍을 메우려면 어떻게 하나요?
+
+구멍이 아직 그룹의 일부라면 {{ui:editor.tool.ungroup}}로 그룹을 풀고 구멍을 만드는 바디를 삭제한 뒤 나머지를 다시 그룹화하세요. 바디 자체에 속한 구멍이라면 바디를 선택하고 {{ui:editor.tool.deleteFace}} 도구를 클릭한 다음, [[Shift]]를 누른 채 구멍 안쪽을 클릭해 벽면 전체를 선택하고 [[Delete]] 키를 누릅니다. 그러면 주변 면들이 빈틈을 메웁니다. 각진 구멍은 벽면을 하나씩 모두 클릭하고, 바닥이 있는 구멍은 바닥도 클릭하세요. 가져온 STL, OBJ 또는 3MF 파일은 먼저 {{ui:editor.tool.makeExact}} 도구를 실행해야 합니다. 빈틈을 닫을 수 없다고 layerling이 알리면 직접 만든 솔리드를 구멍에 넣고 둘을 그룹화하세요.
+
+자세히 보기: [면 삭제](chapter:edges-and-hollowing#deleting-faces)
+
 ### 삼각형의 한가운데에 구멍을 뚫으려면 어떻게 하나요?
 
 {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 이미 자연스러운 기하학적 중심(축이나 나사가 들어가야 할, 세 꼭짓점에서 같은 거리에 있는 점)에 맞춰 줍니다. {{ui:editor.tool.align}} 도구로 구멍을 좌우·앞뒤 중앙에 맞추면 별도로 이동할 필요 없이 정확히 한가운데에 놓입니다. {{ui:shape.polygon}}의 세 변은 {{ui:prop.length}} 값이 {{ui:prop.width}} 값에 0.866을 곱한 값일 때 같아지며, 너비가 30 mm라면 길이는 25.98 mm입니다.
@@ -500,6 +506,18 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [다른 바디에서 도려내기](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 부품에 로고를 지정한 깊이만큼 파내려면 어떻게 하나요?
+
+스케치나 가져온 SVG 같은 로고를 파낼 면 앞(예: 뚜껑 위)에 놓습니다. 두 도형이 서로 닿아 있을 필요는 없습니다. 먼저 로고를 선택하고 다음으로 부품을 선택한 뒤 {{ui:editor.tool.punch}} 도구를 클릭합니다. {{ui:punch.depthLimit}}을(를) 선택하고 {{ui:punch.depth}}를 예를 들어 1 mm로 설정한 다음 {{ui:punch.apply}} 버튼을 클릭하면 부품에 로고 모양의 바닥이 평평한 홈이 생깁니다. 로고는 제자리에 남으므로 더 이상 필요하지 않으면 삭제하거나 숨기세요. 다른 색의 조각이 홈 안에 들어가야 한다면 잘 맞도록 {{ui:punch.clearance}} 값을 설정하세요.
+
+자세히 보기: [바디를 관통하여 윤곽 펀치하기](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### 단면들로 선체나 항공기 동체를 만들려면 어떻게 하나요?
+
+각 단면(늑골)을 별도의 스케치로 그리거나 윤곽선이 하나씩 있는 SVG로 가져옵니다. 선체를 따라 놓이는 각 높이에 평평하게 쌓아 두고, 최대 12개까지 모두 선택한 뒤 {{ui:editor.tool.loftSketches}} 도구를 클릭합니다. 설정의 {{ui:inspector.loftSmooth}} 옵션을 사용하면 벽면이 모든 단면을 하나의 곡선으로 부드럽게 지나갑니다. 완성된 바디를 돌려 선체를 눕히세요. 나중에 단면을 바꾸고 싶다면 {{ui:group.edit}} 기능으로 바디를 엽니다.
+
+자세히 보기: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?
@@ -559,6 +577,12 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품을 한 위치씩 확인할 수 있습니다. {{ui:editor.tool.clearance}} 기능은 각 쌍마다 부품이 겹치는지, 닿는지, 간격이 너무 좁은지 보여 줍니다. 회전하는 부품은 {{ui:editor.tool.rotationPivot}} 기능으로 회전 중심점을 축에 놓고, {{ui:inspector.rotation}} 항목에 각도를 입력한 뒤 다시 확인하세요. 이 방법으로는 시험해 본 위치에서의 충돌만 찾을 수 있습니다.
 
 자세히 보기: [유격 확인](chapter:measuring-and-notes#checking-clearance), [회전 및 회전 중심점 설정하기](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
+### 출력하기 전에 뚜껑이 상자에 맞는지 어떻게 확인하나요?
+
+뚜껑이나 상자를 선택하고 {{ui:editor.tool.clearance}} 도구를 클릭합니다. {{ui:editor.tool.lid}} 도구로 만든 뚜껑은 상자 옆에 놓여 있어도 별도의 행으로 표시됩니다. 검사는 뚜껑을 상자에 닫은 것으로 가정하고 옆의 가장 좁은 간격을 보여 줍니다. 뚜껑이 들어가지 않으면 걸리는 부분이 빨간색으로 표시됩니다. 간격이 너무 좁다면 {{ui:lid.gap}} 값을 더 크게 해서 뚜껑을 다시 만드세요. 나사형, 바요넷형, 슬라이드형 뚜껑과 경첩, 걸쇠, 연결 끈이 있거나 나눈 뚜껑은 목록에 {{ui:clearance.kind.unchecked}} 항목으로 표시되므로 작은 시험용 한 쌍을 출력해 확인하세요.
+
+자세히 보기: [유격 확인](chapter:measuring-and-notes#checking-clearance)
 
 ### layerling이 부품이 프린터에 맞지 않는다고 하는 이유는 무엇인가요?
 

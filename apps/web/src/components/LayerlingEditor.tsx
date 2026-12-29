@@ -43,7 +43,7 @@ import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinityLabelOutsideSlot, gridfinityLabelOutsideSet, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
-import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
+import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinityWallLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlateSizes, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { heldKeyIsDone } from "@/lib/heldKeys";
 import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
@@ -536,6 +536,7 @@ import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
 import type { EmbedHost } from "@/lib/embedHost";
+import { isFramed } from "@/lib/startPageHistory";
 import { ToolbarMode, SketchShapeOptions, SecondaryToolbar } from "./workplane/SecondaryToolbar";
 import { useHeightColoursQuestion } from "./HeightColoursQuestion";
 import { confirmTabCloseOn } from "@/lib/confirmTabClose";
@@ -3376,7 +3377,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
-const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
+const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot, or a bin or tray with a wall label whose pocket or wedge is built (gridfinityLabelOutsideBack, gridfinityLabelOutsideFront, gridfinityLabelOutsideLeft or gridfinityLabelOutsideRight)";
 const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
 
 /**
@@ -3849,6 +3850,7 @@ export function LayerlingEditor({
   initialPlacementElevation = 0,
   initialPlacementWorkplane,
   onHome,
+  onNewDesign,
   leaveRef,
   onOpenLylProjectFile,
   onBackUpAllDesigns,
@@ -3893,6 +3895,8 @@ export function LayerlingEditor({
   initialPlacementElevation?: number;
   initialPlacementWorkplane?: PlacementWorkplane;
   onHome?: (leaving: { itemCount: number; byBack?: boolean }) => void;
+  /** Starts a fresh 3D design straight from the editor (Discussion #3185), after saving the current one. */
+  onNewDesign?: () => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
   leaveRef?: { current: ((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null };
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
@@ -21892,20 +21896,22 @@ export function LayerlingEditor({
         let next = shapesRef.current;
         let locked: WorkplaneShape | undefined;
         let tooLow: WorkplaneShape | undefined;
+        let wallsTooLow: WorkplaneShape | undefined;
         let blank = 0;
         changed.forEach(({ was, bin }, k) => {
           const followed = gridfinitySceneWithLabelsFollowed(next, was, bin, built[k], t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
           next = followed.shapes;
           if (followed.locked) locked ??= bin;
           if (gridfinityLabelsTooLow(was, bin)) tooLow ??= bin;
+          else if (gridfinityWallLabelsTooLow(was, bin)) wallsTooLow ??= bin;
           blank += followed.blank;
         });
         const message = locked ? t("status.gridfinityLabelsLocked", { name: displayShapeName(locked) }) : undefined;
         const unchanged = next === shapesRef.current;
         if (!unchanged) commitShapes(next, selectedIdsRef.current, message, undefined, true);
         // Labels left without their slot or their text say so also with the step notices switched off, so it is not missed.
-        const said = [message, tooLow ? t("status.gridfinityLabelsTooLow", { name: displayShapeName(tooLow) }) : "", blank > 0 ? t("status.gridfinityLabelsTextLeftOut", { count: blank }) : ""].filter(Boolean).join(" ");
-        if (tooLow || blank > 0) setNotice(said, true);
+        const said = [message, tooLow ? t("status.gridfinityLabelsTooLow", { name: displayShapeName(tooLow) }) : "", wallsTooLow ? t("status.gridfinityWallLabelsTooLow", { name: displayShapeName(wallsTooLow) }) : "", blank > 0 ? t("status.gridfinityLabelsTextLeftOut", { count: blank }) : ""].filter(Boolean).join(" ");
+        if (tooLow || wallsTooLow || blank > 0) setNotice(said, true);
         else if (message && unchanged) setNotice(message);
         return said || null;
       } catch (error) {
@@ -22852,7 +22858,8 @@ export function LayerlingEditor({
       if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
       const labels = gridfinitySwapLabelShapes(bin, gridfinityLabelLayout(shapesRef.current, bin), plates, t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
       const walls = slots.filter(({ shelf }) => gridfinityLabelOutsideSlot(shelf)).length;
-      const made = t(walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed", { count: labels.length });
+      // A tray's message says the labels lie in front of the tray, not the bin.
+      const made = t(`${walls === 0 ? "status.gridfinityLabelsMade" : walls === slots.length ? "status.gridfinityLabelsMadeWalls" : "status.gridfinityLabelsMadeMixed"}${bin.gridfinityType === "tray" ? "Tray" : ""}`, { count: labels.length });
       if (!commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), made, undefined, amend)) {
         return { ok: false as const, message: commitRefusalRef.current ?? t("status.gridfinityLabelsChanged") };
       }
@@ -33207,10 +33214,16 @@ export function LayerlingEditor({
       window.clearTimeout(leaveTimerRef.current);
       leaveTimerRef.current = null;
     }
+  }, [projectId]);
+
+  const countDesignItems = useCallback(() => {
+    // Counted on the way out, so the start page can ask about a design left empty. Notes,
+    // reference points and an open sketch with drawn work are something in it too.
+    const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
+    return shapesRef.current.length + notesRef.current.length + sketchItems;
   }, []);
 
-  const leaveToDashboard = useCallback(() => {
-    if (!onHome) return;
+  const leaveEditor = useCallback((afterLeave: (leaving: { itemCount: number; byBack?: boolean }) => void) => {
     const run = ++leaveRunRef.current;
     const byBack = leaveByBackRef.current;
     let left = false;
@@ -33221,10 +33234,7 @@ export function LayerlingEditor({
         window.clearTimeout(leaveTimerRef.current);
         leaveTimerRef.current = null;
       }
-      // Counted on the way out, so the start page can ask about a design left empty. Notes,
-      // reference points and an open sketch with drawn work are something in it too.
-      const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
-      onHome({ itemCount: shapesRef.current.length + notesRef.current.length + sketchItems, ...(byBack ? { byBack: true } : {}) });
+      afterLeave({ itemCount: countDesignItems(), ...(byBack ? { byBack: true } : {}) });
     };
     leaveNowRef.current = leave;
     leaveTimerRef.current ??= window.setTimeout(() => {
@@ -33244,7 +33254,28 @@ export function LayerlingEditor({
     saveProjectShapesNow();
     void saveToServerRef.current();
     void flushProjectSnapshot({ evenIfUnchanged: true }).finally(leave);
-  }, [flushProjectSnapshot, onHome, saveProjectShapesNow]);
+  }, [countDesignItems, flushProjectSnapshot, saveProjectShapesNow]);
+
+  const leaveToDashboard = useCallback(() => {
+    if (!onHome) return;
+    leaveEditor(onHome);
+  }, [leaveEditor, onHome]);
+
+  const leaveForNewDesign = useCallback(() => {
+    if (!onNewDesign || embedHost || isFramed()) return;
+    if (sketchOnScreenRef.current || projectInteractionActiveRef.current || vaseBeingDragged()) return;
+    if (countDesignItems() === 0) {
+      // Cancel any pending Home transition so the latest user action wins cleanly.
+      leaveRunRef.current += 1;
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = null;
+      }
+      setNotice(t("status.designStillEmpty"));
+      return;
+    }
+    leaveEditor(() => onNewDesign());
+  }, [countDesignItems, embedHost, leaveEditor, onNewDesign, setNotice]);
 
   /** Whether the main button or a finger is down, over a slider for one: the focus alone does not tell, it stays afterwards. */
   const pointerPressedRef = useRef(false);
@@ -34935,6 +34966,7 @@ export function LayerlingEditor({
         onSketchFinish={finishSketch}
         onSketchCancel={cancelSketch}
         onHome={onHome ? leaveToDashboard : undefined}
+        onNewDesign={onNewDesign && !embedHost && !isFramed() ? leaveForNewDesign : undefined}
         focusMode={focusMode.active}
         onFocusModeChange={(on) => focusMode.set(on)}
         viewMode={viewMode.mode}

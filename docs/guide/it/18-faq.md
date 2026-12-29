@@ -226,7 +226,7 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 ### Il progetto non viene salvato, anche se lo spazio di archiviazione è quasi vuoto. E adesso?
 
-Allora lo spazio di archiviazione del browser per layerling.com è probabilmente danneggiato: rifiuta ogni scrittura anche se c’è posto, e non aiutano né l’eliminazione di progetti né un aggiornamento. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`; vale anche per l’app installata), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
+Spesso il browser è impostato per eliminare i dati dei siti alla chiusura: allora concede a layerling.com solo circa 300 MB anche se segnala molto più spazio libero, rifiuta di salvare appena questo limite è pieno e rischia anche di eliminare i tuoi progetti alla chiusura di tutte le finestre. Metti prima al sicuro i tuoi progetti: questo con l’esportazione in .lyl, gli altri con {{ui:dashboard.backupAll}} nella pagina iniziale. Poi consenti ai siti di salvare dati sul tuo dispositivo (in Chrome in `chrome://settings/content/siteData`; vale anche per l’app installata). Solo se non era questa la causa, elimina i dati del sito layerling.com nelle impostazioni del browser (in Chrome in `chrome://settings/content/all`), riapri layerling e recupera tutto con {{ui:dashboard.restoreBackup}}. Se il messaggio torna, controlla quanto spazio libero resta sul disco. L'avviso rosso si può comprimere in una piccola striscia con la freccia in alto a destra e spostare dalla barra del titolo.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -416,6 +416,12 @@ Apri la vista cronologia, sposta il cursore sullo stato che aveva ancora la part
 
 Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#rivedere-la-cronologia)
 
+### Come riempio un foro che non mi serve più?
+
+Se il foro fa ancora parte di un gruppo, separalo con {{ui:editor.tool.ungroup}}, elimina il corpo che crea il foro e raggruppa di nuovo il resto. Se appartiene al corpo stesso, seleziona il corpo, fai clic su {{ui:editor.tool.deleteFace}}, tieni premuto [[Maiusc]] e fai clic dentro il foro così da selezionare tutta la sua parete, poi premi [[Canc]]: le facce attorno chiudono il vuoto. In un foro con spigoli fai clic su ogni parete e, in un foro con il fondo, anche sul fondo. Un file STL, OBJ o 3MF importato richiede prima {{ui:editor.tool.makeExact}}. Se layerling segnala che il vuoto non si chiude, inserisci un tuo solido nel foro e raggruppa i due corpi.
+
+Per saperne di più: [Eliminare facce](chapter:edges-and-hollowing#eliminare-facce)
+
 ### Come metto un foro al centro di un triangolo?
 
 {{ui:editor.tool.align}} centra già un {{ui:shape.polygon}} a tre lati sul suo centro geometrico naturale, cioè il punto alla stessa distanza dai tre vertici dove va un albero o una vite. Centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, e si troverà esattamente al centro senza bisogno di alcuno spostamento aggiuntivo. I tre lati di un {{ui:shape.polygon}} sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm.
@@ -500,6 +506,18 @@ Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la 
 
 Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Come incasso un logo in un pezzo fino a una profondità precisa?
+
+Posiziona il logo, per esempio uno schizzo o un SVG importato, davanti alla faccia in cui deve entrare, per esempio sopra un coperchio; i due non devono toccarsi. Seleziona prima il logo, poi il pezzo e fai clic su {{ui:editor.tool.punch}}. Scegli {{ui:punch.depthLimit}}, imposta {{ui:punch.depth}}, per esempio 1 mm, e fai clic su {{ui:punch.apply}}: il pezzo riceve una tasca a fondo piano a forma di logo. Il logo resta dov'è; eliminalo o nascondilo se non ti serve più. Se nella tasca deve entrare un pezzo di un secondo colore, imposta un {{ui:punch.clearance}} in modo che entri.
+
+Per saperne di più: [Punzonare un contorno attraverso un corpo](chapter:solids-and-holes#punzonare-un-contorno-attraverso-un-corpo)
+
+### Come costruisco lo scafo di una nave o la fusoliera di un aereo dalle sue sezioni?
+
+Disegna ogni sezione (ordinata) come schizzo a sé oppure importala come SVG, ciascuna con un solo contorno. Impilale in piano, ognuna all'altezza a cui si trova lungo lo scafo, selezionale tutte, fino a dodici, e fai clic su {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} nelle impostazioni guida le pareti in un'unica curva attraverso tutte le sezioni. Poi ruota il corpo finito per stendere lo scafo. Se in seguito vuoi modificare una sezione, apri il corpo con {{ui:group.edit}}.
+
+Per saperne di più: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersezione)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?
@@ -559,6 +577,12 @@ Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanic
 layerling non simula movimenti, snodi o flussi, ma puoi controllare le parti una posizione alla volta. {{ui:editor.tool.clearance}} mostra per ogni coppia se le parti si sovrappongono, si toccano o sono troppo strette. Per una parte che ruota, metti il punto di rotazione sull'asse con {{ui:editor.tool.rotationPivot}}, scrivi un angolo in {{ui:inspector.rotation}} e controlla di nuovo. Così trovi le collisioni solo nelle posizioni che provi.
 
 Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco), [Ruotare e impostare il punto di rotazione](chapter:select-and-arrange#ruotare-e-impostare-il-punto-di-rotazione)
+
+### Come controllo prima della stampa se un coperchio entra sulla sua scatola?
+
+Seleziona il coperchio o la sua scatola e fai clic su {{ui:editor.tool.clearance}}. Un coperchio creato con {{ui:editor.tool.lid}} riceve una riga propria, anche se si trova accanto alla scatola: il controllo lo mette idealmente chiuso sulla scatola e mostra lo spazio più stretto di lato. Se il coperchio non entra, ciò che intralcia appare in rosso. Se lo spazio è troppo stretto, ricrea il coperchio con un valore maggiore in {{ui:lid.gap}}. I coperchi a vite, a baionetta, scorrevoli, con cerniera, con chiusure, con laccio o divisi compaiono come {{ui:clearance.kind.unchecked}} nell'elenco; per quelli stampa una piccola coppia di prova.
+
+Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco)
 
 ### Perché layerling dice che un pezzo non entra nella stampante?
 

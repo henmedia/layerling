@@ -12,7 +12,7 @@ import { eggFootprint, eggHasHalves, eggSize, isParametricEgg, normalizeEggSides
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
-import { GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
@@ -958,6 +958,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     if (typeof next.gridfinityLabelWedgeAngle === "number") next.gridfinityLabelWedgeAngle = normalizeGridfinityLabelWedgeAngle(next.gridfinityLabelWedgeAngle);
     // A pull's height as the settings row stores it, none for 0 or anything but a number.
     for (const key of Object.values(GRIDFINITY_LABEL_WEDGE_PULL_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelWedgePull(next[key]) || undefined;
+    // A wall label's own length and width as the geometry reads them (Discussion #2509), none for anything but a number.
+    for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideLength(next[key]);
+    for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideWidth(next[key]);
     const footprint = gridfinityFootprintPatch(next);
     Object.assign(next, footprint);
     next.size = resizedShapeSize(footprint.width, footprint.depth);
@@ -1183,6 +1186,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.topRadius === b.topRadius &&
     a.curvedConeTop === b.curvedConeTop &&
     a.curvedConeBend === b.curvedConeBend &&
+    a.trapezohedronTopFlat === b.trapezohedronTopFlat &&
+    a.trapezohedronBottomFlat === b.trapezohedronBottomFlat &&
     a.shapedTop === b.shapedTop &&
     a.shapedBottom === b.shapedBottom &&
     a.shapedBottomMode === b.shapedBottomMode &&
@@ -1499,6 +1504,14 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelWedgePullFront === b.gridfinityLabelWedgePullFront &&
     a.gridfinityLabelWedgePullLeft === b.gridfinityLabelWedgePullLeft &&
     a.gridfinityLabelWedgePullRight === b.gridfinityLabelWedgePullRight &&
+    a.gridfinityLabelOutsideLengthBack === b.gridfinityLabelOutsideLengthBack &&
+    a.gridfinityLabelOutsideLengthFront === b.gridfinityLabelOutsideLengthFront &&
+    a.gridfinityLabelOutsideLengthLeft === b.gridfinityLabelOutsideLengthLeft &&
+    a.gridfinityLabelOutsideLengthRight === b.gridfinityLabelOutsideLengthRight &&
+    a.gridfinityLabelOutsideWidthBack === b.gridfinityLabelOutsideWidthBack &&
+    a.gridfinityLabelOutsideWidthFront === b.gridfinityLabelOutsideWidthFront &&
+    a.gridfinityLabelOutsideWidthLeft === b.gridfinityLabelOutsideWidthLeft &&
+    a.gridfinityLabelOutsideWidthRight === b.gridfinityLabelOutsideWidthRight &&
     a.gridfinityLabelBackText === b.gridfinityLabelBackText &&
     a.gridfinityLabelFrontText === b.gridfinityLabelFrontText &&
     a.gridfinityLabelLeftText === b.gridfinityLabelLeftText &&

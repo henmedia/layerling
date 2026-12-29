@@ -226,7 +226,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
 
-這表示瀏覽器替 layerling.com 保留的儲存空間可能已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
+瀏覽器常常設定為關閉時刪除網站資料：即使它回報還有大量可用空間，也只會給 layerling.com 大約 300 MB，用滿後就會拒絕儲存，而且在關閉所有視窗時還可能把你的設計一起刪掉。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著允許網站在你的裝置上儲存資料（Chrome 中在 `chrome://settings/content/siteData`；已安裝的應用程式也包含在內）。只有在不是這個原因時，才在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[回看：歷史記錄檢視](chapter:select-and-arrange#looking-back-the-history-view)
 
+### 怎樣填平不再需要的孔？
+
+如果這個孔仍是群組的一部分，先用 {{ui:editor.tool.ungroup}} 拆開群組，刪除形成孔的實體，再把其餘部分重新群組。如果它屬於實體本身，選取該實體並點擊 {{ui:editor.tool.deleteFace}}，按住 [[Shift]] 點擊孔內以選取整個孔壁，再按 [[Del]]：周圍的面會自動補上空隙。有稜角的孔要逐一點擊每面孔壁，有底的孔還要點擊孔底。匯入的 STL、OBJ 或 3MF 需要先執行 {{ui:editor.tool.makeExact}}。如果 layerling 提示無法補上空隙，就放一個自己的實體到孔裡，再將兩者群組起來。
+
+更多：[刪除面](chapter:edges-and-hollowing#deleting-faces)
+
 ### 怎樣在三角形正中間開孔？
 
 {{ui:editor.tool.align}}已經會按三邊{{ui:shape.polygon}}自身的自然幾何中心（即到三個角距離相等、軸或螺絲正應該放置的那一點）來置中。只需用{{ui:editor.tool.align}}讓孔在左右和前後方向置中，孔就會正好落在正中間，無需額外移動。當{{ui:prop.length}}等於{{ui:prop.width}}乘以 0.866 時，{{ui:shape.polygon}}的三條邊相等：寬 30 mm 時長為 25.98 mm。
@@ -500,6 +506,18 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[從一個實體中挖出另一個實體](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 如何在零件上將標誌凹陷到指定深度？
+
+將標誌（例如草圖或匯入的 SVG）放在要切入的面前面，例如蓋子上方；兩者不必接觸。先選取標誌，再選取零件，點擊 {{ui:editor.tool.punch}}。選擇 {{ui:punch.depthLimit}}，設定 {{ui:punch.depth}}（例如 1 公釐），再點擊 {{ui:punch.apply}}：零件上就會出現一個標誌形狀的平底凹槽。標誌留在原處；不再需要時可以刪除或隱藏。如果凹槽裡要嵌入第二種顏色的零件，請設定 {{ui:punch.clearance}} 以便裝入。
+
+更多：[將輪廓沖穿實體](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### 如何根據橫截面建造船體或飛機機身？
+
+將每個橫截面（肋骨）分別繪製成獨立草圖或作為 SVG 匯入，每個包含一個輪廓。將它們平放堆疊，每個放在沿船體對應的高度上，全部選取（最多十二個），然後點擊 {{ui:editor.tool.loftSketches}}。設定中的 {{ui:inspector.loftSmooth}} 會讓側壁以一條平滑曲線穿過所有截面。完成後旋轉實體，將船體放平。之後若要修改某個橫截面，請用 {{ui:group.edit}} 開啟該實體。
+
+更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？
@@ -559,6 +577,12 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 layerling 不模擬運動、關節或流動，但您可以逐一位置檢查零件。{{ui:editor.tool.clearance}} 會顯示每一對零件是否重疊、接觸或過緊。對於會轉動的零件，請用 {{ui:editor.tool.rotationPivot}} 把旋轉中心放到軸線上，在 {{ui:inspector.rotation}} 中輸入角度，然後再次檢查。這樣只能發現您試過的位置上的碰撞。
 
 更多：[檢查間隙](chapter:measuring-and-notes#checking-clearance), [旋轉與設定旋轉中心](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
+### 列印前如何檢查蓋子是否與盒子密合？
+
+選取蓋子或它的盒子，然後點擊 {{ui:editor.tool.clearance}}。用 {{ui:editor.tool.lid}} 製作的蓋子即使放在盒子旁邊也會有自己的一列：檢查會設想蓋子已蓋在盒子上，並顯示側面最窄的間隙。如果蓋子蓋不上，擋住的部分會顯示為紅色。如果間隙太緊，請用更大的 {{ui:lid.gap}} 重新製作蓋子。旋蓋、卡口蓋、滑蓋，帶鉸鏈、鎖扣或繫帶的蓋子以及分割的蓋子會在清單中標為 {{ui:clearance.kind.unchecked}}；對於這類蓋子，請列印一小對測試件。
+
+更多：[檢查間隙](chapter:measuring-and-notes#checking-clearance)
 
 ### 為什麼 layerling 說某個零件放不進印表機？
 

@@ -226,7 +226,7 @@ Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-yo
 
 ### Reka bentuk tidak disimpan, walaupun storan hampir kosong. Apa sekarang?
 
-Jika begitu, storan pelayar untuk layerling.com mungkin telah rosak: ia menolak setiap penulisan walaupun masih ada ruang, dan memadamkan reka bentuk mahupun kemas kini tidak membantu. Simpan reka bentuk anda dahulu: yang ini dengan eksport sebagai .lyl, dan yang lain dengan {{ui:dashboard.backupAll}} pada halaman mula. Kemudian padamkan data tapak layerling.com dalam tetapan pelayar (dalam Chrome di bawah `chrome://settings/content/all`; itu turut merangkumi aplikasi yang dipasang), buka layerling semula dan kembalikan semua dengan {{ui:dashboard.restoreBackup}}. Jika mesej itu muncul semula, semak baki ruang kosong pada cakera. Nota merah boleh dilipat menjadi jalur kecil dengan anak panah di bahagian atas kanan, dan dialihkan melalui bar tajuknya.
+Selalunya pelayar ditetapkan untuk memadam data tapak semasa ditutup: ia kemudian hanya memberi layerling.com kira-kira 300 MB walaupun ia melaporkan jauh lebih banyak ruang kosong, menolak penyimpanan apabila penuh, dan mungkin juga memadam reka bentuk anda apabila semua tetingkap ditutup. Simpan reka bentuk anda dahulu: yang ini dengan eksport sebagai .lyl, dan yang lain dengan {{ui:dashboard.backupAll}} pada halaman mula. Kemudian benarkan tapak menyimpan data pada peranti anda (dalam Chrome di bawah `chrome://settings/content/siteData`; itu turut merangkumi aplikasi yang dipasang). Hanya jika bukan itu puncanya, padamkan data tapak layerling.com dalam tetapan pelayar (dalam Chrome di bawah `chrome://settings/content/all`), buka layerling semula dan kembalikan semua dengan {{ui:dashboard.restoreBackup}}. Jika mesej itu muncul semula, semak baki ruang kosong pada cakera. Nota merah boleh dilipat menjadi jalur kecil dengan anak panah di bahagian atas kanan, dan dialihkan melalui bar tajuknya.
 
 Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-your-backup)
 
@@ -416,6 +416,12 @@ Buka paparan sejarah, gerakkan peluncur ke keadaan yang masih mempunyai bahagian
 
 Lagi: [Melihat semula: paparan sejarah](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Bagaimanakah cara mengisi lubang yang tidak lagi saya perlukan?
+
+Jika lubang itu masih sebahagian daripada satu kumpulan, pisahkan kumpulan itu dengan {{ui:editor.tool.ungroup}}, padam jasad yang membentuk lubang tersebut dan kumpulkan bakinya semula. Jika ia milik jasad itu sendiri, pilih jasad tersebut, klik {{ui:editor.tool.deleteFace}}, tahan [[Shift]] dan klik di dalam lubang supaya keseluruhan dindingnya dipilih, kemudian tekan [[Del]]: muka di sekelilingnya akan menutup jurang tersebut. Bagi lubang bersudut, klik setiap dinding, dan bagi lubang yang berdasar, klik dasarnya juga. Fail STL, OBJ atau 3MF yang diimport memerlukan {{ui:editor.tool.makeExact}} terlebih dahulu. Jika layerling memaklumkan bahawa jurang tidak dapat ditutup, letakkan pepejal anda sendiri ke dalam lubang dan kumpulkan kedua-duanya.
+
+Lagi: [Memadam muka](chapter:edges-and-hollowing#memadam-muka)
+
 ### Bagaimanakah cara meletakkan lubang di tengah-tengah segi tiga?
 
 {{ui:editor.tool.align}} sudah memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometri semula jadinya, iaitu titik yang sama jaraknya dari ketiga-tiga bucu tempat aci atau skru sepatutnya berada. Pusatkan lubang dengan {{ui:editor.tool.align}} dari kiri ke kanan dan hadapan ke belakang, dan ia akan duduk tepat di tengah tanpa perlu anjakan tambahan. Ketiga-tiga sisi {{ui:shape.polygon}} adalah sama panjang apabila {{ui:prop.length}} bersamaan {{ui:prop.width}} darab 0.866: dengan lebar 30 mm, panjangnya ialah 25.98 mm.
@@ -500,6 +506,18 @@ Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, deng
 
 Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Bagaimanakah cara saya membenamkan logo ke dalam bahagian hingga kedalaman tertentu?
+
+Letakkan logo, misalnya lakaran atau SVG yang diimport, di hadapan permukaan tempat ia hendak masuk, contohnya di atas penutup; kedua-duanya tidak perlu bersentuhan. Pilih logo dahulu, kemudian bahagian itu, dan klik {{ui:editor.tool.punch}}. Pilih {{ui:punch.depthLimit}}, tetapkan {{ui:punch.depth}}, contohnya 1 mm, dan klik {{ui:punch.apply}}: bahagian itu mendapat poket berdasar rata berbentuk logo. Logo kekal di tempatnya; padam atau sembunyikannya jika anda tidak memerlukannya lagi. Jika kepingan warna kedua perlu diletakkan di dalam poket itu, tetapkan {{ui:punch.clearance}} supaya ia muat.
+
+Lagi: [Menebuk garis luar menembusi jasad](chapter:solids-and-holes#menebuk-garis-luar-menembusi-jasad)
+
+### Bagaimanakah cara saya membina badan kapal atau fiuslaj daripada keratan rentasnya?
+
+Lukis setiap keratan rentas sebagai lakarannya sendiri atau import sebagai SVG, masing-masing dengan satu garis luar. Susun secara mendatar, setiap satu pada ketinggian tempatnya di sepanjang badan kapal, pilih semuanya, sehingga dua belas, dan klik {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} dalam tetapan memandu dinding dalam satu lengkungan melalui semuanya. Kemudian putar jasad yang siap untuk membaringkan badan kapal itu. Jika anda mahu mengubah keratan rentas kemudian, buka jasad itu dengan {{ui:group.edit}}.
+
+Lagi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#persilangan)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?
@@ -559,6 +577,12 @@ Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-pr
 layerling tidak mensimulasikan pergerakan, sendi atau aliran, tetapi anda boleh memeriksa bahagian satu kedudukan demi satu kedudukan. {{ui:editor.tool.clearance}} menunjukkan bagi setiap pasangan sama ada bahagian bertindih, bersentuhan atau terlalu rapat. Bagi bahagian yang berputar, letakkan pangsinya pada paksi dengan {{ui:editor.tool.rotationPivot}}, taip sudut di bawah {{ui:inspector.rotation}} dan periksa semula. Cara ini hanya menemui perlanggaran pada kedudukan yang anda cuba.
 
 Lagi: [Memeriksa kelegaan](chapter:measuring-and-notes#memeriksa-kelegaan), [Memutar dan menetapkan pangsi](chapter:select-and-arrange#memutar-dan-menetapkan-pangsi)
+
+### Bagaimanakah cara saya memeriksa sebelum mencetak sama ada penutup muat pada kotaknya?
+
+Pilih penutup atau kotaknya dan klik {{ui:editor.tool.clearance}}. Penutup yang dibuat dengan {{ui:editor.tool.lid}} mendapat barisnya sendiri, walaupun ia terletak di sebelah kotak: semakan menganggapnya tertutup pada kotak dan menunjukkan jurang paling sempit di sisinya. Jika penutup tidak dapat masuk, apa yang menghalang dipaparkan merah. Jika jurang terlalu sempit, buat semula penutup dengan nilai {{ui:lid.gap}} yang lebih besar. Penutup skru, bayonet, gelongsor, berengsel, berpengancing, bertali atau yang dibahagi disenaraikan sebagai {{ui:clearance.kind.unchecked}}; untuk itu, cetak sepasang ujian kecil.
+
+Lagi: [Memeriksa kelegaan](chapter:measuring-and-notes#memeriksa-kelegaan)
 
 ### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
 
