@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Selected parts straight into a design of their own",
+      "de": "Ausgewählte Teile direkt in einen eigenen Entwurf",
+      "da": "Markerede dele direkte over i deres eget design"
+    },
+    "body": {
+      "en": "Select parts, hold Shift or Ctrl and click the plus button at the top left beside the house: the parts become a new design. This helps when a part is hard to reach in a large design, or when you want to print it on its own.\n\nTwo ticks in the window decide what happens next:\n– \"Open the new design right away\": it opens in the same tab, with the same view.\n– \"Remove from this design\": the parts leave the open design. One undo brings them back.\n\nBoth are also there when you choose \"New design from selection\" from the right-click menu.",
+      "de": "Wähle Teile aus, halte Umschalt oder Strg und klicke oben links neben dem Haus auf den Plus-Knopf: Aus den Teilen wird ein neuer Entwurf. Das hilft, wenn du in einem großen Entwurf schlecht an ein Teil herankommst oder es einzeln drucken willst.\n\nZwei Häkchen im Fenster legen fest, was danach geschieht:\n– „Neuen Entwurf sofort öffnen“: Er öffnet sich im selben Tab, mit derselben Ansicht.\n– „Aus diesem Entwurf entfernen“: Die Teile verschwinden aus dem offenen Entwurf. Einmal Rückgängig holt sie zurück.\n\nBeide gibt es auch, wenn du „Neuer Entwurf aus der Auswahl“ im Rechtsklickmenü wählst.",
+      "da": "Markér dele, hold Shift eller Ctrl nede, og klik på plusknappen øverst til venstre ved siden af huset: Delene bliver til et nyt design. Det hjælper, når en del er svær at komme til i et stort design, eller når du vil printe den for sig.\n\nTo flueben i vinduet bestemmer, hvad der sker bagefter:\n– \"Åbn det nye design med det samme\": Det åbner i samme fane med samme visning.\n– \"Fjern fra dette design\": Delene forsvinder fra det åbne design. Én fortryd henter dem tilbage.\n\nBegge findes også, når du vælger \"Nyt design fra markering\" i højrekliksmenuen."
+    },
+    "guide": {
+      "section": "newFromSelection"
+    }
+  },
+  {
+    "title": {
       "en": "Threads with 8 turns per inch: 1 1/2\"-8 and more",
       "de": "Gewinde mit 8 Gängen je Zoll: 1 1/2\"-8 und mehr",
       "da": "Gevind med 8 gænger pr. tomme: 1 1/2\"-8 og flere"
