@@ -221,6 +221,21 @@
   },
   {
     "title": {
+      "en": "Patterns without bare spots on rounded ends",
+      "de": "Muster ohne kahle Stellen auf runden Enden",
+      "da": "Mønstre uden bare pletter på runde ender"
+    },
+    "body": {
+      "en": "On bodies grouped or cut from curved shapes, grooves and other surface patterns could leave bare spots or small nicks, for example on the rounded ends of a lamp shade. The pattern now runs through evenly.\n\nDo you have such a body? Select it, open \"Surface texture\" and lay the pattern on again.",
+      "de": "Auf Körpern, die aus runden Formen gruppiert oder geschnitten sind, konnten Rillen und andere Oberflächenmuster kahle Stellen oder kleine Kratzer lassen, zum Beispiel auf den runden Enden eines Lampenschirms. Das Muster läuft jetzt gleichmäßig durch.\n\nHast du so einen Körper? Wähle ihn aus, öffne „Oberflächentextur“ und trage das Muster neu auf.",
+      "da": "På figurer, der er grupperet eller skåret af runde former, kunne riller og andre overflademønstre efterlade bare pletter eller små hak, for eksempel på de runde ender af en lampeskærm. Mønsteret løber nu jævnt igennem.\n\nHar du sådan en figur? Markér den, åbn overfladeteksturen, og læg mønsteret på igen."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "title": {
       "en": "Offset sideways: round tops stay round",
       "de": "Versatz nur seitlich: Rundes bleibt rund",
       "da": "Forskydning kun til siderne: Rundt forbliver rundt"
