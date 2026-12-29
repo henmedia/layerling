@@ -31,7 +31,7 @@ describe("audit gp24-15: notice.storageBroken localizes Export -> LYL across all
       const hintCopy = readMessageValue(language, "notice.designNotSavedHintCopy");
 
       expect(storageBroken, `${language}: keeps {backupAll}`).toContain("{backupAll}");
-      expect(storageBroken, `${language}: keeps chrome://settings/content/all`).toContain("chrome://settings/content/all");
+      expect(storageBroken, `${language}: keeps chrome://settings/content/siteData`).toContain("chrome://settings/content/siteData");
       expect(storageBroken, `${language}: keeps layerling.com`).toContain("layerling.com");
 
       // Polish uses the noun "Eksport → LYL" consistently in all notice/guide keys (button is imperative "Eksportuj").

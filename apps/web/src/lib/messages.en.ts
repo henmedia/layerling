@@ -8800,7 +8800,7 @@ export const MESSAGES_EN = {
   "notice.designNotSavedHintCopy": "Your newest changes are only in this tab: don't close or reload it. Keep a copy with Export → LYL.",
   "notice.designNotSavedSaveCopy": "Save a copy to this computer",
   "notice.designNotSavedSaveCopyHint": "The copy holds the design as it is now, without its undo steps, as a LYL file in your downloads. Nothing in the browser changes.",
-  "notice.storageBroken": "The browser refuses to store anything for layerling, although most of its room is free: its storage for this site is probably damaged, and deleting designs will not help. Keep this design with Export → LYL and the others with \"{backupAll}\" on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome: chrome://settings/content/all), open layerling again and restore the backup.",
+  "notice.storageBroken": "The browser refuses to store anything for layerling, although it reports free room: often it is set to delete site data when it closes, which gives layerling only about 300 MB and may also delete your designs on closing. First keep this design with Export → LYL and the others with \"{backupAll}\" on the start page. Then allow sites to save data (in Chrome: chrome://settings/content/siteData); only if that was not it, delete the site data of layerling.com in the browser's settings and restore the backup.",
   "notice.designNotSavedDetail": "Details: {detail}",
   "notice.designNotSavedFold": "Fold away",
   "notice.designNotSavedUnfold": "Show the note",

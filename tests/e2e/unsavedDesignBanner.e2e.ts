@@ -73,9 +73,10 @@ describe("the note 'This design is not saved'", () => {
     click(byTestId("unsaved-design-fold"));
     render(broken);
     expect(view.querySelector(".unsaved-design-banner.folded")).toBeNull();
-    expect(view.textContent).toContain("Keep this design with Export");
-    // The cure that helped in #1639 and #2565 stays in the note, said as a likely cause, not a certain one.
-    expect(view.textContent).toContain("probably damaged");
+    expect(view.textContent).toContain("keep this design with Export");
+    // Names the likely session-only site-data cause (#2565) without calling storage certainly damaged.
+    expect(view.textContent).toContain("chrome://settings/content/siteData");
+    expect(view.textContent).toContain("300 MB");
     expect(view.textContent).toContain("delete the site data");
   });
 

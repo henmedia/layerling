@@ -8781,7 +8781,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "いちばん新しい変更はこのタブにしかありません。タブを閉じたり、読みこみ直したりしないでください。「エクスポート」→ LYL でコピーを残してください。",
   "notice.designNotSavedSaveCopy": "このコンピューターにコピーを保存",
   "notice.designNotSavedSaveCopyHint": "コピーには、元に戻す履歴を含まない今の状態のデザインが入り、LYL ファイルとしてダウンロードフォルダーに保存されます。ブラウザー内は何も変わりません。",
-  "notice.storageBroken": "場所はほとんど空いているのに、ブラウザーが layerling のデータを何も保存しません。このサイトの保存場所がこわれているようなので、デザインを消してもなおりません。このデザインは「エクスポート」→ LYL で、ほかのデザインはスタートページの「{backupAll}」で残してください。それから、ブラウザーの設定で layerling.com のサイトデータを消し（Chrome では chrome://settings/content/all）、layerling をまた開いて、バックアップをもどしてください。",
+  "notice.storageBroken": "空き容量があると表示されているのに、ブラウザーが layerling のデータを保存しません。閉じるときにサイトデータを削除する設定になっていることが多く、その場合 layerling には約 300 MB しか使えず、閉じるとデザインも消えるおそれがあります。まずこのデザインは「エクスポート」→ LYL で、ほかのデザインはスタートページの「{backupAll}」で残してください。次にサイトがデータを保存できるようにし（Chrome では chrome://settings/content/siteData）、それでもだめなときだけブラウザーの設定で layerling.com のサイトデータを消してバックアップをもどしてください。",
   "notice.designNotSavedDetail": "くわしく: {detail}",
   "notice.designNotSavedFold": "たたむ",
   "notice.designNotSavedUnfold": "メッセージを開く",

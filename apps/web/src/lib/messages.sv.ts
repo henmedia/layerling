@@ -8872,7 +8872,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.designNotSavedHintCopy": "Dina senaste ändringar finns bara i den här fliken: stäng den inte och ladda inte om den. Spara en kopia med Exportera → LYL.",
   "notice.designNotSavedSaveCopy": "Spara en kopia på den här datorn",
   "notice.designNotSavedSaveCopyHint": "Kopian innehåller designen som den är nu, utan ångra-steg, som en LYL-fil bland dina hämtade filer. Ingenting ändras i webbläsaren.",
-  "notice.storageBroken": "Webbläsaren vägrar spara något för layerling, fast det mesta av utrymmet är ledigt: dess lagring för den här webbplatsen är troligen skadad, och att ta bort designer hjälper inte. Spara den här designen med Exportera → LYL och de andra med ”{backupAll}” på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome: chrome://settings/content/all), öppna layerling igen och återställ säkerhetskopian.",
+  "notice.storageBroken": "Webbläsaren vägrar spara något för layerling, fast den anger att det finns ledigt utrymme: ofta är den inställd på att radera webbplatsdata vid stängning, då får layerling bara omkring 300 MB och dina designer kan också raderas när den stängs. Spara först den här designen med Exportera → LYL och de andra med ”{backupAll}” på startsidan. Tillåt sedan webbplatser att spara data (i Chrome: chrome://settings/content/siteData); bara om det inte var orsaken, ta bort webbplatsdata för layerling.com i webbläsarens inställningar och återställ säkerhetskopian.",
   "notice.designNotSavedDetail": "Detaljer: {detail}",
   "notice.designNotSavedFold": "Fäll ihop",
   "notice.designNotSavedUnfold": "Visa meddelandet",
