@@ -22,7 +22,7 @@ import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeH
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 import { canPaintShape } from "@/lib/paint";
-import { paintedWorldMesh, withRebasedPaint } from "@/lib/paintMesh";
+import { paintedWorldMesh, rebasePaintStrokes } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { madeToKeep } from "@/lib/manifoldHandle";
 
@@ -626,7 +626,12 @@ function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneSh
   const hulls = zones.map(zoneHullOf).filter((hull): hull is ZoneHull => hull !== null);
   if (!hulls.length) return { ok: false, reason: "noZones" };
   const plain = { ...shape, ...UNDEFORMED_PATCH } as WorkplaneShape;
-  const mesh = meshForShape(plain);
+  // Colours that name triangles of the body's mesh go with those triangles through every cut. All other paint lies where
+  // it was laid on the tapered and twisted body, so it goes onto the finished surface below.
+  const paint = shape.paint?.length && canPaintShape(plain) ? shape.paint : [];
+  const onFaces = paint.filter((stroke) => stroke.mode === "faces" && stroke.faceCount === shape.importedMesh?.triangleCount);
+  const painted = onFaces.length ? paintedWorldMesh({ ...plain, paint: onFaces }) : null;
+  const mesh = painted ? painted.mesh : meshForShape(plain);
   if (!mesh.faces.length) return { ok: false, reason: "zoneMesh" };
   const { place, unplace } = shapePlacementOf(shape);
   // The body in its own frame, before it is turned and placed: the frame its taper and twist work in.
@@ -653,7 +658,9 @@ function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneSh
       values.filter((value) => value > min + 1e-4 && value < max - 1e-4).forEach((value) => cuts.push([axis, value]));
     }
   });
-  local = cutTrianglesAtAll(local, cuts);
+  let localColors: string[] | null = null;
+  if (painted) ({ positions: local, colors: localColors } = cutTrianglesAtAllWithColors(local, cuts, painted.faceColors));
+  else local = cutTrianglesAtAll(local, cuts);
   const deform = extrudeDeformOf(shape, localVertices);
   // Each zone moves as its middle does: carried along by the deformation there, turned by the twist there, unscaled.
   const rigid = hulls.map((hull) => {
@@ -698,13 +705,15 @@ function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneSh
   }
   const rebuilt = splitShapeFromWorldPositions(plain, out, shape.id, shape.name);
   if (!rebuilt) return { ok: false, reason: "zoneMesh" };
-  const withMeta = carryPreservedShapeMetadata(shape, rebuilt);
+  const colored = localColors ? withFaceColors(rebuilt, localColors) : rebuilt;
+  const withMeta = carryPreservedShapeMetadata(shape, colored);
   const worldPivot = shapePivotWorld(shape);
   const mappedPivot = worldPivot ? place(deformLocalPoint(unplace([worldPivot.x, worldPivot.y, worldPivot.z]))) : null;
   const withPivot = mappedPivot ? { ...withMeta, rotationPivot: shapePivotFromWorld(withMeta, { x: mappedPivot[0], y: mappedPivot[1], z: mappedPivot[2] }) } : withMeta;
   const deformed = canonicalizeShape(withPivot);
-  // The paint was laid on the body as it stands, tapered and twisted: on the finished surface it goes where it was seen.
-  return { ok: true, shape: shape.paint?.length && canPaintShape(deformed) ? withRebasedPaint(shape, deformed) : deformed, zones: hulls.length };
+  if (!paint.length || !canPaintShape(deformed)) return { ok: true, shape: deformed, zones: hulls.length };
+  const laid = rebasePaintStrokes(paint.filter((stroke) => !onFaces.includes(stroke)), shape, deformed);
+  return { ok: true, shape: { ...deformed, paint: [...(colored.paint ?? []), ...laid] }, zones: hulls.length };
 }
 
 /**

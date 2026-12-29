@@ -3775,7 +3775,7 @@ html[data-theme="dark"] .edge-modifier-field.tool-roles button:hover:not(:disabl
 }
 
 html[data-theme="dark"] .edge-modifier-footer .primary:hover:not(:disabled) {
-  background: #d98021;
+  background: #b65e08;
 }
 
 html[data-theme="dark"] .edge-modifier-quick-actions button.active,
@@ -14790,7 +14790,7 @@ html[data-theme="dark"] .name-tag-sides button {
 
 html[data-theme="dark"] .name-tag-sides button.active {
   color: #ffffff;
-  background: #c96f12;
+  background: #b05a06;
   border-color: #e0821f;
 }
 
@@ -14806,7 +14806,7 @@ html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button 
 
 html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button:hover:not(:disabled) {
   color: #ffffff;
-  background: #9c4f04;
+  background: #b65e08;
   border-color: #e0821f;
 }
 
@@ -18127,7 +18127,7 @@ html[data-theme="dark"] .split-connector-summary {
 html[data-theme="dark"] .split-axis-control button.active,
 html[data-theme="dark"] .split-panel-footer .primary {
   color: #fff;
-  background: #cc7011;
+  background: #b05a06;
   border-color: #d07313;
 }
 

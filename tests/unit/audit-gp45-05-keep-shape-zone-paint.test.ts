@@ -126,6 +126,39 @@ describe("Audit gp45-05: keep-shape zones preserve paint", () => {
     expect(Math.abs(after.area / before.area - 1)).toBeLessThan(0.1);
   });
 
+  it.each([["twisted by 90°", { extrudeTwist: 90 }], ["tapered to 12 mm", { taperTopWidth: 12, taperTopDepth: 12 }]])("colours read from a file stay on their triangles on an imported body %s", (_name, deform) => {
+    // The front of the box in 8 × 8 fields, the middle ones red by their triangles.
+    const positions: number[] = [];
+    const red: number[] = [];
+    const quad = (a: number[], b: number[], c: number[], d: number[]) => positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+    const steps = Array.from({ length: 9 }, (_, i) => -20 + i * 5);
+    const sides: Array<(u: number, v: number) => number[]> = [
+      (u, v) => [u, v + 20, 20], (u, v) => [-u, v + 20, -20], (u, v) => [20, v + 20, -u], (u, v) => [-20, v + 20, u], (u, v) => [u, 40, -v], (u, v) => [u, 0, v],
+    ];
+    sides.forEach((at, side) => {
+      for (let i = 0; i < 8; i += 1) for (let j = 0; j < 8; j += 1) {
+        if (side === 0 && i >= 3 && i <= 4 && j >= 4 && j <= 6) red.push(positions.length / 9, 2);
+        quad(at(steps[i], steps[j]), at(steps[i + 1], steps[j]), at(steps[i + 1], steps[j + 1]), at(steps[i], steps[j + 1]));
+      }
+    });
+    const triangleCount = positions.length / 9;
+    const body = canonicalizeShape({
+      ...box({ depth: 40, height: 40, ...deform }), kind: "mesh",
+      importedMesh: { positions, triangleCount, baseWidth: 40, baseDepth: 40, baseHeight: 40 },
+      paint: [{ mode: "faces", color: "#ef4444", size: [40, 40, 40], faces: red, faceCount: triangleCount }],
+    } as unknown as WorkplaneShape);
+    const before = redPatch(body);
+    // The zone lies at the painted wall, where the surface moves away from the plain deformation the most.
+    const res = deformKeepingZones(body, [body, zone({ x: 0, z: 17, elevation: 22, width: 6, depth: 6, height: 6, size: 6 })]);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const after = redPatch(res.shape);
+    expect(before.area).toBeGreaterThan(20);
+    // The zone keeps its size inside, so the patch may grow, but never tears.
+    expect(after.area / before.area).toBeGreaterThan(0.9);
+    expect(res.shape.paint!.every((stroke) => stroke.mode !== "faces" || stroke.faceCount === res.shape.importedMesh!.triangleCount)).toBe(true);
+  });
+
   it("leaves unpainted bodies identical to the plain path", () => {
     const plain = box();
     const z = zone();
