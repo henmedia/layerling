@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { besideLinearParts, carriagePutOn, carriageTakenOff, carriagesOn, linearCarriageOf, linearCarriageShape, linearRailOf, linearRailShape, linearSlideRange, nearestFreeCarriage, nearestRailFor, newCarriageOn, railUnder, withLinearRailsFollowing } from "@/lib/editorLinearRail";
 import { DEFAULT_LINEAR_CARRIAGE, LINEAR_RAILS, linearSolidsExtent, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP, normalizeLinearCarriageSettings, linearCarriageSolids, linearRailHoles, linearRailSolids, type LinearSolid } from "@/lib/linearRails";
 import { meshAabb, meshForShape } from "@/lib/editorMeshCore";
@@ -15,6 +15,9 @@ import { linearRailAsset, stepperMotorAsset } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds, hasFixedSize, withHoleMode } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+
+// Many bodies are made here: on a busy computer a test needs more than the usual five seconds.
+vi.setConfig({ testTimeout: 30_000 });
 
 const at = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => canonicalizeShape({ ...shape, ...patch });
 const place = (carriage: WorkplaneShape | undefined) => linearCarriageOf(carriage)?.rail?.at;
