@@ -436,7 +436,7 @@ Daha fazla bilgi: [Yardımcı çizgiler](chapter:sketches#construction-lines)
 
 ### Bir eskizden oluşturulan gövde ne kadar yüksek olur ve bunu nasıl değiştiririm?
 
-Dış hattı yukarı çekmek için ayrı bir adım yoktur. {{ui:sketch.extrude}} yalnızca dış hattın neye dönüşeceğini belirler ve {{ui:sketch.finishSketch}} ardından gövdeyi 10 mm yüksekliğinde oluşturur. Diğer tüm şekillerde olduğu gibi gövdeyi seçin ve özelliklerinden {{ui:prop.height}} değerini değiştirin.
+{{ui:sketch.finishSketch}} düğmesine tıklamadan önce eskizin üst çubuğunda doğrudan {{ui:sketch.extrudeHeight}} değerini ayarlayın (varsayılan 10 mm). Ardından gövdeyi seçip özelliklerinden {{ui:prop.height}} değerini de diğer şekillerde olduğu gibi değiştirebilirsiniz.
 
 Daha fazla bilgi: [Ondan gövde oluşturma](chapter:sketches#making-a-body-from-it)
 

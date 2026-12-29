@@ -436,7 +436,7 @@ Mai mult: [Linii de construcție](chapter:sketches#construction-lines)
 
 ### Cât de înalt este un corp dintr-o schiță și cum schimb asta?
 
-Nu există un pas separat pentru ridicarea conturului. {{ui:sketch.extrude}} spune doar în ce se transformă conturul, iar {{ui:sketch.finishSketch}} construiește apoi corpul cu înălțimea de 10 mm. Selectează-l și schimbă {{ui:prop.height}} în proprietățile lui, ca la orice altă formă.
+Setează {{ui:sketch.extrudeHeight}} direct în bara din partea de sus a schiței (implicit 10 mm) înainte să faci clic pe {{ui:sketch.finishSketch}}. După aceea poți selecta oricând corpul și să modifici {{ui:prop.height}} în proprietățile lui, ca la orice altă formă.
 
 Mai mult: [Transformarea ei în corp](chapter:sketches#making-a-body-from-it)
 

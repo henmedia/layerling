@@ -436,7 +436,7 @@ Več: [Pomožne črte](chapter:sketches#pomozne-crte)
 
 ### Kako visoko je telo iz skice in kako to spremenim?
 
-Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.
+Nastavi {{ui:sketch.extrudeHeight}} neposredno v zgornji vrstici skice (privzeto 10 mm), preden klikneš {{ui:sketch.finishSketch}}. Kasneje lahko telo tudi izbereš in v njegovih lastnostih spremeniš {{ui:prop.height}}, kot pri vsaki drugi obliki.
 
 Več: [Iz tega narediti telo](chapter:sketches#iz-tega-narediti-telo)
 

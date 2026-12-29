@@ -8048,7 +8048,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
   }
 }
 
-.sketch-sweep-end-size {
+.sketch-sweep-end-size,
+.sketch-extrude-height {
   display: inline-flex;
   gap: 4px;
   align-items: center;
@@ -8056,7 +8057,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
   white-space: nowrap;
 }
 
-.sketch-sweep-end-size input {
+.sketch-sweep-end-size input,
+.sketch-extrude-height input {
   width: 4.5em;
   padding: 1px 4px;
   color: #1f2a24;
@@ -8067,7 +8069,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
   text-align: right;
 }
 
-.sketch-sweep-end-size input[aria-invalid="true"] {
+.sketch-sweep-end-size input[aria-invalid="true"],
+.sketch-extrude-height input[aria-invalid="true"] {
   color: #b3261e;
 }
 
@@ -8885,6 +8888,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   /* Along a path the badge has three fields and goes on in a second row here. */
   .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions,
   .sketch-workspace-stage .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .axis-lock-badge {
+    top: 112px;
+    top: max(112px, calc(var(--sketch-badge-bottom, 0px) + 6px));
+  }
+
+  /* Extrude shows the operation switch plus the height field and can wrap into a second row here too. */
+  .sketch-mode-badge:has(.sketch-extrude-height) ~ .sketch-point-actions,
+  .sketch-workspace-stage .sketch-mode-badge:has(.sketch-extrude-height) ~ .axis-lock-badge {
     top: 112px;
     top: max(112px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   }

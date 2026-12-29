@@ -436,7 +436,7 @@ Más información: [Líneas de construcción](chapter:sketches#lineas-de-constru
 
 ### ¿Qué altura tiene un cuerpo hecho a partir de un boceto y cómo la cambio?
 
-No hay un paso aparte para estirar el contorno hacia arriba. {{ui:sketch.extrude}} solo indica en qué se convertirá el contorno, y {{ui:sketch.finishSketch}} crea entonces el cuerpo con 10 mm de altura. Selecciónalo y cambia {{ui:prop.height}} en sus propiedades, como con cualquier otra forma.
+Indica {{ui:sketch.extrudeHeight}} directamente en la barra superior del boceto (10 mm por defecto) antes de hacer clic en {{ui:sketch.finishSketch}}. Después también puedes seleccionar el cuerpo y cambiar {{ui:prop.height}} en sus propiedades, como en cualquier otra forma.
 
 Más información: [Convertirlo en un cuerpo](chapter:sketches#convertirlo-en-un-cuerpo)
 

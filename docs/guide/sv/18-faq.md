@@ -436,7 +436,7 @@ Mer: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
 
 ### Hur hög blir en kropp från en skiss, och hur ändrar jag det?
 
-Det finns inget eget steg för att dra upp konturen. {{ui:sketch.extrude}} anger bara vad konturen ska bli, och {{ui:sketch.finishSketch}} bygger sedan kroppen 10 mm hög. Markera den och ändra {{ui:prop.height}} bland dess egenskaper, som för vilken annan form som helst.
+Ställ in {{ui:sketch.extrudeHeight}} direkt i listen högst upp i skissen (10 mm som standard) innan du klickar på {{ui:sketch.finishSketch}}. Efteråt kan du också markera kroppen och ändra {{ui:prop.height}} i dess egenskaper, precis som på alla andra former.
 
 Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
 

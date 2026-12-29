@@ -22,6 +22,8 @@ export type SketchDraft = {
   /** The body whose sketch is edited, or null for a new sketch. */
   editingId: string | null;
   revolve?: unknown;
+  /** Extrusion height (in mm) entered in the sketch badge (#3200). */
+  extrudeHeight?: number;
   turn: SketchEditTurn | null;
   anchor: SketchAnchor | null;
   /**

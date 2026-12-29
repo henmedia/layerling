@@ -436,7 +436,7 @@ Więcej: [Linie konstrukcyjne](chapter:sketches#linie-konstrukcyjne)
 
 ### Jak wysoka jest bryła ze szkicu i jak to zmienić?
 
-Nie ma osobnego kroku wyciągania konturu w górę. {{ui:sketch.extrude}} określa tylko, czym stanie się kontur, a {{ui:sketch.finishSketch}} buduje potem bryłę o wysokości 10 mm. Zaznacz ją i zmień {{ui:prop.height}} we właściwościach, jak przy każdym innym kształcie.
+Ustaw {{ui:sketch.extrudeHeight}} bezpośrednio na górnym pasku szkicu (domyślnie 10 mm), zanim klikniesz {{ui:sketch.finishSketch}}. Później możesz też zaznaczyć bryłę i zmienić {{ui:prop.height}} w jej właściwościach, tak jak w przypadku każdego innego kształtu.
 
 Więcej: [Robienie z tego bryły](chapter:sketches#robienie-z-tego-bryly)
 

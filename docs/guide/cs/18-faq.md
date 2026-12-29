@@ -436,7 +436,7 @@ Více: [Pomocné konstrukční čáry](chapter:sketches#pomocne-konstrukcni-cary
 
 ### Jak vysoké je těleso z náčrtu a jak to změním?
 
-Samostatný krok pro vytažení obrysu nahoru neexistuje. {{ui:sketch.extrude}} jen určuje, co z obrysu bude, a {{ui:sketch.finishSketch}} pak vytvoří těleso vysoké 10 mm. Vyberte ho a ve vlastnostech změňte {{ui:prop.height}}, jako u každého jiného tvaru.
+Nastavte {{ui:sketch.extrudeHeight}} přímo v horní liště náčrtu (výchozí hodnota je 10 mm), než kliknete na {{ui:sketch.finishSketch}}. Později můžete těleso také vybrat a změnit {{ui:prop.height}} v jeho vlastnostech, stejně jako u jiného tvaru.
 
 Více: [Vytvoření tělesa](chapter:sketches#vytvoreni-telesa)
 

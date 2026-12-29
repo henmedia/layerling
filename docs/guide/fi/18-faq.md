@@ -436,7 +436,7 @@ Lisätietoja: [Apuviivat](chapter:sketches#construction-lines)
 
 ### Kuinka korkea luonnoksesta tehty kappale on, ja miten muutan sitä?
 
-Ääriviivan nostamiseen ylös ei ole erillistä vaihetta. Valinta {{ui:sketch.extrude}} kertoo vain, mitä ääriviivasta tulee, ja {{ui:sketch.finishSketch}} rakentaa kappaleesta 10 mm korkean. Valitse kappale ja muuta sen ominaisuuksissa kenttää {{ui:prop.height}}, aivan kuten millä tahansa muulla muodolla.
+Aseta {{ui:sketch.extrudeHeight}} suoraan luonnoksen yläpalkissa (oletuksena 10 mm) ennen kuin napsautat {{ui:sketch.finishSketch}}. Sen jälkeen voit myös valita kappaleen ja muuttaa kenttää {{ui:prop.height}} sen ominaisuuksissa, kuten missä tahansa muussa muodossa.
 
 Lisätietoja: [Kappaleen tekeminen luonnoksesta](chapter:sketches#making-a-body-from-it)
 

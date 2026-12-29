@@ -436,7 +436,7 @@ Bővebben: [Segédvonalak](chapter:sketches#segedvonalak)
 
 ### Milyen magas a vázlatból készült test, és hogyan változtathatom meg?
 
-Nincs külön lépés a körvonal felhúzására. A {{ui:sketch.extrude}} csak azt adja meg, mi lesz a körvonalból, majd a {{ui:sketch.finishSketch}} 10 mm magas testet épít. Jelöld ki, és módosítsd a tulajdonságai között ezt: {{ui:prop.height}}, mint bármely más alakzatnál.
+Állítsd be a {{ui:sketch.extrudeHeight}} értékét közvetlenül a vázlat felső sávjában (alapból 10 mm), mielőtt a {{ui:sketch.finishSketch}} gombra kattintasz. Utána bármikor kijelölheted a testet, és a tulajdonságainál módosíthatod a {{ui:prop.height}} értékét is, mint bármely más formánál.
 
 Bővebben: [Test készítése belőle](chapter:sketches#test-keszitese-belole)
 

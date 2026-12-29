@@ -436,7 +436,7 @@ Meer: [Hulplijnen](chapter:sketches#hulplijnen)
 
 ### Hoe hoog wordt een lichaam uit een schets, en hoe verander ik dat?
 
-Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bepaalt alleen wat er van de omtrek wordt, en {{ui:sketch.finishSketch}} bouwt het lichaam daarna 10 mm hoog. Selecteer het en pas bij de eigenschappen {{ui:prop.height}} aan, zoals bij elke andere vorm.
+Stel {{ui:sketch.extrudeHeight}} direct in de balk bovenin de schets in (standaard 10 mm) voordat je op {{ui:sketch.finishSketch}} klikt. Daarna kun je het lichaam ook altijd selecteren en bij zijn eigenschappen {{ui:prop.height}} wijzigen, net als bij elke andere vorm.
 
 Meer: [Er een lichaam van maken](chapter:sketches#er-een-lichaam-van-maken)
 

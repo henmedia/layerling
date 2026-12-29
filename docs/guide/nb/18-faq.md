@@ -436,7 +436,7 @@ Mer: [Konstruksjonslinjer](chapter:sketches#construction-lines)
 
 ### Hvor høyt blir et legeme fra en skisse, og hvordan endrer jeg det?
 
-Det finnes ikke noe eget steg for å trekke omrisset opp. Valget {{ui:sketch.extrude}} bestemmer bare hva omrisset blir til, og knappen {{ui:sketch.finishSketch}} bygger deretter legemet 10 mm høyt. Velg det og endre {{ui:prop.height}} i egenskapene, akkurat som på enhver annen form.
+Still inn {{ui:sketch.extrudeHeight}} rett i linjen øverst i skissen (10 mm som standard) før du klikker på {{ui:sketch.finishSketch}}. Etterpå kan du også velge legemet og endre {{ui:prop.height}} i egenskapene, slik som med enhver annen form.
 
 Mer: [Lage et legeme av skissen](chapter:sketches#making-a-body-from-it)
 

@@ -436,7 +436,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 스케치로 만든 바디의 높이는 얼마이며, 어떻게 바꾸나요?
 
-윤곽선을 위로 끌어올리는 별도의 단계는 없습니다. {{ui:sketch.extrude}} 옵션은 윤곽선이 어떤 형태가 될지만 정하고, {{ui:sketch.finishSketch}} 버튼을 누르면 높이 10 mm의 바디가 생성됩니다. 다른 도형과 마찬가지로 바디를 선택한 뒤 속성에서 {{ui:prop.height}} 값을 변경하세요.
+{{ui:sketch.finishSketch}}를 클릭하기 전에 스케치 상단 바에서 직접 {{ui:sketch.extrudeHeight}}를 설정할 수 있습니다(기본값 10 mm). 완료 후에도 다른 도형과 마찬가지로 바디를 선택해 속성에서 {{ui:prop.height}}를 바꿀 수 있습니다.
 
 자세히 보기: [윤곽선으로 바디 만들기](chapter:sketches#making-a-body-from-it)
 

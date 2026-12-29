@@ -436,7 +436,7 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 ### スケッチから作ったボディの高さはいくつですか？また、どうやって変えますか？
 
-輪郭を上に引きのばす別のステップはありません。{{ui:sketch.extrude}}は輪郭から何を作るかを決めるだけで、{{ui:sketch.finishSketch}}を押すと高さ 10 mm のボディができます。そのボディを選び、ほかのシェイプと同じようにプロパティで{{ui:prop.height}}を変えてください。
+{{ui:sketch.finishSketch}}をクリックする前に、スケッチ上部のバーで直接{{ui:sketch.extrudeHeight}}を設定できます（既定は 10 mm）。作成後も、ほかのシェイプと同じようにボディを選んでプロパティの{{ui:prop.height}}を変更できます。
 
 くわしくは：[輪郭からボディを作る](chapter:sketches#making-a-body-from-it)
 

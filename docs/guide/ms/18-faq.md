@@ -436,7 +436,7 @@ Lagi: [Garisan binaan](chapter:sketches#construction-lines)
 
 ### Berapakah ketinggian badan daripada lakaran, dan bagaimanakah cara mengubahnya?
 
-Tiada langkah berasingan untuk menarik garis luar ke atas. {{ui:sketch.extrude}} hanya menentukan bentuk yang akan terhasil daripada garis luar, dan {{ui:sketch.finishSketch}} kemudian membina badan setinggi 10 mm. Pilihnya dan ubah {{ui:prop.height}} dalam sifatnya, sama seperti bentuk lain.
+Tetapkan {{ui:sketch.extrudeHeight}} terus pada bar di bahagian atas lakaran (10 mm secara lalai) sebelum mengklik {{ui:sketch.finishSketch}}. Selepas itu anda juga boleh memilih jasad tersebut dan menukar {{ui:prop.height}} dalam sifatnya, sama seperti bentuk lain.
 
 Lagi: [Membina badan daripadanya](chapter:sketches#making-a-body-from-it)
 

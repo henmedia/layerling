@@ -411,6 +411,7 @@ import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedS
 import { movedWithEditedOutline, placedLikeExisting, placeKeepingBase, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
 import { overWaiting, type WaitingSettings } from "@/lib/waitingSettings";
 import { openedSketch, sameSketchInput, sketchEditChange, type OpenedSketch, type SketchInput } from "@/lib/sketchEditChange";
+import { DEFAULT_SKETCH_EXTRUDE_HEIGHT, isSketchExtrudeHeight } from "@/lib/sketchExtrudeHeight";
 import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
@@ -4843,6 +4844,8 @@ export function LayerlingEditor({
     () => normalizePlacementWorkplane(initialPlacementWorkplane, initialPlacementElevation),
   );
   const [sketchOperation, setSketchOperation] = useState<SketchOperation>("extrude");
+  const [sketchExtrudeHeight, setSketchExtrudeHeight] = useState(DEFAULT_SKETCH_EXTRUDE_HEIGHT);
+  const sketchExtrudeHeightRef = useRef(DEFAULT_SKETCH_EXTRUDE_HEIGHT);
   const [sketchRevolveSettings, setSketchRevolveSettings] = useState<SketchRevolveSettings>(() => ({ ...DEFAULT_SKETCH_REVOLVE_SETTINGS }));
   const [sketchRevolvePreview, setSketchRevolvePreview] = useState<SketchRevolveMesh | null>(null);
   // A new revolve sketch is drawn from the front around the first plate's middle and moved onto the active plate when finished
@@ -7964,9 +7967,14 @@ export function LayerlingEditor({
     /** Said after the usual notice, as that one tells what the edit does to the body's treatments. */
     extraNotice?: string,
     /** Preserves draft notes already in plate coordinates and turns legacy fallback notes once. */
-    draftOptions?: { keepDraftNotes?: boolean; draftTurn?: SketchEditTurn | null },
+    draftOptions?: { keepDraftNotes?: boolean; draftTurn?: SketchEditTurn | null; extrudeHeight?: number },
   ) => {
     const body = editingId ? shapesRef.current.find((shape) => shape.id === editingId) : undefined;
+    const initialExtrudeHeight = draftOptions?.extrudeHeight !== undefined && isSketchExtrudeHeight(draftOptions.extrudeHeight)
+      ? draftOptions.extrudeHeight
+      : body && body.kind !== "text" && operation === "extrude"
+        ? sketchPoseOf(body).height
+        : DEFAULT_SKETCH_EXTRUDE_HEIGHT;
     const drawn = profile ?? emptySketchProfile();
     // The body's notes come along, shown on the sketch, and go back to the body when it is finished.
     const own = {
@@ -7987,7 +7995,7 @@ export function LayerlingEditor({
     sketchEditTurnRef.current = turn ?? null;
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
     // Not for a sketch that came back after a reload: what was changed in it before is not known.
-    openedSketchRef.current = body && !draftOptions ? openedSketch(body, operation, drawn, cloneSketchProfile(initial), revolveSettings, noteScale) : null;
+    openedSketchRef.current = body && !draftOptions ? openedSketch(body, operation, drawn, cloneSketchProfile(initial), revolveSettings, noteScale, initialExtrudeHeight) : null;
     // A split, the edge tool, or any 3D panel left open would stay mounted over the 2D sketch or hold keys (Antigravity round 32).
     splitRunRef.current += 1;
     splitAbortRef.current?.abort();
@@ -8054,6 +8062,8 @@ export function LayerlingEditor({
     setToolbarMode("sketch");
     setSketchActive(true);
     setSketchOperation(operation);
+    sketchExtrudeHeightRef.current = initialExtrudeHeight;
+    setSketchExtrudeHeight(initialExtrudeHeight);
     sketchOperationSwitchRef.current = null;
     setSketchRevolveSettings(normalizeSketchRevolveSettings(revolveSettings));
     setSketchRevolvePreview(null);
@@ -8214,6 +8224,8 @@ export function LayerlingEditor({
     setSketchMeasureStart(null);
     setSketchMeasurement(null);
     setEditingSketchShapeId(null);
+    sketchExtrudeHeightRef.current = DEFAULT_SKETCH_EXTRUDE_HEIGHT;
+    setSketchExtrudeHeight(DEFAULT_SKETCH_EXTRUDE_HEIGHT);
     setSketchRevolvePreview(null);
     setSketchStrokePanelOpen(false);
     // Back to the 3D editor tab, as finishing does; otherwise the toolbar stays on an empty sketch tab (#212).
@@ -8266,6 +8278,8 @@ export function LayerlingEditor({
       setSketchMeasureStart(null);
       setSketchMeasurement(null);
       setEditingSketchShapeId(null);
+      sketchExtrudeHeightRef.current = DEFAULT_SKETCH_EXTRUDE_HEIGHT;
+      setSketchExtrudeHeight(DEFAULT_SKETCH_EXTRUDE_HEIGHT);
       setSketchRevolvePreview(null);
       setSketchStrokePanelOpen(false);
       setToolbarMode("geometry");
@@ -8290,6 +8304,7 @@ export function LayerlingEditor({
         workplane: activeSketchWorkplane,
         editingId: editingSketchShapeId,
         revolve: sketchRevolveSettings,
+        extrudeHeight: sketchExtrudeHeight,
         turn: sketchEditTurnRef.current,
         anchor: sketchEditAnchorRef.current,
         switchedFrom: sketchOperationSwitchRef.current,
@@ -8299,7 +8314,7 @@ export function LayerlingEditor({
     sketchDraftWriteRef.current = write;
     const timer = window.setTimeout(write, 600);
     return () => window.clearTimeout(timer);
-  }, [activeSketchWorkplane, editingSketchShapeId, projectId, sketchActive, sketchOperation, sketchProfile, sketchRevolveSettings]);
+  }, [activeSketchWorkplane, editingSketchShapeId, projectId, sketchActive, sketchExtrudeHeight, sketchOperation, sketchProfile, sketchRevolveSettings]);
   useEffect(() => {
     // Written at once when the window is left, or an update reloads it, as the shapes are.
     const writeNow = () => sketchDraftWriteRef.current?.();
@@ -8347,7 +8362,7 @@ export function LayerlingEditor({
       null,
       undefined,
       undefined,
-      { keepDraftNotes: true, draftTurn: draft.turn },
+      { keepDraftNotes: true, draftTurn: draft.turn, extrudeHeight: draft.extrudeHeight },
     );
     sketchEditTurnRef.current = draft.turn;
     sketchEditAnchorRef.current = draft.anchor;
@@ -8402,6 +8417,16 @@ export function LayerlingEditor({
   const setSketchSweepEndSize = useCallback((size: number) => {
     commitSketchProfile({ ...sketchProfile, sweepEndSize: size === 100 ? undefined : size }, t("status.sketchSweepEndSizeChanged", { size }));
   }, [commitSketchProfile, sketchProfile]);
+
+  // Extrusion height typed directly in the sketch badge (#3200); kept across mode switches in the same session.
+  const handleSketchExtrudeHeightChange = useCallback((height: number) => {
+    if (!isSketchExtrudeHeight(height)) return;
+    sketchExtrudeHeightRef.current = height;
+    sketchInputRef.current = { ...sketchInputRef.current, extrudeHeight: height };
+    setSketchExtrudeHeight(height);
+    const ws = workspaceSettingsRef.current;
+    setNotice(t("status.sketchExtrudeHeightChanged", { height: `${shownNumber(formatLengthMm(height, ws.accuracy, ws))} ${lengthDisplayUnit(ws).label}` }));
+  }, [setNotice]);
 
   const sketchUndo = useCallback(() => {
     const currentHistory = sketchHistoryRef.current;
@@ -9319,11 +9344,16 @@ export function LayerlingEditor({
 
   const sketchFinishBusyRef = useRef(false);
   // What the open sketch would be built from right now.
-  const sketchInputRef = useRef<SketchInput>({ profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings });
-  sketchInputRef.current = { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings };
+  const sketchInputRef = useRef<SketchInput>({ profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings, extrudeHeight: sketchExtrudeHeightRef.current });
+  sketchInputRef.current = { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings, extrudeHeight: sketchExtrudeHeightRef.current };
 
   const finishSketch = useCallback(async () => {
     if (sketchFinishBusyRef.current) return;
+    // If Finish is triggered while the height field still holds focus, commit what was typed before reading the ref.
+    if (document.activeElement instanceof HTMLInputElement && document.activeElement.dataset.sketchExtrudeHeight === "true") {
+      document.activeElement.blur();
+    }
+    const extrudeHeight = sketchExtrudeHeightRef.current;
     const sourceProjectId = projectInfoRef.current.projectId;
     // Drawn on the plate for a turned body: back into the body's frame, which it keeps.
     // A flat body switched to a revolve is not turned back: its turn lies in the plate, the revolve's profile stands up
@@ -9337,7 +9367,7 @@ export function LayerlingEditor({
     // The notes are not part of the body's sketch: they become the body's own.
     const { notes: sketchNotes, ...drawnProfile } = turn ? turnedSketchProfile(sketchProfile, turn, "toBody") : sketchProfile;
     // Nothing changed: the body stays as it is, with its hollowing and the size it was pulled to, and no step is made.
-    const change = sketchOperationSwitchRef.current ? "sketch" : sketchEditChange(openedSketchRef.current, editedBody, { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings });
+    const change = sketchOperationSwitchRef.current ? "sketch" : sketchEditChange(openedSketchRef.current, editedBody, { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings, extrudeHeight });
     if (editedBody && change !== "sketch") {
       if (change === "notes" && openedSketchRef.current) {
         if (bodyLocked(editedBody)) {
@@ -9370,6 +9400,8 @@ export function LayerlingEditor({
         setSketchStrokePanelOpen(false);
         setSketchRevolvePreview(null);
         setEditingSketchShapeId(null);
+        sketchExtrudeHeightRef.current = DEFAULT_SKETCH_EXTRUDE_HEIGHT;
+        setSketchExtrudeHeight(DEFAULT_SKETCH_EXTRUDE_HEIGHT);
         sketchEditAnchorRef.current = null;
         sketchEditTurnRef.current = null;
         sketchOperationSwitchRef.current = null;
@@ -9406,7 +9438,10 @@ export function LayerlingEditor({
     // Switched to another kind of body (#655): a new body of that kind takes the edited one's place.
     const switchedBody = edited && sketchOperationSwitchRef.current ? edited : null;
     const existing = switchedBody ? null : edited;
-    const height = existing?.height ?? 10;
+    // An untouched field leaves an edited body the height it has now (changed over MCP meanwhile, for one).
+    const openedHeight = openedSketchRef.current?.extrudeHeight;
+    const untouched = openedHeight !== undefined && Math.abs(extrudeHeight - openedHeight) <= 1e-9;
+    const height = existing && untouched ? existing.height : extrudeHeight;
     // Nothing drawn (Discussion #1782): Finish ends the sketch as Cancel does. A body whose sketch was emptied
     // goes with it, in one step that Undo takes back; before, Finish refused and only Cancel was left, which
     // kept the body.
@@ -9425,6 +9460,8 @@ export function LayerlingEditor({
       setSketchStrokePanelOpen(false);
       setSketchRevolvePreview(null);
       setEditingSketchShapeId(null);
+      sketchExtrudeHeightRef.current = DEFAULT_SKETCH_EXTRUDE_HEIGHT;
+      setSketchExtrudeHeight(DEFAULT_SKETCH_EXTRUDE_HEIGHT);
       sketchEditAnchorRef.current = null;
       sketchEditTurnRef.current = null;
       sketchOperationSwitchRef.current = null;
@@ -9448,12 +9485,12 @@ export function LayerlingEditor({
     };
     let resolved: WorkplaneShape | null;
     const session = sketchSessionRef.current;
-    const builtFrom: SketchInput = { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings };
+    const builtFrom: SketchInput = { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings, extrudeHeight };
     sketchFinishBusyRef.current = true;
     try {
       if (switchedBody) {
         setNotice(t("status.buildingSketch"), true);
-        resolved = await sketchBodyAsOperation(switchedBody, drawnProfile, sketchOperation, sketchRevolveSettings);
+        resolved = await sketchBodyAsOperation(switchedBody, drawnProfile, sketchOperation, sketchRevolveSettings, extrudeHeight);
       } else if (sketchOperation === "revolve") {
         setNotice(t("status.buildingSketch"), true);
         const revolved = await shapeFromRevolvedSketchProfile(drawnProfile, sketchRevolveSettings, existing);
@@ -9590,6 +9627,8 @@ export function LayerlingEditor({
     setSketchStrokePanelOpen(false);
     setSketchRevolvePreview(null);
     setEditingSketchShapeId(null);
+    sketchExtrudeHeightRef.current = DEFAULT_SKETCH_EXTRUDE_HEIGHT;
+    setSketchExtrudeHeight(DEFAULT_SKETCH_EXTRUDE_HEIGHT);
     sketchEditAnchorRef.current = null;
     sketchEditTurnRef.current = null;
     sketchOperationSwitchRef.current = null;
@@ -35360,6 +35399,8 @@ export function LayerlingEditor({
             operation={sketchOperation}
             onOperationChange={editingTextPath ? undefined : switchSketchOperation}
             modeBadge={editingTextPath ? t("sketch.modeBadgeTextPath") : undefined}
+            extrudeHeight={sketchExtrudeHeight}
+            onExtrudeHeightChange={editingTextPath ? undefined : handleSketchExtrudeHeightChange}
             onSweepAnchorChange={setSketchSweepAnchor}
             onSweepEndSizeChange={setSketchSweepEndSize}
             revolvePreviewPositions={sketchRevolvePreview?.positions ?? null}

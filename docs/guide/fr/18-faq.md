@@ -436,7 +436,7 @@ Pour en savoir plus : [Lignes de construction](chapter:sketches#lignes-de-constr
 
 ### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
 
-Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.extrude}} indique seulement ce que devient le contour, puis {{ui:sketch.finishSketch}} crée le corps avec 10 mm de hauteur. Sélectionnez-le et changez {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
+Réglez {{ui:sketch.extrudeHeight}} directement dans la barre en haut de l'esquisse (10 mm par défaut) avant de cliquer sur {{ui:sketch.finishSketch}}. Ensuite, vous pouvez aussi sélectionner le corps et modifier {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
 
 Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
 

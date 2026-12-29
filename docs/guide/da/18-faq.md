@@ -436,7 +436,7 @@ Mere: [Konstruktionslinjer](chapter:sketches#konstruktionslinjer)
 
 ### Hvor højt bliver et legeme fra en skitse, og hvordan ændrer jeg det?
 
-Der er ikke et særskilt trin, hvor man trækker omridset op. {{ui:sketch.extrude}} bestemmer kun, hvad omridset bliver til, og {{ui:sketch.finishSketch}} bygger så legemet 10 mm højt. Markér det, og ret {{ui:prop.height}} under dets egenskaber, som ved enhver anden form.
+Indstil {{ui:sketch.extrudeHeight}} direkte i bjælken øverst i skitsen (som standard 10 mm), før du klikker på {{ui:sketch.finishSketch}}. Bagefter kan du også vælge formen og ændre {{ui:prop.height}} i dens egenskaber, som ved enhver anden form.
 
 Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
 

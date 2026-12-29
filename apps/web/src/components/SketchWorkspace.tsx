@@ -43,7 +43,8 @@ import { shownNumber, t, tPlural } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { currentLengthUnitLabel, formatLengthMm, lengthDisplayUnit, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
+import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
+import { DEFAULT_SKETCH_EXTRUDE_HEIGHT, formatSketchExtrudeHeight, isSketchExtrudeHeight, MAX_SKETCH_EXTRUDE_HEIGHT, MIN_SKETCH_EXTRUDE_HEIGHT, parseSketchExtrudeHeightMm, type SketchExtrudeHeightWorkspace } from "@/lib/sketchExtrudeHeight";
 import { applySegmentDimension, SEGMENT_DIMENSION_CENTER } from "@/lib/sketchDimensions";
 import { applyCornerAngle, sketchCornerAt, type CornerTurn, type SketchCorner } from "@/lib/sketchAngles";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
@@ -122,6 +123,9 @@ type SketchWorkspaceProps = {
   onOperationChange?: (operation: SketchOperation) => void;
   /** What the sketch is for, instead of the kind of body it makes: the curve of a text (Discussion #1853). */
   modeBadge?: string;
+  /** Extrusion height (in mm) edited directly in the sketch badge (#3200). */
+  extrudeHeight?: number;
+  onExtrudeHeightChange?: (height: number) => void;
   /** Which edge of a swept section runs along the path, from the badge at the top (#732). */
   onSweepAnchorChange?: (anchor: SweepAnchor) => void;
   onSweepEndSizeChange?: (size: number) => void;
@@ -970,6 +974,8 @@ export function SketchWorkspace({
   operation = "extrude",
   onOperationChange,
   modeBadge,
+  extrudeHeight = DEFAULT_SKETCH_EXTRUDE_HEIGHT,
+  onExtrudeHeightChange,
   onSweepAnchorChange,
   onSweepEndSizeChange,
   revolvePreviewPositions = null,
@@ -3957,6 +3963,9 @@ export function SketchWorkspace({
               </button>
             ))}
           </div>
+          {operation === "extrude" && onExtrudeHeightChange && !presentation ? (
+            <ExtrudeHeightField height={extrudeHeight} workspace={workspace} onChange={onExtrudeHeightChange} />
+          ) : null}
           {operation === "sweep" && onSweepAnchorChange ? (
             <select
               aria-label={t("sketch.sweepAnchorHint")}
@@ -5534,6 +5543,113 @@ export function SketchWorkspace({
 }
 
 type ImageCalibrationStep = { type: "start" } | { type: "cancel" } | { type: "apply"; length: number };
+
+/** The extrusion height edited directly in the sketch badge (#3200): taken with Enter or on leaving the field, put back when it does not fit. */
+export function ExtrudeHeightField({
+  height,
+  workspace = DEFAULT_WORKPLANE_WORKSPACE,
+  onChange,
+}: {
+  height: number;
+  workspace?: SketchExtrudeHeightWorkspace;
+  onChange: (height: number) => void;
+}) {
+  const unit = lengthDisplayUnit(workspace);
+  const formatted = formatSketchExtrudeHeight(height, workspace);
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(formatted);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
+  const [edited, setEdited] = useState(false);
+  const editedRef = useRef(false);
+  // Escape leaves the field at once, when this render still holds what was typed: it must not be taken.
+  const cancelledRef = useRef(false);
+  useEffect(() => {
+    setDraft(formatted);
+    editedRef.current = false;
+    setEdited(false);
+  }, [formatted]);
+  const value = edited ? parseSketchExtrudeHeightMm(draft, height, workspace) : height;
+  const valid = isSketchExtrudeHeight(value);
+  const hint = t("sketch.extrudeHeightHint", {
+    min: formatLengthWithUnit(MIN_SKETCH_EXTRUDE_HEIGHT, { ...workspace, inchFormat: "decimal" }),
+    max: formatLengthWithUnit(MAX_SKETCH_EXTRUDE_HEIGHT, { ...workspace, inchFormat: "decimal" }),
+  });
+  const apply = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      editedRef.current = false;
+      setEdited(false);
+      setDraft(formatted);
+      return;
+    }
+    if (!editedRef.current) {
+      setDraft(formatted);
+      return;
+    }
+    editedRef.current = false;
+    setEdited(false);
+    const parsed = parseSketchExtrudeHeightMm(draftRef.current, height, workspace);
+    if (!isSketchExtrudeHeight(parsed)) {
+      setDraft(formatted);
+    } else if (Math.abs(parsed - height) >= 1e-9) {
+      onChange(parsed);
+      setDraft(formatSketchExtrudeHeight(parsed, workspace));
+    } else {
+      setDraft(formatted);
+    }
+  };
+  return (
+    <label className="sketch-extrude-height" title={hint}>
+      {t("sketch.extrudeHeight")}
+      <input
+        type="text"
+        inputMode="decimal"
+        dir="ltr"
+        data-sketch-extrude-height="true"
+        aria-label={hint}
+        aria-invalid={!valid}
+        value={draft}
+        onFocus={(event) => {
+          cancelledRef.current = false;
+          editedRef.current = false;
+          setEdited(false);
+          selectWholeValue(event.currentTarget);
+        }}
+        onInput={() => {
+          editedRef.current = true;
+          setEdited(true);
+        }}
+        onChange={(event) => {
+          editedRef.current = true;
+          setEdited(true);
+          setDraft(event.currentTarget.value);
+        }}
+        onBlur={apply}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            markEscapeHandled(event.nativeEvent);
+            setDraft(formatted);
+            cancelledRef.current = true;
+            editedRef.current = false;
+            setEdited(false);
+            event.currentTarget.blur();
+          }
+          event.stopPropagation();
+        }}
+      />
+      <span dir="ltr">{unit.label}</span>
+    </label>
+  );
+}
 
 /** The size of a swept section at the end of its path (#2263): taken with Enter or on leaving the field, put back when it does not fit. */
 export function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: number) => void }) {

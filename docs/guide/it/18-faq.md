@@ -436,7 +436,7 @@ Per saperne di più: [Linee di costruzione](chapter:sketches#linee-di-costruzion
 
 ### Quanto è alto un corpo ricavato da uno schizzo, e come lo cambio?
 
-Non c'è un passaggio a parte per tirare su il contorno. {{ui:sketch.extrude}} stabilisce solo che cosa diventa il contorno, poi {{ui:sketch.finishSketch}} crea il corpo alto 10 mm. Selezionalo e cambia {{ui:prop.height}} nelle sue proprietà, come per qualsiasi altra forma.
+Imposta {{ui:sketch.extrudeHeight}} direttamente nella barra in alto dello schizzo (10 mm per impostazione predefinita) prima di fare clic su {{ui:sketch.finishSketch}}. In seguito puoi anche selezionare il corpo e cambiare {{ui:prop.height}} nelle sue proprietà, come per qualsiasi altra forma.
 
 Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasformare-lo-schizzo-in-un-corpo)
 
