@@ -10,15 +10,17 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
  *
  * `offsetSurfaceFolded` is deliberately narrow so it never rejects valid offset surfaces that carry coarse OCCT
  * edge tolerances on piecewise B-spline intersections (such as narrowBoth roundRoof/wedge shells). It only checks
- * offset faces bordering a tiny nearly-tangent planar end face, catching both symptoms cheaply without tessellation:
+ * offset faces bordering a tiny nearly-tangent planar end face, catching three symptoms cheaply without tessellation:
  *   1. A loose bounding box that shoots past `baseBox +/- distance` (EnLargeFace extension on the underlying B-spline).
  *   2. An edge on that offset face whose 3D curve ends far from its own vertices (detached seam).
+ *   3. A sudden surface-normal reversal across a concave evolute cusp (self-intersected offset surface).
  * Ordinary bodies of analytic faces, and free-surface bodies without a tiny tangent end cap, return false immediately.
  *
  * `offsetAroundTinyEndFace` builds sharp offsets cleanly around such a cap: JoinType.Arc leaves the cap unextended,
  * so when Arc adds no blend faces (inward offsets of convex bodies) it is already sharp; when Arc rounds an edge
  * away from the cap (the outward neck rim), the body is split safely below the cap, the lower part is offset with
- * JoinType.Intersection without the cap problem, and the two clean offset halves are fused where their surfaces match.
+ * JoinType.Intersection (falling back to an outward open-top shell sewn into its closed outer solid when the closed
+ * lower offset fails or loses volume), and the two clean offset halves are fused where their surfaces match.
  */
 
 const PLAIN_SURFACES = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
@@ -195,6 +197,48 @@ function hasDetachedEdge(cad: OcctKernel, face: ShapeHandle, gapLimit: number): 
 }
 
 /**
+ * Whether an offset face has a sudden normal reversal across a concave evolute cusp (e.g. offsetting outward past a
+ * tight concave neck waist, such as headCrown = 0.7 at +10 mm where min concave radius is 8.77 mm). Orientation-
+ * invariant: scans consecutive unit normals along u-meridians and v-parallels (clean faces stay > +0.94, evolute folds
+ * flip to ~-0.95).
+ */
+function hasNormalReversal(cad: OcctKernel, face: ShapeHandle): boolean {
+  const uv = cad.uvBounds(face);
+  const uSpan = uv.uMax - uv.uMin;
+  const vSpan = uv.vMax - uv.vMin;
+  if (!(uSpan > 0 && vSpan > 0)) return false;
+  const unitNormal = (u: number, v: number): Vec3 | null => {
+    try {
+      const raw = cad.surfaceNormal(face, u, v);
+      const length = Math.hypot(raw.x, raw.y, raw.z);
+      return length > 1e-12 ? { x: raw.x / length, y: raw.y / length, z: raw.z / length } : null;
+    } catch (error) {
+      if (mustSurface(error)) throw error;
+      return null;
+    }
+  };
+  for (let iu = 0; iu < 4; iu += 1) {
+    const u = uv.uMin + uSpan * ((iu + 0.125) / 4);
+    let prev: Vec3 | null = null;
+    for (let iv = 0; iv <= 64; iv += 1) {
+      const cur = unitNormal(u, uv.vMin + vSpan * (iv / 64));
+      if (cur && prev && prev.x * cur.x + prev.y * cur.y + prev.z * cur.z < 0) return true;
+      if (cur) prev = cur;
+    }
+  }
+  for (let iv = 1; iv <= 4; iv += 1) {
+    const v = uv.vMin + vSpan * (iv / 5);
+    let prev: Vec3 | null = null;
+    for (let iu = 0; iu <= 32; iu += 1) {
+      const cur = unitNormal(uv.uMin + uSpan * (iu / 32), v);
+      if (cur && prev && prev.x * cur.x + prev.y * cur.y + prev.z * cur.z < 0) return true;
+      if (cur) prev = cur;
+    }
+  }
+  return false;
+}
+
+/**
  * Whether an offset or shell candidate has a folded/corrupted offset surface where an offset face borders a tiny
  * nearly-tangent planar end face (Issue #3175). Narrow and cheap: returns false immediately when no face has an
  * offset surface or no planar end cap borders one.
@@ -233,6 +277,10 @@ export function offsetSurfaceFolded(cad: OcctKernel, base: ShapeHandle, candidat
       // 2. Detached seam edge on that offset face.
       for (const n of offNeighbors) {
         if (hasDetachedEdge(cad, faces[n], gapLimit)) return true;
+      }
+      // 3. Evolute-crossing self-intersection fold on that offset face (normal reverses by ~180 deg).
+      for (const n of offNeighbors) {
+        if (hasNormalReversal(cad, faces[n])) return true;
       }
     }
     return false;
@@ -332,11 +380,134 @@ function closeShell(cad: OcctKernel, shape: ShapeHandle) {
   }
 }
 
+/** Whether a closed solid is oriented outward (positive volume), checked cheaply without surface volume integration. */
+function isOutwardSolid(cad: OcctKernel, solid: ShapeHandle): boolean {
+  const box = cad.getBoundingBox(solid, { precise: false });
+  const span = Math.max(1, box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
+  return !cad.containsPoint(solid, { x: box.xmax + span, y: box.ymax + span, z: box.zmax + span }, 1e-4);
+}
+
+/**
+ * Extracts the closed outer solid from an outward thick shell whose open rim lies on plane `dot(p, normal) = cutAlong`.
+ * Collects every face reachable from the rim's outer wire without crossing the rim itself, caps the outer wire, and
+ * sews the result into a solid. Used as a fallback when `cad.offset(lowerIn, ..., Intersection)` fails or loses volume
+ * at its closed top cap (e.g. narrow-neck heads or large outward offsets).
+ */
+function outerSolidFromOpenShell(cad: OcctKernel, shellOut: ShapeHandle, cutAlong: number, normal: Vec3): ShapeHandle | null {
+  const owned: ShapeHandle[] = [];
+  const own = (handle: ShapeHandle) => {
+    owned.push(handle);
+    return handle;
+  };
+  let handedOn: ShapeHandle | null = null;
+  try {
+    if (!cad.isValid(shellOut) || !isOutwardSolid(cad, shellOut)) return null;
+    const faces = cad.getSubShapes(shellOut, "face");
+    owned.push(...faces);
+    const rimIndices = new Set<number>();
+    const outerCapFaces: ShapeHandle[] = [];
+    const seedMidpoints: Vec3[] = [];
+    for (let i = 0; i < faces.length; i += 1) {
+      if (cad.surfaceType(faces[i]) !== "plane") continue;
+      const center = cad.getSurfaceCenterOfMass(faces[i]);
+      const along = center.x * normal.x + center.y * normal.y + center.z * normal.z;
+      if (Math.abs(along - cutAlong) > 1e-3) continue;
+      const facing = faceNormalAt(cad, faces[i], center);
+      if (facing.x * normal.x + facing.y * normal.y + facing.z * normal.z < 0.999) continue;
+      rimIndices.add(i);
+      const wires = cad.getSubShapes(faces[i], "wire");
+      owned.push(...wires);
+      let bestWire: ShapeHandle | null = null;
+      let bestArea = -1;
+      for (const wire of wires) {
+        const area = cad.getSurfaceArea(own(cad.makeFace(wire)));
+        if (area > bestArea) {
+          bestArea = area;
+          bestWire = wire;
+        }
+      }
+      if (bestWire === null) return null;
+      outerCapFaces.push(own(cad.makeFace(bestWire)));
+      const wireEdges = cad.getSubShapes(bestWire, "edge");
+      owned.push(...wireEdges);
+      for (const edge of wireEdges) {
+        try {
+          const range = cad.curveParameters(edge);
+          seedMidpoints.push(cad.curvePointAtParam(edge, (range.first + range.last) / 2));
+        } catch (error) {
+          if (mustSurface(error)) throw error;
+        }
+      }
+    }
+    if (rimIndices.size === 0 || outerCapFaces.length === 0 || seedMidpoints.length === 0) return null;
+
+    const anc = cad.ancestorsIndexed(shellOut, "edge", "face");
+    const allEdges = cad.getSubShapes(shellOut, "edge");
+    owned.push(...allEdges);
+    const adj = Array.from({ length: faces.length }, () => new Set<number>());
+    const visited = new Set<number>();
+    const queue: number[] = [];
+    for (let ei = 0; ei + 1 < anc.offsets.length; ei += 1) {
+      const start = anc.offsets[ei];
+      const end = anc.offsets[ei + 1];
+      let touchesRim = false;
+      for (let i = start; i < end; i += 1) {
+        if (rimIndices.has(anc.values[i])) touchesRim = true;
+        for (let j = i + 1; j < end; j += 1) {
+          const fi = anc.values[i];
+          const fj = anc.values[j];
+          if (!rimIndices.has(fi) && !rimIndices.has(fj)) {
+            adj[fi].add(fj);
+            adj[fj].add(fi);
+          }
+        }
+      }
+      if (!touchesRim) continue;
+      try {
+        const range = cad.curveParameters(allEdges[ei]);
+        const mid = cad.curvePointAtParam(allEdges[ei], (range.first + range.last) / 2);
+        const isOuter = seedMidpoints.some((sp) => Math.hypot(sp.x - mid.x, sp.y - mid.y, sp.z - mid.z) < 1e-3);
+        if (!isOuter) continue;
+        for (let i = start; i < end; i += 1) {
+          const fi = anc.values[i];
+          if (!rimIndices.has(fi) && !visited.has(fi)) {
+            visited.add(fi);
+            queue.push(fi);
+          }
+        }
+      } catch (error) {
+        if (mustSurface(error)) throw error;
+      }
+    }
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      for (const nxt of adj[cur]) {
+        if (!visited.has(nxt)) {
+          visited.add(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    const outerFaces = [...visited].map((idx) => faces[idx]);
+    if (outerFaces.length === 0) return null;
+    const solid = own(cad.sewAndSolidify([...outerFaces, ...outerCapFaces], 1e-4));
+    if (!cad.isValid(solid) || !isOutwardSolid(cad, solid)) return null;
+    handedOn = solid;
+    return solid;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  } finally {
+    releaseAll(cad, handedOn === null ? owned : owned.filter((handle) => handle !== handedOn));
+  }
+}
+
 /**
  * Builds a sharp offset around a tiny tangent end cap without triggering OCCT's crown fold:
  * - Uses JoinType.Arc directly when it introduces no blend faces (e.g. inward offset of convex oval heads).
- * - Otherwise cuts the input safely below the cap, offsets that cap-free lower part with JoinType.Intersection,
- *   and fuses it with the smooth crown half from JoinType.Arc where both offset surfaces coincide.
+ * - Otherwise cuts the input safely below the cap, offsets that cap-free lower part with JoinType.Intersection
+ *   (or shells it outward with the cut plane open when closed-cap offset fails or loses volume), and fuses it with the
+ *   smooth crown half from JoinType.Arc where both offset surfaces coincide.
  * `accept` validates a candidate and takes ownership of its handle when returning non-null.
  */
 export function offsetAroundTinyEndFace<T>(
@@ -346,7 +517,8 @@ export function offsetAroundTinyEndFace<T>(
   distance: number,
   shrink: boolean,
   tolerances: readonly number[],
-  accept: (candidate: ShapeHandle) => T | null,
+  accept: (candidate: ShapeHandle, isAcceptableVolume?: (volume: number) => boolean) => T | null,
+  baseVolume?: number,
 ): T | null {
   const signed = shrink ? -distance : distance;
   const n = tiny.normal;
@@ -357,6 +529,14 @@ export function offsetAroundTinyEndFace<T>(
     y: tiny.center.y + n.y * (along - topAlong),
     z: tiny.center.z + n.z * (along - topAlong),
   });
+  let fastOutwardMinVolume: number | null = null;
+  const getFastOutwardMinVolume = () => {
+    if (fastOutwardMinVolume === null) {
+      const vol = baseVolume ?? cad.getVolume(solid);
+      fastOutwardMinVolume = vol + cad.getSurfaceArea(solid) * distance;
+    }
+    return fastOutwardMinVolume;
+  };
 
   for (const tolerance of tolerances) {
     const owned: ShapeHandle[] = [];
@@ -381,29 +561,119 @@ export function offsetAroundTinyEndFace<T>(
       }
 
       if (tiny.count !== 1) continue;
+      let arcVolume: number | null = null;
+      // Outward sharp corners cannot lose a large share of the rounded offset's volume (guards against a partially
+      // inverted lower half slipping past baseVolume, e.g. headCrown = 0.2 or default head +10 mm). Only integrates
+      // getVolume(arc) when the fused solid falls below the cheap baseVol + baseArea * distance bound.
+      const acceptableOutwardVolume = shrink
+        ? undefined
+        : (volume: number) => {
+          if (volume >= getFastOutwardMinVolume()) return true;
+          arcVolume ??= cad.getVolume(arc);
+          return volume >= arcVolume * 0.995;
+        };
       const span = tiny.freeMax - tiny.freeMin;
       const arcMin = info.capOffMin ?? tiny.freeMin + distance * 1.5;
-      const wantedCut = Math.max(tiny.freeMin + span * 0.48, arcMin + Math.max(2, distance * 0.5));
       const maxCut = tiny.freeMax - Math.max(distance * 2 + 5, 12);
-      const cutAlong = Math.min(wantedCut, maxCut);
-      if (!(cutAlong > arcMin + 0.5 && cutAlong < tiny.freeMax - 2)) continue;
-      const margin = Math.min(Math.max(distance * 2 + 4, 15), (tiny.freeMax - cutAlong) * 0.5);
-      if (!(margin > (shrink ? distance : 0) + 1 && cutAlong + margin < tiny.freeMax - 1)) continue;
 
-      const lowerIn = own(cad.common(solid, own(cad.halfSpace(pointAt(cutAlong + margin), negN))));
-      const sharpLow = own(closeShell(cad, cad.offset(lowerIn, signed, tolerance, JoinType.Intersection)));
-      if (!cad.isValid(sharpLow) || offsetSurfaceFolded(cad, lowerIn, sharpLow, distance)) continue;
+      const spliceAndAccept = (cutAlong: number, sharpLow: ShapeHandle, clipLow: boolean): T | null => {
+        const local: ShapeHandle[] = [];
+        const keep = (handle: ShapeHandle) => {
+          local.push(handle);
+          return handle;
+        };
+        let passed: ShapeHandle | null = null;
+        try {
+          const topHalf = keep(cad.common(arc, keep(cad.halfSpace(pointAt(cutAlong), n))));
+          const botHalf = clipLow ? keep(cad.common(sharpLow, keep(cad.halfSpace(pointAt(cutAlong), negN)))) : sharpLow;
+          const fused = keep(cad.fuse(topHalf, botHalf));
+          const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid").map(keep);
+          if (solids.length !== 1) return null;
+          const accepted = accept(solids[0], acceptableOutwardVolume);
+          if (accepted !== null) {
+            passed = solids[0];
+            return accepted;
+          }
+          return null;
+        } catch (error) {
+          if (mustSurface(error)) throw error;
+          return null;
+        } finally {
+          releaseAll(cad, passed === null ? local : local.filter((handle) => handle !== passed));
+        }
+      };
 
-      const topHalf = own(cad.common(arc, own(cad.halfSpace(pointAt(cutAlong), n))));
-      const botHalf = own(cad.common(sharpLow, own(cad.halfSpace(pointAt(cutAlong), negN))));
-      const fused = own(cad.fuse(topHalf, botHalf));
-      const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid").map(own);
-      if (solids.length !== 1) continue;
+      // Pass 1: closed lower half offset with Intersection (0.48 first, then 0.28 below the brow).
+      const triedCuts: number[] = [];
+      for (const frac of [0.48, 0.28]) {
+        const wantedCut = Math.max(tiny.freeMin + span * frac, arcMin + Math.max(2, distance * 0.5));
+        const cutAlong = Math.min(wantedCut, maxCut);
+        if (!(cutAlong > arcMin + 0.5 && cutAlong < tiny.freeMax - 2)) continue;
+        if (triedCuts.some((prev) => Math.abs(prev - cutAlong) < 1e-3)) continue;
+        triedCuts.push(cutAlong);
+        const margin = Math.min(Math.max(distance * 2 + 4, 15), (tiny.freeMax - cutAlong) * 0.5);
+        if (!(margin > (shrink ? distance : 0) + 1 && cutAlong + margin < tiny.freeMax - 1)) continue;
 
-      const accepted = accept(solids[0]);
-      if (accepted !== null) {
-        handedOn = solids[0];
-        return accepted;
+        const local: ShapeHandle[] = [];
+        const keep = (handle: ShapeHandle) => {
+          local.push(handle);
+          return handle;
+        };
+        try {
+          const lowerIn = keep(cad.common(solid, keep(cad.halfSpace(pointAt(cutAlong + margin), negN))));
+          const sharpLow = keep(closeShell(cad, cad.offset(lowerIn, signed, tolerance, JoinType.Intersection)));
+          if (!cad.isValid(sharpLow) || offsetSurfaceFolded(cad, lowerIn, sharpLow, distance)) continue;
+          const accepted = spliceAndAccept(cutAlong, sharpLow, true);
+          if (accepted !== null) return accepted;
+        } catch (error) {
+          if (mustSurface(error)) throw error;
+        } finally {
+          releaseAll(cad, local);
+        }
+      }
+
+      // Pass 2 (outward only): open-top outward shell of the lower half, sewn into its closed outer solid.
+      // Leaving the cut plane open avoids OCCT failing at the top cap on steep narrow-neck heads or large +10 offsets.
+      // Try a low slice first (0.20 * span is ~2x faster on narrow necks), then 0.35 * span.
+      if (!shrink) {
+        const triedShellCuts: number[] = [];
+        for (const frac of [0.2, 0.35]) {
+          const wantedCut = Math.max(tiny.freeMin + span * frac, arcMin + Math.max(2, distance * 0.5));
+          const cutAlong = Math.min(wantedCut, maxCut);
+          if (!(cutAlong > arcMin + 0.5 && cutAlong < tiny.freeMax - 2)) continue;
+          if (triedShellCuts.some((prev) => Math.abs(prev - cutAlong) < 1e-3)) continue;
+          triedShellCuts.push(cutAlong);
+
+          const local: ShapeHandle[] = [];
+          const keep = (handle: ShapeHandle) => {
+            local.push(handle);
+            return handle;
+          };
+          try {
+            const lowerIn = keep(cad.common(solid, keep(cad.halfSpace(pointAt(cutAlong), negN))));
+            const lowerFaces = cad.getSubShapes(lowerIn, "face");
+            local.push(...lowerFaces);
+            const topFaces = lowerFaces.filter((face) => {
+              if (cad.surfaceType(face) !== "plane") return false;
+              const center = cad.getSurfaceCenterOfMass(face);
+              const along = center.x * n.x + center.y * n.y + center.z * n.z;
+              if (Math.abs(along - cutAlong) > 1e-2) return false;
+              const facing = faceNormalAt(cad, face, center);
+              return facing.x * n.x + facing.y * n.y + facing.z * n.z > 0.999;
+            });
+            if (topFaces.length === 0) continue;
+            const shellOut = keep(cad.shell(lowerIn, topFaces, -distance, tolerance, JoinType.Intersection));
+            const outerLow = outerSolidFromOpenShell(cad, shellOut, cutAlong, n);
+            if (outerLow === null) continue;
+            keep(outerLow);
+            const accepted = spliceAndAccept(cutAlong, outerLow, false);
+            if (accepted !== null) return accepted;
+          } catch (error) {
+            if (mustSurface(error)) throw error;
+          } finally {
+            releaseAll(cad, local);
+          }
+        }
       }
     } catch (error) {
       if (mustSurface(error)) throw error;

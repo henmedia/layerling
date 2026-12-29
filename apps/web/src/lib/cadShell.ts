@@ -2009,12 +2009,17 @@ function checkedOffsetMeasured(
 ): { solid: ShapeHandle; bounds: BoundingBox | null; volume: number | null } | null {
   const baseVolume = knownBase ? knownBase.volume : cad.getVolume(solid);
   const baseBounds = knownBase ? knownBase.bounds : cad.getBoundingBox(solid, false);
-  const validate = (body: ShapeHandle, candidate: ShapeHandle): { solid: ShapeHandle; bounds: BoundingBox; volume: number } | "folded" | null => {
+  const validate = (
+    body: ShapeHandle,
+    candidate: ShapeHandle,
+    isAcceptableVolume?: (volume: number) => boolean,
+  ): { solid: ShapeHandle; bounds: BoundingBox; volume: number } | "folded" | null => {
     if (!isClosedSolid(cad, candidate)) return null;
     if (!shrink && !reachesOffsetBounds(cad.getBoundingBox(candidate, { precise: false }), baseBounds, distance, false)) return null;
     if (offsetSurfaceFolded(cad, body, candidate, distance)) return "folded";
     const volume = cad.getVolume(candidate);
     if (!(volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6)))) return null;
+    if (isAcceptableVolume && !isAcceptableVolume(volume)) return null;
     let bounds = cad.getBoundingBox(candidate, false);
     if (!reachesOffsetBounds(bounds, baseBounds, distance, shrink)) {
       const refined = shrink ? refineShrunkOffsetBounds(cad, candidate, bounds, baseBounds, distance) : null;
@@ -2049,10 +2054,10 @@ function checkedOffsetMeasured(
   if (joinTypes[0] === JoinType.Intersection) {
     const tinyEnd = findTinyTangentEndFace(cad, solid);
     if (tinyEnd !== null) {
-      const around = offsetAroundTinyEndFace(cad, solid, tinyEnd, distance, shrink, tolerances, (candidate) => {
-        const checked = validate(solid, candidate);
+      const around = offsetAroundTinyEndFace(cad, solid, tinyEnd, distance, shrink, tolerances, (candidate, isAcceptableVolume) => {
+        const checked = validate(solid, candidate, isAcceptableVolume);
         return checked && checked !== "folded" ? checked : null;
-      });
+      }, baseVolume);
       if (around) return around;
     }
   }
