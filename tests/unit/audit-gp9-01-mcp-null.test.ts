@@ -17,4 +17,12 @@ describe("null in create_shape and update_object counts as left out (review of g
     expect(plain.width).toBeGreaterThan(44);
     expect(mcpGearHirthPatch(gear, { teeth: 24 }, mcpShapeParams("update_object", { teeth: 24, width: null, depth: null, size: null }))).toEqual(plain);
   });
+
+  it("does so in the newer commands too, and keeps the nulls that take a texture's region or upright text off", () => {
+    expect(mcpShapeParams("make_adapter", { ids: ["a", "b"], keepSize: null, wall: null })).toEqual({ ids: ["a", "b"] });
+    expect(mcpShapeParams("create_stepper_motor", { motor: "nema17", clearance: null, x: null })).toEqual({ motor: "nema17" });
+    expect(mcpShapeParams("loft_sketches", { ids: ["a", "b"], smooth: null })).toEqual({ ids: ["a", "b"] });
+    expect(mcpShapeParams("magnet_pocket", { targetId: "a", well: null, partner: null, point: null })).toEqual({ targetId: "a" });
+    expect(mcpShapeParams("texture_surface", { id: "a", modelScale: null, masks: null, region: null, textVertical: null })).toEqual({ id: "a", region: null, textVertical: null });
+  });
 });
