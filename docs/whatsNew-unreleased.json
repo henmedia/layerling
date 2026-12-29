@@ -301,6 +301,21 @@
   },
   {
     "title": {
+      "en": "Start a new design right in the editor",
+      "de": "Neuer Entwurf direkt im Editor",
+      "da": "Start et nyt design direkte i editoren"
+    },
+    "body": {
+      "en": "Beside the house at the top left there is now a plus button. It saves the open design and starts a new one, without going back to the start page first.\n\nIt is in focus mode and in the command search too.",
+      "de": "Neben dem Haus oben links gibt es jetzt einen Plus-Knopf. Er speichert den offenen Entwurf und beginnt gleich einen neuen, ohne Umweg über die Startseite.\n\nAuch im Fokusmodus und in der Befehlssuche ist er zu finden.",
+      "da": "Ved siden af huset øverst til venstre er der nu en plusknap. Den gemmer det åbne design og starter et nyt med det samme, uden at du først skal tilbage til startsiden.\n\nDen findes også i fokustilstand og i kommandosøgningen."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "title": {
       "en": "Upright edges of a group stay in one piece",
       "de": "Senkrechte Kanten einer Gruppe bleiben ganz",
       "da": "Lodrette kanter i en gruppe forbliver hele"
