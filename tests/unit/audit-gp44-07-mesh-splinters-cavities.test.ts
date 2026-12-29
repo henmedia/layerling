@@ -33,19 +33,30 @@ function prism(sides: number, radius: number, height: number, offset: Vec = [0, 
   const faces: [number, number, number][] = [];
   const push = (a: number, b: number, c: number) => faces.push(inverted ? [a, c, b] : [a, b, c]);
   for (let k = 1; k < sides - 1; k += 1) {
-    push(0, k + 1, k);
-    push(sides, sides + k, sides + k + 1);
+    push(0, k, k + 1);
+    push(sides, sides + k + 1, sides + k);
   }
   for (let k = 0; k < sides; k += 1) {
     const next = (k + 1) % sides;
-    push(k, next, sides + next);
-    push(k, sides + next, sides + k);
+    push(k, sides + next, next);
+    push(k, sides + k, sides + next);
   }
   return { vertices, faces };
 }
 
 function tetra(a: Vec, b: Vec, c: Vec, d: Vec): Part {
   return { vertices: [a, b, c, d], faces: [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]] };
+}
+
+function signedVolume(part: Part): number {
+  let sum = 0;
+  for (const [a, b, c] of part.faces) {
+    const [ax, ay, az] = part.vertices[a];
+    const [bx, by, bz] = part.vertices[b];
+    const [cx, cy, cz] = part.vertices[c];
+    sum += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+  }
+  return sum / 6;
 }
 
 function join(name: string, parts: Part[]): MeshData {
@@ -77,9 +88,13 @@ describe("Audit gp44-07: removeLooseSplinters preserves closed internal cavities
     // 0.7^3 outer box (12 tris, +0.343 mm3 < 0.5) containing a 32-sided prism cavity (124 tris, ~-0.031 mm3).
     const outer = box([-0.35, -0.35, -0.35], [0.35, 0.35, 0.35]);
     const cavity = prism(32, 0.2, 0.25, [0, -0.125, 0], true);
+    const outerVol = signedVolume(outer);
+    const cavitySignedVol = signedVolume(cavity);
+    expect(outerVol).toBeCloseTo(0.7 ** 3, 5);
+    expect(cavitySignedVol).toBeLessThan(-0.02);
     const mesh = join("fine-cavity", [outer, cavity]);
     const expectedVol = closedMeshVolume(mesh.vertices, mesh.faces);
-    expect(expectedVol).toBeGreaterThan(0.3);
+    expect(expectedVol).toBeCloseTo(outerVol + cavitySignedVol, 5);
 
     const cleaned = removeLooseSplinters(mesh);
     expect(cleaned.removed).toBe(0);
