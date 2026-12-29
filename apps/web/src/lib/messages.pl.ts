@@ -1130,6 +1130,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.error.magnetsNoRoom": "W narożnikach bryły nie ma miejsca na cztery magnesy tej wielkości. Weź mniejsze magnesy albo większą bryłę.",
   "lid.error.magnetsThinLid": "Pokrywka jest za cienka na te magnesy: zrób ją grubą na co najmniej {thickness}.",
   "lid.error.magnetsBundle": "Zestaw nie jest jedną bryłą. Najpierw go zgrupuj, potem zrób pokrywkę z magnesami.",
+  "lid.error.nestedGroup": "Pokrywki pudełka nie można zmienić wewnątrz tej grupy bez zmiany samej grupy. Najpierw rozgrupuj zewnętrzną grupę, zmień pokrywkę i zgrupuj ponownie.",
   "lid.error.magnetsKernel": "Nie udało się wyciąć gniazd na magnesy w bryle.",
   "lid.hinge": "Zawias",
   "lid.hingeSide": "Strona zawiasu",

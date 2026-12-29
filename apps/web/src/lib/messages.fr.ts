@@ -1132,6 +1132,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Il n'y a pas de place pour quatre aimants de cette taille dans les coins du corps. Prenez des aimants plus petits ou un corps plus grand.",
   "lid.error.magnetsThinLid": "Le couvercle est trop fin pour ces aimants : donnez-lui au moins {thickness} d'épaisseur.",
   "lid.error.magnetsBundle": "Un lot n'est pas un seul corps. Groupez-le d'abord, puis créez le couvercle avec aimants.",
+  "lid.error.nestedGroup": "Le couvercle de la boîte ne peut pas être modifié dans ce groupe sans modifier le groupe lui-même. Dissociez d'abord le groupe extérieur, modifiez le couvercle, puis groupez à nouveau.",
   "lid.error.magnetsKernel": "Les cavités des aimants n'ont pas pu être creusées dans le corps.",
   "lid.hinge": "Charnière",
   "lid.hingeSide": "Côté de la charnière",

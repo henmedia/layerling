@@ -1130,6 +1130,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Tiada ruang untuk empat magnet saiz ini di penjuru badan. Gunakan magnet lebih kecil atau badan lebih besar.",
   "lid.error.magnetsThinLid": "Penutup terlalu nipis untuk magnet ini: jadikannya sekurang-kurangnya {thickness} tebal.",
   "lid.error.magnetsBundle": "Himpunan bukan satu badan. Kumpulkan dahulu, kemudian buat penutup dengan magnet.",
+  "lid.error.nestedGroup": "Penutup kotak tidak boleh diubah di dalam kumpulan ini tanpa mengubah kumpulan itu sendiri. Nyahkumpulan kumpulan luar dahulu, ubah penutup, kemudian kumpulkan semula.",
   "lid.error.magnetsKernel": "Ruang magnet tidak dapat dipotong ke dalam badan.",
   "lid.hinge": "Engsel",
   "lid.hingeSide": "Sisi engsel",

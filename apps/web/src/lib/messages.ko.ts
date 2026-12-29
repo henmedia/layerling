@@ -1130,6 +1130,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "바디 모서리에 이 크기의 자석 4개를 넣을 공간이 부족합니다. 더 작은 자석을 선택하거나 바디를 키우세요.",
   "lid.error.magnetsThinLid": "이 자석을 넣기에는 뚜껑이 너무 얇습니다. 두께를 최소 {thickness} 이상으로 만드세요.",
   "lid.error.magnetsBundle": "묶음은 단일 바디가 아닙니다. 먼저 그룹화한 다음 자석이 포함된 뚜껑을 만드세요.",
+  "lid.error.nestedGroup": "이 그룹 안에서는 그룹 자체를 바꾸지 않고 상자의 뚜껑을 변경할 수 없습니다. 먼저 바깥쪽 그룹을 해제하고 뚜껑을 변경한 다음 다시 그룹화하세요.",
   "lid.error.magnetsKernel": "바디에 자석 포켓을 팔 수 없습니다.",
   "lid.hinge": "경첩",
   "lid.hingeSide": "경첩 위치",

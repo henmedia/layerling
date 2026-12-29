@@ -345,6 +345,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Der er ikke plads til fire magneter af denne størrelse i legemets hjørner. Tag mindre magneter eller et større legeme.",
   "lid.error.magnetsThinLid": "Låget er for tyndt til disse magneter: gør det mindst {thickness} tykt.",
   "lid.error.magnetsBundle": "Et bundt er ikke ét legeme. Gruppér det først, og lav så låget med magneter.",
+  "lid.error.nestedGroup": "Kassens låg kan ikke ændres inde i denne gruppe uden at ændre selve gruppen. Ophæv først den ydre gruppe, ændr låget, og gruppér igen.",
   "lid.error.magnetsKernel": "Lommerne til magneterne kunne ikke skæres ind i legemet.",
   "lid.hinge": "Hængsel",
   "lid.hingeSide": "Hængslets side",

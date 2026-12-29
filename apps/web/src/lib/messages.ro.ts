@@ -1147,6 +1147,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.error.magnetsNoRoom": "Nu este loc pentru patru magneți de această mărime în colțurile corpului. Alege magneți mai mici sau un corp mai mare.",
   "lid.error.magnetsThinLid": "Capacul este prea subțire pentru acești magneți: fă-l gros de cel puțin {thickness}.",
   "lid.error.magnetsBundle": "Un pachet nu este un singur corp. Grupează-l mai întâi, apoi fă capacul cu magneți.",
+  "lid.error.nestedGroup": "Capacul cutiei nu poate fi schimbat în interiorul acestui grup fără a schimba grupul în sine. Degrupează mai întâi grupul exterior, schimbă capacul și grupează din nou.",
   "lid.error.magnetsKernel": "Buzunarele pentru magneți nu au putut fi tăiate în corp.",
   "lid.hinge": "Balama",
   "lid.hingeSide": "Partea balamalei",

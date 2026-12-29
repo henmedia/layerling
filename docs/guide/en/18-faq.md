@@ -590,6 +590,12 @@ Select the lid or its box and click {{ui:editor.tool.clearance}}. A lid made wit
 
 More: [Checking clearance](chapter:measuring-and-notes#checking-clearance)
 
+
+### How do I change a lid after I have changed the box?
+
+Select the box or the group it is in and open {{ui:editor.tool.lid}} again: the panel starts from the lid's settings. Change what you want, for example {{ui:lid.slideSide}}, and press {{ui:lid.apply}}: the lid is changed in its place, holes and other parts stay, and no second lid is made. Only if you ungroup the box's own group itself is the lid made as a new one.
+
+More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 ### Why does layerling say a part does not fit the printer?
 
 The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.

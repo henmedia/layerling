@@ -1142,6 +1142,7 @@ export const MESSAGES_EN = {
   "lid.error.magnetsNoRoom": "There is no room for four magnets of this size in the body's corners. Take smaller magnets or a larger body.",
   "lid.error.magnetsThinLid": "The lid is too thin for these magnets: make it at least {thickness} thick.",
   "lid.error.magnetsBundle": "A bundle is not one body. Group it first, then make the lid with magnets.",
+  "lid.error.nestedGroup": "The box's lid cannot be changed inside this group without changing the group itself. Ungroup the outer group first, change the lid, and group again.",
   "lid.error.magnetsKernel": "The pockets for the magnets could not be cut into the body.",
   "lid.hinge": "Hinge",
   "lid.hingeSide": "Hinge side",

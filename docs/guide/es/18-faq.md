@@ -590,6 +590,12 @@ Selecciona la tapa o su caja y haz clic en {{ui:editor.tool.clearance}}. Una tap
 
 Más información: [Comprobar la holgura](chapter:measuring-and-notes#comprobar-la-holgura)
 
+
+### ¿Cómo cambio una tapa después de haber modificado la caja?
+
+Selecciona la caja o el grupo en el que está y vuelve a abrir {{ui:editor.tool.lid}}: el panel parte de los ajustes de esa tapa. Cambia lo que quieras, por ejemplo {{ui:lid.slideSide}}, y pulsa {{ui:lid.apply}}: la tapa se cambia en su sitio, los agujeros y demás piezas se mantienen y no se crea una segunda tapa. Solo si desagrupas el propio grupo de la caja, la tapa se crea como una nueva.
+
+Más información: [Una tapa para un cuerpo abierto](chapter:edges-and-hollowing#una-tapa-para-un-cuerpo-abierto)
 ### ¿Por qué dice layerling que una pieza no cabe en la impresora?
 
 La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}.

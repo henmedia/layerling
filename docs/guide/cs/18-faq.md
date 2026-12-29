@@ -590,6 +590,12 @@ Vyberte víko nebo jeho krabičku a klikněte na {{ui:editor.tool.clearance}}. V
 
 Více: [Kontrola vůle](chapter:measuring-and-notes#kontrola-vule)
 
+
+### Jak změním víko poté, co jsem už změnil krabičku?
+
+Vyberte krabičku nebo skupinu, ve které se nachází, a otevřete znovu {{ui:editor.tool.lid}}: panel začne s nastavením tohoto víka. Změňte, co potřebujete, například {{ui:lid.slideSide}}, a stiskněte {{ui:lid.apply}}: víko se změní na svém místě, otvory i další části zůstanou a druhé víko se nevytvoří. Jen pokud zrušíte samotnou skupinu krabičky, vytvoří se víko jako nové.
+
+Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevrene-teleso)
 ### Proč layerling hlásí, že se díl nevejde do tiskárny?
 
 Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}.

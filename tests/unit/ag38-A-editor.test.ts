@@ -41,7 +41,7 @@ describe("Antigravity round 38, fork A: editor", () => {
     expect(editor).toContain('if (target.hidden) throw new Error("Show the object before offsetting it");');
     // Before the box is taken out of its lid group.
     const hollow = editor.indexOf('if (command.action === "hollow_object")');
-    expect(editor.indexOf("Unlock the object before hollowing it", hollow)).toBeLessThan(editor.indexOf("lidGroupBody(target)", hollow));
+    expect(editor.indexOf("Unlock the object before hollowing it", hollow)).toBeLessThan(editor.indexOf("lidGroupForHollow(shapesRef.current, target)", hollow));
   });
 
   it("M13: the lid and flexi panels pass a run check that closing the panel ends", () => {

@@ -590,6 +590,12 @@ Selecteer het deksel of zijn doos en klik op {{ui:editor.tool.clearance}}. Een d
 
 Meer: [Speling controleren](chapter:measuring-and-notes#speling-controleren)
 
+
+### Hoe wijzig ik een deksel nadat ik de doos al heb aangepast?
+
+Selecteer de doos of de groep waarin hij zit en open {{ui:editor.tool.lid}} opnieuw: het venster begint met de instellingen van het deksel. Wijzig wat je wilt, bijvoorbeeld {{ui:lid.slideSide}}, en druk op {{ui:lid.apply}}: het deksel wordt op zijn plaats aangepast, gaten en andere onderdelen blijven behouden en er wordt geen tweede deksel gemaakt. Alleen als je de eigen groep van de doos zelf opheft, wordt het deksel als een nieuw deksel gemaakt.
+
+Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm)
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 
 Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}.

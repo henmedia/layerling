@@ -590,6 +590,12 @@ Wähle den Deckel oder seine Box und klicke auf {{ui:editor.tool.clearance}}. Ei
 
 Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen)
 
+
+### Wie ändere ich einen Deckel, wenn ich die Box schon verändert habe?
+
+Wähle die Box oder die Gruppe aus, in der sie steckt, und öffne {{ui:editor.tool.lid}} noch einmal: Das Fenster beginnt mit den Einstellungen des Deckels. Ändere, was du möchtest, zum Beispiel {{ui:lid.slideSide}}, und drücke {{ui:lid.apply}}: Der Deckel wird an seinem Platz geändert, Löcher und andere Teile bleiben erhalten, und es entsteht kein zweiter Deckel. Nur wenn du die eigene Gruppe der Box selbst auflöst, wird der Deckel als neuer gemacht.
+
+Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#ein-deckel-fuer-einen-offenen-koerper)
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
 Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.

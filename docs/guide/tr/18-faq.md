@@ -590,6 +590,12 @@ Kapağı veya kutusunu seçin ve {{ui:editor.tool.clearance}} aracına tıklayı
 
 Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue)
 
+
+### Kutuyu değiştirdikten sonra kapağı nasıl değiştiririm?
+
+Kutuyu veya içinde bulunduğu grubu seçip {{ui:editor.tool.lid}} aracını yeniden açın: panel mevcut kapağın ayarlarıyla başlar. İstediğiniz ayarı, örneğin {{ui:lid.slideSide}} seçeneğini değiştirin ve {{ui:lid.apply}} düğmesine basın: kapak yerinde güncellenir, delikler ve diğer parçalar korunur ve ikinci bir kapak oluşturulmaz. Yalnızca kutunun kendi grubunu çözerseniz yeni bir kapak yapılır.
+
+Daha fazla bilgi: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak)
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 
 Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün.

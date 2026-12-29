@@ -590,6 +590,12 @@ Selectează capacul sau cutia lui și fă clic pe {{ui:editor.tool.clearance}}. 
 
 Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului)
 
+
+### Cum schimb un capac după ce am modificat deja cutia?
+
+Selectează cutia sau grupul în care se află și deschide din nou {{ui:editor.tool.lid}}: panoul pornește de la setările capacului. Schimbă ce dorești, de exemplu {{ui:lid.slideSide}}, și apasă {{ui:lid.apply}}: capacul este modificat în locul lui, găurile și celelalte piese rămân și nu se face un al doilea capac. Doar dacă degrupezi chiar grupul propriu al cutiei, capacul este făcut ca unul nou.
+
+Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis)
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 
 Piesa iese peste marginea platformei sau este mai înaltă decât poate construi imprimanta aleasă. Este doar un avertisment și poate fi închis. Alege-ți imprimanta în setări sau taie o piesă prea mare cu {{ui:editor.tool.split}}.

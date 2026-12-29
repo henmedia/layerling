@@ -1130,6 +1130,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Gövdenin köşelerinde bu boyutta dört mıknatıs için yer yok. Daha küçük mıknatıslar veya daha büyük bir gövde seçin.",
   "lid.error.magnetsThinLid": "Kapak bu mıknatıslar için çok ince: kalınlığını en az {thickness} yapın.",
   "lid.error.magnetsBundle": "Bir paket tek bir gövde değildir. Önce gruplayın, ardından mıknatıslı kapağı oluşturun.",
+  "lid.error.nestedGroup": "Bu grubun içinde grubun kendisini değiştirmeden kutunun kapağı değiştirilemez. Önce dış grubu çözün, kapağı değiştirin ve yeniden gruplayın.",
   "lid.error.magnetsKernel": "Mıknatıs yuvaları gövdeye açılamadı.",
   "lid.hinge": "Menteşe",
   "lid.hingeSide": "Menteşe kenarı",

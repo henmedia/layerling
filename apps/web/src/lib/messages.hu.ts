@@ -1136,6 +1136,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "A test sarkaiban nincs hely négy ekkora mágnesnek. Válassz kisebb mágneseket vagy nagyobb testet.",
   "lid.error.magnetsThinLid": "A fedél túl vékony ezekhez a mágnesekhez: legyen legalább {thickness} vastag.",
   "lid.error.magnetsBundle": "Egy köteg nem egyetlen test. Előbb csoportosítsd, aztán készítsd el a mágneses fedelet.",
+  "lid.error.nestedGroup": "A doboz fedele ebben a csoportban nem módosítható anélkül, hogy maga a csoport is megváltozna. Előbb bontsd fel a külső csoportot, módosítsd a fedelet, majd csoportosítsd újra.",
   "lid.error.magnetsKernel": "A mágnesek fészkeit nem sikerült kivágni a testből.",
   "lid.hinge": "Zsanér",
   "lid.hingeSide": "Zsanér oldala",

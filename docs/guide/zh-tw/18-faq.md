@@ -590,6 +590,12 @@ layerling 不模擬運動、關節或流動，但您可以逐一位置檢查零�
 
 更多：[檢查間隙](chapter:measuring-and-notes#checking-clearance)
 
+
+### 修改盒子之後，要怎麼再修改蓋子？
+
+選取盒子或它所在的群組，再次開啟 {{ui:editor.tool.lid}}：面板會從現有蓋子的設定開始。調整想要的項目，例如 {{ui:lid.slideSide}}，再按下 {{ui:lid.apply}}：蓋子會在原位更新，孔洞和其他部件都保持原樣，不會多出第二個蓋子。只有把盒子本身的群組也取消群組時，才會重新做成一個新蓋子。
+
+更多：[為開口的物體做蓋子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 ### 為什麼 layerling 說某個零件放不進印表機？
 
 該零件超出列印板邊緣，或高度超過你所選印表機能列印的高度。這只是提示，可以關閉。請在設定中選擇你的印表機，或用 {{ui:editor.tool.split}} 切開過大的零件。

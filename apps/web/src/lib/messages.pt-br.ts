@@ -1136,6 +1136,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Não há espaço para quatro ímãs deste tamanho nos cantos do corpo. Use ímãs menores ou um corpo maior.",
   "lid.error.magnetsThinLid": "A tampa é fina demais para estes ímãs: deixe-a com pelo menos {thickness} de espessura.",
   "lid.error.magnetsBundle": "Um conjunto não é um único corpo. Agrupe-o primeiro e depois crie a tampa com ímãs.",
+  "lid.error.nestedGroup": "A tampa da caixa não pode ser alterada dentro deste grupo sem alterar o próprio grupo. Desagrupe o grupo externo primeiro, altere a tampa e agrupe novamente.",
   "lid.error.magnetsKernel": "Não foi possível cortar as cavidades dos ímãs no corpo.",
   "lid.hinge": "Dobradiça",
   "lid.hingeSide": "Lado da dobradiça",

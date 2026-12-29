@@ -590,6 +590,12 @@ Velg lokket eller boksen og klikk på {{ui:editor.tool.clearance}}. Et lokk lage
 
 Mer: [Kontrollere klaring](chapter:measuring-and-notes#kontrollere-klaring)
 
+
+### Hvordan endrer jeg et lokk etter at jeg allerede har endret boksen?
+
+Velg boksen eller gruppen den ligger i, og åpne {{ui:editor.tool.lid}} på nytt: panelet starter fra lokkets innstillinger. Endre det du ønsker, for eksempel {{ui:lid.slideSide}}, og trykk {{ui:lid.apply}}: lokket endres på plassen sin, hull og andre deler blir værende, og det lages ikke et nytt lokk nummer to. Bare hvis du løser opp boksens egen gruppe, lages lokket som et nytt.
+
+Mer: [Et lokk til et åpent legeme](chapter:edges-and-hollowing#et-lokk-til-et-apent-legeme)
 ### Hvorfor sier layerling at en del ikke får plass i skriveren?
 
 Delen stikker utenfor kanten av platen eller er høyere enn det skriveren du valgte kan skrive ut. Det er bare et tips og kan lukkes. Velg skriveren din i innstillingene, eller del opp en del som er for stor med {{ui:editor.tool.split}}.

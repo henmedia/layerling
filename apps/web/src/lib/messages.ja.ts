@@ -1138,6 +1138,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "ボディの角に、この大きさの磁石を4個入れる場所がありません。磁石を小さくするか、ボディを大きくしてください。",
   "lid.error.magnetsThinLid": "この磁石にはふたがうすすぎます。{thickness}以上の厚さにしてください。",
   "lid.error.magnetsBundle": "バンドルは1つのボディではありません。先にグループ化してから、磁石付きのふたを作ってください。",
+  "lid.error.nestedGroup": "このグループのままでは、グループ自体を変えずに箱のふたを変更できません。先に外側のグループを解除してふたを変更し、もう一度グループ化してください。",
   "lid.error.magnetsKernel": "磁石のくぼみをボディに切り抜けませんでした。",
   "lid.hinge": "ヒンジ",
   "lid.hingeSide": "ヒンジを付ける側",

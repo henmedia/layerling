@@ -590,6 +590,12 @@ Vælg låget eller dets kasse og klik på {{ui:editor.tool.clearance}}. Et låg 
 
 Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum)
 
+
+### Hvordan ændrer jeg et låg, efter at jeg allerede har ændret kassen?
+
+Vælg kassen eller den gruppe, den ligger i, og åbn {{ui:editor.tool.lid}} igen: Panelet starter med lågets indstillinger. Ændr det, du vil, for eksempel {{ui:lid.slideSide}}, og tryk på {{ui:lid.apply}}: Låget ændres på sin plads, huller og andre dele bliver bevaret, og der laves ikke et ekstra låg. Kun hvis du opløser kassens egen gruppe, laves låget som et nyt.
+
+Mere: [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-abent-legeme)
 ### Hvorfor siger layerling, at en del ikke passer i printeren?
 
 Delen stikker ud over kanten af pladen eller er højere, end den valgte printer kan bygge. Det er kun et tip, og det kan lukkes. Vælg din printer i indstillingerne, eller del en for stor del med {{ui:editor.tool.split}}.

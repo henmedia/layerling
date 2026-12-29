@@ -1212,6 +1212,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Non c'è spazio per quattro magneti di queste dimensioni agli angoli del corpo. Scegli magneti più piccoli o un corpo più grande.",
   "lid.error.magnetsThinLid": "Il coperchio è troppo sottile per questi magneti: portane lo spessore ad almeno {thickness}.",
   "lid.error.magnetsBundle": "Un insieme non è un singolo corpo. Raggruppalo prima di creare il coperchio con i magneti.",
+  "lid.error.nestedGroup": "Il coperchio della scatola non può essere modificato dentro questo gruppo senza cambiare il gruppo stesso. Separa prima il gruppo esterno, modifica il coperchio e raggruppa di nuovo.",
   "lid.error.magnetsKernel": "Impossibile creare le sedi dei magneti nel corpo.",
   "lid.hinge": "Cerniera",
   "lid.hingeSide": "Lato della cerniera",

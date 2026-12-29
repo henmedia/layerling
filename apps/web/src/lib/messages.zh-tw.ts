@@ -1098,6 +1098,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "實體角落放不下四個這麼大的磁鐵。請換小一點的磁鐵或更大的實體。",
   "lid.error.magnetsThinLid": "蓋子太薄，放不下這些磁鐵：請至少做到 {thickness}厚。",
   "lid.error.magnetsBundle": "綁定體不是單一實體。請先群組，再做帶磁鐵的蓋子。",
+  "lid.error.nestedGroup": "無法在不改變此群組本身的情況下修改群組內盒子的蓋子。請先取消外層群組，修改蓋子後再重新群組。",
   "lid.error.magnetsKernel": "無法在實體中切出磁鐵槽。",
   "lid.hinge": "鉸鏈",
   "lid.hingeSide": "鉸鏈所在側",

@@ -1130,6 +1130,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Kappaleen kulmissa ei ole tilaa neljälle tämän kokoiselle magneetille. Valitse pienemmät magneetit tai suurempi kappale.",
   "lid.error.magnetsThinLid": "Kansi on liian ohut näille magneeteille: tee siitä vähintään {thickness} paksu.",
   "lid.error.magnetsBundle": "Nippu ei ole yksi kappale. Ryhmitä se ensin ja tee sitten kansi magneeteilla.",
+  "lid.error.nestedGroup": "Laatikon kantta ei voi muuttaa tämän ryhmän sisällä muuttamatta itse ryhmää. Pura ensin ulompi ryhmä, muuta kansi ja ryhmitä uudelleen.",
   "lid.error.magnetsKernel": "Magneettien koloja ei voitu leikata kappaleeseen.",
   "lid.hinge": "Sarana",
   "lid.hingeSide": "Saranapuoli",

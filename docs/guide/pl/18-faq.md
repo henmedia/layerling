@@ -590,6 +590,12 @@ Zaznacz pokrywkę albo jej pudełko i kliknij {{ui:editor.tool.clearance}}. Pokr
 
 Więcej: [Sprawdzanie luzu](chapter:measuring-and-notes#sprawdzanie-luzu)
 
+
+### Jak zmienić pokrywkę po tym, jak pudełko zostało już zmienione?
+
+Zaznacz pudełko lub grupę, w której się znajduje, i otwórz ponownie {{ui:editor.tool.lid}}: panel zacznie od ustawień tej pokrywki. Zmień to, co chcesz, na przykład {{ui:lid.slideSide}}, i naciśnij {{ui:lid.apply}}: pokrywka zostanie zmieniona na swoim miejscu, otwory i inne części pozostaną, a druga pokrywka nie powstanie. Tylko jeśli rozgrupujesz samą grupę pudełka, pokrywka powstanie jako nowa.
+
+Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-otwartej-bryly)
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 
 Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.

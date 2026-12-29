@@ -1405,6 +1405,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "lid.error.magnetsNoRoom": "V rozích tělesa není místo pro čtyři magnety této velikosti. Vezměte menší magnety nebo větší těleso.",
   "lid.error.magnetsThinLid": "Víko je pro tyto magnety příliš tenké: udělejte ho alespoň {thickness} silné.",
   "lid.error.magnetsBundle": "Seskupení není jedno těleso. Nejdřív ho slučte, pak udělejte víko s magnety.",
+  "lid.error.nestedGroup": "Víko krabičky nelze v této skupině změnit bez změny samotné skupiny. Nejdřív zrušte vnější skupinu, změňte víko a pak vše znovu slučte.",
   "lid.error.magnetsKernel": "Kapsy pro magnety se nepodařilo vyříznout do tělesa.",
   "lid.hinge": "Pant",
   "lid.hingeSide": "Strana pantu",

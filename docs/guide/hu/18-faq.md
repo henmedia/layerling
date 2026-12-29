@@ -590,6 +590,12 @@ Jelöld ki a fedelet vagy a dobozát, és kattints a(z) {{ui:editor.tool.clearan
 
 Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese)
 
+
+### Hogyan módosítsak egy fedelet, miután már megváltoztattam a dobozt?
+
+Jelöld ki a dobozt vagy a csoportot, amelyben van, és nyisd meg újra a {{ui:editor.tool.lid}} eszközt: a panel a fedél beállításaival indul. Változtasd meg, amit szeretnél, például a {{ui:lid.slideSide}} beállítást, és kattints a {{ui:lid.apply}} gombra: a fedél a helyén frissül, a lyukak és más részek megmaradnak, és nem készül második fedél. Csak ha magának a doboznak a csoportját is felbontod, készül új fedél.
+
+Bővebben: [Fedél nyitott testhez](chapter:edges-and-hollowing#fedel-nyitott-testhez)
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 
 Az alkatrész túlnyúlik a tárgyasztal szélén, vagy magasabb, mint amit a kiválasztott nyomtató nyomtatni tud. Ez csak egy figyelmeztetés, és bezárható. Válaszd ki a nyomtatódat a beállításokban, vagy vágd szét a túl nagy alkatrészt ezzel: {{ui:editor.tool.split}}.

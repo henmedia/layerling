@@ -590,6 +590,12 @@ Selecione a tampa ou a caixa dela e clique em {{ui:editor.tool.clearance}}. Uma 
 
 Saiba mais: [Verificando a folga](chapter:measuring-and-notes#verificando-a-folga)
 
+
+### Como altero uma tampa depois de já ter modificado a caixa?
+
+Selecione a caixa ou o grupo em que ela está e abra {{ui:editor.tool.lid}} novamente: o painel parte das configurações da tampa. Mude o que quiser, por exemplo {{ui:lid.slideSide}}, e clique em {{ui:lid.apply}}: a tampa é alterada no lugar dela, furos e outras peças permanecem e nenhuma segunda tampa é criada. Só se você desagrupar o próprio grupo da caixa é que a tampa é feita como uma nova.
+
+Saiba mais: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tampa-para-um-corpo-aberto)
 ### Por que o layerling diz que uma peça não cabe na impressora?
 
 A peça passa da borda da mesa de impressão ou é mais alta do que a impressora escolhida consegue construir. É só uma dica e pode ser fechada. Escolha a sua impressora nas configurações, ou corte uma peça grande demais com {{ui:editor.tool.split}}.

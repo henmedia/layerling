@@ -1141,6 +1141,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.error.magnetsNoRoom": "In den Ecken des Körpers ist kein Platz für vier Magnete dieser Größe. Nimm kleinere Magnete oder einen größeren Körper.",
   "lid.error.magnetsThinLid": "Der Deckel ist für diese Magnete zu dünn: Mach ihn mindestens {thickness} dick.",
   "lid.error.magnetsBundle": "Ein Bündel ist kein einzelner Körper. Gruppiere es zuerst und mach dann den Deckel mit Magneten.",
+  "lid.error.nestedGroup": "Der Deckel dieser Box lässt sich in dieser Gruppe nicht ändern, ohne die Gruppe selbst zu verändern. Löse zuerst die äußere Gruppe auf, ändere den Deckel und gruppiere wieder.",
   "lid.error.magnetsKernel": "Die Taschen für die Magnete ließen sich nicht in den Körper schneiden.",
   "lid.hinge": "Scharnier",
   "lid.hingeSide": "Scharnierseite",

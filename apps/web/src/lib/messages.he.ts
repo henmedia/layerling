@@ -1158,6 +1158,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.error.magnetsNoRoom": "אין מקום לארבעה מגנטים בגודל הזה בפינות הגוף. כדאי לקחת מגנטים קטנים יותר או גוף גדול יותר.",
   "lid.error.magnetsThinLid": "המכסה דק מדי למגנטים האלה: יש לעשות אותו בעובי {thickness} לפחות.",
   "lid.error.magnetsBundle": "איגוד אינו גוף אחד. יש לקבץ אותו קודם, ואז ליצור את המכסה עם מגנטים.",
+  "lid.error.nestedGroup": "לא ניתן לשנות את מכסה הקופסה בתוך הקבוצה הזו בלי לשנות את הקבוצה עצמה. יש לפרק תחילה את הקבוצה החיצונית, לשנות את המכסה ולקבץ שוב.",
   "lid.error.magnetsKernel": "לא ניתן היה לחתוך את הכיסים למגנטים בגוף.",
   "lid.hinge": "ציר",
   "lid.hingeSide": "צד הציר",

@@ -590,6 +590,12 @@ Seleziona il coperchio o la sua scatola e fai clic su {{ui:editor.tool.clearance
 
 Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco)
 
+
+### Come modifico un coperchio dopo aver già cambiato la scatola?
+
+Seleziona la scatola o il gruppo in cui si trova e riapri {{ui:editor.tool.lid}}: il pannello parte dalle impostazioni del coperchio. Cambia ciò che desideri, per esempio {{ui:lid.slideSide}}, e premi {{ui:lid.apply}}: il coperchio viene modificato al suo posto, fori e altre parti restano e non viene creato un secondo coperchio. Solo se separi il gruppo proprio della scatola viene creato un coperchio nuovo.
+
+Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto)
 ### Perché layerling dice che un pezzo non entra nella stampante?
 
 Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}.

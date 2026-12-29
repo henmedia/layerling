@@ -5,6 +5,7 @@ import { buildGroupedShapeFromSelection, groupedShape, restoreGroupedChildren } 
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { boundsForShapes } from "@/lib/editorMeshCore";
 import {
+  lidBodyUp,
   lidGroupBody,
   lidGroupBodyResized,
   lidGroupBoxChanged,
@@ -17,6 +18,7 @@ import {
   lidPartsTurned,
   lidPlaceAgain,
   lidsAllOnTop,
+  lidsOf,
 } from "@/lib/lidGroup";
 import { isBrickHingeId, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 import { createLocalId, localIdBase } from "@/lib/localIds";
@@ -65,8 +67,10 @@ async function runWithLidsRemade(
       },
       projectShapesFingerprint,
       boundsForShapes,
+      lidBodyUp,
       lidPlaceAgain,
       lidsAllOnTop,
+      lidsOf,
       lidPartsTurned,
       normalizeLidOptions,
       remadeLidLooseParts,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { partsLaidOver } from "@/lib/drawerRebuild";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
-import { lidGroupBody } from "@/lib/lidGroup";
+import { lidGroupBody, lidGroupForHollow } from "@/lib/lidGroup";
 import { sceneShape } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 import { editorPiece, editorSource } from "./editorPiece";
@@ -138,7 +138,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
     const bare = lidGroupBody(standing)!;
     expect(bare).not.toBeNull();
     expect(bare.groupedShapes).toBeUndefined();
-    const lid = box("lid", 60, { height: 4, lidFor: { body: "box", options: { hinge: true }, parts: [] } });
+    const lid: WorkplaneShape = { ...box("lid", 60, { height: 4 }), lidFor: { body: "box", options: { hinge: true }, parts: [] } };
     const hollowedBare = { ...bare, name: "hollowed-bare" };
 
     const makeRunner = () => {
@@ -242,6 +242,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
           normalizeShellFloor: () => null,
           lidsAllOnTop: () => true,
           lidGroupBody,
+          lidGroupForHollow,
           shellRebuildEntry: () => null,
           shellShape: async () => hollowedBare,
           withOpenWall: async (_o: unknown, s: WorkplaneShape) => s,

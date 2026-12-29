@@ -590,6 +590,12 @@ Markera locket eller dess låda och klicka på {{ui:editor.tool.clearance}}. Ett
 
 Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum)
 
+
+### Hur ändrar jag ett lock efter att jag redan har ändrat lådan?
+
+Markera lådan eller gruppen den ligger i och öppna {{ui:editor.tool.lid}} igen: panelen startar med lockets inställningar. Ändra det du vill, till exempel {{ui:lid.slideSide}}, och klicka på {{ui:lid.apply}}: locket ändras på sin plats, hål och andra delar blir kvar och inget extra lock skapas. Bara om du delar upp lådans egen grupp görs locket som ett nytt.
+
+Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp)
 ### Varför säger layerling att en del inte får plats i skrivaren?
 
 Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}.

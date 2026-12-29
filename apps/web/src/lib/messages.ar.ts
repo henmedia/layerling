@@ -1263,6 +1263,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.error.magnetsNoRoom": "لا مكان لأربعة مغناطيسات بهذا الحجم في زوايا الجسم. خذ مغناطيسات أصغر أو جسمًا أكبر.",
   "lid.error.magnetsThinLid": "الغطاء رقيق جدًا لهذه المغناطيسات: اجعله بسماكة {thickness} على الأقل.",
   "lid.error.magnetsBundle": "الحزمة ليست جسمًا واحدًا. جمّعها أولًا، ثم اصنع الغطاء بالمغناطيسات.",
+  "lid.error.nestedGroup": "لا يمكن تغيير غطاء العلبة داخل هذه المجموعة دون تغيير المجموعة نفسها. فكّ المجموعة الخارجية أولًا، وغيّر الغطاء، ثم جمّعها من جديد.",
   "lid.error.magnetsKernel": "تعذّر قطع جيوب المغناطيسات في الجسم.",
   "lid.hinge": "مفصلة",
   "lid.hingeSide": "جانب المفصلة",

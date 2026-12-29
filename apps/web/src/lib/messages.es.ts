@@ -1222,6 +1222,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "En las esquinas del cuerpo no caben cuatro imanes de este tamaño. Elige imanes más pequeños o un cuerpo más grande.",
   "lid.error.magnetsThinLid": "La tapa es demasiado fina para estos imanes: hazla de {thickness} de grosor como mínimo.",
   "lid.error.magnetsBundle": "Un conjunto no es un solo cuerpo. Agrúpalo primero y después crea la tapa con imanes.",
+  "lid.error.nestedGroup": "La tapa de la caja no se puede cambiar dentro de este grupo sin cambiar el grupo mismo. Desagrupa primero el grupo exterior, cambia la tapa y vuelve a agrupar.",
   "lid.error.magnetsKernel": "No se han podido recortar en el cuerpo los alojamientos de los imanes.",
   "lid.hinge": "Bisagra",
   "lid.hingeSide": "Lado de la bisagra",

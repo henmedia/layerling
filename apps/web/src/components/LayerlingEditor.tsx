@@ -64,7 +64,7 @@ import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
 import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
-import { drawerLidFacts, isLidBox, lidBodyUp, lidClosedOnBox, lidGroupBody, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBody, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -6141,10 +6141,10 @@ export function LayerlingEditor({
   // The body the Hollow panel is open for, and its fingerprint: the preview belongs to exactly this state of it.
   // The body Hollow works on: the selected one, or the hollowed box inside it where a lid's parts were grouped with it
   // and its lids sit on the end that is up, so they can be made again with it.
-  const selectedHasLid = useMemo(() => Boolean(selectedShape?.groupedShapes?.length && lidsAllOnTop(shapes, selectedShape)), [selectedShape, shapes]);
-  const shellBody = useMemo(() => (selectedShape ? (selectedHasLid ? madeToKeepOrNull(selectedShape, () => lidGroupBody(selectedShape)) : null) ?? selectedShape : null),
+  const selectedHollowGroup = useMemo(() => (selectedShape?.groupedShapes?.length ? madeToKeepOrNull(selectedShape, () => lidGroupForHollow(shapes, selectedShape)) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
-    [selectedShape, selectedHasLid, manifoldRevision()]);
+    [selectedShape, shapes, manifoldRevision()]);
+  const shellBody = selectedHollowGroup?.box ?? selectedShape ?? null;
   // Its size for the limits and the inside: hollowed outward before, it is hollowed anew from its cavity (Discussion #2753).
   const shellSizeBody = useMemo(() => (shellBody ? shellSizingBody(shellBody) : null), [shellBody]);
   const shellPreviewTarget = shellTool && shellTool.mode !== "offset" && selectedShapes.length === 1 ? shellBody : null;
@@ -14431,10 +14431,10 @@ export function LayerlingEditor({
           ...(plain && dividers.insertKnob ? { knob: dividers.insertKnob, knobSize: dividers.insertKnobSize } : {}),
           ...(plain && dividers.insertRails ? { rails: dividers.insertRails, railSize: dividers.insertRailSize } : {}),
           ...(plain && dividers.insertFront ? { front: dividers.insertFront } : {}),
-          ...(plain && shellDrawerMustFit(dividers) ? { hardware: lidPartsOnBox(standing, shapes), ...drawerLidFacts(shapes.flatMap((shape) => (shape.lidFor?.body === body.id ? [normalizeLidOptions(shape.lidFor.options)] : []))) } : {}),
+          ...(plain && shellDrawerMustFit(dividers) ? { hardware: lidPartsOnBox(standing, shapes), ...drawerLidFacts(lidsOf(shapes, standing).map((shape) => normalizeLidOptions(shape.lidFor!.options))) } : {}),
           // Its own wall as thick as the dividers, ending below the lip of the box's lid: an ordinary lip's room, or a deeper one's.
           wall: dividers.thickness ?? SHELL_DIVIDER_THICKNESS,
-          lidRoom: Math.max(SHELL_INSERT_LID_ROOM, ...shapes.filter((shape) => shape.lidFor?.body === body.id).map((lid) => {
+          lidRoom: Math.max(SHELL_INSERT_LID_ROOM, ...lidsOf(shapes, standing).map((lid) => {
             const options = normalizeLidOptions(lid.lidFor!.options);
             return (options.type === "plug" || options.type === "both") && !(options.hinge && options.hingeStyle === "pivot") ? options.depth + 0.5 : 0;
           })),
@@ -14872,8 +14872,9 @@ export function LayerlingEditor({
     // Without it, the lids follow only where each sits on the end that is up, as the body stands in the design: one on
     // the other end (Discussion #2052) would be made for the wrong end, so the lids stay as they are.
     const standing = shapesRef.current.find((shape) => shape.id === body.id) ?? body;
-    const follow = Boolean(how.change) || !list.some((shape) => shape.lidFor?.body === body.id && shape.id !== body.id) || lidsAllOnTop(list, standing);
-    const lids = follow ? list.filter((shape) => shape.lidFor?.body === body.id && shape.id !== body.id && (!how.change || shape.id === how.change.lidId)) : [];
+    const owned = lidsOf(list, standing);
+    const follow = Boolean(how.change) || !owned.length || lidsAllOnTop(list, standing);
+    const lids = follow ? owned.filter((shape) => !how.change || shape.id === how.change.lidId) : [];
     const source = how.from ?? standing;
     const own = lids.length ? lidGroupOwnParts(source, how.isBox) : { parts: [], lidParts: false };
     // The box, or the group of it and the lid's parts, with the person's own parts in it again, under its id and look.
@@ -14902,6 +14903,7 @@ export function LayerlingEditor({
     }
     let shapes = list;
     let remade = 0;
+    const remadeIds = new Set<string>();
     let failed: string | null = null;
     let last: { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null = null;
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -14981,6 +14983,7 @@ export function LayerlingEditor({
         ...loose,
       ];
       remade += 1;
+      remadeIds.add(old.id);
       last = { message: plan.message, result, ids };
     }
     // All of it side by side in one group, so the box is found in it the next time: with a lid's parts new in the group, the
@@ -14990,7 +14993,8 @@ export function LayerlingEditor({
         const made = shapes.find((shape) => shape.id === body.id) ?? body;
         const parts = lidParts ? restoreGroupedChildren(made.hidden ? { ...made, hidden: false } : made) : [alone(made)];
         const again = await withOwn(made, own.lidParts ? [...parts, ...own.parts] : lidGroupFlattened(parts));
-        shapes = shapes.map((shape) => (shape.id === body.id ? again : shape));
+        const up = lidBodyUp(again);
+        shapes = shapes.map((shape) => (shape.id === body.id ? again : remadeIds.has(shape.id) && shape.lidFor ? { ...shape, lidFor: { ...shape.lidFor, up } } : shape));
       } catch (error) {
         return ownFailed(error);
       }
@@ -15024,12 +15028,17 @@ export function LayerlingEditor({
   const changeLid = useCallback(async (given: Partial<Record<keyof LidOptions, unknown>>, targets: readonly WorkplaneShape[], stillWanted: () => boolean = () => true, amendNewest = false) => {
     const body = targets.length === 1 && !targets[0].hole ? targets[0] : null;
     const plain = body ? lidBodyUnderTexture(body) : null;
-    const change = plain ? lidToChange(shapesRef.current, plain) : null;
+    const change = plain ? lidChangePlan(shapesRef.current, plain) : null;
+    if (change && "refused" in change) {
+      const message = t(change.errorKey);
+      if (stillWanted()) setNotice(message);
+      return { ok: false as const, message };
+    }
     if (!body || !change) return makeLid(given, targets, undefined, stillWanted, amendNewest);
-    const { lid: old, bare } = change;
+    const { lid: old, bare, from, isBox } = change;
     // A locked lid or lid part is not made again, nor a locked box taken apart from its lid's parts (Antigravity round 32).
     const lockedPart = [old, ...(old.lidFor?.parts ?? []).map((id) => shapesRef.current.find((shape) => shape.id === id))].find((shape) => bodyLocked(shape))
-      ?? (bare !== plain && bodyLocked(body) ? body : undefined);
+      ?? ((from || bare !== plain) && bodyLocked(body) ? body : undefined);
     if (lockedPart) {
       const message = lockedPart.locked ? t("status.objectLocked") : t("status.shapeLockHeld", { name: displayShapeName(lockedPart) });
       setNotice(message, true);
@@ -15038,7 +15047,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const next = await withPartsRemade(shapesRef.current.map((shape) => shape.id === body.id ? bare : shape), bare, { change: { lidId: old.id, options: normalizeLidOptions(given, lidDefaults(getPrinterPlay())) }, ...(bare !== plain ? { from: plain!, isBox: isLidBox } : {}) });
+    const next = await withPartsRemade(shapesRef.current.map((shape) => shape.id === body.id ? bare : shape), bare, { change: { lidId: old.id, options: normalizeLidOptions(given, lidDefaults(getPrinterPlay())) }, ...(from ? { from, isBox: isBox ?? isLidBox } : bare !== plain ? { from: plain!, isBox: isLidBox } : {}) });
     if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
     if (!next.last) return { ok: false as const, message: next.failed ?? t("lid.error.changed") };
     let shapes = next.shapes;
@@ -15101,7 +15110,7 @@ export function LayerlingEditor({
         setNotice(t("status.faceToolOtherTool"));
         return;
       }
-      const has = targets.length === 1 ? lidOnTop(shapesRef.current, targets[0]) : undefined;
+      const has = targets.length === 1 ? lidOnTop(shapesRef.current, lidBodyUnderTexture(targets[0])) : undefined;
       const start = { ...lidDefaults(getPrinterPlay()), centreOnPlate: readLidCentreOnPlate() };
       closeConflictingTools("lid");
       closeOtherBodyTools("lid");
@@ -15192,7 +15201,8 @@ export function LayerlingEditor({
           // without the earlier lid's hinge and parts, and under its texture (Discussion #2281). Only a hinge whose lid
           // is gone stands in the way.
           const plain = targets.length === 1 && !targets[0].hole ? lidBodyUnderTexture(targets[0]) : null;
-          const change = plain ? lidToChange(shapesRef.current, plain) : null;
+          const change = plain ? lidChangePlan(shapesRef.current, plain) : null;
+          if (change && "refused" in change) return done(null, t(change.errorKey));
           if (change) targets.splice(0, 1, change.bare);
           if (targets.some(lidHingedBefore)) return done(null, t("lid.error.hingeAlready"));
           // Worked out as Make lid works it out: the same settings, the same body without an earlier lid's corners, a
@@ -15953,7 +15963,8 @@ export function LayerlingEditor({
         if (!targetStillAsAsked()) throw changedMeanwhile();
         // A lid made for this body follows it: made again for the box as it is now, in the same step.
         const before = shapesRef.current;
-        const next = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        const hollowFrom = standing?.groupedShapes?.length && lidGroup ? lidGroupForHollow(before, standing) : null;
+        const next = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape, hollowFrom ? { from: hollowFrom.from, isBox: hollowFrom.isBox } : undefined);
         await waitForInteractionEnd();
         if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (shellRunRef.current !== run || editorClosedRef.current) return;
@@ -16094,7 +16105,8 @@ export function LayerlingEditor({
       if (!unchanged()) return dropped();
       // A lid made for this body follows it: made again for the box as it is now, in the same step.
       const before = shapesRef.current;
-      const next = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+      const hollowFrom = standing.groupedShapes?.length && lidGroup ? lidGroupForHollow(before, standing) : null;
+      const next = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape, hollowFrom ? { from: hollowFrom.from, isBox: hollowFrom.isBox } : undefined);
       await waitForInteractionEnd();
       if (editorClosedRef.current) return false;
       flushPendingInteractionHistory(true);
@@ -16554,7 +16566,11 @@ export function LayerlingEditor({
   const lidRoomsAsked = Boolean(lidTool && ((lidTool.labelSide !== "none" && lidLabelsFit(lidTool)) || (lidTool.split !== "none" && lidSplitFits(lidTool)) || (lidTool.clickBumps && (lidClickBumpsOnFits(lidTool) || lidSlideStopsFit(lidTool)))));
   // A body that a lid's parts were grouped with is measured as the box inside it, which the Lid tool makes the lid for:
   // its knuckles stand over the rim.
-  const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => (shape.groupedShapes?.length && lidsAllOnTop(shapes, shape) ? madeToKeepOrNull(shape, () => lidGroupBody(shape, isLidBox)) : null) ?? shape),
+  const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => {
+    const plain = lidBodyUnderTexture(shape);
+    const plan = plain.groupedShapes?.length ? madeToKeepOrNull(plain, () => lidChangePlan(shapes, plain)) : null;
+    return (plan && !("refused" in plan) ? plan.bare : null) ?? shape;
+  }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
     [lidNeckTargets, shapes, manifoldRevision()]);
   const lidRoomsKey = useMemo(() => lidRoomsAsked && lidRoomTargets.length ? projectShapesFingerprint(lidRoomTargets) : null, [lidRoomsAsked, lidRoomTargets]);
@@ -29861,7 +29877,8 @@ export function LayerlingEditor({
         const sourceProjectId = projectInfoRef.current.projectId;
         const sourceFingerprint = projectShapesFingerprint([target]);
         const sourceHistoryJump = historyJumpRef.current;
-        const body = (target.groupedShapes?.length && lidsAllOnTop(shapesRef.current, target) ? lidGroupBody(target) : null) ?? target;
+        const hollowGroup = target.groupedShapes?.length ? lidGroupForHollow(shapesRef.current, target) : null;
+        const body = hollowGroup?.box ?? target;
         // The wall outward (Discussion #2753): refused with what is built into a box's inside, as the panel takes it away.
         const outward = params.outward === true;
         if (outward && (stack > 0 || grid || dividers || shelf || openWall || typeof params.floor === "number")) {
@@ -29896,7 +29913,7 @@ export function LayerlingEditor({
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
         // A lid made for this body follows it, as with the Hollow tool.
         const before = shapesRef.current;
-        const lids = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        const lids = keepsOriginal ? await withPartsRemade([...before, modifiedShape], modifiedShape) : await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape, hollowGroup ? { from: hollowGroup.from, isBox: hollowGroup.isBox } : undefined);
         await waitForInteractionEnd();
         if (editorClosedRef.current) throw new Error("The object changed while hollowing; run the command again");
         flushPendingInteractionHistory(true);
@@ -33798,12 +33815,15 @@ export function LayerlingEditor({
   const boxActions = useMemo(() => {
     if (!selectedShape || selectedShapes.length !== 1) return null;
     const part: "box" | "lid" | "insert" = selectedShape.lidFor ? "lid" : selectedShape.insertFor ? "insert" : "box";
-    const bodyId = selectedShape.lidFor?.body ?? selectedShape.insertFor?.body ?? selectedShape.id;
-    const body = shapes.find((shape) => shape.id === bodyId);
+    const body = selectedShape.lidFor
+      ? lidOwner(shapes, selectedShape)
+      : selectedShape.insertFor
+        ? shapes.find((shape) => shape.id === selectedShape.insertFor!.body) ?? null
+        : selectedShape;
     if (!body || body.hole || body.locked) return null;
-    const hasLid = shapes.some((shape) => shape.lidFor?.body === body.id && shape.id !== body.id);
+    const hasLid = lidsOf(shapes, body).length > 0;
     // Grouped with its lid's parts, it is the box inside the group that Hollow works on.
-    const box = body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? madeToKeepOrNull(body, () => lidGroupBody(body)) : null) : body;
+    const box = body.groupedShapes?.length ? madeToKeepOrNull(body, () => lidGroupForHollow(shapes, body)?.box ?? null) : body;
     const hollowed = box ? shellRebuildEntry(box) : null;
     const openTop = hollowed ? shellOpenSides(hollowed.feature.openings ?? "top").includes("top") : false;
     if (!hollowed && !hasLid) return null;
@@ -36667,8 +36687,8 @@ export function LayerlingEditor({
             onFit: fitLidNeck,
           } : null}
           rooms={lidRooms ? lidRooms.rooms : null}
-          replaces={lidToolBody !== null && lidToChange(shapes, lidToolBody) !== null}
-          otherEnd={lidToolBody !== null && lidOnOtherEndOnly(shapes, lidToolBody)}
+          replaces={lidToolBody !== null && lidToChange(shapes, lidBodyUnderTexture(lidToolBody)) !== null}
+          otherEnd={lidToolBody !== null && lidOnOtherEndOnly(shapes, lidBodyUnderTexture(lidToolBody))}
           onChangeRooms={lidRoomTargets.length === 1 && shellRebuildEntry(lidRoomTargets[0]) ? () => openToolFor(lidTool.targetIds[0], "hollow") : undefined}
           preview={{ on: lidPreviewOn, working: Boolean(lidPreview?.working), shown: Boolean(lidPreview?.parts?.length), note: lidPreview?.note ?? null, onToggle: toggleLidPreview, onShow: () => setLidPreviewFocus((count) => count + 1) }}
         />

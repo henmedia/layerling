@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, restoreGroupedChildren, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
-import { isLidBox, lidBodyUnderTexture, lidBodyUp, lidGroupBody, lidGroupPart } from "@/lib/lidGroup";
+import { isLidBox, lidBodyUnderTexture, lidBodyUp, lidGroupBody, lidGroupPart, lidOwner } from "@/lib/lidGroup";
 import { isRenamedOwner } from "@/lib/localIds";
 import { DIMPLE_PLAY, LID_FITS, lidBoxTurn, lidForShapes, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 import { freeManifold } from "@/lib/manifoldHandle";
@@ -77,7 +77,16 @@ export function isBoxOfLid(shape: WorkplaneShape, lid: WorkplaneShape) {
 /** The box of each lid among `shapes`, and the lids of each box, that are visible in the design but not among `shapes`. */
 export function lidMates(shapes: readonly WorkplaneShape[], design: readonly WorkplaneShape[]): WorkplaneShape[] {
   const ids = new Set(shapes.map((shape) => shape.id));
-  return design.filter((shape) => !ids.has(shape.id) && !shape.hidden && shapes.some((chosen) => isBoxOfLid(shape, chosen) || isBoxOfLid(chosen, shape)));
+  const owners = new Set(shapes.flatMap((chosen) => {
+    const owner = lidOwner(design, chosen);
+    return owner ? [owner.id] : [];
+  }));
+  return design.filter((shape) => {
+    if (ids.has(shape.id) || shape.hidden) return false;
+    if (owners.has(shape.id)) return true;
+    const owner = lidOwner(design, shape);
+    return Boolean(owner && ids.has(owner.id));
+  });
 }
 
 /** Whether this lid is closed by setting it straight down on its box. */
@@ -328,14 +337,15 @@ function gapBeside(lid: ManifoldSolid, body: ManifoldSolid, created: ManifoldSol
  * that lid is closed (`LidShapeResult.closed`), and the lid that is there is laid over it.
  */
 export async function closedLidFit(
-  runtime: ManifoldToplevel, { lid, body }: LidAndBody, lidSolid: ManifoldSolid, bodySolid: ManifoldSolid,
+  runtime: ManifoldToplevel, { lid, body, upOf }: LidAndBody & { upOf?: WorkplaneShape }, lidSolid: ManifoldSolid, bodySolid: ManifoldSolid,
   least: number, created: ManifoldSolid[],
 ): Promise<Pick<ClosedLid, "unchecked" | "gapMm" | "tight" | "pointLid" | "pointBody" | "overlap">> {
   const none = { unchecked: null, gapMm: null, tight: false, pointLid: null, pointBody: null, overlap: null };
   if (!lid.lidFor || !lidGoesStraightDown(lid.lidFor.options)) return { ...none, unchecked: "kind" };
   // The box with the end up that the lid was made for, about its own middle.
-  const [x, y, z] = lid.lidFor.up ?? lidBodyUp(body);
-  const madeUp = new THREE.Vector3(body.mirrorX ? -x : x, body.mirrorY ? -y : y, body.mirrorZ ? -z : z).applyQuaternion(quaternionForShape(body)).normalize();
+  const frame = upOf ?? body;
+  const [x, y, z] = lid.lidFor.up ?? lidBodyUp(frame);
+  const madeUp = new THREE.Vector3(frame.mirrorX ? -x : x, frame.mirrorY ? -y : y, frame.mirrorZ ? -z : z).applyQuaternion(quaternionForShape(frame)).normalize();
   const standing = new THREE.Quaternion().setFromUnitVectors(madeUp, new THREE.Vector3(0, 1, 0));
   const ahead = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternionForShape(body)).applyQuaternion(standing);
   const bodyTurn = Math.atan2(-ahead.z, ahead.x);

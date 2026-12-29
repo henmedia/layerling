@@ -1141,6 +1141,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.error.magnetsNoRoom": "In de hoeken van de vorm is geen plaats voor vier magneten van deze maat. Neem kleinere magneten of een grotere vorm.",
   "lid.error.magnetsThinLid": "Het deksel is te dun voor deze magneten: maak het minstens {thickness} dik.",
   "lid.error.magnetsBundle": "Een bundel is geen enkele vorm. Groepeer hem eerst en maak dan het deksel met magneten.",
+  "lid.error.nestedGroup": "Het deksel van de doos kan in deze groep niet worden gewijzigd zonder de groep zelf te veranderen. Hef eerst de buitenste groep op, wijzig het deksel en groepeer opnieuw.",
   "lid.error.magnetsKernel": "De kuiltjes voor de magneten konden niet in de vorm gesneden worden.",
   "lid.hinge": "Scharnier",
   "lid.hingeSide": "Kant van het scharnier",

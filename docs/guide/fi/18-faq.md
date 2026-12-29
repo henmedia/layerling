@@ -590,6 +590,12 @@ Valitse kansi tai sen laatikko ja napsauta työkalua {{ui:editor.tool.clearance}
 
 Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-tarkistaminen)
 
+
+### Miten muutan kantta, kun olen jo muuttanut laatikkoa?
+
+Valitse laatikko tai ryhmä, jossa se on, ja avaa {{ui:editor.tool.lid}} uudelleen: paneeli alkaa kannen asetuksista. Muuta haluamasi asetukset, esimerkiksi {{ui:lid.slideSide}}, ja paina {{ui:lid.apply}}: kansi päivittyy paikallaan, reiät ja muut osat säilyvät eikä toista kantta luoda. Vain jos purat itse laatikon oman ryhmän, kansi tehdään uutena.
+
+Lisätietoja: [Kansi avoimelle kappaleelle](chapter:edges-and-hollowing#kansi-avoimelle-kappaleelle)
 ### Miksi layerling sanoo, että osa ei mahdu tulostimeen?
 
 Osa ulottuu tulostusalustan reunan yli tai on korkeampi kuin valitsemasi tulostin pystyy tulostamaan. Kyseessä on vain huomautus, jonka voi sulkea. Valitse oma tulostimesi asetuksista tai katkaise liian suuri osa työkalulla {{ui:editor.tool.split}}.

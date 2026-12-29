@@ -590,6 +590,12 @@ layerling 不模拟运动、关节或流动，但您可以逐个位置检查零�
 
 更多：[检查间隙](chapter:measuring-and-notes#checking-clearance)
 
+
+### 修改盒子之后，怎样再修改盖子？
+
+选中盒子或它所在的组，再次打开 {{ui:editor.tool.lid}}：面板会从现有盖子的设置开始。修改需要的项，例如 {{ui:lid.slideSide}}，再点击 {{ui:lid.apply}}：盖子会在原位更新，孔洞和其他部件都保持原样，不会多出一个盖子。只有把盒子自身的组也取消分组时，才会重新做成一个新盖子。
+
+更多：[为开口的物体做盖子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 ### 为什么 layerling 说某个部件放不进打印机？
 
 该部件超出了打印板边缘，或者高度超过了你所选打印机能打印的高度。这只是一条提示，可以关闭。请在设置中选择你的打印机，或用 {{ui:editor.tool.split}} 切开过大的部件。

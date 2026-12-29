@@ -1130,6 +1130,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Não há espaço para quatro ímanes deste tamanho nos cantos do sólido. Usa ímanes mais pequenos ou um sólido maior.",
   "lid.error.magnetsThinLid": "A tampa é demasiado fina para estes ímanes: aumenta a espessura para pelo menos {thickness}.",
   "lid.error.magnetsBundle": "Um conjunto não é um único sólido. Agrupa-o primeiro e depois cria a tampa com ímanes.",
+  "lid.error.nestedGroup": "A tampa da caixa não pode ser alterada dentro deste grupo sem alterar o próprio grupo. Desagrupa primeiro o grupo exterior, altera a tampa e volta a agrupar.",
   "lid.error.magnetsKernel": "Não foi possível criar os alojamentos dos ímanes no sólido.",
   "lid.hinge": "Dobradiça",
   "lid.hingeSide": "Lado da dobradiça",

@@ -590,6 +590,12 @@ Pilih penutup atau kotaknya dan klik {{ui:editor.tool.clearance}}. Penutup yang 
 
 Lagi: [Memeriksa kelegaan](chapter:measuring-and-notes#memeriksa-kelegaan)
 
+
+### Bagaimanakah cara menukar penutup selepas saya mengubah kotak?
+
+Pilih kotak atau kumpulan yang mengandungi kotak itu dan buka {{ui:editor.tool.lid}} semula: panel bermula daripada tetapan penutup sedia ada. Ubah apa yang anda mahu, contohnya {{ui:lid.slideSide}}, dan tekan {{ui:lid.apply}}: penutup diubah di tempatnya, lubang dan bahagian lain kekal, dan tiada penutup kedua dibuat. Hanya jika anda menyahkumpulan kumpulan kotak itu sendiri barulah penutup dibuat sebagai penutup baharu.
+
+Lagi: [Penutup untuk jasad terbuka](chapter:edges-and-hollowing#penutup-untuk-jasad-terbuka)
 ### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
 
 Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}.

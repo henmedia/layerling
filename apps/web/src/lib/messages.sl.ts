@@ -996,6 +996,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.error.magnetsNoRoom": "V kotih telesa ni prostora za štiri magnete te velikosti. Vzemi manjše magnete ali večje telo.",
   "lid.error.magnetsThinLid": "Pokrov je za te magnete pretanek: naredi ga vsaj {thickness} debelega.",
   "lid.error.magnetsBundle": "Sveženj ni eno telo. Najprej ga združi v skupino, nato naredi pokrov z magneti.",
+  "lid.error.nestedGroup": "Pokrova škatle v tej skupini ni mogoče spremeniti, ne da bi se spremenila sama skupina. Najprej razdruži zunanjo skupino, spremeni pokrov in ponovno združi.",
   "lid.error.magnetsKernel": "Žepov za magnete ni bilo mogoče izrezati v telo.",
   "lid.hinge": "Tečaj",
   "lid.hingeSide": "Stran tečaja",

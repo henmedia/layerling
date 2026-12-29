@@ -1130,6 +1130,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Det er ikke plass til fire magneter i denne størrelsen i hjørnene på legemet. Velg mindre magneter eller et større legeme.",
   "lid.error.magnetsThinLid": "Lokket er for tynt for disse magnetene: gjør det minst {thickness} tykt.",
   "lid.error.magnetsBundle": "En bunt er ikke ett legeme. Grupper den først, og lag deretter lokket med magneter.",
+  "lid.error.nestedGroup": "Lokket på boksen kan ikke endres inne i denne gruppen uten å endre selve gruppen. Løs opp den ytre gruppen først, endre lokket, og grupper på nytt.",
   "lid.error.magnetsKernel": "Lommene til magnetene kunne ikke skjæres inn i legemet.",
   "lid.hinge": "Hengsel",
   "lid.hingeSide": "Hengselside",

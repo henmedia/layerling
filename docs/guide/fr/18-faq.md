@@ -590,6 +590,12 @@ Sélectionnez le couvercle ou sa boîte et cliquez sur {{ui:editor.tool.clearanc
 
 Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu)
 
+
+### Comment modifier un couvercle après avoir déjà modifié la boîte ?
+
+Sélectionnez la boîte ou le groupe qui la contient et ouvrez de nouveau {{ui:editor.tool.lid}} : le panneau reprend les réglages du couvercle. Modifiez ce que vous souhaitez, par exemple {{ui:lid.slideSide}}, puis cliquez sur {{ui:lid.apply}} : le couvercle est modifié sur place, les trous et autres pièces restent en place et aucun second couvercle n'est créé. Ce n'est que si vous dissociez le propre groupe de la boîte que le couvercle est recréé comme un nouveau.
+
+Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-hollowing#un-couvercle-pour-un-corps-ouvert)
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 
 La pièce dépasse du bord du plateau ou est plus haute que ce que peut construire l'imprimante choisie. Ce n'est qu'une indication, que l'on peut fermer. Choisissez votre imprimante dans les paramètres, ou découpez une pièce trop grande avec {{ui:editor.tool.split}}.

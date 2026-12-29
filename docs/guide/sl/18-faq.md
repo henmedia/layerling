@@ -590,6 +590,12 @@ Izberi pokrov ali njegovo škatlo in klikni {{ui:editor.tool.clearance}}. Pokrov
 
 Več: [Preverjanje zračnosti](chapter:measuring-and-notes#preverjanje-zracnosti)
 
+
+### Kako spremenim pokrov, ko sem škatlo že spremenil?
+
+Izberi škatlo ali skupino, v kateri je, in znova odpri {{ui:editor.tool.lid}}: plošča se začne z nastavitvami tega pokrova. Spremeni, kar želiš, na primer {{ui:lid.slideSide}}, in pritisni {{ui:lid.apply}}: pokrov se spremeni na svojem mestu, luknje in drugi deli ostanejo, drugi pokrov pa ne nastane. Samo če razdružiš lastno skupino same škatle, se pokrov naredi kot nov.
+
+Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 
 Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}.

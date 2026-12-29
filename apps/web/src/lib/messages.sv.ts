@@ -1214,6 +1214,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.error.magnetsNoRoom": "Det finns inte plats för fyra magneter av den här storleken i kroppens hörn. Välj mindre magneter eller en större kropp.",
   "lid.error.magnetsThinLid": "Locket är för tunt för de här magneterna: gör det minst {thickness} tjockt.",
   "lid.error.magnetsBundle": "En bunt är inte en enda kropp. Gruppera den först och skapa sedan locket med magneter.",
+  "lid.error.nestedGroup": "Lådans lock kan inte ändras i den här gruppen utan att ändra själva gruppen. Dela upp den yttre gruppen först, ändra locket och gruppera igen.",
   "lid.error.magnetsKernel": "Fickorna för magneterna kunde inte skäras ut i kroppen.",
   "lid.hinge": "Gångjärn",
   "lid.hingeSide": "Gångjärnssida",
