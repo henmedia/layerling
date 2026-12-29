@@ -79,7 +79,7 @@ Todas as formas da biblioteca em suas seções, cada uma com imagem e nome. O bo
 | {{ui:shape.cone}} | Um cone pontudo ou de topo plano para funis, pés e bicos. Deixe {{ui:prop.topRadius}} em 0 para ponta fina, ou aumente para um topo achatado. |
 | {{ui:shape.curvedCone}} | Um cone cuja lateral curva para dentro como uma corneta ou para fora como uma cúpula, moldado com {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Uma pirâmide de 3 a 24 lados cuja base continua regular ao mudar {{ui:prop.sides}}. Aumente {{ui:prop.topWidth}} acima de 0 para achatar o topo. |
-| {{ui:shape.trapezohedron}} | Uma gema ou dado de jogo de 3 a 24 faces em losango, começando como um dado de dez lados. {{ui:prop.trapezohedronTopFlat}} e {{ui:prop.trapezohedronBottomFlat}} cortam qualquer uma das pontas em plano. |
+| {{ui:shape.trapezohedron}} | Uma gema ou dado de jogo de 6 a 48 faces em losango, começando como um dado de dez lados. {{ui:prop.trapezohedronTopFlat}} e {{ui:prop.trapezohedronBottomFlat}} cortam qualquer uma das pontas em plano. |
 | {{ui:shape.gemstone}} | Uma pedra decorativa em lapidação redonda, esmeralda, princesa, gota, navete ou cabochão. Ative {{ui:prop.gemFlatBack}} para deixar a base plana ao colar ou imprimir sem suportes. |
 | {{ui:shape.roof}} | Um bloco de telhado de duas águas apoiado reto na base. Arraste a alça superior para mudar a altura da cumeeira enquanto a base fica na mesa. |
 | {{ui:shape.roundRoof}} | Um semicilindro deitado no lado plano para arcos, túneis e tampas arredondadas. |

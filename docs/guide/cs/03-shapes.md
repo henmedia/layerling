@@ -79,7 +79,7 @@ Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tla
 | {{ui:shape.cone}} | Špičatý nebo seříznutý kužel pro trychtýře, nožky a trysky. Nech {{ui:prop.topRadius}} na 0 pro ostrou špičku, nebo hodnotu zvyš pro rovný vršek. |
 | {{ui:shape.curvedCone}} | Kužel se stěnou prohnutou dovnitř jako trychtýř trubky nebo ven jako kopule, tvarovaný pomocí {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Jehlan se 3 až 24 stranami, jehož základna zůstává pravidelná i při změně {{ui:prop.sides}}. Zvyš {{ui:prop.topWidth}} nad 0 pro seříznutý vrchol. |
-| {{ui:shape.trapezohedron}} | Tvar drahokamu nebo herní kostky se 3 až 24 kosočtverečnými stěnami, výchozí jako desetistěnná kostka. {{ui:prop.trapezohedronTopFlat}} a {{ui:prop.trapezohedronBottomFlat}} seříznou zvolený hrot na plocho. |
+| {{ui:shape.trapezohedron}} | Tvar drahokamu nebo herní kostky se 6 až 48 kosočtverečnými stěnami, výchozí jako desetistěnná kostka. {{ui:prop.trapezohedronTopFlat}} a {{ui:prop.trapezohedronBottomFlat}} seříznou zvolený hrot na plocho. |
 | {{ui:shape.gemstone}} | Ozdobný kámen v brusu kulatém, smaragdovém, princess, kapky, markýzy nebo kabošon. Zapni {{ui:prop.gemFlatBack}} pro rovnou zadní stranu k lepení a tisku bez podpor. |
 | {{ui:shape.roof}} | Sedlová střecha ležící rovně na své základně. Tažením horního úchytu změníš výšku hřebene, zatímco základna zůstane na podložce. |
 | {{ui:shape.roundRoof}} | Půlválec ležící na rovné straně pro oblouky, tunely a zaoblená víka. |

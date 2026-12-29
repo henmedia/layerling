@@ -79,7 +79,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | {{ui:shape.cone}} | Ein spitzer oder oben abgeflachter Kegel für Trichter, Füße und Düsen. Bei {{ui:prop.topRadius}} auf 0 läuft er spitz zu, darüber entsteht eine flache Oberseite. |
 | {{ui:shape.curvedCone}} | Ein Kegel, dessen Wand sich über {{ui:prop.curvedConeBend}} nach innen wie eine Trompete oder nach außen wie eine Kuppel biegt. |
 | {{ui:shape.pyramid}} | Eine Pyramide mit 3 bis 24 Seiten, deren Grundfläche beim Ändern von {{ui:prop.sides}} gleichmäßig bleibt. Ein Wert über 0 bei {{ui:prop.topWidth}} flacht die Spitze ab. |
-| {{ui:shape.trapezohedron}} | Eine Form aus 3 bis 24 rautenförmigen Flächen, voreingestellt als zehnseitiger Würfel. {{ui:prop.trapezohedronTopFlat}} und {{ui:prop.trapezohedronBottomFlat}} kappen die Spitzen. |
+| {{ui:shape.trapezohedron}} | Eine Form aus 6 bis 48 rautenförmigen Flächen, voreingestellt als zehnseitiger Würfel. {{ui:prop.trapezohedronTopFlat}} und {{ui:prop.trapezohedronBottomFlat}} kappen die Spitzen. |
 | {{ui:shape.gemstone}} | Ein Zierstein im Rund-, Smaragd-, Prinzess-, Tropfen-, Marquise- oder Cabochon-Schliff. Mit {{ui:prop.gemFlatBack}} wird die Unterseite glatt zum Aufkleben und stützenfreien Druck. |
 | {{ui:shape.roof}} | Ein Satteldach, das flach auf seiner Grundfläche liegt. Über den oberen Griff änderst du die Firsthöhe, während die Basis auf der Platte bleibt. |
 | {{ui:shape.roundRoof}} | Ein liegender Halbzylinder für Bögen, Tunnel und abgerundete Deckel. |
@@ -99,7 +99,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | {{ui:shape.tube}} | Ein gerades hohles Rohr oder eine Buchse mit rundem, eckigem, sechs- oder achteckigem Profil. Zwei Werte aus {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} und {{ui:prop.bentTubeWall}} ergeben den dritten. |
 | {{ui:shape.bentTube}} | Ein Rohr oder U-Kanal aus bis zu zwölf geraden Stücken und Bögen für Leitungen und Kabel. Ein U-Kanal bekommt auf Wunsch einen {{ui:prop.uChannelLid}}. |
 | {{ui:shape.vase}} | Ein Gefäß mit eigener Form, Rippen, Drehung und Mustern für Vasen und Körbe. Mit {{ui:prop.vaseVaseMode}} druckt es sich in einer durchgehenden Spiralwand. |
-| {{ui:vase.purposePot}} | Ein Pflanztopf mit {{ui:prop.vaseDrainHoles}} im Boden und auf Wunsch passendem {{ui:prop.vaseSaucer}}, Einsatz oder Wandhalter. |
+| {{ui:vase.purposePot}} | Ein Pflanztopf, auf Wunsch mit {{ui:prop.vaseSaucer}}, Einsatz oder Wandhalter. {{ui:prop.vaseDrainHoles}} im Boden lassen überschüssiges Wasser ab. |
 | {{ui:prop.vaseLamp}} | Ein stützenfreier Lampenschirm in Kegel-, Glocken-, Kuppel-, Laternen- oder Trommelform mit Fassungsträger oder Sockel. {{ui:prop.vaseLampBulb}} prüft, ob das Leuchtmittel hineinpasst. |
 
 **{{ui:library.section.holes}}**
@@ -131,7 +131,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 
 | Form | Wofür sie da ist |
 | --- | --- |
-| {{ui:shape.screwBoss}} | Ein runder Schraubdom mit angefaster Bohrung für Einschmelzmuttern oder Schneidschrauben in Gehäusen. Über {{ui:prop.screwBossFastener}} wählst du die Befestigung, {{ui:prop.screwBossGussets}} stützen hohe Dome ab. |
+| {{ui:shape.screwBoss}} | Ein runder Schraubdom mit angefaster Bohrung für Einschmelzmuttern oder Schneidschrauben in Gehäusen. Unter {{ui:prop.screwBossFastener}} stellst du ein, was hineinkommt; {{ui:prop.screwBossGussets}} stützen hohe Dome ab. |
 | {{ui:shape.snapFit}} | Ein federnder Schnapphaken mit Gegenstück, damit Deckel ohne Schrauben einrasten. {{ui:prop.snapFitPart}} setzt beide Teile oder nur eines, und {{ui:prop.snapFitRetainAngle}} bestimmt, ob sich der Verschluss wieder öffnen lässt. |
 | {{ui:shape.latch}} | Ein äußerer Kistenverschluss aus zwei Wandstiften und einem aufsteckbaren Bügel. Über {{ui:prop.snapFitPart}} platzierst du beide zusammen oder getrennt, und {{ui:prop.latchSpacing}} passt ihn an die Trennfuge an. |
 | {{ui:shape.rib}} | Eine gerade Rippe oder dreieckige Eckstütze, die dünne Wände und Böden versteift. {{ui:prop.ribFoot}} ergänzt eine breitere Grundplatte für sicheren Halt auf dem Druckbett. |
@@ -144,7 +144,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | {{ui:shape.gear}} | Erzeugt über {{ui:inspector.gearType}} Stirn-, Schräg-, Pfeil-, Kegel-, Hohl-, Schnecken- und Sperrräder sowie Zahnstangen und Schnecken. Zusammenlaufende Räder brauchen denselben {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Setzt eine Schnecke samt passendem Schneckenrad direkt im Eingriff ein, ideal für kompakte Winkelantriebe mit hoher Untersetzung. |
 | {{ui:shape.hirth}} | Eine verzahnte Kupplungsscheibe, die mit einer umgedrehten Kopie in festen Winkelstufen einrastet. Mit {{ui:prop.hirthProfile}} auf {{ui:hirth.profileSaw}} sperrt sie nur in eine Richtung. |
-| {{ui:shape.pulley}} | Eine GT2-Zahnriemen- oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. {{ui:prop.pulleyGroove}} wählt die Rillenart, {{ui:prop.pulleyBearing}} ergänzt bei Bedarf einen Lagersitz. |
+| {{ui:shape.pulley}} | Eine GT2-Zahnriemen- oder Keilriemenscheibe mit Bordscheiben, Nabe und Wellen- oder Lagerbohrung. Unter {{ui:prop.pulleyGroove}} legst du den Riementyp fest, {{ui:prop.pulleyBearing}} nimmt auf Wunsch ein Kugellager auf. |
 | {{ui:shape.ropePulley}} | Eine Seilrolle mit halbrunder Rille und seitlichen Bordscheiben für Schnüre, Seile und Züge, auf Wunsch mit {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.bearing}} | Ein in einem Stück gedrucktes Gleitlager aus zwei unverlierbaren Ringen, das ohne Stützen druckt. Wähle eine {{ui:prop.bearingPreset}} wie 608 und passe {{ui:prop.bearingClearance}} an deinen Drucker an. |
 | {{ui:shape.stepperMotor}} | Eine maßgetreue NEMA-17-Schrittmotor-Vorlage für Halter und Gehäuse. Als {{ui:inspector.hole}} mit {{ui:stepperMotor.clearance}} und {{ui:stepperMotor.pilotReach}} schneidet sie Zentrierung, Schrauben und Stecker direkt aus. |
@@ -197,7 +197,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | Form | Wofür sie da ist |
 | --- | --- |
 | {{ui:shape.star}} | Ein Stern für Deko, Stempel und Aussparungen. Über {{ui:prop.starPoints}} und {{ui:prop.starInnerSize}} wird er von spitz strahlend bis kompakt. |
-| {{ui:shape.heart}} | Ein 3D-Herz für Geschenke, Anhänger und Einlagen. {{ui:prop.heartTipFillet}} rundet die untere Spitze weich ab, und {{ui:editor.tool.cookieCutter}} macht daraus eine Ausstechform. |
+| {{ui:shape.heart}} | Ein 3D-Herz für Geschenke, Anhänger und Einlagen. {{ui:prop.heartTipFillet}} rundet die untere Spitze weich ab, und mit {{ui:editor.tool.cookieCutter}} kannst du damit Plätzchen ausstechen. |
 | {{ui:shape.crescent}} | Eine Mondsichel für Schmuck, Anhänger und Einlagen. {{ui:prop.crescentThickness}} macht die Sichel schmal oder kräftig, und {{ui:prop.crescentTipFillet}} rundet die beiden Spitzen ab. |
 | {{ui:shape.knurl}} | Ein runder Griffzylinder mit geraden, gekreuzten oder weichen runden Rillen für Knöpfe und Werkzeuggriffe, wählbar über {{ui:prop.knurlPattern}}. |
 | {{ui:shape.patties}} | Eine Platte mit wiederkehrenden Löchern oder erhabenen Figuren (Waben, Gitter, Streifen, Herzen) für Schablonen, Lüftungsgitter und Stempel, einstellbar über {{ui:prop.pattiesPattern}} und {{ui:prop.pattiesMode}}. |

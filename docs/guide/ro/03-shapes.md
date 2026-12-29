@@ -79,7 +79,7 @@ Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și num
 | {{ui:shape.cone}} | Un con ascuțit sau trunchiat pentru pâlnii, piciorușe și duze. Lasă {{ui:prop.topRadius}} la 0 pentru un vârf ascuțit sau mărește-l pentru un capăt plat. |
 | {{ui:shape.curvedCone}} | Un con al cărui perete se curbează spre interior ca o trompetă sau spre exterior ca o cupolă, modelat cu {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | O piramidă cu 3 până la 24 de laturi a cărei bază rămâne regulată când schimbi {{ui:prop.sides}}. Ridică {{ui:prop.topWidth}} peste 0 pentru un vârf plat. |
-| {{ui:shape.trapezohedron}} | O formă de nestemată sau zar cu 3 până la 24 de fețe în formă de romb, pornind ca un zar cu zece fețe. {{ui:prop.trapezohedronTopFlat}} și {{ui:prop.trapezohedronBottomFlat}} retează plat vârful respectiv. |
+| {{ui:shape.trapezohedron}} | O formă de nestemată sau zar cu 6 până la 48 de fețe în formă de romb, pornind ca un zar cu zece fețe. {{ui:prop.trapezohedronTopFlat}} și {{ui:prop.trapezohedronBottomFlat}} retează plat vârful respectiv. |
 | {{ui:shape.gemstone}} | O piatră decorativă în tăietură rotundă, smarald, princess, pară, marchiză sau cabochon. Activează {{ui:prop.gemFlatBack}} pentru a tăia baza plată la lipire și printare fără suporturi. |
 | {{ui:shape.roof}} | Un acoperiș în două ape așezat plat pe bază. Trage mânerul de sus pentru a schimba înălțimea coamei în timp ce baza rămâne pe placă. |
 | {{ui:shape.roundRoof}} | Un semicilindru culcat pe partea plată pentru arcade, tuneluri și capace rotunjite. |

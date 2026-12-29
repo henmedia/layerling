@@ -79,7 +79,7 @@ Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luett
 | {{ui:shape.cone}} | Terävä- tai tasakärkinen kartio suppiloille, jaloille ja suuttimille. Pidä {{ui:prop.topRadius}} arvossa 0 terävää kärkeä varten tai nosta sitä tasaisen yläpinnan saamiseksi. |
 | {{ui:shape.curvedCone}} | Kartio, jonka kylki kaartuu sisäänpäin kuin trumpetti tai ulospäin kuin kupoli asetuksella {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | 3–24-sivuinen pyramidi, jonka pohja pysyy tasasivuisena muuttaessasi arvoa {{ui:prop.sides}}. Nosta arvoa {{ui:prop.topWidth}} yli 0:n saadaksesi tasaisen huipun. |
-| {{ui:shape.trapezohedron}} | 3–24 vinoneliötahkoista muodostuva jalokivi- tai noppamuoto, joka alkaa kymmentahoisena noppana. {{ui:prop.trapezohedronTopFlat}} ja {{ui:prop.trapezohedronBottomFlat}} leikkaavat kärjet tasaisiksi. |
+| {{ui:shape.trapezohedron}} | 6–48 vinoneliötahkoista muodostuva jalokivi- tai noppamuoto, joka alkaa kymmentahoisena noppana. {{ui:prop.trapezohedronTopFlat}} ja {{ui:prop.trapezohedronBottomFlat}} leikkaavat kärjet tasaisiksi. |
 | {{ui:shape.gemstone}} | Koristekivi pyöreänä, smaragdi-, prinsessa-, päärynä-, markiisi- tai cabochon-hionnana. Kytke {{ui:prop.gemFlatBack}} päälle tasaisen liimattavan ja tuetta tulostuvan pohjan saamiseksi. |
 | {{ui:shape.roof}} | Harjakatto, joka makaa tasaisesti pohjansa päällä. Vedä yläkahvasta muuttaaksesi harjan korkeutta pohjan pysyessä tulostusalustalla. |
 | {{ui:shape.roundRoof}} | Tasaisen sivunsa varassa makaava puolisylinteri holveille, tunneleille ja pyöristetyille kansille. |

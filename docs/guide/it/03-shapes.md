@@ -79,7 +79,7 @@ Tutte le forme della libreria nelle loro sezioni, ciascuna con immagine e nome. 
 | {{ui:shape.cone}} | Un cono appuntito o tronco per imbuti, piedini e ugelli. Tieni {{ui:prop.topRadius}} a 0 per una punta netta, oppure alzalo per una cima piatta. |
 | {{ui:shape.curvedCone}} | Un cono la cui parete si curva verso l'interno a tromba o verso l'esterno a cupola, modellato con {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Una piramide da 3 a 24 lati la cui base resta regolare quando cambi {{ui:prop.sides}}. Porta {{ui:prop.topWidth}} sopra 0 per appiattire la punta. |
-| {{ui:shape.trapezohedron}} | Una gemma o un dado da gioco da 3 a 24 facce a rombo, impostato inizialmente come dado a dieci facce. {{ui:prop.trapezohedronTopFlat}} e {{ui:prop.trapezohedronBottomFlat}} tagliano in piano le due punte. |
+| {{ui:shape.trapezohedron}} | Una gemma o un dado da gioco da 6 a 48 facce a rombo, impostato inizialmente come dado a dieci facce. {{ui:prop.trapezohedronTopFlat}} e {{ui:prop.trapezohedronBottomFlat}} tagliano in piano le due punte. |
 | {{ui:shape.gemstone}} | Una pietra decorativa a taglio tondo, smeraldo, princess, goccia, marquise o cabochon. Attiva {{ui:prop.gemFlatBack}} per appiattire il fondo e stamparla o incollarla senza supporti. |
 | {{ui:shape.roof}} | Un blocco a tetto spiovente appoggiato in piano sulla sua base. Trascina la maniglia superiore per cambiare l'altezza del colmo lasciando la base sul piano. |
 | {{ui:shape.roundRoof}} | Un semicilindro sdraiato sul lato piatto per archi, gallerie e coperchi arrotondati. |

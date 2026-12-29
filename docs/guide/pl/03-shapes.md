@@ -79,7 +79,7 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 | {{ui:shape.cone}} | Ostry lub ścięty stożek na lejki, nóżki i dysze. Zostaw {{ui:prop.topRadius}} na 0 dla ostrego czubka albo zwiększ wartość, aby spłaszczyć wierzchołek. |
 | {{ui:shape.curvedCone}} | Stożek o ściance wygiętej do środka jak trąbka lub na zewnątrz jak kopuła, kształtowanej przez {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Ostrosłup o 3 do 24 ściankach, którego podstawa pozostaje foremna przy zmianie {{ui:prop.sides}}. Podnieś {{ui:prop.topWidth}} powyżej 0, aby ściąć czubek. |
-| {{ui:shape.trapezohedron}} | Bryła o 3 do 24 rombowych ściankach przypominająca klejnot lub kostkę do gry, domyślnie dziesięciościenną. {{ui:prop.trapezohedronTopFlat}} i {{ui:prop.trapezohedronBottomFlat}} ścinają wybrany wierzchołek na płasko. |
+| {{ui:shape.trapezohedron}} | Bryła o 6 do 48 rombowych ściankach przypominająca klejnot lub kostkę do gry, domyślnie dziesięciościenną. {{ui:prop.trapezohedronTopFlat}} i {{ui:prop.trapezohedronBottomFlat}} ścinają wybrany wierzchołek na płasko. |
 | {{ui:shape.gemstone}} | Ozdobny kamień o szlifie okrągłym, szmaragdowym, princess, łezki, markizy lub kaboszonowym. Włącz {{ui:prop.gemFlatBack}}, aby spłaszczyć spód do przyklejenia i druku bez podpór. |
 | {{ui:shape.roof}} | Dwuspadowy dach leżący płasko na podstawie. Przeciągnij górny uchwyt, by zmienić wysokość kalenicy, gdy podstawa zostaje na stole. |
 | {{ui:shape.roundRoof}} | Leżący na płaskiej stronie półwalec na łuki, tunele i zaokrąglone pokrywy. |

@@ -79,7 +79,7 @@ Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen 
 | {{ui:shape.cone}} | En spetsig eller plattoppad kon för trattar, fötter och munstycken. Håll {{ui:prop.topRadius}} på 0 för en skarp spets, eller höj den för en platt topp. |
 | {{ui:shape.curvedCone}} | En kon vars sida svänger inåt som en trumpet eller utåt som en kupol, formad med {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | En pyramid med 3 till 24 sidor vars bas förblir liksidig när du ändrar {{ui:prop.sides}}. Höj {{ui:prop.topWidth}} över 0 för en platt topp. |
-| {{ui:shape.trapezohedron}} | En form med 3 till 24 rombformade ytor för ädelstenar eller tärningar, som börjar som en tiosidig tärning. {{ui:prop.trapezohedronTopFlat}} och {{ui:prop.trapezohedronBottomFlat}} skär spetsarna platta. |
+| {{ui:shape.trapezohedron}} | En form med 6 till 48 rombformade ytor för ädelstenar eller tärningar, som börjar som en tiosidig tärning. {{ui:prop.trapezohedronTopFlat}} och {{ui:prop.trapezohedronBottomFlat}} skär spetsarna platta. |
 | {{ui:shape.gemstone}} | En prydnadssten i rund-, smaragd-, princess-, päron-, marquise- eller cabochonslipning. Slå på {{ui:prop.gemFlatBack}} för att göra undersidan plan för limning och stödfri utskrift. |
 | {{ui:shape.roof}} | Ett sadeltak som ligger plant på sin bas. Dra i det övre handtaget för att ändra nockhöjden medan basen ligger kvar på byggplattan. |
 | {{ui:shape.roundRoof}} | En liggande halvcylinder på sin platta sida för valv, tunnlar och rundade lock. |

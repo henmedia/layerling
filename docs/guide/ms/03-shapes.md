@@ -79,7 +79,7 @@ Setiap bentuk dalam pustaka mengikut bahagiannya, lengkap dengan gambar dan nama
 | {{ui:shape.cone}} | Kon berhujung tajam atau rata di atas untuk corong, kaki dan muncung. Kekalkan {{ui:prop.topRadius}} pada 0 untuk hujung tajam, atau naikkan nilainya untuk bahagian atas yang rata. |
 | {{ui:shape.curvedCone}} | Kon yang sisinya melengkung ke dalam seperti trompet atau ke luar seperti kubah, dibentuk menggunakan {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Piramid 3 hingga 24 sisi yang tapaknya kekal sekata apabila anda menukar {{ui:prop.sides}}. Naikkan {{ui:prop.topWidth}} melebihi 0 untuk bahagian atas yang rata. |
-| {{ui:shape.trapezohedron}} | Bentuk permata atau dadu permainan 3 hingga 24 sisi dengan muka berbentuk berlian, bermula sebagai dadu sepuluh sisi. {{ui:prop.trapezohedronTopFlat}} dan {{ui:prop.trapezohedronBottomFlat}} memotong hujung atas atau bawah supaya rata. |
+| {{ui:shape.trapezohedron}} | Bentuk permata atau dadu permainan 6 hingga 48 sisi dengan muka berbentuk berlian, bermula sebagai dadu sepuluh sisi. {{ui:prop.trapezohedronTopFlat}} dan {{ui:prop.trapezohedronBottomFlat}} memotong hujung atas atau bawah supaya rata. |
 | {{ui:shape.gemstone}} | Batu hiasan dalam potongan bulat, zamrud, puteri, pir, marquise atau cabochon. Hidupkan {{ui:prop.gemFlatBack}} untuk meratakan bahagian bawah supaya mudah dilekat dan dicetak tanpa penyokong. |
 | {{ui:shape.roof}} | Blok bumbung berceruram yang terletak rata di atas tapaknya. Seret pemegang atas untuk mengubah ketinggian puncaknya sementara tapak kekal di atas plat cetak. |
 | {{ui:shape.roundRoof}} | Separuh silinder yang berbaring di atas sisi ratanya untuk gerbang, terowong dan penutup melengkung. |

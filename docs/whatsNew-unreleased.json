@@ -16,14 +16,14 @@
   },
   {
     "title": {
-      "en": "Help cards for many more tools",
-      "de": "Hilfekarten für viele weitere Werkzeuge",
-      "da": "Hjælpekort til mange flere værktøjer"
+      "en": "Help cards for many more tools and all shapes",
+      "de": "Hilfekarten für viele weitere Werkzeuge und alle Formen",
+      "da": "Hjælpekort til mange flere værktøjer og alle former"
     },
     "body": {
-      "en": "Rest the mouse on a tool for a second, and a small card says what it does, often with a picture. This now also works in sketch mode, in the view bar and for the buttons at the top. Nine tools of the ribbon that had only text now show a picture.\n\nThe cards also come up on greyed-out buttons. On a tablet, \"Interactive Help\" (the question mark, then tap a tool) shows the same. If the name is enough for you, switch off \"Help cards for tools\" in the settings.",
-      "de": "Lass die Maus eine Sekunde auf einem Werkzeug ruhen, und eine kleine Karte sagt, was es tut, oft mit Bild. Das geht jetzt auch im Skizzenmodus, in der Ansichtsleiste und bei den Knöpfen ganz oben. Neun Werkzeuge im Menüband, die nur Text hatten, zeigen nun ein Bild.\n\nDie Karten erscheinen auch bei ausgegrauten Knöpfen. Auf dem Tablet zeigt die „Interaktive Hilfe“ dasselbe (Fragezeichen, dann ein Werkzeug antippen). Genügt dir der Name, schalte „Hilfekarten für Werkzeuge“ in den Einstellungen aus.",
-      "da": "Lad musen hvile et sekund på et værktøj, så fortæller et lille kort, hvad det gør, ofte med et billede. Det virker nu også i skitsetilstand, i visningslinjen og på knapperne øverst. Ni værktøjer i båndet, der kun havde tekst, viser nu et billede.\n\nKortene kommer også frem på nedtonede knapper. På en tablet viser den interaktive hjælp det samme (spørgsmålstegnet, og tryk så på et værktøj). Er navnet nok for dig, kan du slå \"Hjælpekort til værktøjer\" fra i indstillingerne."
+      "en": "Rest the mouse on a tool for a second, and a small card says what it does, often with a picture. This now also works in sketch mode, in the view bar and for the buttons at the top. Nine tools of the ribbon that had only text now show a picture.\n\nEvery shape in the library has a card too. It stands beside the library and says what the shape is for and which setting is worth knowing.\n\nThe cards also come up on greyed-out buttons. On a tablet, \"Interactive Help\" (the question mark, then tap a tool) shows the same. If the name is enough for you, switch off \"Help cards for tools\" in the settings.",
+      "de": "Lass die Maus eine Sekunde auf einem Werkzeug ruhen, und eine kleine Karte sagt, was es tut, oft mit Bild. Das geht jetzt auch im Skizzenmodus, in der Ansichtsleiste und bei den Knöpfen ganz oben. Neun Werkzeuge im Menüband, die nur Text hatten, zeigen nun ein Bild.\n\nAuch jede Form in der Formenbibliothek hat eine Karte. Sie steht neben der Bibliothek und sagt, wofür die Form gut ist und welche Einstellung sich lohnt.\n\nDie Karten erscheinen auch bei ausgegrauten Knöpfen. Auf dem Tablet zeigt die „Interaktive Hilfe“ dasselbe (Fragezeichen, dann ein Werkzeug antippen). Genügt dir der Name, schalte „Hilfekarten für Werkzeuge“ in den Einstellungen aus.",
+      "da": "Lad musen hvile et sekund på et værktøj, så fortæller et lille kort, hvad det gør, ofte med et billede. Det virker nu også i skitsetilstand, i visningslinjen og på knapperne øverst. Ni værktøjer i båndet, der kun havde tekst, viser nu et billede.\n\nHver form i formbiblioteket har også et kort. Det står ved siden af biblioteket og fortæller, hvad formen er god til, og hvilken indstilling der er værd at kende.\n\nKortene kommer også frem på nedtonede knapper. På en tablet viser den interaktive hjælp det samme (spørgsmålstegnet, og tryk så på et værktøj). Er navnet nok for dig, kan du slå \"Hjælpekort til værktøjer\" fra i indstillingerne."
     },
     "guide": {
       "section": "interactiveHelp"

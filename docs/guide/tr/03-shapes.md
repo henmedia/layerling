@@ -79,7 +79,7 @@ Kütüphanedeki tüm şekiller, bölümlerine göre resmi ve adıyla birlikte. L
 | {{ui:shape.cone}} | Huniler, ayaklar ve nozullar için sivri veya düz tepeli koni. Sivri uç için {{ui:prop.topRadius}} değerini 0 bırakın, düz tepe için yükseltin. |
 | {{ui:shape.curvedCone}} | Yan yüzeyi trompet gibi içe veya kubbe gibi dışa kavislenen koni; eğim {{ui:prop.curvedConeBend}} ile şekillendirilir. |
 | {{ui:shape.pyramid}} | {{ui:prop.sides}} değiştirildiğinde tabanı düzgün kalan 3–24 kenarlı piramit. Düz bir tepe için {{ui:prop.topWidth}} değerini 0 üstüne çıkarın. |
-| {{ui:shape.trapezohedron}} | Başlangıçta on yüzlü zar olarak gelen, baklava dilimi yüzeyli 3–24 kenarlı taş veya oyun zarı şekli. {{ui:prop.trapezohedronTopFlat}} ve {{ui:prop.trapezohedronBottomFlat}} ayarları uçları düz keser. |
+| {{ui:shape.trapezohedron}} | Başlangıçta on yüzlü zar olarak gelen, baklava dilimi yüzeyli 6–48 yüzlü taş veya oyun zarı şekli. {{ui:prop.trapezohedronTopFlat}} ve {{ui:prop.trapezohedronBottomFlat}} ayarları uçları düz keser. |
 | {{ui:shape.gemstone}} | Yuvarlak, zümrüt, prenses, damla, markiz veya kabaşon kesimli süs taşı. Desteksiz baskı ve yapıştırma için altını düz kesmek üzere {{ui:prop.gemFlatBack}} seçeneğini açın. |
 | {{ui:shape.roof}} | Tabanı düz olarak zemine oturan beşik çatı bloğu. Tabanı plakada sabit tutarak mahya yüksekliğini değiştirmek için üst tutamacı sürükleyin. |
 | {{ui:shape.roundRoof}} | Kemerler, tüneller ve yuvarlak kapaklar için düz tarafı üzerine yatan yarım silindir. |

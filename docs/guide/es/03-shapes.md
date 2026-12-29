@@ -79,7 +79,7 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 | {{ui:shape.cone}} | Un cono puntiagudo o truncado para embudos, patas y boquillas. Deja {{ui:prop.topRadius}} en 0 para una punta afilada o súbelo para una cima plana. |
 | {{ui:shape.curvedCone}} | Un cono cuya pared se curva hacia dentro como una trompeta o hacia fuera como una cúpula, moldeado con {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Una pirámide de 3 a 24 lados cuya base sigue siendo regular al cambiar {{ui:prop.sides}}. Sube {{ui:prop.topWidth}} por encima de 0 para truncar la punta. |
-| {{ui:shape.trapezohedron}} | Una gema o dado de juego de 3 a 24 caras en forma de rombo, por defecto un dado de diez caras. {{ui:prop.trapezohedronTopFlat}} y {{ui:prop.trapezohedronBottomFlat}} cortan planas cualquiera de las puntas. |
+| {{ui:shape.trapezohedron}} | Una gema o dado de juego de 6 a 48 caras en forma de rombo, por defecto un dado de diez caras. {{ui:prop.trapezohedronTopFlat}} y {{ui:prop.trapezohedronBottomFlat}} cortan planas cualquiera de las puntas. |
 | {{ui:shape.gemstone}} | Una piedra decorativa en talla brillante, esmeralda, princesa, pera, marquesa o cabujón. Activa {{ui:prop.gemFlatBack}} para dejar la base plana al pegar o imprimir sin soportes. |
 | {{ui:shape.roof}} | Un bloque de tejado a dos aguas apoyado plano sobre su base. Arrastra el tirador superior para cambiar la altura de la cumbrera mientras la base sigue en la placa. |
 | {{ui:shape.roundRoof}} | Un medio cilindro tumbado sobre su cara plana para arcos, túneles y tapas redondeadas. |

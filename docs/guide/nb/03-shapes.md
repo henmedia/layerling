@@ -79,7 +79,7 @@ Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappe
 | {{ui:shape.cone}} | En spiss eller flat-toppet kjegle for trakter, føtter og dyser. Hold {{ui:prop.topRadius}} på 0 for en skarp spiss, eller øk den for en flat topp. |
 | {{ui:shape.curvedCone}} | En kjegle der veggen buer innover som en trompet eller utover som en kuppel, formet med {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | En pyramide med 3 til 24 sider der grunnflaten forblir likesidet når du endrer {{ui:prop.sides}}. Øk {{ui:prop.topWidth}} over 0 for en flat topp. |
-| {{ui:shape.trapezohedron}} | En form med 3 til 24 rombeformede flater for edelstener eller terninger, som starter som en tisidet terning. {{ui:prop.trapezohedronTopFlat}} og {{ui:prop.trapezohedronBottomFlat}} kutter spissene flate. |
+| {{ui:shape.trapezohedron}} | En form med 6 til 48 rombeformede flater for edelstener eller terninger, som starter som en tisidet terning. {{ui:prop.trapezohedronTopFlat}} og {{ui:prop.trapezohedronBottomFlat}} kutter spissene flate. |
 | {{ui:shape.gemstone}} | En pyntestein i rund-, smaragd-, princess-, pære-, marquise- eller cabochonsliping. Slå på {{ui:prop.gemFlatBack}} for å gjøre bunnen flat til liming og støttefri printing. |
 | {{ui:shape.roof}} | Et saltak som ligger flatt på grunnflaten. Dra i det øverste håndtaket for å endre mønehøyden mens basen blir på byggeplaten. |
 | {{ui:shape.roundRoof}} | En liggende halvsylinder på den flate siden for buer, tunneler og avrundede lokk. |

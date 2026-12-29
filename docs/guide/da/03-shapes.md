@@ -79,7 +79,7 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.cone}} | En spids eller fladtoppet kegle til tragte, fødder og dyser. Hold {{ui:prop.topRadius}} på 0 for en skarp spids, eller hæv den for en flad top. |
 | {{ui:shape.curvedCone}} | En kegle hvis side buer indad som en trompet eller udad som en kuppel, formet med {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | En pyramide med 3 til 24 sider, hvor grundfladen forbliver ligesidet, når du ændrer {{ui:prop.sides}}. Hæv {{ui:prop.topWidth}} over 0 for en flad top. |
-| {{ui:shape.trapezohedron}} | En form med 3 til 24 rombeformede flader til ædelsten eller terninger, som starter som en tisidet terning. {{ui:prop.trapezohedronTopFlat}} og {{ui:prop.trapezohedronBottomFlat}} skærer spidserne flade. |
+| {{ui:shape.trapezohedron}} | En form med 6 til 48 rombeformede flader til ædelsten eller terninger, som starter som en tisidet terning. {{ui:prop.trapezohedronTopFlat}} og {{ui:prop.trapezohedronBottomFlat}} skærer spidserne flade. |
 | {{ui:shape.gemstone}} | En pyntesten i rund-, smaragd-, princess-, pære-, marquise- eller cabochonslibning. Slå {{ui:prop.gemFlatBack}} til for at gøre bunden flad til limning og print uden støtte. |
 | {{ui:shape.roof}} | Et saddeltag der ligger fladt på sin grundflade. Træk i det øverste håndtag for at ændre rygningens højde, mens bunden bliver på byggepladen. |
 | {{ui:shape.roundRoof}} | En liggende halvcylinder på sin flade side til buer, tunneller og afrundede låg. |

@@ -79,7 +79,7 @@ Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De kn
 | {{ui:shape.cone}} | Een spitse of afgeplatte kegel voor trechters, pootjes en spuitmonden. Houd {{ui:prop.topRadius}} op 0 voor een scherpe punt, of verhoog dit voor een platte bovenkant. |
 | {{ui:shape.curvedCone}} | Een kegel waarvan de zijwand met {{ui:prop.curvedConeBend}} naar binnen buigt als een trompet of naar buiten als een koepel. |
 | {{ui:shape.pyramid}} | Een piramide met 3 tot 24 zijden waarvan het grondvlak gelijkzijdig blijft als je {{ui:prop.sides}} wijzigt. Verhoog {{ui:prop.topWidth}} boven 0 voor een platte top. |
-| {{ui:shape.trapezohedron}} | Een vorm van 3 tot 24 ruitvormige vlakken voor edelstenen of dobbelstenen, standaard een tienzijdige dobbelsteen. {{ui:prop.trapezohedronTopFlat}} en {{ui:prop.trapezohedronBottomFlat}} snijden de punten plat af. |
+| {{ui:shape.trapezohedron}} | Een vorm van 6 tot 48 ruitvormige vlakken voor edelstenen of dobbelstenen, standaard een tienzijdige dobbelsteen. {{ui:prop.trapezohedronTopFlat}} en {{ui:prop.trapezohedronBottomFlat}} snijden de punten plat af. |
 | {{ui:shape.gemstone}} | Een siersteen in rond-, smaragd-, prinses-, peer-, marquise- of cabochonslijpsel. Zet {{ui:prop.gemFlatBack}} aan om de onderkant vlak te maken voor lijmen en printen zonder steunen. |
 | {{ui:shape.roof}} | Een zadeldak dat vlak op zijn basis ligt. Sleep de bovenste hendel om de nokhoogte aan te passen terwijl de basis op de bouwplaat blijft. |
 | {{ui:shape.roundRoof}} | Een liggende halve cilinder op de platte kant voor bogen, tunnels en afgeronde deksels. |

@@ -79,7 +79,7 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:shape.cone}} | Un cône pointu ou tronqué pour entonnoirs, pieds et buses. Laisse {{ui:prop.topRadius}} à 0 pour une pointe nette, ou augmente-le pour un sommet plat. |
 | {{ui:shape.curvedCone}} | Un cône dont la paroi s'incurve vers l'intérieur comme une trompette ou vers l'extérieur comme un dôme, modelé avec {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Une pyramide de 3 à 24 côtés dont la base reste régulière quand tu modifies {{ui:prop.sides}}. Passe {{ui:prop.topWidth}} au-dessus de 0 pour aplatir le sommet. |
-| {{ui:shape.trapezohedron}} | Une forme de gemme ou de dé de jeu de 3 à 24 faces en losange, réglée au départ comme un dé à dix faces. {{ui:prop.trapezohedronTopFlat}} et {{ui:prop.trapezohedronBottomFlat}} tronquent chaque pointe. |
+| {{ui:shape.trapezohedron}} | Une forme de gemme ou de dé de jeu de 6 à 48 faces en losange, réglée au départ comme un dé à dix faces. {{ui:prop.trapezohedronTopFlat}} et {{ui:prop.trapezohedronBottomFlat}} tronquent chaque pointe. |
 | {{ui:shape.gemstone}} | Une pierre décorative en taille ronde, émeraude, princesse, poire, marquise ou cabochon. Active {{ui:prop.gemFlatBack}} pour aplatir le dessous et coller ou imprimer sans supports. |
 | {{ui:shape.roof}} | Un bloc de toit à deux pans posé à plat sur sa base. Tire la poignée supérieure pour changer la hauteur du faîtage tout en gardant la base sur le plateau. |
 | {{ui:shape.roundRoof}} | Un demi-cylindre posé sur sa face plate pour arches, tunnels et couvercles arrondis. |

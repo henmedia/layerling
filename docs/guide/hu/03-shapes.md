@@ -79,7 +79,7 @@ A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista f
 | {{ui:shape.cone}} | Hegyes vagy csonka kúp tölcsérekhez, lábakhoz és fúvókákhoz. Hegyes csúcshoz hagyd {{ui:prop.topRadius}} értékét 0-n, lapos tetőhöz növeld. |
 | {{ui:shape.curvedCone}} | Olyan kúp, amelynek oldala trombitaszerűen befelé vagy kupolaszerűen kifelé ível, formázható {{ui:prop.curvedConeBend}} segítségével. |
 | {{ui:shape.pyramid}} | 3–24 oldalú gúla, amelynek alapja szabályos marad {{ui:prop.sides}} módosításakor. Emeld {{ui:prop.topWidth}} értékét 0 fölé a lapos tetőhöz. |
-| {{ui:shape.trapezohedron}} | 3–24 rombuszlappal határolt drágakő vagy dobókocka forma, alapból tízoldalú dobókockaként. {{ui:prop.trapezohedronTopFlat}} és {{ui:prop.trapezohedronBottomFlat}} laposra vágja bármelyik csúcsot. |
+| {{ui:shape.trapezohedron}} | 6–48 rombuszlappal határolt drágakő vagy dobókocka forma, alapból tízoldalú dobókockaként. {{ui:prop.trapezohedronTopFlat}} és {{ui:prop.trapezohedronBottomFlat}} laposra vágja bármelyik csúcsot. |
 | {{ui:shape.gemstone}} | Díszkő kerek, smaragd, princess, csepp, marquise vagy cabochon csiszolással. Kapcsold be {{ui:prop.gemFlatBack}} opciót, hogy az alja lapos legyen ragasztáshoz és támasz nélküli nyomtatáshoz. |
 | {{ui:shape.roof}} | Alapján fekvő nyeregtető-tömb. Húzd a felső fogantyút a gerincmagasság módosításához, miközben az alap a tárgyasztalon marad. |
 | {{ui:shape.roundRoof}} | Lapos oldalán fekvő félhenger ívekhez, alagutakhoz és lekerekített fedelekhez. |

@@ -79,7 +79,7 @@ Every shape of the library in its sections, with its picture and name. The butto
 | {{ui:shape.cone}} | A pointed or flat-topped cone for funnels, feet and nozzles. Keep {{ui:prop.topRadius}} at 0 for a sharp tip, or raise it for a flat top. |
 | {{ui:shape.curvedCone}} | A cone whose side curves inward like a trumpet or outward like a dome, shaped with {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | A 3- to 24-sided pyramid whose base stays even-sided when you change {{ui:prop.sides}}. Raise {{ui:prop.topWidth}} above 0 for a flat top. |
-| {{ui:shape.trapezohedron}} | A 3- to 24-sided gem or game-die shape with diamond-shaped faces, starting as a ten-sided die. {{ui:prop.trapezohedronTopFlat}} and {{ui:prop.trapezohedronBottomFlat}} cut either tip flat. |
+| {{ui:shape.trapezohedron}} | A 6- to 48-sided gem or game-die shape with diamond-shaped faces, starting as a ten-sided die. {{ui:prop.trapezohedronTopFlat}} and {{ui:prop.trapezohedronBottomFlat}} cut either tip flat. |
 | {{ui:shape.gemstone}} | A decorative stone in round, emerald, princess, pear, marquise or cabochon cut. Switch on {{ui:prop.gemFlatBack}} to cut the bottom flat for glue-on printing. |
 | {{ui:shape.roof}} | A pitched roof block lying flat on its base. Drag the top handle to change its peak height while the base stays on the plate. |
 | {{ui:shape.roundRoof}} | A half-cylinder lying on its flat side for arches, tunnels and rounded lids. |

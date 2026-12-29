@@ -79,7 +79,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.cone}} | 깔때기, 다리, 노즐에 쓰는 끝이 뾰족하거나 윗면이 평평한 원뿔입니다. {{ui:prop.topRadius}} 값을 0으로 두면 뾰족해지고, 높이면 윗면이 평평해집니다. |
 | {{ui:shape.curvedCone}} | 옆면이 나팔처럼 안으로 휘거나 돔처럼 밖으로 볼록하게 휘어진 원뿔입니다. 휨 정도는 {{ui:prop.curvedConeBend}} 값으로 조절합니다. |
 | {{ui:shape.pyramid}} | {{ui:prop.sides}} 값을 바꿔도 밑면이 정다각형으로 유지되는 3~24면 피라미드입니다. {{ui:prop.topWidth}} 값을 0보다 크게 하면 꼭대기가 평평해집니다. |
-| {{ui:shape.trapezohedron}} | 마름모꼴 면으로 이루어진 3~24면 보석이나 주사위 모양으로, 기본값은 10면 주사위입니다. {{ui:prop.trapezohedronTopFlat}} 및 {{ui:prop.trapezohedronBottomFlat}} 설정으로 위아래 끝을 평평하게 깎습니다. |
+| {{ui:shape.trapezohedron}} | 마름모꼴 면으로 이루어진 6~48면 보석이나 주사위 모양으로, 기본값은 10면 주사위입니다. {{ui:prop.trapezohedronTopFlat}} 및 {{ui:prop.trapezohedronBottomFlat}} 설정으로 위아래 끝을 평평하게 깎습니다. |
 | {{ui:shape.gemstone}} | 라운드, 에메랄드, 프린세스, 페어, 마키즈, 카보숑 컷의 장식용 보석입니다. {{ui:prop.gemFlatBack}} 옵션을 켜면 바닥이 평평해져 접착용으로 서포트 없이 출력하기 좋습니다. |
 | {{ui:shape.roof}} | 바닥에 평평하게 놓인 박공지붕 블록입니다. 위쪽 핸들을 드래그하면 바닥이 출력판에 붙은 채로 지붕 꼭대기 높이를 바꿀 수 있습니다. |
 | {{ui:shape.roundRoof}} | 평평한 면을 아래로 두고 눕힌 반원기둥으로, 아치, 터널, 둥근 뚜껑 등에 씁니다. |

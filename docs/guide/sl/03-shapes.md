@@ -79,7 +79,7 @@ Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad p
 | {{ui:shape.cone}} | Koničast ali prisekan stožec za lijake, nogice in šobe. Pusti {{ui:prop.topRadius}} na 0 za ostro konico ali vrednost povečaj za raven vrh. |
 | {{ui:shape.curvedCone}} | Stožec, katerega stena se ukrivlja navznoter kot trobenta ali navzven kot kupola, oblikovan z {{ui:prop.curvedConeBend}}. |
 | {{ui:shape.pyramid}} | Piramida s 3 do 24 stranicami, katere osnova ostane enakostranična ob spremembi {{ui:prop.sides}}. Dvigni {{ui:prop.topWidth}} nad 0 za raven vrh. |
-| {{ui:shape.trapezohedron}} | Oblika dragulja ali igralne kocke s 3 do 24 rombastimi ploskvami, ki začne kot desetstrana kocka. {{ui:prop.trapezohedronTopFlat}} in {{ui:prop.trapezohedronBottomFlat}} odrežeta izbrano konico naravnost. |
+| {{ui:shape.trapezohedron}} | Oblika dragulja ali igralne kocke s 6 do 48 rombastimi ploskvami, ki začne kot desetstrana kocka. {{ui:prop.trapezohedronTopFlat}} in {{ui:prop.trapezohedronBottomFlat}} odrežeta izbrano konico naravnost. |
 | {{ui:shape.gemstone}} | Okrasni kamen z okroglim, smaragdnim, princess, kapljičnim, markiznim ali kabošon brusom. Vklopi {{ui:prop.gemFlatBack}}, da spodnjo stran poravnaš za lepljenje in tisk brez podpor. |
 | {{ui:shape.roof}} | Dvokapna streha, ki leži ravno na svoji osnovi. Povleci zgornjo ročico za spremembo višine slemena, medtem ko osnova ostane na plošči. |
 | {{ui:shape.roundRoof}} | Polvalj, položen na ravno stran, za loke, predore in zaobljene pokrove. |
