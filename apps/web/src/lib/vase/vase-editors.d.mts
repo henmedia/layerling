@@ -37,6 +37,8 @@ export type VaseDrawingBoard = {
   render: () => void;
   fit: () => void;
   select: (index: number | null) => void;
+  /** Puts down an active lasso or point-editing tool and reports whether one was active. */
+  cancelActiveTool?: () => boolean;
   /** The board goes (the window closed, another tab): its reference photo's object URL is released. */
   dispose: () => void;
 };

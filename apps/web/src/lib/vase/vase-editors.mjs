@@ -1410,7 +1410,20 @@ function drawingBoard(api) {
     calib = null
   }
 
-  return { el, render: () => render(), fit: () => fit(), select: (i) => { selected = i; render() }, dispose }
+  const cancelActiveTool = () => {
+    if (lasso) {
+      if (lasso.anchors.length) discardLassoLine()
+      else { stopLasso(); updateTrace() }
+      return true
+    }
+    if (pointTool) {
+      setPointTool(false)
+      return true
+    }
+    return false
+  }
+
+  return { el, render: () => render(), fit: () => fit(), select: (i) => { selected = i; render() }, cancelActiveTool, dispose }
 }
 
 /* ------------------------------------------------------------------ */

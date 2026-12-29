@@ -109,9 +109,14 @@ export function VaseDrawingWindow({
   const { panelRef } = movable;
   const [snap, setSnap] = useState<GridSize>("Off");
   const [snapOpen, setSnapOpen] = useState(false);
-  // Escape closes the open snap menu first, and only the next one the window.
+  const cancelToolRef = useRef<(() => boolean) | null>(null);
+  // Escape closes the open snap menu first, then puts down the tool in hand, and only the next one closes the window.
   const closeRef = useRef(onClose);
-  closeRef.current = snapOpen ? () => setSnapOpen(false) : onClose;
+  closeRef.current = snapOpen
+    ? () => setSnapOpen(false)
+    : () => {
+      if (!cancelToolRef.current?.()) onClose();
+    };
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -185,7 +190,7 @@ export function VaseDrawingWindow({
           ))}
         </div>
         <p className="cylinder-wrap-hint">{t("inspector.vaseDrawHint")}</p>
-        <VaseDrawingHost key={`${shape.id}-${mode}-${language}`} mode={mode} shape={shape} snapStep={snapGridStep(snap)} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
+        <VaseDrawingHost key={`${shape.id}-${mode}-${language}`} mode={mode} shape={shape} snapStep={snapGridStep(snap)} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} cancelToolRef={cancelToolRef} />
       </div>
       {/* Every change is on the vase already; people look for a way to say they are done (Discussion #3113). */}
       <div className="edge-modifier-footer">
@@ -218,6 +223,7 @@ function VaseDrawingHost({
   disabled,
   onUpdate,
   onInteractionActiveChange,
+  cancelToolRef,
 }: {
   mode: DrawingMode;
   shape: WorkplaneShape;
@@ -226,6 +232,7 @@ function VaseDrawingHost({
   disabled: boolean;
   onUpdate: (patch: Partial<WorkplaneShape>) => void;
   onInteractionActiveChange?: (active: boolean) => void;
+  cancelToolRef: { current: (() => boolean) | null };
 }) {
   const language = useLanguage();
   const hostRef = useRef<HTMLDivElement>(null);
@@ -289,9 +296,11 @@ function VaseDrawingHost({
     };
     const board = mode === "profile" ? profileEditor(options) : mode === "section" ? sectionEditor(options) : twistEditor(options);
     boardRef.current = board;
+    cancelToolRef.current = () => board.cancelActiveTool?.() ?? false;
     host.replaceChildren(board.el);
     const fitFrame = requestAnimationFrame(() => board.fit());
     return () => {
+      cancelToolRef.current = null;
       cancelAnimationFrame(fitFrame);
       // A drag cut short (Escape closes the window, say) ends where it is.
       if (holdRef.current) send(true);
