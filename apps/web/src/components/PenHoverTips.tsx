@@ -15,7 +15,7 @@ const CARD_DELAY_MS = 1000;
 const CARD_HALF_WIDTH = 160;
 
 /** `height` is the bubble's height the place was worked out for; `anchor`, `bar` and `preferAbove` work it out again. */
-type Tip = { text: string; left: number; top: number; above: boolean; height: number; anchor: PenTipRect; bar?: PenTipRect; preferAbove: boolean; card?: ToolCard };
+type Tip = { text: string; left: number; top: number; above: boolean; height: number; maxWidth?: number; anchor: PenTipRect; bar?: PenTipRect; preferAbove: boolean; card?: ToolCard };
 
 /**
  * Where a card hangs: for a vertical bar (the view bar, measure bar or vertical favourites bar), beside the whole bar
@@ -148,7 +148,7 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
           if (!card || !text || cardTimer !== asked || current !== found.element || !found.element.isConnected) return;
           const { anchor, bar } = cardAnchor(found.element);
           const position = cardPosition(anchor, bar, { width: window.innerWidth, height: window.innerHeight }, PEN_TIP_HEIGHT);
-          setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, anchor, bar, preferAbove: false, card });
+          setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, maxWidth: "maxWidth" in position ? position.maxWidth : undefined, anchor, bar, preferAbove: false, card });
         });
       }, CARD_DELAY_MS);
     };
@@ -188,14 +188,14 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
     if (!height || height === tip.height) return;
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     const position = tip.card
-      ? cardPosition(tip.anchor, tip.bar, viewport, height, rect.width > 0 ? Math.ceil(rect.width) : CARD_HALF_WIDTH * 2)
+      ? cardPosition(tip.anchor, tip.bar, viewport, height, CARD_HALF_WIDTH * 2)
       : penTipPosition(tip.anchor, viewport, tip.preferAbove, height);
-    setTip({ ...tip, left: position.left, top: position.top, above: position.above, height });
+    setTip({ ...tip, left: position.left, top: position.top, above: position.above, maxWidth: "maxWidth" in position ? position.maxWidth : undefined, height });
   }, [tip]);
 
   if (!tip) return null;
   return (
-    <div ref={bubble} className={`pen-hover-tip${tip.above ? " pen-hover-tip-above" : ""}${tip.card ? " tool-help-card" : ""}`} role="tooltip" style={{ left: tip.left, top: tip.top }}>
+    <div ref={bubble} className={`pen-hover-tip${tip.above ? " pen-hover-tip-above" : ""}${tip.card ? " tool-help-card" : ""}`} role="tooltip" style={{ left: tip.left, top: tip.top, ...(tip.maxWidth ? { width: tip.maxWidth } : {}) }}>
       {tip.card ? (
         <>
           <strong>{tip.text}</strong>

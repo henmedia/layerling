@@ -226,6 +226,13 @@ describe("placing a card beside a vertical bar", () => {
     const low = sideTipPosition({ left: 14, right: 52, top: 380, bottom: 410 }, { left: 10, right: 56, top: 40, bottom: 415 }, { width: 1000, height: 420 }, 240, 320, false);
     expect(low.top).toBeGreaterThanOrEqual(8);
     expect(low.top + 240).toBeLessThanOrEqual(412);
+
+    // Wide shape library panel on a 1280x800 screen: shrinks card cleanly into the clear side space instead of overlapping tiles.
+    const widePanel = { left: 128, right: 1014, top: 77, bottom: 727 };
+    const tile = { left: 144, right: 350, top: 200, bottom: 260 };
+    const besideWide = sideTipPosition(tile, widePanel, { width: 1280, height: 800 }, 260, 320, false);
+    expect(besideWide.maxWidth).toBe(250);
+    expect(besideWide.left - (besideWide.maxWidth ?? 320) / 2).toBeGreaterThanOrEqual(widePanel.right + 8);
   });
 });
 

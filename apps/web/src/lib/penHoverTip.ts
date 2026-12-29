@@ -31,6 +31,8 @@ export function penTipPosition(rect: PenTipRect, viewport: { width: number; heig
  * and clamped to the viewport. When neither side fits (a narrow window or a bar dragged to the middle), it goes
  * clear below or above the bar if there is room, otherwise on the wider side clamped inside the viewport.
  */
+const MIN_SIDE_CARD_WIDTH = 220;
+
 export function sideTipPosition(
   button: PenTipRect,
   bar: PenTipRect,
@@ -38,7 +40,7 @@ export function sideTipPosition(
   height = PEN_TIP_HEIGHT,
   width = 320,
   rtl = false,
-) {
+): { left: number; top: number; above: boolean; maxWidth?: number } {
   const cardWidth = Math.min(width, Math.max(0, viewport.width - 16));
   const half = cardWidth / 2;
   const spaceRight = viewport.width - bar.right - PEN_TIP_GAP - 8;
@@ -55,15 +57,27 @@ export function sideTipPosition(
   if (rtl ? fitsRight : fitsLeft) {
     return { left: rtl ? bar.right + PEN_TIP_GAP + half : bar.left - PEN_TIP_GAP - half, top: clampTop(), above: false };
   }
-  // Neither side fits the full card beside the bar: go clear below or above the bar when it fits.
+  // When a wide panel (such as the shape library on a 1280 px screen) leaves enough room on one side for a slightly
+  // narrower card, shrink the card to fit there instead of overlapping the panel's tiles.
+  const putRightCompact = rtl ? spaceRight > spaceLeft : spaceRight >= spaceLeft;
+  const bestSpace = Math.floor(putRightCompact ? spaceRight : spaceLeft);
+  if (bestSpace >= MIN_SIDE_CARD_WIDTH) {
+    const compactHalf = bestSpace / 2;
+    return {
+      left: putRightCompact ? bar.right + PEN_TIP_GAP + compactHalf : bar.left - PEN_TIP_GAP - compactHalf,
+      top: clampTop(),
+      above: false,
+      maxWidth: bestSpace,
+    };
+  }
+  // Neither side fits the card beside the bar: go clear below or above the bar when it fits.
   const fitsBelow = bar.bottom + PEN_TIP_GAP + height <= viewport.height - 8;
   const fitsAbove = bar.top - PEN_TIP_GAP - height >= 8;
   if (fitsBelow || fitsAbove) {
     return penTipPosition({ left: button.left, right: button.right, top: bar.top, bottom: bar.bottom }, viewport, !fitsBelow, height, half);
   }
   // Narrow and low viewport: place on the wider side, clamped inside the viewport.
-  const putRight = rtl ? spaceRight > spaceLeft : spaceRight >= spaceLeft;
-  const rawLeft = putRight ? bar.right + PEN_TIP_GAP + half : bar.left - PEN_TIP_GAP - half;
+  const rawLeft = putRightCompact ? bar.right + PEN_TIP_GAP + half : bar.left - PEN_TIP_GAP - half;
   const left = Math.min(Math.max(rawLeft, half + 8), Math.max(viewport.width - half - 8, half + 8));
   return { left, top: clampTop(), above: false };
 }
