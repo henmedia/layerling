@@ -3305,6 +3305,46 @@ function safeSelectedGroundFootprint(shape: WorkplaneShape, workplane: Placement
   }
 }
 
+const GEOMETRY_SIGNATURE_SKIP_FIELDS = new Set([
+  "x",
+  "z",
+  "elevation",
+  "rotation",
+  "rotationX",
+  "rotationZ",
+  "name",
+  "nameTyped",
+  "defaultNameOf",
+  "color",
+  "locked",
+  "shapeLocked",
+  "hidden",
+  "transparent",
+  "finish",
+  "listFolder",
+  "formulas",
+  "pinnedSizes",
+  "pinnedSelections",
+]);
+
+/**
+ * True when two single non-gridfinity shapes are guaranteed to yield the exact same `shapeGeometrySignature`:
+ * avoids constructing the 400-field object + JSON.stringify for every shape on colour, transform, lock, or hide edits.
+ */
+export function sameGeometrySignatureInput(a: WorkplaneShape, b: WorkplaneShape): boolean {
+  if (a === b) return true;
+  if (a.kind !== b.kind || a.kind === "gridfinity" || a.groupedShapes?.length || b.groupedShapes?.length) return false;
+  const left = a as unknown as Record<string, unknown>;
+  const right = b as unknown as Record<string, unknown>;
+  for (const key in left) {
+    if (!GEOMETRY_SIGNATURE_SKIP_FIELDS.has(key) && left[key] !== right[key]) return false;
+  }
+  for (const key in right) {
+    if (!GEOMETRY_SIGNATURE_SKIP_FIELDS.has(key) && !(key in left) && right[key] !== undefined) return false;
+  }
+  return true;
+}
+
 function drawShapes(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
@@ -3406,7 +3446,15 @@ function drawShapes(
       }
       const transformSignature = shapeTransformSignature(shape);
       const materialSignature = shapeMaterialSignature(shape);
-      const geometrySignature = shapeGeometrySignature(shape);
+      // Never for the box that stands in for a body that could not be drawn: that one is tried again.
+      const geometrySignature = known
+        && !known.object.userData.brokenFallback
+        && recordDrawnWith.get(known) === drawnWith
+        && recordGroupDisplay.get(known) === groupDisplayStamp
+        && !recolor
+        && sameGeometrySignatureInput(known.shape, shape)
+        ? known.geometrySignature
+        : shapeGeometrySignature(shape);
       let record = state.shapeRecords.get(shape.id);
       if (record && (recolor || record.geometrySignature !== geometrySignature)) {
         state.shapeLayer.remove(record.object);
