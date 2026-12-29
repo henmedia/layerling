@@ -5075,7 +5075,16 @@ export default function Home() {
       prepareNotice = t("notice.projectShapesPrepareFailed");
       setDashboardNotice(prepareNotice, true);
     });
-    if (shouldOpen && !shouldOpen()) return;
+    if (shouldOpen && !shouldOpen()) {
+      // Gone elsewhere meanwhile: nothing lists this design, so what was stored for it goes too.
+      setProjectShapesById((current) => {
+        const { [project.id]: _dropped, ...rest } = current;
+        return rest;
+      });
+      await deleteProjectShapes(project.id).catch(() => undefined);
+      removeDesignStorage([project.id]);
+      return;
+    }
 
     let named = project;
     let binding: DashboardProject["sharedProject"];
