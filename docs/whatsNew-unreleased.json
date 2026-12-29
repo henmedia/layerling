@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "New shape: linear rail with its carriage",
+      "de": "Neue Form: Linearschiene mit Wagen",
+      "da": "Ny form: lineær skinne med vogn"
+    },
+    "body": {
+      "en": "Building a printer, a plotter or a slide? The library now has the linear rails MGN9 and MGN12 true to size, 50 to 1500 mm long, each with a short or a long carriage. Drag the carriage along the rail; it goes along when you move or turn the rail.\n\nMake the rail or the carriage a hole and group it with your part: it cuts its own seat with the screw holes, with the play you set.\n\nYou can print both, too: the carriage slides on a printed rail. You find them in the library's new section \"3D printer and machine parts\", together with the stepper motor.",
+      "de": "Du baust einen Drucker, einen Plotter oder einen Schlitten? In der Bibliothek gibt es jetzt die Linearschienen MGN9 und MGN12 in echter Größe, 50 bis 1500 mm lang, jeweils mit kurzem oder langem Wagen. Zieh den Wagen an der Schiene entlang; er geht mit, wenn du die Schiene verschiebst oder drehst.\n\nMach Schiene oder Wagen zum Loch und gruppiere das Loch mit deinem Teil: So entsteht der passende Sitz samt Schraubenlöchern, mit dem Spiel, das du einstellst.\n\nDu kannst beide auch drucken: Der Wagen gleitet auf einer gedruckten Schiene. Du findest sie im neuen Abschnitt „3D-Drucker- und Maschinenteile“ der Bibliothek, zusammen mit dem Schrittmotor.",
+      "da": "Bygger du en printer, en plotter eller en slæde? Biblioteket har nu de lineære skinner MGN9 og MGN12 i ægte størrelse, 50 til 1500 mm lange, hver med en kort eller lang vogn. Træk vognen langs skinnen; den følger med, når du flytter eller drejer skinnen.\n\nGør skinnen eller vognen til et hul, og gruppér den med din del: den skærer sin egen plads ud med skruehuller og det spillerum, du indstiller.\n\nDu kan også printe begge dele: vognen glider på en printet skinne. Du finder dem i bibliotekets nye afsnit for dele til 3D-printere og maskiner sammen med stepmotoren."
+    },
+    "guide": {
+      "section": "linearRail"
+    },
+    "image": {
+      "file": "linear-rail.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "title": {
       "en": "Selected parts straight into a design of their own",
       "de": "Ausgewählte Teile direkt in einen eigenen Entwurf",
       "da": "Markerede dele direkte over i deres eget design"
