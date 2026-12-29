@@ -43,7 +43,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
         "workspaceSettingsRef", "noticeRef", "setNotice", "dismissNotice", "t",
         "canWrapAroundCylinder", "bodyLocked", "bodyLockRefusalMessage", "displayShapeName",
         "trianglesToWrap", "WRAP_NOTICE_TRIANGLES", "cylinderWrappedShapes", "cylinderWrapErrorText",
-        "commitShapes", "shownNumber", "formatLengthMm", "lengthDisplayUnit", "projectShapesFingerprint",
+        "commitShapes", "shownNumber", "formatLengthMm", "lengthDisplayUnit", "projectShapesFingerprint", "lostItsColors",
         code,
       )(
         { setTimeout: globalThis.setTimeout.bind(globalThis) },
@@ -74,6 +74,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
         (n: number) => n,
         () => ({ label: "mm" }),
         (shapes: unknown) => JSON.stringify(shapes),
+        () => false,
       ) as (d: number, inward: boolean) => Promise<void>;
       return { fn, shapesRef, projectInfoRef, historyJumpRef, historyViewStateRef, sketchActiveRef, geometryAbortRef, notices, commits };
     };
@@ -163,6 +164,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
         (n: number) => `${n} mm`,
         (m: string) => m,
         (shapes: unknown) => JSON.stringify(shapes),
+        () => false,
       ) as () => void;
 
       makeStackLid();

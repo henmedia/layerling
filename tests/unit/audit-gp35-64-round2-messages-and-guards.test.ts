@@ -191,7 +191,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
       "workspaceSettingsRef", "noticeRef", "setNotice", "dismissNotice", "t",
       "canWrapAroundCylinder", "bodyLocked", "bodyLockRefusalMessage", "displayShapeName",
       "trianglesToWrap", "WRAP_NOTICE_TRIANGLES", "cylinderWrappedShapes", "cylinderWrapErrorText",
-      "commitShapes", "shownNumber", "formatLengthMm", "lengthDisplayUnit", "projectShapesFingerprint",
+      "commitShapes", "shownNumber", "formatLengthMm", "lengthDisplayUnit", "projectShapesFingerprint", "lostItsColors",
       wrapCode,
     )(
       { setTimeout: globalThis.setTimeout.bind(globalThis) }, (v: unknown) => ({ current: v }), (cb: unknown) => cb,
@@ -199,7 +199,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
       { current: { accuracy: 2 } }, noticeRef, (m: string) => { noticeRef.current = m; wrapNotices.push(m); }, () => { noticeRef.current = ""; }, (k: string) => k,
       () => true, () => false, () => "locked", (s: { id: string }) => s.id,
       () => ({ triangles: 50_000, built: {} }), 1000, (s: unknown) => s, (e: string) => e,
-      () => true, (n: number) => String(n), (n: number) => n, () => ({ label: "mm" }), (s: unknown) => JSON.stringify(s),
+      () => true, (n: number) => String(n), (n: number) => n, () => ({ label: "mm" }), (s: unknown) => JSON.stringify(s), () => false,
     ) as (d: number, inward: boolean) => Promise<void>;
     const pWrap = wrap(20, false);
     // Another action deletes the shape and sets its own notice during the 60ms wait.

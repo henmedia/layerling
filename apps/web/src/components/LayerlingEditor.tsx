@@ -22493,10 +22493,12 @@ export function LayerlingEditor({
     const wrappedById = new Map(wrapped.map((shape) => [shape.id, shape]));
     const workspace = workspaceSettingsRef.current;
     const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
+    const wrapDone = t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${shownNumber(formatLengthMm(usedDiameter, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` });
+    const wrapNotice = selectedShapes.some((shape) => lostItsColors(shape, wrappedById.get(shape.id)!)) ? `${wrapDone}. ${t("status.paintCleared")}` : wrapDone;
     commitShapes(
       shapesRef.current.map((shape) => wrappedById.get(shape.id) ?? shape),
       wrapped.map((shape) => shape.id),
-      t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${shownNumber(formatLengthMm(usedDiameter, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` }),
+      wrapNotice,
     );
   }, [commitShapes, cylinderWrapErrorText, dismissNotice, selectedShapes]);
 
@@ -29280,9 +29282,10 @@ export function LayerlingEditor({
         );
         // The diameter the body was laid on: with fullCircle the one taken from its length, for the cylinder to go with it.
         const usedDiameter = wrapped[0].cylinderWrap?.diameter ?? diameter;
+        const paintRemoved = targets.some((shape) => lostItsColors(shape, wrappedById.get(shape.id)!)) ? { paintRemoved: true } : {};
         return wrapIds
-          ? { objects: wrapped.map((shape) => committedSummary(shape)), diameter: usedDiameter }
-          : { object: committedSummary(wrapped[0]), diameter: usedDiameter };
+          ? { objects: wrapped.map((shape) => committedSummary(shape)), diameter: usedDiameter, ...paintRemoved }
+          : { object: committedSummary(wrapped[0]), diameter: usedDiameter, ...paintRemoved };
       }
 
       if (command.action === "take_rotation_as_zero") {
