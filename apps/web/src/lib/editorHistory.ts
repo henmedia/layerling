@@ -17,6 +17,7 @@ import {
   resourceSignatureCache,
   signatureFromSerialized,
   stringResourceSignature,
+  stringSignatureEpoch,
 } from "@/lib/resourceSignature";
 
 export { forgetStringSignatures, immutableResourceFingerprint } from "@/lib/resourceSignature";
@@ -338,13 +339,15 @@ type ShapeSerialization = {
   json: string;
   objects?: Array<{ value: object; refKey: string; bytes: number }>;
   strings?: Array<{ value: string; refKey: string; bytes: number }>;
+  stringEpoch?: number;
 };
 
 const shapeSerializations = new WeakMap<WorkplaneShape, ShapeSerialization>();
 
 function serializeCanonicalShape(shape: WorkplaneShape): ShapeSerialization {
+  const epoch = stringSignatureEpoch();
   const cached = shapeSerializations.get(shape);
-  if (cached) return cached;
+  if (cached && (cached.stringEpoch === undefined || cached.stringEpoch === epoch)) return cached;
   let result: ShapeSerialization;
   if (!shapeHasCompactResource(shape)) {
     result = { json: JSON.stringify(shape) };
@@ -364,7 +367,12 @@ function serializeCanonicalShape(shape: WorkplaneShape): ShapeSerialization {
       }
       return value;
     });
-    result = { json, objects: objects.length ? objects : undefined, strings: strings.length ? strings : undefined };
+    result = {
+      json,
+      objects: objects.length ? objects : undefined,
+      strings: strings.length ? strings : undefined,
+      stringEpoch: strings.length ? epoch : undefined,
+    };
   }
   shapeSerializations.set(shape, result);
   return result;
