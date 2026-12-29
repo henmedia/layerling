@@ -314,22 +314,28 @@ export const toolScenes = Object.fromEntries([
     (ctx, id) => ctx.mcp("update_object", { id, bentTubeProfile: "uChannel", color: ORANGE }), { frame: 76, apart: true }),
   toolScene("shape-counterbore",
     async (ctx) => {
-      const id = await make(ctx, "counterbore", { width: 22, depth: 22, height: 26 });
-      await ctx.mcp("update_object", { id, hole: false });
-      return id;
+      const plate = await make(ctx, "box", { width: 34, depth: 26, height: 16, color: BLUE });
+      const cutter = await make(ctx, "counterbore", { screwHoleSize: "M10", height: 16, elevation: 18, color: ORANGE, hole: false });
+      await ctx.mcp("update_object", { id: cutter, hole: false });
+      return { plate, cutter };
     },
-    (ctx, id) => ctx.mcp("update_object", { id, hole: false, screwHoleSlot: true, color: ORANGE }), { frame: 56 }),
+    async (ctx, { plate, cutter }) => {
+      await ctx.mcp("update_object", { id: cutter, elevation: 0, hole: true });
+      const cut = await make(ctx, "box", { z: 14, width: 48, depth: 28, height: 24, elevation: -4, hole: true });
+      await ctx.mcp("group_objects", { ids: [plate, cutter, cut] });
+    }, { frame: 56, apart: true }),
   toolScene("shape-countersink",
     async (ctx) => {
-      const id = await make(ctx, "countersink", { width: 22, depth: 22, height: 24 });
-      await ctx.mcp("update_object", { id, hole: false });
-      return id;
+      const plate = await make(ctx, "box", { width: 34, depth: 26, height: 16, color: BLUE });
+      const cutter = await make(ctx, "countersink", { screwHoleSize: "M12", height: 16, elevation: 18, color: ORANGE, hole: false });
+      await ctx.mcp("update_object", { id: cutter, hole: false });
+      return { plate, cutter };
     },
-    async (ctx, id) => {
-      await ctx.mcp("delete_objects", { ids: [id] });
-      const dbl = await make(ctx, "doubleCountersink", { width: 22, depth: 22, height: 24, color: ORANGE });
-      await ctx.mcp("update_object", { id: dbl, hole: false });
-    }, { frame: 56 }),
+    async (ctx, { plate, cutter }) => {
+      await ctx.mcp("update_object", { id: cutter, elevation: 0, hole: true });
+      const cut = await make(ctx, "box", { z: 14, width: 48, depth: 28, height: 24, elevation: -4, hole: true });
+      await ctx.mcp("group_objects", { ids: [plate, cutter, cut] });
+    }, { frame: 56, apart: true }),
   toolScene("shape-thread",
     (ctx) => make(ctx, "thread", { threadRole: "screw", threadDiameter: 16, threadPitch: 2, height: 30 }),
     async (ctx, id) => {
