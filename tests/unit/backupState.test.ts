@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFullBackup, rememberDesignBackups, rememberFullBackup, rememberZipBackup } from "@/lib/backupState";
+import { backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberDesignBackups, rememberFullBackup, rememberRestoredDesignBackup, rememberZipBackup, restoredBackupRevision } from "@/lib/backupState";
+import { folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -102,5 +103,65 @@ describe("where the browser's designs stand against their backups", () => {
     expect(readLastFullBackup()).toBe(1_731_240_000_000);
     window.localStorage.setItem("layerling.lastFullBackupAt", "rubbish");
     expect(readLastFullBackup()).toBeNull();
+  });
+
+  it("counts designs restored whole or found identical as backed up until they change (#3188)", () => {
+    const a = { ...design("a", now - 2_000), shapes: 2 };
+    const b = { ...design("b", now - 1_000), shapes: 1 };
+    expect(rememberRestoredDesignBackup(a, "restored")).toBe(true);
+    expect(rememberRestoredDesignBackup(b, "restored")).toBe(true);
+
+    // Fresh browser + restore = current, without touching full or folder backup timestamps.
+    expect(readLastFullBackup()).toBeNull();
+    expect(readLastFolderBackup()).toBeNull();
+    expect(backupNoteState([a, b], readLastFullBackup(), readDesignBackups())).toEqual({ kind: "current", at: now - 1_000 });
+    expect(takeEditorBackupReminder(backupNoteState([a, b], readLastFullBackup(), readDesignBackups()), now + 30 * DAY)).toBeNull();
+    // Automatic folder backup still sees no copy in the folder.
+    expect(fullBackupDue({ lastFullBackup: readLastFolderBackup(), designs: [a, b], now })).toBe(true);
+    expect(folderBackupStale({ lastFolderBackup: now - 2 * DAY, failed: true, designs: [a, b], now })).toBe(true);
+
+    // Changing one design afterwards marks only that design as changed.
+    const aChanged = { ...a, revision: now, updatedAt: now };
+    expect(backupNoteState([aChanged, b], readLastFullBackup(), readDesignBackups())).toEqual({
+      kind: "changed",
+      at: now - 1_000,
+      since: now - 2_000,
+      missing: [{ name: "A", since: now - 2_000 }],
+    });
+    expect(takeEditorBackupReminder(backupNoteState([aChanged, b], readLastFullBackup(), readDesignBackups()), now + 10 * DAY)).toEqual({ days: 10, never: false });
+  });
+
+  it("does not count empty, unreadable, differing, skipped or server designs as backed up on restore (#3188)", () => {
+    const whole = { ...design("whole", now - 5_000), shapes: 3 };
+    const same = { ...design("same", now - 4_000), shapes: 1 };
+    const empty = { ...design("empty", now - 3_000), shapes: 0 };
+    const unreadable = { ...design("unreadable", now - 2_000), shapes: 2 };
+    const newerHere = { ...design("newer", now - 1_500), shapes: 2 };
+    const skipped = { ...design("skipped", now - 1_000), shapes: 2 };
+    const server = { ...design("server", now - 500), shapes: 2, sharedProject: { fileName: "server.lyl", revision: "r1" } };
+
+    expect(restoredBackupRevision(whole, "restored")).toBe(now - 5_000);
+    expect(restoredBackupRevision(same, "same")).toBe(now - 4_000);
+    expect(restoredBackupRevision(empty, "restored")).toBeNull();
+    expect(restoredBackupRevision(empty, "same")).toBeNull();
+    expect(restoredBackupRevision(unreadable, "unreadable")).toBeNull();
+    expect(restoredBackupRevision(newerHere, "newerHere")).toBeNull();
+    expect(restoredBackupRevision(skipped, "skipped")).toBeNull();
+    expect(restoredBackupRevision(server, "restored")).toBeNull();
+    expect(restoredBackupRevision(server, "same")).toBeNull();
+
+    expect(rememberRestoredDesignBackup(whole, "restored")).toBe(true);
+    expect(rememberRestoredDesignBackup(same, "same")).toBe(true);
+    expect(rememberRestoredDesignBackup(empty, "restored")).toBe(false);
+    expect(rememberRestoredDesignBackup(unreadable, "unreadable")).toBe(false);
+    expect(rememberRestoredDesignBackup(newerHere, "newerHere")).toBe(false);
+    expect(rememberRestoredDesignBackup(skipped, "skipped")).toBe(false);
+    expect(rememberRestoredDesignBackup(server, "restored")).toBe(false);
+
+    const state = backupNoteState([whole, same, empty, unreadable, newerHere, skipped], null, readDesignBackups());
+    expect(state.kind).toBe("changed");
+    if (state.kind === "changed") {
+      expect(state.missing.map((item) => item.name)).toEqual(["EMPTY", "UNREADABLE", "NEWER", "SKIPPED"]);
+    }
   });
 });

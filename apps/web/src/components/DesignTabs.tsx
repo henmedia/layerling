@@ -199,16 +199,20 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
  */
 export type BackupStatus = "active" | "problem" | null;
 
-export function backupStatus({ folder, automaticWhen, folderStale, held = "", urgency }: {
+export function backupStatus({ folder, automaticWhen, folderStale, held = "", urgency, restoring = false }: {
   folder: NonNullable<BackupFolderState> | "none" | "unsupported";
   automaticWhen: string;
   folderStale: boolean;
   held?: string;
   urgency: BackupUrgency;
+  /** While a restore runs, a "problem" state stays hidden; an "active" backup folder shield may stay (Discussion #3188). */
+  restoring?: boolean;
 }): BackupStatus {
   const folderReady = typeof folder === "object" && folder.permission === "granted";
+  if (folderReady && automaticWhen !== "" && !folderStale && !held) return "active";
+  if (restoring) return null;
   if (folderReady && held) return "problem";
-  if (folderReady && automaticWhen !== "") return folderStale ? "problem" : "active";
+  if (folderReady && automaticWhen !== "") return "problem";
   // A folder just chosen, its first backup not written yet, is no problem of its own.
   if (typeof folder === "object" && !folderReady) return "problem";
   return urgency === "overdue" || urgency === "urgent" ? "problem" : null;
