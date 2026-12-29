@@ -306,7 +306,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 {{ui:workspace.showHoverHints}}：滑鼠停在按鈕、控點或箭頭上時出現的小標籤。關閉後它們在任何地方都不再出現；問號和命令搜尋（[[Ctrl]]+[[K]]）仍會說明各個工具。 關閉後，下方的{{ui:workspace.hoverHintsOffOnWorkplaneOnly}}會保留功能區、檢視列和視窗中的提示，只在 3D 檢視和草圖上方去掉它們。
 
-{{ui:workspace.showToolCards}}：將滑鼠停在工具上一秒，就會出現一張卡片說明它的作用，許多工具還附有圖片。{{ui:interactiveHelp.title}}（[[Shift]]+[[F1]]）在點擊後顯示同樣的文字和圖片，平板電腦上也可以。
+{{ui:workspace.showToolCards}}：將滑鼠停在工具上一秒，就會出現一張卡片說明它的作用，許多工具還附有圖片。形狀庫中的形狀和許多設定也有卡片。{{ui:interactiveHelp.title}}（[[Shift]]+[[F1]]）在點擊後顯示同樣的文字和圖片，平板電腦上也可以。
 
 {{ui:workspace.viewCubeKeepsTurn}}：點擊視圖立方體的頂面或底面，或按 5 和 6 鍵，會正對下方或上方，並保留視圖目前的旋轉，取整到最近的 90°。如果你之前從右側看列印平台，右側會留在下方。關閉時（預設如此），前面總在下方。
 

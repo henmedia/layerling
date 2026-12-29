@@ -306,7 +306,7 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 {{ui:workspace.showHoverHints}} : les petites étiquettes qui apparaissent quand la souris s'arrête sur un bouton, une poignée ou une flèche. Désactivées, elles n'apparaissent nulle part ; les points d'interrogation et la recherche de commandes ([[Ctrl]]+[[K]]) expliquent toujours les outils. Désactivées, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} juste en dessous garde les info-bulles dans le ruban, la barre de vue et les fenêtres et ne les retire qu’au-dessus de la vue 3D et de l’esquisse.
 
-{{ui:workspace.showToolCards}} : Laissez la souris une seconde sur un outil : une fiche dit ce qu’il fait, avec une image pour de nombreux outils. {{ui:interactiveHelp.title}} ([[Maj]]+[[F1]]) montre le même texte et la même image d’un clic, sur une tablette aussi.
+{{ui:workspace.showToolCards}} : Laissez la souris une seconde sur un outil : une fiche dit ce qu’il fait, avec une image pour de nombreux outils. Les formes de la bibliothèque et de nombreux réglages ont aussi une fiche. {{ui:interactiveHelp.title}} ([[Maj]]+[[F1]]) montre le même texte et la même image d’un clic, sur une tablette aussi.
 
 {{ui:workspace.viewCubeKeepsTurn}} : un clic sur Haut ou Bas du cube de vue, ou les touches 5 et 6, regarde droit vers le bas ou vers le haut et garde la vue tournée comme elle est, arrondie au quart de tour le plus proche. Si vous regardiez le plateau depuis la droite, le côté droit reste en bas. Désactivé, comme au départ, l'avant est toujours en bas.
 

@@ -306,7 +306,7 @@ A(z) {{ui:workspace.zoomSpeed}} egy csúszka lassútól gyorsig: milyen gyorsan 
 
 {{ui:workspace.showHoverHints}}: a kis feliratok, amelyek akkor jelennek meg, ha az egér egy gombon, egy fogantyún vagy egy nyilon megpihen. Kikapcsolva sehol sem jelennek meg; a kérdőjelek és a parancskeresés ([[Ctrl]]+[[K]]) továbbra is elmagyarázzák az eszközöket. Kikapcsolt állapotban az alatta lévő {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} megtartja a tippeket a szalagon, a nézetsávon és az ablakokban, és csak a 3D nézet és a vázlat fölött veszi el őket.
 
-{{ui:workspace.showToolCards}}: Tartsa az egeret egy másodpercig egy eszközön, és egy kártya elmondja, mire való, sok eszköznél képpel. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) kattintásra ugyanezt a szöveget és képet mutatja, táblagépen is.
+{{ui:workspace.showToolCards}}: Tartsa az egeret egy másodpercig egy eszközön, és egy kártya elmondja, mire való, sok eszköznél képpel. A könyvtár alakzatainak és sok beállításnak is van kártyája. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) kattintásra ugyanezt a szöveget és képet mutatja, táblagépen is.
 
 {{ui:workspace.viewCubeKeepsTurn}}: a nézetkocka Felül vagy Alul lapjára kattintás, vagy az 5 és 6 billentyű, egyenesen lefelé vagy felfelé néz, és a nézetet úgy elforgatva hagyja, ahogy áll, a legközelebbi negyedfordulatra kerekítve. Ha jobbról nézted a tálcát, a jobb oldal marad alul. Kikapcsolva, ahogy kezdetben, az eleje mindig alul van.
 

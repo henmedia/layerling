@@ -306,7 +306,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.showHoverHints}}: de små skiltene som vises når musen hviler på en knapp, et håndtak eller en pil. Slått av holder de seg borte overalt; spørsmålstegnene og kommandosøket ([[Ctrl]]+[[K]]) forklarer fortsatt verktøyene. Når de er slått av, beholder {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} under dem hintene i verktøybåndet, visningslinjen og vinduene og fjerner dem bare over 3D-visningen og skissen.
 
-{{ui:workspace.showToolCards}}: La musen hvile et sekund på et verktøy, så forteller et kort hva det gjør, for mange verktøy med et bilde. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) viser den samme teksten og det samme bildet ved et klikk, også på et nettbrett.
+{{ui:workspace.showToolCards}}: La musen hvile et sekund på et verktøy, så forteller et kort hva det gjør, for mange verktøy med et bilde. Former i biblioteket og mange innstillinger har også et kort. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) viser den samme teksten og det samme bildet ved et klikk, også på et nettbrett.
 
 {{ui:workspace.viewCubeKeepsTurn}}: et klikk på Topp eller Bunn på visningskuben, eller tastene 5 og 6, ser rett ned eller opp og beholder visningen dreid slik den står, avrundet til nærmeste kvarte omdreining. Hvis du så på platen fra høyre, blir høyre side værende nederst. Av, slik den starter, ligger forsiden alltid nederst.
 
