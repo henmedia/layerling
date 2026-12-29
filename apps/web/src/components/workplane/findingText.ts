@@ -15,7 +15,7 @@ export function findingKindName(finding: Pick<Finding, "kind">) {
 
 /** A surface share in percent: whole numbers from 10 up, tenths below 10, and more places when tiny so a real share never reads as 0.0. */
 export function formatSharePercent(value: number) {
-  const digits = value > 0 && value < 0.05 ? Math.min(4, Math.ceil(-Math.log10(value))) : value < 10 ? 1 : 0;
+  const digits = value >= 0.5e-4 && value < 0.05 ? Math.min(4, Math.ceil(-Math.log10(value))) : value < 10 ? 1 : 0;
   return formatEstimateNumber(value, digits);
 }
 

@@ -521,7 +521,7 @@ export function overhangFigures(shapes: readonly WorkplaneShape[], angle: number
 /** Square centimetres the way the line says them: two places below 1 (more when tiny so positive area never reads as 0), one below 10, none above. */
 function squareCentimetres(areaMm2: number) {
   const cm2 = areaMm2 / 100;
-  const digits = cm2 > 0 && cm2 < 0.005 ? Math.min(6, Math.ceil(-Math.log10(cm2))) : cm2 < 1 ? 2 : cm2 < 10 ? 1 : 0;
+  const digits = cm2 >= 0.5e-6 && cm2 < 0.005 ? Math.min(6, Math.ceil(-Math.log10(cm2))) : cm2 < 1 ? 2 : cm2 < 10 ? 1 : 0;
   return cm2.toLocaleString(numberLocale(), { maximumFractionDigits: digits });
 }
 

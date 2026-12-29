@@ -18,7 +18,7 @@ export function formatClearanceLength(mm: number, workspace: Pick<WorkplaneWorks
   const shown = millimetersToDisplay(mm, workspace);
   const baseDigits = unit.millimetersPerUnit >= 100 ? 5 : unit.label === "mm" ? 2 : 3;
   const abs = Math.abs(shown);
-  const digits = abs >= 0.5e-7 && abs < 0.5 * 10 ** -baseDigits ? Math.min(7, Math.ceil(-Math.log10(abs))) : baseDigits;
+  const digits = Math.abs(mm) >= 0.0005 && abs < 0.5 * 10 ** -baseDigits ? Math.min(7, Math.ceil(-Math.log10(abs))) : baseDigits;
   return `${formatEstimateNumber(shown, digits)} ${unit.label}`;
 }
 
@@ -71,7 +71,7 @@ export function clearanceRowIds(result: ClearanceResult, key: string): string[] 
 /** An area as the panel writes it: mm² up to 100 (with extra places below 0.005 so a real area never reads as 0.00), cm² above. */
 export function formatPrintCheckArea(mm2: number) {
   if (mm2 < 100) {
-    const digits = mm2 > 0 && mm2 < 0.005 ? Math.min(6, Math.ceil(-Math.log10(mm2))) : mm2 < 10 ? 2 : 1;
+    const digits = mm2 >= 0.5e-6 && mm2 < 0.005 ? Math.min(6, Math.ceil(-Math.log10(mm2))) : mm2 < 10 ? 2 : 1;
     return `${formatEstimateNumber(mm2, digits)} mm²`;
   }
   return `${formatEstimateNumber(mm2 / 100, mm2 < 1000 ? 2 : 1)} cm²`;

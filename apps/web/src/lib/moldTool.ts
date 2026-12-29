@@ -2926,7 +2926,7 @@ export function moldMixNames(material: MoldCastMaterial): [string, string] {
 
 /** Decimal places for a positive mold figure: at least `baseDigits`, or enough so a tiny positive value never reads as 0. */
 export function moldFigureDigits(value: number, baseDigits: number, maxDigits = 6) {
-  return value > 0 && value < 0.5 * 10 ** -baseDigits ? Math.min(maxDigits, Math.ceil(-Math.log10(value))) : baseDigits;
+  return value >= 0.5 * 10 ** -maxDigits && value < 0.5 * 10 ** -baseDigits ? Math.min(maxDigits, Math.ceil(-Math.log10(value))) : baseDigits;
 }
 
 function formatMoldNoteNumber(value: number, baseDigits: number, fixed = false) {
