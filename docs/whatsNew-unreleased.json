@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Threads with 8 turns per inch: 1 1/2\"-8 and more",
+      "de": "Gewinde mit 8 Gängen je Zoll: 1 1/2\"-8 und mehr",
+      "da": "Gevind med 8 gænger pr. tomme: 1 1/2\"-8 og flere"
+    },
+    "body": {
+      "en": "The size list of the thread has a new group, 8-UN, with seven sizes from 1 1/8\"-8 to 2 1/4\"-8. Wood lathe spindles often have such a thread, so you can make a wall holder for a chuck, a thread protector or a test gauge.\n\nChoose one under \"Size\", for a screw, a nut, a rod or a tapped hole. 1\"-8 is in the UNC group.",
+      "de": "Die Größenliste des Gewindes hat eine neue Gruppe, 8-UN, mit sieben Größen von 1 1/8\"-8 bis 2 1/4\"-8. Spindeln von Drechselbänken haben oft so ein Gewinde: gut für einen Wandhalter fürs Futter, einen Gewindeschutz oder eine Prüflehre.\n\nWähle eine unter „Größe“, für Schraube, Mutter, Stange oder Gewindeloch. 1\"-8 steht in der Gruppe UNC.",
+      "da": "Gevindets størrelsesliste har en ny gruppe, 8-UN, med syv størrelser fra 1 1/8\"-8 til 2 1/4\"-8. Spindler på trædrejebænke har ofte sådan et gevind: godt til en vægholder til patronen, en gevindbeskytter eller en prøvelære.\n\nVælg en under \"Størrelse\", til en skrue, en møtrik, en stang eller et gevindhul. 1\"-8 ligger i UNC-gruppen."
+    },
+    "guide": {
+      "section": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "Lids for curvy boxes keep their rim",
       "de": "Deckel für geschwungene Dosen behalten ihren Rand",
       "da": "Låg til buede æsker beholder deres kant"
