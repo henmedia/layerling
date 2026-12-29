@@ -92,6 +92,7 @@ Di bahagian bawah tetingkap: {{ui:dashboard.sponsor}} membawa ke halaman tempat 
 
 Pada skrin kecil, {{ui:focusMode.enter}} memberikan ruang baris tajuk dan pengaki kepada kerja anda: butang dengan dua anak panah yang menghala keluar di penjuru kanan atas, [[Ctrl]]+[[Shift]]+[[F]] atau carian arahan menghidupkannya. Reben bergerak ke atas dan paparan memanjang hingga ke pinggir tetingkap. Satu bar kecil di bawah reben mengekalkan ikon rumah untuk halaman permulaan, butang tambah untuk {{ui:dashboard.createDesign}}, tab {{ui:editor.modeGeometry}} dan {{ui:editor.modeSketch}}, kanta pembesar, tetapan dan butang dengan dua anak panah yang menghala ke dalam untuk menamatkan mod fokus; seret bar tersebut pada pemegangnya ke tempat lain, dan klik dua kali pada pemegangnya mengembalikannya ke tempat asal. layerling mengingati pilihan ini dalam pelayar ini, dan apabila pelayar memenuhi keseluruhan skrin (F11), ia bertukar ke mod fokus secara automatik.
 Bar itu juga memaparkan nama reka bentuk; klik padanya untuk menamakan semula reka bentuk tanpa meninggalkan mod fokus.
+Biarkan penunjuk tetikus di tepi bawah tetingkap untuk memunculkan pengaki di atas paparan; ia hilang semula sejurus selepas anda mengalihkannya.
 
 ### Pratonton dan persembahan
 

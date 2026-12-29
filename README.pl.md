@@ -50,11 +50,11 @@ Możesz go też **uruchomić sam**: zainstalować jako aplikację (startuje wted
 
 - **Gotowe do użycia** – ponad sto kształtów i narzędzi, każdy w Twoich wymiarach:
   - **Porządek:** pojemniki i podstawki Gridfinity, haki, pudełka i kubki na tablice z podłużnymi otworami, openGrid, French cleat, wkładki na narzędzia na podstawie zdjęcia.
-  - **Obudowy i elektronika:** płytki Raspberry Pi i inne, otwory na gniazda USB, HDMI i sieciowe, wentylatory, tulejki na wkręty, zatrzaski, pokrywki, wzory otworów.
+  - **Obudowy i elektronika:** płytki Raspberry Pi i inne, otwory na gniazda USB, HDMI i sieciowe, wentylatory, silniki krokowe, tulejki na wkręty, zatrzaski, pokrywki, wzory otworów.
   - **Mechanika:** gwinty, śruby i nakrętki, koła zębate, koła pasowe, sprężyny, zawiasy, prowadniki kabli, belki i profile rowkowe.
   - **Zabawa i majsterkowanie:** klocki pasujące do tych, które już masz, z figurkami, tory kulkowe, figurki flexi, foremki do ciastek i formy odlewnicze.
   - **Modelarstwo:** drzwi, okna, dachy, schody i ceglane mury.
-  - **Dekoracje i tabliczki:** wazony, abażury, ramki na zdjęcia, tekstury powierzchni, plakietki z imieniem, kody QR, alfabet Braille'a.
+  - **Dekoracje i tabliczki:** wazony, abażury, ramki na zdjęcia, kamienie szlachetne, tekstury powierzchni, plakietki z imieniem, kody QR, alfabet Braille'a.
 - **Zacznij od prostych kształtów** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach. Foldery utrzymują porządek na długiej liście obiektów.
 - **Wykończ krawędzie** – sfazuj albo zaokrąglij każdą krawędź, także wklęsło lub dwoma różnymi wymiarami, poprowadź wzdłuż niej listwę ozdobną, a później zmień ją lub usuń. Geometria pozostaje dokładna.
 - **Rysuj i formuj** – szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, stapiaj, połącz dwie bryły adapterem, wyznacz część wspólną.

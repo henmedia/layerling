@@ -50,11 +50,11 @@ Ingyenes, fiók nélkül, semmit sem kell telepíteni: nyisd meg a **https://lay
 
 - **Használatra kész** – több mint száz alakzat és eszköz, mindegyik a kívánt méretben:
   - **Tárolás:** Gridfinity-tárolók és alaplapok, horgok, dobozok és poharak hosszlyukas lyukacsos táblákhoz, openGrid, French cleat, fényképből készült szerszámbetétek.
-  - **Házak és elektronika:** Raspberry Pi és más lapok, nyílások USB-, HDMI- és hálózati aljzatokhoz, ventilátorok, csavarbakok, bepattanó kötések, fedelek, lyukminták.
+  - **Házak és elektronika:** Raspberry Pi és más lapok, nyílások USB-, HDMI- és hálózati aljzatokhoz, ventilátorok, léptetőmotorok, csavarbakok, bepattanó kötések, fedelek, lyukminták.
   - **Mechanika:** menetek, csavarok és anyák, fogaskerekek, szíjtárcsák, rugók, zsanérok, energialáncok, gerendák és hornyolt profilok.
   - **Játék és kézművesség:** a meglévő építőkockáidhoz passzoló kockák figurákkal, golyópályák, flexi figurák, kekszkiszúrók és öntőformák.
   - **Makettezés:** ajtók, ablakok, tetők, lépcsők és téglafalak.
-  - **Dekoráció és táblák:** vázák, lámpaernyők, képkeretek, felületi textúrák, névcímkék, QR-kódok, Braille-írás.
+  - **Dekoráció és táblák:** vázák, lámpaernyők, képkeretek, drágakövek, felületi textúrák, névcímkék, QR-kódok, Braille-írás.
 - **Kezdj egyszerű alakzatokkal** – húzz alakzatokat a tárgyasztalra, alakítsd őket lyukká, csoportosítsd, igazítsd, illeszd más alkatrészekhez, Alt-húzással készíts másolatot. Írj be pontos méreteket és pozíciókat, amikor szükséged van rájuk, tedd a munkasíkot bármelyik lapra, helyezd az alakzatokat ferde lapokra. A hosszú objektumlistát mappákkal tarthatod rendben.
 - **Élek kidolgozása** – bármelyik élt letörheted vagy lekerekítheted, homorúan vagy két eltérő mérettel is, díszlécet futtathatsz végig rajta, és később módosíthatod vagy eltávolíthatod. A geometria pontos marad.
 - **Rajzolj és formálj** – vázlatok pontos hosszakkal és szögekkel, amelyekből kihúzással, forgatással, pálya mentén vagy átmenettel test lesz; fénykép körberajzolása vonalakká. Üregelj ki egy testet egyenletes falvastagságra, vágd ketté vagy nyújtsd meg egy síknál, használd az eltolást, az átlyukasztást, a burkot, az összeolvasztást, az adaptert és a logikai metszetet.

@@ -755,11 +755,10 @@ function closedCavityMeetsWall(cad: OcctKernel, solid: ShapeHandle, closedCavity
 
 /**
  * Checks whether every vertex of an open cavity that does NOT lie on an open-face plane sits at least
- * `wall` away from the closed faces of `solid`.
+ * `wall` away from the closed ones of `faces`.
  */
 function openCavityMeetsWall(
   cad: OcctKernel,
-  solid: ShapeHandle,
   faces: readonly ShapeHandle[],
   openFaceIndices: ReadonlySet<number>,
   openPlanes: ReadonlyArray<{ point: Vec3; normal: Vec3 }>,
@@ -1026,7 +1025,7 @@ export function shellWithoutVanishingBevels(
           const cavity = own(cad.cut(sharp, hollowSharp));
           const checkOk = open.length === 0
             ? closedCavityMeetsWall(cad, solid, cavity, thickness)
-            : openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness);
+            : openCavityMeetsWall(cad, faces, openFaceIndices, openPlanes, cavity, thickness);
           if (!checkOk) return null;
           const cut = own(cad.cut(solid, cavity));
           const valid = validateResult(cut, open.length === 0 ? { closedVolume: cad.getVolume(cavity) } : undefined);
@@ -1209,7 +1208,7 @@ export function shellWithoutVanishingBevels(
           const hExt = own(cad.shell(extended, extOpen, thickness, tol, joinType));
           const cavExt = own(cad.cut(extended, hExt));
           const cavity = clipCavity(cavExt);
-          if (!openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness)) return null;
+          if (!openCavityMeetsWall(cad, faces, openFaceIndices, openPlanes, cavity, thickness)) return null;
           const cut = own(cad.cut(solid, cavity));
           return validateResult(cut);
         } catch (error) {

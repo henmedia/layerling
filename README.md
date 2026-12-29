@@ -50,11 +50,11 @@ You can also **run it yourself**: install it as an app (it then starts without i
 
 - **Ready to use** – over a hundred shapes and tools, each in the size you need:
   - **Storage:** Gridfinity bins and baseplates, hooks, boxes and cups for slotted pegboards, openGrid, French cleats, tool inserts made from a photo.
-  - **Enclosures and electronics:** Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, screw bosses, snap-fits, lids, hole patterns.
+  - **Enclosures and electronics:** Raspberry Pi and other boards, openings for USB, HDMI and network sockets, fans, stepper motors, screw bosses, snap-fits, lids, hole patterns.
   - **Mechanics:** threads, screws and nuts, gears, pulleys, springs, hinges, energy chains, beams and slotted profiles.
   - **Play and craft:** building bricks that fit the ones you have, with figures, marble tracks, flexi figures, cookie cutters and molds.
   - **Model making:** doors, windows, roofs, stairs and brick walls.
-  - **Decoration and signs:** vases, lampshades, picture frames, surface textures, name tags, QR codes, Braille.
+  - **Decoration and signs:** vases, lampshades, picture frames, gemstones, surface textures, name tags, QR codes, Braille.
 - **Start with simple shapes** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
 - **Finish the edges** – chamfer or fillet any edge, round it out concave or with two different sizes, run a moulding along it, and change or remove it later. The geometry stays exact.
 - **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, blend, adapter, intersect.

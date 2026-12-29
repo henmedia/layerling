@@ -1,15 +1,18 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { clearanceMarkFor, clearanceRowIds, clearanceRows } from "@/components/workplane/ClearancePanel";
 import { checkClearance, reclassifyClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
-import { closedLidLeastGap, isBoxOfLid, lidMates } from "@/lib/closedLid";
-import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
+import { closedLidFit, closedLidLeastGap, isBoxOfLid, lidMates } from "@/lib/closedLid";
+import { buildGroupedShapeFromSelection, groupedShape, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { setLanguage } from "@/lib/i18n";
 import { lidBodyUp, lidClosedOnBox } from "@/lib/lidGroup";
 import { groupedWithMagnets, lidForShapes, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 import { derivedLocalId } from "@/lib/localIds";
+import { freeManifold } from "@/lib/manifoldHandle";
+import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { sceneShape } from "@/lib/shapeCatalog";
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -242,5 +245,112 @@ describe("a lid in the clearance check", () => {
     expect(row).toMatchObject({ kind: "tight", a: "Lid", b: "Box", detail: "closed: only 0.05 mm at the side, it may not go on" });
     expect(clearanceRowIds(result, row.key)).toEqual([lid.id, "box"]);
     expect(clearanceMarkFor(result, row.key, DEFAULT_WORKPLANE_WORKSPACE, 1)).toMatchObject({ kind: "tight", a: result.lids[0].pointLid, b: result.lids[0].pointBody, label: "0.05 mm" });
+  });
+
+  it("tracks each Manifold handle immediately in created and frees gapBeside slices via freeManifold", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { box, lid } = await withLid({ type: "plug", gap: 0.2 });
+
+    // 1. Failing inside closedAs after lying is created still leaves lying in created.
+    {
+      const created: ManifoldSolid[] = [];
+      try {
+        const lidSolid = targetsToManifoldSolid(runtime, [lid], created)!;
+        const bodySolid = targetsToManifoldSolid(runtime, [box], created)!;
+        let readyForClosedAs = false;
+        let trackedLying: ManifoldSolid | null = null;
+        const wrappedBody = Object.create(bodySolid) as ManifoldSolid;
+        wrappedBody.transform = (matrix) => {
+          readyForClosedAs = true;
+          return bodySolid.transform(matrix);
+        };
+        const wrappedLid = Object.create(lidSolid) as ManifoldSolid;
+        wrappedLid.transform = (matrix) => {
+          const straight = lidSolid.transform(matrix);
+          const wrappedStraight = Object.create(straight) as ManifoldSolid;
+          wrappedStraight.transform = (move) => {
+            const transformed = straight.transform(move);
+            if (!readyForClosedAs) return transformed;
+            trackedLying = transformed;
+            const wrappedLying = Object.create(transformed) as ManifoldSolid;
+            wrappedLying.translate = () => {
+              throw new Error("translate failed");
+            };
+            return wrappedLying;
+          };
+          return wrappedStraight;
+        };
+        await expect(closedLidFit(runtime, { lid, body: box }, wrappedLid, wrappedBody, 0.1, created)).rejects.toThrow("translate failed");
+        expect(trackedLying).not.toBeNull();
+        expect(created.some((handle) => handle === trackedLying || Object.getPrototypeOf(handle) === trackedLying)).toBe(true);
+      } finally {
+        new Set(created).forEach(freeManifold);
+      }
+    }
+
+    // 2. Failing on the second transform in gapBeside leaves the first upright handle in created.
+    {
+      const created: ManifoldSolid[] = [];
+      try {
+        const lidSolid = targetsToManifoldSolid(runtime, [lid], created)!;
+        const bodySolid = targetsToManifoldSolid(runtime, [box], created)!;
+        let countBeforeGapBeside = 0;
+        const wrappedBody = Object.create(bodySolid) as ManifoldSolid;
+        wrappedBody.transform = (matrix) => {
+          const around = bodySolid.transform(matrix);
+          const wrappedAround = Object.create(around) as ManifoldSolid;
+          wrappedAround.transform = () => {
+            countBeforeGapBeside = created.length;
+            throw new Error("upright body failed");
+          };
+          return wrappedAround;
+        };
+        await expect(closedLidFit(runtime, { lid, body: box }, lidSolid, wrappedBody, 0.1, created)).rejects.toThrow("upright body failed");
+        // lid's upright handle was pushed right before body.transform threw.
+        expect(countBeforeGapBeside).toBeGreaterThan(0);
+        expect(created.length).toBe(countBeforeGapBeside);
+        const uprightLid = created[created.length - 1];
+        expect(uprightLid).not.toBe(lidSolid);
+        expect(uprightLid).not.toBe(bodySolid);
+      } finally {
+        new Set(created).forEach(freeManifold);
+      }
+    }
+
+    // 3. A kernel memory fault from slice.delete() in gapBeside's finally does not mask the original error.
+    {
+      const created: ManifoldSolid[] = [];
+      try {
+        const lidSolid = targetsToManifoldSolid(runtime, [lid], created)!;
+        const bodySolid = targetsToManifoldSolid(runtime, [box], created)!;
+        const wrappedBody = Object.create(bodySolid) as ManifoldSolid;
+        wrappedBody.transform = (matrix) => {
+          const around = bodySolid.transform(matrix);
+          const wrappedAround = Object.create(around) as ManifoldSolid;
+          wrappedAround.transform = (up) => {
+            const upright = around.transform(up);
+            const wrappedUpright = Object.create(upright) as ManifoldSolid;
+            wrappedUpright.slice = (level) => {
+              const slice = upright.slice(level);
+              const wrappedSlice = Object.create(slice) as ReturnType<ManifoldSolid["slice"]>;
+              wrappedSlice.delete = () => {
+                slice.delete();
+                throw new WebAssembly.RuntimeError("memory access out of bounds");
+              };
+              return wrappedSlice;
+            };
+            return wrappedUpright;
+          };
+          return wrappedAround;
+        };
+        // Even if slice.delete() throws a WebAssembly.RuntimeError, freeManifold absorbs it and the fit succeeds.
+        const result = await closedLidFit(runtime, { lid, body: box }, lidSolid, wrappedBody, 0.1, created);
+        expect(result.unchecked).toBeNull();
+        expect(result.gapMm).toBeCloseTo(0.2, 2);
+      } finally {
+        new Set(created).forEach(freeManifold);
+      }
+    }
   });
 });

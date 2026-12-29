@@ -92,6 +92,7 @@ Nederst i vinduet: {{ui:dashboard.sponsor}} fører til siden der du kan støtte 
 
 På en liten skjerm gir {{ui:focusMode.enter}} plassen fra tittelraden og bunnteksten til arbeidet: knappen med de to pilene som peker utover øverst til høyre, [[Ctrl]]+[[Shift]]+[[F]] eller kommandosøket slår den på. Verktøybåndet flytter seg opp, og visningen når helt ned til kanten av vinduet. En liten linje under verktøybåndet beholder huset til startsiden, plussknappen for {{ui:dashboard.createDesign}}, fanene {{ui:editor.modeGeometry}} og {{ui:editor.modeSketch}}, forstørrelsesglasset, innstillingene og knappen med de to pilene som peker innover, som avslutter fokusmodus; dra linjen etter håndtaket til et annet sted, og et dobbeltklikk på håndtaket setter den tilbake. layerling husker valget i denne nettleseren, og når nettleseren fyller hele skjermen (F11), bytter den til fokusmodus av seg selv.
 Linjen viser også navnet på designet; klikk på det for å gi designet nytt navn uten å forlate fokusmodus.
+La musepekeren hvile ved den nederste kanten av vinduet for å skyve bunnteksten inn over visningen; den forsvinner igjen kort tid etter at du flytter den bort.
 
 ### Forhåndsvisning og presentasjon
 

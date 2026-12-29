@@ -6,6 +6,7 @@ import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryR
 import { isLidBox, lidBodyUnderTexture, lidBodyUp, lidGroupBody, lidGroupPart } from "@/lib/lidGroup";
 import { isRenamedOwner } from "@/lib/localIds";
 import { DIMPLE_PLAY, LID_FITS, lidBoxTurn, lidForShapes, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
+import { freeManifold } from "@/lib/manifoldHandle";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -294,8 +295,12 @@ function gapBeside(lid: ManifoldSolid, body: ManifoldSolid, created: ManifoldSol
   // Slices are taken across z: both are turned up for it.
   const up = new THREE.Matrix4().makeRotationX(Math.PI / 2);
   const down = up.clone().invert();
-  const upright = [lid, body].map((solid) => solid.transform(mat4(up)));
-  created.push(...upright);
+  const upright: ManifoldSolid[] = [];
+  for (const solid of [lid, body]) {
+    const turned = solid.transform(mat4(up));
+    created.push(turned);
+    upright.push(turned);
+  }
   let best: FlatGap | null = null;
   let at = 0;
   for (const level of levels) {
@@ -311,7 +316,7 @@ function gapBeside(lid: ManifoldSolid, body: ManifoldSolid, created: ManifoldSol
       at = level;
       if (meet) break;
     } finally {
-      slices.forEach((slice) => slice.delete());
+      slices.forEach(freeManifold);
     }
   }
   return best && { gapMm: best.gapMm, pointLid: pointBy([best.lid[0], best.lid[1], at], down), pointBody: pointBy([best.body[0], best.body[1], at], down) };
@@ -334,8 +339,11 @@ export async function closedLidFit(
   const standing = new THREE.Quaternion().setFromUnitVectors(madeUp, new THREE.Vector3(0, 1, 0));
   const ahead = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternionForShape(body)).applyQuaternion(standing);
   const bodyTurn = Math.atan2(-ahead.z, ahead.x);
-  const straight = lidSolid.transform(mat4(matrixOf(quaternionForShape(lid).invert())));
-  created.push(straight);
+  const keep = (solid: ManifoldSolid) => {
+    created.push(solid);
+    return solid;
+  };
+  const straight = keep(lidSolid.transform(mat4(matrixOf(quaternionForShape(lid).invert()))));
   // A tab, magnets or click bumps on a lid that is no rectangle go by the plate's directions, not by the box's: turned since,
   // the box would get them elsewhere. So where the lid does not match, the box is taken as it stands square as well.
   let placed: { over: LaidOver; closed: THREE.Matrix4; turn: THREE.Quaternion; fresh: ManifoldSolid } | null = null;
@@ -352,15 +360,13 @@ export async function closedLidFit(
   // Measured in the frame the lid prints in, so on a sloping rim the levels lie along the rim.
   const centre = new THREE.Vector3(body.x, (body.elevation ?? 0) + body.height / 2, body.z);
   const closing = new THREE.Matrix4().makeTranslation(centre).multiply(matrixOf(placed.turn.clone().invert())).multiply(new THREE.Matrix4().makeTranslation(centre.clone().negate())).multiply(placed.closed);
-  const around = bodySolid.transform(mat4(closing.clone().invert()));
-  created.push(around);
+  const around = keep(bodySolid.transform(mat4(closing.clone().invert())));
   // Lifted off the body: the way up on the body is the way down, or up for a stacking top, as the lid prints.
   const rise = new THREE.Vector3(0, 1, 0).transformDirection(placed.closed.clone().invert()).y > 0 ? LIFT : -LIFT;
   const closedAs = (move: THREE.Matrix4) => {
-    const lying = straight.transform(mat4(move));
-    const lifted = lying.translate([0, rise, 0]);
-    const common = lifted.intersect(around);
-    created.push(lying, lifted, common);
+    const lying = keep(straight.transform(mat4(move)));
+    const lifted = keep(lying.translate([0, rise, 0]));
+    const common = keep(lifted.intersect(around));
     return { lying, common, volumeMm3: common.volume() };
   };
   let { lying, common, volumeMm3 } = closedAs(placed.over.move);
@@ -378,8 +384,7 @@ export async function closedLidFit(
     // As large as the fresh lid but not where that one is: its bumps or its tab went elsewhere, and nothing is in the way for it.
     const astray = placed.over.share < (lid.lidFor.options.clickBumps ? ALIKE : NEARLY_ALIKE) && Math.abs(straight.volume() / placed.fresh.volume() - 1) < 1e-3;
     if (astray) return { ...none, unchecked: "changed" };
-    const shown = common.transform(mat4(closing));
-    created.push(shown);
+    const shown = keep(common.transform(mat4(closing)));
     const mesh = shown.getMesh();
     let positions: number[];
     try {

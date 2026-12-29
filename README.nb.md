@@ -50,11 +50,11 @@ Du kan også **kjøre det selv**: installer det som en app (da starter det uten 
 
 - **Klart til bruk** – over hundre former og verktøy, alle i den størrelsen du trenger:
   - **Oppbevaring:** Gridfinity-bokser og grunnplater, kroker, bokser og kopper for hullplater med avlange hull, openGrid, French cleat, verktøyinnsatser laget fra et bilde.
-  - **Kabinetter og elektronikk:** Raspberry Pi og andre kort, åpninger for USB-, HDMI- og nettverkskontakter, vifter, skruesokler, snapp-fester, lokk, hullmønstre.
+  - **Kabinetter og elektronikk:** Raspberry Pi og andre kort, åpninger for USB-, HDMI- og nettverkskontakter, vifter, steppermotorer, skruesokler, snapp-fester, lokk, hullmønstre.
   - **Mekanikk:** gjenger, skruer og muttere, tannhjul, reimskiver, fjærer, hengsler, kabelkjeder, bjelker og sporprofiler.
   - **Lek og hobby:** byggeklosser som passer til dem du har, med figurer, kulebaner, fleksible figurer, pepperkakeformer og støpeformer.
   - **Modellbygging:** dører, vinduer, tak, trapper og murvegger.
-  - **Pynt og skilt:** vaser, lampeskjermer, bilderammer, overflatestrukturer, navneskilt, QR-koder, punktskrift.
+  - **Pynt og skilt:** vaser, lampeskjermer, bilderammer, edelstener, overflatestrukturer, navneskilt, QR-koder, punktskrift.
 - **Begynn med enkle former** – dra former ut på platen, gjør dem til hull, grupper, juster, fest til andre deler, Alt-dra for en kopi. Skriv inn eksakte mål og posisjoner når du trenger det, legg arbeidsplanet på hvilken som helst flate, sett former ned på skrå flater. Hold en lang objektliste ryddig med mapper.
 - **Gjør kantene ferdige** – fas eller avrund en hvilken som helst kant, avrund den konkavt eller med to ulike mål, kjør en list langs den, og endre eller fjern den senere. Geometrien forblir eksakt.
 - **Tegn og form** – skisser med eksakte lengder og vinkler, ekstrudert, rotert, dratt langs en bane eller loftet til legemer; et bilde sporet til linjer. Hul ut et legeme til jevn vegg, del eller strekk det ved et plan, forskyv, stans, lag konveks innhylling, smelt sammen, adapter, skjæring.

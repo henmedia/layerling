@@ -50,11 +50,11 @@ Je kunt het ook **zelf draaien**: installeer het als app (dan start het ook zond
 
 - **Klaar voor gebruik** – ruim honderd vormen en gereedschappen, elk in jouw maten:
   - **Opbergen:** Gridfinity-bakken en grondplaten, haken, bakken en bekers voor gaatjesborden met sleufgaten, openGrid, French cleat, gereedschapsinleg op basis van een foto.
-  - **Behuizingen en elektronica:** Raspberry Pi- en andere borden, openingen voor USB-, HDMI- en netwerkaansluitingen, ventilatoren, schroefpalen, klikhaken, deksels, gatenpatronen.
+  - **Behuizingen en elektronica:** Raspberry Pi- en andere borden, openingen voor USB-, HDMI- en netwerkaansluitingen, ventilatoren, stappenmotoren, schroefpalen, klikhaken, deksels, gatenpatronen.
   - **Mechanica:** schroefdraad, schroeven en moeren, tandwielen, poelies, veren, scharnieren, kabelrupsen, balken en sleufprofielen.
   - **Spelen en knutselen:** bouwstenen die passen op de stenen die je al hebt, met figuren, knikkerbanen, flexi-figuren, uitsteekvormen en mallen.
   - **Modelbouw:** deuren, ramen, daken, trappen en bakstenen muren.
-  - **Decoratie en bordjes:** vazen, lampenkappen, fotolijsten, oppervlaktestructuren, naambordjes, QR-codes, braille.
+  - **Decoratie en bordjes:** vazen, lampenkappen, fotolijsten, edelstenen, oppervlaktestructuren, naambordjes, QR-codes, braille.
 - **Beginnen met eenvoudige vormen** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
 - **Randen afwerken** – schuin elke rand af of rond hem af, ook hol of met twee verschillende maten, leg er lijstwerk langs en pas de bewerking later aan of haal haar weg. De geometrie blijft exact.
 - **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, samensmelten, adapter, doorsnijding.

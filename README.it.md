@@ -50,11 +50,11 @@ Puoi anche **eseguirlo per conto tuo**: installarlo come app (così si avvia sen
 
 - **Pronto all'uso** – oltre cento forme e strumenti, ognuno nella misura che ti serve:
   - **Contenitori:** contenitori e basi Gridfinity, ganci, scatole e bicchieri per pannelli forati con asole, openGrid, French cleat, inserti per attrezzi da una foto.
-  - **Custodie ed elettronica:** Raspberry Pi e altre schede, aperture per prese USB, HDMI e di rete, ventole, torrette per viti, ganci a scatto, coperchi, schemi di fori.
+  - **Custodie ed elettronica:** Raspberry Pi e altre schede, aperture per prese USB, HDMI e di rete, ventole, motori passo-passo, torrette per viti, ganci a scatto, coperchi, schemi di fori.
   - **Meccanica:** filettature, viti e dadi, ingranaggi, pulegge, molle, cerniere, catene portacavi, travi e profilati scanalati.
   - **Gioco e fai da te:** mattoncini compatibili con quelli che hai, con personaggi, piste per biglie, personaggi flexi, taglia-biscotti e stampi.
   - **Modellismo:** porte, finestre, tetti, scale e muri di mattoni.
-  - **Decorazioni e targhe:** vasi, paralumi, cornici, texture di superficie, targhette con il nome, codici QR, Braille.
+  - **Decorazioni e targhe:** vasi, paralumi, cornici, gemme, texture di superficie, targhette con il nome, codici QR, Braille.
 - **Parti da forme semplici** – trascina le forme sul piano, trasformale in fori, raggruppale, allineale, agganciale ad altre parti, trascina tenendo premuto Alt per farne una copia. Digita misure e posizioni esatte quando ti servono, metti il piano di lavoro su qualsiasi faccia, appoggia le forme su facce inclinate. Tieni in ordine un lungo elenco di oggetti con le cartelle.
 - **Rifinisci gli spigoli** – smussa o arrotonda qualsiasi spigolo, fai un raccordo concavo o con due misure diverse, aggiungi una modanatura lungo lo spigolo e modificalo o rimuovilo in seguito. La geometria resta precisa.
 - **Disegna e modella** – schizzi con lunghezze e angoli esatti, trasformati in solidi per estrusione, rivoluzione, percorso o transizione; una foto ricalcata in linee. Svuota un corpo con pareti uniformi, dividilo o allungalo lungo un piano, applica un offset, punzona, crea un involucro, fondi, fai un adattatore o un'intersezione.

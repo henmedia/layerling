@@ -1,7 +1,8 @@
 "use client";
 
 import { Heart, Sparkles } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useFocusFooterPeek } from "@/lib/focusMode";
 import { guideHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -104,6 +105,7 @@ export function AppFooter({
   onShowWelcome,
   onShowAnnouncement,
   memoryMeter,
+  focusFooterPeek = false,
 }: {
   variant?: "dashboard" | "editor";
   version: string;
@@ -122,6 +124,8 @@ export function AppFooter({
   onShowAnnouncement?: () => void;
   /** In the editor: the memory bar, in the middle between the two halves (PR #2817). */
   memoryMeter?: ReactNode;
+  /** In focus mode (outside preview/presentation): reveal the footer when the pointer rests at the bottom edge. */
+  focusFooterPeek?: boolean;
 }) {
   const language = useLanguage();
   const simpleMode = useSimpleMode();
@@ -136,11 +140,15 @@ export function AppFooter({
     setRunsLocally(runsOnThisComputer());
   }, []);
 
+  const footerRef = useRef<HTMLElement | null>(null);
+  const focusFooterShown = useFocusFooterPeek(variant === "editor" && focusFooterPeek, footerRef);
+  const editorFooterClass = focusFooterShown ? "dashboard-legal editor-legal focus-footer-shown" : "dashboard-legal editor-legal";
+
   // The footer is all links out of the program: the project, the forum, the release notes, the support page (#695). Only
   // the memory bar is none, and keeps its place in the row under the workspace.
   // The hover bubble leads nowhere either, and its cards explain the few tools there are.
   const hoverTips = variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} cards={toolCards} /> : null;
-  if (simpleMode) return <>{hoverTips}{memoryMeter ? <footer className="dashboard-legal editor-legal">{memoryMeter}</footer> : null}</>;
+  if (simpleMode) return <>{hoverTips}{memoryMeter ? <footer ref={footerRef} className={editorFooterClass}>{memoryMeter}</footer> : null}</>;
 
   return (
     <>
@@ -148,7 +156,7 @@ export function AppFooter({
     {variant === "editor" ? <TabletHint variant="editor" /> : null}
     {hoverTips}
     {sponsor && supportCardEnabled(SUPPORT_SETTINGS) ? <SupportNudge href={sponsor.href} /> : null}
-    <footer className={variant === "editor" ? "dashboard-legal editor-legal" : "dashboard-legal"}>
+    <footer ref={footerRef} className={variant === "editor" ? editorFooterClass : "dashboard-legal"}>
       <div className="dashboard-legal-group">
         {joinWithDots([
           sponsor ? (

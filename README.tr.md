@@ -50,11 +50,11 @@ Ayrıca **kendiniz çalıştırabilirsiniz**: uygulama olarak kurun (o zaman int
 
 - **Kullanıma hazır**: yüzden fazla şekil ve araç, her biri ihtiyacınız olan ölçüde:
   - **Depolama:** Gridfinity kutuları ve taban plakaları, uzun delikli panolar için kancalar, kutular ve bardaklar, openGrid, French cleat, fotoğraftan yapılan alet tepsileri.
-  - **Kutular ve elektronik:** Raspberry Pi ve diğer kartlar, USB, HDMI ve ağ yuvaları için açıklıklar, fanlar, vida yuvaları, geçmeli bağlantılar, kapaklar, delik desenleri.
+  - **Kutular ve elektronik:** Raspberry Pi ve diğer kartlar, USB, HDMI ve ağ yuvaları için açıklıklar, fanlar, step motorlar, vida yuvaları, geçmeli bağlantılar, kapaklar, delik desenleri.
   - **Mekanik:** dişler, vidalar ve somunlar, dişliler, kasnaklar, yaylar, menteşeler, enerji zincirleri, kirişler ve kanallı profiller.
   - **Oyun ve el işi:** elinizdekilere uyan yapı tuğlaları (figürleriyle birlikte), misket yolları, flexi figürler, kurabiye kalıpları ve döküm kalıpları.
   - **Maket yapımı:** kapılar, pencereler, çatılar, merdivenler ve tuğla duvarlar.
-  - **Süsleme ve tabelalar:** vazolar, abajurlar, resim çerçeveleri, yüzey dokuları, isimlikler, QR kodları, Braille.
+  - **Süsleme ve tabelalar:** vazolar, abajurlar, resim çerçeveleri, değerli taşlar, yüzey dokuları, isimlikler, QR kodları, Braille.
 - **Basit şekillerle başlayın**: şekilleri tablaya sürükleyin, deliğe dönüştürün, gruplayın, hizalayın, diğer parçalara yapıştırın, kopya için Alt ile sürükleyin. Gerektiğinde kesin ölçüleri ve konumları yazın, çalışma düzlemini herhangi bir yüzeye koyun, şekilleri eğik yüzeylere oturtun. Uzun nesne listesini klasörlerle düzenli tutun.
 - **Kenarları bitirin**: herhangi bir kenara pah kırın veya yuvarlatın, içbükey ya da iki farklı ölçüyle yuvarlatın, boyunca bir süs çıtası geçirin ve sonradan değiştirin ya da kaldırın. Geometri kesin kalır.
 - **Çizin ve biçimlendirin**: kesin uzunluk ve açılara sahip eskizler; ekstrüzyon, döndürme, süpürme veya geçiş ile gövdeye dönüştürülür; bir fotoğraf çizgilere dönüştürülür. Bir gövdenin içini eşit duvar kalınlığıyla boşaltın, bir düzlemden bölün veya uzatın, öteleyin, zımbalayın, dışbükey zarfını alın, kaynaştırın, adaptörle birleştirin, kesiştirin.
