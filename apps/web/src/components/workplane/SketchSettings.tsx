@@ -5,6 +5,8 @@ import type { AppThemePreference } from "@/lib/appTheme";
 import { readStartView, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { setDetail } from "@/lib/detailLevel";
 import { editorStageActive } from "@/lib/editorKeyTargets";
+import { escapeWasHandled } from "@/lib/escapeHandled";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import {
   EDITOR_VIEW_PREFERENCE_EVENT,
   MOVE_DIMENSIONS_ENABLED_STORAGE_KEY,
@@ -83,9 +85,10 @@ export function SketchSettings({ workspace, snap, themePreference, onThemePrefer
     if (!open) return;
     const holdKeys = (event: KeyboardEvent) => {
       if (!editorStageActive()) return;
+      if (isSaveShortcut(event)) return;
       event.stopPropagation();
       if (event.isComposing || event.keyCode === 229) return;
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
       const target = event.target;
       if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
       event.preventDefault();

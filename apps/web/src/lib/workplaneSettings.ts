@@ -476,11 +476,11 @@ export function snapGridForShortcut(
   options: GridSize[],
   current: GridSize,
 ): GridSize | null {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return null;
+  if (event.ctrlKey || event.metaKey) return null;
   let next: GridSize | undefined;
   const digit = /^Digit(\d)$/.exec(event.code);
   if (event.altKey) {
-    if (!digit) return null;
+    if (event.shiftKey || !digit) return null;
     next = options[(Number(digit[1]) + 9) % 10];
   } else if ((event.key === "," || event.key === ".") && event.code !== "NumpadDecimal") {
     const steps: GridSize[] = options.filter((size) => size !== "Off");
