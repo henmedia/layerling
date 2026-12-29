@@ -6,6 +6,7 @@ import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_SWAP_LABEL_THICKNESS, MAX_GRID
 import { gridfinityLabelFont, gridfinitySwapLabelLetterBox } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { bodyLocked } from "@/lib/shapeLock";
 import { contrastingPatternColor } from "@/lib/surfaceTextureShape";
 import { canonicalizeShape, shapeDepth, workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -169,9 +170,21 @@ function asLaidOut(label: WorkplaneShape) {
  */
 function inPlaceOf(old: WorkplaneShape, made: WorkplaneShape) {
   const foot = (label: WorkplaneShape) => (label.groupedShapes?.length ? label.elevation ?? 0 : meshAabb(label).minY);
-  const turned = { ...made, rotation: old.rotation };
+  const turned = { ...made, rotation: old.rotation, mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ };
   // The own text is the made label's: carried over, an emptied field would keep the text it had.
-  return { ...carryPreservedShapeMetadata(old, { ...turned, id: old.id, name: old.name, x: old.x, z: old.z, elevation: (made.elevation ?? 0) + foot(old) - foot(turned) }), gridfinityLabelOwnText: made.gridfinityLabelOwnText };
+  return {
+    ...carryShapePivot(old, carryPreservedShapeMetadata(old, {
+      ...turned,
+      id: old.id,
+      name: old.name,
+      locked: old.locked,
+      hidden: old.hidden,
+      x: old.x,
+      z: old.z,
+      elevation: (made.elevation ?? 0) + foot(old) - foot(turned),
+    })),
+    gridfinityLabelOwnText: made.gridfinityLabelOwnText,
+  };
 }
 
 /**

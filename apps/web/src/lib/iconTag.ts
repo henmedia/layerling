@@ -60,8 +60,8 @@ export const MAX_ICON_TAGS = 100;
 /** The space between the copies on the plate, in mm, as between the tags of a name list. */
 export const ICON_TAG_GAP = NAME_TAG_GAP;
 
-/** Where a stack stands: the middle of its icon, the bottom of its lowest layer, and its turn. */
-export type IconTagPlace = { x: number; z: number; elevation: number; rotation: number; rotationX: number; rotationZ: number };
+/** Where a stack stands: the middle of its icon, the bottom of its lowest layer, its turn and its mirror flags. */
+export type IconTagPlace = { x: number; z: number; elevation: number; rotation: number; rotationX: number; rotationZ: number; mirrorX?: boolean; mirrorY?: boolean; mirrorZ?: boolean };
 
 /**
  * An icon tag as its card shows it: the icon's outline (an area, without the layer's line or
@@ -249,6 +249,9 @@ export function iconLayersOf(all: WorkplaneShape[]): IconLayerStack | null {
       rotation: top.rotation ?? 0,
       rotationX: top.rotationX ?? 0,
       rotationZ: top.rotationZ ?? 0,
+      ...(top.mirrorX ? { mirrorX: true } : {}),
+      ...(top.mirrorY ? { mirrorY: true } : {}),
+      ...(top.mirrorZ ? { mirrorZ: true } : {}),
     },
     name: top.name.replace(/\s\d+$/, ""),
   };
