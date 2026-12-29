@@ -518,6 +518,12 @@ Draw each cross-section as a sketch of its own, or import it as an SVG, with one
 
 More: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### Can I print the shape library?
+
+Yes. The section [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance) lists every shape of the library in its sections with its picture and name. The button above it prints the sheet on its own or saves it as a PDF, with a line under each shape for notes of your own.
+
+More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

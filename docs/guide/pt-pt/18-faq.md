@@ -518,6 +518,12 @@ Desenha cada secção transversal (caverna) como um esboço próprio ou importa-
 
 Mais informações: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersecao)
 
+### Posso imprimir a biblioteca de formas?
+
+Sim. A secção [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance) apresenta todas as formas da biblioteca nas suas secções, com imagem e nome. O botão por cima imprime a folha sozinha ou guarda-a como PDF, com uma linha por baixo de cada forma para as suas próprias notas.
+
+Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

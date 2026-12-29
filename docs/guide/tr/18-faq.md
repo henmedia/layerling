@@ -518,6 +518,12 @@ Her kesiti (posta) ayrı bir eskiz olarak çizin veya her biri tek bir dış hat
 
 Daha fazla bilgi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#kesisim)
 
+### Şekil kütüphanesini yazdırabilir miyim?
+
+Evet. [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s) bölümü kütüphanedeki tüm şekilleri bölümlerine göre resmi ve adıyla listeler. Üstündeki düğme bu sayfayı tek başına yazdırır veya PDF olarak kaydeder; çıktıda her şeklin altında kendi notlarınız için bir çizgi yer alır.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?

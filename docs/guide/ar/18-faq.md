@@ -518,6 +518,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### هل يمكنني طباعة مكتبة الأشكال؟
+
+نعم. يعرض قسم [كل الأشكال في لمحة واحدة](chapter:shapes#all-shapes-at-a-glance) كل أشكال المكتبة في أقسامها مع الصورة والاسم. الزر فوقها يطبع الورقة وحدها أو يحفظها بصيغة PDF، مع سطر تحت كل شكل لكتابة ملاحظاتك.
+
+للمزيد: [كل الأشكال في لمحة واحدة](chapter:shapes#all-shapes-at-a-glance)
+
 ## الطباعة والتصدير
 
 ### STL أم 3MF أم OBJ أم STEP: أيها أختار؟

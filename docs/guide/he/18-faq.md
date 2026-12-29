@@ -518,6 +518,12 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 
 עוד: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### האם אפשר להדפיס את ספריית הצורות?
+
+כן. הסעיף [כל הצורות במבט אחד](chapter:shapes#all-shapes-at-a-glance) מציג את כל הצורות בספרייה לפי הסעיפים שלהן עם תמונה ושם. הכפתור שמעליו מדפיס את הגיליון לבדו או שומר אותו כ-PDF, עם קו מתחת לכל צורה להערות משלכם.
+
+עוד: [כל הצורות במבט אחד](chapter:shapes#all-shapes-at-a-glance)
+
 ## הדפסה וייצוא
 
 ### STL,‏ 3MF,‏ OBJ או STEP: איזה מהם?

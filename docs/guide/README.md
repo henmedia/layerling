@@ -32,6 +32,8 @@ paragraphs, lists, tables, `> **Tip:**` boxes, code. Beyond that:
 | `![Caption](shot:hole-after)` | a picture from `images/<language>/hole-after.webp`, with the caption below |
 | `![Caption](still:ai-quickstart-powershell)` | the same for a picture taken by hand, a window outside layerling for example; no scene takes it, so `guide:images` does not take it anew either |
 | `{{shortcuts}}` | the table of keyboard shortcuts, read from `ShortcutsModal.tsx` - keep the word as it is in a translation, or the page shows the placeholder instead of the table |
+| `{{print-table}}` | placed on a line of its own right before a Markdown table, adds a button above the table that prints that table alone (or saves it as a PDF) - keep the word as it is in a translation |
+| `{{shape-sheet}}` | placed on a line of its own, draws the whole shape library in its sections (read from `apps/web/src/lib/shapeLibraryData.ts`) with a print button above it and a line for notes under each shape in print - keep the word as it is in a translation |
 
 **Never type a button's name by hand.** Use `{{ui:...}}`. Explain in your own words, name in the program's words.
 

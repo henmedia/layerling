@@ -518,6 +518,12 @@ Desenează fiecare secțiune transversală (coastă) ca schiță separată sau i
 
 Mai mult: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersectia)
 
+### Pot tipări biblioteca de forme?
+
+Da. Secțiunea [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire) enumeră toate formele din bibliotecă, pe secțiuni, cu imaginea și numele lor. Butonul de deasupra tipărește fișa separat sau o salvează ca PDF, cu o linie sub fiecare formă pentru propriile notițe.
+
+Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?

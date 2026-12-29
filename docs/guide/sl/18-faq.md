@@ -518,6 +518,12 @@ Nariši vsak prerez (rebro) kot samostojno skico ali ga uvozi kot SVG, vsakega z
 
 Več: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#presek)
 
+### Ali lahko natisnem knjižnico oblik?
+
+Da. Razdelek [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled) prikazuje vse oblike iz knjižnice v njihovih razdelkih s sliko in imenom. Gumb nad njim natisne pregled samostojno ali ga shrani kot PDF, s črto pod vsako obliko za lastne opombe.
+
+Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

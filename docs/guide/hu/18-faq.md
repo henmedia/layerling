@@ -518,6 +518,12 @@ Rajzolj meg minden keresztmetszetet (bordát) külön vázlatként vagy importá
 
 Bővebben: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#metszet)
 
+### Ki tudom nyomtatni az alakzattárat?
+
+Igen. A(z) [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal) szakasz minden alakzatot felsorol a saját szakaszában, képpel és névvel. A felette lévő gomb önállóan kinyomtatja az áttekintést vagy PDF-be menti, minden alakzat alatt egy vonallal a saját jegyzeteid számára.
+
+Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

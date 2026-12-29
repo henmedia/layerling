@@ -518,6 +518,12 @@ Disegna ogni sezione (ordinata) come schizzo a sé oppure importala come SVG, ci
 
 Per saperne di più: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersezione)
 
+### Posso stampare la libreria di forme?
+
+Sì. La sezione [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio) elenca tutte le forme della libreria nelle loro sezioni con immagine e nome. Il pulsante sopra stampa la scheda da sola o la salva come PDF, con una riga sotto ogni forma per i tuoi appunti.
+
+Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?

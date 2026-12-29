@@ -518,6 +518,12 @@ Dibuja cada sección transversal (cuaderna) como un boceto propio o impórtala c
 
 Más información: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#interseccion)
 
+### ¿Puedo imprimir la biblioteca de formas?
+
+Sí. La sección [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo) muestra todas las formas de la biblioteca en sus secciones con su imagen y su nombre. El botón que está encima imprime la hoja por separado o la guarda como PDF, con una línea debajo de cada forma para tus propias notas.
+
+Más información: [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

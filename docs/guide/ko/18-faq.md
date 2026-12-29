@@ -518,6 +518,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 도형 라이브러리를 인쇄할 수 있나요?
+
+네. [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance) 섹션에 라이브러리의 모든 도형이 섹션별로 그림과 이름과 함께 정리되어 있습니다. 위의 버튼을 누르면 이 목록만 따로 인쇄하거나 PDF로 저장할 수 있으며, 각 도형 아래에는 메모를 적을 수 있는 줄이 표시됩니다.
+
+자세히 보기: [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?

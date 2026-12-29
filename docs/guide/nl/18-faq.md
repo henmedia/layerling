@@ -518,6 +518,12 @@ Teken elke dwarsdoorsnede (spant) als eigen schets of importeer haar als SVG, el
 
 Meer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#doorsnijding)
 
+### Kan ik de vormenbibliotheek afdrukken?
+
+Ja. Het onderdeel [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag) toont alle vormen uit de bibliotheek in hun secties met afbeelding en naam. De knop erboven drukt het overzicht apart af of slaat het op als pdf, met onder elke vorm een lijn voor je eigen aantekeningen.
+
+Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

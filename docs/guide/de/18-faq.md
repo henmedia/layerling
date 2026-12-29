@@ -518,6 +518,12 @@ Zeichne jeden Querschnitt (Spant) als eigene Skizze oder importiere ihn als SVG,
 
 Mehr dazu: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#schnittmenge)
 
+### Kann ich die Formenbibliothek ausdrucken?
+
+Ja. Im Abschnitt [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick) stehen alle Formen der Bibliothek in ihren Abschnitten mit Bild und Namen. Der Knopf darüber druckt die Übersicht für sich allein oder speichert sie als PDF, mit einer Linie unter jeder Form für eigene Notizen.
+
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

@@ -518,6 +518,12 @@ Narysuj każdy przekrój poprzeczny (wręgę) jako osobny szkic albo zaimportuj 
 
 Więcej: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#czesc-wspolna)
 
+### Czy mogę wydrukować bibliotekę kształtów?
+
+Tak. Sekcja [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu) pokazuje wszystkie kształty z biblioteki w ich działach, wraz z obrazkiem i nazwą. Przycisk nad nią drukuje samo zestawienie albo zapisuje je jako PDF, z linią pod każdym kształtem na własne notatki.
+
+Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

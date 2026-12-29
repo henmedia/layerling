@@ -518,6 +518,12 @@ Tegn hvert tværsnit (spant) som sin egen skitse eller importér det som SVG, hv
 
 Mere: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#f-lles)
 
+### Kan jeg udskrive formbiblioteket?
+
+Ja. Afsnittet [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang) viser alle bibliotekets former i deres sektioner med billede og navn. Knappen ovenover udskriver oversigten for sig selv eller gemmer den som PDF, med en linje under hver form til egne noter.
+
+Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

@@ -518,6 +518,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 形状ライブラリを印刷できますか？
+
+はい。[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance) に、ライブラリのすべてのシェイプがセクションごとに画像と名前つきで並んでいます。上にあるボタンから一覧だけを印刷したり PDF として保存したりでき、各シェイプの下にはメモを書き込める線が入ります。
+
+くわしくは：[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance)
+
 ## プリントとエクスポート
 
 ### STL、3MF、OBJ、STEP：どれを選べばよいですか？

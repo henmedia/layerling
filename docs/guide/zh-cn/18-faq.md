@@ -518,6 +518,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 可以打印形状库吗？
+
+可以。[全部形状一览](chapter:shapes#all-shapes-at-a-glance) 按分类列出了形状库中的全部形状，附有图片和名称。上方的按钮可单独打印此页或保存为 PDF，每个形状下方都留有空白横线供您记录笔记。
+
+更多：[全部形状一览](chapter:shapes#all-shapes-at-a-glance)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

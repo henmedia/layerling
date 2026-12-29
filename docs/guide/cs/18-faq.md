@@ -518,6 +518,12 @@ Nakreslete každý příčný řez jako samostatný náčrt nebo ho importujte j
 
 Více: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#prunik)
 
+### Mohu si knihovnu tvarů vytisknout?
+
+Ano. Oddíl [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled) uvádí všechny tvary z knihovny v jejich oddílech s obrázkem a názvem. Tlačítko nad ním přehled vytiskne samostatně nebo uloží jako PDF, s linkou pod každým tvarem pro vlastní poznámky.
+
+Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

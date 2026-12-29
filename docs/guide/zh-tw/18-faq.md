@@ -518,6 +518,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 可以列印形狀圖庫嗎？
+
+可以。[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance) 依分類列出了形狀圖庫中的全部形狀，附有圖片與名稱。上方的按鈕可單獨列印此頁或儲存為 PDF，每個形狀下方皆留有空白橫線方便記錄筆記。
+
+更多：[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

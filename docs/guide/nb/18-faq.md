@@ -518,6 +518,12 @@ Tegn hvert tverrsnitt (spant) som sin egen skisse eller importer det som en SVG,
 
 Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#skj-ring)
 
+### Kan jeg skrive ut formbiblioteket?
+
+Ja. Avsnittet [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted) viser alle formene i biblioteket i sine seksjoner med bilde og navn. Knappen over skriver ut arket for seg selv eller lagrer det som PDF, med en linje under hver form til egne notater.
+
+Mer: [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted)
+
 ## Utskrift og eksport
 
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?

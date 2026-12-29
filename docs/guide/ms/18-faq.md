@@ -518,6 +518,12 @@ Lukis setiap keratan rentas sebagai lakarannya sendiri atau import sebagai SVG, 
 
 Lagi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#persilangan)
 
+### Bolehkah saya mencetak pustaka bentuk?
+
+Ya. Bahagian [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu) menyenaraikan setiap bentuk dalam pustaka mengikut bahagiannya dengan gambar dan nama. Butang di atasnya mencetak helaian ini secara berasingan atau menyimpannya sebagai PDF, dengan garisan di bawah setiap bentuk untuk nota anda sendiri.
+
+Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?
