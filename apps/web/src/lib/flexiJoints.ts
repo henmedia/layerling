@@ -334,17 +334,26 @@ function planJoints(
       if (inside.volume() >= 0.97 * probe.volume() && neck) {
         const candidate: FlexiJointPlan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
         // For the first joint, verify the actual cut keeps link 0 in one piece: if the socket's clearance circle slices
-        // past the start of link 0 and disconnects the neck from its side wings, try a smaller knuckle.
+        // past the start of link 0 and disconnects the neck from its side wings, try a smaller knuckle. Negative-volume
+        // shells are internal cavities inside link 0, not disconnected solid pieces.
         if (index === 0) {
           const sideA = jointSideA(runtime, candidate, options.clearance, low, high, far, created);
           const link0 = body.intersect(sideA);
           created.push(link0);
           const pieces = link0.decompose();
           created.push(...pieces);
-          if (pieces.length > 1) {
-            splitLink0 = true;
-            knuckle *= 0.85;
-            continue;
+          const bodies = pieces.filter((piece) => piece.volume() > 0);
+          if (bodies.length > 1) {
+            const beforeCut = body.trimByPlane([-1, 0, 0], -(candidate.u + candidate.knuckle));
+            created.push(beforeCut);
+            const baseParts = beforeCut.decompose();
+            created.push(...baseParts);
+            const baseBodies = baseParts.filter((piece) => piece.volume() > 0).length;
+            if (bodies.length > baseBodies) {
+              splitLink0 = true;
+              knuckle *= 0.85;
+              continue;
+            }
           }
         }
         plan = candidate;
