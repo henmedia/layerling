@@ -8,7 +8,7 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { numberLocale, t } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
-import { findingKindName, findingRemedy, findingValueText } from "@/components/workplane/findingText";
+import { findingKindName, findingRemedy, findingValueText, formatSharePercent } from "@/components/workplane/findingText";
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { formatLengthWithUnit, lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
@@ -117,7 +117,7 @@ export function MoldPanel({
     </div>
   );
   const ratingOf = (axis: string) => analysis?.ratings.find((rating) => rating.axis === axis);
-  const percent = (value: number) => formatEstimateNumber(value, value < 10 ? 1 : 0);
+  const percent = (value: number) => formatSharePercent(value);
   const best = analysis ? analysis.ratings.filter((rating) => rating.axis !== "free").sort((a, b) => a.undercutMm2 - b.undercutMm2 || b.partingArea - a.partingArea)[0] : null;
   const length = (mm: number) => formatClearanceLength(mm, workspace);
   const outerAxis = (mm: number) => formatEstimateNumber(millimetersToDisplay(mm, workspace), lengthDisplayUnit(workspace).label === "mm" ? 1 : 2);

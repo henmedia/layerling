@@ -13,6 +13,12 @@ export function findingKindName(finding: Pick<Finding, "kind">) {
   return t(`finding.kind.${finding.kind}`);
 }
 
+/** A surface share in percent: whole numbers from 10 up, tenths below 10, and more places when tiny so a real share never reads as 0.0. */
+export function formatSharePercent(value: number) {
+  const digits = value > 0 && value < 0.05 ? Math.min(4, Math.ceil(-Math.log10(value))) : value < 10 ? 1 : 0;
+  return formatEstimateNumber(value, digits);
+}
+
 /** The measured figure in words, as fits the kind: "62°", "span 30 mm", "0.4 mm thick". Empty when there is none. */
 export function findingValueText(finding: Finding, workspace: Units, extra: { wall?: number } = {}) {
   if (finding.kind === "adhesion") {
@@ -34,11 +40,11 @@ export function findingValueText(finding: Finding, workspace: Units, extra: { wa
     case "floatsAbove":
       return t("finding.value.above", { length: length(value) });
     case "tooLarge":
-      return t("finding.value.ofVolume", { percent: Math.round(value) });
+      return t("finding.value.ofVolume", { percent: value > 100 ? Math.max(101, Math.round(value)) : Math.round(value) });
     case "openMesh":
       return t("finding.value.openEdges", { count: Math.round(value) });
     case "undercut":
-      return t("finding.value.share", { percent: formatEstimateNumber(value, value < 10 ? 1 : 0) });
+      return t("finding.value.share", { percent: formatSharePercent(value) });
     case "draft":
       return t("finding.value.draft", { angle: formatEstimateNumber(value, 0) });
     default:
