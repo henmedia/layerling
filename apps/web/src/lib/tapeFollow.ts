@@ -337,6 +337,7 @@ export function matchTapeEdges(before: TapeEdgePaths, after: TapeEdgePaths): Tap
       return found && found.hit.off <= reach ? moveOn(found.index, place, found.hit.along, found.hit.total) : null;
     },
     edge(points) {
+      if (points.length < 2) return null;
       const index = before.findIndex((path) => points.every((point) => nearestOnPath(path, point).off <= reach)
         && path.every((point) => nearestOnPath(points, point).off <= reach));
       if (index < 0) return null;

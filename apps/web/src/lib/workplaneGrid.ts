@@ -206,7 +206,7 @@ export function inchGridPresetMm(preset: string): number | null {
   const match = /^(\d+)(?:\/(\d+))? in$/.exec(preset);
   if (!match) return null;
   const value = Number(match[1]) / (match[2] ? Number(match[2]) : 1);
-  return value > 0 ? value * MM_PER_INCH : null;
+  return Number.isFinite(value) && value > 0 ? value * MM_PER_INCH : null;
 }
 
 export type WorkplaneGridLayout = {
@@ -221,7 +221,7 @@ export type WorkplaneGridLayout = {
  * grids draw a stronger line every fifth, inch grids on every whole inch.
  */
 export function workplaneGridLayout(workspace: { gridBlockSize: number; gridBlockPreset?: string; units?: string; gridMajorInterval?: number }): WorkplaneGridLayout {
-  const step = Math.min(200, Math.max(1, workspace.gridBlockSize));
+  const step = Math.min(200, Math.max(1, Number.isFinite(workspace.gridBlockSize) ? workspace.gridBlockSize : WORKPLANE_MAJOR_GRID_INTERVAL));
   const inches = inchGridPresetMm(workspace.gridBlockPreset ?? "") !== null || workspace.units === "Imperial";
   // A millimetre grid draws its darker line every fifth or, as similar tools, every tenth step (#143).
   if (!inches) return { step, majorInterval: workspace.gridMajorInterval === 10 ? 10 : WORKPLANE_MAJOR_GRID_INTERVAL };
