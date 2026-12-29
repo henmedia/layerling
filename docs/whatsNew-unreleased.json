@@ -168,5 +168,20 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "title": {
+      "en": "Offset sideways: round tops stay round",
+      "de": "Versatz nur seitlich: Rundes bleibt rund",
+      "da": "Forskydning kun til siderne: Rundt forbliver rundt"
+    },
+    "body": {
+      "en": "With \"Sides only\" ticked, the Offset tool cut a curved top off flat, for example the crown of a head. Now only flat tops and bottoms stay at their height. Curved, sloping and pointed ones move along with the sides.\n\nA head that stands on a flat neck grows all round and still stands on the plate. Signs, bases and stepped bodies come out as before. Shrinking such round bodies, which was often refused, works now too.",
+      "de": "War „Nur seitlich“ angehakt, schnitt das Werkzeug Versatz eine gewölbte Oberseite flach ab, zum Beispiel den Scheitel eines Kopfes. Jetzt bleiben nur noch flache Ober- und Unterseiten auf ihrer Höhe. Gewölbte, schräge und spitze wandern mit den Seiten mit.\n\nEin Kopf mit flachem Hals wächst ringsum und steht trotzdem weiter auf der Platte. Schilder, Sockel und Stufenkörper kommen heraus wie bisher. Auch das Verkleinern solcher runden Körper, das oft abgelehnt wurde, geht jetzt.",
+      "da": "Med flueben ved \"Kun til siderne\" skar værktøjet Forskydning en buet top flad, for eksempel issen på et hoved. Nu bliver kun flade over- og undersider i deres højde. Buede, skrå og spidse flytter sig med siderne.\n\nEt hoved med flad hals vokser hele vejen rundt og står stadig på pladen. Skilte, sokler og trappeformede legemer bliver som før. Det virker nu også at gøre sådanne runde legemer mindre, hvilket ofte blev afvist."
+    },
+    "guide": {
+      "section": "offset"
+    }
   }
 ]
