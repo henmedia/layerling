@@ -400,11 +400,11 @@ export const settingScenes = Object.fromEntries([
     (ctx) => make(ctx, "cone", { width: 40, depth: 40, height: 32, topRadius: 0 }),
     (ctx, id) => ctx.mcp("update_object", { id, topRadius: 12, color: ORANGE }), { frame: 64 }),
   settingScene("bent-tube-bend",
-    (ctx) => make(ctx, "bentTube", { width: 16, depth: 16, height: 16, bentTubeSegments: [{ length: 34, bendAngle: 0, bendRadius: 16, roll: 0 }] }),
-    (ctx, id) => ctx.mcp("update_object", { id, bentTubeSegments: [{ length: 24, bendAngle: 90, bendRadius: 16, roll: 0 }, { length: 18, bendAngle: 0, bendRadius: 16, roll: 0 }], color: ORANGE }), { frame: 74, apart: true }),
+    (ctx) => make(ctx, "bentTube", { bentTubeSize: 12, bentTubeWall: 2.5, bentTubeSegments: [{ length: 42, bendAngle: 0, bendRadius: 16, roll: 0 }] }),
+    (ctx, id) => ctx.mcp("update_object", { id, bentTubeSegments: [{ length: 22, bendAngle: 90, bendRadius: 16, roll: 0 }, { length: 20, bendAngle: 0, bendRadius: 16, roll: 0 }], color: ORANGE }), { frame: 74, apart: true }),
   settingScene("wall-thickness",
-    (ctx) => make(ctx, "tube", { width: 42, depth: 42, height: 24, thickness: 2 }),
-    (ctx, id) => ctx.mcp("update_object", { id, thickness: 8, color: ORANGE }), { frame: 64 }),
+    (ctx) => make(ctx, "tube", { width: 36, depth: 36, height: 22, bevel: 1.2 }),
+    (ctx, id) => ctx.mcp("update_object", { id, bevel: 6, color: ORANGE }), { frame: 60 }),
   settingScene("twist",
     (ctx) => make(ctx, "loft", { width: 34, depth: 34, height: 38, loftBottomOutline: "rectangle", loftBottomWidth: 34, loftBottomDepth: 34, loftTopOutline: "rectangle", loftTopWidth: 34, loftTopDepth: 34, loftTwist: 0 }),
     (ctx, id) => ctx.mcp("update_object", { id, loftTwist: 60, color: ORANGE }), { frame: 68 }),
@@ -425,32 +425,45 @@ export const settingScenes = Object.fromEntries([
     (ctx) => make(ctx, "gear", { teeth: 18, height: 18, gearType: "spur" }),
     (ctx, id) => ctx.mcp("update_object", { id, gearType: "helical", helixAngle: 30, color: ORANGE }), { frame: 64 }),
   settingScene("hirth-profile",
-    (ctx) => make(ctx, "hirth", { width: 42, depth: 42, height: 18, teeth: 16, hirthProfile: "symmetric" }),
-    (ctx, id) => ctx.mcp("update_object", { id, hirthProfile: "sawtooth", color: ORANGE }), { frame: 64 }),
+    (ctx) => make(ctx, "hirth", { width: 42, depth: 42, height: 20, teeth: 8, toothSize: 7 }),
+    (ctx, id) => ctx.mcp("update_object", { id, hirthSteepFlank: 90, color: ORANGE }), { face: "front", frame: 60 }),
   settingScene("text-arc",
     (ctx) => make(ctx, "text", { text: "LAYER", height: 6 }),
     (ctx, id) => ctx.mcp("update_object", { id, textCurved: true, textRadius: 24, color: ORANGE }), { face: "front-right-top", frame: 74, apart: true }),
   settingScene("text-silhouette",
-    (ctx) => make(ctx, "text", { text: "BOA", height: 8, textSilhouette: false }),
-    (ctx, id) => ctx.mcp("update_object", { id, textSilhouette: true, color: ORANGE }), { face: "front-right-top", frame: 68 }),
+    (ctx) => make(ctx, "text", { text: "BOA", height: 8, silhouette: false }),
+    (ctx, id) => ctx.mcp("update_object", { id, silhouette: true, color: ORANGE }), { face: "front-right-top", frame: 68 }),
   settingScene("screw-slot",
     async (ctx) => {
-      const id = await make(ctx, "counterbore", { screwHoleSize: "M8", height: 18 });
-      await ctx.mcp("update_object", { id, hole: false, color: BLUE });
-      return id;
+      const plate = await make(ctx, "box", { width: 46, depth: 26, height: 16, color: BLUE });
+      const cutter = await make(ctx, "counterbore", { screwHoleSize: "M8", height: 16, hole: true });
+      const cut = await make(ctx, "box", { z: 14, width: 56, depth: 28, height: 24, elevation: -4, hole: true });
+      await ctx.mcp("group_objects", { ids: [plate, cutter, cut] });
+      return null;
     },
-    (ctx, id) => ctx.mcp("update_object", { id, screwHoleSlot: true, hole: false, color: ORANGE }), { frame: 48, apart: true }),
+    async (ctx) => {
+      await ctx.clearScene();
+      const plate = await make(ctx, "box", { width: 46, depth: 26, height: 16, color: ORANGE });
+      const cutter = await make(ctx, "counterbore", { screwHoleSize: "M8", height: 16, hole: true });
+      await ctx.mcp("update_object", { id: cutter, screwHoleSlot: true });
+      const cut = await make(ctx, "box", { z: 14, width: 56, depth: 28, height: 24, elevation: -4, hole: true });
+      await ctx.mcp("group_objects", { ids: [plate, cutter, cut] });
+    }, { frame: 60 }),
   settingScene("screw-both-sides",
     async (ctx) => {
-      const id = await make(ctx, "countersink", { screwHoleSize: "M10", height: 18 });
-      await ctx.mcp("update_object", { id, hole: false, color: BLUE });
-      return id;
+      const plate = await make(ctx, "box", { width: 38, depth: 26, height: 16, color: BLUE });
+      const cutter = await make(ctx, "countersink", { screwHoleSize: "M12", height: 16, hole: true });
+      const cut = await make(ctx, "box", { z: 14, width: 50, depth: 28, height: 24, elevation: -4, hole: true });
+      await ctx.mcp("group_objects", { ids: [plate, cutter, cut] });
+      return null;
     },
-    async (ctx, id) => {
-      await ctx.mcp("delete_objects", { ids: [id] });
-      const dbl = await make(ctx, "doubleCountersink", { screwHoleSize: "M10", height: 18 });
-      await ctx.mcp("update_object", { id: dbl, hole: false, color: ORANGE });
-    }, { frame: 48 }),
+    async (ctx) => {
+      await ctx.clearScene();
+      const plate = await make(ctx, "box", { width: 38, depth: 26, height: 16, color: ORANGE });
+      const cutter = await make(ctx, "doubleCountersink", { screwHoleSize: "M12", height: 16, hole: true });
+      const cut = await make(ctx, "box", { z: 14, width: 50, depth: 28, height: 24, elevation: -4, hole: true });
+      await ctx.mcp("group_objects", { ids: [plate, cutter, cut] });
+    }, { frame: 56 }),
   settingScene("shell-openings",
     async (ctx) => {
       const box = await make(ctx, "box", { width: 44, depth: 36, height: 26 });
@@ -462,6 +475,12 @@ export const settingScenes = Object.fromEntries([
       const box = await make(ctx, "box", { width: 44, depth: 36, height: 26, color: ORANGE });
       await ctx.mcp("hollow_object", { id: box, thickness: 3, openings: ["top", "front"] });
     }, { frame: 66 }),
+  settingScene("chamfer",
+    (ctx) => make(ctx, "box", { width: 44, depth: 38, height: 24 }),
+    async (ctx, id) => {
+      await ctx.mcp("update_object", { id, color: ORANGE });
+      await ctx.mcp("apply_edge_treatment", { id, kind: "chamfer", edgeIds: "top", amount: 6 });
+    }, { frame: 64 }),
   settingScene("chamfer-vs-fillet",
     async (ctx) => {
       const box = await make(ctx, "box", { width: 44, depth: 38, height: 24 });
@@ -491,8 +510,8 @@ export const settingScenes = Object.fromEntries([
     (ctx) => make(ctx, "box", { width: 42, depth: 34, height: 28 }),
     (ctx, id) => ctx.mcp("update_object", { id, slopeEnd: 8, color: ORANGE }), { frame: 64 }),
   settingScene("torus-hollow",
-    (ctx) => make(ctx, "torus", { width: 44, depth: 44, height: 14, torusTube: 7, torusRingAngle: 220, torusHollow: false }),
-    (ctx, id) => ctx.mcp("update_object", { id, torusHollow: true, torusWall: 2, color: ORANGE }), { frame: 64 }),
+    (ctx) => make(ctx, "torus", { width: 44, depth: 44, height: 16, torusRingAngle: 210, torusHollow: false, rotation: 160 }),
+    (ctx, id) => ctx.mcp("update_object", { id, torusHollow: true, torusWall: 2.2, color: ORANGE }), { frame: 62 }),
   settingScene("knurl-chamfer",
     (ctx) => make(ctx, "knurl", { width: 32, depth: 32, height: 28, knurlChamfer: 0 }),
     (ctx, id) => ctx.mcp("update_object", { id, knurlChamfer: 3.5, color: ORANGE }), { frame: 58 }),
