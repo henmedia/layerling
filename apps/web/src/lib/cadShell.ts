@@ -1760,10 +1760,13 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
           for (const [side, sideFaces] of openSides) {
             const { axis, sign } = SIDE_AXES[side];
             // Use the flat open face's exact plane rather than the B-spline bounding box (which can sit ~2e-7 off
-            // the plane and hit a knot of an extended offset surface during the clip boolean, #3175).
+            // the plane and hit a knot of an extended offset surface during the clip boolean, #3175). Only that hair is taken
+            // out: a face further off the edge keeps the cut at the box, as before.
+            const edgeAt = box[`${axis}${sign > 0 ? "max" : "min"}`];
             const planeAt = cad.getSurfaceCenterOfMass(sideFaces[0])[axis];
-            if (sign > 0) high[axis] = planeAt;
-            else low[axis] = planeAt;
+            const cutAt = Math.abs(planeAt - edgeAt) < 1e-5 ? planeAt : edgeAt;
+            if (sign > 0) high[axis] = cutAt;
+            else low[axis] = cutAt;
           }
           const room = own(cad.common(grown, own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))));
           return checked(own(cad.cut(room, target)), cad.getVolume(room) - bodyVolume);
