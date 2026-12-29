@@ -16,6 +16,21 @@
   },
   {
     "title": {
+      "en": "Threads: the extra-fine inch series UNEF",
+      "de": "Gewinde: die extrafeine Zollreihe UNEF",
+      "da": "Gevind: den ekstra fine tommeserie UNEF"
+    },
+    "body": {
+      "en": "The size list of the thread has 25 new sizes, from #12-32 to 1 11/16\"-18. Their pitch is even finer than UNF, which suits thin walls and fine adjustment. Choose one under \"Size\", for a screw, a nut, a rod or a tapped hole.",
+      "de": "Die Größenliste des Gewindes hat 25 neue Größen, von #12-32 bis 1 11/16\"-18. Ihre Steigung ist noch feiner als bei UNF, gut für dünne Wände und feines Einstellen. Wähle eine unter „Größe“, für Schraube, Mutter, Stange oder Gewindeloch.",
+      "da": "Gevindets størrelsesliste har 25 nye størrelser, fra #12-32 til 1 11/16\"-18. Stigningen er endnu finere end UNF, godt til tynde vægge og finjustering. Vælg en under \"Størrelse\", til en skrue, en møtrik, en stang eller et gevindhul."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "New shape: gemstones in six cuts",
       "de": "Neue Form: Edelsteine in sechs Schliffen",
       "da": "Ny form: ædelsten i seks slibninger"
