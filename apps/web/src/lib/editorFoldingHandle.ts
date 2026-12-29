@@ -5,7 +5,7 @@ import { FOLDING_HANDLE_DEFAULTS, foldingHandlePlan, normalizeFoldingHandleSetti
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { hasToolName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign, withHoleMode } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -99,7 +99,7 @@ export function regeneratedFoldingHandleShape(old: WorkplaneShape, settings: Fol
     const middleHeight = (old.elevation ?? 0) + foldingHandlePlan(previous).top / 2 + shift.y;
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: middleHeight - foldingHandlePlan(next).top / 2 };
   }
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
@@ -118,5 +118,6 @@ export function regeneratedFoldingHandleShape(old: WorkplaneShape, settings: Fol
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

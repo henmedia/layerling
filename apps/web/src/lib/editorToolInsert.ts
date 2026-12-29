@@ -31,7 +31,7 @@ import {
 import { loadToolInsertLabelFonts, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /** The insert's colour: a tray's grey, on which tools of any colour show. */
@@ -187,7 +187,7 @@ export function toolInsertOf(shape: WorkplaneShape | null | undefined): ToolInse
  */
 export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: PocketOutline, settings: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
   const built = await toolInsertShape(outline, settings, triangleLimit, signal);
-  let placed = canonicalizeShape(carryPreservedShapeMetadata(old, {
+  const base = {
     ...built,
     id: old.id,
     name: old.name,
@@ -206,7 +206,8 @@ export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: P
     hidden: old.hidden,
     ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  }));
+  };
+  let placed = canonicalizeShape(carryPreservedShapeMetadata(old, old.hole ? withHoleMode(base, true) : base));
   if (old.rotationX || old.rotationZ) {
     const deltaY = meshAabb(old).minY - meshAabb(placed).minY;
     if (Number.isFinite(deltaY) && Math.abs(deltaY) > 1e-9) {

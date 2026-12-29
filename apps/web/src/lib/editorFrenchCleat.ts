@@ -7,7 +7,7 @@ import { createLocalId } from "@/lib/localIds";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { hasToolName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /** The cleat's colour: one colour for both rails. */
@@ -90,7 +90,7 @@ export async function regeneratedFrenchCleatShape(old: WorkplaneShape, settings:
     ));
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: (old.elevation ?? 0) + before / 2 + shift.y - after / 2 };
   }
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
@@ -109,5 +109,6 @@ export async function regeneratedFrenchCleatShape(old: WorkplaneShape, settings:
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

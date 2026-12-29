@@ -20,7 +20,7 @@ import {
   type StepperSolid,
   type StepperSolidRole,
 } from "@/lib/stepperMotors";
-import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /** The parts' colours: aluminium caps round the dark laminations, a white socket; what reaches out in orange, so it shows what it cuts. */
@@ -155,7 +155,7 @@ export async function regeneratedStepperMotorShape(old: WorkplaneShape, settings
       else if (Math.abs(rear) < 0.01) place.elevation = stepperSolidsExtent(stepperMotorSolids(next)).bottom;
     }
   }
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
@@ -174,5 +174,6 @@ export async function regeneratedStepperMotorShape(old: WorkplaneShape, settings
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }
