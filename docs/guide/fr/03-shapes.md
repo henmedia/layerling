@@ -202,6 +202,8 @@ Le dossier `Custom shapes` s'affiche également sur la page d'accueil. Ouvrez-y 
 
 ### Nouveau design depuis la sélection
 
+= {{ui:dashboard.createDesign}} conserve le design actuel enregistré et ouvre un nouveau design vide ; [[Maj]]- ou [[Ctrl]]-clic avec une sélection emporte les pièces sélectionnées.
+
 Si les pièces sélectionnées doivent devenir un design à part plutôt qu'une forme personnalisée, choisissez {{ui:newFromSelection.command}} dans le menu contextuel, la barre de titre de la liste d'objets ou la recherche de commandes ([[Ctrl+K]]), ou maintenez [[Maj]] ou [[Ctrl]] et cliquez sur le bouton plus dans la ligne de titre ou en mode concentration. Saisissez un nom et confirmez : le nouveau design contient uniquement ces corps tels qu'ils sont, avec leurs groupes, dossiers, réglages d'espace de travail, grille et la vue actuelle, et repart d'un historique vierge sans pièces jointes, notes ni points de repère. Deux options dans la fenêtre décident de la suite : {{ui:newFromSelection.openRightAway}} enregistre le design courant et ouvre le nouveau dans le même onglet (déjà cochée depuis le bouton plus), et {{ui:newFromSelection.removeFromCurrent}} retire les corps copiés du design courant en une seule étape d'annulation une fois le nouveau design enregistré. Si les deux sont décochées, le design ouvert reste intact et le nouveau est enregistré là où vont les nouveaux designs.
 
 ## Enrouler autour d'un cylindre

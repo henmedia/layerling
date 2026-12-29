@@ -9,8 +9,6 @@ layerling is een ontwerpprogramma voor 3D-printen dat gewoon in je browser draai
 
 ## Een ontwerp maken
 
-= {{ui:dashboard.createDesign}} laat het huidige ontwerp opgeslagen en opent een nieuw leeg ontwerp; [[Shift]]- of [[Ctrl]]-klik met een selectie neemt de gekozen delen mee.
-
 Open [layerling.com](https://layerling.com/). Klik op de startpagina op {{ui:dashboard.createDesign}}. De editor opent met een leeg werkvlak, het raster waarop alles vorm krijgt.
 
 Heb je al een bestand waarmee je verder wilt, gebruik dan {{ui:dashboard.importGeometry}}. Dat werkt voor layerling-ontwerpen (`.lyl`) en ook voor STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- en JPG-bestanden. Je kunt het bestand ook vanuit je bestandsbeheer naar de startpagina slepen.

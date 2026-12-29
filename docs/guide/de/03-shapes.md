@@ -202,6 +202,8 @@ Der Ordner `Custom shapes` erscheint auch auf der Startseite. Dort öffnest du e
 
 ### Neuer Entwurf aus der Auswahl
 
+= {{ui:dashboard.createDesign}} lässt den aktuellen Entwurf gespeichert und öffnet einen neuen leeren; [[Umschalt]]- oder [[Strg]]-Klick mit einer Auswahl nimmt die ausgewählten Teile mit.
+
 Sollen ausgewählte Teile kein eigener Baustein, sondern ein eigener Entwurf werden, wähle {{ui:newFromSelection.command}} im Rechtsklickmenü, in der Titelzeile der Objektliste oder in der Befehlssuche ([[Strg+K]]), oder halte [[Umschalt]] bzw. [[Strg]] und klicke auf den Plus-Knopf in der Titelzeile oder im Fokusmodus. Gib einen Namen ein und bestätige: Der neue Entwurf enthält nur diese Körper, genau wie sie stehen, samt Gruppen, Ordnern, Arbeitsbereich-Einstellungen, Raster und der aktuellen Ansicht, und startet mit leerem Verlauf ohne Anhänge, Notizen und Bezugspunkte. Zwei Häkchen im Fenster legen fest, was danach geschieht: {{ui:newFromSelection.openRightAway}} speichert den offenen Entwurf und öffnet den neuen im selben Tab (vom Plus-Knopf aus bereits gesetzt), und {{ui:newFromSelection.removeFromCurrent}} entfernt die kopierten Körper nach dem Speichern in einem Rückgängig-Schritt aus dem offenen Entwurf. Sind beide aus, bleibt der offene Entwurf unverändert, und der neue landet dort, wo neue Entwürfe angelegt werden.
 
 ## Um einen Zylinder wickeln

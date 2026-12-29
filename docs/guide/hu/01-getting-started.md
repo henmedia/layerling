@@ -9,8 +9,6 @@ A layerling egy 3D nyomtatáshoz készült tervezőprogram, amely közvetlenül 
 
 ## Terv létrehozása
 
-= {{ui:dashboard.createDesign}} mentve hagyja a jelenlegi tervet, és új üres tervet nyit; kijelöléssel [[Shift]]- vagy [[Ctrl]]-kattintás a kijelölt részeket is átviszi.
-
 Nyisd meg a [layerling.com](https://layerling.com/) oldalt. A kezdőlapon kattints az {{ui:dashboard.createDesign}} gombra. Megnyílik a szerkesztő egy üres munkasíkkal: ez az a rács, amelyen minden elkészül.
 
 Ha már van egy fájlod, amellyel folytatnád, használd a {{ui:dashboard.importGeometry}} lehetőséget. Ez layerling tervekkel (`.lyl`) és STL, OBJ, 3MF, STEP, SVG, DXF, PNG vagy JPG fájlokkal is működik. A fájlt a fájlkezelőből a kezdőlapra is húzhatod.

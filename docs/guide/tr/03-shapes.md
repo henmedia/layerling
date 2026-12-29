@@ -202,6 +202,8 @@ Bir kutucuktaki oklu klasör simgesi o şekli başka bir klasöre taşır ya da 
 
 ### Seçimden yeni tasarım
 
+= {{ui:dashboard.createDesign}} geçerli tasarımı kayıtlı bırakır ve yeni boş bir tasarım açar; seçim varken [[Shift]] veya [[Ctrl]] ile tıklamak seçili parçaları yeni tasarıma taşır.
+
 Seçili parçaların özel şekil yerine ayrı bir tasarım olmasını isterseniz sağ tık menüsünden, nesne listesinin başlık çubuğundan veya komut aramasından ([[Ctrl+K]]) {{ui:newFromSelection.command}} seçeneğini seçin ya da başlık satırındaki veya odak modundaki artı düğmesine [[Shift]] veya [[Ctrl]] tuşunu basılı tutarak tıklayın. Bir ad girip onaylayın: yeni tasarım yalnızca bu gövdeleri grupları, klasörleri, çalışma alanı ayarları, ızgarası ve geçerli görünümle olduğu gibi içerir; ekler, notlar veya referans noktaları olmadan temiz bir geçmişle başlar. Penceredeki iki seçenek sonrasını belirler: {{ui:newFromSelection.openRightAway}} geçerli tasarımı kaydedip yenisini aynı sekmede açar (artı düğmesinden açıldığında işaretli gelir), {{ui:newFromSelection.removeFromCurrent}} ise yeni tasarım kaydedildikten sonra kopyalanan gövdeleri tek bir geri alma adımında geçerli tasarımdan kaldırır. İkisi de kapalıysa açık tasarım değişmeden kalır ve yeni tasarım, yeni tasarımların kaydedildiği yere eklenir.
 
 ## Silindirin etrafına sarma

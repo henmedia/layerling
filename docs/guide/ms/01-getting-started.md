@@ -9,8 +9,6 @@ layerling ialah program reka bentuk untuk percetakan 3D yang berjalan terus dala
 
 ## Mencipta reka bentuk
 
-= {{ui:dashboard.createDesign}} mengekalkan reka bentuk semasa tersimpan dan membuka reka bentuk baharu yang kosong; klik [[Shift]] atau [[Ctrl]] bersama pilihan membawa bahagian yang dipilih.
-
 Buka [layerling.com](https://layerling.com/). Pada halaman permulaan, klik {{ui:dashboard.createDesign}}. Editor akan dibuka dengan satah kerja kosong, iaitu grid tempat segala-galanya dibentuk.
 
 Jika anda sudah mempunyai fail untuk disambung, gunakan {{ui:dashboard.importGeometry}}. Ini berfungsi untuk reka bentuk layerling (`.lyl`) serta fail STL, OBJ, 3MF, STEP, SVG, DXF, PNG atau JPG. Anda juga boleh menyeret fail daripada pengurus fail ke halaman mula.

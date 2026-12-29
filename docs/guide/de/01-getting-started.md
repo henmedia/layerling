@@ -9,8 +9,6 @@ layerling ist ein Konstruktionsprogramm für den 3D-Druck, das direkt im Browser
 
 ## Einen Entwurf anlegen
 
-= {{ui:dashboard.createDesign}} lässt den aktuellen Entwurf gespeichert und öffnet einen neuen leeren; [[Umschalt]]- oder [[Strg]]-Klick mit einer Auswahl nimmt die ausgewählten Teile mit.
-
 Öffne [layerling.com](https://layerling.com/). Auf der Startseite klickst du auf {{ui:dashboard.createDesign}}. Damit öffnet sich der Editor mit einer leeren Arbeitsebene, dem Gitter, auf dem alles entsteht.
 
 Hast du schon eine Datei, die du weiterbearbeiten willst, nimmst du {{ui:dashboard.importGeometry}}. Das geht mit layerling-Entwürfen (`.lyl`) genauso wie mit STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- oder JPG-Dateien. Du kannst die Datei auch aus dem Dateimanager auf die Startseite ziehen.

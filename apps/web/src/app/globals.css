@@ -5189,7 +5189,7 @@ html[data-theme="dark"] .cable-channel-status.warning {
   height: calc(27px * var(--toolbar-scale));
 }
 
-.sketch-command-button:hover:not(:disabled) {
+.sketch-command-button:hover:not(:disabled):not(.disabled) {
   color: #5d3b17;
   background: #f7f3eb;
   border-color: #e3c8ad;
@@ -5225,7 +5225,7 @@ html[data-theme="dark"] .cable-channel-status.warning {
 }
 
 .toolbar-icon:not(.disabled):hover .sketch-reference-icon,
-.sketch-command-button:hover:not(:disabled) .sketch-reference-icon {
+.sketch-command-button:hover:not(:disabled):not(.disabled) .sketch-reference-icon {
   filter: contrast(1.08) brightness(0.95);
   opacity: 1;
 }
@@ -18827,7 +18827,7 @@ html[data-theme="dark"] .sketch-command-button.cancel {
   color: #f08d98;
 }
 
-html[data-theme="dark"] .sketch-command-button:hover:not(:disabled) {
+html[data-theme="dark"] .sketch-command-button:hover:not(:disabled):not(.disabled) {
   color: #f9f7f2;
   background: #4d3b29;
   border-color: #745d46;

@@ -9,8 +9,6 @@ layerling est un logiciel de modélisation pour l'impression 3D qui fonctionne d
 
 ## Créer un design
 
-= {{ui:dashboard.createDesign}} conserve le design actuel enregistré et ouvre un nouveau design vide ; [[Maj]]- ou [[Ctrl]]-clic avec une sélection emporte les pièces sélectionnées.
-
 Ouvrez [layerling.com](https://layerling.com/). Sur la page d'accueil, cliquez sur {{ui:dashboard.createDesign}}. L'éditeur s'ouvre avec un plan de travail vierge, la grille sur laquelle chaque forme prend vie.
 
 Si vous avez déjà un fichier à poursuivre, utilisez {{ui:dashboard.importGeometry}}. Cela fonctionne aussi bien pour les fichiers de design layerling (`.lyl`) que pour les fichiers STL, OBJ, 3MF, STEP, SVG, DXF, PNG ou JPG. Vous pouvez aussi faire glisser le fichier depuis votre gestionnaire de fichiers sur la page d'accueil.

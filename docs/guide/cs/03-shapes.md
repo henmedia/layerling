@@ -202,6 +202,8 @@ Složka `Custom shapes` se objeví i na úvodní stránce. Otevřete tvar jako p
 
 ### Nový návrh z výběru
 
+= {{ui:dashboard.createDesign}} ponechá aktuální návrh uložený a otevře nový prázdný; kliknutí se [[Shift]] nebo [[Ctrl]] při výběru přenese vybrané díly do nového návrhu.
+
 Pokud se mají vybrané části stát samostatným návrhem místo vlastního tvaru, zvolte {{ui:newFromSelection.command}} v nabídce pravého tlačítka, v záhlaví seznamu objektů nebo ve vyhledávání příkazů ([[Ctrl+K]]), nebo podržte [[Shift]] či [[Ctrl]] a klikněte na tlačítko plus v titulním řádku nebo v režimu soustředění. Zadejte název a potvrďte: nový návrh obsahuje jen tato tělesa tak, jak stojí, včetně skupin, složek, nastavení pracovní plochy, mřížky a aktuálního pohledu, a začíná s čistou historií bez příloh, poznámek a referenčních bodů. Dvě volby v okně určují, co se stane dál: {{ui:newFromSelection.openRightAway}} uloží aktuální návrh a otevře nový na stejné kartě (při otevření z tlačítka plus je už zaškrtnutá) a {{ui:newFromSelection.removeFromCurrent}} po uložení nového návrhu odstraní zkopírovaná tělesa z aktuálního návrhu v jednom kroku zpět. Jsou-li obě volby vypnuté, otevřený návrh zůstane beze změny a nový se uloží tam, kam patří nové návrhy.
 
 ## Obtočení kolem válce

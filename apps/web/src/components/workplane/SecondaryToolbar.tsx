@@ -2605,7 +2605,7 @@ export function SecondaryToolbar({
                         if (!canFilletSketchPoint) return;
                         onSketchCornerDialog?.(sketchCornerDialog === "chamfer" ? null : "chamfer");
                       }}
-                      disabled={!canFilletSketchPoint}
+                      aria-disabled={canFilletSketchPoint ? undefined : true}
                     >
                       <ToolbarChamferIcon />
                     </button>
@@ -2619,7 +2619,7 @@ export function SecondaryToolbar({
                         if (!canFilletSketchPoint) return;
                         onSketchCornerDialog?.(sketchCornerDialog === "fillet" ? null : "fillet");
                       }}
-                      disabled={!canFilletSketchPoint}
+                      aria-disabled={canFilletSketchPoint ? undefined : true}
                     >
                       <ToolbarFilletIcon />
                     </button>
@@ -2709,7 +2709,7 @@ export function SecondaryToolbar({
                     <span>{t("sketch.sweep")}</span>
                   </button>}
                   <GuideHelpLink section="sketchStart" />
-                  <button className={`sketch-command-button ${canEditSketch ? "" : "disabled"}`} type="button" data-tool-card="sketch-edit" aria-label={t("sketch.editTo3d")} title={t("sketch.editTo3d")} onClick={onEditSketch} disabled={!canEditSketch}>
+                  <button className={`sketch-command-button ${canEditSketch ? "" : "disabled"}`} type="button" data-tool-card="sketch-edit" aria-label={t("sketch.editTo3d")} title={t("sketch.editTo3d")} onClick={canEditSketch ? onEditSketch : undefined} aria-disabled={canEditSketch ? undefined : true}>
                     <SketchReferenceIcon name="editSketchTo3d" />
                     <span>{t("sketch.edit")}</span>
                   </button>

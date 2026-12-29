@@ -202,6 +202,8 @@ La carpeta `Custom shapes` también aparece en la página de inicio. Abre ahí u
 
 ### Nuevo diseño desde la selección
 
+= {{ui:dashboard.createDesign}} deja guardado el diseño actual y abre uno nuevo vacío; clic con [[Mayús]] o [[Ctrl]] sobre una selección lleva las piezas seleccionadas al nuevo diseño.
+
 Si quieres que las piezas seleccionadas pasen a ser un diseño propio en lugar de una forma personalizada, elige {{ui:newFromSelection.command}} en el menú contextual, en la barra de título de la lista de objetos o en la búsqueda de comandos ([[Ctrl+K]]), o mantén pulsada [[Mayús]] o [[Ctrl]] y haz clic en el botón más en la fila del título o en el modo concentración. Escribe un nombre y confirma: el nuevo diseño contiene solo esos cuerpos tal como están, con sus grupos, carpetas, ajustes del espacio de trabajo, cuadrícula y la vista actual, y empieza con un historial limpio sin adjuntos, notas ni puntos de referencia. Dos opciones en la ventana deciden qué ocurre después: {{ui:newFromSelection.openRightAway}} guarda el diseño actual y abre el nuevo en la misma pestaña (ya marcada al abrir desde el botón más), y {{ui:newFromSelection.removeFromCurrent}} quita los cuerpos copiados del diseño actual en un solo paso de deshacer una vez guardado el nuevo diseño. Con ambas desmarcadas, el diseño abierto queda intacto y el nuevo se guarda donde van los diseños nuevos.
 
 ## Envolver alrededor de un cilindro

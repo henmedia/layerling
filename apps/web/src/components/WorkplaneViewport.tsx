@@ -13848,8 +13848,8 @@ export function WorkplaneViewport({
                   data-tool-card="view-outline-sketch"
                   aria-label={t("camera.sketchFromOutline")}
                   title={selectedIds.length > 0 ? t("camera.sketchFromOutlineHint") : t("status.outlineSketchSelect")}
-                  disabled={splitActive || selectedIds.length === 0}
-                  onClick={onSketchFromOutline}
+                  aria-disabled={splitActive || selectedIds.length === 0 ? true : undefined}
+                  onClick={splitActive || selectedIds.length === 0 ? undefined : onSketchFromOutline}
                 >
                   <Scan size={23} strokeWidth={2.1} aria-hidden="true" />
                 </button>

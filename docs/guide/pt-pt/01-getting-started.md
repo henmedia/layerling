@@ -9,8 +9,6 @@ O layerling é um programa de modelação para impressão 3D que funciona direta
 
 ## Criar um projeto
 
-= {{ui:dashboard.createDesign}} mantém o projeto atual guardado e abre um novo vazio; clicar com [[Shift]] ou [[Ctrl]] sobre uma seleção leva as peças selecionadas.
-
 Abre [layerling.com](https://layerling.com/). Na página inicial, clica em {{ui:dashboard.createDesign}}. O editor abre com um plano de trabalho vazio: a grelha onde tudo ganha forma.
 
 Se já tiveres um ficheiro para continuar a trabalhar, usa {{ui:dashboard.importGeometry}}. Esta opção permite abrir projetos do layerling (`.lyl`) e ficheiros STL, OBJ, 3MF, STEP, SVG, DXF, PNG ou JPG. Também podes arrastar o ficheiro do gestor de ficheiros para a página inicial.

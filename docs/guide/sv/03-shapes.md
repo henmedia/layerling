@@ -202,6 +202,8 @@ Mappen `Custom shapes` visas på startsidan också. Öppna en form där som en d
 
 ### Ny design från markering
 
+= {{ui:dashboard.createDesign}} lämnar den aktuella designen sparad och öppnar en ny tom; [[Skift]]- eller [[Ctrl]]-klick med en markering tar med de valda delarna.
+
 Om markerade delar ska bli en egen design i stället för en egen form väljer du {{ui:newFromSelection.command}} i högerklicksmenyn, i objektlistans titellist eller i kommandosökningen ([[Ctrl+K]]), eller håller ned [[Skift]] eller [[Ctrl]] och klickar på plusknappen i rubrikraden eller i fokusläge. Ange ett namn och bekräfta: den nya designen innehåller bara dessa kroppar som de står, med grupper, mappar, arbetsyteinställningar, rutnät och aktuell vy, och börjar med en tom historik utan bilagor, anteckningar eller referenspunkter. Två val i fönstret styr vad som händer sedan: {{ui:newFromSelection.openRightAway}} sparar den aktuella designen och öppnar den nya i samma flik (redan ikryssad från plusknappen), och {{ui:newFromSelection.removeFromCurrent}} tar bort de kopierade kropparna från den aktuella designen i ett ångrasteg när den nya designen har sparats. Med båda urkryssade förblir den öppna designen oförändrad och den nya hamnar där nya designer sparas.
 
 ## Svepa runt en cylinder

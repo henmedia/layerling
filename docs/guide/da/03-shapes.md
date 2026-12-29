@@ -204,6 +204,8 @@ Mappen `Custom shapes` vises også på startsiden. Åbn en form der som et desig
 
 ### Nyt design fra markering
 
+= {{ui:dashboard.createDesign}} lader det aktuelle design forblive gemt og åbner et nyt tomt; [[Shift]]- eller [[Ctrl]]-klik med en markering tager de valgte dele med.
+
 Skal markerede dele blive et selvstændigt design i stedet for en egen form, så vælg {{ui:newFromSelection.command}} i højrekliksmenuen, i objektlistens titellinje eller i kommandosøgningen ([[Ctrl+K]]), eller hold [[Shift]] eller [[Ctrl]] nede og klik på plusknappen i titelrækken eller i fokustilstand. Indtast et navn og bekræft: det nye design indeholder kun disse legemer, som de står, med grupper, mapper, arbejdsområdeindstillinger, gitter og den aktuelle visning, og starter med en frisk historik uden vedhæftninger, noter eller referencepunkter. To valg i vinduet afgør, hvad der sker bagefter: {{ui:newFromSelection.openRightAway}} gemmer det aktuelle design og åbner det nye i samme fane (allerede afkrydset fra plusknappen), og {{ui:newFromSelection.removeFromCurrent}} fjerner de kopierede legemer fra det aktuelle design i ét fortrydelsestrin, når det nye design er gemt. Med begge slået fra forbliver det åbne design uændret, og det nye lander der, hvor nye designs gemmes.
 
 ## Vikle rundt om en cylinder

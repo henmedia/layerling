@@ -9,8 +9,6 @@ layerling este un program de proiectare pentru printare 3D care rulează direct 
 
 ## Crearea unui proiect
 
-= {{ui:dashboard.createDesign}} păstrează proiectul curent salvat și deschide unul nou gol; clic cu [[Shift]] sau [[Ctrl]] pe o selecție preia piesele selectate în noul proiect.
-
 Deschide [layerling.com](https://layerling.com/). Pe pagina de start fă clic pe {{ui:dashboard.createDesign}}. Se deschide editorul cu un plan de lucru gol, grila pe care prinde formă totul.
 
 Dacă ai deja un fișier cu care vrei să continui, folosește {{ui:dashboard.importGeometry}}. Aceasta funcționează pentru proiecte layerling (`.lyl`), dar și pentru fișiere STL, OBJ, 3MF, STEP, SVG, DXF, PNG sau JPG. Poți, de asemenea, să tragi fișierul din managerul de fișiere pe pagina de start.

@@ -9,8 +9,6 @@ layerling je program za konstruiranje za 3D-tisk, ki teče kar v brskalniku. Del
 
 ## Ustvari načrt
 
-= {{ui:dashboard.createDesign}} pusti trenutni načrt shranjen in odpre novega praznega; klik s [[Shift]] ali [[Ctrl]] ob izbiri prenese izbrane dele v nov načrt.
-
 Odpri [layerling.com](https://layerling.com/). Na začetni strani klikni {{ui:dashboard.createDesign}}. Odpre se urejevalnik s prazno delovno ravnino, mrežo, na kateri nastane vse.
 
 Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP, SVG, DXF, PNG ali JPG. Datoteko lahko tudi povlečeš iz upravitelja datotek na začetno stran.

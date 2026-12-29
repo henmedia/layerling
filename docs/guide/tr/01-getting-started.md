@@ -9,8 +9,6 @@ layerling, doğrudan tarayıcınızda çalışan bir 3D baskı tasarım program�
 
 ## Tasarım oluşturma
 
-= {{ui:dashboard.createDesign}} geçerli tasarımı kayıtlı bırakır ve yeni boş bir tasarım açar; seçim varken [[Shift]] veya [[Ctrl]] ile tıklamak seçili parçaları yeni tasarıma taşır.
-
 [layerling.com](https://layerling.com/) adresini açın. Başlangıç sayfasında {{ui:dashboard.createDesign}} öğesine tıklayın. Düzenleyici, her şeyin üzerinde şekillendiği ızgaralı boş bir çalışma düzlemiyle açılır.
 
 Üzerinde çalışmaya devam edeceğiniz bir dosyanız zaten varsa {{ui:dashboard.importGeometry}} seçeneğini kullanın. Bu seçenek hem layerling tasarımları (`.lyl`) hem de STL, OBJ, 3MF, STEP, SVG, DXF, PNG veya JPG dosyaları için çalışır. Dosyayı dosya yöneticisinden başlangıç sayfasına sürükleyip bırakabilirsiniz.

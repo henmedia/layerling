@@ -9,8 +9,6 @@ layerling は、ブラウザーの上でそのまま動く 3D プリント用の
 
 ## デザインを作る
 
-= {{ui:dashboard.createDesign}}は現在のデザインを保存したまま新しい空のデザインを開きます。選択状態で[[Shift]]または[[Ctrl]]を押しながらクリックすると、選択した部品を新しいデザインへ持っていきます。
-
 [layerling.com](https://layerling.com/) を開きます。スタートページで{{ui:dashboard.createDesign}}をクリックします。空の作業平面（すべての形を作っていくグリッド）といっしょにエディターが開きます。
 
 続きを作りたいファイルがすでにあるときは、{{ui:dashboard.importGeometry}}を使います。layerling のデザイン（`.lyl`）だけでなく、STL、OBJ、3MF、STEP、SVG、DXF、PNG、JPG の各ファイルも読みこめます。ファイルマネージャーからスタートページへファイルをドラッグすることもできます。

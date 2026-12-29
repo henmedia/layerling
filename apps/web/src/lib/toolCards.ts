@@ -129,7 +129,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "top-command-search": { chapter: "01", section: "search-commands", key: "palette.open" },
   "top-whats-new": { chapter: "01", section: "new-since-your-last-visit", from: "lead" },
   "top-interactive-help": { chapter: "13", section: "interactive-help", from: "lead" },
-  "top-new-design": { chapter: "01", section: "creating-a-design", key: "dashboard.createDesign", from: "lead" },
+  "top-new-design": { chapter: "03", section: "new-design-from-selection", key: "dashboard.createDesign", from: "lead" },
   "top-bug-report": { chapter: "12", section: "reporting-a-bug", from: "lead" },
   "top-name-description": { chapter: "01", section: "rename-design", key: "dashboard.nameAndDescription", from: "lead" },
   "top-settings": { chapter: "01", section: "workspace-settings", key: "editor.workspaceSettings", sentences: 1 },

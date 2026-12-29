@@ -202,6 +202,8 @@ Folderul `Custom shapes` apare și pe pagina de start. Deschide acolo o formă c
 
 ### Proiect nou din selecție
 
+= {{ui:dashboard.createDesign}} păstrează proiectul curent salvat și deschide unul nou gol; clic cu [[Shift]] sau [[Ctrl]] pe o selecție preia piesele selectate în noul proiect.
+
 Dacă piesele selectate trebuie să devină un proiect de sine stătător în loc de o formă proprie, alege {{ui:newFromSelection.command}} din meniul clic-dreapta, bara de titlu a listei de obiecte sau căutarea de comenzi ([[Ctrl+K]]), sau ține apăsat [[Shift]] ori [[Ctrl]] și fă clic pe butonul plus din rândul de titlu sau din modul de concentrare. Introdu un nume și confirmă: noul proiect conține doar acele corpuri așa cum sunt, cu grupurile, dosarele, setările spațiului de lucru, grila lor și vederea curentă, și pornește cu un istoric curat, fără atașamente, note sau puncte de referință. Două opțiuni din fereastră stabilesc ce urmează: {{ui:newFromSelection.openRightAway}} salvează proiectul curent și îl deschide pe cel nou în aceeași filă (deja bifată când e deschis din butonul plus), iar {{ui:newFromSelection.removeFromCurrent}} elimină corpurile copiate din proiectul curent într-un singur pas de anulare după salvarea proiectului nou. Cu ambele debifate, proiectul deschis rămâne neschimbat, iar cel nou ajunge unde se salvează proiectele noi.
 
 ## Înfășurarea în jurul unui cilindru

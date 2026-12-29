@@ -9,8 +9,6 @@ layerling er et designprogram for 3D-utskrift som kjører rett i nettleseren din
 
 ## Opprette et design
 
-= {{ui:dashboard.createDesign}} beholder det gjeldende designet lagret og åpner et nytt tomt; [[Shift]]- eller [[Ctrl]]-klikk med et utvalg tar de valgte delene med.
-
 Åpne [layerling.com](https://layerling.com/). Klikk på {{ui:dashboard.createDesign}} på startsiden. Editoren åpner med et tomt arbeidsplan – rutenettet der alt tar form.
 
 Hvis du allerede har en fil du vil jobbe videre med, bruker du {{ui:dashboard.importGeometry}}. Det fungerer for design laget i layerling (`.lyl`) så vel som STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- eller JPG-filer. Du kan også dra filen fra filbehandleren over på startsiden.

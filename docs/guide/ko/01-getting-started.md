@@ -9,8 +9,6 @@ layerling은 브라우저에서 바로 실행되는 3D 프린팅용 디자인 �
 
 ## 디자인 만들기
 
-= {{ui:dashboard.createDesign}} 현재 디자인을 저장된 상태로 두고 새 빈 디자인을 엽니다. 선택 항목이 있을 때 [[Shift]] 또는 [[Ctrl]]을 누르고 클릭하면 선택한 부품이 새 디자인으로 옮겨집니다.
-
 [layerling.com](https://layerling.com/)에 접속합니다. 개요 화면에서 {{ui:dashboard.createDesign}} 버튼을 클릭합니다. 그러면 모든 작업이 이루어지는 그리드인 빈 작업 평면과 함께 편집기가 열립니다.
 
 이어서 작업할 파일이 이미 있다면 {{ui:dashboard.importGeometry}} 버튼을 사용하세요. layerling 디자인(`.lyl`)뿐만 아니라 STL, OBJ, 3MF, STEP, SVG, DXF, PNG 또는 JPG 파일도 불러올 수 있습니다. 파일 관리자에서 개요 화면으로 파일을 끌어다 놓아도 됩니다.

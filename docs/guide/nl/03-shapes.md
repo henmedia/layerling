@@ -202,6 +202,8 @@ De map `Custom shapes` staat ook op de startpagina. Open daar een vorm zoals een
 
 ### Nieuw ontwerp uit selectie
 
+= {{ui:dashboard.createDesign}} laat het huidige ontwerp opgeslagen en opent een nieuw leeg ontwerp; [[Shift]]- of [[Ctrl]]-klik met een selectie neemt de gekozen delen mee.
+
 Als geselecteerde delen een eigen ontwerp moeten worden in plaats van een eigen vorm, kies je {{ui:newFromSelection.command}} in het rechtsklikmenu, in de titelbalk van de objectenlijst of in het opdrachtenoverzicht ([[Ctrl+K]]), of houd [[Shift]] of [[Ctrl]] ingedrukt en klik op de plusknop in de titelregel of in de focusmodus. Geef een naam op en bevestig: het nieuwe ontwerp bevat alleen die lichamen zoals ze staan, met hun groepen, mappen, werkbladinstellingen, raster en de huidige weergave, en begint met een schone geschiedenis zonder bijlagen, notities of referentiepunten. Twee opties in het venster bepalen wat er daarna gebeurt: {{ui:newFromSelection.openRightAway}} slaat het huidige ontwerp op en opent het nieuwe in hetzelfde tabblad (al aangevinkt vanaf de plusknop), en {{ui:newFromSelection.removeFromCurrent}} verwijdert de gekopieerde lichamen na het opslaan in één stap voor ongedaan maken uit het huidige ontwerp. Staan beide uit, dan blijft het geopende ontwerp ongewijzigd en het nieuwe komt op de plek waar nieuwe ontwerpen terechtkomen.
 
 ## Om een cilinder wikkelen

@@ -202,6 +202,8 @@ Folder `Custom shapes` turut dipaparkan pada halaman mula. Buka bentuk di situ s
 
 ### Reka bentuk baharu daripada pilihan
 
+= {{ui:dashboard.createDesign}} mengekalkan reka bentuk semasa tersimpan dan membuka reka bentuk baharu yang kosong; klik [[Shift]] atau [[Ctrl]] bersama pilihan membawa bahagian yang dipilih.
+
 Jika bahagian yang dipilih patut menjadi reka bentuk tersendiri dan bukannya bentuk tersuai, pilih {{ui:newFromSelection.command}} dalam menu klik kanan, bar tajuk senarai objek atau carian arahan ([[Ctrl+K]]), atau tahan [[Shift]] atau [[Ctrl]] dan klik butang tambah pada baris tajuk atau dalam mod fokus. Masukkan nama dan sahkan: reka bentuk baharu hanya mengandungi jasad tersebut sebagaimana keadaannya, dengan kumpulan, folder, tetapan ruang kerja, grid dan pandangan semasa, serta bermula dengan sejarah baharu tanpa lampiran, nota atau titik rujukan. Dua pilihan dalam tetingkap menentukan tindakan seterusnya: {{ui:newFromSelection.openRightAway}} menyimpan reka bentuk semasa dan membuka yang baharu dalam tab yang sama (sudah ditanda apabila dibuka dari butang tambah), dan {{ui:newFromSelection.removeFromCurrent}} membuang jasad yang disalin daripada reka bentuk semasa dalam satu langkah buat asal setelah reka bentuk baharu disimpan. Jika kedua-duanya tidak ditanda, reka bentuk yang terbuka kekal tidak berubah, dan yang baharu disimpan di tempat reka bentuk baharu ditempatkan.
 
 ## Membalut mengelilingi silinder

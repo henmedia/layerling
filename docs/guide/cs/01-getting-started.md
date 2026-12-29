@@ -9,8 +9,6 @@ Layerling je modelovací program pro 3D tisk, který běží přímo v prohlíž
 
 ## Vytvoření projektu
 
-= {{ui:dashboard.createDesign}} ponechá aktuální návrh uložený a otevře nový prázdný; kliknutí se [[Shift]] nebo [[Ctrl]] při výběru přenese vybrané díly do nového návrhu.
-
 Otevřete [layerling.com](https://layerling.com/) a na úvodní stránce klikněte na {{ui:dashboard.createDesign}}. Editor otevře prázdnou pracovní rovinu, tedy podložku s mřížkou, na které budete modelovat.
 
 Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP, SVG, DXF, PNG nebo JPG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.

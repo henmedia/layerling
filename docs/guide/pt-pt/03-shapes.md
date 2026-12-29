@@ -202,6 +202,8 @@ A pasta `Custom shapes` também aparece na página inicial. Abre lá uma forma c
 
 ### Novo projeto a partir da seleção
 
+= {{ui:dashboard.createDesign}} mantém o projeto atual guardado e abre um novo vazio; clicar com [[Shift]] ou [[Ctrl]] sobre uma seleção leva as peças selecionadas.
+
 Se as peças selecionadas devem tornar-se um projeto próprio em vez de uma forma personalizada, escolhe {{ui:newFromSelection.command}} no menu de clique direito, na barra de título da lista de objetos ou na pesquisa de comandos ([[Ctrl+K]]), ou mantém premida [[Shift]] ou [[Ctrl]] e clica no botão mais na linha do título ou no modo foco. Introduz um nome e confirma: o novo projeto contém apenas esses corpos tal como estão, com os respetivos grupos, pastas, definições da área de trabalho, grelha e a vista atual, e começa com um histórico limpo sem anexos, notas nem pontos de referência. Duas opções na janela decidem o que acontece a seguir: {{ui:newFromSelection.openRightAway}} guarda o projeto atual e abre o novo no mesmo separador (já assinalada a partir do botão mais), e {{ui:newFromSelection.removeFromCurrent}} remove os corpos copiados do projeto atual num único passo de anulação depois de o novo projeto ser guardado. Com ambas desmarcadas, o projeto aberto mantém-se inalterado e o novo fica onde vão os novos projetos.
 
 ## Envolver à volta de um cilindro

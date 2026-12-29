@@ -202,6 +202,8 @@ Mappen `Custom shapes` vises også på startsiden. Åpne en form der som et desi
 
 ### Nytt design fra utvalg
 
+= {{ui:dashboard.createDesign}} beholder det gjeldende designet lagret og åpner et nytt tomt; [[Shift]]- eller [[Ctrl]]-klikk med et utvalg tar de valgte delene med.
+
 Skal valgte deler bli et eget design i stedet for en egen form, velger du {{ui:newFromSelection.command}} i høyreklikkmenyen, i tittellinjen på objektlisten eller i kommandosøket ([[Ctrl+K]]), eller holder [[Shift]] eller [[Ctrl]] og klikker på plussknappen i tittelraden eller i fokusmodus. Skriv inn et navn og bekreft: det nye designet inneholder bare disse legemene slik de står, med grupper, mapper, arbeidsområdeinnstillinger, rutenett og gjeldende visning, og starter med en ny historikk uten vedlegg, notater eller referansepunkter. To valg i vinduet avgjør hva som skjer videre: {{ui:newFromSelection.openRightAway}} lagrer det åpne designet og åpner det nye i samme fane (allerede avkrysset fra plussknappen), og {{ui:newFromSelection.removeFromCurrent}} fjerner de kopierte legemene fra det åpne designet i ett angretrinn etter at det nye designet er lagret. Med begge avslått forblir det åpne designet uendret, og det nye havner der nye design lagres.
 
 ## Vikle rundt en sylinder

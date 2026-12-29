@@ -9,8 +9,6 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ## 创建设计
 
-= {{ui:dashboard.createDesign}}会保留当前设计已保存的状态并打开一个新的空白设计；选中部件时按住 [[Shift]] 或 [[Ctrl]] 点击可将所选部件带入新设计。
-
 打开 [layerling.com](https://layerling.com/)。在起始页点击 {{ui:dashboard.createDesign}}。编辑器会带着一个空的工作平面打开，所有东西都在这个网格上成形。
 
 如果你已经有文件想接着做，用 {{ui:dashboard.importGeometry}}。它支持 layerling 设计（`.lyl`），也支持 STL、OBJ、3MF、STEP、SVG、DXF、PNG 或 JPG 文件。也可以把文件从文件管理器拖到起始页上。

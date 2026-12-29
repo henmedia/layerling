@@ -9,8 +9,6 @@ layerling on suoraan selaimessa toimiva suunnitteluohjelma 3D-tulostukseen. Rake
 
 ## Suunnitelman luominen
 
-= {{ui:dashboard.createDesign}} jättää nykyisen mallin tallennetuksi ja avaa uuden tyhjän; [[Shift]]- tai [[Ctrl]]-napsautus valinnan kanssa ottaa valitut osat mukaan.
-
 Avaa [layerling.com](https://layerling.com/). Napsauta aloitussivulla painiketta {{ui:dashboard.createDesign}}. Editori avautuu tyhjän työtason kanssa – se on ruudukko, jolla kaikki muotoutuu.
 
 Jos sinulla on jo tiedosto, jolla haluat jatkaa, valitse toiminto {{ui:dashboard.importGeometry}}. Se toimii sekä layerling-suunnitelmien (`.lyl`) että STL-, OBJ-, 3MF-, STEP-, SVG-, DXF-, PNG- ja JPG-tiedostojen kanssa. Voit myös vetää tiedoston tiedostonhallinnasta aloitussivulle.

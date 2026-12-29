@@ -202,6 +202,8 @@ Kansio `Custom shapes` näkyy myös aloitussivulla. Avaa muoto sieltä kuten suu
 
 ### Uusi malli valinnasta
 
+= {{ui:dashboard.createDesign}} jättää nykyisen mallin tallennetuksi ja avaa uuden tyhjän; [[Shift]]- tai [[Ctrl]]-napsautus valinnan kanssa ottaa valitut osat mukaan.
+
 Jos valituista osista on tarkoitus tehdä oma malli eikä oma muoto, valitse {{ui:newFromSelection.command}} hiiren oikean painikkeen valikosta, kohdelistan otsikkopalkista tai komentohausta ([[Ctrl+K]]), tai pidä [[Shift]] tai [[Ctrl]] pohjassa ja napsauta pluspainiketta otsikkorivillä tai keskittymistilassa. Anna nimi ja vahvista: uusi malli sisältää vain nämä kappaleet sellaisinaan ryhmineen, kansioineen, työtilan asetuksineen, ruudukkoineen ja nykyisine näkymineen, ja se alkaa tyhjällä historialla ilman liitteitä, muistiinpanoja tai viitepisteitä. Kaksi valintaa ikkunassa päättää jatkosta: {{ui:newFromSelection.openRightAway}} tallentaa nykyisen mallin ja avaa uuden samassa välilehdessä (valmiiksi valittuna pluspainikkeesta avattaessa), ja {{ui:newFromSelection.removeFromCurrent}} poistaa kopioidut kappaleet nykyisestä mallista yhdellä kumoamisaskeleella uuden mallin tallennuksen jälkeen. Kun molemmat ovat pois päältä, avoin malli pysyy muuttumattomana, ja uusi tallentuu sinne, minne uudet mallit tallennetaan.
 
 ## Kiertäminen sylinterin ympärille

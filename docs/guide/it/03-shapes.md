@@ -202,6 +202,8 @@ La cartella `Custom shapes` compare anche nella pagina iniziale. Apri una forma 
 
 ### Nuovo progetto dalla selezione
 
+= {{ui:dashboard.createDesign}} mantiene salvato il progetto attuale e ne apre uno nuovo vuoto; [[Maiusc]]- o [[Ctrl]]-clic con una selezione porta con sé le parti selezionate.
+
 Se le parti selezionate devono diventare un progetto a sé anziché una forma personalizzata, scegli {{ui:newFromSelection.command}} dal menu contestuale, dalla barra del titolo dell'elenco oggetti o dalla ricerca comandi ([[Ctrl+K]]), oppure tieni premuto [[Maiusc]] o [[Ctrl]] e fai clic sul pulsante più nella riga del titolo o nella modalità concentrazione. Inserisci un nome e conferma: il nuovo progetto contiene solo quei corpi così come sono, con gruppi, cartelle, impostazioni dell'area di lavoro, griglia e la vista corrente, e parte con una cronologia pulita senza allegati, note o punti di riferimento. Due opzioni nella finestra decidono cosa succede dopo: {{ui:newFromSelection.openRightAway}} salva il progetto corrente e apre quello nuovo nella stessa scheda (già spuntata se aperto dal pulsante più), e {{ui:newFromSelection.removeFromCurrent}} rimuove i corpi copiati dal progetto corrente in un solo passaggio di annullamento dopo il salvataggio del nuovo progetto. Con entrambe deselezionate, il progetto aperto resta invariato e il nuovo finisce dove vengono salvati i nuovi progetti.
 
 ## Avvolgere una forma attorno a un cilindro
