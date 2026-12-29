@@ -360,7 +360,8 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth"
-  | "gemTable" | "gemCrown" | "gemGirdle";
+  | "gemTable" | "gemCrown" | "gemGirdle"
+  | "trapezohedronTopFlat" | "trapezohedronBottomFlat";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
   | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
@@ -438,6 +439,8 @@ export function specialFieldsForShape(
   if (kind === "trapezohedron") {
     return [
       { type: "number", key: "sides", label: t("prop.sides"), defaultValue: defaults.sides ?? 5, min: 3, max: 24, step: 1 },
+      { type: "number", key: "trapezohedronTopFlat", label: t("prop.trapezohedronTopFlat"), defaultValue: defaults.trapezohedronTopFlat ?? 0, min: 0, max: 100, step: 1 },
+      { type: "number", key: "trapezohedronBottomFlat", label: t("prop.trapezohedronBottomFlat"), defaultValue: defaults.trapezohedronBottomFlat ?? 0, min: 0, max: 100, step: 1 },
     ];
   }
   if (kind === "shapedCylinder") {

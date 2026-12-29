@@ -7,7 +7,13 @@ import { availableTextFont, textFontsLoaded } from "@/lib/textFonts";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeometry";
-import { DEFAULT_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
+import {
+  DEFAULT_TRAPEZOHEDRON_FLAT,
+  DEFAULT_TRAPEZOHEDRON_SIDES,
+  normalizeTrapezohedronFlat,
+  normalizeTrapezohedronSides,
+  trapezohedronDefaultDimensions,
+} from "@/lib/trapezohedronShape";
 import { createLocalId } from "@/lib/localIds";
 import { normalizeShapedBottomMode, normalizeShapedBulge, normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, SHAPED_CYLINDER_DEFAULTS } from "@/lib/shapedCylinderSettings";
 import {
@@ -1355,7 +1361,13 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   if (kind === "rib") return { ribStyle: "straight", ribTop: "flat" };
   if (kind === "latch") return { latchPart: "both", latchWidth: DEFAULT_LATCH_WIDTH, latchGrip: DEFAULT_LATCH_GRIP };
   if (kind === "pyramid") return { sides: 4, topWidth: 0, topDepth: 0 };
-  if (kind === "trapezohedron") return { sides: DEFAULT_TRAPEZOHEDRON_SIDES };
+  if (kind === "trapezohedron") {
+    return {
+      sides: DEFAULT_TRAPEZOHEDRON_SIDES,
+      trapezohedronTopFlat: DEFAULT_TRAPEZOHEDRON_FLAT,
+      trapezohedronBottomFlat: DEFAULT_TRAPEZOHEDRON_FLAT,
+    };
+  }
   if (kind === "polygon") return { sides: 6 };
   if (kind === "roundRoof") return { sides: 64 };
   if (kind === "tube" || kind === "ring") return { bevel: 4 };
@@ -1595,6 +1607,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    trapezohedronTopFlat: shape.trapezohedronTopFlat,
+    trapezohedronBottomFlat: shape.trapezohedronBottomFlat,
     shapedTop: shape.shapedTop,
     shapedBottom: shape.shapedBottom,
     shapedBottomMode: shape.shapedBottomMode,
@@ -2672,6 +2686,8 @@ export function makeShapeFromAsset(
     baseRadius: asset.kind === "cone" ? customization.baseRadius ?? width / 2 : undefined,
     curvedConeTop: asset.kind === "curvedCone" ? normalizeCurvedConeTop(customization.curvedConeTop) : undefined,
     curvedConeBend: asset.kind === "curvedCone" ? normalizeCurvedConeBend(customization.curvedConeBend) : undefined,
+    trapezohedronTopFlat: asset.kind === "trapezohedron" && customization.trapezohedronTopFlat !== undefined ? normalizeTrapezohedronFlat(customization.trapezohedronTopFlat) : undefined,
+    trapezohedronBottomFlat: asset.kind === "trapezohedron" && customization.trapezohedronBottomFlat !== undefined ? normalizeTrapezohedronFlat(customization.trapezohedronBottomFlat) : undefined,
     shapedTop: asset.kind === "shapedCylinder" ? normalizeShapedBulge(customization.shapedTop ?? SHAPED_CYLINDER_DEFAULTS.shapedTop) : undefined,
     shapedBottom: asset.kind === "shapedCylinder" ? normalizeShapedBulge(customization.shapedBottom) : undefined,
     shapedBottomMode: asset.kind === "shapedCylinder" ? normalizeShapedBottomMode(customization.shapedBottomMode) : undefined,

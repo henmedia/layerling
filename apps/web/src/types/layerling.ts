@@ -192,6 +192,10 @@ export type ShapeCustomization = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Trapezohedron (#3182): how much of the top tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronTopFlat?: number;
+  /** Trapezohedron (#3182): how much of the bottom tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronBottomFlat?: number;
   /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
   shapedTop?: number;
   /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */
@@ -1926,6 +1930,10 @@ export type WorkplaneShape = {
   curvedConeTop?: number;
   /** Curved cone: how far the side bends, -1 inward (a trumpet) to 1 outward (a dome). */
   curvedConeBend?: number;
+  /** Trapezohedron (#3182): how much of the top tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronTopFlat?: number;
+  /** Trapezohedron (#3182): how much of the bottom tip is cut flat, in percent (0 = tip, 100 = belt corners). */
+  trapezohedronBottomFlat?: number;
   /** Shaped cylinder (shapedCylinder.ts): how far the top bulges out in the middle, mm; negative dishes it in. */
   shapedTop?: number;
   /** Shaped cylinder: the same for the bottom, outwards positive; read only while shapedBottomMode is "own". */

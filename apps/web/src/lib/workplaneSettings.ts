@@ -635,6 +635,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         entry.topWidth = optionalShapeNumber(source.topWidth, fallbackEntry?.topWidth, 0, MAX_CUSTOM_SHAPE_DIMENSION);
         entry.topDepth = optionalShapeNumber(source.topDepth, fallbackEntry?.topDepth, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       }
+      if (kind === "trapezohedron") {
+        entry.trapezohedronTopFlat = optionalShapeNumber(source.trapezohedronTopFlat, fallbackEntry?.trapezohedronTopFlat, 0, 100);
+        entry.trapezohedronBottomFlat = optionalShapeNumber(source.trapezohedronBottomFlat, fallbackEntry?.trapezohedronBottomFlat, 0, 100);
+      }
     } else if (kind === "roundRoof") {
       entry.sides = optionalShapeNumber(source.sides, fallbackEntry?.sides, 4, MAX_HIGH_RESOLUTION_SIDES, true);
     }

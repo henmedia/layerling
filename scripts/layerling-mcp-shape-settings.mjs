@@ -20,6 +20,8 @@ export const settingKinds = {
   baseRadius: ["cone"],
   curvedConeTop: ["curvedCone"],
   curvedConeBend: ["curvedCone"],
+  trapezohedronTopFlat: ["trapezohedron"],
+  trapezohedronBottomFlat: ["trapezohedron"],
   shapedTop: ["shapedCylinder"],
   shapedBottom: ["shapedCylinder"],
   shapedBottomMode: ["shapedCylinder"],

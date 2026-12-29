@@ -1,11 +1,19 @@
 import * as THREE from "three";
 
 /*
- * The trapezohedron (Discussion #2741): an n-gonal trapezohedron with 2n flat kite faces and 2n + 2 corners.
+ * The trapezohedron (Discussion #2741, flat ends #3182): an n-gonal trapezohedron with 2n flat kite faces
+ * and 2n + 2 corners, optionally truncated flat at the top and/or bottom.
  * Two tips sit on the upright axis (y = 0 and y = height); 2n corners lie round the middle at angles k * pi / n,
  * alternating above and below the middle plane by h = H * tan(pi / (2n))^2 where H = height / 2.
  * That offset makes every kite strictly planar, and it stays planar when width, depth and height are scaled
  * independently.
+ *
+ * Flattening an end (0 to 100%) cuts its tip off with a horizontal plane between the tip (0%) and that end's
+ * equatorial zigzag corners (100%), then rescales vertically so the finished body still fills [0, height]
+ * (matching pyramid, cone, curved cone and gemstone). Because the cut never goes past the equatorial corners,
+ * all 2n belt corners remain intact, the footprint always fills [-width / 2, width / 2] x [-depth / 2, depth / 2]
+ * with centre (0, 0), every side face stays strictly planar (a 5-gon for 0 < flat < 100, a triangle at 100),
+ * and cutting both ends to 100% forms an exact n-gonal antiprism.
  *
  * House rule: the body fills its frame exactly. For odd n, sin(k * pi / n) reaches cos(pi / (2n)) < 1 along z,
  * so the equatorial corners are scaled to fill [-width / 2, width / 2] x [-depth / 2, depth / 2]. Because every
@@ -15,12 +23,19 @@ import * as THREE from "three";
  * standing on its corner.
  *
  * The display mesh, boolean mesh and exact CAD solid (cadProfileExtrusion.ts / cadProfileSolid.ts) all read
- * their corners and kite faces from here.
+ * their corners and planar faces from here.
  */
 
 export const MIN_TRAPEZOHEDRON_SIDES = 3;
 export const MAX_TRAPEZOHEDRON_SIDES = 24;
 export const DEFAULT_TRAPEZOHEDRON_SIDES = 5;
+
+/** Flat-end cut percentage (0 = sharp tip, 100 = cut to the equatorial zigzag corners). */
+export const MIN_TRAPEZOHEDRON_FLAT = 0;
+export const MAX_TRAPEZOHEDRON_FLAT = 100;
+export const DEFAULT_TRAPEZOHEDRON_FLAT = 0;
+/** Values within 0.1% of an endpoint snap to 0 or 100 to avoid microscopic sliver edges in CAD sewing. */
+const TRAPEZOHEDRON_FLAT_SNAP = 0.1;
 
 /** Default width in mm (about 20 mm, like a ten-sided die). */
 export const DEFAULT_TRAPEZOHEDRON_WIDTH = 20;
@@ -36,6 +51,15 @@ export type TrapezohedronPoint = { x: number; y: number; z: number };
 export function normalizeTrapezohedronSides(value: number | undefined): number {
   if (!Number.isFinite(value)) return DEFAULT_TRAPEZOHEDRON_SIDES;
   return Math.min(MAX_TRAPEZOHEDRON_SIDES, Math.max(MIN_TRAPEZOHEDRON_SIDES, Math.round(value as number)));
+}
+
+/** Clamp a flat-end percentage to [0, 100], snapping tiny slivers at the endpoints to 0 or 100. */
+export function normalizeTrapezohedronFlat(value: number | undefined): number {
+  if (!Number.isFinite(value)) return DEFAULT_TRAPEZOHEDRON_FLAT;
+  const clamped = Math.min(MAX_TRAPEZOHEDRON_FLAT, Math.max(MIN_TRAPEZOHEDRON_FLAT, value as number));
+  if (clamped < TRAPEZOHEDRON_FLAT_SNAP) return MIN_TRAPEZOHEDRON_FLAT;
+  if (clamped > MAX_TRAPEZOHEDRON_FLAT - TRAPEZOHEDRON_FLAT_SNAP) return MAX_TRAPEZOHEDRON_FLAT;
+  return Math.round(clamped * 100) / 100;
 }
 
 /**
@@ -79,86 +103,155 @@ export function trapezohedronSizeForSides(
 }
 
 /**
- * The 2n + 2 corners and 2n outward-facing planar kite faces (each 4 corner indices, CCW from outside)
- * of the trapezohedron standing from y = 0 to y = height, centred on x and z.
+ * The corners and outward-facing planar faces (CCW from outside) of the trapezohedron standing from
+ * y = 0 to y = height, centred on x and z. With topFlat = 0 and bottomFlat = 0 it has 2n + 2 corners
+ * and 2n kite faces; flattening an end replaces its tip with a horizontal n-gon cap and turns its
+ * adjacent kites into 5-gons (0 < flat < 100) or triangles (flat = 100).
  */
 export function trapezohedronData(
   width: number,
   height: number,
   depth: number,
   sides: number | undefined = DEFAULT_TRAPEZOHEDRON_SIDES,
+  topFlat: number | undefined = DEFAULT_TRAPEZOHEDRON_FLAT,
+  bottomFlat: number | undefined = DEFAULT_TRAPEZOHEDRON_FLAT,
 ): {
   sides: number;
   vertices: TrapezohedronPoint[];
-  faces: Array<[number, number, number, number]>;
+  faces: number[][];
 } {
   const n = normalizeTrapezohedronSides(sides);
   const safeWidth = Math.max(0.01, Number.isFinite(width) ? width : DEFAULT_TRAPEZOHEDRON_WIDTH);
   const safeHeight = Math.max(0.01, Number.isFinite(height) ? height : DEFAULT_TRAPEZOHEDRON_HEIGHT);
   const safeDepth = Math.max(0.01, Number.isFinite(depth) ? depth : DEFAULT_TRAPEZOHEDRON_WIDTH);
+  const topFrac = normalizeTrapezohedronFlat(topFlat) / 100;
+  const bottomFrac = normalizeTrapezohedronFlat(bottomFlat) / 100;
 
   const aspect = trapezohedronAspect(n);
   const rx = safeWidth / aspect.width;
   const rz = safeDepth / aspect.depth;
-  const halfHeight = safeHeight / 2;
-  const t = Math.tan(Math.PI / (2 * n));
-  const offsetY = halfHeight * t * t;
+  const tanHalf = Math.tan(Math.PI / (2 * n));
+  const alpha = tanHalf * tanHalf;
+
+  // Normalized vertical coordinates in [-1, 1] before rescaling to [0, safeHeight].
+  const yTop = 1 - topFrac * (1 - alpha);
+  const yBottom = -1 + bottomFrac * (1 - alpha);
+  const ySpan = yTop - yBottom;
+  const mapY = (yn: number) => (safeHeight * (yn - yBottom)) / ySpan;
 
   const ringCount = 2 * n;
   const vertices: TrapezohedronPoint[] = [];
+  const upperY = topFrac >= 1 ? safeHeight : mapY(alpha);
+  const lowerY = bottomFrac >= 1 ? 0 : mapY(-alpha);
+
   // 0 .. 2n - 1: equatorial ring, even k above the middle plane, odd k below.
   for (let k = 0; k < ringCount; k += 1) {
     const angle = (k * Math.PI) / n;
     const x = Math.cos(angle) * rx;
     const z = Math.sin(angle) * rz;
-    const y = halfHeight + (k % 2 === 0 ? offsetY : -offsetY);
+    const y = k % 2 === 0 ? upperY : lowerY;
     vertices.push({ x, y, z });
   }
-  const topIndex = ringCount;
-  const bottomIndex = ringCount + 1;
-  vertices.push({ x: 0, y: safeHeight, z: 0 });
-  vertices.push({ x: 0, y: 0, z: 0 });
 
-  const faces: Array<[number, number, number, number]> = [];
-  // Upper n kites: from top tip over an upper corner, down to the odd lower corner, back up to the other upper corner.
+  let topIndex = -1;
+  const topRing: number[] = [];
+  if (topFrac <= 0) {
+    topIndex = vertices.length;
+    vertices.push({ x: 0, y: safeHeight, z: 0 });
+  } else if (topFrac < 1) {
+    for (let j = 0; j < n; j += 1) {
+      const angle = (2 * j * Math.PI) / n;
+      topRing.push(vertices.length);
+      vertices.push({ x: Math.cos(angle) * rx * topFrac, y: safeHeight, z: Math.sin(angle) * rz * topFrac });
+    }
+  } else {
+    for (let j = 0; j < n; j += 1) topRing.push(2 * j);
+  }
+
+  let bottomIndex = -1;
+  const bottomRing: number[] = [];
+  if (bottomFrac <= 0) {
+    bottomIndex = vertices.length;
+    vertices.push({ x: 0, y: 0, z: 0 });
+  } else if (bottomFrac < 1) {
+    for (let j = 0; j < n; j += 1) {
+      const angle = ((2 * j + 1) * Math.PI) / n;
+      bottomRing.push(vertices.length);
+      vertices.push({ x: Math.cos(angle) * rx * bottomFrac, y: 0, z: Math.sin(angle) * rz * bottomFrac });
+    }
+  } else {
+    for (let j = 0; j < n; j += 1) bottomRing.push(2 * j + 1);
+  }
+
+  const faces: number[][] = [];
+  // Upper n faces: kites (topFrac = 0), pentagons (0 < topFrac < 1), or triangles (topFrac = 1).
   for (let k = 1; k < ringCount; k += 2) {
     const prev = (k - 1 + ringCount) % ringCount;
     const next = (k + 1) % ringCount;
-    faces.push([topIndex, next, k, prev]);
+    if (topFrac <= 0) {
+      faces.push([topIndex, next, k, prev]);
+    } else if (topFrac < 1) {
+      faces.push([topRing[next / 2], next, k, prev, topRing[prev / 2]]);
+    } else {
+      faces.push([next, k, prev]);
+    }
   }
-  // Lower n kites: from bottom tip up to a lower corner, to the even upper corner, down to the other lower corner.
+  // Lower n faces: kites (bottomFrac = 0), pentagons (0 < bottomFrac < 1), or triangles (bottomFrac = 1).
   for (let k = 0; k < ringCount; k += 2) {
     const prev = (k - 1 + ringCount) % ringCount;
     const next = (k + 1) % ringCount;
-    faces.push([bottomIndex, prev, k, next]);
+    if (bottomFrac <= 0) {
+      faces.push([bottomIndex, prev, k, next]);
+    } else if (bottomFrac < 1) {
+      faces.push([bottomRing[(prev - 1) / 2], prev, k, next, bottomRing[(next - 1) / 2]]);
+    } else {
+      faces.push([prev, k, next]);
+    }
+  }
+
+  // Flat top cap (CCW looking from +y: decreasing angle order).
+  if (topFrac > 0) {
+    const cap: number[] = [topRing[0]];
+    for (let j = n - 1; j >= 1; j -= 1) cap.push(topRing[j]);
+    faces.push(cap);
+  }
+  // Flat bottom cap (CCW looking from -y: increasing angle order).
+  if (bottomFrac > 0) {
+    faces.push([...bottomRing]);
   }
 
   return { sides: n, vertices, faces };
 }
 
-/** The 2n planar kite faces as point loops, for the exact CAD solid (cadProfileExtrusion.ts). */
+/** The planar faces as point loops, for the exact CAD solid (cadProfileExtrusion.ts). */
 export function trapezohedronFaces(
   width: number,
   height: number,
   depth: number,
   sides: number | undefined = DEFAULT_TRAPEZOHEDRON_SIDES,
+  topFlat: number | undefined = DEFAULT_TRAPEZOHEDRON_FLAT,
+  bottomFlat: number | undefined = DEFAULT_TRAPEZOHEDRON_FLAT,
 ): TrapezohedronPoint[][] {
-  const { vertices, faces } = trapezohedronData(width, height, depth, sides);
+  const { vertices, faces } = trapezohedronData(width, height, depth, sides, topFlat, bottomFlat);
   return faces.map((face) => face.map((index) => vertices[index]));
 }
 
 /**
- * Display and boolean mesh for the trapezohedron: non-indexed with flat face normals so every kite
- * is shaded flat and the triangulation splits each kite cleanly along its symmetry diagonal.
+ * Display and boolean mesh for the trapezohedron: non-indexed with flat face normals so every face
+ * is shaded flat and each convex polygon is fanned cleanly from its first corner.
  */
 export function createTrapezohedronGeometry(
   width: number,
   height: number,
   depth: number,
   sides: number | undefined = DEFAULT_TRAPEZOHEDRON_SIDES,
+  topFlat: number | undefined = DEFAULT_TRAPEZOHEDRON_FLAT,
+  bottomFlat: number | undefined = DEFAULT_TRAPEZOHEDRON_FLAT,
 ): THREE.BufferGeometry {
-  const { vertices, faces } = trapezohedronData(width, height, depth, sides);
-  const positions = new Float32Array(faces.length * 2 * 3 * 3);
+  const { vertices, faces } = trapezohedronData(width, height, depth, sides, topFlat, bottomFlat);
+  let triangleCount = 0;
+  for (const face of faces) triangleCount += face.length - 2;
+  const positions = new Float32Array(triangleCount * 3 * 3);
   let cursor = 0;
   const push = (point: TrapezohedronPoint) => {
     positions[cursor] = point.x;
@@ -166,14 +259,13 @@ export function createTrapezohedronGeometry(
     positions[cursor + 2] = point.z;
     cursor += 3;
   };
-  for (const [a, b, c, d] of faces) {
-    // Split along a -> c (tip to opposite equatorial corner) for symmetric triangles.
-    push(vertices[a]);
-    push(vertices[b]);
-    push(vertices[c]);
-    push(vertices[a]);
-    push(vertices[c]);
-    push(vertices[d]);
+  for (const face of faces) {
+    const origin = vertices[face[0]];
+    for (let i = 1; i + 1 < face.length; i += 1) {
+      push(origin);
+      push(vertices[face[i]]);
+      push(vertices[face[i + 1]]);
+    }
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));

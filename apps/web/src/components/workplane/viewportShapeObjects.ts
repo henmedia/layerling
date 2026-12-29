@@ -566,6 +566,8 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    trapezohedronTopFlat: shape.trapezohedronTopFlat,
+    trapezohedronBottomFlat: shape.trapezohedronBottomFlat,
     shapedTop: shape.shapedTop,
     shapedBottom: shape.shapedBottom,
     shapedBottomMode: shape.shapedBottomMode,
@@ -1500,6 +1502,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     baseRadius: shape.baseRadius,
     curvedConeTop: shape.curvedConeTop,
     curvedConeBend: shape.curvedConeBend,
+    trapezohedronTopFlat: shape.trapezohedronTopFlat,
+    trapezohedronBottomFlat: shape.trapezohedronBottomFlat,
     shapedTop: shape.shapedTop,
     shapedBottom: shape.shapedBottom,
     shapedBottomMode: shape.shapedBottomMode,
@@ -4720,7 +4724,7 @@ export function createShapeObject(
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPyramidGeometry(width, height, depth, shape.sides ?? 4, shape.topWidth, shape.topDepth, shape.pyramidCentred)), material, shape);
       break;
     case "trapezohedron":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTrapezohedronGeometry(width, height, depth, shape.sides)), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createTrapezohedronGeometry(width, height, depth, shape.sides, shape.trapezohedronTopFlat, shape.trapezohedronBottomFlat)), material, shape);
       break;
     case "roof":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createRoofGeometry(width, height, depth)), material, shape);

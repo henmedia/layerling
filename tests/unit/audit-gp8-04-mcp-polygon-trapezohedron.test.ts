@@ -57,4 +57,18 @@ describe("Audit gp8-04: MCP update_object keeps equal sides on polygon and trape
     expect(patch.depth).toBeCloseTo(expected.depth, 4);
     expect(editorSource).toContain("mcpPolygonTrapezohedronPatch(target, patch, params)");
   });
+
+  it("normalizes trapezohedronTopFlat and trapezohedronBottomFlat via MCP update_object", () => {
+    const trapAsset = toolbarShapeAssets.find((a) => a.kind === "trapezohedron")!;
+    const base = makeShapeFromAsset(trapAsset, { x: 0, z: 0, elevation: 0 });
+    const patch = mcpPolygonTrapezohedronPatch(
+      base,
+      { trapezohedronTopFlat: 55, trapezohedronBottomFlat: 120 },
+      { trapezohedronTopFlat: 55, trapezohedronBottomFlat: 120 },
+    );
+    expect(patch.trapezohedronTopFlat).toBe(55);
+    expect(patch.trapezohedronBottomFlat).toBe(100);
+    const updated = canonicalizeShape({ ...base, ...patch });
+    expect(meshVolume(updated)).toBeGreaterThan(meshVolume(base));
+  });
 });

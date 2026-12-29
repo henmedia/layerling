@@ -1174,6 +1174,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.topRadius === b.topRadius &&
     a.curvedConeTop === b.curvedConeTop &&
     a.curvedConeBend === b.curvedConeBend &&
+    a.trapezohedronTopFlat === b.trapezohedronTopFlat &&
+    a.trapezohedronBottomFlat === b.trapezohedronBottomFlat &&
     a.shapedTop === b.shapedTop &&
     a.shapedBottom === b.shapedBottom &&
     a.shapedBottomMode === b.shapedBottomMode &&

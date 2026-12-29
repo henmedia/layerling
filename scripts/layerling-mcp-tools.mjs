@@ -74,6 +74,8 @@ export const shapeSettingSchema = {
   baseRadius: { type: "number", description: "Cone only: radius at the bottom." },
   curvedConeTop: { type: "number", description: "Curved cone only: the top's diameter as a share of the bottom's (the width), 0 to 1; 0 runs to a point, 1 is a cylinder. Default 0.25." },
   curvedConeBend: { type: "number", description: "Curved cone only: how far the side bends, -1 to 1. Negative bends it inward into a trumpet like a pseudosphere, 0 is a straight cone, positive bulges it outward into a dome with a flat top. Default -0.8." },
+  trapezohedronTopFlat: { type: "number", minimum: 0, maximum: 100, description: "Trapezohedron only: how much of the top tip is cut flat, in percent (0 = sharp point, 100 = cut to the belt corners). Default 0." },
+  trapezohedronBottomFlat: { type: "number", minimum: 0, maximum: 100, description: "Trapezohedron only: how much of the bottom tip is cut flat, in percent (0 = sharp point, 100 = cut to the belt corners). Default 0." },
   shapedTop: { type: "number", description: "Shaped cylinder only: how far the middle of the top bulges out (above 0) or dishes in (below 0), mm, -200 to 200. The object's height is the whole body's, bulges included; the wall is what is left. Default 4." },
   shapedBottom: { type: "number", description: "Shaped cylinder only: the same for the bottom, above 0 bulging out downwards. Only used with shapedBottomMode own. Default 0." },
   shapedBottomMode: { type: "string", enum: ["own", "follow", "mirror"], description: "Shaped cylinder only: whether the bottom has its own bulge, follows the top in the same curve (an even thickness, like a watch glass) or mirrors it (like a lens). Default own." },
