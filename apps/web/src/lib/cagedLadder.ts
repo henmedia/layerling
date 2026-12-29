@@ -212,13 +212,18 @@ export function cagedLadderLayout(height: number, fields: CagedLadderFields): Ca
   let brackets: number[] = [];
   if (s.ladderBrackets > 0 && s.ladderBracketSetback > EPS) {
     const half = s.ladderBracketThickness / 2;
-    const low = Math.min(h - half, Math.max(half, s.ladderBracketBottom));
-    const high = Math.min(h - half, Math.max(half, h - s.ladderBracketTop));
-    if (s.ladderBrackets === 1) brackets = [low];
-    else if (high - low < s.ladderBracketThickness - EPS) {
-      brackets = [low];
-      warnings.push("bracketsNoRoom");
-    } else brackets = Array.from({ length: s.ladderBrackets }, (_, i) => low + ((high - low) * i) / (s.ladderBrackets - 1));
+    if (h < s.ladderBracketThickness - EPS) {
+      brackets = [h / 2];
+      if (s.ladderBrackets > 1) warnings.push("bracketsNoRoom");
+    } else {
+      const low = Math.min(h - half, Math.max(half, s.ladderBracketBottom));
+      const high = Math.min(h - half, Math.max(half, h - s.ladderBracketTop));
+      if (s.ladderBrackets === 1) brackets = [low];
+      else if (high - low < s.ladderBracketThickness - EPS) {
+        brackets = [low];
+        warnings.push("bracketsNoRoom");
+      } else brackets = Array.from({ length: s.ladderBrackets }, (_, i) => low + ((high - low) * i) / (s.ladderBrackets - 1));
+    }
   }
 
   const railBack = s.ladderBracketSetback;
