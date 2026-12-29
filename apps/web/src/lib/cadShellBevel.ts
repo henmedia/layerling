@@ -1219,10 +1219,10 @@ export function shellWithoutVanishingBevels(
               }
             }
           }
-          return null;
         }
 
-        // Open body: hollow `sharp` via shellPrepared (bounded by `deadline`). If rounded inner
+        // Open body, or a closed one whose small roundings the wall swallows too (the plain offset above fails on
+        // those, shellPrepared takes them off): hollow `sharp`, bounded by `deadline`. If rounded inner
         // corners build a valid cavity that thins at a concave corner, retry with sharp inner corners.
         for (const tryEdges of edgeOrder) {
           if (performance.now() > deadline) return null;

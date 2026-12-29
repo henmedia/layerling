@@ -17,7 +17,7 @@ import { findVanishingOutsideBevels } from "@/lib/cadShellBevel";
  *    back to sharp inner corners, hollowing cleanly with full wall thickness (>= wall - 0.02).
  * 3. Top+bottom chamfillet (`size = 1 mm`, `wall = 3.6`, `open = "top"`, `"round"`) on sharp and
  *    rounded prisms, plus 3 mm top chamfillet on R5 box (`wall = 4.5`), vertical chamfillets, and
- *    side openings all hollow cleanly without stalling or handle leaks.
+ *    a closed rounded box all hollow cleanly without stalling or handle leaks.
  */
 describe("audit gp43-02: cadShellBevel concave cones, sharp wall fallback, and deadlines", () => {
   let cad: OcctKernel;
@@ -126,7 +126,7 @@ describe("audit gp43-02: cadShellBevel concave cones, sharp wall fallback, and d
         ["L R4 w=2.5 none sharp", lCham, 2.5, "none", "sharp", true],
         ["T R4 w=2.5 none round", tCham, 2.5, "none", "round", true],
         ["T R4 w=2.5 none sharp", tCham, 2.5, "none", "sharp", true],
-        ["T R4 w=3.6 front round", tCham, 3.6, "front", "round", false],
+        ["T R4 w=3.6 none round", tCham, 3.6, "none", "round", false],
       ] as const) {
         const result = shellSolid(cad, solid, wall, openings, edges);
         try {
@@ -214,7 +214,7 @@ describe("audit gp43-02: cadShellBevel concave cones, sharp wall fallback, and d
     expect(cad.shapeCount).toBe(startHandles);
   });
 
-  it("hollows top+bottom chamfillets, R5 top chamfillet, vertical chamfillets, and rounded side openings cleanly", () => {
+  it("hollows top+bottom chamfillets, R5 top chamfillet, vertical chamfillets, and a closed rounded box cleanly", () => {
     const startHandles = cad.shapeCount;
 
     // 1. Top+bottom 1 mm chamfillets at wall 3.6 open top (must match #1521 straight cavity quickly).
@@ -281,13 +281,13 @@ describe("audit gp43-02: cadShellBevel concave cones, sharp wall fallback, and d
       cad.release(vertCf);
     }
 
-    // 4. Rounded box with bottom chamfer, opened at the front.
+    // 4. Rounded box with bottom chamfer, closed on all sides.
     const rbox = makePrism([[-25, -25], [25, -25], [25, 25], [-25, 25]], 30, 5);
     const rBot = edgesAtY(rbox, 0);
     const rCham = cad.chamfer(rbox, rBot, 1.5);
     releaseAll([...rBot, rbox]);
     try {
-      const hollowed = shellSolid(cad, rCham, 3, "front", "round");
+      const hollowed = shellSolid(cad, rCham, 3, "none", "round");
       try {
         expect(cad.isValid(hollowed)).toBe(true);
       } finally {
@@ -297,6 +297,39 @@ describe("audit gp43-02: cadShellBevel concave cones, sharp wall fallback, and d
       cad.release(rCham);
     }
 
+    expect(cad.shapeCount).toBe(startHandles);
+  });
+
+  it("hollows a closed body whose small chamfer and small rounding both vanish in the wall, as 1.218.0 did", () => {
+    const startHandles = cad.shapeCount;
+    for (const [label, outline, wall] of [
+      ["box 2.5", BOX_OUTLINE, 2.5],
+      ["box 3.6", BOX_OUTLINE, 3.6],
+      ["L 2.5", L_OUTLINE, 2.5],
+      ["L 3.6", L_OUTLINE, 3.6],
+    ] as const) {
+      const raw = makePrism(outline, 28);
+      const bottom = edgesAtY(raw, 0);
+      const chamfered = cad.chamfer(raw, bottom, 1);
+      const top = edgesAtY(chamfered, 28);
+      const body = cad.fillet(chamfered, top, 1);
+      releaseAll([...top, chamfered, ...bottom, raw]);
+      try {
+        for (const edges of ["round", "sharp"] as const) {
+          const hollowed = shellSolid(cad, body, wall, "none", edges);
+          try {
+            expect(cad.isValid(hollowed), `${label} ${edges}`).toBe(true);
+            expect(cad.getVolume(hollowed), `${label} ${edges}`).toBeLessThan(cad.getVolume(body) * 0.95);
+            expect(minWallThickness(body, hollowed), `${label} ${edges}`).toBeGreaterThanOrEqual(wall - 0.02);
+            if (label === "box 2.5") expect(cad.getVolume(hollowed)).toBeCloseTo(19648.09, 0);
+          } finally {
+            cad.release(hollowed);
+          }
+        }
+      } finally {
+        cad.release(body);
+      }
+    }
     expect(cad.shapeCount).toBe(startHandles);
   });
 });

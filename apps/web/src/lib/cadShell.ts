@@ -299,6 +299,9 @@ const MESH_SHELL_MAX_FACES = 48;
 const SHELL_RETRY_BUDGET_MS = 2000;
 /** Cap retries on solids with torus/bspline/offset faces (even with <= 48 faces) so slow toroidal offsets do not stall >60 s. */
 const SHELL_CURVED_RETRY_BUDGET_MS = 10_000;
+/** The thin wall tried after a refusal when those retries used up their time: only for bodies of few faces. */
+const PROBE_LATE_BUDGET_MS = 2_000;
+const PROBE_LATE_MAX_FACES = 48;
 
 export type ShellSolidOptions = {
   /** True when the solid was rebuilt from a display mesh (not an exact parametric/STEP/BREP body). */
@@ -634,8 +637,13 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // hollowed with a very thin wall is a body whose wall was too thick. A body that fails even
     // then is not clean for the kernel (forum 618422: an imported house whose door was cut down
     // to its bottom edge, so that the cutout touches the outline).
-    if (!skipBevels && thickness > probe * 1.01 && performance.now() <= retryDeadline) {
-      const thin = attempt(probe, retryDeadline, triedRef);
+    // On a slow computer the retries above may have used up their time: a body of few faces still gets a short try of
+    // its own, or the message would say that no wall thickness works.
+    const inTime = performance.now() <= retryDeadline;
+    if (!skipBevels && thickness > probe * 1.01 && (inTime || faces.length <= PROBE_LATE_MAX_FACES)) {
+      const thin = inTime
+        ? attempt(probe, retryDeadline, triedRef)
+        : attempt(probe, performance.now() + PROBE_LATE_BUDGET_MS, { count: 0 });
       if (thin) {
         cad.release(thin);
         throw new Error(TOO_THICK_MESSAGE);
