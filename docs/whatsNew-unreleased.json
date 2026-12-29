@@ -183,5 +183,20 @@
     "guide": {
       "section": "offset"
     }
+  },
+  {
+    "title": {
+      "en": "Draw latches: easier to print",
+      "de": "Spannverschlüsse: leichter zu drucken",
+      "da": "Spændelåse: nemmere at udskrive"
+    },
+    "body": {
+      "en": "The hook of a draw latch on a lid now has a small loose piece under it that carries it while printing. Print without slicer supports, then pull the piece out before you use the latch.\n\nMake the lid again for a box you made before.",
+      "de": "Unter dem Haken eines Spannverschlusses am Deckel druckt jetzt ein kleines loses Teil mit, das ihn beim Druck trägt. Drucke ohne Stützen im Slicer und zieh das Teil heraus, bevor du den Verschluss benutzt.\n\nBei einer früher gemachten Box legst du den Deckel neu an.",
+      "da": "Under krogen på en spændelås på et låg udskrives nu en lille løs del, der bærer den under udskrivningen. Udskriv uden støtte i sliceren, og træk delen ud, før du bruger låsen.\n\nTil en æske, du har lavet før, laver du låget igen."
+    },
+    "guide": {
+      "section": "lid"
+    }
   }
 ]
