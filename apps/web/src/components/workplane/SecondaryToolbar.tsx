@@ -383,6 +383,7 @@ export function SecondaryToolbar({
   onSketchCancel,
   onHome,
   onNewDesign,
+  canNewDesignFromSelectionPlus = false,
   focusMode = false,
   onFocusModeChange,
   viewMode = null,
@@ -617,8 +618,10 @@ export function SecondaryToolbar({
   onSketchFinish: () => void;
   onSketchCancel: () => void;
   onHome?: () => void;
-  /** Starts a fresh 3D design straight from the editor (Discussion #3185). Omitted in embedded editors. */
-  onNewDesign?: () => void;
+  /** Starts a fresh 3D design straight from the editor (Discussion #3185), or from selection with Shift/Ctrl/Cmd (#3191). Omitted in embedded editors. */
+  onNewDesign?: (event?: ReactMouseEvent<HTMLButtonElement>) => void;
+  /** Whether Shift/Ctrl/Cmd+click on the plus button opens "New design from selection" (#3191). */
+  canNewDesignFromSelectionPlus?: boolean;
   /** Focus mode (Discussion #1554): the title row gives way to a small bar over the view. */
   focusMode?: boolean;
   onFocusModeChange?: (on: boolean) => void;
@@ -1571,7 +1574,7 @@ export function SecondaryToolbar({
     ];
     const settingsCommand = plain("settings", t("editor.workspaceSettings"), t("editor.group.help"), true, () => window.dispatchEvent(new Event("layerling:open-workspace-settings")), { icon: ToolbarSettingsIcon });
     const detailsCommand = onEditProjectDetails ? [plain("name-and-description", t("dashboard.nameAndDescription"), t("editor.group.file"), true, onEditProjectDetails, { icon: FileText })] : [];
-    const newDesignCommand = onNewDesign ? [plain("new-design", t("dashboard.createDesign"), t("editor.group.file"), toolbarMode === "geometry", onNewDesign, { icon: ToolbarNewDesignIcon })] : [];
+    const newDesignCommand = onNewDesign ? [plain("new-design", t("dashboard.createDesign"), t("editor.group.file"), toolbarMode === "geometry", () => onNewDesign(), { icon: ToolbarNewDesignIcon })] : [];
     if (toolbarMode === "sketch") {
       const modeGroup = t("palette.group.mode");
       const modeCommand = plain("mode-geometry", t("palette.switchGeometry"), modeGroup, true, () => selectToolbarMode("geometry"));
@@ -2013,6 +2016,10 @@ export function SecondaryToolbar({
     </button>
   ) : null;
 
+  const newDesignButtonTitle = canNewDesignFromSelectionPlus
+    ? `${t("dashboard.createDesign")} — ${t("newFromSelection.plusTooltip", { keys: `${comboLabel("Shift+Click")} / ${comboLabel("Ctrl+Click")}` })}`
+    : t("dashboard.createDesign");
+
   return (
     <div className="secondary-toolbar" onContextMenu={onToolbarContextMenu} {...longPressHandlers}>
       {favoriteMenu ? <FavoriteContextMenu menu={favoriteMenu} favorites={favorites} onClose={closeFavoriteMenu} /> : null}
@@ -2047,7 +2054,7 @@ export function SecondaryToolbar({
             className="toolbar-title-new editor-new-design-control"
             type="button"
             aria-label={t("dashboard.createDesign")}
-            title={t("dashboard.createDesign")}
+            title={newDesignButtonTitle}
             disabled={toolbarMode !== "geometry"}
             onClick={onNewDesign}
           >
@@ -2708,6 +2715,7 @@ export function SecondaryToolbar({
           homeDisabled={toolbarMode !== "geometry"}
           onNewDesign={onNewDesign}
           newDesignDisabled={toolbarMode !== "geometry"}
+          newDesignTitle={newDesignButtonTitle}
           onSearch={openPalette}
           onSettings={() => window.dispatchEvent(new Event("layerling:open-workspace-settings"))}
           onLeave={() => onFocusModeChange(false)}

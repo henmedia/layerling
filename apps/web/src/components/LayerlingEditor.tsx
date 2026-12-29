@@ -21,7 +21,7 @@ import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
 // loads when first opened (Antigravity round 22, review round 1).
 import { SketchSettings } from "@/components/workplane/SketchSettings";
 import { flushSync } from "react-dom";
-import { SAVED_VIEW_KEYS } from "@/lib/designView";
+import { readDesignView, SAVED_VIEW_KEYS, type DesignView } from "@/lib/designView";
 import * as THREE from "three";
 import type { AppThemePreference, ResolvedAppTheme } from "@/lib/appTheme";
 import { detailFlags, detailItems, detailSnapshot, isDetailLevel, isOwnDetail, setDetail, setDetailLevel, type DetailItem } from "@/lib/detailLevel";
@@ -252,7 +252,7 @@ import { historyStateNameSuffix, requestHistoryStepList } from "./workplane/hist
 import { useHistoryViewPicking } from "./workplane/useHistoryViewPicking";
 import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeContextMenu";
 import { NewDesignFromSelectionDialog } from "./workplane/NewDesignFromSelectionDialog";
-import { buildDesignFromSelection, defaultSelectionDesignName } from "@/lib/newDesignFromSelection";
+import { buildDesignFromSelection, defaultSelectionDesignName, isPlusSelectionModifier, planSelectionRemovalAfterCopy } from "@/lib/newDesignFromSelection";
 import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
 import { nextSelectionTransparency, rebuiltGroupTransparency, transparencySetting } from "@/lib/selectionTransparency";
 import { applyOffsetResultsToShapes, finishOffsetCopy, hollowedBesideOriginal, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
@@ -661,9 +661,11 @@ export type HistoryProjectRequest = {
   /** Das Bild der Arbeitsflaeche in diesem Stand, fuer die Karte in der Uebersicht. */
   thumbnailDataUrl: string | null;
   /** Welcher Hinweistext nach dem Anlegen zurueckgeht (Verlauf oder Auswahl). */
-  noticeKey?: "notice.createdFromHistory" | "notice.createdFromSelection";
-  /** Meldet Id und endgueltigen Namen des neu angelegten Entwurfs zurueck. */
-  onCreated?: (info: { id: string; name: string }) => void;
+  noticeKey?: "notice.createdFromHistory" | "notice.createdFromSelection" | "notice.createdFromSelectionOpened";
+  /** Camera view written for the new design before server upload or opening (#3191). */
+  designView?: DesignView | null;
+  /** Meldet Id, endgueltigen Namen und ein moegliches Server-Problem des neu angelegten Entwurfs zurueck. */
+  onCreated?: (info: { id: string; name: string; problem?: string }) => void;
 };
 type OpenGroupOutcome = { ok: boolean; message: string; partIds?: string[]; groupId?: string };
 type ShellFloorTool = { thickness: number; openings: ShellOpenings; floor?: number | null; stack?: number; gridCells?: number };
@@ -3852,6 +3854,7 @@ export function LayerlingEditor({
   initialPlacementWorkplane,
   onHome,
   onNewDesign,
+  onOpenCreatedDesign,
   leaveRef,
   onOpenLylProjectFile,
   onBackUpAllDesigns,
@@ -3898,6 +3901,8 @@ export function LayerlingEditor({
   onHome?: (leaving: { itemCount: number; byBack?: boolean }) => void;
   /** Starts a fresh 3D design straight from the editor (Discussion #3185), after saving the current one. */
   onNewDesign?: () => void;
+  /** Opens a design just created from the selection in the same tab (Discussion #3191), after saving the current one. */
+  onOpenCreatedDesign?: (projectId: string, notice?: { text: string; wrong: boolean }) => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
   leaveRef?: { current: ((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null };
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
@@ -4042,8 +4047,11 @@ export function LayerlingEditor({
   const [historyViewIndex, setHistoryViewIndex] = useState<number | null>(null);
   const [historyProjectCreating, setHistoryProjectCreating] = useState(false);
   const [newFromSelectionOpen, setNewFromSelectionOpen] = useState(false);
+  const [newFromSelectionDefaultOpen, setNewFromSelectionDefaultOpen] = useState(false);
   const [newFromSelectionBusy, setNewFromSelectionBusy] = useState(false);
+  const [newFromSelectionProblem, setNewFromSelectionProblem] = useState<string | null>(null);
   const newFromSelectionBusyRef = useRef(false);
+  const leaveEditorCallbackRef = useRef<((afterLeave: (leaving: { itemCount: number; byBack?: boolean }) => void) => void) | null>(null);
   const historyViewState = useMemo(
     () => (historyViewIndex === null ? null : historyStateAt(history, historyViewIndex)),
     [history, historyViewIndex],
@@ -4635,6 +4643,7 @@ export function LayerlingEditor({
     onSaveSharedProject,
     onSaveExportFile,
     onCreateProjectFromState,
+    onOpenCreatedDesign,
     onSendToEmbedHost,
     onKeepOwnVersion,
   });
@@ -4642,6 +4651,7 @@ export function LayerlingEditor({
     onSaveSharedProject,
     onSaveExportFile,
     onCreateProjectFromState,
+    onOpenCreatedDesign,
     onSendToEmbedHost,
     onKeepOwnVersion,
   };
@@ -11434,11 +11444,16 @@ export function LayerlingEditor({
     }
   }, [historyProjectCreating]);
 
-  const openNewDesignFromSelection = useCallback(() => {
+  const openNewDesignFromSelection = useCallback((options?: { openRightAway?: boolean }) => {
+    if (sketchOnScreenRef.current) {
+      setNotice(t("status.sectionSketchFinishFirst"));
+      return;
+    }
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
+    if (projectInteractionActiveRef.current || vaseBeingDragged()) return;
     if (!parentCallbacksRef.current.onCreateProjectFromState) {
       setNotice(t("newFromSelection.unavailable"));
       return;
@@ -11447,21 +11462,49 @@ export function LayerlingEditor({
       setNotice(t("newFromSelection.emptySelection"));
       return;
     }
+    const openRightAway = Boolean(options && typeof options === "object" && "openRightAway" in options && options.openRightAway);
+    setNewFromSelectionDefaultOpen(openRightAway);
+    setNewFromSelectionProblem(null);
     setNewFromSelectionOpen(true);
   }, []);
 
-  const createDesignFromSelection = useCallback(async (requestedName: string | null, shapeIds?: string[]) => {
-    if (historyViewStateRef.current) {
-      setNotice(t("status.historyViewBlocksEdits"));
+  const createDesignFromSelection = useCallback(async (
+    requestedName: string | null,
+    options?: { shapeIds?: string[]; open?: boolean; remove?: boolean; throwOnRefusal?: boolean },
+  ) => {
+    const refuse = (message: string) => {
+      setNotice(message);
+      if (options?.throwOnRefusal) throw new Error(message);
+      return null;
+    };
+    if (sketchOnScreenRef.current) return refuse(t("status.sectionSketchFinishFirst"));
+    if (historyViewStateRef.current) return refuse(t("status.historyViewBlocksEdits"));
+    if (projectInteractionActiveRef.current || vaseBeingDragged()) {
+      if (options?.throwOnRefusal) throw new Error("Wait for the current drag to finish");
       return null;
     }
     if (newFromSelectionBusyRef.current) return null;
     const createProjectFromState = parentCallbacksRef.current.onCreateProjectFromState;
-    if (!createProjectFromState) {
-      setNotice(t("newFromSelection.unavailable"));
-      return null;
-    }
+    if (!createProjectFromState) return refuse(t("newFromSelection.unavailable"));
+    const shapeIds = options?.shapeIds;
     const ids = shapeIds && shapeIds.length > 0 ? shapeIds : selectedIdsRef.current;
+    const wanted = new Set(ids);
+    const picked = shapesRef.current.filter((shape) => wanted.has(shape.id));
+    if (picked.length === 0) return refuse(t("newFromSelection.emptySelection"));
+    const remove = options?.remove === true;
+    if (remove) {
+      const currentOpenGroup = openGroupsRef.current.at(-1);
+      if (currentOpenGroup) {
+        const message = t("newFromSelection.openGroupRemove", { name: displayShapeName(currentOpenGroup.original) });
+        if (!options?.throwOnRefusal) setNewFromSelectionProblem(message);
+        return refuse(message);
+      }
+      if (picked.some((shape) => shape.locked || holdsShapeLock(shape))) {
+        const message = bodyLockRefusalMessage(picked);
+        if (!options?.throwOnRefusal) setNewFromSelectionProblem(message);
+        return refuse(message);
+      }
+    }
     const payload = buildDesignFromSelection({
       shapes: shapesRef.current,
       selectedIds: ids,
@@ -11469,12 +11512,16 @@ export function LayerlingEditor({
       workspace: workspaceSettingsRef.current,
       snapGrid,
     });
-    if (!payload) {
-      setNotice(t("newFromSelection.emptySelection"));
-      return null;
-    }
+    if (!payload) return refuse(t("newFromSelection.emptySelection"));
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const capturedView = (typeof window !== "undefined" ? window.layerlingCurrentDesignView?.() : null) ?? readDesignView(sourceProjectId);
+    const copiedFingerprints = remove
+      ? new Map(picked.map((shape) => [shape.id, projectShapesFingerprint([shape])]))
+      : null;
+    const shouldOpen = Boolean(options?.open && parentCallbacksRef.current.onOpenCreatedDesign && !embedHost && !isFramed());
     newFromSelectionBusyRef.current = true;
     setNewFromSelectionBusy(true);
+    setNewFromSelectionProblem(null);
     setNotice(t("newFromSelection.creating"), true);
     try {
       const thumbnailMeshes = payload.shapes.flatMap((shape) => {
@@ -11489,9 +11536,9 @@ export function LayerlingEditor({
         }
       });
       const picture = thumbnailMeshes.length > 0 ? renderMyShapeThumbnail(thumbnailMeshes, 256) : "";
-      let created: { id: string; name: string } | null = null;
+      let created: { id: string; name: string; problem?: string } | null = null;
       const message = await createProjectFromState({
-        sourceProjectId: projectInfoRef.current.projectId,
+        sourceProjectId,
         name: requestedName,
         shapes: payload.shapes,
         history: [],
@@ -11503,25 +11550,95 @@ export function LayerlingEditor({
         placementElevation: payload.placementElevation,
         placementWorkplane: payload.placementWorkplane,
         thumbnailDataUrl: picture.startsWith("data:image/png;base64,") && picture.length > 100 ? picture : null,
-        noticeKey: "notice.createdFromSelection",
+        noticeKey: shouldOpen ? "notice.createdFromSelectionOpened" : "notice.createdFromSelection",
+        designView: capturedView,
         onCreated: (info) => { created = info; },
       });
+      const createdInfo = created as { id: string; name: string; problem?: string } | null;
+      let removedIds: string[] = [];
+      let keptChangedIds: string[] = [];
+      if (remove && copiedFingerprints && !editorClosedRef.current && projectInfoRef.current.projectId === sourceProjectId) {
+        if (historyViewStateRef.current || openGroupsRef.current.length > 0) {
+          keptChangedIds = [...copiedFingerprints.keys()];
+        } else {
+          const plan = planSelectionRemovalAfterCopy(
+            shapesRef.current,
+            copiedFingerprints,
+            (shape) => projectShapesFingerprint([shape]),
+            (shape) => Boolean(shape.locked || holdsShapeLock(shape)),
+          );
+          keptChangedIds = plan.keptChangedIds;
+          if (plan.removedIds.length > 0) {
+            const removedSet = new Set(plan.removedIds);
+            const nextSelected = selectedIdsRef.current.filter((id) => !removedSet.has(id));
+            if (commitShapes(plan.remaining, nextSelected)) {
+              removedIds = plan.removedIds;
+            } else {
+              keptChangedIds = [...new Set([...keptChangedIds, ...plan.removedIds])];
+            }
+          }
+        }
+      }
+      const extraParts: string[] = [];
+      if (remove) {
+        if (removedIds.length > 0) {
+          extraParts.push(tPlural(removedIds.length, "newFromSelection.removedOne", "newFromSelection.removed"));
+        }
+        if (keptChangedIds.length > 0) {
+          extraParts.push(tPlural(keptChangedIds.length, "newFromSelection.keptChangedOne", "newFromSelection.keptChanged"));
+        }
+      }
+      const finalNotice = extraParts.length > 0 ? `${message} ${extraParts.join(" ")}` : message;
       setNewFromSelectionOpen(false);
-      setNotice(message);
+      setNewFromSelectionProblem(null);
+      if (shouldOpen && createdInfo?.id && !editorClosedRef.current && projectInfoRef.current.projectId === sourceProjectId) {
+        if (removedIds.length > 0 && typeof window !== "undefined" && (window.layerlingCaptureCanvasAsync || window.layerlingCaptureCanvas)) {
+          // Let React and Three.js draw a frame without the removed objects before leaving captures the thumbnail.
+          await new Promise<void>((resolve) => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              window.clearTimeout(timer);
+              resolve();
+            };
+            const timer = window.setTimeout(finish, 80);
+            if (typeof window.requestAnimationFrame === "function") {
+              window.requestAnimationFrame(() => window.requestAnimationFrame(finish));
+            } else {
+              finish();
+            }
+          });
+        }
+        if (!editorClosedRef.current && projectInfoRef.current.projectId === sourceProjectId) {
+          const noticeForNew = { text: finalNotice, wrong: Boolean(createdInfo.problem || keptChangedIds.length > 0) };
+          const leave = leaveEditorCallbackRef.current;
+          if (leave) {
+            leave(() => parentCallbacksRef.current.onOpenCreatedDesign?.(createdInfo.id, noticeForNew));
+          } else {
+            parentCallbacksRef.current.onOpenCreatedDesign?.(createdInfo.id, noticeForNew);
+          }
+        }
+      } else {
+        setNotice(finalNotice, Boolean(createdInfo?.problem || keptChangedIds.length > 0) ? "stay" : undefined);
+      }
       return {
-        id: created ? (created as { id: string; name: string }).id : null,
-        name: created ? (created as { id: string; name: string }).name : (requestedName ?? ""),
+        id: createdInfo ? createdInfo.id : null,
+        name: createdInfo ? createdInfo.name : (requestedName ?? ""),
         shapes: payload.shapes.length,
-        message,
+        message: finalNotice,
+        ...(remove ? { removed: removedIds.length, removedIds, ...(keptChangedIds.length > 0 ? { keptChangedIds } : {}) } : {}),
       };
     } catch (error) {
-      setNotice(error instanceof Error ? localizedError(error.message) : t("newFromSelection.failed"));
+      const errorText = error instanceof Error ? localizedError(error.message) : t("newFromSelection.failed");
+      setNotice(errorText);
+      if (!options?.throwOnRefusal) setNewFromSelectionProblem(errorText);
       throw error;
     } finally {
       newFromSelectionBusyRef.current = false;
       setNewFromSelectionBusy(false);
     }
-  }, [snapGrid]);
+  }, [commitShapes, embedHost, snapGrid]);
 
   const toggleAlignMode = useCallback(() => {
     if (alignMode) {
@@ -29097,17 +29214,21 @@ export function LayerlingEditor({
 
       if (command.action === "new_design_from_selection") {
         if (!onCreateProjectFromState) throw new Error("Creating a new design from selection is not available here");
+        if (sketchOnScreenRef.current) throw new Error("Finish or cancel the open sketch first");
+        if (historyViewStateRef.current) throw new Error("Close the history view first");
+        if (projectInteractionActiveRef.current || vaseBeingDragged()) throw new Error("Wait for the current drag to finish");
         if (newFromSelectionBusyRef.current) throw new Error("A new design is already being created from the selection");
         const requestedIds = mcpObjectIds(params.ids);
         const ids = requestedIds.length > 0 ? requestedIds : selectedIdsRef.current;
         if (ids.length === 0) throw new Error("Select at least one object or pass ids");
+        const remove = params.remove === true;
         const rawName = typeof params.name === "string" ? params.name.trim() : "";
         const wishedName = rawName || defaultSelectionDesignName(
           projectInfoRef.current.projectName,
           (designName) => t("newFromSelection.defaultName", { name: designName }),
           t("newFromSelection.fallbackName"),
         );
-        const outcome = await createDesignFromSelection(wishedName, ids);
+        const outcome = await createDesignFromSelection(wishedName, { shapeIds: ids, remove, open: false, throwOnRefusal: true });
         if (!outcome) throw new Error("Could not create a new design from the selection");
         return outcome;
       }
@@ -33273,20 +33394,26 @@ export function LayerlingEditor({
     // A save still waiting for its pause goes now, before the start page may remove the design.
     sketchDraftWriteRef.current?.();
     saveProjectShapesNow();
+    oweLastChangeRef.current();
     void saveToServerRef.current();
     const waitSnapshot = flushProjectSnapshot({ evenIfUnchanged: true });
     const waitServerCapture = serverSaveCaptureRef.current;
     void (waitServerCapture ? Promise.allSettled([waitSnapshot, waitServerCapture]) : waitSnapshot).finally(leave);
   }, [countDesignItems, flushProjectSnapshot, saveProjectShapesNow]);
+  leaveEditorCallbackRef.current = leaveEditor;
 
   const leaveToDashboard = useCallback(() => {
     if (!onHome) return;
     leaveEditor(onHome);
   }, [leaveEditor, onHome]);
 
-  const leaveForNewDesign = useCallback(() => {
+  const leaveForNewDesign = useCallback((event?: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }) => {
     if (!onNewDesign || embedHost || isFramed()) return;
     if (sketchOnScreenRef.current || projectInteractionActiveRef.current || vaseBeingDragged() || viewModeRef.current === "presentation") return;
+    if (isPlusSelectionModifier(event)) {
+      openNewDesignFromSelection({ openRightAway: true });
+      return;
+    }
     if (countDesignItems() === 0) {
       // Cancel any pending Home transition so the latest user action wins cleanly.
       leaveRunRef.current += 1;
@@ -33298,7 +33425,7 @@ export function LayerlingEditor({
       return;
     }
     leaveEditor(() => onNewDesign());
-  }, [countDesignItems, embedHost, leaveEditor, onNewDesign, setNotice]);
+  }, [countDesignItems, embedHost, leaveEditor, onNewDesign, openNewDesignFromSelection, setNotice]);
 
   /** Whether the main button or a finger is down, over a slider for one: the focus alone does not tell, it stays afterwards. */
   const pointerPressedRef = useRef(false);
@@ -34675,7 +34802,7 @@ export function LayerlingEditor({
       { key: "selectSameColor", label: t("contextMenu.selectSameColor"), onSelect: () => { selectSameColor(); } },
       { key: "keepSelection", label: t("selectionSets.save"), onSelect: keepSelection },
       { key: "newListFolder", label: t("folders.fromSelection"), onSelect: createListFolder },
-      ...(onCreateProjectFromState ? [{ key: "newDesignFromSelection", label: t("newFromSelection.command"), onSelect: openNewDesignFromSelection }] : []),
+      ...(onCreateProjectFromState ? [{ key: "newDesignFromSelection", label: t("newFromSelection.command"), onSelect: () => openNewDesignFromSelection() }] : []),
       { key: "selectMultiple", label: t("contextMenu.selectMultiple"), onSelect: startMultiSelect },
       ...selectOther,
       ...centreView,
@@ -34996,6 +35123,7 @@ export function LayerlingEditor({
         onSketchCancel={cancelSketch}
         onHome={onHome ? leaveToDashboard : undefined}
         onNewDesign={onNewDesign && !embedHost && !isFramed() ? leaveForNewDesign : undefined}
+        canNewDesignFromSelectionPlus={Boolean(onNewDesign && onCreateProjectFromState && !embedHost && !isFramed())}
         focusMode={focusMode.active}
         onFocusModeChange={(on) => focusMode.set(on)}
         viewMode={viewMode.mode}
@@ -35104,7 +35232,7 @@ export function LayerlingEditor({
         onSelectSameColor={() => { selectSameColor(); }}
         onKeepSelection={keepSelection}
         onNewListFolder={createListFolder}
-        onNewDesignFromSelection={onCreateProjectFromState ? openNewDesignFromSelection : undefined}
+        onNewDesignFromSelection={onCreateProjectFromState ? () => openNewDesignFromSelection() : undefined}
         selectionSetNames={selectionSets.sets.map((set) => set.name)}
         onSelectSet={(name) => { pickSelectionSet(name); }}
         onToggleHidden={toggleHidden}
@@ -35224,7 +35352,7 @@ export function LayerlingEditor({
               onRemove: selectionSets.remove,
               onRenameStarted: selectionSets.renameStarted,
             }}
-            onNewDesignFromSelection={onCreateProjectFromState ? openNewDesignFromSelection : undefined}
+            onNewDesignFromSelection={onCreateProjectFromState ? () => openNewDesignFromSelection() : undefined}
             onClose={() => setOutlinerOpen(false)}
           />
         ) : null}
@@ -35716,8 +35844,16 @@ export function LayerlingEditor({
           )}
           count={selectedShapes.length}
           busy={newFromSelectionBusy}
-          onConfirm={(name) => { void createDesignFromSelection(name).catch(() => undefined); }}
-          onCancel={() => setNewFromSelectionOpen(false)}
+          defaultOpen={newFromSelectionDefaultOpen}
+          canOpen={Boolean(onOpenCreatedDesign && !embedHost && !isFramed())}
+          removeDisabledReason={openGroup ? t("newFromSelection.openGroupRemove", { name: displayShapeName(openGroup.original) }) : null}
+          problem={newFromSelectionProblem}
+          onClearProblem={() => setNewFromSelectionProblem(null)}
+          onConfirm={(name, options) => { void createDesignFromSelection(name, options).catch(() => undefined); }}
+          onCancel={() => {
+            setNewFromSelectionOpen(false);
+            setNewFromSelectionProblem(null);
+          }}
         />
       ) : null}
       {projectUnsaved ? <UnsavedDesignBanner unsaved={projectUnsaved} historyLength={history.length} onDeleteHistory={clearHistory} onSaveCopy={saveRescueCopy} savingCopy={lylExporting} /> : null}

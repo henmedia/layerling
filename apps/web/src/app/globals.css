@@ -3146,6 +3146,52 @@ html[data-theme="dark"] .height-colours-swatch {
   box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
 }
 
+/* Checkboxes in "New design from selection" (#3191): below the name input, matching the backup-settings option. */
+.new-from-selection-dialog > label {
+  padding-bottom: 12px;
+}
+
+.new-from-selection-options {
+  display: grid;
+  gap: 8px;
+  padding: 0 18px 16px;
+}
+
+.new-from-selection-option {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: #48331d;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.new-from-selection-option.disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.new-from-selection-dialog .new-from-selection-option input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 2px 0 0;
+  border-radius: 3px;
+  accent-color: #d07415;
+}
+
+.new-from-selection-option-note {
+  margin: -2px 0 0 25px;
+  padding: 0;
+  color: #6c5640;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
 /* The description of a design (Discussion #2278): a few lines, so a box that grows downwards. The window
    scrolls where the page is lower than it: on a phone held sideways, or with the box pulled larger. */
 .dashboard-description-dialog {
@@ -17580,6 +17626,14 @@ html[data-theme="dark"] .project-preview-loading {
 
 html[data-theme="dark"] .dashboard-rename-dialog > label {
   color: #d8c8b2;
+}
+
+html[data-theme="dark"] .new-from-selection-option {
+  color: #f3ede2;
+}
+
+html[data-theme="dark"] .new-from-selection-option-note {
+  color: #c9b8a3;
 }
 
 html[data-theme="dark"] .dashboard-rename-dialog input,

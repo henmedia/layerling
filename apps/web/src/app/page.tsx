@@ -6465,6 +6465,16 @@ export default function Home() {
     void createNewDesign();
   };
 
+  /**
+   * Opens an already created design straight from the editor (Discussion #3191), using the same
+   * non-prompting exit as the plus button so an emptied source design stays without a popup.
+   */
+  const openCreatedDesignFromEditor = (projectId: string, notice?: { text: string; wrong: boolean }) => {
+    recordEditorLeft(undefined, false);
+    if (notice) setOpenedMessage({ projectId, text: notice.text, wrong: notice.wrong });
+    openEditor(projectId, { allowMissingFromStorage: true });
+  };
+
   /** The editor has left for the start page: its Home button, or the browser's Back. */
   const leftEditor = (leaving?: { itemCount: number; byBack?: boolean }) => {
     if (leaving?.byBack && designInAddress()) return;
@@ -6789,11 +6799,15 @@ export default function Home() {
     const entry = projectShapeCacheEntryFromEditor(now, request.shapes, request.history, request.historyIndex, request.assets, request.attachments);
     const saved = await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
     markEntryStored(entry, saved);
+    // Write the captured camera view before uploading to the server or opening the design (#3191),
+    // so both a `.lyl` placed on the server and the opening viewport read it directly.
+    if (request.designView) writeDesignView(copy.id, request.designView);
     // With new designs on the server, the state goes there too, beside a server original or into the open folder, with
     // its picture (Antigravity round 34); the card here gets the picture below, as before.
     const placement = await placeNewDesign(request.thumbnailDataUrl ? { ...copy, thumbnailUrl: request.thumbnailDataUrl } : copy, source?.sharedProject?.path ?? sharedPathRef.current);
     const placed: DashboardProject = { ...placement.project, thumbnailUrl: null };
     const { problem } = placement;
+    if (request.designView && placed.id !== copy.id) writeDesignView(placed.id, request.designView);
     setProjectShapesById((current) => ({ ...current, [placed.id]: entry }));
     setProjects((current) => [placed, ...current]);
     if (placed.sharedProject) void refreshSharedProjects();
@@ -6802,7 +6816,7 @@ export default function Home() {
       // der Ersatzflaeche da, das Projekt ist trotzdem angelegt.
       await updateProjectSnapshot({ image: request.thumbnailDataUrl, projectId: placed.id, shapes: placed.shapes }).catch(() => undefined);
     }
-    request.onCreated?.({ id: placed.id, name: placed.name });
+    request.onCreated?.({ id: placed.id, name: placed.name, ...(problem ? { problem } : {}) });
     return appendNoticeSentence(t(request.noticeKey ?? "notice.createdFromHistory", { name: placed.name }) + (problem ? ` ${problem}` : ""), historyTrimmedText(saved.historyTrimmed));
   }, [placeNewDesign, projects, refreshSharedProjects, updateProjectSnapshot]);
 
@@ -7183,6 +7197,7 @@ export default function Home() {
               initialPlacementWorkplane={activeProject?.placementWorkplane}
               onHome={leftEditor}
               onNewDesign={!embedHost && !isFramed() ? createNewDesignFromEditor : undefined}
+              onOpenCreatedDesign={!embedHost && !isFramed() ? openCreatedDesignFromEditor : undefined}
               leaveRef={leaveEditorRef}
               onOpenLylProjectFile={openLylProjectFromFile}
               contentRevision={() => (activeProjectId ? Math.max(newestRequestedRevision.get(activeProjectId) ?? 0, activeProject?.revision ?? 0) : 0)}

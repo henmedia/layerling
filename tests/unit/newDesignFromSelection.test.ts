@@ -4,7 +4,10 @@ import {
   buildDesignFromSelection,
   collectReferencedAssetIds,
   defaultSelectionDesignName,
+  isPlusSelectionModifier,
   NEW_DESIGN_NAME_LIMIT,
+  newDesignFromSelectionBodyKeys,
+  planSelectionRemovalAfterCopy,
   selectProjectAssetsForShapes,
 } from "@/lib/newDesignFromSelection";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -339,5 +342,77 @@ describe("newDesignFromSelection", () => {
     // Plate 4 ("Row2B", previously row 2 col 2) becomes plate 2 (row 1 col 2)
     expect(result!.shapes[1].x).toBeCloseTo(plateCenterX(result!.workspace, 1) - 19, 6);
     expect(result!.shapes[1].z).toBeCloseTo(plateCenterZ(result!.workspace, 1) + 23, 6);
+  });
+
+  it("planSelectionRemovalAfterCopy removes only exact copied bodies, keeps unselected partners, changed/locked bodies and newly added bodies (#3191)", () => {
+    const channel = makeShape({ id: "u-chan", kind: "bentTube", bentTubeProfile: "uChannel" });
+    const lid = makeShape({ id: "u-lid", kind: "bentTube", bentTubeProfile: "uChannel", bentTubeLid: { of: "u-chan", play: 0.2 } });
+    const box = makeShape({ id: "box-1", x: 10 });
+    const grp = makeShape({ id: "grp-1", groupedShapes: [makeShape({ id: "c1" }), makeShape({ id: "c2" })] });
+    const bnd = makeShape({ id: "bnd-1", groupOperation: "bundle", groupedShapes: [makeShape({ id: "b1" })] });
+    const gone = makeShape({ id: "gone-1" });
+
+    const fp = (shape: WorkplaneShape) => JSON.stringify(shape);
+    const copied = new Map<string, string>([
+      [channel.id, fp(channel)],
+      [box.id, fp(box)],
+      [grp.id, fp(grp)],
+      [bnd.id, fp(bnd)],
+      [gone.id, fp(gone)],
+    ]);
+
+    // While saving: box moved, bnd was locked, gone was already deleted, newShape was added; lid was never selected.
+    const movedBox = { ...box, x: 55 };
+    const lockedBnd = { ...bnd, locked: true };
+    const newShape = makeShape({ id: "added-later" });
+    const liveScene = [channel, lid, movedBox, grp, lockedBnd, newShape];
+
+    const plan = planSelectionRemovalAfterCopy(
+      liveScene,
+      copied,
+      fp,
+      (shape) => Boolean(shape.locked || shape.shapeLocked),
+    );
+
+    expect(plan.removedIds).toEqual(["u-chan", "grp-1"]);
+    expect(plan.keptChangedIds).toEqual(["box-1", "bnd-1"]);
+    expect(plan.alreadyGoneIds).toEqual(["gone-1"]);
+    // Unselected U-channel lid, moved box, newly locked bundle, and newly added shape all stay.
+    expect(plan.remaining.map((s) => s.id)).toEqual(["u-lid", "box-1", "bnd-1", "added-later"]);
+  });
+
+  it("newDesignFromSelectionBodyKeys selects distinct truthful keys for every tick combination (#3191)", () => {
+    expect(newDesignFromSelectionBodyKeys(false, false)).toEqual({
+      kind: "default",
+      one: "newFromSelection.bodyOne",
+      many: "newFromSelection.body",
+    });
+    expect(newDesignFromSelectionBodyKeys(true, false)).toEqual({
+      kind: "withEffect",
+      one: "newFromSelection.countOne",
+      many: "newFromSelection.count",
+      effect: "newFromSelection.effectOpen",
+    });
+    expect(newDesignFromSelectionBodyKeys(false, true)).toEqual({
+      kind: "withEffect",
+      one: "newFromSelection.countOne",
+      many: "newFromSelection.count",
+      effect: "newFromSelection.effectRemove",
+    });
+    expect(newDesignFromSelectionBodyKeys(true, true)).toEqual({
+      kind: "withEffect",
+      one: "newFromSelection.countOne",
+      many: "newFromSelection.count",
+      effect: "newFromSelection.effectOpenRemove",
+    });
+  });
+
+  it("isPlusSelectionModifier detects Shift, Ctrl and Cmd and ignores plain clicks (#3191)", () => {
+    expect(isPlusSelectionModifier(undefined)).toBe(false);
+    expect(isPlusSelectionModifier(null)).toBe(false);
+    expect(isPlusSelectionModifier({ shiftKey: false, ctrlKey: false, metaKey: false })).toBe(false);
+    expect(isPlusSelectionModifier({ shiftKey: true })).toBe(true);
+    expect(isPlusSelectionModifier({ ctrlKey: true })).toBe(true);
+    expect(isPlusSelectionModifier({ metaKey: true })).toBe(true);
   });
 });

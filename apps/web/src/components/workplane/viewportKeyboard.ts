@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { useEffect, type RefObject } from "react";
+import { viewToKeep } from "@/components/workplane/cameraViews";
 import { findShapeObject, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import type { DesignView } from "@/lib/designView";
 import { visibleWorkArea } from "@/lib/visibleWorkArea";
 
 type Direction = { x: number; y: number; z: number };
@@ -17,6 +19,8 @@ declare global {
     layerlingFollowMove?: (ids: string[], translation: Direction) => void;
     /** Which way the view looks: the camera's turn as a quaternion (x, y, z, w), for the SVG of the current view (#2103). */
     layerlingViewQuaternion?: () => [number, number, number, number] | null;
+    /** The live camera view of the open 3D viewport, for carrying the camera into a new design (#3191). */
+    layerlingCurrentDesignView?: () => DesignView | null;
     /**
      * Tells the view that the arrow keys are about to move these bodies, so the movement
      * dimensions show the way, added up over the key steps (Discussion #1289). `up` is the up the keys move
@@ -49,6 +53,10 @@ export function useViewportKeyboardHooks(threeRef: RefObject<ThreeState | null>)
       const turn = new THREE.Quaternion();
       camera.matrixWorld.decompose(new THREE.Vector3(), turn, new THREE.Vector3());
       return [turn.x, turn.y, turn.z, turn.w];
+    };
+    window.layerlingCurrentDesignView = () => {
+      const state = threeRef.current;
+      return state ? viewToKeep(state) : null;
     };
     window.layerlingFollowMove = (ids, translation) => {
       const state = threeRef.current;
@@ -86,6 +94,7 @@ export function useViewportKeyboardHooks(threeRef: RefObject<ThreeState | null>)
       delete window.layerlingScreenDirections;
       delete window.layerlingFollowMove;
       delete window.layerlingViewQuaternion;
+      delete window.layerlingCurrentDesignView;
     };
   }, [threeRef]);
 }

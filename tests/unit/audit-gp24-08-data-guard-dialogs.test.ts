@@ -165,7 +165,7 @@ describe("Audit gp24-08: data-guarding dialogs (BackupDiffersDialog, BackupLostD
     act(() => {
       dialog.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
-    expect(onConfirm).toHaveBeenCalledWith("Lid clip");
+    expect(onConfirm).toHaveBeenCalledWith("Lid clip", { open: false, remove: false });
 
     // While busy: controls are disabled and Escape / backdrop click do not cancel.
     mount(createElement(NewDesignFromSelectionDialog, {

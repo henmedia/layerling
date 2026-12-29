@@ -90,6 +90,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+I"], label: "shortcuts.import" },
       { combos: ["Ctrl+E"], label: "shortcuts.export" },
       { combos: ["Ctrl+S"], label: "shortcuts.save" },
+      { combos: ["Shift+Click", "Ctrl+Click"], label: "shortcuts.newFromSelectionPlus" },
     ],
   },
   {

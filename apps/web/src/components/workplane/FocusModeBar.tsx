@@ -1,7 +1,7 @@
 "use client";
 
 import { GripVertical, Minimize2, Search } from "lucide-react";
-import { useLayoutEffect, type ReactNode } from "react";
+import { useLayoutEffect, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { comboLabel } from "@/lib/keyNames";
 import { t } from "@/lib/i18n";
@@ -32,6 +32,7 @@ export function FocusModeBar({
   homeDisabled,
   onNewDesign,
   newDesignDisabled,
+  newDesignTitle,
   onSearch,
   onSettings,
   onLeave,
@@ -43,8 +44,9 @@ export function FocusModeBar({
   onSelectMode: (mode: "geometry" | "sketch") => void;
   onHome?: () => void;
   homeDisabled: boolean;
-  onNewDesign?: () => void;
+  onNewDesign?: (event: ReactMouseEvent<HTMLButtonElement>) => void;
   newDesignDisabled?: boolean;
+  newDesignTitle?: string;
   onSearch: () => void;
   onSettings: () => void;
   onLeave: () => void;
@@ -104,7 +106,7 @@ export function FocusModeBar({
           className="action-icon-button editor-new-design-control"
           type="button"
           aria-label={t("dashboard.createDesign")}
-          title={t("dashboard.createDesign")}
+          title={newDesignTitle ?? t("dashboard.createDesign")}
           disabled={newDesignDisabled}
           onClick={onNewDesign}
         >
