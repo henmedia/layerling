@@ -18,6 +18,7 @@ import {
 } from "@/lib/archParts/engine";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { freeManifold, loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { composePreservingCavities } from "@/lib/manifoldSkin";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -774,7 +775,7 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
     made.push(...parts);
     const solid = parts.filter((piece) => Math.abs(piece.volume()) > 1e-6);
     if (parts.length > 1 && solid.length && solid.length < parts.length) {
-      joined = runtime.Manifold.compose(solid);
+      joined = composePreservingCavities(runtime, solid);
       made.push(joined);
     }
     return { joined, count: solid.length };
