@@ -6713,7 +6713,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   position: fixed;
   top: calc(var(--editor-toolbar-height) + 8px);
   right: 18px;
-  z-index: 44;
+  z-index: 48;
   width: 322px;
   color: #573f25;
   background: #fff;

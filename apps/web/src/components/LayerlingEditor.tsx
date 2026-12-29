@@ -12423,6 +12423,10 @@ export function LayerlingEditor({
         if (event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
+        if (topPanel) {
+          setTopPanel(null);
+          return;
+        }
         if (splitSession.picking || splitSession.spotPicking) {
           setSplitSession((current) => current ? { ...current, picking: false, spotPicking: false } : current);
           setNotice(t("status.splitReady"));
@@ -12432,7 +12436,7 @@ export function LayerlingEditor({
         return;
       }
       // Not from a key still held down: the Enter that chose the tool in the command search went on to apply it.
-      if (event.key === "Enter" && !event.repeat && !blocksToolEnter(event.target)) {
+      if (event.key === "Enter" && !topPanel && !event.repeat && !blocksToolEnter(event.target)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         void applySplit();
@@ -12440,7 +12444,7 @@ export function LayerlingEditor({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [applySplit, cancelSplit, splitSession]);
+  }, [applySplit, cancelSplit, splitSession, topPanel]);
 
   const postCadModifierRequest = useCallback((request: CadModifierWorkerPayload, transfer: Transferable[] = []) => {
     const worker = cadModifierWorkerRef.current ?? cadModifierWorkerRestartRef.current();
@@ -17192,12 +17196,16 @@ export function LayerlingEditor({
         event.preventDefault();
         // Only the edge tool goes down; the selection stays for the next key (Antigravity, round 20).
         markEscapeHandled(event);
+        if (topPanel) {
+          setTopPanel(null);
+          return;
+        }
         if (edgeModifier.facePickMode) {
           setEdgeModifier((current) => current ? { ...current, facePickMode: false } : current);
           return;
         }
         cancelEdgeModifier();
-      } else if (event.key === "Enter" && !event.repeat && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
+      } else if (event.key === "Enter" && !topPanel && !event.repeat && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
         if (blocksToolEnter(event.target)) return;
         event.preventDefault();
         applyEdgeModifier();
@@ -17205,7 +17213,7 @@ export function LayerlingEditor({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [applyEdgeModifier, cancelEdgeModifier, edgeModifier]);
+  }, [applyEdgeModifier, cancelEdgeModifier, edgeModifier, topPanel]);
 
   /*
    * Die einzige Stelle, die eine Vorschau losschickt. Sie geht ueber die
@@ -34494,6 +34502,12 @@ export function LayerlingEditor({
       if (event.key === "Escape") {
         // A drag that the work area cancels with this key is all the key does (#440).
         if (projectInteractionActiveRef.current || escapeWasHandled(event)) return;
+        // Export, Import and Attachments sit above tool panels and close first.
+        if (topPanel) {
+          event.preventDefault();
+          setTopPanel(null);
+          return;
+        }
         // Erst das Werkzeug ablegen, dann die Auswahl - wer ein Werkzeug in der
         // Hand hat, meint mit Escape das Werkzeug.
         if (intersectPreviewIdsRef.current) {
@@ -34639,7 +34653,6 @@ export function LayerlingEditor({
           : threadInsertTool ? closeThreadInsert
           : layerCheckTool ? closeLayerCheck
           : fontManagerOpen ? () => setFontManagerOpen(false)
-          : topPanel ? () => setTopPanel(null)
           : null;
         if (panelCancel) {
           event.preventDefault();
