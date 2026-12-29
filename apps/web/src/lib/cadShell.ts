@@ -2526,6 +2526,19 @@ function horizontalSidewaysPlan(cad: OcctKernel, solid: ShapeHandle, bounds: Bou
   }
 }
 
+function planHasHorizontalFlatFace(plan: SidewaysPlan) {
+  return plan.cuts.length > 0 || plan.flatBottom || plan.flatTop;
+}
+
+/**
+ * Whether `solid` has any level horizontal flat face (top, bottom or interior step) that sideways-only offset must hold
+ * at its height (#3195). A body without one (e.g. a torus, sphere, lying cylinder or double-domed shaped cylinder)
+ * takes the ordinary all-round offset way even when "Sides only" is ticked.
+ */
+export function hasHorizontalFlatFace(cad: OcctKernel, solid: ShapeHandle, bounds = cad.getBoundingBox(solid, false)): boolean {
+  return planHasHorizontalFlatFace(horizontalSidewaysPlan(cad, solid, bounds));
+}
+
 /** Clips `shape` to `y >= bottom` (when `clampBottom`) and/or `y <= top` (when `clampTop`) via planar half-spaces. */
 function clipHorizontalEnds(
   cad: OcctKernel,
@@ -2538,7 +2551,6 @@ function clipHorizontalEnds(
   if (!clampBottom && !clampTop) return cad.copy(shape);
   const owned: ShapeHandle[] = [];
   let cur = shape;
-  let handedOn = false;
   try {
     if (clampBottom) {
       const hs = cad.halfSpace({ x: 0, y: bottom, z: 0 }, { x: 0, y: 1, z: 0 });
@@ -2553,11 +2565,9 @@ function clipHorizontalEnds(
       owned.push(cur);
     }
     owned.splice(owned.indexOf(cur), 1);
-    handedOn = true;
     return cur;
   } finally {
     releaseAll(cad, owned);
-    if (!handedOn && cur !== shape) releaseAll(cad, [cur]);
   }
 }
 
@@ -2610,15 +2620,15 @@ function extendClampedEnds(
 
 /**
  * Offsets a body sideways only (#1057, #3195): its sides move by `distance`, its flat tops and bottoms stay at
- * their heights, while a curved or pointed top/bottom moves with the sides. OCCT offsets every face alike, so the
- * body is cut into layers at the heights of its interior flat faces; each layer is offset and clipped only at its
- * clamped flat ends, and the layers are joined again. A body with no horizontal flat faces at all (e.g. a sphere
- * or lying cylinder) goes straight to `offsetSolid`.
+ * their heights, while a curved, sloping or pointed top/bottom moves with the sides. OCCT offsets every face alike, so
+ * the body is cut into layers at the heights of its interior flat faces; each layer is offset and clipped only at its
+ * clamped flat ends, and the layers are joined again. A body with no horizontal flat faces at all (e.g. a sphere,
+ * torus or lying cylinder) goes straight to `offsetSolid`.
  */
 export function offsetSolidSideways(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, edges: ShellEdges = "round") {
   const bounds = cad.getBoundingBox(solid, false);
   const plan = horizontalSidewaysPlan(cad, solid, bounds);
-  if (plan.cuts.length === 0 && !plan.flatBottom && !plan.flatTop) {
+  if (!planHasHorizontalFlatFace(plan)) {
     return offsetSolid(cad, solid, distance, shrink, edges);
   }
   return offsetSolidSidewaysWithPlan(cad, solid, bounds, plan, distance, shrink, edges);

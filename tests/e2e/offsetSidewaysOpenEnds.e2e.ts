@@ -13,8 +13,8 @@ import { isPlanarFace } from "@/lib/cadOutwardEdge";
 
 /*
  * Issue #3195: Offset "Sides only" keeps flat tops, bottoms and steps at their height,
- * while curved or pointed ends (head crown, sphere, cone tip, dome on a plate, lying cylinder)
- * move with the sides instead of being cut off flat.
+ * while curved, sloping or pointed ends (head crown, sphere, cone tip, wedge, dome on a plate,
+ * lying cylinder) move with the sides instead of being cut off flat.
  */
 
 function headShape(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -47,8 +47,7 @@ describe("offsetSolidSideways with curved, pointed, and flat ends (Issue #3195)"
     cad = await OcctKernel.init({ wasm });
   });
 
-  function buildHead(extra: Partial<WorkplaneShape> = {}): ShapeHandle {
-    const source = headShape(extra);
+  function buildProfileShape(source: WorkplaneShape): ShapeHandle {
     const profile = cadModifierProfileForShape(source);
     expect(profile).not.toBeNull();
     const mesh = meshForShape(source);
@@ -63,6 +62,10 @@ describe("offsetSolidSideways with curved, pointed, and flat ends (Issue #3195)"
         : cad.transform(local, transform);
     if (solid !== local) cad.release(local);
     return solid;
+  }
+
+  function buildHead(extra: Partial<WorkplaneShape> = {}): ShapeHandle {
+    return buildProfileShape(headShape(extra));
   }
 
   function yUp(shape: ShapeHandle): ShapeHandle {
@@ -291,6 +294,54 @@ describe("offsetSolidSideways with curved, pointed, and flat ends (Issue #3195)"
     } finally {
       cad.release(coneUp);
       cad.release(coneDown);
+    }
+  });
+
+  it("moves a wedge's sloping top while keeping its flat bottom for grow and shrink", () => {
+    const wedge = buildProfileShape({
+      id: "test-wedge",
+      name: "Wedge",
+      kind: "wedge",
+      x: 0,
+      z: 0,
+      elevation: 0,
+      size: 30,
+      width: 30,
+      depth: 20,
+      height: 20,
+      rotation: 0,
+      color: "#d9a066",
+    } as WorkplaneShape);
+    const baseVol = cad.getVolume(wedge);
+    // Sloping face from (-15, 20) to (15, 0): moving slope + vertical back wall by 2 shifts their sharp intersection vertically by (2*sqrt(30^2+20^2) + 2*20) / 30.
+    const sharpShift = (2 * Math.hypot(30, 20) + 2 * 20) / 30;
+    try {
+      const growRound = offsetSolidSideways(cad, wedge, 2, false, "round");
+      expect(cad.isValid(growRound)).toBe(true);
+      expect(exactY(growRound).ymin).toBeCloseTo(0, 3);
+      expect(exactY(growRound).ymax).toBeCloseTo(22, 3);
+      expect(cad.getVolume(growRound)).toBeGreaterThan(baseVol * 1.4);
+      expect(flatAreaAtY(growRound, 22)).toBeLessThan(1e-3);
+      cad.release(growRound);
+
+      const growSharp = offsetSolidSideways(cad, wedge, 2, false, "sharp");
+      expect(cad.isValid(growSharp)).toBe(true);
+      expect(exactY(growSharp).ymin).toBeCloseTo(0, 3);
+      expect(exactY(growSharp).ymax).toBeCloseTo(20 + sharpShift, 2);
+      expect(cad.getVolume(growSharp)).toBeGreaterThan(baseVol * 1.5);
+      cad.release(growSharp);
+
+      for (const edges of ["round", "sharp"] as const) {
+        const shrunk = offsetSolidSideways(cad, wedge, 2, true, edges);
+        expect(cad.isValid(shrunk), `shrink ${edges}`).toBe(true);
+        const sy = exactY(shrunk);
+        expect(sy.ymin, `shrink ${edges} ymin`).toBeCloseTo(0, 3);
+        expect(sy.ymax, `shrink ${edges} ymax`).toBeCloseTo(20 - sharpShift, 2);
+        expect(cad.getVolume(shrunk), `shrink ${edges} vol`).toBeLessThan(baseVol * 0.6);
+        cad.release(shrunk);
+      }
+    } finally {
+      cad.release(wedge);
     }
   });
 
