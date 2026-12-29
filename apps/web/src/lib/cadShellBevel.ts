@@ -350,6 +350,25 @@ export function findVanishingOutsideBevels(
       return wall * Math.tan(group.angle / 2);
     };
 
+    const blendMeetsOpenFace = (blendIdx: number): boolean => {
+      if (openFaceIndices.size === 0) return false;
+      for (const { edgeIndex, neighborIndex } of faceEdges[blendIdx]) {
+        if (!openFaceIndices.has(neighborIndex)) continue;
+        const info = edgeMidpointAndTangent(cad, edges[edgeIndex]);
+        if (!info) continue;
+        try {
+          const nBlend = faceNormalAt(cad, faces[blendIdx], info.midpoint);
+          const nOpen = faceNormalAt(cad, faces[neighborIndex], info.midpoint);
+          // A chamfillet blend sweeping into an open face meets it tangently (dot ~ 1), whereas
+          // a side/vertical chamfillet ending at an open face meets it perpendicularly (dot ~ 0).
+          if (dot(nBlend, nOpen) > 0.5) return true;
+        } catch (error) {
+          if (mustSurface(error)) throw error;
+        }
+      }
+      return false;
+    };
+
     const results: VanishingBevelInfo[] = [];
 
     for (let fi = 0; fi < faces.length; fi += 1) {
@@ -617,6 +636,7 @@ export function findVanishingOutsideBevels(
       if (isBlend) {
         const sharp = railA.relation === "convex" ? railA : railB;
         const blend = railA.relation === "tangent" ? railA : railB;
+        if (blendMeetsOpenFace(blend.neighborIndex)) continue;
         results.push({
           faceIndex: fi,
           kind: "blend",
@@ -727,19 +747,82 @@ function sameOuterBounds(a: BoundingBox, b: BoundingBox, tol: number) {
 }
 
 /**
- * Checks whether every vertex of `closedCavity` sits at least `wall` (within small tolerance) away from
- * the outer skin of `solid`. Guards against silently accepting an approximate or over-trimmed cavity.
+ * Builds a single compound of sample vertices covering every vertex, edge (quarters and midpoint),
+ * and interior of every face of `cavity` whose position passes `keep`. Measuring point-compound to
+ * shell distance (`0D × 2D`) catches curved arcs (such as concave inner corners) and interior faces
+ * in milliseconds without triggering OCCT's slow `2D × 2D` B-spline surface-to-surface extremum.
+ */
+function cavitySampleCompound(
+  cad: OcctKernel,
+  cavity: ShapeHandle,
+  keep: (p: Vec3) => boolean,
+  owned: ShapeHandle[],
+): ShapeHandle | null {
+  const sampleVerts: ShapeHandle[] = [];
+  const pushPoint = (p: Vec3) => {
+    if (!keep(p)) return;
+    const v = cad.makeVertex(p.x, p.y, p.z);
+    owned.push(v);
+    sampleVerts.push(v);
+  };
+
+  const verts = cad.getSubShapes(cavity, "vertex");
+  owned.push(...verts);
+  for (const v of verts) {
+    const p = cad.vertexPosition(v);
+    if (keep(p)) sampleVerts.push(v);
+  }
+
+  const edges = cad.getSubShapes(cavity, "edge");
+  owned.push(...edges);
+  for (const e of edges) {
+    try {
+      const { first, last } = cad.curveParameters(e);
+      if (!Number.isFinite(first) || !Number.isFinite(last) || Math.abs(last - first) < 1e-9) continue;
+      for (const t of [0.25, 0.5, 0.75]) {
+        pushPoint(cad.curvePointAtParam(e, first + (last - first) * t));
+      }
+    } catch (error) {
+      if (mustSurface(error)) throw error;
+    }
+  }
+
+  const cavFaces = cad.getSubShapes(cavity, "face");
+  owned.push(...cavFaces);
+  for (const f of cavFaces) {
+    try {
+      const { uMin, uMax, vMin, vMax } = cad.uvBounds(f);
+      if (!Number.isFinite(uMin) || !Number.isFinite(uMax) || !Number.isFinite(vMin) || !Number.isFinite(vMax)) continue;
+      for (const [su, sv] of [[0.5, 0.5], [0.25, 0.5], [0.75, 0.5], [0.5, 0.25], [0.5, 0.75]] as const) {
+        const u = uMin + (uMax - uMin) * su;
+        const v = vMin + (vMax - vMin) * sv;
+        if (cad.classifyPointOnFace(f, u, v) !== "in") continue;
+        pushPoint(cad.pointOnSurface(f, u, v));
+      }
+    } catch (error) {
+      if (mustSurface(error)) throw error;
+    }
+  }
+
+  if (sampleVerts.length === 0) return null;
+  const compound = cad.makeCompound(sampleVerts);
+  owned.push(compound);
+  return compound;
+}
+
+/**
+ * Checks whether vertices, edges, and interior face samples of `closedCavity` sit at least `wall`
+ * (within small tolerance) away from the outer skin of `solid`. Guards against silently accepting an
+ * approximate or over-trimmed cavity (including curved inner arcs at concave corners).
  */
 function closedCavityMeetsWall(cad: OcctKernel, solid: ShapeHandle, closedCavity: ShapeHandle, wall: number): boolean {
   const owned: ShapeHandle[] = [];
   try {
-    const verts = cad.getSubShapes(closedCavity, "vertex");
-    owned.push(...verts);
-    if (verts.length === 0) return false;
-    const pts = cad.makeCompound(verts);
-    owned.push(pts);
+    const pts = cavitySampleCompound(cad, closedCavity, () => true, owned);
+    if (pts === null) return false;
     const skins = cad.getSubShapes(solid, "shell");
     owned.push(...skins);
+    if (skins.length === 0) return false;
     const minAllowed = wall - Math.max(0.02, wall * 0.02);
     for (const skin of skins) {
       if (cad.distanceBetween(skin, pts) < minAllowed) return false;
@@ -754,11 +837,71 @@ function closedCavityMeetsWall(cad: OcctKernel, solid: ShapeHandle, closedCavity
 }
 
 /**
- * Checks whether every vertex of an open cavity that does NOT lie on an open-face plane sits at least
- * `wall` away from the closed ones of `faces`.
+ * Returns the subset of `openPlanes` whose corresponding open face meets at least one closed face
+ * tangently (e.g. a rounded-corner box opened on a flat side, or a filleted open rim). On those open
+ * planes, a valid opening extension touches the outer tangent fillet right at the open plane.
+ */
+function tangentOpenPlanesFor(
+  cad: OcctKernel,
+  solid: ShapeHandle,
+  faces: readonly ShapeHandle[],
+  openFaceIndices: ReadonlySet<number>,
+  openPlanes: ReadonlyArray<{ point: Vec3; normal: Vec3 }>,
+): Array<{ point: Vec3; normal: Vec3 }> {
+  if (openFaceIndices.size === 0 || openPlanes.length === 0) return [];
+  const edges = cad.getSubShapes(solid, "edge");
+  try {
+    const anc = cad.ancestorsIndexed(solid, "edge", "face");
+    const tangentFaces = new Set<number>();
+    for (let ei = 0; ei + 1 < anc.offsets.length; ei += 1) {
+      const start = anc.offsets[ei];
+      const end = anc.offsets[ei + 1];
+      if (end - start !== 2) continue;
+      const fa = anc.values[start];
+      const fb = anc.values[start + 1];
+      const aOpen = openFaceIndices.has(fa);
+      const bOpen = openFaceIndices.has(fb);
+      if (aOpen === bOpen) continue;
+      const openIdx = aOpen ? fa : fb;
+      if (tangentFaces.has(openIdx)) continue;
+      const info = edgeMidpointAndTangent(cad, edges[ei]);
+      if (!info) continue;
+      try {
+        const nA = faceNormalAt(cad, faces[fa], info.midpoint);
+        const nB = faceNormalAt(cad, faces[fb], info.midpoint);
+        if (dot(nA, nB) > 0.95) tangentFaces.add(openIdx);
+      } catch (error) {
+        if (mustSurface(error)) throw error;
+      }
+    }
+    if (tangentFaces.size === 0) return [];
+    const matched: Array<{ point: Vec3; normal: Vec3 }> = [];
+    for (const op of openPlanes) {
+      for (const fi of tangentFaces) {
+        if (!isPlanarFace(cad, faces[fi])) continue;
+        const c = cad.getSurfaceCenterOfMass(faces[fi]);
+        const n = faceNormalAt(cad, faces[fi], c);
+        if (dot(n, op.normal) > 0.999 && Math.abs(dot(sub(c, op.point), op.normal)) < 1e-2) {
+          matched.push(op);
+          break;
+        }
+      }
+    }
+    return matched;
+  } finally {
+    releaseAll(cad, edges);
+  }
+}
+
+/**
+ * Checks whether vertices, edges, and interior face samples of an open cavity that do NOT lie on an
+ * open-face plane sit at least `wall` away from the closed ones of `faces`. When an open face meets a
+ * closed face tangently (so a valid rim extension touches the outer blend at the open plane), checks
+ * all samples that lie at least `wall` behind those tangent-rimmed open planes.
  */
 function openCavityMeetsWall(
   cad: OcctKernel,
+  solid: ShapeHandle,
   faces: readonly ShapeHandle[],
   openFaceIndices: ReadonlySet<number>,
   openPlanes: ReadonlyArray<{ point: Vec3; normal: Vec3 }>,
@@ -767,21 +910,34 @@ function openCavityMeetsWall(
 ): boolean {
   const owned: ShapeHandle[] = [];
   try {
-    const verts = cad.getSubShapes(cavity, "vertex");
-    owned.push(...verts);
-    const interiorVerts = verts.filter((v) => {
-      const p = cad.vertexPosition(v);
-      return openPlanes.every(({ point, normal }) => dot(sub(p, point), normal) < -1e-2);
-    });
-    if (interiorVerts.length === 0) return true;
-    const pts = cad.makeCompound(interiorVerts);
-    owned.push(pts);
     const closedFaces = faces.filter((_, idx) => !openFaceIndices.has(idx));
     if (closedFaces.length === 0) return true;
     const closedSkin = cad.makeCompound(closedFaces);
     owned.push(closedSkin);
     const minAllowed = wall - Math.max(0.02, wall * 0.02);
-    return cad.distanceBetween(closedSkin, pts) >= minAllowed;
+
+    const pts = cavitySampleCompound(
+      cad,
+      cavity,
+      (p) => openPlanes.every(({ point, normal }) => dot(sub(p, point), normal) < -1e-2),
+      owned,
+    );
+    if (pts === null) return false;
+    if (cad.distanceBetween(closedSkin, pts) >= minAllowed) return true;
+
+    const tangentPlanes = tangentOpenPlanesFor(cad, solid, faces, openFaceIndices, openPlanes);
+    if (tangentPlanes.length === 0) return false;
+    const deepPts = cavitySampleCompound(
+      cad,
+      cavity,
+      (p) => openPlanes.every((op) => {
+        const margin = tangentPlanes.includes(op) ? wall - 1e-2 : 1e-2;
+        return dot(sub(p, op.point), op.normal) < -margin;
+      }),
+      owned,
+    );
+    if (deepPts === null) return false;
+    return cad.distanceBetween(closedSkin, deepPts) >= minAllowed;
   } catch (error) {
     if (mustSurface(error)) throw error;
     return false;
@@ -1025,7 +1181,7 @@ export function shellWithoutVanishingBevels(
           const cavity = own(cad.cut(sharp, hollowSharp));
           const checkOk = open.length === 0
             ? closedCavityMeetsWall(cad, solid, cavity, thickness)
-            : openCavityMeetsWall(cad, faces, openFaceIndices, openPlanes, cavity, thickness);
+            : openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness);
           if (!checkOk) return null;
           const cut = own(cad.cut(solid, cavity));
           const valid = validateResult(cut, open.length === 0 ? { closedVolume: cad.getVolume(cavity) } : undefined);
@@ -1208,7 +1364,7 @@ export function shellWithoutVanishingBevels(
           const hExt = own(cad.shell(extended, extOpen, thickness, tol, joinType));
           const cavExt = own(cad.cut(extended, hExt));
           const cavity = clipCavity(cavExt);
-          if (!openCavityMeetsWall(cad, faces, openFaceIndices, openPlanes, cavity, thickness)) return null;
+          if (!openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness)) return null;
           const cut = own(cad.cut(solid, cavity));
           return validateResult(cut);
         } catch (error) {
