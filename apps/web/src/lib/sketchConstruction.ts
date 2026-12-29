@@ -1,3 +1,5 @@
+import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
+import { withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import type { SketchProfile, SketchSegment } from "@/types/layerling";
 
 /**
@@ -5,7 +7,9 @@ import type { SketchProfile, SketchSegment } from "@/types/layerling";
  * part of the body, and a point snaps to where they cross. They are ordinary segments with
  * `construction` set, so they move, copy and delete like any line; only the outline leaves them out.
  */
-export const isConstructionSegment = (segment: Pick<SketchSegment, "construction">) => segment.construction === true;
+export function isConstructionSegment(segment: Pick<SketchSegment, "construction">) {
+  return segment.construction === true;
+}
 
 export function constructionSegmentCount(profile: SketchProfile) {
   return profile.segments.filter(isConstructionSegment).length;
@@ -126,4 +130,124 @@ export function constructionCrossings(profile: SketchProfile): Plane[] {
     });
   });
   return crossings;
+}
+
+type ConnectSegmentOptions = {
+  kind: NonNullable<SketchSegment["kind"]>;
+  construction: boolean;
+  createId: (prefix: string) => string;
+};
+
+const HANDLE_TOLERANCE = 1e-6;
+
+function sameHandleSpot(a: Plane, b: Plane) {
+  return Math.abs(a.x - b.x) <= HANDLE_TOLERANCE && Math.abs(a.z - b.z) <= HANDLE_TOLERANCE;
+}
+
+/**
+ * Whether a segment bows away from the straight line between its ends.
+ * A Bezier or Smooth side without facing handles (isSegmentCurved), or whose handles lie on the chord
+ * between its ends (plain Bezier clicks or a lone two-point smooth line), runs straight.
+ */
+function segmentCurvesOffChord(profile: SketchProfile, segment: SketchSegment): boolean {
+  if (!isSegmentCurved(profile, segment)) return false;
+  const start = profile.points.find((point) => point.id === segment.startId);
+  const end = profile.points.find((point) => point.id === segment.endId);
+  if (!start?.handleOut || !end?.handleIn) return false;
+  const dx = end.x - start.x;
+  const dz = end.z - start.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-9) return false;
+  const ux = dx / length;
+  const uz = dz / length;
+  const onChord = (handle: Plane) => {
+    const vx = handle.x - start.x;
+    const vz = handle.z - start.z;
+    const perp = Math.abs(vx * uz - vz * ux);
+    const along = vx * ux + vz * uz;
+    return perp <= HANDLE_TOLERANCE && along >= -HANDLE_TOLERANCE && along <= length + HANDLE_TOLERANCE;
+  };
+  return !onChord(start.handleOut) || !onChord(end.handleIn);
+}
+
+/** Whether two segments between the same two points follow the same drawn course. */
+function segmentsShareCourse(
+  existingProfile: SketchProfile,
+  existing: SketchSegment,
+  candidateProfile: SketchProfile,
+  candidate: SketchSegment,
+): boolean {
+  const existingCurved = segmentCurvesOffChord(existingProfile, existing);
+  const candidateCurved = segmentCurvesOffChord(candidateProfile, candidate);
+  if (existingCurved !== candidateCurved) return false;
+  if (!existingCurved) return true;
+  const exStart = existingProfile.points.find((point) => point.id === existing.startId);
+  const exEnd = existingProfile.points.find((point) => point.id === existing.endId);
+  const caStart = candidateProfile.points.find((point) => point.id === candidate.startId);
+  const caEnd = candidateProfile.points.find((point) => point.id === candidate.endId);
+  if (!exStart?.handleOut || !exEnd?.handleIn || !caStart?.handleOut || !caEnd?.handleIn) return false;
+  if (existing.startId === candidate.startId && existing.endId === candidate.endId) {
+    return sameHandleSpot(exStart.handleOut, caStart.handleOut) && sameHandleSpot(exEnd.handleIn, caEnd.handleIn);
+  }
+  return sameHandleSpot(exStart.handleOut, caEnd.handleIn) && sameHandleSpot(exEnd.handleIn, caStart.handleOut);
+}
+
+/**
+ * Connects `startId` to `endId` in `profile` for Line, Bezier or Smooth drawing (Discussion #3196).
+ * - Drawing a normal line between two points joined only by construction lines converts a construction line
+ *   on the same course into that normal line, keeping its id.
+ * - When the drawn line runs on a different course (curved against straight, or a different curve), both stay.
+ * - Drawing on an existing normal line, or drawing a construction line on any existing line, does nothing.
+ */
+export function connectSketchSegment(
+  profile: SketchProfile,
+  startId: string,
+  endId: string,
+  options: ConnectSegmentOptions,
+): { profile: SketchProfile; changed: boolean } {
+  if (startId === endId) return { profile, changed: false };
+  const between = profile.segments.filter(
+    (segment) =>
+      (segment.startId === startId && segment.endId === endId) ||
+      (segment.startId === endId && segment.endId === startId),
+  );
+  if (between.length > 0 && (options.construction || between.some((segment) => !isConstructionSegment(segment)))) {
+    return { profile, changed: false };
+  }
+  const probeId = "__sketch-connect-candidate__";
+  const probe: SketchSegment = {
+    id: probeId,
+    startId,
+    endId,
+    kind: options.kind,
+    ...(options.construction ? { construction: true } : {}),
+  };
+  const addedProbe: SketchProfile = { ...profile, segments: [...profile.segments, probe] };
+  const addedPrepared = options.kind === "smooth" ? withSmoothSketchHandles(addedProbe) : addedProbe;
+  const match = between.find((existing) => segmentsShareCourse(profile, existing, addedPrepared, probe));
+  const withNewSegment = (): SketchProfile => {
+    const id = options.createId("sketch-segment");
+    return {
+      ...addedPrepared,
+      segments: addedPrepared.segments.map((segment) => (segment.id === probeId ? { ...segment, id } : segment)),
+    };
+  };
+  if (!match) {
+    return { profile: withNewSegment(), changed: true };
+  }
+  const converted: SketchProfile = {
+    ...profile,
+    segments: profile.segments.map((segment) => {
+      if (segment.id !== match.id) return segment;
+      const { construction: _was, ...rest } = segment;
+      return { ...rest, startId, endId, kind: options.kind };
+    }),
+  };
+  const convertedPrepared = options.kind === "smooth" ? withSmoothSketchHandles(converted) : converted;
+  // Smooth must not convert a straight construction line and bend it off the course unnoticed.
+  const convertedSegment = convertedPrepared.segments.find((segment) => segment.id === match.id);
+  if (convertedSegment && !segmentsShareCourse(profile, match, convertedPrepared, convertedSegment)) {
+    return { profile: withNewSegment(), changed: true };
+  }
+  return { profile: convertedPrepared, changed: true };
 }

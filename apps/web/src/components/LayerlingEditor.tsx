@@ -161,7 +161,7 @@ import { clickedHandles, withBezierHandles, withBezierStartHandle } from "@/lib/
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { toolSwitchKeepsChain } from "@/lib/sketchPointerControls";
 import { sketchProfileWithArc, type SketchArcEnd } from "@/lib/sketchArc";
-import { withSegmentsConstruction } from "@/lib/sketchConstruction";
+import { connectSketchSegment, withSegmentsConstruction } from "@/lib/sketchConstruction";
 import { alignAxesForWorkplane, type AlignAxes } from "@/lib/alignFrame";
 import { WorkplaneViewport, type LayFlatPick, type ViewportToolMemory } from "./WorkplaneViewport";
 import { layFlatRotation } from "@/lib/layFlat";
@@ -8504,21 +8504,14 @@ export function LayerlingEditor({
         return profile;
       }
       if (sketchActivePointId === pointId) return profile;
-      const duplicate = profile.segments.some(
-        (segment) =>
-          (segment.startId === sketchActivePointId && segment.endId === pointId) ||
-          (segment.startId === pointId && segment.endId === sketchActivePointId),
-      );
-      const next = duplicate
-        ? profile
-        : {
-            ...profile,
-            segments: [...profile.segments, { id: createLocalId("sketch-segment"), startId: sketchActivePointId, endId: pointId, kind: curveKind, ...(sketchConstruction ? { construction: true } : {}) }],
-          };
-      const smoothed = sketchTool === "smooth" ? withSmoothSketchHandles(next) : next;
+      const { profile: smoothed, changed } = connectSketchSegment(profile, sketchActivePointId, pointId, {
+        kind: curveKind,
+        construction: sketchConstruction,
+        createId: createLocalId,
+      });
       const closed = orderedSketchPaths(smoothed).some((path) => path.closed && path.steps.some((step) => step.segment.startId === sketchActivePointId || step.segment.endId === sketchActivePointId));
       // A side the sketch refused (a locked outline) leaves the chain where it was (Antigravity round 33).
-      if (!duplicate && !commitSketchProfile(smoothed, closed ? t("status.sketchProfileClosed") : t("status.sketchSegmentAdded"))) return profile;
+      if (changed && !commitSketchProfile(smoothed, closed ? t("status.sketchProfileClosed") : t("status.sketchSegmentAdded"))) return profile;
       setSketchActivePointId(closed ? null : pointId);
       setSketchSelection({ kind: "point", id: pointId });
       if (closed) setSketchTool("select");

@@ -18848,6 +18848,21 @@ html[data-theme="dark"] .sketch-grid .axis {
   stroke: #d98a38;
 }
 
+/* Normal sketch lines and previews need higher contrast on the dark sheet (Discussion #3196);
+   hover, selection, construction and bending states keep their own colours. */
+html[data-theme="dark"] .sketch-segments path:not(:hover):not(.selected):not(.construction):not(.bendable):not(.bending) {
+  stroke: #f2dfc9;
+}
+
+html[data-theme="dark"] .sketch-preview-curve {
+  stroke: #f2dfc9;
+}
+
+html[data-theme="dark"] .sketch-preview-line,
+html[data-theme="dark"] .sketch-freehand-preview {
+  stroke: #eb912e;
+}
+
 html[data-theme="dark"] .sketch-dimension-extension {
   stroke: rgba(240, 214, 186, 0.45);
 }
