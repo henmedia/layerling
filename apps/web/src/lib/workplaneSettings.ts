@@ -128,7 +128,7 @@ import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, normalizeBrailleP
 import { readViewHabits, viewHabitsIn, type ViewHabits } from "@/lib/viewHabits";
 import { WINDOW_FRAME_MAX_BAR, WINDOW_FRAME_MAX_CELLS, WINDOW_FRAME_MIN_BAR } from "@/lib/windowFrameLayout";
 import { normalizeTextEdge } from "@/lib/textEdge";
-import { isPipeClampScrewSize, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
+import { isPipeClampScrewSize, MAX_PIPE_CLAMP_EAR_LENGTH, MAX_PIPE_CLAMP_SPACER_THICKNESS, MIN_PIPE_CLAMP_SPACER_THICKNESS, MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_SLOT_DEPTH, MAX_PIPE_CLAMP_SLOT_PITCH, MAX_PIPE_CLAMP_SLOT_WIDTH, MIN_PIPE_CLAMP_SLOT_DEPTH, MIN_PIPE_CLAMP_SLOT_PITCH, MIN_PIPE_CLAMP_SLOT_WIDTH, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL } from "@/lib/pipeClampPlan";
 import type { PortProfile } from "@/types/layerling";
 
 export const DEFAULT_SNAP_GRID: GridSize = "1.0 mm";
@@ -892,6 +892,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeClampPlay = optionalShapeNumber(source.pipeClampPlay, fallbackEntry?.pipeClampPlay, MIN_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_PLAY);
       entry.pipeClampWall = optionalShapeNumber(source.pipeClampWall, fallbackEntry?.pipeClampWall, MIN_PIPE_CLAMP_WALL, MAX_PIPE_CLAMP_WALL);
       entry.pipeClampGap = optionalShapeNumber(source.pipeClampGap, fallbackEntry?.pipeClampGap, MIN_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_GAP);
+      entry.pipeClampEarLength = optionalShapeNumber(source.pipeClampEarLength, fallbackEntry?.pipeClampEarLength, 0, MAX_PIPE_CLAMP_EAR_LENGTH);
       entry.pipeClampScrewSize = isPipeClampScrewSize(source.pipeClampScrewSize) ? source.pipeClampScrewSize : fallbackEntry?.pipeClampScrewSize;
       entry.pipeClampSinkHead = typeof source.pipeClampSinkHead === "boolean" ? source.pipeClampSinkHead : fallbackEntry?.pipeClampSinkHead;
       entry.pipeClampNutPocket = typeof source.pipeClampNutPocket === "boolean" ? source.pipeClampNutPocket : fallbackEntry?.pipeClampNutPocket;

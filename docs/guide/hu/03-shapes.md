@@ -491,6 +491,7 @@ A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A
 - A {{ui:pipeClamp.spacer}} (csak ezzel: {{ui:pipeClamp.strap}}) külön lemezt ad hozzá, amely a bilincs és a fal közé kerül, így a cső a faltól ennyivel áll el: {{ui:pipeClamp.spacerThickness}}. Körvonala és csavarlyukai megegyeznek a bilincséivel, és nyomtatásra készen mellette fekszik. Válassz ennyivel hosszabb csavarokat.
 - A {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} és {{ui:pipeClamp.wall}} adja meg a gyűrűt; a {{ui:pipeClamp.widthAlongPipe}} a doboz magassága.
 - A {{ui:pipeClamp.gap}} a rés, amelyet a csavar összehúz, a {{ui:pipeClamp.screwSize}} pedig M3-tól M8-ig választja ki a furatot, süllyesztést és anyafészket.
+- A {{ui:pipeClamp.earLength}} meghosszabbítja a füleket a gyűrűn túl, hogy elférjenek az alátétek ({{ui:pipeClamp.pClip}} esetén nem). A furat középen marad, és a fül sosem rövidebb annál, mint amennyit a csavar és a fészkek igényelnek.
 - A {{ui:pipeClamp.sinkHead}} és a {{ui:pipeClamp.nutPocket}} külön kikapcsolható, így azon az oldalon sima furat marad.
 - {{ui:pipeClamp.diameter2}} 0 felett egy második gyűrűt tesz az első mellé, saját átmérővel, két egymás melletti csőhöz: egy darabban minden gyűrűnek a saját végén van külön rése és csavarja, két félként egy rés megy át mindkét gyűrűn, és mindkét végén van egy csavar. {{ui:pipeClamp.screwRows}} széles bilincsen több csavart tesz egymás mellé; a szélesség együtt nő.
 

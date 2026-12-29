@@ -491,6 +491,7 @@ Esimerkki (N-mittakaava): 12 × 8 mm, 0,8 mm:n kehys, kaiteet kaikilla neljäll�
 - {{ui:pipeClamp.spacer}} (vain kun valittuna on {{ui:pipeClamp.strap}}) lisää erillisen levyn, joka tulee kiinnikkeen ja seinän väliin, jolloin putki on irti seinästä mitan {{ui:pipeClamp.spacerThickness}} verran. Siinä on sama ääriviiva ja samat ruuvinreiät kuin kiinnikkeessä, ja se on kiinnikkeen vieressä valmiina tulostettavaksi. Valitse vastaavasti pidemmät ruuvit.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ja {{ui:pipeClamp.wall}} määrittävät renkaan; {{ui:pipeClamp.widthAlongPipe}} on korkeus.
 - {{ui:pipeClamp.gap}} on rako, jonka ruuvi kiristää, ja {{ui:pipeClamp.screwSize}} valitsee reiän, upotuksen ja mutteritaskun koosta M3–M8.
+- {{ui:pipeClamp.earLength}} pidentää korvakkeita renkaan ulkopuolelle, jotta aluslevyille jää tilaa (ei muodossa {{ui:pipeClamp.pClip}}). Reikä pysyy keskellä, eikä korvake ole koskaan lyhyempi kuin ruuvi ja taskut vaativat.
 - {{ui:pipeClamp.sinkHead}} ja {{ui:pipeClamp.nutPocket}} voidaan poistaa käytöstä erikseen.
 - {{ui:pipeClamp.diameter2}} yli 0 lisää ensimmäisen viereen toisen renkaan omalla halkaisijallaan kahta vierekkäistä putkea varten: yksiosaisena kummallakin renkaalla on päässään oma rako ja ruuvi, kaksiosaisena yksi rako kulkee molempien renkaiden läpi ja kummassakin päässä on ruuvi. {{ui:pipeClamp.screwRows}} asettaa leveään kiinnikkeeseen useita ruuveja vierekkäin; leveys kasvaa niiden mukana.
 

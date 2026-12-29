@@ -491,6 +491,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:pipeClamp.spacer}}（仅用于{{ui:pipeClamp.strap}}）会添加一块放在管卡与墙面之间的独立垫板，使管子离开墙面，距离为{{ui:pipeClamp.spacerThickness}}。它的外形和螺丝孔与管卡相同，并排放在管卡旁边，可直接打印。请选用相应加长的螺丝。
 - {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}和{{ui:pipeClamp.wall}}决定圆环尺寸，{{ui:pipeClamp.widthAlongPipe}}为高度。
 - {{ui:pipeClamp.gap}}是拧紧的开口缝，{{ui:pipeClamp.screwSize}}按 M3 到 M8 设定通孔、沉头孔和六角螺母槽。
+- {{ui:pipeClamp.earLength}}可将安装耳从环外侧加长，为垫圈留出空间（不适用于{{ui:pipeClamp.pClip}}）。螺孔始终居中，且耳长不会短于螺丝和沉槽所需的最小值。
 - {{ui:pipeClamp.sinkHead}}和{{ui:pipeClamp.nutPocket}}可分别关闭，让那一侧成为普通通孔。
 - {{ui:pipeClamp.diameter2}} 大于 0 时，会在第一个环旁边加一个直径自定的第二个环，用来并排夹住两根管：一体式时每个环在自己的一端有各自的缝隙和螺钉，两半式时一条缝隙穿过两个环，两端各有一颗螺钉。{{ui:pipeClamp.screwRows}} 在较宽的管夹上并排放置多颗螺钉，宽度随之增大。
 

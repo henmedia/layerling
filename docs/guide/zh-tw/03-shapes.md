@@ -491,6 +491,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:pipeClamp.spacer}}（僅用於{{ui:pipeClamp.strap}}）會新增一塊放在管夾與牆面之間的獨立墊板，使管子離開牆面，距離為{{ui:pipeClamp.spacerThickness}}。它的外形和螺絲孔與管夾相同，並排放在管夾旁邊，可直接列印。請選用相應加長的螺絲。
 - {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}與{{ui:pipeClamp.wall}}決定圓環尺寸，{{ui:pipeClamp.widthAlongPipe}}為高度。
 - {{ui:pipeClamp.gap}}是鎖緊用的開口縫，{{ui:pipeClamp.screwSize}}依 M3 到 M8 設定通孔、沉頭孔與六角螺帽槽。
+- {{ui:pipeClamp.earLength}}可將固定耳從環外側加長，為墊圈留出空間（不適用於{{ui:pipeClamp.pClip}}）。螺孔始終置中，且耳長不會短於螺絲與沉槽所需的最小值。
 - {{ui:pipeClamp.sinkHead}}與{{ui:pipeClamp.nutPocket}}可分別關閉，讓該側成為光孔。
 - {{ui:pipeClamp.diameter2}} 大於 0 時，會在第一個環旁邊加一個直徑自訂的第二個環，用來並排夾住兩根管：一體式時每個環在自己的一端有各自的縫隙和螺絲，兩半式時一條縫隙穿過兩個環，兩端各有一顆螺絲。{{ui:pipeClamp.screwRows}} 在較寬的管夾上並排放置多顆螺絲，寬度隨之增大。
 

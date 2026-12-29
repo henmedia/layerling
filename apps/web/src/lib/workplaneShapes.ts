@@ -1632,6 +1632,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pipeClampPlay === b.pipeClampPlay &&
     a.pipeClampWall === b.pipeClampWall &&
     a.pipeClampGap === b.pipeClampGap &&
+    (a.pipeClampEarLength ?? 0) === (b.pipeClampEarLength ?? 0) &&
     a.pipeClampScrewSize === b.pipeClampScrewSize &&
     a.pipeClampSinkHead === b.pipeClampSinkHead &&
     a.pipeClampNutPocket === b.pipeClampNutPocket &&

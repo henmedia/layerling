@@ -493,6 +493,7 @@ Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire k
 - {{ui:pipeClamp.spacer}} (kun med {{ui:pipeClamp.strap}}) tilføjer en separat plade, der sidder mellem bøjle og væg, så røret holdes fri af væggen med {{ui:pipeClamp.spacerThickness}}. Den har samme omrids og samme skruehuller som bøjlen og ligger klar til print ved siden af. Vælg tilsvarende længere skruer.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} og {{ui:pipeClamp.wall}} bestemmer ringen; {{ui:pipeClamp.widthAlongPipe}} er boksens højde.
 - {{ui:pipeClamp.gap}} er spalten, skruen lukker, og {{ui:pipeClamp.screwSize}} vælger hul, forsænkning og møtriklomme fra M3 til M8.
+- {{ui:pipeClamp.earLength}} gør ørerne længere uden for ringen, så der er plads til spændeskiver (ikke ved {{ui:pipeClamp.pClip}}). Hullet bliver i midten, og øret bliver aldrig kortere, end skrue og lommer kræver.
 - {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås fra hver for sig for et glat hul.
 - {{ui:pipeClamp.diameter2}} over 0 sætter en anden ring med egen diameter ved siden af den første, til to rør side om side: i ét stykke har hver ring sin egen spalte og skrue for enden, som to halvdele går én spalte gennem begge ringe, og der sidder en skrue i hver ende. {{ui:pipeClamp.screwRows}} sætter flere skruer side om side på et bredt spændebånd; bredden vokser med.
 

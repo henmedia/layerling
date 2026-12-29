@@ -177,4 +177,117 @@ describe("the pipe clamp in the settings panel", () => {
     expect(lastPatch.pipeClampParts).toBe("pClip");
     expect(lastPatch.pipeClampDiameter2).toBeUndefined();
   });
+
+  it("shows Ear length for onePiece, twoHalves and strap (not P-clip), with automatic hint, exact typed values (mm and inches) and stored-value reset arrow (Discussion #3176)", () => {
+    const earRow = (panel: HTMLElement) => panel.querySelector<HTMLLabelElement>('label[data-property="pipeClampEarLength"]');
+    const resetLabels = (panel: HTMLElement) => [...panel.querySelectorAll("button.property-reset")].map((button) => button.parentElement!.textContent);
+    const typeValue = (input: HTMLInputElement, value: string) => {
+      act(() => {
+        input.focus();
+      });
+      act(() => {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+        setter.call(input, value);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => {
+        input.blur();
+      });
+    };
+
+    // Visible in onePiece, twoHalves, strap; hidden in pClip.
+    for (const parts of ["onePiece", "twoHalves", "strap"] as const) {
+      const panel = mount({ pipeClampParts: parts });
+      expect(earRow(panel), parts).not.toBeNull();
+      expect(panel.textContent).toContain("Ear length");
+      expect(panel.textContent).toContain("Automatic: as short as the screw and pockets allow.");
+      expect(resetLabels(panel).some((text) => text?.includes("Ear length")), `${parts} automatic has no reset arrow`).toBe(false);
+      act(() => root?.unmount());
+      container?.remove();
+    }
+
+    // Automatic clamp with a different screw size (M8) still shows NO reset arrow.
+    const autoM8 = mount({ pipeClampScrewSize: "M8", pipeClampEarLength: 0 });
+    expect(resetLabels(autoM8).some((text) => text?.includes("Ear length"))).toBe(false);
+    act(() => root?.unmount());
+    container?.remove();
+
+    // P-clip hides Ear length and switching to P-clip keeps stored pipeClampEarLength.
+    let switchPatch: Partial<WorkplaneShape> = {};
+    const fromSet = mount({ pipeClampParts: "twoHalves", pipeClampEarLength: 24 }, (patch) => { switchPatch = patch; });
+    const partsSelect = fromSet.querySelector("select")!;
+    act(() => {
+      partsSelect.value = "pClip";
+      partsSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(switchPatch.pipeClampParts).toBe("pClip");
+    expect(switchPatch.pipeClampEarLength).toBeUndefined();
+    act(() => root?.unmount());
+    container?.remove();
+
+    const pClip = mount({ pipeClampParts: "pClip", pipeClampEarLength: 24 });
+    expect(earRow(pClip)).toBeNull();
+    expect(pClip.textContent).not.toContain("Ear length");
+    act(() => root?.unmount());
+    container?.remove();
+
+    // Typing a length in mm stores the exact value; typing at or below minEarLength stores 0.
+    let typedPatch: Partial<WorkplaneShape> = {};
+    const mmPanel = mount({}, (patch) => { typedPatch = patch; });
+    const mmInput = earRow(mmPanel)!.querySelector<HTMLInputElement>('input[type="text"]')!;
+    typeValue(mmInput, "20.25");
+    expect(typedPatch.pipeClampEarLength).toBe(20.25);
+    typeValue(mmInput, "5");
+    expect(typedPatch.pipeClampEarLength).toBe(0);
+    act(() => root?.unmount());
+    container?.remove();
+
+    // Typing a length in inches stores exact mm (no rounding drift).
+    let inchPatch: Partial<WorkplaneShape> = {};
+    const inchWorkspace = { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)" };
+    const inchPanel = mount({}, (patch) => { inchPatch = patch; }, inchWorkspace);
+    const inchInput = earRow(inchPanel)!.querySelector<HTMLInputElement>('input[type="text"]')!;
+    typeValue(inchInput, "1");
+    expect(inchPatch.pipeClampEarLength).toBeCloseTo(25.4, 9);
+    typeValue(inchInput, "0.75");
+    expect(inchPatch.pipeClampEarLength).toBeCloseTo(19.05, 9);
+    act(() => root?.unmount());
+    container?.remove();
+
+    // A set ear length hides the automatic hint, shows a reset arrow, and clicking reset restores 0.
+    let resetPatch: Partial<WorkplaneShape> = {};
+    const setPanel = mount({ pipeClampEarLength: 22 }, (patch) => { resetPatch = patch; });
+    expect(setPanel.textContent).not.toContain("Automatic: as short as the screw and pockets allow.");
+    const resetBtn = earRow(setPanel)!.querySelector<HTMLButtonElement>("button.property-reset");
+    expect(resetBtn).not.toBeNull();
+    act(() => {
+      resetBtn!.click();
+    });
+    expect(resetPatch.pipeClampEarLength).toBe(0);
+    act(() => root?.unmount());
+    container?.remove();
+
+    // A stored ear length shorter than a larger screw's minimum shows the minimum-length hint and reset arrow.
+    const tooShort = mount({ pipeClampScrewSize: "M8", pipeClampEarLength: 12 });
+    expect(tooShort.textContent).toContain("Needs at least");
+    expect(earRow(tooShort)!.querySelector("button.property-reset")).not.toBeNull();
+    act(() => root?.unmount());
+    container?.remove();
+
+    // With a saved default of 20 mm: a clamp at 20 mm shows no arrow; an automatic clamp (0) shows an arrow back to 20 mm.
+    const savedWorkspace = { ...DEFAULT_WORKPLANE_WORKSPACE, shapeCustomizations: { pipeClamp: { pipeClampEarLength: 20 } } };
+    const atSaved = mount({ pipeClampEarLength: 20 }, () => {}, savedWorkspace);
+    expect(earRow(atSaved)!.querySelector("button.property-reset")).toBeNull();
+    act(() => root?.unmount());
+    container?.remove();
+
+    let backToSaved: Partial<WorkplaneShape> = {};
+    const autoWithSaved = mount({ pipeClampEarLength: 0 }, (patch) => { backToSaved = patch; }, savedWorkspace);
+    const backBtn = earRow(autoWithSaved)!.querySelector<HTMLButtonElement>("button.property-reset");
+    expect(backBtn).not.toBeNull();
+    act(() => {
+      backBtn!.click();
+    });
+    expect(backToSaved.pipeClampEarLength).toBe(20);
+  });
 });

@@ -491,6 +491,7 @@ Primer (merilo N): 12 × 8 mm z okvirjem 0,8 mm, ograja na vseh štirih robovih 
 - {{ui:pipeClamp.spacer}} (samo pri možnosti {{ui:pipeClamp.strap}}) doda ločeno ploščo, ki pride med objemko in steno, tako da je cev od stene odmaknjena za vrednost {{ui:pipeClamp.spacerThickness}}. Ima enak obris in enake luknje za vijake kot objemka in leži ob njej, pripravljena za tiskanje. Izberi ustrezno daljše vijake.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} in {{ui:pipeClamp.wall}} določajo obroč; {{ui:pipeClamp.widthAlongPipe}} je višina.
 - {{ui:pipeClamp.gap}} je reža, ki jo zapira vijak, {{ui:pipeClamp.screwSize}} pa izbere luknjo, poglobitev in žep za matico od M3 do M8.
+- {{ui:pipeClamp.earLength}} podaljša ušesa čez obroč, da je prostor za podložke (ne pri {{ui:pipeClamp.pClip}}). Luknja ostane na sredini, uho pa ni nikoli krajše, kot zahtevata vijak in žepa.
 - {{ui:pipeClamp.sinkHead}} in {{ui:pipeClamp.nutPocket}} je mogoče izklopiti ločeno za navadno luknjo na tisti strani.
 - {{ui:pipeClamp.diameter2}} nad 0 doda poleg prvega drugi obroč z lastnim premerom, za dve cevi ena ob drugi: v enem kosu ima vsak obroč na svojem koncu svojo režo in vijak, pri dveh polovicah gre ena reža skozi oba obroča, na vsakem koncu pa je vijak. {{ui:pipeClamp.screwRows}} postavi pri široki objemki več vijakov drug ob drugem; širina se poveča zanje.
 

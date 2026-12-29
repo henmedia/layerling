@@ -3365,6 +3365,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampPlay !== undefined && finiteNumber(definition.pipeClampPlay, `${label}.pipeClampPlay`) < 0) {
       throw new Error(`${label}.pipeClampPlay must not be below 0`);
     }
+    if (definition.pipeClampEarLength !== undefined && finiteNumber(definition.pipeClampEarLength, `${label}.pipeClampEarLength`) < 0) {
+      throw new Error(`${label}.pipeClampEarLength must not be below 0`);
+    }
     if (definition.pipeClampScrewSize !== undefined && (typeof definition.pipeClampScrewSize !== "string" || !["M3", "M4", "M5", "M6", "M8"].includes(definition.pipeClampScrewSize))) {
       throw new Error(`${label}.pipeClampScrewSize must be M3, M4, M5, M6 or M8`);
     }

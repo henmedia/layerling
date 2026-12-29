@@ -491,6 +491,7 @@ Eksempel (skala N): 12 × 8 mm med en ramme på 0,8 mm, rekkverk på alle fire k
 - {{ui:pipeClamp.spacer}} (bare med {{ui:pipeClamp.strap}}) legger til en egen plate mellom klammer og vegg, slik at røret står ut fra veggen med {{ui:pipeClamp.spacerThickness}}. Den har samme omriss og samme skruehull som klammeren og ligger ved siden av, klar til utskrift. Velg tilsvarende lengre skruer.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} og {{ui:pipeClamp.wall}} bestemmer ringen; {{ui:pipeClamp.widthAlongPipe}} er boksens høyde.
 - {{ui:pipeClamp.gap}} er spalten skruen lukker, og {{ui:pipeClamp.screwSize}} velger hull, forsenkning og mutterlomme fra M3 til M8.
+- {{ui:pipeClamp.earLength}} forlenger ørene utenfor ringen slik at skiver får plass (ikke for {{ui:pipeClamp.pClip}}). Hullet blir i midten, og øret blir aldri kortere enn skruen og lommene krever.
 - {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås av hver for seg for et vanlig hull på den siden.
 - {{ui:pipeClamp.diameter2}} over 0 setter en andre ring med egen diameter ved siden av den første, for to rør side ved side: i ett stykke har hver ring sin egen spalte og skrue i enden, som to halvdeler går én spalte gjennom begge ringene og det sitter en skrue i hver ende. {{ui:pipeClamp.screwRows}} setter flere skruer side ved side på en bred klemme; bredden vokser med.
 

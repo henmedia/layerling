@@ -388,5 +388,20 @@
     "guide": {
       "section": "tapeMeasure"
     }
+  },
+  {
+    "title": {
+      "en": "Pipe clamp: room for washers",
+      "de": "Rohrschelle: Platz für Unterlegscheiben",
+      "da": "Rørbøjle: plads til spændeskiver"
+    },
+    "body": {
+      "en": "The new \"Ear length\" makes the ears of a pipe clamp longer, up to 100 mm. The screw hole sits in the middle.\n\nFor a washer on each side, also switch off \"Sink the screw head\" and \"Nut pocket\".",
+      "de": "Mit „Ohrlänge“ werden die Ohren einer Rohrschelle länger, bis 100 mm. Das Schraubenloch sitzt in der Mitte.\n\nFür eine Unterlegscheibe auf jeder Seite schalte auch „Schraubenkopf versenken“ und „Mutterntasche“ aus.",
+      "da": "Med \"Ørelængde\" bliver ørerne på en rørbøjle længere, op til 100 mm. Skruehullet sidder i midten.\n\nTil en spændeskive på hver side skal du også slå \"Forsænk skruehoved\" og \"Møtriklomme\" fra."
+    },
+    "guide": {
+      "section": "pipeClamp"
+    }
   }
 ]

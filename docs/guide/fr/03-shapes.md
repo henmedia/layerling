@@ -491,6 +491,7 @@ Exemple (échelle N) : 12 × 8 mm avec un cadre de 0,8 mm, des garde-corps sur l
 - {{ui:pipeClamp.spacer}} (uniquement avec {{ui:pipeClamp.strap}}) ajoute une plaque séparée qui se place entre le collier et le mur, pour écarter le tube du mur selon {{ui:pipeClamp.spacerThickness}}. Elle a le même contour et les mêmes trous de vis que le collier et se trouve à côté de lui, prête à imprimer. Choisissez des vis plus longues d'autant.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} et {{ui:pipeClamp.wall}} définissent l'anneau ; {{ui:pipeClamp.widthAlongPipe}} est la hauteur de la boîte.
 - {{ui:pipeClamp.gap}} est la fente que ferme la vis, et {{ui:pipeClamp.screwSize}} choisit le perçage, le lamage et le logement d'écrou de M3 à M8.
+- {{ui:pipeClamp.earLength}} allonge les pattes au-delà de l'anneau pour laisser de la place aux rondelles (pas pour {{ui:pipeClamp.pClip}}). Le trou reste au milieu, et la patte n'est jamais plus courte que ce qu'exigent la vis et ses logements.
 - {{ui:pipeClamp.sinkHead}} et {{ui:pipeClamp.nutPocket}} peuvent être désactivés séparément pour un trou simple de ce côté.
 - {{ui:pipeClamp.diameter2}} au-dessus de 0 ajoute un second anneau à côté du premier, avec son propre diamètre, pour deux tubes côte à côte : en une pièce chaque anneau a sa propre fente et sa vis à son extrémité, en deux moitiés une fente traverse les deux anneaux et une vis se trouve à chaque extrémité. {{ui:pipeClamp.screwRows}} met plusieurs vis côte à côte sur un collier large ; la largeur augmente pour les loger.
 

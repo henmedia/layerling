@@ -491,6 +491,7 @@ Exemplu (scara N): 12 × 8 mm cu o ramă de 0,8 mm, balustrade pe toate cele pat
 - {{ui:pipeClamp.spacer}} (doar cu {{ui:pipeClamp.strap}}) adaugă o placă separată care vine între brățară și perete, astfel încât țeava stă la distanță de perete conform valorii {{ui:pipeClamp.spacerThickness}}. Are același contur și aceleași găuri de șurub ca brățara și stă lângă ea, gata de printat. Alege șuruburi mai lungi cu atât.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} și {{ui:pipeClamp.wall}} stabilesc inelul; {{ui:pipeClamp.widthAlongPipe}} este înălțimea.
 - {{ui:pipeClamp.gap}} este fanta strânsă de șurub, iar {{ui:pipeClamp.screwSize}} alege gaura, adâncitura și locașul piuliței de la M3 la M8.
+- {{ui:pipeClamp.earLength}} prelungește urechile dincolo de inel pentru a lăsa loc șaibelor (nu și pentru {{ui:pipeClamp.pClip}}). Gaura rămâne la mijloc, iar urechea nu este niciodată mai scurtă decât au nevoie șurubul și locașurile.
 - {{ui:pipeClamp.sinkHead}} și {{ui:pipeClamp.nutPocket}} pot fi oprite separat pentru o gaură simplă pe acea parte.
 - {{ui:pipeClamp.diameter2}} peste 0 adaugă lângă primul un al doilea inel, cu diametru propriu, pentru două țevi una lângă alta: dintr-o bucată fiecare inel are la capătul său propria fantă și propriul șurub, în două jumătăți o fantă trece prin ambele inele și la fiecare capăt este un șurub. {{ui:pipeClamp.screwRows}} pune mai multe șuruburi unul lângă altul pe un colier lat; lățimea crește pentru a le face loc.
 

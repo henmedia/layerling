@@ -491,6 +491,7 @@ Exemplo (escala N): 12 × 8 mm com caixilho de 0,8 mm, guarda-corpos nas quatro 
 - {{ui:pipeClamp.spacer}} (apenas com {{ui:pipeClamp.strap}}) adiciona uma placa separada que fica entre a abraçadeira e a parede, afastando o tubo da parede conforme {{ui:pipeClamp.spacerThickness}}. Tem o mesmo contorno e os mesmos furos de parafuso da abraçadeira e fica ao lado dela, pronta a imprimir. Escolhe parafusos mais compridos nessa medida.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} e {{ui:pipeClamp.wall}} definem o anel; {{ui:pipeClamp.widthAlongPipe}} é a altura da caixa.
 - {{ui:pipeClamp.gap}} é a fenda que o parafuso fecha, e {{ui:pipeClamp.screwSize}} escolhe o furo, o rebaixo e o alojamento da porca de M3 a M8.
+- {{ui:pipeClamp.earLength}} prolonga as abas para lá do anel para dar espaço às anilhas (não se aplica a {{ui:pipeClamp.pClip}}). O furo mantém-se ao centro e a aba nunca fica mais curta do que o parafuso e os alojamentos precisam.
 - {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} podem ser desligados separadamente, para um furo simples desse lado.
 - {{ui:pipeClamp.diameter2}} acima de 0 acrescenta um segundo anel junto ao primeiro, com diâmetro próprio, para dois tubos lado a lado: numa peça cada anel tem a sua própria fenda e o seu parafuso na sua ponta, em duas metades uma fenda atravessa os dois anéis e há um parafuso em cada ponta. {{ui:pipeClamp.screwRows}} coloca vários parafusos lado a lado numa abraçadeira larga; a largura cresce para os acomodar.
 

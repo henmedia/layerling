@@ -585,6 +585,7 @@ export const settingKinds = {
   pipeClampPlay: ["pipeClamp"],
   pipeClampWall: ["pipeClamp"],
   pipeClampGap: ["pipeClamp"],
+  pipeClampEarLength: ["pipeClamp"],
   pipeClampScrewSize: ["pipeClamp"],
   pipeClampSinkHead: ["pipeClamp"],
   pipeClampNutPocket: ["pipeClamp"],
@@ -633,7 +634,7 @@ export const settingTopics = ["body", ...Object.keys(gridfinityTopicPatterns)];
 export const kindNotes = {
   pictureFrame: "Lies flat on its back, face up (top towards -z). Pass fields in the pictureFrame object (on layerling_update_object only the fields given change; box width/depth/height only stretch it). Supports two pictures (pictures: \"joined\" or \"hinge\"), hangers (keyholes) and turnButtons. Too big for the printer bed: split with layerling_split_objects (fitPrinter: true). With a plain outer edge it is an exact body (fillets, chamfers, STEP); a patterned edge makes it a mesh.",
   windowFrame: "The box is the window, lying flat on its back (width = outside width, depth = outside height with top towards -z, height = frame depth). Border and dividers keep their widths when resized.",
-  pipeClamp: "Lies flat as it prints: pipe axis vertical (height = clamp width along pipe), screw axis horizontal. Modes via pipeClampParts: onePiece, twoHalves, strap (with pipeClampSingleEar, pipeClampSpacer/pipeClampSpacerThickness), pClip; flexible bore slots via pipeClampSlots and pipeClampSlotWidth/Pitch/Depth.",
+  pipeClamp: "Lies flat as it prints: pipe axis vertical (height = clamp width along pipe), screw axis horizontal. Modes via pipeClampParts: onePiece, twoHalves, strap (with pipeClampSingleEar, pipeClampSpacer/pipeClampSpacerThickness), pClip; pipeClampEarLength extends the ears (0 = automatic, not pClip); flexible bore slots via pipeClampSlots and pipeClampSlotWidth/Pitch/Depth.",
   archPart: "Building parts for model houses (62 parts in 9 styles via archPartModel). archPartWidth and archPartHeight build the part anew; box width/depth/height only stretch it. archPartScale is the model scale behind 1: (45 O as catalogue default, 87 H0, 120 TT, 160 N) and scales sizes along. Lies on its back (mount): set onto the wall or roof with layerling_place_on_face, then texture the wall with layerling_texture_surface so bricks, stones and boards end cleanly round it (archPartSmoothTexture). archPartTextBothSides: true puts sign text on both sides. The opening behind it (light, dormer, flue) is laid beside it in the editor with Add the cutout; group that hole with the wall. layerling_separate_parts splits it into one part per colour.",
   vase: "A plain round vase (circle section, no pattern, straight rim and foot, no drain holes, open wall, lid, lamp, plug-in or moulded legs, or wall rail) is an exact body of revolution. Any other vase is a mesh: edge treatments cannot work on it, so round its rim and foot with rimEdge/baseEdge instead.",
   patties: "An exact body (fillets, chamfers, holes, STEP export); very large patterns stay a mesh.",

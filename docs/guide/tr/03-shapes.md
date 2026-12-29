@@ -491,6 +491,7 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 - {{ui:pipeClamp.spacer}} (yalnızca {{ui:pipeClamp.strap}} ile) kelepçe ile duvar arasına giren ayrı bir plaka ekler; boru duvardan {{ui:pipeClamp.spacerThickness}} kadar uzakta durur. Plakanın dış hattı ve vida delikleri kelepçeninkiyle aynıdır ve baskıya hazır olarak kelepçenin yanında durur. Vidaları o kadar daha uzun seçin.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ve {{ui:pipeClamp.wall}} halkayı belirler; {{ui:pipeClamp.widthAlongPipe}} yüksekliktir.
 - {{ui:pipeClamp.gap}} vidanın kapattığı yarıktır; {{ui:pipeClamp.screwSize}} M3–M8 arası delik, havşa ve somun yuvasını seçer.
+- {{ui:pipeClamp.earLength}} pullara yer açmak için kulakları halkadan dışarı uzatır ({{ui:pipeClamp.pClip}} için geçerli değildir). Delik ortada kalır ve kulak hiçbir zaman vida ile yuvaların gerektirdiğinden kısa olmaz.
 - {{ui:pipeClamp.sinkHead}} ve {{ui:pipeClamp.nutPocket}}, o tarafta düz bir delik için ayrı ayrı kapatılabilir.
 - {{ui:pipeClamp.diameter2}} 0'ın üzerindeyken ilkinin yanına kendi çapında ikinci bir halka ekler, yan yana iki boru için: tek parçada her halkanın kendi ucunda kendi aralığı ve vidası olur, iki yarımda tek bir aralık iki halkadan geçer ve her uçta bir vida bulunur. {{ui:pipeClamp.screwRows}} geniş bir kelepçede birkaç vidayı yan yana koyar; genişlik onlara yer açmak için artar.
 

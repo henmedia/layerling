@@ -491,6 +491,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:pipeClamp.spacer}}({{ui:pipeClamp.strap}}일 때만)을 켜면 새들과 벽 사이에 들어가는 별도의 판이 추가되어 파이프가 {{ui:pipeClamp.spacerThickness}}만큼 벽에서 떨어집니다. 윤곽과 나사 구멍이 새들과 같고, 바로 출력할 수 있게 새들 옆에 놓입니다. 그만큼 더 긴 나사를 고르세요.
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}}, {{ui:pipeClamp.wall}}이 링을 정하며 {{ui:pipeClamp.widthAlongPipe}}가 상자 높이입니다.
 - {{ui:pipeClamp.gap}}은 나사가 조이는 틈이고 {{ui:pipeClamp.screwSize}}는 M3~M8 구멍, 머리 매립, 너트 홈을 정합니다.
+- {{ui:pipeClamp.earLength}}는 링 바깥으로 귀를 늘려 와셔 공간을 확보합니다({{ui:pipeClamp.pClip}} 제외). 구멍은 가운데에 유지되며 나사와 홈에 필요한 길이보다 짧아지지 않습니다.
 - {{ui:pipeClamp.sinkHead}}와 {{ui:pipeClamp.nutPocket}}은 각각 끌 수 있습니다.
 - {{ui:pipeClamp.diameter2}}를 0보다 크게 하면 첫 번째 링 옆에 자체 지름의 두 번째 링이 붙어 두 파이프를 나란히 잡습니다. 한 조각이면 각 링이 자기 쪽 끝에 틈과 나사를 따로 갖고, 두 조각이면 틈 하나가 두 링을 관통하고 양끝에 나사가 하나씩 들어갑니다. {{ui:pipeClamp.screwRows}}는 넓은 클램프에 나사를 나란히 여러 개 넣으며, 폭이 그에 맞춰 커집니다.
 

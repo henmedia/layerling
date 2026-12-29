@@ -558,6 +558,8 @@ export type ShapeCustomization = {
   pipeClampPlay?: number;
   pipeClampWall?: number;
   pipeClampGap?: number;
+  /** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 or missing = automatic, up to 100. */
+  pipeClampEarLength?: number;
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
@@ -2345,6 +2347,8 @@ export type WorkplaneShape = {
   pipeClampPlay?: number;
   pipeClampWall?: number;
   pipeClampGap?: number;
+  /** Ear length from the ring's outside to the ear's outer end in mm (Discussion #3176): 0 or missing = automatic, up to 100. */
+  pipeClampEarLength?: number;
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
