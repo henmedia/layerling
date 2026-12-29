@@ -287,6 +287,7 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
             const moved = slab.translate([-10, z]);
             const cut = support.intersect(moved);
             const pieces = cut.decompose();
+            expect(pieces.length, `w=${width} c=${clamp} z=${z.toFixed(2)} pieces`).toBeLessThanOrEqual(1);
             for (const piece of pieces) {
               const box = piece.bounds();
               expect(box.max[0] - box.min[0], `w=${width} c=${clamp} z=${z.toFixed(2)}`).toBeGreaterThanOrEqual(0.42);

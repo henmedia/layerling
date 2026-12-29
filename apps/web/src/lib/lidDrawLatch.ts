@@ -270,11 +270,17 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
   // under the pin, above the box's cheeks too, which are larger than the ring on a wide latch. Its foot is one flat face.
   const ringClear = ring + sGap;
   const padTop = pivot[1] + Math.max(ring, measures.cheekRadius);
-  const pad = polygon([[leftO, pivot[1]], [pivot[0], pivot[1]], [supRightO, padTop], [leftO, padTop]]);
+  // Its corner under the pin stays the pins' play inside the circle the lid's cheeks leave free as the lever turns; its
+  // other side begins at the ring and goes out to the left edge at 45 degrees, without a flat shelf.
+  const free = -pivot[1] - measures.cheekRadius - g;
+  const padRightO = Math.min(supRightO, pivot[0] + Math.sqrt(Math.max(0, free * free - (padTop - pivot[1]) ** 2)));
+  const ringEdge = pivot[0] - ring;
+  const pad = polygon([[Math.max(leftO, ringEdge), pivot[1]], [pivot[0], pivot[1]], [padRightO, padTop], [leftO, padTop], [leftO, pivot[1] + Math.max(0, ringEdge - leftO)]]);
   const leverWithPad = keep(union(leverMiddle, keep(pad.subtract(hole))));
   const pedestal = polygon([
     [leftO, padTop + sGap],
-    [supRightO, padTop + sGap],
+    [padRightO - 0.15, padTop + sGap],
+    [supRightO, padTop + sGap + (supRightO - padRightO + 0.15)],
     [supRightO, tipCapZ],
     [hook[0] - inner, tipCapZ],
     [hook[0] - inner, tipTargetZ],
@@ -292,7 +298,8 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
       polygon([[pivot[0], pivot[1] - 5], [pivot[0] + bow + 5, pivot[1] - 5], [pivot[0] + bow + 5, hook[1]], [pivot[0], hook[1]]]),
     ),
   );
-  const hookSupport = keep(keep(keep(rawSupport.subtract(circle(pivot, ringClear))).subtract(linkClear)).subtract(bandClear));
+  const besideLink = keep(union(linkClear, keep(linkClear.translate([g - sGap, 0])), keep(linkClear.translate([sGap - g, 0]))));
+  const hookSupport = keep(keep(keep(rawSupport.subtract(circle(pivot, ringClear))).subtract(besideLink)).subtract(bandClear));
 
   const restOut = handleIn + FOOT_FLAT + 0.15;
   const rest = polygon([[-EMBED, restTop], [restOut, restTop], [restOut, restTop - REST_TIP], [-EMBED, restTop - REST_TIP - (restOut + EMBED)]]);
