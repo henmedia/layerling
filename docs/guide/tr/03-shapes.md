@@ -528,7 +528,7 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} her şeyi iki katına çıkarır, {{ui:brick.scale.mini}} yarıya indirir. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} geçmeyi yazıcınıza göre ayarlar: önce 2 × 2 bir blok yazdırın ve elinizdeki bloklarda deneyin. Çok sıkıysa 0,05 artırın; çok gevşekse azaltın. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Değer {{ui:brick.playTubes}} / {{ui:brick.playPins}} altında ayarlanır.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} Normal boyutta 1,2 mm olağandır ve 1,5 mm'den itibaren duvarlar alttaki çıkıntılara değmeye başlar. Önce tek bir parçada deneyin: daha kalın duvarlar parçaları ayırmayı zorlaştırır. {{ui:brick.playForAll}} duvar kalınlığını da aktarır.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Çerçeve ayarları izler. Serbest boyut dışında çerçeveyi sürüklemek veya bir boyut yazmak en yakın tam çıkıntı ve plaka sayısını alır; böylece parça hiçbir zaman uzatılmaz ve diğer bloklara oturmaya devam eder. Blokları çıkıntılar yukarıda, destek olmadan yazdırın.

@@ -528,7 +528,7 @@ Pasuje na wypustki klocków, które już masz.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podwaja wszystko, {{ui:brick.scale.mini}} zmniejsza o połowę. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Wartość ustawisz w polu {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} Przy normalnym rozmiarze typowe jest 1,2 mm, a od 1,5 mm ścianki dotykają wypustek poniżej. Wypróbuj najpierw na jednym klocku: przy grubszych ściankach klocki trudniej rozdzielić. {{ui:brick.playForAll}} przekazuje dalej również grubość ścianki.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Ramka podąża za ustawieniami. Poza rozmiarem dowolnym przeciąganie ramki lub wpisanie rozmiaru wybiera najbliższą pełną liczbę wypustek i płytek, dzięki czemu część nigdy się nie rozciąga i nadal pasuje do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.

@@ -528,7 +528,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 縮小一半。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}數值在 {{ui:brick.playTubes}} / {{ui:brick.playPins}} 中設定。
-- {{ui:brick.wall}}：{{ui:brick.wallHint}}
+- {{ui:brick.wall}}：{{ui:brick.wallHint}}標準尺寸下通常為 1.2 mm，從 1.5 mm 起壁面會接觸到下方的凸點。先拿一塊積木試試：壁越厚，積木越難拔開。{{ui:brick.playForAll}} 也會一併傳遞壁厚。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
 外框跟隨設定。除自由尺寸外，拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。

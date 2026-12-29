@@ -528,7 +528,7 @@ Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} kaksinkertaistaa kaiken, {{ui:brick.scale.mini}} puolittaa sen. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Arvo asetetaan kohdassa {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} Normaalikoossa 1,2 mm on tavallinen, ja 1,5 mm:stä alkaen seinämät koskettavat alla olevia nastoja. Kokeile ensin yhdellä palikalla: paksummat seinämät tekevät palikoiden irrottamisesta raskaampaa. {{ui:brick.playForAll}} välittää myös seinämäpaksuuden eteenpäin.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Kehys seuraa asetuksia. Vapaata kokoa lukuun ottamatta kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.

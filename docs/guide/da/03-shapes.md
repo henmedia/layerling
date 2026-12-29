@@ -530,7 +530,7 @@ Passer på knopperne på de byggeklodser, du allerede har.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} fordobler alt, {{ui:brick.scale.mini}} halverer det. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Værdien sætter du under {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} Ved normal størrelse er 1,2 mm almindeligt, og fra 1,5 mm rører væggene knopperne nedenunder. Prøv det på én klods først: tykkere vægge gør klodser sværere at skille ad. {{ui:brick.playForAll}} giver også vægtykkelsen videre.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Rammen følger indstillingerne. Undtagen ved fri størrelse tager træk i rammen eller en indtastet størrelse de nærmeste hele knopper og plader, så delen aldrig strækkes og stadig passer på andre klodser. Print klodser med knopperne opad og uden støtter.

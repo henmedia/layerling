@@ -527,7 +527,7 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} De waarde stel je in onder {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} Bij de normale grootte is 1,2 mm gebruikelijk, en vanaf 1,5 mm raken de wanden de noppen eronder. Probeer het eerst op één steen: met dikkere wanden zijn stenen moeilijker uit elkaar te halen. {{ui:brick.playForAll}} geeft ook de wanddikte door.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Het kader volgt de instellingen. Behalve bij vrije maat neemt aan het kader trekken of een getypte maat de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.

@@ -528,7 +528,7 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} Tetapkan nilainya di bawah {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} Pada saiz biasa, 1.2 mm adalah lazim, dan mulai 1.5 mm dinding akan menyentuh butang di bawah. Cuba pada satu bata dahulu: dinding yang lebih tebal menyukarkan bata untuk dipisahkan. {{ui:brick.playForAll}} turut memindahkan ketebalan dinding.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 Kotak mengikut tetapan. Kecuali pada saiz bebas, menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.

@@ -528,7 +528,7 @@ S'adapte aux tenons des briques de construction que vous avez déjà.
 - {{ui:brick.scale}} : {{ui:brick.scale.large}} double tout, {{ui:brick.scale.mini}} divise tout par deux. {{ui:brick.scale.free}} : {{ui:brick.pitchHint}}
 - {{ui:brick.play}} règle l'ajustement à votre imprimante : imprimez d'abord une brique 2 × 2 et essayez-la sur des briques que vous avez. Trop serré, augmentez de 0,05 ; trop lâche, diminuez. {{ui:brick.playForAll}} : {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}} : {{ui:brick.playUnderHint}} La valeur se règle sous {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}} : {{ui:brick.wallHint}}
+- {{ui:brick.wall}} : {{ui:brick.wallHint}} À la taille normale, 1,2 mm est habituel, et à partir de 1,5 mm les parois touchent les tenons en dessous. Essayez d'abord sur une seule brique : des parois plus épaisses rendent les briques plus difficiles à séparer. {{ui:brick.playForAll}} transmet aussi l'épaisseur de paroi.
 - {{ui:workspace.fitTestMake}} : {{ui:brick.fitTestHint}}
 
 Le cadre suit les réglages. Sauf en taille libre, tirer sur le cadre ou saisir une taille prend les tenons et plaques entiers les plus proches, de sorte que la pièce n'est jamais étirée et s'adapte toujours aux autres briques. Imprimez les briques tenons vers le haut, sans supports.

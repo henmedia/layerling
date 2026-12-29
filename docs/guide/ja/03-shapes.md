@@ -528,7 +528,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} はすべてを 2 倍に、{{ui:brick.scale.mini}} は半分にします。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} はお使いのプリンターに合わせてはめ合いを調整します。まず 2 × 2 のブロックを印刷し、お持ちのブロックに試してください。きつい場合は 0.05 上げ、ゆるい場合は下げます。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}値は {{ui:brick.playTubes}} / {{ui:brick.playPins}} で設定します。
-- {{ui:brick.wall}}：{{ui:brick.wallHint}}
+- {{ui:brick.wall}}：{{ui:brick.wallHint}}標準サイズでは 1.2 mm が一般的で、1.5 mm 以上では壁が下のポッチに触れます。まず 1 個のブロックで試してください。壁が厚いほどブロックを外しにくくなります。{{ui:brick.playForAll}} は壁の厚さも引き継ぎます。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
 枠は設定に従います。自由サイズ以外では、枠をドラッグしたりサイズを入力したりすると、最も近い整数個のポッチとプレートに合うため、パーツは決して引き伸ばされず他のブロックにもそのままはまります。ブロックはポッチを上にして、サポートなしで印刷してください。

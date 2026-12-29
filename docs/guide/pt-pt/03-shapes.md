@@ -528,7 +528,7 @@ Encaixa nos pinos das peças de encaixe que já tens.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica tudo, {{ui:brick.scale.mini}} reduz para metade. {{ui:brick.scale.free}}: {{ui:brick.pitchHint}}
 - {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}: {{ui:brick.playUnderHint}} O valor define-se em {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
-- {{ui:brick.wall}}: {{ui:brick.wallHint}}
+- {{ui:brick.wall}}: {{ui:brick.wallHint}} No tamanho normal, 1,2 mm é o habitual, e a partir de 1,5 mm as paredes tocam nos pinos abaixo. Experimenta primeiro num só bloco: paredes mais grossas tornam os blocos mais difíceis de separar. {{ui:brick.playForAll}} também transmite a espessura da parede.
 - {{ui:workspace.fitTestMake}}: {{ui:brick.fitTestHint}}
 
 A caixa segue as definições. Exceto no tamanho livre, arrastar a caixa ou escrever um tamanho escolhe os pinos e placas inteiros mais próximos, pelo que a peça nunca estica e continua a encaixar noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.
