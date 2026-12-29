@@ -106,9 +106,15 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 자세히 보기: [업데이트](chapter:offline-and-install#updates)
 
+### 내 컴퓨터나 서버에서 layerling을 직접 실행하려면 어떻게 하나요?
+
+Windows와 Mac용 한 줄 빠른 시작, 바로 쓸 수 있는 Docker 이미지(Docker Hub의 `henmedia/layerling` 및 `ghcr.io/henmedia/layerling`, amd64·arm64 지원), 그리고 어떤 웹 서버에서도 쓸 수 있는 정적 내보내기가 있습니다. 정적 내보내기는 주소의 루트 경로에 올려야 하며(하위 폴더나 디스크 직접 열기 불가), 쓰기 가능한 `store` 폴더와 PHP가 있으면 공유 프로젝트 저장소도 제공합니다. Docker나 Node에서는 `LAYERLING_SHARED_PROJECTS_DIR`로 서버 공유 저장소를 켜고, 로컬 복사본은 AI 도구용 MCP 브리지도 함께 제공합니다.
+
+자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
+
 ### 어떤 브라우저와 태블릿에서 작동하나요?
 
-컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다).
+컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다). 태블릿에서는 길게 누르면 우클릭 메뉴와 {{ui:contextMenu.selectMultiple}}가 열리고, 두 손가락으로 확대·이동하며, 보기 막대의 {{ui:camera.touchRotate}}와 터치 핸들 버튼으로 실수 이동을 막을 수 있습니다. Apple Pencil이나 S Pen은 손가락보다 정밀하게 작동합니다. iPad나 iPhone에서는 공유 → “홈 화면에 추가”로 설치해야 Safari의 7일 데이터 삭제 규칙으로 디자인이 지워지지 않습니다.
 
 자세히 보기: [손가락과 스타일러스](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 자세히 보기: [대용량 메시](chapter:files-and-saving#large-meshes)
 
+### 표면 텍스처가 오래 걸리거나 디자인이 느려지는 이유는 무엇인가요?
+
+{{ui:inspector.surfaceTexture}}는 본체를 조밀한 삼각형 메시(최대 600,000개)로 세분화하며, 실행 취소 단계마다 이 메시의 사본이 메모리에 유지됩니다. {{ui:inspector.surfaceFacesPick}}로 보이는 면에만 적용하고(나머지 면은 적은 삼각형 유지), {{ui:inspector.surfaceSpacing}}을 넓히거나 {{ui:inspector.surfaceDetail}}을 낮추며, 절단과 모깎기 후에 가장 마지막에 적용하세요. 3D 화면을 부드럽게 유지하려면 설정에서 {{ui:workspace.fastMode}}를 켜세요.
+
+자세히 보기: [표면 텍스처](chapter:shapes#a-surface-texture)
+
 ### 작업 내역에서 일부 단계가 사라진 이유는 무엇인가요?
 
 두 가지 이유 때문입니다. 설정의 {{ui:workspace.savedHistory}} 옵션은 별도로 변경하지 않는 한 디자인당 최근 100단계만 유지하고 그보다 오래된 단계는 지웁니다. 또한 디자인이 너무 커서 전체 작업 내역을 함께 저장할 수 없으면 layerling이 단계 수를 절반으로 줄여 저장을 시도하고, 그래도 크면 다시 절반으로 줄여 저장한 뒤 사용자에게 알립니다. 디자인 자체는 항상 온전하게 저장됩니다.
@@ -279,6 +291,12 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 자세히 보기: [layerling이 느리게 느껴질 때](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## 가져온 모델
+
+### 다른 CAD 프로그램에서 넘어왔습니다. 어떤 파일 형식을 가져올 수 있고 무엇이 유지되나요?
+
+사용하던 CAD 프로그램이 내보낼 수 있다면 STEP을 가져오세요. STEP은 정확한 CAD 형상(모깎기·모따기·곡면이 그대로 작동), 부품 이름, 색상, 중첩 묶음 형태의 어셈블리를 함께 가져옵니다. STL·OBJ·3MF는 삼각형 메시로 들어오며(3MF와 `.mtl` 또는 ZIP이 있는 OBJ는 색상을 유지하고 슬라이서에서 칠한 3MF 면도 유지됨), 기술 부품 메시에는 {{ui:editor.tool.makeExact}}로 정확한 면을 복원할 수 있습니다. 2D 윤곽은 DXF가 구멍이 분리된 4 mm 높이 형상과 실제 호로, SVG는 편집 가능한 4 mm 스케치 본체로 들어오며 PNG/JPG 이미지는 스케치로 추적됩니다.
+
+자세히 보기: [가져오기](chapter:files-and-saving#importing)
 
 ### “메시 단순화”와 “정밀 변환” 중 어떤 것을 써야 하나요?
 
@@ -550,7 +568,7 @@ layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu 
 그 외 다른 두 색상은 {{ui:export.colors.combine}} 항목에서 합칠 수 있습니다. 사라질 색상과 대신 적용될 색상을 선택하세요. 거의 다 덮어 칠했는데 마지막으로 남은 작은 점들 때문에 별도 필라멘트로 잡히는 색상도 이 방법으로 정리할 수 있습니다.
 이미 열려 있는 Bambu Studio 프로젝트로 3MF를 가져오나요? 그러면 Bambu Studio는 프로젝트의 필라멘트를 그대로 두고 칠해진 면을 파일의 번호로 칠합니다. 파일에서 필라멘트 2인 분홍색은 프로젝트의 필라멘트 2로 들어옵니다. 그러니 내보내기 창에서 각 색에 프린터에서 그 색이 들어 있는 필라멘트 번호를 고르세요. 디자인이 이 번호를 기억합니다. 어떤 색도 쓰지 않는 번호는 파일에서 사용하지 않는 필라멘트가 되고, {{ui:export.colors.renumber}}로 색을 원래 순서로 되돌립니다.
 
-Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라이서를 쓴다면, 모든 부품을 선택한 뒤 {{ui:editor.tool.group}} 버튼을 클릭하고 {{ui:inspector.multicolor}} 옵션을 켠 다음([[Shift+M]]) 다시 3MF로 내보내세요. 평평한 색 층이 겹쳐 있다면 별도의 바디나 묶음으로 두는 편이 좋습니다. 그룹에서는 슬라이서에서 색이 아래 층으로 번질 수 있습니다.
+Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라이서를 쓴다면, 모든 부품을 선택한 뒤 {{ui:editor.tool.group}} 버튼을 클릭하고 {{ui:inspector.multicolor}} 옵션을 켠 다음([[Shift+M]]) 다시 3MF로 내보내세요. 평평한 색 층이 겹쳐 있다면 별도의 바디나 묶음으로 두는 편이 좋습니다. 그룹에서는 슬라이서에서 색이 아래 층으로 번질 수 있습니다. STL에는 색상이 전혀 저장되지 않습니다. PrusaSlicer 2.9는 3MF 페인트 색상(최대 15색)을 읽지만, Cura는 3MF 색상을 무시하므로 레이어 높이별 색상 변경이나 색상별 개별 파일이 필요합니다.
 
 자세히 보기: [여러 색상으로 칠하기](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품�
 상자 또는 상자가 들어 있는 그룹을 선택하고 {{ui:editor.tool.lid}} 도구를 다시 열면 기존 뚜껑 설정에서 시작합니다. {{ui:lid.slideSide}} 등 원하는 항목을 바꾸고 {{ui:lid.apply}} 버튼을 누르면 뚜껑이 그 자리에서 수정되며 구멍과 다른 부품도 그대로 유지되고 두 번째 뚜껑은 만들어지지 않습니다. 상자 자체의 그룹까지 해제한 경우에만 새 뚜껑으로 만들어집니다.
 
 자세히 보기: [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
+### 뚜껑 경첩과 걸쇠는 어떤 것을 고르는 게 좋나요?
+
+{{ui:lid.hingeStyle}} 경첩 중 {{ui:lid.hingeStyle.outside}}는 가장 넓게 열리고 핀 없는 {{ui:lid.hingeSnap}} 클립과 분할 뚜껑을 지원하며, {{ui:lid.hingeStyle.flush}}는 벽 안으로 숨겨져 약 140°까지 열리고, {{ui:lid.hingeStyle.pivot}}은 매립 뚜껑이 측면 핀으로 약 95° 회전합니다. {{ui:lid.latchStyle}} 걸쇠 중 {{ui:lid.latchStyle.draw}}가 가장 강하게 당겨 주어 {{ui:lid.gasket}}에 적합하고, {{ui:lid.latchStyle.snap}}은 별도 부품 없이 뚜껑에 바로 출력되며, 클립 걸쇠도 {{ui:lid.latchInPlace}}로 일체 출력할 수 있습니다. PLA로 출력해 자주 여닫는다면 플라스틱이 휘지 않는 {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}}, {{ui:lid.latchStyle.hook}}을 선택하세요.
+
+자세히 보기: [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
 ### layerling이 부품이 프린터에 맞지 않는다고 하는 이유는 무엇인가요?
 
 부품이 빌드 플레이트 가장자리 밖으로 튀어나왔거나, 선택한 프린터가 출력할 수 있는 높이보다 크기 때문입니다. 이는 안내용 알림일 뿐이므로 닫고 계속 작업할 수 있습니다. 설정에서 사용 중인 프린터를 선택하거나, 너무 큰 부품은 {{ui:editor.tool.split}} 도구로 나누세요.
 
 자세히 보기: [출력 영역에 맞지 않을 때](chapter:printing#when-something-does-not-fit)
 
+### 서랍과 프린터 크기에 맞춰 Gridfinity 베이스플레이트를 맞추고 분할하려면 어떻게 하나요?
+
+{{ui:workspace.title}}에서 프린터를 선택하고 {{ui:prop.gridfinityLargePlate}}를 켠 뒤(최대 16 × 16칸) {{ui:prop.gridfinityDrawerWidth}}와 {{ui:prop.gridfinityDrawerDepth}}에 서랍 내부 치수를 입력하면 42 mm 단위와 여백 테두리(0.5 mm 여유 제외)로 채워집니다. 이어서 {{ui:inspector.gridfinitySplit}}을 클릭하면 프린터 베드에 맞는 최소 조각 수로 셀 선을 따라 분할하고, {{ui:prop.gridfinitySwallowtail}} 키, {{ui:prop.gridfinityClipNotches}} 클립 또는 별도 부품이 없는 {{ui:prop.gridfinityPuzzle}} 탭으로 연결합니다. {{ui:inspector.gridfinitySplitOwnPlates}}를 체크하면 각 조각을 별도 빌드 플레이트에 배치하며, 제공되는 경우 {{ui:inspector.gridfinitySplitStaggered}}나 {{ui:inspector.gridfinitySplitStrips}}도 켤 수 있습니다.
+
+자세히 보기: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### 출력물 옆면의 구멍 윗부분이 처지는 이유는 무엇인가요?
 
 수평으로 놓인 구멍은 윗부분을 브리지로 건너뛰어 출력해야 하므로 필라멘트가 아래로 처지게 됩니다. 위쪽이 뾰족한 구멍을 사용하면 모든 레이어가 바로 아래 레이어 위에 얹히므로 처짐을 피할 수 있습니다. 단일 구멍에는 {{ui:shape.teardrop}} 도형을 추가해 구멍으로 만든 뒤 부품과 그룹화하세요. 구멍이 여러 개일 때는 {{ui:holePattern.title}} 도구를 열고 {{ui:holePattern.form}} 항목에서 {{ui:holePattern.form.teardrop}} 옵션을 선택하세요.
 
 자세히 보기: [물방울 구멍](chapter:threads-and-mechanics#teardrop-hole)
+
+### 금형 도구에서 언더컷 경고가 뜨는 이유는 무엇이며 어떻게 해결하나요?
+
+언더컷은 분할선 위쪽이 아래쪽보다 넓어 단단한 주물이 단단한 금형에서 빠지지 못하는 부분입니다. {{ui:editor.tool.mold}}는 언더컷을 빨간색으로 표시하고 {{ui:mold.direction.auto}}가 언더컷이 가장 적은 열림 방향을 고릅니다({{ui:mold.direction.free}}로 자유롭게 기울일 수도 있음). {{ui:mold.kind.twoPart}}가 여전히 걸린다면 {{ui:mold.parting}}을 가장 넓은 곳으로 옮기거나 모델을 회전하고, 사방에 오목부가 있으면 {{ui:mold.pieces.four}}로 바꾸거나 유연한 실리콘 금형({{ui:mold.kind.box}} 또는 {{ui:mold.kind.skin}})을 선택하세요.
+
+자세히 보기: [몰드 및 금형](chapter:edges-and-hollowing#molds-and-dies)
 
 ## layerling 소개
 

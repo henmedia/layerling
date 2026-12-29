@@ -106,9 +106,15 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多：[更新](chapter:offline-and-install#updates)
 
+### 如何在自己的电脑或服务器上运行 layerling？
+
+layerling 提供适用于 Windows 和 Mac 的一行快速启动、现成的 Docker 镜像（Docker Hub 的 `henmedia/layerling` 与 `ghcr.io/henmedia/layerling`，支持 amd64 和 arm64），以及适用于任意 Web 服务器的静态导出。静态导出必须部署在地址根路径下（不能放在子目录，也不能直接从磁盘打开）；配合可写的 `store` 文件夹与 PHP 还可提供共享项目存储。在 Docker 或 Node 中设置 `LAYERLING_SHARED_PROJECTS_DIR` 可启用服务器共享存储，本地副本同时提供面向 AI 工具的 MCP 桥接。
+
+更多：[自行运行](chapter:offline-and-install#running-it-yourself)
+
 ### 支持哪些浏览器和平板电脑？
 
-电脑、平板电脑或手机上的 Chrome、Edge、Firefox 和 Safari；3D 视图需要 WebGL。有几件事只有 Chrome 和 Edge 能做：写入你自己的文件和文件夹、备份文件夹，以及双击打开 .lyl 文件。在平板电脑上，手指的作用相当于鼠标左键。 Brave 也可以写入你自己的文件和备份文件夹：打开 `brave://flags`，把 **File System Access API** 设为 Enabled，然后重启 Brave；它在 Brave 中默认是关闭的。
+电脑、平板电脑或手机上的 Chrome、Edge、Firefox 和 Safari；3D 视图需要 WebGL。有几件事只有 Chrome 和 Edge 能做：写入你自己的文件和文件夹、备份文件夹，以及双击打开 .lyl 文件。在平板电脑上，手指的作用相当于鼠标左键。 Brave 也可以写入你自己的文件和备份文件夹：打开 `brave://flags`，把 **File System Access API** 设为 Enabled，然后重启 Brave；它在 Brave 中默认是关闭的。在平板上长按可打开右键菜单及 {{ui:contextMenu.selectMultiple}}，双指可缩放和平移视图，视图栏中的 {{ui:camera.touchRotate}} 与触控手柄按钮可避免误移动；Apple Pencil 或 S Pen 比手指更精准。在 iPad 或 iPhone 上，请通过共享 →「添加到主屏幕」安装 layerling，以免 Safari 的七天清理规则删除你的设计。
 
 更多：[手指与触控笔](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 更多：[大型网格](chapter:files-and-saving#large-meshes)
 
+### 为什么表面纹理计算很慢，或会让设计变卡？
+
+{{ui:inspector.surfaceTexture}} 会将实体细分为密集的三角网格（最多 600,000 个三角形），且每一步撤销历史都会在内存中保留一份网格副本。请用 {{ui:inspector.surfaceFacesPick}} 只在可见面上添加纹理（其余面保持较少三角形），适当加大 {{ui:inspector.surfaceSpacing}} 或降低 {{ui:inspector.surfaceDetail}}，并在切割和倒圆完成后最后施加纹理。若要保持 3D 视图流畅，可在设置中开启 {{ui:workspace.fastMode}}。
+
+更多：[表面纹理](chapter:shapes#a-surface-texture)
+
 ### 为什么我的历史记录里少了一些步骤？
 
 有两件事会缩短它。设置 {{ui:workspace.savedHistory}} 在你不更改时为每个设计保留 100 步，更早的步骤会被丢弃。另外，当设计太大、无法连同全部历史记录一起保存时，layerling 会只带一半步骤保存，再不行就再减一半，并告诉你。设计本身总是完整保存。
@@ -279,6 +291,12 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 更多：[layerling 卡顿的时候](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## 导入的模型
+
+### 从其他 CAD 软件转过来：可以导入哪些文件格式，会保留哪些内容？
+
+只要原 CAD 软件能导出，请优先导入 STEP：STEP 会带入精确的 CAD 几何（倒圆、倒角和曲面可直接编辑）、零件名称、颜色以及嵌套组合形式的装配体。STL、OBJ 和 3MF 会作为三角网格导入（3MF 与带 `.mtl` 或 ZIP 的 OBJ 会保留颜色，切片软件中涂色的 3MF 面也会保留涂色）；对机械类网格可运行 {{ui:editor.tool.makeExact}} 重建精确表面。对于 2D 轮廓，DXF 会按 4 mm 高度导入封闭图形并保留独立孔洞与真实圆弧，SVG 会成为可编辑的 4 mm 草图实体，PNG/JPG 图片则会描边转为草图。
+
+更多：[导入](chapter:files-and-saving#importing)
 
 ### “简化网格”还是“转为精确实体”：该选哪个？
 
@@ -550,7 +568,7 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 任意另外两种颜色可在 {{ui:export.colors.combine}} 下合并：选择要去掉的颜色和它变成的颜色。这样也能去掉一种几乎处处都被涂盖、最后一点残留却仍成为单独耗材的颜色。
 要把 3MF 导入已经打开的 Bambu Studio 项目吗？这时 Bambu Studio 会保留项目的耗材，并按文件中的编号给上色的面上色：文件中为耗材 2 的粉色，会落在项目的耗材 2 上。所以请在导出窗口中为每种颜色选择它在打印机中所在耗材的编号。设计会记住这些编号；没有颜色使用的编号在文件中成为未使用的耗材，{{ui:export.colors.renumber}} 会把颜色恢复为原来的顺序。
 
-如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。如果扁平的彩色层上下叠放，最好保持为独立实体或捆绑：分组后，切片软件中的颜色可能渗到下面的层。
+如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。如果扁平的彩色层上下叠放，最好保持为独立实体或捆绑：分组后，切片软件中的颜色可能渗到下面的层。STL 从不携带颜色；PrusaSlicer 2.9 可读取 3MF 涂色（最多 15 色），而 Cura 会忽略 3MF 颜色，需要按层高换色或按颜色分别导出文件。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ layerling 不模拟运动、关节或流动，但您可以逐个位置检查零�
 选中盒子或它所在的组，再次打开 {{ui:editor.tool.lid}}：面板会从现有盖子的设置开始。修改需要的项，例如 {{ui:lid.slideSide}}，再点击 {{ui:lid.apply}}：盖子会在原位更新，孔洞和其他部件都保持原样，不会多出一个盖子。只有把盒子自身的组也取消分组时，才会重新做成一个新盖子。
 
 更多：[为开口的物体做盖子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
+### 盖子的铰链和卡扣应该选哪一种？
+
+{{ui:lid.hingeStyle}} 下的铰链中，{{ui:lid.hingeStyle.outside}} 开启角度最大并支持免销钉 {{ui:lid.hingeSnap}} 卡扣和分体盖，{{ui:lid.hingeStyle.flush}} 将铰链隐藏在壁内（开启约 140°），{{ui:lid.hingeStyle.pivot}} 让内嵌盖绕两侧销轴翻转（约 95°）。{{ui:lid.latchStyle}} 下的锁扣中，{{ui:lid.latchStyle.draw}} 拉紧力最强（最适合配合 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印在盖子上无散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一体打印。若用 PLA 打印且频繁开合，请选择不弯折塑料的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
+
+更多：[为开口的物体做盖子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
 ### 为什么 layerling 说某个部件放不进打印机？
 
 该部件超出了打印板边缘，或者高度超过了你所选打印机能打印的高度。这只是一条提示，可以关闭。请在设置中选择你的打印机，或用 {{ui:editor.tool.split}} 切开过大的部件。
 
 更多：[部件放不下时](chapter:printing#when-something-does-not-fit)
 
+### 如何按抽屉和打印机尺寸调整并拆分 Gridfinity 底板？
+
+先在 {{ui:workspace.title}} 中选择你的打印机，开启 {{ui:prop.gridfinityLargePlate}}（最多 16 × 16 格），再在 {{ui:prop.gridfinityDrawerWidth}} 和 {{ui:prop.gridfinityDrawerDepth}} 中输入抽屉内径：layerling 会用整格 42 mm 单元和实心边框填满抽屉并预留 0.5 mm 间隙。然后点击 {{ui:inspector.gridfinitySplit}}，按网格线将其切分为可放入打印热床的最少块数，并通过 {{ui:prop.gridfinitySwallowtail}} 燕尾键、{{ui:prop.gridfinityClipNotches}} 卡扣或无散件的 {{ui:prop.gridfinityPuzzle}} 拼接口连接。勾选 {{ui:inspector.gridfinitySplitOwnPlates}} 可将每块放到独立打印板上，有提供时还可开启 {{ui:inspector.gridfinitySplitStaggered}} 或 {{ui:inspector.gridfinitySplitStrips}}。
+
+更多：[Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### 为什么打印件侧面的孔顶部会下垂？
 
 水平的孔在顶部需要桥接，耗材会在那里下垂。顶部带尖角的孔可以避免这一点，因为每一层都落在下一层上。单个孔：添加{{ui:shape.teardrop}}形状，设为孔并与零件分组。多个孔：打开{{ui:holePattern.title}}，在{{ui:holePattern.form}}中选择{{ui:holePattern.form.teardrop}}。
 
 更多：[泪滴孔](chapter:threads-and-mechanics#teardrop-hole)
+
+### 为什么模具工具会提示倒扣（undercut），该如何处理？
+
+倒扣是指母模在分型线上方比下方更宽的位置，会导致硬质铸件无法从硬质模具中脱模。{{ui:editor.tool.mold}} 会在母模上用红色标出倒扣，并通过 {{ui:mold.direction.auto}} 选择倒扣最少的开模方向（也可用 {{ui:mold.direction.free}} 自由倾斜）。若 {{ui:mold.kind.twoPart}} 仍会卡住，可将 {{ui:mold.parting}} 移至最宽处、旋转母模、在四周均有凹陷时改用 {{ui:mold.pieces.four}}，或改选柔性硅胶模（{{ui:mold.kind.box}} 或 {{ui:mold.kind.skin}}）。
+
+更多：[模具与冲模](chapter:edges-and-hollowing#molds-and-dies)
 
 ## 关于 layerling
 

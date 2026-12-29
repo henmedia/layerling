@@ -106,9 +106,15 @@ layerling はブラウザーからインストールできます。インスト�
 
 くわしくは：[アップデート](chapter:offline-and-install#updates)
 
+### 自分のパソコンやサーバーで layerling を動かすには？
+
+Windows と Mac 向けの1行クイックスタート、既製の Docker イメージ（Docker Hub の `henmedia/layerling` と `ghcr.io/henmedia/layerling`、amd64 / arm64 対応）、任意の Web サーバー向けの静的エクスポートがあります。静的エクスポートはアドレスのルート直下に配置してください（サブフォルダ不可、ディスクからの直接開き不可）。書き込み可能な `store` フォルダと PHP があれば共有プロジェクト保存も使えます。Docker や Node では `LAYERLING_SHARED_PROJECTS_DIR` で共有保存が有効になり、ローカル版では AI ツール用の MCP ブリッジも使えます。
+
+くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
+
 ### どのブラウザーやタブレットで使えますか？
 
-コンピューター、タブレット、スマートフォンの Chrome、Edge、Firefox、Safari で動きます。3D ビューには WebGL が必要です。自分のファイルやフォルダーへの書きこみ、バックアップフォルダー、ダブルクリックで .lyl ファイルを開く機能など、いくつかは Chrome と Edge だけで使えます。タブレットでは、指がマウスの左ボタンと同じ働きをします。Brave でも、`brave://flags` を開いて **File System Access API** を Enabled にしてから Brave を再起動すると、自分のファイルやバックアップフォルダーに書きこめるようになります（最初はオフになっています）。
+コンピューター、タブレット、スマートフォンの Chrome、Edge、Firefox、Safari で動きます。3D ビューには WebGL が必要です。自分のファイルやフォルダーへの書きこみ、バックアップフォルダー、ダブルクリックで .lyl ファイルを開く機能など、いくつかは Chrome と Edge だけで使えます。タブレットでは、指がマウスの左ボタンと同じ働きをします。Brave でも、`brave://flags` を開いて **File System Access API** を Enabled にしてから Brave を再起動すると、自分のファイルやバックアップフォルダーに書きこめるようになります（最初はオフになっています）。タブレットでは長押しで右クリックメニューと {{ui:contextMenu.selectMultiple}} が開き、2本指で拡大縮小と移動ができ、ビューバーの {{ui:camera.touchRotate}} とタッチハンドルボタンで誤操作を防げます。Apple Pencil や S Pen は指より精密に操作できます。iPad や iPhone では共有 →「ホーム画面に追加」からインストールすると、Safari の7日間データ削除ルールの対象外になります。
 
 くわしくは：[指とスタイラス](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ STL は三角形が集まったメッシュなので、とても大きなもの�
 
 くわしくは：[大きなメッシュ](chapter:files-and-saving#large-meshes)
 
+### 表面テクスチャの処理が重い、または動作が遅くなるのはなぜ？
+
+{{ui:inspector.surfaceTexture}} は本体を細かい三角形メッシュ（最大 600,000 三角形）に分割し、やり直し履歴の各ステップがそのコピーをメモリに保持します。{{ui:inspector.surfaceFacesPick}} で見える面だけに適用し（他の面は三角形数が少ないまま）、{{ui:inspector.surfaceSpacing}} を広げるか {{ui:inspector.surfaceDetail}} を下げ、カットや丸めの後で最後に適用してください。3D 表示を軽く保つには設定で {{ui:workspace.fastMode}} をオンにします。
+
+くわしくは：[表面テクスチャ](chapter:shapes#a-surface-texture)
+
 ### 履歴からステップが抜けているのはなぜですか？
 
 履歴が短くなる理由は 2 つあります。1 つ目は設定の{{ui:workspace.savedHistory}}で、変えないかぎり 1 つのデザインにつき 100 ステップまで残り、それより古いものは消えます。2 つ目は、すべての履歴を付けると大きすぎて保存できないときで、layerling はステップ数を半分に、それでもだめならさらに半分に減らして保存し、そのことをお知らせします。デザインそのものはいつでもすべて保存されます。
@@ -279,6 +291,12 @@ STL は三角形が集まったメッシュなので、とても大きなもの�
 くわしくは：[layerling が重く感じるとき](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## インポートしたモデル
+
+### 他の CAD ソフトから移行する場合、どの形式を読み込めて何が引き継がれますか？
+
+出力できるなら STEP を使ってください。STEP は正確な CAD ジオメトリ（フィレット、面取り、曲面がそのまま機能）に加え、部品名・色・アセンブリの入れ子バンドルを保持します。STL・OBJ・3MF は三角形メッシュとして読み込まれます（3MF と `.mtl` または ZIP 付き OBJ は色を保持し、スライサーで塗った 3MF 面も維持されます）。技術部品のメッシュには {{ui:editor.tool.makeExact}} で正確な面を再構築できます。2D 輪郭は DXF が高さ 4 mm・穴別体・真の円弧で取り込まれ、SVG は編集可能な 4 mm スケッチ立体になり、PNG/JPG 画像はスケッチにトレースされます。
+
+くわしくは：[インポート](chapter:files-and-saving#importing)
 
 ### 「メッシュを簡略化」と「正確にする」：どちらを使えばよいですか？
 
@@ -550,7 +568,7 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 それ以外の 2 つの色も{{ui:export.colors.combine}}でまとめられます。なくしたい色と、そのかわりにする色を選んでください。ほとんど全部を上塗りしたあとに少しだけ点々と残って、それだけで 1 つのフィラメントになってしまった色も、これで消せます。
 すでに開いている Bambu Studio のプロジェクトに 3MF をインポートしますか？その場合、Bambu Studio はプロジェクトのフィラメントをそのまま使い、塗られた面をファイルの番号で塗ります。ファイルでフィラメント 2 のピンクは、プロジェクトのフィラメント 2 になります。そこでエクスポート画面で、各色にプリンターでその色が入っているフィラメントの番号を選びます。番号はデザインに保存されます。どの色も使わない番号はファイル内で未使用のフィラメントになり、{{ui:export.colors.renumber}} で色を元の順番に戻せます。
 
-もしお使いのスライサー（Creality Print など）が別々のボディの色を読みこまないときは、すべてのパーツを選んで{{ui:editor.tool.group}}をクリックし、{{ui:inspector.multicolor}}をオン（[[Shift+M]]）にしてから、もう一度 3MF でエクスポートしてください。平らな色の層を重ねる場合は、別々のボディかバンドルのままにするのがおすすめです。グループにすると、スライサーで色が下の層ににじむことがあります。
+もしお使いのスライサー（Creality Print など）が別々のボディの色を読みこまないときは、すべてのパーツを選んで{{ui:editor.tool.group}}をクリックし、{{ui:inspector.multicolor}}をオン（[[Shift+M]]）にしてから、もう一度 3MF でエクスポートしてください。平らな色の層を重ねる場合は、別々のボディかバンドルのままにするのがおすすめです。グループにすると、スライサーで色が下の層ににじむことがあります。STL には色情報が含まれません。PrusaSlicer 2.9 は 3MF のペイント色（最大 15 色）を読み込みますが、Cura は 3MF の色を無視するため、レイヤー高さでの色替えか色ごとの別ファイルが必要です。
 
 くわしくは：[いろいろな色でペイントする](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ layerling には動きや関節、流れのシミュレーションはありま�
 箱または箱が入ったグループを選び、もう一度 {{ui:editor.tool.lid}} を開くと、いまのふたの設定から始まります。{{ui:lid.slideSide}} など変えたい項目を調整して {{ui:lid.apply}} を押すと、ふたがその場で更新され、穴や他のパーツもそのまま残り、2 つ目のふたは作られません。箱自身のグループまで解除した場合だけは、新しいふたとして作られます。
 
 くわしくは：[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
+### ふたのヒンジとラッチはどれを選べばよいですか？
+
+{{ui:lid.hingeStyle}} のヒンジでは、{{ui:lid.hingeStyle.outside}} が最も広く開きピン不要の {{ui:lid.hingeSnap}} や分割ふたにも対応、{{ui:lid.hingeStyle.flush}} は壁内に収まり（約 140° 開く）、{{ui:lid.hingeStyle.pivot}} は埋め込みふたを側面ピンで回します（約 95°）。{{ui:lid.latchStyle}} のラッチでは、{{ui:lid.latchStyle.draw}} が最も強く締まり（{{ui:lid.gasket}} と好相性）、{{ui:lid.latchStyle.snap}} は別パーツなしでふたに直接印刷でき、クリップも {{ui:lid.latchInPlace}} で一体印刷できます。PLA で頻繁に開閉する場合は、樹脂が曲がらない {{ui:lid.latchStyle.turn}}・{{ui:lid.latchStyle.bolt}}・{{ui:lid.latchStyle.slider}}・{{ui:lid.latchStyle.hook}} を選んでください。
+
+くわしくは：[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
 ### パーツがプリンターにおさまらないと layerling が知らせるのはなぜですか？
 
 パーツがプレートのはしからはみ出しているか、選んだプリンターでプリントできる高さより高くなっています。これはただのヒントなので閉じられます。設定で使っているプリンターを選ぶか、大きすぎるパーツを{{ui:editor.tool.split}}で切り分けてください。
 
 くわしくは：[パーツがおさまらないとき](chapter:printing#when-something-does-not-fit)
 
+### 引き出しとプリンターに合わせて Gridfinity ベースプレートを調整・分割するには？
+
+{{ui:workspace.title}} でプリンターを選び、{{ui:prop.gridfinityLargePlate}} をオンにして（最大 16 × 16 単位）、{{ui:prop.gridfinityDrawerWidth}} と {{ui:prop.gridfinityDrawerDepth}} に引き出し内寸を入力すると、42 mm 単位と余白枠（0.5 mm のクリアランス込み）で敷き詰めます。次に {{ui:inspector.gridfinitySplit}} を押すと、ベッドに収まる最少ピース数へセル線で分割し、{{ui:prop.gridfinitySwallowtail}} キー、{{ui:prop.gridfinityClipNotches}} クリップ、または別パーツ不要の {{ui:prop.gridfinityPuzzle}} タブでつなぎます。{{ui:inspector.gridfinitySplitOwnPlates}} で各ピースを専用プレートに配置でき、対応する場合は {{ui:inspector.gridfinitySplitStaggered}} や {{ui:inspector.gridfinitySplitStrips}} も選べます。
+
+くわしくは：[Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### プリントしたパーツの横面にある穴の上がたれてくるのはなぜですか？
 
 横向きに開いた穴は、いちばん上の部分をブリッジでわたす必要があり、そこでフィラメントが下にたれてきます。上がとがった穴にすると、どの層も下の層の上に乗るため、それを防げます。1 つだけの穴なら{{ui:shape.teardrop}}のシェイプを追加して穴にし、パーツとグループ化します。いくつもの穴を開けるときは{{ui:holePattern.title}}を開き、{{ui:holePattern.form}}として{{ui:holePattern.form.teardrop}}を選びます。
 
 くわしくは：[しずく型の穴](chapter:threads-and-mechanics#teardrop-hole)
+
+### 型ツールでアンダーカットの警告が出るのはなぜ？どう対処しますか？
+
+アンダーカットとは分割線より上側が下側より広くなっている箇所で、硬い成形品が硬い型から抜けなくなります。{{ui:editor.tool.mold}} はアンダーカットを赤く表示し、{{ui:mold.direction.auto}} が最も少ない開き方向を選びます（{{ui:mold.direction.free}} で自由に傾けることも可能）。{{ui:mold.kind.twoPart}} でも引っかかる場合は、{{ui:mold.parting}} を最も広い位置へ移すかモデルを回転し、全周に凹みがある場合は {{ui:mold.pieces.four}} に切り替えるか、柔らかいシリコン型（{{ui:mold.kind.box}} または {{ui:mold.kind.skin}}）を選んでください。
+
+くわしくは：[型とプレス型](chapter:edges-and-hollowing#molds-and-dies)
 
 ## layerling について
 

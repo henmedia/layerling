@@ -106,9 +106,15 @@ Singură. O pagină deschisă observă o versiune nouă și afișează un card c
 
 Mai mult: [Actualizări](chapter:offline-and-install#updates)
 
+### Cum rulez layerling pe propriul calculator sau server?
+
+Există o pornire rapidă într-o singură linie pentru Windows și Mac, o imagine Docker gata făcută (`henmedia/layerling` pe Docker Hub și `ghcr.io/henmedia/layerling` pentru amd64 și arm64) și un export static pentru orice server web. Exportul static trebuie servit din rădăcina unei adrese (nu dintr-un subdosar și nu deschis direct de pe disc); cu un dosar `store` cu drept de scriere și PHP oferă și stocare partajată a proiectelor. În Docker sau Node, `LAYERLING_SHARED_PROJECTS_DIR` activează stocarea partajată pe server, iar o copie locală include și puntea MCP pentru instrumente AI.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
+
 ### Ce browsere și tablete funcționează?
 
-Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început.
+Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început. Pe tabletă, o apăsare lungă deschide meniul de clic dreapta cu {{ui:contextMenu.selectMultiple}}, două degete fac zoom și deplasează vederea, iar {{ui:camera.touchRotate}} și butonul de mânere tactile din bara de vizualizare previn mutările accidentale; un Apple Pencil sau S Pen lucrează mai precis decât degetul. Pe iPad sau iPhone, instalează layerling prin Partajare → „Adăugați la ecranul principal” ca regula de șapte zile a Safari să nu îți șteargă proiectele.
 
 Mai mult: [Degete și stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ Un STL este o plasă (mesh) de triunghiuri, iar una foarte mare încetinește ed
 
 Mai mult: [Plase mari](chapter:files-and-saving#large-meshes)
 
+### De ce durează mult texturile de suprafață sau îmi încetinesc proiectul?
+
+{{ui:inspector.surfaceTexture}} împarte corpul într-o plasă fină de triunghiuri (până la 600.000 de triunghiuri), iar fiecare pas de anulare păstrează o copie a acelei plase în memorie. Aplică textura doar pe fețele vizibile cu {{ui:inspector.surfaceFacesPick}} (celelalte păstrează puține triunghiuri), alege un {{ui:inspector.surfaceSpacing}} mai mare sau un {{ui:inspector.surfaceDetail}} mai mic și aplic-o ultima, după tăieri și rotunjiri. Pentru o vedere 3D fluentă, activează {{ui:workspace.fastMode}} în setări.
+
+Mai mult: [O textură de suprafață](chapter:shapes#o-textura-de-suprafata)
+
 ### De ce lipsesc pași din istoricul meu?
 
 Două lucruri îl scurtează. Setarea {{ui:workspace.savedHistory}} păstrează 100 de pași per proiect, dacă nu o schimbi, iar cei mai vechi sunt eliminați. Și când un proiect este prea mare ca să fie salvat cu tot istoricul, layerling îl salvează cu jumătate din pași, apoi din nou cu jumătate, și te anunță. Proiectul în sine este întotdeauna salvat întreg.
@@ -279,6 +291,12 @@ Browserul nu a putut porni WebGL, care desenează vederea 3D. Cauza se află în
 Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## Modele importate
+
+### Vin dintr-un alt program CAD: ce tipuri de fișiere pot importa și ce se păstrează?
+
+Importă STEP ori de câte ori programul tău CAD îl exportă: STEP aduce geometrie CAD exactă (rotunjirile, teșiturile și fețele curbe funcționează direct), numele pieselor, culorile și ansamblurile ca pachete imbricate. STL, OBJ și 3MF intră ca plase de triunghiuri (3MF și OBJ cu `.mtl` sau ZIP păstrează culorile, iar fețele pictate în slicer rămân pictate); rulează {{ui:editor.tool.makeExact}} pe plase tehnice pentru a reconstrui fețe exacte. Pentru contururi 2D, DXF importă forme închise de 4 mm înălțime cu găuri separate și arce reale, SVG devine un corp de schiță editabil de 4 mm, iar imaginile PNG/JPG sunt trasate în schițe.
+
+Mai mult: [Importul](chapter:files-and-saving#importul)
 
 ### „Simplificare plasă” sau „Fă exact”: care dintre ele?
 
@@ -550,7 +568,7 @@ Exportă 3MF. Fiecare corp își păstrează culoarea, iar un corp pictat în ma
 Orice alte două se pot uni sub {{ui:export.colors.combine}}: alege culoarea care dispare și pe cea în care se transformă. Asta elimină și o culoare pe care ai acoperit-o aproape peste tot, dar ale cărei ultime puncte rămase tot formau un filament separat.
 Imporți fișierul 3MF într-un proiect Bambu Studio deja deschis? Atunci Bambu Studio păstrează filamentele proiectului și pictează fețele pictate cu numerele din fișier: un roz care e filamentul 2 în fișier ajunge pe filamentul 2 al proiectului. De aceea, în fereastra de export alege pentru fiecare culoare numărul filamentului pe care se află în imprimanta ta. Designul păstrează aceste numere; un număr pe care nu îl ia nicio culoare devine în fișier un filament nefolosit, iar {{ui:export.colors.renumber}} readuce culorile în ordinea lor.
 
-Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF. Dacă straturi plate de culoare stau unul peste altul, mai bine le păstrați ca obiecte separate sau ca pachet: într-un grup, culoarea poate pătrunde în slicer în straturile de dedesubt.
+Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF. Dacă straturi plate de culoare stau unul peste altul, mai bine le păstrați ca obiecte separate sau ca pachet: într-un grup, culoarea poate pătrunde în slicer în straturile de dedesubt. STL nu conține niciodată culori; PrusaSlicer 2.9 citește culorile pictate din 3MF (până la 15), în timp ce Cura ignoră culorile 3MF și necesită schimbarea culorii la înălțimea stratului sau fișiere separate pentru fiecare culoare.
 
 Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului)
 Selectează cutia sau grupul în care se află și deschide din nou {{ui:editor.tool.lid}}: panoul pornește de la setările capacului. Schimbă ce dorești, de exemplu {{ui:lid.slideSide}}, și apasă {{ui:lid.apply}}: capacul este modificat în locul lui, găurile și celelalte piese rămân și nu se face un al doilea capac. Doar dacă degrupezi chiar grupul propriu al cutiei, capacul este făcut ca unul nou.
 
 Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis)
+
+### Balamale și încuietori pentru capace: pe care să o aleg?
+
+La balamalele din {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} se deschide cel mai mult și suportă cleme fără ax {{ui:lid.hingeSnap}} și capace împărțite, {{ui:lid.hingeStyle.flush}} ascunde balamaua în perete (deschidere de cca. 140°), iar {{ui:lid.hingeStyle.pivot}} rotește un capac încastrat pe pini laterali (cca. 95°). La încuietorile din {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} strânge cel mai ferm (ideal cu {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprimă direct pe capac fără piese separate, iar clemele se imprimă și pe poziție cu {{ui:lid.latchInPlace}}. Dacă imprimi în PLA și deschizi des cutia, alege {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} sau {{ui:lid.latchStyle.hook}}, unde plasticul nu se îndoaie.
+
+Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis)
+
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 
 Piesa iese peste marginea platformei sau este mai înaltă decât poate construi imprimanta aleasă. Este doar un avertisment și poate fi închis. Alege-ți imprimanta în setări sau taie o piesă prea mare cu {{ui:editor.tool.split}}.
 
 Mai mult: [Când ceva nu încape](chapter:printing#when-something-does-not-fit)
 
+### Cum potrivesc și împart o placă de bază Gridfinity pentru sertarul și imprimanta mea?
+
+Alege imprimanta în {{ui:workspace.title}}, activează {{ui:prop.gridfinityLargePlate}} (până la 16 × 16 unități) și introdu dimensiunile interioare ale sertarului la {{ui:prop.gridfinityDrawerWidth}} și {{ui:prop.gridfinityDrawerDepth}}: layerling umple sertarul cu unități întregi de 42 mm și margine plină minus 0,5 mm joc. Apoi apasă {{ui:inspector.gridfinitySplit}} pentru a tăia placa pe liniile celulelor în cât mai puține piese care încap pe pat, unite prin chei {{ui:prop.gridfinitySwallowtail}}, cleme {{ui:prop.gridfinityClipNotches}} sau îmbinări {{ui:prop.gridfinityPuzzle}} fără piese separate. Bifează {{ui:inspector.gridfinitySplitOwnPlates}} pentru a pune fiecare piesă pe propria placă și {{ui:inspector.gridfinitySplitStaggered}} sau {{ui:inspector.gridfinitySplitStrips}} acolo unde sunt disponibile.
+
+Mai mult: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### De ce se lasă în sus găurile din lateralul unei piese printate?
 
 O gaură așezată orizontal trebuie acoperită printr-un pod la partea de sus, iar filamentul se lasă acolo. O gaură cu vârf în partea de sus evită asta, fiindcă fiecare strat se sprijină pe cel de dedesubt. Pentru o singură gaură, adaugă forma {{ui:shape.teardrop}}, transform-o în gaură și grupeaz-o cu piesa. Pentru multe găuri, deschide {{ui:holePattern.title}} și alege {{ui:holePattern.form.teardrop}} la {{ui:holePattern.form}}.
 
 Mai mult: [Gaura în formă de picătură](chapter:threads-and-mechanics#teardrop-hole)
+
+### De ce avertizează unealta de matrițe despre decupări inverse (undercuts) și ce pot face?
+
+O decupare inversă este un loc unde modelul este mai lat deasupra liniei de separație decât dedesubt, astfel că o piesă rigidă nu poate ieși dintr-o matriță rigidă. {{ui:editor.tool.mold}} colorează aceste zone cu roșu pe model și {{ui:mold.direction.auto}} alege direcția de deschidere cu cele mai puține blocaje (poți înclina și liber cu {{ui:mold.direction.free}}). Dacă un {{ui:mold.kind.twoPart}} tot se blochează, mută {{ui:mold.parting}} în zona cea mai lată, rotește modelul, treci la {{ui:mold.pieces.four}} pentru adâncituri pe toate laturile sau alege o matriță flexibilă din silicon ({{ui:mold.kind.box}} sau {{ui:mold.kind.skin}}).
+
+Mai mult: [Matrițe și matrițe de ștanțare](chapter:edges-and-hollowing#matrite-si-matrite-de-stantare)
 
 ## Despre layerling
 

@@ -106,9 +106,15 @@ Elle arrive toute seule. Une page ouverte remarque une nouvelle version et affic
 
 Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
 
+### Comment héberger layerling sur mon propre ordinateur ou serveur ?
+
+Il existe un démarrage rapide en une ligne pour Windows et Mac, une image Docker prête à l'emploi (`henmedia/layerling` sur Docker Hub et `ghcr.io/henmedia/layerling` pour amd64 et arm64) ainsi qu'un export statique pour tout serveur web. Servez l'export statique à la racine d'une adresse (pas dans un sous-dossier ni ouvert directement depuis le disque) ; avec un dossier `store` accessible en écriture et PHP, il offre aussi un stockage partagé. Sous Docker ou Node, `LAYERLING_SHARED_PROJECTS_DIR` active le stockage serveur partagé, et une copie locale fournit aussi le pont MCP pour les outils d'IA.
+
+Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
+
 ### Quels navigateurs et quelles tablettes conviennent ?
 
-Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ.
+Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ. Sur tablette, un appui long ouvre le menu contextuel avec {{ui:contextMenu.selectMultiple}}, deux doigts zooment et déplacent la vue, et {{ui:camera.touchRotate}} ainsi que le bouton des poignées tactiles dans la barre de vue évitent les déplacements involontaires ; un Apple Pencil ou un S Pen est plus précis que le doigt. Sur iPad ou iPhone, installez layerling via Partager → « Sur l'écran d'accueil » afin que la règle des sept jours de Safari ne supprime pas vos projets.
 
 Pour en savoir plus : [Doigts et stylet](chapter:tablet-and-touch#doigts-et-stylet)
 
@@ -212,6 +218,12 @@ Un STL est un maillage de triangles, et un très grand maillage ralentit l'édit
 
 Pour en savoir plus : [Gros maillages](chapter:files-and-saving#gros-maillages)
 
+### Pourquoi les textures de surface sont-elles longues ou ralentissent-elles mon projet ?
+
+{{ui:inspector.surfaceTexture}} subdivise le corps en un maillage dense (jusqu'à 600 000 triangles), et chaque étape d'historique conserve une copie de ce maillage en mémoire. Appliquez la texture uniquement sur les faces visibles avec {{ui:inspector.surfaceFacesPick}} (les autres gardent peu de triangles), choisissez un {{ui:inspector.surfaceSpacing}} plus large ou un {{ui:inspector.surfaceDetail}} moindre, et appliquez-la en dernier après les découpes et arrondis. Pour garder la vue 3D fluide, activez {{ui:workspace.fastMode}} dans les réglages.
+
+Pour en savoir plus : [Une texture de surface](chapter:shapes#une-texture-de-surface)
+
 ### Pourquoi manque-t-il des étapes dans mon historique ?
 
 Deux choses le raccourcissent. Le réglage {{ui:workspace.savedHistory}} garde 100 étapes par design tant que vous ne le modifiez pas, et les plus anciennes sont abandonnées. Et quand un design est trop volumineux pour être enregistré avec tout son historique, layerling l'enregistre avec la moitié des étapes, puis encore la moitié, et vous le dit. Le design lui-même est toujours enregistré en entier.
@@ -279,6 +291,12 @@ Le navigateur n'a pas pu démarrer WebGL, qui dessine la vue 3D. La cause se tro
 Pour en savoir plus : [Quand layerling semble lent](chapter:view-and-workplane#quand-layerling-semble-lent)
 
 ## Modèles importés
+
+### En venant d'un autre logiciel CAO : quels formats puis-je importer et qu'est-ce qui est conservé ?
+
+Importez en STEP dès que votre logiciel CAO l'exporte : le STEP apporte une géométrie CAO exacte (congés, chanfreins et faces courbes fonctionnent directement), les noms des pièces, les couleurs et les assemblages sous forme de lots imbriqués. STL, OBJ et 3MF arrivent en maillages de triangles (3MF et OBJ avec `.mtl` ou ZIP gardent les couleurs, et les faces peintes dans le trancheur restent peintes) ; utilisez {{ui:editor.tool.makeExact}} sur les pièces techniques pour retrouver des faces exactes. Pour la 2D, DXF importe les contours fermés sur 4 mm de haut avec trous séparés et vrais arcs, SVG devient un corps d'esquisse modifiable de 4 mm, et PNG/JPG sont vectorisés en esquisses.
+
+Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
 ### « Simplifier le maillage » ou « Rendre exact » : lequel choisir ?
 
@@ -550,7 +568,7 @@ Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs c
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisissez la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 Vous importez le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisissez donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans votre imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
 
-Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Maj+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
+Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Maj+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur. Le format STL ne transporte jamais de couleurs ; PrusaSlicer 2.9 lit les couleurs peintes 3MF (jusqu'à 15), tandis que Cura ignore les couleurs 3MF et demande un changement de filament par hauteur de couche ou un fichier séparé par couleur.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 
@@ -596,17 +614,36 @@ Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le
 Sélectionnez la boîte ou le groupe qui la contient et ouvrez de nouveau {{ui:editor.tool.lid}} : le panneau reprend les réglages du couvercle. Modifiez ce que vous souhaitez, par exemple {{ui:lid.slideSide}}, puis cliquez sur {{ui:lid.apply}} : le couvercle est modifié sur place, les trous et autres pièces restent en place et aucun second couvercle n'est créé. Ce n'est que si vous dissociez le propre groupe de la boîte que le couvercle est recréé comme un nouveau.
 
 Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-hollowing#un-couvercle-pour-un-corps-ouvert)
+
+### Charnières et fermoirs de couvercle : lequel choisir ?
+
+Pour les charnières sous {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} ouvre le plus largement et prend en charge les clips sans axe {{ui:lid.hingeSnap}} et les couvercles divisés, {{ui:lid.hingeStyle.flush}} dissimule les charnons dans la paroi (ouverture d'environ 140°) et {{ui:lid.hingeStyle.pivot}} fait pivoter un couvercle encastré sur deux axes latéraux (environ 95°). Pour les fermoirs sous {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serre le plus fort (idéal avec {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} s'imprime directement sur le couvercle sans pièce détachée et les clips s'impriment aussi en place avec {{ui:lid.latchInPlace}}. Si vous imprimez en PLA et ouvrez souvent la boîte, choisissez {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, qui tiennent sans fléchir le plastique.
+
+Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-hollowing#un-couvercle-pour-un-corps-ouvert)
+
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 
 La pièce dépasse du bord du plateau ou est plus haute que ce que peut construire l'imprimante choisie. Ce n'est qu'une indication, que l'on peut fermer. Choisissez votre imprimante dans les paramètres, ou découpez une pièce trop grande avec {{ui:editor.tool.split}}.
 
 Pour en savoir plus : [Quand quelque chose ne va pas](chapter:printing#quand-quelque-chose-ne-va-pas)
 
+### Comment ajuster et découper une plaque de base Gridfinity pour mon tiroir et mon imprimante ?
+
+Choisissez votre imprimante dans {{ui:workspace.title}}, activez {{ui:prop.gridfinityLargePlate}} (jusqu'à 16 × 16 unités) et saisissez les dimensions intérieures du tiroir sous {{ui:prop.gridfinityDrawerWidth}} et {{ui:prop.gridfinityDrawerDepth}} : layerling le remplit d'unités entières de 42 mm et d'une bordure pleine moins 0,5 mm de jeu. Cliquez ensuite sur {{ui:inspector.gridfinitySplit}} pour découper la plaque le long des cellules en un minimum de morceaux adaptés au plateau, assemblés par clés {{ui:prop.gridfinitySwallowtail}}, clips {{ui:prop.gridfinityClipNotches}} ou onglets {{ui:prop.gridfinityPuzzle}} sans pièce séparée. Cochez {{ui:inspector.gridfinitySplitOwnPlates}} pour placer chaque morceau sur son propre plateau, ainsi que {{ui:inspector.gridfinitySplitStaggered}} ou {{ui:inspector.gridfinitySplitStrips}} lorsqu'ils sont proposés.
+
+Pour en savoir plus : [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Pourquoi les trous sur le côté d'une pièce s'affaissent-ils en haut ?
 
 Un trou couché doit être ponté en haut, et le filament s'y affaisse. Un trou avec une pointe en haut l'évite, car chaque couche repose sur celle du dessous. Pour un seul trou, ajoutez la forme {{ui:shape.teardrop}}, faites-en un trou et groupez-la avec la pièce. Pour beaucoup de trous, ouvrez {{ui:holePattern.title}} et choisissez {{ui:holePattern.form.teardrop}} sous {{ui:holePattern.form}}.
 
 En savoir plus : [Goutte d'eau](chapter:threads-and-mechanics#goutte-d-eau)
+
+### Pourquoi l'outil de moule signale-t-il des contre-dépouilles, et que faire ?
+
+Une contre-dépouille est un endroit où le modèle est plus large au-dessus du plan de joint qu'en dessous, empêchant un tirage rigide de sortir d'un moule rigide. {{ui:editor.tool.mold}} colore les contre-dépouilles en rouge et {{ui:mold.direction.auto}} choisit le sens d'ouverture qui en comporte le moins (vous pouvez aussi incliner librement avec {{ui:mold.direction.free}}). Si un {{ui:mold.kind.twoPart}} reste bloqué, déplacez {{ui:mold.parting}} sur la ligne la plus large, tournez le modèle, passez à {{ui:mold.pieces.four}} pour des creux sur tous les côtés, ou choisissez un moule souple en silicone ({{ui:mold.kind.box}} ou {{ui:mold.kind.skin}}).
+
+Pour en savoir plus : [Moules et matrices](chapter:edges-and-hollowing#moules-et-matrices)
 
 ## À propos de layerling
 

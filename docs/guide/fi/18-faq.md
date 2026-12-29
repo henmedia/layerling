@@ -106,9 +106,15 @@ Automaattisesti. Avoinna oleva sivu huomaa uuden version ja näyttää kortin uu
 
 Lisätietoja: [Päivitykset](chapter:offline-and-install#updates)
 
+### Miten käytän layerlingiä omalla tietokoneella tai palvelimella?
+
+Käytettävissä on yksirivinen pika-aloitus Windowsille ja Macille, valmis Docker-kuva (`henmedia/layerling` Docker Hubissa ja `ghcr.io/henmedia/layerling` amd64- ja arm64-arkkitehtuureille) sekä staattinen vienti mille tahansa verkkopalvelimelle. Staattinen vienti on sijoitettava osoitteen juureen (ei alikansioon eikä avattuna suoraan levyltä); kirjoitettavan `store`-kansion ja PHP:n kanssa se tarjoaa myös jaetun projektitallennuksen. Dockerissa tai Nodessa `LAYERLING_SHARED_PROJECTS_DIR` ottaa käyttöön jaetun palvelintallennuksen, ja paikallinen kopio sisältää myös MCP-sillan tekoälytyökaluille.
+
+Lisätietoja: [Oma isännöinti](chapter:offline-and-install#oma-isaennoeinti)
+
 ### Mitkä selaimet ja tabletit toimivat?
 
-Chrome, Edge, Firefox ja Safari tietokoneella, tabletilla tai puhelimella; 3D-näkymä edellyttää WebGL-tukea. Muutamat toiminnot onnistuvat vain Chromessa ja Edgessä: kirjoittaminen suoraan omiin tiedostoihin ja kansioihin, varmuuskopiokansio sekä .lyl-tiedostojen avaaminen kaksoisnapsautuksella. Tabletilla sormi vastaa hiiren vasenta painiketta. Myös Brave pystyy kirjoittamaan omiin tiedostoihin ja varmuuskopiokansioon, kun avaat osoitteen `brave://flags`, asetat kohdan **File System Access API** tilaan Enabled ja käynnistät Braven uudelleen; oletuksena se on pois päältä.
+Chrome, Edge, Firefox ja Safari tietokoneella, tabletilla tai puhelimella; 3D-näkymä edellyttää WebGL-tukea. Muutamat toiminnot onnistuvat vain Chromessa ja Edgessä: kirjoittaminen suoraan omiin tiedostoihin ja kansioihin, varmuuskopiokansio sekä .lyl-tiedostojen avaaminen kaksoisnapsautuksella. Tabletilla sormi vastaa hiiren vasenta painiketta. Myös Brave pystyy kirjoittamaan omiin tiedostoihin ja varmuuskopiokansioon, kun avaat osoitteen `brave://flags`, asetat kohdan **File System Access API** tilaan Enabled ja käynnistät Braven uudelleen; oletuksena se on pois päältä. Tabletilla pitkä painallus avaa kontekstivalikon ja {{ui:contextMenu.selectMultiple}}-tilan, kaksi sormea zoomaa ja siirtää näkymää, ja näkymäpalkin {{ui:camera.touchRotate}} sekä kosketuskahvapainike estävät vahingossa siirtämisen; Apple Pencil tai S Pen toimii sormea tarkemmin. Asenna layerling iPadilla tai iPhonella valitsemalla Jaa → ”Lisää Koti-valikkoon”, jotta Safarin seitsemän päivän sääntö ei poista mallejasi.
 
 Lisätietoja: [Sormet ja kynä](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ STL on kolmioverkko, ja hyvin suuri verkko hidastaa editoria, kuluttaa paljon mu
 
 Lisätietoja: [Suuret verkot](chapter:files-and-saving#large-meshes)
 
+### Miksi pintakuviot kestävät kauan tai hidastavat mallia?
+
+{{ui:inspector.surfaceTexture}} jakaa kappaleen tiheäksi kolmioverkoksi (jopa 600 000 kolmiota), ja jokainen kumoamisaskel säilyttää kopiosta version muistissa. Lisää kuvio vain näkyville pinnoille työkalulla {{ui:inspector.surfaceFacesPick}} (muut pinnat säilyttävät vain vähän kolmioita), käytä harvempaa arvoa {{ui:inspector.surfaceSpacing}} tai pienempää arvoa {{ui:inspector.surfaceDetail}}, ja lisää pintakuvio vasta viimeiseksi leikkausten ja pyöristysten jälkeen. Ota asetuksista käyttöön {{ui:workspace.fastMode}}, jotta 3D-näkymä pysyy sujuvana.
+
+Lisätietoja: [Pintakuviointi](chapter:shapes#pintakuviointi)
+
 ### Miksi historiastani puuttuu vaiheita?
 
 Kaksi asiaa lyhentää sitä. Asetus {{ui:workspace.savedHistory}} säilyttää 100 vaihetta suunnitelmaa kohden, ellet muuta sitä, ja vanhemmat pudotetaan pois. Lisäksi kun suunnitelma on liian suuri tallennettavaksi koko historiansa kanssa, layerling tallentaa siitä ensin puolet vaiheista, sitten jälleen puolet, ja ilmoittaa tästä sinulle. Itse suunnitelma tallentuu aina kokonaisena.
@@ -279,6 +291,12 @@ Selain ei pystynyt käynnistämään WebGL:ää, joka piirtää 3D-näkymän. Sy
 Lisätietoja: [Kun layerling tuntuu hitaalta](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## Tuodut mallit
+
+### Siirryn toisesta CAD-ohjelmasta: mitä tiedostomuotoja voin tuoda ja mitä mukana tulee?
+
+Tuo STEP aina kun CAD-ohjelmasi vie sitä: STEP tuo tarkan CAD-geometrian (pyöristykset, viisteet ja kaarevat pinnat toimivat suoraan), osien nimet, värit ja kokoonpanot sisäkkäisinä nippuina. STL, OBJ ja 3MF tulevat kolmioverkkoina (3MF ja OBJ `.mtl`- tai ZIP-tiedostonsa kanssa säilyttävät värit, ja viipalointiohjelmassa maalatut 3MF-pinnat säilyvät); käytä teknisille verkoille {{ui:editor.tool.makeExact}} tarkkojen pintojen palauttamiseen. 2D-ääriviivoissa DXF tuo suljetut muodot 4 mm korkeina erillisine reikineen ja aitoine kaarineen, SVG tulee muokattavana 4 mm luonnoskappaleena, ja PNG/JPG-kuvat jäljennetään luonnoksiksi.
+
+Lisätietoja: [Tuonti](chapter:files-and-saving#tuonti)
 
 ### ”Yksinkertaista verkko” vai ”Tee tarkaksi”: kumpi valitaan?
 
@@ -550,7 +568,7 @@ Vie 3MF-muodossa. Jokainen kappale säilyttää värinsä, ja usealla värillä 
 Mitkä tahansa kaksi muuta väriä voit yhdistää kohdassa {{ui:export.colors.combine}}, jossa valitset poistuvan värin ja värin, joksi se muuttuu. Samalla pääset eroon myös melkein kokonaan päällemaalatusta väristä, jonka viimeiset pilkut muodostivat yhä oman filamentin.
 Tuotko 3MF:n Bambu Studion projektiin, joka on jo auki? Silloin Bambu Studio pitää projektin filamentit ja maalaa maalatut pinnat tiedoston numeroilla: pinkki, joka on tiedostossa filamentti 2, tulee projektin filamentille 2. Valitse siksi vientiikkunassa jokaiselle värille sen filamentin numero, jolla väri on tulostimessasi. Malli muistaa numerot; numero, jota millään värillä ei ole, on tiedostossa käyttämätön filamentti, ja {{ui:export.colors.renumber}} palauttaa värit järjestykseensä.
 
-Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden värejä suoraan mukaan, valitse kaikki osat, napsauta työkalua {{ui:editor.tool.group}}, kytke asetus {{ui:inspector.multicolor}} päälle ([[Shift+M]]) ja vie 3MF uudelleen. Jos litteät värikerrokset ovat päällekkäin, pidä ne mieluummin erillisinä kappaleina tai nippuna: ryhmässä väri voi viipalointiohjelmassa valua alla oleviin kerroksiin.
+Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden värejä suoraan mukaan, valitse kaikki osat, napsauta työkalua {{ui:editor.tool.group}}, kytke asetus {{ui:inspector.multicolor}} päälle ([[Shift+M]]) ja vie 3MF uudelleen. Jos litteät värikerrokset ovat päällekkäin, pidä ne mieluummin erillisinä kappaleina tai nippuna: ryhmässä väri voi viipalointiohjelmassa valua alla oleviin kerroksiin. STL ei koskaan sisällä värejä; PrusaSlicer 2.9 lukee 3MF:n maalatut värit (enintään 15), kun taas Cura ohittaa 3MF-värit ja tarvitsee värinvaihdon kerroskorkeuden mukaan tai erilliset tiedostot kullekin värille.
 
 Lisätietoja: [Maalaaminen usealla värillä](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-
 Valitse laatikko tai ryhmä, jossa se on, ja avaa {{ui:editor.tool.lid}} uudelleen: paneeli alkaa kannen asetuksista. Muuta haluamasi asetukset, esimerkiksi {{ui:lid.slideSide}}, ja paina {{ui:lid.apply}}: kansi päivittyy paikallaan, reiät ja muut osat säilyvät eikä toista kantta luoda. Vain jos purat itse laatikon oman ryhmän, kansi tehdään uutena.
 
 Lisätietoja: [Kansi avoimelle kappaleelle](chapter:edges-and-hollowing#kansi-avoimelle-kappaleelle)
+
+### Kannen saranat ja salvat: minkä valitsen?
+
+Saranoista kohdassa {{ui:lid.hingeStyle}} {{ui:lid.hingeStyle.outside}} avautuu leveimmälle ja tukee tapittomia {{ui:lid.hingeSnap}}-klipsejä ja jaettuja kansia, {{ui:lid.hingeStyle.flush}} upottaa nivelet seinämään (avautuu noin 140°) ja {{ui:lid.hingeStyle.pivot}} kääntää upotetun kannen sivutapeilla (noin 95°). Salvoista kohdassa {{ui:lid.latchStyle}} {{ui:lid.latchStyle.draw}} kiristää tiukimmin (paras tiivisteen {{ui:lid.gasket}} kanssa), {{ui:lid.latchStyle.snap}} tulostuu suoraan kanteen ilman irto-osia ja klipsisalvat tulostuvat myös paikoilleen asetuksella {{ui:lid.latchInPlace}}. Jos tulostat PLA:sta ja avaat laatikkoa usein, valitse {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} tai {{ui:lid.latchStyle.hook}}, joissa muovi ei taivu.
+
+Lisätietoja: [Kansi avoimelle kappaleelle](chapter:edges-and-hollowing#kansi-avoimelle-kappaleelle)
+
 ### Miksi layerling sanoo, että osa ei mahdu tulostimeen?
 
 Osa ulottuu tulostusalustan reunan yli tai on korkeampi kuin valitsemasi tulostin pystyy tulostamaan. Kyseessä on vain huomautus, jonka voi sulkea. Valitse oma tulostimesi asetuksista tai katkaise liian suuri osa työkalulla {{ui:editor.tool.split}}.
 
 Lisätietoja: [Kun jokin ei mahdu](chapter:printing#when-something-does-not-fit)
 
+### Miten sovitan ja jaan Gridfinity-pohjalevyn laatikkoon ja tulostimelle?
+
+Valitse tulostimesi kohdassa {{ui:workspace.title}}, kytke {{ui:prop.gridfinityLargePlate}} päälle (enintään 16 × 16 yksikköä) ja syötä laatikon sisämitat kohtiin {{ui:prop.gridfinityDrawerWidth}} ja {{ui:prop.gridfinityDrawerDepth}}: layerling täyttää laatikon kokonaisilla 42 mm yksiköillä ja kiinteällä reunuksella vähentäen 0,5 mm välystä. Napsauta sitten {{ui:inspector.gridfinitySplit}} leikataksesi levyn ruutulinjoja pitkin mahdollisimman harvaan tulostusalustalle mahtuvaan palaan, jotka yhdistetään {{ui:prop.gridfinitySwallowtail}}-kiiloilla, {{ui:prop.gridfinityClipNotches}}-klipseillä tai {{ui:prop.gridfinityPuzzle}}-liitoksilla ilman irto-osia. Valitse {{ui:inspector.gridfinitySplitOwnPlates}} jokaisen palan asettamiseksi omalle tulostusalustalleen sekä {{ui:inspector.gridfinitySplitStaggered}} tai {{ui:inspector.gridfinitySplitStrips}}, kun ne ovat käytettävissä.
+
+Lisätietoja: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Miksi tulosteen kyljessä olevien reikien yläreuna painuu kasaan?
 
 Vaakasuorassa oleva reikä joudutaan silloittamaan yläreunastaan, jolloin filamentti notkahtaa alaspäin. Yläreunastaan teräväkärkinen reikä välttää tämän, koska jokainen kerros lepää alemman kerroksen päällä. Yksittäistä reikää varten lisää muoto {{ui:shape.teardrop}}, muuta se reiäksi ja ryhmitä osan kanssa. Useita reikiä varten avaa työkalu {{ui:holePattern.title}} ja valitse kenttään {{ui:holePattern.form}} vaihtoehto {{ui:holePattern.form.teardrop}}.
 
 Lisätietoja: [Pisaranmuotoinen reikä](chapter:threads-and-mechanics#teardrop-hole)
+
+### Miksi muottityökalu varoittaa päästöesteistä, ja mitä voin tehdä?
+
+Päästöeste (undercut) on kohta, jossa malli on jakolinjan yläpuolella leveämpi kuin alapuolella, jolloin jäykkä valu ei irtoa jäykästä muotista. {{ui:editor.tool.mold}} värjää päästöesteet punaisiksi ja {{ui:mold.direction.auto}} valitsee avautumissuunnan, jossa niitä on vähiten (voit myös kallistaa vapaasti asetuksella {{ui:mold.direction.free}}). Jos {{ui:mold.kind.twoPart}} jää silti kiinni, siirrä {{ui:mold.parting}} leveimpään kohtaan, käännä mallia, vaihda joka puolelta syvennetyille muodoille {{ui:mold.pieces.four}} tai valitse joustava silikonimuotti ({{ui:mold.kind.box}} tai {{ui:mold.kind.skin}}).
+
+Lisätietoja: [Muotit ja leimasimet](chapter:edges-and-hollowing#muotit-ja-leimasimet)
 
 ## Tietoja layerling-ohjelmasta
 

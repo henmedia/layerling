@@ -106,9 +106,15 @@ Magától. A nyitott oldal észreveszi az új változatot, és megjelenít egy k
 
 Bővebben: [Frissítések](chapter:offline-and-install#frissitesek)
 
+### Hogyan futtathatom a layerlinget saját gépen vagy szerveren?
+
+Elérhető egysoros gyorsindítás Windowsra és Macre, kész Docker-kép (`henmedia/layerling` a Docker Hubon és `ghcr.io/henmedia/layerling` amd64 és arm64 rendszerekre), valamint statikus export bármely webszerverhez. A statikus exportot a cím gyökeréből kell kiszolgálni (nem almappából és nem közvetlenül lemezről megnyitva); írható `store` mappával és PHP-vel megosztott projekttárhelyet is ad. Dockerben vagy Node alatt a `LAYERLING_SHARED_PROJECTS_DIR` kapcsolja be a közös szervertárhelyet, a helyi példány pedig az AI-eszközök MCP-hídját is biztosítja.
+
+Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
+
 ### Mely böngészők és táblagépek működnek?
 
-A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy telefonon; a 3D nézethez WebGL kell. Néhány dolgot csak a Chrome és az Edge tud: a saját fájljaidba és mappáidba írást, a mentési mappát és a .lyl-fájlok dupla kattintással való megnyitását. Táblagépen az ujj azt teszi, amit a bal egérgomb. A Brave is tud írni a saját fájljaidba és a biztonsági mentés mappájába, ha megnyitod a `brave://flags` oldalt, a **File System Access API** beállítást Enabled értékre állítod, és újraindítod a Brave-et; ott alapból ki van kapcsolva.
+A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy telefonon; a 3D nézethez WebGL kell. Néhány dolgot csak a Chrome és az Edge tud: a saját fájljaidba és mappáidba írást, a mentési mappát és a .lyl-fájlok dupla kattintással való megnyitását. Táblagépen az ujj azt teszi, amit a bal egérgomb. A Brave is tud írni a saját fájljaidba és a biztonsági mentés mappájába, ha megnyitod a `brave://flags` oldalt, a **File System Access API** beállítást Enabled értékre állítod, és újraindítod a Brave-et; ott alapból ki van kapcsolva. Tableten a hosszú nyomás nyitja meg a jobb klikk menüt és a {{ui:contextMenu.selectMultiple}} módot, két ujjal nagyíthatsz és mozgathatsz, a nézetsáv {{ui:camera.touchRotate}} és érintőfogantyú-gombja pedig megelőzi a véletlen elmozdítást; az Apple Pencil vagy S Pen pontosabb az ujjnál. iPaden vagy iPhone-on telepítsd a layerlinget a Megosztás → „Főképernyőhöz adás” paranccsal, hogy a Safari hétnapos szabálya ne törölje a terveidet.
 
 Bővebben: [Ujjak és érintőtoll](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ Az STL háromszögekből álló háló, és egy nagyon nagy háló lelassítja a
 
 Bővebben: [Nagy hálók](chapter:files-and-saving#nagy-halok)
 
+### Miért tartanak sokáig a felületi textúrák, vagy miért lassítják a tervet?
+
+A {{ui:inspector.surfaceTexture}} sűrű háromszöghálóra osztja a testet (akár 600 000 háromszögre), és minden visszavonási lépés megőrzi ennek a hálónak egy másolatát a memóriában. Tedd a mintát csak a látható lapokra a {{ui:inspector.surfaceFacesPick}} segítségével (a többi lap kevés háromszöget tart meg), válassz ritkább {{ui:inspector.surfaceSpacing}} vagy kisebb {{ui:inspector.surfaceDetail}} értéket, és a textúrát a vágások és lekerekítések után, legutoljára add hozzá. A sima 3D-nézethez kapcsold be a beállításokban a {{ui:workspace.fastMode}} módot.
+
+Bővebben: [Felületi textúra](chapter:shapes#felueleti-textura)
+
 ### Miért hiányoznak lépések az előzményeimből?
 
 Két dolog rövidíti le. A {{ui:workspace.savedHistory}} beállítás tervenként 100 lépést tart meg, amíg meg nem változtatod, a régebbiek pedig elvesznek. És ha egy terv túl nagy ahhoz, hogy a teljes előzményeivel mentse, a layerling a lépések felével menti el, aztán megint a felével, és ezt közli veled. Maga a terv mindig teljes egészében mentődik.
@@ -279,6 +291,12 @@ A böngésző nem tudta elindítani a WebGL-t, amely a 3D nézetet rajzolja. Az 
 Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-layerling-lassunak-tunik)
 
 ## Importált modellek
+
+### Másik CAD-programból érkezem: milyen fájlokat importálhatok, és mi jön át?
+
+Importálj STEP-et, amikor a CAD-programod képes exportálni: a STEP pontos CAD-geometriát (a lekerekítések, letörések és ívelt felületek közvetlenül működnek), alkatrészneveket, színeket és összeállításokat hoz be egymásba ágyazott kötegekként. Az STL, OBJ és 3MF háromszöghálóként érkezik (a 3MF és a `.mtl`-lel vagy ZIP-pel érkező OBJ megtartja a színeket, a szeletelőben festett 3MF-lapok pedig festettek maradnak); műszaki hálókon a {{ui:editor.tool.makeExact}} állítja vissza a pontos felületeket. 2D-körvonalakhoz a DXF 4 mm magas zárt formákat hoz be külön furatokkal és valódi ívekkel, az SVG szerkeszthető 4 mm-es vázlattest lesz, a PNG/JPG képeket pedig vázlattá rajzolja át.
+
+Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
 ### „Háló egyszerűsítése” vagy „Pontossá tétel”: melyiket válasszam?
 
@@ -550,7 +568,7 @@ Exportálj 3MF-et. Minden test megtartja a színét, a több színnel festett te
 Bármely két másik színt a {{ui:export.colors.combine}} alatt vonhatsz össze: válaszd ki a megszűnő színt és azt, amivé válik. Így eltűnik az a szín is, amelyet szinte mindenhol átfestettél, de az utolsó morzsái mégis külön filamentet kaptak.
 Egy már megnyitott Bambu Studio projektbe importálod a 3MF-et? Ekkor a Bambu Studio megtartja a projekt filamentjeit, és a festett felületeket a fájl számaival festi: a fájlban 2-es filamentként szereplő rózsaszín a projekt 2-es filamentjére kerül. Ezért az exportálás ablakában minden színhez válaszd ki annak a filamentnek a számát, amelyen a nyomtatódban van. A terv megjegyzi ezeket a számokat; az a szám, amelyet egyik szín sem kap, a fájlban nem használt filament lesz, és a(z) {{ui:export.colors.renumber}} visszaállítja a színek sorrendjét.
 
-Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként. Ha lapos színrétegek vannak egymáson, inkább hagyja őket külön testekként vagy kötegként: csoportnál a szín a szeletelőben átütheti az alatta lévő rétegeket.
+Ha a szeletelője, például a Creality Print, nem veszi át a különálló testek színeit, jelölje ki az összes alkatrészt, kattintson a {{ui:editor.tool.group}} gombra, kapcsolja be a {{ui:inspector.multicolor}} beállítást ([[Shift+M]]), és exportálja újra 3MF-ként. Ha lapos színrétegek vannak egymáson, inkább hagyja őket külön testekként vagy kötegként: csoportnál a szín a szeletelőben átütheti az alatta lévő rétegeket. Az STL soha nem tárol színeket; a PrusaSlicer 2.9 beolvassa a 3MF festett színeit (legfeljebb 15 színt), míg a Cura figyelmen kívül hagyja a 3MF színeket, és rétegmagasság szerinti színváltást vagy színenként külön fájlokat igényel.
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 
@@ -596,17 +614,36 @@ Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese)
 Jelöld ki a dobozt vagy a csoportot, amelyben van, és nyisd meg újra a {{ui:editor.tool.lid}} eszközt: a panel a fedél beállításaival indul. Változtasd meg, amit szeretnél, például a {{ui:lid.slideSide}} beállítást, és kattints a {{ui:lid.apply}} gombra: a fedél a helyén frissül, a lyukak és más részek megmaradnak, és nem készül második fedél. Csak ha magának a doboznak a csoportját is felbontod, készül új fedél.
 
 Bővebben: [Fedél nyitott testhez](chapter:edges-and-hollowing#fedel-nyitott-testhez)
+
+### Fedélzsanérok és zárak: melyiket válasszam?
+
+A {{ui:lid.hingeStyle}} zsanérjai közül a {{ui:lid.hingeStyle.outside}} nyílik a legszélesebbre és támogatja a csap nélküli {{ui:lid.hingeSnap}} pattintást meg az osztott fedeleket, a {{ui:lid.hingeStyle.flush}} a falba rejti a zsanért (kb. 140°-ig nyílik), a {{ui:lid.hingeStyle.pivot}} pedig oldalsó csapokon fordítja a süllyesztett fedelet (kb. 95°). A {{ui:lid.latchStyle}} zárak közül a {{ui:lid.latchStyle.draw}} szorít legerősebben ({{ui:lid.gasket}} mellé ideális), a {{ui:lid.latchStyle.snap}} külön alkatrészek nélkül közvetlenül a fedélre nyomtatódik, a kapcsok pedig {{ui:lid.latchInPlace}} opcióval egyben is nyomtathatók. Ha PLA-ból nyomtatsz és gyakran nyitod a dobozt, válaszd a {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} vagy {{ui:lid.latchStyle.hook}} megoldást, ahol nem hajlik a műanyag.
+
+Bővebben: [Fedél nyitott testhez](chapter:edges-and-hollowing#fedel-nyitott-testhez)
+
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 
 Az alkatrész túlnyúlik a tárgyasztal szélén, vagy magasabb, mint amit a kiválasztott nyomtató nyomtatni tud. Ez csak egy figyelmeztetés, és bezárható. Válaszd ki a nyomtatódat a beállításokban, vagy vágd szét a túl nagy alkatrészt ezzel: {{ui:editor.tool.split}}.
 
 Bővebben: [Ha valami nem fér el](chapter:printing#ha-valami-nem-fer-el)
 
+### Hogyan illeszthetek és oszthatok fel egy Gridfinity alaplapot a fiókomhoz és a nyomtatómhoz?
+
+Válaszd ki a nyomtatódat a {{ui:workspace.title}} ablakban, kapcsold be a {{ui:prop.gridfinityLargePlate}} opciót (akár 16 × 16 egységig), és add meg a fiók belső méretét a {{ui:prop.gridfinityDrawerWidth}} és {{ui:prop.gridfinityDrawerDepth}} mezőkben: a layerling teljes 42 mm-es egységekkel és tömör kerettel tölti ki, 0,5 mm játékkal. Ezután kattints az {{ui:inspector.gridfinitySplit}} gombra, amely a cellavonalak mentén a legkevesebb nyomtatható darabra vágja, {{ui:prop.gridfinitySwallowtail}} ékekkel, {{ui:prop.gridfinityClipNotches}} kapcsokkal vagy külön alkatrész nélküli {{ui:prop.gridfinityPuzzle}} fülekkel összeillesztve. Jelöld be az {{ui:inspector.gridfinitySplitOwnPlates}} opciót, hogy minden darab saját tárgyasztalra kerüljön, valamint ahol elérhető, a {{ui:inspector.gridfinitySplitStaggered}} vagy {{ui:inspector.gridfinitySplitStrips}} kapcsolót.
+
+Bővebben: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Miért lóg be felül a nyomat oldalán lévő lyuk?
 
 A vízszintes lyukat felül át kell hidalni, és ott a filament belóg. A felül csúcsos lyuk ezt elkerüli, mert minden réteg az alatta lévőn nyugszik. Egyetlen lyukhoz add hozzá a(z) {{ui:shape.teardrop}} alakzatot, tedd kivágássá, és csoportosítsd az alkatrésszel. Sok lyukhoz nyisd meg a(z) {{ui:holePattern.title}} eszközt, és a(z) {{ui:holePattern.form}} alatt válaszd a(z) {{ui:holePattern.form.teardrop}} elemet.
 
 Bővebben: [Csepp alakú lyuk](chapter:threads-and-mechanics#csepp-alaku-lyuk)
+
+### Miért figyelmeztet az öntőforma-eszköz alámetszésekre, és mit tehetek?
+
+Alámetszés ott keletkezik, ahol a minta az osztóvonal felett szélesebb, mint alatta, így a merev öntvény nem jön ki a merev formából. A {{ui:editor.tool.mold}} pirossal jelöli az alámetszéseket, a {{ui:mold.direction.auto}} pedig a legkevesebb alámetszéssel járó nyitási irányt választja ({{ui:mold.direction.free}} móddal szabadon is dönthető). Ha a {{ui:mold.kind.twoPart}} így is beszorul, told a {{ui:mold.parting}} vonalat a legszélesebb részre, forgasd el a mintát, minden oldalról bemélyedő formánál válts {{ui:mold.pieces.four}} módra, vagy válassz rugalmas szilikonformát ({{ui:mold.kind.box}} vagy {{ui:mold.kind.skin}}).
+
+Bővebben: [Öntőformák és matricák](chapter:edges-and-hollowing#oentoformak-es-matricak)
 
 ## A layerlingről
 

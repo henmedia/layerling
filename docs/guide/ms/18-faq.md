@@ -106,9 +106,15 @@ Secara automatik. Halaman yang terbuka akan mengesan versi baharu dan memaparkan
 
 Lagi: [Kemas kini](chapter:offline-and-install#updates)
 
+### Bagaimanakah saya menjalankan layerling pada komputer atau pelayan sendiri?
+
+Terdapat mula pantas satu baris untuk Windows dan Mac, imej Docker sedia guna (`henmedia/layerling` di Docker Hub dan `ghcr.io/henmedia/layerling` untuk amd64 dan arm64), serta eksport statik untuk mana-mana pelayan web. Hidangkan eksport statik pada akar alamat (bukan dalam subfolder dan bukan dibuka terus dari cakera); dengan folder `store` boleh tulis dan PHP ia juga menyediakan storan projek bersama. Pada Docker atau Node, `LAYERLING_SHARED_PROJECTS_DIR` mengaktifkan storan pelayan bersama, dan salinan tempatan turut menyediakan jambatan MCP untuk alat AI.
+
+Lagi: [Menjalankannya sendiri](chapter:offline-and-install#menjalankannya-sendiri)
+
 ### Pelayar dan tablet manakah yang berfungsi?
 
-Chrome, Edge, Firefox dan Safari, pada komputer, tablet atau telefon; paparan 3D memerlukan WebGL. Beberapa perkara hanya boleh dilakukan oleh Chrome dan Edge: menulis ke dalam fail dan folder anda sendiri, folder sandaran dan membuka fail .lyl dengan klik dua kali. Pada tablet, jari melakukan perkara yang sama seperti butang kiri tetikus. Brave juga boleh menulis ke dalam fail anda sendiri dan folder sandaran sebaik sahaja anda membuka `brave://flags`, menetapkan **File System Access API** kepada Enabled dan melancarkan semula Brave; ia dimatikan di situ pada mulanya.
+Chrome, Edge, Firefox dan Safari, pada komputer, tablet atau telefon; paparan 3D memerlukan WebGL. Beberapa perkara hanya boleh dilakukan oleh Chrome dan Edge: menulis ke dalam fail dan folder anda sendiri, folder sandaran dan membuka fail .lyl dengan klik dua kali. Pada tablet, jari melakukan perkara yang sama seperti butang kiri tetikus. Brave juga boleh menulis ke dalam fail anda sendiri dan folder sandaran sebaik sahaja anda membuka `brave://flags`, menetapkan **File System Access API** kepada Enabled dan melancarkan semula Brave; ia dimatikan di situ pada mulanya. Pada tablet, tekan lama membuka menu klik kanan bersama {{ui:contextMenu.selectMultiple}}, dua jari mengezum dan menggerakkan paparan, manakala {{ui:camera.touchRotate}} dan butang pemegang sentuh dalam bar paparan mengelakkan pergerakan tidak sengaja; Apple Pencil atau S Pen berfungsi lebih tepat daripada jari. Pada iPad atau iPhone, pasang layerling melalui Kongsi → “Tambah ke Skrin Utama” supaya peraturan tujuh hari Safari tidak memadamkan reka bentuk anda.
 
 Lagi: [Jari dan stilus](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ STL ialah mesh segi tiga, dan yang terlalu besar menjadikan editor lebih perlaha
 
 Lagi: [Mesh besar](chapter:files-and-saving#large-meshes)
 
+### Mengapakah tekstur permukaan mengambil masa lama atau memperlahankan reka bentuk saya?
+
+{{ui:inspector.surfaceTexture}} membahagikan jasad kepada jejaring segi tiga halus (sehingga 600,000 segi tiga), dan setiap langkah buat asal menyimpan salinan jejaring itu dalam memori. Sapukan tekstur hanya pada permukaan yang kelihatan dengan {{ui:inspector.surfaceFacesPick}} (permukaan lain kekal sedikit segi tiga), gunakan {{ui:inspector.surfaceSpacing}} lebih kasar atau {{ui:inspector.surfaceDetail}} lebih rendah, dan sapukan tekstur paling akhir selepas memotong dan membulatkan. Untuk paparan 3D yang lancar, hidupkan {{ui:workspace.fastMode}} dalam tetapan.
+
+Lagi: [Tekstur permukaan](chapter:shapes#tekstur-permukaan)
+
 ### Mengapakah terdapat langkah yang hilang daripada sejarah saya?
 
 Dua perkara memendekkannya. Tetapan {{ui:workspace.savedHistory}} menyimpan 100 langkah bagi setiap reka bentuk melainkan anda menukarnya, dan langkah yang lebih lama akan digugurkan. Selain itu, apabila reka bentuk terlalu besar untuk disimpan bersama keseluruhan sejarahnya, layerling menyimpannya dengan separuh daripada langkah tersebut, kemudian separuh lagi, dan memaklumkan kepada anda. Reka bentuk itu sendiri sentiasa disimpan sepenuhnya.
@@ -279,6 +291,12 @@ Pelayar tidak dapat memulakan WebGL, yang melukis paparan 3D. Puncanya terletak 
 Lagi: [Apabila layerling terasa perlahan](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## Model yang diimport
+
+### Beralih daripada program CAD lain: jenis fail apakah yang boleh diimport dan apakah yang dibawa bersama?
+
+Import STEP apabila program CAD anda mengeksportnya: STEP membawa geometri CAD tepat (bulatan tepi, serongan dan permukaan melengkung berfungsi terus), nama bahagian, warna dan pemasangan sebagai berkas bersarang. STL, OBJ dan 3MF masuk sebagai jejaring segi tiga (3MF dan OBJ dengan `.mtl` atau ZIP mengekalkan warna, dan permukaan 3MF yang dicat dalam penghiris kekal dicat); jalankan {{ui:editor.tool.makeExact}} pada jejaring teknikal untuk membina semula permukaan tepat. Untuk garis luar 2D, DXF mengimport bentuk tertutup setinggi 4 mm dengan lubang berasingan dan lengkok sebenar, SVG menjadi jasad lakaran 4 mm boleh disunting, dan gambar PNG/JPG disurih menjadi lakaran.
+
+Lagi: [Mengimport](chapter:files-and-saving#mengimport)
 
 ### "Ringkaskan jejaring" atau "Jadikan tepat": yang mana satu?
 
@@ -550,7 +568,7 @@ Eksport 3MF. Setiap badan mengekalkan warnanya, dan badan yang dicat dengan bebe
 Mana-mana dua warna lain boleh disatukan di bawah {{ui:export.colors.combine}}: pilih warna yang mahu diganti dan warna yang menjadi gantinya. Ini juga membersihkan warna yang hampir seluruhnya telah anda cat semula, yang beberapa titik terakhirnya masih menghasilkan filamen tersendiri.
 Mengimport 3MF ke dalam projek Bambu Studio yang sudah dibuka? Maka Bambu Studio mengekalkan filamen projek dan mewarna permukaan yang diwarnakan dengan nombor dalam fail: merah jambu yang menjadi filamen 2 dalam fail masuk pada filamen 2 projek. Jadi dalam tetingkap eksport, pilih bagi setiap warna nombor filamen tempat warna itu berada dalam pencetak anda. Reka bentuk menyimpan nombor ini; nombor yang tidak diambil oleh mana-mana warna menjadi filamen yang tidak digunakan dalam fail, dan {{ui:export.colors.renumber}} mengembalikan warna mengikut tertibnya.
 
-Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula. Jika lapisan warna rata bertindan, lebih baik kekalkannya sebagai badan berasingan atau berkas: pada kumpulan, warna boleh meresap ke lapisan di bawah dalam slicer.
+Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan berasingan, pilih semua bahagian, klik {{ui:editor.tool.group}}, hidupkan {{ui:inspector.multicolor}} ([[Shift+M]]) dan eksport 3MF semula. Jika lapisan warna rata bertindan, lebih baik kekalkannya sebagai badan berasingan atau berkas: pada kumpulan, warna boleh meresap ke lapisan di bawah dalam slicer. STL tidak pernah membawa warna; PrusaSlicer 2.9 membaca warna cat 3MF (sehingga 15), manakala Cura mengabaikan warna 3MF dan memerlukan pertukaran warna mengikut ketinggian lapisan atau fail berasingan bagi setiap warna.
 
 Lagi: [Mengecat dalam beberapa warna](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ Lagi: [Memeriksa kelegaan](chapter:measuring-and-notes#memeriksa-kelegaan)
 Pilih kotak atau kumpulan yang mengandungi kotak itu dan buka {{ui:editor.tool.lid}} semula: panel bermula daripada tetapan penutup sedia ada. Ubah apa yang anda mahu, contohnya {{ui:lid.slideSide}}, dan tekan {{ui:lid.apply}}: penutup diubah di tempatnya, lubang dan bahagian lain kekal, dan tiada penutup kedua dibuat. Hanya jika anda menyahkumpulan kumpulan kotak itu sendiri barulah penutup dibuat sebagai penutup baharu.
 
 Lagi: [Penutup untuk jasad terbuka](chapter:edges-and-hollowing#penutup-untuk-jasad-terbuka)
+
+### Engsel dan selak penutup: yang manakah harus saya pilih?
+
+Bagi engsel di bawah {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} terbuka paling luas serta menyokong klip tanpa pin {{ui:lid.hingeSnap}} dan penutup terpisah, {{ui:lid.hingeStyle.flush}} menyembunyikan buku engsel di dalam dinding (terbuka sekitar 140°), dan {{ui:lid.hingeStyle.pivot}} memutarkan penutup terbenam pada pin sisi (sekitar 95°). Bagi selak di bawah {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} menarik paling kuat (terbaik dengan {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} dicetak terus pada penutup tanpa bahagian longgar, dan selak klip juga boleh dicetak di tempatnya dengan {{ui:lid.latchInPlace}}. Jika anda mencetak dengan PLA dan kerap membuka kotak, pilih {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} atau {{ui:lid.latchStyle.hook}} yang mengunci tanpa membengkokkan plastik.
+
+Lagi: [Penutup untuk jasad terbuka](chapter:edges-and-hollowing#penutup-untuk-jasad-terbuka)
+
 ### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
 
 Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}.
 
 Lagi: [Apabila sesuatu tidak muat](chapter:printing#when-something-does-not-fit)
 
+### Bagaimanakah saya melaraskan dan membahagikan plat tapak Gridfinity untuk laci dan pencetak saya?
+
+Pilih pencetak anda dalam {{ui:workspace.title}}, hidupkan {{ui:prop.gridfinityLargePlate}} (sehingga 16 × 16 unit) dan masukkan saiz dalaman laci pada {{ui:prop.gridfinityDrawerWidth}} dan {{ui:prop.gridfinityDrawerDepth}}: layerling mengisi laci dengan unit penuh 42 mm dan pelapik padu tolak kelegaan 0.5 mm. Kemudian klik {{ui:inspector.gridfinitySplit}} untuk memotong plat mengikut garisan sel kepada bilangan kepingan paling sedikit yang muat pada katil cetak, disambung dengan kunci {{ui:prop.gridfinitySwallowtail}}, klip {{ui:prop.gridfinityClipNotches}} atau tab {{ui:prop.gridfinityPuzzle}} tanpa bahagian longgar. Tandakan {{ui:inspector.gridfinitySplitOwnPlates}} untuk meletakkan setiap kepingan pada plat binaan sendiri, serta {{ui:inspector.gridfinitySplitStaggered}} atau {{ui:inspector.gridfinitySplitStrips}} apabila ditawarkan.
+
+Lagi: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Mengapa lubang di sisi cetakan mengendur di bahagian atasnya?
 
 Lubang yang terletak mendatar perlu dijambatani di bahagian atasnya, dan filamen mengendur di situ. Lubang yang mempunyai puncak runcing di atas mengelakkan perkara itu, kerana setiap lapisan bertumpu pada lapisan di bawahnya. Untuk satu lubang, tambahkan bentuk {{ui:shape.teardrop}}, jadikannya lubang dan kumpulkan bersama bahagian tersebut. Untuk banyak lubang, buka {{ui:holePattern.title}} dan pilih {{ui:holePattern.form.teardrop}} sebagai {{ui:holePattern.form}}.
 
 Lagi: [Lubang titisan](chapter:threads-and-mechanics#teardrop-hole)
+
+### Mengapakah alat acuan memberi amaran tentang potongan bawah (undercut), dan apakah yang boleh saya lakukan?
+
+Potongan bawah ialah bahagian di mana model induk lebih lebar di atas garis pemisah berbanding di bawahnya, menyebabkan tuangan tegar tidak dapat keluar dari acuan tegar. {{ui:editor.tool.mold}} mewarnakan potongan bawah dengan warna merah dan {{ui:mold.direction.auto}} memilih arah bukaan dengan potongan bawah paling sedikit (anda juga boleh menyengetkan secara bebas dengan {{ui:mold.direction.free}}). Jika {{ui:mold.kind.twoPart}} masih tersangkut, alihkan {{ui:mold.parting}} ke garis paling lebar, putar model, tukar kepada {{ui:mold.pieces.four}} bagi lekukan di semua sisi, atau pilih acuan silikon fleksibel ({{ui:mold.kind.box}} atau {{ui:mold.kind.skin}}).
+
+Lagi: [Acuan dan dai](chapter:edges-and-hollowing#acuan-dan-dai)
 
 ## Mengenai layerling
 

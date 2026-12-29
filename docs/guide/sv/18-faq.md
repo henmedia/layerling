@@ -106,9 +106,15 @@ Av sig själv. En öppen sida märker att det finns en ny version och visar ett 
 
 Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
 
+### Hur kör jag layerling på min egen dator eller server?
+
+Det finns en snabbstart på en rad för Windows och Mac, en färdig Docker-avbildning (`henmedia/layerling` på Docker Hub och `ghcr.io/henmedia/layerling` för amd64 och arm64) samt en statisk export för valfri webbserver. En statisk export ska ligga i roten av en adress (inte i en undermapp och inte öppnas direkt från disk); med en skrivbar `store`-mapp och PHP ger den även delad projektlagring. Med Docker eller Node aktiverar `LAYERLING_SHARED_PROJECTS_DIR` delad serverlagring, och en lokal kopia ger även MCP-bryggan för AI-verktyg.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
+
 ### Vilka webbläsare och surfplattor fungerar?
 
-Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början.
+Chrome, Edge, Firefox och Safari, på en dator, en surfplatta eller en telefon; 3D-vyn kräver WebGL. Några saker kan bara Chrome och Edge: skriva i dina egna filer och mappar, säkerhetskopieringsmappen och att öppna .lyl-filer med ett dubbelklick. På en surfplatta gör ett finger det som vänster musknapp gör. Brave kan också skriva i dina egna filer och säkerhetskopiemappen om du öppnar `brave://flags`, sätter **File System Access API** till Enabled och startar om Brave; där är det avstängt från början. På en surfplatta öppnar ett långt tryck högerklicksmenyn med {{ui:contextMenu.selectMultiple}}, två fingrar zoomar och panorerar, och {{ui:camera.touchRotate}} samt knappen för pekhandtag i vyfältet förhindrar oavsiktliga förflyttningar; en Apple Pencil eller S Pen är mer exakt än ett finger. På iPad eller iPhone bör du installera layerling via Dela → ”Lägg till på hemskärmen” så att Safaris sjudagarsregel inte raderar dina designer.
 
 Mer: [Fingrar och pekpenna](chapter:tablet-and-touch#fingrar-och-pekpenna)
 
@@ -212,6 +218,12 @@ En STL är en mesh av trianglar, och en mycket stor sådan gör editorn långsam
 
 Mer: [Stora mesh](chapter:files-and-saving#stora-mesh)
 
+### Varför tar ytstrukturer lång tid eller gör min design långsam?
+
+{{ui:inspector.surfaceTexture}} delar upp kroppen i ett tätt triangelnät (upp till 600 000 trianglar), och varje ångrasteg sparar en kopia av nätet i minnet. Lägg bara strukturen på synliga ytor med {{ui:inspector.surfaceFacesPick}} (övriga ytor behåller få trianglar), välj grövre {{ui:inspector.surfaceSpacing}} eller lägre {{ui:inspector.surfaceDetail}}, och lägg på strukturen sist efter snitt och avrundningar. Slå på {{ui:workspace.fastMode}} i inställningarna för en smidigare 3D-vy.
+
+Mer: [En ytstruktur](chapter:shapes#en-ytstruktur)
+
 ### Varför saknas det steg i min historik?
 
 Två saker kortar den. Inställningen {{ui:workspace.savedHistory}} behåller 100 steg per design om du inte ändrar den, och äldre tas bort. Och när en design är för stor för att sparas med hela sin historik sparar layerling den med hälften av stegen, sedan hälften igen, och talar om det för dig. Själva designen sparas alltid hel.
@@ -279,6 +291,12 @@ Webbläsaren kunde inte starta WebGL, som ritar 3D-vyn. Orsaken ligger i webblä
 Mer: [När layerling känns långsamt](chapter:view-and-workplane#naer-layerling-kaenns-langsamt)
 
 ## Importerade modeller
+
+### Kommer från ett annat CAD-program: vilka filtyper kan jag importera och vad följer med?
+
+Importera STEP när ditt CAD-program kan exportera det: STEP tar med exakt CAD-geometri (avrundningar, faser och krökta ytor fungerar direkt), delnamn, färger och sammansättningar som nästlade buntar. STL, OBJ och 3MF kommer in som triangelnät (3MF och OBJ med `.mtl` eller ZIP behåller färger, och ytor målade i slicern förblir målade); kör {{ui:editor.tool.makeExact}} på tekniska nät för att återskapa exakta ytor. För 2D-konturer importerar DXF slutna former 4 mm höga med separata hål och riktiga bågar, SVG blir en redigerbar 4 mm skisskropp och PNG/JPG-bilder kalkeras till skisser.
+
+Mer: [Importera](chapter:files-and-saving#importera)
 
 ### ”Förenkla nät” eller ”Gör exakt”: vilken ska jag välja?
 
@@ -550,7 +568,7 @@ Exportera 3MF. Varje kropp behåller sin färg, och en kropp som är målad i fl
 Två valfria andra slår du ihop under {{ui:export.colors.combine}}: välj färgen som försvinner och den den blir. Så försvinner också en färg som du har målat över nästan överallt men vars sista fläckar ändå blev ett eget filament.
 Importerar du 3MF-filen i ett Bambu Studio-projekt som redan är öppet? Då behåller Bambu Studio projektets filament och målar de målade ytorna med filens nummer: en rosa som är filament 2 i filen hamnar på projektets filament 2. Välj därför i exportfönstret för varje färg numret på det filament den ligger på i din skrivare. Designen minns numren; ett nummer som ingen färg har blir ett oanvänt filament i filen, och {{ui:export.colors.renumber}} sätter tillbaka färgerna i sin ordning.
 
-Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Skift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under.
+Om din slicer, till exempel Creality Print, inte tar över färgerna från separata kroppar, markera alla delar, klicka på {{ui:editor.tool.group}}, slå på {{ui:inspector.multicolor}} ([[Skift+M]]) och exportera 3MF igen. Ligger platta färglager ovanpå varandra, låt dem hellre vara separata kroppar eller en bunt: i en grupp kan färgen i slicern blöda ner i lagren under. STL innehåller aldrig färger; PrusaSlicer 2.9 läser målade 3MF-färger (upp till 15), medan Cura ignorerar 3MF-färger och kräver färgbyte vid lagerhöjd eller separata filer per färg.
 
 Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 
@@ -596,17 +614,36 @@ Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum)
 Markera lådan eller gruppen den ligger i och öppna {{ui:editor.tool.lid}} igen: panelen startar med lockets inställningar. Ändra det du vill, till exempel {{ui:lid.slideSide}}, och klicka på {{ui:lid.apply}}: locket ändras på sin plats, hål och andra delar blir kvar och inget extra lock skapas. Bara om du delar upp lådans egen grupp görs locket som ett nytt.
 
 Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp)
+
+### Lockgångjärn och lås: vilket ska jag välja?
+
+Bland gångjärn under {{ui:lid.hingeStyle}} öppnar {{ui:lid.hingeStyle.outside}} bredast och stöder stiftlösa {{ui:lid.hingeSnap}}-klämmor och delade lock, {{ui:lid.hingeStyle.flush}} döljer lederna i väggen (öppnar ca 140°), och {{ui:lid.hingeStyle.pivot}} låter ett infällt lock vridas på sidopinnar (ca 95°). Bland lås under {{ui:lid.latchStyle}} drar {{ui:lid.latchStyle.draw}} hårdast (bäst med {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} skrivs ut direkt på locket utan lösa delar och klämlås kan även skrivas ut på plats med {{ui:lid.latchInPlace}}. Om du skriver ut i PLA och öppnar lådan ofta, välj {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} eller {{ui:lid.latchStyle.hook}}, som låser utan att böja plast.
+
+Mer: [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp)
+
 ### Varför säger layerling att en del inte får plats i skrivaren?
 
 Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}.
 
 Mer: [När något inte får plats](chapter:printing#naer-nagot-inte-far-plats)
 
+### Hur anpassar och delar jag en Gridfinity-bottenplatta för min låda och skrivare?
+
+Välj din skrivare under {{ui:workspace.title}}, slå på {{ui:prop.gridfinityLargePlate}} (upp till 16 × 16 enheter) och ange lådans innermått under {{ui:prop.gridfinityDrawerWidth}} och {{ui:prop.gridfinityDrawerDepth}}: layerling fyller lådan med hela 42 mm-enheter och fast kant minus 0,5 mm spel. Klicka sedan på {{ui:inspector.gridfinitySplit}} för att skära plattan längs cellinjerna i så få delar som möjligt som ryms på byggplattan, sammanfogade med {{ui:prop.gridfinitySwallowtail}}-kilar, {{ui:prop.gridfinityClipNotches}}-klämmor eller {{ui:prop.gridfinityPuzzle}}-flikar utan lösa delar. Kryssa i {{ui:inspector.gridfinitySplitOwnPlates}} för att lägga varje del på en egen byggplatta, samt {{ui:inspector.gridfinitySplitStaggered}} eller {{ui:inspector.gridfinitySplitStrips}} där de erbjuds.
+
+Mer: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Varför hänger hål i sidan av en utskrift ned upptill?
 
 Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. Ett hål med en spets upptill undviker det, eftersom varje lager vilar på lagret under. För ett enstaka hål lägger du till formen {{ui:shape.teardrop}}, gör den till ett hål och grupperar den med delen. För många hål öppnar du {{ui:holePattern.title}} och väljer {{ui:holePattern.form.teardrop}} under {{ui:holePattern.form}}.
 
 Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
+
+### Varför varnar gjutformverktyget för underskärningar och vad kan jag göra?
+
+En underskärning är ett ställe där modellen är bredare ovanför delningslinjen än under den, så en styv avgjutning kan inte komma loss ur en styv form. {{ui:editor.tool.mold}} färgar underskärningar röda och {{ui:mold.direction.auto}} väljer den öppningsriktning som har minst underskärning (du kan även luta fritt med {{ui:mold.direction.free}}). Om en {{ui:mold.kind.twoPart}} ändå låser, flytta {{ui:mold.parting}} till det bredaste stället, vrid modellen, byt till {{ui:mold.pieces.four}} vid urtag runt om eller välj en flexibel silikonform ({{ui:mold.kind.box}} eller {{ui:mold.kind.skin}}).
+
+Mer: [Gjutformar och stansar](chapter:edges-and-hollowing#gjutformar-och-stansar)
 
 ## Om layerling
 

@@ -106,9 +106,15 @@ Kendiliğinden. Açık bir sayfa yeni bir sürümü fark eder ve yenilikleri iç
 
 Ayrıntılar: [Güncellemeler](chapter:offline-and-install#updates)
 
+### layerling'i kendi bilgisayarımda veya sunucumda nasıl çalıştırırım?
+
+Windows ve Mac için tek satırlık hızlı kurulum, hazır Docker imajı (Docker Hub'da `henmedia/layerling` ve `ghcr.io/henmedia/layerling`, amd64 ve arm64 destekli) ve her web sunucusu için statik dışa aktarım vardır. Statik dışa aktarım bir adresin kök dizininde sunulmalıdır (alt klasörde değil ve doğrudan diskten açılmamalı); yazılabilir bir `store` klasörü ve PHP ile paylaşılan proje depolaması da sağlar. Docker veya Node üzerinde `LAYERLING_SHARED_PROJECTS_DIR` paylaşılan sunucu depolamasını açar ve yerel kopya yapay zeka araçları için MCP köprüsünü de içerir.
+
+Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
+
 ### Hangi tarayıcılar ve tabletler çalışır?
 
-Bir bilgisayarda, tablette veya telefonda Chrome, Edge, Firefox ve Safari; 3B görünüm WebGL gerektirir. Yalnızca Chrome ve Edge'in yapabildiği birkaç şey vardır: kendi dosya ve klasörlerinize yazma, yedekleme klasörü ve .lyl dosyalarını çift tıklayarak açma. Tablette parmak, sol fare düğmesinin işlevini görür. Brave, `brave://flags` sayfasını açıp **File System Access API** ayarını Enabled olarak belirledikten ve Brave'i yeniden başlattıktan sonra kendi dosya ve klasörlerinize ve yedekleme klasörüne yazabilir; başlangıçta orada kapalıdır.
+Bir bilgisayarda, tablette veya telefonda Chrome, Edge, Firefox ve Safari; 3B görünüm WebGL gerektirir. Yalnızca Chrome ve Edge'in yapabildiği birkaç şey vardır: kendi dosya ve klasörlerinize yazma, yedekleme klasörü ve .lyl dosyalarını çift tıklayarak açma. Tablette parmak, sol fare düğmesinin işlevini görür. Brave, `brave://flags` sayfasını açıp **File System Access API** ayarını Enabled olarak belirledikten ve Brave'i yeniden başlattıktan sonra kendi dosya ve klasörlerinize ve yedekleme klasörüne yazabilir; başlangıçta orada kapalıdır. Tablette uzun basmak sağ tık menüsünü ve {{ui:contextMenu.selectMultiple}} modunu açar, iki parmak yakınlaştırıp kaydırır ve görünüm çubuğundaki {{ui:camera.touchRotate}} ile dokunmatik tutamaç düğmesi yanlışlıkla taşımayı önler; Apple Pencil veya S Pen parmaktan daha hassas çalışır. iPad veya iPhone'da Safari'nin yedi günlük veri silme kuralının tasarımlarınızı silmemesi için layerling'i Paylaş → “Ana Ekrana Ekle” ile kurun.
 
 Ayrıntılar: [Parmaklar ve kalem](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ Bir STL, üçgenlerden oluşan bir ağdır ve çok büyük bir ağ düzenleyiciy
 
 Ayrıntılar: [Büyük ağlar](chapter:files-and-saving#large-meshes)
 
+### Yüzey dokuları neden uzun sürüyor veya tasarımımı yavaşlatıyor?
+
+{{ui:inspector.surfaceTexture}} gövdeyi yoğun bir üçgen ağına böler (en fazla 600.000 üçgen) ve her geri alma adımı bu ağın bir kopyasını bellekte tutar. Dokuyu yalnızca görünen yüzlere {{ui:inspector.surfaceFacesPick}} ile uygulayın (diğer yüzler az üçgenle kalır), daha geniş {{ui:inspector.surfaceSpacing}} veya daha düşük {{ui:inspector.surfaceDetail}} seçin ve dokuyu kesme ve yuvarlatmalardan sonra en son ekleyin. 3B görünümü akıcı tutmak için ayarlarda {{ui:workspace.fastMode}} seçeneğini açın.
+
+Ayrıntılar: [Yüzey dokusu](chapter:shapes#yuezey-dokusu)
+
 ### Geçmişimden neden adımlar eksik?
 
 Bunu iki şey kısaltır. {{ui:workspace.savedHistory}} ayarı, siz değiştirmediğiniz sürece tasarım başına 100 adım tutar ve daha eskileri atılır. Ayrıca bir tasarım tüm geçmişiyle kaydedilemeyecek kadar büyük olduğunda, layerling onu adımların yarısıyla, sonra tekrar yarısıyla kaydeder ve size bildirir. Tasarımın kendisi her zaman tam olarak kaydedilir.
@@ -279,6 +291,12 @@ Tarayıcı, 3B görünümü çizen WebGL'i başlatamadı. Sorun tasarımınızda
 Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## İçe aktarılan modeller
+
+### Başka bir CAD programından geliyorum: hangi dosya türlerini içe aktarabilirim ve neler korunur?
+
+CAD programınız dışa aktarabiliyorsa her zaman STEP içe aktarın: STEP tam CAD geometrisini (yuvarlatmalar, pahlar ve eğri yüzler doğrudan çalışır), parça adlarını, renkleri ve iç içe paketler hâlinde montajları getirir. STL, OBJ ve 3MF üçgen ağı olarak gelir (3MF ve `.mtl` ya da ZIP ile OBJ renkleri korur, dilimleyicide boyanan 3MF yüzleri boyalı kalır); teknik ağlarda tam yüzleri yeniden kurmak için {{ui:editor.tool.makeExact}} kullanın. 2B konturlar için DXF kapalı şekilleri 4 mm yükseklikte ayrı delikler ve gerçek yaylarla aktarır, SVG düzenlenebilir 4 mm eskiz gövdesi olur ve PNG/JPG resimleri eskize dönüştürülür.
+
+Ayrıntılar: [İçe aktarma](chapter:files-and-saving#ice-aktarma)
 
 ### "Ağı sadeleştir" mi "Tam modele dönüştür" mü: hangisi?
 
@@ -550,7 +568,7 @@ Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 Diğer herhangi iki renk ise {{ui:export.colors.combine}} altında birleştirilir: kaldırılacak rengi ve dönüşeceği rengi seçin. Bu işlem, hemen her yerinin üzerini boyadığınız ancak son birkaç küçük lekesi hâlâ kendi başına bir filament oluşturan bir rengi de temizler.
 3MF'yi zaten açık olan bir Bambu Studio projesine mi içe aktarıyorsunuz? O zaman Bambu Studio projenin filamentlerini korur ve boyalı yüzleri dosyadaki numaralarla boyar: dosyada filament 2 olan pembe, projenin filament 2'sine gelir. Bu yüzden dışa aktarma penceresinde her renk için yazıcınızda bulunduğu filamentin numarasını seçin. Tasarım bu numaraları saklar; hiçbir rengin almadığı bir numara dosyada kullanılmayan bir filament olur ve {{ui:export.colors.renumber}} renkleri yeniden sırasına koyar.
 
-Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın. Düz renk katmanları üst üste duruyorsa, onları ayrı gövdeler veya paket olarak bırakın: bir grupta renk, dilimleyicide alttaki katmanlara sızabilir.
+Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa tüm parçaları seçin, {{ui:editor.tool.group}} düğmesine tıklayın, {{ui:inspector.multicolor}} seçeneğini açın ([[Shift+M]]) ve 3MF'yi yeniden dışa aktarın. Düz renk katmanları üst üste duruyorsa, onları ayrı gövdeler veya paket olarak bırakın: bir grupta renk, dilimleyicide alttaki katmanlara sızabilir. STL hiçbir zaman renk taşımaz; PrusaSlicer 2.9 boyalı 3MF renklerini okur (en fazla 15 renk), Cura ise 3MF renklerini yok sayar ve katman yüksekliğine göre renk değişimi ya da renk başına ayrı dosyalar gerektirir.
 
 Daha fazla bilgi: [Birden fazla renkte boyama](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrol
 Kutuyu veya içinde bulunduğu grubu seçip {{ui:editor.tool.lid}} aracını yeniden açın: panel mevcut kapağın ayarlarıyla başlar. İstediğiniz ayarı, örneğin {{ui:lid.slideSide}} seçeneğini değiştirin ve {{ui:lid.apply}} düğmesine basın: kapak yerinde güncellenir, delikler ve diğer parçalar korunur ve ikinci bir kapak oluşturulmaz. Yalnızca kutunun kendi grubunu çözerseniz yeni bir kapak yapılır.
 
 Daha fazla bilgi: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak)
+
+### Kapak menteşeleri ve mandalları: hangisini seçmeliyim?
+
+{{ui:lid.hingeStyle}} altındaki menteşelerde {{ui:lid.hingeStyle.outside}} en geniş açılır ve pimsiz {{ui:lid.hingeSnap}} klipsleri ile bölünmüş kapakları destekler, {{ui:lid.hingeStyle.flush}} mafsalları duvara gömer (yaklaşık 140° açılır) ve {{ui:lid.hingeStyle.pivot}} gömme kapağı yan pimler üzerinde döndürür (yaklaşık 95°). {{ui:lid.latchStyle}} altındaki mandallarda {{ui:lid.latchStyle.draw}} en sıkı çeker ({{ui:lid.gasket}} ile en iyisidir), {{ui:lid.latchStyle.snap}} ayrı parça olmadan doğrudan kapakta basılır ve klips mandallar da {{ui:lid.latchInPlace}} ile yerinde basılabilir. PLA ile basıyor ve kutuyu sık açıyorsanız plastiği esnetmeyen {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} veya {{ui:lid.latchStyle.hook}} seçin.
+
+Ayrıntılar: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak)
+
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 
 Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün.
 
 Daha fazla bilgi: [Bir şey sığmadığında](chapter:printing#when-something-does-not-fit)
 
+### Bir Gridfinity taban plakasını çekmeceme ve yazıcıma göre nasıl uyarlayıp bölerim?
+
+{{ui:workspace.title}} içinde yazıcınızı seçin, {{ui:prop.gridfinityLargePlate}} seçeneğini açın (16 × 16 birime kadar) ve çekmecenin iç ölçülerini {{ui:prop.gridfinityDrawerWidth}} ile {{ui:prop.gridfinityDrawerDepth}} alanlarına girin: layerling çekmeceyi 42 mm tam birimler ve 0,5 mm boşluk düşülmüş dolu kenarla doldurur. Ardından {{ui:inspector.gridfinitySplit}} düğmesine tıklayarak plakayı hücre çizgilerinden baskı tablasına sığan en az parçaya bölün; parçalar {{ui:prop.gridfinitySwallowtail}} kamaları, {{ui:prop.gridfinityClipNotches}} klipsleri veya ayrı parça gerektirmeyen {{ui:prop.gridfinityPuzzle}} tırnaklarıyla birleşir. Her parçayı kendi tablasına yerleştirmek için {{ui:inspector.gridfinitySplitOwnPlates}}, sunulduğunda {{ui:inspector.gridfinitySplitStaggered}} veya {{ui:inspector.gridfinitySplitStrips}} seçeneklerini de işaretleyin.
+
+Ayrıntılar: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Baskının yan tarafındaki delikler neden üstten sarkar?
 
 Yatay duran bir deliğin üst kısmının köprülenmesi gerekir ve filament orada sarkar. Üstü sivri olan bir delik bunu önler, çünkü her katman bir altındakinin üzerine oturur. Tek bir delik için {{ui:shape.teardrop}} şeklini ekleyin, onu delik yapın ve parçayla gruplayın. Çok sayıda delik için {{ui:holePattern.title}} aracını açın ve {{ui:holePattern.form}} olarak {{ui:holePattern.form.teardrop}} seçeneğini seçin.
 
 Daha fazla bilgi: [Gözyaşı damlası delik](chapter:threads-and-mechanics#teardrop-hole)
+
+### Kalıp aracı neden ters açı (undercut) uyarısı veriyor ve ne yapabilirim?
+
+Ters açı, modelin ayırma çizgisinin üstünde altından daha geniş olduğu yerdir; bu yüzden sert döküm sert kalıptan çıkmaz. {{ui:editor.tool.mold}} ters açıları kırmızıya boyar ve {{ui:mold.direction.auto}} en az ters açılı açılma yönünü seçer ({{ui:mold.direction.free}} ile serbestçe de eğebilirsiniz). {{ui:mold.kind.twoPart}} yine kilitleniyorsa {{ui:mold.parting}} çizgisini en geniş yere kaydırın, modeli çevirin, her yanda oyuk varsa {{ui:mold.pieces.four}} seçeneğine geçin veya esnek bir silikon kalıp ({{ui:mold.kind.box}} ya da {{ui:mold.kind.skin}}) seçin.
+
+Ayrıntılar: [Kalıplar ve pres kalıpları](chapter:edges-and-hollowing#kal-plar-ve-pres-kal-plar)
 
 ## layerling hakkında
 

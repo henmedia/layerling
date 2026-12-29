@@ -106,9 +106,15 @@ Arriva da solo. Una pagina aperta si accorge di una nuova versione e mostra una 
 
 Per saperne di più: [Aggiornamenti](chapter:offline-and-install#aggiornamenti)
 
+### Come eseguo layerling sul mio computer o server?
+
+Sono disponibili un avvio rapido in una sola riga per Windows e Mac, un'immagine Docker pronta (`henmedia/layerling` su Docker Hub e `ghcr.io/henmedia/layerling` per amd64 e arm64) e un'esportazione statica per qualsiasi server web. L'esportazione statica va servita alla radice di un indirizzo (non in una sottocartella né aperta direttamente dal disco); con una cartella `store` scrivibile e PHP offre anche l'archiviazione condivisa dei progetti. Con Docker o Node, `LAYERLING_SHARED_PROJECTS_DIR` abilita la cartella condivisa sul server, e una copia locale include anche il ponte MCP per gli strumenti IA.
+
+Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
+
 ### Quali browser e tablet funzionano?
 
-Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato.
+Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato. Su tablet una pressione prolungata apre il menu contestuale con {{ui:contextMenu.selectMultiple}}, due dita eseguono zoom e spostamento, e {{ui:camera.touchRotate}} insieme al pulsante delle maniglie touch nella barra di vista evita spostamenti accidentali; una Apple Pencil o S Pen è più precisa del dito. Su iPad o iPhone, installa layerling tramite Condividi → «Aggiungi alla schermata Home» affinché la regola dei sette giorni di Safari non elimini i tuoi progetti.
 
 Per saperne di più: [Dita e stilo](chapter:tablet-and-touch#dita-e-stilo)
 
@@ -212,6 +218,12 @@ Un STL è una mesh di triangoli, e una mesh molto grande rallenta l’editor, oc
 
 Per saperne di più: [Mesh grandi](chapter:files-and-saving#mesh-grandi)
 
+### Perché le texture di superficie richiedono tempo o rallentano il progetto?
+
+{{ui:inspector.surfaceTexture}} suddivide il corpo in una fitta mesh di triangoli (fino a 600.000 triangoli) e ogni passaggio della cronologia mantiene in memoria una copia di quella mesh. Applica la texture solo alle facce visibili con {{ui:inspector.surfaceFacesPick}} (le altre mantengono pochi triangoli), scegli {{ui:inspector.surfaceSpacing}} più ampio o {{ui:inspector.surfaceDetail}} minore, e applicala per ultima dopo tagli e raccordi. Per mantenere fluida la vista 3D, attiva {{ui:workspace.fastMode}} nelle impostazioni.
+
+Per saperne di più: [Una texture di superficie](chapter:shapes#una-texture-di-superficie)
+
 ### Perché mancano dei passaggi nella mia cronologia?
 
 Due cose la accorciano. L’impostazione {{ui:workspace.savedHistory}} conserva 100 passaggi per progetto se non la cambi, e quelli più vecchi vengono scartati. E quando un progetto è troppo grande per essere salvato con tutta la sua cronologia, layerling lo salva con la metà dei passaggi, poi di nuovo con la metà, e te lo dice. Il progetto in sé viene sempre salvato per intero.
@@ -279,6 +291,12 @@ Il browser non è riuscito ad avviare WebGL, che disegna la vista 3D. La causa s
 Per saperne di più: [Quando layerling è lento](chapter:view-and-workplane#quando-layerling-e-lento)
 
 ## Modelli importati
+
+### Arrivo da un altro programma CAD: quali formati posso importare e cosa viene mantenuto?
+
+Importa STEP ogni volta che il tuo programma CAD lo esporta: STEP porta geometria CAD esatta (raccordi, smussi e facce curve funzionano subito), nomi delle parti, colori e assiemi come gruppi annidati. STL, OBJ e 3MF entrano come mesh di triangoli (3MF e OBJ con `.mtl` o ZIP mantengono i colori e le facce dipinte nello slicer restano dipinte); usa {{ui:editor.tool.makeExact}} sulle mesh tecniche per ricostruire facce esatte. Per contorni 2D, DXF importa forme chiuse alte 4 mm con fori separati e archi reali, SVG diventa un corpo di schizzo modificabile di 4 mm e le immagini PNG/JPG vengono ricalcate in schizzi.
+
+Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 ### «Semplifica mesh» o «Rendi esatto»: quale scelgo?
 
@@ -550,7 +568,7 @@ Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più co
 Altri due colori qualsiasi si uniscono sotto {{ui:export.colors.combine}}: scegli il colore che sparisce e quello che diventa. Così sparisce anche un colore ridipinto quasi ovunque i cui ultimi residui diventavano ancora un filamento a sé.
 Importi il 3MF in un progetto di Bambu Studio già aperto? Allora Bambu Studio tiene i filamenti del progetto e dipinge le facce dipinte con i numeri del file: un rosa che nel file è il filamento 2 arriva sul filamento 2 del progetto. Nella finestra di esportazione scegli quindi per ogni colore il numero del filamento su cui si trova nella tua stampante. Il progetto conserva questi numeri; un numero che nessun colore prende diventa un filamento non usato nel file, e {{ui:export.colors.renumber}} rimette i colori nel loro ordine.
 
-Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Maiusc+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti.
+Se il tuo slicer, per esempio Creality Print, non riprende i colori di corpi separati, seleziona tutte le parti, fai clic su {{ui:editor.tool.group}}, attiva {{ui:inspector.multicolor}} ([[Maiusc+M]]) ed esporta di nuovo in 3MF. Se ci sono strati piatti di colore uno sopra l'altro, meglio lasciarli come corpi separati o come insieme: in un gruppo il colore può penetrare, nello slicer, negli strati sottostanti. STL non trasporta mai colori; PrusaSlicer 2.9 legge i colori dipinti 3MF (fino a 15), mentre Cura ignora i colori 3MF e richiede un cambio filamento per altezza di strato o file separati per colore.
 
 Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-colori)
 
@@ -596,17 +614,36 @@ Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controll
 Seleziona la scatola o il gruppo in cui si trova e riapri {{ui:editor.tool.lid}}: il pannello parte dalle impostazioni del coperchio. Cambia ciò che desideri, per esempio {{ui:lid.slideSide}}, e premi {{ui:lid.apply}}: il coperchio viene modificato al suo posto, fori e altre parti restano e non viene creato un secondo coperchio. Solo se separi il gruppo proprio della scatola viene creato un coperchio nuovo.
 
 Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto)
+
+### Cerniere e chiusure per coperchi: quale scegliere?
+
+Tra le cerniere in {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} apre di più e supporta clip senza perno {{ui:lid.hingeSnap}} e coperchi divisi, {{ui:lid.hingeStyle.flush}} nasconde le nocche nella parete (apertura circa 140°) e {{ui:lid.hingeStyle.pivot}} fa ruotare un coperchio incassato su perni laterali (circa 95°). Tra le chiusure in {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serra con più forza (ideale con {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} si stampa sul coperchio senza parti sciolte e le clip si stampano anche in posizione con {{ui:lid.latchInPlace}}. Se stampi in PLA e apri spesso la scatola, scegli {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} o {{ui:lid.latchStyle.hook}}, che chiudono senza flettere la plastica.
+
+Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto)
+
 ### Perché layerling dice che un pezzo non entra nella stampante?
 
 Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}.
 
 Per saperne di più: [Se qualcosa non entra](chapter:printing#se-qualcosa-non-entra)
 
+### Come adatto e divido una base Gridfinity per il mio cassetto e la mia stampante?
+
+Scegli la stampante in {{ui:workspace.title}}, attiva {{ui:prop.gridfinityLargePlate}} (fino a 16 × 16 unità) e inserisci le misure interne del cassetto in {{ui:prop.gridfinityDrawerWidth}} e {{ui:prop.gridfinityDrawerDepth}}: layerling riempie il cassetto con unità intere da 42 mm e bordo pieno meno 0,5 mm di gioco. Poi clicca su {{ui:inspector.gridfinitySplit}} per tagliare la piastra lungo le linee delle celle nel minor numero di pezzi adatti al piano, uniti con chiavi {{ui:prop.gridfinitySwallowtail}}, clip {{ui:prop.gridfinityClipNotches}} o incastri {{ui:prop.gridfinityPuzzle}} senza parti sciolte. Spunta {{ui:inspector.gridfinitySplitOwnPlates}} per mettere ogni pezzo su un proprio piatto, e {{ui:inspector.gridfinitySplitStaggered}} o {{ui:inspector.gridfinitySplitStrips}} dove disponibili.
+
+Per saperne di più: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Perché i fori sul fianco di un pezzo cedono in alto durante la stampa?
 
 Un foro orizzontale va coperto a ponte in alto, e lì il filamento cede. Un foro con la punta in alto lo evita, perché ogni strato poggia su quello sotto. Per un solo foro aggiungi la forma {{ui:shape.teardrop}}, trasformala in foro e raggruppala con il pezzo. Per molti fori apri {{ui:holePattern.title}} e scegli {{ui:holePattern.form.teardrop}} in {{ui:holePattern.form}}.
 
 Per saperne di più: [Foro teardrop](chapter:threads-and-mechanics#foro-teardrop)
+
+### Perché lo strumento stampi segnala sottosquadri e cosa posso fare?
+
+Un sottosquadro è un punto in cui il modello è più largo sopra la linea di divisione che sotto, impedendo a un getto rigido di uscire da uno stampo rigido. {{ui:editor.tool.mold}} colora di rosso i sottosquadri e {{ui:mold.direction.auto}} sceglie la direzione di apertura con meno sottosquadri (puoi anche inclinarla liberamente con {{ui:mold.direction.free}}). Se un {{ui:mold.kind.twoPart}} resta comunque bloccato, sposta {{ui:mold.parting}} sul punto più largo, ruota il modello, passa a {{ui:mold.pieces.four}} per rientranze su tutti i lati oppure scegli uno stampo flessibile in silicone ({{ui:mold.kind.box}} o {{ui:mold.kind.skin}}).
+
+Per saperne di più: [Stampi e matrici](chapter:edges-and-hollowing#stampi-e-matrici)
 
 ## Informazioni su layerling
 

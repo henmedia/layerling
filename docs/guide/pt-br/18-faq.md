@@ -106,9 +106,15 @@ Ela chega sozinha. Uma página aberta percebe uma versão nova e mostra um cart�
 
 Saiba mais: [Atualizações](chapter:offline-and-install#atualizacoes)
 
+### Como executo o layerling no meu próprio computador ou servidor?
+
+Há um início rápido de uma linha para Windows e Mac, uma imagem Docker pronta (`henmedia/layerling` no Docker Hub e `ghcr.io/henmedia/layerling` para amd64 e arm64) e uma exportação estática para qualquer servidor web. Sirva a exportação estática na raiz de um endereço (não em uma subpasta nem aberta direto do disco); com uma pasta `store` gravável e PHP ela também oferece armazenamento compartilhado. No Docker ou Node, `LAYERLING_SHARED_PROJECTS_DIR` ativa o armazenamento compartilhado no servidor, e uma cópia local também fornece a ponte MCP para ferramentas de IA.
+
+Saiba mais: [Rodando por conta própria](chapter:offline-and-install#rodando-por-conta-propria)
+
 ### Quais navegadores e tablets funcionam?
 
-Chrome, Edge, Firefox e Safari, em um computador, um tablet ou um celular; a vista 3D precisa de WebGL. Algumas coisas só o Chrome e o Edge conseguem fazer: gravar nos seus próprios arquivos e pastas, usar a pasta de backup e abrir arquivos .lyl com um clique duplo. Em um tablet, um dedo faz o que o botão esquerdo do mouse faz. O Brave também consegue gravar nos seus arquivos e na pasta de backup, se você abrir `brave://flags`, colocar **File System Access API** em Enabled e reiniciar o Brave; lá isso vem desligado.
+Chrome, Edge, Firefox e Safari, em um computador, um tablet ou um celular; a vista 3D precisa de WebGL. Algumas coisas só o Chrome e o Edge conseguem fazer: gravar nos seus próprios arquivos e pastas, usar a pasta de backup e abrir arquivos .lyl com um clique duplo. Em um tablet, um dedo faz o que o botão esquerdo do mouse faz. O Brave também consegue gravar nos seus arquivos e na pasta de backup, se você abrir `brave://flags`, colocar **File System Access API** em Enabled e reiniciar o Brave; lá isso vem desligado. Em um tablet, um toque longo abre o menu de clique direito com {{ui:contextMenu.selectMultiple}}, dois dedos fazem zoom e movem a vista, e {{ui:camera.touchRotate}} junto ao botão de alças táteis na barra de visualização evitam movimentos acidentais; um Apple Pencil ou S Pen trabalha com mais precisão que o dedo. No iPad ou iPhone, instale o layerling via Compartilhar → “Adicionar à Tela de Início” para que a regra dos sete dias do Safari não apague seus projetos.
 
 Saiba mais: [Dedos e caneta](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ Um STL é uma malha de triângulos, e uma malha muito grande deixa o editor mais
 
 Saiba mais: [Malhas grandes](chapter:files-and-saving#large-meshes)
 
+### Por que texturas de superfície demoram ou deixam meu projeto lento?
+
+{{ui:inspector.surfaceTexture}} subdivide o corpo em uma malha fina de triângulos (até 600.000 triângulos), e cada passo do histórico mantém uma cópia dessa malha na memória. Aplique a textura apenas nas faces visíveis com {{ui:inspector.surfaceFacesPick}} (as demais mantêm poucos triângulos), use um {{ui:inspector.surfaceSpacing}} maior ou um {{ui:inspector.surfaceDetail}} menor, e aplique a textura por último após cortes e arredondamentos. Para manter a vista 3D fluida, ative {{ui:workspace.fastMode}} nas configurações.
+
+Saiba mais: [Textura de superfície](chapter:shapes#textura-de-superficie)
+
 ### Por que faltam passos no meu histórico?
 
 Duas coisas o encurtam. A configuração {{ui:workspace.savedHistory}} mantém 100 passos por projeto, a menos que você a altere, e os mais antigos são descartados. E quando um projeto é grande demais para ser salvo com o histórico inteiro, o layerling o salva com metade dos passos, depois com metade de novo, e avisa você. O projeto em si é sempre salvo por inteiro.
@@ -279,6 +291,12 @@ O navegador não conseguiu iniciar o WebGL, que desenha a vista 3D. A causa est�
 Saiba mais: [Quando o layerling parece lento](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## Modelos importados
+
+### Vindo de outro programa CAD: quais formatos posso importar e o que vem junto?
+
+Importe STEP sempre que seu programa CAD exportar: o STEP traz geometria CAD exata (arredondamentos, chanfros e faces curvas funcionam direto), nomes de peças, cores e montagens como conjuntos aninhados. STL, OBJ e 3MF entram como malhas de triângulos (3MF e OBJ com `.mtl` ou ZIP mantêm as cores, e faces pintadas no fatiador mantêm a pintura); use {{ui:editor.tool.makeExact}} em malhas técnicas para reconstruir faces exatas. Para contornos 2D, DXF importa formas fechadas com 4 mm de altura, furos separados e arcos reais, SVG entra como corpo de esboço editável de 4 mm e imagens PNG/JPG são traçadas em esboços.
+
+Saiba mais: [Importando](chapter:files-and-saving#importando)
 
 ### "Simplificar malha" ou "Tornar exato": qual usar?
 
@@ -550,7 +568,7 @@ Exporte em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias
 Outras duas cores quaisquer se juntam em {{ui:export.colors.combine}}: escolha a cor que sai e a cor em que ela se torna. Assim some também uma cor que você pintou por cima quase em toda parte e cujos últimos restos ainda viravam um filamento próprio.
 Vai importar o 3MF para um projeto do Bambu Studio que já está aberto? Então o Bambu Studio mantém os filamentos do projeto e pinta as faces pintadas com os números do arquivo: um rosa que é o filamento 2 no arquivo chega no filamento 2 do projeto. Por isso, na janela de exportação, escolha para cada cor o número do filamento em que ela está na sua impressora. O projeto guarda esses números; um número que nenhuma cor usa vira um filamento não usado no arquivo, e {{ui:export.colors.renumber}} coloca as cores de volta na ordem.
 
-Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte em 3MF novamente. Se houver camadas planas de cor uma sobre a outra, prefira mantê-las como corpos separados ou um conjunto: em um grupo, a cor pode vazar no fatiador para as camadas de baixo.
+Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte em 3MF novamente. Se houver camadas planas de cor uma sobre a outra, prefira mantê-las como corpos separados ou um conjunto: em um grupo, a cor pode vazar no fatiador para as camadas de baixo. STL nunca carrega cores; o PrusaSlicer 2.9 lê cores pintadas em 3MF (até 15), enquanto o Cura ignora cores 3MF e precisa de troca de cor por altura de camada ou arquivos separados por cor.
 
 Saiba mais: [Pintando com várias cores](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ Saiba mais: [Verificando a folga](chapter:measuring-and-notes#verificando-a-folg
 Selecione a caixa ou o grupo em que ela está e abra {{ui:editor.tool.lid}} novamente: o painel parte das configurações da tampa. Mude o que quiser, por exemplo {{ui:lid.slideSide}}, e clique em {{ui:lid.apply}}: a tampa é alterada no lugar dela, furos e outras peças permanecem e nenhuma segunda tampa é criada. Só se você desagrupar o próprio grupo da caixa é que a tampa é feita como uma nova.
 
 Saiba mais: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tampa-para-um-corpo-aberto)
+
+### Dobradiças e fechos de tampa: qual escolher?
+
+Nas dobradiças em {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} abre mais e suporta clipes sem pino {{ui:lid.hingeSnap}} e tampas divididas, {{ui:lid.hingeStyle.flush}} esconde os elos na parede (abre cerca de 140°) e {{ui:lid.hingeStyle.pivot}} faz uma tampa embutida girar em pinos laterais (cerca de 95°). Nos fechos em {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} aperta mais forte (ideal com {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} imprime direto na tampa sem peças soltas e os clipes também imprimem no lugar com {{ui:lid.latchInPlace}}. Se você imprime em PLA e abre a caixa com frequência, escolha {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, que travam sem flexionar plástico.
+
+Saiba mais: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tampa-para-um-corpo-aberto)
+
 ### Por que o layerling diz que uma peça não cabe na impressora?
 
 A peça passa da borda da mesa de impressão ou é mais alta do que a impressora escolhida consegue construir. É só uma dica e pode ser fechada. Escolha a sua impressora nas configurações, ou corte uma peça grande demais com {{ui:editor.tool.split}}.
 
 Saiba mais: [Quando algo não cabe](chapter:printing#quando-algo-nao-cabe)
 
+### Como ajusto e divido uma placa-base Gridfinity para minha gaveta e impressora?
+
+Escolha sua impressora em {{ui:workspace.title}}, ative {{ui:prop.gridfinityLargePlate}} (até 16 × 16 unidades) e informe as medidas internas da gaveta em {{ui:prop.gridfinityDrawerWidth}} e {{ui:prop.gridfinityDrawerDepth}}: o layerling preenche a gaveta com unidades inteiras de 42 mm e borda sólida menos 0,5 mm de folga. Depois clique em {{ui:inspector.gridfinitySplit}} para cortar a placa nas linhas das células no menor número de peças que cabem na mesa, unidas por chaves {{ui:prop.gridfinitySwallowtail}}, clipes {{ui:prop.gridfinityClipNotches}} ou encaixes {{ui:prop.gridfinityPuzzle}} sem peças soltas. Marque {{ui:inspector.gridfinitySplitOwnPlates}} para colocar cada peça em sua própria mesa, e {{ui:inspector.gridfinitySplitStaggered}} ou {{ui:inspector.gridfinitySplitStrips}} quando disponíveis.
+
+Saiba mais: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Por que os furos na lateral de uma impressão cedem em cima?
 
 Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um furo com ponta em cima evita isso, porque cada camada se apoia na de baixo. Para um único furo, adicione a forma {{ui:shape.teardrop}}, transforme-a em furo e agrupe com a peça. Para muitos furos, abra {{ui:holePattern.title}} e escolha {{ui:holePattern.form.teardrop}} em {{ui:holePattern.form}}.
 
 Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
+
+### Por que a ferramenta de moldes avisa sobre reentrâncias (undercuts) e o que fazer?
+
+Uma reentrância é um ponto onde o modelo é mais largo acima da linha de partição do que abaixo, impedindo que uma peça rígida saia de um molde rígido. {{ui:editor.tool.mold}} pinta as reentrâncias em vermelho no modelo e {{ui:mold.direction.auto}} escolhe a direção de abertura com menos reentrâncias (também é possível inclinar livremente com {{ui:mold.direction.free}}). Se um {{ui:mold.kind.twoPart}} ainda travar, mova {{ui:mold.parting}} para a linha mais larga, gire o modelo, mude para {{ui:mold.pieces.four}} em cavidades de todos os lados ou escolha um molde flexível de silicone ({{ui:mold.kind.box}} ou {{ui:mold.kind.skin}}).
+
+Saiba mais: [Moldes e matrizes](chapter:edges-and-hollowing#moldes-e-matrizes)
 
 ## Sobre o layerling
 

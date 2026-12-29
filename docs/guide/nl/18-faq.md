@@ -106,9 +106,15 @@ Vanzelf. Een open pagina merkt een nieuwe versie op en toont een kaart met wat e
 
 Meer: [Updates](chapter:offline-and-install#updates)
 
+### Hoe draai ik layerling op mijn eigen computer of server?
+
+Er is een snelstart van één regel voor Windows en Mac, een kant-en-klaar Docker-image (`henmedia/layerling` op Docker Hub en `ghcr.io/henmedia/layerling` voor amd64 en arm64) en een statische export voor elke webserver. Plaats een statische export in de hoofdmap van een adres (niet in een submap en niet rechtstreeks vanaf schijf geopend); met een schrijfbare map `store` en PHP biedt die ook gedeelde projectopslag. Met Docker of Node schakelt `LAYERLING_SHARED_PROJECTS_DIR` gedeelde serveropslag in, en een lokale kopie biedt ook de MCP-brug voor AI-hulpmiddelen.
+
+Meer: [Zelf draaien](chapter:offline-and-install#zelf-draaien)
+
 ### Welke browsers en tablets werken?
 
-Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet. Brave kan ook in je eigen bestanden en de back-upmap schrijven als je `brave://flags` opent, **File System Access API** op Enabled zet en Brave opnieuw start; daar staat het in het begin uit.
+Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet. Brave kan ook in je eigen bestanden en de back-upmap schrijven als je `brave://flags` opent, **File System Access API** op Enabled zet en Brave opnieuw start; daar staat het in het begin uit. Op een tablet opent lang indrukken het rechtermuisknopmenu met {{ui:contextMenu.selectMultiple}}, zoomen en verschuiven twee vingers het beeld, en voorkomen {{ui:camera.touchRotate}} en de knop voor aanraakhandgrepen in de weergavebalk onbedoeld verplaatsen; een Apple Pencil of S Pen werkt nauwkeuriger dan een vinger. Installeer layerling op een iPad of iPhone via Delen → ‘Zet op beginscherm’, zodat Safari’s zevendagenregel je ontwerpen niet wist.
 
 Meer: [Vingers en een stylus](chapter:tablet-and-touch#vingers-en-een-stylus)
 
@@ -212,6 +218,12 @@ Een STL is een mesh van driehoeken, en een heel grote maakt de editor trager, ko
 
 Meer: [Grote meshes](chapter:files-and-saving#grote-meshes)
 
+### Waarom duren oppervlaktestructuren lang of maken ze mijn ontwerp traag?
+
+{{ui:inspector.surfaceTexture}} verdeelt het lichaam in een fijn driehoeksnet (tot 600.000 driehoeken), en elke stap in de geschiedenis bewaart een kopie van dat net in het geheugen. Zet de structuur alleen op zichtbare vlakken met {{ui:inspector.surfaceFacesPick}} (overige vlakken houden weinig driehoeken), kies een grovere {{ui:inspector.surfaceSpacing}} of lagere {{ui:inspector.surfaceDetail}}, en breng de structuur als laatste aan na snijden en afronden. Voor een vloeiende 3D-weergave zet je {{ui:workspace.fastMode}} aan in de instellingen.
+
+Meer: [Een oppervlaktestructuur aanbrengen](chapter:shapes#een-oppervlaktestructuur-aanbrengen)
+
 ### Waarom ontbreken er stappen in mijn geschiedenis?
 
 Twee dingen maken haar korter. De instelling {{ui:workspace.savedHistory}} bewaart 100 stappen per ontwerp tenzij je dat verandert, en oudere vallen weg. En als een ontwerp te groot is om met de hele geschiedenis te worden opgeslagen, slaat layerling het op met de helft van de stappen, daarna weer met de helft, en meldt dat. Het ontwerp zelf wordt altijd compleet opgeslagen.
@@ -279,6 +291,12 @@ De browser kon WebGL niet starten, dat de 3D-weergave tekent. De oorzaak ligt bi
 Meer: [Als layerling traag aanvoelt](chapter:view-and-workplane#als-layerling-traag-aanvoelt)
 
 ## Geïmporteerde modellen
+
+### Overstappen uit een ander CAD-programma: welke bestandstypen kan ik importeren en wat komt mee?
+
+Importeer STEP zodra je CAD-programma het kan exporteren: STEP brengt exacte CAD-geometrie (afrondingen, afschuiningen en ronde vlakken werken direct), onderdeelnamen, kleuren en samenstellingen als geneste bundels mee. STL, OBJ en 3MF komen binnen als driehoeksnetten (3MF en OBJ met `.mtl` of ZIP behouden kleuren, en in de slicer beschilderde 3MF-vlakken blijven beschilderd); gebruik {{ui:editor.tool.makeExact}} op technische netten om exacte vlakken terug te krijgen. Voor 2D-omtrekken importeert DXF gesloten vormen 4 mm hoog met aparte gaten en echte bogen, wordt SVG een bewerkbaar schetslichaam van 4 mm en worden PNG/JPG-afbeeldingen nagetekend als schets.
+
+Meer: [Importeren](chapter:files-and-saving#importeren)
 
 ### "Mesh vereenvoudigen" of "Exact maken": welke van de twee?
 
@@ -550,7 +568,7 @@ Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleu
 Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
 Importeer je de 3MF in een Bambu Studio-project dat al open is? Dan houdt Bambu Studio de filamenten van het project en schildert het de beschilderde vlakken met de nummers uit het bestand: een roze dat in het bestand filament 2 is, komt op filament 2 van het project. Kies daarom in het exportvenster voor elke kleur het nummer van het filament waarop die in je printer zit. Het ontwerp onthoudt deze nummers; een nummer dat geen kleur heeft, wordt in het bestand een ongebruikt filament, en {{ui:export.colors.renumber}} zet de kleuren terug in hun volgorde.
 
-Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF. Liggen er vlakke kleurlagen op elkaar, houd ze dan liever als losse lichamen of als bundel: bij een groep kan de kleur in de slicer doorlopen in de lagen eronder.
+Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF. Liggen er vlakke kleurlagen op elkaar, houd ze dan liever als losse lichamen of als bundel: bij een groep kan de kleur in de slicer doorlopen in de lagen eronder. STL bevat nooit kleuren; PrusaSlicer 2.9 leest beschilderde 3MF-kleuren (tot 15), terwijl Cura 3MF-kleuren negeert en een kleurwissel op laaghoogte of aparte bestanden per kleur nodig heeft.
 
 Meer: [In meerdere kleuren beschilderen](chapter:shapes#in-meerdere-kleuren-beschilderen)
 
@@ -596,17 +614,36 @@ Meer: [Speling controleren](chapter:measuring-and-notes#speling-controleren)
 Selecteer de doos of de groep waarin hij zit en open {{ui:editor.tool.lid}} opnieuw: het venster begint met de instellingen van het deksel. Wijzig wat je wilt, bijvoorbeeld {{ui:lid.slideSide}}, en druk op {{ui:lid.apply}}: het deksel wordt op zijn plaats aangepast, gaten en andere onderdelen blijven behouden en er wordt geen tweede deksel gemaakt. Alleen als je de eigen groep van de doos zelf opheft, wordt het deksel als een nieuw deksel gemaakt.
 
 Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm)
+
+### Dekselscharnieren en sluitingen: welke moet ik kiezen?
+
+Bij scharnieren onder {{ui:lid.hingeStyle}} opent {{ui:lid.hingeStyle.outside}} het verst en ondersteunt het penloze {{ui:lid.hingeSnap}}-clips en gedeelde deksels, verbergt {{ui:lid.hingeStyle.flush}} de scharnierdelen in de wand (opent tot ca. 140°) en draait {{ui:lid.hingeStyle.pivot}} een verzonken deksel op zijpennen (ca. 95°). Bij sluitingen onder {{ui:lid.latchStyle}} trekt {{ui:lid.latchStyle.draw}} het stevigst aan (ideaal bij {{ui:lid.gasket}}), print {{ui:lid.latchStyle.snap}} zonder losse delen direct op het deksel en printen clipsluitingen met {{ui:lid.latchInPlace}} ook op hun plek. Print je in PLA en open je de doos vaak, kies dan {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} of {{ui:lid.latchStyle.hook}}, waar geen plastic buigt.
+
+Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm)
+
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 
 Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}.
 
 Meer: [Als iets niet past](chapter:printing#als-iets-niet-past)
 
+### Hoe pas en splits ik een Gridfinity-grondplaat voor mijn lade en printer?
+
+Kies je printer in {{ui:workspace.title}}, schakel {{ui:prop.gridfinityLargePlate}} in (tot 16 × 16 eenheden) en vul de binnenmaten van de lade in bij {{ui:prop.gridfinityDrawerWidth}} en {{ui:prop.gridfinityDrawerDepth}}: layerling vult de lade met hele 42 mm-eenheden en een dichte rand min 0,5 mm speling. Klik daarna op {{ui:inspector.gridfinitySplit}} om de plaat langs de cellijnen in zo weinig mogelijk printbare stukken te snijden, gekoppeld met {{ui:prop.gridfinitySwallowtail}}-spieën, {{ui:prop.gridfinityClipNotches}}-clips of {{ui:prop.gridfinityPuzzle}}-lipjes zonder losse delen. Vink {{ui:inspector.gridfinitySplitOwnPlates}} aan om elk stuk op een eigen bouwplaat te leggen, en {{ui:inspector.gridfinitySplitStaggered}} of {{ui:inspector.gridfinitySplitStrips}} waar aangeboden.
+
+Meer: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Waarom zakken gaten in de zijkant van een print bovenaan door?
 
 Een liggend gat moet bovenaan overbrugd worden, en daar zakt het filament door. Een gat met een punt bovenaan voorkomt dat, omdat elke laag op de laag eronder rust. Voeg voor één gat de vorm {{ui:shape.teardrop}} toe, maak er een uitsparing van en groepeer die met het onderdeel. Open voor veel gaten {{ui:holePattern.title}} en kies bij {{ui:holePattern.form}} voor {{ui:holePattern.form.teardrop}}.
 
 Meer hierover: [Druppelgat](chapter:threads-and-mechanics#druppelgat)
+
+### Waarom waarschuwt het gietmal-gereedschap voor ondersnijdingen, en wat kan ik doen?
+
+Een ondersnijding is een plek waar het model boven de deelnaad breder is dan eronder, zodat een hard gietstuk niet uit een harde mal loskomt. {{ui:editor.tool.mold}} kleurt ondersnijdingen rood op het model en {{ui:mold.direction.auto}} kiest de openingsrichting met de minste ondersnijding (je kunt ook vrij kantelen met {{ui:mold.direction.free}}). Klemt een {{ui:mold.kind.twoPart}} toch, verplaats dan {{ui:mold.parting}} naar het breedste punt, draai het model, schakel over op {{ui:mold.pieces.four}} bij uitsparingen rondom of kies een buigzame siliconenmal ({{ui:mold.kind.box}} of {{ui:mold.kind.skin}}).
+
+Meer: [Gietmallen en stansen](chapter:edges-and-hollowing#gietmallen-en-stansen)
 
 ## Over layerling
 

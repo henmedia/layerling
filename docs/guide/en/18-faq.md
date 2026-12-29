@@ -106,9 +106,15 @@ By itself. An open page notices a new version and shows a card with what is new;
 
 More: [Updates](chapter:offline-and-install#updates)
 
+### How do I run layerling on my own computer or server?
+
+There is a one-line quick start for Windows and Mac, a ready-made Docker image (`henmedia/layerling` on Docker Hub and `ghcr.io/henmedia/layerling` for amd64 and arm64), and a static export for any web server. Serve a static export at the root of an address (not in a subfolder and not opened directly from disk); with a writable `store` folder and PHP it also offers shared project storage. On Docker or Node, `LAYERLING_SHARED_PROJECTS_DIR` enables shared server storage, and a local copy also provides the MCP bridge for AI tools.
+
+More: [Running it yourself](chapter:offline-and-install#running-it-yourself)
+
 ### Which browsers and tablets work?
 
-Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open `brave://flags`, set **File System Access API** to Enabled and relaunch Brave; it is switched off there to begin with.
+Chrome, Edge, Firefox and Safari, on a computer, a tablet or a phone; the 3D view needs WebGL. A few things only Chrome and Edge can do: writing into your own files and folders, the backup folder and opening .lyl files with a double-click. On a tablet a finger does what the left mouse button does. Brave can write into your own files and the backup folder too once you open `brave://flags`, set **File System Access API** to Enabled and relaunch Brave; it is switched off there to begin with. On a tablet, a long press opens the right-click menu and {{ui:contextMenu.selectMultiple}}, two fingers zoom and pan, and {{ui:camera.touchRotate}} and the touch-handles button in the view bar keep accidental moves away; an Apple Pencil or S Pen works with finer precision than a finger. On an iPad or iPhone, install layerling via Share → “Add to Home Screen” so Safari's seven-day site-data rule does not delete your designs.
 
 More: [Fingers and a stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -212,6 +218,12 @@ An STL is a mesh of triangles, and a very large one makes the editor slower, tak
 
 More: [Large meshes](chapter:files-and-saving#large-meshes)
 
+### Why do surface textures take long or slow down my design?
+
+{{ui:inspector.surfaceTexture}} subdivides the body into a fine triangle mesh (up to 600,000 triangles), and every undo step keeps a copy of that mesh in memory. Put the texture only on the faces that show with {{ui:inspector.surfaceFacesPick}} (untouched faces keep few triangles), use a coarser {{ui:inspector.surfaceSpacing}} or {{ui:inspector.surfaceDetail}}, and apply the texture last after cutting and rounding. To keep the 3D view responsive, switch on {{ui:workspace.fastMode}} in the settings.
+
+More: [A surface texture](chapter:shapes#a-surface-texture)
+
 ### Why are steps missing from my history?
 
 Two things shorten it. The setting {{ui:workspace.savedHistory}} keeps 100 steps per design unless you change it, and older ones are dropped. And when a design is too big to be saved with its whole history, layerling saves it with half the steps, then half again, and tells you. The design itself is always saved whole.
@@ -279,6 +291,12 @@ The browser could not start WebGL, which draws the 3D view. The cause lies in th
 More: [When layerling feels slow](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## Imported models
+
+### Coming from another CAD program: which file types can I import, and what comes along?
+
+Import STEP whenever your CAD program exports it: STEP brings exact CAD geometry (so fillets, chamfers and curved faces work cleanly), part names, colours and assemblies as nested bundles. STL, OBJ and 3MF come in as triangle meshes (3MF and OBJ with its `.mtl` or ZIP keep colours, and slicer-painted 3MF faces keep their paint); run {{ui:editor.tool.makeExact}} on technical meshes to rebuild exact faces. For 2D outlines, DXF imports closed shapes 4 mm high with separate holes and true arcs, SVG comes in as an editable 4 mm sketch body, and PNG/JPG pictures are traced into sketches.
+
+More: [Importing](chapter:files-and-saving#importing)
 
 ### "Simplify mesh" or "Make exact": which one?
 
@@ -550,7 +568,7 @@ Export 3MF. Every body keeps its colour, and a body painted in several colours c
 Any other two go together under {{ui:export.colors.combine}}: pick the colour that goes and the one it becomes. That also clears a colour you painted over almost everywhere, whose last few specks still made a filament of their own.
 Importing the 3MF into a Bambu Studio project that is already open? Then Bambu Studio keeps the project's filaments and paints the painted faces with the file's numbers: a pink that is filament 2 in the file comes in on the project's filament 2. So in the export window, pick for each colour the number of the filament it is on in your printer. The design keeps these numbers; a number no colour takes becomes an unused filament in the file, and {{ui:export.colors.renumber}} puts the colours back in their order.
 
-If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again. For flat colour layers on top of each other, keep them as separate bodies or a bundle instead: on a group, the paint can bleed into the layers below in the slicer.
+If your slicer, such as Creality Print, does not take over the colours of separate bodies, select all parts, click {{ui:editor.tool.group}}, switch {{ui:inspector.multicolor}} on ([[Shift+M]]) and export 3MF again. For flat colour layers on top of each other, keep them as separate bodies or a bundle instead: on a group, the paint can bleed into the layers below in the slicer. STL never carries colours; PrusaSlicer 2.9 reads 3MF painted colours (up to 15), while Cura ignores 3MF colours and needs a colour change by layer height or separate files per colour.
 
 More: [Painting in several colours](chapter:shapes#painting-in-several-colours)
 
@@ -596,17 +614,36 @@ More: [Checking clearance](chapter:measuring-and-notes#checking-clearance)
 Select the box or the group it is in and open {{ui:editor.tool.lid}} again: the panel starts from the lid's settings. Change what you want, for example {{ui:lid.slideSide}}, and press {{ui:lid.apply}}: the lid is changed in its place, holes and other parts stay, and no second lid is made. Only if you ungroup the box's own group itself is the lid made as a new one.
 
 More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
+### Lid hinges and latches: which one should I choose?
+
+For hinges under {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} opens widest and supports the pinless {{ui:lid.hingeSnap}} and split lids, {{ui:lid.hingeStyle.flush}} hides the knuckles inside the wall (opening to about 140°), and {{ui:lid.hingeStyle.pivot}} lets an inset lid turn on side pins (about 95°). For latches under {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} pull hardest (best with {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} print directly on the lid with no loose parts, and clip latches also print in place with {{ui:lid.latchInPlace}}. If you print in PLA and open the box often, choose {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} or {{ui:lid.latchStyle.hook}}, which hold without bending plastic.
+
+More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
 ### Why does layerling say a part does not fit the printer?
 
 The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.
 
 More: [When something does not fit](chapter:printing#when-something-does-not-fit)
 
+### How do I fit and split a Gridfinity baseplate for my drawer and printer?
+
+Choose your printer in {{ui:workspace.title}}, switch on {{ui:prop.gridfinityLargePlate}} (up to 16 × 16 units) and enter the drawer's inside size under {{ui:prop.gridfinityDrawerWidth}} and {{ui:prop.gridfinityDrawerDepth}}: layerling fills the drawer with whole 42 mm units and solid padding, less 0.5 mm clearance. Then click {{ui:inspector.gridfinitySplit}} to cut the plate along cell lines into the fewest pieces that fit your print bed, joined by {{ui:prop.gridfinitySwallowtail}} keys, {{ui:prop.gridfinityClipNotches}} or {{ui:prop.gridfinityPuzzle}} tabs without loose parts. Tick {{ui:inspector.gridfinitySplitOwnPlates}} to place each piece on its own build plate, and {{ui:inspector.gridfinitySplitStaggered}} or {{ui:inspector.gridfinitySplitStrips}} where offered.
+
+More: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Why do holes in the side of a print sag at the top?
 
 A hole lying level has to be bridged over its top, and the filament droops there. A hole with a point on top avoids that, because every layer rests on the one below. For a single hole, add the {{ui:shape.teardrop}} shape, make it a hole and group it with the part. For many holes, open {{ui:holePattern.title}} and choose {{ui:holePattern.form.teardrop}} as {{ui:holePattern.form}}.
 
 More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
+
+### Why does the mold tool warn about undercuts, and what can I do?
+
+An undercut is a spot where the master is wider above than below the parting line, so a rigid cast cannot come out of a rigid mold. {{ui:editor.tool.mold}} paints undercuts red on the master and {{ui:mold.direction.auto}} picks the opening direction with the least undercut (you can also tilt freely with {{ui:mold.direction.free}}). If a {{ui:mold.kind.twoPart}} still locks, move {{ui:mold.parting}} to the widest line, turn the master, switch to {{ui:mold.pieces.four}} for recesses on all sides, or choose a flexible silicone mold ({{ui:mold.kind.box}} or {{ui:mold.kind.skin}}).
+
+More: [Molds and dies](chapter:edges-and-hollowing#molds-and-dies)
 
 ## About layerling
 

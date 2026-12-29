@@ -106,9 +106,15 @@ Von selbst. Eine offene Seite bemerkt eine neue Version und zeigt eine Karte mit
 
 Mehr dazu: [Aktualisierungen](chapter:offline-and-install#aktualisierungen)
 
+### Wie betreibe ich layerling auf meinem eigenen Rechner oder Server?
+
+Es gibt einen einzeiligen Schnellstart für Windows und Mac, ein fertiges Docker-Image (`henmedia/layerling` auf Docker Hub und `ghcr.io/henmedia/layerling` für amd64 und arm64) sowie einen statischen Export für jeden Webserver. Ein statischer Export gehört in den Wurzelordner einer Adresse (nicht in einen Unterordner und nicht direkt von der Festplatte geöffnet); mit einem beschreibbaren Ordner `store` und PHP bietet er auch gemeinsamen Projektspeicher. Unter Docker oder Node schaltet `LAYERLING_SHARED_PROJECTS_DIR` den gemeinsamen Serverspeicher ein, und eine lokale Kopie bringt außerdem die MCP-Brücke für KI-Werkzeuge mit.
+
+Mehr dazu: [Selbst betreiben](chapter:offline-and-install#selbst-betreiben)
+
 ### Welche Browser und Tablets gehen?
 
-Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet.
+Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet. Auf dem Tablet öffnet ein langes Drücken das Rechtsklick-Menü samt {{ui:contextMenu.selectMultiple}}, zwei Finger zoomen und verschieben, und {{ui:camera.touchRotate}} sowie der Griff-Knopf in der Ansichtsleiste verhindern versehentliches Verschieben; ein Apple Pencil oder S Pen arbeitet feiner als ein Finger. Installiere layerling auf iPad oder iPhone über Teilen → „Zum Home-Bildschirm“, damit Safaris Sieben-Tage-Regel deine Entwürfe nicht löscht.
 
 Mehr dazu: [Finger und Stift](chapter:tablet-and-touch#finger-und-stift)
 
@@ -212,6 +218,12 @@ Eine STL ist ein Netz aus Dreiecken, und ein sehr großes macht den Editor langs
 
 Mehr dazu: [Große Netze](chapter:files-and-saving#grosse-netze)
 
+### Warum dauern Oberflächen lange oder machen meinen Entwurf langsam?
+
+{{ui:inspector.surfaceTexture}} zerlegt den Körper in ein feines Dreiecksnetz (bis zu 600.000 Dreiecke), und jeder Schritt im Verlauf behält eine Kopie dieses Netzes im Speicher. Lege die Oberfläche mit {{ui:inspector.surfaceFacesPick}} nur auf die sichtbaren Flächen (alle anderen behalten wenige Dreiecke), wähle einen gröberen {{ui:inspector.surfaceSpacing}} oder geringere {{ui:inspector.surfaceDetail}} und bringe die Oberfläche erst ganz zum Schluss nach Schnitten und Verrundungen auf. Für eine flüssige 3D-Ansicht hilft zusätzlich der {{ui:workspace.fastMode}} in den Einstellungen.
+
+Mehr dazu: [Eine Oberfläche aufbringen](chapter:shapes#eine-oberflaeche-aufbringen)
+
 ### Warum fehlen Schritte in meinem Verlauf?
 
 Zwei Dinge kürzen ihn. Die Einstellung {{ui:workspace.savedHistory}} behält 100 Schritte je Entwurf, solange du sie nicht änderst, ältere fallen weg. Und wenn ein Entwurf zu groß ist, um mit dem ganzen Verlauf gespeichert zu werden, speichert layerling ihn mit der Hälfte der Schritte, dann wieder der Hälfte, und sagt es dir. Der Entwurf selbst wird immer vollständig gespeichert.
@@ -279,6 +291,12 @@ Der Browser konnte WebGL nicht starten, das die 3D-Ansicht zeichnet. Die Ursache
 Mehr dazu: [Wenn sich layerling langsam anfühlt](chapter:view-and-workplane#wenn-sich-layerling-langsam-anfuehlt)
 
 ## Importierte Modelle
+
+### Umstieg von einem anderen CAD-Programm: Welche Dateiformate kann ich importieren, und was kommt mit?
+
+Importiere möglichst STEP, wenn dein CAD-Programm es exportiert: STEP bringt exakte CAD-Geometrie (Verrundungen, Fasen und runde Flächen arbeiten direkt sauber), Teilenamen, Farben und Baugruppen als verschachtelte Bündel mit. STL, OBJ und 3MF kommen als Dreiecksnetze herein (3MF sowie OBJ mit `.mtl` oder ZIP behalten Farben, und im Slicer bemalte 3MF-Flächen bleiben bemalt); auf technischen Netzen baut {{ui:editor.tool.makeExact}} wieder exakte Flächen auf. Für 2D-Umrisse importiert DXF geschlossene Formen 4 mm hoch mit eigenen Löchern und echten Bögen, SVG wird ein bearbeitbarer 4-mm-Skizzenkörper, und PNG/JPG-Bilder werden als Skizze nachgezeichnet.
+
+Mehr dazu: [Importieren](chapter:files-and-saving#importieren)
 
 ### „Netz vereinfachen“ oder „Exakt machen“: Was nehme ich?
 
@@ -550,7 +568,7 @@ Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehre
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
 Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann behält Bambu Studio die Filamente des Projekts und bemalt die bemalten Flächen mit den Nummern der Datei: Ein Pink, das in der Datei Filament 2 ist, kommt auf Filament 2 des Projekts an. Wähle deshalb im Exportfenster für jede Farbe die Nummer des Filaments, auf dem sie in deinem Drucker liegt. Der Entwurf behält diese Nummern; eine Nummer, die keine Farbe hat, wird in der Datei ein ungenutztes Filament, und {{ui:export.colors.renumber}} bringt die Farben wieder in ihre Reihenfolge.
 
-Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF. Liegen flache Farbschichten übereinander, lass sie besser getrennt oder als Bündel: Bei einer Gruppe kann die Farbe im Slicer in die Schichten darunter durchschlagen.
+Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Umschalt+M]]) und exportiere noch einmal als 3MF. Liegen flache Farbschichten übereinander, lass sie besser getrennt oder als Bündel: Bei einer Gruppe kann die Farbe im Slicer in die Schichten darunter durchschlagen. STL trägt nie Farben; PrusaSlicer 2.9 liest bemalte 3MF-Farben (bis zu 15), während Cura 3MF-Farben ignoriert und einen Farbwechsel nach Schichthöhe oder getrennte Dateien je Farbe braucht.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:shapes#in-mehreren-farben-bemalen)
 
@@ -596,17 +614,36 @@ Mehr dazu: [Spiel prüfen](chapter:measuring-and-notes#spiel-pruefen)
 Wähle die Box oder die Gruppe aus, in der sie steckt, und öffne {{ui:editor.tool.lid}} noch einmal: Das Fenster beginnt mit den Einstellungen des Deckels. Ändere, was du möchtest, zum Beispiel {{ui:lid.slideSide}}, und drücke {{ui:lid.apply}}: Der Deckel wird an seinem Platz geändert, Löcher und andere Teile bleiben erhalten, und es entsteht kein zweiter Deckel. Nur wenn du die eigene Gruppe der Box selbst auflöst, wird der Deckel als neuer gemacht.
 
 Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#ein-deckel-fuer-einen-offenen-koerper)
+
+### Deckelscharniere und -verschlüsse: Welchen nehme ich?
+
+Bei den Scharnieren unter {{ui:lid.hingeStyle}} öffnet {{ui:lid.hingeStyle.outside}} am weitesten und unterstützt das stiftlose {{ui:lid.hingeSnap}} sowie geteilte Deckel, {{ui:lid.hingeStyle.flush}} versenkt die Gelenke bündig in der Wand (öffnet bis etwa 140°) und {{ui:lid.hingeStyle.pivot}} lässt einen eingelegten Deckel auf seitlichen Stiften drehen (etwa 95°). Bei den Verschlüssen unter {{ui:lid.latchStyle}} ziehen {{ui:lid.latchStyle.draw}} am kräftigsten zu (am besten mit {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drucken ohne lose Teile direkt am Deckel, und Clip-Verschlüsse lassen sich mit {{ui:lid.latchInPlace}} ebenfalls am Stück drucken. Druckst du in PLA und öffnest die Box oft, wähle {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} oder {{ui:lid.latchStyle.hook}} – dort biegt sich kein Kunststoff.
+
+Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#ein-deckel-fuer-einen-offenen-koerper)
+
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
 Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:printing#wenn-etwas-nicht-passt)
 
+### Wie passe ich eine Gridfinity-Grundplatte an Schublade und Drucker an und teile sie?
+
+Wähle deinen Drucker unter {{ui:workspace.title}}, schalte {{ui:prop.gridfinityLargePlate}} ein (bis 16 × 16 Einheiten) und trage die Innenmaße der Schublade unter {{ui:prop.gridfinityDrawerWidth}} und {{ui:prop.gridfinityDrawerDepth}} ein: layerling füllt die Schublade mit ganzen 42-mm-Einheiten und festem Rand abzüglich 0,5 mm Spiel. Klicke dann auf {{ui:inspector.gridfinitySplit}}, um die Platte entlang der Zelllinien in möglichst wenige druckbare Stücke zu zerlegen – verbunden mit {{ui:prop.gridfinitySwallowtail}}-Keilen, {{ui:prop.gridfinityClipNotches}} oder {{ui:prop.gridfinityPuzzle}} ohne lose Teile. Mit {{ui:inspector.gridfinitySplitOwnPlates}} landet jedes Stück auf einer eigenen Druckplatte; wo verfügbar, lassen sich auch {{ui:inspector.gridfinitySplitStaggered}} und {{ui:inspector.gridfinitySplitStrips}} zuschalten.
+
+Mehr dazu: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Warum hängen seitliche Löcher beim Drucken oben durch?
 
 Ein waagerecht liegendes Loch muss oben überbrückt werden, und dort hängt das Filament durch. Ein Loch mit einer Spitze oben vermeidet das, weil jede Schicht auf der darunter liegt. Für ein einzelnes Loch fügst du die Form {{ui:shape.teardrop}} hinzu, machst sie zur Aussparung und gruppierst sie mit dem Teil. Für viele Löcher öffnest du {{ui:holePattern.title}} und wählst bei {{ui:holePattern.form}} den Eintrag {{ui:holePattern.form.teardrop}}.
 
 Mehr dazu: [Tropfenbohrung](chapter:threads-and-mechanics#tropfenbohrung)
+
+### Warum warnt das Gussform-Werkzeug vor Hinterschnitten, und was kann ich tun?
+
+Ein Hinterschnitt ist eine Stelle, an der das Modell oberhalb der Trennlinie breiter ist als darunter, sodass sich ein starrer Abguss nicht aus einer starren Form lösen lässt. {{ui:editor.tool.mold}} färbt Hinterschnitte am Modell rot und {{ui:mold.direction.auto}} wählt die Öffnungsrichtung mit dem geringsten Hinterschnitt (mit {{ui:mold.direction.free}} lässt sich auch schräg öffnen). Klemmt eine {{ui:mold.kind.twoPart}} trotzdem, verschiebe {{ui:mold.parting}} an die breiteste Stelle, drehe das Modell, wechsle bei Vertiefungen rundum auf {{ui:mold.pieces.four}} oder wähle eine biegsame Silikonform ({{ui:mold.kind.box}} oder {{ui:mold.kind.skin}}).
+
+Mehr dazu: [Gussformen und Stanzwerkzeuge](chapter:edges-and-hollowing#gussformen-und-stanzwerkzeuge)
 
 ## Rund um layerling
 

@@ -106,9 +106,15 @@ Sama. Otevřená stránka si všimne nové verze a ukáže kartu s novinkami; {{
 
 Více: [Aktualizace](chapter:offline-and-install#aktualizace)
 
+### Jak spustím layerling na vlastním počítači nebo serveru?
+
+K dispozici je jednořádkový rychlý start pro Windows a Mac, hotový Docker obraz (`henmedia/layerling` na Docker Hubu a `ghcr.io/henmedia/layerling` pro amd64 a arm64) i statický export pro jakýkoli webový server. Statický export patří do kořene adresy (ne do podsložky a neotevírá se přímo z disku); se zapisovatelnou složkou `store` a PHP nabízí i sdílené úložiště návrhů. V Dockeru nebo Node zapíná sdílené úložiště proměnná `LAYERLING_SHARED_PROJECTS_DIR` a místní kopie navíc poskytuje most MCP pro AI nástroje.
+
+Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
+
 ### Které prohlížeče a tablety fungují?
 
-Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši. Brave umí také zapisovat do vašich souborů a do složky záloh, když otevřete `brave://flags`, nastavíte **File System Access API** na Enabled a Brave restartujete; ve výchozím stavu je to tam vypnuté.
+Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši. Brave umí také zapisovat do vašich souborů a do složky záloh, když otevřete `brave://flags`, nastavíte **File System Access API** na Enabled a Brave restartujete; ve výchozím stavu je to tam vypnuté. Na tabletu otevře dlouhé podržení nabídku pravého tlačítka včetně {{ui:contextMenu.selectMultiple}}, dva prsty přibližují a posouvají pohled a {{ui:camera.touchRotate}} s tlačítkem dotykových úchytů v liště pohledu brání nechtěnému posunutí; Apple Pencil nebo S Pen pracují přesněji než prst. Na iPadu nebo iPhonu nainstalujte layerling přes Sdílet → „Přidat na plochu“, aby sedmidenní pravidlo Safari nesmazalo vaše návrhy.
 
 Více: [Prsty a stylus](chapter:tablet-and-touch#prsty-a-stylus)
 
@@ -212,6 +218,12 @@ STL je síť z trojúhelníků a velmi velká síť editor zpomaluje, zabírá h
 
 Více: [Velké sítě](chapter:files-and-saving#velke-site)
 
+### Proč povrchové textury trvají dlouho nebo zpomalují návrh?
+
+{{ui:inspector.surfaceTexture}} rozdělí těleso na hustou síť trojúhelníků (až 600 000 trojúhelníků) a každý krok historie drží kopii této sítě v paměti. Nanášejte texturu jen na viditelné plochy pomocí {{ui:inspector.surfaceFacesPick}} (ostatní plochy si nechají málo trojúhelníků), zvolte hrubší {{ui:inspector.surfaceSpacing}} nebo nižší {{ui:inspector.surfaceDetail}} a texturu přidávejte až na konec po řezech a zaobleních. Pro plynulý 3D pohled zapněte v nastavení {{ui:workspace.fastMode}}.
+
+Více: [Povrchová textura](chapter:shapes#povrchova-textura)
+
 ### Proč v mé historii chybí kroky?
 
 Zkracují ji dvě věci. Nastavení {{ui:workspace.savedHistory}} uchovává 100 kroků na návrh, pokud ho nezměníte, a starší se zahazují. A když je návrh příliš velký na to, aby se uložil s celou historií, layerling ho uloží s polovinou kroků, potom znovu s polovinou, a řekne vám to. Samotný návrh se vždy uloží celý.
@@ -279,6 +291,12 @@ Prohlížeč nedokázal spustit WebGL, které vykresluje 3D zobrazení. Příči
 Více: [Když je layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
 
 ## Importované modely
+
+### Přecházím z jiného CAD programu: jaké soubory mohu importovat a co se přenese?
+
+Pokud váš CAD program umí export STEP, použijte jej: STEP přináší přesnou CAD geometrii (zaoblení, zkosení i oblé plochy fungují čistě), názvy dílů, barvy a sestavy jako vnořené svazky. STL, OBJ a 3MF se načtou jako sítě trojúhelníků (3MF a OBJ s `.mtl` nebo ZIPem zachovají barvy a plochy obarvené ve sliceru zůstanou obarvené); u technických sítí obnoví přesné plochy {{ui:editor.tool.makeExact}}. Pro 2D obrysy načte DXF uzavřené tvary vysoké 4 mm se samostatnými otvory a skutečnými oblouky, SVG jako upravitelný 4mm náčrtový objekt a obrázky PNG/JPG převede na náčrt.
+
+Více: [Import](chapter:files-and-saving#import)
 
 ### „Zjednodušit polygonovou síť“, nebo „Udělat přesným“: co zvolit?
 
@@ -550,7 +568,7 @@ Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více ba
 Jakékoli jiné dvě barvy spojíte pod {{ui:export.colors.combine}}: vyberte barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jste skoro všude přemalovali a jejíž poslední drobky přesto tvořily vlastní filament.
 Importujete 3MF do projektu v Bambu Studiu, který už je otevřený? Pak Bambu Studio ponechá filamenty projektu a namalované plochy maluje čísly ze souboru: růžová, která je v souboru filament 2, přijde na filament 2 projektu. V okně exportu proto u každé barvy vyberte číslo filamentu, na kterém je ve vaší tiskárně. Návrh si tato čísla pamatuje; číslo, které nemá žádná barva, je v souboru nepoužitý filament, a {{ui:export.colors.renumber}} vrátí barvy do jejich pořadí.
 
-Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo seskupení: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi.
+Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo seskupení: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi. STL nikdy nenese barvy; PrusaSlicer 2.9 čte obarvené 3MF barvy (až 15), zatímco Cura barvy v 3MF ignoruje a potřebuje změnu barvy podle výšky vrstvy nebo samostatné soubory pro každou barvu.
 
 Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 
@@ -596,17 +614,36 @@ Více: [Kontrola vůle](chapter:measuring-and-notes#kontrola-vule)
 Vyberte krabičku nebo skupinu, ve které se nachází, a otevřete znovu {{ui:editor.tool.lid}}: panel začne s nastavením tohoto víka. Změňte, co potřebujete, například {{ui:lid.slideSide}}, a stiskněte {{ui:lid.apply}}: víko se změní na svém místě, otvory i další části zůstanou a druhé víko se nevytvoří. Jen pokud zrušíte samotnou skupinu krabičky, vytvoří se víko jako nové.
 
 Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevrene-teleso)
+
+### Panty a západky víka: které vybrat?
+
+U pantů pod {{ui:lid.hingeStyle}} se {{ui:lid.hingeStyle.outside}} otevírá nejvíce a podporuje zaklapávací {{ui:lid.hingeSnap}} bez čepu i dělená víka, {{ui:lid.hingeStyle.flush}} schová pant do stěny (otevření asi 140°) a {{ui:lid.hingeStyle.pivot}} otáčí zapuštěné víko na bočních čepech (asi 95°). U západek pod {{ui:lid.latchStyle}} přitahuje nejsilněji {{ui:lid.latchStyle.draw}} (ideální k {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se tiskne přímo na víku bez volných dílů a klipové západky lze tisknout vcelku s {{ui:lid.latchInPlace}}. Pokud tisknete z PLA a krabičku často otevíráte, zvolte {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} nebo {{ui:lid.latchStyle.hook}}, kde se plast neohýbá.
+
+Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevrene-teleso)
+
 ### Proč layerling hlásí, že se díl nevejde do tiskárny?
 
 Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}.
 
 Více: [Když se díl nevejde](chapter:printing#kdyz-se-dil-nevejde)
 
+### Jak přizpůsobím a rozdělím základovou desku Gridfinity pro zásuvku a tiskárnu?
+
+Vyberte tiskárnu v {{ui:workspace.title}}, zapněte {{ui:prop.gridfinityLargePlate}} (až 16 × 16 jednotek) a zadejte vnitřní rozměry zásuvky do {{ui:prop.gridfinityDrawerWidth}} a {{ui:prop.gridfinityDrawerDepth}}: layerling ji vyplní celými 42mm jednotkami a pevným okrajem s vůlí 0,5 mm. Poté klikněte na {{ui:inspector.gridfinitySplit}}, čímž desku rozdělíte po hranicích polí na nejmenší počet tisknutelných dílů spojených klíny {{ui:prop.gridfinitySwallowtail}}, sponami {{ui:prop.gridfinityClipNotches}} nebo zámky {{ui:prop.gridfinityPuzzle}} bez volných dílů. Zaškrtněte {{ui:inspector.gridfinitySplitOwnPlates}}, aby každý díl dostal vlastní tiskovou podložku, a případně {{ui:inspector.gridfinitySplitStaggered}} nebo {{ui:inspector.gridfinitySplitStrips}}.
+
+Více: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Proč se otvory v boku výtisku nahoře prověšují?
 
 Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor se špičkou nahoře tomu předejde, protože každá vrstva leží na té pod ní. Pro jeden otvor přidejte tvar {{ui:shape.teardrop}}, udělejte z něj otvor a slučte ho s dílem. Pro mnoho otvorů otevřete {{ui:holePattern.title}} a v poli {{ui:holePattern.form}} zvolte {{ui:holePattern.form.teardrop}}.
 
 Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
+
+### Proč nástroj pro formy varuje před podřezáním a co s tím?
+
+Podřezání vzniká tam, kde je model nad dělicí rovinou širší než pod ní, takže tuhý odlitek nejde z pevné formy vyjmout. {{ui:editor.tool.mold}} označí podřezání červeně a {{ui:mold.direction.auto}} vybere směr otevírání s nejmenším podřezáním (případně lze směr naklonit přes {{ui:mold.direction.free}}). Pokud {{ui:mold.kind.twoPart}} stále drží, posuňte {{ui:mold.parting}} do nejširšího místa, pootočte model, přepněte na {{ui:mold.pieces.four}} při vybráních ze všech stran, nebo zvolte pružnou silikonovou formu ({{ui:mold.kind.box}} či {{ui:mold.kind.skin}}).
+
+Více: [Formy a raznice](chapter:edges-and-hollowing#formy-a-raznice)
 
 ## O programu layerling
 

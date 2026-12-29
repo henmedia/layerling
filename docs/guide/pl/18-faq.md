@@ -106,9 +106,15 @@ Sama przychodzi. Otwarta strona zauważa nową wersję i pokazuje kartę z nowo�
 
 Więcej: [Aktualizacje](chapter:offline-and-install#aktualizacje)
 
+### Jak uruchomić layerling na własnym komputerze lub serwerze?
+
+Dostępny jest jednoliniowy szybki start dla Windows i Mac, gotowy obraz Docker (`henmedia/layerling` w Docker Hub i `ghcr.io/henmedia/layerling` dla amd64 i arm64) oraz statyczny eksport na dowolny serwer WWW. Eksport statyczny należy umieścić w katalogu głównym adresu (nie w podfolderze i nie otwierać go bezpośrednio z dysku); z zapisywalnym folderem `store` i PHP daje też wspólne przechowywanie projektów. W Dockerze lub Node zmienna `LAYERLING_SHARED_PROJECTS_DIR` włącza wspólny magazyn na serwerze, a lokalna kopia udostępnia także mostek MCP dla narzędzi AI.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
+
 ### Jakie przeglądarki i tablety działają?
 
-Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone.
+Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone. Na tablecie długie przytrzymanie otwiera menu kontekstowe wraz z {{ui:contextMenu.selectMultiple}}, dwa palce powiększają i przesuwają widok, a {{ui:camera.touchRotate}} oraz przycisk uchwytów dotykowych na pasku widoku chronią przed przypadkowym przesuwaniem; rysik Apple Pencil lub S Pen działa dokładniej niż palec. Na iPadzie lub iPhonie zainstaluj layerling przez Udostępnij → „Dodaj do ekranu początkowego”, aby siedmiodniowa reguła Safari nie usunęła projektów.
 
 Więcej: [Palce i rysik](chapter:tablet-and-touch#palce-i-rysik)
 
@@ -212,6 +218,12 @@ STL to siatka z trójkątów, a bardzo duża siatka spowalnia edytor, zajmuje du
 
 Więcej: [Duże siatki](chapter:files-and-saving#duze-siatki)
 
+### Dlaczego tekstury powierzchni liczą się długo lub spowalniają projekt?
+
+{{ui:inspector.surfaceTexture}} dzieli bryłę na gęstą siatkę trójkątów (do 600 000 trójkątów), a każdy krok historii trzyma kopię tej siatki w pamięci. Nakładaj teksturę tylko na widoczne ściany przez {{ui:inspector.surfaceFacesPick}} (pozostałe zachowują mało trójkątów), ustaw większy {{ui:inspector.surfaceSpacing}} lub mniejszą {{ui:inspector.surfaceDetail}} i nakładaj teksturę na samym końcu po cięciach i zaokrągleniach. Aby widok 3D był płynniejszy, włącz {{ui:workspace.fastMode}} w ustawieniach.
+
+Więcej: [Tekstura powierzchni](chapter:shapes#tekstura-powierzchni)
+
 ### Dlaczego w mojej historii brakuje kroków?
 
 Skracają ją dwie rzeczy. Ustawienie {{ui:workspace.savedHistory}} zachowuje 100 kroków na projekt, dopóki go nie zmienisz, a starsze są odrzucane. A gdy projekt jest za duży, żeby zapisać go z całą historią, layerling zapisuje go z połową kroków, potem znów z połową, i informuje Cię o tym. Sam projekt zawsze zapisuje się w całości.
@@ -279,6 +291,12 @@ Przeglądarka nie mogła uruchomić WebGL, które rysuje widok 3D. Przyczyna le�
 Więcej: [Gdy layerling działa wolno](chapter:view-and-workplane#gdy-layerling-dziala-wolno)
 
 ## Zaimportowane modele
+
+### Przechodzę z innego programu CAD: jakie formaty mogę zaimportować i co się przenosi?
+
+Importuj STEP zawsze, gdy Twój program CAD go eksportuje: STEP przenosi dokładną geometrię CAD (zaokrąglenia, fazy i powierzchnie zakrzywione działają od razu), nazwy części, kolory i złożenia jako zagnieżdżone pakiety. STL, OBJ i 3MF wchodzą jako siatki trójkątów (3MF oraz OBJ z `.mtl` lub ZIP zachowują kolory, a ściany pomalowane w slicerze pozostają pomalowane); na siatkach technicznych użyj {{ui:editor.tool.makeExact}}, aby odtworzyć dokładne ściany. Dla konturów 2D DXF importuje zamknięte kształty o wysokości 4 mm z osobnymi otworami i prawdziwymi łukami, SVG staje się edytowalną bryłą szkicu 4 mm, a obrazy PNG/JPG są wektoryzowane do szkicu.
+
+Więcej: [Import](chapter:files-and-saving#import)
 
 ### „Uprość siatkę” czy „Uczyń dokładnym”: co wybrać?
 
@@ -550,7 +568,7 @@ Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilk
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
 Importujesz 3MF do projektu Bambu Studio, który jest już otwarty? Wtedy Bambu Studio zachowuje filamenty projektu i maluje pomalowane ściany numerami z pliku: róż, który w pliku jest filamentem 2, trafia na filament 2 projektu. Dlatego w oknie eksportu wybierz dla każdego koloru numer filamentu, na którym jest w twojej drukarce. Projekt zapamiętuje te numery; numer, którego nie ma żaden kolor, staje się w pliku nieużywanym filamentem, a {{ui:export.colors.renumber}} przywraca kolory do ich kolejności.
 
-Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF. Jeśli płaskie warstwy kolorów leżą jedna na drugiej, lepiej zostaw je jako osobne bryły lub pakiet: w grupie kolor może w slicerze przenikać do warstw poniżej.
+Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF. Jeśli płaskie warstwy kolorów leżą jedna na drugiej, lepiej zostaw je jako osobne bryły lub pakiet: w grupie kolor może w slicerze przenikać do warstw poniżej. STL nigdy nie przechowuje kolorów; PrusaSlicer 2.9 odczytuje pomalowane kolory 3MF (do 15), natomiast Cura ignoruje kolory 3MF i wymaga zmiany filamentu na wysokości warstwy lub osobnych plików dla każdego koloru.
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 
@@ -596,17 +614,36 @@ Więcej: [Sprawdzanie luzu](chapter:measuring-and-notes#sprawdzanie-luzu)
 Zaznacz pudełko lub grupę, w której się znajduje, i otwórz ponownie {{ui:editor.tool.lid}}: panel zacznie od ustawień tej pokrywki. Zmień to, co chcesz, na przykład {{ui:lid.slideSide}}, i naciśnij {{ui:lid.apply}}: pokrywka zostanie zmieniona na swoim miejscu, otwory i inne części pozostaną, a druga pokrywka nie powstanie. Tylko jeśli rozgrupujesz samą grupę pudełka, pokrywka powstanie jako nowa.
 
 Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-otwartej-bryly)
+
+### Zawiasy i zatrzaski pokrywy: który wybrać?
+
+Wśród zawiasów pod {{ui:lid.hingeStyle}} najszerzej otwiera się {{ui:lid.hingeStyle.outside}} i obsługuje bezsworzniowe klipsy {{ui:lid.hingeSnap}} oraz dzielone pokrywy, {{ui:lid.hingeStyle.flush}} chowa przeguby w ściance (otwarcie ok. 140°), a {{ui:lid.hingeStyle.pivot}} obraca wpuszczaną pokrywę na bocznych sworzniach (ok. 95°). Wśród zamknięć pod {{ui:lid.latchStyle}} najmocniej dociska {{ui:lid.latchStyle.draw}} (najlepsze do {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drukuje się na pokrywie bez luźnych elementów, a klipsy także drukują się w miejscu z {{ui:lid.latchInPlace}}. Jeśli drukujesz z PLA i często otwierasz pudełko, wybierz {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} lub {{ui:lid.latchStyle.hook}}, które trzymają bez zginania plastiku.
+
+Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-otwartej-bryly)
+
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 
 Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.
 
 Więcej: [Gdy coś się nie mieści](chapter:printing#gdy-cos-sie-nie-miesci)
 
+### Jak dopasować i podzielić płytę bazową Gridfinity do szuflady i drukarki?
+
+Wybierz swoją drukarkę w {{ui:workspace.title}}, włącz {{ui:prop.gridfinityLargePlate}} (do 16 × 16 jednostek) i wpisz wewnętrzne wymiary szuflady w {{ui:prop.gridfinityDrawerWidth}} oraz {{ui:prop.gridfinityDrawerDepth}}: layerling wypełni ją pełnymi jednostkami 42 mm i litym marginesem minus 0,5 mm luzu. Następnie kliknij {{ui:inspector.gridfinitySplit}}, aby pociąć płytę wzdłuż linii komórek na jak najmniej części mieszczących się na stole, łączonych klinami {{ui:prop.gridfinitySwallowtail}}, klipsami {{ui:prop.gridfinityClipNotches}} lub zaczepami {{ui:prop.gridfinityPuzzle}} bez luźnych części. Zaznacz {{ui:inspector.gridfinitySplitOwnPlates}}, aby umieścić każdą część na osobnej płycie roboczej, oraz {{ui:inspector.gridfinitySplitStaggered}} lub {{ui:inspector.gridfinitySplitStrips}}, gdy są dostępne.
+
+Więcej: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Dlaczego otwory w boku wydruku zwisają u góry?
 
 Poziomy otwór trzeba u góry przerzucić mostem i właśnie tam filament zwisa. Otwór z czubkiem u góry tego unika, bo każda warstwa leży na tej poniżej. Dla pojedynczego otworu dodaj kształt {{ui:shape.teardrop}}, zrób z niego otwór i zgrupuj z częścią. Dla wielu otworów otwórz {{ui:holePattern.title}} i w {{ui:holePattern.form}} wybierz {{ui:holePattern.form.teardrop}}.
 
 Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
+
+### Dlaczego narzędzie form ostrzega przed podcięciami i co mogę zrobić?
+
+Podcięcie to miejsce, w którym model jest szerszy powyżej linii podziału niż poniżej, więc sztywny odlew nie wyjdzie ze sztywnej formy. {{ui:editor.tool.mold}} zaznacza podcięcia na czerwono, a {{ui:mold.direction.auto}} wybiera kierunek otwierania z najmniejszym podcięciem (można też swobodnie pochylić kierunek przez {{ui:mold.direction.free}}). Jeśli {{ui:mold.kind.twoPart}} nadal się klinuje, przesuń {{ui:mold.parting}} w najszersze miejsce, obróć model, przełącz na {{ui:mold.pieces.four}} przy wgłębieniach ze wszystkich stron lub wybierz elastyczną formę silikonową ({{ui:mold.kind.box}} albo {{ui:mold.kind.skin}}).
+
+Więcej: [Formy i matryce](chapter:edges-and-hollowing#formy-i-matryce)
 
 ## O layerlingu
 
