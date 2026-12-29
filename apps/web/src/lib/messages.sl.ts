@@ -7546,7 +7546,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.designNotSavedHintCopy": "Najnovejše spremembe so samo v tem zavihku: ne zapri ga in ga ne naloži znova. Shrani kopijo z Izvozi → LYL.",
   "notice.designNotSavedSaveCopy": "Shrani kopijo v ta računalnik",
   "notice.designNotSavedSaveCopyHint": "Kopija vsebuje načrt, kot je zdaj, brez korakov za razveljavitev, kot datoteko LYL med prenosi. V brskalniku se nič ne spremeni.",
-  "notice.storageBroken": "Brskalnik za layerling ne shrani ničesar, čeprav je večina prostora prosta: njegova shramba za to spletno mesto je verjetno poškodovana in brisanje modelov ne bo pomagalo. Ta model shrani z Izvozi → LYL, ostale pa z »{backupAll}« na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu: chrome://settings/content/all), znova odpri layerling in obnovi varnostno kopijo.",
+  "notice.storageBroken": "Brskalnik za layerling ne shrani ničesar, čeprav poroča o prostem prostoru: pogosto je nastavljen, da ob zaprtju izbriše podatke spletnih mest, takrat da layerlingu le okoli 300 MB in lahko ob zaprtju izbriše tudi tvoje modele. Najprej ta model shrani z Izvozi → LYL, ostale pa z »{backupAll}« na začetni strani. Nato spletnim mestom dovoli shranjevanje podatkov (v Chromu: chrome://settings/content/siteData); šele če ni bilo to, v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com in obnovi varnostno kopijo.",
   "notice.designNotSavedDetail": "Podrobnosti: {detail}",
   "notice.designNotSavedFold": "Skrči",
   "notice.designNotSavedUnfold": "Pokaži obvestilo",

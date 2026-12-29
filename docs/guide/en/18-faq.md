@@ -226,7 +226,7 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 ### The design is not saved, although the storage is nearly empty. What now?
 
-Then the browser's storage for layerling.com is probably damaged: it refuses every write although there is room, and neither deleting designs nor an update helps. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`; that also covers the installed app), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
+Often the browser is set to delete site data when it closes: it then gives layerling.com only about 300 MB even though it reports much more free room, refuses to store once that is full, and may also delete your designs when all windows close. Keep your designs first: this one with the export as .lyl, the others with {{ui:dashboard.backupAll}} on the start page. Then allow sites to save data on your device (in Chrome under `chrome://settings/content/siteData`; that also covers the installed app). Only if that was not the cause, delete the site data of layerling.com in the browser's settings (in Chrome under `chrome://settings/content/all`), open layerling again and bring everything back with {{ui:dashboard.restoreBackup}}. If the message comes back, check how much free space is left on the disk. The red note can be folded to a small strip with the arrow at its top right, and moved by its title bar.
 
 More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ More: [Scaling by percent](chapter:select-and-arrange#scaling-by-percent)
 Open the history view, move the slider to the state that still had the part, click the part and choose {{ui:historyView.bringBack}}. A copy lands in the current design as it was and where it was, with the time in its name.
 
 More: [Looking back: the history view](chapter:select-and-arrange#looking-back-the-history-view)
+
+### How do I fill a hole I no longer need?
+
+If the hole is still a part of a group, take the group apart with {{ui:editor.tool.ungroup}}, delete the body that makes the hole and group the rest again. If it belongs to the body itself, select the body, click {{ui:editor.tool.deleteFace}}, hold [[Shift]] and click inside the hole so that its whole wall is picked, then press [[Delete]]: the faces around it close the gap. In an angular hole, click each wall, and in a hole with a floor, the floor too. An imported STL, OBJ or 3MF needs {{ui:editor.tool.makeExact}} first. If layerling says that the gap does not close, put a solid of your own into the hole and group the two.
+
+More: [Deleting faces](chapter:edges-and-hollowing#deleting-faces)
 
 ### How do I put a hole in the middle of a triangle?
 

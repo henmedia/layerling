@@ -226,7 +226,7 @@ Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#you
 
 ### Suunnitelma ei tallennu, vaikka tallennustila on lähes tyhjä. Mitä nyt?
 
-Silloin sivuston layerling.com tallennustila selaimessa on luultavasti vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
+Usein selain on asetettu poistamaan sivustojen tiedot suljettaessa: silloin se antaa sivustolle layerling.com vain noin 300 MB, vaikka se ilmoittaa paljon enemmän vapaata tilaa, kieltäytyy tallentamasta tuon rajan täyttyessä ja saattaa myös poistaa suunnitelmasi kaikkien ikkunoiden sulkeutuessa. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Salli sitten sivustojen tallentaa tietoja laitteellesi (Chromessa kohdasta `chrome://settings/content/siteData`; tämä koskee myös asennettua sovellusta). Vain jos se ei ollut syynä, poista sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ Lisätietoja: [Skaalaaminen prosenteilla](chapter:select-and-arrange#skaalaamine
 Avaa historianäkymä, siirrä liukusäädin tilaan, jossa osa vielä oli mukana, napsauta osaa ja valitse {{ui:historyView.bringBack}}. Kopio ilmestyy nykyiseen suunnitelmaan samanlaisena ja samaan paikkaan kuin aiemmin, ja sen nimessä näkyy kellonaika.
 
 Lisätietoja: [Palaaminen taaksepäin: historianäkymä](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Miten täytän reiän, jota en enää tarvitse?
+
+Jos reikä on yhä osa ryhmää, pura ryhmä komennolla {{ui:editor.tool.ungroup}}, poista reiän tekevä kappale ja ryhmittele loput uudelleen. Jos reikä kuuluu itse kappaleeseen, valitse kappale, napsauta työkalua {{ui:editor.tool.deleteFace}}, pidä näppäintä [[Shift]] pohjassa ja napsauta reiän sisällä, jotta sen koko seinämä valitaan, ja paina sitten [[Delete]]: ympäröivät pinnat sulkevat aukon. Kulmikkaassa reiässä napsauta jokaista seinämää ja pohjallisessa reiässä myös pohjaa. Tuotu STL-, OBJ- tai 3MF-tiedosto vaatii ensin työkalun {{ui:editor.tool.makeExact}}. Jos layerling ilmoittaa, ettei aukkoa voi sulkea, aseta oma kiinteä kappale reikään ja ryhmittele ne keskenään.
+
+Lisätietoja: [Pintojen poistaminen](chapter:edges-and-hollowing#pintojen-poistaminen)
 
 ### Miten sijoitan reiän kolmion keskelle?
 

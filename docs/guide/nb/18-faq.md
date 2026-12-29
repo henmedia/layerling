@@ -226,7 +226,7 @@ Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-you
 
 ### Designet blir ikke lagret, selv om lagringsplassen nesten er tom. Hva nå?
 
-Da er nettleserens lagring for layerling.com sannsynligvis skadet: den nekter enhver skriving selv om det er plass, og verken å slette design eller en oppdatering hjelper. Ta vare på designene dine først: dette med eksport som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Slett deretter nettstedsdataene for layerling.com i nettleserens innstillinger (i Chrome under `chrome://settings/content/all`; det gjelder også den installerte appen), åpne layerling på nytt og hent alt tilbake med {{ui:dashboard.restoreBackup}}. Hvis meldingen kommer tilbake, sjekk hvor mye ledig plass som er igjen på disken. Den røde meldingen kan brettes sammen til en liten stripe med pilen øverst til høyre og flyttes i tittellinjen.
+Ofte er nettleseren satt til å slette nettstedsdata ved lukking: da gir den layerling.com bare rundt 300 MB selv om den melder mye mer ledig plass, nekter å lagre når den plassen er full, og kan også slette designene dine når alle vinduene lukkes. Ta vare på designene dine først: dette med eksport som .lyl, de andre med {{ui:dashboard.backupAll}} på startsiden. Tillat deretter nettsteder å lagre data på enheten din (i Chrome under `chrome://settings/content/siteData`; det gjelder også den installerte appen). Bare hvis det ikke var årsaken, slett nettstedsdataene for layerling.com i nettleserens innstillinger (i Chrome under `chrome://settings/content/all`), åpne layerling på nytt og hent alt tilbake med {{ui:dashboard.restoreBackup}}. Hvis meldingen kommer tilbake, sjekk hvor mye ledig plass som er igjen på disken. Den røde meldingen kan brettes sammen til en liten stripe med pilen øverst til høyre og flyttes i tittellinjen.
 
 Mer: [Dine design, din sikkerhetskopi](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ Mer: [Skalere i prosent](chapter:select-and-arrange#skalere-i-prosent)
 Åpne historikkvisningen, flytt glidebryteren til tilstanden som fortsatt hadde delen, klikk på delen og velg {{ui:historyView.bringBack}}. En kopi lander i det nåværende designet slik den var og der den lå, med klokkeslettet i navnet.
 
 Mer: [Se tilbake: historikkvisningen](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Hvordan fyller jeg et hull jeg ikke lenger trenger?
+
+Hvis hullet fortsatt er en del av en gruppe, del den opp med {{ui:editor.tool.ungroup}}, slett legemet som lager hullet, og grupper resten igjen. Hører det til selve legemet, velg legemet, klikk på {{ui:editor.tool.deleteFace}}, hold inne [[Shift]] og klikk inni hullet slik at hele veggen blir valgt, og trykk deretter [[Delete]]: flatene rundt lukker åpningen. I et kantet hull klikker du på hver vegg, og i et hull med bunn også på bunnen. En importert STL-, OBJ- eller 3MF-fil trenger {{ui:editor.tool.makeExact}} først. Hvis layerling sier at åpningen ikke lar seg lukke, sett en egen massiv form inn i hullet og grupper de to.
+
+Mer: [Slette flater](chapter:edges-and-hollowing#slette-flater)
 
 ### Hvordan setter jeg et hull midt i en trekant?
 

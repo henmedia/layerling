@@ -1,0 +1,333 @@
+/**
+ * Frees the browser's offline copy of layerling in stages when IndexedDB refuses a save with a quota error (#2565).
+ *
+ * Chromium's "Delete data sites have saved to your device when you close all windows" setting caps an origin at roughly
+ * 300 MB (kMaxSessionOnlyStorageKeyQuota) while navigator.storage.estimate() still reports gigabytes free. Most of that
+ * space is held by our offline copy: the guide (~96 MB in layerling-guide) and up to three kept program versions
+ * (~71 MB each). Deleting individual entries via cache.delete(request) frees the quota immediately even while the
+ * service worker holds an open cache handle (caches.delete(name) does not).
+ *
+ * Never throws, never hangs a save (bounded by a timeout), and never touches layerling-meta's version list or IndexedDB.
+ */
+
+export const META_CACHE = "layerling-meta";
+export const GUIDE_CACHE = "layerling-guide";
+export const FONT_CACHE = "layerling-fonts";
+export const VERSIONS_KEY = "/__layerling-versions";
+export const GUIDE_RELEASED_KEY = "/__layerling-guide-released";
+export const GUIDE_RELEASE_PAUSE_MS = 30 * 24 * 60 * 60 * 1000;
+
+const DEFAULT_TIMEOUT_MS = 3000;
+const ESTIMATE_TIMEOUT_MS = 500;
+const NEXT_STATIC_PREFIX = "/_next/static/";
+
+export type OfflineCopyReleaseStage = 1 | 2;
+
+export type OfflineCopyReleaseResult = {
+  stage: OfflineCopyReleaseStage;
+  /** True only when at least one cache entry was actually deleted. */
+  released: boolean;
+  /** Number of cache entries deleted. */
+  entries: number;
+  /** Number of caches that had entries removed. */
+  cachesCleared: number;
+  /** Bytes freed according to navigator.storage.estimate(), when available and positive. */
+  freedBytes?: number;
+};
+
+/**
+ * When each stage last ran. Not again for ten minutes: storage that refuses every save would have the caches read at
+ * each one. But again after that, as a window left open for days gets new program versions while it is open.
+ */
+const RELEASE_AGAIN_MS = 10 * 60 * 1000;
+const attemptedStages = new Map<OfflineCopyReleaseStage, number>();
+
+/** Forgets when the stages ran (for unit tests). */
+export function resetOfflineCopyReleaseForTests() {
+  attemptedStages.clear();
+}
+
+function isProgramVersionCache(name: string): boolean {
+  return name.startsWith("layerling-") && name !== META_CACHE && name !== GUIDE_CACHE && name !== FONT_CACHE;
+}
+
+function safeOrigin(): string {
+  try {
+    if (typeof location !== "undefined" && location.origin && location.origin !== "null") return location.origin;
+  } catch {
+    // Fall back to a synthetic origin for relative URL parsing in minimal environments.
+  }
+  return "https://layerling.local";
+}
+
+function addStaticScriptPath(raw: string | null | undefined, origin: string, out: Set<string>) {
+  if (!raw) return;
+  try {
+    const url = new URL(raw, origin);
+    if (url.origin === origin && url.pathname.startsWith(NEXT_STATIC_PREFIX)) {
+      out.add(url.pathname);
+    }
+  } catch {
+    // Ignore malformed URLs.
+  }
+}
+
+/** Collects the /_next/static/ script paths currently loaded by this page so its version stays intact (Discussion #88). */
+function collectCurrentPageScripts(): Set<string> {
+  const paths = new Set<string>();
+  const origin = safeOrigin();
+  try {
+    if (typeof document !== "undefined") {
+      const scripts = document.scripts ?? document.querySelectorAll?.("script[src]");
+      if (scripts) {
+        for (let i = 0; i < scripts.length; i += 1) {
+          const script = scripts[i] as { src?: string; getAttribute?: (name: string) => string | null } | undefined;
+          if (!script) continue;
+          addStaticScriptPath(script.getAttribute?.("src") ?? script.src, origin, paths);
+        }
+      }
+    }
+  } catch {
+    // Ignore DOM access errors.
+  }
+  try {
+    if (typeof performance !== "undefined" && typeof performance.getEntriesByType === "function") {
+      for (const entry of performance.getEntriesByType("resource")) {
+        const resource = entry as { name?: unknown; initiatorType?: unknown };
+        if (typeof resource?.name !== "string" || !resource.name.includes(NEXT_STATIC_PREFIX)) continue;
+        if (resource.initiatorType === "script" || resource.name.endsWith(".js")) {
+          addStaticScriptPath(resource.name, origin, paths);
+        }
+      }
+    }
+  } catch {
+    // Ignore Performance API errors.
+  }
+  return paths;
+}
+
+async function estimateUsage(deadline: number): Promise<number | undefined> {
+  let storage: StorageManager | undefined;
+  try {
+    storage = typeof navigator !== "undefined" ? navigator.storage : undefined;
+  } catch {
+    return undefined;
+  }
+  if (!storage || typeof storage.estimate !== "function") return undefined;
+  const remaining = Math.min(ESTIMATE_TIMEOUT_MS, deadline - Date.now());
+  if (remaining <= 0) return undefined;
+  return new Promise<number | undefined>((resolve) => {
+    let settled = false;
+    const finish = (value: number | undefined) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish(undefined), remaining);
+    try {
+      storage.estimate().then(
+        (estimate) => finish(typeof estimate?.usage === "number" && Number.isFinite(estimate.usage) ? estimate.usage : undefined),
+        () => finish(undefined),
+      );
+    } catch {
+      finish(undefined);
+    }
+  });
+}
+
+function urlPathname(raw: string): string | null {
+  try {
+    return new URL(raw, safeOrigin()).pathname;
+  } catch {
+    return null;
+  }
+}
+
+async function releaseStage1(storage: CacheStorage, deadline: number): Promise<OfflineCopyReleaseResult> {
+  const empty: OfflineCopyReleaseResult = { stage: 1, released: false, entries: 0, cachesCleared: 0 };
+  const names = await storage.keys();
+  if (!names.includes(GUIDE_CACHE)) return empty;
+  const guide = await storage.open(GUIDE_CACHE);
+  const keys = await guide.keys();
+  if (keys.length === 0) return empty;
+
+  const before = await estimateUsage(deadline);
+  const results = await Promise.all(keys.map((request) => guide.delete(request).catch(() => false)));
+  const entries = results.filter(Boolean).length;
+  if (entries === 0) return empty;
+
+  // Remember the release time in layerling-meta so the service worker skips re-caching the guide for 30 days.
+  const metaRemaining = Math.min(ESTIMATE_TIMEOUT_MS, deadline - Date.now());
+  if (metaRemaining > 0) {
+    await new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(finish, metaRemaining);
+      Promise.resolve()
+        .then(() => storage.open(META_CACHE))
+        .then((meta) =>
+          meta.put(
+            GUIDE_RELEASED_KEY,
+            new Response(JSON.stringify({ at: Date.now() }), { headers: { "content-type": "application/json" } }),
+          ),
+        )
+        .then(finish, finish);
+    });
+  }
+
+  const after = await estimateUsage(deadline);
+  const freedBytes = before !== undefined && after !== undefined && before > after ? before - after : undefined;
+  return {
+    stage: 1,
+    released: true,
+    entries,
+    cachesCleared: 1,
+    ...(freedBytes !== undefined ? { freedBytes } : {}),
+  };
+}
+
+async function releaseStage2(storage: CacheStorage, deadline: number): Promise<OfflineCopyReleaseResult> {
+  const empty: OfflineCopyReleaseResult = { stage: 2, released: false, entries: 0, cachesCleared: 0 };
+  const names = await storage.keys();
+  if (!names.includes(META_CACHE)) return empty;
+
+  const meta = await storage.open(META_CACHE);
+  const stored = await meta.match(VERSIONS_KEY);
+  if (!stored) return empty;
+
+  let parsed: unknown;
+  try {
+    parsed = await stored.json();
+  } catch {
+    return empty;
+  }
+  if (!Array.isArray(parsed)) return empty;
+  const versions = parsed.filter((name): name is string => typeof name === "string" && isProgramVersionCache(name));
+  if (versions.length === 0) return empty;
+  const newest = versions[versions.length - 1];
+
+  const candidates = names.filter((name) => isProgramVersionCache(name) && name !== newest);
+  if (candidates.length === 0) return empty;
+
+  // Keep every older version that holds a /_next/static/ script this page runs and the newest version does not hold.
+  // Checking against newest avoids keeping older versions only because they share an unchanged vendor chunk with newest.
+  const pageScripts = collectCurrentPageScripts();
+  let neededScripts = pageScripts;
+  if (pageScripts.size > 0 && names.includes(newest)) {
+    const newestCache = await storage.open(newest);
+    const newestPaths = new Set<string>();
+    for (const request of await newestCache.keys()) {
+      const pathname = urlPathname(request.url);
+      if (pathname) newestPaths.add(pathname);
+    }
+    neededScripts = new Set([...pageScripts].filter((path) => !newestPaths.has(path)));
+  }
+
+  const toClear: Array<{ cache: Cache; keys: readonly Request[] }> = [];
+  for (const name of candidates) {
+    const cache = await storage.open(name);
+    const keys = await cache.keys();
+    if (keys.length === 0) continue;
+    if (neededScripts.size > 0) {
+      let holdsPageScript = false;
+      for (const request of keys) {
+        const pathname = urlPathname(request.url);
+        if (pathname && neededScripts.has(pathname)) {
+          holdsPageScript = true;
+          break;
+        }
+      }
+      if (holdsPageScript) continue;
+    }
+    toClear.push({ cache, keys });
+  }
+  if (toClear.length === 0) return empty;
+
+  const before = await estimateUsage(deadline);
+  let entries = 0;
+  let cachesCleared = 0;
+  await Promise.all(
+    toClear.map(async ({ cache, keys }) => {
+      const results = await Promise.all(keys.map((request) => cache.delete(request).catch(() => false)));
+      const deleted = results.filter(Boolean).length;
+      if (deleted > 0) {
+        entries += deleted;
+        cachesCleared += 1;
+      }
+    }),
+  );
+  if (entries === 0) return empty;
+
+  const after = await estimateUsage(deadline);
+  const freedBytes = before !== undefined && after !== undefined && before > after ? before - after : undefined;
+  return {
+    stage: 2,
+    released: true,
+    entries,
+    cachesCleared,
+    ...(freedBytes !== undefined ? { freedBytes } : {}),
+  };
+}
+
+/**
+ * Releases stage 1 (guide cache) or stage 2 (older program version caches) at most once per stage in ten minutes.
+ * Never throws and resolves within `timeoutMs` (default 3 s) so it cannot hang a save.
+ */
+export function releaseOfflineCopy(
+  stage: OfflineCopyReleaseStage,
+  options?: { timeoutMs?: number },
+): Promise<OfflineCopyReleaseResult> {
+  const empty: OfflineCopyReleaseResult = { stage, released: false, entries: 0, cachesCleared: 0 };
+  const last = attemptedStages.get(stage);
+  if (last !== undefined && Math.abs(Date.now() - last) < RELEASE_AGAIN_MS) return Promise.resolve(empty);
+
+  let storage: CacheStorage | undefined;
+  try {
+    storage = typeof caches !== "undefined" ? caches : undefined;
+  } catch {
+    return Promise.resolve(empty);
+  }
+  if (!storage || typeof storage.keys !== "function" || typeof storage.open !== "function") {
+    return Promise.resolve(empty);
+  }
+
+  attemptedStages.set(stage, Date.now());
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const deadline = Date.now() + timeoutMs;
+  const work = (stage === 1 ? releaseStage1(storage, deadline) : releaseStage2(storage, deadline)).catch(() => empty);
+
+  return new Promise<OfflineCopyReleaseResult>((resolve) => {
+    let settled = false;
+    const finish = (result: OfflineCopyReleaseResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (typeof window !== "undefined") window.removeEventListener("pagehide", onPageHide);
+      resolve(result);
+    };
+    const onPageHide = () => finish(empty);
+    const timer = setTimeout(() => finish(empty), timeoutMs);
+    if (typeof window !== "undefined") window.addEventListener("pagehide", onPageHide);
+    work.then(finish, () => finish(empty));
+  });
+}
+
+/** Human-readable summary for the bug report's Errors list. */
+export function describeOfflineCopyRelease(
+  result: OfflineCopyReleaseResult,
+  formatSize: (bytes: number) => string,
+): string {
+  const target =
+    result.stage === 1
+      ? "offline guide copy"
+      : `older offline ${result.cachesCleared === 1 ? "version" : "versions"} (${result.cachesCleared})`;
+  const count = `${result.entries} ${result.entries === 1 ? "entry" : "entries"}`;
+  const size = result.freedBytes !== undefined ? `, ${formatSize(result.freedBytes)}` : "";
+  return `freed ${target} (${count}${size})`;
+}

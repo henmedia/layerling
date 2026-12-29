@@ -9224,7 +9224,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.designNotSavedHintCopy": "Najnowsze zmiany są tylko w tej karcie: nie zamykaj jej ani nie odświeżaj. Zachowaj kopię przez Eksport → LYL.",
   "notice.designNotSavedSaveCopy": "Zapisz kopię na tym komputerze",
   "notice.designNotSavedSaveCopyHint": "Kopia zawiera projekt w obecnym stanie, bez kroków cofania, jako plik LYL w pobranych plikach. W przeglądarce nic się nie zmienia.",
-  "notice.storageBroken": "Przeglądarka nie zapisuje niczego dla layerling, choć większość miejsca jest wolna: jej pamięć dla tej strony jest prawdopodobnie uszkodzona i usuwanie projektów nie pomoże. Zachowaj ten projekt przez Eksport → LYL, a pozostałe przez „{backupAll}” na stronie startowej. Potem w ustawieniach przeglądarki usuń dane witryny layerling.com (w Chrome: chrome://settings/content/all), otwórz layerling ponownie i przywróć kopię.",
+  "notice.storageBroken": "Przeglądarka nie zapisuje niczego dla layerling, choć zgłasza wolne miejsce: często ma ustawione usuwanie danych witryn przy zamykaniu, wtedy daje layerling tylko około 300 MB i przy zamykaniu może też usunąć twoje projekty. Najpierw zachowaj ten projekt przez Eksport → LYL, a pozostałe przez „{backupAll}” na stronie startowej. Potem zezwól witrynom na zapisywanie danych (w Chrome: chrome://settings/content/siteData); dopiero jeśli to nie było to, usuń w ustawieniach przeglądarki dane witryny layerling.com i przywróć kopię.",
   "notice.designNotSavedDetail": "Szczegóły: {detail}",
   "notice.designNotSavedFold": "Zwiń",
   "notice.designNotSavedUnfold": "Pokaż komunikat",

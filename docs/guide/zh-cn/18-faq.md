@@ -226,7 +226,7 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 ### 存储空间几乎是空的，设计却保存不了，怎么办？
 
-这说明浏览器为 layerling.com 保留的存储可能已经损坏：即使还有空间，它也会拒绝每一次写入，删除设计或更新都无济于事。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`；已安装的应用也包括在内），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
+浏览器常常设置为关闭时删除网站数据：即使它报告还有大量空闲空间，也只会给 layerling.com 大约 300 MB，用满后就会拒绝保存，而且在关闭所有窗口时还可能把你的设计一起删掉。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后允许网站在你的设备上保存数据（Chrome 中在 `chrome://settings/content/siteData`；已安装的应用也包括在内）。只有在不是这个原因时，才在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。 红色提示可以用右上角的箭头收起为一条小窄带，并可拖动标题栏移动。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -415,6 +415,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 打开历史记录视图，把滑块移到仍含有该部件的状态，点击该部件并选择 {{ui:historyView.bringBack}}。一个副本会放进当前设计，样子和位置与当时相同，名称中带有时间。
 
 更多：[回看：历史记录视图](chapter:select-and-arrange#looking-back-the-history-view)
+
+### 怎样填平不再需要的孔？
+
+如果这个孔仍是组的一部分，先用 {{ui:editor.tool.ungroup}} 拆开组，删除形成孔的实体，再把其余部分重新分组。如果它属于实体本身，选中该实体并点击 {{ui:editor.tool.deleteFace}}，按住 [[Shift]] 点击孔内以选中整个孔壁，再按 [[Delete]]：周围的面会自动补上缺口。有棱角的孔要逐个点击每面孔壁，有底的孔还要点击孔底。导入的 STL、OBJ 或 3MF 需要先执行 {{ui:editor.tool.makeExact}}。如果 layerling 提示无法补上缺口，就放一个自己的实体到孔里，再将两者分组。
+
+更多：[删除面](chapter:edges-and-hollowing#deleting-faces)
 
 ### 怎样在三角形正中间开孔？
 

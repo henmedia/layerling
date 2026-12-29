@@ -8985,7 +8985,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.designNotSavedHintCopy": "Nejnovější změny jsou jen v této kartě: nezavírejte ji ani ji znovu nenačítejte. Uložte si kopii přes Export → LYL.",
   "notice.designNotSavedSaveCopy": "Uložit kopii do tohoto počítače",
   "notice.designNotSavedSaveCopyHint": "Kopie obsahuje návrh tak, jak je teď, bez kroků pro zpět, jako soubor LYL ve stažených souborech. V prohlížeči se nic nezmění.",
-  "notice.storageBroken": "Prohlížeč pro layerling nic neuloží, přestože má většinu místa volnou: jeho úložiště pro tento web je nejspíš poškozené a mazání návrhů nepomůže. Tento návrh si uložte přes Export → LYL a ostatní přes „{backupAll}“ na úvodní stránce. Pak v nastavení prohlížeče smažte data webu layerling.com (v Chromu: chrome://settings/content/all), znovu otevřete layerling a obnovte zálohu.",
+  "notice.storageBroken": "Prohlížeč pro layerling nic neuloží, přestože hlásí volné místo: často má nastaveno mazat data webů při zavření, pak dá layerlingu jen asi 300 MB a při zavření může smazat i vaše návrhy. Nejprve si tento návrh uložte přes Export → LYL a ostatní přes „{backupAll}“ na úvodní stránce. Pak webům povolte ukládat data (v Chromu: chrome://settings/content/siteData); teprve když to nebylo ono, smažte v nastavení prohlížeče data webu layerling.com a obnovte zálohu.",
   "notice.designNotSavedDetail": "Podrobnosti: {detail}",
   "notice.designNotSavedFold": "Sbalit",
   "notice.designNotSavedUnfold": "Zobrazit hlášení",

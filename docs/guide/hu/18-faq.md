@@ -226,7 +226,7 @@ Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-te
 
 ### Nem mentődik a terv, pedig a tárhely szinte üres. Mit tegyek?
 
-Ilyenkor a böngésző tárhelye a layerling.com számára valószínűleg megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
+A böngésző gyakran úgy van beállítva, hogy bezáráskor törölje a webhelyadatokat: ilyenkor a layerling.com számára csak körülbelül 300 MB-ot ad, még akkor is, ha sokkal több szabad helyet jelez, amint ez betelik, megtagadja a mentést, és az összes ablak bezárásakor a terveidet is törölheti. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Ezután engedélyezd a webhelyeknek, hogy adatokat mentsenek az eszközödre (Chrome-ban: `chrome://settings/content/siteData`; ez a telepített alkalmazásra is vonatkozik). Csak ha nem ez volt az ok, töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -415,6 +415,12 @@ Bővebben: [Méretezés százalékban](chapter:select-and-arrange#meretezes-szaz
 Nyisd meg az előzménynézetet, húzd a csúszkát arra az állapotra, amelyben a rész még megvolt, kattints a részre, és válaszd ezt: {{ui:historyView.bringBack}}. A jelenlegi tervbe egy másolat kerül, olyan, amilyen volt, és ott, ahol volt, a nevében az időponttal.
 
 Bővebben: [Visszatekintés: az előzménynézet](chapter:select-and-arrange#visszatekintes-az-elozmenynezet)
+
+### Hogyan tömök be egy lyukat, amelyre már nincs szükségem?
+
+Ha a lyuk még egy csoport része, bontsd fel a csoportot a {{ui:editor.tool.ungroup}} gombbal, töröld a lyukat képező testet, majd csoportosítsd újra a többit. Ha magához a testhez tartozik, jelöld ki a testet, kattints a {{ui:editor.tool.deleteFace}} gombra, tartsd lenyomva a [[Shift]] billentyűt és kattints a lyuk belsejébe, hogy az egész fala kijelölődjön, majd nyomd meg a [[Delete]] billentyűt: a körülötte lévő lapok bezárják a rést. Szögletes lyuknál kattints minden falra, fenekes lyuknál a fenekére is. Egy importált STL-, OBJ- vagy 3MF-fájlnál előbb a {{ui:editor.tool.makeExact}} eszközre van szükség. Ha a layerling jelzi, hogy a rés nem zárható be, tegyél egy saját tömör testet a lyukba, és csoportosítsd a kettőt.
+
+Bővebben: [Lapok törlése](chapter:edges-and-hollowing#lapok-toerlese)
 
 ### Hogyan teszek lyukat egy háromszög közepére?
 

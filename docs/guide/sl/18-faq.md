@@ -226,7 +226,7 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:files-and-saving#vasi-pro
 
 ### Načrt se ne shrani, čeprav je shramba skoraj prazna. Kaj zdaj?
 
-Potem je shramba brskalnika za layerling.com verjetno poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčiš v majhen trak in ga premakneš za naslovno vrstico.
+Brskalnik je pogosto nastavljen, da ob zaprtju izbriše podatke spletnih mest: takrat da layerling.com le okoli 300 MB, čeprav poroča o veliko več prostega prostora, zavrne shranjevanje, ko je ta meja polna, in lahko ob zaprtju vseh oken izbriše tudi tvoje načrte. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato spletnim mestom dovoli shranjevanje podatkov v napravo (v Chromu pod `chrome://settings/content/siteData`; to velja tudi za nameščeno aplikacijo). Šele če to ni bil vzrok, v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčiš v majhen trak in ga premakneš za naslovno vrstico.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:files-and-saving#vasi-projekti-vasa-varnostna-kopija)
 
@@ -415,6 +415,12 @@ Več: [Povečava v odstotkih](chapter:select-and-arrange#povecava-v-odstotkih)
 Odpri pogled zgodovine, premakni drsnik na stanje, v katerem je del še bil, klikni del in izberi {{ui:historyView.bringBack}}. V trenutnem načrtu se pojavi kopija, takšna, kot je bila, in tam, kjer je bila, s časom v imenu.
 
 Več: [Pogled nazaj: pogled zgodovine](chapter:select-and-arrange#pogled-nazaj-pogled-zgodovine)
+
+### Kako zapolnim luknjo, ki je ne potrebujem več?
+
+Če je luknja še del skupine, jo razdruži z {{ui:editor.tool.ungroup}}, izbriši telo, ki dela luknjo, in preostanek spet združi. Če pripada samemu telesu, izberi telo, klikni {{ui:editor.tool.deleteFace}}, drži [[Shift]] in klikni v luknjo, da se izbere vsa njena stena, nato pritisni [[Del]]: okoliške ploskve zaprejo vrzel. Pri oglati luknji klikni vsako steno, pri luknji z dnom pa tudi dno. Uvožena datoteka STL, OBJ ali 3MF najprej potrebuje {{ui:editor.tool.makeExact}}. Če layerling pove, da se vrzel ne da zapreti, vstavi v luknjo lastno telo in obe združi.
+
+Več: [Brisanje ploskev](chapter:edges-and-hollowing#brisanje-ploskev)
 
 ### Kako postavim luknjo na sredino trikotnika?
 
