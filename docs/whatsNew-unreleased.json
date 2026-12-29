@@ -108,5 +108,35 @@
     "guide": {
       "section": "vase"
     }
+  },
+  {
+    "title": {
+      "en": "Hollow: L and T shapes in seconds",
+      "de": "Aushöhlen: L- und T-Formen in Sekunden",
+      "da": "Udhul: L- og T-former på få sekunder"
+    },
+    "body": {
+      "en": "Hollowing an L or T shaped body with rounded edges and a chamfer at the bottom could take half a minute or more, or fail. Now it is done in a few seconds.\n\nAt inner corners, too, the wall is as thick as you set it.",
+      "de": "Einen L- oder T-förmigen Körper mit runden Kanten und einer Fase am Boden auszuhöhlen, konnte eine halbe Minute und länger dauern oder scheitern. Jetzt ist es in wenigen Sekunden fertig.\n\nAuch an Innenecken ist die Wand so dick, wie du sie einstellst.",
+      "da": "At udhule et L- eller T-formet legeme med runde kanter og en fas i bunden kunne tage et halvt minut eller mere, eller mislykkes. Nu er det klaret på få sekunder.\n\nOgså ved indvendige hjørner er væggen så tyk, som du indstiller den."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "title": {
+      "en": "Fine inch threads: edit them like any body",
+      "de": "Feine Zollgewinde: bearbeiten wie jeden Körper",
+      "da": "Fine tommegevind: rediger dem som ethvert legeme"
+    },
+    "body": {
+      "en": "Many inch threads with 16, 32 or 48 turns per inch refused a fillet, a chamfer, hollowing or a cut. Now all of that works, for example with 1/4\"-32 UNEF.",
+      "de": "Viele Zollgewinde mit 16, 32 oder 48 Gängen pro Zoll ließen sich nicht verrunden, fasen, aushöhlen oder ausschneiden. Jetzt geht das alles, zum Beispiel bei 1/4\"-32 UNEF.",
+      "da": "Mange tommegevind med 16, 32 eller 48 gænger pr. tomme kunne ikke afrundes, fases, udhules eller skæres. Nu virker det hele, for eksempel med 1/4\"-32 UNEF."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]
