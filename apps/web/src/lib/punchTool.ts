@@ -1,4 +1,5 @@
 import type { ManifoldToplevel } from "manifold-3d";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { EdgeTable } from "@/lib/edgeTable";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
@@ -208,7 +209,7 @@ export function meshSilhouette(runtime: ManifoldToplevel, mesh: MeshData, axis: 
     // Seen only edge on, a mesh has no outline: a triangle of no size gives the empty one.
     return parts.length ? runtime.CrossSection.union(parts) : new runtime.CrossSection([[[0, 0], [0, 0], [0, 0]]], "Positive");
   } finally {
-    parts.forEach((part) => part.delete());
+    parts.forEach(freeManifold);
   }
 }
 
@@ -324,8 +325,8 @@ function surfaceCoordinateUnderOutline(
       }
       return true;
     } finally {
-      clipped?.delete();
-      triSection.delete();
+      freeManifold(clipped);
+      freeManifold(triSection);
     }
   };
 
@@ -360,8 +361,8 @@ function surfaceCoordinateUnderOutline(
       batchHit = batchSection.intersect(outline);
       mayHit = batchHit.area() >= SURFACE_SLIVER_AREA * 0.5;
     } finally {
-      batchHit?.delete();
-      batchSection.delete();
+      freeManifold(batchHit);
+      freeManifold(batchSection);
     }
     if (!mayHit) {
       c = actualEnd;
@@ -473,8 +474,11 @@ export function punchPlan(
       return { ok: true, profile: sketch.profile, workplane, height, outlines: sketch.outlines, side, through };
     }
     return { ok: false, problem: "tooMany" };
+  } catch (error) {
+    noteManifoldFault(error);
+    throw error;
   } finally {
-    made.forEach((section) => section.delete());
+    made.forEach(freeManifold);
   }
 }
 
