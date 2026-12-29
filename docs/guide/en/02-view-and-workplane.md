@@ -306,7 +306,7 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 {{ui:workspace.showHoverHints}}: the small labels that appear when the mouse rests on a button, a handle or an arrow. Switched off, they stay away everywhere; the question marks and the command search ([[Ctrl]]+[[K]]) still explain the tools. With them off, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} below keeps the labels in the ribbon, the view bar and the windows and takes them away only over the 3D view and the sketch.
 
-{{ui:workspace.showToolCards}}: Rest the mouse on a tool of the ribbon for a second, and a card says what it does, for many tools with a picture. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) shows the same text and picture on a click, on a tablet too.
+{{ui:workspace.showToolCards}}: Rest the mouse on a tool for a second, and a card says what it does, for many tools with a picture. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) shows the same text and picture on a click, on a tablet too.
 
 {{ui:workspace.viewCubeKeepsTurn}}: a click on Top or Bottom of the view cube, or the keys 5 and 6, looks straight down or up and keeps the view turned as it stands, rounded to the nearest quarter turn. If you were looking at the plate from the right, the right side stays at the bottom. Off, as it starts, the front is always at the bottom.
 

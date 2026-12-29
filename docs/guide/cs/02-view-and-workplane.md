@@ -306,7 +306,7 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 {{ui:workspace.showHoverHints}}: malé štítky, které se objeví, když myš spočine na tlačítku, úchytu nebo šipce. Po vypnutí se nezobrazují nikde; nástroje dál vysvětlují otazníky a vyhledávání příkazů ([[Ctrl]]+[[K]]). Když jsou vypnuté, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} pod nimi ponechá nápovědy v pásu nástrojů, v liště pohledu a v oknech a odebere je jen nad 3D pohledem a náčrtem.
 
-{{ui:workspace.showToolCards}}: Nechte myš vteřinu na nástroji na pásu a karta řekne, co dělá, u mnoha nástrojů i s obrázkem. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) ukáže stejný text a obrázek po kliknutí, i na tabletu.
+{{ui:workspace.showToolCards}}: Nechte myš vteřinu na nástroji a karta řekne, co dělá, u mnoha nástrojů i s obrázkem. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) ukáže stejný text a obrázek po kliknutí, i na tabletu.
 
 {{ui:workspace.viewCubeKeepsTurn}}: klik na Shora nebo Zdola na orientační krychli, nebo klávesy 5 a 6, se podívá přímo dolů nebo nahoru a ponechá pohled natočený tak, jak stojí, zaokrouhleně na nejbližší čtvrtotáčku. Dívali-li jste se na podložku zprava, zůstane pravá strana dole. Vypnuto, jak je na začátku, je přední strana vždy dole.
 

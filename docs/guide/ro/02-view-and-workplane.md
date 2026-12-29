@@ -306,7 +306,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 {{ui:workspace.showHoverHints}}: etichetele mici care apar când mouse-ul se oprește pe un buton, un mâner sau o săgeată. Dezactivate, nu apar nicăieri; semnele de întrebare și căutarea de comenzi ([[Ctrl]]+[[K]]) explică în continuare uneltele. Când sunt oprite, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} de dedesubt păstrează sugestiile în panglică, în bara de vizualizare și în ferestre și le scoate doar deasupra vederii 3D și a schiței.
 
-{{ui:workspace.showToolCards}}: Ține mouse-ul o secundă pe un instrument din panglică și un card îți spune ce face, la multe instrumente cu o imagine. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) arată același text și aceeași imagine la un clic, și pe tabletă.
+{{ui:workspace.showToolCards}}: Ține mouse-ul o secundă pe un instrument și un card îți spune ce face, la multe instrumente cu o imagine. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) arată același text și aceeași imagine la un clic, și pe tabletă.
 
 {{ui:workspace.viewCubeKeepsTurn}}: un clic pe Sus sau Jos pe cubul de vizualizare, sau tastele 5 și 6, privește drept în jos sau în sus și păstrează vederea rotită așa cum stă, rotunjită la cel mai apropiat sfert de tură. Dacă te uitai la platformă din dreapta, partea dreaptă rămâne jos. Oprit, cum pornește, fața din față este mereu jos.
 

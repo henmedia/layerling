@@ -305,7 +305,7 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.showHoverHints}}: de små skilte, der kommer frem, når musen hviler på en knap, et håndtag eller en pil. Slået fra bliver de væk overalt; spørgsmålstegnene og kommandosøgningen ([[Ctrl]]+[[K]]) forklarer stadig værktøjerne. Når de er slået fra, beholder {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedenunder teksterne i båndet, visningsbjælken og vinduerne og fjerner dem kun over 3D-visningen og skitsen.
 
-{{ui:workspace.showToolCards}}: Lad musen hvile et sekund på et værktøj i båndet, så fortæller et kort, hvad det gør, for mange værktøjer med et billede. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) viser den samme tekst og det samme billede ved et klik, også på en tablet.
+{{ui:workspace.showToolCards}}: Lad musen hvile et sekund på et værktøj, så fortæller et kort, hvad det gør, for mange værktøjer med et billede. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) viser den samme tekst og det samme billede ved et klik, også på en tablet.
 
 {{ui:workspace.viewCubeKeepsTurn}}: et klik på Top eller Bund på visningskuben, eller tasterne 5 og 6, ser lige ned eller op og beholder visningen drejet, som den står, rundet til nærmeste kvarte omgang. Så du på pladen fra højre, bliver højre side nederst. Slået fra, som fra start, er forsiden altid nederst.
 

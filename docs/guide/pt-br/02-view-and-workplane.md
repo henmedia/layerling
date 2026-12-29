@@ -306,7 +306,7 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 
 {{ui:workspace.showHoverHints}}: os pequenos rótulos que aparecem quando o mouse para sobre um botão, uma alça ou uma seta. Desligados, não aparecem em lugar nenhum; os pontos de interrogação e a pesquisa de comandos ([[Ctrl]]+[[K]]) continuam explicando as ferramentas. Com elas desligadas, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} logo abaixo mantém as dicas na barra de opções, na barra de visualização e nas janelas e as tira só sobre a vista 3D e o esboço.
 
-{{ui:workspace.showToolCards}}: Deixe o mouse por um segundo sobre uma ferramenta da barra de opções, e um cartão diz o que ela faz, em muitas ferramentas com uma imagem. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) mostra o mesmo texto e a mesma imagem com um clique, também no tablet.
+{{ui:workspace.showToolCards}}: Deixe o mouse por um segundo sobre uma ferramenta, e um cartão diz o que ela faz, em muitas ferramentas com uma imagem. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) mostra o mesmo texto e a mesma imagem com um clique, também no tablet.
 
 {{ui:workspace.viewCubeKeepsTurn}}: um clique em Superior ou Inferior do cubo de visualização, ou as teclas 5 e 6, olha direto para baixo ou para cima e mantém a vista girada como está, arredondada para o quarto de volta mais próximo. Se você estava olhando a mesa pela direita, o lado direito continua embaixo. Desligado, como começa, a frente fica sempre embaixo.
 

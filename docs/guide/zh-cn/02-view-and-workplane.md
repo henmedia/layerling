@@ -306,7 +306,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 {{ui:workspace.showHoverHints}}：鼠标停在按钮、手柄或箭头上时出现的小标签。关闭后它们在任何地方都不再出现；问号和命令搜索（[[Ctrl]]+[[K]]）仍会说明各个工具。 关闭后，下方的{{ui:workspace.hoverHintsOffOnWorkplaneOnly}}会保留功能区、视图栏和窗口中的提示，只在 3D 视图和草图上方去掉它们。
 
-{{ui:workspace.showToolCards}}：将鼠标停在功能区的工具上一秒，就会出现一张卡片说明它的作用，许多工具还配有图片。{{ui:interactiveHelp.title}}（[[Shift]]+[[F1]]）在点击后显示同样的文字和图片，平板电脑上也可以。
+{{ui:workspace.showToolCards}}：将鼠标停在工具上一秒，就会出现一张卡片说明它的作用，许多工具还配有图片。{{ui:interactiveHelp.title}}（[[Shift]]+[[F1]]）在点击后显示同样的文字和图片，平板电脑上也可以。
 
 {{ui:workspace.viewCubeKeepsTurn}}：点击视图立方体的顶面或底面，或按 5 和 6 键，会正对下方或上方，并保留视图当前的旋转，取整到最近的 90°。如果你之前从右侧看打印平台，右侧会留在下方。关闭时（默认如此），前面总在下方。
 

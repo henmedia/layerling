@@ -306,7 +306,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 {{ui:workspace.showHoverHints}}: de kleine labels die verschijnen als de muis stilstaat op een knop, een greep of een pijl. Uitgezet blijven ze overal weg; de vraagtekens en het zoeken naar opdrachten ([[Ctrl]]+[[K]]) leggen de gereedschappen nog steeds uit. Staan ze uit, dan houdt {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} eronder de hints in het lint, de weergavebalk en de vensters en haalt ze alleen weg boven de 3D-weergave en de schets.
 
-{{ui:workspace.showToolCards}}: Laat de muis een seconde op een gereedschap in het lint rusten en een kaart zegt wat het doet, bij veel gereedschappen met een afbeelding. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) toont dezelfde tekst en afbeelding na een klik, ook op een tablet.
+{{ui:workspace.showToolCards}}: Laat de muis een seconde op een gereedschap rusten en een kaart zegt wat het doet, bij veel gereedschappen met een afbeelding. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) toont dezelfde tekst en afbeelding na een klik, ook op een tablet.
 
 {{ui:workspace.viewCubeKeepsTurn}}: een klik op Boven of Onder van de weergavekubus, of de toetsen 5 en 6, kijkt recht omlaag of omhoog en laat de weergave gedraaid zoals ze staat, afgerond op de dichtstbijzijnde kwartslag. Keek je van rechts naar de plaat, dan blijft de rechterkant onderaan. Uit, zoals bij het begin, ligt de voorkant altijd onderaan.
 

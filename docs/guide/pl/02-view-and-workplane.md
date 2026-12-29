@@ -306,7 +306,7 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 {{ui:workspace.showHoverHints}}: małe etykiety, które pojawiają się, gdy mysz zatrzyma się na przycisku, uchwycie lub strzałce. Po wyłączeniu nie pojawiają się nigdzie; narzędzia nadal objaśniają znaki zapytania i wyszukiwarka poleceń ([[Ctrl]]+[[K]]). Gdy są wyłączone, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} poniżej zostawia podpowiedzi na wstążce, pasku widoku i w oknach, a usuwa je tylko nad widokiem 3D i szkicem.
 
-{{ui:workspace.showToolCards}}: Zatrzymaj mysz na sekundę na narzędziu na wstążce, a karta powie, co ono robi, przy wielu narzędziach z obrazkiem. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) pokazuje ten sam tekst i obrazek po kliknięciu, także na tablecie.
+{{ui:workspace.showToolCards}}: Zatrzymaj mysz na sekundę na narzędziu, a karta powie, co ono robi, przy wielu narzędziach z obrazkiem. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) pokazuje ten sam tekst i obrazek po kliknięciu, także na tablecie.
 
 {{ui:workspace.viewCubeKeepsTurn}}: kliknięcie Góra lub Dół na kostce widoku albo klawisze 5 i 6 patrzą prosto w dół lub w górę i zostawiają widok obrócony tak, jak stoi, zaokrąglony do najbliższej ćwierci obrotu. Jeśli patrzyłeś na stół z prawej, prawa strona zostaje na dole. Wyłączone, jak na początku: przód jest zawsze na dole.
 

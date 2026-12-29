@@ -306,7 +306,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 {{ui:workspace.showHoverHints}}: label kecil yang muncul apabila tetikus berhenti pada butang, pemegang atau anak panah. Jika dimatikan, ia tidak akan muncul di mana-mana; tanda soal dan carian arahan ([[Ctrl]]+[[K]]) masih menerangkan alat-alat tersebut. Apabila dimatikan, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} di bawahnya mengekalkan petua dalam reben, bar paparan dan tetingkap, dan membuangnya hanya di atas paparan 3D dan lakaran.
 
-{{ui:workspace.showToolCards}}: Biarkan tetikus pada alat dalam reben selama sesaat, dan satu kad menerangkan fungsinya, dengan gambar untuk banyak alat. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) menunjukkan teks dan gambar yang sama dengan satu klik, pada tablet juga.
+{{ui:workspace.showToolCards}}: Biarkan tetikus pada alat selama sesaat, dan satu kad menerangkan fungsinya, dengan gambar untuk banyak alat. {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) menunjukkan teks dan gambar yang sama dengan satu klik, pada tablet juga.
 
 {{ui:workspace.viewCubeKeepsTurn}}: klik pada Atas atau Bawah kiub paparan, atau kekunci 5 dan 6, memandang terus ke bawah atau ke atas dan mengekalkan paparan berpusing seperti kedudukan semasanya, dibundarkan kepada suku pusingan terdekat. Jika anda sedang melihat plat dari kanan, sisi kanan kekal di bahagian bawah. Jika dimatikan, seperti tetapan asal, bahagian hadapan sentiasa berada di bahagian bawah.
 

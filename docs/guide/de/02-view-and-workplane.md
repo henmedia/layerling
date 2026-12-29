@@ -306,7 +306,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 {{ui:workspace.showHoverHints}}: die kleinen Schilder, die erscheinen, wenn die Maus auf einem Knopf, einem Griff oder einem Pfeil ruht. Ausgeschaltet bleiben sie überall weg; die Fragezeichen und die Befehlssuche ([[Strg]]+[[K]]) erklären die Werkzeuge weiterhin. Sind sie aus, behält {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} darunter die Schilder im Menüband, in der Ansichtsleiste und in den Fenstern und nimmt sie nur über der 3D-Ansicht und der Skizze weg.
 
-{{ui:workspace.showToolCards}}: Ruht die Maus eine Sekunde auf einem Werkzeug des Menübands, sagt eine Karte, was es tut, bei vielen Werkzeugen mit Bild. {{ui:interactiveHelp.title}} ([[Umschalt]]+[[F1]]) zeigt denselben Text und dasselbe Bild auf einen Klick, auch auf dem Tablet.
+{{ui:workspace.showToolCards}}: Ruht die Maus eine Sekunde auf einem Werkzeug, sagt eine Karte, was es tut, bei vielen Werkzeugen mit Bild. {{ui:interactiveHelp.title}} ([[Umschalt]]+[[F1]]) zeigt denselben Text und dasselbe Bild auf einen Klick, auch auf dem Tablet.
 
 {{ui:workspace.viewCubeKeepsTurn}}: Ein Klick auf Oben oder Unten im Ansichtswürfel, oder die Tasten 5 und 6, schaut gerade hinunter oder hinauf und lässt die Ansicht so gedreht, wie sie steht, auf die nächste Vierteldrehung gerundet. Hast du die Platte von rechts angeschaut, bleibt die rechte Seite unten. Aus, wie zu Beginn, liegt die Vorderseite immer unten.
 
