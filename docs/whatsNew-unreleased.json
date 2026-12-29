@@ -138,5 +138,20 @@
     "guide": {
       "chapter": "threads"
     }
+  },
+  {
+    "title": {
+      "en": "Print the shape library",
+      "de": "Die Formenbibliothek zum Ausdrucken",
+      "da": "Udskriv formbiblioteket"
+    },
+    "body": {
+      "en": "The guide now shows all shapes at a glance, each with its picture and name. A button prints the overview or saves it as a PDF.\n\nOn paper there is a line under each shape for notes of your own. Made for the wall next to your desk.",
+      "de": "Die Anleitung zeigt jetzt alle Formen auf einen Blick, jede mit Bild und Namen. Ein Knopf druckt die Übersicht oder speichert sie als PDF.\n\nAuf dem Papier steht unter jeder Form eine Linie für eigene Notizen. Gemacht für die Wand neben dem Schreibtisch.",
+      "da": "Vejledningen viser nu alle former på én gang, hver med billede og navn. En knap udskriver oversigten eller gemmer den som PDF.\n\nPå papiret er der en linje under hver form til dine egne noter. Lavet til væggen ved siden af skrivebordet."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
   }
 ]
