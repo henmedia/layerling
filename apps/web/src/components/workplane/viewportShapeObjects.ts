@@ -3251,6 +3251,50 @@ export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof dra
   }
 }
 
+function safeBrokenBodyDimension(value: unknown, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) && value >= MIN_SHAPE_SIZE ? value : fallback;
+}
+
+function safeBrokenBodyCoord(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * Placeholder box for a single body whose display geometry threw during rebuild: keeps the other bodies on screen
+ * and leaves the broken body selectable so it can be deleted or repaired instead of crashing the editor.
+ */
+function fallbackShapeObject(shape: WorkplaneShape, showEdges: boolean): THREE.Group {
+  const width = safeBrokenBodyDimension(shape.width ?? shape.size, 10);
+  const depth = safeBrokenBodyDimension(shape.depth ?? shape.size, 10);
+  const height = safeBrokenBodyDimension(shape.height ?? shape.size, 10);
+  const group = new THREE.Group();
+  group.name = typeof shape.name === "string" && shape.name ? shape.name : shape.id;
+  group.userData.shapeId = shape.id;
+  group.userData.showEdges = showEdges;
+  group.userData.brokenFallback = true;
+  group.position.set(safeBrokenBodyCoord(shape.x), safeBrokenBodyCoord(shape.elevation) + height / 2, safeBrokenBodyCoord(shape.z));
+  const geometry = new THREE.BoxGeometry(width, height, depth);
+  const material = new THREE.MeshBasicMaterial({
+    color: "#e03131",
+    wireframe: true,
+    transparent: true,
+    opacity: showEdges ? 0.95 : 0.65,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.userData.shapeId = shape.id;
+  mesh.userData.brokenFallback = true;
+  group.add(mesh);
+  return group;
+}
+
+function safeSelectedGroundFootprint(shape: WorkplaneShape, workplane: PlacementWorkplane): THREE.Group | null {
+  try {
+    return createSelectedGroundFootprint(shape, workplane);
+  } catch {
+    return null;
+  }
+}
+
 function drawShapes(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
@@ -3283,11 +3327,16 @@ function drawShapes(
     state.scrollContentRevision = (state.scrollContentRevision ?? 0) + 1;
     visibleShapes.forEach((shape) => {
       const depthRank = shapeRank.get(shape.id) ?? 0;
-      const { object, colors } = withDrawnColors(() => createShapeObject(shape, selected.has(shape.id), () => {
-        state.needsRender = true;
-      }, false, undefined, depthRank));
-      state.shapeLayer.add(object);
-      drawnColors?.push(...colors);
+      try {
+        const { object, colors } = withDrawnColors(() => createShapeObject(shape, selected.has(shape.id), () => {
+          state.needsRender = true;
+        }, false, undefined, depthRank));
+        state.shapeLayer.add(object);
+        drawnColors?.push(...colors);
+      } catch (error) {
+        console.error(`layerling: could not draw body '${shape.id}'`, error);
+        state.shapeLayer.add(fallbackShapeObject(shape, selected.has(shape.id)));
+      }
     });
 
     rebuildSelectionHelpers(state, shapes, selectedIds, workplane);
@@ -3320,77 +3369,110 @@ function drawShapes(
   visibleShapes.forEach((shape) => {
     const selectedShape = selected.has(shape.id);
     const depthRank = shapeRank.get(shape.id) ?? 0;
-    // The same body, chosen or not as before, with nothing it is drawn by changed since: its signatures, place and
-    // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
-    const known = state.shapeRecords.get(shape.id);
-    const recolor = Boolean(known && colorsNoLongerSought(known));
-    const groupDisplayStamp = groupDisplayStampOf(shape);
-    if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith && recordGroupDisplay.get(known) === groupDisplayStamp && !recolor) {
-      const rankChanged = recordDepthRank.get(known) !== depthRank;
-      if (known.selected !== selectedShape || rankChanged) {
-        syncShapeObjectAppearance(known.object, shape, selectedShape, "selection", () => {
+    try {
+      // The same body, chosen or not as before, with nothing it is drawn by changed since: its signatures, place and
+      // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
+      const known = state.shapeRecords.get(shape.id);
+      const recolor = Boolean(known && colorsNoLongerSought(known));
+      const groupDisplayStamp = groupDisplayStampOf(shape);
+      if (known && known.shape === shape && recordDrawnWith.get(known) === drawnWith && recordGroupDisplay.get(known) === groupDisplayStamp && !recolor) {
+        if (known.object.userData.brokenFallback) {
+          known.selected = selectedShape;
+          const mesh = known.object.children[0] as THREE.Mesh | undefined;
+          if (mesh?.material instanceof THREE.MeshBasicMaterial) {
+            mesh.material.opacity = selectedShape ? 0.95 : 0.65;
+          }
+          return;
+        }
+        const rankChanged = recordDepthRank.get(known) !== depthRank;
+        if (known.selected !== selectedShape || rankChanged) {
+          syncShapeObjectAppearance(known.object, shape, selectedShape, "selection", () => {
+            state.needsRender = true;
+          }, undefined, depthRank);
+          known.selected = selectedShape;
+          recordDepthRank.set(known, depthRank);
+        }
+        return;
+      }
+      const transformSignature = shapeTransformSignature(shape);
+      const materialSignature = shapeMaterialSignature(shape);
+      const geometrySignature = shapeGeometrySignature(shape);
+      let record = state.shapeRecords.get(shape.id);
+      if (record && (recolor || record.geometrySignature !== geometrySignature)) {
+        state.shapeLayer.remove(record.object);
+        disposeObject(record.object);
+        state.shapeRecords.delete(shape.id);
+        record = undefined;
+      }
+
+      if (!record) {
+        const { object, colors } = withDrawnColors(() => createShapeObject(shape, selectedShape, () => {
+          state.needsRender = true;
+        }, true, undefined, depthRank));
+        state.shapeLayer.add(object);
+        record = {
+          object,
+          shape,
+          transformSignature,
+          materialSignature,
+          geometrySignature,
+          selected: selectedShape,
+        };
+        state.shapeRecords.set(shape.id, record);
+        bodiesChanged = true;
+        if (colors.length) recordColors.set(record, colors);
+        recordDrawnWith.set(record, drawnWith);
+        recordGroupDisplay.set(record, groupDisplayStamp);
+        recordDepthRank.set(record, depthRank);
+        return;
+      }
+
+      if (record.transformSignature !== transformSignature) {
+        updateShapeObjectTransform(record.object, shape);
+      }
+      record.object.name = shape.name;
+      syncShapeObjectDimensions(record.object, shape);
+      const materialChanged = record.materialSignature !== materialSignature;
+      const selectionChanged = record.selected !== selectedShape;
+      const rankChanged = recordDepthRank.get(record) !== depthRank;
+      if (materialChanged || selectionChanged || rankChanged) {
+        syncShapeObjectAppearance(record.object, shape, selectedShape, materialChanged || "selection", () => {
           state.needsRender = true;
         }, undefined, depthRank);
-        known.selected = selectedShape;
-        recordDepthRank.set(known, depthRank);
       }
-      return;
-    }
-    const transformSignature = shapeTransformSignature(shape);
-    const materialSignature = shapeMaterialSignature(shape);
-    const geometrySignature = shapeGeometrySignature(shape);
-    let record = state.shapeRecords.get(shape.id);
-    if (record && (recolor || record.geometrySignature !== geometrySignature)) {
-      state.shapeLayer.remove(record.object);
-      disposeObject(record.object);
-      state.shapeRecords.delete(shape.id);
-      record = undefined;
-    }
-
-    if (!record) {
-      const { object, colors } = withDrawnColors(() => createShapeObject(shape, selectedShape, () => {
-        state.needsRender = true;
-      }, true, undefined, depthRank));
-      state.shapeLayer.add(object);
-      record = {
-        object,
-        shape,
-        transformSignature,
-        materialSignature,
-        geometrySignature,
-        selected: selectedShape,
-      };
-      state.shapeRecords.set(shape.id, record);
-      bodiesChanged = true;
-      if (colors.length) recordColors.set(record, colors);
+      if (record.shape !== shape) bodiesChanged = true;
+      record.shape = shape;
+      record.transformSignature = transformSignature;
+      record.materialSignature = materialSignature;
+      record.geometrySignature = geometrySignature;
+      record.selected = selectedShape;
       recordDrawnWith.set(record, drawnWith);
       recordGroupDisplay.set(record, groupDisplayStamp);
       recordDepthRank.set(record, depthRank);
-      return;
+    } catch (error) {
+      console.error(`layerling: could not draw body '${shape.id}'`, error);
+      const previous = state.shapeRecords.get(shape.id);
+      if (previous) {
+        state.shapeLayer.remove(previous.object);
+        disposeObject(previous.object);
+        state.shapeRecords.delete(shape.id);
+      }
+      const fallback = fallbackShapeObject(shape, selectedShape);
+      state.shapeLayer.add(fallback);
+      const brokenRecord: ShapeObjectRecord = {
+        object: fallback,
+        shape,
+        transformSignature: "",
+        materialSignature: "",
+        geometrySignature: "broken",
+        selected: selectedShape,
+      };
+      state.shapeRecords.set(shape.id, brokenRecord);
+      recordDrawnWith.set(brokenRecord, drawnWith);
+      recordGroupDisplay.set(brokenRecord, "");
+      recordDepthRank.set(brokenRecord, depthRank);
+      bodiesChanged = true;
     }
-
-    if (record.transformSignature !== transformSignature) {
-      updateShapeObjectTransform(record.object, shape);
-    }
-    record.object.name = shape.name;
-    syncShapeObjectDimensions(record.object, shape);
-    const materialChanged = record.materialSignature !== materialSignature;
-    const selectionChanged = record.selected !== selectedShape;
-    const rankChanged = recordDepthRank.get(record) !== depthRank;
-    if (materialChanged || selectionChanged || rankChanged) {
-      syncShapeObjectAppearance(record.object, shape, selectedShape, materialChanged || "selection", () => {
-        state.needsRender = true;
-      }, undefined, depthRank);
-    }
-    if (record.shape !== shape) bodiesChanged = true;
-    record.shape = shape;
-    record.transformSignature = transformSignature;
-    record.materialSignature = materialSignature;
-    record.geometrySignature = geometrySignature;
-    record.selected = selectedShape;
-    recordDrawnWith.set(record, drawnWith);
-    recordGroupDisplay.set(record, groupDisplayStamp);
-    recordDepthRank.set(record, depthRank);
   });
 
   if (bodiesChanged) {
@@ -3601,7 +3683,7 @@ export function rebuildSelectionHelpers(
       if (entries.has(id)) return;
       const shape = byId.get(id);
       if (!shape) return;
-      const shadow = createSelectedGroundFootprint(shape, workplane);
+      const shadow = safeSelectedGroundFootprint(shape, workplane);
       if (shadow) {
         setObjectRenderLayer(shadow, RENDER_LAYER_HELPERS);
         freezeStaticObjectMatrices(shadow);
@@ -3636,7 +3718,7 @@ export function rebuildSelectionHelpers(
       }
       return;
     }
-    const shadow = createSelectedGroundFootprint(shape, workplane);
+    const shadow = safeSelectedGroundFootprint(shape, workplane);
     if (shadow) {
       setObjectRenderLayer(shadow, RENDER_LAYER_HELPERS);
       freezeStaticObjectMatrices(shadow);
