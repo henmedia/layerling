@@ -2,7 +2,7 @@ import { sliceStartSafe } from "@/lib/exportNames";
 import { normalizePlateNames } from "@/lib/buildPlateNames";
 import { plateCount, plateOfShape, platesRemoved } from "@/lib/buildPlates";
 import { cloneJsonShape } from "@/lib/edgeTreatmentHistory";
-import { localIdBase } from "@/lib/localIds";
+import { isRenamedOwner, localIdBase } from "@/lib/localIds";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { withoutBar } from "@/lib/profileBarFill";
 import type { GridSize, ProjectAsset, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -81,9 +81,12 @@ export function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] 
   const present = new Set<string>();
   // A rib names its part by the part's id base (localIdBase), as it was before any grouping.
   const bases = new Set<string>();
+  // A lid's box is found by its base too once it was grouped and ungrouped (closedLid.ts).
+  const boxBases = new Set<string>();
   const collect = (shape: WorkplaneShape) => {
     present.add(shape.id);
     if (!shape.id.includes("-bore-")) bases.add(localIdBase(shape.id));
+    if (!shape.lidFor && isRenamedOwner(shape.id, shape.id)) boxBases.add(localIdBase(shape.id));
     shape.groupedShapes?.forEach(collect);
     shape.edgeTreatmentHistory?.forEach((entry) => collect(entry.before));
   };
@@ -95,7 +98,7 @@ export function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] 
       ...(shape.edgeTreatmentHistory ? { edgeTreatmentHistory: shape.edgeTreatmentHistory.map((entry) => ({ ...entry, before: cleaned(entry.before) })) } : {}),
     };
     if (next.moldOf && !present.has(next.moldOf.master)) delete next.moldOf;
-    if (next.lidFor && !present.has(next.lidFor.body)) delete next.lidFor;
+    if (next.lidFor && !present.has(next.lidFor.body) && !boxBases.has(localIdBase(next.lidFor.body))) delete next.lidFor;
     else if (next.lidFor?.parts) {
       const parts = next.lidFor.parts.filter((id) => present.has(id));
       next.lidFor = { ...next.lidFor };
