@@ -4062,7 +4062,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "thread.hint.UNC": "Por exemplo, parafuso de câmara e tripé 1/4\"-20 (ISO 1222) e cabeças de tripé maiores 3/8\"-16.",
   "thread.hint.UNF": "Os mesmos diâmetros da série UNC, com passo mais fino (ASME B1.1).",
   "thread.hint.UNEF": "Passo ainda mais fino do que a série UNF (ASME B1.1).",
-  "thread.hint.8UN": "8 fios por polegada em cada diâmetro: veios e bucha de torno para madeira, parafusos grandes.",
+  "thread.hint.8UN": "8 fios por polegada em cada diâmetro: veios e buchas de torno para madeira, parafusos grandes.",
   "thread.hint.G": "Por exemplo, mangueira de duche G1/2, máquina de lavar roupa G3/4 e torneira de jardim para ligação rápida G3/4 (G1/2 nas mais pequenas).",
   "thread.hint.NPT": "Rosca cónica para tubagem dos EUA (ASME B1.20.1), usada, por exemplo, em acessórios, válvulas, manómetros e ferramentas pneumáticas; a vedação é feita pela conicidade. O diâmetro corresponde ao tubo, na extremidade mais larga.",
   "thread.group.bottle": "PCO – Garrafas",

@@ -27,7 +27,7 @@ Lista grupuje rozmiary według serii, a wiersz pod polem nazywa serię wybranego
 - **UNC, calowy USA zwykły:** śruba aparatu i statywu to 1/4"-20 UNC (ISO 1222), większe głowice statywów mają 3/8"-16 UNC.
 - **UNF, calowy USA drobnozwojny:** te same średnice co UNC z drobniejszym skokiem (ASME B1.1).
 - **UNEF, calowy USA bardzo drobnozwojny:** od No. 12 do 1 11/16 cala, jeszcze drobniejszy skok do cienkich ścianek i precyzyjnej regulacji (ASME B1.1).
-- **8-UN, calowy USA 8 zwojów na cal:** od 1 1/8 do 2 1/4 cala, zawsze 8 zwojów na cal (ASME B1.1; 1"-8 jest już w grupie UNC). Stosowany na wrzecionach i uchwytach tokarek do drewna oraz w dużych śrubach – na przykład na ścienny uchwyt na szczęki, osłonę gwintu lub sprawdzian.
+- **8-UN, calowy USA 8 zwojów na cal:** od 1 1/8 do 2 1/4 cala, zawsze 8 zwojów na cal (ASME B1.1; 1"-8 jest już w grupie UNC). Stosowany na wrzecionach i uchwytach tokarek do drewna oraz w dużych śrubach – na przykład na ścienny wieszak na uchwyt tokarski, osłonę gwintu lub sprawdzian.
 - **G, gwint rurowy:** wąż prysznicowy łączy się na G1/2, wąż doprowadzający wodę do pralki na G3/4. Kran ogrodowy kończy się na G3/4, mniejsze krany na G1/2. Tam wkręca się przyłącze szybkozłączki węża ogrodowego.
 - **{{ui:thread.group.NPT}}:** amerykański stożkowy gwint rurowy wg ASME B1.20.1, od 1/16" do 4", na złączkach, zaworach, manometrach i narzędziach pneumatycznych. Uszczelnia na stożku, zwykle z taśmą lub uszczelniaczem. Rozmiar nazywa rurę: średnica to jej średnica zewnętrzna, którą gwint ma na szerszym końcu. Wybór rozmiaru NPT włącza {{ui:prop.threadTaper}} i ustawia profil na {{ui:thread.profileCustom}} z bokami 60°; inny rozmiar wybrany potem znów prostuje gwint.
 

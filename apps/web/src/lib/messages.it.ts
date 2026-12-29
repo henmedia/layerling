@@ -4144,7 +4144,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "thread.hint.UNC": "Ad esempio, vite per fotocamere e treppiedi da 1/4\"-20 (ISO 1222) e teste per treppiedi più grandi da 3/8\"-16.",
   "thread.hint.UNF": "Stessi diametri della UNC, ma con passo più fine (ASME B1.1).",
   "thread.hint.UNEF": "Passo ancora più fine della UNF (ASME B1.1).",
-  "thread.hint.8UN": "8 filetti per pollice su ogni diametro: mandrini di torni per legno, grandi bulloni.",
+  "thread.hint.8UN": "8 filetti per pollice su ogni diametro: alberi e mandrini di torni per legno, grandi bulloni.",
   "thread.hint.G": "Ad esempio, tubo doccia G1/2, lavatrice G3/4 e rubinetto da giardino per raccordo a innesto rapido G3/4 (piccolo G1/2).",
   "thread.hint.NPT": "Filettatura conica americana per tubi (ASME B1.20.1), ad es. su raccordi, valvole, manometri e utensili ad aria compressa; tiene a tenuta nel cono. Il diametro è quello del tubo, all'estremità larga.",
   "thread.group.bottle": "PCO – Bottiglie",
