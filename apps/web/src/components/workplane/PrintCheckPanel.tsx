@@ -27,6 +27,7 @@ import {
   type PrintCheckResult,
 } from "@/lib/printCheck";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type PrintCheckSettings = { nozzle: number };
@@ -175,7 +176,7 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
   };
   return (
     <div className="edge-modifier-field shell-openings print-check-nozzle" role="group" aria-label={t("printCheck.nozzle")}>
-      <span>{t("printCheck.nozzle")}</span>
+      <span {...settingHintProps(t("printCheck.nozzle"), t("printCheck.nozzleHint", { wall: formatClearanceLength(printCheckMinimumWall(nozzle), workspace) }))}>{t("printCheck.nozzle")}</span>
       <div className="shell-opening-options print-check-nozzles">
         {PRINT_CHECK_NOZZLES.map((size) => (
           <button key={size} type="button" aria-pressed={Math.abs(nozzle - size) < 1e-9} className={Math.abs(nozzle - size) < 1e-9 ? "active" : ""} disabled={disabled} onClick={() => onChange(size)}>

@@ -8,6 +8,7 @@ import { GUIDE_LINE_EDGES, type GuideLineEdge } from "@/lib/guideLines";
 import { t } from "@/lib/i18n";
 import { displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type GuideLineSettings = {
@@ -84,7 +85,7 @@ export function GuideLinePanel({
         </div>
 
         <div className="edge-modifier-field shell-openings" role="group" aria-label={t("guideLine.edges")}>
-          <span>{t("guideLine.edges")}</span>
+          <span {...settingHintProps(t("guideLine.edges"), t("guideLine.edgesHint"))}>{t("guideLine.edges")}</span>
           <div className="shell-opening-options">
             {GUIDE_LINE_EDGES.map((edge) => {
               const active = settings.edges.includes(edge);
@@ -106,7 +107,7 @@ export function GuideLinePanel({
         </div>
 
         <label className="edge-modifier-field guide-line-offset-field">
-          <span>{t("guideLine.offset")}</span>
+          <span {...settingHintProps(t("guideLine.offset"), t("guideLine.offsetHint"))}>{t("guideLine.offset")}</span>
           <div className="guide-line-offset-input">
             <input
               type="text"

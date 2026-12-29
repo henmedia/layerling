@@ -33,6 +33,7 @@ import {
   type QrStyle,
 } from "@/lib/qrCode";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 
 /** How much of the code each level can lose and still be read, as the standard gives it. */
 const RECOVERY: Record<QrErrorCorrection, number> = { L: 7, M: 15, Q: 25, H: 30 };
@@ -189,7 +190,7 @@ export function QrCodePanel({ onClose, onCreate }: {
           {preview ? <img src={preview} alt={t("qrCode.preview")} /> : <span className="icon-tag-preview-empty" aria-hidden="true">QR</span>}
         </div>
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("qrCode.errorCorrection")}>
-          <span title={t("qrCode.errorCorrectionHint")}>{t("qrCode.errorCorrection")}</span>
+          <span title={t("qrCode.errorCorrectionHint")} {...settingHintProps(t("qrCode.errorCorrection"), t("qrCode.errorCorrectionHint"))}>{t("qrCode.errorCorrection")}</span>
           <div className="shell-opening-options">
             {QR_ERROR_CORRECTIONS.map((level) => (
               <button key={level} type="button" role="radio" aria-checked={errorCorrection === level} className={errorCorrection === level ? "active" : ""} disabled={busy} title={t("qrCode.recovery", { percent: RECOVERY[level] })} onClick={() => setErrorCorrection(level)}>
@@ -199,7 +200,7 @@ export function QrCodePanel({ onClose, onCreate }: {
           </div>
         </div>
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("qrCode.style")}>
-          <span title={t("qrCode.styleHint")}>{t("qrCode.style")}</span>
+          <span title={t("qrCode.styleHint")} {...settingHintProps(t("qrCode.style"), t("qrCode.styleHint"))}>{t("qrCode.style")}</span>
           <div className="shell-opening-options">
             {QR_STYLES.map((option) => (
               <button key={option} type="button" role="radio" aria-checked={style === option} className={style === option ? "active" : ""} disabled={busy} onClick={() => chooseStyle(option)}>
@@ -209,7 +210,7 @@ export function QrCodePanel({ onClose, onCreate }: {
           </div>
         </div>
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("qrCode.sizeBy")}>
-          <span>{t("qrCode.sizeBy")}</span>
+          <span {...settingHintProps(t("qrCode.sizeBy"), t("qrCode.sizeByHint"))}>{t("qrCode.sizeBy")}</span>
           <div className="shell-opening-options">
             {(["width", "module"] as const).map((option) => (
               <button key={option} type="button" role="radio" aria-checked={sizeBy === option} className={sizeBy === option ? "active" : ""} disabled={busy} onClick={() => chooseSizeBy(option)}>
@@ -230,7 +231,7 @@ export function QrCodePanel({ onClose, onCreate }: {
         </label>
         <label className="qr-code-check">
           <input type="checkbox" checked={quietZone} disabled={busy || !onPlate} onChange={(event) => setQuietZone(event.currentTarget.checked)} />
-          <span>{t("qrCode.quietZone")}</span>
+          <span {...settingHintProps(t("qrCode.quietZone"), onPlate ? t("qrCode.quietZoneHint") : t("qrCode.quietZoneAlone"))}>{t("qrCode.quietZone")}</span>
         </label>
         <small className="qr-code-note">{onPlate ? t("qrCode.quietZoneHint") : t("qrCode.quietZoneAlone")}</small>
         <label className="icon-tag-width">

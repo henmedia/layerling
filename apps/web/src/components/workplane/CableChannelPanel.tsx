@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type CableChannelEndName = "entry" | "exit";
@@ -97,7 +98,7 @@ export function CableChannelPanel({
       {end("exit", exitSet)}
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("cable.shape")}>
-        <span>{t("cable.shape")}</span>
+        <span {...settingHintProps(t("cable.shape"), t("cable.shapeHint"))}>{t("cable.shape")}</span>
         <div className="shell-opening-options">
           {CABLE_SHAPES.map((shape) => (
             <button
@@ -141,15 +142,17 @@ export function CableChannelPanel({
         />
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.upright} disabled={busy} data-testid="cable-upright" onChange={(event) => onChange({ upright: event.target.checked })} />
-          <span>{t("cable.upright")}</span>
+          <span {...settingHintProps(t("cable.upright"), t("cable.uprightHint"))}>{t("cable.upright")}</span>
         </label>
       </>) : null}
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.level} disabled={busy} data-testid="cable-level" onChange={(event) => onChange({ level: event.target.checked })} />
-        <span>{t("cable.level")}</span>
+        <span {...settingHintProps(t("cable.level"), t("cable.levelHint"))}>{t("cable.level")}</span>
       </label>
       <EdgeModifierSlider
         label={t("cable.minBend")}
+        hint={t("cable.minBendHint")}
+        picture="bent-tube-bend"
         value={settings.minBend}
         min={1}
         max={MAX_CABLE_BEND}
@@ -161,6 +164,7 @@ export function CableChannelPanel({
       />
       <EdgeModifierSlider
         label={t("cable.minWall")}
+        hint={t("cable.minWallHint")}
         value={settings.minWall}
         min={MIN_CABLE_WALL}
         max={MAX_CABLE_WALL}

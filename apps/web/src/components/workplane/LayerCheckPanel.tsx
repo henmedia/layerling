@@ -16,6 +16,7 @@ import { t } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { LAYER_CHECK_LIMITS, layerCheckMinimumWall, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { capturePointer } from "@/lib/pointerCapture";
 
@@ -286,9 +287,14 @@ export function LayerCheckPanel({
     }
   };
 
+  const sliderHint = (name: Limited) =>
+    name === "minWall"
+      ? t("layerCheck.minWallHint", { wall: length(2 * settings.nozzle) })
+      : t(`layerCheck.${name}Hint` as "layerCheck.layerHeightHint");
   const slider = (name: Limited, step: number, unit?: string) => (
     <EdgeModifierSlider
       label={t(`layerCheck.${name}`)}
+      hint={sliderHint(name)}
       value={settings[name]}
       min={LAYER_CHECK_LIMITS[name][0]}
       max={LAYER_CHECK_LIMITS[name][1]}
@@ -333,7 +339,7 @@ export function LayerCheckPanel({
           </div>
         </div>
         <div className="edge-modifier-field shell-openings" role="group" aria-label={t("layerCheck.nozzle")}>
-          <span>{t("layerCheck.nozzle")}</span>
+          <span {...settingHintProps(t("layerCheck.nozzle"), t("layerCheck.nozzleHint"))}>{t("layerCheck.nozzle")}</span>
           <div className="shell-opening-options">
             {[0.2, 0.4, 0.6, 0.8].map((nozzle) => (
               <button key={nozzle} type="button" aria-pressed={Math.abs(settings.nozzle - nozzle) < 1e-9} className={Math.abs(settings.nozzle - nozzle) < 1e-9 ? "active" : ""} disabled={running} onClick={() => onChange({ nozzle })}>

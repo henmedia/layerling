@@ -87,6 +87,7 @@ import {
 } from "@/lib/toolInsertOutline";
 import { labelOfPocket, labelPathData, loadToolInsertLabelFonts, numberedPockets, pocketSpot, toolInsertLayout, withPocketLabel } from "@/lib/toolInsertLabels";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { pointerIn, reachIn, usePictureZoom } from "@/lib/usePictureZoom";
 import { localizedThrownError } from "@/lib/userErrors";
@@ -846,7 +847,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
   const zoomHint = pictureWhole ? t("toolInsert.zoomHint") : null;
   const clickModeSwitch = corrected?.rings.length && !showSheet ? (<>
     <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.clickMode")}>
-      <span>{t("toolInsert.clickMode")}</span>
+      <span {...settingHintProps(t("toolInsert.clickMode"), t("toolInsert.clickModeHint"))}>{t("toolInsert.clickMode")}</span>
       <div className="shell-opening-options">
         {CLICK_MODES.map((option) => (
           <button key={option} type="button" role="radio" aria-checked={clickMode === option} className={clickMode === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-click-${option}`} onClick={() => { setClickMode(option); setHover(null); }}>
@@ -957,7 +958,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         {/* Under the picture, whose numbers they go by. */}
         {numbered.length ? (
           <div className="tool-insert-labels" role="group" aria-label={t("toolInsert.labels")} data-testid="tool-insert-labels">
-            <span>{t("toolInsert.labels")}</span>
+            <span {...settingHintProps(t("toolInsert.labels"), t("toolInsert.labelsHint"))}>{t("toolInsert.labels")}</span>
             <small className="qr-code-note">{t("toolInsert.labelsHint")}</small>
             <div className="tool-insert-label-list">
               {numbered.map(({ ring }, index) => {
@@ -991,20 +992,20 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         </>) : null}
         {labelPlaces.some((place) => place.clash) ? <small className="qr-code-note tool-insert-clash" role="status" data-testid="tool-insert-labels-clash">{t("toolInsert.labelsClash")}</small> : null}
         {source?.kind === "photo" ? (
-          <EdgeModifierSlider label={t("toolInsert.sensitivity")} value={settings.sensitivity} min={0} max={100} step={1} unit="%" workspace={workspace} disabled={busy} onChange={(value) => change({ sensitivity: value })} />
+          <EdgeModifierSlider label={t("toolInsert.sensitivity")} hint={t("toolInsert.sensitivityHint")} value={settings.sensitivity} min={0} max={100} step={1} unit="%" workspace={workspace} disabled={busy} onChange={(value) => change({ sensitivity: value })} />
         ) : null}
         {source?.kind === "photo" ? <small className="qr-code-note">{t("toolInsert.sensitivityHint")}</small> : null}
         {/* The pockets kept without their photo are found no more, so the room and the smoothing stay as they were made. */}
-        <EdgeModifierSlider label={t("toolInsert.clearance")} value={settings.clearance} min={MIN_TOOL_INSERT_CLEARANCE} max={MAX_TOOL_INSERT_CLEARANCE} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ clearance: value })} />
-        <EdgeModifierSlider label={t("toolInsert.smoothing")} value={settings.smoothing} min={0} max={MAX_TOOL_INSERT_SMOOTHING} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ smoothing: value })} />
+        <EdgeModifierSlider label={t("toolInsert.clearance")} hint={t("toolInsert.clearanceHint")} picture="clearance" value={settings.clearance} min={MIN_TOOL_INSERT_CLEARANCE} max={MAX_TOOL_INSERT_CLEARANCE} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ clearance: value })} />
+        <EdgeModifierSlider label={t("toolInsert.smoothing")} hint={t("toolInsert.smoothingHint")} value={settings.smoothing} min={0} max={MAX_TOOL_INSERT_SMOOTHING} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ smoothing: value })} />
         <small className="qr-code-note">{t("toolInsert.smoothingHint")}</small>
         <EdgeModifierSlider label={t("toolInsert.pocketDepth")} value={settings.pocketDepth} min={MIN_TOOL_INSERT_POCKET_DEPTH} max={MAX_TOOL_INSERT_POCKET_DEPTH} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ pocketDepth: value })} />
         <EdgeModifierSlider label={t("toolInsert.floor")} value={settings.floor} min={MIN_TOOL_INSERT_FLOOR} max={MAX_TOOL_INSERT_FLOOR} step={0.2} coarse={{ step: 0.2, max: 6 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ floor: value })} />
-        <EdgeModifierSlider label={t("toolInsert.chamfer")} value={settings.chamfer} min={0} max={MAX_TOOL_INSERT_CHAMFER} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ chamfer: value })} />
+        <EdgeModifierSlider label={t("toolInsert.chamfer")} hint={t("toolInsert.chamferHint")} picture="chamfer" value={settings.chamfer} min={0} max={MAX_TOOL_INSERT_CHAMFER} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ chamfer: value })} />
         <small className="qr-code-note">{t("toolInsert.chamferHint")}</small>
         <EdgeModifierSlider label={t("toolInsert.gripDiameter")} value={settings.gripDiameter} min={MIN_TOOL_INSERT_GRIP} max={MAX_TOOL_INSERT_GRIP} step={1} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDiameter: value })} />
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.gripShape")}>
-          <span>{t("toolInsert.gripShape")}</span>
+          <span {...settingHintProps(t("toolInsert.gripShape"), t("toolInsert.gripShapeHint"))}>{t("toolInsert.gripShape")}</span>
           <div className="shell-opening-options">
             {TOOL_INSERT_GRIP_SHAPES.map((option) => (
               <button key={option} type="button" role="radio" aria-checked={settings.gripShape === option} className={settings.gripShape === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-grip-${option}`} onClick={() => change({ gripShape: option })}>
@@ -1019,7 +1020,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
           </button>
         ) : null}
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.base")}>
-          <span>{t("toolInsert.base")}</span>
+          <span {...settingHintProps(t("toolInsert.base"), t("toolInsert.baseHint"))}>{t("toolInsert.base")}</span>
           <div className="shell-opening-options">
             {BASES.map((option) => (
               <button key={option} type="button" role="radio" aria-checked={settings.base === option} className={settings.base === option ? "active" : ""} disabled={busy} onClick={() => change({ base: option })}>
@@ -1031,14 +1032,14 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         {settings.base === "gridfinity" ? (
           <label className="qr-code-check">
             <input type="checkbox" checked={settings.magnets} disabled={busy} data-testid="tool-insert-magnets" onChange={(event) => change({ magnets: event.currentTarget.checked })} />
-            <span>{t("toolInsert.magnets")}</span>
+            <span {...settingHintProps(t("toolInsert.magnets"), t("toolInsert.magnetsHint"))}>{t("toolInsert.magnets")}</span>
           </label>
         ) : null}
         {settings.base === "gridfinity" && settings.magnets ? <small className="qr-code-note">{t("toolInsert.magnetsHint")}</small> : null}
         {settings.base === "box" ? (
           <label className="qr-code-check">
             <input type="checkbox" checked={settings.fixedSize} disabled={busy} onChange={(event) => change({ fixedSize: event.currentTarget.checked, ...(event.currentTarget.checked && kept?.box ? { width: Math.ceil(plan.width), depth: Math.ceil(plan.depth) } : {}) })} />
-            <span>{t("toolInsert.fixedSize")}</span>
+            <span {...settingHintProps(t("toolInsert.fixedSize"), t("toolInsert.fixedSizeHint"))}>{t("toolInsert.fixedSize")}</span>
           </label>
         ) : null}
         {settings.base === "box" && settings.fixedSize ? (<>

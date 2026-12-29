@@ -10,6 +10,7 @@ import { CLEARANCE_SEARCH_MM, clearancePairKey, type ClearanceResult } from "@/l
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type ClearanceSettings = { threshold: number; splitParts: boolean };
@@ -147,6 +148,8 @@ export function ClearancePanel({
 
       <EdgeModifierSlider
         label={t("clearance.threshold")}
+        hint={t("clearance.thresholdHint")}
+        picture="clearance"
         value={settings.threshold}
         min={0.05}
         max={2}
@@ -160,7 +163,7 @@ export function ClearancePanel({
 
       <label className="edge-modifier-check">
         <input type="checkbox" checked={settings.splitParts} disabled={running} onChange={(event) => onChange({ splitParts: event.currentTarget.checked })} />
-        <span>{t("clearance.splitParts")}</span>
+        <span {...settingHintProps(t("clearance.splitParts"), t("clearance.splitPartsHint"))}>{t("clearance.splitParts")}</span>
       </label>
 
       {error ? <p className="edge-modifier-error" role="alert">{error}</p> : null}

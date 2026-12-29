@@ -11,6 +11,7 @@ import { localizedThrownError } from "@/lib/userErrors";
 import { parseLengthInput } from "@/lib/measurementUnits";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, pictureHasTransparency, tracedIconSource, type IconPart, type IconSource } from "@/lib/pictureIcon";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 
 const PARTS: readonly IconPart[] = ["dark", "light", "whole"];
 
@@ -141,7 +142,7 @@ export function IconTagPanel({ replacing, onClose, onCreate }: {
         </div>
         {source && picture ? (
           <div className="edge-modifier-field shell-openings icon-tag-part" role="radiogroup" aria-label={t("iconTag.part")}>
-            <span title={t("iconTag.partHint")}>{t("iconTag.part")}</span>
+            <span title={t("iconTag.partHint")} {...settingHintProps(t("iconTag.part"), t("iconTag.partHint"))}>{t("iconTag.part")}</span>
             <div className="shell-opening-options">
               {PARTS.map((part) => (
                 <button
@@ -162,7 +163,7 @@ export function IconTagPanel({ replacing, onClose, onCreate }: {
         ) : null}
         {replacing ? null : (
           <label className="icon-tag-width">
-            <span>{t("iconTag.width")}</span>
+            <span {...settingHintProps(t("iconTag.width"), t("iconTag.finishedWidthHint", { min: MIN_ICON_TAG_FINISHED_WIDTH, max: MAX_ICON_TAG_FINISHED_WIDTH }))}>{t("iconTag.width")}</span>
             <input
               type="text"
               inputMode="decimal"
