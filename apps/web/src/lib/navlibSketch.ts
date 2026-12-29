@@ -33,11 +33,12 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
   const hit = { from: [0, 0, CAMERA_HEIGHT], direction: [0, 0, -1] };
-  // For the 3D mouse report (#2257), as in the 3D view (navlibCamera.ts): whether 3DxWare read the view since its last
-  // step, and the place it last sent.
+  // Whether 3DxWare read the view or extents since its last step, and what it last sent (as in navlibCamera.ts).
   let inMotion = false;
   let readSinceStep = false;
   let lastSent: { x: number; z: number } | null = null;
+  let readExtentsSinceStep = false;
+  let lastSentHalfHeight: number | null = null;
 
   const plateBox = () => {
     const { width, depth } = host.plate();
@@ -55,6 +56,7 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
       case "pivot.user":
         return false;
       case "view.extents": {
+        readExtentsSinceStep = true;
         const half = host.visibleHalf() ?? { width: host.plate().width / 2, height: host.plate().depth / 2 };
         return [-half.width, -half.height, -2 * CAMERA_HEIGHT, half.width, half.height, 2 * CAMERA_HEIGHT];
       }
@@ -115,9 +117,13 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
         const view = host.view();
         const { width, depth } = host.plate();
         const factors = navlibMotionFactors(host.motion?.());
-        // The step from where the view is now, sideways and up the screen (the plate's -z).
-        const x = view.pan.x + (numbers[12] - view.pan.x) * factors.shift;
-        const z = view.pan.z - (numbers[13] + view.pan.z) * factors.lift;
+        // The step from 3DxWare's last camera (within a motion) or from where the view is now, sideways and up the screen.
+        const ref =
+          inMotion && !readFirst && sentBefore && Math.abs(sentBefore.x) < NAVLIB_REACH && Math.abs(sentBefore.z) < NAVLIB_REACH
+            ? sentBefore
+            : view.pan;
+        const x = view.pan.x + (sent.x - ref.x) * factors.shift;
+        const z = view.pan.z + (sent.z - ref.z) * factors.lift;
         const pan = { x: clamp(x, -width / 2, width / 2), z: clamp(z, -depth / 2, depth / 2) };
         if (spaceMouseReportRecording()) {
           const slide = (from: { x: number; z: number }, to: { x: number; z: number }) => ({ deg: 0, mm: Math.hypot(to.x - from.x, to.z - from.z) });
@@ -127,12 +133,18 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
         return true;
       }
       case "view.extents": {
-        const half = host.visibleHalf();
-        if (!numbers || numbers.length !== 6 || !half || host.held?.()) return true;
+        if (!numbers || numbers.length !== 6) return true;
         const nextHalfHeight = (numbers[4] - numbers[1]) / 2;
         if (!(nextHalfHeight > 0 && nextHalfHeight < NAVLIB_REACH)) return true;
+        const readFirst = readExtentsSinceStep;
+        const sentBefore = lastSentHalfHeight;
+        readExtentsSinceStep = false;
+        lastSentHalfHeight = nextHalfHeight;
+        const half = host.visibleHalf();
+        if (!half || host.held?.()) return true;
         const view = host.view();
-        const step = (half.height / nextHalfHeight) ** navlibMotionFactors(host.motion?.()).zoom;
+        const refHalfHeight = inMotion && !readFirst && sentBefore !== null ? sentBefore : half.height;
+        const step = (refHalfHeight / nextHalfHeight) ** navlibMotionFactors(host.motion?.()).zoom;
         host.setView({ ...view, zoom: clamp(view.zoom * step, host.minZoom?.() ?? SKETCH_MIN_ZOOM, SKETCH_MANUAL_MAX_ZOOM) });
         return true;
       }
@@ -155,7 +167,10 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
       case "transaction":
         return true;
       case "motion":
-        if (value !== true || !inMotion) lastSent = null;
+        if (value !== true || !inMotion) {
+          lastSent = null;
+          lastSentHalfHeight = null;
+        }
         inMotion = value === true;
         return true;
       default:
