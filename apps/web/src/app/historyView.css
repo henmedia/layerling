@@ -79,7 +79,7 @@
 
 .history-view-heading span {
   font-size: 12px;
-  color: #8a7560;
+  color: var(--muted-strong);
 }
 
 .history-view-head .panel-header-actions button {
@@ -163,7 +163,7 @@
   align-items: center;
   gap: 6px;
   margin-left: 6px;
-  color: #745e48;
+  color: var(--muted-strong);
   font-size: 13px;
 }
 
@@ -192,7 +192,7 @@
 
 .history-view-step-label {
   flex: none;
-  color: #8a7560;
+  color: var(--muted-strong);
 }
 
 .history-view-step-text {
@@ -204,7 +204,7 @@
 
 .history-view-step.none .history-view-step-text {
   font-weight: 400;
-  color: #a08a73;
+  color: var(--muted-strong);
 }
 
 @media (max-width: 560px) {
@@ -455,11 +455,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  color: #8a7560;
+  color: var(--muted-strong);
 }
 
 .history-view-facts .current {
-  color: #2a8f57;
+  color: #1d7644;
   font-weight: 700;
 }
 
@@ -490,8 +490,8 @@
 
 .history-view-actions .primary {
   color: white;
-  background: #cc7011;
-  border-color: #b35f07;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .history-view-actions button:disabled {

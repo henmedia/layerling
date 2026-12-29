@@ -1237,7 +1237,7 @@ html[data-theme="dark"] .dashboard-trademark {
 }
 
 .theme-dropdown-item.active {
-  color: #cf710f;
+  color: #a85905;
   background: #faf4eb;
   font-weight: 750;
 }
@@ -3669,7 +3669,7 @@ html[data-theme="dark"] .dashboard-description-hint {
 
 .edge-modifier-header span {
   margin-top: 2px;
-  color: #937e68;
+  color: var(--muted-strong);
   font-size: 11px;
 }
 
@@ -3717,7 +3717,7 @@ html[data-theme="dark"] .dashboard-description-hint {
 
 .edge-modifier-selection-help {
   margin: 11px 0 8px;
-  color: #867360;
+  color: var(--muted-strong);
   font-size: 11px;
   line-height: 1.35;
 }
@@ -3752,7 +3752,7 @@ html[data-theme="dark"] .dashboard-description-hint {
 }
 
 .edge-modifier-footer .primary:hover:not(:disabled) {
-  background: #b9620c;
+  background: #9c4f04;
 }
 
 .edge-modifier-quick-actions button.active,
@@ -4074,13 +4074,13 @@ html[data-theme="dark"] .model-scale-result {
 .shell-openings-summary {
   display: block;
   margin-top: 6px;
-  color: #8a7560;
+  color: var(--muted-strong);
   font-size: 12px;
   font-weight: 500;
 }
 
 html[data-theme="dark"] .shell-openings-summary {
-  color: #a8957f;
+  color: var(--muted-strong);
 }
 
 /* Both classes: .edge-modifier-field comes later and would turn the row back into a block, so the box sat against its label (#1536). */
@@ -4725,8 +4725,8 @@ html[data-theme="dark"] .cable-channel-status.warning {
   align-items: center;
   gap: 6px;
   color: white;
-  background: #cc7011;
-  border-color: #b35f07;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .edge-modifier-footer .primary:disabled {
@@ -4800,7 +4800,7 @@ html[data-theme="dark"] .cable-channel-status.warning {
 
 .split-panel-header span {
   margin-top: 2px;
-  color: #937e68;
+  color: var(--muted-strong);
   font-size: 11px;
 }
 
@@ -5050,8 +5050,8 @@ html[data-theme="dark"] .cable-channel-status.warning {
 
 .split-panel-footer .primary {
   color: white;
-  background: #cc7011;
-  border-color: #b35f07;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .split-panel-footer button:disabled,
@@ -7820,7 +7820,7 @@ html[data-theme="dark"] .import-option {
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
-  background: #d9730d;
+  background: #b05a06;
   border: 2px solid #fffaf2;
   border-radius: 999px;
   box-shadow: 0 1px 3px rgba(60, 40, 10, 0.35);
@@ -7829,7 +7829,7 @@ html[data-theme="dark"] .import-option {
 
 .visibility-hidden-badge:hover,
 .visibility-hidden-badge:focus-visible {
-  background: #b45a0c;
+  background: #9c4f04;
 }
 
 html[data-theme="dark"] .visibility-hidden-badge {
@@ -8033,7 +8033,7 @@ html[data-theme="dark"] .visibility-hidden-badge {
   z-index: 9;
   padding: 4px 10px;
   color: #ffffff;
-  background: #37a95b;
+  background: #1f7a3c;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(25, 64, 43, 0.2);
   font-size: 11px;
@@ -9915,7 +9915,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 }
 
 .print-check-nozzle-field span {
-  color: #8a7560;
+  color: var(--muted-strong);
   font-size: 11px;
   font-weight: 600;
 }
@@ -9923,7 +9923,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 .print-check-nozzle-hint {
   display: block;
   margin-top: 6px;
-  color: #867360;
+  color: var(--muted-strong);
   font-size: 11px;
   font-weight: 500;
 }
@@ -9937,7 +9937,7 @@ html[data-theme="dark"] .inspector-bundle-note {
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-  color: #867360;
+  color: var(--muted-strong);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.35;
@@ -13808,8 +13808,8 @@ html[data-theme="dark"] .property-defaults-actions button {
 
 .mesh-compare-actions .primary {
   color: #ffffff;
-  background: #cc7011;
-  border-color: #b35f07;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .mesh-compare-actions .primary:disabled {
@@ -14248,15 +14248,15 @@ html[data-theme="dark"] .text-layers-body .text-layers-names textarea {
   min-height: 44px;
   margin: 0 10px;
   color: #ffffff;
-  background: #e0821f;
-  border-color: #c96f12;
+  background: #b05a06;
+  border-color: #9c4f04;
   font-size: 15px;
 }
 
 .shape-inspector .name-tag-start .name-tag-start-button:hover:not(:disabled) {
   color: #ffffff;
-  background: #c96f12;
-  border-color: #a85b0c;
+  background: #9c4f04;
+  border-color: #844103;
 }
 
 .shape-inspector .name-tag-hint {
@@ -14264,7 +14264,7 @@ html[data-theme="dark"] .text-layers-body .text-layers-names textarea {
   align-items: flex-start;
   gap: 6px;
   margin: 0 12px;
-  color: #8d7b68;
+  color: var(--muted-strong);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
@@ -14395,7 +14395,7 @@ html[data-theme="dark"] .skadis-hook-mark-peg {
 }
 
 .shape-inspector .tag-side-switch button.active {
-  background: #e58a2a;
+  background: #b05a06;
   color: #fff;
 }
 
@@ -14718,8 +14718,8 @@ html[data-theme="dark"] .name-tag-color-pick {
 
 .name-tag-sides button.active {
   color: #ffffff;
-  background: #e0821f;
-  border-color: #c96f12;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 /* A choice that does nothing now (a letter edge on an inlaid tag, #215; too long a text) is greyed out. */
@@ -14800,14 +14800,14 @@ html[data-theme="dark"] .name-tag-more {
 
 html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button {
   color: #ffffff;
-  background: #c96f12;
-  border-color: #e0821f;
+  background: #b05a06;
+  border-color: #c96f12;
 }
 
 html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button:hover:not(:disabled) {
   color: #ffffff;
-  background: #e0821f;
-  border-color: #f0a65a;
+  background: #9c4f04;
+  border-color: #e0821f;
 }
 
 /* Across the whole row, as under the number fields: under the field alone it was a narrow column (Discussion #1614). */
@@ -15051,7 +15051,7 @@ html[data-theme="dark"] .font-picker-option.action {
   gap: 6px;
   height: 31px;
   padding: 0 12px;
-  color: #9a8874;
+  color: var(--muted-strong);
   background: #fff;
   border: 1px solid #daccbe;
   border-radius: 999px;
@@ -16256,7 +16256,7 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   min-width: 0;
   height: 38px;
   overflow: hidden;
-  color: #97846f;
+  color: var(--muted-strong);
   background: #fbf8f4;
   border: 1px solid #d9cdbf;
   border-radius: 8px;
@@ -18823,7 +18823,7 @@ html[data-theme="dark"] .workspace-color-popover {
 
 html[data-theme="dark"] .workspace-color-popover-footer label,
 html[data-theme="dark"] .workspace-color-reset {
-  color: #a99179;
+  color: var(--muted-strong);
   background: #322518;
   border-color: #5d4c3b;
 }
@@ -19979,7 +19979,7 @@ html[data-theme="dark"] .outliner-set-save {
   padding: 28px 16px;
   text-align: center;
   font-size: 13px;
-  color: #685542;
+  color: var(--muted-strong);
 }
 
 .outliner-list {
