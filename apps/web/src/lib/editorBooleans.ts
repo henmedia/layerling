@@ -50,7 +50,6 @@ import { gemstoneIsStretched } from "@/lib/gemstone";
 import { houseRoofIsStretched } from "@/lib/houseRoof";
 import { shapedIsStretched } from "@/lib/shapedCylinder";
 import { cagedLadderIsStretched, cagedLadderScaledPatch, innerMeasuresScaledPatch, pipeClampScaledPatch } from "@/lib/scaleByPercent";
-import { screwBossPlan } from "@/lib/screwBoss";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -6338,8 +6337,8 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
     // A pipe clamp's horizontal screw holes stretch oval when scaled in height alone.
     if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1)) return false;
-    // A keyhole's circular head cannot stretch unevenly across X and Z.
-    if (child.kind === "keyhole" && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
+    // A keyhole's circular head and a screw boss's circular post cannot stretch unevenly across X and Z.
+    if ((child.kind === "keyhole" || child.kind === "screwBoss") && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
     // Letters fill their box by its smaller side and keep their proportions: opened, a lettering stretched unevenly is
     // not as wide or as deep as the group draws it.
     if (child.kind === "text" && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
@@ -6374,14 +6373,6 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "gemstone" && !gemstoneIsStretched({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, { ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) })) return false;
       if (child.kind === "cagedLadder" && (!even(partScale.width, partScale.depth) || !even(partScale.width, partScale.height) || !cagedLadderIsStretched(child, restored, partScale.width))) return false;
-      // A screw boss keeps its fastener bore, blind hole depth, gusset height and outer diameter: only a gusset-free
-      // through-hole boss stretched in height alone opens as the body the group drew.
-      if (child.kind === "screwBoss") {
-        if (!even(partScale.width, 1) || !even(partScale.depth, 1)) return false;
-        const beforeBoss = screwBossPlan({ ...child, width: shapeWidth(child), depth: shapeDepth(child) });
-        const afterBoss = screwBossPlan({ ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) });
-        if (!beforeBoss.through || !afterBoss.through || beforeBoss.gussets !== 0 || afterBoss.gussets !== 0) return false;
-      }
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body

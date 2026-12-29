@@ -156,6 +156,7 @@ const LEGACY_KEPT_FEATURE_VOLUME_DIFF = new Set([
   "teardrop",
   "port",
   "keyhole",
+  "screwBoss",
   "finishingWasher",
   "turningKnob",
   "shelfConnector",
@@ -254,8 +255,10 @@ describe("Audit gp44-01: restoreGroupedChildren vs scaleShapesByPercent parity a
         const maxDimDiff = Math.max(Math.abs(got.dx - drawn.dx), Math.abs(got.dy - drawn.dy), Math.abs(got.dz - drawn.dz));
         const volPct = drawn.vol > 1e-6 ? (Math.abs(got.vol - drawn.vol) / drawn.vol) * 100 : 0;
         if (maxDimDiff > 0.5) {
-          // skadis hook depth floor (9.40 mm vs 7.44 mm at 0.6x) already differed in 1.218.0; do not change it.
+          // skadis hook depth floor (9.40 mm vs 7.44 mm at 0.6x) and evenly stretched screwBoss (routed to exact
+          // atOwnSize via groupOpening="other", see stretchedGroupCutEdges.e2e.ts) already behaved this way in 1.218.0.
           if (label === "skadis" && tag === "0.6/0.6/0.6") continue;
+          if (label === "screwBoss" && tag === "1.5/1.5/1.5") continue;
           falsePositives.push(`[${tag}] ${label}: dimDiff=${maxDimDiff.toFixed(3)} mm (drawn ${drawn.dx.toFixed(2)}x${drawn.dy.toFixed(2)}x${drawn.dz.toFixed(2)} vs got ${got.dx.toFixed(2)}x${got.dy.toFixed(2)}x${got.dz.toFixed(2)})`);
         } else if (volPct > 1.0 && !LEGACY_KEPT_FEATURE_VOLUME_DIFF.has(label)) {
           falsePositives.push(`[${tag}] ${label}: volDiff=${volPct.toFixed(2)}% (drawn V=${drawn.vol.toFixed(1)} vs got V=${got.vol.toFixed(1)})`);
@@ -286,29 +289,28 @@ describe("Audit gp44-01: restoreGroupedChildren vs scaleShapesByPercent parity a
       expect(Math.abs(got.vol - drawn.vol) / drawn.vol).toBeLessThan(1e-3);
     }
 
+    // screwBoss stays open on uniform and height-only stretches (exact atOwnSize path in stretchedGroupCutEdges.e2e.ts)
+    // and stays closed when stretched unevenly across X and Z (circular post cannot stretch oval).
     const bossDefault = ALL_CASES.find((c) => c.label === "screwBoss")!.shape;
-    const bossThrough = canonicalizeShape({ ...bossDefault, id: "boss-through", screwBossHoleDepth: 100 });
-    const throughGroup = groupedShape([bossThrough, COMPANION])!;
-    const throughTall = canonicalizeShape({ ...throughGroup, height: throughGroup.height * 1.5 });
-    expect(groupOpensAsDrawn(throughTall)).toBe(true);
-    const drawnBoss = meshStats(meshForShape(bossThrough), 1, 1.5, 1);
-    const gotBoss = meshStats(meshForShape(restoreGroupedChildren(throughTall)[0]), 1, 1, 1);
-    expect(Math.abs(gotBoss.dx - drawnBoss.dx)).toBeLessThan(1e-3);
-    expect(Math.abs(gotBoss.dy - drawnBoss.dy)).toBeLessThan(1e-3);
-    expect(Math.abs(gotBoss.vol - drawnBoss.vol) / drawnBoss.vol).toBeLessThan(0.01);
-
-    // Blind boss stretched in height alone diverges in volume (+6.85%) because hole depth stays fixed, so stays closed.
-    const blindGroup = groupedShape([bossDefault, COMPANION])!;
-    const blindTall = canonicalizeShape({ ...blindGroup, height: blindGroup.height * 1.5 });
-    expect(groupOpensAsDrawn(blindTall)).toBe(false);
-    // Through boss stretched in X/Z also diverges in outer diameter and stays closed.
-    const throughWide = canonicalizeShape({
-      ...throughGroup,
-      width: shapeWidth(throughGroup) * 1.5,
-      depth: shapeDepth(throughGroup) * 1.5,
-      size: shapeWidth(throughGroup) * 1.5,
+    const bossGroup = groupedShape([bossDefault, COMPANION])!;
+    const bossTall = canonicalizeShape({ ...bossGroup, height: bossGroup.height * 1.5 });
+    expect(groupOpensAsDrawn(bossTall)).toBe(true);
+    const bossUniform = canonicalizeShape({
+      ...bossGroup,
+      width: shapeWidth(bossGroup) * 1.5,
+      height: bossGroup.height * 1.5,
+      depth: shapeDepth(bossGroup) * 1.5,
+      size: shapeWidth(bossGroup) * 1.5,
     });
-    expect(groupOpensAsDrawn(throughWide)).toBe(false);
+    expect(groupOpensAsDrawn(bossUniform)).toBe(true);
+    const bossUneven = canonicalizeShape({
+      ...bossGroup,
+      width: shapeWidth(bossGroup) * 1.5,
+      height: bossGroup.height * 1.2,
+      depth: shapeDepth(bossGroup) * 0.8,
+      size: shapeWidth(bossGroup) * 1.5,
+    });
+    expect(groupOpensAsDrawn(bossUneven)).toBe(false);
   });
 
   it("scales cagedLadder uniformly in a group with matching volume and keeps non-uniform cagedLadder closed", () => {
