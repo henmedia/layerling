@@ -787,9 +787,12 @@ export function mcpSpringFormPatch(target: WorkplaneShape, patch: Partial<Workpl
   if (target.kind !== "spring") return {};
   if (params.springForm === undefined && params.springPattern === undefined) return {};
   const oldForm = target.springForm === "flat" && target.springPattern === "spiral" ? "spiral" : normalizeSpringForm(target.springForm);
+  const nextPattern = params.springPattern !== undefined
+    ? patch.springPattern
+    : params.springForm === undefined ? target.springPattern : undefined;
   const rawNextForm = params.springForm === "spiral"
     ? "spiral"
-    : ((patch.springForm ?? target.springForm) === "flat" && (patch.springPattern ?? target.springPattern) === "spiral")
+    : ((patch.springForm ?? target.springForm) === "flat" && nextPattern === "spiral")
       ? "spiral"
       : normalizeSpringForm(patch.springForm ?? target.springForm);
   if (rawNextForm === oldForm) return {};
@@ -815,7 +818,7 @@ export function mcpSpringFormPatch(target: WorkplaneShape, patch: Partial<Workpl
     const { width, depth, height } = FLAT_SPRING_DIMENSIONS;
     return {
       springForm: "flat",
-      springPattern: undefined,
+      ...(params.springPattern === undefined || params.springPattern === "round" ? { springPattern: undefined } : {}),
       ...(params.springWire === undefined ? { springWire: DEFAULT_FLAT_SPRING_WIRE } : {}),
       ...(params.springTurns === undefined ? { springTurns: DEFAULT_FLAT_SPRING_TURNS } : {}),
       ...(!sizeGiven ? { width, depth, size: resizedShapeSize(width, depth) } : {}),
