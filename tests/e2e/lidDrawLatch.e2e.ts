@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { lidForSolid, normalizeLidOptions } from "@/lib/lidTool";
-import { DRAW_LATCH_PLAY, lidDrawLatchMeasures } from "@/lib/lidDrawLatch";
+import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, lidDrawLatchMeasures } from "@/lib/lidDrawLatch";
 
 type Solid = { delete?: () => void };
 type Kernel = Awaited<ReturnType<typeof Module>>;
@@ -51,15 +51,18 @@ describe("draw latches on a lid", () => {
       const body = keep(up(box).add(up(latch.body)));
       const parts = up(latch.clips!);
       // A lever and a link for each latch, each one piece with its rings closed: the lever's three holes (its pin, and
-      // the slot above and below the cross pin), the link's one round the cross pin.
+      // the slot above and below the cross pin), the link's one round the cross pin; and under each hook the loose piece
+      // that carries it while printing (#3166).
       const pieces = parts.decompose();
       pieces.forEach((piece) => created.push(piece));
-      expect(pieces.length).toBe(8);
-      expect(pieces.map((piece) => piece.genus()).sort()).toEqual([1, 1, 1, 1, 3, 3, 3, 3]);
+      expect(pieces.length).toBe(12);
+      expect(pieces.map((piece) => piece.genus()).sort()).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 3, 3, 3, 3]);
       // As they print: clear of the box, its blocks and each other by the play.
       expect(overlap(parts, body)).toBe(0);
-      expect(parts.minGap(body, 1)).toBeGreaterThan(DRAW_LATCH_PLAY - 0.01);
-      for (let a = 0; a < pieces.length; a += 1) for (let b = a + 1; b < pieces.length; b += 1) expect(pieces[a].minGap(pieces[b], 1)).toBeGreaterThan(DRAW_LATCH_PLAY - 0.01);
+      // The loose pieces only need to break away, so they keep the smaller gap of a support.
+      const gapOf = (...some: Body[]) => (some.some((piece) => piece.genus() === 0) ? DRAW_LATCH_SUPPORT_GAP : DRAW_LATCH_PLAY) - 0.01;
+      for (const piece of pieces) expect(piece.minGap(body, 1)).toBeGreaterThan(gapOf(piece));
+      for (let a = 0; a < pieces.length; a += 1) for (let b = a + 1; b < pieces.length; b += 1) expect(pieces[a].minGap(pieces[b], 1)).toBeGreaterThan(gapOf(pieces[a], pieces[b]));
 
       // The lid turned back over onto the rim, centred by its lip in the opening.
       const turned = up(result.lid).rotate([180, 0, 0]);
