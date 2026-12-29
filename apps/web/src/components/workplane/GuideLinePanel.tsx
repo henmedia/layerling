@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { GUIDE_LINE_EDGES, type GuideLineEdge } from "@/lib/guideLines";
+import { GUIDE_LINE_EDGES, MAX_GUIDE_LINE_OFFSET, type GuideLineEdge } from "@/lib/guideLines";
 import { t } from "@/lib/i18n";
 import { displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
@@ -52,13 +52,14 @@ export function GuideLinePanel({
     setEdited(false);
   }, [formattedOffset, unitKey]);
 
-  const parsedDisplay = edited ? parseLengthInput(draft, workspace) : null;
-  const offsetMm = !edited
-    ? settings.offset
-    : parsedDisplay !== null && Number.isFinite(parsedDisplay)
-      ? displayToMillimeters(parsedDisplay, workspace)
-      : null;
-  const canApply = settings.edges.length > 0 && offsetMm !== null;
+  const parsedOffsetMm = (text: string): number | null => {
+    const parsed = parseLengthInput(text, workspace);
+    if (!Number.isFinite(parsed)) return null;
+    const mm = displayToMillimeters(parsed, workspace);
+    return Number.isFinite(mm) && Math.abs(mm) <= MAX_GUIDE_LINE_OFFSET ? mm : null;
+  };
+  const offsetMm = !edited ? settings.offset : parsedOffsetMm(draft);
+  const canApply = settings.edges.length > 0 && offsetMm !== null && Number.isFinite(offsetMm) && Math.abs(offsetMm) <= MAX_GUIDE_LINE_OFFSET;
 
   const toggleEdge = (edge: GuideLineEdge) => {
     const has = settings.edges.includes(edge);
@@ -111,7 +112,7 @@ export function GuideLinePanel({
           <div className="guide-line-offset-input">
             <input
               type="text"
-              inputMode="decimal"
+              inputMode="text"
               data-testid="guide-line-offset"
               value={draft}
               autoFocus
@@ -119,20 +120,16 @@ export function GuideLinePanel({
                 const nextText = event.currentTarget.value;
                 if (nextText === draft && !edited) {
                   setEdited(true);
-                  const parsed = parseLengthInput(nextText, workspace);
-                  if (parsed !== null && Number.isFinite(parsed)) {
-                    onChange({ offset: displayToMillimeters(parsed, workspace) });
-                  }
+                  const mm = parsedOffsetMm(nextText);
+                  if (mm !== null) onChange({ offset: mm });
                 }
               }}
               onChange={(event) => {
                 const nextText = event.target.value;
                 setDraft(nextText);
                 setEdited(true);
-                const parsed = parseLengthInput(nextText, workspace);
-                if (parsed !== null && Number.isFinite(parsed)) {
-                  onChange({ offset: displayToMillimeters(parsed, workspace) });
-                }
+                const mm = parsedOffsetMm(nextText);
+                if (mm !== null) onChange({ offset: mm });
               }}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && canApply && offsetMm !== null) {
