@@ -4095,6 +4095,8 @@ function getShapePropertiesWithAppLimits(
       showHint,
       onChange: (value) => set({ [key]: normalizeBrickNumber(key, value) }),
     });
+    // A hole for the underside of a single stud has neither tubes nor pins.
+    const ownPins = brickTakesPins(type) && brickHasGrip(settings);
     const playUnder = (label: MessageKey, hint: string, showHint: boolean): ShapePropertyConfig => ({
       id: "brickPlayUnder",
       label: t(label),
@@ -4105,7 +4107,7 @@ function getShapePropertiesWithAppLimits(
       hint,
       showHint,
       // The pins that still follow keep the fit they had, so that each of the two sliders moves its own part only.
-      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(brickTakesPins(type) && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
+      onChange: (value) => set({ brickPlayUnder: normalizeBrickPlayUnder(value), ...(ownPins && settings.brickPlayPins === undefined ? { brickPlayPins: settings.brickPlayUnder ?? settings.brickPlay } : {}) }),
     });
     const playPins = (): ShapePropertyConfig => ({
       id: "brickPlayPins",
@@ -4118,8 +4120,6 @@ function getShapePropertiesWithAppLimits(
       showHint: true,
       onChange: (value) => set({ brickPlayPins: normalizeBrickPlayUnder(value) }),
     });
-    // A hole for the underside of a single stud has neither tubes nor pins.
-    const ownPins = brickTakesPins(type) && brickHasGrip(settings);
     const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined;
     // The setting is kept at the normal scale; the panel shows the wall as it is printed.
     const wallScale = brickMeasures(settings).scale;

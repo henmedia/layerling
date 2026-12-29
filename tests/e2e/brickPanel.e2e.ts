@@ -121,9 +121,14 @@ describe("the building brick in the settings panel", () => {
     expect(rowNamed(wide, "Fit of the tubes (mm)")).toBeDefined();
     expect(rowNamed(wide, "Fit of the pins (mm)")).toBeDefined();
     act(() => root?.unmount());
-    const single = mount("brick-undersideHole", { brickLength: 1, brickWidth: 1 }).panel;
+    const patches: Partial<WorkplaneShape>[] = [];
+    const single = mount("brick-undersideHole", { brickLength: 1, brickWidth: 1 }, (patch) => patches.push(patch)).panel;
     expect(rowNamed(single, "Fit (mm)")).toBeDefined();
     expect(rowNamed(single, "Fit of the pins (mm)")).toBeUndefined();
+    // And keeps nothing for pins it does not have, which would show once it is made wider.
+    type(field(single, "Fit (mm)"), "0.15");
+    expect(patches.at(-1)).toMatchObject({ brickPlayUnder: 0.15 });
+    expect(patches.at(-1)?.brickPlayPins).toBeUndefined();
   });
 
   it("sets the wall thickness as it is printed, at every scale (Discussion #1865)", () => {
