@@ -553,10 +553,12 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 
 ## 선반 커넥터
 
-{{ui:library.section.wallSystem}}의 {{ui:shape.shelfConnector}}는 판재를 선반으로 연결하는 브래킷을 만듭니다: {{ui:shelfConnector.type.corner}}, {{ui:shelfConnector.type.t}}, {{ui:shelfConnector.type.cross}}, {{ui:shelfConnector.type.straight}}. 각 암은 닫힌 바닥 위의 U자 홈이며, 교차부에는 내부 벽이 없어 어느 판재든 통과시키고 다른 판재를 맞댈 수 있습니다.
+{{ui:library.section.wallSystem}}의 {{ui:shape.shelfConnector}}는 판재를 조립해 선반을 만드는 커넥터를 생성합니다: {{ui:shelfConnector.type.corner}}, {{ui:shelfConnector.type.t}}, {{ui:shelfConnector.type.cross}}, {{ui:shelfConnector.type.straight}}, {{ui:shelfConnector.type.corner3d}}. 네 가지 평면 유형은 닫힌 바닥 위 U자 채널로 구성되며 교차점에 내부 벽이 없어 판재가 서로 맞닿아 결합됩니다.
 
-![네 가지 선반 커넥터(코너, T자, 십자, 직선)와 오른쪽 설정 패널.](shot:shelf-connector)
+![다섯 가지 선반 커넥터 유형과 오른쪽 설정 패널.](shot:shelf-connector)
 
-닫힌 바닥이 빌드 플레이트에 닿고 홈이 위를 향하도록 놓고 출력하면 서포트가 필요하지 않습니다. {{ui:prop.shelfConnectorBoardThickness}}에는 실제 판재 두께를, {{ui:prop.shelfConnectorClearance}}에는 홈 전체 여유 간격을 입력합니다. {{ui:prop.shelfConnectorPerArm}}을 켜면 암마다 다른 두께를 지정할 수 있고, 마주 보는 암이 다르면 {{ui:prop.shelfConnectorAlign}}에서 {{ui:shelfConnector.align.centered}} 또는 {{ui:shelfConnector.align.flush}}를 선택합니다. {{ui:prop.shelfConnectorArmLength}}, {{ui:prop.shelfConnectorGripDepth}}, {{ui:prop.shelfConnectorWall}}, {{ui:prop.shelfConnectorBase}}, {{ui:prop.shelfConnectorBrace}}로 크기를 조절하며, 프레임 핸들을 끌면 암 길이와 삽입 깊이만 바뀝니다.
+네 가지 평면 유형은 닫힌 바닥이 출력판에 닿고 채널이 위를 향하므로 서포트 없이 출력됩니다. {{ui:prop.shelfConnectorBoardThickness}}에는 실제 판재 두께를, {{ui:prop.shelfConnectorClearance}}에는 채널 전체 여유를 입력합니다. {{ui:prop.shelfConnectorPerArm}}으로 암마다 다른 두께를 지정할 수 있고 마주 보는 암의 두께가 다르면 {{ui:prop.shelfConnectorAlign}}에서 {{ui:shelfConnector.align.centered}} 또는 {{ui:shelfConnector.align.flush}}를 선택합니다. {{ui:prop.shelfConnectorArmLength}}, {{ui:prop.shelfConnectorGripDepth}}, {{ui:prop.shelfConnectorWall}}, {{ui:prop.shelfConnectorBase}}, {{ui:prop.shelfConnectorBrace}}({{ui:shelfConnector.brace.none}}, {{ui:shelfConnector.brace.straight}}, {{ui:shelfConnector.brace.rounded}})로 치수를 조절합니다.
 
-{{ui:prop.shelfConnectorBaseScrews}}는 바닥을 통해 판재 단면으로, {{ui:prop.shelfConnectorSideScrews}}는 양쪽 측벽을 통해 판재 면으로 접시머리 나사 구멍을 냅니다. MDF나 합판에서는 단면에 박는 바닥 나사보다 측면 나사가 훨씬 강하게 고정됩니다. {{ui:prop.shelfConnectorScrewHead}}를 {{ui:prop.shelfConnectorScrewHole}}과 같게 두면 접시머리 가공이 생략되며, 공간이 부족한 나사는 자동으로 제외되고 필요한 최소값이 표시됩니다. 모서리 편집과 STEP 내보내기를 지원하는 정확한 CAD 솔리드입니다.
+{{ui:shelfConnector.type.corner3d}}는 서로 직교하는 세 판재({{ui:shelfConnector.arm.bottom}}, {{ui:shelfConnector.arm.side}}, {{ui:shelfConnector.arm.back}})를 하나의 솔리드로 결합합니다. 각 판재는 다른 두 판재의 내부 판이 뒷벽을 이루는 닫힌 포켓에 양면으로 고정되므로 판재끼리 직접 닿지 않고 모서리를 따라 벽 두께 1배만큼의 간격이 남습니다. {{ui:prop.shelfConnectorStandOnCorner}}(기본 켜짐)를 켜면 잘린 삼각형 발 위에 54.7°로 기울어져 서포트 없이 출력되며, 바닥면이 작으므로 브림(brim)을 사용하면 안정적입니다. 끄면 발 절단 없이 축에 나란히 놓입니다. {{ui:prop.shelfConnectorCorner}}로 바깥 모서리 모양({{ui:shelfConnector.corner.none}}, {{ui:shelfConnector.brace.straight}}, {{ui:shelfConnector.brace.rounded}})을 정하고 {{ui:prop.shelfConnectorFaceScrews}}로 각 판재마다 외판과 내판을 관통하는 접시머리 나사 구멍을 추가합니다.
+
+평면 유형에서는 {{ui:prop.shelfConnectorBaseScrews}}가 바닥에서 판재 단면으로, {{ui:prop.shelfConnectorSideScrews}}가 양쪽 측벽에서 판재 면으로 나사 구멍을 냅니다. MDF나 합판에서는 단면 나사보다 측면 나사가 훨씬 강하게 고정됩니다. {{ui:prop.shelfConnectorScrewHead}}를 {{ui:prop.shelfConnectorScrewHole}}과 같게 설정하면 접시머리 없이 뚫리며, 공간이 부족한 나사는 생략되고 필요한 최소값이 표시됩니다. 모서리 편집과 STEP 내보내기를 지원하는 정확한 CAD 솔리드입니다.

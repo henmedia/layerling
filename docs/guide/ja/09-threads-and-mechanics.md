@@ -553,10 +553,12 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 
 ## 棚コネクタ
 
-{{ui:library.section.wallSystem}}にある{{ui:shape.shelfConnector}}は、板を組み合わせて棚を作るための接続パーツです。{{ui:shelfConnector.type.corner}}・{{ui:shelfConnector.type.t}}・{{ui:shelfConnector.type.cross}}・{{ui:shelfConnector.type.straight}}の4種類があり、各アームは共通の底面を持つU字溝になっています。交差部には内壁がないため、どちらの板も通しやすく突き当てて組めます。
+{{ui:library.section.wallSystem}} の {{ui:shape.shelfConnector}} は、板材を組み合わせて棚を作るコネクタを生成します：{{ui:shelfConnector.type.corner}}、{{ui:shelfConnector.type.t}}、{{ui:shelfConnector.type.cross}}、{{ui:shelfConnector.type.straight}}、{{ui:shelfConnector.type.corner3d}}。4つの平面タイプでは、各アームが共通の閉じた底面上のU字溝になり、交差部には内壁がないため板を突き当てて組めます。
 
-![4種類の棚コネクタ（コーナー、T字、十字、直線）と右側の設定画面。](shot:shelf-connector)
+![5種類の棚コネクタを並べた表示と右側の設定パネル。](shot:shelf-connector)
 
-閉じた底面をビルドプレートに下向きに置き、溝を上向きにして印刷するためサポートは不要です。{{ui:prop.shelfConnectorBoardThickness}}には実際の板厚を、{{ui:prop.shelfConnectorClearance}}には溝幅の合計すき間を入力します。{{ui:prop.shelfConnectorPerArm}}をオンにするとアームごとに板厚を変えられ、向かい合うアームが異なる場合は{{ui:prop.shelfConnectorAlign}}で{{ui:shelfConnector.align.centered}}または{{ui:shelfConnector.align.flush}}を選べます。{{ui:prop.shelfConnectorArmLength}}、{{ui:prop.shelfConnectorGripDepth}}、{{ui:prop.shelfConnectorWall}}、{{ui:prop.shelfConnectorBase}}、{{ui:prop.shelfConnectorBrace}}で形を調整でき、枠のドラッグはアーム長と差し込み深さだけを変えます。
+4つの平面タイプは閉じた底面をビルドプレートに置き、溝を上向きにしてサポートなしで造形できます。{{ui:prop.shelfConnectorBoardThickness}} に板の実寸厚、{{ui:prop.shelfConnectorClearance}} に溝の合計クリアランスを設定します。{{ui:prop.shelfConnectorPerArm}} でアーム別に板厚を指定でき、向かい合うアームが異なる場合は {{ui:prop.shelfConnectorAlign}} で {{ui:shelfConnector.align.centered}} または {{ui:shelfConnector.align.flush}} を選べます。{{ui:prop.shelfConnectorArmLength}}、{{ui:prop.shelfConnectorGripDepth}}、{{ui:prop.shelfConnectorWall}}、{{ui:prop.shelfConnectorBase}}、{{ui:prop.shelfConnectorBrace}}（{{ui:shelfConnector.brace.none}}、{{ui:shelfConnector.brace.straight}}、{{ui:shelfConnector.brace.rounded}}）で各寸法を調整します。
 
-{{ui:prop.shelfConnectorBaseScrews}}は底面から板の木口（端面）へ、{{ui:prop.shelfConnectorSideScrews}}は両側壁から板の表面へ皿ねじ穴を開けます。MDFや合板では、木口に打つ底面ねじよりも側面ねじの方がしっかり固定できます。{{ui:prop.shelfConnectorScrewHead}}を{{ui:prop.shelfConnectorScrewHole}}と同じにすると皿ザグリなしになり、収まらないねじ穴は省略されて必要な最小値が表示されます。エッジ加工やSTEP出力に対応する正確なCADソリッドです。
+{{ui:shelfConnector.type.corner3d}} は互いに直交する3枚の板（{{ui:shelfConnector.arm.bottom}}・{{ui:shelfConnector.arm.side}}・{{ui:shelfConnector.arm.back}}）を1つのソリッドで保持します。各板は他の2枚の内板で角側を閉じたポケットに両面から挟まれるため、板同士は接触せず箱の辺に沿って壁厚1枚分の隙間が残ります。{{ui:prop.shelfConnectorStandOnCorner}}（既定オン）では、先端を切り落とした三角の足で54.7°に傾けて立ち、サポートなしで造形できます。接地面が小さいためブリムの使用をおすすめします。オフにすると軸平行で足カットなしになります。{{ui:prop.shelfConnectorCorner}} で外角の形状（{{ui:shelfConnector.corner.none}}、{{ui:shelfConnector.brace.straight}}、{{ui:shelfConnector.brace.rounded}}）を選び、{{ui:prop.shelfConnectorFaceScrews}} で各板の外板・内板を貫通する皿穴付きネジ穴を1つずつ開けます。
+
+平面タイプでは、{{ui:prop.shelfConnectorBaseScrews}} が底面から板の木口へ、{{ui:prop.shelfConnectorSideScrews}} が両側壁から板面へ皿穴付きネジ穴を開けます。MDFや合板では木口ネジより側面ネジの方がはるかに強く保持できます。{{ui:prop.shelfConnectorScrewHead}} を {{ui:prop.shelfConnectorScrewHole}} と同じ値にすると皿ざぐりなしの貫通穴になり、収まらないネジは省略されて必要最小値が表示されます。エッジ加工やSTEP出力に対応する正確なCADソリッドです。
