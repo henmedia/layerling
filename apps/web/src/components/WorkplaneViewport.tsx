@@ -14,7 +14,7 @@ import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { isRepeatedClick } from "@/lib/repeatedClick";
 import type { ProfileBarFillControls } from "@/components/workplane/ShapeInspector";
-import { carriagesOn, linearRailOf, linearSlideAxis, linearSlideRange, railUnder } from "@/lib/editorLinearRail";
+import { linearCarriageOf, linearRailOf, linearSlideAxis, linearSlideRange, railUnder } from "@/lib/editorLinearRail";
 import { selectionHoldsFollowingPart } from "@/lib/followingParts";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -10888,10 +10888,13 @@ export function WorkplaneViewport({
       const dragPlaneY = shape ? shape.elevation ?? 0 : 0;
       const activeWorkplane = placementWorkplaneRef.current;
       const grabWorkplane = dragWorkplaneAtGrab(state, shapesRef.current, event.clientX, event.clientY, event.pointerType, id, activeWorkplane, held?.at);
-      const point = toPlacementWorkplanePoint(event.clientX, event.clientY, grabWorkplane);
+      const aimed = toPlacementWorkplanePoint(event.clientX, event.clientY, grabWorkplane);
       if (!shape) {
         return;
       }
+      // A carriage on an upright rail is slid by the rail, not by the workplane: above the horizon it starts from its middle.
+      const slidesAlone = !aimed && !event.altKey && !selectedIdsSnapshot.some((entry) => entry !== id) && railUnder(shape, shapesRef.current) !== null;
+      const point = aimed ?? (slidesAlone ? new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z) : null);
       if (!point) {
         // A ray that never reaches the workplane - seen flat from the side, above the horizon - still
         // picks the shape: it is selected, though there is no point to drag it from (#269).
@@ -10958,9 +10961,12 @@ export function WorkplaneViewport({
       // The carriages of a rail are seen going along with it, locked ones too; where they land is the editor's to say.
       if (!copies) {
         const held = new Set(dragIds);
-        for (const rail of shapesRef.current.filter((entry) => held.has(entry.id) && linearRailOf(entry))) {
-          for (const carriage of carriagesOn(rail, shapesRef.current)) {
-            if (held.has(carriage.id)) continue;
+        const rails = new Set(shapesRef.current.filter((entry) => held.has(entry.id) && linearRailOf(entry)).map((entry) => entry.id));
+        // One pass over the scene, however many rails are held.
+        if (rails.size) {
+          for (const carriage of shapesRef.current) {
+            const of = carriage.linearCarriage?.rail?.of;
+            if (!of || !rails.has(of) || held.has(carriage.id) || !linearCarriageOf(carriage)) continue;
             const visual = findShapeObject(state, carriage.id);
             items.push({
               id: carriage.id, startX: carriage.x, startZ: carriage.z, startElevation: carriage.elevation ?? 0,
@@ -11378,7 +11384,8 @@ export function WorkplaneViewport({
       }
       drag.lastMove = event;
 
-      const point = toPlacementWorkplanePoint(event.clientX, event.clientY, drag.workplane);
+      // Sliding on a rail needs no point on the workplane, which an upright rail leaves behind above the horizon.
+      const point = toPlacementWorkplanePoint(event.clientX, event.clientY, drag.workplane) ?? (drag.slide ? drag.startPoint : null);
       if (!point) {
         return;
       }

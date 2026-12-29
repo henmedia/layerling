@@ -979,9 +979,9 @@ export const onlyEdgesWorked = (shape: Pick<Partial<WorkplaneShape>, "edgeTreatm
   Boolean(shape.edgeTreatments?.length) && shape.edgeTreatments!.every(({ kind }) => kind === "fillet" || kind === "chamfer" || kind === "chamfillet");
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
-export function hasFixedSize(shape: (Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate" | "importedMesh" | "cadBrep" | "groupedShapes"> & Pick<Partial<WorkplaneShape>, "linearRail" | "linearCarriage" | "edgeTreatments">) | null | undefined) {
-  // A linear rail and its carriage are true to size; the rail's length is set in its panel.
-  if ((shape?.linearRail || shape?.linearCarriage) && (shape.edgeTreatments?.length ? onlyEdgesWorked(shape) : shape.groupedShapes?.length)) return true;
+export function hasFixedSize(shape: (Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate" | "importedMesh" | "cadBrep" | "groupedShapes"> & Partial<WorkplaneShape>) | null | undefined) {
+  // A linear rail and its carriage are true to size; the rail's length is set in its panel. Bent, wrapped or textured they are none any more.
+  if ((shape?.linearRail || shape?.linearCarriage) && !shapeHasShapeDeform(shape as WorkplaneShape) && !shape.cylinderWrap && !shape.surfaceTexture && (shape.edgeTreatments?.length ? onlyEdgesWorked(shape) : shape.groupedShapes?.length)) return true;
   if (shape?.kind === "braille" && shape.braillePlate === false && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) return true;
   return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "openGridConnector" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat" || shape.skadisPart === "snapPeg");
 }

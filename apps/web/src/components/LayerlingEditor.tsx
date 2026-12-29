@@ -128,7 +128,7 @@ import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, nu
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
-import { besideLinearParts, carriagePutOn, carriagesOn, carriageTakenOff, linearCarriageOf, linearCarriageShape, linearRailOf, linearRailShape, linearSlideRange, nearestFreeCarriage, nearestRailFor, newCarriageOn, railUnder } from "@/lib/editorLinearRail";
+import { besideLinearParts, carriagePutOn, carriagesOn, carriageTakenOff, linearCarriageOf, linearCarriageShape, linearRailOf, linearRailShape, linearSlideRange, linearTravel, nearestFreeCarriage, nearestRailFor, newCarriageOn, railUnder } from "@/lib/editorLinearRail";
 import {
   DEFAULT_LINEAR_CARRIAGE, DEFAULT_LINEAR_RAIL, LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_ORDER, linearFirstHoleRange, MAX_LINEAR_CLEARANCE, MAX_LINEAR_RAIL_LENGTH, MAX_LINEAR_REACH, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP,
   MIN_LINEAR_RAIL_LENGTH, normalizeLinearCarriageSettings, normalizeLinearRailSettings, type LinearCarriageSettings, type LinearCarriageType, type LinearRailSettings, type LinearRailSize,
@@ -28382,7 +28382,7 @@ export function LayerlingEditor({
           const railSettings = linearRailOf(rail);
           if (!rail || !railSettings) throw new Error("rail must be the id of a linear rail");
           if (railSettings.size !== size) throw new Error(`The rail is ${railSettings.size}; the carriage must have the same size`);
-          const seated = carriagePutOn(canonicalizeShape({ ...shape, x: rail.x, z: rail.z }), rail, currentShapes(), measures.at);
+          const seated = carriagePutOn(canonicalizeShape({ ...shape, x: rail.x, z: rail.z }), rail, currentShapes(), measures.at ?? linearTravel(railSettings, { size: railSettings.size, type: type as LinearCarriageType }) / 2);
           if (!seated) throw new Error("There is no room for this carriage on the rail");
           shape = seated;
         }

@@ -13,7 +13,7 @@ import { groupMarksOf, partsUntouched } from "@/lib/groupMarks";
 import { ungroupedParts } from "@/lib/ungroupAllLevels";
 import { linearRailAsset, stepperMotorAsset } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
-import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds, hasFixedSize, withHoleMode } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const at = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) => canonicalizeShape({ ...shape, ...patch });
@@ -473,6 +473,18 @@ describe("the carriage in a group with its rail (cross-body links)", () => {
       expect([rails.length, carriages.length]).toEqual([2, 2]);
       expect(carriages.map((part) => part.linearCarriage!.rail!.of)).toEqual(rails.map((part) => part.id));
       expect(carriages.map((part) => part.linearCarriage!.rail!.at)).toEqual([60, 60]);
+    }
+  });
+});
+
+describe("a rail that is none any more", () => {
+  it("has size handles again once it is wrapped or textured, as its card is gone", () => {
+    const rail = linearRailShape({ size: "mgn12", length: 100, clearance: 0 });
+    expect(hasFixedSize(rail)).toBe(true);
+    for (const patch of [{ cylinderWrap: {} }, { surfaceTexture: {} }] as unknown as Partial<WorkplaneShape>[]) {
+      const other = { ...rail, ...patch };
+      expect(linearRailOf(other)).toBeNull();
+      expect(hasFixedSize(other)).toBe(false);
     }
   });
 });
