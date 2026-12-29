@@ -10,7 +10,7 @@ import { isNewerVersion } from "@/lib/appUpdate";
 export const TAB_PRESENCE_CHANNEL = "layerling-tabs";
 
 export type TabPresenceMessage =
-  | { kind: "hello" | "here"; tabId: string; version: string; projectId: string | null; startedAt?: number }
+  | { kind: "hello" | "here"; tabId: string; version: string; projectId: string | null; startedAt?: number; scripts?: readonly string[] }
   | { kind: "bye"; tabId: string }
   /** A page that is not layerling itself, like the guide, asks whether layerling is open. */
   | { kind: "ask"; tabId: string };
@@ -38,7 +38,8 @@ export function isTabPresenceMessage(value: unknown): value is TabPresenceMessag
   return (message.kind === "hello" || message.kind === "here")
     && typeof message.version === "string"
     && (message.projectId === null || typeof message.projectId === "string")
-    && (message.startedAt === undefined || typeof message.startedAt === "number");
+    && (message.startedAt === undefined || typeof message.startedAt === "number")
+    && (message.scripts === undefined || (Array.isArray(message.scripts) && message.scripts.every((entry) => typeof entry === "string")));
 }
 
 /** What the other tabs mean for this one. */

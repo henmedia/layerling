@@ -4,6 +4,7 @@ import { RefreshCw, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import { designSaveState, releaseLeaveGuard } from "@/lib/leaveGuard";
+import { clearOfflineCopyPeers, collectCurrentPageScripts, forgetOfflineCopyPeer, observeOfflineCopyPeer } from "@/lib/offlineCopyRelease";
 import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { isTabPresenceMessage, TAB_PRESENCE_CHANNEL, tabPresenceState, type TabPeer, type TabPresenceMessage } from "@/lib/tabPresence";
 import { useLanguage } from "@/lib/useLanguage";
@@ -47,7 +48,7 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
         // A closed channel during unload; nothing to tell anyone then.
       }
     };
-    const announce = (kind: "hello" | "here") => post({ kind, tabId: tabIdRef.current, version, projectId: projectIdRef.current, startedAt: startedAtRef.current });
+    const announce = (kind: "hello" | "here") => post({ kind, tabId: tabIdRef.current, version, projectId: projectIdRef.current, startedAt: startedAtRef.current, scripts: [...collectCurrentPageScripts()] });
 
     channel.onmessage = (event: MessageEvent) => {
       const message: unknown = event.data;
@@ -58,7 +59,12 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
         return;
       }
       // A tab seen now may be busy or asleep by the time the design storage asks.
-      if (message.kind !== "bye") sessionRaisePolicy().observeVersion(message.version);
+      if (message.kind === "bye") {
+        forgetOfflineCopyPeer(message.tabId);
+      } else {
+        sessionRaisePolicy().observeVersion(message.version);
+        observeOfflineCopyPeer(message.tabId, message.version, version, message.scripts);
+      }
       setPeers((current) => {
         const next = new Map(current);
         if (message.kind === "bye") next.delete(message.tabId);
@@ -71,6 +77,7 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
     const leave = () => post({ kind: "bye", tabId: tabIdRef.current });
     const resume = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
+      clearOfflineCopyPeers();
       setPeers(new Map());
       announce("hello");
     };
@@ -81,6 +88,7 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
       window.removeEventListener("pagehide", leave);
       window.removeEventListener("pageshow", resume);
       leave();
+      clearOfflineCopyPeers();
       channel.close();
       channelRef.current = null;
     };
@@ -92,7 +100,7 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
     const channel = channelRef.current;
     if (!channel) return;
     try {
-      channel.postMessage({ kind: "here", tabId: tabIdRef.current, version, projectId, startedAt: startedAtRef.current } satisfies TabPresenceMessage);
+      channel.postMessage({ kind: "here", tabId: tabIdRef.current, version, projectId, startedAt: startedAtRef.current, scripts: [...collectCurrentPageScripts()] } satisfies TabPresenceMessage);
     } catch {
       // See above.
     }
