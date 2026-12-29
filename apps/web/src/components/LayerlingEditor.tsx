@@ -12843,6 +12843,7 @@ export function LayerlingEditor({
     }
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const kind: CadModifierKind = params.kind === "fillet" ? "fillet" : params.kind === "chamfillet" ? "chamfillet" : "chamfer";
     const baseSharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
     // "largest": the largest size the picked edges take, searched as the panel's button does (Discussion #1635).
@@ -12977,6 +12978,7 @@ export function LayerlingEditor({
     if (
       geometryAbortRef.current?.signal.aborted ||
       projectInfoRef.current.projectId !== sourceProjectId ||
+      historyJumpRef.current !== sourceHistoryJump ||
       !currentTarget ||
       projectShapesFingerprint([currentTarget]) !== sourceFingerprint
     ) {
@@ -13021,6 +13023,7 @@ export function LayerlingEditor({
     invalidateCadModifierSession();
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
     const { response } = await prepareCadModifierForMcp(shape, sharpAngle);
     const { selectedEdgeIds } = mcpPickedEdgeIds(params, response.edges, sharpAngle);
@@ -13031,7 +13034,7 @@ export function LayerlingEditor({
     const moulding = made.type === "preview" ? mouldingShape(shape, made, createLocalId("moulding")) : null;
     if (made.type !== "preview" || !moulding) throw new Error("The CAD worker did not return a moulding");
     const currentTarget = shapesRef.current.find((candidate) => candidate.id === shape.id);
-    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       throw new Error("The target object or project changed while the moulding was made; try again");
     }
     commitShapes([...shapesRef.current, moulding], moulding.id, tPlural(selectedEdgeIds.length, "status.mouldingOne", "status.mouldingMany"));
@@ -13415,6 +13418,7 @@ export function LayerlingEditor({
     invalidateCadModifierSession();
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     let prepared: Awaited<ReturnType<typeof prepareCadModifierForMcp>>;
     try {
       prepared = await prepareCadModifierForMcp(shape, 25, { exact: true });
@@ -13442,7 +13446,7 @@ export function LayerlingEditor({
       cadDisplayEdgesVersion: 2 as const,
     });
     const currentTarget = shapesRef.current.find((candidate) => candidate.id === shape.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       throw new Error(t("makeExact.changed"));
     }
     return { shape: exact, report };
@@ -13466,6 +13470,7 @@ export function LayerlingEditor({
     const source = copyRole ? cloneWorkplaneShapeTreeWithFreshIds(target, "offset") : target;
     const sourceFingerprint = projectShapesFingerprint([target]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const finished = (offset: WorkplaneShape, asMesh: boolean) => ({ shape: finishOffsetCopy(offset, copyRole), asMesh });
     // The kernel cannot offset a body of flat triangles at all, however few (Issue #1562): a ball is rolled over the mesh
     // instead, which always gives round edges. Null when that gives no body either.
@@ -13479,7 +13484,7 @@ export function LayerlingEditor({
       const meshed = "positions" in made ? splitShapeFromWorldPositions(source, made.positions, source.id, source.name) : null;
       await readyForGroupColors([source]);
       const current = shapesRef.current.find((candidate) => candidate.id === target.id);
-      if (projectInfoRef.current.projectId !== sourceProjectId || !current || projectShapesFingerprint([current]) !== sourceFingerprint) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !current || projectShapesFingerprint([current]) !== sourceFingerprint) {
         throw new Error("The object or project changed while it was being hollowed; try again");
       }
       // The mesh keeps how the body looks and the point it turns about, as the kernel's way does.
@@ -13565,6 +13570,7 @@ export function LayerlingEditor({
     invalidateCadModifierSession();
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const { response, sourceParts } = await prepareCadModifierForMcp(shape, 25, { faces: true });
     const faces = response.faces?.list ?? [];
     const unknownIds = faceIds.filter((id) => !faces.some((face) => face.id === id));
@@ -13634,6 +13640,7 @@ export function LayerlingEditor({
     const currentTarget = shapesRef.current.find((candidate) => candidate.id === shape.id);
     if (
       projectInfoRef.current.projectId !== sourceProjectId ||
+      historyJumpRef.current !== sourceHistoryJump ||
       !currentTarget ||
       projectShapesFingerprint([currentTarget]) !== sourceFingerprint
     ) {
@@ -15824,6 +15831,7 @@ export function LayerlingEditor({
     }
     const { thickness, openings, edges } = shellTool;
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setShellTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = shellRunRef.current;
     if (shellTool.mode === "offset") {
@@ -15866,7 +15874,7 @@ export function LayerlingEditor({
             return;
           }
           // A body changed, moved, undone or removed while the others were being offset: nothing is replaced (all or nothing).
-          const changedMeanwhile = results.some((entry) => {
+          const changedMeanwhile = historyJumpRef.current !== sourceHistoryJump || results.some((entry) => {
             const now = shapesRef.current.find((candidate) => candidate.id === entry.target.id);
             return !now || now.hidden || bodyLocked(now) || projectShapesFingerprint([now]) !== projectShapesFingerprint([entry.target]);
           });
@@ -15914,7 +15922,7 @@ export function LayerlingEditor({
     const targetStillAsAsked = () => {
       const now = shapesRef.current.find((candidate) => candidate.id === target.id);
       return Boolean(now) && !now!.hidden && !bodyLocked(now) && projectShapesFingerprint([now!]) === standingFingerprint
-        && projectInfoRef.current.projectId === sourceProjectId && !historyViewStateRef.current;
+        && projectInfoRef.current.projectId === sourceProjectId && historyJumpRef.current === sourceHistoryJump && !historyViewStateRef.current;
     };
     const key = shellPreviewKey(targetFingerprint, shellTool);
     const keepsOriginal = shellKeepsOriginal(shellTool, target);
@@ -21130,10 +21138,11 @@ export function LayerlingEditor({
     if (bodies.length !== 2) return fail(t("adapter.error.needsTwo"));
     const sourceFingerprint = projectShapesFingerprint(bodies);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const result = await adapterForShapesOffThread(bodies, normalizeAdapterOptions(given));
     if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
     const live = bodies.map((shape) => shapesRef.current.find((current) => current.id === shape.id));
-    if (projectInfoRef.current.projectId !== sourceProjectId || live.some((shape) => !shape) || projectShapesFingerprint(live as WorkplaneShape[]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || live.some((shape) => !shape) || projectShapesFingerprint(live as WorkplaneShape[]) !== sourceFingerprint) {
       return fail(t("status.adapterChanged"));
     }
     if (!result.adapter) return fail(result.error);
@@ -22439,6 +22448,7 @@ export function LayerlingEditor({
     if (!canTakeAnyRotationAsZero(target)) return;
     const sourceFingerprint = projectShapesFingerprint([target]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     let triangles: ArrayLike<number>;
     try {
       triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
@@ -22501,13 +22511,14 @@ export function LayerlingEditor({
       return t(current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture");
     }
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const source = under ?? current;
     const working = t("status.surfaceTexturing");
     setNotice(working, "working");
     const run = Symbol(current.id);
     surfaceTextureRunsRef.current.set(current.id, run);
     const overtaken = () => surfaceTextureRunsRef.current.get(current.id) !== run;
-    const gone = () => overtaken() || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId;
+    const gone = () => overtaken() || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump;
     // For another design nobody asked for it any more: its message goes, a newer one stays - also the same one of the
     // texture that overtook it.
     const dropped = () => {
@@ -22539,7 +22550,7 @@ export function LayerlingEditor({
         return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
       }
       if (overtaken() || geometryAbortRef.current?.signal.aborted) return dropped();
-      if (projectInfoRef.current.projectId !== sourceProjectId) return dropped();
+      if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return dropped();
       if (historyViewStateRef.current) return t("status.historyViewBlocksEdits");
       if (shapesRef.current.find((shape) => shape.id === current.id) !== current) return t("status.surfaceOutdated");
       if (laid.tooMany) return t("status.looseBricksTooMany", { max: LOOSE_BRICKS_MAX });
@@ -22580,7 +22591,7 @@ export function LayerlingEditor({
       return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
     }
     if (overtaken() || geometryAbortRef.current?.signal.aborted) return dropped();
-    if (projectInfoRef.current.projectId !== sourceProjectId) return dropped();
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return dropped();
     if (historyViewStateRef.current) return t("status.historyViewBlocksEdits");
     if (shapesRef.current.find((shape) => shape.id === current.id) !== current) {
       return t("status.surfaceOutdated");
@@ -23387,10 +23398,11 @@ export function LayerlingEditor({
     const stack = current?.layeredIcon ? iconLayerStack(current) : null;
     if (!current || !stack) return false;
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const { area, name } = await svgIconArea(source.name, source.svg, stack.width, Boolean(source.picture));
     const next = await layeredIconShape(area, stack.layers, stack.place, stack.ids, current.id, withNewName(current, name), stack.keyring, stack.flush, stack.back);
-    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return false;
+    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return false;
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return false;
@@ -23557,6 +23569,7 @@ export function LayerlingEditor({
     if (bodyLocked(current)) throw new Error(bodyLockRefusalMessage([current]));
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++toolInsertCreateRunRef.current;
     toolInsertAbortRef.current?.abort();
     const controller = new AbortController();
@@ -23574,7 +23587,7 @@ export function LayerlingEditor({
     }
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
-    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || historyViewStateRef.current) return;
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
     if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));
@@ -23838,11 +23851,12 @@ export function LayerlingEditor({
     if (!current || !sbcBoardOf(current)) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const next = await regeneratedSbcBoardShape(current, settings, workspaceSettingsRef.current.booleanTriangleLimit);
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.sbcBoardChanged"));
       return;
     }
@@ -23855,11 +23869,12 @@ export function LayerlingEditor({
     if (!current || !fanOf(current)) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const next = await regeneratedFanShape(current, settings);
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.fanChanged"));
       return;
     }
@@ -23877,11 +23892,12 @@ export function LayerlingEditor({
     if (!current || !stepperMotorOf(current)) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const next = await regeneratedStepperMotorShape(current, settings, workspaceSettingsRef.current.booleanTriangleLimit);
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.stepperMotorChanged"));
       return;
     }
@@ -23907,11 +23923,12 @@ export function LayerlingEditor({
     if (!current || !frenchCleatOf(current)) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const next = await regeneratedFrenchCleatShape(current, settings);
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("status.frenchCleatChanged"));
       return;
     }
@@ -23925,11 +23942,12 @@ export function LayerlingEditor({
     if (!current || !energyChainOf(current)) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const next = await regeneratedEnergyChainShape(current, settings, { width: workspaceSettingsRef.current.width, depth: workspaceSettingsRef.current.depth });
     if (droppedUnderHistory(sourceProjectId)) return;
     if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return;
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (!currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       setNotice(t("threadInsert.status.changedWhile"));
       return;
     }
@@ -28139,6 +28157,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_stepper_motor") {
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const motor = params.motor ?? DEFAULT_STEPPER_MOTOR;
         if (typeof motor !== "string" || !STEPPER_MOTOR_ORDER.includes(motor as StepperMotorType)) throw new Error(`motor must be one of ${STEPPER_MOTOR_ORDER.join(", ")}`);
         const settings: StepperMotorSettings = { motor: motor as StepperMotorType, clearance: 0 };
@@ -28160,7 +28179,7 @@ export function LayerlingEditor({
         }
         mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
         const built = await stepperMotorShape(settings, workspaceSettingsRef.current.booleanTriangleLimit);
-        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the stepper motor");
+        if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) throw new Error("The project changed while creating the stepper motor");
         const base = {
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -28804,6 +28823,7 @@ export function LayerlingEditor({
           return numbers as CableVec3;
         };
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const sourceFingerprint = projectShapesFingerprint([target]);
         const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
         const entry = cableEndNear(triangles, coordinates(params.entry, "entry"));
@@ -28839,7 +28859,7 @@ export function LayerlingEditor({
         };
         if (params.apply === false) return { channel };
         const liveTarget = currentShapes().find((shape) => shape.id === target.id);
-        if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
+        if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
           throw new Error("The object changed while routing the cable channel; run the command again");
         }
         const { group, news } = await makeCableChannel(target, result, options);
@@ -29815,6 +29835,7 @@ export function LayerlingEditor({
         // instead of hollowing the walls once more.
         const sourceProjectId = projectInfoRef.current.projectId;
         const sourceFingerprint = projectShapesFingerprint([target]);
+        const sourceHistoryJump = historyJumpRef.current;
         const body = (target.groupedShapes?.length && lidsAllOnTop(shapesRef.current, target) ? lidGroupBody(target) : null) ?? target;
         // The wall outward (Discussion #2753): refused with what is built into a box's inside, as the panel takes it away.
         const outward = params.outward === true;
@@ -29843,7 +29864,7 @@ export function LayerlingEditor({
         })();
         const modifiedShape = openWall ? await withOpenWall(outer, closedShape, openWall, thickness, openings) : keepsOriginal ? hollowedBesideOriginal(closedShape) : closedShape;
         const hollowTargetUnchanged = () => {
-          if (projectInfoRef.current.projectId !== sourceProjectId) return false;
+          if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) return false;
           const live = shapesRef.current.find((candidate) => candidate.id === target.id);
           return Boolean(live) && !live!.hidden && !bodyLocked(live!) && projectShapesFingerprint([live!]) === sourceFingerprint;
         };
