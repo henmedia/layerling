@@ -6,6 +6,9 @@ import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } f
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, type HullBuildResult, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
+import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFilledLooseForGroup, type CutLooseSummary } from "@/lib/cutLoosePieces";
+import type { PunchPlan } from "@/lib/punchTool";
+import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
@@ -456,14 +459,30 @@ function containsKernelWork(shapes: readonly WorkplaneShape[]): boolean {
   return shapes.some((shape) => shape.hole || Boolean(shape.importedMesh) || (shape.groupedShapes ? containsKernelWork(shape.groupedShapes) : false));
 }
 
+export type CutGroupBuildResult = GroupBuildResult & { looseSummary?: CutLooseSummary };
+
 /**
  * buildGroupedShapeFromSelection off the page. A selection without a hole or an imported mesh
  * is only put together, which is quicker done here than sent away.
+ * With `checkLoose`, also analyses whether the cut left loose pieces inside a cutter's hollow inside the same
+ * worker pass, avoiding an extra transfer of large meshes.
  */
-export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleLimit: number, signal?: AbortSignal): Promise<GroupBuildResult> {
-  const onPage = () => buildGroupedShapeFromSelection(selected, triangleLimit);
+export function buildGroupedShapeOffThread(
+  selected: WorkplaneShape[],
+  triangleLimit: number,
+  signal?: AbortSignal,
+  options?: { checkLoose?: "summary" | "verify" },
+): Promise<CutGroupBuildResult> {
+  const checkLoose = options?.checkLoose;
+  const onPage = async (): Promise<CutGroupBuildResult> => {
+    const built = await buildGroupedShapeFromSelection(selected, triangleLimit);
+    if (checkLoose && built.group && selected.length >= 2) {
+      return { ...built, looseSummary: await analyzeCutGroupLoosePieces(selected[0], built.group, selected.slice(1), checkLoose === "verify") };
+    }
+    return built;
+  };
   if (containsText(selected) || !containsKernelWork(selected)) return runFallback(onPage, signal);
-  return runGeometryTask<GroupBuildResult>("group", { selected, triangleLimit }, onPage, () => ({
+  return runGeometryTask<CutGroupBuildResult>("group", { selected, triangleLimit, ...(checkLoose ? { checkLoose } : {}) }, onPage, () => ({
     group: null,
     booleanSelection: [],
     hasSolid: false,
@@ -472,6 +491,36 @@ export function buildGroupedShapeOffThread(selected: WorkplaneShape[], triangleL
     consumed: false,
     failureNotice: t("status.computeTimedOut"),
   }), signal);
+}
+
+/** Builds grown fallback hole shapes for loose pieces left by a cut, off the page thread. */
+export function buildLoosePieceHoleShapesOffThread(
+  host: WorkplaneShape,
+  group: WorkplaneShape,
+  cutters: readonly WorkplaneShape[],
+  singleName: string,
+  indexedNameTemplate: string,
+  signal?: AbortSignal,
+): Promise<{ holes: WorkplaneShape[]; looseCount: number; expectedVolume: number; expectedPartCount: number }> {
+  const names = { single: singleName, indexed: (index: number) => indexedNameTemplate.replace("{index}", String(index)) };
+  const onPage = () => buildLoosePieceHoleShapes(host, group, cutters, names);
+  if (containsText([host, group, ...cutters])) return runFallback(onPage, signal);
+  return runGeometryTask("looseHoles", { host, group, cutters: [...cutters], singleName, indexedNameTemplate }, onPage, () => ({ holes: [], looseCount: 0, expectedVolume: 0, expectedPartCount: 0 }), signal);
+}
+
+/** Rebuilds a straight-through punch plan with inner rings filled for loose pieces, off the page thread. */
+export function punchPlanWithFilledLooseOffThread(
+  punch: WorkplaneShape,
+  target: WorkplaneShape,
+  group: WorkplaneShape,
+  hole: WorkplaneShape,
+  axis: SectionPlaneAxis,
+  clearance: number,
+  signal?: AbortSignal,
+): Promise<PunchPlan | null> {
+  const onPage = () => punchPlanWithFilledLooseForGroup(punch, target, group, hole, axis, clearance);
+  if (containsText([punch, target, group, hole])) return runFallback(onPage, signal);
+  return runGeometryTask("punchFillLoose", { punch, target, group, hole, axis, clearance }, onPage, () => null, signal);
 }
 
 /** buildBlendShapeFromSelection (lib/editorBooleans.ts) off the page: one to five seconds. */

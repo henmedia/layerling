@@ -1,8 +1,12 @@
 import { withClosedHolesNote, type buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 
 /** What a cut says about itself beside the body it made. */
-export type CutResultNews = Partial<Pick<Awaited<ReturnType<typeof buildGroupedShapeFromSelection>>, "openGapEdges" | "mergeWarning" | "closedHoles">> & { group: unknown };
+export type CutResultNews = Partial<Pick<Awaited<ReturnType<typeof buildGroupedShapeFromSelection>>, "openGapEdges" | "mergeWarning" | "closedHoles">> & {
+  group: unknown;
+  loosePiecesRemoved?: number;
+  loosePiecesLeft?: number;
+};
 
 /** What is wrong with the body a cut made, in the words Group has for it, or undefined when nothing is. */
 export function cutResultWarning({ group, openGapEdges, mergeWarning }: CutResultNews) {
@@ -18,6 +22,8 @@ export function joinedCutNews(first: CutResultNews, second: CutResultNews | null
     openGapEdges: (first.openGapEdges ?? 0) + (second.openGapEdges ?? 0),
     mergeWarning: first.mergeWarning ?? second.mergeWarning,
     closedHoles: (first.closedHoles ?? 0) + (second.closedHoles ?? 0),
+    loosePiecesRemoved: (first.loosePiecesRemoved ?? 0) + (second.loosePiecesRemoved ?? 0),
+    loosePiecesLeft: (first.loosePiecesLeft ?? 0) + (second.loosePiecesLeft ?? 0),
   };
 }
 
@@ -28,7 +34,17 @@ export function joinedCutNews(first: CutResultNews, second: CutResultNews | null
  */
 export function cutResultNotice(done: string, result: CutResultNews) {
   if (!result.group) return t("status.groupedHoleConsumed");
-  return cutResultWarning(result) ?? withClosedHolesNote(done, result.closedHoles);
+  const warning = cutResultWarning(result);
+  if (warning) return warning;
+  const base = withClosedHolesNote(done, result.closedHoles);
+  const joinSentence = (head: string, tail: string) => `${/[.!?。]$/.test(head) ? head : `${head}.`} ${tail}`;
+  if (result.loosePiecesRemoved && result.loosePiecesRemoved > 0) {
+    return joinSentence(base, tPlural(result.loosePiecesRemoved, "status.cutLooseRemovedOne", "status.cutLooseRemovedMany"));
+  }
+  if (result.loosePiecesLeft && result.loosePiecesLeft > 0) {
+    return joinSentence(base, tPlural(result.loosePiecesLeft, "status.cutLooseLeftOne", "status.cutLooseLeftMany"));
+  }
+  return base;
 }
 
 /** The same for an answer over the AI bridge: what is wrong with the body, and how many small holes were closed. */

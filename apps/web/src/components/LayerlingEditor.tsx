@@ -494,6 +494,7 @@ import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatm
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
+import { exactFilledCutterShape, looseCutVolumeMatches } from "@/lib/cutLoosePieces";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
@@ -506,7 +507,7 @@ import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/holl
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
@@ -4936,10 +4937,10 @@ export function LayerlingEditor({
   // What the preview built last, with the key it was built for: kept in an instant when the tool is left (keepHollowing).
   const shellPreviewBuiltRef = useRef<{ key: string; shape: WorkplaneShape } | null>(null);
   /** Cut out (#927, #3098): `hostId` gets cavities for all other bodies in `targetIds`, which stay as they are. */
-  const [cutOutTool, setCutOutTool] = useState<{ targetIds: string[]; hostId: string; clearance: number; keepBoth: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
+  const [cutOutTool, setCutOutTool] = useState<{ targetIds: string[]; hostId: string; clearance: number; keepBoth: boolean; removeLoose: boolean; busy: boolean; error: string | null; simplifyId?: string } | null>(null);
   // `ruin`: the other tool in which one body shows where another one is cut (Discussion #3107), the "punch" there the shape
   // that covers the fallen part and the target the house with loose bricks. One of the two is open, so they share this.
-  const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; depthMode: "through" | "depth"; depth: number; busy: boolean; error: string | null; ruin?: RuinSettings } | null>(null);
+  const [punchTool, setPunchTool] = useState<{ punchId: string; targetId: string; axis: SectionPlaneAxis; clearance: number; depthMode: "through" | "depth"; depth: number; removeLoose: boolean; busy: boolean; error: string | null; ruin?: RuinSettings } | null>(null);
   const [ruinShown, setRuinShown] = useState<{ key: string; house: WorkplaneShape | null; shape: WorkplaneShape | null; fallen: number | null; error: string | null } | null>(null);
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
   const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
@@ -13804,7 +13805,7 @@ export function LayerlingEditor({
    * With `keepBoth` (Facebook group, 30.11.2026) the part is only the cutting shape: what of `host` lay inside it comes
    * back as a piece of its own, without the clearance, and the caller drops the part, so the body is cut in two in place.
    */
-  const cutOutShape = useCallback(async (parts: WorkplaneShape[], host: WorkplaneShape, clearance: number, keepBoth = false, labels?: ReadonlyMap<string, string>) => {
+  const cutOutShape = useCallback(async (parts: WorkplaneShape[], host: WorkplaneShape, clearance: number, keepBoth = false, labels?: ReadonlyMap<string, string>, removeLoose = false) => {
     if (parts.length === 0) throw new Error("Cutting out needs two or more solids");
     if (parts.length > 1 && keepBoth) throw new Error("keepBoth is only available with one part");
     const seen = new Set<string>([host.id]);
@@ -13822,6 +13823,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
+    const sceneChanged = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
     let piece: WorkplaneShape | null = null;
     if (keepBoth) {
       const part = parts[0];
@@ -13837,20 +13839,24 @@ export function LayerlingEditor({
     const partLabels = parts.length > 1
       ? (labels ?? cutOutBodyLabels([...parts, host], workspaceSettingsRef.current, displayShapeName))
       : null;
-    const holes: WorkplaneShape[] = [];
-    for (const part of parts) {
+    const buildCutterHole = async (part: WorkplaneShape, reportFailure: boolean) => {
       // A text, a sketch, an SVG or a group of them grows by the clearance through its outlines, at once: the kernel's
       // offset of a script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026), and a longer one
       // was refused for its many triangles (25.12.2026).
       const outlineHole = clearance > 0.0001 ? await offsetThroughOutlines(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), clearance, false, "round", joinOutlineParts) : null;
-      const hole = outlineHole
+      return outlineHole
         ? withHoleMode(outlineHole, true)
         : clearance > 0.0001
         ? (await offsetShape(part, clearance, false, "round", true).catch((error: unknown) => {
+            if (!reportFailure) throw error;
             // The panel names the part in front of a failure to grow it (Discussion #2799, #3098).
             throw Object.assign(error instanceof Error ? error : new Error(String(error)), { grownPart: true, failedPartId: part.id });
           })).shape
         : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
+    };
+    let holes: WorkplaneShape[] = [];
+    for (const part of parts) {
+      const hole = await buildCutterHole(part, true);
       // A part beside the body made it a group with a hole that cuts nothing, and the message said it was cut (GP34-80).
       if (!madeToKeep(() => cutterReachesBody(host, hole))) {
         throw new Error(parts.length === 1
@@ -13859,17 +13865,106 @@ export function LayerlingEditor({
       }
       holes.push(hole);
     }
-    const result = await buildGroupedShapeOffThread([host, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
-    if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
-      throw new Error(t("status.cutOutChanged"));
-    }
+    const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
+    const signal = geometryAbortRef.current?.signal;
+    let result = await buildGroupedShapeOffThread([host, ...holes], triangleLimit, signal, { checkLoose: "summary" });
+    if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
     if (!result.group && !result.consumed) throw new Error(result.failureNotice);
+
+    let loosePiecesRemoved = 0;
+    let loosePiecesLeft = result.looseSummary?.looseCount ?? 0;
+
+    if (result.group && removeLoose && loosePiecesLeft > 0 && result.looseSummary) {
+      const normalSummary = result.looseSummary;
+      const expectedVolume = normalSummary.totalVolume - normalSummary.looseVolume;
+      const expectedPartCount = normalSummary.totalParts - normalSummary.looseCount;
+
+      // Strategy A: substitute an exact filled version of each hollow cutter that left loose pieces, verified by volume.
+      const filledHoles = new Map<number, WorkplaneShape>();
+      for (const cutterIndex of normalSummary.cutterIndices) {
+        const part = parts[cutterIndex];
+        if (!part) continue;
+        const filledPart = exactFilledCutterShape(part);
+        if (!filledPart) continue;
+        try {
+          const filledHole = await buildCutterHole(filledPart, false);
+          filledHoles.set(cutterIndex, filledHole);
+        } catch {
+          // Growing the filled candidate failed; fall back to a grown loose-piece hole below.
+        }
+      }
+      if (filledHoles.size > 0) {
+        const candidateHoles = holes.map((hole, index) => filledHoles.get(index) ?? hole);
+        const candidate = await buildGroupedShapeOffThread([host, ...candidateHoles], triangleLimit, signal, { checkLoose: "verify" });
+        if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
+        const candSummary = candidate.looseSummary;
+        if (candidate.group && candSummary && (candidate.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)) {
+          const allFilled = normalSummary.cutterIndices.every((idx) => filledHoles.has(idx));
+          if (
+            allFilled
+            && candSummary.looseCount === 0
+            && candSummary.totalParts === expectedPartCount
+            && looseCutVolumeMatches(candSummary.totalVolume, expectedVolume, normalSummary.looseVolume, normalSummary.totalVolume)
+          ) {
+            result = candidate;
+            holes = candidateHoles;
+            loosePiecesRemoved = normalSummary.looseCount;
+            loosePiecesLeft = 0;
+          } else if (!allFilled && candSummary.looseCount < normalSummary.looseCount) {
+            const removedCount = normalSummary.looseCount - candSummary.looseCount;
+            const removedVolume = normalSummary.looseVolume - candSummary.looseVolume;
+            const onlyUnfilledLeft = candSummary.cutterIndices.every((idx) => !filledHoles.has(idx));
+            if (
+              onlyUnfilledLeft
+              && removedVolume > 0
+              && candSummary.totalParts === normalSummary.totalParts - removedCount
+              && looseCutVolumeMatches(candSummary.totalVolume, normalSummary.totalVolume - removedVolume, removedVolume, normalSummary.totalVolume)
+            ) {
+              result = candidate;
+              holes = candidateHoles;
+              loosePiecesRemoved = removedCount;
+              loosePiecesLeft = candSummary.looseCount;
+            }
+          }
+        }
+      }
+
+      // Strategy B: fallback extra hole(s) made from the loose piece(s) themselves, grown slightly into the slot.
+      if (result.group && loosePiecesLeft > 0) {
+        const hostName = displayShapeName(host);
+        const built = await buildLoosePieceHoleShapesOffThread(
+          host,
+          result.group,
+          holes,
+          t("cutOut.loosePieceHoleName", { name: hostName }),
+          t("cutOut.loosePieceHoleNameIndexed", { name: hostName, index: "{index}" }),
+          signal,
+        );
+        if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
+        if (built.holes.length > 0) {
+          const finalResult = await buildGroupedShapeOffThread([host, ...holes, ...built.holes], triangleLimit, signal, { checkLoose: "verify" });
+          if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
+          if (finalResult.group && (finalResult.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)) {
+            const afterLoose = finalResult.looseSummary?.looseCount ?? 0;
+            const removedNow = Math.max(0, loosePiecesLeft - afterLoose);
+            if (removedNow > 0 || finalResult.looseSummary?.totalParts === built.expectedPartCount) {
+              result = finalResult;
+              loosePiecesRemoved += Math.max(removedNow, built.holes.length - afterLoose);
+              loosePiecesLeft = afterLoose;
+            }
+          }
+        }
+      }
+    }
+
     return {
       group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([host], result.group.name), groupOperation: "group" }) : null,
       piece,
       openGapEdges: result.openGapEdges,
       mergeWarning: result.mergeWarning,
       closedHoles: result.closedHoles,
+      loosePiecesRemoved,
+      loosePiecesLeft,
     };
   }, [joinOutlineParts, offsetShape]);
 
@@ -13917,7 +14012,7 @@ export function LayerlingEditor({
     setThreadInsertTool(null);
     closeOtherBodyTools("cutOut");
     setDeleteFaceTool((current) => (current && !current.busy ? null : current));
-    setCutOutTool({ targetIds, hostId: host.id, clearance: 0, keepBoth: false, busy: false, error: null });
+    setCutOutTool({ targetIds, hostId: host.id, clearance: 0, keepBoth: false, removeLoose: false, busy: false, error: null });
   }, [adapterTool?.busy, cableTool?.busy, closeOtherBodyTools, closeSplit, cookieCutterTool?.busy, cutOutTool, deleteFaceTool?.busy, edgeModifier, faceTool?.busy, flexiTool?.busy, holePatternTool?.busy, invalidateCadModifierSession, lidTool?.busy, moldTool?.busy, punchTool?.busy, refuseLockedSelection, selectedShapes, shellTool?.busy, stencilBridgeTool?.busy, supportRibTool?.busy, threadInsertTool?.busy, refuseBodyLockedSelection, stopCruise]);
 
   const applyCutOutTool = useCallback(() => {
@@ -13933,12 +14028,12 @@ export function LayerlingEditor({
       .map((id) => shapesRef.current.find((shape) => shape.id === id))
       .filter((shape): shape is WorkplaneShape => Boolean(shape));
     const labels = cutOutBodyLabels(targetShapes, workspaceSettingsRef.current, displayShapeName);
-    const { clearance } = cutOutTool;
+    const { clearance, removeLoose } = cutOutTool;
     const keepBoth = parts.length === 1 && cutOutTool.keepBoth;
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cutOutRunRef.current;
     setCutOutTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void cutOutShape(parts, host, clearance, keepBoth, labels)
+    void cutOutShape(parts, host, clearance, keepBoth, labels, removeLoose)
       .then(({ group, piece, ...news }) => {
         if (droppedUnderHistory(sourceProjectId, cutOutRunRef, run)) return;
         if (cutOutRunRef.current !== run) return;
@@ -14004,7 +14099,7 @@ export function LayerlingEditor({
    * or to `depth` mm as a sketch body set to hole and grouped with it. The punch stays where it is, to be moved, turned
    * and used again.
    */
-  const punchShape = useCallback(async (punch: WorkplaneShape, target: WorkplaneShape, axis: SectionPlaneAxis, clearance: number, depth?: number) => {
+  const punchShape = useCallback(async (punch: WorkplaneShape, target: WorkplaneShape, axis: SectionPlaneAxis, clearance: number, depth?: number, removeLoose = false) => {
     for (const shape of [punch, target]) {
       if (bodyLocked(shape)) throw new Error("Unlock both objects before punching one through the other");
       if (shape.hole || isNonSolidShape(shape)) throw new Error("Punching needs two solids");
@@ -14022,11 +14117,75 @@ export function LayerlingEditor({
         ? t("status.punchMiss", names)
         : plan.problem === "tooMany" ? t("status.punchTooMany", { ...names, count: MAX_PUNCH_SEGMENTS }) : t("status.punchEmpty", names));
     }
+    if (removeLoose && !plan.through) {
+      throw new Error("removeLoose is only available for a straight-through punch (omit depth)");
+    }
     const hole = await punchHoleShape(plan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
     if (changed()) throw new Error(t("status.punchChanged"));
-    const result = await buildGroupedShapeOffThread([target, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
+    const signal = geometryAbortRef.current?.signal;
+    let result = await buildGroupedShapeOffThread([target, hole], triangleLimit, signal, plan.through ? { checkLoose: "summary" } : undefined);
     if (changed()) throw new Error(t("status.punchChanged"));
     if (!result.group && !result.consumed) throw new Error(result.failureNotice);
+
+    let loosePiecesRemoved = 0;
+    let loosePiecesLeft = plan.through ? (result.looseSummary?.looseCount ?? 0) : 0;
+
+    if (result.group && plan.through && removeLoose && loosePiecesLeft > 0 && result.looseSummary) {
+      const normalSummary = result.looseSummary;
+      const expectedVolume = normalSummary.totalVolume - normalSummary.looseVolume;
+      const expectedPartCount = normalSummary.totalParts - normalSummary.looseCount;
+
+      // Strategy A: fill the inner rings (or open bays) of the punch outline where the core is to go, keeping one exact sketch hole.
+      const filledPlan = await punchPlanWithFilledLooseOffThread(punch, target, result.group, hole, axis, clearance, signal);
+      if (changed()) throw new Error(t("status.punchChanged"));
+      if (filledPlan?.ok) {
+        const filledHole = await punchHoleShape(filledPlan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
+        if (changed()) throw new Error(t("status.punchChanged"));
+        const candidate = await buildGroupedShapeOffThread([target, filledHole], triangleLimit, signal, { checkLoose: "verify" });
+        if (changed()) throw new Error(t("status.punchChanged"));
+        const candSummary = candidate.looseSummary;
+        if (
+          candidate.group
+          && candSummary
+          && (candidate.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)
+          && candSummary.looseCount === 0
+          && candSummary.totalParts === expectedPartCount
+          && looseCutVolumeMatches(candSummary.totalVolume, expectedVolume, normalSummary.looseVolume, normalSummary.totalVolume)
+        ) {
+          result = candidate;
+          loosePiecesRemoved = normalSummary.looseCount;
+          loosePiecesLeft = 0;
+        }
+      }
+
+      // Strategy B: fallback extra hole(s) made from the loose piece(s) themselves, grown slightly into the slot.
+      if (result.group && loosePiecesLeft > 0) {
+        const built = await buildLoosePieceHoleShapesOffThread(
+          target,
+          result.group,
+          [hole],
+          t("cutOut.loosePieceHoleName", { name: names.target }),
+          t("cutOut.loosePieceHoleNameIndexed", { name: names.target, index: "{index}" }),
+          signal,
+        );
+        if (changed()) throw new Error(t("status.punchChanged"));
+        if (built.holes.length > 0) {
+          const finalResult = await buildGroupedShapeOffThread([target, hole, ...built.holes], triangleLimit, signal, { checkLoose: "verify" });
+          if (changed()) throw new Error(t("status.punchChanged"));
+          if (finalResult.group && (finalResult.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)) {
+            const afterLoose = finalResult.looseSummary?.looseCount ?? 0;
+            const removedNow = Math.max(0, loosePiecesLeft - afterLoose);
+            if (removedNow > 0 || finalResult.looseSummary?.totalParts === built.expectedPartCount) {
+              result = finalResult;
+              loosePiecesRemoved += Math.max(removedNow, built.holes.length - afterLoose);
+              loosePiecesLeft = afterLoose;
+            }
+          }
+        }
+      }
+    }
+
     return {
       group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([target], result.group.name), groupOperation: "group" }) : null,
       side: plan.side,
@@ -14034,6 +14193,8 @@ export function LayerlingEditor({
       openGapEdges: result.openGapEdges,
       mergeWarning: result.mergeWarning,
       closedHoles: result.closedHoles,
+      loosePiecesRemoved,
+      loosePiecesLeft,
     };
   }, []);
 
@@ -14105,7 +14266,7 @@ export function LayerlingEditor({
     setShellTool((current) => (current && !current.busy ? null : current));
     setDeleteFaceTool((current) => (current && !current.busy ? null : current));
     if (ruin) {
-      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, depthMode: "through", depth: 2, busy: false, error: null, ruin: ruinSettingsRef.current });
+      setPunchTool({ punchId: punch.id, targetId: target.id, axis: "y", clearance: 0, depthMode: "through", depth: 2, removeLoose: false, busy: false, error: null, ruin: ruinSettingsRef.current });
       // Only the shape stays selected, so dragging moves it and not the house along with it.
       setSelectedIds([punch.id]);
       return;
@@ -14117,7 +14278,7 @@ export function LayerlingEditor({
       const span = meshSpanAlong(targetMesh, nextAxis);
       return { axis: nextAxis, maxDepth: Math.max(MIN_PUNCH_DEPTH, span.max - span.min) };
     });
-    setPunchTool({ punchId: punch.id, targetId: target.id, axis, clearance: 0, depthMode: "through", depth: defaultPunchDepth(maxDepth), busy: false, error: null });
+    setPunchTool({ punchId: punch.id, targetId: target.id, axis, clearance: 0, depthMode: "through", depth: defaultPunchDepth(maxDepth), removeLoose: false, busy: false, error: null });
   }, [adapterTool?.busy, cableTool?.busy, closeSplit, cookieCutterTool?.busy, cutOutTool?.busy, deleteFaceTool?.busy, edgeModifier, faceTool?.busy, flexiTool?.busy, holePatternTool?.busy, invalidateCadModifierSession, lidTool?.busy, moldTool?.busy, punchTool, refuseLockedSelection, selectedIds, selectedShapes, shellTool?.busy, stencilBridgeTool?.busy, supportRibTool?.busy, threadInsertTool?.busy, refuseBodyLockedSelection, stopCruise]);
 
   const applyPunchTool = useCallback(() => {
@@ -14128,12 +14289,13 @@ export function LayerlingEditor({
       setPunchTool(null);
       return;
     }
-    const { axis, clearance, depthMode, depth } = punchTool;
+    const { axis, clearance, depthMode, depth, removeLoose } = punchTool;
     const appliedDepth = depthMode === "depth" ? Math.min(punchTargetMaxDepth, Math.max(MIN_PUNCH_DEPTH, depth)) : undefined;
+    const appliedRemoveLoose = depthMode === "through" && removeLoose;
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void punchShape(punch, target, axis, clearance, appliedDepth)
+    void punchShape(punch, target, axis, clearance, appliedDepth, appliedRemoveLoose)
       .then(({ group, ...news }) => {
         if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
@@ -30186,11 +30348,17 @@ export function LayerlingEditor({
         mcpCheckFiniteNumbers(params, ["clearance"]);
         if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > 10)) throw new Error("clearance must be from 0 to 10 mm");
         if (params.keepBoth !== undefined && params.keepBoth !== null && typeof params.keepBoth !== "boolean") throw new Error("keepBoth must be true or false");
+        if (params.removeLoose !== undefined && params.removeLoose !== null && typeof params.removeLoose !== "boolean") throw new Error("removeLoose must be true or false");
         const clearance = Math.min(10, Math.max(0, mcpNumber(params.clearance, 0)));
         const keepBoth = params.keepBoth === true;
+        const removeLoose = params.removeLoose === true;
         if (keepBoth && resolvedParts.length > 1) throw new Error("keepBoth is only available with one part");
-        const { group, piece, ...news } = await cutOutShape(resolvedParts, host, clearance, keepBoth);
-        const { closedHoles } = news;
+        const { group, piece, ...news } = await cutOutShape(resolvedParts, host, clearance, keepBoth, undefined, removeLoose);
+        const { closedHoles, loosePiecesRemoved, loosePiecesLeft } = news;
+        const looseInfo = {
+          ...(loosePiecesRemoved > 0 || removeLoose ? { loosePiecesRemoved } : {}),
+          ...(loosePiecesLeft > 0 ? { loosePiecesLeft } : {}),
+        };
         const warning = cutResultWarning({ group, ...news });
         const singlePart = resolvedParts.length === 1 ? resolvedParts[0] : null;
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && singlePart && shape.id === singlePart.id));
@@ -30198,13 +30366,13 @@ export function LayerlingEditor({
           ? t("status.cutOutMcp", { part: displayShapeName(singlePart), host: displayShapeName(host) })
           : tPlural(resolvedParts.length, "status.cutOutMcpMany", "status.cutOutMcpMany", { count: resolvedParts.length, host: displayShapeName(host) });
         commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : resolvedParts[0].id, cutResultNotice(notice, { group, ...news }));
-        if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) };
+        if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}), ...looseInfo };
         if (hasPartIds) {
           return group
-            ? { object: committedSummary(group), parts: resolvedParts.map(committedSummary), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) }
+            ? { object: committedSummary(group), parts: resolvedParts.map(committedSummary), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}), ...looseInfo }
             : { consumed: true, parts: resolvedParts.map(committedSummary), clearance };
         }
-        return group ? { object: committedSummary(group), part: committedSummary(resolvedParts[0]), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(resolvedParts[0]), clearance };
+        return group ? { object: committedSummary(group), part: committedSummary(resolvedParts[0]), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}), ...looseInfo } : { consumed: true, part: committedSummary(resolvedParts[0]), clearance };
       }
 
       if (command.action === "punch") {
@@ -30216,13 +30384,19 @@ export function LayerlingEditor({
         mcpCheckFiniteNumbers(params, ["clearance"]);
         mcpCheckPositiveNumbers(params, ["depth"]);
         if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > MAX_PUNCH_CLEARANCE)) throw new Error(`clearance must be from 0 to ${MAX_PUNCH_CLEARANCE} mm`);
+        if (params.removeLoose !== undefined && params.removeLoose !== null && typeof params.removeLoose !== "boolean") throw new Error("removeLoose must be true or false");
         // As in the other tools' parameters, z is up: the scene's y.
         const given = typeof params.direction === "string" ? params.direction.toLowerCase() : "";
         const axis: SectionPlaneAxis = given === "x" ? "x" : given === "y" ? "z" : given === "z" ? "y" : madeToKeep(() => punchAxisBetween(meshForShape(punch), meshForShape(target)));
         const clearance = Math.min(MAX_PUNCH_CLEARANCE, Math.max(0, mcpNumber(params.clearance, 0)));
         const depth = typeof params.depth === "number" ? params.depth : undefined;
-        const { group, side, through, ...news } = await punchShape(punch, target, axis, clearance, depth);
-        const { closedHoles } = news;
+        const removeLoose = params.removeLoose === true;
+        const { group, side, through, ...news } = await punchShape(punch, target, axis, clearance, depth, removeLoose);
+        const { closedHoles, loosePiecesRemoved, loosePiecesLeft } = news;
+        const looseInfo = {
+          ...(loosePiecesRemoved > 0 || removeLoose ? { loosePiecesRemoved } : {}),
+          ...(loosePiecesLeft > 0 ? { loosePiecesLeft } : {}),
+        };
         const warning = cutResultWarning({ group, ...news });
         const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
         commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, cutResultNotice(t("status.punchMcp", { punch: displayShapeName(punch), target: displayShapeName(target) }), { group, ...news }));
@@ -30230,7 +30404,7 @@ export function LayerlingEditor({
         const from = punchSideName(axis, side);
         const depthInfo = depth !== undefined ? { depth, from, ...(through ? { through: true } : {}) } : {};
         return group
-          ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...depthInfo, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) }
+          ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...depthInfo, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}), ...looseInfo }
           : { consumed: true, punch: committedSummary(punch), direction, clearance, ...depthInfo };
       }
 
@@ -36943,11 +37117,13 @@ export function LayerlingEditor({
             options={options}
             clearance={cutOutTool.clearance}
             keepBoth={parts.length === 1 && cutOutTool.keepBoth}
+            removeLoose={cutOutTool.removeLoose}
             workspace={workspaceSettings}
             busy={cutOutTool.busy}
             error={cutOutTool.error}
             onClearanceChange={(value) => setCutOutTool((current) => current ? { ...current, clearance: value, error: null } : current)}
             onKeepBothChange={(keepBoth) => setCutOutTool((current) => current ? { ...current, keepBoth: current.targetIds.length === 2 && keepBoth, error: null } : current)}
+            onRemoveLooseChange={(removeLoose) => setCutOutTool((current) => current ? { ...current, removeLoose, error: null } : current)}
             onSwap={() => setCutOutTool((current) => {
               if (!current) return current;
               const otherId = current.targetIds.find((id) => id !== current.hostId);
@@ -36992,6 +37168,7 @@ export function LayerlingEditor({
           depth={punchTool.depth}
           maxDepth={punchTargetMaxDepth}
           clearance={punchTool.clearance}
+          removeLoose={punchTool.removeLoose}
           workspace={workspaceSettings}
           busy={punchTool.busy}
           error={punchTool.error}
@@ -37004,6 +37181,7 @@ export function LayerlingEditor({
           onDepthModeChange={(depthMode) => setPunchTool((current) => current ? { ...current, depthMode, depth: Math.min(punchTargetMaxDepth, Math.max(MIN_PUNCH_DEPTH, current.depth)), error: null } : current)}
           onDepthChange={(value) => setPunchTool((current) => current ? { ...current, depth: Math.min(punchTargetMaxDepth, Math.max(MIN_PUNCH_DEPTH, value)), error: null } : current)}
           onClearanceChange={(value) => setPunchTool((current) => current ? { ...current, clearance: value, error: null } : current)}
+          onRemoveLooseChange={(removeLoose) => setPunchTool((current) => current ? { ...current, removeLoose, error: null } : current)}
           onSwap={() => setPunchTool((current) => {
             if (!current) return current;
             const nextTarget = shapesRef.current.find((shape) => shape.id === current.punchId);

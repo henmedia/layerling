@@ -32,11 +32,13 @@ export function CutOutPanel({
   options,
   clearance,
   keepBoth,
+  removeLoose = false,
   workspace,
   busy,
   error,
   onClearanceChange,
   onKeepBothChange,
+  onRemoveLooseChange,
   onSwap,
   onHostChange,
   onSimplify,
@@ -55,11 +57,13 @@ export function CutOutPanel({
   options?: CutOutBodyItem[];
   clearance: number;
   keepBoth: boolean;
+  removeLoose?: boolean;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
   onClearanceChange: (value: number) => void;
   onKeepBothChange: (keepBoth: boolean) => void;
+  onRemoveLooseChange?: (removeLoose: boolean) => void;
   onSwap: () => void;
   onHostChange?: (hostId: string) => void;
   /** Opens Simplify mesh on the part, when it had too many triangles to be grown. */
@@ -163,6 +167,12 @@ export function CutOutPanel({
         <span>{t("cutOut.keepBoth")}</span>
       </label>
       {isMany ? <span className="shell-openings-summary">{t("cutOut.keepBothOnlyTwo")}</span> : null}
+
+      <label className="edge-modifier-field offset-copy">
+        <input type="checkbox" checked={removeLoose} disabled={busy} onChange={(event) => onRemoveLooseChange?.(event.currentTarget.checked)} />
+        <span>{t("cutOut.removeLoose")}</span>
+      </label>
+      <span className="shell-openings-summary">{t("cutOut.removeLooseHint")}</span>
 
       {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} />
         {onSimplify ? (
