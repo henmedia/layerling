@@ -228,5 +228,20 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Sketch: draw over a construction line",
+      "de": "Skizze: über eine Hilfslinie zeichnen",
+      "da": "Skitse: tegn oven på en konstruktionslinje"
+    },
+    "body": {
+      "en": "Draw a normal line from one end of a construction line to the other, and it now takes the construction line's place. Before, the click did nothing: only the dashed line stayed, and the outline remained open. Undo brings the construction line back.\n\nIn the dark theme and in Graphite, the lines of a sketch are now light. Before, they were dark brown on a dark sheet.",
+      "de": "Zeichnest du eine normale Linie von einem Ende einer Hilfslinie zum anderen, tritt sie jetzt an deren Stelle. Bisher passierte beim Klick nichts: Es blieb nur die gestrichelte Linie, und der Umriss war weiter offen. Rückgängig holt die Hilfslinie zurück.\n\nIm dunklen Farbschema und in Graphit sind die Linien einer Skizze jetzt hell. Vorher waren sie dunkelbraun auf dunklem Blatt.",
+      "da": "Tegner du en normal linje fra den ene ende af en konstruktionslinje til den anden, træder den nu i stedet for konstruktionslinjen. Før skete der ikke noget ved klikket: Kun den stiplede linje blev stående, og omridset var stadig åbent. Fortryd henter konstruktionslinjen tilbage.\n\nI det mørke farveskema og i Grafit er skitsens linjer nu lyse. Før var de mørkebrune på et mørkt ark."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]
