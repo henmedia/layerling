@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { appleKeyboard } from "@/lib/keyNames";
 
 /**
@@ -8,7 +9,7 @@ import { appleKeyboard } from "@/lib/keyNames";
  * (Discussion #3173). Whether it is open is the editor's to know, as Esc closes the window first and the presentation
  * after it.
  */
-export function PresentationWindow({ open, onOpenChange, label, hint, icon, className = "", children }: {
+export function PresentationWindow({ open, onOpenChange, label, hint, icon, className = "", footer, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   label: string;
@@ -16,6 +17,8 @@ export function PresentationWindow({ open, onOpenChange, label, hint, icon, clas
   icon: ReactNode;
   className?: string;
   children: ReactNode;
+  /** What shares the last row with the question mark. */
+  footer: ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -62,6 +65,10 @@ export function PresentationWindow({ open, onOpenChange, label, hint, icon, clas
           }}
         >
           {children}
+          <div className="workspace-color-popover-footer view-mode-background-footer">
+            {footer}
+            <GuideHelpLink section="viewMode" iconSize={16} />
+          </div>
         </div>
       ) : null}
     </div>

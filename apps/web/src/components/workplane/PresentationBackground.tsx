@@ -3,7 +3,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { Check, PaintBucket } from "lucide-react";
 import { HexColorInput, HexColorPicker } from "react-colorful";
-import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { PresentationWindow } from "@/components/workplane/PresentationWindow";
 import { t } from "@/lib/i18n";
 import {
@@ -34,6 +33,20 @@ export function PresentationBackground({ open, onOpenChange }: { open: boolean; 
       label={label}
       hint={t("viewMode.backgroundHint")}
       icon={<PaintBucket size={16} strokeWidth={2.2} aria-hidden="true" />}
+      footer={(
+        <label>
+          <span>HEX</span>
+          <HexColorInput
+            color={shownHex}
+            onChange={(next) => {
+              setTyped(next);
+              setPresentationBackground(next);
+            }}
+            prefixed
+            aria-label={t("aria.colorHex", { name: label })}
+          />
+        </label>
+      )}
     >
       <button type="button" className="view-mode-background-editor" aria-pressed={color === ""} onClick={() => setPresentationBackground("")}>
         <Check size={16} strokeWidth={2.4} aria-hidden="true" />
@@ -53,21 +66,6 @@ export function PresentationBackground({ open, onOpenChange }: { open: boolean; 
         ))}
       </div>
       <HexColorPicker className="workspace-hex-color-picker" color={color || PICKER_START} onChange={setPresentationBackground} />
-      <div className="workspace-color-popover-footer view-mode-background-footer">
-        <label>
-          <span>HEX</span>
-          <HexColorInput
-            color={shownHex}
-            onChange={(next) => {
-              setTyped(next);
-              setPresentationBackground(next);
-            }}
-            prefixed
-            aria-label={t("aria.colorHex", { name: label })}
-          />
-        </label>
-        <GuideHelpLink section="viewMode" iconSize={16} />
-      </div>
     </PresentationWindow>
   );
 }
