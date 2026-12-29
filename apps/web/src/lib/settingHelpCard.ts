@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/lib/messages.en";
 import type { ToolCard } from "@/lib/toolCardIndex";
 
 /**
@@ -119,6 +120,63 @@ export const PROPERTY_PICTURE: Partial<Record<string, SettingPictureId>> = {
 
 export function settingPictureFor(propertyId: string | undefined): SettingPictureId | undefined {
   return propertyId ? PROPERTY_PICTURE[propertyId] : undefined;
+}
+
+/**
+ * Fallback hint keys for ShapePropertyConfig rows that do not define a shape-specific `hint` of
+ * their own. Used by ShapePropertyRows so both the small "i" and the hover card show the same text.
+ */
+export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
+  cornerFillet: "prop.cornerFilletHint",
+  topBottomFillet: "prop.topBottomFilletHint",
+  topFillet: "prop.topBottomFilletHint",
+  bottomFillet: "prop.topBottomFilletHint",
+  cornerSeparate: "prop.cornerSeparateHint",
+  endsSeparate: "prop.endsSeparateHint",
+  boxFrame: "prop.boxFrameHint",
+  cylinderAngle: "prop.cylinderAngleHint",
+  sectorAngle: "prop.cylinderAngleHint",
+  torusRingAngle: "prop.cylinderAngleHint",
+  sides: "prop.sidesHint",
+  sidesFollowSize: "prop.sidesFollowSizeHint",
+  quality: "prop.qualityHint",
+  roundedBoxQuality: "prop.qualityHint",
+  starQuality: "prop.qualityHint",
+  heartQuality: "prop.qualityHint",
+  crescentQuality: "prop.qualityHint",
+  bentTubeQuality: "prop.qualityHint",
+  gearModule: "prop.gearModuleHint",
+  gearPressureAngle: "prop.gearPressureAngleHint",
+  gearBacklash: "prop.gearBacklashHint",
+  gearRim: "prop.gearRimHint",
+  helixAngle: "prop.helixAngleHint",
+  bevelHelixAngle: "prop.helixAngleHint",
+  ringRackHerringbone: "prop.ringRackHerringboneHint",
+  hirthSteepFlank: "prop.hirthSteepFlankHint",
+  dovetailClearance: "prop.dovetailClearanceHint",
+  screwHoleBothSides: "prop.screwHoleBothSidesHint",
+  screwHoleSlot: "prop.screwHoleSlotHint",
+  teardropTipAngle: "prop.teardropTipAngleHint",
+  holeBottom: "prop.holeBottomHint",
+  slopeAngle: "prop.slopeAngleHint",
+  loftTwist: "prop.loftTwistHint",
+  textCurved: "prop.textCurvedHint",
+  textFullCircle: "prop.textFullCircleHint",
+  textInward: "prop.textInwardHint",
+  textKerning: "prop.textKerningHint",
+  textSilhouette: "prop.textSilhouetteHint",
+  sketchSilhouette: "prop.textSilhouetteHint",
+  threadTaper: "prop.threadTaperHint",
+  hingeClearance: "prop.hingeClearanceHint",
+  bentTubeBendAngle: "prop.bentTubeBendAngleHint",
+  bentTubeBendRadius: "prop.bentTubeBendRadiusHint",
+  bentTubeRoll: "prop.bentTubeRollHint",
+  torusHollow: "prop.torusHollowHint",
+  knurlChamfer: "prop.knurlChamferHint",
+};
+
+export function defaultPropertyHintKey(propertyId: string | undefined): MessageKey | undefined {
+  return propertyId ? DEFAULT_PROPERTY_HINT_KEYS[propertyId] : undefined;
 }
 
 /** Data attributes placed on the name element of a setting or tool option that has an explanation. */

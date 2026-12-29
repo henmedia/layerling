@@ -672,7 +672,7 @@ export function EdgeModifierPanel({
         </p>
       ) : null}
 
-      <EdgeModifierSlider label={t("edge.sharpThreshold")} value={sharpAngle} min={1} max={CAD_MODIFIER_MAX_SHARP_ANGLE} step={1} unit="°" workspace={workspace} disabled={!prepared} onChange={onSharpAngleChange} />
+      <EdgeModifierSlider label={t("edge.sharpThreshold")} hint={t("edge.sharpThresholdHint")} value={sharpAngle} min={1} max={CAD_MODIFIER_MAX_SHARP_ANGLE} step={1} unit="°" workspace={workspace} disabled={!prepared} onChange={onSharpAngleChange} />
 
       {onlyVisibleEdgesOption?.visible !== false ? (
         <label className="edge-modifier-check" title={t("edge.onlyVisibleEdgesHint")}>
@@ -695,11 +695,11 @@ export function EdgeModifierPanel({
 
       {moulding ? null : <label className="edge-modifier-check">
         <input type="checkbox" checked={preserveEdgeSize} disabled={!prepared} onChange={(event) => onPreserveEdgeSizeChange(event.currentTarget.checked)} />
-        <span>{t("edge.keepSize")}</span>
+        <span {...settingHintProps(t("edge.keepSize"), t("edge.keepSizeHint"))}>{t("edge.keepSize")}</span>
       </label>}
 
       <label className="edge-modifier-field">
-        <span>{t("edge.previewQuality")}</span>
+        <span {...settingHintProps(t("edge.previewQuality"), t("prop.qualityHint"))}>{t("edge.previewQuality")}</span>
         <select value={quality} disabled={!prepared} onChange={(event) => onQualityChange(event.currentTarget.value as CadModifierQuality)}>
           <option value="draft">{t("edge.draft")}</option>
           <option value="standard">{t("edge.standard")}</option>

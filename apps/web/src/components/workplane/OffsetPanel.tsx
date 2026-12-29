@@ -159,12 +159,12 @@ export function OffsetPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={sideways} disabled={busy} onChange={(event) => onSidewaysChange(event.target.checked)} />
-        <span>{t("offset.sideways")}</span>
+        <span {...settingHintProps(t("offset.sideways"), t("offset.sidewaysHint"))}>{t("offset.sideways")}</span>
       </label>
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={keepCopy} disabled={busy} onChange={(event) => onKeepCopyChange(event.target.checked)} />
-        <span>{t("offset.copy")}</span>
+        <span {...settingHintProps(t("offset.copy"), t("offset.copyHint"))}>{t("offset.copy")}</span>
       </label>
 
       {keepCopy ? (

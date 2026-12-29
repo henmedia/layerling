@@ -162,13 +162,13 @@ export function ArrayPanel({
 
       <label className="edge-modifier-check">
         <input type="checkbox" checked={arrayGroupsCopies(settings)} onChange={(event) => onChange({ groupCopies: event.currentTarget.checked })} />
-        <span>{t("array.groupCopies")}</span>
+        <span {...settingHintProps(t("array.groupCopies"), t("array.groupCopiesHint"))}>{t("array.groupCopies")}</span>
       </label>
 
       {(settings.mode === "circle" && layers <= 1) || (settings.mode === "row" && settings.fit && fitBody) ? null : (
         <label className="edge-modifier-check">
           <input type="checkbox" checked={Boolean(settings.gap)} onChange={(event) => onChange({ gap: event.currentTarget.checked })} />
-          <span>{t("array.gap")}</span>
+          <span {...settingHintProps(t("array.gap"), t("array.gapHint"))}>{t("array.gap")}</span>
         </label>
       )}
 
