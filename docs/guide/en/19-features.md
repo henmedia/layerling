@@ -26,7 +26,7 @@ This is the long list: everything layerling can do, in a sentence or a few. The 
 - **GridFlock puzzle** – a Gridfinity baseplate split to fit the printer can press together with small puzzle tabs instead of separate keys or clips.
 - **Notes the AI can read** – tick *For the AI* on a note and an AI agent on the MCP bridge picks it up as a request: it reads the note, does the work and answers under your text. It can also put notes of its own on the model, to ask or report something at a spot. Ask it to watch your notes and it waits for them (`layerling_wait_for_notes`): every request is picked up as soon as you tick the box, without going back to the agent's window.
 - **Interactive Help** – press Shift+F1 or the question mark in the Help group, then click any button, field or window: a small window shows the part of the user guide about it and opens it on request.
-- **Help cards in the ribbon** – Rest the mouse on a tool of the ribbon for a second, and a card says what it does, for many tools with a picture.
+- **Help cards for tools** – Rest the mouse on a tool for a second, and a card says what it does, for many tools with a picture.
 - **Command search** – press Ctrl+K and type a tool, a shape or a command ("fillet", "mirror", "cylinder") to jump straight to it; it understands English and German words and shows the keyboard shortcuts beside each entry.
 - **Search in the settings** – type "zoom" or "dark mode" above the areas of the settings window, and the settings that match are listed from all areas, ready to be changed.
 - **Your own keys** – put any command of the command search on a key you choose, in the keyboard shortcuts window: Center on workplane, the shapes panel or your favourite shape is then one key away.

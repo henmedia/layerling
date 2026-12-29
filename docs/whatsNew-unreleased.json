@@ -16,6 +16,21 @@
   },
   {
     "title": {
+      "en": "Help cards for many more tools",
+      "de": "Hilfekarten für viele weitere Werkzeuge",
+      "da": "Hjælpekort til mange flere værktøjer"
+    },
+    "body": {
+      "en": "Rest the mouse on a tool for a second, and a small card says what it does, often with a picture. This now also works in sketch mode, in the view bar and for the buttons at the top. Nine tools of the ribbon that had only text now show a picture.\n\nThe cards also come up on greyed-out buttons. On a tablet, \"Interactive Help\" (the question mark, then tap a tool) shows the same. If the name is enough for you, switch off \"Help cards for tools\" in the settings.",
+      "de": "Lass die Maus eine Sekunde auf einem Werkzeug ruhen, und eine kleine Karte sagt, was es tut, oft mit Bild. Das geht jetzt auch im Skizzenmodus, in der Ansichtsleiste und bei den Knöpfen ganz oben. Neun Werkzeuge im Menüband, die nur Text hatten, zeigen nun ein Bild.\n\nDie Karten erscheinen auch bei ausgegrauten Knöpfen. Auf dem Tablet zeigt die „Interaktive Hilfe“ dasselbe (Fragezeichen, dann ein Werkzeug antippen). Genügt dir der Name, schalte „Hilfekarten für Werkzeuge“ in den Einstellungen aus.",
+      "da": "Lad musen hvile et sekund på et værktøj, så fortæller et lille kort, hvad det gør, ofte med et billede. Det virker nu også i skitsetilstand, i visningslinjen og på knapperne øverst. Ni værktøjer i båndet, der kun havde tekst, viser nu et billede.\n\nKortene kommer også frem på nedtonede knapper. På en tablet viser den interaktive hjælp det samme (spørgsmålstegnet, og tryk så på et værktøj). Er navnet nok for dig, kan du slå \"Hjælpekort til værktøjer\" fra i indstillingerne."
+    },
+    "guide": {
+      "section": "interactiveHelp"
+    }
+  },
+  {
+    "title": {
       "en": "Threads with 8 turns per inch: 1 1/2\"-8 and more",
       "de": "Gewinde mit 8 Gängen je Zoll: 1 1/2\"-8 und mehr",
       "da": "Gevind med 8 gænger pr. tomme: 1 1/2\"-8 og flere"
