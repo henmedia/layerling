@@ -57,7 +57,7 @@ På {{ui:shape.pyramid}} följer {{ui:prop.length}} och {{ui:prop.width}} med n�
 
 ## Alla former i en överblick
 
-Alla former i biblioteket i sina avsnitt, varje med bild och namn. Knappen ovanför listan skriver ut översikten för sig eller sparar den som PDF; på utskriften finns en rad under varje form för egna anteckningar.
+Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen ovanför listan skriver ut översikten för sig eller sparar den som PDF; på utskriften finns en rad under varje form för egna anteckningar.
 
 {{shape-sheet}}
 
