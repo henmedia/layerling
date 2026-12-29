@@ -54,7 +54,7 @@ import { turningKnobScaledPatch } from "@/lib/turningKnob";
 import { shelfConnectorScaledPatch } from "@/lib/shelfConnector";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas, type BodyVolumeAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -6053,6 +6053,9 @@ export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null
   const firstSolid = groupable.find((shape) => !shape.hole) ?? groupable[0];
   const holeOnly = groupable.every((shape) => shape.hole);
 
+  const children = groupable.map((shape) => cloneAsGroupChild(shape, centerX, centerZ, minY));
+  const renamed = new Map(groupable.map((shape, index) => [shape.id, children[index].id] as const));
+
   return {
     id: createLocalId("group"),
     name: "Group",
@@ -6070,7 +6073,7 @@ export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null
     groupedBaseWidth: width,
     groupedBaseDepth: depth,
     groupedBaseHeight: height,
-    groupedShapes: groupable.map((shape) => cloneAsGroupChild(shape, centerX, centerZ, minY)),
+    groupedShapes: relinkCrossBodyLinks(children, renamed),
     locked: false,
     hidden: false,
   };
@@ -6176,7 +6179,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
   const groupReflection = new THREE.Matrix4().makeScale(mirrorSign(group.mirrorX), mirrorSign(group.mirrorY), mirrorSign(group.mirrorZ));
   const groupCenter = new THREE.Vector3(group.x, (group.elevation ?? 0) + group.height / 2, group.z);
 
-  return children.map((child, index) => {
+  const restoredChildren = children.map((child, index) => {
     // The group stretches along its own axes; a turned part has its width, height and depth on others.
     const placement = placements?.[index];
     // A part of one size (the Slot Peg) comes out of a stretched group as it is, where the group's stretch puts it.
@@ -6267,6 +6270,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
     };
     return canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
   });
+  const renamed = new Map(children.map((child, index) => [child.id, restoredChildren[index].id] as const));
+  return relinkCrossBodyLinks(restoredChildren, renamed);
 }
 
 /**

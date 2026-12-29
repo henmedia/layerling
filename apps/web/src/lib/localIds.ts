@@ -39,5 +39,5 @@ export function localIdBase(id: string) {
  */
 export function isRenamedOwner(id: string, ownerId: string) {
   const base = localIdBase(ownerId);
-  return localIdBase(id) === base && !/-(?:bore|lid|gasket|hinge-pin|hinge-plugs|latch-[a-z]+|tether)-/.test(id.slice(base.length));
+  return localIdBase(id) === base && !/-(?:bore|lid|gasket|hinge-pin|hinge-plugs|latch-[a-z]+(?:-[a-z]+)*|tether|insert|mold)-/.test(id.slice(base.length));
 }

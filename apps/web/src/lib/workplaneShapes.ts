@@ -229,13 +229,13 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       next.profileBarFill = { ...(bar ? { of: bar } : {}), ...fill };
     }
     if (shape.insertFor) {
-      const body = copyOf(shape.insertFor.body);
+      const body = copyByBase(shape.insertFor.body);
       if (body) next.insertFor = { ...shape.insertFor, body };
       else delete next.insertFor;
     }
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
       if (shape[key] === undefined) continue;
-      const owner = copyOf(shape[key]!);
+      const owner = copyByBase(shape[key]!);
       if (owner) next[key] = owner;
       else delete next[key];
     }
@@ -247,7 +247,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       delete next.gridfinityLabelOwnText;
     }
     if (shape.moldOf) {
-      const master = copyOf(shape.moldOf.master);
+      const master = copyByBase(shape.moldOf.master);
       if (!master) delete next.moldOf;
       else {
         let group = molds.get(shape.moldOf.group);
@@ -274,6 +274,90 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
   };
   const live = scopeOf(shapes);
   return shapes.map((shape) => copied(shape, [live]));
+}
+
+const SINGLE_OWNER_LINK_KEYS = ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const;
+
+function hasCrossBodyLink(shape: WorkplaneShape) {
+  return Boolean(
+    shape.lidFor || shape.insertFor || shape.moldOf || shape.bentTubeLid?.of || shape.profileBarFill?.of
+    || shape.vasePartOf || shape.surfaceFillOf || shape.gridfinityKeyOf || shape.gridfinityClipOf || shape.gridfinityLabelOf,
+  );
+}
+
+/**
+ * Keeps cross-body links pointing at their owner when grouping or ungrouping gives bodies fresh derived ids
+ * (`-group-child-`, `-ungroup-`). Uses `renamed` when exact old->new ids are known, and falls back to a unique
+ * `localIdBase` owner match for dangling links (e.g. saved pre-fix groups or an owner grouped without its follower).
+ */
+export function relinkCrossBodyLinks(shapes: WorkplaneShape[], renamed?: ReadonlyMap<string, string>): WorkplaneShape[] {
+  if (!shapes.some(hasCrossBodyLink)) return shapes;
+  const present = new Set(shapes.map((shape) => shape.id));
+  const byBase = new Map<string, WorkplaneShape[]>();
+  for (const shape of shapes) {
+    const base = localIdBase(shape.id);
+    const list = byBase.get(base);
+    if (list) list.push(shape);
+    else byBase.set(base, [shape]);
+  }
+  const resolveOwner = (targetId: string, accept: (candidate: WorkplaneShape) => boolean): string => {
+    const mapped = renamed?.get(targetId);
+    if (mapped && present.has(mapped)) return mapped;
+    if (present.has(targetId)) return targetId;
+    const matches = (byBase.get(localIdBase(targetId)) ?? []).filter((candidate) => isRenamedOwner(candidate.id, targetId) && accept(candidate));
+    return matches.length === 1 ? matches[0].id : targetId;
+  };
+  let changed = false;
+  const next = shapes.map((shape) => {
+    if (!hasCrossBodyLink(shape)) return shape;
+    let updated = shape;
+    const touch = (patch: Partial<WorkplaneShape>) => {
+      changed = true;
+      updated = updated === shape ? { ...shape, ...patch } : { ...updated, ...patch };
+    };
+    if (shape.lidFor) {
+      const body = resolveOwner(shape.lidFor.body, (candidate) => candidate.id !== shape.id && !candidate.lidFor);
+      const parts = shape.lidFor.parts?.map((partId) => {
+        const mapped = renamed?.get(partId);
+        if (mapped && present.has(mapped)) return mapped;
+        if (present.has(partId)) return partId;
+        const partBase = localIdBase(partId);
+        const sameBaseAsBody = partBase === localIdBase(shape.lidFor!.body);
+        const matches = (byBase.get(partBase) ?? []).filter(
+          (candidate) => candidate.id !== shape.id && candidate.id !== body && (!sameBaseAsBody || !isRenamedOwner(candidate.id, shape.lidFor!.body)),
+        );
+        return matches.length === 1 ? matches[0].id : partId;
+      });
+      const partsChanged = Boolean(parts && shape.lidFor.parts && parts.some((id, index) => id !== shape.lidFor!.parts![index]));
+      if (body !== shape.lidFor.body || partsChanged) {
+        touch({ lidFor: { ...shape.lidFor, body, ...(parts ? { parts } : {}) } });
+      }
+    }
+    if (shape.insertFor) {
+      const body = resolveOwner(shape.insertFor.body, (candidate) => candidate.id !== shape.id && !candidate.insertFor);
+      if (body !== shape.insertFor.body) touch({ insertFor: { ...shape.insertFor, body } });
+    }
+    for (const key of SINGLE_OWNER_LINK_KEYS) {
+      const targetId = shape[key];
+      if (!targetId) continue;
+      const owner = resolveOwner(targetId, (candidate) => candidate.id !== shape.id && !candidate[key]);
+      if (owner !== targetId) touch({ [key]: owner });
+    }
+    if (shape.moldOf) {
+      const master = resolveOwner(shape.moldOf.master, (candidate) => candidate.id !== shape.id && !candidate.moldOf);
+      if (master !== shape.moldOf.master) touch({ moldOf: { ...shape.moldOf, master } });
+    }
+    if (shape.bentTubeLid?.of) {
+      const channel = resolveOwner(shape.bentTubeLid.of, (candidate) => candidate.id !== shape.id && !candidate.bentTubeLid);
+      if (channel !== shape.bentTubeLid.of) touch({ bentTubeLid: { ...shape.bentTubeLid, of: channel } });
+    }
+    if (shape.profileBarFill?.of) {
+      const bar = resolveOwner(shape.profileBarFill.of, (candidate) => candidate.id !== shape.id && !candidate.profileBarFill);
+      if (bar !== shape.profileBarFill.of) touch({ profileBarFill: { ...shape.profileBarFill, of: bar } });
+    }
+    return updated;
+  });
+  return changed ? next : shapes;
 }
 
 export function shapeWidth(shape: WorkplaneShape) {
