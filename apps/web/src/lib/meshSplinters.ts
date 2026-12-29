@@ -414,21 +414,36 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   const candidates = new Set<number>();
   triangles.forEach((_count, root) => candidates.add(root));
   const { volume, box } = measuredPieces(mesh, pieces);
-  // The piece with the most triangles is the body itself, whatever its size. Prefer positive-volume outer shells
-  // so a finely tessellated internal cavity (negative volume) never displaces a simpler outer shell.
-  let hasPositive = false;
+  const positiveRoots: number[] = [];
   triangles.forEach((_count, root) => {
-    if ((volume.get(root) ?? 0) > 0) hasPositive = true;
+    if ((volume.get(root) ?? 0) > 0) positiveRoots.push(root);
   });
+  const isEnclosedNegative = (root: number) => {
+    const rawVolume = volume.get(root) ?? 0;
+    if (rawVolume > -SPLINTER_NO_VOLUME) return false;
+    const bounds = box.get(root)!;
+    const solid = -rawVolume;
+    return positiveRoots.some((other) => (volume.get(other) ?? 0) > solid && boxWithin(bounds, box.get(other)!));
+  };
+  // The piece with the most triangles is the body itself, whatever its size. Skip enclosed negative-volume cavities
+  // so a finely tessellated internal cavity never displaces a simpler positive outer shell.
   let largestRoot = -1;
   let largestCount = -1;
   triangles.forEach((count, root) => {
-    if (hasPositive && !((volume.get(root) ?? 0) > 0)) return;
+    if (isEnclosedNegative(root)) return;
     if (count > largestCount) {
       largestCount = count;
       largestRoot = root;
     }
   });
+  if (largestRoot === -1) {
+    triangles.forEach((count, root) => {
+      if (count > largestCount) {
+        largestCount = count;
+        largestRoot = root;
+      }
+    });
+  }
   candidates.delete(largestRoot);
   if (candidates.size === 0) return { mesh, removed: 0 };
 
@@ -467,7 +482,6 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
     if (edgeUses[slot] !== 2) openRoots.add(find(edgeCorner[slot]));
   }
 
-  const positiveRoots = hasPositive ? [...triangles.keys()].filter((root) => (volume.get(root) ?? 0) > 0) : [];
   const splinters = new Set<number>();
   candidates.forEach((root) => {
     const bounds = box.get(root)!;
@@ -479,7 +493,7 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
       return;
     }
     // A closed negative-volume shell enclosed inside a positive-volume body is an internal cavity, never a loose splinter.
-    if (rawVolume < 0 && !openRoots.has(root) && positiveRoots.some((other) => (volume.get(other) ?? 0) > solid && boxWithin(bounds, box.get(other)!))) {
+    if (!openRoots.has(root) && isEnclosedNegative(root)) {
       return;
     }
     if (Math.max(bounds[3] - bounds[0], bounds[4] - bounds[1], bounds[5] - bounds[2]) >= SPLINTER_MAX_SIZE) return;
