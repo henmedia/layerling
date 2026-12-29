@@ -24,6 +24,7 @@ Reben dalam mod lakaran dibahagikan kepada beberapa bahagian. Di bawah, setiap a
 ### Alat lukisan
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Melukis garis lurus dari titik ke titik.
 Klik titik satu demi satu.
 Tahan [[Shift]] untuk menjajarkan garis baharu dalam langkah 15°, termasuk mendatar dan menegak.
 Ketikan pada [[X]] atau [[Y]] pula mengekalkan garisan tepat mendatar atau menegak sehingga anda mengklik; garisan putus-putus dan nota di bahagian atas menunjukkannya, dan kekunci yang sama sekali lagi melepaskannya.
@@ -34,6 +35,7 @@ Untuk menaip panjang yang dikehendaki, lihat [Garis mengikut nombor](#lines-by-n
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Melukis lengkok bulatan melalui tiga titik.
 Klik kedua-dua hujung lengkok.
 Klik titik ketiga yang dilalui lengkok.
 => Sebelum klik ketiga itu, pratonton mengikut penunjuk; selepasnya, mesej menyatakan jejarinya.
@@ -43,6 +45,7 @@ Klik titik ketiga yang dilalui lengkok.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Melukis lengkung Bézier dengan pemegang yang anda seret pada setiap titik.
 Klik satu titik dan seret ke arah garis patut diteruskan, seperti alat pen dalam Illustrator atau Inkscape.
 => Lebih jauh anda menyeret, lebih banyak ia melengkung.
 => Bahagian ke titik baharu ikut melengkung semasa anda menyeret, jadi anda nampak hasilnya.
@@ -54,6 +57,7 @@ Klik satu titik dan seret ke arah garis patut diteruskan, seperti alat pen dalam
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Melukis lengkung lancar melalui titik yang anda klik.
 Klik titik satu demi satu.
 => Ia membentangkan laluan yang mengalir lancar melalui titik yang anda klik.
 > Pada kedua-dua hujung garis terbuka, lengkung menuju lurus ke titik seterusnya, jadi bahagian pertama dan terakhir kurang melengkung berbanding yang lain. Untuk melengkungkan satu bahagian lagi, pilih titik hujungnya dengan {{ui:sketch.select}} dan seret pemegangnya. Dalam garis luar tertutup, setiap titik melengkung dengan sama.
@@ -68,6 +72,7 @@ Jika anda bertukar kepada {{ui:sketch.line}}, {{ui:sketch.bezier}} atau {{ui:ske
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Melukis garisan bebas yang bertukar menjadi titik dan lengkung boleh sunting.
 Lukis dengan pen, jari atau tetikus, seperti di atas kertas.
 => Apabila anda mengangkatnya, garis menjadi titik biasa: bucu di tempat ia membelok tajam, titik licin di antaranya, hanya sebanyak yang diperlukan oleh bentuk itu, supaya setiap satunya boleh diseret selepas itu.
 Zum masuk untuk perincian halus: lebih dekat anda melihat, lebih rapat garis mengikut tangan anda.
@@ -84,6 +89,7 @@ Mulakan atau tamatkan coretan pada hujung terbuka untuk menyambung garis itu, su
 ### Bentuk
 
 ::: {{ui:sketch.addShape}}
+= Meletakkan garis luar siap seperti segi empat, bulatan, poligon atau bintang.
 Pilih garis luar siap guna: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (cakera berlubang), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} atau {{ui:sketch.star}}.
 Kliknya untuk membawanya bersama penuding lalu klik tempat yang anda mahu (jika {{ui:workspace.cruise}} dimatikan, ia diletakkan di titik asal lakaran; [[Esc]] membatalkan), atau seretnya dari menu ke tempat yang anda mahu. Bentuk baharu kekal dipilih serta-merta.
 Di bahagian bawah menu, {{ui:sketch.polygonSides}} menetapkan bilangan sisi poligon dan bucu bintang, manakala {{ui:sketch.starInner}} menetapkan sejauh mana lembah bintang masuk ke arah tengah (10 hingga 90 peratus daripada jejari luar).
@@ -93,6 +99,7 @@ Di bahagian bawah menu, {{ui:sketch.polygonSides}} menetapkan bilangan sisi poli
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Mengimport fail SVG sebagai garis dan lengkung lakaran pada saiz sebenarnya.
 Bawa fail SVG terus ke dalam lakaran sebagai garis dan lengkung Bézier daripada kumpulan {{ui:sketch.group.draw}} — garis luar tertutup dan garisan terbuka kedua-duanya disokong, mengikut saiz dalam fail. Jika fail menyatakan saiz halamannya dalam milimeter, sentimeter, inci atau mata (`width="14.9906mm"`), seperti eksport daripada CorelDRAW, Illustrator atau Inkscape, itulah saiz yang anda dapat, walau sehalus mana pun grid koordinat fail itu sendiri; fail tanpa saiz sedemikian dibaca dengan satu unit sebagai satu milimeter.
 Pilih {{ui:sketch.importSvgConstruction}} untuk mengimport semua garis sebagai garis binaan dalam satu langkah, sedia digunakan sebagai laluan sapuan.
 => Garis yang diimport kekal dipilih supaya anda boleh mengalih, menskala atau meletakkannya serta-merta, dan [[Ctrl]]+[[Z]] membatalkan keseluruhan import dalam satu langkah.
@@ -109,6 +116,7 @@ Sebaliknya, lukis satu garis merentasi garis lain, dan layerling akan meletakkan
 ### Pilih dan ubah
 
 ::: icon=select {{ui:sketch.select}}
+= Memilih, mengalih, mengubah saiz dan memutar titik, garis dan garis luar.
 Klik titik atau garis dan seretnya untuk mengalihkannya.
 Klik di dalam garis luar tertutup untuk memilih keseluruhan garis luar; di dalam lubang ia memilih lubang itu.
 => Anda boleh menyeret atau mengubah saiznya serta-merta.
@@ -149,6 +157,7 @@ Untuk membebaskannya, klik mangga kunci di bucunya semasa ia dipilih, atau klik 
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Menambah titik pada garis atau membuang titik sambil mengekalkan garis luar tertutup.
 Klik satu bahagian untuk menambah titik.
 => Alat ini kekal dipilih, jadi anda boleh menambah beberapa titik satu demi satu.
 Dengan {{ui:sketch.select}}, klik dua kali pada garis turut menambah titik di situ.
@@ -158,6 +167,7 @@ Klik titik untuk membuangnya.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Membuang titik, garis atau bahagian lengkok yang anda klik atau seret.
 Klik titik atau garis untuk membuangnya.
 Seret tetingkap merentasi beberapa item untuk membuang semua yang berada di dalamnya.
 Apabila sesuatu dipilih, butang ini memadamkan pilihan tersebut.
@@ -171,6 +181,7 @@ Seret satu hujung terbuka ke atas hujung yang satu lagi, contohnya selepas memad
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Meletakkan gambar templat di bawah lakaran untuk disurih.
 Letakkan gambar templat di bawah lakaran untuk menekapnya, lihat [Gambar sebagai templat](#a-picture-as-template).
 :::
 

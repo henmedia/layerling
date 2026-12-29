@@ -24,6 +24,7 @@ Banda de unelte din modul schiță este împărțită în zone. Mai jos, fiecare
 ### Unelte de desen
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Desenează linii drepte din punct în punct.
 Fă clic pe puncte unul după altul.
 Ține apăsat [[Shift]] ca să fixezi noua linie în pași de 15°, inclusiv orizontal și vertical.
 O apăsare pe [[X]] sau [[Y]] ține în schimb linia exact orizontală sau verticală până dai clic; o linie punctată și un mesaj sus arată asta, iar aceeași tastă din nou o eliberează.
@@ -34,6 +35,7 @@ Pentru a tasta cât de lungă să fie, vezi [Linii prin numere](#lines-by-number
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Desenează un arc de cerc prin trei puncte.
 Fă clic pe cele două capete ale arcului.
 Fă clic pe un al treilea punct prin care trece arcul.
 => Până la al treilea clic, o previzualizare urmărește cursorul; după acest clic, mesajul indică raza.
@@ -43,6 +45,7 @@ Fă clic pe un al treilea punct prin care trece arcul.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Desenează curbe Bézier cu mânere pe care le tragi la fiecare punct.
 Fă clic pe un punct și trage în direcția în care linia să continue, ca la unealta stilou din Illustrator sau Inkscape.
 => Cu cât tragi mai departe, cu atât se curbează mai mult.
 => Porțiunea până la noul punct se curbează odată cu tragerea, așa că vezi ce obții.
@@ -54,6 +57,7 @@ Fă clic pe un punct și trage în direcția în care linia să continue, ca la 
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Trasează o curbă lină prin punctele pe care dai clic.
 Fă clic pe puncte unul după altul.
 => Trasează un traseu fluent prin punctele pe care faci clic.
 > La cele două capete ale unei linii deschise, curba merge direct spre punctul următor, așa că prima și ultima porțiune se curbează mai puțin decât celelalte. Ca s-o curbezi mai mult, selectează punctul ei final cu {{ui:sketch.select}} și trage de mânerul lui. Într-un contur închis, toate punctele se curbează la fel.
@@ -68,6 +72,7 @@ Dacă treci la {{ui:sketch.line}}, {{ui:sketch.bezier}} sau {{ui:sketch.smooth}}
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Desenează linii cu mâna liberă care devin puncte și curbe editabile.
 Desenează cu stiloul, cu degetul sau cu mouse-ul, ca pe hârtie.
 => Când îl ridici, linia devine puncte obișnuite: un colț acolo unde a virat brusc, puncte netede între ele, doar cât are nevoie forma, astfel încât fiecare să poată fi trasă ulterior.
 Mărește pentru detalii fine: cu cât te uiți mai de aproape, cu atât linia urmează mai fidel mâna ta.
@@ -84,6 +89,7 @@ Mărește pentru detalii fine: cu cât te uiți mai de aproape, cu atât linia u
 ### Forme
 
 ::: {{ui:sketch.addShape}}
+= Plasează un contur gata făcut, precum dreptunghi, cerc, poligon sau stea.
 Alege un contur gata făcut: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (un disc cu găuri), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, un {{ui:sketch.polygon}} sau o {{ui:sketch.star}}.
 Fă clic pe el ca să-l porți cu indicatorul și fă clic unde vrei să-l așezi (cu {{ui:workspace.cruise}} oprit, ajunge în originea schiței; [[Esc]] anulează), sau trage-l din meniu unde vrei. Forma nouă rămâne selectată imediat.
 În partea de jos a meniului, {{ui:sketch.polygonSides}} stabilește numărul de laturi ale poligonului și de vârfuri ale stelei, iar {{ui:sketch.starInner}} cât de adânc ajung văile stelei spre mijloc (10 până la 90 la sută din raza exterioară).
@@ -93,6 +99,7 @@ Fă clic pe el ca să-l porți cu indicatorul și fă clic unde vrei să-l așez
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importă un fișier SVG ca linii și curbe de schiță la dimensiunea reală.
 Adu un fișier SVG direct în schiță ca linii și curbe Bézier din grupul {{ui:sketch.group.draw}} — funcționează atât contururile închise, cât și traseele deschise, la dimensiunea din fișier. Dacă fișierul își declară dimensiunea paginii în milimetri, centimetri, inchi sau puncte (`width="14.9906mm"`), cum fac exporturile din CorelDRAW, Illustrator sau Inkscape, primești exact acea dimensiune, oricât de fină ar fi grila de coordonate a fișierului; un fișier fără o astfel de dimensiune este citit cu o unitate drept un milimetru.
 Alege {{ui:sketch.importSvgConstruction}} pentru a importa toate liniile ca linii de construcție într-un singur pas, gata de folosit ca traiectorie de extrudare pe traseu.
 => Liniile importate rămân selectate ca să le poți muta, redimensiona sau așeza imediat, iar [[Ctrl]]+[[Z]] anulează tot importul într-un singur pas.
@@ -109,6 +116,7 @@ Desenează în schimb o linie peste altele, iar layerling pune un punct la fieca
 ### Selectare și modificare
 
 ::: icon=select {{ui:sketch.select}}
+= Selectează, mută, redimensionează și rotește puncte, linii și contururi.
 Fă clic pe un punct sau pe o linie și trage-l ca să-l muți.
 Fă clic în interiorul unui contur închis ca să selectezi întregul contur; în interiorul unei găuri, alege gaura.
 => Îl poți trage sau redimensiona imediat.
@@ -149,6 +157,7 @@ Ca să-l deblochezi, fă clic pe lăcătul din colțul lui cât timp este select
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Adaugă puncte pe o linie sau le elimină păstrând conturul închis.
 Fă clic pe o porțiune ca să adaugi un punct.
 => Unealta rămâne selectată, așa că poți adăuga mai multe puncte unul după altul.
 Cu {{ui:sketch.select}}, un dublu clic pe o linie adaugă și el un punct acolo.
@@ -158,6 +167,7 @@ Fă clic pe un punct ca să-l elimini.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Elimină puncte, linii sau bucăți de arc pe care dai clic sau tragi.
 Fă clic pe un punct sau pe o linie ca să o elimini.
 Trage o fereastră peste mai multe ca să elimini tot ce se află în ea.
 Cu ceva selectat, butonul șterge selecția.
@@ -171,6 +181,7 @@ Trage un capăt deschis peste celălalt, de exemplu după ce ai șters o latură
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Plasează o imagine șablon sub schiță pentru a o copia.
 Pune o imagine șablon sub schiță ca s-o copiezi, vezi [O imagine ca șablon](#a-picture-as-template).
 :::
 

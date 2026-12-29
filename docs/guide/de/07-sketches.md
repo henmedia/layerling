@@ -24,6 +24,7 @@ Das Menüband des Skizzenmodus ist in Bereiche geteilt. Unten hat jedes Werkzeug
 ### Zeichenwerkzeuge
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Zeichnet gerade Linien von Punkt zu Punkt.
 Punkte nacheinander anklicken.
 Mit gehaltener [[Umschalt]]-Taste rastet die neue Linie in 15°-Schritten ein, waagerecht und senkrecht eingeschlossen.
 Ein Tipp auf [[X]] oder [[Y]] hält die Linie stattdessen genau waagerecht oder senkrecht, bis du klickst; eine gestrichelte Linie und ein Hinweis oben zeigen das an, und dieselbe Taste noch einmal gibt sie frei.
@@ -34,6 +35,7 @@ Wie lang sie werden soll und in welchem Winkel, kannst du auch eintippen, siehe 
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Zeichnet einen Kreisbogen durch drei Punkte.
 Die beiden Enden des Bogens anklicken.
 Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 => Bis zu diesem dritten Klick folgt eine Vorschau dem Zeiger; danach nennt die Meldung den Radius.
@@ -43,6 +45,7 @@ Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Zeichnet Bézierkurven mit Griffen, die du an jedem Punkt ziehst.
 Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlaufen soll, wie mit dem Zeichenstift in Illustrator oder Inkscape.
 => Je weiter du ziehst, desto stärker biegt sie sich.
 => Der Abschnitt zum neuen Punkt biegt sich schon während des Ziehens mit, so dass du siehst, was entsteht.
@@ -54,6 +57,7 @@ Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlau
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Legt eine weiche, fließende Kurve durch die geklickten Punkte.
 Punkte nacheinander anklicken.
 => Sie legt einen fließenden Verlauf durch die Punkte, die du anklickst.
 > An den beiden Enden einer offenen Linie läuft die Kurve geradewegs auf den nächsten Punkt zu, deshalb biegen sich der erste und der letzte Abschnitt weniger als die übrigen. Soll sich einer stärker biegen, wählst du seinen Endpunkt mit {{ui:sketch.select}} aus und ziehst an seinem Griff. In einem geschlossenen Umriss biegen sich alle Punkte gleich.
@@ -68,6 +72,7 @@ Wechselst du mitten in der Kette zu {{ui:sketch.line}}, {{ui:sketch.bezier}} ode
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Zeichnet Freihandlinien, die zu bearbeitbaren Punkten und Kurven werden.
 Mit Stift, Finger oder Maus zeichnen wie auf Papier.
 => Beim Absetzen wird die Linie zu gewöhnlichen Punkten: eine Ecke, wo sie scharf abbog, weiche Punkte dazwischen, nur so viele, wie die Form braucht, sodass sich jeder danach ziehen lässt.
 Für feine Einzelheiten hineinzoomen: Je näher du hinsiehst, desto genauer folgt die Linie deiner Hand.
@@ -84,6 +89,7 @@ Einen Strich an einem offenen Ende beginnen oder enden lassen, um diese Linie fo
 ### Formen
 
 ::: {{ui:sketch.addShape}}
+= Setzt eine fertige Form wie Rechteck, Kreis, Vieleck oder Stern.
 Einen fertigen Umriss wählen: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (eine Scheibe mit Bohrungen), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, ein {{ui:sketch.polygon}} oder einen {{ui:sketch.star}}.
 Ein Klick hängt die Form an den Zeiger und ein weiterer Klick setzt sie ab (ist {{ui:workspace.cruise}} aus, landet sie im Ursprung der Skizze; [[Esc]] bricht ab), oder ziehe sie aus dem Menü dorthin, wo sie hin soll. Die neue Form bleibt direkt ausgewählt.
 Unten im Menü legt {{ui:sketch.polygonSides}} die Zahl der Seiten des Vielecks und der Zacken des Sterns fest, {{ui:sketch.starInner}}, wie tief die Täler des Sterns zur Mitte hin reichen (10 bis 90 Prozent des Außenradius).
@@ -93,6 +99,7 @@ Unten im Menü legt {{ui:sketch.polygonSides}} die Zahl der Seiten des Vielecks 
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Holt eine SVG-Datei als Linien und Kurven in Originalgröße in die Skizze.
 Hole eine SVG-Datei über die Gruppe {{ui:sketch.group.draw}} direkt als Linien und Bézierkurven in die Skizze – geschlossene Umrisse ebenso wie offene Linien, in der Größe aus der Datei. Nennt die Datei ihre Seitengröße in Millimetern, Zentimetern, Zoll oder Punkten (`width="14.9906mm"`), wie es Exporte aus CorelDRAW, Illustrator oder Inkscape tun, bekommst du genau diese Größe, egal wie fein das Koordinatenraster der Datei ist; eine Datei ohne solche Angabe wird mit einer Einheit als ein Millimeter gelesen.
 Wähle {{ui:sketch.importSvgConstruction}}, um alle importierten Linien in einem Schritt als Hilfslinien einzufügen, etwa direkt als Pfad zum Entlangziehen.
 => Die importierten Linien bleiben ausgewählt, sodass du sie gleich verschieben, skalieren oder platzieren kannst, und [[Strg]]+[[Z]] nimmt den gesamten Import in einem Schritt zurück.
@@ -109,6 +116,7 @@ Zeichnest du dagegen eine Linie quer über andere, setzt layerling an jeder Kreu
 ### Auswählen und ändern
 
 ::: icon=select {{ui:sketch.select}}
+= Wählt Punkte, Linien und Umrisse aus, verschiebt, skaliert und dreht sie.
 Punkte und Linien anklicken und ziehen, um sie zu verschieben.
 In einen geschlossenen Umriss klicken, um den ganzen Umriss zu wählen; in einem Loch wird das Loch gewählt.
 => Du kannst ihn gleich verschieben oder skalieren.
@@ -149,6 +157,7 @@ Freigeben: Solange er ausgewählt ist, auf das Schloss in seiner Ecke klicken, o
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Fügt Punkte auf einer Linie hinzu oder entfernt sie, ohne den Umriss zu öffnen.
 Einen Abschnitt anklicken, um einen Punkt zu setzen.
 => Das Werkzeug bleibt ausgewählt, so lassen sich mehrere Punkte nacheinander setzen.
 Mit {{ui:sketch.select}} setzt auch ein Doppelklick auf eine Linie dort einen Punkt.
@@ -158,6 +167,7 @@ Einen Punkt anklicken, um ihn zu entfernen.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Entfernt angeklickte oder aufgezogene Punkte, Linien und Bogenstücke.
 Ein Klick auf einen Punkt oder eine Linie entfernt ihn.
 Ein Fenster über mehrere ziehen, um alles darin zu entfernen.
 Ist etwas ausgewählt, löscht der Knopf die Auswahl.
@@ -171,6 +181,7 @@ Ein offenes Ende auf das andere ziehen, etwa nachdem du eine Seite eines Sechsec
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Legt ein Vorlagenbild zum Nachzeichnen unter die Skizze.
 Ein Vorlagenbild unter die Skizze legen, um es nachzuzeichnen, siehe [Ein Bild als Vorlage](#ein-bild-als-vorlage).
 :::
 

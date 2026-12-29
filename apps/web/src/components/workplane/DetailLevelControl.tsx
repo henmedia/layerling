@@ -58,6 +58,7 @@ export function DetailLevelControl({ view, sources }: { view: DetailView; source
     >
       <button
         className={open || own || state.level !== 5 ? "active" : ""}
+        data-tool-card="view-detail"
         aria-label={title}
         title={title}
         aria-expanded={open}

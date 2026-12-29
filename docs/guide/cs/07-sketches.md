@@ -24,6 +24,7 @@ Pás nástrojů v režimu náčrtu je rozdělen do oblastí. Níže má každý 
 ### Kreslicí nástroje
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Kreslí rovné čáry od bodu k bodu.
 Klikejte na body jeden po druhém.
 Podržením [[Shift]] přichytíte novou čáru v krocích po 15°, včetně vodorovného a svislého směru.
 Klepnutí na [[X]] nebo [[Y]] místo toho drží čáru přesně vodorovně nebo svisle, dokud neklepnete myší; ukazuje to čárkovaná čára a hlášení nahoře a stejná klávesa znovu ji uvolní.
@@ -34,6 +35,7 @@ Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-z
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Kreslí kruhový oblouk třemi body.
 Klikněte na oba konce oblouku.
 Klikněte na třetí bod, kterým oblouk prochází.
 => Do třetího kliknutí sleduje ukazatel náhled; po tomto kliknutí zpráva uvede poloměr.
@@ -43,6 +45,7 @@ Klikněte na třetí bod, kterým oblouk prochází.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Kreslí Bézierovy křivky s táhly, která vytáhnete u každého bodu.
 Klikněte na bod a táhněte ve směru, kterým má čára pokračovat, jako perem v Illustratoru či Inkscapu.
 => Čím dále táhnete, tím více se ohýbá.
 => Úsek k novému bodu se ohýbá už během tažení, takže hned vidíte výsledek.
@@ -54,6 +57,7 @@ Klikněte na bod a táhněte ve směru, kterým má čára pokračovat, jako per
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Vede plynulou křivku skrz body, na které kliknete.
 Klikejte na body jeden po druhém.
 => Vede plynulou křivku kliknutými body.
 > Na obou koncích otevřené čáry míří křivka přímo k dalšímu bodu, takže první a poslední úsek se ohýbají méně než ostatní. Chcete-li některý ohnout víc, vyberte jeho koncový bod nástrojem {{ui:sketch.select}} a táhněte za jeho úchyt. V uzavřeném obrysu se ohýbají všechny body stejně.
@@ -68,6 +72,7 @@ Když uprostřed řady přepnete na {{ui:sketch.line}}, {{ui:sketch.bezier}} neb
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Kreslí tahy od ruky, které se převedou na upravitelné body a křivky.
 Kreslete perem, prstem nebo myší jako na papír.
 => Když je zvednete, z čáry se stanou obyčejné body: roh tam, kde se ostře stočila, mezi nimi hladké body, jen tolik, kolik tvar potřebuje, takže každý jde potom přetáhnout.
 Pro jemné detaily přibližte: čím blíž se díváte, tím věrněji čára sleduje vaši ruku.
@@ -84,6 +89,7 @@ Začněte nebo ukončete tah na otevřeném konci, čímž tuto čáru prodlouž
 ### Tvary
 
 ::: {{ui:sketch.addShape}}
+= Vloží hotový obrys, například obdélník, kruh, mnohoúhelník nebo hvězdu.
 Vyberte hotový obrys: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (kotouč s otvory), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} nebo {{ui:sketch.star}}.
 Kliknutím tvar přenesete na ukazatel a dalším kliknutím jej položíte (při vypnutém {{ui:workspace.cruise}} se vloží do počátku náčrtu; [[Esc]] zruší), nebo jej přetáhněte z nabídky na zvolené místo. Nový tvar zůstane rovnou vybraný.
 Dole v nabídce {{ui:sketch.polygonSides}} nastavuje počet stran mnohoúhelníku i cípů hvězdy a {{ui:sketch.starInner}} hloubku mezer hvězdy směrem ke středu (10 až 90 % vnějšího poloměru).
@@ -93,6 +99,7 @@ Dole v nabídce {{ui:sketch.polygonSides}} nastavuje počet stran mnohoúhelník
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importuje soubor SVG jako čáry a křivky skici ve skutečné velikosti.
 Vložte soubor SVG přímo do náčrtu jako čáry a Bézierovy křivky ze skupiny {{ui:sketch.group.draw}} – fungují uzavřené obrysy i otevřené čáry ve velikosti ze souboru. Pokud soubor uvádí velikost stránky v milimetrech, centimetrech, palcích nebo bodech (`width="14.9906mm"`), jak to dělají exporty z CorelDRAW, Illustratoru nebo Inkscapu, dostanete právě tuto velikost, ať je vlastní souřadnicová mřížka souboru jakkoli jemná; soubor bez takové velikosti se čte tak, že jedna jednotka je jeden milimetr.
 Zvolte {{ui:sketch.importSvgConstruction}}, pokud chcete všechny importované čáry vložit v jednom kroku jako konstrukční čáry, připravené jako dráha pro tažení.
 => Importované čáry zůstanou vybrané, takže je můžete hned posunout, změnit velikost nebo umístit, a [[Ctrl]]+[[Z]] vrátí celý import v jednom kroku.
@@ -109,6 +116,7 @@ Nakreslíte-li naopak čáru přes jiné, layerling vloží bod v každém průs
 ### Výběr a úpravy
 
 ::: icon=select {{ui:sketch.select}}
+= Vybírá, přesouvá, mění velikost a otáčí body, čáry a obrysy.
 Klikněte na bod nebo čáru a táhněte pro jejich přesun.
 Kliknutím dovnitř uzavřeného obrysu vyberete celý obrys; uvnitř otvoru vybere otvor.
 => Můžete ho hned táhnout nebo měnit jeho velikost.
@@ -149,6 +157,7 @@ Odemknete ho kliknutím na zámek v jeho rohu, dokud je vybraný, nebo kliknutí
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Přidává body na čáru nebo je odebírá, přičemž obrys zůstává uzavřený.
 Kliknutím na úsek přidáte bod.
 => Nástroj zůstane vybraný, takže můžete přidat více bodů po sobě.
 S nástrojem {{ui:sketch.select}} přidá bod i dvojité kliknutí na čáru.
@@ -158,6 +167,7 @@ Kliknutím na bod ho odstraníte.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Odstraňuje body, čáry nebo jednotlivé části oblouku kliknutím či tažením.
 Kliknutím na bod nebo čáru je odstraníte.
 Přetažením okna přes více prvků odstraníte vše uvnitř.
 Je-li něco vybráno, tlačítko výběr smaže.
@@ -171,6 +181,7 @@ Přetáhněte jeden otevřený konec na druhý, například po smazání jedné 
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Vloží pod skicu předlohový obrázek k obkreslení.
 Vložte pod náčrt předlohový obrázek k obkreslení, viz [Obrázek jako předloha](#obrazek-jako-predloha).
 :::
 

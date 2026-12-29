@@ -255,6 +255,7 @@ function renderTable(rows, context) {
  * A card: one tool, or one thing to do, with what to do one step to a line (#1322).
  *
  *     ::: icon=line {{ui:sketch.line}} | [[1]]
+ *     = Draws straight lines from point to point.
  *     Click points one after another.
  *     => The length and angle of the new line show at the pointer.
  *     > A tip that belongs to this tool.
@@ -262,8 +263,9 @@ function renderTable(rows, context) {
  *
  * The head is the title, after `icon=NAME` the picture the toolbar shows for that tool (the names of
  * sketchReferenceIcons in SecondaryToolbar.tsx, handed in as `context.toolIcons`), and after a bar
- * what goes on the right, such as its key. Every line of the body is one step; `=>` marks what
- * happens then, `>` a tip. A line indented by two spaces carries on the one above it.
+ * what goes on the right, such as its key. An optional leading `= ` line gives a one-sentence summary
+ * shown under the title and used for the tool's hover card. Every other line of the body is one step;
+ * `=>` marks what happens then, `>` a tip. A line indented by two spaces carries on the one above it.
  */
 export function renderCard(head, body, context) {
   const parts = /^:::\s*(?:icon=([\w-]+)\s+)?(.+?)\s*$/.exec(head);
@@ -276,22 +278,35 @@ export function renderCard(head, body, context) {
     if (!file) throw new Error(`Unknown tool picture icon=${icon}`);
     picture = `<span class="card-icon"><img src="/assets/editor/${file}" alt="" width="30" height="30" loading="lazy"></span>`;
   }
+  let lead = "";
   const items = [];
   for (const line of body) {
     if (!line.trim()) continue;
-    if (/^ {2,}\S/.test(line) && items.length) {
-      items[items.length - 1].text += ` ${line.trim()}`;
-      continue;
+    if (/^ {2,}\S/.test(line)) {
+      if (items.length) {
+        items[items.length - 1].text += ` ${line.trim()}`;
+        continue;
+      }
+      if (lead) {
+        lead += ` ${line.trim()}`;
+        continue;
+      }
     }
     const text = line.trim();
     const result = /^=>\s*(.*)$/.exec(text);
     const tip = /^>\s?(.*)$/.exec(text);
+    const summary = !result && !lead && !items.length ? /^=\s+(.*)$/.exec(text) : null;
+    if (summary) {
+      lead = summary[1];
+      continue;
+    }
     items.push(result ? { kind: "result", text: result[1] } : tip ? { kind: "tip", text: tip[1] } : { kind: "step", text: text.replace(/^[-*]\s+/, "") });
   }
-  if (!items.length) throw new Error(`The card "${head}" is empty`);
-  const steps = items.map((item) => `<li class="${item.kind}">${renderInline(item.text, context)}</li>`).join("");
+  if (!items.length && !lead) throw new Error(`The card "${head}" is empty`);
+  const leadHtml = lead ? `<p class="card-lead">${renderInline(lead, context)}</p>` : "";
+  const steps = items.length ? `<ul class="card-steps">${items.map((item) => `<li class="${item.kind}">${renderInline(item.text, context)}</li>`).join("")}</ul>` : "";
   const keys = aside ? `<span class="card-keys">${renderInline(aside, context)}</span>` : "";
-  return `<div class="tool-card${icon ? "" : " no-icon"}"><div class="card-head">${picture}<span class="card-title">${renderInline(title, { ...context, bareNames: true })}</span>${keys}</div><ul class="card-steps">${steps}</ul></div>`;
+  return `<div class="tool-card${icon ? "" : " no-icon"}"><div class="card-head">${picture}<span class="card-title">${renderInline(title, { ...context, bareNames: true })}</span>${keys}</div>${leadHtml}${steps}</div>`;
 }
 
 /**
@@ -877,6 +892,8 @@ aside.tip > :last-child { margin-bottom: 0; }
 :root[data-theme="dark"][data-palette="graphite"] .card-icon { background: #e4e4e4; }
 .card-title { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .card-keys { margin-inline-start: auto; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.card-lead { margin: 2px 0 6px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.tool-card:not(.no-icon) .card-lead { padding-inline-start: 52px; }
 .card-steps { list-style: none; margin: 0; padding: 0; }
 .tool-card:not(.no-icon) .card-steps { padding-inline-start: 52px; }
 .card-steps li { position: relative; margin: 0; padding: 3px 0; padding-inline-start: 20px; }
@@ -886,7 +903,7 @@ aside.tip > :last-child { margin-bottom: 0; }
 .card-steps li.result { color: var(--accent); }
 .card-steps li.result a { text-decoration: underline; }
 .card-steps li.tip { margin: 6px 0 4px; padding: 7px 12px; border-radius: 8px; background: var(--tint); font-size: 15px; }
-@media (max-width: 560px) { .tool-card:not(.no-icon) .card-steps { padding-inline-start: 0; } }
+@media (max-width: 560px) { .tool-card:not(.no-icon) .card-lead, .tool-card:not(.no-icon) .card-steps { padding-inline-start: 0; } }
 .table-scroll { overflow-x: auto; margin: 0 0 16px; }
 table { border-collapse: collapse; font-size: 15px; min-width: 100%; }
 table.keys { table-layout: fixed; }
@@ -1143,8 +1160,72 @@ export function sectionTexts(markdown, position) {
   return texts;
 }
 
+/** The data rows of Markdown tables under one heading of a chapter, each as its trimmed cells. */
+export function sectionTableRows(markdown, position) {
+  const rows = [];
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  let heading = -1;
+  let code = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading !== position) continue;
+    if (/^\|/.test(line) && /^\|?[\s:|-]+\|?$/.test(lines[index + 1] ?? "")) {
+      index += 2;
+      while (index < lines.length && /^\|/.test(lines[index])) {
+        rows.push(lines[index].trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim()));
+        index += 1;
+      }
+      index -= 1;
+    }
+  }
+  return rows;
+}
+
+/** The `:::` tool cards under one heading of a chapter, each with its head, optional `= ` lead line, and body steps. */
+export function sectionCards(markdown, position) {
+  const cards = [];
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  let heading = -1;
+  let code = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading !== position) continue;
+    if (/^:::/.test(line) && !/^:::\s*$/.test(line)) {
+      const head = line;
+      let lead = "";
+      const steps = [];
+      index += 1;
+      while (index < lines.length && !/^:::\s*$/.test(lines[index])) {
+        const bodyLine = lines[index];
+        if (bodyLine.trim()) {
+          if (/^ {2,}\S/.test(bodyLine)) {
+            if (steps.length) steps[steps.length - 1] += ` ${bodyLine.trim()}`;
+            else if (lead) lead += ` ${bodyLine.trim()}`;
+          } else {
+            const text = bodyLine.trim();
+            const result = /^=>\s*(.*)$/.exec(text);
+            const tip = /^>\s?(.*)$/.exec(text);
+            const summary = !result && !lead && !steps.length ? /^=\s+(.*)$/.exec(text) : null;
+            if (summary) lead = summary[1];
+            else steps.push(result ? result[1] : tip ? tip[1] : text.replace(/^[-*]\s+/, ""));
+          }
+        }
+        index += 1;
+      }
+      cards.push({ head, lead, steps });
+    }
+  }
+  return cards;
+}
+
 /**
- * The help cards of the ribbon in one language (Discussion #3140): for each tool of TOOL_CARDS the words the guide has
+ * The help cards of the editor in one language (Discussion #3140): for each tool of TOOL_CARDS the words the guide has
  * about it, the address of their section and the tool's picture (toolPictureName). The text is
  * found by what a translation keeps: the place of its heading and the name of the button, `{{ui:key}}`.
  */
@@ -1158,8 +1239,21 @@ export function toolCards({ cards, chapters, english, messages, language, imageS
     const own = chapter.body === original.body;
     const position = own ? headingIds(original.body).indexOf(source.section) : englishHeadingPairs(chapter.body, original.body).findIndex((ids) => ids.includes(source.section));
     if (position < 0) throw new Error(`${where} finds no section ${source.section}`);
-    const texts = sectionTexts(chapter.body, position);
-    const written = source.key ? texts.find((text) => text.includes(`{{ui:${source.key}}}`)) : texts[0];
+    const token = source.key ? `{{ui:${source.key}}}` : "";
+    let written;
+    if (source.from === "table") {
+      const rows = sectionTableRows(chapter.body, position);
+      const row = rows.find((cells) => cells.some((cell) => cell.includes(token)));
+      const cellIndex = row ? row.findIndex((cell) => cell.includes(token)) : -1;
+      written = cellIndex >= 0 ? row[cellIndex + 1] : undefined;
+    } else if (source.from === "card") {
+      const sectionCardList = sectionCards(chapter.body, position);
+      const card = sectionCardList.find((entry) => entry.head.includes(token));
+      written = card ? (card.lead || card.steps[0]) : undefined;
+    } else {
+      const texts = sectionTexts(chapter.body, position);
+      written = source.key ? texts.find((text) => text.includes(token)) : texts[0];
+    }
     if (!written) throw new Error(`${where} finds no text about it in ${source.section}`);
     const text = plainText(renderInline(written, { language, messages, references: undefined }));
     const picture = toolPictureName(id);

@@ -24,6 +24,7 @@ Le ruban en mode esquisse est divisé en zones. Ci-dessous, chaque outil dispose
 ### Outils de dessin
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Trace des lignes droites d'un point à l'autre.
 Cliquez des points l'un après l'autre.
 Maintenez [[Maj]] pour accrocher la nouvelle ligne par pas de 15°, horizontale et verticale comprises.
 Un appui sur [[X]] ou [[Y]] garde plutôt la ligne exactement horizontale ou verticale jusqu’au clic ; une ligne pointillée et un message en haut le signalent, et la même touche à nouveau la libère.
@@ -34,6 +35,7 @@ Pour taper sa longueur, voir [Lignes par numéros](#lignes-par-numeros).
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Trace un arc de cercle passant par trois points.
 Cliquez les deux extrémités de l'arc.
 Cliquez un troisième point par lequel passe l'arc.
 => Jusqu'à ce troisième clic, un aperçu suit le pointeur ; ensuite, le message indique le rayon.
@@ -43,6 +45,7 @@ Cliquez un troisième point par lequel passe l'arc.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Trace des courbes de Bézier avec des poignées que l'on étire à chaque point.
 Cliquez un point et faites glisser dans la direction où la ligne doit continuer, comme avec l'outil plume d'Illustrator ou d'Inkscape.
 => Plus vous tirez loin, plus elle se courbe.
 => Le tronçon vers le nouveau point se courbe pendant que vous tirez, vous voyez donc ce que vous obtenez.
@@ -54,6 +57,7 @@ Cliquez un point et faites glisser dans la direction où la ligne doit continuer
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Trace une courbe fluide passant par les points cliqués.
 Cliquez des points l'un après l'autre.
 => Il trace un chemin fluide à travers les points sur lesquels vous cliquez.
 > Aux deux extrémités d'une ligne ouverte, la courbe file droit vers le point suivant, si bien que le premier et le dernier tronçon se courbent moins que les autres. Pour en courber un davantage, sélectionnez son point d'extrémité avec {{ui:sketch.select}} et tirez sur sa poignée. Dans un contour fermé, tous les points se courbent de la même façon.
@@ -68,6 +72,7 @@ Si vous passez à {{ui:sketch.line}}, {{ui:sketch.bezier}} ou {{ui:sketch.smooth
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Dessine à main levée des traits convertis en points et courbes modifiables.
 Dessinez au stylet, au doigt ou à la souris, comme sur du papier.
 => Quand vous le levez, la ligne devient des points ordinaires : un coin là où elle a tourné net, des points lisses entre les deux, juste autant que la forme en demande, si bien que chacun se déplace ensuite.
 Zoomez pour les détails fins : plus vous regardez de près, plus la ligne suit fidèlement votre main.
@@ -84,6 +89,7 @@ Commencez ou finissez un trait sur une extrémité ouverte pour prolonger cette 
 ### Formes
 
 ::: {{ui:sketch.addShape}}
+= Place un contour prêt à l'emploi : rectangle, cercle, polygone ou étoile.
 Choisissez un contour prêt à l'emploi : {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (un disque avec des trous), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, un {{ui:sketch.polygon}} ou une {{ui:sketch.star}}.
 Cliquez dessus pour la porter avec le pointeur puis cliquez où la poser (si {{ui:workspace.cruise}} est désactivé, elle se place à l'origine de l'esquisse ; [[Esc]] annule), ou faites-la glisser du menu jusqu'à l'endroit souhaité. La nouvelle forme reste aussitôt sélectionnée.
 Au bas du menu, {{ui:sketch.polygonSides}} définit le nombre de côtés du polygone et de pointes de l'étoile, et {{ui:sketch.starInner}} la profondeur des vallées de l'étoile vers le milieu (10 à 90 pour cent du rayon extérieur).
@@ -93,6 +99,7 @@ Au bas du menu, {{ui:sketch.polygonSides}} définit le nombre de côtés du poly
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importe un fichier SVG en lignes et courbes d'esquisse à sa taille réelle.
 Importez un fichier SVG directement dans l'esquisse sous forme de lignes et de courbes de Bézier depuis le groupe {{ui:sketch.group.draw}} — les contours fermés comme les tracés ouverts fonctionnent, à la taille indiquée dans le fichier. Si le fichier indique la taille de sa page en millimètres, centimètres, pouces ou points (`width="14.9906mm"`), comme le font les exports de CorelDRAW, Illustrator ou Inkscape, c'est cette taille que vous obtenez, quelle que soit la finesse de la grille de coordonnées du fichier ; un fichier sans une telle taille est lu avec une unité pour un millimètre.
 Choisissez {{ui:sketch.importSvgConstruction}} pour importer toutes les lignes en lignes de construction en une seule étape, prêtes à servir de chemin de balayage.
 => Les lignes importées restent sélectionnées afin que vous puissiez les déplacer, les redimensionner ou les placer aussitôt, et [[Ctrl]]+[[Z]] annule toute l'importation en une étape.
@@ -109,6 +116,7 @@ Tracez plutôt une ligne en travers d'autres, et layerling place un point à cha
 ### Sélectionner et modifier
 
 ::: icon=select {{ui:sketch.select}}
+= Sélectionne, déplace, redimensionne et fait pivoter points, lignes et contours.
 Cliquez sur un point ou une ligne et faites glisser pour le déplacer.
 Cliquez à l'intérieur d'un contour fermé pour sélectionner tout le contour ; à l'intérieur d'un trou, il choisit le trou.
 => Vous pouvez le faire glisser ou le redimensionner immédiatement.
@@ -149,6 +157,7 @@ Pour le libérer, cliquez sur le cadenas dans son coin tant qu'il est sélection
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Ajoute des points sur une ligne ou en retire tout en gardant le contour fermé.
 Cliquez sur une section pour ajouter un point.
 => L’outil reste sélectionné, vous pouvez donc ajouter plusieurs points à la suite.
 Avec {{ui:sketch.select}}, un double-clic sur une ligne y ajoute aussi un point.
@@ -158,6 +167,7 @@ Cliquez sur un point pour le supprimer.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Supprime les points, lignes ou portions d'arc cliqués ou balayés.
 Cliquez sur un point ou une ligne pour l'enlever.
 Tirez une fenêtre sur plusieurs pour enlever tout ce qu'elle contient.
 Avec une sélection, le bouton efface la sélection.
@@ -171,6 +181,7 @@ Tirez une extrémité ouverte sur l'autre, par exemple après avoir effacé un c
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Place une image modèle sous l'esquisse pour la décalquer.
 Placez une image modèle sous l'esquisse pour la décalquer, voir [Une image comme modèle](#une-image-comme-modele).
 :::
 

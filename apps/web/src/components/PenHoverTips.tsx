@@ -5,27 +5,52 @@ import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { ToolCardPicture } from "@/components/ToolCardPicture";
 import { getLanguage } from "@/lib/i18n";
 import { loadToolCards, toolWithCard, type ToolCard } from "@/lib/toolCardIndex";
-import { holdTitle, hoverTipFor, hoverTitled, hoverTitleOf, PEN_TIP_HEIGHT, penTipPosition, type PenTipRect } from "@/lib/penHoverTip";
+import { holdTitle, hoverTipFor, hoverTitled, hoverTitleOf, PEN_TIP_HEIGHT, penTipPosition, sideTipPosition, type PenTipRect } from "@/lib/penHoverTip";
 
 /** The pointer has to rest on a control this long before its name appears, as a mouse waits for a tooltip. */
 const SHOW_DELAY_MS = 350;
-/** And this long before a tool of the ribbon explains itself in a card (Discussion #3140): whoever knows the tool has clicked by then. */
+/** And this long before a tool explains itself in a card (Discussion #3140): whoever knows the tool has clicked by then. */
 const CARD_DELAY_MS = 1000;
 /** Half of .tool-help-card's width. */
 const CARD_HALF_WIDTH = 160;
 
-/** `height` is the bubble's height the place was worked out for; `anchor` and `preferAbove` work it out again. */
-type Tip = { text: string; left: number; top: number; above: boolean; height: number; anchor: PenTipRect; preferAbove: boolean; card?: ToolCard };
+/** `height` is the bubble's height the place was worked out for; `anchor`, `bar` and `preferAbove` work it out again. */
+type Tip = { text: string; left: number; top: number; above: boolean; height: number; anchor: PenTipRect; bar?: PenTipRect; preferAbove: boolean; card?: ToolCard };
 
 /**
- * Where a card hangs: at its button's middle, but under the whole row of tools it stands in, also in the open box of a
- * folded group, so it does not cover the tools beside it. A column of tools (the floating favourites) counts by the button.
+ * Where a card hangs: for a vertical bar (the view bar, measure bar or vertical favourites bar), beside the whole bar
+ * so neighbouring buttons stay clear; for a ribbon row or horizontal bar, at its button's middle under the whole row.
  */
-function cardAnchor(element: Element): PenTipRect {
+function cardAnchor(element: Element): { anchor: PenTipRect; bar?: PenTipRect } {
   const box = element.getBoundingClientRect();
+  const rect = { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+  const bar = element.closest(".camera-controls")?.getBoundingClientRect();
+  if (bar && bar.width > 0 && bar.height > 0) {
+    // A floating favourites bar laid out as a single horizontal row behaves like a ribbon row.
+    if (bar.width > bar.height * 1.4 && bar.height < 120) {
+      return { anchor: { left: box.left, right: box.right, top: bar.top, bottom: bar.bottom } };
+    }
+    return { anchor: rect, bar: { left: bar.left, right: bar.right, top: bar.top, bottom: bar.bottom } };
+  }
   const row = element.closest(".toolbar-section-tools")?.getBoundingClientRect();
   const beside = row && row.height > 0 && row.height < 200 ? row : box;
-  return { left: box.left, right: box.right, top: beside.top, bottom: beside.bottom };
+  return { anchor: { left: box.left, right: box.right, top: beside.top, bottom: beside.bottom } };
+}
+
+function isRtlDocument() {
+  return document.documentElement.dir === "rtl" || getComputedStyle(document.documentElement).direction === "rtl";
+}
+
+function cardPosition(
+  anchor: PenTipRect,
+  bar: PenTipRect | undefined,
+  viewport: { width: number; height: number },
+  height: number,
+  width = CARD_HALF_WIDTH * 2,
+) {
+  return bar
+    ? sideTipPosition(anchor, bar, viewport, height, width, isRtlDocument())
+    : penTipPosition(anchor, viewport, false, height, width / 2);
 }
 
 function runsAsInstalledApp() {
@@ -105,9 +130,9 @@ export function PenHoverTips({ skip, cards = false }: { skip?: (element: Element
           const text = hoverTitleOf(found.element);
           // Meanwhile the pointer may have moved on, or a click put the bubble away.
           if (!card || !text || cardTimer !== asked || current !== found.element || !found.element.isConnected) return;
-          const anchor = cardAnchor(found.element);
-          const position = penTipPosition(anchor, { width: window.innerWidth, height: window.innerHeight }, false, PEN_TIP_HEIGHT, CARD_HALF_WIDTH);
-          setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, anchor, preferAbove: false, card });
+          const { anchor, bar } = cardAnchor(found.element);
+          const position = cardPosition(anchor, bar, { width: window.innerWidth, height: window.innerHeight }, PEN_TIP_HEIGHT);
+          setTip({ text, left: position.left, top: position.top, above: position.above, height: PEN_TIP_HEIGHT, anchor, bar, preferAbove: false, card });
         });
       }, CARD_DELAY_MS);
     };
@@ -139,9 +164,13 @@ export function PenHoverTips({ skip, cards = false }: { skip?: (element: Element
   const bubble = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!tip || !bubble.current) return;
-    const height = Math.ceil(bubble.current.getBoundingClientRect().height);
+    const rect = bubble.current.getBoundingClientRect();
+    const height = Math.ceil(rect.height);
     if (!height || height === tip.height) return;
-    const position = penTipPosition(tip.anchor, { width: window.innerWidth, height: window.innerHeight }, tip.preferAbove, height, tip.card ? CARD_HALF_WIDTH : undefined);
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const position = tip.card
+      ? cardPosition(tip.anchor, tip.bar, viewport, height, rect.width > 0 ? Math.ceil(rect.width) : CARD_HALF_WIDTH * 2)
+      : penTipPosition(tip.anchor, viewport, tip.preferAbove, height);
     setTip({ ...tip, left: position.left, top: position.top, above: position.above, height });
   }, [tip]);
 

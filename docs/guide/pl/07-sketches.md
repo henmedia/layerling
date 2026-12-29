@@ -24,6 +24,7 @@ Wstążka w trybie szkicu jest podzielona na sekcje. Niżej każde narzędzie ma
 ### Narzędzia rysowania
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Rysuje linie proste od punktu do punktu.
 Klikaj punkty jeden po drugim.
 Przytrzymaj [[Shift]], aby nowa linia przyciągała się co 15°, także poziomo i pionowo.
 Stuknięcie [[X]] lub [[Y]] utrzymuje zamiast tego linię dokładnie poziomo lub pionowo aż do kliknięcia; pokazują to przerywana linia i komunikat u góry, a ten sam klawisz ponownie ją zwalnia.
@@ -34,6 +35,7 @@ Jak wpisać, jak długa ma być, opisuje część [Linie liczbami](#linie-liczba
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Rysuje łuk okręgu przechodzący przez trzy punkty.
 Kliknij dwa końce łuku.
 Kliknij trzeci punkt, przez który ma przechodzić łuk.
 => Do trzeciego kliknięcia za wskaźnikiem podąża podgląd; po tym kliknięciu komunikat podaje promień.
@@ -43,6 +45,7 @@ Kliknij trzeci punkt, przez który ma przechodzić łuk.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Rysuje krzywe Béziera z uchwytami wyciąganymi w każdym punkcie.
 Kliknij punkt i przeciągnij w kierunku, w którym linia ma biec dalej, jak narzędziem pióra w Illustratorze albo Inkscape.
 => Im dalej przeciągniesz, tym mocniej się wygina.
 => Odcinek do nowego punktu wygina się w trakcie przeciągania, więc widzisz, co dostaniesz.
@@ -54,6 +57,7 @@ Kliknij punkt i przeciągnij w kierunku, w którym linia ma biec dalej, jak narz
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Prowadzi płynną krzywą przez klikane punkty.
 Klikaj punkty jeden po drugim.
 => Przez klikane punkty prowadzi płynną ścieżkę.
 > Na obu końcach otwartej linii krzywa biegnie prosto do następnego punktu, więc pierwszy i ostatni odcinek wyginają się mniej niż pozostałe. Aby któryś wygiąć mocniej, zaznacz jego punkt końcowy narzędziem {{ui:sketch.select}} i przeciągnij jego uchwyt. W zamkniętym konturze wszystkie punkty wyginają się jednakowo.
@@ -68,6 +72,7 @@ Jeśli w trakcie rysowania ciągu przełączysz się na {{ui:sketch.line}}, {{ui
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Rysuje odręczne pociągnięcia zamieniane na edytowalne punkty i krzywe.
 Rysuj piórkiem, palcem albo myszą jak na papierze.
 => Gdy je podniesiesz, linia zmieni się w zwykłe punkty: narożnik tam, gdzie ostro skręciła, gładkie punkty pomiędzy, tylko tyle, ile potrzebuje kształt, więc każdy da się potem przeciągnąć.
 Przybliż widok dla drobnych szczegółów: im bliżej patrzysz, tym wierniej linia podąża za ręką.
@@ -84,6 +89,7 @@ Zacznij albo zakończ pociągnięcie na otwartym końcu, aby przedłużyć tę l
 ### Kształty
 
 ::: {{ui:sketch.addShape}}
+= Wstawia gotowy obrys, taki jak prostokąt, koło, wielokąt lub gwiazda.
 Wybierz gotowy kontur: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (tarcza z otworami), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} albo {{ui:sketch.star}}.
 Kliknij go, aby przenieść go kursorem i kliknij w wybranym miejscu (gdy {{ui:workspace.cruise}} jest wyłączone, trafia do początku układu szkicu; [[Esc]] anuluje), albo przeciągnij go z menu tam, gdzie chcesz. Nowy kształt pozostaje od razu zaznaczony.
 Na dole menu {{ui:sketch.polygonSides}} ustawia liczbę boków wielokąta i ramion gwiazdy, a {{ui:sketch.starInner}} to, jak głęboko wcięcia gwiazdy sięgają do środka (od 10 do 90 procent promienia zewnętrznego).
@@ -93,6 +99,7 @@ Na dole menu {{ui:sketch.polygonSides}} ustawia liczbę boków wielokąta i rami
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importuje plik SVG jako linie i krzywe szkicu w rzeczywistym rozmiarze.
 Wczytaj plik SVG bezpośrednio do szkicu jako linie i krzywe Béziera z grupy {{ui:sketch.group.draw}} — działają zarówno zamknięte kontury, jak i otwarte linie, w rozmiarze zapisanym w pliku. Jeśli plik podaje rozmiar strony w milimetrach, centymetrach, calach lub punktach (`width="14.9906mm"`), jak robią to eksporty z CorelDRAW, Illustratora czy Inkscape'a, dostajesz dokładnie ten rozmiar, bez względu na to, jak gęsta jest własna siatka współrzędnych pliku; plik bez takiego rozmiaru jest czytany tak, że jedna jednostka to jeden milimetr.
 Wybierz {{ui:sketch.importSvgConstruction}}, aby zaimportować wszystkie linie od razu jako linie konstrukcyjne w jednym kroku, gotowe jako ścieżka przeciągnięcia.
 => Zaimportowane linie pozostają zaznaczone, więc możesz je od razu przesunąć, przeskalować lub ustawić, a [[Ctrl]]+[[Z]] cofa cały import w jednym kroku.
@@ -109,6 +116,7 @@ Jeśli natomiast narysujesz linię w poprzek innych, layerling postawi punkt na 
 ### Zaznaczanie i zmiany
 
 ::: icon=select {{ui:sketch.select}}
+= Zaznacza, przesuwa, skaluje i obraca punkty, linie oraz obrysy.
 Kliknij punkt albo linię i przeciągnij, aby ją przesunąć.
 Kliknij wewnątrz zamkniętego konturu, aby zaznaczyć cały kontur. Wewnątrz otworu wybiera otwór.
 => Od razu możesz go przeciągnąć albo zmienić jego rozmiar.
@@ -149,6 +157,7 @@ Aby go uwolnić, kliknij kłódkę w jego narożniku, gdy jest zaznaczony, albo 
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Dodaje punkty na linii lub usuwa je, zachowując zamknięty obrys.
 Kliknij odcinek, aby dodać punkt.
 => Narzędzie pozostaje wybrane, więc możesz dodać kilka punktów jeden po drugim.
 Z narzędziem {{ui:sketch.select}} dwukrotne kliknięcie linii też dodaje tam punkt.
@@ -158,6 +167,7 @@ Kliknij punkt, aby go usunąć.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Usuwa kliknięte lub przeciągnięte punkty, linie oraz fragmenty łuków.
 Kliknij punkt albo linię, aby je usunąć.
 Przeciągnij okno nad kilkoma, aby usunąć wszystko w jego wnętrzu.
 Gdy coś jest zaznaczone, przycisk wymazuje zaznaczenie.
@@ -171,6 +181,7 @@ Przeciągnij jeden otwarty koniec na drugi, na przykład po wymazaniu jednego bo
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Umieszcza obraz wzorcowy pod szkicem do odrysowania.
 Podłóż pod szkic obraz wzorcowy, aby go obrysować, zobacz [Obraz jako wzorzec](#obraz-jako-wzorzec).
 :::
 

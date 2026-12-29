@@ -16,12 +16,56 @@ export type PenTipRect = { left: number; right: number; top: number; bottom: num
 
 export function penTipPosition(rect: PenTipRect, viewport: { width: number; height: number }, preferAbove = false, height = PEN_TIP_HEIGHT, halfWidth = PEN_TIP_HALF_WIDTH) {
   const centre = (rect.left + rect.right) / 2;
-  const left = Math.min(Math.max(centre, halfWidth + 8), Math.max(viewport.width - halfWidth - 8, halfWidth + 8));
+  const effectiveHalf = Math.min(halfWidth, Math.max(0, (viewport.width - 16) / 2));
+  const left = Math.min(Math.max(centre, effectiveHalf + 8), Math.max(viewport.width - effectiveHalf - 8, effectiveHalf + 8));
   const below = rect.bottom + PEN_TIP_GAP;
   const fitsBelow = below + height <= viewport.height;
   const fitsAbove = rect.top - PEN_TIP_GAP - height >= 8;
   const above = preferAbove ? fitsAbove || !fitsBelow : !fitsBelow;
   return { left, top: above ? Math.max(rect.top - PEN_TIP_GAP, height + 8) : below, above };
+}
+
+/**
+ * Where a help card stands for a button in a vertical bar (the view bar, measure bar or vertical favourites bar):
+ * clear of the whole bar on the side with room (right first in LTR, left first in RTL), aligned with the button
+ * and clamped to the viewport. When neither side fits (a narrow window or a bar dragged to the middle), it goes
+ * clear below or above the bar if there is room, otherwise on the wider side clamped inside the viewport.
+ */
+export function sideTipPosition(
+  button: PenTipRect,
+  bar: PenTipRect,
+  viewport: { width: number; height: number },
+  height = PEN_TIP_HEIGHT,
+  width = 320,
+  rtl = false,
+) {
+  const cardWidth = Math.min(width, Math.max(0, viewport.width - 16));
+  const half = cardWidth / 2;
+  const spaceRight = viewport.width - bar.right - PEN_TIP_GAP - 8;
+  const spaceLeft = bar.left - PEN_TIP_GAP - 8;
+  const fitsRight = spaceRight >= cardWidth;
+  const fitsLeft = spaceLeft >= cardWidth;
+  const clampTop = () => {
+    const ideal = (button.top + button.bottom) / 2 - height / 2;
+    return Math.min(Math.max(ideal, 8), Math.max(8, viewport.height - height - 8));
+  };
+  if (rtl ? fitsLeft : fitsRight) {
+    return { left: rtl ? bar.left - PEN_TIP_GAP - half : bar.right + PEN_TIP_GAP + half, top: clampTop(), above: false };
+  }
+  if (rtl ? fitsRight : fitsLeft) {
+    return { left: rtl ? bar.right + PEN_TIP_GAP + half : bar.left - PEN_TIP_GAP - half, top: clampTop(), above: false };
+  }
+  // Neither side fits the full card beside the bar: go clear below or above the bar when it fits.
+  const fitsBelow = bar.bottom + PEN_TIP_GAP + height <= viewport.height - 8;
+  const fitsAbove = bar.top - PEN_TIP_GAP - height >= 8;
+  if (fitsBelow || fitsAbove) {
+    return penTipPosition({ left: button.left, right: button.right, top: bar.top, bottom: bar.bottom }, viewport, !fitsBelow, height, half);
+  }
+  // Narrow and low viewport: place on the wider side, clamped inside the viewport.
+  const putRight = rtl ? spaceRight > spaceLeft : spaceRight >= spaceLeft;
+  const rawLeft = putRight ? bar.right + PEN_TIP_GAP + half : bar.left - PEN_TIP_GAP - half;
+  const left = Math.min(Math.max(rawLeft, half + 8), Math.max(viewport.width - half - 8, half + 8));
+  return { left, top: clampTop(), above: false };
 }
 
 /**

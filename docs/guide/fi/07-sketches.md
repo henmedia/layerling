@@ -24,6 +24,7 @@ Luonnostilan valintanauha on jaettu osa-alueisiin. Alla jokaisella työkalulla o
 ### Piirtotyökalut
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Piirtää suoria viivoja pisteestä pisteeseen.
 Napsauta pisteitä peräkkäin.
 Pidä [[Shift]] painettuna kohdistaaksesi uuden viivan 15° askelin, mukaan lukien vaaka- ja pystysuunnat.
 Napautus [[X]] tai [[Y]] pitää sen sijaan viivan täsmälleen vaakasuorana tai pystysuorana, kunnes napsautat; katkoviiva ja ilmoitus ylhäällä näyttävät sen, ja sama näppäin uudelleen vapauttaa sen.
@@ -34,6 +35,7 @@ Jos haluat syöttää pituuden numeroina, katso [Viivat numeroilla](#lines-by-nu
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Piirtää ympyränkaaren kolmen pisteen kautta.
 Napsauta kaaren kaksi päätepistettä.
 Napsauta kolmas piste, jonka kautta kaari kulkee.
 => Kolmanteen napsautukseen asti esikatselu seuraa osoitinta; sen jälkeen ilmoitus kertoo säteen.
@@ -43,6 +45,7 @@ Napsauta kolmas piste, jonka kautta kaari kulkee.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Piirtää Bézier-käyriä kahvoilla, joita vedät jokaisesta pisteestä.
 Napsauta pistettä ja vedä suuntaan, johon viivan tulee jatkua, kuten Illustratorin tai Inkscapen kynätyökalulla.
 => Mitä pidemmälle vedät, sitä enemmän viiva kaartuu.
 => Osuus uuteen pisteeseen taipuu mukana vetäessäsi, joten näet heti tuloksen.
@@ -54,6 +57,7 @@ Napsauta pistettä ja vedä suuntaan, johon viivan tulee jatkua, kuten Illustrat
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Piirtää pehmeän, sulavan käyrän napsautettujen pisteiden kautta.
 Napsauta pisteitä peräkkäin.
 => Työkalu piirtää sujuvan kaaren napsauttamiesi pisteiden kautta.
 > Avoimen viivan molemmissa päissä käyrä suuntautuu suoraan kohti seuraavaa pistettä, joten ensimmäinen ja viimeinen osuus kaartuvat muita vähemmän. Jos haluat taivuttaa jompaakumpaa enemmän, valitse sen päätepiste työkalulla {{ui:sketch.select}} ja vedä sen kahvasta. Suljetussa ääriviivassa jokainen piste taipuu samalla tavoin.
@@ -68,6 +72,7 @@ Jos vaihdat kesken ketjun työkaluun {{ui:sketch.line}}, {{ui:sketch.bezier}} ta
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Piirtää vapaalla kädellä viivoja, jotka muuttuvat muokattaviksi pisteiksi ja käyriksi.
 Piirrä kynällä, sormella tai hiirellä kuin paperille.
 => Kun nostat kynän tai päästät irti, viiva muuttuu tavallisiksi pisteiksi: jyrkkiin kohtiin tulee kulmapiste, niiden väliin pehmeitä pisteitä, vain sen verran kuin muoto tarvitsee, joten jokaista voi vetää jälkikäteen.
 Lähennä tarkkoja yksityiskohtia varten: mitä lähempää katsot, sitä tarkemmin viiva seuraa kättäsi.
@@ -84,6 +89,7 @@ Aloita tai päätä veto avoimesta päästä jatkaaksesi kyseistä viivaa, jollo
 ### Muodot
 
 ::: {{ui:sketch.addShape}}
+= Lisää valmiin muodon, kuten suorakulmion, ympyrän, monikulmion tai tähden.
 Valitse valmis ääriviiva: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (reikäinen kiekko), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} tai {{ui:sketch.star}}.
 Napsauta sitä kantaaksesi sitä osoittimen mukana ja napsauta haluamaasi kohtaan (kun {{ui:workspace.cruise}} on pois päältä, se asettuu luonnoksen origoon; [[Esc]] peruuttaa), tai vedä se valikosta haluamaasi kohtaan. Uusi muoto pysyy heti valittuna.
 Valikon alaosassa asetus {{ui:sketch.polygonSides}} määrittää monikulmion sivujen ja tähden sakaroiden määrän, ja {{ui:sketch.starInner}} säätää kuinka syvälle sisään tähden lovet ulottuvat (10–90 prosenttia ulkosäteestä).
@@ -93,6 +99,7 @@ Valikon alaosassa asetus {{ui:sketch.polygonSides}} määrittää monikulmion si
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Tuo SVG-tiedoston luonnokseen viivoina ja käyrinä oikeassa koossaan.
 Tuo SVG-tiedosto suoraan luonnokseen viivoina ja Bézier-käyrinä {{ui:sketch.group.draw}}-ryhmästä – sekä suljetut ääriviivat että avoimet viivat toimivat tiedoston antamassa koossa. Jos tiedosto ilmoittaa sivukokonsa millimetreinä, senttimetreinä, tuumina tai pisteinä (`width="14.9906mm"`), kuten CorelDRAW-, Illustrator- ja Inkscape-viennit tekevät, saat juuri sen koon, oli tiedoston oma koordinaattiruudukko kuinka tiheä tahansa; tiedosto ilman tällaista kokoa luetaan niin, että yksi yksikkö on yksi millimetri.
 Valitse {{ui:sketch.importSvgConstruction}} tuodaksesi kaikki viivat apuviivoina yhdellä kertaa, valmiina pyyhkäisypoluksi.
 => Tuodut viivat jäävät valituiksi, jotta voit siirtää, skaalata tai sijoittaa ne heti, ja [[Ctrl]]+[[Z]] kumoaa koko tuonnin yhdellä askeleella.
@@ -109,6 +116,7 @@ Jos sen sijaan piirrät viivan muiden viivojen yli, layerling lisää pisteen jo
 ### Valinta ja muokkaus
 
 ::: icon=select {{ui:sketch.select}}
+= Valitsee, siirtää, skaalaa ja kääntää pisteitä, viivoja ja ääriviivoja.
 Napsauta pistettä tai viivaa ja siirrä sitä vetämällä.
 Napsauta suljetun ääriviivan sisäpuolelta valitaksesi koko ääriviivan; reiän sisällä napsautus valitsee reiän.
 => Voit siirtää sitä tai muuttaa sen kokoa heti.
@@ -149,6 +157,7 @@ Vapauta se napsauttamalla sen kulmassa olevaa riippulukkoa sen ollessa valittuna
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Lisää pisteitä viivalle tai poistaa pisteitä pitäen ääriviivan suljettuna.
 Napsauta viivaosuutta lisätäksesi siihen pisteen.
 => Työkalu pysyy valittuna, joten voit lisätä useita pisteitä peräkkäin.
 Kun työkalu {{ui:sketch.select}} on käytössä, myös viivan kaksoisnapsautus lisää siihen pisteen.
@@ -158,6 +167,7 @@ Napsauta pistettä poistaaksesi sen.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Poistaa pisteitä, viivoja tai yksittäisiä kaaren osia napsauttamalla tai vetämällä.
 Napsauta pistettä tai viivaa poistaaksesi sen.
 Vedä valintaruutu usean kohteen yli poistaaksesi kaiken sen sisällä olevan.
 Kun jotakin on valittuna, painike pyyhkii valinnan pois.
@@ -171,6 +181,7 @@ Vedä toinen avoin pää toisen päälle, esimerkiksi kun olet pyyhkinyt yhden s
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Asettaa mallikuvan luonnoksen alle piirtämistä varten.
 Aseta luonnoksen alle mallikuva jäljentämistä varten, katso [Kuva mallipohjana](#a-picture-as-template).
 :::
 

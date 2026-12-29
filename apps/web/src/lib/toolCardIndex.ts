@@ -7,9 +7,10 @@ import { TOOL_CARDS } from "@/lib/toolCards";
 export type ToolCard = { t: string; u: string; p?: string; w?: number; h?: number };
 export type ToolCardIndex = Record<string, ToolCard>;
 
-/** The tool of the ribbon an element belongs to, "" for one without a card (Copy and Undo say all with their names). */
+/** The tool an element belongs to (`data-tool-card`, falling back to `data-favorite-id`), "" for one without a card. */
 export function toolWithCard(element: Element | null): string {
-  const id = element?.closest("[data-favorite-id]")?.getAttribute("data-favorite-id") ?? "";
+  const marked = element?.closest("[data-tool-card], [data-favorite-id]");
+  const id = marked?.getAttribute("data-tool-card") ?? marked?.getAttribute("data-favorite-id") ?? "";
   return Object.hasOwn(TOOL_CARDS, id) ? id : "";
 }
 

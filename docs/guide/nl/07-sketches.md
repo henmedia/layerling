@@ -24,6 +24,7 @@ Het lint in de schetsmodus is in gebieden verdeeld. Hieronder heeft elk gereedsc
 ### Tekengereedschappen
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Tekent rechte lijnen van punt naar punt.
 Klik punten na elkaar aan.
 Houd [[Shift]] ingedrukt om de nieuwe lijn in stappen van 15° vast te klikken, horizontaal en verticaal inbegrepen.
 Een tik op [[X]] of [[Y]] houdt de lijn in plaats daarvan precies waterpas of loodrecht tot je klikt; een gestreepte lijn en een melding bovenaan laten het zien, en dezelfde toets nogmaals laat weer los.
@@ -34,6 +35,7 @@ Om in te typen hoe lang hij moet worden, zie [Lijnen met getallen](#lijnen-met-g
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Tekent een cirkelboog door drie punten.
 Klik de twee uiteinden van de boog aan.
 Klik een derde punt aan waar de boog doorheen loopt.
 => Tot die derde klik volgt een voorbeeld de aanwijzer; daarna noemt de melding de straal.
@@ -43,6 +45,7 @@ Klik een derde punt aan waar de boog doorheen loopt.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Tekent Bézierkrommen met handvatten die je bij elk punt uittrekt.
 Klik een punt en sleep in de richting waarin de lijn verder moet, zoals met het pengereedschap in Illustrator of Inkscape.
 => Hoe verder je sleept, hoe sterker hij buigt.
 => Het stuk naar het nieuwe punt buigt mee terwijl je sleept, zodat je ziet wat je krijgt.
@@ -54,6 +57,7 @@ Klik een punt en sleep in de richting waarin de lijn verder moet, zoals met het 
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Tekent een vloeiende kromme door de punten waarop je klikt.
 Klik punten na elkaar aan.
 => Hij legt een vloeiende baan door de punten die je klikt.
 > Aan de twee uiteinden van een open lijn loopt de kromme recht op het volgende punt af, dus het eerste en het laatste stuk buigen minder dan de andere. Om er een meer te buigen selecteer je zijn eindpunt met {{ui:sketch.select}} en sleep je aan zijn handgreep. In een gesloten omtrek buigen alle punten even sterk.
@@ -68,6 +72,7 @@ Schakel je midden in de reeks over op {{ui:sketch.line}}, {{ui:sketch.bezier}} o
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Tekent uit de vrije hand lijnen die bewerkbare punten en krommen worden.
 Teken met pen, vinger of muis, zoals op papier.
 => Als je loslaat wordt de lijn gewone punten: een hoek waar hij scherp afboog, gladde punten daartussen, maar zoveel als de vorm nodig heeft, zodat je elk punt daarna kunt verslepen.
 Zoom in voor fijne details: hoe dichterbij je kijkt, hoe nauwer de lijn je hand volgt.
@@ -84,6 +89,7 @@ Begin of eindig een streek bij een open uiteinde om die lijn voort te zetten, zo
 ### Vormen
 
 ::: {{ui:sketch.addShape}}
+= Plaatst een kant-en-klare vorm zoals een rechthoek, cirkel, veelhoek of ster.
 Kies een kant-en-klare omtrek: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (een schijf met gaten), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, een {{ui:sketch.polygon}} of een {{ui:sketch.star}}.
 Klik erop om hem met de aanwijzer mee te nemen en klik waar hij moet komen (staat {{ui:workspace.cruise}} uit, dan komt hij in de oorsprong van de schets; [[Esc]] annuleert), of sleep hem uit het menu naar de plek waar je hem wilt hebben. De nieuwe vorm blijft meteen geselecteerd.
 Onderaan het menu stelt {{ui:sketch.polygonSides}} het aantal zijden van de veelhoek en het aantal punten van de ster in, en {{ui:sketch.starInner}} hoe diep de dalen van de ster naar het midden reiken (10 tot 90 procent van de buitenstraal).
@@ -93,6 +99,7 @@ Onderaan het menu stelt {{ui:sketch.polygonSides}} het aantal zijden van de veel
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importeert een SVG-bestand als schetslijnen en krommen op ware grootte.
 Haal een SVG-bestand rechtstreeks vanuit de groep {{ui:sketch.group.draw}} als lijnen en Bézierkrommen de schets in — zowel gesloten omtrekken als open lijnen werken, op de maat uit het bestand. Geeft het bestand zijn paginagrootte in millimeters, centimeters, inches of punten (`width="14.9906mm"`), zoals exports uit CorelDRAW, Illustrator of Inkscape doen, dan krijg je precies die grootte, hoe fijn het eigen coördinatenraster van het bestand ook is; een bestand zonder zo'n grootte wordt gelezen met één eenheid als één millimeter.
 Kies {{ui:sketch.importSvgConstruction}} om alle geïmporteerde lijnen in één stap als hulplijnen binnen te halen, meteen klaar als pad om langs te trekken.
 => De geïmporteerde lijnen blijven geselecteerd zodat je ze direct kunt verplaatsen, schalen of neerzetten, en [[Ctrl]]+[[Z]] maakt de hele import in één stap ongedaan.
@@ -109,6 +116,7 @@ Teken je in plaats daarvan een lijn dwars over andere, dan zet layerling op elke
 ### Selecteren en aanpassen
 
 ::: icon=select {{ui:sketch.select}}
+= Selecteert, verplaatst, schaalt en draait punten, lijnen en omtrekken.
 Klik een punt of een lijn aan en sleep om het te verplaatsen.
 Klik binnen een gesloten omtrek om de hele omtrek te selecteren; binnen een gat kiest hij het gat.
 => Je kunt hem meteen slepen of schalen.
@@ -149,6 +157,7 @@ Om hem vrij te geven klik je op het hangslotje in zijn hoek terwijl hij geselect
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Voegt punten toe aan een lijn of verwijdert ze terwijl de omtrek gesloten blijft.
 Klik op een stuk om een punt toe te voegen.
 => Het gereedschap blijft gekozen, zo voeg je meerdere punten na elkaar toe.
 Met {{ui:sketch.select}} voegt een dubbelklik op een lijn daar ook een punt toe.
@@ -158,6 +167,7 @@ Klik op een punt om het weg te halen.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Verwijdert punten, lijnen of losse boogstukken waarop je klikt of waarover je sleept.
 Klik op een punt of een lijn om het weg te halen.
 Sleep een venster over meerdere om alles erbinnen weg te halen.
 Met iets geselecteerd wist de knop de selectie.
@@ -171,6 +181,7 @@ Sleep het ene open uiteinde op het andere, bijvoorbeeld na het wissen van één 
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Plaatst een voorbeeldafbeelding onder de schets om over te trekken.
 Leg een sjabloonafbeelding onder de schets om die over te trekken, zie [Een afbeelding als sjabloon](#een-afbeelding-als-sjabloon).
 :::
 

@@ -105,6 +105,7 @@ export function FocusModeBar({
         <button
           className="action-icon-button editor-new-design-control"
           type="button"
+          data-tool-card="top-new-design"
           aria-label={t("dashboard.createDesign")}
           title={newDesignTitle ?? t("dashboard.createDesign")}
           disabled={newDesignDisabled}
@@ -136,11 +137,11 @@ export function FocusModeBar({
       </div>
       {nameField}
       {showSearch ? (
-        <button className="action-icon-button" type="button" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" onClick={onSearch}>
+        <button className="action-icon-button" type="button" data-tool-card="top-command-search" aria-label={t("palette.open")} title={t("palette.open")} aria-haspopup="dialog" onClick={onSearch}>
           <Search className="toolbar-search-icon" aria-hidden="true" />
         </button>
       ) : null}
-      <button className="action-icon-button" type="button" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={onSettings}>
+      <button className="action-icon-button" type="button" data-tool-card="top-settings" aria-label={t("editor.workspaceSettings")} title={t("editor.workspaceSettings")} onClick={onSettings}>
         <ToolbarSettingsIcon />
       </button>
       <GuideHelpLink section="focusMode" iconSize={17} />

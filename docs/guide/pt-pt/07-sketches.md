@@ -24,6 +24,7 @@ O friso no modo de esboço está dividido em áreas. Abaixo, cada ferramenta tem
 ### Ferramentas de desenho
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Desenha linhas retas de ponto a ponto.
 Clica nos pontos um após outro.
 Mantém [[Shift]] premida para alinhar a nova linha em passos de 15°, incluindo horizontal e vertical.
 Um toque em [[X]] ou [[Y]] mantém antes a linha exatamente horizontal ou vertical até clicares; uma linha tracejada e um aviso no topo mostram-no, e a mesma tecla outra vez liberta-a.
@@ -34,6 +35,7 @@ Para escreveres o comprimento pretendido, consulta [Linhas por números](#lines-
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Desenha um arco circular passando por três pontos.
 Clica nas duas extremidades do arco.
 Clica num terceiro ponto pelo qual o arco passa.
 => Até esse terceiro clique, uma pré-visualização segue o ponteiro; depois dele, a mensagem indica o raio.
@@ -43,6 +45,7 @@ Clica num terceiro ponto pelo qual o arco passa.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Desenha curvas Bézier com pegas que arrasta em cada ponto.
 Clica num ponto e arrasta na direção em que a linha deve continuar, como na ferramenta caneta do Illustrator ou do Inkscape.
 => Quanto mais longe arrastares, mais a linha curva.
 => O troço até ao novo ponto curva ao mesmo tempo que arrastas, para veres o resultado.
@@ -54,6 +57,7 @@ Clica num ponto e arrasta na direção em que a linha deve continuar, como na fe
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Traça uma curva suave e fluida pelos pontos em que clica.
 Clica nos pontos um após outro.
 => Traça um caminho fluido através dos pontos em que clicas.
 > Nas duas extremidades de uma linha aberta, a curva segue a direito para o ponto seguinte, pelo que o primeiro e o último troços curvam menos do que os outros. Para curvar mais um deles, seleciona o respetivo ponto final com {{ui:sketch.select}} e arrasta a sua pega. Num contorno fechado, todos os pontos curvam por igual.
@@ -68,6 +72,7 @@ Se mudares para {{ui:sketch.line}}, {{ui:sketch.bezier}} ou {{ui:sketch.smooth}}
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Desenha traços à mão livre que se tornam pontos e curvas editáveis.
 Desenha com a caneta, um dedo ou o rato, como no papel.
 => Quando levantas, a linha transforma-se em pontos normais: um canto onde virou bruscamente e pontos suaves pelo meio, apenas os necessários para a forma, de modo que cada um possa ser arrastado depois.
 Aproxima o zoom para pormenores finos: quanto mais perto olhares, com mais precisão a linha segue a tua mão.
@@ -84,6 +89,7 @@ Inicia ou termina um traço numa extremidade aberta para dar continuidade a essa
 ### Formas
 
 ::: {{ui:sketch.addShape}}
+= Coloca um contorno pronto, como retângulo, círculo, polígono ou estrela.
 Escolhe um contorno pronto: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (um disco com furos), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, um {{ui:sketch.polygon}} ou uma {{ui:sketch.star}}.
 Clica nele para o levar com o ponteiro e clica onde o quiseres colocar (com {{ui:workspace.cruise}} desativado, fica na origem do esboço; [[Esc]] cancela), ou arrasta-o do menu para onde quiseres. A nova forma permanece logo selecionada.
 Na parte inferior do menu, {{ui:sketch.polygonSides}} define o número de lados do polígono e de pontas da estrela, e {{ui:sketch.starInner}} a profundidade com que os reentrantes da estrela entram em direção ao centro (10 a 90 por cento do raio exterior).
@@ -93,6 +99,7 @@ Na parte inferior do menu, {{ui:sketch.polygonSides}} define o número de lados 
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importa um ficheiro SVG como linhas e curvas no esboço no tamanho real.
 Traz um ficheiro SVG diretamente para o esboço como linhas e curvas de Bézier a partir do grupo {{ui:sketch.group.draw}} — funcionam tanto contornos fechados como traços abertos, no tamanho indicado no ficheiro. Se o ficheiro indicar o tamanho da página em milímetros, centímetros, polegadas ou pontos (`width="14.9906mm"`), como fazem as exportações do CorelDRAW, Illustrator ou Inkscape, é esse o tamanho que obténs, por mais fina que seja a grelha de coordenadas do próprio ficheiro; um ficheiro sem esse tamanho é lido com uma unidade como um milímetro.
 Escolhe {{ui:sketch.importSvgConstruction}} para importar todas as linhas como linhas de construção num só passo, prontas para usar como trajeto de varrimento.
 => As linhas importadas ficam selecionadas para as poderes mover, escalar ou posicionar de imediato, e [[Ctrl]]+[[Z]] desfaz toda a importação num único passo.
@@ -109,6 +116,7 @@ Em alternativa, desenha uma linha a atravessar outras e o layerling coloca um po
 ### Selecionar e alterar
 
 ::: icon=select {{ui:sketch.select}}
+= Seleciona, move, redimensiona e roda pontos, linhas e contornos.
 Clica num ponto ou numa linha e arrasta-o para o mover.
 Clica dentro de um contorno fechado para selecionar todo o contorno; dentro de um furo, seleciona o furo.
 => Podes arrastá-lo ou redimensioná-lo imediatamente.
@@ -149,6 +157,7 @@ Para o desbloquear, clica no cadeado no seu canto enquanto estiver selecionado, 
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Adiciona pontos a uma linha ou remove pontos mantendo o contorno fechado.
 Clica num segmento para adicionar um ponto.
 => A ferramenta continua selecionada, por isso podes adicionar vários pontos seguidos.
 Com {{ui:sketch.select}}, um duplo clique numa linha também adiciona aí um ponto.
@@ -158,6 +167,7 @@ Clica num ponto para o remover.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Remove pontos, linhas ou troços de arco clicados ou arrastados.
 Clica num ponto ou numa linha para o eliminar.
 Arrasta uma janela sobre vários para eliminar tudo o que estiver lá dentro.
 Com algo selecionado, o botão apaga a seleção.
@@ -171,6 +181,7 @@ Arrasta uma extremidade aberta para cima da outra, por exemplo depois de apagar 
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Coloca uma imagem modelo por baixo do esboço para decalcar.
 Coloca uma imagem de modelo por baixo do esboço para a contornar; consulta [Uma imagem como modelo](#a-picture-as-template).
 :::
 

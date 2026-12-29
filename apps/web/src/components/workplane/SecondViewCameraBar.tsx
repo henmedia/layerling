@@ -42,11 +42,12 @@ export function SecondViewCameraBar(props: SecondViewCameraBarProps) {
       <button type="button" className="camera-controls-toggle" aria-label={t("camera.hide")} title={t("camera.hideShort")} aria-expanded={true} onClick={() => setCollapsed(true)}>
         <ChevronLeft size={24} strokeWidth={2.25} aria-hidden="true" />
       </button>
-      <button type="button" aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: comboLabel("Home") })} onClick={props.onHome}>
+      <button type="button" data-tool-card="view-home" aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: comboLabel("Home") })} onClick={props.onHome}>
         <Home size={24} strokeWidth={2.25} />
       </button>
       <button
         type="button"
+        data-tool-card="view-focus"
         aria-label={t("camera.focusSelection")}
         aria-keyshortcuts="F Shift+F"
         title={t("camera.shortcut", { label: t("camera.focusSelection"), keys: "F" })}
@@ -54,15 +55,16 @@ export function SecondViewCameraBar(props: SecondViewCameraBarProps) {
       >
         <Crosshair size={24} strokeWidth={2.25} />
       </button>
-      <button type="button" className="camera-zoom-button" aria-label={t("camera.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("camera.zoomIn"), keys: "+" })} onClick={props.onZoomIn}>
+      <button type="button" className="camera-zoom-button" data-tool-card="view-zoom-in" aria-label={t("camera.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("camera.zoomIn"), keys: "+" })} onClick={props.onZoomIn}>
         <Plus size={28} strokeWidth={2.15} />
       </button>
-      <button type="button" className="camera-zoom-button" aria-label={t("camera.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("camera.zoomOut"), keys: "−" })} onClick={props.onZoomOut}>
+      <button type="button" className="camera-zoom-button" data-tool-card="view-zoom-out" aria-label={t("camera.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("camera.zoomOut"), keys: "−" })} onClick={props.onZoomOut}>
         <Minus size={28} strokeWidth={2.15} />
       </button>
       <button
         type="button"
         className={orthographic ? "active" : ""}
+        data-tool-card="view-projection"
         aria-label={t("camera.orthographic")}
         aria-keyshortcuts="O"
         aria-pressed={orthographic}
@@ -75,6 +77,7 @@ export function SecondViewCameraBar(props: SecondViewCameraBarProps) {
         <button
           type="button"
           className={workplaneHidden ? "active" : ""}
+          data-tool-card="view-plates"
           aria-label={workplaneHidden ? t("camera.showWorkplane") : t("camera.hideWorkplane")}
           title={workplaneHidden ? t("camera.showWorkplane") : t("camera.hideWorkplane")}
           aria-pressed={workplaneHidden}

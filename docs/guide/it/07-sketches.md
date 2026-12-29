@@ -24,6 +24,7 @@ In modalità Schizzo, la barra degli strumenti è divisa in sezioni. Qui sotto o
 ### Strumenti di disegno
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Disegna linee rette da un punto all'altro.
 Fai clic sui punti uno dopo l’altro.
 Tieni premuto [[Maiusc]] per agganciare la nuova linea a incrementi di 15°, comprese le direzioni orizzontale e verticale.
 Un tocco su [[X]] o [[Y]] tiene invece la linea esattamente orizzontale o verticale finché non fai clic; una linea tratteggiata e un avviso in alto lo mostrano, e lo stesso tasto di nuovo la sblocca.
@@ -34,6 +35,7 @@ Per digitare quanto deve essere lunga, vedi [Disegnare linee con valori numerici
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Disegna un arco di cerchio passante per tre punti.
 Fai clic sulle due estremità dell’arco.
 Fai clic su un terzo punto attraverso cui deve passare l’arco.
 => Fino al terzo clic un’anteprima segue il puntatore; dopo quel clic il messaggio indica il raggio.
@@ -43,6 +45,7 @@ Fai clic su un terzo punto attraverso cui deve passare l’arco.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Disegna curve di Bézier con maniglie da trascinare in ogni punto.
 Fai clic su un punto e trascina nella direzione in cui la linea deve proseguire, come con lo strumento Penna di Illustrator o Inkscape.
 => Più trascini, più la curva si piega.
 => Anche il tratto verso il nuovo punto si incurva mentre trascini, così vedi subito il risultato.
@@ -54,6 +57,7 @@ Fai clic su un punto e trascina nella direzione in cui la linea deve proseguire,
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Traccia una curva fluida attraverso i punti cliccati.
 Fai clic sui punti uno dopo l’altro.
 => Traccia un percorso fluido attraverso i punti su cui fai clic.
 > Ai due estremi di una linea aperta la curva va dritta verso il punto successivo, quindi il primo e l’ultimo tratto si curvano meno degli altri. Per curvarne uno di più, seleziona il suo punto finale con {{ui:sketch.select}} e trascina la sua maniglia. In un contorno chiuso tutti i punti si curvano allo stesso modo.
@@ -68,6 +72,7 @@ Se a metà della serie passi a {{ui:sketch.line}}, {{ui:sketch.bezier}} o {{ui:s
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Disegna tratti a mano libera che diventano punti e curve modificabili.
 Disegna con la penna, un dito o il mouse, come sulla carta.
 => Quando lo sollevi, la linea diventa punti normali: un angolo dove ha svoltato bruscamente, punti morbidi in mezzo, solo quanti ne servono alla forma, così ognuno si può trascinare dopo.
 Ingrandisci per i dettagli fini: più guardi da vicino, più la linea segue fedelmente la tua mano.
@@ -84,6 +89,7 @@ Inizia o termina un tratto su un’estremità aperta per proseguire quella linea
 ### Forme
 
 ::: {{ui:sketch.addShape}}
+= Inserisce un contorno pronto come rettangolo, cerchio, poligono o stella.
 Scegli un contorno già pronto: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (un disco con fori), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, un {{ui:sketch.polygon}} o una {{ui:sketch.star}}.
 Fai clic su una forma per portarla con il puntatore e clicca dove posarla (con {{ui:workspace.cruise}} disattivato viene inserita all’origine dello schizzo; [[Esc]] annulla), oppure trascinala dal menu nella posizione desiderata. La nuova forma resta subito selezionata.
 In fondo al menu, {{ui:sketch.polygonSides}} imposta il numero di lati del poligono e di punte della stella, e {{ui:sketch.starInner}} quanto le rientranze della stella si avvicinano al centro (dal 10 al 90 percento del raggio esterno).
@@ -93,6 +99,7 @@ In fondo al menu, {{ui:sketch.polygonSides}} imposta il numero di lati del polig
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importa un file SVG come linee e curve nello schizzo nelle sue dimensioni reali.
 Porta un file SVG direttamente nello schizzo come linee e curve di Bézier dal gruppo {{ui:sketch.group.draw}} — funzionano sia i contorni chiusi sia i tratti aperti, nella dimensione indicata dal file. Se il file indica la dimensione della pagina in millimetri, centimetri, pollici o punti (`width="14.9906mm"`), come fanno le esportazioni di CorelDRAW, Illustrator o Inkscape, ottieni proprio quella dimensione, per quanto fine sia la griglia di coordinate del file; un file senza tale dimensione viene letto con un'unità pari a un millimetro.
 Scegli {{ui:sketch.importSvgConstruction}} per importare tutte le linee come linee di costruzione in un solo passaggio, pronte come percorso di sweep.
 => Le linee importate restano selezionate così puoi spostarle, scalarle o posizionarle subito, e [[Ctrl]]+[[Z]] annulla l’intera importazione in un solo passaggio.
@@ -109,6 +116,7 @@ Se invece disegni una linea che attraversa altre linee, layerling inserisce un p
 ### Selezionare e modificare
 
 ::: icon=select {{ui:sketch.select}}
+= Seleziona, sposta, ridimensiona e ruota punti, linee e contorni.
 Fai clic su un punto o una linea e trascinalo per spostarlo.
 Fai clic all’interno di un contorno chiuso per selezionare tutto il contorno; all’interno di un foro selezioni il foro.
 => Puoi trascinarlo o ridimensionarlo subito.
@@ -149,6 +157,7 @@ Per sbloccarlo, fai clic sul lucchetto nel suo angolo mentre è selezionato, opp
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Aggiunge punti su una linea o li rimuove mantenendo chiuso il contorno.
 Fai clic su un tratto per aggiungere un punto.
 => Lo strumento resta selezionato, così puoi aggiungere più punti uno dopo l’altro.
 Con {{ui:sketch.select}}, anche un doppio clic su una linea aggiunge lì un punto.
@@ -158,6 +167,7 @@ Fai clic su un punto per rimuoverlo.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Elimina punti, linee o singoli tratti d'arco su cui clicchi o trascini.
 Fai clic su un punto o una linea per rimuoverlo.
 Trascina un riquadro su più elementi per rimuovere tutto ciò che contiene.
 Con qualcosa selezionato, il pulsante cancella la selezione.
@@ -171,6 +181,7 @@ Trascina un’estremità aperta sull’altra, per esempio dopo aver cancellato u
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Posiziona un'immagine modello sotto lo schizzo per ricalcarla.
 Inserisci un’immagine modello sotto lo schizzo per ricalcarla, vedi [Usare un’immagine come modello](#usare-un-immagine-come-modello).
 :::
 

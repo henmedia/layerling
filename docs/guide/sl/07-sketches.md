@@ -24,6 +24,7 @@ Orodna vrstica skicirnega načina je razdeljena v področja. Spodaj ima vsako or
 ### Orodja za risanje
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Riše ravne črte od točke do točke.
 Klikaj točke eno za drugo.
 Pridrži [[Shift]], da se nova črta zaskoči v korakih po 15°, vodoravno in navpično vključeno.
 Tap na [[X]] ali [[Y]] namesto tega drži črto natanko vodoravno ali navpično, dokler ne klikneš; to kažeta črtkana črta in obvestilo zgoraj, ista tipka znova pa jo sprosti.
@@ -34,6 +35,7 @@ Kako vpišeš, kako dolga naj bo, glej [Črte po meri](#crte-po-meri).
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Riše krožni lok skozi tri točke.
 Klikni oba konca loka.
 Klikni tretjo točko, skozi katero naj teče lok.
 => Do tretjega klika kazalcu sledi predogled; po kliku sporočilo navede polmer.
@@ -43,6 +45,7 @@ Klikni tretjo točko, skozi katero naj teče lok.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Riše Bézierjeve krivulje z ročicami, ki jih povlečeš pri vsaki točki.
 Klikni točko in povleci v smer, v katero naj črta teče naprej, kot s pisalom v Illustratorju ali Inkscapu.
 => Dlje kot vlečeš, bolj se ukrivi.
 => Odsek do nove točke se ukrivlja že med vlečenjem, tako da vidiš, kaj nastaja.
@@ -54,6 +57,7 @@ Klikni točko in povleci v smer, v katero naj črta teče naprej, kot s pisalom 
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Nariše gladko, tekočo krivuljo skozi kliknjene točke.
 Klikaj točke eno za drugo.
 => Položi tekoč potek skozi točke, ki jih klikneš.
 > Na obeh koncih odprte črte krivulja teče naravnost proti naslednji točki, zato se prvi in zadnji odsek upogneta manj kot ostali. Če želiš katerega upogniti bolj, izberi njegovo končno točko z {{ui:sketch.select}} in povleci njeno ročico. V sklenjenem obrisu se vse točke upognejo enako.
@@ -68,6 +72,7 @@ Tudi [[Esc]] konča verigo, orodje pa ostane dejavno za naslednjo črto; drugi [
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Riše prostoročne poteze, ki postanejo urejive točke in krivulje.
 Riši s pisalom, prstom ali miško, kot na papir.
 => Ko ga dvigneš, črta postane navadne točke: vogal, kjer je ostro zavila, gladke točke vmes, le toliko, kolikor jih oblika potrebuje, zato lahko vsako pozneje povlečeš.
 Za drobne podrobnosti povečaj: bliže ko gledaš, natančneje črta sledi tvoji roki.
@@ -84,6 +89,7 @@ Začni ali končaj potezo na odprtem koncu, da nadaljuješ to črto, tako da lah
 ### Oblike
 
 ::: {{ui:sketch.addShape}}
+= Postavi pripravljen obris, kot so pravokotnik, krog, mnogokotnik ali zvezda.
 Izberi že pripravljen obris: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (plošča z izvrtinami), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} ali {{ui:sketch.star}}.
 Klikni jo, da jo poneseš s kazalcem in s klikom postaviš na želeno mesto (če je {{ui:workspace.cruise}} izklopljeno, pristane v izhodišču skice; [[Esc]] prekliče), ali jo povleci iz menija tja, kamor jo želiš. Nova oblika ostane takoj izbrana.
 Spodaj v meniju {{ui:sketch.polygonSides}} nastavi število stranic večkotnika in krakov zvezde, {{ui:sketch.starInner}} pa, kako globoko segajo doline zvezde proti sredini (10 do 90 odstotkov zunanjega polmera).
@@ -93,6 +99,7 @@ Spodaj v meniju {{ui:sketch.polygonSides}} nastavi število stranic večkotnika 
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Uvozi datoteko SVG kot črte in krivulje skice v pravi velikosti.
 Uvozi datoteko SVG neposredno v skico kot črte in Bézierjeve krivulje iz skupine {{ui:sketch.group.draw}} – delujejo tako zaprti obrisi kot odprte črte, v velikosti iz datoteke. Če datoteka navaja velikost strani v milimetrih, centimetrih, palcih ali točkah (`width="14.9906mm"`), kot to počnejo izvozi iz CorelDRAW, Illustratorja ali Inkscapa, dobiš točno to velikost, ne glede na to, kako gosta je lastna koordinatna mreža datoteke; datoteka brez take velikosti se prebere tako, da je ena enota en milimeter.
 Izberi {{ui:sketch.importSvgConstruction}}, da vse uvožene črte v enem koraku vstaviš kot pomožne črte, pripravljene kot pot za vlečenje po poti.
 => Uvožene črte ostanejo izbrane, da jih lahko takoj premakneš, povečaš ali postaviš, [[Ctrl]]+[[Z]] pa v enem koraku razveljavi celoten uvoz.
@@ -109,6 +116,7 @@ Potisni dva sklenjena obrisa čez drugega.
 ### Izbiranje in spreminjanje
 
 ::: icon=select {{ui:sketch.select}}
+= Izbere, premika, spreminja velikost in obrača točke, črte ter obrise.
 Klikni točko ali črto in jo povleci, da jo premakneš.
 Klikni znotraj sklenjenega obrisa, da izbereš celotni obris; v luknji izbere luknjo.
 => Takoj ga lahko premakneš ali mu spremeniš velikost.
@@ -149,6 +157,7 @@ Da ga sprostiš, klikni ključavnico v njegovem kotu, dokler je izbran, ali klik
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Doda točke na črto ali jih odstrani, pri čemer obris ostane zaprt.
 Klikni odsek, da dodaš točko.
 => Orodje ostane izbrano, zato lahko dodaš več točk eno za drugo.
 Z orodjem {{ui:sketch.select}} točko doda tudi dvojni klik na črto.
@@ -158,6 +167,7 @@ Klikni točko, da jo odstraniš.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Odstrani točke, črte ali posamezne dele loka s klikom ali vlečenjem.
 Klikni točko ali črto, da jo odstraniš.
 Povleci okno čez več elementov, da odstraniš vse v njem.
 Če je kaj izbrano, gumb izbriše izbor.
@@ -171,6 +181,7 @@ Povleci en odprt konec na drugega, na primer po brisanju ene stranice šestkotni
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Pod skico postavi predlogo slike za prerisovanje.
 Položi sliko predloge pod skico, da jo prerišeš, glej [Slika kot predloga](#slika-kot-predloga).
 :::
 

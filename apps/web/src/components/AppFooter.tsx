@@ -232,6 +232,7 @@ export function AppFooter({
               href="#"
               role="button"
               key="bug-report"
+              data-tool-card="top-bug-report"
               title={t("editor.bugReportHint")}
               onClick={(event) => {
                 event.preventDefault();

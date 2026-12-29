@@ -24,6 +24,7 @@ A szalag vázlatmódban területekre oszlik. Alább minden eszköz saját kárty
 ### Rajzeszközök
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Egyenes vonalakat rajzol pontról pontra.
 Kattints egymás után pontokra.
 Tartsd nyomva a [[Shift]] billentyűt, hogy az új vonal 15°-os lépésekben illeszkedjen, a vízszintest és a függőlegest is beleértve.
 Az [[X]] vagy az [[Y]] koppintása ehelyett pontosan vízszintesen vagy függőlegesen tartja a vonalat, amíg nem kattintasz; egy szaggatott vonal és egy felül megjelenő üzenet mutatja, és ugyanaz a billentyű újra felold.
@@ -34,6 +35,7 @@ Ha begépelnéd, milyen hosszú legyen, lásd [Vonalak számokkal](#vonalak-szam
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Körívet rajzol három ponton keresztül.
 Kattints az ív két végére.
 Kattints egy harmadik pontra, amelyen az ív átfut.
 => A harmadik kattintásig előnézet követi a mutatót; utána az üzenet megadja a sugarat.
@@ -43,6 +45,7 @@ Az [[Esc]] elveti az eddig kattintott pontokat; egy második [[Esc]] visszatér 
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Bézier-görbéket rajzol az egyes pontoknál kihúzható fogantyúkkal.
 Kattints egy pontra, és húzd abba az irányba, amerre a vonalnak folytatódnia kell, mint az Illustrator vagy az Inkscape tolleszközével.
 => Minél messzebbre húzod, annál jobban hajlik.
 => Az új pontig tartó szakasz húzás közben vele hajlik, így látod, mit kapsz.
@@ -54,6 +57,7 @@ Kattints egy pontra, és húzd abba az irányba, amerre a vonalnak folytatódnia
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Lágy, folyamatos görbét vezet a kattintott pontokon keresztül.
 Kattints egymás után pontokra.
 => Folyamatos útvonalat fektet a kattintott pontokon át.
 > Egy nyitott vonal két végén a görbe egyenesen a következő pont felé tart, ezért az első és az utolsó szakasz kevésbé hajlik, mint a többi. Ha valamelyiket jobban hajlítanád, jelöld ki a végpontját a {{ui:sketch.select}} eszközzel, és húzd a fogantyúját. Zárt körvonalban minden pont egyformán hajlik.
@@ -68,6 +72,7 @@ Ha a lánc közepén átváltasz a {{ui:sketch.line}}, {{ui:sketch.bezier}} vagy
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Szabadkézi vonásokat rajzol, amelyek szerkeszthető pontokká és görbékké alakulnak.
 Rajzolj tollal, ujjal vagy egérrel, mint a papíron.
 => Amikor felemeled, a vonal közönséges pontokká válik: sarok ott, ahol élesen fordult, közöttük sima pontok, csak annyi, amennyi az alakhoz kell, így mindegyik utólag húzható.
 Finom részletekhez nagyíts: minél közelebbről nézed, annál pontosabban követi a vonal a kezed.
@@ -84,6 +89,7 @@ Kezdj vagy fejezz be egy vonást egy nyitott végen, hogy azt a vonalat folytasd
 ### Alakzatok
 
 ::: {{ui:sketch.addShape}}
+= Kész körvonalat helyez el, például téglalapot, kört, sokszöget vagy csillagot.
 Válassz egy kész körvonalat: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (lyukakkal ellátott tárcsa), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, egy {{ui:sketch.polygon}} vagy egy {{ui:sketch.star}}.
 Kattints rá, hogy a mutatóval vihesd, majd kattints oda, ahová tenni szeretnéd (ha a {{ui:workspace.cruise}} ki van kapcsolva, a vázlat origójába kerül; az [[Esc]] megszakítja), vagy húzd a menüből a kívánt helyre. Az új alakzat rögtön kijelölve marad.
 A menü alján az {{ui:sketch.polygonSides}} a sokszög oldalainak és a csillag ágainak számát adja meg, a {{ui:sketch.starInner}} pedig azt, hogy a csillag völgyei milyen mélyen nyúljanak be a közepe felé (a külső sugár 10–90 százaléka).
@@ -93,6 +99,7 @@ A menü alján az {{ui:sketch.polygonSides}} a sokszög oldalainak és a csillag
 :::
 
 ::: {{ui:sketch.importSvg}}
+= SVG-fájlt importál a vázlatba vonalakként és görbékként, valós méretben.
 Hozz be egy SVG-fájlt közvetlenül a vázlatba vonalakként és Bézier-görbékként a {{ui:sketch.group.draw}} csoportból – zárt körvonalak és nyitott vonalak egyaránt működnek, a fájlban megadott méretben. Ha a fájl milliméterben, centiméterben, hüvelykben vagy pontban adja meg az oldalméretét (`width="14.9906mm"`), ahogy a CorelDRAW, az Illustrator és az Inkscape exportjai teszik, pontosan ezt a méretet kapod, bármilyen finom is a fájl saját koordinátarácsa; az ilyen méret nélküli fájlban egy egység egy milliméternek számít.
 Válaszd a {{ui:sketch.importSvgConstruction}} lehetőséget, ha az összes importált vonalat egy lépésben segédvonalként szeretnéd behozni, készen a pálya menti húzáshoz.
 => Az importált vonalak kijelölve maradnak, így azonnal mozgathatod, méretezheted vagy elhelyezheted őket, és a [[Ctrl]]+[[Z]] egyetlen lépésben visszavonja az egész importálást.
@@ -109,6 +116,7 @@ Ha viszont egy vonalat másokon keresztül rajzolsz, a layerling minden kereszte
 ### Kijelölés és módosítás
 
 ::: icon=select {{ui:sketch.select}}
+= Pontokat, vonalakat és körvonalakat jelöl ki, mozgat, méretez át és forgat.
 Kattints egy pontra vagy vonalra, és húzd a mozgatásához.
 Egy zárt körvonalon belül kattintva az egész körvonalat kijelölöd; egy lyukon belül a lyukat választja ki.
 => Azonnal húzhatod vagy átméretezheted.
@@ -149,6 +157,7 @@ A feloldáshoz kattints a sarkában lévő lakatra, amíg ki van jelölve, vagy 
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Pontokat ad egy vonalhoz vagy eltávolítja őket, miközben a körvonal zárva marad.
 Kattints egy szakaszra pont hozzáadásához.
 => Az eszköz kiválasztva marad, így egymás után több pontot is hozzáadhatsz.
 A {{ui:sketch.select}} eszközzel egy vonalra duplán kattintva is pont kerül oda.
@@ -158,6 +167,7 @@ Kattints egy pontra az eltávolításához.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Eltávolítja a kattintott vagy kijelölt pontokat, vonalakat és ívrészleteket.
 Kattints egy pontra vagy vonalra az eltávolításához.
 Húzz ablakot több elem fölé, hogy mindent eltávolíts benne.
 Ha ki van jelölve valami, a gomb törli a kijelölést.
@@ -171,6 +181,7 @@ Húzd az egyik nyitott véget a másikra, például egy hatszög egyik oldalána
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Sablonképet helyez a vázlat alá az átrajzoláshoz.
 Tegyél egy sablonképet a vázlat alá, hogy átrajzold, lásd [Kép mint minta](#kep-mint-minta).
 :::
 

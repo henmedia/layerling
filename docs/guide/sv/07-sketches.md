@@ -24,6 +24,7 @@ Verktygsfältet i skissläget är indelat i områden. Nedan har varje verktyg et
 ### Ritverktyg
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Ritar raka linjer från punkt till punkt.
 Klicka ut punkter en efter en.
 Håll ned [[Skift]] för att fästa den nya linjen i steg om 15°, inklusive vågrätt och lodrätt.
 Ett tryck på [[X]] eller [[Y]] håller i stället linjen exakt vågrät eller lodrät tills du klickar; en streckad linje och en notis överst visar det, och samma tangent igen släpper den.
@@ -34,6 +35,7 @@ För att skriva in hur lång den ska vara, se [Linjer med siffror](#linjer-med-s
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Ritar en cirkelbåge genom tre punkter.
 Klicka ut bågens två ändpunkter.
 Klicka ut en tredje punkt som bågen går igenom.
 => Fram till det tredje klicket följer en förhandsgranskning med pekaren; därefter anger statusmeddelandet radien.
@@ -43,6 +45,7 @@ Klicka ut en tredje punkt som bågen går igenom.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Ritar Bézierkurvor med handtag som du drar ut vid varje punkt.
 Klicka på en punkt och dra i den riktning linjen ska fortsätta, som med pennverktyget i Illustrator eller Inkscape.
 => Ju längre du drar, desto mer böjs kurvan.
 => Sträckan till den nya punkten böjer sig samtidigt som du drar, så du ser direkt vad du får.
@@ -54,6 +57,7 @@ Klicka på en punkt och dra i den riktning linjen ska fortsätta, som med pennve
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Ritar en mjuk, följsam kurva genom punkterna du klickar på.
 Klicka ut punkter en efter en.
 => Den lägger en följsam bana genom punkterna du klickar ut.
 > Vid de två ändarna av en öppen linje siktar kurvan rakt mot nästa punkt, så den första och den sista sträckan böjs mindre än övriga. För att böja en av dem mer markerar du ändpunkten med {{ui:sketch.select}} och drar i dess handtag. I en sluten kontur böjer sig varje punkt på samma sätt.
@@ -68,6 +72,7 @@ Byter du till {{ui:sketch.line}}, {{ui:sketch.bezier}} eller {{ui:sketch.smooth}
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Ritar frihandslinjer som blir redigerbara punkter och kurvor.
 Rita med pennan, ett finger eller musen, som på papper.
 => När du lyfter blir linjen vanliga punkter: ett hörn där den svängde skarpt och mjuka punkter däremellan, bara så många som formen kräver, så varje punkt kan dras i efteråt.
 Zooma in för fina detaljer: ju närmare du tittar, desto noggrannare följer linjen din hand.
@@ -84,6 +89,7 @@ Börja eller sluta ett drag vid en öppen ände för att fortsätta den linjen, 
 ### Former
 
 ::: {{ui:sketch.addShape}}
+= Placerar en färdig kontur som rektangel, cirkel, månghörning eller stjärna.
 Välj en färdig kontur: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (en skiva med hål), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, en {{ui:sketch.polygon}} eller en {{ui:sketch.star}}.
 Klicka på den för att bära den med pekaren och klicka där den ska hamna (med {{ui:workspace.cruise}} av hamnar den i skissens origo; [[Esc]] avbryter), eller dra den från menyn dit du vill ha den. Den nya formen förblir markerad direkt.
 Längst ned i menyn ställer {{ui:sketch.polygonSides}} in antalet sidor på polygonen och antalet spetsar på stjärnan, och {{ui:sketch.starInner}} hur djupt stjärnans dalar går in mot mitten (10 till 90 procent av ytterradien).
@@ -93,6 +99,7 @@ Längst ned i menyn ställer {{ui:sketch.polygonSides}} in antalet sidor på pol
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importerar en SVG-fil som skisslinjer och kurvor i verklig storlek.
 Ta in en SVG-fil direkt i skissen som linjer och Bézierkurvor från gruppen {{ui:sketch.group.draw}} – både slutna konturer och öppna linjer fungerar, i storleken från filen. Anger filen sin sidstorlek i millimeter, centimeter, tum eller punkter (`width="14.9906mm"`), som exporter från CorelDRAW, Illustrator eller Inkscape gör, är det den storleken du får, hur fint filens eget koordinatnät än är; en fil utan en sådan storlek läses med en enhet som en millimeter.
 Välj {{ui:sketch.importSvgConstruction}} för att importera alla linjer som konstruktionslinjer i ett steg, klara att använda som bana för svepning.
 => De importerade linjerna förblir markerade så att du kan flytta, skala eller placera dem direkt, och [[Ctrl]]+[[Z]] ångrar hela importen i ett steg.
@@ -109,6 +116,7 @@ Ritar du i stället en linje tvärs över andra lägger layerling en punkt vid v
 ### Markera och ändra
 
 ::: icon=select {{ui:sketch.select}}
+= Markerar, flyttar, ändrar storlek på och roterar punkter, linjer och konturer.
 Klicka på en punkt eller en linje och dra den för att flytta den.
 Klicka inuti en sluten kontur för att markera hela konturen; inuti ett hål markerar det hålet.
 => Du kan dra den eller ändra storlek på den direkt.
@@ -149,6 +157,7 @@ För att frigöra den klickar du på hänglåset i dess hörn medan den är mark
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Lägger till punkter på en linje eller tar bort punkter utan att öppna konturen.
 Klicka på en sträcka för att lägga till en punkt.
 => Verktyget förblir valt, så du kan lägga till flera punkter efter varandra.
 Med {{ui:sketch.select}} lägger ett dubbelklick på en linje också till en punkt där.
@@ -158,6 +167,7 @@ Klicka på en punkt för att ta bort den.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Tar bort punkter, linjer eller enskilda bågdelar du klickar eller drar över.
 Klicka på en punkt eller en linje för att ta bort den.
 Dra en ram över flera för att ta bort allt inuti den.
 När något är markerat raderar knappen markeringen.
@@ -171,6 +181,7 @@ Dra den ena öppna änden till den andra, till exempel efter att ha raderat ena 
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Lägger en mallbild under skissen att rita av.
 Lägg en mallbild under skissen för att rita av den, se [En bild som mall](#en-bild-som-mall).
 :::
 

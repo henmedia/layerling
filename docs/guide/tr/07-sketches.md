@@ -24,6 +24,7 @@ Düzenleyici bunun ardından ızgaralı bir sayfa gösterir. Burası sizin çizi
 ### Çizim araçları
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Noktadan noktaya düz çizgiler çizer.
 Noktalara birbiri ardına tıklayın.
 Yeni çizgiyi yatay ve dikey dahil 15° adımlarla hizalamak için [[Shift]] tuşunu basılı tutun.
 [[X]] veya [[Y]] tuşuna dokunmak bunun yerine çizgiyi siz tıklayana kadar tam yatay veya dikey tutar; kesik bir çizgi ve üstte bir not bunu gösterir, aynı tuş yeniden bırakır.
@@ -34,6 +35,7 @@ Uzunluğun kaç olacağını yazmak için bkz. [Sayılarla çizgiler](#lines-by-
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Üç noktadan geçen bir çember yayı çizer.
 Yayın iki ucuna tıklayın.
 Yayın içinden geçeceği üçüncü bir noktaya tıklayın.
 => Bu üçüncü tıklamaya kadar işaretçiyi bir önizleme takip eder; tıklamadan sonra mesajda yarıçap belirtilir.
@@ -43,6 +45,7 @@ Yayın içinden geçeceği üçüncü bir noktaya tıklayın.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Her noktada sürüklenen tutamaçlarla Bézier eğrileri çizer.
 Bir noktaya tıklayın ve Illustrator veya Inkscape'teki kalem aracında olduğu gibi çizginin devam etmesi gereken yöne doğru sürükleyin.
 => Ne kadar uzağa sürükerseniz o kadar çok bükülür.
 => Siz sürüklerken yeni noktaya giden bölüm de bükülür; böylece ne elde edeceğinizi görürsünüz.
@@ -54,6 +57,7 @@ Bir noktaya tıklayın ve Illustrator veya Inkscape'teki kalem aracında olduğu
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Tıkladığınız noktalardan geçen akıcı bir eğri çizer.
 Noktalara birbiri ardına tıklayın.
 => Tıkladığınız noktalardan akıcı bir yol geçirir.
 > Açık bir çizginin iki ucunda eğri doğrudan bir sonraki noktaya yönelir, bu nedenle ilk ve son bölüm diğerlerinden daha az bükülür. Birini daha fazla bükmek için uç noktasını {{ui:sketch.select}} ile seçip tutamacını sürükleyin. Kapalı bir dış hatta her nokta aynı şekilde bükülür.
@@ -68,6 +72,7 @@ Bir zincirin ortasında {{ui:sketch.line}}, {{ui:sketch.bezier}} veya {{ui:sketc
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Düzenlenebilir nokta ve eğrilere dönüşen serbest el çizimleri yapar.
 Kalem, parmak veya fare ile kâğıt üzerinde olduğu gibi çizin.
 => Kaldırdığınızda çizgi sıradan noktalara dönüşür: keskin döndüğü yerlerde köşe, aralarında yumuşak noktalar oluşur ve yalnızca şeklin gerektirdiği kadar nokta konur; böylece her biri sonradan sürüklenebilir.
 İnce ayrıntılar için yakınlaştırın: ne kadar yakından bakarsanız çizgi elinizi o kadar yakından takip eder.
@@ -84,6 +89,7 @@ O çizgiyi sürdürmek için açık bir uçtan başlayın veya açık bir uçta 
 ### Şekiller
 
 ::: {{ui:sketch.addShape}}
+= Dikdörtgen, daire, çokgen veya yıldız gibi hazır bir şekil yerleştirir.
 Hazır bir dış hat seçin: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (delikli bir disk), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} veya {{ui:sketch.star}}.
 İşaretçiyle taşımak için tıklayın ve yerleştirmek istediğiniz yere tıklayın ({{ui:workspace.cruise}} kapalıysa çizimin başlangıç noktasına yerleşir; [[Esc]] iptal eder) ya da menüden istediğiniz yere sürükleyin. Yeni şekil hemen seçili kalır.
 Menünün alt kısmındaki {{ui:sketch.polygonSides}} çokgenin kenar sayısını ve yıldızın köşe sayısını, {{ui:sketch.starInner}} ise yıldızın girintilerinin merkeze doğru ne kadar derinleşeceğini (dış yarıçapın yüzde 10 ila 90'ı) belirler.
@@ -93,6 +99,7 @@ Menünün alt kısmındaki {{ui:sketch.polygonSides}} çokgenin kenar sayısın�
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Bir SVG dosyasını gerçek boyutunda çizgi ve eğriler olarak taslağa aktarır.
 {{ui:sketch.group.draw}} grubundan bir SVG dosyasını doğrudan çizgiler ve Bézier eğrileri olarak çizime aktarın; hem kapalı konturlar hem de açık çizgiler dosyadaki boyutuyla gelir. Dosya sayfa boyutunu milimetre, santimetre, inç veya punto olarak belirtiyorsa (`width="14.9906mm"`), CorelDRAW, Illustrator veya Inkscape dışa aktarımlarının yaptığı gibi, dosyanın kendi koordinat ızgarası ne kadar ince olursa olsun tam bu boyutu alırsınız; böyle bir boyutu olmayan dosya bir birim bir milimetre olarak okunur.
 Tüm aktarılan çizgileri tek adımda yardımcı çizgi olarak almak ve süpürme yolu olarak kullanmak için {{ui:sketch.importSvgConstruction}} seçeneğini kullanın.
 => Aktarılan çizgiler seçili kalır, böylece hemen taşıyabilir, ölçekleyebilir veya yerleştirebilirsiniz; [[Ctrl]]+[[Z]] tüm aktarımı tek adımda geri alır.
@@ -109,6 +116,7 @@ Bunun yerine diğer çizgilerin üzerinden bir çizgi çizerseniz layerling her 
 ### Seçme ve değiştirme
 
 ::: icon=select {{ui:sketch.select}}
+= Noktaları, çizgileri ve şekilleri seçer, taşır, boyutlandırır ve döndürür.
 Bir noktaya veya çizgiye tıklayıp sürükleyerek taşıyın.
 Dış hattın tamamını seçmek için kapalı bir dış hattın içine tıklayın; bir deliğin içine tıklamak deliği seçer.
 => Doğrudan sürükleyebilir veya yeniden boyutlandırabilirsiniz.
@@ -149,6 +157,7 @@ Kilidini açmak için seçiliyken köşesindeki asma kilide tıklayın veya {{ui
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Çizgiye nokta ekler veya şekli açık bırakmadan noktaları kaldırır.
 Bir nokta eklemek için bir bölüme tıklayın.
 => Araç seçili kalır; böylece art arda birkaç nokta ekleyebilirsiniz.
 {{ui:sketch.select}} ile bir çizgiye çift tıklamak da oraya bir nokta ekler.
@@ -158,6 +167,7 @@ Kaldırmak için bir noktaya tıklayın.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Tıkladığınız veya üzerinden geçtiğiniz nokta, çizgi veya yay parçalarını siler.
 Kaldırmak için bir noktaya veya çizgiye tıklayın.
 İçindeki her şeyi silmek için birkaçının üzerine bir pencere sürükleyin.
 Bir şey seçiliyken bu düğme seçimi siler.
@@ -171,6 +181,7 @@ Bir şey seçiliyken bu düğme seçimi siler.
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Üzerinden çizmek için taslağın altına bir şablon görsel yerleştirir.
 Üzerinden çizim yapmak için çizimin altına bir şablon resmi yerleştirin, bkz. [Şablon olarak bir resim](#a-picture-as-template).
 :::
 

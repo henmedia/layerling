@@ -13113,6 +13113,7 @@ export function WorkplaneViewport({
     <div className="section-control-group">
       <button
         className={`section-trigger ${sectionViewOpen || sectionSettings.enabled ? "active" : ""}`}
+        data-tool-card="view-section"
         aria-label={t("camera.sectionView")}
         title={t("camera.sectionView")}
         aria-expanded={sectionViewOpen}
@@ -13534,6 +13535,7 @@ export function WorkplaneViewport({
     {measureShows("tape") ? <div className="tape-control-group">
       <button
         className={`tape-trigger ${tapeToolsOpen ? "active" : ""}`}
+        data-tool-card="view-tape"
         aria-label={t("camera.tapeTools")}
         title={t("camera.tapeTools")}
         aria-expanded={tapeToolsOpen}
@@ -13587,6 +13589,7 @@ export function WorkplaneViewport({
     {measureShows("cornerRuler") ? <div className="corner-ruler-control-group">
       <button
         className={cornerRulerMode ? "active" : ""}
+        data-tool-card="view-corner-ruler"
         aria-label={t("camera.cornerRulerTool")}
         title={t("camera.cornerRulerTool")}
         aria-pressed={cornerRulerMode}
@@ -13599,6 +13602,7 @@ export function WorkplaneViewport({
     {measureShows("protractor") ? <div className="protractor-control-group">
       <button
         className={protractorOpen ? "active" : ""}
+        data-tool-card="view-protractor"
         aria-label={t("camera.protractor")}
         title={t("camera.protractor")}
         aria-expanded={protractorOpen}
@@ -13677,10 +13681,11 @@ export function WorkplaneViewport({
         {cameraControlsCollapsed ? null : (
           <>
             {barShows("home", "focus") ? <div className="camera-group">
-            {barShows("home") ? <button aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: comboLabel("Home") })} onClick={resetView}>
+            {barShows("home") ? <button data-tool-card="view-home" aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: comboLabel("Home") })} onClick={resetView}>
               <Home size={24} strokeWidth={2.25} />
             </button> : null}
             {barShows("focus") ? <button
+              data-tool-card="view-focus"
               aria-label={t("camera.focusSelection")}
               aria-keyshortcuts="F Shift+F"
               title={t("camera.shortcut", { label: t("camera.focusSelection"), keys: "F" })}
@@ -13693,10 +13698,10 @@ export function WorkplaneViewport({
             </button> : null}
             </div> : null}
             {barShows("zoomIn", "zoomOut") || touchDevice ? <div className="camera-group">
-            {barShows("zoomIn") ? <button className="camera-zoom-button" aria-label={t("camera.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("camera.zoomIn"), keys: "+" })} onClick={() => zoomCamera(ZOOM_STEP_IN)}>
+            {barShows("zoomIn") ? <button className="camera-zoom-button" data-tool-card="view-zoom-in" aria-label={t("camera.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("camera.zoomIn"), keys: "+" })} onClick={() => zoomCamera(ZOOM_STEP_IN)}>
               <Plus size={28} strokeWidth={2.15} />
             </button> : null}
-            {barShows("zoomOut") ? <button className="camera-zoom-button" aria-label={t("camera.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("camera.zoomOut"), keys: "−" })} onClick={() => zoomCamera(ZOOM_STEP_OUT)}>
+            {barShows("zoomOut") ? <button className="camera-zoom-button" data-tool-card="view-zoom-out" aria-label={t("camera.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("camera.zoomOut"), keys: "−" })} onClick={() => zoomCamera(ZOOM_STEP_OUT)}>
               <Minus size={28} strokeWidth={2.15} />
             </button> : null}
             {/* Zwei Finger zoomen und schieben von selbst. Zum Drehen fehlt die
@@ -13705,6 +13710,7 @@ export function WorkplaneViewport({
             {touchDevice ? (
               <button
                 className={`camera-touch-rotate${touchRotate ? " active" : ""}`}
+                data-tool-card="view-touch-rotate"
                 aria-label={t("camera.touchRotate")}
                 title={t("camera.touchRotateHint")}
                 aria-pressed={touchRotate}
@@ -13717,6 +13723,7 @@ export function WorkplaneViewport({
             {touchDevice ? (
               <button
                 className={`camera-touch-handles${touchHandleMode !== "all" ? " active" : ""}`}
+                data-tool-card="view-touch-handles"
                 aria-label={t(`camera.touchHandles.${touchHandleMode}`)}
                 title={`${t(`camera.touchHandles.${touchHandleMode}`)} - ${t("camera.touchHandlesHint")}`}
                 aria-pressed={touchHandleMode !== "all"}
@@ -13738,6 +13745,7 @@ export function WorkplaneViewport({
             {barShows("projection", "scrollbars") || (secondViewSupported && barShows("secondView")) ? <div className="camera-group">
             {barShows("projection") ? <button
               className={orthographicView ? "active" : ""}
+              data-tool-card="view-projection"
               aria-label={t("camera.orthographic")}
               aria-keyshortcuts="O"
               aria-pressed={orthographicView}
@@ -13753,6 +13761,7 @@ export function WorkplaneViewport({
             {secondViewSupported && barShows("secondView") ? (
               <button
                 className={secondViewWindow ? "active" : ""}
+                data-tool-card="view-second-view"
                 aria-label={secondViewWindow ? t("camera.closeSecondView") : t("camera.secondView")}
                 aria-pressed={Boolean(secondViewWindow)}
                 title={secondViewWindow ? t("camera.closeSecondView") : t("camera.secondView")}
@@ -13763,6 +13772,7 @@ export function WorkplaneViewport({
             ) : null}
             {barShows("scrollbars") ? <button
               className={viewScrollbarsOn ? "active" : ""}
+              data-tool-card="view-scrollbars"
               aria-label={viewScrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
               title={viewScrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
               aria-pressed={viewScrollbarsOn}
@@ -13775,6 +13785,7 @@ export function WorkplaneViewport({
             {barShows("plates") ? <div className="workplane-display-control-group">
               <button
                 className={workplaneLayerHidden ? "active" : ""}
+                data-tool-card="view-plates"
                 aria-label={platesSwitchLabel}
                 title={platesSwitchLabel}
                 aria-pressed={workplaneLayerHidden}
@@ -13810,6 +13821,7 @@ export function WorkplaneViewport({
             {workplaneButtonsShown ? <div className="workplane-control-group">
               {barShows("workplane") ? <button
                 className={workplaneMode && !faceSketchPick ? "active" : ""}
+                data-tool-card="view-workplane"
                 aria-label={t("camera.placeWorkplane")}
                 title={t("camera.shortcut", { label: t("camera.placeWorkplane"), keys: "W" })}
                 aria-pressed={workplaneMode && !faceSketchPick}
@@ -13821,6 +13833,7 @@ export function WorkplaneViewport({
               {onToggleFaceSketchTool && barShows("faceSketch") ? (
                 <button
                   className={faceSketchPick ? "active" : ""}
+                  data-tool-card="view-face-sketch"
                   aria-label={t("camera.sketchFromFace")}
                   title={t("camera.sketchFromFaceHint")}
                   aria-pressed={faceSketchPick}
@@ -13832,6 +13845,7 @@ export function WorkplaneViewport({
               ) : null}
               {onSketchFromOutline && barShows("outlineSketch") ? (
                 <button
+                  data-tool-card="view-outline-sketch"
                   aria-label={t("camera.sketchFromOutline")}
                   title={selectedIds.length > 0 ? t("camera.sketchFromOutlineHint") : t("status.outlineSketchSelect")}
                   disabled={splitActive || selectedIds.length === 0}
@@ -13841,6 +13855,7 @@ export function WorkplaneViewport({
                 </button>
               ) : null}
               {barShows("lookOntoWorkplane") ? <button
+                data-tool-card="view-look-onto-workplane"
                 aria-label={t("camera.lookOntoWorkplane")}
                 aria-keyshortcuts="P"
                 title={t("camera.shortcut", { label: t("camera.lookOntoWorkplane"), keys: "P" })}
@@ -13851,6 +13866,7 @@ export function WorkplaneViewport({
               {!placementWorkplaneIsBase(placementWorkplane) && onToggleWorkplaneHidden && barShows("workplaneVisible") ? (
                 <button
                   className={`workplane-visibility-toggle ${workplaneHidden ? "active" : ""}`}
+                  data-tool-card="view-workplane-visible"
                   aria-label={workplaneHidden ? t("camera.showFaceWorkplane") : t("camera.hideFaceWorkplane")}
                   title={workplaneHidden ? t("camera.showFaceWorkplane") : t("camera.hideFaceWorkplane")}
                   aria-pressed={workplaneHidden}
@@ -13863,6 +13879,7 @@ export function WorkplaneViewport({
               {!placementWorkplaneIsBase(placementWorkplane) && barShows("workplaneReset") ? (
                 <button
                   className="workplane-reset-button"
+                  data-tool-card="view-workplane-reset"
                   aria-label={t("camera.resetWorkplane")}
                   title={t("camera.resetWorkplane")}
                   disabled={splitActive}
@@ -13879,6 +13896,7 @@ export function WorkplaneViewport({
               <div className="camera-group note-control-group" role="group" aria-label={t("visibility.notes")}>
                 {barShows("note") ? <button
                   className={noteMode ? "active" : ""}
+                  data-tool-card="view-note"
                   aria-label={t("editor.tool.note")}
                   aria-pressed={noteMode}
                   title={t("editor.tool.note")}
@@ -13888,6 +13906,7 @@ export function WorkplaneViewport({
                 </button> : null}
                 {barShows("noteVisible") ? <button
                   className={`note-visibility-button ${notesShown ? "" : "active"}`}
+                  data-tool-card="view-note-visible"
                   aria-label={t("visibility.notes")}
                   aria-pressed={!notesShown}
                   title={noteCount > 0 ? `${t("visibility.notes")} (${noteCount})` : t("visibility.notes")}

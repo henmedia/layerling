@@ -33,6 +33,7 @@ paragraphs, lists, tables, `> **Tip:**` boxes, code. Beyond that:
 | `![Caption](still:ai-quickstart-powershell)` | the same for a picture taken by hand, a window outside layerling for example; no scene takes it, so `guide:images` does not take it anew either |
 | `{{shortcuts}}` | the table of keyboard shortcuts, read from `ShortcutsModal.tsx` - keep the word as it is in a translation, or the page shows the placeholder instead of the table |
 | `{{print-table}}` | placed on a line of its own right before a Markdown table, adds a button above the table that prints that table alone (or saves it as a PDF) - keep the word as it is in a translation |
+| `::: icon=line {{ui:sketch.line}}` ... `:::` | a tool card with one step per line (`=>` marks what happens next, `>` a tip); an optional first line starting with `= ` gives a one-sentence summary shown under the title and used as the tool's hover card |
 | `{{shape-sheet}}` | placed on a line of its own, draws the whole shape library in its sections (read from `apps/web/src/lib/shapeLibraryData.ts`) with a print button above it and a line for notes under each shape in print - keep the word as it is in a translation |
 
 **Never type a button's name by hand.** Use `{{ui:...}}`. Explain in your own words, name in the program's words.
@@ -60,11 +61,11 @@ before each release so the guide shows the current interface.
 A new picture needs a scene in `guide-scenes.mjs` that calls `ctx.shot("<name>")`. Scenes find buttons through
 `ctx.t("<message key>")`, so they work across languages.
 
-### The help cards of the ribbon
+### The help cards for tools
 
-A tool of the ribbon explains itself in a card when the mouse rests on it, and Interactive Help shows the same. The words
-are the guide's: `apps/web/src/lib/toolCards.ts` names the section and the text for each tool, and the build writes them to
-`tool-cards.json` in every language. Whoever rewords such a paragraph changes the card with it, so its first sentence
+Tools across the ribbon, sketch mode, view bar and title row explain themselves in a card when the mouse rests on them, and Interactive Help shows the same. The words
+are the guide's: `apps/web/src/lib/toolCards.ts` names the section and the text for each tool (a paragraph, a table row with `from: "table"`, or a `:::` card with `from: "card"`), and the build writes them to
+`tool-cards.json` in every language. Whoever rewords such a paragraph, table row or `= ` lead line changes the card with it, so its first sentence
 should say what the tool does. A new tool needs a line in that table (a test asks for it).
 
 The before-and-after pictures come from `scripts/guide-tool-scenes.mjs`. They hold no words, so there is one of each, in

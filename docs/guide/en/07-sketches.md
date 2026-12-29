@@ -24,6 +24,7 @@ The ribbon in sketch mode is divided into areas. Below, each tool has a card of 
 ### Drawing tools
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Draws straight lines from point to point.
 Click points one after another.
 Hold [[Shift]] to snap the new line in 15° steps, horizontal and vertical included.
 A tap on [[X]] or [[Y]] instead keeps the line exactly level or upright until you click; a dashed line and a note at the top show it, and the same key again lets go.
@@ -34,6 +35,7 @@ To type how long it should be, see [Lines by numbers](#lines-by-numbers).
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Draws a circular arc through three points.
 Click the two ends of the arc.
 Click a third point the arc runs through.
 => Until that third click a preview follows the pointer; after it the message names the radius.
@@ -43,6 +45,7 @@ Click a third point the arc runs through.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Draws Bézier curves with handles you drag at each point.
 Click a point and drag in the direction the line should carry on, as with the pen tool in Illustrator or Inkscape.
 => The further you drag, the more it bends.
 => The stretch to the new point bends along while you drag, so you see what you get.
@@ -54,6 +57,7 @@ Click a point and drag in the direction the line should carry on, as with the pe
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Draws a smooth flowing curve through the points you click.
 Click points one after another.
 => It lays a flowing path through the points you click.
 > At the two ends of an open line the curve heads straight for the next point, so the first and the last stretch bend less than the others. To bend one more, select its end point with {{ui:sketch.select}} and drag its handle. In a closed outline every point bends alike.
@@ -68,6 +72,7 @@ If you switch to {{ui:sketch.line}}, {{ui:sketch.bezier}} or {{ui:sketch.smooth}
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Draws freehand strokes that turn into editable points and curves.
 Draw with the pen, a finger or the mouse, as on paper.
 => When you lift it, the line becomes ordinary points: a corner where it turned sharply, smooth points in between, only as many as the shape needs, so each can be dragged afterwards.
 Zoom in for fine detail: the closer you look, the more closely the line follows your hand.
@@ -84,6 +89,7 @@ Begin or end a stroke at an open end to carry that line on, so a shape can be dr
 ### Shapes
 
 ::: {{ui:sketch.addShape}}
+= Places a ready-made outline such as a rectangle, circle, polygon or star.
 Pick a ready-made outline: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (a disc with holes), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, a {{ui:sketch.polygon}} or a {{ui:sketch.star}}.
 Click it to carry it on the pointer and click where it should go (with {{ui:workspace.cruise}} off, it lands at the origin of the sketch; [[Esc]] cancels), or drag it from the menu to where you want it. The new shape stays selected straight away.
 At the bottom of the menu, {{ui:sketch.polygonSides}} sets the number of sides of the polygon and of points of the star, and {{ui:sketch.starInner}} how deep the star's valleys reach in towards the middle (10 to 90 percent of the outer radius).
@@ -93,6 +99,7 @@ At the bottom of the menu, {{ui:sketch.polygonSides}} sets the number of sides o
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Imports an SVG file as sketch lines and curves at its real size.
 Bring an SVG file straight into the sketch as lines and Bézier curves from the {{ui:sketch.group.draw}} group — both closed outlines and open strokes work, at the size given in the file. If the file states its page size in millimetres, centimetres, inches or points (`width="14.9906mm"`), as exports from CorelDRAW, Illustrator or Inkscape do, that is the size you get, however fine the file's own coordinate grid is; a file without such a size is read with one unit as one millimetre.
 Choose {{ui:sketch.importSvgConstruction}} to bring every imported line in as a construction line in one step, ready to use as a sweep path.
 => The imported lines stay selected so you can move, scale or place them straight away, and [[Ctrl]]+[[Z]] takes the whole import back in one step.
@@ -109,6 +116,7 @@ Draw a line across others instead, and layerling puts a point at every crossing.
 ### Select and change
 
 ::: icon=select {{ui:sketch.select}}
+= Selects, moves, resizes and rotates points, lines and outlines.
 Click a point or a line and drag it to move it.
 Click inside a closed outline to select the whole outline; inside a hole it picks the hole.
 => You can drag or resize it straight away.
@@ -149,6 +157,7 @@ To free it, click the padlock in its corner while it is selected, or click {{ui:
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Adds points to a line or removes points while keeping the outline closed.
 Click a section to add a point.
 => The tool stays in your hand, so you can add several points one after another.
 With {{ui:sketch.select}}, a double click on a line adds a point there as well.
@@ -158,6 +167,7 @@ Click a point to remove it.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Removes points, lines or single arc pieces you click or drag across.
 Click a point or a line to take it away.
 Drag a window over several to take away everything inside it.
 With something selected, the button erases the selection.
@@ -171,6 +181,7 @@ Drag one open end onto the other, for example after erasing one side of a hexago
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Places a template picture under the sketch to trace over.
 Put a template picture under the sketch to trace it, see [A picture as template](#a-picture-as-template).
 :::
 
