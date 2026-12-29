@@ -4,12 +4,12 @@ import { shellSolid } from "@/lib/cadShell";
 import { cad, head, headBody, HEAD_STYLES } from "./helpers/cadHeadHarness";
 
 /*
- * Hollowing every blank head style open at the neck (Discussion #2744).
- * Kept in its own file so it runs in parallel with cadHead.e2e.ts.
+ * Hollowing blank head styles 1-4 open at the neck (Discussion #2744).
+ * Split with cadHeadHollowMore.e2e.ts so both halves run in parallel.
  */
 
-describe("the blank head as an exact body: hollowing every style", () => {
-  it.each(HEAD_STYLES)("can be hollowed out, open at the neck (%s)", (label, extra) => {
+describe("the blank head as an exact body: hollowing styles (1/2)", () => {
+  it.each(HEAD_STYLES.slice(0, 4))("can be hollowed out, open at the neck (%s)", (label, extra) => {
     const { solid } = headBody(head(extra));
     let shelled: ShapeHandle | null = null;
     try { shelled = shellSolid(cad, solid, 3, "bottom"); } catch (error) { throw new Error(`${label}: ${(error as Error).message}`); }
