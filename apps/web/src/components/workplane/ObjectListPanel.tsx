@@ -6,7 +6,7 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
 import type { SelectionSet } from "@/lib/selectionSets";
-import { useMemo, useState, useRef, useEffect, useLayoutEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
+import { memo, useMemo, useState, useRef, useEffect, useLayoutEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
 import { ArrowDownAZ, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, FilePlus2, Folder, FolderOpen, FolderPlus, FolderX, GripVertical, LayoutGrid, ListTree, Lock, Pencil, Search, Shield, ShieldCheck, Unlock, X } from "lucide-react";
 import { ToolbarBundleIcon, ToolbarGroupIcon } from "@/components/toolbarIcons";
 import { useLanguage } from "@/lib/useLanguage";
@@ -177,7 +177,7 @@ const OBJECT_LIST_PANEL: MovablePanelOptions = {
   dockedAt: () => ({ left: 104, top: 64 }),
 };
 
-export function ObjectListPanel({
+export const ObjectListPanel = memo(function ObjectListPanel({
   inert = false,
   shapes,
   selectedIds,
@@ -1506,4 +1506,4 @@ export function ObjectListPanel({
       )}
     </div>
   );
-}
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFocusFooterPeek } from "@/lib/focusMode";
 import { guideHref, logosHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
@@ -94,7 +94,7 @@ function joinWithDots(items: ReactNode[]) {
  * liegt sie als schmales Band am unteren Rand, deshalb bekommt sie dort eine
  * zweite Klasse statt einer eigenen Kopie des Markups.
  */
-export function AppFooter({
+export const AppFooter = memo(function AppFooter({
   variant = "dashboard",
   version,
   showHoverHints,
@@ -304,4 +304,4 @@ export function AppFooter({
     </footer>
     </>
   );
-}
+});

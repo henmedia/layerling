@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { formatHistoryBytes, VERY_LARGE_HISTORY_BYTES } from "@/lib/historyStepSizes";
 import {
   MEMORY_METER_STEPS,
@@ -23,7 +24,7 @@ const STEPS = Array.from({ length: MEMORY_METER_STEPS }, (_, index) => index);
  * at it tells the figures, a click opens the history's list of steps with their sizes, where the largest ones or the
  * whole history can go. See historyMemoryMeter.ts for what fills it.
  */
-export function HistoryMemoryMeter({ historyBytes, storage, overView = false, onOpen }: {
+export const HistoryMemoryMeter = memo(function HistoryMemoryMeter({ historyBytes, storage, overView = false, onOpen }: {
   historyBytes: number;
   storage?: BrowserStorageUse | null;
   /** Over the foot of the view, where the footer has no room for it. */
@@ -64,4 +65,4 @@ export function HistoryMemoryMeter({ historyBytes, storage, overView = false, on
       <span className="history-memory-meter-caption" aria-hidden="true">{caption}</span>
     </button>
   );
-}
+});

@@ -16,6 +16,7 @@ import { SHAPE_FINISHES, isShapeFinish } from "@/lib/shapeFinish";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
 import { readSelectionSets } from "@/lib/selectionSets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useStableCallbacks, useStableObjectListShapes, useStablePlateBarPlates, useStableStringArray, useStableToolbarObjects } from "@/lib/editorRenderStability";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
 // Mounted the whole time a sketch is drawn, listening for its window to be asked for; small, and the window itself
 // loads when first opened (Antigravity round 22, review round 1).
@@ -7652,7 +7653,7 @@ export function LayerlingEditor({
   }, [edgePreviewShape, shapes]);
   useEffect(() => {
     if (!overhangsVisible) {
-      setOverhangLine(null);
+      setOverhangLine((current) => (current === null ? current : null));
       return;
     }
     // Off the page, a moment after the last change; a newer change calls the older one off.
@@ -35030,11 +35031,441 @@ export function LayerlingEditor({
   // In the middle of the footer. The focus mode has none, and in a narrow window its links fill it: there the bar stands in
   // the same spot over the foot of the view, of the 3D view as of the sketch (PR #2817). The preview shows neither.
   const meterInFooter = !focusMode.active && (simpleMode || footerRoom);
-  const memoryMeter = <HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} />;
+  const footerHandlers = useStableCallbacks({
+    onBugReport: () => void saveBugReport(),
+  });
+  const memoryMeter = useMemo(
+    () => <HistoryMemoryMeter historyBytes={historyBytes} storage={browserStorage} overView={!meterInFooter} onOpen={showHistorySteps} />,
+    [historyBytes, browserStorage, meterInFooter, showHistorySteps],
+  );
   const viewMemoryMeter = meterInFooter || viewMode.mode ? null : memoryMeter;
 
   // A message that stopped at the triangle limit carries a button that raises it (Discussion #3090).
   const noticeRaisedLimit = notice ? raisedTriangleLimit(notice, workspaceSettings.booleanTriangleLimit) : null;
+
+  // Keep SecondaryToolbar, ObjectListPanel, and AppFooter referentially stable during drags when nothing they show
+  // changed, while dispatching every callback through latest closures so no button ever reads stale shapes.
+  const selectionHasGroup = selectedShapes.some((shape) => Boolean(shape.groupedShapes?.length) || wasGroupBeforeEdgeTreatments(shape));
+  const selectionHasNestedGroups = selectedShapes.some(hasGroupsInside);
+  const selectionIsMesh = selectedShapes.length === 1 && offersMeshSimplify(selectedShape);
+  const selectionLoftable = canSketchLoft(selectedShapes);
+  const toolbarSelectionFacts = useMemo(
+    () => ({
+      count: selectedShapes.length,
+      locked: selectionLocked,
+      bodyLocked: selectionBodyLocked,
+      hasGroup: selectionHasGroup,
+      hasNestedGroups: selectionHasNestedGroups,
+      isMesh: selectionIsMesh,
+      loftable: selectionLoftable,
+    }),
+    [selectedShapes.length, selectionLocked, selectionBodyLocked, selectionHasGroup, selectionHasNestedGroups, selectionIsMesh, selectionLoftable],
+  );
+  const toolbarObjects = useStableToolbarObjects(shapes, editorLanguage);
+  const toolbarSelectionSetNames = useStableStringArray(selectionSets.sets.map((set) => set.name));
+  const myShapesDefaultName = selectedShapes.length === 1 ? displayShapeName(selectedShapes[0]) : t("myShapes.defaultName");
+  const toolbarHandlers = useStableCallbacks({
+    onProjectNameChange,
+    onEditProjectDetails: projectId ? onEditProjectDetails : undefined,
+    onToolbarModeChange: (mode: ToolbarMode) => {
+      setToolbarMode(mode);
+      if (mode !== "geometry") {
+        if (cruiseAssetRef.current) setNotice("");
+        setCruiseAsset(null);
+        closeSplit();
+        invalidateCadModifierSession();
+        setPaintTool(null);
+        moldApplyAbortRef.current?.abort();
+        setMoldTool(null);
+        cableApplyRunRef.current += 1;
+        setCableTool(null);
+        setLidTool(null);
+        setFlexiTool(null);
+        setShellTool(null);
+        cookieCutterRunRef.current += 1;
+        adapterRunRef.current += 1;
+        setCookieCutterTool(null);
+        setAdapterTool(null);
+        setStencilBridgeTool(null);
+        deleteFaceRunRef.current += 1;
+        setDeleteFaceTool(null);
+        setSimplifyToolId(null);
+        setScalePercentTool(null);
+        setArrayTool(null);
+        setMateTool(null);
+        holePatternPickRunRef.current += 1;
+        setHolePatternTool(null);
+        faceToolPickRunRef.current += 1;
+        faceToolApplyRunRef.current += 1;
+        setFaceTool(null);
+        supportRibPickRunRef.current += 1;
+        supportRibApplyRunRef.current += 1;
+        setSupportRibTool(null);
+        threadInsertRunRef.current += 1;
+        setThreadInsertTool(null);
+        cutOutRunRef.current += 1;
+        setCutOutTool(null);
+        punchRunRef.current += 1;
+        setPunchTool(null);
+        setSurfaceTextureOpen(false);
+        setSurfaceFacePick(null);
+        setSurfaceRegionDraw(null);
+        setSurfaceDrawnRegion(null);
+        setAlignMode(false);
+        setAlignAnchorId(null);
+        setAlignPreview(null);
+        setMirrorMode(false);
+        setMirrorPreviewAxis(null);
+        closeClearanceCheck();
+        closeLayerCheck();
+      } else {
+        if (sketchCruisePrimitiveRef.current) setNotice("");
+        setSketchCruisePrimitive(null);
+      }
+      setWorkplaneMode(false);
+      setTopPanel(null);
+    },
+    onToggleOutliner: toggleOutliner,
+    onUndoRedoHover: refreshUndoRedoHints,
+    onHistoryView: historyViewIndex === null ? openHistoryView : closeHistoryView,
+    onCableChannel: startCableTool,
+    onSketchCornerDialog: setSketchCornerDialog,
+    onSketchConstruction: toggleSketchConstruction,
+    onSketchFromMiddle: toggleSketchFromMiddle,
+    onSketchBezierSplit: toggleSketchBezierSplit,
+    onSketchStroke: () => {
+      // The button says Stroke, so it switches the stroke on with the window it opens (Discussion #1782); the
+      // tick in the window takes it off again. A second click only closes the window.
+      if (!sketchStrokePanelOpen && !sketchProfile.stroke) commitSketchProfile({ ...sketchProfile, stroke: DEFAULT_SKETCH_STROKE }, t("status.sketchStrokeSet"));
+      setSketchStrokePanelOpen((open) => !open);
+    },
+    onStartSketch: (operation: SketchOperation) => beginSketch(operation),
+    onEditSketch: beginSketchEdit,
+    onSketchTool: chooseSketchTool,
+    onSketchPrimitive: (primitive: SketchPrimitive) => {
+      if (workspaceSettings.clickToPlaceShapes) {
+        setNoteMode(false);
+        setSketchCruisePrimitive(primitive);
+        return;
+      }
+      addSketchPrimitive(primitive, { x: 0, z: 0 });
+    },
+    onSketchShapeOptions: setSketchShapeOptions,
+    onSketchImage: openSketchImagePicker,
+    onSketchImportSvg: openSketchSvgPicker,
+    onSketchCopy: copySketchSelectionToClipboard,
+    onSketchPaste: pasteSketchSelection,
+    onSketchDuplicate: duplicateSketchSelection,
+    onSketchDelete: deleteSelectedSketchEntity,
+    onSketchUndo: sketchUndo,
+    onSketchRedo: sketchRedo,
+    onSketchFinish: finishSketch,
+    onSketchCancel: cancelSketch,
+    onHome: onHome ? leaveToDashboard : undefined,
+    onNewDesign: onNewDesign && !embedHost && !isFramed() ? leaveForNewDesign : undefined,
+    onFocusModeChange: (on: boolean) => focusMode.set(on),
+    onViewModeChange: (mode: ViewMode | null) => setViewModeRef.current(mode),
+    onAlign: toggleAlignMode,
+    onChamfer: () => edgeModifier?.kind === "chamfer" || edgeModifier?.kind === "chamfillet" ? cancelEdgeModifier() : startEdgeModifier("chamfer"),
+    onCopy: copySelected,
+    onDelete: deleteSelected,
+    onDuplicate: duplicateSelected,
+    onCenterOnWorkplane: centerSelectionOnWorkplane,
+    onStepSelection: stepSelection,
+    onBuildPlates: buildPlates.toggleBar,
+    onDropToWorkplane: dropSelectedToWorkplane,
+    onLayFlat: toggleLayFlat,
+    onAlignFrame: toggleAlignFrameToFace,
+    onMateFaces: toggleMateFaces,
+    onHolePattern: toggleHolePattern,
+    onThreadInsert: () => toggleThreadInsert("insert"),
+    onMagnetPocket: () => toggleThreadInsert("magnet"),
+    onFaceTool: toggleFaceTool,
+    onSupportRib: toggleSupportRib,
+    onStencilBridges: toggleStencilBridges,
+    onGroup: groupSelected,
+    onBundle: bundleSelected,
+    onIntersect: intersectFromToolbar,
+    onBlend: () => void blendSelected(),
+    onHull: hullSelected,
+    onCookieCutter: startCookieCutterTool,
+    onAdapter: startAdapterTool,
+    onFlexi: startFlexiTool,
+    onLid: startLidTool,
+    onMold: startMoldTool,
+    onLoftSketches: () => void loftSketches(),
+    onClearanceCheck: toggleClearanceCheck,
+    onPrintCheck: togglePrintCheck,
+    onLayerCheck: toggleLayerCheck,
+    onMoulding: () => edgeModifier?.kind === "moulding" ? cancelEdgeModifier() : startEdgeModifier("moulding"),
+    onFillet: () => edgeModifier?.kind === "fillet" ? cancelEdgeModifier() : startEdgeModifier("fillet"),
+    onHollow: startShellTool,
+    onOffset: startOffsetTool,
+    onCutOut: startCutOutTool,
+    onPunch: () => startPunchTool(),
+    onRuin: () => startPunchTool(true),
+    onDeleteFace: startDeleteFaceTool,
+    onSimplify: startSimplifyTool,
+    onMakeExact: () => { void makeSelectedExact(); },
+    onSurfaceTextureTool: toggleSurfaceTextureTool,
+    onCopySurfaceTexture: copySelectedSurfaceTexture,
+    onPasteSurfaceTexture: () => void pasteSurfaceTextureOnSelection(),
+    onRemoveSurfaceTexture: removeSelectedSurfaceTexture,
+    onPaint: togglePaint,
+    onMirror: toggleMirrorMode,
+    onRotationPivot: toggleRotationPivot,
+    onArray: toggleArrayTool,
+    onScalePercent: toggleScalePercentTool,
+    onAlignBaseline: alignSelectedBaselines,
+    onCarryOntoFace: startCarry,
+    onSplit: toggleSplitMode,
+    onPaste: () => void pasteShape(),
+    onRedo: redo,
+    onSnap: snapSelected,
+    onShowHidden: showHidden,
+    onHideOthers: () => { hideOthers(); },
+    onInvertSelection: () => { invertSelection(); },
+    onSelectSameColor: () => { selectSameColor(); },
+    onKeepSelection: keepSelection,
+    onNewListFolder: createListFolder,
+    onNewDesignFromSelection: onCreateProjectFromState ? () => openNewDesignFromSelection() : undefined,
+    onSelectSet: (name: string) => { pickSelectionSet(name); },
+    onToggleHidden: toggleHidden,
+    onUngroup: ungroupSelected,
+    onUngroupAll: ungroupSelectedAllLevels,
+    onUndo: undo,
+    onShortcuts: () => setShortcutsOpen(true),
+    onWhatsNew: () => setWhatsNewOpen(true),
+    onInteractiveHelp: toggleInteractiveHelp,
+    onGuide: () => setGuideOpen(true),
+    onNoteTool: toggleNoteTool,
+    onToggleNotes: toggleNotesVisible,
+    onToggleOverhangs: toggleOverhangsVisible,
+    onTopPanel: (panel: TopPanel) => {
+      setTopPanel((current) => (current === panel ? null : panel));
+    },
+    onSelectObject: (id: string) => selectShape(id),
+    onInsertCustomShape: insertCustomShapeAndCarry,
+    onNotice: (text: string) => setNotice(text),
+    onAddShape: (shape: ShapeAsset) => {
+      setTopPanel(null);
+      if (workspaceSettings.clickToPlaceShapes) {
+        startCruise(shape);
+        return;
+      }
+      addShape(shape);
+    },
+    onMyShapesSave: async (name: string, location: Parameters<typeof saveSelectionAsMyShape>[2], folderId: Parameters<typeof saveSelectionAsMyShape>[3]) => {
+      try {
+        await saveSelectionAsMyShape(name, undefined, location, folderId);
+        return true;
+      } catch (error) {
+        setNotice(localizedThrownError(error));
+        return false;
+      }
+    },
+    onMyShapesRename: (id: string, name: string) => { void renameMyShapeEntry(id, name).catch(noticeError); },
+    onMyShapesDelete: (id: string) => { void deleteMyShapeEntry(id).catch(noticeError); },
+    onMyShapesBackup: () => { void backUpMyShapes().catch(noticeError); },
+    onMyShapesMoveToServer: (id: string) => { void moveMyShapeToServer(id).catch(noticeError); },
+    onMyShapesMoveToFolder: (id: string, folderId: Parameters<typeof moveMyShapeToFolder>[1]) => { void moveMyShapeToFolder(id, folderId).catch(noticeError); },
+    onMyShapesCreateFolder: (name: string, location: Parameters<typeof createShapeFolder>[1], parentId: Parameters<typeof createShapeFolder>[2]) => createShapeFolder(name, location, parentId).catch((error) => {
+      noticeError(error);
+      return null;
+    }),
+    onMyShapesRenameFolder: (id: string, name: string) => renameShapeFolder(id, name).catch((error) => {
+      noticeError(error);
+      return null;
+    }),
+    onMyShapesDeleteFolder: (id: string) => { void deleteShapeFolder(id).catch(noticeError); },
+    onMyShapesLoad: () => { myShapesFileInputRef.current?.click(); },
+    onMyShapesShown: () => { void refreshServerShapes(); },
+  });
+  const countMyShapeMatches = useCallback(
+    (query: string) => searchCustomShapes(customShapeEntries, query).length,
+    [customShapeEntries],
+  );
+  const renderMyShapes = useCallback(
+    (close: () => void, query?: string) => (
+      <MyShapesSection
+        searchQuery={query}
+        shapes={customShapeEntries}
+        folders={customShapeFolders}
+        serverAvailable={customShapesServerAvailable}
+        canSave={hasSelection}
+        defaultName={myShapesDefaultName}
+        onInsert={(id) => {
+          close();
+          toolbarHandlers.onInsertCustomShape(id);
+        }}
+        onSave={toolbarHandlers.onMyShapesSave}
+        onRename={toolbarHandlers.onMyShapesRename}
+        onDelete={toolbarHandlers.onMyShapesDelete}
+        onBackup={toolbarHandlers.onMyShapesBackup}
+        onMoveToServer={toolbarHandlers.onMyShapesMoveToServer}
+        onMoveToFolder={toolbarHandlers.onMyShapesMoveToFolder}
+        onCreateFolder={toolbarHandlers.onMyShapesCreateFolder}
+        onRenameFolder={toolbarHandlers.onMyShapesRenameFolder}
+        onDeleteFolder={toolbarHandlers.onMyShapesDeleteFolder}
+        onLoad={toolbarHandlers.onMyShapesLoad}
+        onShown={toolbarHandlers.onMyShapesShown}
+        onDragDone={close}
+      />
+    ),
+    [
+      customShapeEntries,
+      customShapeFolders,
+      customShapesServerAvailable,
+      hasSelection,
+      myShapesDefaultName,
+      toolbarHandlers.onInsertCustomShape,
+      toolbarHandlers.onMyShapesSave,
+      toolbarHandlers.onMyShapesRename,
+      toolbarHandlers.onMyShapesDelete,
+      toolbarHandlers.onMyShapesBackup,
+      toolbarHandlers.onMyShapesMoveToServer,
+      toolbarHandlers.onMyShapesMoveToFolder,
+      toolbarHandlers.onMyShapesCreateFolder,
+      toolbarHandlers.onMyShapesRenameFolder,
+      toolbarHandlers.onMyShapesDeleteFolder,
+      toolbarHandlers.onMyShapesLoad,
+      toolbarHandlers.onMyShapesShown,
+    ],
+  );
+
+  const hasMultiplePlates = buildPlates.count > 1;
+  const outlinerShapes = useStableObjectListShapes(
+    historyViewState?.shapes ?? shapes,
+    hasMultiplePlates ? workspaceSettings : null,
+    editorLanguage,
+  );
+  const outlinerHandlers = useStableCallbacks({
+    onSelectShape: selectShape,
+    onStartMultiSelect: startMultiSelect,
+    onSelectSameColor: (id: string, add: boolean) => { selectSameColor([id], add); },
+    onToggleLock: toggleShapeLockById,
+    onToggleShapeLock: toggleShapeLockOfShapeById,
+    onToggleHidden: toggleShapeHiddenById,
+    onRenameShape: renameShapeById,
+    onMoveShape: moveShapeInList,
+    onCreateFolder: createListFolder,
+    onArrangeFolder: arrangeShapesInList,
+    onRenameFolder: renameListFolder,
+    onRemoveFolder: removeListFolder,
+    onToggleFolderHidden: toggleListFolderHidden,
+    onToggleFolderLock: toggleListFolderLocked,
+    onAddToGroup: addShapesToGroup,
+    onTakeOutOfGroup: takePartOutOfGroup,
+    onOpenGroup: openGroupForEditing,
+    onOpenGroupPart: openGroupPartForEditing,
+    onSaveSet: keepSelection,
+    onSelectSet: pickSelectionSet,
+    onRenameSet: selectionSets.rename,
+    onRemoveSet: selectionSets.remove,
+    onRenameSetStarted: selectionSets.renameStarted,
+    onNewDesignFromSelection: onCreateProjectFromState ? () => openNewDesignFromSelection() : undefined,
+    onClose: () => setOutlinerOpen(false),
+  });
+  const outlinerFolders = useMemo(
+    () => ({
+      onCreate: outlinerHandlers.onCreateFolder,
+      onArrange: outlinerHandlers.onArrangeFolder,
+      onRename: outlinerHandlers.onRenameFolder,
+      onRemove: outlinerHandlers.onRemoveFolder,
+      onToggleHidden: outlinerHandlers.onToggleFolderHidden,
+      onToggleLock: outlinerHandlers.onToggleFolderLock,
+    }),
+    [
+      outlinerHandlers.onCreateFolder,
+      outlinerHandlers.onArrangeFolder,
+      outlinerHandlers.onRenameFolder,
+      outlinerHandlers.onRemoveFolder,
+      outlinerHandlers.onToggleFolderHidden,
+      outlinerHandlers.onToggleFolderLock,
+    ],
+  );
+  const outlinerPlates = useMemo(
+    () => (hasMultiplePlates ? { workspace: workspaceSettings, active: buildPlates.active } : undefined),
+    [hasMultiplePlates, workspaceSettings, buildPlates.active],
+  );
+  const outlinerSelectionSets = useMemo(
+    () => ({
+      sets: selectionSets.sets,
+      renaming: selectionSets.renaming,
+      onSave: outlinerHandlers.onSaveSet,
+      onSelect: outlinerHandlers.onSelectSet,
+      onRename: outlinerHandlers.onRenameSet,
+      onRemove: outlinerHandlers.onRemoveSet,
+      onRenameStarted: outlinerHandlers.onRenameSetStarted,
+    }),
+    [
+      selectionSets.sets,
+      selectionSets.renaming,
+      outlinerHandlers.onSaveSet,
+      outlinerHandlers.onSelectSet,
+      outlinerHandlers.onRenameSet,
+      outlinerHandlers.onRemoveSet,
+      outlinerHandlers.onRenameSetStarted,
+    ],
+  );
+  const emptySelectionIds = useMemo<string[]>(() => [], []);
+  const plateBarPlates = useStablePlateBarPlates(buildPlates.plates);
+  const plateBarDisabled = Boolean(historyViewState || splitSession || edgeModifier);
+  const plateBarHandlers = useStableCallbacks({
+    onSelect: buildPlates.select,
+    onAdd: buildPlates.add,
+    onShowAll: buildPlates.showAll,
+    onSelectBodies: () => selectPlateBodies(buildPlates.active),
+    onRename: buildPlates.rename,
+    onMove: (from: number, to: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.move(from, to); },
+    onRemove: (index: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); },
+    onArrange: () => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(); },
+    onPerRow: (perRow: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.setPerRow(perRow); },
+    onExport: exportActivePlate,
+    onClose: buildPlates.closeBar,
+  });
+  const plateBarNode = useMemo(
+    () => (buildPlates.barOpen ? (
+      <PlateBar
+        plates={plateBarPlates}
+        active={buildPlates.active}
+        selectionCount={selectedIds.length}
+        // Not while a split or the edge tool works on bodies the plates would move (Antigravity round 32).
+        disabled={plateBarDisabled}
+        onSelect={plateBarHandlers.onSelect}
+        onAdd={plateBarHandlers.onAdd}
+        onShowAll={plateBarHandlers.onShowAll}
+        onSelectBodies={plateBarHandlers.onSelectBodies}
+        onRename={plateBarHandlers.onRename}
+        onMove={plateBarHandlers.onMove}
+        onRemove={plateBarHandlers.onRemove}
+        onArrange={plateBarHandlers.onArrange}
+        perRow={buildPlates.perRow}
+        onPerRow={plateBarHandlers.onPerRow}
+        onExport={plateBarHandlers.onExport}
+        onClose={plateBarHandlers.onClose}
+      />
+    ) : null),
+    [
+      buildPlates.barOpen,
+      plateBarPlates,
+      buildPlates.active,
+      selectedIds.length,
+      plateBarDisabled,
+      buildPlates.perRow,
+      plateBarHandlers.onSelect,
+      plateBarHandlers.onAdd,
+      plateBarHandlers.onShowAll,
+      plateBarHandlers.onSelectBodies,
+      plateBarHandlers.onRename,
+      plateBarHandlers.onMove,
+      plateBarHandlers.onRemove,
+      plateBarHandlers.onArrange,
+      plateBarHandlers.onPerRow,
+      plateBarHandlers.onExport,
+      plateBarHandlers.onClose,
+    ],
+  );
 
   return (
     <div className={`layerling-editor ${historyViewState ? "history-view-active" : ""} ${focusMode.active ? "focus-mode" : ""}`}>
@@ -35042,76 +35473,19 @@ export function LayerlingEditor({
         interactionActiveRef={projectInteractionActiveRef}
         toolbarMode={toolbarMode}
         projectName={projectName}
-        onProjectNameChange={onProjectNameChange}
-        onEditProjectDetails={projectId ? onEditProjectDetails : undefined}
-        onToolbarModeChange={(mode) => {
-          setToolbarMode(mode);
-          if (mode !== "geometry") {
-            if (cruiseAssetRef.current) setNotice("");
-            setCruiseAsset(null);
-            closeSplit();
-            invalidateCadModifierSession();
-            setPaintTool(null);
-            moldApplyAbortRef.current?.abort();
-            setMoldTool(null);
-            cableApplyRunRef.current += 1;
-            setCableTool(null);
-            setLidTool(null);
-            setFlexiTool(null);
-            setShellTool(null);
-            cookieCutterRunRef.current += 1;
-            adapterRunRef.current += 1;
-            setCookieCutterTool(null);
-            setAdapterTool(null);
-            setStencilBridgeTool(null);
-            deleteFaceRunRef.current += 1;
-            setDeleteFaceTool(null);
-            setSimplifyToolId(null);
-            setScalePercentTool(null);
-            setArrayTool(null);
-            setMateTool(null);
-            holePatternPickRunRef.current += 1;
-            setHolePatternTool(null);
-            faceToolPickRunRef.current += 1;
-            faceToolApplyRunRef.current += 1;
-            setFaceTool(null);
-            supportRibPickRunRef.current += 1;
-            supportRibApplyRunRef.current += 1;
-            setSupportRibTool(null);
-            threadInsertRunRef.current += 1;
-            setThreadInsertTool(null);
-            cutOutRunRef.current += 1;
-            setCutOutTool(null);
-            punchRunRef.current += 1;
-            setPunchTool(null);
-            setSurfaceTextureOpen(false);
-            setSurfaceFacePick(null);
-            setSurfaceRegionDraw(null);
-            setSurfaceDrawnRegion(null);
-            setAlignMode(false);
-            setAlignAnchorId(null);
-            setAlignPreview(null);
-            setMirrorMode(false);
-            setMirrorPreviewAxis(null);
-            closeClearanceCheck();
-            closeLayerCheck();
-          } else {
-            if (sketchCruisePrimitiveRef.current) setNotice("");
-            setSketchCruisePrimitive(null);
-          }
-          setWorkplaneMode(false);
-          setTopPanel(null);
-        }}
+        onProjectNameChange={toolbarHandlers.onProjectNameChange}
+        onEditProjectDetails={toolbarHandlers.onEditProjectDetails}
+        onToolbarModeChange={toolbarHandlers.onToolbarModeChange}
         outlinerOpen={outlinerOpen}
-        onToggleOutliner={toggleOutliner}
+        onToggleOutliner={toolbarHandlers.onToggleOutliner}
         canUndo={!splitSession && !projectInteractionActive && historyViewIndex === null && (historyIndex > 0 || Boolean(edgeModifier))}
         canRedo={!splitSession && !projectInteractionActive && historyViewIndex === null && historyIndex < history.length - 1}
         undoHint={!edgeModifier && undoRedoHints?.history === history && undoRedoHints.index === historyIndex && undoRedoHints.language === editorLanguage ? undoRedoHints.undo : null}
         redoHint={!edgeModifier && undoRedoHints?.history === history && undoRedoHints.index === historyIndex && undoRedoHints.language === editorLanguage ? undoRedoHints.redo : null}
-        onUndoRedoHover={refreshUndoRedoHints}
+        onUndoRedoHover={toolbarHandlers.onUndoRedoHover}
         canHistoryView={historyViewIndex !== null || (!splitSession && !projectInteractionActive && !sketchActive && !edgeModifier && !deleteFaceTool && !openGroup && history.length > 1)}
         historyViewActive={historyViewIndex !== null}
-        onHistoryView={historyViewIndex === null ? openHistoryView : closeHistoryView}
+        onHistoryView={toolbarHandlers.onHistoryView}
         canGroup={!selectionLocked && selectedShapes.length > 1 && selectedShapes.every((shape) => !isNonSolidShape(shape))}
         canIntersect={!selectionLocked && canIntersectShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
         canBlend={!selectionLocked && canBlendShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
@@ -35126,21 +35500,13 @@ export function LayerlingEditor({
         moldActive={Boolean(moldTool)}
         canCableChannel={selectedShapes.length === 1 && !bodyLocked(selectedShapes[0]) && !selectedShapes[0].hidden && !selectedShapes[0].hole && !isNonSolidShape(selectedShapes[0]) && selectedShapes[0].groupOperation !== "bundle"}
         cableChannelActive={Boolean(cableTool)}
-        onCableChannel={startCableTool}
-        canLoftSketches={!selectionLocked && !selectionBodyLocked && canSketchLoft(selectedShapes)}
-        canUngroup={!selectionLocked && !selectedShapes.some(groupHeld) && selectedShapes.some((shape) => Boolean(shape.groupedShapes?.length) || wasGroupBeforeEdgeTreatments(shape))}
+        onCableChannel={toolbarHandlers.onCableChannel}
+        canLoftSketches={!selectionLocked && !selectionBodyLocked && selectionLoftable}
+        canUngroup={!selectionLocked && !selectedShapes.some(groupHeld) && selectionHasGroup}
         canModifySelection={hasSelection && !selectionLocked}
         hasClipboard={clipboard.length > 0 || systemClipboardSupported}
         hasSelection={hasSelection}
-        selectionFacts={{
-          count: selectedShapes.length,
-          locked: selectionLocked,
-          bodyLocked: selectionBodyLocked,
-          hasGroup: selectedShapes.some((shape) => Boolean(shape.groupedShapes?.length) || wasGroupBeforeEdgeTreatments(shape)),
-          hasNestedGroups: selectedShapes.some(hasGroupsInside),
-          isMesh: selectedShapes.length === 1 && offersMeshSimplify(selectedShape),
-          loftable: canSketchLoft(selectedShapes),
-        }}
+        selectionFacts={toolbarSelectionFacts}
         hiddenShapeCount={shapes.filter((shape) => shape.hidden).length}
         selectionHidden={hasSelection && selectedShapes.every((shape) => shape.hidden)}
         alignMode={alignMode}
@@ -35164,276 +35530,201 @@ export function LayerlingEditor({
         canEditSketch={selectedShapes.length === 1 && Boolean(selectedShape?.sketchProfile || selectedShape?.textPath) && !bodyLocked(selectedShape)}
         canFilletSketchPoint={canFilletSketchPoint}
         sketchCornerDialog={sketchCornerDialog}
-        onSketchCornerDialog={setSketchCornerDialog}
+        onSketchCornerDialog={toolbarHandlers.onSketchCornerDialog}
         sketchConstruction={sketchConstruction}
-        onSketchConstruction={toggleSketchConstruction}
+        onSketchConstruction={toolbarHandlers.onSketchConstruction}
         sketchFromMiddle={sketchFromMiddle}
-        onSketchFromMiddle={toggleSketchFromMiddle}
+        onSketchFromMiddle={toolbarHandlers.onSketchFromMiddle}
         sketchBezierSplit={sketchBezierSplit}
-        onSketchBezierSplit={toggleSketchBezierSplit}
+        onSketchBezierSplit={toolbarHandlers.onSketchBezierSplit}
         sketchStrokeActive={sketchStrokePanelOpen || Boolean(sketchProfile.stroke)}
-        onSketchStroke={() => {
-          // The button says Stroke, so it switches the stroke on with the window it opens (Discussion #1782); the
-          // tick in the window takes it off again. A second click only closes the window.
-          if (!sketchStrokePanelOpen && !sketchProfile.stroke) commitSketchProfile({ ...sketchProfile, stroke: DEFAULT_SKETCH_STROKE }, t("status.sketchStrokeSet"));
-          setSketchStrokePanelOpen((open) => !open);
-        }}
-        onStartSketch={(operation) => beginSketch(operation)}
-        onEditSketch={beginSketchEdit}
-        onSketchTool={chooseSketchTool}
-        onSketchPrimitive={(primitive) => {
-          if (workspaceSettings.clickToPlaceShapes) {
-            setNoteMode(false);
-            setSketchCruisePrimitive(primitive);
-            return;
-          }
-          addSketchPrimitive(primitive, { x: 0, z: 0 });
-        }}
+        onSketchStroke={toolbarHandlers.onSketchStroke}
+        onStartSketch={toolbarHandlers.onStartSketch}
+        onEditSketch={toolbarHandlers.onEditSketch}
+        onSketchTool={toolbarHandlers.onSketchTool}
+        onSketchPrimitive={toolbarHandlers.onSketchPrimitive}
         sketchShapeOptions={sketchShapeOptions}
-        onSketchShapeOptions={setSketchShapeOptions}
-        onSketchImage={openSketchImagePicker}
-        onSketchImportSvg={openSketchSvgPicker}
-        onSketchCopy={copySketchSelectionToClipboard}
-        onSketchPaste={pasteSketchSelection}
-        onSketchDuplicate={duplicateSketchSelection}
-        onSketchDelete={deleteSelectedSketchEntity}
-        onSketchUndo={sketchUndo}
-        onSketchRedo={sketchRedo}
-        onSketchFinish={finishSketch}
-        onSketchCancel={cancelSketch}
-        onHome={onHome ? leaveToDashboard : undefined}
-        onNewDesign={onNewDesign && !embedHost && !isFramed() ? leaveForNewDesign : undefined}
+        onSketchShapeOptions={toolbarHandlers.onSketchShapeOptions}
+        onSketchImage={toolbarHandlers.onSketchImage}
+        onSketchImportSvg={toolbarHandlers.onSketchImportSvg}
+        onSketchCopy={toolbarHandlers.onSketchCopy}
+        onSketchPaste={toolbarHandlers.onSketchPaste}
+        onSketchDuplicate={toolbarHandlers.onSketchDuplicate}
+        onSketchDelete={toolbarHandlers.onSketchDelete}
+        onSketchUndo={toolbarHandlers.onSketchUndo}
+        onSketchRedo={toolbarHandlers.onSketchRedo}
+        onSketchFinish={toolbarHandlers.onSketchFinish}
+        onSketchCancel={toolbarHandlers.onSketchCancel}
+        onHome={toolbarHandlers.onHome}
+        onNewDesign={toolbarHandlers.onNewDesign}
         canNewDesignFromSelectionPlus={Boolean(onNewDesign && onCreateProjectFromState && !embedHost && !isFramed())}
         focusMode={focusMode.active}
-        onFocusModeChange={(on) => focusMode.set(on)}
+        onFocusModeChange={toolbarHandlers.onFocusModeChange}
         viewMode={viewMode.mode}
-        onViewModeChange={(mode) => setViewModeRef.current(mode)}
-        onAlign={toggleAlignMode}
-        onChamfer={() => edgeModifier?.kind === "chamfer" || edgeModifier?.kind === "chamfillet" ? cancelEdgeModifier() : startEdgeModifier("chamfer")}
-        onCopy={copySelected}
-        onDelete={deleteSelected}
-        onDuplicate={duplicateSelected}
-        onCenterOnWorkplane={centerSelectionOnWorkplane}
-        onStepSelection={stepSelection}
-        onBuildPlates={buildPlates.toggleBar}
+        onViewModeChange={toolbarHandlers.onViewModeChange}
+        onAlign={toolbarHandlers.onAlign}
+        onChamfer={toolbarHandlers.onChamfer}
+        onCopy={toolbarHandlers.onCopy}
+        onDelete={toolbarHandlers.onDelete}
+        onDuplicate={toolbarHandlers.onDuplicate}
+        onCenterOnWorkplane={toolbarHandlers.onCenterOnWorkplane}
+        onStepSelection={toolbarHandlers.onStepSelection}
+        onBuildPlates={toolbarHandlers.onBuildPlates}
         buildPlatesActive={buildPlates.barOpen}
-        onDropToWorkplane={dropSelectedToWorkplane}
-        onLayFlat={toggleLayFlat}
+        onDropToWorkplane={toolbarHandlers.onDropToWorkplane}
+        onLayFlat={toolbarHandlers.onLayFlat}
         layFlatActive={layFlatPickMode}
-        onAlignFrame={toggleAlignFrameToFace}
+        onAlignFrame={toolbarHandlers.onAlignFrame}
         canAlignFrame={selectedShapes.length === 1 && Boolean(selectedShape && !bodyLocked(selectedShape) && canTakeAnyRotationAsZero(selectedShape))}
         alignFrameActive={alignFramePickMode}
-        onMateFaces={toggleMateFaces}
+        onMateFaces={toolbarHandlers.onMateFaces}
         mateFacesActive={Boolean(mateTool)}
-        onHolePattern={toggleHolePattern}
+        onHolePattern={toolbarHandlers.onHolePattern}
         holePatternActive={Boolean(holePatternTool)}
-        onThreadInsert={() => toggleThreadInsert("insert")}
+        onThreadInsert={toolbarHandlers.onThreadInsert}
         threadInsertActive={Boolean(threadInsertTool)}
-        onMagnetPocket={() => toggleThreadInsert("magnet")}
+        onMagnetPocket={toolbarHandlers.onMagnetPocket}
         canHolePattern={selectedShapes.length === 1 && Boolean(selectedShape && !bodyLocked(selectedShape) && !selectedShape.hidden && !selectedShape.hole && !isNonSolidShape(selectedShape))}
-        onFaceTool={toggleFaceTool}
+        onFaceTool={toolbarHandlers.onFaceTool}
         faceToolActive={Boolean(faceTool)}
-        onSupportRib={toggleSupportRib}
+        onSupportRib={toolbarHandlers.onSupportRib}
         supportRibActive={Boolean(supportRibTool)}
-        onStencilBridges={toggleStencilBridges}
+        onStencilBridges={toolbarHandlers.onStencilBridges}
         stencilBridgesActive={Boolean(stencilBridgeTool)}
         canStencilBridges={selectedShapes.length > 0 && selectedShapes.every((shape) => !bodyLocked(shape) && !shape.hidden && !isNonSolidShape(shape)) && selectedShapes.some((shape) => !shape.hole)}
         canFaceTool={selectedShapes.length === 1 && Boolean(selectedShape && !bodyLocked(selectedShape) && !selectedShape.hidden && !selectedShape.hole && !isNonSolidShape(selectedShape))}
-        onGroup={groupSelected}
-        onBundle={bundleSelected}
-        onIntersect={intersectFromToolbar}
-        onBlend={() => void blendSelected()}
-        onHull={hullSelected}
-        onCookieCutter={startCookieCutterTool}
-        onAdapter={startAdapterTool}
-        onFlexi={startFlexiTool}
-        onLid={startLidTool}
-        onMold={startMoldTool}
-        onLoftSketches={() => void loftSketches()}
+        onGroup={toolbarHandlers.onGroup}
+        onBundle={toolbarHandlers.onBundle}
+        onIntersect={toolbarHandlers.onIntersect}
+        onBlend={toolbarHandlers.onBlend}
+        onHull={toolbarHandlers.onHull}
+        onCookieCutter={toolbarHandlers.onCookieCutter}
+        onAdapter={toolbarHandlers.onAdapter}
+        onFlexi={toolbarHandlers.onFlexi}
+        onLid={toolbarHandlers.onLid}
+        onMold={toolbarHandlers.onMold}
+        onLoftSketches={toolbarHandlers.onLoftSketches}
         intersectPreviewActive={Boolean(intersectPreviewIds)}
-        onClearanceCheck={toggleClearanceCheck}
+        onClearanceCheck={toolbarHandlers.onClearanceCheck}
         clearanceActive={Boolean(clearanceTool)}
         canCheckClearance={canCheckClearance}
-        onPrintCheck={togglePrintCheck}
-        onLayerCheck={toggleLayerCheck}
+        onPrintCheck={toolbarHandlers.onPrintCheck}
+        onLayerCheck={toolbarHandlers.onLayerCheck}
         layerCheckActive={Boolean(layerCheckTool)}
         printCheckActive={Boolean(printCheckTool)}
-        onMoulding={() => edgeModifier?.kind === "moulding" ? cancelEdgeModifier() : startEdgeModifier("moulding")}
-        onFillet={() => edgeModifier?.kind === "fillet" ? cancelEdgeModifier() : startEdgeModifier("fillet")}
-        onHollow={startShellTool}
+        onMoulding={toolbarHandlers.onMoulding}
+        onFillet={toolbarHandlers.onFillet}
+        onHollow={toolbarHandlers.onHollow}
         hollowActive={Boolean(shellTool && shellTool.mode !== "offset")}
-        onOffset={startOffsetTool}
+        onOffset={toolbarHandlers.onOffset}
         offsetActive={shellTool?.mode === "offset"}
-        onCutOut={startCutOutTool}
+        onCutOut={toolbarHandlers.onCutOut}
         canCutOut={!selectionLocked && !selectionBodyLocked && selectedShapes.length >= 2 && selectedShapes.every((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")}
         cutOutActive={Boolean(cutOutTool)}
         canPunch={!selectionLocked && !selectionBodyLocked && selectedShapes.length === 2 && selectedShapes.every((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle")}
-        onPunch={() => startPunchTool()}
+        onPunch={toolbarHandlers.onPunch}
         canRuin={!selectionLocked && !selectionBodyLocked && selectedShapes.every((shape) => !shape.hidden && !isNonSolidShape(shape)) && ruinPair(selectedShapes) !== null}
-        onRuin={() => startPunchTool(true)}
+        onRuin={toolbarHandlers.onRuin}
         ruinActive={Boolean(punchTool?.ruin)}
         punchActive={Boolean(punchTool && !punchTool.ruin)}
-        onDeleteFace={startDeleteFaceTool}
+        onDeleteFace={toolbarHandlers.onDeleteFace}
         deleteFaceActive={Boolean(deleteFaceTool)}
-        canSimplify={selectedShapes.length === 1 && offersMeshSimplify(selectedShape) && !bodyLocked(selectedShape)}
-        onSimplify={startSimplifyTool}
+        canSimplify={selectionIsMesh && !bodyLocked(selectedShape)}
+        onSimplify={toolbarHandlers.onSimplify}
         simplifyActive={Boolean(simplifyToolShape)}
         canMakeExact={selectedShapes.length === 1 && offersMakeExact(selectedShape) && !bodyLocked(selectedShape)}
-        onMakeExact={() => { void makeSelectedExact(); }}
+        onMakeExact={toolbarHandlers.onMakeExact}
         makeExactBusy={makeExactBusy}
         canSurfaceTexture={canSurfaceTexture}
-        onSurfaceTextureTool={toggleSurfaceTextureTool}
+        onSurfaceTextureTool={toolbarHandlers.onSurfaceTextureTool}
         canCopySurfaceTexture={selectedShapes.length === 1 && Boolean(selectedShapes[0].surfaceTexture)}
-        onCopySurfaceTexture={copySelectedSurfaceTexture}
-        onPasteSurfaceTexture={() => void pasteSurfaceTextureOnSelection()}
+        onCopySurfaceTexture={toolbarHandlers.onCopySurfaceTexture}
+        onPasteSurfaceTexture={toolbarHandlers.onPasteSurfaceTexture}
         canRemoveSurfaceTexture={selectedShapes.some((shape) => surfaceTextureEntry(shape) && !bodyLocked(shape))}
-        onRemoveSurfaceTexture={removeSelectedSurfaceTexture}
+        onRemoveSurfaceTexture={toolbarHandlers.onRemoveSurfaceTexture}
         surfaceTextureActive={canSurfaceTexture && surfaceTextureOpen}
         canPaint={paintableBodies(selectedShapes).length > 0}
-        onPaint={togglePaint}
+        onPaint={toolbarHandlers.onPaint}
         paintActive={Boolean(paintTool)}
-        onMirror={toggleMirrorMode}
-        onRotationPivot={toggleRotationPivot}
-        onArray={toggleArrayTool}
+        onMirror={toolbarHandlers.onMirror}
+        onRotationPivot={toolbarHandlers.onRotationPivot}
+        onArray={toolbarHandlers.onArray}
         arrayActive={Boolean(arrayTool)}
-        onScalePercent={toggleScalePercentTool}
+        onScalePercent={toolbarHandlers.onScalePercent}
         canAlignBaseline={selectionTakesBaseline(selectedShapes)}
-        onAlignBaseline={alignSelectedBaselines}
-        onCarryOntoFace={startCarry}
+        onAlignBaseline={toolbarHandlers.onAlignBaseline}
+        onCarryOntoFace={toolbarHandlers.onCarryOntoFace}
         scalePercentActive={Boolean(scalePercentTool)}
         rotationPivotActive={pivotPickMode || Boolean(activeRotationPivot)}
-        onSplit={toggleSplitMode}
-        onPaste={() => void pasteShape()}
-        onRedo={redo}
-        onSnap={snapSelected}
-        onShowHidden={showHidden}
-        onHideOthers={() => { hideOthers(); }}
-        onInvertSelection={() => { invertSelection(); }}
-        onSelectSameColor={() => { selectSameColor(); }}
-        onKeepSelection={keepSelection}
-        onNewListFolder={createListFolder}
-        onNewDesignFromSelection={onCreateProjectFromState ? () => openNewDesignFromSelection() : undefined}
-        selectionSetNames={selectionSets.sets.map((set) => set.name)}
-        onSelectSet={(name) => { pickSelectionSet(name); }}
-        onToggleHidden={toggleHidden}
-        onUngroup={ungroupSelected}
-        onUngroupAll={ungroupSelectedAllLevels}
-        canUngroupAll={!selectionLocked && !selectedShapes.some(groupHeld) && selectedShapes.some(hasGroupsInside)}
-        onUndo={undo}
-        onShortcuts={() => setShortcutsOpen(true)}
-        onWhatsNew={() => setWhatsNewOpen(true)}
-        onInteractiveHelp={toggleInteractiveHelp}
+        onSplit={toolbarHandlers.onSplit}
+        onPaste={toolbarHandlers.onPaste}
+        onRedo={toolbarHandlers.onRedo}
+        onSnap={toolbarHandlers.onSnap}
+        onShowHidden={toolbarHandlers.onShowHidden}
+        onHideOthers={toolbarHandlers.onHideOthers}
+        onInvertSelection={toolbarHandlers.onInvertSelection}
+        onSelectSameColor={toolbarHandlers.onSelectSameColor}
+        onKeepSelection={toolbarHandlers.onKeepSelection}
+        onNewListFolder={toolbarHandlers.onNewListFolder}
+        onNewDesignFromSelection={toolbarHandlers.onNewDesignFromSelection}
+        selectionSetNames={toolbarSelectionSetNames}
+        onSelectSet={toolbarHandlers.onSelectSet}
+        onToggleHidden={toolbarHandlers.onToggleHidden}
+        onUngroup={toolbarHandlers.onUngroup}
+        onUngroupAll={toolbarHandlers.onUngroupAll}
+        canUngroupAll={!selectionLocked && !selectedShapes.some(groupHeld) && selectionHasNestedGroups}
+        onUndo={toolbarHandlers.onUndo}
+        onShortcuts={toolbarHandlers.onShortcuts}
+        onWhatsNew={toolbarHandlers.onWhatsNew}
+        onInteractiveHelp={toolbarHandlers.onInteractiveHelp}
         interactiveHelpActive={interactiveHelp}
-        onGuide={() => setGuideOpen(true)}
+        onGuide={toolbarHandlers.onGuide}
         noteMode={noteMode}
         notesVisible={notesVisible}
         noteCount={notes.length}
         attachmentCount={projectAttachments.length}
-        onNoteTool={toggleNoteTool}
-        onToggleNotes={toggleNotesVisible}
+        onNoteTool={toolbarHandlers.onNoteTool}
+        onToggleNotes={toolbarHandlers.onToggleNotes}
         overhangsVisible={overhangsVisible}
         overhangAngle={workspaceSettings.overhangAngle}
-        onToggleOverhangs={toggleOverhangsVisible}
-        onTopPanel={(panel) => {
-          setTopPanel((current) => (current === panel ? null : panel));
-        }}
-        objects={shapes.map((shape) => ({ id: shape.id, name: displayShapeName(shape), kind: shape.kind, hidden: Boolean(shape.hidden) }))}
-        onSelectObject={(id) => selectShape(id)}
+        onToggleOverhangs={toolbarHandlers.onToggleOverhangs}
+        onTopPanel={toolbarHandlers.onTopPanel}
+        objects={toolbarObjects}
+        onSelectObject={toolbarHandlers.onSelectObject}
         customShapeEntries={customShapeEntries}
-        onInsertCustomShape={insertCustomShapeAndCarry}
-        onNotice={(text) => setNotice(text)}
+        onInsertCustomShape={toolbarHandlers.onInsertCustomShape}
+        onNotice={toolbarHandlers.onNotice}
         splitActive={Boolean(splitSession)}
-        countMyShapeMatches={(query) => searchCustomShapes(customShapeEntries, query).length}
-        renderMyShapes={(close, query) => (
-          <MyShapesSection
-            searchQuery={query}
-            shapes={customShapeEntries}
-            folders={customShapeFolders}
-            serverAvailable={customShapesServerAvailable}
-            canSave={selectedIds.length > 0}
-            defaultName={selectedShapes.length === 1 ? displayShapeName(selectedShapes[0]) : t("myShapes.defaultName")}
-            onInsert={(id) => {
-              close();
-              insertCustomShapeAndCarry(id);
-            }}
-            onSave={async (name, location, folderId) => {
-              try {
-                await saveSelectionAsMyShape(name, undefined, location, folderId);
-                return true;
-              } catch (error) {
-                setNotice(localizedThrownError(error));
-                return false;
-              }
-            }}
-            onRename={(id, name) => void renameMyShapeEntry(id, name).catch(noticeError)}
-            onDelete={(id) => void deleteMyShapeEntry(id).catch(noticeError)}
-            onBackup={() => void backUpMyShapes().catch(noticeError)}
-            onMoveToServer={(id) => void moveMyShapeToServer(id).catch(noticeError)}
-            onMoveToFolder={(id, folderId) => void moveMyShapeToFolder(id, folderId).catch(noticeError)}
-            onCreateFolder={(name, location, parentId) => createShapeFolder(name, location, parentId).catch((error) => {
-              noticeError(error);
-              return null;
-            })}
-            onRenameFolder={(id, name) => renameShapeFolder(id, name).catch((error) => {
-              noticeError(error);
-              return null;
-            })}
-            onDeleteFolder={(id) => void deleteShapeFolder(id).catch(noticeError)}
-            onLoad={() => myShapesFileInputRef.current?.click()}
-            onShown={() => void refreshServerShapes()}
-            onDragDone={close}
-          />
-        )}
-        onAddShape={(shape) => {
-          setTopPanel(null);
-          if (workspaceSettings.clickToPlaceShapes) {
-            startCruise(shape);
-            return;
-          }
-          addShape(shape);
-        }}
+        countMyShapeMatches={countMyShapeMatches}
+        renderMyShapes={renderMyShapes}
+        onAddShape={toolbarHandlers.onAddShape}
         shapeCustomizations={workspaceSettings.shapeCustomizations}
       />
       <div className="editor-body">
         {outlinerOpen && !simpleMode ? (
           <ObjectListPanel
             inert={historyViewState !== null}
-            shapes={historyViewState?.shapes ?? shapes}
-            selectedIds={historyViewState ? [] : selectedIds}
-            onSelectShape={selectShape}
+            shapes={outlinerShapes}
+            selectedIds={historyViewState ? emptySelectionIds : selectedIds}
+            onSelectShape={outlinerHandlers.onSelectShape}
             multiSelect={multiSelect || touchMultiSelect}
-            onStartMultiSelect={startMultiSelect}
-            onSelectSameColor={(id, add) => { selectSameColor([id], add); }}
-            onToggleLock={toggleShapeLockById}
-            onToggleShapeLock={toggleShapeLockOfShapeById}
-            onToggleHidden={toggleShapeHiddenById}
-            onRenameShape={renameShapeById}
-            onMoveShape={moveShapeInList}
-            folders={{
-              onCreate: createListFolder,
-              onArrange: arrangeShapesInList,
-              onRename: renameListFolder,
-              onRemove: removeListFolder,
-              onToggleHidden: toggleListFolderHidden,
-              onToggleLock: toggleListFolderLocked,
-            }}
-            onAddToGroup={addShapesToGroup}
-            onTakeOutOfGroup={takePartOutOfGroup}
-            onOpenGroup={openGroupForEditing}
-            onOpenGroupPart={openGroupPartForEditing}
+            onStartMultiSelect={outlinerHandlers.onStartMultiSelect}
+            onSelectSameColor={outlinerHandlers.onSelectSameColor}
+            onToggleLock={outlinerHandlers.onToggleLock}
+            onToggleShapeLock={outlinerHandlers.onToggleShapeLock}
+            onToggleHidden={outlinerHandlers.onToggleHidden}
+            onRenameShape={outlinerHandlers.onRenameShape}
+            onMoveShape={outlinerHandlers.onMoveShape}
+            folders={outlinerFolders}
+            onAddToGroup={outlinerHandlers.onAddToGroup}
+            onTakeOutOfGroup={outlinerHandlers.onTakeOutOfGroup}
+            onOpenGroup={outlinerHandlers.onOpenGroup}
+            onOpenGroupPart={outlinerHandlers.onOpenGroupPart}
             openGroupPartIds={openGroup?.childIds}
-            plates={buildPlates.count > 1 ? { workspace: workspaceSettings, active: buildPlates.active } : undefined}
-            selectionSets={{
-              sets: selectionSets.sets,
-              renaming: selectionSets.renaming,
-              onSave: keepSelection,
-              onSelect: pickSelectionSet,
-              onRename: selectionSets.rename,
-              onRemove: selectionSets.remove,
-              onRenameStarted: selectionSets.renameStarted,
-            }}
-            onNewDesignFromSelection={onCreateProjectFromState ? () => openNewDesignFromSelection() : undefined}
-            onClose={() => setOutlinerOpen(false)}
+            plates={outlinerPlates}
+            selectionSets={outlinerSelectionSets}
+            onNewDesignFromSelection={outlinerHandlers.onNewDesignFromSelection}
+            onClose={outlinerHandlers.onClose}
           />
         ) : null}
         {toolbarMode === "sketch" && sketchActive ? (
@@ -35833,27 +36124,7 @@ export function LayerlingEditor({
           onNoteModeChange={setNoteMode}
           onWorkspaceSettingsChange={updateProjectWorkspaceSettings}
           memoryMeter={viewMemoryMeter}
-          plateBar={buildPlates.barOpen ? (
-            <PlateBar
-              plates={buildPlates.plates}
-              active={buildPlates.active}
-              selectionCount={selectedIds.length}
-              // Not while a split or the edge tool works on bodies the plates would move (Antigravity round 32).
-              disabled={Boolean(historyViewState || splitSession || edgeModifier)}
-              onSelect={buildPlates.select}
-              onAdd={buildPlates.add}
-              onShowAll={buildPlates.showAll}
-              onSelectBodies={() => selectPlateBodies(buildPlates.active)}
-              onRename={buildPlates.rename}
-              onMove={(from, to) => { if (!refusePlateChangeInOpenGroup()) buildPlates.move(from, to); }}
-              onRemove={(index) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); }}
-              onArrange={() => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(); }}
-              perRow={buildPlates.perRow}
-              onPerRow={(perRow) => { if (!refusePlateChangeInOpenGroup()) buildPlates.setPerRow(perRow); }}
-              onExport={exportActivePlate}
-              onClose={buildPlates.closeBar}
-            />
-          ) : null}
+          plateBar={plateBarNode}
           onWorkplaneModeChange={closeViewportWorkplaneMode}
           onNotice={setNotice}
           modifierActive={Boolean(edgeModifier) && !presentationOn}
@@ -35885,7 +36156,7 @@ export function LayerlingEditor({
       ) : null}
       {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} backgroundOpen={presentationBackgroundOpen} onBackgroundOpenChange={setPresentationBackgroundOpen} textOpen={presentationTextOpen} onTextOpenChange={setPresentationTextOpen} projectId={projectId ?? null} /> : null}
       {presentationOn && !sketchActive ? <PresentationTextBox projectId={projectId ?? null} /> : null}
-      <AppFooter variant="editor" focusFooterPeek={focusMode.active && !viewMode.mode} showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} toolCards={workspaceSettings.showToolCards} placing={Boolean(cruiseAsset || sketchCruisePrimitive)} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
+      <AppFooter variant="editor" focusFooterPeek={focusMode.active && !viewMode.mode} showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} toolCards={workspaceSettings.showToolCards} placing={Boolean(cruiseAsset || sketchCruisePrimitive)} version={LYL_CREATED_WITH_VERSION} onBugReport={footerHandlers.onBugReport} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay
           index={historyViewState.index}

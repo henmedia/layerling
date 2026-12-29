@@ -98,7 +98,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     expect(menuBlock).toContain("if (single && !bodyHeld && !isNonSolidShape(single))");
     expect(menuBlock).toContain("single.groupOperation !== \"bundle\"");
 
-    const toolbarBlock = sliceBetween("<SecondaryToolbar", "onSplit={toggleSplitMode}");
+    const toolbarBlock = sliceBetween("<SecondaryToolbar", "onSplit={toolbarHandlers.onSplit}");
     expect(toolbarBlock).toContain("!sketchActive && !edgeModifier");
     expect(toolbarBlock).toContain("selectedShapes[0].groupOperation !== \"bundle\"");
     expect(toolbarBlock).toContain("canPaint={paintableBodies(selectedShapes).length > 0}");

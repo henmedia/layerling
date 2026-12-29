@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { BoxSelect, ChevronLeft, ChevronRight, Download, LayoutGrid, Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
@@ -24,7 +24,7 @@ export type PlateBarPlate = {
  * lit. A click on a chip looks at that plate and makes it the one new shapes land on; the tools beside it
  * act on the active plate. "Arrange" lays the selection, or all bodies, out on the plates.
  */
-export function PlateBar({
+export const PlateBar = memo(function PlateBar({
   plates,
   active,
   selectionCount,
@@ -229,4 +229,4 @@ export function PlateBar({
       </div>
     </div>
   );
-}
+});
