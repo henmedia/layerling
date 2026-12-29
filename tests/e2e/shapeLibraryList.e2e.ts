@@ -78,7 +78,7 @@ describe("the shape library in sections (#1170)", () => {
     const headings = [...panel.querySelectorAll(".shape-library-toggle")].map((button) => button.textContent);
     // The names in their order, each with the number of shapes its row in SHAPE_LIBRARY_SECTIONS names: a new shape
     // changes a number there, not here.
-    const names = ["Basic shapes", "Vessels, tubes & transitions", "Holes & cut-outs", "Connections", "Enclosure parts", "Mechanics & moving parts",
+    const names = ["Basic shapes", "Vessels, tubes & transitions", "Holes & cut-outs", "Connections", "Enclosure parts", "Mechanics & moving parts", "3D printer and machine parts",
       "Systems & templates", "Wall-System", "Lettering & signs", "Decorative outlines", "Helpers", "Houses & building parts", "Building bricks",
       "Bricks: windows, doors, fences", "Bricks: gears, wheels", "Bricks: hinges", "Bricks: for your own shapes"];
     expect(SHAPE_LIBRARY_SECTIONS).toHaveLength(names.length);
