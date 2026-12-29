@@ -61,6 +61,235 @@ Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De kn
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.box}} | Een rechthoekig blok voor wanden, platen en behuizingen. Schakel Frame in voor een open frame van 12 staven, of gebruik Hoekronding voor zachte randen. |
+| {{ui:shape.roundedBox}} | Een blok waarvan de zij-, boven- en onderranden al zijn afgerond. Stel Hoekronding en Boven/onder afronden in, of kies Frame voor een afgerond skelet. |
+| {{ui:shape.cylinder}} | Een ronde zuil, schijf of pin met één diameter. Verlaag Hoek onder 360° voor een taartpunt, of stel Zijden in voor vloeiendere rondingen. |
+| {{ui:shape.shapedCylinder}} | Een cilinder waarvan boven- en onderkant bol of hol lopen tot koepels, schalen of lenzen. Boven, Onder en Opening vormen de vlakken of maken er een ring van. |
+| {{ui:shape.slot}} | Een afgeronde staaf of sleufuitsparing met halfronde uiteinden, ook voor riemkappen. Klein uiteinde versmalt één kant bij gelijke hartafstand. |
+| {{ui:shape.ellipse}} | Een ovale zuil of schijf waarvan lengte en breedte afzonderlijk instelbaar zijn. Gebruik Zijden om te bepalen hoe glad de ovale contour wordt getekend. |
+| {{ui:shape.polygon}} | Een regelmatig prisma met 3 tot 24 zijden voor driehoeken, zeskantuitsparingen en veelhoeken. Zijden, Hoekronding en Vlakke voorkant richten de zijden uit. |
+| {{ui:shape.wedge}} | Een rechthoekig driehoeksprisma voor hellingen, hoeksteunen en schuine beugels. Typ een Hellingshoek en de hoogte past zich bij gelijke breedte automatisch aan. |
+| {{ui:shape.cove}} | Een holle lijst om binnenhoeken af te ronden waar twee wanden samenkomen. Radius vlakt de bocht af en Rand stompt de dunne uiteinden af voor schoon printen. |
+| {{ui:shape.profileBar}} | Een profielbalk met I-, T-, U-, C-, Z-, L-, DIN-rail-, sleufprofiel- of afdekdoorsnede. Kies Profieltype en stel Lijf- en Flensdikte in. |
+| {{ui:shape.sphere}} | Een volledige bol voor knoppen, kogelgewrichten en sierkoepels. Stel Diameter en Zijden in voor de grootte en gladheid van het oppervlak. |
+| {{ui:shape.cone}} | Een spitse of afgeknotte kegel voor trechters, pootjes en spuitmonden. Stel Bovenradius op 0 voor een scherpe punt of groter voor een afgeknotte kegel. |
+| {{ui:shape.curvedCone}} | Een kegel waarvan de wand naar binnen buigt tot trompet of naar buiten tot koepel. Bovendiameter en Buiging bepalen de kromming. |
+| {{ui:shape.pyramid}} | Een veelzijdige piramide met 3 tot 24 zijden waarvan het grondvlak gelijkzijdig blijft. Een Bovenmaat boven 0 geeft een platte afgeknotte top. |
+| {{ui:shape.trapezohedron}} | Een veelvlak met vliegervlakken van 3 tot 24 zijden, standaard een tienzijdige dobbelsteen. Boven en Onder afvlakken snijden de punten bij voor stenen of pionnen. |
+| {{ui:shape.gemstone}} | Een siersteen in rond-, smaragd-, prinses-, druppel-, marquise- of cabochonslijpsel. Platte achterkant maakt de onderkant vlak om zonder steun te printen en lijmen. |
+| {{ui:shape.roof}} | Een gelijkbenig driehoeksprisma dat plat op zijn basis ligt als zadeldak. Sleep de bovenste greep voor de nokhoogte terwijl de basis op de bouwplaat blijft. |
+| {{ui:shape.roundRoof}} | Een liggende halve cilinder voor bogen, tunnels en afgeronde deksels. Zijden maakt de welving glad; in de inspector zijn de uiteinden schuin af te snijden. |
+| {{ui:shape.halfSphere}} | Een halve bol op een plat grondvlak voor koepels, apparaatvoetjes en knoppen. Stel Diameter en Zijden in voor formaat en oppervlaktegladheid. |
+| {{ui:shape.paraboloid}} | Een gladde parabolische koepel met afgeronde top voor reflectoren, neuzen en pootjes. Diameter, Hoogte en Zijden vormen de kromming. |
+| {{ui:shape.head}} | Een gladde hoofd- en helmmal zonder gezichtskenmerken voor cosplayhelmen en bustes. Kruin, Kaak, Nek en Bovenkant vormen het silhouet van ei tot buis. |
+| {{ui:shape.egg}} | Een massief ei of twee holle printbare helften die schroeven, schuiven, klikken, scharnieren of openbreken. Delen kiest de sluiting, Platte basis geeft steun. |
+| {{ui:shape.torus}} | Een ronde ring of torus voor handgrepen, pakkingen en ogen. Buisdikte bepaalt de dikte van de ring, terwijl Zijde- en Stapaantallen de gladheid regelen. |
+| {{ui:shape.sector}} | Een vlakke cirkelsector of gebogen sleuf van 1 tot 360°. Voeg Binnendiameter toe voor een ringsegment en Eindradius voor afgeronde sleufuiteinden. |
+| {{ui:shape.arrow}} | Een vlakke rechte of gebogen pijl om richting op knoppen en behuizingen aan te geven. Schakel tussen recht en gebogen, of voeg Dubbele kop toe. |
+
+**{{ui:library.section.vessels}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.loft}} | Een vloeiende overgang tussen verschillende onder- en bovenprofielen, zoals vierkant naar rond voor slangadapters. Wand maakt hem hol, Zacht geeft een S-bocht. |
+| {{ui:shape.tube}} | Een rechte holle buis of bus met rond, vierkant, zes- of achthoekig profiel. Vul twee waarden in van Buitendiameter, Binnendiameter en Wanddikte. |
+| {{ui:shape.bentTube}} | Een buis of U-goot uit maximaal twaalf rechte stukken en bochten voor leidingen en kabels. Stel Segmentlengte, Buighoek en Rolhoek per sectie in. |
+| {{ui:shape.vase}} | Een gevormde vaas met instelbaar profiel, ribben, draaiing en optionele uitsparingen voor vazen en manden. Doel, Profiel en Wanddikte bepalen de vorm. |
+| {{ui:vase.purposePot}} | Een bloempot in klassieke, bak- of schaalvorm met afwateringsgaten en optionele schotel, binnenpot of wandhouder. Afwatergaten en Schotel sturen de opties. |
+| {{ui:prop.vaseLamp}} | Een steunvrije lampenkap in kegel-, klok-, koepel-, lantaarn- of trommelvorm met fittinghouder of voet. Kapvorm, Spaken en Lampruimte passen hem aan. |
+
+**{{ui:library.section.holes}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.counterbore}} | Een cilindrisch verzonken gat dat een cilinderkopschroef (DIN 912) onder het oppervlak legt. Kies Schroefmaat (M2–M30) of schakel Sleufgat in om te stellen. |
+| {{ui:shape.countersink}} | Een conisch gat waarin een verzonken schroef (DIN 7991) vlak met het oppervlak valt. Kies Schroefmaat of Beiderzijds voor een dubbel verzonken plaatgat. |
+| {{ui:shape.teardrop}} | Een horizontaal schroefgat met een 45°-punt bovenin zodat bruggen zonder steun niet doorzakken. Stel Diameter en Lengte in om door de wand te gaan. |
+| {{ui:shape.port}} | Een zijdelingse uitsparing voor USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio of knoppen. Kies Aansluiting en voeg Speling toe voor geprinte behuizingen. |
+| {{ui:shape.keyhole}} | Een sleutelgatuitsparing in de achterkant van een onderdeel om het aan een schroef of spijker te hangen. Kopdiameter, Schachtbreedte en Sleuflengte passen hem aan. |
+| {{ui:threadInsert.title}} | Snijdt een exact blind gat voor een insmelt-messing draadbus rechtstreeks in het gekozen object. Kies de busmaat en sleep de ring naar een vlak. |
+| {{ui:magnetPocket.title}} | Snijdt een verzonken uitsparing met smallere lijmkamer eronder voor een ronde magneet in het gekozen object. Kies Magneetmaat en plaats hem op een vlak. |
+
+**{{ui:library.section.connections}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.thread}} | Een draadstang, schroef met kop en aandrijving, moer of getapt gat in metrisch, inch, pijp of fles. Rol, Maat en Speling regelen een goed printbare passing. |
+| {{ui:shape.washer}} | Een platte sluitring volgens ISO 7089 om boutkracht te verdelen of afstand te houden. Kies Schroefmaat of typ eigen buiten-, binnendiameter en dikte. |
+| {{ui:shape.finishingWasher}} | Een bolle rozetring die een verzonken schroef een nette zitting geeft op hout of panelen. Kies Schroefmaat (M2–M20) voor passende boring en verzinking. |
+| {{ui:shape.turningKnob}} | Een ster-, vleugel-, wijzer- of geribde draaiknop voor een bout, moer, insert of as. Kies Greepstijl en Middenuitsparing voor het bevestigingsdeel. |
+| {{ui:shape.hinge}} | Een in één keer geprint scharnier als pen-, penloos, kegel-, uitneem- of klikscharnier met schroefgaten. Speling regelt vrije loop en Hoek toont het vouwen. |
+| {{ui:shape.foldingHandle}} | Een in één keer geprint klaphandvat dat plat op een vlak of in een uitsparing vouwt. Spanwijdte, Bereik, Montagetype en Speling zorgen dat het losbreekt. |
+| {{ui:shape.dovetail}} | Een schuivende zwaluwstaartverbinding die twee delen langs één as vergrendelt. Dupliceer als gat met extra Speling zodat het geprinte paar soepel schuift. |
+| {{ui:shape.pipeClamp}} | Een klem voor één of twee buizen of kabels als ring uit één stuk, twee helften, wandbeugel of P-clip. Buisdiameter, Klemtype en Schroefmaat bepalen de vorm. |
+
+**{{ui:library.section.enclosure}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Een ronde schroefbus met afgeschuind gat voor insmeltmoeren of plaatschroeven in behuizingen. Bevestiging, Maat en Ribben bepalen stevigheid en houvast. |
+| {{ui:shape.snapFit}} | Een verende klikhaak met bijbehorende vangnok zodat deksels zonder schroeven sluiten. Deel, Ondersnijding en Borgingshoek regelen vast of losklikbaar. |
+| {{ui:shape.latch}} | Een uitwendige kliksluiting met twee pennen en een aparte opklikbare beugel voor dozen en deksels. Breedte, Greep en Penafstand passen op de dekselnaad. |
+| {{ui:shape.rib}} | Een rechte verstevigingsribbe of driehoekige hoeksteun die dunne wanden en bodems versterkt. Schakel Voet in voor een breder grondvlak tegen kromtrekken. |
+
+**{{ui:library.section.mechanics}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.spring}} | Een schroefveer, vlakke golfveer of spiraalveer voor flexibele mechanismen. Kies Veervorm en stel Windingen en Draad- of Banddikte in. |
+| {{ui:shape.gear}} | Een recht, schuin, visgraat-, kegel-, inwendig, tandheugel-, worm-, wormwiel- of rateltandwiel. Type, Tanden en Module zorgen voor zuiver in elkaar grijpen. |
+| {{ui:shape.wormGearSet}} | Plaatst een bij elkaar passende worm en wormwiel direct in aangrijping voor haakse overbrengingen met hoge reductie. Module, Wieltanden en Wormgangen sturen het. |
+| {{ui:shape.hirth}} | Een zelfcentrerende tandkoppeling waarvan een omgekeerde kopie op vaste hoeken vergrendelt. Tanden, Tandhoogte en Symmetrisch of Zaagprofiel sturen de ratel. |
+| {{ui:shape.pulley}} | Een GT2-tandriemschijf (2 mm steek) of V-riemschijf met flenzen, naaf en as- of lagerboring. Tanden, Riembreedte en Boring stemmen haar af. |
+| {{ui:shape.ropePulley}} | Een gegroefde kabelschijf met halfronde groef en zijflenzen voor koord, touw en kabels. Touwdiameter, Groefdiameter en optionele lagerzitting regelen de maat. |
+| {{ui:shape.bearing}} | Een in één keer geprint glijlager uit twee concentrische ringen met 45° V-rand dat zonder steun draait. Kies Lagervoorinstelling (zoals 608) en Speling. |
+| {{ui:shape.stepperMotor}} | Een maatvaste NEMA 17 stappenmotor als mal voor houders en behuizingen. Zet om in een gat met Speling en Bereik om centreer-, schroef- en kabelgaten te snijden. |
+
+**{{ui:library.section.systems}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modulaire Gridfinity bakjes en basisplaten op het 42 mm raster met verdelers, labels, schepranden en stapelranden. Rastereenheden, Hoogte en Deeltype sturen het. |
+| {{ui:shape.toolInsert}} | Een schuimachtige inlegbak met uitsparingen rondom gereedschap of foto's, optioneel op een Gridfinity basis. Bakmaat, Diepte en uitsparingen stel je in de dialoog in. |
+| {{ui:shape.sbcBoard}} | Maatvaste sjablonen voor Raspberry Pi, ESP32, Arduino en andere printplaten om behuizingen omheen te bouwen. Als gat met Bereik snijden de poorten door de wand. |
+| {{ui:shape.fan}} | Maatvaste sjablonen voor 16 radiaalblazers en axiaalventilatoren (zoals 5015 of 4010) voor luchtkanalen. Als gat met Bereik snijden ze lucht- en schroefopeningen. |
+| {{ui:shape.vesaPlate}} | Een vlakke montageplaat met het 75 × 75 mm of 100 × 100 mm VESA viergatenpatroon voor monitors en mini-pc's. Patroon, Dikte en Gatdiameter passen haar aan. |
+| {{ui:shape.energyChain}} | Een in één keer spiraalsgewijs geprinte kabelrups voor bewegende kabels met optionele eindstukken. Maat (10×15 of 15×20), Lengte en Penspeling bepalen de rups. |
+| {{ui:shape.marbleTrack}} | Rechte, gebogen of spiraalvormige baandelen voor knikkerbanen en speelgoedauto's met filament-uitlijngaatjes. Type, Helling, Bodemvorm en Knikkerdiameter passen aan. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.skadis}} | Een ophanghaakplaat voor 5 × 15 mm sleuven op 40 mm raster, vlak of met J-haak, dubbele arm, vork, plankje of pennen. Haakstijl en Klikvergrendeling passen aan. |
+| {{ui:shape.skadisBin}} | Een open ophangbak met achterhaken, optioneel labelvak, greepuitsparingen en vakverdelers. Breedte, Diepte, Verdelers en Klikvergrendeling passen haar aan. |
+| {{ui:shape.skadisCup}} | Een ronde of ovale ophangbeker met achterhaken voor pennen, gereedschap of spuitbussen (bodem 0 geeft open onderkant). Diameter, Diepte en Bodem bepalen de vorm. |
+| {{ui:shape.skadisBoard}} | Een printbaar gatenbord met 5 × 15 mm sleuven op 40 mm raster, wandafstandhouders, lichtgewicht patronen en puzzeldeling. Maat, Patroon en Deling passen op je bed. |
+| {{ui:shape.skadisRail}} | Een montageplaat met verticale sleutelgatsleuven op een 25 mm raster die op ronde of achthoekige wandpennen schuift. Sleuftype en Plaatdikte bepalen het. |
+| {{ui:shape.skadisRailPeg}} | Een enkele ronde wandpen van 20 mm met verzonken 4 mm schroefgat die past op de Sleufplaat. Schroef hem aan wand of bord om accessoires op te hangen. |
+| {{ui:shape.skadisOpenGrid}} | Een modulaire openGrid wandtegel op 28 mm celraster met randverbindersleuven. Kies Vol (6,8 mm, tweezijdig) of Lite (4 mm, geschroefd) en het aantal cellen. |
+| {{ui:shape.skadisOpenGridSnap}} | Een vooraan vlakke clip die in een 28 mm openGrid cel klikt zodat je er je eigen houder aan kunt groeperen. Kies Vol of Lite dikte passend bij het bord. |
+| {{ui:shape.skadisOpenGridConnector}} | Een dubbelzijdige clip die in de randholtes van twee naastliggende openGrid borden klikt en ze vlak verbindt. Past op zowel Vol als Lite borden. |
+| {{ui:shape.skadisTClip}} | Een kwartslag-borging die door een T-Clip Seat in een 5 × 15 mm sleuf zonder steun vergrendelt. Kies Standaard (draaibeugel) of Vlak en Plaatdikte. |
+| {{ui:shape.skadisTClipSeat}} | De verzonken zitting die een Nordic T-Clip vasthoudt in je eigen onderdeel. Schakel Gat snijden met Wanddikte in zodat groeperen de boring vanzelf snijdt. |
+| {{ui:shape.skadisJoiner}} | Een vlakke achterplaat met pennen die de naad achter twee gatenborden overbrugt zodat het 40 mm raster doorloopt. Plaatdikte en Speling regelen de passing. |
+| {{ui:shape.skadisEdgeJoiner}} | Een lage C-clip die over de buitenrand van twee aansluitende gatenborden schuift zonder sleuven te blokkeren. Plaatdikte en Speling geven stevige grip. |
+| {{ui:shape.skadisSnapPeg}} | Een enkele bordpen met geïntegreerde bovenveer die in een 5 × 15 mm sleuf klikt en blijft zitten bij uitnemen. Armlengte en Tiphoogte passen hem aan. |
+| {{ui:shape.frenchCleat}} | Een paar in elkaar grijpende 45°-schuine wandlatten zodat zware spullen stevig hangen en recht afneembaar zijn. Kies Deel, Hoek, Lengte en Schroeven. |
+| {{ui:shape.shelfConnector}} | Een U-profielverbinder voor houten of geprinte planken in hoek-, T-, kruis-, rechte of 3D-hoekvorm. Type, Plaatdikte en Speling zorgen voor een nette pasvorm. |
+
+**{{ui:library.section.lettering}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.text}} | 3D-belettering in ingebouwde of eigen lettertypen, recht, langs een cirkelboog of op een vrije curve. Tekst, Lettertype, Hoogte en Boog of Curve bepalen het resultaat. |
+| {{ui:shape.braille}} | Verhoogde voelbare Braille-punten volgens internationale maat (Marburg Medium) voor borden en labels. Typ je tekst en kies Graad 1 of Graad 2 vertaling. |
+| {{ui:shape.nameTag}} | Een kant-en-klare sleutel- of bagagelabel met opstaande rand, oogje en eigen tekst in printbare kleurlagen. Tekst, Rand, Gatpositie en Lettertype passen hem aan. |
+| {{ui:shape.iconTag}} | Een printbaar label of badge dat een pictogram uit de bibliotheek combineert met optionele tekst, rand en ophangoog. Kies Pictogram, Vorm en Kader in de dialoog. |
+| {{ui:shape.qrCode}} | Een verhoogde of verzonken 3D QR-code voor links, wifi-inlog of contactkaarten, klaar voor tweekleurenprint. Typ de inhoud en stel Modulegrootte en Foutcorrectie in. |
+
+**{{ui:library.section.decorative}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.star}} | Een veelpuntig sterprisma voor ornamenten, stempels en decoratieve uitsparingen. Punten en Binnenradius bepalen of het scherpe stralen of een dikke badge wordt. |
+| {{ui:shape.heart}} | Een symmetrische 3D-hartvorm voor cadeaus, hangers en koekjesstekers. Breedte, Lengte en Hoogte vormen het, of combineer met Hol en Koekjessteker. |
+| {{ui:shape.crescent}} | Een gebogen maansikkel voor sieraden, hangers en sierelementen. Pas Binnenverschuiving en Grootte aan om de sikkel smal of vol te maken. |
+| {{ui:shape.knurl}} | Een ronde greepcilinder met rechte, gekruiste ruit- of zachte ronde groeven voor knoppen en handvatten. Patroon, Groefaantal, Diepte en Afschuining regelen de grip. |
+| {{ui:shape.patties}} | Een patroonplaat vol herhalende gaten of verhoogde motieven (honingraat, raster, strepen, harten) voor sjablonen en roosters. Patroon, Tussenruimte en Rand sturen het. |
+| {{ui:shape.pictureFrame}} | Een printbare fotolijst met sponning, achterplaat, standaard of wandhanger voor foto's en lithofanen. Beeldbreedte, Beeldhoogte, Rand en Achterkant passen aan. |
+
+**{{ui:library.section.helpers}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.ruler}} | Een live meetliniaal die maten van rakende vormen direct in het scherm toont en wijzigt en nooit wordt geëxporteerd. Zet hem rechtop om hoogtes te meten. |
+
+**{{ui:library.section.architecture}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Engelse cottage-deuren, ruitjesramen, gedeelde staldeuren, wenkbrauwkapellen en stenen schoorstenen (8 delen) voor modelhuizen. Kies Model en Schaal (O–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Bakstenen herenhuisramen, koetspoorten, winkelpuien, rollagen en muurafdekkappen (13 delen) voor modelbanen. Kies Model, Schaal en Wandopening. |
+| {{ui:archPart.cat.viktorianisch}} | Victoriaanse dubbelboogramen, schuiframen, Engelse winkelpuien, arcades en erkers (5 delen) voor historische gebouwen. Kies Model en Schaal. |
+| {{ui:archPart.cat.industrie}} | Industriële gietijzeren fabrieksramen, poorten, schuifdeuren, sheddaklichten en holle schoorstenen (8 delen). Kies Model, Schaal en Opening. |
+| {{ui:archPart.cat.western}} | Old West saloon-klapdeuren, schijngevels, verandadeuren met luifel en gevelramen (4 delen) voor western-diorama's. Kies Model en Schaal. |
+| {{ui:archPart.cat.gotik}} | Gotische spitsboog- en maaswerkramen, tweelichten, roosvensters, portalen, schietgaten en waterspuwers (6 delen). Kies Model en Schaal. |
+| {{ui:archPart.cat.schilder}} | Historische uithangborden, wapenschilden, western-galgborden en gevelborden met eigen tekst (4 delen). Stel Tekst en Beiderzijds in. |
+| {{ui:archPart.cat.klassisch}} | Klassieke Europese boogramen, luiken en bloembakramen, ossenogen, paneel-, schuurdeuren en erkers (9 delen). Kies Model en Schaal. |
+| {{ui:archPart.cat.dach}} | Zadel-, driehoek-, ton- en lessenaarsdakkapellen plus een rookklare schoorsteen (5 delen) die direct op schuine daken landen. Kies Model en Dakhelling. |
+| {{ui:shape.houseRoof}} | Een compleet modelhuisdak in zadel-, schild-, wolf-, mansarde- of lessenaarsvorm dat vlak zonder steun print. Daktype, Helling en Overstek bepalen de vorm. |
+| {{ui:shape.corrugatedSheet}} | Golfplaten voor daken en gevels in golf-, trapezium-, rib-, R-, Ag- of felsnaadprofiel. Profieltype, Steek en Plaatdikte bepalen het patroon. |
+| {{ui:shape.windowFrame}} | Een vlak raamkozijn met gelijkmatig verdeelde ruiten in millimeters voor modelbouw. Kolommen, Rijen, Rand- en Roedebreedte verdelen de openingen. |
+| {{ui:shape.cagedLadder}} | Een staande kooiladder met optionele veiligheidskooi voor modelsilo's, tanks en industriewanden. Hoogte, Sportafstand en Kooi passen haar aan. |
+| {{ui:shape.entryStairs}} | Een korte entreetrap voor modelbouw met bordes in massief beton of open houtstijl met leuning. Optrede, Treden, Stijl en Leuning leggen de trap vast. |
+| {{ui:shape.gratingPlatform}} | Een industrieel loopbordes met massief reliëf- of open staafrooster en schakelbare leuningen met ladderopening. Roostertype, Leuningen en Opening sturen het. |
+
+**{{ui:library.section.bricks}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Een vlakke bouwplaat van 1 plaat hoog (3,2 mm) met noppen boven en buisjes onder voor vloeren en lagen. Noplengte, Breedte en Speling passen haar aan. |
+| {{ui:brick.entry.tile}} | Een gladde bouwtegel van 1 plaat hoog zonder noppen bovenop voor nette vloeren, bovenkanten en afwerking. Noplengte, Breedte en Speling stellen haar in. |
+| {{ui:brick.entry.jumper}} | Een verzetplaat van 1 plaat hoog met gecentreerde halve-nopuitlijning zodat bovenstenen een halve nop verschuiven. Noplengte, Breedte en Speling bepalen dit. |
+| {{ui:brick.entry.corner}} | Een L-vormige hoekplaat (1 plaat hoog) die wanden en randen netjes om 90°-hoeken leidt. Stel Lengte, Breedte en Plaathoogte in. |
+| {{ui:brick.entry.baseplate}} | Een grote vlakke basisplaat van 16 × 16 noppen met dichte onderkant die stabiel op een tafel ligt. Noplengte, Breedte en Speling bepalen het formaat. |
+| {{ui:shape.brick}} | Een standaard klembouwsteen van 3 platen hoog (9,6 mm) op het 8 mm noppenraster, vanaf 2 × 4 noppen. Lengte, Breedte, Platen en Speling passen hem aan. |
+| {{ui:brick.entry.slope}} | Een standaard 45°-daksteen (3 platen hoog) met één rij noppen bovenop voor schuine daken en afschuiningen. Lengte, Breedte en Platen bepalen de vorm. |
+| {{ui:brick.entry.slopeFlat}} | Een flauwe schuine daksteen (2 × 4 noppen) voor lage daken, opritten en motorkappen. Lengte, Breedte en Platen passen de helling aan. |
+| {{ui:brick.entry.slopeSteep}} | Een hoge steile daksteen (6 platen hoog) voor spitse gevels, torens en steile wanden. Lengte, Breedte en Platen wijzigen de helling. |
+| {{ui:brick.entry.slopeInverted}} | Een omgekeerde daksteen waarvan de onderkant naar binnen schuin wegloopt voor consoles, rompen en bogen. Lengte, Breedte en Platen bepalen de vorm. |
+| {{ui:brick.entry.ridge}} | Een tweezijdig hellende noksteen die de top afdekt waar twee dakhellingen samenkomen. Lengte, Breedte en Platen sluiten aan op het dak. |
+| {{ui:brick.entry.round}} | Een cilindrische ronde bouwsteen van 3 platen hoog (2 × 2 noppen) voor pilaren, torens en tanks. Diameter in noppen, Platen en Speling bepalen het. |
+| {{ui:brick.entry.roundPlate}} | Een dunne ronde bouwplaat van 1 plaat hoog (1 × 1 nop) voor lampjes, noppen en ronde lagen. Diameter in noppen en Speling bepalen maat en pasvorm. |
+| {{ui:brick.entry.cone}} | Een spitse ronde kegelsteen met nop bovenop voor torenspitsen, raketten, schoorstenen en neuzen. Diameter in noppen en Plaathoogte geven de vorm. |
+| {{ui:brick.entry.arch}} | Een brug- en boogsteen met gebogen doorgang eronder voor bruggen, poorten en arcades. Overspanning, Breedte en Plaathoogte passen hem aan. |
+| {{ui:brick.entry.steps}} | Een trapsgewijze bouwsteen die rij voor rij naar achteren oploopt voor miniatuurtrappen. Breedte, Diepte en Plaathoogte bepalen de treden. |
+| {{ui:brick.entry.gutter}} | Een noppenvrije gootsteen met een doorlopende geul bovenin voor dakgoten, banen of kabelgeleiders. Lengte, Breedte en Platen passen hem aan. |
+| {{ui:brick.type.figure}} | Een eendelig minifiguurtje dat op twee noppen staat met een neus die de voorkant aangeeft. Pas Plaathoogte aan voor een kind of een volwassene. |
+| {{ui:brick.type.movingFigure}} | Een vierdelig minifiguurtje dat plat wordt geprint zodat hoofd draait en armen zwaaien na het vastklikken. Speling maakt de klikgewrichten strakker of losser. |
+| {{ui:brick.entry.pinHole}} | Een balksteen met horizontale ronde pengaten aan de zijkant voor assen en verbindingspennen. Lengte in noppen, Breedte en Speling bepalen de uitvoering. |
+| {{ui:brick.entry.large}} | Een klembouwsteen op dubbele schaal (16 mm nopafstand) voor peuterblokken en grote stevige bouwwerken. Lengte, Breedte, Platen en Speling passen aan. |
+| {{ui:brick.entry.mini}} | Een minibouwsteen op halve schaal (4 mm nopafstand) voor compacte micromodellen en fijne details. Lengte, Breedte, Platen en Speling sturen hem. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.window}} | Een hoog 4 noppen breed raamkozijn (9 platen hoog) dat direct in stenen muren klemt. Lengte, Plaathoogte en Speling passen het aan. |
+| {{ui:brick.entry.windowWide}} | Een breed 6 noppen raamkozijn (6 platen hoog) voor panoramagevels en etalages. Lengte, Plaathoogte en Speling leggen het formaat vast. |
+| {{ui:brick.entry.door}} | Een kamerhoog 4 noppen deurkozijn (18 platen hoog) op maat voor bouwsteenfiguren. Lengte, Plaathoogte en Speling bepalen de doorgang. |
+| {{ui:brick.entry.fence}} | Een 4 noppen breed spijlenhek (3 platen hoog) voor balustrades, tuinen en balkons. Lengte, Plaathoogte en Speling bepalen de breedte. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Een klein tandwiel van 2 noppen (16 tanden) met kruisasgat dat op het noppenraster aangrijpt. Asdraaiing of halve-tandverschuiving lijnt de tanden uit. |
+| {{ui:brick.entry.gearMedium}} | Een middelgroot tandwiel van 3 noppen (24 tanden) met kruisasgat voor overbrengingen. Twee 3-noppenwielen grijpen precies 3 noppen uit elkaar in. |
+| {{ui:brick.entry.gearLarge}} | Een groot tandwiel van 5 noppen (40 tanden) met kruisasgat voor sterke vertragingen. Asdraaiing en Speling passen het aan op jouw as. |
+| {{ui:brick.entry.wheel}} | Een 3 noppen breed wiel met kruisasgat voor voertuigen en katrollen, dat plat wordt geprint. Diameter in noppen, Breedte en Speling leggen het vast. |
+| {{ui:brick.entry.axleHole}} | Een 2 × 2 plaat met een verticaal asgat precies tussen vier noppen zodat assen recht omlaag steken. Lengte, Breedte en Speling passen haar aan. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Een compacte 1 × 2 scharnierplaat die met een gedraaide kopie op een stukje 1.75 mm filament als pen scharniert. Lengte, Breedte en Speling passen aan. |
+| {{ui:brick.entry.hingeWide}} | Een bredere 2 × 4 scharnierplaat voor zwaardere kleppen, hellingen en klapwanden op een 1.75 mm filamentpen. Lengte, Breedte en Speling passen aan. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Een raster losse nopgat-uitsparingen om te groeperen met een vlakke onderkant zodat je vorm op stenen klikt. Lengte, Breedte en Speling passen aan. |
+| {{ui:brick.type.undersideHole}} | Snijdt de volledige holle onderkant met klembuisjes van een bouwplaat in één stap in je eigen vorm. Lengte, Breedte, Plaatdiepte en Speling bepalen grip. |
+| {{ui:brick.type.looseStuds}} | Een raster losse noppen zonder basisplaat om op een vlakke bovenkant te groeperen zodat stenen erop klikken. Lengte, Breedte en Speling passen aan. |
+
 ## De instellingen van de vorm
 
 Zodra een vorm geselecteerd is, verschijnen rechts zijn instellingen. Bovenaan staat de naam; met het potlood ernaast ({{ui:outliner.rename}}) typ je een nieuwe. [[Enter]] bewaart hem, [[Esc]] breekt af, en een lege naam brengt de standaardnaam van de vorm terug. Verder naar rechts vergrendelt het hangslot de vorm tegen per ongeluk verplaatsen en verbergt het oog hem; bij een vergrendelde of verborgen vorm is de knop oranje gevuld, zodat je de toestand in één oogopslag ziet. Het pijltje helemaal links klapt de instellingen in tot hun titelbalk. De kaarten eronder klappen open en dicht met een klik op hun titel ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} en de kaarten van de bijzondere vormen); layerling onthoudt welke je open liet, voor de volgende vorm en het volgende bezoek.

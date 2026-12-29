@@ -61,6 +61,235 @@ Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tla
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.box}} | Obdélníkový blok pro stěny, desky a krabičky. Zapněte Rám pro otevřený skelet ze 12 tyčí nebo Zaoblení rohů pro měkké hrany. |
+| {{ui:shape.roundedBox}} | Kvádr se svislými i horními a dolními hranami předem zaoblenými. Nastavte Zaoblení rohů a Horní/dolní zaoblení, případně Rám pro oblý skelet. |
+| {{ui:shape.cylinder}} | Kulatý sloup, kotouč nebo kolík s jedním průměrem. Snižte Úhel pod 360° pro výseč, nebo nastavte Strany pro hladší křivky. |
+| {{ui:shape.shapedCylinder}} | Válec s horní a dolní stranou klenutou ven či dovnitř do kopulí, misek nebo čoček. Horní, Dolní a Otvor tvarují plochy nebo vytvoří prstenec. |
+| {{ui:shape.slot}} | Zaoblená tyč nebo podélná drážka s půlkruhovými konci, i na kryty řemenů. Malý konec zúží jednu stranu při zachování Osové vzdálenosti. |
+| {{ui:shape.ellipse}} | Oválný sloup nebo kotouč s nezávisle nastavitelnou délkou a šířkou. Parametr Strany řídí plynulost vykreslení oválné křivky. |
+| {{ui:shape.polygon}} | Pravidelný hranol se 3 až 24 stranami pro trojúhelníky, kapsy na šestihranné matice a sloupy. Strany, Zaoblení rohů a Plochá přední strana srovnají hrany. |
+| {{ui:shape.wedge}} | Pravoúhlý trojúhelníkový hranol pro rampy, výztuhy a šikmé držáky. Zadání Úhlu sklonu automaticky upraví výšku při stejné šířce. |
+| {{ui:shape.cove}} | Dutá lišta pro zaoblení vnitřních rohů v místě styku dvou stěn. Poloměr žlábku křivku zploští a Patka srovná tenké okraje pro čistý tisk. |
+| {{ui:shape.profileBar}} | Konstrukční nosník v průřezu I, T, U, C, Z, L, DIN lišty, drážkovaného profilu nebo vložky. Typ profilu volí tvar, Stojina a Příruba tloušťku. |
+| {{ui:shape.sphere}} | Plná koule pro hlavice, kulové klouby a ozdobné kopule. Průměr a Strany určují její velikost a hladkost povrchu. |
+| {{ui:shape.cone}} | Zužující se válec nebo špičatý kužel pro trychtýře, nožky a trysky. Horní poloměr 0 vytvoří ostrou špičku, větší hodnota komolý kužel. |
+| {{ui:shape.curvedCone}} | Kužel se stěnami prohnutými dovnitř do tvaru trubky nebo ven do kopule. Horní průměr a Prohnutí tvarují průběh rozšíření. |
+| {{ui:shape.pyramid}} | Jehlan se 3 až 24 stranami, jehož základna zůstává při změně počtu stran rovnostranná. Velikost vrcholu nad 0 vytvoří ploché zploštění. |
+| {{ui:shape.trapezohedron}} | Mnohostěn s deltoidovými stěnami (3–24 stran), ve výchozím nastavení desetistěnná kostka. Zploštění nahoře a dole ořízne špičky pro drahokamy či figurky. |
+| {{ui:shape.gemstone}} | Ozdobný kámen v brusu kulatém, smaragdovém, princess, hruškovém, markýza nebo kabošon. Plochá zadní strana srovná spodek pro tisk a lepení. |
+| {{ui:shape.roof}} | Rovnoramenný trojúhelníkový hranol ležící naplocho jako sedlová střecha. Horním úchytem změníte výšku hřebene při pevné základně na podložce. |
+| {{ui:shape.roundRoof}} | Ležící půlválec pro oblouky, tunely a zaoblené kryty. Strany vyhladí klenbu a v inspektoru lze oba konce zkosit. |
+| {{ui:shape.halfSphere}} | Polokoule spočívající na ploché základně pro kopule, nožky a tlačítka. Průměr a Strany řídí velikost a hladkost povrchu. |
+| {{ui:shape.paraboloid}} | Hladká parabolická kopule zužující se do zaoblené špičky pro reflektory, špice a nožky. Průměr, Výška a Strany určují křivku. |
+| {{ui:shape.head}} | Hladká maketa hlavy a helmy bez rysů obličeje pro cosplay přilby a figuríny. Temeno, Čelist, Krk a Vrchol upravují siluetu od vejce po válec. |
+| {{ui:shape.egg}} | Plné vejce nebo dvě duté tisknutelné poloviny na závit, zasunutí, zacvaknutí, pant či rozlomení. Díly volí spoj, Ploché dno zajistí stání. |
+| {{ui:shape.torus}} | Kruhový prstenec nebo toroid pro madla, těsnění a oka. Tloušťka trubky nastavuje sílu prstence, Strany a Kroky jeho jemnost. |
+| {{ui:shape.sector}} | Plochá kruhová výseč nebo oblouková drážka vyříznutá Úhlem od 1 do 360°. Vnitřní průměr vytvoří prstencový oblouk, Poloměr konce zaoblí konce. |
+| {{ui:shape.arrow}} | Plochá rovná nebo zakřivená šipka pro značení směru na ovladačích a krytech. Přepínejte mezi rovnou a zahnutou, případně přidejte Dvojitou hlavu. |
+
+**{{ui:library.section.vessels}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.loft}} | Plynulý přechod mezi různými obrysy dna a vrcholu, např. ze čtverce na kruh pro redukce hadic. Stěna vytvoří dutý kanál, Hladkost křivku S. |
+| {{ui:shape.tube}} | Rovná dutá trubka nebo pouzdro s kruhovým, čtvercovým, šesti- či osmihranným profilem. Zadejte dvě z hodnot Vnější, Vnitřní průměr a Stěna. |
+| {{ui:shape.bentTube}} | Trubka nebo U-kanál složený až ze dvanácti rovných úseků a ohybů pro vedení kabelů a rozvodů. Délku, Úhel ohybu a Natočení nastavte pro každý úsek. |
+| {{ui:shape.vase}} | Tvarovaná nádoba s vlastním profilem, žebry, zkrutem a volitelnými výřezy pro vázy a košíky. Účel, Profil a Tloušťka stěny tvoří výsledný tvar. |
+| {{ui:vase.purposePot}} | Květináč v klasickém, vanovém nebo miskovém tvaru s odtokovými otvory, podmiskou, vložkou či nástěnným držákem. Odtoky a Podmiska řídí výbavu. |
+| {{ui:prop.vaseLamp}} | Stínidlo bez podpěr ve tvaru kužele, zvonu, kopule, lucerny nebo válce s držákem objímky či podstavcem. Profil, Paprsky a Kontrola žárovky doladí rozměry. |
+
+**{{ui:library.section.holes}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.counterbore}} | Válcový stupňovitý otvor zapouštějící šroub s válcovou hlavou (DIN 912) pod povrch. Velikost šroubu (M2–M30) nastaví normu, Drážka umožní posuv. |
+| {{ui:shape.countersink}} | Kuželový otvor pro lícující osazení zápustného šroubu (DIN 7991). Velikost šroubu volí rozměry, Oboustranně srazí hranu z obou stran desky. |
+| {{ui:shape.teardrop}} | Vodorovný otvor pro šroub s 45° špičkou nahoře, aby se můstky při tisku bez podpěr neprohýbaly. Průměr a Délka vedou průchod skrz stěnu. |
+| {{ui:shape.port}} | Boční výřez v panelu pro konektory USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio nebo tlačítka. Vyberte Typ konektoru a Vůli pro tištěné krabičky. |
+| {{ui:shape.keyhole}} | Otvor klíčové dírky vyřezaný do zadní strany dílu pro zavěšení na vrut nebo hřebík. Průměr hlavy, Šířka dříku a Délka drážky upraví rozměr. |
+| {{ui:threadInsert.title}} | Vyřízne přesný slepý otvor pro zalisovací mosaznou závitovou vložku přímo do vybraného tělesa. Zvolte velikost vložky a přetáhněte kroužek na stěnu. |
+| {{ui:magnetPocket.title}} | Vyřízne zapuštěnou kapsu s užší prohlubní pro lepidlo pod kulatý magnet přímo do vybraného tělesa. Zvolte velikost magnetu a umístěte ji na plochu. |
+
+**{{ui:library.section.connections}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.thread}} | Závitová tyč, šroub s hlavou a pohonem, matice nebo vnitřní závit v metrických, palcových, trubkových a lahvových normách. Role, Velikost a Vůle ladí lícování. |
+| {{ui:shape.washer}} | Plochá kruhová podložka podle ISO 7089 pro rozložení tlaku šroubu nebo vymezení mezery. Zvolte Velikost šroubu nebo zadejte vlastní průměry a tloušťku. |
+| {{ui:shape.finishingWasher}} | Klenutá ozdobná podložka dávající zápustnému šroubu čisté lůžko na dřevě či krytu. Velikost šroubu (M2–M20) nastaví odpovídající vrtání a zahloubení. |
+| {{ui:shape.turningKnob}} | Hvězdicový, křídlový, ukazatelový nebo rýhovaný ruční knoflík pro šroub, matici, vložku či hřídel. Tvar úchopu a Středová kapsa sednou na spojovací prvek. |
+| {{ui:shape.hinge}} | Pant tištěný v jednom kuse jako čepový, bezčepový, kuželový, vysazovací nebo nacvakávací s otvory pro šrouby. Vůle uvolní chod, Úhel ukáže sklopení. |
+| {{ui:shape.foldingHandle}} | Sklopné madlo tištěné v kuse, které se složí naplocho na povrch nebo do zapuštěné misky. Rozpětí, Dosah, Montáž a Vůle zajistí hladké uvolnění. |
+| {{ui:shape.dovetail}} | Posuvný rybinový spoj uzamykající dva díly podél jedné osy. Zkopírujte jej jako otvor s přidanou Vůlí, aby tištěná dvojice hladce klouzala. |
+| {{ui:shape.pipeClamp}} | Objímka pro jednu či dvě trubky nebo kabely jako jednodílný prstenec, dvě poloviny, pásek na zeď nebo P-klip. Průměr trubky, Typ a Šroub určují tvar. |
+
+**{{ui:library.section.enclosure}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Kulatý šroubovací sloupek se sraženým otvorem pro závitové vložky či samořezné vruty uvnitř krytů. Typ prvku, Velikost a Žebra zvyšují pevnost. |
+| {{ui:shape.snapFit}} | Pružný západkový háček s protikusem, aby víka zacvakla bez šroubů. Díl, Podřezání a Úhel držení určují trvalý nebo rozebíratelný spoj. |
+| {{ui:shape.latch}} | Vnější dvoutyčková západka pro krabičky a víka se samostatnými kolíky a nacvakávacím třmenem. Šířka, Úchop a Rozteč kolíků lícují na spáru víka. |
+| {{ui:shape.rib}} | Rovné výztužné žebro nebo trojúhelníková rohová výztuha zpevňující tenké stěny a dna. Zapněte Patku pro širší základnu proti kroucení při tisku. |
+
+**{{ui:library.section.mechanics}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.spring}} | Šroubovitá pružina, plochá vlnová pružina nebo hodinová spirálová pružina pro poddajné mechanismy. Tvar pružiny, Závity a Tloušťka drátu či pásku ladí tuhost. |
+| {{ui:shape.gear}} | Ozubené kolo čelní, šikmé, šípové, kuželové, vnitřní věnec, hřeben, šnek, šnekové kolo nebo rohatka. Typ, Zuby a Modul zajistí přesný záběr. |
+| {{ui:shape.wormGearSet}} | Vloží sladěného šneka a vykrojené šnekové kolo již v záběru pro velké pravoúhlé převody. Modul, Zuby kola a Počet chodů šneku určují převodový poměr. |
+| {{ui:shape.hirth}} | Samostředící čelní ozubená spojka, jejíž obrácená kopie zapadá v pevných úhlových krocích. Zuby, Výška a Symetrický či Pilový profil řídí jednosměrné blokování. |
+| {{ui:shape.pulley}} | Řemenice GT2 s roztečí 2 mm nebo klínová řemenice s přírubami, nábojem a otvorem pro hřídel či ložisko. Zuby, Šířka řemene a Otvor ji přizpůsobí. |
+| {{ui:shape.ropePulley}} | Lanová kladka s půlkruhovou drážkou a bočními přírubami pro provázky, lanka a bovdeny. Průměr lana, Průměr drážky a lůžko ložiska nastaví vedení. |
+| {{ui:shape.bearing}} | Kluzné ložisko tištěné v jednom kuse ze dvou soustředných kroužků s 45° V-hřebenem bez podpěr. Zvolte Velikost (např. 608) a Vůli. |
+| {{ui:shape.stepperMotor}} | Rozměrově věrná šablona krokového motoru NEMA 17 pro návrh držáků a krytů. Přepnutá na otvor s Vůlí a Dosahem vyřízne osazení, šrouby a kabel. |
+
+**{{ui:library.section.systems}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modulární boxy a podložky Gridfinity v rastru 42 mm s přepážkami, štítky, náběhem a stohovacím okrajem. Jednotky sítě, Výška a Typ dílu definují sestavu. |
+| {{ui:shape.toolInsert}} | Vložka organizéru s výřezy obkreslenými kolem nářadí či fotografií, volitelně na základně Gridfinity. Velikost, Hloubku a tvary nastavíte v jejím dialogu. |
+| {{ui:shape.sbcBoard}} | Rozměrově věrné šablony desek Raspberry Pi, ESP32, Arduino a dalších pro tvorbu krabiček. Jako otvor s Dosahem čistě proříznou porty skrz stěny krytu. |
+| {{ui:shape.fan}} | Rozměrově věrné šablony 16 radiálních dmychadel a axiálních ventilátorů (např. 5015 či 4010) pro ofuky a držáky. Jako otvor s Dosahem vyříznou sání a šrouby. |
+| {{ui:shape.vesaPlate}} | Plochá montážní deska se čtyřotvorovým rastrem VESA 75 × 75 mm nebo 100 × 100 mm pro monitory a mini PC. Rozteč, Tloušťka a Průměr otvorů určují provedení. |
+| {{ui:shape.energyChain}} | Energetický řetěz tištěný v kuse do spirály pro vedení pohyblivých kabelů s volitelnými koncovkami. Velikost (10×15 nebo 15×20), Délka a Vůle čepů řídí chod. |
+| {{ui:shape.marbleTrack}} | Rovné, obloukové nebo spirálové díly dráhy pro kuličky a autíčka s otvory na kolíky z filamentu. Typ, Sklon, Tvar dna a Průměr kuličky ladí trať. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.skadis}} | Deska s háčky pro děrovanou stěnu s otvory 5 × 15 mm v rastru 40 mm: J-hák, dvojrameno, vidlice, police či kolíky. Tvar háku a Západka doladí držák. |
+| {{ui:shape.skadisBin}} | Otevřený box na děrovanou stěnu se zadními háky, kapsou na štítek, výřezy a přepážkami. Šířka, Hloubka, Přepážky a Západka nastaví provedení. |
+| {{ui:shape.skadisCup}} | Kulatý nebo oválný kelímek se zadními háky na pera, nářadí či spreje (dno 0 vytvoří průchozí kroužek). Průměr, Hloubka, Tloušťka dna a Výřez určují tvar. |
+| {{ui:shape.skadisBoard}} | Tisknutelná děrovaná deska s otvory 5 × 15 mm v rastru 40 mm, distančními podložkami, odlehčením a dělením puzzle. Velikost, Vzor a Dělení přizpůsobí desku podložce. |
+| {{ui:shape.skadisRail}} | Montážní zadní deska se svislými klíčovými otvory v rastru 25 mm pro nasunutí na kulaté nebo osmihranné nástěnné kolíky. Typ drážky a Tloušťka desky určí rozměr. |
+| {{ui:shape.skadisRailPeg}} | Jednotlivý kulatý nástěnný kolík 20 mm se zápustným otvorem pro 4mm vrut pasující do Slot Back. Přišroubujte jej ke zdi či desce pro zavěšení doplňků. |
+| {{ui:shape.skadisOpenGrid}} | Modulární nástěnná dlaždice openGrid v rastru 28 mm s kapsami pro okrajové spojky. Zvolte Full (6,8 mm, oboustranná) nebo Lite (4 mm, šroubovaná) a počet polí. |
+| {{ui:shape.skadisOpenGridSnap}} | Klips lícující s přední stranou, který zacvakne do 28mm buňky openGrid pro seskupení s vlastním držákem. Zvolte tloušťku Full nebo Lite podle desky. |
+| {{ui:shape.skadisOpenGridConnector}} | Oboustranný klips zacvakávací do okrajových kapes dvou sousedních desek openGrid pro jejich pevné spojení hranou k hraně. Sedí na desky Full i Lite. |
+| {{ui:shape.skadisTClip}} | Čtvrtotáčkový kolík zamykající přes lůžko T-Clip Seat do otvoru 5 × 15 mm bez podpěr. Vyberte Standard (otočná páčka) nebo Zapuštěný a Tloušťku desky. |
+| {{ui:shape.skadisTClipSeat}} | Zapuštěné lůžko pro západku Nordic T-Clip na vlastním dílu. Zapněte Vyříznout otvor s Tloušťkou stěny, aby seskupení samo vyřízlo montážní otvor. |
+| {{ui:shape.skadisJoiner}} | Plochá zadní spojka s čepy, která zezadu přemostí spáru dvou děrovaných desek a udrží 40mm rastr. Tloušťka desky a Vůle zajistí přesné slícování. |
+| {{ui:shape.skadisEdgeJoiner}} | Nízký C-klips nasouvaný na vnější okraj styku dvou děrovaných desek bez blokování otvorů. Tloušťka desky a Vůle nastavují těsné sevření. |
+| {{ui:shape.skadisSnapPeg}} | Jednotlivý kolík s integrovanou horní pružinou, který zacvakne do otvoru 5 × 15 mm a nevypadne při sundávání věcí. Délka ramene a Špička určují tvar. |
+| {{ui:shape.frenchCleat}} | Dvojice do sebe zapadajících 45° zkosených nástěnných lišt pro bezpečné zavěšení těžkých předmětů. Zvolte Obě, Nástěnnou nebo Závěsnou a Úhel, Délku a Vruty. |
+| {{ui:shape.shelfConnector}} | U-spojka pro stavbu polic ze dřeva či tištěných desek ve tvaru rohu, T, kříže, rovné spojky nebo 3D rohu. Typ, Tloušťka desky a Vůle nastaví lícování. |
+
+**{{ui:library.section.lettering}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.text}} | 3D nápisy ve vestavěných nebo vlastních písmech, rovně, po kruhovém oblouku či po křivce. Text, Písmo, Výška a volby Oblouku či Křivky formují nápis. |
+| {{ui:shape.braille}} | Vystouplé hmatové Braillovy body podle mezinárodní normy (Marburg Medium) pro štítky a tabulky. Zadejte text a zvolte plnopis (Grade 1) nebo zkratkopis (Grade 2). |
+| {{ui:shape.nameTag}} | Hotová klíčenka nebo jmenovka na zavazadlo se zvýšeným okrajem, očkem a textem v barevných vrstvách. Text, Okraj, Pozice otvoru a Písmo upraví vzhled. |
+| {{ui:shape.iconTag}} | Tisknutelná jmenovka spojující ikonu z knihovny s volitelným textem, rámečkem a očkem. Ikonu, Tvar a Rámeček vyberete v jejím dialogu. |
+| {{ui:shape.qrCode}} | Vystouplý nebo zapuštěný 3D QR kód pro odkazy, Wi-Fi či vizitky, připravený pro dvoubarevný tisk. Zadejte obsah a nastavte Velikost modulu a Korekci chyb. |
+
+**{{ui:library.section.decorative}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.star}} | Vícecípá hvězda pro ozdoby, razítka a dekorativní výřezy. Počet cípů a Vnitřní poloměr mění tvar od ostrých paprsků po kompaktní odznak. |
+| {{ui:shape.heart}} | Souměrné 3D srdce pro dárky, přívěsky a vykrajovátka. Šířka, Délka a Výška upraví proporce; s Vydlabáním nebo Vykrajovátkem vznikne obrys. |
+| {{ui:shape.crescent}} | Zakřivený půlměsíc pro šperky, přívěsky a ozdobné intarzie. Vnitřní posun a Velikost určují, zda bude srpek tenký nebo plný. |
+| {{ui:shape.knurl}} | Kulatý úchopový válec s rovnými, křížovými nebo oblými drážkami pro ovladače a rukojeti. Vzor, Počet drážek, Hloubka a Srážení hran utvářejí povrch. |
+| {{ui:shape.patties}} | Vzorovaná deska vyplněná opakovanými otvory či reliéfními motivy (včelí plástev, mřížka, pruhy, srdce) pro šablony a mřížky. Vzor, Rozteč a Okraj řídí rastr. |
+| {{ui:shape.pictureFrame}} | Tisknutelný fotorámeček s polodrážkou, zadní deskou, stojánkem či závěsem pro fotky a litofany. Šířka, Výška obrázku, Rám a Zadní díl tvoří komplet. |
+
+**{{ui:library.section.helpers}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:shape.ruler}} | Aktivní měřicí pravítko, které přímo ve scéně zobrazuje a mění rozměry dotýkajících se tvarů a nikdy se neexportuje. Postavte jej svisle pro měření výšky. |
+
+**{{ui:library.section.architecture}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Anglické venkovské dveře, okna s kosočtverci, stájové dveře, vikýře a kamenné komíny (8 dílů) pro domečky. Vyberte Model a Měřítko (0–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Cihlová okna městských domů, průjezdní brány, výkladce, cihelné oblouky a koruny zdí (13 dílů) pro kolejiště. Zvolte Model, Měřítko a Výřez. |
+| {{ui:archPart.cat.viktorianisch}} | Viktoriánská dvojoblouková okna, posuvná okna, anglické výkladce, arkády a arkýře (5 dílů) pro historické budovy. Vyberte Model a Měřítko. |
+| {{ui:archPart.cat.industrie}} | Průmyslová litinová okna, tovární vrata, posuvné dveře, pilové světlíky a duté komíny (8 dílů). Zvolte Model, Měřítko a Výřez. |
+| {{ui:archPart.cat.western}} | Lítačky do saloonu, westernové štíty, verandové dveře se stříškou a štítová okna (4 díly) pro diorámata Divokého západu. Zvolte Model a Měřítko. |
+| {{ui:archPart.cat.gotik}} | Gotická okna s kružbou, zdvojené lancety, katedrální rozety, portály, střílny a chrliče (6 dílů). Zvolte Model a Měřítko. |
+| {{ui:archPart.cat.schilder}} | Historické vývěsní konzoly, erbovní štíty, šibeniční cedule a obchodní nápisy s vlastním textem (4 díly). Nastavte Text a Oboustranně. |
+| {{ui:archPart.cat.klassisch}} | Klasická evropská oblouková okna, okenice s truhlíky, volská oka, kazetové dveře, vrata a arkýře (9 dílů). Zvolte Model a Měřítko. |
+| {{ui:archPart.cat.dach}} | Sedlové, trojúhelníkové, valené a pultové vikýře i kouřící komín (5 dílů) dosedající přímo na šikmé střechy. Zvolte Model a Sklon střechy. |
+| {{ui:shape.houseRoof}} | Kompletní střecha modelového domu: sedlová, valbová, polovalbová, mansardová nebo pultová pro plochý tisk bez podpěr. Typ, Sklon a Přesah určí tvar. |
+| {{ui:shape.corrugatedSheet}} | Vlnitý plech pro střechy a obklady v profilu vlny, trapézu, žebra, R-panelu, Ag-panelu nebo stojaté drážky. Profil, Rozteč a Tloušťka plechu nastaví desku. |
+| {{ui:shape.windowFrame}} | Plochý mřížkový okenní rám s rovnoměrnými tabulkami v milimetrech pro modely budov. Sloupce, Řádky, Rám a Šířka příček dělí plochu. |
+| {{ui:shape.cagedLadder}} | Svislý pevný žebřík s volitelným ochranným košem pro modelová sila, nádrže a průmyslové stěny. Výška, Rozteč příček a Ochranný koš upraví celek. |
+| {{ui:shape.entryStairs}} | Krátké vstupní schodiště s horní podestou v masivním betonovém nebo otevřeném dřevěném stylu se zábradlím. Výška, Počet stupňů, Styl a Zábradlí určí tvar. |
+| {{ui:shape.gratingPlatform}} | Průmyslová pochozí plošina s plným reliéfem nebo otevřeným roštem a volitelným zábradlím i otvorem pro žebřík. Režim roštu, Zábradlí a Otvor ji přizpůsobí. |
+
+**{{ui:library.section.bricks}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Plochá stavebnice-deska vysoká 1 destičku (3,2 mm) s výstupky nahoře a trubičkami dole pro podlahy a vrstvy. Délka, Šířka ve výstupcích a Vůle určí rozměr. |
+| {{ui:brick.entry.tile}} | Hladká dlaždice vysoká 1 destičku bez horních výstupků pro čisté podlahy, vršky a lišty. Délka, Šířka ve výstupcích a Vůle nastavují formát. |
+| {{ui:brick.entry.jumper}} | Posuvná destička vysoká 1 destičku se středovým posunem o půl výstupku pro přesazení horních kostek. Délka, Šířka a Vůle doladí rozměry. |
+| {{ui:brick.entry.corner}} | Rohová destička tvaru L (výška 1 destičky), která čistě vede stěny a okraje kolem 90° rohů. Délka, Šířka a Výška v destičkách určují díl. |
+| {{ui:brick.entry.baseplate}} | Velká plochá základová deska 16 × 16 výstupků s plným spodkem ležící přímo na stole. Délka, Šířka ve výstupcích a Vůle určují velikost. |
+| {{ui:shape.brick}} | Standardní kostka vysoká 3 destičky (9,6 mm) v rastru 8 mm, počínaje rozměrem 2 × 4 výstupky. Délka, Šířka, Destičky a Vůle nastavují díl. |
+| {{ui:brick.entry.slope}} | Klasická 45° střešní šikmina (výška 3 destičky) s horní řadou výstupků pro šikmé střechy a zkosení. Délka, Šířka a Destičky mění sklon. |
+| {{ui:brick.entry.slopeFlat}} | Mírně skloněná střešní kostka (2 × 4 výstupky) pro ploché střechy, rampy a kapoty aut. Délka, Šířka a Výška v destičkách ladí sklon. |
+| {{ui:brick.entry.slopeSteep}} | Vysoká strmá šikmina (6 destiček) pro ostré štíty, věže a příkré stěny. Délka, Šířka a Výška v destičkách mění sklon. |
+| {{ui:brick.entry.slopeInverted}} | Obrácená šikmá kostka s podkosením dovnitř ze spodní strany pro konzoly, trupy lodí a klenby. Délka, Šířka a Destičky určují tvar. |
+| {{ui:brick.entry.ridge}} | Oboustranně zkosená hřebenová kostka uzavírající vrchol styku dvou střešních ploch. Délka, Šířka a Destičky ji sladí se střechou. |
+| {{ui:brick.entry.round}} | Válcová kulatá kostka (2 × 2 výstupky, 3 destičky vysoká) pro sloupy, věže a nádrže. Průměr ve výstupcích, Destičky a Vůle upravují díl. |
+| {{ui:brick.entry.roundPlate}} | Tenká kruhová destička (1 × 1 výstupek, výška 1 destičky) pro světla, čepy a kulaté vrstvy. Průměr ve výstupcích a Vůle určují velikost. |
+| {{ui:brick.entry.cone}} | Zúžená kuželová kostka s horním výstupkem pro věžičky, rakety, komíny a špice. Průměr ve výstupcích a Výška v destičkách tvarují kužel. |
+| {{ui:brick.entry.arch}} | Oblouková kostka se zakřiveným průchodem dole pro mosty, brány a podloubí. Rozpětí, Šířka a Výška v destičkách nastavují oblouk. |
+| {{ui:brick.entry.steps}} | Schodová kostka stoupající po jedné řadě výstupků dozadu pro miniaturní schodiště. Šířka, Hloubka stupňů a Výška v destičkách tvoří schody. |
+| {{ui:brick.entry.gutter}} | Kostka bez výstupků s podélným žlábkem nahoře pro okapy, drážky či vedení kabelů. Délka, Šířka a Výška v destičkách určují profil. |
+| {{ui:brick.type.figure}} | Jednodílná figurka stojící na dvou výstupcích s nosem označujícím přední stranu. Úpravou Výšky v destičkách vytvoříte dítě nebo dospělého. |
+| {{ui:brick.type.movingFigure}} | Čtyřdílná figurka rozložená naplocho, jejíž hlava se po zacvaknutí otáčí a ruce hýbou. Vůle nastavuje tuhost či volnost kloubů. |
+| {{ui:brick.entry.pinHole}} | Nosníková kostka s vodorovnými kulatými otvory po straně pro osy a spojovací kolíky. Délka ve výstupcích, Šířka a Vůle určují díl. |
+| {{ui:brick.entry.large}} | Kostka v dvojnásobném měřítku (rozteč 16 mm) pro velké bloky pro nejmenší a masivní stavby. Délka, Šířka, Destičky a Vůle definují rozměr. |
+| {{ui:brick.entry.mini}} | Miniaturní kostka v polovičním měřítku (rozteč 4 mm) pro kompaktní mikromodely a jemné detaily. Délka, Šířka, Destičky a Vůle nastavují blok. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:brick.entry.window}} | Vysoký okenní rám na 4 výstupky (výška 9 destiček), který pevně zapadá do stěn ze kostek. Délka, Výška v destičkách a Vůle upraví rozměr. |
+| {{ui:brick.entry.windowWide}} | Široký okenní rám na 6 výstupků (výška 6 destiček) pro panoramatická průčelí a výlohy. Délka, Výška v destičkách a Vůle určí velikost. |
+| {{ui:brick.entry.door}} | Plnohodnotný dveřní rám na 4 výstupky (výška 18 destiček), kterým projdou figurky. Délka, Výška v destičkách a Vůle upravují průchod. |
+| {{ui:brick.entry.fence}} | Laťkový plot na 4 výstupky (výška 3 destičky) pro zábradlí, zahrady a balkony. Délka, Výška v destičkách a Vůle nastavují díl. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Malé ozubené kolo na 2 výstupky (16 zubů) s křížovým otvorem pro osu v rastru výstupků. Natočení otvoru nebo půlzubový posun srovnají záběr. |
+| {{ui:brick.entry.gearMedium}} | Střední ozubené kolo na 3 výstupky (24 zubů) s křížovým otvorem pro střední převody. Dvě 3výstupková kola zabírají přesně ve vzdálenosti 3 výstupků. |
+| {{ui:brick.entry.gearLarge}} | Velké ozubené kolo na 5 výstupků (40 zubů) s křížovým otvorem pro silné převody do pomala. Natočení otvoru a Vůle doladí uložení osy. |
+| {{ui:brick.entry.wheel}} | Kolo o šířce 3 výstupků s křížovým otvorem pro vozidla a kladky, tištěné naplocho. Průměr ve výstupcích, Šířka a Vůle určují tvar. |
+| {{ui:brick.entry.axleHole}} | Destička 2 × 2 se svislým otvorem pro osu přesně mezi čtyřmi výstupky pro průchod hřídelí dolů. Délka, Šířka a Vůle upravují destičku. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Kompaktní pantová destička 1 × 2, která se spojí s otočenou kopií pomocí kousku 1.75 mm filamentu jako čepu. Délka, Šířka a Vůle doladí kloub. |
+| {{ui:brick.entry.hingeWide}} | Širší pantová destička 2 × 4 pro těžší víka, rampy a sklopné stěny na čepu z 1.75 mm filamentu. Délka, Šířka a Vůle zajistí spolehlivý chod. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Tvar | K čemu slouží |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Rastr jednotlivých otvorů pod výstupky pro seskupení s plochým spodkem, aby váš tvar nacvakl na kostky. Délka, Šířka a Vůle nastaví sevření. |
+| {{ui:brick.type.undersideHole}} | Vyřízne najednou celý dutý spodek se svěrnými trubičkami destičky do vlastního tvaru. Délka, Šířka, Hloubka v destičkách a Vůle řídí přítlak. |
+| {{ui:brick.type.looseStuds}} | Rastr samostatných výstupků bez podkladové desky k umístění na rovný vršek, aby na něj kostky nacvakly. Délka, Šířka a Vůle nastaví síť. |
+
 ## Nastavení tvaru
 
 Vybranému tvaru se vpravo zobrazí jeho nastavení. Nahoře je název; tužka vedle něj ({{ui:outliner.rename}}) umožní napsat nový. [[Enter]] ho ponechá, [[Esc]] zruší a prázdný název vrátí výchozí název tvaru. Dál vpravo zámek chrání tvar před nechtěným posunutím a oko ho skryje. Šipka úplně vlevo sbalí nastavení do záhlaví. Karty pod ním se otevírají a zavírají kliknutím na jejich název ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} a karty zvláštních tvarů); layerling si pamatuje, které jste nechali otevřené, pro další tvar i příští návštěvu.

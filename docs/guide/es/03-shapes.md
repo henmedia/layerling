@@ -61,6 +61,235 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.box}} | Un bloque rectangular para paredes, placas y carcasas. Activa Marco para convertirlo en un bastidor abierto de 12 barras, o Redondeo de esquinas para bordes suaves. |
+| {{ui:shape.roundedBox}} | Un prisma con sus aristas verticales y bordes superior e inferior ya redondeados. Ajusta Redondeo de esquinas y Superior/inferior, o activa Marco para un armazón curvo. |
+| {{ui:shape.cylinder}} | Una columna, disco o espiga circular de diámetro único. Reduce el Ángulo por debajo de 360° para una porción, o ajusta Lados para suavizar el contorno. |
+| {{ui:shape.shapedCylinder}} | Un cilindro cuyas caras superior e inferior se abomban o hunden en cúpulas, platos o lentes. Superior, Inferior y Abertura modelan las caras o crean un anillo. |
+| {{ui:shape.slot}} | Una barra redondeada o ranura oblonga de extremos semicirculares, útil también para cubrecadenas. Extremo pequeño estrecha un lado manteniendo la distancia entre centros. |
+| {{ui:shape.ellipse}} | Una columna o disco ovalado cuya longitud y anchura se ajustan por separado. Usa Lados para controlar la suavidad con que se traza la curva. |
+| {{ui:shape.polygon}} | Un prisma regular de 3 a 24 lados para triángulos, huecos de tuerca hexagonal y columnas. Lados, Redondeo y Frente plano alinean las caras rectas. |
+| {{ui:shape.wedge}} | Un prisma triangular recto para rampas, cartelas y soportes inclinados. Escribe un Ángulo de pendiente y la altura se ajusta manteniendo la misma anchura. |
+| {{ui:shape.cove}} | Una moldura cóncava para redondear esquinas interiores donde se unen dos paredes. Radio suaviza la curva y Talón achata las puntas finas para imprimir mejor. |
+| {{ui:shape.profileBar}} | Una viga estructural de sección en I, T, U, C, Z, L, carril DIN, perfil ranurado o tapajuntas. Elige Tipo de perfil y ajusta grosor de Alma y Ala. |
+| {{ui:shape.sphere}} | Una esfera completa para pomos, rótulas y cúpulas decorativas. Ajusta Diámetro y Lados para definir su tamaño y suavidad superficial. |
+| {{ui:shape.cone}} | Un cono puntiagudo o truncado para embudos, patas y boquillas. Pon Radio superior a 0 para una punta afilada o mayor para un cono truncado. |
+| {{ui:shape.curvedCone}} | Un cono cuya pared se curva hacia dentro como trompeta o hacia fuera como cúpula. Diámetro superior y Curvatura regulan el perfil. |
+| {{ui:shape.pyramid}} | Una pirámide de 3 a 24 lados cuya base mantiene lados iguales al cambiar Lados. Un Tamaño superior mayor que 0 crea una pirámide truncada. |
+| {{ui:shape.trapezohedron}} | Un poliedro de caras en cometa con 3 a 24 lados, por defecto un dado de diez caras. Plano superior e inferior recortan las puntas para gemas o fichas. |
+| {{ui:shape.gemstone}} | Una gema decorativa en talla brillante, esmeralda, princesa, pera, marquesa o cabujón. Base plana recorta el dorso para pegar e imprimir sin soportes. |
+| {{ui:shape.roof}} | Un prisma triangular isósceles apoyado sobre su base como un tejado a dos aguas. Arrastra el tirador superior para variar la altura manteniendo fija la base. |
+| {{ui:shape.roundRoof}} | Un semicilindro tumbado sobre su cara plana para arcos, túneles y tapas curvas. Lados suaviza la bóveda y el inspector permite inclinar los extremos. |
+| {{ui:shape.halfSphere}} | Una semiesfera apoyada sobre su base plana para cúpulas, patas y botones. Ajusta Diámetro y Lados para regular el tamaño y la suavidad. |
+| {{ui:shape.paraboloid}} | Una cúpula parabólica suave de punta redondeada para reflectores, ojivas y patas. Diámetro, Altura y Lados definen la curvatura. |
+| {{ui:shape.head}} | Un maniquí liso de cabeza y casco sin rasgos faciales para cascos de cosplay y bustos. Coronilla, Mandíbula, Cuello y Parte superior ajustan su silueta. |
+| {{ui:shape.egg}} | Un huevo macizo o dos mitades huecas con cierre de rosca, encaje, clic, bisagra o fractura. Piezas elige la unión y Base plana lo mantiene en pie. |
+| {{ui:shape.torus}} | Un anillo redondo o toroide para asas, juntas y ojales. Grosor de tubo define el espesor del aro mientras Lados y Pasos controlan la suavidad. |
+| {{ui:shape.sector}} | Un sector circular plano o ranura curva de 1 a 360°. Diámetro interior forma un segmento de anillo y Radio final redondea los extremos. |
+| {{ui:shape.arrow}} | Una flecha plana recta o curva para señalar dirección en mandos y carcasas. Alterna entre recta y curva, o activa Doble punta para ambos sentidos. |
+
+**{{ui:library.section.vessels}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.loft}} | Una transición suave entre dos perfiles distintos, como cuadrado a redondo para adaptadores de tubo. Pared lo hace hueco y Suave crea una curva en S. |
+| {{ui:shape.tube}} | Un tubo recto hueco o casquillo de perfil redondo, cuadrado, hexagonal u octogonal. Introduce dos valores entre Diámetro ext., Diámetro int. y Pared. |
+| {{ui:shape.bentTube}} | Un conducto o perfil en U formado por hasta doce tramos rectos y codos para cables y tuberías. Longitud, Ángulo de giro y Alabeo se ajustan por tramo. |
+| {{ui:shape.vase}} | Un recipiente esculpido con perfil, nervios, torsión y recortes opcionales para jarrones y cestas. Uso, Perfil y Grosor de pared moldean la pieza. |
+| {{ui:vase.purposePot}} | Una maceta clásica, jardinera o cuenco con orificios de drenaje y plato, maceta interior o soporte mural opcional. Drenaje y Plato configuran los accesorios. |
+| {{ui:prop.vaseLamp}} | Una pantalla sin soportes en cono, campana, cúpula, farol o tambor con portasocket o base. Perfil, Radios de soporte y Espacio de bombilla la ajustan. |
+
+**{{ui:library.section.holes}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.counterbore}} | Un taladro escalonado cilíndrico para embutir tornillos Allen (DIN 912) bajo la superficie. Elige Medida (M2–M30) o activa Coliso para ajuste. |
+| {{ui:shape.countersink}} | Un orificio cónico que asienta tornillos avellanados (DIN 7991) a ras de la superficie. Elige Medida o activa Ambos lados para avellanar ambas caras. |
+| {{ui:shape.teardrop}} | Un agujero horizontal en lágrima con punta a 45° para que los puentes no cuelguen al imprimir sin soportes. Diámetro y Longitud atraviesan la pared. |
+| {{ui:shape.port}} | Un recorte lateral en panel para USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio o pulsadores. Conector elige el estándar y Holgura da margen al imprimir. |
+| {{ui:shape.keyhole}} | Una ranura tipo ojo de cerradura en la parte trasera para colgar piezas en un tornillo o clavo. Diámetro de cabeza, Anchura de vástago y Longitud la definen. |
+| {{ui:threadInsert.title}} | Corta un agujero ciego calibrado para un inserto roscado de latón por calor directamente en el cuerpo elegido. Elige la medida y arrastra el anillo a una cara. |
+| {{ui:magnetPocket.title}} | Corta un alojamiento para imán redondo con pozo inferior más estrecho para pegamento en el cuerpo elegido. Elige Tamaño de imán y colócalo en una cara. |
+
+**{{ui:library.section.connections}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.thread}} | Varilla roscada, tornillo con cabeza y huella, tuerca o rosca interior métrica, en pulgadas, tubo o botella. Rol, Tamaño y Holgura aseguran un ajuste imprimible. |
+| {{ui:shape.washer}} | Una arandela plana según ISO 7089 para repartir la carga o separar piezas. Elige Medida de tornillo o indica diámetros y espesor propios. |
+| {{ui:shape.finishingWasher}} | Una arandela cónica abombada que da un asiento limpio a tornillos avellanados en madera o tapas. Medida (M2–M20) ajusta el taladro y el avellanado. |
+| {{ui:shape.turningKnob}} | Un pomo de estrella, mariposa, puntero o estriado para tornillo, tuerca, inserto o eje comercial. Estilo de agarre y Alojamiento central lo adaptan al herraje. |
+| {{ui:shape.hinge}} | Una bisagra impresa de una pieza con pasador, sin pasador, cónica, desmontable o de clic. Holgura libera el giro y Ángulo previsualiza el plegado. |
+| {{ui:shape.foldingHandle}} | Un asa abatible impresa de una pieza que se pliega plana o dentro de una bandeja hundida. Luz, Saliente, Montaje y Juego aseguran un despegue limpio. |
+| {{ui:shape.dovetail}} | Una unión deslizante en cola de milano que bloquea dos piezas en un eje. Duplícala como hueco con Holgura añadida para que ambas piezas deslicen suavemente. |
+| {{ui:shape.pipeClamp}} | Una abrazadera para uno o dos tubos o cables en anillo de una pieza, dos mitades, brida mural o clip en P. Diámetro, Estilo y Tornillo definen la sujeción. |
+
+**{{ui:library.section.enclosure}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Un poste separador redondo con taladro achaflanado para insertos térmicos o tornillos autorroscantes en cajas. Fijación, Tamaño y Cartelas refuerzan la unión. |
+| {{ui:shape.snapFit}} | Un gancho elástico con su alojamiento a juego para cerrar tapas a presión sin tornillos. Pieza, Socavado y Ángulo de retención regulan un cierre fijo o liberable. |
+| {{ui:shape.latch}} | Un cierre exterior de dos pasadores y grapa encajable para cajas y tapas. Anchura, Agarre y Separación de pasadores se ajustan al borde de la tapa. |
+| {{ui:shape.rib}} | Un nervio de refuerzo recto o cartela triangular de esquina para dar rigidez a paredes y bases finas. Pie añade una base ancha contra el alabeo en la cama. |
+
+**{{ui:library.section.mechanics}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.spring}} | Un muelle helicoidal, muelle ondulado plano o espiral tipo reloj para mecanismos flexibles. Forma elige el tipo y Espiras o Grosor ajustan la fuerza. |
+| {{ui:shape.gear}} | Engranaje recto, helicoidal, bihelicoidal, cónico, corona interior, cremallera, sinfín o trinquete. Tipo, Dientes y Módulo aseguran un engrane preciso. |
+| {{ui:shape.wormGearSet}} | Inserta un tornillo sinfín y su rueda cóncava ya engranados para altas reducciones a 90°. Módulo, Dientes de rueda y Entradas regulan la relación. |
+| {{ui:shape.hirth}} | Un acoplamiento dentado autocentrante cuya copia invertida encaja en ángulos fijos. Dientes, Altura y perfil Simétrico o De sierra controlan el trinquete. |
+| {{ui:shape.pulley}} | Una polea dentada GT2 (paso de 2 mm) o trapezoidal con valonas, cubo y eje de motor o rodamiento. Dientes, Ancho de correa y Eje ajustan sus medidas. |
+| {{ui:shape.ropePulley}} | Una polea acanalada con garganta semicircular y alas laterales para cuerdas, hilos y cables. Diámetro de cuerda, Garganta y asiento de rodamiento la calibran. |
+| {{ui:shape.bearing}} | Un cojinete liso impreso de una pieza con dos aros cautivos y cresta en V a 45° sin soportes. Preajuste (como 608) y Holgura ajustan tamaño y giro. |
+| {{ui:shape.stepperMotor}} | Una plantilla a escala real de motor paso a paso NEMA 17 para diseñar soportes y carcasas. Como hueco con Holgura y Alcance corta centrado, tornillos y cables. |
+
+**{{ui:library.section.systems}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Cajas y placas base modulares Gridfinity en cuadrícula de 42 mm con separadores, etiquetas, rampas y bordes apilables. Unidades, Altura y Tipo las configuran. |
+| {{ui:shape.toolInsert}} | Una bandeja tipo espuma con huecos trazados sobre herramientas o fotos, con base Gridfinity opcional. Tamaño, Profundidad y recortes se editan en su diálogo. |
+| {{ui:shape.sbcBoard}} | Plantillas a escala real de Raspberry Pi, ESP32, Arduino y otras placas para diseñar cajas. Como hueco con Alcance, sus puertos perforan limpiamente las paredes. |
+| {{ui:shape.fan}} | Plantillas exactas de 16 ventiladores radiales y axiales (como 5015 o 4010) para conductos y soportes. Úsalas como hueco con Alcance para abrir aire y tornillos. |
+| {{ui:shape.vesaPlate}} | Una placa plana de montaje con patrón VESA de 75 × 75 mm o 100 × 100 mm para monitores y mini PC. Patrón, Grosor y Diámetro de taladro la ajustan. |
+| {{ui:shape.energyChain}} | Una cadena portacables impresa de una pieza en espiral para guiar cables móviles, con extremos opcionales. Tamaño (10×15 o 15×20), Longitud y Juego la configuran. |
+| {{ui:shape.marbleTrack}} | Tramos rectos, curvos o en espiral para circuitos de canicas y cochecitos con orificios para pasadores de filamento. Tipo, Pendiente, Fondo y Canica los ajustan. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.skadis}} | Una placa de gancho para paneles con ranuras de 5 × 15 mm cada 40 mm, lisa o con gancho en J, brazo doble, horquilla o estante. Estilo y Traba ajustan el anclaje. |
+| {{ui:shape.skadisBin}} | Una caja abierta para panel perforado con ganchos traseros, portaetiquetas, muescas y divisores. Anchura, Profundidad, Divisores y Traba configuran la cubeta. |
+| {{ui:shape.skadisCup}} | Un vaso redondo u ovalado con ganchos traseros para bolígrafos, herramientas o botes (suelo a 0 lo deja abierto). Diámetro, Profundidad, Fondo y Muesca lo definen. |
+| {{ui:shape.skadisBoard}} | Un panel perforado imprimible con ranuras de 5 × 15 mm cada 40 mm, separadores de pared, calados ligeros y corte puzle. Tamaño, Patrón y División se adaptan a tu cama. |
+| {{ui:shape.skadisRail}} | Una placa trasera con ranuras verticales tipo cerradura cada 25 mm que desliza sobre pivotes redondos u octagonales. Tipo de ranura y Grosor la ajustan. |
+| {{ui:shape.skadisRailPeg}} | Un pivote mural redondo de 20 mm con agujero avellanado para tornillo de 4 mm compatible con Slot Back. Atorníllalo a la pared para colgar accesorios. |
+| {{ui:shape.skadisOpenGrid}} | Una baldosa modular openGrid en rejilla de 28 mm con bolsillos de unión en los bordes. Elige Full (6.8 mm, doble cara) o Lite (4 mm, atornillada) y celdas. |
+| {{ui:shape.skadisOpenGridSnap}} | Un clip enrasado que encaja en una celda openGrid de 28 mm para agrupar tu propio soporte encima. Elige grosor Full o Lite según el panel. |
+| {{ui:shape.skadisOpenGridConnector}} | Un clip doble que encaja en los bolsillos laterales de dos paneles openGrid contiguos para unirlos borde con borde. Válido para paneles Full y Lite. |
+| {{ui:shape.skadisTClip}} | Un cierre de cuarto de vuelta que atraviesa un T-Clip Seat en una ranura de 5 × 15 mm sin soportes. Elige Estándar (barra) o Enrasado y Grosor del panel. |
+| {{ui:shape.skadisTClipSeat}} | El alojamiento rebajado que sujeta un Nordic T-Clip en tu pieza. Activa Cortar agujero con el Grosor de pared para abrir el taladro automáticamente al agrupar. |
+| {{ui:shape.skadisJoiner}} | Una placa trasera con pivotes que une dos paneles perforados por detrás manteniendo alineada la rejilla de 40 mm. Grosor de panel y Holgura ajustan el encaje. |
+| {{ui:shape.skadisEdgeJoiner}} | Una grapa en C de perfil bajo que abraza el borde donde se juntan dos paneles perforados sin tapar ranuras. Grosor de panel y Holgura aseguran firmeza. |
+| {{ui:shape.skadisSnapPeg}} | Una clavija con resorte integrado que encaja en una ranura de 5 × 15 mm y no se sale al retirar objetos. Longitud de brazo y Altura de punta ajustan el clip. |
+| {{ui:shape.frenchCleat}} | Un par de listones de pared encajables a 45° para colgar cargas pesadas con seguridad y desmontarlas hacia arriba. Elige Ambos, Pared o Colgador, Ángulo, Longitud y Tornillos. |
+| {{ui:shape.shelfConnector}} | Un conector en U que une tableros o placas formando estanterías en esquina, T, cruz, recto o esquina 3D. Tipo, Grosor de tablero y Holgura fijan el ajuste. |
+
+**{{ui:library.section.lettering}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.text}} | Rotulación 3D con fuentes integradas o propias, recta, en arco circular o sobre una curva libre. Ajusta Texto, Fuente, Altura y las opciones de Arco o Curva. |
+| {{ui:shape.braille}} | Puntos Braille táctiles en relieve según norma internacional (Marburg Medium) para etiquetas y carteles. Escribe el texto y elige Braille integral o estenográfico. |
+| {{ui:shape.nameTag}} | Un llavero o etiqueta de equipaje lista para imprimir con borde en relieve, ojal y texto en capas de color. Texto, Borde, Posición del agujero y Fuente la definen. |
+| {{ui:shape.iconTag}} | Una placa o etiqueta imprimible que combina un icono de la biblioteca con texto, borde y ojal opcionales. Elige Icono, Forma y Marco en su cuadro de diálogo. |
+| {{ui:shape.qrCode}} | Un código QR 3D en relieve o hueco para enlaces, Wi-Fi o contactos, listo para impresión bicolor. Escribe el contenido y ajusta Tamaño de módulo y Corrección. |
+
+**{{ui:library.section.decorative}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.star}} | Un prisma estrellado de varias puntas para adornos, sellos y recortes decorativos. Puntas y Radio interior permiten pasar de rayos afilados a una insignia compacta. |
+| {{ui:shape.heart}} | Un corazón 3D simétrico para regalos, colgantes y cortadores de galletas. Ajusta Anchura, Longitud y Altura, o combínalo con Hueco y Cortagalletas. |
+| {{ui:shape.crescent}} | Una luna creciente curva para joyería, colgantes e incrustaciones decorativas. Desfase interior y Tamaño hacen la media luna más fina o más llena. |
+| {{ui:shape.knurl}} | Un cilindro moleteado con ranuras rectas, cruzadas en rombo o redondeadas suaves para pomos y mangos. Patrón, Número de ranuras, Profundidad y Chaflán dan agarre. |
+| {{ui:shape.patties}} | Una placa perforada o en relieve con patrones repetidos (panal, rejilla, rayas, corazones) para plantillas, rejillas y sellos. Patrón, Espaciado y Borde la configuran. |
+| {{ui:shape.pictureFrame}} | Un marco imprimible con rebaje, tapa trasera, pie o colgador mural para fotos y litofanías. Ancho, Alto, Borde y Tipo de trasera definen el cuadro. |
+
+**{{ui:library.section.helpers}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:shape.ruler}} | Una regla viva de medición que muestra y edita el tamaño de las formas en contacto directo en la vista y nunca se exporta. Ponla vertical para medir alturas. |
+
+**{{ui:library.section.architecture}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Puertas cottage inglesas, ventanas emplomadas de rombos, puertas de establo, buhardillas y chimeneas de piedra (8 piezas) para maquetas. Elige Modelo y Escala (O–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Ventanas urbanas de ladrillo, portones de carruajes, escaparates, arcos de ladrillo y albardillas (13 piezas) para maquetas. Elige Modelo, Escala y Recorte. |
+| {{ui:archPart.cat.viktorianisch}} | Ventanas geminadas victorianas, de guillotina georgianas, escaparates ingleses, arcadas y miradores (5 piezas) para edificios clásicos. Elige Modelo y Escala. |
+| {{ui:archPart.cat.industrie}} | Ventanales industriales de fundición, portones de fábrica, puertas correderas, lucernarios y chimeneas huecas (8 piezas). Elige Modelo, Escala y Recorte. |
+| {{ui:archPart.cat.western}} | Puertas batientes de salón, fachadas falsas del Oeste, puertas de porche con marquesina y ventanas con frontón (4 piezas). Elige Modelo y Escala. |
+| {{ui:archPart.cat.gotik}} | Ventanales góticos con tracería, lancetas gemelas, rosetones catedralicios, portales con gablete, saeteras y gárgolas (6 piezas). Elige Modelo y Escala. |
+| {{ui:archPart.cat.schilder}} | Soportes colgantes de taberna, escudos heráldicos, carteles western y rótulos comerciales con texto propio (4 piezas). Texto y Ambas caras los graban. |
+| {{ui:archPart.cat.klassisch}} | Ventanas europeas de arco, contraventanas, jardineras, ojos de buey, puertas artesonadas, graneros y miradores (9 piezas). Elige Modelo y Escala. |
+| {{ui:archPart.cat.dach}} | Buhardillas a dos aguas, triangulares, de cañón o cobertizo y chimenea lista para humo (5 piezas) que apoyan en tejados inclinados. Modelo y Pendiente las ajustan. |
+| {{ui:shape.houseRoof}} | Un tejado completo de maqueta a dos aguas, cuatro aguas, media lima, mansarda o un agua que se imprime plano sin soportes. Tipo, Pendiente y Alero lo crean. |
+| {{ui:shape.corrugatedSheet}} | Chapa ondulada para cubiertas y fachadas en perfil sinusoidal, trapezoidal, nervado, R, Ag o junta alzada. Tipo de perfil, Paso y Grosor ajustan la lámina. |
+| {{ui:shape.windowFrame}} | Un marco de ventana plano reticulado con cuarterones uniformes en milímetros para maquetas. Columnas, Filas, Marco y Ancho de junquillo dividen los huecos. |
+| {{ui:shape.cagedLadder}} | Una escala fija vertical con aros quitamiedos opcionales para silos, depósitos y muros industriales. Altura, Paso de peldaños y Jaula la configuran. |
+| {{ui:shape.entryStairs}} | Un tramo corto de escalera de entrada con rellano superior, en hormigón macizo o madera abierta con barandillas. Altura, Peldaños, Estilo y Barandilla la definen. |
+| {{ui:shape.gratingPlatform}} | Una pasarela industrial con rejilla en relieve o barras abiertas y barandillas configurables por lado con paso de escala. Modo, Barandillas y Abertura la adaptan. |
+
+**{{ui:library.section.bricks}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Una placa plana de construcción de 1 placa de alto (3.2 mm) con espigas arriba y tubos debajo para suelos y capas. Longitud, Anchura y Juego la ajustan. |
+| {{ui:brick.entry.tile}} | Una baldosa lisa de 1 placa de alto sin espigas arriba para remates, suelos y molduras. Longitud, Anchura en espigas y Juego definen su encaje. |
+| {{ui:brick.entry.jumper}} | Una placa desplazadora de 1 placa de alto con espigas centradas a medio paso para desfasar bloques superiores. Longitud, Anchura y Juego la regulan. |
+| {{ui:brick.entry.corner}} | Una placa esquinera en L de 1 placa de alto que gira muros y remates limpiamente en ángulos de 90°. Longitud, Anchura y Altura en placas la ajustan. |
+| {{ui:brick.entry.baseplate}} | Una gran placa base plana de 16 × 16 espigas con cara inferior maciza que apoya directo sobre la mesa. Longitud, Anchura en espigas y Juego fijan el tamaño. |
+| {{ui:shape.brick}} | Un ladrillo estándar de 3 placas de alto (9.6 mm) en rejilla de 8 mm, desde 2 × 4 espigas. Longitud, Anchura, Placas y Juego regulan el bloque. |
+| {{ui:brick.entry.slope}} | Un bloque inclinado estándar a 45° (3 placas de alto) con una fila superior de espigas para tejados y chaflanes. Longitud, Anchura y Placas ajustan el ángulo. |
+| {{ui:brick.entry.slopeFlat}} | Un bloque de pendiente suave (2 × 4 espigas) para tejados bajos, rampas y capós de vehículos. Longitud, Anchura y Placas varían la inclinación. |
+| {{ui:brick.entry.slopeSteep}} | Un bloque alto de pendiente pronunciada (6 placas de alto) para hastiales agudos, torres y muros escarpados. Longitud, Anchura y Placas cambian la caída. |
+| {{ui:brick.entry.slopeInverted}} | Un bloque inclinado invertido cuyo voladizo se estrecha por debajo para ménsulas, cascos y arcos. Longitud, Anchura y Placas definen la forma. |
+| {{ui:brick.entry.ridge}} | Una cumbrera de doble pendiente que remata la arista donde se juntan dos faldones de tejado. Longitud, Anchura y Placas se adaptan al tejado. |
+| {{ui:brick.entry.round}} | Un bloque cilíndrico de 3 placas de alto (2 × 2 espigas) para pilares, torres y depósitos. Diámetro en espigas, Placas y Juego lo configuran. |
+| {{ui:brick.entry.roundPlate}} | Una placa circular fina de 1 placa de alto (1 × 1 espiga) para luces, botones y capas redondas. Diámetro en espigas y Juego regulan tamaño y ajuste. |
+| {{ui:brick.entry.cone}} | Un bloque cónico ahusado con espiga superior para agujas, cohetes, chimeneas y morros. Diámetro en espigas y Altura en placas moldean el cono. |
+| {{ui:brick.entry.arch}} | Un bloque puente con recorte arqueado debajo para puentes, portales y arcadas. Luz en espigas, Anchura y Altura en placas ajustan el arco. |
+| {{ui:brick.entry.steps}} | Un bloque escalonado que sube una fila de espigas por peldaño hacia atrás para escaleras en miniatura. Anchura, Profundidad y Altura en placas forman los peldaños. |
+| {{ui:brick.entry.gutter}} | Un bloque canalón sin espigas con un surco continuo arriba para canaletas, vías o guías de cables. Longitud, Anchura y Placas moldean el canal. |
+| {{ui:brick.type.figure}} | Una figura de una sola pieza de pie sobre dos espigas con una nariz que marca el frente. Ajusta Altura en placas para hacerla niño o adulto. |
+| {{ui:brick.type.movingFigure}} | Una figura de cuatro piezas impresas planas cuya cabeza gira y brazos oscilan tras ensamblarla. Ajusta Juego para apretar o suavizar los encajes. |
+| {{ui:brick.entry.pinHole}} | Una viga con taladros redondos horizontales en el lateral para ejes y pasadores de unión. Longitud en espigas, Anchura y Juego definen la barra. |
+| {{ui:brick.entry.large}} | Un bloque de escala doble (paso de 16 mm) para piezas grandes de niño pequeño y construcciones robustas. Longitud, Anchura, Placas y Juego lo ajustan. |
+| {{ui:brick.entry.mini}} | Un minibloque a mitad de escala (paso de 4 mm) para micromodelos compactos y detalle fino. Longitud, Anchura, Placas y Juego definen la pieza. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:brick.entry.window}} | Un marco de ventana alto de 4 espigas de ancho (9 placas de alto) que encaja en paredes de bloques. Longitud, Altura en placas y Juego lo calibran. |
+| {{ui:brick.entry.windowWide}} | Un marco de ventana ancho de 6 espigas (6 placas de alto) para fachadas panorámicas y escaparates. Longitud, Altura en placas y Juego fijan el tamaño. |
+| {{ui:brick.entry.door}} | Un marco de puerta de altura completa de 4 espigas (18 placas) dimensionado para el paso de figuras. Longitud, Altura en placas y Juego regulan el hueco. |
+| {{ui:brick.entry.fence}} | Una valla de listones de 4 espigas de ancho (3 placas de alto) para barandillas, patios y balcones. Longitud, Altura en placas y Juego la configuran. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Un engranaje pequeño de 2 espigas (16 dientes) con orificio en cruz que engrana en la rejilla de espigas. Rotación de orificio o medio diente los alinea. |
+| {{ui:brick.entry.gearMedium}} | Un engranaje mediano de 3 espigas (24 dientes) con orificio en cruz para trenes intermedios. Dos ruedas de 3 espigas engranan exactamente a 3 espigas de distancia. |
+| {{ui:brick.entry.gearLarge}} | Un engranaje grande de 5 espigas (40 dientes) con orificio en cruz para grandes reducciones. Rotación de orificio y Juego lo ajustan a tu eje. |
+| {{ui:brick.entry.wheel}} | Una rueda de bloque de 3 espigas de ancho con eje en cruz para vehículos y poleas, impresa en plano. Diámetro en espigas, Anchura y Juego la definen. |
+| {{ui:brick.entry.axleHole}} | Una placa de 2 × 2 con taladro vertical centrado donde confluyen cuatro espigas para pasar ejes hacia abajo. Longitud, Anchura y Juego la ajustan. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Una bisagra compacta 1 × 2 que empareja con una copia girada usando un trozo de filamento de 1.75 mm como eje. Longitud, Anchura y Juego la regulan. |
+| {{ui:brick.entry.hingeWide}} | Una bisagra ancha 2 × 4 para tapas pesadas, rampas y paredes abatibles con pasador de filamento de 1.75 mm. Longitud, Anchura y Juego ajustan el giro. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Forma | Para qué sirve |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Una rejilla de agujeros para espigas que se agrupa con cualquier base plana para acoplar tu pieza a bloques. Longitud, Anchura y Juego la calibran. |
+| {{ui:brick.type.undersideHole}} | Corta de una vez todo el hueco inferior con tubos de sujeción de una placa en tu propia forma. Longitud, Anchura, Profundidad y Juego fijan el agarre. |
+| {{ui:brick.type.looseStuds}} | Una rejilla de espigas sueltas sin placa base para colocar y agrupar sobre cualquier cara plana y acoplar bloques encima. Longitud, Anchura y Juego la definen. |
+
 ## Los ajustes de la forma
 
 En cuanto seleccionas una forma, sus ajustes aparecen a la derecha. Arriba del todo está el nombre; con el lápiz que hay al lado ({{ui:outliner.rename}}) escribes uno nuevo. [[Intro]] lo confirma, [[Esc]] cancela y, si dejas el nombre vacío, la forma recupera su nombre predeterminado. Más a la derecha, el candado bloquea la forma para que no la muevas sin querer, y el ojo la oculta. La flecha del extremo izquierdo pliega los ajustes hasta dejar solo su barra de título. Las tarjetas de debajo se despliegan y se pliegan con un clic en su título ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} y las tarjetas de las formas especiales); layerling recuerda cuáles dejaste abiertas, para la siguiente forma y para la próxima vez.

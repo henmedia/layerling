@@ -283,6 +283,71 @@ export const toolScenes = Object.fromEntries([
       await make(ctx, "box", { x: -38, width: 24, depth: 24, height: 18, elevation: 2, color: BLUE });
       await make(ctx, "cylinder", { x: 38, width: 24, depth: 24, height: 22, elevation: 2, color: ORANGE });
     }, { frame: 136, apart: true }),
+
+  // Shape library help cards (stage 2): before/after scenes where a second state says more than the tile alone.
+  toolScene("shape-box",
+    (ctx) => make(ctx, "box", { width: 42, depth: 36, height: 28 }),
+    (ctx, id) => ctx.mcp("update_object", { id, boxFrame: true, color: ORANGE })),
+  toolScene("shape-cylinder",
+    (ctx) => make(ctx, "cylinder", { width: 38, depth: 38, height: 28 }),
+    (ctx, id) => ctx.mcp("update_object", { id, cylinderAngle: 240, color: ORANGE })),
+  toolScene("shape-shapedCylinder",
+    (ctx) => make(ctx, "shapedCylinder", { width: 40, depth: 40, height: 22 }),
+    (ctx, id) => ctx.mcp("update_object", { id, shapedTop: 9, shapedBottom: -6, shapedWall: 6, color: ORANGE })),
+  toolScene("shape-slot",
+    (ctx) => make(ctx, "slot", { width: 52, depth: 24, height: 14 }),
+    (ctx, id) => ctx.mcp("update_object", { id, slotEndRatio: 0.45, color: ORANGE })),
+  toolScene("shape-sector",
+    (ctx) => make(ctx, "sector", { width: 44, depth: 44, height: 10, sectorAngle: 210 }),
+    (ctx, id) => ctx.mcp("update_object", { id, sectorAngle: 240, sectorInnerDiameter: 22, sectorEndRadius: 4, color: ORANGE })),
+  toolScene("shape-egg",
+    (ctx) => make(ctx, "egg", { width: 30, depth: 30, height: 42 }),
+    (ctx, id) => ctx.mcp("update_object", { id, eggParts: "screw", color: ORANGE }), { frame: 82, apart: true }),
+  toolScene("shape-arrow",
+    (ctx) => make(ctx, "arrow", { width: 46, depth: 22, height: 8 }),
+    (ctx, id) => ctx.mcp("update_object", { id, arrowStyle: "curved", arrowDouble: true, arrowAngle: 210, color: ORANGE }), { face: "front-right-top", frame: 64 }),
+  toolScene("shape-loft",
+    (ctx) => make(ctx, "loft", { width: 40, depth: 40, height: 34, loftBottomOutline: "rectangle", loftBottomWidth: 40, loftBottomDepth: 40, loftTopOutline: "circle", loftTopWidth: 22, loftTopDepth: 22 }),
+    (ctx, id) => ctx.mcp("update_object", { id, loftWall: 3, loftSmooth: 100, color: ORANGE })),
+  toolScene("shape-bentTube",
+    (ctx) => make(ctx, "bentTube", { width: 44, depth: 44, height: 22 }),
+    (ctx, id) => ctx.mcp("update_object", { id, bentTubeProfile: "uChannel", color: ORANGE }), { frame: 76, apart: true }),
+  toolScene("shape-counterbore",
+    (ctx) => make(ctx, "counterbore", { width: 22, depth: 22, height: 26 }),
+    (ctx, id) => ctx.mcp("update_object", { id, screwHoleSlot: true, color: ORANGE }), { frame: 56 }),
+  toolScene("shape-countersink",
+    (ctx) => make(ctx, "countersink", { width: 22, depth: 22, height: 24 }),
+    async (ctx, id) => {
+      await ctx.mcp("delete_objects", { ids: [id] });
+      await make(ctx, "doubleCountersink", { width: 22, depth: 22, height: 24, color: ORANGE });
+    }, { frame: 56 }),
+  toolScene("shape-thread",
+    (ctx) => make(ctx, "thread", { threadRole: "screw", threadDiameter: 16, threadPitch: 2, height: 30 }),
+    async (ctx, id) => {
+      await ctx.mcp("update_object", { id, x: -16 });
+      await make(ctx, "thread", { x: 16, threadRole: "nut", threadDiameter: 16, threadPitch: 2, color: ORANGE });
+    }, { frame: 68, apart: true }),
+  toolScene("shape-hinge",
+    (ctx) => make(ctx, "hinge", { width: 46, depth: 40, height: 10, hingeAngle: 0 }),
+    (ctx, id) => ctx.mcp("update_object", { id, hingeAngle: 120, color: ORANGE }), { frame: 64 }),
+  toolScene("shape-spring",
+    (ctx) => make(ctx, "spring", { width: 28, depth: 28, height: 36 }),
+    (ctx, id) => ctx.mcp("update_object", { id, springForm: "flat", width: 52, depth: 24, height: 8, color: ORANGE }), { frame: 68, apart: true }),
+  toolScene("shape-gear",
+    (ctx) => make(ctx, "gear", { teeth: 16, height: 10 }),
+    async (ctx, id) => {
+      await ctx.mcp("update_object", { id, x: -16 });
+      await make(ctx, "gear", { x: 16, teeth: 16, height: 10, rotation: 11.25, color: ORANGE });
+    }, { frame: 76, apart: true }),
+  toolScene("shape-text",
+    (ctx) => make(ctx, "text", { text: "ABC", height: 6 }),
+    (ctx, id) => ctx.mcp("update_object", { id, text: "ABC", textCurved: true, textRadius: 24, color: ORANGE }), { face: "front-right-top", frame: 72, apart: true }),
+  toolScene("shape-pipeClamp",
+    (ctx) => make(ctx, "pipeClamp", { pipeClampDiameter: 22, pipeClampParts: "onePiece" }),
+    (ctx, id) => ctx.mcp("update_object", { id, pipeClampParts: "twoHalves", pipeClampDiameter2: 16, color: ORANGE }), { frame: 84, apart: true }),
+  toolScene("shape-profileBar",
+    (ctx) => make(ctx, "profileBar", { width: 22, depth: 52, height: 22, profileBarType: "i" }),
+    (ctx, id) => ctx.mcp("update_object", { id, profileBarType: "slotted", color: ORANGE }), { frame: 68, apart: true }),
 ]);
 
 Object.assign(toolScenes, diagramScenes);

@@ -61,6 +61,235 @@ Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și num
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.box}} | Un bloc dreptunghiular pentru pereți, plăci și carcase. Activați Cadru pentru a-l transforma într-o schelă deschisă din 12 bare sau Rotunjire colțuri pentru muchii moi. |
+| {{ui:shape.roundedBox}} | O cutie cu muchiile verticale, superioare și inferioare deja rotunjite. Setați Rotunjire colțuri și Rotunjire sus/jos, sau activați Cadru pentru un schelet rotunjit. |
+| {{ui:shape.cylinder}} | O coloană rotundă, un disc sau un știft cu un singur diametru. Reduceți Unghiul sub 360° pentru o felie, ori setați Laturi pentru curbe mai fine. |
+| {{ui:shape.shapedCylinder}} | Un cilindru ale cărui fețe sus și jos se bombează sau se adâncesc în cupole, boluri ori lentile. Sus, Jos și Deschidere modelează fețele sau formează un inel. |
+| {{ui:shape.slot}} | O bară rotunjită sau un decupaj alungit cu capete semirotunde, și pentru apărători de curea. Capăt mic îngustează un capăt păstrând Distanța între centre. |
+| {{ui:shape.ellipse}} | O coloană sau un disc oval a cărui lungime și lățime se setează independent. Parametrul Laturi controlează cât de lin este trasat conturul oval. |
+| {{ui:shape.polygon}} | O prismă regulată cu 3–24 de laturi pentru triunghiuri, locașuri hexagonale și coloane. Laturi, Rotunjire colțuri și Față plană aliniază muchiile. |
+| {{ui:shape.wedge}} | O prismă triunghiulară dreptunghică pentru rampe, gusee și suporturi înclinate. Introducerea unui Unghi de pantă ajustează automat înălțimea la aceeași lățime. |
+| {{ui:shape.cove}} | O baghetă concavă pentru rotunjirea colțurilor interioare unde se întâlnesc doi pereți. Raza aplatizează curba, iar Marginea teșește capetele pentru imprimare curată. |
+| {{ui:shape.profileBar}} | Grindă structurală cu profil I, T, U, C, Z, L, șină DIN, profil cu canal sau inserție de canal. Tip profil alege forma, iar Inimă și Talpă setează grosimile. |
+| {{ui:shape.sphere}} | O sferă plină pentru mânere, articulații sferice și cupole decorative. Setați Diametrul și Laturile pentru a controla dimensiunea și finețea. |
+| {{ui:shape.cone}} | Un cilindru conic sau con ascuțit pentru pâlnii, picioare și duze. Setați Raza de sus la 0 pentru vârf ascuțit sau mai mare pentru trunchi de con. |
+| {{ui:shape.curvedCone}} | Un con al cărui perete se curbează spre interior ca o trompetă sau spre exterior ca o cupolă. Diametrul de sus și Îndoirea modelează evazarea. |
+| {{ui:shape.pyramid}} | O piramidă cu 3–24 de laturi a cărei bază rămâne echilaterală la schimbarea laturilor. Dimensiunea de sus peste 0 creează un trunchi de piramidă. |
+| {{ui:shape.trapezohedron}} | Un poliedru cu fețe romboidale și 3–24 de laturi, implicit un zar cu zece fețe. Aplatizare sus și jos taie vârfurile pentru pietre sau pioni. |
+| {{ui:shape.gemstone}} | Piatră decorativă în tăietură rotundă, smarald, princess, pară, marchiză sau caboșon. Spate plat nivelează baza pentru lipire și imprimare fără suport. |
+| {{ui:shape.roof}} | O prismă triunghiulară isoscelă așezată plat ca un acoperiș în două ape. Trageți mânerul de sus pentru înălțimea coamei cât timp baza rămâne pe placă. |
+| {{ui:shape.roundRoof}} | Un semicilindru culcat pe partea plană pentru arcade, tuneluri și capace rotunjite. Laturi netezește bolta, iar din inspector puteți înclina capetele. |
+| {{ui:shape.halfSphere}} | O emisferă sprijinită pe baza plană pentru cupole, piciorușe și butoane. Setați Diametrul și Laturile pentru mărime și netezimea suprafeței. |
+| {{ui:shape.paraboloid}} | O cupolă parabolică lină ce se îngustează spre un vârf rotunjit pentru reflectoare și picioare. Diametru, Înălțime și Laturi modelează curba. |
+| {{ui:shape.head}} | Un mulaj neted de cap și cască fără trăsături faciale pentru căști cosplay și manechine. Creștet, Maxilar, Gât și Vârf ajustează silueta de la ou la cilindru. |
+| {{ui:shape.egg}} | Un ou plin sau două jumătăți goale ce se înșurubează, glisează, fixează, articulează sau crapă. Piese alege îmbinarea, iar Bază plană îi oferă stabilitate. |
+| {{ui:shape.torus}} | Un inel rotund pentru mânere, garnituri și bucle. Grosimea tubului setează grosimea inelului, iar Laturi și Pași controlează netezimea. |
+| {{ui:shape.sector}} | Un sector circular plat sau canal curbat tăiat cu Unghiul între 1 și 360°. Diametrul interior creează un arc inelar, iar Raza capătului rotunjește capetele. |
+| {{ui:shape.arrow}} | O săgeată plată dreaptă sau curbată pentru indicarea direcției pe butoane și carcase. Comutați între dreaptă și curbată ori adăugați Cap dublu. |
+
+**{{ui:library.section.vessels}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.loft}} | O tranziție lină între contururi diferite jos și sus, de ex. de la pătrat la rotund pentru adaptoare de furtun. Perete o face goală, iar Neted creează o curbă în S. |
+| {{ui:shape.tube}} | O țeavă dreaptă goală sau bucșă cu profil rotund, pătrat, hexagonal ori octogonal. Introduceți oricare două dintre Diametru exterior, interior și Perete. |
+| {{ui:shape.bentTube}} | O țeavă sau canal U din până la douăsprezece segmente drepte și coturi pentru conducte și cabluri. Lungime, Unghi de îndoire și Rulare se setează pe secțiune. |
+| {{ui:shape.vase}} | Un vas sculptat cu profil personalizabil, nervuri, răsucire și decupaje opționale pentru vaze și coșuri. Scop, Profil și Grosime perete definesc forma. |
+| {{ui:vase.purposePot}} | Un ghiveci în profil clasic, cadă sau bol, cu găuri de drenaj și farfurioară, vas interior ori suport de perete. Găuri drenaj și Farfurioară setează accesoriile. |
+| {{ui:prop.vaseLamp}} | Abajur fără suporturi în formă de con, clopot, cupolă, felinar sau tambur, cu suport de dulie ori bază. Profil, Spițe și Verificare bec îl ajustează. |
+
+**{{ui:library.section.holes}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.counterbore}} | Un alezaj cilindric în trepte care îngroapă un șurub cu cap cilindric (DIN 912) sub suprafață. Alegeți Mărime șurub (M2–M30) sau Gaură alungită pentru reglaj. |
+| {{ui:shape.countersink}} | Un alezaj conic ce așază un șurub cu cap înecat (DIN 7991) la nivel cu suprafața. Alegeți Mărime șurub sau Ambele fețe pentru teșire dublă. |
+| {{ui:shape.teardrop}} | O gaură orizontală de șurub cu vârf la 45° sus, ca punțile să nu se lase la imprimarea fără suporturi. Diametrul și Lungimea străpung peretele. |
+| {{ui:shape.port}} | Decupaj lateral de panou pentru USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio sau butoane. Alegeți Mufa și adăugați Joc pentru carcase imprimate. |
+| {{ui:shape.keyhole}} | O fantă tip gaură de cheie tăiată pe spatele piesei pentru agățare în șurub sau cui. Diametrul capului, Lățimea tijei și Lungimea fantei reglează dimensiunea. |
+| {{ui:threadInsert.title}} | Decupează o gaură oarbă exactă pentru un insert filetat din alamă montat la cald direct în corpul ales. Alegeți mărimea insertului și trageți inelul pe față. |
+| {{ui:magnetPocket.title}} | Decupează un locaș adâncit cu o cameră de lipire mai îngustă dedesubt pentru un magnet rotund în corpul ales. Alegeți mărimea magnetului și poziționați-l. |
+
+**{{ui:library.section.connections}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.thread}} | Tijă filetată, șurub cu cap și antrenare, piuliță ori gaură filetată în norme metrice, inch, țeavă sau sticlă. Rol, Mărime și Joc reglează îmbinarea imprimabilă. |
+| {{ui:shape.washer}} | Șaibă plată rotundă conform ISO 7089 pentru distribuirea sarcinii sau distanțare. Alegeți Mărimea șurubului sau introduceți dimensiuni proprii. |
+| {{ui:shape.finishingWasher}} | Șaibă rozetă bombată ce oferă șurubului înecat o așezare îngrijită pe lemn sau capace. Mărimea șurubului (M2–M20) setează gaura și teșirea. |
+| {{ui:shape.turningKnob}} | Buton rotativ tip stea, fluture, indicator sau striat pentru șurub, piuliță, insert ori ax. Forma prinderii și Locașul central se potrivesc piesei. |
+| {{ui:shape.hinge}} | Balama imprimată dintr-o bucată tip știft, fără știft, con, detașabilă sau cu clic, cu găuri opționale. Jocul dă mișcare liberă, iar Unghiul arată plierea. |
+| {{ui:shape.foldingHandle}} | Mâner rabatabil imprimat dintr-o bucată ce se pliază plat pe suprafață sau într-o tavă adâncită. Deschidere, Braț, Montaj și Joc asigură eliberarea curată. |
+| {{ui:shape.dovetail}} | Îmbinare glisantă în coadă de rândunică ce blochează două piese pe o axă. Duplicați-o ca gaură cu Joc adăugat ca perechea imprimată să alunece lin. |
+| {{ui:shape.pipeClamp}} | Colier pentru una sau două țevi ori cabluri ca inel dintr-o bucată, două jumătăți, brățară de perete sau P-clip. Diametru țeavă, Stil și Șurub definesc forma. |
+
+**{{ui:library.section.enclosure}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Coloana rotundă cu gaură teșită pentru inserții la cald sau șuruburi autofiletante în carcase. Tip element, Mărime și Nervuri cresc rezistența. |
+| {{ui:shape.snapFit}} | Cârlig elastic cu locașul său pereche pentru ca capacele să se închidă cu clic fără șuruburi. Piesă, Subtăiere și Unghi de reținere reglează fixarea. |
+| {{ui:shape.latch}} | Zăvor exterior cu doi pini și clemă aplicată pentru cutii și capace. Lățimea, Prinderea și Distanța pinilor se potrivesc îmbinării capacului. |
+| {{ui:shape.rib}} | Nervură dreaptă de rigidizare sau guseu triunghiular de colț pentru întărirea pereților și bazelor subțiri. Activați Talpă pentru bază mai lată contra deformării. |
+
+**{{ui:library.section.mechanics}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.spring}} | Arc elicoidal, arc ondulat plat sau arc spiralat de ceas pentru mecanisme elastice. Forma arcului, Spirele și Grosimea sârmei ori benzii reglează tăria. |
+| {{ui:shape.gear}} | Roată dințată dreaptă, elicoidală, în V, conică, coroană interioară, cremalieră, melc, roată melcată sau clichet. Tip, Dinți și Modul asigură angrenarea. |
+| {{ui:shape.wormGearSet}} | Inserează un melc și o roată melcată împerecheate deja în angrenare pentru transmisii în unghi drept cu raport mare. Modul, Dinți roată și Începuturi melc setează raportul. |
+| {{ui:shape.hirth}} | Cuplaj dințat autocentrant a cărui copie inversată se blochează la unghiuri fixe. Dinți, Înălțime și Profil simetric sau dinte de fierăstrău controlează blocarea. |
+| {{ui:shape.pulley}} | Fulie pentru curea dințată GT2 cu pas de 2 mm sau curea trapezoidală, cu flanșe, butuc și alezaj de ax ori rulment. Dinți, Lățime curea și Alezaj o adaptează. |
+| {{ui:shape.ropePulley}} | Scripete cu canal semicircular și flanșe laterale pentru sfori, cabluri și șnururi. Diametru cablu, Diametru canal și locașul de rulment reglează ghidarea. |
+| {{ui:shape.bearing}} | Rulment de alunecare imprimat dintr-o bucată din două inele concentrice cu profil V la 45°, fără suporturi. Alegeți Presetul (ex. 608) și Jocul. |
+| {{ui:shape.stepperMotor}} | Șablon la scară reală de motor pas cu pas NEMA 17 pentru proiectarea suporturilor și carcaselor. Ca gaură cu Joc și Rază taie centrarea, șuruburile și cablul. |
+
+**{{ui:library.section.systems}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Cutii și plăci modulare Gridfinity pe grila de 42 mm cu separatoare, etichete, buză de stivuire și rampă. Unități grilă, Înălțime și Tip piesă definesc modulul. |
+| {{ui:shape.toolInsert}} | Tavă organizator tip spumă cu decupaje conturate după unelte sau fotografii, opțional pe bază Gridfinity. Dimensiunea, Adâncimea și decupajele se setează în fereastră. |
+| {{ui:shape.sbcBoard}} | Șabloane exacte pentru Raspberry Pi, ESP32, Arduino și alte plăci pentru proiectarea carcaselor. Ca gaură cu Rază taie curat porturile prin pereți. |
+| {{ui:shape.fan}} | Șabloane exacte pentru 16 suflante radiale și ventilatoare axiale (ex. 5015 sau 4010) pentru canale de aer. Ca gaură cu Rază decupează aerisirea și șuruburile. |
+| {{ui:shape.vesaPlate}} | Placă plată de montaj cu modelul VESA de 4 găuri 75 × 75 mm sau 100 × 100 mm pentru monitoare și mini PC-uri. Model, Grosime și Diametru găuri o configurează. |
+| {{ui:shape.energyChain}} | Lanț portcablu imprimat dintr-o bucată în spirală pentru ghidarea cablurilor mobile, cu capete opționale. Mărime (10×15 sau 15×20), Lungime și Joc pini controlează mersul. |
+| {{ui:shape.marbleTrack}} | Tronsoane drepte, curbe sau spiralate pentru piste de bile și mașinuțe, cu găuri pentru știfturi din filament. Tip, Pantă, Formă canal și Diametru bilă modelează pista. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.skadis}} | Placă cu cârlig pentru panou perforat cu fante de 5 × 15 mm pe grilă de 40 mm: cârlig J, braț dublu, furcă, poliță sau pini. Stil cârlig și Piedică fixează suportul. |
+| {{ui:shape.skadisBin}} | Cutie deschisă pentru panou perforat cu cârlige spate, suport etichetă, decupaje de prindere și separatoare. Lățime, Adâncime, Separatoare și Piedică o configurează. |
+| {{ui:shape.skadisCup}} | Pahar rotund sau oval cu cârlige spate pentru pixuri, unelte sau spray-uri (bază 0 face un inel deschis). Diametru, Adâncime, Grosime fund și Decupaj îl definesc. |
+| {{ui:shape.skadisBoard}} | Panou perforat imprimabil cu fante de 5 × 15 mm pe grilă de 40 mm, distanțiere de perete, decupaje ușoare și îmbinare puzzle. Mărime, Model și Împărțire îl adaptează. |
+| {{ui:shape.skadisRail}} | Placă de prindere cu fante verticale tip gaură de cheie la 25 mm ce alunecă pe pini de perete rotunzi ori octogonali. Tip fantă și Grosime placă setează formatul. |
+| {{ui:shape.skadisRailPeg}} | Un singur pin rotund de perete de 20 mm cu gaură teșită pentru șurub de 4 mm compatibil cu Slot Back. Înșurubați-l pe perete sau placă pentru a agăța accesorii. |
+| {{ui:shape.skadisOpenGrid}} | Placă modulară openGrid pe grilă de 28 mm cu locașuri laterale de îmbinare. Alegeți Full (6,8 mm, față-verso) sau Lite (4 mm, cu șuruburi) și numărul de celule. |
+| {{ui:shape.skadisOpenGridSnap}} | Clemă la nivel cu fața ce se fixează într-o celulă openGrid de 28 mm pentru a grupa propriul suport. Alegeți grosimea Full sau Lite potrivită panoului. |
+| {{ui:shape.skadisOpenGridConnector}} | Clemă cu două capete ce se fixează în locașurile de margine a două plăci openGrid alăturate, unindu-le cap la cap. Se potrivește plăcilor Full și Lite. |
+| {{ui:shape.skadisTClip}} | Element de fixare la sfert de tură ce blochează printr-un locaș T-Clip Seat într-o fantă de 5 × 15 mm fără suporturi. Alegeți Standard sau Îngropat și Grosime placă. |
+| {{ui:shape.skadisTClipSeat}} | Locașul adâncit ce reține un Nordic T-Clip pe piesa proprie. Activați Taie gaură cu Grosimea peretelui pentru ca gruparea să decupeze automat alezajul. |
+| {{ui:shape.skadisJoiner}} | Placă spate plată cu pini ce unește două panouri perforate din spate păstrând aliniată grila de 40 mm. Grosime placă și Joc asigură îmbinarea exactă. |
+| {{ui:shape.skadisEdgeJoiner}} | Clemă C joasă ce alunecă peste marginea exterioară la îmbinarea a două panouri perforate fără a bloca fantele. Grosime placă și Joc reglează strângerea. |
+| {{ui:shape.skadisSnapPeg}} | Un singur pin cu arc superior integrat ce se fixează într-o fantă de 5 × 15 mm și rămâne fix când ridicați obiectele. Lungime braț și Vârf îl modelează. |
+| {{ui:shape.frenchCleat}} | Pereche de șine de perete înclinate la 45° care se îmbină sigur pentru obiecte grele. Alegeți Ambele, Perete sau Agățător și setați Unghi, Lungime și Șuruburi. |
+| {{ui:shape.shelfConnector}} | Conector profil U ce îmbină plăci din lemn sau imprimate în rafturi la colț, T, cruce, drept sau colț 3D. Tip, Grosime placă și Joc asigură potrivirea. |
+
+**{{ui:library.section.lettering}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.text}} | Litere 3D cu fonturi integrate sau proprii, drepte, pe arc de cerc ori pe o curbă liberă. Text, Font, Înălțime și opțiunile de Arc sau Curbă formează inscripția. |
+| {{ui:shape.braille}} | Puncte tactile Braille în relief conform standardelor internaționale (Marburg Medium) pentru etichete și plăcuțe. Introduceți textul și alegeți Grade 1 sau Grade 2. |
+| {{ui:shape.nameTag}} | Breloc sau etichetă de bagaj gata de imprimat cu margine în relief, ochi și text în straturi colorate. Text, Margine, Poziție gaură și Font personalizează modelul. |
+| {{ui:shape.iconTag}} | Ecuson imprimabil ce combină o pictogramă din bibliotecă cu text opțional, chenar și ochi de agățare. Alegeți Pictogramă, Formă și Cadru în dialog. |
+| {{ui:shape.qrCode}} | Cod QR 3D în relief sau adâncit pentru linkuri, Wi-Fi ori cărți de vizită, gata pentru imprimare bicoloră. Introduceți conținutul, Mărime modul și Corecție erori. |
+
+**{{ui:library.section.decorative}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.star}} | Stea cu mai multe colțuri pentru ornamente, ștampile și decupaje decorative. Număr colțuri și Raza interioară o transformă din raze ascuțite în insignă compactă. |
+| {{ui:shape.heart}} | Inimă 3D simetrică pentru cadouri, pandantive și forme de fursecuri. Lățime, Lungime și Înălțime o modelează; combinați cu Golire sau Formă de fursecuri. |
+| {{ui:shape.crescent}} | Semilună curbată pentru bijuterii, pandantive și incrustații decorative. Decalează interiorul și Mărimea pentru a obține o semilună subțire sau plină. |
+| {{ui:shape.knurl}} | Cilindru de prindere rotund cu caneluri drepte, încrucișate în romb ori rotunjite pentru butoane și mânere. Model, Număr caneluri, Adâncime și Teșire dau aderență. |
+| {{ui:shape.patties}} | Placă cu model plină de găuri repetitive sau motive în relief (fagure, grilă, dungi, inimi) pentru șabloane și grile. Model, Pas și Margine controlează rețeaua. |
+| {{ui:shape.pictureFrame}} | Ramă imprimabilă cu falț, placă spate, suport sau agățătoare de perete pentru fotografii și litofane. Lățime, Înălțime poză, Margine și Spate o completează. |
+
+**{{ui:library.section.helpers}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:shape.ruler}} | Riglă activă de măsurare ce afișează și modifică dimensiunile formelor atinse direct în scenă fără a se exporta. Ridicați-o vertical pentru a măsura înălțimi. |
+
+**{{ui:library.section.architecture}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Uși englezești de cabană, ferestre cu romburi, uși de grajd, lucarne și coșuri de piatră (8 piese) pentru machete de case. Alegeți Model și Scară (0–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Ferestre urbane din cărămidă, porți de acces, vitrine, arcade și cornișe de zid (13 piese) pentru diorame. Alegeți Model, Scară și Decupaj. |
+| {{ui:archPart.cat.viktorianisch}} | Ferestre victoriene cu arc dublu, ferestre ghilotină, vitrine englezești, arcade și bovindouri (5 piese) pentru clădiri de epocă. Alegeți Model și Scară. |
+| {{ui:archPart.cat.industrie}} | Ferestre industriale din fontă, porți de fabrică, uși glisante, luminatoare în dinți de ferăstrău și coșuri goale (8 piese). Alegeți Model, Scară și Decupaj. |
+| {{ui:archPart.cat.western}} | Uși batante de saloon, fațade false, uși de verandă cu copertină și ferestre cu fronton (4 piese) pentru diorame Western. Alegeți Model și Scară. |
+| {{ui:archPart.cat.gotik}} | Ferestre gotice cu rozete și trafor, lancete duble, portaluri cu fronton, ambrazuri și gargui (6 piese). Alegeți Model și Scară. |
+| {{ui:archPart.cat.schilder}} | Firme istorice suspendate, scuturi heraldice, pancarte Western și panouri de fațadă cu text propriu (4 piese). Setați Text și Ambele fețe. |
+| {{ui:archPart.cat.klassisch}} | Ferestre europene clasice cu arc, obloane și jardiniere, ochiuri de bou, uși cu panouri, porți și bovindouri (9 piese). Alegeți Model și Scară. |
+| {{ui:archPart.cat.dach}} | Lucarne în două ape, triunghiulare, boltite și într-o apă plus un coș de acoperiș cu fum (5 piese) ce se așază direct pe pante. Alegeți Model și Unghi acoperiș. |
+| {{ui:shape.houseRoof}} | Acoperiș complet pentru casă machetă în stil două ape, patru ape, șarpantă frântă, mansardă sau într-o apă, imprimabil plat fără suporturi. Tip, Pantă și Streașină. |
+| {{ui:shape.corrugatedSheet}} | Tablă ondulată pentru acoperiș și fațade în profil val, trapezoidal, nervurat, R-panel, Ag-panel sau falț vertical. Tip profil, Pas și Grosime tablă setează foaia. |
+| {{ui:shape.windowFrame}} | Ramă de fereastră plată în caroiaj cu ochiuri egale măsurate în milimetri pentru machete. Coloane, Rânduri, Ramă și Lățime șpros împart golurile. |
+| {{ui:shape.cagedLadder}} | Scară verticală fixă cu inele opționale de cușcă de protecție pentru silozuri, rezervoare și pereți industriali. Înălțime, Pas trepte și Cușcă protecție o configurează. |
+| {{ui:shape.entryStairs}} | Scurtă scară de intrare cu podest sus, în stil beton masiv sau lemn deschis cu balustrade. Înălțime, Trepte, Stil și Balustradă definesc intrarea. |
+| {{ui:shape.gratingPlatform}} | Platformă industrială cu relief plin sau grătar deschis și balustrade pe fiecare latură plus gol pentru scară. Mod grătar, Balustrade și Gol o configurează. |
+
+**{{ui:library.section.bricks}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Placă plată de construcție de 1 placă înălțime (3,2 mm) cu pini sus și tuburi dedesubt pentru podele și straturi. Lungime, Lățime în pini și Joc setează formatul. |
+| {{ui:brick.entry.tile}} | Placă netedă de 1 placă înălțime fără pini deasupra pentru podele finisate, capace și borduri. Lungime, Lățime în pini și Joc determină dimensiunea. |
+| {{ui:brick.entry.jumper}} | Placă de decalaj de 1 placă înălțime cu aliniere centrată la jumătate de pin pentru deplasarea pieselor de sus. Lungime, Lățime și Joc reglează piesa. |
+| {{ui:brick.entry.corner}} | Placă de colț în L (1 placă înălțime) ce ghidează pereții și marginile curat în jurul colțurilor la 90°. Lungime, Lățime și Înălțime în plăci o definesc. |
+| {{ui:brick.entry.baseplate}} | Placă de bază mare și plată de 16 × 16 pini cu fund plin ce stă direct pe masă. Lungime, Lățime în pini și Joc stabilesc dimensiunile. |
+| {{ui:shape.brick}} | Cărămidă standard de 3 plăci înălțime (9,6 mm) pe grila de 8 mm, pornind de la 2 × 4 pini. Lungime, Lățime, Plăci și Joc ajustează piesa. |
+| {{ui:brick.entry.slope}} | Cărămidă clasică de acoperiș la 45° (3 plăci înălțime) cu un rând de pini sus pentru pante și teșituri. Lungime, Lățime și Plăci schimbă unghiul. |
+| {{ui:brick.entry.slopeFlat}} | Cărămidă cu pantă lină (2 × 4 pini) pentru acoperișuri joase, rampe și capote de vehicule. Lungime, Lățime și Înălțime în plăci reglează înclinația. |
+| {{ui:brick.entry.slopeSteep}} | Cărămidă înaltă cu pantă abruptă (6 plăci) pentru frontoane ascuțite, turnuri și pereți abrupți. Lungime, Lățime și Înălțime în plăci modifică panta. |
+| {{ui:brick.entry.slopeInverted}} | Cărămidă oblică inversată a cărei consolă se retrage dedesubt pentru console, carene și arcade. Lungime, Lățime și Înălțime în plăci definesc forma. |
+| {{ui:brick.entry.ridge}} | Cărămidă de coamă cu două fețe înclinate ce închide vârful unde se întâlnesc două pante. Lungime, Lățime și Plăci o potrivesc acoperișului. |
+| {{ui:brick.entry.round}} | Cărămidă cilindrică rotundă (2 × 2 pini, 3 plăci înălțime) pentru coloane, turnuri și rezervoare. Diametru în pini, Plăci și Joc setează piesa. |
+| {{ui:brick.entry.roundPlate}} | Placă rotundă subțire (1 × 1 pin, 1 placă înălțime) pentru lumini, butoane și straturi rotunde. Diametru în pini și Joc definesc dimensiunea. |
+| {{ui:brick.entry.cone}} | Cărămidă conică cu un pin deasupra pentru turle, rachete, coșuri și vârfuri. Diametru în pini și Înălțime în plăci modelează conul. |
+| {{ui:brick.entry.arch}} | Cărămidă cu arc și decupaj curbat dedesubt pentru poduri, porți și arcade. Deschidere, Lățime și Înălțime în plăci setează arcul. |
+| {{ui:brick.entry.steps}} | Cărămidă în trepte ce urcă câte un rând de pini spre spate pentru scări în miniatură. Lățime, Adâncime trepte și Înălțime în plăci creează treptele. |
+| {{ui:brick.entry.gutter}} | Cărămidă fără pini cu jgheab de-a lungul feței superioare pentru streșini, piste ori ghidaje de cablu. Lungime, Lățime și Plăci reglează profilul. |
+| {{ui:brick.type.figure}} | Figurină dintr-o bucată ce stă pe doi pini, cu un nas ce marchează fața. Ajustați Înălțimea în plăci pentru a face un copil sau un adult. |
+| {{ui:brick.type.movingFigure}} | Figurină din patru piese așezată plat, al cărei cap se rotește și brațele se mișcă după îmbinare. Jocul reglează cât de strânse sunt articulațiile. |
+| {{ui:brick.entry.pinHole}} | Grindă de construcție cu găuri rotunde orizontale pe lateral pentru axe și pini de legătură. Lungime în pini, Lățime și Joc definesc varianta. |
+| {{ui:brick.entry.large}} | Cărămidă la scară dublă (pas 16 mm) pentru blocuri mari și construcții robuste. Lungime, Lățime, Plăci și Joc configurează piesa. |
+| {{ui:brick.entry.mini}} | Mini-cărămidă la jumătate de scară (pas 4 mm) pentru micromodele compacte și detalii fine. Lungime, Lățime, Plăci și Joc stabilesc dimensiunile. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:brick.entry.window}} | Ramă înaltă de fereastră de 4 pini lățime (9 plăci înălțime) ce se fixează direct în pereții din piese. Lungime, Înălțime în plăci și Joc o ajustează. |
+| {{ui:brick.entry.windowWide}} | Ramă lată de fereastră de 6 pini (6 plăci înălțime) pentru fațade panoramice și vitrine. Lungime, Înălțime în plăci și Joc stabilesc dimensiunea. |
+| {{ui:brick.entry.door}} | Toc de ușă la înălțime completă de 4 pini (18 plăci înălțime) dimensionat pentru trecerea figurinelor. Lungime, Înălțime în plăci și Joc reglează golul. |
+| {{ui:brick.entry.fence}} | Gard cu șipci de 4 pini lățime (3 plăci înălțime) pentru balustrade, curți și balcoane. Lungime, Înălțime în plăci și Joc definesc piesa. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Roată dințată mică de 2 pini (16 dinți) cu alezaj în cruce pentru ax ce angrenează pe grilă. Rotație alezaj sau decalaj de jumătate de dinte aliniază dinții. |
+| {{ui:brick.entry.gearMedium}} | Roată dințată medie de 3 pini (24 dinți) cu alezaj în cruce pentru transmisii medii. Două roți de 3 pini angrenează exact la 3 pini distanță. |
+| {{ui:brick.entry.gearLarge}} | Roată dințată mare de 5 pini (40 dinți) cu alezaj în cruce pentru reducții puternice. Rotație alezaj și Joc o potrivesc axului. |
+| {{ui:brick.entry.wheel}} | Roată de 3 pini lățime cu alezaj în cruce pentru vehicule și scripeți, imprimată plat. Diametru în pini, Lățime și Joc definesc roata. |
+| {{ui:brick.entry.axleHole}} | Placă 2 × 2 cu gaură verticală de ax centrată între patru pini ca arborii să treacă drept în jos. Lungime, Lățime și Joc ajustează placa. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Placă balama compactă 1 × 2 ce se îmbină cu o copie rotită folosind o bucată de filament de 1.75 mm ca ax. Lungime, Lățime și Joc reglează articulația. |
+| {{ui:brick.entry.hingeWide}} | Placă balama mai lată 2 × 4 pentru capace grele, rampe și pereți pliabili pe ax din filament de 1.75 mm. Lungime, Lățime și Joc asigură rezistența. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Formă | La ce folosește |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Grilă de găuri individuale pentru pini de grupat cu orice bază plană ca forma proprie să se prindă pe piese. Lungime, Lățime și Joc setează fixarea. |
+| {{ui:brick.type.undersideHole}} | Decupează dintr-un pas întreg interiorul gol cu tuburi de prindere al unei plăci în propria formă. Lungime, Lățime, Adâncime și Joc reglează prinderea. |
+| {{ui:brick.type.looseStuds}} | Grilă de pini liberi fără placă de bază pentru a fi grupați pe orice față plană superioară, astfel încât piesele să se prindă deasupra. Lungime, Lățime și Joc o definesc. |
+
 ## Setările formei
 
 De îndată ce o formă este selectată, setările ei apar în dreapta. Sus este numele; creionul de lângă el ({{ui:outliner.rename}}) te lasă să scrii unul nou. [[Enter]] îl păstrează, [[Esc]] anulează, iar un nume gol readuce numele implicit al formei. Mai spre dreapta, lacătul blochează forma împotriva mutării accidentale, iar ochiul o ascunde. Săgeata din extrema stângă strânge setările până la bara lor de titlu. Cardurile de dedesubt se deschid și se închid cu un clic pe titlul lor ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} și cardurile formelor speciale); layerling reține care au rămas deschise, pentru forma următoare și pentru următoarea vizită.

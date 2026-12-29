@@ -61,6 +61,235 @@ Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappe
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.box}} | En rektangulær kloss for vegger, plater og kabinetter. Slå på Ramme for å gjøre den til et åpent 12-stangs skjelett, eller bruk Hjørneavrunding for myke kanter. |
+| {{ui:shape.roundedBox}} | En kloss der side-, topp- og bunnkanter allerede er avrundet. Still inn Hjørneavrunding og Topp/bunn-avrunding, eller slå på Ramme for et avrundet skjelett. |
+| {{ui:shape.cylinder}} | En rund søyle, skive eller tapp med én diameter. Senk Vinkel under 360° for et kakestykke, eller still inn Sider for glattere kurver. |
+| {{ui:shape.shapedCylinder}} | En sylinder der topp og bunn buler ut eller inn til kupler, skåler eller linser. Topp, Bunn og Åpning former flatene eller gjør den til en ring. |
+| {{ui:shape.slot}} | En avrundet stang eller sporutsparing med halvsirkelformede ender, også for reimvern. Liten ende gjør den smalere i én ende med fast senteravstand. |
+| {{ui:shape.ellipse}} | En oval søyle eller skive der lengde og bredde stilles inn uavhengig. Bruk Sider til å styre hvor glatt den ovale kurven tegnes. |
+| {{ui:shape.polygon}} | Et regulært prisme med 3 til 24 sider for trekanter, sekskantlommer og mangekantede søyler. Sider, Hjørneavrunding og Flat front retter inn sidene. |
+| {{ui:shape.wedge}} | Et rettvinklet trekantprisme for ramper, hjørneforsterkninger og skrå fester. Skriv inn en Helningsvinkel, så justeres høyden automatisk ved samme bredde. |
+| {{ui:shape.cove}} | En konkav list for å runde innvendige hjørner der to vegger møtes. Radius flater ut kurven, og Kant butter av de tynne endene for ren utskrift. |
+| {{ui:shape.profileBar}} | En konstruksjonsbjelke i I-, T-, U-, C-, Z-, L-, DIN-skinne-, sporprofil- eller sporinnleggstverrsnitt. Velg Profiltype og still inn Steg- og Flenstykkelse. |
+| {{ui:shape.sphere}} | En hel kule for knotter, kuleledd og pyntekupler. Still inn Diameter og Sider for å styre størrelse og glatthet. |
+| {{ui:shape.cone}} | En avsmalnende sylinder eller spiss kjegle for trakter, føtter og dyser. Sett Toppradius til 0 for en skarp spiss eller større for en avkuttet kjegle. |
+| {{ui:shape.curvedCone}} | En kjegle der veggen buer innover til en trompet eller utover til en kuppel. Toppdiameter og Bøyning former krumningen. |
+| {{ui:shape.pyramid}} | En flersidet pyramide med 3 til 24 sider der grunnflaten forblir likesidet når du endrer Sider. Toppstørrelse over 0 gir en flat avkappet topp. |
+| {{ui:shape.trapezohedron}} | Et polyeder med drageflater på 3 til 24 sider, som standard en tisidet terning. Flat topp og Flat bunn kapper spissene til smykkesteiner eller spillebrikker. |
+| {{ui:shape.gemstone}} | En pyntestein i rund-, smaragd-, prinsesse-, dråpe-, marquise- eller cabochonsliping. Flat bakside kapper undersiden flat for støttefri utskrift og liming. |
+| {{ui:shape.roof}} | Et likebeint trekantprisme som ligger flatt på basen som et saltak. Dra i topphåndtaket for mønehøyde mens basen blir på byggeplaten. |
+| {{ui:shape.roundRoof}} | En liggende halvsylinder for buer, tunneler og avrundede lokk. Sider gjør hvelvet glatt, og i inspektøren kan endene skrånes. |
+| {{ui:shape.halfSphere}} | En halvkule som hviler på flat base for kupler, apparatføtter og knapper. Still inn Diameter og Sider for størrelse og overflatefinish. |
+| {{ui:shape.paraboloid}} | En glatt parabolsk kuppel som smalner av mot en avrundet spiss for reflektorer, neser og føtter. Diameter, Høyde og Sider former kurven. |
+| {{ui:shape.head}} | En glatt hode- og hjelmmodell uten ansiktstrekk for cosplayhjelmer og byster. Isse, Kjeve, Hals og Topp former silhuetten fra egg til rør. |
+| {{ui:shape.egg}} | Et massivt egg eller to hule utskrivbare halvdeler som skrus, skyves, klikkes, hengsles eller knekkes opp. Deler velger lås, og Flat bunn lar det stå oppreist. |
+| {{ui:shape.torus}} | En rund ring eller smultring for håndtak, pakninger og maljer. Rørtykkelse setter ringens tykkelse mens Torussider og Steg styrer glattheten. |
+| {{ui:shape.sector}} | En flat sirkelsektor eller buet spor skåret med Vinkel fra 1 til 360°. Legg til Innerdiameter for et ringsegment og Enderadius for runde sporender. |
+| {{ui:shape.arrow}} | En flat rett eller buet pil for å markere retning på knotter og kabinetter. Bytt mellom rett og buet, eller legg til Dobbelt hode for begge retninger. |
+
+**{{ui:library.section.vessels}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.loft}} | En jevn overgang mellom ulike bunn- og toppformer, som firkant til rund for slangeadaptere. Vegg gjør den hul og Myk gir en S-kurve. |
+| {{ui:shape.tube}} | Et rett hult rør eller foring med rund, firkantet, sekskantet eller åttekantet profil. Oppgi to av Ytterdiameter, Innerdiameter og Veggtykkelse. |
+| {{ui:shape.bentTube}} | Et rør eller U-kanal av opptil tolv rette deler og bøyer for rør- og kabelføring. Still inn Delslengde, Bøyevinkel og Rulling per seksjon. |
+| {{ui:shape.vase}} | En formet beholder med justerbar profil, ribber, vridning og valgfrie utskjæringer for vaser og kurver. Formål, Profil og Veggtykkelse styrer formen. |
+| {{ui:vase.purposePot}} | En blomsterpotte i klassisk, kar- eller skålform med dreneringshull og valgfri skål, innerpotte eller veggfeste. Dreneringshull og Skål styrer tilvalgene. |
+| {{ui:prop.vaseLamp}} | En støttefri lampeskjerm i kjegle-, klokke-, kuppel-, lykt- eller trommelform med sokkelholder eller fot. Skjermprofil, Eiker og Pæreklaring tilpasser den. |
+
+**{{ui:library.section.holes}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.counterbore}} | Et sylindrisk forsenket hull som senker en sylinderhodeskrue (DIN 912) under overflaten. Velg Skruestørrelse (M2–M30) eller slå på Langhull for justering. |
+| {{ui:shape.countersink}} | Et konisk hull som legger en senkeskrue (DIN 7991) plant med overflaten. Velg Skruestørrelse eller Begge sider for et dobbeltfaset platehull. |
+| {{ui:shape.teardrop}} | Et horisontalt skruehull med en 45°-spiss øverst slik at broer ikke siger uten støtte. Still inn Diameter og Lengde for å gå gjennom veggen. |
+| {{ui:shape.port}} | En sidevendt panelutskjæring for USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, lyd eller brytere. Velg Kontakt og legg til Klaring for utskrevne kabinetter. |
+| {{ui:shape.keyhole}} | Et nøkkelhullspor skåret ut i baksiden av en del for oppheng på veggskrue eller spiker. Hodediameter, Skaftbredde og Sporlengde tilpasser det. |
+| {{ui:threadInsert.title}} | Skjærer ut et målsatt blindhull for en innsmeltet messinggjengeinnsats rett i valgt kropp. Velg innsatsstørrelse og dra ringen til en flate. |
+| {{ui:magnetPocket.title}} | Skjærer ut en forsenket lomme med smalere limbrønn under for en rund magnet rett i valgt kropp. Velg Magnetstørrelse og plasser på en flate. |
+
+**{{ui:library.section.connections}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.thread}} | Gjengestang, skrue med hode og spor, tilhørende mutter eller gjenget hull i metrisk, tomme, rør eller flaske. Rolle, Størrelse og Klaring gir god pasning. |
+| {{ui:shape.washer}} | En flat rund skive etter ISO 7089 for å fordele boltlast eller skape avstand. Velg Skruestørrelse eller skriv inn egne ytre, indre og tykkelsesmål. |
+| {{ui:shape.finishingWasher}} | En buet rosettskive som gir en senkeskrue et pent sete på tre eller deksler. Velg Skruestørrelse (M2–M20) for matchende hull og forsenking. |
+| {{ui:shape.turningKnob}} | En stjerne-, vinge-, viser- eller riflet dreieknott for kjøpt bolt, mutter, innsats eller aksel. Grepsstil og Senterlomme tilpasses festemiddelet. |
+| {{ui:shape.hinge}} | Et hengsel skrevet ut i ett stykke som stift-, stiftløst, kjegle-, løfte- eller klikkhengsel med skruehull. Klaring gir fri gang og Vinkel forhåndsviser bretting. |
+| {{ui:shape.foldingHandle}} | Et bærehåndtak skrevet ut i ett stykke som brettes flatt på en flate eller inn i en fordypning. Spenn, Rekkevidde, Montering og Slark gjør at det løsner rent. |
+| {{ui:shape.dovetail}} | En glidende svalehaleskjøt som låser to deler langs én akse. Dupliser den som hull med ekstra Klaring slik at det utskrevne paret glir lett. |
+| {{ui:shape.pipeClamp}} | En klamme for ett eller to rør eller kabler som hel ring, to halvdeler, veggfeste eller P-klips. Rørdiameter, Klammestil og Skruestørrelse bestemmer formen. |
+
+**{{ui:library.section.enclosure}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.screwBoss}} | En rund skruestolpe med faset hull for gjengeinnsatser eller plateskruer i kabinetter. Festemiddel, Størrelse og Ribber gir styrke. |
+| {{ui:shape.snapFit}} | En fjærende klipshake med tilhørende feste slik at lokk klikker igjen uten skruer. Del, Underskjæring og Holdevinkel gir fast eller løsbar lås. |
+| {{ui:shape.latch}} | En utvendig topinners klikklås for bokser og lokk med separate tapper og påklipset bøyle. Bredde, Grep og Pinnavstand tilpasses lokkskjøten. |
+| {{ui:shape.rib}} | En rett avstivningsribbe eller trekantet hjørnekile som forsterker tynne vegger og bunner. Slå på Fot for en bredere bunnplate mot vridning. |
+
+**{{ui:library.section.mechanics}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.spring}} | En skruefjær, flat bølgefjær eller spiralfjær for ettergivende mekanismer. Velg Fjærform og juster Vindinger samt Tråd- eller Båndtykkelse. |
+| {{ui:shape.gear}} | Et rett, skrått, pil-, kjegle-, innvendig, tannstang-, snekke-, snekkehjul- eller skralletannhjul. Type, Tenner og Modul sikrer rent inngrep. |
+| {{ui:shape.wormGearSet}} | Setter inn en matchet snekke og snekkehjul allerede i inngrep for vinkelgir med høy utveksling. Modul, Hjultenner og Snekkeinnløp styrer utvekslingen. |
+| {{ui:shape.hirth}} | En selvsentrerende tannkobling der en snudd kopi låser i faste vinkeltrinn. Tenner, Tannhøyde og Symmetrisk eller Sagprofil styrer skrallefunksjonen. |
+| {{ui:shape.pulley}} | En GT2-tannreimskive (2 mm deling) eller kilereimskive med flenser, nav og motoraksel- eller lagerhull. Tenner, Reimbredde og Hull tilpasser den. |
+| {{ui:shape.ropePulley}} | Et rillet tauhjul med halvsirkelformet spor og sideflenser for snorer, tau og kabler. Taudiameter, Spordiameter og valgfritt lagersete styrer målene. |
+| {{ui:shape.bearing}} | Et glidelager skrevet ut i ett stykke av to konsentriske ringer med 45° V-kant som dreier uten støtte. Velg Lagerforvalg (som 608) og Klaring. |
+| {{ui:shape.stepperMotor}} | En målfast NEMA 17-trinnmotor som mal for fester og kabinetter. Bytt til hull med Klaring og Rekkevidde for sentrering, skrue- og kabelhull. |
+
+**{{ui:library.section.systems}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modulære Gridfinity-bokser og bunnplater på 42 mm-rutenettet med skillevegger, etiketter, øsekant og stablekant. Rutenheter, Høyde og Deltype styrer. |
+| {{ui:shape.toolInsert}} | Et skumlignende verktøyinnlegg med utskjæringer rundt verktøy eller bilder, valgfritt på Gridfinity-base. Brettmål, Dybde og utskjæringer settes i dialogen. |
+| {{ui:shape.sbcBoard}} | Målfaste maler for Raspberry Pi, ESP32, Arduino og andre kort for å bygge kabinetter rundt dem. Som hull med Rekkevidde skjærer portene gjennom veggen. |
+| {{ui:shape.fan}} | Målfaste maler for 16 radialvifter og aksialvifter (som 5015 eller 4010) for luftkanaler og fester. Som hull med Rekkevidde skjæres luft- og skrueåpninger. |
+| {{ui:shape.vesaPlate}} | En flat monteringsplate med 75 × 75 mm eller 100 × 100 mm VESA-hullmønster for skjermer og mini-PC-er. Mønster, Tykkelse og Hulldiameter tilpasser den. |
+| {{ui:shape.energyChain}} | En kabelkjede skrevet ut i ett stykke i spiral for bevegelige kabler med valgfrie endefester. Størrelse (10×15 eller 15×20), Lengde og Pinneslark styrer. |
+| {{ui:shape.marbleTrack}} | Rette, buede eller spiralformede banedeler for kulebaner og lekebiler med styrehull for filamentpinner. Type, Helning, Bunnform og Kulediameter tilpasser. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.skadis}} | En hullplatekrok for 5 × 15 mm spor i 40 mm rutenett, slett eller med J-krok, dobbel arm, gaffel, hylle eller pinner. Krokstil og Klikklås tilpasser den. |
+| {{ui:shape.skadisBin}} | En åpen hullplateboks med bakkroker, valgfri etikettlomme, greputsparing og skillevegger. Bredde, Dybde, Skillevegger og Klikklås stiller den inn. |
+| {{ui:shape.skadisCup}} | En rund eller oval hullplatekopp med bakkroker for penner, verktøy eller spraybokser (bunn 0 gir åpen bunn). Diameter, Dybde og Bunntykkelse former den. |
+| {{ui:shape.skadisBoard}} | En utskrivbar hullplate med 5 × 15 mm spor i 40 mm rutenett, veggavstander, lettvektsmønstre og puslespilldeling. Størrelse, Mønster og Deling passer ditt bed. |
+| {{ui:shape.skadisRail}} | En bakplate med loddrette nøkkelhullspor i 25 mm rutenett som glir inn på runde eller åttekantede veggtapper. Sportype og Platetykkelse tilpasser den. |
+| {{ui:shape.skadisRailPeg}} | En enkelt 20 mm rund veggtapp med forsenket 4 mm skruehull som passer til Sporbakplaten. Skru den på vegg eller plate for å henge tilbehør. |
+| {{ui:shape.skadisOpenGrid}} | En modulær openGrid-veggflis i 28 mm cellenett med kantkoblingslommer. Velg Full (6,8 mm, dobbeltsidig) eller Lite (4 mm, skrudd) og celletall. |
+| {{ui:shape.skadisOpenGridSnap}} | En frontplan klips som klikker inn i en 28 mm openGrid-celle slik at du kan gruppere din egen holder på den. Velg Full eller Lite tykkelse for platen. |
+| {{ui:shape.skadisOpenGridConnector}} | En dobbeltsidig klips som klikker inn i kantlommene på to naboplater i openGrid og låser dem kant i kant. Passer både Full og Lite. |
+| {{ui:shape.skadisTClip}} | En kvartomdreiningslås som låser gjennom et T-Clip Seat i et 5 × 15 mm spor uten støtte. Velg Standard (vriestang) eller Plan samt Platetykkelse. |
+| {{ui:shape.skadisTClipSeat}} | Det forsenkede setet som holder en Nordic T-Clip på din egen del. Slå på Skjær hull med Veggtykkelse så gruppering skjærer monteringshullet automatisk. |
+| {{ui:shape.skadisJoiner}} | En flat bakplate med tapper som skjøter to hullplater bakfra slik at 40 mm-rutenettet stemmer over skjøten. Platetykkelse og Klaring gir god pasning. |
+| {{ui:shape.skadisEdgeJoiner}} | En lav C-klips som glir over ytterkanten der to hullplater møtes uten å blokkere spor. Platetykkelse og Klaring gir et stramt grep. |
+| {{ui:shape.skadisSnapPeg}} | En enkelt hullplatetapp med innebygd toppfjær som klikker inn i ett 5 × 15 mm spor og blir sittende når ting løftes av. Armlengde og Spisshøyde styrer. |
+| {{ui:shape.frenchCleat}} | Et par sammenlåsende 45°-skrå vegglister slik at tunge ting henger trygt og løftes rett av. Velg Begge, Vegg- eller Hengelist samt Vinkel, Lengde og Skruer. |
+| {{ui:shape.shelfConnector}} | En U-profilkobling som setter sammen tre- eller utskrevne plater til en hylle som hjørne, T, kryss, rett eller 3D-hjørne. Type, Platetykkelse og Klaring styrer. |
+
+**{{ui:library.section.lettering}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.text}} | 3D-tekst i innebygde eller egne skrifttyper, rett, langs en sirkelbue eller på en fri kurve. Tekst, Skrifttype, Høyde og Bue eller Kurve styrer uttrykket. |
+| {{ui:shape.braille}} | Opphøyde taktile punktskriftprikker etter internasjonal standard (Marburg Medium) for skilt og merker. Skriv teksten og velg Grad 1 eller Grad 2. |
+| {{ui:shape.nameTag}} | Et ferdig nøkkelring- eller bagasjeskilt med opphøyd kant, malje og egen tekst i utskrivbare fargelag. Tekst, Kant, Hullposisjon og Skrifttype tilpasser det. |
+| {{ui:shape.iconTag}} | Et utskrivbart skilt eller merke som kombinerer et ikon fra biblioteket med valgfri tekst, kant og opphengsmalje. Velg Ikon, Form og Ramme i dialogen. |
+| {{ui:shape.qrCode}} | En opphøyd eller forsenket 3D QR-kode for lenker, wifi-innlogging eller visittkort, klar for tofarget utskrift. Skriv innhold og sett Modulstørrelse og Feilretting. |
+
+**{{ui:library.section.decorative}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.star}} | Et flertakket stjerneprisme for pynt, stempler og dekorative utskjæringer. Takker og Indre radius avgjør om den får skarpe stråler eller blir et kompakt merke. |
+| {{ui:shape.heart}} | En symmetrisk 3D-hjerteform for gaver, anheng og pepperkakeformer. Bredde, Lengde og Høyde former den, eller kombiner med Hul og Kakeform. |
+| {{ui:shape.crescent}} | En buet halvmåneform for smykker, anheng og dekorative innlegg. Juster Indre forskyvning og Størrelse for å gjøre halvmånen smal eller fyldig. |
+| {{ui:shape.knurl}} | En rund grepsylinder med rette, kryssede eller myke runde riller for knotter og verktøyhåndtak. Mønster, Rilleantall, Dybde og Endefas styrer grepet. |
+| {{ui:shape.patties}} | En mønsterplate fylt med gjentatte hull eller opphøyde motiver (bikube, rutenett, striper, hjerter) for sjablonger og gitter. Mønster, Avstand og Kant styrer. |
+| {{ui:shape.pictureFrame}} | En utskrivbar bilderamme med fals, bakplate, støtte eller veggfeste for bilder og litofaner. Bildebredde, Bildehøyde, Kant og Baktype tilpasser. |
+
+**{{ui:library.section.helpers}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:shape.ruler}} | En aktiv målelinjal som viser og endrer målene på former som berører den rett i visningen og aldri eksporteres. Still den oppreist for å måle høyder. |
+
+**{{ui:library.section.architecture}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Engelske cottage-dører, blyglassvinduer, delte stalldører, takarker og steinpiper (8 deler) for modellhus. Velg Modell og Skala (O–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Mursteinsvinduer, kjøreporter, butikkfasader, teglbuer og murkroner (13 deler) for modelljernbaner. Velg Modell, Skala og Utskjæring. |
+| {{ui:archPart.cat.viktorianisch}} | Viktorianske dobbelbuevinduer, skyvevinduer, engelske butikkfasader, arkader og karnapper (5 deler) for eldre bygg. Velg Modell og Skala. |
+| {{ui:archPart.cat.industrie}} | Industrielle støpejernsvinduer, fabrikkporter, skyvedører, sagtannstakvinduer og hule piper (8 deler). Velg Modell, Skala og Åpning. |
+| {{ui:archPart.cat.western}} | Old West saloondører, falske fasader, verandadører med bislag og gavlvinduer (4 deler) for westerndioramaer. Velg Modell og Skala. |
+| {{ui:archPart.cat.gotik}} | Gotiske spissbue- og stavverksvinduer, tvillinglansetter, rosettvinduer, portaler, skyteskår og vannspyere (6 deler). Velg Modell og Skala. |
+| {{ui:archPart.cat.schilder}} | Historiske uthengsskilt, våpenskjold, westerngalgeskilt og fasadeskilt med egen tekst (4 deler). Still inn Tekst og Begge sider. |
+| {{ui:archPart.cat.klassisch}} | Klassiske europeiske buevinduer, skodde- og blomsterkassevinduer, runde okuli, fyllingsdører, låvedører og karnapper (9 deler). Velg Modell og Skala. |
+| {{ui:archPart.cat.dach}} | Saltaks-, trekant-, tønne- og pulttaksarker samt en røyk-klar takpipe (5 deler) som lander rett på skrå tak. Velg Modell og Takvinkel. |
+| {{ui:shape.houseRoof}} | Et komplett modellhustak i saltak, valmtak, halvvalm, mansard eller pulttak som skrives ut flatt uten støtte. Taktype, Helning og Utspring former taket. |
+| {{ui:shape.corrugatedSheet}} | Bølgeplater for tak og vegg i bølge-, trapes-, ribbe-, R-, Ag- eller stående fals-profil. Profiltype, Deling og Platetykkelse styrer mønstret. |
+| {{ui:shape.windowFrame}} | En flat sprosseramme med jevnt fordelte ruter målt i millimeter for modellbygg. Kolonner, Rader, Ramme- og Sprossebredde deler inn åpningene. |
+| {{ui:shape.cagedLadder}} | En stående fast stige med valgfrie sikkerhetsburbøyler for modellsiloer, tanker og industrivegger. Høyde, Trinnspredning og Sikkerhetsbur tilpasser. |
+| {{ui:shape.entryStairs}} | En kort inngangstrapp for modellbygg med øvre repos i massiv betong eller åpen treverkstil med rekkverk. Opptrinn, Trinn, Stil og Rekkverk tilpasser. |
+| {{ui:shape.gratingPlatform}} | Et industrielt gangdekke med massivt relieff eller åpen stangrist og kantrekkverk med stigeåpning. Ristmodus, Rekkverk og Åpning styrer. |
+
+**{{ui:library.section.bricks}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:brick.entry.plate}} | En flat 1-plate høy byggeplate (3,2 mm) med knotter øverst og rør under for gulv og lag. Knottlengde, Bredde og Klaring tilpasser den. |
+| {{ui:brick.entry.tile}} | En glatt 1-plate høy byggeflis uten toppknotter for ferdige gulv, topper og lister. Knottlengde, Bredde og Klaring stiller den inn. |
+| {{ui:brick.entry.jumper}} | En 1-plate høy forskyvningsplate med sentrert halvknott-plassering slik at øvre klosser forskyves en halv knott. Knottlengde, Bredde og Klaring styrer. |
+| {{ui:brick.entry.corner}} | En L-formet hjørneplate (1 plate høy) som fører vegger og kanter pent rundt 90°-hjørner. Still inn Lengde, Bredde og Platehøyde. |
+| {{ui:brick.entry.baseplate}} | En stor flat 16 × 16 knott grunnplate med massiv underside som hviler stødig rett på et bord. Knottlengde, Bredde og Klaring bestemmer formatet. |
+| {{ui:shape.brick}} | En standard 3-plater høy byggekloss (9,6 mm) på 8 mm knottnettet fra 2 × 4 knotter. Lengde, Bredde, Plater og Klaring tilpasser den. |
+| {{ui:brick.entry.slope}} | En standard 45° takkloss (3 plater høy) med én rad knotter øverst for skråtak og avfasinger. Lengde, Bredde og Plater styrer. |
+| {{ui:brick.entry.slopeFlat}} | En slak lavvinklet takkloss (2 × 4 knotter) for flate tak, ramper og panser. Lengde, Bredde og Plater justerer helningen. |
+| {{ui:brick.entry.slopeSteep}} | En høy 6-plater bratt takkloss for spisse gavler, tårn og bratte vegger. Lengde, Bredde og Plater endrer helningen. |
+| {{ui:brick.entry.slopeInverted}} | En opp-ned takkloss der undersiden skråner innover for konsoller, skrog og buer. Lengde, Bredde og Plater styrer formen. |
+| {{ui:brick.entry.ridge}} | En dobbeltsidig mønekloss som dekker toppen der to takfall møtes. Lengde, Bredde og Plater tilpasser den til taket. |
+| {{ui:brick.entry.round}} | En sylindrisk 3-plater høy rundkloss (2 × 2 knotter) for søyler, tårn og tanker. Diameter i knotter, Plater og Klaring bestemmer den. |
+| {{ui:brick.entry.roundPlate}} | En tynn rund 1-plate høy plate (1 × 1 knott) for lykter, knotter og runde lag. Diameter i knotter og Klaring styrer mål og pasning. |
+| {{ui:brick.entry.cone}} | En avsmalnende rund kjeglekloss med toppknott for spir, raketter, piper og neser. Diameter i knotter og Platehøyde gir formen. |
+| {{ui:brick.entry.arch}} | En bro- og buekloss med buet åpning under for broer, porter og arkader. Spenn i knotter, Bredde og Platehøyde tilpasser den. |
+| {{ui:brick.entry.steps}} | En trappekloss som stiger én knottrad om gangen bakover for miniatyrtrapper. Bredde, Trinndybde og Platehøyde bestemmer trinnene. |
+| {{ui:brick.entry.gutter}} | En knottfri rennekloss med en renne langs toppen for takrenner, baner eller kabelføring. Lengde, Bredde og Plater tilpasser den. |
+| {{ui:brick.type.figure}} | En miniatyrfigur i ett stykke som står på to knotter med en nese som viser forsiden. Juster Platehøyde for å lage barn eller voksen. |
+| {{ui:brick.type.movingFigure}} | En firedelt figur lagt flatt ut slik at hodet snur og armene svinger etter sammensetting. Klaring gjør klikkleddene strammere eller løsere. |
+| {{ui:brick.entry.pinHole}} | En bjelkekloss med vannrette runde pinnhull langs siden for aksler og koblingspinner. Lengde i knotter, Bredde og Klaring styrer utførelsen. |
+| {{ui:brick.entry.large}} | En byggekloss i dobbel skala (16 mm knottdeling) for store småbarnsklosser og solide bygg. Lengde, Bredde, Plater og Klaring tilpasser. |
+| {{ui:brick.entry.mini}} | En minikloss i halv skala (4 mm knottdeling) for kompakte mikromodeller og fine detaljer. Lengde, Bredde, Plater og Klaring styrer den. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:brick.entry.window}} | En høy 4 knotter bred vindusramme (9 plater høy) som klikker rett inn i klossvegger. Lengde, Platehøyde og Klaring tilpasser den. |
+| {{ui:brick.entry.windowWide}} | En bred 6 knotters vindusramme (6 plater høy) for panoramafasader og butikkvinduer. Lengde, Platehøyde og Klaring fastsetter målene. |
+| {{ui:brick.entry.door}} | En fullhøy 4 knotters dørramme (18 plater høy) dimensjonert for at figurer kan gå gjennom. Lengde, Platehøyde og Klaring tilpasser åpningen. |
+| {{ui:brick.entry.fence}} | Et 4 knotter bredt spilegjerde (3 plater høyt) for rekkverk, hager og balkonger. Lengde, Platehøyde og Klaring styrer bredden. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Et lite 2 knotters tannhjul (16 tenner) med kryssakselhull som griper inn på knottnettet. Hullrotasjon eller halvtannsforskyvning retter inn tennene. |
+| {{ui:brick.entry.gearMedium}} | Et middels 3 knotters tannhjul (24 tenner) med kryssakselhull for klossgir. To 3-knotters hjul griper inn nøyaktig 3 knotter fra hverandre. |
+| {{ui:brick.entry.gearLarge}} | Et stort 5 knotters tannhjul (40 tenner) med kryssakselhull for kraftig nedgiring. Hullrotasjon og Klaring tilpasses din aksel. |
+| {{ui:brick.entry.wheel}} | Et 3 knotter bredt hjul med kryssakselhull for kjøretøy og trinser, skrevet ut flatt. Diameter i knotter, Bredde og Klaring fastsetter målene. |
+| {{ui:brick.entry.axleHole}} | En 2 × 2 plate med et loddrett akselhull sentrert der fire knotter møtes, slik at aksler går rett ned. Lengde, Bredde og Klaring tilpasser. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | En kompakt 1 × 2 hengselplate som danner ledd med en snudd kopi på en bit 1.75 mm filament som pinne. Lengde, Bredde og Klaring tilpasser. |
+| {{ui:brick.entry.hingeWide}} | En bredere 2 × 4 hengselplate for tyngre lokk, ramper og foldevegger på en 1.75 mm filamentpinne. Lengde, Bredde og Klaring tilpasser. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Form | Hva den er til |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Et rutenett av enkelte knotthullutsparinger å gruppere med en flat underside slik at formen klikker på klosser. Lengde, Bredde og Klaring tilpasser. |
+| {{ui:brick.type.undersideHole}} | Skjærer ut hele den hule undersiden med klemrør fra en byggeplate i din egen form i ett steg. Lengde, Bredde, Platedybde og Klaring styrer. |
+| {{ui:brick.type.looseStuds}} | Et rutenett av løse knotter uten bunnplate til å gruppere på en flat overside slik at klosser klikker oppå. Lengde, Bredde og Klaring tilpasser. |
+
 ## Innstillingene til formen
 
 Så snart en form er valgt, vises innstillingene til den på høyre side. Øverst står navnet; blyanten ved siden av ({{ui:outliner.rename}}) lar deg skrive inn et nytt. [[Enter]] beholder det, [[Esc]] avbryter, og et tomt navn henter tilbake formens standardnavn. Lenger til høyre låser hengelåsen formen mot utilsiktet flytting, og øyet skjuler den; en låst eller skjult form viser knappen sin fylt med oransje, slik at du ser tilstanden med ett blikk. Pilen helt til venstre folder innstillingene sammen til tittellinjen. Kortene nedenfor foldes ut og sammen med et klikk på tittelen ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} og kortene til de spesielle formene); layerling husker hvilke du lot stå åpne, til neste form og neste besøk.

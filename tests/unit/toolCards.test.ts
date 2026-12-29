@@ -10,9 +10,11 @@ import {
 } from "../../scripts/build-guide.mjs";
 import { toolScenes } from "../../scripts/guide-tool-scenes.mjs";
 import { PenHoverTips } from "@/components/PenHoverTips";
+import { resolveHelpTarget } from "@/lib/guideHelp";
 import { guidePrepare } from "@/lib/guideSearchCore";
 import type { HelpResult } from "@/lib/guideHelp";
 import { sideTipPosition } from "@/lib/penHoverTip";
+import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibraryData";
 import { helpWithToolCard, loadToolCards, toolCardsUrl, toolWithCard } from "@/lib/toolCardIndex";
 import { TOOL_CARDS } from "@/lib/toolCards";
 import { VIEW_BAR_BUTTONS } from "@/lib/viewBarHidden";
@@ -55,8 +57,21 @@ describe("the table of help cards", () => {
     const ids = new Set([...source.matchAll(/\bid: "([\w-]+)",\s*(?:icon|label|section):/g)].map((match) => match[1]));
     expect(ids.size).toBeGreaterThan(45);
     for (const id of ids) expect(id in TOOL_CARDS || RIBBON_WITHOUT_CARD.has(id), `${id} has no card: add it to toolCards.ts`).toBe(true);
-    const ribbonCards = Object.keys(TOOL_CARDS).filter((id) => !/^(?:view|sketch|top)-/.test(id));
+    const ribbonCards = Object.keys(TOOL_CARDS).filter((id) => !/^(?:view|sketch|top|shape)-/.test(id));
     for (const id of [...ribbonCards, ...RIBBON_WITHOUT_CARD]) expect(ids.has(id), `${id} is no tool of the ribbon`).toBe(true);
+  });
+
+  it("has a card for every entry of the shape library", () => {
+    const libraryIds = SHAPE_LIBRARY_SECTIONS.flatMap((section) => section.shapes);
+    expect(libraryIds.length).toBeGreaterThanOrEqual(144);
+    for (const id of libraryIds) {
+      expect(
+        `shape-${id}` in TOOL_CARDS,
+        `shape "${id}" has no help card: add "shape-${id}" to apps/web/src/lib/toolCards.ts and a row under "All shapes at a glance" in docs/guide/<lang>/03-shapes.md`,
+      ).toBe(true);
+    }
+    const shapeCards = Object.keys(TOOL_CARDS).filter((id) => id.startsWith("shape-")).map((id) => id.slice("shape-".length));
+    expect(shapeCards.sort()).toEqual([...libraryIds].sort());
   });
 
   it("has a card for every VIEW_BAR_BUTTONS id, or says that its name is enough", () => {
@@ -83,7 +98,11 @@ describe("the table of help cards", () => {
     const allUi = UI_FILES_WITH_CARDS.map((rel) => readFileSync(join(root, rel), "utf8")).join("\n");
     const ribbonIds = new Set([...allUi.matchAll(/\bid: "([\w-]+)",\s*(?:icon|label|section):/g)].map((match) => match[1]));
     const dataCardIds = new Set([...allUi.matchAll(/data-tool-card="([\w-]+)"/g)].map((match) => match[1]));
+    expect(allUi).toContain('data-tool-card={`shape-${shape.id}`}');
+    const myShapesUi = readFileSync(join(root, "apps/web/src/components/workplane/MyShapesSection.tsx"), "utf8");
+    expect(myShapesUi).not.toContain("data-tool-card");
     for (const id of Object.keys(TOOL_CARDS)) {
+      if (id.startsWith("shape-")) continue;
       expect(dataCardIds.has(id) || ribbonIds.has(id), `card "${id}" is not wired on any button`).toBe(true);
     }
   });
@@ -260,16 +279,18 @@ describe("resting on a tool", () => {
     hull: { t: "Wraps the shapes.", u: "/guide/x.html#hull", p: "/guide/img/tool-hull.webp", w: 592, h: 270 },
     "view-section": { t: "Cuts the view open to look inside", u: "/guide/v.html#the-view-bar", p: "/guide/img/tool-view-section.webp", w: 592, h: 270 },
     "sketch-line": { t: "Draws straight lines from point to point.", u: "/guide/s.html#drawing-tools", p: "/guide/img/tool-sketch-line.webp", w: 592, h: 270 },
+    "shape-box": { t: "A rectangular block for walls, plates and housings.", u: "/guide/shapes.html#all-shapes-at-a-glance", p: "/guide/img/tool-shape-box.webp", w: 592, h: 270 },
+    "shape-sphere": { t: "A full ball for knobs, ball joints and decorative domes.", u: "/guide/shapes.html#all-shapes-at-a-glance", p: "/assets/editor/shape-icons-gray/sphere.png", w: 256, h: 256 },
   };
 
-  async function rest(cards: boolean, ms: number, prepare: () => void = () => undefined, markup = '<button data-favorite-id="hull" title="Hull"></button>') {
+  async function rest(cards: boolean, ms: number, prepare: () => void = () => undefined, markup = '<button data-favorite-id="hull" title="Hull"></button>', placing = false) {
     vi.useFakeTimers();
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => MOCK_CARDS })));
     document.body.innerHTML = `${markup}<div id="host"></div>`;
     prepare();
     view = createRoot(document.getElementById("host")!);
-    act(() => view!.render(createElement(PenHoverTips, { cards })));
+    act(() => view!.render(createElement(PenHoverTips, { cards, placing })));
     const move = new MouseEvent("pointermove", { bubbles: true });
     Object.defineProperty(move, "pointerType", { value: "mouse" });
     act(() => { document.querySelector("button")!.dispatchEvent(move); });
@@ -321,5 +342,33 @@ describe("resting on a tool", () => {
 
   it("stays away while Interactive Help waits for a click", async () => {
     expect(await rest(true, 2000, () => document.body.classList.add("help-mode"))).toBeNull();
+  });
+
+  it("places a shape library card clear beside the panel and hides on drag or while placing", async () => {
+    const markup = '<div class="shape-menu-dropdown" data-help-section-all="addShape"><button class="shape-menu-item" data-tool-card="shape-sphere" data-help="Sphere" data-help-keep="" title="Sphere"></button></div>';
+    await rest(true, 1100, () => {
+      const panel = document.querySelector(".shape-menu-dropdown")!;
+      const btn = document.querySelector("button")!;
+      panel.getBoundingClientRect = () => ({ left: 20, right: 340, top: 80, bottom: 680, width: 320, height: 600, x: 20, y: 80, toJSON: () => ({}) });
+      btn.getBoundingClientRect = () => ({ left: 36, right: 110, top: 180, bottom: 260, width: 74, height: 80, x: 36, y: 180, toJSON: () => ({}) });
+    }, markup);
+    const card = document.querySelector<HTMLElement>(".tool-help-card");
+    expect(card?.querySelector("strong")?.textContent).toBe("Sphere");
+    expect(card?.querySelector("p")?.textContent).toBe("A full ball for knobs, ball joints and decorative domes.");
+    expect(card?.querySelector(".tool-card-picture-icon img")?.getAttribute("src")).toBe("/assets/editor/shape-icons-gray/sphere.png");
+    // Card centre sits clear to the right of the library panel (340 + 8 + 160 = 508).
+    expect(Number.parseFloat(card?.style.left ?? "0")).toBeGreaterThanOrEqual(340 + 8 + 160);
+    // Interactive Help resolves the individual tile (not the generic addShape section).
+    const helpTarget = resolveHelpTarget(document.querySelector("button"));
+    expect(helpTarget?.name).toBe("Sphere");
+    expect(helpTarget?.sectionOnly).toBeUndefined();
+    // Dragging puts the card away immediately.
+    act(() => { window.dispatchEvent(new Event("dragstart")); });
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it("stays away while a shape hangs on the pointer", async () => {
+    const markup = '<div class="shape-menu-dropdown"><button class="shape-menu-item" data-tool-card="shape-box" title="Box"></button></div>';
+    expect(await rest(true, 2000, () => undefined, markup, true)).toBeNull();
   });
 });

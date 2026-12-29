@@ -24,6 +24,10 @@ type Tip = { text: string; left: number; top: number; above: boolean; height: nu
 function cardAnchor(element: Element): { anchor: PenTipRect; bar?: PenTipRect } {
   const box = element.getBoundingClientRect();
   const rect = { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+  const library = element.closest(".shape-menu-dropdown")?.getBoundingClientRect();
+  if (library && library.width > 0 && library.height > 0) {
+    return { anchor: rect, bar: { left: library.left, right: library.right, top: library.top, bottom: library.bottom } };
+  }
   const bar = element.closest(".camera-controls")?.getBoundingClientRect();
   if (bar && bar.width > 0 && bar.height > 0) {
     // A floating favourites bar laid out as a single horizontal row behaves like a ribbon row.
@@ -70,12 +74,19 @@ function runsAsInstalledApp() {
  * the bubble is in charge in every browser: a tooltip of the browser would lie over the card.
  */
 /** `skip`: controls that get no bubble, as the hover hints are off over them (the workplane, Discussion #2459). */
-export function PenHoverTips({ skip, cards = false }: { skip?: (element: Element) => boolean; cards?: boolean } = {}) {
+export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: (element: Element) => boolean; cards?: boolean; placing?: boolean } = {}) {
   const [tip, setTip] = useState<Tip | null>(null);
   const skipRef = useRef(skip);
   skipRef.current = skip;
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
+  const placingRef = useRef(placing);
+  placingRef.current = placing;
+  const hideRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (placing) hideRef.current?.();
+  }, [placing]);
 
   useEffect(() => {
     const place = {
@@ -98,8 +109,13 @@ export function PenHoverTips({ skip, cards = false }: { skip?: (element: Element
       release = null;
       current = null;
     };
+    hideRef.current = hide;
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch" || event.buttons !== 0) return;
+      if (placingRef.current) {
+        if (current) hide();
+        return;
+      }
       const found = hoverTitled(event.target);
       // Interactive Help explains the tools itself, on a click.
       const tool = found && cardsRef.current && !document.body.classList.contains("help-mode") ? toolWithCard(found.element) : "";
@@ -140,6 +156,7 @@ export function PenHoverTips({ skip, cards = false }: { skip?: (element: Element
     // pointer moves on to another control, and so does the title.
     window.addEventListener("pointermove", move, true);
     window.addEventListener("pointerdown", quiet, true);
+    window.addEventListener("dragstart", hide, true);
     window.addEventListener("pointercancel", hide, true);
     window.addEventListener("keydown", quiet, true);
     window.addEventListener("wheel", hide, { capture: true, passive: true });
@@ -148,8 +165,10 @@ export function PenHoverTips({ skip, cards = false }: { skip?: (element: Element
     document.addEventListener("pointerleave", hide);
     return () => {
       hide();
+      hideRef.current = null;
       window.removeEventListener("pointermove", move, true);
       window.removeEventListener("pointerdown", quiet, true);
+      window.removeEventListener("dragstart", hide, true);
       window.removeEventListener("pointercancel", hide, true);
       window.removeEventListener("keydown", quiet, true);
       window.removeEventListener("wheel", hide, true);

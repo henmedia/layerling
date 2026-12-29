@@ -100,6 +100,7 @@ export function AppFooter({
   showHoverHints,
   hoverHintsSkip,
   toolCards,
+  placing = false,
   updateInfo,
   onBugReport,
   onShowWelcome,
@@ -115,6 +116,8 @@ export function AppFooter({
   hoverHintsSkip?: (element: Element) => boolean;
   /** The help cards of the ribbon's tools (Discussion #3140). */
   toolCards?: boolean;
+  /** True while a shape hangs on the pointer waiting to be placed: keeps hover cards away. */
+  placing?: boolean;
   updateInfo?: AppUpdateInfo | null;
   /** Im Editor: den Entwurf als Fehlerbericht speichern. */
   onBugReport?: () => void;
@@ -147,7 +150,7 @@ export function AppFooter({
   // The footer is all links out of the program: the project, the forum, the release notes, the support page (#695). Only
   // the memory bar is none, and keeps its place in the row under the workspace.
   // The hover bubble leads nowhere either, and its cards explain the few tools there are.
-  const hoverTips = variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} cards={toolCards} /> : null;
+  const hoverTips = variant === "editor" && showHoverHints !== false ? <PenHoverTips skip={hoverHintsSkip} cards={toolCards} placing={placing} /> : null;
   if (simpleMode) return <>{hoverTips}{memoryMeter ? <footer ref={footerRef} className={editorFooterClass}>{memoryMeter}</footer> : null}</>;
 
   return (

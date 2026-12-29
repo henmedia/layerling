@@ -61,6 +61,235 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.box}} | Prostopadłościan na ściany, płyty i obudowy. Włącz Ramę, aby uzyskać otwarty szkielet z 12 prętów, lub użyj Zaokrąglenia rogów dla miękkich krawędzi. |
+| {{ui:shape.roundedBox}} | Pudełko z już zaokrąglonymi krawędziami bocznymi, górnymi i dolnymi. Ustaw Zaokrąglenie rogów i Zaokrąglenie góra/dół lub włącz Ramę dla obłego szkieletu. |
+| {{ui:shape.cylinder}} | Okrągła kolumna, dysk lub kołek o jednej średnicy. Zmniejsz Kąt poniżej 360°, by wyciąć wycinek, lub ustaw Boki dla gładszych krzywizn. |
+| {{ui:shape.shapedCylinder}} | Walec o wypukłych lub wklęsłych podstawach tworzących kopuły, misy albo soczewki. Góra, Dół i Otwór modelują powierzchnie i mogą utworzyć pierścień. |
+| {{ui:shape.slot}} | Zaokrąglony pręt lub podłużny otwór o półkolistych końcach, także na osłony pasków. Mały koniec zwęża jedną stronę przy stałym rozstawie osi. |
+| {{ui:shape.ellipse}} | Owalna kolumna lub dysk o niezależnie ustawianej długości i szerokości. Parametr Boki określa gładkość owalnego obrysu. |
+| {{ui:shape.polygon}} | Graniastosłup foremny o 3–24 bokach na trójkąty, gniazda nakrętek sześciokątnych i kolumny. Boki, Zaokrąglenie rogów i Płaski przód ustawiają krawędzie. |
+| {{ui:shape.wedge}} | Prostokątny graniastosłup trójkątny na rampy, wsporniki i skośne uchwyty. Wpisanie Kąta nachylenia automatycznie dopasowuje wysokość przy tej samej szerokości. |
+| {{ui:shape.cove}} | Wklęsła listwa do zaokrąglania narożników wewnętrznych na styku dwóch ścian. Promień spłaszcza łuk, a Stopka ścina cienkie końce pod czysty druk. |
+| {{ui:shape.profileBar}} | Belka konstrukcyjna o przekroju I, T, U, C, Z, L, szyny DIN, profilu z rowkiem lub wkładki. Typ profilu wybiera kształt, a Ścianka i Kołnierz grubość. |
+| {{ui:shape.sphere}} | Pełna kula na gałki, przeguby kulowe i kopuły dekoracyjne. Średnica i Boki określają jej rozmiar oraz gładkość. |
+| {{ui:shape.cone}} | Zwężający się walec lub ostry stożek na lejki, nóżki i dysze. Ustaw Górny promień na 0 dla ostrego czubka lub większy dla stożka ściętego. |
+| {{ui:shape.curvedCone}} | Stożek o ściankach wygiętych do wewnątrz jak trąbka lub na zewnątrz jak kopuła. Górna średnica i Wygięcie kształtują profil rozszerzenia. |
+| {{ui:shape.pyramid}} | Ostrosłup o 3–24 bokach, którego podstawa pozostaje równoboczna przy zmianie liczby boków. Rozmiar góry powyżej 0 tworzy ścięty wierzchołek. |
+| {{ui:shape.trapezohedron}} | Wielościan o deltoidowych ścianach (3–24 boki), domyślnie dziesięciościenna kostka. Spłaszczenie góry i dołu przycina czubki pod klejnoty lub pionki. |
+| {{ui:shape.gemstone}} | Ozdobny kamień w szlifie okrągłym, szmaragdowym, princess, gruszki, markizy lub kaboszonu. Płaski spód ścina dół do druku bez podpór i klejenia. |
+| {{ui:shape.roof}} | Równoramienny graniastosłup trójkątny leżący płasko jak dwuspadowy dach. Przeciągnij górny uchwyt, by zmienić wysokość kalenicy przy stałej podstawie. |
+| {{ui:shape.roundRoof}} | Leżący półwalec na łuki, tunele i zaokrąglone pokrywy. Boki wygładzają sklepienie, a w inspektorze można ściąć oba końce. |
+| {{ui:shape.halfSphere}} | Półkula spoczywająca na płaskiej podstawie na kopuły, nóżki i przyciski. Średnica i Boki regulują rozmiar i gładkość powierzchni. |
+| {{ui:shape.paraboloid}} | Gładka kopuła paraboliczna zwężająca się ku zaokrąglonemu czubkowi na reflektory i nóżki. Średnica, Wysokość i Boki kształtują krzywą. |
+| {{ui:shape.head}} | Gładka forma głowy i kasku bez rysów twarzy do hełmów cosplay i manekinów. Czubek, Szczęka, Szyja i Góra modelują sylwetkę od jaja po walec. |
+| {{ui:shape.egg}} | Pełne jajo lub dwie puste połówki łączone na gwint, wcisk, zatrzask, zawias albo pęknięcie. Części wybierają złącze, a Płaski spód daje stabilność. |
+| {{ui:shape.torus}} | Okrągły pierścień lub oponka na uchwyty, uszczelki i oczka. Grubość rurki określa przekrój pierścienia, a Boki i Kroki jego gładkość. |
+| {{ui:shape.sector}} | Płaski wycinek koła lub łukowy rowek wycięty Kątem od 1 do 360°. Wewnętrzna średnica tworzy segment pierścienia, a Promień końca zaokrągla końce. |
+| {{ui:shape.arrow}} | Płaska prosta lub zakrzywiona strzałka do oznaczania kierunku na pokrętłach i obudowach. Możesz wybrać kształt prosty, łukowy lub Podwójny grot. |
+
+**{{ui:library.section.vessels}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.loft}} | Płynne przejście między różnymi obrysami dołu i góry, np. z kwadratu w koło dla adapterów węży. Ścianka drąży kanał, a Gładkość daje krzywą S. |
+| {{ui:shape.tube}} | Prosta pusta rurka lub tuleja o okrągłym, kwadratowym, sześcio- lub ośmiokątnym przekroju. Podaj dwie z trzech wartości: średnicę zewn., wewn. i ściankę. |
+| {{ui:shape.bentTube}} | Rura lub ceownik z maksymalnie dwunastu prostych odcinków i łuków do prowadzenia przewodów. Długość, Kąt gięcia i Obrót ustawia się osobno dla sekcji. |
+| {{ui:shape.vase}} | Rzeźbione naczynie z własnym profilem, żebrami, skrętem i opcjonalnymi wycięciami na wazony i koszyki. Przeznaczenie, Profil i Grubość ścianki budują formę. |
+| {{ui:vase.purposePot}} | Doniczka w formie klasycznej, korytka lub misy z otworami drenażowymi, podstawką, wkładem lub uchwytem ściennym. Drenaż i Podstawka konfigurują dodatki. |
+| {{ui:prop.vaseLamp}} | Klosz do druku bez podpór w kształcie stożka, dzwonu, kopuły, latarni lub bębna z uchwytem oprawki lub bazą. Profil, Ramiona i Luz żarówki dopasowują go. |
+
+**{{ui:library.section.holes}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.counterbore}} | Cylindryczny otwór stopniowany zagłębiający śrubę imbusową (DIN 912) pod powierzchnią. Wybierz Rozmiar śruby (M2–M30) lub włącz Otwór podłużny do regulacji. |
+| {{ui:shape.countersink}} | Stożkowy otwór osadzający śrubę z łbem stożkowym (DIN 7991) równo z powierzchnią. Wybierz Rozmiar śruby lub Obustronnie dla fazy z obu stron płyty. |
+| {{ui:shape.teardrop}} | Poziomy otwór pod śrubę ze szpicem 45° u góry, by mostki nie opadały podczas druku bez podpór. Średnica i Długość prowadzą go przez ściankę. |
+| {{ui:shape.port}} | Boczny wykrój panelowy na złącza USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio lub przyciski. Wybierz Wtyk i dodaj Luz dla drukowanych obudów. |
+| {{ui:shape.keyhole}} | Otwór dziurki od klucza wycinany z tyłu części do zawieszenia na wkręcie lub gwoździu. Średnica łba, Szerokość trzpienia i Długość szczeliny regulują wymiar. |
+| {{ui:threadInsert.title}} | Wycina dokładny otwór ślepy pod mosiężną wkładkę termiczną bezpośrednio w wybranej bryle. Wybierz rozmiar wkładki i przeciągnij pierścień na ściankę. |
+| {{ui:magnetPocket.title}} | Wycina gniazdo z węższym wgłębieniem na klej pod okrągły magnes bezpośrednio w wybranej bryle. Wybierz rozmiar magnesu i umieść je na ściance. |
+
+**{{ui:library.section.connections}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.thread}} | Pręt gwintowany, śruba z łbem i gniazdem, nakrętka lub otwór gwintowany w normach metrycznych, calowych, rurowych i butelkowych. Typ, Rozmiar i Luz dają pasowanie. |
+| {{ui:shape.washer}} | Płaska okrągła podkładka wg ISO 7089 do rozkładania nacisku śruby lub jako dystans. Wybierz Rozmiar śruby albo wpisz własne średnice i grubość. |
+| {{ui:shape.finishingWasher}} | Wypukła rozetka dająca wkrętowi stożkowemu estetyczne oparcie na drewnie lub panelu. Rozmiar śruby (M2–M20) ustawia pasujący otwór i stożek. |
+| {{ui:shape.turningKnob}} | Pokrętło gwiazdkowe, skrzydełkowe, wskazówkowe lub radełkowane na śrubę, nakrętkę, wkładkę lub wałek. Kształt uchwytu i Gniazdo dopasowują je do elementu. |
+| {{ui:shape.hinge}} | Zawias drukowany w całości w wersji trzpieniowej, beztrzpieniowej, stożkowej, rozłącznej lub zatrzaskowej. Luz zapewnia płynny ruch, a Kąt podgląd złożenia. |
+| {{ui:shape.foldingHandle}} | Składany uchwyt drukowany w całości, kładący się na powierzchni lub w zagłębieniu. Rozpiętość, Wysięg, Montaż i Luz pozwalają mu łatwo się rozruszać. |
+| {{ui:shape.dovetail}} | Przesuwne złącze na jaskółczy ogon blokujące dwie części wzdłuż jednej osi. Powiel je jako otwór z dodanym Luzem, by drukowana para gładko się wsuwała. |
+| {{ui:shape.pipeClamp}} | Obejma na jedną lub dwie rury albo kable jako jednoczęściowy pierścień, dwie połówki, pasek lub P-clip. Średnica rury, Typ obejmy i Śruba określają kształt. |
+
+**{{ui:library.section.enclosure}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Okrągły słupek z fazowanym otworem pod wkładki gwintowane lub wkręty wewnątrz obudów. Typ łącznika, Rozmiar i Żebra wzmacniają mocowanie. |
+| {{ui:shape.snapFit}} | Sprężysty zatrzask z dopasowanym gniazdem pozwalający zamykać pokrywy bez śrub. Część, Podcięcie i Kąt trzymania określają trwałe lub rozłączne zapięcie. |
+| {{ui:shape.latch}} | Zewnętrzna klamra zatrzaskowa z dwoma kołkami i nakładanym klipsem do pudełek i pokryw. Szerokość, Chwyt i Rozstaw kołków dopasowują ją do krawędzi. |
+| {{ui:shape.rib}} | Proste żebro usztywniające lub trójkątny wspornik narożny wzmacniający cienkie ścianki i dna. Włącz Stopkę dla szerszej podstawy przeciw odklejaniu. |
+
+**{{ui:library.section.mechanics}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.spring}} | Sprężyna śrubowa, płaska falista lub zegarowa sprężyna spiralna do mechanizmów podatnych. Typ sprężyny, Zwoje oraz Grubość drutu lub taśmy dobierają sztywność. |
+| {{ui:shape.gear}} | Koło zębate walcowe, śrubowe, daszkowe, stożkowe, wewnętrzne, zębatka, ślimak, ślimacznica lub zapadka. Typ, Zęby i Moduł zapewniają czyste zazębienie. |
+| {{ui:shape.wormGearSet}} | Wstawia dopasowanego ślimaka i ślimacznicę ustawione w zazębieniu dla dużych przełożeń pod kątem prostym. Moduł, Zęby koła i Krotność ślimaka ustawiają przełożenie. |
+| {{ui:shape.hirth}} | Samocentrujący wieniec zębaty sprzęgła, którego odwrócona kopia blokuje się w stałych krokach kątowych. Zęby, Wysokość oraz Profil symetryczny lub piłokształtny regulują blokadę. |
+| {{ui:shape.pulley}} | Koło pasowe GT2 o podziałce 2 mm lub klinowe z kołnierzami, piastą i otworem na wał albo łożysko. Zęby, Szerokość paska i Otwór dopasowują napęd. |
+| {{ui:shape.ropePulley}} | Rolka linowa z półokrągłym rowkiem i bocznymi kołnierzami do sznurków, linek i cięgien. Średnica liny, Średnica rowka i gniazdo łożyska określają pasowanie. |
+| {{ui:shape.bearing}} | Łożysko ślizgowe drukowane w całości z dwóch pierścieni z grzbietem V 45°, obracające się bez podpór. Wybierz Rozmiar (np. 608) i Luz. |
+| {{ui:shape.stepperMotor}} | Dokładny wymiarowo szablon silnika krokowego NEMA 17 do projektowania uchwytów i obudów. Jako otwór z Luzem i Zasięgiem wycina miejsca na oś, śruby i wtyk. |
+
+**{{ui:library.section.systems}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modułowe pojemniki i podstawy Gridfinity w siatce 42 mm z przegrodami, etykietami, podcięciem i rantem sztaplowania. Jednostki siatki, Wysokość i Typ tworzą układ. |
+| {{ui:shape.toolInsert}} | Wkładka organizera z wycięciami obrysowanymi wokół narzędzi lub zdjęć, opcjonalnie na bazie Gridfinity. Rozmiar tacy, Głębokość i kształty ustawia się w oknie. |
+| {{ui:shape.sbcBoard}} | Dokładne szablony płytek Raspberry Pi, ESP32, Arduino i innych do budowy obudów. Jako otwór z Zasięgiem czysto wycina porty przez ścianki obudowy. |
+| {{ui:shape.fan}} | Dokładne szablony 16 dmuchaw radialnych i wentylatorów osiowych (np. 5015, 4010) do kanałów i uchwytów. Jako otwór z Zasięgiem wycina wlot i śruby. |
+| {{ui:shape.vesaPlate}} | Płaska płytka montażowa z rozstawem czterech otworów VESA 75 × 75 mm lub 100 × 100 mm do monitorów i mini PC. Rozstaw, Grubość i Średnica otworów konfigurują ją. |
+| {{ui:shape.energyChain}} | Drukowany w całości prowadnik kablowy zwinięty spiralnie dla ruchomych przewodów, z opcjonalnymi końcówkami. Rozmiar (10×15 lub 15×20), Długość i Luz sworzni ustawiają łańcuch. |
+| {{ui:shape.marbleTrack}} | Proste, łukowe lub spiralne tory dla kulek i autek z otworami na kołki z filamentu. Typ, Spadek, Kształt dna i Średnica kulki dopasowują trasę. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.skadis}} | Płytka z hakami na tablicę perforowaną ze szczelinami 5 × 15 mm w siatce 40 mm: haczyk J, podwójne ramię, widełki, półka lub kołki. Styl haka i Zatrzask regulują uchwyt. |
+| {{ui:shape.skadisBin}} | Otwarty pojemnik na tablicę perforowaną z tylnymi hakami, miejscem na etykietę, wycięciami i przegrodami. Szerokość, Głębokość, Przegrody i Zatrzask konfigurują go. |
+| {{ui:shape.skadisCup}} | Okrągły lub owalny kubek z hakami na długopisy, narzędzia lub puszki (dno 0 daje otwarty pierścień). Średnica, Głębokość, Grubość dna i Wycięcie budują formę. |
+| {{ui:shape.skadisBoard}} | Drukowana tablica perforowana ze szczelinami 5 × 15 mm w siatce 40 mm, dystansami, ażurem i podziałem puzzlowym. Rozmiar, Wzór i Podział dopasowują ją do stołu. |
+| {{ui:shape.skadisRail}} | Płytka tylna z pionowymi otworami kluczowymi w siatce 25 mm do nasuwania na okrągłe lub ośmiokątne kołki ścienne. Typ szczeliny i Grubość płyty określają wymiar. |
+| {{ui:shape.skadisRailPeg}} | Pojedynczy okrągły kołek ścienny 20 mm z fazowanym otworem na wkręt 4 mm pasujący do Slot Back. Przykręć go do ściany lub płyty, by zawieszać akcesoria. |
+| {{ui:shape.skadisOpenGrid}} | Modułowy kafelek ścienny openGrid w siatce 28 mm z kieszeniami na łączniki brzegowe. Wybierz Full (6,8 mm, dwustronny) lub Lite (4 mm, przykręcany) oraz liczbę pól. |
+| {{ui:shape.skadisOpenGridSnap}} | Licujący z przodu klips zatrzaskiwany w komórce 28 mm openGrid do łączenia z własnym uchwytem. Wybierz grubość Full lub Lite dopasowaną do tablicy. |
+| {{ui:shape.skadisOpenGridConnector}} | Dwustronny klips wpinany w boczne kieszenie dwóch sąsiednich płyt openGrid, łączący je krawędź do krawędzi. Pasuje do wersji Full i Lite. |
+| {{ui:shape.skadisTClip}} | Rygiel ćwierćobrotowy blokujący się przez gniazdo T-Clip Seat w szczelinie 5 × 15 mm bez podpór. Wybierz wersję Standard lub Licującą oraz Grubość płyty. |
+| {{ui:shape.skadisTClipSeat}} | Wgłębione gniazdo na rygiel Nordic T-Clip w Twojej części. Włącz Wytnij otwór z Grubością ścianki, by grupowanie samo wycięło otwór montażowy. |
+| {{ui:shape.skadisJoiner}} | Płaska płytka tylna z kołkami łącząca dwie tablice perforowane od tyłu przy zachowaniu siatki 40 mm. Grubość płyty i Luz zapewniają pewne połączenie. |
+| {{ui:shape.skadisEdgeJoiner}} | Niski klips w kształcie C nasuwany na zewnętrzną krawędź styku dwóch tablic perforowanych bez zajmowania szczelin. Grubość płyty i Luz ustawiają docisk. |
+| {{ui:shape.skadisSnapPeg}} | Pojedynczy kołek do tablicy ze zintegrowaną górną sprężyną wpinany w szczelinę 5 × 15 mm, który nie wypada przy zdejmowaniu rzeczy. Długość ramienia i Czubek kształtują go. |
+| {{ui:shape.frenchCleat}} | Para zazębiających się listew ściennych ściętych pod kątem 45° do pewnego wieszania ciężkich przedmiotów. Wybierz Obie, Ścienną lub Wiszącą oraz Kąt, Długość i Wkręty. |
+| {{ui:shape.shelfConnector}} | Łącznik ceownikowy do budowy regałów z płyt drewnianych lub drukowanych w formie narożnika, T, krzyża, prostej lub narożnika 3D. Typ, Grubość płyty i Luz ustawiają pasowanie. |
+
+**{{ui:library.section.lettering}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.text}} | Napisy 3D w czcionkach wbudowanych lub własnych, w linii prostej, po łuku koła lub po krzywej. Tekst, Czcionka, Wysokość oraz opcje Łuku lub Krzywej kształtują napis. |
+| {{ui:shape.braille}} | Wypukłe punkty Braille'a w międzynarodowym standardzie (Marburg Medium) na tabliczki i etykiety. Wpisz tekst i wybierz pismo pełne (Grade 1) lub skrócone (Grade 2). |
+| {{ui:shape.nameTag}} | Gotowy brelok lub przywieszka bagażowa z podniesionym rantem, oczkiem i napisem w warstwach kolorystycznych. Tekst, Ramka, Pozycja otworu i Czcionka personalizują wzór. |
+| {{ui:shape.iconTag}} | Drukowana plakietka łącząca ikonę z biblioteki z opcjonalnym tekstem, ramką i oczkiem. Wybierz Ikonę, Kształt i Ramkę w oknie ustawień. |
+| {{ui:shape.qrCode}} | Wypukły lub wklęsły kod QR 3D na linki, dane Wi-Fi czy wizytówki, gotowy do druku dwukolorowego. Wpisz treść oraz ustaw Rozmiar modułu i Korekcję błędów. |
+
+**{{ui:library.section.decorative}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.star}} | Wieloramienna gwiazda do ozdób, pieczątek i wycięć dekoracyjnych. Liczba ramion i Promień wewnętrzny zmieniają ją z ostrej gwiazdy w masywną odznakę. |
+| {{ui:shape.heart}} | Symetryczne serce 3D na prezenty, zawieszki i foremki do ciastek. Szerokość, Długość i Wysokość kształtują je, a Drążenie lub Wykrawaczka tworzą obrys. |
+| {{ui:shape.crescent}} | Zakrzywiony półksiężyc na biżuterię, zawieszki i ozdobne wstawki. Przesunięcie wewnętrzne i Rozmiar regulują, czy sierp jest cienki, czy pełny. |
+| {{ui:shape.knurl}} | Okrągły walec chwytowy z prostymi, krzyżowymi lub zaokrąglonymi rowkami na pokrętła i rękojeści. Wzór, Liczba rowków, Głębokość i Faza tworzą fakturę. |
+| {{ui:shape.patties}} | Płyta wzorzysta wypełniona powtarzalnymi otworami lub wypukłymi motywami (plaster miodu, kratka, paski, serca) na szablony i kratki. Wzór, Odstęp i Ramka regulują układ. |
+| {{ui:shape.pictureFrame}} | Drukowana ramka z wręgiem, tylną płytką, podpórką lub zawieszką na zdjęcia i litofany. Szerokość, Wysokość obrazu, Ramka i Tył konfigurują całość. |
+
+**{{ui:library.section.helpers}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:shape.ruler}} | Aktywna linijka pomiarowa pokazująca i zmieniająca wymiary stykających się brył na scenie bez eksportu do pliku. Postaw ją pionowo, by mierzyć wysokość. |
+
+**{{ui:library.section.architecture}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Angielskie drzwi wiejskie, okna z rombami, drzwi stajenne, lukarny i kamienne kominy (8 części) do domków modelarskich. Wybierz Model i Skalę (0–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Ceglane okna kamienic, bramy wjazdowe, witryny sklepowe, łuki ceglane i czapki murów (13 części) na makiety. Wybierz Model, Skalę i Wykrój. |
+| {{ui:archPart.cat.viktorianisch}} | Wiktoriańskie okna dwułukowe, okna przesuwne, angielskie witryny, arkady i wykusze skrzynkowe (5 części) do zabudowy zabytkowej. Wybierz Model i Skalę. |
+| {{ui:archPart.cat.industrie}} | Przemysłowe okna żeliwne, bramy fabryczne, drzwi przesuwne, świetliki szedowe i puste kominy (8 części). Wybierz Model, Skalę i Wykrój. |
+| {{ui:archPart.cat.western}} | Wahadłowe drzwi saloonu, fasady westernowe, drzwi werandowe z daszkiem i okna frontonowe (4 części) do dioram Dzikiego Zachodu. Wybierz Model i Skalę. |
+| {{ui:archPart.cat.gotik}} | Gotyckie okna maswerkowe, bliźniacze lancety, rozety katedralne, portale, strzelnice i gargulce (6 części) do budowli sakralnych. Wybierz Model i Skalę. |
+| {{ui:archPart.cat.schilder}} | Zabytkowe szyldy wysięgnikowe, tarcze herbowe, szyldy szubieniczne i fryzy sklepowe z własnym tekstem (4 części). Ustaw Tekst i Obustronnie. |
+| {{ui:archPart.cat.klassisch}} | Klasyczne europejskie okna łukowe, z okiennicami i skrzynkami, wole oka, drzwi płycinowe, stodołowe i wykusze (9 części). Wybierz Model i Skalę. |
+| {{ui:archPart.cat.dach}} | Lukarny dwuspadowe, trójkątne, beczkowe i pulpitowe oraz komin dachowy z dymem (5 części) lądujące prosto na połaciach. Wybierz Model i Kąt dachu. |
+| {{ui:shape.houseRoof}} | Kompletny dach domku modelarskiego: dwuspadowy, czterospadowy, naczółkowy, mansardowy lub pulpitowy, drukowany płasko bez podpór. Typ, Spadek i Okap tworzą bryłę. |
+| {{ui:shape.corrugatedSheet}} | Blacha falista i elewacyjna o profilu falistym, trapezowym, żebrowym, R, Ag lub na rąbek stojący. Typ profilu, Podziałka i Grubość blachy ustawiają arkusz. |
+| {{ui:shape.windowFrame}} | Płaska kratownica okienna z równymi szybami w milimetrach do makiet budynków. Kolumny, Wiersze, Rama i Szerokość szprosu dzielą kwatery. |
+| {{ui:shape.cagedLadder}} | Pionowa drabina stała z opcjonalnymi obręczami kosza ochronnego do silosów, zbiorników i ścian przemysłowych. Wysokość, Rozstaw szczebli i Kosz regulują model. |
+| {{ui:shape.entryStairs}} | Krótkie schody wejściowe z podestem w stylu pełnego betonu lub otwartego drewna z balustradą. Wysokość, Liczba stopni, Styl i Balustrada dopasowują wejście. |
+| {{ui:shape.gratingPlatform}} | Przemysłowy pomost z pełnym reliefem lub ażurowym rusztem oraz niezależnymi barierkami i otworem na drabinę. Tryb rusztu, Barierki i Otwór konfigurują podest. |
+
+**{{ui:library.section.bricks}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Płaska płytka klockowa o wysokości 1 płytki (3,2 mm) z wypustkami u góry i rurkami od spodu. Długość, Szerokość w wypustkach i Luz określają wymiar. |
+| {{ui:brick.entry.tile}} | Gładka płytka wykończeniowa o wysokości 1 płytki bez wypustek u góry na podłogi, blaty i listwy. Długość, Szerokość w wypustkach i Luz ustawiają rozmiar. |
+| {{ui:brick.entry.jumper}} | Płytka przesunięcia o wysokości 1 płytki z wyśrodkowanym rozstawem półwypustkowym do przesuwania górnych klocków. Długość, Szerokość i Luz dopasowują ją. |
+| {{ui:brick.entry.corner}} | Narożna płytka w kształcie L (1 płytka wysokości) prowadząca ściany i obrzeża czysto wokół kątów 90°. Długość, Szerokość i Wysokość w płytkach regulują element. |
+| {{ui:brick.entry.baseplate}} | Duża płaska płyta bazowa 16 × 16 wypustek z pełnym spodem spoczywająca stabilnie na stole. Długość, Szerokość i Luz ustalają format. |
+| {{ui:shape.brick}} | Standardowy klocek zaciskowy o wysokości 3 płytek (9,6 mm) w siatce 8 mm, zaczynający się od 2 × 4 wypustek. Długość, Szerokość, Płytki i Luz dopasowują bryłę. |
+| {{ui:brick.entry.slope}} | Klasyczny klocek dachowy 45° (3 płytki wysokości) z jednym rzędem wypustek na skośne dachy i fazy. Długość, Szerokość i Wysokość w płytkach zmieniają kąt. |
+| {{ui:brick.entry.slopeFlat}} | Łagodnie nachylony klocek dachowy (2 × 4 wypustki) na płaskie dachy, rampy i maski pojazdów. Długość, Szerokość i Płytki regulują skos. |
+| {{ui:brick.entry.slopeSteep}} | Wysoki, stromy klocek dachowy (6 płytek wysokości) na ostre szczyty, wieże i strome ściany. Długość, Szerokość i Płytki zmieniają nachylenie. |
+| {{ui:brick.entry.slopeInverted}} | Odwrócony klocek skośny ze skosem cofającym się od spodu na wsporniki, kadłuby i łuki. Długość, Szerokość i Płytki określają geometrię. |
+| {{ui:brick.entry.ridge}} | Dwustronnie ścięty klocek kalenicowy zamykający szczyt styku dwóch połaci dachowych. Długość, Szerokość i Płytki dopasowują go do dachu. |
+| {{ui:brick.entry.round}} | Walcowy klocek okrągły (2 × 2 wypustki, 3 płytki wysokości) na kolumny, wieże i zbiorniki. Średnica w wypustkach, Płytki i Luz ustawiają kształt. |
+| {{ui:brick.entry.roundPlate}} | Cienka okrągła płytka (1 × 1 wypustka, 1 płytka wysokości) na światła, guziki i obłe warstwy. Średnica w wypustkach i Luz określają rozmiar. |
+| {{ui:brick.entry.cone}} | Zwężający się stożkowy klocek z górną wypustką na iglice, rakiety, kominy i dzioby. Średnica w wypustkach i Wysokość w płytkach kształtują stożek. |
+| {{ui:brick.entry.arch}} | Klocek łukowy z zaokrąglonym prześwitem od spodu na mosty, bramy i arkady. Rozpiętość, Szerokość i Wysokość w płytkach ustawiają przęsło. |
+| {{ui:brick.entry.steps}} | Schodkowy klocek wznoszący się o jeden rząd wypustek ku tyłowi na miniaturowe schody. Szerokość, Głębokość stopni i Wysokość w płytkach tworzą bieg. |
+| {{ui:brick.entry.gutter}} | Klocek bez wypustek z rynienką wzdłuż górnej powierzchni na rynny dachowe, tory lub kable. Długość, Szerokość i Płytki dopasowują profil. |
+| {{ui:brick.type.figure}} | Jednoczęściowa figurka klockowa stojąca na dwóch wypustkach z nosem wskazującym przód. Wysokość w płytkach zmienia ją z dziecka w dorosłego. |
+| {{ui:brick.type.movingFigure}} | Czteroczęściowa figurka drukowana na płasko, której głowa się obraca, a ręce ruszają po złożeniu. Luz reguluje opór połączeń zatrzaskowych. |
+| {{ui:brick.entry.pinHole}} | Belka klockowa z poziomymi okrągłymi otworami bocznymi na osie i kołki łączące. Długość w wypustkach, Szerokość i Luz określają wariant. |
+| {{ui:brick.entry.large}} | Klocek zaciskowy w podwójnej skali (rozstaw 16 mm) na duże klocki dla maluchów i masywne konstrukcje. Długość, Szerokość, Płytki i Luz konfigurują go. |
+| {{ui:brick.entry.mini}} | Miniaturowy klocek w połowie skali (rozstaw 4 mm) do kompaktowych mikromodeli i drobnych detali. Długość, Szerokość, Płytki i Luz regulują wymiar. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:brick.entry.window}} | Wysoka rama okienna na 4 wypustki (9 płytek wysokości) zatrzaskująca się w ścianach z klocków. Długość, Wysokość w płytkach i Luz dopasowują ją. |
+| {{ui:brick.entry.windowWide}} | Szeroka rama okienna na 6 wypustek (6 płytek wysokości) do panoramicznych fasad i witryn sklepowych. Długość, Wysokość w płytkach i Luz ustawiają rozmiar. |
+| {{ui:brick.entry.door}} | Pełnowymiarowa rama drzwiowa na 4 wypustki (18 płytek wysokości) dopasowana do przejścia figurek. Długość, Wysokość w płytkach i Luz regulują otwór. |
+| {{ui:brick.entry.fence}} | Ażurowy płotek na 4 wypustki (3 płytki wysokości) do barierek, ogrodów i balkonów. Długość, Wysokość w płytkach i Luz określają wykonanie. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Małe koło zębate na 2 wypustki (16 zębów) z otworem krzyżowym na oś, zazębiające się w siatce. Obrót otworu lub przesunięcie półzębowe ustawiają fazę. |
+| {{ui:brick.entry.gearMedium}} | Średnie koło zębate na 3 wypustki (24 zęby) z otworem krzyżowym do przekładni średnich. Dwa koła 3-wypustkowe zazębiają się dokładnie co 3 wypustki. |
+| {{ui:brick.entry.gearLarge}} | Duże koło zębate na 5 wypustek (40 zębów) z otworem krzyżowym do dużych redukcji napędu. Obrót otworu i Luz dopasowują je do osi. |
+| {{ui:brick.entry.wheel}} | Koło klockowe o szerokości 3 wypustek z otworem krzyżowym na oś do pojazdów i rolek, drukowane płasko. Średnica, Szerokość i Luz definiują je. |
+| {{ui:brick.entry.axleHole}} | Płytka 2 × 2 z pionowym otworem na oś pośrodku czterech wypustek, by wałki przechodziły pionowo w dół. Długość, Szerokość i Luz dopasowują płytkę. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Kompaktowy zawias 1 × 2 łączący się z obróconą kopią na odcinku filamentu 1.75 mm jako sworzniu. Długość, Szerokość i Luz dopasowują przegub. |
+| {{ui:brick.entry.hingeWide}} | Szerszy zawias 2 × 4 do cięższych klap, ramp i składanych ścian na sworzniu z filamentu 1.75 mm. Długość, Szerokość i Luz zapewniają właściwy skok. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Kształt | Do czego służy |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Siatka pojedynczych gniazd pod wypustki do zgrupowania z płaskim spodem, by własny kształt zatrzaskiwał się na klockach. Długość, Szerokość i Luz ustawiają pasowanie. |
+| {{ui:brick.type.undersideHole}} | Wycina w jednym kroku cały pusty spód z rurkami dociskowymi płytki klockowej we własnej bryle. Długość, Szerokość, Głębokość i Luz dają chwyt. |
+| {{ui:brick.type.looseStuds}} | Siatka samych wypustek bez podstawy do zgrupowania na dowolnej płaskiej górze, by klocki wpinały się od góry. Długość, Szerokość i Luz określają siatkę. |
+
 ## Ustawienia kształtu
 
 Gdy tylko kształt jest zaznaczony, po prawej pojawiają się jego ustawienia. Na górze jest nazwa, a ołówek obok niej ({{ui:outliner.rename}}) pozwala wpisać nową. [[Enter]] ją zachowuje, [[Esc]] anuluje, a pusta nazwa przywraca domyślną nazwę kształtu. Dalej po prawej kłódka blokuje kształt przed przypadkowym przesunięciem, a oko go ukrywa. Strzałka po lewej zwija ustawienia do samego paska tytułu. Karty poniżej rozwijają się i zwijają kliknięciem ich tytułu ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} i karty kształtów specjalnych). layerling pamięta, które zostawiłeś otwarte, dla następnego kształtu i następnej wizyty.

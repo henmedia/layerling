@@ -61,6 +61,235 @@ A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista f
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.box}} | Téglatest falakhoz, lapokhoz és burkolatokhoz. A Keret opcióval 12 rudas nyitott váz lesz belőle, a Sarokkerekítés pedig lágyítja az éleket. |
+| {{ui:shape.roundedBox}} | Előre lekerekített függőleges, felső és alsó élű hasáb. A Sarokkerekítés és a Felső/alsó kerekítés állítja az ívet, a Keret pedig vázat készít. |
+| {{ui:shape.cylinder}} | Kerek oszlop, korong vagy csap egyetlen átmérővel. A 360° alatti Szög tortaszeletet vág ki, az Oldalak pedig simábbá teszi az ívet. |
+| {{ui:shape.shapedCylinder}} | Henger, amelynek teteje és alja kupolává, tállá vagy lencsévé domborodik, illetve homorodik. A Tető, Alj és Nyílás gyűrűt is formázhat belőle. |
+| {{ui:shape.slot}} | Lekerekített végű rúd vagy hosszúkás rés, szíjvédőkhöz is. A Kis vég opció az egyik végét szűkíti a tengelytávolság megtartásával. |
+| {{ui:shape.ellipse}} | Ovális oszlop vagy korong külön állítható hosszúsággal és szélességgel. Az Oldalak paraméter szabályozza az ovális körvonal simaságát. |
+| {{ui:shape.polygon}} | Szabályos 3–24 oldalú hasáb háromszögekhez, hatlapfejű anyafészkekhez és oszlopokhoz. Az Oldalak, Sarokkerekítés és Lapos eleje igazítja az éleket. |
+| {{ui:shape.wedge}} | Derékszögű háromszöghasáb rámpákhoz, merevítőkhöz és ferde tartókhoz. A Dőlésszög megadásával a magasság azonos szélesség mellett automatikusan igazodik. |
+| {{ui:shape.cove}} | Homorú díszléc két fal találkozásánál lévő belső sarkok lekerekítéséhez. A Sugár lapítja az ívet, a Váll pedig tiszta nyomtatásra tompítja a végeket. |
+| {{ui:shape.profileBar}} | Szerkezeti gerenda I, T, U, C, Z, L, DIN-sín, hornyos profil vagy horonybetét keresztmetszettel. A Profil típusa a formát, a Gerinc és Perem a falvastagságot adja. |
+| {{ui:shape.sphere}} | Tömör gömb gombokhoz, gömbcsuklókhoz és díszkupolákhoz. Az Átmérő és az Oldalak határozza meg a méretét és a felület simaságát. |
+| {{ui:shape.cone}} | Elkeskenyedő henger vagy csúcsos kúp tölcsérekhez, lábakhoz és fúvókákhoz. A 0 felső sugár hegyes csúcsot, a nagyobb érték csonkakúpot ad. |
+| {{ui:shape.curvedCone}} | Kúp, amelynek fala befelé trombita vagy kifelé kupola alakban ível. A Felső átmérő és az Ívelés formálja a tölcséresedést. |
+| {{ui:shape.pyramid}} | 3–24 oldalú gúla, amelynek alapja az oldalszám változtatásakor is egyenlő oldalú marad. A 0 feletti felső méret csonkagúlát hoz létre. |
+| {{ui:shape.trapezohedron}} | Sárkánynégyszög lapokból álló 3–24 oldalú poliéder, alapból tízoldalú dobókocka. A Felső és Alsó lapítás drágakő- vagy bábucsúcsokat vág le. |
+| {{ui:shape.gemstone}} | Kerek, smaragd, princess, körte, marquise vagy cabochon csiszolású díszkő ékszerekhez. A Lapos hátoldal támasz nélküli nyomtatáshoz és ragasztáshoz vág. |
+| {{ui:shape.roof}} | Egyenlő szárú háromszög alapú hasáb fektetve, mint egy nyeregtető. Húzza a felső fogantyút a gerincmagassághoz, miközben az alap a tálcán marad. |
+| {{ui:shape.roundRoof}} | Fektetett félhenger boltívekhez, alagutakhoz és kerek fedelekhez. Az Oldalak kisimítja a boltozatot, az ellenőrben a végek ferdíthetők. |
+| {{ui:shape.halfSphere}} | Lapos alapra támaszkodó félgömb kupolákhoz, készüléklábakhoz és gombokhoz. Az Átmérő és az Oldalak állítja a méretet és a simaságot. |
+| {{ui:shape.paraboloid}} | Lekerekített csúcsú sima parabolakupola reflektorokhoz, orrkúpokhoz és lábakhoz. Az Átmérő, Magasság és Oldalak formálja a görbét. |
+| {{ui:shape.head}} | Arcvonások nélküli sima fej- és sisaksablon cosplay sisakokhoz és bábukhoz. A Fejtető, Állkapocs, Nyak és Tető tojástól hengerig formálja a sziluettet. |
+| {{ui:shape.egg}} | Tömör tojás vagy két üreges fél, amelyek csavarral, illesztéssel, pattintással, zsanérral vagy töréssel zárnak. A Részek a zárat, a Lapos talp a tartást adja. |
+| {{ui:shape.torus}} | Kerek gyűrű vagy fánk fogantyúkhoz, tömítésekhez és fülekhez. A Csővastagság a gyűrű vastagságát, az Oldalak és Lépések a simaságot szabályozza. |
+| {{ui:shape.sector}} | Lapos körcikk vagy ívelt rés 1–360° közötti Szöggel vágva. A Belső átmérő gyűrűívet képez, a Vég sugara pedig lekerekíti a végeket. |
+| {{ui:shape.arrow}} | Lapos egyenes vagy ívelt nyíl irányjelzéshez gombokon és burkolatokon. Válthat egyenes és ívelt közt, vagy bekapcsolhatja a Dupla hegyet. |
+
+**{{ui:library.section.vessels}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.loft}} | Sima átmenet eltérő alsó és felső körvonalak között, például négyzetből körbe csőadapterekhez. A Fal üregessé teszi, a Simítás S-görbét ad. |
+| {{ui:shape.tube}} | Egyenes üreges cső vagy persely kör, négyzet, hatszög vagy nyolcszög profillal. A Külső, Belső átmérő és Falvastagság közül bármely kettő megadható. |
+| {{ui:shape.bentTube}} | Legfeljebb tizenkét egyenes szakaszból és ívből álló cső vagy U-csatorna vezetékekhez és kábelekhez. Szakaszonként állítható a Hossz, Hajlítási szög és Csavarás. |
+| {{ui:shape.vase}} | Testreszabható profilú, bordázott, csavart és opcionálisan kivágott díszváza vagy kosár. A Cél, Profil és Falvastagság határozza meg a formát. |
+| {{ui:vase.purposePot}} | Klasszikus, kád vagy tál formájú virágcserép vízelvezető nyílásokkal, alátéttel, belső cseréppel vagy falitartóval. A Vízelvezetés és Alátét szabja testre. |
+| {{ui:prop.vaseLamp}} | Támasz nélkül nyomtatható lámpaernyő kúp, harang, kupola, lámpás vagy dob formában, foglalattartóval vagy talppal. A Profil, Küllők és Izzóhely állítja be. |
+
+**{{ui:library.section.holes}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.counterbore}} | Hengeres lépcsős furat, amely a belső kulcsnyílású csavart (DIN 912) a felület alá süllyeszti. Válasszon Csavarméretet (M2–M30) vagy Hosszlyukat az állításhoz. |
+| {{ui:shape.countersink}} | Kúpos furat, amely a süllyesztett fejű csavart (DIN 7991) síkba ülteti. A Csavarméret a szabványt, a Mindkét oldal pedig a kétoldali süllyesztést adja. |
+| {{ui:shape.teardrop}} | Vízszintes csavarfurat felül 45°-os csúccsal, hogy a hidak támasz nélkül ne lógjanak meg. Az Átmérő és Hossz viszi át a falon. |
+| {{ui:shape.port}} | Oldalfali kivágás USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio csatlakozókhoz vagy gombokhoz. Válasszon Csatlakozót és adjon Hézagot a nyomtatott házhoz. |
+| {{ui:shape.keyhole}} | Kulcslyuk alakú nyílás az alkatrész hátulján falicsavarra vagy szögre akasztáshoz. A Fejátmérő, Szárszélesség és Rés hossza adja meg a méretet. |
+| {{ui:threadInsert.title}} | Pontos vakfuratot vág hővel besajtolható réz menetes betéthez közvetlenül a kiválasztott testbe. Válasszon betétméretet és húzza a gyűrűt egy lapra. |
+| {{ui:magnetPocket.title}} | Süllyesztett fészket vág alatta szűkebb ragasztóüreggel kerek mágneshez közvetlenül a testbe. Válasszon mágnesméretet és helyezze egy felületre. |
+
+**{{ui:library.section.connections}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.thread}} | Menetes szár, fejes csavar, anya vagy belső menet metrikus, colos, cső- és palackméretekben. A Szerep, Méret és Hézag állítja a nyomtatható illesztést. |
+| {{ui:shape.washer}} | ISO 7089 szerinti lapos kerek alátét a csavarerő elosztásához vagy távtartáshoz. Válasszon Csavarméretet, vagy adjon meg saját átmérőket és vastagságot. |
+| {{ui:shape.finishingWasher}} | Domború rozetta alátét, amely tiszta felfekvést ad a süllyesztett csavarnak fán vagy burkolaton. A Csavarméret (M2–M20) állítja a furatot és a kúpot. |
+| {{ui:shape.turningKnob}} | Csillag, szárnyas, mutatós vagy recézett kézi forgatógomb csavarhoz, anyához, betéthez vagy tengelyhez. A Fogásforma és Középfészek igazodik a kötőelemhez. |
+| {{ui:shape.hinge}} | Egyben nyomtatott zsanér csapos, csap nélküli, kúpos, kiemelhető vagy pattintós kivitelben, csavarfuratokkal. A Hézag a szabad mozgást, a Szög a csukást mutatja. |
+| {{ui:shape.foldingHandle}} | Egyben nyomtatott lehajtható fogantyú, amely síkban fekszik a felületre vagy süllyesztett tálcába. A Fesztáv, Kinyúlás, Rögzítés és Hézag biztosítja a nyílást. |
+| {{ui:shape.dovetail}} | Csúszó fecskefarkas kötés, amely két alkatrészt egy tengely mentén összerögzít. Másolja le furatként Hézaggall, hogy a nyomtatott pár simán csússzon. |
+| {{ui:shape.pipeClamp}} | Egy vagy két csövet vagy kábelt tartó bilincs egyrészes gyűrűként, két félként, falipántként vagy P-klipként. A Csőátmérő, Bilincstípus és Csavar szabja meg. |
+
+**{{ui:library.section.enclosure}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Kerek csavaroszlop letört élű furattal hőbetétekhez vagy lemezcsavarokhoz burkolatokon belül. A Rögzítő típusa, Méret és Bordák erősítik. |
+| {{ui:shape.snapFit}} | Rugós bepattanó horog a párjával együtt, hogy a fedelek csavar nélkül zárjanak. A Rész, Alámetszés és Tartószög állítja a tartós vagy oldható kötést. |
+| {{ui:shape.latch}} | Külső kétcsapos csat dobozokhoz és fedelekhez külön csapokkal és rápattanó kengyellel. A Szélesség, Fogás és Csap-távolság igazodik a fedél pereméhez. |
+| {{ui:shape.rib}} | Egyenes merevítőborda vagy háromszögű sarokmerevítő vékony falak és fenéklapok erősítéséhez. A Talp opció szélesebb alapot ad a vetemedés ellen. |
+
+**{{ui:library.section.mechanics}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.spring}} | Csavarrugó, lapos hullámrugó vagy óraszerű spirálrugó rugalmas mechanizmusokhoz. A Rugóforma, Menetek és Huzal- vagy Szalagvastagság állítja a keménységet. |
+| {{ui:shape.gear}} | Egyenes, ferde, nyíl-, kúp-, belső fogazású, fogasléc, csiga, csigakerék vagy racsnis fogaskerék. A Típus, Fogszám és Modul biztosítja a tiszta kapcsolódást. |
+| {{ui:shape.wormGearSet}} | Összehangolt csigát és ívelt csigakereket helyez el kapcsolódva nagy áttételű derékszögű hajtásokhoz. A Modul, Kerékfogak és Csigabekezdések adják az áttételt. |
+| {{ui:shape.hirth}} | Önközpontosító homlokfogas tengelykapcsoló, amelynek fordított párja fix szögfokokban reteszel. A Fogak, Fogmagasság és Szimmetrikus vagy Fűrészprofil vezérli. |
+| {{ui:shape.pulley}} | 2 mm osztású GT2 vezérműszíj-tárcsa vagy ékszíjtárcsa peremekkel, aggyal és tengely- vagy csapágyfurattal. A Fogak, Szíjszélesség és Furat állítja be. |
+| {{ui:shape.ropePulley}} | Félkörívű hornyos kötélkorong oldalsó peremekkel zsinórokhoz, kötelekhez és bowdenekhez. A Kötélátmérő, Horonyátmérő és csapágyfészek határozza meg. |
+| {{ui:shape.bearing}} | Egyben nyomtatott siklócsapágy két koncentrikus gyűrűből 45°-os V-éllel, amely támasz nélkül forog. Válasszon Sablont (pl. 608) és Hézagot. |
+| {{ui:shape.stepperMotor}} | Méretpontos NEMA 17 léptetőmotor-sablon tartók és házak tervezéséhez. Hézaggall és Kinyúlással furatként kivágja a központosítót, csavarokat és kábelt. |
+
+**{{ui:library.section.systems}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Moduláris Gridfinity tárolódobozok és alaplapok 42 mm-es rácson elválasztókkal, címkével, merítőívvel és rakásoló peremmel. Rácsegységek, Magasság és Típus adja meg. |
+| {{ui:shape.toolInsert}} | Szerszámok vagy fotók körvonala köré vágott rendezőbetét, opcionálisan Gridfinity alapon. A Tálcaméret, Mélység és kivágások a párbeszédablakban állíthatók. |
+| {{ui:shape.sbcBoard}} | Méretpontos sablonok Raspberry Pi, ESP32, Arduino és más panelekhez dobozok tervezéséhez. Kinyúlással furatként tisztán vágják ki a portokat a házfalon. |
+| {{ui:shape.fan}} | Méretpontos sablonok 16 radiális fúvóhoz és axiális ventilátorhoz (pl. 5015, 4010) légcsatornákhoz. Kinyúlással furatként kivágják a lég- és csavarnyílásokat. |
+| {{ui:shape.vesaPlate}} | Lapos szerelőlap 75 × 75 mm vagy 100 × 100 mm VESA négyfuratos kiosztással monitorokhoz és mini PC-khez. A Minta, Vastagság és Furatátmérő szabja meg. |
+| {{ui:shape.energyChain}} | Spirálisan egyben nyomtatott energialánc mozgó kábelek vezetéséhez, opcionális rögzítővégekkel. A Méret (10×15 vagy 15×20), Hossz és Csapjáték állítja a futást. |
+| {{ui:shape.marbleTrack}} | Egyenes, ívelt vagy spirális pályaelemek golyópályákhoz és kisautókhoz, filament illesztőfuratokkal. A Típus, Lejtés, Fenékforma és Golyóátmérő adja a pályát. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.skadis}} | Akasztólap 5 × 15 mm-es résekhez 40 mm-es rácson, simán vagy J-horoggal, dupla karral, villával, polccal vagy csapokkal. A Horogstílus és Rögzítőfül állítja be. |
+| {{ui:shape.skadisBin}} | Nyitott tetejű falipanel-tároló hátoldali akasztókkal, címketartóval, fogómélyedésekkel és elválasztókkal. A Szélesség, Mélység, Elválasztók és Fül állítja be. |
+| {{ui:shape.skadisCup}} | Kerek vagy ovális tartópohár hátoldali akasztókkal tollakhoz, szerszámokhoz vagy flakonokhoz (0 fenéknél gyűrű). Az Átmérő, Mélység és Fenékvastagság formálja. |
+| {{ui:shape.skadisBoard}} | Nyomtatható perforált falipanel 5 × 15 mm-es résekkel 40 mm-es rácson, távtartókkal, könnyített mintával és puzzle osztással. Méret, Minta és Osztás adja meg. |
+| {{ui:shape.skadisRail}} | Szerelő hátlap függőleges kulcslyukrésekkel 25 mm-es rácson, amely kerek vagy nyolcszögletű fali csapokra csúszik. A Réstípus és Lapvastagság szabja meg. |
+| {{ui:shape.skadisRailPeg}} | Egyedi 20 mm-es kerek falicsap süllyesztett 4 mm-es csavarfurattal, amely a Slot Back laphoz illik. Csavarozza falra vagy lapra kiegészítők akasztásához. |
+| {{ui:shape.skadisOpenGrid}} | Moduláris openGrid falicsempe 28 mm-es cellaráccsal és szélső összekötő zsebekkel. Válassza a Full (6,8 mm, kétoldalas) vagy Lite (4 mm, csavaros) típust és cellaszámot. |
+| {{ui:shape.skadisOpenGridSnap}} | Elöl síkban fekvő klipsz, amely egy 28 mm-es openGrid cellába pattan saját tartó csoportosításához. Válasszon a táblához illő Full vagy Lite vastagságot. |
+| {{ui:shape.skadisOpenGridConnector}} | Kétvégű összekötő klipsz, amely két szomszédos openGrid lap szélső zsebeibe pattan, élről élre rögzítve őket. Full és Lite lapokhoz egyaránt illik. |
+| {{ui:shape.skadisTClip}} | Negyedfordulatos rögzítő, amely T-Clip Seat fészken át támasz nélkül zár az 5 × 15 mm-es résbe. Válasszon Standard vagy Sík kivitelt és Lapvastagságot. |
+| {{ui:shape.skadisTClipSeat}} | Süllyesztett fészek, amely a Nordic T-Clip zárat fogadja saját alkatrészen. Kapcsolja be a Furat vágása opciót a Falvastagsággal az automatikus kivágáshoz. |
+| {{ui:shape.skadisJoiner}} | Lapos hátoldali összekötő lap csapokkal, amely két perforált panel találkozását hidalja át a 40 mm-es rács megtartásával. A Lapvastagság és Hézag adja az illesztést. |
+| {{ui:shape.skadisEdgeJoiner}} | Alacsony profilú C-klipsz, amely két perforált tábla külső szélére csúszik rések takarása nélkül. A Lapvastagság és Hézag biztosítja a szoros fogást. |
+| {{ui:shape.skadisSnapPeg}} | Egyedi falipanel-csap beépített felső rugóval, amely 5 × 15 mm-es résbe pattan és nem esik ki levételkor. A Karhossz és Csúcsmagasság formálja. |
+| {{ui:shape.frenchCleat}} | Egymásba kapcsolódó 45°-os ferde falilécpár nehéz tárgyak biztos akasztásához. Válassza a Mindkettő, Fali vagy Akasztó lécet, majd Szöget, Hosszt és Csavarokat. |
+| {{ui:shape.shelfConnector}} | U-profilú összekötő fa vagy nyomtatott lapok polccá építéséhez sarok, T, kereszt, egyenes vagy 3D-sarok formában. Típus, Lapvastagság és Hézag adja az illesztést. |
+
+**{{ui:library.section.lettering}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.text}} | 3D feliratok beépített vagy saját betűtípussal, egyenesen, körív mentén vagy egyedi görbén. A Szöveg, Betűtípus, Magasság és Ív vagy Görbe beállítások formálják. |
+| {{ui:shape.braille}} | Nemzetközi szabványú (Marburg Medium) kiemelkedő tapintható Braille-pontok feliratokhoz és táblákhoz. Írja be a szöveget, és válassza a Grade 1 vagy Grade 2 fokozatot. |
+| {{ui:shape.nameTag}} | Kész kulcstartó vagy bőröndcímke emelt peremmel, füllel és egyedi szöveggel nyomtatható színrétegekben. A Szöveg, Perem, Furat helye és Betűtípus állítja be. |
+| {{ui:shape.iconTag}} | Nyomtatható jelvény könyvtári ikonnal, opcionális szöveggel, kerettel és akasztófüllel. Az Ikont, Alakot és Keretet a párbeszédablakban választhatja ki. |
+| {{ui:shape.qrCode}} | Kiemelt vagy süllyesztett 3D QR-kód linkekhez, Wi-Fi adatokhoz vagy névjegyekhez kétszínű nyomtatásra készen. Adja meg a tartalmat, a Modulméretet és Hibajavítást. |
+
+**{{ui:library.section.decorative}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.star}} | Többágú csillaghasáb díszekhez, pecsétekhez és dekoratív kivágásokhoz. Az Ágak és a Belső sugár változtatja éles csillagból tömör jelvénnyé. |
+| {{ui:shape.heart}} | Szimmetrikus 3D szív ajándékokhoz, medálokhoz és süteménykiszúrókhoz. Szélesség, Hossz és Magasság formálja; Üreges vagy Kiszúró opcióval keretté válik. |
+| {{ui:shape.crescent}} | Ívelt félhold ékszerekhez, medálokhoz és díszbetétekhez. A Belső eltolás és Méret szabályozza, hogy a sarló vékony vagy telt legyen. |
+| {{ui:shape.knurl}} | Kerek fogóhenger egyenes, keresztbe recézett vagy lágy kerek hornyokkal gombokhoz és nyelekhez. A Minta, Horonyszám, Mélység és Letörés adja a tapadást. |
+| {{ui:shape.patties}} | Ismétlődő lyukakkal vagy kiemelt motívumokkal (méhsejt, rács, csíkok, szívek) teli mintalap sablonokhoz és rácsokhoz. A Minta, Osztás és Keret állítja be. |
+| {{ui:shape.pictureFrame}} | Nyomtatható képkeret falccal, hátlappal, kitámasztóval vagy fali akasztóval fotókhoz és litofánokhoz. A Képszélesség, Képmagasság, Keret és Hátlap állítja be. |
+
+**{{ui:library.section.helpers}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.ruler}} | Élő mérővonalzó, amely a nézetablakban mutatja és szerkeszti az érintkező alakzatok méretét, és soha nem exportálódik. Állítsa fel függőlegesen magasságméréshez. |
+
+**{{ui:library.section.architecture}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Angol vidéki ajtók, rombuszos ablakok, istállóajtók, tetőablakok és kőkémények (8 rész) modellházakhoz. Válassza a Modellt és a Méretarányt (0–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Tégla városi ablakok, kapubejárók, kirakatok, téglaívek és falkoronák (13 rész) terepasztalokhoz. Válassza a Modellt, Méretarányt és Kivágást. |
+| {{ui:archPart.cat.viktorianisch}} | Viktoriánus ikeríves ablakok, tolóablakok, angol kirakatok, árkádok és dobozos zárterkélyek (5 rész) korabeli épületekhez. Válassza a Modellt és Méretarányt. |
+| {{ui:archPart.cat.industrie}} | Ipari öntöttvas gyárablakok, üzemkapuk, tolóajtók, fűrészfogas felülvilágítók és üreges kémények (8 rész). Válassza a Modellt, Méretarányt és Kivágást. |
+| {{ui:archPart.cat.western}} | Vadnyugati szalon lengőajtók, álhomlokzatok, előtetős verandaajtók és oromzati ablakok (4 rész) diorámákhoz. Válassza a Modellt és a Méretarányt. |
+| {{ui:archPart.cat.gotik}} | Gótikus mérműves csúcsíves ablakok, ikerlándzsák, katedrális rózsaablakok, portálok, lőrések és vízköpők (6 rész). Válassza a Modellt és a Méretarányt. |
+| {{ui:archPart.cat.schilder}} | Történelmi kovácsolt cégérek, címerpajzsok, akasztófás táblák és üzletfeliratok saját szöveggel (4 rész). Állítsa be a Szöveget és a Kétoldalas opciót. |
+| {{ui:archPart.cat.klassisch}} | Klasszikus európai íves, zsalugáteres és virágládás ablakok, ökörszemek, kazettás ajtók, pajtakapuk és erkélyek (9 rész). Válassza a Modellt és Méretarányt. |
+| {{ui:archPart.cat.dach}} | Nyereg-, háromszög-, dongás és félnyeregtetős tetőablakok, valamint füstölgő tetőkémény (5 rész) ferde tetőkre. Válassza a Modellt és a Tetőhajlásszöget. |
+| {{ui:shape.houseRoof}} | Komplett modellház-tető nyereg-, kontyolt, csonkakontyos, manzárd- vagy félnyeregtetőként, támasz nélküli lapos nyomtatáshoz. Típus, Hajlás és Eresz adja meg. |
+| {{ui:shape.corrugatedSheet}} | Hullámlemez tető- és falburkolat hullámos, trapéz, bordás, R-panel, Ag-panel vagy állókorcos profillal. A Profil, Osztás és Lemezvastagság állítja be. |
+| {{ui:shape.windowFrame}} | Lapos rácsos ablakkeret milliméterben mért egyenletes osztásokkal modellépületekhez. Az Oszlopok, Sorok, Keret és Osztóléc szélessége osztja fel. |
+| {{ui:shape.cagedLadder}} | Álló rögzített létra opcionális védőkosár-gyűrűkkel modellsilókhoz, tartályokhoz és ipari falakhoz. A Magasság, Fokok távolsága és Védőkosár szabja meg. |
+| {{ui:shape.entryStairs}} | Rövid modellbejárati lépcső felső pihenővel, tömör beton vagy nyitott fa stílusban korláttal. A Magasság, Lépcsőfokok, Stílus és Korlát állítja be. |
+| {{ui:shape.gratingPlatform}} | Ipari járdapalló tömör hátoldalú domborítással vagy nyitott rácsrostéllyal, külön kapcsolható korlátokkal és létranyílással. A Rács mód, Korlátok és Nyílás szabja meg. |
+
+**{{ui:library.section.bricks}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Lapos, 1 lap magas (3,2 mm) építőkocka-lemez felül bütykökkel, alul csövekkel padlókhoz és rétegekhez. A Hossz, Szélesség bütyökben és Játék adja meg. |
+| {{ui:brick.entry.tile}} | Sima, 1 lap magas csempe felső bütykök nélkül kész padlókhoz, tetőkhöz és szegélyekhez. A Hossz, Szélesség bütyökben és Játék határozza meg a méretet. |
+| {{ui:brick.entry.jumper}} | 1 lap magas eltoló lemez középre igazított félbütykös osztással a felső elemek elcsúsztatásához. A Hossz, Szélesség és Játék finomítja az illesztést. |
+| {{ui:brick.entry.corner}} | L alakú saroklemez (1 lap magas), amely falakat és szegélyeket vezet tisztán 90°-os sarkok körül. A Hossz, Szélesség és Lapmagasság állítja be. |
+| {{ui:brick.entry.baseplate}} | Nagy, lapos 16 × 16 bütykös alaplemez tömör aljjal, amely közvetlenül az asztalra fekszik. A Hossz, Szélesség bütyökben és Játék szabja meg a formátumot. |
+| {{ui:shape.brick}} | Szabványos 3 lap magas (9,6 mm) építőkocka 8 mm-es bütyökrácson, 2 × 4 bütyöktől indulva. A Hossz, Szélesség, Lapok és Játék állítja be a kockát. |
+| {{ui:brick.entry.slope}} | Klasszikus 45°-os tetőlejtő elem (3 lap magas) egy felső bütyöksorral ferde tetőkhöz és letörésekhez. A Hossz, Szélesség és Lapok változtatja a szöget. |
+| {{ui:brick.entry.slopeFlat}} | Enyhén lejtő tetőelem (2 × 4 bütyök) lapos tetőkhöz, rámpákhoz és motorháztetőkhöz. A Hossz, Szélesség és Lapmagasság állítja a dőlést. |
+| {{ui:brick.entry.slopeSteep}} | Magas, meredek 6 lapos lejtőelem hegyes oromzatokhoz, tornyokhoz és meredek falakhoz. A Hossz, Szélesség és Lapmagasság módosítja a meredekséget. |
+| {{ui:brick.entry.slopeInverted}} | Fordított lejtőelem alul befelé keskenyedő kinyúlással konzolokhoz, hajótestekhez és boltívekhez. A Hossz, Szélesség és Lapmagasság adja a formát. |
+| {{ui:brick.entry.ridge}} | Kétoldalas gerincelem, amely lezárja a két tetősík találkozásánál lévő csúcsot. A Hossz, Szélesség és Lapok igazítja a tetőhöz. |
+| {{ui:brick.entry.round}} | Hengeres kerek építőelem (2 × 2 bütyök, 3 lap magas) oszlopokhoz, tornyokhoz és tartályokhoz. Az Átmérő bütyökben, Lapok és Játék állítja be. |
+| {{ui:brick.entry.roundPlate}} | Vékony kerek lemez (1 × 1 bütyök, 1 lap magas) lámpákhoz, gombokhoz és kerek rétegekhez. Az Átmérő bütyökben és a Játék szabja meg a méretet. |
+| {{ui:brick.entry.cone}} | Elkeskenyedő kúpos építőelem felső bütyökkel toronysisakokhoz, rakétákhoz, kéményekhez és orrokhoz. Az Átmérő bütyökben és a Lapmagasság formálja. |
+| {{ui:brick.entry.arch}} | Áthidaló ívelem alul ívelt kivágással hidakhoz, kapukhoz és árkádokhoz. A Fesztáv, Szélesség és Lapmagasság állítja be a nyílást. |
+| {{ui:brick.entry.steps}} | Lépcsőzetes építőelem, amely soronként egy bütyökkel emelkedik hátrafelé miniatűr lépcsőkhöz. A Szélesség, Lépcsőmélység és Lapmagasság alkotja. |
+| {{ui:brick.entry.gutter}} | Bütyök nélküli csatornaelem végigfutó felső vályúval ereszcsatornákhoz, pályákhoz vagy kábelvezetéshez. A Hossz, Szélesség és Lapok állítja a profilt. |
+| {{ui:brick.type.figure}} | Egy darabból álló két bütykön álló figura az elejét jelző orral. A Lapmagasság módosításával gyerek vagy felnőtt alak készíthető belőle. |
+| {{ui:brick.type.movingFigure}} | Laposan elrendezett négyrészes figura, amelynek feje összeillesztés után forog, karjai pedig lendülnek. A Játék szabályozza a pattintós ízületek szorosságát. |
+| {{ui:brick.entry.pinHole}} | Gerendaelem az oldalán vízszintes kerek csapfuratokkal tengelyekhez és összekötő csapokhoz. A Hossz bütyökben, Szélesség és Játék határozza meg. |
+| {{ui:brick.entry.large}} | Dupla méretarányú építőkocka (16 mm bütyökosztás) nagy, kézre álló blokkokhoz és masszív építményekhez. A Hossz, Szélesség, Lapok és Játék adja meg. |
+| {{ui:brick.entry.mini}} | Fél méretarányú mini építőkocka (4 mm bütyökosztás) kompakt mikromodellekhez és finom részletekhez. A Hossz, Szélesség, Lapok és Játék állítja be. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.window}} | Magas, 4 bütyök széles ablakkeret (9 lap magas), amely közvetlenül az építőkocka falba pattan. A Hossz, Lapmagasság és Játék szabja méretre. |
+| {{ui:brick.entry.windowWide}} | Széles, 6 bütyök széles ablakkeret (6 lap magas) panoráma homlokzatokhoz és kirakatokhoz. A Hossz, Lapmagasság és Játék adja a nyílást. |
+| {{ui:brick.entry.door}} | Teljes magasságú, 4 bütyök széles ajtókeret (18 lap magas) figurák áthaladásához méretezve. A Hossz, Lapmagasság és Játék állítja az átjárót. |
+| {{ui:brick.entry.fence}} | Léces kerítés 4 bütyök szélességben (3 lap magas) korlátokhoz, udvarokhoz és erkélyekhez. A Hossz, Lapmagasság és Játék határozza meg. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Kis, 2 bütyök átmérőjű fogaskerék (16 fog) kereszt-tengelyfurattal a bütyökrácsban való kapcsolódáshoz. A Furat elforgatása vagy félfog-eltolás igazítja. |
+| {{ui:brick.entry.gearMedium}} | Közepes, 3 bütyök átmérőjű fogaskerék (24 fog) kereszt-tengelyfurattal. Két 3 bütykös fogaskerék pontosan 3 bütyök távolságban kapcsolódik. |
+| {{ui:brick.entry.gearLarge}} | Nagy, 5 bütyök átmérőjű fogaskerék (40 fog) kereszt-tengelyfurattal nagy lassító hajtásokhoz. A Furat elforgatása és a Játék igazítja a tengelyhez. |
+| {{ui:brick.entry.wheel}} | 3 bütyök széles építőkocka kerék kereszt-tengelyfurattal járművekhez és görgőkhöz, laposan nyomtatva. Az Átmérő bütyökben, Szélesség és Játék adja meg. |
+| {{ui:brick.entry.axleHole}} | 2 × 2-es lemez függőleges tengelyfurattal négy bütyök találkozásánál, hogy tengelyek egyenesen lefelé fussanak. A Hossz, Szélesség és Játék állítja be. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Kompakt 1 × 2-es zsanérlemez, amely elfordított párjával egy 1.75 mm-es filamentdarab tengelyen kapcsolódik. A Hossz, Szélesség és Játék állítja a csuklót. |
+| {{ui:brick.entry.hingeWide}} | Szélesebb 2 × 4-es zsanérlemez nehezebb fedelekhez, rámpákhoz és lehajtható falakhoz 1.75 mm-es filament csapon. A Hossz, Szélesség és Játék adja az illesztést. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Egyedi bütyöklyuk-rács tetszőleges lapos aljjal való csoportosításhoz, hogy saját formája rákattanjon a kockákra. A Hossz, Szélesség és Játék állítja a tartást. |
+| {{ui:brick.type.undersideHole}} | Egy lépésben kivágja az építőlemez teljes üreges alját és szorítócsöveit a saját formájába. A Hossz, Szélesség, Mélység és Játék szabályozza a tapadást. |
+| {{ui:brick.type.looseStuds}} | Alaplap nélküli különálló bütyökrács tetszőleges lapos tetőre helyezéshez, hogy a kockák rákattanjanak. A Hossz, Szélesség és Játék határozza meg. |
+
 ## Az alakzat beállításai
 
 Amint egy alakzat ki van jelölve, jobbra megjelennek a beállításai. Legfelül van a neve; a mellette lévő ceruzával ({{ui:outliner.rename}}) újat gépelhetsz. Az [[Enter]] megtartja, az [[Esc]] elveti, egy üres név pedig visszahozza az alakzat alapértelmezett nevét. Jobbrább a lakat zárolja az alakzatot a véletlen elmozdítás ellen, a szem pedig elrejti; a zárolt vagy elrejtett alakzat gombja narancssárgával van kitöltve, így egy pillantással látod az állapotát. A bal szélső nyíl a címsorukig összecsukja a beállításokat. Az alatta lévő kártyák a címükre kattintva nyílnak és csukódnak ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} és a különleges alakzatok kártyái); a layerling megjegyzi, melyeket hagytad nyitva, a következő alakzathoz és a következő látogatáshoz.

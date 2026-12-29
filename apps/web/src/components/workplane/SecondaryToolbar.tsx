@@ -1389,6 +1389,9 @@ export function SecondaryToolbar({
         className="shape-menu-item"
         key={shape.id}
         type="button"
+        data-tool-card={`shape-${shape.id}`}
+        data-help={shapeAssetLabel(shape)}
+        data-help-keep=""
         data-favorite-id={LIBRARY_TOOL_IDS.has(shape.id) ? undefined : `shape-${shape.id}`}
         title={tileTitle}
         aria-label={tileTitle}

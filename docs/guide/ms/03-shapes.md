@@ -61,6 +61,235 @@ Setiap bentuk dalam pustaka mengikut bahagiannya, lengkap dengan gambar dan nama
 
 {{shape-sheet}}
 
+**{{ui:library.section.basic}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.box}} | Blok segi empat tepat untuk dinding, plat dan perumah. Hidupkan Bingkai untuk menjadikannya rangka terbuka 12 batang, atau Bulat bucu untuk tepi lembut. |
+| {{ui:shape.roundedBox}} | Kotak dengan tepi menegak, atas dan bawah yang sudah dibulatkan. Tetapkan Bulat bucu dan Bulat atas/bawah, atau hidupkan Bingkai untuk rangka bulat. |
+| {{ui:shape.cylinder}} | Tiang bulat, cakera atau pasak dengan satu diameter. Kurangkan Sudut di bawah 360° untuk potongan pai, atau tetapkan Sisi untuk lengkung lebih licin. |
+| {{ui:shape.shapedCylinder}} | Silinder dengan bahagian atas dan bawah melengkung menjadi kubah, piring atau kanta. Atas, Bawah dan Bukaan membentuk permukaan atau menjadikannya gelang. |
+| {{ui:shape.slot}} | Batang bulat atau potongan slot berhujung separuh bulatan, juga untuk pelindung tali sawat. Hujung kecil menirus satu hujung sambil mengekalkan Jarak pusat. |
+| {{ui:shape.ellipse}} | Tiang atau cakera bujur dengan panjang dan lebar ditetapkan secara berasingan. Gunakan Sisi untuk mengawal kelicinan lengkung bujur. |
+| {{ui:shape.polygon}} | Prisma sekata dengan 3 hingga 24 sisi untuk segi tiga, poket nat heksagon dan tiang berbilang sisi. Sisi, Bulat bucu dan Depan rata menjajarkan sisi rata. |
+| {{ui:shape.wedge}} | Prisma segi tiga bersudut tegak untuk tanjakan, gusset dan pelekap bersudut. Taip Sudut cerun dan ketinggian akan dilaras automatik pada lebar sama. |
+| {{ui:shape.cove}} | Jalur cekung untuk membulatkan sudut dalam pertemuan dua dinding. Jejari cekung meratakan lengkung dan Land menumpulkan hujung nipis agar cetakan kemas. |
+| {{ui:shape.profileBar}} | Rasuk struktur dalam keratan I, T, U, C, Z, L, rel DIN, profil berslot atau sisipan slot. Pilih Jenis profil dan tetapkan ketebalan Web dan Bebibir. |
+| {{ui:shape.sphere}} | Bebola penuh untuk tombol, sendi bebola dan kubah hiasan. Tetapkan Diameter dan Sisi untuk mengawal saiz dan kelicinannya. |
+| {{ui:shape.cone}} | Silinder tirus atau kon runcing untuk corong, kaki dan muncung. Tetapkan Jejari atas 0 untuk hujung tajam atau lebih besar untuk kon terpenggal. |
+| {{ui:shape.curvedCone}} | Kon yang sisinya melengkung ke dalam seperti trompet atau ke luar seperti kubah. Tetapkan Diameter atas dan Lengkok untuk membentuk kembangan. |
+| {{ui:shape.pyramid}} | Piramid berbilang sisi (3 hingga 24 sisi) yang tapaknya kekal sekata apabila Sisi diubah. Tetapkan Saiz atas melebihi 0 untuk puncak rata. |
+| {{ui:shape.trapezohedron}} | Polihedron bermuka layang-layang dengan 3 hingga 24 sisi, lalainya dadu sepuluh sisi. Rata atas dan Rata bawah memotong hujung untuk bentuk permata. |
+| {{ui:shape.gemstone}} | Batu hiasan potongan bulat, zamrud, puteri, pir, markis atau cabochon untuk barang kemas. Belakang rata memotong bahagian bawah untuk cetakan tanpa sokongan. |
+| {{ui:shape.roof}} | Prisma segi tiga sama kaki yang diletak rata seperti bumbung curam. Seret pemegang atas untuk tinggi perabung sambil tapak kekal di plat. |
+| {{ui:shape.roundRoof}} | Separuh silinder yang diletakkan di sisi rata untuk gerbang, terowong dan penutup bulat. Tetapkan Sisi untuk lengkung licin atau cerunkan hujungnya. |
+| {{ui:shape.halfSphere}} | Hemisfera di atas tapak rata untuk kubah, kaki peralatan dan butang. Tetapkan Diameter dan Sisi untuk saiz serta kelicinan permukaan. |
+| {{ui:shape.paraboloid}} | Kubah parabola licin yang menirus ke hujung bulat untuk pemantul, muncung dan kaki. Tetapkan Diameter, Tinggi dan Sisi untuk membentuk lengkung. |
+| {{ui:shape.head}} | Model kepala dan topi keledar licin tanpa ciri muka untuk topi keledar cosplay dan patung. Mahkota, Rahang, Leher dan Atas melaras siluet. |
+| {{ui:shape.egg}} | Telur padu atau dua separuh berongga yang boleh diskru, diselit, diklik, berengsel atau terbelah. Bahagian memilih gaya sambungan dan Tapak rata menegakkannya. |
+| {{ui:shape.torus}} | Gelang bulat atau donat untuk pemegang, gasket dan gelung. Ketebalan tiub menetapkan tebal gelang manakala Sisi torus dan Langkah mengawal kelicinan. |
+| {{ui:shape.sector}} | Baji bulat rata atau slot melengkung dipotong mengikut Sudut 1 hingga 360°. Tambah Diameter dalam untuk segmen gelang dan Jejari hujung untuk hujung bulat. |
+| {{ui:shape.arrow}} | Anak panah rata lurus atau melengkung untuk menanda arah pada tombol dan perumah. Tukar antara lurus dan melengkung, atau tambah Kepala berkembar. |
+
+**{{ui:library.section.vessels}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.loft}} | Peralihan licin antara garis luar bawah dan atas yang berbeza, seperti segi empat ke bulat untuk penyesuai hos. Tetapkan Dinding dan Licin untuk lengkung S. |
+| {{ui:shape.tube}} | Paip berongga lurus atau sesendal berprofil bulat, segi empat, heksagon atau oktagon. Taip mana-mana dua daripada Diameter luar, Diameter dalam dan Dinding. |
+| {{ui:shape.bentTube}} | Paip atau saluran U dibina daripada hingga 12 segmen lurus dan selekoh untuk saluran dan kabel. Tetapkan Panjang, Sudut bengkok dan Guling setiap bahagian. |
+| {{ui:shape.vase}} | Bekas berukir dengan profil, rusuk, pintalan dan potongan boleh suai untuk pasu serta bakul hiasan. Tetapkan Tujuan, Profil dan Ketebalan dinding. |
+| {{ui:vase.purposePot}} | Pasu tanaman berbentuk klasik, tab atau mangkuk dengan lubang saliran dan piring, pasu dalam atau pelekap dinding pilihan. Tetapkan Lubang saliran dan Piring. |
+| {{ui:prop.vaseLamp}} | Tudung lampu tanpa sokongan berbentuk kon, loceng, kubah, tanglung atau dram dengan pemegang soket atau tapak lampu. Tetapkan Profil, Jejari soket dan Ruang mentol. |
+
+**{{ui:library.section.holes}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.counterbore}} | Lubang bertingkat silinder yang membenamkan skru kepala soket (DIN 912) di bawah permukaan. Pilih Saiz skru (M2–M30) atau hidupkan Lubang slot. |
+| {{ui:shape.countersink}} | Lubang kon yang menempatkan skru kepala benam (DIN 7991) rata dengan permukaan. Pilih Saiz skru atau hidupkan Kedua-dua belah untuk benam dua sisi. |
+| {{ui:shape.teardrop}} | Lubang skru mendatar dengan puncak runcing 45° supaya jambatan tidak melendut tanpa sokongan. Tetapkan Diameter dan Panjang untuk menembusi dinding. |
+| {{ui:shape.port}} | Potongan panel sisi untuk USB, HDMI, DisplayPort, RJ45, XT60, D-Sub, audio atau butang panel. Pilih Pratetap soket dan tambah Kelegaan untuk perumah cetakan. |
+| {{ui:shape.keyhole}} | Lubang slot lubang kunci di belakang bahagian untuk digantung pada skru atau paku dinding. Tetapkan Diameter kepala, Lebar batang dan Panjang slot. |
+| {{ui:threadInsert.title}} | Memotong lubang buta yang tepat untuk sisipan benang loyang tekan haba terus pada badan dipilih. Pilih saiz sisipan dan seret gelang ke mana-mana muka. |
+| {{ui:magnetPocket.title}} | Memotong poket terbenam dengan telaga gam lebih sempit di bawah untuk magnet bulat terus pada badan dipilih. Pilih Saiz magnet dan letak pada muka. |
+
+**{{ui:library.section.connections}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.thread}} | Rod berulir, skru berkepala dan pemacu, nat sepadan atau lubang berulir dalam saiz metrik, inci, paip atau botol. Tetapkan Peranan, Saiz dan Kelegaan. |
+| {{ui:shape.washer}} | Sesendal rata bulat mengikut piawaian ISO 7089 untuk mengagihkan beban bolt atau menjarakkan bahagian. Pilih Saiz skru atau taip dimensi luar, dalam dan tebal. |
+| {{ui:shape.finishingWasher}} | Sesendal roset berkubah yang memberi skru kepala benam dudukan kemas pada kayu atau penutup. Pilih Saiz skru (M2–M20) untuk lubang dan benam sepadan. |
+| {{ui:shape.turningKnob}} | Tombol tangan bintang, kepak, penunjuk atau beralur untuk bolt, nat, sisipan atau aci belian. Pilih Gaya cengkaman dan Poket tengah untuk pengikat anda. |
+| {{ui:shape.hinge}} | Engsel cetak setempat bergaya pin, tanpa pin, kon, angkat keluar atau klik dengan lubang skru pilihan. Tetapkan Kelegaan dan Sudut untuk pratonton lipatan. |
+| {{ui:shape.foldingHandle}} | Pemegang bawaan cetak setempat yang melipat rata ke permukaan atau ke dalam dulang terbenam. Tetapkan Rentang, Jangkauan, Jenis pelekap dan Ruang main. |
+| {{ui:shape.dovetail}} | Sambungan tanggam bajang gelangsar yang mengunci dua bahagian sepanjang satu paksi. Duplikasi sebagai lubang dengan Kelegaan supaya pasangan meluncur lancar. |
+| {{ui:shape.pipeClamp}} | Pengapit yang memegang satu atau dua paip atau kabel sebagai gelang sekeping, dua separuh, tali dinding atau klip-P. Tetapkan Diameter paip, Gaya dan Skru. |
+
+**{{ui:library.section.enclosure}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Tiang penyokong bulat berlubang serong untuk sisipan haba atau skru ketuk sendiri dalam perumah. Tetapkan Jenis pengikat, Saiz dan Gusset untuk kekuatan. |
+| {{ui:shape.snapFit}} | Cangkuk klik julur bersama penangkap sepadannya supaya penutup terkunci tanpa skru. Tetapkan Bahagian, Potong bawah dan Sudut tahan untuk kunci kekal atau boleh buka. |
+| {{ui:shape.latch}} | Selak klip luar dua pin untuk kotak dan penutup dengan pin berasingan serta klip pasang. Tetapkan Lebar, Cengkaman dan Jarak pin mengikut sambungan. |
+| {{ui:shape.rib}} | Rusuk pengukuh lurus atau gusset sudut segi tiga yang menguatkan dinding nipis dan lantai. Hidupkan Kaki untuk tapak lebih lebar melawan meleding. |
+
+**{{ui:library.section.mechanics}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.spring}} | Spring gegelung heliks, spring gelombang rata atau spring lingkaran jam untuk mekanisme anjal. Pilih Bentuk spring dan laras Lilitan serta ketebalan Dawai atau Jalur. |
+| {{ui:shape.gear}} | Gear taji, heliks, tulang hering, serong, gelang dalaman, rak, ulir atau ratcet. Tetapkan Jenis gear, Gigi dan Modul supaya gear bersirat dengan kemas. |
+| {{ui:shape.wormGearSet}} | Memasukkan pasangan ulir dan roda ulir berleher yang sudah dijajarkan bersirat untuk pacuan sudut tegak nisbah tinggi. Tetapkan Modul, Gigi roda dan Mula ulir. |
+| {{ui:shape.hirth}} | Cakera gandingan bergigi pemusatan sendiri yang salinan terbaliknya mengunci pada sudut diskret. Tetapkan Gigi, Tinggi gigi dan profil Simetri atau Gergaji. |
+| {{ui:shape.pulley}} | Takal tali sawat GT2 berpic 2 mm atau takal tali sawat V dengan bebibir, hab dan lubang aci motor atau galas. Tetapkan Gigi, Lebar tali sawat dan Lubang. |
+| {{ui:shape.ropePulley}} | Roda takal beralur dengan saluran separuh bulat dan bebibir sisi untuk tali dan kabel. Tetapkan Diameter tali, Diameter alur dan dudukan galas pilihan. |
+| {{ui:shape.bearing}} | Galas biasa cetak setempat daripada dua gelang sepusat dengan rabung V 45° yang berpusing tanpa sokongan. Pilih Pratetap galas (seperti 608) dan Kelegaan. |
+| {{ui:shape.stepperMotor}} | Templat motor pelangkah NEMA 17 bersaiz sebenar untuk mereka pelekap dan perumah. Tukar ke lubang dengan Kelegaan dan Jangkauan bagi bukaan aci, skru dan kabel. |
+
+**{{ui:library.section.systems}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Bekas storan Gridfinity modular dan plat tapak pada grid 42 mm, dengan pembahagi, label, cedokan dan bibir susun. Tetapkan Unit grid, Tinggi dan Jenis. |
+| {{ui:shape.toolInsert}} | Dulang penganjur ala buih dengan potongan mengikut bentuk alat atau foto, pilihan atas tapak Gridfinity. Tetapkan Saiz dulang, Kedalaman dan bentuk potongan. |
+| {{ui:shape.sbcBoard}} | Templat bersaiz sebenar untuk Raspberry Pi, ESP32, Arduino dan papan lain bagi rekaan perumah. Sebagai lubang dengan Jangkauan, port memotong dinding dengan kemas. |
+| {{ui:shape.fan}} | Templat bersaiz sebenar bagi 16 kipas penghembus jejarian dan kipas paksi (seperti 5015 atau 4010) untuk saluran dan pelekap. Sebagai lubang untuk bukaan udara dan skru. |
+| {{ui:shape.vesaPlate}} | Plat pelekap rata dengan corak empat lubang VESA 75 × 75 mm atau 100 × 100 mm untuk monitor dan PC mini. Tetapkan Corak, Ketebalan dan Diameter lubang. |
+| {{ui:shape.energyChain}} | Rantai seret cetak setempat disusun secara lingkaran untuk membimbing kabel bergerak bersama hujung pelekap pilihan. Tetapkan Saiz (10×15 atau 15×20), Panjang dan Main. |
+| {{ui:shape.marbleTrack}} | Bahagian trek lurus, melengkung atau lingkaran untuk laluan guli dan kereta mainan dengan lubang pin filamen. Tetapkan Jenis, Cerun, Bentuk lantai dan Diameter guli. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.skadis}} | Plat cangkuk papan pasak untuk slot 5 × 15 mm pada grid 40 mm, polos atau bercangkuk J, lengan berkembar, garpu, rak atau pin. Tetapkan Gaya cangkuk dan Kunci klik. |
+| {{ui:shape.skadisBin}} | Kotak simpanan papan pasak terbuka di atas dengan cangkuk belakang, poket label pilihan, takuk cengkaman dan pembahagi. Tetapkan Lebar, Kedalaman, Pembahagi dan Kunci. |
+| {{ui:shape.skadisCup}} | Cawan papan pasak bulat atau bujur dengan cangkuk belakang untuk pen, alat atau tin semburan (lantai 0 menjadi gelang). Tetapkan Diameter, Kedalaman dan Lantai. |
+| {{ui:shape.skadisBoard}} | Papan pasak boleh cetak dengan slot 5 × 15 mm pada grid 40 mm, peruang dinding, corak ringan dan belahan teka-teki pilihan. Tetapkan Saiz, Corak dan Belahan. |
+| {{ui:shape.skadisRail}} | Plat belakang pelekap dengan slot lubang kunci menegak pada grid 25 mm yang meluncur ke pasak dinding bulat atau oktagon. Tetapkan Jenis slot dan Ketebalan plat. |
+| {{ui:shape.skadisRailPeg}} | Pasak dinding bulat 20 mm tunggal dengan lubang skru benam 4 mm yang sepadan dengan Slot Back. Skru pada dinding atau papan untuk menggantung aksesori. |
+| {{ui:shape.skadisOpenGrid}} | Jubin dinding openGrid modular pada grid sel 28 mm dengan poket penyambung tepi. Pilih Full (6.8 mm, dua sisi) atau Lite (4 mm, berskru) dan bilangan sel. |
+| {{ui:shape.skadisOpenGridSnap}} | Klip rata hadapan yang klik ke dalam sel openGrid 28 mm supaya anda boleh menggabungkan pemegang sendiri. Pilih ketebalan Full atau Lite mengikut papan. |
+| {{ui:shape.skadisOpenGridConnector}} | Klip dua hujung yang klik ke dalam poket tepi dua papan openGrid bersebelahan untuk menguncinya tepi ke tepi. Muat untuk papan Full dan Lite. |
+| {{ui:shape.skadisTClip}} | Pengikat papan pasak suku pusingan yang mengunci melalui T-Clip Seat ke slot 5 × 15 mm tanpa sokongan. Pilih Standard atau Rata dan Ketebalan papan. |
+| {{ui:shape.skadisTClipSeat}} | Soket terbenam yang memegang Nordic T-Clip pada bahagian anda sendiri. Hidupkan Potong lubang dengan Ketebalan dinding agar lubang pelekap dipotong automatik. |
+| {{ui:shape.skadisJoiner}} | Plat belakang rata berpasak yang merentangi sambungan di belakang dua papan pasak agar grid slot 40 mm kekal sejajar. Tetapkan Ketebalan papan dan Kelegaan. |
+| {{ui:shape.skadisEdgeJoiner}} | Klip-C berprofil rendah yang meluncur di atas tepi luar pertemuan dua papan pasak tanpa menghalang slot. Tetapkan Ketebalan papan dan Kelegaan untuk pegangan kemas. |
+| {{ui:shape.skadisSnapPeg}} | Pasak papan pasak tunggal dengan spring atas terbina dalam yang klik ke satu slot 5 × 15 mm dan kekal kukuh apabila barang diangkat. Tetapkan Panjang lengan dan Hujung. |
+| {{ui:shape.frenchCleat}} | Sepasang rel dinding cerun 45° berpaut untuk menggantung barang berat dengan selamat dan mudah diangkat. Pilih Kedua-dua, Dinding atau Penyangkut, Sudut, Panjang dan Skru. |
+| {{ui:shape.shelfConnector}} | Pendakap saluran-U yang menyambung papan kayu atau cetakan menjadi rak berbentuk sudut, T, silang, lurus atau sudut 3D. Tetapkan Jenis, Ketebalan papan dan Kelegaan. |
+
+**{{ui:library.section.lettering}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.text}} | Huruf 3D dalam fon terbina dalam atau fon anda sendiri, lurus, sepanjang lengkok bulatan atau pada lengkung tersuai. Tetapkan Teks, Fon, Tinggi dan pilihan Lengkok. |
+| {{ui:shape.braille}} | Titik Braille sentuh timbul mengikut piawaian antarabangsa (Marburg Medium) untuk label dan papan tanda. Taip teks anda dan pilih terjemahan Gred 1 atau Gred 2. |
+| {{ui:shape.nameTag}} | Tag kunci atau bagasi siap sedia dengan sempadan timbul, lubang tali dan teks tersuai dalam lapisan warna boleh cetak. Tetapkan Teks, Sempadan, Posisi lubang dan Fon. |
+| {{ui:shape.iconTag}} | Lencana atau tag boleh cetak menggabungkan ikon dari pustaka dengan teks, sempadan dan lubang gantung pilihan. Pilih Ikon, Bentuk dan Bingkai dalam dialognya. |
+| {{ui:shape.qrCode}} | Kod QR 3D timbul atau terbenam untuk pautan, log masuk Wi-Fi atau kad kenalan, sedia untuk cetakan dua warna. Taip kandungan dan tetapkan Saiz modul serta Pembetulan ralat. |
+
+**{{ui:library.section.decorative}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.star}} | Prisma bintang berbilang bucu untuk hiasan, cop dan potongan hiasan. Tetapkan Bucu dan Jejari dalam untuk beralih daripada sinar tajam kepada lencana tebal. |
+| {{ui:shape.heart}} | Bentuk hati 3D simetri untuk hadiah, loket dan pemotong biskut. Tetapkan Lebar, Panjang dan Tinggi, atau gabungkan dengan Berongga dan Pemotong biskut. |
+| {{ui:shape.crescent}} | Bentuk bulan sabit melengkung untuk barang kemas, loket dan tatahan hiasan. Laraskan Ofset dalam dan Saiz untuk menjadikan sabit nipis atau penuh. |
+| {{ui:shape.knurl}} | Silinder cengkaman bulat dengan alur lurus, silang berlian atau bulat lembut untuk tombol dan pemegang alat. Tetapkan Corak, Bilangan alur, Kedalaman dan Serong hujung. |
+| {{ui:shape.patties}} | Plat bercorak penuh lubang berulang atau motif timbul (sarang lebah, grid, jalur, hati) untuk stensil, jeriji dan cop. Pilih Corak, Jarak dan Sempadan. |
+| {{ui:shape.pictureFrame}} | Bingkai boleh cetak dengan lekuk tetingkap, plat belakang, kaki atau penyangkut dinding untuk foto dan litofan. Tetapkan Lebar gambar, Tinggi gambar, Sempadan dan Belakang. |
+
+**{{ui:library.section.helpers}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:shape.ruler}} | Pembaris pengukur langsung yang memaparkan dan mengedit saiz bentuk bersentuhan terus di ruang pandang dan tidak dieksport. Tegakkan untuk mengukur ketinggian. |
+
+**{{ui:library.section.architecture}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Pintu kotej Inggeris, tingkap bertimbal berlian, pintu kandang terbelah, tingkap atap kening dan cerobong batu (8 bahagian) untuk rumah model. Pilih Model dan Skala (O–N). |
+| {{ui:archPart.cat.klinker_stadthaus}} | Tingkap rumah bandar bata, pintu gerbang kereta, muka kedai, gerbang bata dan penutup dinding (13 bahagian) untuk susun atur model. Pilih Model, Skala dan Potongan. |
+| {{ui:archPart.cat.viktorianisch}} | Tingkap berkembar gerbang Victoria, tingkap gelangsar Georgia, muka kedai Inggeris, arked dan anjung kotak (5 bahagian) untuk bangunan lama. Pilih Model dan Skala. |
+| {{ui:archPart.cat.industrie}} | Tingkap kilang besi tuang industri, pintu kilang pancaran matahari, pintu gelangsar, tingkap bumbung gergaji dan cerobong berongga (8 bahagian). Pilih Model, Skala dan Potongan. |
+| {{ui:archPart.cat.western}} | Pintu kepak salun Old West, muka hadapan palsu, pintu beranda berkanopi dan tingkap pedimen (4 bahagian) untuk diorama Barat. Pilih Model dan Skala. |
+| {{ui:archPart.cat.gotik}} | Tingkap tracery runcing Gothik, lanset berkembar, tingkap mawar katedral, portal berbumbung, celah panah dan gargoil naga (6 bahagian). Pilih Model dan Skala. |
+| {{ui:archPart.cat.schilder}} | Pendakap papan tanda kedai bersejarah gantung, perisai jata, papan tanda gantung Barat dan papan muka kedai dengan teks tersuai (4 bahagian). Tetapkan Teks dan Dua sisi. |
+| {{ui:archPart.cat.klassisch}} | Tingkap gerbang Eropah klasik, tingkap berdaun dan berkotak bunga, mata lembu bulat, pintu berpanel, pintu bangsal dan tingkap anjung (9 bahagian). Pilih Model dan Skala. |
+| {{ui:archPart.cat.dach}} | Tingkap atap pelana, segi tiga, tong dan condong serta cerobong bumbung sedia asap (5 bahagian) yang mendarat tepat di bumbung cerun. Pilih Model dan Sudut bumbung. |
+| {{ui:shape.houseRoof}} | Bumbung rumah model lengkap gaya pelana, limas, separuh limas, gambrel, mansard atau condong yang dicetak rata tanpa sokongan. Tetapkan Jenis bumbung, Cerun dan Jualan. |
+| {{ui:shape.corrugatedSheet}} | Bumbung dan dinding logam beralun berprofil gelombang, trapezoid, rusuk, panel-R, panel-Ag atau kelim berdiri. Tetapkan Jenis profil, Pic dan Ketebalan kepingan. |
+| {{ui:shape.windowFrame}} | Bingkai tingkap grid rata dengan panel sekata diukur dalam milimeter untuk bangunan model. Tetapkan Lajur, Baris, Sempadan dan Lebar pembahagi. |
+| {{ui:shape.cagedLadder}} | Tangga tetap menegak dengan gelung sangkar keselamatan pilihan untuk silo model, tangki dan dinding industri. Tetapkan Tinggi, Jarak anak tangga dan Sangkar keselamatan. |
+| {{ui:shape.entryStairs}} | Anak tangga masuk bangunan model pendek dengan pelantar atas dalam gaya konkrit padu atau kayu terbuka berpagar. Tetapkan Kenaikan, Anak tangga, Gaya dan Pagar. |
+| {{ui:shape.gratingPlatform}} | Dek laluan industri dengan jeriji timbul padu atau jeriji palang terbuka dan pagar setiap tepi bersama bukaan tangga. Tetapkan Mod jeriji, Pagar dan Bukaan. |
+
+**{{ui:library.section.bricks}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Bata penyepit rata setinggi 1 plat (3.2 mm) dengan stud di atas dan tiub di bawah untuk lantai dan lapisan. Tetapkan Panjang stud, Lebar dan Ruang main. |
+| {{ui:brick.entry.tile}} | Jubin penyepit licin setinggi 1 plat tanpa stud di atas untuk lantai kemas, permukaan atas dan kemasan. Tetapkan Panjang stud, Lebar dan Ruang main. |
+| {{ui:brick.entry.jumper}} | Plat ofset setinggi 1 plat dengan penjajaran separuh stud berpusat supaya bata atas beralih separuh stud. Tetapkan Panjang stud, Lebar dan Ruang main. |
+| {{ui:brick.entry.corner}} | Plat sudut penyepit berbentuk L (tinggi 1 plat) yang membelok dinding dan kemasan mengelilingi sudut 90° dengan kemas. Tetapkan Panjang, Lebar dan Tinggi plat. |
+| {{ui:brick.entry.baseplate}} | Plat asas rata besar 16 × 16 stud dengan bahagian bawah padu yang diletakkan terus di atas meja. Tetapkan Panjang stud, Lebar dan Ruang main. |
+| {{ui:shape.brick}} | Bata penyepit standard setinggi 3 plat (9.6 mm) pada grid stud 8 mm, bermula pada 2 × 4 stud. Tetapkan Panjang, Lebar, Plat dan Ruang main. |
+| {{ui:brick.entry.slope}} | Bata cerun bumbung 45° standard (tinggi 3 plat) dengan satu baris stud atas untuk bumbung cerun dan serong. Tetapkan Panjang, Lebar dan Plat. |
+| {{ui:brick.entry.slopeFlat}} | Bata cerun bersudut rendah landai (2 × 4 stud) untuk bumbung landai, tanjakan dan hud kenderaan. Tetapkan Panjang, Lebar dan Plat untuk melaras sudut. |
+| {{ui:brick.entry.slopeSteep}} | Bata cerun curam setinggi 6 plat untuk tebar layar tajam, menara dan dinding curam. Tetapkan Panjang, Lebar dan Plat untuk menukar kecerunan. |
+| {{ui:brick.entry.slopeInverted}} | Bata cerun terbalik yang jorokannya melandai ke dalam di bahagian bawah untuk korbel, badan kapal dan gerbang. Tetapkan Panjang, Lebar dan Plat. |
+| {{ui:brick.entry.ridge}} | Bata perabung cerun dua sisi yang menutup puncak pertemuan dua cerun bumbung. Tetapkan Panjang, Lebar dan Plat agar sepadan dengan bumbung. |
+| {{ui:brick.entry.round}} | Bata bulat silinder setinggi 3 plat (2 × 2 stud) untuk tiang, menara dan tangki. Tetapkan Diameter dalam stud, Plat dan Ruang main. |
+| {{ui:brick.entry.roundPlate}} | Plat bulat nipis setinggi 1 plat (1 × 1 stud) untuk lampu, butang dan lapisan bulat. Tetapkan Diameter dalam stud dan Ruang main. |
+| {{ui:brick.entry.cone}} | Bata kon bulat tirus dengan stud di atas untuk menara runcing, roket, cerobong dan muncung. Tetapkan Diameter dalam stud dan Tinggi plat. |
+| {{ui:brick.entry.arch}} | Bata merentang dengan potongan melengkung di bawah untuk jambatan, pintu gerbang dan arked. Tetapkan Panjang rentang, Lebar dan Tinggi plat. |
+| {{ui:brick.entry.steps}} | Bata bertangga yang naik satu baris stud pada satu masa ke belakang untuk tangga mini. Tetapkan Lebar, Kedalaman tangga dan Tinggi plat. |
+| {{ui:brick.entry.gutter}} | Bata saluran tanpa stud dengan palung di bahagian atas untuk talang bumbung, trek atau laluan kabel. Tetapkan Panjang, Lebar dan Plat. |
+| {{ui:brick.type.figure}} | Patung bata mini sekeping berdiri di atas dua stud dengan hidung menandakan bahagian hadapan. Laras Tinggi plat untuk menjadikannya kanak-kanak atau dewasa. |
+| {{ui:brick.type.movingFigure}} | Patung bata empat bahagian dibentangkan rata supaya kepala berpusing dan lengan berayun selepas diklik bersama. Laras Ruang main untuk sendi lebih ketat atau longgar. |
+| {{ui:brick.entry.pinHole}} | Bata rasuk dengan lubang pin bulat mendatar di sisinya untuk gandar dan pin penyambung. Tetapkan Panjang dalam stud, Lebar dan Ruang main. |
+| {{ui:brick.entry.large}} | Bata penyepit skala berganda (pic stud 16 mm) untuk blok bersaiz kanak-kanak dan binaan besar kukuh. Tetapkan Panjang, Lebar, Plat dan Ruang main. |
+| {{ui:brick.entry.mini}} | Bata penyepit mini skala separuh (pic stud 4 mm) untuk model mikro kompak dan perincian halus. Tetapkan Panjang, Lebar, Plat dan Ruang main. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:brick.entry.window}} | Bingkai tingkap penyepit tinggi lebar 4 stud (tinggi 9 plat) yang klik terus ke dalam dinding bata. Tetapkan Panjang, Tinggi plat dan Ruang main. |
+| {{ui:brick.entry.windowWide}} | Bingkai tingkap penyepit lebar 6 stud (tinggi 6 plat) untuk muka rumah panoramik dan tingkap kedai. Tetapkan Panjang, Tinggi plat dan Ruang main. |
+| {{ui:brick.entry.door}} | Bingkai pintu penyepit tinggi penuh lebar 4 stud (tinggi 18 plat) bersaiz untuk dilalui patung bata. Tetapkan Panjang, Tinggi plat dan Ruang main. |
+| {{ui:brick.entry.fence}} | Pagar penyepit berbilah lebar 4 stud (tinggi 3 plat) untuk susur tangan, halaman dan balkoni. Tetapkan Panjang, Tinggi plat dan Ruang main. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Gear penyepit kecil 2 stud (16 gigi) dengan lubang gandar silang yang bersirat pada grid stud. Tetapkan Putaran lubang atau ofset separuh gigi untuk penjajaran. |
+| {{ui:brick.entry.gearMedium}} | Gear penyepit sederhana 3 stud (24 gigi) dengan lubang gandar silang untuk rangkaian gear bata nisbah pertengahan. Dua gear 3 stud bersirat tepat pada jarak 3 stud. |
+| {{ui:brick.entry.gearLarge}} | Gear penyepit besar 5 stud (40 gigi) dengan lubang gandar silang untuk pacuan pengurangan tinggi. Tetapkan Putaran lubang dan Ruang main untuk gandar anda. |
+| {{ui:brick.entry.wheel}} | Roda bata lebar 3 stud dengan lubang gandar silang untuk kenderaan dan takal, dicetak rata. Tetapkan Diameter dalam stud, Lebar dan Ruang main. |
+| {{ui:brick.entry.axleHole}} | Plat penyepit 2 × 2 dengan lubang gandar menegak berpusat di pertemuan empat stud supaya aci terus menembus ke bawah. Tetapkan Panjang, Lebar dan Ruang main. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Plat engsel penyepit 1 × 2 kompak yang berpasangan dengan salinan terbalik pada sepotong filamen 1.75 mm sebagai pin. Tetapkan Panjang, Lebar dan Ruang main. |
+| {{ui:brick.entry.hingeWide}} | Plat engsel penyepit 2 × 4 lebih lebar untuk penutup berat, tanjakan dan dinding bata lipat pada pin filamen 1.75 mm. Tetapkan Panjang, Lebar dan Ruang main. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Bentuk | Kegunaan |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Grid potongan lubang stud individu untuk digabungkan dengan mana-mana bahagian bawah rata supaya bentuk anda klik pada bata. Tetapkan Panjang, Lebar dan Ruang main. |
+| {{ui:brick.type.undersideHole}} | Memotong bahagian bawah berongga penuh dengan tiub cengkaman plat penyepit ke dalam bentuk anda dalam satu langkah. Tetapkan Panjang, Lebar, Kedalaman plat dan Ruang main. |
+| {{ui:brick.type.looseStuds}} | Grid stud longgar tanpa plat tapak untuk diletakkan dan digabungkan pada mana-mana permukaan atas rata supaya bata klik di atas. Tetapkan Panjang, Lebar dan Ruang main. |
+
 ## Tetapan bentuk
 
 Sebaik sahaja sesuatu bentuk dipilih, tetapannya akan muncul di sebelah kanan. Di bahagian atas ialah namanya; ikon pensel di sebelahnya ({{ui:outliner.rename}}) membolehkan anda menaip nama baharu. [[Enter]] menyimpannya, [[Esc]] membatalkan, dan nama yang kosong mengembalikan nama lalai bentuk tersebut. Lebih jauh ke kanan, ikon mangga mengunci bentuk daripada tergerak secara tidak sengaja dan ikon mata menyembunyikannya. Anak panah di hujung kiri melipat tetapan ke bawah hingga ke bar tajuknya. Kad-kad di bawah boleh dibuka dan ditutup dengan mengklik tajuknya ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} serta kad bagi bentuk-bentuk khas); layerling mengingati kad mana yang anda biarkan terbuka, untuk bentuk seterusnya dan lawatan anda yang berikutnya.

@@ -149,6 +149,12 @@ export function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Width and height of a PNG file, read from its IHDR chunk; null if unreadable. */
+export function pngSize(buffer) {
+  if (buffer.length < 24 || buffer.readUInt32BE(0) !== 0x89504e47 || buffer.readUInt32BE(4) !== 0x0d0a1a0a) return null;
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
 /** Width and height of a WebP file, read from its header; null if unreadable. */
 export function webpSize(buffer) {
   if (buffer.length < 30 || buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WEBP") return null;
@@ -1256,8 +1262,18 @@ export function sectionLeads(markdown, position) {
  * about it, the address of their section and the tool's picture (toolPictureName). The text is
  * found by what a translation keeps: the place of its heading and the name of the button, `{{ui:key}}`.
  */
-export function toolCards({ cards, chapters, english, messages, language, imageSrc, imageSize }) {
+export function toolCards({ cards, chapters, english, messages, language, imageSrc, imageSize, shapeIcon }) {
   const result = {};
+  const tableCache = new Map();
+  const tableRowsFor = (body, position) => {
+    const cacheKey = `${body.length}:${position}`;
+    let rows = tableCache.get(cacheKey);
+    if (!rows) {
+      rows = sectionTableRows(body, position);
+      tableCache.set(cacheKey, rows);
+    }
+    return rows;
+  };
   for (const [id, source] of Object.entries(cards)) {
     const where = `${language}: the help card of "${id}"`;
     const chapter = chapters.find((entry) => entry.number === source.chapter);
@@ -1269,7 +1285,7 @@ export function toolCards({ cards, chapters, english, messages, language, imageS
     const token = source.key ? `{{ui:${source.key}}}` : "";
     let written;
     if (source.from === "table") {
-      const rows = sectionTableRows(chapter.body, position);
+      const rows = tableRowsFor(chapter.body, position);
       const row = rows.find((cells) => cells.some((cell) => cell.includes(token)));
       const cellIndex = row ? row.findIndex((cell) => cell.includes(token)) : -1;
       written = cellIndex >= 0 ? row[cellIndex + 1] : undefined;
@@ -1290,11 +1306,12 @@ export function toolCards({ cards, chapters, english, messages, language, imageS
     const text = plainText(renderInline(written, { language, messages, references: undefined }));
     const picture = toolPictureName(id);
     const size = imageSize(picture);
+    const fallbackIcon = !size && id.startsWith("shape-") ? shapeIcon?.(id.slice("shape-".length)) : null;
     const heading = headingIds(chapter.body)[position];
     result[id] = {
       t: toolCardText(text, { name: messages[source.key], fromName: source.fromKey, after: messages[source.after], most: source.sentences, long: source.long }),
       u: `/${GUIDE_LANGUAGES[language].dir}/${chapter.slug}.html#${heading || source.section}`,
-      ...(size ? { p: imageSrc(picture), w: size.width, h: size.height } : {}),
+      ...(size ? { p: imageSrc(picture), w: size.width, h: size.height } : fallbackIcon ? { p: fallbackIcon.src, w: fallbackIcon.width, h: fallbackIcon.height } : {}),
     };
   }
   return result;
@@ -1620,6 +1637,17 @@ export async function buildGuide({ log = console.log } = {}) {
   const englishImageSizes = new Map(
     await Promise.all(englishWebps.map(async (file) => [file.slice(0, -5), webpSize(await readFile(join(englishImageDir, file)))])),
   );
+  const shapeIconCache = new Map();
+  for (const section of SHAPE_LIBRARY_SECTIONS) {
+    for (const id of section.shapes) {
+      const rel = shapeLibraryIcon(id);
+      const full = join(publicDirectory, rel);
+      if (existsSync(full)) {
+        const size = pngSize(await readFile(full));
+        if (size) shapeIconCache.set(id, { src: `/${rel.replace(/^\/+/, "")}`, width: size.width, height: size.height });
+      }
+    }
+  }
 
   // Every language sits in a folder under guide/ (English in guide/ itself), so the whole tree goes at once,
   // before any of it is written. The folders the languages had in the top folder until 1.216 go too: a checkout
@@ -1758,6 +1786,7 @@ export async function buildGuide({ log = console.log } = {}) {
       cards: TOOL_CARDS, chapters, english: effective.en, messages, language,
       imageSrc: (name) => `/${ownPictures.has(name) ? strings.dir : GUIDE_LANGUAGES.en.dir}/img/${name}.webp`,
       imageSize: (name) => imageSizes.get(name) ?? null,
+      shapeIcon: (shapeId) => shapeIconCache.get(shapeId) ?? null,
     });
     writes.push(writeFile(join(outputRoot, "tool-cards.json"), JSON.stringify(helpCards)));
     await Promise.all(writes);
