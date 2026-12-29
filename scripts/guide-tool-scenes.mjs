@@ -389,23 +389,54 @@ export const toolScenes = Object.fromEntries([
     (ctx) => make(ctx, "screwBoss", { screwBossFastener: "insert", screwBossSize: "M5", screwBossDiameter: 12, height: 22, screwBossGussets: 0, color: BLUE }),
     (ctx, id) => ctx.mcp("update_object", { id, screwBossGussets: 4, width: 28, depth: 28, screwBossGussetHeight: 17, screwBossGussetThickness: 2.2, color: ORANGE }), { frame: 48, apart: true }),
   toolScene("shape-rib",
-    (ctx) => make(ctx, "rib", { ribStyle: "straight", width: 46, depth: 4, height: 22, ribThickness: 4, ribTop: "round", ribFoot: false, color: BLUE }),
-    (ctx, id) => ctx.mcp("update_object", { id, ribStyle: "gusset", width: 32, height: 26, ribThickness: 4, ribFoot: true, ribFootShape: "oval", ribFootThickness: 2, color: ORANGE }), { frame: 60, apart: true }),
-  toolScene("shape-foldingHandle",
     async (ctx) => {
-      const res = await ctx.mcp("create_folding_handle", { mount: "external", span: 58, reach: 32, grip: 10, armWidth: 7, thickness: 7 });
-      const id = res.object?.id ?? res.id ?? (await all(ctx))[0];
-      await ctx.mcp("ungroup_objects", { ids: [id] });
-      for (const part of await all(ctx)) await ctx.mcp("update_object", { id: part, color: BLUE });
-      return null;
+      const floor = await make(ctx, "box", { x: 0, z: 0, width: 46, depth: 46, height: 5, elevation: 0, color: BLUE });
+      const wall = await make(ctx, "box", { x: -20.5, z: 0, width: 5, depth: 46, height: 30, elevation: 5, color: BLUE });
+      const res = await ctx.mcp("group_objects", { ids: [floor, wall] });
+      return res.object?.id ?? res.id ?? (await all(ctx))[0];
     },
     async (ctx) => {
-      await ctx.clearScene();
-      const res = await ctx.mcp("create_folding_handle", { mount: "recessed", span: 58, reach: 32, grip: 10, armWidth: 7, thickness: 7 });
-      const next = res.object?.id ?? res.id ?? (await all(ctx))[0];
-      await ctx.mcp("ungroup_objects", { ids: [next] });
-      for (const part of await all(ctx)) await ctx.mcp("update_object", { id: part, color: ORANGE });
-    }, { frame: 96, apart: true }),
+      for (const z of [-12, 12]) {
+        await make(ctx, "rib", {
+          x: -7, z, elevation: 5,
+          width: 22, depth: 4, height: 24,
+          ribStyle: "gusset", ribFoot: false, color: ORANGE,
+        });
+      }
+    }, { face: "front-right-top", frame: 66 }),
+  toolScene("shape-foldingHandle",
+    async (ctx) => {
+      const base = await make(ctx, "box", { x: 0, z: 0, width: 78, depth: 46, height: 10, elevation: 0, color: BLUE });
+      const res = await ctx.mcp("create_folding_handle", { mount: "external", span: 40, reach: 28, grip: 9, armWidth: 7, thickness: 7, pin: 3.5, play: 0.3 });
+      const handleId = res.object?.id ?? res.id;
+      await ctx.mcp("update_object", { id: handleId, elevation: 10 });
+      await ctx.mcp("ungroup_objects", { ids: [handleId] });
+      const shapes = (await ctx.mcp("get_scene")).shapes.filter((s) => s.id !== base);
+      const handleNames = new Set(["Eye", "Arm", "Bar"]);
+      for (const part of shapes) {
+        await ctx.mcp("update_object", { id: part.id, color: handleNames.has(part.name) ? ORANGE : BLUE });
+      }
+      return { base };
+    },
+    async (ctx, { base }) => {
+      const shapes = (await ctx.mcp("get_scene")).shapes.filter((s) => s.id !== base);
+      const eye = shapes.find((s) => s.name === "Eye");
+      const arms = shapes.filter((s) => s.name === "Arm");
+      const bar = shapes.find((s) => s.name === "Bar");
+      if (!eye || !arms.length || !bar) throw new Error("folding handle parts not found");
+      const pinZ = eye.position.z;
+      const pinY = arms[0].position.elevation + arms[0].dimensions.height / 2;
+      for (const part of [...arms, bar]) {
+        const minDz = part.position.z - part.dimensions.depth / 2 - pinZ;
+        await ctx.mcp("update_object", {
+          id: part.id,
+          z: pinZ,
+          elevation: pinY + minDz,
+          depth: part.dimensions.height,
+          height: part.dimensions.depth,
+        });
+      }
+    }, { face: "front-right-top", frame: 86 }),
 ]);
 
 function settingScene(id, before, after, opts) {
@@ -588,15 +619,14 @@ export const guideFeatureScenes = Object.fromEntries([
     async (ctx) => {
       const outer = await make(ctx, "roundedBox", { width: 46, depth: 46, height: 10, cornerFillet: 8, color: BLUE });
       const hole = await make(ctx, "cylinder", { width: 20, depth: 20, height: 18, elevation: -4, hole: true });
-      const res = await ctx.mcp("group_objects", { ids: [outer, hole] });
-      return res.object?.id ?? res.id ?? (await all(ctx))[0];
+      const grouped = await ctx.mcp("group_objects", { ids: [outer, hole] });
+      const tmpId = grouped.object?.id ?? grouped.id ?? (await all(ctx))[0];
+      const sketch = await ctx.mcp("sketch_from_outline", { ids: [tmpId], height: 10, color: BLUE });
+      const sketchId = sketch.object?.id ?? sketch.id;
+      await ctx.mcp("delete_objects", { ids: [tmpId] });
+      return sketchId;
     },
-    async (ctx, id) => {
-      await ctx.mcp("delete_objects", { ids: [id] });
-      const outer = await make(ctx, "roundedBox", { width: 50, depth: 50, height: 10, cornerFillet: 10, color: ORANGE });
-      const inner = await make(ctx, "roundedBox", { width: 42, depth: 42, height: 18, elevation: -4, cornerFillet: 6, hole: true });
-      await ctx.mcp("group_objects", { ids: [outer, inner] });
-    }, { frame: 64 }),
+    (ctx, id) => ctx.mcp("update_object", { id, stroke: { width: 3.5, align: "inside" }, color: ORANGE }), { frame: 64 }),
 ]);
 
 Object.assign(guideFeatureScenes, guideDiagramScenes);
