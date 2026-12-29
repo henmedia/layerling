@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
@@ -1551,31 +1550,8 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
     }
     partVolumes[root] += signedVolumes[triangle];
   }
-  let hasPositive = false;
-  let hasNegative = false;
   let volume = 0;
-  for (const root of parts) {
-    const partVolume = partVolumes[root];
-    if (partVolume > 0) hasPositive = true;
-    else if (partVolume < 0) hasNegative = true;
-    volume += Math.abs(partVolume);
-  }
-  // A closed mesh with mixed-sign components may hold internal cavities (negative volume inside a positive shell):
-  // subtract cavities by nesting rather than adding their absolute volumes.
-  if (hasPositive && hasNegative && boundaryEdges === 0 && nonManifoldEdges === 0) {
-    const vertices: Array<[number, number, number]> = [];
-    const faces: Array<[number, number, number]> = [];
-    for (let index = 0; index < positions.length; index += 9) {
-      const base = vertices.length;
-      vertices.push(
-        [positions[index], positions[index + 1], positions[index + 2]],
-        [positions[index + 3], positions[index + 4], positions[index + 5]],
-        [positions[index + 6], positions[index + 7], positions[index + 8]],
-      );
-      faces.push([base, base + 1, base + 2]);
-    }
-    volume = Math.abs(closedMeshVolume(vertices, faces));
-  }
+  for (const root of parts) volume += Math.abs(partVolumes[root]);
 
   return {
     triangleCount,

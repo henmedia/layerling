@@ -70,8 +70,8 @@ function join(name: string, parts: Part[]): MeshData {
   return { name, vertices, faces };
 }
 
-describe("Audit gp44-07: removeLooseSplinters preserves closed internal cavities", () => {
-  it("keeps a small closed cavity (< 0.5 mm3) inside a box while still dropping external splinters", () => {
+describe("Audit gp44-07: removeLooseSplinters keeps the outer shell", () => {
+  it("still takes a tiny bubble (< 0.5 mm3) a cut left inside a box, as it takes a splinter beside it", () => {
     const outer = box([0, 0, 0], [20, 20, 20]);
     // 0.6 x 0.6 x 0.6 closed cavity (-0.216 mm3 < SPLINTER_MAX_VOLUME = 0.5).
     const cavity = box([9.7, 9.7, 9.7], [10.3, 10.3, 10.3], true);
@@ -79,9 +79,9 @@ describe("Audit gp44-07: removeLooseSplinters preserves closed internal cavities
     const mesh = join("hollow-with-splinter", [outer, cavity, externalSplinter]);
 
     const cleaned = removeLooseSplinters(mesh);
-    expect(cleaned.removed).toBe(1);
-    expect(cleaned.mesh.faces.length).toBe(outer.faces.length + cavity.faces.length);
-    expect(closedMeshVolume(cleaned.mesh.vertices, cleaned.mesh.faces)).toBeCloseTo(20 ** 3 - 0.6 ** 3, 3);
+    expect(cleaned.removed).toBe(2);
+    expect(cleaned.mesh.faces.length).toBe(outer.faces.length);
+    expect(closedMeshVolume(cleaned.mesh.vertices, cleaned.mesh.faces)).toBeCloseTo(20 ** 3, 3);
   });
 
   it("does not let a finely tessellated cavity displace a 12-triangle outer box as the largest piece", () => {
@@ -97,8 +97,8 @@ describe("Audit gp44-07: removeLooseSplinters preserves closed internal cavities
     expect(expectedVol).toBeCloseTo(outerVol + cavitySignedVol, 5);
 
     const cleaned = removeLooseSplinters(mesh);
-    expect(cleaned.removed).toBe(0);
-    expect(cleaned.mesh.faces.length).toBe(mesh.faces.length);
-    expect(closedMeshVolume(cleaned.mesh.vertices, cleaned.mesh.faces)).toBeCloseTo(expectedVol, 4);
+    expect(cleaned.removed).toBe(1);
+    expect(cleaned.mesh.faces.length).toBe(outer.faces.length);
+    expect(closedMeshVolume(cleaned.mesh.vertices, cleaned.mesh.faces)).toBeCloseTo(outerVol, 4);
   });
 });

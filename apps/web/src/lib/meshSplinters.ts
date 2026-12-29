@@ -486,14 +486,9 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   candidates.forEach((root) => {
     const bounds = box.get(root)!;
     const boxVolume = (bounds[3] - bounds[0]) * (bounds[4] - bounds[1]) * (bounds[5] - bounds[2]);
-    const rawVolume = volume.get(root) ?? 0;
-    const solid = Math.abs(rawVolume);
+    const solid = Math.abs(volume.get(root) ?? 0);
     if (solid < SPLINTER_NO_VOLUME) {
       splinters.add(root);
-      return;
-    }
-    // A closed negative-volume shell enclosed inside a positive-volume body is an internal cavity, never a loose splinter.
-    if (!openRoots.has(root) && isEnclosedNegative(root)) {
       return;
     }
     if (Math.max(bounds[3] - bounds[0], bounds[4] - bounds[1], bounds[5] - bounds[2]) >= SPLINTER_MAX_SIZE) return;
