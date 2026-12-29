@@ -443,115 +443,51 @@ function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null 
     return [x, y, z];
   });
 
-  let faces: [number, number, number][] = [];
+  const faces: [number, number, number][] = [];
+  // Every edge, numbered in the order the triangles first run it, with how often it is used (3 stands for more as
+  // well) and the direction the last triangle runs along it.
+  const table = new EdgeTable(mesh.faces.length * 3);
+  const edgeAt = new Int32Array(table.capacity);
+  const uses = new Uint8Array(mesh.faces.length * 3);
+  const runFrom = new Int32Array(mesh.faces.length * 3);
+  const runTo = new Int32Array(mesh.faces.length * 3);
+  let edgeCount = 0;
   for (const face of mesh.faces) {
     const a = remap[face[0]];
     const b = remap[face[1]];
     const c = remap[face[2]];
     if (a === b || b === c || c === a) continue;
     faces.push([a, b, c]);
+    for (let corner = 0; corner < 3; corner += 1) {
+      const from = corner === 0 ? a : corner === 1 ? b : c;
+      const to = corner === 0 ? b : corner === 1 ? c : a;
+      const slot = table.slot(from, to);
+      if (table.added) {
+        edgeAt[slot] = edgeCount;
+        edgeCount += 1;
+      }
+      const edge = edgeAt[slot];
+      if (uses[edge] < 3) uses[edge] += 1;
+      runFrom[edge] = from;
+      runTo[edge] = to;
+    }
   }
 
-  const collectOpenEdges = (list: [number, number, number][]) => {
-    const table = new EdgeTable(list.length * 3);
-    const edgeAt = new Int32Array(table.capacity);
-    const uses = new Uint8Array(list.length * 3);
-    const runFrom = new Int32Array(list.length * 3);
-    const runTo = new Int32Array(list.length * 3);
-    let edgeCount = 0;
-    for (const [a, b, c] of list) {
-      for (let corner = 0; corner < 3; corner += 1) {
-        const from = corner === 0 ? a : corner === 1 ? b : c;
-        const to = corner === 0 ? b : corner === 1 ? c : a;
-        const slot = table.slot(from, to);
-        if (table.added) {
-          edgeAt[slot] = edgeCount;
-          edgeCount += 1;
-        }
-        const edge = edgeAt[slot];
-        if (uses[edge] < 3) uses[edge] += 1;
-        runFrom[edge] = from;
-        runTo[edge] = to;
-      }
-    }
-    const next = new Map<number, number[]>();
-    let openEdges = 0;
-    for (let edge = 0; edge < edgeCount; edge += 1) {
-      const count = uses[edge];
-      if (count > 2) return null;
-      if (count !== 1) continue;
-      const from = runFrom[edge];
-      const to = runTo[edge];
-      const targets = next.get(from);
-      if (targets) targets.push(to);
-      else next.set(from, [to]);
-      openEdges += 1;
-    }
-    return { next, openEdges };
-  };
-
-  let collected = collectOpenEdges(faces);
-  if (!collected) return null;
-  if (collected.openEdges === 0) return { vertices, faces, caps: [], open: 0 };
-
-  // Two seam corners within 1e-5 mm that straddled a 1e5 grid boundary leave false open edges; merge them before capping rims.
-  const loose = [...new Set([...collected.next.keys(), ...[...collected.next.values()].flat()])].filter((v) => {
-    const p = vertices[v];
-    return Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]);
-  });
-  if (loose.length >= 2) {
-    const tol = 1e-5;
-    let loX = Infinity, hiX = -Infinity, loY = Infinity, hiY = -Infinity, loZ = Infinity, hiZ = -Infinity;
-    for (const v of loose) {
-      const [x, y, z] = vertices[v];
-      if (x < loX) loX = x; if (x > hiX) hiX = x;
-      if (y < loY) loY = y; if (y > hiY) hiY = y;
-      if (z < loZ) loZ = z; if (z > hiZ) hiZ = z;
-    }
-    const sx = hiX - loX, sy = hiY - loY, sz = hiZ - loZ;
-    const axis: 0 | 1 | 2 = sx >= sy && sx >= sz ? 0 : sy >= sz ? 1 : 2;
-    loose.sort((a, b) => vertices[a][axis] - vertices[b][axis]);
-    const parent = new Int32Array(vertices.length);
-    for (let i = 0; i < vertices.length; i += 1) parent[i] = i;
-    const find = (v: number): number => {
-      let r = v;
-      while (parent[r] !== r) r = parent[r];
-      while (parent[v] !== v) { const nxt = parent[v]; parent[v] = r; v = nxt; }
-      return r;
-    };
-    let merged = false;
-    for (let i = 0; i < loose.length; i += 1) {
-      const vi = loose[i];
-      const pi = vertices[vi];
-      for (let j = i + 1; j < loose.length; j += 1) {
-        const vj = loose[j];
-        const pj = vertices[vj];
-        if (pj[axis] - pi[axis] > tol) break;
-        if (Math.abs(pj[0] - pi[0]) <= tol && Math.abs(pj[1] - pi[1]) <= tol && Math.abs(pj[2] - pi[2]) <= tol) {
-          const ra = find(vi), rb = find(vj);
-          if (ra !== rb) {
-            if (ra < rb) parent[rb] = ra;
-            else parent[ra] = rb;
-            merged = true;
-          }
-        }
-      }
-    }
-    if (merged) {
-      const remapped: [number, number, number][] = [];
-      for (const [a, b, c] of faces) {
-        const ra = find(a), rb = find(b), rc = find(c);
-        if (ra !== rb && rb !== rc && ra !== rc) remapped.push([ra, rb, rc]);
-      }
-      const nextCollected = collectOpenEdges(remapped);
-      if (nextCollected) {
-        faces = remapped;
-        collected = nextCollected;
-        if (collected.openEdges === 0) return { vertices, faces, caps: [], open: 0 };
-      }
-    }
+  // Each open edge as its triangle runs it: from -> to.
+  const next = new Map<number, number[]>();
+  let openEdges = 0;
+  for (let edge = 0; edge < edgeCount; edge += 1) {
+    const count = uses[edge];
+    if (count > 2) return null;
+    if (count !== 1) continue;
+    const from = runFrom[edge];
+    const to = runTo[edge];
+    const list = next.get(from);
+    if (list) list.push(to);
+    else next.set(from, [to]);
+    openEdges += 1;
   }
-  const { next } = collected;
+  if (openEdges === 0) return { vertices, faces, caps: [], open: 0 };
 
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   for (const [x, y, z] of vertices) {

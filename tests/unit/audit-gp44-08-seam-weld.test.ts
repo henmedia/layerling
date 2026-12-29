@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { exactOfferFits } from "@/lib/exactOfferCheck";
-import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { segmentMesh, weldMesh } from "@/lib/meshSurfaceSegments";
-import type { MeshData } from "@/lib/editorMeshCore";
 
-function makeStraddlingCylinder(radius: number, seamEps: number, dropOneCapTri = false): number[] {
+function makeStraddlingCylinder(radius: number, seamEps: number): number[] {
   const segs = 24;
   const height = 20;
   const soup: number[] = [];
@@ -23,27 +21,46 @@ function makeStraddlingCylinder(radius: number, seamEps: number, dropOneCapTri =
     pushTri(b0, t0, t1);
     pushTri(b0, t1, b1);
     pushTri([0, 0, 0], b0, b1);
-    if (!(dropOneCapTri && i === 5)) pushTri([0, height, 0], t1, t0);
+    pushTri([0, height, 0], t1, t0);
   }
   return soup;
 }
 
-function soupToMeshData(soup: number[]): MeshData {
-  const vertices: [number, number, number][] = [];
-  const faces: [number, number, number][] = [];
-  for (let i = 0; i + 8 < soup.length; i += 9) {
-    const b = vertices.length;
-    vertices.push(
-      [soup[i], soup[i + 1], soup[i + 2]],
-      [soup[i + 3], soup[i + 4], soup[i + 5]],
-      [soup[i + 6], soup[i + 7], soup[i + 8]],
-    );
-    faces.push([b, b + 1, b + 2]);
+function makeStraddlingSphere(radius: number, seamEps: number, poleEps: number): number[] {
+  const wSegs = 24;
+  const hSegs = 16;
+  const soup: number[] = [];
+  const pushTri = (a: number[], b: number[], c: number[]) => soup.push(...a, ...b, ...c);
+  const pt = (u: number, v: number) => {
+    const phi = (u / wSegs) * Math.PI * 2;
+    const theta = (v / hSegs) * Math.PI;
+    let x = radius * Math.sin(theta) * Math.cos(phi);
+    const y = radius * Math.cos(theta);
+    let z = radius * Math.sin(theta) * Math.sin(phi);
+    if (u === wSegs && seamEps !== 0) {
+      x += seamEps * 0.3;
+      z += seamEps;
+    }
+    if ((v === 0 || v === hSegs) && poleEps !== 0) {
+      x += Math.cos(phi) * poleEps;
+      z += Math.sin(phi) * poleEps;
+    }
+    return [x, y, z];
+  };
+  for (let v = 0; v < hSegs; v += 1) {
+    for (let u = 0; u < wSegs; u += 1) {
+      const p00 = pt(u, v);
+      const p10 = pt(u + 1, v);
+      const p01 = pt(u, v + 1);
+      const p11 = pt(u + 1, v + 1);
+      if (v > 0) pushTri(p00, p10, p11);
+      if (v < hSegs - 1) pushTri(p00, p11, p01);
+    }
   }
-  return { name: "cyl", vertices, faces };
+  return soup;
 }
 
-describe("Audit gp44-08: grid-straddling UV seam welding in Make exact and hole fill", () => {
+describe("Audit gp44-08: grid-straddling UV seam welding in Make exact", () => {
   it("welds 2 nm UV seams straddling the 1e-4 mm grid boundary in weldMesh and exactOfferFits", () => {
     // 10.000049 and 10.000051 lie 2e-6 mm apart on opposite sides of the 10.00005 rounding line.
     const soup = makeStraddlingCylinder(10.000049, 2e-6);
@@ -54,12 +71,13 @@ describe("Audit gp44-08: grid-straddling UV seam welding in Make exact and hole 
     expect(exactOfferFits(soup)).toBe(true);
   });
 
-  it("closes real holes on a mesh whose UV seam straddles the 1e-5 mm grid boundary", () => {
-    // 10.000004 and 10.000006 lie 2e-6 mm apart on opposite sides of the 10.000005 rounding line.
-    const soup = makeStraddlingCylinder(10.000004, 2e-6, true);
-    const repaired = closeSmallMeshHoles(soupToMeshData(soup));
-    expect(repaired.closed).toBe(1);
-    expect(repaired.open).toBe(0);
+  it("welds curved spheres with 2e-5 mm seam and pole jitter across grid boundaries", () => {
+    const soup = makeStraddlingSphere(15, 2e-5, 2e-5);
+    const welded = weldMesh(soup);
+    const seg = segmentMesh(welded);
+    expect(seg).not.toBeNull();
+    expect(seg!.regions.some((r) => r.surface.kind === "sphere")).toBe(true);
+    expect(exactOfferFits(soup)).toBe(true);
   });
 
   it("leaves already-closed curved meshes unchanged", () => {
