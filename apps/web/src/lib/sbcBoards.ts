@@ -1101,6 +1101,10 @@ export function normalizeSbcBoardSettings(input: unknown): SbcBoardSettings | nu
 export function sbcBoardHasRibbon(board: SbcBoard) {
   return board.parts.some((part) => part.ribbon);
 }
+/** A ribbon connector set inside the board that needs a cable way out through a wall (not one already standing at the edge). */
+export function sbcBoardHasRibbonSide(board: SbcBoard) {
+  return board.parts.some((part) => part.ribbon && part.kind !== "connector");
+}
 export function sbcBoardHasGpio(board: SbcBoard) {
   return board.parts.some((part) => part.gpio);
 }

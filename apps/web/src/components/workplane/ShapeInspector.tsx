@@ -584,7 +584,7 @@ import {
   pattiesTiltApplies,
   type PattiesSettings,
 } from "@/lib/pattiesPattern";
-import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, normalizeSbcBoardSettings, SBC_BOARDS, SBC_BOARD_ORDER, sbcBoardHasButtons, sbcBoardHasGpio, sbcBoardHasLens, sbcBoardHasRibbon, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
+import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, normalizeSbcBoardSettings, SBC_BOARDS, SBC_BOARD_ORDER, sbcBoardHasButtons, sbcBoardHasGpio, sbcBoardHasLens, sbcBoardHasRibbon, sbcBoardHasRibbonSide, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_BACK_DEPTH, DEFAULT_BACK_FILL, DEFAULT_BACK_SIZE, MAX_BACK_LENGTH, MAX_BACK_SIZE, MIN_BACK_DEPTH, MIN_BACK_SIZE, normalizeTagBack, tagBackLines, tagBackMaxDepth } from "@/lib/tagBack";
 import { ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconTagFitCount, layersOnlyRecolored, MAX_ICON_TAG_WIDTH, MAX_ICON_TAGS, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, type IconLayerStack } from "@/lib/iconTag";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
@@ -14498,16 +14498,16 @@ function SbcBoardCard({ shapeId, controls, workspace, disabled, onInteractionAct
           </label>
           <p className="name-tag-hint">{t("sbcBoard.reachHint")}</p>
           {sbcBoardHasRibbon(SBC_BOARDS[controls.settings.board]) ? (
-            <>
-              <label className="check-property sbc-board-ribbon-up">
-                <input type="checkbox" checked={controls.settings.ribbonUp === true} disabled={disabled || busy} data-testid="sbc-board-ribbon-up" onChange={(event) => regenerate({ ribbonUp: event.currentTarget.checked })} />
-                <span>{t("sbcBoard.ribbonUp")}</span>
-              </label>
-              <label className="check-property sbc-board-ribbon-side">
-                <input type="checkbox" checked={controls.settings.ribbonSide === true} disabled={disabled || busy} data-testid="sbc-board-ribbon-side" onChange={(event) => regenerate({ ribbonSide: event.currentTarget.checked })} />
-                <span>{t("sbcBoard.ribbonSide")}</span>
-              </label>
-            </>
+            <label className="check-property sbc-board-ribbon-up">
+              <input type="checkbox" checked={controls.settings.ribbonUp === true} disabled={disabled || busy} data-testid="sbc-board-ribbon-up" onChange={(event) => regenerate({ ribbonUp: event.currentTarget.checked })} />
+              <span>{t("sbcBoard.ribbonUp")}</span>
+            </label>
+          ) : null}
+          {sbcBoardHasRibbonSide(SBC_BOARDS[controls.settings.board]) ? (
+            <label className="check-property sbc-board-ribbon-side">
+              <input type="checkbox" checked={controls.settings.ribbonSide === true} disabled={disabled || busy} data-testid="sbc-board-ribbon-side" onChange={(event) => regenerate({ ribbonSide: event.currentTarget.checked })} />
+              <span>{t("sbcBoard.ribbonSide")}</span>
+            </label>
           ) : null}
           {sbcBoardHasGpio(SBC_BOARDS[controls.settings.board]) ? (
             <label className="check-property sbc-board-gpio-up">
