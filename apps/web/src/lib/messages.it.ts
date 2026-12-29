@@ -9836,4 +9836,5 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "vaseCheck.lampWall": "Lampada a parete: la metà anteriore del paralume, aperta in alto e in basso. La piastra posteriore con i fori per le viti è un pezzo a sé (accessorio); il paralume si infila e si incolla, e la luce, per esempio un disco LED, sta sulla piastra.",
   "vaseCheck.lampWallVaseMode": "Lampada a parete in modalità vaso: lo slicer stampa anche la parete posteriore piatta. Per appenderla, fora la parete posteriore o incollala.",
   // End of lampshade.
+  "status.designStillEmpty": "Questo progetto è ancora vuoto.",
 };

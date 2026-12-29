@@ -9832,4 +9832,5 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "背板を部品として並べる",
   "vaseCheck.lampWall": "壁付けライト：シェードの前半分で、上下が開いています。ねじ穴のある背板は別の部品（付属品）です。シェードをはめて接着し、光源（LED ディスクなど）は背板に付けます。",
   "vaseCheck.lampWallVaseMode": "花びんモードの壁付けライト：スライサーが平らな背面も一緒に印刷します。掛けるには背面に穴をあけるか、接着します。",
+  "status.designStillEmpty": "このデザインはまだ空です。",
 };

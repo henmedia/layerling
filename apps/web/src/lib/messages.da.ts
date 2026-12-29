@@ -9833,4 +9833,5 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "vaseCheck.lampWall": "Væglampe: skærmens forreste halvdel, åben foroven og forneden. Bagpladen med skruehullerne er en del for sig (tilbehør); skærmen sættes på og limes, og lyset – f.eks. en LED-skive – sidder på pladen.",
   "vaseCheck.lampWallVaseMode": "Væglampe i vasetilstand: sliceren printer den flade bagvæg med. Bor i bagvæggen, eller lim den op for at hænge den.",
   // End of lampshade.
+  "status.designStillEmpty": "Dette design er stadig tomt.",
 };

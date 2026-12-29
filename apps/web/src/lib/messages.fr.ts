@@ -9835,4 +9835,5 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "vaseCheck.lampWall": "Applique murale : la moitié avant de l'abat-jour, ouverte en haut et en bas. La plaque arrière avec les trous de vis est une pièce à part (accessoire) ; l'abat-jour s'emboîte et se colle, et la lumière – un disque LED par exemple – se fixe sur la plaque.",
   "vaseCheck.lampWallVaseMode": "Applique en mode vase : le trancheur imprime aussi la paroi arrière plate. Pour l'accrocher, percez la paroi arrière ou collez-la.",
   // End of lampshade.
+  "status.designStillEmpty": "Ce design est encore vide.",
 };

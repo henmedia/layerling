@@ -149,7 +149,8 @@ html[data-focus-bar="over-panels"] .workplane-stage > .workspace-modal {
   height: 20px;
 }
 
-.focus-mode-bar .editor-home-control svg {
+.focus-mode-bar .editor-home-control svg,
+.focus-mode-bar .editor-new-design-control svg {
   width: 22px;
   height: 22px;
 }

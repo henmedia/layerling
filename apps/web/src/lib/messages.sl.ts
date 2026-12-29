@@ -10511,4 +10511,5 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.lampWall": "Stenska svetilka: sprednja polovica senčnika, zgoraj in spodaj odprta. Zadnja plošča z luknjami za vijake je samostojen del (dodatek); senčnik se natakne in prilepi, luč – na primer LED-disk – pa sedi na plošči.",
   "vaseCheck.lampWallVaseMode": "Stenska svetilka v načinu vaze: rezalnik natisne tudi ravno zadnjo steno. Za obešanje zadnjo steno prevrtaj ali prilepi.",
   // End of lampshade.
+  "status.designStillEmpty": "Ta projekt je še vedno prazen.",
 };

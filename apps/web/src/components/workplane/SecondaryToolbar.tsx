@@ -40,7 +40,7 @@ import { ribbonCollapsePriority, ribbonFoldOf, useRibbonFold } from "@/lib/ribbo
 import { ribbonLabel } from "@/lib/ribbonLabel";
 import { normalizePolygonSides, normalizeStarInnerPercent, SKETCH_POLYGON_MAX_SIDES, SKETCH_POLYGON_MIN_SIDES, SKETCH_STAR_MAX_INNER_PERCENT, SKETCH_STAR_MIN_INNER_PERCENT } from "@/lib/sketchPrimitives";
 import { SketchBoltCircleIcon, SketchEllipseIcon, SketchHalfCircleIcon, SketchPieSliceIcon, ToolbarAlignIcon, ToolbarMoldIcon, ToolbarAttachmentsIcon, ToolbarBuildPlatesIcon, ToolbarCenterOnWorkplaneIcon, ToolbarChamferIcon, ToolbarCaretDownIcon, ToolbarAdapterIcon, ToolbarCookieCutterIcon, ToolbarFlexiIcon, ToolbarLidIcon,
-  ToolbarCableChannelIcon, ToolbarMouldingIcon, ToolbarRuinIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarBlendIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
+  ToolbarCableChannelIcon, ToolbarMouldingIcon, ToolbarRuinIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarNewDesignIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarBlendIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
 import { type SketchPrimitive, type SketchTool } from "../SketchWorkspace";
 import { CommandPalette, type PaletteCommand } from "./CommandPalette";
 import type { NavlibCategory } from "@/lib/navlib";
@@ -66,7 +66,7 @@ import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
 /** Die Befehle der Suche, die im Verlaufsblick wach bleiben: sie aendern nichts am Entwurf. */
 // Attachments open read-only in the history view (attachmentsLocked), as their File button does.
-export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "guide", "shortcuts", ...VIEW_STEP_COMMANDS.map(({ id }) => id)]);
+export const HISTORY_VIEW_COMMANDS = new Set(["history", "export", "attachments", "new-design", "guide", "shortcuts", ...VIEW_STEP_COMMANDS.map(({ id }) => id)]);
 export type ToolbarMode = "geometry" | "sketch";
 
 export const sketchReferenceIcons = {
@@ -382,6 +382,7 @@ export function SecondaryToolbar({
   onSketchFinish,
   onSketchCancel,
   onHome,
+  onNewDesign,
   focusMode = false,
   onFocusModeChange,
   viewMode = null,
@@ -616,6 +617,8 @@ export function SecondaryToolbar({
   onSketchFinish: () => void;
   onSketchCancel: () => void;
   onHome?: () => void;
+  /** Starts a fresh 3D design straight from the editor (Discussion #3185). Omitted in embedded editors. */
+  onNewDesign?: () => void;
   /** Focus mode (Discussion #1554): the title row gives way to a small bar over the view. */
   focusMode?: boolean;
   onFocusModeChange?: (on: boolean) => void;
@@ -1567,6 +1570,7 @@ export function SecondaryToolbar({
     ];
     const settingsCommand = plain("settings", t("editor.workspaceSettings"), t("editor.group.help"), true, () => window.dispatchEvent(new Event("layerling:open-workspace-settings")), { icon: ToolbarSettingsIcon });
     const detailsCommand = onEditProjectDetails ? [plain("name-and-description", t("dashboard.nameAndDescription"), t("editor.group.file"), true, onEditProjectDetails, { icon: FileText })] : [];
+    const newDesignCommand = onNewDesign ? [plain("new-design", t("dashboard.createDesign"), t("editor.group.file"), toolbarMode === "geometry", onNewDesign, { icon: ToolbarNewDesignIcon })] : [];
     if (toolbarMode === "sketch") {
       const modeGroup = t("palette.group.mode");
       const modeCommand = plain("mode-geometry", t("palette.switchGeometry"), modeGroup, true, () => selectToolbarMode("geometry"));
@@ -1578,6 +1582,7 @@ export function SecondaryToolbar({
           plain("sketch-sweep", t("sketch.sweep"), createGroup, true, () => startSketch("sweep")),
           plain("sketch-edit", t("sketch.editTo3d"), createGroup, canEditSketch, onEditSketch),
           modeCommand,
+          ...newDesignCommand,
           ...detailsCommand,
           settingsCommand,
           ...helpCommands,
@@ -1622,6 +1627,7 @@ export function SecondaryToolbar({
         plain("sketch-cancel", t("sketch.cancel"), finishGroup, true, onSketchCancel),
         ...viewModeCommands,
         modeCommand,
+        ...newDesignCommand,
         ...detailsCommand,
         settingsCommand,
         ...helpCommands,
@@ -1722,6 +1728,7 @@ export function SecondaryToolbar({
       plain("export", t("editor.export"), fileGroup, true, () => onTopPanel("export"), { icon: ToolbarVectorExportIcon }),
       plain("file-backups", t("backups.title"), fileGroup, true, () => window.dispatchEvent(new Event(OPEN_FILE_BACKUPS_EVENT)), { icon: ArchiveRestore, keywords: ["backup", "backups", "version", "versions", "restore", "sicherung", "fassung", "wiederherstellen"] }),
       plain("attachments", t("editor.attachments"), fileGroup, true, () => onTopPanel("attachments"), { icon: ToolbarAttachmentsIcon, keywords: ["attachment", "file", "notes", "instructions", "readme", "anhang", "datei"] }),
+      ...newDesignCommand,
       ...detailsCommand,
       settingsCommand,
       plain("focus-mode", focusMode ? t("focusMode.leave") : t("focusMode.enter"), t("shortcuts.group.view"), Boolean(onFocusModeChange), () => onFocusModeChange?.(!focusMode), { icon: focusMode ? Minimize2 : Maximize2, active: focusMode }),
@@ -2032,6 +2039,18 @@ export function SecondaryToolbar({
             onClick={onHome}
           >
             <ToolbarHomeIcon />
+          </button>
+        ) : null}
+        {onNewDesign ? (
+          <button
+            className="toolbar-title-new editor-new-design-control"
+            type="button"
+            aria-label={t("dashboard.createDesign")}
+            title={t("dashboard.createDesign")}
+            disabled={toolbarMode !== "geometry"}
+            onClick={onNewDesign}
+          >
+            <ToolbarNewDesignIcon />
           </button>
         ) : null}
         <div className="toolbar-workspace-tabs" role="tablist" aria-label={t("editor.modeLabel")}>
@@ -2686,6 +2705,8 @@ export function SecondaryToolbar({
           onSelectMode={selectToolbarMode}
           onHome={onHome}
           homeDisabled={toolbarMode !== "geometry"}
+          onNewDesign={onNewDesign}
+          newDesignDisabled={toolbarMode !== "geometry"}
           onSearch={openPalette}
           onSettings={() => window.dispatchEvent(new Event("layerling:open-workspace-settings"))}
           onLeave={() => onFocusModeChange(false)}

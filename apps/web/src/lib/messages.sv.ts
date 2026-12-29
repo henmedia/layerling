@@ -9853,4 +9853,5 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "vaseCheck.lampWall": "Vägglampa: skärmens främre halva, öppen upptill och nedtill. Bakplattan med skruvhålen är en egen del (tillbehör); skärmen träs på och limmas, och ljuset – till exempel en LED-skiva – sitter på plattan.",
   "vaseCheck.lampWallVaseMode": "Vägglampa i vasläge: slicern skriver ut den plana bakväggen också. Borra i bakväggen eller limma den för att hänga upp den.",
   // End of lampshade.
+  "status.designStillEmpty": "Den här designen är fortfarande tom.",
 };

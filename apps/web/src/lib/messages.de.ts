@@ -9858,4 +9858,5 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "vaseCheck.lampWall": "Wandleuchte: die vordere Hälfte des Schirms, oben und unten offen. Die Rückplatte mit den Schraublöchern ist ein eigenes Teil (Zubehör); der Schirm wird aufgesteckt und geklebt, das Licht – etwa eine LED-Scheibe – sitzt auf der Platte.",
   "vaseCheck.lampWallVaseMode": "Wandleuchte im Vasenmodus: Der Slicer druckt die flache Rückwand mit. Zum Aufhängen die Rückwand bohren oder kleben.",
   // End of lampshade.
+  "status.designStillEmpty": "Dieser Entwurf ist noch leer.",
 };

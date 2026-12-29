@@ -10086,4 +10086,5 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "vaseCheck.lampWall": "Nástěnné světlo: přední polovina stínidla, nahoře i dole otevřená. Zadní deska s otvory pro šrouby je samostatný díl (příslušenství); stínidlo se nasadí a přilepí, světlo – třeba LED disk – sedí na desce.",
   "vaseCheck.lampWallVaseMode": "Nástěnné světlo v režimu vázy: slicer vytiskne plochou zadní stěnu s ním. Pro zavěšení zadní stěnu provrtejte nebo přilepte.",
   // End of lampshade.
+  "status.designStillEmpty": "Tento projekt je stále prázdný.",
 };

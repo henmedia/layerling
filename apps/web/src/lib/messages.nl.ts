@@ -9859,4 +9859,5 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "vaseCheck.lampWall": "Wandlamp: de voorste helft van de kap, boven en onder open. De achterplaat met de schroefgaten is een eigen onderdeel (accessoire); de kap wordt erop geschoven en gelijmd, en het licht – bijvoorbeeld een ledschijf – zit op de plaat.",
   "vaseCheck.lampWallVaseMode": "Wandlamp in vaasmodus: de slicer print de vlakke achterwand mee. Boor in de achterwand of lijm ze om ze op te hangen.",
   // End of lampshade.
+  "status.designStillEmpty": "Dit ontwerp is nog leeg.",
 };

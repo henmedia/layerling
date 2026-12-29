@@ -56,7 +56,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     expect(beginBlock).toContain("setPaintTool(null);");
     expect(beginBlock).toContain("setDeleteFaceTool(null);");
 
-    const leaveBlock = sliceBetween("const leaveToDashboard = useCallback(() => {", "const insertLylDesign = useCallback");
+    const leaveBlock = sliceBetween("const countDesignItems = useCallback(() => {", "const insertLylDesign = useCallback");
     expect(leaveBlock).toContain("sketchDraftWriteRef.current?.();");
     expect(leaveBlock).toContain("+ sketchItems");
   });

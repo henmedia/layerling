@@ -9824,4 +9824,5 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "벽면 뒷판 펼쳐 놓기",
   "vaseCheck.lampWall": "벽등입니다. 위아래가 열린 전등갓의 앞쪽 절반 형태입니다. 나사 구멍이 있는 뒷판은 별도 부품(액세서리)이며, 전등갓을 끼워 접착하고 LED 디스크 같은 조명은 뒷판 위에 장착합니다.",
   "vaseCheck.lampWallVaseMode": "꽃병 모드의 벽등입니다. 슬라이서가 평평한 뒷벽까지 함께 출력합니다. 벽에 걸려면 뒷벽에 구멍을 뚫거나 접착제로 부착하세요.",
+  "status.designStillEmpty": "이 디자인은 아직 비어 있습니다.",
 };

@@ -9824,4 +9824,5 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "Asettele seinälevy",
   "vaseCheck.lampWall": "Seinävalaisin: varjostimen etupuolisko, ylhäältä ja alhaalta avoin. Ruuvinreiällinen takalevy on oma osansa (tarvike); varjostin liu'utetaan paikalleen ja liimataan, ja valonlähde – esimerkiksi LED-kiekko – kiinnittyy levyyn.",
   "vaseCheck.lampWallVaseMode": "Seinävalaisin maljakkotilassa: viipalointiohjelma tulostaa tasaisen takaseinän mukana. Ripusta se poraamalla takaseinään tai liimaamalla.",
+  "status.designStillEmpty": "Tämä suunnitelma on vielä tyhjä.",
 };

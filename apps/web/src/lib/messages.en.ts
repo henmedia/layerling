@@ -9859,6 +9859,7 @@ export const MESSAGES_EN = {
   "vaseCheck.lampWall": "A wall light: the front half of the shade, open at the top and bottom. The back plate with the screw holes is a part of its own (an accessory); the shade is slipped on and glued, and the light – an LED disc, say – sits on the plate.",
   "vaseCheck.lampWallVaseMode": "A wall light in vase mode: the slicer prints the flat back wall with it. To hang it, drill the back wall or glue it.",
   // End of lampshade.
+  "status.designStillEmpty": "This design is still empty.",
 } as const;
 
 export type MessageKey = keyof typeof MESSAGES_EN;

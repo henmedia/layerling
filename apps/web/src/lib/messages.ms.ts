@@ -9824,4 +9824,5 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "Susun plat dinding",
   "vaseCheck.lampWall": "Lampu dinding: bahagian hadapan tudung lampu terbuka di atas dan bawah. Plat belakang berlubang skru ialah aksesori berasingan. Tudung lampu disarungkan dan dilekatkan dengan gam, manakala lampu—contohnya cakera LED—dipasang pada plat.",
   "vaseCheck.lampWallVaseMode": "Lampu dinding dalam mod pasu: slicer mencetak dinding belakang rata bersamanya. Untuk menggantungnya, tebuk dinding belakang atau lekatkan pada permukaan.",
+  "status.designStillEmpty": "Reka bentuk ini masih kosong.",
 };

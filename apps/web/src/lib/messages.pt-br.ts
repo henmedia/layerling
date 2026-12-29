@@ -9830,4 +9830,5 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "Colocar a placa de parede",
   "vaseCheck.lampWall": "Arandela: a metade da frente da cúpula, aberta em cima e embaixo. A placa traseira com os furos dos parafusos é uma peça à parte (acessório); a cúpula é encaixada e colada, e a luz – um disco de LED, por exemplo – fica na placa.",
   "vaseCheck.lampWallVaseMode": "Arandela em modo vaso: o fatiador imprime junto a parede traseira plana. Para pendurar, fure a parede traseira ou cole-a.",
+  "status.designStillEmpty": "Este projeto ainda está vazio.",
 };

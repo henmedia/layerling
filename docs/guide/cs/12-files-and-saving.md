@@ -7,7 +7,7 @@ summary: Kde jsou projekty uložené, jak je zálohovat, podporované formáty a
 
 layerling ukládá vše do prohlížeče na vašem počítači. Nemáte účet a nic se neodesílá na server. (U vlastní instalace na serveru mohou projekty místo toho ležet ve sdílené složce na serveru; viz část o sdílené složce níže.) Každá změna se ukládá automaticky. Náhled na úvodní stránce zachycuje poslední pohled před návratem přes {{ui:editor.homeDashboard}}. Ve stejném prohlížeči najdete projekty i po několika dnech.
 
-Při návratu z prázdného projektu se program zeptá, zda jej ponechat. {{ui:confirm.keep}} nebo [[Enter]] jej zachová, {{ui:confirm.delete}} odstraní, aby se nehromadily prázdné projekty. U projektu ve sdílené serverové složce {{ui:confirm.delete}} smaže soubor ze serveru, a to pro všechny, kdo server používají.
+Při návratu z prázdného projektu se program zeptá, zda jej ponechat. {{ui:confirm.keep}} nebo [[Enter]] jej zachová, {{ui:confirm.delete}} odstraní, aby se nehromadily prázdné projekty. U projektu ve sdílené serverové složce {{ui:confirm.delete}} smaže soubor ze serveru, a to pro všechny, kdo server používají. Tlačítko plus vedle {{ui:editor.homeDashboard}} v titulním řádku i v režimu soustředění (a {{ui:dashboard.createDesign}} v hledání příkazů) uloží otevřený projekt a hned založí nový bez návratu na úvodní stránku; pokud je otevřený projekt stále prázdný, zůstane otevřený a druhý prázdný se nevytvoří.
 
 Nevýhodou je ztráta projektů při vymazání úložiště prohlížeče nebo přechodu na jiný počítač. **Důležitou práci proto zálohujte do souboru.**
 

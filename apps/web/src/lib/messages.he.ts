@@ -10060,4 +10060,5 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.lampWallMake": "לפרוש את לוח הקיר",
   "vaseCheck.lampWall": "מנורת קיר: החצי הקדמי של האהיל, פתוח למעלה ולמטה. לוח הגב עם חורי הברגים הוא חלק נפרד (אביזר); את האהיל מלבישים ומדביקים, והתאורה – למשל דיסקית LED – יושבת על הלוח.",
   "vaseCheck.lampWallVaseMode": "מנורת קיר במצב אגרטל: הסלייסר מדפיס איתה את דופן הגב השטוחה. כדי לתלות, קודחים בדופן הגב או מדביקים אותה.",
+  "status.designStillEmpty": "עיצוב זה עדיין ריק.",
 };

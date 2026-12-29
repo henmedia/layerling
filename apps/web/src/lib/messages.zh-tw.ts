@@ -9840,4 +9840,5 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "vaseCheck.lampWall": "壁燈：燈罩的前半部分，上下敞開。帶螺絲孔的背板是獨立零件（配件）；把燈罩套上並黏好，光源（例如 LED 圓片）裝在背板上。",
   "vaseCheck.lampWallVaseMode": "花瓶模式的壁燈：切片軟體會把平的背壁一起列印出來。懸掛時在背壁上鑽孔或黏貼。",
   // End of lampshade.
+  "status.designStillEmpty": "此設計目前仍為空。",
 };

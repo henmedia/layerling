@@ -10525,4 +10525,5 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.lampWall": "مصباح جداري: النصف الأمامي من الغطاء، مفتوح من الأعلى والأسفل. اللوحة الخلفية بثقوب البراغي قطعة مستقلة (ملحق)؛ يُركَّب الغطاء عليها ويُلصق، والضوء – مثل قرص LED – يثبَّت على اللوحة.",
   "vaseCheck.lampWallVaseMode": "مصباح جداري في وضع المزهرية: يطبع برنامج التقطيع الجدار الخلفي المسطح معه. للتعليق اثقب الجدار الخلفي أو الصقه.",
   // End of lampshade.
+  "status.designStillEmpty": "هذا التصميم لا يزال فارغًا.",
 };

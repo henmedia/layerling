@@ -9824,4 +9824,5 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "Colocar a placa de parede",
   "vaseCheck.lampWall": "Aplique de parede: a metade da frente do abajur, aberta em cima e em baixo. A placa traseira com os furos dos parafusos é uma peça à parte (acessório); o abajur encaixa-se e cola-se, e a luz – um disco LED, por exemplo – fica na placa.",
   "vaseCheck.lampWallVaseMode": "Aplique em modo vaso: o fatiador imprime também a parede traseira plana. Para pendurar, fura a parede traseira ou cola-a.",
+  "status.designStillEmpty": "Este projeto ainda está vazio.",
 };

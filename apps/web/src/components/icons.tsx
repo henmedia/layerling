@@ -183,6 +183,7 @@ export {
   ToolbarGroupIcon,
   ToolbarGuideIcon,
   ToolbarHomeIcon,
+  ToolbarNewDesignIcon,
   ToolbarImportIcon,
   ToolbarKeyboardIcon,
   ToolbarMirrorIcon,

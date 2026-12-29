@@ -535,6 +535,7 @@ import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
 import type { EmbedHost } from "@/lib/embedHost";
+import { isFramed } from "@/lib/startPageHistory";
 import { ToolbarMode, SketchShapeOptions, SecondaryToolbar } from "./workplane/SecondaryToolbar";
 import { useHeightColoursQuestion } from "./HeightColoursQuestion";
 import { confirmTabCloseOn } from "@/lib/confirmTabClose";
@@ -3848,6 +3849,7 @@ export function LayerlingEditor({
   initialPlacementElevation = 0,
   initialPlacementWorkplane,
   onHome,
+  onNewDesign,
   leaveRef,
   onOpenLylProjectFile,
   onBackUpAllDesigns,
@@ -3892,6 +3894,8 @@ export function LayerlingEditor({
   initialPlacementElevation?: number;
   initialPlacementWorkplane?: PlacementWorkplane;
   onHome?: (leaving: { itemCount: number; byBack?: boolean }) => void;
+  /** Starts a fresh 3D design straight from the editor (Discussion #3185), after saving the current one. */
+  onNewDesign?: () => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
   leaveRef?: { current: ((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null };
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
@@ -33205,10 +33209,16 @@ export function LayerlingEditor({
       window.clearTimeout(leaveTimerRef.current);
       leaveTimerRef.current = null;
     }
+  }, [projectId]);
+
+  const countDesignItems = useCallback(() => {
+    // Counted on the way out, so the start page can ask about a design left empty. Notes,
+    // reference points and an open sketch with drawn work are something in it too.
+    const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
+    return shapesRef.current.length + notesRef.current.length + sketchItems;
   }, []);
 
-  const leaveToDashboard = useCallback(() => {
-    if (!onHome) return;
+  const leaveEditor = useCallback((afterLeave: (leaving: { itemCount: number; byBack?: boolean }) => void) => {
     const run = ++leaveRunRef.current;
     const byBack = leaveByBackRef.current;
     let left = false;
@@ -33219,10 +33229,7 @@ export function LayerlingEditor({
         window.clearTimeout(leaveTimerRef.current);
         leaveTimerRef.current = null;
       }
-      // Counted on the way out, so the start page can ask about a design left empty. Notes,
-      // reference points and an open sketch with drawn work are something in it too.
-      const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
-      onHome({ itemCount: shapesRef.current.length + notesRef.current.length + sketchItems, ...(byBack ? { byBack: true } : {}) });
+      afterLeave({ itemCount: countDesignItems(), ...(byBack ? { byBack: true } : {}) });
     };
     leaveNowRef.current = leave;
     leaveTimerRef.current ??= window.setTimeout(() => {
@@ -33242,7 +33249,28 @@ export function LayerlingEditor({
     saveProjectShapesNow();
     void saveToServerRef.current();
     void flushProjectSnapshot({ evenIfUnchanged: true }).finally(leave);
-  }, [flushProjectSnapshot, onHome, saveProjectShapesNow]);
+  }, [countDesignItems, flushProjectSnapshot, saveProjectShapesNow]);
+
+  const leaveToDashboard = useCallback(() => {
+    if (!onHome) return;
+    leaveEditor(onHome);
+  }, [leaveEditor, onHome]);
+
+  const leaveForNewDesign = useCallback(() => {
+    if (!onNewDesign || embedHost || isFramed()) return;
+    if (sketchOnScreenRef.current || projectInteractionActiveRef.current || vaseBeingDragged()) return;
+    if (countDesignItems() === 0) {
+      // Cancel any pending Home transition so the latest user action wins cleanly.
+      leaveRunRef.current += 1;
+      if (leaveTimerRef.current !== null) {
+        window.clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = null;
+      }
+      setNotice(t("status.designStillEmpty"));
+      return;
+    }
+    leaveEditor(() => onNewDesign());
+  }, [countDesignItems, embedHost, leaveEditor, onNewDesign, setNotice]);
 
   /** Whether the main button or a finger is down, over a slider for one: the focus alone does not tell, it stays afterwards. */
   const pointerPressedRef = useRef(false);
@@ -34933,6 +34961,7 @@ export function LayerlingEditor({
         onSketchFinish={finishSketch}
         onSketchCancel={cancelSketch}
         onHome={onHome ? leaveToDashboard : undefined}
+        onNewDesign={onNewDesign && !embedHost && !isFramed() ? leaveForNewDesign : undefined}
         focusMode={focusMode.active}
         onFocusModeChange={(on) => focusMode.set(on)}
         viewMode={viewMode.mode}

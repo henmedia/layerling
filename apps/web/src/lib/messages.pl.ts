@@ -10311,4 +10311,5 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vaseCheck.lampWall": "Kinkiet: przednia połowa abażuru, otwarta u góry i u dołu. Płyta tylna z otworami na śruby jest osobną częścią (akcesorium); abażur nasuwa się i klei, a światło – na przykład dysk LED – mocuje się na płycie.",
   "vaseCheck.lampWallVaseMode": "Kinkiet w trybie wazy: slicer drukuje też płaską tylną ściankę. Aby go powiesić, przewierć tylną ściankę albo ją przyklej.",
   // End of lampshade.
+  "status.designStillEmpty": "Ten projekt jest nadal pusty.",
 };

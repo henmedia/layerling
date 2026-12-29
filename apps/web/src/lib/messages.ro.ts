@@ -10079,4 +10079,5 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "vase.lampWallMake": "Așază placa de perete",
   "vaseCheck.lampWall": "O lampă de perete: jumătatea din față a abajurului, deschisă sus și jos. Placa din spate cu găurile de șuruburi este o piesă separată (un accesoriu); abajurul se pune peste și se lipește, iar lumina – de exemplu un disc LED – stă pe placă.",
   "vaseCheck.lampWallVaseMode": "O lampă de perete în modul vază: slicerul printează odată cu ea peretele plat din spate. Ca s-o atârni, găurește peretele din spate sau lipește-l.",
+  "status.designStillEmpty": "Acest proiect este încă gol.",
 };

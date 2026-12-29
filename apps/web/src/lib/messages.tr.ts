@@ -9824,4 +9824,5 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "Duvar plakasını yerleştir",
   "vaseCheck.lampWall": "Duvar lambası: abajurun ön yarısı, üstte ve altta açık. Vida delikli arka plaka ayrı bir parçadır (aksesuar); abajur takılıp yapıştırılır, ışık – örneğin bir LED diski – plakanın üzerinde durur.",
   "vaseCheck.lampWallVaseMode": "Vazo modunda duvar lambası: dilimleyici düz arka duvarı da basar. Asmak için arka duvarı delin ya da yapıştırın.",
+  "status.designStillEmpty": "Bu tasarım hâlâ boş.",
 };

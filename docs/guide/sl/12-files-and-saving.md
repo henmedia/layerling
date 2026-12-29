@@ -7,7 +7,7 @@ summary: Kje ležijo tvoji načrti, kako jih varnostno shraniš, katere oblike l
 
 layerling vse shranjuje v brskalniku na tvojem računalniku. Računa ni in nič se ne nalaga na splet. Vsaka sprememba se shrani sama. Sličica predogleda na začetni strani kaže pogled, ki si ga imel nazadnje pred seboj, ko si se z {{ui:editor.homeDashboard}} vrnil nazaj. Če layerling po nekaj dneh spet odpreš v istem brskalniku, je vse tam.
 
-Če se iz načrta, v katerem ni nič, vrneš na začetno stran, layerling vpraša, ali naj ostane. {{ui:confirm.keep}} ali [[Enter]] ga obdrži, {{ui:confirm.delete}} ga odstrani, da se ne kopičijo prazni načrti. Pri načrtu v skupni mapi na strežniku {{ui:confirm.delete}} izbriše datoteko s strežnika, za vse, ki ga uporabljajo.
+Če se iz načrta, v katerem ni nič, vrneš na začetno stran, layerling vpraša, ali naj ostane. {{ui:confirm.keep}} ali [[Enter]] ga obdrži, {{ui:confirm.delete}} ga odstrani, da se ne kopičijo prazni načrti. Pri načrtu v skupni mapi na strežniku {{ui:confirm.delete}} izbriše datoteko s strežnika, za vse, ki ga uporabljajo. Gumb plus ob {{ui:editor.homeDashboard}} v naslovni vrstici in v načinu osredotočenja (ter {{ui:dashboard.createDesign}} v iskanju ukazov) shrani odprti projekt in takoj odpre novega brez vrnitve na začetno stran; če je odprti projekt še prazen, ostane odprt, namesto da bi nastal še en prazen.
 
 To ima svojo slabo stran: kdor izbriše pomnilnik brskalnika ali preide na drug računalnik, izgubi načrte. **Zato pomembna dela shrani v datoteko.**
 

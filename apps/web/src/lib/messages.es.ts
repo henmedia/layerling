@@ -9861,4 +9861,5 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "vaseCheck.lampWall": "Aplique de pared: la mitad delantera de la pantalla, abierta por arriba y por abajo. La placa trasera con los agujeros para tornillos es una pieza aparte (accesorio); la pantalla se encaja y se pega, y la luz, por ejemplo un disco LED, va en la placa.",
   "vaseCheck.lampWallVaseMode": "Aplique en modo jarrón: el laminador imprime también la pared trasera plana. Para colgarlo, taladra la pared trasera o pégala.",
   // End of lampshade.
+  "status.designStillEmpty": "Este diseño todavía está vacío.",
 };

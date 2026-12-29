@@ -9830,4 +9830,5 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "Fali lap elrendezése",
   "vaseCheck.lampWall": "Fali lámpa: az ernyő elülső fele, felül és alul nyitva. A csavarlyukas hátlap külön alkatrész (tartozék); az ernyőt rá kell húzni és ragasztani, a fényforrás – például egy LED-korong – a lapon ül.",
   "vaseCheck.lampWallVaseMode": "Fali lámpa vázamódban: a szeletelő a lapos hátfalat is kinyomtatja. A felakasztáshoz fúrd ki vagy ragaszd fel a hátfalat.",
+  "status.designStillEmpty": "Ez a terv még üres.",
 };

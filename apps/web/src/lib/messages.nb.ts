@@ -9824,4 +9824,5 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "vase.lampWallMake": "Legg ut veggplaten",
   "vaseCheck.lampWall": "En vegglampe: den fremre halvdelen av skjermen, åpen øverst og nederst. Bakplaten med skruehullene er en egen del (et tilbehør); skjermen tres på og limes, og lyset – for eksempel en LED-skive – sitter på platen.",
   "vaseCheck.lampWallVaseMode": "En vegglampe i vasemodus: sliceren skriver ut den flate bakveggen sammen med den. For å henge den opp borer du i bakveggen eller limer den.",
+  "status.designStillEmpty": "Dette designet er fortsatt tomt.",
 };
