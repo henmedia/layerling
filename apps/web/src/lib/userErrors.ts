@@ -28,7 +28,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // A .lyl file that cannot be opened (lylProject.ts): saved by a newer layerling, something else altogether, or cut short.
   { pattern: /requires a newer layerling/, key: "error.lylNewer" },
   { pattern: /^This file is not a layerling project$|^\.lyl file is not a valid package$|^\.lyl package is missing project\.json$/, key: "error.lylForeign" },
-  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$/, key: "error.lylDamaged" },
+  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^project\.json has an invalid |^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$|^Imported mesh contains an invalid |^A (?:derived mesh|display edge) (?:asset )?(?:has an invalid|exceeds the supported|is truncated or malformed|contains an invalid|is missing)/, key: "error.lylDamaged" },
   // Saving a design in the browser (page.tsx): too big for the project file, or no room left
   { pattern: /exceeds the (?:64 MB|512 MB|1 GB) project file limit|too many stored assets for the project format|too many undo states for the project format/i, key: "error.projectTooLarge" },
   // One mesh, one body's edges or one stored file too big for the format: the history is not what is in the way.
@@ -209,6 +209,11 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /3MF file is empty \(0 bytes\)/i, key: "error.threemfZeroBytes" },
   { pattern: /3MF file (does not contain|contains no readable)/i, key: "error.threemfEmpty" },
   { pattern: /^3MF /i, key: "error.threemfBroken" },
+  { pattern: /^Binary DXF files are not supported$/i, key: "status.importDxfBinary" },
+  { pattern: /^The DXF holds no closed outline$/i, key: "status.importDxfEmpty" },
+  { pattern: /^The DXF file is too complex$/i, key: "status.importDxfTooComplex" },
+  { pattern: /^The DXF file could not be read$/i, key: "status.importUnreadable" },
+  { pattern: /The requested file could not be read|^NotReadableError$/i, key: "status.importUnreadable" },
   { pattern: /Could not read STEP/i, key: "error.stepRead" },
   { pattern: /STEP file has no solid geometry/i, key: "error.stepNoSolid" },
   { pattern: /STEP export failed/i, key: "error.stepExport" },
@@ -395,7 +400,7 @@ export function localizedError(raw: string): string {
  */
 export function localizedThrownError(error: unknown, fallback?: string): string {
   if (isProgramLoadError(error)) return t("error.programPartLoadFailed");
-  if (error instanceof Error || (typeof error === "object" && error !== null && typeof (error as { name?: unknown }).name === "string")) {
+  if (error instanceof Error || (typeof error === "object" && error !== null && (typeof (error as { name?: unknown }).name === "string" || typeof (error as { message?: unknown }).message === "string"))) {
     const name = (error as { name?: string }).name ?? "";
     const message = typeof (error as { message?: unknown }).message === "string" ? (error as { message: string }).message : "";
     const raw = name === "QuotaExceededError" && !/quota/i.test(message)
