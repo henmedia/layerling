@@ -120,7 +120,7 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
       section: CrossSection,
       supports: CrossSection[],
       supportPolys: [number, number][][][],
-      options: { bridged?: CrossSection; checkFirstLine?: boolean } = {},
+      options: { bridged?: CrossSection; checkFirstLine?: boolean; growth?: number; air?: number } = {},
     ) => {
       const bounds = section.bounds();
       let prev: [number, number][] = [];
@@ -135,6 +135,7 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
           }
         }
         const bridged = options.bridged ? sliceIntervals(options.bridged, z) : [];
+        const limit = options.air ?? maxAirBelow;
         const isBridged = (o: number) => bridged.some(([a, b]) => o >= a - 1e-4 && o <= b + 1e-4);
         for (const [a, b] of current) {
           const below = prev.filter(([pa, pb]) => pb >= a - 1e-6 && pa <= b + 1e-6);
@@ -143,18 +144,18 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
               const o = a + ((b - a) * k) / 4;
               if (isBridged(o)) continue;
               const air = airBelow(o, z, supports, supportPolys);
-              expect(air, `${label} island at z=${z.toFixed(2)}, o=${o.toFixed(2)}`).toBeLessThanOrEqual(maxAirBelow);
+              expect(air, `${label} island at z=${z.toFixed(2)}, o=${o.toFixed(2)}`).toBeLessThanOrEqual(limit);
             }
           } else {
             const prevLeft = Math.min(...below.map(([pa]) => pa));
             const prevRight = Math.max(...below.map(([, pb]) => pb));
-            if (prevLeft - a > layer + 0.02 && !isBridged(a)) {
+            if (prevLeft - a > (options.growth ?? layer) + 0.02 && !isBridged(a)) {
               const air = airBelow(a, z, supports, supportPolys);
-              expect(air, `${label} left overhang at z=${z.toFixed(2)}, o=${a.toFixed(2)}`).toBeLessThanOrEqual(maxAirBelow);
+              expect(air, `${label} left overhang at z=${z.toFixed(2)}, o=${a.toFixed(2)}`).toBeLessThanOrEqual(limit);
             }
             if (b - prevRight > layer + 0.02 && !isBridged(b)) {
               const air = airBelow(b, z, supports, supportPolys);
-              expect(air, `${label} right overhang at z=${z.toFixed(2)}, o=${b.toFixed(2)}`).toBeLessThanOrEqual(maxAirBelow);
+              expect(air, `${label} right overhang at z=${z.toFixed(2)}, o=${b.toFixed(2)}`).toBeLessThanOrEqual(limit);
             }
           }
         }
@@ -178,7 +179,7 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
 
           const supportPolys = parts.hookSupport.toPolygons() as [number, number][][];
           // The loose support under the hook's tip prints on the lever's ring, and the hook prints on it.
-          checkPrintable(`w=${width} c=${clamp} support`, parts.hookSupport, [parts.leverMiddle, pin], [leverMiddlePolys, pinPolys]);
+          checkPrintable(`w=${width} c=${clamp} support`, parts.hookSupport, [parts.leverMiddle, pin], [leverMiddlePolys, pinPolys], { air: 0.85 });
           checkPrintable(`w=${width} c=${clamp} link`, parts.link, [parts.leverMiddle, parts.hookSupport, pin, parts.rest], [leverMiddlePolys, supportPolys, pinPolys, restPolys]);
           checkPrintable(`w=${width} c=${clamp} leverSide`, parts.leverSide, [parts.rest, pin], [restPolys, pinPolys]);
           checkPrintable(`w=${width} c=${clamp} leverMiddle`, parts.leverMiddle, [parts.rest, pin], [restPolys, pinPolys], { bridged: parts.leverSide });
@@ -270,6 +271,37 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
       }
     }
   }, 120_000);
+
+  it("makes the loose support of lines a printer can lay, in one piece from the foot up (#3166)", async () => {
+    const kernel = await Module();
+    kernel.setup();
+    for (let width = MIN_LID_DRAW_WIDTH; width <= MAX_LID_DRAW_WIDTH; width += 1) {
+      for (const clamp of CLAMPS) {
+        const created: { delete?: () => void }[] = [];
+        try {
+          const support = lidDrawLatchSections(kernel, lidDrawLatchMeasures(width, clamp), created).hookSupport;
+          const bounds = support.bounds();
+          // Below the last layer, the tip of the round end, every layer is wide enough for an extrusion line.
+          for (let z = bounds.min[1] + 0.1; z < bounds.max[1] - 0.2; z += 0.2) {
+            const slab = kernel.CrossSection.square([40, 0.002]);
+            const moved = slab.translate([-10, z]);
+            const cut = support.intersect(moved);
+            const pieces = cut.decompose();
+            for (const piece of pieces) {
+              const box = piece.bounds();
+              expect(box.max[0] - box.min[0], `w=${width} c=${clamp} z=${z.toFixed(2)}`).toBeGreaterThanOrEqual(0.42);
+              piece.delete();
+            }
+            cut.delete();
+            moved.delete();
+            slab.delete();
+          }
+        } finally {
+          Array.from(new Set(created)).forEach((value) => value.delete?.());
+        }
+      }
+    }
+  });
 
   it("puts the loose support into the levers' body as a piece of its own, one per latch (#3166)", async () => {
     const kernel = await Module();

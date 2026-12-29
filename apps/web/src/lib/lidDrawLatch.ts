@@ -258,37 +258,37 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
   // pulled out once after printing.
   const sGap = DRAW_LATCH_SUPPORT_GAP;
   const tipCenter = at(hook, hookMiddle, HOOK_TIP);
-  const leftO = tipCenter[0] - BAND / 2;
   const tipCapZ = tipCenter[1];
-  const tipTargetZ = tipCenter[1] - (BAND / 2) * Math.SQRT1_2 - sGap;
-  const supRightO = hook[0] + hookInside;
+  // The support's top is flat under the tip's round end, a gap below its lowest point, and as far out as that end lies
+  // within 45 degrees of flat; further up it carries itself. A lip of the support round it would be thinner than a line.
+  const tipTargetZ = tipCenter[1] - BAND / 2 - sGap;
+  const leftO = tipCenter[0] - (BAND / 2) * 0.8;
+  // Beside the hook's upright inner wall it keeps the play, not only the gap: side by side lines fuse more easily.
+  const inner = hookInside - g;
+  const supRightO = hook[0] + inner;
   const ringClear = ring + sGap;
 
-  const crestZ = pivot[1] + ring + sGap;
+  // Its flat foot on the crest of the lever's ring, above the box's cheeks too, which are larger on a wide latch.
+  const crestZ = pivot[1] + Math.max(ring, measures.cheekRadius) + sGap;
   const crestHalf = Math.sqrt(Math.max(0, ring * ring - (ring - 0.22) ** 2));
-  const crestLeftO = pivot[0] - crestHalf;
+  // Wide enough that 45 degrees from the foot reach under the tip, even where the foot then stands a little past the crest.
+  const baseLeftO = Math.min(pivot[0] - crestHalf, leftO + Math.max(0, tipTargetZ - crestZ));
   const baseRightO = Math.min(pivot[0] + crestHalf, supRightO);
-
-  let baseZ = crestZ;
-  let baseLeftO = crestLeftO;
-  if (crestLeftO - Math.max(0, tipTargetZ - crestZ) > leftO) {
-    baseZ = pivot[1] + ring * 0.86 + sGap;
-    const minSurfaceZ = ring * 0.86 + sGap - 0.38;
-    baseLeftO = pivot[0] - Math.sqrt(Math.max(0, ring * ring - minSurfaceZ * minSurfaceZ));
-  }
-  const leftKneeZ = Math.max(baseZ, baseZ + Math.max(0, baseLeftO - leftO));
-  const rightKneeZ = Math.max(baseZ, baseZ + Math.max(0, supRightO - baseRightO));
+  const leftKneeZ = Math.min(tipTargetZ, crestZ + Math.max(0, baseLeftO - leftO));
+  const rightKneeZ = crestZ + Math.max(0, supRightO - baseRightO);
   const pedestal = polygon([
-    [baseLeftO, baseZ],
-    [baseRightO, baseZ],
+    [baseLeftO, crestZ],
+    [baseRightO, crestZ],
     [supRightO, rightKneeZ],
     [supRightO, tipCapZ],
-    [leftO, tipCapZ],
+    [hook[0] - inner, tipCapZ],
+    [hook[0] - inner, tipTargetZ],
+    [leftO, tipTargetZ],
     [leftO, leftKneeZ],
   ]);
   const cavityUpper = keep(
     circle(hook, hookInside).intersect(
-      polygon([[hook[0] - hookInside, tipCapZ - 0.5], [hook[0] + hookInside, tipCapZ - 0.5], [hook[0] + hookInside, hook[1] + hookInside + 1], [hook[0] - hookInside, hook[1] + hookInside + 1]]),
+      polygon([[hook[0] - inner, tipCapZ - 0.5], [hook[0] + inner, tipCapZ - 0.5], [hook[0] + inner, hook[1] + hookInside + 1], [hook[0] - inner, hook[1] + hookInside + 1]]),
     ),
   );
   const rawSupport = union(pedestal, cavityUpper);
