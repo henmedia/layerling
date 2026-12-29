@@ -1698,7 +1698,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
 
   return {
     // What the list of fields forgets (finish, see-through, list folder, links) comes along too (Antigravity round 31).
-    shape: withPaintCarried(shape, carryPreservedShapeMetadata(shape, canonicalizeShape({
+    shape: withPaintCarried(shape, carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, {
       ...rebuilt.group,
       id: shape.id,
       name: shape.name,
@@ -1715,7 +1715,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
       ...multicolorChoiceOf(shape),
       edgeTreatments: shape.edgeTreatments,
       edgeTreatmentHistory: shape.edgeTreatmentHistory?.length ? compactEdgeTreatmentHistory(shape.edgeTreatmentHistory) : undefined,
-    }))),
+    })))),
     label: restoredChild.label,
   };
 }
@@ -10332,7 +10332,8 @@ export function LayerlingEditor({
       widthScale,
       depthScale,
     );
-    return carryPreservedShapeMetadata(current, canonicalizeShape({
+    // Its own turning point stays where it is in the world: the body's middle moves with the sweep.
+    return carryPreservedShapeMetadata(current, canonicalizeShape(carryShapePivot(current, {
       ...generated,
       id: current.id,
       name: current.name,
@@ -10356,7 +10357,7 @@ export function LayerlingEditor({
       pinnedSizes: current.pinnedSizes,
       pinnedSelections: current.pinnedSelections,
       sketchRevolve: settings,
-    }));
+    })));
   }, []);
 
   const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings, waitingSettings: SketchRevolveSettings = settings) => {
