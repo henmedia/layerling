@@ -403,11 +403,6 @@ html[data-view-mode="presentation"] .sketch-segments path {
   pointer-events: none;
 }
 
-/* Without the sheet behind them the brown lines would hardly show on the dark ground. */
-html[data-theme="dark"][data-view-mode="presentation"] .sketch-segments path {
-  stroke: #d9a066;
-}
-
 html[data-view-mode="presentation"] .sketch-plate,
 html[data-view-mode="presentation"] .sketch-plate * {
   cursor: grab !important;
