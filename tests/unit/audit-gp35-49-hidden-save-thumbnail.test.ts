@@ -16,6 +16,7 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
     const thumbnailsSeen: string[] = [];
     let captureResult = "";
 
+    let packedText: unknown;
     const commonScope = () => ({
       isDesignPreview,
       ownDesignPreview,
@@ -72,7 +73,8 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
       editorHistoryBranch: (e: unknown[]) => ({ entries: e, index: 0 }),
       editorHistoryForExport: (e: unknown[]) => ({ entries: e, index: 0 }),
       buildDesignFromSelection: () => ({ shapes: [{ id: "a" }], assets: {}, workspace: {}, placementElevation: 0, placementWorkplane: null }),
-      exportLylProject: async () => new Uint8Array([80, 75]),
+      exportLylProject: async (input: { presentationText?: unknown }) => { packedText = input.presentationText; return new Uint8Array([80, 75]); },
+      readPresentationText: () => ({ text: "Box" }),
       saveWithLessHistoryIfNeeded: async (entries: unknown[], index: number, pack: (e: unknown[], i: number) => Promise<Uint8Array>, use: (b: Uint8Array) => Promise<void>) => {
         await use(await pack(entries, index));
         return { historyTrimmed: null };
@@ -131,6 +133,8 @@ describe("audit gp35-49: hidden-window .lyl save, MCP save_project, snapshot, an
     captureResult = "";
     await runMcpSave({});
     expect(thumbnailsSeen.at(-1)).toBe(FRESH_PNG);
+    // A design never saved has no id to find its presentation text by later: it is handed over.
+    expect(packedText).toEqual({ text: "Box" });
 
     // MCP save_project in History view must NOT reuse live design's preview.
     historyViewStateRef.current = { index: 0, shapes: [{ id: "a" }], notes: [], placementElevation: 0, placementWorkplane: null };
