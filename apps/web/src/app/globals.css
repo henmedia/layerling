@@ -13850,13 +13850,24 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   display: grid;
 }
 
-/* The vase's drawing boards (card Draw): the vase tool's boards, in the editor's colours. */
+/* The vase's drawing boards (card Draw): the vase tool's boards, with the look of the sketch's sheet, the colours picked
+   for it in the settings included (Discussion #3091). */
 .vase-drawing {
   --accent: var(--primary);
-  --surface: #fffdf9;
-  --grid: #e6d6b0;
-  --grid-major: #c9a45a;
-  --label: #8a7a66;
+  --surface: var(--sketch-plate, #f5f0e7);
+  --grid: var(--sketch-grid-minor, rgba(223, 136, 43, 0.46));
+  --grid-major: var(--sketch-grid-major, rgba(161, 102, 39, 0.68));
+  --zero-x: var(--sketch-grid-axis, #b56817);
+  --zero-y: var(--sketch-grid-axis, #b56817);
+  --revolve: #c838bc;
+  --revolve-text: #9e2996;
+  --line: #603c17;
+  --fill: rgba(199, 128, 52, 0.2);
+  --knob: #ffffff;
+  --knob-edge: #5c3914;
+  --knob-sel: #ffb24b;
+  --bend: #079bc6;
+  --label: #725b43;
   --field-edge: var(--border-strong);
   --vz-height: 300px;
 }
@@ -18301,10 +18312,15 @@ html[data-theme="dark"] .vase-print-notes {
 }
 
 html[data-theme="dark"] .vase-drawing {
-  --surface: #2a2017;
-  --grid: #43362a;
-  --grid-major: #6e5638;
-  --label: #b39d84;
+  --surface: #3a2918;
+  --grid: rgba(153, 110, 64, 0.34);
+  --grid-major: rgba(188, 122, 52, 0.58);
+  --zero-x: #d98a38;
+  --zero-y: #d98a38;
+  /* Lighter than the sketch's: brown and dark purple hardly show on the dark sheet. */
+  --revolve-text: #e58ade;
+  --line: var(--primary);
+  --label: #c9b59c;
 }
 
 html[data-theme="dark"] .gear-type-options button {
@@ -21171,6 +21187,47 @@ html[data-theme="dark"] .color-recent {
   flex-direction: column;
   gap: 10px;
   min-height: 0;
+}
+
+/* The bar over the board and the snap grid beside "Done" stand where the sketch and the editor have them.
+   (.vz in the selectors: the board's own style comes later on the page and would win otherwise.) */
+.vase-drawing-window .vz .vz-zoom {
+  color: #5a3917;
+  background: #faf7f3;
+  border-color: rgba(219, 207, 194, 0.9);
+  box-shadow: 0 4px 12px rgba(84, 59, 32, 0.14);
+}
+
+.vase-drawing-window .vz .vz-zoom button:hover {
+  color: #321d07;
+  background: rgba(247, 235, 223, 0.82);
+  border-color: rgba(207, 182, 155, 0.7);
+}
+
+html[data-theme="dark"] .vase-drawing-window .vz .vz-zoom {
+  color: #d5c4b3;
+  background: rgba(40, 30, 20, 0.97);
+  border-color: #5b4b3a;
+}
+
+html[data-theme="dark"] .vase-drawing-window .vz .vz-zoom button:hover {
+  color: #f9f7f2;
+  background: rgba(84, 66, 46, 0.9);
+  border-color: #79634c;
+}
+
+.vase-drawing-window > .edge-modifier-footer {
+  gap: 14px;
+  justify-content: flex-end;
+}
+
+.vase-drawing-window > .edge-modifier-footer .snap-select {
+  min-height: 22px;
+  padding: 0 5px 0 9px;
+  font-size: 13px;
+  font-weight: 500;
+  border-color: #eae3d6;
+  border-radius: 2px;
 }
 
 /* "Done" stays in view; the window's own gap is above it already. */

@@ -16,8 +16,7 @@ import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { keepFocusFromPress, releaseControlForView, releaseNonTextControl } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
-import { SnapGridControl } from "@/components/workplane/ShapeInspector";
-import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
+import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
 import { SketchNotes } from "@/components/SketchNotes";
 import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
@@ -49,7 +48,8 @@ import { applySegmentDimension, SEGMENT_DIMENSION_CENTER } from "@/lib/sketchDim
 import { applyCornerAngle, sketchCornerAt, type CornerTurn, type SketchCorner } from "@/lib/sketchAngles";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import { BEND_PICK_PX, BEND_POINT_PRIORITY_PX, bendPointOnSegment, bendSketchSegment, canBendSketchSegment, pickBendSegment } from "@/lib/sketchSegmentBend";
-import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, sketchZeroLineStyle, workplaneGridLayout } from "@/lib/workplaneGrid";
+import { sketchSheetColors } from "@/lib/sketchSheetColors";
+import { sketchZeroLineStyle, workplaneGridLayout } from "@/lib/workplaneGrid";
 import { sketchPartsInFrame } from "@/lib/sketchFrameParts";
 import { closestPointOnSketchSegment, type SketchSegmentPlacement } from "@/lib/sketchPointRefinement";
 import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MANUAL_MAX_ZOOM, SKETCH_MAX_ZOOM, SKETCH_WHEEL_ZOOM_BOOST, SKETCH_MIN_ZOOM, sketchPinchZoomFactor, sketchWheelZoomFactor, zoomSketchViewAt, type SketchView } from "@/lib/sketchPointerControls";
@@ -3810,22 +3810,7 @@ export function SketchWorkspace({
     return point ? { point, snapped: snapTargets.some((target) => target.x === point.x && target.z === point.z) } : null;
   };
 
-  // Colours picked in the settings reach the light theme through variables; the stylesheet
-  // falls back to its own colours for what was not changed, and the dark themes ignore them.
-  const sketchColorStyle = {
-    ...(workspace.sketchBackground !== DEFAULT_SKETCH_BACKGROUND ? { "--sketch-bg": workspace.sketchBackground } : {}),
-    // The area under the grid, which had no setting of its own (#143).
-    ...(workspace.sketchPlateColor && workspace.sketchPlateColor !== DEFAULT_SKETCH_PLATE_COLOR ? { "--sketch-plate": workspace.sketchPlateColor } : {}),
-    ...(workspace.sketchGridColor !== DEFAULT_SKETCH_GRID_COLOR
-      ? {
-          "--sketch-grid-minor": `color-mix(in srgb, ${workspace.sketchGridColor} 46%, transparent)`,
-          "--sketch-grid-major": `color-mix(in srgb, ${workspace.sketchGridColor} 68%, transparent)`,
-          "--sketch-grid-axis": workspace.sketchGridColor,
-        }
-      : {}),
-    // A colour of their own for the darker lines is drawn as chosen, not thinned like the one made from the grid colour.
-    ...(workspace.sketchGridMajorColor ? { "--sketch-grid-major": workspace.sketchGridMajorColor } : {}),
-  } as CSSProperties;
+  const sketchColorStyle = sketchSheetColors(workspace) as CSSProperties;
 
   // The lines' and points' own handlers, the latest of them each time the sketch is drawn (see SketchEntityShapes).
   entityEvents.current = {

@@ -334,7 +334,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![绘制花瓶的窗口：毫米方格上带有点的轮廓，旁边是所选点的输入框。](shot:vase-drawing)
 
-线条的编辑方式与草图相同。按住 [[Alt]]（Mac 上为 [[Option]]）拖动线条的任意位置即可将其弯曲，各点保持不动。按住 [[Alt]] 单击点，可在{{ui:vaseDraw.corner}}和{{ui:vaseDraw.round}}之间切换；按住 [[Alt]] 抓取手柄会将其拆分，只移动那一侧。双击线条可添加一个点。打开{{ui:sketch.refine}}后，单击线条添加点，单击点将其移除，可以连续操作，直到按下 [[Esc]]。
+线条的编辑方式与草图相同。按住 [[Alt]]（Mac 上为 [[Option]]）拖动线条的任意位置即可将其弯曲，各点保持不动。按住 [[Alt]] 单击点，可在{{ui:vaseDraw.corner}}和{{ui:vaseDraw.round}}之间切换；按住 [[Alt]] 抓取手柄会将其拆分，只移动那一侧。双击线条可添加一个点。打开{{ui:sketch.refine}}后，单击线条添加点，单击点将其移除，可以连续操作，直到按下 [[Esc]]。视图按钮与草图中一样位于左上角，右下角的{{ui:inspector.snapGrid}}设定点所吸附的步长。在{{ui:vaseDraw.groupPhoto}}中，可用滑块设定照片中物体的实际高度和宽度。
 
 {{ui:inspector.vaseForm}}卡片顶部的{{ui:vase.purpose}}说明这个形体的用途：{{ui:shape.vase}}或{{ui:vase.purposePot}}（形状库里也有花盆自己的图块）。花盆有自己的造型（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、真正的盆壁、排水孔和托盘，还有一张{{ui:vase.purposePot}}卡片，放着与它相关的一切。用{{ui:prop.vaseDrainHoles}}可以打开或关闭这些孔；它下面的各行设定孔的数量和宽度。{{ui:prop.vaseDrainCenter}}在中间开一个单独设定大小的孔；{{ui:prop.vaseDrainAround}}排在可调的{{ui:prop.vaseDrainRing}}上（为 0 时按底部大小选择），从{{ui:prop.vaseDrainStartAngle}}开始。放不下的孔会被省去，检查会说明原因。原因也会直接显示在孔的设置项下方。{{ui:prop.vaseSaucer}}提供花盆所站的托盘，可选{{ui:vase.saucerFormPlate}}或{{ui:vase.saucerFormHug}}，水平的，或带{{ui:prop.vaseSaucerRise}}，环抱半个花盆；{{ui:vase.saucerDocked}}是齐平装在花盆下方、向下延续其轮廓的碗，用销钉或磁铁固定。{{ui:prop.vaseInnerPot}}添加一个底部有孔、浇水时可取出的内盆；即使花盆有鳍片或拱形，它也与内壁保持距离。{{ui:prop.vaseWallMount}}给花盆一个带导轨的平背，并生成一个拧在墙上的支架；花盆从上方插入，挡住螺丝。{{ui:vase.partsAssemble}}把托盘、内盆、盖子或支架组装在花盆周围，查看是否合适，并互相检查：卡片会列出每一对相互穿插的零件，或显示{{ui:vase.assemblyFits}}{{ui:inspector.vasePartsMake}}会把它们重新摆开以便打印。
 
