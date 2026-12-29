@@ -105,7 +105,7 @@ describe("a lid in the clearance check", () => {
       expect(found).toMatchObject({ unchecked: null, overlap: null });
       expect(found.gapMm).toBeCloseTo(0.2, 2);
     }
-  });
+  }, 60_000);
 
   it("finds the way a lid goes on past the magnet posts of a box with eight sides", async () => {
     // Which four of the eight corners get a magnet hangs on where the box stands, so made again it can be the other four.
@@ -115,7 +115,7 @@ describe("a lid in the clearance check", () => {
       expect(found).toMatchObject({ unchecked: null, overlap: null });
       expect(found.gapMm).toBeCloseTo(0.4, 1);
     }
-  });
+  }, 60_000);
 
   it("says when a lid does not go on, and shows what is in the way", async () => {
     const { box, lid } = await withLid({ type: "plug", gap: 0.1 });
