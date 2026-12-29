@@ -125,7 +125,7 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
  * with it, or the rungs, hoops and rails kept their thickness and spacing up the height while the box squeezed them
  * across. Its box is the new settings' own, stretched as much as the old box stretched the old ladder.
  */
-function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
+export function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
   const settings = cagedLadderSettings(shape);
   const patch: Partial<WorkplaneShape> = {};
   for (const key of CAGED_LADDER_KEYS) {
@@ -140,13 +140,25 @@ function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<
   return { ...patch, width, depth, size: resizedShapeSize(width, depth) };
 }
 
+/** Whether every millimetre measure of a caged ladder scaled by `factor` without hitting its limits. */
+export function cagedLadderIsStretched(before: WorkplaneShape, after: WorkplaneShape, factor: number): boolean {
+  const prev = cagedLadderSettings(before);
+  const next = cagedLadderSettings(after);
+  for (const key of CAGED_LADDER_KEYS) {
+    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
+    const wanted = prev[key] * factor;
+    if (Math.abs(next[key] - wanted) > 1e-3 * Math.max(1, Math.abs(wanted))) return false;
+  }
+  return true;
+}
+
 /**
  * A pipe clamp (Discussion #2523) is its pipe, wall and screws, and its box always theirs: the pipe and the wall grow
  * with it, and so do the flexible slots (Discussion #2725) and the stand-off plate (Discussion #2730); the play, the
  * gap, the screws and any set ear length (Discussion #3176, sized for bought screws and washers; automatic stays
  * automatic) stay, and the box is what they make.
  */
-function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: number): Partial<WorkplaneShape> {
+export function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, height: number): Partial<WorkplaneShape> {
   const parts = normalizePipeClampParts(shape.pipeClampParts);
   const second = normalizePipeClampDiameter2(shape.pipeClampDiameter2);
   const patch: Partial<WorkplaneShape> = {

@@ -44,14 +44,12 @@ import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
-import { profileBarIsStretched, profileBarScaledPatch } from "@/lib/profileBar";
-import { corrugatedIsStretched, corrugatedScaledPatch } from "@/lib/corrugatedSheet";
-import { gemstoneIsStretched, gemstoneScaledPatch } from "@/lib/gemstone";
-import { arrowScaledPatch } from "@/lib/arrowShape";
-import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
-import { shapedIsStretched, shapedScaledPatch } from "@/lib/shapedCylinder";
-import { turningKnobScaledPatch } from "@/lib/turningKnob";
-import { shelfConnectorScaledPatch } from "@/lib/shelfConnector";
+import { profileBarIsStretched } from "@/lib/profileBar";
+import { corrugatedIsStretched } from "@/lib/corrugatedSheet";
+import { gemstoneIsStretched } from "@/lib/gemstone";
+import { houseRoofIsStretched } from "@/lib/houseRoof";
+import { shapedIsStretched } from "@/lib/shapedCylinder";
+import { cagedLadderIsStretched, cagedLadderScaledPatch, innerMeasuresScaledPatch, pipeClampScaledPatch } from "@/lib/scaleByPercent";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -6208,14 +6206,24 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ? scaledSlopePatch(asEllipse ? { ...child, ...asEllipse } : child, { x: partScale.width, z: partScale.depth, height: partScale.height })
       : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
-    // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), and braille adjusts only plate width/depth/thickness.
-    const uniformPartScale = Math.abs(partScale.width - partScale.depth) <= 1e-6 * Math.max(1, partScale.width, partScale.depth)
+    // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), braille adjusts only plate
+    // width/depth/thickness, a latch updates width/spacing, and cagedLadder/pipeClamp share their scaleByPercent scalers.
+    const plain = !child.importedMesh && !child.cadBrep && !child.groupedShapes?.length;
+    const uniformXZ = Math.abs(partScale.width - partScale.depth) <= 1e-6 * Math.max(1, partScale.width, partScale.depth);
+    const uniformPartScale = uniformXZ
       && Math.abs(partScale.width - partScale.height) <= 1e-6 * Math.max(1, partScale.width, partScale.height);
+    const pipeClampFactor = uniformXZ
+      ? partScale.width
+      : Math.abs(Math.log(partScale.width)) >= Math.abs(Math.log(partScale.depth)) ? partScale.width : partScale.depth;
     const parametricSizePatch = isParametricEgg(child) && resized && uniformPartScale
       ? eggScaledPatch(child, partScale.width)
-      : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille"
-        ? pulleySizedPatch(child, { width, depth, height })
-        : null;
+      : plain && resized && child.kind === "cagedLadder" && uniformPartScale
+        ? cagedLadderScaledPatch(child, partScale.width)
+        : plain && resized && child.kind === "pipeClamp"
+          ? pipeClampScaledPatch(child, pipeClampFactor, height)
+          : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille" || (plain && resized && child.kind === "latch")
+            ? pulleySizedPatch(child, { width, depth, height })
+            : null;
     const finalHeight = parametricSizePatch?.height ?? height;
     // An egg's halves stand on their seam and their neck keeps its length, so their box is not as high as the group drew
     // it: the plane they stand on stays, not the middle, or they came out floating over the plate or sunk into it.
@@ -6238,22 +6246,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(child.kind === "cone" ? coneRadiiForWidth(child, width) : {}),
       ...(parametricSizePatch ?? {}),
       ...(child.kind === "star" ? starSettingsForSize({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, width, depth) : {}),
-      // An arrow (#2961) is its shaft and head in millimetres: left as they were, its hole in the STEP file was not the drawn one.
-      ...(resized && child.kind === "arrow" ? arrowScaledPatch({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, partScale.width, partScale.depth) : {}),
-      // A house roof (#2924) has its overhang and its upright edge in millimetres: they stretch with it, so it keeps its pitch.
-      ...(resized && child.kind === "houseRoof" ? houseRoofScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
-      // A shaped cylinder's bulges, rims and wall are in millimetres and stretch with it (Discussion #3065).
-      ...(resized && child.kind === "shapedCylinder" ? shapedScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
-      // A turning knob's outer grip and collar stretch with it while its bought-part centre stays fixed (Discussion #3116).
-      ...(resized && child.kind === "turningKnob" ? turningKnobScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
-      // A shelf connector changes only arm length and grip depth; board thickness, clearance, wall, base and holes stay fixed (Discussion #3181).
-      ...(resized && child.kind === "shelfConnector" ? shelfConnectorScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
-      // A profile bar's walls stretch with the side they lie across (Discussion #3039).
-      ...(resized && child.kind === "profileBar" ? profileBarScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
-      // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).
-      ...(resized && child.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
-      // A gemstone's girdle rim is in millimetres and stretches with its height (Discussion #3161).
-      ...(resized && child.kind === "gemstone" ? gemstoneScaledPatch(child, partScale.height) : {}),
+      // Shared with scaleByPercent (arrow, houseRoof, shapedCylinder, turningKnob, shelfConnector, profileBar, corrugatedSheet, gemstone).
+      ...(plain && resized ? innerMeasuresScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
@@ -6339,8 +6333,13 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     const resized = !even(partScale.width, 1) || !even(partScale.depth, 1) || !even(partScale.height, 1);
     if (!resized) return true;
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
-    // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
-    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
+    // braille keeps its ISO 17049 dot spacing, and a screw boss keeps its fastener bore and outer post diameter,
+    // so a group that stretches them does not draw what restoreGroupedChildren produces.
+    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille" || child.kind === "screwBoss") && !child.importedMesh && !child.cadBrep) return false;
+    // A pipe clamp's horizontal screw holes stretch oval when scaled in height alone.
+    if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1)) return false;
+    // A keyhole's circular head cannot stretch unevenly across X and Z.
+    if (child.kind === "keyhole" && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
     // Letters fill their box by its smaller side and keep their proportions: opened, a lettering stretched unevenly is
     // not as wide or as deep as the group draws it.
     if (child.kind === "text" && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
@@ -6374,6 +6373,7 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       if (child.kind === "profileBar" && !profileBarIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "gemstone" && !gemstoneIsStretched({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, { ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) })) return false;
+      if (child.kind === "cagedLadder" && (!even(partScale.width, partScale.depth) || !even(partScale.width, partScale.height) || !cagedLadderIsStretched(child, restored, partScale.width))) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
