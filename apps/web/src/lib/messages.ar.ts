@@ -5785,6 +5785,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.enlarge": "عرض الصورة كبيرة",
   "toolInsert.shrink": "عرض الصورة صغيرة مرة أخرى",
   "toolInsert.shownLarge": "الصورة معروضة بحجم كبير.",
+  "toolInsert.zoomWhole": "عرض الصورة كاملة",
+  "toolInsert.zoomHint": "عجلة الفأرة أو إصبعان لتكبير الصورة؛ واسحبها بزر الفأرة الأيمن أو بإصبعين لتحريكها.",
   "toolInsert.sheetFound": "الإطار يحدد الورقة. إذا لم تكن إحدى الزوايا في مكانها، فاسحبها إلى زاوية الورقة.",
   "toolInsert.sheetMissing": "لم يُعثر على ورقة. اسحب الزوايا الأربع إلى زوايا الورقة.",
   "toolInsert.sheetBad": "هذه الزوايا الأربع لا تشكّل ورقة. اسحبها إلى زوايا الورقة.",

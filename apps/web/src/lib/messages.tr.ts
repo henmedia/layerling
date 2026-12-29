@@ -5227,6 +5227,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Resmi büyük göster",
   "toolInsert.shrink": "Resmi yeniden küçük göster",
   "toolInsert.shownLarge": "Resim büyük gösteriliyor.",
+  "toolInsert.zoomWhole": "Resmin tamamını göster",
+  "toolInsert.zoomHint": "Fare tekerleği veya iki parmak resmi yakınlaştırır; taşımak için sağ fare düğmesiyle veya iki parmakla sürükleyin.",
   "toolInsert.sheetFound": "Çerçeve kâğıdı gösterir. Bir köşe yerinde değilse onu kâğıdın köşesine sürükleyin.",
   "toolInsert.sheetMissing": "Kâğıt bulunamadı. Dört köşeyi kâğıdın köşelerine sürükleyin.",
   "toolInsert.sheetBad": "Bu dört köşe bir kâğıt oluşturmuyor. Onları kâğıdın köşelerine sürükleyin.",

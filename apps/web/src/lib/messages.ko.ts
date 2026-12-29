@@ -5227,6 +5227,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "그림 크게 보기",
   "toolInsert.shrink": "그림 다시 작게 보기",
   "toolInsert.shownLarge": "그림을 크게 보고 있습니다.",
+  "toolInsert.zoomWhole": "그림 전체 보기",
+  "toolInsert.zoomHint": "마우스 휠이나 두 손가락으로 그림을 확대하고, 마우스 오른쪽 버튼이나 두 손가락으로 드래그해 그림을 옮깁니다.",
   "toolInsert.sheetFound": "틀이 종이를 표시합니다. 꼭짓점이 어긋나 있으면 종이의 꼭짓점으로 드래그하세요.",
   "toolInsert.sheetMissing": "종이를 찾지 못했습니다. 네 꼭짓점을 종이의 꼭짓점으로 드래그하세요.",
   "toolInsert.sheetBad": "이 네 꼭짓점으로는 종이 모양이 되지 않습니다. 종이의 꼭짓점으로 드래그하세요.",

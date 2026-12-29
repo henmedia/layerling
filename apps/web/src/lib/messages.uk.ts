@@ -5681,6 +5681,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.enlarge": "Показати зображення великим",
   "toolInsert.shrink": "Знову показати зображення малим",
   "toolInsert.shownLarge": "Зображення показано великим.",
+  "toolInsert.zoomWhole": "Показати зображення повністю",
+  "toolInsert.zoomHint": "Коліщатко миші або два пальці наближають зображення; щоб посунути його, тягніть правою кнопкою миші або двома пальцями.",
   "toolInsert.sheetFound": "Рамка позначає аркуш. Якщо кут зміщений, перетягніть його на кут аркуша.",
   "toolInsert.sheetMissing": "Аркуш не знайдено. Перетягніть чотири кути на кути аркуша.",
   "toolInsert.sheetBad": "Ці чотири кути не утворюють аркуша. Перетягніть їх на кути аркуша.",

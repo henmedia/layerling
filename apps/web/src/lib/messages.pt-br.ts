@@ -5233,6 +5233,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Mostrar a imagem grande",
   "toolInsert.shrink": "Mostrar a imagem pequena de novo",
   "toolInsert.shownLarge": "A imagem está sendo mostrada grande.",
+  "toolInsert.zoomWhole": "Mostrar a imagem inteira",
+  "toolInsert.zoomHint": "A roda do mouse ou dois dedos aproximam a imagem; arraste-a com o botão direito do mouse ou com dois dedos para movê-la.",
   "toolInsert.sheetFound": "A moldura marca a folha. Se um canto estiver fora do lugar, arraste-o até o canto da folha.",
   "toolInsert.sheetMissing": "Nenhuma folha foi encontrada. Arraste os quatro cantos até os cantos da folha.",
   "toolInsert.sheetBad": "Estes quatro cantos não formam uma folha. Arraste-os até os cantos da folha.",

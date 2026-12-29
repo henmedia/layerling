@@ -5508,6 +5508,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "toolInsert.enlarge": "Zobrazit obrázek velký",
   "toolInsert.shrink": "Zobrazit obrázek opět malý",
   "toolInsert.shownLarge": "Obrázek je zobrazen velký.",
+  "toolInsert.zoomWhole": "Zobrazit celý obrázek",
+  "toolInsert.zoomHint": "Kolečko myši nebo dva prsty obrázek přiblíží; tažením pravým tlačítkem myši nebo dvěma prsty ho posunete.",
   "toolInsert.sheetFound": "Rámeček označuje list. Pokud některý roh nesedí, přetáhněte ho na roh listu.",
   "toolInsert.sheetMissing": "List nebyl nalezen. Přetáhněte čtyři rohy na rohy listu.",
   "toolInsert.sheetBad": "Tyto čtyři rohy netvoří list. Přetáhněte je na rohy listu.",

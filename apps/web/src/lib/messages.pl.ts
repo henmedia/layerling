@@ -5512,6 +5512,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.enlarge": "Pokaż obraz w dużym rozmiarze",
   "toolInsert.shrink": "Pokaż obraz znów mały",
   "toolInsert.shownLarge": "Obraz jest pokazany w dużym rozmiarze.",
+  "toolInsert.zoomWhole": "Pokaż cały obraz",
+  "toolInsert.zoomHint": "Kółko myszy lub dwa palce przybliżają obraz; przeciągnij go prawym przyciskiem myszy lub dwoma palcami, aby go przesunąć.",
   "toolInsert.sheetFound": "Ramka zaznacza kartkę. Jeśli któryś róg się nie zgadza, przeciągnij go na róg kartki.",
   "toolInsert.sheetMissing": "Nie znaleziono kartki. Przeciągnij cztery rogi na rogi kartki.",
   "toolInsert.sheetBad": "Te cztery rogi nie tworzą kartki. Przeciągnij je na rogi kartki.",

@@ -5324,6 +5324,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Ver la imagen en grande",
   "toolInsert.shrink": "Ver la imagen pequeña de nuevo",
   "toolInsert.shownLarge": "La imagen se muestra en grande.",
+  "toolInsert.zoomWhole": "Ver la imagen entera",
+  "toolInsert.zoomHint": "La rueda del ratón o dos dedos acercan la imagen; arrástrala con el botón derecho del ratón o con dos dedos para moverla.",
   "toolInsert.sheetFound": "El marco señala la hoja. Si una esquina no coincide, arrástrala hasta la esquina de la hoja.",
   "toolInsert.sheetMissing": "No se ha encontrado ninguna hoja. Arrastra las cuatro esquinas hasta las esquinas de la hoja.",
   "toolInsert.sheetBad": "Estas cuatro esquinas no forman una hoja. Arrástralas hasta las esquinas de la hoja.",

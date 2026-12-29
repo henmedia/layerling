@@ -5235,6 +5235,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "画像を大きく表示",
   "toolInsert.shrink": "画像を小さく戻す",
   "toolInsert.shownLarge": "画像を大きく表示しています。",
+  "toolInsert.zoomWhole": "画像全体を表示",
+  "toolInsert.zoomHint": "マウスホイールか2本の指で画像を拡大できます。マウスの右ボタンか2本の指でドラッグすると画像が動きます。",
   "toolInsert.sheetFound": "枠が紙を示しています。角がずれているときは、紙の角までドラッグしてください。",
   "toolInsert.sheetMissing": "紙が見つかりませんでした。4つの角を紙の角までドラッグしてください。",
   "toolInsert.sheetBad": "この4つの角では紙の形になりません。紙の角までドラッグしてください。",

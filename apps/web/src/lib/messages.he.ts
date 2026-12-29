@@ -5395,6 +5395,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.enlarge": "הצגת התמונה בגדול",
   "toolInsert.shrink": "הצגת התמונה שוב בקטן",
   "toolInsert.shownLarge": "התמונה מוצגת בגדול.",
+  "toolInsert.zoomWhole": "הצגת התמונה כולה",
+  "toolInsert.zoomHint": "גלגל העכבר או שתי אצבעות מגדילים את התמונה; גררו אותה בלחצן העכבר הימני או בשתי אצבעות כדי להזיז אותה.",
   "toolInsert.sheetFound": "המסגרת מסמנת את הדף. אם פינה לא במקום, יש לגרור אותה אל פינת הדף.",
   "toolInsert.sheetMissing": "לא נמצא דף. יש לגרור את ארבע הפינות אל פינות הדף.",
   "toolInsert.sheetBad": "ארבע הפינות האלה לא יוצרות דף. יש לגרור אותן אל פינות הדף.",

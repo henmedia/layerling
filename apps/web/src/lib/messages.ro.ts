@@ -5406,6 +5406,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.enlarge": "Arată imaginea mare",
   "toolInsert.shrink": "Arată imaginea din nou mică",
   "toolInsert.shownLarge": "Imaginea este afișată mare.",
+  "toolInsert.zoomWhole": "Arată toată imaginea",
+  "toolInsert.zoomHint": "Rotița mouse-ului sau două degete măresc imaginea; trage-o cu butonul drept al mouse-ului sau cu două degete ca să o muți.",
   "toolInsert.sheetFound": "Cadrul marchează foaia. Dacă un colț nu se potrivește, trage-l pe colțul foii.",
   "toolInsert.sheetMissing": "Nu a fost găsită nicio foaie. Trage cele patru colțuri pe colțurile foii.",
   "toolInsert.sheetBad": "Aceste patru colțuri nu formează o foaie. Trage-le pe colțurile foii.",

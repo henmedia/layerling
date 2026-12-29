@@ -21751,6 +21751,54 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   border-color: #d07210;
 }
 
+/* The zoom buttons (#3084): at the picture's right edge, in the small one under the button that shows it large. */
+.tool-insert-zoom {
+  display: flex;
+  gap: 4px;
+}
+
+.tool-insert-preview > .tool-insert-zoom,
+.tool-insert-large-picture > .tool-insert-zoom {
+  position: absolute;
+  top: 44px;
+  right: 6px;
+  flex-direction: column;
+}
+
+.tool-insert-large-picture > .tool-insert-zoom {
+  top: 6px;
+}
+
+.top-action-body .tool-insert-zoom > button,
+.tool-insert-large-picture .tool-insert-zoom > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  color: #523c26;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #ebe1cf;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tool-insert-zoom > button:hover:not(:disabled) {
+  border-color: #d07210;
+}
+
+.tool-insert-zoom > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The picture being moved while it is zoomed in on. */
+.tool-insert-preview > svg.panning *,
+.tool-insert-large-picture > svg.panning * {
+  cursor: grabbing;
+}
+
 .tool-insert-shown-large {
   padding: 0 24px;
   color: #8a7663;
@@ -21806,6 +21854,7 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 }
 
 .tool-insert-large-picture {
+  position: relative;
   display: grid;
   min-height: 0;
   place-items: center;
@@ -22137,6 +22186,8 @@ html[data-theme="dark"] .tool-insert-shown-large {
 }
 
 html[data-theme="dark"] .top-action-body .tool-insert-enlarge,
+html[data-theme="dark"] .top-action-body .tool-insert-zoom > button,
+html[data-theme="dark"] .tool-insert-large-picture .tool-insert-zoom > button,
 html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear,
 html[data-theme="dark"] .tool-insert-large-bar > button {
   color: #ddccb9;

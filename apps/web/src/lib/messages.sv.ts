@@ -5316,6 +5316,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "toolInsert.enlarge": "Visa bilden stor",
   "toolInsert.shrink": "Visa bilden liten igen",
   "toolInsert.shownLarge": "Bilden visas stor.",
+  "toolInsert.zoomWhole": "Visa hela bilden",
+  "toolInsert.zoomHint": "Mushjulet eller två fingrar zoomar in i bilden; dra den med höger musknapp eller två fingrar för att flytta den.",
   "toolInsert.sheetFound": "Ramen visar arket. Om ett hörn sitter fel drar du det till arkets hörn.",
   "toolInsert.sheetMissing": "Inget ark hittades. Dra de fyra hörnen till arkets hörn.",
   "toolInsert.sheetBad": "De här fyra hörnen bildar inget ark. Dra dem till arkets hörn.",

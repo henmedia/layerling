@@ -251,6 +251,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 如果把不是工具的東西（污點、陰影、紙上的記號）當成了工具，就在{{ui:toolInsert.clickMode}}中選擇{{ui:toolInsert.clickMode.pocket}}，然後點按它的凹槽：凹槽會畫成虛線，不會做進內襯。再次點按可還原。圖片右上角的按鈕（{{ui:toolInsert.enlarge}}）會在編輯器上方放大顯示圖片，方便精確放置角點和指槽；同一個按鈕或 Esc 可恢復小圖。
 
+如果許多小工具靠得很近，請放大圖片：在圖片上捲動滑鼠滾輪，用兩根手指，或用圖片右邊緣的按鈕。用滑鼠右鍵或中鍵，或用兩根手指拖曳，可移動圖片；{{ui:toolInsert.zoomWhole}}會恢復顯示整張圖片。小圖和大圖中都可以這樣做。
+
 如果圖片沒有得到好的輪廓（帶進了陰影，或缺少反光的部分），就在{{ui:toolInsert.clickMode}}中選擇{{ui:toolInsert.clickMode.outline}}：每個輪廓都會顯示它的點。拖曳點可移動它，點按線條可加入新點，點按某個點可移除它；在放大的圖片中最方便。{{ui:toolInsert.outlineUndo}}會復原上一次改動，{{ui:toolInsert.outlineReset}}會還原所有輪廓。手動修正過的凹槽在更改{{ui:toolInsert.sensitivity}}、{{ui:toolInsert.clearance}}或{{ui:toolInsert.smoothing}}時保持不變，所以請先設定這些。移動紙張的角點或選擇其他照片會丟掉修正。與自身交叉或伸進其他凹槽的輪廓會變紅，改正後才能製作內襯。
 
 用 SVG 檔案時，每個封閉輪廓就是一件工具，小於 12 mm² 的碎點除外。{{ui:toolInsert.drawingWidth}} 設定整個圖形的寬度，單位為 mm；初始值是 SVG 本身的尺寸。
