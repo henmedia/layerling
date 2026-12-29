@@ -28,5 +28,25 @@
     "guide": {
       "chapter": "faq"
     }
+  },
+  {
+    "title": {
+      "en": "Scrollbars only when you need them",
+      "de": "Bildlaufleisten nur, wenn du sie brauchst",
+      "da": "Rullepaneler kun, når du har brug for dem"
+    },
+    "body": {
+      "en": "If the view's scrollbars are switched on, each one now appears only when the plate or a body reaches past the view. When everything fits, they are gone, in the 3D editor and in the sketch.\n\nIn focus mode the footer is easier to call up too: the strip at the bottom edge is wider, and the scrollbar is no longer in the way.",
+      "de": "Sind die Bildlaufleisten der Ansicht eingeschaltet, erscheint jede jetzt nur noch, wenn die Platte oder ein Körper über das Bild hinausragt. Passt alles hinein, sind sie weg, im 3D-Editor und in der Skizze.\n\nAuch die Fußzeile im Fokusmodus lässt sich leichter einblenden: Der Streifen am unteren Rand ist breiter, und die Bildlaufleiste liegt nicht mehr im Weg.",
+      "da": "Er visningens rullepaneler slået til, vises hvert af dem nu kun, når pladen eller en del rækker ud over visningen. Når alt er synligt, er de væk, både i 3D-editoren og i skitsen.\n\nI fokustilstand er sidefoden også lettere at få frem: Striben ved den nederste kant er bredere, og rullepanelet er ikke længere i vejen."
+    },
+    "guide": [
+      {
+        "chapter": "view"
+      },
+      {
+        "section": "focusMode"
+      }
+    ]
   }
 ]
