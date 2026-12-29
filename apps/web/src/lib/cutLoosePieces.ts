@@ -78,6 +78,13 @@ export interface LooseCutAnalysis {
   keptFaces: number[][];
 }
 
+/** Compact bounding box of a loose piece (world coordinates) for targeted exact-cutter filling. */
+export interface LoosePieceBox {
+  cutterIndex: number;
+  min: Vec3;
+  max: Vec3;
+}
+
 /** Compact summary that crosses the geometry worker boundary without sending face arrays. */
 export interface CutLooseSummary {
   looseCount: number;
@@ -86,6 +93,8 @@ export interface CutLooseSummary {
   totalParts: number;
   /** Indices into `cutters` (holes) that enclosed at least one loose piece. */
   cutterIndices: number[];
+  /** World-space bounding boxes of each loose piece. */
+  looseBoxes: LoosePieceBox[];
 }
 
 type HullPlane = { normal: Vec3; offset: number };
@@ -239,9 +248,22 @@ function hullPlanesFromManifold(hull: ManifoldSolid): HullPlane[] {
   }
 }
 
-function buildCutterBvh(info: CutterComponentInfo): MeshBVH {
-  if (info.bvh) return info.bvh;
-  const { vertices, faces } = info.mesh;
+function boxContainsBox(
+  outerMin: readonly number[],
+  outerMax: readonly number[],
+  innerMin: readonly number[],
+  innerMax: readonly number[],
+  tolerance = HULL_CONTAINMENT_TOLERANCE,
+): boolean {
+  return (
+    innerMin[0] >= outerMin[0] - tolerance && innerMax[0] <= outerMax[0] + tolerance
+    && innerMin[1] >= outerMin[1] - tolerance && innerMax[1] <= outerMax[1] + tolerance
+    && innerMin[2] >= outerMin[2] - tolerance && innerMax[2] <= outerMax[2] + tolerance
+  );
+}
+
+function buildMeshBvh(mesh: MeshData): MeshBVH {
+  const { vertices, faces } = mesh;
   const positions = new Float32Array(faces.length * 9);
   for (let i = 0; i < faces.length; i += 1) {
     const face = faces[i];
@@ -253,7 +275,12 @@ function buildCutterBvh(info: CutterComponentInfo): MeshBVH {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const bvh = new MeshBVH(geometry);
+  return new MeshBVH(geometry);
+}
+
+function buildCutterBvh(info: CutterComponentInfo): MeshBVH {
+  if (info.bvh) return info.bvh;
+  const bvh = buildMeshBvh(info.mesh);
   info.bvh = bvh;
   return bvh;
 }
@@ -297,10 +324,34 @@ function meshDataFromManifold(solid: ManifoldSolid, name: string): MeshData {
   }
 }
 
-function buildCutterComponents(runtime: ManifoldToplevel, cutterMeshes: readonly MeshData[]): CutterComponentInfo[] {
+function meshBounds(mesh: MeshData): { min: Vec3; max: Vec3 } | null {
+  if (mesh.vertices.length === 0) return null;
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let i = 0; i < mesh.vertices.length; i += 1) {
+    const v = mesh.vertices[i];
+    if (v[0] < minX) minX = v[0];
+    if (v[1] < minY) minY = v[1];
+    if (v[2] < minZ) minZ = v[2];
+    if (v[0] > maxX) maxX = v[0];
+    if (v[1] > maxY) maxY = v[1];
+    if (v[2] > maxZ) maxZ = v[2];
+  }
+  return { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] };
+}
+
+function buildCutterComponents(
+  runtime: ManifoldToplevel,
+  cutterMeshes: readonly MeshData[],
+  candidateBoxes: readonly { min: Vec3; max: Vec3 }[],
+): CutterComponentInfo[] {
   const result: CutterComponentInfo[] = [];
 
+  const enclosesAnyCandidate = (min: Vec3, max: Vec3) =>
+    candidateBoxes.some((cand) => boxContainsBox(min, max, cand.min, cand.max));
+
   const pushComponent = (cutterIndex: number, compMesh: MeshData, volume: number, min: Vec3, max: Vec3, hasClosedCavity: boolean) => {
+    if (!enclosesAnyCandidate(min, max)) return;
     let solid: ManifoldSolid | null = null;
     let hull: ManifoldSolid | null = null;
     try {
@@ -344,6 +395,8 @@ function buildCutterComponents(runtime: ManifoldToplevel, cutterMeshes: readonly
   for (let cutterIndex = 0; cutterIndex < cutterMeshes.length; cutterIndex += 1) {
     const mesh = cutterMeshes[cutterIndex];
     if (mesh.faces.length === 0) continue;
+    const wholeBounds = meshBounds(mesh);
+    if (!wholeBounds || !enclosesAnyCandidate(wholeBounds.min, wholeBounds.max)) continue;
     const raw = meshFaceComponents(mesh, SEPARATE_PARTS_VERTEX_TOLERANCE).filter((c) => c.length > 0);
     if (raw.length === 0) continue;
     const rawLengthByFirst = new Map<number, number>();
@@ -360,7 +413,7 @@ function buildCutterComponents(runtime: ManifoldToplevel, cutterMeshes: readonly
 
     // Group overlapping sub-meshes within a plain group cutter (e.g. 3 boxes grouped into a C-shape or 4 into a frame)
     // and union each overlapping cluster so touching parts are analysed as one connected cutter component, while
-    // separated parts (e.g. two tubes side by side in one group) stay independent components.
+    // separated parts (e.g. two tubes or individual letters of a text) stay independent components.
     const parent = entries.map((_, i) => i);
     const find = (i: number): number => {
       let cur = i;
@@ -394,6 +447,20 @@ function buildCutterComponents(runtime: ManifoldToplevel, cutterMeshes: readonly
     }
 
     for (const cluster of clusters.values()) {
+      const clusterMin: Vec3 = [
+        Math.min(...cluster.map((e) => e.min[0])),
+        Math.min(...cluster.map((e) => e.min[1])),
+        Math.min(...cluster.map((e) => e.min[2])),
+      ];
+      const clusterMax: Vec3 = [
+        Math.max(...cluster.map((e) => e.max[0])),
+        Math.max(...cluster.map((e) => e.max[1])),
+        Math.max(...cluster.map((e) => e.max[2])),
+      ];
+      // Skip any cutter component (such as letters without counters in a long text) whose bounding box cannot
+      // enclose any candidate piece before touching Manifold or computing convex hulls.
+      if (!enclosesAnyCandidate(clusterMin, clusterMax)) continue;
+
       if (cluster.length === 1) {
         const item = cluster[0];
         pushComponent(cutterIndex, extractComponentMesh(mesh, item.comp), item.volume, item.min, item.max, item.hasClosedCavity);
@@ -602,7 +669,8 @@ export function findLooseCutPieces(
     return { totalParts: partFacts.length, totalVolume, loose: [], keptFaces: partFacts.map((p) => p.faces) };
   }
 
-  const cutterComponents = buildCutterComponents(runtime, cutterMeshes);
+  const candidateBoxes = candidateIndices.map((idx) => ({ min: partFacts[idx].min, max: partFacts[idx].max }));
+  const cutterComponents = buildCutterComponents(runtime, cutterMeshes, candidateBoxes);
   if (cutterComponents.length === 0) {
     return { totalParts: partFacts.length, totalVolume, loose: [], keptFaces: partFacts.map((p) => p.faces) };
   }
@@ -648,6 +716,35 @@ function positionsSignedVolume(positions: ArrayLike<number>): number {
   return volume;
 }
 
+/** Single-entry cache keyed by the baked `importedMesh.positions` array of a cut group so follow-up steps
+ * (`verifyCutLooseCandidate`, `buildLoosePieceHoleShapes`, `punchPlanWithFilledLooseForGroup`) do not re-run
+ * `findLooseCutPieces` on the exact same cut result seconds later. */
+const recentAnalysisCache = new WeakMap<readonly number[], { cutterCount: number; resultMesh: MeshData; analysis: LooseCutAnalysis }>();
+
+async function analyzeCutGroupCached(
+  host: WorkplaneShape,
+  group: WorkplaneShape,
+  cutters: readonly WorkplaneShape[],
+): Promise<{ resultMesh: MeshData; analysis: LooseCutAnalysis }> {
+  const key = group.importedMesh?.positions;
+  if (key) {
+    const hit = recentAnalysisCache.get(key);
+    if (hit && hit.cutterCount === cutters.length) return { resultMesh: hit.resultMesh, analysis: hit.analysis };
+  }
+  const runtime = await getManifoldRuntime();
+  const resultMesh = meshForShape(group);
+  const singleHost = Boolean(
+    host.importedMesh?.positions
+    && host.importedMesh.positions.length > 0
+    && meshPartCountOfPositions(host.importedMesh.positions, SEPARATE_PARTS_VERTEX_TOLERANCE) <= 1,
+  );
+  const hostMesh = singleHost ? null : meshForShape(host);
+  const cutterMeshes = cutters.map((cutter) => meshForShape(cutter));
+  const analysis = findLooseCutPieces(runtime, hostMesh, resultMesh, cutterMeshes);
+  if (key) recentAnalysisCache.set(key, { cutterCount: cutters.length, resultMesh, analysis });
+  return { resultMesh, analysis };
+}
+
 /**
  * Fast loose-piece summary for a cut group (`[host, ...cutters]`).
  * On a single-component result mesh (the common case, including large 200,000-triangle imports), stops after one
@@ -664,19 +761,10 @@ export async function analyzeCutGroupLoosePieces(
     const rawCount = meshPartCountOfPositions(group.importedMesh.positions, SEPARATE_PARTS_VERTEX_TOLERANCE);
     if (rawCount <= 1) {
       const totalVolume = includeVolume && rawCount === 1 ? Math.max(0, positionsSignedVolume(group.importedMesh.positions)) : 0;
-      return { looseCount: 0, looseVolume: 0, totalVolume, totalParts: rawCount, cutterIndices: [] };
+      return { looseCount: 0, looseVolume: 0, totalVolume, totalParts: rawCount, cutterIndices: [], looseBoxes: [] };
     }
   }
-  const runtime = await getManifoldRuntime();
-  const resultMesh = meshForShape(group);
-  const singleHost = Boolean(
-    host.importedMesh?.positions
-    && host.importedMesh.positions.length > 0
-    && meshPartCountOfPositions(host.importedMesh.positions, SEPARATE_PARTS_VERTEX_TOLERANCE) <= 1,
-  );
-  const hostMesh = singleHost ? null : meshForShape(host);
-  const cutterMeshes = cutters.map((cutter) => meshForShape(cutter));
-  const analysis = findLooseCutPieces(runtime, hostMesh, resultMesh, cutterMeshes);
+  const { analysis } = await analyzeCutGroupCached(host, group, cutters);
   const cutterIndices = Array.from(new Set(analysis.loose.map((item) => item.cutterIndex))).sort((a, b) => a - b);
   return {
     looseCount: analysis.loose.length,
@@ -684,29 +772,46 @@ export async function analyzeCutGroupLoosePieces(
     totalVolume: analysis.totalVolume,
     totalParts: analysis.totalParts,
     cutterIndices,
+    looseBoxes: analysis.loose.map((item) => ({ cutterIndex: item.cutterIndex, min: item.min, max: item.max })),
   };
 }
 
+/** Plan for an exact filled replacement of a hollow cutter: either one standalone shape or world-space children to group. */
+export type ExactFilledCutterPlan =
+  | { kind: "shape"; shape: WorkplaneShape }
+  | { kind: "group"; children: WorkplaneShape[]; name: string };
+
 /**
- * Returns an exact filled (solid, un-hollowed) version of `part` when one exists analytically or from its hollowing
- * history, or null otherwise. Callers MUST still verify the cut result by volume before accepting it.
+ * Derives an exact filled (solid, un-hollowed) replacement plan for `part` when structurally sound:
+ * - Inward Hollow only when it is the newest entry in `edgeTreatmentHistory` (never drops later chamfers/fillets).
+ * - Parametric hollow primitives (`tube`, `ring`, `bentTube`, `shapedCylinder`, flat `text`) without baked meshes.
+ * - Groups: drops only holes (or fills only hollow children) that actually enclose a loose piece in `looseBoxes`,
+ *   keeping unrelated holes such as outer notches and unrelated hollow siblings whose core stays.
+ * Callers MUST still verify the cut result geometrically via `verifyCutLooseCandidate` before accepting it.
  */
-export function exactFilledCutterShape(part: WorkplaneShape): WorkplaneShape | null {
-  // 1. Hollowed body (Hollow / shell feature in edgeTreatmentHistory, inward only).
+export function exactFilledCutterPlan(
+  part: WorkplaneShape,
+  looseBoxes?: readonly Pick<LoosePieceBox, "min" | "max">[],
+): ExactFilledCutterPlan | null {
+  // 1. Hollowed body (Hollow / shell feature in edgeTreatmentHistory): only if inward shell is the newest entry.
   if (part.edgeTreatmentHistory?.length) {
-    const shellEntry = [...part.edgeTreatmentHistory].reverse().find((entry) => entry.feature.kind === "shell");
-    if (shellEntry && !shellEntry.feature.shellOutward) {
-      return cloneWorkplaneShapeTreeWithFreshIds(restoreShapeBeforeEdgeTreatment(part, shellEntry), "cutfill");
+    const lastEntry = part.edgeTreatmentHistory[part.edgeTreatmentHistory.length - 1];
+    if (lastEntry.feature.kind === "shell" && !lastEntry.feature.shellOutward) {
+      return {
+        kind: "shape",
+        shape: cloneWorkplaneShapeTreeWithFreshIds(restoreShapeBeforeEdgeTreatment(part, lastEntry), "cutfill"),
+      };
     }
+    return null;
   }
-  // 2. Parametric hollow primitives without baked meshes.
-  if (!part.importedMesh && !part.groupedShapes?.length) {
+  // 2. Parametric hollow primitives without baked meshes or surface textures.
+  if (!part.importedMesh && !part.groupedShapes?.length && !part.surfaceTexture) {
     if (part.kind === "tube" || part.kind === "ring") {
       if (tubeUsesProfiledGeometry(part)) {
         const { profile, innerProfile } = tubeProfilesOf(part);
         if (innerProfile === "none") return null;
         const { tubeBoreHole: _bore, bevel: _wall, ...rest } = cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill");
-        return canonicalizeShape({ ...rest, bentTubeProfile: profile, bentTubeInnerProfile: "none" });
+        return { kind: "shape", shape: canonicalizeShape({ ...rest, bentTubeProfile: profile, bentTubeInnerProfile: "none" }) };
       }
       const outerWidth = shapeWidth(part);
       const outerDepth = shapeDepth(part);
@@ -714,42 +819,110 @@ export function exactFilledCutterShape(part: WorkplaneShape): WorkplaneShape | n
       if (outerWidth - 2 * wall <= 0.05 || outerDepth - 2 * wall <= 0.05) return null;
       const outerSides = roundSideCount(part.sides, outerWidth, outerDepth);
       const { tubeBoreHole: _bore, bevel: _wall, ...rest } = cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill");
-      return canonicalizeShape({ ...rest, kind: "cylinder", bevel: 0, sides: outerSides });
+      return { kind: "shape", shape: canonicalizeShape({ ...rest, kind: "cylinder", bevel: 0, sides: outerSides }) };
     }
     if (part.kind === "bentTube") {
       if (bentTubeSettings(part).innerProfile === "none") return null;
       const cloned = cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill");
       const { tubeBoreHole: _bore, ...rest } = cloned;
-      return canonicalizeShape({ ...rest, ...bentTubeParameterPatch(cloned, { bentTubeInnerProfile: "none" }) });
+      return { kind: "shape", shape: canonicalizeShape({ ...rest, ...bentTubeParameterPatch(cloned, { bentTubeInnerProfile: "none" }) }) };
     }
     if (part.kind === "shapedCylinder" && (part.shapedWall ?? 0) > 0) {
-      return canonicalizeShape({ ...cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill"), shapedWall: 0 });
+      return { kind: "shape", shape: canonicalizeShape({ ...cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill"), shapedWall: 0 }) };
+    }
+    if (
+      part.kind === "text"
+      && !part.textSilhouette
+      && !(part.bevel && part.bevel > 0)
+      && !part.textCurved
+      && !part.cylinderWrap
+      && !part.textPath
+      && !part.textPlate
+      && !part.textKeyring
+      && !part.textKeyring2
+      && !part.textBack
+      && !part.textFlush
+      && !part.textLogo
+    ) {
+      return { kind: "shape", shape: canonicalizeShape({ ...cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill"), textSilhouette: true }) };
     }
   }
-  // 3. Group containing solids + holes (e.g. cylinder grouped with an inner hole cylinder) or hollow children.
-  if (part.groupedShapes?.length && part.groupOperation !== "intersection") {
+  // 3. Group containing solids + holes or hollow children.
+  if (
+    part.groupedShapes?.length
+    && part.groupOperation !== "intersection"
+    && part.groupOperation !== "hull"
+    && part.groupOperation !== "blend"
+    && part.groupOperation !== "loft"
+  ) {
     const children = restoreGroupedChildren(part);
     const solids = children.filter((child) => !child.hole);
     const holes = children.filter((child) => child.hole);
-    if (solids.length === 1 && holes.length > 0) {
-      const filledSingle = exactFilledCutterShape(solids[0]) ?? cloneWorkplaneShapeTreeWithFreshIds(solids[0], "cutfill");
-      return { ...filledSingle, name: part.name };
-    }
-    if (solids.length > 0 && holes.length === 0) {
-      const filledChildren = solids.map((child) => exactFilledCutterShape(child));
-      if (filledChildren.some(Boolean)) {
-        const nextChildren = solids.map((child, idx) => filledChildren[idx] ?? cloneWorkplaneShapeTreeWithFreshIds(child, "cutfill"));
-        return {
-          ...cloneWorkplaneShapeTreeWithFreshIds(part, "cutfill"),
-          importedMesh: undefined,
-          cadBrep: undefined,
-          cadBrepFrame: undefined,
-          groupedShapes: nextChildren,
-        };
+    const enclosesLoose = (shape: WorkplaneShape): boolean => {
+      if (!looseBoxes || looseBoxes.length === 0) return true;
+      const bounds = meshBounds(meshForShape(shape));
+      if (!bounds) return false;
+      return looseBoxes.some((box) => boxContainsBox(bounds.min, bounds.max, box.min, box.max));
+    };
+
+    if (holes.length > 0 && solids.length > 0) {
+      if (looseBoxes && looseBoxes.length > 0) {
+        const keptHoles = holes.filter((hole) => !enclosesLoose(hole));
+        const droppedAnyHole = keptHoles.length < holes.length;
+        let filledAnySolid = false;
+        const nextSolids = solids.map((solid) => {
+          if (!enclosesLoose(solid)) return cloneWorkplaneShapeTreeWithFreshIds(solid, "cutfill");
+          const filled = exactFilledCutterShape(solid, looseBoxes);
+          if (filled) {
+            filledAnySolid = true;
+            return filled;
+          }
+          return cloneWorkplaneShapeTreeWithFreshIds(solid, "cutfill");
+        });
+        if (!droppedAnyHole && !filledAnySolid) return null;
+        const remaining = [...nextSolids, ...keptHoles.map((hole) => cloneWorkplaneShapeTreeWithFreshIds(hole, "cutfill"))];
+        if (remaining.length === 1) return { kind: "shape", shape: { ...remaining[0], name: part.name } };
+        return { kind: "group", children: remaining, name: part.name };
       }
+      // Without loose-piece bounds, only drop a single hole on a single solid (never drop extra holes blindly).
+      if (solids.length === 1 && holes.length === 1) {
+        const filledSingle = exactFilledCutterShape(solids[0]) ?? cloneWorkplaneShapeTreeWithFreshIds(solids[0], "cutfill");
+        return { kind: "shape", shape: { ...filledSingle, name: part.name } };
+      }
+      return null;
+    }
+
+    if (solids.length > 0 && holes.length === 0) {
+      let filledAny = false;
+      const nextChildren = solids.map((child) => {
+        if (looseBoxes && looseBoxes.length > 0 && !enclosesLoose(child)) {
+          return cloneWorkplaneShapeTreeWithFreshIds(child, "cutfill");
+        }
+        const filled = exactFilledCutterShape(child, looseBoxes);
+        if (filled) {
+          filledAny = true;
+          return filled;
+        }
+        return cloneWorkplaneShapeTreeWithFreshIds(child, "cutfill");
+      });
+      if (!filledAny) return null;
+      if (nextChildren.length === 1) return { kind: "shape", shape: { ...nextChildren[0], name: part.name } };
+      return { kind: "group", children: nextChildren, name: part.name };
     }
   }
   return null;
+}
+
+/**
+ * Returns an exact filled (solid, un-hollowed) single-shape version of `part` when one exists structurally,
+ * or null if none exists (or if rebuilding a multi-part group is required — use `exactFilledCutterPlan` for that).
+ */
+export function exactFilledCutterShape(
+  part: WorkplaneShape,
+  looseBoxes?: readonly Pick<LoosePieceBox, "min" | "max">[],
+): WorkplaneShape | null {
+  const plan = exactFilledCutterPlan(part, looseBoxes);
+  return plan?.kind === "shape" ? plan.shape : null;
 }
 
 /** Build a WorkplaneShape mesh hole from a world-space Manifold solid. */
@@ -828,6 +1001,15 @@ function growByVertexNormals(runtime: ManifoldToplevel, mesh: MeshData, distance
   return manifoldFromMeshData(runtime, { name: mesh.name, vertices: shifted, faces });
 }
 
+export interface BuiltLoosePieceHoles {
+  holes: WorkplaneShape[];
+  looseCount: number;
+  builtLooseIndices: number[];
+  expectedVolume: number;
+  expectedPartCount: number;
+  expectedLooseCount: number;
+}
+
 /**
  * Builds fallback hole shapes for all loose pieces found in `group` after cutting `cutters` from `host`.
  * Each loose piece is grown into its surrounding slot by strictly less than the slot width so it removes the plug
@@ -838,19 +1020,18 @@ export async function buildLoosePieceHoleShapes(
   group: WorkplaneShape,
   cutters: readonly WorkplaneShape[],
   holeNames: { single: string; indexed: (index: number) => string },
-): Promise<{ holes: WorkplaneShape[]; looseCount: number; expectedVolume: number; expectedPartCount: number }> {
+): Promise<BuiltLoosePieceHoles> {
   const runtime = await getManifoldRuntime();
-  const resultMesh = meshForShape(group);
-  const singleHost = Boolean(
-    host.importedMesh?.positions
-    && host.importedMesh.positions.length > 0
-    && meshPartCountOfPositions(host.importedMesh.positions, SEPARATE_PARTS_VERTEX_TOLERANCE) <= 1,
-  );
-  const hostMesh = singleHost ? null : meshForShape(host);
-  const cutterMeshes = cutters.map((cutter) => meshForShape(cutter));
-  const analysis = findLooseCutPieces(runtime, hostMesh, resultMesh, cutterMeshes);
+  const { resultMesh, analysis } = await analyzeCutGroupCached(host, group, cutters);
   if (analysis.loose.length === 0) {
-    return { holes: [], looseCount: 0, expectedVolume: analysis.totalVolume, expectedPartCount: analysis.totalParts };
+    return {
+      holes: [],
+      looseCount: 0,
+      builtLooseIndices: [],
+      expectedVolume: analysis.totalVolume,
+      expectedPartCount: analysis.totalParts,
+      expectedLooseCount: 0,
+    };
   }
 
   const keptSolids: ManifoldSolid[] = [];
@@ -871,6 +1052,8 @@ export async function buildLoosePieceHoleShapes(
     }
 
     const holes: WorkplaneShape[] = [];
+    const builtLooseIndices: number[] = [];
+    let builtLooseVolume = 0;
     for (let i = 0; i < analysis.loose.length; i += 1) {
       const piece = analysis.loose[i];
       const pieceMesh = extractComponentMesh(resultMesh, piece.faces);
@@ -928,15 +1111,20 @@ export async function buildLoosePieceHoleShapes(
       const finalSolid = grown ?? pieceSolid;
       const label = analysis.loose.length === 1 ? holeNames.single : holeNames.indexed(i + 1);
       const shape = holeShapeFromManifold(finalSolid, host, label);
-      if (shape) holes.push(shape);
+      if (shape) {
+        holes.push(shape);
+        builtLooseIndices.push(i);
+        builtLooseVolume += piece.volume;
+      }
     }
 
-    const looseVol = analysis.loose.reduce((sum, item) => sum + item.volume, 0);
     return {
       holes,
       looseCount: analysis.loose.length,
-      expectedVolume: analysis.totalVolume - looseVol,
-      expectedPartCount: analysis.totalParts - analysis.loose.length,
+      builtLooseIndices,
+      expectedVolume: analysis.totalVolume - builtLooseVolume,
+      expectedPartCount: analysis.totalParts - builtLooseIndices.length,
+      expectedLooseCount: analysis.loose.length - builtLooseIndices.length,
     };
   } catch (error) {
     noteManifoldFault(error);
@@ -948,10 +1136,181 @@ export async function buildLoosePieceHoleShapes(
   }
 }
 
-/** Whether a candidate cut volume matches the expected volume (normal cut less removed loose pieces). */
-export function looseCutVolumeMatches(candidateVolume: number, expectedVolume: number, looseVolume: number, normalVolume: number): boolean {
-  const tolerance = Math.max(0.25, Math.min(looseVolume * 0.015, normalVolume * 2e-3));
-  return Math.abs(candidateVolume - expectedVolume) <= tolerance;
+/**
+ * Maximum boundary deviation (mm) explainable by differing mesh tessellations (e.g. tube vs cylinder facets or
+ * re-extruded 2D punch contours). Any real printable detail (a notch, rib, chamfer, or fillet) deviates by far
+ * more and is rejected so the removal falls back to a grown loose-piece hole.
+ */
+export const MAX_FACET_SKIN_THICKNESS = 0.06;
+
+function meshSurfaceArea(mesh: MeshData): number {
+  let area = 0;
+  const { vertices, faces } = mesh;
+  for (let i = 0; i < faces.length; i += 1) {
+    const f = faces[i];
+    const a = vertices[f[0]], b = vertices[f[1]], c = vertices[f[2]];
+    const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
+    const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+    const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    area += Math.hypot(nx, ny, nz) * 0.5;
+  }
+  return area;
+}
+
+function meshSignedVolume(mesh: MeshData): number {
+  let volume = 0;
+  const { vertices, faces } = mesh;
+  for (let i = 0; i < faces.length; i += 1) {
+    const f = faces[i];
+    const a = vertices[f[0]], b = vertices[f[1]], c = vertices[f[2]];
+    volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+  }
+  return volume;
+}
+
+function quantizedPointKey(x: number, y: number, z: number): string {
+  return `${Math.round(x * 1000)},${Math.round(y * 1000)},${Math.round(z * 1000)}`;
+}
+
+function quantizedTriangleKey(a: Vec3, b: Vec3, c: Vec3): string {
+  const ka = quantizedPointKey(a[0], a[1], a[2]);
+  const kb = quantizedPointKey(b[0], b[1], b[2]);
+  const kc = quantizedPointKey(c[0], c[1], c[2]);
+  // Sort the three vertex keys so identical triangles with rotated vertex order match too.
+  if (ka <= kb && ka <= kc) return kb <= kc ? `${ka}|${kb}|${kc}` : `${ka}|${kc}|${kb}`;
+  if (kb <= ka && kb <= kc) return ka <= kc ? `${kb}|${ka}|${kc}` : `${kb}|${kc}|${ka}`;
+  return ka <= kb ? `${kc}|${ka}|${kb}` : `${kc}|${kb}|${ka}`;
+}
+
+function buildSurfaceIndex(mesh: MeshData): { vertexKeys: Set<string>; triangleKeys: Set<string> } {
+  const vertexKeys = new Set<string>();
+  const triangleKeys = new Set<string>();
+  const { vertices, faces } = mesh;
+  for (let i = 0; i < faces.length; i += 1) {
+    const f = faces[i];
+    const a = vertices[f[0]], b = vertices[f[1]], c = vertices[f[2]];
+    const ka = quantizedPointKey(a[0], a[1], a[2]);
+    const kb = quantizedPointKey(b[0], b[1], b[2]);
+    const kc = quantizedPointKey(c[0], c[1], c[2]);
+    vertexKeys.add(ka);
+    vertexKeys.add(kb);
+    vertexKeys.add(kc);
+    triangleKeys.add(quantizedTriangleKey(a, b, c));
+  }
+  return { vertexKeys, triangleKeys };
+}
+
+/**
+ * Whether every vertex and every triangle centroid of `source` lies within `maxDistance` of `target`.
+ * Triangles identical to a triangle of `target` (within 0.001 mm at all 3 corners) are skipped without
+ * building a BVH, and remaining vertices are deduplicated before querying `targetBvh` lazily.
+ */
+function meshWithinSurfaceDistance(
+  source: MeshData,
+  target: MeshData,
+  targetIndex: { vertexKeys: Set<string>; triangleKeys: Set<string> },
+  maxDistance: number,
+): boolean {
+  let bvh: MeshBVH | null = null;
+  const ensureBvh = () => (bvh ??= buildMeshBvh(target));
+  const query = new THREE.Vector3();
+  const hit = { point: new THREE.Vector3(), distance: Infinity, faceIndex: -1 };
+  const checkedVertices = new Set<string>();
+  const { vertices, faces } = source;
+
+  for (let i = 0; i < faces.length; i += 1) {
+    const f = faces[i];
+    const a = vertices[f[0]], b = vertices[f[1]], c = vertices[f[2]];
+    if (targetIndex.triangleKeys.has(quantizedTriangleKey(a, b, c))) continue;
+
+    for (let k = 0; k < 3; k += 1) {
+      const v = k === 0 ? a : k === 1 ? b : c;
+      const vk = quantizedPointKey(v[0], v[1], v[2]);
+      if (targetIndex.vertexKeys.has(vk) || checkedVertices.has(vk)) continue;
+      checkedVertices.add(vk);
+      query.set(v[0], v[1], v[2]);
+      if (!ensureBvh().closestPointToPoint(query, hit, 0, maxDistance)) return false;
+    }
+
+    query.set((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3);
+    if (!ensureBvh().closestPointToPoint(query, hit, 0, maxDistance)) return false;
+  }
+  return true;
+}
+
+export interface VerifyCutLooseCandidateInput {
+  host: WorkplaneShape;
+  baseGroup: WorkplaneShape;
+  baseHoles: readonly WorkplaneShape[];
+  candidateGroup: WorkplaneShape;
+  /** When set (partial exact fill), only loose pieces from these cutter indices are expected removed. */
+  removedCutterIndices?: readonly number[];
+  /** When set (partial fallback), only loose pieces at these indices into `analysis.loose` are expected removed. */
+  removedLooseIndices?: readonly number[];
+}
+
+/**
+ * Verifies that `candidateGroup` matches the ordinary cut (`baseGroup`) less ONLY the expected loose pieces:
+ * checks volume agreement and two-sided surface Hausdorff distance between `expected` ("normal cut less loose")
+ * and `candidate`, allowing only a thin facet skin (<= 0.06 mm) explainable by differing tessellations. Any
+ * missing notch, chamfer, fillet, or leftover solid piece/skin is rejected.
+ */
+export async function verifyCutLooseCandidate(input: VerifyCutLooseCandidateInput): Promise<boolean> {
+  const { host, baseGroup, baseHoles, candidateGroup, removedCutterIndices, removedLooseIndices } = input;
+  const { resultMesh: baseMesh, analysis } = await analyzeCutGroupCached(host, baseGroup, baseHoles);
+  if (analysis.loose.length === 0) return false;
+
+  const removedCutterSet = removedCutterIndices ? new Set(removedCutterIndices) : null;
+  const removedLooseSet = removedLooseIndices ? new Set(removedLooseIndices) : null;
+  const allExpectedFaces: number[] = [];
+  for (const faceList of analysis.keptFaces) {
+    for (let i = 0; i < faceList.length; i += 1) allExpectedFaces.push(faceList[i]);
+  }
+  for (let i = 0; i < analysis.loose.length; i += 1) {
+    const piece = analysis.loose[i];
+    const shouldBeRemoved = removedLooseSet
+      ? removedLooseSet.has(i)
+      : removedCutterSet
+      ? removedCutterSet.has(piece.cutterIndex)
+      : true;
+    if (!shouldBeRemoved) {
+      for (let f = 0; f < piece.faces.length; f += 1) allExpectedFaces.push(piece.faces[f]);
+    }
+  }
+  if (allExpectedFaces.length === 0) return false;
+
+  const expectedMesh = extractComponentMesh(baseMesh, allExpectedFaces, baseMesh.name);
+  const candidateMesh = meshForShape(candidateGroup);
+  if (expectedMesh.faces.length === 0 || candidateMesh.faces.length === 0) return false;
+
+  const expectedVol = meshSignedVolume(expectedMesh);
+  const candidateVol = meshSignedVolume(candidateMesh);
+  if (expectedVol <= MIN_PART_VOLUME || candidateVol <= MIN_PART_VOLUME) return false;
+
+  // Volume check: a facet skin of <= 0.06 mm on curved walls has tiny volume compared to a real feature shift.
+  const expectedArea = meshSurfaceArea(expectedMesh);
+  if (Math.abs(candidateVol - expectedVol) > Math.max(0.5, expectedArea * 0.01)) return false;
+
+  // Fast AABB check before building BVHs.
+  const expBounds = meshBounds(expectedMesh);
+  const candBounds = meshBounds(candidateMesh);
+  if (!expBounds || !candBounds) return false;
+  for (let axis = 0; axis < 3; axis += 1) {
+    if (
+      Math.abs(expBounds.min[axis] - candBounds.min[axis]) > MAX_FACET_SKIN_THICKNESS
+      || Math.abs(expBounds.max[axis] - candBounds.max[axis]) > MAX_FACET_SKIN_THICKNESS
+    ) {
+      return false;
+    }
+  }
+
+  // Two-sided surface distance check (both expected -> candidate and candidate -> expected).
+  const candIndex = buildSurfaceIndex(candidateMesh);
+  if (!meshWithinSurfaceDistance(expectedMesh, candidateMesh, candIndex, MAX_FACET_SKIN_THICKNESS)) return false;
+  const expIndex = buildSurfaceIndex(expectedMesh);
+  if (!meshWithinSurfaceDistance(candidateMesh, expectedMesh, expIndex, MAX_FACET_SKIN_THICKNESS)) return false;
+
+  return true;
 }
 
 /** Signed volume (mm³) of a shape's mesh. */
@@ -976,11 +1335,9 @@ export async function punchPlanWithFilledLooseForGroup(
   clearance: number,
 ): Promise<PunchPlan | null> {
   const runtime = await getManifoldRuntime();
-  const targetMesh = meshForShape(target);
-  const resultMesh = meshForShape(group);
-  const holeMesh = meshForShape(hole);
-  const analysis = findLooseCutPieces(runtime, targetMesh, resultMesh, [holeMesh]);
+  const { resultMesh, analysis } = await analyzeCutGroupCached(target, group, [hole]);
   if (analysis.loose.length === 0) return null;
+  const targetMesh = meshForShape(target);
   const punchMesh = meshForShape(punch);
   const looseMeshes = analysis.loose.map((item) => extractComponentMesh(resultMesh, item.faces));
   const keptMeshes = analysis.keptFaces.map((faces) => extractComponentMesh(resultMesh, faces));

@@ -494,7 +494,7 @@ import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatm
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
-import { exactFilledCutterShape, looseCutVolumeMatches } from "@/lib/cutLoosePieces";
+import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
@@ -507,7 +507,7 @@ import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/holl
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, rebuildSketchLoft, canSketchLoft, MAX_LOFT_SKETCHES, offersSmoothLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { BLEND_DETAILS, BLEND_RADIUS, blendStretch, drawnBlendRadius } from "@/lib/blendLimits";
@@ -13867,95 +13867,41 @@ export function LayerlingEditor({
     }
     const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
     const signal = geometryAbortRef.current?.signal;
-    let result = await buildGroupedShapeOffThread([host, ...holes], triangleLimit, signal, { checkLoose: "summary" });
+    const initialResult = await buildGroupedShapeOffThread([host, ...holes], triangleLimit, signal, { checkLoose: "summary" });
     if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
-    if (!result.group && !result.consumed) throw new Error(result.failureNotice);
+    if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
 
-    let loosePiecesRemoved = 0;
-    let loosePiecesLeft = result.looseSummary?.looseCount ?? 0;
-
-    if (result.group && removeLoose && loosePiecesLeft > 0 && result.looseSummary) {
-      const normalSummary = result.looseSummary;
-      const expectedVolume = normalSummary.totalVolume - normalSummary.looseVolume;
-      const expectedPartCount = normalSummary.totalParts - normalSummary.looseCount;
-
-      // Strategy A: substitute an exact filled version of each hollow cutter that left loose pieces, verified by volume.
-      const filledHoles = new Map<number, WorkplaneShape>();
-      for (const cutterIndex of normalSummary.cutterIndices) {
-        const part = parts[cutterIndex];
-        if (!part) continue;
-        const filledPart = exactFilledCutterShape(part);
-        if (!filledPart) continue;
-        try {
-          const filledHole = await buildCutterHole(filledPart, false);
-          filledHoles.set(cutterIndex, filledHole);
-        } catch {
-          // Growing the filled candidate failed; fall back to a grown loose-piece hole below.
-        }
-      }
-      if (filledHoles.size > 0) {
-        const candidateHoles = holes.map((hole, index) => filledHoles.get(index) ?? hole);
-        const candidate = await buildGroupedShapeOffThread([host, ...candidateHoles], triangleLimit, signal, { checkLoose: "verify" });
-        if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
-        const candSummary = candidate.looseSummary;
-        if (candidate.group && candSummary && (candidate.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)) {
-          const allFilled = normalSummary.cutterIndices.every((idx) => filledHoles.has(idx));
-          if (
-            allFilled
-            && candSummary.looseCount === 0
-            && candSummary.totalParts === expectedPartCount
-            && looseCutVolumeMatches(candSummary.totalVolume, expectedVolume, normalSummary.looseVolume, normalSummary.totalVolume)
-          ) {
-            result = candidate;
-            holes = candidateHoles;
-            loosePiecesRemoved = normalSummary.looseCount;
-            loosePiecesLeft = 0;
-          } else if (!allFilled && candSummary.looseCount < normalSummary.looseCount) {
-            const removedCount = normalSummary.looseCount - candSummary.looseCount;
-            const removedVolume = normalSummary.looseVolume - candSummary.looseVolume;
-            const onlyUnfilledLeft = candSummary.cutterIndices.every((idx) => !filledHoles.has(idx));
-            if (
-              onlyUnfilledLeft
-              && removedVolume > 0
-              && candSummary.totalParts === normalSummary.totalParts - removedCount
-              && looseCutVolumeMatches(candSummary.totalVolume, normalSummary.totalVolume - removedVolume, removedVolume, normalSummary.totalVolume)
-            ) {
-              result = candidate;
-              holes = candidateHoles;
-              loosePiecesRemoved = removedCount;
-              loosePiecesLeft = candSummary.looseCount;
-            }
-          }
-        }
-      }
-
-      // Strategy B: fallback extra hole(s) made from the loose piece(s) themselves, grown slightly into the slot.
-      if (result.group && loosePiecesLeft > 0) {
-        const hostName = displayShapeName(host);
-        const built = await buildLoosePieceHoleShapesOffThread(
-          host,
-          result.group,
-          holes,
-          t("cutOut.loosePieceHoleName", { name: hostName }),
-          t("cutOut.loosePieceHoleNameIndexed", { name: hostName, index: "{index}" }),
-          signal,
-        );
-        if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
-        if (built.holes.length > 0) {
-          const finalResult = await buildGroupedShapeOffThread([host, ...holes, ...built.holes], triangleLimit, signal, { checkLoose: "verify" });
-          if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
-          if (finalResult.group && (finalResult.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)) {
-            const afterLoose = finalResult.looseSummary?.looseCount ?? 0;
-            const removedNow = Math.max(0, loosePiecesLeft - afterLoose);
-            if (removedNow > 0 || finalResult.looseSummary?.totalParts === built.expectedPartCount) {
-              result = finalResult;
-              loosePiecesRemoved += Math.max(removedNow, built.holes.length - afterLoose);
-              loosePiecesLeft = afterLoose;
-            }
-          }
-        }
-      }
-    }
+    const hostName = displayShapeName(host);
+    const { result, loosePiecesRemoved, loosePiecesLeft, looseRemovalAttempted } = await removeLoosePiecesAfterCut({
+      host,
+      initialHoles: holes,
+      initialResult,
+      removeLoose,
+      isStale: sceneChanged,
+      staleErrorMessage: t("status.cutOutChanged"),
+      buildCut: (nextHoles) => buildGroupedShapeOffThread([host, ...nextHoles], triangleLimit, signal, { checkLoose: "verify" }),
+      buildExactReplacement: (summary) => buildExactCutOutReplacement({
+        parts,
+        holes,
+        summary,
+        isStale: sceneChanged,
+        buildCutterHole: (filledPart) => buildCutterHole(filledPart, false),
+        groupChildren: async (children, name) => {
+          const grouped = await buildGroupedShapeOffThread(children, triangleLimit, signal);
+          if (!grouped.group) return null;
+          return canonicalizeShape({ ...grouped.group, name, groupOperation: "group" });
+        },
+      }),
+      buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapesOffThread(
+        host,
+        group,
+        currentHoles,
+        t("cutOut.loosePieceHoleName", { name: hostName }),
+        t("cutOut.loosePieceHoleNameIndexed", { name: hostName, index: "{index}" }),
+        signal,
+      ),
+      verifyCandidate: (input) => verifyCutLooseCandidateOffThread(input, signal),
+    });
 
     return {
       group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([host], result.group.name), groupOperation: "group" }) : null,
@@ -13965,6 +13911,7 @@ export function LayerlingEditor({
       closedHoles: result.closedHoles,
       loosePiecesRemoved,
       loosePiecesLeft,
+      looseRemovalAttempted,
     };
   }, [joinOutlineParts, offsetShape]);
 
@@ -14124,67 +14071,39 @@ export function LayerlingEditor({
     if (changed()) throw new Error(t("status.punchChanged"));
     const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
     const signal = geometryAbortRef.current?.signal;
-    let result = await buildGroupedShapeOffThread([target, hole], triangleLimit, signal, plan.through ? { checkLoose: "summary" } : undefined);
+    const initialResult = await buildGroupedShapeOffThread([target, hole], triangleLimit, signal, plan.through ? { checkLoose: "summary" } : undefined);
     if (changed()) throw new Error(t("status.punchChanged"));
-    if (!result.group && !result.consumed) throw new Error(result.failureNotice);
+    if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
 
-    let loosePiecesRemoved = 0;
-    let loosePiecesLeft = plan.through ? (result.looseSummary?.looseCount ?? 0) : 0;
-
-    if (result.group && plan.through && removeLoose && loosePiecesLeft > 0 && result.looseSummary) {
-      const normalSummary = result.looseSummary;
-      const expectedVolume = normalSummary.totalVolume - normalSummary.looseVolume;
-      const expectedPartCount = normalSummary.totalParts - normalSummary.looseCount;
-
-      // Strategy A: fill the inner rings (or open bays) of the punch outline where the core is to go, keeping one exact sketch hole.
-      const filledPlan = await punchPlanWithFilledLooseOffThread(punch, target, result.group, hole, axis, clearance, signal);
-      if (changed()) throw new Error(t("status.punchChanged"));
-      if (filledPlan?.ok) {
-        const filledHole = await punchHoleShape(filledPlan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
-        if (changed()) throw new Error(t("status.punchChanged"));
-        const candidate = await buildGroupedShapeOffThread([target, filledHole], triangleLimit, signal, { checkLoose: "verify" });
-        if (changed()) throw new Error(t("status.punchChanged"));
-        const candSummary = candidate.looseSummary;
-        if (
-          candidate.group
-          && candSummary
-          && (candidate.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)
-          && candSummary.looseCount === 0
-          && candSummary.totalParts === expectedPartCount
-          && looseCutVolumeMatches(candSummary.totalVolume, expectedVolume, normalSummary.looseVolume, normalSummary.totalVolume)
-        ) {
-          result = candidate;
-          loosePiecesRemoved = normalSummary.looseCount;
-          loosePiecesLeft = 0;
-        }
-      }
-
-      // Strategy B: fallback extra hole(s) made from the loose piece(s) themselves, grown slightly into the slot.
-      if (result.group && loosePiecesLeft > 0) {
-        const built = await buildLoosePieceHoleShapesOffThread(
-          target,
-          result.group,
-          [hole],
-          t("cutOut.loosePieceHoleName", { name: names.target }),
-          t("cutOut.loosePieceHoleNameIndexed", { name: names.target, index: "{index}" }),
-          signal,
-        );
-        if (changed()) throw new Error(t("status.punchChanged"));
-        if (built.holes.length > 0) {
-          const finalResult = await buildGroupedShapeOffThread([target, hole, ...built.holes], triangleLimit, signal, { checkLoose: "verify" });
-          if (changed()) throw new Error(t("status.punchChanged"));
-          if (finalResult.group && (finalResult.openGapEdges ?? 0) <= (result.openGapEdges ?? 0)) {
-            const afterLoose = finalResult.looseSummary?.looseCount ?? 0;
-            const removedNow = Math.max(0, loosePiecesLeft - afterLoose);
-            if (removedNow > 0 || finalResult.looseSummary?.totalParts === built.expectedPartCount) {
-              result = finalResult;
-              loosePiecesRemoved += Math.max(removedNow, built.holes.length - afterLoose);
-              loosePiecesLeft = afterLoose;
-            }
-          }
-        }
-      }
-    }
+    const { result, loosePiecesRemoved, loosePiecesLeft, looseRemovalAttempted } = plan.through
+      ? await removeLoosePiecesAfterCut({
+          host: target,
+          initialHoles: [hole],
+          initialResult,
+          removeLoose,
+          isStale: changed,
+          staleErrorMessage: t("status.punchChanged"),
+          buildCut: (nextHoles) => buildGroupedShapeOffThread([target, ...nextHoles], triangleLimit, signal, { checkLoose: "verify" }),
+          buildExactReplacement: async () => {
+            if (!initialResult.group) return null;
+            const filledPlan = await punchPlanWithFilledLooseOffThread(punch, target, initialResult.group, hole, axis, clearance, signal);
+            if (changed()) throw new Error(t("status.punchChanged"));
+            if (!filledPlan?.ok) return null;
+            const filledHole = await punchHoleShape(filledPlan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
+            if (changed()) throw new Error(t("status.punchChanged"));
+            return { holes: [filledHole] };
+          },
+          buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapesOffThread(
+            target,
+            group,
+            currentHoles,
+            t("cutOut.loosePieceHoleName", { name: names.target }),
+            t("cutOut.loosePieceHoleNameIndexed", { name: names.target, index: "{index}" }),
+            signal,
+          ),
+          verifyCandidate: (input) => verifyCutLooseCandidateOffThread(input, signal),
+        })
+      : { result: initialResult, loosePiecesRemoved: 0, loosePiecesLeft: 0, looseRemovalAttempted: false };
 
     return {
       group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([target], result.group.name), groupOperation: "group" }) : null,
@@ -14195,6 +14114,7 @@ export function LayerlingEditor({
       closedHoles: result.closedHoles,
       loosePiecesRemoved,
       loosePiecesLeft,
+      looseRemovalAttempted,
     };
   }, []);
 

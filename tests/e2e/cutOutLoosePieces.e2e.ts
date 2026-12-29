@@ -8,9 +8,10 @@ import {
   analyzeCutGroupLoosePieces,
   buildLoosePieceHoleShapes,
   exactFilledCutterShape,
-  looseCutVolumeMatches,
   punchPlanWithFilledLooseForGroup,
+  verifyCutLooseCandidate,
 } from "@/lib/cutLoosePieces";
+import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
 import {
   buildGroupedShapeFromSelection,
   buildIntersectionShapeFromSelection,
@@ -26,7 +27,8 @@ import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { sketchCadDeflection } from "@/lib/sketchCadDeflection";
 import type { SketchCadBuildRequest } from "@/lib/sketchCadTypes";
 import { pathWire } from "@/lib/sketchCadWire";
-import { cloneWorkplaneShapeTreeWithFreshIds, withHoleMode } from "@/lib/workplaneShapes";
+import { loadTextFonts } from "@/lib/textFonts";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, withHoleMode } from "@/lib/workplaneShapes";
 
 /*
  * End-to-end tests for "Remove loose pieces" in Cut out and Punch (Discussion #3208) on the real Manifold + OCCT
@@ -108,6 +110,7 @@ beforeAll(async () => {
   ({ exportShapesToStep } = await import("@/lib/stepExport"));
   const { loadBrepWithOcct } = await import("@/lib/brepKernel");
   await loadBrepWithOcct();
+  await loadTextFonts();
 });
 
 function makeShape(overrides: Partial<WorkplaneShape> & { id: string; kind: WorkplaneShape["kind"] }): WorkplaneShape {
@@ -156,7 +159,7 @@ async function assertCleanClosedSingleSolid(shape: WorkplaneShape, expectedParts
   solid!.delete();
 }
 
-/** Runs the exact Cut out loose-piece removal pipeline (Strategy A exact fill + Strategy B fallback) on real kernels. */
+/** Runs Cut out through the shared `removeLoosePiecesAfterCut` + `buildExactCutOutReplacement` pipeline on real kernels. */
 async function runCutOutRemoveLoose(
   host: WorkplaneShape,
   parts: WorkplaneShape[],
@@ -164,7 +167,7 @@ async function runCutOutRemoveLoose(
 ) {
   const clearance = options.clearance ?? 0;
   const removeLoose = options.removeLoose ?? false;
-  const growShape = (part: WorkplaneShape): WorkplaneShape => {
+  const growShape = async (part: WorkplaneShape): Promise<WorkplaneShape> => {
     if (clearance <= 0.0001) return withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
     const cloned = cloneWorkplaneShapeTreeWithFreshIds(part, "cutout");
     if (cloned.kind === "tube") {
@@ -189,6 +192,14 @@ async function runCutOutRemoveLoose(
     }, true);
   };
 
+  const buildCutWithSummary = async (nextHoles: WorkplaneShape[], verify: boolean) => {
+    const built = await buildGroupedShapeFromSelection([host, ...nextHoles], 1_000_000);
+    const looseSummary = built.group
+      ? await analyzeCutGroupLoosePieces(host, built.group, nextHoles, verify)
+      : undefined;
+    return { ...built, looseSummary };
+  };
+
   let piece: WorkplaneShape | null = null;
   if (options.keepBoth) {
     const shared = await buildIntersectionShapeFromSelection(
@@ -199,57 +210,99 @@ async function runCutOutRemoveLoose(
     piece = shared.group!;
   }
 
-  let holes = parts.map(growShape);
-  let result = await buildGroupedShapeFromSelection([host, ...holes], 1_000_000);
-  expect(result.group).toBeTruthy();
-  const summary = await analyzeCutGroupLoosePieces(host, result.group!, holes, false);
-  let looseRemoved = 0;
-  let looseLeft = summary.looseCount;
-  let usedStrategy: "none" | "exact" | "fallback" = "none";
+  const holes = await Promise.all(parts.map(growShape));
+  const initialResult = await buildCutWithSummary(holes, false);
+  expect(initialResult.group).toBeTruthy();
 
-  if (removeLoose && looseLeft > 0) {
-    const expectedVol = summary.totalVolume - summary.looseVolume;
-    const expectedParts = summary.totalParts - summary.looseCount;
-    const filledHoles = new Map<number, WorkplaneShape>();
-    for (const idx of summary.cutterIndices) {
-      const filled = exactFilledCutterShape(parts[idx]);
-      if (filled) filledHoles.set(idx, growShape(filled));
-    }
-    if (filledHoles.size > 0 && summary.cutterIndices.every((idx) => filledHoles.has(idx))) {
-      const candHoles = holes.map((h, i) => filledHoles.get(i) ?? h);
-      const cand = await buildGroupedShapeFromSelection([host, ...candHoles], 1_000_000);
-      if (cand.group) {
-        const candSummary = await analyzeCutGroupLoosePieces(host, cand.group, candHoles, true);
-        if (
-          candSummary.looseCount === 0
-          && candSummary.totalParts === expectedParts
-          && looseCutVolumeMatches(candSummary.totalVolume, expectedVol, summary.looseVolume, summary.totalVolume)
-        ) {
-          result = cand;
-          holes = candHoles;
-          looseRemoved = summary.looseCount;
-          looseLeft = 0;
-          usedStrategy = "exact";
-        }
-      }
-    }
-    if (looseLeft > 0) {
-      const built = await buildLoosePieceHoleShapes(host, result.group!, holes, {
-        single: `${host.name} – loose piece`,
-        indexed: (index) => `${host.name} – loose piece ${index}`,
-      });
-      expect(built.holes.length).toBeGreaterThan(0);
-      const finalRes = await buildGroupedShapeFromSelection([host, ...holes, ...built.holes], 1_000_000);
-      expect(finalRes.group).toBeTruthy();
-      const finalSummary = await analyzeCutGroupLoosePieces(host, finalRes.group!, [...holes, ...built.holes], true);
-      result = finalRes;
-      looseRemoved = summary.looseCount - finalSummary.looseCount;
-      looseLeft = finalSummary.looseCount;
-      usedStrategy = "fallback";
-    }
-  }
+  const outcome = await removeLoosePiecesAfterCut({
+    host,
+    initialHoles: holes,
+    initialResult,
+    removeLoose,
+    buildCut: (nextHoles) => buildCutWithSummary(nextHoles, true),
+    buildExactReplacement: (summary) => buildExactCutOutReplacement({
+      parts,
+      holes,
+      summary,
+      buildCutterHole: growShape,
+      groupChildren: async (children, name) => {
+        const grouped = await buildGroupedShapeFromSelection(children, 1_000_000);
+        return grouped.group ? canonicalizeShape({ ...grouped.group, name, groupOperation: "group" }) : null;
+      },
+    }),
+    buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapes(host, group, currentHoles, {
+      single: `${host.name} – loose piece`,
+      indexed: (index) => `${host.name} – loose piece ${index}`,
+    }),
+    verifyCandidate: verifyCutLooseCandidate,
+  });
 
-  return { group: result.group!, piece, looseRemoved, looseLeft, summary, usedStrategy };
+  return {
+    group: outcome.result.group!,
+    piece,
+    looseRemoved: outcome.loosePiecesRemoved,
+    looseLeft: outcome.loosePiecesLeft,
+    looseRemovalAttempted: outcome.looseRemovalAttempted,
+    summary: initialResult.looseSummary!,
+    usedStrategy: outcome.strategy,
+  };
+}
+
+/** Runs straight-through Punch through the shared `removeLoosePiecesAfterCut` pipeline on real kernels. */
+async function runPunchRemoveLoose(
+  punch: WorkplaneShape,
+  target: WorkplaneShape,
+  axis: "x" | "y" | "z" = "y",
+  options: { clearance?: number; removeLoose?: boolean } = {},
+) {
+  const runtime = await getManifoldRuntime();
+  const clearance = options.clearance ?? 0;
+  const removeLoose = options.removeLoose ?? false;
+  const plan = punchPlan(runtime, meshForShape(punch), meshForShape(target), axis, clearance);
+  if (!plan.ok) throw new Error(plan.problem);
+  const hole = await punchHoleShape(plan, { name: `Outline of ${punch.name}`, color: punch.color });
+
+  const buildCutWithSummary = async (nextHoles: WorkplaneShape[], verify: boolean) => {
+    const built = await buildGroupedShapeFromSelection([target, ...nextHoles], 1_000_000);
+    const looseSummary = built.group
+      ? await analyzeCutGroupLoosePieces(target, built.group, nextHoles, verify)
+      : undefined;
+    return { ...built, looseSummary };
+  };
+
+  const initialResult = await buildCutWithSummary([hole], false);
+  expect(initialResult.group).toBeTruthy();
+
+  let filledPlanOutlines: number | null = null;
+  const outcome = await removeLoosePiecesAfterCut({
+    host: target,
+    initialHoles: [hole],
+    initialResult,
+    removeLoose,
+    buildCut: (nextHoles) => buildCutWithSummary(nextHoles, true),
+    buildExactReplacement: async () => {
+      const filledPlan = await punchPlanWithFilledLooseForGroup(punch, target, initialResult.group!, hole, axis, clearance);
+      if (!filledPlan?.ok) return null;
+      filledPlanOutlines = filledPlan.outlines;
+      const filledHole = await punchHoleShape(filledPlan, { name: `Outline of ${punch.name}`, color: punch.color });
+      return { holes: [filledHole] };
+    },
+    buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapes(target, group, currentHoles, {
+      single: `${target.name} – loose piece`,
+      indexed: (index) => `${target.name} – loose piece ${index}`,
+    }),
+    verifyCandidate: verifyCutLooseCandidate,
+  });
+
+  return {
+    plan,
+    filledPlanOutlines,
+    group: outcome.result.group!,
+    looseRemoved: outcome.loosePiecesRemoved,
+    looseLeft: outcome.loosePiecesLeft,
+    summary: initialResult.looseSummary!,
+    usedStrategy: outcome.strategy,
+  };
 }
 
 describe("Cut out with Remove loose pieces (real Manifold + OCCT kernels)", () => {
@@ -385,73 +438,186 @@ describe("Cut out with Remove loose pieces (real Manifold + OCCT kernels)", () =
     expect(restoredHost.depth).toBe(40);
     expect(restoredHost.height).toBe(15);
   });
+
+  it("preserves an outer notch on a grouped hollow cutter and rejects any filled candidate that loses the notch's rib", async () => {
+    // Review finding 1: cylinder 20x30 + bore 14 + notch 1.5x1.5 at outer edge (x=9.5), through box 40x40x20.
+    const box = makeShape({ id: "notch-box", name: "Box", kind: "box", width: 40, depth: 40, height: 20 });
+    const outer = makeShape({ id: "notch-cyl", name: "Outer", kind: "cylinder", width: 20, depth: 20, height: 30, elevation: -5 });
+    const bore = withHoleMode(makeShape({ id: "notch-bore", name: "Bore", kind: "cylinder", width: 14, depth: 14, height: 34, elevation: -7 }), true);
+    const notch = withHoleMode(makeShape({ id: "notch-cut", name: "Notch", kind: "box", x: 9.5, z: 0, width: 1.5, depth: 1.5, height: 34, elevation: -7 }), true);
+    const notchedTube = (await buildGroupedShapeFromSelection([outer, bore, notch], 1_000_000)).group!;
+
+    const off = await runCutOutRemoveLoose(box, [notchedTube], { removeLoose: false });
+    expect(off.looseLeft).toBe(1);
+    const expectedVol = off.summary.totalVolume - off.summary.looseVolume;
+    expect(expectedVol).toBeCloseTo(25757.14, 0);
+
+    // 1. Shared pipeline keeps the notch hole (only drops the bore) -> exact volume 25757.14 mm³, rib intact!
+    const on = await runCutOutRemoveLoose(box, [notchedTube], { removeLoose: true });
+    expect(on.looseRemoved).toBe(1);
+    expect(on.looseLeft).toBe(0);
+    await assertCleanClosedSingleSolid(on.group, 1);
+    const onVol = (await exportSolidVolume([on.group])).volumeMm3;
+    expect(Math.abs(onVol - expectedVol)).toBeLessThan(0.5);
+
+    // 2. If a single combined hole (bore + notch merged) caused a plain cylinder 20x30 candidate to be tried,
+    //    `verifyCutLooseCandidate` MUST reject the candidate (25719.69 mm³, missing rib) and fall back cleanly!
+    const plainCylHole = withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(outer, "plain"), true);
+    const badCand = await buildGroupedShapeFromSelection([box, plainCylHole], 1_000_000);
+    expect(badCand.group).toBeTruthy();
+    const badAccepted = await verifyCutLooseCandidate({
+      host: box,
+      baseGroup: off.group,
+      baseHoles: [withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(notchedTube, "cut"), true)],
+      candidateGroup: badCand.group!,
+    });
+    expect(badAccepted).toBe(false);
+
+    // Verify through `removeLoosePiecesAfterCut` directly with that bad Strategy A candidate -> falls back to Strategy B!
+    const normalHole = withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(notchedTube, "cut"), true);
+    const initial = await buildGroupedShapeFromSelection([box, normalHole], 1_000_000);
+    const initialSummary = await analyzeCutGroupLoosePieces(box, initial.group!, [normalHole], false);
+    const forcedBadExact = await removeLoosePiecesAfterCut({
+      host: box,
+      initialHoles: [normalHole],
+      initialResult: { ...initial, looseSummary: initialSummary },
+      removeLoose: true,
+      buildCut: async (nextHoles) => {
+        const built = await buildGroupedShapeFromSelection([box, ...nextHoles], 1_000_000);
+        return { ...built, looseSummary: built.group ? await analyzeCutGroupLoosePieces(box, built.group, nextHoles, true) : undefined };
+      },
+      buildExactReplacement: async () => ({ holes: [plainCylHole] }),
+      buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapes(box, group, currentHoles, {
+        single: "Box – loose piece",
+        indexed: (i) => `Box – loose piece ${i}`,
+      }),
+      verifyCandidate: verifyCutLooseCandidate,
+    });
+    expect(forcedBadExact.strategy).toBe("fallback");
+    expect(forcedBadExact.loosePiecesRemoved).toBe(1);
+    expect(forcedBadExact.loosePiecesLeft).toBe(0);
+    const fbVol = (await exportSolidVolume([forcedBadExact.result.group!])).volumeMm3;
+    expect(Math.abs(fbVol - expectedVol)).toBeLessThan(0.1);
+  });
+
+  it("preserves a chamfer added after Hollow on a hollowed box cutter by using the fallback instead of restoring before Hollow", async () => {
+    // Build a hollowed box 20x20x30 (wall 3) with a 2 mm chamfered outer corner cut off AFTER Hollow.
+    const host = makeShape({ id: "hc-host", name: "Block", kind: "box", width: 40, depth: 40, height: 20 });
+    const preHollow = makeShape({ id: "hc-orig", name: "Box", kind: "box", width: 20, depth: 20, height: 30, elevation: -5 });
+    const innerHole = withHoleMode(makeShape({ id: "hc-in", kind: "box", width: 14, depth: 14, height: 34, elevation: -7 }), true);
+    const chamferCut = withHoleMode(makeShape({ id: "hc-cham", kind: "box", x: 10, z: 10, width: 4, depth: 4, height: 34, elevation: -7, rotation: 45 }), true);
+    const hollowedAndChamferedMesh = (await buildGroupedShapeFromSelection([preHollow, innerHole, chamferCut], 1_000_000)).group!;
+    const rawShell = (await buildGroupedShapeFromSelection([preHollow, innerHole], 1_000_000)).group!;
+    const cutter: WorkplaneShape = {
+      ...hollowedAndChamferedMesh,
+      id: "hc-cutter",
+      name: "HollowedChamfered",
+      groupedShapes: undefined,
+      edgeTreatmentHistory: [
+        {
+          id: "e1",
+          createdAt: 1,
+          feature: { kind: "shell", amount: 3, edgeCount: 0, openings: "top-bottom" },
+          before: preHollow,
+        },
+        {
+          id: "e2",
+          createdAt: 2,
+          feature: { kind: "chamfer", amount: 2, edgeCount: 1 },
+          before: rawShell,
+        },
+      ],
+    };
+
+    const off = await runCutOutRemoveLoose(host, [cutter], { removeLoose: false });
+    expect(off.looseLeft).toBe(1);
+    const expectedVol = off.summary.totalVolume - off.summary.looseVolume;
+
+    const on = await runCutOutRemoveLoose(host, [cutter], { removeLoose: true });
+    expect(on.usedStrategy).toBe("fallback");
+    expect(on.looseRemoved).toBe(1);
+    expect(on.looseLeft).toBe(0);
+    await assertCleanClosedSingleSolid(on.group, 1);
+
+    // Volume must match ordinary cut less core (NOT the un-chamfered box, which would be ~80 mm³ smaller!).
+    const onVol = (await exportSolidVolume([on.group])).volumeMm3;
+    expect(Math.abs(onVol - expectedVol)).toBeLessThan(0.5);
+  });
+
+  it("removes all 4 counters of text 'BOA' cut through a plate and keeps the letters' outlines unchanged", async () => {
+    const plate = makeShape({ id: "e2e-boa-plate", name: "Plate", kind: "box", width: 80, depth: 30, height: 6 });
+    const text = makeShape({
+      id: "e2e-boa-text",
+      name: "BOA",
+      kind: "text",
+      width: 50,
+      depth: 18,
+      height: 12,
+      elevation: -3,
+      text: "BOA",
+      font: "Sans",
+    } as Partial<WorkplaneShape> & { id: string; kind: WorkplaneShape["kind"] });
+
+    const off = await runCutOutRemoveLoose(plate, [text], { removeLoose: false });
+    expect(off.looseLeft).toBe(4);
+    expect(solidPartCount(off.group)).toBe(5); // plate + 2 B counters + O counter + A counter
+
+    const on = await runCutOutRemoveLoose(plate, [text], { removeLoose: true });
+    expect(on.looseRemoved).toBe(4);
+    expect(on.looseLeft).toBe(0);
+    await assertCleanClosedSingleSolid(on.group, 1);
+
+    const onVol = (await exportSolidVolume([on.group])).volumeMm3;
+    expect(Math.abs(onVol - (off.summary.totalVolume - off.summary.looseVolume))).toBeLessThan(0.5);
+  });
 });
 
 describe("Punch straight through with Remove loose pieces (real Manifold + OCCT kernels)", () => {
   it("fills the inner ring of a tube punched straight through a plate, staying 1 exact sketch hole in STEP", async () => {
-    const runtime = await getManifoldRuntime();
     const plate = makeShape({ id: "plate", name: "Plate", kind: "box", width: 40, depth: 40, height: 10 });
     const tube = makeShape({ id: "tube-p", name: "Tube", kind: "tube", width: 20, depth: 20, height: 15, elevation: 20, bevel: 3 });
 
-    // Switch off: 2 parts (plate + loose core)
-    const plan = punchPlan(runtime, meshForShape(tube), meshForShape(plate), "y", 0);
-    if (!plan.ok) throw new Error(plan.problem);
-    const hole = await punchHoleShape(plan, { name: "Outline of Tube", color: tube.color });
-    const normal = await buildGroupedShapeFromSelection([plate, hole], 1_000_000);
-    expect(normal.group).toBeTruthy();
-    const normalSummary = await analyzeCutGroupLoosePieces(plate, normal.group!, [hole], false);
-    expect(normalSummary.totalParts).toBe(2);
-    expect(normalSummary.looseCount).toBe(1);
+    const off = await runPunchRemoveLoose(tube, plate, "y", { removeLoose: false });
+    expect(off.summary.totalParts).toBe(2);
+    expect(off.looseLeft).toBe(1);
 
-    // Switch on: inner ring filled -> 1 exact circle sketch hole -> 1 part, exact STEP volume!
-    const filledPlan = await punchPlanWithFilledLooseForGroup(tube, plate, normal.group!, hole, "y", 0);
-    expect(filledPlan?.ok).toBe(true);
-    if (!filledPlan?.ok) return;
-    expect(filledPlan.outlines).toBe(1);
-    const filledHole = await punchHoleShape(filledPlan, { name: "Outline of Tube", color: tube.color });
-    const clean = await buildGroupedShapeFromSelection([plate, filledHole], 1_000_000);
-    expect(clean.group).toBeTruthy();
-    await assertCleanClosedSingleSolid(clean.group!, 1);
-    expect(clean.group!.groupedShapes).toHaveLength(2);
+    const on = await runPunchRemoveLoose(tube, plate, "y", { removeLoose: true });
+    expect(on.usedStrategy).toBe("exact");
+    expect(on.filledPlanOutlines).toBe(1);
+    expect(on.looseRemoved).toBe(1);
+    expect(on.looseLeft).toBe(0);
+    await assertCleanClosedSingleSolid(on.group, 1);
+    expect(on.group.groupedShapes).toHaveLength(2);
 
-    const step = await exportedStepVolume([clean.group!]);
+    const step = await exportedStepVolume([on.group]);
     expect(step.skipped).toEqual([]);
     expect(step.exportedCount).toBe(1);
     expect(step.volume).toBeCloseTo(16000 - Math.PI * 100 * 10, 0);
   });
 
-  it("handles nested rings (rings inside rings) and multiple rings where only one ring's core is loose", async () => {
-    const runtime = await getManifoldRuntime();
-
+  it("handles nested rings, multiple rings, and a big tube whose core is largest beside a small tube", async () => {
     // 1. Nested rings (concentric tubes: outer OD 26 ID 20, inner OD 12 ID 6) punched through a 40x40x10 plate.
     const plate = makeShape({ id: "plate-nest", name: "Plate", kind: "box", width: 40, depth: 40, height: 10 });
     const outerTube = makeShape({ id: "ot", kind: "tube", width: 26, depth: 26, height: 10, elevation: 20, bevel: 3 });
     const innerTube = makeShape({ id: "it", kind: "tube", width: 12, depth: 12, height: 10, elevation: 20, bevel: 3 });
     const nestedPunch = (await buildGroupedShapeFromSelection([outerTube, innerTube], 1_000_000)).group!;
 
-    const nestPlan = punchPlan(runtime, meshForShape(nestedPunch), meshForShape(plate), "y", 0);
-    if (!nestPlan.ok) throw new Error(nestPlan.problem);
-    expect(nestPlan.outlines).toBe(4); // 2 outer rings + 2 inner rings
-    const nestHole = await punchHoleShape(nestPlan, { name: "Outline of Nested", color: outerTube.color });
-    const nestNormal = await buildGroupedShapeFromSelection([plate, nestHole], 1_000_000);
-    const nestSummary = await analyzeCutGroupLoosePieces(plate, nestNormal.group!, [nestHole], false);
-    // Main plate + loose washer + loose inner core = 3 parts, 2 loose!
-    expect(nestSummary.totalParts).toBe(3);
-    expect(nestSummary.looseCount).toBe(2);
+    const nestOff = await runPunchRemoveLoose(nestedPunch, plate, "y", { removeLoose: false });
+    expect(nestOff.plan.outlines).toBe(4);
+    expect(nestOff.summary.totalParts).toBe(3);
+    expect(nestOff.looseLeft).toBe(2);
 
-    const nestFilled = await punchPlanWithFilledLooseForGroup(nestedPunch, plate, nestNormal.group!, nestHole, "y", 0);
-    expect(nestFilled?.ok).toBe(true);
-    if (!nestFilled?.ok) return;
-    expect(nestFilled.outlines).toBe(1); // Collapsed cleanly into a single outer circle!
-    const nestFilledHole = await punchHoleShape(nestFilled, { name: "Outline of Nested", color: outerTube.color });
-    const nestClean = await buildGroupedShapeFromSelection([plate, nestFilledHole], 1_000_000);
-    await assertCleanClosedSingleSolid(nestClean.group!, 1);
-    const stepNest = await exportedStepVolume([nestClean.group!]);
+    const nestOn = await runPunchRemoveLoose(nestedPunch, plate, "y", { removeLoose: true });
+    expect(nestOn.usedStrategy).toBe("exact");
+    expect(nestOn.filledPlanOutlines).toBe(1);
+    expect(nestOn.looseRemoved).toBe(2);
+    expect(nestOn.looseLeft).toBe(0);
+    await assertCleanClosedSingleSolid(nestOn.group, 1);
+    const stepNest = await exportedStepVolume([nestOn.group]);
     expect(stepNest.skipped).toEqual([]);
     expect(stepNest.volume).toBeCloseTo(16000 - Math.PI * 13 * 13 * 10, 0);
 
     // 2. Multiple rings: two tubes punching a two-part target (big plate at x=0 + small pre-existing peg at x=30 inside tube 2).
-    // Tube 1 at x=0 leaves a loose core -> ring 1 filled; Tube 2 at x=30 surrounds the pre-existing peg (not split) -> ring 2 kept open!
     const bigPlate = makeShape({ id: "mp-plate", kind: "box", x: 0, width: 36, depth: 36, height: 10 });
     const smallPeg = makeShape({ id: "mp-peg", kind: "cylinder", x: 30, width: 6, depth: 6, height: 10 });
     const multiTarget = (await buildGroupedShapeFromSelection([bigPlate, smallPeg], 1_000_000)).group!;
@@ -459,23 +625,24 @@ describe("Punch straight through with Remove loose pieces (real Manifold + OCCT 
     const tube2 = makeShape({ id: "mt2", kind: "tube", x: 30, width: 16, depth: 16, height: 10, elevation: 20, bevel: 2.5 });
     const twoTubes = (await buildGroupedShapeFromSelection([tube1, tube2], 1_000_000)).group!;
 
-    const twoPlan = punchPlan(runtime, meshForShape(twoTubes), meshForShape(multiTarget), "y", 0);
-    if (!twoPlan.ok) throw new Error(twoPlan.problem);
-    const twoHole = await punchHoleShape(twoPlan, { name: "Outline of TwoTubes", color: tube1.color });
-    const twoNormal = await buildGroupedShapeFromSelection([multiTarget, twoHole], 1_000_000);
-    const twoSummary = await analyzeCutGroupLoosePieces(multiTarget, twoNormal.group!, [twoHole], false);
-    // bigPlate + loose core of bigPlate + smallPeg = 3 parts; ONLY the core of bigPlate is loose!
-    expect(twoSummary.totalParts).toBe(3);
-    expect(twoSummary.looseCount).toBe(1);
+    const twoOn = await runPunchRemoveLoose(twoTubes, multiTarget, "y", { removeLoose: true });
+    expect(twoOn.usedStrategy).toBe("exact");
+    expect(twoOn.filledPlanOutlines).toBe(3); // Tube 1 filled (1 ring) + Tube 2 kept open (2 rings)
+    expect(twoOn.looseRemoved).toBe(1);
+    expect(twoOn.looseLeft).toBe(0);
+    await assertCleanClosedSingleSolid(twoOn.group, 2);
 
-    const twoFilled = await punchPlanWithFilledLooseForGroup(twoTubes, multiTarget, twoNormal.group!, twoHole, "y", 0);
-    expect(twoFilled?.ok).toBe(true);
-    if (!twoFilled?.ok) return;
-    // Tube 1 became 1 solid circle (1 ring), Tube 2 kept its outer+inner rings (2 rings) => 3 rings total!
-    expect(twoFilled.outlines).toBe(3);
-    const twoFilledHole = await punchHoleShape(twoFilled, { name: "Outline of TwoTubes", color: tube1.color });
-    const twoClean = await buildGroupedShapeFromSelection([multiTarget, twoFilledHole], 1_000_000);
-    // bigPlate (with clean hole) + untouched smallPeg = 2 parts, 0 loose!
-    await assertCleanClosedSingleSolid(twoClean.group!, 2);
+    // 3. Big tube whose own core is the largest piece + small tube beside it: only the small core goes!
+    const asymTarget = makeShape({ id: "ap-host", name: "Block", kind: "box", x: 0, z: 0, width: 28, depth: 12, height: 10 });
+    const asymBig = makeShape({ id: "ap-big", kind: "tube", x: -7, z: 0, width: 24, depth: 24, height: 10, elevation: 20, bevel: 2 });
+    const asymSmall = makeShape({ id: "ap-small", kind: "tube", x: 9.5, z: 0, width: 7, depth: 7, height: 10, elevation: 20, bevel: 1.5 });
+    const asymPunch = (await buildGroupedShapeFromSelection([asymBig, asymSmall], 1_000_000)).group!;
+
+    const asymOn = await runPunchRemoveLoose(asymPunch, asymTarget, "y", { removeLoose: true });
+    expect(asymOn.usedStrategy).toBe("exact");
+    expect(asymOn.filledPlanOutlines).toBe(3); // Big tube kept open (2 rings) + Small tube filled (1 ring)
+    expect(asymOn.looseRemoved).toBe(1);
+    expect(asymOn.looseLeft).toBe(0);
+    await assertCleanClosedSingleSolid(asymOn.group, 2); // Big core (largest) + right wing stay!
   });
 });

@@ -15,7 +15,7 @@ import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
-import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFilledLooseForGroup } from "@/lib/cutLoosePieces";
+import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFilledLooseForGroup, verifyCutLooseCandidate, type VerifyCutLooseCandidateInput } from "@/lib/cutLoosePieces";
 import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { dropBrokenManifoldRuntime, makeOnlyToKeep, manifoldFaults, noteManifoldFault } from "@/lib/manifoldHandle";
@@ -97,9 +97,17 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     if (request.task === "group") {
       const { selected, triangleLimit, checkLoose } = args as { selected: WorkplaneShape[]; triangleLimit: number; checkLoose?: "summary" | "verify" };
       const built = await buildGroupedShapeFromSelection(selected, triangleLimit);
-      result = checkLoose && built.group && selected.length >= 2
-        ? { ...built, looseSummary: await analyzeCutGroupLoosePieces(selected[0], built.group, selected.slice(1), checkLoose === "verify") }
-        : built;
+      if (checkLoose && built.group && selected.length >= 2) {
+        try {
+          result = { ...built, looseSummary: await analyzeCutGroupLoosePieces(selected[0], built.group, selected.slice(1), checkLoose === "verify") };
+        } catch (error) {
+          // Never let loose-piece analysis break or refuse the cut itself; note any kernel fault so the worker restarts cleanly.
+          noteManifoldFault(error);
+          result = built;
+        }
+      } else {
+        result = built;
+      }
     } else if (request.task === "looseHoles") {
       const { host, group, cutters, singleName, indexedNameTemplate } = args as { host: WorkplaneShape; group: WorkplaneShape; cutters: WorkplaneShape[]; singleName: string; indexedNameTemplate: string };
       result = await buildLoosePieceHoleShapes(host, group, cutters, {
@@ -109,6 +117,13 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "punchFillLoose") {
       const { punch, target, group, hole, axis, clearance } = args as { punch: WorkplaneShape; target: WorkplaneShape; group: WorkplaneShape; hole: WorkplaneShape; axis: SectionPlaneAxis; clearance: number };
       result = await punchPlanWithFilledLooseForGroup(punch, target, group, hole, axis, clearance);
+    } else if (request.task === "verifyLoose") {
+      try {
+        result = await verifyCutLooseCandidate(args as VerifyCutLooseCandidateInput);
+      } catch (error) {
+        noteManifoldFault(error);
+        result = false;
+      }
     } else if (request.task === "split") {
       const { shape, plane, connectors, stretch, stretchOptions } = args as { shape: WorkplaneShape; plane: Pick<ModelSplitPlane, "axis" | "normal" | "position">; connectors?: SplitConnectorOptions; stretch?: number; stretchOptions?: StretchOptions };
       result = await splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);

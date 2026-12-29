@@ -8,14 +8,25 @@ import manifoldModule from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { CutOutPanel } from "@/components/workplane/CutOutPanel";
 import { PunchPanel } from "@/components/workplane/PunchPanel";
-import { exactFilledCutterShape, findLooseCutPieces } from "@/lib/cutLoosePieces";
+import {
+  analyzeCutGroupLoosePieces,
+  buildLoosePieceHoleShapes,
+  exactFilledCutterPlan,
+  exactFilledCutterShape,
+  findLooseCutPieces,
+  verifyCutLooseCandidate,
+} from "@/lib/cutLoosePieces";
+import * as cutLoosePiecesModule from "@/lib/cutLoosePieces";
+import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
 import { cutResultNotice } from "@/lib/cutResultNotice";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { meshForShape } from "@/lib/editorMeshCore";
+import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
 import { setLanguage } from "@/lib/i18n";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadTextFonts } from "@/lib/textFonts";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { cloneWorkplaneShapeTreeWithFreshIds, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, withHoleMode } from "@/lib/workplaneShapes";
 // @ts-expect-error - plain JS MCP tool definitions
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 
@@ -37,6 +48,7 @@ beforeAll(async () => {
     return rt;
   });
   runtime = await kernel.runtime;
+  await loadTextFonts();
 });
 
 let root: Root | null = null;
@@ -264,6 +276,269 @@ describe("exactFilledCutterShape", () => {
     const filledInward = exactFilledCutterShape(inwardShell);
     expect(filledInward).not.toBeNull();
     expect(filledInward!.kind).toBe("box");
+
+    // A chamfer added AFTER Hollow must NOT drop the chamfer by restoring before Hollow.
+    const hollowedThenChamfered: WorkplaneShape = {
+      ...inwardShell,
+      id: "shelled-then-chamfered",
+      edgeTreatmentHistory: [
+        ...inwardShell.edgeTreatmentHistory!,
+        {
+          id: "h3",
+          createdAt: 2,
+          feature: { kind: "chamfer", amount: 1, edgeCount: 4 },
+          before: inwardShell,
+        },
+      ],
+    };
+    expect(exactFilledCutterShape(hollowedThenChamfered)).toBeNull();
+    expect(exactFilledCutterPlan(hollowedThenChamfered)).toBeNull();
+  });
+
+  it("keeps an unrelated notch hole in a group cutter and fills only the tube enclosing a loose piece", async () => {
+    const outer = makeShape({ id: "nc-out", kind: "cylinder", width: 20, depth: 20, height: 30, elevation: -5 });
+    const bore = withHoleMode(makeShape({ id: "nc-bore", kind: "cylinder", width: 14, depth: 14, height: 34, elevation: -7 }), true);
+    const notch = withHoleMode(makeShape({ id: "nc-notch", kind: "box", x: 9.5, z: 0, width: 1.5, depth: 1.5, height: 34, elevation: -7 }), true);
+    const notchedTube = (await buildGroupedShapeFromSelection([outer, bore, notch], 1_000_000)).group!;
+
+    // Without loose-piece bounds, refuses to blindly drop multiple holes.
+    expect(exactFilledCutterPlan(notchedTube)).toBeNull();
+
+    // With the core's box, drops only the bore and keeps the outer notch hole intact.
+    const plan = exactFilledCutterPlan(notchedTube, [{ min: [-7, 0, -7], max: [7, 20, 7] }]);
+    expect(plan?.kind).toBe("group");
+    if (plan?.kind === "group") {
+      expect(plan.children).toHaveLength(2);
+      expect(plan.children.filter((c) => !c.hole)).toHaveLength(1);
+      expect(plan.children.filter((c) => c.hole)).toHaveLength(1);
+      expect(plan.children.find((c) => c.hole)!.x).toBeCloseTo(9.5, 2);
+    }
+
+    // Flat text gets textSilhouette: true.
+    const text = makeShape({ id: "txt", kind: "text", width: 30, depth: 12, height: 10, text: "BOA" } as Partial<WorkplaneShape> & { id: string; kind: WorkplaneShape["kind"] });
+    const filledText = exactFilledCutterShape(text);
+    expect(filledText).not.toBeNull();
+    expect(filledText!.textSilhouette).toBe(true);
+  });
+});
+
+describe("Error resilience, fallback validation, and extra geometry cases", () => {
+  it("never breaks the cut if loose-piece analysis throws (switch off and switch on)", async () => {
+    const cube = makeShape({ id: "err-cube", kind: "box", width: 40, depth: 40, height: 20 });
+    const tube = makeShape({ id: "err-tube", kind: "tube", width: 20, depth: 20, height: 30, elevation: -5, bevel: 3 });
+    const hole = withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(tube, "cut"), true);
+
+    const baseline = await buildGroupedShapeFromSelection([cube, hole], 1_000_000);
+    expect(baseline.group).toBeTruthy();
+
+    const spy = vi.spyOn(cutLoosePiecesModule, "analyzeCutGroupLoosePieces").mockRejectedValue(new Error("simulated BVH / kernel fault"));
+    try {
+      // Switch OFF: cut runs with checkLoose: "summary"; analysis throws -> caught, returns ordinary cut without summary.
+      const builtOff = await buildGroupedShapeOffThread([cube, hole], 1_000_000, undefined, { checkLoose: "summary" });
+      expect(builtOff.group).toBeTruthy();
+      expect(builtOff.looseSummary).toBeUndefined();
+      expect(builtOff.group!.importedMesh?.triangleCount).toBe(baseline.group!.importedMesh?.triangleCount);
+
+      const outcomeOff = await removeLoosePiecesAfterCut({
+        host: cube,
+        initialHoles: [hole],
+        initialResult: builtOff,
+        removeLoose: false,
+        buildCut: (nextHoles) => buildGroupedShapeOffThread([cube, ...nextHoles], 1_000_000, undefined, { checkLoose: "verify" }),
+        buildFallbackHoles: () => { throw new Error("should not run"); },
+        verifyCandidate: async () => true,
+      });
+      expect(outcomeOff.result.group).toBeTruthy();
+      expect(outcomeOff.loosePiecesRemoved).toBe(0);
+      expect(outcomeOff.loosePiecesLeft).toBe(0);
+      expect(cutResultNotice("Done.", { group: outcomeOff.result.group, ...outcomeOff })).toBe("Done.");
+
+      // Switch ON: analysis threw on ordinary cut -> still returns the ordinary cut cleanly with no failure.
+      const outcomeOn = await removeLoosePiecesAfterCut({
+        host: cube,
+        initialHoles: [hole],
+        initialResult: builtOff,
+        removeLoose: true,
+        buildCut: (nextHoles) => buildGroupedShapeOffThread([cube, ...nextHoles], 1_000_000, undefined, { checkLoose: "verify" }),
+        buildFallbackHoles: () => { throw new Error("should not run"); },
+        verifyCandidate: async () => true,
+      });
+      expect(outcomeOn.result.group).toBeTruthy();
+      expect(outcomeOn.loosePiecesRemoved).toBe(0);
+      expect(outcomeOn.loosePiecesLeft).toBe(0);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("falls back to the ordinary cut with looseRemovalAttempted when removal steps fail or fail verification, while still aborting on stale runs", async () => {
+    const cube = makeShape({ id: "fb-cube", kind: "box", width: 40, depth: 40, height: 20 });
+    const tube = makeShape({ id: "fb-tube", kind: "tube", width: 20, depth: 20, height: 30, elevation: -5, bevel: 3 });
+    const hole = withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(tube, "cut"), true);
+    const initial = await buildGroupedShapeOffThread([cube, hole], 1_000_000, undefined, { checkLoose: "summary" });
+    expect(initial.looseSummary?.looseCount).toBe(1);
+
+    // 1. Strategy A throws and Strategy B throws -> ordinary cut returned with loosePiecesLeft=1 & looseRemovalAttempted=true.
+    const bothThrow = await removeLoosePiecesAfterCut({
+      host: cube,
+      initialHoles: [hole],
+      initialResult: initial,
+      removeLoose: true,
+      buildCut: async () => { throw new Error("timeout"); },
+      buildExactReplacement: async () => { throw new Error("offset failed"); },
+      buildFallbackHoles: async () => { throw new Error("minkowski failed"); },
+      verifyCandidate: async () => true,
+    });
+    expect(bothThrow.result).toBe(initial);
+    expect(bothThrow.loosePiecesRemoved).toBe(0);
+    expect(bothThrow.loosePiecesLeft).toBe(1);
+    expect(bothThrow.looseRemovalAttempted).toBe(true);
+    const msg = cutResultNotice("Done.", { group: bothThrow.result.group, ...bothThrow });
+    expect(msg).toContain("could not be removed");
+    expect(msg).toContain("Separate Parts");
+    expect(msg).not.toContain("turn on Remove loose pieces");
+
+    // 2. Strategy B produces a fallback that fails geometric verification (e.g. leftover skin / wrong volume) -> rejected!
+    const badFallback = await removeLoosePiecesAfterCut({
+      host: cube,
+      initialHoles: [hole],
+      initialResult: initial,
+      removeLoose: true,
+      buildCut: (nextHoles) => buildGroupedShapeOffThread([cube, ...nextHoles], 1_000_000, undefined, { checkLoose: "verify" }),
+      buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapes(cube, group, currentHoles, {
+        single: "Cube – loose piece",
+        indexed: (i) => `Cube – loose piece ${i}`,
+      }),
+      verifyCandidate: async () => false,
+    });
+    expect(badFallback.result).toBe(initial);
+    expect(badFallback.loosePiecesRemoved).toBe(0);
+    expect(badFallback.loosePiecesLeft).toBe(1);
+    expect(badFallback.looseRemovalAttempted).toBe(true);
+
+    // 3. Cancelled / changed design (`isStale`) still throws as today.
+    let stale = false;
+    await expect(removeLoosePiecesAfterCut({
+      host: cube,
+      initialHoles: [hole],
+      initialResult: initial,
+      removeLoose: true,
+      isStale: () => stale,
+      staleErrorMessage: "Design changed while cutting",
+      buildCut: async () => initial,
+      buildExactReplacement: async () => {
+        stale = true;
+        throw new Error("aborted");
+      },
+      buildFallbackHoles: async () => ({ holes: [], looseCount: 0, builtLooseIndices: [], expectedVolume: 0, expectedPartCount: 0, expectedLooseCount: 0 }),
+      verifyCandidate: async () => true,
+    })).rejects.toThrow("Design changed while cutting");
+  });
+
+  it("removes all counters of a text ('BOA') cut straight through a plate while keeping the letters' outlines unchanged", async () => {
+    const plate = makeShape({ id: "boa-plate", name: "Plate", kind: "box", width: 80, depth: 30, height: 6 });
+    const text = makeShape({
+      id: "boa-text",
+      name: "BOA",
+      kind: "text",
+      width: 50,
+      depth: 18,
+      height: 12,
+      elevation: -3,
+      text: "BOA",
+      font: "Sans",
+    } as Partial<WorkplaneShape> & { id: string; kind: WorkplaneShape["kind"] });
+    const hole = withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(text, "cut"), true);
+
+    const initial = await buildGroupedShapeOffThread([plate, hole], 1_000_000, undefined, { checkLoose: "summary" });
+    expect(initial.group).toBeTruthy();
+    // B has 2 counters, O has 1 counter, A has 1 counter -> 4 loose pieces!
+    expect(initial.looseSummary?.looseCount).toBe(4);
+    expect(cutResultNotice("Done.", { group: initial.group, loosePiecesLeft: initial.looseSummary?.looseCount })).toContain("4 loose pieces were left inside");
+
+    // Switch on via the shared pipeline: all 4 counters gone, letters' outlines unchanged.
+    const outcome = await removeLoosePiecesAfterCut({
+      host: plate,
+      initialHoles: [hole],
+      initialResult: initial,
+      removeLoose: true,
+      buildCut: (nextHoles) => buildGroupedShapeOffThread([plate, ...nextHoles], 1_000_000, undefined, { checkLoose: "verify" }),
+      buildExactReplacement: (summary) => buildExactCutOutReplacement({
+        parts: [text],
+        holes: [hole],
+        summary,
+        buildCutterHole: async (filledPart) => withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(filledPart, "cut"), true),
+        groupChildren: async (children, name) => {
+          const built = await buildGroupedShapeFromSelection(children, 1_000_000);
+          return built.group ? canonicalizeShape({ ...built.group, name, groupOperation: "group" }) : null;
+        },
+      }),
+      buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapes(plate, group, currentHoles, {
+        single: "Plate – loose piece",
+        indexed: (i) => `Plate – loose piece ${i}`,
+      }),
+      verifyCandidate: verifyCutLooseCandidate,
+    });
+    expect(outcome.loosePiecesRemoved).toBe(4);
+    expect(outcome.loosePiecesLeft).toBe(0);
+    expect(outcome.result.looseSummary?.totalParts).toBe(1);
+    expect(await verifyCutLooseCandidate({
+      host: plate,
+      baseGroup: initial.group!,
+      baseHoles: [hole],
+      candidateGroup: outcome.result.group!,
+    })).toBe(true);
+  });
+
+  it("removes only the small tube's core when a larger hollow cutter's own core is the largest piece", async () => {
+    // Host box (28x12x10, x in [-14,14], z in [-6,6]): bigTube at x=-7 (OD 24, ID 20) encloses the entire left end
+    // so its core (~1800 mm³) is the largest piece, while smallTube at x=+9.5 (OD 7, ID 4) sits wholly inside the
+    // right wing and leaves one small loose core (~126 mm³).
+    const host = makeShape({ id: "asym-host", name: "Block", kind: "box", x: 0, z: 0, width: 28, depth: 12, height: 10 });
+    const bigTube = makeShape({ id: "asym-big", name: "BigTube", kind: "tube", x: -7, z: 0, width: 24, depth: 24, height: 20, elevation: -5, bevel: 2 });
+    const smallTube = makeShape({ id: "asym-small", name: "SmallTube", kind: "tube", x: 9.5, z: 0, width: 7, depth: 7, height: 20, elevation: -5, bevel: 1.5 });
+
+    // 1. Two separate cutters
+    const sep = await cutAndAnalyze(host, [bigTube, smallTube]);
+    expect(sep.totalParts).toBe(3); // big core (largest) + right wing + small core
+    expect(sep.loose).toHaveLength(1);
+    expect(sep.loose[0].cutterIndex).toBe(1);
+    expect(sep.loose[0].volume).toBeLessThan(300);
+
+    // 2. Grouped into one cutter: bigTube's core still stays, ONLY smallTube's core goes!
+    const grouped = (await buildGroupedShapeFromSelection([bigTube, smallTube], 1_000_000)).group!;
+    const groupedHole = withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(grouped, "cut"), true);
+    const initial = await buildGroupedShapeOffThread([host, groupedHole], 1_000_000, undefined, { checkLoose: "summary" });
+    expect(initial.looseSummary?.totalParts).toBe(3);
+    expect(initial.looseSummary?.looseCount).toBe(1);
+
+    const outcome = await removeLoosePiecesAfterCut({
+      host,
+      initialHoles: [groupedHole],
+      initialResult: initial,
+      removeLoose: true,
+      buildCut: (nextHoles) => buildGroupedShapeOffThread([host, ...nextHoles], 1_000_000, undefined, { checkLoose: "verify" }),
+      buildExactReplacement: (summary) => buildExactCutOutReplacement({
+        parts: [grouped],
+        holes: [groupedHole],
+        summary,
+        buildCutterHole: async (filledPart) => withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(filledPart, "cut"), true),
+        groupChildren: async (children, name) => {
+          const built = await buildGroupedShapeFromSelection(children, 1_000_000);
+          return built.group ? canonicalizeShape({ ...built.group, name, groupOperation: "group" }) : null;
+        },
+      }),
+      buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapes(host, group, currentHoles, {
+        single: "Block – loose piece",
+        indexed: (i) => `Block – loose piece ${i}`,
+      }),
+      verifyCandidate: verifyCutLooseCandidate,
+    });
+    expect(outcome.loosePiecesRemoved).toBe(1);
+    expect(outcome.loosePiecesLeft).toBe(0);
+    // Big core + right wing remain (2 parts), only the small core is gone!
+    expect(outcome.result.looseSummary?.totalParts).toBe(2);
+    expect(outcome.strategy).toBe("exact");
   });
 });
 
@@ -319,17 +594,41 @@ describe("Remove loose pieces UI switches and status messages", () => {
     expect(pocketView.textContent).not.toContain("Remove loose pieces");
   });
 
-  it("cutResultNotice appends the loose-piece hint when switch is off and count when removed, leaving clean cuts unchanged", async () => {
+  it("cutResultNotice handles switch off, all removed, none removed, and partial removal in English and German", async () => {
     expect(cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 0, loosePiecesLeft: 0 })).toBe("Done.");
-    expect(cutResultNotice("Done.", { group: {}, loosePiecesLeft: 1 })).toContain("1 loose piece was left inside");
-    expect(cutResultNotice("Done.", { group: {}, loosePiecesLeft: 1 })).toContain("Separate Parts");
+
+    // Switch off: mentions Separate Parts AND turning on Remove loose pieces.
+    const offOne = cutResultNotice("Done.", { group: {}, loosePiecesLeft: 1 });
+    expect(offOne).toContain("1 loose piece was left inside");
+    expect(offOne).toContain("Separate Parts");
+    expect(offOne).toContain("turn on Remove loose pieces");
     expect(cutResultNotice("Done.", { group: {}, loosePiecesLeft: 2 })).toContain("2 loose pieces were left inside");
-    expect(cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 1 })).toBe("Done. 1 loose piece removed.");
-    expect(cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 3 })).toBe("Done. 3 loose pieces removed.");
+
+    // Switch on, all removed:
+    expect(cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 1, looseRemovalAttempted: true })).toBe("Done. 1 loose piece removed.");
+    expect(cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 3, looseRemovalAttempted: true })).toBe("Done. 3 loose pieces removed.");
+
+    // Switch on, none removed: says could not be removed + Separate Parts, NEVER "turn on Remove loose pieces".
+    const onNoneOne = cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 0, loosePiecesLeft: 1, looseRemovalAttempted: true });
+    expect(onNoneOne).toBe("Done. 1 loose piece could not be removed — Separate Parts makes it a body of its own.");
+    expect(onNoneOne).not.toContain("turn on Remove loose pieces");
+
+    const onNoneTwo = cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 0, loosePiecesLeft: 2, looseRemovalAttempted: true });
+    expect(onNoneTwo).toBe("Done. 2 loose pieces could not be removed — Separate Parts makes them bodies of their own.");
+
+    // Switch on, partial (some removed, some left): reports BOTH counts, mentions Separate Parts, NEVER "turn on".
+    const onPartial = cutResultNotice("Done.", { group: {}, loosePiecesRemoved: 1, loosePiecesLeft: 2, looseRemovalAttempted: true });
+    expect(onPartial).toBe("Done. 1 loose piece removed. 2 loose pieces could not be removed — Separate Parts makes them bodies of their own.");
+    expect(onPartial).not.toContain("turn on Remove loose pieces");
 
     await setLanguage("de", false);
     expect(cutResultNotice("Fertig.", { group: {}, loosePiecesLeft: 1 })).toContain("Teile trennen");
     expect(cutResultNotice("Fertig.", { group: {}, loosePiecesRemoved: 2 })).toBe("Fertig. 2 lose Teile entfernt.");
+    const deFailed = cutResultNotice("Fertig.", { group: {}, loosePiecesRemoved: 1, loosePiecesLeft: 1, looseRemovalAttempted: true });
+    expect(deFailed).toContain("1 loses Teil entfernt.");
+    expect(deFailed).toContain("konnte nicht entfernt werden");
+    expect(deFailed).toContain("Teile trennen");
+    expect(deFailed).not.toContain("schalte „Lose Teile entfernen“ ein");
   });
 
   it("exposes removeLoose in MCP schemas for layerling_cut_out and layerling_punch and validates it in LayerlingEditor", () => {

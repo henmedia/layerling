@@ -6,6 +6,7 @@ export type CutResultNews = Partial<Pick<Awaited<ReturnType<typeof buildGroupedS
   group: unknown;
   loosePiecesRemoved?: number;
   loosePiecesLeft?: number;
+  looseRemovalAttempted?: boolean;
 };
 
 /** What is wrong with the body a cut made, in the words Group has for it, or undefined when nothing is. */
@@ -24,6 +25,7 @@ export function joinedCutNews(first: CutResultNews, second: CutResultNews | null
     closedHoles: (first.closedHoles ?? 0) + (second.closedHoles ?? 0),
     loosePiecesRemoved: (first.loosePiecesRemoved ?? 0) + (second.loosePiecesRemoved ?? 0),
     loosePiecesLeft: (first.loosePiecesLeft ?? 0) + (second.loosePiecesLeft ?? 0),
+    looseRemovalAttempted: Boolean(first.looseRemovalAttempted || second.looseRemovalAttempted),
   };
 }
 
@@ -38,13 +40,20 @@ export function cutResultNotice(done: string, result: CutResultNews) {
   if (warning) return warning;
   const base = withClosedHolesNote(done, result.closedHoles);
   const joinSentence = (head: string, tail: string) => `${/[.!?。]$/.test(head) ? head : `${head}.`} ${tail}`;
+  let out = base;
   if (result.loosePiecesRemoved && result.loosePiecesRemoved > 0) {
-    return joinSentence(base, tPlural(result.loosePiecesRemoved, "status.cutLooseRemovedOne", "status.cutLooseRemovedMany"));
+    out = joinSentence(out, tPlural(result.loosePiecesRemoved, "status.cutLooseRemovedOne", "status.cutLooseRemovedMany"));
   }
   if (result.loosePiecesLeft && result.loosePiecesLeft > 0) {
-    return joinSentence(base, tPlural(result.loosePiecesLeft, "status.cutLooseLeftOne", "status.cutLooseLeftMany"));
+    const attempted = Boolean(result.looseRemovalAttempted || (result.loosePiecesRemoved && result.loosePiecesRemoved > 0));
+    out = joinSentence(
+      out,
+      attempted
+        ? tPlural(result.loosePiecesLeft, "status.cutLooseCouldNotRemoveOne", "status.cutLooseCouldNotRemoveMany")
+        : tPlural(result.loosePiecesLeft, "status.cutLooseLeftOne", "status.cutLooseLeftMany"),
+    );
   }
-  return base;
+  return out;
 }
 
 /** The same for an answer over the AI bridge: what is wrong with the body, and how many small holes were closed. */

@@ -6,7 +6,7 @@ import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } f
 import { buildsDiffer, BUILD_ID, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, type HullBuildResult, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
-import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFilledLooseForGroup, type CutLooseSummary } from "@/lib/cutLoosePieces";
+import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFilledLooseForGroup, verifyCutLooseCandidate, type BuiltLoosePieceHoles, type CutLooseSummary, type VerifyCutLooseCandidateInput } from "@/lib/cutLoosePieces";
 import type { PunchPlan } from "@/lib/punchTool";
 import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
@@ -477,7 +477,12 @@ export function buildGroupedShapeOffThread(
   const onPage = async (): Promise<CutGroupBuildResult> => {
     const built = await buildGroupedShapeFromSelection(selected, triangleLimit);
     if (checkLoose && built.group && selected.length >= 2) {
-      return { ...built, looseSummary: await analyzeCutGroupLoosePieces(selected[0], built.group, selected.slice(1), checkLoose === "verify") };
+      try {
+        return { ...built, looseSummary: await analyzeCutGroupLoosePieces(selected[0], built.group, selected.slice(1), checkLoose === "verify") };
+      } catch {
+        // Loose-piece detection must never break the cut itself.
+        return built;
+      }
     }
     return built;
   };
@@ -501,11 +506,12 @@ export function buildLoosePieceHoleShapesOffThread(
   singleName: string,
   indexedNameTemplate: string,
   signal?: AbortSignal,
-): Promise<{ holes: WorkplaneShape[]; looseCount: number; expectedVolume: number; expectedPartCount: number }> {
+): Promise<BuiltLoosePieceHoles> {
   const names = { single: singleName, indexed: (index: number) => indexedNameTemplate.replace("{index}", String(index)) };
   const onPage = () => buildLoosePieceHoleShapes(host, group, cutters, names);
+  const empty: BuiltLoosePieceHoles = { holes: [], looseCount: 0, builtLooseIndices: [], expectedVolume: 0, expectedPartCount: 0, expectedLooseCount: 0 };
   if (containsText([host, group, ...cutters])) return runFallback(onPage, signal);
-  return runGeometryTask("looseHoles", { host, group, cutters: [...cutters], singleName, indexedNameTemplate }, onPage, () => ({ holes: [], looseCount: 0, expectedVolume: 0, expectedPartCount: 0 }), signal);
+  return runGeometryTask("looseHoles", { host, group, cutters: [...cutters], singleName, indexedNameTemplate }, onPage, () => empty, signal);
 }
 
 /** Rebuilds a straight-through punch plan with inner rings filled for loose pieces, off the page thread. */
@@ -521,6 +527,30 @@ export function punchPlanWithFilledLooseOffThread(
   const onPage = () => punchPlanWithFilledLooseForGroup(punch, target, group, hole, axis, clearance);
   if (containsText([punch, target, group, hole])) return runFallback(onPage, signal);
   return runGeometryTask("punchFillLoose", { punch, target, group, hole, axis, clearance }, onPage, () => null, signal);
+}
+
+/** Geometrically verifies that a loose-removal candidate differs from the expected solid by at most a thin facet skin. */
+export function verifyCutLooseCandidateOffThread(
+  input: VerifyCutLooseCandidateInput,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const onPage = () => verifyCutLooseCandidate(input).catch(() => false);
+  const all = [input.host, input.baseGroup, input.candidateGroup, ...input.baseHoles];
+  if (containsText(all)) return runFallback(onPage, signal);
+  return runGeometryTask(
+    "verifyLoose",
+    {
+      host: input.host,
+      baseGroup: input.baseGroup,
+      baseHoles: [...input.baseHoles],
+      candidateGroup: input.candidateGroup,
+      ...(input.removedCutterIndices ? { removedCutterIndices: [...input.removedCutterIndices] } : {}),
+      ...(input.removedLooseIndices ? { removedLooseIndices: [...input.removedLooseIndices] } : {}),
+    },
+    onPage,
+    () => false,
+    signal,
+  );
 }
 
 /** buildBlendShapeFromSelection (lib/editorBooleans.ts) off the page: one to five seconds. */
