@@ -307,7 +307,7 @@ const SMOOTH_JOIN_SHIFT_MM = 0.05;
  * the drawing: turning a whole long handle moves the outline by millimetres, so such a curve is cut a little way from
  * the join, exactly on itself, and only the short handle there turns.
  */
-function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
+function smoothedChain(chain: SvgPiece[], closed: boolean, extraBudget = Number.POSITIVE_INFINITY): SvgPiece[] {
   if (chain.length < 2) return chain;
   const limit = Math.cos((SMOOTH_JOIN_DEGREES * Math.PI) / 180);
   const unit = (from: SvgPoint, to: SvgPoint) => {
@@ -337,20 +337,36 @@ function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
     if (piece.c2) turns[index].end = { x: along.x, y: along.y, length: kept(arriving.length, arriving, along) };
     if (next.c1) turns[following].start = { x: along.x, y: along.y, length: kept(leaving.length, leaving, along) };
   }
+  let remainingBudget = extraBudget;
   return chain.flatMap((piece, index) => {
     const { start, end } = turns[index];
     const pieces = [piece];
     if (start) {
-      const share = start.length / distance(piece.start, pieces[0].c1!);
-      if (share < 1) pieces.splice(0, 1, ...splitPieceAt(pieces[0], share));
-      pieces[0].c1 = { x: piece.start.x + start.x * start.length, y: piece.start.y + start.y * start.length };
+      const startHandle = distance(piece.start, pieces[0].c1!);
+      const share = startHandle > 0 ? start.length / startHandle : 1;
+      if (share <= 0.9 && remainingBudget > 0) {
+        const split = splitPieceAt(pieces[0], share);
+        if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
+          pieces.splice(0, 1, ...split);
+          remainingBudget -= 1;
+        }
+      }
+      const length = distance(piece.start, pieces[0].c1!);
+      pieces[0].c1 = { x: piece.start.x + start.x * length, y: piece.start.y + start.y * length };
     }
     if (end) {
       const last = pieces.length - 1;
-      const share = end.length / distance(pieces[last].c2!, piece.end);
-      if (share < 1) pieces.splice(last, 1, ...splitPieceAt(pieces[last], 1 - share));
+      const tailHandle = distance(pieces[last].c2!, piece.end);
+      const share = tailHandle > 0 ? end.length / tailHandle : 1;
+      if (share <= 0.9 && remainingBudget > 0) {
+        const split = splitPieceAt(pieces[last], 1 - share);
+        if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
+          pieces.splice(last, 1, ...split);
+          remainingBudget -= 1;
+        }
+      }
       const cut = pieces[pieces.length - 1];
-      const length = Math.min(end.length, distance(cut.c2!, piece.end));
+      const length = distance(cut.c2!, piece.end);
       cut.c2 = { x: piece.end.x - end.x * length, y: piece.end.y - end.y * length };
     }
     return pieces;
@@ -452,7 +468,7 @@ export function sketchImportFromSvg(
   }));
   const tolerance = extent * 1e-9;
 
-  const chains: Array<{ pieces: SvgPiece[]; closed: boolean }> = [];
+  const rawChains: Array<{ chain: SvgPiece[]; closed: boolean }> = [];
   let totalSegments = 0;
   for (const { subPath, closed } of subPaths) {
     const chain = subPathChain(subPath, closed, tolerance);
@@ -465,8 +481,14 @@ export function sketchImportFromSvg(
         MAX_SVG_SKETCH_SEGMENTS,
       );
     }
-    chains.push({ pieces: smoothedChain(chain, closed), closed });
+    rawChains.push({ chain, closed });
   }
+  let extraBudget = MAX_SVG_SKETCH_SEGMENTS - totalSegments;
+  const chains = rawChains.map(({ chain, closed }) => {
+    const pieces = smoothedChain(chain, closed, extraBudget);
+    extraBudget -= pieces.length - chain.length;
+    return { pieces, closed };
+  });
   if (!chains.length) {
     throw new SvgSketchImportError("empty", "SVG has no drawable paths");
   }
