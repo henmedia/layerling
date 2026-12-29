@@ -231,18 +231,16 @@ function crackAngles(plan: EggPlan, segments: number) {
 /** The run of rings of a cracked egg, each of them any height at any column; the body lies left of it going along. */
 class CrackRun {
   private first: number[] | null = null;
-  private firstAt: Point[] = [];
   private last: number[] | null = null;
   private at: Point[] = [];
   constructor(private builder: Builder, private angles: readonly number[]) {}
 
-  /** The ring through these points, joined to the one before. With `closing`, points already on the first ring reuse its corners so `close()` emits no zero-area triangles. */
-  to(pointAt: (index: number) => Point, closing = false) {
+  /** The ring through these points, joined to the one before. */
+  to(pointAt: (index: number) => Point) {
     const points = this.angles.map((_, index) => pointAt(index));
     const { positions } = this.builder;
     // A column that stays where it is keeps its corner, and the faces beside it narrow to nothing there.
     const same = (point: Point, index: number) => this.last !== null && Math.abs(point.x - this.at[index].x) + Math.abs(point.z - this.at[index].z) < 1e-9;
-    const sameFirst = (point: Point, index: number) => closing && this.first !== null && Math.abs(point.x - this.firstAt[index].x) + Math.abs(point.z - this.firstAt[index].z) < 1e-9;
     const push = ({ x, z }: Point, angle: number) => {
       positions.push(Math.cos(angle) * x, z, Math.sin(angle) * x);
       return positions.length / 3 - 1;
@@ -251,8 +249,7 @@ class CrackRun {
     if (points.every(({ x }) => x < 1e-9)) {
       const pole = push({ x: 0, z: points[0].z }, 0);
       next = points.map(() => pole);
-    } else next = points.map((point, index) => (same(point, index) ? this.last![index] : sameFirst(point, index) ? this.first![index] : push(point, this.angles[index])));
-    if (!this.first) this.firstAt = points;
+    } else next = points.map((point, index) => (same(point, index) ? this.last![index] : push(point, this.angles[index])));
     this.at = points;
     this.join(next);
   }
@@ -336,7 +333,7 @@ function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
   const above = new CrackRun(builder, angles);
   over(above, outside, outer, flat(eggHeight));
   over(above, inside, flat(holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis), inner);
-  above.to(flatEnd, true);
+  above.to(flatEnd);
   above.close();
   return lowerEnd;
 }
