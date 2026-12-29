@@ -500,6 +500,18 @@ Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la 
 
 Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Come incasso un logo in un pezzo fino a una profondità precisa?
+
+Posiziona il logo, per esempio uno schizzo o un SVG importato, davanti alla faccia in cui deve entrare, per esempio sopra un coperchio; i due non devono toccarsi. Seleziona prima il logo, poi il pezzo e fai clic su {{ui:editor.tool.punch}}. Scegli {{ui:punch.depthLimit}}, imposta {{ui:punch.depth}}, per esempio 1 mm, e fai clic su {{ui:punch.apply}}: il pezzo riceve una tasca a fondo piano a forma di logo. Il logo resta dov'è; eliminalo o nascondilo se non ti serve più. Se nella tasca deve entrare un pezzo di un secondo colore, imposta un {{ui:punch.clearance}} in modo che entri.
+
+Per saperne di più: [Punzonare un contorno attraverso un corpo](chapter:solids-and-holes#punzonare-un-contorno-attraverso-un-corpo)
+
+### Come costruisco lo scafo di una nave o la fusoliera di un aereo dalle sue sezioni?
+
+Disegna ogni sezione (ordinata) come schizzo a sé oppure importala come SVG, ciascuna con un solo contorno. Impilale in piano, ognuna all'altezza a cui si trova lungo lo scafo, selezionale tutte, fino a dodici, e fai clic su {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} nelle impostazioni guida le pareti in un'unica curva attraverso tutte le sezioni. Poi ruota il corpo finito per stendere lo scafo. Se in seguito vuoi modificare una sezione, apri il corpo con {{ui:group.edit}}.
+
+Per saperne di più: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersezione)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?
@@ -559,6 +571,12 @@ Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanic
 layerling non simula movimenti, snodi o flussi, ma puoi controllare le parti una posizione alla volta. {{ui:editor.tool.clearance}} mostra per ogni coppia se le parti si sovrappongono, si toccano o sono troppo strette. Per una parte che ruota, metti il punto di rotazione sull'asse con {{ui:editor.tool.rotationPivot}}, scrivi un angolo in {{ui:inspector.rotation}} e controlla di nuovo. Così trovi le collisioni solo nelle posizioni che provi.
 
 Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco), [Ruotare e impostare il punto di rotazione](chapter:select-and-arrange#ruotare-e-impostare-il-punto-di-rotazione)
+
+### Come controllo prima della stampa se un coperchio entra sulla sua scatola?
+
+Seleziona il coperchio o la sua scatola e fai clic su {{ui:editor.tool.clearance}}. Un coperchio creato con {{ui:editor.tool.lid}} riceve una riga propria, anche se si trova accanto alla scatola: il controllo lo mette idealmente chiuso sulla scatola e mostra lo spazio più stretto di lato. Se il coperchio non entra, ciò che intralcia appare in rosso. Se lo spazio è troppo stretto, ricrea il coperchio con un valore maggiore in {{ui:lid.gap}}. I coperchi a vite, a baionetta, scorrevoli, con cerniera, con chiusure, con laccio o divisi compaiono come {{ui:clearance.kind.unchecked}} nell'elenco; per quelli stampa una piccola coppia di prova.
+
+Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco)
 
 ### Perché layerling dice che un pezzo non entra nella stampante?
 

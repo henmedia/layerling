@@ -500,6 +500,18 @@ Posicione o texto de modo que ele entre na peça tão fundo quanto você quer em
 
 Saiba mais: [Recortando um sólido de outro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Como rebaixar um logotipo em uma peça até uma profundidade definida?
+
+Posicione o logotipo, por exemplo um esboço ou um SVG importado, na frente da face onde ele deve entrar, acima de uma tampa por exemplo; os dois não precisam se tocar. Selecione primeiro o logotipo, depois a peça e clique em {{ui:editor.tool.punch}}. Escolha {{ui:punch.depthLimit}}, defina {{ui:punch.depth}}, por exemplo 1 mm, e clique em {{ui:punch.apply}}: a peça ganha uma cavidade de fundo plano no formato do logotipo. O logotipo fica onde está; apague ou oculte se não precisar mais dele. Se uma peça em uma segunda cor for encaixada na cavidade, defina uma {{ui:punch.clearance}} para que ela entre.
+
+Saiba mais: [Puncionando um contorno através de um sólido](chapter:solids-and-holes#puncionando-um-contorno-atraves-de-um-solido)
+
+### Como construir o casco de um barco ou a fuselagem de um avião a partir de suas seções transversais?
+
+Desenhe cada seção transversal (caverna) como um esboço próprio ou importe-a como SVG, cada uma com um contorno. Empilhe-as deitadas na horizontal, cada uma na altura em que fica ao longo do casco, selecione todas, até doze, e clique em {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} nas configurações conduz as paredes em uma única curva através de todas elas. Depois gire o sólido pronto para deitar o casco. Para alterar uma seção transversal depois, abra o sólido com {{ui:group.edit}}.
+
+Saiba mais: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersecao)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual usar?
@@ -559,6 +571,12 @@ Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-par
 O layerling não simula movimentos, articulações nem escoamento, mas você pode verificar as peças uma posição por vez. {{ui:editor.tool.clearance}} mostra, para cada par, se as peças se sobrepõem, se tocam ou estão apertadas demais. Em uma peça que gira, coloque o ponto de rotação no eixo com {{ui:editor.tool.rotationPivot}}, digite um ângulo em {{ui:inspector.rotation}} e verifique de novo. Assim você só encontra colisões nas posições que testar.
 
 Saiba mais: [Verificando a folga](chapter:measuring-and-notes#verificando-a-folga), [Girando e definindo o ponto de rotação](chapter:select-and-arrange#girando-e-definindo-o-ponto-de-rotacao)
+
+### Como verificar antes de imprimir se uma tampa encaixa na sua caixa?
+
+Selecione a tampa ou a caixa dela e clique em {{ui:editor.tool.clearance}}. Uma tampa criada com {{ui:editor.tool.lid}} ganha uma linha própria, mesmo estando ao lado da caixa: a verificação a coloca mentalmente fechada na caixa e mostra a folga mais estreita na lateral. Se a tampa não entra, o que atrapalha aparece em vermelho. Se a folga estiver apertada demais, crie a tampa de novo com um valor maior em {{ui:lid.gap}}. Tampas de rosca, de baioneta, deslizantes, com dobradiça, com travas, com tira ou divididas aparecem como {{ui:clearance.kind.unchecked}} na lista; para essas, imprima um pequeno par de teste.
+
+Saiba mais: [Verificando a folga](chapter:measuring-and-notes#verificando-a-folga)
 
 ### Por que o layerling diz que uma peça não cabe na impressora?
 

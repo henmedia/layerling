@@ -500,6 +500,18 @@ Placera texten så att den når lika djupt in i delen som den ska vara infälld,
 
 Mer: [Skära ut en kropp ur en annan](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Hur fäller jag in en logotyp till ett bestämt djup i en del?
+
+Placera logotypen, till exempel en skiss eller en importerad SVG, framför ytan den ska in i, till exempel ovanför ett lock; de två behöver inte röra vid varandra. Markera först logotypen, sedan delen, och klicka på {{ui:editor.tool.punch}}. Välj {{ui:punch.depthLimit}}, ange {{ui:punch.depth}}, till exempel 1 mm, och klicka på {{ui:punch.apply}}: delen får en ficka med plan botten i logotypens form. Logotypen ligger kvar där den är; ta bort eller dölj den om du inte längre behöver den. Ska en bit i en andra färg ligga i fickan, ange ett {{ui:punch.clearance}} så att den passar i.
+
+Mer: [Stansa en kontur genom en kropp](chapter:solids-and-holes#stansa-en-kontur-genom-en-kropp)
+
+### Hur bygger jag ett fartygsskrov eller en flygplanskropp utifrån sina tvärsnitt?
+
+Rita varje tvärsnitt (spant) som en egen skiss eller importera det som en SVG, vart och ett med en kontur. Stapla dem platt liggande, vart och ett på den höjd där det sitter längs skrovet, markera alla, upp till tolv, och klicka på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i inställningarna leder väggarna i en kurva genom alla tvärsnitten. Vrid sedan den färdiga kroppen för att lägga skrovet ner. Vill du ändra ett tvärsnitt senare öppnar du kroppen med {{ui:group.edit}}.
+
+Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#snitt)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?
@@ -559,6 +571,12 @@ Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-ut
 layerling simulerar inte rörelser, leder eller flöden, men du kan kontrollera delarna ett läge i taget. {{ui:editor.tool.clearance}} visar för varje par om delarna överlappar, rör vid varandra eller sitter för tätt. För en del som vrider sig sätter du rotationspunkten på axeln med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} och kontrollerar igen. Så hittar du bara kollisioner i de lägen du provar.
 
 Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum), [Vrida och ställa in rotationspunkten](chapter:select-and-arrange#vrida-och-staella-in-rotationspunkten)
+
+### Hur kontrollerar jag före utskrift om ett lock passar på sin låda?
+
+Markera locket eller dess låda och klicka på {{ui:editor.tool.clearance}}. Ett lock som gjorts med {{ui:editor.tool.lid}} får en egen rad, även om det ligger bredvid lådan: kontrollen sätter det i tanken stängt på lådan och visar det smalaste mellanrummet vid sidan. Går locket inte på visas det som är i vägen i rött. Är mellanrummet för trångt, gör om locket med ett större värde för {{ui:lid.gap}}. Lock som skruvas på, har bajonett, skjuts in, har gångjärn, lås eller rem eller är delade står som {{ui:clearance.kind.unchecked}} i listan; skriv ut ett litet provpar för dem.
+
+Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum)
 
 ### Varför säger layerling att en del inte får plats i skrivaren?
 

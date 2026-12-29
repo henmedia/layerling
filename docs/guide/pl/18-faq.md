@@ -500,6 +500,18 @@ Ustaw tekst tak, aby sięgał w głąb części tak głęboko, jak ma być wpusz
 
 Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Jak zagłębić logo w części na zadaną głębokość?
+
+Ustaw logo, na przykład szkic albo zaimportowany plik SVG, przed ścianką, w którą ma wejść, na przykład nad pokrywką; nie muszą się stykać. Zaznacz najpierw logo, potem część i kliknij {{ui:editor.tool.punch}}. Wybierz {{ui:punch.depthLimit}}, ustaw {{ui:punch.depth}}, na przykład 1 mm, i kliknij {{ui:punch.apply}}: część dostaje kieszeń z płaskim dnem w kształcie logo. Logo zostaje na miejscu; usuń je lub ukryj, jeśli nie jest już potrzebne. Jeśli w kieszeni ma leżeć wkładka w drugim kolorze, ustaw {{ui:punch.clearance}}, aby się zmieściła.
+
+Więcej: [Wykrawanie zarysu przez bryłę](chapter:solids-and-holes#wykrawanie-zarysu-przez-bryle)
+
+### Jak zbudować kadłub statku lub samolotu z jego przekrojów poprzecznych?
+
+Narysuj każdy przekrój poprzeczny (wręgę) jako osobny szkic albo zaimportuj go jako SVG, każdy z jednym zarysem. Ułóż je płasko jeden nad drugim, każdy na wysokości, na której wypada wzdłuż kadłuba, zaznacz wszystkie, do dwunastu, i kliknij {{ui:editor.tool.loftSketches}}. Opcja {{ui:inspector.loftSmooth}} w ustawieniach poprowadzi ścianki jedną krzywą przez wszystkie przekroje. Potem obróć gotową bryłę, aby położyć kadłub. Jeśli później zechcesz zmienić któryś przekrój, otwórz bryłę za pomocą {{ui:group.edit}}.
+
+Więcej: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#czesc-wspolna)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
@@ -559,6 +571,12 @@ Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 layerling nie symuluje ruchu, przegubów ani przepływu, ale możesz sprawdzać części położenie po położeniu. {{ui:editor.tool.clearance}} pokazuje dla każdej pary, czy części nachodzą na siebie, stykają się lub są zbyt ciasno. W przypadku części, która się obraca, ustaw punkt obrotu na osi za pomocą {{ui:editor.tool.rotationPivot}}, wpisz kąt w sekcji {{ui:inspector.rotation}} i sprawdź ponownie. W ten sposób znajdziesz kolizje tylko w położeniach, które wypróbujesz.
 
 Więcej: [Sprawdzanie luzu](chapter:measuring-and-notes#sprawdzanie-luzu), [Obracanie i ustawianie punktu obrotu](chapter:select-and-arrange#obracanie-i-ustawianie-punktu-obrotu)
+
+### Jak przed drukiem sprawdzić, czy pokrywka pasuje na swoje pudełko?
+
+Zaznacz pokrywkę albo jej pudełko i kliknij {{ui:editor.tool.clearance}}. Pokrywka utworzona narzędziem {{ui:editor.tool.lid}} dostaje własny wiersz, nawet gdy leży obok pudełka: kontrola nakłada ją w myślach zamkniętą na pudełko i pokazuje najwęższą szczelinę z boku. Jeśli pokrywka nie wchodzi, na czerwono widać to, co przeszkadza. Jeśli szczelina jest za ciasna, utwórz pokrywkę ponownie z większą wartością {{ui:lid.gap}}. Pokrywki zakręcane, bagnetowe, wsuwane, z zawiasem, z zamkami, z paskiem oraz podzielone widnieją na liście jako {{ui:clearance.kind.unchecked}}; dla nich wydrukuj małą parę próbną.
+
+Więcej: [Sprawdzanie luzu](chapter:measuring-and-notes#sprawdzanie-luzu)
 
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 

@@ -500,6 +500,18 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[从一个实体中挖出另一个实体](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 如何在零件上将徽标凹陷到指定深度？
+
+将徽标（例如草图或导入的 SVG）放在要切入的面前面，比如盖子上方；两者不必接触。先选中徽标，再选中零件，点击 {{ui:editor.tool.punch}}。选择 {{ui:punch.depthLimit}}，设置 {{ui:punch.depth}}（例如 1 毫米），然后点击 {{ui:punch.apply}}：零件上就会出现一个徽标形状的平底凹槽。徽标留在原处；不再需要时可以删除或隐藏。如果凹槽里要嵌入第二种颜色的嵌件，请设置 {{ui:punch.clearance}} 以便装入。
+
+更多：[将轮廓冲穿实体](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### 如何根据横截面建造船体或飞机机身？
+
+将每个横截面（肋骨）分别绘制成独立草图或作为 SVG 导入，每个包含一个轮廓。将它们平放堆叠，每个放在沿船体对应的高度上，全部选中（最多十二个），然后点击 {{ui:editor.tool.loftSketches}}。设置中的 {{ui:inspector.loftSmooth}} 会让侧壁以一条平滑曲线穿过所有截面。完成后旋转实体，将船体放平。以后若要修改某个横截面，请用 {{ui:group.edit}} 打开该实体。
+
+更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？
@@ -559,6 +571,12 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 layerling 不模拟运动、关节或流动，但您可以逐个位置检查零件。{{ui:editor.tool.clearance}} 会显示每一对零件是否重叠、接触或过紧。对于会转动的零件，请用 {{ui:editor.tool.rotationPivot}} 把旋转中心放到轴线上，在 {{ui:inspector.rotation}} 中输入角度，然后再次检查。这样只能发现您试过的位置上的碰撞。
 
 更多：[检查间隙](chapter:measuring-and-notes#checking-clearance), [旋转与设置旋转中心](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
+### 打印前如何检查盖子是否与盒子匹配？
+
+选中盖子或它的盒子，然后点击 {{ui:editor.tool.clearance}}。用 {{ui:editor.tool.lid}} 制作的盖子即使放在盒子旁边也会有自己的一行：检查会设想盖子已盖在盒子上，并显示侧面最窄的间隙。如果盖子盖不上，挡住的部分会显示为红色。如果间隙太紧，请用更大的 {{ui:lid.gap}} 重新制作盖子。旋盖、卡口盖、滑盖，带铰链、锁扣或系带的盖子以及分割的盖子会在列表中标为 {{ui:clearance.kind.unchecked}}；对于这类盖子，请打印一小对测试件。
+
+更多：[检查间隙](chapter:measuring-and-notes#checking-clearance)
 
 ### 为什么 layerling 说某个部件放不进打印机？
 

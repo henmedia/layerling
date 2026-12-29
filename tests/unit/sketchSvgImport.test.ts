@@ -172,4 +172,46 @@ describe("Sketch SVG import (Discussion #2650)", () => {
     const allSolid = withSegmentsConstruction(allConstr, new Set(["s0", "s1"]), false);
     expect(allSolid.segments.every((s) => !s.construction)).toBe(true);
   });
+
+  // A hull running from its straight side into the bow at a kink of a few degrees: the whole long handle turned, up to 2 mm off.
+  const HULL = "M 0 0 L 100 0 C 160 8 200 25 220 40 C 200 55 160 72 100 80 L 0 80 Z";
+  const cubic = (a: number, b: number, c: number, d: number, t: number) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+  /** Points along a sketch's segments, in its own coordinates. */
+  const along = (profile: SketchProfile) => {
+    const byId = new Map(profile.points.map((point) => [point.id, point]));
+    return profile.segments.flatMap(({ startId, endId, kind }) => {
+      const from = byId.get(startId)!;
+      const to = byId.get(endId)!;
+      const out = kind === "bezier" ? from.handleOut! : from;
+      const into = kind === "bezier" ? to.handleIn! : to;
+      return Array.from({ length: 3000 }, (_, step) => ({ x: cubic(from.x, out.x, into.x, to.x, step / 3000), z: cubic(from.z, out.z, into.z, to.z, step / 3000) }));
+    });
+  };
+
+  it("smooths a slight kink at a long curve close to the join only, so the outline stays the drawing's", () => {
+    const imported = sketchImportFromSvg(svg(`<path d="${HULL}" />`, `width="220mm" height="80mm" viewBox="0 0 220 80"`));
+    const points = along(imported);
+    let furthest = 0;
+    for (let step = 0; step <= 400; step += 1) {
+      const t = step / 400;
+      const drawn = { x: cubic(100, 160, 200, 220, t) - 110, z: cubic(0, 8, 25, 40, t) - 40 };
+      furthest = Math.max(furthest, Math.min(...points.map((point) => Math.hypot(point.x - drawn.x, point.z - drawn.z))));
+    }
+    // Turning the whole handle moved it by more than 1 mm here.
+    expect(furthest).toBeLessThan(0.1);
+    // The join itself runs on smoothly: the curve leaves in the direction of the straight side.
+    const join = imported.points.find((point) => Math.abs(point.x + 10) < 1e-6 && point.z < 0)!;
+    expect(join.handleOut!.z).toBeCloseTo(join.z, 9);
+    expect(join.handleOut!.x).toBeGreaterThan(join.x);
+    expect(cadSketchRegions(imported)).toHaveLength(1);
+  });
+
+  it("adds no points where a join is smooth, a real corner, or its handles are short", () => {
+    const smooth = sketchImportFromSvg(svg(`<circle cx="50" cy="50" r="40" />`));
+    expect(smooth.segments).toHaveLength(4);
+    const corner = sketchImportFromSvg(svg(`<path d="M 0 0 L 100 0 C 160 30 200 45 220 60 L 0 60 Z" />`));
+    expect(corner.segments).toHaveLength(4);
+    const short = sketchImportFromSvg(svg(`<path d="M 0 0 L 10 0 C 10.5 0.05 11 0.5 11 1 L 11 10 L 0 10 Z" />`));
+    expect(short.segments).toHaveLength(5);
+  });
 });
