@@ -64,7 +64,7 @@ describe("Audit gp44-08: grid-straddling UV seam welding in Make exact", () => {
   it("welds 2 nm UV seams straddling the 1e-4 mm grid boundary in weldMesh and exactOfferFits", () => {
     // 10.000049 and 10.000051 lie 2e-6 mm apart on opposite sides of the 10.00005 rounding line.
     const soup = makeStraddlingCylinder(10.000049, 2e-6);
-    const welded = weldMesh(soup);
+    const welded = weldMesh(soup, undefined, true);
     const seg = segmentMesh(welded);
     expect(seg).not.toBeNull();
     expect(seg!.regions.some((r) => r.surface.kind === "cylinder")).toBe(true);
@@ -73,7 +73,7 @@ describe("Audit gp44-08: grid-straddling UV seam welding in Make exact", () => {
 
   it("welds curved spheres with 2e-5 mm seam and pole jitter across grid boundaries", () => {
     const soup = makeStraddlingSphere(15, 2e-5, 2e-5);
-    const welded = weldMesh(soup);
+    const welded = weldMesh(soup, undefined, true);
     const seg = segmentMesh(welded);
     expect(seg).not.toBeNull();
     expect(seg!.regions.some((r) => r.surface.kind === "sphere")).toBe(true);
@@ -82,8 +82,12 @@ describe("Audit gp44-08: grid-straddling UV seam welding in Make exact", () => {
 
   it("leaves already-closed curved meshes unchanged", () => {
     const clean = makeStraddlingCylinder(10, 0);
-    const welded = weldMesh(clean);
+    const welded = weldMesh(clean, undefined, true);
     expect(welded.triangles.length).toBe(96);
     expect(exactOfferFits(clean)).toBe(true);
+  });
+
+  it("leaves the seam open without being asked: the edge tool keeps the edge numbers of 1.218.0", () => {
+    expect(segmentMesh(weldMesh(makeStraddlingCylinder(10.000049, 2e-6)))).toBeNull();
   });
 });

@@ -106,8 +106,12 @@ export type SegmentationOptions = {
   noteSlightCones?: boolean;
 };
 
-/** Corners at the same place (to a tenth of a micrometre) become one point. */
-export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<number>): WeldedMesh {
+/**
+ * Corners at the same place (to a tenth of a micrometre) become one point. With `closeSeams` also those of an open seam
+ * that lie that close but on two sides of a grid line. Only where the body may get new edge numbers: the edge tool leaves
+ * such a mesh to its sewing, as it always did.
+ */
+export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<number>, closeSeams = false): WeldedMesh {
   const count = indices ? indices.length : Math.floor(positions.length / 3);
   // The corners numbered on the grid as they come, as a text of the three rounded numbers in a Map numbered them.
   const welder = new GridWelder(count);
@@ -123,7 +127,7 @@ export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<numbe
     const a = idOf(indices ? indices[k] : k), b = idOf(indices ? indices[k + 1] : k + 1), c = idOf(indices ? indices[k + 2] : k + 2);
     if (a !== b && b !== c && a !== c) triangles.push([a, b, c]);
   }
-  return closeStraddlingSeam(points, triangles, 1e-4);
+  return closeSeams ? closeStraddlingSeam(points, triangles, 1e-4) : { points, triangles };
 }
 
 /**
