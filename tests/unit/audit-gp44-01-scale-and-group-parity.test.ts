@@ -139,8 +139,40 @@ const ALL_CASES = collectAllShapeCases();
 
 // Intentional design differences between group-ungroup and Scale by percent:
 // - brick: resized groups keep stretched bricks for 1.209.0 compatibility (audit-gp25-08).
-// - skadis cup/bin: scaleByPercent keeps fixed 8.4 mm hooks while a stretched group stretches its box (audit-gp35-66).
-const INTENTIONAL_PARITY_EXCEPTIONS = new Set(["brick"]);
+// - latch: in a resized group, a latch stretches with the group's box so ungrouping restores the exact drawn body as in 1.218.0.
+const INTENTIONAL_PARITY_EXCEPTIONS = new Set(["brick", "latch"]);
+
+// Kinds whose kept mm features (fillets, wall thicknesses, clearances, screw countersinks, slots, pattern spacing,
+// discrete teeth) already differed in volume when opened from a stretched group in 1.218.0 ("the same body with its
+// roundings kept", editorBooleans.ts:6316). Listed here so no other kind can silently gain a volume divergence.
+const LEGACY_KEPT_FEATURE_VOLUME_DIFF = new Set([
+  "roundedBox",
+  "slot",
+  "cove",
+  "tube",
+  "counterbore",
+  "countersink",
+  "doubleCountersink",
+  "teardrop",
+  "port",
+  "keyhole",
+  "finishingWasher",
+  "turningKnob",
+  "shelfConnector",
+  "spring",
+  "skadis",
+  "gear",
+  "hirth",
+  "pulley",
+  "knurl",
+  "hinge",
+  "dovetail",
+  "snapFit",
+  "crescent",
+  "patties",
+  "windowFrame",
+  "box (boxFrame)",
+]);
 
 // Discrete/fixed-feature shapes that intentionally quantize or shift box center when scaled 200% -> 50%:
 // - gridfinity: discrete 7 mm height unit + fixed 4.4 mm stacking lip (3u -> 7u -> 4u).
@@ -196,9 +228,15 @@ describe("Audit gp44-01: restoreGroupedChildren vs scaleShapesByPercent parity a
     expect(mismatches).toEqual([]);
   });
 
-  it("keeps groupOpensAsDrawn aligned with actual mesh bbox on non-uniform (1.5x X, 1.2x Y, 0.8x Z) and uniform (1.5x) group stretches", () => {
+  it("keeps groupOpensAsDrawn aligned with actual mesh bbox and volume across 4 stretches", () => {
     const falsePositives: string[] = [];
-    for (const [tag, sx, sy, sz] of [["non-uniform", 1.5, 1.2, 0.8], ["uniform", 1.5, 1.5, 1.5]] as const) {
+    const stretches = [
+      ["1.5/1.2/0.8", 1.5, 1.2, 0.8],
+      ["1.5/1.5/1.5", 1.5, 1.5, 1.5],
+      ["1/1.5/1", 1, 1.5, 1],
+      ["0.6/0.6/0.6", 0.6, 0.6, 0.6],
+    ] as const;
+    for (const [tag, sx, sy, sz] of stretches) {
       for (const { label, shape } of ALL_CASES) {
         if (hasFixedSize(shape)) continue;
         const g = groupedShape([shape, COMPANION])!;
@@ -214,13 +252,64 @@ describe("Audit gp44-01: restoreGroupedChildren vs scaleShapesByPercent parity a
         const drawn = meshStats(meshForShape(shape), sx, sy, sz);
         const got = meshStats(meshForShape(restored), 1, 1, 1);
         const maxDimDiff = Math.max(Math.abs(got.dx - drawn.dx), Math.abs(got.dy - drawn.dy), Math.abs(got.dz - drawn.dz));
+        const volPct = drawn.vol > 1e-6 ? (Math.abs(got.vol - drawn.vol) / drawn.vol) * 100 : 0;
         if (maxDimDiff > 0.5) {
+          // skadis hook depth floor (9.40 mm vs 7.44 mm at 0.6x) already differed in 1.218.0; do not change it.
+          if (label === "skadis" && tag === "0.6/0.6/0.6") continue;
           falsePositives.push(`[${tag}] ${label}: dimDiff=${maxDimDiff.toFixed(3)} mm (drawn ${drawn.dx.toFixed(2)}x${drawn.dy.toFixed(2)}x${drawn.dz.toFixed(2)} vs got ${got.dx.toFixed(2)}x${got.dy.toFixed(2)}x${got.dz.toFixed(2)})`);
+        } else if (volPct > 1.0 && !LEGACY_KEPT_FEATURE_VOLUME_DIFF.has(label)) {
+          falsePositives.push(`[${tag}] ${label}: volDiff=${volPct.toFixed(2)}% (drawn V=${drawn.vol.toFixed(1)} vs got V=${got.vol.toFixed(1)})`);
         }
       }
     }
     expect(falsePositives).toEqual([]);
   }, 30_000);
+
+  it("keeps latch restored exactly as drawn across stretches and keeps through-hole screwBoss open on height-only stretch", () => {
+    const latch = ALL_CASES.find((c) => c.label === "latch")!.shape;
+    const latchBase = groupedShape([latch, COMPANION])!;
+    for (const [sx, sy, sz] of [[1.5, 1.2, 0.8], [1.5, 1.5, 1.5], [1, 1.5, 1], [0.6, 0.6, 0.6]] as const) {
+      const stretched = canonicalizeShape({
+        ...latchBase,
+        width: shapeWidth(latchBase) * sx,
+        height: latchBase.height * sy,
+        depth: shapeDepth(latchBase) * sz,
+        size: Math.max(shapeWidth(latchBase) * sx, shapeDepth(latchBase) * sz),
+      });
+      expect(groupOpensAsDrawn(stretched)).toBe(true);
+      const restored = restoreGroupedChildren(stretched)[0];
+      const drawn = meshStats(meshForShape(latch), sx, sy, sz);
+      const got = meshStats(meshForShape(restored), 1, 1, 1);
+      expect(Math.abs(got.dx - drawn.dx)).toBeLessThan(1e-3);
+      expect(Math.abs(got.dy - drawn.dy)).toBeLessThan(1e-3);
+      expect(Math.abs(got.dz - drawn.dz)).toBeLessThan(1e-3);
+      expect(Math.abs(got.vol - drawn.vol) / drawn.vol).toBeLessThan(1e-3);
+    }
+
+    const bossDefault = ALL_CASES.find((c) => c.label === "screwBoss")!.shape;
+    const bossThrough = canonicalizeShape({ ...bossDefault, id: "boss-through", screwBossHoleDepth: 100 });
+    const throughGroup = groupedShape([bossThrough, COMPANION])!;
+    const throughTall = canonicalizeShape({ ...throughGroup, height: throughGroup.height * 1.5 });
+    expect(groupOpensAsDrawn(throughTall)).toBe(true);
+    const drawnBoss = meshStats(meshForShape(bossThrough), 1, 1.5, 1);
+    const gotBoss = meshStats(meshForShape(restoreGroupedChildren(throughTall)[0]), 1, 1, 1);
+    expect(Math.abs(gotBoss.dx - drawnBoss.dx)).toBeLessThan(1e-3);
+    expect(Math.abs(gotBoss.dy - drawnBoss.dy)).toBeLessThan(1e-3);
+    expect(Math.abs(gotBoss.vol - drawnBoss.vol) / drawnBoss.vol).toBeLessThan(0.01);
+
+    // Blind boss stretched in height alone diverges in volume (+6.85%) because hole depth stays fixed, so stays closed.
+    const blindGroup = groupedShape([bossDefault, COMPANION])!;
+    const blindTall = canonicalizeShape({ ...blindGroup, height: blindGroup.height * 1.5 });
+    expect(groupOpensAsDrawn(blindTall)).toBe(false);
+    // Through boss stretched in X/Z also diverges in outer diameter and stays closed.
+    const throughWide = canonicalizeShape({
+      ...throughGroup,
+      width: shapeWidth(throughGroup) * 1.5,
+      depth: shapeDepth(throughGroup) * 1.5,
+      size: shapeWidth(throughGroup) * 1.5,
+    });
+    expect(groupOpensAsDrawn(throughWide)).toBe(false);
+  });
 
   it("scales cagedLadder uniformly in a group with matching volume and keeps non-uniform cagedLadder closed", () => {
     const ladder = ALL_CASES.find((c) => c.label === "cagedLadder")!.shape;

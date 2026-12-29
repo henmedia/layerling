@@ -50,6 +50,7 @@ import { gemstoneIsStretched } from "@/lib/gemstone";
 import { houseRoofIsStretched } from "@/lib/houseRoof";
 import { shapedIsStretched } from "@/lib/shapedCylinder";
 import { cagedLadderIsStretched, cagedLadderScaledPatch, innerMeasuresScaledPatch, pipeClampScaledPatch } from "@/lib/scaleByPercent";
+import { screwBossPlan } from "@/lib/screwBoss";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -6207,7 +6208,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
     // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), braille adjusts only plate
-    // width/depth/thickness, a latch updates width/spacing, and cagedLadder/pipeClamp share their scaleByPercent scalers.
+    // width/depth/thickness, and cagedLadder/pipeClamp share their scaleByPercent scalers.
     const plain = !child.importedMesh && !child.cadBrep && !child.groupedShapes?.length;
     const uniformXZ = Math.abs(partScale.width - partScale.depth) <= 1e-6 * Math.max(1, partScale.width, partScale.depth);
     const uniformPartScale = uniformXZ
@@ -6221,7 +6222,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
         ? cagedLadderScaledPatch(child, partScale.width)
         : plain && resized && child.kind === "pipeClamp"
           ? pipeClampScaledPatch(child, pipeClampFactor, height)
-          : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille" || (plain && resized && child.kind === "latch")
+          : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille"
             ? pulleySizedPatch(child, { width, depth, height })
             : null;
     const finalHeight = parametricSizePatch?.height ?? height;
@@ -6333,9 +6334,8 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     const resized = !even(partScale.width, 1) || !even(partScale.depth, 1) || !even(partScale.height, 1);
     if (!resized) return true;
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
-    // braille keeps its ISO 17049 dot spacing, and a screw boss keeps its fastener bore and outer post diameter,
-    // so a group that stretches them does not draw what restoreGroupedChildren produces.
-    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille" || child.kind === "screwBoss") && !child.importedMesh && !child.cadBrep) return false;
+    // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
+    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
     // A pipe clamp's horizontal screw holes stretch oval when scaled in height alone.
     if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1)) return false;
     // A keyhole's circular head cannot stretch unevenly across X and Z.
@@ -6374,6 +6374,14 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "gemstone" && !gemstoneIsStretched({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, { ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) })) return false;
       if (child.kind === "cagedLadder" && (!even(partScale.width, partScale.depth) || !even(partScale.width, partScale.height) || !cagedLadderIsStretched(child, restored, partScale.width))) return false;
+      // A screw boss keeps its fastener bore, blind hole depth, gusset height and outer diameter: only a gusset-free
+      // through-hole boss stretched in height alone opens as the body the group drew.
+      if (child.kind === "screwBoss") {
+        if (!even(partScale.width, 1) || !even(partScale.depth, 1)) return false;
+        const beforeBoss = screwBossPlan({ ...child, width: shapeWidth(child), depth: shapeDepth(child) });
+        const afterBoss = screwBossPlan({ ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) });
+        if (!beforeBoss.through || !afterBoss.through || beforeBoss.gussets !== 0 || afterBoss.gussets !== 0) return false;
+      }
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
