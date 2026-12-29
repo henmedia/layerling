@@ -2047,7 +2047,10 @@ export const CANNOT_OFFSET_MESSAGE = "This body cannot be grown or shrunk by thi
  * tried first, the coarser one survives more curved inputs; a result that did not grow or shrink the
  * volume is not an offset.
  */
-export function offsetSolid(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, edges: ShellEdges = "round") {
+export function offsetSolid(cad: OcctKernel, solid: ShapeHandle, distance: number, shrink: boolean, edges: ShellEdges = "round", options?: { meshRebuilt?: boolean }) {
+  if (options?.meshRebuilt && cad.subShapeCount(solid, "face") > MESH_SHELL_MAX_FACES) {
+    throw new Error(CANNOT_OFFSET_MESSAGE);
+  }
   const joinTypes: Array<JoinType.Arc | JoinType.Intersection> = edges === "sharp" ? [JoinType.Intersection] : [JoinType.Arc, JoinType.Intersection];
   const result = checkedOffset(cad, solid, distance, shrink, joinTypes, [1e-6, 1e-3]);
   if (result) return result;
