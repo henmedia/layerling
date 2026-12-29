@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Make lid: a push-in lid for a curvy box keeps its rim (Discussion #3189, icedhot2):** On a box with a wavy outline, such as one made from an SVG, the lid could come out as one thick, flat plate, although the preview showed the rim that goes into the box. The exact kernel sometimes cannot make the inside of such a rim, and it was then filled up. The lid now comes out as the preview shows it, and the rim of every exact lid is checked against the preview's. In these rare cases the lid is a mesh instead of an exact body. A lid made before stays as it is: make it once more.
+
 ## 1.218.0
 
 - **New shape: Shelf connector (Discussion #3181, primeimageben):** Joins boards to a shelf or a box without tools or glue. Five types: corner, T, cross, straight and a 3D corner for three boards at the corner of a box. Set the real board thickness and the clearance, also a thickness of its own for every arm, then arm length, grip depth, walls, an inner brace and screw holes. The four flat types lie flat with the channels open upwards; the 3D corner stands on its corner and prints without supports.

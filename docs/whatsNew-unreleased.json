@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "title": {
+      "en": "Lids for curvy boxes keep their rim",
+      "de": "Deckel für geschwungene Dosen behalten ihren Rand",
+      "da": "Låg til buede æsker beholder deres kant"
+    },
+    "body": {
+      "en": "On a box with a wavy outline, such as one made from an SVG, a push-in lid could come out as a thick, flat plate, although the preview showed the rim. Now the lid comes out as the preview shows it.\n\nA lid you made before stays as it is: make it once more.",
+      "de": "Bei einer Dose mit geschwungenem Umriss, zum Beispiel aus einem SVG, konnte ein Deckel zum Einstecken als dicke, flache Platte herauskommen, obwohl die Vorschau den Rand zeigte. Jetzt wird der Deckel so, wie ihn die Vorschau zeigt.\n\nEin früher gemachter Deckel bleibt, wie er ist: Mach ihn einmal neu.",
+      "da": "På en æske med buet omrids, for eksempel lavet af en SVG, kunne et låg til at trykke i blive til en tyk, flad plade, selv om forhåndsvisningen viste kanten. Nu bliver låget, som forhåndsvisningen viser det.\n\nEt låg, du har lavet før, bliver, som det er: Lav det en gang til."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  }
+]
