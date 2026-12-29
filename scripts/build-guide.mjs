@@ -958,7 +958,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shape-sheet-pic { background: #ece4d6; } }
 :root[data-theme="dark"] .shape-sheet-pic { background: #ece4d6; }
 :root[data-theme="dark"][data-palette="graphite"] .shape-sheet-pic { background: #e4e4e4; }
-.shape-sheet-name { min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; white-space: pre-line; text-align: start; }
+.shape-sheet-name { min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; white-space: pre-line; text-align: start; }
 .shape-sheet-notes { display: none; }
 .print-chapter { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--edge); }
 .print-chapter > h2 { margin-top: 20px; font-size: 28px; }
