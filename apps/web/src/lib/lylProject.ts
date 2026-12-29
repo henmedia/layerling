@@ -44,7 +44,7 @@ import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
-import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
+import { pattiesSettingsProblem } from "@/lib/pattiesSettings";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
 import { MAX_TEXT_PATH_POINTS, normalizeTextPath } from "@/lib/textPath";

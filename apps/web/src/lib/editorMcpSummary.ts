@@ -28,7 +28,7 @@ import { surfaceTextureEntry } from "@/lib/surfaceTextureShape";
 import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
 import { vaseSettingsChanges } from "@/lib/vaseSettings";
-import { normalizePatties } from "@/lib/pattiesPattern";
+import { normalizePatties } from "@/lib/pattiesSettings";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
