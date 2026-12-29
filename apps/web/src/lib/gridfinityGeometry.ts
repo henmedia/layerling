@@ -827,7 +827,8 @@ export function gridfinityShapePatch(shape: GridfinityShapeFields, next: { type?
   }
   const dropBox = { ...(outlined ? { gridfinityOutline: undefined } : {}), ...(strip ? { gridfinityStrip: undefined } : {}) };
   if (type === "tray") {
-    const box = { width: shape.width, depth: shape.depth ?? shape.width, height: currentType === "baseplate" ? DEFAULT_GRIDFINITY_TRAY_SIZE.height : shape.height };
+    const reach = currentType === "baseplate" ? gridfinityLabelWedgeReach({ ...shape, gridfinityType: type }) : NO_GRIDFINITY_PADDING;
+    const box = { width: shape.width + reach.left + reach.right, depth: (shape.depth ?? shape.width) + reach.back + reach.front, height: currentType === "baseplate" ? DEFAULT_GRIDFINITY_TRAY_SIZE.height : shape.height };
     return { gridfinityType: type, gridfinityLip: lip, ...(next.halfGrid !== undefined ? { gridfinityHalfGrid: halfGrid } : {}), ...dropBox, ...gridfinityTrayBox({ ...shape, ...box, gridfinityType: type }) };
   }
   const grid = { gridfinityType: type, gridfinityHalfGrid: halfGrid, gridfinityLargePlate: largePlate };

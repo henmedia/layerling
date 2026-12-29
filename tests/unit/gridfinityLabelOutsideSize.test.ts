@@ -35,7 +35,8 @@ import { mcpGridfinityLabelWedgePatch, mcpGridfinityPaddingPatch } from "@/lib/m
 import { makeShapeFromAsset, sceneShape, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
-import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds, workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -383,5 +384,84 @@ describe("labels laid out for a wall label", () => {
     expect(gridfinityWallLabelsTooLow(was, was)).toBe(false);
     const trayWas = tray({ gridfinityLabelOutsideFront: "wall" }) as unknown as WorkplaneShape;
     expect(gridfinityWallLabelsTooLow(trayWas, { ...trayWas, height: 12 })).toBe(true);
+  });
+});
+
+describe("wall label review regressions (PR #3184)", () => {
+  it("passes gridfinityLabelOutsideWidth* to gridfinityPlan in cadModifierGridfinityForShape", () => {
+    const base = tray({ height: 40 });
+    const wide = labelled(base, { gridfinityLabelOutsideFront: "wedge", gridfinityLabelOutsideWidthFront: 20 });
+    const shape = { ...wide, id: "t-cad", name: "tray", kind: "gridfinity", x: 0, z: 0, rotation: 0, size: wide.width, color: "#888888" } as unknown as WorkplaneShape;
+    const plan = gridfinityPlan(shape);
+    const part = cadModifierGridfinityForShape(shape);
+    expect(part).not.toBeNull();
+    expect(part!.depth).toBeCloseTo(plan.box.depth, 6);
+    expect(part!.width).toBeCloseTo(plan.box.width, 6);
+  });
+
+  it("keeps a tray's body size when switched to a baseplate and back to a tray with a wedge", () => {
+    const start = labelled(tray({ width: 84, depth: 84, height: 35 }), { gridfinityLabelOutsideFront: "wedge" });
+    const asPlate = { ...start, ...gridfinityShapePatch(start, { type: "baseplate" }) };
+    expect(asPlate.width).toBeCloseTo(84, 6);
+    expect(asPlate.depth).toBeCloseTo(84, 6);
+    const backToTray = { ...asPlate, ...gridfinityShapePatch(asPlate, { type: "tray" }) };
+    expect(gridfinityPlan(backToTray).size.width).toBeCloseTo(84, 6);
+    expect(gridfinityPlan(backToTray).size.depth).toBeCloseTo(84, 6);
+  });
+
+  it("survives duplicating, scaling, and .lyl save/open round-trip on a tray with wedge and pocket", async () => {
+    const shape = {
+      ...labelled(tray({ height: 35 }), {
+        gridfinityLabelOutsideFront: "wedge",
+        gridfinityLabelOutsideLengthFront: 60,
+        gridfinityLabelOutsideWidthFront: 14,
+        gridfinityLabelOutsideBack: "wall",
+        gridfinityLabelOutsideLengthBack: 50,
+        gridfinityLabelOutsideWidthBack: 16,
+      }),
+      id: "tray-1",
+      name: "Tray",
+      kind: "gridfinity",
+      x: 10,
+      z: -5,
+      rotation: 0,
+      size: 120,
+      color: "#3b82f6",
+    } as unknown as WorkplaneShape;
+    const cloned = cloneWorkplaneShapesWithFreshIds([shape], () => "tray-2")[0];
+    expect(cloned.gridfinityLabelOutsideLengthFront).toBe(60);
+    expect(cloned.gridfinityLabelOutsideWidthFront).toBe(14);
+    expect(cloned.gridfinityLabelOutsideLengthBack).toBe(50);
+    expect(cloned.gridfinityLabelOutsideWidthBack).toBe(16);
+
+    const scaledResult = scaleShapesByPercent([shape], 125, "together", () => 504);
+    expect(scaledResult.ok).toBe(true);
+    if (scaledResult.ok) {
+      const scaled = { ...shape, ...scaledResult.patches[0].patch };
+      expect(scaled.width).toBeCloseTo(shape.width * 1.25, 2);
+      expect(scaled.depth).toBeCloseTo((shape.depth ?? shape.width) * 1.25, 2);
+    }
+
+    const saved = await exportLylProject({
+      projectId: "tray-test",
+      projectName: "Tray",
+      createdAt: 1,
+      modifiedAt: 2,
+      shapes: [shape],
+      history: [editorHistoryEntry([shape], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const reopened = (await importLylProject(saved)).shapes[0];
+    expect(reopened.gridfinityLabelOutsideFront).toBe("wedge");
+    expect(reopened.gridfinityLabelOutsideLengthFront).toBe(60);
+    expect(reopened.gridfinityLabelOutsideWidthFront).toBe(14);
+    expect(reopened.gridfinityLabelOutsideBack).toBe("wall");
+    expect(reopened.gridfinityLabelOutsideLengthBack).toBe(50);
+    expect(reopened.gridfinityLabelOutsideWidthBack).toBe(16);
+    expect(reopened.depth).toBeCloseTo(shape.depth ?? shape.width, 4);
   });
 });
