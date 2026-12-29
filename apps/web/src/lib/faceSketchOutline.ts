@@ -102,6 +102,7 @@ export function faceSketchLoops(meshes: readonly FaceMesh[], frame: SectionFrame
   };
 
   const triangles: [number, number, number][] = [];
+  const seenTriangles = new Set<string>();
   for (const mesh of meshes) {
     const placed = mesh.vertices.map((vertex) => sectionPointToFrame(vertex, frame));
     for (const face of mesh.faces) {
@@ -113,7 +114,16 @@ export function faceSketchLoops(meshes: readonly FaceMesh[], frame: SectionFrame
       const length = Math.hypot(normal[0], normal[1], normal[2]);
       if (length < 1e-9 || normal[1] / length < NORMAL_AGREEMENT) continue;
       const triangle: [number, number, number] = [corner(a[0], a[2]), corner(b[0], b[2]), corner(c[0], c[2])];
-      if (new Set(triangle).size === 3) triangles.push(triangle);
+      if (triangle[0] !== triangle[1] && triangle[1] !== triangle[2] && triangle[0] !== triangle[2]) {
+        const [i0, i1, i2] = triangle;
+        const low = i0 < i1 ? (i0 < i2 ? i0 : i2) : (i1 < i2 ? i1 : i2);
+        const high = i0 > i1 ? (i0 > i2 ? i0 : i2) : (i1 > i2 ? i1 : i2);
+        const key = `${low} ${i0 + i1 + i2 - low - high} ${high}`;
+        if (!seenTriangles.has(key)) {
+          seenTriangles.add(key);
+          triangles.push(triangle);
+        }
+      }
     }
   }
   if (triangles.length === 0) return null;
