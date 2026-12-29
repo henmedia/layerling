@@ -26,11 +26,26 @@ export type CadLidRequest = {
   pockets: CadLidPocket[];
   /** Where the turned-over lid's box starts, as the mesh lid lies: it lands in the same place. */
   place: { x: number; y: number; z: number };
+  /**
+   * Expected volume (mm³) of what stands above the plate (lip and rim, above `place.y + thickness`), measured on the
+   * mesh lid. When given, a clear mismatch rejects the exact lid so the mesh lid stays (Discussion #3189).
+   */
+  expectedLipVolume?: number;
 };
 
 /** An opening smaller than this, in mm², is none, as in lidTool.ts. */
 const MIN_OPENING_AREA = 1;
 const FLAT = 1e-4;
+/**
+ * Allowed share of difference between the exact lid's lip/rim volume and the mesh lid's (Discussion #3189).
+ * Round bodies are arcs in the exact lid and facets in the mesh lid; measured across cylinders and rounded trays from
+ * 8.2 mm (20 sides, the coarsest `EXACT_ROUND_TOLERANCE` circle) up to 200 mm, for plug, cap and both, that facet gap
+ * stayed at most 1.2 %, while a solid plug in place of a ring adds at least 12 % on the smallest opening and several
+ * hundred percent on wider boxes. 5 % leaves room for facets and still catches any filled plug or missing lip.
+ */
+const LIP_VOLUME_TOLERANCE = 0.05;
+/** Absolute floor (mm³) for the lip volume check so a flat lid (0 vs 0) passes and tiny rounding noise never trips it. */
+const LIP_VOLUME_FLOOR = 0.5;
 
 /** The kernel's calls that hand back new shapes, so each can be let go of afterwards. */
 const MAKING = new Set(["makeFace", "offsetWire2D", "translate", "extrude", "makeBoxFromCorners", "common", "getSubShapes", "cut", "cutAll", "fuseAll", "makeCircleEdge", "makeWire", "simplify", "transform", "draftPrism", "fuse", "makeLineEdge", "makeArcEdge", "loft", "makeCylinder", "makeCone", "unifySameDomain", "fixShape"]);
@@ -140,11 +155,19 @@ export function cadLidSolid(kernel: OcctKernel, body: ShapeHandle, request: CadL
         for (const opening of openings) {
           const lip = moved(cad, opening, -request.gap);
           if (!lip) return null;
+          const openingBox = cad.getBoundingBox(opening);
+          // A filled lip is only right where the opening is too narrow to hold a ring at all; on wider outlines a
+          // failed or pinched inner offset means the kernel gave up, so the mesh lid must stay (Discussion #3189).
+          const narrowOpening = Math.min(openingBox.xmax - openingBox.xmin, openingBox.zmax - openingBox.zmin) <= 2 * (request.gap + request.wall) + 1e-6;
           const inside = moved(cad, opening, -(request.gap + request.wall));
           const piece = block(cad, lip, rim, top - request.depth, top);
-          parts.push(inside && cad.getSurfaceArea(inside) >= MIN_OPENING_AREA
-            ? cad.cut(piece, block(cad, inside, rim, top - request.depth - 1, top + 1))
-            : piece);
+          if (inside && cad.getSurfaceArea(inside) >= MIN_OPENING_AREA) {
+            parts.push(cad.cut(piece, block(cad, inside, rim, top - request.depth - 1, top + 1)));
+          } else if (narrowOpening) {
+            parts.push(piece);
+          } else {
+            return null;
+          }
         }
       }
     }
@@ -174,6 +197,20 @@ export function cadLidSolid(kernel: OcctKernel, body: ShapeHandle, request: CadL
     // A lid is one piece: the edge tool wants the solid itself, not a compound round it.
     const solids = cad.isSolid(placed) ? [placed] : cad.getSubShapes(placed, "solid");
     if (solids.length !== 1 || !cad.isValid(solids[0]) || cad.getVolume(solids[0]) <= 0) return null;
+    if (request.expectedLipVolume !== undefined) {
+      if (!Number.isFinite(request.expectedLipVolume) || request.expectedLipVolume < 0) return null;
+      const placedBox = cad.getBoundingBox(solids[0]);
+      const cutY = request.place.y + request.thickness;
+      let lipVolume = 0;
+      if (placedBox.ymax > cutY + 1e-6) {
+        const slab = cad.makeBoxFromCorners(
+          { x: placedBox.xmin - 1, y: cutY, z: placedBox.zmin - 1 },
+          { x: placedBox.xmax + 1, y: placedBox.ymax + 1, z: placedBox.zmax + 1 },
+        );
+        lipVolume = cad.getVolume(cad.common(solids[0], slab));
+      }
+      if (Math.abs(lipVolume - request.expectedLipVolume) > Math.max(request.expectedLipVolume * LIP_VOLUME_TOLERANCE, LIP_VOLUME_FLOOR)) return null;
+    }
     result = solids[0];
     return result;
   } catch (error) {

@@ -80,6 +80,7 @@ import { BAR_DIAMETER, BAR_MAX, barBetweenPoints, type ScenePoint } from "@/lib/
 import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, levelCableEnd, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
 import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/CableChannelPanel";
 import type { CadLidRequest } from "@/lib/cadLid";
+import { meshLidLipVolume } from "@/lib/lidLipVolume";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
@@ -14158,6 +14159,9 @@ export function LayerlingEditor({
     // Nor lids split over the compartments, which the exact lid would make one.
     if (targets.length !== 1 || targets[0].hole || magnets?.posts.length || options.cornerScrews || options.stackTop || options.hinge || options.latches > 0 || options.clickBumps || options.gasket || options.handle === "tab" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || lidSlides(options) || options.split !== "none") return null;
     const pocketDepth = magnetPocketDepth(options);
+    const expectedLipVolume = meshLid.importedMesh?.positions.length
+      ? meshLidLipVolume(meshLid.importedMesh.positions, options.thickness)
+      : undefined;
     const request: CadLidRequest = {
       type: options.type,
       thickness: options.thickness,
@@ -14166,6 +14170,7 @@ export function LayerlingEditor({
       wall: options.wall,
       pockets: (magnets?.pockets ?? []).map((pocket) => ({ x: pocket.x, z: pocket.z, radius: shapeDepth(pocket) / 2, depth: pocketDepth, overcut: Math.max(0, pocket.height - pocketDepth), ...(pocket.kind === "polygon" ? { hex: { rotation: pocket.rotation } } : {}) })),
       place: { x: meshLid.x - shapeWidth(meshLid) / 2, y: meshLid.elevation ?? 0, z: meshLid.z - shapeDepth(meshLid) / 2 },
+      ...(expectedLipVolume !== undefined ? { expectedLipVolume } : {}),
     };
     try {
       invalidateCadModifierSession();
