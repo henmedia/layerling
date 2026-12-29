@@ -28,9 +28,12 @@ export function FitPieceSection({ result, row, source, workspace, onPlace }: {
   const [making, setMaking] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const running = useRef<AbortController | null>(null);
+  // Minimum gap sorts the same gaps anew and the pair stays what it was: only another row or a new check, with a source of its own, starts over.
+  const shown = useRef(result);
+  shown.current = result;
 
   const cut = useCallback(async (options: { size?: number; make?: boolean }) => {
-    const pair = fitPairOf(result, row);
+    const pair = fitPairOf(shown.current, row);
     if (!pair) return null;
     running.current?.abort();
     const controller = new AbortController();
@@ -43,7 +46,7 @@ export function FitPieceSection({ result, row, source, workspace, onPlace }: {
       if (running.current === controller) setMessage(localizedThrownError(error));
       return null;
     }
-  }, [result, row, source]);
+  }, [row, source]);
 
   useEffect(() => {
     setPlan(null);

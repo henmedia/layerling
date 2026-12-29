@@ -1,7 +1,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { beforeAll, describe, expect, it } from "vitest";
-import { checkClearance, clearanceMeshShape, clearancePairKey, type ClearanceResult } from "@/lib/clearanceCheck";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { checkClearance, clearanceMeshShape, clearancePairKey, clearanceSurroundings, type ClearanceResult } from "@/lib/clearanceCheck";
 import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, exportSolidVolume, groupedShape, splitShapeIfCrossed } from "@/lib/editorBooleans";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { fitPairKey, fitPairOf, fitPiece, fitPieceRefusalText, type FitPieceResult } from "@/lib/fitPiece";
@@ -18,6 +18,22 @@ import type { WorkplaneShape } from "@/types/layerling";
  * The fit piece of Check clearance (Discussion #3128): the place where two parts go into each other, cut out of both. The
  * pieces are closed bodies with the design's own gap between them, and the design stays as it is.
  */
+
+/** Stands in for the kernel running out of memory in one step: "group" or "intersection". */
+const broken = vi.hoisted(() => ({ step: "" }));
+vi.mock("@/lib/editorBooleans", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/editorBooleans")>();
+  const failureNotice = "out of memory";
+  return {
+    ...real,
+    buildGroupedShapeFromSelection: (async (...given) => (broken.step === "group"
+      ? { group: null, booleanSelection: [], hasSolid: false, hasHole: false, hasImportedMesh: false, consumed: false, failureNotice }
+      : real.buildGroupedShapeFromSelection(...given))) as typeof real.buildGroupedShapeFromSelection,
+    buildIntersectionShapeFromSelection: (async (...given) => (broken.step === "intersection"
+      ? { group: null, empty: false, failureNotice }
+      : real.buildIntersectionShapeFromSelection(...given))) as typeof real.buildIntersectionShapeFromSelection,
+  };
+});
 
 beforeAll(() => {
   setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
@@ -80,6 +96,28 @@ describe("a fit piece", () => {
     expect(peg.height).toBeCloseTo(16, 1);
     expect(Math.abs((await gapOf(made.pieces))! - gap)).toBeLessThan(0.02);
   });
+
+  it.each<[string, Partial<WorkplaneShape>]>([
+    ["five-sided peg", { kind: "polygon", sides: 5 }],
+    ["star", { kind: "star" }],
+    ["teardrop", { kind: "teardrop", rotationX: 90 }],
+    ["latch tongue", { kind: "box", depth: 24 }],
+  ])("never cuts a single peg in half: a %s", async (name, given) => {
+    const upright = async (id: string, size: number, height: number) => {
+      const solid = part(id, { width: size, depth: size, height, elevation: 5 - height / 2, ...given, ...(given.depth ? { depth: given.depth + size - 40 } : {}) });
+      if (given.rotationX) Object.assign(solid, { height: size, depth: height, elevation: 5 - size / 2 });
+      // The tongue of a latch: one end runs out in a slant.
+      return name === "latch tongue" ? group(id, solid, part("slant", { width: 60, depth: 30, height: 60, x: 22, z: 16, elevation: -25, rotation: 45, hole: true })) : solid;
+    };
+    const plate = await group("Plate", part("solid", { width: 80, depth: 80, height: 10 }), { ...await upright("bore", 40.4, 30), hole: true });
+    const peg = await upright("Peg", 40, 30);
+    const made = done(await cut([plate, peg], 1000));
+    expect(made.whole).toBeGreaterThan(38);
+    // The tongue is long and straight: one end of it does. Of the others only the whole does.
+    if (name !== "latch tongue") expect(made.least).toBe(made.whole);
+    // The plate's 10 mm and 3 mm on both sides of the peg's 30, the whole of its section.
+    expect(await volumeOf(made.pieces[1]) / (await volumeOf(peg) * 16 / 30)).toBeCloseTo(1, 1);
+  }, 60_000);
 
   it("takes one corner of a long straight fit, as long as asked", async () => {
     const shapes = await pegged("box", 100, 0.2);
@@ -159,6 +197,32 @@ describe("a fit piece", () => {
     expect(await volumeOf(drilled.pieces[1])).toBeLessThan(await volumeOf(plain.pieces[1]) - 300);
   });
 
+  it("takes the loose holes round a selection along", async () => {
+    const shapes = await pegged("cylinder", 20, 0.2);
+    const drill = part("Drill", { kind: "cylinder", width: 12, depth: 12, height: 60, elevation: -20, hole: true });
+    const bundle = canonicalizeShape({ ...groupedShape([drill, part("Far", { x: 200 })], { vertices: [], faces: [] })!, groupOperation: "bundle", id: "bundle", name: "Bundle" });
+    for (const hole of [drill, bundle]) {
+      const { all, ...around } = clearanceSurroundings(shapes, [...shapes, hole, part("Other", { x: 100 })]);
+      expect(all).toEqual([hole]);
+      const result = await checkClearance(shapes, around);
+      expect(result.parts.map(({ id }) => id)).toEqual(["Plate", "Peg"]);
+      const made = done(await fitPiece([...shapes, ...all], fitPairOf(result, firstRow(result))!, { make: true }));
+      expect(Math.abs(await volumeOf(made.pieces[1]) - Math.PI * (10 ** 2 - 6 ** 2) * 16)).toBeLessThan(25);
+    }
+    expect(clearanceSurroundings(shapes, [...shapes, { ...drill, hidden: true }]).all).toEqual([]);
+  }, 60_000);
+
+  it.each(["group", "intersection"])("tells that the kernel ran out of memory in the %s step", async (step) => {
+    const shapes = [...await pegged("cylinder", 20, 0.2), part("Drill", { kind: "cylinder", width: 6, depth: 6, height: 60, elevation: -20, hole: true })];
+    const result = await checkClearance(shapes);
+    broken.step = step;
+    try {
+      await expect(fitPiece(shapes, fitPairOf(result, firstRow(result))!, { make: true })).rejects.toThrow("out of memory");
+    } finally {
+      broken.step = "";
+    }
+  });
+
   it("says why there is none", async () => {
     const box = (id: string, x: number) => part(id, { x });
     expect(await cut([box("A", 0), box("B", 20)])).toEqual({ refused: "flat" });
@@ -189,7 +253,7 @@ describe("the clearance check and bodies that are not closed", () => {
     const corner = (at: number) => [at & 1, (at >> 1) & 1, at >> 2].map((value) => value * 20);
     const walls = [[0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [1, 3, 7, 5]];
     const shell = clearanceMeshShape("shell", "Shell", "#c00", walls.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap(corner)))!;
-    const found = await checkClearance([shell, part("A", { x: 100 }), part("B", { x: 120.2 })]);
+    const found = await checkClearance([shell, { ...shell, id: "other", x: 200 }, part("A", { x: 100 }), part("B", { x: 120.2 })]);
     expect(found.notClosed).toEqual(["Shell"]);
     expect(found.tight).toHaveLength(1);
   });

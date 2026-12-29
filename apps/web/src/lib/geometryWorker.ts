@@ -565,8 +565,8 @@ export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], s
  */
 export function checkClearanceOffThread(source: readonly WorkplaneShape[], options: Partial<ClearanceOptions>, signal?: AbortSignal): Promise<ClearanceResult> {
   const onPage = () => checkClearance([...source], options);
-  // The box of a lid checked alone comes in the options, and may carry a text as well.
-  if (containsText([...source, ...(options.lidMates ?? [])])) return runFallback(onPage, signal);
+  // The box of a lid checked alone and loose holes come in the options, and may carry a text as well.
+  if (containsText([...source, ...(options.lidMates ?? []), ...(options.looseHoles ?? [])])) return runFallback(onPage, signal);
   return runGeometryTask<ClearanceResult>("clearance", { source: [...source], options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);

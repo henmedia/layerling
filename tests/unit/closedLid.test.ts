@@ -185,6 +185,9 @@ describe("a lid in the clearance check", () => {
     expect(lidMates([other], design)).toEqual([]);
     expect(lidMates(design, design)).toEqual([]);
     expect(lidMates([lid], [{ ...box, hidden: true }, lid])).toEqual([]);
+    // A loose hole through the box that is not checked itself is cut out of it as well: it takes the wall beside the lid's rim away.
+    const bore = { ...box, id: "bore", kind: "box", groupedShapes: undefined, groupOperation: undefined, importedMesh: undefined, hole: true, width: box.width + 2, depth: box.depth + 2 } as WorkplaneShape;
+    expect((await checkClearance([lid], { lidMates: [box], looseHoles: [{ ...bore, elevation: 10 }] })).lids[0].gapMm).toBeNull();
     const result = await checkClearance([lid], { lidMates: [box] });
     expect(result.parts).toHaveLength(1);
     expect(result.lids).toMatchObject([{ body: "box", tight: true }]);

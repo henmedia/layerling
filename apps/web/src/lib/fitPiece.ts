@@ -219,6 +219,20 @@ const bodiesIn = (solid: ManifoldSolid, created: ManifoldSolid[]) => {
   return bodies.filter((body) => hasThickness(body) && body.volume() > 0).length;
 };
 
+/**
+ * Whether `side` is the part that goes into the other, as a peg does, and not the one round it: its faces in the fit look
+ * outward. Summed over a closed ring of faces that is twice the volume within, above zero for pegs and below it for holes.
+ * Along each axis it is taken from the middle of the faces that look along it: the faces two halves meet with all look one
+ * way and then count for nothing.
+ */
+function goesInto(contacts: readonly Contact[], side: Side) {
+  return AXES.reduce<number>((total, axis) => {
+    const faces = contacts.map(({ of, at, normal, area }) => ({ at: at.getComponent(axis), out: (of === side ? area : -area) * normal.getComponent(axis) }));
+    const middle = faces.reduce((sum, { at, out }) => sum + at * Math.abs(out), 0) / (faces.reduce((sum, { out }) => sum + Math.abs(out), 0) || 1);
+    return total + faces.reduce((sum, { at, out }) => sum + out * (at - middle), 0);
+  }, 0) > 0;
+}
+
 /** Where the two reach into each other, in this frame, and the faces that lie beside each other there; null where they do not. */
 function regionOf(runtime: ManifoldToplevel, a: Side, b: Side, near: THREE.Vector3 | null, created: ManifoldSolid[]): Region | null {
   // A hair less than the boxes have in common: a rim that rests on the other is not in it.
@@ -236,26 +250,34 @@ function regionOf(runtime: ManifoldToplevel, a: Side, b: Side, near: THREE.Vecto
     const least = all.reduce((lowest, { gap }) => (gap > RESTS ? Math.min(lowest, gap) : lowest), Infinity);
     return all.filter(({ gap }) => gap <= RESTS || gap <= least + CONTACT_REACH);
   };
+  const beside = contactsIn(overlap);
+  // The part round the other may have but a corner within the box of that one, as beside the slant of a latch's tongue: of
+  // the part that goes in all counts that has faces of the two beside each other.
+  const index = goesInto(beside, a) ? 0 : 1;
+  box = box.map(([low, high], axis): Range => [
+    Math.max([one, other][index][axis][0], beside.reduce((least, contact) => Math.min(least, contact.low.getComponent(axis)), low)),
+    Math.min([one, other][index][axis][1], beside.reduce((most, contact) => Math.max(most, contact.high.getComponent(axis)), high)),
+  ]) as Box3;
   let contacts = contactsIn(box);
   if (!contacts.length) return null;
   // Of several fits beside each other, as four pegs have, the one with the narrowest place is enough, if it holds by itself.
+  // Only the part that goes into the other is taken apart like that: the box of a five-sided peg leaves separate corners of
+  // the plate, and none of them is a fit of its own.
   const target = near ?? contacts.reduce((best, contact) => (contact.gap < best.gap ? contact : best)).at;
-  for (const [index, part] of parts.entries()) {
-    const clusters = clustersOf(part, created);
-    if (clusters.length < 2) continue;
+  const clusters = clustersOf(parts[index], created);
+  if (clusters.length > 1) {
     const distance = (cluster: Box3) => Math.hypot(...AXES.map((axis) => Math.max(0, cluster[axis][0] - target.getComponent(axis), target.getComponent(axis) - cluster[axis][1])));
     const single = common(box, clusters.reduce((best, cluster) => (distance(cluster) < distance(best) ? cluster : best)));
-    if (single.some((range) => extent(range) < LEAST_DEPTH) || volumeOf(single) > 0.9 * volumeOf(box)) continue;
-    const own = contactsIn(single);
-    const holds = own.some((contact) => contact.of === [a, b][index] && own.some((facing) => facing.of === contact.of && contact.normal.dot(facing.normal) < -0.7 && contact.at.distanceTo(facing.at) > 1));
-    if (!holds || [a, b].some((side) => bodiesIn(inBox(runtime, side.solid, grown(single, FIT_PIECE_MARGIN), created), created) !== 1)) continue;
-    [box, contacts] = [single, own];
-    break;
+    if (single.every((range) => extent(range) >= LEAST_DEPTH) && volumeOf(single) <= 0.9 * volumeOf(box)) {
+      const own = contactsIn(single);
+      const holds = own.some((contact) => contact.of === [a, b][index] && own.some((facing) => facing.of === contact.of && contact.normal.dot(facing.normal) < -0.7 && contact.at.distanceTo(facing.at) > 1));
+      if (holds && [a, b].every((side) => bodiesIn(inBox(runtime, side.solid, grown(single, FIT_PIECE_MARGIN), created), created) === 1)) [box, contacts] = [single, own];
+    }
   }
   return { box, overlap, contacts };
 }
 
-/** The frame the faces of the fit stand square in: its largest face, and the largest square to that. */
+/** The frame the faces of the fit stand square in: its largest face, and the largest square to that or else, as for a peg with seven sides, the way it goes in. */
 function frameOf(contacts: readonly Contact[]): THREE.Quaternion {
   const largest = (from: readonly Contact[]) => {
     const areas = new Map<string, { normal: THREE.Vector3; area: number }>();
@@ -270,7 +292,8 @@ function frameOf(contacts: readonly Contact[]): THREE.Quaternion {
   };
   const first = largest(contacts);
   if (!first) return new THREE.Quaternion();
-  const second = largest(contacts.filter(({ normal }) => Math.abs(normal.dot(first)) < 0.02))?.clone().projectOnPlane(first).normalize()
+  const second = (largest(contacts.filter(({ normal }) => Math.abs(normal.dot(first)) < 0.02))?.clone().projectOnPlane(first)
+    ?? largest(contacts.filter(({ normal }) => Math.abs(normal.dot(first)) < 0.9))?.clone().cross(first))?.normalize()
     ?? new THREE.Vector3(...(Math.abs(first.y) < 0.9 ? [0, 1, 0] : [1, 0, 0]) as ClearanceVec3).projectOnPlane(first).normalize();
   const directions = [first, second, first.clone().cross(second)];
   // The turn nearest to none: each axis of the scene goes to the direction closest to it.
@@ -357,6 +380,8 @@ async function wholeBody(shape: WorkplaneShape, visible: readonly WorkplaneShape
   };
   if (!holes.length) return bare(shape);
   const made = await buildGroupedShapeFromSelection([bare(shape), ...holes.map(bare)], Number.POSITIVE_INFINITY);
+  // The kernel's memory gave out: the body without its holes would be another one.
+  if (!made.group && !made.hasSolid) throw new Error(made.failureNotice);
   // Holes that miss the body leave no group: it is whole as it stands.
   return made.group ? { ...made.group, name: displayShapeName(shape), color: shape.color } : made.consumed ? null : bare(shape);
 }
@@ -431,7 +456,8 @@ export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair,
       // They overlapped along the plate's axes only: seen square to their own faces they lie beside each other.
       if (!turned) return { refused: "flat" };
       const square = ({ contacts }: Region) => contacts.reduce((sum, { area, normal }) => sum + (normal.toArray().some((value) => Math.abs(value) > ACROSS) ? area : 0), 0) / contacts.reduce((sum, { area }) => sum + area, 0);
-      if (square(turned.region) > square(cut.region) + 0.1 && volumeOf(turned.region.overlap) < 1.02 * volumeOf(cut.region.overlap)) cut = turned;
+      const better = square(turned.region) > square(cut.region) + 0.1 || volumeOf(turned.region.box) < 0.9 * volumeOf(cut.region.box);
+      if (better && volumeOf(turned.region.overlap) < 1.02 * volumeOf(cut.region.overlap)) cut = turned;
     }
     const sizes = fitPieceSizes(cut.region, cut.near);
     if (!options.make) return { refused: null, ...sizes, pieces: null, loose: false };
@@ -459,7 +485,8 @@ export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair,
         id: createLocalId("fit-block"), name: t("shape.box"), kind: "box", color: body!.color, ...rotationPatchFromQuaternion(cut.frame),
         width, height, depth, size: Math.max(width, depth), x: centre.x, z: centre.z, elevation: centre.y - height / 2, locked: false, hidden: false,
       } as WorkplaneShape);
-      const { group } = await buildIntersectionShapeFromSelection([body!, cutter], Number.POSITIVE_INFINITY);
+      const { group, failureNotice } = await buildIntersectionShapeFromSelection([body!, cutter], Number.POSITIVE_INFINITY);
+      if (failureNotice) throw new Error(failureNotice);
       const solid = group && closedSolid(runtime, group, created);
       // The stand-in for a mesh the kernel refuses is a skin, not a body.
       if (!group || !solid || Math.abs(solid.volume() - volumes[index]) > Math.max(0.1, volumes[index] * 0.01)) return { refused: "open" };
