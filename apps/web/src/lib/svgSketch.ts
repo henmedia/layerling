@@ -34,12 +34,13 @@ export function ellipsePieces(curve: THREE.EllipseCurve): SvgPiece[] {
   // Angles that are no number, or so large that taking a turn off changes nothing, never left the loops below (Antigravity
   // round 32). Beyond a few turns the remainder is taken at once, exactly; up to there the loops run as EllipseCurve's.
   if (!Number.isFinite(delta)) return [];
-  if (Math.abs(delta) > 4 * twoPi) delta %= twoPi;
+  const fullTurn = Math.abs(delta) >= twoPi - 1e-12;
   const samePoints = Math.abs(delta) < Number.EPSILON;
+  if (Math.abs(delta) > 4 * twoPi) delta %= twoPi;
   while (delta < 0) delta += twoPi;
   while (delta > twoPi) delta -= twoPi;
-  if (delta < Number.EPSILON) delta = samePoints ? 0 : twoPi;
-  if (curve.aClockwise && !samePoints) delta = delta === twoPi ? -twoPi : delta - twoPi;
+  if (delta < (fullTurn ? 1e-12 : Number.EPSILON)) delta = samePoints ? 0 : twoPi;
+  if (curve.aClockwise && !samePoints) delta = (delta === twoPi || (fullTurn && twoPi - delta < 1e-12)) ? -twoPi : delta - twoPi;
   if (Math.abs(delta) < 1e-12) return [];
   const cos = Math.cos(curve.aRotation);
   const sin = Math.sin(curve.aRotation);
