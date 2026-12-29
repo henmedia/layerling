@@ -51,5 +51,12 @@ describe("GP43-04: sketchImportFromSvg smoothing cap and sliver guard", () => {
     const imported = sketchImportFromSvg(svg);
     expect(imported.segments.length).toBeGreaterThanOrEqual(count);
     expect(imported.segments.length).toBeLessThanOrEqual(MAX_SVG_SKETCH_SEGMENTS);
+    // The last curves have no segment left for a cut: they stay as drawn instead of turning a whole long handle.
+    const last = imported.segments[imported.segments.length - 1];
+    const from = imported.points.find((point) => point.id === last.startId)!;
+    const to = imported.points.find((point) => point.id === last.endId)!;
+    const size = Math.hypot(to.x - from.x, to.z - from.z) / 20;
+    expect(Math.hypot(from.handleOut!.x - from.x, from.handleOut!.z - from.z) / size).toBeCloseTo(8, 1);
+    expect(Math.abs(from.handleOut!.z - from.z) / size).toBeCloseTo(8 * Math.sin(kink), 2);
   });
 });

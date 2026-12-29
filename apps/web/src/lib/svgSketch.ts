@@ -305,7 +305,8 @@ const SMOOTH_JOIN_SHIFT_MM = 0.05;
 /**
  * Smooths near-smooth joins along a closed ring or an open chain (never wrapping an open chain's ends), and stays with
  * the drawing: turning a whole long handle moves the outline by millimetres, so such a curve is cut a little way from
- * the join, exactly on itself, and only the short handle there turns.
+ * the join, exactly on itself, and only the short handle there turns. With no segments left for the cut (`extraBudget`)
+ * the handle stays as drawn.
  */
 function smoothedChain(chain: SvgPiece[], closed: boolean, extraBudget = Number.POSITIVE_INFINITY): SvgPiece[] {
   if (chain.length < 2) return chain;
@@ -344,7 +345,8 @@ function smoothedChain(chain: SvgPiece[], closed: boolean, extraBudget = Number.
     if (start) {
       const startHandle = distance(piece.start, pieces[0].c1!);
       const share = startHandle > 0 ? start.length / startHandle : 1;
-      if (share <= 0.9 && remainingBudget > 0) {
+      if (share <= 0.9 && remainingBudget <= 0) return pieces;
+      if (share <= 0.9) {
         const split = splitPieceAt(pieces[0], share);
         if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
           pieces.splice(0, 1, ...split);
@@ -358,7 +360,8 @@ function smoothedChain(chain: SvgPiece[], closed: boolean, extraBudget = Number.
       const last = pieces.length - 1;
       const tailHandle = distance(pieces[last].c2!, piece.end);
       const share = tailHandle > 0 ? end.length / tailHandle : 1;
-      if (share <= 0.9 && remainingBudget > 0) {
+      if (share <= 0.9 && remainingBudget <= 0) return pieces;
+      if (share <= 0.9) {
         const split = splitPieceAt(pieces[last], 1 - share);
         if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
           pieces.splice(last, 1, ...split);
