@@ -186,12 +186,20 @@ export function EdgeModifierSlider({
   const position = ((sliderValue - rangeMin) / Math.max(Number.EPSILON, rangeMax - rangeMin)) * 100;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
+  const prevValueRef = useRef(value);
 
   useEffect(() => {
+    const changed = !Object.is(prevValueRef.current, value);
+    prevValueRef.current = value;
+    const formatted = formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals);
     if (!editing) {
-      setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
+      setDraft(formatted);
+    } else if (changed && (draft === openedWithRef.current || (wheelShownRef.current !== null && draft === wheelShownRef.current))) {
+      openedWithRef.current = formatted;
+      wheelShownRef.current = null;
+      setDraft(formatted);
     }
-  }, [controlStep, controlValue, editing, shownDecimals, workspace.accuracy]);
+  }, [controlStep, controlValue, draft, editing, shownDecimals, value, workspace.accuracy]);
 
   const readDraft = (text: string) =>
     length ? parseLengthInput(text, workspace)
@@ -261,7 +269,7 @@ export function EdgeModifierSlider({
             ref={numberInputRef}
             type="text"
             value={editing ? draft : formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals)}
-            inputMode="decimal"
+            inputMode={controlMin < 0 ? "text" : "decimal"}
             disabled={disabled}
             onFocus={(event) => {
               wheelShownRef.current = null;

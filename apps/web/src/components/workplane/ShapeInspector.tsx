@@ -13291,6 +13291,8 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
   const inputRef = useRef<HTMLInputElement>(null);
   const editingTargetRef = useRef<string | null>(null);
   const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
+  const safeMin = Number.isFinite(min) ? min : 0;
+  const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
   const step = displayStepFromMillimeters(0.1, workspace);
   const shown = formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, step);
   const [draft, setDraftState] = useState<string | null>(null);
@@ -13301,8 +13303,16 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
     setDraftState(next);
   };
   const openedWithRef = useRef<string | null>(null);
+  const prevValueRef = useRef(value);
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
   const cancelledRef = useRef(false);
+  useEffect(() => {
+    const changed = !Object.is(prevValueRef.current, value);
+    prevValueRef.current = value;
+    if (!changed || draftRef.current === null || draftRef.current !== openedWithRef.current) return;
+    openedWithRef.current = shown;
+    setDraft(shown);
+  }, [value, shown]);
   useEffect(() => {
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
@@ -13319,7 +13329,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
     openedWithRef.current = null;
     setDraft(null);
   }, [disabled]);
-  const set = (display: number) => onChange(clamp(displayToMillimeters(display, workspace), min, max));
+  const set = (display: number) => onChange(clamp(displayToMillimeters(display, workspace), safeMin, safeMax));
   const commit = () => {
     editingTargetRef.current = null;
     holdInteraction(false);
@@ -13377,7 +13387,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
           const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(value, workspace);
           const next = Math.round((current + (event.key === "ArrowUp" ? step : -step)) * 1e6) / 1e6;
           set(next);
-          const nextShown = formatPropertyNumber(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), min, max), workspace), workspace.accuracy, step);
+          const nextShown = formatPropertyNumber(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), safeMin, safeMax), workspace), workspace.accuracy, step);
           openedWithRef.current = nextShown;
           setDraft(nextShown);
         }
@@ -18438,19 +18448,21 @@ export function RangeProperty({
     window.clearTimeout(sliderReleaseTimerRef.current);
     sliderReleaseTimerRef.current = window.setTimeout(() => { draggingSliderRef.current = false; }, 120);
   };
+  const safeMin = Number.isFinite(min) ? min : 0;
+  const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
   // A cylinder's diameter and a cone's radii too (drucktipps3d forum: a cylinder of 198 mm was cut to 160).
   const allowsAboveSliderMax = allowsTypedAboveSliderMax(id);
-  const maxTyped = typedMax !== undefined ? Math.max(max, typedMax) : allowsAboveSliderMax ? Math.max(max, POSITION_TYPED_LIMIT) : max;
+  const maxTyped = typedMax !== undefined ? Math.max(safeMax, typedMax) : allowsAboveSliderMax ? Math.max(safeMax, POSITION_TYPED_LIMIT) : safeMax;
   const isLength = propertyUsesLengthUnit(id);
   const accuracy = workspace.accuracy;
   // A position can be typed beyond the slider, on both sides (#425).
   const freePosition = id === "positionX" || id === "positionY" || id === "positionZ" || id === "pivotX" || id === "pivotY" || id === "pivotZ";
   // A turn goes round: 216 typed is the same turn as -144, and the wheel carries on past 180 (Discussion #1842).
   const fullTurn = id === "rotateX" || id === "rotateY" || id === "rotateZ";
-  const actualValue = freePosition && Number.isFinite(value) ? value : Math.max(min, Number.isFinite(value) ? value : min);
+  const actualValue = freePosition && Number.isFinite(value) ? value : Math.max(safeMin, Number.isFinite(value) ? value : safeMin);
   const controlValue = isLength ? millimetersToDisplay(actualValue, workspace) : actualValue;
-  const controlMin = isLength ? millimetersToDisplay(min, workspace) : min;
-  const controlMax = isLength ? millimetersToDisplay(max, workspace) : max;
+  const controlMin = isLength ? millimetersToDisplay(safeMin, workspace) : safeMin;
+  const controlMax = isLength ? millimetersToDisplay(safeMax, workspace) : safeMax;
   const controlStep = isLength ? displayStepFromMillimeters(step, workspace) : step;
   const sliderValue = clamp(controlValue, controlMin, controlMax);
   // A value inside the gap goes on to its end on the side it is moving towards, seen from where it started, or up when typed with typedUp.
@@ -18515,7 +18527,7 @@ export function RangeProperty({
     // The formula rides along with the value it set, in the same change; a plain number clears it.
     onFormula?.(formulaToRemember(currentDraft));
     // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
-    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, min, maxTyped));
+    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, safeMin, maxTyped));
     onFormula?.(undefined);
     setEditing(false);
     holdInteraction(false);
@@ -18533,9 +18545,10 @@ export function RangeProperty({
   const setSteppedValue = (turned: number, from: number) => {
     const next = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlMin);
     const nextModelValue = toModelValue(next);
-    onChange(freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, min, maxTyped));
-    const controlTypedMax = isLength ? millimetersToDisplay(maxTyped, workspace) : maxTyped;
-    return formatShown(freePosition ? next : clamp(next, controlMin, controlTypedMax));
+    const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, safeMin, maxTyped);
+    onChange(clampedModel);
+    const clampedControl = isLength ? millimetersToDisplay(clampedModel, workspace) : clampedModel;
+    return formatShown(clampedControl);
   };
   // Dragging the field's name to the left or right changes the value, as in Blender or Figma: a wheel notch for every few pixels,
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.
@@ -18649,6 +18662,16 @@ export function RangeProperty({
     openedWithRef.current = null;
     setEditing(false);
   }, [disabled, editing]);
+  // Undo or another external change while the field is open without uncommitted edits: keep showing what the body really has.
+  const prevValueRef = useRef(value);
+  useEffect(() => {
+    const changed = !Object.is(prevValueRef.current, value);
+    prevValueRef.current = value;
+    if (!changed || !editing || draftRef.current !== openedWithRef.current) return;
+    const nextOpening = openingDraft();
+    openedWithRef.current = nextOpening;
+    setDraft(nextOpening);
+  });
   useLayoutEffect(() => {
     const input = numberInputRef.current;
     if (keepSelectedRef.current && input && document.activeElement === input) selectWholeValue(input);
@@ -18664,12 +18687,12 @@ export function RangeProperty({
   const handleSliderChange = (nextValue: number) => {
     let next = clamp(Number.isFinite(nextValue) ? nextValue : controlMin, controlMin, controlMax);
     // Dragged with the mouse on a long slider: onto the snap grid (not for a short one, which the grid would only make coarse).
-    if (draggingSliderRef.current && isLength && snapStepMm > 0 && max - min >= snapStepMm * 20) {
+    if (draggingSliderRef.current && isLength && snapStepMm > 0 && safeMax - safeMin >= snapStepMm * 20) {
       const snappedMm = Math.round(toModelValue(next) / snapStepMm) * snapStepMm;
-      next = clamp(millimetersToDisplay(clamp(snappedMm, min, max), workspace), controlMin, controlMax);
+      next = clamp(millimetersToDisplay(clamp(snappedMm, safeMin, safeMax), workspace), controlMin, controlMax);
     }
     next = acrossGap(next, draggingSliderRef.current ? sliderFromRef.current : controlValue);
-    onChange(clamp(toModelValue(next), min, max));
+    onChange(clamp(toModelValue(next), safeMin, safeMax));
     setDraft(formatShown(next));
   };
   const row = (
