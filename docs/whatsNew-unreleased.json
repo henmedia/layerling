@@ -243,5 +243,20 @@
     "guide": {
       "chapter": "sketches"
     }
+  },
+  {
+    "title": {
+      "en": "Sketch: set the height right away",
+      "de": "Skizze: die Höhe gleich festlegen",
+      "da": "Skitse: angiv højden med det samme"
+    },
+    "body": {
+      "en": "While you sketch a body to extrude, there is now a \"Height\" field at the top, beside Extrude, Revolve and Sweep. It starts at 10 mm. Type the height you want, and \"Finish sketch\" builds the body that tall.\n\nWhen you edit the sketch of a body, the field shows its current height.",
+      "de": "Zeichnest du eine Skizze zum Extrudieren, gibt es jetzt oben neben Extrusion, Rotation und Pfad das Feld „Höhe“. Es beginnt bei 10 mm. Tippe die gewünschte Höhe ein, und „Skizze abschließen“ baut den Körper so hoch.\n\nBearbeitest du die Skizze eines Körpers, steht im Feld seine jetzige Höhe.",
+      "da": "Når du tegner en skitse, der skal ekstruderes, er der nu et felt \"Højde\" øverst, ved siden af Ekstrudering, Revolvering og Sweep. Det begynder på 10 mm. Skriv den højde, du vil have, og legemet bygges så højt, når du afslutter skitsen.\n\nRedigerer du skitsen til et legeme, viser feltet dets nuværende højde."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]
