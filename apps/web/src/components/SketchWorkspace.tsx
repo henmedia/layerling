@@ -2280,6 +2280,18 @@ export function SketchWorkspace({
       event.stopPropagation();
       return;
     }
+    // An earlier pointer whose up/cancel was lost is no longer in pointersHeldRef: drop its orphaned drag or stroke
+    // so the fresh press can begin cleanly instead of being blocked by stale refs.
+    const svg = svgRef.current;
+    if (freehandRef.current && freehandRef.current.pointerId !== event.pointerId) {
+      if (svg?.hasPointerCapture(freehandRef.current.pointerId)) svg.releasePointerCapture(freehandRef.current.pointerId);
+      freehandRef.current = null;
+      freehandLineRef.current?.setAttribute("points", "");
+    }
+    if (pointerActionRef.current && pointerActionRef.current.pointerId !== event.pointerId) {
+      if (svg?.hasPointerCapture(pointerActionRef.current.pointerId)) svg.releasePointerCapture(pointerActionRef.current.pointerId);
+      setPointerAction(null);
+    }
     // A number being typed is taken over, and drawn, before the press picks something else; panning the view leaves it.
     if (isPanOnlyPress(event)) releaseNonTextControl(event.currentTarget, event.target);
     else releaseControlForView(event.currentTarget, event.target);
@@ -2320,7 +2332,7 @@ export function SketchWorkspace({
   // Freehand (#1280): the stroke starts wherever the pen goes down - on a line, a point or a picture
   // as well, so a template can be drawn over - and a finger is not moved onto the nearest point.
   const beginFreehand = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (event.button !== 0 || freehandRef.current || pointerAction) return;
+    if (event.button !== 0 || freehandRef.current || pointerActionRef.current) return;
     const at = unsnappedPointFromEvent(event);
     if (!at) return;
     event.preventDefault();

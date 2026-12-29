@@ -545,17 +545,9 @@ export function TransformOverlay({
             }
           }}
           onPointerMove={moveTransform}
-          onPointerUp={(event) => !foreignPointer(event) && onFinishTransform(event)}
-          onPointerCancel={(event) => !foreignPointer(event) && onFinishTransform(event)}
-          onLostPointerCapture={(event) => {
-            if (foreignPointer(event)) return;
-            if (captureLostMidDrag(event)) {
-              onFinishTransform(event);
-              return;
-            }
-            dragPointerRef.current = null;
-            onFinishTransform(event);
-          }}
+          onPointerUp={finishTransform}
+          onPointerCancel={finishTransform}
+          onLostPointerCapture={finishTransform}
         >
           <g transform={`matrix(${plane.a} ${plane.b} ${plane.c} ${plane.d} ${plane.x} ${plane.y})`}>
             <circle className="rotation-protractor-outer" cx="0" cy="0" r="94" />

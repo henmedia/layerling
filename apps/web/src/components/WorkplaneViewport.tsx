@@ -11628,6 +11628,10 @@ export function WorkplaneViewport({
           if (brush.press && !dragged) onPaintPickRef.current?.(brush.press);
           else onPaintBrushRef.current?.(brush.samples);
         }
+        if (event.pointerType === "touch") {
+          touchPointersRef.current.delete(event.pointerId);
+          if (touchPointersRef.current.size === 0) cameraTouchRef.current = false;
+        }
         onInteractionActiveChange?.(false);
         return;
       }
@@ -11656,6 +11660,10 @@ export function WorkplaneViewport({
             if (drawn && lasso.region) onSurfaceRegionLassoRef.current?.(lasso.region, drawn.view, drawn.outline);
             else if (drawn) onPaintLassoRef.current?.({ ...drawn.view, cutAway: hasActiveClipping(state) }, drawn.outline);
           }
+        }
+        if (event.pointerType === "touch") {
+          touchPointersRef.current.delete(event.pointerId);
+          if (touchPointersRef.current.size === 0) cameraTouchRef.current = false;
         }
         onInteractionActiveChange?.(false);
         return;
@@ -11708,6 +11716,10 @@ export function WorkplaneViewport({
       if (moldDrag) {
         if (!pointerOwnsDrag(moldDrag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(moldDrag.pointerId)) event.currentTarget.releasePointerCapture(moldDrag.pointerId);
+        if (cancelled) {
+          cancelActiveDragRef.current();
+          return;
+        }
         moldDragRef.current = null;
         if (state) state.controls.enabled = true;
         onInteractionActiveChange?.(false);
@@ -11718,6 +11730,10 @@ export function WorkplaneViewport({
         if (!pointerOwnsDrag(splitDrag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(splitDrag.pointerId)) {
           event.currentTarget.releasePointerCapture(splitDrag.pointerId);
+        }
+        if (cancelled) {
+          cancelActiveDragRef.current();
+          return;
         }
         splitDragRef.current = null;
         setSplitDragReadout(null);
