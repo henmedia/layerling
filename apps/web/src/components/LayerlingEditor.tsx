@@ -32963,15 +32963,18 @@ export function LayerlingEditor({
     serverSavePendingRef.current = false;
     try {
       // Once the editor is gone the view on screen is another design's, and its picture went to the server as this
-      // design's. Only the picture taken on the way out is this design's own then.
+      // design's. Only the picture taken on the way out is this design's own then. In history view prefer an existing
+      // own preview so the live thumbnail is kept, but without one still capture so the change reaches the server.
+      const inHistoryView = historyViewStateRef.current;
+      const ownPreview = ownDesignPreview(ownPreviewRef.current, sourceProjectId);
       const captured = await Promise.race([
-        (editorGone ? serverSaveLeavingPictureRef.current : (historyViewStateRef.current ? "" : window.layerlingCaptureCanvasAsync?.())) ?? "",
+        (editorGone ? serverSaveLeavingPictureRef.current : (inHistoryView && ownPreview ? "" : window.layerlingCaptureCanvasAsync?.())) ?? "",
         // In a window in the background the picture may never come, and whoever waits for this save would wait with it.
         new Promise<string>((resolve) => { window.setTimeout(() => resolve(""), SERVER_SAVE_PICTURE_MS); }),
       ]);
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       const ownProjectId = sourceProjectId;
-      if (isDesignPreview(captured)) ownPreviewRef.current = { projectId: ownProjectId, picture: captured };
+      if (isDesignPreview(captured) && !inHistoryView && !historyViewStateRef.current) ownPreviewRef.current = { projectId: ownProjectId, picture: captured };
       // A hidden view (behind the start page) gives no picture: the last one taken of this design goes instead of
       // waiting for a view that may never come back, with the change never reaching the server.
       const preview = serverSavePreview(captured, ownDesignPreview(ownPreviewRef.current, ownProjectId), serverSaveEditorGoneRef.current);
@@ -33158,7 +33161,8 @@ export function LayerlingEditor({
   };
   useLayoutEffect(() => () => {
     oweLastChangeRef.current();
-    if (!serverSavePendingRef.current || historyViewStateRef.current) return;
+    if (!serverSavePendingRef.current) return;
+    if (historyViewStateRef.current && ownDesignPreview(ownPreviewRef.current, projectInfoRef.current.projectId)) return;
     serverSaveLeavingPictureRef.current = window.layerlingCaptureCanvasAsync?.().catch(() => "") ?? null;
   }, []);
 

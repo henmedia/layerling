@@ -7,9 +7,16 @@ import type { WorkplaneShape } from "@/types/layerling";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 (globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 
+const seen = {
+  view: null as null | { onUpdateShape: (id: string, patch: Partial<WorkplaneShape>) => void },
+};
+
 vi.mock("@/components/WorkplaneViewport", async (original) => ({
   ...(await original<object>()),
-  WorkplaneViewport: () => null,
+  WorkplaneViewport: (props: { onUpdateShape: (id: string, patch: Partial<WorkplaneShape>) => void }) => {
+    seen.view = props;
+    return null;
+  },
 }));
 
 const cleanups: Array<() => void> = [];
@@ -20,6 +27,7 @@ beforeAll(async () => {
 }, 240000);
 
 beforeEach(() => {
+  seen.view = null;
   Element.prototype.scrollTo ??= () => {};
   Element.prototype.scrollIntoView ??= () => {};
   window.matchMedia ??= ((media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
@@ -27,6 +35,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  vi.useRealTimers();
   delete window.layerlingCaptureCanvasAsync;
   delete window.layerlingCaptureCanvas;
   while (cleanups.length) {
@@ -173,5 +182,149 @@ describe("audit gp43-03: leaving from history view must not overwrite thumbnail 
     expect(onNewDesign).toHaveBeenCalledTimes(1);
     expect(onProjectSnapshot).toHaveBeenCalledTimes(1);
     expect(onProjectSnapshot.mock.calls[0][0]).toMatchObject({ projectId: "p-hist-closed", image: validPng });
+  });
+
+  async function mountServerEditor(projectId: string, onSaveSharedProject: (arg: { thumbnailDataUrl: string }) => Promise<string>) {
+    const { LayerlingEditor } = await import("@/components/LayerlingEditor");
+    const { canonicalizeShape } = await import("@/lib/workplaneShapes");
+    const { editorHistoryEntry } = await import("@/lib/editorHistory");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    const { serverDesignParts } = await import("@/lib/serverDesignParts");
+
+    const store = new Map<string, string>();
+    const memoryStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+      removeItem: (k: string) => { store.delete(k); },
+    } as unknown as Storage;
+    const parts = serverDesignParts(projectId, memoryStorage);
+
+    const box1 = canonicalizeShape({
+      id: "box-1", kind: "box", name: "Box 1", x: 0, z: 0, elevation: 0,
+      width: 20, depth: 20, height: 20, size: 20, rotation: 0, color: "#cc8844",
+    } as WorkplaneShape);
+    const box2 = canonicalizeShape({
+      id: "box-2", kind: "box", name: "Box 2", x: 30, z: 0, elevation: 0,
+      width: 20, depth: 20, height: 20, size: 20, rotation: 0, color: "#4488cc",
+    } as WorkplaneShape);
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root: Root = createRoot(host);
+    let mounted = true;
+    const unmount = () => {
+      if (!mounted) return;
+      mounted = false;
+      root.unmount();
+      host.remove();
+    };
+    cleanups.push(unmount);
+
+    await act(async () => {
+      root.render(createElement(LayerlingEditor, {
+        projectId,
+        projectName: "ServerHistoryDesign",
+        projectCreatedAt: 1000,
+        projectModifiedAt: 1001,
+        projectRevision: 2,
+        initialShapes: [box1, box2],
+        initialHistory: [
+          editorHistoryEntry([box1], [], [], horizontalPlacementWorkplane()),
+          editorHistoryEntry([box1, box2], [], [], horizontalPlacementWorkplane()),
+        ],
+        initialHistoryIndex: 1,
+        initialAttachments: [],
+        initialAssets: [],
+        serverFileName: "ServerHistoryDesign.lyl",
+        serverParts: parts,
+        onSaveSharedProject,
+        onHome: () => {},
+        onProjectShapesChange: () => {},
+      } as never));
+    });
+    return { host, unmount, parts };
+  }
+
+  it("saves to server in history view without an own preview, both staying and leaving", async () => {
+    vi.useFakeTimers();
+    const historyPng = "data:image/png;base64," + "C".repeat(120);
+    window.layerlingCaptureCanvasAsync = vi.fn(async () => historyPng);
+
+    // Case 1: Staying in history view without own preview.
+    const savedStaying: string[] = [];
+    const staying = await mountServerEditor("p-srv-no-own-stay", async ({ thumbnailDataUrl }) => {
+      savedStaying.push(thumbnailDataUrl);
+      return "Saved";
+    });
+    await act(async () => { seen.view!.onUpdateShape("box-1", { width: 35 }); });
+    const stayHistoryBtn = staying.host.querySelector<HTMLButtonElement>('[data-layerling-tool="history"]')!;
+    await act(async () => { stayHistoryBtn.click(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(savedStaying).toEqual([historyPng]);
+    await act(async () => { staying.unmount(); });
+
+    // Case 2: Leaving (unmounting) from history view without own preview.
+    const savedLeaving: string[] = [];
+    const leaving = await mountServerEditor("p-srv-no-own-leave", async ({ thumbnailDataUrl }) => {
+      savedLeaving.push(thumbnailDataUrl);
+      return "Saved";
+    });
+    await act(async () => { seen.view!.onUpdateShape("box-1", { width: 42 }); });
+    const leaveHistoryBtn = leaving.host.querySelector<HTMLButtonElement>('[data-layerling-tool="history"]')!;
+    await act(async () => { leaveHistoryBtn.click(); });
+    await act(async () => { leaving.unmount(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(savedLeaving).toEqual([historyPng]);
+  });
+
+  it("saves to server in history view using the existing own preview, both staying and leaving", async () => {
+    vi.useFakeTimers();
+    const livePng = "data:image/png;base64," + "D".repeat(120);
+    const historyPng = "data:image/png;base64," + "E".repeat(120);
+    let currentPng = livePng;
+    const captureSpy = vi.fn(async () => currentPng);
+    window.layerlingCaptureCanvasAsync = captureSpy;
+
+    // Case 3: Staying in history view with own preview established before opening history view.
+    const savedStaying: string[] = [];
+    const staying = await mountServerEditor("p-srv-own-stay", async ({ thumbnailDataUrl }) => {
+      savedStaying.push(thumbnailDataUrl);
+      return "Saved";
+    });
+    await act(async () => { seen.view!.onUpdateShape("box-1", { width: 30 }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(savedStaying).toEqual([livePng]);
+
+    currentPng = historyPng;
+    captureSpy.mockClear();
+    await act(async () => { seen.view!.onUpdateShape("box-1", { width: 36 }); });
+    const stayHistoryBtn = staying.host.querySelector<HTMLButtonElement>('[data-layerling-tool="history"]')!;
+    await act(async () => { stayHistoryBtn.click(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(savedStaying).toEqual([livePng, livePng]);
+    expect(captureSpy).not.toHaveBeenCalled();
+    await act(async () => { staying.unmount(); });
+
+    // Case 4: Leaving (unmounting) from history view with own preview established.
+    currentPng = livePng;
+    captureSpy.mockClear();
+    const savedLeaving: string[] = [];
+    const leaving = await mountServerEditor("p-srv-own-leave", async ({ thumbnailDataUrl }) => {
+      savedLeaving.push(thumbnailDataUrl);
+      return "Saved";
+    });
+    await act(async () => { seen.view!.onUpdateShape("box-1", { width: 32 }); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(savedLeaving).toEqual([livePng]);
+
+    currentPng = historyPng;
+    captureSpy.mockClear();
+    await act(async () => { seen.view!.onUpdateShape("box-1", { width: 44 }); });
+    const leaveHistoryBtn = leaving.host.querySelector<HTMLButtonElement>('[data-layerling-tool="history"]')!;
+    await act(async () => { leaveHistoryBtn.click(); });
+    await act(async () => { leaving.unmount(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(savedLeaving).toEqual([livePng, livePng]);
+    expect(captureSpy).not.toHaveBeenCalled();
   });
 });
