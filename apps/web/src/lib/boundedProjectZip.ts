@@ -222,15 +222,15 @@ export function boundedProjectZip(
               : onThread ? new ZipDeflate(name, { level })
                 : new AsyncZipDeflate(name, { level });
           }
-          const isAsyncDeflate = stream instanceof AsyncZipDeflate;
+          const asyncStream = stream instanceof AsyncZipDeflate ? stream : null;
           const armWorkerTimer = () => {
-            if (!isAsyncDeflate) return;
-            clearWorkerTimer(stream);
-            workerTimers.set(stream, setTimeout(() => {
+            if (!asyncStream) return;
+            clearWorkerTimer(asyncStream);
+            workerTimers.set(asyncStream, setTimeout(() => {
               fail(new Error("Compressing the design timed out"));
             }, zipWorkerTimeoutMs(size)));
           };
-          if (isAsyncDeflate) workers.add(stream);
+          if (asyncStream) workers.add(asyncStream);
           // DOS dates use local getters; UTC midnight can become 1979 west of UTC.
           stream.mtime = new Date(1980, 0, 1);
           archive.add(stream);
@@ -240,8 +240,8 @@ export function boundedProjectZip(
           active++;
           stream.ondata = (error, data, final) => {
             if (settled) return;
-            if (isAsyncDeflate) {
-              if (error || final) clearWorkerTimer(stream);
+            if (asyncStream) {
+              if (error || final) clearWorkerTimer(asyncStream);
               else armWorkerTimer();
             }
             try {
@@ -256,7 +256,7 @@ export function boundedProjectZip(
             }
             if (deflated && data.length > 0) deflated.push(data);
             if (final) {
-              if (isAsyncDeflate) workers.delete(stream);
+              if (asyncStream) workers.delete(asyncStream);
               if (deflated && key !== undefined) {
                 keepDeflatedEntry(key, { data: joinedBytes(deflated), size: stream.size, crc: stream.crc, flag: (stream as { flag?: number }).flag });
               }
@@ -282,7 +282,7 @@ export function boundedProjectZip(
             // AsyncZipDeflate transfers its input buffer to the worker. Keep the
             // caller's assets intact, as the previous zip() API did by default.
             armWorkerTimer();
-            stream.push(isAsyncDeflate ? file.slice() : file, true);
+            stream.push(asyncStream ? file.slice() : file, true);
           }
         }
       } catch (error) {

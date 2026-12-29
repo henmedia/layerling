@@ -3459,7 +3459,7 @@ function drawShapes(
       }
       const fallback = fallbackShapeObject(shape, selectedShape);
       state.shapeLayer.add(fallback);
-      const brokenRecord: ShapeObjectRecord = {
+      const brokenRecord = {
         object: fallback,
         shape,
         transformSignature: "",
