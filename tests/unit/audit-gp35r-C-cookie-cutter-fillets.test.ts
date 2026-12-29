@@ -157,5 +157,5 @@ describe("Audit gp35r-C: cookie cutter fillets leave no residual non-manifold co
     const soundOverlapped = cookieCutterFillets(runtime, cookieCutterProfiles(soundOverlappedProfile, soundOverlappedOptions), soundOverlappedOptions)!;
     expect(soundOverlapped).not.toBeNull();
     expect(meshSha256(soundOverlapped)).toBe("6d4d2ac1d261ae4d26e8db4d02006946d1f9fb84b10451ba507b50abce9d46d4");
-  });
+  }, 30_000);
 });

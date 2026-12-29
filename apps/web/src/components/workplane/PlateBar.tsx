@@ -4,6 +4,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { BoxSelect, ChevronLeft, ChevronRight, Download, LayoutGrid, Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 import { MAX_BUILD_PLATES } from "@/lib/buildPlateNames";
 import { isRepeatedClick } from "@/lib/repeatedClick";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -62,6 +63,8 @@ export const PlateBar = memo(function PlateBar({
   onExport: (choose: boolean) => void;
   onClose: () => void;
 }) {
+  // Not drawn again with the editor: another language reaches it only this way.
+  useLanguage();
   const [renaming, setRenaming] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);

@@ -39,7 +39,10 @@ describe("the message about work going on", () => {
     const make = editor.slice(editor.indexOf("const makeSurfaceTexture = useCallback("), editor.indexOf("const textureSelectedSurface = useCallback("));
     expect(make).toContain('setNotice(working, "working")');
     // Every way out after it gives a message, a body, or takes the message away.
-    expect(make.split('"working")')[1].match(/return null;/g)).toHaveLength(1);
+    const after = make.split('"working")')[1];
+    expect(after.match(/return null;/g)).toBeNull();
+    expect(after.match(/return finish\(null\);/g)).toHaveLength(1);
+    expect(after).toMatch(/noticeRef\.current === working\) dismissNotice\(\);\s+return finish\(null\);/);
     expect(editor).toMatch(/noticeWorking \? <LoaderCircle className="edge-modifier-spinner/);
   });
 });

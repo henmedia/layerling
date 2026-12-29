@@ -39,6 +39,6 @@ describe("paint through a hollowing built again and an edge step taken back", ()
   it("carries the paint when an edge step is taken back, on a body and on a group built again", () => {
     expect(body("function restoreOwnLastEdgeTreatment")).toContain("return withPaintCarried(shape, restoreShapeBeforeEdgeTreatment(shape, entry));");
     expect(body("function withPaintCarried")).toContain("return madeToKeep(() => withPaintSince(source, target));");
-    expect(body("async function restoreEdgeTreatmentInShape")).toContain("shape: withPaintCarried(shape, carryPreservedShapeMetadata(shape, canonicalizeShape({");
+    expect(body("async function restoreEdgeTreatmentInShape")).toContain("shape: withPaintCarried(shape, carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, {");
   });
 });
