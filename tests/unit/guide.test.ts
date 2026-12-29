@@ -19,7 +19,7 @@ import {
   webpSize,
   englishHeadingPairs,
 } from "../../scripts/build-guide.mjs";
-import { toolScenes } from "../../scripts/guide-tool-scenes.mjs";
+import { settingScenes, toolScenes } from "../../scripts/guide-tool-scenes.mjs";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 import { LANGUAGE_INFO } from "@/lib/languages";
 import { GUIDE_CHAPTERS, GUIDE_SECTIONS, guideChapterForShape, guideHref, guideSectionForShape } from "@/lib/guideLinks";
@@ -324,7 +324,7 @@ describe("guide content", () => {
 
   it("has a scene for every picture", async () => {
     const scenes = readFileSync(join(root, "scripts", "guide-scenes.mjs"), "utf8");
-    const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene|libraryTileScene)\("([\w-]+)"/g)].map((match) => match[1]).concat(Object.keys(toolScenes)));
+    const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene|libraryTileScene)\("([\w-]+)"/g)].map((match) => match[1]).concat(Object.keys(toolScenes), Object.keys(settingScenes)));
     for (const chapter of await readChapters("de")) {
       for (const match of chapter.body.matchAll(/\(shot:([\w-]+)\)/g)) {
         expect(taken.has(match[1]), `no scene takes the picture ${match[1]}`).toBe(true);
