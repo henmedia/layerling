@@ -19,7 +19,7 @@ V knjižnici oblik izberi {{ui:shape.thread}}. Pod {{ui:inspector.threadRole}} s
 
 ![Vijak z valjasto glavo. Desno sta vrsta in oblika glave, nižje velikost, korak in profil.](shot:thread-screw)
 
-Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca UNEF od št. 12 do 1 11/16 palca ter 8-UN od 1 1/8 do 2 1/4 palca, cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}.
+Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca, UNEF od št. 12 do 1 11/16 palca ter 8-UN od 1 1/8 do 2 1/4 palca, cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}.
 
 Seznam razvršča velikosti po vrstah, vrstica pod poljem pa navede vrsto izbrane velikosti, s primeri iz vsakdana:
 

@@ -19,7 +19,7 @@ Wybierz {{ui:shape.thread}} w bibliotece kształtów. W {{ui:inspector.threadRol
 
 ![Śruba z łbem walcowym. Po prawej: rodzaj i kształt łba, niżej rozmiar, skok i zarys.](shot:thread-screw)
 
-Rozmiar wybierasz w {{ui:prop.threadSize}} z listy: metryczne od M2 do M24, calowe UNC i UNF od No. 4 do 1 cala UNEF od No. 12 do 1 11/16 cala oraz 8-UN od 1 1/8 do 2 1/4 cala, gwinty rurowe od G1/16 do G4 oraz gwinty NPT i gwinty butelkowe (niżej). Dla każdego innego rozmiaru zmień po prostu {{ui:prop.diameter}} lub {{ui:prop.pitch}}; lista pokazuje wtedy {{ui:thread.customSize}}. Dla rozmiaru calowego, G albo NPT pole pyta o {{ui:prop.threadsPerInch}} zamiast skoku w milimetrach.
+Rozmiar wybierasz w {{ui:prop.threadSize}} z listy: metryczne od M2 do M24, calowe UNC i UNF od No. 4 do 1 cala, UNEF od No. 12 do 1 11/16 cala oraz 8-UN od 1 1/8 do 2 1/4 cala, gwinty rurowe od G1/16 do G4 oraz gwinty NPT i gwinty butelkowe (niżej). Dla każdego innego rozmiaru zmień po prostu {{ui:prop.diameter}} lub {{ui:prop.pitch}}; lista pokazuje wtedy {{ui:thread.customSize}}. Dla rozmiaru calowego, G albo NPT pole pyta o {{ui:prop.threadsPerInch}} zamiast skoku w milimetrach.
 
 Lista grupuje rozmiary według serii, a wiersz pod polem nazywa serię wybranego rozmiaru, z przykładami znanymi z codziennego życia:
 

@@ -19,7 +19,7 @@ Valitse muotokirjastosta {{ui:shape.thread}}. Kohdassa {{ui:inspector.threadRole
 
 ![Sylinterikantainen ruuvi. Oikealla tyyppi ja kannan muoto, alempana koko, nousu ja profiili.](shot:thread-screw)
 
-Valitset koon listasta kohdassa {{ui:prop.threadSize}}: metriset koot M2–M24, tuumakoot UNC ja UNF koosta No. 4 kokoon 1 tuuma UNEF koosta No. 12 kokoon 1 11/16 tuumaa sekä 8-UN koosta 1 1/8 kokoon 2 1/4 tuumaa, putkikierteet G1/16–G4 sekä NPT- ja pullokierteet (alempana). Jos tarvitset jonkin muun koon, muuta itse arvoa {{ui:prop.diameter}} tai {{ui:prop.pitch}}; listassa näkyy silloin {{ui:thread.customSize}}. Tuumakoolla, G-koolla tai NPT-koolla kenttä kysyy millimetreinä ilmoitetun nousun sijaan arvoa {{ui:prop.threadsPerInch}}.
+Valitset koon listasta kohdassa {{ui:prop.threadSize}}: metriset koot M2–M24, tuumakoot UNC ja UNF koosta No. 4 kokoon 1 tuuma, UNEF koosta No. 12 kokoon 1 11/16 tuumaa sekä 8-UN koosta 1 1/8 kokoon 2 1/4 tuumaa, putkikierteet G1/16–G4 sekä NPT- ja pullokierteet (alempana). Jos tarvitset jonkin muun koon, muuta itse arvoa {{ui:prop.diameter}} tai {{ui:prop.pitch}}; listassa näkyy silloin {{ui:thread.customSize}}. Tuumakoolla, G-koolla tai NPT-koolla kenttä kysyy millimetreinä ilmoitetun nousun sijaan arvoa {{ui:prop.threadsPerInch}}.
 
 Lista ryhmittelee koot sarjoihin, ja kentän alla oleva rivi nimeää valitsemasi koon sarjan arjesta tuttujen esimerkkien avulla:
 

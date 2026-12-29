@@ -19,7 +19,7 @@ Choose {{ui:shape.thread}} in the shape library. Under {{ui:inspector.threadRole
 
 ![A screw with a cylinder head. On the right: kind and head shape, further down size, pitch and profile.](shot:thread-screw)
 
-You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch UNEF from No. 12 to 1 11/16 inch and 8-UN from 1 1/8 to 2 1/4 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres.
+You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch, UNEF from No. 12 to 1 11/16 inch and 8-UN from 1 1/8 to 2 1/4 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres.
 
 The list groups the sizes by series, and a line under the field names the series of the size you picked, with examples you know from everyday life:
 

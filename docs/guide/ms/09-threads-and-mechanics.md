@@ -19,7 +19,7 @@ Pilih {{ui:shape.thread}} dalam pustaka bentuk. Di bawah {{ui:inspector.threadRo
 
 ![Skru dengan kepala silinder. Di sebelah kanan: jenis dan bentuk kepala, lebih ke bawah ialah saiz, pic dan profil.](shot:thread-screw)
 
-Anda memilih saiz di bawah {{ui:prop.threadSize}} daripada senarai: metrik dari M2 hingga M24, saiz inci UNC dan UNF dari No. 4 hingga 1 inci UNEF dari No. 12 hingga 1 11/16 inci serta 8-UN dari 1 1/8 hingga 2 1/4 inci, ulir paip G1/16 hingga G4, serta ulir NPT dan botol (di bahagian bawah). Untuk saiz lain, ubah sendiri {{ui:prop.diameter}} atau {{ui:prop.pitch}}; senarai itu kemudian menunjukkan {{ui:thread.customSize}}. Untuk saiz inci, saiz G atau saiz NPT, medan ini meminta {{ui:prop.threadsPerInch}} berbanding pic dalam milimeter.
+Anda memilih saiz di bawah {{ui:prop.threadSize}} daripada senarai: metrik dari M2 hingga M24, saiz inci UNC dan UNF dari No. 4 hingga 1 inci, UNEF dari No. 12 hingga 1 11/16 inci serta 8-UN dari 1 1/8 hingga 2 1/4 inci, ulir paip G1/16 hingga G4, serta ulir NPT dan botol (di bahagian bawah). Untuk saiz lain, ubah sendiri {{ui:prop.diameter}} atau {{ui:prop.pitch}}; senarai itu kemudian menunjukkan {{ui:thread.customSize}}. Untuk saiz inci, saiz G atau saiz NPT, medan ini meminta {{ui:prop.threadsPerInch}} berbanding pic dalam milimeter.
 
 Senarai ini mengumpulkan saiz mengikut siri, dan satu baris di bawah medan menamakan siri bagi saiz yang anda pilih, berserta contoh yang biasa anda lihat dalam kehidupan seharian:
 

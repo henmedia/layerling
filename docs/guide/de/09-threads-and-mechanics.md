@@ -19,7 +19,7 @@ Wähle {{ui:shape.thread}} in der Formenbibliothek. Unter {{ui:inspector.threadR
 
 ![Eine Schraube mit Zylinderkopf. Rechts stehen Art und Kopfform, weiter unten Größe, Steigung und Profil.](shot:thread-screw)
 
-Die Größe suchst du bei {{ui:prop.threadSize}} aus einer Liste: metrisch von M2 bis M24, die Zollgrößen UNC und UNF von Nr. 4 bis 1 Zoll UNEF von Nr. 12 bis 1 11/16 Zoll und 8-UN von 1 1/8 bis 2 1/4 Zoll, die Rohrgewinde G1/16 bis G4 sowie NPT- und Flaschengewinde (weiter unten). Für jede andere Größe änderst du {{ui:prop.diameter}} oder {{ui:prop.pitch}} selbst; die Liste zeigt dann {{ui:thread.customSize}}. Bei einer Zoll-, G- oder NPT-Größe fragt das Feld nach {{ui:prop.threadsPerInch}} statt nach der Steigung in Millimetern.
+Die Größe suchst du bei {{ui:prop.threadSize}} aus einer Liste: metrisch von M2 bis M24, die Zollgrößen UNC und UNF von Nr. 4 bis 1 Zoll, UNEF von Nr. 12 bis 1 11/16 Zoll und 8-UN von 1 1/8 bis 2 1/4 Zoll, die Rohrgewinde G1/16 bis G4 sowie NPT- und Flaschengewinde (weiter unten). Für jede andere Größe änderst du {{ui:prop.diameter}} oder {{ui:prop.pitch}} selbst; die Liste zeigt dann {{ui:thread.customSize}}. Bei einer Zoll-, G- oder NPT-Größe fragt das Feld nach {{ui:prop.threadsPerInch}} statt nach der Steigung in Millimetern.
 
 Die Liste ordnet die Größen nach Reihen, und eine Zeile unter dem Feld nennt die Reihe der gewählten Größe, mit Beispielen aus dem Alltag:
 

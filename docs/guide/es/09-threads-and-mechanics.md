@@ -19,7 +19,7 @@ Elige {{ui:shape.thread}} en la biblioteca de formas. En {{ui:inspector.threadRo
 
 ![Un tornillo de cabeza cilíndrica. A la derecha, el tipo y la forma de la cabeza; más abajo, el tamaño, el paso y el perfil.](shot:thread-screw)
 
-El tamaño se elige de una lista en {{ui:prop.threadSize}}: métricas de M2 a M24, las medidas en pulgadas UNC y UNF del n.º 4 a 1 pulgada UNEF del n.º 12 a 1 11/16 pulgadas y 8-UN de 1 1/8 a 2 1/4 pulgadas, las roscas de tubo de G1/16 a G4, y roscas NPT y de botella (más abajo). Para cualquier otro tamaño, cambia tú el {{ui:prop.diameter}} o el {{ui:prop.pitch}}; la lista muestra entonces {{ui:thread.customSize}}. En una medida en pulgadas, en una G o en una NPT, el campo pide {{ui:prop.threadsPerInch}} en lugar del paso en milímetros.
+El tamaño se elige de una lista en {{ui:prop.threadSize}}: métricas de M2 a M24, las medidas en pulgadas UNC y UNF del n.º 4 a 1 pulgada, UNEF del n.º 12 a 1 11/16 pulgadas y 8-UN de 1 1/8 a 2 1/4 pulgadas, las roscas de tubo de G1/16 a G4, y roscas NPT y de botella (más abajo). Para cualquier otro tamaño, cambia tú el {{ui:prop.diameter}} o el {{ui:prop.pitch}}; la lista muestra entonces {{ui:thread.customSize}}. En una medida en pulgadas, en una G o en una NPT, el campo pide {{ui:prop.threadsPerInch}} en lugar del paso en milímetros.
 
 La lista agrupa los tamaños por series, y una línea bajo el campo indica la serie del tamaño elegido, con ejemplos que conoces del día a día:
 

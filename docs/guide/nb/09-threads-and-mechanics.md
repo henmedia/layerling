@@ -19,7 +19,7 @@ Velg {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} be
 
 ![En skrue med sylinderhode. Til høyre: type og hodeform, lenger ned størrelse, stigning og profil.](shot:thread-screw)
 
-Du velger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tommestørrelsene UNC og UNF fra No. 4 til 1 tomme UNEF fra No. 12 til 1 11/16 tomme og 8-UN fra 1 1/8 til 2 1/4 tomme, rørgjengene G1/16 til G4, samt NPT- og flaskegjenger (lenger ned). For enhver annen størrelse endrer du {{ui:prop.diameter}} eller {{ui:prop.pitch}} selv; listen viser da {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse spør feltet etter {{ui:prop.threadsPerInch}} i stedet for stigningen i millimeter.
+Du velger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tommestørrelsene UNC og UNF fra No. 4 til 1 tomme, UNEF fra No. 12 til 1 11/16 tomme og 8-UN fra 1 1/8 til 2 1/4 tomme, rørgjengene G1/16 til G4, samt NPT- og flaskegjenger (lenger ned). For enhver annen størrelse endrer du {{ui:prop.diameter}} eller {{ui:prop.pitch}} selv; listen viser da {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse spør feltet etter {{ui:prop.threadsPerInch}} i stedet for stigningen i millimeter.
 
 Listen grupperer størrelsene etter serie, og en linje under feltet oppgir serien til størrelsen du valgte, med eksempler du kjenner fra hverdagen:
 

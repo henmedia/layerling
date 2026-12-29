@@ -19,7 +19,7 @@ Escolhe {{ui:shape.thread}} na biblioteca de formas. Em {{ui:inspector.threadRol
 
 ![Um parafuso com cabeça cilíndrica. À direita: tipo e formato da cabeça, mais abaixo tamanho, passo e perfil.](shot:thread-screw)
 
-Escolhes o tamanho em {{ui:prop.threadSize}} a partir de uma lista: métrica de M2 a M24, os tamanhos em polegadas UNC e UNF de No. 4 a 1 polegada UNEF de No. 12 a 1 11/16 polegada e 8-UN de 1 1/8 a 2 1/4 polegadas, as roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altera {{ui:prop.diameter}} ou {{ui:prop.pitch}} manualmente; a lista mostra então {{ui:thread.customSize}}. Para um tamanho em polegadas, um tamanho G ou um tamanho NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros.
+Escolhes o tamanho em {{ui:prop.threadSize}} a partir de uma lista: métrica de M2 a M24, os tamanhos em polegadas UNC e UNF de No. 4 a 1 polegada, UNEF de No. 12 a 1 11/16 polegada e 8-UN de 1 1/8 a 2 1/4 polegadas, as roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altera {{ui:prop.diameter}} ou {{ui:prop.pitch}} manualmente; a lista mostra então {{ui:thread.customSize}}. Para um tamanho em polegadas, um tamanho G ou um tamanho NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros.
 
 A lista agrupa os tamanhos por séries, e uma linha por baixo do campo indica o nome da série do tamanho escolhido, com exemplos conhecidos do dia a dia:
 

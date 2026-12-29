@@ -19,7 +19,7 @@ Choisissez {{ui:shape.thread}} dans la bibliothèque de formes. Sous {{ui:inspec
 
 ![Une vis avec une tête cylindrique. À droite : type et forme de la tête, plus bas taille, pas et profil.](shot:thread-screw)
 
-Vous choisissez la taille sous {{ui:prop.threadSize}} dans une liste : métrique de M2 à M24, les tailles en pouces UNC et UNF du n° 4 à 1 pouce UNEF du n° 12 à 1 11/16 pouce et 8-UN de 1 1/8 à 2 1/4 pouce, les filetages de tuyau G1/16 à G4, ainsi que les filetages NPT et de bouteille (plus bas). Pour toute autre taille, modifiez vous-même {{ui:prop.diameter}} ou {{ui:prop.pitch}} ; la liste affiche alors {{ui:thread.customSize}}. Pour une taille en pouces, une taille G ou une taille NPT, le champ demande {{ui:prop.threadsPerInch}} au lieu du pas en millimètres.
+Vous choisissez la taille sous {{ui:prop.threadSize}} dans une liste : métrique de M2 à M24, les tailles en pouces UNC et UNF du n° 4 à 1 pouce, UNEF du n° 12 à 1 11/16 pouce et 8-UN de 1 1/8 à 2 1/4 pouce, les filetages de tuyau G1/16 à G4, ainsi que les filetages NPT et de bouteille (plus bas). Pour toute autre taille, modifiez vous-même {{ui:prop.diameter}} ou {{ui:prop.pitch}} ; la liste affiche alors {{ui:thread.customSize}}. Pour une taille en pouces, une taille G ou une taille NPT, le champ demande {{ui:prop.threadsPerInch}} au lieu du pas en millimètres.
 
 La liste regroupe les tailles par série, et une ligne sous le champ nomme la série de la taille que vous avez choisie, avec des exemples que vous connaissez de la vie quotidienne :
 

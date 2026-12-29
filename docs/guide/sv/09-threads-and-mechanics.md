@@ -19,7 +19,7 @@ Välj {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} b
 
 ![En skruv med cylindriskt huvud. Till höger: typ och huvudform, längre ned storlek, stigning och profil.](shot:thread-screw)
 
-Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum UNEF från No. 12 till 1 11/16 tum och 8-UN från 1 1/8 till 2 1/4 tum, rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter.
+Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum, UNEF från No. 12 till 1 11/16 tum och 8-UN från 1 1/8 till 2 1/4 tum, rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter.
 
 Listan grupperar storlekarna efter serie, och en rad under fältet namnger serien för den storlek du valt, med vardagliga exempel:
 

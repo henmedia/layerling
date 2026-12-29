@@ -19,7 +19,7 @@ Scegli {{ui:shape.thread}} nella libreria delle forme. In {{ui:inspector.threadR
 
 ![Una vite con testa cilindrica. A destra: tipo e forma della testa; più sotto, dimensione, passo e profilo.](shot:thread-screw)
 
-Scegli la dimensione in {{ui:prop.threadSize}} da un elenco: filettature metriche da M2 a M24, misure in pollici UNC e UNF da No. 4 a 1 pollice UNEF da No. 12 a 1 11/16 pollici e 8-UN da 1 1/8 a 2 1/4 pollici, filettature per tubi da G1/16 a G4, oltre a filettature NPT e per bottiglie (più sotto). Per qualsiasi altra misura modifica tu {{ui:prop.diameter}} o {{ui:prop.pitch}}; l'elenco mostra allora {{ui:thread.customSize}}. Per le misure in pollici, le misure G o le misure NPT, il campo chiede {{ui:prop.threadsPerInch}} invece del passo in millimetri.
+Scegli la dimensione in {{ui:prop.threadSize}} da un elenco: filettature metriche da M2 a M24, misure in pollici UNC e UNF da No. 4 a 1 pollice, UNEF da No. 12 a 1 11/16 pollici e 8-UN da 1 1/8 a 2 1/4 pollici, filettature per tubi da G1/16 a G4, oltre a filettature NPT e per bottiglie (più sotto). Per qualsiasi altra misura modifica tu {{ui:prop.diameter}} o {{ui:prop.pitch}}; l'elenco mostra allora {{ui:thread.customSize}}. Per le misure in pollici, le misure G o le misure NPT, il campo chiede {{ui:prop.threadsPerInch}} invece del passo in millimetri.
 
 L’elenco raggruppa le misure per serie; una riga sotto il campo indica la serie scelta e propone esempi d’uso comune:
 

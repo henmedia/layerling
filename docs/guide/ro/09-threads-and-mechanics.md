@@ -19,7 +19,7 @@ Alege {{ui:shape.thread}} în biblioteca de forme. La {{ui:inspector.threadRole}
 
 ![Un șurub cu cap cilindric. În dreapta: tipul și forma capului, mai jos dimensiunea, pasul și profilul.](shot:thread-screw)
 
-Alegi dimensiunea la {{ui:prop.threadSize}} dintr-o listă: metrice de la M2 la M24, dimensiunile în inci UNC și UNF de la No. 4 la 1 inch UNEF de la No. 12 la 1 11/16 inch și 8-UN de la 1 1/8 la 2 1/4 inch, filetele de țeavă G1/16 la G4, precum și filetele NPT și de sticlă (mai jos). Pentru orice altă dimensiune, schimbă tu {{ui:prop.diameter}} sau {{ui:prop.pitch}}; lista arată atunci {{ui:thread.customSize}}. Pentru o dimensiune în inci, una G sau una NPT, câmpul cere {{ui:prop.threadsPerInch}} în loc de pasul în milimetri.
+Alegi dimensiunea la {{ui:prop.threadSize}} dintr-o listă: metrice de la M2 la M24, dimensiunile în inci UNC și UNF de la No. 4 la 1 inch, UNEF de la No. 12 la 1 11/16 inch și 8-UN de la 1 1/8 la 2 1/4 inch, filetele de țeavă G1/16 la G4, precum și filetele NPT și de sticlă (mai jos). Pentru orice altă dimensiune, schimbă tu {{ui:prop.diameter}} sau {{ui:prop.pitch}}; lista arată atunci {{ui:thread.customSize}}. Pentru o dimensiune în inci, una G sau una NPT, câmpul cere {{ui:prop.threadsPerInch}} în loc de pasul în milimetri.
 
 Lista grupează dimensiunile pe serii, iar o linie sub câmp numește seria dimensiunii alese, cu exemple cunoscute din viața de zi cu zi:
 
