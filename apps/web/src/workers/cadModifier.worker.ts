@@ -433,21 +433,35 @@ function reconstructOwnSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     }
   }
   if (part.thread) {
-    try {
-      const placed = withSolidHandles(cad, (own) => applyCadTransform(cad, own(threadPartSolid(cad, part.thread!)), part.thread!.transform));
+    const buildExactThread = (retrySew: boolean) => {
+      const placed = withSolidHandles(cad, (own) => applyCadTransform(cad, own(threadPartSolid(cad, part.thread!, { retrySew })), part.thread!.transform));
       if (!cadShapeIsValid(cad, placed)) throw new Error("The exact thread body is not valid after placing it");
-      const mismatch = cadProfileSolidMismatch(cad, placed, part.thread.expected);
+      const mismatch = cadProfileSolidMismatch(cad, placed, part.thread!.expected);
       if (mismatch) throw new Error(`The exact thread body does not match the shape (${mismatch})`);
+      return placed;
+    };
+    try {
+      const placed = buildExactThread(false);
       exactProfileBodiesUsed += 1;
       return placed;
     } catch (error) {
-      // As for a profile: with its mesh along, the part goes the way it always went.
+      // As for a profile: with its mesh along, the part goes the way it always went (keeping
+      // stored mesh edge numbers on saved designs). When the mesh was omitted as too dense (e.g.
+      // 16/32/48 TPI inch threads like UNEF), retry with `retrySew` instead of failing outright.
       if (isFatalKernelFault(error)) throw error;
       // What the failed try made is let go before the next way is taken: nothing of it is kept.
       releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
-        const reason = error instanceof Error ? error.message : String(error ?? "");
-        throw new Error(`This thread could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
+        try {
+          const placed = buildExactThread(true);
+          exactProfileBodiesUsed += 1;
+          return placed;
+        } catch (retryError) {
+          if (isFatalKernelFault(retryError)) throw retryError;
+          releaseSince(cad, mark);
+          const reason = retryError instanceof Error ? retryError.message : String(retryError ?? "");
+          throw new Error(`This thread could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
+        }
       }
     }
   }
