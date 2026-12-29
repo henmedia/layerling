@@ -213,5 +213,20 @@
     "guide": {
       "section": "lid"
     }
+  },
+  {
+    "title": {
+      "en": "Dark theme: see which tool is on",
+      "de": "Dunkles Farbschema: das gewählte Werkzeug fällt auf",
+      "da": "Mørkt farveskema: se hvilket værktøj der er valgt"
+    },
+    "body": {
+      "en": "In the dark theme and in Graphite, the tool you have picked now stands out: its button is filled much more strongly in the colour of its group and has a clear frame. This goes for the 3D editor and the sketch, and for the buttons in the view bar that can be switched on.\n\nThe drawing tools of the sketch, such as Line, Bezier and Freehand, now have light icons there. Before, they were dark on dark and hard to make out.",
+      "de": "Im dunklen Farbschema und in Graphit fällt das gewählte Werkzeug jetzt auf: Sein Knopf ist viel kräftiger in der Farbe seiner Gruppe gefüllt und hat einen deutlichen Rahmen. Das gilt im 3D-Editor und in der Skizze, auch für die Schalter in der Ansichtsleiste.\n\nDie Zeichenwerkzeuge der Skizze wie Linie, Bézier und Freihand haben dort jetzt helle Symbole. Vorher waren sie dunkel auf dunkel und kaum zu erkennen.",
+      "da": "I det mørke farveskema og i Grafit er det valgte værktøj nu let at se: Knappen er fyldt meget kraftigere med gruppens farve og har en tydelig ramme. Det gælder i 3D-editoren og i skitsen, også for de knapper i visningslinjen, der kan slås til.\n\nSkitsens tegneværktøjer, for eksempel Linje, Bezier og Frihånd, har nu lyse ikoner der. Før var de mørke på mørkt og svære at se."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
   }
 ]
