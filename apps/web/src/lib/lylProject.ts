@@ -3798,6 +3798,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
       const nodeId = stringValue(node?.nodeId, `states[${stateIndex}].nodes[${nodeIndex}].nodeId`);
       if (nodeById.has(nodeId)) throw new Error(`State '${stateId}' contains duplicate node ID '${nodeId}'`);
       const definition = objectRecord(node.definition, `node '${nodeId}'.definition`);
+      validateSettingPictureAssets(definition, document.formatVersion, assetById, typeof definition.id === "string" && definition.id ? definition.id : nodeId);
       restorePaint(definition, document.formatVersion, assetById, files, nodeId);
       const objectId = validateShapeDefinition(definition, `node '${nodeId}'`);
       if (node.objectId !== objectId) throw new Error(`Node '${nodeId}' objectId does not match its shape definition`);
@@ -3840,6 +3841,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
         node.edgeTreatmentHistory.forEach((entry, entryIndex) => {
           const record = objectRecord(entry, `node '${nodeId}'.edgeTreatmentHistory[${entryIndex}]`);
           stringValue(record.beforeNodeId, `node '${nodeId}'.edgeTreatmentHistory[${entryIndex}].beforeNodeId`);
+          validateSettingPictureAssets(record.feature, document.formatVersion, assetById, objectId);
         });
       }
       nodeById.set(nodeId, node);
@@ -3993,6 +3995,40 @@ function archiveText(files: ArchiveFiles, key: string, make: () => string) {
 
 const archiveBrepText = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `text:${record.path}`, () => strFromU8(files[record.path]));
 const archiveSettingPicture = (files: ArchiveFiles, record: LylAssetRecordV1) => archiveText(files, `text:${record.path}`, () => strFromU8(files[record.path]));
+
+function validateSettingPictureAssets(root: unknown, formatVersion: number, assetById: ReadonlyMap<string, LylAssetRecordV1>, label: string) {
+  if (!hasRestorableSettingPicture(root)) return;
+  if (formatVersion < LYL_SETTING_PICTURES_FORMAT_VERSION) {
+    throw new Error(`Project format ${formatVersion} does not carry setting pictures as files`);
+  }
+  const stack: unknown[] = [root];
+  while (stack.length > 0) {
+    const value = stack.pop();
+    if (!value || typeof value !== "object" || ArrayBuffer.isView(value)) continue;
+    if (Array.isArray(value)) {
+      for (let index = 0; index < value.length; index += 1) {
+        const item = value[index];
+        if (item && typeof item === "object" && !ArrayBuffer.isView(item)) stack.push(item);
+      }
+      continue;
+    }
+    const recordObj = value as Record<string, unknown>;
+    for (const key in recordObj) {
+      if (!Object.prototype.hasOwnProperty.call(recordObj, key)) continue;
+      const entry = recordObj[key];
+      if (!entry || typeof entry !== "object" || ArrayBuffer.isView(entry)) continue;
+      const picture = SETTING_PICTURE_KEYS.has(key) && !Array.isArray(entry) ? entry as Record<string, unknown> : null;
+      if (picture && picture.dataAssetId !== undefined) {
+        const record = typeof picture.dataAssetId === "string" ? assetById.get(picture.dataAssetId) : undefined;
+        if (!record || record.kind !== "image" || record.mediaType !== SETTING_PICTURE_MEDIA_TYPE) {
+          throw new Error(`Object '${label}' has a missing picture of a setting`);
+        }
+        continue;
+      }
+      stack.push(entry);
+    }
+  }
+}
 
 function hasRestorableSettingPicture(root: unknown): boolean {
   if (!root || typeof root !== "object" || ArrayBuffer.isView(root)) return false;
