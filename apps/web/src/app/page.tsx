@@ -2583,7 +2583,7 @@ export default function Home() {
   };
   // What an import on this page has to say beyond "done", for the editor it opens: the notice here is hidden behind it.
   const [openedMessage, setOpenedMessage] = useState<{ projectId: string; text: string; wrong: boolean; historyTrimmed?: boolean } | null>(null);
-  const [projectSaveFailure, setProjectSaveFailure] = useState<{ message: string; at: number; historyTrimmed?: boolean } | null>(null);
+  const [projectSaveFailure, setProjectSaveFailure] = useState<{ projectId: string; message: string; at: number; historyTrimmed?: boolean } | null>(null);
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
   const unsavedProjectsRef = useRef(new Map<string, number>());
@@ -3774,7 +3774,7 @@ export default function Home() {
         if (handedOn && !handedOn.stored) {
           void newerProjectShapesStored(snapshot.projectId, revision).then((newer) => { if (!newer) handedOn.stored = true; }).catch(() => undefined);
         }
-        setProjectSaveFailure(null);
+        setProjectSaveFailure((current) => (current?.projectId === snapshot.projectId ? null : current));
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
         // A save that got through holds every change up to its revision, the failed one before it too.
@@ -3783,7 +3783,7 @@ export default function Home() {
         const trimmed = result?.historyTrimmed;
         if (trimmed && !trimmedHistoryToldRef.current.has(snapshot.projectId)) {
           trimmedHistoryToldRef.current.add(snapshot.projectId);
-          setProjectSaveFailure({ message: t("notice.projectHistoryTrimmed", { kept: trimmed.kept, total: trimmed.total }), at: Date.now(), historyTrimmed: true });
+          setProjectSaveFailure({ projectId: snapshot.projectId, message: t("notice.projectHistoryTrimmed", { kept: trimmed.kept, total: trimmed.total }), at: Date.now(), historyTrimmed: true });
         }
         setProjects((current) =>
           current.map((project) =>
@@ -3804,7 +3804,7 @@ export default function Home() {
           const reason = kind === "outOfMemory" ? raw || t("error.outOfMemory") : kind === "tooLarge" || kind === "partTooLarge" ? raw : "";
           const message = reason ? t("notice.projectShapesSaveFailedWhy", { reason }) : t("notice.projectShapesSaveFailed");
           setDashboardNotice(message, true);
-          setProjectSaveFailure({ message, at: Date.now() });
+          setProjectSaveFailure({ projectId: snapshot.projectId, message, at: Date.now() });
           unsavedProjectsRef.current.set(snapshot.projectId, Math.max(unsavedProjectsRef.current.get(snapshot.projectId) ?? 0, revision));
           // The error itself, in the note, the console and the bug report, so a screenshot says why the browser refused (#1639).
           const detail = describeSaveError(error);
@@ -5109,7 +5109,8 @@ export default function Home() {
           named = { ...named, name };
           continue;
         }
-        // The design still exists, it just stays in this browser for now.
+        // The design still exists, it just stays in this browser for now - unless the user already moved elsewhere.
+        if (shouldOpen && !shouldOpen()) break;
         const reason = message ? localizedError(message) : t("notice.saveSharedFailed");
         const stayed = appendNoticeSentence(prepareNotice, `${t("notice.sentAllPartial", { done: 0, failed: 1 })} ${reason}`);
         setDashboardNotice(stayed, true);
@@ -5117,6 +5118,15 @@ export default function Home() {
         prepareNotice = "";
         break;
       }
+    }
+    if (!binding && shouldOpen && !shouldOpen()) {
+      setProjectShapesById((current) => {
+        const { [project.id]: _dropped, ...rest } = current;
+        return rest;
+      });
+      await deleteProjectShapes(project.id).catch(() => undefined);
+      removeDesignStorage([project.id]);
+      return;
     }
     if (prepareNotice) setOpenedMessage({ projectId: named.id, text: prepareNotice, wrong: true });
     updateProjectsNow((current) => [{ ...named, sharedProject: binding }, ...current], false);
@@ -7186,7 +7196,7 @@ export default function Home() {
               onProjectSnapshot={updateProjectSnapshot}
               isProjectThumbnailMissing={isProjectThumbnailMissing}
               openedMessage={openedMessage}
-              projectSaveFailure={projectSaveFailure}
+              projectSaveFailure={projectSaveFailure?.projectId === activeProjectId ? projectSaveFailure : null}
               projectUnsaved={activeProjectId ? unsavedDesignsById[activeProjectId] ?? null : null}
               onProjectWorkspaceChange={updateProjectWorkspace}
               onProjectNameChange={(name) => {
