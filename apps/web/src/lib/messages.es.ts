@@ -4381,7 +4381,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Pone doce bloques pequeños en la placa, seis de dos espigas de ancho y seis de una, cada uno con su ajuste como número en la parte delantera. Imprímelos, prueba las espigas y la parte inferior en bloques que tengas y escribe arriba el número que mejor sujete. Si por debajo sujeta mejor otro, dale a la parte inferior su propio ajuste.",
   "brick.playUnderOwn": "Ajuste propio por debajo",
   "brick.playUnder": "Ajuste por debajo (mm)",
-  "brick.playUnderHint": "Define con qué fuerza los tubos y las varillas de la parte inferior sujetan las espigas de abajo. Las espigas de arriba conservan el otro ajuste.",
+  "brick.playUnderHint": "Define con qué fuerza los tubos de la parte inferior sujetan las espigas de abajo. Las espigas de arriba conservan el otro ajuste.",
   "brick.playTubes": "Ajuste de los tubos (mm)",
   "brick.playPins": "Ajuste de las varillas (mm)",
   "brick.playPinsHint": "Las varillas finas sujetan los bloques de una espiga de ancho; los tubos, los más anchos.",

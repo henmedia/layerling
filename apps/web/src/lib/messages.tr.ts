@@ -4284,7 +4284,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Tablaya on iki küçük blok koyar; altısı iki, altısı bir çıkıntı genişliğindedir, her birinin geçmesi ön yüzünde yazar. Yazdırın, çıkıntıları ve alt tarafı elinizdeki bloklarda deneyin ve en iyi tutan sayıyı yukarıya girin. Altta başka bir sayı daha iyi tutuyorsa alt tarafa ayrı bir geçme verin.",
   "brick.playUnderOwn": "Alt taraf için ayrı geçme",
   "brick.playUnder": "Alttaki geçme (mm)",
-  "brick.playUnderHint": "Alttaki tüplerin ve pimlerin aşağıdaki çıkıntıları ne kadar sıkı tutacağını belirler. Üstteki çıkıntılar öteki geçmeyi korur.",
+  "brick.playUnderHint": "Alttaki tüplerin aşağıdaki çıkıntıları ne kadar sıkı tutacağını belirler. Üstteki çıkıntılar öteki geçmeyi korur.",
   "brick.playTubes": "Tüplerin geçmesi (mm)",
   "brick.playPins": "Pimlerin geçmesi (mm)",
   "brick.playPinsHint": "İnce pimler bir çıkıntı genişliğindeki blokları, tüpler daha geniş olanları tutar.",

@@ -4284,7 +4284,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Asettaa alustalle kaksitoista pientä palikkaa, kuusi kahden nupin ja kuusi yhden nupin levyistä, joissa jokaisessa on eri sovite ja sen luku etupuolella. Tulosta ne, kokeile nuppeja ja alapuolta omiin palikoihisi ja kirjoita parhaiten pitävä luku yllä olevaan kenttään. Jos toinen pitää alapuolelta paremmin, anna alapuolelle oma sovite.",
   "brick.playUnderOwn": "Oma sovite alapuolelle",
   "brick.playUnder": "Sovite alla (mm)",
-  "brick.playUnderHint": "Määrää, kuinka tiukasti alapuolen putket ja tapit tarttuvat alla oleviin nuppeihin. Päällä olevat nupit pitävät toisen sovitteen.",
+  "brick.playUnderHint": "Määrää, kuinka tiukasti alapuolen putket tarttuvat alla oleviin nuppeihin. Päällä olevat nupit pitävät toisen sovitteen.",
   "brick.playTubes": "Putkien sovite (mm)",
   "brick.playPins": "Tappien sovite (mm)",
   "brick.playPinsHint": "Ohuet tapit pitävät yhden nupin levyisiä palikoita; putket pitävät leveämpiä.",

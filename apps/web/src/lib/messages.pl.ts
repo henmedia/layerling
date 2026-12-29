@@ -4555,7 +4555,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.fitTestHint": "Kładzie na płycie dwanaście małych klocków, sześć o szerokości dwóch wypustek i sześć o szerokości jednej, każdy ze swoim pasowaniem jako liczbą z przodu. Wydrukuj je, wypróbuj wypustki i spód na klockach, które masz, i wpisz powyżej liczbę, która trzyma najlepiej. Jeśli od spodu lepiej trzyma inna, nadaj spodowi osobne pasowanie.",
   "brick.playUnderOwn": "Osobne pasowanie od spodu",
   "brick.playUnder": "Pasowanie od spodu (mm)",
-  "brick.playUnderHint": "Określa, jak mocno rurki i bolce od spodu trzymają wypustki klocka poniżej. Wypustki na górze zachowują drugie pasowanie.",
+  "brick.playUnderHint": "Określa, jak mocno rurki od spodu trzymają wypustki klocka poniżej. Wypustki na górze zachowują drugie pasowanie.",
   "brick.playTubes": "Pasowanie rurek (mm)",
   "brick.playPins": "Pasowanie bolców (mm)",
   "brick.playPinsHint": "Cienkie bolce trzymają klocki szerokie na jedną wypustkę; szersze trzymają rurki.",

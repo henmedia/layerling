@@ -4290,7 +4290,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Tizenkét kis kockát tesz a tálcára, hatot két bütyök, hatot egy bütyök szélességben, mindegyiket a saját illesztésének számával az elején. Nyomtasd ki, próbáld ki a bütyköket és az aljukat a meglévő kockáidon, és írd be fent azt a számot, amelyik a legjobban tart. Ha alul egy másik tart jobban, adj az aljának saját illesztést.",
   "brick.playUnderOwn": "Saját illesztés alul",
   "brick.playUnder": "Illesztés alul (mm)",
-  "brick.playUnderHint": "Megadja, milyen szorosan fogják az alsó csövek és csapok az alattuk lévő bütyköket. A felső bütykök megtartják a másik illesztést.",
+  "brick.playUnderHint": "Megadja, milyen szorosan fogják az alsó csövek az alattuk lévő bütyköket. A felső bütykök megtartják a másik illesztést.",
   "brick.playTubes": "A csövek illesztése (mm)",
   "brick.playPins": "A csapok illesztése (mm)",
   "brick.playPinsHint": "A vékony csapok az egy bütyök széles kockákat tartják; a szélesebbeket a csövek.",

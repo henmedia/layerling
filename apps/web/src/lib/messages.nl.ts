@@ -4301,7 +4301,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "brick.fitTestHint": "Zet twaalf kleine stenen op de plaat, zes van twee noppen breed en zes van één nop breed, elk met de eigen passing als getal op de voorkant. Print ze, probeer de noppen en de onderkant op stenen die je hebt en vul hierboven het getal in dat het best houdt. Houdt aan de onderkant een ander getal beter, geef de onderkant dan een eigen passing.",
   "brick.playUnderOwn": "Eigen passing voor de onderkant",
   "brick.playUnder": "Passing onder (mm)",
-  "brick.playUnderHint": "Bepaalt hoe stevig de buisjes en pennen aan de onderkant de noppen eronder vasthouden. De noppen bovenop houden de andere passing.",
+  "brick.playUnderHint": "Bepaalt hoe stevig de buisjes aan de onderkant de noppen eronder vasthouden. De noppen bovenop houden de andere passing.",
   "brick.playTubes": "Passing van de buisjes (mm)",
   "brick.playPins": "Passing van de pennen (mm)",
   "brick.playPinsHint": "De dunne pennen houden stenen van één nop breed vast; de buisjes houden bredere vast.",

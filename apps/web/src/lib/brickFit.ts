@@ -1,4 +1,4 @@
-import { BRICK_DEFAULTS, brickFitIsUnder, brickHasGrip, brickHasHollowWalls, brickSettings, brickTakesPins, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickWall, type BrickSettings } from "@/lib/brick";
+import { BRICK_DEFAULTS, BRICK_WALL, brickFitIsUnder, brickHasGrip, brickHasHollowWalls, brickSettings, brickTakesPins, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickWall, type BrickSettings } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { numberLocale, t } from "@/lib/i18n";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
@@ -62,7 +62,7 @@ export function withBrickFit(defaults: ShapeCustomizationMap, fit: BrickFit): Sh
   }
   if (fit.wall !== undefined) {
     const wall = normalizeBrickWall(fit.wall);
-    if (wall === undefined) delete entry.brickWall;
+    if (wall === undefined || wall === BRICK_WALL) delete entry.brickWall;
     else entry.brickWall = wall;
   }
   return withShapeDefaults(defaults, "brick", Object.values(entry).some((value) => value !== undefined) ? entry : null);

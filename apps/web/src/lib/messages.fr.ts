@@ -4287,7 +4287,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Pose douze petites briques sur le plateau, six de deux tenons de large et six d'un seul tenon, chacune avec son ajustement en nombre sur la face avant. Imprimez-les, essayez les tenons et le dessous sur des briques que vous avez et saisissez ci-dessus le nombre qui tient le mieux. Si un autre tient mieux dessous, donnez au dessous son propre ajustement.",
   "brick.playUnderOwn": "Ajustement propre au dessous",
   "brick.playUnder": "Ajustement dessous (mm)",
-  "brick.playUnderHint": "Règle la force avec laquelle les tubes et les tiges du dessous serrent les tenons de la brique inférieure. Les tenons du dessus gardent l'autre ajustement.",
+  "brick.playUnderHint": "Règle la force avec laquelle les tubes du dessous serrent les tenons de la brique inférieure. Les tenons du dessus gardent l'autre ajustement.",
   "brick.playTubes": "Ajustement des tubes (mm)",
   "brick.playPins": "Ajustement des tiges (mm)",
   "brick.playPinsHint": "Les tiges fines tiennent les briques larges d'un tenon ; les tubes tiennent les plus larges.",

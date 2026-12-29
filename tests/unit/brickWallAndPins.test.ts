@@ -129,6 +129,13 @@ describe("the pins' own fit and the wall thickness", () => {
     expect(withKeptBrickFit("brick", undefined, kept, { under: true, wall: true })).toBeUndefined();
   });
 
+  it("the usual wall asked for by number is the same as none set", () => {
+    expect(brickSettings({ brickWall: 1.2 })).not.toHaveProperty("brickWall");
+    expect(brickWarnings({ brickScale: "mini", brickWall: 1.2 })).toEqual(brickWarnings({ brickScale: "mini" }));
+    expect(withBrickFit({ brick: { brickWall: 1.5 } }, { wall: 1.2 }).brick?.brickWall).toBeUndefined();
+    expect(withKeptBrickFit("brick", { brickWall: 1.2 }, { brick: { brickWall: 1.5 } })).toEqual({ brickWall: 1.2 });
+  });
+
   it("go through MCP as numbers and as null", () => {
     for (const key of ["brickPlayPins", "brickWall"] as const) {
       expect(MCP_SHAPE_SETTING_KEYS).toContain(key);

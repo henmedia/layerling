@@ -3575,7 +3575,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.fitTestHint": "Na ploščo postavi dvanajst majhnih gradnikov, šest širokih dva čepka in šest širokih en čepek, vsakega z njegovim ujemom kot številko spredaj. Natisni jih, preizkusi čepke in spodnjo stran na gradnikih, ki jih imaš, in zgoraj vnesi številko, ki drži najbolje. Če spodaj bolje drži druga, daj spodnji strani lasten ujem.",
   "brick.playUnderOwn": "Lasten ujem spodaj",
   "brick.playUnder": "Ujem spodaj (mm)",
-  "brick.playUnderHint": "Določa, kako trdno cevke in zatiči na spodnji strani držijo čepke pod njimi. Čepki zgoraj obdržijo drugi ujem.",
+  "brick.playUnderHint": "Določa, kako trdno cevke na spodnji strani držijo čepke pod njimi. Čepki zgoraj obdržijo drugi ujem.",
   "brick.playTubes": "Ujem cevk (mm)",
   "brick.playPins": "Ujem zatičev (mm)",
   "brick.playPinsHint": "Tanki zatiči držijo gradnike, široke en čepek; širše držijo cevke.",

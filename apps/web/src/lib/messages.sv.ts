@@ -4373,7 +4373,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Lägger tolv små klossar på plattan, sex som är två knoppar breda och sex som är en knopp breda, var och en med sin passning som tal på framsidan. Skriv ut dem, prova knopparna och undersidan på klossar du har och ange talet som håller bäst ovan. Håller ett annat bättre undertill, ge undersidan en egen passning.",
   "brick.playUnderOwn": "Egen passning för undersidan",
   "brick.playUnder": "Passning undertill (mm)",
-  "brick.playUnderHint": "Bestämmer hur hårt rören och stiften på undersidan griper om knopparna under. Knopparna på ovansidan behåller den andra passningen.",
+  "brick.playUnderHint": "Bestämmer hur hårt rören på undersidan griper om knopparna under. Knopparna på ovansidan behåller den andra passningen.",
   "brick.playTubes": "Rörens passning (mm)",
   "brick.playPins": "Stiftens passning (mm)",
   "brick.playPinsHint": "De tunna stiften håller klossar som är en knopp breda; rören håller bredare.",

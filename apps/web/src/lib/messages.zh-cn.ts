@@ -4252,7 +4252,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "在打印板上放置十二块小积木，六块宽两个凸点，六块宽一个凸点，每块的配合数值标在正面。打印后用你已有的积木试一试凸点和底部，把咬合最好的数值填在上面。如果底部用另一个数值咬合更好，就给底部设置单独的配合。",
   "brick.playUnderOwn": "底部单独配合",
   "brick.playUnder": "底部配合（mm）",
-  "brick.playUnderHint": "决定底部的管和细柱把下面的凸点咬合得多紧。顶部的凸点保持另一个配合。",
+  "brick.playUnderHint": "决定底部的管把下面的凸点咬合得多紧。顶部的凸点保持另一个配合。",
   "brick.playTubes": "管的配合（mm）",
   "brick.playPins": "细柱的配合（mm）",
   "brick.playPinsHint": "细柱咬合一个凸点宽的积木；更宽的积木由管咬合。",

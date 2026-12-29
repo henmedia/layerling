@@ -116,6 +116,16 @@ describe("the building brick in the settings panel", () => {
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
   });
 
+  it("names only what a hole for the underside has: tubes and pins, or neither under a single stud", () => {
+    const wide = mount("brick-undersideHole", { brickLength: 4, brickWidth: 2 }).panel;
+    expect(rowNamed(wide, "Fit of the tubes (mm)")).toBeDefined();
+    expect(rowNamed(wide, "Fit of the pins (mm)")).toBeDefined();
+    act(() => root?.unmount());
+    const single = mount("brick-undersideHole", { brickLength: 1, brickWidth: 1 }).panel;
+    expect(rowNamed(single, "Fit (mm)")).toBeDefined();
+    expect(rowNamed(single, "Fit of the pins (mm)")).toBeUndefined();
+  });
+
   it("sets the wall thickness as it is printed, at every scale (Discussion #1865)", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const wall = (id: string, fields: Partial<WorkplaneShape>) => mount(id, fields, (patch) => patches.push(patch)).panel;

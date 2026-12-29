@@ -4452,7 +4452,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.fitTestHint": "Pune pe placă douăsprezece cărămizi mici, șase late de doi nopi și șase late de un nop, fiecare cu ajustajul ei ca număr pe față. Tipărește-le, încearcă nopii și partea de dedesubt pe cărămizi pe care le ai și introdu mai sus numărul care ține cel mai bine. Dacă dedesubt ține mai bine altul, dă-i părții de dedesubt un ajustaj propriu.",
   "brick.playUnderOwn": "Ajustaj propriu dedesubt",
   "brick.playUnder": "Ajustaj dedesubt (mm)",
-  "brick.playUnderHint": "Stabilește cât de strâns prind tuburile și știfturile de dedesubt nopii de sub ele. Nopii de deasupra păstrează celălalt ajustaj.",
+  "brick.playUnderHint": "Stabilește cât de strâns prind tuburile de dedesubt nopii de sub ele. Nopii de deasupra păstrează celălalt ajustaj.",
   "brick.playTubes": "Ajustajul tuburilor (mm)",
   "brick.playPins": "Ajustajul știfturilor (mm)",
   "brick.playPinsHint": "Știfturile subțiri țin cărămizile late de un nop; tuburile le țin pe cele mai late.",

@@ -4366,7 +4366,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Mette sul piano dodici piccoli mattoncini, sei larghi due bottoncini e sei larghi uno, ognuno con il suo gioco scritto sul davanti. Stampali, prova i bottoncini e il lato inferiore su mattoncini che hai già e inserisci qui sopra il numero che tiene meglio. Se sotto ne tiene meglio un altro, dai al lato inferiore un gioco proprio.",
   "brick.playUnderOwn": "Gioco proprio per il lato inferiore",
   "brick.playUnder": "Gioco sotto (mm)",
-  "brick.playUnderHint": "Stabilisce quanto forte i tubi e i perni del lato inferiore stringono i bottoncini sottostanti. I bottoncini in alto mantengono l'altro gioco.",
+  "brick.playUnderHint": "Stabilisce quanto forte i tubi del lato inferiore stringono i bottoncini sottostanti. I bottoncini in alto mantengono l'altro gioco.",
   "brick.playTubes": "Gioco dei tubi (mm)",
   "brick.playPins": "Gioco dei perni (mm)",
   "brick.playPinsHint": "I perni sottili tengono i mattoncini larghi un bottoncino; i tubi tengono quelli più larghi.",

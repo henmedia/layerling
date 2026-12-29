@@ -4300,7 +4300,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "brick.fitTestHint": "Legt zwölf kleine Steine auf die Platte, sechs davon zwei Noppen breit und sechs eine Noppe breit, jeder mit seiner Passung als Zahl auf der Vorderseite. Druck sie aus, probiere Noppen und Unterseite an Steinen, die du hast, und trag die Zahl, die am besten hält, oben ein. Hält unten eine andere Zahl besser, gib der Unterseite eine eigene Passung.",
   "brick.playUnderOwn": "Eigene Passung für die Unterseite",
   "brick.playUnder": "Passung unten (mm)",
-  "brick.playUnderHint": "Bestimmt, wie fest die Röhren und Stifte an der Unterseite die Noppen darunter halten. Die Noppen oben behalten die andere Passung.",
+  "brick.playUnderHint": "Bestimmt, wie fest die Röhren an der Unterseite die Noppen darunter halten. Die Noppen oben behalten die andere Passung.",
   "brick.playTubes": "Passung der Röhren (mm)",
   "brick.playPins": "Passung der Stifte (mm)",
   "brick.playPinsHint": "Die dünnen Stifte halten Steine, die eine Noppe breit sind; breitere halten mit den Röhren.",

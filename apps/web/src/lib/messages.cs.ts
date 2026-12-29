@@ -4571,7 +4571,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "brick.fitTestHint": "Položí na desku dvanáct malých kostek, šest širokých dva výstupky a šest širokých jeden výstupek, každou s její vůlí jako číslem na přední straně. Vytiskněte je, vyzkoušejte výstupky i spodní stranu na kostkách, které máte, a číslo, které drží nejlépe, zadejte nahoře. Drží-li zespodu lépe jiné, dejte spodní straně vlastní vůli.",
   "brick.playUnderOwn": "Vlastní vůle zespodu",
   "brick.playUnder": "Vůle zespodu (mm)",
-  "brick.playUnderHint": "Určuje, jak pevně trubičky a kolíky zespodu drží výstupky pod nimi. Výstupky nahoře si nechají druhou vůli.",
+  "brick.playUnderHint": "Určuje, jak pevně trubičky zespodu drží výstupky pod nimi. Výstupky nahoře si nechají druhou vůli.",
   "brick.playTubes": "Vůle trubiček (mm)",
   "brick.playPins": "Vůle kolíků (mm)",
   "brick.playPinsHint": "Tenké kolíky drží kostky široké jeden výstupek; širší drží trubičky.",

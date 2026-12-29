@@ -4284,7 +4284,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Coloca doze blocos pequenos na base, seis com dois pinos de largura e seis com um, cada um com o seu encaixe como número na frente. Imprime-os, experimenta os pinos e a parte de baixo em blocos que já tenhas e introduz acima o número que segura melhor. Se outro segurar melhor por baixo, dá à parte de baixo um encaixe próprio.",
   "brick.playUnderOwn": "Encaixe próprio por baixo",
   "brick.playUnder": "Encaixe por baixo (mm)",
-  "brick.playUnderHint": "Define com que força os tubos e hastes de baixo seguram os pinos do bloco inferior. Os pinos de cima mantêm o outro encaixe.",
+  "brick.playUnderHint": "Define com que força os tubos de baixo seguram os pinos do bloco inferior. Os pinos de cima mantêm o outro encaixe.",
   "brick.playTubes": "Encaixe dos tubos (mm)",
   "brick.playPins": "Encaixe das hastes (mm)",
   "brick.playPinsHint": "As hastes finas seguram blocos com um pino de largura; os tubos seguram os mais largos.",

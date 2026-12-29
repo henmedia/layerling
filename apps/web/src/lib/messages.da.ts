@@ -4877,7 +4877,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Lægger tolv små klodser på pladen, seks på to knoppers bredde og seks på én knops bredde, hver med sin pasning som tal på forsiden. Print dem, prøv knopperne og undersiden på klodser, du har, og skriv det tal, der holder bedst, ovenfor. Holder et andet bedre forneden, så giv undersiden sin egen pasning.",
   "brick.playUnderOwn": "Egen pasning til undersiden",
   "brick.playUnder": "Pasning forneden (mm)",
-  "brick.playUnderHint": "Bestemmer, hvor stramt rørene og stifterne på undersiden griber om knopperne nedenunder. Knopperne på toppen beholder den anden pasning.",
+  "brick.playUnderHint": "Bestemmer, hvor stramt rørene på undersiden griber om knopperne nedenunder. Knopperne på toppen beholder den anden pasning.",
   "brick.playTubes": "Rørenes pasning (mm)",
   "brick.playPins": "Stifternes pasning (mm)",
   "brick.playPinsHint": "De tynde stifter holder klodser, der er én knop brede; rørene holder bredere.",

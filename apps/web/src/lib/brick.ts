@@ -289,7 +289,9 @@ export function brickSettings(fields: BrickFields): BrickSettings {
   const under = brickIsMotionPart(type) || type === "looseStuds" ? undefined : normalizeBrickPlayUnder(fields.brickPlayUnder);
   // Pins and walls belong to the hollow: the same parts have both.
   const pins = brickTakesPins(type) ? normalizeBrickPlayUnder(fields.brickPlayPins) : undefined;
-  const wall = brickTakesPins(type) ? normalizeBrickWall(fields.brickWall) : undefined;
+  // The usual wall is the same as none set, however it was asked for.
+  const givenWall = brickTakesPins(type) ? normalizeBrickWall(fields.brickWall) : undefined;
+  const wall = givenWall === BRICK_WALL ? undefined : givenWall;
   const scale = normalizeBrickScale(fields.brickScale);
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {

@@ -4284,7 +4284,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "작은 블록 열두 개를 플레이트에 놓습니다. 여섯 개는 돌기 두 개 너비, 여섯 개는 돌기 한 개 너비이며, 각 블록 앞면에 맞춤 값이 적혀 있습니다. 출력해서 돌기와 아래쪽을 가지고 있는 블록에 끼워 보고 가장 잘 고정되는 값을 위에 입력하세요. 아래쪽은 다른 값이 더 잘 고정되면 아래쪽에 별도 맞춤을 지정하세요.",
   "brick.playUnderOwn": "아래쪽에 별도 맞춤",
   "brick.playUnder": "아래쪽 맞춤(mm)",
-  "brick.playUnderHint": "아래쪽 튜브와 핀이 밑에 있는 돌기를 얼마나 단단히 잡을지 정합니다. 위쪽 돌기는 다른 맞춤을 유지합니다.",
+  "brick.playUnderHint": "아래쪽 튜브가 밑에 있는 돌기를 얼마나 단단히 잡을지 정합니다. 위쪽 돌기는 다른 맞춤을 유지합니다.",
   "brick.playTubes": "튜브 맞춤(mm)",
   "brick.playPins": "핀 맞춤(mm)",
   "brick.playPinsHint": "가는 핀은 돌기 하나 너비의 블록을 잡고, 튜브는 더 넓은 블록을 잡습니다.",

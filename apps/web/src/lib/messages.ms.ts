@@ -4284,7 +4284,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "brick.fitTestHint": "Meletakkan dua belas blok kecil di atas plat, enam selebar dua tonjolan dan enam selebar satu tonjolan, setiap satu dengan kesesuaiannya sebagai nombor di bahagian hadapan. Cetak, cuba tonjolan dan bahagian bawah pada blok yang anda ada dan masukkan nombor yang paling baik cengkamannya di atas. Jika nombor lain lebih baik di bawah, berikan bahagian bawah kesesuaian sendiri.",
   "brick.playUnderOwn": "Kesesuaian sendiri di bawah",
   "brick.playUnder": "Kesesuaian di bawah (mm)",
-  "brick.playUnderHint": "Menentukan seketat mana tiub dan pin di bawah mencengkam tonjolan di bawahnya. Tombol di atas mengekalkan kesesuaian yang satu lagi.",
+  "brick.playUnderHint": "Menentukan seketat mana tiub di bawah mencengkam tonjolan di bawahnya. Tombol di atas mengekalkan kesesuaian yang satu lagi.",
   "brick.playTubes": "Kesesuaian tiub (mm)",
   "brick.playPins": "Kesesuaian pin (mm)",
   "brick.playPinsHint": "Pin nipis memegang blok selebar satu tonjolan; tiub memegang yang lebih lebar.",

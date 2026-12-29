@@ -4118,10 +4118,14 @@ function getShapePropertiesWithAppLimits(
       showHint: true,
       onChange: (value) => set({ brickPlayPins: normalizeBrickPlayUnder(value) }),
     });
+    // A hole for the underside of a single stud has neither tubes nor pins.
+    const ownPins = brickTakesPins(type) && brickHasGrip(settings);
     const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined;
     // The setting is kept at the normal scale; the panel shows the wall as it is printed.
     const wallScale = brickMeasures(settings).scale;
     const wallShown = (wall: number) => Math.round(wall * wallScale * 100) / 100;
+    // In mm like the field and the fits, whatever the unit of the workplane is.
+    const wallText = (wall: number) => `${wallShown(wall).toLocaleString(numberLocale(), { maximumFractionDigits: 2 })} mm`;
     const size = brickNaturalSize(settings);
     const angle = brickSlopeAngle(settings);
     const adapter = brickIsAdapter(type);
@@ -4194,7 +4198,7 @@ function getShapePropertiesWithAppLimits(
         min: wallShown(BRICK_WALL_LIMITS.min),
         max: wallShown(BRICK_WALL_LIMITS.max),
         step: 0.05,
-        hint: `${t("brick.wallHint")} ${t("brick.wallTouch", { usual: lenText(wallShown(BRICK_WALL), 2), touch: lenText(wallShown(BRICK_WALL_TOUCH), 2) })}`,
+        hint: `${t("brick.wallHint")} ${t("brick.wallTouch", { usual: wallText(BRICK_WALL), touch: wallText(BRICK_WALL_TOUCH) })}`,
         showHint: true,
         onChange: (value: number) => {
           const wall = normalizeBrickWall(value / wallScale);
@@ -4223,7 +4227,7 @@ function getShapePropertiesWithAppLimits(
       } as ShapePropertyConfig] : []),
       // The adapters cut out of a shape and a figure only grip the brick below: their one fit is the underside's (Discussion #1865).
       ...(brickFitIsUnder(type)
-        ? [playUnder(brickTakesPins(type) ? "brick.playTubes" : "brick.play", t("brick.playHint"), true), ...(brickTakesPins(type) ? [playPins()] : [])]
+        ? [playUnder(ownPins ? "brick.playTubes" : "brick.play", t("brick.playHint"), true), ...(ownPins ? [playPins()] : [])]
         : [
             range("brickPlay", "brick.play", BRICK_LIMITS.brickPlay.max, 0.05, t("brick.playHint"), true),
             // The underside follows the fit until it is given its own, so most people see one number only.

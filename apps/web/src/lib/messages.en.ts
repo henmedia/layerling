@@ -4301,7 +4301,7 @@ export const MESSAGES_EN = {
   "brick.fitTestHint": "Puts twelve small bricks on the plate, six of them two studs wide and six one stud wide, each with a different fit and its number on the front. Print them, try the studs and the underside on bricks you have and enter the number that holds best above. If another one holds better underneath, give the underside its own fit.",
   "brick.playUnderOwn": "Own fit underneath",
   "brick.playUnder": "Fit underneath (mm)",
-  "brick.playUnderHint": "Sets how tightly the tubes and pins underneath grip the studs below. The studs on top keep the other fit.",
+  "brick.playUnderHint": "Sets how tightly the tubes underneath grip the studs below. The studs on top keep the other fit.",
   "brick.playTubes": "Fit of the tubes (mm)",
   "brick.playPins": "Fit of the pins (mm)",
   "brick.playPinsHint": "The thin pins hold bricks one stud wide; the tubes hold wider ones.",
