@@ -418,5 +418,20 @@
     "guide": {
       "section": "pipeClamp"
     }
+  },
+  {
+    "title": {
+      "en": "Building bricks: thicker walls, own fit for the pins",
+      "de": "Bausteine: dickere Wände, eigene Passung für die Stifte",
+      "da": "Byggeklodser: tykkere vægge, egen pasning til stifterne"
+    },
+    "body": {
+      "en": "Your bricks do not hold when only the edge sits on studs? Set \"Wall thickness\" to 1.5 mm, and the walls touch the studs. Print a small test brick first.\n\n\"Own fit underneath\" now has one slider for the tubes and one for the thin pins under narrow bricks.",
+      "de": "Deine Steine halten nicht, wenn nur der Rand auf Noppen sitzt? Stelle „Wandstärke“ auf 1,5 mm, dann berühren die Wände die Noppen. Drucke zuerst einen kleinen Probestein.\n\n„Eigene Passung für die Unterseite“ hat jetzt je einen Regler für die Röhren und für die dünnen Stifte unter schmalen Steinen.",
+      "da": "Holder dine klodser ikke, når kun kanten sidder på knopper? Sæt \"Vægtykkelse\" til 1,5 mm, så rører væggene knopperne. Print først en lille prøveklods.\n\n\"Egen pasning til undersiden\" har nu en skyder til rørene og en til de tynde stifter under smalle klodser."
+    },
+    "guide": {
+      "section": "brick"
+    }
   }
 ]
