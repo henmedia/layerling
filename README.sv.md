@@ -50,11 +50,11 @@ Du kan också **köra det själv**: installera det som en app (då startar det u
 
 - **Klart att använda** – över hundra former och verktyg, alla i dina mått:
   - **Förvaring:** Gridfinity-lådor och bottenplattor, krokar, lådor och muggar för hålskivor med avlånga hål, openGrid, French cleat, verktygsinsatser från ett foto.
-  - **Kapslingar och elektronik:** Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, skruvtorn, snäpplås, lock, hålmönster.
+  - **Kapslingar och elektronik:** Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, stegmotorer, skruvtorn, snäpplås, lock, hålmönster.
   - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
   - **Lek och pyssel:** byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pepparkaksformar och gjutformar.
   - **Modellbygge:** dörrar, fönster, tak, trappor och tegelmurar.
-  - **Dekoration och skyltar:** vaser, lampskärmar, tavelramar, ytstrukturer, namnskyltar, QR-koder, punktskrift.
+  - **Dekoration och skyltar:** vaser, lampskärmar, tavelramar, ädelstenar, ytstrukturer, namnskyltar, QR-koder, punktskrift.
 - **Börja med enkla former** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt eller med två olika mått, lägg en profillist längs den och ändra eller ta bort den senare. Geometrin förblir exakt.
 - **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, smält ihop, adapter, snitt.

@@ -50,11 +50,11 @@ Lahko ga tudi **poganjaš sam**: namesti ga kot aplikacijo (takrat se zažene br
 
 - **Pripravljeno za uporabo** – več kot sto oblik in orodij, vsako v meri, ki jo potrebuješ:
   - **Shranjevanje:** škatle in osnovne plošče Gridfinity, kljuke, škatle in lončki za perforirane plošče s podolgovatimi luknjami, openGrid, French cleat, vložki za orodje po fotografiji.
-  - **Ohišja in elektronika:** Raspberry Pi in druge plošče, odprtine za priključke USB, HDMI in omrežje, ventilatorji, vijačni stebri, zaskočne kljukice, pokrovi, vzorci lukenj.
+  - **Ohišja in elektronika:** Raspberry Pi in druge plošče, odprtine za priključke USB, HDMI in omrežje, ventilatorji, koračni motorji, vijačni stebri, zaskočne kljukice, pokrovi, vzorci lukenj.
   - **Mehanika:** navoji, vijaki in matice, zobniki, jermenice, vzmeti, tečaji, energijske verige, nosilci in profili z utori.
   - **Igra in ustvarjanje:** gradbene kocke, ki se prilegajo tistim, ki jih že imaš, s figurami, steze za frnikole, flexi figure, modelčki za piškote in kalupi.
   - **Makete:** vrata, okna, strehe, stopnice in opečni zidovi.
-  - **Okrasje in napisi:** vaze, senčniki, okvirji za slike, površinske teksture, imenske ploščice, kode QR, brajica.
+  - **Okrasje in napisi:** vaze, senčniki, okvirji za slike, dragi kamni, površinske teksture, imenske ploščice, kode QR, brajica.
 - **Začni s preprostimi oblikami** – povleci oblike na ploščo, spremeni jih v luknje, združi v skupino, poravnaj, pripni na druge dele, z Alt-povleci naredi kopijo. Po potrebi vnesi natančne mere in položaje, postavi delovno ravnino na katero koli ploskev, oblike postavljaj na poševne ploskve. Dolg seznam predmetov uredi z mapami.
 - **Dokončaj robove** – posnemi ali zaokroži kateri koli rob, ga zaobli vbočeno ali z dvema različnima merama, vzdolž njega potegni okrasno letev in jo pozneje spremeni ali odstrani. Geometrija ostane natančna.
 - **Riši in oblikuj** – skice z natančnimi dolžinami in koti, ki jih z izvlekom, vrtenjem, potjo ali prehodom spremeniš v telesa; fotografija, prerisana v črte. Telo izdolbi na enakomerno steno, ga razdeli ali raztegni na ravnini, odmakni, izsekaj, naredi ovojnico, zlij, dodaj adapter, naredi logični presek.

@@ -50,11 +50,11 @@ Můžete si ho také **provozovat sami**: nainstalujte ho jako aplikaci (pak se 
 
 - **Připraveno k použití** – přes sto tvarů a nástrojů, každý v rozměrech, které potřebujete:
   - **Ukládání:** boxy a základní desky Gridfinity, háčky, krabičky a pohárky na děrované desky, openGrid, lišty French cleat, vložky na nářadí vytvořené z fotografie.
-  - **Krabičky a elektronika:** Raspberry Pi a další desky, otvory pro USB, HDMI a síťové konektory, ventilátory, sloupky pro šrouby, zacvakávací spoje, víka, vzory otvorů.
+  - **Krabičky a elektronika:** Raspberry Pi a další desky, otvory pro USB, HDMI a síťové konektory, ventilátory, krokové motory, sloupky pro šrouby, zacvakávací spoje, víka, vzory otvorů.
   - **Mechanika:** závity, šrouby a matice, ozubená kola, řemenice, pružiny, panty, energetické řetězy, nosníky a drážkované profily.
   - **Hraní a tvoření:** stavební kostky, které sednou k těm, co už máte, s figurkami, kuličkové dráhy, flexi figurky, vykrajovátka a formy.
   - **Modelářství:** dveře, okna, střechy, schodiště a cihlové zdi.
-  - **Dekorace a cedulky:** vázy, stínidla, rámečky na obrázky, povrchové textury, jmenovky, QR kódy, Braillovo písmo.
+  - **Dekorace a cedulky:** vázy, stínidla, rámečky na obrázky, drahokamy, povrchové textury, jmenovky, QR kódy, Braillovo písmo.
 - **Začněte jednoduchými tvary** – přetahujte tvary na podložku, měňte je na výřezy, slučujte je, zarovnávejte, přichytávejte k jiným dílům a tažením s klávesou Alt vytvářejte kopie. Přesné rozměry a polohy zadejte, kdykoli je potřebujete, pracovní rovinu umístěte na libovolnou plochu a tvary pokládejte i na šikmé plochy. Dlouhý seznam objektů si udržíte přehledný pomocí složek.
 - **Dokončete hrany** – zkoste nebo zaoblete libovolnou hranu, vykružte ji do vydutého tvaru nebo dvěma různými rozměry, natáhněte podél ní lištu a to vše později upravte nebo odstraňte. Geometrie zůstává přesná.
 - **Kreslete a tvarujte** – náčrty s přesnými délkami a úhly, vysunuté, rotované, protažené po dráze nebo propojené přechodem do těles; fotografie obtažená do čar. Vytvořte v tělese dutinu s rovnoměrnou stěnou, rozdělte ho nebo protáhněte v rovině, použijte odsazení, proražení, obal, slití, adaptér či průnik těles.

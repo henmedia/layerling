@@ -50,11 +50,11 @@ Vous pouvez aussi **le faire tourner vous-même** : l'installer comme une applic
 
 - **Prêt à l'emploi** – plus d'une centaine de formes et d'outils, chacun à la taille voulue :
   - **Rangement :** bacs et plaques de base Gridfinity, crochets, boîtes et gobelets pour panneaux perforés à fentes, openGrid, French cleats, range-outils créés à partir d'une photo.
-  - **Boîtiers et électronique :** Raspberry Pi et autres cartes, ouvertures pour prises USB, HDMI et réseau, ventilateurs, bossages à vis, clips à encliqueter, couvercles, motifs de trous.
+  - **Boîtiers et électronique :** Raspberry Pi et autres cartes, ouvertures pour prises USB, HDMI et réseau, ventilateurs, moteurs pas à pas, bossages à vis, clips à encliqueter, couvercles, motifs de trous.
   - **Mécanique :** filetages, vis et écrous, engrenages, poulies, ressorts, charnières, chaînes porte-câbles, poutres et profilés rainurés.
   - **Jeux et loisirs créatifs :** briques de construction compatibles avec celles que vous avez, avec des figurines, pistes à billes, figurines flexi, emporte-pièces et moules.
   - **Maquettisme :** portes, fenêtres, toits, escaliers et murs de briques.
-  - **Décoration et enseignes :** vases, abat-jour, cadres photo, textures de surface, badges nominatifs, codes QR, braille.
+  - **Décoration et enseignes :** vases, abat-jour, cadres photo, pierres précieuses, textures de surface, badges nominatifs, codes QR, braille.
 - **Commencez avec des formes simples** – glissez des formes sur le plateau, transformez-les en trous, groupez, alignez, accrochez-les à d'autres pièces, faites un Alt-glisser pour les copier. Saisissez des dimensions et des positions exactes quand vous en avez besoin, placez le plan de travail sur n'importe quelle face, posez des formes sur des faces inclinées. Gardez une longue liste d'objets ordonnée grâce aux dossiers.
 - **Finir les arêtes** – chanfreinez ou arrondissez n'importe quelle arête avec un congé, creusez-la en arrondi concave ou avec deux tailles différentes, faites courir une moulure le long de celle-ci, puis modifiez ou retirez le tout plus tard. La géométrie reste exacte.
 - **Dessiner et modeler** – des esquisses avec des longueurs et des angles exacts, extrudées, révolutionnées, menées le long d'un chemin ou reliées par une transition en volumes ; une photo décalquée en lignes. Évidez un volume avec une paroi régulière, divisez-le ou étirez-le selon un plan, décalage, poinçonnage, enveloppe, fusion, adaptateur, intersection.

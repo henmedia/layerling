@@ -50,11 +50,11 @@ Du kannst es auch **selbst betreiben**: als App installieren (dann startet es oh
 
 - **Schon alles drin** – über hundert Formen und Werkzeuge, alle in deinen Maßen:
   - **Ordnung:** Gridfinity-Boxen und -Grundplatten, Haken, Boxen und Becher für Lochwände mit Langlöchern, openGrid, French Cleat, Werkzeugeinsätze nach einem Foto.
-  - **Gehäuse und Elektronik:** Raspberry-Pi- und andere Platinen, Öffnungen für USB-, HDMI- und Netzwerkbuchsen, Lüfter, Schraubdome, Schnapphaken, Deckel, Lochmuster.
+  - **Gehäuse und Elektronik:** Raspberry-Pi- und andere Platinen, Öffnungen für USB-, HDMI- und Netzwerkbuchsen, Lüfter, Schrittmotoren, Schraubdome, Schnapphaken, Deckel, Lochmuster.
   - **Mechanik:** Gewinde, Schrauben und Muttern, Zahnräder, Riemenscheiben, Federn, Scharniere, Energieketten, Träger und Nutprofile.
   - **Spielen und Basteln:** Bausteine, passend zu denen, die du schon hast, mit Figuren, dazu Murmelbahnen, Flexi-Figuren, Ausstechformen und Gussformen.
   - **Modellbau:** Türen, Fenster, Dächer, Treppen und Ziegelmauern.
-  - **Deko und Schilder:** Vasen, Lampenschirme, Bilderrahmen, Oberflächentexturen, Namensschilder, QR-Codes, Blindenschrift.
+  - **Deko und Schilder:** Vasen, Lampenschirme, Bilderrahmen, Edelsteine, Oberflächentexturen, Namensschilder, QR-Codes, Blindenschrift.
 - **Mit einfachen Formen anfangen** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen. Ordner halten eine lange Objektliste übersichtlich.
 - **Kanten fertig machen** – jede Kante fasen oder verrunden, auch nach innen gewölbt oder mit zwei verschiedenen Maßen, eine Zierleiste daran entlangführen und später ändern oder wieder entfernen. Die Geometrie bleibt exakt.
 - **Zeichnen und formen** – Skizzen mit genauen Längen und Winkeln, extrudiert, gedreht, entlang eines Pfads gezogen oder zu einem Übergang verbunden; ein Foto in Linien nachgezeichnet. Einen Körper auf gleichmäßige Wand aushöhlen, an einer Ebene teilen oder strecken, versetzen, stanzen, umhüllen, verschmelzen, mit einem Adapter verbinden, schneiden.

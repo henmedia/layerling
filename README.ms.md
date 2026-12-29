@@ -50,11 +50,11 @@ Anda juga boleh **menjalankannya sendiri**: pasang sebagai aplikasi (ia kemudian
 
 - **Sedia digunakan** – lebih seratus bentuk dan alat, masing-masing dalam saiz yang anda perlukan:
   - **Penyimpanan:** bekas dan plat tapak Gridfinity, cangkuk, kotak dan cawan untuk papan pasak berlubang slot, openGrid, French cleat, sisipan alat yang dibuat daripada foto.
-  - **Sarung dan elektronik:** Raspberry Pi dan papan lain, bukaan untuk soket USB, HDMI dan rangkaian, kipas, bos skru, snap-fit, penutup, corak lubang.
+  - **Sarung dan elektronik:** Raspberry Pi dan papan lain, bukaan untuk soket USB, HDMI dan rangkaian, kipas, motor pelangkah, bos skru, snap-fit, penutup, corak lubang.
   - **Mekanik:** ulir, skru dan nat, gear, takal, spring, engsel, rantai tenaga, rasuk dan profil berslot.
   - **Permainan dan kraf:** blok binaan yang serasi dengan yang anda sudah ada, lengkap dengan figura, landasan guli, figura flexi, pemotong biskut dan acuan.
   - **Pembinaan model:** pintu, tingkap, bumbung, tangga dan dinding bata.
-  - **Hiasan dan papan tanda:** pasu, terendak lampu, bingkai gambar, tekstur permukaan, tag nama, kod QR, Braille.
+  - **Hiasan dan papan tanda:** pasu, terendak lampu, bingkai gambar, batu permata, tekstur permukaan, tag nama, kod QR, Braille.
 - **Mulakan dengan bentuk ringkas** – seret bentuk ke atas plat, jadikan lubang, kumpulkan, jajarkan, lekapkan pada bahagian lain, Alt-seret untuk salinan. Taipkan saiz dan kedudukan yang tepat apabila perlu, letakkan platform kerja pada mana-mana muka, letakkan bentuk pada muka yang condong. Kemaskan senarai objek yang panjang dengan folder.
 - **Kemaskan tepi** – buat chamfer atau fillet pada mana-mana tepi, bulatkan secara cekung atau dengan dua saiz berbeza, pasang kumai di sepanjangnya, dan ubah atau buang kemudian. Geometri kekal tepat.
 - **Lukis dan bentuk** – lakaran dengan panjang dan sudut yang tepat, diekstrusi, diputar, disapu atau di-loft menjadi badan; foto yang dijejak menjadi garisan. Ronggakkan badan kepada dinding yang sekata, pisahkan atau regangkan pada satah, ofset, penebuk, hull, adun, penyesuai, persilangan.

@@ -50,11 +50,11 @@ Poți și să **îl rulezi tu**: instalează-l ca aplicație (atunci pornește f
 
 - **Gata de folosit** – peste o sută de forme și unelte, fiecare la dimensiunea de care ai nevoie:
   - **Depozitare:** cutii și plăci de bază Gridfinity, cârlige, cutii și pahare pentru panouri perforate cu fante, openGrid, șine French cleat, inserții pentru unelte făcute dintr-o fotografie.
-  - **Carcase și electronică:** Raspberry Pi și alte plăci, decupaje pentru mufe USB, HDMI și de rețea, ventilatoare, bosaje pentru șuruburi, îmbinări cu clips, capace, modele de găuri.
+  - **Carcase și electronică:** Raspberry Pi și alte plăci, decupaje pentru mufe USB, HDMI și de rețea, ventilatoare, motoare pas cu pas, bosaje pentru șuruburi, îmbinări cu clips, capace, modele de găuri.
   - **Mecanică:** filete, șuruburi și piulițe, roți dințate, fulii, arcuri, balamale, lanțuri portcablu, grinzi și profile canelate.
   - **Joacă și meșteșug:** cărămizi de construit care se potrivesc cu cele pe care le ai, cu figurine, piste pentru bile, figurine flexi, tăietoare de biscuiți și matrițe.
   - **Modelism:** uși, ferestre, acoperișuri, scări și ziduri de cărămidă.
-  - **Decorațiuni și plăcuțe:** vaze, abajururi, rame foto, texturi de suprafață, plăcuțe cu nume, coduri QR, Braille.
+  - **Decorațiuni și plăcuțe:** vaze, abajururi, rame foto, pietre prețioase, texturi de suprafață, plăcuțe cu nume, coduri QR, Braille.
 - **Începe cu forme simple** – trage forme pe platformă, transformă-le în găuri, grupează-le, aliniază-le, prinde-le de alte piese, trage cu Alt ca să faci o copie. Introdu dimensiuni și poziții exacte când ai nevoie de ele, pune planul de lucru pe orice față, așază formele pe fețe înclinate. Ține o listă lungă de obiecte ordonată cu dosare.
 - **Finisează muchiile** – teșește sau rotunjește orice muchie, rotunjește-o concav sau cu două dimensiuni diferite, trage o baghetă de-a lungul ei și schimbă sau elimină finisajul mai târziu. Geometria rămâne exactă.
 - **Desenează și modelează** – schițe cu lungimi și unghiuri exacte, extrudate, rotite, trase de-a lungul unui traseu sau unite în corpuri prin trecere între profile; o fotografie transformată în linii. Scobește un corp la o grosime uniformă a peretelui, împarte-l sau întinde-l la un plan, decalaj, ștanțare, învelitoare, tranziție, adaptor, intersecție.

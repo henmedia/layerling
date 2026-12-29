@@ -50,11 +50,11 @@ Voit myös **ajaa sitä itse**: asenna se sovellukseksi (silloin se käynnistyy 
 
 - **Käyttövalmista** – yli sata muotoa ja työkalua, kukin tarvitsemassasi koossa:
   - **Säilytys:** Gridfinity-laatikot ja pohjalevyt, koukut, laatikot ja kupit pitkäreikäisille reikälevyille, openGrid, French cleat -listat, valokuvasta tehdyt työkalusisäosat.
-  - **Kotelot ja elektroniikka:** Raspberry Pi ja muut kortit, aukot USB-, HDMI- ja verkkoliittimille, tuulettimet, ruuvitapit, napsautusliitokset, kannet, reikäkuviot.
+  - **Kotelot ja elektroniikka:** Raspberry Pi ja muut kortit, aukot USB-, HDMI- ja verkkoliittimille, tuulettimet, askelmoottorit, ruuvitapit, napsautusliitokset, kannet, reikäkuviot.
   - **Mekaniikka:** kierteet, ruuvit ja mutterit, hammaspyörät, hihnapyörät, jouset, saranat, kaapeliketjut, palkit ja uraprofiilit.
   - **Leikki ja askartelu:** omiin palikoihisi sopivat rakennuspalikat hahmoineen, kuularadat, taipuisat hahmot, piparkakkumuotit ja valumuotit.
   - **Pienoismallit:** ovet, ikkunat, katot, portaat ja tiiliseinät.
-  - **Koristeet ja kyltit:** maljakot, lampunvarjostimet, kuvakehykset, pintakuviot, nimikyltit, QR-koodit, pistekirjoitus.
+  - **Koristeet ja kyltit:** maljakot, lampunvarjostimet, kuvakehykset, jalokivet, pintakuviot, nimikyltit, QR-koodit, pistekirjoitus.
 - **Aloita yksinkertaisista muodoista** – vedä muotoja alustalle, muuta ne rei'iksi, ryhmitä, kohdista, tartu muihin osiin, tee kopio Alt-vedolla. Kirjoita tarvittaessa tarkat mitat ja sijainnit, aseta työtaso mille tahansa pinnalle ja laske muotoja kalteville pinnoille. Pidä pitkä kohdeluettelo järjestyksessä kansioiden avulla.
 - **Viimeistele särmät** – viistä tai pyöristä mikä tahansa särmä, pyöristä se koveraksi tai kahdella eri mitalla, aja sitä pitkin koristelista (**Lista**-työkalu) ja muuta tai poista se myöhemmin. Geometria pysyy tarkkana.
 - **Piirrä ja muotoile** – tarkkamittaisia luonnoksia pituuksin ja kulmin, pursotettuina, pyöräytettyinä, pyyhkäistyinä tai loft-menetelmällä kappaleiksi; valokuva jäljitettynä viivoiksi. Koverra kappale ontoksi tasaisella seinämällä, jaa tai venytä se tasolla, tee siirtymä (offset), lävistä, kupera verho, sulauta yhteen, sovitin, leikkaus.

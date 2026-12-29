@@ -50,11 +50,11 @@ Também podes **executá-lo por tua conta**: instalá-lo como aplicação (que d
 
 - **Pronto a usar** – mais de cem formas e ferramentas, cada uma na medida de que precisas:
   - **Arrumação:** caixas e bases Gridfinity, ganchos, caixas e copos para painéis perfurados com ranhuras, openGrid, French cleat, organizadores de ferramentas feitos a partir de uma fotografia.
-  - **Caixas e eletrónica:** placas Raspberry Pi e outras, aberturas para tomadas USB, HDMI e de rede, ventoinhas, pilares de fixação, encaixes por pressão, tampas, padrões de furos.
+  - **Caixas e eletrónica:** placas Raspberry Pi e outras, aberturas para tomadas USB, HDMI e de rede, ventoinhas, motores de passo, pilares de fixação, encaixes por pressão, tampas, padrões de furos.
   - **Mecânica:** roscas, parafusos e porcas, engrenagens, polias, molas, dobradiças, calhas porta-cabos, vigas e perfis com ranhura.
   - **Brincar e criar:** blocos de construção que encaixam nos que já tens, com figuras, pistas de berlindes, figuras flexíveis, cortadores de bolachas e moldes.
   - **Maquetes:** portas, janelas, telhados, escadas e muros de tijolo.
-  - **Decoração e placas:** vasos, abajures, molduras para fotografias, texturas de superfície, etiquetas com nome, códigos QR, braille.
+  - **Decoração e placas:** vasos, abajures, molduras para fotografias, gemas, texturas de superfície, etiquetas com nome, códigos QR, braille.
 - **Começar com formas simples** – arrasta formas para a base, transforma-as em formas de corte, agrupa, alinha, ajusta-as a outras peças e arrasta com Alt para copiar. Escreve medidas e posições exatas quando precisares, coloca o plano de trabalho em qualquer face e assenta formas em faces inclinadas. Mantém arrumada uma lista longa de objetos com pastas.
 - **Acabar as arestas** – chanfra ou arredonda qualquer aresta, torna o arredondamento côncavo ou com duas medidas diferentes, aplica uma moldura ao longo dela e altera-o ou remove-o mais tarde. A geometria mantém-se exata.
 - **Desenhar e dar forma** – esboços com comprimentos e ângulos exatos, que se transformam em sólidos por extrusão, revolução, varrimento ou transição entre perfis; uma fotografia decalcada em linhas. Cria uma cavidade num sólido com parede uniforme, divide-o ou estica-o num plano, aplica um desfasamento, punciona, cria a envolvente convexa, funde, faz um adaptador ou interseta.

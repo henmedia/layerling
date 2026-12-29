@@ -50,11 +50,11 @@ Du kan også **køre det selv**: installér det som en app (så starter det uden
 
 - **Klar til brug** – over hundrede former og værktøjer, hver i den størrelse, du har brug for:
   - **Opbevaring:** Gridfinity-kasser og -bundplader, kroge, æsker og bægre til hulplader med slidser, openGrid, French cleats, værktøjsindlæg lavet ud fra et foto.
-  - **Kabinetter og elektronik:** Raspberry Pi og andre printkort, åbninger til USB-, HDMI- og netværksstik, blæsere, skruetårne, snapsamlinger, låg, hulmønstre.
+  - **Kabinetter og elektronik:** Raspberry Pi og andre printkort, åbninger til USB-, HDMI- og netværksstik, blæsere, stepmotorer, skruetårne, snapsamlinger, låg, hulmønstre.
   - **Mekanik:** gevind, skruer og møtrikker, tandhjul, remskiver, fjedre, hængsler, energikæder, bjælker og sporprofiler.
   - **Leg og hobby:** byggeklodser, der passer til dem, du har, med figurer, kuglebaner, flexi-figurer, småkageudstikkere og støbeforme.
   - **Modelbyggeri:** døre, vinduer, tage, trapper og murstensvægge.
-  - **Pynt og skilte:** vaser, lampeskærme, billedrammer, overfladeteksturer, navneskilte, QR-koder, punktskrift.
+  - **Pynt og skilte:** vaser, lampeskærme, billedrammer, ædelsten, overfladeteksturer, navneskilte, QR-koder, punktskrift.
 - **Start med enkle former** – træk former hen på pladen, gør dem til huller, gruppér, justér, snap til andre dele, Alt-træk for at lave en kopi. Skriv præcise mål og positioner, når du har brug for det, læg arbejdsplanet på en hvilken som helst flade, og sæt former ned på skrå flader. Hold en lang objektliste overskuelig med mapper.
 - **Gør kanterne færdige** – fas eller afrund enhver kant, rund den indad (konkavt) eller med to forskellige mål, læg en pynteliste langs den, og ændr eller fjern det senere. Geometrien forbliver eksakt.
 - **Tegn og form** – skitser med præcise længder og vinkler, ekstruderet, revolveret, sweepet eller lavet til legemer med overgange; et foto kalkeret til linjer. Udhul et legeme til en ensartet vægtykkelse, del eller stræk det ved et plan, forskyd, udstans, lav hylster, sammensmelt, adapter, fælles del.
