@@ -5,6 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
 import { useLanguage } from "@/lib/useLanguage";
@@ -59,9 +60,7 @@ export function SupportRibPanel({
         : t("supportRib.building");
   const maxHeight = face ? Math.max(1, Math.floor(face.high * 2) / 2) : 100;
   const slider = (key: keyof SupportRibSettings, label: string, value: number, min: number, max: number, step: number, hint?: string) => (
-    <div title={hint}>
-      <EdgeModifierSlider label={label} value={value} min={min} max={max} step={step} workspace={workspace} length onChange={(next) => onChange({ [key]: next } as Partial<SupportRibSettings>)} />
-    </div>
+    <EdgeModifierSlider label={label} hint={hint} value={value} min={min} max={max} step={step} workspace={workspace} length onChange={(next) => onChange({ [key]: next } as Partial<SupportRibSettings>)} />
   );
 
   return (
@@ -103,7 +102,7 @@ export function SupportRibPanel({
 
       <label className="edge-modifier-check" title={t("supportRib.bundleHint")}>
         <input type="checkbox" checked={settings.bundle} onChange={(event) => onChange({ bundle: event.currentTarget.checked })} />
-        <span>{t("supportRib.bundle")}</span>
+        <span {...settingHintProps(t("supportRib.bundle"), t("supportRib.bundleHint"))}>{t("supportRib.bundle")}</span>
       </label>
 
       <div className="edge-modifier-footer">

@@ -10,6 +10,7 @@ import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumb
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps, type SettingPictureId } from "@/lib/settingHelpCard";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import type { PlateEdgeOverhang } from "@/lib/overhangFigures";
 import { useLanguage } from "@/lib/useLanguage";
@@ -120,6 +121,8 @@ export function EdgeFeatureHistory({
 
 export function EdgeModifierSlider({
   label,
+  hint,
+  picture,
   value,
   min,
   max,
@@ -136,6 +139,8 @@ export function EdgeModifierSlider({
   onChange,
 }: {
   label: string;
+  hint?: string;
+  picture?: SettingPictureId;
   value: number;
   min: number;
   max: number;
@@ -250,7 +255,7 @@ export function EdgeModifierSlider({
   return (
     <label className="edge-modifier-field edge-modifier-slider range-property" style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className="range-property-header">
-        <span className="range-property-name">{label}</span>
+        <span className="range-property-name" {...settingHintProps(label, hint, picture)}>{label}</span>
         <span className="range-value-control">
           <input
             ref={numberInputRef}
@@ -559,6 +564,7 @@ export function EdgeModifierPanel({
               className={kind === "chamfillet" ? "active" : ""}
               disabled={!prepared}
               title={t("edge.chamfilletHint")}
+              {...settingHintProps(t("edge.chamfillet"), t("edge.chamfilletHint"), "chamfer-vs-fillet")}
               onClick={() => onKindChange("chamfillet")}
             >
               {t("edge.chamfillet")}
@@ -571,28 +577,28 @@ export function EdgeModifierPanel({
       {kind === "fillet" && onConcaveChange ? (
         <label className="edge-modifier-check" title={t("edge.concaveHint")}>
           <input type="checkbox" checked={concave} disabled={!prepared} onChange={(event) => onConcaveChange(event.currentTarget.checked)} />
-          <span>{t("edge.concave")}</span>
+          <span {...settingHintProps(t("edge.concave"), t("edge.concaveHint"), "edge-concave")}>{t("edge.concave")}</span>
         </label>
       ) : null}
 
       {outwardAvailable && onOutwardChange ? (
         <label className="edge-modifier-check" title={t("edge.outwardHint")}>
           <input type="checkbox" checked={outwardOn} disabled={!prepared} onChange={(event) => onOutwardChange(event.currentTarget.checked)} />
-          <span>{t("edge.outward")}</span>
+          <span {...settingHintProps(t("edge.outward"), t("edge.outwardHint"))}>{t("edge.outward")}</span>
         </label>
       ) : null}
 
       {kind === "fillet" && onEndAmountChange && !concave && !outwardOn && !uneven ? (
         <label className="edge-modifier-check" title={t("edge.variableRadiusHint")}>
           <input type="checkbox" checked={variable} disabled={!prepared} onChange={(event) => onEndAmountChange(event.currentTarget.checked ? Number.NaN : null)} />
-          <span>{t("edge.variableRadius")}</span>
+          <span {...settingHintProps(t("edge.variableRadius"), t("edge.variableRadiusHint"))}>{t("edge.variableRadius")}</span>
         </label>
       ) : null}
 
       {kind === "fillet" && onSideAmountChange && !concave && !outwardOn && !variable ? (
         <label className="edge-modifier-check" title={t("edge.unevenHint")}>
           <input type="checkbox" checked={uneven} disabled={!prepared} onChange={(event) => onSideAmountChange(event.currentTarget.checked ? Number.NaN : null)} />
-          <span>{t("edge.uneven")}</span>
+          <span {...settingHintProps(t("edge.uneven"), t("edge.unevenHint"))}>{t("edge.uneven")}</span>
         </label>
       ) : null}
 
@@ -671,13 +677,13 @@ export function EdgeModifierPanel({
       {onlyVisibleEdgesOption?.visible !== false ? (
         <label className="edge-modifier-check" title={t("edge.onlyVisibleEdgesHint")}>
           <input type="checkbox" checked={onlyVisibleEdges} disabled={!prepared || onlyVisibleEdgesOption?.locked} onChange={(event) => onOnlyVisibleEdgesChange(event.currentTarget.checked)} />
-          <span>{t("edge.onlyVisibleEdges")}</span>
+          <span {...settingHintProps(t("edge.onlyVisibleEdges"), t("edge.onlyVisibleEdgesHint"))}>{t("edge.onlyVisibleEdges")}</span>
         </label>
       ) : null}
 
       <label className="edge-modifier-check" title={t("edge.tangentChainsHint")}>
         <input type="checkbox" checked={tangentChain} disabled={!prepared} onChange={(event) => onTangentChainChange(event.currentTarget.checked)} />
-        <span>{t("edge.tangentChains")}</span>
+        <span {...settingHintProps(t("edge.tangentChains"), t("edge.tangentChainsHint"))}>{t("edge.tangentChains")}</span>
       </label>
       {impliedEdgeCount > 0 && !moulding ? (
         // The kernel always carries a chamfer or fillet on along edges that continue smoothly;

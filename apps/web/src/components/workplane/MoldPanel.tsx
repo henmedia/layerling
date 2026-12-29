@@ -6,6 +6,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { numberLocale, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
 import { findingKindName, findingRemedy, findingValueText } from "@/components/workplane/findingText";
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
@@ -195,7 +196,7 @@ export function MoldPanel({
 
       <>
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("mold.kind")}>
-          <span>{t("mold.kind")}</span>
+          <span {...settingHintProps(t("mold.kind"), t(`mold.kindHint.${kind}`))}>{t("mold.kind")}</span>
           <div className="shell-opening-options">
             {MOLD_KINDS.map((option) => (
               <button
@@ -229,7 +230,7 @@ export function MoldPanel({
           {four ? null : (<>
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.autoParting} disabled={busy} onChange={(event) => onChange({ autoParting: event.target.checked })} />
-            <span>{t("mold.autoParting")}</span>
+            <span {...settingHintProps(t("mold.autoParting"), t("mold.autoPartingHint"))}>{t("mold.autoParting")}</span>
           </label>
           {settings.autoParting ? <span className="shell-openings-summary">{t("mold.autoPartingHint")}</span> : (<>
             {slider("parting", 1, t("mold.parting"), "%")}
@@ -247,7 +248,7 @@ export function MoldPanel({
           {four || seam ? null : (
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.ownOpenings} disabled={busy} onChange={(event) => onChange({ ownOpenings: event.target.checked })} />
-            <span>{t("mold.ownOpenings")}</span>
+            <span {...settingHintProps(t("mold.ownOpenings"), t("mold.ownOpeningsHint"))}>{t("mold.ownOpenings")}</span>
           </label>
           )}
           {own ? (<>
@@ -370,7 +371,7 @@ export function MoldPanel({
           {directionRadio(STRAIGHT_DIRECTIONS)}
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.autoParting} disabled={busy} onChange={(event) => onChange({ autoParting: event.target.checked })} />
-            <span>{t("mold.autoParting")}</span>
+            <span {...settingHintProps(t("mold.autoParting"), t("mold.autoPartingHint"))}>{t("mold.autoParting")}</span>
           </label>
           {settings.autoParting ? hint(t("mold.autoPartingHint")) : (<>
             {slider("parting", 1, t("mold.parting"), "%")}

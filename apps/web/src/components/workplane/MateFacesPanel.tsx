@@ -5,6 +5,7 @@ import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { MateAxes, MateMode } from "@/lib/mateFaces";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -131,7 +132,7 @@ export function MateFacesPanel({
           />
           <label className="edge-modifier-check" title={t("mate.centerHint")}>
             <input type="checkbox" checked={center} onChange={(event) => onCenterChange(event.currentTarget.checked)} />
-            {t("mate.center")}
+            <span {...settingHintProps(t("mate.center"), t("mate.centerHint"))}>{t("mate.center")}</span>
           </label>
         </>
       )}

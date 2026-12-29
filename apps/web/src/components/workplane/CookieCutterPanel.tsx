@@ -5,6 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -66,7 +67,7 @@ export function CookieCutterPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("cookieCutter.support")}>
-        <span>{t("cookieCutter.support")}</span>
+        <span {...settingHintProps(t("cookieCutter.support"), t(settings.support === "plate" ? "cookieCutter.supportPlateHint" : "cookieCutter.supportBridgesHint"))}>{t("cookieCutter.support")}</span>
         <div className="shell-opening-options">
           {SUPPORTS.map((option) => (
             <button
@@ -101,6 +102,7 @@ export function CookieCutterPanel({
 
       <EdgeModifierSlider
         label={t("cookieCutter.fillet")}
+        hint={t("cookieCutter.filletHint")}
         value={settings.fillet}
         min={0}
         max={3}
@@ -114,6 +116,7 @@ export function CookieCutterPanel({
 
       <EdgeModifierSlider
         label={t("cookieCutter.imprint")}
+        hint={t("cookieCutter.imprintHint")}
         value={settings.imprint}
         min={0}
         max={12}

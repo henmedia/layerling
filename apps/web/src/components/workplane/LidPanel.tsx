@@ -139,6 +139,7 @@ import {
 } from "@/lib/lidTool";
 import { MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchMeasures } from "@/lib/lidLatch";
 import { numberLocale, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { useLanguage } from "@/lib/useLanguage";
@@ -313,7 +314,7 @@ export function LidPanel({
       {replaces ? <span className="shell-openings-summary" role="status" data-testid="lid-replaces">{t("lid.replacesHint")}</span> : null}
       {otherEnd && !replaces ? <span className="shell-openings-summary" role="status" data-testid="lid-other-end">{t("lid.otherEndHint")}</span> : null}
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.type")}>
-        <span>{t("lid.type")}</span>
+        <span {...settingHintProps(t("lid.type"), t(`lid.type.${settings.type}Hint`))}>{t("lid.type")}</span>
         <div className="shell-opening-options">
           {LID_TYPES.map((option) => (
             <button
@@ -336,7 +337,7 @@ export function LidPanel({
       {/* A screw lid's thread is its own or a standard bottle's or jar's. */}
       {screw ? (
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.threadStandard")}>
-          <span>{t("lid.threadStandard")}</span>
+          <span {...settingHintProps(t("lid.threadStandard"), settings.threadStandard === "own" ? undefined : t(`lid.threadStandardHint.${settings.threadStandard}`))}>{t("lid.threadStandard")}</span>
           <div className="shell-opening-options">
             {LID_THREAD_STANDARDS.map((option) => (
               <button

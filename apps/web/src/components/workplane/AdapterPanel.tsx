@@ -6,6 +6,7 @@ import { Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { ADAPTER_INSIDES, ADAPTER_LIMITS, ADAPTER_SIDES, type AdapterOptions, type AdapterSide, type AdapterSideChoice } from "@/lib/adapterOptions";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -110,12 +111,13 @@ export function AdapterPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.keepSize} disabled={busy} onChange={(event) => onChange({ keepSize: event.currentTarget.checked })} />
-        <span>{t("adapter.keepSize")}</span>
+        <span {...settingHintProps(t("adapter.keepSize"), t("adapter.keepSizeHint"))}>{t("adapter.keepSize")}</span>
       </label>
       <span className="shell-openings-summary">{t("adapter.keepSizeHint")}</span>
 
       <EdgeModifierSlider
         label={t("adapter.reach")}
+        hint={t("adapter.reachHint")}
         value={settings.reach}
         min={ADAPTER_LIMITS.reach.min}
         max={ADAPTER_LIMITS.reach.max}

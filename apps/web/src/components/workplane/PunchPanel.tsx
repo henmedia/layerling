@@ -146,6 +146,7 @@ export function PunchPanel({
         <>
           <EdgeModifierSlider
             label={t("punch.depth")}
+            hint={t("punch.depthHint")}
             value={clampedDepth}
             min={MIN_PUNCH_DEPTH}
             max={safeMaxDepth}
@@ -161,6 +162,8 @@ export function PunchPanel({
 
       <EdgeModifierSlider
         label={t("punch.clearance")}
+        hint={t("punch.clearanceHint")}
+        picture="clearance"
         value={clearance}
         min={0}
         max={MAX_PUNCH_CLEARANCE}

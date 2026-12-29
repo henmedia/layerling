@@ -5,6 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import { FACE_TOOL_MAX_DEPTH, FACE_TOOL_MAX_INSET, FACE_TOOL_MAX_RADIUS, FACE_TOOL_MIN_DEPTH, type FaceToolDirection, type FaceToolSettings } from "@/lib/faceTool";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -127,7 +128,7 @@ export function FaceToolPanel({
 
       <label className="edge-modifier-check" title={t("faceTool.separateHint")}>
         <input type="checkbox" checked={settings.separate} onChange={(event) => onChange({ separate: event.currentTarget.checked })} />
-        <span>{t("faceTool.separate")}</span>
+        <span {...settingHintProps(t("faceTool.separate"), t("faceTool.separateHint"))}>{t("faceTool.separate")}</span>
       </label>
 
       <div className="edge-modifier-footer">

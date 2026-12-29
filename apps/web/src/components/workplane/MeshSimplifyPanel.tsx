@@ -9,6 +9,7 @@ import { cameraButtonsFor, guardOrbitCameraDrags, installDragZoom, leftButtonCam
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
@@ -553,7 +554,7 @@ export function MeshSimplifyPanel({
               }
             }}
           />
-          <span>{t("simplify.keepEdges")}</span>
+          <span {...settingHintProps(t("simplify.keepEdges"), t("simplify.keepEdgesHint"))}>{t("simplify.keepEdges")}</span>
         </label>
         <label className="mesh-compare-slider">
           <span>{t("simplify.keep")}</span>

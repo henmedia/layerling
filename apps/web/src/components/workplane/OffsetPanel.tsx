@@ -6,6 +6,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeFeatureHistory, EdgeModifierSlider, type EdgeHistoryOption } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { OffsetCopyRole } from "@/lib/offsetCopy";
 import { useLanguage } from "@/lib/useLanguage";
 import type { ShellEdges, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -137,7 +138,7 @@ export function OffsetPanel({
       />
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("offset.edges")}>
-        <span>{t("offset.edges")}</span>
+        <span {...settingHintProps(t("offset.edges"), t("offset.edgesHint"))}>{t("offset.edges")}</span>
         <div className="shell-opening-options">
           {OFFSET_EDGES.map((option) => (
             <button

@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { FINISH_PRESETS, SHAPE_FINISHES, matchingFinishPreset, shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -24,7 +25,7 @@ export function FinishRows({
   const preset = matchingFinishPreset(shape);
   return (
     <div className="color-recent finish-rows" data-testid="finish-rows">
-      <span className="color-recent-label">{t("inspector.finish")}</span>
+      <span className="color-recent-label" {...settingHintProps(t("inspector.finish"), t("inspector.finishHint"))}>{t("inspector.finish")}</span>
       <div className="finish-choices" role="group" aria-label={t("inspector.finish")}>
         {[undefined, ...SHAPE_FINISHES].map((finish) => (
           <button

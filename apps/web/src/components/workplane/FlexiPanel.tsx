@@ -127,6 +127,8 @@ export function FlexiPanel({
 
       <EdgeModifierSlider
         label={t("flexi.clearance")}
+        hint={t("flexi.clearanceHint")}
+        picture="clearance"
         value={settings.clearance}
         min={MIN_FLEXI_CLEARANCE}
         max={MAX_FLEXI_CLEARANCE}

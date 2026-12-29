@@ -5,6 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { getLanguage, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { ARRAY_MAX_COUNT, ARRAY_MIN_COUNT, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayPieceCount, arrayRings, clampArrayCount, type ArrayMode, type ArraySettings } from "@/lib/shapeArray";
@@ -142,7 +143,7 @@ export function ArrayPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.mode")}>
-        <span>{t("array.mode")}</span>
+        <span {...settingHintProps(t("array.mode"), settings.mode === "row" ? t(help) : `${t(help)} ${t("array.helpLayers")}`, "array-circle")}>{t("array.mode")}</span>
         <div className="shell-opening-options">
           {ARRAY_MODES.map((option) => (
             <button
@@ -248,7 +249,7 @@ export function ArrayPanel({
             />
           ))}
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.fit")}>
-            <span>{t("array.fit")}</span>
+            <span {...settingHintProps(t("array.fit"), fitBody ? t("array.fitHint", { name: fitBody.name }) : t("array.fitNone"))}>{t("array.fit")}</span>
             <div className="shell-opening-options">
               {FIT_OPTIONS.map((option) => {
                 const active = (fitBody ? (settings.fit?.axis ?? null) : null) === option;

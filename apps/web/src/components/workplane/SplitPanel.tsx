@@ -10,6 +10,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { numberLocale, shownNumber, t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH } from "@/lib/snapFit";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
@@ -903,11 +904,12 @@ export function SplitPanel({
           {/* The chamfers help the halves find each other; off, the joint ends flush, as one in wood (Discussion #2258). */}
           <label className="edge-modifier-check" title={t("split.dovetailChamfersHint")}>
             <input type="checkbox" checked={connectors.dovetailChamfers} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailChamfers: event.currentTarget.checked })} />
-            <span>{t("split.dovetailChamfers")}</span>
+            <span {...settingHintProps(t("split.dovetailChamfers"), t("split.dovetailChamfersHint"))}>{t("split.dovetailChamfers")}</span>
           </label>
           {/* One end closed, so the joint cannot be seen from that side: a stopped dovetail (Discussion #2695). 0 leaves both ends open. */}
           <EdgeModifierSlider
             label={t("split.dovetailStop")}
+            hint={t(connectors.dovetailStop > 0 ? "split.dovetailStopHint" : "split.dovetailStopOpen")}
             value={connectors.dovetailStop}
             min={0}
             max={MAX_DOVETAIL_STOP}
@@ -936,7 +938,7 @@ export function SplitPanel({
           {/* A switch of its own, so that 0 can be asked for: lengthwise, whatever the face has room for (Discussion #2201). */}
           <label className="edge-modifier-check" title={t("split.dovetailAutoTurnHint")}>
             <input type="checkbox" checked={connectors.dovetailAutoTurn} disabled={busy} onChange={(event) => onConnectorsChange({ dovetailAutoTurn: event.currentTarget.checked })} />
-            <span>{t("split.dovetailAutoTurn")}</span>
+            <span {...settingHintProps(t("split.dovetailAutoTurn"), t("split.dovetailAutoTurnHint"))}>{t("split.dovetailAutoTurn")}</span>
           </label>
           {connectors.dovetailAutoTurn ? null : (
             <EdgeModifierSlider

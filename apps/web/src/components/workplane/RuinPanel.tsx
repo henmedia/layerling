@@ -6,6 +6,7 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import type { RuinSettings } from "@/lib/brickRuin";
 import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -66,19 +67,18 @@ export function RuinPanel({ houseName, shapeName, houseColor, shapeColor, settin
         disabled={busy}
         onChange={(value) => onChange({ ragged: value / 100 })}
       />
-      <div title={t("ruin.roughHint")}>
-        <EdgeModifierSlider
-          label={t("ruin.rough")}
-          value={Math.round(settings.rough * 100)}
-          min={0}
-          max={100}
-          step={1}
-          unit="%"
-          workspace={workspace}
-          disabled={busy}
-          onChange={(value) => onChange({ rough: value / 100 })}
-        />
-      </div>
+      <EdgeModifierSlider
+        label={t("ruin.rough")}
+        hint={t("ruin.roughHint")}
+        value={Math.round(settings.rough * 100)}
+        min={0}
+        max={100}
+        step={1}
+        unit="%"
+        workspace={workspace}
+        disabled={busy}
+        onChange={(value) => onChange({ rough: value / 100 })}
+      />
       <div className="edge-modifier-quick-actions">
         <button type="button" disabled={busy} title={t("ruin.anotherHint")} onClick={() => onChange({ seed: settings.seed + 1 })}>
           <Dices size={16} /> {t("ruin.another")}
@@ -86,7 +86,7 @@ export function RuinPanel({ houseName, shapeName, houseColor, shapeColor, settin
       </div>
       <label className="edge-modifier-check" title={t("ruin.wallHint")}>
         <input type="checkbox" checked={settings.wall} disabled={busy} onChange={(event) => onChange({ wall: event.currentTarget.checked })} />
-        <span>{t("ruin.wall")}</span>
+        <span {...settingHintProps(t("ruin.wall"), t("ruin.wallHint"))}>{t("ruin.wall")}</span>
       </label>
 
       {error ? <div className="edge-modifier-error" role="alert">{error}</div> : null}

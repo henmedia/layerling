@@ -145,6 +145,8 @@ export function CutOutPanel({
 
       <EdgeModifierSlider
         label={t("cutOut.clearance")}
+        hint={t(isMany ? "cutOut.clearanceHintMany" : "cutOut.clearanceHint")}
+        picture="clearance"
         value={clearance}
         min={0}
         max={MAX_CUT_OUT_CLEARANCE}
