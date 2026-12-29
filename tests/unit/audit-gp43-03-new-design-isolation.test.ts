@@ -12,6 +12,7 @@ const database = vi.hoisted(() => ({
 
 const editor = vi.hoisted(() => ({
   projectId: null as string | null,
+  shapesByProject: new Map<string, unknown[]>(),
   saveFailures: [] as Array<{ projectId: string | null; failure: { message: string; at: number } | null }>,
   openedMessages: [] as Array<{ projectId: string | null; msg: { projectId: string; text: string } | null }>,
   triggerShapesChange: null as null | ((shapes: unknown[]) => void),
@@ -24,6 +25,7 @@ vi.mock("@/components/LayerlingEditor", () => ({
     projectId,
     projectName,
     projectCreatedAt,
+    initialShapes,
     projectSaveFailure,
     openedMessage,
     onProjectShapesChange,
@@ -33,6 +35,7 @@ vi.mock("@/components/LayerlingEditor", () => ({
     projectId: string | null;
     projectName?: string;
     projectCreatedAt?: number;
+    initialShapes?: unknown[];
     projectSaveFailure?: { message: string; at: number } | null;
     openedMessage?: { projectId: string; text: string } | null;
     onProjectShapesChange?: (snapshot: Record<string, unknown>) => void;
@@ -40,6 +43,7 @@ vi.mock("@/components/LayerlingEditor", () => ({
     onHome?: (leaving?: { itemCount: number }) => void;
   }) => {
     editor.projectId = projectId;
+    if (projectId) editor.shapesByProject.set(projectId, initialShapes ?? []);
     editor.saveFailures.push({ projectId, failure: projectSaveFailure ?? null });
     editor.openedMessages.push({ projectId, msg: openedMessage ?? null });
     editor.triggerShapesChange = onProjectShapesChange
@@ -138,6 +142,7 @@ const server = {
   setting: null as null | "on" | "always",
   putGate: null as null | Promise<void>,
   failPut: false,
+  deletedUrls: [] as string[],
 };
 
 beforeEach(() => {
@@ -147,6 +152,7 @@ beforeEach(() => {
   database.stored.clear();
   database.failIds.clear();
   editor.projectId = null;
+  editor.shapesByProject.clear();
   editor.saveFailures = [];
   editor.openedMessages = [];
   editor.triggerShapesChange = null;
@@ -156,6 +162,7 @@ beforeEach(() => {
   server.setting = null;
   server.putGate = null;
   server.failPut = false;
+  server.deletedUrls = [];
   forgetProjectPackingCaches();
   Object.defineProperty(window, "indexedDB", { configurable: true, value: { open: () => { throw new Error("none"); }, databases: async () => [] } });
   window.matchMedia = vi.fn().mockImplementation((media: string) => ({ matches: false, media, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
@@ -165,7 +172,12 @@ beforeEach(() => {
     if (url.startsWith("/api/server-defaults")) return json({ theme: null, newDesignsOnServer: server.setting, simpleMode: null });
     if (!url.startsWith("/api/shared-projects")) return json({}, 404);
     if (!server.enabled) return json({ enabled: false });
-    if ((init?.method ?? "GET").toUpperCase() === "POST") {
+    const method = (init?.method ?? "GET").toUpperCase();
+    if (method === "DELETE") {
+      server.deletedUrls.push(url);
+      return json({ ok: true }, 200);
+    }
+    if (method === "POST") {
       if (server.putGate) await server.putGate;
       if (server.failPut) return json({ error: "Server read only" }, 500);
       return json({ project: { path: "", fileName: "New.lyl", name: "New", updatedAt: 1, size: 1, revision: "r1" } }, 201);
@@ -300,5 +312,105 @@ describe("audit gp43-03: new design isolation on save refusal and cancelled serv
     // Server upload failed and user had already left: no orphan empty design in projects or IDB.
     expect(storedCards().map((c) => c.id)).toEqual(["old-s"]);
     expect([...database.stored.keys()]).toEqual(["old-s"]);
+  }, 30_000);
+
+  it("cleans up local and server empty design when slow putProjectOnServer succeeds after user pressed Home mid-flight", async () => {
+    server.enabled = true;
+    server.setting = "always";
+    server.failPut = false;
+    let releasePut!: () => void;
+    server.putGate = new Promise<void>((resolve) => { releasePut = resolve; });
+
+    const existingBytes = await exportLylProject({
+      projectId: "old-s2",
+      projectName: "OldServer2",
+      createdAt: 1_700_000_000_000,
+      modifiedAt: 1_700_000_000_000,
+      shapes: [box(0)],
+      history: [],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+      compressionLevel: 1,
+    });
+    database.stored.set("old-s2", { id: "old-s2", revision: 1_700_000_000_000, updatedAt: 1_700_000_000_000, lylPackage: existingBytes });
+    window.localStorage.setItem("layerling.projects", JSON.stringify([{
+      id: "old-s2", name: "OldServer2", createdAt: 1_700_000_000_000, updatedAt: 1_700_000_000_000, revision: 1_700_000_000_000,
+      shapes: 1, accent: "cyan", thumbnailUrl: null, workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0, folderId: null,
+    }]));
+
+    host = document.body.appendChild(document.createElement("div"));
+    root = createRoot(host);
+    await act(async () => { root!.render(createElement(Home)); });
+    await until(() => expect(host!.querySelector(".project-card-open")).toBeTruthy());
+
+    await act(async () => { host!.querySelector<HTMLButtonElement>(".project-card-open")!.click(); });
+    await until(() => expect(editor.projectId).toBe("old-s2"));
+
+    // Trigger New design from editor; wait until local IDB prep finished and slow POST is in flight.
+    await act(async () => { editor.triggerNewDesign!(); });
+    await until(() => expect(database.stored.size).toBe(2));
+
+    // User presses Home mid-flight before putProjectOnServer resolves.
+    await act(async () => { editor.triggerHome!(); });
+    releasePut();
+    await settle(120);
+
+    // Must not leave an orphaned empty design in projects, IDB, or on the server.
+    expect(storedCards().map((c) => c.id)).toEqual(["old-s2"]);
+    expect([...database.stored.keys()]).toEqual(["old-s2"]);
+    expect(server.deletedUrls).toHaveLength(1);
+    expect(server.deletedUrls[0]).toContain("fileName=New.lyl");
+  }, 30_000);
+
+  it("preserves unsaved shapes in memory when creating a new design while old design save hits quota", async () => {
+    const existingBytes = await exportLylProject({
+      projectId: "old-q",
+      projectName: "QuotaDesign",
+      createdAt: 1_700_000_000_000,
+      modifiedAt: 1_700_000_000_000,
+      shapes: [box(0)],
+      history: [],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+      compressionLevel: 1,
+    });
+    database.stored.set("old-q", { id: "old-q", revision: 1_700_000_000_000, updatedAt: 1_700_000_000_000, lylPackage: existingBytes });
+    window.localStorage.setItem("layerling.projects", JSON.stringify([{
+      id: "old-q", name: "QuotaDesign", createdAt: 1_700_000_000_000, updatedAt: 1_700_000_000_000, revision: 1_700_000_000_000,
+      shapes: 1, accent: "cyan", thumbnailUrl: null, workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0, folderId: null,
+    }]));
+
+    host = document.body.appendChild(document.createElement("div"));
+    root = createRoot(host);
+    await act(async () => { root!.render(createElement(Home)); });
+    await until(() => expect(host!.querySelector(".project-card-open")).toBeTruthy());
+
+    await act(async () => { host!.querySelector<HTMLButtonElement>(".project-card-open")!.click(); });
+    await until(() => expect(editor.projectId).toBe("old-q"));
+
+    // Refuse IndexedDB writes for old-q, edit shapes, and immediately trigger New design from editor.
+    database.failIds.add("old-q");
+    await act(async () => {
+      editor.triggerShapesChange!([box(0), box(25)]);
+      editor.triggerNewDesign!();
+    });
+    await until(() => expect(editor.projectId && editor.projectId !== "old-q").toBe(true));
+    await settle(80);
+
+    // Go back to dashboard and reopen old-q: edited shapes must still be intact in memory (no data loss).
+    await act(async () => { editor.triggerHome!(); });
+    await until(() => expect(host!.querySelectorAll(".project-card-open").length).toBeGreaterThanOrEqual(2));
+    const cards = [...host!.querySelectorAll<HTMLElement>(".project-card")];
+    const oldCard = cards.find((el) => el.textContent?.includes("QuotaDesign"));
+    expect(oldCard).toBeDefined();
+    await act(async () => { oldCard!.querySelector<HTMLButtonElement>(".project-card-open")!.click(); });
+    await until(() => expect(editor.projectId).toBe("old-q"));
+    expect(editor.shapesByProject.get("old-q")).toHaveLength(2);
   }, 30_000);
 });

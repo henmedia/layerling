@@ -5096,7 +5096,7 @@ export default function Home() {
         break;
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
-        if (message === t("notice.serverNameTaken", { name: named.name }) && attempt < 10) {
+        if (message === t("notice.serverNameTaken", { name: named.name }) && attempt < 10 && (!shouldOpen || shouldOpen())) {
           taken.add(named.name.toLowerCase());
           if (!queriedServer) {
             queriedServer = true;
@@ -5119,13 +5119,20 @@ export default function Home() {
         break;
       }
     }
-    if (!binding && shouldOpen && !shouldOpen()) {
+    if (shouldOpen && !shouldOpen()) {
       setProjectShapesById((current) => {
         const { [project.id]: _dropped, ...rest } = current;
         return rest;
       });
       await deleteProjectShapes(project.id).catch(() => undefined);
       removeDesignStorage([project.id]);
+      if (binding) {
+        await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(binding.path ?? "", binding.fileName)}`, {
+          method: "DELETE",
+          headers: { "If-Match": `"${binding.revision}"` },
+        }).catch(() => undefined);
+        void refreshSharedProjects();
+      }
       return;
     }
     if (prepareNotice) setOpenedMessage({ projectId: named.id, text: prepareNotice, wrong: true });
