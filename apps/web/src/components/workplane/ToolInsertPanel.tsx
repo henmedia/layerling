@@ -952,7 +952,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         {zoomHint ? <small className="qr-code-note">{zoomHint}</small> : null}
         {clickModeSwitch}
         {enlarged ? createPortal(
-          <ToolInsertLargeView pictureHint={pictureHint} zoomHint={zoomHint} clickModeSwitch={clickModeSwitch} zoomButtons={zoomButtons} pictureView={pictureView} onShrink={() => { cancelOutline(); setGripDrag(null); setLabelDrag(null); setEnlarged(false); }} />,
+          <ToolInsertLargeView pictureHint={pictureHint} zoomHint={zoomHint} clickModeSwitch={clickModeSwitch} zoomButtons={zoomButtons} pictureView={pictureView} onShrink={() => { cancelOutline(); setDragged(null); setGripDrag(null); setLabelDrag(null); setEnlarged(false); }} />,
           editorWindowHome(),
         ) : null}
         {/* Under the picture, whose numbers they go by. */}

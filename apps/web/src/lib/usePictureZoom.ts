@@ -27,6 +27,24 @@ export function reachIn(svg: SVGSVGElement | null, pixels: number) {
 }
 
 /**
+ * Keeps the browser's menu from opening where the right button is let go after it moved the picture: on Windows and Linux
+ * the menu comes with the release, and to what is under the pointer then, which may be beside the picture.
+ */
+function withoutNextContextMenu() {
+  const stop = () => {
+    window.removeEventListener("contextmenu", onMenu, true);
+    window.removeEventListener("pointerdown", stop, true);
+  };
+  const onMenu = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    stop();
+  };
+  window.addEventListener("contextmenu", onMenu, true);
+  window.addEventListener("pointerdown", stop, true);
+}
+
+/**
  * The wheel, the fingers and the mouse buttons that zoom and move a picture drawn as an SVG (Discussion #3084). The wheel
  * and two fingers zoom at the spot they are over; the middle or right mouse button, the left one with Ctrl or Cmd, and two
  * fingers move the picture. The window adds `startPan` where its own press finds nothing to take hold of.
@@ -110,6 +128,7 @@ export function usePictureZoom({ svgRef, pictureKey, whole, part, setPart, zoomS
   const startPan = (event: ReactPointerEvent) => {
     if (!part || !whole || pinchRef.current) return;
     capturePointer(svgRef.current, event.pointerId);
+    if (event.pointerType === "mouse" && event.button === 2) withoutNextContextMenu();
     panRef.current = { pointerId: event.pointerId, part, whole, x: event.clientX, y: event.clientY, perPixel: reachIn(svgRef.current, 1) };
     setPanning(true);
   };

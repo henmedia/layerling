@@ -189,6 +189,26 @@ describe("zooming in the picture of the tools", () => {
     expect(menu.defaultPrevented).toBe(true);
   });
 
+  it("opens no browser menu where the right button is let go beside the picture, and only then", () => {
+    mount();
+    const menuBeside = () => {
+      const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 });
+      document.body.dispatchEvent(event);
+      return !event.defaultPrevented;
+    };
+    click("tool-insert-zoom-in");
+    pointer("pointerdown", [300, 100], { button: 2 });
+    pointer("pointermove", [900, 100], { button: 2 });
+    pointer("pointerup", [900, 100], { button: 2 });
+    expect(menuBeside()).toBe(false);
+    expect(menuBeside()).toBe(true);
+    // Without a menu, as on a Mac where it came with the press, the next press ends the wait.
+    pointer("pointerdown", [300, 100], { button: 2 });
+    pointer("pointerup", [300, 100], { button: 2 });
+    pointer("pointerdown", [10, 10], {}, document.body);
+    expect(menuBeside()).toBe(true);
+  });
+
   it("moves the picture where a press takes hold of nothing, while outlines are changed or pockets taken out", async () => {
     const { create } = mount();
     click("tool-insert-zoom-in");
@@ -264,6 +284,19 @@ describe("the photo with the sheet's corners", () => {
     expect(Number(corners()[0].getAttribute("cx"))).toBeCloseTo(cx + (30 * still[2]) / SIDE);
     click("tool-insert-zoom-whole");
     expect(box()).toEqual(whole);
+  });
+
+  it("lets go of a corner being dragged when the large picture is closed", async () => {
+    mount();
+    await choosePhoto();
+    click("tool-insert-enlarge");
+    const corner = () => document.querySelector<SVGCircleElement>(".tool-insert-corner")!;
+    const place = () => [corner().getAttribute("cx"), corner().getAttribute("cy")];
+    pointer("pointerdown", [100, 100], {}, corner());
+    click("tool-insert-shrink");
+    const before = place();
+    pointer("pointermove", [300, 200], {}, find("tool-insert-sheet"));
+    expect(place()).toEqual(before);
   });
 
   it("keeps a corner being dragged when a second finger comes and goes, and makes a pinch of two resting ones", async () => {

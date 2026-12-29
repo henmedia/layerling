@@ -21230,6 +21230,10 @@ html[data-theme="dark"] .vase-drawing-window .vz .vz-zoom button:hover {
   border-radius: 2px;
 }
 
+html[data-theme="dark"] .vase-drawing-window > .edge-modifier-footer .snap-select {
+  border-color: #5c4b3a;
+}
+
 /* "Done" stays in view; the window's own gap is above it already. */
 .vase-drawing-window > .edge-modifier-footer {
   flex: none;
