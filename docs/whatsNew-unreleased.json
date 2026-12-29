@@ -523,5 +523,20 @@
     "guide": {
       "section": "yourBackup"
     }
+  },
+  {
+    "title": {
+      "en": "New shape: shelf connector",
+      "de": "Neue Form: Regalverbinder",
+      "da": "Ny form: hyldesamler"
+    },
+    "body": {
+      "en": "Join boards to a shelf or a box: corner, T, cross, straight and a 3D corner for three boards, such as bottom, side and back.\n\nSet the thickness of your boards and the clearance, then arm length, walls, brace and screw holes. It prints without supports.",
+      "de": "Steck Bretter zu einem Regal oder einer Kiste zusammen: Ecke, T, Kreuz, Gerade und eine 3D-Ecke für drei Bretter, etwa Boden, Seite und Rückwand.\n\nStell die Stärke deiner Bretter und das Spiel ein, dazu Armlänge, Wände, Verstrebung und Schraubenlöcher. Er druckt ohne Stützen.",
+      "da": "Saml brædder til en reol eller en kasse: hjørne, T, kryds, lige og et 3D-hjørne til tre brædder, for eksempel bund, side og bagside.\n\nAngiv tykkelsen på dine brædder og spillerummet, og derefter armlængde, vægge, afstivning og skruehuller. Den kan printes uden støtte."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]
