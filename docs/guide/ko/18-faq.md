@@ -416,6 +416,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [이전 상태 보기: 작업 내역 보기](chapter:select-and-arrange#looking-back-the-history-view)
 
+### 더 이상 필요 없는 구멍을 메우려면 어떻게 하나요?
+
+구멍이 아직 그룹의 일부라면 {{ui:editor.tool.ungroup}}로 그룹을 풀고 구멍을 만드는 바디를 삭제한 뒤 나머지를 다시 그룹화하세요. 바디 자체에 속한 구멍이라면 바디를 선택하고 {{ui:editor.tool.deleteFace}} 도구를 클릭한 다음, [[Shift]]를 누른 채 구멍 안쪽을 클릭해 벽면 전체를 선택하고 [[Delete]] 키를 누릅니다. 그러면 주변 면들이 빈틈을 메웁니다. 각진 구멍은 벽면을 하나씩 모두 클릭하고, 바닥이 있는 구멍은 바닥도 클릭하세요. 가져온 STL, OBJ 또는 3MF 파일은 먼저 {{ui:editor.tool.makeExact}} 도구를 실행해야 합니다. 빈틈을 닫을 수 없다고 layerling이 알리면 직접 만든 솔리드를 구멍에 넣고 둘을 그룹화하세요.
+
+자세히 보기: [면 삭제](chapter:edges-and-hollowing#deleting-faces)
+
 ### 삼각형의 한가운데에 구멍을 뚫으려면 어떻게 하나요?
 
 {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 이미 자연스러운 기하학적 중심(축이나 나사가 들어가야 할, 세 꼭짓점에서 같은 거리에 있는 점)에 맞춰 줍니다. {{ui:editor.tool.align}} 도구로 구멍을 좌우·앞뒤 중앙에 맞추면 별도로 이동할 필요 없이 정확히 한가운데에 놓입니다. {{ui:shape.polygon}}의 세 변은 {{ui:prop.length}} 값이 {{ui:prop.width}} 값에 0.866을 곱한 값일 때 같아지며, 너비가 30 mm라면 길이는 25.98 mm입니다.

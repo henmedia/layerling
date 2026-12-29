@@ -416,6 +416,12 @@ Abre a vista do histórico, move o controlo deslizante para o estado que ainda t
 
 Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Como preencho um furo de que já não preciso?
+
+Se o furo ainda faz parte de um grupo, separa o grupo com {{ui:editor.tool.ungroup}}, elimina o corpo que faz o furo e volta a agrupar o resto. Se pertence ao próprio corpo, seleciona o corpo, clica em {{ui:editor.tool.deleteFace}}, mantém premida a tecla [[Shift]] e clica dentro do furo para selecionar toda a sua parede, e depois prime [[Delete]]: as faces à volta fecham a abertura. Num furo com cantos, clica em cada parede e, num furo com fundo, também no fundo. Um ficheiro STL, OBJ ou 3MF importado precisa primeiro de {{ui:editor.tool.makeExact}}. Se o layerling avisar que a abertura não fecha, coloca um sólido teu dentro do furo e agrupa os dois.
+
+Mais informações: [Eliminar faces](chapter:edges-and-hollowing#eliminar-faces)
+
 ### Como coloco um furo no meio de um triângulo?
 
 {{ui:editor.tool.align}} já centra um {{ui:shape.polygon}} de três lados no seu centro geométrico natural — o ponto que está à mesma distância dos três cantos, onde fica um veio ou um parafuso. Centre o furo com {{ui:editor.tool.align}} da esquerda para a direita e da frente para trás, e ele fica exatamente no meio sem necessidade de deslocação adicional. Os três lados de um {{ui:shape.polygon}} são iguais quando {{ui:prop.length}} é {{ui:prop.width}} vezes 0,866: com 30 mm de largura, o comprimento é 25,98 mm.

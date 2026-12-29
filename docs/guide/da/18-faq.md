@@ -416,6 +416,12 @@ Mere: [Skalér med procent](chapter:select-and-arrange#skaler-med-procent)
 
 Mere: [Se tilbage: historikvisningen](chapter:select-and-arrange#se-tilbage-historikvisningen)
 
+### Hvordan fylder jeg et hul, jeg ikke længere har brug for?
+
+Er hullet stadig en del af en gruppe, så skil gruppen ad med {{ui:editor.tool.ungroup}}, slet den form, der laver hullet, og gruppér resten igen. Hører det til selve formen, så vælg formen, klik på {{ui:editor.tool.deleteFace}}, hold [[Shift]] nede og klik inde i hullet, så hele dets væg er valgt, og tryk derefter [[Delete]]: fladerne omkring det lukker åbningen. Klik på hver væg i et kantet hul, og i et hul med bund også på bunden. En importeret STL-, OBJ- eller 3MF-fil skal først bruge {{ui:editor.tool.makeExact}}. Siger layerling, at åbningen ikke kan lukkes, så sæt din egen solid ind i hullet og gruppér de to.
+
+Mere: [Slet flader](chapter:edges-and-hollowing#slet-flader)
+
 ### Hvordan sætter jeg et hul midt i en trekant?
 
 {{ui:editor.tool.align}} centrerer allerede en tresidet {{ui:shape.polygon}} på dens naturlige geometriske centrum — det punkt, der ligger lige langt fra alle tre hjørner, hvor en aksel eller skrue skal sidde. Centrér hullet med {{ui:editor.tool.align}} fra venstre mod højre og forfra og bagud, så sidder det lige i midten uden ekstra forskydning. De tre sider på en {{ui:shape.polygon}} er lige lange, når {{ui:prop.length}} er {{ui:prop.width}} gange 0,866: med en bredde på 30 mm giver det en længde på 25,98 mm.

@@ -416,6 +416,12 @@ Open the history view, move the slider to the state that still had the part, cli
 
 More: [Looking back: the history view](chapter:select-and-arrange#looking-back-the-history-view)
 
+### How do I fill a hole I no longer need?
+
+If the hole is still a part of a group, take the group apart with {{ui:editor.tool.ungroup}}, delete the body that makes the hole and group the rest again. If it belongs to the body itself, select the body, click {{ui:editor.tool.deleteFace}}, hold [[Shift]] and click inside the hole so that its whole wall is picked, then press [[Delete]]: the faces around it close the gap. In an angular hole, click each wall, and in a hole with a floor, the floor too. An imported STL, OBJ or 3MF needs {{ui:editor.tool.makeExact}} first. If layerling says that the gap does not close, put a solid of your own into the hole and group the two.
+
+More: [Deleting faces](chapter:edges-and-hollowing#deleting-faces)
+
 ### How do I put a hole in the middle of a triangle?
 
 {{ui:editor.tool.align}} already centres a three-sided {{ui:shape.polygon}} on its natural geometric centre - the point at equal distance from all three corners, where a shaft or a screw belongs. Centre the hole with {{ui:editor.tool.align}} left to right and front to back, and it sits right in the middle with no extra shift needed. All three sides of a {{ui:shape.polygon}} are equal when {{ui:prop.length}} is {{ui:prop.width}} times 0.866: with a width of 30 mm that is a length of 25.98 mm.

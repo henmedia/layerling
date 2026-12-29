@@ -416,6 +416,12 @@ Ouvrez la vue historique, amenez le curseur sur l'état qui contenait encore la 
 
 Pour en savoir plus : [Rétrospective : la vue historique](chapter:select-and-arrange#retrospective-la-vue-historique)
 
+### Comment boucher un trou dont je n'ai plus besoin ?
+
+Si le trou fait encore partie d'un groupe, séparez-le avec {{ui:editor.tool.ungroup}}, supprimez le corps qui forme le trou et regroupez le reste. S'il appartient au corps lui-même, sélectionnez le corps, cliquez sur {{ui:editor.tool.deleteFace}}, maintenez [[Maj]] et cliquez à l'intérieur du trou pour sélectionner toute sa paroi, puis appuyez sur [[Suppr]] : les faces autour referment le vide. Pour un trou à angles, cliquez sur chaque paroi et, pour un trou avec un fond, aussi sur le fond. Un fichier STL, OBJ ou 3MF importé a d'abord besoin de {{ui:editor.tool.makeExact}}. Si layerling signale que le vide ne peut pas être refermé, placez un solide à vous dans le trou et regroupez les deux.
+
+Pour en savoir plus : [Supprimer des faces](chapter:edges-and-hollowing#supprimer-des-faces)
+
 ### Comment placer un trou au centre d'un triangle ?
 
 {{ui:editor.tool.align}} centre déjà un {{ui:shape.polygon}} à trois côtés sur son centre géométrique naturel — le point situé à égale distance des trois sommets, là où doit passer un axe ou une vis. Centrez le trou avec {{ui:editor.tool.align}} de gauche à droite et d'avant en arrière, et il se place exactement au milieu sans décalage supplémentaire. Les trois côtés d'un {{ui:shape.polygon}} sont égaux quand {{ui:prop.length}} vaut {{ui:prop.width}} multiplié par 0,866 : pour une largeur de 30 mm, cela donne une longueur de 25,98 mm.

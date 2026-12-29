@@ -416,6 +416,12 @@ Odpri pogled zgodovine, premakni drsnik na stanje, v katerem je del še bil, kli
 
 Več: [Pogled nazaj: pogled zgodovine](chapter:select-and-arrange#pogled-nazaj-pogled-zgodovine)
 
+### Kako zapolnim luknjo, ki je ne potrebujem več?
+
+Če je luknja še del skupine, jo razdruži z {{ui:editor.tool.ungroup}}, izbriši telo, ki dela luknjo, in preostanek spet združi. Če pripada samemu telesu, izberi telo, klikni {{ui:editor.tool.deleteFace}}, drži [[Shift]] in klikni v luknjo, da se izbere vsa njena stena, nato pritisni [[Del]]: okoliške ploskve zaprejo vrzel. Pri oglati luknji klikni vsako steno, pri luknji z dnom pa tudi dno. Uvožena datoteka STL, OBJ ali 3MF najprej potrebuje {{ui:editor.tool.makeExact}}. Če layerling pove, da se vrzel ne da zapreti, vstavi v luknjo lastno telo in obe združi.
+
+Več: [Brisanje ploskev](chapter:edges-and-hollowing#brisanje-ploskev)
+
 ### Kako postavim luknjo na sredino trikotnika?
 
 {{ui:editor.tool.align}} že centrira tristrani {{ui:shape.polygon}} na njegovo naravno geometrijsko središče — točko, ki je enako oddaljena od vseh treh oglišč in kamor sodi gred ali vijak. Luknjo centriraj z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, pa bo sedela natanko na sredini brez dodatnega premika. Vse tri stranice oblike {{ui:shape.polygon}} so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm.

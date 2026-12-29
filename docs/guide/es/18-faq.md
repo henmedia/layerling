@@ -416,6 +416,12 @@ Abre la vista del historial, mueve el control deslizante al estado que todavía 
 
 Más información: [Mirar atrás: la vista del historial](chapter:select-and-arrange#mirar-atras-la-vista-del-historial)
 
+### ¿Cómo relleno un orificio que ya no necesito?
+
+Si el orificio sigue formando parte de un grupo, sepáralo con {{ui:editor.tool.ungroup}}, elimina el cuerpo que hace el orificio y vuelve a agrupar el resto. Si pertenece al propio cuerpo, selecciona el cuerpo, haz clic en {{ui:editor.tool.deleteFace}}, mantén pulsada [[Mayús]] y haz clic dentro del orificio para seleccionar toda su pared, y luego pulsa [[Supr]]: las caras de alrededor cierran el hueco. En un orificio con esquinas, haz clic en cada pared, y en uno con fondo, también en el fondo. Un archivo STL, OBJ o 3MF importado necesita antes {{ui:editor.tool.makeExact}}. Si layerling dice que el hueco no se puede cerrar, coloca un sólido propio dentro del orificio y agrupa ambos.
+
+Más información: [Eliminar caras](chapter:edges-and-hollowing#eliminar-caras)
+
 ### ¿Cómo pongo un agujero en el centro de un triángulo?
 
 {{ui:editor.tool.align}} ya centra un {{ui:shape.polygon}} de tres lados en su centro geométrico natural, el punto que está a la misma distancia de las tres esquinas, donde va un eje o un tornillo. Centra el agujero con {{ui:editor.tool.align}} de izquierda a derecha y de delante atrás, y quedará justo en el centro sin necesidad de ningún desplazamiento adicional. Los tres lados de un {{ui:shape.polygon}} son iguales cuando {{ui:prop.length}} es {{ui:prop.width}} por 0,866: con 30 mm de ancho, la longitud es 25,98 mm.

@@ -416,6 +416,12 @@ Buka paparan sejarah, gerakkan peluncur ke keadaan yang masih mempunyai bahagian
 
 Lagi: [Melihat semula: paparan sejarah](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Bagaimanakah cara mengisi lubang yang tidak lagi saya perlukan?
+
+Jika lubang itu masih sebahagian daripada satu kumpulan, pisahkan kumpulan itu dengan {{ui:editor.tool.ungroup}}, padam jasad yang membentuk lubang tersebut dan kumpulkan bakinya semula. Jika ia milik jasad itu sendiri, pilih jasad tersebut, klik {{ui:editor.tool.deleteFace}}, tahan [[Shift]] dan klik di dalam lubang supaya keseluruhan dindingnya dipilih, kemudian tekan [[Del]]: muka di sekelilingnya akan menutup jurang tersebut. Bagi lubang bersudut, klik setiap dinding, dan bagi lubang yang berdasar, klik dasarnya juga. Fail STL, OBJ atau 3MF yang diimport memerlukan {{ui:editor.tool.makeExact}} terlebih dahulu. Jika layerling memaklumkan bahawa jurang tidak dapat ditutup, letakkan pepejal anda sendiri ke dalam lubang dan kumpulkan kedua-duanya.
+
+Lagi: [Memadam muka](chapter:edges-and-hollowing#memadam-muka)
+
 ### Bagaimanakah cara meletakkan lubang di tengah-tengah segi tiga?
 
 {{ui:editor.tool.align}} sudah memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometri semula jadinya, iaitu titik yang sama jaraknya dari ketiga-tiga bucu tempat aci atau skru sepatutnya berada. Pusatkan lubang dengan {{ui:editor.tool.align}} dari kiri ke kanan dan hadapan ke belakang, dan ia akan duduk tepat di tengah tanpa perlu anjakan tambahan. Ketiga-tiga sisi {{ui:shape.polygon}} adalah sama panjang apabila {{ui:prop.length}} bersamaan {{ui:prop.width}} darab 0.866: dengan lebar 30 mm, panjangnya ialah 25.98 mm.

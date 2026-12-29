@@ -416,6 +416,12 @@ Apri la vista cronologia, sposta il cursore sullo stato che aveva ancora la part
 
 Per saperne di più: [Rivedere la cronologia](chapter:select-and-arrange#rivedere-la-cronologia)
 
+### Come riempio un foro che non mi serve più?
+
+Se il foro fa ancora parte di un gruppo, separalo con {{ui:editor.tool.ungroup}}, elimina il corpo che crea il foro e raggruppa di nuovo il resto. Se appartiene al corpo stesso, seleziona il corpo, fai clic su {{ui:editor.tool.deleteFace}}, tieni premuto [[Maiusc]] e fai clic dentro il foro così da selezionare tutta la sua parete, poi premi [[Canc]]: le facce attorno chiudono il vuoto. In un foro con spigoli fai clic su ogni parete e, in un foro con il fondo, anche sul fondo. Un file STL, OBJ o 3MF importato richiede prima {{ui:editor.tool.makeExact}}. Se layerling segnala che il vuoto non si chiude, inserisci un tuo solido nel foro e raggruppa i due corpi.
+
+Per saperne di più: [Eliminare facce](chapter:edges-and-hollowing#eliminare-facce)
+
 ### Come metto un foro al centro di un triangolo?
 
 {{ui:editor.tool.align}} centra già un {{ui:shape.polygon}} a tre lati sul suo centro geometrico naturale, cioè il punto alla stessa distanza dai tre vertici dove va un albero o una vite. Centra il foro con {{ui:editor.tool.align}} da sinistra a destra e da davanti a dietro, e si troverà esattamente al centro senza bisogno di alcuno spostamento aggiuntivo. I tre lati di un {{ui:shape.polygon}} sono uguali quando {{ui:prop.length}} è {{ui:prop.width}} per 0,866: con una larghezza di 30 mm la lunghezza è 25,98 mm.

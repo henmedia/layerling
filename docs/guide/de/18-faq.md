@@ -416,6 +416,12 @@ Mehr dazu: [Um Prozent skalieren](chapter:select-and-arrange#um-prozent-skaliere
 
 Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:select-and-arrange#zurueckschauen-die-verlaufsansicht)
 
+### Wie fülle ich ein Loch, das ich nicht mehr brauche?
+
+Ist das Loch noch ein Teil einer Gruppe, löse sie mit {{ui:editor.tool.ungroup}} auf, lösche den Körper, der das Loch macht, und gruppiere den Rest wieder. Gehört es zum Körper selbst, wähle den Körper aus, klicke auf {{ui:editor.tool.deleteFace}}, halte [[Umschalt]] und klicke in das Loch, damit seine ganze Wand gewählt ist, und drücke [[Entf]]: Die Flächen ringsum schließen die Lücke. Klicke bei einem eckigen Loch jede Wand an und bei einem Loch mit Boden auch den Boden. Eine importierte STL-, OBJ- oder 3MF-Datei braucht vorher {{ui:editor.tool.makeExact}}. Sagt layerling, dass sich die Lücke nicht schließen lässt, setze einen eigenen Körper in das Loch und gruppiere beide.
+
+Mehr dazu: [Flächen löschen](chapter:edges-and-hollowing#flaechen-loeschen)
+
 ### Wie setze ich ein Loch in die Mitte eines Dreiecks?
 
 {{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} bereits auf seinen natürlichen geometrischen Mittelpunkt - also den Punkt, der von allen drei Ecken gleich weit entfernt ist und an den eine Welle oder Schraube gehört. Zentriere das Loch einfach mit {{ui:editor.tool.align}} von links nach rechts und von vorn nach hinten, dann sitzt es ohne weitere Verschiebung genau in der Mitte. Alle drei Seiten eines {{ui:shape.polygon}} sind gleich lang, wenn die {{ui:prop.length}} das 0,866-Fache der {{ui:prop.width}} ist: Bei 30 mm Breite ergibt das eine Länge von 25,98 mm.

@@ -416,6 +416,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[回看：历史记录视图](chapter:select-and-arrange#looking-back-the-history-view)
 
+### 怎样填平不再需要的孔？
+
+如果这个孔仍是组的一部分，先用 {{ui:editor.tool.ungroup}} 拆开组，删除形成孔的实体，再把其余部分重新分组。如果它属于实体本身，选中该实体并点击 {{ui:editor.tool.deleteFace}}，按住 [[Shift]] 点击孔内以选中整个孔壁，再按 [[Delete]]：周围的面会自动补上缺口。有棱角的孔要逐个点击每面孔壁，有底的孔还要点击孔底。导入的 STL、OBJ 或 3MF 需要先执行 {{ui:editor.tool.makeExact}}。如果 layerling 提示无法补上缺口，就放一个自己的实体到孔里，再将两者分组。
+
+更多：[删除面](chapter:edges-and-hollowing#deleting-faces)
+
 ### 怎样在三角形正中间开孔？
 
 {{ui:editor.tool.align}}已经会按三边{{ui:shape.polygon}}自身的自然几何中心（即到三个角距离相等、轴或螺丝正应该放置的那一点）来居中。只需用{{ui:editor.tool.align}}让孔在左右和前后方向居中，孔就会正好落在正中间，无需额外移动。当{{ui:prop.length}}等于{{ui:prop.width}}乘以 0.866 时，{{ui:shape.polygon}}的三条边相等：宽 30 mm 时长为 25.98 mm。

@@ -44,7 +44,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **Copies and new designs: lids and ribs keep to the right body (found in our own check):** Copying a box that had been grouped and ungrouped together with its older lid could tie a support rib or a pinned size to the lid instead of the box. **New design from selection**, a selection saved as .lyl and **My shapes** dropped the link between such a box and its lid. Copying designs with very many lids is also much faster.
 - **Ring lying on its side: grows round its axis (found in our own check):** Typing a diameter for a ring turned on its side moved it upwards. It now stays on its axis, as a cylinder and a tube do.
 - **Sketch editor: an imported SVG stays true to the drawing (found in our own check):** Where a long curve met its neighbour at a slight kink, smoothing the kink moved the outline, by several millimetres on a hull-shaped drawing. Only a short piece beside the kink is smoothed now, so the outline stays within 0.1 mm and still takes a chamfer or fillet.
-- **FAQ: three more answers in every language of the guide:** How to recess a logo into a part to a set depth, how to build a hull or fuselage from its cross-sections, and how to check before printing that a lid fits its box.
+- **FAQ: four more answers in every language of the guide:** How to recess a logo into a part to a set depth, how to build a hull or fuselage from its cross-sections, how to check before printing that a lid fits its box, and how to fill a hole that is no longer needed.
 
 ## 1.217.0
 

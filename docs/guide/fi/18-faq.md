@@ -416,6 +416,12 @@ Avaa historianäkymä, siirrä liukusäädin tilaan, jossa osa vielä oli mukana
 
 Lisätietoja: [Palaaminen taaksepäin: historianäkymä](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Miten täytän reiän, jota en enää tarvitse?
+
+Jos reikä on yhä osa ryhmää, pura ryhmä komennolla {{ui:editor.tool.ungroup}}, poista reiän tekevä kappale ja ryhmittele loput uudelleen. Jos reikä kuuluu itse kappaleeseen, valitse kappale, napsauta työkalua {{ui:editor.tool.deleteFace}}, pidä näppäintä [[Shift]] pohjassa ja napsauta reiän sisällä, jotta sen koko seinämä valitaan, ja paina sitten [[Delete]]: ympäröivät pinnat sulkevat aukon. Kulmikkaassa reiässä napsauta jokaista seinämää ja pohjallisessa reiässä myös pohjaa. Tuotu STL-, OBJ- tai 3MF-tiedosto vaatii ensin työkalun {{ui:editor.tool.makeExact}}. Jos layerling ilmoittaa, ettei aukkoa voi sulkea, aseta oma kiinteä kappale reikään ja ryhmittele ne keskenään.
+
+Lisätietoja: [Pintojen poistaminen](chapter:edges-and-hollowing#pintojen-poistaminen)
+
 ### Miten sijoitan reiän kolmion keskelle?
 
 Työkalu {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon jo valmiiksi sen luonnolliseen geometriseen keskipisteeseen – pisteeseen, joka on yhtä kaukana kaikista kolmesta kärjestä ja johon akseli tai ruuvi kuuluu. Keskitä reikä työkalulla {{ui:editor.tool.align}} vasemmalta oikealle ja edestä taakse, niin se osuu suoraan keskelle ilman lisäsiirtoa. Muodon {{ui:shape.polygon}} kaikki kolme sivua ovat yhtä pitkiä, kun {{ui:prop.length}} on {{ui:prop.width}} kerrottuna luvulla 0,866: kun leveys on 30 mm, pituus on 25,98 mm.

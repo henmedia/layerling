@@ -416,6 +416,12 @@ Deschide vederea istoricului, mută cursorul la starea în care piesa mai exista
 
 Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#looking-back-the-history-view)
 
+### Cum umplu o gaură de care nu mai am nevoie?
+
+Dacă gaura face încă parte dintr-un grup, desparte grupul cu {{ui:editor.tool.ungroup}}, șterge corpul care face gaura și grupează din nou restul. Dacă aparține corpului însuși, selectează corpul, fă clic pe {{ui:editor.tool.deleteFace}}, ține apăsat [[Shift]] și fă clic în interiorul găurii ca să fie ales întregul ei perete, apoi apasă [[Delete]]: fețele din jur închid golul. La o gaură cu colțuri, fă clic pe fiecare perete, iar la o gaură cu fund, și pe fund. Un fișier STL, OBJ sau 3MF importat are nevoie mai întâi de {{ui:editor.tool.makeExact}}. Dacă layerling spune că golul nu se închide, pune un corp al tău în gaură și grupează cele două.
+
+Mai mult: [Ștergerea fețelor](chapter:edges-and-hollowing#stergerea-fetelor)
+
 ### Cum fac o gaură exact în mijlocul unui triunghi?
 
 {{ui:editor.tool.align}} centrează deja un {{ui:shape.polygon}} cu trei laturi pe centrul său geometric natural — punctul aflat la aceeași distanță de toate trei colțurile, unde îi este locul unui ax sau unui șurub. Centrează gaura cu {{ui:editor.tool.align}} de la stânga la dreapta și din față în spate și va sta exact în mijloc, fără nicio mutare suplimentară. Toate cele trei laturi ale unui {{ui:shape.polygon}} sunt egale când {{ui:prop.length}} este {{ui:prop.width}} înmulțit cu 0,866: la o lățime de 30 mm, lungimea este de 25,98 mm.

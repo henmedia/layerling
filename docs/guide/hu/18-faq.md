@@ -416,6 +416,12 @@ Nyisd meg az előzménynézetet, húzd a csúszkát arra az állapotra, amelyben
 
 Bővebben: [Visszatekintés: az előzménynézet](chapter:select-and-arrange#visszatekintes-az-elozmenynezet)
 
+### Hogyan tömök be egy lyukat, amelyre már nincs szükségem?
+
+Ha a lyuk még egy csoport része, bontsd fel a csoportot a {{ui:editor.tool.ungroup}} gombbal, töröld a lyukat képező testet, majd csoportosítsd újra a többit. Ha magához a testhez tartozik, jelöld ki a testet, kattints a {{ui:editor.tool.deleteFace}} gombra, tartsd lenyomva a [[Shift]] billentyűt és kattints a lyuk belsejébe, hogy az egész fala kijelölődjön, majd nyomd meg a [[Delete]] billentyűt: a körülötte lévő lapok bezárják a rést. Szögletes lyuknál kattints minden falra, fenekes lyuknál a fenekére is. Egy importált STL-, OBJ- vagy 3MF-fájlnál előbb a {{ui:editor.tool.makeExact}} eszközre van szükség. Ha a layerling jelzi, hogy a rés nem zárható be, tegyél egy saját tömör testet a lyukba, és csoportosítsd a kettőt.
+
+Bővebben: [Lapok törlése](chapter:edges-and-hollowing#lapok-toerlese)
+
 ### Hogyan teszek lyukat egy háromszög közepére?
 
 Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot már eleve a természetes geometriai középpontjára igazítja — arra a pontra, amely mindhárom csúcstól egyforma messze van, és ahová a tengely vagy a csavar való. Igazítsd a lyukat az {{ui:editor.tool.align}} eszközzel balról jobbra és elölről hátra középre, és extra eltolás nélkül pontosan középre kerül. A(z) {{ui:shape.polygon}} három oldala akkor egyenlő, ha a(z) {{ui:prop.length}} a(z) {{ui:prop.width}} 0,866-szorosa: 30 mm szélességnél a hossz 25,98 mm.

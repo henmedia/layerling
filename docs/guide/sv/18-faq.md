@@ -416,6 +416,12 @@ Mer: [Skala i procent](chapter:select-and-arrange#skala-i-procent)
 
 Mer: [Se bakåt: historikvyn](chapter:select-and-arrange#se-bakat-historikvyn)
 
+### Hur fyller jag ett hål som jag inte längre behöver?
+
+Om hålet fortfarande är en del av en grupp, ta isär den med {{ui:editor.tool.ungroup}}, ta bort kroppen som gör hålet och gruppera resten igen. Hör det till själva kroppen, markera kroppen, klicka på {{ui:editor.tool.deleteFace}}, håll inne [[Skift]] och klicka inuti hålet så att hela dess vägg blir vald, och tryck sedan på [[Del]]: ytorna runt omkring sluter luckan. I ett kantigt hål klickar du på varje vägg, och i ett hål med botten även på bottnen. En importerad STL-, OBJ- eller 3MF-fil behöver {{ui:editor.tool.makeExact}} först. Säger layerling att luckan inte går att sluta, sätt in en egen solid i hålet och gruppera de två.
+
+Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor)
+
 ### Hur sätter jag ett hål i mitten av en triangel?
 
 {{ui:editor.tool.align}} centrerar redan en tresidig {{ui:shape.polygon}} på sin naturliga geometriska mittpunkt — den punkt som ligger lika långt från alla tre hörnen, där en axel eller skruv ska sitta. Centrera hålet med {{ui:editor.tool.align}} från vänster till höger och framifrån och bakåt, så sitter det precis i mitten utan någon extra förskjutning. De tre sidorna på en {{ui:shape.polygon}} är lika långa när {{ui:prop.length}} är {{ui:prop.width}} gånger 0,866: med 30 mm bredd blir längden 25,98 mm.

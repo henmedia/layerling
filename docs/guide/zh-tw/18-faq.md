@@ -416,6 +416,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[回看：歷史記錄檢視](chapter:select-and-arrange#looking-back-the-history-view)
 
+### 怎樣填平不再需要的孔？
+
+如果這個孔仍是群組的一部分，先用 {{ui:editor.tool.ungroup}} 拆開群組，刪除形成孔的實體，再把其餘部分重新群組。如果它屬於實體本身，選取該實體並點擊 {{ui:editor.tool.deleteFace}}，按住 [[Shift]] 點擊孔內以選取整個孔壁，再按 [[Del]]：周圍的面會自動補上空隙。有稜角的孔要逐一點擊每面孔壁，有底的孔還要點擊孔底。匯入的 STL、OBJ 或 3MF 需要先執行 {{ui:editor.tool.makeExact}}。如果 layerling 提示無法補上空隙，就放一個自己的實體到孔裡，再將兩者群組起來。
+
+更多：[刪除面](chapter:edges-and-hollowing#deleting-faces)
+
 ### 怎樣在三角形正中間開孔？
 
 {{ui:editor.tool.align}}已經會按三邊{{ui:shape.polygon}}自身的自然幾何中心（即到三個角距離相等、軸或螺絲正應該放置的那一點）來置中。只需用{{ui:editor.tool.align}}讓孔在左右和前後方向置中，孔就會正好落在正中間，無需額外移動。當{{ui:prop.length}}等於{{ui:prop.width}}乘以 0.866 時，{{ui:shape.polygon}}的三條邊相等：寬 30 mm 時長為 25.98 mm。

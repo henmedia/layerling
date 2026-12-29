@@ -416,6 +416,12 @@ Otwórz widok historii, przesuń suwak na stan, w którym ta część jeszcze by
 
 Więcej: [Spojrzenie wstecz: widok historii](chapter:select-and-arrange#spojrzenie-wstecz-widok-historii)
 
+### Jak wypełnić otwór, którego już nie potrzebuję?
+
+Jeśli otwór jest jeszcze częścią grupy, rozdziel ją poleceniem {{ui:editor.tool.ungroup}}, usuń bryłę tworzącą otwór i zgrupuj resztę ponownie. Jeśli należy do samej bryły, zaznacz ją, kliknij {{ui:editor.tool.deleteFace}}, przytrzymaj [[Shift]] i kliknij wewnątrz otworu, aby zaznaczyć całą jego ściankę, a następnie naciśnij [[Delete]]: sąsiednie ściany zamkną lukę. W otworze z narożnikami kliknij każdą ściankę, a w otworze z dnem także dno. Zaimportowany plik STL, OBJ lub 3MF wymaga najpierw polecenia {{ui:editor.tool.makeExact}}. Jeśli layerling informuje, że luki nie da się zamknąć, wstaw w otwór własną bryłę i zgrupuj oba elementy.
+
+Więcej: [Usuwanie ścian](chapter:edges-and-hollowing#usuwanie-scian)
+
 ### Jak umieścić otwór na środku trójkąta?
 
 {{ui:editor.tool.align}} już wyśrodkowuje trzyboczny kształt {{ui:shape.polygon}} względem jego naturalnego środka geometrycznego — punktu równo oddalonego od wszystkich trzech rogów, gdzie powinien trafić wałek lub śruba. Wyśrodkuj otwór za pomocą {{ui:editor.tool.align}} od lewej do prawej i od przodu do tyłu, a znajdzie się dokładnie na środku bez dodatkowego przesuwania. Boki kształtu {{ui:shape.polygon}} są równe, gdy {{ui:prop.length}} to {{ui:prop.width}} razy 0,866: przy szerokości 30 mm długość wynosi 25,98 mm.

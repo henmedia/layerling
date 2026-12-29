@@ -416,6 +416,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[過去を振り返る：履歴表示](chapter:select-and-arrange#looking-back-the-history-view)
 
+### もう要らない穴を埋めるにはどうしますか？
+
+穴がまだグループの一部なら、{{ui:editor.tool.ungroup}}でグループを解き、穴を作っているボディを削除して、残りをもう一度グループ化します。ボディそのものに開いている穴なら、ボディを選んで{{ui:editor.tool.deleteFace}}をクリックし、[[Shift]] を押しながら穴の中をクリックして壁全体を選び、[[Delete]] を押します。まわりの面がすき間をふさぎます。角のある穴では壁を 1 つずつ、底のある穴では底もクリックします。インポートした STL、OBJ、3MF は先に{{ui:editor.tool.makeExact}}が必要です。すき間をふさげないと layerling が知らせたときは、別のソリッドを穴に入れて 2 つをグループ化します。
+
+くわしくは：[面を削除する](chapter:edges-and-hollowing#deleting-faces)
+
 ### 三角形のまん中に穴を開けるにはどうしますか？
 
 {{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}を、すでに自然な幾何学的中心（3 つの角から同じ距離にある、軸やねじがくる点）にそろえます。穴を{{ui:editor.tool.align}}で左右と前後のまん中にそろえるだけで、追加でずらさなくてもちょうど中心に収まります。{{ui:shape.polygon}}は{{ui:prop.length}}が{{ui:prop.width}}に 0.866 をかけた値になると 3 つの辺が同じ長さになります。幅が 30 mm のときは長さが 25.98 mm になります。

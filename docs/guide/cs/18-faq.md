@@ -416,6 +416,12 @@ Otevřete prohlížení historie, posuňte posuvník na stav, který díl ješt�
 
 Více: [Prohlížení historie](chapter:select-and-arrange#prohlizeni-historie)
 
+### Jak vyplním otvor, který už nepotřebuji?
+
+Pokud je otvor stále součástí skupiny, rozdělte ji nástrojem {{ui:editor.tool.ungroup}}, smažte těleso, které tvoří výřez, a zbytek znovu seskupte. Patří-li k samotnému tělesu, vyberte těleso, klikněte na {{ui:editor.tool.deleteFace}}, podržte [[Shift]] a klikněte dovnitř otvoru, aby byla vybraná celá jeho stěna, a pak stiskněte [[Delete]]: okolní plochy mezeru uzavřou. U hranatého otvoru klikněte na každou stěnu a u otvoru se dnem i na dno. Importovaný soubor STL, OBJ nebo 3MF potřebuje nejprve {{ui:editor.tool.makeExact}}. Pokud layerling oznámí, že mezeru nelze uzavřít, vložte do otvoru vlastní plné těleso a obojí seskupte.
+
+Více: [Mazání ploch](chapter:edges-and-hollowing#mazani-ploch)
+
 ### Jak umístím díru do středu trojúhelníku?
 
 {{ui:editor.tool.align}} už centruje trojstranný {{ui:shape.polygon}} na jeho přirozený geometrický střed — bod stejně vzdálený od všech tří rohů, kam patří hřídel nebo šroub. Stačí díru vycentrovat pomocí {{ui:editor.tool.align}} zleva doprava a zepředu dozadu a sedí přesně uprostřed bez dalšího posunu. Všechny tři strany tvaru {{ui:shape.polygon}} jsou stejné, když {{ui:prop.length}} je {{ui:prop.width}} krát 0,866: při šířce 30 mm je délka 25,98 mm.

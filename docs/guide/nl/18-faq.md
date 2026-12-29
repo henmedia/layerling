@@ -416,6 +416,12 @@ Open de geschiedenisweergave, schuif de regelaar naar de stand die het onderdeel
 
 Meer: [Terugkijken: de geschiedenisweergave](chapter:select-and-arrange#terugkijken-de-geschiedenisweergave)
 
+### Hoe vul ik een gat dat ik niet meer nodig heb?
+
+Is het gat nog onderdeel van een groep, haal de groep uit elkaar met {{ui:editor.tool.ungroup}}, verwijder het lichaam dat het gat maakt en groepeer de rest opnieuw. Hoort het bij het lichaam zelf, selecteer dan het lichaam, klik op {{ui:editor.tool.deleteFace}}, houd [[Shift]] ingedrukt en klik in het gat zodat de hele wand is gekozen, en druk op [[Delete]]: de vlakken eromheen sluiten de opening. Klik bij een hoekig gat op elke wand en bij een gat met een bodem ook op de bodem. Een geïmporteerde STL, OBJ of 3MF heeft eerst {{ui:editor.tool.makeExact}} nodig. Zegt layerling dat de opening niet kan worden gesloten, zet dan een eigen lichaam in het gat en groepeer beide.
+
+Meer: [Vlakken verwijderen](chapter:edges-and-hollowing#vlakken-verwijderen)
+
 ### Hoe zet ik een gat in het midden van een driehoek?
 
 {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} al op zijn natuurlijke geometrische middelpunt — het punt dat even ver van alle drie de hoeken ligt, waar een as of schroef hoort. Centreer het gat met {{ui:editor.tool.align}} van links naar rechts en van voor naar achter, dan zit het zonder extra verschuiving precies in het midden. De drie zijden van een {{ui:shape.polygon}} zijn even lang als {{ui:prop.length}} gelijk is aan {{ui:prop.width}} maal 0,866: bij een breedte van 30 mm is dat een lengte van 25,98 mm.
