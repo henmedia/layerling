@@ -19,13 +19,14 @@ Scegli {{ui:shape.thread}} nella libreria delle forme. In {{ui:inspector.threadR
 
 ![Una vite con testa cilindrica. A destra: tipo e forma della testa; più sotto, dimensione, passo e profilo.](shot:thread-screw)
 
-Scegli la dimensione in {{ui:prop.threadSize}} da un elenco: filettature metriche da M2 a M24, misure in pollici UNC e UNF da No. 4 a 1 pollice filettature per tubi da G1/16 a G4, oltre a filettature NPT e per bottiglie (più sotto). Per qualsiasi altra misura modifica tu {{ui:prop.diameter}} o {{ui:prop.pitch}}; l'elenco mostra allora {{ui:thread.customSize}}. Per le misure in pollici, le misure G o le misure NPT, il campo chiede {{ui:prop.threadsPerInch}} invece del passo in millimetri.
+Scegli la dimensione in {{ui:prop.threadSize}} da un elenco: filettature metriche da M2 a M24, misure in pollici UNC e UNF da No. 4 a 1 pollice e UNEF da No. 12 a 1 11/16 pollici, filettature per tubi da G1/16 a G4, oltre a filettature NPT e per bottiglie (più sotto). Per qualsiasi altra misura modifica tu {{ui:prop.diameter}} o {{ui:prop.pitch}}; l'elenco mostra allora {{ui:thread.customSize}}. Per le misure in pollici, le misure G o le misure NPT, il campo chiede {{ui:prop.threadsPerInch}} invece del passo in millimetri.
 
 L’elenco raggruppa le misure per serie; una riga sotto il campo indica la serie scelta e propone esempi d’uso comune:
 
 - **M, metrica a passo grosso:** filettatura metrica ISO a passo grosso secondo ISO 261, usata per viti e dadi standard.
 - **UNC, serie americana in pollici a passo grosso:** le viti per fotocamere e treppiedi sono 1/4"-20 UNC (ISO 1222); le teste più grandi dei treppiedi usano 3/8"-16 UNC.
 - **UNF, serie americana in pollici a passo fine:** gli stessi diametri della serie UNC, ma con passo più fine (ASME B1.1).
+- **UNEF, serie americana in pollici a passo extrafine:** da No. 12 a 1 11/16 pollici, un passo ancora più fine per pareti sottili e regolazioni fini (ASME B1.1).
 - **G, filettatura per tubi:** il tubo flessibile della doccia si collega con G1/2, quello della lavatrice con G3/4. Un rubinetto da giardino termina con una G3/4, quelli più piccoli con una G1/2; lì si avvita il raccordo del tubo a innesto rapido.
 - **{{ui:thread.group.NPT}}:** la filettatura conica americana per tubi secondo ASME B1.20.1, da 1/16" a 4", su raccordi, valvole, manometri e utensili ad aria compressa. Tiene a tenuta nel cono, di solito con nastro o sigillante. La misura indica il tubo: il diametro è il suo diametro esterno, quello che la filettatura ha all'estremità larga. Scegliere una misura NPT attiva {{ui:prop.threadTaper}} e imposta il profilo su {{ui:thread.profileCustom}} con fianchi a 60°; un'altra misura scelta dopo rende di nuovo diritta la filettatura.
 

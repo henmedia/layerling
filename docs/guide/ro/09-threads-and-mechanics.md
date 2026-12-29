@@ -19,13 +19,14 @@ Alege {{ui:shape.thread}} în biblioteca de forme. La {{ui:inspector.threadRole}
 
 ![Un șurub cu cap cilindric. În dreapta: tipul și forma capului, mai jos dimensiunea, pasul și profilul.](shot:thread-screw)
 
-Alegi dimensiunea la {{ui:prop.threadSize}} dintr-o listă: metrice de la M2 la M24, dimensiunile în inci UNC și UNF de la No. 4 la 1 inch filetele de țeavă G1/16 la G4, precum și filetele NPT și de sticlă (mai jos). Pentru orice altă dimensiune, schimbă tu {{ui:prop.diameter}} sau {{ui:prop.pitch}}; lista arată atunci {{ui:thread.customSize}}. Pentru o dimensiune în inci, una G sau una NPT, câmpul cere {{ui:prop.threadsPerInch}} în loc de pasul în milimetri.
+Alegi dimensiunea la {{ui:prop.threadSize}} dintr-o listă: metrice de la M2 la M24, dimensiunile în inci UNC și UNF de la No. 4 la 1 inch și UNEF de la No. 12 la 1 11/16 inch, filetele de țeavă G1/16 la G4, precum și filetele NPT și de sticlă (mai jos). Pentru orice altă dimensiune, schimbă tu {{ui:prop.diameter}} sau {{ui:prop.pitch}}; lista arată atunci {{ui:thread.customSize}}. Pentru o dimensiune în inci, una G sau una NPT, câmpul cere {{ui:prop.threadsPerInch}} în loc de pasul în milimetri.
 
 Lista grupează dimensiunile pe serii, iar o linie sub câmp numește seria dimensiunii alese, cu exemple cunoscute din viața de zi cu zi:
 
 - **M, metric normal:** filetul metric normal ISO conform ISO 261, ca la șuruburile și piulițele standard.
 - **UNC, inci americani normal:** șurubul de aparat foto și de trepied este 1/4"-20 UNC (ISO 1222), capetele mai mari de trepied folosesc 3/8"-16 UNC.
 - **UNF, inci americani fin:** aceleași diametre ca UNC, cu un pas mai fin (ASME B1.1).
+- **UNEF, inci americani extrafin:** de la No. 12 la 1 11/16 inch, un pas și mai fin pentru pereți subțiri și reglaj fin (ASME B1.1).
 - **G, filet de țeavă:** un furtun de duș se conectează cu G1/2, un furtun de alimentare al mașinii de spălat cu G3/4. Un robinet de grădină se termină în G3/4, robinetele mai mici în G1/2; acolo se înșurubează conectorul de robinet al unui sistem de furtun cu cuplare rapidă.
 - **{{ui:thread.group.NPT}}:** filetul american conic de țeavă conform ASME B1.20.1, de la 1/16" la 4", întâlnit la fitinguri, robineți, manometre și unelte pneumatice. Etanșează pe con, de obicei cu bandă sau etanșant. Dimensiunea numește țeava: diametrul este diametrul ei exterior, pe care filetul îl are la capătul larg. Alegerea unei dimensiuni NPT activează {{ui:prop.threadTaper}} și setează profilul la {{ui:thread.profileCustom}} cu flancuri de 60°; o altă dimensiune aleasă ulterior face filetul din nou drept.
 

@@ -4076,7 +4076,7 @@ export const MESSAGES_EN = {
   "thread.hint.metric": "ISO metric coarse thread (ISO 261), as on standard screws and nuts.",
   "thread.hint.UNC": "E.g. camera and tripod screw 1/4\"-20 (ISO 1222), larger tripod heads 3/8\"-16.",
   "thread.hint.UNF": "Same diameters as UNC with a finer pitch (ASME B1.1).",
-  "thread.hint.UNEF": "Extra-fine unified inch threads (ASME B1.1).",
+  "thread.hint.UNEF": "Even finer pitch than UNF (ASME B1.1).",
   "thread.hint.G": "E.g. shower hose G1/2, washing machine G3/4, garden tap for the click-on connector G3/4 (small G1/2).",
   "thread.hint.NPT": "US tapered pipe thread (ASME B1.20.1), e.g. on fittings, valves, pressure gauges and air tools; it seals on the taper. The diameter is the pipe's, at the wide end.",
   "thread.group.bottle": "PCO – Bottles",

@@ -19,13 +19,14 @@ Vælg {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} b
 
 ![En skrue med cylinderhoved. Til højre: type og hovedform, længere nede størrelse, deling og profil.](shot:thread-screw)
 
-Du vælger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tomme-størrelserne UNC og UNF fra No. 4 til 1 tomme, rørgevindene G1/16 til G4 samt NPT- og flaskegevind (længere nede). Til enhver anden størrelse ændrer du selv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listen viser så {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse beder feltet om {{ui:prop.threadsPerInch}} i stedet for delingen i millimeter.
+Du vælger størrelsen under {{ui:prop.threadSize}} fra en liste: metrisk fra M2 til M24, tomme-størrelserne UNC og UNF fra No. 4 til 1 tomme og UNEF fra No. 12 til 1 11/16 tomme, rørgevindene G1/16 til G4 samt NPT- og flaskegevind (længere nede). Til enhver anden størrelse ændrer du selv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listen viser så {{ui:thread.customSize}}. For en tomme-, G- eller NPT-størrelse beder feltet om {{ui:prop.threadsPerInch}} i stedet for delingen i millimeter.
 
 Listen grupperer størrelserne efter serie, og en linje under feltet navngiver serien af den størrelse du valgte, med eksempler du kender fra hverdagen:
 
 - **M, metrisk grov:** det ISO metriske grove gevind til ISO 261, som på standardskruer og -møtrikker.
 - **UNC, US tomme grov:** kamera- og stativskruen er 1/4"-20 UNC (ISO 1222), større stativhoveder bruger 3/8"-16 UNC.
 - **UNF, US tomme fin:** samme diametre som UNC med en finere deling (ASME B1.1).
+- **UNEF, US tomme ekstra fin:** fra No. 12 til 1 11/16 tomme, en endnu finere deling til tynde vægge og finjustering (ASME B1.1).
 - **G, rørgevind:** en bruseslange forbinder med G1/2, en vaskemaskine-indløbsslange med G3/4. En havelok ender i G3/4, mindre haner i G1/2; det er der tap-koblingen på et klik-på-slangesystem skrues på.
 - **{{ui:thread.group.NPT}}:** det amerikanske koniske rørgevind efter ASME B1.20.1, fra 1/16" til 4", på fittings, ventiler, manometre og trykluftværktøj. Det tætner i konussen, som regel med tape eller tætningsmiddel. Størrelsen navngiver røret: diameteren er dets udvendige diameter, som gevindet har i den brede ende. Vælger du en NPT-størrelse, slås {{ui:prop.threadTaper}} til, og profilen sættes til {{ui:thread.profileCustom}} med 60° flanker; en anden størrelse valgt bagefter gør gevindet lige igen.
 

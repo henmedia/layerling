@@ -19,13 +19,14 @@ V knjižnici oblik izberi {{ui:shape.thread}}. Pod {{ui:inspector.threadRole}} s
 
 ![Vijak z valjasto glavo. Desno sta vrsta in oblika glave, nižje velikost, korak in profil.](shot:thread-screw)
 
-Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}.
+Velikost izbereš pri {{ui:prop.threadSize}} s seznama: metrični od M2 do M24, palčni UNC in UNF od št. 4 do 1 palca ter UNEF od št. 12 do 1 11/16 palca, cevni navoji G1/16 do G4 ter navoji NPT in navoji za steklenice (spodaj). Za vsako drugo velikost sam spremeni {{ui:prop.diameter}} ali {{ui:prop.pitch}}; seznam potem pokaže {{ui:thread.customSize}}. Pri palčni velikosti, velikosti G ali velikosti NPT polje namesto koraka v milimetrih vpraša po {{ui:prop.threadsPerInch}}.
 
 Seznam razvršča velikosti po vrstah, vrstica pod poljem pa navede vrsto izbrane velikosti, s primeri iz vsakdana:
 
 - **M, običajni navoj:** metrični ISO običajni navoj po ISO 261, kot pri standardnih vijakih in maticah.
 - **UNC, ameriški palčni grobi:** Vijak za kamero in stativ je 1/4"-20 UNC (ISO 1222), večje glave stativov vzamejo 3/8"-16 UNC.
 - **UNF, ameriški palčni fini:** isti premeri kot UNC z finejšim korakom (ASME B1.1).
+- **UNEF, ameriški palčni zelo fini:** od št. 12 do 1 11/16 palca, še manjši korak za tanke stene in fino nastavljanje (ASME B1.1).
 - **G, cevni navoj:** Cev za tuš se priključi z G1/2, dovodna cev pralnega stroja z G3/4. Vrtna pipa se konča z G3/4, manjše pipe z G1/2; tja se privije priključek pipe sistema vrtnih cevi.
 - **{{ui:thread.group.NPT}}:** ameriški stožčasti cevni navoj po ASME B1.20.1, od 1/16" do 4", na fitingih, ventilih, manometrih in pnevmatskem orodju. Tesni v stožcu, navadno s trakom ali tesnilom. Velikost poimenuje cev: premer je njen zunanji premer, ki ga ima navoj na širšem koncu. Izbira velikosti NPT vklopi {{ui:prop.threadTaper}} in nastavi profil na {{ui:thread.profileCustom}} z boki 60°; druga velikost, izbrana pozneje, navoj spet zravna.
 

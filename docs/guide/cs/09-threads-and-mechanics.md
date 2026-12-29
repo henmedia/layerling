@@ -19,13 +19,14 @@ Vložte {{ui:shape.thread}} a v {{ui:inspector.threadRole}} zvolte:
 
 ![Šroub s válcovou hlavou. Vpravo jsou typ dílu, hlava, velikost, stoupání a profil.](shot:thread-screw)
 
-{{ui:prop.threadSize}} nabízí metrické M2 až M24, palcové UNC a UNF od No. 4 po 1 palec trubkové G1/16 až G4 a také NPT a závity na lahve (níže). Pro jakoukoli jinou velikost změňte přímo {{ui:prop.diameter}} nebo {{ui:prop.pitch}}; seznam pak ukáže {{ui:thread.customSize}}. U palcových, G a NPT rozměrů se místo stoupání v mm zadává {{ui:prop.threadsPerInch}}.
+{{ui:prop.threadSize}} nabízí metrické M2 až M24, palcové UNC a UNF od No. 4 po 1 palec, UNEF od No. 12 po 1 11/16 palce, trubkové G1/16 až G4 a také NPT a závity na lahve (níže). Pro jakoukoli jinou velikost změňte přímo {{ui:prop.diameter}} nebo {{ui:prop.pitch}}; seznam pak ukáže {{ui:thread.customSize}}. U palcových, G a NPT rozměrů se místo stoupání v mm zadává {{ui:prop.threadsPerInch}}.
 
 Seznam je rozdělen podle řad a pod ním je vysvětlení vybrané řady:
 
 - **M, metrický hrubý:** běžný závit šroubů a matic podle ISO 261.
 - **UNC, americký palcový hrubý:** fotografický závit 1/4"-20 UNC podle ISO 1222, větší stativové hlavy 3/8"-16 UNC.
 - **UNF, americký palcový jemný:** stejné průměry jako UNC s jemnějším stoupáním podle ASME B1.1.
+- **UNEF, americký palcový extra jemný:** od No. 12 po 1 11/16 palce, ještě jemnější stoupání pro tenké stěny a jemné seřízení (ASME B1.1).
 - **G, trubkový:** sprchová hadice G1/2, přívod pračky G3/4, zahradní kohout běžně G3/4 nebo menší G1/2 pro našroubování hadicové rychlospojky.
 - **{{ui:thread.group.NPT}}:** americký kuželový trubkový závit podle ASME B1.20.1, od 1/16" do 4", na tvarovkách, ventilech, manometrech a pneumatickém nářadí. Těsní v kuželu, obvykle s páskou nebo těsnicím prostředkem. Velikost pojmenovává trubku: průměr je její vnější průměr, který má závit na širším konci. Volba velikosti NPT zapne {{ui:prop.threadTaper}} a nastaví profil na {{ui:thread.profileCustom}} s boky 60°; jiná velikost zvolená potom udělá závit zase rovný.
 

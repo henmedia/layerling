@@ -19,13 +19,14 @@ Choose {{ui:shape.thread}} in the shape library. Under {{ui:inspector.threadRole
 
 ![A screw with a cylinder head. On the right: kind and head shape, further down size, pitch and profile.](shot:thread-screw)
 
-You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres.
+You pick the size under {{ui:prop.threadSize}} from a list: metric from M2 to M24, the inch sizes UNC and UNF from No. 4 to 1 inch and UNEF from No. 12 to 1 11/16 inch, the pipe threads G1/16 to G4, and NPT and bottle threads (further down). For any other size, change {{ui:prop.diameter}} or {{ui:prop.pitch}} yourself; the list then shows {{ui:thread.customSize}}. For an inch size, a G size or an NPT size the field asks for {{ui:prop.threadsPerInch}} instead of the pitch in millimetres.
 
 The list groups the sizes by series, and a line under the field names the series of the size you picked, with examples you know from everyday life:
 
 - **M, metric coarse:** the ISO metric coarse thread to ISO 261, as on standard screws and nuts.
 - **UNC, US inch coarse:** the camera and tripod screw is 1/4"-20 UNC (ISO 1222), larger tripod heads use 3/8"-16 UNC.
 - **UNF, US inch fine:** the same diameters as UNC with a finer pitch (ASME B1.1).
+- **UNEF, US inch extra-fine:** from No. 12 to 1 11/16 inch, an even finer pitch for thin walls and fine adjustment (ASME B1.1).
 - **G, pipe thread:** a shower hose connects with G1/2, a washing-machine inlet hose with G3/4. A garden tap ends in G3/4, smaller taps in G1/2; that is where the tap connector of a click-on hose system screws on.
 - **{{ui:thread.group.NPT}}:** the American tapered pipe thread to ASME B1.20.1, from 1/16" to 4", found on fittings, valves, pressure gauges and air tools. It seals on the taper, usually with tape or sealant. The size names the pipe: the diameter is its outside diameter, which the thread has at its wide end. Choosing an NPT size switches on {{ui:prop.threadTaper}} and sets the profile to {{ui:thread.profileCustom}} with 60° flanks; another size chosen afterwards makes the thread straight again.
 

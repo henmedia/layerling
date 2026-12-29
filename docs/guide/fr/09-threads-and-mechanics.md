@@ -19,13 +19,14 @@ Choisissez {{ui:shape.thread}} dans la bibliothèque de formes. Sous {{ui:inspec
 
 ![Une vis avec une tête cylindrique. À droite : type et forme de la tête, plus bas taille, pas et profil.](shot:thread-screw)
 
-Vous choisissez la taille sous {{ui:prop.threadSize}} dans une liste : métrique de M2 à M24, les tailles en pouces UNC et UNF du n° 4 à 1 pouce les filetages de tuyau G1/16 à G4, ainsi que les filetages NPT et de bouteille (plus bas). Pour toute autre taille, modifiez vous-même {{ui:prop.diameter}} ou {{ui:prop.pitch}} ; la liste affiche alors {{ui:thread.customSize}}. Pour une taille en pouces, une taille G ou une taille NPT, le champ demande {{ui:prop.threadsPerInch}} au lieu du pas en millimètres.
+Vous choisissez la taille sous {{ui:prop.threadSize}} dans une liste : métrique de M2 à M24, les tailles en pouces UNC et UNF du n° 4 à 1 pouce et UNEF du n° 12 à 1 11/16 pouce, les filetages de tuyau G1/16 à G4, ainsi que les filetages NPT et de bouteille (plus bas). Pour toute autre taille, modifiez vous-même {{ui:prop.diameter}} ou {{ui:prop.pitch}} ; la liste affiche alors {{ui:thread.customSize}}. Pour une taille en pouces, une taille G ou une taille NPT, le champ demande {{ui:prop.threadsPerInch}} au lieu du pas en millimètres.
 
 La liste regroupe les tailles par série, et une ligne sous le champ nomme la série de la taille que vous avez choisie, avec des exemples que vous connaissez de la vie quotidienne :
 
 - **M, métrique grossier :** le filetage grossier métrique ISO selon ISO 261, comme sur les vis et écrous standards.
 - **UNC, pouce US grossier :** la vis de l'appareil photo et du trépied est de 1/4"-20 UNC (ISO 1222), les têtes de trépied plus grandes utilisent 3/8"-16 UNC.
 - **UNF, US inch fine :** les mêmes diamètres que UNC avec un pas plus fin (ASME B1.1).
+- **UNEF, US inch extra-fine :** du n° 12 à 1 11/16 pouce, un pas encore plus fin pour les parois minces et le réglage fin (ASME B1.1).
 - **G, filetage de tuyau :** un flexible de douche se raccorde en G1/2, un flexible d'arrivée de lave-linge se connecte en G3/4. Un robinet de jardin se termine en G3/4, les petits robinets en G1/2 ; C'est là que se visse le raccord de robinet d'un système de tuyau clipsable.
 - **{{ui:thread.group.NPT}} :** le filetage de tuyau conique américain selon ASME B1.20.1, de 1/16" à 4", sur les raccords, vannes, manomètres et outils pneumatiques. Il étanche dans le cône, le plus souvent avec du ruban ou de la pâte. La taille nomme le tuyau : le diamètre est son diamètre extérieur, celui du filetage à son gros bout. Choisir une taille NPT active {{ui:prop.threadTaper}} et met le profil sur {{ui:thread.profileCustom}} avec des flancs à 60° ; une autre taille choisie ensuite rend le filetage droit à nouveau.
 

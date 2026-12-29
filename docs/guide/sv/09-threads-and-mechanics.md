@@ -19,13 +19,14 @@ Välj {{ui:shape.thread}} i formbiblioteket. Under {{ui:inspector.threadRole}} b
 
 ![En skruv med cylindriskt huvud. Till höger: typ och huvudform, längre ned storlek, stigning och profil.](shot:thread-screw)
 
-Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter.
+Du väljer storlek under {{ui:prop.threadSize}} i en lista: metriskt från M2 till M24, tumstorlekarna UNC och UNF från No. 4 till 1 tum och UNEF från No. 12 till 1 11/16 tum, rörgängorna G1/16 till G4 samt NPT- och flaskgängor (längre ned). För en annan storlek ändrar du själv {{ui:prop.diameter}} eller {{ui:prop.pitch}}; listan visar då {{ui:thread.customSize}}. För en tum-, G- eller NPT-storlek frågar fältet efter {{ui:prop.threadsPerInch}} i stället för stigningen i millimeter.
 
 Listan grupperar storlekarna efter serie, och en rad under fältet namnger serien för den storlek du valt, med vardagliga exempel:
 
 - **M, metrisk grovgänga:** den metriska ISO-grovgängan enligt ISO 261, som på vanliga skruvar och muttrar.
 - **UNC, amerikansk grov tumgänga:** skruven på kameror och stativ är 1/4"-20 UNC (ISO 1222), större stativhuvuden använder 3/8"-16 UNC.
 - **UNF, amerikansk fin tumgänga:** samma diametrar som UNC men med finare stigning (ASME B1.1).
+- **UNEF, amerikansk extrafin tumgänga:** från No. 12 till 1 11/16 tum, en ännu finare stigning för tunna väggar och finjustering (ASME B1.1).
 - **G, rörgänga:** en duschslang ansluts med G1/2, en tilloppsslang till tvättmaskin med G3/4. En trädgårdskran slutar i G3/4, mindre kranar i G1/2; där skruvas krankopplingen till ett snabbkopplingssystem för vattenslang på.
 - **{{ui:thread.group.NPT}}:** den amerikanska koniska rörgängan enligt ASME B1.20.1, från 1/16" till 4", som finns på kopplingar, ventiler, manometrar och tryckluftsverktyg. Den tätar i konan, oftast med gängtejp eller gängtätning. Storleken anger röret: diametern är dess ytterdiameter, som gängan har i sin bredare ände. Väljer du en NPT-storlek slås {{ui:prop.threadTaper}} på och profilen sätts till {{ui:thread.profileCustom}} med 60° flanker; väljer du en annan storlek efteråt blir gängan rak igen.
 

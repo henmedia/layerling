@@ -4075,7 +4075,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "thread.hint.metric": "Metrisches ISO-Regelgewinde (ISO 261), wie bei Normschrauben und -muttern.",
   "thread.hint.UNC": "Z. B. Kamera- und Stativschraube 1/4\"-20 (ISO 1222), größere Stativköpfe 3/8\"-16.",
   "thread.hint.UNF": "Dieselben Durchmesser wie UNC mit feinerer Steigung (ASME B1.1).",
-  "thread.hint.UNEF": "Extra feine vereinheitlichte Zollgewinde (ASME B1.1).",
+  "thread.hint.UNEF": "Noch feinere Steigung als UNF (ASME B1.1).",
   "thread.hint.G": "Z. B. Duschschlauch G1/2, Waschmaschine G3/4, Gartenhahn für den Hahnverbinder G3/4 (klein G1/2).",
   "thread.hint.NPT": "Kegeliges US-Rohrgewinde (ASME B1.20.1), z. B. an Fittings, Ventilen, Manometern und Druckluftwerkzeug; es dichtet im Kegel. Der Durchmesser ist der des Rohrs, am weiten Ende.",
   "thread.group.bottle": "PCO – Flaschen",

@@ -19,13 +19,14 @@ Escolha {{ui:shape.thread}} na biblioteca de formas. Em {{ui:inspector.threadRol
 
 ![Um parafuso com cabeça cilíndrica. À direita: tipo e formato da cabeça; mais abaixo, tamanho, passo e perfil.](shot:thread-screw)
 
-Você escolhe o tamanho em {{ui:prop.threadSize}} numa lista: métricas de M2 a M24, em polegadas UNC e UNF de No. 4 a 1 polegada, roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altere você mesmo {{ui:prop.diameter}} ou {{ui:prop.pitch}}; a lista então mostra {{ui:thread.customSize}}. Para um tamanho em polegadas, G ou NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros.
+Você escolhe o tamanho em {{ui:prop.threadSize}} numa lista: métricas de M2 a M24, em polegadas UNC e UNF de No. 4 a 1 polegada e UNEF de No. 12 a 1 11/16 polegada, roscas de tubo G1/16 a G4, e roscas NPT e de garrafa (mais abaixo). Para qualquer outro tamanho, altere você mesmo {{ui:prop.diameter}} ou {{ui:prop.pitch}}; a lista então mostra {{ui:thread.customSize}}. Para um tamanho em polegadas, G ou NPT, o campo pede {{ui:prop.threadsPerInch}} em vez do passo em milímetros.
 
 A lista agrupa os tamanhos por série, e uma linha abaixo do campo informa a série do tamanho escolhido, com exemplos conhecidos do dia a dia:
 
 - **M, métrica grossa:** a rosca métrica grossa ISO conforme a ISO 261, como nos parafusos e porcas comuns.
 - **UNC, polegada grossa (EUA):** o parafuso de câmera e tripé é 1/4"-20 UNC (ISO 1222); cabeças de tripé maiores usam 3/8"-16 UNC.
 - **UNF, polegada fina (EUA):** os mesmos diâmetros da UNC com um passo mais fino (ASME B1.1).
+- **UNEF, polegada extrafina (EUA):** de No. 12 a 1 11/16 polegada, um passo ainda mais fino para paredes finas e ajuste fino (ASME B1.1).
 - **G, rosca de tubo:** uma mangueira de chuveiro conecta com G1/2; uma mangueira de entrada de máquina de lavar, com G3/4. Uma torneira de jardim termina em G3/4, torneiras menores em G1/2; é ali que rosqueia o adaptador de torneira de um engate rápido de mangueira.
 - **{{ui:thread.group.NPT}}:** a rosca cônica americana de tubo conforme ASME B1.20.1, de 1/16" a 4", encontrada em conexões, válvulas, manômetros e ferramentas pneumáticas. Ela veda na conicidade, geralmente com fita veda-rosca ou selante. O tamanho nomeia o tubo: o diâmetro é o diâmetro externo dele, que a rosca tem na ponta mais larga. Escolher um tamanho NPT ativa {{ui:prop.threadTaper}} e define o perfil como {{ui:thread.profileCustom}} com flancos de 60°; outro tamanho escolhido depois deixa a rosca reta de novo.
 

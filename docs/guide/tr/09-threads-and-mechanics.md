@@ -19,13 +19,14 @@ Temel şekillerin yanı sıra kütüphane, kendiniz bir araya getirmesi zahmetli
 
 ![Silindir başlı bir vida. Sağda: tür ve baş şekli, daha aşağıda boyut, hatve ve profil.](shot:thread-screw)
 
-Boyutu {{ui:prop.threadSize}} altındaki listeden seçersiniz: M2'den M24'e kadar metrik ölçüler, No. 4'ten 1 inçe kadar UNC ve UNF inç ölçüleri G1/16'dan G4'e kadar boru dişleri ile NPT ve şişe dişleri (aşağıda). Başka bir ölçü için {{ui:prop.diameter}} veya {{ui:prop.pitch}} değerini kendiniz değiştirin; listede o zaman {{ui:thread.customSize}} görünür. İnç, G veya NPT ölçüsü seçildiğinde alan, milimetre cinsinden adım yerine {{ui:prop.threadsPerInch}} değerini ister.
+Boyutu {{ui:prop.threadSize}} altındaki listeden seçersiniz: M2'den M24'e kadar metrik ölçüler, No. 4'ten 1 inçe kadar UNC ve UNF ile No. 12'den 1 11/16 inçe kadar UNEF inç ölçüleri, G1/16'dan G4'e kadar boru dişleri ile NPT ve şişe dişleri (aşağıda). Başka bir ölçü için {{ui:prop.diameter}} veya {{ui:prop.pitch}} değerini kendiniz değiştirin; listede o zaman {{ui:thread.customSize}} görünür. İnç, G veya NPT ölçüsü seçildiğinde alan, milimetre cinsinden adım yerine {{ui:prop.threadsPerInch}} değerini ister.
 
 Liste boyutları serilere göre gruplar ve alanın altındaki bir satır, seçtiğiniz boyutun serisini günlük yaşamdan tanıdığınız örneklerle adlandırır:
 
 - **M, metrik kaba diş:** standart vida ve somunlardaki gibi ISO 261'e uygun ISO metrik kaba vida dişi.
 - **UNC, ABD inç kaba diş:** kamera ve tripod vidası 1/4"-20 UNC (ISO 1222) ölçüsündedir, daha büyük tripod başlıklarında 3/8"-16 UNC kullanılır.
 - **UNF, ABD inç ince diş:** UNC ile aynı çaplara sahip, daha ince hatveli diş (ASME B1.1).
+- **UNEF, ABD inç ekstra ince diş:** No. 12'den 1 11/16 inçe kadar, ince duvarlar ve hassas ayar için daha da ince hatveli diş (ASME B1.1).
 - **G, boru dişi:** duş hortumu G1/2 ile, çamaşır makinesi giriş hortumu G3/4 ile bağlanır. Bahçe musluğunun ucu G3/4, daha küçük musluklarınki G1/2 ölçüsündedir; geçmeli hortum sisteminin musluk bağlantısı buraya vidalanır.
 - **{{ui:thread.group.NPT}}:** rakorlarda, vanalarda, basınç göstergelerinde ve havalı el aletlerinde bulunan, 1/16" ile 4" arası ASME B1.20.1 standardındaki Amerikan konik boru dişi. Sızdırmazlığı koniklik üzerinde, genellikle teflon bant veya sızdırmazlık macunu ile sağlar. Ölçü boruyu adlandırır: çap, dişin geniş ucunda sahip olduğu boru dış çapıdır. Bir NPT ölçüsü seçmek {{ui:prop.threadTaper}} ayarını açar ve profili 60° yanaklı {{ui:thread.profileCustom}} olarak ayarlar; sonrasında başka bir ölçü seçilirse diş yeniden düz hale gelir.
 

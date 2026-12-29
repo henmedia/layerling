@@ -19,13 +19,14 @@ Valitse muotokirjastosta {{ui:shape.thread}}. Kohdassa {{ui:inspector.threadRole
 
 ![Sylinterikantainen ruuvi. Oikealla tyyppi ja kannan muoto, alempana koko, nousu ja profiili.](shot:thread-screw)
 
-Valitset koon listasta kohdassa {{ui:prop.threadSize}}: metriset koot M2–M24, tuumakoot UNC ja UNF koosta No. 4 kokoon 1 tuuma, putkikierteet G1/16–G4 sekä NPT- ja pullokierteet (alempana). Jos tarvitset jonkin muun koon, muuta itse arvoa {{ui:prop.diameter}} tai {{ui:prop.pitch}}; listassa näkyy silloin {{ui:thread.customSize}}. Tuumakoolla, G-koolla tai NPT-koolla kenttä kysyy millimetreinä ilmoitetun nousun sijaan arvoa {{ui:prop.threadsPerInch}}.
+Valitset koon listasta kohdassa {{ui:prop.threadSize}}: metriset koot M2–M24, tuumakoot UNC ja UNF koosta No. 4 kokoon 1 tuuma sekä UNEF koosta No. 12 kokoon 1 11/16 tuumaa, putkikierteet G1/16–G4 sekä NPT- ja pullokierteet (alempana). Jos tarvitset jonkin muun koon, muuta itse arvoa {{ui:prop.diameter}} tai {{ui:prop.pitch}}; listassa näkyy silloin {{ui:thread.customSize}}. Tuumakoolla, G-koolla tai NPT-koolla kenttä kysyy millimetreinä ilmoitetun nousun sijaan arvoa {{ui:prop.threadsPerInch}}.
 
 Lista ryhmittelee koot sarjoihin, ja kentän alla oleva rivi nimeää valitsemasi koon sarjan arjesta tuttujen esimerkkien avulla:
 
 - **M, metrinen karkea:** ISO-normaalikierre standardin ISO 261 mukaan, kuten tavallisissa ruuveissa ja muttereissa.
 - **UNC, USA-tuuma karkea:** kamera- ja jalustaruuvi on 1/4"-20 UNC (ISO 1222), isommat jalustapäät käyttävät kokoa 3/8"-16 UNC.
 - **UNF, USA-tuuma hieno:** samat halkaisijat kuin UNC:ssä tiheämmällä nousulla (ASME B1.1).
+- **UNEF, USA-tuuma erittäin hieno:** koosta No. 12 kokoon 1 11/16 tuumaa, vielä tiheämpi nousu ohuille seinämille ja hienosäätöön (ASME B1.1).
 - **G, putkikierre:** suihkuletku liittyy kierteellä G1/2 ja pesukoneen tulovesiletku kierteellä G3/4. Puutarhahana päättyy kierteeseen G3/4, pienemmät hanat kierteeseen G1/2; siihen kierretään pikaliitinletkujärjestelmän hanaliitin.
 - **{{ui:thread.group.NPT}}:** amerikkalainen kartioputkikierre standardin ASME B1.20.1 mukaan koosta 1/16" kokoon 4", jota käytetään liittimissä, venttiileissä, painemittareissa ja paineilmatyökaluissa. Se tiivistyy kartioon, yleensä kierretiivisteteipin tai tiivisteaineen avulla. Koko nimeää putken: halkaisija on putken ulkohalkaisija, joka kierteellä on leveässä päässään. NPT-koon valinta kytkee päälle asetuksen {{ui:prop.threadTaper}} ja asettaa profiiliksi {{ui:thread.profileCustom}} 60°:n kyljillä; toisen koon valinta jälkikäteen tekee kierteestä jälleen suoran.
 

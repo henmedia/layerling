@@ -19,13 +19,14 @@ Wybierz {{ui:shape.thread}} w bibliotece kształtów. W {{ui:inspector.threadRol
 
 ![Śruba z łbem walcowym. Po prawej: rodzaj i kształt łba, niżej rozmiar, skok i zarys.](shot:thread-screw)
 
-Rozmiar wybierasz w {{ui:prop.threadSize}} z listy: metryczne od M2 do M24, calowe UNC i UNF od No. 4 do 1 cala, gwinty rurowe od G1/16 do G4 oraz gwinty NPT i gwinty butelkowe (niżej). Dla każdego innego rozmiaru zmień po prostu {{ui:prop.diameter}} lub {{ui:prop.pitch}}; lista pokazuje wtedy {{ui:thread.customSize}}. Dla rozmiaru calowego, G albo NPT pole pyta o {{ui:prop.threadsPerInch}} zamiast skoku w milimetrach.
+Rozmiar wybierasz w {{ui:prop.threadSize}} z listy: metryczne od M2 do M24, calowe UNC i UNF od No. 4 do 1 cala oraz UNEF od No. 12 do 1 11/16 cala, gwinty rurowe od G1/16 do G4 oraz gwinty NPT i gwinty butelkowe (niżej). Dla każdego innego rozmiaru zmień po prostu {{ui:prop.diameter}} lub {{ui:prop.pitch}}; lista pokazuje wtedy {{ui:thread.customSize}}. Dla rozmiaru calowego, G albo NPT pole pyta o {{ui:prop.threadsPerInch}} zamiast skoku w milimetrach.
 
 Lista grupuje rozmiary według serii, a wiersz pod polem nazywa serię wybranego rozmiaru, z przykładami znanymi z codziennego życia:
 
 - **M, metryczny zwykły:** gwint metryczny zwykły ISO według ISO 261, jak w standardowych śrubach i nakrętkach.
 - **UNC, calowy USA zwykły:** śruba aparatu i statywu to 1/4"-20 UNC (ISO 1222), większe głowice statywów mają 3/8"-16 UNC.
 - **UNF, calowy USA drobnozwojny:** te same średnice co UNC z drobniejszym skokiem (ASME B1.1).
+- **UNEF, calowy USA bardzo drobnozwojny:** od No. 12 do 1 11/16 cala, jeszcze drobniejszy skok do cienkich ścianek i precyzyjnej regulacji (ASME B1.1).
 - **G, gwint rurowy:** wąż prysznicowy łączy się na G1/2, wąż doprowadzający wodę do pralki na G3/4. Kran ogrodowy kończy się na G3/4, mniejsze krany na G1/2. Tam wkręca się przyłącze szybkozłączki węża ogrodowego.
 - **{{ui:thread.group.NPT}}:** amerykański stożkowy gwint rurowy wg ASME B1.20.1, od 1/16" do 4", na złączkach, zaworach, manometrach i narzędziach pneumatycznych. Uszczelnia na stożku, zwykle z taśmą lub uszczelniaczem. Rozmiar nazywa rurę: średnica to jej średnica zewnętrzna, którą gwint ma na szerszym końcu. Wybór rozmiaru NPT włącza {{ui:prop.threadTaper}} i ustawia profil na {{ui:thread.profileCustom}} z bokami 60°; inny rozmiar wybrany potem znów prostuje gwint.
 

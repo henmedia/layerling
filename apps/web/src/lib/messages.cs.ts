@@ -4346,7 +4346,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "thread.hint.metric": "Metrický závit se základní roztečí podle ISO 261, používaný na běžných šroubech a maticích.",
   "thread.hint.UNC": "Například stativový šroub fotoaparátu 1/4\"-20 (ISO 1222), u větších stativových hlav 3/8\"-16.",
   "thread.hint.UNF": "Stejné průměry jako UNC, ale jemnější rozteč (ASME B1.1).",
-  "thread.hint.UNEF": "Extra jemné unifikované palcové závity (ASME B1.1).",
+  "thread.hint.UNEF": "Ještě jemnější rozteč než UNF (ASME B1.1).",
   "thread.hint.G": "Například sprchová hadice G1/2, pračka G3/4 a zahradní kohout pro rychlospojku G3/4 (menší G1/2).",
   "thread.hint.NPT": "Americký kuželový trubkový závit (ASME B1.20.1), např. na tvarovkách, ventilech, manometrech a pneumatickém nářadí; těsní v kuželu. Průměr je průměr trubky na širším konci.",
   "thread.group.bottle": "PCO – Lahve",
