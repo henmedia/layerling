@@ -129,10 +129,35 @@ function oneSolid(cad: OcctKernel, own: OwnShape, shape: ShapeHandle, what: stri
   return solids[0];
 }
 
-function boxKey(cad: OcctKernel, face: ShapeHandle) {
+function boxValues(cad: OcctKernel, face: ShapeHandle) {
   const box = cad.getBoundingBox(face);
-  // Rounded to a ten-thousandth, and never "-0": a face at z = 0 and its partner must read alike.
-  return [box.xmin, box.ymin, box.zmin, box.xmax, box.ymax, box.zmax].map((value) => String(Math.round(value * 1e4) + 0)).join(",");
+  return [box.xmin, box.ymin, box.zmin, box.xmax, box.ymax, box.zmax];
+}
+
+/** A box rounded to a ten-thousandth, and never "-0": a face at z = 0 and its partner must read alike. */
+function boxKey(values: readonly number[]) {
+  return values.map((value) => String(Math.round(value * 1e4) + 0)).join(",");
+}
+
+/** How far the boxes of two faces that lie on each other differ at most: rounding noise, far below any real step. */
+const SAME_BOX = 1e-6;
+
+/**
+ * Of the faces no other shares a rounded box with, those that still have a partner: at 32 threads per inch the pitch
+ * is 0.79375 mm, so every height lies right between two ten-thousandths, and noise rounds one of a pair up and the
+ * other down (PR #3186). With 16 and 48 threads per inch it happens as well.
+ */
+function pairedAcrossRounding(boxes: ReadonlyArray<readonly number[]>, single: readonly number[]) {
+  const paired = new Set<number>();
+  const byHeight = [...single].sort((a, b) => boxes[a][2] - boxes[b][2]);
+  byHeight.forEach((face, at) => {
+    for (let next = at + 1; next < byHeight.length && boxes[byHeight[next]][2] - boxes[face][2] < SAME_BOX; next += 1) {
+      if (!boxes[face].every((value, axis) => Math.abs(value - boxes[byHeight[next]][axis]) < SAME_BOX)) continue;
+      paired.add(face);
+      paired.add(byHeight[next]);
+    }
+  });
+  return paired;
 }
 
 /**
@@ -355,10 +380,14 @@ function halfTurnMaker(cad: OcctKernel, own: OwnShape, part: CadModifierThreadPa
 
 /** Faces sewn into one solid, less the faces two half turns share: those are inside it. */
 function sewnSolid(cad: OcctKernel, own: OwnShape, faces: readonly ShapeHandle[], pitch: number) {
-  const keys = faces.map((face) => boxKey(cad, face));
+  const boxes = faces.map((face) => boxValues(cad, face));
+  const keys = boxes.map(boxKey);
   const count = new Map<string, number>();
   keys.forEach((key) => count.set(key, (count.get(key) ?? 0) + 1));
-  const outer = faces.filter((_, index) => count.get(keys[index]) === 1);
+  const single = faces.flatMap((_, index) => (count.get(keys[index]) === 1 ? [index] : []));
+  // Only for the STEP export, for the same reason as the second tolerance below.
+  const paired = sewRetry ? pairedAcrossRounding(boxes, single) : null;
+  const outer = single.filter((index) => !paired?.has(index)).map((index) => faces[index]);
   // Small pitches (< 0.5 mm, e.g. M1.4-M2.5) have pitch * 1e-4 tighter than sweepAdvanced's seam accuracy;
   // keep the original tolerance first so already-valid threads stay bit-identical, and fall back to 1e-4 only on failure.
   // Only the STEP export retries: in the editor such a thread stays on its mesh, whose edge numbers stored fillets keep.
