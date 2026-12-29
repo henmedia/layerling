@@ -298,6 +298,8 @@ async function storedPage(path) {
   if (page) return caches.match(guideKey(page), { cacheName: GUIDE_CACHE });
   // Never fall back to the start page for guide URLs when the guide is not stored offline.
   if (path === "/guide" || path.startsWith("/guide/")) return undefined;
+  // Nor for a file that is not stored offline, such as a banner or the brand kit opened in its own tab.
+  if (path.startsWith("/assets/") && !PRECACHED.has(path)) return undefined;
   const html = (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path) + ".html";
   const target = PRECACHED.has(path) ? path : PRECACHED.has(html) ? html : "/";
   return caches.match(target, { cacheName: CACHE });

@@ -47,6 +47,13 @@ describe("community banners and badges", () => {
     expect(offline).toEqual([...BADGES.map((name) => `/assets/layerling/${name}.svg`), "/assets/layerling/layerling-logo-512.png"].sort());
   });
 
+  it("give the same archive on every run: its entries carry a fixed date", () => {
+    const zip = readFileSync(path.join(assets, "layerling-brand-kit.zip"));
+    // The DOS date of the first entry: 1 January 2026, 00:00.
+    expect(zip.readUInt16LE(10)).toBe(0);
+    expect(zip.readUInt16LE(12)).toBe(((2026 - 1980) << 9) | (1 << 5) | 1);
+  });
+
   it("are linked in the start page's main row and found by the command search", () => {
     const footer = readFileSync("apps/web/src/components/AppFooter.tsx", "utf8");
     expect(footer.indexOf('key="logos"')).toBeGreaterThan(footer.indexOf('key="facebook"'));

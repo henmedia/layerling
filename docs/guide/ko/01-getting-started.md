@@ -86,7 +86,7 @@ layerling은 브라우저에서 바로 실행되는 3D 프린팅용 디자인 �
 
 ### 바닥글
 
-창 하단에는 여러 링크가 있습니다. {{ui:dashboard.sponsor}} 항목은 프로젝트를 후원할 수 있는 페이지로 이동하며, {{ui:dashboard.userGuide}} 항목은 이 가이드를 열고, {{ui:dashboard.faq}} 항목은 그 안의 자주 묻는 질문 페이지를 엽니다. {{ui:dashboard.forum}} 항목은 질문, 아이디어 및 버그 제보를 남길 수 있는 공간(GitHub Discussions, 독일어의 경우 drucktipps3d 포럼)으로 연결되며, **Facebook**은 해당 사용자 그룹으로 이동합니다. {{ui:editor.bugReport}} 버튼은 버그 제보용 ZIP 파일을 생성하며, **GitHub**는 GitHub 프로젝트 페이지로 이동하고, 버전 번호를 누르면 릴리스 노트가 열립니다. 법적 고지(Imprint) 및 개인정보 처리방침 링크는 현재 사용 중인 layerling 사본을 운영하는 주체에 따라 연결됩니다. 개요 화면에서 {{ui:dashboard.shortcutsLink}}은 키보드 단축키 목록을 엽니다. 법적 고지와 개인정보 처리방침은 그 아래 작은 줄의 상표 안내 옆에 있습니다. 그곳의 **Logos**는 다운로드할 수 있는 로고, 프로필 배너, 배지 페이지로 연결됩니다.
+창 하단에는 여러 링크가 있습니다. {{ui:dashboard.sponsor}} 항목은 프로젝트를 후원할 수 있는 페이지로 이동하며, {{ui:dashboard.userGuide}} 항목은 이 가이드를 열고, {{ui:dashboard.faq}} 항목은 그 안의 자주 묻는 질문 페이지를 엽니다. {{ui:dashboard.forum}} 항목은 질문, 아이디어 및 버그 제보를 남길 수 있는 공간(GitHub Discussions, 독일어의 경우 drucktipps3d 포럼)으로 연결되며, **Facebook**은 해당 사용자 그룹으로 이동합니다. {{ui:editor.bugReport}} 버튼은 버그 제보용 ZIP 파일을 생성하며, **GitHub**는 GitHub 프로젝트 페이지로 이동하고, 버전 번호를 누르면 릴리스 노트가 열립니다. 법적 고지(Imprint) 및 개인정보 처리방침 링크는 현재 사용 중인 layerling 사본을 운영하는 주체에 따라 연결됩니다. 개요 화면에서 {{ui:dashboard.shortcutsLink}}은 키보드 단축키 목록을 엽니다. 법적 고지와 개인정보 처리방침은 그 아래 작은 줄의 상표 안내 옆에 있습니다. 시작 페이지에서 **Facebook** 옆에 있는 **Logos**는 로고, 프로필 배너, 배지를 다운로드하는 페이지로 연결됩니다.
 
 ### 집중 모드
 

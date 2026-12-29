@@ -295,6 +295,7 @@ const zipEntries = {
   "README.txt": Buffer.from(readmeTxt, "utf8"),
 };
 
-const zipped = zipSync(zipEntries, { level: 9 });
+// A fixed date (local time, as the ZIP format stores it): the same files give the same archive, byte for byte.
+const zipped = zipSync(zipEntries, { level: 9, mtime: new Date(2026, 0, 1) });
 writeFileSync(join(assetsDir, "layerling-brand-kit.zip"), zipped);
 console.log("[brand-kit] Fertig:", Object.keys(zipEntries).length, "Dateien in layerling-brand-kit.zip (", zipped.length, "Bytes)");
