@@ -219,7 +219,8 @@ describe("Create new 3D design button & command (#3185)", () => {
       const entries = JSON.parse(readFileSync(indexPath, "utf8")) as GuideSearchEntry[];
       const result = lookupHelp(guidePrepare(entries), target!.name, "en");
       expect(result.best).not.toBeNull();
-      expect(result.best!.entry.u).toContain("files-and-saving");
+      // Chapter 12 tells of the button, and so does the sentence its help card shows, under "New design from selection".
+      expect(result.best!.entry.u).toMatch(/files-and-saving|new-design-from-selection/);
     }
   });
 });
