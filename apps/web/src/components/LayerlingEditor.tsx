@@ -12436,7 +12436,7 @@ export function LayerlingEditor({
         return;
       }
       // Not from a key still held down: the Enter that chose the tool in the command search went on to apply it.
-      if (event.key === "Enter" && !topPanel && !event.repeat && !blocksToolEnter(event.target)) {
+      if (event.key === "Enter" && !event.repeat && !topPanel && !blocksToolEnter(event.target)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         void applySplit();
@@ -17205,7 +17205,7 @@ export function LayerlingEditor({
           return;
         }
         cancelEdgeModifier();
-      } else if (event.key === "Enter" && !topPanel && !event.repeat && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
+      } else if (event.key === "Enter" && !event.repeat && !topPanel && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
         if (blocksToolEnter(event.target)) return;
         event.preventDefault();
         applyEdgeModifier();

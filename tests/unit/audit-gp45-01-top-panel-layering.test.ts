@@ -33,14 +33,14 @@ describe("Audit gp45-01: TopActionPanel stacking and Escape precedence", () => {
     const splitWindow = editorSrc.slice(splitEffect, splitEffect + 1300);
     expect(splitWindow).toContain("if (topPanel)");
     expect(splitWindow).toContain("setTopPanel(null)");
-    expect(splitWindow).toContain('event.key === "Enter" && !topPanel');
+    expect(splitWindow).toContain('event.key === "Enter" && !event.repeat && !topPanel');
 
     const edgeEffect = editorSrc.indexOf("if (!edgeModifier) return;\n    const onKeyDown = (event: KeyboardEvent) => {");
     expect(edgeEffect).toBeGreaterThan(-1);
     const edgeWindow = editorSrc.slice(edgeEffect, edgeEffect + 1300);
     expect(edgeWindow).toContain("if (topPanel)");
     expect(edgeWindow).toContain("setTopPanel(null)");
-    expect(edgeWindow).toContain('event.key === "Enter" && !topPanel');
+    expect(edgeWindow).toContain('event.key === "Enter" && !event.repeat && !topPanel');
 
     const mainEsc = editorSrc.indexOf('if (event.key === "Escape") {\n        // A drag that the work area cancels');
     expect(mainEsc).toBeGreaterThan(-1);
