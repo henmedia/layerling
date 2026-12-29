@@ -500,6 +500,18 @@ Așază textul astfel încât să pătrundă în piesă cât de adânc vrei să 
 
 Mai mult: [Tăierea unui corp din altul](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Cum îngrop un logo într-o piesă până la o anumită adâncime?
+
+Așază logo-ul, de exemplu o schiță sau un SVG importat, în fața feței în care trebuie să intre, deasupra unui capac de pildă; cele două nu trebuie să se atingă. Selectează mai întâi logo-ul, apoi piesa și fă clic pe {{ui:editor.tool.punch}}. Alege {{ui:punch.depthLimit}}, setează {{ui:punch.depth}}, de exemplu 1 mm, și fă clic pe {{ui:punch.apply}}: piesa primește un locaș cu fund plat în forma logo-ului. Logo-ul rămâne unde este; șterge-l sau ascunde-l dacă nu mai ai nevoie de el. Dacă în locaș trebuie să intre o piesă de altă culoare, setează un {{ui:punch.clearance}} ca să încapă.
+
+Mai mult: [Ștanțarea unui contur printr-un corp](chapter:solids-and-holes#stantarea-unui-contur-printr-un-corp)
+
+### Cum construiesc coca unei nave sau fuzelajul unui avion din secțiunile sale transversale?
+
+Desenează fiecare secțiune transversală (coastă) ca schiță separată sau import-o ca SVG, fiecare cu un singur contur. Așază-le una peste alta culcate, fiecare la înălțimea unde stă de-a lungul cocii, selectează-le pe toate, până la douăsprezece, și fă clic pe {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} din setări duce pereții într-o singură curbă prin toate. Rotește apoi corpul terminat ca să culci coca. Dacă vrei să modifici o secțiune mai târziu, deschide corpul cu {{ui:group.edit}}.
+
+Mai mult: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersectia)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?
@@ -559,6 +571,12 @@ Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-
 layerling nu simulează mișcări, articulații sau curgeri, dar poți verifica piesele poziție cu poziție. {{ui:editor.tool.clearance}} arată pentru fiecare pereche dacă piesele se suprapun, se ating sau sunt prea strânse. La o piesă care se rotește, pune pivotul pe axă cu {{ui:editor.tool.rotationPivot}}, scrie un unghi la {{ui:inspector.rotation}} și verifică din nou. Așa găsești coliziuni doar în pozițiile pe care le încerci.
 
 Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului), [Rotirea și setarea pivotului](chapter:select-and-arrange#rotirea-si-setarea-pivotului)
+
+### Cum verific înainte de printare dacă un capac se potrivește pe cutia lui?
+
+Selectează capacul sau cutia lui și fă clic pe {{ui:editor.tool.clearance}}. Un capac făcut cu {{ui:editor.tool.lid}} primește propriul rând, chiar dacă stă lângă cutie: verificarea îl așază în gând închis pe cutie și arată cel mai îngust spațiu pe lateral. Dacă capacul nu intră, apare cu roșu ce îl încurcă. Dacă spațiul este prea strâns, fă capacul din nou cu o valoare mai mare la {{ui:lid.gap}}. Capacele înșurubate, cu baionetă, glisante, cu balama, cu închizători, cu bandă sau împărțite apar în listă ca {{ui:clearance.kind.unchecked}}; pentru ele printează o mică pereche de probă.
+
+Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului)
 
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 

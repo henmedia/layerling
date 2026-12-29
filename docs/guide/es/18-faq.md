@@ -500,6 +500,18 @@ Coloca el texto de modo que entre en la pieza tanto como quieras que quede embut
 
 Más información: [Recortar un cuerpo de otro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### ¿Cómo rebajo un logotipo hasta una profundidad determinada en una pieza?
+
+Coloca el logotipo, por ejemplo un boceto o un SVG importado, delante de la cara en la que debe entrar, sobre una tapa por ejemplo; no hace falta que se toquen. Selecciona primero el logotipo, luego la pieza y haz clic en {{ui:editor.tool.punch}}. Elige {{ui:punch.depthLimit}}, ajusta {{ui:punch.depth}}, por ejemplo 1 mm, y haz clic en {{ui:punch.apply}}: la pieza recibe una cavidad de fondo plano con la forma del logotipo. El logotipo se queda donde está; bórralo u ocúltalo si ya no lo necesitas. Si una pieza de otro color va a ir dentro de la cavidad, ajusta una {{ui:punch.clearance}} para que encaje.
+
+Más información: [Troquelar un contorno a través de un cuerpo](chapter:solids-and-holes#troquelar-un-contorno-a-traves-de-un-cuerpo)
+
+### ¿Cómo construyo el casco de un barco o el fuselaje de un avión a partir de sus secciones transversales?
+
+Dibuja cada sección transversal (cuaderna) como un boceto propio o impórtala como SVG, cada una con un contorno. Apílalas tumbadas en plano, cada una a la altura que le corresponde a lo largo del casco, selecciona todas, hasta doce, y haz clic en {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} en los ajustes guía las paredes en una sola curva a través de todas ellas. Después gira el cuerpo terminado para tumbar el casco. Si más adelante quieres cambiar una sección transversal, abre el cuerpo con {{ui:group.edit}}.
+
+Más información: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#interseccion)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?
@@ -559,6 +571,12 @@ Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#ros
 layerling no simula movimientos, articulaciones ni flujos, pero puedes comprobar las piezas posición por posición. {{ui:editor.tool.clearance}} muestra para cada par si las piezas se solapan, se tocan o están demasiado juntas. En una pieza que gira, coloca el punto de giro sobre el eje con {{ui:editor.tool.rotationPivot}}, escribe un ángulo en {{ui:inspector.rotation}} y vuelve a comprobar. Así solo encuentras colisiones en las posiciones que pruebas.
 
 Más información: [Comprobar la holgura](chapter:measuring-and-notes#comprobar-la-holgura), [Girar y fijar el punto de giro](chapter:select-and-arrange#girar-y-fijar-el-punto-de-giro)
+
+### ¿Cómo compruebo antes de imprimir si una tapa encaja en su caja?
+
+Selecciona la tapa o su caja y haz clic en {{ui:editor.tool.clearance}}. Una tapa hecha con {{ui:editor.tool.lid}} recibe su propia fila, incluso si está al lado de la caja: la comprobación la coloca mentalmente cerrada sobre la caja y muestra el hueco más estrecho en el lateral. Si la tapa no entra, lo que estorba aparece en rojo. Si el hueco es demasiado justo, vuelve a hacer la tapa con un valor mayor en {{ui:lid.gap}}. Las tapas de rosca, de bayoneta, de corredera, con bisagra, con cierres, con correa o divididas figuran como {{ui:clearance.kind.unchecked}} en la lista; para esas, imprime un pequeño par de prueba.
+
+Más información: [Comprobar la holgura](chapter:measuring-and-notes#comprobar-la-holgura)
 
 ### ¿Por qué dice layerling que una pieza no cabe en la impresora?
 

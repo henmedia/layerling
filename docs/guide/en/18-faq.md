@@ -500,6 +500,18 @@ Put the text so that it reaches into the part as deep as you want it inlaid, its
 
 More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### How do I recess a logo into a part to a set depth?
+
+Place the logo, a sketch or an imported SVG for example, in front of the face it should go into, above a lid say; the two need not touch. Select the logo first, then the part, and click {{ui:editor.tool.punch}}. Choose {{ui:punch.depthLimit}}, set {{ui:punch.depth}}, for example 1 mm, and click {{ui:punch.apply}}: the part gets a pocket with a flat floor in the shape of the logo. The logo stays where it is; delete or hide it if you no longer need it. If a piece in a second colour should lie in the pocket, set a {{ui:punch.clearance}} so that it fits.
+
+More: [Punching an outline through a body](chapter:solids-and-holes#punching-an-outline-through-a-body)
+
+### How do I build a ship's hull or a fuselage from its cross-sections?
+
+Draw each cross-section as a sketch of its own, or import it as an SVG, with one outline each. Stack them lying flat, each at the height where it belongs along the hull, select all of them, up to twelve, and click {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in the settings leads the walls in one curve through all of them. Then turn the finished body to lay the hull down. To change a cross-section later, open the body with {{ui:group.edit}}.
+
+More: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?
@@ -559,6 +571,12 @@ More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-pri
 layerling does not simulate motion, joints or flow, but you can check the parts one position at a time. {{ui:editor.tool.clearance}} shows for each pair whether the parts overlap, touch or are too tight. For a part that turns, put its pivot on the axis with {{ui:editor.tool.rotationPivot}}, type an angle under {{ui:inspector.rotation}} and check again. This finds collisions only in the positions you try.
 
 More: [Checking clearance](chapter:measuring-and-notes#checking-clearance), [Rotating and setting the pivot](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
+### How do I check that a lid fits its box before I print them?
+
+Select the lid or its box and click {{ui:editor.tool.clearance}}. A lid made with {{ui:editor.tool.lid}} gets a row of its own, even if it lies beside the box: the check sets it closed on the box in thought and shows the narrowest gap at the side. If the lid does not go on, what is in the way shows red. If the gap is too tight, make the lid again with a larger {{ui:lid.gap}}. Lids that turn, slide in or are hinged, latched, tethered or split are listed as {{ui:clearance.kind.unchecked}}; for those, print a small test pair.
+
+More: [Checking clearance](chapter:measuring-and-notes#checking-clearance)
 
 ### Why does layerling say a part does not fit the printer?
 
