@@ -63,27 +63,29 @@ function corner3dSolid(cad: OcctKernel, own: OwnShape, plan: ShelfConnectorPlan,
   const { wall: w, brace, braceSize } = plan;
   const { sx, sy, sz, ax, ay, az, bx, by, bz, ex, ey, ez, footD, standOnCorner, matrix12, screws } = c3;
 
-  const makePlate = (eU: number, eV: number, perm?: number[]) => {
+  const makeThickPlate = (eU: number, eV: number, thickness: number, perm?: number[]) => {
     const loop = shelfConnectorCorner3dPlateLoop(eU, eV, brace, braceSize);
-    const ext = own(profileExtrusionSolid(cad, { kind: "extrusion", loops: [loop], height: w }, options));
+    const ext = own(profileExtrusionSolid(cad, { kind: "extrusion", loops: [loop], height: thickness }, options));
     return perm ? own(cad.transform(ext, perm)) : ext;
   };
 
-  // 1. Six plates (3 outer + 3 inner) in local corner coordinates (0..E).
-  // Every inner plate welds directly into the other two outer and inner plates; board pockets sit strictly
-  // in [2w+s_other, E] x [2w+s_other, E] x [w, w+s_i] so no pocket cut is even needed after fusing the 6 plates.
-  const pxOut = makePlate(ez, ey, EXT_TO_X_PLATE);
-  const pxIn = own(cad.translate(makePlate(ez, ey, EXT_TO_X_PLATE), ax, 0, 0));
-  const pyOut = makePlate(ex, ez);
-  const pyIn = own(cad.translate(makePlate(ex, ez), 0, ay, 0));
-  const pzOut = makePlate(ey, ex, EXT_TO_Z_PLATE);
-  const pzIn = own(cad.translate(makePlate(ey, ex, EXT_TO_Z_PLATE), 0, 0, az));
+  // 1. Fuse three solid thick plates (covering the solid node cube, all three solid edge blocks, and the shaped plate corners),
+  // then cut out only the three open board pockets [w, a_i] x [b_u, E_u+reach] x [b_v, E_v+reach].
+  // Result: one solid with a single outer shell and zero internal voids or edge hollows.
+  const pxThick = makeThickPlate(ez, ey, bx, EXT_TO_X_PLATE);
+  const pyThick = makeThickPlate(ex, ez, by);
+  const pzThick = makeThickPlate(ey, ex, bz, EXT_TO_Z_PLATE);
 
-  let body = oneSolid(cad, own, own(cad.fuse(pxOut, pyOut)), "shelf connector 3D corner outer XY");
-  body = oneSolid(cad, own, own(cad.fuse(body, pzOut)), "shelf connector 3D corner outer XYZ");
-  body = oneSolid(cad, own, own(cad.fuse(body, pxIn)), "shelf connector 3D corner inner X");
-  body = oneSolid(cad, own, own(cad.fuse(body, pyIn)), "shelf connector 3D corner inner Y");
-  body = oneSolid(cad, own, own(cad.fuse(body, pzIn)), "shelf connector 3D corner inner Z");
+  let body = oneSolid(cad, own, own(cad.fuse(pxThick, pyThick)), "shelf connector 3D corner thick XY");
+  body = oneSolid(cad, own, own(cad.fuse(body, pzThick)), "shelf connector 3D corner thick XYZ");
+
+  const cutPocket = (min: { x: number; y: number; z: number }, max: { x: number; y: number; z: number }, label: string) => {
+    const box = own(cad.makeBoxFromCorners(min, max));
+    body = oneSolid(cad, own, own(cad.cut(body, box)), label);
+  };
+  cutPocket({ x: w, y: by, z: bz }, { x: ax, y: ey + CUTTER_REACH, z: ez + CUTTER_REACH }, "shelf connector 3D corner side pocket");
+  cutPocket({ x: bx, y: w, z: bz }, { x: ex + CUTTER_REACH, y: ay, z: ez + CUTTER_REACH }, "shelf connector 3D corner bottom pocket");
+  cutPocket({ x: bx, y: by, z: w }, { x: ex + CUTTER_REACH, y: ey + CUTTER_REACH, z: az }, "shelf connector 3D corner back pocket");
 
   // 2. Cut board face screw holes in local axis-aligned coordinates:
   // outer plate (0..w, countersunk on 0) and inner plate (a_i..b_i, countersunk on b_i).
@@ -139,12 +141,12 @@ function corner3dSolid(cad: OcctKernel, own: OwnShape, plan: ShelfConnectorPlan,
   // 3. Apply the rigid transform into centred world coordinates (Y-up, build plate at Y = 0).
   body = own(cad.transform(body, [...matrix12]));
 
-  // 4. When standing on the corner, slice off the vertex below Y = 0 to leave the flat triangular foot at exact Y = 0.
+  // 4. When standing on the corner, slice off everything below Y = 0 to leave the wide flat foot at exact Y = 0.
   if (standOnCorner) {
-    const pad = 4;
+    const pad = footD + 8;
     const cutW = plan.width + pad * 2;
     const cutD = plan.depth + pad * 2;
-    const cutH = footD + pad * 2;
+    const cutH = footD + 8;
     const rawBox = own(cad.makeBox(cutW, cutH, cutD));
     const footCutter = own(cad.translate(rawBox, -cutW / 2, -cutH, -cutD / 2));
     body = oneSolid(cad, own, own(cad.cut(body, footCutter)), "shelf connector 3D corner foot cut");

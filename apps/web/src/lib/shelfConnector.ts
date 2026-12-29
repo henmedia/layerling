@@ -159,8 +159,10 @@ export type ShelfConnectorCorner3dPlan = {
   ex: number;
   ey: number;
   ez: number;
-  /** Foot plane constant d = w * (3 - sqrt(3)/2) in local x + y + z = d when standOnCorner is true, else 0. */
+  /** Foot plane constant d = min(10w, (5 - sqrt(3))*w + min(sy+sz, sx+sz, sx+sy)) in local x + y + z = d when standOnCorner is true, else 0. */
   footD: number;
+  /** Exact planar area of the cut foot at Y = 0 in mm^2 when standOnCorner is true, else 0. */
+  footArea: number;
   /** Row-major 3x4 rigid transform from local (x, y, z) to centred world (X, Y, Z) with bottom at Y = 0. */
   matrix12: readonly [
     number, number, number, number,
@@ -235,10 +237,24 @@ const STAND_E1: readonly [number, number, number] = [INV_SQRT2, 0, -INV_SQRT2];
 const STAND_E2: readonly [number, number, number] = [INV_SQRT3, INV_SQRT3, INV_SQRT3];
 const STAND_E3: readonly [number, number, number] = [INV_SQRT6, -2 * INV_SQRT6, INV_SQRT6];
 
-function maxDotCorner3dPlate(
+function corner3dFootPolygon(ex: number, ey: number, ez: number, d: number): Array<[number, number, number]> {
+  if (d <= 1e-9) return [];
+  const pts: Array<[number, number, number]> = [];
+  if (d > ex + 1e-6) pts.push([ex, 0, d - ex], [ex, d - ex, 0]);
+  else pts.push([d >= ex - 1e-6 ? ex : d, 0, 0]);
+  if (d > ey + 1e-6) pts.push([d - ey, ey, 0], [0, ey, d - ey]);
+  else pts.push([0, d >= ey - 1e-6 ? ey : d, 0]);
+  if (d > ez + 1e-6) pts.push([0, d - ez, ez], [d - ez, 0, ez]);
+  else pts.push([0, 0, d >= ez - 1e-6 ? ez : d]);
+  return pts;
+}
+
+function maxDotCorner3dEngaged(
   n0: number,
   n1: number,
+  bU: number,
   eU: number,
+  bV: number,
   eV: number,
   brace: ShelfConnectorBrace,
   r: number,
@@ -247,7 +263,7 @@ function maxDotCorner3dPlate(
   vv: number,
 ): number {
   const nMax = Math.max(vn * n0, vn * n1);
-  let best = Math.max(0, vu * eU, vv * eV);
+  let best = Math.max(vu * bU + vv * bV, vu * eU + vv * bV, vu * bU + vv * eV);
   if (brace === "none" || r <= 1e-9) {
     best = Math.max(best, vu * eU + vv * eV);
   } else {
@@ -275,17 +291,41 @@ function maxDotCorner3dBody(
   ez: number,
   brace: ShelfConnectorBrace,
   r: number,
+  footD: number,
   vx: number,
   vy: number,
   vz: number,
 ): number {
+  let best = -Infinity;
+  const visit = (x: number, y: number, z: number) => {
+    const dot = vx * x + vy * y + vz * z;
+    if (dot > best) best = dot;
+  };
+  for (const [x, y, z] of corner3dFootPolygon(ex, ey, ez, footD)) {
+    visit(x, y, z);
+  }
+  const blocks: Array<[number, number, number]> = [
+    [ex, by, bz],
+    [bx, ey, bz],
+    [bx, by, ez],
+  ];
+  for (const [mx, my, mz] of blocks) {
+    for (const x of [0, mx]) {
+      for (const y of [0, my]) {
+        for (const z of [0, mz]) {
+          if (x + y + z >= footD - 1e-9) visit(x, y, z);
+        }
+      }
+    }
+  }
   return Math.max(
-    maxDotCorner3dPlate(0, w, ey, ez, brace, r, vx, vy, vz),
-    maxDotCorner3dPlate(ax, bx, ey, ez, brace, r, vx, vy, vz),
-    maxDotCorner3dPlate(0, w, ez, ex, brace, r, vy, vz, vx),
-    maxDotCorner3dPlate(ay, by, ez, ex, brace, r, vy, vz, vx),
-    maxDotCorner3dPlate(0, w, ex, ey, brace, r, vz, vx, vy),
-    maxDotCorner3dPlate(az, bz, ex, ey, brace, r, vz, vx, vy),
+    best,
+    maxDotCorner3dEngaged(0, w, by, ey, bz, ez, brace, r, vx, vy, vz),
+    maxDotCorner3dEngaged(ax, bx, by, ey, bz, ez, brace, r, vx, vy, vz),
+    maxDotCorner3dEngaged(0, w, bz, ez, bx, ex, brace, r, vy, vz, vx),
+    maxDotCorner3dEngaged(ay, by, bz, ez, bx, ex, brace, r, vy, vz, vx),
+    maxDotCorner3dEngaged(0, w, bx, ex, by, ey, brace, r, vz, vx, vy),
+    maxDotCorner3dEngaged(az, bz, bx, ex, by, ey, brace, r, vz, vx, vy),
   );
 }
 
@@ -372,7 +412,16 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
     const ex = round4(bx + armLength);
     const ey = round4(by + armLength);
     const ez = round4(bz + armLength);
-    const footD = standOnCorner ? wall * (3 - Math.sqrt(3) / 2) : 0;
+    const minPocketSum = 5 * wall + Math.min(sy + sz, sx + sz, sx + sy);
+    const footD = standOnCorner ? Math.min(10 * wall, minPocketSum - Math.sqrt(3) * wall) : 0;
+    const footArea = standOnCorner
+      ? round4((Math.sqrt(3) / 2) * (
+        footD * footD
+        - Math.max(0, footD - ex) ** 2
+        - Math.max(0, footD - ey) ** 2
+        - Math.max(0, footD - ez) ** 2
+      ))
+      : 0;
 
     let width: number;
     let depth: number;
@@ -386,12 +435,12 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
     ];
 
     if (standOnCorner) {
-      const qXMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, STAND_E1[0], STAND_E1[1], STAND_E1[2]);
-      const qXMin = -maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, -STAND_E1[0], -STAND_E1[1], -STAND_E1[2]);
-      const qYMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, STAND_E2[0], STAND_E2[1], STAND_E2[2]);
+      const qXMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, footD, STAND_E1[0], STAND_E1[1], STAND_E1[2]);
+      const qXMin = -maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, footD, -STAND_E1[0], -STAND_E1[1], -STAND_E1[2]);
+      const qYMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, footD, STAND_E2[0], STAND_E2[1], STAND_E2[2]);
       const qYMin = footD * INV_SQRT3;
-      const qZMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, STAND_E3[0], STAND_E3[1], STAND_E3[2]);
-      const qZMin = -maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, -STAND_E3[0], -STAND_E3[1], -STAND_E3[2]);
+      const qZMax = maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, footD, STAND_E3[0], STAND_E3[1], STAND_E3[2]);
+      const qZMin = -maxDotCorner3dBody(wall, ax, ay, az, bx, by, bz, ex, ey, ez, brace, braceSize, footD, -STAND_E3[0], -STAND_E3[1], -STAND_E3[2]);
       width = round4(qXMax - qXMin);
       depth = round4(qZMax - qZMin);
       totalHeight = round4(qYMax - qYMin);
@@ -511,6 +560,7 @@ export function shelfConnectorPlan(fields: ShelfConnectorFields = {}): ShelfConn
         ey,
         ez,
         footD,
+        footArea,
         matrix12,
         screws,
       },
@@ -1469,14 +1519,25 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
       );
     };
 
-    // 1. Outer plate outer face at n = 0 (normal -n), optionally clipped at corner (0,0) by the foot plane and punched by outer countersink.
-    const outerContour: Array<[number, number]> = standOnCorner
-      ? [[footD, 0], [eU, 0], ...farCurve, [0, eV], [0, footD]]
-      : [[0, 0], [eU, 0], ...farCurve, [0, eV]];
+    // 1. Outer plate outer face at n = 0 (normal -n), optionally clipped by u + v >= footD and punched by outer countersink.
+    let outerContour: Array<[number, number]>;
+    if (standOnCorner) {
+      const uFoot: [number, number] = footD > eU + 1e-6 ? [eU, footD - eU] : footD >= eU - 1e-6 ? [eU, 0] : [footD, 0];
+      const vFoot: [number, number] = footD > eV + 1e-6 ? [footD - eV, eV] : footD >= eV - 1e-6 ? [0, eV] : [0, footD];
+      outerContour = [uFoot];
+      if (footD < eU - 1e-6) outerContour.push([eU, 0]);
+      outerContour.push(...farCurve);
+      if (footD < eV - 1e-6) outerContour.push([0, eV]);
+      outerContour.push(vFoot);
+    } else {
+      outerContour = [[0, 0], [eU, 0], ...farCurve, [0, eV]];
+    }
     const outerHoles = screw ? [circleUV(screw.u, screw.v, screw.effectiveHead / 2)] : [];
     pushPlanarUV(0, outerContour, outerHoles, nMinus);
 
-    // 2. The three interior/clamping planes: n = w (+n), n = aN (-n), n = bN (+n).
+    // 2. Pocket clamping planes (n = w, n = aN) and inner-plate / pocket-back-wall plane (n = bN).
+    // Node cube and the three edge channels are solid, so only the engaged pocket flaps exist at n = w and n = aN,
+    // while n = bN exposes the two adjacent pockets' back walls plus the engaged inner-plate outer face.
     const fullBraceCut = brace !== "none" && r >= L - 1e-6;
     const engagedContour: Array<[number, number]> = fullBraceCut
       ? [[bU, bV], ...farCurve]
@@ -1488,35 +1549,45 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
       { nCoord: bN, normal: nPlus, holeR: screw ? screw.effectiveHead / 2 : 0 },
     ];
     for (const lvl of planeLevels) {
-      pushRectUV(lvl.nCoord, w, w, aU, aV, lvl.normal);
-      pushRectUV(lvl.nCoord, w, bV, aU, eV, lvl.normal);
-      pushRectUV(lvl.nCoord, bU, w, eU, aV, lvl.normal);
       const holes = screw && lvl.holeR > 0 ? [circleUV(screw.u, screw.v, lvl.holeR)] : [];
       pushPlanarUV(lvl.nCoord, engagedContour, holes, lvl.normal);
     }
+    pushRectUV(bN, w, bV, aU, eV, nPlus);
+    pushRectUV(bN, bU, w, eU, aV, nPlus);
 
-    // 3. Far end-cap at n = eN (normal +n), triangulated explicitly with zero T-junctions on u = 0 and v = 0.
-    const uEnd = r >= L - 1e-6 ? bU : eU - r;
-    const vEnd = r >= L - 1e-6 ? bV : eV - r;
+    // 3. Far end-cap at n = eN (normal +n): solid block [0, bU] x [0, bV] (clipped by u + v >= t when footD > eN)
+    // plus optional plate-edge tabs when r < L, triangulated explicitly with zero T-junctions and zero degenerate slivers.
+    const uEnd = fullBraceCut ? bU : eU - r;
+    const vEnd = fullBraceCut ? bV : eV - r;
     const hasUTab = uEnd > bU + 1e-6;
     const hasVTab = vEnd > bV + 1e-6;
+    const t = standOnCorner && footD > eN + 1e-6 ? footD - eN : 0;
     const P = (u: number, v: number) => toLocal(u, v, eN);
-    // Bottom band (v in [0, w], single edge (0,0)->(uEnd,0) matching v = 0 outer face):
-    pushLocalTri(P(0, 0), P(uEnd, 0), P(uEnd, w), nPlus);
-    if (hasUTab) pushLocalTri(P(0, 0), P(uEnd, w), P(bU, w), nPlus);
-    pushLocalTri(P(0, 0), P(bU, w), P(aU, w), nPlus);
-    pushLocalTri(P(0, 0), P(aU, w), P(w, w), nPlus);
-    // Left band (u in [0, w], single edge (0,0)->(0,vEnd) matching u = 0 outer face):
-    pushLocalTri(P(0, 0), P(w, w), P(w, aV), nPlus);
-    pushLocalTri(P(0, 0), P(w, aV), P(w, bV), nPlus);
-    if (hasVTab) pushLocalTri(P(0, 0), P(w, bV), P(w, vEnd), nPlus);
-    pushLocalTri(P(0, 0), P(w, vEnd), P(0, vEnd), nPlus);
-    // Frame rectangles around edge-tube hole [w, aU] x [w, aV]:
-    pushRectUV(eN, aU, w, bU, aV, nPlus);
-    pushRectUV(eN, w, aV, aU, bV, nPlus);
-    pushRectUV(eN, aU, aV, bU, bV, nPlus);
-    if (hasUTab) pushRectUV(eN, bU, aV, uEnd, bV, nPlus);
-    if (hasVTab) pushRectUV(eN, aU, bV, bU, vEnd, nPlus);
+
+    // Outer V-plate tab [bU, uEnd] x [0, w] keeps bottom edge (t, 0) -> (uEnd, 0) unbroken.
+    if (hasUTab) {
+      pushLocalTri(P(t, 0), P(uEnd, 0), P(uEnd, w), nPlus);
+      pushLocalTri(P(t, 0), P(uEnd, w), P(bU, w), nPlus);
+      pushRectUV(eN, bU, aV, uEnd, bV, nPlus);
+    }
+    // Outer U-plate tab [0, w] x [bV, vEnd] keeps left edge (0, t) -> (0, vEnd) unbroken.
+    if (hasVTab) {
+      pushLocalTri(P(0, t), P(w, bV), P(w, vEnd), nPlus);
+      pushLocalTri(P(0, t), P(w, vEnd), P(0, vEnd), nPlus);
+      pushRectUV(eN, aU, bV, bU, vEnd, nPlus);
+    }
+    // Remaining solid core of the end-cap is strictly convex and strictly contains interior center M = ((t+bU)/2, (t+bV)/2).
+    const coreLoop: Array<[number, number]> = [[t, 0]];
+    if (!hasUTab) coreLoop.push([bU, 0]);
+    coreLoop.push([bU, w], [bU, aV], [bU, bV], [aU, bV], [w, bV]);
+    if (!hasVTab) coreLoop.push([0, bV]);
+    if (t > 1e-6) coreLoop.push([0, t]);
+    const mid = P((t + bU) / 2, (t + bV) / 2);
+    for (let k = 0; k < coreLoop.length; k += 1) {
+      const c0 = coreLoop[k];
+      const c1 = coreLoop[(k + 1) % coreLoop.length];
+      pushLocalTri(mid, P(c0[0], c0[1]), P(c1[0], c1[1]), nPlus);
+    }
 
     // 4. Far-corner brace strips on outer plate (0..w) and inner plate (aN..bN).
     if (brace !== "none" && r > 1e-6) {
@@ -1576,9 +1647,12 @@ function buildCorner3dGeometry(plan: ShelfConnectorPlan): THREE.BufferGeometry {
     }
   }
 
-  // 6. Flat triangular foot cut at x + y + z = footD (world Y = 0, normal -Y).
+  // 6. Flat foot polygon at x + y + z = footD (world Y = 0, normal -Y).
   if (standOnCorner) {
-    pushLocalTri([footD, 0, 0], [0, footD, 0], [0, 0, footD], [-1, -1, -1]);
+    const footPoly = corner3dFootPolygon(ex, ey, ez, footD);
+    for (let k = 1; k + 1 < footPoly.length; k += 1) {
+      pushLocalTri(footPoly[0], footPoly[k], footPoly[k + 1], [-1, -1, -1]);
+    }
   }
 
   // Keep unused helper reference clean

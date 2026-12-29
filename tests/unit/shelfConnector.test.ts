@@ -76,6 +76,22 @@ function checkClosedManifold(geometry: THREE.BufferGeometry) {
 
   const directed = new Map<number, number>();
   const undirected = new Map<number, number>();
+  const parent = Array.from({ length: nextId }, (_, i) => i);
+  const findRoot = (x: number): number => {
+    let r = x;
+    while (parent[r] !== r) r = parent[r];
+    while (parent[x] !== r) {
+      const next = parent[x];
+      parent[x] = r;
+      x = next;
+    }
+    return r;
+  };
+  const union = (u: number, v: number) => {
+    const ru = findRoot(u);
+    const rv = findRoot(v);
+    if (ru !== rv) parent[ru] = rv;
+  };
   const triCount = idx ? idx.count / 3 : pos.count / 3;
   let signedVolume = 0;
   const a = new THREE.Vector3();
@@ -98,6 +114,7 @@ function checkClosedManifold(geometry: THREE.BufferGeometry) {
     for (let e = 0; e < 3; e += 1) {
       const u = verts[e];
       const v = verts[(e + 1) % 3];
+      union(u, v);
       const dKey = u * nextId + v;
       directed.set(dKey, (directed.get(dKey) ?? 0) + 1);
       const uKey = u < v ? u * nextId + v : v * nextId + u;
@@ -118,9 +135,12 @@ function checkClosedManifold(geometry: THREE.BufferGeometry) {
     if (count !== 1 || directed.get(v * nextId + u) !== 1) flippedEdges += 1;
   }
 
+  const roots = new Set<number>();
+  for (let i = 0; i < nextId; i += 1) roots.add(findRoot(i));
+
   geometry.computeBoundingBox();
   const box = geometry.boundingBox!;
-  return { openEdges, nonManifoldEdges, flippedEdges, signedVolume, box };
+  return { openEdges, nonManifoldEdges, flippedEdges, shellCount: roots.size, signedVolume, box };
 }
 
 function makeConnector(fields: ShelfConnectorFields = {}): WorkplaneShape {
@@ -225,12 +245,43 @@ describe("shelfConnector plan, defaults, limits and screw fit rules (Discussion 
     expect(c3Plan.sideScrews).toHaveLength(0);
     expect(c3Plan.corner3d).toBeDefined();
     expect(c3Plan.corner3d!.screws).toHaveLength(0); // side screws default off
-    // Foot plane distance from (w, w, w) is exactly w / 2.
-    expect((3 * c3Plan.wall - c3Plan.corner3d!.footD) / Math.sqrt(3)).toBeCloseTo(c3Plan.wall / 2, 6);
+    // Foot plane is capped at d = 10w = 30 mm for defaults (since pocket limit is 46.6 mm),
+    // giving a large ~779 mm^2 triangular foot and leaving >= w solid material to every pocket point.
+    const c3 = c3Plan.corner3d!;
+    expect(c3.footD).toBeCloseTo(10 * c3Plan.wall, 6);
+    expect(c3.footArea).toBeCloseTo((Math.sqrt(3) / 2) * 30 * 30, 2);
+    expect(c3.footArea).toBeGreaterThan(750);
+    expect((c3Plan.wall + c3.by + c3.bz - c3.footD) / Math.sqrt(3)).toBeGreaterThanOrEqual(c3Plan.wall - 1e-6);
     // Engaged plates reach 2w + s_other + L = 6 + 18.4 + 30 = 54.4
-    expect(c3Plan.corner3d!.ex).toBeCloseTo(54.4, 4);
-    expect(c3Plan.corner3d!.ey).toBeCloseTo(54.4, 4);
-    expect(c3Plan.corner3d!.ez).toBeCloseTo(54.4, 4);
+    expect(c3.ex).toBeCloseTo(54.4, 4);
+    expect(c3.ey).toBeCloseTo(54.4, 4);
+    expect(c3.ez).toBeCloseTo(54.4, 4);
+
+    // Pocket-limited foot (thin 6 mm boards, w = 3): exactly one wall stays between foot and closest pocket corner.
+    const c3Thin = shelfConnectorPlan({
+      shelfConnectorType: "corner3d",
+      shelfConnectorBoardThickness: 6,
+      shelfConnectorClearance: 0.4,
+      shelfConnectorWall: 3,
+      shelfConnectorArmLength: 20,
+    });
+    const t3 = c3Thin.corner3d!;
+    expect(t3.footD).toBeLessThan(10 * c3Thin.wall);
+    expect((c3Thin.wall + t3.by + t3.bz - t3.footD) / Math.sqrt(3)).toBeCloseTo(c3Thin.wall, 6);
+    expect(t3.footArea).toBeCloseTo((Math.sqrt(3) / 2) * t3.footD * t3.footD, 2);
+
+    // Clipped hexagonal foot when footD > ex, ey, ez (min board 3 mm, max wall 12 mm, min arm 8 mm):
+    const c3Clipped = shelfConnectorPlan({
+      shelfConnectorType: "corner3d",
+      shelfConnectorBoardThickness: 3,
+      shelfConnectorClearance: 0,
+      shelfConnectorWall: 12,
+      shelfConnectorArmLength: 8,
+    });
+    const cl3 = c3Clipped.corner3d!;
+    expect(cl3.footD).toBeGreaterThan(cl3.ex);
+    expect((c3Clipped.wall + cl3.by + cl3.bz - cl3.footD) / Math.sqrt(3)).toBeCloseTo(c3Clipped.wall, 6);
+    expect(cl3.footArea).toBeCloseTo((Math.sqrt(3) / 2) * (cl3.footD ** 2 - 3 * (cl3.footD - cl3.ex) ** 2), 2);
 
     // 3D corner with board screws on, and omitted when straight far-corner bevel crowds the center
     const c3Screws = shelfConnectorPlan({ shelfConnectorType: "corner3d", shelfConnectorSideScrews: true });
@@ -398,6 +449,7 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
     ["3D corner 3 unequal standing + screws", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorSideScrews: true }],
     ["3D corner 3 unequal axis-parallel + screws", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: false, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18, shelfConnectorBrace: "straight", shelfConnectorBraceSize: 10, shelfConnectorSideScrews: true }],
     ["3D corner w > L extreme (60/3/12, w=12, L=8)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 60, shelfConnectorBoardSide: 3, shelfConnectorBoardBack: 12, shelfConnectorWall: 12, shelfConnectorArmLength: 8, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorSideScrews: true }],
+    ["3D corner clipped hexagon foot (board=3, w=12, L=8)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBoardThickness: 3, shelfConnectorClearance: 0, shelfConnectorWall: 12, shelfConnectorArmLength: 8, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8 }],
     ["3D corner brace equals arm length (straight)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorArmLength: 20, shelfConnectorBrace: "straight", shelfConnectorBraceSize: 20, shelfConnectorSideScrews: true }],
     ["3D corner brace equals arm length (rounded)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorArmLength: 20, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 20, shelfConnectorSideScrews: true }],
     ["3D corner straight holes (head = hole)", { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorSideScrews: true, shelfConnectorScrewHole: 4, shelfConnectorScrewHead: 4 }],
@@ -426,6 +478,7 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
       expect(check.openEdges).toBe(0);
       expect(check.nonManifoldEdges).toBe(0);
       expect(check.flippedEdges).toBe(0);
+      expect(check.shellCount).toBe(1);
       expect(check.signedVolume).toBeGreaterThan(0);
       expect(check.box.max.x - check.box.min.x).toBeCloseTo(plan.width, 3);
       expect(check.box.max.z - check.box.min.z).toBeCloseTo(plan.depth, 3);
@@ -439,6 +492,8 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
       { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: "none", shelfConnectorSideScrews: false },
       { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: "straight", shelfConnectorBraceSize: 10, shelfConnectorSideScrews: true },
       { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 12, shelfConnectorSideScrews: true, shelfConnectorPerArm: true, shelfConnectorBoardBottom: 24, shelfConnectorBoardSide: 12, shelfConnectorBoardBack: 18 },
+      { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBoardThickness: 6, shelfConnectorWall: 3, shelfConnectorArmLength: 20, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 6 },
+      { shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBoardThickness: 3, shelfConnectorClearance: 0, shelfConnectorWall: 12, shelfConnectorArmLength: 8, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8 },
     ];
     for (const fields of configs) {
       const plan = shelfConnectorPlan(fields);
@@ -490,8 +545,9 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
         minNonFootNy = Math.min(minNonFootNy, n.y);
       }
       geom.dispose();
-      // Expected equilateral foot triangle area = sqrt(3)/2 * footD^2.
-      expect(footArea).toBeCloseTo((Math.sqrt(3) / 2) * c3.footD * c3.footD, 2);
+      // Exact planar foot area matches the plan's footArea (triangular or clipped hexagonal) and is substantial.
+      expect(footArea).toBeCloseTo(c3.footArea, 1);
+      expect(footArea).toBeGreaterThan(400);
       // Every non-foot, non-hole downward face must be steeper than 45 degrees (ny >= -cos(45°), in fact -1/sqrt(3) = -0.5774).
       expect(minNonFootNy).toBeGreaterThan(-Math.SQRT1_2 + 0.05);
       expect(minNonFootNy).toBeGreaterThan(-1 / Math.sqrt(3) - 1e-3);
@@ -546,6 +602,7 @@ describe("shelfConnector mesh watertightness, exact bounding box and random swee
       expect(check.openEdges, `case ${i}`).toBe(0);
       expect(check.nonManifoldEdges, `case ${i}`).toBe(0);
       expect(check.flippedEdges, `case ${i}`).toBe(0);
+      expect(check.shellCount, `case ${i}`).toBe(1);
       expect(check.signedVolume, `case ${i}`).toBeGreaterThan(0);
       expect(check.box.max.x - check.box.min.x, `case ${i}`).toBeCloseTo(plan.width, 2);
       expect(check.box.max.z - check.box.min.z, `case ${i}`).toBeCloseTo(plan.depth, 2);

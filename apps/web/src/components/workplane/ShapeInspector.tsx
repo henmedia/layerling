@@ -4820,6 +4820,7 @@ function getShapePropertiesWithAppLimits(
           value: type,
           label: t(`shelfConnector.type.${type}` as MessageKey),
         })),
+        ...(is3d ? { hint: t("shelfConnector.type.corner3dHint"), showHint: true } : {}),
         onChange: (value) => applySc({ shelfConnectorType: normalizeShelfConnectorType(value) }),
       },
     ];
