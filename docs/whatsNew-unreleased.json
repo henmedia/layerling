@@ -493,5 +493,20 @@
     "guide": {
       "section": "hollowing"
     }
+  },
+  {
+    "title": {
+      "en": "Restore backup: no more false alarm",
+      "de": "Sicherung einspielen: kein Fehlalarm mehr",
+      "da": "Gendan backup: ingen falsk alarm mere"
+    },
+    "body": {
+      "en": "While a backup was restored on a new computer, the start page warned in red that there was no backup yet.\n\nNow it keeps quiet until everything is back. Restored designs count as backed up until you change them.",
+      "de": "Beim Einspielen einer Sicherung auf einem neuen Computer warnte die Startseite in Rot, es gebe noch keine Sicherung.\n\nJetzt bleibt sie ruhig, bis alles zurück ist. Wiederhergestellte Entwürfe gelten als gesichert, bis du sie änderst.",
+      "da": "Når en backup blev gendannet på en ny computer, advarede startsiden med rødt om, at der ikke var nogen backup endnu.\n\nNu er den stille, indtil alt er tilbage. Gendannede designs tæller som sikkerhedskopierede, indtil du ændrer dem."
+    },
+    "guide": {
+      "section": "yourBackup"
+    }
   }
 ]
