@@ -544,7 +544,7 @@ Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:pri
 
 ### Mis bloques de construcción encajan demasiado apretados o demasiado flojos. ¿Cómo encuentro el ajuste correcto?
 
-Selecciona un bloque y haz clic en {{ui:workspace.fitTestMake}} en sus ajustes. Se ponen doce bloques pequeños en la placa, cada uno con un ajuste distinto y su número en la parte delantera. Imprímelos y pruébalos en bloques que tengas. Escribe el número del que mejor sujete en {{ui:brick.play}} de un bloque y haz clic en {{ui:brick.playForAll}}: todos los bloques del diseño reciben este ajuste y los nuevos empiezan con él. Los bloques bloqueados y los que están en grupos conservan el suyo. Si por debajo sujeta mejor otro número, activa {{ui:brick.playUnderOwn}} y escríbelo en {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+Selecciona un bloque y haz clic en {{ui:workspace.fitTestMake}} en sus ajustes. Se ponen doce bloques pequeños en la placa, cada uno con un ajuste distinto y su número en la parte delantera. Imprímelos y pruébalos en bloques que tengas. Escribe el número del que mejor sujete en {{ui:brick.play}} de un bloque y haz clic en {{ui:brick.playForAll}}: todos los bloques del diseño reciben este ajuste y los nuevos empiezan con él. Los bloques bloqueados y los que están en grupos conservan el suyo. Si por debajo sujeta mejor otro número, activa {{ui:brick.playUnderOwn}} y escríbelo en {{ui:brick.playTubes}} / {{ui:brick.playPins}}. Si los bloques se sueltan donde solo su borde apoya sobre tetones, sube {{ui:brick.wall}}.
 
 Más información: [Bloques de construcción](chapter:shapes#bloques-de-construccion)
 

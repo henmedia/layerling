@@ -544,7 +544,7 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 
 ### 我的积木太紧或太松。怎样找到合适的配合？
 
-选中一块积木，在它的设置中点击 {{ui:workspace.fitTestMake}}。打印板上会放置十二块小积木，每块的配合不同，数值标在正面。打印后在你已有的积木上试一试。把咬合最好的那块的数值填到任意一块积木的 {{ui:brick.play}} 中，再点击 {{ui:brick.playForAll}}：设计中的所有积木都会使用此配合，新积木也以它开始。已锁定的积木和组中的积木保持各自的数值。如果底部用另一个数值咬合得更好，就打开 {{ui:brick.playUnderOwn}}，并把它填到 {{ui:brick.playTubes}} / {{ui:brick.playPins}}。
+选中一块积木，在它的设置中点击 {{ui:workspace.fitTestMake}}。打印板上会放置十二块小积木，每块的配合不同，数值标在正面。打印后在你已有的积木上试一试。把咬合最好的那块的数值填到任意一块积木的 {{ui:brick.play}} 中，再点击 {{ui:brick.playForAll}}：设计中的所有积木都会使用此配合，新积木也以它开始。已锁定的积木和组中的积木保持各自的数值。如果底部用另一个数值咬合得更好，就打开 {{ui:brick.playUnderOwn}}，并把它填到 {{ui:brick.playTubes}} / {{ui:brick.playPins}}。如果积木在只有边缘压在凸点上的位置容易脱落，就调大 {{ui:brick.wall}}。
 
 更多：[积木](chapter:shapes#building-bricks)
 

@@ -544,7 +544,7 @@ Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapte
 
 ### Mes briques de construction tiennent trop fort ou pas assez. Comment trouver le bon ajustement ?
 
-Sélectionnez une brique et cliquez sur {{ui:workspace.fitTestMake}} dans ses réglages. Douze petites briques se posent sur le plateau, chacune avec un ajustement différent et son nombre sur la face avant. Imprimez-les et essayez-les sur des briques que vous avez. Saisissez le nombre de celle qui tient le mieux sous {{ui:brick.play}} d'une brique et cliquez sur {{ui:brick.playForAll}} : toutes les briques du design prennent cet ajustement, et les nouvelles commencent avec lui. Les briques verrouillées et celles dans des groupes gardent le leur. Si un autre nombre tient mieux en dessous, activez {{ui:brick.playUnderOwn}} et saisissez-le sous {{ui:brick.playTubes}} / {{ui:brick.playPins}}.
+Sélectionnez une brique et cliquez sur {{ui:workspace.fitTestMake}} dans ses réglages. Douze petites briques se posent sur le plateau, chacune avec un ajustement différent et son nombre sur la face avant. Imprimez-les et essayez-les sur des briques que vous avez. Saisissez le nombre de celle qui tient le mieux sous {{ui:brick.play}} d'une brique et cliquez sur {{ui:brick.playForAll}} : toutes les briques du design prennent cet ajustement, et les nouvelles commencent avec lui. Les briques verrouillées et celles dans des groupes gardent le leur. Si un autre nombre tient mieux en dessous, activez {{ui:brick.playUnderOwn}} et saisissez-le sous {{ui:brick.playTubes}} / {{ui:brick.playPins}}. Si des briques se détachent là où seul leur bord repose sur des tenons, augmentez {{ui:brick.wall}}.
 
 Pour en savoir plus : [Briques de construction](chapter:shapes#briques-de-construction)
 
