@@ -8,6 +8,7 @@ import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "
 import { isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
+import { composePreservingCavities } from "@/lib/manifoldSkin";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { normalizeShellFloor } from "@/lib/shellFloor";
@@ -567,11 +568,11 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
     // A room that goes round a cavity the body had already is empty in its middle: that is a piece of its own, with a
     // negative volume. Without it the walls of that cavity would go, and whatever stands in it.
     const kept = found.filter((room) => Math.abs(room.volume()) > crumb);
-    let result = keep(body.subtract(kept.length === found.length ? exact : keep(runtime.Manifold.compose(kept))));
+    let result = keep(body.subtract(kept.length === found.length ? exact : keep(composePreservingCavities(runtime, kept))));
     // A splinter come loose at the open face. A closed cavity is a piece of its own too, with a negative volume; it stays.
     const pieces = result.decompose().map(keep);
     const real = pieces.filter((piece) => piece.volume() < 0 || piece.volume() > crumb);
-    if (real.length < pieces.length && real.length > 0) result = keep(runtime.Manifold.compose(real));
+    if (real.length < pieces.length && real.length > 0) result = keep(composePreservingCavities(runtime, real));
     const volume = result.volume();
     if (result.status() !== "NoError" || result.isEmpty() || !(volume > 0 && volume < body.volume())) return { failed: true };
     return { positions: manifoldMeshToPositions(result.getMesh()), onGrid: true };
