@@ -123,7 +123,109 @@ export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<numbe
     const a = idOf(indices ? indices[k] : k), b = idOf(indices ? indices[k + 1] : k + 1), c = idOf(indices ? indices[k + 2] : k + 2);
     if (a !== b && b !== c && a !== c) triangles.push([a, b, c]);
   }
-  return { points, triangles };
+  return closeStraddlingSeam(points, triangles, 1e-4);
+}
+
+/**
+ * Merges open-edge vertices within `tolerance` when two seam corners landed on opposite sides of a 1e-4 mm grid line.
+ * Returns `{ points, triangles }` untouched when every edge is already shared by two triangles or no open corners match.
+ */
+function closeStraddlingSeam(points: V3[], triangles: [number, number, number][], tolerance: number): WeldedMesh {
+  if (triangles.length < 4) return { points, triangles };
+  const edges = new EdgeTable(triangles.length * 3);
+  const uses = new Uint8Array(edges.capacity);
+  let open = 0;
+  for (let t = 0; t < triangles.length; t += 1) {
+    const tri = triangles[t];
+    for (let k = 0; k < 3; k += 1) {
+      const slot = edges.slot(tri[k], tri[(k + 1) % 3]);
+      const u = uses[slot];
+      if (u === 0) { uses[slot] = 1; open += 1; }
+      else if (u === 1) { uses[slot] = 2; open -= 1; }
+      else if (u === 2) { uses[slot] = 3; }
+    }
+  }
+  if (open === 0) return { points, triangles };
+
+  const onOpen = new Uint8Array(points.length);
+  const loose: number[] = [];
+  const note = (v: number) => {
+    if (onOpen[v]) return;
+    const p = points[v];
+    if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || !Number.isFinite(p[2])) return;
+    onOpen[v] = 1;
+    loose.push(v);
+  };
+  for (let t = 0; t < triangles.length; t += 1) {
+    const tri = triangles[t];
+    for (let k = 0; k < 3; k += 1) {
+      const a = tri[k], b = tri[(k + 1) % 3];
+      if (uses[edges.slot(a, b)] === 1) { note(a); note(b); }
+    }
+  }
+  if (loose.length < 2) return { points, triangles };
+
+  // Sort along the widest axis of the open vertices to avoid quadratic sweeps on flat seam planes.
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const v of loose) {
+    const [x, y, z] = points[v];
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+  }
+  const dx = maxX - minX, dy = maxY - minY, dz = maxZ - minZ;
+  const axis = dx >= dy && dx >= dz ? 0 : dy >= dz ? 1 : 2;
+  loose.sort((a, b) => points[a][axis] - points[b][axis]);
+
+  const parent = new Int32Array(points.length);
+  for (let i = 0; i < points.length; i += 1) parent[i] = i;
+  const find = (v: number): number => {
+    let r = v;
+    while (parent[r] !== r) r = parent[r];
+    while (parent[v] !== v) { const next = parent[v]; parent[v] = r; v = next; }
+    return r;
+  };
+  let merged = false;
+  for (let i = 0; i < loose.length; i += 1) {
+    const vi = loose[i];
+    const pi = points[vi];
+    const limit = pi[axis] + tolerance;
+    for (let j = i + 1; j < loose.length; j += 1) {
+      const vj = loose[j];
+      const pj = points[vj];
+      if (pj[axis] > limit) break;
+      if (Math.abs(pj[0] - pi[0]) <= tolerance && Math.abs(pj[1] - pi[1]) <= tolerance && Math.abs(pj[2] - pi[2]) <= tolerance) {
+        const ra = find(vi), rb = find(vj);
+        if (ra !== rb) {
+          if (ra < rb) parent[rb] = ra;
+          else parent[ra] = rb;
+          merged = true;
+        }
+      }
+    }
+  }
+  if (!merged) return { points, triangles };
+
+  const remap = new Int32Array(points.length).fill(-1);
+  const keptPoints: V3[] = [];
+  const keptTriangles: [number, number, number][] = [];
+  const mapVert = (v: number) => {
+    const root = find(v);
+    let id = remap[root];
+    if (id === -1) {
+      id = keptPoints.length;
+      remap[root] = id;
+      keptPoints.push(points[root]);
+    }
+    return id;
+  };
+  for (let t = 0; t < triangles.length; t += 1) {
+    const [rawA, rawB, rawC] = triangles[t];
+    const ra = find(rawA), rb = find(rawB), rc = find(rawC);
+    if (ra === rb || rb === rc || ra === rc) continue;
+    keptTriangles.push([mapVert(ra), mapVert(rb), mapVert(rc)]);
+  }
+  return { points: keptPoints, triangles: keptTriangles };
 }
 
 /** Each triangle's neighbour across each of its edges, or null when an edge is not shared by exactly two. */
