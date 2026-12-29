@@ -3436,7 +3436,7 @@ function labelWedge(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: Gr
   const section = [fromFace(-LABEL_OUTSIDE_INTO, top), fromFace(block, top), foot];
   if (labelWedgeOnPlate(plan)) section.push(fromFace(block + slope * cos, plan.base), fromFace(-LABEL_OUTSIDE_INTO, plan.base));
   else {
-    const meets = plan.type === "tray" ? plan.base : top - depth;
+    const meets = plan.type === "tray" || top - depth < plan.base + LABEL_OUTSIDE_PAD_SNAP ? plan.base : top - depth;
     const under = meets + (foot[0] - face) / LABEL_OUTSIDE_SLOPE;
     if (foot[1] - under > LABEL_OUTSIDE_PAD_SNAP) section.push([foot[0], under]);
     section.push(fromFace(0, meets), fromFace(-LABEL_OUTSIDE_INTO, meets + LABEL_OUTSIDE_INTO / LABEL_OUTSIDE_SLOPE));
