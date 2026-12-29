@@ -1,5 +1,15 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { browserFillsScreen, focusBarReachesPanels, focusModeShown, isFocusModeKey } from "@/lib/focusMode";
+import {
+  FOCUS_FOOTER_EDGE_PX,
+  browserFillsScreen,
+  focusBarReachesPanels,
+  focusModeShown,
+  isAtBottomEdge,
+  isFocusFooterPointer,
+  isFocusModeKey,
+} from "@/lib/focusMode";
 
 const key = (over: Partial<{ key: string; code: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }>) => ({
   key: "F",
@@ -66,5 +76,28 @@ describe("focus mode (Discussion #1554)", () => {
     // F11 still counts, zoomed or not.
     expect(browserFillsScreen({ innerWidth: 1920, innerHeight: 1080, outerWidth: 1920, screen })).toBe(true);
     expect(browserFillsScreen({ innerWidth: 2560, innerHeight: 1440, outerWidth: 1920, screen })).toBe(true);
+  });
+
+  it("reveals the footer at the bottom edge only for mouse or hovering pen, not touch", () => {
+    expect(isFocusFooterPointer("mouse")).toBe(true);
+    expect(isFocusFooterPointer("pen")).toBe(true);
+    expect(isFocusFooterPointer("touch")).toBe(false);
+    expect(isFocusFooterPointer("")).toBe(false);
+
+    expect(isAtBottomEdge(1080 - FOCUS_FOOTER_EDGE_PX, 1080)).toBe(true);
+    expect(isAtBottomEdge(1079, 1080)).toBe(true);
+    expect(isAtBottomEdge(1080, 1080)).toBe(true);
+    expect(isAtBottomEdge(1080 - FOCUS_FOOTER_EDGE_PX - 1, 1080)).toBe(false);
+    expect(isAtBottomEdge(1081, 1080)).toBe(false);
+    expect(isAtBottomEdge(0, 0)).toBe(false);
+    expect(isAtBottomEdge(Number.NaN, 1080)).toBe(false);
+  });
+
+  it("keeps --editor-footer-height at 0 in focus mode, gates the overlay off in view modes, and respects reduced motion", () => {
+    const css = readFileSync(resolve(process.cwd(), "apps/web/src/app/focusMode.css"), "utf8");
+    expect(css).toMatch(/html\[data-focus-mode="on"\]\s*\{[^}]*--editor-footer-height:\s*0px/);
+    expect(css).toContain('html[data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown');
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toMatch(/html\[data-view-mode\][^{]*\.dashboard-legal\.editor-legal[^{]*\{[^}]*display:\s*none\s*!important/);
   });
 });

@@ -92,6 +92,7 @@ Ikkunan alareunassa: {{ui:dashboard.sponsor}} vie sivulle, jolla voit tukea proj
 
 Pienellä näytöllä {{ui:focusMode.enter}} vapauttaa otsikkorivin ja alatunnisteen työtilan käyttöön: saat sen päälle oikean yläkulman kahdella ulospäin osoittavalla nuolella varustetusta painikkeesta, yhdistelmällä [[Ctrl]]+[[Shift]]+[[F]] tai komentohaulla. Valintanauha siirtyy ylemmäs ja näkymä ulottuu ikkunan alareunaan saakka. Valintanauhan alla olevassa pienessä palkissa säilyvät aloitussivulle vievä talokuvake, pluspainike toiminnolle {{ui:dashboard.createDesign}}, välilehdet {{ui:editor.modeGeometry}} ja {{ui:editor.modeSketch}}, suurennuslasi, asetukset sekä kahdella sisäänpäin osoittavalla nuolella varustettu painike, joka lopettaa keskittymistilan; voit vetää palkin kahvasta toiseen kohtaan, ja kaksoisnapsautus kahvasta palauttaa sen paikalleen. layerling muistaa valinnan tässä selaimessa, ja kun selain on koko näytön tilassa (F11), ohjelma siirtyy keskittymistilaan itsestään.
 Palkissa näkyy myös suunnitelman nimi; napsauta sitä nimetäksesi suunnitelman uudelleen poistumatta keskittymistilasta.
+Kun pidät hiiren osoitinta hetken ikkunan alareunassa, alatunniste liukuu esiin näkymän päälle ja katoaa taas pian siirtyessäsi pois.
 
 ### Esikatselu ja esitys
 

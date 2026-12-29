@@ -92,6 +92,7 @@ Na dnu okna: {{ui:dashboard.sponsor}} vodi na stran, kjer lahko podpreš projekt
 
 Na majhnem zaslonu {{ui:focusMode.enter}} prepusti naslovno vrstico in nogo delu: vklopi ga gumb z dvema puščicama navzven zgoraj desno, [[Ctrl]]+[[Shift]]+[[F]] ali iskanje ukazov. Trak se pomakne navzgor, pogled pa sega do roba okna. Majhna vrstica pod trakom obdrži hišico za začetno stran, gumb plus za {{ui:dashboard.createDesign}}, zavihka {{ui:editor.modeGeometry}} in {{ui:editor.modeSketch}}, lupo, nastavitve in gumb z dvema puščicama navznoter, ki način konča; vrstico za ročaj povleci drugam, dvoklik na ročaj jo vrne. layerling si izbiro zapomni v tem brskalniku, in dokler brskalnik zapolnjuje cel zaslon (F11), sam preklopi v način osredotočenja.
 Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenuješ, ne da bi zapustil način osredotočenja.
+Zadržite kazalec miške ob spodnjem robu okna, da se noga prikaže čez pogled; kmalu po odmiku spet izgine.
 
 ### Predogled in predstavitev
 

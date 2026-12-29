@@ -92,6 +92,7 @@ Comutatorul **mm | in** de lângă {{ui:inspector.snapGrid}} schimbă unitatea, 
 
 Pe un ecran mic, {{ui:focusMode.enter}} dă lucrului rândul de titlu și subsolul: butonul cu cele două săgeți îndreptate spre exterior din dreapta sus, [[Ctrl]]+[[Shift]]+[[F]] sau căutarea de comenzi îl pornesc. Panglica urcă, iar vizualizarea ajunge până la marginea ferestrei. O bară mică sub panglică păstrează căsuța pentru pagina de start, butonul plus pentru {{ui:dashboard.createDesign}}, filele {{ui:editor.modeGeometry}} și {{ui:editor.modeSketch}}, lupa, setările și butonul cu cele două săgeți îndreptate spre interior, care încheie modul de concentrare; trage bara de mâner în alt loc, iar un dublu clic pe mâner o pune la loc. layerling ține minte alegerea în acest browser, iar când browserul umple tot ecranul (F11), trece singur în modul de concentrare.
 Bara arată și numele proiectului; fă clic pe el ca să redenumești proiectul fără a părăsi modul de concentrare.
+Ține scurt cursorul mouse-ului la marginea de jos a ferestrei pentru a afișa subsolul peste vedere; acesta dispare din nou la scurt timp după ce îl muți.
 
 ### Previzualizare și prezentare
 

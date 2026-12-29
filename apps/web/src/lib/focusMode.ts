@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { isLetterPressed } from "@/lib/keyPressed";
 
 /**
@@ -150,4 +150,201 @@ export function useFocusMode() {
   }, []);
 
   return { active, fullScreen, set };
+}
+
+/** Bottom-edge trigger band (px) and dwell/hide delays (ms) for revealing the footer in focus mode. */
+export const FOCUS_FOOTER_EDGE_PX = 5;
+export const FOCUS_FOOTER_SHOW_MS = 300;
+export const FOCUS_FOOTER_HIDE_MS = 300;
+
+/** Only a mouse or hovering pen reveals the footer at the bottom edge; touch does not. */
+export function isFocusFooterPointer(pointerType: string) {
+  return pointerType === "mouse" || pointerType === "pen";
+}
+
+/** Whether the pointer sits in the bottom few pixels of the window. */
+export function isAtBottomEdge(clientY: number, viewportHeight: number, edgePx = FOCUS_FOOTER_EDGE_PX) {
+  return viewportHeight > 0 && Number.isFinite(clientY) && clientY >= viewportHeight - edgePx && clientY <= viewportHeight;
+}
+
+/**
+ * In focus mode (outside preview/presentation), reveals the editor footer as an overlay when a mouse or hovering pen
+ * rests at the bottom edge of the window, keeps it while pointed at or holding keyboard focus, and hides it shortly
+ * after leaving. Dragging with a pressed button never triggers it.
+ */
+export function useFocusFooterPeek(active: boolean, footerRef: RefObject<HTMLElement | null>) {
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (!active) {
+      setShown(false);
+      return;
+    }
+
+    let visible = false;
+    let pointerInsideFooter = false;
+    let focusInsideFooter = false;
+    let showTimer: number | null = null;
+    let hideTimer: number | null = null;
+
+    const clearShow = () => {
+      if (showTimer !== null) {
+        window.clearTimeout(showTimer);
+        showTimer = null;
+      }
+    };
+
+    const clearHide = () => {
+      if (hideTimer !== null) {
+        window.clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+    };
+
+    const reveal = () => {
+      clearShow();
+      clearHide();
+      if (!visible) {
+        visible = true;
+        setShown(true);
+      }
+    };
+
+    const hideNow = () => {
+      clearShow();
+      clearHide();
+      if (visible) {
+        visible = false;
+        setShown(false);
+      }
+    };
+
+    const scheduleShow = () => {
+      if (visible || showTimer !== null) return;
+      showTimer = window.setTimeout(() => {
+        showTimer = null;
+        if (!document.documentElement.hasAttribute("data-view-mode") && footerRef.current) {
+          reveal();
+        }
+      }, FOCUS_FOOTER_SHOW_MS);
+    };
+
+    const scheduleHide = () => {
+      if (!visible || pointerInsideFooter || focusInsideFooter || hideTimer !== null) return;
+      hideTimer = window.setTimeout(() => {
+        hideTimer = null;
+        if (!pointerInsideFooter && !focusInsideFooter) hideNow();
+      }, FOCUS_FOOTER_HIDE_MS);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!isFocusFooterPointer(event.pointerType)) return;
+      if (document.documentElement.hasAttribute("data-view-mode")) {
+        hideNow();
+        return;
+      }
+      const footer = footerRef.current;
+      if (!footer) {
+        hideNow();
+        return;
+      }
+
+      if (!visible) {
+        pointerInsideFooter = false;
+        if (event.buttons !== 0) {
+          clearShow();
+          return;
+        }
+        if (isAtBottomEdge(event.clientY, window.innerHeight)) {
+          scheduleShow();
+        } else {
+          clearShow();
+        }
+        return;
+      }
+
+      const footerHeight = footer.offsetHeight || 30;
+      const overFooter =
+        (event.target instanceof Node && footer.contains(event.target)) ||
+        isAtBottomEdge(event.clientY, window.innerHeight, Math.max(FOCUS_FOOTER_EDGE_PX, footerHeight));
+
+      if (overFooter) {
+        pointerInsideFooter = true;
+        clearHide();
+      } else {
+        pointerInsideFooter = false;
+        scheduleHide();
+      }
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      clearShow();
+      if (!visible || focusInsideFooter) return;
+      if (!(event.target instanceof Node && footerRef.current?.contains(event.target))) {
+        pointerInsideFooter = false;
+        scheduleHide();
+      }
+    };
+
+    const onWindowLeave = () => {
+      clearShow();
+      pointerInsideFooter = false;
+      if (visible) scheduleHide();
+    };
+
+    const onMouseOut = (event: MouseEvent) => {
+      if (event.relatedTarget === null) onWindowLeave();
+    };
+
+    const onWindowBlur = () => {
+      clearShow();
+      pointerInsideFooter = false;
+      if (!footerRef.current?.contains(document.activeElement)) {
+        focusInsideFooter = false;
+        if (visible) scheduleHide();
+      }
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      const footer = footerRef.current;
+      if (footer && event.target instanceof Node && footer.contains(event.target)) {
+        focusInsideFooter = true;
+        clearHide();
+        if (!document.documentElement.hasAttribute("data-view-mode")) reveal();
+      }
+    };
+
+    const onFocusOut = (event: FocusEvent) => {
+      const footer = footerRef.current;
+      if (footer && event.relatedTarget instanceof Node && footer.contains(event.relatedTarget)) {
+        focusInsideFooter = true;
+        return;
+      }
+      focusInsideFooter = false;
+      scheduleHide();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onWindowLeave);
+    window.addEventListener("mouseout", onMouseOut);
+    window.addEventListener("blur", onWindowBlur);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+
+    return () => {
+      clearShow();
+      clearHide();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      document.documentElement.removeEventListener("pointerleave", onWindowLeave);
+      window.removeEventListener("mouseout", onMouseOut);
+      window.removeEventListener("blur", onWindowBlur);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      setShown(false);
+    };
+  }, [active, footerRef]);
+
+  return shown;
 }

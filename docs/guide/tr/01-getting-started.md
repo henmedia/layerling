@@ -92,6 +92,7 @@ Pencerenin en altında: {{ui:dashboard.sponsor}} projeyi destekleyebileceğiniz 
 
 Küçük bir ekranda {{ui:focusMode.enter}}, başlık satırını ve alt bilgiyi çalışma alanına verir: sağ üstte dışa bakan iki oklu düğme, [[Ctrl]]+[[Shift]]+[[F]] veya komut arama bu modu açar. Şerit yukarı kayar ve görünüm pencerenin kenarına kadar uzanır. Şeridin altındaki küçük bir çubuk başlangıç sayfası için ev simgesini, {{ui:dashboard.createDesign}} için artı düğmesini, {{ui:editor.modeGeometry}} ve {{ui:editor.modeSketch}} sekmelerini, büyüteci, ayarları ve odak modunu kapatan içe bakan iki oklu düğmeyi tutar; çubuğu tutamağından başka bir yere sürükleyebilirsiniz, tutamağa çift tıklamak onu yerine geri koyar. layerling bu seçimi bu tarayıcıda hatırlar ve tarayıcı tüm ekranı kapladığında (F11) kendiliğinden odak moduna geçer.
 Çubuk ayrıca tasarımın adını da gösterir; odak modundan çıkmadan tasarımı yeniden adlandırmak için adına tıklayın.
+Fare imlecini pencerenin alt kenarında kısa süre beklettiğinizde alt bilgi görünümün üzerine açılır; uzaklaştırdığınızda kısa süre sonra yeniden gizlenir.
 
 ### Önizleme ve sunum
 
