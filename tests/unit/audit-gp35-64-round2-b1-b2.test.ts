@@ -33,7 +33,7 @@ describe("audit gp35-64 round 2: B1 open sketch under 3D tab & B2 textured hollo
       const commits: unknown[] = [];
       const notices: string[] = [];
       const fn = new Function(
-        "useCallback", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "sketchOnScreenRef", "geometryAbortRef",
+        "shapesNeedVasePatternMaps", "useCallback", "projectInfoRef", "historyJumpRef", "historyViewStateRef", "sketchActiveRef", "sketchOnScreenRef", "geometryAbortRef",
         "newestClipboard", "clipboardCopiedAtRef", "clipboard", "pageClipboard", "readSharedClipboard",
         "readSystemClipboard", "systemClipboardShapes", "setNotice", "t", "setClipboard", "shapeNamesIn",
         "shapesRef", "cloneWorkplaneShapesWithFreshIds", "withCopyName", "copyNamePatterns", "workspaceSettingsRef",
@@ -42,7 +42,7 @@ describe("audit gp35-64 round 2: B1 open sketch under 3D tab & B2 textured hollo
         "pasteNudged", "placementWorkplaneIsBase", "ontoActivePlate", "commitShapes", "tPlural",
         pasteCode,
       )(
-        (cb: unknown) => cb, { current: { projectId: "p1" } }, { current: 0 }, { current: null }, { current: sketchActive }, { current: sketchOnScreen }, { current: new AbortController() },
+        () => false, (cb: unknown) => cb, { current: { projectId: "p1" } }, { current: 0 }, { current: null }, { current: sketchActive }, { current: sketchOnScreen }, { current: new AbortController() },
         () => ({ copiedAt: 1, shapes: [{ id: "c1", x: 0, z: 0, elevation: 0 }] }), { current: 0 }, [], null, () => null,
         async () => null, () => null, (m: string) => notices.push(m), (k: string) => k, () => undefined, () => new Set(),
         { current: [] }, (s: unknown) => s, (s: unknown) => s, () => [], { current: {} },
