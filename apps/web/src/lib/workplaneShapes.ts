@@ -3,7 +3,7 @@ import { brailleNaturalSize } from "@/lib/braille";
 import { brickSettings } from "@/lib/brick";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { houseRoofFittedPitches } from "@/lib/houseRoof";
-import { createLocalId, isRenamedOwner, localIdBase } from "@/lib/localIds";
+import { createLocalId, isRenamedOwner, isSameBodyRegrouped, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
@@ -304,7 +304,7 @@ export function relinkCrossBodyLinks(shapes: WorkplaneShape[], renamed?: Readonl
     const mapped = renamed?.get(targetId);
     if (mapped && present.has(mapped)) return mapped;
     if (present.has(targetId)) return targetId;
-    const matches = (byBase.get(localIdBase(targetId)) ?? []).filter((candidate) => isRenamedOwner(candidate.id, targetId) && accept(candidate));
+    const matches = (byBase.get(localIdBase(targetId)) ?? []).filter((candidate) => isSameBodyRegrouped(candidate.id, targetId) && accept(candidate));
     return matches.length === 1 ? matches[0].id : targetId;
   };
   let changed = false;

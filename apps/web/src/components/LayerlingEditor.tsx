@@ -22482,7 +22482,7 @@ export function LayerlingEditor({
       return;
     }
     const latest = shapesRef.current.find((shape) => shape.id === target.id);
-    if (!latest || bodyLocked(latest) || projectShapesFingerprint([latest]) !== sourceFingerprint) {
+    if (!latest || bodyLocked(latest) || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint([latest]) !== sourceFingerprint) {
       setNotice(latest && bodyLocked(latest) ? bodyLockRefusalMessage([latest]) : t("threadInsert.status.changedWhile"));
       return;
     }

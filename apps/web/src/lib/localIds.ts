@@ -41,3 +41,12 @@ export function isRenamedOwner(id: string, ownerId: string) {
   const base = localIdBase(ownerId);
   return localIdBase(id) === base && !/-(?:bore|lid|gasket|hinge-pin|hinge-plugs|latch-[a-z]+(?:-[a-z]+)*|tether|insert|mold)-/.test(id.slice(base.length));
 }
+
+/**
+ * Whether `id` is `ownerId` itself under a new name: its base, or that base with one grouping's or ungrouping's end and
+ * nothing behind it. A piece split off, a link, a magnet or a part cut from an ungrouped body has more behind it.
+ */
+export function isSameBodyRegrouped(id: string, ownerId: string) {
+  const base = localIdBase(ownerId);
+  return id === base || (id.startsWith(base) && /^-(?:group-child|ungroup)(?:-[0-9a-z]+){3,5}$/.test(id.slice(base.length)));
+}

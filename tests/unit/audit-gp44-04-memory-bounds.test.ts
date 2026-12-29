@@ -19,6 +19,12 @@ vi.mock("@/components/WorkplaneViewport", async (original) => ({
   WorkplaneViewport: () => null,
 }));
 
+// The panel draws itself again after every command and has no part in what is counted here.
+vi.mock("@/components/workplane/ShapeInspector", async (original) => ({
+  ...(await original<object>()),
+  ShapeInspector: () => null,
+}));
+
 type Answer = { ok: boolean; error?: string; data?: Record<string, unknown> };
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
