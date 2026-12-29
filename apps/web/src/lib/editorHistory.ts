@@ -334,6 +334,42 @@ function shapeHasCompactResource(shape: WorkplaneShape): boolean {
   return false;
 }
 
+type ShapeSerialization = {
+  json: string;
+  objects?: Array<{ value: object; refKey: string; bytes: number }>;
+  strings?: Array<{ value: string; refKey: string; bytes: number }>;
+};
+
+const shapeSerializations = new WeakMap<WorkplaneShape, ShapeSerialization>();
+
+function serializeCanonicalShape(shape: WorkplaneShape): ShapeSerialization {
+  const cached = shapeSerializations.get(shape);
+  if (cached) return cached;
+  let result: ShapeSerialization;
+  if (!shapeHasCompactResource(shape)) {
+    result = { json: JSON.stringify(shape) };
+  } else {
+    const objects: Array<{ value: object; refKey: string; bytes: number }> = [];
+    const strings: Array<{ value: string; refKey: string; bytes: number }> = [];
+    const json = JSON.stringify(shape, (key, value: unknown) => {
+      if (COMPACT_RESOURCE_KEYS.has(key) && value !== null && typeof value === "object") {
+        const signature = objectResourceSignature(value);
+        objects.push({ value, refKey: `${key}:${signature.fingerprint}`, bytes: signature.estimatedBytes });
+        return { $resource: key, fingerprint: signature.fingerprint };
+      }
+      if (COMPACT_STRING_KEYS.has(key) && typeof value === "string" && value.length > 0) {
+        const signature = stringResourceSignature(value);
+        strings.push({ value, refKey: `${key}:${signature.fingerprint}`, bytes: signature.estimatedBytes });
+        return { $resource: key, fingerprint: signature.fingerprint };
+      }
+      return value;
+    });
+    result = { json, objects: objects.length ? objects : undefined, strings: strings.length ? strings : undefined };
+  }
+  shapeSerializations.set(shape, result);
+  return result;
+}
+
 type SceneAnalysis = {
   signature: { fingerprint: string; estimatedBytes: number };
   sceneBytes: number;
@@ -342,53 +378,34 @@ type SceneAnalysis = {
 
 function analyzeScene(shapes: WorkplaneShape[]): SceneAnalysis {
   const canonical = canonicalShapeList(shapes);
-  let anyCompact = false;
-  for (let i = 0; i < canonical.length; i += 1) {
-    if (shapeHasCompactResource(canonical[i])) {
-      anyCompact = true;
-      break;
-    }
-  }
   const resources = new Map<string, number>();
-  if (!anyCompact) {
-    const signature = signatureFromSerialized(JSON.stringify(canonical));
-    return {
-      signature: {
-        fingerprint: signature.fingerprint,
-        estimatedBytes: signature.estimatedBytes,
-      },
-      sceneBytes: signature.estimatedBytes,
-      resources,
-    };
-  }
   const countedObjects = new Set<object>();
   const countedStrings = new Set<string>();
   let resourceBytes = 0;
-  const replacer = (key: string, value: unknown) => {
-    if (COMPACT_RESOURCE_KEYS.has(key) && value !== null && typeof value === "object") {
-      const signature = objectResourceSignature(value);
-      if (!countedObjects.has(value)) {
-        countedObjects.add(value);
-        resourceBytes += signature.estimatedBytes;
-      }
-      resources.set(`${key}:${signature.fingerprint}`, signature.estimatedBytes);
-      return { $resource: key, fingerprint: signature.fingerprint };
-    }
-    if (COMPACT_STRING_KEYS.has(key) && typeof value === "string" && value.length > 0) {
-      const signature = stringResourceSignature(value);
-      if (!countedStrings.has(value)) {
-        countedStrings.add(value);
-        resourceBytes += signature.estimatedBytes;
-      }
-      resources.set(`${key}:${signature.fingerprint}`, signature.estimatedBytes);
-      return { $resource: key, fingerprint: signature.fingerprint };
-    }
-    return value;
-  };
   const parts = new Array<string>(canonical.length);
   for (let i = 0; i < canonical.length; i += 1) {
-    const shape = canonical[i];
-    parts[i] = shapeHasCompactResource(shape) ? JSON.stringify(shape, replacer) : JSON.stringify(shape);
+    const entry = serializeCanonicalShape(canonical[i]);
+    parts[i] = entry.json;
+    if (entry.objects) {
+      for (let j = 0; j < entry.objects.length; j += 1) {
+        const item = entry.objects[j];
+        if (!countedObjects.has(item.value)) {
+          countedObjects.add(item.value);
+          resourceBytes += item.bytes;
+        }
+        resources.set(item.refKey, item.bytes);
+      }
+    }
+    if (entry.strings) {
+      for (let j = 0; j < entry.strings.length; j += 1) {
+        const item = entry.strings[j];
+        if (!countedStrings.has(item.value)) {
+          countedStrings.add(item.value);
+          resourceBytes += item.bytes;
+        }
+        resources.set(item.refKey, item.bytes);
+      }
+    }
   }
   const serialized = `[${parts.join(",")}]`;
   const signature = signatureFromSerialized(serialized);
@@ -426,35 +443,23 @@ export function historyEntryResources(shapes: WorkplaneShape[]): { sceneBytes: n
     const knownCanonical = cachedSceneEntry(canonical);
     if (knownCanonical) return { sceneBytes: knownCanonical.sceneBytes, resources: new Map(knownCanonical.resources) };
   }
-  let anyCompact = false;
-  for (let i = 0; i < canonical.length; i += 1) {
-    if (shapeHasCompactResource(canonical[i])) {
-      anyCompact = true;
-      break;
-    }
-  }
   const resources = new Map<string, number>();
-  if (!anyCompact) {
-    return { sceneBytes: JSON.stringify(canonical).length * 2, resources };
-  }
-  const replacer = (key: string, value: unknown) => {
-    if (COMPACT_RESOURCE_KEYS.has(key) && value !== null && typeof value === "object") {
-      const signature = objectResourceSignature(value);
-      resources.set(`${key}:${signature.fingerprint}`, signature.estimatedBytes);
-      return { $resource: key, fingerprint: signature.fingerprint };
-    }
-    if (COMPACT_STRING_KEYS.has(key) && typeof value === "string" && value.length > 0) {
-      const signature = stringResourceSignature(value);
-      resources.set(`${key}:${signature.fingerprint}`, signature.estimatedBytes);
-      return { $resource: key, fingerprint: signature.fingerprint };
-    }
-    return value;
-  };
-  let charCount = 2 + (canonical.length - 1);
+  let charCount = 2 + Math.max(0, canonical.length - 1);
   for (let i = 0; i < canonical.length; i += 1) {
-    const shape = canonical[i];
-    const part = shapeHasCompactResource(shape) ? JSON.stringify(shape, replacer) : JSON.stringify(shape);
-    charCount += part.length;
+    const entry = serializeCanonicalShape(canonical[i]);
+    charCount += entry.json.length;
+    if (entry.objects) {
+      for (let j = 0; j < entry.objects.length; j += 1) {
+        const item = entry.objects[j];
+        resources.set(item.refKey, item.bytes);
+      }
+    }
+    if (entry.strings) {
+      for (let j = 0; j < entry.strings.length; j += 1) {
+        const item = entry.strings[j];
+        resources.set(item.refKey, item.bytes);
+      }
+    }
   }
   return { sceneBytes: charCount * 2, resources };
 }
@@ -468,21 +473,39 @@ export function historyEntryResources(shapes: WorkplaneShape[]): { sceneBytes: n
  * those very shapes.
  */
 const canonicalShapeLists = new WeakSet<readonly WorkplaneShape[]>();
+const canonicalListByInput = new WeakMap<readonly WorkplaneShape[], { snapshot: WorkplaneShape[]; canonical: WorkplaneShape[] }>();
 const sceneSignatures = new WeakMap<readonly WorkplaneShape[], { shapes: WorkplaneShape[]; signature: ReturnType<typeof serializedSceneSignature>; sceneBytes: number; resources: Map<string, number> }>();
 
 /** The shapes in their canonical form; the list itself when it is known to be canonical. */
 export function canonicalShapeList(shapes: WorkplaneShape[]): WorkplaneShape[] {
   if (canonicalShapeLists.has(shapes)) return shapes;
+  const cached = canonicalListByInput.get(shapes);
+  if (cached && cached.snapshot.length === shapes.length && cached.snapshot.every((shape, index) => shape === shapes[index])) {
+    return cached.canonical;
+  }
   const canonical = shapes.map(canonicalizeShape);
   canonicalShapeLists.add(canonical);
+  canonicalListByInput.set(shapes, { snapshot: [...shapes], canonical });
   return canonical;
 }
 
 function sceneSignature(shapes: WorkplaneShape[]) {
   const known = cachedSceneEntry(shapes);
   if (known) return known.signature;
-  const analysis = analyzeScene(shapes);
-  sceneSignatures.set(shapes, { shapes: [...shapes], ...analysis });
+  const canonical = canonicalShapeList(shapes);
+  if (canonical !== shapes) {
+    const knownCanonical = cachedSceneEntry(canonical);
+    if (knownCanonical) {
+      sceneSignatures.set(shapes, { shapes: [...shapes], signature: knownCanonical.signature, sceneBytes: knownCanonical.sceneBytes, resources: knownCanonical.resources });
+      return knownCanonical.signature;
+    }
+  }
+  const analysis = analyzeScene(canonical);
+  const entry = { shapes: [...canonical], ...analysis };
+  sceneSignatures.set(canonical, entry);
+  if (canonical !== shapes) {
+    sceneSignatures.set(shapes, { shapes: [...shapes], ...analysis });
+  }
   return analysis.signature;
 }
 
@@ -641,7 +664,7 @@ export function historyStateAt(entries: EditorHistoryEntry[], requestedIndex: nu
   if (entries.length === 0) return null;
   const index = Math.min(Math.max(0, Math.round(requestedIndex)), entries.length - 1);
   const entry = entries[index];
-  const shapes = historyEntryShapes(entry).map(canonicalizeShape);
+  const shapes = canonicalShapeList(historyEntryShapes(entry));
   const present = new Set(shapes.map((shape) => shape.id));
   const selectedIds = (entry?.selectedIds ?? []).filter((id) => present.has(id));
   const placementWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
