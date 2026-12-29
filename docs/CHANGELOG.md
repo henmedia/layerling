@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Logo page: profile banners and "Made in layerling.com" badges (Facebook group, Carmello Waters):** The logo page has a new section, **Community banners & badges**. Two banners, light and dark, are sized for a MakerWorld profile (3000 × 405 px) and leave the corner under the avatar free. Four badges for the corner of a model photo come with a dark or a light frame or as lettering alone, as transparent PNG and as SVG. They are free to use on MakerWorld, Printables, YouTube and elsewhere, and all are in the ZIP. The page is easier to find: **Logos** now stands in the main row of the start page's footer, and the command search finds it (logo, banner, badge, MakerWorld). Pictures and ZIP are not part of the offline copy, so it does not grow; without a network such a file no longer opens the start page instead.
 - **Make lid: a push-in lid for a curvy box keeps its rim (Discussion #3189, icedhot2):** On a box with a wavy outline, such as one made from an SVG, the lid could come out as one thick, flat plate, although the preview showed the rim that goes into the box. The exact kernel sometimes cannot make the inside of such a rim, and it was then filled up. The lid now comes out as the preview shows it, and the rim of every exact lid is checked against the preview's. In these rare cases the lid is a mesh instead of an exact body. A lid made before stays as it is: make it once more.
 
 ## 1.218.0

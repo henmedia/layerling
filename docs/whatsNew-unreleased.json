@@ -13,5 +13,20 @@
     "guide": {
       "section": "lid"
     }
+  },
+  {
+    "title": {
+      "en": "Banners and badges for your profile and photos",
+      "de": "Banner und Badges für dein Profil und deine Fotos",
+      "da": "Bannere og badges til din profil og dine fotos"
+    },
+    "body": {
+      "en": "Show what you design with: two banners sized for a MakerWorld profile, and small \"Made in layerling.com\" badges for the corner of your model photos. They are free to use on MakerWorld, Printables, YouTube and elsewhere.\n\nYou find them under Logos at the foot of the start page, or with the command search in the editor (Ctrl+K, \"banner\").",
+      "de": "Zeig, womit du konstruierst: zwei Banner, passend für ein MakerWorld-Profil, und kleine Badges „Made in layerling.com“ für die Ecke deiner Modellfotos. Du darfst sie frei auf MakerWorld, Printables, YouTube und anderswo verwenden.\n\nDu findest sie unten auf der Startseite unter „Logos“ oder im Editor über die Befehlssuche (Strg+K, „Banner“).",
+      "da": "Vis, hvad du designer med: to bannere, der passer til en MakerWorld-profil, og små badges med »Made in layerling.com« til hjørnet af dine modelfotos. Du må bruge dem frit på MakerWorld, Printables, YouTube og andre steder.\n\nDu finder dem nederst på startsiden under Logos eller med kommandosøgningen i editoren (Ctrl+K, \"banner\")."
+    },
+    "guide": {
+      "chapter": "faq"
+    }
   }
 ]
