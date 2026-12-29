@@ -65,76 +65,76 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.box}} | Un bloc rectangulaire pour les parois, plaques et boîtiers. Active {{ui:prop.boxFrame}} pour obtenir un cadre ajouré à 12 barres, ou adoucis les arêtes avec {{ui:prop.cornerFillet}}. |
-| {{ui:shape.roundedBox}} | Un pavé dont les arêtes latérales, supérieures et inférieures sont déjà arrondies. Ajuste {{ui:prop.cornerFillet}} et {{ui:prop.topBottomFillet}} pour adoucir les bords, ou active {{ui:prop.boxFrame}} pour un cadre arrondi. |
-| {{ui:shape.cylinder}} | Une colonne ronde, un disque ou un pion. Baisse {{ui:prop.cylinderAngle}} sous 360° pour y découper une part de tarte. |
+| {{ui:shape.box}} | Un bloc rectangulaire pour les parois, plaques et boîtiers. Activez {{ui:prop.boxFrame}} pour obtenir un cadre ajouré à 12 barres, ou adoucissez les arêtes avec {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | Un pavé dont les arêtes latérales, supérieures et inférieures sont déjà arrondies. Ajustez {{ui:prop.cornerFillet}} et {{ui:prop.topBottomFillet}} pour adoucir les bords, ou activez {{ui:prop.boxFrame}} pour un cadre arrondi. |
+| {{ui:shape.cylinder}} | Une colonne ronde, un disque ou un pion. Baissez {{ui:prop.cylinderAngle}} sous 360° pour y découper une part de tarte. |
 | {{ui:shape.shapedCylinder}} | Un cylindre dont le haut et le bas se bombent vers l'extérieur en dôme ou se creusent en bol ou en lentille. L'option {{ui:prop.shapedOpening}} le transforme en anneau. |
 | {{ui:shape.slot}} | Une barre arrondie ou une lumière oblongue aux extrémités semi-circulaires, pratique aussi pour les carters de courroie. {{ui:prop.slotSmallEnd}} rétrécit un bout tout en gardant {{ui:prop.slotCentreDistance}}. |
 | {{ui:shape.ellipse}} | Une colonne ou un disque ovale dont la longueur et la largeur se règlent séparément. |
 | {{ui:shape.polygon}} | Une colonne régulière de 3 à 24 côtés pour des triangles, logements d'écrou hexagonal et poteaux à facettes. {{ui:prop.polygonFlat}} oriente une face plate vers l'avant. |
-| {{ui:shape.wedge}} | Un bloc en triangle rectangle pour rampes, renforts et supports inclinés. Indique une valeur dans {{ui:prop.wedgeAngle}} pour que la hauteur s'ajuste d'elle-même à largeur égale. |
+| {{ui:shape.wedge}} | Un bloc en triangle rectangle pour rampes, renforts et supports inclinés. Indiquez une valeur dans {{ui:prop.wedgeAngle}} pour que la hauteur s'ajuste d'elle-même à largeur égale. |
 | {{ui:shape.cove}} | Une baguette creuse qui arrondit un angle rentrant entre deux parois. {{ui:prop.coveLand}} coupe droit les bords fins pour qu'ils s'impriment proprement. |
 | {{ui:shape.profileBar}} | Une poutre à section en I, T, U, C, Z, L, rail DIN, profilé à rainure ou insert de rainure, choisie sous {{ui:prop.profileBarType}}. |
 | {{ui:shape.sphere}} | Une boule pleine pour boutons, rotules et embouts ronds. |
-| {{ui:shape.cone}} | Un cône pointu ou tronqué pour entonnoirs, pieds et buses. Laisse {{ui:prop.topRadius}} à 0 pour une pointe nette, ou augmente-le pour un sommet plat. |
+| {{ui:shape.cone}} | Un cône pointu ou tronqué pour entonnoirs, pieds et buses. Laissez {{ui:prop.topRadius}} à 0 pour une pointe nette, ou augmentez-le pour un sommet plat. |
 | {{ui:shape.curvedCone}} | Un cône dont la paroi s'incurve vers l'intérieur comme une trompette ou vers l'extérieur comme un dôme, modelé avec {{ui:prop.curvedConeBend}}. |
-| {{ui:shape.pyramid}} | Une pyramide de 3 à 24 côtés dont la base reste régulière quand tu modifies {{ui:prop.sides}}. Passe {{ui:prop.topWidth}} au-dessus de 0 pour aplatir le sommet. |
+| {{ui:shape.pyramid}} | Une pyramide de 3 à 24 côtés dont la base reste régulière quand vous modifiez {{ui:prop.sides}}. Passez {{ui:prop.topWidth}} au-dessus de 0 pour aplatir le sommet. |
 | {{ui:shape.trapezohedron}} | Une forme de gemme ou de dé de jeu de 6 à 48 faces en losange, réglée au départ comme un dé à dix faces. {{ui:prop.trapezohedronTopFlat}} et {{ui:prop.trapezohedronBottomFlat}} tronquent chaque pointe. |
-| {{ui:shape.gemstone}} | Une pierre décorative en taille ronde, émeraude, princesse, poire, marquise ou cabochon. Active {{ui:prop.gemFlatBack}} pour aplatir le dessous et coller ou imprimer sans supports. |
-| {{ui:shape.roof}} | Un bloc de toit à deux pans posé à plat sur sa base. Tire la poignée supérieure pour changer la hauteur du faîtage tout en gardant la base sur le plateau. |
+| {{ui:shape.gemstone}} | Une pierre décorative en taille ronde, émeraude, princesse, poire, marquise ou cabochon. Activez {{ui:prop.gemFlatBack}} pour aplatir le dessous et coller ou imprimer sans supports. |
+| {{ui:shape.roof}} | Un bloc de toit à deux pans posé à plat sur sa base. Tirez la poignée supérieure pour changer la hauteur du faîtage tout en gardant la base sur le plateau. |
 | {{ui:shape.roundRoof}} | Un demi-cylindre posé sur sa face plate pour arches, tunnels et couvercles arrondis. |
 | {{ui:shape.halfSphere}} | Un dôme posé sur sa base plate pour pieds, boutons et capuchons ronds. |
 | {{ui:shape.paraboloid}} | Un dôme lisse qui se resserre vers une pointe arrondie, utile pour réflecteurs, ogives et pieds. |
 | {{ui:shape.head}} | Une ébauche lisse de tête et de casque sans traits du visage, pour casques de cosplay ou présentoirs. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} et {{ui:prop.headTop}} la modèlent de l'œuf au tube. |
 | {{ui:shape.egg}} | Un œuf plein ou deux moitiés creuses imprimables qui se vissent, s'emboîtent, se clipsent, pivotent sur charnière ou s'ouvrent en zigzag sous {{ui:prop.eggParts}}. {{ui:prop.eggBase}} lui permet de tenir debout. |
 | {{ui:shape.torus}} | Un anneau rond ou tore pour poignées, joints et œillets. {{ui:prop.torusTube}} règle l'épaisseur de l'anneau, et {{ui:prop.torusHollow}} en fait un tube annulaire creux. |
-| {{ui:shape.sector}} | Une part de disque plate, un arc d'anneau ou une fente courbe découpée par {{ui:prop.sectorAngle}}. Ajoute {{ui:prop.innerDiameter}} pour un segment d'anneau et {{ui:prop.sectorEndRadius}} pour arrondir les bouts. |
-| {{ui:shape.arrow}} | Une flèche plate pour indiquer un sens sur des boutons, couvercles et boîtiers. Bascule {{ui:prop.arrowStyle}} entre {{ui:arrow.straight}} et {{ui:arrow.curved}}, ou ajoute {{ui:prop.arrowDouble}}. |
+| {{ui:shape.sector}} | Une part de disque plate, un arc d'anneau ou une fente courbe découpée par {{ui:prop.sectorAngle}}. Ajoutez {{ui:prop.innerDiameter}} pour un segment d'anneau et {{ui:prop.sectorEndRadius}} pour arrondir les bouts. |
+| {{ui:shape.arrow}} | Une flèche plate pour indiquer un sens sur des boutons, couvercles et boîtiers. Basculez {{ui:prop.arrowStyle}} entre {{ui:arrow.straight}} et {{ui:arrow.curved}}, ou ajoutez {{ui:prop.arrowDouble}}. |
 
 **{{ui:library.section.vessels}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.loft}} | Une transition lisse entre deux contours différents, par exemple de carré à rond pour des adaptateurs de tuyau. Règle {{ui:prop.loftWall}} pour un conduit creux et {{ui:prop.loftSmooth}} pour une courbe en S. |
-| {{ui:shape.tube}} | Un tuyau droit creux ou manchon à section ronde, carrée, hexagonale ou octogonale. Saisis deux des valeurs {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} et {{ui:prop.bentTubeWall}} et la troisième suit. |
+| {{ui:shape.loft}} | Une transition lisse entre deux contours différents, par exemple de carré à rond pour des adaptateurs de tuyau. Réglez {{ui:prop.loftWall}} pour un conduit creux et {{ui:prop.loftSmooth}} pour une courbe en S. |
+| {{ui:shape.tube}} | Un tuyau droit creux ou manchon à section ronde, carrée, hexagonale ou octogonale. Saisissez deux des valeurs {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} et {{ui:prop.bentTubeWall}} et la troisième suit. |
 | {{ui:shape.bentTube}} | Un tuyau ou profilé en U composé d'un maximum de douze tronçons droits et coudes pour gaines et passages de câbles. Un profilé en U peut aussi recevoir un {{ui:prop.uChannelLid}}. |
-| {{ui:shape.vase}} | Un récipient avec contour libre, côtes, torsion et motifs de surface pour vases et paniers. Active {{ui:prop.vaseVaseMode}} pour l'impression en spirale à paroi simple. |
+| {{ui:shape.vase}} | Un récipient avec contour libre, côtes, torsion et motifs de surface pour vases et paniers. Activez {{ui:prop.vaseVaseMode}} pour l'impression en spirale à paroi simple. |
 | {{ui:vase.purposePot}} | Un pot de fleur avec {{ui:prop.vaseDrainHoles}} au fond et, au choix, une {{ui:prop.vaseSaucer}} assortie, un pot intérieur ou un support mural. |
-| {{ui:prop.vaseLamp}} | Un abat-jour imprimable sans supports en forme de cône, cloche, dôme, lanterne ou tambour avec porte-douille ou pied de lampe. {{ui:prop.vaseLampBulb}} vérifie si ton ampoule passe à l'intérieur. |
+| {{ui:prop.vaseLamp}} | Un abat-jour imprimable sans supports en forme de cône, cloche, dôme, lanterne ou tambour avec porte-douille ou pied de lampe. {{ui:prop.vaseLampBulb}} vérifie si votre ampoule passe à l'intérieur. |
 
 **{{ui:library.section.holes}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.counterbore}} | Une forme {{ui:inspector.hole}} étagée qui noie une vis à tête cylindrique (DIN 912) sous la surface. Choisis {{ui:prop.screwHoleSize}} ou active {{ui:prop.screwHoleSlot}} pour garder du jeu de réglage. |
-| {{ui:shape.countersink}} | Une forme {{ui:inspector.hole}} conique qui affleure la tête d'une vis fraisée (DIN 7991) avec la surface. Active {{ui:prop.screwHoleBothSides}} pour fraiser une plaque des deux côtés. |
+| {{ui:shape.counterbore}} | Une forme {{ui:inspector.hole}} étagée qui noie une vis à tête cylindrique (DIN 912) sous la surface. Choisissez {{ui:prop.screwHoleSize}} ou activez {{ui:prop.screwHoleSlot}} pour garder du jeu de réglage. |
+| {{ui:shape.countersink}} | Une forme {{ui:inspector.hole}} conique qui affleure la tête d'une vis fraisée (DIN 7991) avec la surface. Activez {{ui:prop.screwHoleBothSides}} pour fraiser une plaque des deux côtés. |
 | {{ui:shape.teardrop}} | Une forme {{ui:inspector.hole}} horizontale avec pointe à 45° en haut afin que les perçages de vis couchés s'impriment sans affaissement ni supports. |
-| {{ui:shape.port}} | Une découpe {{ui:inspector.hole}} pour parois de boîtier dédiée aux connecteurs USB, HDMI, DisplayPort, RJ45, audio, boutons de façade, XT60 ou D-Sub. Choisis {{ui:prop.portPreset}} et ajoute {{ui:prop.portClearance}} pour l'ajustement. |
+| {{ui:shape.port}} | Une découpe {{ui:inspector.hole}} pour parois de boîtier dédiée aux connecteurs USB, HDMI, DisplayPort, RJ45, audio, boutons de façade, XT60 ou D-Sub. Choisissez {{ui:prop.portPreset}} et ajoutez {{ui:prop.portClearance}} pour l'ajustement. |
 | {{ui:shape.keyhole}} | Une découpe {{ui:inspector.hole}} en trou de serrure au dos d'une pièce pour l'accrocher à fleur sur une vis ou un clou mural. |
-| {{ui:threadInsert.title}} | Creuse directement dans le corps sélectionné un trou borgne adapté à un insert fileté en laiton posé à chaud. Choisis {{ui:threadInsert.size}} puis clique sur une face pour le placer. |
-| {{ui:magnetPocket.title}} | Creuse directement dans le corps sélectionné un logement pour aimant rond avec un petit puits à colle en dessous. Choisis {{ui:magnetPocket.size}} puis clique sur une face pour le placer. |
+| {{ui:threadInsert.title}} | Creuse directement dans le corps sélectionné un trou borgne adapté à un insert fileté en laiton posé à chaud. Choisissez {{ui:threadInsert.size}} puis cliquez sur une face pour le placer. |
+| {{ui:magnetPocket.title}} | Creuse directement dans le corps sélectionné un logement pour aimant rond avec un petit puits à colle en dessous. Choisissez {{ui:magnetPocket.size}} puis cliquez sur une face pour le placer. |
 
 **{{ui:library.section.connections}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.thread}} | Crée une tige filetée, une vis, un écrou ou un taraudage en {{ui:inspector.hole}} au pas métrique, pouce, tuyau ou bouteille sous {{ui:inspector.threadRole}}. Ajoute {{ui:prop.clearance}} pour que les filets imprimés tournent librement. |
+| {{ui:shape.thread}} | Crée une tige filetée, une vis, un écrou ou un taraudage en {{ui:inspector.hole}} au pas métrique, pouce, tuyau ou bouteille sous {{ui:inspector.threadRole}}. Ajoutez {{ui:prop.clearance}} pour que les filets imprimés tournent librement. |
 | {{ui:shape.washer}} | Une rondelle plate ronde selon ISO 7089 pour répartir l'effort d'un boulon ou entretoiser des pièces, dimensionnée via {{ui:prop.washerSize}}. |
 | {{ui:shape.finishingWasher}} | Une rondelle cuvette bombée qui offre une assise propre à une vis fraisée sur du bois ou une façade, réglée avec {{ui:prop.screwHoleSize}}. |
-| {{ui:shape.turningKnob}} | Une molette de serrage manuel pour vis, écrou, insert ou axe du commerce. Choisis la prise extérieure sous {{ui:prop.turningKnobGrip}} et le logement de fixation sous {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.turningKnob}} | Une molette de serrage manuel pour vis, écrou, insert ou axe du commerce. Choisissez la prise extérieure sous {{ui:prop.turningKnobGrip}} et le logement de fixation sous {{ui:prop.turningKnobCenter}}. |
 | {{ui:shape.hinge}} | Une charnière imprimée d'un seul tenant à axe, sans axe, conique, dégondable ou clipsable avec trous de vis en option. {{ui:prop.hingeClearance}} assure un mouvement libre et {{ui:prop.hingeAngle}} prévisualise le pliage. |
 | {{ui:shape.foldingHandle}} | Une poignée de transport imprimée en place qui se replie à plat contre une paroi ou dans un renfoncement sous {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} règle la facilité de déblocage de l'articulation. |
-| {{ui:shape.dovetail}} | Un assemblage coulissant en queue d'aronde qui verrouille deux pièces selon un axe. Duplique-le en {{ui:inspector.hole}} avec {{ui:prop.dovetailClearance}} pour tailler la glissière correspondante. |
-| {{ui:shape.pipeClamp}} | Un collier qui maintient un ou deux tuyaux ou câbles. Bascule {{ui:pipeClamp.parts}} entre {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} et {{ui:pipeClamp.pClip}}. |
+| {{ui:shape.dovetail}} | Un assemblage coulissant en queue d'aronde qui verrouille deux pièces selon un axe. Dupliquez-le en {{ui:inspector.hole}} avec {{ui:prop.dovetailClearance}} pour tailler la glissière correspondante. |
+| {{ui:shape.pipeClamp}} | Un collier qui maintient un ou deux tuyaux ou câbles. Basculez {{ui:pipeClamp.parts}} entre {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} et {{ui:pipeClamp.pClip}}. |
 
 **{{ui:library.section.enclosure}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.screwBoss}} | Un fût rond à alésage chanfreiné pour inserts à chaud ou vis autotaraudeuses à l'intérieur des boîtiers. Choisis {{ui:prop.screwBossFastener}} et ajoute {{ui:prop.screwBossGussets}} pour renforcer les fûts hauts. |
-| {{ui:shape.snapFit}} | Un crochet élastique avec son cran d'arrêt pour fermer des couvercles par clic sans vis. Utilise {{ui:prop.snapFitPart}} pour placer les deux moitiés ou une seule, et {{ui:prop.snapFitRetainAngle}} pour un maintien permanent ou démontable. |
-| {{ui:shape.latch}} | Un loquet externe de boîte composé de deux pions muraux et d'une bride clipsable. Choisis {{ui:prop.snapFitPart}} pour l'ensemble ou chaque partie séparément, et cale-le sur le joint du couvercle avec {{ui:prop.latchSpacing}}. |
-| {{ui:shape.rib}} | Une nervure de raidissement droite ou un gousset d'angle triangulaire qui rigidifie les parois et fonds minces. Active {{ui:prop.ribFoot}} pour élargir la base contre le gauchissement. |
+| {{ui:shape.screwBoss}} | Un fût rond à alésage chanfreiné pour inserts à chaud ou vis autotaraudeuses à l'intérieur des boîtiers. Choisissez {{ui:prop.screwBossFastener}} et ajoutez {{ui:prop.screwBossGussets}} pour renforcer les fûts hauts. |
+| {{ui:shape.snapFit}} | Un crochet élastique avec son cran d'arrêt pour fermer des couvercles par clic sans vis. Utilisez {{ui:prop.snapFitPart}} pour placer les deux moitiés ou une seule, et {{ui:prop.snapFitRetainAngle}} pour un maintien permanent ou démontable. |
+| {{ui:shape.latch}} | Un loquet externe de boîte composé de deux pions muraux et d'une bride clipsable. Choisissez {{ui:prop.snapFitPart}} pour l'ensemble ou chaque partie séparément, et calez-le sur le joint du couvercle avec {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | Une nervure de raidissement droite ou un gousset d'angle triangulaire qui rigidifie les parois et fonds minces. Activez {{ui:prop.ribFoot}} pour élargir la base contre le gauchissement. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -143,22 +143,22 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:shape.spring}} | Un ressort hélicoïdal, ondulé plat ou spiral type horlogerie pour pièces imprimées souples, choisi sous {{ui:prop.springForm}}. |
 | {{ui:shape.gear}} | Génère des engrenages droits, hélicoïdaux, à chevrons, coniques, couronnes internes, crémaillères, vis sans fin, roues tangentes et roues à rochet sous {{ui:inspector.gearType}}. Les pignons appariés doivent partager le même {{ui:prop.gearModule}}. |
 | {{ui:shape.wormGearSet}} | Place une vis sans fin et sa roue tangente courbe déjà alignées en prise, idéal pour des renvois d'angle compacts à forte réduction. |
-| {{ui:shape.hirth}} | Un disque d'accouplement denté qui se verrouille à angles fixes avec une copie retournée de lui-même. Passe {{ui:prop.hirthProfile}} sur {{ui:hirth.profileSaw}} pour un cliquet unidirectionnel. |
-| {{ui:shape.pulley}} | Une poulie pour courroie crantée GT2 ou courroie trapézoïdale avec flasques, moyeu et alésage d'arbre moteur ou de roulement. Choisis la gorge sous {{ui:prop.pulleyGroove}} et ajoute un logement sous {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.hirth}} | Un disque d'accouplement denté qui se verrouille à angles fixes avec une copie retournée de lui-même. Passez {{ui:prop.hirthProfile}} sur {{ui:hirth.profileSaw}} pour un cliquet unidirectionnel. |
+| {{ui:shape.pulley}} | Une poulie pour courroie crantée GT2 ou courroie trapézoïdale avec flasques, moyeu et alésage d'arbre moteur ou de roulement. Choisissez la gorge sous {{ui:prop.pulleyGroove}} et ajoutez un logement sous {{ui:prop.pulleyBearing}}. |
 | {{ui:shape.ropePulley}} | Une poulie à gorge ronde avec flasques latéraux pour cordelettes, drisses et câbles, avec {{ui:prop.pulleyBearing}} en option. |
-| {{ui:shape.bearing}} | Un palier lisse imprimé d'un bloc composé de deux bagues captives qui tourne sans supports. Choisis un preset {{ui:prop.bearingPreset}} comme 608 et ajuste {{ui:prop.bearingClearance}} selon ton imprimante. |
-| {{ui:shape.stepperMotor}} | Un gabarit de moteur pas à pas NEMA 17 aux cotes réelles pour concevoir supports et carters. Passe-le en {{ui:inspector.hole}} avec {{ui:stepperMotor.clearance}} et {{ui:stepperMotor.pilotReach}} pour découper les passages automatiquement. |
+| {{ui:shape.bearing}} | Un palier lisse imprimé d'un bloc composé de deux bagues captives qui tourne sans supports. Choisissez un preset {{ui:prop.bearingPreset}} comme 608 et ajustez {{ui:prop.bearingClearance}} selon votre imprimante. |
+| {{ui:shape.stepperMotor}} | Un gabarit de moteur pas à pas NEMA 17 aux cotes réelles pour concevoir supports et carters. Passez-le en {{ui:inspector.hole}} avec {{ui:stepperMotor.clearance}} et {{ui:stepperMotor.pilotReach}} pour découper les passages automatiquement. |
 
 **{{ui:library.section.systems}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
 | {{ui:shape.gridfinity}} | Des bacs, plateaux et plaques de base modulaires Gridfinity au pas de 42 mm, avec séparateurs, étiquettes, rampes de prise et lèvres d'empilage, choisis sous {{ui:prop.gridfinityType}}. |
-| {{ui:shape.toolInsert}} | Un plateau de rangement sur mesure aux empreintes tracées autour de tes outils depuis une photo ou un SVG, prêt pour un tiroir ou une base {{ui:toolInsert.base.gridfinity}}. |
+| {{ui:shape.toolInsert}} | Un plateau de rangement sur mesure aux empreintes tracées autour de vos outils depuis une photo ou un SVG, prêt pour un tiroir ou une base {{ui:toolInsert.base.gridfinity}}. |
 | {{ui:shape.sbcBoard}} | Des gabarits aux cotes exactes pour cartes Raspberry Pi, ESP32, Arduino et similaires afin de dessiner des boîtiers autour. En {{ui:inspector.hole}} avec {{ui:sbcBoard.reach}}, les connecteurs percent directement la paroi. |
-| {{ui:shape.fan}} | Des gabarits aux cotes exactes pour turbines radiales et ventilateurs axiaux (comme 5015 ou 4010) pour gaines et supports. Régle-le en {{ui:inspector.hole}} avec {{ui:fan.inletReach}} et {{ui:fan.outletReach}} pour découper passages d'air et vis. |
+| {{ui:shape.fan}} | Des gabarits aux cotes exactes pour turbines radiales et ventilateurs axiaux (comme 5015 ou 4010) pour gaines et supports. Réglez-les en {{ui:inspector.hole}} avec {{ui:fan.inletReach}} et {{ui:fan.outletReach}} pour découper passages d'air et vis. |
 | {{ui:shape.vesaPlate}} | Une plaque de fixation plate au standard VESA 4 trous 75 × 75 mm ou 100 × 100 mm pour écrans et mini-PC, choisie sous {{ui:vesaPlate.pattern}}. |
-| {{ui:shape.energyChain}} | Une chaîne porte-câbles imprimée d'un bloc en spirale pour guider les faisceaux mobiles, avec embouts de montage en option. Choisis {{ui:energyChain.size}} et règle {{ui:energyChain.pinPlay}} pour la fluidité des maillons. |
+| {{ui:shape.energyChain}} | Une chaîne porte-câbles imprimée d'un bloc en spirale pour guider les faisceaux mobiles, avec embouts de montage en option. Choisissez {{ui:energyChain.size}} et réglez {{ui:energyChain.pinPlay}} pour la fluidité des maillons. |
 | {{ui:shape.marbleTrack}} | Des tronçons droits, courbes ou en spirale pour circuits à billes et petites voitures, avec trous d'alignement prévus pour des pions en filament. |
 
 **{{ui:library.section.wallSystem}}**
@@ -166,48 +166,48 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | Forme | À quoi elle sert |
 | --- | --- |
 | {{ui:shape.skadis}} | Une platine porte-crochets pour fentes 5 × 15 mm au pas de 40 mm, nue ou avec crochet en J, bras double, fourche, tablette ou broches sous {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} évite qu'elle ne se soulève. |
-| {{ui:shape.skadisBin}} | Un bac ouvert pour panneau perforé avec crochets arrière, porte-étiquette en option, encoches de prise et séparateurs. Active {{ui:prop.skadisSnapLock}} pour qu'il reste calé quand tu y prends une pièce. |
-| {{ui:shape.skadisCup}} | Un gobelet rond ou ovale pour panneau perforé avec crochets arrière pour stylos, outils ou bombes aérosols. Mets {{ui:prop.skadisFloor}} à 0 pour en faire un anneau porte-objet ouvert. |
-| {{ui:shape.skadisBoard}} | Un panneau perforé imprimable à fentes de 5 × 15 mm au pas de 40 mm, entretoises murales et motifs allégés. Utilise {{ui:prop.skadisSplit}} quand le panneau dépasse ton plateau d'impression. |
+| {{ui:shape.skadisBin}} | Un bac ouvert pour panneau perforé avec crochets arrière, porte-étiquette en option, encoches de prise et séparateurs. Activez {{ui:prop.skadisSnapLock}} pour qu'il reste calé quand vous y prenez une pièce. |
+| {{ui:shape.skadisCup}} | Un gobelet rond ou ovale pour panneau perforé avec crochets arrière pour stylos, outils ou bombes aérosols. Mettez {{ui:prop.skadisFloor}} à 0 pour en faire un anneau porte-objet ouvert. |
+| {{ui:shape.skadisBoard}} | Un panneau perforé imprimable à fentes de 5 × 15 mm au pas de 40 mm, entretoises murales et motifs allégés. Utilisez {{ui:prop.skadisSplit}} quand le panneau dépasse votre plateau d'impression. |
 | {{ui:shape.skadisRail}} | Une plaque arrière à encoches en trou de serrure au pas de 25 mm qui coulisse sur des pions muraux ronds ou octogonaux, choisis sous {{ui:prop.skadisRailSlot}}. |
-| {{ui:shape.skadisRailPeg}} | Un pion mural rond de 20 mm à trou fraisé assorti à {{ui:shape.skadisRail}}. Visse-le au mur ou sur une planche pour y suspendre tes accessoires. |
-| {{ui:shape.skadisOpenGrid}} | Une dalle murale modulaire openGrid sur grille de 28 mm avec poches de liaison en bordure. Choisis {{ui:skadis.openGridFull}} ou {{ui:skadis.openGridLite}} sous {{ui:prop.skadisOpenGridType}}. |
-| {{ui:shape.skadisOpenGridSnap}} | Un clip affleurant qui s'enclenche dans une cellule openGrid de 28 mm pour y grouper ton propre support. Assortis-le à la dalle sous {{ui:prop.skadisOpenGridType}} avec {{ui:skadis.openGridSnapFull}} ou {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisRailPeg}} | Un pion mural rond de 20 mm à trou fraisé assorti à {{ui:shape.skadisRail}}. Vissez-le au mur ou sur une planche pour y suspendre vos accessoires. |
+| {{ui:shape.skadisOpenGrid}} | Une dalle murale modulaire openGrid sur grille de 28 mm avec poches de liaison en bordure. Choisissez {{ui:skadis.openGridFull}} ou {{ui:skadis.openGridLite}} sous {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | Un clip affleurant qui s'enclenche dans une cellule openGrid de 28 mm pour y grouper votre propre support. Assortissez-le à la dalle sous {{ui:prop.skadisOpenGridType}} avec {{ui:skadis.openGridSnapFull}} ou {{ui:skadis.openGridSnapLite}}. |
 | {{ui:shape.skadisOpenGridConnector}} | Un clip double qui s'enclique dans les poches de bordure de deux panneaux openGrid voisins pour les solidariser bord à bord. |
-| {{ui:shape.skadisTClip}} | Un verrou quart de tour pour panneau perforé qui se bloque à travers un {{ui:shape.skadisTClipSeat}} dans une fente 5 × 15 mm sans supports. Choisis {{ui:skadis.tClipStandard}} ou {{ui:skadis.tClipFlush}}. |
-| {{ui:shape.skadisTClipSeat}} | Le logement encastré qui accueille un {{ui:shape.skadisTClip}} sur ta pièce. Active {{ui:prop.tClipSeatHole}} et règle {{ui:prop.tClipSeatWall}} pour que le regroupement perce le trou rond automatiquement. |
+| {{ui:shape.skadisTClip}} | Un verrou quart de tour pour panneau perforé qui se bloque à travers un {{ui:shape.skadisTClipSeat}} dans une fente 5 × 15 mm sans supports. Choisissez {{ui:skadis.tClipStandard}} ou {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | Le logement encastré qui accueille un {{ui:shape.skadisTClip}} sur votre pièce. Activez {{ui:prop.tClipSeatHole}} et réglez {{ui:prop.tClipSeatWall}} pour que le regroupement perce le trou rond automatiquement. |
 | {{ui:shape.skadisJoiner}} | Une plaque d'assemblage plate à ergots qui ponte la jonction derrière deux panneaux perforés tout en gardant le pas de 40 mm aligné. |
 | {{ui:shape.skadisEdgeJoiner}} | Une fine pince en C qui glisse sur le rebord extérieur à la jonction de deux panneaux perforés sans condamner aucune fente. |
 | {{ui:shape.skadisSnapPeg}} | Une cheville simple pour panneau perforé dotée d'un ressort supérieur intégré qui se clipse dans une fente 5 × 15 mm et reste en place au décrochage. |
-| {{ui:shape.frenchCleat}} | Une paire de tasseaux biseautés imbriqués pour suspendre solidement des objets lourds tout en les décrochant à la verticale. Choisis les deux barres ou une seule moitié sous {{ui:frenchCleat.part}}. |
+| {{ui:shape.frenchCleat}} | Une paire de tasseaux biseautés imbriqués pour suspendre solidement des objets lourds tout en les décrochant à la verticale. Choisissez les deux barres ou une seule moitié sous {{ui:frenchCleat.part}}. |
 | {{ui:shape.shelfConnector}} | Un raccord en profilé U qui assemble planches en bois ou plaques imprimées en étagère sous forme d'angle, T, croix, ligne droite ou angle 3D via {{ui:prop.shelfConnectorType}}. |
 
 **{{ui:library.section.lettering}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.text}} | Du texte 3D avec les polices intégrées ou les tiennes. Active {{ui:prop.textCurved}} pour un arc de cercle ou {{ui:prop.textPath}} pour suivre une courbe libre. |
-| {{ui:shape.braille}} | Des points Braille tactiles en relief dimensionnés selon ISO 17049 pour étiquettes et plaques. Saisis ton texte et choisis la transcription sous {{ui:braille.grade}}. |
-| {{ui:shape.nameTag}} | Un porte-clés ou étiquette de bagage prêt à imprimer avec texte en relief, bordure et œillet par couches de couleur. Active {{ui:nameTag.flush}} pour imprimer toutes les couleurs à plat face contre plateau. |
-| {{ui:shape.iconTag}} | Un badge ou porte-clés imprimable créé à partir de ton icône SVG, PNG ou JPG en couches colorées, avec quantité au choix pour remplir le plateau. |
-| {{ui:shape.qrCode}} | Un code QR en 3D pour liens, accès Wi-Fi ou cartes de visite, prêt pour l'impression bicolore. Choisis code seul, en relief ou gravé sous {{ui:qrCode.style}}. |
+| {{ui:shape.text}} | Du texte 3D avec les polices intégrées ou les vôtres. Activez {{ui:prop.textCurved}} pour un arc de cercle ou {{ui:prop.textPath}} pour suivre une courbe libre. |
+| {{ui:shape.braille}} | Des points Braille tactiles en relief dimensionnés selon ISO 17049 pour étiquettes et plaques. Saisissez votre texte et choisissez la transcription sous {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Un porte-clés ou étiquette de bagage prêt à imprimer avec texte en relief, bordure et œillet par couches de couleur. Activez {{ui:nameTag.flush}} pour imprimer toutes les couleurs à plat face contre plateau. |
+| {{ui:shape.iconTag}} | Un badge ou porte-clés imprimable créé à partir de votre icône SVG, PNG ou JPG en couches colorées, avec quantité au choix pour remplir le plateau. |
+| {{ui:shape.qrCode}} | Un code QR en 3D pour liens, accès Wi-Fi ou cartes de visite, prêt pour l'impression bicolore. Choisissez code seul, en relief ou gravé sous {{ui:qrCode.style}}. |
 
 **{{ui:library.section.decorative}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.star}} | Une étoile à plusieurs branches pour décorations, tampons et découpes. Ajuste {{ui:prop.starPoints}} et {{ui:prop.starInnerSize}} pour passer de rayons effilés à un badge trapu. |
+| {{ui:shape.star}} | Une étoile à plusieurs branches pour décorations, tampons et découpes. Ajustez {{ui:prop.starPoints}} et {{ui:prop.starInnerSize}} pour passer de rayons effilés à un badge trapu. |
 | {{ui:shape.heart}} | Un cœur en 3D pour cadeaux, pendentifs et incrustations. {{ui:prop.heartTipFillet}} adoucit la pointe du bas, et {{ui:editor.tool.cookieCutter}} le transforme en emporte-pièce. |
 | {{ui:shape.crescent}} | Un croissant de lune pour bijoux, pendentifs et incrustations. {{ui:prop.crescentThickness}} affine ou épaissit l'arc, et {{ui:prop.crescentTipFillet}} arrondit les deux pointes. |
 | {{ui:shape.knurl}} | Un cylindre de préhension rond à stries droites, croisées ou rainures douces pour boutons et manches d'outils, choisi sous {{ui:prop.knurlPattern}}. |
-| {{ui:shape.patties}} | Une plaque garnie de perçages ou de motifs en relief répétés (nid d'abeille, grille, rayures, cœurs) pour pochoirs, grilles et tampons. Choisis {{ui:prop.pattiesPattern}} et {{ui:prop.pattiesMode}}. |
+| {{ui:shape.patties}} | Une plaque garnie de perçages ou de motifs en relief répétés (nid d'abeille, grille, rayures, cœurs) pour pochoirs, grilles et tampons. Choisissez {{ui:prop.pattiesPattern}} et {{ui:prop.pattiesMode}}. |
 | {{ui:shape.pictureFrame}} | Un cadre imprimable avec feuillure arrière, plaque de fond, chevalet ou crochet mural pour photos et lithophanies. |
 
 **{{ui:library.section.helpers}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:shape.ruler}} | Une règle de mesure interactive qui affiche et modifie directement à l'écran les cotes des formes touchées sans jamais s'exporter. Place-la debout pour mesurer les hauteurs. |
+| {{ui:shape.ruler}} | Une règle de mesure interactive qui affiche et modifie directement à l'écran les cotes des formes touchées sans jamais s'exporter. Placez-la debout pour mesurer les hauteurs. |
 
 **{{ui:library.section.architecture}}**
 
@@ -219,9 +219,9 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:archPart.cat.industrie}} | Verrières d'usine en fonte, portails d'atelier, portes coulissantes, sheds et cheminées creuses pour modèles industriels. {{ui:archPart.addCutout}} ajoute l'ouverture murale assortie. |
 | {{ui:archPart.cat.western}} | Portes battantes de saloon, façades postiches, portes de véranda avec auvent et fenêtres à fronton pour dioramas Western. |
 | {{ui:archPart.cat.gotik}} | Fenêtres gothiques à arc brisé et remplage, lancettes jumelées, rosaces, portails à gâble, meurtrières et gargouilles pour châteaux et églises. |
-| {{ui:archPart.cat.schilder}} | Potences d'auberge historiques, écussons héraldiques, enseignes potence Western et panneaux de boutique avec ton texte. Active {{ui:archPart.textBothSides}} pour les enseignes suspendues. |
+| {{ui:archPart.cat.schilder}} | Potences d'auberge historiques, écussons héraldiques, enseignes potence Western et panneaux de boutique avec votre texte. Activez {{ui:archPart.textBothSides}} pour les enseignes suspendues. |
 | {{ui:archPart.cat.klassisch}} | Fenêtres européennes classiques en plein cintre, fenêtres à volets et jardinières, œils-de-bœuf, portes à panneaux, portes de grange et baies vitrées. {{ui:archPart.addCutout}} ajoute l'ouverture murale assortie. |
-| {{ui:archPart.cat.dach}} | Lucarnes à bâtière, triangulaires, cintrées et rampantes ainsi qu'une cheminée creuse posées directement sur des toits en pente. Aligne la pente avec {{ui:archPart.roofAngle}}. |
+| {{ui:archPart.cat.dach}} | Lucarnes à bâtière, triangulaires, cintrées et rampantes ainsi qu'une cheminée creuse posées directement sur des toits en pente. Alignez la pente avec {{ui:archPart.roofAngle}}. |
 | {{ui:shape.houseRoof}} | Une toiture complète de maison miniature à deux pans, croupe, demi-croupe, mansarde brisée, comble ou appentis sous {{ui:houseRoof.type}}, pensée pour s'imprimer à plat sans supports. |
 | {{ui:shape.corrugatedSheet}} | Tôles ondulées de toiture et bardage en profil onde, trapèze, nervuré, panneau R, panneau Ag ou joint debout sous {{ui:prop.corrugatedType}}. |
 | {{ui:shape.windowFrame}} | Un châssis de fenêtre plat à quadrillage régulier mesuré en millimètres pour maquettes de bâtiments. |
@@ -238,7 +238,7 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:brick.entry.jumper}} | Une plaque de décalage plate dont les tenons sont centrés entre les points de la grille pour décaler les briques supérieures d'un demi-tenon. |
 | {{ui:brick.entry.corner}} | Une plaque d'angle en L qui prolonge proprement les murs et bordures autour des coins à 90°. |
 | {{ui:brick.entry.baseplate}} | Une grande plaque de base plate de 16 × 16 tenons à dessous plein qui repose directement sur la table. |
-| {{ui:shape.brick}} | Une brique de construction standard haute de 3 plaques (9,6 mm) au pas de 8 mm. Ajuste {{ui:brick.play}} pour que les briques imprimées s'emboîtent juste comme il faut. |
+| {{ui:shape.brick}} | Une brique de construction standard haute de 3 plaques (9,6 mm) au pas de 8 mm. Ajustez {{ui:brick.play}} pour que les briques imprimées s'emboîtent juste comme il faut. |
 | {{ui:brick.entry.slope}} | Une brique pente classique à 45° avec une rangée de tenons en haut pour toits inclinés et chanfreins. |
 | {{ui:brick.entry.slopeFlat}} | Une brique à pente douce pour toitures peu inclinées, rampes et capots de véhicules. |
 | {{ui:brick.entry.slopeSteep}} | Une brique haute à pente raide de 6 plaques de haut pour pignons pointus, tours et parois escarpées. |
@@ -250,8 +250,8 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:brick.entry.arch}} | Une brique arche avec ouverture cintrée dessous pour ponts, portails et arcades. |
 | {{ui:brick.entry.steps}} | Une brique en escalier qui monte d'une rangée de tenons vers l'arrière pour des marches miniatures. |
 | {{ui:brick.entry.gutter}} | Une brique caniveau sans tenons creusée d'une rigole sur le dessus pour gouttières, rails ou passe-câbles. |
-| {{ui:brick.type.figure}} | Une figurine en brique d'une seule pièce debout sur deux tenons avec un nez indiquant l'avant. Modifie {{ui:brick.plates}} pour faire un enfant ou un adulte. |
-| {{ui:brick.type.movingFigure}} | Une figurine en brique en quatre pièces posées à plat dont la tête tourne et les bras pivotent après assemblage par clic. Règle {{ui:brick.play}} pour durcir ou assouplir les articulations. |
+| {{ui:brick.type.figure}} | Une figurine en brique d'une seule pièce debout sur deux tenons avec un nez indiquant l'avant. Modifiez {{ui:brick.plates}} pour faire un enfant ou un adulte. |
+| {{ui:brick.type.movingFigure}} | Une figurine en brique en quatre pièces posées à plat dont la tête tourne et les bras pivotent après assemblage par clic. Réglez {{ui:brick.play}} pour durcir ou assouplir les articulations. |
 | {{ui:brick.entry.pinHole}} | Une brique poutre percée de trous ronds horizontaux sur le côté pour axes et goupilles d'assemblage. |
 | {{ui:brick.entry.large}} | Une brique à double échelle (pas de 16 mm entre tenons) pour de gros blocs faciles à saisir et des constructions robustes. |
 | {{ui:brick.entry.mini}} | Une mini-brique à demi-échelle (pas de 4 mm entre tenons) pour micromodèles compacts et détails fins. |
@@ -269,7 +269,7 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:brick.entry.gear}} | Un petit pignon de construction de 2 tenons (16 dents) à trou cruciforme qui engrène sur la grille. Utilise {{ui:prop.boreRotation}} pour aligner les dents sur l'axe. |
+| {{ui:brick.entry.gear}} | Un petit pignon de construction de 2 tenons (16 dents) à trou cruciforme qui engrène sur la grille. Utilisez {{ui:prop.boreRotation}} pour aligner les dents sur l'axe. |
 | {{ui:brick.entry.gearMedium}} | Un pignon moyen de 3 tenons (24 dents) à trou cruciforme ; deux exemplaires engrènent exactement à 3 tenons d'entraxe. |
 | {{ui:brick.entry.gearLarge}} | Un grand pignon de 5 tenons (40 dents) à trou cruciforme pour des entraînements lents à fort couple. |
 | {{ui:brick.entry.wheel}} | Une roue de construction de 3 tenons à trou cruciforme pour véhicules et poulies, conçue pour s'imprimer à plat. |
@@ -279,15 +279,15 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:brick.entry.hinge}} | Une plaque charnière compacte 1 × 2 ; imprimes-en deux, retournes-en une et glisse un bout de filament de 1,75 mm comme axe. |
+| {{ui:brick.entry.hinge}} | Une plaque charnière compacte 1 × 2 ; imprimez-en deux, retournez-en une et glissez un bout de filament de 1,75 mm comme axe. |
 | {{ui:brick.entry.hingeWide}} | Une plaque charnière plus large 2 × 4 pour couvercles lourds, rampes et parois pliantes, assemblée par un axe en filament de 1,75 mm. |
 
 **{{ui:library.section.bricksAdapter}}**
 
 | Forme | À quoi elle sert |
 | --- | --- |
-| {{ui:brick.type.studHoles}} | Une grille d'empreintes de tenons à grouper avec n'importe quel dessous plat pour que ta pièce s'emboîte sur des briques. |
-| {{ui:brick.type.undersideHole}} | Creuse en une étape tout le dessous évidé avec tubes de serrage d'une plaque de construction dans ta propre forme. |
+| {{ui:brick.type.studHoles}} | Une grille d'empreintes de tenons à grouper avec n'importe quel dessous plat pour que votre pièce s'emboîte sur des briques. |
+| {{ui:brick.type.undersideHole}} | Creuse en une étape tout le dessous évidé avec tubes de serrage d'une plaque de construction dans votre propre forme. |
 | {{ui:brick.type.looseStuds}} | Une grille de tenons libres sans plaque de base à placer et grouper sur toute face plane pour y clipser des briques par-dessus. |
 
 ## Les paramètres de la forme
