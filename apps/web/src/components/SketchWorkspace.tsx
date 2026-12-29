@@ -6309,6 +6309,7 @@ export function SketchImageRange({
       </div>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={whole ? 1 : accuracy === 1 ? 0.1 : 0.01}

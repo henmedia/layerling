@@ -753,12 +753,14 @@ export function TransformOverlay({
           key={handle.key}
           // A move drag places the handles straight in the page by this key (updateTransformOverlayDom).
           data-handle-key={handle.key}
+          type="button"
           className={`transform-handle ${handle.className}`}
           style={{
             "--overlay-x": `${handle.x}px`,
             "--overlay-y": `${handle.y}px`,
             "--transform-handle-angle": `${handle.angle ?? 0}deg`,
           } as CSSProperties}
+          aria-label={locked ? t("status.objectLocked") : handle.title}
           title={locked ? t("status.objectLocked") : handle.title}
           onPointerEnter={(event) => {
             if ((event.buttons & 4) !== 0) {
@@ -810,12 +812,14 @@ export function TransformOverlay({
           key={handle.key}
           // A move drag places the rotate arrows straight in the page by this key (updateTransformOverlayDom).
           data-handle-key={handle.key}
+          type="button"
           className={`rotate-handle ${handle.className}`}
           style={{
             "--overlay-x": `${handle.x}px`,
             "--overlay-y": `${handle.y}px`,
             "--rotate-room": `${handle.room}px`,
           } as CSSProperties}
+          aria-label={locked ? t("status.objectLocked") : t("transform.rotateHandle")}
           title={locked ? t("status.objectLocked") : t("transform.rotateHandle")}
           onPointerEnter={() => setLinkedFields("hover", linkedFieldsForHandle("rotate", handle.key, handle.className))}
           onPointerLeave={() => setLinkedFields("hover", [])}
