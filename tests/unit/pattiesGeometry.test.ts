@@ -29,31 +29,79 @@ function corners(geometry: Geometry) {
 }
 
 function signedVolume(geometry: Geometry) {
-  const points = corners(geometry);
+  const position = geometry.getAttribute("position");
   let total = 0;
-  for (let i = 0; i < points.length; i += 3) {
-    const [a, b, c] = [points[i], points[i + 1], points[i + 2]];
-    total += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+  for (let i = 0; i < position.count; i += 3) {
+    const ax = position.getX(i), ay = position.getY(i), az = position.getZ(i);
+    const bx = position.getX(i + 1), by = position.getY(i + 1), bz = position.getZ(i + 1);
+    const cx = position.getX(i + 2), cy = position.getY(i + 2), cz = position.getZ(i + 2);
+    total += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
   }
   return total;
 }
 
 /** How many edges, welded to 1e-4 mm, do not belong to exactly two triangles, once each way. */
 function openEdges(geometry: Geometry) {
-  const key = (p: [number, number, number]) => p.map((value) => Math.round(value * 1e4)).join(",");
-  const points = corners(geometry).map(key);
-  const edges = new Map<string, number>();
-  for (let i = 0; i < points.length; i += 3) {
-    for (let side = 0; side < 3; side += 1) {
-      const a = points[i + side], b = points[i + ((side + 1) % 3)];
-      if (a === b) continue;
-      edges.set(`${a}|${b}`, (edges.get(`${a}|${b}`) ?? 0) + 1);
+  const position = geometry.getAttribute("position");
+  const count = position.count;
+  const vertexIds = new Int32Array(count);
+  const PACK_BIAS = 33554432; // 2^25 (~3355 mm at 1e-4 mm)
+  const PACK_SPAN = 67108864; // 2^26 (PACK_SPAN^2 = 2^52 < Number.MAX_SAFE_INTEGER)
+  const yBuckets = new Map<number, Map<number, number>>();
+  let fallbackIds: Map<string, number> | null = null;
+  let nextId = 0;
+  for (let i = 0; i < count; i += 1) {
+    const qx = Math.round(position.getX(i) * 1e4) || 0;
+    const qy = Math.round(position.getY(i) * 1e4) || 0;
+    const qz = Math.round(position.getZ(i) * 1e4) || 0;
+    let id: number | undefined;
+    if (qx > -PACK_BIAS && qx < PACK_BIAS && qz > -PACK_BIAS && qz < PACK_BIAS) {
+      let bucket = yBuckets.get(qy);
+      if (!bucket) {
+        bucket = new Map<number, number>();
+        yBuckets.set(qy, bucket);
+      }
+      const key = (qx + PACK_BIAS) * PACK_SPAN + (qz + PACK_BIAS);
+      id = bucket.get(key);
+      if (id === undefined) {
+        id = nextId++;
+        bucket.set(key, id);
+      }
+    } else {
+      if (!fallbackIds) fallbackIds = new Map<string, number>();
+      const key = `${qx},${qy},${qz}`;
+      id = fallbackIds.get(key);
+      if (id === undefined) {
+        id = nextId++;
+        fallbackIds.set(key, id);
+      }
+    }
+    vertexIds[i] = id;
+  }
+  const stride = Math.max(1, nextId);
+  const edges = new Map<number, number>();
+  for (let i = 0; i < count; i += 3) {
+    const v0 = vertexIds[i];
+    const v1 = vertexIds[i + 1];
+    const v2 = vertexIds[i + 2];
+    if (v0 !== v1) {
+      const k = v0 * stride + v1;
+      edges.set(k, (edges.get(k) ?? 0) + 1);
+    }
+    if (v1 !== v2) {
+      const k = v1 * stride + v2;
+      edges.set(k, (edges.get(k) ?? 0) + 1);
+    }
+    if (v2 !== v0) {
+      const k = v2 * stride + v0;
+      edges.set(k, (edges.get(k) ?? 0) + 1);
     }
   }
   let open = 0;
-  for (const [edge, count] of edges) {
-    const [a, b] = edge.split("|");
-    if (count !== 1 || edges.get(`${b}|${a}`) !== 1) open += 1;
+  for (const [edge, edgeCount] of edges) {
+    const b = edge % stride;
+    const a = (edge - b) / stride;
+    if (edgeCount !== 1 || edges.get(b * stride + a) !== 1) open += 1;
   }
   return open;
 }
