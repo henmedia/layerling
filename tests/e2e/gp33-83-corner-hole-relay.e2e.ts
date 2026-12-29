@@ -245,9 +245,9 @@ describe("an edge treatment on a body whose corner hole was added, sketch finish
 
   it("the editor asks for it on the body the first treatment was laid on, and leaves the numbers alone then", () => {
     const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
-    const relay = source.slice(source.indexOf("const relaySketchEdgeTreatments = useCallback("), source.indexOf("sketchEdgeRelayRef.current = (shapeId, entries)"));
+    const relay = source.slice(source.indexOf("const relaySketchEdgeTreatments = useCallback("), source.indexOf("sketchEdgeRelayRef.current = (shapeId, entries"));
     expect(relay).toContain("const renumbered = sketchEdgesRenumbered(entries[0].before, built);");
-    expect(relay).toContain("relaidEdgeTreatment(rebuilt, entry, true, true, undefined, renumbered)");
+    expect(relay).toContain("relaidEdgeTreatment(rebuilt, entry, true, true, poseTarget, renumbered)");
     expect(source).toContain("(sameEdges && !renumbered ? sameNumberedEdgeIds(");
   });
 });

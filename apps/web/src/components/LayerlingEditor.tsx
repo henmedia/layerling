@@ -5007,7 +5007,7 @@ export function LayerlingEditor({
   const edgeRelayRef = useRef<{ shapeId: string; historyLength: number; entries: EdgeTreatmentHistoryEntry[]; poseTarget?: WorkplaneShape } | null>(null);
   const resolveEditedEdgeIdsRef = useRef<((target: WorkplaneShape, restored: WorkplaneShape, entry: EdgeTreatmentHistoryEntry) => Promise<number[]>) | null>(null);
   // Lays a body's fillets and chamfers again after its sketch was finished anew; set further down, where the edge tools are.
-  const sketchEdgeRelayRef = useRef<((shapeId: string, entries: EdgeTreatmentHistoryEntry[]) => void) | null>(null);
+  const sketchEdgeRelayRef = useRef<((shapeId: string, entries: EdgeTreatmentHistoryEntry[], poseTarget?: WorkplaneShape) => void) | null>(null);
   const edgeModifierPresetRef = useRef<{ kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; sideAmount?: number | null; concave?: boolean; outward?: boolean; looseParts?: boolean; edgeIds: number[] } | null>(null);
   const [edgeEditRound, setEdgeEditRound] = useState(0);
   // The preview that crashed the kernel, for the shape it was on: the reopened tool does not send it again (#1970).
@@ -9649,7 +9649,7 @@ export function LayerlingEditor({
       // Fillets and chamfers alone are laid again on the new body, on the edges that lie where theirs lay, in this
       // same step; with a hollowing or deleted faces among them everything goes, as before.
       const relay = switchedBody ? null : edgeTreatmentsToRelay(editedBody);
-      if (relay && sketchEdgeRelayRef.current) sketchEdgeRelayRef.current(resolved.id, relay);
+      if (relay && sketchEdgeRelayRef.current) sketchEdgeRelayRef.current(resolved.id, relay, editedBody);
       else setNotice(t("status.sketchUpdatedEdgesLost"), true);
     }
     setSketchActive(false);
@@ -16969,7 +16969,7 @@ export function LayerlingEditor({
    * finished the sketch. Only on a body with as many edges as the old one; after the first that does not go on, the
    * rest is left out too, as each was laid on what the one before it left.
    */
-  const relaySketchEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[]) => {
+  const relaySketchEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], poseTarget?: WorkplaneShape) => {
     const built = shapesRef.current.find((shape) => shape.id === shapeId);
     if (!built) return;
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -16981,7 +16981,7 @@ export function LayerlingEditor({
     const renumbered = sketchEdgesRenumbered(entries[0].before, built);
     for (const entry of entries) {
       try {
-        rebuilt = await relaidEdgeTreatment(rebuilt, entry, true, true, undefined, renumbered);
+        rebuilt = await relaidEdgeTreatment(rebuilt, entry, true, true, poseTarget, renumbered);
         laid += 1;
       } catch {
         break;
@@ -17001,7 +17001,7 @@ export function LayerlingEditor({
       ? t("status.sketchUpdatedEdgesRelaid", { count: entries.length })
       : t("status.sketchUpdatedEdgesSkipped", { skipped: entries.length - laid, count: entries.length }), laid !== entries.length);
   }, [droppedUnderHistory, relaidEdgeTreatment, replaceRebuiltShape]);
-  sketchEdgeRelayRef.current = (shapeId, entries) => { void relaySketchEdgeTreatments(shapeId, entries); };
+  sketchEdgeRelayRef.current = (shapeId, entries, poseTarget) => { void relaySketchEdgeTreatments(shapeId, entries, poseTarget); };
 
   const applyEdgeModifier = useCallback(() => {
     const base = cadModifierBaseShapeRef.current;
