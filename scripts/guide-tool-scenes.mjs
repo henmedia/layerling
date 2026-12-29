@@ -313,13 +313,22 @@ export const toolScenes = Object.fromEntries([
     (ctx) => make(ctx, "bentTube", { width: 44, depth: 44, height: 22 }),
     (ctx, id) => ctx.mcp("update_object", { id, bentTubeProfile: "uChannel", color: ORANGE }), { frame: 76, apart: true }),
   toolScene("shape-counterbore",
-    (ctx) => make(ctx, "counterbore", { width: 22, depth: 22, height: 26 }),
-    (ctx, id) => ctx.mcp("update_object", { id, screwHoleSlot: true, color: ORANGE }), { frame: 56 }),
+    async (ctx) => {
+      const id = await make(ctx, "counterbore", { width: 22, depth: 22, height: 26 });
+      await ctx.mcp("update_object", { id, hole: false });
+      return id;
+    },
+    (ctx, id) => ctx.mcp("update_object", { id, hole: false, screwHoleSlot: true, color: ORANGE }), { frame: 56 }),
   toolScene("shape-countersink",
-    (ctx) => make(ctx, "countersink", { width: 22, depth: 22, height: 24 }),
+    async (ctx) => {
+      const id = await make(ctx, "countersink", { width: 22, depth: 22, height: 24 });
+      await ctx.mcp("update_object", { id, hole: false });
+      return id;
+    },
     async (ctx, id) => {
       await ctx.mcp("delete_objects", { ids: [id] });
-      await make(ctx, "doubleCountersink", { width: 22, depth: 22, height: 24, color: ORANGE });
+      const dbl = await make(ctx, "doubleCountersink", { width: 22, depth: 22, height: 24, color: ORANGE });
+      await ctx.mcp("update_object", { id: dbl, hole: false });
     }, { frame: 56 }),
   toolScene("shape-thread",
     (ctx) => make(ctx, "thread", { threadRole: "screw", threadDiameter: 16, threadPitch: 2, height: 30 }),
