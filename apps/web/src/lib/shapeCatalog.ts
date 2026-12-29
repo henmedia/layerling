@@ -58,6 +58,7 @@ import {
   DEFAULT_SHELF_CONNECTOR_TYPE,
   DEFAULT_SHELF_CONNECTOR_WALL,
   shelfConnectorPlan,
+  shelfConnectorSizedPatch,
 } from "@/lib/shelfConnector";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
 import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
@@ -2620,29 +2621,43 @@ export function makeShapeFromAsset(
       || customization.shelfConnectorBoardRight !== undefined
       || customization.shelfConnectorBoardLeft !== undefined
       || customization.shelfConnectorBoardFront !== undefined
-      || customization.shelfConnectorBoardBack !== undefined;
-    const basePlan = shelfConnectorPlan({
+      || customization.shelfConnectorBoardBack !== undefined
+      || customization.shelfConnectorBoardBottom !== undefined
+      || customization.shelfConnectorBoardSide !== undefined;
+    const baseFields = {
       ...customization,
       ...(hasPerArm ? { shelfConnectorPerArm: customization.shelfConnectorPerArm ?? true } : {}),
-    });
+    };
+    const basePlan = shelfConnectorPlan(baseFields);
     // If width/depth/height were supplied without explicit armLength/gripDepth (e.g. MCP create), honour them.
     let armLength = customization.shelfConnectorArmLength;
-    if (armLength === undefined) {
-      const xArms = basePlan.type === "corner" ? 1 : 2;
-      const zArms = basePlan.type === "straight" ? 0 : basePlan.type === "cross" ? 2 : 1;
-      if (typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
-        armLength = (customization.width - basePlan.nodeSpanX) / xArms;
-      } else if (zArms > 0 && typeof customization.depth === "number" && Number.isFinite(customization.depth) && Math.abs(customization.depth - basePlan.depth) > 1e-4) {
-        armLength = (customization.depth - basePlan.nodeSpanZ) / zArms;
+    let gripDepth = customization.shelfConnectorGripDepth;
+    if (basePlan.type === "corner3d") {
+      if (armLength === undefined) {
+        const boxReq: Partial<WorkplaneShape> = {};
+        if (typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) boxReq.width = customization.width;
+        if (typeof customization.depth === "number" && Number.isFinite(customization.depth) && Math.abs(customization.depth - basePlan.depth) > 1e-4) boxReq.depth = customization.depth;
+        if (typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.totalHeight) > 1e-4) boxReq.height = customization.height;
+        if (boxReq.width !== undefined || boxReq.depth !== undefined || boxReq.height !== undefined) {
+          armLength = shelfConnectorSizedPatch({ kind: "shelfConnector", ...baseFields } as WorkplaneShape, boxReq).shelfConnectorArmLength;
+        }
+      }
+    } else {
+      if (armLength === undefined) {
+        const xArms = basePlan.type === "corner" ? 1 : 2;
+        const zArms = basePlan.type === "straight" ? 0 : basePlan.type === "cross" ? 2 : 1;
+        if (typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
+          armLength = (customization.width - basePlan.nodeSpanX) / xArms;
+        } else if (zArms > 0 && typeof customization.depth === "number" && Number.isFinite(customization.depth) && Math.abs(customization.depth - basePlan.depth) > 1e-4) {
+          armLength = (customization.depth - basePlan.nodeSpanZ) / zArms;
+        }
+      }
+      if (gripDepth === undefined && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.totalHeight) > 1e-4) {
+        gripDepth = customization.height - basePlan.base;
       }
     }
-    let gripDepth = customization.shelfConnectorGripDepth;
-    if (gripDepth === undefined && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.totalHeight) > 1e-4) {
-      gripDepth = customization.height - basePlan.base;
-    }
     return shelfConnectorPlan({
-      ...customization,
-      ...(hasPerArm ? { shelfConnectorPerArm: customization.shelfConnectorPerArm ?? true } : {}),
+      ...baseFields,
       ...(armLength !== undefined ? { shelfConnectorArmLength: armLength } : {}),
       ...(gripDepth !== undefined ? { shelfConnectorGripDepth: gripDepth } : {}),
     });
