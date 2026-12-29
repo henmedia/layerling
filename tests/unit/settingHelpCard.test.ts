@@ -64,7 +64,8 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "nameTagText",
   "archPartText",
   "tagBackFont",
-  "vase.patternText",
+  "textEdgeSize",
+  "vasePattern.patternText",
   // Threads, fasteners, holes
   "headHeight",
   "headDiameter",
@@ -173,6 +174,8 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "skadisLabelHeight",
   "skadisLabelPartHeight",
   "skadisLabelWidth",
+  "skadisNotchDepth",
+  "skadisNotchWidth",
   "skadisPlate",
   "skadisRailDepth",
   "skadisWall",
@@ -185,6 +188,7 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "shelfConnectorBoardRight",
   "shelfConnectorBoardSide",
   "shelfConnectorBoardThickness",
+  "shelfConnectorScrewHole",
   "shelfConnectorWall",
   // Ladder, grating platform, entry stairs dimensions
   "ladderBracketBottom",
@@ -232,13 +236,147 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "pictureFrame.artThickness",
   "pictureFrame.artWidth",
   "pictureFrame.backerThickness",
+  "pictureFrame.cornerRadius",
+  "pictureFrame.edgeAmplitude",
+  "pictureFrame.edgePitch",
+  "pictureFrame.matBorder",
+  "pictureFrame.matThickness",
   "pictureFrame.profileHeight",
   "pictureFrame.profileWidth",
+  "pattiesAmount",
+  "pattiesCorners",
   "pattiesCount",
   "pattiesFanBottom",
   "pattiesFanSide",
   "pattiesFanTop",
   "pattiesFrame",
+  "pattiesSides",
+  // Vase, plant pot, lampshade & pattern dimensions/counts
+  "vase.baseEdgeSize",
+  "vase.drawRepeat",
+  "vase.polyRound",
+  "vase.polySides",
+  "vase.rimEdgeSize",
+  "vase.section2From",
+  "vase.section2Round",
+  "vase.section2Sides",
+  "vase.section2To",
+  "vase.section2WaveAmp",
+  "vase.section2Waves",
+  "vase.sectionWaveAmp",
+  "vase.sectionWaves",
+  "vase.swayCount",
+  "vase.wall",
+  "vaseFloor.cutoutAspect",
+  "vaseFloor.cutoutFrom",
+  "vaseFloor.cutoutSeed",
+  "vaseFloor.cutoutSize",
+  "vaseFloor.cutoutTo",
+  "vaseFloor.cutoutWeb",
+  "vaseFloor.drainCenterDiameter",
+  "vaseFloor.drainDiameter",
+  "vaseFloor.lampBaseHeight",
+  "vaseFloor.lampBaseRibs",
+  "vaseFloor.lampBaseWidth",
+  "vaseFloor.lampBulbDiameter",
+  "vaseFloor.lampBulbLength",
+  "vaseFloor.lampDisc",
+  "vaseFloor.lampDiscHeight",
+  "vaseFloor.lampHole",
+  "vaseFloor.lampNotchHeight",
+  "vaseFloor.lampRing",
+  "vaseFloor.lampSpokeWidth",
+  "vaseFloor.lampWallScrew",
+  "vaseFloor.lineWidth",
+  "vaseFloor.puckDiameter",
+  "vaseFloor.reinforceCount",
+  "vaseFloor.reinforceDepth",
+  "vaseFloor.rubberFootDepth",
+  "vaseFloor.rubberFootDiameter",
+  "vaseFloor.slitWidth",
+  "vaseLamp.lampBaseHeight",
+  "vaseLamp.lampBaseRibs",
+  "vaseLamp.lampBaseWidth",
+  "vaseLamp.lampBulbDiameter",
+  "vaseLamp.lampBulbLength",
+  "vaseLamp.lampDisc",
+  "vaseLamp.lampDiscHeight",
+  "vaseLamp.lampHole",
+  "vaseLamp.lampNotchHeight",
+  "vaseLamp.lampRing",
+  "vaseLamp.lampSpokeWidth",
+  "vaseLamp.lampWallScrew",
+  "vaseLamp.puckDiameter",
+  "vaseParts.frogHole",
+  "vaseParts.insertStandoff",
+  "vaseParts.insertWall",
+  "vaseParts.lampWallScrew",
+  "vaseParts.legDiameter",
+  "vaseParts.legHeight",
+  "vaseParts.legInset",
+  "vaseParts.legShape",
+  "vaseParts.legSplay",
+  "vaseParts.lidClearance",
+  "vaseParts.lidDepth",
+  "vaseParts.lidGrip",
+  "vaseParts.lidKnob",
+  "vaseParts.lidThickness",
+  "vaseParts.magnetDiameter",
+  "vaseParts.magnetHeight",
+  "vaseParts.reservoirHeight",
+  "vaseParts.saucerGap",
+  "vaseParts.saucerHeight",
+  "vaseParts.saucerWall",
+  "vaseParts.threadPitch",
+  "vaseParts.tubeDiameter",
+  "vasePattern.leafOverlap",
+  "vasePattern.leafShape",
+  "vasePattern.leafSize",
+  "vasePattern.lowpolyAround",
+  "vasePattern.lowpolyJitter",
+  "vasePattern.lowpolyRows",
+  "vasePattern.patternTwist",
+  "vasePattern.reliefDepth",
+  "vasePattern.ribCount",
+  "vasePattern.ribDepth",
+  "vasePattern.stripeCount",
+  "vasePattern.stripeDepth",
+  "vasePattern.stripeTurn",
+  "vasePattern.voronoiCell",
+  "vasePattern.voronoiDepth",
+  "vasePattern.voronoiGap",
+  "vasePattern.waveAmplitude",
+  "vasePattern.zoneFrom",
+  "vasePattern.zoneTo",
+  "vasePatternMore.grooveWidth",
+  "vasePatternMore.leafAspect",
+  "vasePatternMore.leafCurve",
+  "vasePatternMore.leafLayout",
+  "vasePatternMore.leafOverlap",
+  "vasePatternMore.leafTilt",
+  "vasePatternMore.leafVeins",
+  "vasePatternMore.lowpolySeed",
+  "vasePatternMore.patternAspect",
+  "vasePatternMore.patternGroup",
+  "vasePatternMore.patternWidth",
+  "vasePatternMore.ribShape",
+  "vasePatternMore.stripeStyle",
+  "vasePatternMore.stripeWidth",
+  "vasePatternMore.voronoiSeed",
+  "vasePatternMore.waveCount",
+  "vasePot.drainCenterDiameter",
+  "vasePot.drainDiameter",
+  "vasePot.frogHole",
+  "vasePot.insertStandoff",
+  "vasePot.insertWall",
+  "vasePot.lampWallScrew",
+  "vasePot.magnetDiameter",
+  "vasePot.magnetHeight",
+  "vasePot.reservoirHeight",
+  "vasePot.saucerGap",
+  "vasePot.saucerHeight",
+  "vasePot.saucerWall",
+  "vasePot.tubeDiameter",
   "turningKnobArmTipWidth",
   "turningKnobArmWidth",
   "turningKnobCollarDiameter",
@@ -263,16 +401,98 @@ function pointerMove(target: Element, init: { pointerType?: string; buttons?: nu
   target.dispatchEvent(event);
 }
 
-/** Collect every setting built for a library entry across its base state, every select option, and toggles turned on. */
+/** Collect every setting built for a library entry across its base state, every select option, and toggles turned on/off. */
+function vaseVariants(base: WorkplaneShape): WorkplaneShape[] {
+  const withVase = (vase: Record<string, unknown>): WorkplaneShape => ({ ...base, vase } as WorkplaneShape);
+  const purposes = ["vase", "topf", "lampe"] as const;
+  const variants: WorkplaneShape[] = [];
+  for (const purpose of purposes) {
+    variants.push(
+      withVase({ purpose, body: "voll", reinforce: "rippen", lamp: purpose === "lampe" ? "sockel" : "keine" }),
+      withVase({ purpose, body: "hohl", rimEdge: "rund", drainHoles: 0, wallMount: "keine", saucerMode: "keine", insertMode: "keine", lamp: "keine" }),
+      withVase({
+        purpose,
+        body: "hohl",
+        section: "vieleck",
+        section2: "vieleck",
+        twistMode: "kurve",
+        rimEdge: "rund",
+        baseEdge: "fase",
+        drainHoles: 4,
+        drainCenter: "ja",
+        rubberFeet: 4,
+        cutout: "voronoi",
+        legMode: "angeformt",
+        saucerMode: "schale",
+        insertMode: "pflanze",
+        wallMount: "schiene",
+        lidMode: "kanne",
+        lamp: "keine",
+      }),
+      withVase({
+        purpose,
+        body: "hohl",
+        section: "welle",
+        section2: "welle",
+        swayAngle: 15,
+        drainHoles: 4,
+        drainCenter: "nein",
+        saucerMode: "andock",
+        saucerHold: "magnet",
+        insertMode: "bewaesserung",
+        lidMode: "schraube",
+        lamp: "keine",
+      }),
+      withVase({ purpose, body: "hohl", section: "gezeichnet", drawSymmetry: "windmuehle", insertMode: "stecker", lamp: "keine" }),
+      withVase({ purpose, body: "hohl", insertMode: "roehrchen", lamp: "keine" }),
+      withVase({ purpose, body: "hohl", lamp: "sockel", lampBaseLight: "scheibe", lampNotch: 5 }),
+      withVase({ purpose, body: "hohl", lamp: "sockel", lampBaseLight: "fassung", lampSocket: "eigen", lampBulb: "eigen", lampNotch: 5 }),
+      withVase({ purpose, body: "hohl", lamp: "haengend", lampSocket: "eigen", lampSpokes: 3, lampBulb: "eigen" }),
+      withVase({ purpose, body: "hohl", lamp: "stehend", lampNotch: 5 }),
+      withVase({ purpose, body: "hohl", lamp: "wand" }),
+      withVase({ purpose, body: "hohl", lamp: "puck", lampNotch: 5 }),
+    );
+  }
+  for (const effectPatch of [
+    { effect: "rillen", waveAmplitude: 2 },
+    { effect: "streifen" },
+    { effect: "voronoi" },
+    { effect: "lowpoly" },
+    { effect: "bild" },
+    { effect: "ringe" },
+    { effect: "wellen" },
+    { effect: "wisp" },
+    { effect: "tulpenblaetter" },
+    { effect: "blaetter" },
+  ]) {
+    variants.push(withVase({ purpose: "vase", body: "voll", ...effectPatch }));
+  }
+  return variants;
+}
+
 function collectAssetProperties(asset: (typeof toolbarShapeAssets)[number], seen: Set<string>) {
   const base = makeShapeFromAsset(asset);
   const keyOf = (s: WorkplaneShape) =>
-    [s.kind, ...Object.entries(s).filter(([, v]) => typeof v === "string" || typeof v === "boolean").map(([k, v]) => `${k}=${v}`)].sort().join("|");
+    [
+      s.kind,
+      ...Object.entries(s)
+        .filter(([, v]) => typeof v === "string" || typeof v === "boolean" || (v !== null && typeof v === "object" && !Array.isArray(v)))
+        .map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`),
+    ]
+      .sort()
+      .join("|");
   const baseKey = keyOf(base);
   if (seen.has(baseKey)) return [];
   seen.add(baseKey);
 
   const collected: ReturnType<typeof getShapeProperties> = [];
+  if (base.kind === "vase") {
+    for (const variant of [base, ...vaseVariants(base)]) {
+      collected.push(...getShapeProperties(variant, () => undefined, DEFAULT_WORKPLANE_WORKSPACE));
+    }
+    return collected;
+  }
+
   const views: Array<{ loftSection?: "bottom" | "top" } | undefined> =
     base.kind === "loft" ? [{ loftSection: "bottom" }, { loftSection: "top" }] : [undefined];
 
@@ -298,10 +518,21 @@ function collectAssetProperties(asset: (typeof toolbarShapeAssets)[number], seen
               }
             }
           }
-        } else if (expandToggles && prop.type === "toggle" && !prop.value) {
+        } else if (expandToggles && prop.type === "toggle") {
           lastPatch = null;
-          try { prop.onChange(true); } catch { /* ignore */ }
-          if (lastPatch) togglePatches.push(lastPatch);
+          try { prop.onChange(!prop.value); } catch { /* ignore */ }
+          if (lastPatch) {
+            if (!prop.value) {
+              togglePatches.push(lastPatch);
+            } else {
+              const candidate = { ...shape, ...lastPatch };
+              const k = keyOf(candidate);
+              if (!seen.has(k)) {
+                seen.add(k);
+                nextSelects.push(candidate);
+              }
+            }
+          }
         }
       }
     }

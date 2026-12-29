@@ -10672,6 +10672,7 @@ function getShapePropertiesWithAppLimits(
           id: "textInward",
           // A column of upright letters (#981) runs along the circle's left side, or its right side with this on.
           label: ownPath ? t("prop.textPathOtherSide") : shape.textVertical ? t("prop.textInwardColumn") : t("prop.textInward"),
+          hint: t(ownPath ? "prop.textPathOtherSideHint" : shape.textVertical ? "prop.textInwardColumnHint" : "prop.textInwardHint"),
           value: Boolean(shape.textInward),
           onChange: (textInward: boolean) => onUpdate({ textInward }),
         } satisfies ShapePropertyConfig]),
