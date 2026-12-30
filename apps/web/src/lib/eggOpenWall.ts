@@ -5,7 +5,7 @@ import {
   type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
-import { clipConvex, openWallCells, openWallSeeds, type OpenWallSeed, type ShellOpenWall } from "@/lib/shellOpenWall";
+import { clipConvex, openWallCells, openWallSeeds, type OpenWallSeed, type ShellOpenWall } from "@/lib/openWallCells";
 
 /*
  * Open Voronoi wall for hollow two-part eggs (slip, click, screw, hinge, broken).
