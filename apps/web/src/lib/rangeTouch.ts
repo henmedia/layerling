@@ -146,6 +146,13 @@ export function installRangeTouch() {
       const mouse = event.pointerType === "mouse";
       if (!mouse && !pressTakesThumb(geometry, event.clientX)) {
         swallowClickUntil = Date.now() + 1500;
+        // When the previous pointer was a mouse, the browser hit-tested the native <input type="range">
+        // directly before data-pointer switched to touch/pen; preventing default stops the native range
+        // control from jumping its value on that transition tap.
+        if (event.target === input) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
         return;
       }
       swallowClickUntil = Date.now() + 1500;
