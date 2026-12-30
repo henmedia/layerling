@@ -544,6 +544,12 @@ Wydrukowany wózek ślizga się po wydrukowanej szynie: dwa kliny w jego rowku s
 
 ![Wózek stoi na płycie tak, jak się drukuje, rowkiem w dół.](still:linear-carriage-print)
 
+### Wentylatory
+
+{{ui:shape.fan}} to pełny model w rzeczywistym rozmiarze do dopasowania kanału powietrznego, uchwytu lub obudowy: spiralna obudowa z przednią dyszą i uszami montażowymi dla dmuchaw promieniowych albo kwadratowa ramka dla wentylatorów osiowych, z zaznaczonym wlotem, piastą, wylotem i otworami pod śruby. Pod {{ui:fan.fan}} wybierasz spośród 16 rozmiarów: pięć dmuchaw promieniowych (5015, 5015 z szerokim wylotem, 5020, 4020 i kwadratowa 4010) oraz jedenaście wentylatorów osiowych (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 i 120 × 25 mm). Otwory montażowe leżą w uszach lub czterech narożnikach w rzeczywistych średnicach i rozstawach (dwa otwory w 5015 i 5020, trzy w 4020, cztery w kwadratowej 4010 i każdym wentylatorze osiowym). Wymiary pochodzą z opublikowanych rysunków i zmierzonych wentylatorów; egzemplarz innego producenta może się nieznacznie różnić, więc przed drukiem zmierz swój.
+
+Ponieważ korpus jest pełny, przełączenie go na {{ui:inspector.hole}} i połączenie z częścią przez {{ui:editor.tool.group}} wycina czyste gniazdo pod wentylator. {{ui:fan.clearance}} dodaje luz ze wszystkich stron korpusu i otworów powietrznych — 0,2 do 0,5 mm dla części drukowanej — a otwory na śruby zachowują średnicę i położenie. Ustaw {{ui:fan.inletReach}}, aby przedłużyć wlot w górę przez ściankę, {{ui:fan.outletReach}}, aby przedłużyć wylot z przedniej dyszy dmuchawy lub w dół ze spodu wentylatora osiowego, oraz {{ui:fan.screwReach}}, aby poprowadzić otwory pod śruby w obie strony — każdą wartość nieco większą niż grubość ścianki. Przy 0 pozostają tylko zaznaczone na wentylatorze. Każda zmiana przebudowuje wentylator w tym samym miejscu.
+
 ## Pogłębienie walcowe i stożkowe
 
 Łeb śruby często nie powinien wystawać. {{ui:shape.counterbore}} wycina okrągłą kieszeń pod śrubę z łbem walcowym z gniazdem (DIN 912), a {{ui:shape.countersink}} stożek pod śrubę z łbem stożkowym (DIN 7991). Oba stoją końcem na łeb do góry: {{ui:prop.screwHoleHead}} to średnica kieszeni albo stożka, {{ui:prop.screwHoleShaft}} to otwór poniżej, a {{ui:prop.screwHoleLength}} to cała długość. Na pogłębieniu walcowym ustawiasz {{ui:prop.screwHoleHeadDepth}}, a na stożkowym {{ui:prop.screwHoleAngle}} (90° pasuje do śrub z łbem stożkowym). Wartości domyślne pasują do śruby M3.

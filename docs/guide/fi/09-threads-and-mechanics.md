@@ -536,6 +536,12 @@ Tulostettuna vaunu liukuu tulostetulla johteella: uran kaksi kiilaa istuvat kuul
 
 ![Vaunu seisoo alustalla niin kuin se tulostetaan, ura alhaalla.](still:linear-carriage-print)
 
+### Tuulettimet
+
+{{ui:shape.fan}} on oikean kokoinen umpinainen malli, jonka ympärille voit sovittaa ilmakanavan, kiinnikkeen tai kotelon tarkasti: keskipakopuhaltimissa spiraalikotelo etusuuttimineen ja kiinnityskorvakkeineen, aksiaalituulettimissa neliömäinen kehys, ja pinnoille on piirretty ilmanotto, napa, ulostulo sekä ruuvinreiät. Valitse 16 koosta kohdassa {{ui:fan.fan}}: viisi keskipakopuhallinta (5015, 5015 leveällä ulostulolla, 5020, 4020 ja neliömäinen 4010) sekä yksitoista aksiaalituuletinta (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 ja 120 × 25 mm). Kiinnitysreiät ovat korvakkeissa tai neljässä kulmassa oikeilla halkaisijoillaan ja jaoillaan (kaksi reikää malleissa 5015 ja 5020, kolme mallissa 4020, neljä neliömäisessä 4010:ssä ja kaikissa aksiaalituulettimissa). Mitat ovat julkaistuista piirustuksista ja mitatuista tuulettimista; toisen valmistajan malli voi poiketa hieman, joten mittaa omasi ennen tulostusta.
+
+Koska runko on umpinainen, vaihtamalla sen tilaan {{ui:inspector.hole}} ja yhdistämällä osaasi komennolla {{ui:editor.tool.group}} se leikkaa siistin syvennyksen tuulettimelle. {{ui:fan.clearance}} lisää välystä rungon ja ilma-aukkojen joka sivulle — tulostetulle osalle 0,2–0,5 mm — mutta ruuvinreiät säilyttävät halkaisijansa ja paikkansa. Aseta {{ui:fan.inletReach}} viemään ilmanotto ylöspäin seinämän läpi, {{ui:fan.outletReach}} viemään ulostulo keskipakopuhaltimen etusuuttimesta tai aksiaalituulettimen alapuolelta alaspäin ja {{ui:fan.screwReach}} viemään ruuvinreiät molempien puolien läpi — kukin hieman seinämän paksuutta suuremmaksi. Arvolla 0 ne jäävät piirretyiksi tuulettimeen. Jokainen muutos rakentaa tuulettimen uudelleen samalle paikalle.
+
 ## Tasaupotus ja kartioupotus
 
 Ruuvin kannan ei useinkaan kuulu jäädä koholle. {{ui:shape.counterbore}} leikkaa pyöreän syvennyksen kuusiokoloruuvin kannalle (DIN 912), ja {{ui:shape.countersink}} leikkaa kartion uppokantaruuvin kannalle (DIN 7991). Molemmat seisovat kantapää ylöspäin: {{ui:prop.screwHoleHead}} on syvennyksen tai kartion halkaisija, {{ui:prop.screwHoleShaft}} sen alla oleva varsi ja {{ui:prop.screwHoleLength}} kokonaispituus. Tasaupotuksessa asetat arvon {{ui:prop.screwHoleHeadDepth}}, kartioupotuksessa arvon {{ui:prop.screwHoleAngle}} (90° sopii uppokantaruuveille). Oletusarvot sopivat M3-ruuville.

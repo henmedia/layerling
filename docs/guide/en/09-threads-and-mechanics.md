@@ -545,6 +545,12 @@ Printed, the carriage slides on a printed rail: two wedges in its slot sit in th
 
 ![The carriage standing on the plate as it is printed, its slot at the bottom.](still:linear-carriage-print)
 
+### Fans
+
+The {{ui:shape.fan}} is a true-to-size solid model for fitting a fan duct, a mount or a case around: a spiral casing with its front nozzle and mounting lugs for radial blowers, or a square frame for axial fans, with the inlet, hub, outlet and mounting holes drawn on its faces. Choose from 16 sizes under {{ui:fan.fan}}: five radial blowers (5015, 5015 with wide outlet, 5020, 4020 and the square 4010) and eleven axial fans (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 and 120 × 25 mm). The mounting holes sit in the lugs or the four corners at their true diameters and spacing (two holes on 5015 and 5020, three on 4020, four on the square 4010 and every axial fan). The dimensions come from published drawings and measured fans; another maker's fan can differ slightly, so measure yours before you print.
+
+Because the body is solid, switching it to {{ui:inspector.hole}} and combining it with your part via {{ui:editor.tool.group}} cuts a clean pocket for the fan. {{ui:fan.clearance}} adds extra room on every side of the body and the air openings — 0.2 to 0.5 mm for a printed part — while the screw holes keep their diameter and position. Set {{ui:fan.inletReach}} to carry the air inlet up through a wall, {{ui:fan.outletReach}} to carry the outlet out of a blower's front nozzle or down from an axial fan's underside, and {{ui:fan.screwReach}} to carry the screw holes through both faces — each a little more than the wall thickness. At 0 they stay drawn on the fan. Any change rebuilds the fan where it stands.
+
 ## Counterbore and countersink
 
 A screw head often should not stand proud. The {{ui:shape.counterbore}} cuts a round pocket for a socket-head screw (DIN 912), the {{ui:shape.countersink}} a cone for a countersunk screw (DIN 7991). Both stand with the head end up: the {{ui:prop.screwHoleHead}} is the diameter of the pocket or the cone, the {{ui:prop.screwHoleShaft}} the bore below it, the {{ui:prop.screwHoleLength}} the whole length. On the counterbore you set the {{ui:prop.screwHoleHeadDepth}}, on the countersink the {{ui:prop.screwHoleAngle}} (90° suits countersunk screws). The defaults fit an M3 screw.

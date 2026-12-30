@@ -158,6 +158,8 @@ export const GUIDE_SECTIONS = {
   stepperMotor: { chapter: "threads", en: "stepper-motors", cs: "krokove-motory", da: "stepmotorer", de: "schrittmotoren", es: "motores-paso-a-paso", fi: "askelmoottorit", fr: "moteurs-pas-a-pas", hu: "leptetomotorok", it: "motori-passo-passo", ms: "motor-pelangkah", nb: "steppermotorer", nl: "stappenmotoren", pl: "silniki-krokowe", "pt-br": "motores-de-passo", "pt-pt": "motores-de-passo", ro: "motoare-pas-cu-pas", ru: "shagovye-dvigateli", sl: "koracni-motorji", sv: "stegmotorer", tr: "step-motorlar", uk: "krokovi-dviguni" },
   // The linear rail and its carriage come right after it.
   linearRail: { chapter: "threads", en: "linear-rails", cs: "linearni-kolejnice", da: "line-re-skinner", de: "linearschienen", es: "railes-lineales", fi: "lineaarijohteet", fr: "rails-lineaires", hu: "linearis-sinek", it: "guide-lineari", ms: "rel-linear", nb: "line-rskinner", nl: "lineaire-rails", pl: "szyny-liniowe", "pt-br": "trilhos-lineares", "pt-pt": "calhas-lineares", ro: "sine-liniare", ru: "lineynye-napravlyayushchie", sl: "linearna-vodila", sv: "linjaerskenor", tr: "lineer-raylar", uk: "liniyni-napryamni" },
+  // Fans follow the linear rails in the same chapter.
+  fan: { chapter: "threads", en: "fans", cs: "ventilatory", da: "bl-sere", de: "luefter", es: "ventiladores", fi: "tuulettimet", fr: "ventilateurs", hu: "ventilatorok", it: "ventole", ms: "kipas", nb: "vifter", nl: "ventilatoren", pl: "wentylatory", "pt-br": "ventiladores", "pt-pt": "ventoinhas", ro: "ventilatoare", ru: "ventilyatory", sl: "ventilatorji", sv: "flaektar", tr: "fanlar", uk: "ventilyatori" },
   screwHoles: { chapter: "threads", "pt-br": "rebaixo-e-escareado", de: "stufen-und-senkbohrung", en: "counterbore-and-countersink", nl: "verzinkboring-en-verzinking", ru: "tsekovka-i-zenkovka", cs: "valcove-a-kuzelove-zahloubeni", sl: "stopnicasta-in-udirna-izvrtina", hu: "hengeres-es-kupos-suellyesztes", es: "escariado-y-avellanado", sv: "planfoersaenkning-och-foersaenkning", uk: "tsekuvannya-y-zenkuvannya" },
   ruler: { chapter: "measuring", "pt-br": "a-regua", de: "das-lineal", en: "the-ruler", nl: "de-liniaal", ru: "lineyka", cs: "pravitko", sl: "ravnilo", hu: "a-vonalzo", es: "la-regla", sv: "linjalen", uk: "liniyka" },
   printer: { chapter: "printing", de: "den-drucker-waehlen", en: "choosing-your-printer", nl: "je-printer-kiezen", "pt-br": "escolhendo-a-sua-impressora", ru: "vybor-printera", cs: "vyber-tiskarny", sl: "izbira-tiskalnika", hu: "a-nyomtatod-kivalasztasa", es: "elegir-tu-impresora", sv: "vaelja-skrivare", uk: "vibir-printera" },
@@ -280,8 +282,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.linearRail || shape.linearCarriage) return "linearRail";
   // A reference image (#680) is explained with the other measuring aids.
   if (shape.imagePlate) return "referenceImage";
-  // A fan is a group, but it comes from the shape library and is named where the library is explained.
-  if (shape.fan) return "addShape";
+  // A fan has its own section after the linear rails.
+  if (shape.fan) return "fan";
   // A folding handle (Discussion #1897) too.
   if (shape.foldingHandle) return "addShape";
   // A French cleat (Discussion #1625) is explained with the other parts for a wall.

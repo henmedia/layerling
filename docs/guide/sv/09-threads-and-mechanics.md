@@ -536,6 +536,12 @@ Utskriven glider vagnen på en utskriven skena: två kilar i spåret sitter i ku
 
 ![Vagnen står på plattan som den skrivs ut, med spåret nedtill.](still:linear-carriage-print)
 
+### Fläktar
+
+{{ui:shape.fan}} är en massiv modell i verklig storlek för att passa in en luftkanal, ett fäste eller ett hölje runt omkring: ett spiralhus med främre munstycke och fästöron för radialfläktar, eller en kvadratisk ram för axialfläktar, med inlopp, nav, utlopp och skruvhål ritade på ytorna. Välj bland 16 storlekar under {{ui:fan.fan}}: fem radialfläktar (5015, 5015 med brett utlopp, 5020, 4020 och den kvadratiska 4010) och elva axialfläktar (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 och 120 × 25 mm). Monteringshålen sitter i öronen eller i de fyra hörnen med verkliga diametrar och hålavstånd (två hål på 5015 och 5020, tre på 4020, fyra på kvadratiska 4010 och alla axialfläktar). Måtten kommer från publicerade ritningar och uppmätta fläktar; en annan tillverkares fläkt kan skilja sig något, så mät din egen innan du skriver ut.
+
+Eftersom kroppen är massiv skär den ut en ren ficka för fläkten när du ställer den på {{ui:inspector.hole}} och slår ihop den med din del med {{ui:editor.tool.group}}. {{ui:fan.clearance}} lägger till extra spel runt hela kroppen och luftöppningarna — 0,2 till 0,5 mm för en utskriven del — medan skruvhålen behåller sin diameter och placering. Ställ in {{ui:fan.inletReach}} för att föra inloppet upp genom en vägg, {{ui:fan.outletReach}} för att föra utloppet ut ur radialfläktens främre munstycke eller ned från axialfläktens undersida, och {{ui:fan.screwReach}} för att föra skruvhålen genom båda sidorna — vardera lite mer än väggtjockleken. Vid 0 ligger de kvar ritade på fläkten. Varje ändring bygger om fläkten på samma plats.
+
 ## Planförsänkning och försänkning
 
 En skruvskalle ska ofta inte sticka upp. {{ui:shape.counterbore}} skär ut en rund ficka för en cylindrisk skruv (DIN 912), {{ui:shape.countersink}} en kon för en försänkt skruv (DIN 7991). Båda står med skalländen uppåt: {{ui:prop.screwHoleHead}} är diametern på fickan eller konen, {{ui:prop.screwHoleShaft}} hålet nedanför, {{ui:prop.screwHoleLength}} hela längden. På planförsänkningen ställer du in {{ui:prop.screwHoleHeadDepth}}, på försänkningen {{ui:prop.screwHoleAngle}} (90° passar försänkta skruvar). Standardvärdena passar en M3-skruv.

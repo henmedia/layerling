@@ -536,6 +536,12 @@ Printet glider vognen på en printet skinne: to kiler i dens not sidder i kugles
 
 ![Vognen står på pladen, som den printes, med noten nederst.](still:linear-carriage-print)
 
+### Blæsere
+
+{{ui:shape.fan}} er en massiv model i fuld størrelse til at tilpasse en luftkanal, et beslag eller et kabinet omkring: et spiralhus med dyse foran og monteringsører på radialblæsere eller en kvadratisk ramme på aksialblæsere, med indsugning, nav, udblæsning og skruehuller tegnet på fladerne. Vælg mellem 16 størrelser under {{ui:fan.fan}}: fem radialblæsere (5015, 5015 med bred udblæsning, 5020, 4020 og den kvadratiske 4010) og elleve aksialblæsere (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 og 120 × 25 mm). Monteringshullerne sidder i ørerne eller i de fire hjørner med deres rigtige diametre og afstande (to huller på 5015 og 5020, tre på 4020, fire på den kvadratiske 4010 og alle aksialblæsere). Målene stammer fra offentliggjorte tegninger og opmålte blæsere; en anden producents blæser kan afvige lidt, så mål din egen, før du printer.
+
+Fordi kroppen er massiv, skærer den en ren lomme til blæseren, når du skifter den til {{ui:inspector.hole}} og samler den med din del med {{ui:editor.tool.group}}. {{ui:fan.clearance}} lægger ekstra spillerum til på alle sider af kroppen og luftåbningerne — 0,2 til 0,5 mm for en printet del — mens skruehullerne beholder deres diameter og placering. Brug {{ui:fan.inletReach}} til at føre indsugningen op gennem en væg, {{ui:fan.outletReach}} til at føre udblæsningen ud fra dysen på en radialblæser eller ned fra undersiden af en aksialblæser, og {{ui:fan.screwReach}} til at føre skruehullerne gennem begge sider — hver lidt større end vægtykkelsen. Ved 0 bliver de tegnet på blæseren. Enhver ændring bygger blæseren op igen samme sted.
+
 ## Forsænkning og undersænkning
 
 Et skruehoved bør ofte ikke stå ovenpå. {{ui:shape.counterbore}} skærer en rund lomme til en unbrakoskrue (DIN 912), {{ui:shape.countersink}} en kegle til en skrue med undersænket hoved (DIN 7991). Begge står med hovedenden opad: {{ui:prop.screwHoleHead}} er diameteren af lommen eller keglen, {{ui:prop.screwHoleShaft}} boringen under den, {{ui:prop.screwHoleLength}} den samlede længde. På forsænkningen sætter du {{ui:prop.screwHoleHeadDepth}}, på undersænkningen {{ui:prop.screwHoleAngle}} (90° passer til undersænkede skruer). Standardværdierne passer til en M3-skrue.

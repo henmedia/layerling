@@ -536,6 +536,12 @@ Utskrevet glir vognen på en utskrevet skinne: to kiler i sporet sitter i kulesp
 
 ![Vognen står på platen slik den skrives ut, med sporet nederst.](still:linear-carriage-print)
 
+### Vifter
+
+{{ui:shape.fan}} er en massiv modell i full størrelse for å tilpasse en luftkanal, et feste eller et kabinett rundt: et spiralhus med dyse foran og festeører på radialvifter, eller en kvadratisk ramme på aksialvifter, med innsug, nav, utblåsing og skruehull tegnet på flatene. Velg mellom 16 størrelser under {{ui:fan.fan}}: fem radialvifter (5015, 5015 med bred utblåsing, 5020, 4020 og den kvadratiske 4010) og elleve aksialvifter (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 og 120 × 25 mm). Festehullene sitter i ørene eller i de fire hjørnene med ekte diameter og avstand (to hull på 5015 og 5020, tre på 4020, fire på den kvadratiske 4010 og alle aksialvifter). Målene kommer fra publiserte tegninger og oppmålte vifter; vifter fra andre produsenter kan avvike litt, så mål din egen før du skriver ut.
+
+Fordi kroppen er massiv, skjærer den en ren lomme til viften når du setter den til {{ui:inspector.hole}} og slår den sammen med delen din via {{ui:editor.tool.group}}. {{ui:fan.clearance}} legger til klaring på alle sider av kroppen og luftåpningene — 0,2 til 0,5 mm for en printet del — mens skruehullene beholder diameter og plassering. Bruk {{ui:fan.inletReach}} for å føre innsuget opp gjennom en vegg, {{ui:fan.outletReach}} for å føre utblåsingen ut fra dysen foran på en radialvifte eller ned fra undersiden av en aksialvifte, og {{ui:fan.screwReach}} for å føre skruehullene gjennom begge sider — hver litt større enn veggtykkelsen. Ved 0 blir de værende tegnet på viften. Enhver endring bygger viften på nytt på samme sted.
+
 ## Plansenking og konisk senking
 
 Et skruehoved bør ofte ikke stikke opp. {{ui:shape.counterbore}} skjærer ut en rund lomme for en sylinderhodeskrue (DIN 912), og {{ui:shape.countersink}} skjærer ut en kon for en senkeskrue (DIN 7991). Begge står med hodeenden opp: {{ui:prop.screwHoleHead}} er diameteren på lommen eller konen, {{ui:prop.screwHoleShaft}} er boringen under den, og {{ui:prop.screwHoleLength}} er hele lengden. På plansenkingen stiller du inn {{ui:prop.screwHoleHeadDepth}}, og på den koniske senkingen {{ui:prop.screwHoleAngle}} (90° passer til senkeskruer). Standardverdiene passer til en M3-skrue.

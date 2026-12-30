@@ -535,6 +535,12 @@ Natisnjen voziček drsi po natisnjenem vodilu: dva klina v njegovem utoru sedita
 
 ![Voziček stoji na plošči, kot se tiska, z utorom spodaj.](still:linear-carriage-print)
 
+### Ventilatorji
+
+{{ui:shape.fan}} je poln model v resnični velikosti za natančno prileganje zračnega kanala, nosilca ali ohišja: polžasto ohišje s sprednjo šobo in pritrdilnimi ušesi pri radialnih puhalih ali kvadraten okvir pri aksialnih ventilatorjih, z vrisanim vstopom, pestom, izstopom in luknjami za vijake na ploskvah. Pod {{ui:fan.fan}} izbereš med 16 velikostmi: pet radialnih (5015, 5015 s širokim izstopom, 5020, 4020 in kvadratni 4010) ter enajst aksialnih ventilatorjev (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 in 120 × 25 mm). Pritrdilne luknje ležijo v ušesih ali v štirih vogalih z dejanskimi premeri in razmiki (dve luknji pri 5015 in 5020, tri pri 4020, štiri pri kvadratnem 4010 in vseh aksialnih ventilatorjih). Mere izvirajo iz objavljenih risb in izmerjenih ventilatorjev; model drugega proizvajalca lahko nekoliko odstopa, zato svojega pred tiskanjem izmeri.
+
+Ker je telo polno, z nastavitvijo na {{ui:inspector.hole}} in združitvijo z delom prek {{ui:editor.tool.group}} izreže čisto ležišče za ventilator. {{ui:fan.clearance}} doda zračnost na vsaki strani ohišja in zračnih odprtin — 0,2 do 0,5 mm za natisnjen del —, medtem ko luknje za vijake ohranijo premer in položaj. Nastavi {{ui:fan.inletReach}}, da spelješ vstop navzgor skozi steno, {{ui:fan.outletReach}}, da spelješ izstop iz sprednje šobe radialnega puhala ali navzdol iz spodnje strani aksialnega ventilatorja, in {{ui:fan.screwReach}}, da spelješ luknje za vijake na obe strani — vsako nekoliko več kot debelino stene. Pri 0 ostanejo vrisane na ventilatorju. Vsaka sprememba zgradi ventilator znova na istem mestu.
+
 ## Stopničasta in udirna izvrtina
 
 Glava vijaka pogosto ne sme štrleti. {{ui:shape.counterbore}} za to izreže okroglo žep za valjasto glavo (DIN 912), {{ui:shape.countersink}} stožec za vijak z udirno glavo (DIN 7991). Obe stojita z glavo navzgor: {{ui:prop.screwHoleHead}} je premer žepa ali stožca, {{ui:prop.screwHoleShaft}} izvrtina pod njim, {{ui:prop.screwHoleLength}} celotna dolžina. Pri stopničasti izvrtini nastaviš {{ui:prop.screwHoleHeadDepth}}, pri udirni {{ui:prop.screwHoleAngle}} (90° ustreza vijakom z udirno glavo). Privzete vrednosti ustrezajo vijaku M3.

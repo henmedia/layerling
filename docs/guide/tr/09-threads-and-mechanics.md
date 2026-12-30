@@ -536,6 +536,12 @@ Basılmış araba, basılmış bir rayda kayar: kanalındaki iki kama bilye oluk
 
 ![Araba, basıldığı gibi tablada duruyor, kanalı altta.](still:linear-carriage-print)
 
+### Fanlar
+
+{{ui:shape.fan}}, etrafına hava kanalı, tutucu veya muhafaza oturtmak için gerçek boyutlu dolu bir modeldir: radyal üfleyicilerde ön ağızlı ve kulaklı salyangoz gövde, eksenel fanlarda kare çerçeve sunar; giriş, göbek, çıkış ve vida delikleri yüzeylere çizilidir. {{ui:fan.fan}} altında 16 boyut arasından seçim yapabilirsiniz: beş radyal üfleyici (5015, geniş çıkışlı 5015, 5020, 4020 ve kare 4010) ile on bir eksenel fan (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 ve 120 × 25 mm). Montaj delikleri kulaklarda veya dört köşede gerçek çap ve aralıklarıyla yer alır (5015 ve 5020'de iki, 4020'de üç, kare 4010 ile tüm eksenel fanlarda dört delik). Ölçüler yayımlanmış çizimlerden ve ölçülen fanlardan gelir; başka bir üreticinin fanı biraz farklı olabilir, bu yüzden basmadan önce kendi fanınızı ölçün.
+
+Gövde dolu olduğu için onu {{ui:inspector.hole}} durumuna getirip {{ui:editor.tool.group}} ile parçanızla birleştirdiğinizde fan için temiz bir yuva keser. {{ui:fan.clearance}} gövdenin ve hava açıklıklarının her yanına boşluk ekler — basılı bir parça için 0,2 ile 0,5 mm arası —, vida delikleri ise çapını ve yerini korur. Hava girişini yukarı doğru duvardan geçirmek için {{ui:fan.inletReach}}, çıkışı radyal üfleyicinin ön ağzından veya eksenel fanın altından dışarı uzatmak için {{ui:fan.outletReach}} ve vida deliklerini her iki yüzden geçirmek için {{ui:fan.screwReach}} değerini duvar kalınlığından biraz büyük ayarlayın. 0 iken fanın üzerinde çizili kalırlar. Her değişiklik fanı bulunduğu yerde yeniden oluşturur.
+
 ## Silindirik havşa ve konik havşa
 
 Vida başının dışarıda çıkıntı yapmaması çoğu zaman tercih edilir. {{ui:shape.counterbore}} silindir başlı imbus vida (DIN 912) için yuvarlak bir cep, {{ui:shape.countersink}} ise havşa başlı vida (DIN 7991) için bir koni keser. Her ikisi de baş kısmı yukarı bakacak şekilde durur: {{ui:prop.screwHoleHead}} cebin veya koninin çapıdır, {{ui:prop.screwHoleShaft}} altındaki delik çapıdır, {{ui:prop.screwHoleLength}} ise tüm uzunluktur. Silindirik havşada {{ui:prop.screwHoleHeadDepth}} değerini, konik havşada ise {{ui:prop.screwHoleAngle}} değerini ayarlarsınız (90° havşa başlı vidalar için uygundur). Varsayılan değerler M3 vidaya uygundur.

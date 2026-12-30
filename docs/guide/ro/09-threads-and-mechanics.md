@@ -536,6 +536,12 @@ Tipărit, căruciorul alunecă pe o șină tipărită: două pene din canalul lu
 
 ![Căruciorul stă pe placă așa cum se tipărește, cu canalul jos.](still:linear-carriage-print)
 
+### Ventilatoare
+
+{{ui:shape.fan}} este un model plin la scară reală, în jurul căruia poți potrivi un canal de aer, un suport sau o carcasă: o carcasă spiralată cu duză frontală și urechi de prindere pentru suflantele radiale, sau un cadru pătrat pentru ventilatoarele axiale, cu admisia, butucul, evacuarea și găurile pentru șuruburi desenate pe fețe. Alege din 16 dimensiuni la {{ui:fan.fan}}: cinci suflante radiale (5015, 5015 cu evacuare lată, 5020, 4020 și 4010 pătrată) și unsprezece ventilatoare axiale (25 × 10, 30 × 10, 40 × 10, 40 × 20, 50 × 15, 50 × 20, 60 × 15, 60 × 25, 80 × 25, 92 × 25 și 120 × 25 mm). Găurile de montaj stau în urechi sau în cele patru colțuri cu diametrele și distanțele reale (două găuri la 5015 și 5020, trei la 4020, patru la 4010 pătrată și la fiecare ventilator axial). Dimensiunile provin din desene publicate și ventilatoare măsurate; un alt producător poate diferi ușor, așa că măsoară-l pe al tău înainte de tipărire.
+
+Deoarece corpul este plin, comutarea lui la {{ui:inspector.hole}} și combinarea cu piesa ta prin {{ui:editor.tool.group}} decupează un locaș curat pentru ventilator. {{ui:fan.clearance}} adaugă joc pe fiecare latură a corpului și a deschiderilor de aer — 0,2 până la 0,5 mm pentru o piesă tipărită — în timp ce găurile pentru șuruburi își păstrează diametrul și poziția. Setează {{ui:fan.inletReach}} ca să prelungești admisia în sus prin perete, {{ui:fan.outletReach}} ca să prelungești evacuarea din duza frontală a unei suflante sau în jos pe sub un ventilator axial și {{ui:fan.screwReach}} ca să duci găurile pentru șuruburi prin ambele fețe — fiecare puțin mai mare decât grosimea peretelui. La 0 rămân desenate pe ventilator. Orice modificare reconstruiește ventilatorul pe loc.
+
 ## Lamare și înecare
 
 Capul unui șurub nu ar trebui adesea să iasă în afară. {{ui:shape.counterbore}} taie un buzunar rotund pentru un șurub cu cap cilindric (DIN 912), {{ui:shape.countersink}} un con pentru un șurub cu cap înecat (DIN 7991). Ambele stau cu capătul capului în sus: {{ui:prop.screwHoleHead}} este diametrul buzunarului sau al conului, {{ui:prop.screwHoleShaft}} alezajul de sub el, {{ui:prop.screwHoleLength}} lungimea totală. La lamare setezi {{ui:prop.screwHoleHeadDepth}}, la înecare {{ui:prop.screwHoleAngle}} (90° convine șuruburilor cu cap înecat). Valorile implicite se potrivesc unui șurub M3.
