@@ -1139,8 +1139,16 @@ async function writeProjectPackage(projectId: string, revision: number, lylPacka
 
 /** The newest revision of each project that the editor has asked to be saved. */
 const newestRequestedRevision = new Map<string, number>();
+/** Wakers for saves waiting on an input pause or idle slot: superseded or urgent flushes wake them at once. */
+const waitingProjectSaveFlushes = new Map<string, Set<() => void>>();
 
-function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext): Promise<ProjectShapesSaveResult | void> {
+function wakeWaitingProjectSaves(projectId: string) {
+  const waiters = waitingProjectSaveFlushes.get(projectId);
+  if (!waiters) return;
+  [...waiters].forEach((wake) => wake());
+}
+
+function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext, immediate = false): Promise<ProjectShapesSaveResult | void> {
   // Saves of one project run one after another. Each change queues one, so a
   // run of quick changes would otherwise be written once per change, and a
   // dense design takes over a second to write. An older state whose newer one
@@ -1161,37 +1169,50 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
       resolve({ skipped: true });
       return;
     }
-    // A hidden window may be frozen or closed before it is ever idle again.
-    if (typeof window === "undefined" || document.visibilityState === "hidden") {
+    // A hidden window or an explicit exit flush may be frozen or unloaded before it is ever idle again.
+    if (immediate || typeof window === "undefined" || document.visibilityState === "hidden") {
       save();
       return;
     }
     // Hold back while someone is dragging or typing; a click that comes in during a save has to wait for it.
     watchUserInput();
-    void waitForInputPause().then(() => {
+    let started = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof globalThis.setTimeout> | null = null;
+    const pauseAbort = new AbortController();
+    const runNow = () => {
+      if (started) return;
+      started = true;
+      pauseAbort.abort();
+      if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      if (timerId !== null) globalThis.clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", onLeave);
+      window.removeEventListener("pagehide", runNow);
+      window.removeEventListener(SAVE_NOW_EVENT, runNow);
+      const waiters = waitingProjectSaveFlushes.get(projectId);
+      if (waiters) {
+        waiters.delete(runNow);
+        if (waiters.size === 0) waitingProjectSaveFlushes.delete(projectId);
+      }
+      save();
+    };
+    const onLeave = () => {
+      if (document.visibilityState === "hidden") runNow();
+    };
+    const waiters = waitingProjectSaveFlushes.get(projectId) ?? new Set<() => void>();
+    waiters.add(runNow);
+    waitingProjectSaveFlushes.set(projectId, waiters);
+    document.addEventListener("visibilitychange", onLeave);
+    window.addEventListener("pagehide", runNow);
+    window.addEventListener(SAVE_NOW_EVENT, runNow);
+    void waitForInputPause(undefined, undefined, pauseAbort.signal).then(() => {
+      if (started) return;
       // The pause also ends when the window is hidden: then at once, as above. A timer in a hidden window is held
       // back by the browser, and a frozen one never runs it.
-      if (document.visibilityState === "hidden") {
-        save();
+      if (document.visibilityState === "hidden" || superseded()) {
+        runNow();
         return;
       }
-      let started = false;
-      let idleId: number | null = null;
-      let timerId: ReturnType<typeof globalThis.setTimeout> | null = null;
-      const runNow = () => {
-        if (started) return;
-        started = true;
-        if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
-        if (timerId !== null) globalThis.clearTimeout(timerId);
-        document.removeEventListener("visibilitychange", onLeave);
-        window.removeEventListener("pagehide", runNow);
-        save();
-      };
-      const onLeave = () => {
-        if (document.visibilityState === "hidden") runNow();
-      };
-      document.addEventListener("visibilitychange", onLeave);
-      window.addEventListener("pagehide", runNow);
       if ("requestIdleCallback" in window) {
         idleId = window.requestIdleCallback(runNow, { timeout: 1200 });
         return;
@@ -3724,6 +3745,7 @@ export default function Home() {
     placementElevation: number;
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
+    immediate?: boolean;
   }) => {
     // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
     if (isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId)) return;
@@ -3737,6 +3759,8 @@ export default function Home() {
     );
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(snapshot.projectId, revision);
+    // Wake any older queued save still waiting in inputPause/rIC so it skips immediately instead of blocking this one.
+    wakeWaitingProjectSaves(snapshot.projectId);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
     const isServerDesign = () => projectsRef.current.some((project) => project.id === snapshot.projectId && project.sharedProject);
     if (editorHistoryLoaded) {
@@ -3772,7 +3796,7 @@ export default function Home() {
       placementWorkplane: normalizePlacementWorkplane(snapshot.placementWorkplane, snapshot.placementElevation),
       sketchPlacementWorkplane: normalizePlacementWorkplane(snapshot.sketchPlacementWorkplane),
     };
-    const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext));
+    const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext, Boolean(snapshot.immediate)));
     projectShapeSaveQueuesRef.current[snapshot.projectId] = queuedSave;
 
     /** The page has a newer state by now, another tab's too: this one is no longer what is here (`keepOnlyHere`). */
@@ -3890,6 +3914,7 @@ export default function Home() {
     );
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(projectId, revision);
+    wakeWaitingProjectSaves(projectId);
     await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
     return revision;
   }, []);

@@ -3966,6 +3966,7 @@ export function LayerlingEditor({
     placementElevation: number;
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
+    immediate?: boolean;
   }) => void;
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
@@ -6836,6 +6837,9 @@ export function LayerlingEditor({
     return { shapes: canonicalNext, history: stored.entries, historyIndex: stored.index, assets: projectAssetsRef.current, attachments: projectAttachmentsRef.current };
   };
 
+  /** Set while `saveProjectShapesNow` flushes on exit/hide so the page writes right away without waiting for an input pause. */
+  const immediateProjectSaveRef = useRef(false);
+
   /** Hands the shapes to the page above, which writes them to the browser's storage. */
   const emitProjectShapes = useCallback(
     (canonicalNext: WorkplaneShape[], serialized: string) => {
@@ -6864,6 +6868,7 @@ export function LayerlingEditor({
         placementElevation: placementElevationRef.current,
         placementWorkplane: placementWorkplaneRef.current,
         sketchPlacementWorkplane: placementWorkplaneRef.current,
+        ...(immediateProjectSaveRef.current ? { immediate: true } : {}),
       });
     },
     [historyToStore, onProjectShapesChange, projectId],
@@ -6970,10 +6975,17 @@ export function LayerlingEditor({
     if (projectSyncTimerRef.current !== null) {
       window.clearTimeout(projectSyncTimerRef.current);
       projectSyncTimerRef.current = null;
-      const canonicalNext = canonicalShapeList(shapesRef.current);
-      emitProjectShapes(canonicalNext, projectShapesFingerprint(canonicalNext));
+      owedToPageRef.current = true;
     }
     flushHeldProjectShapes();
+    // A synchronous edit (e.g. Enter/blur or draft flush 0 ms before reload) may have updated shapesRef before the
+    // shapes useEffect armed projectSyncTimerRef; flush it too once the design has been hydrated.
+    if (projectHydratingRef.current) return;
+    const canonicalNext = canonicalShapeList(shapesRef.current);
+    const serialized = projectShapesFingerprint(canonicalNext);
+    if (owedToPageRef.current || (lastProjectShapesSyncRef.current !== "" && serialized !== lastProjectShapesSyncRef.current)) {
+      emitProjectShapes(canonicalNext, serialized);
+    }
   }, [emitProjectShapes, flushHeldProjectShapes]);
   const handOnWaitingShapesRef = useRef(handOnWaitingShapes);
   handOnWaitingShapesRef.current = handOnWaitingShapes;
@@ -6984,7 +6996,12 @@ export function LayerlingEditor({
     flushLiveKeyRunRef.current();
     interactionHistoryFlushRef.current();
     flushPendingNoteCommitRef.current();
-    handOnWaitingShapes();
+    immediateProjectSaveRef.current = true;
+    try {
+      handOnWaitingShapes();
+    } finally {
+      immediateProjectSaveRef.current = false;
+    }
   }, [handOnWaitingShapes]);
 
   useEffect(() => {
