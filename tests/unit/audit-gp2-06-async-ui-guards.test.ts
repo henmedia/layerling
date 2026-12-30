@@ -67,7 +67,7 @@ describe("audit gp2-06: async races, hydration, sketch draft isolation, and UI/k
     expect(branchBlock).toContain("historyProjectCreatingRef.current = true;");
 
     const stackLidBlock = sliceBetween("const makeStackLid = useCallback", "const replaceRebuiltShape = useCallback");
-    expect(stackLidBlock).toContain("if (shellRunRef.current !== run) return;");
+    expect(stackLidBlock).toContain("if (shellRunRef.current !== run || cancelAbort.signal.aborted) return;");
 
     const relaySketchBlock = sliceBetween("const relaySketchEdgeTreatments = useCallback", "const applyEdgeModifier = useCallback");
     expect(relaySketchBlock).toContain("if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;");
