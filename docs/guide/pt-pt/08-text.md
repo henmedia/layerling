@@ -197,6 +197,27 @@ O cartão {{ui:qrCode.title}} no topo das definições contém o texto. Altera-o
 
 Lê o código com o telemóvel antes de imprimir e mais uma vez depois de imprimir. Escuro sobre claro lê-se melhor; nem todos os telemóveis conseguem ler um código claro sobre uma placa escura.
 
+## Letras luminosas
+
+Com {{ui:shape.lightLetters}} crias as peças de um letreiro luminoso: o nome de uma loja, ABERTO para o café, o nome de uma criança por cima da cama. Cada letra torna-se uma caixa, oca por dentro e com espaço para uma fita LED, e uma tampa clara que fica à frente.
+
+Escolhe {{ui:shape.lightLetters}} na biblioteca de formas, escreve as tuas palavras em {{ui:lightLetters.text}} e escolhe um tipo de letra. Os teus próprios tipos de letra também funcionam, e Enter começa uma nova linha. A imagem mostra o letreiro aceso: os pontos são os LEDs, o cabo passa pelas aberturas entre as letras, e os traços demasiado estreitos para a tua fita ficam vermelhos. Uma nota por baixo diz quais são essas letras e a partir de que altura a fita cabe em todo o lado.
+
+![A janela das letras luminosas: a palavra escrita e o letreiro aceso na imagem, com o percurso da sua fita LED.](shot:light-letters)
+
+Em vez de um texto, podes usar um {{ui:lightLetters.source.outline}}: seleciona primeiro um sólido plano, por exemplo um coração, um esboço ou um logótipo importado, e clica em {{ui:lightLetters.useSelection}}, ou escolhe um ficheiro SVG.
+
+- **{{ui:lightLetters.depth}}:** os LEDs veem-se como pontos separados quando estão demasiado perto da tampa. Como regra prática, a tampa deve ficar pelo menos tão longe dos LEDs como eles ficam uns dos outros: cerca de 17 mm para 60 LEDs por metro, 8 mm para 120. As fitas COB não têm pontos visíveis e podem ficar mais perto. A nota por baixo da imagem faz as contas para o teu letreiro.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, para que a sua borda também se ilumine, ou à face, {{ui:lightLetters.cover.in}}, com uma moldura escura. Imprime-a em filamento branco ou translúcido, com 1 a 2 mm de espessura. {{ui:lightLetters.cover.fused}} é para impressoras com várias cores: a tampa e a parede saem como uma só peça, e o fundo com a fita encaixa à pressão por trás.
+- **{{ui:lightLetters.clearance}}** e **{{ui:lightLetters.grip}}:** a folga parte da folga da tua impressora, assim que a tiveres medido com o [teste de encaixe](chapter:printing). Pequenas nervuras na tampa seguram-na sem cola. Imprime primeiro só uma letra: se a tampa ficar demasiado apertada, dá-lhe mais folga; se ficar solta, mais aperto.
+- **{{ui:lightLetters.section.strip}}:** escolhe a largura; a maioria tem 8 ou 10 mm. Deitada, ilumina a tampa diretamente, mas uma fita normal não dobra para os lados, por isso corta-a pelas marcas nas curvas. {{ui:lightLetters.stripPlace.wall}}, segue cada curva e cabe em letras mais finas. Uma ranhura ou guias baixas podem mostrar por onde passa. Numa forma larga, como um coração, passa em várias filas.
+- **{{ui:lightLetters.section.mounting}}:** um furo para o cabo na primeira letra ou em todas, aberturas de letra para letra, e furos de parafuso ou buracos de fechadura no fundo. Em {{ui:lightLetters.base}} unes as letras com uma barra por trás, com uma placa que segue o contorno delas ou com um retângulo; sem isso, cada letra é um sólido separado, o que é ideal para letreiros maiores do que a base de impressão.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} deixa cada peça deitada, pronta para o fatiador. {{ui:lightLetters.layout.assembled}} mostra o letreiro acabado.
+
+{{ui:lightLetters.ok}} cria as peças como sólidos CAD exatos num só conjunto. Num ficheiro 3MF ou STEP são sólidos separados, as caixas escuras e as tampas claras. O letreiro mantém as suas definições: {{ui:lightLetters.edit}}, nas propriedades, volta a abrir a janela e cria o letreiro de novo no mesmo sítio.
+
+Algumas dicas para a montagem: uma caixa escura ou preta mantém a luz lá dentro, e uma fita branca por baixo de uma tampa branca é a que mais brilha. Experimenta primeiro a fita e coloca-a antes de encaixares as tampas. Usa apenas fitas de baixa tensão (5, 12 ou 24 V) com uma fonte de alimentação adequada, nunca a tensão da rede elétrica numa caixa impressa. O PLA amolece a cerca de 55 °C; para fitas potentes, uma montra quente ou o exterior, o PETG ou o ASA é a melhor escolha.
+
 ## Texto num arco circular
 
 Queres que o texto não siga a direito, mas acompanhe o rebordo de uma moeda, de uma tampa ou de um anel? Para isso existe a definição {{ui:prop.textCurved}}.

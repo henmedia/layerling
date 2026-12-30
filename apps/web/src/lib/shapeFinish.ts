@@ -1,11 +1,12 @@
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
- * A material look for a body in the 3D view (Discussion #1529): matte, glossy, metal, brushed metal, wood or stone.
+ * A material look for a body in the 3D view (Discussion #1529): matte, glossy, metal, brushed metal, wood, stone or
+ * glowing, as a cover with light behind it.
  * It is display only, like "Transparent": the body, its colour and every export stay as they are. The colour still
  * comes from the colour picker, so grey metal reads as steel and golden metal as brass.
  */
-export const SHAPE_FINISHES = ["matte", "glossy", "metal", "brushed", "wood", "stone"] as const;
+export const SHAPE_FINISHES = ["matte", "glossy", "metal", "brushed", "wood", "stone", "glow"] as const;
 
 export type ShapeFinish = (typeof SHAPE_FINISHES)[number];
 
@@ -18,6 +19,8 @@ export type ShapeFinishLook = {
   /** How strongly the soft studio surroundings show in the surface; metal needs them, or it looks black. */
   reflection: number;
   pattern?: ShapeFinishPattern;
+  /** How much of its colour the surface sends out by itself, whatever light falls on it. */
+  glow?: number;
 };
 
 /** The usual look of a body without a finish of its own, as it has always been drawn. */
@@ -30,6 +33,7 @@ const FINISH_LOOKS: Record<ShapeFinish, ShapeFinishLook> = {
   brushed: { roughness: 0.4, metalness: 1, reflection: 1.2, pattern: "brushed" },
   wood: { roughness: 0.68, metalness: 0, reflection: 0.12, pattern: "wood" },
   stone: { roughness: 0.82, metalness: 0, reflection: 0.1, pattern: "stone" },
+  glow: { roughness: 0.8, metalness: 0, reflection: 0, glow: 0.8 },
 };
 
 export function isShapeFinish(value: unknown): value is ShapeFinish {

@@ -1050,6 +1050,36 @@ describe("palette icon of the tool insert", () => {
   });
 });
 
+describe("palette icon of the light letters", () => {
+  it("renders the housing of an A, open at the front", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { CrossSection } = runtime;
+    const depth = 15;
+    const outline = new CrossSection([[[-23, -25], [-12, -25], [-8, -13], [8, -13], [12, -25], [23, -25], [6, 25], [-6, 25]]], "EvenOdd").subtract(new CrossSection([[[-4.6, -4], [4.6, -4], [0, 11]]], "EvenOdd"));
+    const housing = outline.extrude(depth).subtract(outline.offset(-1.7, "Round", 2, 48).extrude(depth).translate([0, 0, 2.5]));
+    const mesh = housing.getMesh();
+    const { BufferGeometry, Float32BufferAttribute } = await import("three");
+    const positions: number[] = [];
+    for (let index = 0; index < mesh.triVerts.length; index += 1) {
+      const at = mesh.triVerts[index] * mesh.numProp;
+      // The kernel's z is up; the picture's y is.
+      positions.push(mesh.vertProperties[at], mesh.vertProperties[at + 2], -mesh.vertProperties[at + 1]);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/lightLetters.png",
+      height: depth,
+      lay: false,
+      azimuth: 22,
+      elevation: 58,
+      build: () => geometry,
+    });
+  });
+});
+
 describe("palette icon of the torus", () => {
   it("renders a donut with a round profile, as the editor builds it", () => {
     // The old picture was SketchForge's flat ring with a square profile (reported by DrJones).

@@ -866,6 +866,14 @@ scenes["qr-code"] = async (ctx) => {
   await ctx.wait(2000);
   await ctx.shot("qr-code");
 };
+scenes["light-letters"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.clickSelector(".shape-menu-trigger");
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("shape.lightLetters"));
+  await ctx.wait(3000);
+  await ctx.shot("light-letters");
+};
 // Chapter 10: the framing square placed beside a body, and the protractor measuring an angle on the plate.
 scenes["framing-square"] = async (ctx) => {
   await freshEditor(ctx);

@@ -94,7 +94,8 @@ export type PrinterPlaySettingId =
   | "shell.clearance"
   | "pipeFitting.clearance"
   | "bellEnd.clearance"
-  | "latticeTower.play";
+  | "latticeTower.play"
+  | "lightLetters.clearance";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -184,6 +185,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "bellEnd.clearance", takes: "perSide" },
   // Lattice tower (Discussion #3211): printed pins on one part going into printed holes under the next, room across the diameter (twice the per-side play).
   { id: "latticeTower.play", takes: "total", shape: { kind: "latticeTower", key: "towerPlay", property: "towerPlay" } },
+  // Light letters: the lip of a cover, or its plate, in the wall of its housing, printed apart. Small ribs on it do the holding, so the room is a plain fit.
+  { id: "lightLetters.clearance", takes: "perSide" },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {

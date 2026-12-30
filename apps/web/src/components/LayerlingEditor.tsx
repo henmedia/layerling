@@ -90,7 +90,11 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
+import { LIGHT_LETTER_LIMITS, LIGHT_LETTERS_DEFAULTS, lightOutlineSize, mcpLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { lightLettersPlan } from "@/lib/lightLettersPlan";
+import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
+import { lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -365,7 +369,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -583,6 +587,7 @@ import { useConfirmTabClose } from "@/lib/useConfirmTabClose";
 const CableChannelPanel = lazyPanel(() => import("./workplane/CableChannelPanel").then((module) => module.CableChannelPanel));
 const IconTagPanel = lazyPanel(() => import("@/components/workplane/IconTagPanel").then((module) => module.IconTagPanel));
 const QrCodePanel = lazyPanel(() => import("@/components/workplane/QrCodePanel").then((module) => module.QrCodePanel));
+const LightLettersPanel = lazyPanel(() => import("@/components/workplane/LightLettersPanel").then((module) => module.LightLettersPanel));
 const ToolInsertPanel = lazyPanel(() => import("@/components/workplane/ToolInsertPanel").then((module) => module.ToolInsertPanel));
 const SketchWorkspace = lazyPanel(() => import("./SketchWorkspace").then((module) => module.SketchWorkspace));
 const MouldingFields = lazyPanel(() => import("./workplane/MouldingFields").then((module) => module.MouldingFields));
@@ -4193,6 +4198,9 @@ export function LayerlingEditor({
   const [toolInsertPanelOpen, setToolInsertPanelOpen] = useState(false);
   // The tool insert the window was opened again for from its properties panel (Discussion #2427); null makes a new one.
   const [toolInsertEditId, setToolInsertEditId] = useState<string | null>(null);
+  const [lightLettersPanelOpen, setLightLettersPanelOpen] = useState(false);
+  // The sign the light letters window was opened again for from its properties panel; null makes a new one.
+  const [lightLettersEditId, setLightLettersEditId] = useState<string | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // The list of updates over the design (#1530), so it can be read while a new tool is tried.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -5783,6 +5791,15 @@ export function LayerlingEditor({
     splitAbortRef.current?.abort();
     setSplitSession(null);
   }, []);
+  /** Opens the light letters window: for a new sign, or for the one with this id, to make it anew with other settings. */
+  const openLightLetters = useCallback((id: string | null) => {
+    setIconTagPanelOpen(false);
+    setQrCodePanelOpen(false);
+    setToolInsertPanelOpen(false);
+    iconTagReadRunRef.current += 1;
+    setLightLettersEditId(id);
+    setLightLettersPanelOpen(true);
+  }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
   // click: the one taken up last wins and puts the other one down.
   const brailleCruiseReqRef = useRef(0);
@@ -5790,11 +5807,12 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === lightLettersAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
       setToolInsertPanelOpen(false);
+      setLightLettersPanelOpen(false);
       iconTagReadRunRef.current += 1;
       setIconTagReplace(null);
       setIconTagPanelOpen(true);
@@ -5804,6 +5822,7 @@ export function LayerlingEditor({
     if (asset.id === qrCodeAsset.id) {
       setIconTagPanelOpen(false);
       setToolInsertPanelOpen(false);
+      setLightLettersPanelOpen(false);
       iconTagReadRunRef.current += 1;
       setQrCodePanelOpen(true);
       return;
@@ -5813,8 +5832,14 @@ export function LayerlingEditor({
       setIconTagPanelOpen(false);
       setQrCodePanelOpen(false);
       iconTagReadRunRef.current += 1;
+      setLightLettersPanelOpen(false);
       setToolInsertEditId(null);
       setToolInsertPanelOpen(true);
+      return;
+    }
+    // Light letters start from a text or an outline, in their own window.
+    if (asset.id === lightLettersAsset.id) {
+      openLightLetters(null);
       return;
     }
     // The SBC board (#1098) is built, not carried: it lands on the middle of the workplane.
@@ -8198,6 +8223,7 @@ export function LayerlingEditor({
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
+    setLightLettersPanelOpen(false);
     setAlignMode(false);
     setAlignAnchorId(null);
     setAlignPreview(null);
@@ -10225,6 +10251,7 @@ export function LayerlingEditor({
       if (asset.id === iconTagAsset.id) {
         setQrCodePanelOpen(false);
         setToolInsertPanelOpen(false);
+        setLightLettersPanelOpen(false);
         iconTagReadRunRef.current += 1;
         setIconTagReplace(null);
         setIconTagPanelOpen(true);
@@ -10233,6 +10260,7 @@ export function LayerlingEditor({
       if (asset.id === qrCodeAsset.id) {
         setIconTagPanelOpen(false);
         setToolInsertPanelOpen(false);
+        setLightLettersPanelOpen(false);
         iconTagReadRunRef.current += 1;
         setQrCodePanelOpen(true);
         return;
@@ -10241,8 +10269,13 @@ export function LayerlingEditor({
         setIconTagPanelOpen(false);
         setQrCodePanelOpen(false);
         iconTagReadRunRef.current += 1;
+        setLightLettersPanelOpen(false);
         setToolInsertEditId(null);
         setToolInsertPanelOpen(true);
+        return;
+      }
+      if (asset.id === lightLettersAsset.id) {
+        openLightLetters(null);
         return;
       }
       // The SBC board (#1098) is built where it was dropped.
@@ -11454,7 +11487,7 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewEmpty"));
       return false;
     }
-    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef, faceToolApplyRunRef, supportRibApplyRunRef, threadInsertRunRef, cableApplyRunRef, lidApplyRunRef, moldApplyRunRef, flexiApplyRunRef, shellRunRef, cutOutRunRef, punchRunRef, cookieCutterRunRef, adapterRunRef, holePatternApplyRunRef, stencilBridgeApplyRunRef, picturePaintSeqRef].map((ref) => [ref, ref.current]));
+    runsAtHistoryRef.current = new Map([deleteFaceRunRef, iconTagCreateRunRef, qrCodeCreateRunRef, toolInsertCreateRunRef, lightLettersCreateRunRef, faceToolApplyRunRef, supportRibApplyRunRef, threadInsertRunRef, cableApplyRunRef, lidApplyRunRef, moldApplyRunRef, flexiApplyRunRef, shellRunRef, cutOutRunRef, punchRunRef, cookieCutterRunRef, adapterRunRef, holePatternApplyRunRef, stencilBridgeApplyRunRef, picturePaintSeqRef].map((ref) => [ref, ref.current]));
     const stoppedRuns = historyStoppedRunsRef.current.projectId === projectInfoRef.current.projectId
       ? historyStoppedRunsRef.current.runs
       : new Map<{ current: number }, Set<number>>();
@@ -11508,6 +11541,7 @@ export function LayerlingEditor({
     setFlexiTool(null);
     shellRunRef.current += 1;
     setToolInsertPanelOpen(false);
+    setLightLettersPanelOpen(false);
     // The other body tools, their previews and the windows that change the design went on standing over the state
     // shown too (Antigravity round 35).
     setShellTool(null);
@@ -24284,6 +24318,7 @@ export function LayerlingEditor({
     }
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
+    setLightLettersPanelOpen(false);
     // Counted, so that a second file for the same tag starts the window anew.
     setIconTagReplace({ id: current.id, opened: ++iconTagCreateRunRef.current, source, fileName: file.name });
     setIconTagPanelOpen(true);
@@ -24397,6 +24432,7 @@ export function LayerlingEditor({
     const [shape] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"))) return;
     setToolInsertPanelOpen(false);
+    setLightLettersPanelOpen(false);
     return shape.id;
   }, [commitShapes, droppedUnderHistory, ontoActivePlate]);
 
@@ -24437,6 +24473,7 @@ export function LayerlingEditor({
     if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.toolInsertUpdated"))) return;
     setToolInsertPanelOpen(false);
+    setLightLettersPanelOpen(false);
     return next.id;
   }, [commitShapes, droppedUnderHistory, toolInsertEditId]);
 
@@ -24459,11 +24496,109 @@ export function LayerlingEditor({
         setIconTagPanelOpen(false);
         setQrCodePanelOpen(false);
         iconTagReadRunRef.current += 1;
+        setLightLettersPanelOpen(false);
         setToolInsertEditId(id);
         setToolInsertPanelOpen(true);
       },
     };
   }, [selectedShape, selectedShapes.length]);
+
+  const lightLettersCreateRunRef = useRef(0);
+  const lightLettersAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (lightLettersPanelOpen) return;
+    lightLettersCreateRunRef.current += 1;
+    lightLettersAbortRef.current?.abort();
+    lightLettersAbortRef.current = null;
+    setLightLettersEditId(null);
+  }, [lightLettersPanelOpen]);
+  useEffect(() => () => {
+    lightLettersAbortRef.current?.abort();
+    lightLettersAbortRef.current = null;
+  }, []);
+
+  /** The outline of a body seen from above, for a sign made from it; throws with a sentence when it has none. */
+  const lightLettersOutline = useCallback(async (id: string): Promise<LightOutline> => {
+    const shape = shapesRef.current.find((one) => one.id === id);
+    const found = shape && !isNonSolidShape(shape) ? await footprintLoops([withHoleMode(shape, false)]) : null;
+    const outline = found ? lightOutlineFromLoops(found.loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
+    if (!outline) throw new Error(t("lightLetters.outlineUnreadable"));
+    return outline;
+  }, []);
+
+  /**
+   * Builds a sign and tells whether it is still wanted: not when the window was closed, another design opened or the
+   * history looked at meanwhile. Null then; an error of a build nobody waits for any more is dropped too.
+   */
+  const buildLightLetters = useCallback(async (build: (options: { plateWidth: number; signal: AbortSignal }) => Promise<WorkplaneShape>): Promise<WorkplaneShape | null> => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const run = ++lightLettersCreateRunRef.current;
+    lightLettersAbortRef.current?.abort();
+    const controller = new AbortController();
+    lightLettersAbortRef.current = controller;
+    const dropped = () => geometryAbortRef.current?.signal.aborted
+      || droppedUnderHistory(sourceProjectId, lightLettersCreateRunRef, run)
+      || controller.signal.aborted || lightLettersCreateRunRef.current !== run
+      || projectInfoRef.current.projectId !== sourceProjectId || Boolean(historyViewStateRef.current);
+    try {
+      const built = await build({ plateWidth: workspaceSettingsRef.current.width, signal: controller.signal });
+      return dropped() ? null : built;
+    } catch (error) {
+      if (dropped()) return null;
+      throw error;
+    } finally {
+      if (lightLettersAbortRef.current === controller) lightLettersAbortRef.current = null;
+    }
+  }, [droppedUnderHistory]);
+
+  /** The light letters window's button: the sign on the middle of the plate, or where the body lay whose outline it was made from, selected. */
+  const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void) => {
+    const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress }));
+    if (!built) return;
+    const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId && !bodyLocked(shape)) : undefined;
+    const [sign] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z, elevation: meshAabb(body).minY })] : ontoActivePlate([built]);
+    if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
+    setLightLettersPanelOpen(false);
+    return sign.id;
+  }, [buildLightLetters, commitShapes, ontoActivePlate]);
+
+  /** The same button when the window was opened again for a sign: made anew where it stands. Changed or removed meanwhile, nothing is replaced and the window says so. */
+  const updateLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, _bodyId: string | null, onProgress?: (done: number, total: number) => void) => {
+    const current = lightLettersEditId ? shapesRef.current.find((shape) => shape.id === lightLettersEditId) : undefined;
+    if (!current || !lightLettersOf(current)) throw new Error(t("lightLetters.editGone"));
+    if (bodyLocked(current)) throw new Error(bodyLockRefusalMessage([current]));
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const sourceHistoryJump = historyJumpRef.current;
+    const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress }));
+    if (!next) return;
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
+    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    const target = shapesRef.current.find((shape) => shape.id === current.id);
+    if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("lightLetters.editGone"));
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.lightLettersUpdated"))) return;
+    setLightLettersPanelOpen(false);
+    return next.id;
+  }, [buildLightLetters, commitShapes, lightLettersEditId]);
+
+  // The sign the window is open for, as it was made; null for a new one.
+  const lightLettersEditing = useMemo(() => {
+    if (!lightLettersPanelOpen || !lightLettersEditId) return null;
+    const record = lightLettersOf(shapes.find((shape) => shape.id === lightLettersEditId));
+    return record ? { id: lightLettersEditId, record } : null;
+  }, [shapes, lightLettersEditId, lightLettersPanelOpen]);
+  // The body whose outline the window can take: the selected one, unless it is a sign already.
+  const lightLettersSelection = useMemo(() => (
+    lightLettersPanelOpen && selectedShapes.length === 1 && selectedShape && !isNonSolidShape(selectedShape) && !selectedShape.hidden && !selectedShape.lightLetters && !bodyLocked(selectedShape)
+      ? { id: selectedShape.id, name: displayShapeName(selectedShape) }
+      : null
+  ), [lightLettersPanelOpen, selectedShape, selectedShapes.length]);
+  // The light letters card in the properties panel: its button opens the window again for the selected sign.
+  const lightLettersControls = useMemo(() => {
+    const record = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? lightLettersOf(selectedShape) : null;
+    if (!record || !selectedShape) return null;
+    const { id } = selectedShape;
+    return { settings: record.settings, onEdit: () => openLightLetters(id) };
+  }, [openLightLetters, selectedShape, selectedShapes.length]);
 
   /** The QR code card's "Make again": the selected code with a new text, where it stood and as wide as it is. */
   const regenerateSelectedQrCode = useCallback(async (text: string) => {
@@ -28949,6 +29084,62 @@ export function LayerlingEditor({
       }
 
       // A tool insert as the window makes it, from a photo of the tools on a sheet of paper or from an SVG drawing.
+      if (command.action === "create_light_letters") {
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const existing = params.id === undefined ? null : findShape(params.id);
+        const record = lightLettersOf(existing);
+        if (params.id !== undefined && (!existing || !record)) throw new Error("id must be the id of a sign made of light letters");
+        if (existing && bodyLocked(existing)) throw new Error("Unlock the object first");
+        if (params.name !== undefined && typeof params.name !== "string") throw new Error("name must be a text");
+        if ([params.text, params.svg, params.outlineOf].filter((value) => value !== undefined).length > 1) throw new Error("Give one of text, svg (the text of an SVG drawing) and outlineOf (the id of a body whose outline is taken)");
+        if (!record && params.text === undefined && params.svg === undefined && params.outlineOf === undefined) throw new Error("create_light_letters needs text, svg (the text of an SVG drawing) or outlineOf (the id of a body whose outline is taken)");
+        const fontOf = (name: string) => mcpTextFont(name) ?? (BUILT_IN_TEXT_FONTS.includes(name) ? name : null);
+        let settings = mcpLightLettersSettings(params, record?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance }, fontOf);
+        let outline = record?.outline ?? null;
+        const body = params.outlineOf === undefined ? null : findShape(params.outlineOf);
+        if (params.outlineOf !== undefined || params.svg !== undefined) {
+          let height: number;
+          if (params.outlineOf !== undefined) {
+            if (!body) throw new Error("outlineOf must be the id of a body in the design");
+            outline = await lightLettersOutline(body.id);
+            height = lightOutlineSize(outline).height;
+          } else {
+            if (typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
+            ({ outline, height } = lightOutlineFromSvg(params.svg));
+          }
+          const { min, max } = LIGHT_LETTER_LIMITS.height;
+          settings = { ...settings, source: "outline", ...(params.height === undefined && height >= min && height <= max ? { height } : {}) };
+        }
+        const options = { plateWidth: workspaceSettingsRef.current.width };
+        const built = existing ? await regeneratedLightLettersShape(existing, settings, outline, options) : await lightLettersShape(settings, outline, options);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while building the light letters");
+        const named = typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {};
+        if (existing) {
+          if (!currentShapes().some((shape) => shape.id === existing.id)) throw new Error("The sign was removed meanwhile");
+          const next = canonicalizeShape({ ...built, ...named });
+          commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"));
+        } else {
+          // The sign stands where the body lay it was made from; the body itself stays unless it is asked away.
+          const takes = body && params.replace === true && !bodyLocked(body) ? body.id : null;
+          const [placed] = body ? [canonicalizeShape({ ...built, x: body.x, z: body.z })] : ontoActivePlate([built]);
+          commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"));
+        }
+        const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;
+        const plan = lightLettersPlan(await getManifoldRuntime(), settings, outline);
+        const tight = plan.letters.filter((letter) => letter.fit !== "all" && !letter.solid);
+        return {
+          object: mcpShapeSummary(shape),
+          parts: (shape.groupedShapes ?? []).map((part) => ({ name: part.name, color: part.color })),
+          stripLength: Math.round(plan.stripLength),
+          ledToCover: Math.round(plan.lightRoom * 10) / 10,
+          ...(tight.length ? { stripTooWideFor: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
+          ...(plan.letters.some((letter) => letter.solid) ? { solidLetters: plan.letters.filter((letter) => letter.solid).map((letter) => letter.label) } : {}),
+          ...(plan.withoutMount.length ? { withoutMount: plan.withoutMount } : {}),
+          ...(plan.withoutCable.length ? { withoutCableHole: plan.withoutCable } : {}),
+          ...(plan.withoutThrough.length ? { withoutOpeningToNext: plan.withoutThrough } : {}),
+        };
+      }
+
       if (command.action === "create_tool_insert") {
         const sourceProjectId = projectInfoRef.current.projectId;
         const inRange = (value: unknown, min: number, max: number) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
@@ -35432,6 +35623,7 @@ export function LayerlingEditor({
           : iconTagPanelOpen ? () => setIconTagPanelOpen(false)
           : qrCodePanelOpen ? () => setQrCodePanelOpen(false)
           : toolInsertPanelOpen ? () => setToolInsertPanelOpen(false)
+          : lightLettersPanelOpen ? () => setLightLettersPanelOpen(false)
           : threadInsertTool ? closeThreadInsert
           : layerCheckTool ? closeLayerCheck
           : fontManagerOpen ? () => setFontManagerOpen(false)
@@ -35736,7 +35928,7 @@ export function LayerlingEditor({
     closeHistoryView,
     closeClearanceCheck,
     closePrintCheck,
-    lidTool, moldTool, shellTool, cableTool, cutOutTool, punchTool, flexiTool, cookieCutterTool, adapterTool, iconTagPanelOpen, qrCodePanelOpen, toolInsertPanelOpen, threadInsertTool,
+    lidTool, moldTool, shellTool, cableTool, cutOutTool, punchTool, flexiTool, cookieCutterTool, adapterTool, iconTagPanelOpen, qrCodePanelOpen, toolInsertPanelOpen, lightLettersPanelOpen, threadInsertTool,
     closeThreadInsert, layerCheckTool, closeLayerCheck, fontManagerOpen, topPanel, alignMode, mirrorMode, multiSelect,
     historyView.openPickedGroup,
     historyViewIndex,
@@ -36128,6 +36320,7 @@ export function LayerlingEditor({
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
+    setLightLettersPanelOpen(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
     setAlignFramePickMode(false);
@@ -37148,6 +37341,7 @@ export function LayerlingEditor({
           frenchCleat={historyViewState ? null : frenchCleatControls}
           energyChain={historyViewState ? null : energyChainControls}
           toolInsert={historyViewState ? null : toolInsertControls}
+          lightLetters={historyViewState ? null : lightLettersControls}
           referenceImage={referenceImageControls}
           toolMemory={viewportToolMemoryRef}
           pasteAtPointer={pasteAtPointerRef}
@@ -38309,6 +38503,18 @@ export function LayerlingEditor({
           editing={toolInsertEditing}
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
+        />
+      ) : null}
+      {lightLettersPanelOpen && !historyViewState ? (
+        <LightLettersPanel
+          // A new window for another sign, so nothing of the last one is left in it.
+          key={lightLettersEditId ?? "new"}
+          workspace={workspaceSettings}
+          editing={lightLettersEditing}
+          selection={lightLettersSelection}
+          onTakeSelection={lightLettersOutline}
+          onClose={() => setLightLettersPanelOpen(false)}
+          onCreate={lightLettersEditId ? updateLightLetters : createLightLetters}
         />
       ) : null}
       {topPanel ? (

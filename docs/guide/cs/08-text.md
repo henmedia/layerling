@@ -197,6 +197,27 @@ Karta {{ui:qrCode.title}} nahoře v jeho nastavení obsahuje text. Změňte ho a
 
 Před tiskem kód naskenujte telefonem a po tisku ještě jednou. Nejlépe se čte tmavé na světlém; světlý kód na tmavé destičce nepřečte každý telefon.
 
+## Světelná písmena
+
+{{ui:shape.lightLetters}} vytvoří díly světelného nápisu: název obchodu, OPEN pro kavárnu, jméno dítěte nad postel. Z každého písmene vznikne pouzdro, uvnitř duté, s místem na LED pásek, a světlý kryt, který přijde na přední stranu.
+
+V knihovně tvarů zvolte {{ui:shape.lightLetters}}, do pole {{ui:lightLetters.text}} napište svá slova a vyberte písmo. Fungují i vaše vlastní písma a nový řádek začnete klávesou Enter. Obrázek ukazuje rozsvícený nápis: tečky jsou LED, průchody mezi písmeny vede kabel a tahy, které jsou pro váš pásek příliš úzké, zčervenají. Poznámka pod obrázkem tato písmena vyjmenuje a řekne, od jaké výšky písmen se pásek vejde všude.
+
+![Okno světelných písmen: napsané slovo a na obrázku rozsvícený nápis s vedením LED pásku.](shot:light-letters)
+
+Místo textu můžete použít {{ui:lightLetters.source.outline}}: nejdřív vyberte ploché těleso, například srdce, náčrt nebo importované logo, a klikněte na {{ui:lightLetters.useSelection}}, nebo vyberte soubor SVG.
+
+- **{{ui:lightLetters.depth}}:** jsou-li LED příliš blízko krytu, je vidět každá jako samostatný bod. Orientačně by měl být kryt od LED aspoň tak daleko, jak daleko jsou LED od sebe: asi 17 mm při 60 LED na metr, 8 mm při 120. COB pásky žádné viditelné body nemají a mohou být blíž. Poznámka pod obrázkem to pro váš nápis spočítá.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, pak svítí i jeho hrana, nebo {{ui:lightLetters.cover.in}}, v rovině se stěnou a s tmavým okrajem. Vytiskněte ho z bílého nebo průsvitného filamentu, silný 1 až 2 mm. {{ui:lightLetters.cover.fused}} je pro tiskárny s více barvami: kryt a stěna vyjdou jako jeden díl a zadní stěna s páskem se zatlačí zezadu.
+- **{{ui:lightLetters.clearance}}** a **{{ui:lightLetters.grip}}:** výchozí hodnotou je vůle vaší tiskárny, jakmile ji změříte [testem vůle](chapter:printing). Malá žebra na krytu ho drží bez lepidla. Nejdřív vytiskněte jedno písmeno: jde-li kryt příliš ztuha, dejte mu větší vůli, je-li volný, větší přítlak.
+- **{{ui:lightLetters.section.strip}}:** zvolte jeho šířku; většina má 8 nebo 10 mm. Naplocho svítí přímo na kryt, běžný pásek se ale do strany neohne, proto ho v obloucích rozstřihněte na značkách. {{ui:lightLetters.stripPlace.wall}} kopíruje každý oblouk a vejde se i do tenčích písmen. Kudy povede, může ukázat drážka nebo nízká vodítka. V širokém tvaru, jako je srdce, vede v několika řadách.
+- **{{ui:lightLetters.section.mounting}}:** otvor pro kabel v prvním písmenu nebo v každém, průchody od písmene k písmenu a v zadní stěně otvory pro šrouby nebo klíčové dírky. {{ui:lightLetters.base}} drží písmena pohromadě lištou za nimi, deskou, která kopíruje jejich konturu, nebo obdélníkem; bez něj je každé písmeno samostatné těleso, což se hodí pro nápisy větší než tisková podložka.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} položí každý díl naplocho, připravený pro slicer. {{ui:lightLetters.layout.assembled}} ukáže hotový nápis.
+
+{{ui:lightLetters.ok}} sestaví díly jako přesná CAD tělesa v jednom seskupení. V souboru 3MF nebo STEP jsou to samostatná tělesa, pouzdra tmavá a kryty světlé. Nápis si pamatuje svá nastavení: {{ui:lightLetters.edit}} v jeho vlastnostech okno znovu otevře a vytvoří ho nově tam, kde stojí.
+
+Pár tipů ke stavbě: tmavé nebo černé pouzdro udrží světlo uvnitř, nejjasněji svítí bílý pásek pod bílým krytem. Pásek vložte dřív, než kryty zatlačíte, a předtím ho vyzkoušejte. Používejte jen pásky na malé napětí (5, 12 nebo 24 V) s vhodným zdrojem; síťové napětí do vytištěného pouzdra nikdy nepatří. PLA měkne asi při 55 °C; pro výkonné pásky, teplou výlohu nebo venkovní použití je lepší volbou PETG nebo ASA.
+
 ## Text po kruhovém oblouku
 
 Pro nápis podél okraje mince, víčka nebo prstence zapněte {{ui:prop.textCurved}}.

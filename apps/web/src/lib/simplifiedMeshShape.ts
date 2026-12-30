@@ -82,6 +82,7 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     frenchCleat: undefined,
     sbcBoard: undefined,
     toolInsert: undefined,
+    lightLetters: undefined,
     energyChain: undefined,
     energyChainPart: undefined,
     edgeTreatments: undefined,

@@ -197,6 +197,27 @@ La tarjeta {{ui:qrCode.title}}, en la parte de arriba de sus ajustes, contiene e
 
 Escanea el código con el móvil antes de imprimirlo, y otra vez después. Oscuro sobre claro se lee mejor; un código claro sobre una placa oscura no lo leen todos los móviles.
 
+## Letras luminosas
+
+Con {{ui:shape.lightLetters}} creas las piezas de un letrero luminoso: el nombre de una tienda, ABIERTO para la cafetería, el nombre de un niño sobre su cama. Cada letra se convierte en una carcasa, hueca por dentro y con sitio para una tira LED, y una tapa clara que va delante.
+
+Elige {{ui:shape.lightLetters}} en la biblioteca de formas, escribe tus palabras en {{ui:lightLetters.text}} y escoge una fuente. También valen tus propias fuentes, e Intro empieza una línea nueva. La imagen muestra el letrero encendido: los puntos son los LED, por las aberturas entre las letras pasa el cable, y los trazos demasiado estrechos para tu tira se ponen rojos. Una nota debajo nombra esas letras y dice a partir de qué altura cabe la tira en todas partes.
+
+![La ventana de letras luminosas: la palabra escrita y el letrero encendido en la imagen, con el recorrido de su tira LED.](shot:light-letters)
+
+En lugar de un texto puedes usar un {{ui:lightLetters.source.outline}}: selecciona primero un cuerpo plano, por ejemplo un corazón, un boceto o un logotipo importado, y haz clic en {{ui:lightLetters.useSelection}}, o elige un archivo SVG.
+
+- **{{ui:lightLetters.depth}}:** los LED se ven como puntos sueltos cuando están demasiado cerca de la tapa. Como regla práctica, la tapa debería estar al menos tan lejos de los LED como lo están los LED entre sí: unos 17 mm con 60 LED por metro, 8 mm con 120. Las tiras COB no tienen puntos visibles y pueden ir más cerca. La nota bajo la imagen lo calcula para tu letrero.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, para que también se ilumine su canto, o a ras, {{ui:lightLetters.cover.in}}, con un borde oscuro. Imprímela en filamento blanco o translúcido, de 1 a 2 mm de grosor. {{ui:lightLetters.cover.fused}} es para impresoras con varios colores: la tapa y la pared salen como una pieza, y el fondo con la tira se encaja a presión por detrás.
+- **{{ui:lightLetters.clearance}}** y **{{ui:lightLetters.grip}}:** la holgura empieza con la de tu impresora en cuanto la hayas medido con la [prueba de ajuste](chapter:printing). Unos nervios pequeños en la tapa la sujetan sin pegamento. Imprime primero una sola letra: si la tapa entra demasiado justa, dale más holgura; si queda floja, más apriete.
+- **{{ui:lightLetters.section.strip}}:** elige su ancho; la mayoría miden 8 o 10 mm. Tumbada, ilumina la tapa directamente, pero una tira normal no se dobla hacia los lados, así que córtala por sus marcas en las curvas. {{ui:lightLetters.stripPlace.wall}}, sigue cada curva y cabe en letras más finas. Una ranura o unas guías bajas pueden marcar por dónde va. En una forma ancha, como un corazón, va en varias filas.
+- **{{ui:lightLetters.section.mounting}}:** un agujero para el cable en la primera letra o en todas, aberturas de letra a letra, y agujeros de tornillo u ojos de cerradura en el fondo. En {{ui:lightLetters.base}} unes las letras con una barra por detrás, con una placa que sigue su contorno o con un rectángulo; si no, cada letra es un cuerpo aparte, lo que va bien para letreros más grandes que la cama de impresión.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} deja cada pieza tumbada, lista para el laminador. {{ui:lightLetters.layout.assembled}} muestra el letrero terminado.
+
+{{ui:lightLetters.ok}} construye las piezas como cuerpos CAD exactos en un solo conjunto. En un archivo 3MF o STEP son cuerpos separados, las carcasas oscuras y las tapas claras. El letrero conserva sus ajustes: {{ui:lightLetters.edit}}, en sus propiedades, vuelve a abrir la ventana y lo crea de nuevo en su sitio.
+
+Unos consejos para montarlo: una carcasa oscura o negra mantiene la luz dentro, y lo que más brilla es una tira blanca bajo una tapa blanca. Prueba primero la tira y colócala antes de encajar las tapas. Usa solo tiras de bajo voltaje (5, 12 o 24 V) con una fuente de alimentación adecuada, nunca la tensión de la red en una carcasa impresa. El PLA se ablanda a unos 55 °C; para tiras potentes, un escaparate caluroso o el exterior, es mejor el PETG o el ASA.
+
 ## Texto en un arco de circunferencia
 
 ¿Quieres que las letras no vayan rectas, sino que sigan el borde de una moneda, una tapa o un anillo? Para eso está el ajuste {{ui:prop.textCurved}}.

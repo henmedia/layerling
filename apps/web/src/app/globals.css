@@ -5953,7 +5953,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
    tool's top edge. It hangs from Undo's bottom edge like the other tabs from their buttons (#1506). */
 .toolbar-section[data-collapsed] .toolbar-collapse-tab {
   position: absolute;
-  bottom: -14px;
+  bottom: -13px;
   left: 50%;
   z-index: 71;
   width: 30px;
@@ -22028,9 +22028,9 @@ html[data-theme="dark"] .vase-drawing-window .range-control input[type="range"]:
 
 .edge-modifier-panel > .edge-modifier-footer {
   position: sticky;
-  bottom: -14px;
+  bottom: -13px;
   z-index: 1;
-  margin-bottom: -14px;
+  margin-bottom: -13px;
   padding-bottom: 14px;
   background: inherit;
 }
@@ -22068,9 +22068,9 @@ html[data-theme="dark"] :is(.edge-modifier-header, .edge-modifier-footer, .split
 /* The Split panel's buttons stay at its foot in the same way: a panel dragged low keeps them in view (Discussion #2158). */
 .split-panel > .split-panel-footer {
   position: sticky;
-  bottom: -14px;
+  bottom: -13px;
   z-index: 1;
-  margin-bottom: -14px;
+  margin-bottom: -13px;
   padding-bottom: 14px;
   background: inherit;
 }
@@ -22879,6 +22879,100 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
 .tool-insert-panel .tool-insert-size {
   color: var(--foreground);
   font-size: 12px;
+}
+
+/* The light letters window: the sign lit against the dark, whatever the theme, for a glowing sign is judged by its light. */
+.light-letters-panel .light-letters-preview {
+  display: grid;
+  height: 190px;
+  place-items: center;
+  padding: 8px;
+  background: #1c2129;
+  border: 1px solid #39424f;
+  border-radius: 8px;
+}
+
+.light-letters-preview > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.light-letters-base {
+  fill: #3a4452;
+}
+
+.light-letters-wall {
+  fill: #7d8a9b;
+}
+
+.light-letters-room {
+  fill: #ffe7a3;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 120, 0.75));
+}
+
+.light-letters-opening {
+  fill: #e0b45c;
+}
+
+.light-letters-narrow {
+  fill: #e5484d;
+}
+
+.light-letters-strip {
+  fill: none;
+  stroke: #ff8a1f;
+  stroke-linecap: round;
+}
+
+.light-letters-hole {
+  fill: #1c2129;
+  stroke: #ffffff;
+}
+
+.light-letters-section {
+  margin-top: 6px;
+  padding-top: 10px;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.light-letters-notes {
+  display: grid;
+  gap: 4px;
+}
+
+.light-letters-panel .light-letters-warning {
+  color: #b02f17;
+}
+
+.light-letters-panel .light-letters-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.light-letters-panel .light-letters-widths {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* The window is long: the button stays in reach, and on a high screen the picture in sight while a setting below it changes. */
+.light-letters-panel .icon-tag-ok {
+  position: sticky;
+  /* Down to the window's edge, over the room round what scrolls. */
+  bottom: -13px;
+  z-index: 2;
+}
+
+@media (min-height: 760px) {
+  .light-letters-panel .light-letters-preview {
+    position: sticky;
+    top: -13px;
+    z-index: 2;
+  }
+}
+
+html[data-theme="dark"] .light-letters-panel .light-letters-warning {
+  color: #ff8a70;
 }
 
 html[data-theme="dark"] .tool-insert-paper select {

@@ -4499,6 +4499,8 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const metalness = shape.hole ? 0.02 : finish.metalness;
   const pattern = shape.hole ? undefined : finish.pattern;
   const reflection = shape.hole ? 0 : finish.reflection;
+  // Painted parts have colours of their own, which one light of its own would wash out.
+  const glow = shape.hole || vertexColors ? 0 : finish.glow ?? 0;
   const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected, depthRank);
   const key = JSON.stringify({
     color,
@@ -4509,6 +4511,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
     metalness,
     pattern,
     reflection,
+    glow,
     depthWrite: !seeThrough,
     depthBias: depthBias.bias,
     side: "double",
@@ -4532,6 +4535,12 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
     polygonOffsetUnits: depthBias.polygonOffsetUnits,
     side: THREE.DoubleSide,
   });
+  if (glow > 0) {
+    // The scene's light on top of its own would wash its colour out to white: most of what it shows is its own.
+    material.emissive.set(color);
+    material.emissiveIntensity = glow;
+    material.color.multiplyScalar(1 - glow);
+  }
   if (reflection > 0) {
     material.envMap = finishEnvironmentTexture();
     material.envMapIntensity = reflection;

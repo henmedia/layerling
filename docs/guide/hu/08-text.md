@@ -197,6 +197,27 @@ A beállításai tetején lévő {{ui:qrCode.title}} kártya tartalmazza a szöv
 
 Nyomtatás előtt olvasd be a kódot a telefonoddal, és nyomtatás után még egyszer. A sötét a világoson olvasható a legjobban; a sötét lapon lévő világos kódot nem minden telefon olvassa el.
 
+## Világító betűk
+
+A {{ui:shape.lightLetters}} egy világító felirat részeit készíti el: egy bolt nevét, egy OPEN feliratot a kávézóba, egy gyerek nevét az ágy fölé. Minden betűhöz készül egy belül üreges ház, amelyben elfér egy LED-szalag, és egy világos előlap, amely elölről lezárja.
+
+Válaszd az alakzatkönyvtárban a {{ui:shape.lightLetters}} elemet, írd be a szavaidat a {{ui:lightLetters.text}} mezőbe, és válassz betűtípust. A saját betűtípusaid is működnek, új sort pedig Enterrel kezdhetsz. A kép kivilágítva mutatja a feliratot: a pontok a LED-ek, a betűk közötti nyílásokon a kábel halad át, a szalagodnak túl keskeny vonások pedig pirosra váltanak. A kép alatti megjegyzés megnevezi ezeket a betűket, és megmondja, mekkora betűmagasságtól fér el mindenhol a szalag.
+
+![A világító betűk ablaka: a beírt szó, a képen pedig a kivilágított felirat a LED-szalag útjával.](shot:light-letters)
+
+Szöveg helyett {{ui:lightLetters.source.outline}} is lehet az alap: jelölj ki előbb egy lapos testet, például egy szívet, egy vázlatot vagy egy importált logót, és kattints a {{ui:lightLetters.useSelection}} gombra, vagy válassz egy SVG-fájlt.
+
+- **{{ui:lightLetters.depth}}:** ha a LED-ek túl közel vannak az előlaphoz, külön pontokként látszanak. Ökölszabályként az előlap legyen legalább olyan messze a LED-ektől, mint azok egymástól: kb. 17 mm-re, ha méterenként 60 LED van, és 8 mm-re, ha 120. A COB-szalagoknak nincsenek látható pontjaik, ezek közelebb is lehetnek. A kép alatti megjegyzés kiszámolja ezt a te feliratodra.
+- **{{ui:lightLetters.section.cover}}:** ülhet {{ui:lightLetters.cover.on}}, ekkor az éle is világít, vagy {{ui:lightLetters.cover.in}}, a fallal egy síkban, sötét szegéllyel. Fehér vagy áttetsző filamentből nyomtasd, 1–2 mm vastagon. Az {{ui:lightLetters.cover.fused}} a többszínű nyomtatókhoz való: az előlap és a fal egyetlen alkatrész lesz, a hátlapot a szalaggal pedig hátulról kell benyomni.
+- **{{ui:lightLetters.clearance}}** és **{{ui:lightLetters.grip}}:** a hézag a nyomtatód holtjátékából indul, ha azt már megmérted az [illesztési teszttel](chapter:printing). Az előlapot kis bordák tartják, ragasztó nélkül. Először egyetlen betűt nyomtass ki: ha az előlap túl szoros, adj neki több hézagot, ha laza, nagyobb szorítást.
+- **{{ui:lightLetters.section.strip}}:** válaszd ki a szélességét; a legtöbb 8 vagy 10 mm széles. Laposan fektetve egyenesen az előlapra világít, de a szokásos szalag nem hajlik oldalra, ezért az íveknél vágd el a jelöléseknél. {{ui:lightLetters.stripPlace.wall}} minden kanyart követ, és vékonyabb betűkben is elfér. Horony vagy alacsony sínek mutathatják meg, hová kerül. Széles formában, például egy szívben, több sorban fut.
+- **{{ui:lightLetters.section.mounting}}:** lyuk a kábelnek az első vagy minden betűben, nyílások betűtől betűig, a hátlapon pedig csavarlyukak vagy kulcslyukak. Az {{ui:lightLetters.base}} egy mögöttük futó léccel, a kontúrjukat követő lappal vagy egy téglalappal fogja össze a betűket; nélküle minden betű külön test, ez a tárgyasztalnál nagyobb feliratokhoz jó.
+- **{{ui:lightLetters.layout}}:** a {{ui:lightLetters.layout.print}} minden alkatrészt laposan fektet le, készen a szeletelőnek. Az {{ui:lightLetters.layout.assembled}} a kész feliratot mutatja.
+
+A {{ui:lightLetters.ok}} pontos CAD-testekként, egy kötegben építi meg a részeket. Egy 3MF- vagy STEP-fájlban ezek külön testek, a házak sötétek, az előlapok világosak. A felirat megőrzi a beállításait: a tulajdonságai között a {{ui:lightLetters.edit}} újra megnyitja az ablakot, és a feliratot ott készíti el újra, ahol áll.
+
+Néhány tipp az összerakáshoz: a sötét vagy fekete ház bent tartja a fényt, a legfényesebb pedig a fehér szalag fehér előlap alatt. Tedd be a szalagot, mielőtt rányomod az előlapokat, és előtte próbáld ki. Csak törpefeszültségű szalagot használj (5, 12 vagy 24 V) hozzá illő tápegységgel, és soha ne vezess hálózati feszültséget nyomtatott házba. A PLA kb. 55 °C-on meglágyul; erős fényű szalaghoz, felmelegedő kirakatba vagy kültérre jobb választás a PETG vagy az ASA.
+
 ## Szöveg körív mentén
 
 A felirat ne egyenesen fusson, hanem kövesse egy érme, egy fedél vagy egy gyűrű szélét? Erre való az {{ui:prop.textCurved}} beállítás.

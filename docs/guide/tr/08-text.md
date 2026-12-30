@@ -197,6 +197,27 @@ Ayarlarının en üstündeki {{ui:qrCode.title}} kartı metni içerir. Metni de�
 
 Kodu yazdırmadan önce ve yazdırdıktan sonra bir kez daha telefonunuzla tarayın. Açık zemin üzerine koyu renk en iyi şekilde okunur; koyu bir plaka üzerindeki açık renkli kod her telefon tarafından okunmaz.
 
+## Işıklı harfler
+
+{{ui:shape.lightLetters}}, ışıklı bir tabelanın parçalarını yapar: bir dükkânın adı, kafe için OPEN, yatağın üstünde bir çocuğun adı. Her harf, içi boş ve LED şeride yer olan bir kasaya ve bunun önüne gelen açık renkli bir kapağa dönüşür.
+
+Şekil kütüphanesinden {{ui:shape.lightLetters}} öğesini seçin, kelimelerinizi {{ui:lightLetters.text}} alanına yazın ve bir yazı tipi seçin. Kendi yazı tipleriniz de olur; Enter yeni bir satır başlatır. Resim tabelayı yanarken gösterir: noktalar LED'lerdir, harflerin arasındaki açıklıklardan kablo geçer ve şeridiniz için fazla dar olan çizgiler kırmızıya döner. Resmin altındaki not bu harfleri belirtir ve şeridin hangi harf yüksekliğinden itibaren her yere sığdığını söyler.
+
+![Işıklı harfler penceresi: yazılan kelime ve resimde, LED şeridin izlediği yolla birlikte yanan tabela.](shot:light-letters)
+
+Metin yerine bir {{ui:lightLetters.source.outline}} da alabilirsiniz: önce kalp, eskiz ya da içe aktarılmış bir logo gibi düz bir gövde seçip {{ui:lightLetters.useSelection}} düğmesine tıklayın ya da bir SVG dosyası seçin.
+
+- **{{ui:lightLetters.depth}}:** LED'ler kapağa çok yakınsa tek tek nokta olarak görünür. Kabaca bir kural: kapağın LED'lere uzaklığı, en az iki LED'in arasındaki kadar olmalıdır; metrede 60 LED için yaklaşık 17 mm, 120 LED için 8 mm. COB şeritlerde noktalar görünmez, bu yüzden daha yakın durabilirler. Resmin altındaki not bunu tabelanız için hesaplar.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, o zaman kenarı da ışık verir; ya da {{ui:lightLetters.cover.in}}, duvarla aynı hizada ve koyu bir kenarla. Beyaz ya da yarı saydam filamentle, 1–2 mm kalınlığında basın. {{ui:lightLetters.cover.fused}} seçeneği birden çok renkle basan yazıcılar içindir: kapak ve duvar tek parça çıkar, şeridi taşıyan arka panel ise arkadan bastırılarak takılır.
+- **{{ui:lightLetters.clearance}}** ve **{{ui:lightLetters.grip}}:** Yazıcınızın boşluğunu [uyum testiyle](chapter:printing) ölçtüyseniz başlangıç değeri oradan gelir. Kapaktaki küçük nervürler onu yapıştırıcısız tutar. Önce tek bir harf basın: kapak çok sıkıysa boşluğu, gevşekse tutuşu artırın.
+- **{{ui:lightLetters.section.strip}}:** Genişliğini seçin; çoğu 8 veya 10 mm'dir. Yatık şerit doğrudan kapağa ışık verir, ama sıradan bir şerit yana doğru bükülmez; bu yüzden kıvrımlarda onu işaretli yerlerinden kesin. {{ui:lightLetters.stripPlace.wall}} durduğunda her kıvrımı izler ve daha ince harflere de sığar. Bir oluk ya da alçak raylar nereye geleceğini gösterebilir. Kalp gibi geniş bir şekilde birkaç sıra hâlinde döşenir.
+- **{{ui:lightLetters.section.mounting}}:** İlk harfte ya da her harfte kablo için bir delik, harften harfe açıklıklar ve arka panelde vida ya da anahtar delikleri. {{ui:lightLetters.base}} harfleri arkadan geçen bir çıtayla, konturlarını izleyen bir plakayla ya da bir dikdörtgenle birleştirir; bağlantı yoksa her harf ayrı bir gövdedir, bu da baskı tablasından büyük tabelalar için uygundur.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} seçeneği her parçayı dilimleyiciye hazır olarak yatık dizer. {{ui:lightLetters.layout.assembled}} seçeneği bitmiş tabelayı gösterir.
+
+{{ui:lightLetters.ok}} düğmesi parçaları tam CAD gövdeleri olarak tek bir pakette oluşturur. 3MF veya STEP dosyasında bunlar ayrı gövdelerdir: kasalar koyu, kapaklar açık renklidir. Tabela ayarlarını saklar: özelliklerindeki {{ui:lightLetters.edit}} düğmesi pencereyi yeniden açar ve tabelayı durduğu yerde yeniden oluşturur.
+
+Yapım için birkaç ipucu: koyu ya da siyah bir kasa ışığı içeride tutar; en parlak sonuç beyaz kapağın altındaki beyaz şeritle elde edilir. Şeridi kapakları bastırıp takmadan önce yerleştirin ve önceden deneyin. Yalnızca düşük gerilimli şeritleri (5, 12 veya 24 V) uygun bir güç kaynağıyla kullanın; basılmış bir kasada asla şebeke gerilimi kullanmayın. PLA yaklaşık 55 °C'de yumuşar; parlak şeritler, sıcak bir vitrin ya da dış mekân için PETG veya ASA daha iyi bir seçimdir.
+
 ## Dairesel yay üzerinde metin
 
 Yazının düz ilerlemesi yerine bir madeni paranın, kapağın veya yüzüğün kenarını takip etmesini mi istiyorsunuz? Bunun için {{ui:prop.textCurved}} ayarı vardır.

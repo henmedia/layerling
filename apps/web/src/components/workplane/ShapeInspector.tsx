@@ -570,7 +570,7 @@ import { TEXT_FILL_CHOICES, textFillChoice, textStrokeForChoice, type TextFillCh
 import { apartAlong, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, spreadSameSideKeyrings, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH, MIN_FLUSH_FLOOR } from "@/lib/flushLayers";
 import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
-import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, missingFontCharacters, startingTextPath, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_RADIUS, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_RADIUS, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, startingTextPath, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_RADIUS, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_RADIUS, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
 import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_LINES, MAX_TEXT_BLOCK_STEP, MIN_TEXT_BLOCK_STEP, TEXT_BLOCK_ALIGNS, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { addTextLayer, MAX_LETTER_SIZE, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, textWordsPatch, type NameTagStack } from "@/lib/nameTag";
@@ -584,6 +584,7 @@ import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength,
 import { BLEND_DETAILS, BLEND_RADIUS, drawnBlendRadius } from "@/lib/blendLimits";
 import { widestRadiusOfBlend } from "@/lib/editorBooleans";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
+import type { LightLettersSettings } from "@/lib/lightLetters";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleMinThickness, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, frenchCleatMaxHead, frenchCleatMaxScrews, frenchCleatMinHeight, frenchCleatSize, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
@@ -642,7 +643,8 @@ import { ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconTagFitCount
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
 import { PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, type PicturePaintSettings } from "@/lib/picturePaint";
 import { DEFAULT_TEXT_LOGO_COLOR, MAX_TEXT_LOGO_SIZE, MIN_TEXT_LOGO_SIZE, TEXT_LOGO_PLACES, textTakesLogo } from "@/lib/textLogo";
-import { customFontList, ensureJapaneseGlyphs, textFontLabel } from "@/lib/textFonts";
+import { customFontList, textFontLabel } from "@/lib/textFonts";
+import { missingFontHint, textFontOptions } from "@/lib/textFontOptions";
 import { SURFACE_TEXT_FONTS } from "@/lib/surfaceTextOutline";
 import { MIN_SLOT_END_RATIO, normalizeSlotEndRatio, taperedSlotOutline } from "@/lib/slotGeometry";
 import { loftEffectiveLips, loftLipLimit, loftMeasures, loftMiddleRange, loftMiddlesWithCount, MAX_LOFT_MIDDLES, normalizeLoftThrough, loftShapePatch, loftTiltLimit, loftWallLimits, MAX_LOFT_SEGMENTS, MIN_LOFT_TOP_WALL, MAX_LOFT_SIDES, MAX_LOFT_TWIST, MIN_LOFT_SEGMENTS, MIN_LOFT_SIDES, MIN_LOFT_SIZE, normalizeLoftOutline, type LoftMeasures } from "@/lib/loftGeometry";
@@ -890,7 +892,6 @@ import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normaliz
 import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
 import type { BlendDetail, TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
-import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
 import { ColorKeepRows } from "@/components/workplane/ColorKeepRows";
@@ -11688,20 +11689,6 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
   ];
 }
 
-/** A hint naming characters the font lacks and draws "?" for, or undefined when all are there. */
-function missingFontHint(
-  text: string,
-  fontName: string | undefined,
-  options?: { vertical?: boolean; multiline?: boolean },
-): string | undefined {
-  if (!text.trim()) return undefined;
-  ensureJapaneseGlyphs(text);
-  const { characters, more } = missingFontCharacters(text, fontName, options);
-  if (!characters.length) return undefined;
-  const chars = `${characters.join(", ")}${more ? ", …" : ""}`;
-  return tPlural(more ? characters.length + 1 : characters.length, "prop.textMissingChar", "prop.textMissingChars", { chars });
-}
-
 /**
  * The text's font: the built-in ones, then the fonts of one's own this browser keeps or the open
  * design brought along, and "Your own fonts …" to add one. A font the design names but nobody
@@ -11716,14 +11703,7 @@ function textFontProperty(
   const current = shape.font ?? "Multilanguage";
   // The words of the text itself, so the list shows how they will look.
   const sample = typeof shape.text === "string" ? shape.text : "";
-  const builtIn = t("font.builtInGroup");
-  const own = t("font.customGroup");
-  const options: SelectPropertyOption[] = [
-    ...BUILT_IN_TEXT_FONTS.map((value) => ({ value, label: value, group: builtIn })),
-    ...customFontList().map((font) => ({ value: font.id, label: font.name, group: own })),
-  ];
-  if (!options.some((option) => option.value === current)) options.push({ value: current, label: textFontLabel(current) ?? t("font.missing"), group: own });
-  options.push({ value: FONT_MANAGER_OPTION, label: t("font.manage"), group: own });
+  const options: SelectPropertyOption[] = textFontOptions(current);
   const missingWarning = missing === false
     ? undefined
     : missingFontHint(
@@ -11921,6 +11901,7 @@ export function ShapeInspector({
   frenchCleat,
   energyChain,
   toolInsert,
+  lightLetters,
   referenceImage,
   onArchPartCutout,
   onPanelScaleHole,
@@ -12065,6 +12046,7 @@ export function ShapeInspector({
   energyChain?: EnergyChainControls | null;
   /** The tool insert card's wiring (Discussion #2427), for a tool insert; null for anything else. */
   toolInsert?: ToolInsertControls | null;
+  lightLetters?: LightLettersControls | null;
   /** The reference image card's wiring (#680), for a reference image; null for anything else. */
   referenceImage?: ReferenceImageControls | null;
   /** Lays a building part's cutout beside it (archPartCutoutShape); missing where that cannot be done. */
@@ -12925,6 +12907,7 @@ export function ShapeInspector({
         </div>
       ) : null}
       {energyChain ? <EnergyChainCard key={`energy-chain-${shape.id}`} shapeId={shape.id} controls={energyChain} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {lightLetters ? <LightLettersCard key={`light-letters-${shape.id}`} shapeId={shape.id} controls={lightLetters} workspace={workspace} disabled={frozen} /> : null}
       {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} workspace={workspace} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {frenchCleat ? <FrenchCleatCard key={`french-cleat-${shape.id}`} shapeId={shape.id} controls={frenchCleat} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -15752,6 +15735,43 @@ function ToolInsertCard({ shapeId, controls, workspace, disabled }: { shapeId: s
           <button className="inspector-action-button" type="button" disabled={disabled} data-testid="tool-insert-card-edit" onClick={controls.onEdit}>
             <SlidersHorizontal size={17} strokeWidth={2.5} />
             <span>{t("toolInsert.edit")}</span>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The light letters card's wiring: what the sign was made with, and opening its window again. */
+export type LightLettersControls = { settings: LightLettersSettings; onEdit: () => void };
+
+/** The light letters card, open and first: what the sign says and how large it is, and the button that opens its window again. */
+function LightLettersCard({ shapeId, controls, workspace, disabled }: { shapeId: string; controls: LightLettersControls; workspace: WorkplaneWorkspaceSettings; disabled: boolean }) {
+  const [open, setOpen] = useState(true);
+  const { settings } = controls;
+  const summary = t("lightLetters.cardSummary", {
+    name: settings.source === "text" ? settings.text.replace(/\s*\n\s*/g, " / ") : t("lightLetters.source.outline"),
+    height: formatInspectorLength(settings.height, workspace, 1),
+    depth: formatInspectorLength(settings.depth, workspace, 1),
+  });
+  return (
+    <div className={`property-card name-tag-card light-letters-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`light-letters-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("shape.lightLetters")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? (
+        <p className="name-tag-hint">
+          {t("lightLetters.cardHint")}
+          <GuideHelpLink chapter="text" section="lightLetters" className="inspector-help-link" />
+        </p>
+      ) : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`light-letters-${shapeId}`}>
+          <p className="name-tag-hint" data-testid="light-letters-card-summary">{summary}</p>
+          <button className="inspector-action-button" type="button" disabled={disabled} data-testid="light-letters-card-edit" onClick={controls.onEdit}>
+            <SlidersHorizontal size={17} strokeWidth={2.5} />
+            <span>{t("lightLetters.edit")}</span>
           </button>
         </div>
       ) : null}

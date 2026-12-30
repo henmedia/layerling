@@ -343,7 +343,7 @@ function advanceOf(font: Font, char: string, size: number): number {
 }
 
 /** Height of a capital above the baseline - the band a line of text occupies. */
-function capHeightOf(font: Font, size: number): number {
+export function capHeightOf(font: Font, size: number): number {
   const shapes = font.generateShapes("H", size);
   let top = 0;
   shapes.forEach((outline) => outline.getPoints().forEach((point) => { top = Math.max(top, point.y); }));

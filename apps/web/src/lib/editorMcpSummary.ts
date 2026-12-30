@@ -419,6 +419,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
     // The settings only: the pockets' outlines are long and say nothing a caller needs.
     ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
+    // A glowing sign: its settings; an outline it was made from is long too, so only whether there is one.
+    ...(shape.lightLetters ? { lightLetters: { settings: shape.lightLetters.settings, ...(shape.lightLetters.outline ? { outline: true as const } : {}) } } : {}),
     // A surface texture: its settings (without raw pixel data or letter outlines), masks as a count, and whether it can still be changed.
     ...(shape.surfaceTexture ? { surfaceTexture: mcpSurfaceTextureSummary(shape) } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),

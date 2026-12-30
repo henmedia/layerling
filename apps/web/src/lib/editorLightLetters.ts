@@ -1,0 +1,324 @@
+import { cadShapeFromPrisms } from "@/lib/editorSketchCad";
+import { groupedShape } from "@/lib/editorBooleans";
+import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
+import { t } from "@/lib/i18n";
+import { isProgramLoadError } from "@/lib/programLoadError";
+import { clearanceMeshShape } from "@/lib/clearanceCheck";
+import { createLocalId } from "@/lib/localIds";
+import { formatCurrentLengthWithUnit } from "@/lib/measurementUnits";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
+import { lightOutlineSize, normalizeLightLettersRecord, normalizeLightLettersSettings, normalizeLightOutline, type LightLettersRecord, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
+import { lightLettersPlan, MAX_LIGHT_LETTER_PIECES, type LightLayer, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
+import { carryShapePivot } from "@/lib/rotationPivot";
+import { outlineSketchProfile } from "@/lib/sectionSketch";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
+import type { SketchPrism } from "@/lib/sketchCadTypes";
+import { sketchProfileFromSvg } from "@/lib/svgSketch";
+import { loadGlyphsForText, loadTextFonts } from "@/lib/textFonts";
+import { svgUnitInMm } from "@/lib/toolInsert";
+import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
+import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
+import type { ManifoldToplevel } from "manifold-3d";
+
+/** A dark housing, whose sides let little light through, and a warm white cover. */
+export const LIGHT_HOUSING_COLOR = "#2f3640";
+export const LIGHT_COVER_COLOR = "#ffecb8";
+/** The room between two parts laid out to print, in mm. */
+const PRINT_GAP = 5;
+/** Parts are laid out in rows on a plate as wide as this where the printer's is not known. */
+const PLATE_WIDTH = 256;
+/** Finer than a sketch body: a cover has 0.2 mm of room, and facets a twentieth off would eat a quarter of that. */
+const DEFLECTION = { linear: 0.015, angular: 0.3 };
+
+/** Waits for the letters a sign needs; without it a letter still to come is drawn as "?". */
+export async function loadLightLetterFonts(settings: Pick<LightLettersSettings, "source" | "text" | "font">) {
+  if (settings.source !== "text") return;
+  await loadTextFonts();
+  await loadGlyphsForText(settings.text, settings.font);
+}
+
+/**
+ * The outlines of a sketch - a body's footprint, a drawing - as the outline of a sign: its curves drawn finely, so a small
+ * heart made a large sign stays round. Null when it encloses nothing, or has more points than a sign keeps.
+ */
+export function lightOutlineFromProfile(profile: SketchProfile): LightOutline | null {
+  const rings = cadSketchRegions(profile).flatMap(({ outer, holes }) => [outer, ...holes]).map((path) => finelySampledPath(path).map(({ x, z }): [number, number] => [x, z]));
+  return normalizeLightOutline({ rings });
+}
+
+/** The outline of an SVG drawing and how high it is as the file states its units, in mm; throws with a sentence when it has none. */
+export function lightOutlineFromSvg(source: string): { outline: LightOutline; height: number } {
+  let profile: SketchProfile | null = null;
+  try {
+    profile = sketchProfileFromSvg(source, true);
+  } catch {
+    profile = null;
+  }
+  const outline = profile ? lightOutlineFromProfile(profile) : null;
+  if (!outline) throw new Error(t("lightLetters.outlineUnreadable"));
+  return { outline, height: lightOutlineSize(outline).height * svgUnitInMm(source) };
+}
+
+/** The outlines a body stands on, as a slice through its foot gives them: round parts are found again as true arcs first. */
+export function lightOutlineFromLoops(loops: ReadonlyArray<ReadonlyArray<readonly [number, number]>>): LightOutline | null {
+  const { profile } = outlineSketchProfile(loops);
+  return (profile && lightOutlineFromProfile(profile)) ?? normalizeLightOutline({ rings: loops });
+}
+
+/** The sentence for a sign that cannot be made as it is set, or null. */
+export function lightLettersProblemText(plan: LightLettersPlan, settings: LightLettersSettings) {
+  if (plan.problem === "empty") return t(settings.source === "text" ? "lightLetters.problem.empty" : "lightLetters.problem.noOutline");
+  if (plan.problem === "solid") return t("lightLetters.problem.solid");
+  if (plan.problem === "shallow") return t("lightLetters.problem.shallow", { depth: formatCurrentLengthWithUnit(plan.leastDepth) });
+  if (plan.problem === "large") return t("lightLetters.problem.large", { count: MAX_LIGHT_LETTER_PIECES });
+  return null;
+}
+
+type Pose = { x: number; z: number; /** Lying on its front: turned over about the line it stands on, as it is printed. */ over: boolean; /** The level that comes to lie on the plate. */ ground: number };
+
+/** A part's layers as it lies: moved, and turned over where it is printed on its front. */
+function posedLayers(part: LightPart, pose: Pose): LightLayer[] {
+  return part.layers.map((layer) => ({
+    op: layer.op,
+    from: pose.over ? pose.ground - layer.to : layer.from - pose.ground,
+    to: pose.over ? pose.ground - layer.from : layer.to - pose.ground,
+    rings: layer.rings.map((ring): LightRing => {
+      const moved = ring.map(([x, z]): [number, number] => [x + pose.x, (pose.over ? -z : z) + pose.z]);
+      return pose.over ? moved.reverse() : moved;
+    }),
+  }));
+}
+
+/** The layers as one closed mesh, and the volume it holds: what the exact body is measured against, and what stands in for it where the CAD kernel makes none. */
+function stackMesh(runtime: ManifoldToplevel, layers: readonly LightLayer[]): { volume: number; positions: Float32Array } | null {
+  const made: unknown[] = [];
+  const keep = <T,>(one: T): T => {
+    made.push(one);
+    return one;
+  };
+  try {
+    let body: InstanceType<ManifoldToplevel["Manifold"]> | null = null;
+    for (const layer of layers) {
+      const section = keep(new runtime.CrossSection(layer.rings, "EvenOdd"));
+      if (section.isEmpty()) continue;
+      const pulled = keep(keep(section.extrude(layer.to - layer.from)).translate([0, 0, layer.from]));
+      if (layer.op === "add") body = body ? keep(body.add(pulled)) : pulled;
+      else if (body) body = keep(body.subtract(pulled));
+    }
+    if (!body || body.isEmpty()) return null;
+    const mesh = body.getMesh();
+    const positions = new Float32Array(mesh.triVerts.length * 3);
+    // The outline lies in x and z and is pulled up along the kernel's z: up is y here, which turns the triangles over.
+    for (let corner = 0; corner < mesh.triVerts.length; corner += 1) {
+      const triangle = corner - (corner % 3);
+      const vertex = mesh.triVerts[triangle + [0, 2, 1][corner % 3]] * mesh.numProp;
+      positions[corner * 3] = mesh.vertProperties[vertex];
+      positions[corner * 3 + 1] = mesh.vertProperties[vertex + 2];
+      positions[corner * 3 + 2] = mesh.vertProperties[vertex + 1];
+    }
+    return { volume: body.volume(), positions };
+  } catch (error) {
+    if (noteManifoldFault(error)) throw error;
+    return null;
+  } finally {
+    new Set(made).forEach(freeManifold);
+  }
+}
+
+/** A part as a body where it lies: exact, its round walls true arcs, or its mesh where the CAD kernel cannot build it. */
+async function partShape(runtime: ManifoldToplevel, layers: LightLayer[], name: string, color: string): Promise<WorkplaneShape> {
+  const mesh = stackMesh(runtime, layers);
+  if (!mesh) throw new Error(t("lightLetters.failed"));
+  const prisms: SketchPrism[] = [];
+  for (const layer of layers) {
+    const { profile } = outlineSketchProfile(layer.rings);
+    if (!profile) break;
+    prisms.push({ op: layer.op, profile, from: layer.from, to: layer.to });
+  }
+  let body: WorkplaneShape | null = null;
+  if (prisms.length === layers.length) {
+    try {
+      const built = await cadShapeFromPrisms(prisms, mesh.volume, DEFLECTION);
+      // Its facets are measured too: they are what is seen and printed.
+      if (built?.importedMesh && Math.abs(triangleVolume(built.importedMesh.positions) - mesh.volume) <= Math.max(0.004 * mesh.volume, 1)) body = built;
+    } catch (error) {
+      // A program file that is missing is said; anything else leaves the mesh.
+      if (isProgramLoadError(error)) throw error;
+    }
+  }
+  body ??= clearanceMeshShape(createLocalId("light-letters"), name, color, mesh.positions);
+  if (!body) throw new Error(t("lightLetters.failed"));
+  return canonicalizeShape({ ...body, id: createLocalId("light-letters"), name, color, hole: false });
+}
+
+function triangleVolume(positions: ArrayLike<number>) {
+  let six = 0;
+  for (let index = 0; index + 8 < positions.length; index += 9) {
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = [positions[index], positions[index + 1], positions[index + 2], positions[index + 3], positions[index + 4], positions[index + 5], positions[index + 6], positions[index + 7], positions[index + 8]];
+    six += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+  }
+  return Math.abs(six / 6);
+}
+
+/** A part's name, with its letter. */
+export function lightPartName(part: Pick<LightPart, "role" | "label">) {
+  const kind = t(`lightLetters.part.${part.role}`);
+  return part.label ? t("lightLetters.part.named", { part: kind, letter: part.label }) : kind;
+}
+
+type Item = { parts: LightPart[]; over: boolean; line: number };
+
+/** The bodies of a sign that lie on the plate as one piece each: a housing, a cover, or a front with its wall. */
+function printedItems(plan: LightLettersPlan): Item[] {
+  const line = (part: LightPart) => (part.letter < 0 ? -1 : plan.letters[part.letter].line);
+  const lower = plan.parts.filter(({ role }) => role === "housing" || role === "back").map((part): Item => ({ parts: [part], over: false, line: line(part) }));
+  const covers = plan.parts.filter(({ role }) => role === "cover").map((part): Item => ({ parts: [part], over: true, line: line(part) }));
+  // A front in one piece with its wall prints lying on its face, so the light colour is the first layers.
+  const fronts = plan.parts.filter(({ role }) => role === "wall").map((wall): Item => ({ parts: [wall, ...plan.parts.filter(({ role, letter }) => role === "face" && letter === wall.letter)], over: true, line: line(wall) }));
+  return [...fronts, ...lower, ...covers];
+}
+
+/**
+ * Where every part lies: put together where the plan has it, or side by side on the plate, the housings open side up and
+ * the covers on their faces, line by line as they are read, in rows no wider than the plate.
+ */
+export function lightLetterPoses(plan: LightLettersPlan, settings: LightLettersSettings, plateWidth = PLATE_WIDTH): Map<LightPart, Pose> {
+  const poses = new Map<LightPart, Pose>();
+  if (settings.layout === "assembled") {
+    for (const part of plan.parts) poses.set(part, { x: 0, z: 0, over: false, ground: 0 });
+    return poses;
+  }
+  type Placed = { item: Item; left: number; box: { minX: number; maxX: number; minZ: number; maxZ: number } };
+  const rows: Placed[][] = [];
+  let before: Item | null = null;
+  for (const item of printedItems(plan)) {
+    const boxes = item.parts.map(({ box }) => box);
+    const [minZ, maxZ] = [Math.min(...boxes.map((box) => box.minZ)), Math.max(...boxes.map((box) => box.maxZ))];
+    const box = { minX: Math.min(...boxes.map((one) => one.minX)), maxX: Math.max(...boxes.map((one) => one.maxX)), minZ: item.over ? -maxZ : minZ, maxZ: item.over ? -minZ : maxZ };
+    const row = rows.at(-1);
+    const last = row?.at(-1);
+    const left = last ? last.left + (last.box.maxX - last.box.minX) + PRINT_GAP : 0;
+    const same = before && before.line === item.line && before.parts[0].role === item.parts[0].role;
+    if (row && same && left + box.maxX - box.minX <= plateWidth) row.push({ item, left, box });
+    else rows.push([{ item, left: 0, box }]);
+    before = item;
+  }
+  // Every row on the middle, one below the other, the letters of a row on one line.
+  let z = 0;
+  const total = rows.reduce((sum, row) => sum + Math.max(...row.map(({ box }) => box.maxZ)) - Math.min(...row.map(({ box }) => box.minZ)) + PRINT_GAP, -PRINT_GAP);
+  for (const row of rows) {
+    const width = row[row.length - 1].left + row[row.length - 1].box.maxX - row[row.length - 1].box.minX;
+    const top = Math.min(...row.map(({ box }) => box.minZ));
+    const bottom = Math.max(...row.map(({ box }) => box.maxZ));
+    for (const { item, left, box } of row) {
+      const ground = item.over ? Math.max(...item.parts.map((part) => part.top)) : Math.min(...item.parts.map((part) => part.bottom));
+      for (const part of item.parts) poses.set(part, { x: left - width / 2 - box.minX, z: z - total / 2 - top, over: item.over, ground });
+    }
+    z += bottom - top + PRINT_GAP;
+  }
+  return poses;
+}
+
+export type LightLettersOptions = {
+  /** How wide the printer's plate is, in mm: the parts are laid out in rows on it. */
+  plateWidth?: number;
+  colors?: { housing: string; cover: string };
+  signal?: AbortSignal;
+  /** Told after every part that is built. */
+  onProgress?: (done: number, total: number) => void;
+};
+
+/**
+ * A glowing sign as a new shape standing on the middle of the plate: a housing and a cover for every letter, each a body
+ * of its own with its own colour, held together as a bundle. A front printed in one piece with its wall is a group of the
+ * two in their two colours, with the back as a body of its own. The bundle keeps the settings (`lightLetters`), so the
+ * properties panel can open the window again and make the sign anew. Throws with a sentence when it cannot be made.
+ */
+export async function lightLettersShape(input: LightLettersSettings, outline: LightOutline | null, { plateWidth, colors, signal, onProgress }: LightLettersOptions = {}): Promise<WorkplaneShape> {
+  const settings = normalizeLightLettersSettings(input);
+  const stopped = () => {
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  };
+  await loadLightLetterFonts(settings);
+  stopped();
+  const runtime = await getManifoldRuntime();
+  stopped();
+  const plan = lightLettersPlan(runtime, settings, outline);
+  const problem = lightLettersProblemText(plan, settings);
+  if (problem) throw new Error(problem);
+  const poses = lightLetterPoses(plan, settings, plateWidth);
+  const housing = colors?.housing ?? LIGHT_HOUSING_COLOR;
+  const cover = colors?.cover ?? LIGHT_COVER_COLOR;
+  const bodies = new Map<LightPart, WorkplaneShape>();
+  for (const part of plan.parts) {
+    const light = part.role === "cover" || part.role === "face";
+    const body = await partShape(runtime, posedLayers(part, poses.get(part)!), lightPartName(part), light ? cover : housing);
+    // Laid out to print a cover shows its lip and its ribs, which a light of its own would drown.
+    bodies.set(part, light && settings.lit && settings.layout === "assembled" ? { ...body, finish: "glow" } : body);
+    stopped();
+    onProgress?.(bodies.size, plan.parts.length);
+  }
+  const members = plan.parts.flatMap((part): WorkplaneShape[] => {
+    const body = bodies.get(part)!;
+    if (part.role === "face") return [];
+    if (part.role !== "wall") return [body];
+    const face = plan.parts.find((other) => other.role === "face" && other.letter === part.letter);
+    const front = face ? groupedShape([body, bodies.get(face)!]) : null;
+    if (!front) return [body];
+    return [canonicalizeShape({ ...front, id: createLocalId("light-letters"), name: t("lightLetters.part.named", { part: t("lightLetters.part.front"), letter: part.label }), groupOperation: "group", multicolor: true })];
+  });
+  // Housings and fronts first, covers and backs after them: colours changed by hand are read off in this order (lightLetterColors).
+  const upper = (shape: WorkplaneShape) => plan.parts.some((part) => bodies.get(part) === shape && (part.role === "cover" || part.role === "back"));
+  const bundle = groupedShape([...members.filter((shape) => !upper(shape)), ...members.filter(upper)]);
+  if (!bundle) throw new Error(t("lightLetters.failed"));
+  const kept: LightLettersRecord = { settings, ...(settings.source === "outline" && outline ? { outline: { rings: outline.rings.map((ring) => ring.map(([x, z]): [number, number] => [x, z])) } } : {}) };
+  return canonicalizeShape({ ...bundle, id: createLocalId("light-letters"), name: "Light letters", groupOperation: "bundle", x: 0, z: 0, elevation: 0, lightLetters: kept });
+}
+
+/** What a shape keeps of how its sign was made, or null for any other shape. */
+export function lightLettersOf(shape: WorkplaneShape | null | undefined): LightLettersRecord | null {
+  return shape?.lightLetters ? normalizeLightLettersRecord(shape.lightLetters) : null;
+}
+
+/** The two colours a sign has now, so one painted another colour keeps it when it is made anew. */
+export function lightLetterColors(shape: WorkplaneShape): { housing: string; cover: string } | undefined {
+  const parts = shape.groupedShapes;
+  if (!parts?.length) return undefined;
+  const [first, last] = [parts[0], parts[parts.length - 1]];
+  const front = first.groupedShapes;
+  if (front?.length === 2) return { housing: front[0].color, cover: front[1].color };
+  return { housing: first.color, cover: last.color };
+}
+
+/**
+ * A sign made again with new settings where the old one stood: same id, name, place, turn and state, its bottom where the
+ * old one's was, and its colours. What was changed inside the bundle by hand is made anew.
+ */
+export async function regeneratedLightLettersShape(old: WorkplaneShape, settings: LightLettersSettings, outline: LightOutline | null, options: LightLettersOptions = {}): Promise<WorkplaneShape> {
+  const built = await lightLettersShape(settings, outline, { ...options, colors: options.colors ?? lightLetterColors(old) });
+  const base = {
+    ...built,
+    id: old.id,
+    name: old.name,
+    x: old.x,
+    z: old.z,
+    elevation: old.elevation ?? 0,
+    rotation: old.rotation,
+    rotationX: old.rotationX,
+    rotationZ: old.rotationZ,
+    mirrorX: old.mirrorX,
+    mirrorY: old.mirrorY,
+    mirrorZ: old.mirrorZ,
+    hole: old.hole,
+    locked: old.locked,
+    hidden: old.hidden,
+    ...(old.formulas ? { formulas: old.formulas } : {}),
+  };
+  let placed = canonicalizeShape(carryPreservedShapeMetadata(old, old.hole ? withHoleMode(base, true) : base));
+  if (old.rotationX || old.rotationZ) {
+    const deltaY = meshAabb(old).minY - meshAabb(placed).minY;
+    if (Number.isFinite(deltaY) && Math.abs(deltaY) > 1e-9) placed = canonicalizeShape({ ...placed, elevation: (placed.elevation ?? 0) + deltaY });
+  }
+  return canonicalizeShape(carryShapePivot(old, placed));
+}

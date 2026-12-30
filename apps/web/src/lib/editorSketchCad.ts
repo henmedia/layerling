@@ -26,7 +26,7 @@ import { keyringSketchProfile } from "@/lib/sketchKeyring";
 import { bakedSketchPose, placeKeepingBase, sketchBodyAnchor } from "@/lib/sketchPlacement";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
-import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildResponse } from "@/lib/sketchCadTypes";
+import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildResponse, type SketchPrism } from "@/lib/sketchCadTypes";
 import { insetSketchProfile } from "@/lib/faceTool";
 import type { SketchInset, SketchOperation, SketchProfile, SketchRevolveSettings, SketchStroke, WorkplaneShape } from "@/types/layerling";
 import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshForShape, shapePlacementOf } from "@/lib/editorMeshCore";
@@ -327,6 +327,18 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   if (!shape) throw new Error(t("sketch.solidEmpty"));
   // Built in the sketch's own coordinates, not baked where a body stands: no pose to keep.
   return withExtrudeDeformsKept({ ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchPose: undefined }, existing);
+}
+
+/**
+ * A body built in straight layers (cadPrismStack.ts), exact, standing where its outlines lie; `volume` is what it holds, and
+ * `deflection` how finely it is cut into facets.
+ */
+export async function cadShapeFromPrisms(prisms: SketchPrism[], volume: number, deflection: CadModifierDeflection): Promise<WorkplaneShape | null> {
+  const height = Math.max(MIN_SHAPE_DIMENSION, ...prisms.filter(({ op }) => op === "add").map(({ to }) => to));
+  const response = await requestSketchCad({ type: "build", profile: prisms[0].profile, height, prisms, volume, deflection });
+  if (response.type === "error") throw new Error(response.message);
+  const stand = canonicalizeShape({ id: createLocalId("prisms"), name: "Mesh", kind: "mesh" as const, color: "#d41721", x: 0, z: 0, size: 1, width: 1, depth: 1, height, rotation: 0 });
+  return shapeFromCadMesh(stand, response.positions, response.normals, response.indices, response.brep, response.deflection ?? deflection, { x: false, y: false, z: false });
 }
 
 /** The offset body of a name tag with a cable channel (tagCableOffset.ts): its outline pulled up, the channel cut along it. No sketch to edit. */

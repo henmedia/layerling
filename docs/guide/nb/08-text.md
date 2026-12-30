@@ -197,6 +197,27 @@ Kortet {{ui:qrCode.title}} øverst i innstillingene inneholder teksten. Endre de
 
 Skann koden med mobilen før du skriver den ut, og én gang til etter utskrift. Mørkt på lyst leses best; en lys kode på en mørk plate leses ikke av alle telefoner.
 
+## Lysbokstaver
+
+{{ui:shape.lightLetters}} lager delene til et lysskilt: navnet på en butikk, OPEN til kafeen, navnet til et barn over sengen. Hver bokstav blir et kabinett, hult inni med plass til en LED-stripe, og et lyst deksel som settes på forsiden.
+
+Velg {{ui:shape.lightLetters}} i formbiblioteket, skriv inn ordene dine under {{ui:lightLetters.text}} og velg en skrifttype. Egne skrifttyper fungerer også, og Enter starter en ny linje. Bildet viser skiltet tent: prikkene er LED-ene, gjennom åpningene mellom bokstavene går kabelen, og streker som er for smale for stripen din, blir røde. En merknad under bildet nevner disse bokstavene og sier fra hvilken bokstavhøyde stripen får plass overalt.
+
+![Vinduet for lysbokstaver: ordet er skrevet inn, og bildet viser skiltet tent med veien til LED-stripen.](shot:light-letters)
+
+I stedet for en tekst kan du bruke et {{ui:lightLetters.source.outline}}: velg først et flatt legeme, for eksempel et hjerte, en skisse eller en importert logo, og klikk på {{ui:lightLetters.useSelection}}, eller velg en SVG-fil.
+
+- **{{ui:lightLetters.depth}}:** LED-ene synes som enkeltprikker når de sitter for nær dekselet. Som tommelfingerregel bør dekselet være minst like langt fra LED-ene som de er fra hverandre: omtrent 17 mm ved 60 LED-er per meter, 8 mm ved 120. COB-striper har ingen synlige prikker og kan sitte nærmere. Merknaden under bildet regner det ut for skiltet ditt.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, slik at kanten også lyser, eller i flukt {{ui:lightLetters.cover.in}} med en mørk kant. Skriv det ut i hvitt eller gjennomskinnelig filament, 1 til 2 mm tykt. {{ui:lightLetters.cover.fused}} er for skrivere med flere farger: deksel og vegg blir én del, og bakplaten med stripen trykkes inn bakfra.
+- **{{ui:lightLetters.clearance}}** og **{{ui:lightLetters.grip}}:** plassen tar utgangspunkt i spillerommet til skriveren din når du har målt det med [pasningstesten](chapter:printing). Små ribber på dekselet holder det uten lim. Skriv ut én bokstav først: sitter dekselet for stramt, gir du det mer plass; sitter det løst, gir du det mer klemming.
+- **{{ui:lightLetters.section.strip}}:** velg bredden på stripen; de fleste er 8 eller 10 mm brede. Når den ligger flatt, lyser den rett på dekselet, men en vanlig stripe lar seg ikke bøye sidelengs, så klipp den ved merkene i svingene. {{ui:lightLetters.stripPlace.wall}} følger den hver kurve og får plass i tynnere bokstaver. Et spor eller lave lister kan vise hvor den skal ligge. I en bred form som et hjerte går den i flere rader.
+- **{{ui:lightLetters.section.mounting}}:** et hull til kabelen i den første bokstaven eller i alle, åpninger fra bokstav til bokstav og skruehull eller nøkkelhull i bakplaten. Under {{ui:lightLetters.base}} binder du bokstavene sammen med en skinne bak dem, med en plate som følger konturen deres, eller med et rektangel; uten dette er hver bokstav et eget legeme, og det passer for skilt som er større enn utskriftsplaten.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} legger alle delene flatt, klare for sliceren. {{ui:lightLetters.layout.assembled}} viser det ferdige skiltet.
+
+{{ui:lightLetters.ok}} bygger delene som eksakte CAD-legemer i én bunt. I en 3MF- eller STEP-fil er de egne legemer, kabinettene mørke og dekslene lyse. Skiltet beholder innstillingene sine: {{ui:lightLetters.edit}} i egenskapene åpner vinduet igjen og lager skiltet på nytt der det står.
+
+Noen tips til byggingen: et mørkt eller svart kabinett holder lyset inne, og en hvit stripe under et hvitt deksel lyser sterkest. Legg inn stripen før du trykker på dekslene, og prøv den først. Bruk bare striper for lavvolt (5, 12 eller 24 V) med en strømforsyning som passer til dem, aldri nettspenning i et utskrevet kabinett. PLA blir mykt ved omtrent 55 °C; til sterke striper, et varmt butikkvindu eller utendørs er PETG eller ASA et bedre valg.
+
 ## Tekst langs en sirkelbue
 
 Skal skriften ikke løpe rett, men følge kanten på en mynt, et lokk eller en ring? Til det finnes innstillingen {{ui:prop.textCurved}}.

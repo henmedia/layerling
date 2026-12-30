@@ -197,6 +197,27 @@ Kortet {{ui:qrCode.title}} överst i egenskaperna lagrar texten. Ändra den och 
 
 Skanna koden med telefonen innan du skriver ut den, och en gång till efter utskrift. Mörkt på ljust läses säkrast; en ljus kod på en mörk platta läses inte av alla telefoner.
 
+## Ljusbokstäver
+
+{{ui:shape.lightLetters}} skapar delarna till en ljusskylt: namnet på en butik, OPEN till kaféet, ett barns namn över sängen. Varje bokstav blir ett hölje, ihåligt med plats för en LED-remsa, och ett ljust lock som sätts på framsidan.
+
+Välj {{ui:shape.lightLetters}} i formbiblioteket, skriv dina ord under {{ui:lightLetters.text}} och välj ett typsnitt. Egna typsnitt fungerar också, och Enter börjar en ny rad. Bilden visar skylten tänd: prickarna är lysdioderna, genom öppningarna mellan bokstäverna går kabeln, och streck som är för smala för din remsa blir röda. En notis under bilden nämner de bokstäverna och säger från vilken bokstavshöjd remsan får plats överallt.
+
+![Fönstret för ljusbokstäver: ordet är inskrivet och bilden visar skylten tänd med LED-remsans väg.](shot:light-letters)
+
+I stället för en text kan du använda en {{ui:lightLetters.source.outline}}: markera först en platt kropp, till exempel ett hjärta, en skiss eller en importerad logotyp, och klicka på {{ui:lightLetters.useSelection}}, eller välj en SVG-fil.
+
+- **{{ui:lightLetters.depth}}:** lysdioderna syns som enskilda prickar när de sitter för nära locket. En tumregel är att locket ska vara minst lika långt från lysdioderna som de är från varandra: ungefär 17 mm vid 60 lysdioder per meter, 8 mm vid 120. COB-remsor har inga synliga prickar och kan sitta närmare. Notisen under bilden räknar ut det för din skylt.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, så att även kanten lyser, eller i jämnhöjd {{ui:lightLetters.cover.in}} med en mörk kant. Skriv ut det i vitt eller halvgenomskinligt filament, 1 till 2 mm tjockt. {{ui:lightLetters.cover.fused}} är för skrivare med flera färger: lock och vägg blir en enda del, och bakstycket med remsan trycks in bakifrån.
+- **{{ui:lightLetters.clearance}}** och **{{ui:lightLetters.grip}}:** utrymmet utgår från skrivarens spel när du väl har mätt upp det med [passningstestet](chapter:printing). Små ribbor på locket håller det utan lim. Skriv ut en bokstav först: sitter locket för hårt ger du det mer utrymme, sitter det löst ger du det mer grepp.
+- **{{ui:lightLetters.section.strip}}:** välj remsans bredd; de flesta är 8 eller 10 mm breda. När den ligger platt lyser den rakt mot locket, men en vanlig remsa går inte att böja i sidled, så klipp av den vid märkena i krökarna. {{ui:lightLetters.stripPlace.wall}} följer den varje kurva och får plats i smalare bokstäver. Ett spår eller låga lister kan visa var den ska ligga. I en bred form som ett hjärta går den i flera rader.
+- **{{ui:lightLetters.section.mounting}}:** ett hål för kabeln i den första bokstaven eller i alla, öppningar från bokstav till bokstav och skruvhål eller nyckelhål i bakstycket. Under {{ui:lightLetters.base}} fogar du ihop bokstäverna med en skena bakom dem, med en platta som följer deras kontur eller med en rektangel; annars är varje bokstav en egen kropp, vilket passar skyltar som är större än byggplattan.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} lägger alla delar platt, klara för slicern. {{ui:lightLetters.layout.assembled}} visar den färdiga skylten.
+
+{{ui:lightLetters.ok}} bygger delarna som exakta CAD-kroppar i en bunt. I en 3MF- eller STEP-fil är de separata kroppar, höljena mörka och locken ljusa. Skylten behåller sina inställningar: {{ui:lightLetters.edit}} bland dess egenskaper öppnar fönstret igen och gör om skylten där den står.
+
+Några tips för bygget: ett mörkt eller svart hölje håller kvar ljuset inuti, och en vit remsa under ett vitt lock lyser starkast. Lägg i remsan innan du trycker fast locken, och prova den först. Använd bara remsor för klenspänning (5, 12 eller 24 V) med ett nätaggregat som passar till dem, aldrig nätspänning i ett utskrivet hölje. PLA mjuknar vid ungefär 55 °C; för starka remsor, ett varmt skyltfönster eller utomhus är PETG eller ASA ett bättre val.
+
 ## Text längs en cirkelbåge
 
 Ska texten inte löpa rakt utan följa kanten på ett mynt, ett lock eller en ring? För det finns inställningen {{ui:prop.textCurved}}.
