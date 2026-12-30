@@ -1644,7 +1644,8 @@ a.install-app-hint-button {
   position: fixed;
   bottom: calc(52px + var(--plate-bar-room, 0px));
   left: 50%;
-  z-index: 55;
+  /* Below workspace modals (30) and tool panels (46) so the hint never blocks settings or tools. */
+  z-index: 25;
   width: min(680px, calc(100vw - 32px));
   margin: 0;
   transform: translateX(-50%);
@@ -1740,15 +1741,31 @@ body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install
     left: 16px;
     transform: none;
     width: calc(100vw - 32px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
   }
 
   .install-app-hint {
     flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .install-app-hint-text {
+    flex: 1 1 160px;
   }
 
   .install-app-hint-actions {
     order: 3;
-    margin-left: 56px;
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-height: 520px) {
+  .install-app-hint.install-app-hint-floating {
+    bottom: calc(12px + var(--plate-bar-room, 0px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
   }
 }
 
@@ -17279,18 +17296,51 @@ html[data-theme="dark"] .workspace-reset-row button {
   }
 
   .workspace-modal {
-    padding-top: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .workspace-modal-card {
+    display: flex;
+    flex-direction: column;
     width: calc(100vw - 16px);
     height: 100%;
     max-height: 100%;
   }
 
+  .workspace-modal-header {
+    flex: 0 0 auto;
+    min-height: 48px;
+    height: auto;
+  }
+
+  /* On phones (e.g. 375x667), the two-row category bar, profiles strip and footer otherwise leave only a narrow slit for the settings body. Keep the header pinned and scroll categories, profiles, body and footer together as one column. */
   .workspace-modal-layout {
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .workspace-modal-layout .workspace-modal-content {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .workspace-modal-layout .workspace-modal-body {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .workspace-modal-layout .workspace-profiles,
+  .workspace-modal-layout .workspace-modal-footer {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .workspace-settings-nav {
@@ -17335,12 +17385,6 @@ html[data-theme="dark"] .workspace-reset-row button {
 
   .workspace-modal-footer {
     padding-inline: 16px;
-  }
-
-  /* Only the settings window: a tall footer scrolls inside itself instead of being cut off at the bottom (Discussion #2382). */
-  .workspace-modal-layout .workspace-modal-footer {
-    max-height: max(120px, 22vh);
-    overflow-y: auto;
   }
 
   .action-buttons button {
@@ -19697,6 +19741,20 @@ html[data-theme="dark"] .theme-check {
   .camera-controls[data-two-columns="true"] {
     top: 72px;
     transform: scale(0.58);
+    transform-origin: top left;
+  }
+}
+
+@media (max-height: 440px) {
+  .camera-controls[data-two-columns="true"],
+  .camera-controls[data-two-columns="true"] > .camera-group {
+    grid-template-columns: repeat(6, auto);
+  }
+
+  .camera-controls[data-two-columns="true"]:not(.measure-bar):not([style*="left"]) {
+    top: 8px;
+    left: 72px;
+    transform: scale(0.54);
     transform-origin: top left;
   }
 }
