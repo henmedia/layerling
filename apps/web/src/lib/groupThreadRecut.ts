@@ -121,13 +121,12 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   if (w0 <= STRETCH_TOLERANCE || d0 <= STRETCH_TOLERANCE) return null;
   const sx = w1 / w0;
   const sz = d1 / d0;
-  if (Math.abs(sx - sz) > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(1, sx, sz)) return null;
+  if (Math.abs(sx - sz) > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(sx, sz)) return null;
   const scale = (sx + sz) / 2;
   if (Math.abs(scale - 1) <= STRETCH_TOLERANCE) return null;
 
   const walls: CompanionWall[] = [];
-  // A cylinder given a width and a depth that differ a hair comes out of a resize as an ellipse.
-  if (before.kind === "cylinder" || before.kind === "ellipse") {
+  if (before.kind === "cylinder") {
     if (!isRoundCrossSection(w0, d0)) return null;
     walls.push({ kind: "constant", radius: (w0 + d0) / 4, scale });
   } else if (before.kind === "tube" || before.kind === "ring") {
@@ -247,7 +246,7 @@ function uniformCrossSectionScale(
   const s3 = scaleAlong((uAxis.x - vAxis.x) * INV_SQRT2, (uAxis.y - vAxis.y) * INV_SQRT2, (uAxis.z - vAxis.z) * INV_SQRT2);
   const sMin = Math.min(s0, s1, s2, s3);
   const sMax = Math.max(s0, s1, s2, s3);
-  if (sMax - sMin > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(1, sMax)) return null;
+  if (sMax - sMin > UNIFORM_CROSS_SECTION_TOLERANCE * sMax) return null;
   const scale = (s0 + s1 + s2 + s3) / 4;
   return Math.abs(scale - 1) > STRETCH_TOLERANCE ? scale : null;
 }

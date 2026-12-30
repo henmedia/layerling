@@ -447,4 +447,10 @@ describe("a thread standing out of a cylinder, the group not quite square (#3213
     const parts = threadRecutParts(sizeOf(made(27), 49, 40, 20));
     expect(threadSettings(ringOf(parts)).diameter).toBeCloseTo(27, 6);
   });
+
+  it("keeps its size when the cylinder is shrunk slightly oval", () => {
+    const group = made(27);
+    const parts = threadRecutParts(sizeOf(group, group.width * 0.2, group.depth * 0.21, 20));
+    expect(threadSettings(ringOf(parts)).diameter).toBeCloseTo(27, 6);
+  });
 });
