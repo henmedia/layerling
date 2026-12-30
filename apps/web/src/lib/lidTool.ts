@@ -566,6 +566,8 @@ const WALL_FILL_OVERLAP = 0.05;
  * its front has risen by seven tenths of its distance from the axis, clear of the body for any rim less deep than that.
  */
 const CAP_HINGE_SWEEP = 45;
+/** How far, in mm, an outside hinge goes further back for a wall that stands out below the box's top. More is no rounded edge but something on the wall. */
+const MAX_HINGE_BULGE = 20;
 const HINGE_SIDE_TURN: Record<LidHingeSide, number> = { back: 0, right: 90, front: 180, left: -90 };
 /**
  * Seen from above in the frame where z is up, the way to the side opposite a hinge on each side: the back is +y and the
@@ -1871,9 +1873,10 @@ export function hingePinHoles(options: Pick<LidOptions, "hingePin" | "hingePinPl
  * enough for three knuckles, that is where it goes. A round back (a pot, a tube) has none: then the hinge runs along
  * the part of the outline that stays within a knuckle's radius of the back (`curved`), and the body's knuckles and the
  * lid's web reach as far in as the wall falls away there. An error when even that is too short for three knuckles, or
- * the body is too low for the slope under them.
+ * the body is too low for the slope under them. `bulge`: how far the body stands out behind that outline beside the
+ * knuckles, below its top (a rounded top edge); an outside hinge's axis goes as much further back.
  */
-export function hingePlan(polygons: readonly (readonly Point[])[], options: LidOptions, top: number, bottom: number, innerBack?: number):
+export function hingePlan(polygons: readonly (readonly Point[])[], options: LidOptions, top: number, bottom: number, innerBack?: number, bulge = 0):
   | { backY: number; axisY: number; axisZ: number; radius: number; lidHole: number; bodyHole: number; segments: [number, number][]; low: number; start: number; end: number; reach: number; curved: boolean; innerBack: number }
   | { error: LidError } {
   const back = Math.max(...polygons.flat().map(([, y]) => y));
@@ -1921,7 +1924,7 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
   // flush with its top would push the rim's back into the body's back wall.
   const cap = options.type === "cap";
   const out = cap ? options.gap + options.wall : 0;
-  const axisY = flush ? back - radius : back + out + radius + gap;
+  const axisY = flush ? back - radius : back + out + bulge + radius + gap;
   const axisZ = cap ? top - options.depth - gap - radius : top + options.thickness - radius;
   // A 45 degree slope from the wall to the bottom of the knuckle: outside, from the back face; flush, from the wall's
   // inner face, where a knuckle reaches into the opening past a wall thinner than it.
@@ -5501,7 +5504,18 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       ? Math.max(...turnedOutline.flat().map(([, y]) => y)) - 2 * hingeKnuckleRadius(hingeOptions)
       : null;
     const hingeInner = wallFillFace === null || innerBack === undefined ? innerBack : Math.min(innerBack, wallFillFace);
-    const plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner) : null;
+    let plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner) : null;
+    if (plan && !("error" in plan) && style === "outside" && (options.type === "plug" || options.type === "flat")) {
+      // On a box with a rounded top edge the knuckles hang below its top, where the wall already stands further out than
+      // the outline the plate has: they sat in the wall and the lid did not close.
+      const low = plan.axisZ - plan.radius - options.hingeGap;
+      if (low < top - 0.01) {
+        const beside = keep(created, keep(created, runtime.Manifold.cube([plan.end - plan.start, 4000, top - low])).translate([plan.start, plan.backY - 2000, low]));
+        const wall = keep(created, (turn ? keep(created, up.rotate([0, 0, turn])) : up).intersect(beside));
+        const bulge = wall.isEmpty() ? 0 : wall.boundingBox().max[1] - plan.backY;
+        if (bulge > options.hingeGap && bulge <= MAX_HINGE_BULGE) plan = hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, bulge);
+      }
+    }
     if (plan && "error" in plan) return { error: plan.error };
     // In the wall, a knuckle needs the wall to run straight along it.
     if (plan && style === "flush" && plan.curved) return { error: { code: "hingeStyleStraight" } };
@@ -5978,7 +5992,17 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       for (let angle = 1; angle <= CAP_HINGE_SWEEP; angle += 1) {
         const wall = unturned(keep(created, keep(created, there.rotate([angle, 0, 0])).translate([0, plan.axisY, plan.axisZ])));
         // Only where it runs into the lip: ninety walls put together took seconds, and most lids open freely anyway.
-        if (!lip || keep(created, lip.intersect(wall)).volume() > 1e-7) swept.push(wall);
+        if (!lip) {
+          swept.push(wall);
+          continue;
+        }
+        const met = keep(created, lip.intersect(wall));
+        if (met.volume() <= 1e-7) continue;
+        // And of that wall only the stretch the lip runs into.
+        for (const piece of met.decompose().map((part) => keep(created, part))) {
+          const { min, max } = piece.boundingBox();
+          swept.push(keep(created, wall.intersect(keep(created, keep(created, runtime.Manifold.cube([max[0] - min[0] + 0.2, max[1] - min[1] + 0.2, max[2] - min[2] + 0.2])).translate([min[0] - 0.1, min[1] - 0.1, min[2] - 0.1])))));
+        }
       }
       if (!swept.length) return null;
       let cut = keep(created, runtime.Manifold.union(swept));
@@ -5987,6 +6011,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       }
       return cut;
     };
+    const beforeHinge = made;
     if (plan && style === "flush") {
       // In the wall: the knuckles take turns as outside, flush with the back face and the lid's top. The body's grow out
       // of the wall's inner face on a 45 degree slope where they reach into the opening; the wall is cut round the lid's
@@ -6200,7 +6225,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     }
     // A plug whose lip already clears the wall stays exactly as it is, down to its mesh.
     if (plan && options.type === "plug") {
-      const lip = keep(created, made.trimByPlane([0, 0, -1], -top));
+      // The lip alone: what hangs down from the hinge stands behind the wall and never comes near its inside.
+      const lip = keep(created, beforeHinge.trimByPlane([0, 0, -1], -top));
       const cut = openingArcCut(plan, lip);
       if (cut && keep(created, made.intersect(cut)).volume() > 1e-6) {
         made = keep(created, made.subtract(cut));
