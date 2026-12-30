@@ -9520,7 +9520,7 @@ export function LayerlingEditor({
     // Where three or more lines meet so that the outline cannot be told, nothing is built: a body of only some of the
     // lines came out without a word. The points are ringed as open ends are. A sweep's path and a stroke take lines as
     // they are.
-    const problems = sketchOperation === "sweep" || drawnProfile.stroke ? { ambiguous: [], leftOut: 0, crossings: undefined } : sketchFinishProblems(sketchProfile);
+    const problems = sketchOperation === "sweep" || drawnProfile.stroke ? { ambiguous: [], leftOut: 0, crossings: undefined } : sketchFinishProblems(sketchProfile, { checkCrossings: false });
     if (problems.ambiguous.length) {
       setSketchOpenEnds({ profile: sketchProfile, points: problems.ambiguous.map((point) => ({ x: point.x, z: point.z })) });
       setNotice(t("status.sketchJunctions", { count: problems.ambiguous.length }), true);
@@ -9529,7 +9529,10 @@ export function LayerlingEditor({
     // The open ends of an outline that should have been closed: marked in the sketch, and said in the message.
     const markOpenEnds = (message: string) => {
       // An outline that crosses itself is often built all the same (turned round an axis, traced from a picture, inlaid):
-      // the crossings are only marked as the reason where it could not be.
+      // the crossings are only checked and marked as the reason where it could not be.
+      if (sketchOperation !== "revolve" && sketchOperation !== "sweep" && !drawnProfile.stroke && problems.crossings === undefined) {
+        problems.crossings = sketchFinishProblems(sketchProfile).crossings;
+      }
       if (problems.crossings?.length && sketchOperation !== "revolve") {
         setSketchOpenEnds({ profile: sketchProfile, points: problems.crossings });
         setNotice(t("status.sketchCrossings", { count: problems.crossings.length }), true);

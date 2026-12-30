@@ -390,10 +390,15 @@ export function pathSelfCrossings(path: OrderedCadSketchPath): Array<{ x: number
  * built then), any spot where a single closed outline crosses itself, and how many lines lie on no closed outline and
  * would be left out of the body.
  */
-export function sketchFinishProblems(profile: SketchProfile): { ambiguous: SketchPoint[]; leftOut: number; crossings?: Array<{ x: number; z: number }> } {
+export function sketchFinishProblems(
+  profile: SketchProfile,
+  options?: { checkCrossings?: boolean },
+): { ambiguous: SketchPoint[]; leftOut: number; crossings?: Array<{ x: number; z: number }> } {
+  const checkCrossings = options?.checkCrossings ?? true;
   const clean = withoutEmptySides(profile);
   const plain = walkSketchPaths(clean, clean.segments);
   const collectCrossings = (paths: readonly OrderedCadSketchPath[]) => {
+    if (!checkCrossings) return [];
     const spots: Array<{ x: number; z: number }> = [];
     for (const path of paths) {
       if (!path.closed) continue;
@@ -405,7 +410,7 @@ export function sketchFinishProblems(profile: SketchProfile): { ambiguous: Sketc
     return spots;
   };
   if (takesEverySide(plain)) {
-    const crossings = collectCrossings(splitNonNestedPinchedPaths(clean, plain));
+    const crossings = checkCrossings ? collectCrossings(splitNonNestedPinchedPaths(clean, plain)) : [];
     return crossings.length ? { ambiguous: [], leftOut: 0, crossings } : { ambiguous: [], leftOut: 0 };
   }
   const junctions = sketchJunctions(outlineSides(clean));
