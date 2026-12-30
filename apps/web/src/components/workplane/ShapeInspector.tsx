@@ -18413,6 +18413,9 @@ export function GroupHolesCard({
   );
 }
 
+// Only one step-button hold runs at a time across the panel, so a second finger on another row cannot release the shared interaction hold early.
+let activeStepHoldStop: (() => void) | null = null;
+
 export function RangeProperty({
   id,
   label,
@@ -18579,9 +18582,15 @@ export function RangeProperty({
   const stepHoldRef = useRef<{
     pointerId: number;
     button: HTMLButtonElement;
+    targetId: string | null;
     direction: 1 | -1;
     modifiers: { shift: boolean; ctrl: boolean; alt: boolean };
     value: number;
+    initialPropValue: number;
+    prevPropValue: number;
+    prevBeforeSend: number;
+    expectedModel: number;
+    controlled: boolean;
     steps: number;
     startX: number;
     startY: number;
@@ -18593,6 +18602,7 @@ export function RangeProperty({
     const hold = stepHoldRef.current;
     if (!hold) return;
     stepHoldRef.current = null;
+    if (activeStepHoldStop === stopStepHold) activeStepHoldStop = null;
     if (hold.timerId !== null) window.clearTimeout(hold.timerId);
     if (hold.frameId !== null && typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(hold.frameId);
     hold.cleanup();
@@ -18609,7 +18619,9 @@ export function RangeProperty({
     if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = controlValue;
     if (editing) {
-      const parsed = parseMeasurementInput(readable(draftRef.current));
+      const parsed = RELATIVE_SIZE_PROPERTY_IDS.has(id)
+        ? resolveMeasurementInput(readable(draftRef.current), controlValue)
+        : parseMeasurementInput(readable(draftRef.current));
       if (Number.isFinite(parsed)) current = parsed;
       else if (mixed) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     } else if (mixed) {
@@ -18626,13 +18638,16 @@ export function RangeProperty({
   const stepButtonState = showStepButtons ? readStepStart() : null;
   const stepActionRef = useRef<{
     readStart: typeof readStepStart;
-    perform: (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }, from: number) => { nextDisplay: number; atLimit: boolean } | null;
-  }>({ readStart: readStepStart, perform: () => null });
+    readValue: () => number;
+    perform: (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }, from: number, expectedTarget?: string | null) => { nextDisplay: number; nextModel: number; atLimit: boolean } | null;
+  }>({ readStart: readStepStart, readValue: () => value, perform: () => null });
   if (showStepButtons) {
     stepActionRef.current = {
       readStart: readStepStart,
-      perform: (direction, modifiers, from) => {
+      readValue: () => value,
+      perform: (direction, modifiers, from, expectedTarget) => {
         if (disabled || !Number.isFinite(from)) return null;
+        if (expectedTarget !== undefined && expectedTarget !== targetId) return null;
         const base = stepButtonBaseStep({
           isLength,
           min: controlMin,
@@ -18644,8 +18659,9 @@ export function RangeProperty({
           inchFractions: showsInchFractions(workspace),
           accuracy,
         });
-        const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
-        const turned = wheelNextValue(from, direction, base, modifiers, shiftStep);
+        const shiftStep = isLength && !stepFixed && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
+        const effectiveModifiers = stepFixed ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
+        const turned = wheelNextValue(from, direction, base, effectiveModifiers, shiftStep);
         const shown = setSteppedValue(turned, from);
         if (editing) {
           openedWithRef.current = shown;
@@ -18656,14 +18672,19 @@ export function RangeProperty({
           : freePosition
             ? clamp(turned, -controlPosLimit, controlPosLimit)
             : clamp(Math.max(acrossGap(turned, from), controlMin), controlMin, controlTypedMax);
+        const nextModel = fullTurn
+          ? signedDegrees(turned)
+          : freePosition
+            ? clamp(toModelValue(turned), -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT)
+            : clamp(toModelValue(Math.max(acrossGap(turned, from), controlMin)), safeMin, maxTyped);
         const atLimit = !fullTurn && (direction < 0 ? nextDisplay <= stepLowerLimit + STEP_LIMIT_EPS : nextDisplay >= stepUpperLimit - STEP_LIMIT_EPS);
-        return { nextDisplay, atLimit };
+        return { nextDisplay, nextModel, atLimit };
       },
     };
   }
   const startStepHold = (direction: 1 | -1, event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (stepHoldRef.current) return;
+    if (stepHoldRef.current || activeStepHoldStop) return;
     event.preventDefault();
     event.stopPropagation();
     const button = event.currentTarget;
@@ -18673,16 +18694,32 @@ export function RangeProperty({
     const start = stepActionRef.current.readStart();
     if (!start.ok || (direction < 0 ? !start.canDecrease : !start.canIncrease)) return;
     const modifiers = { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey };
+    const holdTargetId = targetId;
+    const initialPropValue = stepActionRef.current.readValue();
     holdInteraction(true, "stepButton");
-    const first = stepActionRef.current.perform(direction, modifiers, start.value);
+    const first = stepActionRef.current.perform(direction, modifiers, start.value, holdTargetId);
     if (!first || first.atLimit) {
       holdInteraction(false, "stepButton");
       return;
     }
     const pointerId = event.pointerId;
-    if (event.pointerType !== "touch") capturePointer(button, pointerId);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const isTouch = event.pointerType === "touch";
+    if (!isTouch) capturePointer(button, pointerId);
     const onPointerEnd = (released: PointerEvent) => {
       if (released.pointerId === pointerId) stopStepHold();
+    };
+    const onPointerMove = (moved: PointerEvent) => {
+      if (moved.pointerId === pointerId && Math.hypot(moved.clientX - startX, moved.clientY - startY) > 10) stopStepHold();
+    };
+    const onScroll = (scrollEvent: Event) => {
+      const scrollTarget = scrollEvent.target;
+      if (scrollTarget === document || (scrollTarget instanceof Node && scrollTarget.contains(button))) stopStepHold();
+    };
+    const onKeyDown = (keyEvent: KeyboardEvent) => {
+      const key = keyEvent.key.toLowerCase();
+      if (keyEvent.key === "Escape" || ((keyEvent.ctrlKey || keyEvent.metaKey) && (key === "z" || key === "y"))) stopStepHold();
     };
     const onVisibility = () => {
       if (document.hidden) stopStepHold();
@@ -18690,22 +18727,35 @@ export function RangeProperty({
     const cleanup = () => {
       window.removeEventListener("pointerup", onPointerEnd, true);
       window.removeEventListener("pointercancel", onPointerEnd, true);
+      if (isTouch) window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("blur", stopStepHold);
       document.removeEventListener("visibilitychange", onVisibility);
     };
     window.addEventListener("pointerup", onPointerEnd, true);
     window.addEventListener("pointercancel", onPointerEnd, true);
+    if (isTouch) window.addEventListener("pointermove", onPointerMove, true);
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("blur", stopStepHold);
     document.addEventListener("visibilitychange", onVisibility);
+    activeStepHoldStop = stopStepHold;
     stepHoldRef.current = {
       pointerId,
       button,
+      targetId: holdTargetId,
       direction,
       modifiers,
       value: first.nextDisplay,
+      initialPropValue,
+      prevPropValue: initialPropValue,
+      prevBeforeSend: initialPropValue,
+      expectedModel: first.nextModel,
+      controlled: false,
       steps: 0,
-      startX: event.clientX,
-      startY: event.clientY,
+      startX,
+      startY,
       timerId: null,
       frameId: null,
       cleanup,
@@ -18721,12 +18771,20 @@ export function RangeProperty({
           const h = stepHoldRef.current;
           if (!h) return;
           h.frameId = null;
-          const result = stepActionRef.current.perform(h.direction, h.modifiers, h.value);
+          // If the model controls this field and clamped the last step without moving, stop instead of running away.
+          const currentModel = stepActionRef.current.readValue();
+          if (h.controlled && h.steps >= 1 && Math.abs(currentModel - h.prevBeforeSend) < STEP_LIMIT_EPS && Math.abs(h.expectedModel - h.prevBeforeSend) > STEP_LIMIT_EPS) {
+            stopStepHold();
+            return;
+          }
+          h.prevBeforeSend = currentModel;
+          const result = stepActionRef.current.perform(h.direction, h.modifiers, h.value, h.targetId);
           if (!result) {
             stopStepHold();
             return;
           }
           h.value = result.nextDisplay;
+          h.expectedModel = result.nextModel;
           h.steps += 1;
           if (result.atLimit) {
             stopStepHold();
@@ -18854,12 +18912,23 @@ export function RangeProperty({
     wheelFollowCleanupRef.current?.();
     stopStepHold();
   }, [stopStepHold]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (disabled || !showStepButtons) stopStepHold();
   }, [disabled, showStepButtons, stopStepHold]);
-  useEffect(() => {
-    stopStepHold();
+  useLayoutEffect(() => {
+    if (stepHoldRef.current && stepHoldRef.current.targetId !== targetId) stopStepHold();
   }, [targetId, stopStepHold]);
+  useLayoutEffect(() => {
+    const hold = stepHoldRef.current;
+    if (!hold || Object.is(hold.prevPropValue, value)) return;
+    const prev = hold.prevPropValue;
+    hold.prevPropValue = value;
+    hold.controlled = true;
+    // External undo or jump away from what the hold sent: stop immediately so the next repeat never overwrites it.
+    if (!fullTurn && (value - prev) * hold.direction < -1e-5) {
+      stopStepHold();
+    }
+  }, [value, fullTurn, stopStepHold]);
   useEffect(() => {
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
