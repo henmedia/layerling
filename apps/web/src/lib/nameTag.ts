@@ -55,7 +55,7 @@ export function removeTextLayer(layers: readonly TextLayer[]): TextLayer[] {
 const LAYOUT_SIZE = 20;
 const curveSegmentsOf = (fontName: string) => (fontName === "Stencil" ? 1 : 8);
 const wordsOf = (shape: Pick<WorkplaneShape, "text">) => {
-  const words = (shape.text ?? "TEXT").trim() || " ";
+  const words = (shape.text ?? "TEXT").normalize("NFC").trim() || " ";
   ensureJapaneseGlyphs(words);
   return words;
 };

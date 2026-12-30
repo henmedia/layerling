@@ -30,7 +30,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function textOf(shape: Pick<WorkplaneShape, "text">) {
-  const text = (shape.text ?? "TEXT").trim() || " ";
+  const text = (shape.text ?? "TEXT").normalize("NFC").trim() || " ";
   // Kana or kanji: fetch the Japanese face if it is not here yet; the text is drawn again when it is.
   ensureJapaneseGlyphs(text);
   return text;

@@ -1012,8 +1012,9 @@ export function typefaceSubset(data: FontData, characters: Iterable<string>): Fo
  * presentation forms the typeface draws it by (#294), judged by the glyphs it has.
  */
 export function textCharacters(text: string, glyphs?: Record<string, unknown>) {
-  const shaped = shapeText(text, glyphs ? (char) => Boolean(glyphs[char]) : undefined);
-  return new Set([...text, ...shaped, " "]);
+  const normalized = text.normalize("NFC");
+  const shaped = shapeText(normalized, glyphs ? (char) => Boolean(glyphs[char]) : undefined);
+  return new Set([...normalized, ...shaped, " "]);
 }
 
 function clampGlyphCoord(value: number) {

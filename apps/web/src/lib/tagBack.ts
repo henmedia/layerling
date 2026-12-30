@@ -45,7 +45,7 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 
 /** The back's lines as they are built: each line's ends trimmed, empty lines at the start and end dropped, at most MAX_BACK_LINES. */
 export function tagBackLines(text: string | undefined): string[] {
-  const lines = (text ?? "").slice(0, MAX_BACK_LENGTH).split(/\r?\n/).map((line) => line.trim());
+  const lines = (text ?? "").normalize("NFC").slice(0, MAX_BACK_LENGTH).split(/\r?\n/).map((line) => line.trim());
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   return lines.slice(0, MAX_BACK_LINES);

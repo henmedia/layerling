@@ -34,7 +34,7 @@ export function fontPreview(fontId: string, text: string, size = 24): FontPrevie
   if (!textFontsLoaded()) return null;
   // Drawing it would fetch the 2.6 MB Japanese face; a list of fonts must not do that. It shows once something else has.
   if (fontId === JAPANESE_FONT && !japaneseTypefaceLoaded()) return null;
-  const sample = Array.from(text.replace(/\s+/g, " ").trim()).slice(0, FONT_PREVIEW_MAX_CHARACTERS).join("");
+  const sample = Array.from(text.normalize("NFC").replace(/\s+/g, " ").trim()).slice(0, FONT_PREVIEW_MAX_CHARACTERS).join("");
   if (!sample) return null;
   const key = `${fontId}\u0000${customFontRevision(fontId)}\u0000${size}\u0000${sample}`;
   if (cache.has(key)) return cache.get(key) ?? null;
