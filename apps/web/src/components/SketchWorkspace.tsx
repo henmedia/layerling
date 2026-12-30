@@ -93,7 +93,7 @@ import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { noteSpaceMouseViewCamera, useSpaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { useMiddleClick } from "@/lib/middleClick";
-import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
+import { sketchBoardSize, sketchFarthestReach, sketchGridDisplayStep, sketchMinZoom, sketchPointerReach, sketchReferenceExtents } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
 import { alignPointOnAxis, constrainToAngleWithAlignment, sketchLineAngle, sketchPolarPoint, splitTypedLine } from "@/lib/sketchPolar";
 import { canSplitSketchPoint } from "@/lib/sketchSmoothHandles";
@@ -1871,11 +1871,41 @@ export function SketchWorkspace({
   // Counted from the origin, like the plate's own grid: a stronger line every
   // fifth millimetre step, or on every whole inch.
   const gridLineClass = (value: number) => (Math.abs(value) < 0.0001 ? "axis" : Math.round(value / gridStep) % gridLayout.majorInterval === 0 ? "major" : "minor");
-  // The plate grows with the sketch, in whole major grid steps (#1177): a profile moved off the workplane, for the
-  // wide radius of a revolve, stays on the grid, and the pointer reaches a workplane further still.
+  // An imported mesh's outline from above needs the kernel: drawn again when it has loaded.
+  const [kernelRevision, setKernelRevision] = useState(() => manifoldRevision());
+  useEffect(() => onManifoldReady(() => setKernelRevision(manifoldRevision())), []);
+  // Worked out when a body is first drawn, not for all of them on opening the sketch: hidden bodies and the ones shown by their
+  // section are never drawn from it, and a large hidden mesh held the sketch up (Antigravity, round 34).
+  const referenceFootprints = useMemo(() => {
+    const found = new Map<string, SketchReferenceFootprint | null>();
+    const byId = new Map(referenceShapes.map((shape) => [shape.id, shape]));
+    return {
+      get(id: string) {
+        if (found.has(id)) return found.get(id) ?? null;
+        const shape = byId.get(id);
+        const footprint = shape ? importedMeshFootprint(shape) ?? shapeMeshFootprint(shape) : null;
+        found.set(id, footprint);
+        return footprint;
+      },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- kernelRevision only asks for the outlines again
+  }, [referenceShapes, kernelRevision]);
+  const referenceExtents = useMemo(
+    () => sketchReferenceExtents(referenceShapes, {
+      partsHidden,
+      slices: referenceSlices,
+      pictures: referencePictures,
+      footprintOf: (shape) => referenceFootprints.get(shape.id),
+      isRound: isRoundReference,
+    }),
+    [partsHidden, referenceFootprints, referencePictures, referenceShapes, referenceSlices],
+  );
+  // The plate grows with the sketch and visible reference bodies, in whole major grid steps (#1177, #3223): a
+  // profile moved off the workplane or a large body behind the sketch stays on the grid, and the pointer reaches
+  // a workplane further still.
   const board = useMemo(
-    () => sketchBoardSize(workspace, profile, gridStep * gridLayout.majorInterval),
-    [gridLayout.majorInterval, gridStep, profile, workspace],
+    () => sketchBoardSize(workspace, profile, gridStep * gridLayout.majorInterval, referenceExtents),
+    [gridLayout.majorInterval, gridStep, profile, referenceExtents, workspace],
   );
   const reach = sketchPointerReach(workspace, board);
   // Typed coordinates (#1250): a clicked handle shows where it lies from its own point, a single selected point where it
@@ -1953,18 +1983,19 @@ export function SketchWorkspace({
     );
   };
   const minZoom = sketchMinZoom(workspace, board, SKETCH_MIN_ZOOM);
+  const displayGridStep = sketchGridDisplayStep(gridStep, gridLayout.majorInterval, screenUnit);
   const verticalLines = useMemo(() => {
     const lines: number[] = [];
-    const start = Math.ceil((-board.width / 2) / gridStep) * gridStep;
-    for (let x = start; x <= board.width / 2 + 0.0001; x += gridStep) lines.push(Number(x.toFixed(6)));
+    const start = Math.ceil((-board.width / 2) / displayGridStep) * displayGridStep;
+    for (let x = start; x <= board.width / 2 + 0.0001; x += displayGridStep) lines.push(Number(x.toFixed(6)));
     return lines;
-  }, [gridStep, board.width]);
+  }, [displayGridStep, board.width]);
   const horizontalLines = useMemo(() => {
     const lines: number[] = [];
-    const start = Math.ceil((-board.depth / 2) / gridStep) * gridStep;
-    for (let z = start; z <= board.depth / 2 + 0.0001; z += gridStep) lines.push(Number(z.toFixed(6)));
+    const start = Math.ceil((-board.depth / 2) / displayGridStep) * displayGridStep;
+    for (let z = start; z <= board.depth / 2 + 0.0001; z += displayGridStep) lines.push(Number(z.toFixed(6)));
     return lines;
-  }, [gridStep, board.depth]);
+  }, [displayGridStep, board.depth]);
 
   /** `toSketch`, the screen-to-sketch matrix, can be given when many points of one move are taken at once (a pen's coalesced events). */
   const unsnappedPointFromEvent = (event: { clientX: number; clientY: number }, toSketch?: DOMMatrix | null) => {
@@ -3711,25 +3742,6 @@ export function SketchWorkspace({
   })();
   // The corner whose angle is being typed, for the line that will turn.
   const editingCorner = editingAngle ? sketchCornerAt(displayProfile, editingAngle.pointId) : null;
-  // An imported mesh's outline from above needs the kernel: drawn again when it has loaded.
-  const [kernelRevision, setKernelRevision] = useState(() => manifoldRevision());
-  useEffect(() => onManifoldReady(() => setKernelRevision(manifoldRevision())), []);
-  // Worked out when a body is first drawn, not for all of them on opening the sketch: hidden bodies and the ones shown by their
-  // section are never drawn from it, and a large hidden mesh held the sketch up (Antigravity, round 34).
-  const referenceFootprints = useMemo(() => {
-    const found = new Map<string, SketchReferenceFootprint | null>();
-    const byId = new Map(referenceShapes.map((shape) => [shape.id, shape]));
-    return {
-      get(id: string) {
-        if (found.has(id)) return found.get(id) ?? null;
-        const shape = byId.get(id);
-        const footprint = shape ? importedMeshFootprint(shape) ?? shapeMeshFootprint(shape) : null;
-        found.set(id, footprint);
-        return footprint;
-      },
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- kernelRevision only asks for the outlines again
-  }, [referenceShapes, kernelRevision]);
   // The corners of the bodies shown underneath, in sketch coordinates: where a point snaps to them.
   const referenceSnapPoints = useMemo(() => {
     const points: Array<{ x: number; z: number }> = [];
