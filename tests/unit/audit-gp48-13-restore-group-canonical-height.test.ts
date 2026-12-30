@@ -36,7 +36,20 @@ function expectedChildWorldCenter(group: WorkplaneShape, index: number): THREE.V
   return groupCenter.clone().add(localCenter);
 }
 
-describe("Audit gp48-13: restoreGroupedChildren preserves vertical center when canonicalizeShape clamps or snaps height", () => {
+/** The lowest point of a box of this size with its middle at `centerY`, turned as the body is. */
+function lowestPoint(body: WorkplaneShape, centerY: number, size: { width: number; height: number; depth: number }) {
+  const turn = new THREE.Matrix4().makeRotationFromQuaternion(quaternionForShape(body)).elements;
+  return centerY - (Math.abs(turn[1]) * size.width + Math.abs(turn[5]) * size.height + Math.abs(turn[9]) * size.depth) / 2;
+}
+
+/** The part stands where the group drew it: its middle sideways, its lowest point in height. */
+function expectStandsAsDrawn(part: WorkplaneShape, drawnCenter: THREE.Vector3, drawn: { width: number; height: number; depth: number }) {
+  const size = { width: shapeWidth(part), height: part.height, depth: shapeDepth(part) };
+  expect(Math.hypot(part.x - drawnCenter.x, part.z - drawnCenter.z)).toBeLessThan(0.01);
+  expect(lowestPoint(part, (part.elevation ?? 0) + part.height / 2, size)).toBeCloseTo(lowestPoint(part, drawnCenter.y, drawn), 2);
+}
+
+describe("Audit gp48-13: restoreGroupedChildren keeps a part on what it stands on when its settings give another height", () => {
   const companion = makeShape("box", { x: -120, z: 30, elevation: 0, width: 12, depth: 12, height: 12 }, "comp");
 
   it.each([
@@ -48,7 +61,7 @@ describe("Audit gp48-13: restoreGroupedChildren preserves vertical center when c
     ["gridfinity bin at 2.5x", () => makeShape("gridfinity"), 2.5],
     ["gridfinity baseplate at 0.4x", () => makeShape("gridfinity", { gridfinityType: "baseplate" }), 0.4],
     ["gridfinity baseplate at 2.5x", () => makeShape("gridfinity", { gridfinityType: "baseplate" }), 2.5],
-  ])("keeps world vertical center for %s (upright, rotated, and mirrored)", (_name, build, factor) => {
+  ])("keeps the lowest point of %s (upright, rotated, and mirrored)", (_name, build, factor) => {
     const part = build();
     const base = groupedShape([part, companion])!;
 
@@ -68,13 +81,11 @@ describe("Audit gp48-13: restoreGroupedChildren preserves vertical center when c
         ...pose,
       });
       const restored = restoreGroupedChildren(resized)[0];
-      const expected = expectedChildWorldCenter(resized, 0);
-      const actual = new THREE.Vector3(restored.x, (restored.elevation ?? 0) + restored.height / 2, restored.z);
-      expect(actual.distanceTo(expected)).toBeLessThan(0.01);
+      expectStandsAsDrawn(restored, expectedChildWorldCenter(resized, 0), { width: shapeWidth(part) * factor, height: part.height * factor, depth: shapeDepth(part) * factor });
     }
   });
 
-  it("keeps vertical center in nested groups, rotated children, and keepParts resize", () => {
+  it("keeps the lowest point in nested groups, rotated children, and keepParts resize", () => {
     const joiner = makeShape("skadis", { skadisPart: "joiner", rotation: 37, rotationX: 25 });
     const inner = groupedShape([joiner, companion])!;
     const comp2 = makeShape("box", { x: 140, z: -40, elevation: 5, width: 12, depth: 12, height: 12 }, "comp2");
@@ -89,9 +100,7 @@ describe("Audit gp48-13: restoreGroupedChildren preserves vertical center when c
     });
     const lvl1 = restoreGroupedChildren(shrunkOuter);
     const flat = ungroupAllLevels(shrunkOuter);
-    const expected = expectedChildWorldCenter(lvl1[0], 0);
-    const actual = new THREE.Vector3(flat[0].x, (flat[0].elevation ?? 0) + flat[0].height / 2, flat[0].z);
-    expect(actual.distanceTo(expected)).toBeLessThan(0.01);
+    expectStandsAsDrawn(flat[0], expectedChildWorldCenter(lvl1[0], 0), { width: shapeWidth(joiner) * 0.4, height: joiner.height * 0.4, depth: shapeDepth(joiner) * 0.4 });
 
     // keepParts: spanning skadis joiner shrunk below its minimum height
     const small = makeShape("box", { x: 0, z: 0, elevation: 10, width: 4, depth: 4, height: 4 }, "small");
@@ -106,9 +115,7 @@ describe("Audit gp48-13: restoreGroupedChildren preserves vertical center when c
       size: Math.max(shapeWidth(kpGroup) * 0.4, shapeDepth(kpGroup) * 0.4),
     });
     const kept = keptPartsForResize(kpShrunk);
-    const expY = (kpShrunk.elevation ?? 0) + kpShrunk.height / 2;
-    const actY = (kept.parts[0].elevation ?? 0) + kept.parts[0].height / 2;
-    expect(Math.abs(actY - expY)).toBeLessThan(0.01);
+    expect(kept.parts[0].elevation ?? 0).toBeCloseTo(kpShrunk.elevation ?? 0, 2);
   });
 
   it("leaves unresized groups completely unchanged (control case)", () => {

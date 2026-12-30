@@ -44,12 +44,17 @@ export function resizedCopy(shape: WorkplaneShape, factors: SizeFactors): Workpl
       ...(scaledSlopePatch(shape, { x: factors.width, z: factors.depth, height: factors.height }) ?? {}),
     };
   }
-  const innerPatch = plain ? innerMeasuresScaledPatch(shape, factors.width, factors.depth, factors.height) : {};
+  // Its inner measures follow only what grew with its proportions kept: a copy pulled at one side, the height or a free
+  // corner kept them, and so does the next. The grid rounds each side by itself, so the factors need not be the same.
+  const smallest = Math.min(factors.width, factors.depth, factors.height);
+  const largest = Math.max(factors.width, factors.depth, factors.height);
+  const proportional = largest / smallest < 1.05 && [factors.width, factors.depth, factors.height].every((factor) => Math.abs(factor - 1) > 1e-6);
+  const innerPatch = plain && proportional ? innerMeasuresScaledPatch(shape, factors.width, factors.depth, factors.height) : {};
   const hasInner = Object.keys(innerPatch).length > 0;
   const basePatch: Partial<WorkplaneShape> = {
     ...scaledHorizontalShapePatch(shape, factors.width, factors.depth),
     ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factors.height } : {}),
-    ...(scaledSlopePatch(shape, { x: factors.width, z: factors.depth, height: factors.height }) ?? {}),
+    ...((proportional ? scaledSlopePatch(shape, { x: factors.width, z: factors.depth, height: factors.height }) : null) ?? {}),
     height,
     ...innerPatch,
   };
@@ -60,8 +65,8 @@ export function resizedCopy(shape: WorkplaneShape, factors: SizeFactors): Workpl
   const pipeClampFactor = uniformXZ
     ? factors.width
     : Math.abs(Math.log(factors.width)) >= Math.abs(Math.log(factors.depth)) ? factors.width : factors.depth;
-  const rebuilt = plain && uniform && shape.kind === "cagedLadder"
-    ? cagedLadderScaledPatch(shape, factors.width)
+  const rebuilt = plain && proportional && shape.kind === "cagedLadder"
+    ? { ...cagedLadderScaledPatch(shape, factors.height), ...(uniform ? {} : { width: shapeWidth(shape) * factors.width, depth: shapeDepth(shape) * factors.depth, size: basePatch.size }) }
     : plain && shape.kind === "pipeClamp"
       ? pipeClampScaledPatch(shape, pipeClampFactor, height)
       : null;

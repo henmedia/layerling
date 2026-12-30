@@ -85,11 +85,9 @@ export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, 
 /** What follows beside its box when a body built from its settings is dragged or typed larger with its proportions kept. */
 export function keptProportionsPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
   const plain = !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
-  const uniform = Math.abs(scaleX - scaleZ) <= 1e-6 * Math.max(1, scaleX, scaleZ)
-    && Math.abs(scaleX - scaleHeight) <= 1e-6 * Math.max(1, scaleX, scaleHeight);
   return {
     ...(scaledSlopePatch(shape, { x: scaleX, z: scaleZ, height: scaleHeight }) ?? {}),
-    ...(plain && uniform && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, scaleHeight) : {}),
+    ...(plain && shape.kind === "cagedLadder" ? cagedLadderMeasuresPatch(shape, scaleHeight) : {}),
     ...(plain ? innerMeasuresScaledPatch(shape, scaleX, scaleZ, scaleHeight) : {}),
   };
 }
@@ -133,18 +131,24 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
  * across. Its box is the new settings' own, stretched as much as the old box stretched the old ladder.
  */
 export function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
-  const settings = cagedLadderSettings(shape);
-  const patch: Partial<WorkplaneShape> = {};
-  for (const key of CAGED_LADDER_KEYS) {
-    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
-    patch[key] = settings[key] * factor;
-  }
+  const patch = cagedLadderMeasuresPatch(shape, factor);
   const before = cagedLadderNaturalSize(shape);
   const after = cagedLadderNaturalSize({ ...shape, ...patch });
   const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
   const width = after.width * ratio(shapeWidth(shape), before.width);
   const depth = after.depth * ratio(shapeDepth(shape), before.depth);
   return { ...patch, width, depth, size: resizedShapeSize(width, depth) };
+}
+
+/** Its measures alone: a drag sets the box itself, each side on the grid. */
+function cagedLadderMeasuresPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
+  const settings = cagedLadderSettings(shape);
+  const patch: Partial<WorkplaneShape> = {};
+  for (const key of CAGED_LADDER_KEYS) {
+    if (key === "ladderCage" || CAGED_LADDER_LIMITS[key].whole) continue;
+    patch[key] = settings[key] * factor;
+  }
+  return patch;
 }
 
 /** Whether every millimetre measure of a caged ladder scaled by `factor` without hitting its limits. */

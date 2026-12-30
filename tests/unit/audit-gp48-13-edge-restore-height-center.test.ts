@@ -20,7 +20,7 @@ function makeShape(kind: ShapeKind, patch: Partial<WorkplaneShape> = {}, id = `s
   });
 }
 
-function makeShrunkTreated(shape: WorkplaneShape, factor: number): { treated: WorkplaneShape; entry: EdgeTreatmentHistoryEntry; centerY: number } {
+function makeShrunkTreated(shape: WorkplaneShape, factor: number): { treated: WorkplaneShape; entry: EdgeTreatmentHistoryEntry; bottom: number } {
   const entry: EdgeTreatmentHistoryEntry = {
     id: "et-1",
     feature: { id: "f-1", kind: "fillet", radius: 1, edgeIds: [1] },
@@ -42,10 +42,10 @@ function makeShrunkTreated(shape: WorkplaneShape, factor: number): { treated: Wo
     edgeTreatments: [entry.feature],
     edgeTreatmentHistory: [entry],
   };
-  return { treated, entry, centerY };
+  return { treated, entry, bottom: centerY - newH / 2 };
 }
 
-describe("Audit gp48-13: restoreShapeBeforeEdgeTreatment keeps vertical center and clamped dimensions", () => {
+describe("Audit gp48-13: restoreShapeBeforeEdgeTreatment keeps what the body stands on and its least sizes", () => {
   it.each([
     ["pipeFitting elbow at 0.4x", () => {
       const b = makeShape("pipeFitting");
@@ -67,31 +67,29 @@ describe("Audit gp48-13: restoreShapeBeforeEdgeTreatment keeps vertical center a
     ["gridfinity bin at 0.4x", () => makeShape("gridfinity"), 0.4],
     ["gridfinity baseplate at 0.4x", () => makeShape("gridfinity", { gridfinityType: "baseplate" }), 0.4],
     ["turningKnob at 0.4x", () => makeShape("turningKnob"), 0.4],
-  ])("preserves vertical center when restoring shrunk treated %s", (_label, build, factor) => {
+  ])("keeps the bottom when restoring shrunk treated %s", (_label, build, factor) => {
     const shape = build();
-    const { treated, entry, centerY } = makeShrunkTreated(shape, factor);
+    const { treated, entry, bottom } = makeShrunkTreated(shape, factor);
     const restored = restoreShapeBeforeEdgeTreatment(treated, entry);
-    const actualCenterY = (restored.elevation ?? 0) + restored.height / 2;
-    expect(Math.abs(actualCenterY - centerY)).toBeLessThan(0.01);
+    expect(restored.elevation ?? 0).toBeCloseTo(bottom, 4);
   });
 
-  it("keeps clamped height and vertical center when restoring a shrunk treated tube with active bell end", () => {
+  it("keeps the least height and the bottom when restoring a shrunk treated tube with active bell end", () => {
     const tube = makeShape("tube", { width: 32, depth: 32, height: 50, bellEnd: "start", bellDepth: 10, bellClearance: 0.25 });
     const plan = tubeBellPlan(tube);
     expect(plan.active).toBe(true);
-    const { treated, entry, centerY } = makeShrunkTreated(tube, 0.2);
+    const { treated, entry, bottom } = makeShrunkTreated(tube, 0.2);
     const restored = restoreShapeBeforeEdgeTreatment(treated, entry);
     expect(restored.height).toBeGreaterThanOrEqual(plan.limits.minHeight - 1e-4);
     expect(shapeWidth(restored)).toBeGreaterThanOrEqual(plan.limits.minBoxWidth - 1e-4);
-    const actualCenterY = (restored.elevation ?? 0) + restored.height / 2;
-    expect(Math.abs(actualCenterY - centerY)).toBeLessThan(0.01);
+    expect(restored.elevation ?? 0).toBeCloseTo(bottom, 4);
   });
 
   it("leaves unresized treated shapes unchanged (control case)", () => {
     const joiner = makeShape("skadis", { skadisPart: "joiner" });
-    const { treated, entry, centerY } = makeShrunkTreated(joiner, 1);
+    const { treated, entry, bottom } = makeShrunkTreated(joiner, 1);
     const restored = restoreShapeBeforeEdgeTreatment(treated, entry);
     expect(restored.height).toBeCloseTo(joiner.height, 6);
-    expect((restored.elevation ?? 0) + restored.height / 2).toBeCloseTo(centerY, 6);
+    expect(restored.elevation ?? 0).toBeCloseTo(bottom, 6);
   });
 });

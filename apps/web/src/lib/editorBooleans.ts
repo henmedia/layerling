@@ -66,7 +66,7 @@ import { shapeFlare, shapeFlareReachAt } from "@/lib/shapeFlare";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { scaledSlopePatch, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { elevationOnLowestPoint, scaledSlopePatch, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
@@ -6298,7 +6298,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
             : null;
     // Shared with scaleByPercent (arrow, houseRoof, shapedCylinder, turningKnob, shelfConnector, pipeFitting, profileBar, corrugatedSheet, gemstone).
     const innerMeasuresPatch = plain && resized ? innerMeasuresScaledPatch(child, partScale.width, partScale.depth, partScale.height) : null;
-    const finalHeight = innerMeasuresPatch?.height ?? parametricSizePatch?.height ?? height;
+    const finalHeight = parametricSizePatch?.height ?? height;
     // An egg's halves stand on their seam and their neck keeps its length, so their box is not as high as the group drew
     // it: the plane they stand on stays, not the middle, or they came out floating over the plate or sunk into it.
     if (uniformPartScale && isParametricEgg(child) && eggHasHalves(child)) {
@@ -6337,7 +6337,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
     };
     const canonical = canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
     return Math.abs(canonical.height - finalHeight) > 1e-9
-      ? canonicalizeShape({ ...canonical, elevation: worldCenter.y - canonical.height / 2 })
+      ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, { width: parametricSizePatch?.width ?? width, depth: parametricSizePatch?.depth ?? depth, height: finalHeight, centerY: worldCenter.y }) })
       : canonical;
   });
   const renamed = new Map(children.map((child, index) => [child.id, restoredChildren[index].id] as const));

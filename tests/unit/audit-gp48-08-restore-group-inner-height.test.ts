@@ -4,8 +4,8 @@ import { pipeFittingResolvedPatch } from "@/lib/pipeFittingPlan";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 
-describe("audit gp48-08: restoreGroupedChildren preserves vertical center when innerMeasuresScaledPatch clamps height", () => {
-  it("keeps pipeFitting centered at its scaled group center when shrunk past minimum end lengths", () => {
+describe("audit gp48-08: restoreGroupedChildren keeps a part on what it stands on when its own measures keep it higher than its box", () => {
+  it("keeps the bottom of a pipe fitting shrunk past its least end lengths", () => {
     const boxAsset = toolbarShapeAssets.find((a) => a.kind === "box")!;
     const pfAsset = toolbarShapeAssets.find((a) => a.kind === "pipeFitting")!;
     const box = makeShapeFromAsset(boxAsset, -60, 0);
@@ -31,14 +31,14 @@ describe("audit gp48-08: restoreGroupedChildren preserves vertical center when i
       depth: shapeDepth(group) * 0.5,
       height: group.height * 0.5,
     });
-    const expectedCenterY = (shrunk.elevation ?? 0) + (((pf.elevation ?? 0) + pf.height / 2 - (group.elevation ?? 0)) * 0.5);
+    const expectedBottom = (shrunk.elevation ?? 0) + ((pf.elevation ?? 0) - (group.elevation ?? 0)) * 0.5;
     const restored = restoreGroupedChildren(shrunk);
     const restoredPf = restored.find((s) => s.kind === "pipeFitting")!;
-    const actualCenterY = (restoredPf.elevation ?? 0) + restoredPf.height / 2;
-    expect(Math.abs(actualCenterY - expectedCenterY)).toBeLessThan(0.05);
+    expect(restoredPf.height).toBeGreaterThan(pf.height * 0.5 + 1);
+    expect(restoredPf.elevation ?? 0).toBeCloseTo(expectedBottom, 4);
   });
 
-  it("keeps turningKnob centered at its scaled group center when height is clamped by innerMeasuresScaledPatch", () => {
+  it("keeps the bottom of a turning knob shrunk past its least height", () => {
     const boxAsset = toolbarShapeAssets.find((a) => a.kind === "box")!;
     const knobAsset = toolbarShapeAssets.find((a) => a.kind === "turningKnob")!;
     const box = makeShapeFromAsset(boxAsset, -50, 0);
@@ -50,11 +50,10 @@ describe("audit gp48-08: restoreGroupedChildren preserves vertical center when i
       depth: shapeDepth(group) * 0.4,
       height: group.height * 0.4,
     });
-    const expectedCenterY = (shrunk.elevation ?? 0) + (((knob.elevation ?? 0) + knob.height / 2 - (group.elevation ?? 0)) * 0.4);
+    const expectedBottom = (shrunk.elevation ?? 0) + ((knob.elevation ?? 0) - (group.elevation ?? 0)) * 0.4;
     const restored = restoreGroupedChildren(shrunk);
     const restoredKnob = restored.find((s) => s.kind === "turningKnob")!;
-    const actualCenterY = (restoredKnob.elevation ?? 0) + restoredKnob.height / 2;
-    expect(Math.abs(actualCenterY - expectedCenterY)).toBeLessThan(0.05);
+    expect(restoredKnob.elevation ?? 0).toBeCloseTo(expectedBottom, 4);
   });
 
   it("leaves un-resized groups with pipeFitting completely unchanged", () => {

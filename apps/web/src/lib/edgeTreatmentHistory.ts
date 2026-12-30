@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
@@ -15,6 +16,7 @@ import { pipeFittingScaledPatch } from "@/lib/pipeFittingPlan";
 import { tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
 import { normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeAlongWidth } from "@/lib/slopeAlong";
 import { canonicalizeShape, hollowStretchSincePicture, keepsRoundFootprint, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -35,6 +37,17 @@ export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<Ed
     mirrorY: Boolean(shape.mirrorY),
     mirrorZ: Boolean(shape.mirrorZ),
   };
+}
+
+/**
+ * A body built from its own settings can come out higher or lower than the box it was given (a least size, whole units).
+ * What it stands on stays where that box had its lowest point: one that stands on the plate neither sinks in nor floats,
+ * and one that lies on its side keeps to the plate too. `drawn` is the box given and the height of its middle.
+ */
+export function elevationOnLowestPoint(built: WorkplaneShape, drawn: { width: number; depth: number; height: number; centerY: number }): number {
+  const turn = new THREE.Matrix4().makeRotationFromQuaternion(quaternionForShape(built)).elements;
+  const reach = (width: number, height: number, depth: number) => (Math.abs(turn[1]) * width + Math.abs(turn[5]) * height + Math.abs(turn[9]) * depth) / 2;
+  return drawn.centerY - reach(drawn.width, drawn.height, drawn.depth) + reach(shapeWidth(built), built.height, shapeDepth(built)) - built.height / 2;
 }
 
 type HeavyParts = {
@@ -413,8 +426,10 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     restored.elevation = (restored.elevation ?? 0) + rise.y;
   }
   const canonical = canonicalizeShape(Boolean(before.hole) !== Boolean(shape.hole) ? withHoleMode(restored, Boolean(shape.hole)) : restored);
-  const centered = offset && Math.abs(canonical.height - restored.height) > 1e-9
-    ? canonicalizeShape({ ...canonical, elevation: (canonical.elevation ?? 0) - (canonical.height - restored.height) / 2 })
+  // The box the body was given, before its settings took their least sizes and whole units.
+  const drawn = { width: sized?.width ?? width, depth: sized?.depth ?? depth, height: sized?.height ?? height, centerY: (restored.elevation ?? 0) + nextHeight / 2 };
+  const centered = offset && Math.abs(canonical.height - drawn.height) > 1e-9
+    ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, drawn) })
     : canonical;
   // Keep the body's current rotation pivot in world space, or clear it if it was removed after the step.
   const pivot = shapePivotWorld(shape);

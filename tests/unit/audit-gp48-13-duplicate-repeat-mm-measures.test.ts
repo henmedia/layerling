@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resizedCopy } from "@/lib/duplicateResize";
 import { pipeFittingResolvedPatch } from "@/lib/pipeFittingPlan";
-import { scaleShapesByPercent } from "@/lib/scaleByPercent";
+import { keptProportionsPatch, scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -65,5 +65,29 @@ describe("Audit gp48-13: duplicateResize resizedCopy scales mm measures like sca
       const b = (byPct as unknown as Record<string, unknown>)[key];
       expect(a).toBeCloseTo(b as number, 3);
     }
+  });
+});
+
+describe("Audit gp48-13: a copy pulled at one side or in height keeps its inner measures", () => {
+  const make = (kind: string, patch: Partial<WorkplaneShape> = {}) => canonicalizeShape({ ...makeShapeFromAsset([...toolbarShapeAssets, ...libraryShapeAssets].find((asset) => asset.kind === kind)!), ...patch });
+  it.each([
+    ["arrow", { width: 1.5, depth: 1, height: 1 }],
+    ["profileBar", { width: 1.5, depth: 1, height: 1 }],
+    ["gemstone", { width: 1, depth: 1, height: 1.5 }],
+    ["turningKnob", { width: 1, depth: 1, height: 1.5 }],
+    ["houseRoof", { width: 1.5, depth: 1.5, height: 1 }],
+  ])("%s", (kind, factors) => {
+    const shape = make(kind);
+    const own = (body: WorkplaneShape) => Object.fromEntries(Object.entries(body).filter(([key]) => !["width", "depth", "height", "size", "taperX", "taperZ", "topWidth", "topDepth"].includes(key)));
+    expect(own(resizedCopy(shape, factors))).toEqual(own(shape));
+  });
+});
+
+describe("Audit gp48-13: a caged ladder dragged on the grid does not jump", () => {
+  it("lets its measures follow although each side is rounded by itself", () => {
+    const ladder = canonicalizeShape(makeShapeFromAsset([...toolbarShapeAssets, ...libraryShapeAssets].find((asset) => asset.kind === "cagedLadder")!));
+    const width = keptProportionsPatch(ladder, 1.5, 1.5, 1.5).ladderWidth!;
+    expect(keptProportionsPatch(ladder, 1.49, 1.51, 1.5).ladderWidth).toBeCloseTo(width, 9);
+    expect(keptProportionsPatch(ladder, 1.49, 1.51, 1.5).width).toBeUndefined();
   });
 });
