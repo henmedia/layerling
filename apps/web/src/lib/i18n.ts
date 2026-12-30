@@ -231,16 +231,19 @@ const catalogues = createCatalogueStore({ en: MESSAGES_EN }, LOADERS, REST_LOADE
   if (sentencesAwaited) return;
   sentencesAwaited = true;
   // A sentence the build did not find in the start page's files (a key put together at run time): shown when it is there.
-  void loadAllSentences().then(() => {
-    sentencesRevision += 1;
-    listeners.forEach((listener) => listener());
-  }).catch(() => {
+  void loadAllSentences().then(drawSentencesAnew).catch(() => {
     sentencesAwaited = false;
   });
 });
 
 let sentencesAwaited = false;
+let sentencesMissed = false;
 let sentencesRevision = 0;
+
+function drawSentencesAnew(): void {
+  sentencesRevision += 1;
+  listeners.forEach((listener) => listener());
+}
 
 /** Counts up when sentences arrived that were asked for before they were there (useLanguage draws anew then). */
 export function getSentencesRevision(): number {
@@ -259,7 +262,11 @@ export function loadAllSentences(): Promise<void> {
   if (language === DEFAULT_LANGUAGE) return english;
   // Without those of the language the part still opens, with English ones between: the page hears of it, and the next
   // part asks again.
-  const ofLanguage = catalogues.loadWhole([language]).catch((error: unknown) => {
+  const ofLanguage = catalogues.loadWhole([language]).then(() => {
+    if (sentencesMissed) drawSentencesAnew();
+    sentencesMissed = false;
+  }, (error: unknown) => {
+    sentencesMissed = true;
     if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
       window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
     }
