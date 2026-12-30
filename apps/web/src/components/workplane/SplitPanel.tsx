@@ -635,7 +635,6 @@ export function SplitPanel({
       ) : null}
 
       <div className="split-position-control">
-        <span id="split-position-hint" className="visually-hidden">{t("split.positionHint")}</span>
         <span className={showStepButtons ? "has-step-buttons" : undefined}>
           <strong {...settingHintProps(t("split.position"), t("split.positionHint"))}>{t("split.position")}</strong>
           {(() => {
@@ -647,7 +646,8 @@ export function SplitPanel({
                   inputMode="decimal"
                   value={positionEditing ? positionDraft : formattedPosition}
                   aria-label={t("split.positionAria")}
-                  aria-describedby="split-position-unit split-position-hint"
+                  aria-describedby="split-position-unit"
+                  aria-description={t("split.positionHint")}
                   disabled={positionLocked}
                   onFocus={(event) => {
                     positionCancelledRef.current = false;
@@ -1462,7 +1462,8 @@ function SplitRotationControl({
         inputMode="decimal"
         value={editing ? draft : formatted}
         aria-label={t("split.rotationAria", { axis: axisLabel })}
-        aria-describedby={`${unitId} ${unitId}-hint`}
+        aria-describedby={unitId}
+        aria-description={t("split.rotationHint")}
         disabled={busy}
         onFocus={(event) => {
           wheelShownRef.current = formatted;
@@ -1498,7 +1499,6 @@ function SplitRotationControl({
 
   return (
     <div className="split-position-control split-rotation-control">
-      <span id={`${unitId}-hint`} className="visually-hidden">{t("split.rotationHint")}</span>
       <span className={showStepButtons ? "has-step-buttons" : undefined}>
         <strong {...settingHintProps(label, t("split.rotationHint"))}>{label}</strong>
         {showStepButtons ? (

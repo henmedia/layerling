@@ -631,7 +631,6 @@ export function MeshSimplifyPanel({
         </label>
         <label className="mesh-compare-slider">
           <span {...settingHintProps(t("simplify.keep"), t("simplify.keepHint"))}>{t("simplify.keep")}</span>
-          <span id={`${percentInputId}-hint`} className="visually-hidden">{t("simplify.keepHint")}</span>
           <input
             type="range"
             min={sliderMin}
@@ -640,7 +639,7 @@ export function MeshSimplifyPanel({
             value={sliderValue}
             disabled={applying}
             aria-valuetext={percentLabel}
-            aria-describedby={`${percentInputId}-hint`}
+            aria-description={t("simplify.keepHint")}
             onChange={(event) => setTarget(clampTarget(sourceTriangles * Number(event.currentTarget.value) / 100))}
           />
         </label>
@@ -654,7 +653,7 @@ export function MeshSimplifyPanel({
                   type="text"
                   inputMode="decimal"
                   aria-label={t("simplify.keepPercent")}
-                  aria-describedby={`${percentInputId}-hint`}
+                  aria-description={t("simplify.keepHint")}
                   disabled={applying}
                   value={percentDraft ?? String(Math.round(percent * 10) / 10)}
                   onChange={(event) => setPercentDraft(event.currentTarget.value)}

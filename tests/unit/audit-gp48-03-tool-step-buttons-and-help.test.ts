@@ -490,12 +490,10 @@ describe("GP48-03: tool-window step buttons and hover help", () => {
       createElement(PenHoverTips, { cards: true }),
     ));
 
-    // 1. Screen reader linkage via aria-describedby (number input and range input both point to hidden hint)
+    // 1. Screen reader linkage via aria-description (without injecting extra DOM text into panel textContent)
     const { input, range } = findSliderRow(c, /Radius/);
-    const descId = input.getAttribute("aria-describedby");
-    expect(descId).toBeTruthy();
-    expect(range.getAttribute("aria-describedby")).toBe(descId);
-    expect(document.getElementById(descId!)?.textContent).toBe("Radius of the rounded edge.");
+    expect(input.getAttribute("aria-description")).toBe("Radius of the rounded edge.");
+    expect(range.getAttribute("aria-description")).toBe("Radius of the rounded edge.");
 
     // 2. Keyboard Tab navigation opens the help card
     act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true })); });
