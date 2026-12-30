@@ -529,8 +529,16 @@ export function MeshSimplifyPanel({
         explicitStep: percentStep,
         unit: "%",
       });
-      const nextPercent = Math.min(MAX_KEEP_PERCENT, Math.max(minPercent, wheelNextValue(from, direction, base, modifiers)));
-      const nextTarget = clampTarget(sourceTriangles * nextPercent / 100);
+      const currentTarget = clampTarget(sourceTriangles * from / 100);
+      let nextPercent = Math.min(MAX_KEEP_PERCENT, Math.max(minPercent, wheelNextValue(from, direction, base, modifiers)));
+      let nextTarget = clampTarget(sourceTriangles * nextPercent / 100);
+      if (nextTarget === currentTarget) {
+        const nudged = clampTarget(currentTarget + direction);
+        if (nudged !== currentTarget) {
+          nextTarget = nudged;
+          nextPercent = Math.min(MAX_KEEP_PERCENT, Math.max(minPercent, (nextTarget / sourceTriangles) * 100));
+        }
+      }
       setTarget(nextTarget);
       if (percentDraft !== null) setPercentDraft(String(Math.round(nextPercent * 10) / 10));
       const atLimit = direction < 0 ? nextTarget <= minTarget || nextPercent <= minPercent + STEP_LIMIT_EPS : nextTarget >= maxTarget || nextPercent >= MAX_KEEP_PERCENT - STEP_LIMIT_EPS;
