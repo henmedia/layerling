@@ -502,6 +502,14 @@ U více než dvou kusů nelze každý řez umístit ručně. Pro řezy na vlastn
 
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
+### Jak rozdělím jen část modelu, například stěny domu bez střechy?
+
+{{ui:split.title}} řeže jen to, co je vybrané, a rovina vždy projde celým výběrem. Pokud je střecha samostatný objekt, vyberte jen stěny a rozdělte je; střecha zůstane celá. Pokud jsou obě ve skupině, klikněte nejdřív na {{ui:editor.tool.ungroup}}.
+
+Pokud je dům jediné těleso, nejdřív oddělte střechu: nastavte {{ui:split.orientation}} na **Z**, posuňte rovinu těsně pod střechu a rozdělte. Potom vyberte jen spodní část a rozdělte ji, kde chcete. Pro druhý řez napříč prvním vyberte obě poloviny.
+
+Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
+
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?
 
 U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} a {{ui:split.connectors.snaps}} stojí kolíky, límec, pero nebo žebra vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání, drážka nebo štěrbina v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul. Rybinový spoj je u řezu prohodí sám, když má polovina s mínusem místo pro víc jeho drážek než polovina s plusem, například u dílu zesíleného jen na jedné straně řezu; tak si každý řez ponechá své pera.

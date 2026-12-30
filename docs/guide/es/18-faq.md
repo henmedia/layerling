@@ -502,6 +502,14 @@ Con más de dos partes no puedes colocar cada corte a mano. Para cortes en tus p
 
 Más información: [Dividir](chapter:solids-and-holes#dividir)
 
+### ¿Cómo divido solo una parte de un modelo, por ejemplo las paredes de una casa sin el tejado?
+
+{{ui:split.title}} solo corta lo que está seleccionado, y el plano siempre lo atraviesa por completo. Si el tejado es un objeto aparte, selecciona solo las paredes y divídelas; el tejado queda entero. Si ambos están en un grupo, haz clic primero en {{ui:editor.tool.ungroup}}.
+
+Si la casa es un único cuerpo, separa primero el tejado: pon {{ui:split.orientation}} en **Z**, mueve el plano justo por debajo del tejado y divide. Después selecciona solo la parte inferior y divídela donde quieras. Para un segundo corte que cruce el primero, selecciona las dos mitades.
+
+Más información: [Dividir](chapter:solids-and-holes#dividir)
+
 ### ¿Cómo elijo qué mitad de una división lleva las espigas?
 
 Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} y {{ui:split.connectors.snaps}}, los tetones, el labio, la lengüeta o las aletas van siempre en la mitad detrás de la flecha del plano de corte (la mitad menos), y los orificios, el rebaje, la ranura o la hendidura en la mitad a la que apunta la flecha (la mitad más). Haz clic en {{ui:split.swapSides}} en la ventana {{ui:split.title}} para girar el plano 180° en su sitio: ambas mitades intercambian sus papeles sin mover el corte. Una cola de milano los intercambia por sí sola en un corte donde la mitad con el menos tiene sitio para más ranuras que la mitad con el más, como en una pieza engrosada a un solo lado del corte; así cada corte conserva sus lengüetas.

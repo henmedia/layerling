@@ -502,6 +502,14 @@ Med mer enn to biter kan du ikke plassere hvert snitt for hånd. For snitt på d
 
 Mer: [Deling](chapter:solids-and-holes#deling)
 
+### Hvordan deler jeg bare en del av en modell, for eksempel veggene i et hus uten taket?
+
+{{ui:split.title}} skjærer bare i det som er valgt, og planet går alltid helt gjennom. Er taket et eget objekt, velger du bare veggene og deler dem; taket forblir helt. Er begge i en gruppe, klikker du først på {{ui:editor.tool.ungroup}}.
+
+Er huset én enkelt kropp, skjærer du av taket først: sett {{ui:split.orientation}} til **Z**, flytt planet til rett under taket og del. Velg deretter bare den nederste delen og del den der du vil. Til et snitt nummer to på tvers av det første velger du begge halvdelene.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvordan velger jeg hvilken halvdel av en deling som får tappene?
 
 Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} og {{ui:split.connectors.snaps}} står tappene, kanten, fjæren eller finnene alltid på halvdelen bak pilen på snittplanet (minushalvdelen), og hullene, forsenkningen, sporet eller slissen i halvdelen pilen peker mot (plushalvdelen). Klikk {{ui:split.swapSides}} i vinduet {{ui:split.title}} for å snu planet 180° på stedet — halvdelene bytter roller uten at snittet flytter seg. En svalehale bytter dem selv ved et snitt der minus-halvdelen har plass til flere av sporene enn pluss-halvdelen, som ved en del som er gjort tykkere på den ene siden av snittet; slik beholder hvert snitt tungene sine.

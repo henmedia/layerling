@@ -502,6 +502,14 @@ Przy więcej niż dwóch częściach nie można ustawić każdego cięcia ręczn
 
 Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
+### Jak podzielić tylko część modelu, na przykład ściany domu bez dachu?
+
+{{ui:split.title}} tnie tylko to, co jest zaznaczone, a płaszczyzna zawsze przechodzi przez całość. Jeśli dach jest osobnym obiektem, zaznacz same ściany i je podziel; dach pozostanie w całości. Jeśli oba są w grupie, najpierw kliknij {{ui:editor.tool.ungroup}}.
+
+Jeśli dom jest jedną bryłą, najpierw odetnij dach: ustaw {{ui:split.orientation}} na **Z**, przesuń płaszczyznę tuż pod dach i podziel. Potem zaznacz tylko dolną część i podziel ją tam, gdzie chcesz. Aby wykonać drugie cięcie w poprzek pierwszego, zaznacz obie połowy.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Jak wybrać, która połowa po podziale dostanie kołki?
 
 Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} i {{ui:split.connectors.snaps}} kołki, kołnierz, pióro lub żeberka zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie, wpust lub szczelina w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia. Jaskółczy ogon sam je zamienia przy cięciu, w którym połowa z minusem ma miejsce na więcej jego rowków niż połowa z plusem, jak w części pogrubionej tylko po jednej stronie cięcia; dzięki temu każde cięcie zachowuje swoje wpusty.

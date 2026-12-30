@@ -502,6 +502,14 @@ Dengan lebih daripada dua kepingan, anda tidak boleh meletakkan setiap potongan 
 
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
+### Bagaimanakah cara membahagikan sebahagian model sahaja, contohnya dinding rumah tanpa bumbung?
+
+{{ui:split.title}} hanya memotong apa yang dipilih, dan satahnya sentiasa menembusi keseluruhannya. Jika bumbung ialah objek yang berasingan, pilih dinding sahaja dan pisahkan; bumbung kekal utuh. Jika kedua-duanya berada dalam satu kumpulan, klik {{ui:editor.tool.ungroup}} dahulu.
+
+Jika rumah itu satu jasad sahaja, asingkan bumbung dahulu: tetapkan {{ui:split.orientation}} kepada **Z**, gerakkan satah betul-betul di bawah bumbung dan pisahkan. Kemudian pilih bahagian bawah sahaja dan pisahkan di tempat yang anda mahu. Untuk potongan kedua yang menyilang potongan pertama, pilih kedua-dua belahan.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
 
 Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} dan {{ui:split.connectors.snaps}}, pasak, bibir, lidah atau sirip sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk, alur atau slot berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan. Ekor merpati menukarnya sendiri bagi potongan yang separuh bertanda tolaknya ada ruang untuk lebih banyak alur berbanding separuh bertanda tambah, seperti pada bahagian yang ditebalkan di satu sisi potongan sahaja, supaya setiap potongan mengekalkan lidahnya.

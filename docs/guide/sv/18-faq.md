@@ -502,6 +502,14 @@ Med fler än två bitar kan du inte placera varje snitt för hand. För snitt p�
 
 Mer: [Dela](chapter:solids-and-holes#dela)
 
+### Hur delar jag bara en del av en modell, till exempel väggarna i ett hus utan taket?
+
+{{ui:split.title}} skär bara i det som är markerat, och planet går alltid rakt igenom. Är taket ett eget objekt markerar du bara väggarna och delar dem; taket förblir helt. Ligger båda i en grupp klickar du först på {{ui:editor.tool.ungroup}}.
+
+Är huset en enda kropp tar du av taket först: sätt {{ui:split.orientation}} till **Z**, flytta planet till strax under taket och dela. Markera sedan bara den nedre delen och dela den där du vill. För ett andra snitt tvärs över det första markerar du båda halvorna.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Hur väljer jag vilken halva vid delning som får tapparna?
 
 Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} och {{ui:split.connectors.snaps}} sitter tapparna, kanten, fjädern eller fenorna alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget, spåret eller slitsen hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.

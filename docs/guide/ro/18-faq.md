@@ -502,6 +502,14 @@ Cu mai mult de două bucăți nu poți așeza fiecare tăietură manual. Pentru 
 
 Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
+### Cum împart doar o parte dintr-un model, de exemplu pereții unei case fără acoperiș?
+
+{{ui:split.title}} taie doar ce este selectat, iar planul trece întotdeauna complet prin selecție. Dacă acoperișul este un obiect separat, selectează doar pereții și împarte-i; acoperișul rămâne întreg. Dacă ambele sunt într-un grup, fă clic mai întâi pe {{ui:editor.tool.ungroup}}.
+
+Dacă toată casa este un singur corp, desprinde mai întâi acoperișul: setează {{ui:split.orientation}} la **Z**, mută planul chiar sub acoperiș și împarte. Apoi selectează doar partea de jos și împarte-o unde vrei. Pentru o a doua tăietură care o intersectează pe prima, selectează ambele jumătăți.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
 ### Cum aleg ce jumătate a unei divizări primește știfturile?
 
 La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} și {{ui:split.connectors.snaps}}, cepurile, buza, pana sau lamelele stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul, canalul sau fanta intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura. O coadă de rândunică le schimbă singură la o tăietură în care jumătatea cu minus are loc pentru mai multe șanțuri decât jumătatea cu plus, ca la o piesă îngroșată doar pe o parte a tăieturii; așa fiecare tăietură își păstrează limbile.

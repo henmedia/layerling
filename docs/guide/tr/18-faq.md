@@ -502,6 +502,14 @@ Parçayı seçin, {{ui:split.title}} penceresini açın, {{ui:split.modeSplit}} 
 
 Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
+### Bir modelin yalnızca bir kısmını, örneğin çatıyı kesmeden evin duvarlarını nasıl bölerim?
+
+{{ui:split.title}} yalnızca seçili olanı keser ve düzlem her zaman seçimin tamamından geçer. Çatı ayrı bir nesneyse yalnızca duvarları seçip bölün; çatı bütün kalır. İkisi bir gruptaysa önce {{ui:editor.tool.ungroup}} düğmesine tıklayın.
+
+Ev tek bir gövdeyse önce çatıyı ayırın: {{ui:split.orientation}} ayarını **Z** yapın, düzlemi çatının hemen altına taşıyın ve bölün. Ardından yalnızca alt parçayı seçip istediğiniz yerden bölün. İlk kesimi çaprazlayan ikinci bir kesim için iki yarıyı da seçin.
+
+Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
 
 {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} ve {{ui:split.connectors.snaps}} ile pimler, dudak, dil veya kanatçıklar her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk, oluk veya yarık ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir. Kırlangıç kuyruğu, eksi yarının artı yarıdan daha çok oluğa yer verdiği bir kesimde, örneğin kesimin yalnızca bir yanında kalınlaştırılmış bir parçada, rolleri kendiliğinden değiştirir; böylece her kesim dillerini korur.

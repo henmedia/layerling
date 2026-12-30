@@ -502,6 +502,14 @@ Kettőnél több darabnál nem tudod kézzel elhelyezni az egyes vágásokat. Sa
 
 Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
+### Hogyan vághatom ketté csak a modell egy részét, például egy ház falait a tető nélkül?
+
+A {{ui:split.title}} csak azt vágja, ami ki van jelölve, és a sík mindig teljesen áthalad rajta. Ha a tető külön objektum, csak a falakat jelöld ki, és azokat vágd el; a tető egyben marad. Ha mindkettő egy csoportban van, előbb kattints erre: {{ui:editor.tool.ungroup}}.
+
+Ha a ház egyetlen test, előbb válaszd le a tetőt: állítsd a(z) {{ui:split.orientation}} beállítást **Z** értékre, vidd a síkot közvetlenül a tető alá, és vágd el. Ezután csak az alsó részt jelöld ki, és vágd el ott, ahol szeretnéd. Az elsőt keresztező második vágáshoz jelöld ki mindkét felet.
+
+Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
+
 ### Hogyan választhatom ki, hogy kettévágáskor melyik fél kapja a csapokat?
 
 A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} és {{ui:split.connectors.snaps}} kötéseknél a dugók, a perem, a csapnyelv vagy az uszonyok mindig a vágósík nyila mögötti félre (a mínusz félre) kerülnek, a furatok, a mélyedés, a horony vagy a rés pedig arra a félre, amerre a nyíl mutat (a plusz félre). Kattints a {{ui:split.swapSides}} gombra a {{ui:split.title}} ablakban a sík 180°-os helybeni megfordításához — a két fél szerepet cserél anélkül, hogy a vágás elmozdulna. A fecskefark magától felcseréli őket annál a vágásnál, ahol a mínuszos félben több hornyának van hely, mint a pluszos félben, például egy, a vágás csak egyik oldalán megvastagított alkatrésznél; így minden vágás megtartja a nyelveit.

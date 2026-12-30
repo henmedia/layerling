@@ -502,6 +502,14 @@ Pri več kot dveh kosih vsakega reza ne moreš postaviti ročno. Za reze na last
 
 Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
+### Kako razdelim samo del modela, na primer stene hiše brez strehe?
+
+{{ui:split.title}} reže samo tisto, kar je izbrano, ravnina pa gre vedno skozi celoto. Če je streha samostojen predmet, izberi samo stene in jih razdeli; streha ostane cela. Če sta oba v skupini, najprej klikni {{ui:editor.tool.ungroup}}.
+
+Če je hiša eno samo telo, najprej odreži streho: nastavi {{ui:split.orientation}} na **Z**, premakni ravnino tik pod streho in razdeli. Nato izberi samo spodnji del in ga razdeli, kjer želiš. Za drugi rez prečno na prvega izberi obe polovici.
+
+Več: [Rezanje](chapter:solids-and-holes#rezanje)
+
 ### Kako izberem, katera polovica pri rezanju dobi čepe?
 
 Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} in {{ui:split.connectors.snaps}} stojijo čepi, rob, pero ali rebra vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev, utor ali reža pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza. Lastovičji rep ju pri rezu zamenja sam, kadar ima polovica z minusom prostor za več njegovih utorov kot polovica s plusom, na primer pri delu, odebeljenem le na eni strani reza; tako vsak rez obdrži svoje jezike.

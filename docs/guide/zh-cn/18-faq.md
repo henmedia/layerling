@@ -502,6 +502,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
+### 如何只分割模型的一部分，例如只切房子的墙而不切屋顶？
+
+{{ui:split.title}} 只切割选中的对象，而且切面总是贯穿整个选区。如果屋顶是单独的对象，只选中墙体进行分割即可，屋顶会保持完整。如果两者在同一个组里，请先点击 {{ui:editor.tool.ungroup}}。
+
+如果整座房子是一个实体，请先把屋顶切下来：将 {{ui:split.orientation}} 设为 **Z**，把切面移到屋顶正下方并分割。然后只选中下面的部分，在需要的位置分割。若要再切一刀与第一刀交叉，请同时选中两半。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 如何选择分割时哪一半带凸销？
 
 使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} 和 {{ui:split.connectors.snaps}} 时，凸销、止口、榫舌或夹持片始终位于切割平面箭头后方的一半（负侧），孔、凹槽、榫槽或插槽则位于箭头指向的一半（正侧）。点击 {{ui:split.title}} 窗口中的 {{ui:split.swapSides}}，即可原地将平面翻转 180°——在不移动切面的情况下互换两半的角色。燕尾榫在某一刀中，如果带减号的那一半比带加号的那一半能容纳更多凹槽（例如零件只在切口一侧加厚），会自动互换两半的角色，这样每一刀都能保留它的榫舌。

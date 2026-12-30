@@ -502,6 +502,14 @@ With more than two pieces you cannot place each cut by hand. For cuts at your ow
 
 More: [Splitting](chapter:solids-and-holes#splitting)
 
+### How do I split only part of a model, such as the walls of a house without the roof?
+
+{{ui:split.title}} only cuts what is selected, and its plane always goes right through it. If the roof is an object of its own, select just the walls and split them; the roof stays whole. If both are in a group, click {{ui:editor.tool.ungroup}} first.
+
+If the house is a single body, take the roof off first: set {{ui:split.orientation}} to **Z**, move the plane to just below the roof and split. Then select only the lower part and split it where you like. For a second cut across the first, select both halves.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ### How do I choose which half of a split gets the pegs?
 
 With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} and {{ui:split.connectors.snaps}}, the pegs, lip, tongue or fins always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess, groove or slot go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.

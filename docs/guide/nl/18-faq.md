@@ -502,6 +502,14 @@ Bij meer dan twee stukken kun je niet elke snede met de hand plaatsen. Voor sned
 
 Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 
+### Hoe splits ik maar een deel van een model, bijvoorbeeld de muren van een huis zonder het dak?
+
+{{ui:split.title}} snijdt alleen wat geselecteerd is, en het vlak gaat er altijd helemaal doorheen. Is het dak een eigen object, selecteer dan alleen de muren en splits die; het dak blijft heel. Zitten beide in een groep, klik dan eerst op {{ui:editor.tool.ungroup}}.
+
+Is het huis één lichaam, haal dan eerst het dak eraf: zet {{ui:split.orientation}} op **Z**, schuif het vlak tot net onder het dak en splits. Selecteer daarna alleen het onderste deel en splits dat waar je wilt. Voor een tweede snede dwars op de eerste selecteer je beide helften.
+
+Meer: [Splitsen](chapter:solids-and-holes#splitsen)
+
 ### Hoe kies ik welke helft bij het splitsen de pennen krijgt?
 
 Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} en {{ui:split.connectors.snaps}} staan de pennen, de rand, de tong of de vinnen altijd op de helft achter de pijl van het snijvlak (de min-helft), en de gaten, uitsparing, groef of sleuf in de helft waar de pijl naartoe wijst (de plus-helft). Klik in het venster {{ui:split.title}} op {{ui:split.swapSides}} om het vlak ter plekke 180° om te draaien — de twee helften wisselen van rol zonder dat de snede verschuift. Een zwaluwstaart wisselt ze vanzelf bij een snede waar de min-helft ruimte heeft voor meer groeven dan de plus-helft, zoals bij een onderdeel dat aan één kant van de snede dikker is gemaakt; zo houdt elke snede zijn tongen.

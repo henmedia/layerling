@@ -502,6 +502,14 @@ Con più di due parti non puoi posizionare ogni taglio a mano. Per tagli nelle p
 
 Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
+### Come divido solo una parte di un modello, per esempio i muri di una casa senza il tetto?
+
+{{ui:split.title}} taglia solo ciò che è selezionato, e il piano lo attraversa sempre per intero. Se il tetto è un oggetto a sé, seleziona solo i muri e dividili; il tetto resta intero. Se entrambi sono in un gruppo, fai prima clic su {{ui:editor.tool.ungroup}}.
+
+Se la casa è un unico corpo, stacca prima il tetto: imposta {{ui:split.orientation}} su **Z**, sposta il piano appena sotto il tetto e dividi. Poi seleziona solo la parte inferiore e dividila dove vuoi. Per un secondo taglio che incrocia il primo, seleziona entrambe le metà.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
+
 ### Come scelgo quale metà di una divisione riceve i perni?
 
 Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, perni, battuta, linguetta o alette stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso, scanalatura o fessura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio. Una coda di rondine li scambia da sola per un taglio in cui la metà con il meno ha posto per più scanalature della metà con il più, come in un pezzo ispessito su un solo lato del taglio; così ogni taglio conserva le sue linguette.

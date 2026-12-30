@@ -502,6 +502,14 @@ Avec plus de deux morceaux, vous ne pouvez pas placer chaque coupe à la main. P
 
 Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
+### Comment diviser seulement une partie d'un modèle, par exemple les murs d'une maison sans le toit ?
+
+{{ui:split.title}} ne coupe que ce qui est sélectionné, et le plan le traverse toujours entièrement. Si le toit est un objet à part, sélectionnez uniquement les murs et divisez-les ; le toit reste entier. Si les deux sont dans un groupe, cliquez d'abord sur {{ui:editor.tool.ungroup}}.
+
+Si la maison est un seul corps, séparez d'abord le toit : réglez {{ui:split.orientation}} sur **Z**, placez le plan juste sous le toit et divisez. Sélectionnez ensuite uniquement la partie inférieure et divisez-la où vous voulez. Pour une deuxième coupe qui croise la première, sélectionnez les deux moitiés.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
 
 Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} et {{ui:split.connectors.snaps}}, les tenons, la lèvre, la languette ou les ailettes se trouvent toujours sur la moitié derrière la flèche du plan de coupe (la moitié moins), et les trous, le logement, la rainure ou la fente dans la moitié vers laquelle pointe la flèche (la moitié plus). Cliquez sur {{ui:split.swapSides}} dans la fenêtre {{ui:split.title}} pour retourner le plan de 180° sur place : les deux moitiés échangent leurs rôles sans déplacer la coupe. Une queue d’aronde les échange d’elle-même pour une coupe où la moitié marquée d’un moins a la place pour plus de rainures que la moitié marquée d’un plus, comme sur une pièce épaissie d’un seul côté de la coupe ; ainsi chaque coupe garde ses tenons.

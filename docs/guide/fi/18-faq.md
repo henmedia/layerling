@@ -502,6 +502,14 @@ Useammalla kuin kahdella palalla et voi sijoittaa jokaista leikkausta käsin. Jo
 
 Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
+### Miten jaan vain osan mallista, esimerkiksi talon seinät ilman kattoa?
+
+{{ui:split.title}} leikkaa vain sen, mikä on valittuna, ja taso kulkee aina koko valinnan läpi. Jos katto on oma kappaleensa, valitse vain seinät ja jaa ne; katto pysyy ehjänä. Jos molemmat ovat ryhmässä, napsauta ensin {{ui:editor.tool.ungroup}}.
+
+Jos talo on yksi ainoa kappale, irrota katto ensin: aseta {{ui:split.orientation}} arvoon **Z**, siirrä taso juuri katon alapuolelle ja jaa. Valitse sitten vain alaosa ja jaa se haluamastasi kohdasta. Jos haluat toisen leikkauksen ensimmäisen poikki, valitse molemmat puoliskot.
+
+Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
+
 ### Miten valitsen, kumpi puolisko saa tapit jaettaessa?
 
 Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} ja {{ui:split.connectors.snaps}} tapit, huullos, kieleke tai evät tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys, ura tai lovi puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä. Lohenpyrstö vaihtaa ne itse sellaisessa leikkauksessa, jossa miinuspuoliskoon mahtuu enemmän sen uria kuin pluspuoliskoon, kuten osassa, jota on paksunnettu vain leikkauksen toiselta puolelta; näin jokainen leikkaus säilyttää kielensä.

@@ -502,6 +502,14 @@ Bei mehr als zwei Stücken lassen sich die Schnitte nicht einzeln platzieren. F�
 
 Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
+### Wie teile ich nur einen Teil eines Modells, etwa die Wände eines Hauses ohne das Dach?
+
+{{ui:split.title}} schneidet nur, was ausgewählt ist, und die Ebene geht immer ganz hindurch. Ist das Dach ein eigenes Objekt, wähle nur die Wände aus und teile sie; das Dach bleibt ganz. Stecken beide in einer Gruppe, klicke zuerst auf {{ui:editor.tool.ungroup}}.
+
+Ist das Haus ein einziger Körper, trenne zuerst das Dach ab: Stelle {{ui:split.orientation}} auf **Z**, schiebe die Ebene knapp unter das Dach und teile. Wähle dann nur den unteren Teil aus und teile ihn, wo du willst. Für einen zweiten Schnitt quer zum ersten wähle beide Hälften aus.
+
+Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
+
 ### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
 
 Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} und {{ui:split.connectors.snaps}} sitzen Zapfen, Kragen, Feder oder Finnen immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung, Nut oder Schlitz in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt. Ein Schwalbenschwanz tauscht sie bei einem Schnitt von selbst, wenn die Minus-Hälfte für mehr seiner Nuten Platz hat als die Plus-Hälfte, etwa bei einem Teil, das nur auf einer Seite des Schnitts verdickt ist; so behält jeder Schnitt seine Leisten.

@@ -502,6 +502,14 @@ Com mais de duas partes você não pode posicionar cada corte à mão. Para cort
 
 Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 
+### Como divido só uma parte de um modelo, por exemplo as paredes de uma casa sem o telhado?
+
+{{ui:split.title}} só corta o que está selecionado, e o plano sempre atravessa tudo. Se o telhado for um objeto separado, selecione só as paredes e divida-as; o telhado continua inteiro. Se os dois estiverem em um grupo, clique primeiro em {{ui:editor.tool.ungroup}}.
+
+Se a casa for um único corpo, separe primeiro o telhado: defina {{ui:split.orientation}} como **Z**, mova o plano para logo abaixo do telhado e divida. Depois selecione só a parte de baixo e divida-a onde quiser. Para um segundo corte que cruze o primeiro, selecione as duas metades.
+
+Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
+
 ### Como escolho qual metade de uma divisão recebe os pinos?
 
 Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, os pinos, o rebordo, a lingueta ou as aletas ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo, o rasgo ou a fenda vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades invertem os papéis sem mover o corte. Uma cauda de andorinha troca os papéis sozinha num corte em que a metade com o sinal de menos tem espaço para mais sulcos do que a metade com o sinal de mais, como numa peça engrossada só de um lado do corte; assim cada corte mantém suas línguas.
