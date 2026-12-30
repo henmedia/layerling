@@ -488,6 +488,14 @@ Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys k
 
 Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
 
+### Miten jaan kappaleen useampaan kuin kahteen palaan?
+
+Valitse kappale, avaa {{ui:split.title}}, pysy tilassa {{ui:split.modeSplit}} ja aseta kenttään {{ui:split.pieces}} luku 2–10. Kaikki leikkaukset tehdään kerralla tasavälein, ja jokainen saa asettamasi liittimet. Jos kappale on liian suuri tulostimellesi, valitse sen sijaan {{ui:split.modeFit}}: se leikkaa X-, Y- ja Z-suunnassa kerralla niin harvaan palaan kuin alustalle mahtuu.
+
+Useammalla kuin kahdella palalla et voi sijoittaa jokaista leikkausta käsin. Jos haluat leikkaukset omiin kohtiisi, jätä {{ui:split.pieces}} arvoon 2 ja jaa, valitse sitten pala, jonka haluat jakaa uudelleen, ja jaa se seuraavasta kohdasta.
+
+Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
+
 ### Miten valitsen, kumpi puolisko saa tapit jaettaessa?
 
 Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} ja {{ui:split.connectors.snaps}} tapit, huullos, kieleke tai evät tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys, ura tai lovi puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä. Lohenpyrstö vaihtaa ne itse sellaisessa leikkauksessa, jossa miinuspuoliskoon mahtuu enemmän sen uria kuin pluspuoliskoon, kuten osassa, jota on paksunnettu vain leikkauksen toiselta puolelta; näin jokainen leikkaus säilyttää kielensä.

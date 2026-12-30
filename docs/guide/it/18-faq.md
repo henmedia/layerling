@@ -488,6 +488,14 @@ Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo
 
 Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
 
+### Come divido un pezzo in più di due parti?
+
+Seleziona il pezzo, apri {{ui:split.title}}, resta su {{ui:split.modeSplit}} e imposta {{ui:split.pieces}} su un numero da 2 a 10. Tutti i tagli vengono eseguiti insieme a distanza uguale, e ciascuno riceve i connettori che hai impostato. Se il pezzo è troppo grande per la tua stampante, scegli invece {{ui:split.modeFit}}: taglia in X, Y e Z allo stesso tempo, nel minor numero di parti che entrano sul piano.
+
+Con più di due parti non puoi posizionare ogni taglio a mano. Per tagli nelle posizioni che preferisci, lascia {{ui:split.pieces}} su 2 e dividi, poi seleziona la parte che vuoi tagliare di nuovo e dividila nel punto successivo.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
+
 ### Come scelgo quale metà di una divisione riceve i perni?
 
 Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, perni, battuta, linguetta o alette stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso, scanalatura o fessura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio. Una coda di rondine li scambia da sola per un taglio in cui la metà con il meno ha posto per più scanalature della metà con il più, come in un pezzo ispessito su un solo lato del taglio; così ogni taglio conserva le sue linguette.

@@ -488,6 +488,14 @@ Un patrón circular gira las copias alrededor de un centro, y la distancia de la
 
 Más: [Patrones: fila y círculo](chapter:select-and-arrange#patrones-fila-y-circulo)
 
+### ¿Cómo divido una pieza en más de dos partes?
+
+Selecciona la pieza, abre {{ui:split.title}}, quédate en {{ui:split.modeSplit}} y pon {{ui:split.pieces}} en un número del 2 al 10. Todos los cortes se hacen a la vez y a la misma distancia, y cada uno lleva los conectores que hayas elegido. Si la pieza es demasiado grande para tu impresora, elige {{ui:split.modeFit}} en su lugar: corta en X, Y y Z a la vez, en las menos partes posibles que quepan en la placa.
+
+Con más de dos partes no puedes colocar cada corte a mano. Para cortes en tus propias posiciones, deja {{ui:split.pieces}} en 2 y divide, luego selecciona la parte que quieras volver a cortar y divídela en el siguiente sitio.
+
+Más información: [Dividir](chapter:solids-and-holes#dividir)
+
 ### ¿Cómo elijo qué mitad de una división lleva las espigas?
 
 Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} y {{ui:split.connectors.snaps}}, los tetones, el labio, la lengüeta o las aletas van siempre en la mitad detrás de la flecha del plano de corte (la mitad menos), y los orificios, el rebaje, la ranura o la hendidura en la mitad a la que apunta la flecha (la mitad más). Haz clic en {{ui:split.swapSides}} en la ventana {{ui:split.title}} para girar el plano 180° en su sitio: ambas mitades intercambian sus papeles sin mover el corte. Una cola de milano los intercambia por sí sola en un corte donde la mitad con el menos tiene sitio para más ranuras que la mitad con el más, como en una pieza engrosada a un solo lado del corte; así cada corte conserva sus lengüetas.

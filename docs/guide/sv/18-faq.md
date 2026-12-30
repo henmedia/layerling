@@ -488,6 +488,14 @@ Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till m
 
 Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
 
+### Hur delar jag en del i fler än två bitar?
+
+Markera delen, öppna {{ui:split.title}}, stanna på {{ui:split.modeSplit}} och sätt {{ui:split.pieces}} till ett tal från 2 till 10. Alla snitt görs på en gång med jämnt avstånd, och varje snitt får de kopplingar du valt. Är delen för stor för din skrivare, välj {{ui:split.modeFit}} i stället: det skär i X, Y och Z samtidigt, i så få bitar som får plats på plattan.
+
+Med fler än två bitar kan du inte placera varje snitt för hand. För snitt på dina egna ställen låter du {{ui:split.pieces}} stå på 2 och delar, markerar sedan biten du vill skära igen och delar den på nästa ställe.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ### Hur väljer jag vilken halva vid delning som får tapparna?
 
 Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} och {{ui:split.connectors.snaps}} sitter tapparna, kanten, fjädern eller fenorna alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget, spåret eller slitsen hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas. En laxstjärt byter dem själv vid ett snitt där minushalvan har plats för fler av spåren än plushalvan, som på en del som gjorts tjockare på ena sidan av snittet; så behåller varje snitt sina tungor.

@@ -488,6 +488,14 @@ A circle pattern turns the copies around a centre, and the distance from the par
 
 More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
 
+### How do I split a part into more than two pieces?
+
+Select the part, open {{ui:split.title}}, stay on {{ui:split.modeSplit}} and set {{ui:split.pieces}} to a number from 2 to 10. All cuts are made at once and evenly spaced, and each one gets the connectors you set. If the part is too big for your printer, choose {{ui:split.modeFit}} instead: it cuts in X, Y and Z at once, into as few pieces as fit the plate.
+
+With more than two pieces you cannot place each cut by hand. For cuts at your own positions, leave {{ui:split.pieces}} at 2 and split, then select the piece you want to cut again and split it at the next place.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ### How do I choose which half of a split gets the pegs?
 
 With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} and {{ui:split.connectors.snaps}}, the pegs, lip, tongue or fins always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess, groove or slot go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut. A dovetail swaps them by itself for a cut where the minus half has room for more of its grooves than the plus half, as on a part made thicker on one side of the cut, so every cut keeps its tongues.

@@ -488,6 +488,14 @@ Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het 
 
 Meer: [Patronen: rij en cirkel](chapter:select-and-arrange#patronen-rij-en-cirkel)
 
+### Hoe splits ik een onderdeel in meer dan twee stukken?
+
+Selecteer het onderdeel, open {{ui:split.title}}, blijf op {{ui:split.modeSplit}} en zet {{ui:split.pieces}} op een getal van 2 tot 10. Alle sneden worden in één keer op gelijke afstand gemaakt, en elke snede krijgt de verbindingen die je hebt ingesteld. Is het onderdeel te groot voor je printer, kies dan in plaats daarvan {{ui:split.modeFit}}: dat snijdt tegelijk in X, Y en Z, in zo min mogelijk stukken als op de plaat passen.
+
+Bij meer dan twee stukken kun je niet elke snede met de hand plaatsen. Voor sneden op je eigen plekken laat je {{ui:split.pieces}} op 2 staan en splits je, selecteer je daarna het stuk dat je verder wilt snijden en splits je dat op de volgende plek.
+
+Meer: [Splitsen](chapter:solids-and-holes#splitsen)
+
 ### Hoe kies ik welke helft bij het splitsen de pennen krijgt?
 
 Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} en {{ui:split.connectors.snaps}} staan de pennen, de rand, de tong of de vinnen altijd op de helft achter de pijl van het snijvlak (de min-helft), en de gaten, uitsparing, groef of sleuf in de helft waar de pijl naartoe wijst (de plus-helft). Klik in het venster {{ui:split.title}} op {{ui:split.swapSides}} om het vlak ter plekke 180° om te draaien — de twee helften wisselen van rol zonder dat de snede verschuift. Een zwaluwstaart wisselt ze vanzelf bij een snede waar de min-helft ruimte heeft voor meer groeven dan de plus-helft, zoals bij een onderdeel dat aan één kant van de snede dikker is gemaakt; zo houdt elke snede zijn tongen.

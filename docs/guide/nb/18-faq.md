@@ -488,6 +488,14 @@ Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtp
 
 Mer: [Mønstre: rad og sirkel](chapter:select-and-arrange#m-nstre-rad-og-sirkel)
 
+### Hvordan deler jeg en del i mer enn to biter?
+
+Velg delen, åpne {{ui:split.title}}, bli på {{ui:split.modeSplit}} og sett {{ui:split.pieces}} til et tall fra 2 til 10. Alle snitt lages samtidig med jevn avstand, og hvert snitt får koblingene du har valgt. Er delen for stor for skriveren din, velg {{ui:split.modeFit}} i stedet: den skjærer i X, Y og Z samtidig, i så få biter som får plass på platen.
+
+Med mer enn to biter kan du ikke plassere hvert snitt for hånd. For snitt på dine egne steder lar du {{ui:split.pieces}} stå på 2 og deler, velger så biten du vil dele videre og deler den på neste sted.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvordan velger jeg hvilken halvdel av en deling som får tappene?
 
 Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} og {{ui:split.connectors.snaps}} står tappene, kanten, fjæren eller finnene alltid på halvdelen bak pilen på snittplanet (minushalvdelen), og hullene, forsenkningen, sporet eller slissen i halvdelen pilen peker mot (plushalvdelen). Klikk {{ui:split.swapSides}} i vinduet {{ui:split.title}} for å snu planet 180° på stedet — halvdelene bytter roller uten at snittet flytter seg. En svalehale bytter dem selv ved et snitt der minus-halvdelen har plass til flere av sporene enn pluss-halvdelen, som ved en del som er gjort tykkere på den ene siden av snittet; slik beholder hvert snitt tungene sine.

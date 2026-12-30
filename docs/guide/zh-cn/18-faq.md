@@ -488,6 +488,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多： [阵列：直线与圆周](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 如何把零件分割成两块以上？
+
+选中零件，打开 {{ui:split.title}}，保持在 {{ui:split.modeSplit}}，并将 {{ui:split.pieces}} 设为 2 到 10 之间的数字。所有切面会一次性均匀切出，每个切面都会带上你设置的连接件。如果零件太大、打印机放不下，请改选 {{ui:split.modeFit}}：它会同时沿 X、Y 和 Z 方向切割，分成能放上打印平台的最少块数。
+
+分成两块以上时，无法手动指定每个切面的位置。若要在自己选定的位置切割，请将 {{ui:split.pieces}} 保持为 2 并先分割，然后选中想继续切的那一块，在下一个位置再次分割。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 如何选择分割时哪一半带凸销？
 
 使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}}、{{ui:split.connectors.dovetail}} 和 {{ui:split.connectors.snaps}} 时，凸销、止口、榫舌或夹持片始终位于切割平面箭头后方的一半（负侧），孔、凹槽、榫槽或插槽则位于箭头指向的一半（正侧）。点击 {{ui:split.title}} 窗口中的 {{ui:split.swapSides}}，即可原地将平面翻转 180°——在不移动切面的情况下互换两半的角色。燕尾榫在某一刀中，如果带减号的那一半比带加号的那一半能容纳更多凹槽（例如零件只在切口一侧加厚），会自动互换两半的角色，这样每一刀都能保留它的榫舌。

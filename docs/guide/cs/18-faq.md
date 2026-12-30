@@ -488,6 +488,14 @@ Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu
 
 Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovani-v-rade-a-po-kruznici)
 
+### Jak rozdělím díl na víc než dva kusy?
+
+Vyberte díl, otevřete {{ui:split.title}}, zůstaňte u {{ui:split.modeSplit}} a nastavte {{ui:split.pieces}} na číslo od 2 do 10. Všechny řezy vzniknou najednou v rovnoměrných rozestupech a každý dostane nastavené spojky. Pokud je díl pro vaši tiskárnu příliš velký, zvolte místo toho {{ui:split.modeFit}}: řeže v X, Y i Z najednou do co nejmenšího počtu kusů, které se vejdou na desku.
+
+U více než dvou kusů nelze každý řez umístit ručně. Pro řezy na vlastních místech nechte {{ui:split.pieces}} na 2 a rozdělte díl, pak vyberte kus, který chcete dál rozdělit, a rozdělte ho na dalším místě.
+
+Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
+
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?
 
 U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} a {{ui:split.connectors.snaps}} stojí kolíky, límec, pero nebo žebra vždy na polovině za šipkou roviny řezu (mínusové polovině) a otvory, vybrání, drážka nebo štěrbina v polovině, kam šipka ukazuje (plusové polovině). Klikněte na {{ui:split.swapSides}} v okně {{ui:split.title}} a rovina se na místě otočí o 180° — poloviny si role vymění, aniž by se řez posunul. Rybinový spoj je u řezu prohodí sám, když má polovina s mínusem místo pro víc jeho drážek než polovina s plusem, například u dílu zesíleného jen na jedné straně řezu; tak si každý řez ponechá své pera.
