@@ -5,7 +5,7 @@ import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { guideSectionForShape } from "@/lib/guideLinks";
-import { LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS, LATTICE_TOWER_MAX_BAYS, latticeTowerLayout, latticeTowerNaturalSize, latticeTowerSettings, type LatticeTowerFields, type LatticeTowerNumberKey } from "@/lib/latticeTower";
+import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS, LATTICE_TOWER_MAX_BAYS, latticeTowerLayout, latticeTowerNaturalSize, latticeTowerSettings, type LatticeTowerFields, type LatticeTowerNumberKey } from "@/lib/latticeTower";
 import { latticeTowerSettingsPatch, latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
 import { createLatticeTowerGeometry, latticeTowerTriangles } from "@/lib/latticeTowerGeometry";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -65,6 +65,58 @@ describe("the lattice tower's mesh", () => {
       const size = latticeTowerNaturalSize(fields);
       const box = solid.boundingBox();
       [size.width, size.height, size.depth].forEach((wanted, axis) => expect(Math.abs(box.max[axis] - box.min[axis] - wanted), name).toBeLessThan(0.001 * wanted + 0.002));
+    }
+  }, 60_000);
+});
+
+/** The same run of numbers between 0 and 1 every time. */
+function numbers(seed: number) {
+  let state = seed;
+  return () => (state = (state * 48271) % 2147483647) / 2147483647;
+}
+
+describe("the lattice tower at the ends of several limits at once", () => {
+  const stays = (fields: LatticeTowerFields) => {
+    const name = JSON.stringify(fields);
+    const solid = solidOf(latticeTowerTriangles(fields));
+    expect(solid.status(), name).toBe("NoError");
+    expect(solid.decompose().length, name).toBe(1);
+    const { width, depth, height } = latticeTowerNaturalSize(fields);
+    const box = solid.boundingBox();
+    [[-width / 2, width / 2], [0, height], [-depth / 2, depth / 2]].forEach(([low, high], axis) => {
+      const near = 0.001 * (high - low) + 0.002;
+      expect(Math.abs(box.min[axis] - low), `${name} axis ${axis}`).toBeLessThan(near);
+      expect(Math.abs(box.max[axis] - high), `${name} axis ${axis}`).toBeLessThan(near);
+    });
+  };
+
+  it("keeps thick braces, leaning legs and ribs inside the box of a low or narrow part", () => {
+    stays({ towerPart: "top", towerHeight: 2, towerLeg: 10, towerTaper: 10 });
+    stays({ towerPart: "section", towerHeight: 2, towerBrace: 4 });
+    stays({ towerPart: "top", towerHeight: 2, towerBrace: 4 });
+    stays({ towerPart: "topPlate", towerMargin: 0, towerPipe: 1, towerPipeWall: 10 });
+    expect(latticeTowerLayout({ towerHeight: 2, towerBrace: 4, towerPin: 0 }).warnings).toEqual(["narrowed"]);
+    expect(latticeTowerLayout({ towerPart: "top", towerHeight: 2, towerLeg: 10, towerPin: 0 }).warnings).toEqual(["narrowed"]);
+    expect(latticeTowerLayout({ towerPart: "topPlate", towerMargin: 0, towerPipe: 1, towerPipeWall: 10 }).warnings).toEqual(["narrowed"]);
+  });
+
+  it.each([1, 2, 3, 4])("stays one closed body in its box with any mix of settings (run %i)", (run) => {
+    const next = numbers(run * 7919);
+    let tried = 0;
+    while (tried < 60) {
+      const fields: Record<string, unknown> = {};
+      for (const key of LATTICE_TOWER_KEYS) {
+        if (isLatticeTowerChoice(key)) fields[key] = LATTICE_TOWER_CHOICES[key][Math.floor(next() * LATTICE_TOWER_CHOICES[key].length)];
+        else {
+          // Small and large sizes alike, and now and then exactly a limit.
+          const { min, max } = LATTICE_TOWER_LIMITS[key];
+          const way = next();
+          fields[key] = way < 0.1 ? min : way > 0.95 ? max : Math.max(min, 0.05) * (max / Math.max(min, 0.05)) ** next();
+        }
+      }
+      if (latticeTowerLayout(fields).rods.length > 60) continue;
+      stays(fields);
+      tried += 1;
     }
   }, 60_000);
 });

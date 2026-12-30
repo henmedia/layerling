@@ -91,6 +91,8 @@ const PIN_ROOM = 0.5;
 const PLATE_FLOOR = 0.6;
 /** How thick the leaning stretch of a top section's legs is, as a part of the legs' own thickness. */
 const LEANING = 0.9;
+/** The most a leaning leg's lower end reaches below the bend, as a multiple of its radius: tan(a / 2) * (1 + 2 * cos(a)) is 1.18 at the most. */
+const LEANING_DEPTH = 1.2;
 /** The thickest brace that is built, as a part of the legs' thickness. */
 const THICKEST_BRACE = 0.95;
 const EPS = 1e-9;
@@ -163,8 +165,10 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
   // Legs no thicker than half a face keep a gap between them. Braces a little thinner than the legs end inside them, and
   // spare the kernel two cylinders of the same size meeting, whose crossing it sometimes fails to find.
   const legRadius = Math.min(s.towerLeg, face / 2) / 2;
-  const braceRadius = Math.min(s.towerBrace / 2, legRadius * THICKEST_BRACE);
-  let narrowed = legRadius < s.towerLeg / 2 - EPS || (lattice && s.towerBrace / 2 > legRadius + EPS);
+  const fitting = Math.min(s.towerBrace / 2, legRadius * THICKEST_BRACE);
+  // A lattice lower than a brace is thick makes the brace thinner: it never comes out of the legs' ends.
+  const braceRadius = lattice ? Math.min(fitting, s.towerHeight / 2) : fitting;
+  let narrowed = legRadius < s.towerLeg / 2 - EPS || (lattice && (s.towerBrace / 2 > legRadius + EPS || braceRadius < fitting - EPS));
   const half = face / 2;
   const back = triangle ? -(face * Math.sqrt(3)) / 4 : -half;
   const legs: Plan[] = triangle
@@ -243,7 +247,9 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
       // The leaning stretch is a little thinner than the leg and begins inside it, never so far down that its end would
       // come out of the leg's side or only touch it. The upright stretch runs on past the bend until the leaning one is
       // whole, so that its outer side closes to a corner.
-      const leaning = legRadius * LEANING;
+      // Under a very low lattice it is thinner still, so that its lower end stays above the foot.
+      const leaning = Math.min(legRadius * LEANING, top / LEANING_DEPTH);
+      if (leaning < legRadius * LEANING - EPS) narrowed = true;
       const start = Math.min(leaning * Math.tan(lean / 2), 0.7 * Math.sqrt(legRadius ** 2 - leaning ** 2));
       const past = Math.max(legRadius * Math.tan(lean / 2), 1.03 * (leaning * Math.sin(lean) - start * Math.cos(lean)));
       for (const leg of legs) {
@@ -291,7 +297,11 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
       // The ribs stop short of the pins, which may come up through the plate.
       const tip = circle - legRadius;
       const wall = (inner + outer) / 2;
-      const thickness = Math.min(s.towerPipeWall, outer);
+      // At its tip a rib is no wider than the plate, whose edges run apart from each leg at half the corner's angle.
+      const spread = triangle ? Math.PI / 6 : Math.PI / 4;
+      const widest = 2 * (legRadius * Math.tan(spread) + rim / Math.cos(spread));
+      const thickness = Math.min(s.towerPipeWall, outer, widest);
+      if (widest < Math.min(s.towerPipeWall, outer) - EPS) narrowed = true;
       if (tip > outer + 0.5) {
         for (const leg of legs) {
           const along = (distance: number) => ({ x: axis.x + ((leg.x - axis.x) / circle) * distance, z: axis.z + ((leg.z - axis.z) / circle) * distance });
