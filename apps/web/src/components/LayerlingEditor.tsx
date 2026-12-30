@@ -183,7 +183,8 @@ import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
-import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { readMagnetPocketTicks, rememberMagnetPocketTicks } from "@/lib/magnetPocketMemory";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
 import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder } from "@/lib/paintMesh";
 import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
@@ -4313,8 +4314,9 @@ export function LayerlingEditor({
   // An empty `sourceId` means the tool was opened with nothing selected and waits for the part to be clicked; `made`
   // counts the holes or pockets made since it opened, as it stays open for the next spot (Discussion #2479).
   const [threadInsertTool, setThreadInsertTool] = useState<{ kind: "insert" | "magnet"; sourceId: string; face: ThreadInsertFace | null; busy: boolean; geometryFingerprint?: string; made?: number } | null>(null);
-  const [magnetPocketSpec, setMagnetPocketSpec] = useState<MagnetPocketSpec>(MAGNET_POCKET_DEFAULTS);
-  const [magnetPocketBoth, setMagnetPocketBoth] = useState(true);
+  const [magnetPocketSpec, setMagnetPocketSpec] = useState<MagnetPocketSpec>(() => ({ ...MAGNET_POCKET_DEFAULTS, well: readMagnetPocketTicks().well }));
+  const [magnetPocketGaps, setMagnetPocketGaps] = useState(MAGNET_POCKET_START_GAPS);
+  const [magnetPocketBoth, setMagnetPocketBoth] = useState(() => readMagnetPocketTicks().both);
   // The corner the spot is measured from, and whether all four corners get one at the same distance (Discussion #2520).
   const [threadInsertCorner, setThreadInsertCorner] = useState<SpotCorner>("bottomLeft");
   const [threadInsertAllCorners, setThreadInsertAllCorners] = useState(false);
@@ -36825,8 +36827,16 @@ export function LayerlingEditor({
           onAllCorners={setThreadInsertAllCorners}
           cornersProblem={threadInsertCornersProblem}
           centerAvailable={Boolean(threadInsertCenter)}
-          onSpec={setMagnetPocketSpec}
-          onBoth={setMagnetPocketBoth}
+          onSpec={(next) => {
+            const changed = changeMagnetPocketSpec(magnetPocketSpec, next, magnetPocketGaps);
+            setMagnetPocketSpec(changed.spec);
+            setMagnetPocketGaps(changed.gaps);
+            if (changed.spec.well !== magnetPocketSpec.well) rememberMagnetPocketTicks({ well: changed.spec.well });
+          }}
+          onBoth={(both) => {
+            setMagnetPocketBoth(both);
+            rememberMagnetPocketTicks({ both });
+          }}
           onCoordinates={moveThreadInsertByCoordinates}
           onCenter={centerThreadInsertFace}
           onRepick={() => {
