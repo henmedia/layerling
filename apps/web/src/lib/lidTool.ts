@@ -2699,7 +2699,8 @@ function roundBody(sliceAt: LidSlicer, rim: number, lowest: number): (RoundBody 
   let opening = 0;
   const holeAtRim = roundOutline(atRim.opening, round.centre);
   let hole = holeAtRim ? { radius: holeAtRim.outer, inner: holeAtRim.inner } : null;
-  for (const z of [rim, ...Array.from({ length: 4 }, (_, index) => lowest + ((rim - lowest) * index) / 4)]) {
+  const steps = Math.max(4, Math.ceil((rim - lowest) / 1.5));
+  for (const z of [rim, ...Array.from({ length: steps }, (_, index) => lowest + ((rim - lowest) * index) / steps)]) {
     const level = z === rim ? atRim : sliceAt(z);
     const here = roundOutline(level.outline, round.centre);
     if (!here || Math.abs(here.outer - round.outer) > SCREW_ROUND || Math.abs(here.inner - round.inner) > SCREW_ROUND) return null;
@@ -3609,7 +3610,34 @@ function flushBaseSolid(runtime: ManifoldToplevel, body: ManifoldSolid, plan: Sc
   const draw = (plan.inner - plan.reach) / plan.inner;
   const drawn = keep(created, keep(created, keep(created, keep(created, lower.hull()).translate([-x, -y, 0])).scale([draw, draw, 1])).translate([x, y, 0]));
   const core = keep(created, runtime.Manifold.hull([drawn, keep(created, drawn.translate([0, 0, -FLUSH_BASE_OVERCUT]))]));
-  const base = keep(created, ring.subtract(core));
+  let base = keep(created, ring.subtract(core));
+  if (base.volume() <= FLUSH_BASE_MIN_VOLUME) return null;
+  // A bead or waist below the shoulder lets `lower.hull()` bridge the recess and trap a hollow cavity inside the base:
+  // when `lower + base` contains an internal void (negative-volume shell), subtract actual body slices instead.
+  const joined = keep(created, lower.add(base)).decompose().map((piece) => keep(created, piece));
+  if (joined.some((piece) => piece.volume() < -1e-3)) {
+    const height = shoulder + FLUSH_BASE_OVERCUT - bottom;
+    const steps = Math.max(8, Math.ceil(height / 1));
+    const slices = Array.from({ length: steps + 1 }, (_, index) => {
+      const z = bottom + (height * index) / steps;
+      const s = keep(created, lower.slice(Math.min(shoulder + FLUSH_BASE_OVERCUT - 0.02, Math.max(bottom + 0.02, z))));
+      return s.area() > 0 ? filled(runtime, s, created) : null;
+    });
+    const slabs: ManifoldSolid[] = [];
+    for (let index = 0; index < steps; index += 1) {
+      const a = slices[index];
+      const b = slices[index + 1];
+      if (!a || !b) continue;
+      const shrunk = keep(created, keep(created, a.intersect(b)).offset(-plan.reach, "Round", 2, 48));
+      const z0 = bottom + (height * index) / steps;
+      const z1 = bottom + (height * (index + 1)) / steps;
+      if (shrunk.area() > 0) slabs.push(keep(created, keep(created, shrunk.extrude(z1 - z0 + 0.02)).translate([0, 0, z0 - 0.01])));
+    }
+    if (slabs.length) {
+      const actualCore = slabs.length === 1 ? slabs[0] : keep(created, runtime.Manifold.union(slabs));
+      base = keep(created, ring.subtract(actualCore));
+    }
+  }
   return base.volume() > FLUSH_BASE_MIN_VOLUME ? base : null;
 }
 
@@ -6079,7 +6107,8 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
     let tether: { plan: TetherPlan; bead: ManifoldSolid; part: ManifoldSolid } | null = null;
     const turnedCap = screw?.plan ?? bayonet?.plan;
     if (options.tether && turnedCap) {
-      const plan = tetherPlan(sliceAt, options, top, box.min[2], rim, turnedCap);
+      const capMouth = "mouth" in turnedCap ? turnedCap.mouth : turnedCap.from;
+      const plan = tetherPlan(sliceAt, options, top, box.min[2], rim, { from: capMouth, capRadius: turnedCap.capRadius });
       if ("error" in plan) return { error: plan.error };
       const solids = tetherSolids(runtime, plan, options, top, created);
       parts.push(solids.collar, solids.capBead);
