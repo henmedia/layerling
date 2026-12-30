@@ -113,6 +113,7 @@ export function ShellWallsEditor({
           <EdgeModifierSlider label={t("shell.wallEnd")} value={to} min={round(Math.min(run, from + SHELL_WALLS_PLAN_MIN_LENGTH))} max={round(run)} step={0.5} workspace={workspace} length disabled={disabled} onChange={(value) => change(pick.index, { ...wall, from, to: round(clamp(value, from + SHELL_WALLS_PLAN_MIN_LENGTH, run)) })} />
           <EdgeModifierSlider
             label={t("shell.wallSlant")}
+            hint={t("shell.wallSlantHint")}
             value={clamp(wall.slant ?? 0, -clamp(wall.at, 0, across), across - clamp(wall.at, 0, across))}
             min={-round(clamp(wall.at, 0, across))}
             max={round(across - clamp(wall.at, 0, across))}

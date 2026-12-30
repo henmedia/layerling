@@ -265,7 +265,7 @@ export function MagnetPocketPanel({
       </div>
 
       <label className="edge-modifier-field">
-        <span>{t("magnetPocket.size")}</span>
+        <span {...settingHintProps(t("magnetPocket.size"), t("magnetPocket.sizeHint"))}>{t("magnetPocket.size")}</span>
         <select
           value={sizeId}
           disabled={busy}
@@ -309,7 +309,7 @@ export function MagnetPocketPanel({
         </div>
       </div>
       <label className="edge-modifier-field">
-        <span {...settingHintProps(t("magnetPocket.gap"), gapHint, "clearance")}>{t("magnetPocket.gap")}</span>
+        <span {...settingHintProps(t("magnetPocket.gap"), gapHint ?? t("magnetPocket.gapRoundHint"), "clearance")}>{t("magnetPocket.gap")}</span>
         <input type="text" inputMode="text" aria-label={t("magnetPocket.gap")} value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
         {gapHint ? <span className="shell-openings-summary">{gapHint}</span> : null}
       </label>

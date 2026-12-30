@@ -64,7 +64,7 @@ export function AdapterPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("adapter.inside")}>
-        <span>{t("adapter.inside")}</span>
+        <span {...settingHintProps(t("adapter.inside"), t(`adapter.insideHint.${settings.inside}`))}>{t("adapter.inside")}</span>
         <div className="shell-opening-options">
           {ADAPTER_INSIDES.map((option) => (
             <button
@@ -86,6 +86,8 @@ export function AdapterPanel({
       {settings.inside !== "solid" ? (
         <EdgeModifierSlider
           label={t("adapter.wall")}
+          hint={t("adapter.wallHint")}
+          picture="wall-thickness"
           value={settings.wall}
           min={ADAPTER_LIMITS.wall.min}
           max={ADAPTER_LIMITS.wall.max}
@@ -100,6 +102,7 @@ export function AdapterPanel({
 
       <EdgeModifierSlider
         label={t("adapter.smooth")}
+        hint={t("adapter.smoothHint")}
         value={settings.smooth}
         min={ADAPTER_LIMITS.smooth.min}
         max={ADAPTER_LIMITS.smooth.max}
@@ -141,7 +144,7 @@ export function AdapterPanel({
 
       {(["sideA", "sideB"] as const).map((key, index) => (
         <label key={key} className="edge-modifier-field">
-          <span>{t("adapter.side", { name: labels[index] })}</span>
+          <span {...settingHintProps(t("adapter.side", { name: labels[index] }), t("adapter.sideHint"))}>{t("adapter.side", { name: labels[index] })}</span>
           <select value={settings[key]} disabled={busy} onChange={(event) => onChange({ [key]: event.currentTarget.value as AdapterSideChoice })}>
             <option value="auto">
               {found && settings[key] === "auto" ? t("adapter.side.autoFound", { side: t(`adapter.side.${found[index]}`) }) : t("adapter.side.auto")}

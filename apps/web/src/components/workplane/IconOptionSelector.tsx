@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { settingHintProps } from "@/lib/settingHelpCard";
 
 /**
  * Dieselbe Kachelreihe wie bei der Zahnradart, nur mit gezeichneten Bildchen
@@ -9,6 +10,7 @@ import type { ReactNode } from "react";
  */
 export function IconOptionSelector({
   label,
+  hint,
   options,
   value,
   columns,
@@ -16,6 +18,7 @@ export function IconOptionSelector({
   onChange,
 }: {
   label: string;
+  hint?: string;
   options: Array<{ value: string; label: string; preview: ReactNode }>;
   value: string;
   columns: 2 | 3;
@@ -24,7 +27,7 @@ export function IconOptionSelector({
 }) {
   return (
     <div className="gear-type-property" role="group" aria-label={label}>
-      <span>{label}</span>
+      <span {...settingHintProps(label, hint)}>{label}</span>
       <div className={columns === 2 ? "gear-type-options icon-options two-up" : "gear-type-options icon-options"}>
         {options.map((option) => (
           <button
