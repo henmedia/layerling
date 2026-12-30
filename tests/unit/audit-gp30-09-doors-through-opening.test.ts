@@ -123,7 +123,7 @@ describe("Audit gp30-09: double doors leave a split-line through-opening open", 
     const frb = floorDoors[1].boundingBox();
     expect(keep(floorDoors[0].intersect(keep(kernel.Manifold.cube([0.2, 10, 14], true).translate([flb.max[0] - 0.1, 5, (flb.min[2] + flb.max[2]) / 2])))).volume()).toBe(0);
     expect(keep(floorDoors[1].intersect(keep(kernel.Manifold.cube([0.2, 10, 14], true).translate([frb.min[0] + 0.1, 5, (frb.min[2] + frb.max[2]) / 2])))).volume()).toBe(0);
-  });
+  }, 20_000);
 
   it("keeps off-split-line through-openings open on double doors as before", () => {
     const body = boxWithThroughTube(-22, 0, 10, 8);

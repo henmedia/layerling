@@ -5959,7 +5959,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const unionOf = (solids: ManifoldSolid[]) => (solids.length === 1 ? solids[0] : keep(created, runtime.Manifold.union(solids)));
     // A flush hinge's end plugs, worked out with the hinge at the back: laid beside the lid further down.
     const plugPieces: ManifoldSolid[] = [];
-    const openingArcCut = (plan: Exclude<ReturnType<typeof hingePlan>, null | undefined | { error: unknown }>) => {
+    const openingArcCut = (plan: Exclude<ReturnType<typeof hingePlan>, null | undefined | { error: unknown }>, lip?: ManifoldSolid) => {
       // As a hinged cap or plug swings up, the lower edge of its rim or lip in front moves towards the body's wall until
       // it rises past the body's top: what the body's top sweeps through, seen from the lid, is taken off so the lid opens
       // without catching (Discussion #1220). On a flush hinge, exclude the hinge zone behind the lip cut so the sweep
@@ -5976,8 +5976,11 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const there = keep(created, turnedBand.translate([0, -plan.axisY, -plan.axisZ]));
       const swept: ManifoldSolid[] = [];
       for (let angle = 1; angle <= CAP_HINGE_SWEEP; angle += 1) {
-        swept.push(unturned(keep(created, keep(created, there.rotate([angle, 0, 0])).translate([0, plan.axisY, plan.axisZ]))));
+        const wall = unturned(keep(created, keep(created, there.rotate([angle, 0, 0])).translate([0, plan.axisY, plan.axisZ])));
+        // Only where it runs into the lip: ninety walls put together took seconds, and most lids open freely anyway.
+        if (!lip || keep(created, lip.intersect(wall)).volume() > 1e-7) swept.push(wall);
       }
+      if (!swept.length) return null;
       let cut = keep(created, runtime.Manifold.union(swept));
       if (options.type === "plug") {
         cut = keep(created, cut.intersect(keep(created, keep(created, runtime.Manifold.cube([box.max[0] - box.min[0] + 4, box.max[1] - box.min[1] + 4, top - box.min[2] + 2])).translate([box.min[0] - 2, box.min[1] - 2, box.min[2] - 2]))));
@@ -6163,7 +6166,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // A cap's knuckles are kept out of the room inside its rim, where the body goes.
       if (options.type === "cap") lidKnuckles = keep(created, lidKnuckles.subtract(prism(inner, box.min[2] - 1, top)));
       made = keep(created, keep(created, made.add(lidKnuckles)).subtract(holeFor(plan.lidHole, stackTop ? 1 : -1)));
-      if (options.type === "cap") made = keep(created, made.subtract(openingArcCut(plan)));
+      if (options.type === "cap") {
+        const cut = openingArcCut(plan);
+        if (cut) made = keep(created, made.subtract(cut));
+      }
       if (snap) {
         // A snap-in hinge (Discussion #1969): each of the lid's knuckles is a clip, open towards the back (+y) through a
         // slot a little narrower than the pin, with a 45 degree lead-in where it leaves the knuckle. Turned up to stand
@@ -6194,8 +6200,15 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     }
     // A plug whose lip already clears the wall stays exactly as it is, down to its mesh.
     if (plan && options.type === "plug") {
-      const cut = openingArcCut(plan);
-      if (keep(created, made.intersect(cut)).volume() > 1e-6) made = keep(created, made.subtract(cut));
+      const lip = keep(created, made.trimByPlane([0, 0, -1], -top));
+      const cut = openingArcCut(plan, lip);
+      if (cut && keep(created, made.intersect(cut)).volume() > 1e-6) {
+        made = keep(created, made.subtract(cut));
+        // Slivers of the lip cut free of the plate would lie about the print bed: they go.
+        const pieces = made.decompose().map((piece) => keep(created, piece));
+        const held = pieces.filter((piece) => piece.boundingBox().max[2] > top + 1e-6);
+        if (held.length && held.length < pieces.length) made = unionOf(held);
+      }
     }
     // The latches, on the side the lid opens at (and the back without a hinge), each worked out with its side turned to the
     // front (least y), the wall facing -y, and turned back after. The body's cheeks stand out of its wall below the rim,
