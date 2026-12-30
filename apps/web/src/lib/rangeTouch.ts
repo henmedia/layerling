@@ -156,6 +156,8 @@ export function installRangeTouch() {
     (event) => {
       // The events this module hands the slider itself go through untouched.
       if (!event.isTrusted) return;
+      // A pen brings no touchstart: what its tap noted must not hold back the next finger.
+      suppressTouchStartFor = null;
       // A finger is the first one only when no other is down, and there is one pen: any still noted here has gone without
       // a word. A finger beside a pen, or a pen beside a finger, ends nothing.
       if (event.isPrimary) letGoAll((pointerType) => pointerType === event.pointerType);
