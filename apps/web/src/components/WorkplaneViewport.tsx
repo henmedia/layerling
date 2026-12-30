@@ -142,7 +142,7 @@ import { brickFitChanges, brickFitMessage, saveBrickFitForNewDesigns, withBrickF
 import { brickResizesFreely } from "@/lib/brickResize";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
-import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, isOvalFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource, staysRoundWhenSized } from "@/lib/workplaneShapes";
+import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, isOvalFootprint, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { ownHeightSidePressed, ownSideForMark } from "@/lib/dimensionSides";
 import { SelectionCounter } from "@/components/workplane/SelectionCounter";
@@ -203,7 +203,7 @@ import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./work
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, pruneProtractorModel, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
-import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
+import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeEdgesOfShape, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, tapeElementOf, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
@@ -1202,7 +1202,7 @@ function tapeAttachmentMatchesTopology(state: ThreeState, attachment: TapeAttach
   return segments.some(([start, end]) => tapePointToSegmentDistance(target, start, end) <= 0.002);
 }
 
-function tapeEdgeMatchesTopology(state: ThreeState, edge: TapeEdgeAttachment) {
+export function tapeEdgeMatchesTopology(state: ThreeState, edge: TapeEdgeAttachment) {
   const object = findShapeObject(state, edge.shapeId);
   if (!object) return false;
   const currentTopologyKey = object.userData.tapeTopologyKey as string | undefined;
@@ -1225,7 +1225,7 @@ function tapeEdgeMatchesTopology(state: ThreeState, edge: TapeEdgeAttachment) {
  * measurement's points on the old one go - straight out or in from the middle, onto a corner of the drawn edge.
  * Null when there is no such circle any more.
  */
-function tapeResizedRoundEdge(state: ThreeState, edge: TapeEdgeAttachment) {
+export function tapeResizedRoundEdge(state: ThreeState, edge: TapeEdgeAttachment, beforeShape?: WorkplaneShape) {
   const object = findShapeObject(state, edge.shapeId);
   if (!object) return null;
   object.updateWorldMatrix(true, true);
@@ -1241,7 +1241,27 @@ function tapeResizedRoundEdge(state: ThreeState, edge: TapeEdgeAttachment) {
     const position = child.geometry.getAttribute("position");
     if (position && position.count >= 2) paths.push(...tapeWorldPaths(child, position));
   });
-  const found = resizedRoundEdge(edge.normalizedPoints.map(worldOf), paths);
+  const beforePaths = beforeShape
+    ? (() => {
+        const w = Math.max(0.001, shapeWidth(beforeShape));
+        const h = Math.max(0.001, beforeShape.height);
+        const d = Math.max(0.001, shapeDepth(beforeShape));
+        if (beforeShape.importedMesh && beforeShape.cadDisplayEdgesVersion === 2 && beforeShape.cadDisplayEdges?.length) {
+          return beforeShape.cadDisplayEdges
+            .filter((entry) => entry.points.length >= 6)
+            .map((entry) => {
+              const positions = resizedImportedCoordinates(beforeShape, entry.points);
+              const pts: THREE.Vector3[] = [];
+              for (let i = 0; i + 2 < positions.length; i += 3) {
+                pts.push(worldOf([positions[i] / w, (positions[i + 1] - h / 2) / h, positions[i + 2] / d]));
+              }
+              return pts;
+            });
+        }
+        return tapeEdgesOfShape(beforeShape).map((path) => path.map((point) => worldOf([point.x / w, point.y / h, point.z / d])));
+      })()
+    : undefined;
+  const found = resizedRoundEdge(edge.normalizedPoints.map(worldOf), paths, beforePaths);
   if (!found) return null;
   const corners = found.points.map((point) => tapeAttachmentFromWorld(state, edge.shapeId, point, "vertex"));
   if (corners.some((corner) => !corner)) return null;
@@ -6511,13 +6531,14 @@ export function WorkplaneViewport({
       });
       if (movedPoints.size > 0) metadataChanged = true;
     }
+    const previousShapes = tapeFittedShapesRef.current;
     tapeFittedShapesRef.current = shapeById;
     current.segments.forEach((segment) => {
       const edge = segment.edge;
       if (!edge || !state || resizedEdges.has(segment.id)) return;
       const attachedShape = shapeById.get(edge.shapeId);
       if (!attachedShape || attachedShape.hidden || !tapeObjectBuilt(state, edge.shapeId) || tapeEdgeMatchesTopology(state, edge)) return;
-      const resized = tapeResizedRoundEdge(state, edge);
+      const resized = tapeResizedRoundEdge(state, edge, previousShapes.get(edge.shapeId));
       if (!resized) return;
       resizedEdges.set(segment.id, resized.edge);
       [segment.startId, segment.endId].forEach((pointId) => {

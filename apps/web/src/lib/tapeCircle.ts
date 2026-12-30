@@ -228,9 +228,15 @@ export function tapeAxisLengthShift(start: THREE.Vector3, end: THREE.Vector3, ax
  * The round edge a measured one has become after the body changed, such as the rim of a hole given another diameter
  * (Discussion #2213): a whole circle among `paths` round the same middle and in the same plane. `old` is the measured
  * edge as it was. With several such circles (a tube's two rims) the one nearest in size counts, and only when it is
- * clearly the one: within a quarter of the old radius, and the next at least twice as far off. Null otherwise.
+ * clearly the one: within a quarter of the old radius, and the next at least twice as far off. When `beforePaths`
+ * holds the body's edges before the change, a circle that already stood there as a different concentric rim (such as
+ * the outer rim of a hollowed cylinder after the hollow was removed) is not mistaken for the vanished rim. Null otherwise.
  */
-export function resizedRoundEdge(old: readonly THREE.Vector3[], paths: ReadonlyArray<readonly THREE.Vector3[]>) {
+export function resizedRoundEdge(
+  old: readonly THREE.Vector3[],
+  paths: ReadonlyArray<readonly THREE.Vector3[]>,
+  beforePaths?: ReadonlyArray<readonly THREE.Vector3[]>,
+) {
   if (!roundEdgeMeasure(old)?.full) return null;
   const before = circleOfEdgePoints(old)!;
   // The middle of a polygon's circle is exact; the room is for the rounding of a stored place.
@@ -245,6 +251,15 @@ export function resizedRoundEdge(old: readonly THREE.Vector3[], paths: ReadonlyA
   if (!best) return null;
   const other = found.find((entry) => Math.abs(entry.circle.radius - best.circle.radius) > reach);
   if (other && (best.off > before.radius * 0.25 || other.off < best.off * 2)) return null;
+  if (beforePaths?.length && best.off > reach) {
+    const wasOtherRim = beforePaths.some((points) => {
+      if (!roundEdgeMeasure(points)?.full) return false;
+      const circle = circleOfEdgePoints(points)!;
+      if (circle.center.distanceTo(before.center) > reach || Math.abs(circle.normal.dot(before.normal)) < 0.999) return false;
+      return Math.abs(circle.radius - before.radius) > reach && Math.abs(circle.radius - best.circle.radius) <= reach;
+    });
+    if (wasOtherRim) return null;
+  }
   return best;
 }
 
