@@ -19,7 +19,7 @@ import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { frameQuarterTurned, frameSizeFields } from "@/lib/frameDirections";
 import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
-import { turnArrowVector } from "@/lib/geometryRotation";
+import { quaternionForShape, turnArrowVector } from "@/lib/geometryRotation";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
 import { clearRotateArrowsOfSizeBoxes, spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
@@ -35,6 +35,7 @@ import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, 
 import { boxTakesFirstRounding } from "@/lib/cornerRelief";
 import { isOvalFootprint, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import { groupHasPinnedParts, livePinnedSelections, pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, selectionPinnedAxes, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { tubeBoreMarkY } from "@/lib/tubeBell";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
@@ -1089,7 +1090,12 @@ function boreDimensionMark(
   const centreX = (frame.min.x + frame.max.x) / 2;
   const centreZ = (frame.min.z + frame.max.z) / 2;
   // The opening on the side the camera sees: from below, that is the bottom face.
-  const boreY = cameraPosition.clone().sub(frame.center).dot(frame.yAxis) < 0 ? frame.min.y : frame.max.y;
+  // Leave the pipe bore measure out at a bell rim (where the visible opening is the wider bell socket),
+  // while keeping pinning bound to the pipe's bore.
+  const seeingMin = cameraPosition.clone().sub(frame.center).dot(frame.yAxis) < 0;
+  const localUp = new THREE.Vector3(0, shape.mirrorY ? -1 : 1, 0).applyQuaternion(quaternionForShape(shape));
+  const boreY = tubeBoreMarkY(shape, frame.min.y, frame.max.y, seeingMin, localUp.dot(frame.yAxis) >= 0);
+  if (boreY === null) return null;
   const mark = makeDimensionMark(
     key,
     "inner-bore",

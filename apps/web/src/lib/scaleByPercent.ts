@@ -20,6 +20,7 @@ import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
+import { tubeHasActiveBell } from "@/lib/tubeBell";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -324,7 +325,7 @@ export function scaleShapesByPercent(
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
-    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch"))) {
+    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch" || ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape))))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.

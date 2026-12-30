@@ -2267,17 +2267,16 @@ function validateBentTubeDefinition(definition: Record<string, unknown>, label: 
   validateBellEndDefinition(definition, label);
 }
 
-const BELL_END_VALUES = new Set(["none", "start", "end", "both"]);
-
 function validateBellEndDefinition(definition: Record<string, unknown>, label: string) {
-  if (definition.bellEnd !== undefined && (typeof definition.bellEnd !== "string" || !BELL_END_VALUES.has(definition.bellEnd))) {
-    throw new Error(`${label}.bellEnd is invalid`);
+  // Forward-compatible: accept any bellEnd string name (unknown names from newer versions are treated as no bell by normalizeBellEnd).
+  if (definition.bellEnd !== undefined && definition.bellEnd !== null && typeof definition.bellEnd !== "string") {
+    throw new Error(`${label}.bellEnd must be a name`);
   }
-  if (definition.bellDepth !== undefined) {
+  if (definition.bellDepth !== undefined && definition.bellDepth !== null) {
     const depth = finiteNumber(definition.bellDepth, `${label}.bellDepth`);
     if (depth < 0 || depth > 1e6) throw new Error(`${label}.bellDepth is outside the supported range`);
   }
-  if (definition.bellClearance !== undefined) {
+  if (definition.bellClearance !== undefined && definition.bellClearance !== null) {
     const clearance = finiteNumber(definition.bellClearance, `${label}.bellClearance`);
     if (clearance < 0 || clearance > 100) throw new Error(`${label}.bellClearance is outside the supported range`);
   }

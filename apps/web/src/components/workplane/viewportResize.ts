@@ -33,7 +33,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
 import { isBakedShelfConnector, shelfConnectorScaledPatch, shelfConnectorSizedPatch } from "@/lib/shelfConnector";
 import { isBakedPipeFitting, pipeFittingScaledPatch, pipeFittingSizedPatch } from "@/lib/pipeFittingPlan";
-import { tubeHasActiveBell } from "@/lib/tubeBell";
+import { tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { isBakedTurningKnob, turningKnobScaledPatch, turningKnobSizedPatch } from "@/lib/turningKnob";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { measuredShapeExtent, measuredShapesExtent, projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
@@ -2199,6 +2199,19 @@ export function resizeShapeAlongFrameNormal(
         (asked) => pipeFittingSizedPatch(shape, { [own]: asked })[own] ?? asked,
       );
       return sizedPatchKeepingBase(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom), own !== "height");
+    }
+  }
+  if ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape)) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own) {
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => (tubeBellSizedPatch(shape, { [own]: asked })[own] as number | undefined) ?? asked,
+        () => (tubeBellSizedPatch(shape, { [own]: MIN_SHAPE_SIZE })[own] as number | undefined) ?? MIN_SHAPE_SIZE,
+      );
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom, alone));
     }
   }
   if (isParametricThread(shape)) {

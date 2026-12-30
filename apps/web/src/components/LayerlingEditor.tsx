@@ -394,9 +394,12 @@ import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/t
 import { shelfConnectorMcpUpdatePatch, validateShelfConnectorMcpParams } from "@/lib/shelfConnector";
 import { pipeFittingMcpUpdatePatch, validatePipeFittingMcpParams } from "@/lib/pipeFittingPlan";
 import {
+  assertMcpBentTubeBellResult,
+  assertMcpTubeBellResult,
+  bentTubeBellPlanFromSettings,
   DEFAULT_BELL_CLEARANCE,
+  mcpTubeBellUpdatePatch,
   reconcileTubeBellPatch,
-  tubeBellTogglePatch,
   tubeBellValuePatch,
   tubePipeOuterDiameter,
   validateBellEndMcpParams,
@@ -26303,9 +26306,12 @@ export function LayerlingEditor({
           shape = { ...shape, ...mcpSlopePatch(shape, params) };
           // Recompute a new loft's frame at its actual height, clamp lips, apply sections/through, and keep its requested x/z.
           if (shape.kind === "loft") shape = { ...shape, ...mcpLoftCreatePatch(shape, mcpLoftChange(params), params) };
-          if ((shape.kind === "tube" || shape.kind === "ring") && params.bellEnd !== undefined && params.bellEnd !== "none" && params.bellClearance === undefined) {
-            const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
-            if (play !== null) shape = { ...shape, ...tubeBellValuePatch(shape, { bellClearance: play }) };
+          if (shape.kind === "tube" || shape.kind === "ring") {
+            if (params.bellEnd !== undefined && params.bellEnd !== "none" && params.bellClearance === undefined) {
+              const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
+              if (play !== null) shape = { ...shape, ...tubeBellValuePatch(shape, { bellClearance: play }) };
+            }
+            assertMcpTubeBellResult(null, shape, params);
           }
           if (shape.kind === "bentTube") {
             const bentParams = params.bellEnd !== undefined && params.bellEnd !== "none" && params.bellClearance === undefined
@@ -26313,6 +26319,18 @@ export function LayerlingEditor({
               : params;
             shape = { ...shape, ...(bentParams.bellClearance !== undefined ? { bellClearance: bentParams.bellClearance as number } : {}) };
             shape = { ...shape, ...mcpBentTubePatch(shape, bentParams) };
+            const bentFields = normalizedBentTubeFields(shape);
+            assertMcpBentTubeBellResult(null, bentTubeBellPlanFromSettings({
+              profile: bentFields.bentTubeProfile,
+              innerProfile: bentFields.bentTubeInnerProfile,
+              size: bentFields.bentTubeSize,
+              wall: bentFields.bentTubeWall,
+              segments: bentFields.bentTubeSegments,
+              lidPlay: null,
+              bellEnd: bentFields.bellEnd,
+              bellDepth: bentFields.bellDepth,
+              bellClearance: bentFields.bellClearance,
+            }), params);
           }
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
@@ -26980,23 +26998,7 @@ export function LayerlingEditor({
         }
         if ((target.kind === "tube" || target.kind === "ring") && (params.bellEnd !== undefined || params.bellDepth !== undefined || params.bellClearance !== undefined)) {
           const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
-          if (params.bellEnd !== undefined) {
-            const toggled = tubeBellTogglePatch({ ...target, ...patch }, params.bellEnd as "none" | "start" | "end" | "both", play);
-            Object.assign(patch, toggled);
-            if (params.bellEnd !== "none" && (params.bellDepth !== undefined || params.bellClearance !== undefined)) {
-              Object.assign(patch, tubeBellValuePatch({ ...target, ...patch }, {
-                bellDepth: typeof params.bellDepth === "number" ? params.bellDepth : undefined,
-                bellClearance: typeof params.bellClearance === "number" ? params.bellClearance : undefined,
-              }));
-            }
-          } else {
-            Object.assign(patch, tubeBellValuePatch({ ...target, ...patch }, {
-              bellDepth: typeof params.bellDepth === "number" ? params.bellDepth : undefined,
-              bellClearance: typeof params.bellClearance === "number" ? params.bellClearance : undefined,
-            }));
-          }
-          if (typeof params.width === "number") patch.width = params.width;
-          if (typeof params.depth === "number") patch.depth = params.depth;
+          Object.assign(patch, mcpTubeBellUpdatePatch(target, patch, params, play));
         }
         if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
           if (params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
@@ -27031,8 +27033,21 @@ export function LayerlingEditor({
         }
         if (target.kind === "tube" || target.kind === "ring") {
           Object.assign(patch, reconcileTubeBellPatch(target, patch));
+          assertMcpTubeBellResult(target, { ...target, ...patch }, params);
         }
         if (target.kind === "bentTube" && MCP_BENT_TUBE_KEYS.some((key) => params[key] !== undefined)) {
+          const prevBentFields = normalizedBentTubeFields(target);
+          const prevBentPlan = bentTubeBellPlanFromSettings({
+            profile: prevBentFields.bentTubeProfile,
+            innerProfile: prevBentFields.bentTubeInnerProfile,
+            size: prevBentFields.bentTubeSize,
+            wall: prevBentFields.bentTubeWall,
+            segments: prevBentFields.bentTubeSegments,
+            lidPlay: null,
+            bellEnd: prevBentFields.bellEnd,
+            bellDepth: prevBentFields.bellDepth,
+            bellClearance: prevBentFields.bellClearance,
+          });
           const play = printerPlayStart("bellEnd.clearance", getPrinterPlay());
           if (params.bellEnd === "none") {
             patch.bellEnd = undefined;
@@ -27050,6 +27065,19 @@ export function LayerlingEditor({
             bentTubeSegments: params.bentTubeSegments,
           };
           Object.assign(patch, mcpBentTubePatch(withSettings, requested));
+          const nextBentFields = normalizedBentTubeFields({ ...target, ...patch });
+          const nextBentPlan = bentTubeBellPlanFromSettings({
+            profile: nextBentFields.bentTubeProfile,
+            innerProfile: nextBentFields.bentTubeInnerProfile,
+            size: nextBentFields.bentTubeSize,
+            wall: nextBentFields.bentTubeWall,
+            segments: nextBentFields.bentTubeSegments,
+            lidPlay: null,
+            bellEnd: nextBentFields.bellEnd,
+            bellDepth: nextBentFields.bellDepth,
+            bellClearance: nextBentFields.bellClearance,
+          });
+          assertMcpBentTubeBellResult(prevBentPlan, nextBentPlan, params);
         }
         if (target.kind === "latch" && (patch.latchSpacing ?? target.latchSpacing) !== undefined) {
           // The pins are never nearer than the latch's own width and grip allow: the spacing kept is the one built,

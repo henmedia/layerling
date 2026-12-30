@@ -155,7 +155,7 @@ Ein {{ui:shape.pipeFitting}} verbindet Rohre oder Schläuche für Abluft, Absaug
 
 ![Ein Bogen mit zwei verschiedenen Rohrdurchmessern und ein Y-Abzweig mit drei Größen auf der Bauplatte, rechts die Einstellungen des Rohrfittings.](shot:pipe-fitting)
 
-Beim {{ui:pipeFitting.type.coupler}} stehen Ende A unten und Ende B oben auf einer geraden Achse — so entstehen Verbinder (zwei Muffen), Reduzierstück (zwei Größen), Verlängerung (Muffe und Stutzen) oder Innenverbinder (zwei Stutzen) nach denselben Regeln. {{ui:prop.pipeFittingMiddleLength}} (0 bis 200 mm, Standard 0) setzt ein gerades Stück zwischen die Kegel beider Enden; bei 0 teilen sich zwei gleiche Muffen einen beidseitig 45° druckbaren Anschlag in der Mitte.
+Beim {{ui:pipeFitting.type.coupler}} stehen Ende A unten und Ende B oben auf einer geraden Achse — so entstehen Verbinder (zwei Muffen), Reduzierstück (zwei Größen), Verlängerung (Muffe und Stutzen) oder Innenverbinder (zwei Stutzen) nach denselben Regeln. {{ui:prop.pipeFittingMiddleLength}} (0 bis 200 mm, Standard 0) setzt ein gerades Stück zwischen die Kegel beider Enden; bei 0 teilen sich zwei gleiche Muffen einen Anschlag in der Mitte, der auf beiden Seiten mit 45° ansteigt und sich ohne Stützen drucken lässt.
 
 Bei {{ui:pipeFitting.type.tee}} und {{ui:pipeFitting.type.wye}} führt {{ui:prop.pipeFittingCurvedBranch}} den Abzweig im Bogen aus dem Stammrohr statt gerade anzusetzen — wie ein Sanitär-T-Stück (Abgang bei 60°, Bogen auf 90°) oder ein langer Y-Bogen (Abgang bei 45°, Bogen auf 60°–90°, Standard 90°). {{ui:prop.pipeFittingBendRadius}} stellt den Bogen dann genau wie beim Bogen-Fitting ein.
 

@@ -33,16 +33,25 @@ import { SELECTION_SIZE_IDS } from "@/lib/selectionSizes";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import {
+  assertMcpBentTubeBellResult,
+  assertMcpTubeBellResult,
   bentTubeBellPlanFromSettings,
+  mcpTubeBellUpdatePatch,
   reconcileTubeBellPatch,
   tubeBellOuterWidth,
   tubeBellPlan,
   tubeBellTogglePatch,
   tubeBellValuePatch,
+  tubeBoreMarkY,
   tubeHasActiveBell,
   tubePipeOuterDiameter,
   validateBellEndMcpParams,
 } from "@/lib/tubeBell";
+import { withOwnSizeScaled } from "@/lib/alignSize";
+import { scaleShapesByPercent } from "@/lib/scaleByPercent";
+import { selectionSizeFields } from "@/lib/selectionSizes";
+import { getShapeProperties } from "@/components/workplane/ShapeInspector";
+import { patchFromInspector } from "@/components/WorkplaneViewport";
 import { createTubeBellGeometry } from "@/lib/tubeBellMesh";
 import { isTubeWasher } from "@/lib/washerSizes";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
@@ -604,5 +613,330 @@ describe("Wiring: settings, persistence, printer play, MCP, defaults, equality",
     expect(reopenedBent.bellEnd).toBe("both");
     expect(reopenedBent.bellDepth).toBe(10);
     expect(reopenedBent.bellClearance).toBe(0.25);
+  });
+
+  it("opens a .lyl file from a newer version with an unknown bellEnd name as no bell (Discussion #3229)", async () => {
+    const baseTube = makeShapeFromAsset(TUBE_ASSET, undefined, { width: 30, depth: 30, height: 50, bevel: 3 });
+    const baseBent = makeShapeFromAsset(BENT_TUBE_ASSET);
+    const futureTube = { ...baseTube, bellEnd: "futureFlange" as unknown as WorkplaneShape["bellEnd"], bellDepth: 15, bellClearance: 0.2 };
+    const futureBent = { ...baseBent, bellEnd: "futureFlange" as unknown as WorkplaneShape["bellEnd"], bellDepth: 12, bellClearance: 0.25 };
+    const bytes = await exportLylProject({
+      projectName: "Future Bell Version",
+      createdAt: 1_700_000_000_000,
+      modifiedAt: 1_700_000_100_000,
+      shapes: [futureTube, futureBent],
+      history: [{ shapes: [futureTube, futureBent], selectedIds: [], label: "init" }],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const reopened = await importLylProject(bytes);
+    const openedTube = reopened.shapes.find((s) => s.id === futureTube.id)!;
+    const openedBent = reopened.shapes.find((s) => s.id === futureBent.id)!;
+    expect(tubeBellPlan(openedTube).active).toBe(false);
+    expect(tubeBellPlan(openedTube).effectiveBellEnd).toBe("none");
+    const bentFields = normalizedBentTubeFields(openedBent);
+    const bentPlan = bentTubeBellPlanFromSettings({
+      profile: bentFields.bentTubeProfile,
+      innerProfile: bentFields.bentTubeInnerProfile,
+      size: bentFields.bentTubeSize,
+      wall: bentFields.bentTubeWall,
+      segments: bentFields.bentTubeSegments,
+      lidPlay: null,
+      bellEnd: bentFields.bellEnd,
+      bellDepth: bentFields.bellDepth,
+      bellClearance: bentFields.bellClearance,
+    });
+    expect(bentPlan.active).toBe(false);
+    expect(bentPlan.effectiveBellEnd).toBe("none");
+  });
+});
+
+describe("Round 3 regressions: reconcile, MCP, scaling, proportion lock, equal sizes, alignSize, hints, bore mark", () => {
+  const make40mmBellTube = () => {
+    const plain = makeShapeFromAsset(TUBE_ASSET, undefined, { width: 40, depth: 40, height: 50, bevel: 2 });
+    return { plain, bell: { ...plain, ...tubeBellTogglePatch(plain, "start", 0.2) } as WorkplaneShape };
+  };
+
+  it("reconcileTubeBellPatch keeps pipe OD invariant across wall, clearance, no-room, no-bore, and never double-converts", () => {
+    const { plain, bell } = make40mmBellTube();
+    expect(bell.width).toBeCloseTo(44.4, 4);
+    expect(tubePipeOuterDiameter(bell)).toBeCloseTo(40, 4);
+
+    // Active -> Active with thicker wall: box grows to 48.4, pipe stays 40
+    const wallPatch = reconcileTubeBellPatch(bell, { bevel: 4 });
+    const thicker: WorkplaneShape = { ...bell, ...wallPatch };
+    expect(thicker.width).toBeCloseTo(48.4, 4);
+    expect(thicker.depth).toBeCloseTo(48.4, 4);
+    expect(tubeBellPlan(thicker).active).toBe(true);
+    expect(tubePipeOuterDiameter(thicker)).toBeCloseTo(40, 4);
+
+    // Active -> Active with larger clearance without tubeBellValuePatch: box grows to 46.0, pipe stays 40
+    const clearancePatch = reconcileTubeBellPatch(bell, { bellClearance: 1 });
+    const looser: WorkplaneShape = { ...bell, ...clearancePatch };
+    expect(looser.width).toBeCloseTo(46.0, 4);
+    expect(tubeBellPlan(looser).active).toBe(true);
+    expect(tubePipeOuterDiameter(looser)).toBeCloseTo(40, 4);
+
+    // Active -> Inactive because wall leaves no bore ({ bevel: 20 }): box converts back to 40 (NOT 44.4!)
+    const solidWallPatch = reconcileTubeBellPatch(bell, { bevel: 20 });
+    const solidWall: WorkplaneShape = { ...bell, ...solidWallPatch };
+    expect(tubeBellPlan(solidWall).active).toBe(false);
+    expect(solidWall.width).toBeCloseTo(40, 4);
+    expect(solidWall.depth).toBeCloseTo(40, 4);
+    // Reducing wall back to 2 reactivates the bell and restores box 44.4, pipe 40
+    const restoredFromWall: WorkplaneShape = { ...solidWall, ...reconcileTubeBellPatch(solidWall, { bevel: 2 }) };
+    expect(tubeBellPlan(restoredFromWall).active).toBe(true);
+    expect(restoredFromWall.width).toBeCloseTo(44.4, 4);
+    expect(tubePipeOuterDiameter(restoredFromWall)).toBeCloseTo(40, 4);
+
+    // Active -> Inactive because height leaves no room ({ height: 5 }): box converts back to 40 (NOT 44.4!)
+    const shortPatch = reconcileTubeBellPatch(bell, { height: 5 });
+    const shortTube: WorkplaneShape = { ...bell, ...shortPatch };
+    expect(tubeBellPlan(shortTube).active).toBe(false);
+    expect(shortTube.width).toBeCloseTo(40, 4);
+    // Raising height back to 50 reactivates the bell and restores box 44.4, pipe 40
+    const restoredFromHeight: WorkplaneShape = { ...shortTube, ...reconcileTubeBellPatch(shortTube, { height: 50 }) };
+    expect(tubeBellPlan(restoredFromHeight).active).toBe(true);
+    expect(restoredFromHeight.width).toBeCloseTo(44.4, 4);
+    expect(tubePipeOuterDiameter(restoredFromHeight)).toBeCloseTo(40, 4);
+
+    // Callers that already sized the box (toggle on, toggle off, value patch, panel wall edit) are NEVER double-converted
+    const toggleOnReconciled = reconcileTubeBellPatch(plain, tubeBellTogglePatch(plain, "start", 0.2));
+    expect(toggleOnReconciled.width).toBeCloseTo(44.4, 4);
+    const toggleOffReconciled = reconcileTubeBellPatch(bell, tubeBellTogglePatch(bell, "none"));
+    expect(toggleOffReconciled.width).toBeCloseTo(40, 4);
+    const valuePatchReconciled = reconcileTubeBellPatch(bell, tubeBellValuePatch(bell, { bellClearance: 1 }));
+    expect(valuePatchReconciled.width).toBeCloseTo(46.0, 4);
+    const panelWallReconciled = reconcileTubeBellPatch(bell, { width: 48.4, depth: 48.4, size: 48.4, bevel: 4 });
+    expect(panelWallReconciled.width).toBeCloseTo(48.4, 4);
+
+    // Switching outer profile square -> round with stored bellEnd reactivates without shrinking pipe
+    const square: WorkplaneShape = { ...bell, bentTubeProfile: "square", width: 40, depth: 40, size: 40 };
+    const backToRound: WorkplaneShape = { ...square, ...reconcileTubeBellPatch(square, { bentTubeProfile: undefined, width: 40, depth: 40, size: 40, bevel: 2 }) };
+    expect(tubeBellPlan(backToRound).active).toBe(true);
+    expect(backToRound.width).toBeCloseTo(44.4, 4);
+    expect(tubePipeOuterDiameter(backToRound)).toBeCloseTo(40, 4);
+  });
+
+  it("MCP update/create keeps pipe OD on wall/clearance changes and refuses wall or height that leaves no room", () => {
+    const { plain, bell } = make40mmBellTube();
+    const runMcpUpdate = (target: WorkplaneShape, params: Record<string, unknown>) => {
+      const patch: Partial<WorkplaneShape> = {};
+      if (typeof params.width === "number") patch.width = params.width;
+      if (typeof params.depth === "number") patch.depth = params.depth;
+      if (typeof params.height === "number") patch.height = params.height;
+      if (typeof params.bevel === "number") patch.bevel = params.bevel;
+      if (typeof params.extrudeTwist === "number") patch.extrudeTwist = params.extrudeTwist;
+      Object.assign(patch, mcpTubeBellUpdatePatch(target, patch, params, 0.2));
+      Object.assign(patch, reconcileTubeBellPatch(target, patch));
+      const next: WorkplaneShape = { ...target, ...patch };
+      assertMcpTubeBellResult(target, next, params);
+      return next;
+    };
+
+    // Wall change keeps pipe 40, box 48.4
+    const afterWall = runMcpUpdate(bell, { bevel: 4 });
+    expect(afterWall.width).toBeCloseTo(48.4, 4);
+    expect(tubePipeOuterDiameter(afterWall)).toBeCloseTo(40, 4);
+
+    // Combined bellEnd + bevel change keeps pipe 40, box 48.4
+    const afterEndAndWall = runMcpUpdate(bell, { bellEnd: "end", bevel: 4 });
+    expect(afterEndAndWall.width).toBeCloseTo(48.4, 4);
+    expect(tubePipeOuterDiameter(afterEndAndWall)).toBeCloseTo(40, 4);
+
+    // Combined clearance + bevel change keeps pipe 40, box 50.0
+    const afterClearanceAndWall = runMcpUpdate(bell, { bellClearance: 1, bevel: 4 });
+    expect(afterClearanceAndWall.width).toBeCloseTo(50.0, 4);
+    expect(tubePipeOuterDiameter(afterClearanceAndWall)).toBeCloseTo(40, 4);
+
+    // Wall or height or width leaving no room is refused, never silently dropping the bell
+    expect(() => runMcpUpdate(bell, { bevel: 20 })).toThrow(/no room|wall/i);
+    expect(() => runMcpUpdate(bell, { height: 5 })).toThrow(/no room|height/i);
+    expect(() => runMcpUpdate(bell, { width: 6, depth: 6 })).toThrow(/no room|diameter|wall/i);
+    expect(() => runMcpUpdate({ ...plain, height: 9 }, { bellEnd: "both" })).toThrow(/no room|height/i);
+
+    // Create with no room is refused
+    const tooShort = makeShapeFromAsset(TUBE_ASSET, undefined, { width: 44.4, depth: 44.4, height: 5, bevel: 2, bellEnd: "start", bellClearance: 0.2 });
+    expect(() => assertMcpTubeBellResult(null, tooShort, { bellEnd: "start", height: 5 })).toThrow(/no room|height/i);
+
+    // Turning bell off explicitly or making tube twisted is allowed and converts box back to pipe OD (40)
+    const turnedOff = runMcpUpdate(bell, { bellEnd: "none" });
+    expect(tubeBellPlan(turnedOff).active).toBe(false);
+    expect(turnedOff.width).toBeCloseTo(40, 4);
+    const twisted = runMcpUpdate(bell, { extrudeTwist: 45 });
+    expect(tubeBellPlan(twisted).active).toBe(false);
+    expect(twisted.width).toBeCloseTo(40, 4);
+
+    // Bent tube MCP refuses straight end too short for bell
+    const bentShort = bentTubeBellPlanFromSettings({
+      profile: "round",
+      innerProfile: "round",
+      size: 20,
+      wall: 2,
+      segments: [{ length: 4, bendAngle: 90, bendRadius: 20, roll: 0 }, { length: 30, bendAngle: 0, bendRadius: 20, roll: 0 }],
+      lidPlay: null,
+      bellEnd: "start",
+      bellDepth: 10,
+      bellClearance: 0.2,
+    });
+    expect(() => assertMcpBentTubeBellResult(null, bentShort, { bellEnd: "start" })).toThrow(/no room|straight/i);
+  });
+
+  it("keeps bell active and clamped across percent scaling, proportion lock, equal sizes, and alignSize", () => {
+    const { plain, bell } = make40mmBellTube();
+    const bellPlan = tubeBellPlan(bell);
+
+    // 1. Percent scaling down to 15% clamps height & width to minHeight/minBoxWidth, keeps bell active & bottom at elevation 0
+    const scaledRes = scaleShapesByPercent([bell], 15, "each", () => 1000);
+    expect(scaledRes.ok).toBe(true);
+    if (scaledRes.ok) {
+      const scaled: WorkplaneShape = { ...bell, ...scaledRes.patches[0].patch };
+      expect(tubeBellPlan(scaled).active).toBe(true);
+      expect(scaled.height).toBeGreaterThanOrEqual(bellPlan.limits.minHeight - 1e-4);
+      expect(scaled.width).toBeGreaterThanOrEqual(bellPlan.limits.minBoxWidth - 1e-4);
+      expect(scaled.elevation ?? 0).toBeCloseTo(0, 3);
+    }
+
+    // 2. Proportion lock: shrinking height on a tall slender bell tube clamps width >= minBoxWidth (never drops bell!)
+    const tallBase = makeShapeFromAsset(TUBE_ASSET, undefined, { width: 10, depth: 10, height: 100, bevel: 3 });
+    const tallBell: WorkplaneShape = { ...tallBase, ...tubeBellTogglePatch(tallBase, "start", 0.2) };
+    const tallPlan = tubeBellPlan(tallBell);
+    const propHeightPatch = patchFromInspector(tallBell, { height: 20 }, { resizeAxis: "height" }, true, null);
+    const afterPropHeight: WorkplaneShape = { ...tallBell, ...propHeightPatch };
+    expect(tubeBellPlan(afterPropHeight).active).toBe(true);
+    expect(afterPropHeight.width).toBeGreaterThanOrEqual(tallPlan.limits.minBoxWidth - 1e-4);
+
+    // Proportion lock: toggling bell ON via patchFromInspector does not double-convert or change height
+    const togglePropPatch = patchFromInspector(plain, tubeBellTogglePatch(plain, "start", 0.2), { angle: true }, true, null);
+    expect(togglePropPatch.width).toBeCloseTo(44.4, 4);
+    expect(togglePropPatch.height).toBeUndefined();
+
+    // 3. Equal sizes (selectionSizeFields) across two tubes: changing thickness keeps pipe OD 40 on bell tube
+    const updates: Array<{ id: string; patch: Partial<WorkplaneShape>; options?: unknown }> = [];
+    const lists = [bell, plain].map((s) =>
+      getShapeProperties(s, (patch, options) => updates.push({ id: s.id, patch, options }), DEFAULT_WORKPLANE_WORKSPACE),
+    );
+    const fields = selectionSizeFields(lists);
+    const wallField = fields.find((f) => f.id === "thickness");
+    expect(wallField && wallField.type === "range").toBe(true);
+    if (wallField && wallField.type === "range") {
+      wallField.apply(4);
+    }
+    const bellUpdate = updates.find((u) => u.id === bell.id)!;
+    const bellAfterEqual: WorkplaneShape = { ...bell, ...patchFromInspector(bell, bellUpdate.patch, bellUpdate.options as never, false, null) };
+    expect(tubeBellPlan(bellAfterEqual).active).toBe(true);
+    expect(bellAfterEqual.width).toBeCloseTo(48.4, 4);
+    expect(tubePipeOuterDiameter(bellAfterEqual)).toBeCloseTo(40, 4);
+
+    // 4. alignSize (withOwnSizeScaled): shrinking height or width clamps cleanly and keeps bell active & round
+    const alignedShort = withOwnSizeScaled(bell, "height", 0.1);
+    expect(tubeBellPlan(alignedShort).active).toBe(true);
+    expect(alignedShort.height).toBeGreaterThanOrEqual(bellPlan.limits.minHeight - 1e-4);
+    const alignedNarrow = withOwnSizeScaled(bell, "width", 0.1);
+    expect(tubeBellPlan(alignedNarrow).active).toBe(true);
+    expect(alignedNarrow.width).toBeGreaterThanOrEqual(bellPlan.limits.minBoxWidth - 1e-4);
+    expect(alignedNarrow.depth).toBeCloseTo(alignedNarrow.width, 4);
+  });
+
+  it("shows wall and clearance limit hints only when at the limit on Tube and Bent Tube", () => {
+    // Tube: height 30, pipeOD 28.6, wall 2.5, bell end (depth 14.3 -> maxWall ~ 8.16, maxClearance < 2)
+    const baseTube = makeShapeFromAsset(TUBE_ASSET, undefined, { width: 28.6, depth: 28.6, height: 30, bevel: 2.5 });
+    const bellTube: WorkplaneShape = { ...baseTube, ...tubeBellTogglePatch(baseTube, "end", 0.2) };
+    const tubePlan = tubeBellPlan(bellTube);
+    expect(tubePlan.limits.maxWall).toBeLessThan(20);
+    const propsFar = getShapeProperties(bellTube, () => undefined, DEFAULT_WORKPLANE_WORKSPACE);
+    const wallPropFar = propsFar.find((p) => p.id === "thickness") as { showHint?: boolean } | undefined;
+    const clearPropFar = propsFar.find((p) => p.id === "bellClearance") as { showHint?: boolean } | undefined;
+    expect(wallPropFar?.showHint).toBe(false);
+    expect(clearPropFar?.showHint).toBe(false);
+
+    // At the wall limit -> wall hint shows
+    const atWallLimit: WorkplaneShape = {
+      ...bellTube,
+      bevel: tubePlan.limits.maxWall,
+      width: tubeBellOuterWidth(tubePlan.pipeOuterDiameter, tubePlan.limits.maxWall, tubePlan.clearance, true),
+      depth: tubeBellOuterWidth(tubePlan.pipeOuterDiameter, tubePlan.limits.maxWall, tubePlan.clearance, true),
+    };
+    const propsAtWall = getShapeProperties(atWallLimit, () => undefined, DEFAULT_WORKPLANE_WORKSPACE);
+    expect((propsAtWall.find((p) => p.id === "thickness") as { showHint?: boolean } | undefined)?.showHint).toBe(true);
+
+    // Short tube where maxClearance < 2: far below limit -> hidden; at limit -> shown
+    const shortBase = makeShapeFromAsset(TUBE_ASSET, undefined, { width: 28.6, depth: 28.6, height: 17, bevel: 2.5 });
+    const shortBell: WorkplaneShape = { ...shortBase, ...tubeBellTogglePatch(shortBase, "end", 0.2) };
+    const shortBellTight: WorkplaneShape = { ...shortBell, ...tubeBellValuePatch(shortBell, { bellDepth: 12.5 }) };
+    const tightPlan = tubeBellPlan(shortBellTight);
+    expect(tightPlan.limits.maxClearance).toBeLessThan(2);
+    const propsClearFar = getShapeProperties(shortBellTight, () => undefined, DEFAULT_WORKPLANE_WORKSPACE);
+    expect((propsClearFar.find((p) => p.id === "bellClearance") as { showHint?: boolean } | undefined)?.showHint).toBe(false);
+    const atClearLimit: WorkplaneShape = { ...shortBellTight, ...tubeBellValuePatch(shortBellTight, { bellClearance: tightPlan.limits.maxClearance }) };
+    const propsClearAt = getShapeProperties(atClearLimit, () => undefined, DEFAULT_WORKPLANE_WORKSPACE);
+    expect((propsClearAt.find((p) => p.id === "bellClearance") as { showHint?: boolean } | undefined)?.showHint).toBe(true);
+
+    // Bent tube: wall and clearance hints hidden far from limit, shown at limit
+    const bentBase = makeShapeFromAsset(BENT_TUBE_ASSET);
+    const bentBell: WorkplaneShape = {
+      ...bentBase,
+      ...bentTubeParameterPatch(bentBase, {
+        bentTubeSize: 20,
+        bentTubeWall: 2,
+        bentTubeSegments: [
+          { length: 20, bendAngle: 90, bendRadius: 20, roll: 0 },
+          { length: 20, bendAngle: 0, bendRadius: 20, roll: 0 },
+        ],
+        bellEnd: "start",
+        bellDepth: 15.5,
+        bellClearance: 0.2,
+      }),
+    };
+    const bentPropsFar = getShapeProperties(bentBell, () => undefined, DEFAULT_WORKPLANE_WORKSPACE);
+    expect((bentPropsFar.find((p) => p.id === "bentTubeWall") as { showHint?: boolean } | undefined)?.showHint).toBe(false);
+    expect((bentPropsFar.find((p) => p.id === "bellClearance") as { showHint?: boolean } | undefined)?.showHint).toBe(false);
+    const bentFields = normalizedBentTubeFields(bentBell);
+    const bentPlan = bentTubeBellPlanFromSettings({
+      profile: bentFields.bentTubeProfile,
+      innerProfile: bentFields.bentTubeInnerProfile,
+      size: bentFields.bentTubeSize,
+      wall: bentFields.bentTubeWall,
+      segments: bentFields.bentTubeSegments,
+      lidPlay: null,
+      bellEnd: bentFields.bellEnd,
+      bellDepth: bentFields.bellDepth,
+      bellClearance: bentFields.bellClearance,
+    });
+    const bentAtWall: WorkplaneShape = { ...bentBell, ...bentTubeParameterPatch(bentBell, { bentTubeWall: bentPlan.limits.maxWall }) };
+    expect((getShapeProperties(bentAtWall, () => undefined, DEFAULT_WORKPLANE_WORKSPACE).find((p) => p.id === "bentTubeWall") as { showHint?: boolean } | undefined)?.showHint).toBe(true);
+    const bentAtClear: WorkplaneShape = { ...bentBell, ...bentTubeParameterPatch(bentBell, { bellClearance: bentPlan.limits.maxClearance }) };
+    expect((getShapeProperties(bentAtClear, () => undefined, DEFAULT_WORKPLANE_WORKSPACE).find((p) => p.id === "bellClearance") as { showHint?: boolean } | undefined)?.showHint).toBe(true);
+  });
+
+  it("omits bore dimension at a bell rim while drawing it on a plain rim and keeping pinnableBoreDiameter on the pipe bore", () => {
+    const base = makeShapeFromAsset(TUBE_ASSET, undefined, { width: 28.6, depth: 28.6, height: 50, bevel: 2.5 });
+    const topBell: WorkplaneShape = { ...base, ...tubeBellTogglePatch(base, "end", 0.2) };
+    const bottomBell: WorkplaneShape = { ...base, ...tubeBellTogglePatch(base, "start", 0.2) };
+    const bothBell: WorkplaneShape = { ...base, ...tubeBellTogglePatch(base, "both", 0.2) };
+
+    // Pinning keeps meaning the pipe's bore (23.60 mm) on all modes
+    expect(pinnableBoreDiameter(topBell)).toBeCloseTo(23.6, 4);
+    expect(pinnableBoreDiameter(bottomBell)).toBeCloseTo(23.6, 4);
+    expect(pinnableBoreDiameter(bothBell)).toBeCloseTo(23.6, 4);
+
+    // Bell on top: omitted from above (bell rim), drawn at minY from below (plain rim)
+    expect(tubeBoreMarkY(topBell, -25, 25, false, true)).toBeNull();
+    expect(tubeBoreMarkY(topBell, -25, 25, true, true)).toBeCloseTo(-25, 4);
+
+    // Bell on bottom: drawn at maxY from above (plain rim), omitted from below (bell rim)
+    expect(tubeBoreMarkY(bottomBell, -25, 25, false, true)).toBeCloseTo(25, 4);
+    expect(tubeBoreMarkY(bottomBell, -25, 25, true, true)).toBeNull();
+
+    // Bell on both: omitted at both bell rims
+    expect(tubeBoreMarkY(bothBell, -25, 25, false, true)).toBeNull();
+    expect(tubeBoreMarkY(bothBell, -25, 25, true, true)).toBeNull();
+
+    // Flipped upside down (minIsLocalStart = false): topBell now has its plain rim on top and bell on bottom
+    expect(tubeBoreMarkY(topBell, -25, 25, false, false)).toBeCloseTo(25, 4);
+    expect(tubeBoreMarkY(topBell, -25, 25, true, false)).toBeNull();
   });
 });

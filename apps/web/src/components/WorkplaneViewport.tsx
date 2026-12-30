@@ -209,7 +209,7 @@ import { companionItems, liftedPatches, movingItems, slidPatches, transformDragI
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
 import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, patchesFromDragStart, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
-import { reconcileTubeBellPatch } from "@/lib/tubeBell";
+import { reconcileTubeBellPatch, tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 
@@ -797,9 +797,12 @@ function scaledWithKeptProportions(
     ...boxFrameHeightFollowerPatch(shape, draft.height),
     ...keptProportionsPatch(shape, factor),
   }).filter(([key]) => !(key in patch)));
-  const horizontal = Math.abs(widthStep - 1) > 1e-6 || Math.abs(depthStep - 1) > 1e-6
+  const rawHorizontal = Math.abs(widthStep - 1) > 1e-6 || Math.abs(depthStep - 1) > 1e-6
     ? { ...patch, ...scaledHorizontalShapePatch(draft, widthStep, depthStep), ...followers }
     : Object.keys(followers).length ? { ...patch, ...followers } : patch;
+  const horizontal = (shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape)
+    ? tubeBellSizedPatch(shape, rawHorizontal)
+    : rawHorizontal;
   const frame = selectionFrameForShapes([shape], [shape.id]);
   if (!frame) return horizontal;
   const bottom = selectionWorldYBounds(frame).min;

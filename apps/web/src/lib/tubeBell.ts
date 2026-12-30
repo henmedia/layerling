@@ -516,9 +516,10 @@ export function tubeBellSizedPatch(shape: WorkplaneShape, patch: Partial<Workpla
 }
 
 /**
- * Reconciles `width`/`depth` whenever ANY edit transitions a Tube between bell-active and bell-inactive
- * (e.g. changing outer/inner profile, taper, slope, twist, lean, washer, oval, bellEnd, bellClearance, wall).
- * Ensures the PIPE's outside diameter stays invariant across every active <-> inactive transition.
+ * Reconciles `width`/`depth` whenever ANY edit transitions a Tube between bell-active and bell-inactive,
+ * or keeps it bell-active while changing wall (`bevel`) or `bellClearance` without an explicit new box.
+ * Ensures the PIPE's outside diameter stays invariant across every transition, and never double-converts
+ * a patch whose caller (panel, toggle, value patch, handle drag, explicit MCP box) already sized the box.
  */
 export function reconcileTubeBellPatch(
   prev: WorkplaneShape,
@@ -529,66 +530,122 @@ export function reconcileTubeBellPatch(
   }
   const prevPlan = tubeBellPlan(prev);
   const merged: WorkplaneShape = { ...prev, ...patch };
-  const nextEligibility = tubeBellEligibility(merged);
-  const nextBellEnd = normalizeBellEnd(merged.bellEnd);
+  const explicitBox = patch.width !== undefined || patch.depth !== undefined;
 
-  // Case 1: Bell was active, and the edit makes the tube ineligible (profile, taper, slope, twist, lean, washer, oval)
-  // or turns bellEnd off, WITHOUT the caller already providing explicit new pipe width/depth.
-  if (prevPlan.active && (!nextEligibility.eligible || nextBellEnd === "none")) {
-    const explicitBox = patch.width !== undefined || patch.depth !== undefined;
-    const out: Partial<WorkplaneShape> = { ...patch };
-    if (!explicitBox) {
-      const pipeOD = prevPlan.pipeOuterDiameter;
-      out.width = pipeOD;
-      out.depth = pipeOD;
-      out.size = pipeOD;
-      // If a taper field was initialized against the old bell box width (e.g. taperTopWidth === prev.width),
-      // convert unchanged taper edges to the pipe OD so enabling taper doesn't start flared to bell OD.
-      const prevBoxW = rawWidth(prev);
-      for (const key of ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth"] as const) {
-        const val = out[key];
-        if (typeof val === "number" && Math.abs(val - prevBoxW) < 1e-3) {
-          out[key] = pipeOD;
-        }
+  // Case 1: Bell was active on `prev`.
+  if (prevPlan.active) {
+    // A caller that already sized width/depth (panel, toggle, value patch, handle drag, explicit MCP box)
+    // must not be converted twice.
+    if (explicitBox) return patch;
+
+    const pipeOD = prevPlan.pipeOuterDiameter;
+    const nextWall = Math.max(MIN_TUBE_WALL, finite(merged.bevel, 4));
+    const nextClearance = round4(clamp(finite(merged.bellClearance, DEFAULT_BELL_CLEARANCE), MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE));
+    const expectedBellW = tubeBellOuterWidth(pipeOD, nextWall, nextClearance, true);
+    const candidatePlan = tubeBellPlan({
+      ...merged,
+      width: expectedBellW,
+      depth: expectedBellW,
+      size: expectedBellW,
+    });
+
+    // 1a. Active -> Active: recompute the box from the kept pipe OD whenever wall or clearance changed,
+    // and keep bellDepth / bellClearance within the resulting plan's limits.
+    if (candidatePlan.active) {
+      const out: Partial<WorkplaneShape> = { ...patch };
+      if (Math.abs(expectedBellW - rawWidth(prev)) > 1e-6 || Math.abs(expectedBellW - rawDepth(prev)) > 1e-6) {
+        out.width = expectedBellW;
+        out.depth = expectedBellW;
+        out.size = expectedBellW;
+      }
+      if (merged.bellDepth !== undefined && Math.abs(candidatePlan.depth - merged.bellDepth) > 1e-6) {
+        out.bellDepth = candidatePlan.depth;
+      }
+      if (merged.bellClearance !== undefined && Math.abs(candidatePlan.clearance - merged.bellClearance) > 1e-6) {
+        out.bellClearance = candidatePlan.clearance;
+      }
+      return out;
+    }
+
+    // 1b. Active -> Not Active for ANY reason (ineligible, bellEnd off, no room for height/wall, no bore):
+    // convert the box back to the kept pipe OD.
+    const out: Partial<WorkplaneShape> = {
+      ...patch,
+      width: pipeOD,
+      depth: pipeOD,
+      size: pipeOD,
+    };
+    const prevBoxW = rawWidth(prev);
+    for (const key of ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth"] as const) {
+      const val = out[key];
+      if (typeof val === "number" && Math.abs(val - prevBoxW) < 1e-3) {
+        out[key] = pipeOD;
       }
     }
     return out;
   }
 
-  // Case 2: Bell was inactive (e.g. stored bellEnd on a square/tapered/twisted/oval/washer tube),
-  // and the edit makes the tube eligible again (and bellEnd is set and fits!).
-  if (!prevPlan.active && nextEligibility.eligible && nextBellEnd !== "none") {
+  // Case 2: Bell was NOT active on `prev`.
+  // Check whether the edit makes the bell active (e.g. removing twist/taper/slope/oval/profile,
+  // raising height or reducing wall on a stored bellEnd, or setting bellEnd directly without width/depth).
+  const nextEligibility = tubeBellEligibility(merged);
+  const nextBellEnd = normalizeBellEnd(merged.bellEnd);
+  if (nextEligibility.eligible && nextBellEnd !== "none") {
+    // If the caller explicitly set bellEnd AND sized the box (e.g. tubeBellTogglePatch or explicit MCP box),
+    // the box is already the bell OD — do NOT convert it twice.
+    if (explicitBox && "bellEnd" in patch) {
+      return patch;
+    }
     const pipeOD = patch.width !== undefined
       ? Math.max(MIN_TUBE_OUTER, patch.width)
       : prevPlan.pipeOuterDiameter;
     const nextWall = Math.max(MIN_TUBE_WALL, finite(merged.bevel, 4));
     const nextClearance = round4(clamp(finite(merged.bellClearance, DEFAULT_BELL_CLEARANCE), MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE));
-    const nextHeight = Math.max(0.01, finite(merged.height, 20));
-    const count = nextBellEnd === "both" ? 2 : 1;
-    const maxDepth = floor2(Math.min(MAX_BELL_DEPTH, (nextHeight - MIN_BELL_STRAIGHT_RUN) / count - bellConeAxialLength(nextWall, nextClearance)));
-    if (maxDepth >= MIN_BELL_DEPTH && pipeOD - 2 * nextWall >= MIN_TUBE_BORE - 1e-4) {
-      // If caller already converted width to bell OD (e.g. tubeBellTogglePatch), check whether width already matches.
-      const expectedBellW = tubeBellOuterWidth(pipeOD, nextWall, nextClearance, true);
-      const callerAlreadySized = patch.width !== undefined && Math.abs(patch.width - expectedBellW) < 1e-3 && patch.bellEnd !== undefined;
-      if (!callerAlreadySized) {
-        const nextDepth = round4(
-          merged.bellDepth !== undefined
-            ? clamp(merged.bellDepth, MIN_BELL_DEPTH, maxDepth)
-            : defaultBellDepth(pipeOD, maxDepth),
-        );
-        return {
-          ...patch,
-          width: expectedBellW,
-          depth: expectedBellW,
-          size: expectedBellW,
-          bellDepth: nextDepth,
-          bellClearance: nextClearance,
-        };
-      }
+    const expectedBellW = tubeBellOuterWidth(pipeOD, nextWall, nextClearance, true);
+    const candidatePlan = tubeBellPlan({
+      ...merged,
+      width: expectedBellW,
+      depth: expectedBellW,
+      size: expectedBellW,
+    });
+    if (candidatePlan.active) {
+      return {
+        ...patch,
+        width: expectedBellW,
+        depth: expectedBellW,
+        size: expectedBellW,
+        bellDepth: candidatePlan.depth,
+        bellClearance: candidatePlan.clearance,
+      };
     }
   }
 
   return patch;
+}
+
+/**
+ * Axial Y coordinate (in the selection frame's local space) for drawing the on-screen bore measure
+ * `pinnableBoreDiameter(shape)` on a round Tube / Ring:
+ * - Plain rim (no bell on the visible end): right on the visible rim (`minY` or `maxY`).
+ * - Bell on the visible end: returns `null` (left out at a bell rim, because the opening there is the wider
+ *   bell socket and the pipe's bore sits hidden inside the opaque body); pinning still means the pipe's bore.
+ */
+export function tubeBoreMarkY(
+  shape: TubeLike,
+  minY: number,
+  maxY: number,
+  seeingMin: boolean,
+  minIsLocalStart = true,
+): number | null {
+  const defaultY = seeingMin ? minY : maxY;
+  if (shape.kind !== "tube" && shape.kind !== "ring") return defaultY;
+  const plan = tubeBellPlan(shape);
+  if (!plan.active || plan.effectiveBellEnd === "none") return defaultY;
+  const visibleIsLocalStart = seeingMin ? minIsLocalStart : !minIsLocalStart;
+  const visibleHasBell =
+    plan.effectiveBellEnd === "both"
+    || (visibleIsLocalStart ? plan.effectiveBellEnd === "start" : plan.effectiveBellEnd === "end");
+  return visibleHasBell ? null : defaultY;
 }
 
 // ---------------------------------------------------------------------------
@@ -863,5 +920,158 @@ export function evalAxialProfileRadius(profile: readonly SocketProfilePoint[], s
 export function validateBellEndMcpParams(params: Record<string, unknown>): void {
   if (params.bellEnd !== undefined && !isBellEndMode(params.bellEnd)) {
     throw new Error(`bellEnd must be one of ${BELL_END_MODES.join(", ")}`);
+  }
+}
+
+function mcpTubeBellRefusalMessage(
+  shape: TubeLike,
+  bellEnd: BellEndMode,
+  pipeODHint: number,
+  explicitBox: boolean,
+): string {
+  const eligibility = tubeBellEligibility(shape);
+  if (!eligibility.eligible) {
+    return `bellEnd "${bellEnd}" requires a round, hollow, undeformed tube (not compatible with ${eligibility.reason})`;
+  }
+  const wall = Math.max(MIN_TUBE_WALL, finite(shape.bevel, 4));
+  const clearance = round4(clamp(finite(shape.bellClearance, DEFAULT_BELL_CLEARANCE), MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE));
+  const height = Math.max(0.01, finite(shape.height, 20));
+  const count = bellEnd === "both" ? 2 : 1;
+  const pipeOD = explicitBox ? pipeOuterDiameterFromBellWidth(rawWidth(shape), wall, clearance) : pipeODHint;
+  if (pipeOD < MIN_TUBE_OUTER - 1e-4 || pipeOD - 2 * wall < MIN_TUBE_BORE - 1e-4) {
+    const maxWallForBore = floor2(Math.max(MIN_TUBE_WALL, pipeOD / 2 - MIN_TUBE_BORE / 2));
+    const minBoxW = ceil2(socketOuterDiameter(Math.max(MIN_TUBE_OUTER, 2 * wall + MIN_TUBE_BORE), clearance, wall));
+    return `Wall thickness (${wall} mm) or diameter (${round4(rawWidth(shape))} mm) leaves no room for the pipe bore with bellEnd "${bellEnd}" (max wall ${maxWallForBore} mm for this pipe, min box width ${minBoxW} mm); reduce bevel, widen the tube, or set bellEnd to "none"`;
+  }
+  const minHeight = ceil2(count * bellTotalLength(MIN_BELL_DEPTH, wall, clearance) + MIN_BELL_STRAIGHT_RUN);
+  const maxWallForHeight = floor2(((height - MIN_BELL_STRAIGHT_RUN) / count - MIN_BELL_DEPTH - clearance) / Math.SQRT2);
+  const wallNote = maxWallForHeight >= MIN_TUBE_WALL ? `, or max wall ${maxWallForHeight} mm` : "";
+  return `Height (${round4(height)} mm) leaves no room for bellEnd "${bellEnd}" with wall ${wall} mm and clearance ${clearance} mm (minimum height is ${minHeight} mm${wallNote}); increase height, reduce bevel, or set bellEnd to "none"`;
+}
+
+/**
+ * Computes MCP `update_object` bell fields for a straight Tube / Ring BEFORE profile handling and reconciliation,
+ * keeping the original pipe outer diameter from `target` even when `bevel`, `bellEnd`, `bellClearance` or `bellDepth`
+ * are changed together in the same call.
+ */
+export function mcpTubeBellUpdatePatch(
+  target: WorkplaneShape,
+  patch: Partial<WorkplaneShape>,
+  params: Record<string, unknown>,
+  printerPlay: number | null = null,
+): Partial<WorkplaneShape> {
+  if (target.kind !== "tube" && target.kind !== "ring") return {};
+  const hasBellParams = params.bellEnd !== undefined || params.bellDepth !== undefined || params.bellClearance !== undefined;
+  if (!hasBellParams) return {};
+
+  const prevPlan = tubeBellPlan(target);
+  const explicitWidth = typeof params.width === "number" || typeof params.size === "number";
+  const explicitDepth = typeof params.depth === "number" || typeof params.size === "number";
+  const explicitBox = explicitWidth || explicitDepth;
+
+  if (params.bellEnd === "none") {
+    const out: Partial<WorkplaneShape> = {
+      bellEnd: undefined,
+      bellDepth: undefined,
+      bellClearance: undefined,
+    };
+    if (!explicitBox) {
+      const pipeOD = prevPlan.pipeOuterDiameter;
+      out.width = pipeOD;
+      out.depth = pipeOD;
+      out.size = pipeOD;
+    }
+    return out;
+  }
+
+  const nextBellEnd: BellEndMode = params.bellEnd !== undefined
+    ? (params.bellEnd as BellEndMode)
+    : prevPlan.active
+      ? prevPlan.effectiveBellEnd
+      : normalizeBellEnd(target.bellEnd);
+  if (nextBellEnd === "none") {
+    const out: Partial<WorkplaneShape> = {};
+    if (typeof params.bellDepth === "number") out.bellDepth = round4(clamp(params.bellDepth, MIN_BELL_DEPTH, MAX_BELL_DEPTH));
+    if (typeof params.bellClearance === "number") out.bellClearance = round4(clamp(params.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE));
+    return out;
+  }
+
+  const nextWall = Math.max(MIN_TUBE_WALL, finite(patch.bevel ?? target.bevel, 4));
+  const nextClearance = typeof params.bellClearance === "number"
+    ? round4(clamp(params.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE))
+    : target.bellClearance !== undefined
+      ? round4(clamp(target.bellClearance, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE))
+      : round4(clamp(printerPlay ?? DEFAULT_BELL_CLEARANCE, MIN_BELL_CLEARANCE, MAX_BELL_CLEARANCE));
+  const pipeOD = prevPlan.pipeOuterDiameter;
+  const expectedBellW = tubeBellOuterWidth(pipeOD, nextWall, nextClearance, true);
+  const candidate: WorkplaneShape = {
+    ...target,
+    ...patch,
+    bellEnd: nextBellEnd,
+    bellClearance: nextClearance,
+    ...(typeof params.bellDepth === "number" ? { bellDepth: params.bellDepth } : {}),
+    ...(!explicitBox ? { width: expectedBellW, depth: expectedBellW, size: expectedBellW } : {}),
+  };
+  const plan = tubeBellPlan(candidate);
+  const out: Partial<WorkplaneShape> = {
+    bellEnd: nextBellEnd,
+    bellClearance: plan.clearance,
+    bellDepth: plan.active
+      ? plan.depth
+      : typeof params.bellDepth === "number"
+        ? round4(clamp(params.bellDepth, MIN_BELL_DEPTH, MAX_BELL_DEPTH))
+        : target.bellDepth,
+  };
+  if (!explicitBox && plan.active) {
+    out.width = expectedBellW;
+    out.depth = expectedBellW;
+    out.size = expectedBellW;
+  }
+  return out;
+}
+
+/**
+ * Ensures an MCP `create_shape` or `update_object` on a Tube / Ring never silently drops a requested or active bell
+ * due to insufficient height, wall thickness, or diameter. Structural ineligibility (profile, taper, twist, slope,
+ * oval, washer) on an update without an explicit `bellEnd` request still pauses the bell as designed.
+ */
+export function assertMcpTubeBellResult(
+  prev: WorkplaneShape | null,
+  next: WorkplaneShape,
+  params: Record<string, unknown>,
+): void {
+  if (next.kind !== "tube" && next.kind !== "ring") return;
+  const bellRequested = params.bellEnd !== undefined && params.bellEnd !== "none";
+  const prevActive = prev ? tubeBellPlan(prev).active : false;
+  const nextPlan = tubeBellPlan(next);
+  const keptActiveBell = prevActive && params.bellEnd !== "none" && nextPlan.eligibility.eligible;
+  if ((bellRequested || keptActiveBell) && !nextPlan.active) {
+    const requestedEnd: BellEndMode = bellRequested ? (params.bellEnd as BellEndMode) : normalizeBellEnd(next.bellEnd);
+    const explicitBox = typeof params.width === "number" || typeof params.depth === "number" || typeof params.size === "number";
+    const pipeODHint = prev ? tubeBellPlan(prev).pipeOuterDiameter : rawWidth(next);
+    throw new Error(mcpTubeBellRefusalMessage(next, requestedEnd, pipeODHint, explicitBox));
+  }
+}
+
+/**
+ * Ensures an MCP `create_shape` or `update_object` on a Bent Tube never silently drops a requested or active bell
+ * due to a straight end being too short or wall being too thick.
+ */
+export function assertMcpBentTubeBellResult(
+  prevPlan: BentTubeBellPlan | null,
+  nextPlan: BentTubeBellPlan,
+  params: Record<string, unknown>,
+): void {
+  const bellRequested = params.bellEnd !== undefined && params.bellEnd !== "none";
+  const keptActiveBell = Boolean(prevPlan?.active) && params.bellEnd !== "none" && nextPlan.eligibility.eligible;
+  if ((bellRequested || keptActiveBell) && !nextPlan.active) {
+    const requestedEnd = bellRequested ? (params.bellEnd as BellEndMode) : nextPlan.bellEnd;
+    if (!nextPlan.eligibility.eligible) {
+      throw new Error(`bellEnd "${requestedEnd}" on bentTube requires round outer and round inner profile without a lid (not compatible with ${nextPlan.eligibility.reason})`);
+    }
+    const minNeeded = ceil2(
+      (requestedEnd === "both" && nextPlan.limits.sharedStraight ? 2 : 1) * bellTotalLength(MIN_BELL_DEPTH, nextPlan.wall, nextPlan.clearance) + MIN_BELL_STRAIGHT_RUN,
+    );
+    throw new Error(`Straight end piece leaves no room for bellEnd "${requestedEnd}" with wall ${nextPlan.wall} mm and clearance ${nextPlan.clearance} mm (needs at least ${minNeeded} mm straight run); lengthen the straight segment, reduce bentTubeWall, or set bellEnd to "none"`);
   }
 }

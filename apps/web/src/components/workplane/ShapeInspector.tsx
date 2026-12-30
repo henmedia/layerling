@@ -6021,7 +6021,7 @@ function getShapePropertiesWithAppLimits(
         min: wallLimits.min,
         max: effectiveMaxWall,
         step: 0.1,
-        ...(wallCappedByBell ? { hint: t("bellEnd.limitHint", { max: lenText(effectiveMaxWall, 2) }), showHint: true } : {}),
+        ...(wallCappedByBell ? { hint: t("bellEnd.limitHint", { max: lenText(effectiveMaxWall, 2) }), showHint: fields.bentTubeWall >= effectiveMaxWall - 0.05 } : {}),
         onChange: (value) => update({ bentTubeWall: clamp(value, wallLimits.min, effectiveMaxWall) }),
       });
     }
@@ -6110,7 +6110,7 @@ function getShapePropertiesWithAppLimits(
             typedMax: bellPlan.limits.maxClearance,
             step: 0.05,
             hint: clearanceCapped ? t("bellEnd.limitHint", { max: lenText(bellPlan.limits.maxClearance, 2) }) : t("prop.bellClearanceHint"),
-            showHint: clearanceCapped,
+            showHint: clearanceCapped && bellPlan.clearance >= bellPlan.limits.maxClearance - 0.01,
             note: `${t("bellEnd.takesPipe", { inner: lenText(bellPlan.bellInnerDiameter, 2), pipe: lenText(bellPlan.pipeOuterDiameter, 2) })}${fitNote}`,
             onChange: (value) => update({ bellClearance: clamp(value, MIN_BELL_CLEARANCE, bellPlan.limits.maxClearance) }),
           },
@@ -9027,12 +9027,14 @@ function getShapePropertiesWithAppLimits(
       }, { resizeAxis: "width", angle: true });
     };
     const setInnerProfile = (nextInner: BentTubeInnerProfile) => {
-      const currentSize = tubeProfileSize(profile, width, depth);
+      const baseW = bellPlan.active ? bellPlan.pipeOuterDiameter : width;
+      const baseD = bellPlan.active ? bellPlan.pipeOuterDiameter : depth;
+      const currentSize = tubeProfileSize(profile, baseW, baseD);
       const patch: Partial<WorkplaneShape> = {
         bentTubeInnerProfile: nextInner === "round" ? undefined : nextInner,
       };
       if (nextInner !== "none") {
-        const nextLimits = tubeProfileWallLimits(profile, nextInner, currentSize, roundSideCount(shape.sides, width, depth));
+        const nextLimits = tubeProfileWallLimits(profile, nextInner, currentSize, roundSideCount(shape.sides, baseW, baseD));
         patch.bevel = clamp(wall, nextLimits.min, nextLimits.max);
       }
       onUpdate(patch);
@@ -9171,7 +9173,7 @@ function getShapePropertiesWithAppLimits(
                     typedMax: maxClearance,
                     step: 0.05,
                     hint: clearanceCapped ? t("bellEnd.limitHint", { max: lenText(maxClearance, 2) }) : t("prop.bellClearanceHint"),
-                    showHint: clearanceCapped,
+                    showHint: clearanceCapped && bellPlan.clearance >= maxClearance - 0.01,
                     note: `${t("bellEnd.takesPipe", { inner: lenText(bellPlan.bellInnerDiameter, 2), pipe: lenText(bellPlan.pipeOuterDiameter, 2) })}${fitNote}`,
                     onChange: (value) => onUpdate(tubeBellValuePatch(shape, { bellClearance: value }), { angle: true }),
                   },
@@ -9211,7 +9213,7 @@ function getShapePropertiesWithAppLimits(
           value: wall,
           min: MIN_TUBE_WALL,
           max: wallMax,
-          ...(wallCappedByBell ? { hint: t("bellEnd.limitHint", { max: lenText(wallMax, 2) }), showHint: true } : {}),
+          ...(wallCappedByBell ? { hint: t("bellEnd.limitHint", { max: lenText(wallMax, 2) }), showHint: wall >= wallMax - 0.05 } : {}),
           onChange: (value) => typeMeasure("wall", value),
         },
         ...bellProperties,
