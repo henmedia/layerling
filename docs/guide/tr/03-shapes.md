@@ -733,6 +733,8 @@ Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}
 
 {{ui:shape.latticeTower}}, maket manzaraları için bir anten direğinin parçalarını verir. Onu {{ui:library.section.architecture}} altında bulursunuz. {{ui:latticeTower.part}} ayarında {{ui:latticeTower.section}}, antenin borusu için kovanlı {{ui:latticeTower.top}}, {{ui:latticeTower.basePlate}} veya {{ui:latticeTower.topPlate}} seçilir. Gerçek direklerde ayaklar çoğu zaman 30 cm aralıklıdır: 1:10 ölçekte bu, {{ui:latticeTower.face}} için 30 mm eder.
 
+![Yapı plakasında taban plakası, bölüm ve tepe parçasından kurulmuş bir anten direği ile tekli parçalar, sağda kafes kule ayarları.](shot:lattice-tower)
+
 {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} değerleri ve pimleri aynı olan parçalar birbirinin üzerine oturur. Bir parçanın ayaklarındaki pimler, sonraki parçanın altındaki deliklere girer. Bir taban plakası, istediğiniz kadar bölüm ve bir tepe basın, sonra bunları birleştirin. {{ui:latticeTower.pin}} için 0, pimleri ve delikleri kaldırır.
 
 {{ui:latticeTower.bracing}} ayakların nasıl bağlandığını belirler. Bölmeler eşit dağıtılır, hiçbiri {{ui:latticeTower.bay}} değerinden yüksek olmaz. Büyük bir {{ui:latticeTower.end}} değeri ayakları iki uçta boş bırakır, örneğin bir temel için.

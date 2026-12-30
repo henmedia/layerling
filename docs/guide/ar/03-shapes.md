@@ -733,6 +733,8 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 
 يعطيك {{ui:shape.latticeTower}} أجزاء سارية هوائي لمجسم مصغّر. تجده ضمن {{ui:library.section.architecture}}. في {{ui:latticeTower.part}} تختار {{ui:latticeTower.section}} أو {{ui:latticeTower.top}} بجلبة لأنبوب الهوائي أو {{ui:latticeTower.basePlate}} أو {{ui:latticeTower.topPlate}}. في السواري الحقيقية تتباعد الأرجل غالبًا 30 سم: بمقياس 1:10 يساوي ذلك 30 مم في {{ui:latticeTower.face}}.
 
+![سارية هوائي مجمّعة من لوح قاعدة وقسم وقمة بجانب أجزاء منفردة على لوح البناء، مع إعدادات البرج الشبكي على اليمين.](shot:lattice-tower)
+
 الأجزاء ذات القيم نفسها في {{ui:latticeTower.plan}} و{{ui:latticeTower.face}} و{{ui:latticeTower.leg}} والأوتاد تتراكب بعضها فوق بعض. تدخل الأوتاد على أرجل جزء في الثقوب أسفل الجزء التالي. اطبع لوح قاعدة وما تشاء من المقاطع وقمة ثم ركّبها. القيمة 0 في {{ui:latticeTower.pin}} تلغي الأوتاد والثقوب.
 
 يحدد {{ui:latticeTower.bracing}} كيف تتصل الأرجل. تتوزع الحقول بالتساوي ولا يزيد ارتفاع أي منها على {{ui:latticeTower.bay}}. القيمة الكبيرة في {{ui:latticeTower.end}} تترك الأرجل حرة عند الطرفين، مثلًا من أجل أساس.

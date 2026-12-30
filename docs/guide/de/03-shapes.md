@@ -733,6 +733,8 @@ Beispiel (Spur N): 12 × 8 mm mit 0,8 mm Rahmen, Geländer an allen vier Kanten 
 
 {{ui:shape.latticeTower}} liefert dir die Teile eines Antennenmasts für eine Modelllandschaft. Du findest ihn unter {{ui:library.section.architecture}}. Bei {{ui:latticeTower.part}} wählst du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} mit einer Hülse für das Rohr der Antenne, {{ui:latticeTower.basePlate}} oder {{ui:latticeTower.topPlate}}. Bei echten Masten stehen die Beine oft 30 cm auseinander: Im Maßstab 1:10 sind das 30 mm bei {{ui:latticeTower.face}}.
 
+![Ein zusammengesetzter Antennenmast aus Fußplatte, Mastschuss und Spitze neben Einzelteilen auf der Bauplatte, rechts die Einstellungen des Gittermasts.](shot:lattice-tower)
+
 Teile mit gleichen Werten bei {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} und den Zapfen passen aufeinander. Die Zapfen auf den Beinen des einen Teils stecken in den Löchern unter dem nächsten. Drucke eine Fußplatte, so viele Mastschüsse, wie du willst, und eine Spitze und stecke sie zusammen. 0 bei {{ui:latticeTower.pin}} lässt Zapfen und Löcher weg.
 
 {{ui:latticeTower.bracing}} legt fest, wie die Beine verbunden sind. Die Felder sind gleichmäßig verteilt, keines ist höher als {{ui:latticeTower.bay}}. Ein großer Wert bei {{ui:latticeTower.end}} lässt die Beine an beiden Enden frei, zum Beispiel für ein Fundament.

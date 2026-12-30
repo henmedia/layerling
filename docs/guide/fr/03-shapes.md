@@ -733,6 +733,8 @@ Exemple (échelle N) : 12 × 8 mm avec un cadre de 0,8 mm, des garde-corps sur l
 
 {{ui:shape.latticeTower}} vous donne les pièces d'un mât d'antenne pour un paysage miniature. Vous le trouvez sous {{ui:library.section.architecture}}. {{ui:latticeTower.part}} permet de choisir entre {{ui:latticeTower.section}}, {{ui:latticeTower.top}} avec un manchon pour le tube de l'antenne, {{ui:latticeTower.basePlate}} et {{ui:latticeTower.topPlate}}. Sur un vrai mât, les pieds sont souvent espacés de 30 cm : à l'échelle 1:10, cela donne 30 mm pour {{ui:latticeTower.face}}.
 
+![Un mât d’antenne assemblé à partir d’une plaque de base, d’un tronçon et d’une pointe à côté de pièces séparées sur le plateau, avec les réglages du pylône en treillis à droite.](shot:lattice-tower)
+
 Les pièces qui ont les mêmes valeurs pour {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} et les tenons s'emboîtent. Les tenons des pieds d'une pièce entrent dans les trous sous la suivante. Imprimez une platine de base, autant de tronçons que vous voulez et une tête, puis assemblez-les. 0 pour {{ui:latticeTower.pin}} supprime tenons et trous.
 
 {{ui:latticeTower.bracing}} définit comment les pieds sont reliés. Les travées sont réparties régulièrement, aucune n'est plus haute que {{ui:latticeTower.bay}}. Une grande valeur pour {{ui:latticeTower.end}} laisse les pieds nus aux deux bouts, par exemple pour une fondation.

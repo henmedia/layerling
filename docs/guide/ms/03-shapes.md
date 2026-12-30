@@ -733,6 +733,8 @@ Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tep
 
 {{ui:shape.latticeTower}} memberi anda bahagian tiang antena untuk landskap model. Anda menemuinya di bawah {{ui:library.section.architecture}}. Pada {{ui:latticeTower.part}} anda memilih {{ui:latticeTower.section}}, {{ui:latticeTower.top}} dengan sarung untuk paip antena, {{ui:latticeTower.basePlate}} atau {{ui:latticeTower.topPlate}}. Pada tiang sebenar, jarak kaki selalunya 30 cm: pada skala 1:10, itu 30 mm pada {{ui:latticeTower.face}}.
 
+![Tiang antena yang dipasang daripada plat tapak, bahagian dan puncak di sebelah bahagian tunggal di atas plat binaan, dengan tetapan menara kekisi di sebelah kanan.](shot:lattice-tower)
+
 Bahagian dengan nilai {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} dan pin yang sama boleh disusun bertindih. Pin pada kaki satu bahagian masuk ke dalam lubang di bawah bahagian seterusnya. Cetak plat tapak, seberapa banyak seksyen yang anda mahu dan bahagian atas, kemudian pasangkannya. Nilai 0 pada {{ui:latticeTower.pin}} membuang pin dan lubang.
 
 {{ui:latticeTower.bracing}} menentukan cara kaki disambungkan. Petak diagihkan sama rata, tiada yang lebih tinggi daripada {{ui:latticeTower.bay}}. Nilai {{ui:latticeTower.end}} yang besar membiarkan kaki terdedah di kedua-dua hujung, contohnya untuk asas.

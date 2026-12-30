@@ -1541,6 +1541,82 @@ scenes["pipe-fitting"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("pipe-fitting");
 };
+
+// Lattice tower: an assembled mast (base plate, section, top) beside single parts (Discussion #3211).
+scenes["lattice-tower"] = async (ctx) => {
+  await freshEditor(ctx);
+  const baseId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "basePlate",
+    towerPlan: "triangle",
+    x: -36,
+    z: 0,
+    elevation: 0,
+    color: "#5b7c99",
+  });
+  const sectionId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "section",
+    towerPlan: "triangle",
+    towerBracing: "rungs",
+    towerHeight: 80,
+    towerBay: 25,
+    x: -36,
+    z: 0,
+    elevation: 3,
+    color: "#4f9fd0",
+  });
+  const topId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "top",
+    towerPlan: "triangle",
+    towerBracing: "rungs",
+    towerHeight: 45,
+    towerBay: 20,
+    towerTaper: 24,
+    x: -36,
+    z: 0,
+    elevation: 83,
+    color: "#e0793a",
+  });
+  const squareSectionId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "section",
+    towerPlan: "square",
+    towerBracing: "cross",
+    towerHeight: 70,
+    towerBay: 22,
+    x: 24,
+    z: -12,
+    elevation: 0,
+    color: "#4a9b7f",
+  });
+  const topPlateId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "topPlate",
+    towerPlan: "triangle",
+    x: 24,
+    z: 34,
+    elevation: 0,
+    color: "#d98c3f",
+  });
+  const spareBaseId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "basePlate",
+    towerPlan: "triangle",
+    x: 68,
+    z: 14,
+    elevation: 0,
+    color: "#7a8a99",
+  });
+  await ctx.wait(2500);
+  await select(ctx, [baseId, sectionId, topId, squareSectionId, topPlateId, spareBaseId]);
+  await frameSelection(ctx);
+  await select(ctx, [sectionId]);
+  await ctx.reveal(ctx.t("latticeTower.part"));
+  await quiet(ctx);
+  await ctx.shot("lattice-tower");
+};
 // A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
 scenes["shaped-cylinder"] = async (ctx) => {
   await freshEditor(ctx);

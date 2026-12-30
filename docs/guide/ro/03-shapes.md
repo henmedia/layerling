@@ -733,6 +733,8 @@ Exemplu (scara N): 12 × 8 mm cu o ramă de 0,8 mm, balustrade pe toate cele pat
 
 {{ui:shape.latticeTower}} îți oferă piesele unui pilon de antenă pentru o machetă. Îl găsești la {{ui:library.section.architecture}}. La {{ui:latticeTower.part}} alegi {{ui:latticeTower.section}}, {{ui:latticeTower.top}} cu un manșon pentru țeava antenei, {{ui:latticeTower.basePlate}} sau {{ui:latticeTower.topPlate}}. La pilonii reali, picioarele stau adesea la 30 cm unul de altul: la scara 1:10 înseamnă 30 mm la {{ui:latticeTower.face}}.
 
+![Un catarg de antenă asamblat din placă de bază, tronson și vârf alături de piese separate pe placa de lucru, cu setările turnului cu zăbrele în dreapta.](shot:lattice-tower)
+
 Piesele cu aceleași valori la {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} și aceleași cepuri se potrivesc una peste alta. Cepurile de pe picioarele unei piese intră în găurile de sub următoarea. Printează o placă de bază, câte tronsoane vrei și un vârf, apoi asamblează-le. Valoarea 0 la {{ui:latticeTower.pin}} elimină cepurile și găurile.
 
 {{ui:latticeTower.bracing}} stabilește cum sunt legate picioarele. Panourile sunt distribuite uniform, niciunul mai înalt decât {{ui:latticeTower.bay}}. O valoare mare la {{ui:latticeTower.end}} lasă picioarele libere la ambele capete, de exemplu pentru o fundație.

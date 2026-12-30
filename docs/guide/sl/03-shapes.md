@@ -733,6 +733,8 @@ Primer (merilo N): 12 × 8 mm z okvirjem 0,8 mm, ograja na vseh štirih robovih 
 
 {{ui:shape.latticeTower}} ti da dele antenskega stolpa za maketo pokrajine. Najdeš ga pod {{ui:library.section.architecture}}. Pri {{ui:latticeTower.part}} izbereš {{ui:latticeTower.section}}, {{ui:latticeTower.top}} s tulcem za cev antene, {{ui:latticeTower.basePlate}} ali {{ui:latticeTower.topPlate}}. Pri pravih stolpih so noge pogosto 30 cm narazen: v merilu 1:10 je to 30 mm pri {{ui:latticeTower.face}}.
 
+![Sestavljen antenski stolp iz osnovne plošče, odseka in vrha ob posameznih delih na delovni plošči, na desni pa nastavitve paličnega stolpa.](shot:lattice-tower)
+
 Deli z enakimi vrednostmi {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} in enakimi čepi se prilegajo drug na drugega. Čepi na nogah enega dela gredo v luknje pod naslednjim. Natisni temeljno ploščo, poljubno število odsekov in vrh ter jih sestavi. Vrednost 0 pri {{ui:latticeTower.pin}} izpusti čepe in luknje.
 
 {{ui:latticeTower.bracing}} določa, kako so noge povezane. Polja so razporejena enakomerno, nobeno ni višje od {{ui:latticeTower.bay}}. Velika vrednost {{ui:latticeTower.end}} pusti noge na obeh koncih proste, na primer za temelj.

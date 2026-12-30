@@ -733,6 +733,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 {{ui:shape.latticeTower}}은 모형 풍경에 쓰는 안테나 탑의 부품입니다. {{ui:library.section.architecture}}에 있습니다. {{ui:latticeTower.part}}에서 {{ui:latticeTower.section}}, 안테나 파이프용 슬리브가 있는 {{ui:latticeTower.top}}, {{ui:latticeTower.basePlate}}, {{ui:latticeTower.topPlate}} 중 하나를 고릅니다. 실제 탑은 다리가 보통 30 cm 간격으로 서 있습니다. 1:10 축척이라면 {{ui:latticeTower.face}} 값은 30 mm입니다.
 
+![빌드 플레이트 위에 받침판, 구간, 상단을 조립한 안테나 마스트와 개별 부품이 나란히 놓여 있고, 오른쪽에 격자 철탑 설정이 표시되어 있습니다.](shot:lattice-tower)
+
 {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}}, 핀이 같은 부품은 서로 쌓을 수 있습니다. 한 부품의 다리 위에 있는 핀이 다음 부품 아래의 구멍에 들어갑니다. 바닥판 하나, 원하는 만큼의 중간 구간, 상단 구간 하나를 출력해 조립하세요. {{ui:latticeTower.pin}} 값을 0으로 하면 핀과 구멍이 없어집니다.
 
 {{ui:latticeTower.bracing}}은 다리를 잇는 방식을 정합니다. 칸은 고르게 나뉘며 어느 칸도 {{ui:latticeTower.bay}}보다 높지 않습니다. {{ui:latticeTower.end}} 값을 크게 하면 다리 양 끝이 비어 있어, 예를 들어 기초에 심을 수 있습니다.

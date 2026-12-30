@@ -733,6 +733,8 @@ Example (N scale): 12 × 8 mm with a 0.8 mm frame, railings on all four edges an
 
 {{ui:shape.latticeTower}} gives you the parts of an antenna mast for a model landscape. You find it under {{ui:library.section.architecture}}. {{ui:latticeTower.part}} chooses between {{ui:latticeTower.section}}, {{ui:latticeTower.top}} with a sleeve for the antenna's pipe, {{ui:latticeTower.basePlate}} and {{ui:latticeTower.topPlate}}. A real mast often has legs 30 cm apart: at a scale of 1:10 that is a {{ui:latticeTower.face}} of 30 mm.
 
+![An assembled antenna mast from a base plate, section and top beside single parts on the build plate, with the lattice tower settings on the right.](shot:lattice-tower)
+
 Parts with the same {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} and pins fit on each other. The pins on the legs of one part go into the holes under the next. Print a base plate, as many sections as you like and a top, and put them together. A {{ui:latticeTower.pin}} of 0 leaves pins and holes out.
 
 {{ui:latticeTower.bracing}} sets how the legs are joined. The bays are spread evenly, none higher than {{ui:latticeTower.bay}}. A large {{ui:latticeTower.end}} keeps the legs bare at both ends, for example to set them into a foundation.

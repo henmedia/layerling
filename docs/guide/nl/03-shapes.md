@@ -733,6 +733,8 @@ Voorbeeld (spoor N): 12 × 8 mm met een rand van 0,8 mm, leuningen aan alle vier
 
 {{ui:shape.latticeTower}} geeft je de onderdelen van een antennemast voor een modellandschap. Je vindt hem onder {{ui:library.section.architecture}}. Bij {{ui:latticeTower.part}} kies je {{ui:latticeTower.section}}, {{ui:latticeTower.top}} met een huls voor de buis van de antenne, {{ui:latticeTower.basePlate}} of {{ui:latticeTower.topPlate}}. Bij echte masten staan de poten vaak 30 cm uit elkaar: op schaal 1:10 is dat 30 mm bij {{ui:latticeTower.face}}.
 
+![Een samengestelde antennemast van voetplaat, sectie en top naast losse delen op de bouwplaat, met rechts de instellingen van de vakwerkmast.](shot:lattice-tower)
+
 Onderdelen met dezelfde waarden bij {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} en de pennen passen op elkaar. De pennen op de poten van het ene deel gaan in de gaten onder het volgende. Print een voetplaat, zoveel mastdelen als je wilt en een top, en zet ze in elkaar. 0 bij {{ui:latticeTower.pin}} laat pennen en gaten weg.
 
 {{ui:latticeTower.bracing}} bepaalt hoe de poten verbonden zijn. De vakken zijn gelijk verdeeld, geen enkel vak is hoger dan {{ui:latticeTower.bay}}. Een grote waarde bij {{ui:latticeTower.end}} laat de poten aan beide uiteinden vrij, bijvoorbeeld voor een fundering.

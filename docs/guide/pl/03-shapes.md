@@ -733,6 +733,8 @@ Przykład (skala N): 12 × 8 mm z ramą 0,8 mm, balustradą na wszystkich cztere
 
 {{ui:shape.latticeTower}} daje ci części masztu antenowego do makiety. Znajdziesz go w sekcji {{ui:library.section.architecture}}. W polu {{ui:latticeTower.part}} wybierasz {{ui:latticeTower.section}}, {{ui:latticeTower.top}} z tuleją na rurę anteny, {{ui:latticeTower.basePlate}} lub {{ui:latticeTower.topPlate}}. W prawdziwych masztach nogi stoją często co 30 cm: w skali 1:10 to 30 mm w polu {{ui:latticeTower.face}}.
 
+![Złożony maszt antenowy z płyty podstawy, segmentu i szczytu obok pojedynczych części na płycie roboczej, po prawej ustawienia masztu kratowego.](shot:lattice-tower)
+
 Części o tych samych wartościach {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} i tych samych czopach pasują do siebie. Czopy na nogach jednej części wchodzą w otwory pod następną. Wydrukuj płytę podstawy, dowolną liczbę segmentów i szczyt, a potem je złóż. Wartość 0 w polu {{ui:latticeTower.pin}} pomija czopy i otwory.
 
 {{ui:latticeTower.bracing}} określa, jak połączone są nogi. Pola są rozłożone równo i żadne nie jest wyższe niż {{ui:latticeTower.bay}}. Duża wartość {{ui:latticeTower.end}} zostawia nogi wolne na obu końcach, na przykład na fundament.

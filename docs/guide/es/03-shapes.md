@@ -733,6 +733,8 @@ Ejemplo (escala N): 12 × 8 mm con un marco de 0,8 mm, barandillas en los cuatro
 
 {{ui:shape.latticeTower}} te da las piezas de un mástil de antena para un paisaje a escala. Está en {{ui:library.section.architecture}}. En {{ui:latticeTower.part}} eliges {{ui:latticeTower.section}}, {{ui:latticeTower.top}} con un manguito para el tubo de la antena, {{ui:latticeTower.basePlate}} o {{ui:latticeTower.topPlate}}. En los mástiles reales las patas suelen estar a 30 cm: a escala 1:10 son 30 mm en {{ui:latticeTower.face}}.
 
+![Un mástil de antena montado con placa base, tramo y punta junto a piezas sueltas en la placa de construcción, con los ajustes de la torre de celosía a la derecha.](shot:lattice-tower)
+
 Las piezas con los mismos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} y espigas encajan unas sobre otras. Las espigas de las patas de una pieza entran en los agujeros de debajo de la siguiente. Imprime una placa base, tantos tramos como quieras y un remate, y móntalos. Con 0 en {{ui:latticeTower.pin}} no hay espigas ni agujeros.
 
 {{ui:latticeTower.bracing}} define cómo se unen las patas. Los módulos se reparten por igual y ninguno es más alto que {{ui:latticeTower.bay}}. Un valor grande en {{ui:latticeTower.end}} deja las patas libres en ambos extremos, por ejemplo para unos cimientos.

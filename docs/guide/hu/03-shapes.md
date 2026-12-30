@@ -733,6 +733,8 @@ Példa (N méretarány): 12 × 8 mm, 0,8 mm-es keret, korlát mind a négy élen
 
 A(z) {{ui:shape.latticeTower}} egy antennatorony elemeit adja terepasztalhoz. A(z) {{ui:library.section.architecture}} alatt találod. A(z) {{ui:latticeTower.part}} beállításnál választhatsz: {{ui:latticeTower.section}}, {{ui:latticeTower.top}} hüvellyel az antenna csövének, {{ui:latticeTower.basePlate}} vagy {{ui:latticeTower.topPlate}}. A valódi tornyok lábai gyakran 30 cm-re állnak egymástól: 1:10 méretarányban ez 30 mm a(z) {{ui:latticeTower.face}} beállításnál.
 
+![Alaplapból, tagból és csúcsból összeállított antennaárbóc különálló elemek mellett a munkalapon, jobb oldalon a rácsos torony beállításaival.](shot:lattice-tower)
+
 Az azonos {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} értékű és azonos csapú elemek egymásra illenek. Az egyik elem lábain lévő csapok a következő alján lévő lyukakba kerülnek. Nyomtass egy talplemezt, tetszőleges számú toronytagot és egy csúcsot, majd rakd össze őket. A(z) {{ui:latticeTower.pin}} 0 értéke elhagyja a csapokat és a lyukakat.
 
 A(z) {{ui:latticeTower.bracing}} adja meg, hogyan kapcsolódnak a lábak. A mezők egyenletesen oszlanak el, egyik sem magasabb, mint a(z) {{ui:latticeTower.bay}}. Nagy {{ui:latticeTower.end}} érték mindkét végén szabadon hagyja a lábakat, például alapozáshoz.

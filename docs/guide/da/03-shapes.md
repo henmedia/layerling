@@ -735,6 +735,8 @@ Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire k
 
 {{ui:shape.latticeTower}} giver dig delene til en antennemast i et modellandskab. Du finder den under {{ui:library.section.architecture}}. Under {{ui:latticeTower.part}} vælger du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} med en muffe til antennens rør, {{ui:latticeTower.basePlate}} eller {{ui:latticeTower.topPlate}}. På rigtige master står benene ofte 30 cm fra hinanden: i målestok 1:10 er det 30 mm under {{ui:latticeTower.face}}.
 
+![En samlet antennemast af bundplade, sektion og top ved siden af enkeltdelene på byggepladen, med gittermastens indstillinger til højre.](shot:lattice-tower)
+
 Dele med samme værdier for {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} og tappe passer oven på hinanden. Tappene på den ene dels ben går ned i hullerne under den næste. Print en bundplade, så mange sektioner du vil, og en top, og sæt dem sammen. 0 under {{ui:latticeTower.pin}} udelader tappe og huller.
 
 {{ui:latticeTower.bracing}} bestemmer, hvordan benene er forbundet. Felterne er fordelt jævnt, og ingen er højere end {{ui:latticeTower.bay}}. En stor værdi for {{ui:latticeTower.end}} lader benene være frie i begge ender, for eksempel til et fundament.

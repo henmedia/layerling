@@ -733,6 +733,8 @@ Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kante
 
 {{ui:shape.latticeTower}} ger dig delarna till en antennmast för ett modellandskap. Du hittar den under {{ui:library.section.architecture}}. Under {{ui:latticeTower.part}} väljer du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} med en hylsa för antennens rör, {{ui:latticeTower.basePlate}} eller {{ui:latticeTower.topPlate}}. På riktiga master står benen ofta 30 cm från varandra: i skala 1:10 är det 30 mm under {{ui:latticeTower.face}}.
 
+![En sammansatt antennmast av bottenplatta, sektion och topp bredvid enskilda delar på byggplattan, med fackverksmastens inställningar till höger.](shot:lattice-tower)
+
 Delar med samma värden för {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} och tappar passar på varandra. Tapparna på den ena delens ben går in i hålen under nästa. Skriv ut en bottenplatta, så många sektioner du vill och en topp, och sätt ihop dem. 0 under {{ui:latticeTower.pin}} utelämnar tappar och hål.
 
 {{ui:latticeTower.bracing}} bestämmer hur benen är förbundna. Facken är jämnt fördelade och inget är högre än {{ui:latticeTower.bay}}. Ett stort värde för {{ui:latticeTower.end}} lämnar benen fria i båda ändar, till exempel för ett fundament.

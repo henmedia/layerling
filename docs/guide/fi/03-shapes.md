@@ -733,6 +733,8 @@ Esimerkki (N-mittakaava): 12 × 8 mm, 0,8 mm:n kehys, kaiteet kaikilla neljäll�
 
 {{ui:shape.latticeTower}} antaa antennimaston osat pienoismaisemaan. Löydät sen kohdasta {{ui:library.section.architecture}}. Kohdassa {{ui:latticeTower.part}} valitset {{ui:latticeTower.section}}, {{ui:latticeTower.top}}, jossa on holkki antennin putkelle, {{ui:latticeTower.basePlate}} tai {{ui:latticeTower.topPlate}}. Oikeissa mastoissa jalkojen väli on usein 30 cm: mittakaavassa 1:10 se on 30 mm kohdassa {{ui:latticeTower.face}}.
 
+![Koottu antennimasto pohjalevystä, lohkosta ja kärjestä yksittäisten osien vieressä rakennusalustalla, oikealla ristikkomaston asetukset.](shot:lattice-tower)
+
 Osat, joilla on samat arvot kohdissa {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} ja samat tapit, sopivat päällekkäin. Yhden osan jalkojen tapit menevät seuraavan alla oleviin reikiin. Tulosta pohjalevy, niin monta masto-osaa kuin haluat ja huippu, ja kokoa ne. Arvo 0 kohdassa {{ui:latticeTower.pin}} jättää tapit ja reiät pois.
 
 {{ui:latticeTower.bracing}} määrää, miten jalat yhdistetään. Kentät jakautuvat tasaisesti, eikä mikään ole korkeampi kuin {{ui:latticeTower.bay}}. Suuri arvo kohdassa {{ui:latticeTower.end}} jättää jalat vapaiksi molemmista päistä, esimerkiksi perustusta varten.

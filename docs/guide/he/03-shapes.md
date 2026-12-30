@@ -733,6 +733,8 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 
 {{ui:shape.latticeTower}} נותן לך את החלקים של תורן אנטנה לנוף מוקטן. הוא נמצא תחת {{ui:library.section.architecture}}. תחת {{ui:latticeTower.part}} בוחרים {{ui:latticeTower.section}}, {{ui:latticeTower.top}} עם שרוול לצינור האנטנה, {{ui:latticeTower.basePlate}} או {{ui:latticeTower.topPlate}}. בתרנים אמיתיים הרגליים עומדות לעיתים קרובות במרחק 30 ס"מ: בקנה מידה 1:10 אלה 30 מ"מ תחת {{ui:latticeTower.face}}.
 
+![תורן אנטנה מורכב מלוח בסיס, מקטע וראש לצד חלקים בודדים על משטח הבנייה, ומימין ההגדרות של תורן הסבכה.](shot:lattice-tower)
+
 חלקים עם אותם ערכים של {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} ואותם פינים מתאימים זה על זה. הפינים שעל רגלי חלק אחד נכנסים לחורים שמתחת לחלק הבא. הדפיסו לוח בסיס, כמה מקטעים שתרצו וראש, והרכיבו אותם. הערך 0 תחת {{ui:latticeTower.pin}} משמיט את הפינים והחורים.
 
 {{ui:latticeTower.bracing}} קובע איך הרגליים מחוברות. השדות מחולקים באופן שווה, ואף אחד אינו גבוה מ-{{ui:latticeTower.bay}}. ערך גדול תחת {{ui:latticeTower.end}} משאיר את הרגליים חשופות בשני הקצוות, למשל עבור יסוד.

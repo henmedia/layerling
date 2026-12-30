@@ -733,6 +733,8 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 
 {{ui:shape.latticeTower}} ให้ชิ้นส่วนของเสาอากาศสำหรับฉากจำลอง อยู่ใต้ {{ui:library.section.architecture}} ที่ {{ui:latticeTower.part}} เลือกได้ระหว่าง {{ui:latticeTower.section}}, {{ui:latticeTower.top}} ที่มีปลอกสำหรับท่อเสาอากาศ, {{ui:latticeTower.basePlate}} และ {{ui:latticeTower.topPlate}} เสาจริงมักมีขาห่างกัน 30 ซม. ที่มาตราส่วน 1:10 จึงเท่ากับ 30 มม. ที่ {{ui:latticeTower.face}}
 
+![เสาอากาศที่ประกอบจากแผ่นฐาน ท่อนเสา และส่วนยอด วางข้างชิ้นส่วนแยกบนแผ่นฐานพิมพ์ พร้อมการตั้งค่าเสาโครงถักทางด้านขวา](shot:lattice-tower)
+
 ชิ้นส่วนที่มีค่า {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} และเดือยเท่ากันจะต่อซ้อนกันได้ เดือยบนขาของชิ้นหนึ่งจะเสียบเข้ารูใต้ชิ้นถัดไป พิมพ์แผ่นฐานหนึ่งแผ่น ท่อนเสาจำนวนเท่าที่ต้องการ และท่อนยอดหนึ่งท่อน แล้วนำมาประกอบกัน ค่า 0 ที่ {{ui:latticeTower.pin}} จะไม่มีเดือยและรู
 
 {{ui:latticeTower.bracing}} กำหนดวิธีเชื่อมขาเข้าด้วยกัน ช่องจะแบ่งเท่า ๆ กันและไม่มีช่องใดสูงกว่า {{ui:latticeTower.bay}} หากตั้ง {{ui:latticeTower.end}} ให้มาก ปลายขาทั้งสองด้านจะว่าง เช่น เพื่อฝังลงในฐานราก

@@ -733,6 +733,8 @@ Exemplo (escala N): 12 × 8 mm com moldura de 0,8 mm, guarda-corpo nas quatro bo
 
 {{ui:shape.latticeTower}} traz as peças de um mastro de antena para uma maquete. Fica em {{ui:library.section.architecture}}. Em {{ui:latticeTower.part}} você escolhe {{ui:latticeTower.section}}, {{ui:latticeTower.top}} com uma luva para o tubo da antena, {{ui:latticeTower.basePlate}} ou {{ui:latticeTower.topPlate}}. Em mastros reais, as pernas costumam ficar a 30 cm umas das outras: na escala 1:10, são 30 mm em {{ui:latticeTower.face}}.
 
+![Um mastro de antena montado com placa de base, seção e topo ao lado de peças avulsas na placa de construção, com os ajustes da torre treliçada à direita.](shot:lattice-tower)
+
 Peças com os mesmos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e pinos se encaixam umas sobre as outras. Os pinos nas pernas de uma peça entram nos furos embaixo da seguinte. Imprima uma placa de base, quantos módulos quiser e um topo, e monte tudo. O valor 0 em {{ui:latticeTower.pin}} remove pinos e furos.
 
 {{ui:latticeTower.bracing}} define como as pernas são ligadas. Os vãos são distribuídos por igual, nenhum mais alto que {{ui:latticeTower.bay}}. Um valor grande em {{ui:latticeTower.end}} deixa as pernas livres nas duas pontas, por exemplo para uma fundação.

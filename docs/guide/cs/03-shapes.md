@@ -733,6 +733,8 @@ Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čty�
 
 {{ui:shape.latticeTower}} vám dá díly anténního stožáru pro modelovou krajinu. Najdete ho v části {{ui:library.section.architecture}}. V nastavení {{ui:latticeTower.part}} zvolíte {{ui:latticeTower.section}}, {{ui:latticeTower.top}} s objímkou pro trubku antény, {{ui:latticeTower.basePlate}} nebo {{ui:latticeTower.topPlate}}. U skutečných stožárů jsou nohy často 30 cm od sebe: v měřítku 1:10 je to 30 mm v nastavení {{ui:latticeTower.face}}.
 
+![Sestavený anténní stožár ze základové desky, dílu a špičky vedle jednotlivých dílů na stavební desce, vpravo nastavení příhradového stožáru.](shot:lattice-tower)
+
 Díly se stejnými hodnotami {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} a stejnými čepy na sebe pasují. Čepy na nohách jednoho dílu zapadnou do otvorů pod dalším. Vytiskněte patní desku, kolik dílců chcete, a vrchol a sestavte je. Hodnota 0 u {{ui:latticeTower.pin}} čepy i otvory vynechá.
 
 {{ui:latticeTower.bracing}} určuje, jak jsou nohy spojené. Pole jsou rozložená rovnoměrně, žádné není vyšší než {{ui:latticeTower.bay}}. Velká hodnota {{ui:latticeTower.end}} nechá nohy na obou koncích volné, například pro základ.

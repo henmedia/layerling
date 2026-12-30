@@ -733,6 +733,8 @@ Esempio (scala N): 12 × 8 mm con un telaio di 0,8 mm, parapetti su tutti e quat
 
 {{ui:shape.latticeTower}} ti dà le parti di un'antenna a traliccio per un plastico. Lo trovi sotto {{ui:library.section.architecture}}. In {{ui:latticeTower.part}} scegli {{ui:latticeTower.section}}, {{ui:latticeTower.top}} con un manicotto per il tubo dell'antenna, {{ui:latticeTower.basePlate}} o {{ui:latticeTower.topPlate}}. Nei tralicci veri le gambe distano spesso 30 cm: in scala 1:10 sono 30 mm in {{ui:latticeTower.face}}.
 
+![Un traliccio per antenne montato da piastra di base, sezione e punta accanto ai singoli pezzi sul piano di costruzione, con le impostazioni del traliccio a destra.](shot:lattice-tower)
+
 Le parti con gli stessi valori di {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e perni si incastrano una sull'altra. I perni sulle gambe di una parte entrano nei fori sotto la successiva. Stampa una piastra di base, quanti moduli vuoi e una testa, poi montali. Con 0 in {{ui:latticeTower.pin}} perni e fori non ci sono.
 
 {{ui:latticeTower.bracing}} stabilisce come sono unite le gambe. I campi sono distribuiti in modo uniforme e nessuno è più alto di {{ui:latticeTower.bay}}. Un valore grande in {{ui:latticeTower.end}} lascia libere le gambe alle due estremità, per esempio per una fondazione.

@@ -733,6 +733,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 {{ui:shape.latticeTower}} 提供模型場景用的天線塔部件。它在 {{ui:library.section.architecture}} 下。在 {{ui:latticeTower.part}} 中選擇 {{ui:latticeTower.section}}、附天線管套管的 {{ui:latticeTower.top}}、{{ui:latticeTower.basePlate}} 或 {{ui:latticeTower.topPlate}}。真實塔架的塔腿通常相距 30 公分：按 1:10 的比例，就是把 {{ui:latticeTower.face}} 設為 30 公釐。
 
+![建構板上由底座板、塔節與塔頂組裝成的天線桅桿與單一零件並排擺放，右側是格構塔架的設定。](shot:lattice-tower)
+
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}} 和插銷都相同的部件可以互相疊裝。一個部件塔腿上的插銷插進下一個部件底部的孔裡。列印一塊底板、任意數量的標準節和一個頂節，然後組裝起來。把 {{ui:latticeTower.pin}} 設為 0 則沒有插銷和孔。
 
 {{ui:latticeTower.bracing}} 決定塔腿如何連接。節間均勻分布，每個都不高於 {{ui:latticeTower.bay}}。{{ui:latticeTower.end}} 設得大，塔腿兩端就露出來，例如用來埋進基礎。

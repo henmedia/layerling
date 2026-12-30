@@ -733,6 +733,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 {{ui:shape.latticeTower}}は、ジオラマ用のアンテナ塔のパーツです。{{ui:library.section.architecture}}の中にあります。{{ui:latticeTower.part}}で、{{ui:latticeTower.section}}、アンテナのパイプ用スリーブが付いた{{ui:latticeTower.top}}、{{ui:latticeTower.basePlate}}、{{ui:latticeTower.topPlate}}から選びます。実物の塔では脚の間隔が 30 cm のものが多く、縮尺 1:10 なら{{ui:latticeTower.face}}は 30 mm です。
 
+![ベースプレート、セクション、トップを組み合わせたアンテナマストと単体パーツをビルドプレート上に並べ、右側にトラス鉄塔の設定を表示した画面。](shot:lattice-tower)
+
 {{ui:latticeTower.plan}}、{{ui:latticeTower.face}}、{{ui:latticeTower.leg}}、ピンが同じパーツは積み重ねられます。下のパーツの脚の上にあるピンが、次のパーツの下の穴に入ります。ベースプレート、好きな数の中間部、頂部を印刷して組み立ててください。{{ui:latticeTower.pin}}を 0 にするとピンと穴がなくなります。
 
 {{ui:latticeTower.bracing}}で脚のつなぎ方を決めます。区画は均等に並び、{{ui:latticeTower.bay}}より高くなることはありません。{{ui:latticeTower.end}}を大きくすると、脚の両端に何もない部分が残り、たとえば基礎に埋め込めます。
