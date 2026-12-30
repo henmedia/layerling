@@ -2449,7 +2449,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "Cabe 1 peça na face.",
   "holePattern.countPieces.many": "Cabem {count} peças na face.",
   "holePattern.none": "Não cabe nenhum furo aqui: a face é demasiado pequena para este tamanho e esta margem.",
-  "holePattern.perimeterSkipped": "Furos que cabem: {placed}. Omitidos: {count}, demasiado perto de um bordo interior da face. Uma margem ou um tamanho menor dá espaço.",
+  "holePattern.perimeterSkipped": "Furos que cabem: {placed}. Omitidos: {count}, demasiado perto de um bordo interior ou de outro furo.",
   "holePattern.roundWallClosed": "Parede redonda, Ø {diameter}: {columns} furos dão a volta em cada fila, a {spacing} uns dos outros.",
   "holePattern.roundWallRandom": "Parede curva, Ø {diameter}: os furos apontam para o respetivo eixo.",
   "holePattern.roundWallPart": "Parte de uma parede redonda, Ø {diameter}: os furos apontam para o seu eixo.",

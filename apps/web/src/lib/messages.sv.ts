@@ -2553,7 +2553,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "1 del får plats på ytan.",
   "holePattern.countPieces.many": "{count} delar får plats på ytan.",
   "holePattern.none": "Inget hål får plats här: ytan är för liten för den här storleken och marginalen.",
-  "holePattern.perimeterSkipped": "Hål som får plats: {placed}. Utelämnade: {count}, för nära en inre kant på ytan. Mindre marginal eller storlek ger plats.",
+  "holePattern.perimeterSkipped": "Hål som får plats: {placed}. Utelämnade: {count}, för nära en inre kant eller ett annat hål.",
   "holePattern.roundWallClosed": "Rund vägg, Ø {diameter}: {columns} hål går runt i varje rad, med {spacing} avstånd.",
   "holePattern.roundWallRandom": "Rund vägg, Ø {diameter}: hålen pekar mot dess axel.",
   "holePattern.roundWallPart": "Del av en rund vägg, Ø {diameter}: hålen pekar mot dess axel.",

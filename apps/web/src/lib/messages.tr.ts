@@ -2449,7 +2449,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "Yüzeye 1 adet sığıyor.",
   "holePattern.countPieces.many": "Yüzeye {count} adet sığıyor.",
   "holePattern.none": "Buraya hiç delik sığmıyor: yüzey bu boyut ve kenar payı için çok küçük.",
-  "holePattern.perimeterSkipped": "Sığan delikler: {placed}. Atlanan: {count}, yüzeyin bir iç kenarına çok yakın. Daha küçük kenar payı veya boyut yer açar.",
+  "holePattern.perimeterSkipped": "Sığan delikler: {placed}. Atlanan: {count}, bir iç kenara veya başka bir deliğe çok yakın.",
   "holePattern.roundWallClosed": "Yuvarlak duvar, Ø {diameter}: her sırada {columns} delik, {spacing} arayla çevreyi dolaşır.",
   "holePattern.roundWallRandom": "Yuvarlak duvar, Ø {diameter}: delikler eksenine bakar.",
   "holePattern.roundWallPart": "Yuvarlak bir duvarın parçası, Ø {diameter}: delikler eksene bakar.",

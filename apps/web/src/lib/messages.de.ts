@@ -2461,7 +2461,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "holePattern.countPieces.one": "1 Stück passt auf die Fläche.",
   "holePattern.countPieces.many": "{count} Stück passen auf die Fläche.",
   "holePattern.none": "Hier passt kein Loch hin: Die Fläche ist zu klein für diese Größe und diesen Rand.",
-  "holePattern.perimeterSkipped": "Löcher, die passen: {placed}. Weggelassen: {count}, zu nah an einer inneren Kante der Fläche. Ein kleinerer Rand oder eine kleinere Größe schafft Platz.",
+  "holePattern.perimeterSkipped": "Löcher, die passen: {placed}. Weggelassen: {count}, zu nah an einer inneren Kante oder einem anderen Loch.",
   "holePattern.roundWallClosed": "Runde Wand, Ø {diameter}: {columns} Löcher gehen in jeder Reihe herum, {spacing} auseinander.",
   "holePattern.roundWallRandom": "Runde Wand, Ø {diameter}: die Löcher zeigen auf ihre Achse.",
   "holePattern.roundWallPart": "Teil einer runden Wand, Ø {diameter}: die Löcher zeigen auf ihre Achse.",

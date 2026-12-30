@@ -2617,7 +2617,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.many.few": "На грани помещаются {count} штуки.",
   "holePattern.countPieces.many.many": "На грани помещается {count} штук.",
   "holePattern.none": "Ни одно отверстие не помещается: грань слишком мала для этого размера и отступа.",
-  "holePattern.perimeterSkipped": "Помещается отверстий: {placed}. Пропущено: {count}, слишком близко к внутреннему краю грани. Меньший отступ или размер освободит место.",
+  "holePattern.perimeterSkipped": "Помещается отверстий: {placed}. Пропущено: {count}, слишком близко к внутреннему краю или к другому отверстию.",
   "holePattern.roundWallClosed": "Круглая стенка, Ø {diameter}: в каждом ряду отверстий по кругу — {columns}, через {spacing}.",
   "holePattern.roundWallRandom": "Круглая стенка, Ø {diameter}: отверстия направлены к её оси.",
   "holePattern.roundWallPart": "Часть круглой стенки, Ø {diameter}: отверстия направлены к её оси.",

@@ -2518,7 +2518,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.many": "{count} חלקים נכנסים בפאה.",
   "holePattern.countPieces.many.two": "שני חלקים ({count}) נכנסים בפאה.",
   "holePattern.none": "אף חור לא נכנס כאן: הפאה קטנה מדי לגודל ולשוליים האלה.",
-  "holePattern.perimeterSkipped": "חורים שנכנסים: {placed}. הושמטו: {count}, קרובים מדי לקצה פנימי של הפאה. שוליים או גודל קטנים יותר יפנו מקום.",
+  "holePattern.perimeterSkipped": "חורים שנכנסים: {placed}. הושמטו: {count}, קרובים מדי לקצה פנימי או לחור אחר.",
   "holePattern.roundWallClosed": "דופן עגולה, Ø {diameter}: {columns} חורים מסביב בכל שורה, במרחק {spacing}.",
   "holePattern.roundWallRandom": "דופן עגולה, Ø {diameter}: החורים מכוונים אל הציר שלה.",
   "holePattern.roundWallPart": "חלק מדופן עגולה, Ø {diameter}: החורים מכוונים אל הציר שלה.",

@@ -2449,7 +2449,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "Pinnalle mahtuu 1 kappale.",
   "holePattern.countPieces.many": "Pinnalle mahtuu {count} kappaletta.",
   "holePattern.none": "Tähän ei mahdu yhtään reikää: pinta on liian pieni tälle koolle ja reunavälille.",
-  "holePattern.perimeterSkipped": "Mahtuvat reiät: {placed}. Pois jätetty: {count}, liian lähellä pinnan sisäreunaa. Pienempi marginaali tai koko antaa tilaa.",
+  "holePattern.perimeterSkipped": "Mahtuvat reiät: {placed}. Pois jätetty: {count}, liian lähellä sisäreunaa tai toista reikää.",
   "holePattern.roundWallClosed": "Pyöreä seinämä, Ø {diameter}: jokaisessa rivissä kiertää {columns} reikää {spacing} välein.",
   "holePattern.roundWallRandom": "Pyöreä seinämä, Ø {diameter}: reiät osoittavat sen akselia kohti.",
   "holePattern.roundWallPart": "Osa pyöreästä seinämästä, Ø {diameter}: reiät osoittavat sen akselia kohti.",

@@ -3365,7 +3365,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "1 stk. passer på fladen.",
   "holePattern.countPieces.many": "{count} stk. passer på fladen.",
   "holePattern.none": "Intet hul passer her: fladen er for lille til denne størrelse og margen.",
-  "holePattern.perimeterSkipped": "Huller, der får plads: {placed}. Udeladt: {count}, for tæt på en indre kant af fladen. En mindre margen eller størrelse giver plads.",
+  "holePattern.perimeterSkipped": "Huller, der får plads: {placed}. Udeladt: {count}, for tæt på en indre kant eller et andet hul.",
   "holePattern.roundWallClosed": "Rund væg, Ø {diameter}: {columns} huller går rundt i hver række, {spacing} fra hinanden.",
   "holePattern.roundWallRandom": "Rund væg, Ø {diameter}: hullerne peger mod dens akse.",
   "holePattern.roundWallPart": "Del af en rund væg, Ø {diameter}: hullerne peger mod dens akse.",

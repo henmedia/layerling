@@ -2449,7 +2449,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "1 del får plass på flaten.",
   "holePattern.countPieces.many": "{count} deler får plass på flaten.",
   "holePattern.none": "Ingen hull får plass her: flaten er for liten for denne størrelsen og margen.",
-  "holePattern.perimeterSkipped": "Hull som får plass: {placed}. Utelatt: {count}, for nær en indre kant på flaten. Mindre marg eller størrelse gir plass.",
+  "holePattern.perimeterSkipped": "Hull som får plass: {placed}. Utelatt: {count}, for nær en indre kant eller et annet hull.",
   "holePattern.roundWallClosed": "Rund vegg, Ø {diameter}: {columns} hull går rundt i hver rad, med {spacing} avstand.",
   "holePattern.roundWallRandom": "Rund vegg, Ø {diameter}: hullene peker mot aksen.",
   "holePattern.roundWallPart": "Del av en rund vegg, Ø {diameter}: hullene peker mot aksen.",

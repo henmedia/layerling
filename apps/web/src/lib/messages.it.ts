@@ -2550,7 +2550,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "Sulla faccia sta 1 pezzo.",
   "holePattern.countPieces.many": "Sulla faccia stanno {count} pezzi.",
   "holePattern.none": "Nessun foro entra qui: la faccia è troppo piccola per queste dimensioni e questo margine.",
-  "holePattern.perimeterSkipped": "Fori che ci stanno: {placed}. Omessi: {count}, troppo vicini a un bordo interno della faccia. Un margine o una dimensione minore fa spazio.",
+  "holePattern.perimeterSkipped": "Fori che ci stanno: {placed}. Omessi: {count}, troppo vicini a un bordo interno o a un altro foro.",
   "holePattern.roundWallClosed": "Parete tonda, Ø {diameter}: {columns} fori girano intorno in ogni fila, a {spacing} l'uno dall'altro.",
   "holePattern.roundWallRandom": "Parete tonda, Ø {diameter}: i fori puntano al suo asse.",
   "holePattern.roundWallPart": "Parte di una parete tonda, Ø {diameter}: i fori puntano al suo asse.",

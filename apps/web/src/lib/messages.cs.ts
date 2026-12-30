@@ -2764,7 +2764,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "holePattern.countPieces.many": "Na plochu se vejde {count} kusů.",
   "holePattern.countPieces.many.few": "Na plochu se vejdou {count} kusy.",
   "holePattern.none": "Otvor se sem nevejde: plocha je pro zvolený rozměr a okraj příliš malá.",
-  "holePattern.perimeterSkipped": "Otvory, které se vejdou: {placed}. Vynechané: {count}, příliš blízko vnitřního okraje plochy. Menší okraj nebo rozměr udělá místo.",
+  "holePattern.perimeterSkipped": "Otvory, které se vejdou: {placed}. Vynechané: {count}, příliš blízko vnitřního okraje nebo jiného otvoru.",
   "holePattern.roundWallClosed": "Kulatá stěna, Ø {diameter}: v každé řadě otvory dokola ({columns}) po {spacing}.",
   "holePattern.roundWallRandom": "Kulatá stěna, Ø {diameter}: otvory míří k její ose.",
   "holePattern.roundWallPart": "Část kulaté stěny, Ø {diameter}: otvory míří k její ose.",

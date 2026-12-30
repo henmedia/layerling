@@ -2417,7 +2417,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "面上可放 1 個。",
   "holePattern.countPieces.many": "面上可放 {count} 個。",
   "holePattern.none": "此處放不下孔：該面對這個尺寸和邊距來說太小。",
-  "holePattern.perimeterSkipped": "放得下的孔：{placed} 個。已省略：{count} 個，離面的內側邊緣太近。縮小距離或尺寸可騰出空間。",
+  "holePattern.perimeterSkipped": "放得下的孔：{placed} 個。已省略：{count} 個，離內側邊緣或另一個孔太近。",
   "holePattern.roundWallClosed": "圓柱側面，Ø {diameter}：每排 {columns} 個孔繞一圈，間距 {spacing}。",
   "holePattern.roundWallRandom": "圓形側壁，Ø {diameter}：孔朝向其軸線。",
   "holePattern.roundWallPart": "圓柱側面的一部分，Ø {diameter}：孔朝向其軸線。",

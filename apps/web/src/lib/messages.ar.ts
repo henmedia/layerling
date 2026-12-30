@@ -2733,7 +2733,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.many.few": "{count} قطع تتسع على الوجه.",
   "holePattern.countPieces.many.many": "{count} قطعة تتسع على الوجه.",
   "holePattern.none": "لا يتسع المكان لأي ثقب: الوجه صغير جدًا لهذا الحجم والهامش.",
-  "holePattern.perimeterSkipped": "الثقوب التي تتسع: {placed}. المتروكة: {count}، لأنها قريبة جدًا من حافة داخلية للوجه. هامش أو حجم أصغر يوفر مكانًا.",
+  "holePattern.perimeterSkipped": "الثقوب التي تتسع: {placed}. المتروكة: {count}، لأنها قريبة جدًا من حافة داخلية أو من ثقب آخر.",
   "holePattern.roundWallClosed": "جدار دائري، Ø {diameter}: الثقوب في كل صف: {columns}، تدور حوله وبينها {spacing}.",
   "holePattern.roundWallRandom": "جدار دائري، Ø {diameter}: تتجه الثقوب نحو محوره.",
   "holePattern.roundWallPart": "جزء من جدار دائري، Ø {diameter}: تتجه الثقوب نحو محوره.",

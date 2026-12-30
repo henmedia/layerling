@@ -2453,7 +2453,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.one": "1 pièce tient sur la face.",
   "holePattern.countPieces.many": "{count} pièces tiennent sur la face.",
   "holePattern.none": "Aucun trou ne tient ici : la face est trop petite pour cette taille et cette marge.",
-  "holePattern.perimeterSkipped": "Trous qui tiennent : {placed}. Omis : {count}, trop près d'un bord intérieur de la face. Une marge ou une taille plus petite fait de la place.",
+  "holePattern.perimeterSkipped": "Trous qui tiennent : {placed}. Omis : {count}, trop près d'un bord intérieur ou d'un autre trou.",
   "holePattern.roundWallClosed": "Paroi ronde, Ø {diameter} : {columns} trous font le tour à chaque rangée, espacés de {spacing}.",
   "holePattern.roundWallRandom": "Paroi ronde, Ø {diameter} : les trous pointent vers son axe.",
   "holePattern.roundWallPart": "Partie d'une paroi ronde, Ø {diameter} : les trous pointent vers son axe.",

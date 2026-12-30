@@ -2449,7 +2449,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "1 bahagian muat pada permukaan.",
   "holePattern.countPieces.many": "{count} bahagian muat pada permukaan.",
   "holePattern.none": "Tiada lubang muat di sini: permukaan terlalu kecil untuk saiz dan margin ini.",
-  "holePattern.perimeterSkipped": "Lubang yang muat: {placed}. Ditinggalkan: {count}, terlalu dekat dengan tepi dalam permukaan. Jarak atau saiz yang lebih kecil memberi ruang.",
+  "holePattern.perimeterSkipped": "Lubang yang muat: {placed}. Ditinggalkan: {count}, terlalu dekat dengan tepi dalam atau lubang lain.",
   "holePattern.roundWallClosed": "Dinding bulat, Ø {diameter}: {columns} lubang mengelilingi setiap baris, dengan jarak {spacing}.",
   "holePattern.roundWallRandom": "Dinding bulat, Ø {diameter}: lubang menghala ke paksinya.",
   "holePattern.roundWallPart": "Sebahagian dinding bulat, Ø {diameter}: lubang menghala ke paksi dinding.",

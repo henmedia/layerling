@@ -2449,7 +2449,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "이 면에 조각 1개가 들어갑니다.",
   "holePattern.countPieces.many": "이 면에 조각 {count}개가 들어갑니다.",
   "holePattern.none": "여기에 들어갈 수 있는 구멍이 없습니다. 이 크기와 여백에 비해 면이 너무 작습니다.",
-  "holePattern.perimeterSkipped": "들어가는 구멍: {placed}개. 제외됨: {count}개, 면의 안쪽 가장자리에 너무 가깝습니다. 여백이나 크기를 줄이면 자리가 생깁니다.",
+  "holePattern.perimeterSkipped": "들어가는 구멍: {placed}개. 제외됨: {count}개, 안쪽 가장자리나 다른 구멍에 너무 가깝습니다.",
   "holePattern.roundWallClosed": "둥근 벽면, Ø {diameter}: 각 줄에 구멍 {columns}개가 {spacing} 간격으로 둘러집니다.",
   "holePattern.roundWallRandom": "둥근 벽면, Ø {diameter}: 구멍들이 중심축을 향합니다.",
   "holePattern.roundWallPart": "둥근 벽면 일부, Ø {diameter}: 구멍들이 중심축을 향합니다.",

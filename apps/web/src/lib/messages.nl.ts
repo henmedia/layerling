@@ -2461,7 +2461,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "holePattern.countPieces.one": "1 stuk past op het vlak.",
   "holePattern.countPieces.many": "{count} stuks passen op het vlak.",
   "holePattern.none": "Hier past geen gat: het vlak is te klein voor deze maat en marge.",
-  "holePattern.perimeterSkipped": "Gaten die passen: {placed}. Weggelaten: {count}, te dicht bij een binnenrand van het vlak. Een kleinere marge of maat geeft ruimte.",
+  "holePattern.perimeterSkipped": "Gaten die passen: {placed}. Weggelaten: {count}, te dicht bij een binnenrand of een ander gat.",
   "holePattern.roundWallClosed": "Ronde wand, Ø {diameter}: {columns} gaten gaan rond in elke rij, {spacing} uit elkaar.",
   "holePattern.roundWallRandom": "Ronde wand, Ø {diameter}: de gaten wijzen naar de as.",
   "holePattern.roundWallPart": "Deel van een ronde wand, Ø {diameter}: de gaten wijzen naar de as.",

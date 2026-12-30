@@ -2540,7 +2540,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.many.few": "Na powierzchni mieszczą się {count} elementy.",
   "holePattern.countPieces.many.many": "Na powierzchni mieści się {count} elementów.",
   "holePattern.none": "Nie mieści się tu żaden otwór: ściana jest za mała dla tego rozmiaru i marginesu.",
-  "holePattern.perimeterSkipped": "Otwory, które się mieszczą: {placed}. Pominięte: {count}, zbyt blisko wewnętrznej krawędzi ściany. Mniejszy margines lub rozmiar da miejsce.",
+  "holePattern.perimeterSkipped": "Otwory, które się mieszczą: {placed}. Pominięte: {count}, zbyt blisko wewnętrznej krawędzi lub innego otworu.",
   "holePattern.roundWallClosed": "Okrągła ścianka, Ø {diameter}: w każdym rzędzie otwory dookoła ({columns}), co {spacing}.",
   "holePattern.roundWallRandom": "Okrągła ścianka, Ø {diameter}: otwory są skierowane na jej oś.",
   "holePattern.roundWallPart": "Część okrągłej ścianki, Ø {diameter}: otwory są skierowane na jej oś.",

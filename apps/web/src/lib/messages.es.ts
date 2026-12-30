@@ -2561,7 +2561,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "Cabe 1 pieza en la cara.",
   "holePattern.countPieces.many": "Caben {count} piezas en la cara.",
   "holePattern.none": "Aquí no cabe ningún orificio: la cara es demasiado pequeña para este tamaño y este margen.",
-  "holePattern.perimeterSkipped": "Orificios que caben: {placed}. Omitidos: {count}, demasiado cerca de un borde interior de la cara. Un margen o un tamaño menor deja sitio.",
+  "holePattern.perimeterSkipped": "Orificios que caben: {placed}. Omitidos: {count}, demasiado cerca de un borde interior o de otro orificio.",
   "holePattern.roundWallClosed": "Pared redonda, Ø {diameter}: {columns} orificios dan la vuelta en cada fila, a {spacing} entre sí.",
   "holePattern.roundWallRandom": "Pared redonda, Ø {diameter}: los orificios apuntan a su eje.",
   "holePattern.roundWallPart": "Parte de una pared redonda, Ø {diameter}: los orificios apuntan a su eje.",

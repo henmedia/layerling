@@ -2449,7 +2449,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "ใส่ได้ 1 ชิ้นบนผิวหน้า",
   "holePattern.countPieces.many": "ใส่ได้ {count} ชิ้นบนผิวหน้า",
   "holePattern.none": "ใส่รูไม่ได้เลย: ผิวหน้าเล็กเกินไปสำหรับขนาดและระยะขอบนี้",
-  "holePattern.perimeterSkipped": "รูที่ใส่ได้: {placed} ตัดออก: {count} เพราะใกล้ขอบด้านในของผิวหน้าเกินไป ลดระยะขอบหรือขนาดเพื่อให้มีที่ว่าง",
+  "holePattern.perimeterSkipped": "รูที่วางได้: {placed} รู ที่เว้นไว้: {count} รู เพราะใกล้ขอบด้านในหรือรูอื่นเกินไป",
   "holePattern.roundWallClosed": "ผนังกลม Ø {diameter}: แต่ละแถวมีรูวนรอบ {columns} รู ห่างกัน {spacing}",
   "holePattern.roundWallRandom": "ผนังกลม Ø {diameter}: รูชี้เข้าหาแกนของผนัง",
   "holePattern.roundWallPart": "บางส่วนของผนังกลม Ø {diameter}: รูชี้เข้าหาแกนของผนัง",

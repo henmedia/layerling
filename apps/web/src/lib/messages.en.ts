@@ -2462,7 +2462,7 @@ export const MESSAGES_EN = {
   "holePattern.countPieces.one": "1 piece fits on the face.",
   "holePattern.countPieces.many": "{count} pieces fit on the face.",
   "holePattern.none": "No hole fits here: the face is too small for this size and margin.",
-  "holePattern.perimeterSkipped": "Holes that fit: {placed}. Left out: {count}, too close to an inner edge of the face. A smaller margin or size makes room.",
+  "holePattern.perimeterSkipped": "Holes that fit: {placed}. Left out: {count}, too close to an inner edge or another hole.",
   "holePattern.roundWallClosed": "Round wall, Ø {diameter}: {columns} holes go round in each row, {spacing} apart.",
   "holePattern.roundWallRandom": "Round wall, Ø {diameter}: the holes point at its axis.",
   "holePattern.roundWallPart": "Part of a round wall, Ø {diameter}: the holes point at its axis.",

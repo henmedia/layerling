@@ -2509,7 +2509,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.many": "{count} de piese încap pe față.",
   "holePattern.countPieces.many.few": "{count} piese încap pe față.",
   "holePattern.none": "Nicio gaură nu încape aici: fața este prea mică pentru această mărime și această margine.",
-  "holePattern.perimeterSkipped": "Găuri care încap: {placed}. Omise: {count}, prea aproape de o muchie interioară a feței. O margine sau o mărime mai mică face loc.",
+  "holePattern.perimeterSkipped": "Găuri care încap: {placed}. Omise: {count}, prea aproape de o muchie interioară sau de o altă gaură.",
   "holePattern.roundWallClosed": "Perete rotund, Ø {diameter}: găuri de jur împrejur în fiecare rând ({columns}), la {spacing} distanță.",
   "holePattern.roundWallRandom": "Perete rotund, Ø {diameter}: găurile sunt orientate spre axa lui.",
   "holePattern.roundWallPart": "O parte dintr-un perete rotund, Ø {diameter}: găurile sunt orientate spre axa lui.",

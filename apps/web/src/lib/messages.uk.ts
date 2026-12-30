@@ -2606,7 +2606,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countPieces.many.few": "На грані вміщуються {count} фігури.",
   "holePattern.countPieces.many.one": "На грані вміщується {count} фігура.",
   "holePattern.none": "Тут не вміщується жоден отвір: грань замала для цього розміру й відступу.",
-  "holePattern.perimeterSkipped": "Вміщується отворів: {placed}. Пропущено: {count}, надто близько до внутрішнього краю грані. Менший відступ або розмір звільнить місце.",
+  "holePattern.perimeterSkipped": "Вміщується отворів: {placed}. Пропущено: {count}, надто близько до внутрішнього краю або до іншого отвору.",
   "holePattern.roundWallClosed": "Кругла стінка, Ø {diameter}: отворів по колу в кожному ряду: {columns}, інтервал {spacing}.",
   "holePattern.roundWallRandom": "Кругла стінка, Ø {diameter}: отвори спрямовано до її осі.",
   "holePattern.roundWallPart": "Частина круглої стінки, Ø {diameter}: отвори спрямовано до її осі.",

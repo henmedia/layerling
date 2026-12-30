@@ -2457,7 +2457,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "この面には1個入ります。",
   "holePattern.countPieces.many": "この面には{count}個入ります。",
   "holePattern.none": "穴が入りません。このサイズと余白には面が小さすぎます。",
-  "holePattern.perimeterSkipped": "入る穴：{placed} 個。省いた穴：{count} 個（面の内側のエッジに近すぎます）。余白かサイズを小さくすると入ります。",
+  "holePattern.perimeterSkipped": "入る穴：{placed} 個。省いた穴：{count} 個（内側のエッジまたは別の穴に近すぎます）。",
   "holePattern.roundWallClosed": "円筒の側面 Ø {diameter}: 各列に {columns} 個の穴が {spacing} 間隔で一周します。",
   "holePattern.roundWallRandom": "円筒の側面 Ø {diameter}: 穴は軸に向かいます。",
   "holePattern.roundWallPart": "円筒の側面の一部 Ø {diameter}: 穴は軸に向かいます。",

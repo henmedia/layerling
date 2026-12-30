@@ -2455,7 +2455,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "holePattern.countPieces.one": "1 darab fér el a lapon.",
   "holePattern.countPieces.many": "{count} darab fér el a lapon.",
   "holePattern.none": "Ide nem fér lyuk: a lap túl kicsi ehhez a mérethez és szegélyhez.",
-  "holePattern.perimeterSkipped": "Elférő lyukak: {placed}. Kihagyva: {count}, túl közel a lap egyik belső széléhez. Kisebb szegély vagy méret helyet ad.",
+  "holePattern.perimeterSkipped": "Elférő lyukak: {placed}. Kihagyva: {count}, túl közel egy belső szélhez vagy egy másik lyukhoz.",
   "holePattern.roundWallClosed": "Kerek fal, Ø {diameter}: soronként {columns} lyuk megy körbe, {spacing} távolságra egymástól.",
   "holePattern.roundWallRandom": "Kerek fal, Ø {diameter}: a furatok a tengelye felé mutatnak.",
   "holePattern.roundWallPart": "Egy kerek fal része, Ø {diameter}: a lyukak a tengelye felé mutatnak.",
