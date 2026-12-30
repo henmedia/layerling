@@ -140,7 +140,10 @@ function teeOrWyeSolid(cad: OcctKernel, own: OwnShape, plan: PipeFittingPlan): S
   // The two seam planes: halfway between the branch collar and the run's lower part, and halfway to its upper part.
   const low = { x: Math.cos(junctionAngleRad / 2), y: -Math.sin(junctionAngleRad / 2) };
   const up = { x: -low.y, y: low.x };
-  const reach = 2 * (runHeight + branchTotalLength + plan.width + plan.depth);
+  // Keep straight tee/wye corner reach identical to 1.219.0 so released STEP output stays byte-identical.
+  const reach = plan.curvedBranch
+    ? 2 * (runHeight + branchTotalLength + plan.width + plan.depth)
+    : 2 * (runHeight + branchTotalLength + plan.depth);
   const at = (alongLow: number, alongUp: number): Vec3 => ({
     x: xOffset + low.x * alongLow + up.x * alongUp,
     y: junctionY + low.y * alongLow + up.y * alongUp,
