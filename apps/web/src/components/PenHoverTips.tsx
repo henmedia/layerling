@@ -33,7 +33,7 @@ function cardAnchor(element: Element): { anchor: PenTipRect; bar?: PenTipRect } 
   if (library && library.width > 0 && library.height > 0) {
     return { anchor: rect, bar: { left: library.left, right: library.right, top: library.top, bottom: library.bottom } };
   }
-  const panel = element.closest(".shape-inspector, .edge-modifier-panel, .split-panel, .top-action-panel, .mesh-compare-panel, [data-help-panel]")?.getBoundingClientRect();
+  const panel = element.closest(".shape-inspector, .edge-modifier-panel, .split-panel, .top-action-panel, .mesh-compare, .mesh-compare-panel, .workspace-modal-card, [data-help-panel]")?.getBoundingClientRect();
   if (panel && panel.width > 0 && panel.height > 0) {
     return { anchor: rect, bar: { left: panel.left, right: panel.right, top: panel.top, bottom: panel.bottom } };
   }
@@ -232,8 +232,9 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       if (focusedTarget && event.target === focusedTarget) hide();
     };
     // A field reached with Tab is often rolled into view only then: its card goes along instead of going away at once.
-    const onScroll = () => {
-      if (!focusedTarget || !current) {
+    // On viewport rotation/resize, a keyboard-focused card repositions for the new screen while a hovered card closes.
+    const onScrollOrResize = () => {
+      if (!focusedTarget || !current || !current.isConnected) {
         hide();
         return;
       }
@@ -342,7 +343,9 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
     window.addEventListener("focusin", onFocusIn, true);
     window.addEventListener("focusout", onFocusOut, true);
     window.addEventListener("wheel", onWheel, { capture: true, passive: true });
-    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("scroll", onScrollOrResize, true);
+    window.addEventListener("resize", onScrollOrResize);
+    window.addEventListener("orientationchange", onScrollOrResize);
     window.addEventListener("blur", onWindowBlur);
     document.addEventListener("pointerleave", hide);
     return () => {
@@ -359,7 +362,9 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       window.removeEventListener("focusin", onFocusIn, true);
       window.removeEventListener("focusout", onFocusOut, true);
       window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("scroll", onScrollOrResize, true);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("orientationchange", onScrollOrResize);
       window.removeEventListener("blur", onWindowBlur);
       document.removeEventListener("pointerleave", hide);
     };

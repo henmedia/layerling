@@ -2,7 +2,9 @@
 import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PenHoverTips } from "@/components/PenHoverTips";
 import { installRangeTouch, rangeThumbX } from "@/lib/rangeTouch";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useStepHold } from "@/lib/useStepHold";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -176,5 +178,76 @@ describe("Audit gp48-20: tablet and pen interactions", () => {
     expect(cancels).toEqual([11, 12]);
     window.dispatchEvent(ptr("pointermove", { pointerId: 12, pointerType: "touch", clientX: knobX + 80, clientY: 208 }));
     expect(slider.value).toBe("40");
+  });
+
+  it("places WorkspaceSettingsModal help cards beside the modal and updates/hides open help cards on viewport rotation", () => {
+    vi.useFakeTimers();
+    const origWidth = window.innerWidth;
+    const origHeight = window.innerHeight;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 900 });
+    try {
+      const c = mount(createElement("div", null,
+        createElement(PenHoverTips, { cards: true }),
+        createElement("div", { className: "workspace-modal-card" },
+          createElement("label", { className: "workspace-select" },
+            createElement("span", { className: "setting-name", ...settingHintProps("Theme", "Choose light or dark colours.") }, "Theme"),
+            createElement("select", null, createElement("option", { value: "light" }, "Light")),
+          ),
+        ),
+      ));
+      const modal = c.querySelector<HTMLElement>(".workspace-modal-card")!;
+      const name = c.querySelector<HTMLElement>(".setting-name")!;
+      const select = c.querySelector<HTMLSelectElement>("select")!;
+
+      vi.spyOn(modal, "getBoundingClientRect").mockReturnValue({
+        left: 340, top: 150, right: 1100, bottom: 800, width: 760, height: 650, x: 340, y: 150, toJSON: () => ({}),
+      } as DOMRect);
+      vi.spyOn(name, "getBoundingClientRect").mockReturnValue({
+        left: 380, top: 260, right: 460, bottom: 280, width: 80, height: 20, x: 380, y: 260, toJSON: () => ({}),
+      } as DOMRect);
+
+      // 1. Pen hover places the card beside the modal (right side: 1100 + 8 + 160 = 1268), not overlapping it!
+      act(() => {
+        name.dispatchEvent(ptr("pointermove", { pointerType: "pen", buttons: 0, clientX: 400, clientY: 270 }));
+        vi.advanceTimersByTime(1050);
+      });
+      const card = document.getElementById("pen-hover-tip")!;
+      expect(card).not.toBeNull();
+      const leftPx = Number.parseFloat(card.style.left);
+      // Card width is 320px centered on `left`: its left edge (left - 160) must clear modal right (1100).
+      expect(leftPx - 160).toBeGreaterThanOrEqual(1100);
+
+      // 2. Rotating/resizing the viewport hides a hovered help card so it does not linger at stale coordinates.
+      act(() => { window.dispatchEvent(new Event("resize")); });
+      expect(document.getElementById("pen-hover-tip")).toBeNull();
+
+      // 3. Keyboard-focused help card repositions cleanly on viewport rotation instead of staying off-screen.
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+        select.focus();
+      });
+      const kbCard = document.getElementById("pen-hover-tip")!;
+      expect(kbCard).not.toBeNull();
+      expect(Number.parseFloat(kbCard.style.left) - 160).toBeGreaterThanOrEqual(1100);
+
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 820 });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: 1180 });
+      vi.spyOn(modal, "getBoundingClientRect").mockReturnValue({
+        left: 30, top: 130, right: 790, bottom: 1150, width: 760, height: 1020, x: 30, y: 130, toJSON: () => ({}),
+      } as DOMRect);
+      vi.spyOn(name, "getBoundingClientRect").mockReturnValue({
+        left: 60, top: 240, right: 140, bottom: 260, width: 80, height: 20, x: 60, y: 240, toJSON: () => ({}),
+      } as DOMRect);
+      act(() => { window.dispatchEvent(new Event("resize")); });
+      const rotatedCard = document.getElementById("pen-hover-tip")!;
+      expect(rotatedCard).not.toBeNull();
+      const rotatedLeft = Number.parseFloat(rotatedCard.style.left);
+      expect(rotatedLeft + 160).toBeLessThanOrEqual(820);
+      expect(rotatedLeft - 160).toBeGreaterThanOrEqual(0);
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: origHeight });
+    }
   });
 });
