@@ -1,6 +1,32 @@
 [
   {
     "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
+      "en": "New shape: panel scale",
+      "de": "Neue Form: Skala für Frontplatten",
+      "da": "Ny form: panelskala"
+    },
+    "body": {
+      "en": "Building an electronics enclosure? The library now has a panel scale under Enclosure parts, in Dial style around a rotary knob or Linear style beside a slider.\n\nSet the start and end values (including 0 to 11 or negative ranges like -20 to 3), major steps, minor ticks, optional connecting arc and number height. The body has no base plate, so it prints raised or multi-colour as a solid, or recesses into the panel as a hole.\n\nAdd shaft hole or Add slider slot places a matching cylinder or capsule hole right where it belongs, ready to group with the front panel.",
+      "de": "Du baust ein Elektronikgehäuse? In der Bibliothek gibt es unter Gehäuse jetzt die Skala – als Drehknopf-Bogen oder als Schieberegler-Leiste.\n\nStelle ersten und letzten Wert (auch 0 bis 11 oder negative Bereiche wie -20 bis 3), Hauptschritte, Zwischenstriche, optionalen Verbindungsbogen und Zahlenhöhe ein. Der Körper hat keine Grundplatte: als Körper steht er erhaben oder zweifarbig auf der Platte, als Aussparung wird er vertieft.\n\nAchsloch hinzufügen bzw. Schiebeschlitz hinzufügen legt die passende Zylinder- oder Kapsel-Aussparung mittig dazu, fertig zum Gruppieren mit der Frontplatte.",
+      "da": "Bygger du et elektronikkabinet? Biblioteket har nu en panelskala under Kabinetdele – som drejeknap på en cirkelbue eller som skyder langs en lige linje.\n\nIndstil første og sidste værdi (også 0 til 11 eller negative områder som -20 til 3), hovedtrin, mellemstreger, valgfri forbindelsesbue og talhøjde. Formen har ingen bundplade, så den kan printes ophøjet eller i flere farver som massiv, eller forsænkes som hul.\n\nTilføj akselhul eller Tilføj skydespalte lægger et matchende cylinder- eller langhul lige på plads, klar til at blive grupperet med frontpladen."
+    },
+    "guide": {
+      "chapter": "shapes",
+      "section": "panelScale"
+    },
+    "image": {
+      "file": "panel-scale.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "topic": {
       "en": "Help and operation",
       "de": "Hilfe und Bedienung",
       "da": "Hjælp og betjening"
