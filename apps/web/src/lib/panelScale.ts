@@ -1,3 +1,6 @@
+import { PANEL_SCALE_CHOICES, PANEL_SCALE_DEFAULTS, PANEL_SCALE_KEYS, PANEL_SCALE_LIMITS, PANEL_SCALE_NUMBER_MODES, PANEL_SCALE_TYPES, type PanelScaleNumberKey, type PanelScaleNumbers, type PanelScaleSettings, type PanelScaleType, isPanelScaleChoice, isPanelScaleSwitch } from "@/lib/panelScaleLimits";
+export { PANEL_SCALE_TYPES, PANEL_SCALE_NUMBER_MODES, PANEL_SCALE_DEFAULTS, PANEL_SCALE_KEYS, PANEL_SCALE_CHOICES, isPanelScaleChoice, PANEL_SCALE_SWITCHES, isPanelScaleSwitch, PANEL_SCALE_LIMITS, type PanelScaleType, type PanelScaleNumbers, type PanelScaleSettings, type PanelScaleNumberKey, type PanelScaleChoiceKey, type PanelScaleSwitchKey } from "@/lib/panelScaleLimits";
+
 /**
  * Panel scale (Discussion #2731): graduated markings and numbers for electronics front panels -
  * either a circular dial around a rotary knob or a linear scale beside a slider/fader.
@@ -10,73 +13,18 @@
  * font layout (panelScaleText.ts), exact B-Rep solid (panelScaleSolid.ts), inspector and tests.
  */
 
-export type PanelScaleType = "dial" | "linear";
-export type PanelScaleNumbers = "outside" | "left" | "right" | "none";
-
-export const PANEL_SCALE_TYPES: readonly PanelScaleType[] = ["dial", "linear"];
-export const PANEL_SCALE_NUMBER_MODES: readonly PanelScaleNumbers[] = ["outside", "left", "right", "none"];
-
 export const DEFAULT_PANEL_SCALE_HEIGHT = 0.6;
 export const DEFAULT_PANEL_SCALE_SHAFT_DIAMETER = 7;
 export const DEFAULT_PANEL_SCALE_SLOT_WIDTH = 2;
 /** Clearance between the linear ticks' baseline and the companion slider slot edge, in mm. */
 export const PANEL_SCALE_SLOT_CLEARANCE = 2;
-
-export const PANEL_SCALE_DEFAULTS = {
-  panelScaleType: "dial" as PanelScaleType,
-  panelScaleDiameter: 24,
-  panelScaleAngle: 270,
-  panelScaleLength: 60,
-  panelScaleFrom: 0,
-  panelScaleTo: 10,
-  panelScaleSteps: 10,
-  panelScaleMinor: 1,
-  panelScaleTickLength: 4,
-  panelScaleTickWidth: 0.8,
-  panelScaleTextSize: 4.5,
-  panelScaleNumbers: "outside" as PanelScaleNumbers,
-  panelScaleArc: false,
-};
-
-export type PanelScaleSettings = typeof PANEL_SCALE_DEFAULTS;
 export type PanelScaleFields = Partial<PanelScaleSettings>;
-export type PanelScaleNumberKey = {
-  [K in keyof PanelScaleSettings]: PanelScaleSettings[K] extends number ? K : never;
-}[keyof PanelScaleSettings];
-
-export const PANEL_SCALE_KEYS = Object.keys(PANEL_SCALE_DEFAULTS) as (keyof PanelScaleSettings)[];
-
-export const PANEL_SCALE_CHOICES = {
-  panelScaleType: PANEL_SCALE_TYPES,
-  panelScaleNumbers: PANEL_SCALE_NUMBER_MODES,
-} as const satisfies Partial<Record<keyof PanelScaleSettings, readonly string[]>>;
-export type PanelScaleChoiceKey = keyof typeof PANEL_SCALE_CHOICES;
-export const isPanelScaleChoice = (key: string): key is PanelScaleChoiceKey => key in PANEL_SCALE_CHOICES;
-
-export const PANEL_SCALE_SWITCHES = ["panelScaleArc"] as const;
-export type PanelScaleSwitchKey = (typeof PANEL_SCALE_SWITCHES)[number];
-export const isPanelScaleSwitch = (key: string): key is PanelScaleSwitchKey =>
-  (PANEL_SCALE_SWITCHES as readonly string[]).includes(key);
 
 /** Number settings that must be integers. */
 const INTEGER_KEYS = new Set<PanelScaleNumberKey>(["panelScaleSteps", "panelScaleMinor"]);
 
 /** Number settings that may be negative (the scale's first and last values). */
 export const PANEL_SCALE_SIGNED_KEYS = new Set<PanelScaleNumberKey>(["panelScaleFrom", "panelScaleTo"]);
-
-/** What each number setting may be, in mm, degrees or count. */
-export const PANEL_SCALE_LIMITS: Record<PanelScaleNumberKey, { min: number; max: number }> = {
-  panelScaleDiameter: { min: 6, max: 300 },
-  panelScaleAngle: { min: 30, max: 360 },
-  panelScaleLength: { min: 10, max: 400 },
-  panelScaleFrom: { min: -10000, max: 10000 },
-  panelScaleTo: { min: -10000, max: 10000 },
-  panelScaleSteps: { min: 1, max: 60 },
-  panelScaleMinor: { min: 0, max: 9 },
-  panelScaleTickLength: { min: 1, max: 30 },
-  panelScaleTickWidth: { min: 0.3, max: 5 },
-  panelScaleTextSize: { min: 2, max: 30 },
-};
 
 /** Maximum number of individual solids built as an exact OCCT B-Rep before falling back to mesh. */
 export const PANEL_SCALE_EXACT_MAX_SOLIDS = 500;
