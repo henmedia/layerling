@@ -147,6 +147,16 @@ O perfil {{ui:bentTube.profileUChannel}} é uma calha aberta para fita LED, mang
 
 ![Uma calha em U com uma curva e, à frente, a sua tampa, virada ao contrário como é impressa. O interruptor Tampa de encaixe nas definições está ligado.](shot:u-channel-lid)
 
+## Acessórios de tubagem
+
+Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
+
+![Um joelho com dois diâmetros e um Y com três diâmetros na base de impressão.](shot:pipe-fitting)
+
+A extremidade A assenta em baixo na base, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, indique o **diâmetro exterior** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interior** do tubo ou acessório onde encaixa. Combinar um de cada num joelho cria um joelho macho-fêmea.
+
+Imprima de pé sobre a extremidade A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho a 90° precisam de suportes. Imprima primeiro uma ponta curta de teste para verificar o ajuste. O PLA amolece perto de ar quente e as uniões impressas não garantem estanquidade a fumos — verifique sempre as juntas e vede com fita quando necessário.
+
 ## Transição entre perfis
 
 A {{ui:shape.loft}} une um contorno na base a outro no topo, como um loft no Fusion: um adaptador de mangueira de um diâmetro para outro, uma ventoinha quadrada para uma conduta redonda, um suporte que se torna redondo em direção ao topo. Para cada extremidade escolhes {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} com {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} com o respetivo número de vértices, além da largura e do comprimento de cada extremidade e da altura. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} deslocam a extremidade superior para o lado para uma transição inclinada; a extremidade inferior mantém-se onde está.

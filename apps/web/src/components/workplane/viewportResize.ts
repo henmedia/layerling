@@ -32,6 +32,7 @@ import { type DimensionMark, type RotationAxis, type RotationPlaneView, type Rot
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
 import { isBakedShelfConnector, shelfConnectorScaledPatch, shelfConnectorSizedPatch } from "@/lib/shelfConnector";
+import { isBakedPipeFitting, pipeFittingScaledPatch, pipeFittingSizedPatch } from "@/lib/pipeFittingPlan";
 import { isBakedTurningKnob, turningKnobScaledPatch, turningKnobSizedPatch } from "@/lib/turningKnob";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { measuredShapeExtent, measuredShapesExtent, projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
@@ -111,6 +112,10 @@ function isParametricShelfConnector(shape: WorkplaneShape) {
   return shape.kind === "shelfConnector" && !isBakedShelfConnector(shape);
 }
 
+function isParametricPipeFitting(shape: WorkplaneShape) {
+  return shape.kind === "pipeFitting" && !isBakedPipeFitting(shape);
+}
+
 function isParametricThread(shape: WorkplaneShape) {
   return shape.kind === "thread" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
@@ -122,7 +127,7 @@ function isParametricSized(shape: WorkplaneShape) {
     || isParametricEgg(shape)
     || isParametricLatch(shape)
     || isParametricShapedCylinder(shape)
-    || ((shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "turningKnob" || shape.kind === "shelfConnector") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
+    || ((shape.kind === "bearing" || shape.kind === "pulley" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
 
 /** Whether `patch` already carries own parametric settings (from Inspector/MCP) rather than a pure box-size request. */
@@ -137,6 +142,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
   if (shape.kind === "turningKnob") return keys.some((key) => key.startsWith("turningKnob") || key === "centerHoleSize" || key.startsWith("bore"));
   if (shape.kind === "shelfConnector") return keys.some((key) => key.startsWith("shelfConnector"));
+  if (shape.kind === "pipeFitting") return keys.some((key) => key.startsWith("pipeFitting"));
   return false;
 }
 
@@ -787,7 +793,7 @@ export function patchWithUniformHeightScale(
   // with an opening would take a height that keeps its wall, and the step below scaled that one: 23.85 mm instead of 20.
   // A turning knob's keptProportionsPatch (turningKnobScaledPatch) already scaled its height, collarHeight and box.
   const wantedHeight = patch.height;
-  const turningKnobPreScaled = (shape.kind === "turningKnob" || shape.kind === "shelfConnector") && hasOwnParametricSetting(shape, patch) && wantedHeight !== undefined;
+  const turningKnobPreScaled = (shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting") && hasOwnParametricSetting(shape, patch) && wantedHeight !== undefined;
   if (!isParametricShapedCylinder(shape) && !turningKnobPreScaled) patch = pulleySizedPatch(shape, patch);
   // A brick of the free scale (and a 3D shelf corner) took its height along with its width or depth: scaled below as well, it grew twice.
   const corner3dGrew = shape.kind === "shelfConnector" && !isBakedShelfConnector(shape) && shape.shelfConnectorType === "corner3d" && (wantedWidth !== undefined || wantedDepth !== undefined);
@@ -1340,6 +1346,34 @@ function resizeShapeFromFrameHandleBox(
       if (ownZ && typeof fitted[ownZ] === "number") nextDepth = fitted[ownZ] as number;
     }
   }
+  if (isParametricPipeFitting(shape) && (signs.x || signs.z)) {
+    if (!lying) {
+      const fitted = uniformScale !== 1
+        ? pipeFittingScaledPatch(shape, nextWidth / Math.max(MIN_SHAPE_SIZE, width), nextDepth / Math.max(MIN_SHAPE_SIZE, depth), uniformScale)
+        : pipeFittingSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+      if (typeof fitted.width === "number") nextWidth = fitted.width;
+      if (typeof fitted.depth === "number") nextDepth = fitted.depth;
+    } else {
+      const ownX = ownMeasureAlong(shape, frame.xAxis);
+      const ownZ = ownMeasureAlong(shape, frame.zAxis);
+      const ownY = ownMeasureAlong(shape, frame.yAxis);
+      let fitted: Partial<WorkplaneShape>;
+      if (uniformScale !== 1 && ownX && ownY && ownZ) {
+        const scales = { width: 1, depth: 1, height: 1 };
+        scales[ownX] = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+        scales[ownZ] = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+        scales[ownY] = uniformScale;
+        fitted = pipeFittingScaledPatch(shape, scales.width, scales.depth, scales.height);
+      } else {
+        const wanted: Partial<WorkplaneShape> = {};
+        if (ownX && signs.x) wanted[ownX] = nextWidth;
+        if (ownZ && signs.z) wanted[ownZ] = nextDepth;
+        fitted = pipeFittingSizedPatch(shape, wanted);
+      }
+      if (ownX && typeof fitted[ownX] === "number") nextWidth = fitted[ownX] as number;
+      if (ownZ && typeof fitted[ownZ] === "number") nextDepth = fitted[ownZ] as number;
+    }
+  }
   if (isParametricShelfConnector(shape) && (signs.x || signs.z)) {
     if (!lying) {
       const fitted = uniformScale !== 1
@@ -1363,6 +1397,34 @@ function resizeShapeFromFrameHandleBox(
         if (ownX && signs.x) wanted[ownX] = nextWidth;
         if (ownZ && signs.z) wanted[ownZ] = nextDepth;
         fitted = shelfConnectorSizedPatch(shape, wanted);
+      }
+      if (ownX && typeof fitted[ownX] === "number") nextWidth = fitted[ownX] as number;
+      if (ownZ && typeof fitted[ownZ] === "number") nextDepth = fitted[ownZ] as number;
+    }
+  }
+  if (isParametricPipeFitting(shape) && (signs.x || signs.z)) {
+    if (!lying) {
+      const fitted = uniformScale !== 1
+        ? pipeFittingScaledPatch(shape, nextWidth / Math.max(MIN_SHAPE_SIZE, width), nextDepth / Math.max(MIN_SHAPE_SIZE, depth), uniformScale)
+        : pipeFittingSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+      if (typeof fitted.width === "number") nextWidth = fitted.width;
+      if (typeof fitted.depth === "number") nextDepth = fitted.depth;
+    } else {
+      const ownX = ownMeasureAlong(shape, frame.xAxis);
+      const ownZ = ownMeasureAlong(shape, frame.zAxis);
+      const ownY = ownMeasureAlong(shape, frame.yAxis);
+      let fitted: Partial<WorkplaneShape>;
+      if (uniformScale !== 1 && ownX && ownY && ownZ) {
+        const scales = { width: 1, depth: 1, height: 1 };
+        scales[ownX] = nextWidth / Math.max(MIN_SHAPE_SIZE, width);
+        scales[ownZ] = nextDepth / Math.max(MIN_SHAPE_SIZE, depth);
+        scales[ownY] = uniformScale;
+        fitted = pipeFittingScaledPatch(shape, scales.width, scales.depth, scales.height);
+      } else {
+        const wanted: Partial<WorkplaneShape> = {};
+        if (ownX && signs.x) wanted[ownX] = nextWidth;
+        if (ownZ && signs.z) wanted[ownZ] = nextDepth;
+        fitted = pipeFittingSizedPatch(shape, wanted);
       }
       if (ownX && typeof fitted[ownX] === "number") nextWidth = fitted[ownX] as number;
       if (ownZ && typeof fitted[ownZ] === "number") nextDepth = fitted[ownZ] as number;
@@ -1630,6 +1692,11 @@ export function resizeKeepingProportionsFromHeight(
       // A straight one has a fixed depth, which holds nothing back.
       const depthRatio = startShape.shelfConnectorType === "straight" ? 0 : (minSc.depth ?? shapeDepth(startShape)) / shapeDepth(startShape);
       return Math.max((minSc.height ?? startShape.height) / startShape.height, (minSc.width ?? shapeWidth(startShape)) / shapeWidth(startShape), depthRatio);
+    }
+    if (isParametricPipeFitting(startShape)) {
+      const minPf = pipeFittingSizedPatch(startShape, { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE });
+      // Depth is fixed (outer diameter) and holds nothing back.
+      return Math.max((minPf.height ?? startShape.height) / startShape.height, (minPf.width ?? shapeWidth(startShape)) / shapeWidth(startShape));
     }
     if (isParametricThread(startShape)) {
       const minThread = threadFootprintPatch({ ...startShape, width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE });
@@ -2119,6 +2186,18 @@ export function resizeShapeAlongFrameNormal(
       return sizedPatchKeepingBase(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom), own !== "height");
     }
   }
+  if (isParametricPipeFitting(shape)) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own) {
+      const mapped = mappedParametricFrameHeight(
+        frame,
+        ownAxisSize(shape, own),
+        nextFrameHeight,
+        (asked) => pipeFittingSizedPatch(shape, { [own]: asked })[own] ?? asked,
+      );
+      return sizedPatchKeepingBase(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom), own !== "height");
+    }
+  }
   if (isParametricThread(shape)) {
     const own = ownMeasureAlong(shape, frame.yAxis);
     if (own === "width" || own === "depth") {
@@ -2510,7 +2589,7 @@ export function scaleSelectionItems(
     };
     // A GT2 pulley (Discussion #1319) takes its new size as teeth before a Shift scale sets its belt width from them.
     // A shaped cylinder whose height is scaled below keeps its old one until then; a turning knob scaled by keptProportionsPatch is already sized.
-    const patch = ((isParametricShapedCylinder(item.startShape) && Math.abs(itemUniformScale - 1) >= 1e-6) || ((item.startShape.kind === "turningKnob" || item.startShape.kind === "shelfConnector") && hasOwnParametricSetting(item.startShape, box))) ? box : pulleySizedPatch(item.startShape, box);
+    const patch = ((isParametricShapedCylinder(item.startShape) && Math.abs(itemUniformScale - 1) >= 1e-6) || ((item.startShape.kind === "turningKnob" || item.startShape.kind === "shelfConnector" || item.startShape.kind === "pipeFitting") && hasOwnParametricSetting(item.startShape, box))) ? box : pulleySizedPatch(item.startShape, box);
     return {
       id: item.id,
       // From the shape the drag began with, not step by step on the shape as it is (a pin held at its least size would stay small).
@@ -2526,7 +2605,7 @@ export function scaleSelectionItems(
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
   // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
-  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape) || (shape.kind === "shelfConnector" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length)) return false;
+  if (staysRoundWhenSized(shape) || isParametricEgg(shape) || isParametricLatch(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape) || ((shape.kind === "shelfConnector" || shape.kind === "pipeFitting") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));

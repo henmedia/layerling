@@ -1,0 +1,122 @@
+/*
+ * The pipe fitting's choices, limits and start values (Discussion #3212).
+ * Kept apart from three.js geometry because the start page reads saved workspace settings
+ * through workplaneSettings.ts and must not load three.js.
+ */
+
+export type PipeFittingType = "elbow" | "tee" | "wye";
+export type PipeFittingConnection = "socket" | "spigot";
+export type PipeFittingEndId = "a" | "b" | "c";
+
+export const PIPE_FITTING_TYPES: readonly PipeFittingType[] = ["elbow", "tee", "wye"];
+export const PIPE_FITTING_CONNECTIONS: readonly PipeFittingConnection[] = ["socket", "spigot"];
+
+export const PIPE_FITTING_MIN_DIAMETER = 5;
+export const PIPE_FITTING_MAX_DIAMETER = 400;
+export const PIPE_FITTING_MIN_LENGTH = 5;
+export const PIPE_FITTING_MAX_LENGTH = 200;
+export const PIPE_FITTING_MIN_WALL = 0.8;
+export const PIPE_FITTING_MAX_WALL = 12;
+export const PIPE_FITTING_MIN_CLEARANCE = 0;
+export const PIPE_FITTING_MAX_CLEARANCE = 2;
+
+export const PIPE_FITTING_ELBOW_MIN_ANGLE = 15;
+export const PIPE_FITTING_ELBOW_MAX_ANGLE = 90;
+export const PIPE_FITTING_WYE_MIN_ANGLE = 30;
+export const PIPE_FITTING_WYE_MAX_ANGLE = 60;
+
+/** Minimum free passage diameter inside a spigot end (mm). */
+export const PIPE_FITTING_MIN_SPIGOT_PASSAGE = 2;
+/** Maximum stop ledge width per side inside a socket (mm). */
+export const PIPE_FITTING_MAX_STOP_LEDGE = 2;
+/** Minimum share of the pipe's diameter that must stay open behind a socket stop. */
+export const PIPE_FITTING_MIN_STOP_OPEN_RATIO = 0.6;
+/** Minimum clearance between the elbow bend axis and the body's inner-side outer wall (mm). */
+export const PIPE_FITTING_BEND_RADIUS_MARGIN = 0.5;
+/** Maximum bend radius as a multiple of the body's outside diameter. */
+export const PIPE_FITTING_MAX_BEND_RADIUS_FACTOR = 4;
+
+export const DEFAULT_PIPE_FITTING_TYPE: PipeFittingType = "elbow";
+export const DEFAULT_PIPE_FITTING_ELBOW_ANGLE = 90;
+export const DEFAULT_PIPE_FITTING_WYE_ANGLE = 45;
+export const DEFAULT_PIPE_FITTING_CONNECTION: PipeFittingConnection = "socket";
+export const DEFAULT_PIPE_FITTING_DIAMETER = 50;
+export const DEFAULT_PIPE_FITTING_LENGTH = 25;
+export const DEFAULT_PIPE_FITTING_WALL = 2.4;
+export const DEFAULT_PIPE_FITTING_CLEARANCE = 0.2;
+
+export type PipeFittingFields = {
+  pipeFittingType?: PipeFittingType;
+  pipeFittingAngle?: number;
+  pipeFittingBendRadius?: number;
+  pipeFittingWall?: number;
+  pipeFittingClearance?: number;
+  pipeFittingEndAConnection?: PipeFittingConnection;
+  pipeFittingEndADiameter?: number;
+  pipeFittingEndALength?: number;
+  pipeFittingEndBConnection?: PipeFittingConnection;
+  pipeFittingEndBDiameter?: number;
+  pipeFittingEndBLength?: number;
+  pipeFittingEndCConnection?: PipeFittingConnection;
+  pipeFittingEndCDiameter?: number;
+  pipeFittingEndCLength?: number;
+};
+
+export const PIPE_FITTING_KEYS: readonly (keyof PipeFittingFields)[] = [
+  "pipeFittingType",
+  "pipeFittingAngle",
+  "pipeFittingBendRadius",
+  "pipeFittingWall",
+  "pipeFittingClearance",
+  "pipeFittingEndAConnection",
+  "pipeFittingEndADiameter",
+  "pipeFittingEndALength",
+  "pipeFittingEndBConnection",
+  "pipeFittingEndBDiameter",
+  "pipeFittingEndBLength",
+  "pipeFittingEndCConnection",
+  "pipeFittingEndCDiameter",
+  "pipeFittingEndCLength",
+] as const;
+
+export function isPipeFittingType(value: unknown): value is PipeFittingType {
+  return value === "elbow" || value === "tee" || value === "wye";
+}
+
+export function normalizePipeFittingType(value: unknown): PipeFittingType {
+  return isPipeFittingType(value) ? value : DEFAULT_PIPE_FITTING_TYPE;
+}
+
+export function isPipeFittingConnection(value: unknown): value is PipeFittingConnection {
+  return value === "socket" || value === "spigot";
+}
+
+export function normalizePipeFittingConnection(value: unknown): PipeFittingConnection {
+  return isPipeFittingConnection(value) ? value : DEFAULT_PIPE_FITTING_CONNECTION;
+}
+
+export function pipeFittingEndsForType(type: PipeFittingType): readonly PipeFittingEndId[] {
+  return type === "elbow" ? ["a", "b"] : ["a", "b", "c"];
+}
+
+export function pipeFittingAngleBounds(type: PipeFittingType): { min: number; max: number; fallback: number } {
+  if (type === "wye") {
+    return { min: PIPE_FITTING_WYE_MIN_ANGLE, max: PIPE_FITTING_WYE_MAX_ANGLE, fallback: DEFAULT_PIPE_FITTING_WYE_ANGLE };
+  }
+  if (type === "tee") {
+    return { min: 90, max: 90, fallback: 90 };
+  }
+  return { min: PIPE_FITTING_ELBOW_MIN_ANGLE, max: PIPE_FITTING_ELBOW_MAX_ANGLE, fallback: DEFAULT_PIPE_FITTING_ELBOW_ANGLE };
+}
+
+/** Validates enum parameters passed through the AI bridge (MCP), refusing unknown names. */
+export function validatePipeFittingMcpParams(params: Record<string, unknown>): void {
+  if (params.pipeFittingType !== undefined && !isPipeFittingType(params.pipeFittingType)) {
+    throw new Error(`pipeFittingType must be one of ${PIPE_FITTING_TYPES.join(", ")}`);
+  }
+  for (const key of ["pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection"] as const) {
+    if (params[key] !== undefined && !isPipeFittingConnection(params[key])) {
+      throw new Error(`${key} must be one of ${PIPE_FITTING_CONNECTIONS.join(", ")}`);
+    }
+  }
+}

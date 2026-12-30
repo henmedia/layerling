@@ -303,6 +303,11 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     "regal", "regalverbinder", "regalecke", "3d-ecke", "kastenecke", "würfelecke", "wuerfelecke", "regalwinkel", "brettverbinder", "plattenverbinder", "eckverbinder", "t-verbinder", "kreuzverbinder", "steckverbinder", "winkel", "holzverbinder",
     "connecteur d'étagère", "équerre d'étagère", "conector de estante", "escuadra", "connettore per mensole", "plankverbinder", "hoekverbinder", "łącznik półek", "spojka polic", "polcösszekötő", "соединитель полок", "уголок", "层板连接件", "棚コネクタ", "선반 커넥터",
   ],
+  pipeFitting: [
+    "pipe fitting", "fitting", "elbow", "street elbow", "wye", "y branch", "tee", "t piece", "exhaust", "duct", "ducting", "dust collection", "fume extraction", "hose adapter", "reducer", "coupling", "socket", "spigot", "vacuum", "vent", "laser exhaust",
+    "rohrfitting", "rohrbogen", "bogen", "winkelstück", "winkelstueck", "abzweig", "y-stück", "y-stueck", "t-stück", "t-stueck", "absaugung", "abluft", "schlauchadapter", "reduzierstück", "reduzierstueck", "muffe", "stutzen", "staubsauger",
+    "raccord", "coude", "té", "culotte", "codo", "raccordo", "curva", "bocht", "kolanko", "trójnik", "фитинг", "отвод", "тройник", "管件", "弯头", "三通", "継手", "エルボ", "피팅", "엘보",
+  ],
   curvedCone: ["pseudosphere", "hyperbolic", "trumpet", "horn", "flared cone", "funnel", "gebogener kegel", "trompete", "trichter", "horn"],
   screwBoss: ["boss", "screw boss", "standoff", "screw post", "heat-set insert", "heat set insert", "threaded insert", "insert", "self-tapping", "schraubdom", "dom", "einschmelzmutter", "einpressmutter", "abstandshalter", "schraubsäule", "schraubsaeule"],
   snapFit: ["snap", "snap fit", "snap-fit", "clip", "hook", "cantilever", "catch", "schnapphaken", "rasthaken", "schnappverbindung", "raste", "klipp", "klick", "einrasten"],

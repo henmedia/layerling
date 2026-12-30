@@ -99,6 +99,7 @@ Every shape of the library in its sections, with its picture and name. The butto
 | {{ui:shape.loft}} | A smooth transition between two different outlines, such as square to round for hose adapters. Set {{ui:prop.loftWall}} for a hollow duct and {{ui:prop.loftSmooth}} for an S-curve. |
 | {{ui:shape.tube}} | A straight hollow pipe or sleeve with round, square, hex or octagon profiles. Enter any two of {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} and {{ui:prop.bentTubeWall}} and the third follows. |
 | {{ui:shape.bentTube}} | A pipe or U-channel built from up to twelve straight pieces and bends for ducts and cable runs. A U-channel can also get a {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | An elbow (15° to 90°), tee or wye (30° to 60°) for exhaust, dust collection and hose adapters. Each end can be a socket ({{ui:pipeFitting.connection.socket}}) with a stop or a spigot ({{ui:pipeFitting.connection.spigot}}), in any mix of sizes. |
 | {{ui:shape.vase}} | A vessel with custom outline, ribs, twist and surface patterns for vases and baskets. Switch on {{ui:prop.vaseVaseMode}} for single-wall spiral printing. |
 | {{ui:vase.purposePot}} | A plant pot with {{ui:prop.vaseDrainHoles}} in the bottom and an optional matching {{ui:prop.vaseSaucer}}, inner pot or wall mount. |
 | {{ui:prop.vaseLamp}} | A support-free lampshade in cone, bell, dome, lantern or drum form with a socket holder or lamp base. {{ui:prop.vaseLampBulb}} checks whether your bulb fits inside. |

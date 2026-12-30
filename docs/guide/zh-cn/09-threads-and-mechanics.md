@@ -147,6 +147,16 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 ![一段带弯曲的U形槽，前面是它的盖子，按打印方向倒扣。设置中的“卡扣盖”开关已打开。](shot:u-channel-lid)
 
+## 管件
+
+{{ui:shape.pipeFitting}} 用于连接排烟、集尘和转接管道。在 {{ui:prop.pipeFittingType}} 下选择 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+
+![打印平台上带有两种尺寸的弯头和带有三种尺寸的 Y 形三通。](shot:pipe-fitting)
+
+A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端为支管。选择 {{ui:pipeFitting.connection.socket}} 时输入插入管道的**外径**；选择 {{ui:pipeFitting.connection.spigot}} 时输入要插入的管道或管件**内径**。在弯头上各选一种即可得到直接插入下一个管件的承插弯头。
+
+以 A 端朝下直立打印：45° 的 Y 形支管可无支撑打印，而三通水平支管和 90° 弯头外侧需要支撑。打印大件前请先试打一个短端检查松紧。PLA 在热废气附近会软化，打印的插接接口也不能保证气密或防烟——请务必检查接缝，并在需要时用胶带密封。
+
 ## 放样
 
 {{ui:shape.loft}} 把底部的一个轮廓与顶部另一个轮廓连接起来，就像 Fusion 里的放样：从一种直径到另一种直径的软管接头、把方形风扇接到圆管上、向上逐渐变圆的支架。每一端你选择 {{ui:prop.loftBottomOutline}} 和 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、带 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或带角数的 {{ui:loft.polygon}}，再加上每一端的宽度、长度和高度。{{ui:prop.loftOffsetX}} 和 {{ui:prop.loftOffsetZ}} 把顶端向侧面移动，形成倾斜过渡；底端保持在原处。

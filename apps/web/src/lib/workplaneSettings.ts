@@ -1,4 +1,18 @@
 import { sliceStartSafe } from "@/lib/exportNames";
+import {
+  PIPE_FITTING_ELBOW_MAX_ANGLE,
+  PIPE_FITTING_ELBOW_MIN_ANGLE,
+  PIPE_FITTING_MAX_CLEARANCE,
+  PIPE_FITTING_MAX_DIAMETER,
+  PIPE_FITTING_MAX_LENGTH,
+  PIPE_FITTING_MAX_WALL,
+  PIPE_FITTING_MIN_CLEARANCE,
+  PIPE_FITTING_MIN_DIAMETER,
+  PIPE_FITTING_MIN_LENGTH,
+  PIPE_FITTING_MIN_WALL,
+  normalizePipeFittingConnection,
+  normalizePipeFittingType,
+} from "@/lib/pipeFittingSettings";
 import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreRotation } from "@/lib/shaftBore";
 import { MAX_LETTER_SIZE, MAX_TEXT_RADIUS, MIN_TEXT_RADIUS } from "@/lib/letterSizeLimits";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
@@ -557,7 +571,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -760,6 +774,22 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.shelfConnectorScrewHole = optionalShapeNumber(source.shelfConnectorScrewHole, fallbackEntry?.shelfConnectorScrewHole, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HOLE);
       entry.shelfConnectorScrewHead = optionalShapeNumber(source.shelfConnectorScrewHead, fallbackEntry?.shelfConnectorScrewHead, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HEAD);
       entry.shelfConnectorStandOnCorner = typeof source.shelfConnectorStandOnCorner === "boolean" ? source.shelfConnectorStandOnCorner : fallbackEntry?.shelfConnectorStandOnCorner;
+    }
+    if (kind === "pipeFitting") {
+      entry.pipeFittingType = source.pipeFittingType !== undefined ? normalizePipeFittingType(source.pipeFittingType) : fallbackEntry?.pipeFittingType;
+      entry.pipeFittingAngle = optionalShapeNumber(source.pipeFittingAngle, fallbackEntry?.pipeFittingAngle, PIPE_FITTING_ELBOW_MIN_ANGLE, PIPE_FITTING_ELBOW_MAX_ANGLE);
+      entry.pipeFittingBendRadius = optionalShapeNumber(source.pipeFittingBendRadius, fallbackEntry?.pipeFittingBendRadius, 1, 2000);
+      entry.pipeFittingWall = optionalShapeNumber(source.pipeFittingWall, fallbackEntry?.pipeFittingWall, PIPE_FITTING_MIN_WALL, PIPE_FITTING_MAX_WALL);
+      entry.pipeFittingClearance = optionalShapeNumber(source.pipeFittingClearance, fallbackEntry?.pipeFittingClearance, PIPE_FITTING_MIN_CLEARANCE, PIPE_FITTING_MAX_CLEARANCE);
+      entry.pipeFittingEndAConnection = source.pipeFittingEndAConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndAConnection) : fallbackEntry?.pipeFittingEndAConnection;
+      entry.pipeFittingEndADiameter = optionalShapeNumber(source.pipeFittingEndADiameter, fallbackEntry?.pipeFittingEndADiameter, PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
+      entry.pipeFittingEndALength = optionalShapeNumber(source.pipeFittingEndALength, fallbackEntry?.pipeFittingEndALength, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      entry.pipeFittingEndBConnection = source.pipeFittingEndBConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndBConnection) : fallbackEntry?.pipeFittingEndBConnection;
+      entry.pipeFittingEndBDiameter = optionalShapeNumber(source.pipeFittingEndBDiameter, fallbackEntry?.pipeFittingEndBDiameter, PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
+      entry.pipeFittingEndBLength = optionalShapeNumber(source.pipeFittingEndBLength, fallbackEntry?.pipeFittingEndBLength, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      entry.pipeFittingEndCConnection = source.pipeFittingEndCConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndCConnection) : fallbackEntry?.pipeFittingEndCConnection;
+      entry.pipeFittingEndCDiameter = optionalShapeNumber(source.pipeFittingEndCDiameter, fallbackEntry?.pipeFittingEndCDiameter, PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
+      entry.pipeFittingEndCLength = optionalShapeNumber(source.pipeFittingEndCLength, fallbackEntry?.pipeFittingEndCLength, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
     }
     if (kind === "tube" || kind === "ring") {
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.1, 250);

@@ -147,6 +147,16 @@ Profilen {{ui:bentTube.profileUChannel}} är en öppen kanal för en LED-list, L
 
 ![En U-kanal runt en böj och framför den dess lock, upp och ner som det skrivs ut. Reglaget Snäpplock i inställningarna är på.](shot:u-channel-lid)
 
+## Rörkopplingar
+
+En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventilation. Under {{ui:prop.pipeFittingType}} väljer du {{ui:pipeFitting.type.elbow}} (15° till 90°), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° till 60° gren).
+
+![En böj med två storlekar och ett Y-rör med tre storlekar på byggplattan.](shot:pipe-fitting)
+
+Ände A står nederst på byggplattan, B är utloppet eller toppen och C är grenen. För {{ui:pipeFitting.connection.socket}} anger du rörets **ytterdiameter**, för {{ui:pipeFitting.connection.spigot}} **innerdiametern** på röret eller kopplingen. En av varje på en böj ger en insticksböj.
+
+Skriv ut stående på ände A: en 45° Y-gren skrivs ut utan stöd, medan T-grenen och utsidan av en 90° böj behöver stöd. Provskriv ut en kort ände först för att kontrollera passformen. PLA mjuknar vid varm frånluft och utskrivna skarvar är inte garanterat luft- eller röktäta — kontrollera alltid skarvarna och täta med tejp vid behov.
+
 ## Loft
 
 {{ui:shape.loft}} förenar en kontur i botten med en annan i toppen, som ett loft i Fusion: en slangadapter från en diameter till en annan, en fyrkantig fläkt till en rund kanal, ett stativ som blir runt upptill. För varje ände väljer du {{ui:prop.loftBottomOutline}} och {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antal hörn, plus bredd och längd för varje ände samt höjden. {{ui:prop.loftOffsetX}} och {{ui:prop.loftOffsetZ}} flyttar toppänden i sidled för en sned övergång; bottenänden stannar där den står.

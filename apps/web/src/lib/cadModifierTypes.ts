@@ -20,6 +20,7 @@ import type { MarbleTrackFields } from "@/lib/marbleTrack";
 import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { TurningKnobFields } from "@/lib/turningKnob";
 import type { ShelfConnectorFields } from "@/lib/shelfConnectorSettings";
+import type { PipeFittingFields } from "@/lib/pipeFittingSettings";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
@@ -626,6 +627,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "shapedCylinder"; fields: ShapedCylinderSolidFields }
   | { kind: "turningKnob"; fields: TurningKnobFields }
   | { kind: "shelfConnector"; fields: ShelfConnectorFields }
+  | { kind: "pipeFitting"; fields: PipeFittingFields }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {

@@ -1,0 +1,751 @@
+/*
+ * Pure geometry plan, limits, bounding frame, end-A anchor preservation, and resize/scale math
+ * for the parametric Pipe fitting shape (Discussion #3212).
+ *
+ * ZERO three.js imports so workplaneSettings, CAD worker, and tests can import it without cycles.
+ *
+ * Coordinate convention:
+ * - Stands on end A with its rim flat on the build plate (Y = 0), axis upright along +Y.
+ * - Lies in the XY plane; elbow end B and tee/wye branch C reach toward +X (right).
+ * - Local frame is centred on X and Z (x in [-width/2, +width/2], z in [-depth/2, +depth/2])
+ *   with bottom at Y = 0 and top at Y = height.
+ * - End A's centre axis is at local (xOffset, 0, 0).
+ */
+
+import {
+  DEFAULT_PIPE_FITTING_CLEARANCE,
+  DEFAULT_PIPE_FITTING_CONNECTION,
+  DEFAULT_PIPE_FITTING_DIAMETER,
+  DEFAULT_PIPE_FITTING_ELBOW_ANGLE,
+  DEFAULT_PIPE_FITTING_LENGTH,
+  DEFAULT_PIPE_FITTING_WALL,
+  DEFAULT_PIPE_FITTING_WYE_ANGLE,
+  PIPE_FITTING_BEND_RADIUS_MARGIN,
+  PIPE_FITTING_KEYS,
+  PIPE_FITTING_MAX_BEND_RADIUS_FACTOR,
+  PIPE_FITTING_MAX_CLEARANCE,
+  PIPE_FITTING_MAX_DIAMETER,
+  PIPE_FITTING_MAX_LENGTH,
+  PIPE_FITTING_MAX_STOP_LEDGE,
+  PIPE_FITTING_MAX_WALL,
+  PIPE_FITTING_MIN_CLEARANCE,
+  PIPE_FITTING_MIN_DIAMETER,
+  PIPE_FITTING_MIN_LENGTH,
+  PIPE_FITTING_MIN_SPIGOT_PASSAGE,
+  PIPE_FITTING_MIN_STOP_OPEN_RATIO,
+  PIPE_FITTING_MIN_WALL,
+  normalizePipeFittingConnection,
+  normalizePipeFittingType,
+  pipeFittingAngleBounds,
+  pipeFittingEndsForType,
+  validatePipeFittingMcpParams,
+  type PipeFittingConnection,
+  type PipeFittingEndId,
+  type PipeFittingFields,
+  type PipeFittingType,
+} from "@/lib/pipeFittingSettings";
+import type { WorkplaneShape } from "@/types/layerling";
+
+export * from "@/lib/pipeFittingSettings";
+
+const SQRT2_MINUS_1 = Math.SQRT2 - 1;
+const DEG2RAD = Math.PI / 180;
+const EPS = 1e-6;
+/** Straight collar beyond the exact outer cylinder intersection seam so sockets/cones never kiss the seam edge. */
+const JUNCTION_CLEARANCE = 1;
+
+const round4 = (value: number) => Math.round(value * 10000) / 10000;
+const ceil2 = (value: number) => Math.ceil(value * 100 - 1e-9) / 100;
+const floor2 = (value: number) => Math.floor(value * 100 + 1e-9) / 100;
+const cleanNearZero = (value: number) => (Math.abs(value) < 0.005 ? 0 : value);
+const mirrorSign = (value?: boolean) => (value ? -1 : 1);
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const finite = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
+
+/** A station (s along the end axis inward from the rim, radius r). */
+export type PipeFittingProfilePoint = {
+  s: number;
+  r: number;
+};
+
+export type PipeFittingEndPlan = {
+  id: PipeFittingEndId;
+  connection: PipeFittingConnection;
+  /** Normalized nominal pipe diameter (OD for socket, ID for spigot). */
+  diameter: number;
+  /** Normalized socket depth or spigot reach. */
+  length: number;
+  /** Inner radius at the open rim. */
+  rimInnerRadius: number;
+  /** Outer radius at the open rim. */
+  rimOuterRadius: number;
+  /** Free passage radius behind the stop (socket) or inside the spigot. */
+  passageRadius: number;
+  /** Stop ledge width per side (0 for spigot). */
+  stopLedge: number;
+  /** Total axial length from the open rim (s = 0) until both outer and inner reach body radii. */
+  totalEndLength: number;
+  /** Outer radius profile from rim (s = 0) to s = totalEndLength (ending at bodyOuterRadius). */
+  outerProfile: PipeFittingProfilePoint[];
+  /** Inner radius profile from rim (s = 0) to s = totalEndLength (ending at bodyInnerRadius). */
+  innerProfile: PipeFittingProfilePoint[];
+};
+
+export type PipeFittingLimits = {
+  minSpigotDiameter: number;
+  maxWall: number;
+  maxClearance: number;
+  hasSpigot: boolean;
+  /** True when at least one active spigot restricts wall or clearance below its global maximum. */
+  spigotRestrictsWallOrClearance: boolean;
+  minBendRadius: number;
+  maxBendRadius: number;
+  defaultBendRadius: number;
+};
+
+export type PipeFittingPlan = {
+  type: PipeFittingType;
+  /** Bend angle (elbow: 15..90) or branch angle from run +Y (tee: 90, wye: 30..60), in degrees. */
+  angle: number;
+  angleRad: number;
+  wall: number;
+  clearance: number;
+  /** Body passage radius (largest passage of all active ends). */
+  bodyInnerRadius: number;
+  /** Body outer radius (bodyInnerRadius + wall). */
+  bodyOuterRadius: number;
+  /** Smallest free passage diameter across all active ends (mm). */
+  smallestPassage: number;
+  /** Elbow centre-line bend radius (mm). */
+  bendRadius: number;
+  ends: {
+    a: PipeFittingEndPlan;
+    b: PipeFittingEndPlan;
+    c: PipeFittingEndPlan;
+  };
+  activeEnds: readonly PipeFittingEndId[];
+  /** For tee/wye: Y coordinate of the junction centre (measured from build plate Y = 0). */
+  junctionY: number;
+  /** For tee/wye: straight distance from junction centre along -Y to start of end A transition. */
+  juncA: number;
+  /** For tee/wye: straight distance from junction centre along +Y to start of end B transition. */
+  juncB: number;
+  /** For tee/wye: straight distance from junction centre along branch axis to start of end C transition. */
+  juncC: number;
+  /** Total run height for tee/wye (from rim A at y = 0 to rim B at y = runHeight). */
+  runHeight: number;
+  /** Total branch reach for tee/wye (from junction centre to rim C along branch axis). */
+  branchTotalLength: number;
+  /** Exact bounding box extents in local frame. */
+  width: number;
+  height: number;
+  depth: number;
+  /** Uncentered X bounds [rawMinX, rawMaxX] relative to end A axis at x = 0. */
+  rawMinX: number;
+  rawMaxX: number;
+  /** Local X coordinate of end A's centre axis (= -(rawMinX + rawMaxX) / 2). */
+  xOffset: number;
+  /** Dynamic field limits for the inspector. */
+  limits: PipeFittingLimits;
+};
+
+/** Minimum valid spigot diameter for a given wall thickness and clearance. */
+export function pipeFittingMinSpigotDiameter(wall: number, clearance: number): number {
+  return Math.max(
+    PIPE_FITTING_MIN_DIAMETER,
+    ceil2(2 * wall + 2 * clearance + PIPE_FITTING_MIN_SPIGOT_PASSAGE),
+  );
+}
+
+/** Deduplicates nearly identical consecutive (s, r) profile points. */
+function cleanProfile(points: PipeFittingProfilePoint[]): PipeFittingProfilePoint[] {
+  const out: PipeFittingProfilePoint[] = [];
+  for (const pt of points) {
+    const prev = out[out.length - 1];
+    if (prev && Math.abs(prev.s - pt.s) < EPS && Math.abs(prev.r - pt.r) < EPS) continue;
+    out.push({ s: pt.s, r: pt.r });
+  }
+  // Drop collinear intermediate points on constant-radius horizontal segments if s didn't advance.
+  return out;
+}
+
+function buildEndPlan(
+  id: PipeFittingEndId,
+  connection: PipeFittingConnection,
+  diameter: number,
+  length: number,
+  wall: number,
+  clearance: number,
+  bodyInnerRadius: number,
+): PipeFittingEndPlan {
+  const bodyOuterRadius = bodyInnerRadius + wall;
+
+  if (connection === "spigot") {
+    const rOut = diameter / 2 - clearance;
+    const rPass = rOut - wall;
+    const delta = Math.max(0, bodyInnerRadius - rPass);
+
+    if (delta <= EPS) {
+      return {
+        id,
+        connection,
+        diameter,
+        length,
+        rimInnerRadius: rPass,
+        rimOuterRadius: rOut,
+        passageRadius: rPass,
+        stopLedge: 0,
+        totalEndLength: length,
+        outerProfile: cleanProfile([
+          { s: 0, r: rOut },
+          { s: length, r: bodyOuterRadius },
+        ]),
+        innerProfile: cleanProfile([
+          { s: 0, r: rPass },
+          { s: length, r: bodyInnerRadius },
+        ]),
+      };
+    }
+
+    const sOutEnd = length + delta;
+    const sInStart = length + wall * SQRT2_MINUS_1;
+    const sInEnd = sInStart + delta;
+    const totalEndLength = sInEnd;
+
+    return {
+      id,
+      connection,
+      diameter,
+      length,
+      rimInnerRadius: rPass,
+      rimOuterRadius: rOut,
+      passageRadius: rPass,
+      stopLedge: 0,
+      totalEndLength,
+      outerProfile: cleanProfile([
+        { s: 0, r: rOut },
+        { s: length, r: rOut },
+        { s: sOutEnd, r: bodyOuterRadius },
+        { s: totalEndLength, r: bodyOuterRadius },
+      ]),
+      innerProfile: cleanProfile([
+        { s: 0, r: rPass },
+        { s: sInStart, r: rPass },
+        { s: sInEnd, r: bodyInnerRadius },
+      ]),
+    };
+  }
+
+  // Socket end
+  const rSockIn = diameter / 2 + clearance;
+  const rSockOut = rSockIn + wall;
+  const minOpenRadius = (PIPE_FITTING_MIN_STOP_OPEN_RATIO * diameter) / 2;
+  const stopLedge = Math.max(0, Math.min(wall, PIPE_FITTING_MAX_STOP_LEDGE, rSockIn - minOpenRadius));
+  const rPass = rSockIn - stopLedge;
+
+  const sLedgeEnd = length + stopLedge;
+  const widenDelta = Math.max(0, bodyInnerRadius - rPass);
+  const sInEnd = sLedgeEnd + widenDelta;
+
+  let outerProfile: PipeFittingProfilePoint[];
+  let totalEndLength: number;
+
+  if (bodyOuterRadius <= rSockOut + EPS) {
+    // Outer narrows (or stays equal) from rSockOut down to bodyOuterRadius along a 45-deg cone.
+    const drop = Math.max(0, rSockOut - bodyOuterRadius);
+    const sOutStart = length + wall * SQRT2_MINUS_1;
+    const sOutEnd = sOutStart + drop;
+    totalEndLength = Math.max(sInEnd, sOutEnd);
+    outerProfile = cleanProfile([
+      { s: 0, r: rSockOut },
+      { s: sOutStart, r: rSockOut },
+      { s: sOutEnd, r: bodyOuterRadius },
+      { s: totalEndLength, r: bodyOuterRadius },
+    ]);
+  } else {
+    // Outer widens from rSockOut up to bodyOuterRadius along a 45-deg cone parallel to the inner widening cone.
+    const rise = bodyOuterRadius - rSockOut;
+    const sOutStart = Math.max(0, length + 2 * stopLedge - wall * SQRT2_MINUS_1);
+    const sOutEnd = sOutStart + rise;
+    totalEndLength = Math.max(sInEnd, sOutEnd);
+    outerProfile = cleanProfile([
+      { s: 0, r: rSockOut },
+      { s: sOutStart, r: rSockOut },
+      { s: sOutEnd, r: bodyOuterRadius },
+      { s: totalEndLength, r: bodyOuterRadius },
+    ]);
+  }
+
+  const innerProfile = cleanProfile([
+    { s: 0, r: rSockIn },
+    { s: length, r: rSockIn },
+    { s: sLedgeEnd, r: rPass },
+    { s: sInEnd, r: bodyInnerRadius },
+    { s: totalEndLength, r: bodyInnerRadius },
+  ]);
+
+  return {
+    id,
+    connection,
+    diameter,
+    length,
+    rimInnerRadius: rSockIn,
+    rimOuterRadius: rSockOut,
+    passageRadius: rPass,
+    stopLedge,
+    totalEndLength,
+    outerProfile,
+    innerProfile,
+  };
+}
+
+/**
+ * Computes the complete, self-consistent geometry plan for a pipe fitting.
+ * Shared by display mesh, exact OCCT solid, bounding frame, inspector, and MCP.
+ */
+export function pipeFittingPlan(fields: PipeFittingFields = {}): PipeFittingPlan {
+  const type = normalizePipeFittingType(fields.pipeFittingType);
+  const activeEnds = pipeFittingEndsForType(type);
+  const angleBounds = pipeFittingAngleBounds(type);
+  const angle = type === "tee"
+    ? 90
+    : round4(clamp(finite(fields.pipeFittingAngle, angleBounds.fallback), angleBounds.min, angleBounds.max));
+  const angleRad = angle * DEG2RAD;
+
+  const connA = normalizePipeFittingConnection(fields.pipeFittingEndAConnection);
+  const connB = normalizePipeFittingConnection(fields.pipeFittingEndBConnection);
+  const connC = normalizePipeFittingConnection(fields.pipeFittingEndCConnection);
+
+  const wall = round4(clamp(finite(fields.pipeFittingWall, DEFAULT_PIPE_FITTING_WALL), PIPE_FITTING_MIN_WALL, PIPE_FITTING_MAX_WALL));
+  const clearance = round4(clamp(finite(fields.pipeFittingClearance, DEFAULT_PIPE_FITTING_CLEARANCE), PIPE_FITTING_MIN_CLEARANCE, PIPE_FITTING_MAX_CLEARANCE));
+
+  const minSpigD = pipeFittingMinSpigotDiameter(wall, clearance);
+
+  const normDiam = (raw: unknown, conn: PipeFittingConnection) => {
+    const d = clamp(finite(raw, DEFAULT_PIPE_FITTING_DIAMETER), PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
+    return round4(conn === "spigot" ? Math.max(d, minSpigD) : d);
+  };
+  const normLen = (raw: unknown) =>
+    round4(clamp(finite(raw, DEFAULT_PIPE_FITTING_LENGTH), PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH));
+
+  const diamA = normDiam(fields.pipeFittingEndADiameter, connA);
+  const diamB = normDiam(fields.pipeFittingEndBDiameter, connB);
+  const diamC = normDiam(fields.pipeFittingEndCDiameter, connC);
+
+  const lenA = normLen(fields.pipeFittingEndALength);
+  const lenB = normLen(fields.pipeFittingEndBLength);
+  const lenC = normLen(fields.pipeFittingEndCLength);
+
+  const passageOf = (conn: PipeFittingConnection, d: number) => {
+    if (conn === "spigot") return d / 2 - clearance - wall;
+    const rSockIn = d / 2 + clearance;
+    const minOpen = (PIPE_FITTING_MIN_STOP_OPEN_RATIO * d) / 2;
+    const ledge = Math.max(0, Math.min(wall, PIPE_FITTING_MAX_STOP_LEDGE, rSockIn - minOpen));
+    return rSockIn - ledge;
+  };
+
+  const passA = passageOf(connA, diamA);
+  const passB = passageOf(connB, diamB);
+  const passC = passageOf(connC, diamC);
+
+  const activePassages = type === "elbow" ? [passA, passB] : [passA, passB, passC];
+  const bodyInnerRadius = Math.max(...activePassages);
+  const bodyOuterRadius = bodyInnerRadius + wall;
+  const smallestPassage = round4(2 * Math.min(...activePassages));
+
+  const endA = buildEndPlan("a", connA, diamA, lenA, wall, clearance, bodyInnerRadius);
+  const endB = buildEndPlan("b", connB, diamB, lenB, wall, clearance, bodyInnerRadius);
+  const endC = buildEndPlan("c", connC, diamC, lenC, wall, clearance, bodyInnerRadius);
+
+  // Dynamic limits for the inspector based on active spigot diameters
+  const activeSpigotDiams: number[] = [];
+  if (connA === "spigot") activeSpigotDiams.push(diamA);
+  if (connB === "spigot") activeSpigotDiams.push(diamB);
+  if (type !== "elbow" && connC === "spigot") activeSpigotDiams.push(diamC);
+
+  const hasSpigot = activeSpigotDiams.length > 0;
+  const smallestSpigotDiam = hasSpigot ? Math.min(...activeSpigotDiams) : PIPE_FITTING_MAX_DIAMETER;
+  const maxWall = hasSpigot
+    ? clamp(floor2((smallestSpigotDiam - 2 * clearance - PIPE_FITTING_MIN_SPIGOT_PASSAGE) / 2), PIPE_FITTING_MIN_WALL, PIPE_FITTING_MAX_WALL)
+    : PIPE_FITTING_MAX_WALL;
+  const maxClearance = hasSpigot
+    ? clamp(floor2((smallestSpigotDiam - 2 * wall - PIPE_FITTING_MIN_SPIGOT_PASSAGE) / 2), PIPE_FITTING_MIN_CLEARANCE, PIPE_FITTING_MAX_CLEARANCE)
+    : PIPE_FITTING_MAX_CLEARANCE;
+
+  const bodyOuterDiameter = 2 * bodyOuterRadius;
+  const minBendRadius = ceil2(bodyOuterRadius + PIPE_FITTING_BEND_RADIUS_MARGIN);
+  const maxBendRadius = round4(PIPE_FITTING_MAX_BEND_RADIUS_FACTOR * bodyOuterDiameter);
+  const defaultBendRadius = round4(bodyOuterDiameter);
+  const bendRadius = round4(clamp(finite(fields.pipeFittingBendRadius, defaultBendRadius), minBendRadius, maxBendRadius));
+
+  // Compute exact analytical bounding box in uncentered coordinates (end A axis at x = 0, rim A at y = 0).
+  let rawMinX = Infinity;
+  let rawMaxX = -Infinity;
+  let rawMaxY = 0;
+  let maxOuterR = bodyOuterRadius;
+
+  const expandCircle = (cx: number, cy: number, tx: number, ty: number, r: number) => {
+    const absTy = Math.abs(ty);
+    const absTx = Math.abs(tx);
+    rawMinX = Math.min(rawMinX, cx - r * absTy);
+    rawMaxX = Math.max(rawMaxX, cx + r * absTy);
+    rawMaxY = Math.max(rawMaxY, cy + r * absTx);
+    maxOuterR = Math.max(maxOuterR, r);
+  };
+
+  let junctionY = 0;
+  let juncA = 0;
+  let juncB = 0;
+  let juncC = 0;
+  let runHeight = 0;
+  let branchTotalLength = 0;
+
+  if (type === "elbow") {
+    // End A along +Y from y = 0 to y = endA.totalEndLength
+    for (const pt of endA.outerProfile) {
+      expandCircle(0, pt.s, 0, 1, pt.r);
+    }
+    // Bend torus from t = 0 to t = angleRad around (bendRadius, endA.totalEndLength)
+    // Exact extremes on torus:
+    // x(t, phi) = bendRadius - (bendRadius + r*cos(phi))*cos(t)
+    // y(t, phi) = endA.totalEndLength + (bendRadius + r*cos(phi))*sin(t)
+    const sinA = Math.sin(angleRad);
+    const cosA = Math.cos(angleRad);
+    const yBendCenter = endA.totalEndLength;
+    rawMinX = Math.min(rawMinX, -bodyOuterRadius);
+    rawMaxX = Math.max(rawMaxX, bendRadius - (bendRadius - bodyOuterRadius) * cosA);
+    rawMaxY = Math.max(rawMaxY, yBendCenter + (bendRadius + bodyOuterRadius) * sinA);
+
+    // End B starts at P_B0 and extends along T = (sinA, cosA) to rim B
+    const pB0x = bendRadius * (1 - cosA);
+    const pB0y = yBendCenter + bendRadius * sinA;
+    for (const pt of endB.outerProfile) {
+      const distFromB0 = endB.totalEndLength - pt.s;
+      expandCircle(pB0x + distFromB0 * sinA, pB0y + distFromB0 * cosA, sinA, cosA, pt.r);
+    }
+  } else {
+    // Tee or Wye: straight run along +Y, branch C leaving from (0, junctionY) along (sinA, cosA)
+    const halfAngle = angleRad / 2;
+    const tanHalf = Math.tan(halfAngle);
+    const cotHalf = 1 / tanHalf;
+    const maxRB = Math.max(bodyOuterRadius, endB.rimOuterRadius);
+    const maxRC = Math.max(bodyOuterRadius, endC.rimOuterRadius);
+
+    juncA = bodyOuterRadius * tanHalf + JUNCTION_CLEARANCE;
+    juncB = bodyOuterRadius * cotHalf + Math.max(0, (maxRB - bodyOuterRadius) * (cotHalf - 1)) + JUNCTION_CLEARANCE;
+    juncC = bodyOuterRadius * cotHalf + Math.max(0, (maxRC - bodyOuterRadius) * (cotHalf - 1)) + JUNCTION_CLEARANCE;
+
+    junctionY = endA.totalEndLength + juncA;
+    runHeight = junctionY + juncB + endB.totalEndLength;
+    branchTotalLength = juncC + endC.totalEndLength;
+
+    // End A along +Y from y = 0 to endA.totalEndLength
+    for (const pt of endA.outerProfile) {
+      expandCircle(0, pt.s, 0, 1, pt.r);
+    }
+    // End B along -Y from y = runHeight down to runHeight - endB.totalEndLength
+    for (const pt of endB.outerProfile) {
+      expandCircle(0, runHeight - pt.s, 0, 1, pt.r);
+    }
+    // End C along u = (sinA, cosA) from junction centre to branchTotalLength
+    const sinA = Math.sin(angleRad);
+    const cosA = Math.cos(angleRad);
+    for (const pt of endC.outerProfile) {
+      const dist = branchTotalLength - pt.s;
+      expandCircle(dist * sinA, junctionY + dist * cosA, sinA, cosA, pt.r);
+    }
+  }
+
+  const width = round4(rawMaxX - rawMinX);
+  const height = round4(rawMaxY);
+  const depth = round4(2 * maxOuterR);
+  const xOffset = -(rawMinX + rawMaxX) / 2;
+
+  return {
+    type,
+    angle,
+    angleRad,
+    wall,
+    clearance,
+    bodyInnerRadius,
+    bodyOuterRadius,
+    smallestPassage,
+    bendRadius,
+    ends: { a: endA, b: endB, c: endC },
+    activeEnds,
+    junctionY,
+    juncA,
+    juncB,
+    juncC,
+    runHeight,
+    branchTotalLength,
+    width,
+    height,
+    depth,
+    rawMinX,
+    rawMaxX,
+    xOffset,
+    limits: {
+      minSpigotDiameter: minSpigD,
+      maxWall,
+      maxClearance,
+      hasSpigot,
+      spigotRestrictsWallOrClearance: hasSpigot && (maxWall < PIPE_FITTING_MAX_WALL || maxClearance < PIPE_FITTING_MAX_CLEARANCE),
+      minBendRadius,
+      maxBendRadius,
+      defaultBendRadius,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Shape field extraction, end-A anchor preservation, resizing, scaling, MCP
+// ---------------------------------------------------------------------------
+
+export function pipeFittingFieldsOf(shape: Partial<WorkplaneShape>): PipeFittingFields {
+  const out: PipeFittingFields = {};
+  for (const key of PIPE_FITTING_KEYS) {
+    if (shape[key] !== undefined) (out as Record<string, unknown>)[key] = shape[key];
+  }
+  return out;
+}
+
+/** A split, rounded, hollowed or cut fitting: a body of its own that stretches with its box. */
+export const isBakedPipeFitting = (shape: Partial<WorkplaneShape>) =>
+  Boolean(shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length);
+
+/** Applies Three.js-compatible Euler XYZ rotation to a local vector (pure math, no three.js). */
+function rotateEulerXYZ(vx: number, vy: number, vz: number, rxDeg: number, ryDeg: number, rzDeg: number): [number, number, number] {
+  const rx = rxDeg * DEG2RAD;
+  const ry = ryDeg * DEG2RAD;
+  const rz = rzDeg * DEG2RAD;
+  // R = Rz * Ry * Rx (Three.js "XYZ" intrinsic = extrinsic Z * Y * X? Wait: Three.js Euler "XYZ" applies X, then Y, then Z: v' = Rx * Ry * Rz * v? Let's match THREE.Euler("XYZ"): M = Rx * Ry * Rz!)
+  // Verify: THREE.Matrix4.makeRotationFromEuler with order "XYZ" sets M = Rx * Ry * Rz.
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+  // First Rz
+  const x1 = cz * vx - sz * vy;
+  const y1 = sz * vx + cz * vy;
+  const z1 = vz;
+  // Then Ry
+  const x2 = cy * x1 + sy * z1;
+  const y2 = y1;
+  const z2 = -sy * x1 + cy * z1;
+  // Then Rx
+  const x3 = x2;
+  const y3 = cx * y2 - sx * z2;
+  const z3 = sx * y2 + cx * z2;
+  return [x3, y3, z3];
+}
+
+/**
+ * Keeps end A stationary in world space when settings change (e.g. changing branch length,
+ * bend radius, angle, or type keeps end A sitting where it stands on the build plate).
+ */
+export function pipeFittingAnchorKeepPatch(
+  oldShape: Pick<WorkplaneShape, "x" | "z" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorZ"> & PipeFittingFields,
+  nextPlan: PipeFittingPlan,
+): Partial<WorkplaneShape> {
+  const oldPlan = pipeFittingPlan(pipeFittingFieldsOf(oldShape));
+  const dxLocal = nextPlan.xOffset - oldPlan.xOffset;
+  if (Math.abs(dxLocal) < 1e-9) return {};
+
+  const [dx, dy, dz] = rotateEulerXYZ(
+    dxLocal * mirrorSign(oldShape.mirrorX),
+    0,
+    0,
+    oldShape.rotationX ?? 0,
+    oldShape.rotation ?? 0,
+    oldShape.rotationZ ?? 0,
+  );
+
+  const patch: Partial<WorkplaneShape> = {
+    x: cleanNearZero(oldShape.x - dx),
+    z: cleanNearZero(oldShape.z - dz),
+  };
+  if (Math.abs(dy) > 1e-9) {
+    patch.elevation = cleanNearZero((oldShape.elevation ?? 0) - dy);
+  }
+  return patch;
+}
+
+/**
+ * Resolves a partial edit to a pipe fitting into a complete valid patch (including box size,
+ * clamped fields, and end-A anchor shift) for a single undo step.
+ */
+export function pipeFittingResolvedPatch(shape: WorkplaneShape, edits: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const merged: WorkplaneShape = { ...shape, ...edits };
+  // When switching type between elbow and wye, reset angle to the new type's default unless explicitly edited.
+  if (edits.pipeFittingType !== undefined && edits.pipeFittingType !== shape.pipeFittingType && edits.pipeFittingAngle === undefined) {
+    merged.pipeFittingAngle = pipeFittingAngleBounds(normalizePipeFittingType(edits.pipeFittingType)).fallback;
+  }
+  // When switching from elbow to tee/wye, seed end C from end A if end C was never set.
+  if (edits.pipeFittingType !== undefined && edits.pipeFittingType !== "elbow") {
+    if (merged.pipeFittingEndCConnection === undefined) merged.pipeFittingEndCConnection = shape.pipeFittingEndAConnection ?? DEFAULT_PIPE_FITTING_CONNECTION;
+    if (merged.pipeFittingEndCDiameter === undefined) merged.pipeFittingEndCDiameter = shape.pipeFittingEndADiameter ?? DEFAULT_PIPE_FITTING_DIAMETER;
+    if (merged.pipeFittingEndCLength === undefined) merged.pipeFittingEndCLength = shape.pipeFittingEndALength ?? DEFAULT_PIPE_FITTING_LENGTH;
+  }
+  // If diameter/wall/clearance/connection changed and bendRadius was not explicitly edited, keep bendRadius clamped (or default if unset).
+  const plan = pipeFittingPlan(pipeFittingFieldsOf(merged));
+  const anchorPatch = pipeFittingAnchorKeepPatch(shape, plan);
+  if (edits.x !== undefined) delete anchorPatch.x;
+  if (edits.z !== undefined) delete anchorPatch.z;
+  if (edits.elevation !== undefined) delete anchorPatch.elevation;
+
+  const resolved: Partial<WorkplaneShape> = {
+    ...edits,
+    ...anchorPatch,
+    width: plan.width,
+    depth: plan.depth,
+    size: Math.max(plan.width, plan.depth),
+    height: plan.height,
+    pipeFittingType: plan.type,
+    pipeFittingWall: plan.wall,
+    pipeFittingClearance: plan.clearance,
+    pipeFittingEndAConnection: plan.ends.a.connection,
+    pipeFittingEndADiameter: plan.ends.a.diameter,
+    pipeFittingEndALength: plan.ends.a.length,
+    pipeFittingEndBConnection: plan.ends.b.connection,
+    pipeFittingEndBDiameter: plan.ends.b.diameter,
+    pipeFittingEndBLength: plan.ends.b.length,
+  };
+  if (plan.type !== "tee") {
+    resolved.pipeFittingAngle = plan.angle;
+  }
+  if (plan.type === "elbow") {
+    resolved.pipeFittingBendRadius = plan.bendRadius;
+  } else {
+    resolved.pipeFittingEndCConnection = plan.ends.c.connection;
+    resolved.pipeFittingEndCDiameter = plan.ends.c.diameter;
+    resolved.pipeFittingEndCLength = plan.ends.c.length;
+  }
+  return resolved;
+}
+
+/**
+ * Handles viewport handle drags and typed box dimensions:
+ * - Pulling handles NEVER makes a pipe oval and NEVER changes diameter, wall, or clearance.
+ * - Height changes the length of the ends along the upright axis (end A for elbow; ends A & B for tee/wye).
+ * - Width changes the length of the end(s) that reach out (end B for elbow; branch C for tee/wye).
+ * - Depth has nothing to change and stays as it is.
+ */
+export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (shape.kind !== "pipeFitting" || isBakedPipeFitting(shape)) return patch;
+  const current = pipeFittingPlan(pipeFittingFieldsOf(shape));
+  const edits: Partial<WorkplaneShape> = {};
+
+  const wantedWidth = typeof patch.width === "number" && Number.isFinite(patch.width) && patch.width > 0 && Math.abs(patch.width - current.width) > 1e-6
+    ? patch.width
+    : undefined;
+  const wantedHeight = typeof patch.height === "number" && Number.isFinite(patch.height) && patch.height > 0 && Math.abs(patch.height - current.height) > 1e-6
+    ? patch.height
+    : undefined;
+
+  // Width: changes the reaching-out end (B for elbow, C for tee/wye)
+  if (wantedWidth !== undefined) {
+    const sinA = Math.max(0.1, Math.sin(current.angleRad));
+    const deltaW = wantedWidth - current.width;
+    if (current.type === "elbow") {
+      edits.pipeFittingEndBLength = round4(clamp(current.ends.b.length + deltaW / sinA, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH));
+    } else {
+      edits.pipeFittingEndCLength = round4(clamp(current.ends.c.length + deltaW / sinA, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH));
+    }
+  }
+
+  // Height: changes upright end(s) (A for elbow, A and B for tee/wye)
+  if (wantedHeight !== undefined) {
+    // Re-measure height after any width edit (for elbow < 90 or wye where B/C also affects height).
+    // Do not spread `patch` here because callers like scaleByPercent pass pre-scaled lengths alongside `height`.
+    const afterW = pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...edits }));
+    const deltaH = wantedHeight - afterW.height;
+    if (current.type === "elbow") {
+      edits.pipeFittingEndALength = round4(clamp(current.ends.a.length + deltaH, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH));
+    } else {
+      // Split deltaH across end A and end B; if one hits a limit, the other absorbs the remainder.
+      const half = deltaH / 2;
+      let nextA = clamp(current.ends.a.length + half, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      let nextB = clamp(current.ends.b.length + half, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      const usedA = nextA - current.ends.a.length;
+      const usedB = nextB - current.ends.b.length;
+      const rem = deltaH - (usedA + usedB);
+      if (Math.abs(rem) > 1e-6) {
+        if (Math.abs(usedA - half) < 1e-6) nextA = clamp(nextA + rem, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+        else nextB = clamp(nextB + rem, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      }
+      edits.pipeFittingEndALength = round4(nextA);
+      edits.pipeFittingEndBLength = round4(nextB);
+    }
+  }
+
+  const nextPlan = pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...patch, ...edits }));
+  return {
+    ...patch,
+    ...edits,
+    width: nextPlan.width,
+    depth: nextPlan.depth,
+    size: Math.max(nextPlan.width, nextPlan.depth),
+    height: nextPlan.height,
+    pipeFittingEndALength: nextPlan.ends.a.length,
+    pipeFittingEndBLength: nextPlan.ends.b.length,
+    ...(nextPlan.type !== "elbow" ? { pipeFittingEndCLength: nextPlan.ends.c.length } : {}),
+  };
+}
+
+/**
+ * Scales the pipe fitting by percent or inside a stretched group:
+ * changes only end lengths (width -> reaching end, height -> upright ends);
+ * diameters, wall, and clearance are never stretched.
+ */
+export function pipeFittingScaledPatch(
+  shape: WorkplaneShape,
+  scaleX: number,
+  _scaleZ = scaleX,
+  scaleHeight = scaleX,
+): Partial<WorkplaneShape> {
+  if (shape.kind !== "pipeFitting" || isBakedPipeFitting(shape)) return {};
+  const current = pipeFittingPlan(pipeFittingFieldsOf(shape));
+  const target: Partial<WorkplaneShape> = {};
+  if (Math.abs(scaleX - 1) > 1e-6) target.width = round4(current.width * scaleX);
+  if (Math.abs(scaleHeight - 1) > 1e-6) target.height = round4(current.height * scaleHeight);
+  return pipeFittingSizedPatch(shape, target);
+}
+
+/**
+ * Resolves an AI bridge (MCP) update on a pipe fitting: validates enums,
+ * maps box width/height onto end lengths when explicit length params were omitted,
+ * and resolves clamping and end-A anchor keeping.
+ */
+export function pipeFittingMcpUpdatePatch(
+  target: WorkplaneShape,
+  patch: Partial<WorkplaneShape>,
+  params: Record<string, unknown>,
+): Partial<WorkplaneShape> {
+  if (isBakedPipeFitting(target)) return patch;
+  validatePipeFittingMcpParams(params);
+  const basePatch: Partial<WorkplaneShape> = { ...patch };
+
+  const hasBoxWidth = typeof patch.width === "number" && Number.isFinite(patch.width);
+  const hasBoxHeight = typeof patch.height === "number" && Number.isFinite(patch.height);
+  const nextType = normalizePipeFittingType(basePatch.pipeFittingType ?? target.pipeFittingType);
+
+  const reachLenKey = nextType === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
+  const wantWidthFromBox = hasBoxWidth && params[reachLenKey] === undefined;
+  const wantHeightFromBox = hasBoxHeight && params.pipeFittingEndALength === undefined
+    && (nextType === "elbow" || params.pipeFittingEndBLength === undefined);
+
+  if (wantWidthFromBox || wantHeightFromBox) {
+    const intermediate: WorkplaneShape = { ...target, ...basePatch };
+    const sized = pipeFittingSizedPatch(intermediate, {
+      ...(wantWidthFromBox ? { width: patch.width } : {}),
+      ...(wantHeightFromBox ? { height: patch.height } : {}),
+    });
+    if (wantWidthFromBox && sized[reachLenKey] !== undefined) basePatch[reachLenKey] = sized[reachLenKey];
+    if (wantHeightFromBox) {
+      if (sized.pipeFittingEndALength !== undefined) basePatch.pipeFittingEndALength = sized.pipeFittingEndALength;
+      if (nextType !== "elbow" && sized.pipeFittingEndBLength !== undefined) basePatch.pipeFittingEndBLength = sized.pipeFittingEndBLength;
+    }
+  }
+
+  return pipeFittingResolvedPatch(target, basePatch);
+}

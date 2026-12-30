@@ -148,6 +148,16 @@ Il profilo {{ui:bentTube.profileUChannel}} è una canalina aperta per una strisc
 
 ![Una canalina a U con una curva e, davanti, il suo coperchio, capovolto come si stampa. L'interruttore Coperchio a scatto nelle impostazioni è attivo.](shot:u-channel-lid)
 
+## Raccordi per tubi
+
+Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (diramazione a 90°) o {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°).
+
+![Una curva con due diametri diversi e una Y con tre diametri sul piano di stampa.](shot:pipe-fitting)
+
+L'estremità A poggia in basso sul piano, B è l'uscita o la parte superiore e C è la diramazione. Per {{ui:pipeFitting.connection.socket}} inserisci il **diametro esterno** del tubo; per {{ui:pipeFitting.connection.spigot}} il **diametro interno** del tubo o raccordo ricevente. Abbinandoli su una curva si ottiene una curva maschio-femmina.
+
+Stampa in piedi sull'estremità A: una Y a 45° si stampa senza supporti, mentre la diramazione del T e l'esterno di una curva a 90° li richiedono. Stampa prima un breve campione di un'estremità per verificare l'accoppiamento. Il PLA si ammorbidisce con aria calda e i giunti stampati non garantiscono tenuta ai fumi: controlla sempre le giunzioni e sigillale con nastro se necessario.
+
 ## Raccordo tra profili
 
 {{ui:shape.loft}} unisce un profilo inferiore a uno superiore, come con Loft in Fusion: per esempio, un adattatore per tubi che passa da un diametro a un altro, un ventilatore quadrato collegato a un condotto rotondo o un supporto che diventa rotondo verso l’alto. Per ciascuna estremità scegli {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}} oppure {{ui:loft.polygon}} con il numero di angoli desiderato. Imposta anche larghezza e lunghezza di ciascuna estremità e l’altezza. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} spostano lateralmente l’estremità superiore per creare una transizione inclinata; quella inferiore resta ferma.

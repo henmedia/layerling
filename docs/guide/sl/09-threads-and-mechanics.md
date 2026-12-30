@@ -147,6 +147,16 @@ Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali k
 
 ![U-kanal z zavojem in pred njim njegov pokrov, obrnjen, kot se tiska. Stikalo Pokrov na zaskok v nastavitvah je vklopljeno.](shot:u-channel-lid)
 
+## Cevni fitingi
+
+{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberite {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
+
+![Koleno z dvema premeroma in Y-odcep s tremi premeri na tiskalni plošči.](shot:pipe-fitting)
+
+Konec A stoji spodaj na plošči, B je izhod ali vrh, C pa odcep. Pri {{ui:pipeFitting.connection.socket}} vnesite **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno.
+
+Tiskajte stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. Najprej poskusno natisnite en kratek konec. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preverite in po potrebi zatesnite s trakom.
+
 ## Prehod
 
 {{ui:shape.loft}} poveže obris spodaj z drugim zgoraj, kot loft v Fusionu: adapter za cev z enega premera na drugega, kvadraten ventilator na okroglo cev, podstavek, ki zgoraj postane okrogel. Za oba konca izbereš {{ui:prop.loftBottomOutline}} in {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} ali {{ui:loft.polygon}} z njegovim številom oglišč, poleg tega širino in dolžino vsakega konca ter višino. Z {{ui:prop.loftOffsetX}} in {{ui:prop.loftOffsetZ}} zgornji konec sedi stransko premaknjen, za poševen prehod; spodnji konec pri tem ostane.

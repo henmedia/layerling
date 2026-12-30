@@ -99,6 +99,7 @@ Todas as formas da biblioteca nas suas secções, cada uma com imagem e nome. O 
 | {{ui:shape.loft}} | Uma transição suave entre dois contornos distintos, como de quadrado para redondo em adaptadores de mangueira. Define {{ui:prop.loftWall}} para uma conduta oca e {{ui:prop.loftSmooth}} para uma curva em S. |
 | {{ui:shape.tube}} | Um tubo direito oco ou casquilho com perfil redondo, quadrado, sextavado ou octogonal. Introduz dois valores entre {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} e {{ui:prop.bentTubeWall}} e o terceiro ajusta-se. |
 | {{ui:shape.bentTube}} | Um tubo ou calha em U construída com até doze troços direitos e curvas para condutas e passagem de cabos. Uma calha em U também pode levar uma {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | Joelho (15° a 90°), T ou Y (30° a 60°) para extração, aspiração e adaptadores de mangueira, com encaixe fêmea ({{ui:pipeFitting.connection.socket}}) ou macho ({{ui:pipeFitting.connection.spigot}}) em qualquer medida. |
 | {{ui:shape.vase}} | Um recipiente com contorno próprio, nervuras, torção e padrões de superfície para jarras e cestos. Ativa {{ui:prop.vaseVaseMode}} para impressão em espiral de parede única. |
 | {{ui:vase.purposePot}} | Um vaso de plantas com {{ui:prop.vaseDrainHoles}} no fundo e opção de {{ui:prop.vaseSaucer}} a condizer, vaso interior ou suporte de parede. |
 | {{ui:prop.vaseLamp}} | Um abajur sem suportes em formato de cone, sino, cúpula, lanterna ou tambor com suporte de casquilho ou base. {{ui:prop.vaseLampBulb}} verifica se a tua lâmpada cabe lá dentro. |

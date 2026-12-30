@@ -26,6 +26,7 @@ export type ShapeKind =
   | "torus"
   | "tube"
   | "bentTube"
+  | "pipeFitting"
   | "star"
   | "heart"
   | "crescent"
@@ -308,6 +309,34 @@ export type ShapeCustomization = {
   shelfConnectorScrewHead?: number;
   /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
   shelfConnectorStandOnCorner?: boolean;
+  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212): fitting type. */
+  pipeFittingType?: "elbow" | "tee" | "wye";
+  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg). */
+  pipeFittingAngle?: number;
+  /** Pipe fitting (elbow): bend radius on the centre line, mm. */
+  pipeFittingBendRadius?: number;
+  /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
+  pipeFittingWall?: number;
+  /** Pipe fitting: fit clearance per side for all ends, mm. */
+  pipeFittingClearance?: number;
+  /** Pipe fitting: end A (bottom, upright) connection type. */
+  pipeFittingEndAConnection?: "socket" | "spigot";
+  /** Pipe fitting: end A nominal pipe diameter (OD for socket, ID for spigot), mm. */
+  pipeFittingEndADiameter?: number;
+  /** Pipe fitting: end A socket depth or spigot reach, mm. */
+  pipeFittingEndALength?: number;
+  /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
+  pipeFittingEndBConnection?: "socket" | "spigot";
+  /** Pipe fitting: end B nominal pipe diameter, mm. */
+  pipeFittingEndBDiameter?: number;
+  /** Pipe fitting: end B socket depth or spigot reach, mm. */
+  pipeFittingEndBLength?: number;
+  /** Pipe fitting (tee & wye): end C (branch) connection type. */
+  pipeFittingEndCConnection?: "socket" | "spigot";
+  /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
+  pipeFittingEndCDiameter?: number;
+  /** Pipe fitting (tee & wye): end C socket depth or spigot reach, mm. */
+  pipeFittingEndCLength?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */
@@ -2111,6 +2140,34 @@ export type WorkplaneShape = {
   shelfConnectorScrewHead?: number;
   /** Shelf connector (3D corner): stand tilted on the cut corner foot so it prints without supports (default true). */
   shelfConnectorStandOnCorner?: boolean;
+  /** Pipe fitting (pipeFittingPlan.ts, Discussion #3212): fitting type. */
+  pipeFittingType?: "elbow" | "tee" | "wye";
+  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg). */
+  pipeFittingAngle?: number;
+  /** Pipe fitting (elbow): bend radius on the centre line, mm. */
+  pipeFittingBendRadius?: number;
+  /** Pipe fitting: uniform wall thickness measured square to the wall, mm. */
+  pipeFittingWall?: number;
+  /** Pipe fitting: fit clearance per side for all ends, mm. */
+  pipeFittingClearance?: number;
+  /** Pipe fitting: end A (bottom, upright) connection type. */
+  pipeFittingEndAConnection?: "socket" | "spigot";
+  /** Pipe fitting: end A nominal pipe diameter (OD for socket, ID for spigot), mm. */
+  pipeFittingEndADiameter?: number;
+  /** Pipe fitting: end A socket depth or spigot reach, mm. */
+  pipeFittingEndALength?: number;
+  /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
+  pipeFittingEndBConnection?: "socket" | "spigot";
+  /** Pipe fitting: end B nominal pipe diameter, mm. */
+  pipeFittingEndBDiameter?: number;
+  /** Pipe fitting: end B socket depth or spigot reach, mm. */
+  pipeFittingEndBLength?: number;
+  /** Pipe fitting (tee & wye): end C (branch) connection type. */
+  pipeFittingEndCConnection?: "socket" | "spigot";
+  /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
+  pipeFittingEndCDiameter?: number;
+  /** Pipe fitting (tee & wye): end C socket depth or spigot reach, mm. */
+  pipeFittingEndCLength?: number;
   /** Arrow (Discussion #2961): straight, or curved round a circle. */
   arrowStyle?: "straight" | "curved";
   /** Arrow: the width of the shaft, mm. */

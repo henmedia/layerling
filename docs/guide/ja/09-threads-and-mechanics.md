@@ -147,6 +147,16 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ![曲がり角のある U 字チャンネルと、その前に印刷時と同じく裏返しに置かれたふた。設定の「スナップ式ふた」がオンになっています。](shot:u-channel-lid)
 
+## 配管継手
+
+{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜90°）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
+
+![異なる2径のエルボと3径のY字継手をビルドプレートに並べた様子。](shot:pipe-fitting)
+
+端 A がビルドプレート上の底面、端 B がエルボ出口または上部、端 C が分岐です。{{ui:pipeFitting.connection.socket}} では差し込むパイプの**外径**、{{ui:pipeFitting.connection.spigot}} では差し込み先パイプ・継手の**内径**を入力します。エルボで両方を組み合わせると、次の継手に直接差し込めるストリートエルボになります。
+
+端 A を下にして立てて造形します。45°のY字分岐はサポートなしで造形できますが、T分岐や90°エルボの外側はサポートが必要です。まずは短い端を1つ試し刷りして嵌合を確認してください。PLAは高温排気で軟化します。また造形した差し込み継手は気密性や排煙安全性を保証しないため、必ず接合部を確認し必要に応じてテープで密閉してください。
+
 ## ロフト
 
 {{ui:shape.loft}}は、Fusion のロフトのように底面の輪郭と上面の別の輪郭をつなぎます。たとえば太さのちがうホースをつなぐアダプターや、四角いファンから丸いダクトへのつなぎ、上に向かって丸くなるスタンドが作れます。上下それぞれに{{ui:prop.loftBottomOutline}}と{{ui:prop.loftTopOutline}}を選びます（{{ui:loft.round}}、{{ui:prop.loftBottomCorner}}付きの{{ui:loft.rectangle}}、角数を決める{{ui:loft.polygon}}）。そこに上下の幅・長さと高さを設定します。{{ui:prop.loftOffsetX}}と{{ui:prop.loftOffsetZ}}で上面を横にずらすとななめにつなげられ、底面はその場にとどまります。

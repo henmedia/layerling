@@ -147,6 +147,16 @@ Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizge
 
 ![Bir dirsekten dönen U kanal ve önünde, basıldığı gibi ters duran kapağı. Ayarlardaki Geçmeli kapak anahtarı açık.](shot:u-channel-lid)
 
+## Boru bağlantı parçaları
+
+{{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.tee}} (90° kol) veya {{ui:pipeFitting.type.wye}} (30°–60° kol) seçin.
+
+![Baskı tablasında iki farklı çaplı bir dirsek ve üç çaplı bir Y parça.](shot:pipe-fitting)
+
+Uç A tablanın üzerinde dik durur, B çıkış veya üst uçtur, C ise koldur. {{ui:pipeFitting.connection.socket}} için içine giren borunun **dış çapını**, {{ui:pipeFitting.connection.spigot}} için girdiği boru veya parçanın **iç çapını** girin. Dirsekte ikisini birleştirmek doğrudan sonraki parçaya giren soket-geçme dirsek oluşturur.
+
+Parçayı Uç A üzerinde dik yazdırın: 45° Y kolu desteksiz basılır; T kolu ve 90° dirseğin dışı destek gerektirir. Önce tek bir kısa ucu deneme baskısı alıp uyumu kontrol edin. PLA sıcak egzoz yanında yumuşar ve basılan geçme bağlantılar duman sızdırmazlığı garantisi vermez — bağlantıları her zaman kontrol edin ve gerekirse bantla kapatın.
+
 ## Geçiş (loft)
 
 {{ui:shape.loft}}, Fusion'daki loft gibi alttaki bir dış hattı üstteki başka bir dış hatla birleştirir: bir çaptan diğerine geçen bir hortum adaptörü, yuvarlak bir kanala oturan kare bir fan, tepeye doğru yuvarlaklaşan bir ayak. Her iki uç için {{ui:prop.loftBottomOutline}} ve {{ui:prop.loftTopOutline}} seçersiniz: {{ui:loft.round}}, {{ui:prop.loftBottomCorner}} ile {{ui:loft.rectangle}} veya köşe sayısıyla {{ui:loft.polygon}}; ayrıca her iki ucun genişliği ve uzunluğu ile yükseklik ayarlanır. {{ui:prop.loftOffsetX}} ve {{ui:prop.loftOffsetZ}}, eğik bir geçiş için üst ucu yana doğru kaydırır; alt uç olduğu yerde kalır.

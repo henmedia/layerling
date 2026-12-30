@@ -147,6 +147,18 @@ Das Profil {{ui:bentTube.profileUChannel}} ist ein offener Kanal für einen LED-
 
 ![Ein U-Kanal um eine Biegung und davor sein Deckel, kopfüber, wie er gedruckt wird. Der Schalter Aufschnappdeckel in den Einstellungen ist an.](shot:u-channel-lid)
 
+## Rohrfittings
+
+Ein {{ui:shape.pipeFitting}} verbindet Rohre oder Schläuche für Abluft, Absaugung und Adapter in einem Stück. Unter {{ui:prop.pipeFittingType}} wählst du {{ui:pipeFitting.type.elbow}} (15° bis 90°, zwei Enden), {{ui:pipeFitting.type.tee}} (90°-Abzweig, drei Enden) oder {{ui:pipeFitting.type.wye}} (30° bis 60°-Abzweig, drei Enden).
+
+![Ein Bogen mit zwei verschiedenen Rohrdurchmessern und ein Y-Abzweig mit drei Größen auf der Bauplatte, rechts die Einstellungen des Rohrfittings.](shot:pipe-fitting)
+
+Ende A steht unten flach auf der Bauplatte, Ende B ist der Auslass eines Bogens bzw. das obere Ende von T- und Y-Stück, und Ende C ist der Abzweig. Für jedes Ende wählst du {{ui:pipeFitting.connection.socket}} (Muffe mit innerem 45°-Anschlag) oder {{ui:pipeFitting.connection.spigot}} (Stutzen). Ein Bogen mit je einem von beiden ergibt einen Steckbogen, der direkt in das nächste Fitting passt.
+
+Miss vor dem Eingeben genau: Bei {{ui:pipeFitting.connection.socket}} gibst du den **Außendurchmesser** des eingesteckten Rohrs an, bei {{ui:pipeFitting.connection.spigot}} den **Innendurchmesser** des Rohrs oder Fittings, in das der Stutzen gesteckt wird. {{ui:prop.pipeFittingClearance}} gibt das Steckspiel pro Seite an (startet beim gemessenen Spiel deines Druckers), und {{ui:prop.pipeFittingWall}} setzt eine einheitliche Wandstärke überall. Die Zeile unter den Einstellungen zeigt den kleinsten freien Durchgang.
+
+Drucke das Fitting stehend auf Ende A. Ein 45°-Y-Abzweig druckt ohne Stützen; der waagerechte Abzweig eines T-Stücks und die Außenseite eines 90°-Bogens brauchen Stützen. Drucke zuerst ein einzelnes Ende zur Probe, um die Passung zu prüfen. PLA wird bei warmer oder heißer Abluft weich — verwende dort besser PETG, ABS oder ASA. Gedruckte Steckverbindungen sind nicht automatisch luft- oder rauchdicht: Prüfe die Verbindungen immer und dichte sie bei Bedarf mit Klebeband ab.
+
 ## Übergang
 
 Der {{ui:shape.loft}} verbindet einen Umriss unten mit einem anderen oben, wie ein Loft in Fusion: ein Schlauchadapter von einem Durchmesser auf einen anderen, ein eckiger Lüfter auf ein rundes Rohr, ein Sockel, der nach oben rund wird. Für beide Enden wählst du {{ui:prop.loftBottomOutline}} und {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} mit {{ui:prop.loftBottomCorner}} oder {{ui:loft.polygon}} mit seiner Eckenzahl, dazu Breite und Länge jedes Endes und die Höhe. Mit {{ui:prop.loftOffsetX}} und {{ui:prop.loftOffsetZ}} sitzt das obere Ende seitlich versetzt, für einen schrägen Übergang; das untere Ende bleibt dabei stehen.

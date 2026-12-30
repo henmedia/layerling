@@ -1497,6 +1497,50 @@ scenes["shelf-connector"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("shelf-connector");
 };
+// Pipe fittings: an elbow with two sizes and a wye with three sizes (Discussion #3212).
+scenes["pipe-fitting"] = async (ctx) => {
+  await freshEditor(ctx);
+  const elbowId = await create(ctx, {
+    kind: "pipeFitting",
+    pipeFittingType: "elbow",
+    pipeFittingAngle: 90,
+    pipeFittingEndAConnection: "socket",
+    pipeFittingEndADiameter: 60,
+    pipeFittingEndALength: 22,
+    pipeFittingEndBConnection: "socket",
+    pipeFittingEndBDiameter: 40,
+    pipeFittingEndBLength: 22,
+    pipeFittingWall: 2.4,
+    x: -68,
+    z: 0,
+    color: "#5b7c99",
+  });
+  const wyeId = await create(ctx, {
+    kind: "pipeFitting",
+    pipeFittingType: "wye",
+    pipeFittingAngle: 45,
+    pipeFittingEndAConnection: "socket",
+    pipeFittingEndADiameter: 60,
+    pipeFittingEndALength: 22,
+    pipeFittingEndBConnection: "socket",
+    pipeFittingEndBDiameter: 50,
+    pipeFittingEndBLength: 22,
+    pipeFittingEndCConnection: "socket",
+    pipeFittingEndCDiameter: 38,
+    pipeFittingEndCLength: 22,
+    pipeFittingWall: 2.4,
+    x: 58,
+    z: 0,
+    color: "#e0793a",
+  });
+  await ctx.wait(2500);
+  await select(ctx, [elbowId, wyeId]);
+  await frameSelection(ctx);
+  await select(ctx, [wyeId]);
+  await ctx.reveal(ctx.t("prop.pipeFittingWall"));
+  await quiet(ctx);
+  await ctx.shot("pipe-fitting");
+};
 // A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
 scenes["shaped-cylinder"] = async (ctx) => {
   await freshEditor(ctx);
