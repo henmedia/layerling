@@ -32,11 +32,30 @@ function trimDecimalZeros(text: string): string {
   return text.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
 }
 
+function isExactSixtyFourthInch(inches: number): boolean {
+  return Number.isFinite(inches) && Math.abs(inches * 64 - Math.round(inches * 64)) < 1e-4;
+}
+
+function formatExactDecimal(shown: number): string {
+  if (!Number.isFinite(shown) || shown === 0) return "0";
+  const abs = Math.abs(shown);
+  let decimals = 6;
+  if (abs < 0.5e-6) {
+    while (decimals < 10 && abs < 0.5 * 10 ** -decimals) decimals += 1;
+  } else if (Math.abs(shown * 1e6 - Math.round(shown * 1e6)) > 1e-4 && Math.abs(shown * 1e7 - Math.round(shown * 1e7)) < 1e-4) {
+    decimals = 7;
+  }
+  const text = trimDecimalZeros(shown.toFixed(decimals));
+  return text === "-0" ? "0" : text;
+}
+
 /**
  * Formats a stored millimetre length for a settings text field in the chosen workspace unit.
  * In fractional inches, non-zero values that would round to "0" (< 1/128 in ≈ 0.198 mm) fall back
  * to decimal inches so fine steps and clearances (e.g. 0.01 mm wheel drag or 0.1 mm play) never
- * display as "0".
+ * display as "0". When `trimTrailingZeros` is set (exact-kept fields such as snap steps, printer
+ * play and wheel steps), fractional inches are only used for exact 1/64-inch multiples so values
+ * like 0.20..0.40 mm or 2.54 mm (0.1 in) are shown accurately instead of rounded to 1/64 or 3/32.
  */
 export function formatSettingsLength(
   valueMm: number,
@@ -47,10 +66,14 @@ export function formatSettingsLength(
   const shown = millimetersToDisplay(valueMm, workspace);
   if (unit.label === "in" && showsInchFractions(workspace)) {
     const fraction = formatFractionalInches(shown);
-    if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return fraction;
+    if (options.trimTrailingZeros) {
+      if (isExactSixtyFourthInch(shown)) return fraction;
+    } else if (fraction !== "0" || Math.abs(shown) < 0.5e-6) {
+      return fraction;
+    }
   }
   // Without trailing zeros it is shown as it is kept: a snap of 19.0625 mm or a play of 0.125 mm is not rounded.
-  return options.trimTrailingZeros ? trimDecimalZeros(shown.toFixed(6)) : formatMeasurementNumber(shown, workspace.accuracy);
+  return options.trimTrailingZeros ? formatExactDecimal(shown) : formatMeasurementNumber(shown, workspace.accuracy);
 }
 
 /**
@@ -61,8 +84,7 @@ export function formatCompactSettingsLength(valueMm: number, workspace: Settings
   const unit = lengthDisplayUnit(workspace);
   const shown = millimetersToDisplay(valueMm, workspace);
   if (unit.label === "in" && showsInchFractions(workspace)) {
-    const fraction = formatFractionalInches(shown);
-    if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return fraction;
+    if (isExactSixtyFourthInch(shown)) return formatFractionalInches(shown);
   }
   if (unit.label === "mm") {
     return shownNumber(Number(shown.toFixed(4)));
@@ -100,7 +122,8 @@ export function formatPresetLengthWithUnit(
   valueMm: number,
   workspace: SettingsLengthWorkspace,
 ): string {
-  const precision = Math.max(workspace.accuracy, 3) as MeasurementAccuracy;
+  const unit = lengthDisplayUnit(workspace);
+  const precision = (unit.label === "ft" ? Math.max(workspace.accuracy, 4) : 6) as MeasurementAccuracy;
   return formatLengthWithUnit(valueMm, { ...workspace, accuracy: precision });
 }
 
@@ -201,7 +224,8 @@ export function SettingsLengthInput({
     // Filled in without an input event (e.g. autofill or direct .value assignment): the DOM value itself tells.
     const currentDraft = editedRef.current ? (draftRef.current ?? domValue) : domValue;
     const openedWith = openedWithRef.current;
-    const wasEdited = editedRef.current || (openedWith !== null && currentDraft !== openedWith);
+    const unchanged = openedWith !== null && currentDraft === openedWith;
+    const wasEdited = !unchanged && (editedRef.current || openedWith !== null);
     editedRef.current = false;
     openedWithRef.current = null;
     setDraft(null);
@@ -245,6 +269,7 @@ export function SettingsLengthInput({
       id={id}
       className={className}
       type="text"
+      dir="ltr"
       inputMode={unit.label === "in" || (minMm !== undefined && minMm < 0) ? "text" : "decimal"}
       data-wheel-step={wheelStep}
       data-wheel-min={wheelMin}

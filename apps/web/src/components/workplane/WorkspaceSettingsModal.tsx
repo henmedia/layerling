@@ -3486,7 +3486,7 @@ function CustomSnapGridList({
             />
             <span>{unitLabel}</span>
           </label>
-          <span className="workspace-custom-snap-steps" aria-hidden="true">
+          <span className="workspace-custom-snap-steps" dir="ltr" aria-hidden="true">
             {customSnapGridDivisors(grid).map((divisor) => formatCompactSettingsLength(grid.size / divisor, workspace)).join(" · ")}
           </span>
           <label className="workspace-custom-snap-parts">
