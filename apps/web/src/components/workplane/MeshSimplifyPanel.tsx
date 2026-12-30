@@ -20,6 +20,7 @@ import { editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from
 import { createNavlibCameraModel } from "@/lib/navlibCamera";
 import { registerSpaceMouseDriverView, spaceMouseDriverMotion } from "@/lib/spaceMouseConnection";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
+import { isProgramLoadError } from "@/lib/programLoadError";
 import { simplifyStoppedShort, type SimplifiedMesh } from "@/lib/meshSimplify";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { bodyLocked } from "@/lib/shapeLock";
@@ -145,6 +146,7 @@ export function MeshSimplifyPanel({
   const [busy, setBusy] = useState(true);
   // The last count asked for could not be worked out: the panel says so instead of working on forever (#2163).
   const [failed, setFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   // The lines of a large mesh take a list of six numbers per triangle from the view (48 MB and as much graphics memory
   // for two million triangles) and blur into grey anyway: they start switched off there.
   // Apply at work: carrying the paint over can take seconds. Cancel, a body changed meanwhile and leaving call it off.
@@ -198,6 +200,7 @@ export function MeshSimplifyPanel({
     const controller = new AbortController();
     setBusy(true);
     setFailed(false);
+    setLoadFailed(false);
     // The slider reports every step of a drag; only where it rests is worked out.
     const timer = window.setTimeout(() => {
       simplifyKeptSourceOffThread(positions, target, controller.signal, { keepEdges })
@@ -206,11 +209,12 @@ export function MeshSimplifyPanel({
           setResult(next);
           setBusy(false);
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (stale) return;
           setResult(null);
           setBusy(false);
           setFailed(true);
+          setLoadFailed(isProgramLoadError(error));
         });
     }, 180);
     return () => {
@@ -603,7 +607,7 @@ export function MeshSimplifyPanel({
         {failed ? (
           <p className="mesh-compare-warning" role="alert">
             <AlertTriangle size={17} strokeWidth={2.4} aria-hidden="true" />
-            <span>{t("simplify.failedHint")}</span>
+            <span>{t(loadFailed ? "error.programPartLoadFailed" : "simplify.failedHint")}</span>
           </p>
         ) : null}
         {stoppedShort && result ? (
