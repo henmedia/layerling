@@ -37012,6 +37012,7 @@ export function LayerlingEditor({
           mirrorAnchorId={effectiveMirrorAnchorIdValue}
           mirrorReferenceShapes={shapes}
           splitActive={Boolean(splitSession) || historyViewState !== null}
+          historyViewActive={historyViewState !== null}
           splitPlane={splitViewPlane}
           splitConnectorMarks={splitConnectorMarks}
           splitStretchLength={splitSession && splitSession.mode === "stretch" ? splitSession.stretch : null}

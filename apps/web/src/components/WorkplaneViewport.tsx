@@ -255,6 +255,8 @@ type WorkplaneViewportProps = {
   mirrorAnchorId?: string | null;
   mirrorReferenceShapes: WorkplaneShape[];
   splitActive?: boolean;
+  /** True while the History view previews an older state without changing the live design. */
+  historyViewActive?: boolean;
   /** With `splitActive`: objects can still be picked and show the selection outline, but nothing can be edited (History view). */
   pickOnly?: PickOnlySelection | null;
   /** The empty design's hint when it is not the shape one: the Sketch tab points at Extrude, Revolve and Sweep sketch (#2913). */
@@ -2761,6 +2763,7 @@ export function WorkplaneViewport({
   mirrorAnchorId = null,
   mirrorReferenceShapes,
   splitActive = false,
+  historyViewActive = false,
   pickOnly = null,
   emptyHintKey = "editor.emptyHint",
   splitPlane = null,
@@ -6530,6 +6533,8 @@ export function WorkplaneViewport({
   }, [storeTapeModel]);
 
   useEffect(() => {
+    // History view shows an earlier snapshot temporarily; keep the live design's tape measurements intact until it closes or restores.
+    if (historyViewActive) return;
     const shapeById = new Map(shapes.map((shape) => [shape.id, shape]));
     // The body as it was when the measurement fitted it, not as it is now.
     const current = withTapeTopologyKeys(tapeModelRef.current, (id) => tapeFittedShapesRef.current.get(id) ?? shapeById.get(id));
@@ -6653,7 +6658,7 @@ export function WorkplaneViewport({
       startElement: startRemoved || elementStale ? null : current.startElement,
       hoverElement: null,
     });
-  }, [shapes, storeTapeModel]);
+  }, [historyViewActive, shapes, storeTapeModel]);
 
   const setTapeActive = useCallback((active: boolean) => {
     tapeModeRef.current = active;
@@ -6676,10 +6681,11 @@ export function WorkplaneViewport({
   }, []);
 
   useEffect(() => {
+    if (historyViewActive) return;
     const current = protractorModelRef.current;
     const next = pruneProtractorModel(current, shapes);
     if (next !== current) storeProtractorModel(next);
-  }, [shapes, storeProtractorModel]);
+  }, [historyViewActive, shapes, storeProtractorModel]);
 
   /** Opens or puts away the protractor; put away, its measurement goes with it, as nothing of it is saved. */
   const setProtractorActive = useCallback((active: boolean) => {
