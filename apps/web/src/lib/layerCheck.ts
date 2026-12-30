@@ -1009,15 +1009,61 @@ export function checkLayersOfSolid(
         // Grown back a hair further, so the round steps of the offset leave no sliver along a straight side.
         // A layer thinner everywhere than the minimum wall opens to nothing: then all of it is thin, no further offset needed.
         // A stand cut to the same outline as in the layer below, where it was fine, is fine here too.
+        // A single convex polygon with all interior angles >= 90 deg, no collapsing edge under -erode, and separated by > 0.05 mm
+        // from every other island opens to a strictly larger superset under offset(-erode, Round) -> offset(erode + 0.02, Miter),
+        // so cut.subtract(grown) is mathematically empty and Clipper2 need not process it.
         const unsure = stands.filter((stand) => !(stand.wallsFine && stand.upright[index]));
         if (unsure.length) {
-          const cut = cutOf(section, islandsHere, unsure);
-          const eroded = keep(cut.offset(-erode, "Round", 2, 32));
-          const thin = eroded.isEmpty() ? cut : keep(cut.subtract(keep(eroded.offset(erode + 0.02, "Miter", 2, 32))));
+          const allIslands = unsure.length * 5 > stands.length * 4;
+          const allBoxes = islandsHere.boxes;
+          const candidateIdx: number[] = [];
+          if (allIslands) {
+            for (let i = 0; i < islandsHere.islands.length; i += 1) candidateIdx.push(i);
+          } else {
+            const unsureBoxes = unsure.map(({ box }) => box);
+            for (let i = 0; i < islandsHere.islands.length; i += 1) {
+              const b = allBoxes[i];
+              if (unsureBoxes.some((box) => rectsMeet(b, box))) candidateIdx.push(i);
+            }
+          }
+          const isolated = new Uint8Array(candidateIdx.length).fill(1);
+          if (candidateIdx.length > 1) {
+            const order = candidateIdx.map((_, i) => i).sort((a, b) => allBoxes[candidateIdx[a]].min[0] - allBoxes[candidateIdx[b]].min[0]);
+            const pad = 0.1;
+            for (let oi = 0; oi < order.length; oi += 1) {
+              const a = order[oi];
+              const ba = allBoxes[candidateIdx[a]];
+              for (let oj = oi + 1; oj < order.length && allBoxes[candidateIdx[order[oj]]].min[0] - pad <= ba.max[0]; oj += 1) {
+                const b = order[oj];
+                const bb = allBoxes[candidateIdx[b]];
+                if (ba.min[1] - pad <= bb.max[1] && bb.min[1] - pad <= ba.max[1]) {
+                  isolated[a] = 0;
+                  isolated[b] = 0;
+                }
+              }
+            }
+          }
+          const activeIslands: CrossSection[] = [];
+          for (let i = 0; i < candidateIdx.length; i += 1) {
+            const idx = candidateIdx[i];
+            const island = islandsHere.islands[idx];
+            if (!isolated[i] || !isThickConvexIsland(island, allBoxes[idx], erode)) activeIslands.push(island);
+          }
           const hardlyAny = options.minArea * 0.5;
-          const thinArea = thin.area();
+          let thinArea = 0;
+          let thin: CrossSection | null = null;
+          if (activeIslands.length) {
+            const cut = activeIslands.length === islandsHere.islands.length && allIslands
+              ? section
+              : activeIslands.length === 1
+                ? activeIslands[0]
+                : keep(runtime.CrossSection.compose(activeIslands));
+            const eroded = keep(cut.offset(-erode, "Round", 2, 32));
+            thin = eroded.isEmpty() ? cut : keep(cut.subtract(keep(eroded.offset(erode + 0.02, "Miter", 2, 32))));
+            thinArea = thin.area();
+          }
           for (const stand of unsure) stand.wallsFine = thinArea < hardlyAny;
-          if (thinArea >= hardlyAny) {
+          if (thin && thinArea >= hardlyAny) {
             const places = new CutIslands(thin.decompose().map(keep));
             for (const place of places.islands) {
               const placeArea = place.area();
@@ -1233,6 +1279,236 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
       }
     }
   }
+}
+
+/**
+ * True when `ring` (in CCW order if `sign === 1`, CW if `sign === -1`) is a simple convex polygon whose signed
+ * inward distance from `(cx, cy)` to every edge is `> minDist`, and (when `checkMiter > 0`) no chain of edges
+ * of cumulative length `<= 2.5 * checkMiter` turns by more than 90 deg (miter factor <= sqrt(2) < 2).
+ */
+const MAX_CONVEX_WOBBLE = 0.005;
+
+/**
+ * Computes a CCW convex hull for an almost-convex simple ring (CCW if `sign === 1`, CW if `sign === -1`)
+ * in O(n) time, verifying that every original vertex lies inside the hull within `MAX_CONVEX_WOBBLE` mm
+ * of its spanning hull edge. Returns `null` if the ring has any real concavity (> `MAX_CONVEX_WOBBLE`).
+ */
+function almostConvexHull(ring: readonly [number, number][], sign: 1 | -1): [number, number][] | null {
+  const n = ring.length;
+  if (n < 3) return null;
+  const pts: [number, number][] = sign === 1 ? (ring as [number, number][]) : [...ring].reverse();
+  let start = 0;
+  for (let i = 1; i < n; i += 1) {
+    if (pts[i][1] < pts[start][1] || (pts[i][1] === pts[start][1] && pts[i][0] < pts[start][0])) start = i;
+  }
+  const stack: number[] = [];
+  for (let step = 0; step < n; step += 1) {
+    const idx = (start + step) % n;
+    const p = pts[idx];
+    while (stack.length >= 2) {
+      const a = pts[stack[stack.length - 2]];
+      const b = pts[stack[stack.length - 1]];
+      if ((b[0] - a[0]) * (p[1] - b[1]) - (b[1] - a[1]) * (p[0] - b[0]) <= 0) stack.pop();
+      else break;
+    }
+    stack.push(idx);
+  }
+  // Close the wrap-around corner at `start`.
+  const p0 = pts[stack[0]];
+  while (stack.length >= 3) {
+    const a = pts[stack[stack.length - 2]];
+    const b = pts[stack[stack.length - 1]];
+    if ((b[0] - a[0]) * (p0[1] - b[1]) - (b[1] - a[1]) * (p0[0] - b[0]) <= 0) stack.pop();
+    else break;
+  }
+  const m = stack.length;
+  if (m < 3) return null;
+  // Verify every skipped vertex lies inside the rectangle [0, len] x [0, MAX_CONVEX_WOBBLE] of its hull edge.
+  for (let k = 0; k < m; k += 1) {
+    const from = stack[k];
+    const to = stack[(k + 1) % m];
+    let cur = (from + 1) % n;
+    if (cur === to) continue;
+    const a = pts[from];
+    const b = pts[to];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    if (!(len > 1e-9)) return null;
+    const ux = dx / len;
+    const uy = dy / len;
+    while (cur !== to) {
+      const p = pts[cur];
+      const rx = p[0] - a[0];
+      const ry = p[1] - a[1];
+      const proj = rx * ux + ry * uy;
+      const inward = rx * (-uy) + ry * ux;
+      if (proj < -1e-6 || proj > len + 1e-6 || inward < 0 || inward > MAX_CONVEX_WOBBLE) return null;
+      cur = (cur + 1) % n;
+    }
+  }
+  const hull: [number, number][] = new Array(m);
+  for (let k = 0; k < m; k += 1) hull[k] = pts[stack[k]];
+  return hull;
+}
+
+/**
+ * True when `ring` (CCW) is a simple convex polygon whose signed inward distance from `(cx, cy)` to every edge
+ * is `> minDist`, and (when `checkMiter > 0`) no chain of edges of cumulative length `<= 2.5 * checkMiter` turns
+ * by more than ~87 deg (miter factor <= 1.46 < 2).
+ */
+function convexRingMetrics(ring: readonly [number, number][], cx: number, cy: number, minDist: number, checkMiter: number): { ok: boolean; ux?: Float64Array; uy?: Float64Array } {
+  const n = ring.length;
+  if (n < 3) return { ok: false };
+  const lengths = new Float64Array(n);
+  const ux = new Float64Array(n);
+  const uy = new Float64Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const a = ring[i];
+    const b = ring[(i + 1) % n];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    if (!(len > 1e-9)) return { ok: false };
+    lengths[i] = len;
+    ux[i] = dx / len;
+    uy[i] = dy / len;
+    // Signed inward distance from (cx, cy) to edge (positive inside a CCW ring).
+    const dist = (cx - a[0]) * (-uy[i]) + (cy - a[1]) * ux[i];
+    if (!(dist > minDist)) return { ok: false };
+  }
+  let totalTurn = 0;
+  for (let i = 0; i < n; i += 1) {
+    const prev = (i + n - 1) % n;
+    const cross = ux[prev] * uy[i] - uy[prev] * ux[i];
+    const dot = ux[prev] * ux[i] + uy[prev] * uy[i];
+    if (cross < 0) return { ok: false };
+    if (checkMiter > 0 && dot < -0.05) return { ok: false };
+    totalTurn += Math.atan2(cross, dot);
+  }
+  if (Math.abs(totalTurn - 2 * Math.PI) > 1e-3) return { ok: false };
+  if (checkMiter > 0) {
+    // Any collapsed chain of edges under inward erosion by `checkMiter` with total turn <= 90 deg has arc length <= 2 * checkMiter.
+    // Check with 2.5x margin that no edge pair separated by <= 2.5 * checkMiter turns by more than ~87 deg (dot < -0.05).
+    const maxArc = 2.5 * checkMiter;
+    let totalPerim = 0;
+    for (let i = 0; i < n; i += 1) totalPerim += lengths[i];
+    if (!(totalPerim > maxArc)) return { ok: false };
+    let j = 0;
+    let arc = 0;
+    for (let i = 0; i < n; i += 1) {
+      if (j === i) {
+        j = (i + 1) % n;
+        arc = 0;
+      }
+      while (j !== i) {
+        const dot = ux[i] * ux[j] + uy[i] * uy[j];
+        if (dot < -0.05) return { ok: false };
+        const nextArc = arc + lengths[j];
+        if (nextArc > maxArc) break;
+        arc = nextArc;
+        j = (j + 1) % n;
+      }
+      if (j !== (i + 1) % n) arc -= lengths[(i + 1) % n];
+    }
+  }
+  return { ok: true, ux, uy };
+}
+
+/**
+ * True when every vertex of convex CCW `inner` lies at distance `> margin` inside every edge of convex CCW `outer`,
+ * checked in O(|outer| + |inner|) via monotone support-vertex advance along `inner`.
+ */
+function convexHoleClearance(outer: readonly [number, number][], ux: Float64Array, uy: Float64Array, inner: readonly [number, number][], margin: number): boolean {
+  const n = outer.length;
+  const m = inner.length;
+  // Find exact support vertex of `inner` for edge 0's outward normal (uy[0], -ux[0]).
+  let k = 0;
+  let best = -Infinity;
+  const nx0 = uy[0];
+  const ny0 = -ux[0];
+  for (let j = 0; j < m; j += 1) {
+    const p = inner[j][0] * nx0 + inner[j][1] * ny0;
+    if (p > best) {
+      best = p;
+      k = j;
+    }
+  }
+  for (let i = 0; i < n; i += 1) {
+    const nx = uy[i];
+    const ny = -ux[i];
+    const h = outer[i][0] * nx + outer[i][1] * ny;
+    let cur = inner[k][0] * nx + inner[k][1] * ny;
+    // Both `outer` and `inner` are CCW, so as `outer` normals rotate CCW, `inner`'s support vertex advances forward.
+    for (let step = 0; step < m; step += 1) {
+      const next = (k + 1) % m;
+      const val = inner[next][0] * nx + inner[next][1] * ny;
+      if (val >= cur) {
+        cur = val;
+        k = next;
+      } else {
+        break;
+      }
+    }
+    if (!(h - cur > margin)) return false;
+  }
+  return true;
+}
+
+function ringCentroid(ring: readonly [number, number][]): [number, number] {
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < ring.length; i += 1) {
+    cx += ring[i][0];
+    cy += ring[i][1];
+  }
+  return [cx / ring.length, cy / ring.length];
+}
+
+function ringSignedArea2(ring: readonly [number, number][]): number {
+  let area2 = 0;
+  for (let i = 0; i < ring.length; i += 1) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    area2 += a[0] * b[1] - b[0] * a[1];
+  }
+  return area2;
+}
+
+/**
+ * True when `island` is mathematically guaranteed to satisfy `island.subtract(eroded.offset(erode + 0.02, "Miter")) === empty`:
+ * either (1) a single thick almost-convex CCW polygon (concavity <= 0.005 mm) whose surviving corners under
+ * `-(erode + 0.005)` all have miter factor < 2, or (2) a thick almost-convex CCW outer ring containing a single
+ * almost-convex CW hole separated from the outer ring by > 2*erode + 0.1 mm (with `erode <= 1.5` so Round chord
+ * sag <= 0.0072 mm and `0.02 - sag - 0.005 > 0.007 mm`).
+ */
+export function isThickConvexIsland(island: CrossSection, box: Rect, erode: number): boolean {
+  const minSpan = 2 * erode + 0.1;
+  if (box.max[0] - box.min[0] <= minSpan || box.max[1] - box.min[1] <= minSpan) return false;
+  const contours = island.numContour();
+  if (contours !== 1 && (contours !== 2 || erode > 1.5)) return false;
+  const polys = island.toPolygons();
+  if (polys.length !== contours) return false;
+  const erodeEff = erode + MAX_CONVEX_WOBBLE;
+  if (contours === 1) {
+    const hull = almostConvexHull(polys[0], 1);
+    if (!hull || hull.length < 4) return false;
+    const [cx, cy] = ringCentroid(hull);
+    return convexRingMetrics(hull, cx, cy, erodeEff + 0.05, erodeEff).ok;
+  }
+  const a0 = ringSignedArea2(polys[0]);
+  const a1 = ringSignedArea2(polys[1]);
+  const outerRaw = a0 > 0 && a1 < 0 ? polys[0] : a1 > 0 && a0 < 0 ? polys[1] : null;
+  const innerRaw = outerRaw === polys[0] ? polys[1] : outerRaw === polys[1] ? polys[0] : null;
+  if (!outerRaw || !innerRaw) return false;
+  const outer = almostConvexHull(outerRaw, 1);
+  const inner = almostConvexHull(innerRaw, -1);
+  if (!outer || !inner || outer.length < 4 || inner.length < 3) return false;
+  const [cx, cy] = ringCentroid(inner);
+  if (!convexRingMetrics(inner, cx, cy, 1e-6, 0).ok) return false;
+  const outerRes = convexRingMetrics(outer, cx, cy, 2 * erodeEff + 0.1, erodeEff);
+  if (!outerRes.ok || !outerRes.ux || !outerRes.uy) return false;
+  return convexHoleClearance(outer, outerRes.ux, outerRes.uy, inner, 2 * erodeEff + 0.1);
 }
 
 /** The layer a height lies in, counted from 1 (the first for anything below the plate). */
