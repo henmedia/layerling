@@ -2565,7 +2565,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "stencilBridges.unheld": "{count} delen zijn met deze breedte niet te bereiken.",
   "stencilBridges.unheldOne": "1 deel is met deze breedte niet te bereiken.",
   "stencilBridges.replaced": "De {count} eerder gemaakte bruggen worden vervangen.",
-  "stencilBridges.replacedOne": "De 1 eerder gemaakte brug wordt vervangen.",
+  "stencilBridges.replacedOne": "De eerder gemaakte brug wordt vervangen.",
   "stencilBridges.width": "Brugbreedte",
   "stencilBridges.count": "Bruggen per deel",
   "stencilBridges.height": "Hoogte van de bruggen",

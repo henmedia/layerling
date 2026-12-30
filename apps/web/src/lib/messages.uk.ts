@@ -2722,7 +2722,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "stencilBridges.replaced.one": "Створену раніше {count} перемичку буде замінено.",
   "stencilBridges.replaced.few": "Створені раніше {count} перемички буде замінено.",
   "stencilBridges.replaced.many": "Створені раніше {count} перемичок буде замінено.",
-  "stencilBridges.replacedOne": "Створену раніше 1 перемичку буде замінено.",
+  "stencilBridges.replacedOne": "Створену раніше перемичку буде замінено.",
   "stencilBridges.width": "Ширина перемички",
   "stencilBridges.count": "Перемичок на частину",
   "stencilBridges.height": "Висота перемички",

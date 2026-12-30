@@ -2867,7 +2867,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "stencilBridges.unheldOne": "Při této šířce nelze dosáhnout 1 části.",
   "stencilBridges.replaced": "Dřívější můstky ({count}) budou nahrazeny.",
   "stencilBridges.replaced.few": "Dřívější {count} můstky budou nahrazeny.",
-  "stencilBridges.replacedOne": "Dřívější 1 můstek bude nahrazen.",
+  "stencilBridges.replacedOne": "Dřívější můstek bude nahrazen.",
   "stencilBridges.width": "Šířka můstku",
   "stencilBridges.count": "Můstky na část",
   "stencilBridges.height": "Výška můstků",

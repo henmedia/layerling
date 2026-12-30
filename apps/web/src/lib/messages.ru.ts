@@ -2733,7 +2733,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "stencilBridges.replaced.one": "Прежняя {count} перемычка будет заменена.",
   "stencilBridges.replaced.few": "Прежние {count} перемычки будут заменены.",
   "stencilBridges.replaced.many": "Прежние {count} перемычек будут заменены.",
-  "stencilBridges.replacedOne": "Прежняя 1 перемычка будет заменена.",
+  "stencilBridges.replacedOne": "Прежняя перемычка будет заменена.",
   "stencilBridges.width": "Ширина перемычки",
   "stencilBridges.count": "Перемычек на часть",
   "stencilBridges.height": "Высота перемычек",

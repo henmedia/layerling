@@ -2652,7 +2652,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "stencilBridges.replaced": "Wcześniejsze mostki ({count}) zostaną zastąpione.",
   "stencilBridges.replaced.few": "Wcześniejsze {count} mostki zostaną zastąpione.",
   "stencilBridges.replaced.many": "Wcześniejszych {count} mostków zostanie zastąpionych.",
-  "stencilBridges.replacedOne": "Wcześniejszy 1 mostek zostanie zastąpiony.",
+  "stencilBridges.replacedOne": "Wcześniejszy mostek zostanie zastąpiony.",
   "stencilBridges.width": "Szerokość mostka",
   "stencilBridges.count": "Mostki na część",
   "stencilBridges.height": "Wysokość mostków",

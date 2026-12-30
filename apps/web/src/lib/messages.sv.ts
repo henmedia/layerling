@@ -2638,7 +2638,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "stencilBridges.unheld": "{count} delar kan inte nås med den här bredden.",
   "stencilBridges.unheldOne": "1 del kan inte nås med den här bredden.",
   "stencilBridges.replaced": "De {count} tidigare bryggorna ersätts.",
-  "stencilBridges.replacedOne": "Den 1 tidigare bryggan ersätts.",
+  "stencilBridges.replacedOne": "Den tidigare bryggan ersätts.",
   "stencilBridges.width": "Bryggbredd",
   "stencilBridges.count": "Bryggor per del",
   "stencilBridges.height": "Brygghöjd",
