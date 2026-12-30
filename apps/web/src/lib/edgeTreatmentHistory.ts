@@ -356,9 +356,9 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const paramsSized = resized
     ? scaledRestoredParamsPatch(before, stretch)
     : null;
-  const nextWidth = sized?.width ?? width;
-  const nextDepth = sized?.depth ?? depth;
-  const nextHeight = sized?.height ?? height;
+  const nextWidth = paramsSized?.width ?? sized?.width ?? width;
+  const nextDepth = paramsSized?.depth ?? sized?.depth ?? depth;
+  const nextHeight = paramsSized?.height ?? sized?.height ?? height;
   const toggleMirror = (beforeValue: boolean | undefined, currentValue: boolean | undefined, appliedValue: boolean | undefined) => (
     Boolean(beforeValue) !== (Boolean(currentValue) !== Boolean(appliedValue))
   ) || undefined;
@@ -412,19 +412,24 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     restored.z += rise.z;
     restored.elevation = (restored.elevation ?? 0) + rise.y;
   }
+  const canonical = canonicalizeShape(Boolean(before.hole) !== Boolean(shape.hole) ? withHoleMode(restored, Boolean(shape.hole)) : restored);
+  const centered = offset && Math.abs(canonical.height - restored.height) > 1e-9
+    ? canonicalizeShape({ ...canonical, elevation: (canonical.elevation ?? 0) - (canonical.height - restored.height) / 2 })
+    : canonical;
   // Keep the body's current rotation pivot in world space, or clear it if it was removed after the step.
   const pivot = shapePivotWorld(shape);
   if (pivot) {
-    const nextPivot = shapePivotFromWorld(restored, pivot);
-    if (nextPivot.every(Number.isFinite)) restored.rotationPivot = nextPivot;
-    else delete restored.rotationPivot;
-  } else if (restored.rotationPivot !== undefined) {
-    delete restored.rotationPivot;
+    const nextPivot = shapePivotFromWorld(centered, pivot);
+    if (nextPivot.every(Number.isFinite)) return canonicalizeShape({ ...centered, rotationPivot: nextPivot });
+    if (centered.rotationPivot !== undefined) {
+      const { rotationPivot: _removed, ...withoutPivot } = centered;
+      return canonicalizeShape(withoutPivot);
+    }
+  } else if (centered.rotationPivot !== undefined) {
+    const { rotationPivot: _removed, ...withoutPivot } = centered;
+    return canonicalizeShape(withoutPivot);
   }
-  // The body was switched between solid and hole after the step was laid (Offset's solid copy of a hole group, or the
-  // Solid/Hole switch on a treated group): the parts kept in the picture still had the old mode, so a solid group
-  // came apart into holes when it was ungrouped (Antigravity round 35).
-  return canonicalizeShape(Boolean(before.hole) !== Boolean(shape.hole) ? withHoleMode(restored, Boolean(shape.hole)) : restored);
+  return centered;
 }
 
 /**
