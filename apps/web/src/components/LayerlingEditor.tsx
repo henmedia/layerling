@@ -316,6 +316,7 @@ import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAd
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
+import { scheduleWhenIdle } from "@/lib/inputPause";
 import { DEFAULT_IMPORT_COLOR, takeImportSvgSize } from "@/lib/importPreferences";
 import { normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
 import { normalizeSlotEndRatio } from "@/lib/slotGeometry";
@@ -6563,28 +6564,31 @@ export function LayerlingEditor({
       return false;
     };
 
-    let idleId: number | null = null;
+    let cancelIdle: (() => void) | null = null;
     let retryTimer: number | null = null;
-    const runCapture = () => {
-      void capture().then((captured) => {
-        if (!captured) {
-          retryTimer = window.setTimeout(() => void capture(), 650);
+    const scheduleCapture = () => {
+      cancelIdle?.();
+      cancelIdle = scheduleWhenIdle(() => {
+        cancelIdle = null;
+        if (stopped || projectSnapshotRunRef.current !== runId || historyViewStateRef.current) return;
+        if (projectInteractionActiveRef.current) {
+          retryTimer = window.setTimeout(scheduleCapture, 650);
+          return;
         }
+        void capture().then((captured) => {
+          if (!captured && !stopped) {
+            retryTimer = window.setTimeout(scheduleCapture, 650);
+          }
+        });
       });
     };
-    const captureTimer = window.setTimeout(() => {
-      if ("requestIdleCallback" in window) {
-        idleId = window.requestIdleCallback(runCapture, { timeout: 1200 });
-      } else {
-        runCapture();
-      }
-    }, PROJECT_THUMBNAIL_IDLE_MS);
+    const captureTimer = window.setTimeout(scheduleCapture, PROJECT_THUMBNAIL_IDLE_MS);
     return () => {
       stopped = true;
       uploadController?.abort();
       window.clearTimeout(captureTimer);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
-      if (idleId !== null && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      cancelIdle?.();
     };
   }, [historyViewState, onProjectSnapshot, projectId, projectInteractionActive, shapes, thumbnailMissingCheck]);
 
@@ -33472,6 +33476,15 @@ export function LayerlingEditor({
   /** So lange wartet ein Speichern auf das Bild der Ansicht. */
   const SERVER_SAVE_PICTURE_MS = 5000;
   const serverSaveTimerRef = useRef<number | null>(null);
+  const serverSaveIdleCancelRef = useRef<(() => void) | null>(null);
+  const clearServerSaveSchedule = useCallback(() => {
+    if (serverSaveTimerRef.current !== null) {
+      window.clearTimeout(serverSaveTimerRef.current);
+      serverSaveTimerRef.current = null;
+    }
+    serverSaveIdleCancelRef.current?.();
+    serverSaveIdleCancelRef.current = null;
+  }, []);
   const serverSavePendingRef = useRef(false);
   const serverSaveRunningRef = useRef(false);
   const serverSaveStoppedRef = useRef(false);
@@ -33510,12 +33523,15 @@ export function LayerlingEditor({
    * leeren Datei fiel.
    */
   const scheduleServerSaveRetry = useCallback((delay: number) => {
-    if (serverSaveTimerRef.current !== null) window.clearTimeout(serverSaveTimerRef.current);
+    clearServerSaveSchedule();
     serverSaveTimerRef.current = window.setTimeout(() => {
       serverSaveTimerRef.current = null;
-      void saveToServerRef.current();
+      serverSaveIdleCancelRef.current = scheduleWhenIdle(() => {
+        serverSaveIdleCancelRef.current = null;
+        void saveToServerRef.current();
+      });
     }, delay);
-  }, []);
+  }, [clearServerSaveSchedule]);
 
   const saveToServerNow = useCallback(async () => {
     const saveSharedProject = parentCallbacksRef.current.onSaveSharedProject;
@@ -33699,12 +33715,15 @@ export function LayerlingEditor({
     serverSavePendingRef.current = true;
     // A change is a new design to save: it is tried at once again, not after the wait of the last failure.
     serverSaveFailuresRef.current = 0;
-    if (serverSaveTimerRef.current !== null) window.clearTimeout(serverSaveTimerRef.current);
+    clearServerSaveSchedule();
     serverSaveTimerRef.current = window.setTimeout(() => {
       serverSaveTimerRef.current = null;
-      void saveToServerRef.current();
+      serverSaveIdleCancelRef.current = scheduleWhenIdle(() => {
+        serverSaveIdleCancelRef.current = null;
+        void saveToServerRef.current();
+      });
     }, SERVER_SAVE_IDLE_MS);
-  }, [notes, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
+  }, [clearServerSaveSchedule, notes, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
 
   // The start page reads the server file only once a change made here is in it, if that can go now: not after a failure.
   useEffect(() => {
@@ -33728,10 +33747,10 @@ export function LayerlingEditor({
     serverSaveEditorGoneRef.current = false;
     return () => {
       serverSaveEditorGoneRef.current = true;
-      if (serverSaveTimerRef.current !== null) window.clearTimeout(serverSaveTimerRef.current);
+      clearServerSaveSchedule();
       void saveToServerRef.current();
     };
-  }, []);
+  }, [clearServerSaveSchedule]);
   // With a change still owed to the server, the picture for it is taken here: a layout clean-up runs before the view
   // is taken off the page, the one above after it. Without a picture (the view hidden, or gone already) the last one
   // kept of this design is used.
@@ -33758,8 +33777,10 @@ export function LayerlingEditor({
    * schon weg war. Hier gibt es kein Abbruchsignal - der Upload gehoert der
    * Seite darueber und ueberlebt dieses Bauteil.
    */
+  const flushProjectSnapshotInFlightRef = useRef(false);
   const flushProjectSnapshot = useCallback(async ({ evenIfUnchanged = false } = {}) => {
     if (!projectId || !onProjectSnapshot || typeof window === "undefined" || historyViewStateRef.current) return;
+    if (flushProjectSnapshotInFlightRef.current) return;
     const currentShapes = shapesRef.current;
     const sceneKey = { projectId, fingerprint: projectShapesFingerprint(currentShapes) };
     // Leaving takes the picture even when no shape changed: zooming or turning
@@ -33767,16 +33788,27 @@ export function LayerlingEditor({
     // view from the last edit (#90). Not while the design is still loading.
     const known = lastProjectSnapshotRef.current?.projectId === projectId && !projectHydratingRef.current;
     if (!(evenIfUnchanged && known) && !projectThumbnailSceneChanged(lastProjectSnapshotRef.current, sceneKey)) return;
-    const image = window.layerlingCaptureCanvasAsync
-      ? await window.layerlingCaptureCanvasAsync()
-      : window.layerlingCaptureCanvas?.() ?? "";
-    if (projectInfoRef.current.projectId !== projectId) return;
-    if (historyViewStateRef.current) return;
-    if (!image || image.length <= 100) return;
-    if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
-    lastProjectSnapshotRef.current = sceneKey;
-    void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: currentShapes.length })).catch(() => {});
+    flushProjectSnapshotInFlightRef.current = true;
+    try {
+      const image = window.layerlingCaptureCanvasAsync
+        ? await window.layerlingCaptureCanvasAsync()
+        : window.layerlingCaptureCanvas?.() ?? "";
+      if (projectInfoRef.current.projectId !== projectId) return;
+      if (historyViewStateRef.current) return;
+      if (!image || image.length <= 100) return;
+      if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
+      lastProjectSnapshotRef.current = sceneKey;
+      void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: currentShapes.length })).catch(() => {});
+    } finally {
+      flushProjectSnapshotInFlightRef.current = false;
+    }
   }, [onProjectSnapshot, projectId]);
+  const flushProjectSnapshotRef = useRef(flushProjectSnapshot);
+  flushProjectSnapshotRef.current = flushProjectSnapshot;
+  // If the editor unmounts while an idle thumbnail capture was still waiting, take the picture before the view goes away.
+  useLayoutEffect(() => () => {
+    void flushProjectSnapshotRef.current();
+  }, []);
 
   /**
    * Das Haus fuehrt zur Uebersicht - erst ist das Bild an der Reihe, aber es
@@ -33838,10 +33870,7 @@ export function LayerlingEditor({
     // die Arbeitsflaeche verlaesst, ist fertig - dann soll er hochgeladen
     // werden, nicht gleich. Der Editor bleibt dabei im Baum stehen, also
     // greift das Aufraeumen beim Abbau hier gar nicht.
-    if (serverSaveTimerRef.current !== null) {
-      window.clearTimeout(serverSaveTimerRef.current);
-      serverSaveTimerRef.current = null;
-    }
+    clearServerSaveSchedule();
     // A save still waiting for its pause goes now, before the start page may remove the design.
     sketchDraftWriteRef.current?.();
     saveProjectShapesNow();
@@ -33850,7 +33879,7 @@ export function LayerlingEditor({
     const waitSnapshot = flushProjectSnapshot({ evenIfUnchanged: true });
     const waitServerCapture = serverSaveCaptureRef.current;
     void (waitServerCapture ? Promise.allSettled([waitSnapshot, waitServerCapture]) : waitSnapshot).finally(leave);
-  }, [countDesignItems, flushProjectSnapshot, saveProjectShapesNow]);
+  }, [clearServerSaveSchedule, countDesignItems, flushProjectSnapshot, saveProjectShapesNow]);
   leaveEditorCallbackRef.current = leaveEditor;
 
   const leaveToDashboard = useCallback(() => {
