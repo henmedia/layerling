@@ -2840,7 +2840,8 @@ export function makeShapeFromAsset(
     pipeFittingType: pipeFittingStart.type,
     pipeFittingCurvedBranch: pipeFittingHasBranch(pipeFittingStart.type) && pipeFittingStart.curvedBranch ? true : undefined,
     pipeFittingAngle: pipeFittingStart.type === "elbow" || pipeFittingStart.type === "wye" ? pipeFittingStart.angle : undefined,
-    pipeFittingBendRadius: (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && customization.pipeFittingBendRadius !== undefined ? pipeFittingStart.bendRadius : undefined,
+    // Unset, it follows the pipe; a U-bend made to a width has it from there.
+    pipeFittingBendRadius: (pipeFittingStart.type === "elbow" || pipeFittingStart.curvedBranch) && (customization.pipeFittingBendRadius !== undefined || pipeFittingStart.bendRadius !== pipeFittingPlan(customization).bendRadius) ? pipeFittingStart.bendRadius : undefined,
     pipeFittingMiddleLength: pipeFittingStart.type === "coupler" ? pipeFittingStart.middleLength : undefined,
     pipeFittingWall: pipeFittingStart.wall,
     pipeFittingClearance: pipeFittingStart.clearance,

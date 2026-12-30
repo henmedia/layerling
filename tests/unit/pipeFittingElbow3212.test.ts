@@ -225,6 +225,51 @@ describe("pulling an elbow to a size", () => {
     expect(make({ pipeFittingEndACentre: 304.8, width: 150 })).toMatchObject({ width: expect.closeTo(150, 1), pipeFittingEndACentre: 304.8 });
   });
 
+  it("makes a new U-bend with the width asked for", () => {
+    for (const angle of [160, 175, 180]) {
+      const made = makeShapeFromAsset(asset, { x: 0, z: 0 }, { pipeFittingType: "elbow", pipeFittingAngle: angle, width: 220 });
+      expect(made.width).toBeCloseTo(220, 1);
+      expect(pipeFittingPlan(pipeFittingFieldsOf(made)).width).toBe(made.width);
+    }
+    expect(makeShapeFromAsset(asset, { x: 0, z: 0 }, { pipeFittingType: "elbow", pipeFittingAngle: 180 }).pipeFittingBendRadius).toBeUndefined();
+  });
+
+  it("does not shorten an end for nothing when the other one is named", () => {
+    const params = { height: 140, pipeFittingEndBLength: 100 };
+    expect(pipeFittingMcpUpdatePatch(start({ pipeFittingAngle: 180, pipeFittingEndALength: 100, pipeFittingEndBLength: 100 }), params, params).pipeFittingEndALength).toBe(100);
+    const other = { height: 110, pipeFittingEndBLength: 60 };
+    expect(pipeFittingMcpUpdatePatch(start({ pipeFittingAngle: 180, pipeFittingEndALength: 100, pipeFittingEndBLength: 60 }), other, other).pipeFittingEndALength).toBeCloseTo(60, 1);
+  });
+
+  it("reaches both sizes, or an end stands at its limit, for elbows of all kinds", () => {
+    let seed = 7;
+    const random = (from: number, to: number) => { seed = (seed * 16807) % 2147483647; return Math.round((from + (seed / 2147483647) * (to - from)) * 100) / 100; };
+    const missed: string[] = [];
+    for (let i = 0; i < 1500; i += 1) {
+      const fields: PipeFittingFields = {
+        pipeFittingAngle: random(15, 180), pipeFittingEndADiameter: random(12, 110), pipeFittingEndBDiameter: random(12, 110),
+        pipeFittingEndALength: random(15, 90), pipeFittingEndBLength: random(15, 90),
+        pipeFittingEndAConnection: random(0, 1) < 0.5 ? "socket" : "spigot", pipeFittingEndBConnection: random(0, 1) < 0.5 ? "socket" : "spigot",
+        ...(random(0, 1) < 0.5 ? { pipeFittingEndACentre: random(100, 400) } : {}), ...(random(0, 1) < 0.5 ? { pipeFittingEndBCentre: random(100, 400) } : {}),
+      };
+      const shape = start(fields);
+      const wanted = { width: Math.round(shape.width! * random(0.95, 1.2) * 100) / 100, height: Math.round(shape.height * random(0.95, 1.2) * 100) / 100 };
+      // A size that is there already is no request.
+      if (Math.abs(wanted.height - shape.height) < 0.01) continue;
+      const got = pipeFittingSizedPatch(shape, wanted);
+      const plan = pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...got }));
+      expect([plan.width, plan.height]).toEqual([got.width, got.height]);
+      const atLimit = [plan.ends.a, plan.ends.b].some((end) => end.length + end.straight <= 5.001 || end.length + end.straight >= 199.99) || plan.bendRadius <= plan.limits.minBendRadius + 0.001 || plan.bendRadius >= plan.limits.maxBendRadius - 0.001;
+      if (!atLimit && Math.abs(got.height! - wanted.height) > 0.05) missed.push(`height ${JSON.stringify({ ...fields, wanted, got: [got.width, got.height] })}`);
+      // Where the width alone makes it higher than asked for, end B sets both: then the height counts.
+      const wide = pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...pipeFittingSizedPatch(shape, { width: wanted.width }) }));
+      // The body itself can be wider than asked for, and end A alone may have to be longer than it can be.
+      const canBoth = Math.abs(wide.width - wanted.width) < 0.05 && wide.height < wanted.height && (wide.ends.a.straight > 0 || wide.ends.a.length + wide.yOffset + wanted.height - wide.height < 200);
+      if (!atLimit && canBoth && Math.abs(got.width! - wanted.width) > 0.05) missed.push(`width ${JSON.stringify({ ...fields, wanted, got: [got.width, got.height] })}`);
+    }
+    expect(missed.length, missed.slice(0, 4).join("\n")).toBe(0);
+  });
+
   it("keeps the socket depth of an end with a straight piece until that is used up", () => {
     const shape = start({ pipeFittingEndACentre: 200 });
     expect(pipeFittingSizedPatch(shape, { height: shape.height - 50 })).toMatchObject({ pipeFittingEndALength: 25, pipeFittingEndACentre: 150 });

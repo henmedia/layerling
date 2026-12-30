@@ -945,21 +945,32 @@ function elbowHeightEdits(shape: WorkplaneShape, wantedHeight: number, named: El
     const down = -Math.cos(plan.angleRad);
     // How far end B's lowest point lies above end A's rim (below it: negative).
     const lead = elbowEndBLead(plan);
-    const freeA = !named.a && (missing < 0 || elbowReach(a) < elbowMaxReach(a) - 1e-4);
-    const freeB = !named.b && (missing < 0 || elbowReach(b) < elbowMaxReach(b) - 1e-4);
+    if (missing < 0) {
+      // Lower: the foot it stands on gets shorter as far as the other one, then both together, as far as both can.
+      const roomA = named.a ? 0 : elbowReach(a) - PIPE_FITTING_MIN_LENGTH;
+      const roomB = named.b ? 0 : (elbowReach(b) - PIPE_FITTING_MIN_LENGTH) * down;
+      const onA = lead >= -0.01;
+      const onB = lead <= 0.01;
+      const less = Math.min(-missing, onA ? roomA : Infinity, onB ? roomB : Infinity, onA && onB ? Infinity : Math.abs(lead));
+      if (less < 1e-4) break;
+      if (onA) edits = { ...edits, ...elbowReachEdits(a, "a", elbowReach(a) - less) };
+      if (onB) edits = { ...edits, ...elbowReachEdits(b, "b", elbowReach(b) - less / down) };
+      continue;
+    }
+    const freeA = !named.a && elbowReach(a) < elbowMaxReach(a) - 1e-4;
+    const freeB = !named.b && elbowReach(b) < elbowMaxReach(b) - 1e-4;
     let moveA = freeA && lead >= -0.01;
     let moveB = freeB && lead <= 0.01;
     const goesPast = !moveA && !moveB;
     if (goesPast) {
-      // Only a lower foot can make it higher: where the one it stands on cannot get longer, the other goes past it.
-      if (missing < 0) break;
+      // Where the one it stands on cannot get longer, the other goes past it.
       moveA = freeA;
       moveB = freeB;
       if (!moveA && !moveB) break;
     }
     const before = edits;
-    if (moveA) edits = { ...edits, ...elbowReachEdits(a, "a", elbowReach(a) + missing + (missing > 0 ? Math.max(0, -lead) : 0)) };
-    if (moveB) edits = { ...edits, ...elbowReachEdits(b, "b", elbowReach(b) + (missing + (missing > 0 ? Math.max(0, lead) : 0)) / down) };
+    if (moveA) edits = { ...edits, ...elbowReachEdits(a, "a", elbowReach(a) + missing + Math.max(0, -lead)) };
+    if (moveB) edits = { ...edits, ...elbowReachEdits(b, "b", elbowReach(b) + (missing + Math.max(0, lead)) / down) };
     // Too short to get past even at its limit: it stays as it was, instead of growing for nothing.
     if (goesPast && pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...edits })).height <= plan.height + 1e-4) return before;
   }
@@ -1027,8 +1038,8 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
       const after = { ...shape, ...edits };
       const keep = elbowNamed(named);
       let heightEdits = elbowHeightEdits(after, wantedHeight, keep);
-      if (wantedWidth !== undefined && !keep.b && !elbowWidthFromBend(current)) {
-        // End B has just been given the width: end A alone makes the height, where it can.
+      if (wantedWidth !== undefined && !keep.b) {
+        // End B reaches sideways too and would change the width again: end A alone makes the height, where it can.
         const aOnly = elbowHeightEdits(after, wantedHeight, { ...keep, b: true });
         if (Math.abs(pipeFittingPlan(pipeFittingFieldsOf({ ...after, ...aOnly })).height - wantedHeight) < 0.01) heightEdits = aOnly;
       }
