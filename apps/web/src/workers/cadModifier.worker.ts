@@ -187,7 +187,44 @@ function cadShapeIsValid(cad: OcctKernel, shape: ShapeHandle) {
 function storedBrep(cad: OcctKernel, shape: ShapeHandle) {
   const bare = cad.copy(shape);
   try {
-    return cad.toBREP(bare);
+    const brep = cad.toBREP(bare);
+    if (typeof cad.fromBREP !== "function" || typeof cad.fixShape !== "function") return brep;
+    // ASCII BREP decimal formatting can nudge a razor-thin edge tolerance past BRepCheck's threshold on read-back;
+    // repair only in that rare case so already-valid bodies stay byte-identical.
+    let restored: ShapeHandle | null = null;
+    let roundTripValid = false;
+    try {
+      restored = cad.fromBREP(brep);
+      roundTripValid = cadShapeIsValid(cad, restored);
+    } catch (error) {
+      if (isFatalKernelFault(error)) throw error;
+    } finally {
+      if (restored !== null) releaseHandles(cad, [restored]);
+    }
+    if (roundTripValid || !cadShapeIsValid(cad, bare)) return brep;
+    let fixed: ShapeHandle | null = null;
+    let fixedRestored: ShapeHandle | null = null;
+    try {
+      fixed = cad.fixShape(bare);
+      if (!cadShapeIsValid(cad, fixed)) return brep;
+      const fixedBrep = cad.toBREP(fixed);
+      fixedRestored = cad.fromBREP(fixedBrep);
+      if (!cadShapeIsValid(cad, fixedRestored)) return brep;
+      const baseVol = Math.abs(cad.getVolume(bare));
+      const fixedVol = Math.abs(cad.getVolume(fixedRestored));
+      if (
+        cad.subShapeCount(fixedRestored, "solid") === cad.subShapeCount(bare, "solid") &&
+        cad.subShapeCount(fixedRestored, "face") === cad.subShapeCount(bare, "face") &&
+        Math.abs(fixedVol - baseVol) <= 1e-5 * Math.max(1, baseVol)
+      ) {
+        return fixedBrep;
+      }
+    } catch (error) {
+      if (isFatalKernelFault(error)) throw error;
+    } finally {
+      releaseHandles(cad, [fixedRestored, fixed].filter((h): h is ShapeHandle => h !== null));
+    }
+    return brep;
   } finally {
     cad.release(bare);
   }
