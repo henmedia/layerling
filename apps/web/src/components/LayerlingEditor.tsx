@@ -4373,7 +4373,7 @@ export function LayerlingEditor({
   const cableApplyRunRef = useRef(0);
   // Counts up when the lid or flexi panel closes: a lid or joints still being made for it are not laid in (Antigravity round 38).
   const lidApplyRunRef = useRef(0);
-  // Stops the kernel for the lid or the cut-out at work when its window is told to cancel (callOffToolWork).
+  // Stops what the tool window at work has in the workers when it is told to cancel (callOffToolWork).
   const toolWorkAbortRef = useRef<AbortController | null>(null);
   const flexiApplyRunRef = useRef(0);
   const faceToolApplyRunRef = useRef(0);
@@ -14127,7 +14127,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const sceneChanged = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
+    const sceneChanged = () => Boolean(cancel?.aborted) || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
     let piece: WorkplaneShape | null = null;
     if (keepBoth) {
       const part = parts[0];
@@ -14170,7 +14170,7 @@ export function LayerlingEditor({
       holes.push(hole);
     }
     const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
-    const signal = geometryAbortRef.current?.signal;
+    const signal = combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal;
     const initialResult = await buildGroupedShapeOffThread([host, ...holes], triangleLimit, signal, { checkLoose: "summary" });
     if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
     if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
@@ -14352,7 +14352,7 @@ export function LayerlingEditor({
    * or to `depth` mm as a sketch body set to hole and grouped with it. The punch stays where it is, to be moved, turned
    * and used again.
    */
-  const punchShape = useCallback(async (punch: WorkplaneShape, target: WorkplaneShape, axis: SectionPlaneAxis, clearance: number, depth?: number, removeLoose = false) => {
+  const punchShape = useCallback(async (punch: WorkplaneShape, target: WorkplaneShape, axis: SectionPlaneAxis, clearance: number, depth?: number, removeLoose = false, cancel?: AbortSignal) => {
     for (const shape of [punch, target]) {
       if (bodyLocked(shape)) throw new Error("Unlock both objects before punching one through the other");
       if (shape.hole || isNonSolidShape(shape)) throw new Error("Punching needs two solids");
@@ -14363,7 +14363,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const changed = () => Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
+    const changed = () => Boolean(cancel?.aborted) || Boolean(geometryAbortRef.current?.signal.aborted) || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
     const plan = punchPlan(await getManifoldRuntime(), madeToKeep(() => meshForShape(punch)), madeToKeep(() => meshForShape(target)), axis, clearance, depth);
     if (!plan.ok) {
       throw new Error(plan.problem === "miss"
@@ -14376,7 +14376,7 @@ export function LayerlingEditor({
     const hole = await punchHoleShape(plan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
     if (changed()) throw new Error(t("status.punchChanged"));
     const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
-    const signal = geometryAbortRef.current?.signal;
+    const signal = combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal;
     const initialResult = await buildGroupedShapeOffThread([target, hole], triangleLimit, signal, plan.through ? { checkLoose: "summary" } : undefined);
     if (changed()) throw new Error(t("status.punchChanged"));
     if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
@@ -14521,7 +14521,9 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void punchShape(punch, target, axis, clearance, appliedDepth, appliedRemoveLoose)
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
+    void punchShape(punch, target, axis, clearance, appliedDepth, appliedRemoveLoose, abort.signal)
       .then(({ group, ...news }) => {
         if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
@@ -14590,7 +14592,9 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint([found.opened.house]);
     const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void ruinedHouse(found.opened, found.result, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal)
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
+    void ruinedHouse(found.opened, found.result, workspaceSettingsRef.current.booleanTriangleLimit, combineAbortSignals(geometryAbortRef.current?.signal, abort.signal).signal)
       .then((ruin) => {
         if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
@@ -14623,7 +14627,7 @@ export function LayerlingEditor({
    * the MCP action uses.
    */
   // `stillWanted`: false once the panel that asked was closed meanwhile; nothing is laid in then, and nothing said.
-  const makeFlexi = useCallback(async (given?: Partial<Record<keyof FlexiOptions, unknown>>, only?: readonly WorkplaneShape[], stillWanted: () => boolean = () => true) => {
+  const makeFlexi = useCallback(async (given?: Partial<Record<keyof FlexiOptions, unknown>>, only?: readonly WorkplaneShape[], stillWanted: () => boolean = () => true, cancel?: AbortSignal) => {
     const fail = (message: string) => {
       if (stillWanted()) setNotice(message);
       return { ok: false as const, message };
@@ -14636,7 +14640,7 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("flexi.working"), true);
-    const result = await articulateShapesOffThread(targets, options, undefined, {
+    const result = await articulateShapesOffThread(targets, options, cancel, {
       units: workspaceSettingsRef.current.units,
       scale: workspaceSettingsRef.current.scale,
       accuracy: workspaceSettingsRef.current.accuracy,
@@ -14715,6 +14719,8 @@ export function LayerlingEditor({
     setFlexiTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = flexiApplyRunRef.current;
     const stillWanted = () => flexiApplyRunRef.current === run;
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
     void makeFlexi({
       axis: axis === "auto" ? undefined : axis,
       bend,
@@ -14724,7 +14730,7 @@ export function LayerlingEditor({
       size: autoSize ? undefined : size,
       start: evenLinks ? undefined : Math.min(start, endMax),
       end: evenLinks ? undefined : Math.min(end, endMax),
-    }, targets, stillWanted).then((result) => {
+    }, targets, stillWanted, abort.signal).then((result) => {
       if (droppedUnderHistory(sourceProjectId, flexiApplyRunRef, run)) return;
       if (!stillWanted()) return;
       if (result.ok) setFlexiTool(null);
@@ -14973,7 +14979,12 @@ export function LayerlingEditor({
     const geometry = await lidGeometryTargets(lidTargets, signal);
     if (changed()) return fail(t("lid.error.changed"));
     const twinned = geometry[0] !== lidTargets[0];
-    const result = await lidForShapesOffThread(geometry, options, undefined, workspaceSettingsRef.current);
+    // Called off, the worker's task never comes back: whoever waits for this lid is told so at once.
+    const result = await new Promise<Awaited<ReturnType<typeof lidForShapesOffThread>> | null>((resolve, reject) => {
+      signal?.addEventListener("abort", () => resolve(null), { once: true });
+      lidForShapesOffThread(geometry, options, signal, workspaceSettingsRef.current).then(resolve, reject);
+    });
+    if (!result) return { ok: false as const, message: "" };
     if (!result.lid) return fail(result.error);
     if (changed()) return fail(t("lid.error.changed"));
     // Magnets in the corners of a box with a Gridfinity floor must stay clear of its cells: the box is made larger or has fewer.
@@ -15337,6 +15348,8 @@ export function LayerlingEditor({
     const alone = (of: WorkplaneShape): WorkplaneShape => ({ ...of, id: createLocalId(`${of.id}-body`), hidden: false, pinnedSizes: undefined, pinnedSelections: undefined });
     // Whoever asked says what became of it; what is refused after this must not leave the line standing.
     const workDone = () => {
+      // Called off, the line has been replaced already; one standing now is a newer run's.
+      if (how.change && !wanted()) return;
       if (lids.length && noticeRef.current === t("lid.working")) dismissNotice();
     };
     const ownFailed = (error: unknown) => {
@@ -16026,7 +16039,7 @@ export function LayerlingEditor({
    * bent tube to change later (ungroup) and the body stays exact.
    */
   // `stillWanted`: false once the panel was closed meanwhile (Antigravity round 28); nothing is laid in then.
-  const makeCableChannel = useCallback(async (target: WorkplaneShape, path: Extract<CableChannelResult, { ok: true }>, _options: CableChannelOptions, stillWanted: () => boolean = () => true) => {
+  const makeCableChannel = useCallback(async (target: WorkplaneShape, path: Extract<CableChannelResult, { ok: true }>, _options: CableChannelOptions, stillWanted: () => boolean = () => true, cancel?: AbortSignal) => {
     const tubeAsset = toolbarShapeAssets.find((asset) => asset.kind === "bentTube");
     if (!tubeAsset) throw new Error(t("cable.error.kernel"));
     // Locked meanwhile (MCP, another tab's step): the body stays as it is (Antigravity round 34).
@@ -16042,7 +16055,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const result = await buildGroupedShapeOffThread([target, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    const result = await buildGroupedShapeOffThread([target, hole], workspaceSettingsRef.current.booleanTriangleLimit, combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal);
     // Not shown: the panel that asked is gone.
     if (!stillWanted() || geometryAbortRef.current?.signal.aborted) throw new Error("The cable channel was cancelled");
     if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) throw new Error(t("status.groupChanged"));
@@ -16182,7 +16195,9 @@ export function LayerlingEditor({
     setCableTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = cableApplyRunRef.current;
     const stillWanted = () => cableApplyRunRef.current === run;
-    void makeCableChannel(target, path, normalizeCableOptions(cableTool), stillWanted)
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
+    void makeCableChannel(target, path, normalizeCableOptions(cableTool), stillWanted, abort.signal)
       .then(() => {
         if (droppedUnderHistory(sourceProjectId, cableApplyRunRef, run)) return;
         if (stillWanted()) setCableTool(null);
@@ -18995,16 +19010,17 @@ export function LayerlingEditor({
    * The body grouped with its holes; with a frame along the edge (Discussion #1771) that group is grouped again with the
    * frame, so the holes stop where the frame starts and ungrouping still frees each step.
    */
-  const holePatternGroup = useCallback(async (source: WorkplaneShape, plan: HolePatternPlan) => {
+  const holePatternGroup = useCallback(async (source: WorkplaneShape, plan: HolePatternPlan, cancel?: AbortSignal) => {
+    const signal = combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal;
     const limit = workspaceSettingsRef.current.booleanTriangleLimit;
-    const inner = await buildGroupedShapeOffThread([source, ...plan.holes], limit, geometryAbortRef.current?.signal);
+    const inner = await buildGroupedShapeOffThread([source, ...plan.holes], limit, signal);
     if (!inner.group || (!plan.frame && !plan.topLayer)) return inner;
     let body = canonicalizeShape({ ...inner.group, groupOperation: "group" });
     // Each cut below may leave the body open as well: what all of them say is told (GP33-84).
     let news: CutResultNews = inner;
     if (plan.frame) {
       const frame = { ...plan.frame, color: source.color, transparent: body.transparent, name: t("holePattern.frameName") };
-      const outer = await buildGroupedShapeOffThread([body, frame], limit, geometryAbortRef.current?.signal);
+      const outer = await buildGroupedShapeOffThread([body, frame], limit, signal);
       if (!outer.group) return outer;
       news = joinedCutNews(news, outer);
       body = canonicalizeShape({ ...outer.group, name: body.name, groupOperation: "group" });
@@ -19023,7 +19039,7 @@ export function LayerlingEditor({
     const netPositions = netMesh.faces.flatMap((face) => face.flatMap((index) => netMesh.vertices[index]));
     const cut = clearanceMeshShape(createLocalId("top-layer-cut"), layerName, plan.topLayer.color, netPositions);
     if (!cut) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
-    const below = await buildGroupedShapeOffThread([source, withHoleMode(cut, true)], limit, geometryAbortRef.current?.signal);
+    const below = await buildGroupedShapeOffThread([source, withHoleMode(cut, true)], limit, signal);
     if (!below.group) return below;
     const lower = keepDefaultName(source, canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" }));
     const bundle = groupedShape([lower, upper]);
@@ -19072,8 +19088,10 @@ export function LayerlingEditor({
       return;
     }
     let result: Awaited<ReturnType<typeof holePatternGroup>>;
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
     try {
-      result = await holePatternGroup(source, plan);
+      result = await holePatternGroup(source, plan, abort.signal);
     } catch (error: unknown) {
       if (droppedUnderHistory(sourceProjectId, holePatternApplyRunRef, run)) return;
       if (holePatternApplyRunRef.current !== run) return;
@@ -21794,7 +21812,7 @@ export function LayerlingEditor({
    * An adapter between two bodies: a body of its own from the end of the one to the end of the other. Both stay as they are,
    * locked ones too. The same code the MCP action uses.
    */
-  const makeAdapter = useCallback(async (given: unknown, targets: readonly WorkplaneShape[], stillWanted?: () => boolean) => {
+  const makeAdapter = useCallback(async (given: unknown, targets: readonly WorkplaneShape[], stillWanted?: () => boolean, cancel?: AbortSignal) => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -21804,7 +21822,7 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(bodies);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const result = await adapterForShapesOffThread(bodies, normalizeAdapterOptions(given));
+    const result = await adapterForShapesOffThread(bodies, normalizeAdapterOptions(given), cancel);
     if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
     const live = bodies.map((shape) => shapesRef.current.find((current) => current.id === shape.id));
     if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || live.some((shape) => !shape) || projectShapesFingerprint(live as WorkplaneShape[]) !== sourceFingerprint) {
@@ -21876,7 +21894,9 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++adapterRunRef.current;
     setAdapterTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void makeAdapter(settings, targets, () => adapterRunRef.current === run).then((result) => {
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
+    void makeAdapter(settings, targets, () => adapterRunRef.current === run, abort.signal).then((result) => {
       if (droppedUnderHistory(sourceProjectId, adapterRunRef, run)) return;
       if (adapterRunRef.current !== run) return;
       if (result.ok) setAdapterTool(null);
@@ -21917,10 +21937,8 @@ export function LayerlingEditor({
     const [, run, free] = found;
     // The run first: what comes back from here on is no longer wanted.
     run.current += 1;
-    if (lidTool?.busy || cutOutTool?.busy) {
-      toolWorkAbortRef.current?.abort();
-      toolWorkAbortRef.current = null;
-    }
+    toolWorkAbortRef.current?.abort();
+    toolWorkAbortRef.current = null;
     if (moldTool?.busy) moldApplyAbortRef.current?.abort();
     free();
     setNotice(t("status.dragCancelled"));

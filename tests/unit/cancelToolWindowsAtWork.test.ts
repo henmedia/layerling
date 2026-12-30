@@ -113,17 +113,17 @@ async function openEditor() {
 }
 
 const CASES = [
-  { tool: "onSplit", work: "split", select: ["box-1"], stops: true, late: (shapes: WorkplaneShape[]) => ({ status: "done", splitCount: 1, replacements: new Map([[shapes[0].id, [{ ...shapes[0], id: "late" }]]]) }) },
-  { tool: "onLid", work: "lid", select: ["box-1"], stops: false, late: (shapes: WorkplaneShape[]) => ({ lid: { ...shapes[0], id: "late" } }) },
-  { tool: "onFlexi", work: "flexi", select: ["box-1"], stops: false, late: (shapes: WorkplaneShape[]) => ({ links: [{ ...shapes[0], id: "late" }], joints: 1, swing: 20, axis: "x", bend: "side" }) },
-  { tool: "onMold", work: "mold", select: ["box-1"], stops: true, late: (shapes: WorkplaneShape[]) => ({ parts: [{ ...shapes[0], id: "late" }] }) },
-  { tool: "onCutOut", work: "group", select: ["box-1", "box-2"], stops: false, late: (shapes: WorkplaneShape[]) => ({ group: { ...shapes[0], id: "late" } }) },
-  { tool: "onPunch", work: "group", select: ["box-1", "box-2"], stops: false, late: (shapes: WorkplaneShape[]) => ({ group: { ...shapes[0], id: "late" } }) },
+  { tool: "onSplit", work: "split", select: ["box-1"], late: (shapes: WorkplaneShape[]) => ({ status: "done", splitCount: 1, replacements: new Map([[shapes[0].id, [{ ...shapes[0], id: "late" }]]]) }) },
+  { tool: "onLid", work: "lid", select: ["box-1"], late: (shapes: WorkplaneShape[]) => ({ lid: { ...shapes[0], id: "late" } }) },
+  { tool: "onFlexi", work: "flexi", select: ["box-1"], late: (shapes: WorkplaneShape[]) => ({ links: [{ ...shapes[0], id: "late" }], joints: 1, swing: 20, axis: "x", bend: "side" }) },
+  { tool: "onMold", work: "mold", select: ["box-1"], late: (shapes: WorkplaneShape[]) => ({ parts: [{ ...shapes[0], id: "late" }] }) },
+  { tool: "onCutOut", work: "group", select: ["box-1", "box-2"], late: (shapes: WorkplaneShape[]) => ({ group: { ...shapes[0], id: "late" } }) },
+  { tool: "onPunch", work: "group", select: ["box-1", "box-2"], late: (shapes: WorkplaneShape[]) => ({ group: { ...shapes[0], id: "late" } }) },
 ];
 
 describe("Cancel and Escape while a tool window calculates", () => {
   for (const way of ["Escape", "Cancel"] as const) {
-    it.each(CASES)(`${way}: $tool stops, stays open, and nothing lands late`, async ({ tool, work, select, stops, late }) => {
+    it.each(CASES)(`${way}: $tool stops, stays open, and nothing lands late`, async ({ tool, work, select, late }) => {
       await openEditor();
       await act(async () => view().onSelectShape(select));
       await act(async () => tools()[tool]());
@@ -139,7 +139,7 @@ describe("Cancel and Escape while a tool window calculates", () => {
       if (way === "Escape") await escape(); else await click("secondary");
       expect(button("primary"), "the window stays").toBeTruthy();
       expect(button("primary")!.disabled).toBe(false);
-      if (stops) expect(run.signal?.aborted).toBe(true);
+      expect(run.signal?.aborted).toBe(true);
       // The key still held down from calling it off must not close the window.
       if (way === "Escape") {
         await escape(true);

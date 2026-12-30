@@ -843,7 +843,11 @@ export function HolePatternPanel({
       ) : null}
 
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={ready && !busy ? onRepick : onCancel}>
+        <button type="button" className="secondary" onClick={(event) => {
+          if (!ready || busy) onCancel();
+          // The second click of a double-click on Cancel must not throw the picked face away.
+          else if (event.detail < 2) onRepick();
+        }}>
           {ready && !busy ? t("holePattern.repick") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!ready || holeCount === 0 || tooMany || busy || customMissing} onClick={onApply}>
