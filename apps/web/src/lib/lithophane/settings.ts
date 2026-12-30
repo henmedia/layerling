@@ -199,11 +199,14 @@ export function lithophanePhotoSize(settings: NormalizedLithophaneSettings): { w
   return settings.turn % 180 === 0 ? { width, height } : { width: height, height: width };
 }
 
-/** The thickest the plate gets anywhere, its border and strips included. */
-export function lithophaneFullThickness(settings: NormalizedLithophaneSettings): number {
+/** How thick the plate is where there is no photo: its border's thickness, or without a border the darkest spot's. */
+export function lithophaneEdgeThickness(settings: NormalizedLithophaneSettings): number {
   const framed = settings.border > 0 || (lithophaneIsLamp(settings.form) && settings.seam > 0);
-  return framed ? Math.max(settings.thickest, settings.borderThickness) : settings.thickest;
+  return framed ? settings.borderThickness : settings.thickest;
 }
+
+/** The thickest the plate gets anywhere, its border and strips included. */
+export const lithophaneFullThickness = (settings: NormalizedLithophaneSettings) => Math.max(settings.thickest, lithophaneEdgeThickness(settings));
 
 /**
  * The most triangles' worth of points a picture gets (columns times rows): a photo at a fine detail on a large lamp would
@@ -278,7 +281,8 @@ export function lithophaneLayout(shape: LithophaneFrame): LithophaneLayout {
     depth = width;
     if (settings.form === "lantern") {
       // A corner is never rounder than the lamp and never tighter than the wall is thick, at the narrower end either.
-      corner = Math.min(radius, Math.max(settings.corner, (thickness + 1) / narrower));
+      // A wall that slants is thicker measured level (mesh.ts).
+      corner = Math.min(radius, Math.max(settings.corner, (thickness * Math.hypot(1, (radius * (taper - 1)) / height) + 1) / narrower));
       length = lanternPerimeter(radius, corner);
     } else length = 2 * Math.PI * radius;
   }
@@ -319,18 +323,35 @@ export function lithophaneBox(shape: LithophaneFrame): { width: number; depth: n
   return { width, depth, height };
 }
 
-/** The height at which the whole photo just fills the picture's area at this width, nothing cut off and no wider border. */
-export function lithophaneHeightForPhoto(shape: LithophaneFrame): number {
+/** The height the photo asks for at this width, though it may be more or less than a lithophane can be. */
+function heightAsked(shape: LithophaneFrame): number {
   const { settings, pictureWidth } = lithophaneLayout(shape);
   const photo = lithophanePhotoSize(settings);
-  const height = (pictureWidth * photo.height) / photo.width + 2 * settings.border;
-  return Math.min(LITHOPHANE_MAX_SIZE, Math.max(LITHOPHANE_MIN_SIZE, height));
+  return (pictureWidth * photo.height) / photo.width + 2 * settings.border;
+}
+
+/** The height at which the whole photo just fills the picture's area at this width, nothing cut off and no wider border. */
+export function lithophaneHeightForPhoto(shape: LithophaneFrame): number {
+  return Math.min(LITHOPHANE_MAX_SIZE, Math.max(LITHOPHANE_MIN_SIZE, heightAsked(shape)));
 }
 
 /** Whether the picture's area has the photo's proportions, to within a tenth of a millimetre. */
 export function lithophaneShowsWholePhoto(shape: LithophaneFrame): boolean {
-  return Math.abs(lithophaneHeightForPhoto(shape) - lithophaneLayout(shape).height) < 0.1;
+  return Math.abs(heightAsked(shape) - lithophaneLayout(shape).height) < 0.1;
 }
+
+/**
+ * Width and height that show the whole photo, at this width where that is possible: where the photo asks for more or
+ * less height than there can be, the width gives way instead of the photo being cut.
+ */
+export function lithophaneWholeSize(lithophane: NormalizedLithophaneSettings, width: number): { width: number; height: number } {
+  const frame = { width, height: 100, lithophane }, asked = heightAsked(frame);
+  const height = lithophaneHeightForPhoto(frame);
+  return { width: Math.abs(asked - height) < 1e-9 ? width : inBounds(lithophaneWidthForPhoto(lithophane, height)), height };
+}
+
+/** A new lithophane shows this many photos: one on each of the four sides of a lantern, unless a number is asked for. */
+export const lithophaneStartCount = (form: LithophaneForm | undefined) => (form === "lantern" ? 4 : LITHOPHANE_DEFAULTS.count);
 
 /** A new lithophane is this wide; a new lamp has this diameter. */
 export const LITHOPHANE_START_WIDTH = 120;
@@ -339,7 +360,7 @@ export const LITHOPHANE_START_LAMP = 80;
 /** The size a lithophane with these settings starts at, showing its whole photo. */
 export function lithophaneStartSize(settings: LithophaneSettings): { width: number; depth: number; height: number } {
   const lithophane = normalizeLithophaneSettings(settings);
-  if (lithophaneIsLamp(lithophane.form)) return lithophaneBox({ width: LITHOPHANE_START_LAMP, height: lithophaneHeightForPhoto({ width: LITHOPHANE_START_LAMP, height: 100, lithophane }), lithophane });
+  if (lithophaneIsLamp(lithophane.form)) return lithophaneBox({ ...lithophaneWholeSize(lithophane, LITHOPHANE_START_LAMP), lithophane });
   return lithophaneSizedAlong(lithophane, LITHOPHANE_START_WIDTH, true);
 }
 
@@ -370,8 +391,7 @@ export function lithophaneSizedAlong(lithophane: NormalizedLithophaneSettings, l
   if (!whole) return lithophaneBox({ width: lithophaneWidthForLength(lithophane, long), height, lithophane });
   const photo = lithophanePhotoSize(lithophane);
   if (photo.height > photo.width) return lithophaneBox({ width: inBounds(lithophaneWidthForPhoto(lithophane, long)), height: long, lithophane });
-  const width = inBounds(lithophaneWidthForLength(lithophane, long));
-  return lithophaneBox({ width, height: lithophaneHeightForPhoto({ width, height: long, lithophane }), lithophane });
+  return lithophaneBox({ ...lithophaneWholeSize(lithophane, inBounds(lithophaneWidthForLength(lithophane, long))), lithophane });
 }
 
 /** The picture turned a quarter clockwise as it is seen, the part of the photo shown turning with it. */

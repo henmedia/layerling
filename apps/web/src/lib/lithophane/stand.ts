@@ -201,12 +201,13 @@ function basePlan(shape: StandFrame, settings: NormalizedLithophaneStandSettings
   const width = Math.max(finite(shape.width ?? shape.size, 86), least);
   const outer = width / 2, lamp = width - 2 * (build.rim + play);
   const grooveOuter = outer - build.rim, grooveInner = grooveOuter - 2 * play - wall;
-  // The lamp's own corner, as far out as each wall lies. The cable's way out stays on the flat of the back.
-  const corner = square ? Math.min(outer - build.cableWidth / 2 - 1, Math.max(settings.corner + play + build.rim, build.rim + 2 * play + wall + 0.5)) : 0;
   const asked = pocket || socket ? (settings.light === "own" ? settings.opening : LITHOPHANE_STAND_OPENINGS[settings.light as "tealight" | "e27" | "e14"]) : 0;
   const noRoom = asked > 0 && asked / 2 > grooveInner - build.inner;
   const opening = noRoom ? 0 : asked;
   const hollowed = socket && !noRoom;
+  // The lamp's own corner, as far out as each wall lies. The cable's way out stays on the flat of the back.
+  const roundest = outer - (hollowed ? build.cableWidth / 2 + 1 : 0.5);
+  const corner = square ? Math.min(roundest, Math.max(settings.corner + play + build.rim, build.rim + 2 * play + wall + 0.5)) : 0;
   const leastHeight = hollowed ? grip + build.plate + build.cableHeight + 3 : grip + build.floor;
   const height = Math.max(finite(shape.height, 14), leastHeight);
   return {

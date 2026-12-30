@@ -1,5 +1,5 @@
 import { lithophanePhotoBytes, lithophanePhotoKey, lithophaneSamplePhoto } from "@/lib/lithophane/photo";
-import { lithophaneIsLamp, lithophaneLayout, type LithophaneLayout, type LithophaneSettings, type NormalizedLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneEdgeThickness, lithophaneIsLamp, lithophaneLayout, type LithophaneLayout, type LithophaneSettings, type NormalizedLithophaneSettings } from "@/lib/lithophane/settings";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 
 /**
@@ -219,7 +219,7 @@ function buildThickness(layout: LithophaneLayout): LithophaneThickness {
   }
   // Without a strip between them, the photos run into each other: near its edge each takes on more and more of what is
   // just past it, the neighbour's edge mirrored, until both are the same on the line where they meet.
-  if (lamp && borderX === 0 && settings.fit === "fill") {
+  if (lamp && borderX === 0 && crop.x < stepX / 2) {
     const reach = Math.max(1, Math.round(Math.min(BLEND_MAX, panel * BLEND_SHARE) / stepX));
     const mixed = tones.slice();
     for (let i = 0; i <= Math.min(reach, Math.floor(columns / 2)); i += 1) {
@@ -268,16 +268,18 @@ function buildThickness(layout: LithophaneLayout): LithophaneThickness {
   }
   const values = new Float32Array(across * up);
   // From the photo's edge the border rises (or falls) to its own thickness like a bevel, at 45 degrees, so it prints
-  // standing without support; a border too narrow for that rises faster, so its outer edge has its full thickness.
-  const edge = settings.borderThickness;
-  const climb = (edge - settings.thinnest) / 0.6;
-  const slopeX = Math.max(1, climb / Math.max(0.01, left)), slopeY = Math.max(1, climb / Math.max(0.01, top));
+  // standing without support. Where a border is too narrow for that, the rest of the bevel lies on the photo's edge:
+  // the plate's own edge always has the whole thickness, and from there it goes no steeper either.
+  const edge = lithophaneEdgeThickness(settings);
+  const fromX = Float64Array.from({ length: across }, (_, i) => (left > 0 ? Math.min(i * stepX, panel - i * stepX) : Infinity));
+  const fromY = Float64Array.from({ length: up }, (_, j) => (top > 0 ? Math.min(j * stepY, height - j * stepY) : Infinity));
   for (let j = 0; j < up; j += 1) {
     for (let i = 0; i < across; i += 1) {
       const tone = Math.min(1, Math.max(0, tones[j * across + i]));
-      const thickness = table[Math.round(tone * steps)];
-      const out = Math.max(outsideX[i] * slopeX, outsideY[j] * slopeY);
-      values[j * across + i] = out === 0 ? thickness : thickness < edge ? Math.min(edge, thickness + out) : Math.max(edge, thickness - out);
+      const own = table[Math.round(tone * steps)];
+      const out = Math.max(outsideX[i], outsideY[j]), from = Math.min(fromX[i], fromY[j]);
+      const beveled = out === 0 ? own : own < edge ? Math.min(edge, own + out) : Math.max(edge, own - out);
+      values[j * across + i] = Math.min(edge + from, Math.max(edge - from, beveled));
     }
     // Round a lamp the last column is the next picture's first.
     if (lamp) values[j * across + columns] = values[j * across];
@@ -292,9 +294,9 @@ registerSessionCacheCleanup(() => cache.clear());
 
 /** What the thicknesses depend on: the settings but for those that only bend or draw the plate, and its size. */
 function thicknessKey({ settings, columns, rows, panel, height, borderX, borderY }: LithophaneLayout): string {
-  const { photo, turn, mirror, fit, zoom, shiftX, shiftY, autoLevels, brightness, contrast, sharpness, invert, thinnest, thickest, tone, translucency, borderThickness } = settings;
+  const { photo, turn, mirror, fit, zoom, shiftX, shiftY, autoLevels, brightness, contrast, sharpness, invert, thinnest, thickest, tone, translucency } = settings;
   return JSON.stringify([
-    lithophanePhotoKey(photo), turn, mirror, fit, zoom, shiftX, shiftY, autoLevels, brightness, contrast, sharpness, invert, thinnest, thickest, tone, translucency, borderThickness,
+    lithophanePhotoKey(photo), turn, mirror, fit, zoom, shiftX, shiftY, autoLevels, brightness, contrast, sharpness, invert, thinnest, thickest, tone, translucency, lithophaneEdgeThickness(settings),
     lithophaneIsLamp(settings.form), columns, rows, panel, height, borderX, borderY,
   ]);
 }

@@ -24,8 +24,8 @@ import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/toru
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
-import { lithophaneBox, lithophaneSettingsEqual } from "@/lib/lithophane/settings";
-import { lithophaneStandBox, lithophaneStandSettingsEqual } from "@/lib/lithophane/stand";
+import { lithophaneBox, lithophaneIsLamp, lithophaneSettingsEqual, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneStandBox, lithophaneStandSettingsEqual, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
 import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
@@ -955,7 +955,12 @@ export function normalizeGroupResize(value: unknown): GroupResizeMode | undefine
 }
 
 /** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
-export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile" | "eggParts" | "importedMesh" | "cadBrep" | "groupedShapes">) {
+export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile" | "eggParts" | "importedMesh" | "cadBrep" | "groupedShapes" | "lithophane" | "lithophaneStand">) {
+  // A lithophane as a lamp and the base it stands on are as deep as they are wide, square ones too.
+  if (shape.kind === "lithophane" || shape.kind === "lithophaneStand") {
+    if (shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return false;
+    return shape.kind === "lithophane" ? lithophaneIsLamp(normalizeLithophaneSettings(shape.lithophane).form) : normalizeLithophaneStandSettings(shape.lithophaneStand).form !== "bar";
+  }
   // An egg in halves is as wide as both side by side; its box follows from its own size (eggFootprint). One an operation
   // turned into a body of its own keeps the box it is given.
   if (shape.kind === "egg") return !eggHasHalves(shape) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;

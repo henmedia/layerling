@@ -1,6 +1,11 @@
 import { strFromU8, unzipSync } from "fflate";
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import { shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { patchWithResizeAnchor, resizeAnchorPointForFrame, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle } from "@/components/workplane/viewportResize";
+import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { editorHistoryEntry } from "@/lib/editorHistory";
+import { groupedShape, groupOpensAsDrawn } from "@/lib/editorBooleans";
 import { meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { lithophaneCompanion, lithophaneFitsFrame, lithophaneFrameFor, lithophaneSettingsPatch, lithophaneSizePatch, lithophaneStandFor, lithophaneStandSettingsPatch, lithophaneUpdatePatch, lithophaneWholePhotoPatch } from "@/lib/lithophane/edit";
 import { createLithophaneGeometry, LITHOPHANE_GLOW_ATTRIBUTE } from "@/lib/lithophane/geometry";
@@ -19,6 +24,7 @@ import {
   lithophaneMirrored,
   lithophaneSettingsEqual,
   lithophaneShowsWholePhoto,
+  lithophaneStartCount,
   lithophaneStartSize,
   lithophaneTurned,
   normalizeLithophaneSettings,
@@ -33,6 +39,7 @@ import { localizedError } from "@/lib/userErrors";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { clipboardShape, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -112,6 +119,13 @@ describe("the photo of a lithophane", () => {
     expect(lithophanePhotoFit(4000, 3000)).toEqual({ width: 1024, height: 768 });
     expect(lithophanePhotoFit(640, 480)).toEqual({ width: 640, height: 480 });
     expect(lithophanePhotoFit(9000, 3)).toEqual({ width: 1024, height: 2 });
+  });
+
+  it("is read once from a design that holds it as it was saved, also when there are many", () => {
+    const saved = Array.from({ length: 12 }, (_, k) => ({ ...drawn(40, 30, (u) => (u + k / 12) % 1) }));
+    const first = saved.map((photo) => normalizeLithophanePhoto(photo));
+    // The very same objects come out again, not new ones made out of the text each time.
+    saved.forEach((photo, k) => expect(normalizeLithophanePhoto(photo)).toBe(first[k]));
   });
 
   it("has a name that changes with a single point", () => {
@@ -330,6 +344,54 @@ describe("the body of a lithophane", () => {
     expect(positions.length).toBeGreaterThan(0);
   });
 
+  it("has a photo's middle in front, whatever their number: on a lantern with four each has a side of its own", () => {
+    // Black in the middle, white beside it: with the relief in front the black middle stands out furthest.
+    const stripe = drawn(90, 90, (u) => (Math.abs(u - 0.5) < 0.05 ? 0 : 1));
+    for (const [form, count] of [["lantern", 4], ["lamp", 1], ["lamp", 2], ["lamp", 3], ["lamp", 4]] as const) {
+      const { positions } = lithophaneMesh(lithophane({ form, count, photo: stripe, detail: 0.5, border: 0, seam: 0, ...plain }, { width: 80, height: 40 }));
+      let front = 0, beside = 0;
+      for (let i = 0; i < positions.length; i += 3) {
+        if (Math.abs(positions[i]) < 1) front = Math.max(front, positions[i + 2]);
+        // As far to the side as a quarter of a picture, up to where a lantern's corners begin.
+        const aside = Math.min(20, 80 / count);
+        if (Math.abs(positions[i] - aside) < 0.6) beside = Math.max(beside, Math.hypot(form === "lamp" ? positions[i] : 0, positions[i + 2]));
+      }
+      expect(front, `${form} ${count}`).toBeCloseTo(40, 1);
+      expect(beside, `${form} ${count}`).toBeLessThan(38.5);
+    }
+  });
+
+  it("stays in its box when the photo is shown whole without a border", () => {
+    for (const form of LITHOPHANE_FORMS) {
+      const shape = lithophane({ form, photo: ramp, fit: "whole", border: 0, seam: 0, borderThickness: 8, detail: 1 }, { width: 80, height: 120 });
+      const { size } = check(lithophaneMesh(shape));
+      expect(size[0], form).toBeLessThan(shape.width! + 0.01);
+      expect(size[2], form).toBeLessThan(shape.depth! + 0.01);
+    }
+  });
+
+  it("never rises steeper than 45 degrees from the photo to its border, however narrow and thick that is", () => {
+    const white = drawn(60, 60, (u, v) => (u < 0.02 && v < 0.02 ? 0 : 1));
+    for (const [border, borderThickness] of [[3, 3], [1, 3], [3, 8], [3, 15], [0.5, 15]]) {
+      const { values, across, up, layout } = lithophaneThickness(lithophane({ photo: white, border, borderThickness, detail: 0.25, ...plain }, { width: 80, height: 80 }));
+      const step = layout.height / layout.rows, column = Math.round(across / 2);
+      let steepest = 0;
+      for (let j = 1; j < up; j += 1) steepest = Math.max(steepest, Math.abs(values[j * across + column] - values[(j - 1) * across + column]) / step);
+      expect(steepest, `${border} ${borderThickness}`).toBeLessThan(1.02);
+      expect(values[column], `${border} ${borderThickness}`).toBeCloseTo(borderThickness, 3);
+      expect(values[across * Math.round(up / 2) + column]).toBeCloseTo(0.8, 2);
+    }
+  });
+
+  it("lets the photos of a lamp run into each other without a step, shown whole as well", () => {
+    for (const fit of ["fill", "whole"] as const) {
+      // As wide as its share of the way round, so nothing but its two edges meet.
+      const { values, across, up } = lithophaneThickness(lithophane({ form: "lamp", photo: ramp, fit, count: 2, seam: 0, border: 0, ...plain }, { width: 80, height: 130 }));
+      const row = values.slice(across * Math.round(up / 2), across * (Math.round(up / 2) + 1));
+      expect(Math.abs(row[0] - row[across - 2]), fit).toBeLessThan(0.15);
+    }
+  });
+
   it("carries the light of each spot for the view, brighter where it is thin", () => {
     const geometry = createLithophaneGeometry(lithophane({ photo: ramp, border: 0, detail: 1, ...plain }));
     const glow = geometry.getAttribute(LITHOPHANE_GLOW_ATTRIBUTE), position = geometry.getAttribute("position");
@@ -395,6 +457,68 @@ describe("a change to a lithophane", () => {
     expect(back.height).toBeCloseTo(plate.height, 6);
   });
 
+  it("keeps the whole photo where that asks for more height than there can be: the lamp gets narrower", () => {
+    const narrow = drawn(30, 100, (_, v) => v);
+    const lamp = lithophane({ form: "lamp", count: 1, photo: narrow });
+    const patch = lithophaneSizePatch(lamp, { width: 120 });
+    const sized = { ...lamp, ...patch } as WorkplaneShape;
+    expect(sized.height).toBe(1000);
+    expect(sized.width).toBeLessThan(120);
+    expect(lithophaneShowsWholePhoto(sized)).toBe(true);
+    // Made that size by hand the photo is cut, and the panel says so.
+    expect(lithophaneShowsWholePhoto(lithophane({ form: "lamp", count: 1, photo: narrow }, { width: 120, height: 1000 }))).toBe(false);
+  });
+
+  it("stays on the plate when it lies on it and gets thicker or wider", () => {
+    const onPlate = (shape: WorkplaneShape) => ({ ...shape, elevation: (shape.elevation ?? 0) - meshAabb(shape).minY });
+    const lying = onPlate(lithophane({ photo: ramp, detail: 1 }, { rotationX: -90 }));
+    const thicker = { ...lying, ...lithophaneSettingsPatch(lying, { borderThickness: 6 }) } as WorkplaneShape;
+    expect(thicker.depth).toBe(6);
+    expect(meshAabb(thicker).minY).toBeCloseTo(0, 3);
+    const lamp = onPlate(lithophane({ photo: ramp, form: "lamp", detail: 1 }, { rotationX: -90 }));
+    expect(meshAabb({ ...lamp, ...lithophaneSizePatch(lamp, { width: 120 }) } as WorkplaneShape).minY).toBeCloseTo(0, 1);
+  });
+
+  it("does not slide away when its depth is pulled or typed, which its settings decide; a lamp gets wider", () => {
+    const pull = (shape: WorkplaneShape, handle: string, by: number) => {
+      const frame = selectionFrameForShapes([shape], [shape.id])!, signs = resizeSignsForHandle(handle);
+      const from = frame.center.clone().addScaledVector(frame.zAxis, (signs.z * frame.depth) / 2).addScaledVector(frame.xAxis, (signs.x * frame.width) / 2);
+      const transform = { startShape: shape, items: [{ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: new THREE.Quaternion() }], selectionFrame: frame, scaleStartPoint: from, scaleSigns: signs, scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs) };
+      const to = from.clone().addScaledVector(frame.zAxis, signs.z * by).addScaledVector(frame.xAxis, signs.x * by);
+      return canonicalizeShape({ ...shape, ...resizeShapeFromFrameHandle(transform as never, to, handle, false, false, 0, 1000) } as WorkplaneShape);
+    };
+    const plates = [lithophane({ photo: ramp, detail: 1 }), lithophane({ photo: ramp, form: "curved", detail: 1 })];
+    for (const plate of plates) {
+      const name = plate.lithophane!.form!;
+      const { width, depth, height } = plate;
+      expect(pull(plate, "near-mid", 30), name).toMatchObject({ x: 0, z: 0, width, depth, height });
+      const typed = canonicalizeShape({ ...plate, ...patchWithResizeAnchor(plate, { depth: 40 }, "depth", { shapeId: plate.id, handleKey: "near-mid", signs: { x: 0, z: 1 }, pressedY: null }) } as WorkplaneShape);
+      expect(typed.z, name).toBeCloseTo(0, 3);
+      expect(typed.depth, name).toBe(depth);
+      expect(pull(plate, "right-mid", 30).width, name).toBeCloseTo(width! + 30, 3);
+    }
+    for (const round of [lithophane({ photo: ramp, form: "lamp", detail: 1 }), lithophane({ photo: ramp, form: "lantern", detail: 1 }), stand({ form: "round" }), stand({ form: "square" })]) {
+      const pulled = pull(round, "near-mid", 30), name = `${round.kind} ${round.lithophane?.form ?? round.lithophaneStand?.form}`;
+      expect(pulled.width, name).toBeCloseTo(round.width! + 30, 3);
+      expect(pulled.depth, name).toBeCloseTo(round.width! + 30, 3);
+      // The far side stays where it was.
+      expect(pulled.z - pulled.depth! / 2, name).toBeCloseTo(-round.width! / 2, 3);
+    }
+    // Lying on its back the height handle pulls its thickness.
+    const lying = lithophane({ photo: ramp, detail: 1 }, { rotationX: -90 });
+    const frame = selectionFrameForShapes([lying], [lying.id], horizontalPlacementWorkplane())!;
+    expect(resizeShapeAlongFrameNormal(lying, frame, 40, false)).toEqual({});
+  });
+
+  it("opens as it was, not as it was drawn, when its group was stretched", () => {
+    const box = { id: "box", kind: "box", name: "Box", color: "#fff", x: 90, z: 0, elevation: 0, rotation: 0, size: 20, width: 20, depth: 20, height: 20 } as WorkplaneShape;
+    for (const part of [lithophane({ photo: ramp, detail: 1 }), stand()]) {
+      const group = groupedShape([part, box])!;
+      expect(groupOpensAsDrawn(group), part.kind).toBe(true);
+      expect(groupOpensAsDrawn(canonicalizeShape({ ...group, height: group.height * 1.5 })), part.kind).toBe(false);
+    }
+  });
+
   it("is seen as a change by the history, down to a single point of the photo", () => {
     const shape = lithophane({ photo: ramp });
     expect(workplaneShapesEqual(shape, lithophane({ photo: { ...ramp } }))).toBe(true);
@@ -424,6 +548,30 @@ describe("what a lithophane is given beside it", () => {
     expect(lithophaneStandFor(lithophane({ photo: ramp, form: "curved" }))).toBeNull();
   });
 
+  it("goes into the base's groove, a leaning wall and very round corners as well", () => {
+    for (const settings of [{ form: "lamp" }, { form: "lamp", taper: 60 }, { form: "lamp", taper: 160 }, { form: "lantern", taper: 70 }, { form: "lantern", corner: 36 }, { form: "lantern", corner: 100 }, { form: "lantern", taper: 150, corner: 6 }] as const) {
+      const lamp = lithophane({ photo: ramp, detail: 1, borderThickness: 3, ...settings }, { width: 80, height: 70 });
+      const plan = lithophaneStandPlan(lithophaneStandFor(lamp)! as WorkplaneShape);
+      if (plan.kind !== "base") throw new Error("a lamp needs a base");
+      const { positions } = lithophaneMesh(lamp), grip = plan.height - plan.grooveFloor;
+      /** How far outside an upright wall of the base a point lies. */
+      const past = (half: number, x: number, z: number) => {
+        if (!plan.square) return Math.hypot(x, z) - half;
+        const corner = Math.max(0.2, plan.corner - (plan.outer - half)), dx = Math.max(0, Math.abs(x) - half + corner), dz = Math.max(0, Math.abs(z) - half + corner);
+        return dx > 0 && dz > 0 ? Math.hypot(dx, dz) - corner : Math.max(Math.abs(x), Math.abs(z)) - half;
+      };
+      let outside = -Infinity, inside = Infinity;
+      for (let i = 0; i < positions.length; i += 3) {
+        if (positions[i + 1] > grip) continue;
+        outside = Math.max(outside, past(plan.grooveOuter, positions[i], positions[i + 2]));
+        inside = Math.min(inside, past(plan.grooveInner, positions[i], positions[i + 2]));
+      }
+      const name = JSON.stringify(settings);
+      expect(outside, name).toBeLessThan(0);
+      expect(inside, name).toBeGreaterThan(0);
+    }
+  });
+
   it("gets a base without a pocket where a tea light finds no room", () => {
     const made = lithophaneStandFor(lithophane({ photo: ramp, form: "lamp" }, { width: 40, height: 60 }))!;
     expect(made.lithophaneStand).toMatchObject({ light: "none" });
@@ -438,6 +586,10 @@ describe("what a lithophane is given beside it", () => {
     expect(frame).toMatchObject(pictureFrameNaturalSize(frame.pictureFrame!));
     expect(lithophaneFitsFrame(lithophane({ photo: ramp, form: "lamp" }))).toBe(false);
     expect(lithophaneFitsFrame(lithophane({ photo: ramp }, { width: 12, height: 12 }))).toBe(false);
+    // Thicker than a frame has room for behind its lip, and a border so wide that nothing would be left to see.
+    expect(lithophaneFitsFrame(lithophane({ photo: ramp, borderThickness: 10 }))).toBe(true);
+    expect(lithophaneFitsFrame(lithophane({ photo: ramp, borderThickness: 12 }))).toBe(false);
+    expect(lithophaneFitsFrame(lithophane({ photo: ramp, border: 13 }, { width: 30, height: 30 }))).toBe(false);
   });
 
   it("is laid beside it where nothing else stands", () => {
@@ -512,6 +664,8 @@ describe("a lithophane for an AI assistant", () => {
   it("takes the settings by name and says what is wrong", async () => {
     await expect(lithophaneFromRequest({ form: "lamp", count: 3 }, undefined, never)).resolves.toEqual({ form: "lamp", count: 3 });
     await expect(lithophaneFromRequest(JSON.stringify({ photo: ramp }), undefined, never)).resolves.toEqual({ photo: ramp });
+    // The number of photos the tool names for a new lantern; asked for, it is what is asked.
+    expect([lithophaneStartCount("lantern"), lithophaneStartCount("lamp"), lithophaneStartCount(undefined)]).toEqual([4, 2, 2]);
     const wrong: [unknown, RegExp][] = [
       ["lamp", /must be an object/],
       [{ shape: "lamp" }, /shape is not a setting/],

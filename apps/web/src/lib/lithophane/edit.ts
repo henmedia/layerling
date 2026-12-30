@@ -3,19 +3,20 @@ import {
   LITHOPHANE_START_LAMP,
   LITHOPHANE_START_WIDTH,
   lithophaneBox,
-  lithophaneHeightForPhoto,
   lithophaneIsLamp,
   lithophaneLayout,
   lithophanePhotoSize,
   lithophaneShowsWholePhoto,
   lithophaneSizedAlong,
+  lithophaneStartCount,
+  lithophaneWholeSize,
   lithophaneWidthForLength,
   lithophaneWidthForPhoto,
   normalizeLithophaneSettings,
   type LithophaneSettings,
 } from "@/lib/lithophane/settings";
 import { lithophaneBaseWidth, lithophaneStandBox, lithophaneStandPlan, lithophaneStandStart, normalizeLithophaneStandSettings, type LithophaneStandSettings } from "@/lib/lithophane/stand";
-import { normalizePictureFrameSettings, PICTURE_FRAME_LIMITS } from "@/lib/pictureFrame/frameSettings";
+import { normalizePictureFrameSettings, PICTURE_FRAME_LIMITS, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -25,18 +26,28 @@ function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
   return transformMesh({ name: "point", vertices: [point], faces: [] }, shape).vertices[0];
 }
 
-/** The box as a patch, moved so that the middle of the bottom stays where it was, also when the shape is turned. */
+/** The corners of a shape's box where they stand in the design. */
+function boxCorners(shape: WorkplaneShape, { width, depth, height }: { width: number; depth: number; height: number }) {
+  return [-width / 2, width / 2].flatMap((x) => [0, height].flatMap((y) => [-depth / 2, depth / 2].map((z) => placedPoint(shape, [x, y, z]))));
+}
+
+/**
+ * The box as a patch, moved so that the middle of the bottom stays where it was, also when the shape is turned. One that
+ * lies on the plate stays on it: laid on its back a plate that gets thicker grows upwards.
+ */
 function boxPatch(shape: WorkplaneShape, fields: Partial<WorkplaneShape>, box: { width: number; depth: number; height: number }): Partial<WorkplaneShape> {
   const sized = { ...shape, ...fields, ...box, size: resizedShapeSize(box.width, box.depth) };
   const was = placedPoint(shape, [0, 0, 0]);
   const now = placedPoint(sized, [0, 0, 0]);
+  const lowest = (of: WorkplaneShape, its: typeof box) => Math.min(...boxCorners(of, its).map((corner) => corner[1]));
+  const before = lowest(shape, { width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height });
   return {
     ...fields,
     ...box,
     size: sized.size,
     x: shape.x + was[0] - now[0],
     z: shape.z + was[2] - now[2],
-    elevation: (shape.elevation ?? 0) + was[1] - now[1],
+    elevation: (shape.elevation ?? 0) + (Math.abs(before) < 1e-3 ? before - lowest(sized, box) : was[1] - now[1]),
   };
 }
 
@@ -51,10 +62,7 @@ export function lithophaneSettingsPatch(shape: WorkplaneShape, change: Lithophan
   const wasLamp = lithophaneIsLamp(before.settings.form);
   const formChanged = change.form !== undefined && change.form !== before.settings.form;
   // Four photos for the four sides of a lantern, two round a lamp, unless a number is asked for as well.
-  if (formChanged && change.count === undefined) {
-    if (change.form === "lantern") asked.count = 4;
-    else if (change.form === "lamp" && !wasLamp) asked.count = 2;
-  }
+  if (formChanged && change.count === undefined && (change.form === "lantern" || (change.form === "lamp" && !wasLamp))) asked.count = lithophaneStartCount(change.form);
   const lithophane = normalizeLithophaneSettings(asked);
   const isLamp = lithophaneIsLamp(lithophane.form);
   const whole = lithophaneShowsWholePhoto(shape);
@@ -69,7 +77,7 @@ export function lithophaneSettingsPatch(shape: WorkplaneShape, change: Lithophan
     // Another photo, or this one turned: the plate's longer side stays as long as it was.
     return boxPatch(shape, { lithophane }, lithophaneSizedAlong(lithophane, Math.max(before.length, before.height), true));
   }
-  if (whole) height = lithophaneHeightForPhoto({ width, height, lithophane });
+  if (whole) ({ width, height } = lithophaneWholeSize(lithophane, width));
   return boxPatch(shape, { lithophane }, lithophaneBox({ width, height, lithophane }));
 }
 
@@ -83,7 +91,7 @@ export function lithophaneSizePatch(shape: WorkplaneShape, change: { width?: num
     const box = lithophaneBox({ ...next, lithophane });
     return { ...box, size: resizedShapeSize(box.width, box.depth) };
   }
-  if (change.width !== undefined && change.height === undefined) next.height = lithophaneHeightForPhoto({ ...next, lithophane });
+  if (change.width !== undefined && change.height === undefined) Object.assign(next, lithophaneWholeSize(lithophane, change.width));
   if (change.height !== undefined && change.width === undefined) next.width = lithophaneWidthForPhoto(lithophane, next.height);
   return boxPatch(shape, {}, lithophaneBox({ ...next, lithophane }));
 }
@@ -101,7 +109,7 @@ export function lithophaneUpdatePatch(shape: WorkplaneShape, change: LithophaneS
 /** The plate made as high as its photo asks, so that nothing of it is cut off. */
 export function lithophaneWholePhotoPatch(shape: WorkplaneShape): Partial<WorkplaneShape> {
   const { settings: lithophane, width } = lithophaneLayout(shape);
-  return boxPatch(shape, {}, lithophaneBox({ width, height: lithophaneHeightForPhoto(shape), lithophane }));
+  return boxPatch(shape, {}, lithophaneBox({ ...lithophaneWholeSize(lithophane, width), lithophane }));
 }
 
 /** A change to a stand's settings; another form or light starts at its own size, else the box stays (and grows where it must). */
@@ -126,17 +134,8 @@ const GAP = 10;
 
 /** A new body to the right of `shape`, standing on the plate it stands on. */
 function beside(shape: WorkplaneShape, box: { width: number; depth: number; height: number }, fields: Partial<WorkplaneShape> & Pick<WorkplaneShape, "kind" | "color">): Companion {
-  const { width, height, depth } = lithophaneBox(shape);
-  let right = -Infinity, bottom = Infinity;
-  for (const x of [-width / 2, width / 2]) {
-    for (const y of [0, height]) {
-      for (const z of [-depth / 2, depth / 2]) {
-        const at = placedPoint(shape, [x, y, z]);
-        right = Math.max(right, at[0]);
-        bottom = Math.min(bottom, at[1]);
-      }
-    }
-  }
+  const corners = boxCorners(shape, lithophaneBox(shape));
+  const right = Math.max(...corners.map((corner) => corner[0])), bottom = Math.min(...corners.map((corner) => corner[1]));
   return {
     ...fields,
     x: right + GAP + box.width / 2,
@@ -154,7 +153,7 @@ function beside(shape: WorkplaneShape, box: { width: number; depth: number; heig
 export function lithophaneStandFor(shape: WorkplaneShape): Companion | null {
   if (shape.kind !== "lithophane") return null;
   const layout = lithophaneLayout(shape);
-  const { settings, thickness, width, height, radius, corner } = layout;
+  const { settings, thickness, width, height, radius, corner, taper } = layout;
   if (settings.form === "curved") return null;
   const color = "#8a6f55";
   if (settings.form === "flat") {
@@ -162,32 +161,27 @@ export function lithophaneStandFor(shape: WorkplaneShape): Companion | null {
     const size = { width: Math.max(20, Math.round(width * 0.75)), depth: Math.round(Math.min(90, Math.max(30, height * 0.38))), height: lithophaneStand.grip + 7 };
     return beside(shape, lithophaneStandBox({ ...size, lithophaneStand }), { kind: "lithophaneStand", color, lithophaneStand });
   }
-  let lithophaneStand = normalizeLithophaneStandSettings({ form: settings.form === "lantern" ? "square" : "round", wall: thickness, corner: corner || undefined, light: "tealight", grip: 4 });
-  const size = { width: lithophaneBaseWidth(2 * radius, lithophaneStand), height: 18 };
+  // The wall of a lamp that is wider at one end leans: over the groove's depth it takes up that much more room. A
+  // lantern's corners lean further than its sides and keep their own radius: it needs a little more on either side.
+  const grip = 4, lean = (radius * (taper - 1)) / height, slant = Math.hypot(1, lean), over = Math.abs(lean) * grip, spare = settings.form === "lantern" ? 0.42 * over : 0;
+  let lithophaneStand = normalizeLithophaneStandSettings({ form: settings.form === "lantern" ? "square" : "round", wall: thickness * slant + over + 2 * spare, corner: corner ? corner + over / 2 : undefined, light: "tealight", grip });
+  const size = { width: lithophaneBaseWidth(2 * (radius + (lean > 0 ? over : 0) + spare), lithophaneStand), height: 18 };
   const plan = lithophaneStandPlan({ ...size, lithophaneStand });
   // A lamp too narrow for a tea light gets a plain base rather than one without its pocket and without a word.
   if (plan.kind === "base" && plan.noRoom) lithophaneStand = { ...lithophaneStand, light: "none" };
   return beside(shape, lithophaneStandBox({ ...size, lithophaneStand }), { kind: "lithophaneStand", color, lithophaneStand });
 }
 
-/** Whether a picture frame can be made for this lithophane: a flat one of a size the frame takes. */
-export function lithophaneFitsFrame(shape: WorkplaneShape): boolean {
-  if (shape.kind !== "lithophane") return false;
-  const { settings, width, height } = lithophaneLayout(shape);
-  return settings.form === "flat" && width >= PICTURE_FRAME_LIMITS.artWidth[0] && height >= PICTURE_FRAME_LIMITS.artHeight[0];
-}
-
-/**
- * A picture frame for a flat lithophane (Discussion #2448's frame): its rabbet takes the plate, its lip hides the plate's
- * border, and no glass and no backing stand in the light's way. The turn buttons on the back hold the plate itself.
- */
-export function lithophaneFrameFor(shape: WorkplaneShape): Companion | null {
-  if (!lithophaneFitsFrame(shape)) return null;
+/** The frame a flat lithophane goes into, or null where there is none for its size and thickness. */
+function frameSettingsFor(shape: WorkplaneShape) {
+  if (shape.kind !== "lithophane") return null;
   const { settings, thickness, width, height, borderX } = lithophaneLayout(shape);
+  const { artWidth, artHeight, artThickness, backerThickness: backing } = PICTURE_FRAME_LIMITS;
   // The frame counts photo and backing; here the plate is the backing the buttons press on, as thick as that may be.
-  const [least, most] = PICTURE_FRAME_LIMITS.backerThickness;
-  const backerThickness = Math.min(most, Math.max(least, thickness));
-  const pictureFrame = normalizePictureFrameSettings({
+  const backerThickness = Math.min(backing[1], Math.max(backing[0], thickness));
+  const fits = settings.form === "flat" && width >= artWidth[0] && width <= artWidth[1] && height >= artHeight[0] && height <= artHeight[1] && thickness - backerThickness <= artThickness[1];
+  if (!fits) return null;
+  const frame = normalizePictureFrameSettings({
     artWidth: width,
     artHeight: height,
     overlap: settings.border > 0 ? borderX : undefined,
@@ -197,7 +191,20 @@ export function lithophaneFrameFor(shape: WorkplaneShape): Companion | null {
     backerThickness,
     turnButtons: "one",
   });
-  return beside(shape, pictureFrameNaturalSize(pictureFrame), { kind: "pictureFrame", color: "#a0713f", pictureFrame });
+  // A small plate with a wide border would leave no opening to look through.
+  return pictureFrameDims(frame).tooSmall ? null : frame;
+}
+
+/** Whether a picture frame can be made for this lithophane: a flat one of a size the frame takes. */
+export const lithophaneFitsFrame = (shape: WorkplaneShape): boolean => frameSettingsFor(shape) !== null;
+
+/**
+ * A picture frame for a flat lithophane (Discussion #2448's frame): its rabbet takes the plate, its lip hides the plate's
+ * border, and no glass and no backing stand in the light's way. The turn buttons on the back hold the plate itself.
+ */
+export function lithophaneFrameFor(shape: WorkplaneShape): Companion | null {
+  const pictureFrame = frameSettingsFor(shape);
+  return pictureFrame && beside(shape, pictureFrameNaturalSize(pictureFrame), { kind: "pictureFrame", color: "#a0713f", pictureFrame });
 }
 
 /** The companion of a lithophane, moved on to the right past every one of the `others` that stands where it would go. */

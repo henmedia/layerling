@@ -486,7 +486,7 @@ import { panelScaleCompanionHole, panelScaleUpdatePatch } from "@/lib/panelScale
 import { lithophanePhotoFromFile } from "@/components/workplane/LithophanePhotoCard";
 import { lithophaneCompanion, lithophaneStandSettingsPatch, lithophaneUpdatePatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
 import { lithophaneFromRequest, lithophaneStandFromRequest } from "@/lib/lithophane/mcp";
-import { lithophaneBox, lithophaneHeightForPhoto, lithophaneStartSize, lithophaneWidthForPhoto, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneBox, lithophaneHeightForPhoto, lithophaneStartCount, lithophaneStartSize, lithophaneWidthForPhoto, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
 import { lithophaneStandBox, lithophaneStandStart, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
@@ -26387,7 +26387,8 @@ export function LayerlingEditor({
           }
           // A lithophane (Discussion #2976) starts as large as its photo asks, unless a size is asked for; its depth follows.
           if (shape.kind === "lithophane") {
-            const lithophane = normalizeLithophaneSettings(params.lithophane === undefined ? undefined : await lithophaneFromRequest(params.lithophane, undefined, lithophanePhotoFromFile));
+            const requested = params.lithophane === undefined ? {} : await lithophaneFromRequest(params.lithophane, undefined, lithophanePhotoFromFile);
+            const lithophane = normalizeLithophaneSettings({ count: lithophaneStartCount(requested.form), ...requested });
             const start = lithophaneStartSize(lithophane);
             const sized = { width: requestedWidth ?? start.width, height: requestedHeight ?? start.height, lithophane };
             // With one of the two sizes asked for, the other follows the photo's proportions.

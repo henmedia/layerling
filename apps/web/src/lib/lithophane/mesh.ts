@@ -47,7 +47,8 @@ function columnsOf(layout: LithophaneLayout, total: number): Columns {
   const count = closed ? total : total + 1;
   const out: Columns = { x: new Float64Array(count), z: new Float64Array(count), inX: new Float64Array(count), inZ: new Float64Array(count) };
   for (let i = 0; i < count; i += 1) {
-    const share = i / total;
+    // Round a lamp a photo's middle is always in front, whatever their number: on a lantern with four each has its side.
+    const share = i / total + (closed ? 0.5 - 0.5 / layout.panels : 0);
     let x: number, z: number, inX: number, inZ: number;
     if (settings.form === "flat") [x, z, inX, inZ] = [(share - 0.5) * width, depth / 2, 0, -1];
     else if (settings.form === "lantern") ({ x, z, inX, inZ } = lanternPoint(radius, corner, share));

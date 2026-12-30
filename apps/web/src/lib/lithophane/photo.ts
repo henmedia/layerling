@@ -54,6 +54,8 @@ export function base64Bytes(text: string, count: number): Uint8Array | null {
 // is worked on, and the grey values, up to a megabyte of text, are read only the first time.
 const bytesOf = new WeakMap<object, Uint8Array>();
 const keyOf = new WeakMap<object, string>();
+/** What came out for an object that came in: a design opened again holds its photos as they were read, and is asked over and over. */
+const seenBefore = new WeakMap<object, LithophanePhoto | null>();
 /** The last few photos by their grey values: one that comes in anew (out of a saved design) is the one already known. */
 const recent = new Map<string, LithophanePhoto>();
 const RECENT_PHOTOS = 6;
@@ -65,6 +67,14 @@ const RECENT_PHOTOS = 6;
 export function normalizeLithophanePhoto(input: unknown): LithophanePhoto | null {
   if (!input || typeof input !== "object") return null;
   if (bytesOf.has(input)) return input as LithophanePhoto;
+  const before = seenBefore.get(input);
+  if (before !== undefined) return before;
+  const photo = readPhoto(input);
+  seenBefore.set(input, photo);
+  return photo;
+}
+
+function readPhoto(input: object): LithophanePhoto | null {
   const { width, height, data } = input as { width?: unknown; height?: unknown; data?: unknown };
   if (typeof width !== "number" || typeof height !== "number" || typeof data !== "string") return null;
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || height < 2 || width > LITHOPHANE_PHOTO_SIZE || height > LITHOPHANE_PHOTO_SIZE) return null;

@@ -4320,7 +4320,7 @@ export function shownRoundWithoutPaint(shape: WorkplaneShape): boolean {
   if (shape.importedMesh) return !shapeHasShapeDeform(shape) && hasRoundedNormals(shape.importedMesh);
   if (shapeFlare(shape)) return false;
   if (shape.kind === "cylinder" || shape.kind === "ellipse") return shapeCylinderSlice(shape) === undefined;
-  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble";
+  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble" || shape.kind === "lithophane";
 }
 
 /** The drawn surface of bodies without their paint, by the geometry they share: a stroke added to a large body finds its tree. */
@@ -4355,7 +4355,8 @@ function unpaintedSurface(shape: WorkplaneShape): DrawnSurface | null {
  * bands from the angles between them, with paint as without (taperGeometryForShape).
  */
 function paintedRoundGeometry(shape: WorkplaneShape, indexed: THREE.BufferGeometry): THREE.BufferGeometry {
-  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return toCreasedNormals(indexed, Math.PI / 6);
+  // A photo's relief has too many small faces to look each of them up on the body without its paint.
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || shape.kind === "lithophane") return toCreasedNormals(indexed, Math.PI / 6);
   const surface = unpaintedSurface(shape);
   if (!surface) return toCreasedNormals(indexed, Math.PI / 6);
   const geometry = indexed.toNonIndexed();
