@@ -83,7 +83,7 @@ describe("audit gp48-07: AI bridge validation, summaries, descriptions, and SKIL
     expect(typeof validate).toBe("function");
     expect(() => validate!({ panelScaleType: "bogus" })).toThrow(/panelScaleType/);
     expect(() => validate!({ panelScaleType: "linear", panelScaleArc: true })).toThrow(/dial/i);
-    expect(() => validate!({ panelScaleType: "dial", panelScaleNumbers: "left" })).toThrow(/outside|none/i);
+    expect(() => validate!({ panelScaleType: "dial", panelScaleNumbers: "left" })).not.toThrow();
     expect(() => validate!({ panelScaleAngle: 10 })).toThrow(/30.*360/);
     expect(() => validate!({ panelScaleSteps: 2.5 })).toThrow(/integer|whole/i);
     expect(() => validate!({ panelScaleType: "dial", panelScaleAngle: 270, panelScaleSteps: 10, panelScaleArc: true })).not.toThrow();

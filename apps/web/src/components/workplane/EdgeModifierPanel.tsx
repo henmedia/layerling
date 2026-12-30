@@ -137,6 +137,7 @@ export function EdgeModifierSlider({
   disabled = false,
   coarse,
   gap,
+  buttonStep,
   autoFocus = false,
   decimals,
   onEnter,
@@ -161,6 +162,8 @@ export function EdgeModifierSlider({
   coarse?: { step: number; max: number };
   /** Forbidden band (in model units) between `from` (e.g. 0 = auto/off) and the least real value `to`: steps jump cleanly across it. */
   gap?: { from: number; to: number };
+  /** What the step buttons and the mouse wheel go by where that is more than the slider's `step`: a count that has to be odd goes in twos. */
+  buttonStep?: number;
   /** The field takes the focus when it appears, so a tool opened from the keyboard can be typed into at once (#760). */
   autoFocus?: boolean;
   /** The field keeps and shows up to this many decimals while the slider moves in `step`; without it a step of 1 shows whole numbers. */
@@ -248,7 +251,7 @@ export function EdgeModifierSlider({
   useWheelField(numberInputRef, editing && !disabled, ({ direction, keys }) => {
     const parsed = readDraft(draftRef.current);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
-    const autoStep = wheelBaseStep(controlMin, controlMax, controlStep, length && unitLabel === "in");
+    const autoStep = wheelBaseStep(controlMin, controlMax, buttonStep ?? controlStep, length && unitLabel === "in");
     const next = clamp(acrossGap(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys), current), controlMin, controlMax);
     const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
     wheelShownRef.current = shown;
@@ -287,8 +290,8 @@ export function EdgeModifierSlider({
         isLength: length,
         min: controlMin,
         max: controlMax,
-        controlStep: rangeStep,
-        explicitStep: coarse ? coarse.step : step >= 0.01 ? step : undefined,
+        controlStep: buttonStep ?? rangeStep,
+        explicitStep: buttonStep ?? (coarse ? coarse.step : step >= 0.01 ? step : undefined),
         unit: length ? (unitLabel ?? null) : null,
         inchFractions: false,
         accuracy: shownDecimals ?? (controlStep >= 1 ? 0 : workspace.accuracy),
@@ -335,8 +338,20 @@ export function EdgeModifierSlider({
     setEditing(false);
   };
 
+  // Where a drag of the slider began: inside the gap it goes to the far end seen from there. Seen from the last value it
+  // went back and forth between both ends at every movement of the mouse.
+  const dragFromRef = useRef<number | null>(null);
+  useEffect(() => {
+    const end = () => { dragFromRef.current = null; };
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    return () => {
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+  }, []);
   const handleSliderChange = (nextValue: number) => {
-    const next = clamp(acrossGap(Number.isFinite(nextValue) ? nextValue : controlMin, controlValue), controlMin, controlMax);
+    const next = clamp(acrossGap(Number.isFinite(nextValue) ? nextValue : controlMin, dragFromRef.current ?? controlValue), controlMin, controlMax);
     onChange(clamp(toModelValue(next), safeMin, safeMax));
     openedWithRef.current = null;
     setDraft(formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals));
@@ -423,6 +438,7 @@ export function EdgeModifierSlider({
           step={rangeStep}
           value={sliderValue}
           disabled={disabled}
+          onPointerDown={() => { dragFromRef.current = controlValue; }}
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
         />
       </div>

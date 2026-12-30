@@ -231,6 +231,19 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       if (event.target instanceof HTMLSelectElement) clearSelect();
       if (focusedTarget && event.target === focusedTarget) hide();
     };
+    // A field reached with Tab is often rolled into view only then: its card goes along instead of going away at once.
+    const onScroll = () => {
+      if (!focusedTarget || !current) {
+        hide();
+        return;
+      }
+      const { anchor, bar } = cardAnchor(current);
+      setTip((shown) => {
+        if (!shown) return shown;
+        const position = cardPosition(anchor, bar, { width: window.innerWidth, height: window.innerHeight }, shown.height);
+        return { ...shown, left: position.left, top: position.top, above: position.above, maxWidth: position.maxWidth, anchor, bar };
+      });
+    };
     const onWindowBlur = () => {
       clearSelect();
       hide();
@@ -329,7 +342,7 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
     window.addEventListener("focusin", onFocusIn, true);
     window.addEventListener("focusout", onFocusOut, true);
     window.addEventListener("wheel", onWheel, { capture: true, passive: true });
-    window.addEventListener("scroll", hide, true);
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("blur", onWindowBlur);
     document.addEventListener("pointerleave", hide);
     return () => {
@@ -346,7 +359,7 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       window.removeEventListener("focusin", onFocusIn, true);
       window.removeEventListener("focusout", onFocusOut, true);
       window.removeEventListener("wheel", onWheel, true);
-      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("blur", onWindowBlur);
       document.removeEventListener("pointerleave", hide);
     };

@@ -459,8 +459,8 @@ export function warmGeometryWorker() {
 }
 
 function containsText(shapes: readonly WorkplaneShape[]): boolean {
-  // A Gridfinity bin's letters (#1308) are drawn with the fonts too.
-  return shapes.some((shape) => shape.kind === "text" || (shape.kind === "gridfinity" && gridfinityHasLabelText(shape)) || (shape.groupedShapes ? containsText(shape.groupedShapes) : false));
+  // A Gridfinity bin's letters (#1308) and a panel scale's numbers are drawn with the fonts too, which the worker has not.
+  return shapes.some((shape) => shape.kind === "text" || (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none") || (shape.kind === "gridfinity" && gridfinityHasLabelText(shape)) || (shape.groupedShapes ? containsText(shape.groupedShapes) : false));
 }
 
 function containsKernelWork(shapes: readonly WorkplaneShape[]): boolean {

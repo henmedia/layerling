@@ -1005,7 +1005,8 @@ export function LidPanel({
             value={settings.hingeKnuckles}
             min={0}
             max={MAX_HINGE_KNUCKLES}
-            step={2}
+            step={1}
+            buttonStep={2}
             gap={{ from: 0, to: 3 }}
             workspace={workspace}
             decimals={0}
