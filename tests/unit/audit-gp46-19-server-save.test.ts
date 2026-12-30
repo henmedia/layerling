@@ -23,15 +23,14 @@ describe("Audit gp46-19: server-file save completeness", () => {
     expect(projectSceneFingerprint([box], [], basePlane)).not.toBe(projectSceneFingerprint([box], [], raisedPlane));
   });
 
-  it("wires workplane, workspace settings, focused-field flush, and save-now/hide/pagehide into server autosave", () => {
+  it("wires workplane, focused-field flush, and save-now/hide/pagehide into server autosave", () => {
     const editor = readFileSync(path.resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const effectStart = editor.indexOf("const fingerprint = projectSceneFingerprint(shapes, notes, placementWorkplane)");
     expect(effectStart).toBeGreaterThan(-1);
     const effectSlice = editor.slice(effectStart, effectStart + 1800);
-    expect(effectSlice).toContain("workplaneSettingsFingerprint(workspaceSettings, snapGrid)");
     expect(effectSlice).toContain("placementWorkplane");
-    expect(effectSlice).toContain("workspaceSettings");
-    expect(effectSlice).toContain("snapGrid");
+    // Settings that come in after a design is opened must not send one nobody touched.
+    expect(effectSlice).not.toContain("workspaceSettings");
 
     const hideStart = editor.indexOf("const saveOnHidden = () => {");
     const hideEnd = editor.indexOf("window.addEventListener(\"layerling:save-now\"", hideStart);

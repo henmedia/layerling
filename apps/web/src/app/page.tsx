@@ -114,7 +114,7 @@ import { findNewerRevision, openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_S
 import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys } from "@/lib/storageMigration";
 import { useLanguage } from "@/lib/useLanguage";
-import { waitForInputPause, watchUserInput } from "@/lib/inputPause";
+import { INPUT_PAUSE_MAX_MS, waitForInputPause, watchUserInput } from "@/lib/inputPause";
 import { createLocalId } from "@/lib/localIds";
 import type { HistoryProjectRequest } from "@/components/LayerlingEditor";
 import {
@@ -1142,6 +1142,9 @@ const newestRequestedRevision = new Map<string, number>();
 /** Wakers for saves waiting on an input pause or idle slot: superseded or urgent flushes wake them at once. */
 const waitingProjectSaveFlushes = new Map<string, Set<() => void>>();
 
+/** Since when a project has a change that is not being written yet: each newer change starts its wait anew, and without it work without a pause would put the save off for ever. */
+const projectUnsavedSince = new Map<string, number>();
+
 function wakeWaitingProjectSaves(projectId: string) {
   const waiters = waitingProjectSaveFlushes.get(projectId);
   if (!waiters) return;
@@ -1160,6 +1163,7 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
         resolve({ skipped: true });
         return;
       }
+      projectUnsavedSince.delete(projectId);
       void saveProjectShapes(projectId, entry, context, { superseded }).then(resolve, (error) => {
         if (superseded()) resolve({ skipped: true });
         else reject(error);
@@ -1205,7 +1209,9 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
     document.addEventListener("visibilitychange", onLeave);
     window.addEventListener("pagehide", runNow);
     window.addEventListener(SAVE_NOW_EVENT, runNow);
-    void waitForInputPause(undefined, undefined, pauseAbort.signal).then(() => {
+    const unsavedSince = projectUnsavedSince.get(projectId) ?? performance.now();
+    projectUnsavedSince.set(projectId, unsavedSince);
+    void waitForInputPause(undefined, Math.max(0, INPUT_PAUSE_MAX_MS - (performance.now() - unsavedSince)), pauseAbort.signal).then(() => {
       if (started) return;
       // The pause also ends when the window is hidden: then at once, as above. A timer in a hidden window is held
       // back by the browser, and a frozen one never runs it.
@@ -1226,6 +1232,7 @@ async function deleteProjectShapes(projectId: string) {
   const database = await openProjectShapesDb();
   knownProjectResourceKeys.delete(projectId);
   newestRequestedRevision.delete(projectId);
+  projectUnsavedSince.delete(projectId);
   seenStoredDesigns.delete(projectId);
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction([PROJECT_SHAPES_STORE_NAME, PROJECT_SHAPE_RESOURCES_STORE_NAME], "readwrite");

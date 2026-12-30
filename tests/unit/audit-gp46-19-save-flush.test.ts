@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { INPUT_PAUSE_MS, waitForInputPause, watchUserInput } from "@/lib/inputPause";
+import { INPUT_PAUSE_MAX_MS, INPUT_PAUSE_MS, waitForInputPause, watchUserInput } from "@/lib/inputPause";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { sceneShape } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -114,5 +114,30 @@ describe("Audit gp46-19: immediate exit flush and release-parity inputPause timi
     expect(body).toContain("window.addEventListener(\"pagehide\", runNow);");
     expect(body).toContain("pauseAbort.abort()");
     expect(body).toContain("waitingProjectSaveFlushes");
+  });
+
+  it("writes a design in work without a pause after the longest wait, counted from the first change not written yet", async () => {
+    const page = readFileSync(path.resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
+    const source = page.slice(page.indexOf("const newestRequestedRevision = new Map"), page.indexOf("async function deleteProjectShapes("));
+    const written: { revision: number; at: number }[] = [];
+    const save = editorPiece<{ request: (revision: number) => void }>(
+      `${source}
+return { request: (revision) => { newestRequestedRevision.set("p", revision); wakeWaitingProjectSaves("p"); void saveProjectShapesWhenIdle("p", { revision }, {}); } };`,
+      () => ({
+        INPUT_PAUSE_MAX_MS, SAVE_NOW_EVENT: "layerling:save-now", waitForInputPause, watchUserInput, window, document, performance,
+        saveProjectShapes: async (_id: string, entry: { revision: number }) => { written.push({ revision: entry.revision, at: performance.now() }); },
+      }),
+    )();
+    watchUserInput();
+    const start = performance.now();
+    for (let revision = 1; revision <= 60; revision += 1) {
+      window.dispatchEvent(new Event("keydown"));
+      save.request(revision);
+      await vi.advanceTimersByTimeAsync(300);
+    }
+    // 18 s of a change every 0.3 s.
+    expect(written.length).toBeGreaterThanOrEqual(2);
+    expect(written.length).toBeLessThanOrEqual(3);
+    expect(written[0].at - start).toBeLessThan(INPUT_PAUSE_MAX_MS + 1600);
   });
 });
