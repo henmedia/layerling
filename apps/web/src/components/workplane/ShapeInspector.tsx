@@ -10024,7 +10024,8 @@ function getShapePropertiesWithAppLimits(
           min: Math.max(4, Math.ceil(pitchToThreadsPerInch(pitchLimits.max))),
           max: Math.min(80, Math.floor(pitchToThreadsPerInch(pitchLimits.min))),
           step: 1,
-          onChange: (perInch) => applyThread({ pitch: threadsPerInchToPitch(Math.round(perInch)) }),
+          // NPT 1" to 2" have 11.5 threads per inch (ASME B1.20.1), so allow half-TPI values.
+          onChange: (perInch) => applyThread({ pitch: threadsPerInchToPitch(Math.max(1, Math.round(perInch * 2) / 2)) }),
         }
         : {
           id: "pitch",
@@ -19363,7 +19364,7 @@ export function RangeProperty({
   };
   const position = ((sliderValue - controlMin) / Math.max(Number.EPSILON, controlMax - controlMin)) * 100;
   const [editing, setEditing] = useState(false);
-  const [draft, setDraftState] = useState(ROTATION_PROPERTY_IDS.has(id) ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep, keepFraction));
+  const [draft, setDraftState] = useState(ROTATION_PROPERTY_IDS.has(id) || id === "threadsPerInch" ? String(Number(controlValue.toFixed(2))) : formatPropertyNumber(controlValue, accuracy, controlStep, keepFraction));
   // Kept in step with `draft` synchronously so rapid wheel/arrow steps and batched blur commits never read a stale render value.
   const draftRef = useRef(draft);
   const setDraft = (next: string) => {
@@ -19375,7 +19376,7 @@ export function RangeProperty({
   // An angle keeps two decimals (11.25 stays 11.25, #552); the other whole-step fields show whole numbers.
   const formatShown = (shown: number) => (unit === "in" && showsInchFractions(workspace)
     ? formatFractionalInches(shown)
-    : ROTATION_PROPERTY_IDS.has(id) ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep, keepFraction));
+    : ROTATION_PROPERTY_IDS.has(id) || id === "threadsPerInch" ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep, keepFraction));
   // A unit typed behind a number ("1 in") is read in the fields that hold a length.
   const readable = (text: string) => isLength ? lengthInputText(text, workspace) : text;
   const toModelValue = (nextValue: number) => isLength ? displayToMillimeters(nextValue, workspace) : nextValue;
