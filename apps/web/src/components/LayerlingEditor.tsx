@@ -13192,7 +13192,12 @@ export function LayerlingEditor({
     ];
     if (sameEdges && old.edges.length !== fresh.edges.length) throw new Error("The rebuilt body has other edges than the body the fillet was laid on");
     const storedIds = feature.edgeIds ?? [];
-    const oldEdges = edgesCarriedByPose(old.edges, poseChangeMatrix(entry.appliedFrame, poseTarget));
+    // A later step may have baked a turn or mirror into `poseTarget`, leaving `entry.appliedFrame` -> `poseTarget` identity
+    // (or double-applying a turn `entry` itself baked); unwinding `poseTarget` back to `entry` carries the full pose delta.
+    const carriedPose = poseTarget?.edgeTreatmentHistory?.some((candidate) => candidate.id === entry.id)
+      ? poseChangeMatrix(entry.before, restoreShapeBeforeEdgeTreatment(poseTarget, entry))
+      : poseChangeMatrix(entry.appliedFrame, poseTarget);
+    const oldEdges = edgesCarriedByPose(old.edges, carriedPose);
     const oldAngle = sharpAngleForEdges(oldEdges, storedIds, sharpAngle);
     const freshAngle = oldAngle < sharpAngle ? 1 : sharpAngle;
     const selectable = (edges: typeof fresh.edges, angle: number) => edges.filter((edge) => selectableCadModifierEdge(edge, angle)).map((edge) => edge.id);
