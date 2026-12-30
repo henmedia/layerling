@@ -9618,6 +9618,8 @@ export function LayerlingEditor({
       markOpenEnds(t("status.closeProfile"));
       return;
     }
+    // Rebase paint from the pre-edit body into the rebuilt body's frame (handling baked edge-treatment turns, asymmetric sketch edits, revolve edits, and face paint).
+    if (editedBody?.paint?.length && canPaintShape(resolved)) resolved = withRebasedPaint(editedBody, resolved);
     setSketchOpenEnds(null);
     // The notes go into the step with the body; a refused step leaves them as they were (Antigravity round 34).
     const notesBefore = notesRef.current;
@@ -9641,16 +9643,20 @@ export function LayerlingEditor({
       return;
     }
     commitRefusalRef.current = earlierRefusal;
+    const paintLost = Boolean(editedBody && lostItsColors(editedBody, resolved));
+    const withPaintLost = (text: string) => (paintLost ? `${text.replace(/\.$/, "")}. ${t("status.paintCleared")}` : text);
+    const dropsTreatments = Boolean(editedBody && sketchRebuildDropsTreatments(editedBody) && shapesRef.current.some((shape) => shape.id === resolved.id && !shape.edgeTreatments?.length));
     // Lines on no closed outline are not part of the body. It says how many, also with the step notices switched off,
     // so none goes missing unnoticed.
-    if (problems.leftOut > 0) setNotice(`${built}. ${t("status.sketchLinesLeftOut", { count: problems.leftOut })}`, true);
+    if (problems.leftOut > 0) setNotice(withPaintLost(`${built}. ${t("status.sketchLinesLeftOut", { count: problems.leftOut })}`), true);
+    else if (!dropsTreatments && paintLost) setNotice(withPaintLost(built), true);
     // The fillets, chamfers and hollowing went with the old body (#1804): said, and it stays to be read, rather than left to be found out.
-    if (editedBody && sketchRebuildDropsTreatments(editedBody) && shapesRef.current.some((shape) => shape.id === resolved.id && !shape.edgeTreatments?.length)) {
+    if (dropsTreatments && editedBody) {
       // Fillets and chamfers alone are laid again on the new body, on the edges that lie where theirs lay, in this
       // same step; with a hollowing or deleted faces among them everything goes, as before.
       const relay = switchedBody ? null : edgeTreatmentsToRelay(editedBody);
       if (relay && sketchEdgeRelayRef.current) sketchEdgeRelayRef.current(resolved.id, relay, editedBody);
-      else setNotice(t("status.sketchUpdatedEdgesLost"), true);
+      else setNotice(withPaintLost(t("status.sketchUpdatedEdgesLost")), true);
     }
     setSketchActive(false);
     setNoteMode(false);
@@ -10257,7 +10263,8 @@ export function LayerlingEditor({
     // body knows the middle it was built with (its pose or its exact frame) and is not stretched: the outline's points
     // alone leave out what the old fill added, and moving by that would shift a body that stood right.
     const builtMiddleKnown = Boolean(current.sketchPose || (current.cadBrep && current.cadBrepFrame));
-    return stretch || !builtMiddleKnown ? placed : movedWithEditedOutline(placed, pose, sketchBodyAnchor(pose), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(pose));
+    const moved = stretch || !builtMiddleKnown ? placed : movedWithEditedOutline(placed, pose, sketchBodyAnchor(pose), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(pose));
+    return current.paint?.length && canPaintShape(moved) ? withRebasedPaint(current, moved) : moved;
   }, []);
   /**
    * Whether a body rebuilt after a wait may still take its place (Antigravity round 38): the design is the one it was
@@ -10367,7 +10374,7 @@ export function LayerlingEditor({
       depthScale,
     );
     // Its own turning point stays where it is in the world: the body's middle moves with the sweep.
-    return carryPreservedShapeMetadata(current, canonicalizeShape(carryShapePivot(current, {
+    const rebuilt = carryPreservedShapeMetadata(current, canonicalizeShape(carryShapePivot(current, {
       ...generated,
       id: current.id,
       name: current.name,
@@ -10392,6 +10399,7 @@ export function LayerlingEditor({
       pinnedSelections: current.pinnedSelections,
       sketchRevolve: settings,
     })));
+    return current.paint?.length && canPaintShape(rebuilt) ? withRebasedPaint(current, rebuilt) : rebuilt;
   }, []);
 
   const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings, waitingSettings: SketchRevolveSettings = settings) => {
@@ -17009,9 +17017,11 @@ export function LayerlingEditor({
     } else if (!shapesRef.current.some((shape) => shape.id === shapeId && projectShapesFingerprint([shape]) === fingerprint)) {
       return;
     }
-    setNotice(laid === entries.length
+    const paintNote = poseTarget && lostItsColors(poseTarget, rebuilt) ? `. ${t("status.paintCleared")}` : "";
+    const relayNotice = laid === entries.length
       ? t("status.sketchUpdatedEdgesRelaid", { count: entries.length })
-      : t("status.sketchUpdatedEdgesSkipped", { skipped: entries.length - laid, count: entries.length }), laid !== entries.length);
+      : t("status.sketchUpdatedEdgesSkipped", { skipped: entries.length - laid, count: entries.length });
+    setNotice(paintNote ? `${relayNotice.replace(/\.$/, "")}${paintNote}` : relayNotice, laid !== entries.length || Boolean(paintNote));
   }, [droppedUnderHistory, relaidEdgeTreatment, replaceRebuiltShape]);
   sketchEdgeRelayRef.current = (shapeId, entries, poseTarget) => { void relaySketchEdgeTreatments(shapeId, entries, poseTarget); };
 
@@ -26622,6 +26632,7 @@ export function LayerlingEditor({
             rebuilt = await sketchBodyAsOperation(poseSource, nextProfile, "sweep");
           }
           if (!rebuilt) throw new Error(t("status.closeProfile"));
+          if (updated.paint?.length && canPaintShape(rebuilt)) rebuilt = withRebasedPaint(updated, rebuilt);
           assertTargetAsRead();
           sketchProfileDroppedEdges = sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
           sketchRebuilds.push([updated, rebuilt]);
@@ -26677,7 +26688,7 @@ export function LayerlingEditor({
           // A height given with it is the new extrusion's: the old body's went with the old body.
           const rebuilt = await sketchBodyAsOperation(sketchPoseOf(withoutLocks(updated)), profile, operationRequest, undefined, patch.height);
           if (!rebuilt) throw new Error(t("status.closeProfile"));
-          sketchRebuilt(rebuilt, "status.sketchUpdated");
+          sketchRebuilt(updated.paint?.length && canPaintShape(rebuilt) ? withRebasedPaint(updated, rebuilt) : rebuilt, "status.sketchUpdated");
         }
         // How finely an exact revolved body is cut into facets (Discussion #1426), as its Smoothness field sets it.
         if (smoothnessRequest !== undefined) {
