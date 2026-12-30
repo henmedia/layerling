@@ -8,7 +8,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { MagnetPocketPanel } from "@/components/workplane/MagnetPocketPanel";
 import { buildGroupedShapeFromSelection, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { readHolePatternFace } from "@/lib/holePatternShapes";
-import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
+import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_START_GAPS, changeMagnetPocketSpec, magnetPocketMeasures, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { magnetInsertSpec, makeMagnetPocketHoles } from "@/lib/magnetPocketGeometry";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
@@ -227,5 +227,37 @@ describe("the magnet pocket window", () => {
     act(() => { chamfer.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
     expect(given.at(-1)!.chamfer).toBe(0);
     expect(chamfer.value).toBe("0");
+  });
+
+  it("updates the room field when the shape changes while a value is being typed", () => {
+    const noop = () => {};
+    function Harness() {
+      const [spec, setSpec] = useState(MAGNET_POCKET_DEFAULTS);
+      const [gaps, setGaps] = useState(MAGNET_POCKET_START_GAPS);
+      return createElement(MagnetPocketPanel, {
+        targetName: "Box", spec, both: false, partner: { state: "none" }, partnerResult: null, result: null, ready: false, busy: false, made: 0, coordinates: null, corner: "bottomLeft",
+        allCorners: false, cornersProblem: null, centerAvailable: false,
+        onSpec: (next: MagnetPocketSpec) => {
+          const changed = changeMagnetPocketSpec(spec, next, gaps);
+          setSpec(changed.spec);
+          setGaps(changed.gaps);
+        },
+        onBoth: noop, onCoordinates: noop, onCorner: noop, onAllCorners: noop, onCenter: noop, onRepick: noop, onApply: noop, onCancel: noop,
+      });
+    }
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+    act(() => root!.render(createElement(Harness)));
+    const gap = field("Room round the magnet");
+    const radio = (name: string) => Array.from(container!.querySelectorAll<HTMLButtonElement>("[role=radio]")).find((b) => b.textContent === name)!;
+    // Type into the gap field without blurring, then switch to Hexagon.
+    type(gap, "0.2");
+    act(() => radio("Hexagon").click());
+    expect(gap.value).toBe("-0.05");
+    // Type an incomplete minus sign while on Hexagon, then switch back to Round: round's 0.2 comes back.
+    type(gap, "-");
+    act(() => radio("Round").click());
+    expect(gap.value).toBe("0.2");
   });
 });

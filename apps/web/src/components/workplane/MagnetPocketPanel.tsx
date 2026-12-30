@@ -139,7 +139,7 @@ export function MagnetPocketPanel({
   useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, ready, unit.label, unit.millimetersPerUnit]);
   useEffect(() => { if (focusedRef.current !== "diameter") setDiameterText(millimetres(spec.diameter)); }, [spec.diameter]);
   useEffect(() => { if (focusedRef.current !== "height") setHeightText(millimetres(spec.height)); }, [spec.height]);
-  useEffect(() => { if (focusedRef.current !== "gap") setGapText(millimetres(spec.gap)); }, [spec.gap]);
+  useEffect(() => { if (focusedRef.current !== "gap") setGapText(millimetres(spec.gap)); }, [spec.gap, spec.shape]);
   useEffect(() => { if (focusedRef.current !== "chamfer") setChamferText(millimetres(spec.chamfer ?? 0)); }, [spec.chamfer]);
   const focusField = (field: "x" | "y" | "diameter" | "height" | "gap" | "chamfer") => {
     focusedRef.current = field;
@@ -296,7 +296,13 @@ export function MagnetPocketPanel({
         <span {...settingHintProps(t("magnetPocket.shape"), t("magnetPocket.shapeHint"))}>{t("magnetPocket.shape")}</span>
         <div className="shell-opening-options">
           {MAGNET_POCKET_SHAPES.map((shape) => (
-            <button key={shape} type="button" role="radio" aria-checked={spec.shape === shape} className={spec.shape === shape ? "active" : ""} disabled={busy} onClick={() => onSpec({ ...spec, shape })}>
+            <button key={shape} type="button" role="radio" aria-checked={spec.shape === shape} className={spec.shape === shape ? "active" : ""} disabled={busy} onClick={() => {
+              if (focusedRef.current === "gap") {
+                focusedRef.current = null;
+                entryValueRef.current = null;
+              }
+              onSpec({ ...spec, shape });
+            }}>
               {t(shape === "hex" ? "holePattern.form.hexagon" : "holePattern.form.round")}
             </button>
           ))}
