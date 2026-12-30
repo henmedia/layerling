@@ -539,29 +539,28 @@ function rotateEulerXYZ(vx: number, vy: number, vz: number, rxDeg: number, ryDeg
  * bend radius, angle, or type keeps end A sitting where it stands on the build plate).
  */
 export function pipeFittingAnchorKeepPatch(
-  oldShape: Pick<WorkplaneShape, "x" | "z" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorZ"> & PipeFittingFields,
+  oldShape: Pick<WorkplaneShape, "x" | "z" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorY" | "mirrorZ"> & PipeFittingFields,
   nextPlan: PipeFittingPlan,
 ): Partial<WorkplaneShape> {
   const oldPlan = pipeFittingPlan(pipeFittingFieldsOf(oldShape));
   const dxLocal = nextPlan.xOffset - oldPlan.xOffset;
-  if (Math.abs(dxLocal) < 1e-9) return {};
+  const dh = nextPlan.height - oldPlan.height;
+  if (Math.abs(dxLocal) < 1e-9 && Math.abs(dh) < 1e-9) return {};
 
-  const [dx, dy, dz] = rotateEulerXYZ(
+  const [dx, dyRot, dz] = rotateEulerXYZ(
     dxLocal * mirrorSign(oldShape.mirrorX),
-    0,
+    -(dh / 2) * mirrorSign(oldShape.mirrorY),
     0,
     oldShape.rotationX ?? 0,
     oldShape.rotation ?? 0,
     oldShape.rotationZ ?? 0,
   );
+  const dy = dh / 2 + dyRot;
 
-  const patch: Partial<WorkplaneShape> = {
-    x: cleanNearZero(oldShape.x - dx),
-    z: cleanNearZero(oldShape.z - dz),
-  };
-  if (Math.abs(dy) > 1e-9) {
-    patch.elevation = cleanNearZero((oldShape.elevation ?? 0) - dy);
-  }
+  const patch: Partial<WorkplaneShape> = {};
+  if (Math.abs(dx) > 1e-9) patch.x = cleanNearZero(oldShape.x - dx);
+  if (Math.abs(dz) > 1e-9) patch.z = cleanNearZero(oldShape.z - dz);
+  if (Math.abs(dy) > 1e-9) patch.elevation = cleanNearZero((oldShape.elevation ?? 0) - dy);
   return patch;
 }
 
