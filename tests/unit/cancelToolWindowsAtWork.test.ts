@@ -34,7 +34,7 @@ vi.mock("@/components/workplane/groupColorsAsPaint", async (original) => ({
 vi.mock("@/lib/editorMeshCore", async (original) => ({ ...(await original<object>()), getManifoldRuntime: async () => ({}) }));
 vi.mock("@/lib/punchTool", async (original) => ({
   ...(await original<object>()),
-  punchPlan: () => ({ through: true, notch: false }),
+  punchPlan: () => ({ ok: true, through: true }),
   punchHoleShape: async () => ({ id: "punch-hole", kind: "box", hole: true, x: 0, z: 0, elevation: 0, width: 5, depth: 5, height: 5, rotation: 0 }),
 }));
 vi.mock("@/lib/geometryWorker", async (original) => ({
