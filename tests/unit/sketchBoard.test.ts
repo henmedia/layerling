@@ -153,11 +153,13 @@ describe("the sketch plate grows with visible reference bodies (#3223)", () => {
 
 describe("sketchGridDisplayStep leaves out dense minor lines when zoomed out (#3223)", () => {
   it("keeps minor lines in normal view and drops them when closer than a few pixels", () => {
-    // Normal view (zoom 1, 200 mm depth on 800 px -> 0.25 mm/px -> 1 mm is 4 px).
-    expect(sketchGridDisplayStep(1, 5, 0.25)).toBe(1);
-    // Zoomed out (zoom 0.2, 1000 mm depth on 800 px -> 1.25 mm/px -> 1 mm is 0.8 px).
-    expect(sketchGridDisplayStep(1, 5, 1.25)).toBe(5);
-    // Major interval of 10.
-    expect(sketchGridDisplayStep(1, 10, 1.25)).toBe(10);
+    // Normal view: every line, also a 350 mm plate on a small screen (2 px a line).
+    expect(sketchGridDisplayStep(1, 5, 0.25, 1, 0.75)).toBe(1);
+    expect(sketchGridDisplayStep(1, 5, 0.5, 1, 0.75)).toBe(1);
+    // Zoomed out: 1 mm is 0.8 px, the major lines stay.
+    expect(sketchGridDisplayStep(1, 5, 1.25, 0.2, 0.75)).toBe(5);
+    expect(sketchGridDisplayStep(1, 10, 1.25, 0.2, 0.75)).toBe(10);
+    // Fully zoomed out the major lines would lie 1.25 px apart: only every second one stays.
+    expect(sketchGridDisplayStep(1, 5, 4, 0.075, 0.75)).toBe(10);
   });
 });

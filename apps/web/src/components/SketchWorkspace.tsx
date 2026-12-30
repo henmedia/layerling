@@ -1983,7 +1983,7 @@ export function SketchWorkspace({
     );
   };
   const minZoom = sketchMinZoom(workspace, board, SKETCH_MIN_ZOOM);
-  const displayGridStep = sketchGridDisplayStep(gridStep, gridLayout.majorInterval, screenUnit);
+  const displayGridStep = sketchGridDisplayStep(gridStep, gridLayout.majorInterval, screenUnit, view.zoom, SKETCH_MIN_ZOOM);
   const verticalLines = useMemo(() => {
     const lines: number[] = [];
     const start = Math.ceil((-board.width / 2) / displayGridStep) * displayGridStep;

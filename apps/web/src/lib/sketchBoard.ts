@@ -181,13 +181,16 @@ export function sketchMinZoom(workspace: { width: number; depth: number }, board
 }
 
 /**
- * Spacing between drawn grid lines in millimetres: `gridStep` while minor lines sit at least
- * `SKETCH_MINOR_GRID_MIN_PX` apart on screen, otherwise the major grid spacing so a zoomed-out large plate stays
- * readable and fast without changing snapping or the normal view.
+ * Spacing between drawn grid lines in millimetres: every line in the normal view, whatever the screen's size, as far
+ * out as `fullGridZoom`. Further out, lines closer than `SKETCH_MINOR_GRID_MIN_PX` are left out: first the minor ones,
+ * then every second major one, and so on, so a large plate stays readable and fast. Snapping does not change.
  */
-export function sketchGridDisplayStep(gridStep: number, majorInterval: number, screenUnit: number) {
-  if (!(gridStep > 0) || !(majorInterval > 1) || !(screenUnit > 0)) return gridStep;
-  return gridStep / screenUnit < SKETCH_MINOR_GRID_MIN_PX ? gridStep * majorInterval : gridStep;
+export function sketchGridDisplayStep(gridStep: number, majorInterval: number, screenUnit: number, zoom: number, fullGridZoom: number) {
+  if (!(gridStep > 0) || !(majorInterval > 1) || !(screenUnit > 0) || !(zoom < fullGridZoom)) return gridStep;
+  if (gridStep / screenUnit >= SKETCH_MINOR_GRID_MIN_PX) return gridStep;
+  let step = gridStep * majorInterval;
+  while (step / screenUnit < SKETCH_MINOR_GRID_MIN_PX) step *= 2;
+  return step;
 }
 
 /**
