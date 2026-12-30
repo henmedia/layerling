@@ -243,6 +243,25 @@ import {
   SHELF_CONNECTOR_TYPES,
   shelfConnectorPlan,
 } from "@/lib/shelfConnector";
+import {
+  DEFAULT_PIPE_FITTING_CLEARANCE,
+  DEFAULT_PIPE_FITTING_CONNECTION,
+  DEFAULT_PIPE_FITTING_DIAMETER,
+  DEFAULT_PIPE_FITTING_ELBOW_ANGLE,
+  DEFAULT_PIPE_FITTING_LENGTH,
+  DEFAULT_PIPE_FITTING_TYPE,
+  DEFAULT_PIPE_FITTING_WALL,
+  PIPE_FITTING_CONNECTIONS,
+  PIPE_FITTING_MAX_DIAMETER,
+  PIPE_FITTING_MAX_LENGTH,
+  PIPE_FITTING_MIN_CLEARANCE,
+  PIPE_FITTING_MIN_DIAMETER,
+  PIPE_FITTING_MIN_LENGTH,
+  PIPE_FITTING_MIN_WALL,
+  PIPE_FITTING_TYPES,
+  pipeFittingAngleBounds,
+  pipeFittingPlan,
+} from "@/lib/pipeFittingPlan";
 import { MAX_PROFILE_BAR_CLEARANCE, MIN_PROFILE_BAR_SLOT, MIN_PROFILE_BAR_WALL, normalizeProfileBarType, PROFILE_BAR_TYPES, profileBarClearancePatch, profileBarDefaultsForType, profileBarLayout, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_ARROW_ANGLE, DEFAULT_ARROW_HEAD, DEFAULT_ARROW_HEAD_WIDTH, DEFAULT_ARROW_SHAFT, MAX_ARROW_ANGLE, MIN_ARROW_ANGLE, MIN_ARROW_HEAD, MIN_ARROW_SHAFT } from "@/lib/arrowShape";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthToothHeightLimit } from "@/lib/hirthGeometry";
@@ -391,6 +410,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "shapedTop" | "shapedBottom" | "shapedTopRim" | "shapedBottomRim" | "shapedWall" | "shapedSide" | "shapedWidest" | "shapedFullness"
   | "turningKnobDiameter" | "turningKnobLobes" | "turningKnobLength" | "turningKnobHubDiameter" | "turningKnobFlutes" | "turningKnobCollarHeight" | "turningKnobCollarDiameter" | "turningKnobChamfer"
   | "shelfConnectorBoardThickness" | "shelfConnectorClearance" | "shelfConnectorArmLength" | "shelfConnectorGripDepth" | "shelfConnectorWall" | "shelfConnectorBase" | "shelfConnectorBraceSize" | "shelfConnectorScrewHole" | "shelfConnectorScrewHead"
+  | "pipeFittingAngle" | "pipeFittingBendRadius" | "pipeFittingWall" | "pipeFittingClearance" | "pipeFittingEndADiameter" | "pipeFittingEndALength" | "pipeFittingEndBDiameter" | "pipeFittingEndBLength" | "pipeFittingEndCDiameter" | "pipeFittingEndCLength"
   | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap" | "eggBead" | "eggTeeth" | "eggCrackWidth" | "eggCrackDepth"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth"
@@ -398,7 +418,7 @@ type ShapeSpecialNumberKey = "corrugatedThickness" | "corrugatedPitch" | "profil
   | "trapezohedronTopFlat" | "trapezohedronBottomFlat";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts" | "profileBarType" | "corrugatedType" | "gemCut" | "shapedBottomMode" | "turningKnobGrip" | "turningKnobCenter" | "turningKnobHexSize" | "shelfConnectorType" | "shelfConnectorBrace" | "pipeFittingType" | "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -797,6 +817,33 @@ export function specialFieldsForShape(
       { type: "number", key: "shelfConnectorScrewHead", label: t("prop.shelfConnectorScrewHead"), defaultValue: DEFAULT_SHELF_CONNECTOR_SCREW_HEAD, min: plan.screwHole, max: SHELF_CONNECTOR_MAX_SCREW_HEAD, step: 0.01, unit: "mm" },
     ];
   }
+  if (kind === "pipeFitting") {
+    const plan = pipeFittingPlan(customization);
+    const angleBounds = pipeFittingAngleBounds(plan.type);
+    const connOptions = PIPE_FITTING_CONNECTIONS.map((value) => ({ value, label: t(`pipeFitting.connection.${value}`) }));
+    return [
+      { type: "select", key: "pipeFittingType", label: t("prop.pipeFittingType"), defaultValue: DEFAULT_PIPE_FITTING_TYPE, options: PIPE_FITTING_TYPES.map((value) => ({ value, label: t(`pipeFitting.type.${value}`) })) },
+      ...(plan.type !== "tee" ? [
+        { type: "number" as const, key: "pipeFittingAngle" as const, label: t("prop.pipeFittingAngle"), defaultValue: angleBounds.fallback, min: angleBounds.min, max: angleBounds.max, step: 1, unit: "°" },
+      ] : []),
+      ...(plan.type === "elbow" ? [
+        { type: "number" as const, key: "pipeFittingBendRadius" as const, label: t("prop.pipeFittingBendRadius"), defaultValue: plan.limits.defaultBendRadius, min: plan.limits.minBendRadius, max: plan.limits.maxBendRadius, step: 0.01, unit: "mm" },
+      ] : []),
+      { type: "select", key: "pipeFittingEndAConnection", label: t("prop.pipeFittingEndA"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
+      { type: "number", key: "pipeFittingEndADiameter", label: t("prop.pipeFittingEndADiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.a.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
+      { type: "number", key: "pipeFittingEndALength", label: t("prop.pipeFittingEndALength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
+      { type: "select", key: "pipeFittingEndBConnection", label: t(plan.type === "elbow" ? "prop.pipeFittingEndBOutlet" : "prop.pipeFittingEndBTop"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
+      { type: "number", key: "pipeFittingEndBDiameter", label: t("prop.pipeFittingEndBDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.b.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
+      { type: "number", key: "pipeFittingEndBLength", label: t("prop.pipeFittingEndBLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
+      ...(plan.type !== "elbow" ? [
+        { type: "select" as const, key: "pipeFittingEndCConnection" as const, label: t("prop.pipeFittingEndC"), defaultValue: DEFAULT_PIPE_FITTING_CONNECTION, options: connOptions },
+        { type: "number" as const, key: "pipeFittingEndCDiameter" as const, label: t("prop.pipeFittingEndCDiameter"), defaultValue: DEFAULT_PIPE_FITTING_DIAMETER, min: plan.ends.c.connection === "spigot" ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER, max: PIPE_FITTING_MAX_DIAMETER, step: 0.01, unit: "mm" },
+        { type: "number" as const, key: "pipeFittingEndCLength" as const, label: t("prop.pipeFittingEndCLength"), defaultValue: DEFAULT_PIPE_FITTING_LENGTH, min: PIPE_FITTING_MIN_LENGTH, max: PIPE_FITTING_MAX_LENGTH, step: 0.01, unit: "mm" },
+      ] : []),
+      { type: "number", key: "pipeFittingClearance", label: t("prop.pipeFittingClearance"), defaultValue: DEFAULT_PIPE_FITTING_CLEARANCE, min: PIPE_FITTING_MIN_CLEARANCE, max: plan.limits.maxClearance, step: 0.01, unit: "mm" },
+      { type: "number", key: "pipeFittingWall", label: t("prop.pipeFittingWall"), defaultValue: DEFAULT_PIPE_FITTING_WALL, min: PIPE_FITTING_MIN_WALL, max: plan.limits.maxWall, step: 0.01, unit: "mm" },
+    ];
+  }
   if (kind === "profileBar") {
     const type = normalizeProfileBarType(customization.profileBarType);
     const start = profileBarStartFields(type, dimensions.width, dimensions.height, { double: customization.profileBarDouble, clearance: customization.profileBarClearance ?? defaults.profileBarClearance });
@@ -1088,7 +1135,7 @@ export function WorkspaceSettingsModal({
   // Ein gebogenes Rohr bekommt seinen Rahmen ganz aus Profil und Segmenten.
   // Ein Uebergang bekommt Breite und Tiefe aus seinen beiden Enden, nur die Hoehe ist frei.
   // A GT2 pulley's box follows from its teeth, belt width, flanges and hub; a bearing's from its outer diameter and width.
-  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "egg" || selectedShapeKind === "braille" || selectedShapeKind === "shelfConnector"
+  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "egg" || selectedShapeKind === "braille" || selectedShapeKind === "shelfConnector" || selectedShapeKind === "pipeFitting"
     ? []
     : selectedShapeKind === "loft" || selectedShapeKind === "turningKnob"
     ? ["height"]

@@ -1627,8 +1627,8 @@ function treatEdgesTimed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle
     });
   }
   if (request.kind === "fillet" && request.concave) return concaveFilletSolid(cad, solid, edges, request.amount);
-  // A "negative" fillet or chamfer (Discussion #2775) runs the edge out into a foot instead of cutting it back.
-  if ((request.kind === "fillet" || request.kind === "chamfer") && request.outward) return outwardEdgeSolid(cad, solid, edges, request.amount, request.kind === "chamfer");
+  // A "negative" fillet or chamfer (Discussion #2775, #3214) runs the edge out into a foot instead of cutting it back.
+  if ((request.kind === "fillet" || request.kind === "chamfer") && request.outward) return outwardEdgeSolid(cad, solid, edges, request.amount, request.kind === "chamfer", request.chamferAngle);
   if (request.kind === "fillet") return cad.fillet(solid, edges, request.amount);
   if (request.kind === "chamfillet") return chamfilletSolid(cad, solid, edges, request.amount, request.chamferAngle);
   return Math.abs(request.chamferAngle - 45) < 0.001

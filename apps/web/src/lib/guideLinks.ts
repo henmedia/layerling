@@ -106,6 +106,7 @@ export const GUIDE_SECTIONS = {
   energyChain: { chapter: "threads", ar: "energy-chain", cs: "energeticky-retez", da: "kabelk-de", de: "energiekette", en: "energy-chain", es: "cadena-portacables", fi: "kaapeliketju", fr: "chaine-porte-cables", he: "energy-chain", hu: "energialanc", it: "catena-portacavi", ja: "energy-chain", ko: "energy-chain", ms: "rantai-kabel", nb: "kabelkjede", nl: "kabelrups", pl: "prowadnik-kabli", "pt-br": "esteira-porta-cabos", "pt-pt": "calha-porta-cabos", ro: "lant-portcablu", ru: "gibkiy-kabel-kanal", sl: "energijska-veriga", sv: "kabelkedja", th: "energy-chain", tr: "kablo-zinciri", "zh-cn": "energy-chain", "zh-tw": "energy-chain", uk: "kabelniy-lantsyug" },
   springs: { chapter: "threads", "pt-br": "molas", de: "federn", en: "springs", nl: "veren", ru: "pruzhiny", cs: "pruziny", sl: "vzmeti", hu: "rugok", es: "muelles", sv: "fjaedrar", uk: "pruzhini" },
   bentTubes: { chapter: "threads", "pt-br": "tubos-curvados", de: "gebogene-rohre", en: "bent-tubes", nl: "gebogen-buizen", ru: "izognutye-truby", cs: "ohnute-trubky", sl: "ukrivljene-cevi", hu: "hajlitott-csoevek", es: "tubos-curvados", sv: "boejda-roer", uk: "gnuti-trubi" },
+  pipeFitting: { chapter: "threads", en: "pipe-fittings", de: "rohrfittings", cs: "potrubni-tvarovky", da: "r-rfittings", es: "accesorios-de-tuberia", fi: "putkiliittimet", fr: "raccords-de-tuyauterie", hu: "csoidomok", it: "raccordi-per-tubi", ms: "penyambung-paip", nb: "r-rdeler", nl: "buiskoppelingen", pl: "zlaczki-rurowe", "pt-br": "conexoes-de-tubo", "pt-pt": "acessorios-de-tubagem", ro: "fitinguri-de-teava", ru: "fitingi-dlya-trub", sl: "cevni-fitingi", sv: "roerkopplingar", tr: "boru-baglant-parcalar", uk: "fitingi-dlya-trub" },
   loft: { chapter: "threads", "pt-br": "transicao", de: "uebergang", en: "loft", nl: "loft", ru: "perekhod", cs: "propojeni-profilu", sl: "prehod", hu: "atmenet", es: "recubrimiento", sv: "loft", uk: "loft" },
   vase: { chapter: "shapes", "pt-br": "um-vaso", de: "eine-vase", en: "a-vase", nl: "een-vaas", fr: "un-vase", ru: "vaza", cs: "vaza", sl: "vaza", es: "un-jarron", sv: "en-vas", uk: "vaza" },
   patties: { chapter: "shapes", "pt-br": "patties-uma-placa-com-padrao", de: "patties-eine-musterplatte", en: "patties-a-pattern-plate", nl: "patties-een-patroonplaat", fr: "patties-une-plaque-a-motif", ru: "patties-plastina-s-uzorom", cs: "patties-deska-se-vzorem", sl: "patties-plosca-z-vzorcem", es: "patties-una-placa-con-patron", sv: "patties-en-moensterplatta", uk: "patties-plastina-z-vizerunkom" },
@@ -311,6 +312,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "springs";
     case "bentTube":
       return "bentTubes";
+    case "pipeFitting":
+      return "pipeFitting";
     case "loft":
       return "loft";
     case "vase":

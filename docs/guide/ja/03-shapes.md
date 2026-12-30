@@ -99,6 +99,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.loft}} | ホース変換アダプターのように、四角から丸など2つの異なる断面をなめらかにつなぐ形状です。{{ui:prop.loftWall}}で中空ダクトになり、{{ui:prop.loftSmooth}}でS字カーブになります。 |
 | {{ui:shape.tube}} | 丸、四角、六角、八角の断面を持つまっすぐな中空パイプやスリーブです。{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}、{{ui:prop.bentTubeWall}}のうち2つを入力すると残りの1つが自動で決まります。 |
 | {{ui:shape.bentTube}} | 最大12個の直線と曲げを組み合わせて、ダクトや配線ルートを作れるパイプやU字チャンネルです。U字チャンネルには{{ui:prop.uChannelLid}}も付けられます。 |
+| {{ui:shape.pipeFitting}} | 排気・集塵・ホース変換用のエルボ（15°〜90°）、チーズ、Y字継手（30°〜60°）。各端をソケット（{{ui:pipeFitting.connection.socket}}）またはスピゴット（{{ui:pipeFitting.connection.spigot}}）で自由に設定できます。 |
 | {{ui:shape.vase}} | 輪郭、リブ、ねじれ、表面模様を自由に組み合わせられる花瓶・バスケット向けの器です。{{ui:prop.vaseVaseMode}}をオンにすると、1本書きのらせん（花瓶モード）で印刷できます。 |
 | {{ui:vase.purposePot}} | 底に{{ui:prop.vaseDrainHoles}}を備えた植木鉢で、お好みで合うサイズの{{ui:prop.vaseSaucer}}、インナーポット、壁掛けホルダーも付けられます。 |
 | {{ui:prop.vaseLamp}} | 円錐、ベル、ドーム、ランタン、ドラム型から選べ、ソケットホルダーやベース付きのサポート不要ランプシェードです。{{ui:prop.vaseLampBulb}}で電球が中に収まるか確認できます。 |

@@ -147,6 +147,16 @@ Profilen {{ui:bentTube.profileUChannel}} er en åpen kanal for en LED-stripe, LE
 
 ![En U-kanal rundt en sving og foran den lokket, opp ned slik det printes. Bryteren Klikklokk i innstillingene er på.](shot:u-channel-lid)
 
+## Rørdeler
+
+En {{ui:shape.pipeFitting}} kobler sammen rør og slanger for avsug og ventilasjon. Under {{ui:prop.pipeFittingType}} velger du {{ui:pipeFitting.type.elbow}} (15° til 90°), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
+
+![Et bend med to størrelser og et Y-rør med tre størrelser på byggeplaten.](shot:pipe-fitting)
+
+Ende A står nederst på byggeplaten, ende B er utløpet eller toppen og ende C er grenen. For {{ui:pipeFitting.connection.socket}} oppgir du rørets **utvendige diameter**; for {{ui:pipeFitting.connection.spigot}} oppgir du **innvendig diameter** på røret eller delen. Én av hver på et bend gir et innstikksbend.
+
+Skriv ut stående på ende A. En 45° Y-gren skrives ut uten støtte, mens T-grenen og utsiden av et 90° bend trenger støtte. Testskriv ut én ende først for å sjekke passformen. PLA mykner nær varm avtrekksluft, og trykte skjøter er ikke garantert luft- eller røyktette — kontroller alltid skjøtene og tett med tape ved behov.
+
 ## Loft
 
 Formen {{ui:shape.loft}} forbinder ett omriss i bunnen med et annet i toppen, som et loft i Fusion: en slangeovergang fra én diameter til en annen, en firkantet vifte til en rund kanal, eller en fot som går over til å bli rund øverst. For hver ende velger du {{ui:prop.loftBottomOutline}} og {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antall hjørner, i tillegg til bredden og lengden på hver ende og høyden. {{ui:prop.loftOffsetX}} og {{ui:prop.loftOffsetZ}} flytter toppenden sidelengs for en skrå overgang; bunnenden blir stående der den er.

@@ -147,6 +147,16 @@ Profiili {{ui:bentTube.profileUChannel}} on avoin kouru LED-nauhalle, LED-letkul
 
 ![U-kouru mutkan ympäri ja sen edessä kansi, ylösalaisin kuten se tulostetaan. Asetusten kytkin Napsautettava kansi on päällä.](shot:u-channel-lid)
 
+## Putkiliittimet
+
+{{ui:shape.pipeFitting}} yhdistää putkia ja letkuja poistoilmaa ja purunpoistoa varten. Valitse {{ui:prop.pipeFittingType}}-kohdasta {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.tee}} (90° haara) tai {{ui:pipeFitting.type.wye}} (30°–60° haara).
+
+![Kulma kahdella eri koolla ja Y-haara kolmella koolla tulostusalustalla.](shot:pipe-fitting)
+
+Pää A seisoo alustalla, pää B on lähtö tai yläpää ja pää C on haara. Valinnalla {{ui:pipeFitting.connection.socket}} syötetään putken **ulkohalkaisija**, valinnalla {{ui:pipeFitting.connection.spigot}} vastaputken tai liittimen **sisähalkaisija**. Yhdistämällä molemmat kulmaan saat suoraan seuraavaan liittimeen menevän kulman.
+
+Tulosta pystyssä pään A varassa: 45° Y-haara tulostuu ilman tukia, T-haara ja 90° kulman ulkopuoli tarvitsevat tukia. Testitulosta ensin yksi pää sopivuuden varmistamiseksi. PLA pehmenee kuuman poistoilman lähellä, eivätkä tulostetut liitokset ole taatusti ilmatiiviitä — tarkista liitokset ja tiivistä teipillä tarvittaessa.
+
 ## Loft
 
 {{ui:shape.loft}} yhdistää alhaalla olevan ääriviivan ylhäällä olevaan, kuten Fusionin loft-työkalu: letkusovitin halkaisijasta toiseen, neliömäinen tuuletin pyöreään kanavaan tai jalusta, joka muuttuu ylöspäin pyöreäksi. Kumpaakin päätä varten valitset asetukset {{ui:prop.loftBottomOutline}} ja {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} kulmasäteellä {{ui:prop.loftBottomCorner}} tai {{ui:loft.polygon}} kulmien määrällä, sekä kummankin pään leveyden, pituuden ja korkeuden. {{ui:prop.loftOffsetX}} ja {{ui:prop.loftOffsetZ}} siirtävät yläpäätä sivusuunnassa vinoa siirtymää varten; alapää pysyy paikallaan.

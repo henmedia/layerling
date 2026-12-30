@@ -147,6 +147,18 @@ The {{ui:bentTube.profileUChannel}} profile is an open channel for an LED strip,
 
 ![A U channel round a bend, and in front of it its lid, upside down as it is printed. The Snap-on lid switch in the settings is on.](shot:u-channel-lid)
 
+## Pipe fittings
+
+A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 90°, two ends), {{ui:pipeFitting.type.tee}} (90° branch, three ends) or {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends).
+
+![An elbow with two different pipe sizes and a wye with three sizes on the build plate, with the pipe fitting settings on the right.](shot:pipe-fitting)
+
+End A stands at the bottom with its rim flat on the build plate, End B is the outlet of an elbow or the top of a tee and wye, and End C is the branch. For each end you pick {{ui:pipeFitting.connection.socket}} (socket, with an internal 45° stop ledge) or {{ui:pipeFitting.connection.spigot}} (spigot). Combining one of each on an elbow gives a street elbow that plugs directly into the next fitting.
+
+Measure carefully before typing the diameter: for {{ui:pipeFitting.connection.socket}}, enter the **outside diameter** of the pipe that goes in; for {{ui:pipeFitting.connection.spigot}}, enter the **inside diameter** of the pipe or fitting it goes into. {{ui:prop.pipeFittingClearance}} adds push-fit play per side (starting from your printer's measured play), and {{ui:prop.pipeFittingWall}} sets one uniform wall thickness everywhere. The line under the settings shows the smallest free passage.
+
+Print the fitting standing upright on End A. A 45° wye prints without supports; the horizontal branch of a tee and the outside of a 90° elbow need supports. Test-print one short end first to check the fit before printing a large fitting. PLA softens near warm or hot exhaust, so use PETG, ABS or ASA where air gets warm. Printed push-fit joints are not guaranteed to be airtight or safe for fumes — always check the joints and seal them with tape where needed.
+
 ## Loft
 
 The {{ui:shape.loft}} joins one outline at the bottom to another at the top, like a loft in Fusion: a hose adapter from one diameter to another, a square fan onto a round duct, a stand that turns round towards the top. For each end you pick {{ui:prop.loftBottomOutline}} and {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} with {{ui:prop.loftBottomCorner}}, or {{ui:loft.polygon}} with its number of corners, plus the width and length of each end and the height. {{ui:prop.loftOffsetX}} and {{ui:prop.loftOffsetZ}} move the top end sideways for a slanted transition; the bottom end stays where it is.

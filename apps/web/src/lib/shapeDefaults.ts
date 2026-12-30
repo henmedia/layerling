@@ -65,6 +65,11 @@ const SHAPE_DEFAULT_FIELDS = [
   "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBrace", "shelfConnectorBraceSize",
   "shelfConnectorBaseScrews", "shelfConnectorSideScrews", "shelfConnectorScrewHole", "shelfConnectorScrewHead",
   "shelfConnectorStandOnCorner",
+  // Pipe fitting (Discussion #3212).
+  "pipeFittingType", "pipeFittingAngle", "pipeFittingBendRadius", "pipeFittingWall", "pipeFittingClearance",
+  "pipeFittingEndAConnection", "pipeFittingEndADiameter", "pipeFittingEndALength",
+  "pipeFittingEndBConnection", "pipeFittingEndBDiameter", "pipeFittingEndBLength",
+  "pipeFittingEndCConnection", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
   "gemCut", "gemTable", "gemCrown", "gemGirdle", "gemFlatBack",
 ] as const;
 
@@ -134,7 +139,7 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // a hook with a holder style carries the arm reach inside depth while the style itself is not stored.
   const skadisOtherPart = shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) !== "hook";
   const skadisWithHolder = shape.kind === "skadis" && !skadisOtherPart && normalizeSkadisHookStyle(shape.skadisHookStyle) !== "standard";
-  const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "egg" || shape.kind === "pulley" || shape.kind === "bentTube" || shape.kind === "braille" || shape.kind === "shelfConnector" || skadisOtherPart;
+  const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "egg" || shape.kind === "pulley" || shape.kind === "bentTube" || shape.kind === "braille" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || skadisOtherPart;
   // A slotted profile bar starts square, one side alone is both (profileBarStartSize): one of unlike sides or of two cells keeps both (Discussion #3039).
   // An omega starts as a DIN rail and not at the app's own 20 x 20 mm, so it always keeps both (Discussion #1959), and so does an insert.
   const barKeepsSides = shape.kind === "profileBar" && (shape.profileBarType === "omega" || shape.profileBarType === "insert" || (shape.profileBarType === "slotted" && (shape.profileBarDouble === true || !sameValue(shapeWidth(shape), shape.height))));

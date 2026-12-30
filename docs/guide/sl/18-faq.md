@@ -384,6 +384,12 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj moj navoj ostane enako velik, ko povečam skupino?
+
+Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
+
+Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
+
 ### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
 
 Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno, ovitega, prirezanega ali združenega v skupino ter takega, ki je že spremenjen v mrežo, ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.

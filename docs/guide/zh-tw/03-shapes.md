@@ -99,6 +99,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.loft}} | 在兩個不同輪廓間平滑過渡的造型，例如方轉圓風管轉接頭。設定{{ui:prop.loftWall}}可做成空心管壁，開啟{{ui:prop.loftSmooth}}則形成柔順的S形曲線。 |
 | {{ui:shape.tube}} | 圓形、方形、六角或八角截面的筆直空心管或套筒。在{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}與{{ui:prop.bentTubeWall}}中任填兩項，第三項會自動算好。 |
 | {{ui:shape.bentTube}} | 最多由12段直管與彎管組成的管路或U型線槽，適合走管與整線。U型線槽也能搭配{{ui:prop.uChannelLid}}一起使用。 |
+| {{ui:shape.pipeFitting}} | 用於排煙、集塵與軟管轉接的彎頭（15° 至 90°）、三通或 Y 形三通（30° 至 60°），各端可自由選擇承口（{{ui:pipeFitting.connection.socket}}）或插口（{{ui:pipeFitting.connection.spigot}}）與尺寸。 |
 | {{ui:shape.vase}} | 可自訂輪廓、直肋、扭轉與表面花紋的花瓶或籃子。開啟{{ui:prop.vaseVaseMode}}就能以單層螺旋花瓶模式列印。 |
 | {{ui:vase.purposePot}} | 底部配有{{ui:prop.vaseDrainHoles}}的花盆，並可依需求搭配合身的{{ui:prop.vaseSaucer}}、內盆或壁掛架。 |
 | {{ui:prop.vaseLamp}} | 免支撐列印的燈罩，提供圓錐、鐘形、圓頂、燈籠與圓鼓造型，附帶燈座支架或底座。{{ui:prop.vaseLampBulb}}可幫忙檢查燈泡是否放得進去。 |

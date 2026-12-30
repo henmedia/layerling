@@ -384,6 +384,12 @@ Un groupe que l'on redimensionne étire tout ce qu'il contient, comme si c'étai
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
+### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
+
+Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.
+
+Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
+
 ### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
 
 Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, un cylindre enroulé, coupé en part ou groupé, ou déjà converti en maillage, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.

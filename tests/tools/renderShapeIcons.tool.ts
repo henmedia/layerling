@@ -34,6 +34,7 @@ import { createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
 import { createGemstoneGeometry } from "@/lib/gemstoneGeometry";
 import { createTurningKnobGeometry } from "@/lib/turningKnob";
 import { createShelfConnectorGeometry } from "@/lib/shelfConnector";
+import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -700,6 +701,15 @@ describe("palette icons", () => {
       azimuth: 38,
       elevation: 40,
       build: () => createShelfConnectorGeometry({ shelfConnectorType: "corner", shelfConnectorBoardThickness: 18, shelfConnectorClearance: 0.4, shelfConnectorArmLength: 30, shelfConnectorGripDepth: 25, shelfConnectorWall: 3.5, shelfConnectorBase: 3.5, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 10, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: false, shelfConnectorScrewHole: 4, shelfConnectorScrewHead: 8 }),
+    });
+    render({
+      // A 45-degree reducer wye with distinct sizes so the hollow sockets and branch read clearly (Discussion #3212).
+      name: "apps/web/public/assets/editor/shape-icons-gray/pipeFitting.png",
+      height: 150,
+      lay: false,
+      azimuth: 34,
+      elevation: 28,
+      build: () => createPipeFittingGeometry({ pipeFittingType: "wye", pipeFittingAngle: 45, pipeFittingWall: 3.2, pipeFittingEndADiameter: 56, pipeFittingEndALength: 22, pipeFittingEndBDiameter: 46, pipeFittingEndBLength: 22, pipeFittingEndCDiameter: 38, pipeFittingEndCLength: 22 }),
     });
     render({
       // A post with its hole and four gussets, from above so the hole shows.

@@ -1,6 +1,56 @@
 [
   {
     "title": {
+      "en": "New shape: pipe fitting",
+      "de": "Neue Form: Rohrfitting",
+      "da": "Ny form: rørfitting"
+    },
+    "body": {
+      "en": "Joining pipes or hoses for an exhaust or dust collection? The library now has a pipe fitting: an elbow from 15° to 90°, a tee or a wye.\n\nEvery end has a size of its own. Choose whether the pipe goes into the end or the end goes into a pipe, type the diameter you measured, and the clearance is added for you. An elbow with one of each makes a street elbow.\n\nThe line below the settings shows the smallest free passage.",
+      "de": "Du willst Rohre oder Schläuche für Abluft oder Absaugung verbinden? In der Bibliothek gibt es jetzt ein Rohrfitting: als Bogen von 15° bis 90°, als T-Stück oder als Y-Abzweig.\n\nJedes Ende hat seine eigene Größe. Wähle, ob das Rohr in das Ende gesteckt wird oder das Ende in ein Rohr, und gib den gemessenen Durchmesser ein; das Spiel kommt von selbst dazu. Ein Bogen mit je einem von beiden ergibt einen Steckbogen.\n\nDie Zeile unter den Einstellungen zeigt den kleinsten freien Durchgang.",
+      "da": "Vil du forbinde rør eller slanger til udsugning eller støvopsamling? Biblioteket har nu en rørfitting: en bøjning fra 15° til 90°, et T-stykke eller et Y-stykke.\n\nHver ende har sin egen størrelse. Vælg, om røret går ind i enden, eller om enden går ind i et rør, og skriv den diameter, du har målt; spillerummet lægges til af sig selv. En bøjning med en af hver kan stikkes direkte ind i den næste fitting.\n\nLinjen under indstillingerne viser den mindste frie passage."
+    },
+    "guide": {
+      "section": "pipeFitting"
+    },
+    "image": {
+      "file": "pipe-fitting.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "title": {
+      "en": "Threads grow with the jar",
+      "de": "Gewinde wachsen mit der Dose",
+      "da": "Gevind vokser med krukken"
+    },
+    "body": {
+      "en": "Make a grouped jar or lid larger, and its thread now grows with it instead of vanishing. The pitch stays the same. A thread in a plate keeps its size, so the screw still fits.",
+      "de": "Machst du eine gruppierte Dose oder einen Deckel größer, wächst das Gewinde jetzt mit, statt zu verschwinden. Die Steigung bleibt gleich. Ein Gewinde in einer Platte behält seine Größe, damit die Schraube weiter passt.",
+      "da": "Gør du en grupperet krukke eller et låg større, vokser gevindet nu med i stedet for at forsvinde. Stigningen forbliver den samme. Et gevind i en plade beholder sin størrelse, så skruen stadig passer."
+    },
+    "guide": {
+      "chapter": "solids"
+    }
+  },
+  {
+    "title": {
+      "en": "Outward chamfer: choose the angle",
+      "de": "Fase nach außen: Winkel wählbar",
+      "da": "Affasning udad: vælg vinklen"
+    },
+    "body": {
+      "en": "A chamfer that runs outward (a negative size) was always 45°. Now the Angle slider works for it too, from 5° to 85°, so the wedge can meet a slanted wall the way you need it.\n\nOutward chamfers in saved designs stay at 45°.",
+      "de": "Eine Fase nach außen (negativer Wert) hatte immer 45°. Jetzt wirkt der Winkelregler auch dort, von 5° bis 85°, so kann der Keil an eine schräge Wand so anschließen, wie du es brauchst.\n\nFasen nach außen in gespeicherten Entwürfen bleiben bei 45°.",
+      "da": "En affasning udad (negativ størrelse) var altid 45°. Nu virker vinkelskyderen også dér, fra 5° til 85°, så kilen kan møde en skrå væg, som du har brug for.\n\nAffasninger udad i gemte designs forbliver på 45°."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
+  },
+  {
+    "title": {
       "en": "Hollow eggs: pointed ceiling for printing",
       "de": "Hohle Eier: spitze Decke für den Druck",
       "da": "Hule æg: spids top indeni til print"

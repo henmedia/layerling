@@ -1,3 +1,4 @@
+import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { LAYER_CHECK_LIMITS } from "@/lib/layerCheck";
 import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -551,6 +552,7 @@ export function mcpEdgeTreatmentUnchanged(
     sideAmount?: number;
     concave?: boolean;
     outward?: boolean;
+    outwardAngle?: true;
   },
   params: Record<string, unknown>,
   minAmount = 0.001,
@@ -566,12 +568,13 @@ export function mcpEdgeTreatmentUnchanged(
   if (Math.abs(nextAmount - feature.amount) > 1e-6 || nextOutward !== Boolean(feature.outward)) return false;
   if (feature.kind !== "fillet") {
     if (params.sideAmount !== undefined && params.sideAmount !== null && params.sideAmount !== 0) return false;
+    const currentAngle = effectiveEdgeChamferAngle(feature);
     const rawAngle = params.chamferAngle === undefined || params.chamferAngle === null
-      ? (feature.chamferAngle ?? 45)
+      ? currentAngle
       : params.chamferAngle;
     if (typeof rawAngle !== "number" || !Number.isFinite(rawAngle)) return false;
     const clampedAngle = Math.max(feature.kind === "chamfillet" ? 15 : 5, Math.min(feature.kind === "chamfillet" ? 75 : 85, rawAngle));
-    if (Math.abs(clampedAngle - (feature.chamferAngle ?? 45)) > 1e-6) return false;
+    if (Math.abs(clampedAngle - currentAngle) > 1e-6) return false;
   } else {
     const clearsEnd = params.endAmount === null || params.endAmount === 0;
     const rawEnd = clearsEnd ? undefined : (params.endAmount ?? feature.endAmount);

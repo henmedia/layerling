@@ -70,6 +70,8 @@ import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
 import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
+import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
+import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -755,6 +757,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "shelfConnector":
       geometry = createShelfConnectorGeometry(shelfConnectorFieldsOf(shape));
+      break;
+    case "pipeFitting":
+      geometry = createPipeFittingGeometry(pipeFittingFieldsOf(shape));
       break;
     case "screwBoss":
       geometry = createScrewBossGeometry({ ...shape, width, depth, height });

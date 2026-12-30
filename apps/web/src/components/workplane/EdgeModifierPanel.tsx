@@ -748,7 +748,7 @@ export function EdgeModifierPanel({
         </>
       ) : null}
 
-      {(kind === "chamfer" && !outwardOn) || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
+      {kind === "chamfer" || kind === "chamfillet" ? <EdgeModifierSlider label={t("edge.angle")} value={chamferAngle} min={kind === "chamfillet" ? 15 : 5} max={kind === "chamfillet" ? 75 : 85} step={1} decimals={2} unit="°" workspace={workspace} disabled={!prepared} onChange={onChamferAngleChange} /> : null}
 
       {plateOverhang && !outwardOn && !moulding ? (
         // A rounded edge on the plate begins level with it, so its first layers hang in the air: say it here, where

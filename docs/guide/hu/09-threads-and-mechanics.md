@@ -147,6 +147,16 @@ Az {{ui:bentTube.profileUChannel}} profil nyitott csatorna LED-szalaghoz, LED-f�
 
 ![Egy U-csatorna egy kanyarral, előtte a fedele, fejjel lefelé, ahogy nyomtatni kell. A Bepattintható fedél kapcsoló a beállításokban be van kapcsolva.](shot:u-channel-lid)
 
+## Csőidomok
+
+A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz és szellőzéshez. A {{ui:prop.pipeFittingType}} alatt választhatsz {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.tee}} (90°-os leágazás) vagy {{ui:pipeFitting.type.wye}} (30°–60°-os leágazás) között.
+
+![Két különböző méretű könyök és három méretű Y-idom a tárgyasztalon.](shot:pipe-fitting)
+
+Az A vég alul áll a tárgyasztalon, a B a kimenet vagy a felső vég, a C pedig a leágazás. {{ui:pipeFitting.connection.socket}} esetén a belemenő cső **külső átmérőjét**, {{ui:pipeFitting.connection.spigot}} esetén a fogadó cső vagy idom **belső átmérőjét** add meg. A kettő kombinációja könyökön közvetlenül a következő idomba dugható idomot ad.
+
+Nyomtasd az A végre állítva: a 45°-os Y-ág támasz nélkül nyomtatható, a T-ág és a 90°-os könyök külseje támaszt igényel. Először nyomtass próbát egy rövid végről az illeszkedés ellenőrzéséhez. A PLA meleg elszívásnál meglágyul, a nyomtatott illesztések pedig nem garantáltan füst- vagy légtömörek — mindig ellenőrizd és szükség esetén szalaggal tömítsd a csatlakozásokat.
+
 ## Átmenet
 
 Az {{ui:shape.loft}} egy alsó körvonalat köt össze egy felsővel, mint a loft a Fusionben: egy tömlőcsatlakozó egyik átmérőről a másikra, egy négyzetes ventilátor egy kerek csőre, egy állvány, amely felfelé kerekre vált. Mindkét végnél kiválasztod az {{ui:prop.loftBottomOutline}} és a {{ui:prop.loftTopOutline}} értékét: {{ui:loft.round}}, {{ui:loft.rectangle}} az {{ui:prop.loftBottomCorner}} értékkel, vagy {{ui:loft.polygon}} a sarkai számával, valamint mindkét vég szélességét és hosszát, és a magasságot. A {{ui:prop.loftOffsetX}} és a {{ui:prop.loftOffsetZ}} oldalra tolja a felső véget ferde átmenethez; az alsó vég a helyén marad.

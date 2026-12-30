@@ -147,6 +147,16 @@ Profil {{ui:bentTube.profileUChannel}} to otwarte korytko na taśmę LED, wąż 
 
 ![Korytko U z zakrętem, a przed nim jego pokrywka, do góry nogami, tak jak się drukuje. Przełącznik Pokrywka zatrzaskowa w ustawieniach jest włączony.](shot:u-channel-lid)
 
+## Złączki rurowe
+
+{{ui:shape.pipeFitting}} łączy rury i węże do odciągu oraz wentylacji. W polu {{ui:prop.pipeFittingType}} wybierz {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.tee}} (odgałęzienie 90°) lub {{ui:pipeFitting.type.wye}} (odgałęzienie 30° do 60°).
+
+![Kolanko o dwóch średnicach i trójnik Y o trzech średnicach na stole roboczym.](shot:pipe-fitting)
+
+Koniec A stoi na dole na stole, B to wylot lub góra, a C to odgałęzienie. Dla {{ui:pipeFitting.connection.socket}} podaj **średnicę zewnętrzną** rury, a dla {{ui:pipeFitting.connection.spigot}} **średnicę wewnętrzną** rury lub złączki. Połączenie obu na kolanku daje kolanko kielichowo-króćcowe.
+
+Drukuj pionowo na końcu A: trójnik Y pod kątem 45° drukuje się bez podpór, natomiast poziome ramię T i zewnętrzny łuk kolanka 90° wymagają podpór. Najpierw wydrukuj próbkę jednego końca. PLA mięknie przy gorącym wyciągu, a drukowane połączenia nie gwarantują szczelności na opary — zawsze sprawdzaj złącza i w razie potrzeby uszczelnij taśmą.
+
 ## Przejście profili
 
 {{ui:shape.loft}} łączy jeden kontur na dole z innym na górze, jak loft w Fusion: redukcja węża z jednej średnicy na drugą, kwadratowy wentylator na okrągły kanał, podstawka, która ku górze robi się okrągła. Dla każdego końca wybierasz {{ui:prop.loftBottomOutline}} i {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} albo {{ui:loft.polygon}} z liczbą narożników, a do tego szerokość i długość każdego końca oraz wysokość. {{ui:prop.loftOffsetX}} i {{ui:prop.loftOffsetZ}} przesuwają górny koniec w bok, dla skośnego przejścia. Dolny koniec zostaje na miejscu.

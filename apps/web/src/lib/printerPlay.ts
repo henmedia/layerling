@@ -91,7 +91,8 @@ export type PrinterPlaySettingId =
   | "shaftBore.clearance"
   | "bearing.clearance"
   | "egg.gap"
-  | "shell.clearance";
+  | "shell.clearance"
+  | "pipeFitting.clearance";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -175,6 +176,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "egg.gap", takes: "perSide", shape: { kind: "egg", key: "eggGap", property: "eggGap" } },
   // Hollow outward (Discussion #3125): a holder printed round a body that goes in and out of it, room per side.
   { id: "shell.clearance", takes: "perSide" },
+  // Pipe fitting (Discussion #3212): push fit per side for sockets (pipe + 2x clearance) and spigots (pipe - 2x clearance).
+  { id: "pipeFitting.clearance", takes: "perSide", shape: { kind: "pipeFitting", key: "pipeFittingClearance", property: "pipeFittingClearance" } },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {

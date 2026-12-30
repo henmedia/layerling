@@ -147,6 +147,16 @@ Het profiel {{ui:bentTube.profileUChannel}} is een open goot voor een ledstrip, 
 
 ![Een U-goot met een bocht en daarvoor het deksel, ondersteboven zoals het geprint wordt. De schakelaar Klikdeksel in de instellingen staat aan.](shot:u-channel-lid)
 
+## Buiskoppelingen
+
+Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 90°), {{ui:pipeFitting.type.tee}} (90°-aftakking) of {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking).
+
+![Een bocht met twee maten en een Y-stuk met drie maten op de bouwplaat.](shot:pipe-fitting)
+
+Einde A staat onderaan vlak op de bouwplaat, B is de uitgang of bovenkant en C is de aftakking. Vul bij {{ui:pipeFitting.connection.socket}} de **buitendiameter** van de buis in en bij {{ui:pipeFitting.connection.spigot}} de **binnendiameter** van de buis of koppeling. Eén van elk op een bocht geeft een mof-spiebocht die direct in de volgende koppeling past.
+
+Print rechtop op einde A: een 45°-Y-stuk print zonder steunen, terwijl een T-aftakking en de buitenkant van een 90°-bocht wel steun nodig hebben. Maak eerst een proefprint van één uiteinde om de passing te controleren. PLA wordt zacht bij warme afvoerlucht en geprinte steekverbindingen zijn niet gegarandeerd luchtdicht — controleer de naden altijd en tape ze zo nodig af.
+
 ## Loft
 
 De {{ui:shape.loft}} verbindt een omtrek aan de onderkant met een andere aan de bovenkant, zoals een loft in Fusion: een slangverloop van de ene diameter naar de andere, een vierkante ventilator op een ronde buis, een standaard die naar boven toe rond wordt. Voor elk uiteinde kies je {{ui:prop.loftBottomOutline}} en {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} met {{ui:prop.loftBottomCorner}}, of {{ui:loft.polygon}} met zijn aantal hoeken, plus de breedte en lengte van elk uiteinde en de hoogte. {{ui:prop.loftOffsetX}} en {{ui:prop.loftOffsetZ}} verschuiven het bovenste uiteinde zijwaarts voor een schuine overgang; het onderste uiteinde blijft waar het is.

@@ -12,6 +12,7 @@ import { eggFootprint, eggHasHalves, eggSize, isParametricEgg, normalizeEggSides
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
+import { pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
 import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
@@ -23,6 +24,7 @@ import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
+import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
 import { sameTextPath } from "@/lib/textPath";
 import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, WorkplaneShape } from "@/types/layerling";
@@ -415,7 +417,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -623,7 +625,12 @@ export function meshYawDegrees(shape: WorkplaneShape) {
 }
 
 function edgeTreatmentPreserveZone(shape: WorkplaneShape): number {
-  const own = Math.max(...(shape.edgeTreatments ?? []).map((feature) => Math.max(feature.amount, feature.endAmount ?? 0, feature.sideAmount ?? 0)), 0);
+  const own = Math.max(...(shape.edgeTreatments ?? []).map((feature) => {
+    const outwardReach = feature.kind === "chamfer" && feature.outward && feature.outwardAngle
+      ? feature.amount * Math.tan((effectiveEdgeChamferAngle(feature) * Math.PI) / 180)
+      : 0;
+    return Math.max(feature.amount, feature.endAmount ?? 0, feature.sideAmount ?? 0, outwardReach);
+  }), 0);
   const child = Math.max(...(shape.groupedShapes ?? []).map(edgeTreatmentPreserveZone), 0);
   return Math.max(own, child);
 }
@@ -1149,6 +1156,14 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.height = sc.totalHeight;
     next.size = resizedShapeSize(sc.width, sc.depth);
   }
+  // A pipe fitting (Discussion #3212): its box always matches its resolved ends, bend/junction, and outer radii.
+  if (shape.kind === "pipeFitting" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const pf = pipeFittingPlan(pipeFittingFieldsOf(next));
+    next.width = pf.width;
+    next.depth = pf.depth;
+    next.height = pf.height;
+    next.size = resizedShapeSize(pf.width, pf.depth);
+  }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
   // creation, edit and project load runs through canonicalizeShape.
@@ -1345,6 +1360,20 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorScrewHole === b.shelfConnectorScrewHole &&
     a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
     a.shelfConnectorStandOnCorner === b.shelfConnectorStandOnCorner &&
+    a.pipeFittingType === b.pipeFittingType &&
+    a.pipeFittingAngle === b.pipeFittingAngle &&
+    a.pipeFittingBendRadius === b.pipeFittingBendRadius &&
+    a.pipeFittingWall === b.pipeFittingWall &&
+    a.pipeFittingClearance === b.pipeFittingClearance &&
+    a.pipeFittingEndAConnection === b.pipeFittingEndAConnection &&
+    a.pipeFittingEndADiameter === b.pipeFittingEndADiameter &&
+    a.pipeFittingEndALength === b.pipeFittingEndALength &&
+    a.pipeFittingEndBConnection === b.pipeFittingEndBConnection &&
+    a.pipeFittingEndBDiameter === b.pipeFittingEndBDiameter &&
+    a.pipeFittingEndBLength === b.pipeFittingEndBLength &&
+    a.pipeFittingEndCConnection === b.pipeFittingEndCConnection &&
+    a.pipeFittingEndCDiameter === b.pipeFittingEndCDiameter &&
+    a.pipeFittingEndCLength === b.pipeFittingEndCLength &&
     a.arrowStyle === b.arrowStyle &&
     a.arrowShaft === b.arrowShaft &&
     a.arrowHead === b.arrowHead &&

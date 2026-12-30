@@ -99,6 +99,7 @@ Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și num
 | {{ui:shape.loft}} | O tranziție lină între două contururi diferite, cum ar fi de la pătrat la rotund pentru adaptoare de furtun. Setează {{ui:prop.loftWall}} pentru un canal gol și {{ui:prop.loftSmooth}} pentru o curbă în S. |
 | {{ui:shape.tube}} | O țeavă dreaptă goală sau un manșon cu profil rotund, pătrat, hexagonal sau octogonal. Introdu oricare două valori dintre {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} și {{ui:prop.bentTubeWall}}, iar a treia rezultă automat. |
 | {{ui:shape.bentTube}} | O țeavă sau un canal U construit din până la douăsprezece segmente drepte și coturi pentru conducte și trasee de cabluri. Un canal U poate primi și {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | Cot (15° la 90°), teu sau ramificație Y (30° la 60°) pentru exhaustare și adaptoare de furtun, cu mufă ({{ui:pipeFitting.connection.socket}}) sau ștuț ({{ui:pipeFitting.connection.spigot}}) de orice dimensiune. |
 | {{ui:shape.vase}} | Un vas cu contur propriu, nervuri, răsucire și modele de suprafață pentru vaze și coșuri. Activează {{ui:prop.vaseVaseMode}} pentru printare în spirală cu un singur perete. |
 | {{ui:vase.purposePot}} | Un ghiveci cu {{ui:prop.vaseDrainHoles}} pe fund și, opțional, {{ui:prop.vaseSaucer}} asortat, vas interior sau suport de perete. |
 | {{ui:prop.vaseLamp}} | Un abajur fără suporturi în formă de con, clopot, cupolă, felinar sau tambur, cu suport de dulie sau bază de lampă. {{ui:prop.vaseLampBulb}} verifică dacă becul încape înăuntru. |

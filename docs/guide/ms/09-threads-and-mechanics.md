@@ -147,6 +147,16 @@ Profil {{ui:bentTube.profileUChannel}} ialah saluran terbuka untuk jalur LED, ho
 
 ![Saluran U dengan satu selekoh dan di hadapannya penutupnya, terbalik seperti dicetak. Suis Penutup klip dalam tetapan dihidupkan.](shot:u-channel-lid)
 
+## Penyambung paip
+
+{{ui:shape.pipeFitting}} menyambung paip atau hos untuk ekzos dan pengumpulan habuk. Di bawah {{ui:prop.pipeFittingType}} pilih {{ui:pipeFitting.type.elbow}} (15° hingga 90°), {{ui:pipeFitting.type.tee}} (cabang 90°) atau {{ui:pipeFitting.type.wye}} (cabang 30° hingga 60°).
+
+![Siku dengan dua saiz dan Y dengan tiga saiz di atas plat binaan.](shot:pipe-fitting)
+
+Hujung A berdiri rata di bawah, hujung B ialah keluar atau atas, dan hujung C ialah cabang. Untuk {{ui:pipeFitting.connection.socket}}, masukkan **diameter luar** paip; untuk {{ui:pipeFitting.connection.spigot}}, masukkan **diameter dalam** paip atau penyambung. Menggabungkan kedua-duanya pada siku menghasilkan siku jalan yang terus masuk ke penyambung seterusnya.
+
+Cetak berdiri di atas hujung A: cabang Y 45° dicetak tanpa sokongan, manakala cabang T dan bahagian luar siku 90° memerlukan sokongan. Uji cetak satu hujung dahulu untuk menyemak padanan. PLA menjadi lembut berhampiran ekzos panas dan sambungan cetakan tidak dijamin kedap udara atau asap — sentiasa periksa sambungan dan tampal dengan pita jika perlu.
+
 ## Loft
 
 {{ui:shape.loft}} menyambungkan satu garis luar di bahagian bawah kepada satu lagi di bahagian atas, seperti loft dalam Fusion: penyesuai hos daripada satu diameter ke diameter lain, kipas segi empat sama ke saluran bulat, atau kaki dirian yang bertukar menjadi bulat ke arah atas. Untuk setiap hujung anda memilih {{ui:prop.loftBottomOutline}} dan {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} dengan {{ui:prop.loftBottomCorner}}, atau {{ui:loft.polygon}} dengan bilangan bucunya, serta lebar dan panjang setiap hujung dan ketinggiannya. {{ui:prop.loftOffsetX}} dan {{ui:prop.loftOffsetZ}} menggerakkan hujung atas ke sisi untuk peralihan yang condong; hujung bawah kekal di tempatnya.

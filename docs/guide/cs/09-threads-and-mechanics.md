@@ -147,6 +147,16 @@ Profil {{ui:bentTube.profileUChannel}} je otevřený kanál pro LED pásek, LED 
 
 ![U profil vedený ohybem a před ním jeho víko, vzhůru nohama, jak se tiskne. Přepínač Nacvakávací víko v nastavení je zapnutý.](shot:u-channel-lid)
 
+## Potrubní tvarovky
+
+{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 90°), {{ui:pipeFitting.type.tee}} (odbočka 90°) nebo {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°).
+
+![Koleno se dvěma rozměry a Y-odbočka se třemi rozměry na tiskové podložce.](shot:pipe-fitting)
+
+Konec A stojí dole na podložce, konec B je výstup kolena nebo horní konec a konec C je odbočka. Pro {{ui:pipeFitting.connection.socket}} zadejte **vnější průměr** vkládané trubky, pro {{ui:pipeFitting.connection.spigot}} **vnitřní průměr** trubky či tvarovky. Kombinace obou na kolenu vytvoří zásuvné koleno.
+
+Tiskněte tvarovku nastojato na konci A. Y-odbočka 45° se tiskne bez podpěr, T-kus a vnější oblouk 90° kolena podpěry potřebují. Nejprve vytiskněte zkušební kus jednoho konce. PLA u teplého odtahu měkne; tištěné spoje nejsou zaručeně těsné pro zplodiny — spoje vždy zkontrolujte a podle potřeby utěsněte páskou.
+
 ## Propojení profilů
 
 {{ui:shape.loft}} propojí dolní a horní obrys podobně jako loft ve Fusion: redukci hadice, čtvercový ventilátor s kruhovým potrubím nebo stojánek měnící průřez. Pro {{ui:prop.loftBottomOutline}} a {{ui:prop.loftTopOutline}} vybíráte {{ui:loft.round}}, {{ui:loft.rectangle}} s {{ui:prop.loftBottomCorner}} nebo {{ui:loft.polygon}} s počtem rohů. Nastavíte rozměry obou konců a výšku. {{ui:prop.loftOffsetX}} a {{ui:prop.loftOffsetZ}} posunou horní konec do strany, spodní zůstává.

@@ -35,6 +35,8 @@ import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry } from "@/lib/shapedCylinder";
 import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
 import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
+import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
+import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
 import { createEggGeometry } from "@/lib/eggGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -626,6 +628,20 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
     shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
     shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
+    pipeFittingType: shape.pipeFittingType,
+    pipeFittingAngle: shape.pipeFittingAngle,
+    pipeFittingBendRadius: shape.pipeFittingBendRadius,
+    pipeFittingWall: shape.pipeFittingWall,
+    pipeFittingClearance: shape.pipeFittingClearance,
+    pipeFittingEndAConnection: shape.pipeFittingEndAConnection,
+    pipeFittingEndADiameter: shape.pipeFittingEndADiameter,
+    pipeFittingEndALength: shape.pipeFittingEndALength,
+    pipeFittingEndBConnection: shape.pipeFittingEndBConnection,
+    pipeFittingEndBDiameter: shape.pipeFittingEndBDiameter,
+    pipeFittingEndBLength: shape.pipeFittingEndBLength,
+    pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
+    pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
+    pipeFittingEndCLength: shape.pipeFittingEndCLength,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -1593,6 +1609,20 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     shelfConnectorScrewHole: shape.shelfConnectorScrewHole,
     shelfConnectorScrewHead: shape.shelfConnectorScrewHead,
     shelfConnectorStandOnCorner: shape.shelfConnectorStandOnCorner,
+    pipeFittingType: shape.pipeFittingType,
+    pipeFittingAngle: shape.pipeFittingAngle,
+    pipeFittingBendRadius: shape.pipeFittingBendRadius,
+    pipeFittingWall: shape.pipeFittingWall,
+    pipeFittingClearance: shape.pipeFittingClearance,
+    pipeFittingEndAConnection: shape.pipeFittingEndAConnection,
+    pipeFittingEndADiameter: shape.pipeFittingEndADiameter,
+    pipeFittingEndALength: shape.pipeFittingEndALength,
+    pipeFittingEndBConnection: shape.pipeFittingEndBConnection,
+    pipeFittingEndBDiameter: shape.pipeFittingEndBDiameter,
+    pipeFittingEndBLength: shape.pipeFittingEndBLength,
+    pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
+    pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
+    pipeFittingEndCLength: shape.pipeFittingEndCLength,
     keyholeShank: shape.keyholeShank,
     keyholeLip: shape.keyholeLip,
     arrowStyle: shape.arrowStyle,
@@ -4969,6 +4999,9 @@ export function createShapeObject(
     case "shelfConnector":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createShelfConnectorGeometry(shelfConnectorFieldsOf(shape))), material, shape);
       break;
+    case "pipeFitting":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPipeFittingGeometry(pipeFittingFieldsOf(shape))), material, shape);
+      break;
     case "screwBoss":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createScrewBossGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -5855,7 +5888,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "pipeFitting", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -5891,7 +5924,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A slope along folds its curved top in short pieces the same way.
       // A part of a twisted group or bundle is cut into the group's bands (applyGroupedContentTaper) and folds the same way.
       const twisted = Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape) || Boolean(prepared.userData.twistBanded);
-      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "marbleTrack" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
+      const selectedThreshold = shape.importedMesh ? NORMAL_IMPORTED_SELECTION_EDGE_ANGLE : shape.kind === "thread" || shape.kind === "egg" || shape.kind === "shapedCylinder" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || shape.kind === "marbleTrack" || shape.kind === "sector" || (shape.kind === "gemstone" && shape.gemCut === "cabochon") || (shape.kind === "arrow" && shape.arrowStyle === "curved") || (shape.kind === "polygon" && (shape.cornerFillet ?? 0) > 0) || twisted || Boolean(shapeFlare(shape)) || (shape.transparent && !shape.hole) ? 25 : 1;
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.

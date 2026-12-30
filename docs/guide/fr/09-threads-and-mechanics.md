@@ -147,6 +147,16 @@ Le profil {{ui:bentTube.profileUChannel}} est une goulotte ouverte pour un ruban
 
 ![Une goulotte en U qui prend un virage et, devant elle, son couvercle, retourné comme il s'imprime. L'interrupteur Couvercle à clipser des réglages est activé.](shot:u-channel-lid)
 
+## Raccords de tuyauterie
+
+Un {{ui:shape.pipeFitting}} relie des tuyaux ou gaines pour l'extraction et l'aspiration. Sous {{ui:prop.pipeFittingType}}, choisissez {{ui:pipeFitting.type.elbow}} (15° à 90°), {{ui:pipeFitting.type.tee}} (branche à 90°) ou {{ui:pipeFitting.type.wye}} (branche de 30° à 60°).
+
+![Un coude à deux diamètres différents et une culotte Y à trois diamètres sur le plateau.](shot:pipe-fitting)
+
+L'extrémité A repose à plat sur le plateau, B est la sortie ou le haut et C est la branche. Pour {{ui:pipeFitting.connection.socket}}, saisissez le **diamètre extérieur** du tuyau ; pour {{ui:pipeFitting.connection.spigot}}, le **diamètre intérieur** du tuyau ou raccord récepteur. Associer un de chaque sur un coude donne un coude mâle-femelle qui s'emboîte directement dans le raccord suivant.
+
+Imprimez debout sur l'extrémité A : une culotte Y à 45° s'imprime sans supports ; la branche d'un té et l'extérieur d'un coude à 90° en ont besoin. Faites un essai sur une seule extrémité pour vérifier l'ajustement. Le PLA ramollit près d'un échappement chaud et les emboîtements imprimés ne garantissent pas l'étanchéité aux fumées — vérifiez les joints et étanchez-les au ruban adhésif si nécessaire.
+
 ## Transition
 
 Le {{ui:shape.loft}} joint un contour en bas à un autre en haut, comme un loft dans Fusion : un adaptateur de tuyau d'un diamètre à un autre, un ventilateur carré sur un conduit rond, un support qui tourne vers le haut. Pour chaque extrémité, vous choisissez {{ui:prop.loftBottomOutline}} et {{ui:prop.loftTopOutline}} : {{ui:loft.round}}, {{ui:loft.rectangle}} avec {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} avec son nombre de coins, plus la largeur et la longueur de chaque extrémité et la hauteur. {{ui:prop.loftOffsetX}} et {{ui:prop.loftOffsetZ}} déplacent l'extrémité supérieure latéralement pour une transition inclinée ; l'extrémité inférieure reste là où elle est.

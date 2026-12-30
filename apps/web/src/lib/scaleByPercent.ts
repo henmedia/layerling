@@ -10,6 +10,7 @@ import { houseRoofScaledPatch } from "@/lib/houseRoof";
 import { shapedScaledPatch } from "@/lib/shapedCylinder";
 import { turningKnobScaledPatch } from "@/lib/turningKnob";
 import { shelfConnectorScaledPatch } from "@/lib/shelfConnector";
+import { pipeFittingScaledPatch } from "@/lib/pipeFittingPlan";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -71,6 +72,8 @@ export function innerMeasuresScaledPatch(shape: WorkplaneShape, scaleX: number, 
   if (shape.kind === "turningKnob") return turningKnobScaledPatch(shape, scaleX, scaleZ, scaleHeight);
   // A shelf connector changes only arm length and grip depth; boards, walls, base and screw holes stay fixed (Discussion #3181).
   if (shape.kind === "shelfConnector") return shelfConnectorScaledPatch(shape, scaleX, scaleZ, scaleHeight);
+  // A pipe fitting changes only end lengths; diameters, wall and clearance stay fixed (Discussion #3212).
+  if (shape.kind === "pipeFitting") return pipeFittingScaledPatch(shape, scaleX, scaleZ, scaleHeight);
   if (shape.kind === "arrow") return arrowScaledPatch({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, scaleX, scaleZ);
   if (shape.kind === "profileBar") return profileBarScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
   if (shape.kind === "corrugatedSheet") return corrugatedScaledPatch({ ...shape, width: shapeWidth(shape) }, scaleX, scaleHeight);
@@ -321,7 +324,7 @@ export function scaleShapesByPercent(
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
         : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
           : null;
-    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch"))) {
+    if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch"))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
       // screws set the least height, or, on a pulley, teeth or belt width snap): the middle stays where the scale puts
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.

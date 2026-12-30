@@ -147,6 +147,16 @@ El perfil {{ui:bentTube.profileUChannel}} es un canal abierto para una tira LED,
 
 ![Un canal en U con una curva y, delante, su tapa, boca abajo como se imprime. El interruptor Tapa a presión de los ajustes está activado.](shot:u-channel-lid)
 
+## Accesorios de tubería
+
+Un {{ui:shape.pipeFitting}} une tubos o mangueras para extracción y aspiración. En {{ui:prop.pipeFittingType}} elige {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivación a 90°) o {{ui:pipeFitting.type.wye}} (derivación de 30° a 60°).
+
+![Un codo con dos tamaños distintos y una Y con tres tamaños sobre la placa de impresión.](shot:pipe-fitting)
+
+El extremo A apoya abajo en la placa, el B es la salida o la parte superior y el C es la derivación. Para {{ui:pipeFitting.connection.socket}}, introduce el **diámetro exterior** del tubo; para {{ui:pipeFitting.connection.spigot}}, el **diámetro interior** del tubo o accesorio donde encaja. Combinar uno de cada tipo en un codo crea un codo macho-hembra que encaja directo en el siguiente accesorio.
+
+Imprime de pie sobre el extremo A: una Y a 45° imprime sin soportes; la rama horizontal de la T y el exterior de un codo a 90° necesitan soportes. Haz una prueba corta de un extremo primero. El PLA se ablanda con aire caliente, y las uniones impresas no garantizan estanqueidad para humos: revisa siempre las juntas y séllalas con cinta cuando haga falta.
+
 ## Recubrimiento
 
 El {{ui:shape.loft}} une un contorno de abajo con otro de arriba, como la solevación de Fusion: un adaptador de manguera de un diámetro a otro, un ventilador cuadrado sobre un conducto redondo, un pie que se va volviendo redondo hacia arriba. Para cada extremo eliges {{ui:prop.loftBottomOutline}} y {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}}, o {{ui:loft.polygon}} con su número de vértices, además de la anchura y la longitud de cada extremo y la altura. {{ui:prop.loftOffsetX}} y {{ui:prop.loftOffsetZ}} desplazan de lado el extremo superior para una transición oblicua; el extremo inferior se queda donde está.

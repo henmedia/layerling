@@ -147,6 +147,16 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 ![굽은 구간이 있는 U 채널과 그 앞에 출력할 때처럼 뒤집혀 놓인 덮개. 설정의 스냅식 덮개 스위치가 켜져 있습니다.](shot:u-channel-lid)
 
+## 파이프 피팅
+
+{{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~90°), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.
+
+![두 가지 크기의 엘보와 세 가지 크기의 와이가 빌드 플레이트에 놓인 모습.](shot:pipe-fitting)
+
+끝 A는 빌드 플레이트 바닥에 서고, 끝 B는 출구 또는 상단, 끝 C는 분기입니다. {{ui:pipeFitting.connection.socket}}에는 끼울 파이프의 **바깥지름**을, {{ui:pipeFitting.connection.spigot}}에는 들어갈 파이프나 피팅의 **안지름**을 입력하세요. 엘보에 둘을 하나씩 조합하면 다음 피팅에 바로 끼워지는 스트리트 엘보가 됩니다.
+
+끝 A를 바닥에 두고 세워서 출력하세요. 45° 와이 분기는 서포트 없이 출력되지만, 티의 수평 분기와 90° 엘보 바깥쪽에는 서포트가 필요합니다. 큰 부품을 출력하기 전에 한쪽 끝만 먼저 테스트 출력해 맞춤을 확인하세요. PLA는 뜨거운 배기 근처에서 연화되며, 출력된 끼움 이음은 기밀이나 연기 차단을 보장하지 않으므로 항상 이음새를 확인하고 필요하면 테이프로 밀봉하세요.
+
 ## 로프트
 
 {{ui:shape.loft}} 도형은 Fusion의 로프트처럼 아래쪽 윤곽선과 위쪽 윤곽선을 부드럽게 이어 줍니다. 예를 들어 지름이 다른 호스 어댑터, 사각 팬을 원형 덕트에 연결하는 변환관, 위로 갈수록 둥글어지는 받침대 등을 만들 수 있습니다. 양쪽 끝마다 {{ui:prop.loftBottomOutline}} 및 {{ui:prop.loftTopOutline}}에서 {{ui:loft.round}}, {{ui:prop.loftBottomCorner}} 반지름을 가진 {{ui:loft.rectangle}} 또는 변의 수를 정하는 {{ui:loft.polygon}}을 선택하고, 각 끝의 너비와 길이 및 전체 높이를 설정합니다. {{ui:prop.loftOffsetX}} 값과 {{ui:prop.loftOffsetZ}} 값은 위쪽 끝을 옆으로 밀어 비스듬한 전환 형상을 만들며, 아래쪽 끝은 제자리에 고정됩니다.

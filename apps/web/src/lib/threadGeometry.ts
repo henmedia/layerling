@@ -2551,6 +2551,89 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
   };
 }
 
+/**
+ * The thread fields for `shape` at a new nominal diameter while keeping pitch, thread depth, profile,
+ * clearances, hand, starts and chamfers as chosen (only clamped where the normalize functions demand it).
+ * Standard head, nut and collar measures follow the new diameter; custom ones stay within valid limits.
+ */
+export function threadWithDiameter(shape: ThreadShapeFields, diameter: number): ThreadFootprintPatch {
+  const before = threadSettings(shape);
+  const nextDiameter = normalizeThreadDiameter(diameter);
+  const pitch = normalizeThreadPitch(before.pitch, nextDiameter);
+  const headHeight = threadHeadHeightAfter(before, {
+    role: before.role,
+    head: before.head,
+    diameter: nextDiameter,
+    pitch,
+    headHeight: before.headHeight,
+  });
+  const resolved = threadSettings({
+    ...shape,
+    threadDiameter: nextDiameter,
+    threadPitch: pitch,
+    threadHeadHeight: headHeight,
+  });
+  const footprint = threadNaturalFootprint(resolved);
+  return {
+    width: footprint.width,
+    depth: footprint.depth,
+    threadRole: resolved.role,
+    threadHead: resolved.head,
+    threadHand: resolved.hand,
+    threadProfile: resolved.profile,
+    threadDiameter: resolved.diameter,
+    threadPitch: resolved.pitch,
+    ...(resolved.starts > 1 || shape.threadStarts !== undefined ? { threadStarts: resolved.starts } : {}),
+    threadClearance: resolved.clearance,
+    threadBoltClearance: resolved.boltClearance,
+    threadAxialClearance: resolved.axialClearance,
+    threadDepth: resolved.depth,
+    threadFlankAngle: resolved.flankAngle,
+    threadQuality: resolved.quality,
+    ...(shape.threadQualityAuto === undefined ? {} : { threadQualityAuto: shape.threadQualityAuto }),
+    threadHeadHeight: resolved.headHeight,
+    threadChamfer: resolved.chamfer,
+    threadChamferBottom: resolved.chamferLow,
+    threadHeadChamfer: resolved.headChamfer,
+    threadHeadDiameter: shape.threadHeadDiameter === undefined ? undefined : resolved.headDiameter,
+    threadDrive: shape.threadDrive === undefined ? undefined : resolved.drive,
+    threadDriveSize: shape.threadDriveSize === undefined ? undefined : resolved.driveSize,
+    threadDriveDepth: shape.threadDriveDepth === undefined ? undefined : resolved.driveDepth,
+    ...(shape.threadNutSize === undefined ? {} : { threadNutSize: resolved.nutSize }),
+    ...(shape.threadWingWidth === undefined ? {} : { threadWingWidth: resolved.wingWidth }),
+    ...(shape.threadKnobLobes === undefined ? {} : { threadKnobLobes: resolved.knobLobes }),
+    ...(shape.threadKnobNotch === undefined ? {} : { threadKnobNotch: resolved.knobNotch }),
+    threadCollarHeight: shape.threadCollarHeight === undefined ? undefined : resolved.collarHeight,
+    threadCollarDiameter: shape.threadCollarDiameter === undefined ? undefined : resolved.collarDiameter,
+  };
+}
+
+/**
+ * The thread's crest (major) and root (minor) radii and the axial span of its threaded shaft
+ * (from `shaftBottom` to `height`, in local Y), used to test whether a round companion body's wall
+ * sits on the thread.
+ */
+export function threadWallBounds(shape: ThreadShapeFields & { height: number }) {
+  const settings = threadSettings(shape);
+  const height = Math.max(0.05, finite(shape.height, 0.05));
+  const allowance = radialAllowance(settings);
+  const baseProfile = settings.profile === "custom" ? customThreadProfile(settings.pitch, settings.depth, settings.flankAngle) : threadProfileSpec(settings.profile);
+  const major = Math.max(0.05, settings.diameter / 2 + allowance);
+  const minor = Math.max(0.02, Math.min(major - 0.01, major - settings.pitch * baseProfile.depthPerPitch));
+  const headHeight = Math.min(height * 0.9, settings.headHeight);
+  const collarRoom = Math.min(settings.collarHeight, Math.max(0, height * 0.9 - headHeight));
+  const collarHeight = (settings.role === "screw" || settings.role === "nut") && collarRoom >= 0.05 ? collarRoom : 0;
+  const shaftBottom = settings.role === "screw" ? headHeight + collarHeight : 0;
+  return {
+    diameter: settings.diameter,
+    major,
+    minor,
+    taper: settings.taper,
+    shaftBottom,
+    height,
+  };
+}
+
 export type ThreadGeometryOptions = ThreadShapeFields & {
   width: number;
   depth: number;

@@ -7,6 +7,7 @@ import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
+import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -179,6 +180,11 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   if (shape.kind === "shelfConnector" && !shape.importedMesh && !shape.groupedShapes?.length) {
     for (const key of SHELF_CONNECTOR_KEYS) delete settings[key];
     Object.assign(settings, mcpShelfConnectorSettings(shape));
+  }
+  // A pipe fitting reports only active resolved values (pipeFittingPlan), matching ShapeInspector.
+  if (shape.kind === "pipeFitting" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    for (const key of PIPE_FITTING_KEYS) delete settings[key];
+    Object.assign(settings, mcpPipeFittingSettings(shape));
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.
   if ((shape.kind === "corrugatedSheet" || shape.kind === "profileBar") && !shape.importedMesh && !shape.groupedShapes?.length) {
@@ -641,6 +647,30 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
   if ((!is3d && plan.baseScrewsEnabled) || plan.sideScrewsEnabled) {
     out.shelfConnectorScrewHole = plan.screwHole;
     out.shelfConnectorScrewHead = plan.screwHead;
+  }
+  return out;
+}
+
+/** The pipe fitting's active values as built (pipeFittingPlan), matching ShapeInspector. */
+function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
+  const plan = pipeFittingPlan(pipeFittingFieldsOf(shape));
+  const out: Record<string, string | number | boolean> = {
+    pipeFittingType: plan.type,
+    ...(plan.type !== "tee" ? { pipeFittingAngle: plan.angle } : {}),
+    ...(plan.type === "elbow" ? { pipeFittingBendRadius: plan.bendRadius } : {}),
+    pipeFittingWall: plan.wall,
+    pipeFittingClearance: plan.clearance,
+    pipeFittingEndAConnection: plan.ends.a.connection,
+    pipeFittingEndADiameter: plan.ends.a.diameter,
+    pipeFittingEndALength: plan.ends.a.length,
+    pipeFittingEndBConnection: plan.ends.b.connection,
+    pipeFittingEndBDiameter: plan.ends.b.diameter,
+    pipeFittingEndBLength: plan.ends.b.length,
+  };
+  if (plan.type !== "elbow") {
+    out.pipeFittingEndCConnection = plan.ends.c.connection;
+    out.pipeFittingEndCDiameter = plan.ends.c.diameter;
+    out.pipeFittingEndCLength = plan.ends.c.length;
   }
   return out;
 }

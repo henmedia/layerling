@@ -147,6 +147,16 @@ Profilul {{ui:bentTube.profileUChannel}} este un canal deschis pentru o bandă L
 
 ![Un canal U cu o cotitură, iar în fața lui capacul, întors cum se printează. Comutatorul Capac cu clic din setări este pornit.](shot:u-channel-lid)
 
+## Fitinguri de țeavă
+
+Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare și aspirație. Sub {{ui:prop.pipeFittingType}} alege {{ui:pipeFitting.type.elbow}} (15° la 90°), {{ui:pipeFitting.type.tee}} (ramificație la 90°) sau {{ui:pipeFitting.type.wye}} (ramificație de 30° la 60°).
+
+![Un cot cu două dimensiuni și o ramificație Y cu trei dimensiuni pe placa de imprimare.](shot:pipe-fitting)
+
+Capătul A stă jos pe placă, B este ieșirea sau partea de sus, iar C este ramificația. Pentru {{ui:pipeFitting.connection.socket}}, introdu **diametrul exterior** al țevii; pentru {{ui:pipeFitting.connection.spigot}}, **diametrul interior** al țevii sau fitingului. Combinarea celor două pe un cot creează un cot mamă-tată.
+
+Imprimă piesa în picioare pe capătul A: ramificația Y la 45° se imprimă fără suporturi, iar brațul teului și exteriorul cotului la 90° au nevoie de suporturi. Fă mai întâi un test cu un singur capăt pentru a verifica potrivirea. PLA se înmoaie lângă aer cald, iar îmbinările imprimate nu sunt garantat etanșe la fum — verifică întotdeauna îmbinările și etanșează-le cu bandă unde este nevoie.
+
 ## Loft
 
 {{ui:shape.loft}} unește un contur de jos cu unul de sus, ca un loft în Fusion: un adaptor de furtun de la un diametru la altul, un ventilator pătrat pe o conductă rotundă, un suport care se rotunjește spre vârf. Pentru fiecare capăt alegi {{ui:prop.loftBottomOutline}} și {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} cu {{ui:prop.loftBottomCorner}} sau {{ui:loft.polygon}} cu numărul lui de colțuri, plus lățimea și lungimea fiecărui capăt și înălțimea. {{ui:prop.loftOffsetX}} și {{ui:prop.loftOffsetZ}} mută capătul de sus lateral pentru o tranziție oblică; capătul de jos rămâne pe loc.

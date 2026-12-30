@@ -147,6 +147,16 @@ O perfil {{ui:bentTube.profileUChannel}} é uma canaleta aberta para fita de LED
 
 ![Uma canaleta em U com uma curva e, à frente, a tampa dela, de cabeça para baixo como é impressa. O interruptor Tampa de encaixe nas configurações está ligado.](shot:u-channel-lid)
 
+## Conexões de tubo
+
+Uma {{ui:shape.pipeFitting}} une tubos ou mangueiras para exaustão e coleta de pó. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
+
+![Um joelho com dois tamanhos e um Y com três tamanhos na mesa de impressão.](shot:pipe-fitting)
+
+A ponta A apoia embaixo na mesa, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, informe o **diâmetro externo** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interno** do tubo ou conexão onde ela entra. Combinar um de cada em um joelho cria um joelho macho-fêmea.
+
+Imprima em pé sobre a ponta A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho de 90° precisam de suportes. Faça primeiro um teste curto de uma ponta para conferir o encaixe. PLA amolece perto de exaustão quente e encaixes impressos não garantem vedação contra fumaça — verifique sempre as juntas e vede com fita quando necessário.
+
 ## Transição
 
 A {{ui:shape.loft}} liga um contorno embaixo a outro em cima, como um loft no Fusion: um adaptador de mangueira de um diâmetro para outro, uma ventoinha quadrada para um duto redondo, um suporte que vai ficando redondo em direção ao topo. Para cada ponta você escolhe {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} com {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} com o número de cantos, além da largura e do comprimento de cada ponta e da altura. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} deslocam a ponta superior para o lado para uma transição inclinada; a ponta inferior fica onde está.
