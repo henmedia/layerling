@@ -158,10 +158,17 @@ export function turntableTurn(
   // Measure tilt and twist in 3DxWare's own camera frame (`from`), then apply them to the page's (`before`).
   const refRight = from === before ? right : new THREE.Vector3(1, 0, 0).applyQuaternion(from);
   const refUp = new THREE.Vector3(0, 1, 0).applyQuaternion(from);
+  const refBack = from === before ? back : new THREE.Vector3(0, 0, 1).applyQuaternion(from);
   const flip = from === before ? (elevation < 0 ? -1 : 1) : (refUp.y < 0 ? -1 : 1);
-  // In the plane of the screen's up and the world's, the one direction that reads a twist about either as itself.
-  // Upside down the screen's up points the other way round the vertical, so it counts the other way.
-  const around = scale.twist * axis.dot(refUp.clone().multiplyScalar(flip).add(WORLD_UP)) / (1 + Math.abs(refUp.y));
+  const upTurn = axis.dot(refUp);
+  const rollTurn = axis.dot(refBack);
+  // A twist about the world's vertical (3DxWare with horizon locked) keeps the camera's right level before and after.
+  // Otherwise use only the screen-up component so a roll about the line of sight does not spin the view; upside down
+  // the screen's up points the other way round the vertical, so it counts the other way.
+  const afterRight = refRight.clone().applyQuaternion(sent);
+  const levelTol = 0.01 * Math.hypot(upTurn, rollTurn);
+  const worldTwist = Math.abs(refRight.y) <= levelTol && Math.abs(afterRight.y) <= levelTol;
+  const around = scale.twist * (worldTwist ? axis.dot(WORLD_UP) : flip * upTurn);
   const tilt = scale.tilt * axis.dot(refRight);
   let next = elevation + tilt;
   next = Math.atan2(Math.sin(next), Math.cos(next));
