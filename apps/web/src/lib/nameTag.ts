@@ -122,8 +122,12 @@ function layoutMeasures(shape: WorkplaneShape) {
  */
 export function textLetterSize(shape: WorkplaneShape): number {
   if (shape.textCurved) return Math.max(0.5, shape.textSize ?? DEFAULT_TEXT_SIZE);
-  // An emptied text has no letters to measure: the size it had stays in `textSize` (Discussion #2397).
-  if (isBlankText(shape) && shape.textSize) return Math.max(0.5, shape.textSize);
+  // An emptied text has no letters to measure: the size it had stays in `textSize` (Discussion #2397);
+  // without one, the letter box's depth is the closest measure instead of dividing by the 1-unit empty floor.
+  if (isBlankText(shape)) {
+    if (shape.textSize) return Math.max(0.5, shape.textSize);
+    return Math.min(MAX_LETTER_SIZE, Math.max(MIN_LETTER_SIZE, lettersPart(shape).depth));
+  }
   const measures = layoutMeasures(shape);
   // Beside a logo (Discussion #2604) the letters have their own part of the box.
   const letters = lettersPart(shape);
@@ -237,7 +241,7 @@ function lettersPart(shape: WorkplaneShape) {
 }
 
 function isBlankText(shape: WorkplaneShape) {
-  return !(shape.text ?? "").trim();
+  return !/[^\s\p{Cf}]/u.test(shape.text ?? "");
 }
 
 /**
