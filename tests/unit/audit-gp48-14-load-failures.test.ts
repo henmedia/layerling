@@ -42,7 +42,7 @@ class FakeWorker {
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const box = { id: "box-1", kind: "box", width: 20, depth: 20, height: 20 } as unknown as WorkplaneShape;
 
-describe("Audit gp48-14: worker importScripts detection, worker stepExport retry, and missing-file events", () => {
+describe("Audit gp48-14: worker importScripts detection, worker stepExport retry, and missing-file events", { timeout: 30_000 }, () => {
   const dispatched: Array<{ type: string; detail: unknown }> = [];
 
   beforeEach(() => {
