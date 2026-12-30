@@ -1741,6 +1741,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "printCheck.warnings": "وُجد شيء في فحوص: {count} من {total}",
   "printCheck.listLabel": "الفحوص",
   "printCheck.show": "إظهار",
+  "printCheck.hide": "إخفاء",
   "printCheck.more": "وغيرها: {count}",
   "printCheck.thin.title": "جدران رقيقة",
   "printCheck.thin.found": "الأرق {thickness} في \"{name}\"، {area} من السطح أقل من {wall}",

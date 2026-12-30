@@ -1553,6 +1553,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Noe funnet i {count} av {total} kontroller",
   "printCheck.listLabel": "Kontroller",
   "printCheck.show": "Vis",
+  "printCheck.hide": "Skjul",
   "printCheck.more": "og {count} til",
   "printCheck.thin.title": "Tynne vegger",
   "printCheck.thin.found": "Tynnest {thickness} på «{name}», {area} overflate under {wall}",

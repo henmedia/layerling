@@ -9270,6 +9270,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Noget fundet i {count} af {total} tjek",
   "printCheck.listLabel": "Tjek",
   "printCheck.show": "Vis",
+  "printCheck.hide": "Skjul",
   "printCheck.more": "og {count} mere",
   "printCheck.thin.title": "Tynde vægge",
   "printCheck.thin.found": "Tyndest {thickness} på „{name}“, {area} overflade under {wall}",

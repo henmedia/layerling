@@ -1553,6 +1553,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Huomautuksia {count} / {total} tarkistuksessa",
   "printCheck.listLabel": "Tarkistukset",
   "printCheck.show": "Näytä",
+  "printCheck.hide": "Piilota",
   "printCheck.more": "ja {count} lisää",
   "printCheck.thin.title": "Ohuet seinämät",
   "printCheck.thin.found": "Ohuin kohta {thickness} kohteessa ”{name}”, pinta-alaa {area} alle rajan {wall}",

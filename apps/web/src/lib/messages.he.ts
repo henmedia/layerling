@@ -1593,6 +1593,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "printCheck.warnings": "נמצא משהו ב-{count} מתוך {total} בדיקות",
   "printCheck.listLabel": "בדיקות",
   "printCheck.show": "הצגה",
+  "printCheck.hide": "הסתרה",
   "printCheck.more": "ועוד {count}",
   "printCheck.thin.title": "דפנות דקות",
   "printCheck.thin.found": "הדקה ביותר {thickness} ב«{name}», {area} מהמשטח מתחת ל-{wall}",

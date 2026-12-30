@@ -1521,6 +1521,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "{total} 项检查中有 {count} 项发现问题",
   "printCheck.listLabel": "检查项",
   "printCheck.show": "显示",
+  "printCheck.hide": "隐藏",
   "printCheck.more": "以及另外 {count} 个",
   "printCheck.thin.title": "过薄的壁",
   "printCheck.thin.found": "最薄 {thickness}，在“{name}”上，{area} 的表面薄于 {wall}",

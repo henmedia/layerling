@@ -1656,6 +1656,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Något hittades i {count} av {total} kontroller",
   "printCheck.listLabel": "Kontroller",
   "printCheck.show": "Visa",
+  "printCheck.hide": "Dölj",
   "printCheck.more": "och {count} till",
   "printCheck.thin.title": "Tunna väggar",
   "printCheck.thin.found": "Tunnast {thickness} på ”{name}”, {area} yta under {wall}",

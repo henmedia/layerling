@@ -1553,6 +1553,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "{total} kontrolden {count} tanesinde sorun bulundu",
   "printCheck.listLabel": "Kontroller",
   "printCheck.show": "Göster",
+  "printCheck.hide": "Gizle",
   "printCheck.more": "ve {count} tane daha",
   "printCheck.thin.title": "İnce duvarlar",
   "printCheck.thin.found": "\"{name}\" üzerinde en ince {thickness}, {wall} altında {area} yüzey",

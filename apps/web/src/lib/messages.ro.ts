@@ -1584,6 +1584,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "printCheck.warnings": "S-a găsit ceva în {count} din {total} verificări",
   "printCheck.listLabel": "Verificări",
   "printCheck.show": "Arată",
+  "printCheck.hide": "Ascunde",
   "printCheck.more": "și încă {count}",
   "printCheck.thin.title": "Pereți subțiri",
   "printCheck.thin.found": "Cel mai subțire {thickness} la „{name}”, {area} de suprafață sub {wall}",

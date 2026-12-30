@@ -1654,6 +1654,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "printCheck.warnings": "Controlli con un avviso: {count} su {total}",
   "printCheck.listLabel": "Controlli",
   "printCheck.show": "Mostra",
+  "printCheck.hide": "Nascondi",
   "printCheck.more": "e altri {count}",
   "printCheck.thin.title": "Pareti sottili",
   "printCheck.thin.found": "Il punto più sottile {thickness} su \"{name}\", {area} di superficie sotto {wall}",

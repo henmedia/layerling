@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { formatPrintCheckArea, printCheckLineFocus, printCheckLineIds } from "@/components/workplane/PrintCheckPanel";
+import { printCheckLineSwitched, printCheckLinesKept, printCheckShownLines, type PrintCheckShownState } from "@/components/workplane/checkResultPlaces";
 import { clipThinWallOverlay, syncThinWallOverlay } from "@/components/workplane/ThinWallOverlay";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import {
@@ -258,6 +259,64 @@ describe("what Show points at", () => {
     expect(printCheckLineFocus({ ...found, pieces: found.pieces.map((entry) => ({ ...entry, smallContact: true })) }, "contact")).toEqual(box([-40, 0, -40], [36, 20, 36]));
     expect(printCheckLineFocus(found, "overhang")).toBeNull();
     expect(printCheckLineFocus({ ...found, openMeshes: [] }, "openMesh")).toBeNull();
+  });
+
+  // The lid is a part of the bundle "set"; the ball and the scan stand on their own.
+  const shapes = [{ id: "set", groupedShapes: [{ id: "lid" }, { id: "knob" }] }, { id: "ball" }, { id: "tray" }, { id: "scan" }] as unknown as WorkplaneShape[];
+  const state = (patch: Partial<PrintCheckShownState> = {}): PrintCheckShownState => ({ result: found, put: ["thin"], stale: false, overhangsShown: false, selectedIds: [], shapes, ...patch });
+
+  it("has the thin walls in the view until they are hidden, and the overhangs as long as they are hatched", () => {
+    expect(printCheckShownLines(state())).toEqual(["thin"]);
+    expect(printCheckShownLines(state({ put: [] }))).toEqual([]);
+    // Hatched by Show overhangs itself, whoever switched it on.
+    expect(printCheckShownLines(state({ put: [], overhangsShown: true }))).toEqual(["overhang"]);
+    // Not painted: on a design that changed, without a thin place, or not measured.
+    expect(printCheckShownLines(state({ stale: true, overhangsShown: true }))).toEqual(["overhang"]);
+    expect(printCheckShownLines(state({ result: { ...found, thinWalls: { places: [], positions: [], rays: 1 } } }))).toEqual([]);
+    expect(printCheckShownLines(state({ result: { ...found, thinWalls: null } }))).toEqual([]);
+  });
+
+  it("has the parts of a line in the view while all of them are selected, a bundle's part by its bundle", () => {
+    expect(printCheckShownLines(state({ put: ["floating"], selectedIds: ["tray", "set"] }))).toEqual(["floating"]);
+    expect(printCheckShownLines(state({ put: ["floating"], selectedIds: ["tray"] }))).toEqual([]);
+    // Selected for another reason, a part does not switch its line on.
+    expect(printCheckShownLines(state({ put: [], selectedIds: ["set", "ball", "scan"] }))).toEqual([]);
+    // Nothing left to select: nothing shown.
+    expect(printCheckShownLines(state({ put: ["openMesh"], result: { ...found, openMeshes: [] } }))).toEqual([]);
+    expect(printCheckShownLines(state({ put: ["openMesh"], shapes: [] }))).toEqual([]);
+  });
+
+  it("shows one line after the other and hides each on its own", () => {
+    const floating = printCheckLineSwitched(state({ selectedIds: ["tray"] }), "floating", true);
+    expect(floating).toEqual({ put: ["thin", "floating"], selectedIds: ["set"], focus: printCheckLineFocus(found, "floating") });
+    const contact = printCheckLineSwitched(state(floating), "contact", true);
+    expect(contact).toMatchObject({ put: ["thin", "floating", "contact"], selectedIds: ["set", "ball"] });
+    // The thin walls are painted, not selected: hiding them leaves the selection, and the camera stays.
+    const thin = printCheckLineSwitched(state(contact), "thin", false);
+    expect(thin).toEqual({ put: ["floating", "contact"], selectedIds: null, focus: null });
+    // What was selected by hand besides stays selected.
+    const alone = printCheckLineSwitched(state({ put: thin.put, selectedIds: ["set", "ball", "tray"] }), "floating", false);
+    expect(alone).toEqual({ put: ["contact"], selectedIds: ["ball", "tray"], focus: null });
+    expect(printCheckLineSwitched(state({ put: [] }), "thin", true)).toEqual({ put: ["thin"], selectedIds: null, focus: printCheckLineFocus(found, "thin") });
+  });
+
+  it("keeps a part selected that another shown line still holds", () => {
+    const both: PrintCheckResult = { ...found, openMeshes: [{ ...found.openMeshes[0], id: "ball" }] };
+    const shown = state({ result: both, put: ["contact", "openMesh"], selectedIds: ["ball"] });
+    const contact = printCheckLineSwitched(shown, "contact", false);
+    expect(contact).toMatchObject({ put: ["openMesh"], selectedIds: ["ball"] });
+    expect(printCheckLineSwitched({ ...shown, put: contact.put }, "openMesh", false)).toMatchObject({ put: [], selectedIds: [] });
+  });
+
+  it("leaves the overhangs to Show overhangs", () => {
+    expect(printCheckLineSwitched(state({ selectedIds: ["tray"] }), "overhang", true)).toEqual({ put: ["thin"], selectedIds: null, focus: null });
+    expect(printCheckLineSwitched(state({ overhangsShown: true }), "overhang", false)).toEqual({ put: ["thin"], selectedIds: null, focus: null });
+  });
+
+  it("lets go of a line whose parts were let go by hand, not of thin walls a changed design hides for now", () => {
+    const put = ["thin", "floating", "contact"] as const;
+    expect(printCheckLinesKept(put, ["contact"])).toEqual(["thin", "contact"]);
+    expect(printCheckLinesKept(put, ["thin", "floating", "contact", "overhang"])).toBe(put);
   });
 
   it("writes an area in mm² up to 100 and in cm² above", () => {

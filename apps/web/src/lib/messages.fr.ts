@@ -1557,6 +1557,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "printCheck.warnings": "Contrôles avec un avertissement : {count} sur {total}",
   "printCheck.listLabel": "Contrôles",
   "printCheck.show": "Montrer",
+  "printCheck.hide": "Masquer",
   "printCheck.more": "et {count} de plus",
   "printCheck.thin.title": "Parois fines",
   "printCheck.thin.found": "La plus fine {thickness} sur « {name} », {area} de surface sous {wall}",

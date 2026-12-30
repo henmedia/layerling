@@ -1845,6 +1845,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "printCheck.warnings": "Něco nalezeno v {count} z {total} kontrol",
   "printCheck.listLabel": "Kontroly",
   "printCheck.show": "Ukázat",
+  "printCheck.hide": "Skrýt",
   "printCheck.more": "a další {count}",
   "printCheck.thin.title": "Tenké stěny",
   "printCheck.thin.found": "Nejtenčí {thickness} na „{name}“, {area} plochy pod {wall}",

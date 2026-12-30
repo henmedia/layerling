@@ -1623,6 +1623,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "printCheck.warnings": "Перевірок із зауваженнями: {count} з {total}",
   "printCheck.listLabel": "Перевірки",
   "printCheck.show": "Показати",
+  "printCheck.hide": "Сховати",
   "printCheck.more": "і ще {count}",
   "printCheck.thin.title": "Тонкі стінки",
   "printCheck.thin.found": "Найтонше місце {thickness} на «{name}», {area} поверхні менше ніж {wall}",
