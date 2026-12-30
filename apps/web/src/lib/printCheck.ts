@@ -70,6 +70,8 @@ const MAX_SPLIT = 64;
 const RAY_OFFSET = 1e-3;
 /** Float32 vertex rounding margin (mm) so a wall at exact minimumWall or a body at exact PRINT_CHECK_TOUCH_MM is not falsely flagged. */
 const THIN_WALL_TOLERANCE = 1e-4;
+/** Polygonal chord-faceting share on circular walls (1 - cos(pi / 32) = 0.0048) so an exact minimumWall round tube or fitting is not flagged. */
+const THIN_WALL_FACET_TOLERANCE = 0.005;
 const TOUCH_TOLERANCE = 1e-5;
 const WALL_PARALLEL_COS = Math.cos((PRINT_CHECK_WALL_PARALLEL_DEGREES * Math.PI) / 180);
 
@@ -247,7 +249,7 @@ export function measureThinWalls(
         if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
         const across = hit.distance + RAY_OFFSET;
         const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
-        const tolerance = Math.max(THIN_WALL_TOLERANCE, coordMag * 2 ** -22);
+        const tolerance = Math.max(THIN_WALL_TOLERANCE, minimumWall * THIN_WALL_FACET_TOLERANCE, coordMag * 2 ** -22);
         if (across >= minimumWall - tolerance) return;
         thickness[baseOffset + pieceIndex] = across;
         thinCount[tri] += 1;
