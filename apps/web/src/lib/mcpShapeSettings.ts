@@ -570,6 +570,18 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
     const diameter = base > 0 ? base * 2 : top * 2;
     return diameter > 0 ? { width: diameter, depth: diameter, size: diameter } : {};
   }
+  // When baseRadius > 0 is explicitly changed alongside width/depth/size, keep baseRadius === width / 2 (as the
+  // settings panel does), keeping depth equal unless a distinct depth was requested for an oval base.
+  if (target.kind === "cone" && sizeGiven && typeof patch.baseRadius === "number" && patch.baseRadius > 0 && patch.baseRadius !== target.baseRadius) {
+    const diameter = patch.baseRadius * 2;
+    const roundRequest = patch.depth === undefined || (patch.width !== undefined && Math.abs(patch.width - patch.depth) < 1e-6);
+    const nextDepth = roundRequest ? diameter : patch.depth;
+    return {
+      width: diameter,
+      ...(roundRequest ? { depth: diameter } : {}),
+      size: Math.max(diameter, nextDepth),
+    };
+  }
   // An open box frame's opening up follows the height asked for; what the call gives itself wins.
   const heightFollow = typeof patch.height === "number" ? boxFrameHeightFollowerPatch(target, patch.height) : {};
   const own = (follow: Partial<WorkplaneShape>) => Object.fromEntries(Object.entries(follow).filter(([key, value]) => !given(key) && value !== (target as Record<string, unknown>)[key])) as Partial<WorkplaneShape>;
@@ -598,8 +610,10 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
     out.taperBottomDepth = taper.bottomDepth * scaleZ;
   }
   // What the call gives itself wins, and what does not change is left out.
+  // An unchanged baseRadius echoed back alongside a new cone width follows the new width so baseRadius stays width / 2.
   for (const [key, value] of Object.entries(out)) {
-    if (given(key) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
+    const echoedConeBase = target.kind === "cone" && key === "baseRadius" && params.baseRadius === target.baseRadius;
+    if ((given(key) && !echoedConeBase) || value === (target as Record<string, unknown>)[key]) delete (out as Record<string, unknown>)[key];
   }
   return out;
 }

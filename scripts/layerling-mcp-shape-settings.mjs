@@ -737,6 +737,7 @@ export const kindNotes = {
   gemstone: "Six classic cuts (round, emerald, princess, pear, marquise, cabochon) standing upright from y = 0 to height. gemFlatBack is on by default (flat underside at the girdle for glueing/printing without supports; turn off for a pointed pavilion).",
   panelScale: "Graduated ticks and upright numbers for front panels (`panelScaleType`: dial around a rotary knob, or linear beside a slider/fader) with no base plate; set `hole: true` to recess/engrave into a panel.",
   egg: "Egg in one piece (`whole`, `crack`) or two hollow halves/shells (`screw`, `slip`, `click`, `hinge`, `broken`) laid side by side ready to print. Set `eggOpenWall: true` on hollow halves or broken shells for a see-through Voronoi wall (turns `eggPointedCeiling` off unless set explicitly).",
+  cone: "width and depth are the bottom circle's diameter (2 * baseRadius); setting baseRadius updates width and depth to 2 * baseRadius (unless a distinct depth is given for an oval base), and setting width updates baseRadius to width / 2. With baseRadius: 0 the cone stands on its tip and width and depth follow 2 * topRadius. When topRadius is larger than baseRadius (with baseRadius > 0), width and depth still count the bottom circle.",
 };
 
 const topicsOf = (key) => Object.entries(gridfinityTopicPatterns).filter(([, pattern]) => pattern.test(key)).map(([topic]) => topic);
