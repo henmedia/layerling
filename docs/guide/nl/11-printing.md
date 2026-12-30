@@ -76,6 +76,8 @@ De rib is een meshlichaam: om hem te veranderen verwijder je hem en maak je hem 
 
 Elke printer print gaten iets kleiner en pennen iets dikker dan ze getekend zijn, elk met een eigen maat. De speling die twee geprinte onderdelen nodig hebben, is daarom eerst een gok. Meet hem liever één keer: in de instellingen onder {{ui:workspace.workplane}} legt {{ui:workspace.fitTestMake}} een pastest op de plaat. Dat is een plaatje van 60 × 20 × 4 mm met zeven gaten voor één pen van 5 mm, elk getekend als 5 mm plus twee keer 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 of 0,40 mm, met de waarde in reliëf ernaast, en de pen van 5 mm zelf, die naast het plaatje staat met een kleine afschuining bovenop. Hij bestaat uit gewone vormen, dus hij wordt met de rest van de plaat geprint, zonder support.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Op een printer waarvan het bed heen en weer beweegt, kan de hoge, dunne pen gaan wiebelen, loskomen of onderaan golvend worden, met of zonder brim. Vink dan {{ui:workspace.fitTestBase}} aan voordat je de pasproef maakt: de pen staat zo op een plaatje van 10 mm dat aan het bed blijft hangen. De wand van de houder raakt hij niet, hij staat op een klein nokje in de bodem; buig de pen na het printen heen en weer en hij breekt af.
 
 Print hem zoals hij ligt en steek dan de pen, met de afschuining eerst, in de gaten, te beginnen bij het nauwste. **Het nauwste gat waarin de pen nog draait** geeft de speling van je printer. Typ dat getal in bij {{ui:workspace.printerPlay}} of klik het aan bij de waarden onder het veld. De speling geldt per kant, in millimeters, en de browser bewaart hem voor elk ontwerp; een leeg veld betekent: niet gemeten.
@@ -103,6 +105,7 @@ Wat het papier niet laat zien, zijn de afwijkingen van je 3D-printer: het plasti
 - **{{ui:printCheck.contact.title}}**: een deel op de plaat waarvan de eerste laag erg klein is voor zijn hoogte, zoals een bol of een kegel op zijn punt. Het kan tijdens het printen loskomen. De controle waarschuwt onder 0,5 mm² standvlak, 0,1 mm boven de plaat gemeten, per millimeter hoogte: een bol zit daar altijd onder, een kubus van 10 mm heeft 10.
 - **{{ui:printCheck.overhang.title}}**: dezelfde getallen als bij **Overhang tonen**, met de hoek die daar is ingesteld.
 - **{{ui:printCheck.openMesh.title}}**: een geïmporteerde mesh met open randen, of randen waar drie of meer vlakken aan zitten. De slicer moet dan raden waar binnen is.
+  Wanneer de openingen klein zijn of kleine vlakke kieren zijn, sluit {{ui:printCheck.openMesh.closeHoles}} ze in één stap voor ongedaan maken en controleert daarna of het net gesloten is; grote openingen blijven open.
 
 ![Een bak waarvan de rechterwand maar 0,6 mm dik is: Print controleren kleurt hem rood en noemt hem in het venster.](shot:print-check)
 

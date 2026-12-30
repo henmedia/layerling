@@ -34,12 +34,13 @@ export function ellipsePieces(curve: THREE.EllipseCurve): SvgPiece[] {
   // Angles that are no number, or so large that taking a turn off changes nothing, never left the loops below (Antigravity
   // round 32). Beyond a few turns the remainder is taken at once, exactly; up to there the loops run as EllipseCurve's.
   if (!Number.isFinite(delta)) return [];
-  if (Math.abs(delta) > 4 * twoPi) delta %= twoPi;
+  const fullTurn = Math.abs(delta) >= twoPi - 1e-12;
   const samePoints = Math.abs(delta) < Number.EPSILON;
+  if (Math.abs(delta) > 4 * twoPi) delta %= twoPi;
   while (delta < 0) delta += twoPi;
   while (delta > twoPi) delta -= twoPi;
-  if (delta < Number.EPSILON) delta = samePoints ? 0 : twoPi;
-  if (curve.aClockwise && !samePoints) delta = delta === twoPi ? -twoPi : delta - twoPi;
+  if (delta < (fullTurn ? 1e-12 : Number.EPSILON)) delta = samePoints ? 0 : twoPi;
+  if (curve.aClockwise && !samePoints) delta = (delta === twoPi || (fullTurn && twoPi - delta < 1e-12)) ? -twoPi : delta - twoPi;
   if (Math.abs(delta) < 1e-12) return [];
   const cos = Math.cos(curve.aRotation);
   const sin = Math.sin(curve.aRotation);
@@ -305,9 +306,10 @@ const SMOOTH_JOIN_SHIFT_MM = 0.05;
 /**
  * Smooths near-smooth joins along a closed ring or an open chain (never wrapping an open chain's ends), and stays with
  * the drawing: turning a whole long handle moves the outline by millimetres, so such a curve is cut a little way from
- * the join, exactly on itself, and only the short handle there turns.
+ * the join, exactly on itself, and only the short handle there turns. With no segments left for the cut (`extraBudget`)
+ * the handle stays as drawn.
  */
-function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
+function smoothedChain(chain: SvgPiece[], closed: boolean, extraBudget = Number.POSITIVE_INFINITY): SvgPiece[] {
   if (chain.length < 2) return chain;
   const limit = Math.cos((SMOOTH_JOIN_DEGREES * Math.PI) / 180);
   const unit = (from: SvgPoint, to: SvgPoint) => {
@@ -337,21 +339,45 @@ function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
     if (piece.c2) turns[index].end = { x: along.x, y: along.y, length: kept(arriving.length, arriving, along) };
     if (next.c1) turns[following].start = { x: along.x, y: along.y, length: kept(leaving.length, leaving, along) };
   }
+  let remainingBudget = extraBudget;
   return chain.flatMap((piece, index) => {
     const { start, end } = turns[index];
     const pieces = [piece];
     if (start) {
-      const share = start.length / distance(piece.start, pieces[0].c1!);
-      if (share < 1) pieces.splice(0, 1, ...splitPieceAt(pieces[0], share));
-      pieces[0].c1 = { x: piece.start.x + start.x * start.length, y: piece.start.y + start.y * start.length };
+      const startHandle = distance(piece.start, pieces[0].c1!);
+      const share = startHandle > 0 ? start.length / startHandle : 1;
+      let canTurn = share > 0.9;
+      if (!canTurn && remainingBudget > 0) {
+        const split = splitPieceAt(pieces[0], share);
+        if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
+          pieces.splice(0, 1, ...split);
+          remainingBudget -= 1;
+          canTurn = true;
+        }
+      }
+      if (canTurn) {
+        const length = distance(piece.start, pieces[0].c1!);
+        pieces[0].c1 = { x: piece.start.x + start.x * length, y: piece.start.y + start.y * length };
+      }
     }
     if (end) {
       const last = pieces.length - 1;
-      const share = end.length / distance(pieces[last].c2!, piece.end);
-      if (share < 1) pieces.splice(last, 1, ...splitPieceAt(pieces[last], 1 - share));
-      const cut = pieces[pieces.length - 1];
-      const length = Math.min(end.length, distance(cut.c2!, piece.end));
-      cut.c2 = { x: piece.end.x - end.x * length, y: piece.end.y - end.y * length };
+      const tailHandle = distance(pieces[last].c2!, piece.end);
+      const share = tailHandle > 0 ? end.length / tailHandle : 1;
+      let canTurn = share > 0.9;
+      if (!canTurn && remainingBudget > 0) {
+        const split = splitPieceAt(pieces[last], 1 - share);
+        if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
+          pieces.splice(last, 1, ...split);
+          remainingBudget -= 1;
+          canTurn = true;
+        }
+      }
+      if (canTurn) {
+        const cut = pieces[pieces.length - 1];
+        const length = distance(cut.c2!, piece.end);
+        cut.c2 = { x: piece.end.x - end.x * length, y: piece.end.y - end.y * length };
+      }
     }
     return pieces;
   });
@@ -452,7 +478,7 @@ export function sketchImportFromSvg(
   }));
   const tolerance = extent * 1e-9;
 
-  const chains: Array<{ pieces: SvgPiece[]; closed: boolean }> = [];
+  const rawChains: Array<{ chain: SvgPiece[]; closed: boolean }> = [];
   let totalSegments = 0;
   for (const { subPath, closed } of subPaths) {
     const chain = subPathChain(subPath, closed, tolerance);
@@ -465,8 +491,14 @@ export function sketchImportFromSvg(
         MAX_SVG_SKETCH_SEGMENTS,
       );
     }
-    chains.push({ pieces: smoothedChain(chain, closed), closed });
+    rawChains.push({ chain, closed });
   }
+  let extraBudget = MAX_SVG_SKETCH_SEGMENTS - totalSegments;
+  const chains = rawChains.map(({ chain, closed }) => {
+    const pieces = smoothedChain(chain, closed, extraBudget);
+    extraBudget -= pieces.length - chain.length;
+    return { pieces, closed };
+  });
   if (!chains.length) {
     throw new SvgSketchImportError("empty", "SVG has no drawable paths");
   }

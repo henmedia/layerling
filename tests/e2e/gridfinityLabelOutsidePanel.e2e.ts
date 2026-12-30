@@ -110,13 +110,13 @@ describe("a Gridfinity bin's wall labels (Discussion #2509)", () => {
     expect(hints(low)).toContain("A bin under 3 units high has no label shelves or wall labels; the ones you set come back at 3 units.");
   });
 
-  it("offers no choice on a side switched open or with an overhang, nor on a tray, and offers it where label shelves have no room", () => {
+  it("offers no choice on a side switched open or with an overhang, offers it on a tray, and where label shelves have no room", () => {
     const open = mount({ gridfinityOpenFront: true, gridfinityOverhangLeft: 10 });
     expect(selectNamed(open, "Wall label at the front")).toBeUndefined();
     expect(selectNamed(open, "Wall label on the left")).toBeUndefined();
     expect(selectNamed(open, "Wall label at the back")).toBeDefined();
     act(() => root?.unmount());
-    expect(selectNamed(mount({ gridfinityType: "tray", height: 20 }), "Wall label at the back")).toBeUndefined();
+    expect(selectNamed(mount({ gridfinityType: "tray", height: 20 }), "Wall label at the back")?.value).toBe("none");
     act(() => root?.unmount());
     // A floor raised to 16 mm leaves no room for a label shelf: no shelf switch, but the wall label's choice, built.
     const raised = mount({ gridfinityFloorHeight: 16, gridfinityLabelOutsideFront: "wall" });

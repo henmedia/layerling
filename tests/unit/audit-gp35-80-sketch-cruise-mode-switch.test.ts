@@ -7,9 +7,9 @@ const editorSource = () => readFileSync(resolve("apps/web/src/components/Layerli
 describe("Audit gp35-80: switching from Sketch to 3D clears pending sketch primitive placement", () => {
   it("clears sketchCruisePrimitive and its notice in onToolbarModeChange when switching to geometry", () => {
     const src = editorSource();
-    const start = src.indexOf("onToolbarModeChange={(mode) => {");
+    const start = src.indexOf("onToolbarModeChange: (mode: ToolbarMode) => {");
     expect(start).toBeGreaterThan(-1);
-    const end = src.indexOf("outlinerOpen={", start);
+    const end = src.indexOf("onToggleOutliner:", start);
     expect(end).toBeGreaterThan(start);
     const block = src.slice(start, end);
 

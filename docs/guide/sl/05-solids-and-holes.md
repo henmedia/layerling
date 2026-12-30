@@ -60,6 +60,8 @@ Ko skupino podaljšaš, razširiš ali zvišaš, se njeni deli raztegnejo z njo,
 
 Plošča z luknjo 5 mm od vsakega vogala in utorom na sredini, podaljšana za 40 mm, tako obdrži luknje okrogle in 5 mm od vogalov ter utor na sredini. Za tem ni nobenega reševalnika omejitev in ničesar ti ni treba nastavljati del za delom: za vse dele velja isto pravilo, zato vnaprej veš, kaj se bo zgodilo. Zavrten del šteje s kvadrom, ki ga zavzema v skupini, in ostane zavrten; skupina v skupini šteje kot en del. Kadar se taka notranja skupina raztegne, ker sega čez celoto, v njej velja isto pravilo, zato tudi skupaj združene izvrtine ostanejo okrogle. Medtem ko vlečeš ročaj, se skupina raztegne kot celota; ko spustiš, se znova sestavi, v istem koraku razveljavitve. Če skupino zmanjšaš pod to, kar del s svojo razdaljo potrebuje, se ta del kot doslej skrči z njo in sporočilo te na to opozori. Zrcaljena, zožena ali zasukana skupina in skupina z lastnimi zaokrožitvami, posnetji ali teksturo vedno raztegne vse. Če nastavitev izbereš za skupino, ki je že raztegnjena, se njeni deli takoj znova razporedijo.
 
+Navoji v skupini pri spremembi velikosti sledijo svojemu pravilu, ne glede na to, ali se skupina raztegne ali ohrani svoje dele. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča ali zmanjša skupaj z njim, kadar se obe smeri prečno na os spremenita enako. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Navoj v plošči ali brez takšne okrogle stene ohrani svojo velikost, da se vijak še vedno prilega.
+
 ![Plošča z luknjo 5 mm od vsakega vogala in utorom na sredini, z izbiro »Ohrani luknje in majhne dele« podaljšana za 40 mm: luknje so še vedno okrogle in 5 mm od vogalov, utor je še vedno na sredini.](shot:group-keep-parts)
 
 ## Povezovanje v sveženj
@@ -114,11 +116,15 @@ Z možnostjo {{ui:cutOut.keepBoth}} je del samo rezalna oblika: telo pride ven v
 
 Ko izbereš tri ali več trdnih teles, layerling izbere telo, ki se prekriva z največ drugimi, in izreže vse votline v enem koraku; drugo lahko izbereš pod {{ui:cutOut.host}}. Deli ostanejo, kakršni so, {{ui:cutOut.clearance}} velja za vse, {{ui:editor.tool.ungroup}} pa loči vsako votlino posebej; {{ui:cutOut.keepBoth}} je na voljo samo za dve telesi.
 
+Kadar votla rezalna oblika, na primer cev ali izdolbeno telo, znotraj pusti prosto jedro, vklopi {{ui:cutOut.removeLoose}}, da odstraniš tudi ta kos; telo ostane ena skupina in povsod, kjer je mogoče, ohrani natančno obliko.
+
 ## Izsekovanje obrisa skozi telo
 
 Če želiš izrezati obris enega telesa naravnost skozi drugo ali do izbrane globine, najprej izberi pečat, nato telo za izsekanje, in klikni {{ui:editor.tool.punch}} v območju {{ui:editor.group.combine}} ali ga izberi z desnim klikom. Telesi se ne rabita dotikati: pečat lahko stoji kjer koli pred telesom, šteje le njegov obris, gledan v smeri ({{ui:punch.axis}}). Čajnik nad ploščo tako v njej pusti odprtino ali žep v obliki čajnika. layerling začne z osjo, vzdolž katere pečat stoji najdlje od telesa; X poteka od leve proti desni, Y od spredaj nazaj, Z navzgor. Izberi {{ui:punch.depthThrough}} za rez popolnoma skozi, ali {{ui:punch.depthLimit}} in nastavi {{ui:punch.depth}} za vdolbino z ravnim dnom, merjeno s strani, na kateri stoji pečat, od najbolj zunanje točke telesa pod obrisom. {{ui:punch.swap}} zamenja vlogi, {{ui:punch.clearance}} pa odprtino stransko naokoli poveča, 0,2 mm za natisnjen del, ki se mora prilegati. {{ui:punch.apply}} združi odprtino s telesom kot natančno telo skice, nastavljeno kot luknja, zato jo {{ui:editor.tool.ungroup}} spet odstrani; pečat ostane, kjer je. Premakni ali zavrti ga in izsekaj znova za drugo odprtino.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Pri {{ui:punch.depthThrough}} možnost {{ui:cutOut.removeLoose}} zapolni tudi notranje obroče votlega obrisa, tako da v izrezu ne ostane prosto jedro.
 
 ## Podiranje opečnega zidu v ruševino
 

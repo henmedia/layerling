@@ -53,10 +53,14 @@ describe("energy chain exact bodies", () => {
         const exact = cadModifierEnergyChainForShape(part);
         expect(exact, piece).not.toBeNull();
         const placed = applyCadTransform(cad, energyChainPartSolid(cad, exact!), exact!.transform);
-        expect(cad.isValid(placed), piece).toBe(true);
-        const mesh = worldMesh(part);
-        expect(cadProfileSolidMismatch(cad, placed, cadProfileExpectation(mesh.vertices, mesh.faces)), piece).toBeNull();
-        expect(stepSourceForShape(part), piece).toBe("energyChain");
+        try {
+          expect(cad.isValid(placed), piece).toBe(true);
+          const mesh = worldMesh(part);
+          expect(cadProfileSolidMismatch(cad, placed, cadProfileExpectation(mesh.vertices, mesh.faces)), piece).toBeNull();
+          expect(stepSourceForShape(part), piece).toBe("energyChain");
+        } finally {
+          cad.release(placed);
+        }
       }
       expect([...seen].sort()).toEqual(["door", "end", "link", "start"]);
     }, 300000);

@@ -59,6 +59,15 @@ describe("the shield's state", () => {
     expect(backupStatus({ folder: "none", automaticWhen: "", folderStale: false, urgency: "changed" })).toBeNull();
     expect(backupStatus({ folder: "unsupported", automaticWhen: "", folderStale: false, urgency: "current" })).toBeNull();
   });
+
+  it("hides the problem state while a restore runs, while keeping an active folder shield (#3188)", () => {
+    expect(backupStatus({ folder: "none", automaticWhen: "", folderStale: false, urgency: "urgent", restoring: true })).toBeNull();
+    expect(backupStatus({ folder: "unsupported", automaticWhen: "", folderStale: false, urgency: "overdue", restoring: true })).toBeNull();
+    expect(backupStatus({ folder, automaticWhen: "Dec 5, 14:10", folderStale: true, urgency: "changed", restoring: true })).toBeNull();
+    expect(backupStatus({ folder, automaticWhen: "Dec 7, 16:48", folderStale: false, held: "held", urgency: "current", restoring: true })).toBeNull();
+    expect(backupStatus({ folder: { name: "LAYERLING", permission: "prompt" }, automaticWhen: "", folderStale: false, urgency: "changed", restoring: true })).toBeNull();
+    expect(backupStatus({ folder, automaticWhen: "Dec 7, 16:48", folderStale: false, urgency: "changed", restoring: true })).toBe("active");
+  });
 });
 
 describe("on the start page", () => {

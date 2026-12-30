@@ -3,6 +3,7 @@
 import { sliceStartSafe } from "@/lib/exportNames";
 import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FLUSH_INPUT_DRAFTS_EVENT } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 
@@ -23,7 +24,12 @@ export function ProjectNameField({
   const fieldRef = useRef<HTMLLabelElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef(false);
-  const [draft, setDraft] = useState(projectName);
+  const [draft, setDraftState] = useState(projectName);
+  const draftRef = useRef(projectName);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   useEffect(() => {
     setDraft(projectName);
   }, [projectName]);
@@ -48,6 +54,19 @@ export function ProjectNameField({
     setDraft(nextName);
     if (nextName !== projectName) onProjectNameChange?.(nextName);
   };
+  const flushDraftRef = useRef(() => {});
+  flushDraftRef.current = () => {
+    if (cancelRef.current) return;
+    const value = draftRef.current;
+    if (value === projectName) return;
+    const nextName = sliceStartSafe(value.trim(), 80);
+    if (nextName && nextName !== projectName) onProjectNameChange?.(nextName);
+  };
+  useEffect(() => {
+    const onFlush = () => flushDraftRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
   return (
     <label ref={fieldRef} className={`toolbar-project-name-field ${className}`.trim()} title={t("editor.renameProject")}>
       <input

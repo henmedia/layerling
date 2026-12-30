@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { patternMapsLoaded } from "@/lib/vase/vase-patterns.mjs";
+import { reportVasePatternLoadError, vaseNeedsPatternMaps } from "@/lib/vasePatternMaps";
 import { setVaseDraftBuild, type VaseSettings } from "@/lib/vaseSettings";
 import { cancelVaseOffThread, giveUpVaseWorker, vaseDrawingPatch, vaseDrawingPatchOffThread, vaseDrawingSettings, vaseDrawingVase, vaseShapePatch, vaseShapePatchOffThread } from "@/lib/vaseShape";
 
@@ -185,6 +187,11 @@ function endHold(hold: Held) {
 
 /** Built here and handed on at once. */
 function landHere(id: string, work: Work) {
+  // Never build or commit a patterned vase before its pattern maps chunk has arrived.
+  if (vaseNeedsPatternMaps(work.vase) && !patternMapsLoaded()) {
+    dropVase(id);
+    return;
+  }
   let patch: Patch;
   try {
     patch = builtHere(work);
@@ -240,7 +247,14 @@ function buildInFull(id: string) {
     giveUpVaseWorker(id);
     if (works.get(id) === work) landHere(id, work);
   }, FULL_BUILD_LIMIT_MS);
-  const cancel = vaseShapePatchOffThread({ id, ...askedSize(work) }, work.vase, (patch) => done(sizedPatch(work, patch)), { full: true });
+  const cancel = vaseShapePatchOffThread({ id, ...askedSize(work) }, work.vase, (patch) => done(sizedPatch(work, patch)), {
+    full: true,
+    onError: (error) => {
+      if (limit !== null) clearTimeout(limit);
+      if (works.get(id) === work) dropVase(id);
+      reportVasePatternLoadError(error);
+    },
+  });
   work.cancel = () => {
     if (limit !== null) clearTimeout(limit);
     cancel();
@@ -293,7 +307,13 @@ function ask(id: string, next: Pick<Work, "vase" | "size" | "resized" | "drawing
     if (works.get(id) !== asked) return;
     asked.step = sizedPatch(asked, patch);
     tell();
-  }, { steps: true });
+  }, {
+    steps: true,
+    onError: (error) => {
+      if (works.get(id) === asked) dropVase(id);
+      reportVasePatternLoadError(error);
+    },
+  });
 }
 
 /**

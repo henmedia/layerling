@@ -154,6 +154,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
         "shellRebuildEntry", "restoreShapeBeforeEdgeTreatment", "shellRebuildReference", "shellStackFloor",
         "shapeWidth", "cloneWorkplaneShapeTreeWithFreshIds", "canonicalizeShape", "displayShapeName",
         "shellShape", "commitShapes", "statusLength", "localizedError", "projectShapesFingerprint",
+        "shellCancelAbortRef", "HollowCalledOff",
         stackCode,
       )(
         (cb: unknown) => cb, { busy: false, stack: 3, thickness: 2, edges: "round" }, box, [box], shapesRef, { current: { projectId: "p1" } },
@@ -162,6 +163,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
         () => null, (s: unknown) => s, () => null, () => 2,
         () => 20, (s: { id: string }) => ({ ...s, id: "lid-1" }), (s: unknown) => s, (s: { id: string }) => s.id,
         async (lid: unknown) => { await gate; return lid; }, (n: unknown) => { commits.push(n); return true; }, (n: number) => `${n}`, (m: string) => m, (s: unknown) => JSON.stringify(s),
+        { current: null }, class HollowCalledOff extends Error {},
       ) as () => void;
       fn();
       await Promise.resolve();
@@ -191,7 +193,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
       "workspaceSettingsRef", "noticeRef", "setNotice", "dismissNotice", "t",
       "canWrapAroundCylinder", "bodyLocked", "bodyLockRefusalMessage", "displayShapeName",
       "trianglesToWrap", "WRAP_NOTICE_TRIANGLES", "cylinderWrappedShapes", "cylinderWrapErrorText",
-      "commitShapes", "shownNumber", "formatLengthMm", "lengthDisplayUnit", "projectShapesFingerprint",
+      "commitShapes", "shownNumber", "formatLengthMm", "lengthDisplayUnit", "projectShapesFingerprint", "lostItsColors",
       wrapCode,
     )(
       { setTimeout: globalThis.setTimeout.bind(globalThis) }, (v: unknown) => ({ current: v }), (cb: unknown) => cb,
@@ -199,7 +201,7 @@ describe("audit gp35-64 round 2: fitting messages (F4) and narrow guard rules (F
       { current: { accuracy: 2 } }, noticeRef, (m: string) => { noticeRef.current = m; wrapNotices.push(m); }, () => { noticeRef.current = ""; }, (k: string) => k,
       () => true, () => false, () => "locked", (s: { id: string }) => s.id,
       () => ({ triangles: 50_000, built: {} }), 1000, (s: unknown) => s, (e: string) => e,
-      () => true, (n: number) => String(n), (n: number) => n, () => ({ label: "mm" }), (s: unknown) => JSON.stringify(s),
+      () => true, (n: number) => String(n), (n: number) => n, () => ({ label: "mm" }), (s: unknown) => JSON.stringify(s), () => false,
     ) as (d: number, inward: boolean) => Promise<void>;
     const pWrap = wrap(20, false);
     // Another action deletes the shape and sets its own notice during the 60ms wait.

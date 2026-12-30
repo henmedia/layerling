@@ -716,7 +716,7 @@ export function encodeAsciiBraille(text: string): BrailleEncoded {
  * and other unknown characters are omitted and reported in `skipped`.
  */
 export function encodeBraille(text: string): BrailleEncoded {
-  const normalized = text.replace(/\r\n?/g, "\n");
+  const normalized = text.normalize("NFC").replace(/\r\n?/g, "\n");
   const rawLines = normalized.split("\n");
   const lines: BrailleCell[][] = [];
   const skipped: string[] = [];

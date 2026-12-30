@@ -46,6 +46,8 @@ Editorin jo käyttämä näppäin, selaimen itselleen varaama näppäin (kuten [
 
 ## Interaktiivinen ohje
 
+= Napsauta mitä tahansa painiketta, kenttää tai kahvaa nähdäksesi lyhyen selityksen ja avataksesi ohjeen kohdan ([[Shift]]+[[F1]]).
+
 Etkö löydä, missä kerrotaan tietystä painikkeesta tai kentästä? Anna ohjelman viedä sinut sinne. Napsauta kysymysmerkkiä ryhmässä {{ui:editor.group.help}} tai paina [[Shift]]+[[F1]]. Osoitin muuttuu kysymysmerkiksi, ja sen alla oleva kohde saa kehyksen.
 
 - Napsauta painiketta, kenttää, kytkintä, kahvaa, valintanauhan ryhmää tai ikkunan otsikkopalkkia. Se **ei** tee tällöin sitä, mitä se tavallisesti tekee. Sen sijaan avautuu pieni ikkuna, jossa on kohteen nimi, lyhyt tiivistelmä sitä käsittelevästä käyttöoppaan kohdasta, enintään kaksi muuta paikkaa, joissa se mainitaan, sekä painike {{ui:interactiveHelp.open}}.

@@ -1,5 +1,6 @@
 import { MeshoptSimplifier } from "meshoptimizer/simplifier";
 import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 
 export type SimplifiedMesh = {
   /** Triangle soup, nine numbers per triangle, in the frame of the input. */
@@ -77,10 +78,63 @@ type SimplifySource = {
   plain?: ReturnType<typeof compacted>;
 };
 
+function edgeCounts(indices: readonly number[]) {
+  const edges = new EdgeTable(indices.length);
+  const uses = new Uint8Array(edges.capacity);
+  let boundary = 0;
+  let nonManifold = 0;
+  for (let i = 0; i + 2 < indices.length; i += 3) {
+    const a = indices[i];
+    const b = indices[i + 1];
+    const c = indices[i + 2];
+    if (a === b || b === c || a === c) continue;
+    for (let side = 0; side < 3; side += 1) {
+      const p = side === 0 ? a : side === 1 ? b : c;
+      const q = side === 0 ? b : side === 1 ? c : a;
+      const slot = edges.slot(p, q);
+      const count = uses[slot];
+      if (count === 0) {
+        uses[slot] = 1;
+        boundary += 1;
+      } else if (count === 1) {
+        uses[slot] = 2;
+        boundary -= 1;
+      } else if (count === 2) {
+        uses[slot] = 3;
+        nonManifold += 1;
+      }
+    }
+  }
+  return { boundary, nonManifold };
+}
+
 function readSource(positions: ArrayLike<number>): SimplifySource {
   const cornerCount = Math.floor(positions.length / 9) * 3;
   const vertices = new Float32Array(cornerCount * 3);
-  for (let index = 0; index < vertices.length; index += 1) vertices[index] = positions[index];
+  let allFinite = true;
+  for (let index = 0; index < vertices.length; index += 1) {
+    const value = positions[index];
+    if (!Number.isFinite(value)) {
+      allFinite = false;
+      break;
+    }
+    vertices[index] = value;
+  }
+  if (!allFinite) {
+    const clean: number[] = [];
+    for (let base = 0; base + 8 < cornerCount * 3; base += 9) {
+      let ok = true;
+      for (let k = 0; k < 9; k += 1) {
+        if (!Number.isFinite(positions[base + k])) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      for (let k = 0; k < 9; k += 1) clean.push(positions[base + k]);
+    }
+    return readSource(clean);
+  }
 
   // weld[corner] is the first corner at the same place: the welded index buffer.
   const weld = MeshoptSimplifier.generatePositionRemap(vertices, 3);
@@ -92,6 +146,38 @@ function readSource(positions: ArrayLike<number>): SimplifySource {
     // A triangle folded onto a line or a point has no area to keep.
     if (a !== b && b !== c && a !== c) welded.push(a, b, c);
   }
+
+  // Exact float32 hashing leaves UV/revolution seams unwelded when corners differ by floating-point
+  // noise (e.g. -0 vs +0 or sin(2*pi) vs 0), causing simplification to tear open a closed body.
+  // Only when exact welding leaves open boundary edges, retry with the spatial grid tolerance used
+  // by analyzeTriangleSoup and adopt it only if it closes open edges without adding non-manifold ones.
+  const exactEdges = edgeCounts(welded);
+  if (exactEdges.boundary > 0 && welded.length > 0) {
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    for (let i = 0; i < welded.length; i += 1) {
+      const o = welded[i] * 3;
+      const x = vertices[o], y = vertices[o + 1], z = vertices[o + 2];
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    const largest = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
+    const quantization = Math.max(largest * 1e-7, 1e-9);
+    const { ids, first } = weldFlatOnGrid(vertices, quantization);
+    const gridWelded: number[] = [];
+    for (let corner = 0; corner < cornerCount; corner += 3) {
+      const a = first[ids[corner]];
+      const b = first[ids[corner + 1]];
+      const c = first[ids[corner + 2]];
+      if (a !== b && b !== c && a !== c) gridWelded.push(a, b, c);
+    }
+    const gridEdges = edgeCounts(gridWelded);
+    if (gridEdges.boundary < exactEdges.boundary && gridEdges.nonManifold <= exactEdges.nonManifold) {
+      return { positions, cornerCount, vertices, welded: gridWelded };
+    }
+  }
+
   return { positions, cornerCount, vertices, welded };
 }
 

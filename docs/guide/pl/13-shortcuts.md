@@ -46,6 +46,8 @@ Klawisz, którego edytor już używa, klawisz zarezerwowany przez przeglądarkę
 
 ## Pomoc interaktywna
 
+= Kliknij dowolny przycisk, pole lub uchwyt, aby zobaczyć krótkie wyjaśnienie i otworzyć odpowiedni rozdział poradnika ([[Shift]]+[[F1]]).
+
 Nie wiesz, gdzie przeczytać o przycisku albo polu? Niech program sam Cię tam zaprowadzi. Kliknij znak zapytania w sekcji {{ui:editor.group.help}} albo naciśnij [[Shift]]+[[F1]]. Wskaźnik zmienia się w znak zapytania, a to, co leży pod nim, dostaje obramowanie.
 
 - Kliknij przycisk, pole, przełącznik, uchwyt, grupę wstążki albo pasek tytułu okna. **Nie** robi on wtedy tego, co zwykle. Zamiast tego otwiera się małe okno z nazwą elementu, krótkim streszczeniem części tej instrukcji, która go dotyczy, maksymalnie dwoma kolejnymi miejscami, które o nim wspominają, oraz przyciskiem {{ui:interactiveHelp.open}}.

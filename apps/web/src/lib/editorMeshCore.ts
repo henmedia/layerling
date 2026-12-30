@@ -34,6 +34,8 @@ import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
+import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
+import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
@@ -69,9 +71,15 @@ import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, c
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
+import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
+import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
+import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
+import { tubeBellPlan, tubeHasActiveBell } from "@/lib/tubeBell";
+import { createTubeBellCutGeometry, createTubeBellGeometry } from "@/lib/tubeBellMesh";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
+import { eggHasOpenWall } from "@/lib/eggPlan";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -218,14 +226,16 @@ export function deformFrameOf(vertices: readonly Vec3[]): DeformFrame | undefine
   let maxX = Number.NEGATIVE_INFINITY;
   let minZ = Number.POSITIVE_INFINITY;
   let maxZ = Number.NEGATIVE_INFINITY;
-  vertices.forEach(([x, y, z]) => {
-    minY = Math.min(minY, y);
-    maxY = Math.max(maxY, y);
-    minX = Math.min(minX, x);
-    maxX = Math.max(maxX, x);
-    minZ = Math.min(minZ, z);
-    maxZ = Math.max(maxZ, z);
-  });
+  for (let i = 0; i < vertices.length; i += 1) {
+    const v = vertices[i];
+    const x = v[0], y = v[1], z = v[2];
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
   return { minY, maxY, centerX: (minX + maxX) / 2, centerZ: (minZ + maxZ) / 2 };
 }
 
@@ -285,10 +295,8 @@ export function extrudeDeformOf(shape: WorkplaneShape, vertices: readonly Vec3[]
   return { at, turnAt, minY: minLocalY, maxY: maxLocalY };
 }
 
-/** Where a point of the body's own mesh (after its taper and twist) lands in the design: mirrored, turned and placed. */
-export function shapePlacementOf(shape: WorkplaneShape) {
-  const centerY = shape.height / 2;
-  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+function shapeRotationMatrix(shape: WorkplaneShape): THREE.Matrix4 {
+  return new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
       THREE.MathUtils.degToRad(meshYawDegrees(shape)),
@@ -296,6 +304,12 @@ export function shapePlacementOf(shape: WorkplaneShape) {
       "XYZ",
     ),
   );
+}
+
+/** Where a point of the body's own mesh (after its taper and twist) lands in the design: mirrored, turned and placed. */
+export function shapePlacementOf(shape: WorkplaneShape) {
+  const centerY = shape.height / 2;
+  const matrix = shapeRotationMatrix(shape);
   const inverse = matrix.clone().invert();
   const m = matrix.elements;
   const m00 = m[0], m01 = m[4], m02 = m[8], e12 = m[12];
@@ -338,25 +352,90 @@ export function shapePlacementOf(shape: WorkplaneShape) {
 }
 
 export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: DeformFrame): MeshData {
+  const tapered = shapeHasTaper(shape);
   const deformed = shapeHasExtrudeDeform(shape);
-  const extent = frame ?? (mesh.vertices.length ? deformFrameOf(mesh.vertices as Vec3[]) : undefined);
+  const along = shapeHasAlongDeform(shape);
+  const reversedWinding = mirroredAxisCount(shape) % 2 === 1;
+
+  // Common path: undeformed bodies skip deformFrameOf, extrudeDeformOf, matrix inversion, and the intermediate vertex copy.
+  if (!tapered && !deformed && !along) {
+    const centerY = shape.height / 2;
+    const m = shapeRotationMatrix(shape).elements;
+    const m00 = m[0], m01 = m[4], m02 = m[8], e12 = m[12];
+    const m10 = m[1], m11 = m[5], m12 = m[9], e13 = m[13];
+    const m20 = m[2], m21 = m[6], m22 = m[10], e14 = m[14];
+    const tx = shape.x;
+    const elev = shape.elevation ?? 0;
+    const tz = shape.z;
+    const mirrorX = mirrorSign(shape.mirrorX);
+    const mirrorY = mirrorSign(shape.mirrorY);
+    const mirrorZ = mirrorSign(shape.mirrorZ);
+    const src = mesh.vertices;
+    const vertices = new Array<Vec3>(src.length);
+    for (let i = 0; i < src.length; i += 1) {
+      const v = src[i];
+      const px = v[0] * mirrorX;
+      const py = (v[1] - centerY) * mirrorY;
+      const pz = v[2] * mirrorZ;
+      vertices[i] = [
+        (m00 * px + m01 * py + m02 * pz + e12) + tx,
+        (m10 * px + m11 * py + m12 * pz + e13) + elev + centerY,
+        (m20 * px + m21 * py + m22 * pz + e14) + tz,
+      ];
+    }
+    return {
+      ...mesh,
+      vertices,
+      faces: reversedWinding ? mesh.faces.map(([a, b, c]) => [a, c, b] as [number, number, number]) : mesh.faces,
+    };
+  }
+
+  const extent = (tapered || deformed)
+    ? (frame ?? (mesh.vertices.length ? deformFrameOf(mesh.vertices as Vec3[]) : undefined))
+    : undefined;
   // A twist needs vertices partway up to turn: cut the mesh into bands first, as the viewport does (#184).
   const bands = deformed ? twistBandCount(shape.extrudeTwist ?? 0) : 1;
   if (bands > 1 && mesh.vertices.length && extent) {
     const sliced = meshForTwist(mesh.vertices as Vec3[], mesh.faces as Array<[number, number, number]>, extent.minY, extent.maxY, shape.extrudeTwist ?? 0);
     mesh = { ...mesh, vertices: sliced.vertices, faces: sliced.faces };
   }
-  const deform = extrudeDeformOf(shape, mesh.vertices as Vec3[], extent);
-  const { place } = shapePlacementOf(shape);
-  const reversedWinding = mirroredAxisCount(shape) % 2 === 1;
-  const local = mesh.vertices.map((vertex) => deform.at(vertex as Vec3));
+  const local = (tapered || deformed)
+    ? (() => {
+        const deform = extrudeDeformOf(shape, mesh.vertices as Vec3[], extent);
+        return mesh.vertices.map((vertex) => deform.at(vertex as Vec3));
+      })()
+    : (mesh.vertices as Vec3[]);
   // A slope along (slopeAlong.ts) lowers the top towards one end, after the taper and the twist, as the viewport does.
-  const sloped = shapeHasAlongDeform(shape)
+  const sloped = along
     ? slopeMesh(local, mesh.faces as Array<[number, number, number]>, shape)
     : { vertices: local, faces: mesh.faces as Array<[number, number, number]> };
+  const centerY = shape.height / 2;
+  const m = shapeRotationMatrix(shape).elements;
+  const m00 = m[0], m01 = m[4], m02 = m[8], e12 = m[12];
+  const m10 = m[1], m11 = m[5], m12 = m[9], e13 = m[13];
+  const m20 = m[2], m21 = m[6], m22 = m[10], e14 = m[14];
+  const tx = shape.x;
+  const elev = shape.elevation ?? 0;
+  const tz = shape.z;
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const src = sloped.vertices;
+  const vertices = new Array<Vec3>(src.length);
+  for (let i = 0; i < src.length; i += 1) {
+    const v = src[i];
+    const px = v[0] * mirrorX;
+    const py = (v[1] - centerY) * mirrorY;
+    const pz = v[2] * mirrorZ;
+    vertices[i] = [
+      (m00 * px + m01 * py + m02 * pz + e12) + tx,
+      (m10 * px + m11 * py + m12 * pz + e13) + elev + centerY,
+      (m20 * px + m21 * py + m22 * pz + e14) + tz,
+    ];
+  }
   return {
     ...mesh,
-    vertices: sloped.vertices.map((vertex) => place(vertex)),
+    vertices,
     faces: reversedWinding ? sloped.faces.map(([a, b, c]) => [a, c, b] as [number, number, number]) : sloped.faces,
   };
 }
@@ -681,6 +760,12 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
     case "turningKnob":
       geometry = createTurningKnobGeometry(turningKnobFieldsOf(shape));
       break;
+    case "shelfConnector":
+      geometry = createShelfConnectorGeometry(shelfConnectorFieldsOf(shape));
+      break;
+    case "pipeFitting":
+      geometry = createPipeFittingGeometry(pipeFittingFieldsOf(shape));
+      break;
     case "screwBoss":
       geometry = createScrewBossGeometry({ ...shape, width, depth, height });
       break;
@@ -704,11 +789,18 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "ring":
     case "tube":
-      if (tubeUsesProfiledGeometry(shape)) {
-        const { profile, innerProfile } = tubeProfilesOf(shape);
-        geometry = createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+      if (shape.bellCut) {
+        geometry = createTubeBellCutGeometry(height, shape.bellCut, roundSideCount(shape.sides, width, depth));
       } else {
-        geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+        const bellPlan = tubeBellPlan(shape);
+        if (bellPlan.active) {
+          geometry = createTubeBellGeometry(height, bellPlan, roundSideCount(shape.sides, width, depth));
+        } else if (tubeUsesProfiledGeometry(shape)) {
+          const { profile, innerProfile } = tubeProfilesOf(shape);
+          geometry = createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+        } else {
+          geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+        }
       }
       break;
     case "star":
@@ -863,6 +955,14 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         gridfinityLabelWedgePullFront: shape.gridfinityLabelWedgePullFront,
         gridfinityLabelWedgePullLeft: shape.gridfinityLabelWedgePullLeft,
         gridfinityLabelWedgePullRight: shape.gridfinityLabelWedgePullRight,
+        gridfinityLabelOutsideLengthBack: shape.gridfinityLabelOutsideLengthBack,
+        gridfinityLabelOutsideLengthFront: shape.gridfinityLabelOutsideLengthFront,
+        gridfinityLabelOutsideLengthLeft: shape.gridfinityLabelOutsideLengthLeft,
+        gridfinityLabelOutsideLengthRight: shape.gridfinityLabelOutsideLengthRight,
+        gridfinityLabelOutsideWidthBack: shape.gridfinityLabelOutsideWidthBack,
+        gridfinityLabelOutsideWidthFront: shape.gridfinityLabelOutsideWidthFront,
+        gridfinityLabelOutsideWidthLeft: shape.gridfinityLabelOutsideWidthLeft,
+        gridfinityLabelOutsideWidthRight: shape.gridfinityLabelOutsideWidthRight,
         gridfinityLabelBackText: shape.gridfinityLabelBackText,
         gridfinityLabelFrontText: shape.gridfinityLabelFrontText,
         gridfinityLabelLeftText: shape.gridfinityLabelLeftText,
@@ -1036,6 +1136,10 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,
         bentTubeLid: shape.bentTubeLid,
+        bellEnd: shape.bellEnd,
+        bellDepth: shape.bellDepth,
+        bellClearance: shape.bellClearance,
+        bellCut: shape.bellCut,
       });
       break;
     case "roundedBox":
@@ -1148,6 +1252,12 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "gratingPlatform":
       geometry = createGratingPlatformGeometry({ ...shape, width, depth, height });
+      break;
+    case "latticeTower":
+      geometry = createLatticeTowerGeometry({ ...shape, width, depth, height });
+      break;
+    case "panelScale":
+      geometry = createPanelScaleGeometry({ ...shape, width, depth, height });
       break;
     case "brick":
       geometry = createBrickGeometry({ ...shape, width, depth, height });
@@ -1335,9 +1445,9 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 }
 
 /** A body's mesh before it is put in its place, kept (rememberUnplacedMesh) or built. */
-function unplacedMesh(shape: WorkplaneShape): MeshData {
+function unplacedMesh(shape: WorkplaneShape, copyFaces = true): MeshData {
   const cached = cachedUnplacedMesh(shape);
-  if (cached) return { name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) };
+  if (cached) return copyFaces ? { name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) } : cached;
   const giveUps = manifoldGiveUps();
   const raw =
     geometryMeshForShape(shape) ??
@@ -1403,7 +1513,7 @@ export function framingMeshForShape(shape: WorkplaneShape): MeshData {
  */
 export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: number, y: number, z: number) => void): boolean {
   if (
-    shape.importedMesh?.positions.length
+    (shape.importedMesh?.positions && (shape.kind === "mesh" || shape.importedMesh.positions.length > 0))
     || shape.groupedShapes?.length
     || cutterMeshPads.has(shape)
     || shapeHasExtrudeDeform(shape)
@@ -1427,7 +1537,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
   const m10 = m[1], m11 = m[5], m12 = m[9];
   const m20 = m[2], m21 = m[6], m22 = m[10];
   const tx = shape.x;
-  const ty = (shape.elevation ?? 0) + centerY;
+  const elev = shape.elevation ?? 0;
   const tz = shape.z;
   const mirrorX = mirrorSign(shape.mirrorX);
   const mirrorY = mirrorSign(shape.mirrorY);
@@ -1438,9 +1548,9 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
     const py = (ly - centerY) * mirrorY;
     const pz = lz * mirrorZ;
     visit(
-      m00 * px + m01 * py + m02 * pz + tx,
-      m10 * px + m11 * py + m12 * pz + ty,
-      m20 * px + m21 * py + m22 * pz + tz,
+      (m00 * px + m01 * py + m02 * pz) + tx,
+      (m10 * px + m11 * py + m12 * pz) + elev + centerY,
+      (m20 * px + m21 * py + m22 * pz) + tz,
     );
   };
 
@@ -1512,7 +1622,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
       }
       return true;
     }
-    if ((shape.kind === "tube" || shape.kind === "ring") && !tubeUsesProfiledGeometry(shape)) {
+    if ((shape.kind === "tube" || shape.kind === "ring") && !tubeUsesProfiledGeometry(shape) && !shape.bellCut && !tubeHasActiveBell(shape)) {
       const safeHeight = Math.max(0.001, Number.isFinite(height) ? height : 0.001);
       const outerX = Math.max(0.02, (Number.isFinite(width) ? width : 0.04) / 2);
       const outerZ = Math.max(0.02, (Number.isFinite(depth) ? depth : 0.04) / 2);
@@ -1596,7 +1706,7 @@ export function visitFramingShapeVertices(shape: WorkplaneShape, visit: (x: numb
   }
 
   // Any other body by its kept or built mesh, as meshForShape takes it: a body turned step by step is built once.
-  const { vertices } = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape));
+  const { vertices } = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape, false)) : madeWhole(() => unplacedMesh(shape, false));
   for (let i = 0; i < vertices.length; i += 1) {
     const vertex = vertices[i];
     emitLocal(vertex[0], vertex[1], vertex[2]);
@@ -1733,6 +1843,7 @@ function lettered(shape: WorkplaneShape) {
  */
 function unplacedFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
+  if (shape.kind === "panelScale") return `${textFontsLoaded() ? fontChangeCount() : -1}:${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "pictureFrame") return `${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "braille") return `${loadedManifoldRuntime() ? 1 : 0}:${shape.brailleGrade === "grade2" && typeof shape.brailleCells !== "string" ? (isLiblouisLoaded() ? 1 : 0) : 1}`;
   return lettered(shape) ? String(customFontRevision(shape.gridfinityLabelFont)) : "";
@@ -1741,6 +1852,7 @@ function unplacedFontState(shape: WorkplaneShape) {
 function cachedUnplacedMesh(shape: WorkplaneShape) {
   // A text, or a bin with letters, is only kept once the fonts are there (rememberUnplacedMesh), with the state of its letters.
   if (shape.kind === "text" && !textFontsLoaded()) return null;
+  if (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" && !textFontsLoaded()) return null;
   // What was kept while the kernel was away or for the view may be a stand-in, no answer to who asks for the body itself:
   // built anew it says so (madeWhole).
   const forView = measuringForView();
@@ -1764,8 +1876,12 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: bo
   if (shape.kind === "gratingPlatform" && !loadedManifoldRuntime()) return;
   // And a caged ladder: its pieces stay unjoined until the kernel joins them.
   if (shape.kind === "cagedLadder" && !loadedManifoldRuntime()) return;
-  // And a hinged egg (Discussion #3161): its knuckles and tab overlap the halves until the kernel joins them.
-  if (shape.kind === "egg" && shape.eggParts === "hinge" && !loadedManifoldRuntime()) return;
+  // And a lattice tower part (Discussion #3211): its rods overlap and its holes are missing until then.
+  if (shape.kind === "latticeTower" && !loadedManifoldRuntime()) return;
+  // Panel scale (Discussion #2731): needs fonts for numbers and Manifold when the connecting arc is on.
+  if (shape.kind === "panelScale" && ((shape.panelScaleArc && !loadedManifoldRuntime()) || (shape.panelScaleNumbers !== "none" && !textFontsLoaded()))) return;
+  // And a hinged or open-wall egg (Discussion #3161): its knuckles/cells need the kernel before caching.
+  if (shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) && !loadedManifoldRuntime()) return;
   // And a double pipe clamp (Discussion #2613): before the kernel only the first ring is drawn.
   if (shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) && !loadedManifoldRuntime()) return;
   // And a building brick: before the kernel it is a plain block without studs, tubes or hollow.
@@ -2280,7 +2396,7 @@ function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
     maxY = turned.maxY + (shape.elevation ?? 0) + centerY;
     minZ = turned.minZ + shape.z;
     maxZ = turned.maxZ + shape.z;
-  } else if (!forEachImportedMeshWorldPoint(shape, widen)) {
+  } else if (!forEachImportedMeshWorldPoint(shape, widen) && !visitFramingShapeVertices(shape, widen)) {
     const mesh = framingMeshForShape(shape);
     if (mesh.vertices.length === 0) {
       return shapeAabb(shape);

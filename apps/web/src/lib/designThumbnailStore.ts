@@ -10,6 +10,8 @@ const STORE = "thumbnails";
 
 type StoredThumbnail = { id: string; dataUrl: string };
 
+const DB_OPEN_TIMEOUT_MS = 15_000;
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
@@ -18,6 +20,17 @@ function openDatabase(): Promise<IDBDatabase> {
     }
     let settled = false;
     const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The card pictures are busy in another tab"));
+    }, DB_OPEN_TIMEOUT_MS);
+    const finish = (done: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      done();
+    };
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: "id" });
     };
@@ -26,19 +39,12 @@ function openDatabase(): Promise<IDBDatabase> {
         request.result.close();
         return;
       }
-      settled = true;
-      resolve(request.result);
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      finish(() => resolve(db));
     };
-    request.onerror = () => {
-      if (settled) return;
-      settled = true;
-      reject(request.error ?? new Error("Could not open the card pictures"));
-    };
-    request.onblocked = () => {
-      if (settled) return;
-      settled = true;
-      reject(new Error("The card pictures are busy in another tab"));
-    };
+    request.onerror = () => finish(() => reject(request.error ?? new Error("Could not open the card pictures")));
+    request.onblocked = () => finish(() => reject(new Error("The card pictures are busy in another tab")));
   });
 }
 

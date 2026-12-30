@@ -46,6 +46,8 @@ En tast som editoren allerede bruker, en som nettleseren holder for seg selv (fo
 
 ## Interaktiv hjelp
 
+= Klikk på en knapp, et felt eller et håndtak for å se en kort forklaring og åpne avsnittet i veiledningen ([[Shift]]+[[F1]]).
+
 Finner du ikke ut hvor du kan lese om en knapp eller et felt? La programmet ta deg dit. Klikk på spørsmålstegnet i området {{ui:editor.group.help}}, eller trykk [[Shift]]+[[F1]]. Pekeren blir til et spørsmålstegn, og det som ligger under den, får en ramme rundt seg.
 
 - Klikk på en knapp, et felt, en bryter, et håndtak, en gruppe på verktøybåndet eller tittellinjen på et vindu. Det gjør **ikke** det det vanligvis gjør. I stedet åpnes et lite vindu med navnet på elementet, et kort sammendrag av delen av denne veiledningen som handler om det, opptil to andre steder der det nevnes, og knappen {{ui:interactiveHelp.open}}.

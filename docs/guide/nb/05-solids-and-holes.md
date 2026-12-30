@@ -60,6 +60,8 @@ Når en gruppe gjøres lengre, bredere eller høyere, strekkes delene med som om
 
 En plate med et hull 5 mm innenfor hvert hjørne og et spor i midten som gjøres 40 mm lengre, beholder altså hullene runde og 5 mm fra hjørnene, og sporet blir liggende i midten. Det ligger ingen egen løser bak, og det er ingenting å sette opp del for del: den samme regelen gjelder for hver del, så du kan se på forhånd hva som vil skje. En rotert del regnes med boksen den fyller i gruppen, og forblir rotert; en gruppe inne i gruppen teller som én del. Når en slik indre gruppe strekkes fordi den når tvers over, gjelder den samme regelen inni den også, slik at hull som er gruppert sammen også forblir runde. Mens du drar i et håndtak, strekkes gruppen som helhet; når du slipper, bygges den opp på nytt, i samme angretrinn. Gjøres gruppen mindre enn en del trenger med avstanden sin, krymper den delen med gruppen som før, og en melding sier fra om det. En speilet, avsmalnet eller vridd gruppe, samt en med egne avrundinger, faser eller overflatestruktur, strekker alltid alt. Velger du denne innstillingen for en gruppe som allerede er strukket, fordeles delene ut på nytt med én gang.
 
+Gjenger i en gruppe følger en egen regel når størrelsen endres, enten gruppen strekkes eller beholder delene sine. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser eller krymper i diameter med den når begge retningene på tvers av aksen endres likt. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. En gjenge i en plate eller uten en slik rund vegg beholder størrelsen sin, slik at skruen fortsatt passer.
+
 ![En plate med et hull 5 mm innenfor hvert hjørne og et spor i midten, gjort 40 mm lengre med «Behold hull og små deler»: hullene er fortsatt runde og 5 mm fra hjørnene, og sporet ligger fortsatt i midten.](shot:group-keep-parts)
 
 ## Bunting
@@ -114,11 +116,15 @@ Med innstillingen {{ui:cutOut.keepBoth}} fungerer delen bare som en skjæreform:
 
 Med tre eller flere massive legemer valgt velger layerling legemet som overlapper flest av de andre, og skjærer ut alle hulrommene i ett trinn; du kan velge et annet under {{ui:cutOut.host}}. Delene forblir som de er, {{ui:cutOut.clearance}} gjelder for alle, og {{ui:editor.tool.ungroup}} gir hvert hulrom for seg; {{ui:cutOut.keepBoth}} er bare tilgjengelig for to legemer.
 
+Når en hul skjæreform som et rør eller en uthulet kropp etterlater en løs kjerne inni, slår du på {{ui:cutOut.removeLoose}} for å fjerne den biten også; kroppen forblir én gruppe og beholder sin nøyaktige form der det er mulig.
+
 ## Stanse et omriss gjennom et legeme
 
 For å skjære omrisset av ett legeme rett gjennom et annet eller til en bestemt dybde, velger du først stemplet og deretter legemet som skal stanses, og klikker på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}}, eller høyreklikker og velger det der. De to trenger ikke å berøre hverandre: stemplet kan stå hvor som helst foran legemet, og det er bare omrisset sett langs {{ui:punch.axis}} som teller – en tekanne holdt over en plate etterlater altså en tekanneformet åpning eller fordypning. layerling begynner med aksen der stemplet står lengst unna legemet; X går fra venstre til høyre, Y forfra og bakover, og Z oppover. Velg {{ui:punch.depthThrough}} for å skjære helt gjennom, eller {{ui:punch.depthLimit}} og still inn {{ui:punch.depth}} for en lomme med flat bunn målt fra siden stansen står på, fra det ytterste punktet på legemet under omrisset. Knappen {{ui:punch.swap}} bytter om rollene, og innstillingen {{ui:punch.clearance}} gjør åpningen større sideveis på alle sider, 0,2 mm for en utskrevet del som skal passe. Knappen {{ui:punch.apply}} grupperer åpningen med legemet som et eksakt skisselegeme satt til hull, slik at {{ui:editor.tool.ungroup}} tar den ut igjen; stemplet blir stående der det er. Flytt eller drei stemplet og stans på nytt for å lage en ny åpning.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Ved {{ui:punch.depthThrough}} fyller {{ui:cutOut.removeLoose}} også de indre ringene i et hult omriss, slik at ingen løs kjerne blir igjen i utskjæringen.
 
 ## Gjøre en mursteinsvegg til en ruin
 

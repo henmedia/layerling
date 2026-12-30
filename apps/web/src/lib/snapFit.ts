@@ -311,3 +311,13 @@ export function createSnapFitGeometry(shape: SnapFitFields): THREE.BufferGeometr
 export function snapFitCatchBox(undercut: number, retain = DEFAULT_SNAP_FIT_RETAIN_ANGLE) {
   return { depth: undercut, height: snapFitCatchHeight(undercut, retain) };
 }
+
+/**
+ * Whether the hook does not catch when pulled straight out: with both parts, the barb's tip sits
+ * at `depth/2 - clearance` while the catch reaches from the wall (`depth/2`) inward to
+ * `depth/2 - undercut`. Once `clearance >= undercut`, the barb's tip never reaches past the catch's
+ * inner edge, so pulling the hook straight out does not touch it.
+ */
+export function snapFitDoesNotCatch(plan: Pick<SnapFitPlan, "part" | "undercut" | "clearance">): boolean {
+  return plan.part === "both" && plan.clearance >= plan.undercut - 1e-9;
+}

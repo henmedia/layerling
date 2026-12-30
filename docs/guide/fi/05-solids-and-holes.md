@@ -60,6 +60,8 @@ Kun ryhmästä tehdään pidempi, leveämpi tai korkeampi, sen osat venyvät muk
 
 Kun siis levystä, jossa on reikä 5 mm päässä jokaisesta kulmasta ja ura keskellä, tehdään 40 mm pidempi, reiät pysyvät pyöreinä ja 5 mm päässä kulmista, ja ura pysyy keskellä. Taustalla ei ole monimutkaista ratkaisijaa eikä mitään osakohtaisia asetuksia: sama sääntö koskee kaikkia osia, joten tiedät etukäteen, mitä tapahtuu. Käännetyn osan kohdalla lasketaan sen ryhmässä viemä suorakaide, ja osa pysyy käännettynä; ryhmän sisällä oleva ryhmä lasketaan yhdeksi osaksi. Kun tällainen sisempi ryhmä venyy, koska se ulottuu koko matkan läpi, sama sääntö pätee myös sen sisällä, joten yhdessä ryhmitetyt reiätkin pysyvät pyöreinä. Kun vedät kahvasta, ryhmä venyy kokonaisuutena; kun päästät irti, se rakennetaan uudelleen samassa kumousaskeleessa. Jos ryhmää pienennetään pienemmäksi kuin osa etäisyyksineen vaatisi, kyseinen osa kutistuu ryhmän mukana kuten ennenkin, ja tästä näytetään ilmoitus. Peilattu, kavennettu tai kierretty ryhmä sekä ryhmä, jolla on omat pyöristykset, viisteet tai pintakuviointi, venyttää aina kaikkea. Jos valitset asetuksen jo venytetylle ryhmälle, sen osat asetellaan heti uudelleen.
 
+Ryhmän kierteet noudattavat kokoa muutettaessa omaa sääntöään riippumatta siitä, venyykö ryhmä vai säilyttääkö se osansa. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa tai pienenee halkaisijaltaan kappaleen mukana, kun molemmat akselin poikittaissuunnat muuttuvat yhtä paljon. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Levyssä oleva kierre tai kierre ilman tällaista pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen.
+
 ![Levy, jossa on reikä 5 mm päässä jokaisesta kulmasta ja ura keskellä, pidennettynä 40 mm asetuksella ”Säilytä reiät ja pienet osat”: reiät ovat yhä pyöreitä ja 5 mm päässä kulmista, ja ura on edelleen keskellä.](shot:group-keep-parts)
 
 ## Niputtaminen
@@ -114,11 +116,15 @@ Kun {{ui:cutOut.keepBoth}} on päällä, osa toimii vain leikkausmuotona: leikat
 
 Kun valittuna on vähintään kolme kiinteää kappaletta, layerling valitsee kappaleen, joka osuu useimpiin muihin, ja leikkaa kaikki syvennykset yhdellä kertaa; voit vaihtaa sen kohdasta {{ui:cutOut.host}}. Osat pysyvät ennallaan, {{ui:cutOut.clearance}} koskee kaikkia, ja {{ui:editor.tool.ungroup}} erottaa jokaisen syvennyksen erikseen; {{ui:cutOut.keepBoth}} on käytettävissä vain kahdelle kappaleelle.
 
+Kun ontto leikkausmuoto, kuten putki tai onteloitu kappale, jättää sisälleen irrallisen ytimen, ota {{ui:cutOut.removeLoose}} käyttöön poistaaksesi myös sen; kappale pysyy yhtenä ryhmänä ja säilyttää tarkan muotonsa aina kun mahdollista.
+
 ## Ääriviivan lävistäminen kappaleen läpi
 
 Jos haluat leikata yhden kappaleen ääriviivan suoraan toisen kappaleen läpi tai tiettyyn syvyyteen, valitse ensin lävistin ja sitten lävistettävä kappale, ja napsauta työkalua {{ui:editor.tool.punch}} alueella {{ui:editor.group.combine}}, tai napsauta hiiren oikealla painikkeella ja valitse se sieltä. Kappaleiden ei tarvitse koskettaa toisiaan: lävistin voi olla missä tahansa lävistettävän kappaleen edessä, ja vain sen ääriviiva asetuksen {{ui:punch.axis}} suunnassa merkitsee – joten levyn yläpuolella pidetty teekannu jättää levyyn teekannun muotoisen aukon tai syvennyksen. layerling valitsee aluksi sen akselin, jota pitkin lävistin on kauimpana kappaleesta; X kulkee vasemmalta oikealle, Y edestä taakse ja Z ylös. Valitse {{ui:punch.depthThrough}} leikataksesi kokonaan läpi tai {{ui:punch.depthLimit}} ja aseta {{ui:punch.depth}} tasapohjaista taskua varten, joka mitataan siltä puolelta, jolla lävistin on, ääriviivan alla olevan kappaleen uloimmasta kohdasta. Painike {{ui:punch.swap}} vaihtaa roolit päinvastoin, ja asetus {{ui:punch.clearance}} suurentaa aukkoa sivusuunnassa joka puolelta – esimerkiksi 0,2 mm tulostetulle osalle, jonka täytyy mahtua. Painike {{ui:punch.apply}} ryhmittää aukon kappaleen kanssa reiäksi asetettuna tarkkana luonnoskappaleena, joten {{ui:editor.tool.ungroup}} tuo sen taas ulos; lävistin pysyy paikallaan. Voit siirtää tai kääntää lävistintä ja lävistää uudelleen tehdäksesi uuden aukon.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Tilassa {{ui:punch.depthThrough}} valinta {{ui:cutOut.removeLoose}} täyttää myös onton ääriviivan sisärenkaat, jotta leikkaukseen ei jää irrallista ydintä.
 
 ## Tiiliseinän rikkominen raunioksi
 

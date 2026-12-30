@@ -21,6 +21,10 @@ const MIN_CACHED_STRING_SIGNATURES = 64;
 const MAX_CACHED_STRING_SIGNATURES = 4096;
 const MAX_CACHED_STRING_SIGNATURE_CHARS = 48 * 1024 * 1024;
 let cachedStringSignatureChars = 0;
+let stringSignatureCacheEpoch = 0;
+export function stringSignatureEpoch() {
+  return stringSignatureCacheEpoch;
+}
 const STREAMED_NUMERIC_ARRAY_LENGTH = 10_000;
 const STREAMED_NUMERIC_ARRAY_MARKER = "$layerlingFloat64Array";
 export const COMPACT_RESOURCE_KEYS = new Set([
@@ -213,4 +217,5 @@ export function stringResourceSignature(resource: string) {
 export function forgetStringSignatures() {
   stringSignatureCache.clear();
   cachedStringSignatureChars = 0;
+  stringSignatureCacheEpoch += 1;
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { t, tPlural } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 import {
   packBackOntoPlates, packOntoPlates,
   packedOnItsOwn,
@@ -89,6 +90,7 @@ export function useBuildPlates({
   }, [count, exportPlate]);
   const barOpen = !hidden && (count > 1 || wanted);
 
+  const language = useLanguage();
   const plates: PlateBarPlate[] = useMemo(() => {
     const bodies = Array.from({ length: count }, () => 0);
     const outside = Array.from({ length: count }, () => 0);
@@ -100,7 +102,9 @@ export function useBuildPlates({
       bodies: bodies[index],
       overhangs: outside[index],
     }));
-  }, [count, overhangs, shapes, workspace]);
+    // The labels are in the language of the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count, language, overhangs, shapes, workspace]);
 
   const writePlates = useCallback((names: string[] | undefined) => {
     updateWorkspace({ workspace: { ...workspaceRef.current, plates: normalizePlateNames(names) }, snap: snapGridRef.current });

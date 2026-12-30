@@ -141,8 +141,8 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_change_edge_treatment` | gives a chamfer or fillet the body already has another size; the newer ones are laid again |
 | `layerling_add_moulding` | lays a cornice, skirting board or frame along chosen edges, as a body of its own |
 | `layerling_hollow_object` | hollows a body with an even wall |
-| `layerling_cut_out` | cuts one or more solids out of another so they fit: the parts stay (`partId` or `partIds`), copies grown by the clearance are subtracted from the other body; with `keepBoth` (for one part) the part is a cutting shape and the body is cut in two pieces in place |
-| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another or to `depth` mm; the punch stays and need not touch it |
+| `layerling_cut_out` | cuts one or more solids out of another so they fit: the parts stay (`partId` or `partIds`), copies grown by the clearance are subtracted from the other body; with `keepBoth` (for one part) the part is a cutting shape and the body is cut in two pieces in place; `removeLoose` also removes loose pieces left inside a hollow cutter |
+| `layerling_punch` | punches the outline of one solid, seen along x, y or z, straight through another or to `depth` mm; the punch stays and need not touch it; for straight-through cuts `removeLoose` removes loose cores left inside a hollow outline |
 | `layerling_break_bricks` | breaks a wall with loose bricks where another body covers it, down to a ruin |
 | `layerling_offset_object` | builds the clearance of a press fit: grows or shrinks a solid, or adds the grown copy as a hole, or moves only the sides |
 | `layerling_list_faces` | lists the faces of an exact body |
@@ -157,6 +157,8 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_create_sbc_board` | places an SBC board true to size, like {{ui:shape.sbcBoard}} in the shape library - 27 boards including Raspberry Pi, Pico, Arduino, ESP32 and BIGTREETECH Pi, with their holes and connectors, the clearance round the edge connectors, the position and as a hole to cut a case |
 | `layerling_create_fan` | places a fan true to size, like {{ui:shape.fan}} in the shape library - 16 radial blowers and axial fans (such as the 5015 blower or 30 x 10 axial fan); its inlet, outlet and screw holes can reach out to cut through a wall |
 | `layerling_create_stepper_motor` | places a stepper motor true to size, like {{ui:shape.stepperMotor}} in the shape library - NEMA 17 with a body 20, 34, 40, 48 or 60 mm long; its pilot, screw holes and connector can reach out to cut through a wall |
+| `layerling_create_linear_rail` | places a linear rail true to size, like {{ui:shape.linearRail}} in the shape library - MGN9 or MGN12, 50 to 1500 mm long; as a hole it cuts its seat and its screw holes |
+| `layerling_create_linear_carriage` | places the carriage of such a rail - MGN9C, MGN9H, MGN12C or MGN12H; with `rail` it sits on that rail and slides along it |
 | `layerling_create_folding_handle` | places a folding carry handle, like {{ui:shape.foldingHandle}} in the shape library: printed in place with its lugs and pins, on a face or recessed in a tray of its own |
 | `layerling_create_french_cleat` | places a French cleat, like {{ui:shape.frenchCleat}} in the shape library: a rail for the wall, one for the object, or both, with a slope and countersunk screw holes |
 | `layerling_create_energy_chain` | places an energy chain, like {{ui:shape.energyChain}} in the shape library: its links in a spiral printed in one piece, 10 × 15 or 15 × 20, with end pieces and doors if wanted |
@@ -188,7 +190,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_simplify_mesh` | reduces the triangle count of an imported mesh, to a share in percent or to a number of triangles |
 | `layerling_make_exact` | turns an imported mesh into an exact CAD body: planes, cylinders, cones, spheres and tori become real faces, so edges round cleanly and STEP carries them |
 | `layerling_save_custom_shape` | keeps bodies as a custom shape, on the server or in the browser, to insert them into other designs |
-| `layerling_new_design_from_selection` | creates a new design holding only the selected bodies (or `ids`), leaving the open design unchanged |
+| `layerling_new_design_from_selection` | creates a new design holding only the selected bodies (or `ids`), keeping the current view; optional `remove: true` removes the copied bodies from the open design in one undo step after saving |
 | `layerling_list_custom_shapes` | lists the custom shapes on the server and in the browser |
 | `layerling_insert_custom_shape` | inserts a custom shape into the open design, at a spot x/z if you like |
 | `layerling_delete_custom_shape` | removes a custom shape; inserted bodies stay |

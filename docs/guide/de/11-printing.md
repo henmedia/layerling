@@ -76,6 +76,8 @@ Die Rippe ist ein Netzkörper: Um sie zu ändern, lösche sie und leg sie neu an
 
 Jeder Drucker druckt Löcher etwas kleiner und Stifte etwas dicker, als sie gezeichnet sind, jeder um sein eigenes Maß. Das Spiel, das zwei gedruckte Teile brauchen, ist darum anfangs geraten. Miss es stattdessen einmal: In den Einstellungen unter {{ui:workspace.workplane}} legt {{ui:workspace.fitTestMake}} eine Passprobe auf die Platte. Das ist eine Platte von 60 × 20 × 4 mm mit sieben Löchern für einen 5-mm-Stift, jedes 5 mm plus zweimal 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 oder 0,40 mm groß gezeichnet, der Wert erhaben daneben, und dazu der 5-mm-Stift selbst, der neben der Platte steht, oben mit einer kleinen Fase. Sie besteht aus gewöhnlichen Formen, wird also mit dem Rest der Platte gedruckt, ohne Stützen.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Auf einem Drucker, dessen Bett sich vor und zurück bewegt, kann der hohe, dünne Stift wackeln, sich lösen oder unten wellig werden, mit Brim oder ohne. Setze dann vor dem Anlegen den Haken bei {{ui:workspace.fitTestBase}}: Der Stift steht so auf einer kleinen 10-mm-Platte, die am Bett hält. Die Wand ihrer Fassung berührt er nicht, er steht auf einem kleinen Steg in deren Boden; nach dem Druck biegst du ihn hin und her, und er bricht ab.
 
 Druck sie, wie sie liegt, und steck dann den Stift mit der Fase voran in die Löcher, das engste zuerst. **Das engste Loch, in dem sich der Stift noch drehen lässt,** nennt das Spiel deines Druckers. Tipp seine Zahl bei {{ui:workspace.printerPlay}} ein oder klick sie unter dem Feld an. Das Spiel gilt je Seite, in Millimetern, und der Browser behält es für alle Entwürfe; ein leeres Feld heißt: nicht gemessen.
@@ -103,6 +105,7 @@ Was das Papier nicht zeigt, sind die Abweichungen deines 3D-Druckers: Der Kunsts
 - **{{ui:printCheck.contact.title}}**: ein Teil auf der Platte, dessen erste Schicht für seine Höhe sehr klein ist, etwa eine Kugel oder ein Kegel auf der Spitze. Es kann sich beim Drucken lösen. Gewarnt wird unter 0,5 mm² Standfläche, 0,1 mm über der Platte gemessen, je Millimeter Höhe: Eine Kugel liegt immer darunter, ein Würfel von 10 mm hat 10.
 - **{{ui:printCheck.overhang.title}}**: dieselben Zahlen wie bei **Überhänge zeigen**, mit dem dort eingestellten Winkel.
 - **{{ui:printCheck.openMesh.title}}**: ein importiertes Netz mit offenen Kanten oder mit Kanten, an denen drei oder mehr Flächen hängen. Bei so einem Netz muss der Slicer raten, wo innen ist.
+  Sind die Öffnungen klein oder kleine ebene Lücken, schließt {{ui:printCheck.openMesh.closeHoles}} sie in einem Rückgängig-Schritt und prüft danach, dass das Netz geschlossen ist; große Öffnungen bleiben offen.
 
 ![Eine Schale, deren rechte Wand nur 0,6 mm dick ist: Druck prüfen malt sie rot an und nennt sie im Fenster.](shot:print-check)
 

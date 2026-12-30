@@ -73,7 +73,7 @@ Google Antigravity (aplikacija in v ukazni vrstici `agy`) sam najde veščino v 
 
 Grok Build, orodje za ukazno vrstico podjetja xAI (`grok`), prebere tudi datoteko `.mcp.json` projekta: zaženi ga v mapi layerling in strežnik je tam. Drugje ga dodaš z ukazom `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, s polno potjo na tvojem računalniku. Klepet Grok na spletni strani, v njegovi aplikaciji ali na X tega ne zmore, ker na tvojem računalniku ne more ničesar zagnati. Sami Grok Build še nismo preizkusili.
 
-Podrobna navodila za vsak odjemalec so v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.de.md#layerling-mcp-skill).
+Podrobna navodila za vsak odjemalec so v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.sl.md#spretnost-layerling-mcp).
 
 ## Kopija na NAS ali strežniku
 
@@ -141,8 +141,8 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_change_edge_treatment` | da obstoječemu posnetju ali zaokrožitvi drugo mero; novejše se znova nanesejo |
 | `layerling_add_moulding` | ob izbranih robovih položi venec, talno letev ali okvir kot samostojno telo |
 | `layerling_hollow_object` | izdolbe telo z enakomerno steno |
-| `layerling_cut_out` | izreže eno ali več teles iz drugega, da si ustrezajo: deli ostanejo (`partId` ali `partIds`), kopije, povečane za zračnost, se odštejejo od drugega telesa; s `keepBoth` (za en del) je del rezalna oblika, telo pa se na mestu razreže na dva kosa |
-| `layerling_punch` | izseka obris enega telesa, gledan vzdolž x, y ali z, naravnost skozi drugo ali do globine `depth` mm; pečat ostane in se ga ne rabi dotikati |
+| `layerling_cut_out` | izreže eno ali več teles iz drugega, da si ustrezajo: deli ostanejo (`partId` ali `partIds`), kopije, povečane za zračnost, se odštejejo od drugega telesa; s `keepBoth` (za en del) je del rezalna oblika, telo pa se na mestu razreže na dva kosa; `removeLoose` odstrani tudi proste kose, ki ostanejo znotraj votle rezalne oblike |
+| `layerling_punch` | izseka obris enega telesa, gledan vzdolž x, y ali z, naravnost skozi drugo ali do globine `depth` mm; pečat ostane in se ga ne rabi dotikati; pri preboju skozi `removeLoose` odstrani prosta jedra znotraj votlega obrisa |
 | `layerling_break_bricks` | podre zid iz ločenih opek tam, kjer ga prekriva drugo telo, vse do ruševine |
 | `layerling_offset_object` | odmakne vse ploskve telesa za zračnost nasedanja: telo poveča ali zmanjša ali doda povečano kopijo kot luknjo ali premakne le stranice |
 | `layerling_list_faces` | našteje ploskve natančnega telesa |
@@ -157,6 +157,8 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_create_sbc_board` | postavi ploščo SBC v pravi velikosti kot {{ui:shape.sbcBoard}} v knjižnici oblik – 27 plošč, med njimi Raspberry Pi, Pico, Arduino, ESP32 in BIGTREETECH Pi, z luknjami in priključki, zračnostjo okoli robnih priključkov, položajem in kot luknjo za izrez ohišja |
 | `layerling_create_fan` | postavi ventilator v pravi velikosti kot {{ui:shape.fan}} v knjižnici oblik – 16 radialnih puhal in aksialnih ventilatorjev (na primer radialni 5015 ali aksialni 30 × 10); vstop, izstop in luknje za vijake lahko segajo ven, da prerežejo steno |
 | `layerling_create_stepper_motor` | postavi koračni motor v pravi velikosti kot {{ui:shape.stepperMotor}} v knjižnici oblik – NEMA 17 s telesom, dolgim 20, 34, 40, 48 ali 60 mm; centrirni rob, luknje za vijake in priključek lahko segajo ven, da prerežejo steno |
+| `layerling_create_linear_rail` | postavi linearno vodilo v resnični velikosti, kot {{ui:shape.linearRail}} v knjižnici oblik - MGN9 ali MGN12, dolgo od 50 do 1500 mm; kot luknja izreže svoje ležišče in luknje za vijake |
+| `layerling_create_linear_carriage` | postavi voziček takega vodila - MGN9C, MGN9H, MGN12C ali MGN12H; z `rail` sedi na tem vodilu in drsi vzdolž njega |
 | `layerling_create_folding_handle` | postavi zložljiv ročaj za nošenje, kot {{ui:shape.foldingHandle}} v knjižnici oblik: natisnjen že sestavljen z nosilcema in zatičema, na ploskvi ali pogreznjen v lastno korito |
 | `layerling_create_french_cleat` | postavi French cleat, kot {{ui:shape.frenchCleat}} v knjižnici oblik: letev za steno, letev za predmet ali obe, s poševnino in stožčasto ugreznjenimi luknjami za vijake |
 | `layerling_create_energy_chain` | postavi energijsko verigo, kot {{ui:shape.energyChain}} v knjižnici oblik: členi v spirali, natisnjeni v enem kosu, 10 × 15 ali 15 × 20, po želji s končniki in vratci |
@@ -188,7 +190,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_simplify_mesh` | zmanjša število trikotnikov uvožene mreže, na delež v odstotkih ali na število trikotnikov |
 | `layerling_make_exact` | uvoženo mrežo spremeni v natančno telo CAD: ravnine, valji, stožci, krogle in torusi postanejo prave ploskve, da se robovi čisto zaokrožijo in jih STEP nosi |
 | `layerling_save_custom_shape` | shrani telesa kot lastno obliko, na strežniku ali v brskalniku, da jih vstavi v druge načrte |
-| `layerling_new_design_from_selection` | ustvari nov načrt samo iz izbranih teles (ali `ids`), odprti načrt ostane nespremenjen |
+| `layerling_new_design_from_selection` | ustvari nov načrt samo iz izbranih teles (ali `ids`), z ohranjenim trenutnim pogledom; izbirni `remove: true` po shranjevanju odstrani kopirana telesa iz odprtega načrta v enem koraku razveljavitve |
 | `layerling_list_custom_shapes` | našteje lastne oblike na strežniku in v brskalniku |
 | `layerling_insert_custom_shape` | vstavi lastno obliko v odprti načrt, po želji na mesto x/z |
 | `layerling_delete_custom_shape` | odstrani lastno obliko; vstavljena telesa ostanejo |

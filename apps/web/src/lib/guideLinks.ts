@@ -106,6 +106,7 @@ export const GUIDE_SECTIONS = {
   energyChain: { chapter: "threads", ar: "energy-chain", cs: "energeticky-retez", da: "kabelk-de", de: "energiekette", en: "energy-chain", es: "cadena-portacables", fi: "kaapeliketju", fr: "chaine-porte-cables", he: "energy-chain", hu: "energialanc", it: "catena-portacavi", ja: "energy-chain", ko: "energy-chain", ms: "rantai-kabel", nb: "kabelkjede", nl: "kabelrups", pl: "prowadnik-kabli", "pt-br": "esteira-porta-cabos", "pt-pt": "calha-porta-cabos", ro: "lant-portcablu", ru: "gibkiy-kabel-kanal", sl: "energijska-veriga", sv: "kabelkedja", th: "energy-chain", tr: "kablo-zinciri", "zh-cn": "energy-chain", "zh-tw": "energy-chain", uk: "kabelniy-lantsyug" },
   springs: { chapter: "threads", "pt-br": "molas", de: "federn", en: "springs", nl: "veren", ru: "pruzhiny", cs: "pruziny", sl: "vzmeti", hu: "rugok", es: "muelles", sv: "fjaedrar", uk: "pruzhini" },
   bentTubes: { chapter: "threads", "pt-br": "tubos-curvados", de: "gebogene-rohre", en: "bent-tubes", nl: "gebogen-buizen", ru: "izognutye-truby", cs: "ohnute-trubky", sl: "ukrivljene-cevi", hu: "hajlitott-csoevek", es: "tubos-curvados", sv: "boejda-roer", uk: "gnuti-trubi" },
+  pipeFitting: { chapter: "threads", en: "pipe-fittings", de: "rohrfittings", cs: "potrubni-tvarovky", da: "r-rfittings", es: "accesorios-de-tuberia", fi: "putkiliittimet", fr: "raccords-de-tuyauterie", hu: "csoidomok", it: "raccordi-per-tubi", ms: "penyambung-paip", nb: "r-rdeler", nl: "buiskoppelingen", pl: "zlaczki-rurowe", "pt-br": "conexoes-de-tubo", "pt-pt": "acessorios-de-tubagem", ro: "fitinguri-de-teava", ru: "fitingi-dlya-trub", sl: "cevni-fitingi", sv: "roerkopplingar", tr: "boru-baglant-parcalar", uk: "fitingi-dlya-trub" },
   loft: { chapter: "threads", "pt-br": "transicao", de: "uebergang", en: "loft", nl: "loft", ru: "perekhod", cs: "propojeni-profilu", sl: "prehod", hu: "atmenet", es: "recubrimiento", sv: "loft", uk: "loft" },
   vase: { chapter: "shapes", "pt-br": "um-vaso", de: "eine-vase", en: "a-vase", nl: "een-vaas", fr: "un-vase", ru: "vaza", cs: "vaza", sl: "vaza", es: "un-jarron", sv: "en-vas", uk: "vaza" },
   patties: { chapter: "shapes", "pt-br": "patties-uma-placa-com-padrao", de: "patties-eine-musterplatte", en: "patties-a-pattern-plate", nl: "patties-een-patroonplaat", fr: "patties-une-plaque-a-motif", ru: "patties-plastina-s-uzorom", cs: "patties-deska-se-vzorem", sl: "patties-plosca-z-vzorcem", es: "patties-una-placa-con-patron", sv: "patties-en-moensterplatta", uk: "patties-plastina-z-vizerunkom" },
@@ -118,6 +119,8 @@ export const GUIDE_SECTIONS = {
   marbleTrack: { chapter: "shapes", en: "marble-track", cs: "kulickova-draha", da: "kuglebane", de: "murmelbahn", es: "pista-de-canicas", fi: "kuularata", fr: "piste-a-billes", hu: "golyopalya", it: "pista-per-biglie", ms: "landasan-guli", nb: "kulebane", nl: "knikkerbaan", pl: "tor-kulkowy", "pt-br": "pista-de-bolinhas-de-gude", "pt-pt": "pista-de-berlindes", ro: "pista-pentru-bile", ru: "dorozhka-dlya-sharikov", sl: "steza-za-frnikole", sv: "kulbana", tr: "misket-yolu", uk: "dorizhka-dlya-kulok" },
   entryStairs: { chapter: "shapes", en: "entry-stairs", cs: "vstupni-schodiste", da: "en-indgangstrappe", de: "eine-eingangstreppe", es: "una-escalera-de-entrada", fi: "sisaeaenkaeyntiportaat", fr: "un-escalier-d-entree", hu: "bejarati-lepcso", it: "una-scala-d-ingresso", ms: "tangga-masuk", nb: "en-inngangstrapp", nl: "een-toegangstrap", pl: "schody-wejsciowe", "pt-br": "uma-escada-de-entrada", "pt-pt": "uma-escada-de-entrada", ro: "o-scara-de-intrare", ru: "vkhodnaya-lestnitsa", sl: "vhodne-stopnice", sv: "en-entretrappa", tr: "bir-giris-merdiveni", uk: "vkhidni-skhodi" },
   gratingPlatform: { chapter: "shapes", en: "a-grating-platform", cs: "plosina-s-pororostem", da: "en-platform-med-gitterrist", de: "eine-plattform-mit-gitterrost", es: "una-plataforma-de-rejilla", fi: "ritilaetaso", fr: "une-plateforme-en-caillebotis", hu: "jaroracsos-platform", it: "una-piattaforma-con-grigliato", ms: "pelantar-jeriji", nb: "en-plattform-med-gitterrist", nl: "een-platform-met-rooster", pl: "podest-z-krata", "pt-br": "uma-plataforma-com-grade-de-piso", "pt-pt": "uma-plataforma-com-grelha", ro: "o-platforma-cu-gratar", ru: "ploshchadka-s-reshetchatym-nastilom", sl: "ploscad-z-resetko", sv: "en-plattform-med-gallerdurk", tr: "izgaral-bir-platform", uk: "reshitchasta-platforma" },
+  latticeTower: { chapter: "shapes", en: "a-lattice-tower", cs: "prihradovy-stozar", da: "en-gittermast", de: "ein-gittermast", es: "una-torre-de-celosia", fi: "ristikkomasto", fr: "un-pylone-en-treillis", hu: "racsos-torony", it: "un-traliccio-per-antenne", ms: "menara-kekisi", nb: "en-gittermast", nl: "een-vakwerkmast", pl: "maszt-kratowy", "pt-br": "uma-torre-trelicada", "pt-pt": "uma-torre-trelicada", ro: "un-turn-cu-zabrele", ru: "reshetchataya-machta", sl: "palicni-stolp", sv: "en-fackverksmast", tr: "bir-kafes-kule", uk: "gratchasta-shchogla" },
+  panelScale: { chapter: "shapes", en: "panel-scale", cs: "stupnice-na-panel", da: "panelskala", de: "skala", es: "escala-de-panel", fi: "paneeliasteikko", fr: "echelle-de-facade", hu: "elolap-skala", it: "scala-da-pannello", ms: "skala-panel", nb: "panelskala", nl: "paneelschaal", pl: "skala-panelowa", "pt-br": "escala-de-painel", "pt-pt": "escala-de-painel", ro: "scala-de-panou", ru: "shkala-dlya-paneli", sl: "lestvica-za-plosco", sv: "panelskala", tr: "panel-oelcegi", uk: "shkala-dlya-paneli" },
   brick: { chapter: "shapes", en: "building-bricks", cs: "stavebnicove-kostky", da: "byggeklodser", de: "bausteine", es: "bloques-de-construccion", fi: "rakennuspalikat", fr: "briques-de-construction", hu: "epitokockak", it: "mattoncini", ms: "blok-binaan", nb: "byggeklosser", nl: "bouwstenen", pl: "klocki", "pt-br": "blocos-de-montar", "pt-pt": "blocos-de-construcao", ro: "caramizi-de-constructie", ru: "detali-konstruktora", sl: "gradniki", sv: "byggklossar", tr: "yap-bloklar", uk: "budivelni-tseglinki" },
   modelHouses: { chapter: "shapes", en: "building-parts-for-model-houses", cs: "stavebni-dily-pro-modely-domu", da: "bygningsdele-til-modelhuse", de: "bauteile-fuer-modellhaeuser", es: "piezas-para-casas-en-miniatura", fi: "rakennusosia-pienoistaloihin", fr: "elements-pour-maisons-miniatures", hu: "epueletelemek-maketthazakhoz", it: "elementi-per-case-in-miniatura", ms: "bahagian-bangunan-untuk-rumah-model", nb: "bygningsdeler-til-modellhus", nl: "bouwdelen-voor-modelhuizen", pl: "elementy-budynkow-do-makiet-domow", "pt-br": "pecas-de-construcao-para-casas-em-miniatura", "pt-pt": "pecas-de-construcao-para-casas-em-miniatura", ro: "elemente-de-constructie-pentru-case-in-miniatura", ru: "detali-dlya-modeley-domov", sl: "gradbeni-deli-za-modelne-hise", sv: "husdelar-foer-modellhus", tr: "maket-evler-icin-yap-parcalar", uk: "detali-dlya-maketiv-budinkiv" },
   pipeClamp: { chapter: "shapes", en: "pipe-clamp", cs: "trubkova-objimka", da: "r-rb-jle", de: "rohrschelle", es: "abrazadera-de-tubo", fi: "putkikiinnike", fr: "collier-de-serrage", hu: "csobilincs", it: "fascetta-per-tubo", ms: "pengapit-paip", nb: "r-rklemme", nl: "buisklem", pl: "obejma-rurowa", "pt-br": "abracadeira-de-tubo", "pt-pt": "abracadeira-de-tubo", ro: "colier-de-teava", ru: "khomut-dlya-truby", sl: "objemka-za-cev", sv: "roerklaemma", tr: "boru-kelepcesi", uk: "khomut-dlya-trubi" },
@@ -140,6 +143,7 @@ export const GUIDE_SECTIONS = {
   flexi: { chapter: "threads", "pt-br": "articulacoes-flexi", de: "flexi-gelenke", en: "flexi-joints", nl: "flexi-scharnieren", ru: "fleksi-sharniry", cs: "flexi-klouby", sl: "flexi-zgibi", hu: "flexi-csuklok", es: "articulaciones-flexi", fr: "articulations-flexi", sv: "flexileder", uk: "gnuchki-sharniri" },
   knurl: { chapter: "threads", "pt-br": "serrilhado", de: "raendelung", en: "knurling", nl: "kartel", ru: "nakatka", cs: "ryhovane-uchopy", sl: "narebricenje", hu: "recezes", es: "moleteado", sv: "laettring", uk: "nakatka" },
   turningKnob: { chapter: "threads", en: "turning-knobs", de: "drehknoepfe", cs: "otocne-knofliky", da: "drejeknapper", es: "perillas-giratorias", fi: "kaeaentoenupit", fr: "boutons-rotatifs", hu: "tekerogombok", it: "manopole-girevoli", ms: "tombol-pusing", nb: "dreieknapper", nl: "draaiknoppen", pl: "pokretla", "pt-br": "botoes-giratorios", "pt-pt": "botoes-rotativos", ro: "butoane-rotative", ru: "povorotnye-ruchki", sl: "vrtljivi-gumbi", sv: "vred", tr: "cevirme-duegmeleri", uk: "povorotni-ruchki" },
+  shelfConnector: { chapter: "threads", en: "shelf-connectors", de: "regalverbinder", cs: "spojky-polic", da: "hyldesamlere", es: "conectores-de-estante", fi: "hyllyliittimet", fr: "connecteurs-d-etagere", hu: "polcoesszekoetok", it: "connettori-per-mensole", ms: "penyambung-rak", nb: "hyllekoblinger", nl: "plankverbinders", pl: "laczniki-polek", "pt-br": "conectores-de-prateleira", "pt-pt": "conectores-de-prateleira", ro: "conectori-de-raft", ru: "soediniteli-polok", sl: "spojniki-za-police", sv: "hyllkopplingar", tr: "raf-baglant-parcalar", uk: "z-yednuvachi-polits" },
   dovetail: { chapter: "threads", "pt-br": "rabo-de-andorinha", de: "schwalbenschwanz", en: "dovetail", nl: "zwaluwstaart", ru: "lastochkin-khvost", cs: "rybinovy-spoj", sl: "lastovicji-rep", hu: "fecskefark", es: "cola-de-milano", sv: "laxstjaert", uk: "lastivchin-khvist" },
   screwBoss: { chapter: "threads", "pt-br": "torre-para-parafuso", de: "schraubdom", en: "screw-boss", nl: "schroefpaal", fr: "bossage-a-vis", ru: "bobyshka-pod-vint", cs: "sroubovy-sloupek", sl: "vijacni-steber", da: "skruetap", hu: "csavaroszlop", es: "torreta-para-tornillo", it: "torretta-per-viti", pl: "tulejka-na-wkret", ar: "screw-boss", sv: "skruvfaeste", uk: "stiyka-pid-gvint" },
   snapFit: { chapter: "threads", "pt-br": "trava-de-encaixe", de: "schnapphaken", en: "snap-fit", nl: "klikhaak", fr: "clip-a-encliqueter", ru: "zashchelka", cs: "zaklapavaci-hacek", sl: "zaskocna-kljukica", da: "snaplas", hu: "pattintos-kampo", es: "clip-de-encaje", it: "gancio-a-scatto", pl: "zatrzask", ar: "snap-fit", sv: "snaepplas", uk: "zashchipka" },
@@ -152,6 +156,8 @@ export const GUIDE_SECTIONS = {
   sbcBoard: { chapter: "threads", "pt-br": "placas-sbc", de: "sbc-platinen", en: "sbc-boards", nl: "sbc-borden", ru: "platy-sbc", cs: "desky-sbc", hu: "sbc-lapok", es: "placas-sbc", sv: "sbc-kort", uk: "plati-sbc" },
   // The stepper motor has its section after the SBC boards.
   stepperMotor: { chapter: "threads", en: "stepper-motors", cs: "krokove-motory", da: "stepmotorer", de: "schrittmotoren", es: "motores-paso-a-paso", fi: "askelmoottorit", fr: "moteurs-pas-a-pas", hu: "leptetomotorok", it: "motori-passo-passo", ms: "motor-pelangkah", nb: "steppermotorer", nl: "stappenmotoren", pl: "silniki-krokowe", "pt-br": "motores-de-passo", "pt-pt": "motores-de-passo", ro: "motoare-pas-cu-pas", ru: "shagovye-dvigateli", sl: "koracni-motorji", sv: "stegmotorer", tr: "step-motorlar", uk: "krokovi-dviguni" },
+  // The linear rail and its carriage come right after it.
+  linearRail: { chapter: "threads", en: "linear-rails", cs: "linearni-kolejnice", da: "line-re-skinner", de: "linearschienen", es: "railes-lineales", fi: "lineaarijohteet", fr: "rails-lineaires", hu: "linearis-sinek", it: "guide-lineari", ms: "rel-linear", nb: "line-rskinner", nl: "lineaire-rails", pl: "szyny-liniowe", "pt-br": "trilhos-lineares", "pt-pt": "calhas-lineares", ro: "sine-liniare", ru: "lineynye-napravlyayushchie", sl: "linearna-vodila", sv: "linjaerskenor", tr: "lineer-raylar", uk: "liniyni-napryamni" },
   screwHoles: { chapter: "threads", "pt-br": "rebaixo-e-escareado", de: "stufen-und-senkbohrung", en: "counterbore-and-countersink", nl: "verzinkboring-en-verzinking", ru: "tsekovka-i-zenkovka", cs: "valcove-a-kuzelove-zahloubeni", sl: "stopnicasta-in-udirna-izvrtina", hu: "hengeres-es-kupos-suellyesztes", es: "escariado-y-avellanado", sv: "planfoersaenkning-och-foersaenkning", uk: "tsekuvannya-y-zenkuvannya" },
   ruler: { chapter: "measuring", "pt-br": "a-regua", de: "das-lineal", en: "the-ruler", nl: "de-liniaal", ru: "lineyka", cs: "pravitko", sl: "ravnilo", hu: "a-vonalzo", es: "la-regla", sv: "linjalen", uk: "liniyka" },
   printer: { chapter: "printing", de: "den-drucker-waehlen", en: "choosing-your-printer", nl: "je-printer-kiezen", "pt-br": "escolhendo-a-sua-impressora", ru: "vybor-printera", cs: "vyber-tiskarny", sl: "izbira-tiskalnika", hu: "a-nyomtatod-kivalasztasa", es: "elegir-tu-impresora", sv: "vaelja-skrivare", uk: "vibir-printera" },
@@ -252,6 +258,8 @@ type GuideShape = {
   imagePlate?: unknown;
   fan?: unknown;
   stepperMotor?: unknown;
+  linearRail?: unknown;
+  linearCarriage?: unknown;
   foldingHandle?: unknown;
   frenchCleat?: unknown;
   energyChain?: unknown;
@@ -268,6 +276,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.sbcBoard) return "sbcBoard";
   // A stepper motor has its section right after them.
   if (shape.stepperMotor) return "stepperMotor";
+  // A linear rail and its carriage have theirs after the motor.
+  if (shape.linearRail || shape.linearCarriage) return "linearRail";
   // A reference image (#680) is explained with the other measuring aids.
   if (shape.imagePlate) return "referenceImage";
   // A fan is a group, but it comes from the shape library and is named where the library is explained.
@@ -304,6 +314,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "springs";
     case "bentTube":
       return "bentTubes";
+    case "pipeFitting":
+      return "pipeFitting";
     case "loft":
       return "loft";
     case "vase":
@@ -332,6 +344,10 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "entryStairs";
     case "gratingPlatform":
       return "gratingPlatform";
+    case "latticeTower":
+      return "latticeTower";
+    case "panelScale":
+      return "panelScale";
     case "brick":
       return "brick";
     case "braille":
@@ -351,6 +367,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "knurl";
     case "turningKnob":
       return "turningKnob";
+    case "shelfConnector":
+      return "shelfConnector";
     case "dovetail":
       return "dovetail";
     case "screwBoss":
@@ -391,4 +409,9 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
 export function guideChapterForShape(shape: GuideShape): GuideChapter {
   // The chapter always matches the section the question mark jumps to.
   return GUIDE_SECTIONS[guideSectionForShape(shape)].chapter;
+}
+
+/** The page with the logos, profile banners and badges to download (public/logos.html). */
+export function logosHref(language: Language): string {
+  return `/logos.html?lang=${encodeURIComponent(language)}`;
 }

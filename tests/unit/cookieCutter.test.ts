@@ -304,6 +304,13 @@ describe("bridges that hold the inner walls (#982)", () => {
     expect(normalizeCookieCutterOptions({ plate: 2, height: 15, imprint: 40 }).imprint).toBe(13);
   });
 
+  it("builds no inner walls or bridges for a sketch set to its silhouette (#3237)", () => {
+    const framed = squares([0, 0, 20], [0, 0, 12], [0, 0, 4]);
+    const filled = cookieCutterProfiles({ ...framed, silhouette: true }, COOKIE_CUTTER_DEFAULTS);
+    expect(filled.inner).toBeNull();
+    expect(filled.bridges).toBeNull();
+  });
+
   it("builds the holes' walls as a sketch of their own, inside the holes, only with inner walls (#982)", () => {
     const framed = squares([0, 0, 20], [0, 0, 12], [0, 0, 4]);
     const profiles = cookieCutterProfiles(framed, { ...COOKIE_CUTTER_DEFAULTS, mirror: false });

@@ -1867,6 +1867,55 @@ function shakeFigures(figures: PattiesLoop[], settings: PattiesSettings, region:
   const boxes = groups.map(boxOf);
   const period = region.period;
   const shifts = period ? [-period, 0, period] : [0];
+  const maxLimit = Math.max(0, settings.gap);
+  // Spatial grid for larger plates: avoids an O(N^2) scan over all figures for every shake try, with identical results.
+  let gridCols = 0, gridRows = 0, gridMinX = 0, gridMinY = 0, gridInvX = 0, gridInvY = 0;
+  let buckets: number[][] | null = null;
+  let cellRange: Int32Array | null = null;
+  let seenStamp: Int32Array | null = null;
+  let stamp = 0;
+  const cellX = (x: number) => Math.max(0, Math.min(gridCols - 1, Math.floor((x - gridMinX) * gridInvX)));
+  const cellY = (y: number) => Math.max(0, Math.min(gridRows - 1, Math.floor((y - gridMinY) * gridInvY)));
+  if (groups.length > 32) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxSpan = 0;
+    for (const b of boxes) {
+      if (b.minX < minX) minX = b.minX;
+      if (b.maxX > maxX) maxX = b.maxX;
+      if (b.minY < minY) minY = b.minY;
+      if (b.maxY > maxY) maxY = b.maxY;
+      const span = Math.max(b.maxX - b.minX, b.maxY - b.minY);
+      if (span > maxSpan) maxSpan = span;
+    }
+    const cell = Math.max(1e-3, maxSpan + maxLimit);
+    gridMinX = minX;
+    gridMinY = minY;
+    gridCols = Math.max(1, Math.min(128, Math.ceil((maxX - minX) / cell) + 1));
+    gridRows = Math.max(1, Math.min(128, Math.ceil((maxY - minY) / cell) + 1));
+    gridInvX = gridCols / Math.max(1e-6, maxX - minX + cell);
+    gridInvY = gridRows / Math.max(1e-6, maxY - minY + cell);
+    buckets = Array.from({ length: gridCols * gridRows }, () => []);
+    cellRange = new Int32Array(groups.length * 4);
+    seenStamp = new Int32Array(groups.length);
+    for (let i = 0; i < groups.length; i += 1) {
+      const b = boxes[i];
+      const c0 = cellX(b.minX), c1 = cellX(b.maxX), r0 = cellY(b.minY), r1 = cellY(b.maxY);
+      cellRange[i * 4] = c0; cellRange[i * 4 + 1] = c1; cellRange[i * 4 + 2] = r0; cellRange[i * 4 + 3] = r1;
+      for (let r = r0; r <= r1; r += 1) {
+        const rowOff = r * gridCols;
+        for (let c = c0; c <= c1; c += 1) buckets[rowOff + c].push(i);
+      }
+    }
+  }
+  const checkOther = (other: number, shift: number, own: Box, moved: PattiesLoop[]) => {
+    const otherBox = boxes[other];
+    const near = { minX: otherBox.minX + shift, maxX: otherBox.maxX + shift, minY: otherBox.minY, maxY: otherBox.maxY };
+    // The bar is drawn thinner where the figures grow on their way onto the plate (rings), as in the patterns.
+    const low = Math.min(own.minY, near.minY), high = Math.max(own.maxY, near.maxY);
+    const limit = settings.gap / Math.max(1, Math.min(region.grow(low), region.grow(high))) - 1e-6;
+    if (!boxesNear(own, near, limit)) return true;
+    const others = shift ? shaken[other].map((loop) => loop.map((p) => ({ x: p.x + shift, y: p.y }))) : shaken[other];
+    return groupsApart(moved, others, limit);
+  };
   for (let index = 0; index < groups.length; index += 1) {
     const group = groups[index];
     const box = boxes[index];
@@ -1887,25 +1936,64 @@ function shakeFigures(figures: PattiesLoop[], settings: PattiesSettings, region:
       if (!moved.every((loop) => worthKeeping(loop) && fits(loop))) continue;
       const own = boxOf(moved);
       let clear = true;
-      for (let other = 0; other < shaken.length && clear; other += 1) {
-        if (other === index) continue;
+      if (buckets && seenStamp) {
+        const r0 = cellY(own.minY - maxLimit), r1 = cellY(own.maxY + maxLimit);
         for (const shift of shifts) {
-          const otherBox = boxes[other];
-          const near = { minX: otherBox.minX + shift, maxX: otherBox.maxX + shift, minY: otherBox.minY, maxY: otherBox.maxY };
-          // The bar is drawn thinner where the figures grow on their way onto the plate (rings), as in the patterns.
-          const low = Math.min(own.minY, near.minY), high = Math.max(own.maxY, near.maxY);
-          const limit = settings.gap / Math.max(1, Math.min(region.grow(low), region.grow(high))) - 1e-6;
-          if (!boxesNear(own, near, limit)) continue;
-          const others = shift ? shaken[other].map((loop) => loop.map((p) => ({ x: p.x + shift, y: p.y }))) : shaken[other];
-          if (!groupsApart(moved, others, limit)) {
-            clear = false;
-            break;
+          if (!clear) break;
+          stamp += 1;
+          const c0 = cellX(own.minX - shift - maxLimit), c1 = cellX(own.maxX - shift + maxLimit);
+          for (let r = r0; r <= r1 && clear; r += 1) {
+            const rowOff = r * gridCols;
+            for (let c = c0; c <= c1 && clear; c += 1) {
+              const list = buckets[rowOff + c];
+              for (let k = 0; k < list.length; k += 1) {
+                const other = list[k];
+                if (other === index || seenStamp[other] === stamp) continue;
+                seenStamp[other] = stamp;
+                if (!checkOther(other, shift, own, moved)) {
+                  clear = false;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      } else {
+        for (let other = 0; other < shaken.length && clear; other += 1) {
+          if (other === index) continue;
+          for (const shift of shifts) {
+            if (!checkOther(other, shift, own, moved)) {
+              clear = false;
+              break;
+            }
           }
         }
       }
       if (!clear) continue;
       shaken[index] = moved;
       boxes[index] = own;
+      if (buckets && cellRange) {
+        const o0 = cellRange[index * 4], o1 = cellRange[index * 4 + 1], o2 = cellRange[index * 4 + 2], o3 = cellRange[index * 4 + 3];
+        const n0 = cellX(own.minX), n1 = cellX(own.maxX), n2 = cellY(own.minY), n3 = cellY(own.maxY);
+        if (n0 !== o0 || n1 !== o1 || n2 !== o2 || n3 !== o3) {
+          for (let r = o2; r <= o3; r += 1) {
+            const rowOff = r * gridCols;
+            for (let c = o0; c <= o1; c += 1) {
+              const list = buckets[rowOff + c];
+              const at = list.indexOf(index);
+              if (at >= 0) {
+                list[at] = list[list.length - 1];
+                list.pop();
+              }
+            }
+          }
+          cellRange[index * 4] = n0; cellRange[index * 4 + 1] = n1; cellRange[index * 4 + 2] = n2; cellRange[index * 4 + 3] = n3;
+          for (let r = n2; r <= n3; r += 1) {
+            const rowOff = r * gridCols;
+            for (let c = n0; c <= n1; c += 1) buckets[rowOff + c].push(index);
+          }
+        }
+      }
       if (MOTIF_PARTS.has(group[0])) for (const part of moved) MOTIF_PARTS.set(part, moved);
       break;
     }

@@ -19,7 +19,7 @@ import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { frameQuarterTurned, frameSizeFields } from "@/lib/frameDirections";
 import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
-import { turnArrowVector } from "@/lib/geometryRotation";
+import { quaternionForShape, turnArrowVector } from "@/lib/geometryRotation";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
 import { clearRotateArrowsOfSizeBoxes, spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
@@ -30,11 +30,12 @@ import { roundFaceTriangles } from "@/lib/roundFaceAxis";
 import { flatOrRoundFaceTriangles } from "@/lib/holePatternShapes";
 import { isReferenceImage, referenceImageFacingAxis } from "@/lib/referenceImage";
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "@/components/workplane/viewportPicking";
-import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
+import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren, viewScreenSize } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { boxTakesFirstRounding } from "@/lib/cornerRelief";
 import { isOvalFootprint, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import { groupHasPinnedParts, livePinnedSelections, pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, selectionPinnedAxes, type PinnedSizeAxis } from "@/lib/pinnedSizes";
+import { tubeBoreMarkY } from "@/lib/tubeBell";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 
 /** World-space offset from the height handle to the lift handle, as a fraction of selection height. */
@@ -442,7 +443,7 @@ export function syncTransformOverlay(
     return;
   }
 
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   // Future edits: do not remove this. The transform overlay is projected with
   // Vector3.project(), outside Three's renderer. With OrbitControls damping, the
   // camera matrix can otherwise be one frame stale, making handles/lines trail.
@@ -1089,7 +1090,12 @@ function boreDimensionMark(
   const centreX = (frame.min.x + frame.max.x) / 2;
   const centreZ = (frame.min.z + frame.max.z) / 2;
   // The opening on the side the camera sees: from below, that is the bottom face.
-  const boreY = cameraPosition.clone().sub(frame.center).dot(frame.yAxis) < 0 ? frame.min.y : frame.max.y;
+  // Leave the pipe bore measure out at a bell rim (where the visible opening is the wider bell socket),
+  // while keeping pinning bound to the pipe's bore.
+  const seeingMin = cameraPosition.clone().sub(frame.center).dot(frame.yAxis) < 0;
+  const localUp = new THREE.Vector3(0, shape.mirrorY ? -1 : 1, 0).applyQuaternion(quaternionForShape(shape));
+  const boreY = tubeBoreMarkY(shape, frame.min.y, frame.max.y, seeingMin, localUp.dot(frame.yAxis) >= 0);
+  if (boreY === null) return null;
   const mark = makeDimensionMark(
     key,
     "inner-bore",
@@ -1204,7 +1210,7 @@ export function computePinnedSizeOverlay(
   const groups = visible.filter((shape) => shape.groupedShapes?.length && groupHasPinnedParts(shape));
   const selections = livePinnedSelections(shapes);
   if (pinned.length === 0 && groups.length === 0 && selections.length === 0) return null;
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const flatView = state.camera instanceof THREE.OrthographicCamera;
   const project = (point: THREE.Vector3) => {
@@ -1341,7 +1347,7 @@ export function syncAlignOverlay(
     return;
   }
 
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const corners = info
     ? cuboidCorners(info.bounds, info.axes).map((corner) => new THREE.Vector3(corner.x, corner.y, corner.z))
@@ -1496,7 +1502,7 @@ export function syncMirrorOverlay(
     return;
   }
 
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const corners = selectionFrameCorners(frame);
   const projectedCorners = corners.map((corner) => {

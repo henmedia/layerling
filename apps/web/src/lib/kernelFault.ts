@@ -14,7 +14,7 @@ import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
  * A C++ exception that only reached us unnamed ("WebAssembly.Exception") is not one of them: the kernel is intact.
  */
 const WASM_FAULT_TEXT =
-  /memory access out of bounds|out of bounds memory access|index out of bounds|table index is out of bounds|\bunreachable\b|null function or function signature mismatch|\bbad_alloc\b|out of memory|cannot enlarge memory|maximum call stack size exceeded|too much recursion|\babort(?:ed)?\b/i;
+  /memory access out of bounds|out of bounds memory access|index out of bounds|table index is out of bounds|\bunreachable\b|\bnull function\b|\bbad_alloc\b|out of memory|cannot enlarge memory|maximum call stack size exceeded|too much recursion|\babort(?:ed)?\b/i;
 
 export function isWasmMemoryFaultMessage(message: string, errorName = "") {
   // Emscripten also throws WebAssembly.RuntimeError("Aborted(CompileError: ...)") when fetching/compiling .wasm fails;

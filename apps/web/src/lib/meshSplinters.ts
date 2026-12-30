@@ -413,15 +413,36 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   }
   const candidates = new Set<number>();
   triangles.forEach((_count, root) => candidates.add(root));
-  // The piece with the most triangles is the body itself, whatever its size.
+  const { volume, box } = measuredPieces(mesh, pieces);
+  const positiveRoots: number[] = [];
+  triangles.forEach((_count, root) => {
+    if ((volume.get(root) ?? 0) > 0) positiveRoots.push(root);
+  });
+  const isEnclosedNegative = (root: number) => {
+    const rawVolume = volume.get(root) ?? 0;
+    if (rawVolume > -SPLINTER_NO_VOLUME) return false;
+    const bounds = box.get(root)!;
+    const solid = -rawVolume;
+    return positiveRoots.some((other) => (volume.get(other) ?? 0) > solid && boxWithin(bounds, box.get(other)!));
+  };
+  // The piece with the most triangles is the body itself, whatever its size. Skip enclosed negative-volume cavities
+  // so a finely tessellated internal cavity never displaces a simpler positive outer shell.
   let largestRoot = -1;
   let largestCount = -1;
   triangles.forEach((count, root) => {
-    if (count > largestCount) {
-      largestCount = count;
-      largestRoot = root;
-    }
+    // The count first: looking for the shell round a cavity goes through all pieces.
+    if (count <= largestCount || isEnclosedNegative(root)) return;
+    largestCount = count;
+    largestRoot = root;
   });
+  if (largestRoot === -1) {
+    triangles.forEach((count, root) => {
+      if (count > largestCount) {
+        largestCount = count;
+        largestRoot = root;
+      }
+    });
+  }
   candidates.delete(largestRoot);
   if (candidates.size === 0) return { mesh, removed: 0 };
 
@@ -459,8 +480,6 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   for (const slot of usedSlots) {
     if (edgeUses[slot] !== 2) openRoots.add(find(edgeCorner[slot]));
   }
-
-  const { volume, box } = measuredPieces(mesh, pieces);
 
   const splinters = new Set<number>();
   candidates.forEach((root) => {

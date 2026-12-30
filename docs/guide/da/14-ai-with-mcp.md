@@ -73,7 +73,7 @@ Google Antigravity (appen, og `agy` på kommandolinjen) finder selv skillen i pr
 
 Grok Build, xAI's kommandolinjeværktøj (`grok`), læser også projektets `.mcp.json`: start det i layerling-mappen, så er serveren der. Andre steder tilføjer du den med `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` med den fulde sti på din computer. Grok-chatten på hjemmesiden, i dens app eller på X kan ikke det, fordi den ikke kan starte noget på din computer. Vi har ikke selv prøvet Grok Build endnu.
 
-De detaljerede instruktioner for alle tre er i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
+De detaljerede instruktioner for hver klient er i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
 ## En kopi på en NAS eller server
 
@@ -141,8 +141,8 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_change_edge_treatment` | giver en eksisterende affasning eller afrunding et andet mål; de nyere lægges på igen |
 | `layerling_add_moulding` | lægger en gesims, fodliste eller ramme langs valgte kanter, som et legeme for sig selv |
 | `layerling_hollow_object` | udhuler en form med jævn væg |
-| `layerling_cut_out` | skærer ét eller flere massive legemer ud af et andet, så de passer sammen: delene bliver (`partId` eller `partIds`), kopier forstørret med spillerummet trækkes fra det andet legeme; med `keepBoth` (til én del) er delen en skæreform, og legemet skæres i to stykker på stedet |
-| `layerling_punch` | udstanser omridset af et legeme, set langs x, y eller z, lige gennem et andet eller til `depth` mm; stemplet bliver og behøver ikke at røre det |
+| `layerling_cut_out` | skærer ét eller flere massive legemer ud af et andet, så de passer sammen: delene bliver (`partId` eller `partIds`), kopier forstørret med spillerummet trækkes fra det andet legeme; med `keepBoth` (til én del) er delen en skæreform, og legemet skæres i to stykker på stedet; `removeLoose` fjerner også løse stykker inde i en hul skæreform |
+| `layerling_punch` | udstanser omridset af et legeme, set langs x, y eller z, lige gennem et andet eller til `depth` mm; stemplet bliver og behøver ikke at røre det; ved gennemgående udstansning fjerner `removeLoose` løse kerner i et hult omrids |
 | `layerling_break_bricks` | bryder en mur af løse mursten ned, hvor et andet legeme dækker den, til en ruin |
 | `layerling_offset_object` | forskyder alle flader på et legeme til spillerummet i en pasning: forstørrer eller formindsker det, eller tilføjer den forstørrede kopi som hul, eller flytter kun siderne |
 | `layerling_list_faces` | lister fladerne på en eksakt form |
@@ -157,6 +157,8 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_create_sbc_board` | sætter et SBC-print i fuld størrelse ind som {{ui:shape.sbcBoard}} i formbiblioteket - 27 printkort herunder Raspberry Pi, Pico, Arduino, ESP32 og BIGTREETECH Pi, med huller og stik, frigang om kantstikkene, placering og som hul til at skære en kasse |
 | `layerling_create_fan` | sætter en blæser i fuld størrelse ind som {{ui:shape.fan}} i formbiblioteket - 16 radialblæsere og aksialblæsere (såsom 5015-radialblæseren eller 30 x 10 aksialblæseren); indløb, udløb og skruehuller kan nå ud og skære gennem en væg |
 | `layerling_create_stepper_motor` | sætter en stepmotor i fuld størrelse ind som {{ui:shape.stepperMotor}} i formbiblioteket - NEMA 17 med en krop på 20, 34, 40, 48 eller 60 mm; centreringskraven, skruehullerne og stikket kan nå ud og skære gennem en væg |
+| `layerling_create_linear_rail` | placerer en lineær skinne i fuld størrelse, som {{ui:shape.linearRail}} i formbiblioteket - MGN9 eller MGN12, 50 til 1500 mm lang; som hul skærer den sin plads og sine skruehuller |
+| `layerling_create_linear_carriage` | placerer vognen til sådan en skinne - MGN9C, MGN9H, MGN12C eller MGN12H; med `rail` sidder den på skinnen og glider langs den |
 | `layerling_create_folding_handle` | indsætter et klaphåndtag, som {{ui:shape.foldingHandle}} i formbiblioteket: printet færdigsamlet med beslag og tappe, på en flade eller forsænket i en egen skål |
 | `layerling_create_french_cleat` | indsætter en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en liste til væggen, en til genstanden eller begge, med skrå kant og undersænkede skruehuller |
 | `layerling_create_energy_chain` | placerer en kabelkæde, som {{ui:shape.energyChain}} i formbiblioteket: leddene i en spiral printet i ét stykke, 10 × 15 eller 15 × 20, med endestykker og låger hvis ønsket |
@@ -188,7 +190,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_simplify_mesh` | reducerer trekantsantallet i et importeret mesh, til en andel i procent eller til et antal trekanter |
 | `layerling_make_exact` | gør et importeret mesh til en eksakt CAD-form: planer, cylindre, kegler, kugler og tori bliver rigtige flader, så kanter rundes rent, og STEP bærer dem |
 | `layerling_save_custom_shape` | beholder former som en egen form, på serveren eller i browseren, for at indsætte dem i andre designs |
-| `layerling_new_design_from_selection` | opretter et nyt design med kun de markerede legemer (eller `ids`) og lader det åbne design være uændret |
+| `layerling_new_design_from_selection` | opretter et nyt design med kun de markerede legemer (eller `ids`) med den aktuelle visning; valgfrit `remove: true` fjerner de kopierede legemer fra det åbne design i ét fortrydelsestrin efter lagring |
 | `layerling_list_custom_shapes` | lister de egne former på serveren og i browseren |
 | `layerling_insert_custom_shape` | indsætter en egen form i det åbne design, evt. på en position x/z |
 | `layerling_delete_custom_shape` | fjerner en egen form; indsatte former bevares |

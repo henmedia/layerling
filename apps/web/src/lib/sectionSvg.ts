@@ -70,6 +70,7 @@ type WeldedSectionMesh = {
   coords: Float64Array;
   vertexCount: number;
   indices: Uint32Array;
+  bounds: readonly [number, number, number, number, number, number];
   slabs: [AxisSlabs | null | undefined, AxisSlabs | null | undefined, AxisSlabs | null | undefined];
 };
 
@@ -92,11 +93,21 @@ function weldMeshNow(mesh: SectionMesh): WeldedSectionMesh {
   const remap = welded.ids;
   const vertexCount = welded.first.length;
   const coords = new Float64Array(vertexCount * 3);
+  let minX = Infinity, maxX = -Infinity;
+  let minY = Infinity, maxY = -Infinity;
+  let minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < vertexCount; i++) {
     const v = mesh.vertices[welded.first[i]];
-    coords[i * 3] = v[0];
-    coords[i * 3 + 1] = v[1];
-    coords[i * 3 + 2] = v[2];
+    const x = v[0], y = v[1], z = v[2];
+    coords[i * 3] = x;
+    coords[i * 3 + 1] = y;
+    coords[i * 3 + 2] = z;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
   }
   // Flat triples in the original face order preserve winding and the path at branches.
   const indices = new Uint32Array(mesh.faces.length * 3);
@@ -109,7 +120,13 @@ function weldMeshNow(mesh: SectionMesh): WeldedSectionMesh {
     indices[length++] = b;
     indices[length++] = c;
   }
-  return { coords, vertexCount, indices: indices.subarray(0, length), slabs: [undefined, undefined, undefined] };
+  return {
+    coords,
+    vertexCount,
+    indices: indices.subarray(0, length),
+    bounds: [minX, maxX, minY, maxY, minZ, maxZ],
+    slabs: [undefined, undefined, undefined],
+  };
 }
 
 function axisSlabsFor(welded: WeldedSectionMesh, component: 0 | 1 | 2): AxisSlabs | null {
@@ -178,10 +195,6 @@ function axisSlabsFor(welded: WeldedSectionMesh, component: 0 | 1 | 2): AxisSlab
   const built: AxisSlabs = { min, max, scale, offsets, faces };
   welded.slabs[component] = built;
   return built;
-}
-
-function edgeKey(a: number, b: number) {
-  return a < b ? `${a}_${b}` : `${b}_${a}`;
 }
 
 function cross(o: SectionPoint, a: SectionPoint, b: SectionPoint) {
@@ -256,38 +269,49 @@ export function sliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, off
     : sliceWelded(weldMesh(mesh), axis, offset, null);
 }
 
+const SAFE_PAIR_STRIDE = 67_108_864;
+
 /** `by`: what is taken off the outlines' points, for a mesh that lies that far ahead of the frame they are wanted in. */
 function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: number, by: readonly [number, number, number] | null): SectionLoop[] {
-  const { coords, vertexCount, indices } = welded;
+  const { coords, vertexCount, indices, bounds } = welded;
+  if (indices.length === 0) return [];
   const component = AXIS_INDEX[axis];
+  const axisMin = bounds[component * 2];
+  const axisMax = bounds[component * 2 + 1];
+  if (offset <= axisMin || offset > axisMax) return [];
   const slabs = axisSlabsFor(welded, component);
   if (slabs && (offset <= slabs.min || offset > slabs.max)) return [];
-  const crossing = new Map<string, readonly [number, number, number]>();
+  const numericEdgeKeys = vertexCount <= SAFE_PAIR_STRIDE;
+  const crossingIdByEdge = new Map<number | string, number>();
+  const crossingCoords: number[] = [];
+  let crossingCount = 0;
   const crossingPoint = (a: number, b: number) => {
-    const key = edgeKey(a, b);
-    let point = crossing.get(key);
-    if (!point) {
-      // Immer von derselben Ecke aus rechnen, damit beide Dreiecke der Kante
-      // bitgenau denselben Punkt bekommen.
-      const from = a < b ? a : b;
-      const to = a < b ? b : a;
+    // Immer von derselben Ecke aus rechnen, damit beide Dreiecke der Kante
+    // bitgenau denselben Punkt bekommen.
+    const from = a < b ? a : b;
+    const to = a < b ? b : a;
+    const key = numericEdgeKeys ? from * vertexCount + to : `${from}_${to}`;
+    let id = crossingIdByEdge.get(key);
+    if (id === undefined) {
+      id = crossingCount++;
+      crossingIdByEdge.set(key, id);
       const f3 = from * 3;
       const t3 = to * 3;
       const p0 = coords[f3], p1 = coords[f3 + 1], p2 = coords[f3 + 2];
       const q0 = coords[t3], q1 = coords[t3 + 1], q2 = coords[t3 + 2];
       const d = coords[f3 + component] - offset;
       const t = d / (d - (coords[t3 + component] - offset));
-      point = [p0 + (q0 - p0) * t, p1 + (q1 - p1) * t, p2 + (q2 - p2) * t];
-      crossing.set(key, point);
+      crossingCoords.push(p0 + (q0 - p0) * t, p1 + (q1 - p1) * t, p2 + (q2 - p2) * t);
     }
-    return key;
+    return id;
   };
 
   // Je Dreieck ein Stueck von der Kante, an der der Rand nach oben fuehrt, zu
   // der, an der er wieder nach unten geht. Bei gleichsinnig umlaufenden
   // Dreiecken laufen dann alle Stuecke eines Umrisses in dieselbe Richtung.
-  const nextByStart = new Map<string, string[]>();
-  const pieces: Array<{ from: string; to: string }> = [];
+  const nextByStart: Array<number[] | undefined> = [];
+  const piecesFrom: number[] = [];
+  const piecesTo: number[] = [];
   const visitTriangle = (i: number, aboveA: number, aboveB: number, aboveC: number) => {
     const a = indices[i], b = indices[i + 1], c = indices[i + 2];
     // The isolated vertex and its two neighbours in winding order.
@@ -297,10 +321,11 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
     const entering = (lone === a ? aboveA : lone === b ? aboveB : aboveC) !== 0;
     const up = crossingPoint(lone, entering ? prev : next);
     const down = crossingPoint(lone, entering ? next : prev);
-    pieces.push({ from: up, to: down });
-    const list = nextByStart.get(up);
+    piecesFrom.push(up);
+    piecesTo.push(down);
+    const list = nextByStart[up];
     if (list) list.push(down);
-    else nextByStart.set(up, [down]);
+    else nextByStart[up] = [down];
   };
   if (slabs) {
     let slab = Math.floor((offset - slabs.min) * slabs.scale);
@@ -331,46 +356,71 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
     }
   }
 
+  if (piecesFrom.length === 0) return [];
   const loops: SectionLoop[] = [];
-  const used = new Set<string>();
-  const pieceKey = (from: string, to: string) => `${from}>${to}`;
-  const takeNext = (from: string) => {
-    const options = nextByStart.get(from);
-    const to = options?.find((candidate) => !used.has(pieceKey(from, candidate)));
-    if (to === undefined) return null;
-    used.add(pieceKey(from, to));
-    return to;
-  };
-  let prevByEnd: Map<string, string[]> | null = null;
-  const takePrev = (to: string) => {
-    if (!prevByEnd) {
-      prevByEnd = new Map();
-      for (const piece of pieces) {
-        const list = prevByEnd.get(piece.to);
-        if (list) list.push(piece.from);
-        else prevByEnd.set(piece.to, [piece.from]);
+  const numericPieceKeys = crossingCount <= SAFE_PAIR_STRIDE;
+  const used = new Set<number | string>();
+  const pieceKey = (from: number, to: number) => (numericPieceKeys ? from * crossingCount + to : `${from}>${to}`);
+  const takeNext = (from: number) => {
+    const options = nextByStart[from];
+    if (!options) return null;
+    for (let i = 0; i < options.length; i += 1) {
+      const candidate = options[i];
+      const key = pieceKey(from, candidate);
+      if (!used.has(key)) {
+        used.add(key);
+        return candidate;
       }
     }
-    const options = prevByEnd.get(to);
-    const from = options?.find((candidate) => !used.has(pieceKey(candidate, to)));
-    if (from === undefined) return null;
-    used.add(pieceKey(from, to));
-    return from;
+    return null;
   };
-  const emitLoop = (ordered: readonly string[], closed: boolean) => {
-    const points = ordered.map((key) => {
-      const point = crossing.get(key)!;
-      return projectSectionPoint(by ? [point[0] - by[0], point[1] - by[1], point[2] - by[2]] : point, axis);
-    });
+  let prevByEnd: Array<number[] | undefined> | null = null;
+  const takePrev = (to: number) => {
+    if (!prevByEnd) {
+      prevByEnd = [];
+      for (let i = 0; i < piecesFrom.length; i += 1) {
+        const end = piecesTo[i];
+        const list = prevByEnd[end];
+        if (list) list.push(piecesFrom[i]);
+        else prevByEnd[end] = [piecesFrom[i]];
+      }
+    }
+    const options = prevByEnd[to];
+    if (!options) return null;
+    for (let i = 0; i < options.length; i += 1) {
+      const candidate = options[i];
+      const key = pieceKey(candidate, to);
+      if (!used.has(key)) {
+        used.add(key);
+        return candidate;
+      }
+    }
+    return null;
+  };
+  const bx = by ? by[0] : 0;
+  const byVal = by ? by[1] : 0;
+  const bz = by ? by[2] : 0;
+  const emitLoop = (ordered: readonly number[], closed: boolean) => {
+    const points = new Array<SectionPoint>(ordered.length);
+    for (let i = 0; i < ordered.length; i += 1) {
+      const base = ordered[i] * 3;
+      const x = by ? crossingCoords[base] - bx : crossingCoords[base];
+      const y = by ? crossingCoords[base + 1] - byVal : crossingCoords[base + 1];
+      const z = by ? crossingCoords[base + 2] - bz : crossingCoords[base + 2];
+      points[i] = axis === "x" ? { u: -z, v: -y } : axis === "y" ? { u: x, v: z } : { u: x, v: -y };
+    }
     const tidy = tidyLoop(points, closed);
     if (closed ? tidy.length >= 3 && Math.abs(loopArea(tidy)) > 1e-6 : tidy.length >= 2) {
       loops.push({ points: tidy, closed });
     }
   };
-  for (const piece of pieces) {
-    if (used.has(pieceKey(piece.from, piece.to))) continue;
-    used.add(pieceKey(piece.from, piece.to));
-    const keys = [piece.from, piece.to];
+  for (let p = 0; p < piecesFrom.length; p += 1) {
+    const from0 = piecesFrom[p];
+    const to0 = piecesTo[p];
+    const firstKey = pieceKey(from0, to0);
+    if (used.has(firstKey)) continue;
+    used.add(firstKey);
+    const keys = [from0, to0];
     let closed = false;
     for (;;) {
       const tail = keys[keys.length - 1];
@@ -383,11 +433,11 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
       if (to === null) break;
       keys.push(to);
     }
-    let ordered: readonly string[] = keys;
+    let ordered: readonly number[] = keys;
     if (!closed) {
       // An open mesh may start mid-contour depending on triangle order; walk backwards from the start so one open
       // boundary stays one continuous polyline instead of breaking into disconnected subpaths.
-      const prefix: string[] = [];
+      const prefix: number[] = [];
       let head = keys[0];
       for (;;) {
         const from = takePrev(head);
@@ -397,8 +447,8 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
       }
       // A closed outline the open line only touches (a box with a sheet standing out from one edge) stays an outline
       // of its own: wherever the line comes back to a point it has been at, the way round is taken out.
-      const line: string[] = [];
-      const placeOf = new Map<string, number>();
+      const line: number[] = [];
+      const placeOf = new Map<number, number>();
       for (const key of prefix.reverse().concat(keys)) {
         const place = placeOf.get(key);
         if (place !== undefined) {

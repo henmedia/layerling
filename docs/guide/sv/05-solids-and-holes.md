@@ -60,6 +60,8 @@ När en grupp dras ut längre, bredare eller högre töjs delarna med den som om
 
 En platta med ett hål 5 mm innanför varje hörn och ett spår i mitten som görs 40 mm längre behåller alltså sina hål runda och 5 mm från hörnen, och spåret kvar i mitten. Det finns ingen dold lösare och inget som behöver ställas in del för del: samma regel gäller alla delar så att du vet i förväg vad som händer. En vriden del räknas efter lådan den tar upp i gruppen och förblir vriden; en grupp inuti gruppen räknas som en del. När en sådan inre grupp sträcks för att den når tvärs över gäller samma regel inuti den, så att även hål som grupperats ihop förblir runda. Medan du drar i ett handtag töjs hela gruppen som vanligt; när du släpper byggs den om i samma ångra-steg. Görs gruppen mindre än en del plus sitt avstånd kräver krymper den delen med gruppen som förr, och ett meddelande talar om det. En speglad, avsmalnande eller vriden grupp, samt en med fasningar, avrundningar eller egen ytstruktur, töjer alltid allt. Slår du på valet på en grupp som redan har töjts ut ordnar den om sina delar direkt.
 
+Gängor i en grupp följer en egen regel när storleken ändras, oavsett om gruppen sträcks eller behåller sina delar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer eller krymper i diameter med den när båda riktningarna tvärs axeln ändras lika mycket. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. En gänga i en platta eller utan en sådan rund vägg behåller sin storlek så att skruven fortfarande passar.
+
 ![En platta med ett hål 5 mm innanför varje hörn och ett spår i mitten, förlängd med 40 mm med Behåll hål och små delar: hålen är fortfarande runda och 5 mm från hörnen, spåret är fortfarande i mitten.](shot:group-keep-parts)
 
 ## Bunta
@@ -114,11 +116,15 @@ Med {{ui:cutOut.keepBoth}} är delen bara en skärform: kroppen kommer ut i två
 
 Med tre eller fler solider markerade väljer layerling den kropp som överlappar flest av de andra för att få alla hålrum i ett steg; du kan välja en annan under {{ui:cutOut.host}}. Delarna förblir som de är, {{ui:cutOut.clearance}} gäller för alla och {{ui:editor.tool.ungroup}} ger varje hålrum för sig; {{ui:cutOut.keepBoth}} är endast tillgängligt för två kroppar.
 
+När en ihålig skärform, till exempel ett rör eller en urholkad kropp, lämnar en lös kärna inuti kan du slå på {{ui:cutOut.removeLoose}} för att ta bort även den delen; kroppen förblir en grupp och behåller sin exakta form där det går.
+
 ## Stansa en kontur genom en kropp
 
 För att skära konturen av en kropp rakt genom en annan eller till ett visst djup markerar du först stansen och sedan kroppen som ska stansas, och klickar på {{ui:editor.tool.punch}} i området {{ui:editor.group.combine}} eller väljer det i högerklicksmenyn. De två behöver inte röra vid varandra: stansen kan stå var som helst framför kroppen och bara dess kontur sedd längs {{ui:punch.axis}} räknas, så en tekanna hållen över en bricka lämnar en tekannformad öppning eller ficka. layerling börjar med den axel längs vilken stansen står längst från kroppen; X går vänster–höger, Y fram–bak, Z uppåt. Välj {{ui:punch.depthThrough}} för att skära rakt igenom, eller {{ui:punch.depthLimit}} och ange {{ui:punch.depth}} för en ficka med plan botten, mätt från den sida stansen står på, från kroppens yttersta punkt under konturen. {{ui:punch.swap}} byter roller, och {{ui:punch.clearance}} vidgar öppningen i sidled åt alla håll – 0,2 mm för en utskriven del som ska passa. {{ui:punch.apply}} grupperar öppningen med kroppen som en exakt skisskropp satt till hål, så {{ui:editor.tool.ungroup}} frigör den igen; stansen ligger kvar där den står. Flytta eller vrid den och stansa igen för fler öppningar.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+För {{ui:punch.depthThrough}} fyller {{ui:cutOut.removeLoose}} även de inre ringarna i en ihålig kontur så att ingen lös kärna blir kvar i snittet.
 
 ## Göra en tegelmur till en ruin
 

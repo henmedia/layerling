@@ -129,6 +129,8 @@ Muistiinpanot tallentuvat suunnitelmaan, eivät päädy mihinkään vientiin ja 
 
 Vertailupiste on paljas merkki tilassa, kuten lyijykynän merkki tai merkintäpiste työpajassa: se ei kuulu mihinkään kappaleeseen, sitä ei koskaan tulosteta, ja muut asiat tarttuvat siihen. Napsauta kappaletta hiiren oikealla painikkeella ja valitse {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} tai {{ui:contextMenu.markMidpoints}}: pisteet ilmestyvät kappaleen yläpinnalle (koko valinnan yläpinnalle, jos valitsit useita). {{ui:contextMenu.markFaceCenter}} asettaa pisteen sen sijaan hiiren oikealla painikkeella napsauttamasi tasaisen pinnan keskelle, esimerkiksi sivulle tai päähän. Kun kiertopiste on asetettu, {{ui:contextMenu.markPivot}} asettaa pisteen täsmälleen siihen, jotta toisen osan keskipiste tarttuu kohtaan, jonka ympäri valinta kiertyy.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Siirrä pistettä vetämällä: se tarttuu kappaleiden kulmiin, särmien ja pintojen keskipisteisiin, niiden todellisiin kulmiin sekä muihin pisteisiin; pidä [[Alt]] pohjassa liikuttaaksesi sitä vapaasti. Voit myös napsauttaa pistettä nähdäksesi sen koordinaatit ja kirjoittaa uudet arvot; ne käyttävät asettamaasi yksikköä. Jos kortti peittää jotain, jokaisen kortin voi vetää otsikostaan erikseen sivuun: muut pysyvät paikoillaan, ja kaksoisnapsautus otsikosta palauttaa sen paikalleen. Viimeksi koskemasi kortti pysyy muiden edessä. Kortin **Poista kaikki** tai hiiren oikean painikkeen valikon **Poista kaikki vertailupisteet** (kappaleen tai 3D-näkymän tyhjän kohdan valikossa) poistaa kaikki pisteet kerralla. Painike {{ui:common.delete}} poistaa kyseisen pisteen.
 - Myös mittanauhalla voi merkitä pisteen: {{ui:camera.tapeMarkMiddle}}, eli mittauksen keskellä oleva puoliksi täytetty merkki, asettaa vertailupisteen mittauksen keskelle, esimerkiksi pyöreän reiän keskipisteeseen. Ja sillä voi mitata pisteestä: mittanauha tarttuu vertailupisteisiin kuten kulmiin.
 - Kun vedät muotoa, sen särmät ja keskipiste tarttuvat vertailupisteeseen samalla tavalla kuin ne tarttuvat muihin muotoihin ({{ui:workspace.objectSnap}}). Myös suorakulma tarttuu pisteisiin.
@@ -136,6 +138,8 @@ Vertailupiste on paljas merkki tilassa, kuten lyijykynän merkki tai merkintäpi
 - Tekoäly voi merkitä, listata ja poistaa niitä työkaluilla `layerling_add_reference_points`, `layerling_list_reference_points` ja `layerling_remove_reference_points`.
 
 **Apuviivat:** Napsauta kappaletta hiiren kakkospainikkeella ja valitse {{ui:contextMenu.guideLine}} asettaaksesi katkoviivaisia apuviivoja yläpinnan yhden tai useamman reunan suuntaisesti etäisyydellä millimetreinä (positiivinen = sisäänpäin, negatiivinen = ulospäin, 0 = reunalla). Jokainen viiva ulottuu aktiivisen alustan reunoihin, sitä ei koskaan tulosteta, ja se näytetään tai piilotetaan yhdessä vertailupisteiden kanssa ({{ui:visibility.notes}}). Siirrettävät ja skaalattavat muodot tarttuvat reunoillaan ja keskeltään apuviivoihin, ja kahden apuviivan leikkauspiste toimii myös tartuntapisteenä. Napsauta apuviivan oranssia kahvaa tarkastellaksesi tai poistaaksesi sen, tai käytä {{ui:contextMenu.removeAllGuideLines}}. Tekoäly voi lisätä, listata ja poistaa niitä komennoilla `layerling_add_guide_lines`, `layerling_list_guide_lines` ja `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Viitekuvat
 

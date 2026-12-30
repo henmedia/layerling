@@ -19,7 +19,7 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ![标注了各区域的编辑器：上方是功能区，左侧是视图立方体，其下是视图栏，旁边是状态消息和对象列表，右侧是所选形状的属性。](shot:editor-areas)
 
-- **上方**是**功能区**。它按任务分类：{{ui:editor.group.clipboard}}、{{ui:editor.group.history}}、{{ui:editor.group.shapes}}、{{ui:editor.group.visibility}}、{{ui:editor.group.combine}}、{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}}、{{ui:editor.section.surface}}、{{ui:editor.group.arrange}}、{{ui:editor.group.print}} 和 {{ui:editor.group.file}}；{{ui:editor.group.help}} 位于其上方的标题行，选项卡旁的小房子图标可回到起始页。窗口太窄、放不下所有组时，最少用的组会收进一个写着组名的按钮，下方挂着一个组颜色的小箭头：指向或点按它，它的工具就在下方展开。收起的 {{ui:editor.group.history}} 是例外：它的按钮就是 {{ui:editor.tool.undo}} 本身，只有下方的箭头才会打开 {{ui:editor.tool.redo}} 和其余工具。{{ui:editor.group.shapes}} 按钮下也挂着同样的箭头：鼠标在箭头上停一下，形状库就会打开；鼠标离开后不久它会再关上，除非你点击了按钮、在库里操作过或把它固定住。右上角放大镜左边的图钉则让所有组保持展开。把鼠标停在图标上就能看到名称，灰色的也一样；{{ui:interactiveHelp.title}}（{{ui:editor.group.help}} 下的问号，或 Shift+F1）点一下就能解释任何图标，并带你到本指南中对应的小节。凡是看到小问号的地方，比如形状的设置里、形状库中或工具窗口里，它都会直接带你到本指南对应的章节。灰色的图标还会说明它在等什么，例如 {{ui:editor.needs.oneBody}} 或 {{ui:editor.needs.locked}}。找不到某个工具？按 [[Ctrl]]+[[K]] 并输入它的名称；空白设计会在视图底部提醒你。
+- **上方**是**功能区**。它按任务分类：{{ui:editor.group.clipboard}}、{{ui:editor.group.history}}、{{ui:editor.group.shapes}}、{{ui:editor.group.visibility}}、{{ui:editor.group.combine}}、{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}}、{{ui:editor.section.surface}}、{{ui:editor.group.arrange}}、{{ui:editor.group.print}} 和 {{ui:editor.group.file}}；{{ui:editor.group.help}} 位于其上方的标题行，选项卡旁的小房子图标可回到起始页，旁边的加号按钮（{{ui:dashboard.createDesign}}）可直接开始一个新设计。窗口太窄、放不下所有组时，最少用的组会收进一个写着组名的按钮，下方挂着一个组颜色的小箭头：指向或点按它，它的工具就在下方展开。收起的 {{ui:editor.group.history}} 是例外：它的按钮就是 {{ui:editor.tool.undo}} 本身，只有下方的箭头才会打开 {{ui:editor.tool.redo}} 和其余工具。{{ui:editor.group.shapes}} 按钮下也挂着同样的箭头：鼠标在箭头上停一下，形状库就会打开；鼠标离开后不久它会再关上，除非你点击了按钮、在库里操作过或把它固定住。右上角放大镜左边的图钉则让所有组保持展开。把鼠标停在图标上就能看到名称，灰色的也一样；{{ui:interactiveHelp.title}}（{{ui:editor.group.help}} 下的问号，或 Shift+F1）点一下就能解释任何图标，并带你到本指南中对应的小节。凡是看到小问号的地方，比如形状的设置里、形状库中或工具窗口里，它都会直接带你到本指南对应的章节。灰色的图标还会说明它在等什么，例如 {{ui:editor.needs.oneBody}} 或 {{ui:editor.needs.locked}}。找不到某个工具？按 [[Ctrl]]+[[K]] 并输入它的名称；空白设计会在视图底部提醒你。
 - **中间**是工作平面。你在这里放置形状、把它们拉成想要的形状，并看到结果。
 - **右侧**显示所选形状的**属性**：颜色、尺寸、位置以及组成该形状的其他内容。输入数字比拖动更精确。
 - **左侧**是视图栏，上方是视图立方体。它们带你在这个场景中移动，详见[视图与工作平面](chapter:view-and-workplane)。
@@ -42,7 +42,7 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ### 取消分组
 
-{{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）把所选分组重新拆成组成它的那些形状。
+{{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）把所选分组重新拆成组成它的那些形状。由包含多个独立轮廓的草图生成的实体也能这样拆开，每个轮廓变成一个独立实体，各自保留自己的草图。
 
 ### 工作区设置
 
@@ -53,6 +53,8 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 最上方的 {{ui:common.theme}} 决定 layerling 的外观：跟随系统、浅色、银灰、深色或石墨色。
 
 ### 重命名设计
+
+= {{ui:dashboard.nameAndDescription}}打开一个窗口，同时编辑设计的名称和说明。
 
 {{ui:editor.renameProject}}：最上方名称旁边的铅笔图标。输入新名称并按 [[Enter]]。旁边的{{ui:dashboard.nameAndDescription}}按钮会打开一个窗口，名称和说明都在其中。
 
@@ -86,12 +88,15 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 
 ### 页脚
 
-在窗口底部：{{ui:dashboard.sponsor}} 通往可以支持本项目的页面；{{ui:dashboard.userGuide}} 打开本指南；{{ui:dashboard.faq}} 打开其中的常见问题页面；{{ui:dashboard.forum}} 通往提问、提想法和报告错误的地方（GitHub 上的讨论区，德语用户则为 drucktipps3d 论坛）；**Facebook** 通往那里的用户群组；{{ui:editor.bugReport}} 生成一个用于问题报告的 ZIP 文件；**GitHub** 通往 GitHub 上的项目，版本号则打开发行说明。法律声明和隐私政策的链接属于你所使用的那份 layerling 的运营者。在开始页面，{{ui:dashboard.shortcutsLink}}会打开键盘快捷键列表，版权信息和隐私政策位于下方的小行中，在商标说明旁边。
+在窗口底部：{{ui:dashboard.sponsor}} 通往可以支持本项目的页面；{{ui:dashboard.userGuide}} 打开本指南；{{ui:dashboard.faq}} 打开其中的常见问题页面；{{ui:dashboard.forum}} 通往提问、提想法和报告错误的地方（GitHub 上的讨论区，德语用户则为 drucktipps3d 论坛）；**Facebook** 通往那里的用户群组；{{ui:editor.bugReport}} 生成一个用于问题报告的 ZIP 文件；**GitHub** 通往 GitHub 上的项目，版本号则打开发行说明。法律声明和隐私政策的链接属于你所使用的那份 layerling 的运营者。在开始页面，{{ui:dashboard.shortcutsLink}}会打开键盘快捷键列表，版权信息和隐私政策位于下方的小行中，在商标说明旁边。开始页面上 **Facebook** 旁边的 **Logos** 可打开标志、个人主页横幅和徽章的下载页面。
 
 ### 专注模式
 
-在小屏幕上，{{ui:focusMode.enter}}把标题栏和页脚让给工作区：右上角带两个向外箭头的按钮、[[Ctrl]]+[[Shift]]+[[F]] 或命令搜索都可以开启它。功能区上移，视图一直延伸到窗口边缘。功能区下方的小工具条保留了返回起始页的房子图标、{{ui:editor.modeGeometry}} 和 {{ui:editor.modeSketch}} 选项卡、放大镜、设置以及带两个向内箭头的按钮（用于退出专注模式）；拖动小工具条的手柄可以把它移到别处，双击手柄可放回原位。layerling 会在此浏览器中记住这个选择；当浏览器占满整个屏幕（F11）时，会自动进入专注模式。
+= 隐藏标题栏和页脚以腾出更多工作空间；点击紧凑专注栏中的退出按钮或按 [[Ctrl]]+[[Shift]]+[[F]] 即可恢复。
+
+在小屏幕上，{{ui:focusMode.enter}}把标题栏和页脚让给工作区：右上角带两个向外箭头的按钮、[[Ctrl]]+[[Shift]]+[[F]] 或命令搜索都可以开启它。功能区上移，视图一直延伸到窗口边缘。功能区下方的小工具条保留了返回起始页的房子图标、用于{{ui:dashboard.createDesign}}的加号按钮、{{ui:editor.modeGeometry}} 和 {{ui:editor.modeSketch}} 选项卡、放大镜、设置以及带两个向内箭头的按钮（用于退出专注模式）；拖动小工具条的手柄可以把它移到别处，双击手柄可放回原位。layerling 会在此浏览器中记住这个选择；当浏览器占满整个屏幕（F11）时，会自动进入专注模式。
 该栏还显示设计的名称；点击它即可在不退出专注模式的情况下重命名设计。
+将鼠标指针在窗口底边稍作停留，页脚就会浮现于视图上方；移开后片刻又会隐藏。
 
 ### 预览与演示
 
@@ -116,6 +121,8 @@ layerling 是一款直接在浏览器里运行的 3D 打印设计程序。你用
 孔、槽和凹坑就是这样做的。[实体与孔](chapter:solids-and-holes)一章有详细说明。
 
 ## 上次访问之后的新内容
+
+= 按最新版本优先的顺序打开各版本的新增功能列表。
 
 更新之后再次打开 layerling 时，起始页上的一张卡片会列出你上次离开之后新增的内容：从那时起的每个版本，最新的在最上面。隔了很久没来，就在卡片里向下滚动。在它们下面，{{ui:whatsNew.earlier}} 会把上次访问之前的版本也加进来。用 {{ui:whatsNew.dismiss}} 关掉它，它就会一直消失到下一次更新。起始页页脚的 {{ui:whatsNew.footerLink}} 随时可以再次显示最新的新增内容。在编辑器中，右上角 {{ui:editor.guide}} 旁边的 {{ui:whatsNew.footerLink}} 按钮或命令搜索会打开同一份列表；你试用新功能时，它一直开在设计旁边。浏览器会记住你上次看到的版本，关于你的任何信息都不会离开它。
 

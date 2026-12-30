@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { memo, useEffect, useState, type ComponentType } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
@@ -126,5 +126,6 @@ export function lazyPanel<P extends object>(
       </div>
     );
   }
-  return Object.assign(LazyPanel, { preload: () => fetchOnce().catch(() => undefined) });
+  const MemoLazyPanel = memo(LazyPanel) as unknown as ComponentType<P>;
+  return Object.assign(MemoLazyPanel, { preload: () => fetchOnce().catch(() => undefined) });
 }

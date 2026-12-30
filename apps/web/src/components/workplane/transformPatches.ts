@@ -67,10 +67,15 @@ export function turnedPatches(
 ): Change[] {
   const together = Boolean(transform.customPivot) || transform.items.length > 1;
   const middle = together ? pivot : transform.items[0]?.startCenter ?? pivot;
+  const pinLonePivot = Boolean(transform.customPivot) && transform.items.length === 1;
   return movingItems(transform).map((item, index) => {
     const patch: Partial<WorkplaneShape> = rotationPatchFromQuaternion(rotationDelta.clone().multiply(item.startQuaternion));
     if (together || index >= transform.items.length) {
-      const nextCenter = middle.clone().add(item.startCenter.clone().sub(middle).applyQuaternion(rotationDelta));
+      // For a lone body turning about a chosen pivot, orbit its centre by the stored rotation so Euler rounding never drifts the pivot.
+      const centerDelta = pinLonePivot && index === 0
+        ? quaternionForShape(patch as Pick<WorkplaneShape, "rotation" | "rotationX" | "rotationZ">).multiply(item.startQuaternion.clone().invert())
+        : rotationDelta;
+      const nextCenter = middle.clone().add(item.startCenter.clone().sub(middle).applyQuaternion(centerDelta));
       const elevation = nextCenter.y - item.startShape.height / 2;
       patch.x = nextCenter.x;
       patch.z = nextCenter.z;

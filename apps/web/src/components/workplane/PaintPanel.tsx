@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { PAINT_MAX_ANGLE, PAINT_MAX_GAP_AREA, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintToolMode, type PaintToolSettings } from "@/lib/paint";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 const MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet"];
@@ -129,7 +130,7 @@ export function PaintPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("paint.mode")}>
-        <span>{t("paint.mode")}</span>
+        <span {...settingHintProps(t("paint.mode"), t(`paint.mode.${settings.mode}Hint`))}>{t("paint.mode")}</span>
         <div className="shell-opening-options">
           {MODES.map((mode) => (
             <button
@@ -185,6 +186,7 @@ export function PaintPanel({
       {settings.mode === "fill" ? (
         <EdgeModifierSlider
           label={t("paint.angle")}
+          hint={t("paint.angleHint")}
           value={settings.angle}
           min={PAINT_MIN_ANGLE}
           max={PAINT_MAX_ANGLE}
@@ -211,13 +213,14 @@ export function PaintPanel({
         <p className="cylinder-wrap-hint">{t("paint.resizeHint")}</p>
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.ball} onChange={(event) => onChange({ ball: event.target.checked })} />
-          <span>{t("paint.ball")}</span>
+          <span {...settingHintProps(t("paint.ball"), t("paint.ballHint"))}>{t("paint.ball")}</span>
         </label>
         <p className="cylinder-wrap-hint">{t("paint.ballHint")}</p>
       </>) : null}
       {settings.mode === "height" ? (
         <EdgeModifierSlider
           label={t("paint.band")}
+          hint={t("paint.bandHint")}
           value={settings.band}
           min={PAINT_MIN_BAND}
           max={100}
@@ -231,7 +234,7 @@ export function PaintPanel({
       {settings.mode === "brush" ? (<>
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.pressure} onChange={(event) => onChange({ pressure: event.target.checked })} />
-          <span>{t("paint.pressure")}</span>
+          <span {...settingHintProps(t("paint.pressure"), t("paint.pressureHint"))}>{t("paint.pressure")}</span>
         </label>
         <p className="cylinder-wrap-hint">{t("paint.pressureHint")}</p>
       </>) : null}
@@ -242,6 +245,7 @@ export function PaintPanel({
       {settings.mode === "lasso" || settings.mode === "magnet" ? (<>
         <EdgeModifierSlider
           label={t("paint.smooth")}
+          hint={t("paint.smoothHint")}
           value={settings.smooth}
           min={0}
           max={100}
@@ -258,6 +262,7 @@ export function PaintPanel({
       <div className="paint-gaps">
         <EdgeModifierSlider
           label={t("paint.gapArea")}
+          hint={t("paint.gapsHint")}
           value={settings.gapArea}
           min={PAINT_MIN_GAP_AREA}
           max={Math.min(PAINT_MAX_GAP_AREA, 100)}
@@ -271,7 +276,7 @@ export function PaintPanel({
       </div>
       {replaceable.length ? (
         <div className="paint-gaps paint-replace">
-          <span>{t("paint.replace")}</span>
+          <span {...settingHintProps(t("paint.replace"), t("paint.replaceHint"))}>{t("paint.replace")}</span>
           <div className="paint-color-row">{swatches(t("paint.replace"), replaceable, replaceFrom, setReplaceChoice)}</div>
           <button
             type="button"

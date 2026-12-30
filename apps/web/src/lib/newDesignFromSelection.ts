@@ -107,6 +107,10 @@ export function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] 
     }
     if (next.bentTubeLid?.of && !present.has(next.bentTubeLid.of)) next.bentTubeLid = { play: next.bentTubeLid.play };
     if (next.profileBarFill?.of && !present.has(next.profileBarFill.of)) next.profileBarFill = withoutBar(next.profileBarFill);
+    if (next.linearCarriage?.rail && !present.has(next.linearCarriage.rail.of)) {
+      const { rail: _rail, ...carriage } = next.linearCarriage;
+      next.linearCarriage = carriage;
+    }
     if (next.insertFor && !present.has(next.insertFor.body)) delete next.insertFor;
     if (next.supportRibFor !== undefined && !bases.has(next.supportRibFor)) delete next.supportRibFor;
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
@@ -188,5 +192,103 @@ export function buildDesignFromSelection(input: {
     snapGrid: input.snapGrid,
     placementElevation: 0,
     placementWorkplane: horizontalPlacementWorkplane(0),
+  };
+}
+
+/** Whether a click on the plus button carries Shift, Ctrl or Cmd to start from the selection (#3191). */
+export function isPlusSelectionModifier(
+  event: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean } | null | undefined,
+): boolean {
+  return Boolean(event && (event.shiftKey || event.ctrlKey || event.metaKey));
+}
+
+export type SelectionRemovalPlan = {
+  remaining: WorkplaneShape[];
+  removedIds: string[];
+  keptChangedIds: string[];
+  alreadyGoneIds: string[];
+};
+
+/**
+ * Decides what to remove from the current design after a new design has been saved from a
+ * selection (#3191). Reads the live scene as it stands now rather than writing back an old
+ * snapshot: removes only the copied top-level shapes (including any unlocked U-channel lids
+ * taken along by `withTheirLids`), keeps every copied body that was changed or locked while
+ * saving, keeps a U-channel's lid alongside its channel whenever that channel is kept, and
+ * leaves newly added bodies untouched.
+ */
+export function planSelectionRemovalAfterCopy(
+  currentShapes: readonly WorkplaneShape[],
+  copiedFingerprints: ReadonlyMap<string, string>,
+  fingerprintOf: (shape: WorkplaneShape) => string,
+  isLocked: (shape: WorkplaneShape) => boolean,
+): SelectionRemovalPlan {
+  const keptIds = new Set<string>();
+  const seenCopied = new Set<string>();
+
+  for (const shape of currentShapes) {
+    const expected = copiedFingerprints.get(shape.id);
+    if (expected === undefined) continue;
+    seenCopied.add(shape.id);
+    if (isLocked(shape) || fingerprintOf(shape) !== expected) {
+      keptIds.add(shape.id);
+    }
+  }
+
+  // If a U channel changed or was locked while saving and is therefore kept, its lid stays with it.
+  for (const shape of currentShapes) {
+    if (seenCopied.has(shape.id) && shape.bentTubeLid?.of && keptIds.has(shape.bentTubeLid.of)) {
+      keptIds.add(shape.id);
+    }
+  }
+
+  const remaining: WorkplaneShape[] = [];
+  const removedIds: string[] = [];
+  const keptChangedIds: string[] = [];
+
+  for (const shape of currentShapes) {
+    if (!copiedFingerprints.has(shape.id)) {
+      remaining.push(shape);
+      continue;
+    }
+    if (keptIds.has(shape.id)) {
+      remaining.push(shape);
+      keptChangedIds.push(shape.id);
+      continue;
+    }
+    removedIds.push(shape.id);
+  }
+
+  const alreadyGoneIds: string[] = [];
+  for (const id of copiedFingerprints.keys()) {
+    if (!seenCopied.has(id)) alreadyGoneIds.push(id);
+  }
+
+  return { remaining, removedIds, keptChangedIds, alreadyGoneIds };
+}
+
+export type NewDesignFromSelectionBodyKeys =
+  | { kind: "default"; one: "newFromSelection.bodyOne"; many: "newFromSelection.body" }
+  | {
+    kind: "withEffect";
+    one: "newFromSelection.countOne";
+    many: "newFromSelection.count";
+    effect: "newFromSelection.effectOpen" | "newFromSelection.effectRemove" | "newFromSelection.effectOpenRemove";
+  };
+
+/** Selects the dialog's description keys so its statement stays true for every combination of ticks (#3191). */
+export function newDesignFromSelectionBodyKeys(open: boolean, remove: boolean): NewDesignFromSelectionBodyKeys {
+  if (!open && !remove) {
+    return { kind: "default", one: "newFromSelection.bodyOne", many: "newFromSelection.body" };
+  }
+  return {
+    kind: "withEffect",
+    one: "newFromSelection.countOne",
+    many: "newFromSelection.count",
+    effect: open && remove
+      ? "newFromSelection.effectOpenRemove"
+      : open
+        ? "newFromSelection.effectOpen"
+        : "newFromSelection.effectRemove",
   };
 }

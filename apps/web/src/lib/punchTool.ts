@@ -482,6 +482,123 @@ export function punchPlan(
   }
 }
 
+function ringSignedArea(ring: readonly [number, number][]): number {
+  let twice = 0;
+  for (let i = 0; i < ring.length; i += 1) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    twice += a[0] * b[1] - b[0] * a[1];
+  }
+  return twice / 2;
+}
+
+/**
+ * Rebuilds a straight-through punch plan with the inner rings (or open bays) filled wherever a loose piece is to be
+ * removed and no kept piece lies underneath. Handles several rings and nested rings inside rings by computing each
+ * negative ring's direct void (excluding nested outer islands) before unioning back into the punch outline.
+ * Returns null when no ring or bay can be filled cleanly without touching kept pieces.
+ */
+export function punchPlanWithFilledLoose(
+  runtime: ManifoldToplevel,
+  punch: MeshData,
+  target: MeshData,
+  axis: SectionPlaneAxis,
+  clearance: number,
+  looseMeshes: readonly MeshData[],
+  keptMeshes: readonly MeshData[],
+): PunchPlan | null {
+  if (looseMeshes.length === 0) return null;
+  const made: CrossSection[] = [];
+  const keep = (section: CrossSection) => {
+    made.push(section);
+    return section;
+  };
+  try {
+    const rawOutline = keep(meshSilhouette(runtime, punch, axis));
+    if (rawOutline.isEmpty()) return null;
+    const grow = Math.max(0, Math.min(MAX_PUNCH_CLEARANCE, clearance));
+    const outline = grow > 1e-4 ? keep(rawOutline.offset(grow, "Round", 2, 64)) : rawOutline;
+
+    const looseProjs = looseMeshes.map((mesh) => keep(meshSilhouette(runtime, mesh, axis))).filter((s) => !s.isEmpty());
+    if (looseProjs.length === 0) return null;
+    const looseUnion = looseProjs.length === 1 ? looseProjs[0] : keep(runtime.CrossSection.union(looseProjs));
+    const keptProjs = keptMeshes.map((mesh) => keep(meshSilhouette(runtime, mesh, axis))).filter((s) => !s.isEmpty());
+    const keptUnion = keptProjs.length === 0 ? null : keptProjs.length === 1 ? keptProjs[0] : keep(runtime.CrossSection.union(keptProjs));
+
+    const polygons = outline.toPolygons();
+    const positiveRings: { section: CrossSection; area: number }[] = [];
+    const negativeRings: [number, number][][] = [];
+    for (const ring of polygons) {
+      const area = ringSignedArea(ring);
+      if (area > 1e-6) {
+        positiveRings.push({ section: keep(new runtime.CrossSection([ring], "Positive")), area });
+      } else if (area < -1e-6) {
+        negativeRings.push(ring);
+      }
+    }
+
+    const fills: CrossSection[] = [];
+    for (const ring of negativeRings) {
+      const disk = keep(new runtime.CrossSection([[...ring].reverse()], "Positive"));
+      const innerIslands: CrossSection[] = [];
+      for (const pos of positiveRings) {
+        const overlap = keep(pos.section.intersect(disk));
+        if (overlap.area() > pos.area * 0.99) innerIslands.push(pos.section);
+      }
+      const directVoid = innerIslands.length === 0
+        ? disk
+        : keep(disk.subtract(innerIslands.length === 1 ? innerIslands[0] : keep(runtime.CrossSection.union(innerIslands))));
+      const looseHit = keep(directVoid.intersect(looseUnion)).area();
+      if (looseHit <= 1e-4) continue;
+      const keptHit = keptUnion ? keep(directVoid.intersect(keptUnion)).area() : 0;
+      if (keptHit > 1e-4) continue;
+      fills.push(directVoid);
+    }
+
+    let filledOutline = fills.length > 0 ? keep(runtime.CrossSection.union([outline, ...fills])) : outline;
+    let changed = fills.length > 0;
+
+    // Open-sided hollow punches (e.g. a C-shaped punch across a plate's side face) have no negative inner ring:
+    // union each uncovered loose piece's slightly grown 2D footprint when it stays clear of kept pieces.
+    for (const looseProj of looseProjs) {
+      const uncovered = keep(looseProj.subtract(filledOutline));
+      if (uncovered.area() <= 1e-4) continue;
+      for (const delta of [0.15, 0.06, 0.02]) {
+        const grown = keep(looseProj.offset(delta, "Round", 2, 16));
+        const keptHit = keptUnion ? keep(grown.intersect(keptUnion)).area() : 0;
+        if (keptHit <= 1e-5) {
+          filledOutline = keep(runtime.CrossSection.union([filledOutline, grown]));
+          changed = true;
+          break;
+        }
+      }
+    }
+
+    if (!changed) return null;
+
+    const span = meshSpanAlong(target, axis);
+    const side = punchEntrySide(punch, target, axis);
+    const start = span.min - PUNCH_MARGIN;
+    const height = span.max - span.min + PUNCH_MARGIN * 2;
+    const normal = { x: axis === "x" ? 1 : 0, y: axis === "y" ? 1 : 0, z: axis === "z" ? 1 : 0 };
+    const origin = { x: axis === "x" ? start : 0, y: axis === "y" ? start : 0, z: axis === "z" ? start : 0 };
+    const workplane = placementWorkplaneFromSurface(origin, normal, axis === "x" ? { x: 0, y: 0, z: -1 } : { x: 1, y: 0, z: 0 }, false, true);
+    for (const epsilon of SIMPLIFY_STEPS) {
+      const simple = keep(filledOutline.simplify(epsilon));
+      const sketch = sectionSketchProfile(sectionLoops(simple), axis, start, null, workplane);
+      if (sketch.tooMany) continue;
+      if (!sketch.profile) return null;
+      return { ok: true, profile: sketch.profile, workplane, height, outlines: sketch.outlines, side, through: true };
+    }
+    return null;
+  } catch (error) {
+    noteManifoldFault(error);
+    throw error;
+  } finally {
+    made.forEach(freeManifold);
+  }
+}
+
 export { MAX_SECTION_SKETCH_SEGMENTS as MAX_PUNCH_SEGMENTS };
 
 /** The opening as a body: the plan's sketch extruded by the CAD worker, set where the plan says and made a hole. */

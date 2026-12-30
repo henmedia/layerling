@@ -7,6 +7,7 @@ import { ArrowLeftRight, Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -32,11 +33,13 @@ export function CutOutPanel({
   options,
   clearance,
   keepBoth,
+  removeLoose = false,
   workspace,
   busy,
   error,
   onClearanceChange,
   onKeepBothChange,
+  onRemoveLooseChange,
   onSwap,
   onHostChange,
   onSimplify,
@@ -55,11 +58,13 @@ export function CutOutPanel({
   options?: CutOutBodyItem[];
   clearance: number;
   keepBoth: boolean;
+  removeLoose?: boolean;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   error: string | null;
   onClearanceChange: (value: number) => void;
   onKeepBothChange: (keepBoth: boolean) => void;
+  onRemoveLooseChange?: (removeLoose: boolean) => void;
   onSwap: () => void;
   onHostChange?: (hostId: string) => void;
   /** Opens Simplify mesh on the part, when it had too many triangles to be grown. */
@@ -97,7 +102,7 @@ export function CutOutPanel({
           <>
             <label className="tool-role-row tool-role-select-row">
               <span className="outliner-swatch" style={hostColor ? { backgroundColor: hostColor } : undefined} aria-hidden="true" />
-              <span>{t("cutOut.host")}:</span>
+              <span {...settingHintProps(t("cutOut.host"), t("cutOut.hostHint"))}>{t("cutOut.host")}:</span>
               <select
                 aria-label={t("cutOut.host")}
                 value={hostId ?? ""}
@@ -145,6 +150,8 @@ export function CutOutPanel({
 
       <EdgeModifierSlider
         label={t("cutOut.clearance")}
+        hint={t(isMany ? "cutOut.clearanceHintMany" : "cutOut.clearanceHint")}
+        picture="clearance"
         value={clearance}
         min={0}
         max={MAX_CUT_OUT_CLEARANCE}
@@ -158,9 +165,15 @@ export function CutOutPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={effectiveKeepBoth} disabled={busy || isMany} onChange={(event) => { if (!isMany) onKeepBothChange(event.currentTarget.checked); }} />
-        <span>{t("cutOut.keepBoth")}</span>
+        <span {...settingHintProps(t("cutOut.keepBoth"), t(isMany ? "cutOut.keepBothOnlyTwo" : "cutOut.keepBothHelp"))}>{t("cutOut.keepBoth")}</span>
       </label>
       {isMany ? <span className="shell-openings-summary">{t("cutOut.keepBothOnlyTwo")}</span> : null}
+
+      <label className="edge-modifier-field offset-copy">
+        <input type="checkbox" checked={removeLoose} disabled={busy} onChange={(event) => onRemoveLooseChange?.(event.currentTarget.checked)} />
+        <span {...settingHintProps(t("cutOut.removeLoose"), t("cutOut.removeLooseHint"))}>{t("cutOut.removeLoose")}</span>
+      </label>
+      <span className="shell-openings-summary">{t("cutOut.removeLooseHint")}</span>
 
       {error ? <div className="edge-modifier-error" role="alert">{cadModifierUserErrorMessage(error)} <NoticeHelpLink message={cadModifierUserErrorMessage(error)} />
         {onSimplify ? (

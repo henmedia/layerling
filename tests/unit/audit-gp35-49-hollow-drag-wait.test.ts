@@ -170,6 +170,7 @@ function createStage(projectIdValue = "p1") {
       historyRef,
       historyIndexRef,
       shellRunRef,
+      shellCancelAbortRef: { current: null },
       droppedUnderHistory: () => false,
       shellTool: shellToolState,
       setShellTool: (next: unknown) => {

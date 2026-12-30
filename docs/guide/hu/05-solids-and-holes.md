@@ -60,6 +60,8 @@ Ha egy csoportot hosszabbra, szélesebbre vagy magasabbra veszel, a részei vele
 
 Egy lap, amelyben minden saroktól 5 mm-re van egy lyuk és középen egy horony, 40 mm-rel meghosszabbítva tehát kerek lyukakat tart meg a sarkoktól 5 mm-re, és a horony középen marad. Nincs mögötte kényszermegoldó, és semmit sem kell részenként beállítani: minden részre ugyanaz a szabály érvényes, így előre tudod, mi fog történni. Egy elforgatott rész azzal a dobozzal számít, amelyet a csoportban elfoglal, és elforgatva marad; a csoporton belüli csoport egy résznek számít. Ha egy ilyen belső csoport azért nyúlik meg, mert átér az egészen, benne ugyanez a szabály érvényes, így az együtt csoportosított furatok is kerekek maradnak. Amíg egy fogantyút húzol, a csoport egészében nyúlik; amikor elengeded, újraépül, ugyanabban a visszavonási lépésben. Ha a csoport kisebb lesz annál, amire egy résznek a távolságával együtt szüksége van, az a rész a korábbiakhoz hasonlóan vele együtt zsugorodik, és egy üzenet szól róla. A tükrözött, elvékonyított vagy csavart csoport, valamint a saját lekerekítéssel, élletöréssel vagy textúrával rendelkező csoport mindig mindent megnyújt. Ha egy már megnyújtott csoporthoz választod ezt a beállítást, a részei azonnal újra elrendeződnek.
 
+Az átméretezett csoportban lévő menetek saját szabályt követnek, akár nyúlik a csoport, akár megtartja az elemeit. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő vagy csökken a testtel, ha a tengelyre merőleges mindkét irány egyformán változik. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Egy lapban vagy ilyen kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen.
+
 ![Egy lap, amelyben minden saroktól 5 mm-re van egy lyuk és középen egy horony, a „Lyukak és kis részek megtartása” beállítással 40 mm-rel meghosszabbítva: a lyukak még mindig kerekek és 5 mm-re vannak a sarkoktól, a horony még mindig középen van.](shot:group-keep-parts)
 
 ## Kötegbe fogás
@@ -114,11 +116,15 @@ A {{ui:cutOut.keepBoth}} opcióval az alkatrész csak vágóforma: a test a hely
 
 Három vagy több tömör test kijelölésekor a layerling azt a testet választja, amely a legtöbb másikat fedi át, és egy lépésben kivágja az összes üreget; a {{ui:cutOut.host}} alatt másikat is választhatsz. Az alkatrészek változatlanok maradnak, a {{ui:cutOut.clearance}} mindegyikre vonatkozik, a {{ui:editor.tool.ungroup}} pedig külön adja vissza az egyes üregeket; a {{ui:cutOut.keepBoth}} csak két testnél érhető el.
 
+Ha egy üreges vágóforma – például egy cső vagy kivájt test – laza magot hagy maga után, kapcsold be a {{ui:cutOut.removeLoose}} opciót, hogy az is eltűnjön; a test egyetlen csoport marad, és ahol lehet, megőrzi pontos geometriáját.
+
 ## Körvonal átütése egy testen
 
 Ha egy test körvonalát teljesen át akarod vágni egy másikon vagy adott mélységig akarsz belevágni, először a lyukasztót jelöld ki, aztán a lyukasztandó testet, és kattints a(z) {{ui:editor.tool.punch}} gombra a(z) {{ui:editor.group.combine}} területen, vagy válaszd jobb kattintással. A kettőnek nem kell érintkeznie: a lyukasztó bárhol állhat a test előtt, csak a körvonala számít a választott irányból ({{ui:punch.axis}}) nézve. Egy lemez fölé tartott teáskanna így teáskanna alakú nyílást vagy süllyesztéket hagy. A layerling azzal a tengellyel kezd, amely mentén a lyukasztó a legtávolabb áll a testtől; X balról jobbra, Y elölről hátra, Z felfelé mutat. Válaszd a(z) {{ui:punch.depthThrough}} lehetőséget a teljes átvágáshoz, vagy a(z) {{ui:punch.depthLimit}} opciót és állítsd be a(z) {{ui:punch.depth}} értékét egy lapos fenekű zsebhez, arról az oldalról mérve, amelyen a lyukasztó áll, a test körvonal alatti legkülső pontjától. A(z) {{ui:punch.swap}} felcseréli a szerepeket, a(z) {{ui:punch.clearance}} pedig oldalirányban minden oldalon nagyobbá teszi a nyílást, 0,2 mm egy nyomtatott alkatrésznek, amelynek bele kell illeszkednie. A(z) {{ui:punch.apply}} a nyílást pontos, lyukra állított vázlattestként csoportosítja a testtel, így a(z) {{ui:editor.tool.ungroup}} ismét kiveszi; a lyukasztó a helyén marad. Mozgasd vagy forgasd el, és üss át újra egy másik nyíláshoz.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+A {{ui:punch.depthThrough}} módban a {{ui:cutOut.removeLoose}} az üreges körvonal belső gyűrűit is kitölti, így nem marad laza mag a kivágásban.
 
 ## Téglafal rommá bontása
 

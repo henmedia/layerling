@@ -60,6 +60,8 @@ Quando um grupo é alongado, alargado ou elevado, as suas peças esticam com ele
 
 Assim, uma placa com um furo a 5 mm de cada canto e uma ranhura no meio, aumentada em 40 mm no comprimento, mantém os furos redondos e a 5 mm dos cantos, e a ranhura no meio. Não há nenhum solucionador por trás nem nada para configurar peça a peça: a mesma regra aplica-se a todas as peças, pelo que sabes de antemão o que vai acontecer. Uma peça rodada conta com a caixa que ocupa no grupo e mantém-se rodada; um grupo dentro do grupo conta como uma única peça. Quando um grupo interior desses estica por o atravessar, a mesma regra aplica-se dentro dele, pelo que os furos agrupados em conjunto também se mantêm redondos. Enquanto arrastas uma pega, o grupo estica como um todo; quando a soltas, é reconstruído novamente, no mesmo passo de anulação. Se o tornares mais pequeno do que o necessário para uma peça e a sua distância, essa peça encolhe com o grupo como antes, e surge uma mensagem a avisar. Um grupo espelhado, afunilado ou torcido, bem como um com boleados, chanfros ou uma textura própria, estica sempre tudo. Se escolheres esta opção para um grupo que já esteja esticado, a definição reorganiza as suas peças de imediato.
 
+As roscas num grupo redimensionado seguem uma regra própria, quer o grupo estique quer mantenha as suas peças. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce ou diminui de diâmetro com ele quando ambas as direções transversais ao eixo mudam por igual. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Uma rosca numa placa ou sem essa parede redonda mantém o tamanho para que o parafuso continue a servir.
+
 ![Uma placa com um furo a 5 mm de cada canto e uma ranhura no meio, aumentada em 40 mm no comprimento com Manter furos e peças pequenas: os furos continuam redondos e a 5 mm dos cantos, e a ranhura continua no meio.](shot:group-keep-parts)
 
 ## Conjuntos
@@ -114,11 +116,15 @@ Com {{ui:cutOut.keepBoth}}, a peça funciona apenas como forma de corte: o corpo
 
 Com três ou mais sólidos selecionados, o layerling escolhe o corpo que se sobrepõe a mais dos outros para receber todas as cavidades num só passo; podes escolher outro em {{ui:cutOut.host}}. As peças mantêm-se como estão, {{ui:cutOut.clearance}} aplica-se a todas e {{ui:editor.tool.ungroup}} separa cada cavidade; {{ui:cutOut.keepBoth}} só está disponível para dois corpos.
 
+Quando uma forma de corte oca, como um tubo ou um corpo escavado, deixa um núcleo solto no interior, ative {{ui:cutOut.removeLoose}} para remover também essa peça; o corpo mantém-se num único grupo e conserva a sua forma exata sempre que possível.
+
 ## Perfurar um contorno através de um corpo
 
 Para cortar o contorno de um corpo de lado a lado noutro ou até uma profundidade, seleciona primeiro o punção e depois o corpo a perfurar, e clica em {{ui:editor.tool.punch}} na área {{ui:editor.group.combine}}, ou clica com o botão direito do rato e escolhe-a aí. Os dois não precisam de se tocar: o punção pode estar em qualquer lugar à frente do corpo, e apenas conta o seu contorno visto ao longo de {{ui:punch.axis}}, pelo que um bule colocado sobre uma placa deixa uma abertura ou cavidade em forma de bule. O layerling começa com o eixo ao longo do qual o punção está mais afastado do corpo; X vai da esquerda para a direita, Y da frente para trás e Z para cima. Escolhe {{ui:punch.depthThrough}} para cortar completamente de lado a lado, ou {{ui:punch.depthLimit}} e define {{ui:punch.depth}} para uma cavidade de fundo plano medida a partir do lado onde o punção está, a partir do ponto mais externo do sólido sob o contorno. {{ui:punch.swap}} inverte os papéis, e {{ui:punch.clearance}} torna a abertura maior lateralmente em todos os lados, sendo 0,2 mm adequado para uma peça impressa que tenha de encaixar. {{ui:punch.apply}} agrupa a abertura com o corpo como um corpo de esboço exato definido como furo, pelo que {{ui:editor.tool.ungroup}} volta a retirá-la; o punção mantém-se onde está. Move-o ou roda-o e perfura novamente para fazer outra abertura.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Em {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} preenche também os anéis interiores de um contorno oco para que não fique nenhum núcleo solto no corte.
 
 ## Transformar uma parede de tijolos numa ruína
 

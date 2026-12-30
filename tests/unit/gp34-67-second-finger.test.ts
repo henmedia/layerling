@@ -367,7 +367,7 @@ describe("the scrollbars", () => {
     const canvas = document.createElement("canvas");
     Object.defineProperty(canvas, "clientWidth", { value: 800 });
     Object.defineProperty(canvas, "clientHeight", { value: 600 });
-    const state = { renderer: { domElement: canvas }, camera, controls: { target: new THREE.Vector3(), update: () => undefined }, pivotLimits: { halfWidth: 200, halfDepth: 200, minY: -50, maxY: 100 }, cameraTurn: null, needsRender: false } as unknown as ThreeState;
+    const state = { renderer: { domElement: canvas }, camera, controls: { target: new THREE.Vector3(), update: () => undefined }, pivotLimits: { halfWidth: 200, halfDepth: 200, minY: -50, maxY: 100 }, plateWorkspace: { width: 400, depth: 400 }, cameraTurn: null, needsRender: false } as unknown as ThreeState;
     show(createElement(ViewScrollbars, { threeRef: { current: state } }));
   };
 

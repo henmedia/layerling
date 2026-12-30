@@ -129,6 +129,8 @@ Nota disimpan dalam reka bentuk, tidak muncul dalam mana-mana eksport dan boleh 
 
 Titik rujukan ialah tanda kosong dalam ruang, seperti tanda pensel atau titik susun atur di bengkel: ia tidak tergolong dalam mana-mana jasad, tidak pernah dicetak, dan objek lain boleh melekap padanya. Klik kanan pada jasad dan pilih {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} atau {{ui:contextMenu.markMidpoints}}: titik-titik akan muncul pada permukaan atas jasad (atau pada keseluruhan pilihan, jika anda memilih beberapa jasad). {{ui:contextMenu.markFaceCenter}} pula meletakkan satu titik di tengah permukaan rata yang anda klik kanan, contohnya pada bahagian sisi atau hujung. Apabila pangsi ditetapkan, {{ui:contextMenu.markPivot}} meletakkan satu titik tepat padanya, supaya pusat bahagian lain boleh melekap pada titik pusingan pilihan tersebut.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Seret titik untuk mengalihkannya: ia melekap pada bucu, titik tengah tepi dan permukaan jasad, pada bucu sebenarnya serta pada titik lain; tahan [[Alt]] untuk menggerakkannya secara bebas. Atau klik titik tersebut untuk melihat koordinatnya dan menaip koordinat baharu; nilainya menggunakan unit yang anda tetapkan. Setiap kad boleh diseret pergi melalui tajuknya secara berasingan jika ia menutupi sesuatu: kad lain kekal di tempatnya, dan klik dua kali pada tajuk akan mengembalikannya ke tempat asal. Kad yang terakhir anda sentuh akan berada di hadapan kad lain. **Padam semua** dalam kad, atau **Padam semua titik rujukan** dalam menu klik kanan (pada jasad, atau pada ruang kosong dalam paparan 3D), memadam semua titik sekaligus. {{ui:common.delete}} memadam titik tersebut.
 - Pita pengukur juga boleh menandakan titik: {{ui:camera.tapeMarkMiddle}}, iaitu tanda separa terisi di tengah ukuran, meletakkan satu titik di bahagian tengahnya, contohnya di pusat lubang bulat. Ia juga mengukur dari sesuatu titik: pita pengukur melekap pada titik rujukan seperti mana ia melekap pada bucu.
 - Apabila anda menyeret bentuk, tepi dan pusatnya akan melekap pada titik, seperti ia melekap pada bentuk lain ({{ui:workspace.objectSnap}}). Sesiku pemidang juga melekap pada titik.
@@ -136,6 +138,8 @@ Titik rujukan ialah tanda kosong dalam ruang, seperti tanda pensel atau titik su
 - AI boleh menandakan, menyenaraikan dan membuangnya dengan `layerling_add_reference_points`, `layerling_list_reference_points` dan `layerling_remove_reference_points`.
 
 **Garis panduan:** Klik kanan pada badan dan pilih {{ui:contextMenu.guideLine}} untuk meletakkan garis binaan putus-putus selari dengan satu atau lebih tepi muka atasnya, dengan ofset dalam mm (positif = ke dalam, negatif = ke luar, 0 = pada tepi). Setiap garis memanjang ke tepi plat aktif, tidak pernah dicetak, dan dipaparkan atau disembunyikan bersama titik rujukan ({{ui:visibility.notes}}). Bentuk yang diseret atau diubah saiz akan melekat dengan tepi dan tengahnya pada garis panduan, dan persilangan dua garis panduan turut bertindak sebagai titik lekat. Klik pemegang oren garis panduan untuk melihat atau memadamnya, atau gunakan {{ui:contextMenu.removeAllGuideLines}}. AI boleh menambah, menyenaraikan dan memadamnya dengan `layerling_add_guide_lines`, `layerling_list_guide_lines` dan `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Imej rujukan
 

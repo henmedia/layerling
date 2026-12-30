@@ -2,10 +2,11 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { groupedShape } from "@/lib/editorBooleans";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
-import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_SWAP_LABEL_THICKNESS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MIN_GRIDFINITY_LABEL_HEIGHT_UNITS, type GridfinityLabelTextPlace, gridfinityLabelOutsideSlot, gridfinityLabelText, gridfinityLabelTextPlaces, gridfinityPlan, gridfinitySwapLabelPlaces, gridfinitySwapLabelProfile, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_SWAP_LABEL_THICKNESS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MIN_GRIDFINITY_LABEL_HEIGHT_UNITS, type GridfinityLabelTextPlace, gridfinityLabelOutsideSlot, gridfinityLabelOutsideStates, gridfinityLabelText, gridfinityLabelTextPlaces, gridfinityPlan, gridfinitySwapLabelPlaces, gridfinitySwapLabelProfile, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelFont, gridfinitySwapLabelLetterBox } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { carryShapePivot } from "@/lib/rotationPivot";
 import { bodyLocked } from "@/lib/shapeLock";
 import { contrastingPatternColor } from "@/lib/surfaceTextureShape";
 import { canonicalizeShape, shapeDepth, workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -98,6 +99,16 @@ export function gridfinityLabelsTooLow(was: WorkplaneShape, bin: WorkplaneShape)
   return now.type === "bin" && now.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS && gridfinitySwapLabels({ ...was, depth: shapeDepth(was) }).length > 0;
 }
 
+/**
+ * Whether a wall label of a bin or tray went because its wall is now too low for it (Discussion #2509): it was built
+ * before and is not, the bin or tray made lower or the label wider.
+ */
+export function gridfinityWallLabelsTooLow(was: WorkplaneShape, bin: WorkplaneShape) {
+  const before = gridfinityLabelOutsideStates({ ...was, depth: shapeDepth(was) });
+  const now = gridfinityLabelOutsideStates({ ...bin, depth: shapeDepth(bin) });
+  return (["back", "front", "left", "right"] as const).some((wall) => before[wall] === "built" && now[wall] === "low");
+}
+
 /** The name a label records for its slot: a wall, a compartment as "column,row", or a wall's outside as "outside front". */
 function slotName({ shelf }: { shelf: GridfinityLabelTextPlace["shelf"] }) {
   if (typeof shelf === "string") return shelf;
@@ -159,9 +170,21 @@ function asLaidOut(label: WorkplaneShape) {
  */
 function inPlaceOf(old: WorkplaneShape, made: WorkplaneShape) {
   const foot = (label: WorkplaneShape) => (label.groupedShapes?.length ? label.elevation ?? 0 : meshAabb(label).minY);
-  const turned = { ...made, rotation: old.rotation };
+  const turned = { ...made, rotation: old.rotation, mirrorX: old.mirrorX, mirrorY: old.mirrorY, mirrorZ: old.mirrorZ };
   // The own text is the made label's: carried over, an emptied field would keep the text it had.
-  return { ...carryPreservedShapeMetadata(old, { ...turned, id: old.id, name: old.name, x: old.x, z: old.z, elevation: (made.elevation ?? 0) + foot(old) - foot(turned) }), gridfinityLabelOwnText: made.gridfinityLabelOwnText };
+  return {
+    ...carryShapePivot(old, carryPreservedShapeMetadata(old, {
+      ...turned,
+      id: old.id,
+      name: old.name,
+      locked: old.locked,
+      hidden: old.hidden,
+      x: old.x,
+      z: old.z,
+      elevation: (made.elevation ?? 0) + foot(old) - foot(turned),
+    })),
+    gridfinityLabelOwnText: made.gridfinityLabelOwnText,
+  };
 }
 
 /**

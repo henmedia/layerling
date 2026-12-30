@@ -15,6 +15,8 @@ import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
+import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFilledLooseForGroup, verifyCutLooseCandidate, type VerifyCutLooseCandidateInput } from "@/lib/cutLoosePieces";
+import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { dropBrokenManifoldRuntime, makeOnlyToKeep, manifoldFaults, noteManifoldFault } from "@/lib/manifoldHandle";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
@@ -25,6 +27,7 @@ import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import { meshHollowPositions, type MeshHollowHow } from "@/lib/meshHollow";
 import { meshOffsetPositions } from "@/lib/meshOffset";
 import { partColorFaces, type PartColorInput } from "@/lib/partColorFaces";
+import { buildSectionMeshes, packSectionMeshes } from "@/lib/sectionMeshes";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { openWallPositions, type PackedOpenWallMesh, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -33,11 +36,13 @@ import { importedShapesFromObj } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile } from "@/lib/stepFileImport";
 import { setLanguage } from "@/lib/i18n";
+import { loadRepairing } from "@/lib/programFileRepair";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
 import { ruinedBricks, type RuinBrick, type RuinSettings } from "@/lib/brickRuin";
+import { ensureVasePatternMapsForValue } from "@/lib/vasePatternMaps";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -83,6 +88,7 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     await setLanguage(request.language, false);
     const received = new Map<unknown[], number>();
     const args = unpackValue(request.payload, request.buffers, [], received);
+    await ensureVasePatternMapsForValue(args);
     // A body's display mesh is built in full (Skadis holes, Gridfinity dividers, frames' round ends) only once
     // Manifold has loaded, and a fresh worker - after a timeout or a called-off request - has not loaded it yet:
     // without this an export, estimate, face read or overhang figure could take the stand-in mesh, and a STEP
@@ -91,8 +97,35 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     if (!MANIFOLD_FREE_TASKS.has(request.task)) await getManifoldRuntime().catch(() => null);
     let result: unknown;
     if (request.task === "group") {
-      const { selected, triangleLimit } = args as { selected: WorkplaneShape[]; triangleLimit: number };
-      result = await buildGroupedShapeFromSelection(selected, triangleLimit);
+      const { selected, triangleLimit, checkLoose } = args as { selected: WorkplaneShape[]; triangleLimit: number; checkLoose?: "summary" | "verify" };
+      const built = await buildGroupedShapeFromSelection(selected, triangleLimit);
+      if (checkLoose && built.group && selected.length >= 2) {
+        try {
+          result = { ...built, looseSummary: await analyzeCutGroupLoosePieces(selected[0], built.group, selected.slice(1), checkLoose === "verify") };
+        } catch (error) {
+          // Never let loose-piece analysis break or refuse the cut itself; note any kernel fault so the worker restarts cleanly.
+          noteManifoldFault(error);
+          result = built;
+        }
+      } else {
+        result = built;
+      }
+    } else if (request.task === "looseHoles") {
+      const { host, group, cutters, singleName, indexedNameTemplate } = args as { host: WorkplaneShape; group: WorkplaneShape; cutters: WorkplaneShape[]; singleName: string; indexedNameTemplate: string };
+      result = await buildLoosePieceHoleShapes(host, group, cutters, {
+        single: singleName,
+        indexed: (index) => indexedNameTemplate.replace("{index}", String(index)),
+      });
+    } else if (request.task === "punchFillLoose") {
+      const { punch, target, group, hole, axis, clearance } = args as { punch: WorkplaneShape; target: WorkplaneShape; group: WorkplaneShape; hole: WorkplaneShape; axis: SectionPlaneAxis; clearance: number };
+      result = await punchPlanWithFilledLooseForGroup(punch, target, group, hole, axis, clearance);
+    } else if (request.task === "verifyLoose") {
+      try {
+        result = await verifyCutLooseCandidate(args as VerifyCutLooseCandidateInput);
+      } catch (error) {
+        noteManifoldFault(error);
+        result = false;
+      }
     } else if (request.task === "split") {
       const { shape, plane, connectors, stretch, stretchOptions } = args as { shape: WorkplaneShape; plane: Pick<ModelSplitPlane, "axis" | "normal" | "position">; connectors?: SplitConnectorOptions; stretch?: number; stretchOptions?: StretchOptions };
       result = await splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);
@@ -179,7 +212,7 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "stepExport") {
       // The text, not the Blob: the page hands it on as text anyway.
       const { shapes } = args as { shapes: WorkplaneShape[] };
-      const { exportShapesToStep, StepExportEmptyError } = await import("@/lib/stepExport");
+      const { exportShapesToStep, StepExportEmptyError } = await loadRepairing(() => import("@/lib/stepExport"));
       try {
         const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
         result = { text: await blob.text(), exportedCount, skipped };
@@ -192,6 +225,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "meshExport") {
       const { shapes, format, title, thumbnail, options } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array; options?: MeshExportOptions };
       result = await meshExportFile(shapes, format, title, thumbnail, options);
+    } else if (request.task === "sectionMeshes") {
+      const { shapes } = args as { shapes: WorkplaneShape[] };
+      result = packSectionMeshes(await buildSectionMeshes(shapes));
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);
@@ -237,7 +273,7 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     });
     // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
     // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
-    if (request.task === "meshExport" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
+    if (request.task === "meshExport" || request.task === "sectionMeshes" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
     post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays, ...(kernelLost() ? { kernelLost: true } : {}) }, transfer);
   } catch (error) {
     noteManifoldFault(error);

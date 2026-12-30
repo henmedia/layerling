@@ -2,6 +2,7 @@
 
 import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
 import { useEffect, useRef, useState } from "react";
+import { PenHoverTips } from "@/components/PenHoverTips";
 import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
 import { setAppTheme } from "@/lib/appTheme";
 import { readStartView, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
@@ -107,6 +108,9 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
     };
   }, []);
   return (
+    <>
+    {/* The help cards of the options, as in the editor, where the footer brings them (Discussion #3140). */}
+    {workspace.showHoverHints || workspace.hoverHintsOffOnWorkplaneOnly ? <PenHoverTips cards={workspace.showToolCards} /> : null}
     <WorkspaceSettingsModal
       forNewDesigns
       workspace={workspace}
@@ -148,5 +152,6 @@ export function StartPageSettings({ onClose }: { onClose: () => void }) {
       onMakeDefault={() => saveOwnDefault(latest.current.workspace, latest.current.snap)}
       onClose={onClose}
     />
+    </>
   );
 }

@@ -7,7 +7,7 @@ import { energyChainLayout, energyChainPieces, placedChainPiece, type ChainPiece
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { hasToolName } from "@/lib/shapeCatalog";
-import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, shapeDepth, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import type { EnergyChainPartRef, EnergyChainSettings, WorkplaneShape } from "@/types/layerling";
@@ -108,7 +108,7 @@ export async function regeneratedEnergyChainShape(old: WorkplaneShape, settings:
   const previous = energyChainOf(old);
   const ownName = previous ? !hasToolName(old, energyChainName(previous), t("energyChain.name", { size: sizeInName(previous) })) : true;
   // The group's own colour, finish and the rest of what the person set on it stay, as on the folding handle.
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
@@ -129,5 +129,6 @@ export async function regeneratedEnergyChainShape(old: WorkplaneShape, settings:
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

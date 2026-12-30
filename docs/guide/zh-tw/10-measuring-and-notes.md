@@ -129,6 +129,8 @@ summary: 捲尺、標尺與角尺，到原點的距離，附著在零件上的�
 
 參考點是空間中的一個單純標記，就像工作坊裡的鉛筆記號或放樣點：它不屬於任何實體，永遠不會被列印，其他東西會吸附到它上面。在實體上按右鍵，選擇 {{ui:contextMenu.markCenter}}、{{ui:contextMenu.markCorners}} 或 {{ui:contextMenu.markMidpoints}}：點會出現在實體的頂面（如果選取了多個，則出現在整個選取範圍的頂面）。 {{ui:contextMenu.markFaceCenter}} 則把點放在你按右鍵的那個平面的中心，例如側面或端面。設定了旋轉中心時，{{ui:contextMenu.markPivot}}會在其上放一個點，這樣另一個零件的中心就能吸附到選取所繞的那個點上。
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - 拖曳點可移動它：它會吸附到實體的角點、邊和面的中點、真實角點以及其他參考點；按住 [[Alt]] 可自由移動。或點擊它查看座標並輸入新座標；座標會使用你設定的單位。如果卡片擋住了東西，可以抓住標題把它單獨拖開：其他卡片留在原處，雙擊標題即可歸位。你最後動過的卡片會排在其他卡片前面。卡片中的 **全部刪除**，或右鍵選單（在實體上，或在 3D 檢視空白處）中的 **刪除所有參考點**，會一次刪除所有點。{{ui:common.delete}} 會將它移除。
 - 捲尺也能標記點：{{ui:camera.tapeMarkMiddle}}，即量測正中央那個半填滿的標記，會在量測中間放一個點，例如圓孔的中心。它也能從一個點開始量測：捲尺吸附參考點就像吸附角一樣。
 - 拖曳形狀時，它的邊與中心會吸附到點，就像吸附到其他形狀一樣（{{ui:workspace.objectSnap}}）。角尺也會吸附到點。
@@ -136,6 +138,8 @@ summary: 捲尺、標尺與角尺，到原點的距離，附著在零件上的�
 - AI 可以用 `layerling_add_reference_points`、`layerling_list_reference_points` 和 `layerling_remove_reference_points` 標記、列出與移除它們。
 
 **輔助線：** 在實體上按右鍵並選擇 {{ui:contextMenu.guideLine}}，即可平行於頂面的一條或多條邊放置虛線輔助線，並設定公釐偏移（正值 = 向內，負值 = 向外，0 = 在邊上）。輔助線延伸至目前列印板邊緣，絕不列印，並與參考點一起顯示或隱藏（{{ui:visibility.notes}}）。拖曳或調整形狀大小時，其邊緣與中心會吸附到輔助線上，兩條輔助線的交點也會作為吸附點。點擊輔助線的橘色控制點可檢視或刪除它，或使用 {{ui:contextMenu.removeAllGuideLines}}。AI 可透過 `layerling_add_guide_lines`、`layerling_list_guide_lines` 與 `layerling_remove_guide_lines` 新增、列出和刪除輔助線。
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## 參考圖片
 

@@ -20,11 +20,11 @@ import {
   type StepperSolid,
   type StepperSolidRole,
 } from "@/lib/stepperMotors";
-import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /** The parts' colours: aluminium caps round the dark laminations, a white socket; what reaches out in orange, so it shows what it cuts. */
-const PART_COLORS: Record<StepperSolidRole, string> = {
+export const STEPPER_PART_COLORS: Record<StepperSolidRole, string> = {
   cap: "#b4b8be",
   core: "#2b2c30",
   metal: "#d5d8dc",
@@ -34,7 +34,7 @@ const PART_COLORS: Record<StepperSolidRole, string> = {
   pin: "#d4af37",
   reach: "#e08a3c",
 };
-const MOTOR_COLOR = PART_COLORS.core;
+const MOTOR_COLOR = STEPPER_PART_COLORS.core;
 
 function asset(kind: ShapeKind) {
   const found = toolbarShapeAssets.find((entry) => entry.kind === kind && entry.id === kind) ?? toolbarShapeAssets.find((entry) => entry.kind === kind);
@@ -92,7 +92,7 @@ export async function stepperMotorShape(input: StepperMotorSettings, triangleLim
     ...await partShape(solid, toX, toZ, triangleLimit),
     id: createLocalId("motor-part"),
     name: solid.name,
-    color: PART_COLORS[solid.role],
+    color: STEPPER_PART_COLORS[solid.role],
     hole: false,
   })));
   const group = groupedShape(parts);
@@ -155,7 +155,7 @@ export async function regeneratedStepperMotorShape(old: WorkplaneShape, settings
       else if (Math.abs(rear) < 0.01) place.elevation = stepperSolidsExtent(stepperMotorSolids(next)).bottom;
     }
   }
-  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, {
+  const placed = {
     ...built,
     id: old.id,
     name: ownName ? old.name : built.name,
@@ -174,5 +174,6 @@ export async function regeneratedStepperMotorShape(old: WorkplaneShape, settings
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
     ...(old.formulas ? { formulas: old.formulas } : {}),
-  })));
+  };
+  return canonicalizeShape(carryShapePivot(old, carryPreservedShapeMetadata(old, old.hole ? withHoleMode(placed, true) : placed)));
 }

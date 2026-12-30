@@ -27,7 +27,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, clampShellShelfHeight, shellShelfEntry, she
 import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, normalizeShellClearance, shellOpenSides } from "@/lib/shellLimits";
 import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
-import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellSolidOutwardClear, shellSolidWithCavity, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
+import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, hasHorizontalFlatFace, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellSolidOutwardClear, shellSolidWithCavity, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
 import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
@@ -433,21 +433,35 @@ function reconstructOwnSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     }
   }
   if (part.thread) {
-    try {
-      const placed = withSolidHandles(cad, (own) => applyCadTransform(cad, own(threadPartSolid(cad, part.thread!)), part.thread!.transform));
+    const buildExactThread = (retrySew: boolean) => {
+      const placed = withSolidHandles(cad, (own) => applyCadTransform(cad, own(threadPartSolid(cad, part.thread!, { retrySew })), part.thread!.transform));
       if (!cadShapeIsValid(cad, placed)) throw new Error("The exact thread body is not valid after placing it");
-      const mismatch = cadProfileSolidMismatch(cad, placed, part.thread.expected);
+      const mismatch = cadProfileSolidMismatch(cad, placed, part.thread!.expected);
       if (mismatch) throw new Error(`The exact thread body does not match the shape (${mismatch})`);
+      return placed;
+    };
+    try {
+      const placed = buildExactThread(false);
       exactProfileBodiesUsed += 1;
       return placed;
     } catch (error) {
-      // As for a profile: with its mesh along, the part goes the way it always went.
+      // As for a profile: with its mesh along, the part goes the way it always went (keeping
+      // stored mesh edge numbers on saved designs). When the mesh was omitted as too dense (e.g.
+      // 16/32/48 TPI inch threads like UNEF), retry with `retrySew` instead of failing outright.
       if (isFatalKernelFault(error)) throw error;
       // What the failed try made is let go before the next way is taken: nothing of it is kept.
       releaseSince(cad, mark);
       if (!part.positions || !part.indices) {
-        const reason = error instanceof Error ? error.message : String(error ?? "");
-        throw new Error(`This thread could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
+        try {
+          const placed = buildExactThread(true);
+          exactProfileBodiesUsed += 1;
+          return placed;
+        } catch (retryError) {
+          if (isFatalKernelFault(retryError)) throw retryError;
+          releaseSince(cad, mark);
+          const reason = retryError instanceof Error ? retryError.message : String(retryError ?? "");
+          throw new Error(`This thread could not be built as an exact body, and its mesh is too dense for edge treatment. ${reason}`.trim());
+        }
       }
     }
   }
@@ -1166,6 +1180,11 @@ function tidiedKeepingMeshClosed(cad: OcctKernel, body: ShapeHandle) {
   });
 }
 
+/** Whether "Sides only" holds any horizontal flat face on `solid`; without one, it takes the ordinary offset way (#3195). */
+function sidewaysAppliesTo(cad: OcctKernel, solid: ShapeHandle, request: Extract<CadModifierWorkerRequest, { type: "preview" }>) {
+  return request.offsetSideways === true && hasHorizontalFlatFace(cad, solid);
+}
+
 /**
  * The group held now grown part by part (lib/cadShell.ts, offsetPartsJoined), when the kernel cannot grow it as one body
  * (Discussion #2761). Null for a single part, for a shrink, and for a group that mixes solids and holes.
@@ -1175,17 +1194,23 @@ function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerR
   const holes = parts.filter((part) => part.hole).length;
   if (request.offsetShrink || baseShape === null || parts.length < 2 || (holes > 0 && holes < parts.length)) return null;
   try {
-    const toruses = new Map<ShapeHandle, ShapeHandle>();
+    const toruses = new Map<ShapeHandle, CadModifierPrimitivePart>();
     const solids = parts.flatMap((part) => {
       const built = reconstructSolid(cad, { ...part, hole: false });
-      const torus = request.offsetSideways ? null : plainTorusOf([part]);
-      const radii = torus ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale) : null;
-      if (torus && radii) toruses.set(built, reconstructPrimitiveSolid(cad, { ...torus.primitive, ...radii }));
+      const torus = plainTorusOf([part]);
+      const radii = torus && !sidewaysAppliesTo(cad, built, request)
+        ? offsetTorusRadii(torus.primitive.majorRadius, torus.primitive.minorRadius, request.amount, false, torus.scale)
+        : null;
+      if (torus && radii) toruses.set(built, { ...torus.primitive, ...radii });
       return cad.isSolid(built) ? [built] : cad.getSubShapes(built, "solid");
     });
     const soFar: JoinedSoFar = { quick: true };
     return offsetPartsJoined(cad, baseShape, solids, request.amount, request.offsetSideways === true,
-      (solid) => toruses.get(solid) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges),
+      (solid) => {
+        const grownTorus = toruses.get(solid);
+        if (grownTorus) return reconstructPrimitiveSolid(cad, grownTorus);
+        return (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges);
+      },
       (a, b) => tidiedKeepingCutMeshClosed(cad, checkedFuse(cad, a, b, cadShapeIsValid, soFar), cadShapeIsValid));
   } catch (error) {
     if (isFatalKernelFault(error)) throw error;
@@ -1559,6 +1584,8 @@ function verwirfKernel(cad: OcctKernel | null) {
   pulleyShellPlan = null;
   offsetTorus = null;
   shapedPart = null;
+  turnedRims = undefined;
+  clearMouldingRunCache();
   // The body's meshes go with the kernel: only a size search that restarts it keeps them, and puts them back.
   lastPrepare = null;
 }
@@ -1602,8 +1629,8 @@ function treatEdgesTimed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle
     });
   }
   if (request.kind === "fillet" && request.concave) return concaveFilletSolid(cad, solid, edges, request.amount);
-  // A "negative" fillet or chamfer (Discussion #2775) runs the edge out into a foot instead of cutting it back.
-  if ((request.kind === "fillet" || request.kind === "chamfer") && request.outward) return outwardEdgeSolid(cad, solid, edges, request.amount, request.kind === "chamfer");
+  // A "negative" fillet or chamfer (Discussion #2775, #3214) runs the edge out into a foot instead of cutting it back.
+  if ((request.kind === "fillet" || request.kind === "chamfer") && request.outward) return outwardEdgeSolid(cad, solid, edges, request.amount, request.kind === "chamfer", request.chamferAngle);
   if (request.kind === "fillet") return cad.fillet(solid, edges, request.amount);
   if (request.kind === "chamfillet") return chamfilletSolid(cad, solid, edges, request.amount, request.chamferAngle);
   return Math.abs(request.chamferAngle - 45) < 0.001
@@ -2189,7 +2216,9 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     lastPrepare = null;
     threadShellCore = null;
     offsetTorus = null;
-  shapedPart = null;
+    shapedPart = null;
+    turnedRims = undefined;
+    clearMouldingRunCache();
     baseShape = null;
     baseSolids = [];
     edgeHandles = [];
@@ -2421,7 +2450,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
           if (divided !== component) activeCad.release(component);
           component = divided;
         }
-      } else if (request.kind === "offset" && offsetTorus && !request.offsetSideways && baseSolids.length === 1) {
+      } else if (request.kind === "offset" && offsetTorus && baseSolids.length === 1 && !sidewaysAppliesTo(activeCad, solid, request)) {
         // The kernel's offset of a torus fails once the tube grows wider than the ring (#2187); the offset of a torus
         // is the torus with the tube grown by the distance, the same with round or sharp corners.
         const { primitive, scale } = offsetTorus;
@@ -2431,7 +2460,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
       } else if (request.kind === "offset") {
         try {
           // Grown with sharp edges a body without rims stays sharp: that is left to the kernel.
-          const own = shapedPart && baseSolids.length === 1 && !request.offsetSideways && (request.offsetShrink || request.shellEdges !== "sharp") ? shapedPart : null;
+          const own = shapedPart && baseSolids.length === 1 && (request.offsetShrink || request.shellEdges !== "sharp") && !sidewaysAppliesTo(activeCad, solid, request) ? shapedPart : null;
           component = (own && movedShapedCylinderPart(activeCad, own, request.offsetShrink ? -request.amount : request.amount)) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges);
         } catch (error) {
           if (isFatalKernelFault(error)) throw error;

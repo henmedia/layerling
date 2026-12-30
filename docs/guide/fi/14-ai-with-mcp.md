@@ -141,8 +141,8 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_change_edge_treatment` | antaa kappaleessa jo olevalle viisteelle tai pyöristykselle uuden koon; uudemmat asetetaan uudelleen |
 | `layerling_add_moulding` | asettaa räystäslistan, jalkalistan tai kehyksen valittuja särmiä pitkin omaksi kappaleekseen |
 | `layerling_hollow_object` | kovertaa kappaleen ontoksi tasapaksuisella seinämällä |
-| `layerling_cut_out` | leikkaa yhden tai useamman kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osat jäävät paikalleen (`partId` tai `partIds`), ja välyksen verran kasvatetut kopiot vähennetään toisesta kappaleesta; asetuksella `keepBoth` (yhdelle osalle) osa toimii leikkausmuotona ja kappale leikataan paikalleen kahteen osaan |
-| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi tai syvyyteen `depth` mm; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta |
+| `layerling_cut_out` | leikkaa yhden tai useamman kiinteän kappaleen pois toisesta niin, että ne sopivat yhteen: osat jäävät paikalleen (`partId` tai `partIds`), ja välyksen verran kasvatetut kopiot vähennetään toisesta kappaleesta; asetuksella `keepBoth` (yhdelle osalle) osa toimii leikkausmuotona ja kappale leikataan paikalleen kahteen osaan; `removeLoose` poistaa myös onton leikkurin sisälle jäävät irralliset palat |
+| `layerling_punch` | lävistää yhden kiinteän kappaleen x-, y- tai z-suunnassa nähdyn ääriviivan suoraan toisen kappaleen läpi tai syvyyteen `depth` mm; lävistin jää paikalleen eikä sen tarvitse koskettaa toista kappaletta; läpileikkauksessa `removeLoose` poistaa onton ääriviivan sisälle jäävät irralliset ytimet |
 | `layerling_break_bricks` | rikkoo irtotiiliseinän raunioksi kohdasta, jonka toinen kappale peittää |
 | `layerling_offset_object` | rakentaa puristussovitteen välyksen: kasvattaa tai kutistaa kiinteää kappaletta, lisää kasvatetun kopion reikänä tai siirtää vain sivuja |
 | `layerling_list_faces` | luettelee tarkan kappaleen pinnat |
@@ -157,6 +157,8 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_create_sbc_board` | asettaa SBC-piirilevyn todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.sbcBoard}} – 27 piirilevyä, mukaan lukien Raspberry Pi, Pico, Arduino, ESP32 ja BIGTREETECH Pi – reikineen ja liittimineen, reunaliittimien välyksineen, annettuun paikkaan sekä tarvittaessa reikänä kotelon leikkaamista varten |
 | `layerling_create_fan` | asettaa tuulettimen todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.fan}} – 16 radiaalipuhallinta ja aksiaalituuletinta (kuten 5015-radiaalipuhallin tai 30 x 10 -aksiaalituuletin); sen imuaukko, poistoaukko ja ruuvinreiät voivat ulottua ulos leikkaamaan seinämän läpi |
 | `layerling_create_stepper_motor` | asettaa askelmoottorin todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.stepperMotor}} – NEMA 17, jonka runko on 20, 34, 40, 48 tai 60 mm pitkä; sen ohjausolake, ruuvinreiät ja liitin voivat ulottua ulos leikkaamaan seinämän läpi |
+| `layerling_create_linear_rail` | asettaa oikean kokoisen lineaarijohteen, kuten {{ui:shape.linearRail}} muotokirjastossa - MGN9 tai MGN12, pituus 50–1500 mm; reikänä se leikkaa paikkansa ja ruuvinreikänsä |
+| `layerling_create_linear_carriage` | asettaa tällaisen johteen vaunun - MGN9C, MGN9H, MGN12C tai MGN12H; parametrilla `rail` se istuu kyseisellä johteella ja liukuu sitä pitkin |
 | `layerling_create_folding_handle` | asettaa taittuvan kantokahvan, kuten muotokirjaston muoto {{ui:shape.foldingHandle}}: paikalleen tulostuvana korvakkeineen ja tappeineen, pinnalle tai omaan kaukaloonsa upotettuna |
 | `layerling_create_french_cleat` | asettaa French cleatin, kuten {{ui:shape.frenchCleat}} muotokirjastossa: listan seinään, listan esineeseen tai molemmat, vinolla reunalla ja kartioupotetuilla ruuvinrei'illä |
 | `layerling_create_energy_chain` | asettaa kaapeliketjun, kuten {{ui:shape.energyChain}} muotokirjastossa: lenkit spiraalissa yhtenä kappaleena tulostettuina, 10 × 15 tai 15 × 20, haluttaessa päätekappaleineen ja luukkuineen |
@@ -188,7 +190,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_simplify_mesh` | vähentää tuodun verkon kolmiomäärää prosenttiosuuteen tai tiettyyn kolmiomäärään |
 | `layerling_make_exact` | muuntaa tuodun verkon tarkaksi CAD-kappaleeksi: tasoista, sylintereistä, kartioista, palloista ja toruksista tulee oikeita pintoja, jotta särmät pyöristyvät siististi ja STEP-vienti säilyttää ne |
 | `layerling_save_custom_shape` | tallentaa kappaleita omaksi muodoksi palvelimelle tai selaimeen muihin suunnitelmiin lisättäväksi |
-| `layerling_new_design_from_selection` | luo uuden mallin vain valituista kappaleista (tai `ids`) ja jättää avoimen mallin ennalleen |
+| `layerling_new_design_from_selection` | luo uuden mallin vain valituista kappaleista (tai `ids`) nykyisellä näkymällä; valinnainen `remove: true` poistaa kopioidut kappaleet avoimesta mallista yhdellä kumoamisaskeleella tallennuksen jälkeen |
 | `layerling_list_custom_shapes` | luettelee palvelimella ja selaimessa olevat omat muodot |
 | `layerling_insert_custom_shape` | lisää oman muodon avoinna olevaan suunnitelmaan, halutessasi tiettyyn x/z-kohtaan |
 | `layerling_delete_custom_shape` | poistaa oman muodon; suunnitelmiin lisätyt kappaleet säilyvät |

@@ -132,13 +132,13 @@ function parseFractionInput(value: string) {
   const text = normalizeNumericChars(value).trim().replace(/ /g, " ");
   // A whole number and its fraction are joined by spaces or by one hyphen standing alone ("1-5/8"), and the hyphen
   // only before a proper inch fraction: "2 - 5/8", "20-6/2" and "100 - 10/2" are differences (Antigravity round 33).
-  const vulgar = /^(-?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
-  if (vulgar) return (vulgar[1] ? -1 : 1) * (Number(vulgar[2] ?? 0) + VULGAR_FRACTIONS[vulgar[4]]);
-  const plain = /^(-?)(?:(\d+)(\s+|-))?(\d+)\/(\d+)$/.exec(text);
+  const vulgar = /^([+-]?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
+  if (vulgar) return (vulgar[1] === "-" ? -1 : 1) * (Number(vulgar[2] ?? 0) + VULGAR_FRACTIONS[vulgar[4]]);
+  const plain = /^([+-]?)(?:(\d+)(\s+|-))?(\d+)\/(\d+)$/.exec(text);
   if (!plain || Number(plain[5]) === 0) return null;
   const [numerator, denominator] = [Number(plain[4]), Number(plain[5])];
   if (plain[3] === "-" && !(numerator > 0 && numerator < denominator && [2, 4, 8, 16, 32, 64].includes(denominator))) return null;
-  return (plain[1] ? -1 : 1) * (Number(plain[2] ?? 0) + numerator / denominator);
+  return (plain[1] === "-" ? -1 : 1) * (Number(plain[2] ?? 0) + numerator / denominator);
 }
 
 /**
@@ -295,7 +295,7 @@ const UNIT_BEHIND_BRACKET = new RegExp(`(${TYPED_UNIT})\\s*`, "iy");
 const HAS_UNIT = new RegExp(`[\\d.,)\\u00bd\\u00bc\\u00be\\u215b-\\u215e]\\s*${TYPED_UNIT}`, "i");
 const LENGTH_ALONE = new RegExp(`^(?:[+-]\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)+$`, "i");
 // 1-5/8 in and 5' 6-1/2": the hyphen joins where the length stands alone; inside a sum it is a minus, as without a unit.
-const HYPHENED_FRACTION = new RegExp(`^((?:-\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}$)`, "i");
+const HYPHENED_FRACTION = new RegExp(`^((?:[+-]\\s*)?(?:${TYPED_QUANTITY}\\s*${TYPED_UNIT}\\s*)?)(\\d+-(?:\\d+\\/\\d+|[\\u00bd\\u00bc\\u00be\\u215b-\\u215e]))(?=\\s*${TYPED_UNIT}$)`, "i");
 
 function typedUnitMillimeters(unit: string) {
   return TYPED_LENGTH_UNITS.find(([spellings]) => new RegExp(`^(?:${spellings})$`, "i").test(unit))?.[1] ?? Number.NaN;
@@ -512,6 +512,11 @@ export function setLengthUnit(workspace: Pick<WorkplaneWorkspaceSettings, "units
   lengthUnit = { units: workspace.units, scale: workspace.scale, inchFormat: workspace.inchFormat };
 }
 
+/** The display unit (label and mm per unit) the workplane labels are shown in right now. */
+export function currentLengthDisplayUnit(): LengthDisplayUnit {
+  return lengthDisplayUnit(lengthUnit);
+}
+
 /** The label of the unit the workplane labels are shown in right now ("mm", "in", ...). */
 export function currentLengthUnitLabel() {
   return lengthDisplayUnit(lengthUnit).label;
@@ -520,6 +525,11 @@ export function currentLengthUnitLabel() {
 /** Whether inches read as fractions: the default, unless the workspace asks for decimals. */
 export function showsInchFractions(workspace: { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] }) {
   return workspace.inchFormat !== "decimal";
+}
+
+/** Whether the active workplane/sketch length unit currently formats inches as fractions. */
+export function currentShowsInchFractions() {
+  return showsInchFractions(lengthUnit);
 }
 
 /** Smallest positive distance (in mm) that does not format as zero in the active workspace length unit at `accuracy`. */
@@ -566,7 +576,10 @@ export function formatLengthWithUnit(
 ) {
   const unit = lengthDisplayUnit(workspace);
   const shown = valueMm / unit.millimetersPerUnit;
-  if (unit.label === "in" && showsInchFractions(workspace)) return `${formatFractionalInches(shown)} ${unit.label}`;
+  if (unit.label === "in" && showsInchFractions(workspace)) {
+    const fraction = formatFractionalInches(shown);
+    if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return `${fraction} ${unit.label}`;
+  }
   let decimals = Math.max(unit.label === "mm" ? 1 : 2, workspace.accuracy);
   if (Math.abs(shown) >= 0.5e-6) {
     while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
@@ -586,9 +599,18 @@ export function formatLengthShort(
 ) {
   const unit = lengthDisplayUnit(workspace);
   const shown = valueMm / unit.millimetersPerUnit;
-  if (unit.label === "in" && showsInchFractions(workspace)) return formatFractionalInches(Math.round(shown * 8) / 8);
-  const rounded = unit.label === "mm" ? Math.round(shown) : Number(shown.toFixed(2));
-  return (Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
+  if (unit.label === "in" && showsInchFractions(workspace)) {
+    const eighth = Math.round(shown * 8) / 8;
+    if (eighth !== 0 || Math.abs(shown) < 0.5e-6) return formatFractionalInches(eighth);
+    const sixtyFourth = formatFractionalInches(shown);
+    if (sixtyFourth !== "0") return sixtyFourth;
+  }
+  let decimals = unit.label === "mm" ? 0 : 2;
+  if (Math.abs(shown) >= 0.5e-6) {
+    while (decimals < 6 && Math.abs(shown) < 0.5 * 10 ** -decimals) decimals += 1;
+  }
+  const rounded = Number(shown.toFixed(decimals));
+  return (Object.is(rounded, -0) ? 0 : rounded).toLocaleString(numberLocale(), { maximumFractionDigits: Math.max(2, decimals) });
 }
 
 /** {@link formatLengthShort} in the unit the workplane labels are shown in right now, for the labels drawn over the view. */

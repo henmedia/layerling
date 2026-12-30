@@ -1221,6 +1221,10 @@ export function turningKnobPlan(fields: TurningKnobFields = {}): TurningKnobPlan
   };
 }
 
+/** A split, rounded, hollowed or cut knob: a body of its own that stretches with its box, no longer built from the settings. */
+export const isBakedTurningKnob = (shape: Partial<WorkplaneShape>) =>
+  Boolean(shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length);
+
 /** Extracts the turning knob fields from a WorkplaneShape. */
 export function turningKnobFieldsOf(shape: Partial<WorkplaneShape>): TurningKnobFields {
   const fields: TurningKnobFields = { height: shape.height };
@@ -1383,6 +1387,7 @@ export function turningKnobMcpUpdatePatch(
   patch: Partial<WorkplaneShape>,
   params: Record<string, unknown>,
 ): Partial<WorkplaneShape> {
+  if (isBakedTurningKnob(target)) return patch;
   validateTurningKnobMcpParams(params);
   const gripChanged = typeof patch.turningKnobGrip === "string" && patch.turningKnobGrip !== target.turningKnobGrip;
   const base: Partial<WorkplaneShape> = gripChanged
@@ -1422,7 +1427,7 @@ export function turningKnobMcpUpdatePatch(
  * - Centre hardware never shrinks; stops at the conflict limit.
  */
 export function turningKnobSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
-  if (shape.kind !== "turningKnob") return patch;
+  if (shape.kind !== "turningKnob" || isBakedTurningKnob(shape)) return patch;
   const current = turningKnobPlan(turningKnobFieldsOf(shape));
   const edits: Partial<WorkplaneShape> = {};
 
@@ -1487,6 +1492,7 @@ export function turningKnobSizedPatch(shape: WorkplaneShape, patch: Partial<Work
  * keeping bought-part centre measures fixed and enforcing the conflict chain.
  */
 export function turningKnobScaledPatch(shape: WorkplaneShape, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Partial<WorkplaneShape> {
+  if (isBakedTurningKnob(shape)) return {};
   const current = turningKnobPlan(turningKnobFieldsOf(shape));
   const radialScale = Math.sqrt(Math.max(1e-4, scaleX * scaleZ));
   const edits: Partial<WorkplaneShape> = {

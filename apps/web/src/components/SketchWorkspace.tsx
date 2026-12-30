@@ -16,11 +16,14 @@ import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { keepFocusFromPress, releaseControlForView, releaseNonTextControl } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
-import { SnapGridControl } from "@/components/workplane/ShapeInspector";
-import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
+import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
 import { SketchNotes } from "@/components/SketchNotes";
 import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
+import { StepButton } from "@/components/workplane/StepButton";
+import { useSimpleMode } from "@/lib/useSimpleMode";
+import { STEP_LIMIT_EPS, snapStepFromTinyFloor, useStepHold } from "@/lib/useStepHold";
+import { stepButtonBaseStep, wheelNextValue, wheelValueFactor } from "@/lib/wheelValueStep";
 import { pointerOwnsDrag, useHeldPointers } from "@/components/workplane/TransformOverlay";
 import { setDetail } from "@/lib/detailLevel";
 import { useDetailLevel, useDetailPeekKey } from "@/lib/useDetailLevel";
@@ -44,12 +47,14 @@ import { shownNumber, t, tPlural } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { currentLengthUnitLabel, formatLengthMm, lengthDisplayUnit, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
+import { currentLengthDisplayUnit, currentLengthUnitLabel, currentShowsInchFractions, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
+import { DEFAULT_SKETCH_EXTRUDE_HEIGHT, formatSketchExtrudeHeight, isSketchExtrudeHeight, MAX_SKETCH_EXTRUDE_HEIGHT, MIN_SKETCH_EXTRUDE_HEIGHT, parseSketchExtrudeHeightMm, type SketchExtrudeHeightWorkspace } from "@/lib/sketchExtrudeHeight";
 import { applySegmentDimension, SEGMENT_DIMENSION_CENTER } from "@/lib/sketchDimensions";
 import { applyCornerAngle, sketchCornerAt, type CornerTurn, type SketchCorner } from "@/lib/sketchAngles";
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import { BEND_PICK_PX, BEND_POINT_PRIORITY_PX, bendPointOnSegment, bendSketchSegment, canBendSketchSegment, pickBendSegment } from "@/lib/sketchSegmentBend";
-import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, sketchZeroLineStyle, workplaneGridLayout } from "@/lib/workplaneGrid";
+import { sketchSheetColors } from "@/lib/sketchSheetColors";
+import { sketchZeroLineStyle, workplaneGridLayout } from "@/lib/workplaneGrid";
 import { sketchPartsInFrame } from "@/lib/sketchFrameParts";
 import { closestPointOnSketchSegment, type SketchSegmentPlacement } from "@/lib/sketchPointRefinement";
 import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MANUAL_MAX_ZOOM, SKETCH_MAX_ZOOM, SKETCH_WHEEL_ZOOM_BOOST, SKETCH_MIN_ZOOM, sketchPinchZoomFactor, sketchWheelZoomFactor, zoomSketchViewAt, type SketchView } from "@/lib/sketchPointerControls";
@@ -84,6 +89,7 @@ import { displayY, insideZ } from "@/lib/displayAxes";
 import { axisLockForKey, lockSketchPoint, toggleAxisLock, type AxisLock } from "@/lib/axisLock";
 import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchAltDragCopies, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMoveImages, sketchSelectionMovePointIds, toggleSketchSelectionGroup, withMovedSketchParts, type SketchImagePlace, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
 import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdges, orderedPaths, pathEdges, type DisplayPath, type PlaneEdge } from "@/lib/sketchPaths";
+import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { capturePointer } from "@/lib/pointerCapture";
 import { pointerReach } from "@/lib/pointerReach";
 import { isSecondPress, type Press } from "@/lib/pressFollowUp";
@@ -91,7 +97,7 @@ import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { noteSpaceMouseViewCamera, useSpaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { useMiddleClick } from "@/lib/middleClick";
-import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
+import { sketchBoardSize, sketchFarthestReach, sketchGridDisplayStep, sketchMinZoom, sketchPointerReach, sketchReferenceExtents } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
 import { alignPointOnAxis, constrainToAngleWithAlignment, sketchLineAngle, sketchPolarPoint, splitTypedLine } from "@/lib/sketchPolar";
 import { canSplitSketchPoint } from "@/lib/sketchSmoothHandles";
@@ -122,6 +128,9 @@ type SketchWorkspaceProps = {
   onOperationChange?: (operation: SketchOperation) => void;
   /** What the sketch is for, instead of the kind of body it makes: the curve of a text (Discussion #1853). */
   modeBadge?: string;
+  /** Extrusion height (in mm) edited directly in the sketch badge (#3200). */
+  extrudeHeight?: number;
+  onExtrudeHeightChange?: (height: number) => void;
   /** Which edge of a swept section runs along the path, from the badge at the top (#732). */
   onSweepAnchorChange?: (anchor: SweepAnchor) => void;
   onSweepEndSizeChange?: (size: number) => void;
@@ -970,6 +979,8 @@ export function SketchWorkspace({
   operation = "extrude",
   onOperationChange,
   modeBadge,
+  extrudeHeight = DEFAULT_SKETCH_EXTRUDE_HEIGHT,
+  onExtrudeHeightChange,
   onSweepAnchorChange,
   onSweepEndSizeChange,
   revolvePreviewPositions = null,
@@ -1185,7 +1196,7 @@ export function SketchWorkspace({
   };
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
   // between two renders, and its preview drawn straight into the polyline, without rendering the workspace.
-  const freehandRef = useRef<{ pointerId: number; buttonBit: number; samples: Array<{ x: number; z: number }> } | null>(null);
+  const freehandRef = useRef<{ pointerId: number; pointerType: string; buttonBit: number; samples: Array<{ x: number; z: number }> } | null>(null);
   // The pointers down now: a drag whose pointer went up where its end never arrived does not hold the plate (round 28).
   const pointersHeldRef = useRef<Set<number>>(new Set());
   useHeldPointers(pointersHeldRef);
@@ -1445,7 +1456,7 @@ export function SketchWorkspace({
     return images;
   }, [displayProfile.images, keyNudge, pointerAction, profile.images]);
   const pointById = useMemo(() => new Map(displayProfile.points.map((point) => [point.id, point])), [displayProfile.points]);
-  const paths = useMemo(() => orderedPaths(displayProfile), [displayProfile]);
+  const paths = useMemo(() => orderedCadSketchPaths(displayProfile), [displayProfile]);
   // Which outlines are bodies and which their holes changes with the lines only, not with the pointer.
   const fillRegions = useMemo(() => closedPathRegions(paths), [paths]);
   const closedEdges = useMemo(() => pathEdges(paths.filter((path) => path.closed)), [paths]);
@@ -1615,7 +1626,7 @@ export function SketchWorkspace({
   const mirrorButton = onMirror ? (
     <>
       <span className="sketch-point-divider" />
-      <button type="button" title={t("sketch.mirrorHint")} onClick={() => setMirrorOpen(true)}><CaretsToAxisDashedVertical /><span>{t("sketch.mirror")}</span></button>
+      <button type="button" data-tool-card="sketch-mirror" title={t("sketch.mirrorHint")} onClick={() => setMirrorOpen(true)}><CaretsToAxisDashedVertical /><span>{t("sketch.mirror")}</span></button>
     </>
   ) : null;
 
@@ -1864,11 +1875,41 @@ export function SketchWorkspace({
   // Counted from the origin, like the plate's own grid: a stronger line every
   // fifth millimetre step, or on every whole inch.
   const gridLineClass = (value: number) => (Math.abs(value) < 0.0001 ? "axis" : Math.round(value / gridStep) % gridLayout.majorInterval === 0 ? "major" : "minor");
-  // The plate grows with the sketch, in whole major grid steps (#1177): a profile moved off the workplane, for the
-  // wide radius of a revolve, stays on the grid, and the pointer reaches a workplane further still.
+  // An imported mesh's outline from above needs the kernel: drawn again when it has loaded.
+  const [kernelRevision, setKernelRevision] = useState(() => manifoldRevision());
+  useEffect(() => onManifoldReady(() => setKernelRevision(manifoldRevision())), []);
+  // Worked out when a body is first drawn, not for all of them on opening the sketch: hidden bodies and the ones shown by their
+  // section are never drawn from it, and a large hidden mesh held the sketch up (Antigravity, round 34).
+  const referenceFootprints = useMemo(() => {
+    const found = new Map<string, SketchReferenceFootprint | null>();
+    const byId = new Map(referenceShapes.map((shape) => [shape.id, shape]));
+    return {
+      get(id: string) {
+        if (found.has(id)) return found.get(id) ?? null;
+        const shape = byId.get(id);
+        const footprint = shape ? importedMeshFootprint(shape) ?? shapeMeshFootprint(shape) : null;
+        found.set(id, footprint);
+        return footprint;
+      },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- kernelRevision only asks for the outlines again
+  }, [referenceShapes, kernelRevision]);
+  const referenceExtents = useMemo(
+    () => sketchReferenceExtents(referenceShapes, {
+      partsHidden,
+      slices: referenceSlices,
+      pictures: referencePictures,
+      footprintOf: (shape) => referenceFootprints.get(shape.id),
+      isRound: isRoundReference,
+    }),
+    [partsHidden, referenceFootprints, referencePictures, referenceShapes, referenceSlices],
+  );
+  // The plate grows with the sketch and visible reference bodies, in whole major grid steps (#1177, #3223): a
+  // profile moved off the workplane or a large body behind the sketch stays on the grid, and the pointer reaches
+  // a workplane further still.
   const board = useMemo(
-    () => sketchBoardSize(workspace, profile, gridStep * gridLayout.majorInterval),
-    [gridLayout.majorInterval, gridStep, profile, workspace],
+    () => sketchBoardSize(workspace, profile, gridStep * gridLayout.majorInterval, referenceExtents),
+    [gridLayout.majorInterval, gridStep, profile, referenceExtents, workspace],
   );
   const reach = sketchPointerReach(workspace, board);
   // Typed coordinates (#1250): a clicked handle shows where it lies from its own point, a single selected point where it
@@ -1946,18 +1987,26 @@ export function SketchWorkspace({
     );
   };
   const minZoom = sketchMinZoom(workspace, board, SKETCH_MIN_ZOOM);
+  const displayGridStep = sketchGridDisplayStep(gridStep, gridLayout.majorInterval, screenUnit, view.zoom, SKETCH_MIN_ZOOM);
   const verticalLines = useMemo(() => {
     const lines: number[] = [];
-    const start = Math.ceil((-board.width / 2) / gridStep) * gridStep;
-    for (let x = start; x <= board.width / 2 + 0.0001; x += gridStep) lines.push(Number(x.toFixed(6)));
+    const start = Math.ceil((-board.width / 2) / displayGridStep) * displayGridStep;
+    for (let x = start; x <= board.width / 2 + 0.0001; x += displayGridStep) lines.push(Number(x.toFixed(6)));
     return lines;
-  }, [gridStep, board.width]);
+  }, [displayGridStep, board.width]);
   const horizontalLines = useMemo(() => {
     const lines: number[] = [];
-    const start = Math.ceil((-board.depth / 2) / gridStep) * gridStep;
-    for (let z = start; z <= board.depth / 2 + 0.0001; z += gridStep) lines.push(Number(z.toFixed(6)));
+    const start = Math.ceil((-board.depth / 2) / displayGridStep) * displayGridStep;
+    for (let z = start; z <= board.depth / 2 + 0.0001; z += displayGridStep) lines.push(Number(z.toFixed(6)));
     return lines;
-  }, [gridStep, board.depth]);
+  }, [displayGridStep, board.depth]);
+  // Kept between renders: a plate grown by a large body has thousands of lines, and every move of the pointer renders the sketch (#3223).
+  const gridLines = useMemo(() => (
+    <g className="sketch-grid" pointerEvents="none">
+      {verticalLines.map((x) => <line className={gridLineClass(x)} style={sketchZeroLineStyle(x, "y", workspace.showAxes)} key={`x-${x}`} x1={x} y1={-board.depth / 2} x2={x} y2={board.depth / 2} />)}
+      {horizontalLines.map((z) => <line className={gridLineClass(z)} style={sketchZeroLineStyle(z, "x", workspace.showAxes)} key={`z-${z}`} x1={-board.width / 2} y1={z} x2={board.width / 2} y2={z} />)}
+    </g>
+  ), [board.depth, board.width, gridLayout.majorInterval, gridStep, horizontalLines, verticalLines, workspace.showAxes]); // eslint-disable-line react-hooks/exhaustive-deps -- gridLineClass follows gridStep and majorInterval
 
   /** `toSketch`, the screen-to-sketch matrix, can be given when many points of one move are taken at once (a pen's coalesced events). */
   const unsnappedPointFromEvent = (event: { clientX: number; clientY: number }, toSketch?: DOMMatrix | null) => {
@@ -2269,10 +2318,34 @@ export function SketchWorkspace({
     // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
     // over nor starts one of its own (Antigravity, round 28).
     const held = (id: number) => pointersHeldRef.current.has(id);
+    const svg = svgRef.current;
+    // A touch freehand stroke yields to a pen (palm-before-pen) and cancels when a second finger lands (two-finger gesture).
+    const activeFreehand = freehandRef.current;
+    if (activeFreehand && activeFreehand.pointerType === "touch" && activeFreehand.pointerId !== event.pointerId && held(activeFreehand.pointerId)) {
+      if (svg?.hasPointerCapture(activeFreehand.pointerId)) svg.releasePointerCapture(activeFreehand.pointerId);
+      freehandRef.current = null;
+      freehandLineRef.current?.setAttribute("points", "");
+      if (event.pointerType === "touch") {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+    }
     if (!pointerOwnsDrag(pointerActionRef.current, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) {
       event.preventDefault();
       event.stopPropagation();
       return;
+    }
+    // An earlier pointer whose up/cancel was lost is no longer in pointersHeldRef: drop its orphaned drag or stroke
+    // so the fresh press can begin cleanly instead of being blocked by stale refs.
+    if (freehandRef.current && freehandRef.current.pointerId !== event.pointerId) {
+      if (svg?.hasPointerCapture(freehandRef.current.pointerId)) svg.releasePointerCapture(freehandRef.current.pointerId);
+      freehandRef.current = null;
+      freehandLineRef.current?.setAttribute("points", "");
+    }
+    if (pointerActionRef.current && pointerActionRef.current.pointerId !== event.pointerId) {
+      if (svg?.hasPointerCapture(pointerActionRef.current.pointerId)) svg.releasePointerCapture(pointerActionRef.current.pointerId);
+      setPointerAction(null);
     }
     // A number being typed is taken over, and drawn, before the press picks something else; panning the view leaves it.
     if (isPanOnlyPress(event)) releaseNonTextControl(event.currentTarget, event.target);
@@ -2314,13 +2387,13 @@ export function SketchWorkspace({
   // Freehand (#1280): the stroke starts wherever the pen goes down - on a line, a point or a picture
   // as well, so a template can be drawn over - and a finger is not moved onto the nearest point.
   const beginFreehand = (event: ReactPointerEvent<SVGSVGElement>) => {
-    if (event.button !== 0 || freehandRef.current || pointerAction) return;
+    if (event.button !== 0 || freehandRef.current || pointerActionRef.current) return;
     const at = unsnappedPointFromEvent(event);
     if (!at) return;
     event.preventDefault();
     event.stopPropagation();
     capturePointer(svgRef.current, event.pointerId);
-    freehandRef.current = { pointerId: event.pointerId, buttonBit: dragButtonBit(event), samples: [at] };
+    freehandRef.current = { pointerId: event.pointerId, pointerType: event.pointerType, buttonBit: dragButtonBit(event), samples: [at] };
     freehandLineRef.current?.setAttribute("points", `${at.x},${at.z}`);
   };
 
@@ -3680,25 +3753,6 @@ export function SketchWorkspace({
   })();
   // The corner whose angle is being typed, for the line that will turn.
   const editingCorner = editingAngle ? sketchCornerAt(displayProfile, editingAngle.pointId) : null;
-  // An imported mesh's outline from above needs the kernel: drawn again when it has loaded.
-  const [kernelRevision, setKernelRevision] = useState(() => manifoldRevision());
-  useEffect(() => onManifoldReady(() => setKernelRevision(manifoldRevision())), []);
-  // Worked out when a body is first drawn, not for all of them on opening the sketch: hidden bodies and the ones shown by their
-  // section are never drawn from it, and a large hidden mesh held the sketch up (Antigravity, round 34).
-  const referenceFootprints = useMemo(() => {
-    const found = new Map<string, SketchReferenceFootprint | null>();
-    const byId = new Map(referenceShapes.map((shape) => [shape.id, shape]));
-    return {
-      get(id: string) {
-        if (found.has(id)) return found.get(id) ?? null;
-        const shape = byId.get(id);
-        const footprint = shape ? importedMeshFootprint(shape) ?? shapeMeshFootprint(shape) : null;
-        found.set(id, footprint);
-        return footprint;
-      },
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- kernelRevision only asks for the outlines again
-  }, [referenceShapes, kernelRevision]);
   // The corners of the bodies shown underneath, in sketch coordinates: where a point snaps to them.
   const referenceSnapPoints = useMemo(() => {
     const points: Array<{ x: number; z: number }> = [];
@@ -3810,22 +3864,7 @@ export function SketchWorkspace({
     return point ? { point, snapped: snapTargets.some((target) => target.x === point.x && target.z === point.z) } : null;
   };
 
-  // Colours picked in the settings reach the light theme through variables; the stylesheet
-  // falls back to its own colours for what was not changed, and the dark themes ignore them.
-  const sketchColorStyle = {
-    ...(workspace.sketchBackground !== DEFAULT_SKETCH_BACKGROUND ? { "--sketch-bg": workspace.sketchBackground } : {}),
-    // The area under the grid, which had no setting of its own (#143).
-    ...(workspace.sketchPlateColor && workspace.sketchPlateColor !== DEFAULT_SKETCH_PLATE_COLOR ? { "--sketch-plate": workspace.sketchPlateColor } : {}),
-    ...(workspace.sketchGridColor !== DEFAULT_SKETCH_GRID_COLOR
-      ? {
-          "--sketch-grid-minor": `color-mix(in srgb, ${workspace.sketchGridColor} 46%, transparent)`,
-          "--sketch-grid-major": `color-mix(in srgb, ${workspace.sketchGridColor} 68%, transparent)`,
-          "--sketch-grid-axis": workspace.sketchGridColor,
-        }
-      : {}),
-    // A colour of their own for the darker lines is drawn as chosen, not thinned like the one made from the grid colour.
-    ...(workspace.sketchGridMajorColor ? { "--sketch-grid-major": workspace.sketchGridMajorColor } : {}),
-  } as CSSProperties;
+  const sketchColorStyle = sketchSheetColors(workspace) as CSSProperties;
 
   // The lines' and points' own handlers, the latest of them each time the sketch is drawn (see SketchEntityShapes).
   entityEvents.current = {
@@ -3972,6 +4011,9 @@ export function SketchWorkspace({
               </button>
             ))}
           </div>
+          {operation === "extrude" && onExtrudeHeightChange && !presentation ? (
+            <ExtrudeHeightField height={extrudeHeight} workspace={workspace} onChange={onExtrudeHeightChange} />
+          ) : null}
           {operation === "sweep" && onSweepAnchorChange ? (
             <select
               aria-label={t("sketch.sweepAnchorHint")}
@@ -4004,8 +4046,9 @@ export function SketchWorkspace({
         <CameraBarHandle move={cameraBarMove} collapsed={cameraBarCollapsed || cameraBarPeek.peeking} showName={cameraBarCollapsed} name={t("camera.controls")} showLabel={t("camera.show")} hideLabel={t("camera.hide")} onToggle={() => cameraBarPeek.toggle(() => setCameraBarCollapsed((folded) => !folded))} />
         {cameraBarCollapsed ? null : (<>
         {barShows("home") || barShows("focus") || barShows("scrollbars") ? <div className="camera-group">
-          {barShows("home") ? <button aria-label={t("sketch.resetView")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("sketch.resetView"), keys: comboLabel("Home") })} onClick={resetView}><Home size={24} strokeWidth={2.25} /></button> : null}
+          {barShows("home") ? <button data-tool-card="view-home" aria-label={t("sketch.resetView")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("sketch.resetView"), keys: comboLabel("Home") })} onClick={resetView}><Home size={24} strokeWidth={2.25} /></button> : null}
           {barShows("focus") ? <button
+            data-tool-card="view-focus"
             aria-label={t("camera.focusSelection")}
             aria-keyshortcuts="F Shift+F"
             title={t("camera.shortcut", { label: t("camera.focusSelection"), keys: "F" })}
@@ -4018,6 +4061,7 @@ export function SketchWorkspace({
           </button> : null}
           {barShows("scrollbars") ? <button
             className={scrollbarsOn ? "active" : ""}
+            data-tool-card="view-scrollbars"
             aria-label={scrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
             title={scrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
             aria-pressed={scrollbarsOn}
@@ -4027,12 +4071,13 @@ export function SketchWorkspace({
           </button> : null}
         </div> : null}
         {barShows("zoomIn") || barShows("zoomOut") ? <div className="camera-group">
-          {barShows("zoomIn") ? <button aria-label={t("sketch.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("sketch.zoomIn"), keys: "+" })} onClick={() => zoomByButton(ZOOM_STEP_IN)}><Plus size={28} strokeWidth={2.15} /></button> : null}
-          {barShows("zoomOut") ? <button aria-label={t("sketch.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("sketch.zoomOut"), keys: "−" })} onClick={() => zoomByButton(ZOOM_STEP_OUT)}><Minus size={28} strokeWidth={2.15} /></button> : null}
+          {barShows("zoomIn") ? <button data-tool-card="view-zoom-in" aria-label={t("sketch.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("sketch.zoomIn"), keys: "+" })} onClick={() => zoomByButton(ZOOM_STEP_IN)}><Plus size={28} strokeWidth={2.15} /></button> : null}
+          {barShows("zoomOut") ? <button data-tool-card="view-zoom-out" aria-label={t("sketch.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("sketch.zoomOut"), keys: "−" })} onClick={() => zoomByButton(ZOOM_STEP_OUT)}><Minus size={28} strokeWidth={2.15} /></button> : null}
         </div> : null}
         <div className="camera-group">
           {barShows("tape") ? <button
             className={tool === "measure" ? "active" : ""}
+            data-tool-card="view-tape"
             aria-label={t("camera.tapeTools")}
             title={t("camera.tapeTools")}
             aria-pressed={tool === "measure"}
@@ -4042,6 +4087,7 @@ export function SketchWorkspace({
           </button> : null}
           <button
             className={showMeasurements ? "active" : ""}
+            data-tool-card="view-sketch-measurements"
             aria-label={t("sketch.showMeasurements")}
             title={t("sketch.showMeasurements")}
             aria-pressed={showMeasurements}
@@ -4052,6 +4098,7 @@ export function SketchWorkspace({
           {onToggleReferenceEdges ? (
             <button
               className={partEdgesShown ? "active" : ""}
+              data-tool-card="view-sketch-part-edges"
               aria-label={t(partsHidden ? "sketch.partsHidden" : partEdgesShown ? "sketch.showPartEdges" : "sketch.partsOutlinesOnly")}
               title={t(partsHidden ? "sketch.partsHidden" : partEdgesShown ? "sketch.showPartEdges" : "sketch.partsOutlinesOnly")}
               aria-pressed={partEdgesShown}
@@ -4073,11 +4120,12 @@ export function SketchWorkspace({
         </div>
         {onNoteTool && onToggleNotes && (barShows("note") || barShows("noteVisible")) ? (
           <div className="camera-group note-control-group" role="group" aria-label={t("visibility.notes")}>
-            {barShows("note") ? <button className={noteMode ? "active" : ""} aria-label={t("editor.tool.note")} aria-pressed={noteMode} title={t("editor.tool.note")} onClick={onNoteTool}>
+            {barShows("note") ? <button className={noteMode ? "active" : ""} data-tool-card="view-note" aria-label={t("editor.tool.note")} aria-pressed={noteMode} title={t("editor.tool.note")} onClick={onNoteTool}>
               <ToolbarNoteIcon />
             </button> : null}
             {barShows("noteVisible") ? <button
               className={`note-visibility-button ${notesShown ? "" : "active"}`}
+              data-tool-card="view-note-visible"
               aria-label={t("visibility.notes")}
               aria-pressed={!notesShown}
               title={noteCount > 0 ? `${t("visibility.notes")} (${noteCount})` : t("visibility.notes")}
@@ -4163,12 +4211,7 @@ export function SketchWorkspace({
           }}
         >
           <rect className="sketch-plate-background" x={-board.width / 2} y={-board.depth / 2} width={board.width} height={board.depth} />
-          {workspace.showGrid && detail.grid ? (
-            <g className="sketch-grid" pointerEvents="none">
-              {verticalLines.map((x) => <line className={gridLineClass(x)} style={sketchZeroLineStyle(x, "y", workspace.showAxes)} key={`x-${x}`} x1={x} y1={-board.depth / 2} x2={x} y2={board.depth / 2} />)}
-              {horizontalLines.map((z) => <line className={gridLineClass(z)} style={sketchZeroLineStyle(z, "x", workspace.showAxes)} key={`z-${z}`} x1={-board.width / 2} y1={z} x2={board.width / 2} y2={z} />)}
-            </g>
-          ) : null}
+          {workspace.showGrid && detail.grid ? gridLines : null}
           {operation === "revolve" ? (
             <g className="sketch-revolve-guide" pointerEvents="none">
               <rect x={0} y={-board.depth / 2} width={board.width / 2} height={board.depth} />
@@ -5250,6 +5293,7 @@ export function SketchWorkspace({
           hasClosed={sketchLineKinds(displayProfile).closed}
           hasOpen={sketchLineKinds(displayProfile).open}
           accuracy={workspace.accuracy}
+          showStepButtons={workspace.showFieldStepButtons}
           onChange={(stroke) => onStrokeChange?.(stroke)}
           silhouette={Boolean(profile.silhouette)}
           onSilhouetteChange={(silhouette) => onSilhouetteChange?.(silhouette)}
@@ -5262,6 +5306,7 @@ export function SketchWorkspace({
           image={selectedImage}
           plate={{ width: workspace.width, depth: workspace.depth }}
           accuracy={workspace.accuracy}
+          showStepButtons={workspace.showFieldStepButtons}
           revolve={operation === "revolve"}
           cropMode={cropMode}
           onCropMode={(on) => { setCropMode(on); if (on) setCalibration(null); }}
@@ -5544,6 +5589,113 @@ export function SketchWorkspace({
 
 type ImageCalibrationStep = { type: "start" } | { type: "cancel" } | { type: "apply"; length: number };
 
+/** The extrusion height edited directly in the sketch badge (#3200): taken with Enter or on leaving the field, put back when it does not fit. */
+export function ExtrudeHeightField({
+  height,
+  workspace = DEFAULT_WORKPLANE_WORKSPACE,
+  onChange,
+}: {
+  height: number;
+  workspace?: SketchExtrudeHeightWorkspace;
+  onChange: (height: number) => void;
+}) {
+  const unit = lengthDisplayUnit(workspace);
+  const formatted = formatSketchExtrudeHeight(height, workspace);
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(formatted);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
+  const [edited, setEdited] = useState(false);
+  const editedRef = useRef(false);
+  // Escape leaves the field at once, when this render still holds what was typed: it must not be taken.
+  const cancelledRef = useRef(false);
+  useEffect(() => {
+    setDraft(formatted);
+    editedRef.current = false;
+    setEdited(false);
+  }, [formatted]);
+  const value = edited ? parseSketchExtrudeHeightMm(draft, height, workspace) : height;
+  const valid = isSketchExtrudeHeight(value);
+  const hint = t("sketch.extrudeHeightHint", {
+    min: formatLengthWithUnit(MIN_SKETCH_EXTRUDE_HEIGHT, { ...workspace, inchFormat: "decimal" }),
+    max: formatLengthWithUnit(MAX_SKETCH_EXTRUDE_HEIGHT, { ...workspace, inchFormat: "decimal" }),
+  });
+  const apply = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      editedRef.current = false;
+      setEdited(false);
+      setDraft(formatted);
+      return;
+    }
+    if (!editedRef.current) {
+      setDraft(formatted);
+      return;
+    }
+    editedRef.current = false;
+    setEdited(false);
+    const parsed = parseSketchExtrudeHeightMm(draftRef.current, height, workspace);
+    if (!isSketchExtrudeHeight(parsed)) {
+      setDraft(formatted);
+    } else if (Math.abs(parsed - height) >= 1e-9) {
+      onChange(parsed);
+      setDraft(formatSketchExtrudeHeight(parsed, workspace));
+    } else {
+      setDraft(formatted);
+    }
+  };
+  return (
+    <label className="sketch-extrude-height" title={hint}>
+      {t("sketch.extrudeHeight")}
+      <input
+        type="text"
+        inputMode="decimal"
+        dir="ltr"
+        data-sketch-extrude-height="true"
+        aria-label={hint}
+        aria-invalid={!valid}
+        value={draft}
+        onFocus={(event) => {
+          cancelledRef.current = false;
+          editedRef.current = false;
+          setEdited(false);
+          selectWholeValue(event.currentTarget);
+        }}
+        onInput={() => {
+          editedRef.current = true;
+          setEdited(true);
+        }}
+        onChange={(event) => {
+          editedRef.current = true;
+          setEdited(true);
+          setDraft(event.currentTarget.value);
+        }}
+        onBlur={apply}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            markEscapeHandled(event.nativeEvent);
+            setDraft(formatted);
+            cancelledRef.current = true;
+            editedRef.current = false;
+            setEdited(false);
+            event.currentTarget.blur();
+          }
+          event.stopPropagation();
+        }}
+      />
+      <span dir="ltr">{unit.label}</span>
+    </label>
+  );
+}
+
 /** The size of a swept section at the end of its path (#2263): taken with Enter or on leaving the field, put back when it does not fit. */
 export function SweepEndSizeField({ size, onChange }: { size: number; onChange: (size: number) => void }) {
   const [draft, setDraft] = useState(String(size));
@@ -5593,6 +5745,7 @@ function SketchImageInspector({
   image,
   plate,
   accuracy,
+  showStepButtons = false,
   revolve,
   cropMode,
   onCropMode,
@@ -5609,6 +5762,7 @@ function SketchImageInspector({
   /** The printer's plate, which sets how far width and height go (#1727). */
   plate: { width: number; depth: number };
   accuracy: 1 | 2 | 3;
+  showStepButtons?: boolean;
   /** Revolving: x = 0 is the axis, so centring on it is the point. */
   revolve: boolean;
   cropMode: boolean;
@@ -5716,16 +5870,16 @@ function SketchImageInspector({
         </div>
       </div>
       {trace !== undefined ? (
-        <SketchImageTraceCard image={image} trace={trace} onTrace={onTrace} onApply={onApplyTrace} />
+        <SketchImageTraceCard image={image} trace={trace} showStepButtons={showStepButtons} onTrace={onTrace} onApply={onApplyTrace} />
       ) : null}
       <div className="property-card">
         <div className="property-card-header static"><span>{t("sketch.imageProperties")}</span></div>
         <div className="property-list">
-          <SketchImageRange label={t("sketch.imageWidth")} value={image.width} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} onChange={updateWidth} />
-          <SketchImageRange label={t("sketch.imageHeight")} value={image.depth} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} onChange={updateDepth} />
-          <SketchImageRange label={t("sketch.imageOpacity")} value={(image.opacity ?? 0.55) * 100} min={5} max={100} accuracy={1} suffix="%" disabled={image.locked} onChange={(opacity, run) => onUpdate({ opacity: opacity / 100 }, t("sketch.imageOpacityUpdated"), sliderKey("opacity", run))} />
-          <SketchImageRange label={t("sketch.imageBrightness")} value={imageTone(image).brightness * 100} min={-100} max={100} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(brightness, run) => onUpdate({ brightness: brightness / 100 }, t("sketch.imageToneUpdated"), sliderKey("brightness", run))} />
-          <SketchImageRange label={t("sketch.imageContrast")} value={imageTone(image).contrast * 100} min={10} max={400} accuracy={1} whole suffix="%" disabled={image.locked} onChange={(contrast, run) => onUpdate({ contrast: contrast / 100 }, t("sketch.imageToneUpdated"), sliderKey("contrast", run))} />
+          <SketchImageRange label={t("sketch.imageWidth")} value={image.width} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} showStepButtons={showStepButtons} onChange={updateWidth} />
+          <SketchImageRange label={t("sketch.imageHeight")} value={image.depth} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} showStepButtons={showStepButtons} onChange={updateDepth} />
+          <SketchImageRange label={t("sketch.imageOpacity")} value={(image.opacity ?? 0.55) * 100} min={5} max={100} accuracy={1} suffix="%" disabled={image.locked} allowStepButtons={false} onChange={(opacity, run) => onUpdate({ opacity: opacity / 100 }, t("sketch.imageOpacityUpdated"), sliderKey("opacity", run))} />
+          <SketchImageRange label={t("sketch.imageBrightness")} value={imageTone(image).brightness * 100} min={-100} max={100} accuracy={1} whole suffix="%" disabled={image.locked} showStepButtons={showStepButtons} onChange={(brightness, run) => onUpdate({ brightness: brightness / 100 }, t("sketch.imageToneUpdated"), sliderKey("brightness", run))} />
+          <SketchImageRange label={t("sketch.imageContrast")} value={imageTone(image).contrast * 100} min={10} max={400} accuracy={1} whole suffix="%" disabled={image.locked} showStepButtons={showStepButtons} onChange={(contrast, run) => onUpdate({ contrast: contrast / 100 }, t("sketch.imageToneUpdated"), sliderKey("contrast", run))} />
           <SketchImagePositionField label={t("sketch.imagePositionX")} value={image.x} accuracy={accuracy} disabled={image.locked} onChange={(x) => onUpdate({ x }, t("sketch.imageMoved"))} />
           <SketchImagePositionField label={t("sketch.imagePositionY")} value={displayY(image.z)} accuracy={accuracy} disabled={image.locked} onChange={(y) => onUpdate({ z: insideZ(y) }, t("sketch.imageMoved"))} />
           <button className={`sketch-image-aspect-toggle ${image.lockAspect !== false ? "active" : ""}`} type="button" disabled={image.locked} onClick={() => onUpdate({ lockAspect: image.lockAspect === false }, t("sketch.imageAspectUpdated"))}>
@@ -5737,7 +5891,7 @@ function SketchImageInspector({
       <div className="property-card">
         <div className="property-card-header static"><span>{t("sketch.imageAlign")}</span></div>
         <div className="property-list sketch-image-align">
-          <SketchImageRange label={t("sketch.imageRotation")} value={image.rotation ?? 0} min={-180} max={180} accuracy={2} suffix="°" disabled={image.locked} onChange={(rotation, run) => onUpdate({ rotation: normalizeImageRotation(rotation) }, t("sketch.imageRotated"), sliderKey("rotation", run))} />
+          <SketchImageRange label={t("sketch.imageRotation")} value={image.rotation ?? 0} min={-180} max={180} accuracy={2} suffix="°" disabled={image.locked} showStepButtons={showStepButtons} onChange={(rotation, run) => onUpdate({ rotation: normalizeImageRotation(rotation) }, t("sketch.imageRotated"), sliderKey("rotation", run))} />
           <div className="sketch-image-action-row">
             <button className="sketch-image-aspect-toggle" type="button" disabled={image.locked} title={revolve ? t("sketch.centreImageAxisHint") : undefined} onClick={() => onUpdate(centreImage("x"), t("sketch.imageCentred"))}>
               <AlignCenterVertical size={17} />
@@ -5784,11 +5938,13 @@ const TRACE_PART_LABELS: Record<TracePart, "sketch.traceDark" | "sketch.traceLig
 function SketchImageTraceCard({
   image,
   trace,
+  showStepButtons = false,
   onTrace,
   onApply,
 }: {
   image: SketchImage;
   trace: SketchImageTraceState | null;
+  showStepButtons?: boolean;
   onTrace: (on: boolean) => void;
   onApply: () => void;
 }) {
@@ -5853,16 +6009,16 @@ function SketchImageTraceCard({
             </div>
             {/* Lasso only has nothing of the picture's own to set a threshold for, nor holes of its own. */}
             {lassoOnly ? null : (
-              <SketchImageRange label={t("sketch.traceThreshold")} value={settings.threshold * 100} min={2} max={98} accuracy={1} whole suffix="%" onChange={(value) => trace.change({ threshold: value / 100 })} />
+              <SketchImageRange label={t("sketch.traceThreshold")} value={settings.threshold * 100} min={2} max={98} accuracy={1} whole suffix="%" showStepButtons={showStepButtons} onChange={(value) => trace.change({ threshold: value / 100 })} />
             )}
-            <SketchImageRange label={t("sketch.tracePoints")} value={settings.points} min={range.fewest} max={Math.max(range.fewest, range.most)} accuracy={1} whole suffix="" disabled={range.most <= range.fewest} onChange={(points) => trace.change({ points })} />
+            <SketchImageRange label={t("sketch.tracePoints")} value={settings.points} min={range.fewest} max={Math.max(range.fewest, range.most)} accuracy={1} whole suffix="" disabled={range.most <= range.fewest} showStepButtons={showStepButtons} onChange={(points) => trace.change({ points })} />
             <p className="sketch-image-hint">
               {outlines ? t("sketch.traceCount", { points: trace.trace?.points ?? 0, corners: trace.trace?.corners ?? 0 }) : t("sketch.traceNothing")}
             </p>
             {trace.trace?.refined ? <p className="sketch-image-hint">{t("sketch.traceRefined")}</p> : null}
-            <SketchImageRange label={t("sketch.traceCorners")} value={settings.cornerAngle} min={MIN_TRACE_CORNER_ANGLE} max={MAX_TRACE_CORNER_ANGLE} accuracy={1} whole suffix="°" onChange={(cornerAngle) => trace.change({ cornerAngle })} />
+            <SketchImageRange label={t("sketch.traceCorners")} value={settings.cornerAngle} min={MIN_TRACE_CORNER_ANGLE} max={MAX_TRACE_CORNER_ANGLE} accuracy={1} whole suffix="°" showStepButtons={showStepButtons} onChange={(cornerAngle) => trace.change({ cornerAngle })} />
             {settings.cornerAngle >= MAX_TRACE_CORNER_ANGLE ? <p className="sketch-image-hint">{t("sketch.traceNoCorners")}</p> : null}
-            <SketchImageRange label={t("sketch.traceSpeck")} value={speckSide} min={0} max={maxSpeckSide} accuracy={2} onChange={(side) => trace.change({ speck: (side * side) / Math.max(1e-12, pixel.x * pixel.z) })} />
+            <SketchImageRange label={t("sketch.traceSpeck")} value={speckSide} min={0} max={maxSpeckSide} accuracy={2} showStepButtons={showStepButtons} onChange={(side) => trace.change({ speck: (side * side) / Math.max(1e-12, pixel.x * pixel.z) })} />
             {lassoOnly ? null : (
               <button className={`sketch-image-aspect-toggle ${settings.holes ? "active" : ""}`} type="button" aria-pressed={settings.holes} onClick={() => trace.change({ holes: !settings.holes })}>
                 {settings.holes ? <Check size={17} /> : <X size={17} />}
@@ -5876,7 +6032,7 @@ function SketchImageTraceCard({
             {trace.picking ? <p className="sketch-image-hint">{t("sketch.tracePickAreasHint")}</p> : null}
             {trace.areaRejected ? <p className="sketch-image-hint">{t("sketch.traceAreaAtEdge")}</p> : null}
             {trace.picking || areas.length ? (
-              <SketchImageRange label={t("sketch.traceAreaTolerance")} value={(settings.areaTolerance ?? 0.12) * 100} min={1} max={50} accuracy={1} whole suffix="%" onChange={(value) => trace.change({ areaTolerance: value / 100 })} />
+              <SketchImageRange label={t("sketch.traceAreaTolerance")} value={(settings.areaTolerance ?? 0.12) * 100} min={1} max={50} accuracy={1} whole suffix="%" showStepButtons={showStepButtons} onChange={(value) => trace.change({ areaTolerance: value / 100 })} />
             ) : null}
             <button className={`sketch-image-aspect-toggle ${trace.drawing === "lasso" ? "active" : ""}`} type="button" aria-pressed={trace.drawing === "lasso"} title={t("sketch.traceLassoHint")} onClick={() => trace.setDrawing(trace.drawing === "lasso" ? null : "lasso")}>
               <Magnet size={17} />
@@ -5993,6 +6149,7 @@ function SketchStrokePanel({
   hasClosed,
   hasOpen,
   accuracy,
+  showStepButtons = false,
   onChange,
   silhouette,
   onSilhouetteChange,
@@ -6002,6 +6159,7 @@ function SketchStrokePanel({
   hasClosed: boolean;
   hasOpen: boolean;
   accuracy: 1 | 2 | 3;
+  showStepButtons?: boolean;
   onChange: (stroke: SketchStroke | undefined) => void;
   silhouette: boolean;
   onSilhouetteChange: (silhouette: boolean) => void;
@@ -6067,7 +6225,7 @@ function SketchStrokePanel({
             <input type="checkbox" checked={Boolean(stroke)} onChange={(event) => onChange(event.currentTarget.checked ? current : undefined)} />
             <span>{t("sketch.strokeOn")}</span>
           </label>
-          <SketchImageRange label={t("sketch.strokeWidth")} value={current.width} min={MIN_SKETCH_STROKE_WIDTH} max={20} typedMax={MAX_SKETCH_STROKE_WIDTH} accuracy={accuracy} disabled={!stroke} onChange={(width) => set({ width })} />
+          <SketchImageRange label={t("sketch.strokeWidth")} value={current.width} min={MIN_SKETCH_STROKE_WIDTH} max={20} typedMax={MAX_SKETCH_STROKE_WIDTH} accuracy={accuracy} disabled={!stroke} showStepButtons={showStepButtons} onChange={(width) => set({ width })} />
           {openOnly
             ? options<StrokeSideChoice>(t("sketch.strokeAlign"), sideChoices, sideValue, sideLabel, setSide, t("sketch.strokeSideHint"), t("sketch.strokeSideHint"))
             : (
@@ -6099,6 +6257,8 @@ export function SketchImageRange({
   suffix = "mm",
   disabled = false,
   whole = false,
+  showStepButtons = false,
+  allowStepButtons = true,
   onChange,
 }: {
   label: string;
@@ -6113,20 +6273,90 @@ export function SketchImageRange({
   disabled?: boolean;
   /** A count: whole numbers only, in steps of one. */
   whole?: boolean;
+  showStepButtons?: boolean;
+  allowStepButtons?: boolean;
   onChange: (value: number, sliderRun?: number) => void;
 }) {
-  const shownValue = clamp(Number.isFinite(value) ? value : min, min, Math.max(max, typedMax));
+  const simple = useSimpleMode();
+  const showButtons = allowStepButtons && (simple || showStepButtons);
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const upperLimit = Math.max(max, typedMax);
+  const shownValue = clamp(Number.isFinite(value) ? value : min, min, upperLimit);
   const safeValue = clamp(shownValue, min, max);
   const isLength = suffix === "mm";
   const formatValue = isLength ? formatDimension : whole ? formatWholeNumber : formatPlainNumber;
   const formatted = formatValue(shownValue, accuracy);
-  const [draft, setDraft] = useState(formatted);
+  const [draft, setDraftState] = useState(formatted);
+  const draftRef = useRef(draft);
+  const setDraft = (next: string) => {
+    draftRef.current = next;
+    setDraftState(next);
+  };
   useEffect(() => setDraft(formatted), [formatted]);
   // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
   // Each slider drag gets its own run id so all steps of one drag coalesce into a single undo entry (#2914).
   const sliderRunRef = useRef(0);
+  const activeLengthUnit = isLength ? currentLengthDisplayUnit() : null;
+  const mmPerUnit = activeLengthUnit ? activeLengthUnit.millimetersPerUnit : 1;
+  const displayUnit = activeLengthUnit ? activeLengthUnit.label : suffix;
+  const displayValue = isLength ? shownValue / mmPerUnit : shownValue;
+  const displayMin = isLength ? min / mmPerUnit : min;
+  const displayMax = isLength ? upperLimit / mmPerUnit : upperLimit;
+  const displaySliderStep = whole ? 1 : accuracy === 1 ? 0.1 : 0.01;
+  const readStepStart = () => {
+    if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    let current = displayValue;
+    if (editedRef.current) {
+      const parsedModel = isLength ? parseLengthMm(draftRef.current) : parseMeasurementInput(draftRef.current);
+      if (Number.isFinite(parsedModel)) current = isLength ? parsedModel / mmPerUnit : parsedModel;
+    }
+    if (!Number.isFinite(current)) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
+    return {
+      ok: true as const,
+      value: current,
+      canDecrease: current > displayMin + STEP_LIMIT_EPS,
+      canIncrease: current < displayMax - STEP_LIMIT_EPS,
+    };
+  };
+  const stepState = showButtons ? readStepStart() : null;
+  const stepHold = useStepHold({
+    enabled: showButtons,
+    disabled,
+    value: shownValue,
+    inputRef,
+    onHoldChange: (active) => {
+      if (active) sliderRunRef.current += 1;
+    },
+    readStart: readStepStart,
+    perform: (direction, modifiers, from) => {
+      if (disabled || !Number.isFinite(from)) return null;
+      const base = stepButtonBaseStep({
+        isLength,
+        min: displayMin,
+        max: displayMax,
+        controlStep: whole ? 1 : isLength ? 0.1 / mmPerUnit : suffix === "°" ? 1 : displaySliderStep,
+        explicitStep: whole ? 1 : suffix === "°" ? 1 : undefined,
+        unit: isLength ? displayUnit : suffix || null,
+        inchFractions: currentShowsInchFractions(),
+        accuracy,
+      });
+      const effectiveModifiers = whole ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
+      const effectiveStep = base * wheelValueFactor(effectiveModifiers);
+      const raw = snapStepFromTinyFloor(from, wheelNextValue(from, direction, base, effectiveModifiers), direction, displayMin, effectiveStep);
+      const nextDisplay = clamp(whole ? Math.round(raw) : raw, displayMin, displayMax);
+      const nextModel = clamp(isLength ? nextDisplay * mmPerUnit : nextDisplay, min, upperLimit);
+      const finalModel = whole ? Math.round(nextModel) : nextModel;
+      editedRef.current = false;
+      onChange(finalModel, sliderRunRef.current);
+      setDraft(formatValue(finalModel, accuracy));
+      const clampedDisplay = isLength ? finalModel / mmPerUnit : finalModel;
+      const atLimit = direction < 0 ? clampedDisplay <= displayMin + STEP_LIMIT_EPS : clampedDisplay >= displayMax - STEP_LIMIT_EPS;
+      return { nextDisplay: clampedDisplay, nextModel: finalModel, atLimit };
+    },
+  });
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
@@ -6138,58 +6368,70 @@ export function SketchImageRange({
       return;
     }
     editedRef.current = false;
-    const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
+    const parsed = isLength ? parseLengthMm(draftRef.current) : parseMeasurementInput(draftRef.current);
     if (!Number.isFinite(parsed)) {
       // Something that is no number leaves the value as it was, and the field shows it again: the value not changing, the
       // effect above would leave the typed text standing (Antigravity, round 21).
       setDraft(formatted);
       return;
     }
-    const clamped = clamp(parsed, min, Math.max(max, typedMax));
+    const clamped = clamp(parsed, min, upperLimit);
     const next = whole ? Math.round(clamped) : clamped;
     if (Math.abs(next - value) >= 1e-9) onChange(next);
     setDraft(formatValue(next, accuracy));
   };
   const position = ((safeValue - min) / Math.max(0.001, max - min)) * 100;
+  const inputControl = (
+    <input
+      id={inputId}
+      ref={inputRef}
+      className="sketch-image-number-input"
+      type="text"
+      inputMode={min < 0 ? "text" : "decimal"}
+      onFocus={(event) => {
+        cancelledRef.current = false;
+        editedRef.current = false;
+        selectWholeValue(event.currentTarget);
+      }}
+      value={draft}
+      disabled={disabled}
+      onInput={() => { editedRef.current = true; }}
+      onChange={(event) => {
+        editedRef.current = true;
+        setDraft(event.currentTarget.value);
+      }}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+        if (event.key === "Enter") event.currentTarget.blur();
+        else if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          markEscapeHandled(event.nativeEvent);
+          cancelledRef.current = true;
+          editedRef.current = false;
+          setDraft(formatted);
+          event.currentTarget.blur();
+        }
+      }}
+    />
+  );
   return (
-    <label className="range-property sketch-image-range" style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property sketch-image-range" htmlFor={inputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span>{label}</span>
-      <div className="sketch-image-range-row">
-        <input
-          className="sketch-image-number-input"
-          type="text"
-          inputMode={min < 0 ? "text" : "decimal"}
-          onFocus={(event) => {
-            cancelledRef.current = false;
-            editedRef.current = false;
-            selectWholeValue(event.currentTarget);
-          }}
-          value={draft}
-          disabled={disabled}
-          onInput={() => { editedRef.current = true; }}
-          onChange={(event) => {
-            editedRef.current = true;
-            setDraft(event.currentTarget.value);
-          }}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-            if (event.key === "Enter") event.currentTarget.blur();
-            else if (event.key === "Escape") {
-              event.preventDefault();
-              event.stopPropagation();
-              markEscapeHandled(event.nativeEvent);
-              cancelledRef.current = true;
-              editedRef.current = false;
-              setDraft(formatted);
-              event.currentTarget.blur();
-            }
-          }}
-        />
-        <span>{isLength ? currentLengthUnitLabel() : suffix}</span>
+      <div className={showButtons ? "sketch-image-range-row has-step-buttons" : "sketch-image-range-row"}>
+        {showButtons ? (
+          <span className="range-value-stepper">
+            <StepButton direction={-1} label={label} disabled={!stepState?.canDecrease} handlers={stepHold.buttonHandlers(-1)} />
+            {inputControl}
+            <StepButton direction={1} label={label} disabled={!stepState?.canIncrease} handlers={stepHold.buttonHandlers(1)} />
+          </span>
+        ) : inputControl}
+        <span>{displayUnit}</span>
       </div>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={whole ? 1 : accuracy === 1 ? 0.1 : 0.01}

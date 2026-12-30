@@ -11,7 +11,7 @@ Klik på {{ui:editor.addShape}} i båndet. Formbiblioteket åbnes.
 
 ![Formbiblioteket. Hvert lille billede er gengivet fra formens virkelige geometri.](shot:shape-menu)
 
-Biblioteket er én liste i afsnit, fra {{ui:library.section.basic}} til {{ui:library.section.bricksAdapter}}, hvert med antallet af former i det. Et klik på et afsnits navn folder det sammen, og browseren husker, hvad du har foldet sammen; første gang er alle åbne. Øverst står under {{ui:library.recent}} de fire former, du sidst har sat ind. Søgefeltet finder en form på dens navn og på andre ord for den, også på engelsk og tysk: "USB" finder {{ui:shape.port}}. Mens du skriver, vises kun afsnit med et hit; et tomt felt bringer dine sammenfoldede afsnit tilbage, som de var. {{ui:myShapes.title}} øverst fylder kun én linje, indtil du gemmer en form der. {{ui:library.foldAll}} under søgefeltet folder alle afsnit sammen på én gang og bliver til {{ui:library.openAll}}; med {{ui:library.chooseSections}} kan du sætte kryds ved, hvilke afsnit biblioteket overhovedet viser, til dem du aldrig bruger. Et skjult afsnit bliver i søgningen, så dets former stadig er lette at finde, og linjen nederst fortæller, hvor mange der er skjult, og henter valget frem igen. Former markeret som favoritter vises også under {{ui:library.favorites}} lige efter {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} og {{ui:library.favorites}} kan også foldes sammen og skjules under {{ui:library.chooseSections}}, og folder du {{ui:myShapes.title}} sammen i hånden, skjules knapperne også.
+Biblioteket er én liste i afsnit, fra {{ui:library.section.basic}} til {{ui:library.section.bricksAdapter}}, hvert med antallet af former i det. Et klik på et afsnits navn folder det sammen, og browseren husker, hvad du har foldet sammen; første gang er alle åbne. Øverst står under {{ui:library.recent}} de fire former, du sidst har sat ind. Søgefeltet finder en form på dens navn og på andre ord for den, også på engelsk og tysk: "USB" finder {{ui:shape.port}}. Mens du skriver, vises kun afsnit med et hit; et tomt felt bringer dine sammenfoldede afsnit tilbage, som de var. {{ui:myShapes.title}} øverst fylder kun én linje, indtil du gemmer en form der. {{ui:library.foldAll}} under søgefeltet folder alle afsnit sammen på én gang og bliver til {{ui:library.openAll}}; med {{ui:library.chooseSections}} kan du sætte kryds ved, hvilke afsnit biblioteket overhovedet viser, til dem du aldrig bruger. Et skjult afsnit bliver i søgningen, så dets former stadig er lette at finde, og linjen nederst fortæller, hvor mange der er skjult, og henter valget frem igen. Former markeret som favoritter vises også under {{ui:library.favorites}} lige efter {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} og {{ui:library.favorites}} kan også foldes sammen og skjules under {{ui:library.chooseSections}}, og folder du {{ui:myShapes.title}} sammen i hånden, skjules knapperne også. En udskrivbar oversigt over alle former med plads til noter finder du under [Alle former på én gang](#alle-former-pa-en-gang).
 
 Biblioteket lukker efter hver form, du vælger. Med titellinjen flytter du det derhen, hvor det ikke dækker det sted, du sigter mod, for eksempel over egenskabspanelet; et dobbeltklik på titellinjen sætter det tilbage under sin knap, og hvor du lod det stå, husker browseren. Nålen i titellinjen holder biblioteket åbent, mens du sætter flere former efter hinanden. Med venstre, højre og nederste kant og de to nederste hjørner trækker du dens størrelse op, så bred og høj, som din skærm tillader; den husker browseren også, og et dobbeltklik på en kant sætter den tilbage. Trækker du biblioteket smalt, udelader det navnene og viser kun billederne; navnet vises, når du peger på en form.
 
@@ -26,13 +26,14 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} og {{ui:shape.countersink}} til skruehoveder, {{ui:shape.teardrop}} til vandrette huller og {{ui:shape.port}} til USB-, HDMI-, DisplayPort- og RJ45-stik. {{ui:threadInsert.title}} og {{ui:magnetPocket.title}} skærer deres huller direkte ind i det legeme, du har valgt; de trækkes ikke ind i tegningen. Med {{ui:shape.keyhole}} hænger en del på et søm eller en skrue i væggen.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (gevindstang, skrue, møtrik og gevindhul), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} under en undersænket skrue, {{ui:shape.turningKnob}} (stjerne-, vinge-, viser- eller riflet greb til købt bolt, møtrik, indsats eller aksel), det print-in-place {{ui:shape.hinge}}, {{ui:shape.foldingHandle}} (et bærehåndtag, der kan klappes fladt, printet i ét stykke), {{ui:shape.dovetail}} og {{ui:shape.pipeClamp}}. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} til varmeindsatser og selvskærende skruer, {{ui:shape.snapFit}} med sin lås, {{ui:shape.latch}} og {{ui:shape.rib}} eller knudepladen. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} er en NEMA 17-motor i fuld størrelse, til at bygge et beslag eller et kabinet omkring.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} og {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} er en NEMA 17-motor i fuld størrelse, til at bygge et beslag eller et kabinet omkring. {{ui:shape.linearRail}} er en MGN9- eller MGN12-skinne i fuld størrelse med sin vogn.
 - **{{ui:library.section.systems}}:** Gridfinity-bakke og -grundplader med {{ui:shape.gridfinity}}, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, en enkortscomputer i fuld størrelse at bygge et kabinet omkring, {{ui:shape.fan}}, radial- og aksialblæsere, hvis skruehuller og luftåbninger kan nå gennem en væg, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} og {{ui:shape.marbleTrack}} med lige stykker, kurver og spiraler.
-- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} og {{ui:shape.skadisBoard}} til hulplader med slidser på 5 × 15 mm i et raster på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} og {{ui:shape.skadisSnapPeg}} samt {{ui:shape.frenchCleat}} til enhver væg. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
+- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} og {{ui:shape.skadisBoard}} til hulplader med slidser på 5 × 15 mm i et raster på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} og {{ui:shape.skadisSnapPeg}} samt {{ui:shape.frenchCleat}} og {{ui:shape.shelfConnector}} til enhver væg. Mere i [Gevind og mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som kun er et måleværktøj og aldrig vises i en eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggeklodser med de almindelige knopper i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skråklodser, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} samt store og mini-klodser.
 
 Du får en trekant på to måder: {{ui:shape.polygon}} med tre sider er en ligebenet trekant, Tinkercads "Roof", og {{ui:shape.wedge}} er en retvinklet trekant. Begge er ægte trekantede prismer. For et trekantet hul, kopier formen, gør kopien mindre, markér den som et hul og justér den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerer et tresidet {{ui:shape.polygon}} omkring dets eget geometriske centrum i stedet for begrænsningsboksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruger begrænsningsboksen, den mindste kasse der omslutter formen, så en halveret firkant stadig tæller som en hel firkant. Kommandosøgningen ([[Ctrl]]+[[K]]) finder også begge former under "triangle", og polygonet under "roof". Kilens egenskaber viser også {{ui:prop.wedgeAngle}}, vinklen på dens skrå side i forhold til pladen. Skriv en vinkel, så ændres højden til at passe ved samme bredde; det er praktisk, når et arbejdsplan på en flade skal stå skråt.
@@ -55,6 +56,250 @@ På {{ui:shape.pyramid}} følger {{ui:prop.length}} og {{ui:prop.width}} med, n�
 
 {{ui:prop.polygonFlat}} drejer polygonen en halv side, så en flad side vender fremad i stedet for et hjørne. Længde og bredde måles på rammen om polygonen: en ottekant rører den ellers med fire hjørner, så begge mål går fra hjørne til hjørne; med kontakten slået til rører den rammen med fire flade sider, og begge mål går fra flade til flade, altså nøglevidden. En sekskant har så sine flade sider foran og bagved i stedet for til venstre og højre. Når du skifter, bliver legemet, som det er, og de to tal følger med.
 
+## Alle former på én gang
+
+Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen over oversigten udskriver den for sig selv eller gemmer den som PDF; på udskriften er der en linje under hver form til dine egne noter.
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.box}} | En rektangulær klods til vægge, plader og kabinetter. Slå {{ui:prop.boxFrame}} til for en åben ramme af tolv stænger, eller rund kanterne med {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | En klods hvor side-, top- og bundkanter allerede er afrundede. Brug {{ui:prop.cornerFillet}} og {{ui:prop.topBottomFillet}} for blødere kanter, eller slå {{ui:prop.boxFrame}} til for en afrundet ramme. |
+| {{ui:shape.cylinder}} | En rund søjle, skive eller tap. Sænk {{ui:prop.cylinderAngle}} under 360° for at skære et lagkagestykke ud. |
+| {{ui:shape.shapedCylinder}} | En cylinder hvis top og bund buer udad som kupler eller indad som skåle eller linser. {{ui:prop.shapedOpening}} gør den til en ring. |
+| {{ui:shape.slot}} | En afrundet stang eller et langhul med halvcirkelformede ender, også praktisk til rembeskyttelser. {{ui:prop.slotSmallEnd}} gør den ene ende smallere, mens {{ui:prop.slotCentreDistance}} bevares. |
+| {{ui:shape.ellipse}} | En oval søjle eller skive, hvor længde og bredde kan indstilles hver for sig. |
+| {{ui:shape.polygon}} | En ligesidet søjle med 3 til 24 sider til trekanter, sekskantede møtriklommer og mangekanter. {{ui:prop.polygonFlat}} drejer en flad side fremad. |
+| {{ui:shape.wedge}} | En retvinklet kile til ramper, afstivere og skrå beslag. Indtast en {{ui:prop.wedgeAngle}}, så tilpasser højden sig automatisk ved samme bredde. |
+| {{ui:shape.cove}} | En hul buet liste, der afrunder et indvendigt hjørne, hvor to vægge mødes. {{ui:prop.coveLand}} flader de tynde kanter lidt ud, så de printer pænt. |
+| {{ui:shape.profileBar}} | En bjælke med I-, T-, U-, C-, Z-, L-, DIN-skinne-, notprofil- eller notindsats-tværsnit, valgt under {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | En massiv kugle til knopper, kugleled og runde afslutninger. |
+| {{ui:shape.cone}} | En spids eller fladtoppet kegle til tragte, fødder og dyser. Hold {{ui:prop.topRadius}} på 0 for en skarp spids, eller hæv den for en flad top. |
+| {{ui:shape.curvedCone}} | En kegle hvis side buer indad som en trompet eller udad som en kuppel, formet med {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | En pyramide med 3 til 24 sider, hvor grundfladen forbliver ligesidet, når du ændrer {{ui:prop.sides}}. Hæv {{ui:prop.topWidth}} over 0 for en flad top. |
+| {{ui:shape.trapezohedron}} | En form med 6 til 48 rombeformede flader til ædelsten eller terninger, som starter som en tisidet terning. {{ui:prop.trapezohedronTopFlat}} og {{ui:prop.trapezohedronBottomFlat}} skærer spidserne flade. |
+| {{ui:shape.gemstone}} | En pyntesten i rund-, smaragd-, princess-, pære-, marquise- eller cabochonslibning. Slå {{ui:prop.gemFlatBack}} til for at gøre bunden flad til limning og print uden støtte. |
+| {{ui:shape.roof}} | Et saddeltag der ligger fladt på sin grundflade. Træk i det øverste håndtag for at ændre rygningens højde, mens bunden bliver på byggepladen. |
+| {{ui:shape.roundRoof}} | En liggende halvcylinder på sin flade side til buer, tunneller og afrundede låg. |
+| {{ui:shape.halfSphere}} | En kuppel på flad bund til fødder, knapper og runde kapper. |
+| {{ui:shape.paraboloid}} | En glat kuppel der spidser til mod en afrundet spids, god til reflektorer, næsekegler og fødder. |
+| {{ui:shape.head}} | En glat hoved- og hjelmform uden ansigtstræk til cosplay-hjelme eller stativer. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} og {{ui:prop.headTop}} former den fra æg til rør. |
+| {{ui:shape.egg}} | Et massivt æg eller to hule printbare halvdele, der skrues, skubbes, klikkes, hængsles eller knækkes fra hinanden under {{ui:prop.eggParts}}. {{ui:prop.eggBase}} får det til at stå oprejst. |
+| {{ui:shape.torus}} | En rund ring eller donut til greb, pakninger og øjer. {{ui:prop.torusTube}} bestemmer ringens tykkelse, og {{ui:prop.torusHollow}} gør den til et hult rør. |
+| {{ui:shape.sector}} | Et fladt lagkagestykke, en ringbue eller en buet slids skåret med {{ui:prop.sectorAngle}}. Tilføj {{ui:prop.innerDiameter}} for et ringstykke og {{ui:prop.sectorEndRadius}} for at runde enderne. |
+| {{ui:shape.arrow}} | En flad pil til retningsvisning på knapper, låg og kabinetter. Skift {{ui:prop.arrowStyle}} mellem {{ui:arrow.straight}} og {{ui:arrow.curved}}, eller tilføj {{ui:prop.arrowDouble}}. |
+
+**{{ui:library.section.vessels}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.loft}} | En jævn overgang mellem to forskellige omrids, som firkantet til rund til slangeadaptere. Indstil {{ui:prop.loftWall}} for en hul kanal og {{ui:prop.loftSmooth}} for en S-kurve. |
+| {{ui:shape.tube}} | Et lige hult rør eller en bøsning med rund, firkantet, sekskantet eller ottekantet profil. Indtast to af {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} og {{ui:prop.bentTubeWall}}, så følger den tredje. |
+| {{ui:shape.bentTube}} | Et rør eller en U-kanal bygget af op til tolv lige stykker og bøjninger til føringer og kabler. En U-kanal kan også få et {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | Bøjning (15° til 90°), samlemuffe, T-stykke eller Y-stykke (30° til 60°) til udsugning og slangeadaptere med valgfri muffe ({{ui:pipeFitting.connection.socket}}) eller studs ({{ui:pipeFitting.connection.spigot}}) i hver ende. |
+| {{ui:shape.vase}} | En beholder med eget omrids, ribber, vrid og overflademønstre til vaser og kurve. Slå {{ui:prop.vaseVaseMode}} til for print i én ubrudt spiralvæg. |
+| {{ui:vase.purposePot}} | En urtepotte med {{ui:prop.vaseDrainHoles}} i bunden og valgfri matchende {{ui:prop.vaseSaucer}}, inderpotte eller vægbeslag. |
+| {{ui:prop.vaseLamp}} | En støttefri lampeskærm i kegle-, klokke-, kuppel-, lanterne- eller tromleform med fatningsholder eller fod. {{ui:prop.vaseLampBulb}} tjekker om din pære passer indeni. |
+
+**{{ui:library.section.holes}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.counterbore}} | Et trindelt {{ui:inspector.hole}}, der sænker en cylinderskrue (DIN 912) under overfladen. Vælg {{ui:prop.screwHoleSize}} eller slå {{ui:prop.screwHoleSlot}} til for justeringsrum. |
+| {{ui:shape.countersink}} | Et kegleformet {{ui:inspector.hole}}, der lader en undersænket skrue (DIN 7991) flugte med overfladen. Slå {{ui:prop.screwHoleBothSides}} til for at undersænke en plade fra begge sider. |
+| {{ui:shape.teardrop}} | Et vandret skrue-{{ui:inspector.hole}} med en 45° spids top, så vandrette huller printer rent uden at hænge eller kræve støtte. |
+| {{ui:shape.port}} | En udskæring som {{ui:inspector.hole}} til paneler til USB, HDMI, DisplayPort, RJ45, lyd, panelknapper, XT60 eller D-Sub-stik. Vælg {{ui:prop.portPreset}} og tilføj {{ui:prop.portClearance}}, så stikkene passer i printede vægge. |
+| {{ui:shape.keyhole}} | Et nøglehuls-{{ui:inspector.hole}} til bagsiden af en del, så den glider over en vægskrue eller et søm og hænger fladt. |
+| {{ui:threadInsert.title}} | Skærer et matchende bundhul til en indsmeltningsbøsning af messing direkte ind i den valgte krop. Vælg {{ui:threadInsert.size}} og klik på en flade for at placere det. |
+| {{ui:magnetPocket.title}} | Skærer en forsænket lomme med en mindre limbrønd nedenunder til en rund magnet direkte ind i den valgte krop. Vælg {{ui:magnetPocket.size}} og klik på en flade for at placere den. |
+
+**{{ui:library.section.connections}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.thread}} | Bygger en gevindstang, skrue, møtrik eller indvendigt gevind som {{ui:inspector.hole}} i metriske, tomme-, rør- eller flaskemål under {{ui:inspector.threadRole}}. Tilføj {{ui:prop.clearance}}, så printede gevind drejer let. |
+| {{ui:shape.washer}} | En flad rund skive efter ISO 7089 til at fordele skruetryk eller skabe afstand mellem dele, indstillet via {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | En hvælvet pynteskive, der giver en undersænket skrue et pænt leje på træ eller paneler, tilpasset med {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | En drejeknap til købte bolte, møtrikker, indsatser eller aksler. Vælg ydre form under {{ui:prop.turningKnobGrip}} og lommen til beslaget under {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | Et print-på-plads hængsel med stift, uden stift, konisk, aftageligt eller klikbart, med valgfrie skruehuller. {{ui:prop.hingeClearance}} holder det letgående, og {{ui:prop.hingeAngle}} viser hvordan det folder. |
+| {{ui:shape.foldingHandle}} | Et print-på-plads bærehåndtag, der folder fladt ind mod en væg eller ned i en fordybning under {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} styrer hvor let leddet løsner sig. |
+| {{ui:shape.dovetail}} | En glidende svalehalesamling, der låser to dele sammen i én retning. Duplikér den som et {{ui:inspector.hole}} med {{ui:prop.dovetailClearance}} for at skære den tilsvarende rille. |
+| {{ui:shape.pipeClamp}} | En bøjle til ét eller to rør eller kabler. Skift {{ui:pipeClamp.parts}} mellem {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} og {{ui:pipeClamp.pClip}}. |
+
+**{{ui:library.section.enclosure}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.screwBoss}} | En rund skruetårn med affaset skruehul til indsmeltningsmøtrikker eller selvskærende skruer i kabinetter. Vælg {{ui:prop.screwBossFastener}} og tilføj {{ui:prop.screwBossGussets}} til at afstive høje tårne. |
+| {{ui:shape.snapFit}} | En fjedrende klikkrog med modstykke, så låg klikker i uden skruer. Vælg {{ui:prop.snapFitPart}} for begge eller én halvdel, og brug {{ui:prop.snapFitRetainAngle}} for fast eller aftagelig lås. |
+| {{ui:shape.latch}} | En udvendig kasselås af to vægstifter og en klikbøjle. Vælg {{ui:prop.snapFitPart}} for begge sammen eller hver for sig, og tilpas lågsamlingen med {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | En lige afstivningsribbe eller trekantet hjørnestøtte, der styrker tynde vægge og bunde. Slå {{ui:prop.ribFoot}} til for en bredere fod mod vridning. |
+| {{ui:shape.panelScale}} | Skalastreger og opretstående tal til frontplader i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Skift til {{ui:inspector.hole}} for at forsænke den, og brug {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} til en matchende udskæring. |
+
+**{{ui:library.section.mechanics}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.spring}} | En skrue-, bølge- eller urværks-spiralfjeder til printede dele der skal fjedre, valgt under {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Bygger lige-, skrå-, pile-, kegle-, indvendige-, tandstangs-, snekke-, snekkehjul- og skraldetandhjul under {{ui:inspector.gearType}}. Sammenkobler du tandhjul, skal de have samme {{ui:prop.gearModule}}. |
+| {{ui:shape.wormGearSet}} | Placerer en matchende snekke og et buet snekkehjul direkte i indgreb til kompakte vinkeldrev med høj udveksling. |
+| {{ui:shape.hirth}} | En fortandet koblingsskive, der låser sammen med en vendt kopi af sig selv i faste vinkler. Skift {{ui:prop.hirthProfile}} til {{ui:hirth.profileSaw}} for en envejsskralde. |
+| {{ui:shape.pulley}} | En GT2-tandremsskive eller kileremsskive med flanger, nav og aksel- eller lejehul. Vælg remtype under {{ui:prop.pulleyGroove}} og tilføj et lejesæde under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | En remskive med rund rille og sideflanger til snore, reb og kabler, eventuelt med {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | Et print-på-plads glideleje af to indespærrede ringe, der drejer uden støtte. Vælg en {{ui:prop.bearingPreset}} som 608 og finjuster {{ui:prop.bearingClearance}} til din printer. |
+
+**{{ui:library.section.machineParts}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | En målfast NEMA 17-steppermotorskabelon til beslag og kabinetter. Skift den til et {{ui:inspector.hole}} med {{ui:stepperMotor.clearance}} og {{ui:stepperMotor.pilotReach}} for automatisk at skære motoråbninger. |
+| {{ui:shape.linearRail}} | En MGN9- eller MGN12-skinne i fuld størrelse med sin vogn, til at konstruere printere og andre maskiner. Træk vognen langs skinnen, og gør en af dem til et {{ui:inspector.hole}}, så skærer den sin plads og sine skruehuller. |
+
+**{{ui:library.section.systems}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modulære Gridfinity-kasser, bakker og bundplader på 42 mm-gitteret, med skillevægge, etiketter, gribeflader og stablekanter, valgt under {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | En skræddersyet værktøjsindsats med lommer aftegnet fra et foto eller en SVG, klar til en skuffe eller en {{ui:toolInsert.base.gridfinity}}-bund. |
+| {{ui:shape.sbcBoard}} | Målfaste skabeloner til Raspberry Pi, ESP32, Arduino og lignende kort til at bygge kabinetter omkring. Som {{ui:inspector.hole}} med {{ui:sbcBoard.reach}} skærer stikkene direkte gennem kabinetvæggen. |
+| {{ui:shape.fan}} | Målfaste skabeloner til radialblæsere og aksialblæsere (som 5015 eller 4010) til luftkanaler og beslag. Sæt som {{ui:inspector.hole}} med {{ui:fan.inletReach}} og {{ui:fan.outletReach}} for at skære luft- og skrueåbninger. |
+| {{ui:shape.vesaPlate}} | En flad monteringsplade med VESA-firehulsmønsteret på 75 × 75 mm eller 100 × 100 mm til skærme og mini-pc'er, valgt under {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | En print-på-plads kabelkæde rullet op i en spiral til bevægelige kabler, med valgfrie endeled. Vælg {{ui:energyChain.size}} og juster {{ui:energyChain.pinPlay}}, så leddene bevæger sig frit. |
+| {{ui:shape.marbleTrack}} | Lige, buede eller spiralformede banestykker til kuglebaner og små legetøjsbiler, med styrestifthuller tilpasset filament. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.skadis}} | En hultavle-krogplade til 5 × 15 mm-slidser på et 40 mm-gitter, glat eller med J-krog, dobbeltarm, gaffel, hylde eller stifter under {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} forhindrer den i at løfte sig af. |
+| {{ui:shape.skadisBin}} | En åben hultavlekasse med bagkroge, valgfri etiketholder, gribefordybninger og skillevægge. Slå {{ui:prop.skadisSnapLock}} til, så den bliver siddende, når du tager noget op. |
+| {{ui:shape.skadisCup}} | En rund eller oval hultavlekop med bagkroge til kuglepenne, værktøj eller spraydåser. Sæt {{ui:prop.skadisFloor}} til 0 for at gøre den til en åben ringholder. |
+| {{ui:shape.skadisBoard}} | En printbar hultavle med 5 × 15 mm-slidser på et 40 mm-gitter, vægafstandsstykker og letvægtsmønstre. Brug {{ui:prop.skadisSplit}}, når tavlen er større end dit printbed. |
+| {{ui:shape.skadisRail}} | En bagplade med lodrette nøglehulsslidser på et 25 mm-gitter, der glider ned over runde eller ottekantede vægknopper, valgt under {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | En enkelt 20 mm rund vægknop med undersænket skruehul, der passer til {{ui:shape.skadisRail}}. Skru den fast på en væg eller plade for at hænge tilbehør på. |
+| {{ui:shape.skadisOpenGrid}} | En modulær openGrid-vægplade på et 28 mm-cellegitter med lommer til kantsamlere. Vælg {{ui:skadis.openGridFull}} eller {{ui:skadis.openGridLite}} under {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | En frontplan klemme, der klikker ind i en 28 mm openGrid-celle, så du kan gruppere din egen holder på den. Tilpas den til pladen under {{ui:prop.skadisOpenGridType}} med {{ui:skadis.openGridSnapFull}} eller {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | En dobbeltsidet klemme, der klikker ind i kantlommerne på to tilstødende openGrid-plader for at låse dem kant mod kant. |
+| {{ui:shape.skadisTClip}} | En kvartomdrejnings-hultavlelås, der låser gennem et {{ui:shape.skadisTClipSeat}} ind i en 5 × 15 mm-slids uden støtte. Vælg {{ui:skadis.tClipStandard}} eller {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | Det forsænkede sæde, der holder en {{ui:shape.skadisTClip}} på din egen del. Slå {{ui:prop.tClipSeatHole}} til og indstil {{ui:prop.tClipSeatWall}}, så gruppering automatisk skærer det runde monteringshul. |
+| {{ui:shape.skadisJoiner}} | En flad bagplade med tappe, der bygger bro over samlingen bag to hultavler, så deres 40 mm-slidsgitter holder linjen. |
+| {{ui:shape.skadisEdgeJoiner}} | En slank C-klemme, der glider over yderkanten hvor to hultavler mødes, uden at blokere nogen slidser. |
+| {{ui:shape.skadisSnapPeg}} | En enkelt hultavlestift med indbygget topfjeder, der klikker ind i én 5 × 15 mm-slids og bliver siddende, når du løfter ting af. |
+| {{ui:shape.frenchCleat}} | Et par indgribende skrå væglister, så tunge ting hænger sikkert og kan løftes lige af. Vælg begge lister eller én halvdel under {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | Et U-profilbeslag, der samler træ- eller printede plader til en reol som hjørne, T, kryds, lige eller 3D-hjørne under {{ui:prop.shelfConnectorType}}. |
+
+**{{ui:library.section.lettering}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.text}} | 3D-tekst i indbyggede eller dine egne skrifttyper. Slå {{ui:prop.textCurved}} til for en cirkelbue eller {{ui:prop.textPath}} for at lægge tekst langs en fri kurve. |
+| {{ui:shape.braille}} | Hævede følbare braillepunkter i størrelse efter ISO 17049 til etiketter og skilte. Skriv din tekst og vælg oversættelsen under {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Et færdigt nøglerings- eller bagageskilt med hævet tekst, kant og øje i printbare farvelag. Slå {{ui:nameTag.flush}} til for at printe alle farver fladt med forsiden nedad. |
+| {{ui:shape.iconTag}} | Et printbart skilt eller badge lavet af dit eget SVG-, PNG- eller JPG-ikon i farvelag, eventuelt med antal til at fylde en byggeplade. |
+| {{ui:shape.qrCode}} | En 3D QR-kode til links, wifi-login eller visitkort, klar til tofarvet print. Vælg kun kode, hævet eller graveret under {{ui:qrCode.style}}. |
+
+**{{ui:library.section.decorative}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.star}} | En mange-takket stjerne til pynt, stempler og udskæringer. Ændr {{ui:prop.starPoints}} og {{ui:prop.starInnerSize}} fra skarpe stråler til et kompakt emblem. |
+| {{ui:shape.heart}} | Et 3D-hjerte til gaver, vedhæng og indlæg. {{ui:prop.heartTipFillet}} bløder den skarpe bundspids op, og {{ui:editor.tool.cookieCutter}} gør det til en kageudstikker. |
+| {{ui:shape.crescent}} | En halvmåne til smykker, vedhæng og indlæg. {{ui:prop.crescentThickness}} gør buen tynd eller fyldig, og {{ui:prop.crescentTipFillet}} bløder de to spidser op. |
+| {{ui:shape.knurl}} | En rund grebscylinder med lige, krydsede eller bløde runde riller til knapper og værktøjsgreb, valgt under {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | En plade fyldt med gentagne huller eller hævede figurer (bikage, gitter, striber, hjerter) til skabeloner, gitre og stempler. Vælg {{ui:prop.pattiesPattern}} og {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | En printbar ramme med fals, bagplade, fod eller vægophæng til billeder og litofaner. |
+
+**{{ui:library.section.helpers}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:shape.ruler}} | En aktiv målelineal, der viser og ændrer størrelsen på berørende former direkte i visningen og aldrig eksporteres. Stil den oprejst for at måle højder. |
+
+**{{ui:library.section.architecture}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Engelske cottage-døre, blyindfattede ruder med romber, delte stalddøre, øjenbrynskviste og stenskorstene til modelhuse i gængse modeltogsstørrelser. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Murstens-byhusvinduer, portåbninger, butiksfacader, murstensbuer og murafdækninger til modelanlæg. {{ui:archPart.addCutout}} tilføjer automatisk den matchende vægåbning. |
+| {{ui:archPart.cat.viktorianisch}} | Viktorianske tvillingebuevinduer, skydevinduer, engelske butiksfacader, arkader og karnapper til historiske modelbygninger. |
+| {{ui:archPart.cat.industrie}} | Støbejerns-fabriksvinduer, fabriksporte, skydedøre, savtaks-ovenlys og hule skorstene til industrimodeller. {{ui:archPart.addCutout}} tilføjer den matchende vægåbning. |
+| {{ui:archPart.cat.western}} | Gamle western-saloon svingdøre, falske facader, verandadøre med halvtag og gavlindrammede vinduer til western-dioramaer. |
+| {{ui:archPart.cat.gotik}} | Gotiske spidsbuevinduer med stavværk, tvillingelancetter, rosetvinduer, gavlportaler, skydeskår og vandspyd til borge og kirker. |
+| {{ui:archPart.cat.schilder}} | Historiske kro-hængeskilte, våbenskjolde, galgeskilte og butiksskilte med din egen tekst. Slå {{ui:archPart.textBothSides}} til på hængeskilte. |
+| {{ui:archPart.cat.klassisch}} | Klassiske europæiske buevinduer, vinduer med skodder eller blomsterkasser, runde okseøjer, fyldningsdøre, ladedøre og karnapper. {{ui:archPart.addCutout}} tilføjer den matchende vægåbning. |
+| {{ui:archPart.cat.dach}} | Saddel-, trekant-, tønde- og pulttagskviste samt en hul skorsten, der sidder direkte på skrå tage. Tilpas taghældningen med {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | Et komplet modelhustag som saddel-, valm-, halvvalm-, mansard- eller pulttag under {{ui:houseRoof.type}}, designet til at printe fladt uden støtte. |
+| {{ui:shape.corrugatedSheet}} | Bølgeplader til tage og facader i bølge-, trapez-, ribbe-, R-, Ag- eller stående fals-profil under {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | En flad vinduesramme med jævnt fordelte ruder målt i millimeter til modelbygninger. |
+| {{ui:shape.cagedLadder}} | En opretstående fast stige til modelsiloer, tanke og industrivægge, med valgfri {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | En kort indgangstrappe til modelbygninger med repos øverst og valgfrit gelænder, i massiv beton eller åbent træ under {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | Et industrielt gangdæk med gelændere for hver kant og valgfrie stigeåbninger, i relief eller åben rist under {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Delene til en antennemast, der passer oven på hinanden: en gittersektion, en top med muffe til et rør, en bundplade og en topplade. |
+
+**{{ui:library.section.bricks}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:brick.entry.plate}} | En flad 1-plade høj byggeklodsplade (3,2 mm) med knopper på toppen og griberør underneden til gulve og tynde lag. |
+| {{ui:brick.entry.tile}} | En glat 1-plade høj byggeklodsflise uden topknopper til færdige gulve, topflader og rene kanter. |
+| {{ui:brick.entry.jumper}} | En flad forskydningsplade, hvor topknopperne sidder midt mellem gitterpunkterne, så øvre klodser flyttes en halv knop. |
+| {{ui:brick.entry.corner}} | En L-formet hjørneplade, der fører vægge og kanter pænt rundt om 90°-hjørner. |
+| {{ui:brick.entry.baseplate}} | En stor flad 16 × 16 knopper bundplade med massiv underside, der hviler direkte på et bord. |
+| {{ui:shape.brick}} | En standard 3-plade høj byggeklods (9,6 mm) på 8 mm-knopgitteret. Juster {{ui:brick.play}}, så printede klodser klemmer helt rigtigt på din printer. |
+| {{ui:brick.entry.slope}} | En klassisk 45° tagklods med én række topknopper til skrå tage og skrå kanter. |
+| {{ui:brick.entry.slopeFlat}} | En blidt skrånende klods til flade tage, ramper og motorhjelme. |
+| {{ui:brick.entry.slopeSteep}} | En høj 6-plade stejl tagklods til spidse gavle, tårne og stejle vægge. |
+| {{ui:brick.entry.slopeInverted}} | En omvendt skråklods, hvor den skrå flade hælder indad nedadtil til udhæng, buer og skrog. |
+| {{ui:brick.entry.ridge}} | En dobbeltsidet kipklods, der dækker toppen hvor to tagflader mødes. |
+| {{ui:brick.entry.round}} | En cylindrisk 3-plade høj rund klods til søjler, tårne og tanke. |
+| {{ui:brick.entry.roundPlate}} | En tynd cirkulær 1-plade høj rund plade til lygter, knapper og runde lag. |
+| {{ui:brick.entry.cone}} | En tilspidset rund kegleklods med topknop til spir, raketter, skorstene og næser. |
+| {{ui:brick.entry.arch}} | En bueklods med buet åbning underneden til broer, porte og arkader. |
+| {{ui:brick.entry.steps}} | En trindelt byggeklods, der stiger én knoprække ad gangen bagud til miniaturetrapper. |
+| {{ui:brick.entry.gutter}} | En knopfri rendeklods med en trugformet rille øverst til tagrender, spor eller kabelstyringer. |
+| {{ui:brick.type.figure}} | En hel-støbt miniaturefigur, der står på to knopper med en næse som forside. Ændr {{ui:brick.plates}} for at lave et barn eller en voksen. |
+| {{ui:brick.type.movingFigure}} | En firedelt byggeklodsfigur lagt fladt til print, så hovedet drejer og armene svinger efter samling. Juster {{ui:brick.play}} for strammere eller løsere klikled. |
+| {{ui:brick.entry.pinHole}} | En bjælkeklods med vandrette runde stifthuller langs siden til aksler og samlestifter. |
+| {{ui:brick.entry.large}} | En byggeklods i dobbelt størrelse (16 mm knopafstand) til store, letgrebne blokke og robuste byggerier. |
+| {{ui:brick.entry.mini}} | En miniklods i halv størrelse (4 mm knopafstand) til kompakte mikromodeller og fine detaljer. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:brick.entry.window}} | En høj 4-knopper bred vinduesramme (9 plader høj), der klikker direkte ind i klodsvægge. |
+| {{ui:brick.entry.windowWide}} | En bred 6-knopper vinduesramme (6 plader høj) til brede husfacader og butiksvinduer. |
+| {{ui:brick.entry.door}} | En fuldhøjde 4-knopper dørramme (18 plader høj), der passer til at byggeklodsfigurer kan gå igennem. |
+| {{ui:brick.entry.fence}} | Et 4 knopper bredt stakithegn med tremmer (3 plader højt) til gelændere, haver og altaner. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Et lille 2-knoppers tandhjul (16 tænder) med krydsakselhul, der passer på knopgitteret. Brug {{ui:prop.boreRotation}} til at rette tænderne ind på akslen. |
+| {{ui:brick.entry.gearMedium}} | Et mellemstort 3-knoppers tandhjul (24 tænder) med krydsakselhul; to styk går rent i indgreb med 3 knoppers afstand. |
+| {{ui:brick.entry.gearLarge}} | Et stort 5-knoppers tandhjul (40 tænder) med krydsakselhul til langsomme, stærke klodsdrev. |
+| {{ui:brick.entry.wheel}} | Et 3-knoppers hjul med krydsakselhul til køretøjer og remskiver, formet til at printe fladt. |
+| {{ui:brick.entry.axleHole}} | En 2 × 2-plade med et lodret akselhul centreret mellem fire knopper, så aksler kan gå lige igennem. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | En kompakt 1 × 2 hængselplade; print to, vend den ene om og skub et stykke 1,75 mm filament igennem som stift. |
+| {{ui:brick.entry.hingeWide}} | En bredere 2 × 4 hængselplade til tungere låger, ramper og foldevægge, samlet med en stift af 1,75 mm filament. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Form | Hvad den bruges til |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Et gitter af knophul-udskæringer til at gruppere med en flad underside, så din egen form klikker fast på klodser. |
+| {{ui:brick.type.undersideHole}} | Skærer hele den hule underside med griberør fra en byggeklodsplade ind i din egen form i ét trin. |
+| {{ui:brick.type.looseStuds}} | Et gitter af løse knopper uden bundplade til at placere og gruppere på en flad overside, så klodser klikker fast ovenpå. |
+
 ## Formens indstillinger
 
 Så snart en form er valgt, vises dens indstillinger til højre. Øverst er navnet; blyanten ved siden af ({{ui:outliner.rename}}) lader dig taste et nyt. [[Enter]] beholder det, [[Esc]] annullerer, og et tomt navn bringer formens standardnavn tilbage. Længere til højre låser hængelåsen formen mod utilsigtet flytning og øjet skjuler den; en låst eller skjult form viser sin knap fyldt med orange, så du ser tilstanden med et blik. Pilen yderst til venstre folder indstillingerne ned til deres titellinje. Kortene nedenfor folder ud og ind ved et klik på deres titel ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} og kortene til de særlige former); layerling husker hvilke du lod åbne, til næste form og næste besøg.
@@ -67,7 +312,7 @@ Indstillingerne sidder docket ved højre kant. Hvis de dækker noget du vil se, 
 - **{{ui:inspector.transparent}}:** Lader dig se igennem formen, for eksempel for at finde en form bag den.
 - **{{ui:inspector.finish}}:** Nederst ved farverne, til modeller der skal vises: {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} eller {{ui:finish.stone}}. Farven forbliver din: grå metal ligner stål, gylden messing; træ viser årringe på langs, sten en spættet struktur med årer. Herunder sætter {{ui:inspector.finishPresets}} som {{ui:finishPreset.steel}}, {{ui:finishPreset.brass}} eller {{ui:finishPreset.oak}} udseende og passende farve med ét klik. {{ui:finish.standard}} fjerner det. Det gælder kun visningen, som {{ui:inspector.transparent}}: udskriften, farven i filen og hver eksport forbliver, som de er.
 - **{{ui:inspector.multicolor}}:** For en gruppe eller et bundt; [[Shift]]+[[M]] slår den til. Slået til vises hver del af gruppen i sin egen farve, også i en gruppe der er skåret med huller til én form (væggene et hul efterlader tager farven på den form de er skåret ind i). Hvor to dele af en gruppe ligger plant oven i hinanden, giver den del, der står højest i objektlisten, overlappet sin farve; i et bundt vises den mindste del der. At vælge en farve for gruppen slår det fra og farver hele gruppen; delene beholder underneden deres egne farver, så de kommer tilbage når den slås til igen. Et bundt har den slået til fra starten, og når den er slået fra vises og eksporteres bundtet i én farve. En gruppe kun af faste former, som du laver, har den slået fra fra starten og vises som ét legeme; grupper lavet før viser stadig deres deles farver. Slår du den til for en gruppe, starter de grupper, du laver bagefter, også med den slået til, indtil du slår den fra for en gruppe igen; browseren husker det. I en 3MF-eksport beholder hver del sin farve, så sliceren kan mappe delene til filamenter; OBJ bærer farverne på sine punkter, så kanten mellem to farver er lidt grovere der. Under knappen lister {{ui:inspector.partColors}} de massive dele af gruppen eller bundtet (ved mere end 12 vises ingen liste; huller udelades, og en gruppe skåret til ét mesh har ingen), hver med et farvefelt: ét valg omfarver kun den ene del, uden at åbne gruppen, og er ét skridt i Fortryd. Et {{ui:editor.tool.bundle}} i flere farver, som du grupperer med importerede emner eller med huller, beholder sine farver: gruppen begynder med kontakten slået til. Det gør en gruppe med et malet legeme i også.
-- **{{ui:inspector.properties}}:** Dimensionerne og alt hvad der hører til denne form. For en cylinder diameter, højde og antal sider. For et rundt rør eller en ring er det {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (til en bøsning på en aksel med kendt størrelse) og vægtykkelsen: to af dem giver den tredje, i den rækkefølge du taster dem. Den du tastede sidst bliver, og den tredje følger med: væg 1 mm og derefter ydre diameter 30 mm giver en indre diameter på 28 mm. Så længe du ikke har tastet nogen af dem, gælder: Den ydre diameter bevarer boringen og ændrer væggen, den indre diameter bevarer den ydre og ændrer væggen, og en boring bredere end røret får den ydre diameter til at vokse med væggen. Rørets længde er dets højde. Et rør der ikke er rundt, efter at du har trukket en af dets sider, har siderne Længde og Bredde i stedet for den ene ydre diameter; der forbliver væggen, når du ændrer bredden. Under {{ui:prop.bentTubeProfile}} og {{ui:prop.bentTubeInnerProfile}} kan et lige rør også bruge {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} eller {{ui:bentTube.profileOctagon}} udvendigt eller indvendigt (målt over nøglevidden), eller {{ui:bentTube.innerNone}} til en massiv stang, ligesom {{ui:shape.bentTube}}. Også her får et indvendigt mål, der er bredere end røret, røret til at vokse med væggen. For et tandhjul tænderne, for en fjeder vindingerne. En værdi du har flyttet væk fra dens standard får en lille pil ved siden af sit navn: et klik tager kun den værdi tilbage, uanset hvad du ellers har gjort siden, i modsætning til Fortryd. Et dobbeltklik på en skyder gør det samme, her og for skyderne i arbejdsområdeindstillingerne. Trukket med musen snapper en længdes skyder til snap-trinnet, så en højde bliver i hele millimeter (ikke med gitteret fra, og ikke på korte skydere); en tastet værdi og piletasterne på skyderen forbliver nøjagtige. {{ui:inspector.saveDefaults}} nederst gør de aktuelle værdier til startværdier for denne formtype (det samme som {{ui:workspace.shapeDefaults}} i indstillingerne), og {{ui:inspector.resetDefaults}} går tilbage til appens egne. Med {{ui:prop.tubeBoreHole}} tæller boringen som et hul, når røret grupperes: den skærer så også væggen i det, røret grupperes med, så to rør i en T-samling åbner ind i hinanden. Et bøjet rør med en åbning har den samme indstilling.
+- **{{ui:inspector.properties}}:** Dimensionerne og alt hvad der hører til denne form. For en cylinder diameter, højde og antal sider. For et rundt rør eller en ring er det {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (til en bøsning på en aksel med kendt størrelse) og vægtykkelsen: to af dem giver den tredje, i den rækkefølge du taster dem. Den du tastede sidst bliver, og den tredje følger med: væg 1 mm og derefter ydre diameter 30 mm giver en indre diameter på 28 mm. Så længe du ikke har tastet nogen af dem, gælder: Den ydre diameter bevarer boringen og ændrer væggen, den indre diameter bevarer den ydre og ændrer væggen, og en boring bredere end røret får den ydre diameter til at vokse med væggen. Rørets længde er dets højde. Et rør der ikke er rundt, efter at du har trukket en af dets sider, har siderne Længde og Bredde i stedet for den ene ydre diameter; der forbliver væggen, når du ændrer bredden. Under {{ui:prop.bentTubeProfile}} og {{ui:prop.bentTubeInnerProfile}} kan et lige rør også bruge {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} eller {{ui:bentTube.profileOctagon}} udvendigt eller indvendigt (målt over nøglevidden), eller {{ui:bentTube.innerNone}} til en massiv stang, ligesom {{ui:shape.bentTube}}. Også her får et indvendigt mål, der er bredere end røret, røret til at vokse med væggen. For et tandhjul tænderne, for en fjeder vindingerne. En værdi du har flyttet væk fra dens standard får en lille pil ved siden af sit navn: et klik tager kun den værdi tilbage, uanset hvad du ellers har gjort siden, i modsætning til Fortryd. Et dobbeltklik på en skyder gør det samme, her og for skyderne i arbejdsområdeindstillingerne. Trukket med musen snapper en længdes skyder til snap-trinnet, så en højde bliver i hele millimeter (ikke med gitteret fra, og ikke på korte skydere); en tastet værdi og piletasterne på skyderen forbliver nøjagtige. {{ui:inspector.saveDefaults}} nederst gør de aktuelle værdier til startværdier for denne formtype (det samme som {{ui:workspace.shapeDefaults}} i indstillingerne), og {{ui:inspector.resetDefaults}} går tilbage til appens egne. Med {{ui:prop.tubeBoreHole}} tæller boringen som et hul, når røret grupperes: den skærer så også væggen i det, røret grupperes med, så to rør i en T-samling åbner ind i hinanden. Et bøjet rør med en åbning har den samme indstilling. På et rundt rør med rund åbning udvider {{ui:prop.bellEnd}} den ene eller begge ender til en skydemuffe til endnu et rør med samme udvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra printerens målte spillerum) og en 45° stopkegle indvendigt. Med muffen nedad på byggepladen kræves ingen støtter, fordi den indvendige kegle er 45°, og muffen opad printer også fint; lav først et kort prøvetryk for at tjekke pasformen, og husk at printede samlinger ikke er garanteret lufttætte.
 - **{{ui:inspector.makeEllipse}}:** Kun på en cylinder. En cylinder er altid rund: den har én diameter, og hvert håndtag ændrer begge sider sammen. For en oval, klik her og den bliver til en {{ui:shape.ellipse}} - den samme form, hvis længde og bredde du så sætter én ad gangen. En cylinder med fas, rund eller væg, en viklet, opskåret eller grupperet, eller en der allerede er gjort til et mesh, kan ikke ændres på denne måde; tag {{ui:shape.ellipse}} fra starten til dem.
 - **{{ui:inspector.taper}}:** Forskellige størrelser foroven og forneden, for eksempel til en hældning eller en tragt. Med {{ui:inspector.keepProportions}} slået til ændres længde og bredde i samme ende sammen i det forhold, de har, så en kvadratisk top forbliver kvadratisk; top og bund forbliver adskilt. I en gruppe gælder værdierne for alle dele samlet; {{ui:group.edit}} viser en enkelt dels egne.
 - **{{ui:inspector.twist}}:** Snoer toppen mod bunden eller flytter den sideværts. Det giver snoede søjler og hældende tårne. {{ui:prop.twistRoundHint}}
@@ -93,7 +338,7 @@ En spids eller hældende kasse, cylinder, ellipse, polygon, rør eller ring beva
 {{ui:inspector.narrow}} får du på de samme former, bortset fra røret og ringen, hvis væg ellers ville blive tyndere på tværs end langs. En indsnævret kasse, og en kile eller et rundt tag der indsnævres, hældes eller begge dele, bevarer deres eksakte form på samme måde. For nu bliver resten kun et mesh i visningen: en indsnævret cylinder, ellipse, polygon eller rundet kasse, og en kasse der både hælder og indsnævres. Fas og rund og STEP-eksporten virker så på det mesh i stedet for på et eksakt legeme.
 
 
-At taste er mere nøjagtigt end at trække. Alle talfelter tager et almindeligt tal, for en længde i millimeter. Bredde, længde, højde og diameter tager også procenter: tast "50 %" ind i en bredde på 40 mm og du får 20 mm. De beregner også: "15*3", "120-2*4" eller "(40+2)/2" giver 45, 112 og 21; x virker i stedet for *. En længde kan også tastes eller indsættes med sin enhed: "25 mm", "2,5 cm", "5/8 in" eller "1 ft 2 in" omregnes til feltets enhed, også i en beregning ("1 in + 3 mm"); et tal uden enhed gælder i feltets enhed. Feltet husker beregningen, i egenskabspanelet såvel som i dimensionsboksene omkring den valgte form: klik ind i det igen senere og formlen står der i stedet for tallet, så længe værdien stadig passer til den, og du ændrer den på stedet, "(140+2)/2" bliver til "(40+6)/2". Træk formen i et håndtag eller skalér den og formlen passer ikke mere, så feltet viser kun tallet igen. I et talfelt, du har klikket på, ændrer musehjulet og tasterne [[↑]] og [[↓]] værdien et trin, med [[Shift]] et større trin og med [[Alt]] et finere. I et felt for størrelse eller position går [[Shift]] i stedet et gittertrin, og ti trin når gitteret er slået fra. Det går også uden at klikke i et felt: hold museknappen nede på navnet på en værdi, fx "Bredde", og træk til venstre eller højre; værdien ændres, mens du trækker, med de samme taster som ved hjulet.
+At taste er mere nøjagtigt end at trække. Alle talfelter tager et almindeligt tal, for en længde i millimeter. Bredde, længde, højde og diameter tager også procenter: tast "50 %" ind i en bredde på 40 mm og du får 20 mm. De beregner også: "15*3", "120-2*4" eller "(40+2)/2" giver 45, 112 og 21; x virker i stedet for *. En længde kan også tastes eller indsættes med sin enhed: "25 mm", "2,5 cm", "5/8 in" eller "1 ft 2 in" omregnes til feltets enhed, også i en beregning ("1 in + 3 mm"); et tal uden enhed gælder i feltets enhed. Feltet husker beregningen, i egenskabspanelet såvel som i dimensionsboksene omkring den valgte form: klik ind i det igen senere og formlen står der i stedet for tallet, så længe værdien stadig passer til den, og du ændrer den på stedet, "(140+2)/2" bliver til "(40+6)/2". Træk formen i et håndtag eller skalér den og formlen passer ikke mere, så feltet viser kun tallet igen. I et talfelt, du har klikket på, ændrer musehjulet og tasterne [[↑]] og [[↓]] værdien et trin, med [[Shift]] et større trin og med [[Alt]] et finere. I et felt for størrelse eller position går [[Shift]] i stedet et gittertrin, og ti trin når gitteret er slået fra. Det går også uden at klikke i et felt: hold museknappen nede på navnet på en værdi, fx "Bredde", og træk til venstre eller højre; værdien ændres, mens du trækker, med de samme taster som ved hjulet. Under {{ui:workspace.measurement}} i indstillingerne kan du også slå {{ui:workspace.showFieldStepButtons}} til for synlige −- og +-knapper ved talfelterne i egenskaberne og ved skyderne i værktøjsvinduerne (altid vist i {{ui:workspace.simpleMode}}). Et klik ændrer en længde med 0,1 mm, og andre felter som vinkler eller antal med ét eget trin. Hold knappen inde for at fortsætte; én fortrydelse tager hele trykket tilbage. [[Shift]], [[Ctrl]] og [[Alt]] skalerer trinnet ligesom piletasterne.
 
 ### Vælg farver
 
@@ -157,9 +402,15 @@ Ved siden af indstillingerne er der håndtag på selve formen:
 
 Når en form først er vendt med rette vinkler, for eksempel lagt på siden med {{ui:editor.tool.layFlat}}, navngives felterne i egenskaberne efter den retning hvert mål nu løber i: {{ui:prop.height}} er hvad der går op, {{ui:prop.width}} løber langs X og {{ui:prop.length}} langs Y. Et felt med sit eget navn, f.eks. hoveddiameteren på en undersænkning, beholder det. At taste højden af en form der ligger ned ændrer derfor det lodrette mål, og dens underside bliver på pladen. Også håndtagene på en form, der ligger på siden på pladen eller på et andet vandret arbejdsplan, står lodret: Håndtaget øverst trækker den op, og håndtagene forneden ændrer de mål, der løber langs arbejdsplanet, uanset hvilket af formens egne mål det er. En form der hælder i en hvilken som helst anden vinkel viser sine egne mål i felterne, og en bemærkning nedenunder siger det. Under noten står også den samlede størrelse i rummet, så du kan aflæse, hvor højt en skæv form i virkeligheden står; den er kun til aflæsning.
 
-Uden musen, brug tastaturet: piletasterne flytter markeringen med ét snap-trin (0,01 mm når gitteret er fra), med [[Shift]] med fem, eller med ti hvis du sætter {{ui:workspace.gridMajorEvery}} til {{ui:workspace.gridMajorSteps|10}} i indstillingerne under {{ui:workspace.workplane}}: så langt som den næste mørkere linje, som i Tinkercad. Med [[Alt]] flytter de den med en femtedel af et trin. De følger visningen: [[→]] flytter til hvor skærmens højre er, [[↑]] væk fra dig, også efter at have vendt pladen. Skub en form ud af billedet og visningen følger med. [[Ctrl]]+[[↑]] og [[Ctrl]]+[[↓]] hæver og sænker den. En drejet eller vippet form flytter sig på denne måde langs gitteret. Hold [[J]] nede for i stedet at flytte den langs dens egne akser: piletasterne følger så dens sider, en vippet form kører op eller ned ad sin skråning, og [[J]]+[[Ctrl]]+[[↑]] flytter den langs dens eget op. Tryk [[J]] før [[Ctrl]], for [[Ctrl]]+[[J]] åbner browserens overførsler. [[J]] virker også, mens du trækker med musen, og for de røde, grønne og op/ned-håndtag, som drejer, så snart du trykker på den. De lyserøde hjælpelinjer justerer så kun formen efter former, der er drejet på samme måde, og efter referencepunkter. En del, hvis drejning er bagt ind i dens mesh, tæller som ikke drejet. Med {{ui:workspace.moveAlongShapeAxes}} i indstillingerne under {{ui:workspace.controls}} er flytning langs formens egne akser det normale, og [[J]] flytter langs gitteret. {{ui:workspace.showShapeWorkplaneWhileMoving}} viser et arbejdsplan, der flugter med formen, under sådan en flytning, kun som hjælp. En række piletasttryk er ét trin i historikken: så længe næste tryk følger inden for halvandet sekund, tager Fortryd hele rækken tilbage, ikke ét tryk ad gangen. [[R]] roterer 45°, [[Shift]]+[[R]] 22,5°. [[D]] lægger markeringen ned på arbejdsplanet.
-
 Håndtagene trækker en form så stor som din plade, mindst 220 mm bred og dyb. At taste et tal i egenskaberne går ud over det, og en form der er lavet så stor krymper ikke tilbage når du griber den igen. Et loft af dit eget per form sættes i indstillingerne under {{ui:workspace.shapeDefaults}} med {{ui:workspace.customLimit}}.
+
+## Flytning med tastaturet
+
+Uden musen, brug tastaturet: piletasterne flytter markeringen med ét snap-trin (0,01 mm når gitteret er fra), med [[Shift]] med fem, eller med ti hvis du sætter {{ui:workspace.gridMajorEvery}} til {{ui:workspace.gridMajorSteps|10}} i indstillingerne under {{ui:workspace.workplane}}: så langt som den næste mørkere linje, som i Tinkercad. Med [[Alt]] flytter de den med en femtedel af et trin. De følger visningen: [[→]] flytter til hvor skærmens højre er, [[↑]] væk fra dig, også efter at have vendt pladen. Skub en form ud af billedet og visningen følger med. **[[Ctrl]]+[[↑]] og [[Ctrl]]+[[↓]] hæver og sænker markeringen** vinkelret på arbejdsplanet (på grundpladen er det lodret op og ned), uanset visningen.
+
+En drejet eller vippet form flytter sig på denne måde langs gitteret. Hold [[J]] nede for i stedet at flytte den langs dens egne akser: piletasterne følger så dens sider, en vippet form kører op eller ned ad sin skråning, og [[J]]+[[Ctrl]]+[[↑]] flytter den langs dens eget op. Tryk [[J]] før [[Ctrl]], for [[Ctrl]]+[[J]] åbner browserens overførsler. [[J]] virker også, mens du trækker med musen, og for de røde, grønne og op/ned-håndtag, som drejer, så snart du trykker på den. De lyserøde hjælpelinjer justerer så kun formen efter former, der er drejet på samme måde, og efter referencepunkter. En del, hvis drejning er bagt ind i dens mesh, tæller som ikke drejet. Med {{ui:workspace.moveAlongShapeAxes}} i indstillingerne under {{ui:workspace.controls}} er flytning langs formens egne akser det normale, og [[J]] flytter langs gitteret. {{ui:workspace.showShapeWorkplaneWhileMoving}} viser et arbejdsplan, der flugter med formen, under sådan en flytning, kun som hjælp.
+
+En række piletasttryk er ét trin i historikken: så længe næste tryk følger inden for halvandet sekund, tager Fortryd hele rækken tilbage, ikke ét tryk ad gangen. [[R]] roterer 45°, [[Shift]]+[[R]] 22,5°. [[D]] lægger markeringen ned på arbejdsplanet.
 
 Snap-trinnet er nederst til højre i editoren og kan ændres når som helst.
 
@@ -198,7 +449,9 @@ Mappen `Custom shapes` vises også på startsiden. Åbn en form der som et desig
 
 ### Nyt design fra markering
 
-Skal markerede dele blive et selvstændigt design i stedet for en egen form, så vælg {{ui:newFromSelection.command}} i højrekliksmenuen, i objektlistens titellinje eller i kommandosøgningen ([[Ctrl+K]]). Indtast et navn og bekræft: det nye design indeholder kun disse legemer, som de står, med grupper, mapper, arbejdsområdeindstillinger og gitter, og starter med en frisk historik uden vedhæftninger, noter eller referencepunkter. Det åbne design forbliver uændret, og det nye lander der, hvor nye designs gemmes.
+= {{ui:dashboard.createDesign}} lader det aktuelle design forblive gemt og åbner et nyt tomt; [[Shift]]- eller [[Ctrl]]-klik med en markering tager de valgte dele med.
+
+Skal markerede dele blive et selvstændigt design i stedet for en egen form, så vælg {{ui:newFromSelection.command}} i højrekliksmenuen, i objektlistens titellinje eller i kommandosøgningen ([[Ctrl+K]]), eller hold [[Shift]] eller [[Ctrl]] nede og klik på plusknappen i titelrækken eller i fokustilstand. Indtast et navn og bekræft: det nye design indeholder kun disse legemer, som de står, med grupper, mapper, arbejdsområdeindstillinger, gitter og den aktuelle visning, og starter med en frisk historik uden vedhæftninger, noter eller referencepunkter. To valg i vinduet afgør, hvad der sker bagefter: {{ui:newFromSelection.openRightAway}} gemmer det aktuelle design og åbner det nye i samme fane (allerede afkrydset fra plusknappen), og {{ui:newFromSelection.removeFromCurrent}} fjerner de kopierede legemer fra det aktuelle design i ét fortrydelsestrin, når det nye design er gemt. Med begge slået fra forbliver det åbne design uændret, og det nye lander der, hvor nye designs gemmes.
 
 ## Vikle rundt om en cylinder
 
@@ -338,7 +591,7 @@ En ny vase er glat. Kortet {{ui:inspector.vasePattern}} viser hvert mønster som
 
 ![Vinduet til at tegne vasen: omridset med sine punkter på millimeterpapir og ved siden af felterne til det valgte punkt.](shot:vase-drawing)
 
-Linjen redigeres som i en skitse. Hold [[Alt]] ([[Option]] på en Mac) nede, og træk et vilkårligt sted i den for at bøje den; punkterne bliver, hvor de er. [[Alt]] og et klik på et punkt skifter mellem {{ui:vaseDraw.corner}} og {{ui:vaseDraw.round}}, og [[Alt]], når du griber et håndtag, deler det, så kun den side flytter sig. Et dobbeltklik på linjen tilføjer et punkt. Er {{ui:sketch.refine}} slået til, tilføjer et enkelt klik på linjen et punkt, og et klik på et punkt fjerner det, det ene efter det andet, indtil du trykker på [[Esc]].
+Linjen redigeres som i en skitse. Hold [[Alt]] ([[Option]] på en Mac) nede, og træk et vilkårligt sted i den for at bøje den; punkterne bliver, hvor de er. [[Alt]] og et klik på et punkt skifter mellem {{ui:vaseDraw.corner}} og {{ui:vaseDraw.round}}, og [[Alt]], når du griber et håndtag, deler det, så kun den side flytter sig. Et dobbeltklik på linjen tilføjer et punkt. Er {{ui:sketch.refine}} slået til, tilføjer et enkelt klik på linjen et punkt, og et klik på et punkt fjerner det, det ene efter det andet, indtil du trykker på [[Esc]]. Knapperne til visningen står øverst til venstre som i skitsen, og {{ui:inspector.snapGrid}} nederst til højre bestemmer det trin, punkterne klikker fast på. Under {{ui:vaseDraw.groupPhoto}} indstiller du med skydere, hvor høj og hvor bred genstanden på fotoet er i virkeligheden.
 
 Øverst på kortet {{ui:inspector.vaseForm}} siger {{ui:vase.purpose}}, hvad legemet skal bruges til: en {{ui:shape.vase}} eller en {{ui:vase.purposePot}} (biblioteket har også sin egen flise til urtepotten). En urtepotte får sine egne former ({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}}), en rigtig væg, drænhuller og en underskål samt et kort {{ui:vase.purposePot}} med det, der hører til. {{ui:prop.vaseDrainHoles}} slår hullerne til og fra; rækkerne nedenunder bestemmer, hvor mange der er, og hvor brede de er. {{ui:prop.vaseDrainCenter}} sætter et hul med egen størrelse i midten; {{ui:prop.vaseDrainAround}} sidder på en indstillelig {{ui:prop.vaseDrainRing}} (ved 0 efter bunden), fra {{ui:prop.vaseDrainStartAngle}}. Huller, der ikke passer, udelades, og kontrollen siger hvorfor. Grunden står også lige under hullernes felter. {{ui:prop.vaseSaucer}} giver en skål, potten står i, som {{ui:vase.saucerFormPlate}} eller {{ui:vase.saucerFormHug}}, vandret eller med en {{ui:prop.vaseSaucerRise}}, der går halvt rundt om potten; {{ui:vase.saucerDocked}} er en skål, der sidder i flugt under potten og fører dens omrids videre nedad, holdt af tapper eller magneter. {{ui:prop.vaseInnerPot}} tilføjer en potte med huller i bunden, som tages op ved vanding; den holder afstand til indervæggen også der, hvor potten har lameller eller buer. {{ui:prop.vaseWallMount}} giver potten en flad ryg med en skinne og lægger en holder frem, der skrues på væggen; potten skydes ind fra oven og skjuler skruerne. {{ui:vase.partsAssemble}} sætter underskål, inderpotte, et låg eller holderen sammen om potten for at se, hvordan de passer, og tjekker dem mod hinanden: kortet nævner hvert par, der går ind i hinanden, eller siger {{ui:vase.assemblyFits}} {{ui:inspector.vasePartsMake}} lægger dem klar til print igen.
 
@@ -357,6 +610,8 @@ En glat rund vase er et eksakt legeme, ligesom en drejet skitse: en cirkel som {
 ## Patties: en mønsterplade
 
 {{ui:shape.patties}} er en flad plade med et mønster: en skabelon til glasur eller maling, et stempel, en måtte til at rulle et mønster ned i ler, en bordskåner, en ventilationsrist. Du finder den i biblioteket under {{ui:library.section.decorative}}. Pladen bygges ud fra sine indstillinger hver gang, så alt kan ændres når som helst, også efter at du har gemt:
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} under {{ui:patties.group.patterns}}, hvis former passer ind i hinanden; under {{ui:patties.group.figures}} et hjerte, en dråbe, en måne, et kors, et blad, en pote, en sekskant eller en stjerne, hver en figur for sig. Valget giver mønsteret en god begyndelse; rækkerne nedenunder viser derefter kun det, som dette mønster bruger. Linjen under feltet siger, hvor mange figurer pladen har, og hvor stor en del af den de fylder.
 - {{ui:prop.pattiesMode}}: figurerne er skåret gennem pladen, står på den, er trykket ned i den eller kommer alene, uden plade. Figurer alene, gjort til hul og grupperet med et legeme, skærer deres mønster i det legeme.
@@ -485,6 +740,18 @@ Hver kant har sin egen kontakt til gelænderet. {{ui:gratingPlatform.postSpacing
 
 Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire kanter og en åbning på 4 mm, 2 mm fra hjørnet af venstre kant, midt på den korte kant. Bærestænger på 0,3 mm med mellemrum på mindst 0,5 mm giver 7 stænger med 0,54 mm mellemrum, og tværstænger højst 1,5 mm fra hinanden giver 6 af dem med 1,49 mm afstand.
 
+### En gittermast
+
+{{ui:shape.latticeTower}} giver dig delene til en antennemast i et modellandskab. Du finder den under {{ui:library.section.architecture}}. Under {{ui:latticeTower.part}} vælger du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} med en muffe til antennens rør, {{ui:latticeTower.basePlate}} eller {{ui:latticeTower.topPlate}}. På rigtige master står benene ofte 30 cm fra hinanden: i målestok 1:10 er det 30 mm under {{ui:latticeTower.face}}.
+
+![En samlet antennemast af bundplade, sektion og top ved siden af enkeltdelene på byggepladen, med gittermastens indstillinger til højre.](shot:lattice-tower)
+
+Dele med samme værdier for {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} og tappe passer oven på hinanden. Tappene på den ene dels ben går ned i hullerne under den næste. Print en bundplade, så mange sektioner du vil, og en top, og sæt dem sammen. 0 under {{ui:latticeTower.pin}} udelader tappe og huller.
+
+{{ui:latticeTower.bracing}} bestemmer, hvordan benene er forbundet. Felterne er fordelt jævnt, og ingen er højere end {{ui:latticeTower.bay}}. En stor værdi for {{ui:latticeTower.end}} lader benene være frie i begge ender, for eksempel til et fundament.
+
+For at samle delene i designet skal du justere dem efter deres midte og løfte hver del, til dens fod står oven på benene under den. Så står tappene i hullerne.
+
 ## Rørbøjle
 
 {{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.
@@ -557,9 +824,13 @@ Rammen følger indstillingerne. Undtagen ved fri størrelse tager træk i rammen
 - {{ui:eggParts.crack}}: en rille løber i zigzag rundt om ægget; {{ui:prop.eggCrackWidth}} og {{ui:prop.eggCrackDepth}} bestemmer den. {{ui:eggParts.broken}}: to hule skaller, hvis takkede kanter passer ind i hinanden, uden en samling, der holder dem. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} og {{ui:prop.eggCrackAt}} former revnen i begge tilfælde.
 - Ægget tegnes med så mange sider, som dets størrelse kræver. Slå {{ui:prop.sidesFollowSize}} fra for selv at indstille {{ui:prop.sides}} fra 32 til 512 i trin på fire; værdien gælder hele vejen rundt og nedefra og op. Halvdele, der går ind i hinanden, bliver aldrig grovere, end deres størrelse kræver, så pladsen mellem dem bevares. Det eksakte legeme er altid rundt.
 
-Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateParts}} gør dem til to objekter. De er allerede hule, og {{ui:prop.bentTubeWall}} bestemmer, hvor tykke de er. I alle sine former er ægget et eksakt legeme, og STEP-eksporten skriver det sådan. Et æg i ét stykke huler du ud med {{ui:editor.tool.hollow}}; har det en revne, og vokser væggene {{ui:shell.direction.inward}}, bliver det samtidig til et net af trekanter.
+Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateParts}} gør dem til to objekter. De er allerede hule, og {{ui:prop.bentTubeWall}} bestemmer, hvor tykke de er. I alle sine former er ægget et eksakt legeme, og STEP-eksporten skriver det sådan. Et æg i ét stykke huler du ud med {{ui:editor.tool.hollow}}; har det en revne, og vokser væggene {{ui:shell.direction.inward}}, bliver det samtidig til et net af trekanter. {{ui:prop.eggPointedCeiling}} er slået til som standard, så hulheden snævrer ind til en spids og de runde ender printer uden støtte; slå den fra for en rund hulhed som ydersiden.
 
 ![Forrest et æg i to halvdele, der skrues sammen, bagved et i ét stykke med en takket revne, ved siden af indstillingerne med bredde, højde, dele og bredeste punkt.](shot:egg)
+
+På hule halvdele og knækkede skaller skærer {{ui:shell.openWall}} gennemgående Voronoi-celler gennem begge dele, mens samlingsringen, samlingen, hængselleddene, åbningstappen, en flad bund og snorehullet forbliver lukkede. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} og {{ui:shell.openWallShuffle}} former mønsteret; {{ui:shell.openWallSupportFree}} er slået til fra start og peger cellernes top opad i printretningen uden støtte. Når {{ui:shell.openWall}} slås til, slås {{ui:prop.eggPointedCeiling}} fra for en ensartet vægtykkelse helt ud i spidserne (du kan altid slå det til igen).
+
+![Et hængslet æg med åben Voronoi-væg, begge halvdele ved siden af hinanden klar til print, ved siden af indstillingerne.](shot:egg-open-wall)
 
 ## Profilstang
 
@@ -633,3 +904,11 @@ Når du ændrer en indstilling, bliver den øverste ende, hvor den er. Ændr st�
 Vil du bygge en hel bane i editoren, så flyt det næste stykkes øverste ende hen til den nederste ende af det forrige, i samme højde. Banen er et eksakt legeme: du kan afrunde dens kanter, og STEP-eksporten skriver den som et sådant.
 
 ![Kuglebaner: en lige med rund rende, en med flad bund, en kurve og en spiral.](shot:marble-track)
+
+## Panelskala
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} opbygger skalastreger og opretstående tal til drejeknapper og skydere på frontplader. Kroppen består kun af streger, valgfri bue og tal uden bundplade (standard 0,6 mm høj): lad den være massiv til ophøjet tryk eller skift til {{ui:inspector.hole}} for forsænkning.
+
+- **{{ui:panelScale.type.dial}}:** streger på en cirkelbue med {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° til 360°) og valgfri {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** streger langs {{ui:panelScale.length}} med {{ui:panelScale.numbers}} til venstre, højre eller skjult.
+- **Værdier og udskæringer:** indstil {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} og {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} tilføjer et almindeligt hul til gruppering med frontpladen.

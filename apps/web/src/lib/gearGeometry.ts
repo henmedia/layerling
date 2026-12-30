@@ -361,10 +361,10 @@ export function involuteCentreDistance(module: number, teethA: number, teethB: n
 }
 
 type GearPairShape = Pick<WorkplaneShape, "kind" | "gearProfile" | "gearType" | "gearRim" | "teeth" | "size" | "width" | "depth" | "x" | "z" | "wormStarts" | "wormDiameterFactor" | "wormHand" | "wormThroated">
-  & Partial<Pick<WorkplaneShape, "height" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "helixAngle" | "ringRackHelixAngle" | "ringRackHerringbone" | "mirrorX" | "mirrorY" | "mirrorZ">>;
+  & Partial<Pick<WorkplaneShape, "height" | "elevation" | "rotation" | "rotationX" | "rotationZ" | "helixAngle" | "ringRackHelixAngle" | "ringRackHerringbone" | "gearPressureAngle" | "gearBacklash" | "mirrorX" | "mirrorY" | "mirrorZ">>;
 
-export type WormPairMismatch = "module" | "starts" | "hand" | "diameterFactor";
-export type GearPairMismatch = "module" | "helix" | "internalTeeth";
+export type WormPairMismatch = "module" | "starts" | "hand" | "diameterFactor" | "pressureAngle";
+export type GearPairMismatch = "module" | "helix" | "internalTeeth" | "pressureAngle";
 
 export type WormPairPose = {
   /** Worm axis lies horizontally (within ~2 deg) and the wheel stands upright. */
@@ -433,6 +433,109 @@ export function wormPairPose(worm: GearPairShape, wheel: GearPairShape): WormPai
   return { horizontal, crossAxis, midHeight };
 }
 
+/** Half-angle of a tooth (or ring gap) from its centre line at radius `radius`, matching the drawn involute + radial root. */
+function involuteFlankHalfAngleAt(measures: InvoluteGearMeasures, radius: number) {
+  if (radius <= measures.baseRadius) return measures.flankTurn;
+  const alpha = Math.acos(Math.min(1, measures.baseRadius / radius));
+  return measures.flankTurn - involuteFunction(alpha);
+}
+
+/** How deep the teeth may run into one another before a pair counts as one that does not mesh, as a share of the module: less is worn off or lost in the print. */
+const RING_PINION_TOLERATED_DEPTH = 0.05;
+
+/** Whether a ring gear and a pinion inside it run into one another so far that they do not mesh. */
+export function internalInvoluteInterferes(ring: GearPairShape, pinion: GearPairShape, module: number): boolean {
+  return internalInvoluteDepth(ring, pinion, module) > RING_PINION_TOLERATED_DEPTH * Math.max(MIN_GEAR_MODULE, module);
+}
+
+/**
+ * How deep (mm) the teeth of an involute ring gear and its pinion run into one another as they turn at their pitch centre
+ * distance: the ring's tips inside its base circle or in the pinion's radial roots, and tips meeting tips on the way in and
+ * out. Endless where the pair cannot stand like that at all. Uses the drawn tooth measures; no geometry is altered.
+ */
+export function internalInvoluteDepth(ring: GearPairShape, pinion: GearPairShape, module: number): number {
+  const ringTeeth = normalizeGearTeeth(ring.teeth);
+  const pinionTeeth = normalizeGearTeeth(pinion.teeth);
+  if (ringTeeth <= pinionTeeth) return Infinity;
+  const alphaRing = normalizeGearPressureAngle(ring.gearPressureAngle);
+  const alphaPinion = normalizeGearPressureAngle(pinion.gearPressureAngle);
+  if (Math.abs(alphaRing - alphaPinion) > 0.05) return Infinity;
+
+  const safeModule = Math.max(MIN_GEAR_MODULE, module);
+  const pinionDiameter = involuteGearDiameter(safeModule, pinionTeeth, "involute");
+  const ringDiameter = internalGearDiameter(safeModule, ringTeeth, ring.gearRim, "involute");
+  const pM = involuteGearMeasures(pinionDiameter, pinionDiameter, {
+    teeth: pinionTeeth,
+    gearPressureAngle: alphaPinion,
+    gearBacklash: pinion.gearBacklash,
+  });
+  const rM = internalGearMeasures(ringDiameter, ringDiameter, {
+    teeth: ringTeeth,
+    gearPressureAngle: alphaRing,
+    gearBacklash: ring.gearBacklash,
+    gearRim: ring.gearRim,
+  });
+
+  const cd = rM.pitchRadius - pM.pitchRadius;
+  const ra1 = pM.tipRadius;
+  const rf1 = pM.rootRadius;
+  const ra2 = rM.rootRadius; // ring inner tip circle
+  const rf2 = rM.tipRadius; // ring outer root circle
+  if (ra2 < cd - rf1 - 1e-6) return Infinity;
+
+  const cosQ2 = clamp((ra2 * ra2 + cd * cd - ra1 * ra1) / (2 * cd * ra2), -1, 1);
+  const q2 = Math.acos(cosQ2);
+  const cosQ1 = clamp((ra2 * ra2 - ra1 * ra1 - cd * cd) / (2 * cd * ra1), -1, 1);
+  const q1 = Math.acos(cosQ1);
+  const psi2 = involuteFlankHalfAngleAt(rM, ra2);
+  const psi1 = involuteFlankHalfAngleAt(pM, ra1);
+  const pitch1 = (2 * Math.PI) / pinionTeeth;
+  const pitch2 = (2 * Math.PI) / ringTeeth;
+  // Straight across the middle: the pinion's tips in the ring's roots, and the ring's tips in the pinion's.
+  let deepest = Math.max(0, cd + ra1 - rf2, cd + rf1 - ra2);
+  const samples = 64;
+
+  // Ring tip corners moving through the pinion's tooth space (catches ring tip inside base circle and involute root interference).
+  const maxPhi2 = q2 + psi2 + 0.02;
+  for (let i = 0; i <= samples; i += 1) {
+    const phi2 = (i / samples) * maxPhi2;
+    const phi1 = (phi2 * ringTeeth) / pinionTeeth;
+    for (const side of [-1, 1] as const) {
+      const gamma2 = phi2 + side * psi2;
+      const dx = ra2 * Math.cos(gamma2) - cd;
+      const dy = ra2 * Math.sin(gamma2);
+      const rho = Math.hypot(dx, dy);
+      if (rho <= ra1 + 1e-9 && rho >= rf1 - 1e-9) {
+        let beta = Math.atan2(dy, dx) - phi1;
+        beta -= Math.round(beta / pitch1) * pitch1;
+        deepest = Math.max(deepest, Math.min((involuteFlankHalfAngleAt(pM, rho) - Math.abs(beta)) * rho, ra1 - rho));
+      }
+    }
+  }
+
+  // Pinion tip corners moving past the ring's inner tips (catches trochoidal tip-to-tip interference on exit/entry).
+  const checkPinionTip = (phi1: number) => {
+    const phi2 = (phi1 * pinionTeeth) / ringTeeth;
+    for (const side of [-1, 1] as const) {
+      const gamma1 = phi1 + side * psi1;
+      const x = cd + ra1 * Math.cos(gamma1);
+      const y = ra1 * Math.sin(gamma1);
+      const rho2 = Math.hypot(x, y);
+      if (rho2 >= ra2 - 1e-9 && rho2 <= rf2 + 1e-9) {
+        let beta2 = Math.atan2(y, x) - phi2;
+        beta2 -= Math.round(beta2 / pitch2) * pitch2;
+        deepest = Math.max(deepest, Math.min((Math.abs(beta2) - involuteFlankHalfAngleAt(rM, rho2)) * rho2, rho2 - ra2));
+      }
+    }
+  };
+  checkPinionTip(Math.max(0, q1 - psi1));
+  const maxPhi1 = q1 + psi1 + 0.02;
+  for (let i = 0; i <= samples; i += 1) {
+    checkPinionTip((i / samples) * maxPhi1);
+  }
+  return deepest;
+}
+
 /**
  * Two selected involute gears (#201): the centre distance they mesh at and how far apart their
  * centres stand now, or the two modules when those differ. A ring gear and a pinion inside it
@@ -460,6 +563,8 @@ export function involuteGearPair(a: GearPairShape, b: GearPairShape) {
     const qWheel = normalizeWormDiameterFactor(wheel.wormDiameterFactor, startsWheel);
     const handWorm = seenWormHand(worm);
     const handWheel = seenWormHand(wheel);
+    const paWorm = normalizeGearPressureAngle(worm.gearPressureAngle);
+    const paWheel = normalizeGearPressureAngle(wheel.gearPressureAngle);
     const wheelTeeth = normalizeGearTeeth(wheel.teeth);
     const wormPose = wormPairPose(worm, wheel);
     let wormMismatch: WormPairMismatch | null = null;
@@ -467,7 +572,8 @@ export function involuteGearPair(a: GearPairShape, b: GearPairShape) {
     else if (startsWorm !== startsWheel) wormMismatch = "starts";
     else if (handWorm !== handWheel) wormMismatch = "hand";
     else if (Math.abs(qWorm - qWheel) > 1e-3) wormMismatch = "diameterFactor";
-    const sameParams = startsWorm === startsWheel && handWorm === handWheel && Math.abs(qWorm - qWheel) <= 1e-3;
+    else if (Math.abs(paWorm - paWheel) > 1e-3) wormMismatch = "pressureAngle";
+    const sameParams = startsWorm === startsWheel && handWorm === handWheel && Math.abs(qWorm - qWheel) <= 1e-3 && Math.abs(paWorm - paWheel) <= 1e-3;
     const fitModule = sameParams && current > 1e-6 ? (current * 2) / (qWorm + wheelTeeth) : null;
     if (wormMismatch) return { modules, current, distance: null, internal: false, fitModule, worm: true as const, wormMismatch, wormPose, pairMismatch: null as GearPairMismatch | null };
     return { modules, current, distance: wormCentreDistance(mWorm, qWorm, wheelTeeth, startsWorm), internal: false, fitModule, worm: true as const, wormMismatch: null, wormPose, pairMismatch: null as GearPairMismatch | null };
@@ -484,13 +590,24 @@ export function involuteGearPair(a: GearPairShape, b: GearPairShape) {
   const teethA = normalizeGearTeeth(a.teeth);
   const teethB = normalizeGearTeeth(b.teeth);
   const [ring, pinion] = isRing(a) ? [teethA, teethB] : [teethB, teethA];
-  // An internal pair cannot run when the pinion is no smaller than the ring; with 20 deg involute teeth,
-  // tip-to-tip interference also sets in below 9 pinion teeth or fewer than 8 teeth between ring and pinion.
+  // Mating involute gears need the same pressure angle so their base pitches match.
+  if (gearToothProfile(a) === "involute") {
+    const paA = normalizeGearPressureAngle(a.gearPressureAngle);
+    const paB = normalizeGearPressureAngle(b.gearPressureAngle);
+    if (Math.abs(paA - paB) > 1e-3) {
+      return { modules, current, distance: null, internal, fitModule: null, worm: false as const, wormMismatch: null, wormPose: null, pairMismatch: "pressureAngle" as GearPairMismatch | null };
+    }
+  }
+  // An internal pair cannot run when the pinion is no smaller than the ring; with involute teeth,
+  // check by tooth geometry whether the ring's tips interfere with the pinion's roots or tips.
   if (internal) {
     if (gearToothProfile(a) === "round") {
       if (ring <= pinion) return null;
-    } else if (ring - pinion < 8 || pinion < 9) {
-      return { modules, current, distance: null, internal, fitModule: null, worm: false as const, wormMismatch: null, wormPose: null, pairMismatch: "internalTeeth" as GearPairMismatch | null };
+    } else {
+      const [ringShape, pinionShape] = isRing(a) ? [a, b] : [b, a];
+      if (internalInvoluteInterferes(ringShape, pinionShape, (modules[0] + modules[1]) / 2)) {
+        return { modules, current, distance: null, internal, fitModule: null, worm: false as const, wormMismatch: null, wormPose: null, pairMismatch: "internalTeeth" as GearPairMismatch | null };
+      }
     }
   }
   // External helical and herringbone gears need equal angles of opposite sign; a ring gear needs the same angle as its pinion.
@@ -558,10 +675,13 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
     const wormDiameterFactor = normalizeWormDiameterFactor(fixed.wormDiameterFactor, wormStarts);
     const wantedSeenHand = seenWormHand(fixed);
     const wormHand: ThreadHand = gearMirroredOdd(other) ? (wantedSeenHand === "left" ? "right" : "left") : wantedSeenHand;
+    const fixedPA = normalizeGearPressureAngle(fixed.gearPressureAngle);
+    const otherPA = normalizeGearPressureAngle(other.gearPressureAngle);
+    const pressurePatch: Partial<WorkplaneShape> = Math.abs(fixedPA - otherPA) > 1e-3 ? { gearPressureAngle: fixedPA } : {};
     const fixedIsWheel = normalizeGearType(fixed.gearType) === "wormWheel";
     const wheel = fixedIsWheel ? fixed : other;
     const distance = wormCentreDistance(module, wormDiameterFactor, wheel.teeth, wormStarts);
-    const syncedOther = { ...other, wormStarts, wormDiameterFactor, wormHand };
+    const syncedOther = { ...other, wormStarts, wormDiameterFactor, wormHand, ...pressurePatch };
     const [resized] = gearPairFitPatches(syncedOther, syncedOther, module);
     const fixedHeight = fixed.height ?? (fixedIsWheel ? DEFAULT_WORM_WHEEL_HEIGHT : DEFAULT_WORM_LENGTH);
     const otherHeight = other.height ?? (fixedIsWheel ? DEFAULT_WORM_LENGTH : DEFAULT_WORM_WHEEL_HEIGHT);
@@ -585,6 +705,7 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
           id: other.id,
           patch: {
             ...resized.patch,
+            ...pressurePatch,
             wormStarts,
             wormDiameterFactor,
             wormHand,
@@ -620,6 +741,7 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
         id: other.id,
         patch: {
           ...resized.patch,
+          ...pressurePatch,
           wormStarts,
           wormDiameterFactor,
           wormHand,
@@ -639,11 +761,14 @@ export function gearPairKeepPatches(fixed: GearResizeShape, other: GearResizeSha
   const teethOther = normalizeGearTeeth(other.teeth);
   const [ring, pinion] = isRing(fixed) ? [teethFixed, teethOther] : [teethOther, teethFixed];
   const distance = pair.internal ? (module * Math.max(0, ring - pinion)) / 2 : involuteCentreDistance(module, teethFixed, teethOther);
+  const fixedPA = normalizeGearPressureAngle(fixed.gearPressureAngle);
+  const otherPA = normalizeGearPressureAngle(other.gearPressureAngle);
+  const pressurePatch: Partial<WorkplaneShape> = gearToothProfile(fixed) === "involute" && Math.abs(fixedPA - otherPA) > 1e-3 ? { gearPressureAngle: fixedPA } : {};
   const [resized] = gearPairFitPatches(other, other, module);
   return {
     module,
     distance,
-    patch: { id: other.id, patch: { ...resized.patch, x: fixed.x + spurUx * distance, z: fixed.z + spurUz * distance } },
+    patch: { id: other.id, patch: { ...resized.patch, ...pressurePatch, x: fixed.x + spurUx * distance, z: fixed.z + spurUz * distance } },
   };
 }
 

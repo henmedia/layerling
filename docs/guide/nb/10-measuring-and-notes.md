@@ -129,6 +129,8 @@ Notater lagres i designet, blir ikke med i noen eksport og kan vises eller skjul
 
 Et referansepunkt er bare et merke i rommet, som et blyantmerke eller et rissepunkt i et verksted: det tilhører ikke noe legeme, blir aldri skrevet ut, og andre ting fester seg til det. Høyreklikk på et legeme og velg {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} eller {{ui:contextMenu.markMidpoints}}: punktene dukker opp på toppflaten av legemet (eller av hele utvalget, hvis du har valgt flere). {{ui:contextMenu.markFaceCenter}} setter i stedet et punkt midt på den plane flaten du høyreklikket på, for eksempel på en side eller en ende. Når et rotasjonspunkt er satt, plasserer {{ui:contextMenu.markPivot}} et punkt nøyaktig på det, slik at midten av en annen del kan feste seg til punktet som utvalget dreier rundt.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Dra i et punkt for å flytte det: det fester seg til hjørnene, midten av kanter og flater på legemer, til ekte hjørnepunkter og til andre punkter; hold inne [[Alt]] for å la det bevege seg fritt. Eller klikk på det for å se koordinatene og skrive inn nye; de bruker enheten du har valgt. Hvert kort kan dras bort etter tittelen sin hvis det dekker noe, ett og ett: de andre blir stående der de er, og et dobbeltklikk på tittelen setter det tilbake. Kortet du rørte sist, står foran de andre. **Slett alle** i et kort, eller **Slett alle referansepunkter** i høyreklikkmenyen (på et legeme, eller på et tomt sted i 3D-visningen), sletter alle punkter på én gang. {{ui:common.delete}} fjerner punktet.
 - Målebåndet kan også sette et punkt: {{ui:camera.tapeMarkMiddle}}, det halvfulle merket midt på et mål, legger et referansepunkt i midten av målet, for eksempel i sentrum av et rundt hull. Og det måler fra et punkt: målebåndet fester seg til referansepunkter på samme måte som til hjørner.
 - Når du drar en form, fester kantene og midten av den seg til et referansepunkt, slik de fester seg til andre former ({{ui:workspace.objectSnap}}). Vinkelhaken fester seg også til slike punkter.
@@ -136,6 +138,8 @@ Et referansepunkt er bare et merke i rommet, som et blyantmerke eller et rissepu
 - En KI kan sette, liste opp og fjerne dem med `layerling_add_reference_points`, `layerling_list_reference_points` og `layerling_remove_reference_points`.
 
 **Hjelpelinjer:** Høyreklikk et legeme og velg {{ui:contextMenu.guideLine}} for å legge stiplede konstruksjonslinjer parallelt med én eller flere kanter av oversiden, med en avstand i mm (positiv = innover, negativ = utover, 0 = på kanten). Hver linje strekker seg til kantene av den aktive utskriftsplaten, skrives aldri ut og vises eller skjules sammen med referansepunktene ({{ui:visibility.notes}}). Former som dras eller skaleres fester kanter og midte til hjelpelinjene, og krysset mellom to hjelpelinjer virker også som festepunkt. Klikk på det oransje håndtaket på en hjelpelinje for å se eller slette den, eller bruk {{ui:contextMenu.removeAllGuideLines}}. En AI kan legge til, liste og fjerne dem med `layerling_add_guide_lines`, `layerling_list_guide_lines` og `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referansebilder
 

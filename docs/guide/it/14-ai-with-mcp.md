@@ -141,8 +141,8 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_change_edge_treatment` | Dà un'altra misura a uno smusso o raccordo esistente; quelli più recenti vengono riapplicati. |
 | `layerling_add_moulding` | posa un cornicione, un battiscopa o una cornice lungo gli spigoli scelti, come corpo a sé |
 | `layerling_hollow_object` | Svuota un corpo mantenendo pareti di spessore uniforme. |
-| `layerling_cut_out` | ritaglia uno o più solidi da un altro perché combacino: le parti restano (`partId` o `partIds`), copie ingrandite del gioco vengono sottratte all'altro corpo; con `keepBoth` (per una sola parte) la parte è una forma di taglio e il corpo viene tagliato in due pezzi sul posto |
-| `layerling_punch` | punzona il contorno di un solido, visto lungo x, y o z, da parte a parte in un altro o fino a `depth` mm; il punzone resta e non deve toccarlo |
+| `layerling_cut_out` | ritaglia uno o più solidi da un altro perché combacino: le parti restano (`partId` o `partIds`), copie ingrandite del gioco vengono sottratte all'altro corpo; con `keepBoth` (per una sola parte) la parte è una forma di taglio e il corpo viene tagliato in due pezzi sul posto; `removeLoose` rimuove anche i pezzi sciolti rimasti dentro una forma di taglio cava |
+| `layerling_punch` | punzona il contorno di un solido, visto lungo x, y o z, da parte a parte in un altro o fino a `depth` mm; il punzone resta e non deve toccarlo; nei tagli passanti `removeLoose` rimuove i nuclei sciolti dentro un contorno cavo |
 | `layerling_break_bricks` | rompe un muro di mattoni separati dove un altro corpo lo copre, fino a farne un rudere |
 | `layerling_offset_object` | sposta tutte le facce di un corpo per il gioco di un accoppiamento: lo ingrandisce o riduce, o aggiunge la copia ingrandita come foro, o sposta solo i lati |
 | `layerling_list_faces` | Elenca le facce di un corpo CAD esatto. |
@@ -157,6 +157,8 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_create_sbc_board` | Posiziona una scheda SBC in grandezza reale, come {{ui:shape.sbcBoard}} nella raccolta di forme: 27 schede tra cui Raspberry Pi, Pico, Arduino, ESP32 e BIGTREETECH Pi, con fori e connettori, il gioco attorno ai connettori sul bordo, la posizione e come foro per ritagliare un case |
 | `layerling_create_fan` | Posiziona una ventola in grandezza reale, come {{ui:shape.fan}} nella raccolta di forme: 16 ventole radiali e assiali (come la radiale 5015 o l'assiale 30 x 10); ingresso, uscita e fori delle viti possono sporgere per attraversare una parete |
 | `layerling_create_stepper_motor` | Posiziona un motore passo-passo in grandezza reale, come {{ui:shape.stepperMotor}} nella raccolta di forme: NEMA 17 con un corpo lungo 20, 34, 40, 48 o 60 mm; collare di centraggio, fori delle viti e connettore possono sporgere per attraversare una parete |
+| `layerling_create_linear_rail` | posiziona una guida lineare in scala reale, come {{ui:shape.linearRail}} nella libreria delle forme - MGN9 o MGN12, lunga da 50 a 1500 mm; come foro taglia la sua sede e i fori per le viti |
+| `layerling_create_linear_carriage` | posiziona il carrello di una guida simile - MGN9C, MGN9H, MGN12C o MGN12H; con `rail` sta su quella guida e ci scorre sopra |
 | `layerling_create_folding_handle` | posiziona una maniglia ribaltabile, come {{ui:shape.foldingHandle}} nella raccolta di forme: stampata già montata con supporti e perni, su una faccia o incassata in una vaschetta sua |
 | `layerling_create_french_cleat` | posiziona un French cleat, come {{ui:shape.frenchCleat}} nella libreria di forme: un listello per la parete, uno per l'oggetto o entrambi, con bordo inclinato e fori per viti svasati |
 | `layerling_create_energy_chain` | posiziona una catena portacavi, come {{ui:shape.energyChain}} nella libreria di forme: le maglie a spirale stampate in un pezzo, 10 × 15 o 15 × 20, con terminali e sportelli se richiesti |
@@ -188,7 +190,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_simplify_mesh` | Riduce il numero di triangoli di una mesh importata, mantenendo una percentuale o un numero preciso di triangoli. |
 | `layerling_make_exact` | Trasforma una mesh importata in un corpo CAD esatto: piani, cilindri, coni, sfere e tori diventano facce vere, così gli spigoli si arrotondano in modo pulito e STEP li porta. |
 | `layerling_save_custom_shape` | Salva i corpi come forma personalizzata, sul server o nel browser, per inserirli in altri progetti. |
-| `layerling_new_design_from_selection` | Crea un nuovo progetto con solo i corpi selezionati (o `ids`), lasciando invariato il progetto aperto. |
+| `layerling_new_design_from_selection` | Crea un nuovo progetto con solo i corpi selezionati (o `ids`), mantenendo la vista corrente; l'opzione `remove: true` rimuove i corpi copiati dal progetto aperto in un solo passaggio di annullamento dopo il salvataggio. |
 | `layerling_list_custom_shapes` | Elenca le forme personalizzate salvate sul server e nel browser. |
 | `layerling_insert_custom_shape` | Inserisce una forma personalizzata nel progetto aperto, anche in una posizione x/z specifica. |
 | `layerling_delete_custom_shape` | Elimina una forma personalizzata; i corpi già inseriti restano nel progetto. |

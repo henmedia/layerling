@@ -1,11 +1,33 @@
+import { ungroupedParts } from "@/lib/ungroupAllLevels";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+
+/** A part as text, to tell whether it was changed: without what opening a group gives it, a tiny rounding apart. */
+function partAsText(part: WorkplaneShape): string {
+  const { id: _id, locked: _locked, listFolder: _listFolder, ...own } = canonicalizeShape(part);
+  return JSON.stringify(own, (key, value) => {
+    if (typeof value === "number") return Math.round(value * 1e4) / 1e4 + 0;
+    if (value === false) return undefined;
+    if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.entries(value).filter(([name]) => key !== "groupedShapes" || name !== "id").sort(([left], [right]) => (left < right ? -1 : 1)));
+  });
+}
+
+/** Whether these are the parts the group has when it is opened, none of them changed. */
+export function partsUntouched(group: WorkplaneShape, parts: readonly WorkplaneShape[]): boolean {
+  const opened = ungroupedParts({ ...group, hidden: false }).map(partAsText).sort();
+  if (opened.length !== parts.length) return false;
+  return parts.map(partAsText).sort().every((part, index) => part === opened[index]);
+}
 
 /**
  * What a made group knows about itself and Done in Edit Bundle must not forget (Discussion #1692):
  * a name tag (`layeredText`) or icon tag (`layeredIcon`) bundle, a QR code (`qrCode`) or an SBC board
  * (`sbcBoard`) or a fan (`fan`) or a stepper motor (`stepperMotor`) or a folding handle (`foldingHandle`) or a French cleat (`frenchCleat`) or an energy chain (`energyChain`) or a tool insert (`toolInsert`, Discussion #2427). Built again from its parts without these, the group lost its card in the properties
  * panel and showed only the bundle's. The cards read their layers back from the parts, so a tag whose
- * parts no longer make a stack simply shows no card, as before.
+ * parts no longer make a stack simply shows no card, as before. A linear rail and its carriage are not among them: they are
+ * made anew whenever their box does not fit their settings, so with changed parts they are an ordinary group, or the
+ * edit would be lost. With none changed (`partsUntouched`) the group itself comes back.
  */
 export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "layeredText" | "layeredIcon" | "qrCode" | "sbcBoard" | "fan" | "stepperMotor" | "foldingHandle" | "frenchCleat" | "energyChain" | "toolInsert"> {
   const bundle = original.groupOperation === "bundle";

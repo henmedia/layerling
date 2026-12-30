@@ -60,6 +60,8 @@ Maak je een groep langer, breder of hoger, dan rekken de onderdelen mee alsof ze
 
 Een plaat met een gat 5 mm van elke hoek en een sleuf in het midden, 40 mm langer gemaakt, houdt dus zijn gaten rond en 5 mm van de hoeken, en de sleuf in het midden. Er zit geen oplosser achter en je hoeft niets per onderdeel in te stellen: voor elk onderdeel geldt dezelfde regel, zodat je vooraf weet wat er gebeurt. Een gedraaid onderdeel telt met de doos die het in de groep inneemt en blijft gedraaid; een groep in de groep telt als één onderdeel. Wordt zo'n binnenste groep uitgerekt omdat hij zo ver reikt, dan geldt daarbinnen dezelfde regel, zodat ook samen gegroepeerde gaten rond blijven. Terwijl je aan een greep trekt, rekt de groep als geheel; laat je los, dan wordt hij opnieuw opgebouwd, in dezelfde ongedaan-maakstap. Wordt de groep kleiner dan een onderdeel met zijn afstand nodig heeft, dan krimpt dat onderdeel zoals vroeger mee, en een melding zegt het. Een gespiegelde, taps toelopende of gedraaide groep, en een met eigen afrondingen, afschuiningen of een oppervlaktestructuur, rekt altijd alles uit. Kies je de instelling voor een groep die al uitgerekt is, dan legt hij zijn onderdelen meteen opnieuw neer.
 
+Schroefdraad in een groep volgt bij het aanpassen van de maat een eigen regel, of de groep nu meerekt of zijn delen behoudt. Een schroefdraad op de wand van een rond lichaam, zoals een pot of deksel, groeit of krimpt in diameter mee wanneer beide richtingen haaks op de as gelijk veranderen. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Een schroefdraad in een plaat of zonder zo'n ronde wand behoudt zijn maat, zodat de schroef blijft passen.
+
 ![Een plaat met een gat 5 mm van elke hoek en een sleuf in het midden, met ‘Gaten en kleine onderdelen behouden’ 40 mm langer gemaakt: de gaten zijn nog rond en 5 mm van de hoeken, de sleuf zit nog in het midden.](shot:group-keep-parts)
 
 ## Bundelen
@@ -114,11 +116,15 @@ Met {{ui:cutOut.keepBoth}} is het onderdeel alleen een snijvorm: het lichaam kom
 
 Met drie of meer massieve lichamen geselecteerd kiest layerling het lichaam dat de meeste andere overlapt en snijdt alle holtes in één stap uit; onder {{ui:cutOut.host}} kun je een ander kiezen. De delen blijven zoals ze zijn, {{ui:cutOut.clearance}} geldt voor allemaal en {{ui:editor.tool.ungroup}} geeft elke holte apart terug; {{ui:cutOut.keepBoth}} is alleen beschikbaar voor twee lichamen.
 
+Wanneer een holle snijvorm zoals een buis of een uitgehold lichaam binnenin een losse kern achterlaat, schakel je {{ui:cutOut.removeLoose}} in om dat stuk mee te verwijderen; het lichaam blijft één groep en behoudt waar mogelijk zijn exacte vorm.
+
 ## Een omtrek door een lichaam ponsen
 
 Om de omtrek van een lichaam helemaal door een ander of tot een diepte te snijden, selecteer je eerst de stempel en dan het lichaam om te ponsen, en klik je op {{ui:editor.tool.punch}} in het gebied {{ui:editor.group.combine}}, of kies je het na een rechtsklik. De twee hoeven elkaar niet te raken: de stempel mag overal voor het lichaam staan, alleen zijn omtrek langs de {{ui:punch.axis}} telt. Een theepot boven een plaat laat zo een opening of verdieping in de vorm van een theepot achter. layerling begint met de as waarlangs de stempel het verst van het lichaam staat; X loopt van links naar rechts, Y van voor naar achter, Z omhoog. Kies {{ui:punch.depthThrough}} om er helemaal doorheen te snijden, of {{ui:punch.depthLimit}} en stel {{ui:punch.depth}} in voor een uitsparing met vlakke bodem, gemeten vanaf de kant waar de stempel staat, vanaf het buitenste punt van het lichaam onder de omtrek. {{ui:punch.swap}} draait de rollen om, en de {{ui:punch.clearance}} maakt de opening zijdelings rondom groter, 0,2 mm voor een geprint onderdeel dat moet passen. {{ui:punch.apply}} groepeert de opening met het lichaam als exact schetslichaam dat op gat staat, dus {{ui:editor.tool.ungroup}} haalt haar er weer uit; de stempel blijft staan. Verschuif of draai hem en pons opnieuw voor een andere opening.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Bij {{ui:punch.depthThrough}} vult {{ui:cutOut.removeLoose}} ook de binnenringen van een holle omtrek, zodat er geen losse kern in de snede achterblijft.
 
 ## Een bakstenen muur tot ruïne maken
 

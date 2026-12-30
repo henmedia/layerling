@@ -46,6 +46,8 @@ Kekunci yang sudah digunakan oleh editor, yang disimpan oleh pelayar untuk kegun
 
 ## Bantuan Interaktif
 
+= Klik mana-mana butang, medan atau pemegang untuk melihat penerangan ringkas dan membuka bahagiannya dalam panduan ([[Shift]]+[[F1]]).
+
 Tidak pasti di mana hendak membaca tentang sesuatu butang atau medan? Biarkan program membawa anda ke sana. Klik tanda soal di kawasan {{ui:editor.group.help}}, atau tekan [[Shift]]+[[F1]]. Penunjuk akan bertukar menjadi tanda soal, dan apa sahaja yang berada di bawahnya akan digariskan.
 
 - Klik pada butang, medan, suis, pemegang, kumpulan reben atau bar tajuk tetingkap. Ia **tidak** akan melakukan tindakan biasanya. Sebaliknya, satu tetingkap kecil akan dibuka dengan nama elemen, ringkasan pendek bahagian panduan ini yang menerangkannya, sehingga dua tempat lain yang menyebutnya, serta {{ui:interactiveHelp.open}}.

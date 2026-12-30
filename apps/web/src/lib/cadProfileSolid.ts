@@ -2,7 +2,7 @@ import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import { loftEaseShare, LOFT_SMOOTH_SECTIONS } from "@/lib/loftEase";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
-import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
+import type { CadModifierProfileLoop, CadModifierProfilePart, CadModifierProfileSegment, CadModifierSweepPiece } from "@/lib/cadModifierTypes";
 import { flaredSolid } from "@/lib/cadFlare";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
@@ -250,6 +250,9 @@ function validateSweepPath(path: CadModifierProfilePart["path"]) {
     }
     if (piece.kind === "straight") {
       if (!Number.isFinite(piece.length) || piece.length <= 0) throw new Error("A straight sweep piece has no length");
+    } else if (piece.kind === "revolved") {
+      if (!Number.isFinite(piece.length) || piece.length <= 0) throw new Error("A revolved sweep piece has no length");
+      if (!Array.isArray(piece.outer) || piece.outer.length < 2) throw new Error("A revolved sweep piece has an invalid outer profile");
     } else if (piece.kind === "bend") {
       if (![...piece.center, ...piece.axis, piece.angle].every(Number.isFinite) || piece.angle <= 0 || piece.angle > TWO_PI) throw new Error("A sweep bend is invalid");
       if (Math.abs(Math.hypot(...piece.axis) - 1) > 1e-6) throw new Error("A sweep bend axis is not a unit vector");
@@ -274,7 +277,7 @@ function turned(v: V3, axis: V3, angle: number): V3 {
 function pieceEnds(piece: NonNullable<CadModifierProfilePart["path"]>[number]) {
   const start: V3 = [piece.frame[3], piece.frame[7], piece.frame[11]];
   const tangent: V3 = [piece.frame[1], piece.frame[5], piece.frame[9]];
-  if (piece.kind === "straight") {
+  if (piece.kind === "straight" || piece.kind === "revolved") {
     return { start: { point: start, normal: tangent }, end: { point: [start[0] + tangent[0] * piece.length, start[1] + tangent[1] * piece.length, start[2] + tangent[2] * piece.length] as V3, normal: tangent } };
   }
   const offset = turned([start[0] - piece.center[0], start[1] - piece.center[1], start[2] - piece.center[2]], piece.axis, piece.angle);
@@ -307,17 +310,59 @@ function sweptSolid(cad: OcctKernel, face: ShapeHandle, profile: CadModifierProf
     // the plane it starts in, on the other side of the bend: a section face has
     // to lie in the plane and near the plane's point on the centre line.
     const [minX, minZ, maxX, maxZ] = profileLoopBounds(profile.loops[0]);
-    const reach = Math.hypot(Math.max(Math.abs(minX), Math.abs(maxX)), Math.max(Math.abs(minZ), Math.abs(maxZ))) * (1 + 1e-6) + tolerance;
+    let maxPieceR = Math.hypot(Math.max(Math.abs(minX), Math.abs(maxX)), Math.max(Math.abs(minZ), Math.abs(maxZ)));
+    for (const piece of path) {
+      if (piece.kind === "revolved") {
+        for (const pt of piece.outer) maxPieceR = Math.max(maxPieceR, pt.r);
+      }
+    }
+    const reach = maxPieceR * (1 + 1e-6) + tolerance;
+    const makeRevolvedPiece = (piece: Extract<CadModifierSweepPiece, { kind: "revolved" }>) => {
+      const origin = { x: piece.frame[3], y: piece.frame[7], z: piece.frame[11] };
+      const axis = { x: piece.frame[1], y: piece.frame[5], z: piece.frame[9] };
+      const radial = { x: piece.frame[0], y: piece.frame[4], z: piece.frame[8] };
+      const rawSection = piece.inner && piece.inner.length >= 2
+        ? [...piece.outer, ...[...piece.inner].reverse()]
+        : [{ s: 0, r: 0 }, ...piece.outer, { s: piece.length, r: 0 }];
+      const section = rawSection.filter((pt, i, all) => {
+        const prev = all[(i + all.length - 1) % all.length];
+        return Math.abs(prev.s - pt.s) > 1e-6 || Math.abs(prev.r - pt.r) > 1e-6;
+      });
+      const pts = section.map(({ s, r }) => ({
+        x: origin.x + axis.x * s + radial.x * r,
+        y: origin.y + axis.y * s + radial.y * r,
+        z: origin.z + axis.z * s + radial.z * r,
+      }));
+      const edges = pts.map((a, i) => own(cad.makeLineEdge(a, pts[(i + 1) % pts.length])));
+      const revFace = own(cad.makeFace(own(cad.makeWire(edges))));
+      return own(cad.revolve(revFace, { point: origin, direction: axis }, TWO_PI));
+    };
+    if (path.length === 1 && path[0].kind === "revolved") {
+      const single = makeRevolvedPiece(path[0]);
+      const oriented = cad.getVolume(single) < 0 ? own(cad.reverseShape(single)) : single;
+      try {
+        const merged = own(cad.unifySameDomain(oriented));
+        if (cad.isValid(merged)) return merged;
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      }
+      return oriented;
+    }
     const kept: ShapeHandle[] = [];
     path.forEach((piece, index) => {
-      const placed = own(cad.transform(face, piece.frame));
-      const solid = own(piece.kind === "straight"
-        // The running direction is the frame's local +Y (its second column).
-        ? cad.extrude(placed, piece.frame[1] * piece.length, piece.frame[5] * piece.length, piece.frame[9] * piece.length)
-        : cad.revolve(placed, {
-          point: { x: piece.center[0], y: piece.center[1], z: piece.center[2] },
-          direction: { x: piece.axis[0], y: piece.axis[1], z: piece.axis[2] },
-        }, piece.angle));
+      let solid: ShapeHandle;
+      if (piece.kind === "revolved") {
+        solid = makeRevolvedPiece(piece);
+      } else {
+        const placed = own(cad.transform(face, piece.frame));
+        solid = own(piece.kind === "straight"
+          // The running direction is the frame's local +Y (its second column).
+          ? cad.extrude(placed, piece.frame[1] * piece.length, piece.frame[5] * piece.length, piece.frame[9] * piece.length)
+          : cad.revolve(placed, {
+            point: { x: piece.center[0], y: piece.center[1], z: piece.center[2] },
+            direction: { x: piece.axis[0], y: piece.axis[1], z: piece.axis[2] },
+          }, piece.angle));
+      }
       const ends = pieceEnds(piece);
       // A section face lies in its plane along every edge - sampled at both ends and the middle, so a
       // side face of a 180 degree bend (corners in the same plane, arcs not) is not taken for one.
@@ -339,7 +384,8 @@ function sweptSolid(cad: OcctKernel, face: ShapeHandle, profile: CadModifierProf
     const sewn = own(cad.sew(kept, tolerance * 100));
     const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(own);
     if (shells.length !== 1) throw new Error(`The swept pieces did not close into one shell (${shells.length})`);
-    const solid = own(cad.makeSolid(shells[0]));
+    const rawSolid = own(cad.makeSolid(shells[0]));
+    const solid = cad.getVolume(rawSolid) < 0 ? own(cad.reverseShape(rawSolid)) : rawSolid;
     // Merging faces that continue each other (a square tube's flat sides along
     // a bend in their plane) is a nicety: where the kernel refuses the merge or
     // it comes out invalid, the solid stays as sewn. A memory fault goes on to

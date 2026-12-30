@@ -6,7 +6,7 @@ import { type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
 import { circlesOfLoop, sectionMeasurement, sectionPointsAcross, sectionPointToWorld, type SectionSnap } from "@/lib/sectionMeasure";
 import * as THREE from "three";
 import type { MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
-import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { pointerReach } from "@/lib/pointerReach";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePoints, TAPE_AXIS_TOLERANCE, closedRoundEdge, cornerOnRoundEdge, perpendicularFootOnPlane, perpendicularFootOnSegment, perpendicularPointsOnCircle, pointAcrossCircle, regularPolygonLoops, roundArcsOfEdgePath, roundEdgeMeasure } from "@/lib/tapeCircle";
@@ -1230,17 +1230,54 @@ function tapeLinesOf(target: THREE.Object3D, allEdges: boolean): THREE.Line[] {
 
 const tapeShapeEdgePaths = new WeakMap<WorkplaneShape, THREE.Vector3[][]>();
 
+/** Up to here the edges of a mesh are worked out when its body changes; a finer one is left to the check of before. */
+const TAPE_FOLLOW_MAX_TRIANGLES = 30_000;
+/** Fewer for one that keeps its bands: it changes at every step of a drag, a hollowed one only once it is hollowed again. */
+const TAPE_FOLLOW_MAX_TRIANGLES_EACH_STEP = 4_000;
+/** The same for the number of its edges. */
+const TAPE_FOLLOW_MAX_EDGES = 3_000;
+
+/**
+ * A body of a mesh whose walls, fillets or chamfers keep their measure when its size changes (Discussion #3234): a hollowed
+ * body is hollowed again, and one with treated edges keeps the bands along them. The corners inside it then lie at other
+ * parts of its size. One that is tapered or twisted on top of that is left out.
+ */
+function keepsMeasuresInMesh(shape: WorkplaneShape) {
+  const banded = preservesEdgeTreatmentSize(shape);
+  return Boolean(shape.edgeTreatmentHistory?.length || banded)
+    && (shape.importedMesh?.positions.length ?? 0) / 9 <= (banded ? TAPE_FOLLOW_MAX_TRIANGLES_EACH_STEP : TAPE_FOLLOW_MAX_TRIANGLES)
+    && !shapeHasShapeDeform(shape);
+}
+
+/** The sharp edges of such a body, read from its mesh at its size: without its paint, which would cut its faces up. */
+function edgesOfMeshBody(shape: WorkplaneShape): THREE.Vector3[][] {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(resizedImportedMeshPositions(shape), 3));
+  geometry.translate(0, -shape.height / 2, 0);
+  const edges = fastEdgesGeometry(geometry, 25);
+  const paths = tapeWorldPaths(new THREE.LineSegments(edges), edges.getAttribute("position"));
+  geometry.dispose();
+  edges.dispose();
+  return paths.length <= TAPE_FOLLOW_MAX_EDGES ? paths : [];
+}
+
 /**
  * The sharp edges of a body as it is described, whether drawn or not, in its own axes and in millimetres from its middle:
  * what matchTapeEdges compares when the body changes (Discussion #3165). The lines on the screen would not do: a chosen
  * body shows more of them than another, and the old body is no longer drawn. A body made of other bodies or of a mesh is
- * only stretched when its size changes, so its measurements need none of this; it has no edges here. Nor has a ruler, a
- * stretched box, or a knurl, whose near two thousand edges change in number and take a tenth of a second at every step.
+ * only stretched when its size changes, so its measurements need none of this; it has no edges here, unless its mesh is
+ * made anew or keeps its bands (keepsMeasuresInMesh). Nor has a ruler, a stretched box, or a knurl, whose near two
+ * thousand edges change in number and take a tenth of a second at every step.
  */
 export function tapeEdgesOfShape(shape: WorkplaneShape): THREE.Vector3[][] {
-  if (shape.importedMesh || shape.groupedShapes?.length || shape.kind === "ruler" || shape.kind === "knurl") return [];
+  if ((shape.importedMesh && !keepsMeasuresInMesh(shape)) || shape.groupedShapes?.length || shape.kind === "ruler" || shape.kind === "knurl") return [];
   const known = tapeShapeEdgePaths.get(shape);
   if (known) return known;
+  if (shape.importedMesh) {
+    const paths = edgesOfMeshBody(shape);
+    tapeShapeEdgePaths.set(shape, paths);
+    return paths;
+  }
   // Without its id, or a body whose tag is just shown turned over would be made turned over too; without its picture, which
   // would be loaded for nothing.
   const object = createShapeObject({
@@ -1297,7 +1334,9 @@ export function followTapeEdges(model: Pick<TapeModel, "points" | "segments">, b
     if (known !== undefined) return known;
     const was = before.get(id);
     const is = now.get(id);
-    const changed = was && is && was !== is && was.kind === is.kind && shapeGeometrySignature(was) !== shapeGeometrySignature(is);
+    // The same mesh at another size is only stretched, as a hollowed body is until it has been hollowed again.
+    const stretched = was?.importedMesh && was.importedMesh === is?.importedMesh && !preservesEdgeTreatmentSize(was) && !preservesEdgeTreatmentSize(is);
+    const changed = was && is && was !== is && !stretched && was.kind === is.kind && shapeGeometrySignature(was) !== shapeGeometrySignature(is);
     const match = changed ? matchTapeEdges(tapeEdgesOfShape(was), tapeEdgesOfShape(is)) : null;
     const found = match && was && is ? { match, from: sizeOfShape(was), to: sizeOfShape(is) } : null;
     matches.set(id, found);

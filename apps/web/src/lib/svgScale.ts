@@ -26,7 +26,7 @@ export function scaleSvgText(source: string, factor: number, keepPageSize = fals
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || root.querySelector("parsererror")) return source;
   // Percentages first: they refer to the page as it is drawn, and it grows below while the group scales what is on it.
-  resolveSvgPercentLengths(root);
+  resolveSvgPercentLengths(root, { resolveRootDefs: true });
   const viewBox = root.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
   if (viewBox && viewBox.length === 4 && viewBox.every(Number.isFinite) && viewBox[2] > 0 && viewBox[3] > 0) {
     root.setAttribute("viewBox", viewBox.map((value) => Number((value * factor).toFixed(6))).join(" "));

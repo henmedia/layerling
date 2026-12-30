@@ -129,6 +129,8 @@ Notizen werden im Entwurf gespeichert, tauchen in keinem Export auf und lassen s
 
 Ein Bezugspunkt ist eine bloße Markierung im Raum, wie ein Bleistiftstrich oder ein Anreißpunkt in der Werkstatt: Er gehört zu keinem Körper, wird nie gedruckt, und andere Dinge rasten an ihm ein. Klicke einen Körper mit der rechten Maustaste an und wähle {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} oder {{ui:contextMenu.markMidpoints}}: Die Punkte erscheinen auf der Oberseite des Körpers (der ganzen Auswahl, wenn du mehrere gewählt hast). {{ui:contextMenu.markFaceCenter}} setzt stattdessen einen in die Mitte der ebenen Fläche, auf die du geklickt hast, etwa an einer Seite oder einem Ende. Ist ein Drehpunkt gesetzt, setzt {{ui:contextMenu.markPivot}} einen genau darauf, so rastet die Mitte eines anderen Teils an dem Punkt ein, um den sich die Auswahl dreht.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Ziehe einen Punkt, um ihn zu verschieben: Er rastet dabei an Ecken, Kanten- und Flächenmitten der Körper, an echten Eckpunkten und an anderen Punkten ein; mit gedrückter [[Alt]]-Taste bleibt er frei. Oder klicke ihn an, um seine Koordinaten zu sehen und neue einzutippen; sie gelten in der eingestellten Einheit. Jede Karte lässt sich am Titel wegziehen, wenn sie etwas verdeckt, und zwar einzeln: Die anderen bleiben, wo sie sind, und ein Doppelklick auf den Titel holt sie zurück. Die Karte, die du zuletzt angefasst hast, liegt vor den anderen. **Alle löschen** in einer Karte oder **Alle Bezugspunkte löschen** im Rechtsklickmenü (eines Körpers oder einer leeren Stelle der 3D-Ansicht) löscht alle Punkte auf einmal. {{ui:common.delete}} entfernt ihn.
 - Das Maßband kann auch einen Punkt setzen: {{ui:camera.tapeMarkMiddle}}, die halb gefüllte Marke in der Mitte einer Messung, legt einen in ihre Mitte, etwa in den Mittelpunkt einer runden Bohrung. Und es misst von einem Punkt aus: Das Maßband rastet an Bezugspunkten ein wie an Ecken.
 - Ziehst du eine Form, rasten ihre Kanten und ihre Mitte an einem Punkt ein, wie sie an anderen Formen einrasten ({{ui:workspace.objectSnap}}). Auch das Winkellineal rastet an Punkten ein.
@@ -136,6 +138,8 @@ Ein Bezugspunkt ist eine bloße Markierung im Raum, wie ein Bleistiftstrich oder
 - Eine KI kann sie mit `layerling_add_reference_points`, `layerling_list_reference_points` und `layerling_remove_reference_points` setzen, auflisten und entfernen.
 
 **Hilfslinien:** Klicke mit der rechten Maustaste auf einen Körper und wähle {{ui:contextMenu.guideLine}}, um gestrichelte Hilfslinien parallel zu einer oder mehreren Kanten seiner Oberseite zu setzen – mit einem Abstand in mm (positiv = nach innen, negativ = nach außen, 0 = auf der Kante). Jede Linie läuft bis an die Ränder der aktiven Druckplatte, wird nie gedruckt und zusammen mit den Bezugspunkten ein- oder ausgeblendet ({{ui:visibility.notes}}). Beim Verschieben und Skalieren rasten Kanten und Mitte anderer Formen an Hilfslinien ein; kreuzen sich zwei Hilfslinien, dient der Schnittpunkt ebenfalls als Fangpunkt. Klicke auf den orangefarbenen Griff einer Hilfslinie, um sie zu prüfen oder zu löschen, oder nutze {{ui:contextMenu.removeAllGuideLines}}. Eine KI kann sie mit `layerling_add_guide_lines`, `layerling_list_guide_lines` und `layerling_remove_guide_lines` setzen, auflisten und löschen.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referenzbilder
 

@@ -31,6 +31,10 @@ import type { AlignAxis, WorkplaneShape } from "@/types/layerling";
  */
 
 const EPSILON = 0.0005;
+/** Largest explicit gap between parts, in mm (100 m, matching typed positions). */
+export const MAX_ALIGN_GAP = 100_000;
+/** Coordinate ceiling matching the .lyl project format limit so no shift produces out-of-range or non-finite shapes. */
+const MAX_ALIGN_COORDINATE = 1e6;
 
 /**
  * The plate as the align tool's reference: a click on empty space in Align mode makes it the fixed part.
@@ -207,6 +211,7 @@ export function distributedShapesForSelection(
   gap: number | null = null,
 ): DistributeResult {
   const none = (problem: DistributeProblem | null): DistributeResult => ({ nextShapes: shapes, moved: 0, gaps: [], frameId: null, problem });
+  if (gap !== null && (!Number.isFinite(gap) || gap < 0 || gap > MAX_ALIGN_GAP)) return none("noRoom");
   const members: Member[] = selectedShapes.map((shape) => {
     const bounds = alignBounds(shape, axes);
     return { shape, bounds, along: rangeAlong(bounds, axis), fixed: Boolean(shape.locked) || shape.id === anchorId };
@@ -238,6 +243,10 @@ export function distributedShapesForSelection(
     const delta = deltas.get(shape.id);
     return delta === undefined ? shape : shiftedShape(shape, axis, delta, axes);
   });
+  if (nextShapes.some((shape) => !Number.isFinite(shape.x) || !Number.isFinite(shape.z) || !Number.isFinite(shape.elevation ?? 0)
+    || Math.abs(shape.x) > MAX_ALIGN_COORDINATE || Math.abs(shape.z) > MAX_ALIGN_COORDINATE || Math.abs(shape.elevation ?? 0) > MAX_ALIGN_COORDINATE)) {
+    return { ...none("noRoom"), frameId: frame?.shape.id ?? null };
+  }
   return { nextShapes: deltas.size ? nextShapes : shapes, moved: deltas.size, gaps, frameId: frame?.shape.id ?? null, problem: null };
 }
 

@@ -46,6 +46,8 @@ Una tecla que el editor ya usa, una que el navegador guarda para sí (como [[Ctr
 
 ## Ayuda interactiva
 
+= Haz clic en cualquier botón, campo o tirador para ver una breve explicación y abrir su sección en la guía ([[Mayús]]+[[F1]]).
+
 ¿No encuentras dónde se explica un botón o un campo? Deja que el programa te lleve. Haz clic en el signo de interrogación del grupo {{ui:editor.group.help}} o pulsa [[Mayús]]+[[F1]]. El puntero se convierte en un signo de interrogación, y lo que tenga debajo se marca con un contorno.
 
 - Haz clic en un botón, un campo, un interruptor, un tirador, un grupo de la cinta o la barra de título de una ventana. **No** hará lo que hace normalmente. En su lugar se abre una ventanita con el nombre del elemento, un breve resumen de la parte de esta guía que trata de él, hasta otros dos sitios donde se menciona y {{ui:interactiveHelp.open}}.

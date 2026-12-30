@@ -1,6 +1,6 @@
 /** The inside faces of the holes in a body's walls, for the surface texture: a raised pattern leaves them smooth. */
 
-import { EdgeTable, faceCross, type SurfaceBase } from "@/lib/surfaceTextureMesh";
+import { EdgeTable, surfaceFaceNormals, type SurfaceBase } from "@/lib/surfaceTextureMesh";
 
 /** An opening's edge in a wall goes round it against the wall's own way: its area seen from outside is turned over by at least this share. */
 const OPENING_TURNED = 0.75;
@@ -30,12 +30,7 @@ const SLANT_MOST = 0.2;
 export function holeInsideFaces(base: SurfaceBase, edgeAngle: number): Uint8Array | null {
   const v = base.vertices, I = base.indices;
   const count = I.length / 3;
-  const unit = new Float64Array(count * 3);
-  for (let t = 0; t < count; t += 1) {
-    const n = faceCross(v, I[t * 3], I[t * 3 + 1], I[t * 3 + 2]);
-    const l = Math.hypot(n[0], n[1], n[2]);
-    if (l > 0) for (let k = 0; k < 3; k += 1) unit[t * 3 + k] = n[k] / l;
-  }
+  const unit = surfaceFaceNormals(base);
   // Across each edge of a triangle the one beside it; -1 where there is none.
   const beside = new Int32Array(count * 3).fill(-1);
   const first = new EdgeTable(count * 2);

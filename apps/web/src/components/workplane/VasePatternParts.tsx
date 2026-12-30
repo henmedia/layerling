@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { DEFAULT_LEAF_POINTS, patternPreview } from "@/lib/vase/vase-patterns.mjs";
+import { DEFAULT_LEAF_POINTS, patternMapsLoaded, patternPreview } from "@/lib/vase/vase-patterns.mjs";
+import { ensureVasePatternMaps, reportVasePatternLoadError, vaseNeedsPatternMaps } from "@/lib/vasePatternMaps";
 import { vaseSettingsKey } from "@/lib/vaseSettings";
 import { capturePointer, dragHeldByAnotherPointer, type HeldDrag } from "@/lib/pointerCapture";
 
@@ -58,7 +59,24 @@ export function PatternPicture({ settings, size = 56 }: { settings: Record<strin
   const latest = useRef(settings);
   latest.current = settings;
   useEffect(() => {
+    let cancelled = false;
+    if (vaseNeedsPatternMaps(latest.current) && !patternMapsLoaded()) {
+      void ensureVasePatternMaps().then(
+        () => {
+          if (!cancelled) setUrl(shadedTile(latest.current, key, size));
+        },
+        (error) => {
+          if (!cancelled) reportVasePatternLoadError(error);
+        },
+      );
+      return () => {
+        cancelled = true;
+      };
+    }
     setUrl(shadedTile(latest.current, key, size));
+    return () => {
+      cancelled = true;
+    };
   }, [key, size]);
   return url ? <img className="vase-tile-picture" src={url} alt="" width={size} height={size} draggable={false} /> : <span className="vase-tile-picture" aria-hidden="true" />;
 }

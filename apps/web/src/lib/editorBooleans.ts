@@ -3,6 +3,7 @@ import { eggHasHalves, eggScaledPatch, isParametricEgg } from "@/lib/eggPlan";
 import { archPartSteadyBodies } from "@/lib/archPartShape";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { bentTubeBellCutProfiles, bentTubeBellPlanFromSettings, evalAxialProfileRadius, tubeBellAxialProfiles, tubeBellCutProfiles, tubeBellPlan, tubeHasActiveBell } from "@/lib/tubeBell";
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
@@ -44,16 +45,15 @@ import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
-import { profileBarIsStretched, profileBarScaledPatch } from "@/lib/profileBar";
-import { corrugatedIsStretched, corrugatedScaledPatch } from "@/lib/corrugatedSheet";
-import { gemstoneIsStretched, gemstoneScaledPatch } from "@/lib/gemstone";
-import { arrowScaledPatch } from "@/lib/arrowShape";
-import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
-import { shapedIsStretched, shapedScaledPatch } from "@/lib/shapedCylinder";
-import { turningKnobScaledPatch } from "@/lib/turningKnob";
+import { profileBarIsStretched } from "@/lib/profileBar";
+import { corrugatedIsStretched } from "@/lib/corrugatedSheet";
+import { gemstoneIsStretched } from "@/lib/gemstone";
+import { houseRoofIsStretched } from "@/lib/houseRoof";
+import { shapedIsStretched } from "@/lib/shapedCylinder";
+import { cagedLadderIsStretched, cagedLadderScaledPatch, innerMeasuresScaledPatch, pipeClampScaledPatch } from "@/lib/scaleByPercent";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, relinkCrossBodyLinks, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas, type BodyVolumeAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -66,7 +66,7 @@ import { shapeFlare, shapeFlareReachAt } from "@/lib/shapeFlare";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { scaledSlopePatch, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { elevationOnLowestPoint, scaledSlopePatch, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
@@ -687,6 +687,8 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "cagedLadder",
   "entryStairs",
   "marbleTrack",
+  "latticeTower",
+  "panelScale",
   "vase",
   "spring",
   "snapFit",
@@ -695,6 +697,7 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "shapedCylinder",
   "thread",
   "pipeClamp",
+  "pipeFitting",
 ]);
 
 /**
@@ -902,8 +905,16 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
   if (shapeBoxFrame(shape) || shapeCylinderSlice(shape) !== undefined) return pointInsidePartialHole(shape, local, localY, strictInterior);
   // A flare (shapeFlare.ts) widens the hole near its foot and top: as far out as it reaches at this height.
   const flareReach = shapeFlareReachAt(shape, localY);
-  const halfWidth = shapeWidth(shape) / 2 + flareReach;
-  const halfDepth = shapeDepth(shape) / 2 + flareReach;
+  let halfWidth = shapeWidth(shape) / 2 + flareReach;
+  let halfDepth = shapeDepth(shape) / 2 + flareReach;
+  if ((shape.kind === "tube" || shape.kind === "ring") && (shape.bellCut || tubeHasActiveBell(shape))) {
+    const profile = shape.bellCut
+      ? tubeBellAxialProfiles(shape.height, { kind: "cut", cut: shape.bellCut }).outer
+      : tubeBellAxialProfiles(shape.height, { kind: "bell", plan: tubeBellPlan(shape) }).outer;
+    const r = evalAxialProfileRadius(profile, localY);
+    halfWidth = r;
+    halfDepth = r;
+  }
   if (strictInterior) {
     const yInset = Math.min(CUTTER_RESIDUAL_INSET, shape.height * 0.25);
     const xInset = Math.min(CUTTER_RESIDUAL_INSET, halfWidth * 0.25);
@@ -1248,7 +1259,14 @@ function isUsableBooleanGroup(group: WorkplaneShape | null, sourceTriangleCount 
   }
 
   const minTriangles = enforceMinimumTriangles && sourceTriangleCount > 0 ? Math.max(2, Math.min(48, Math.floor(sourceTriangleCount * 0.004))) : 2;
-  return triangleCount >= minTriangles && group.width > 0.01 && group.height > 0.01 && group.depth > 0.01;
+  if (triangleCount < minTriangles || group.width < MIN_SHAPE_DIMENSION || group.height < MIN_SHAPE_DIMENSION || group.depth < MIN_SHAPE_DIMENSION) {
+    return false;
+  }
+  if (group.width > MIN_SHAPE_DIMENSION && group.height > MIN_SHAPE_DIMENSION && group.depth > MIN_SHAPE_DIMENSION) {
+    return true;
+  }
+  const bounds = boundsForPositions(positions);
+  return bounds !== null && bounds.maxX - bounds.minX > 1e-4 && bounds.maxY - bounds.minY > 1e-4 && bounds.maxZ - bounds.minZ > 1e-4;
 }
 
 function looksLikeUnchangedBooleanResult(group: WorkplaneShape | null, sourceTriangleCount: number, requireChanged = true) {
@@ -4578,29 +4596,74 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
 
   // A body that lies entirely inside later ones of another colour would be cut away to nothing and vanish from the file
   // without a word (#906: a text inside a plate). It stays whole instead and the later bodies take its pocket.
-  const ersterSchnitt = new Map<number, { rest: MeshData | null; leer: boolean }>();
-  const verschluckt = new Set<number>();
+  type Schnitt = ReturnType<typeof abziehen>;
+  type Nachbar = ReturnType<typeof spaeter>[number];
+  // One cut per body and list of cutters: the list decides the triangles, so the same list is not cut twice.
+  const schnitte = new Map<string, Schnitt>();
+  const geschnitten = (index: number, schneider: Nachbar[]) => {
+    const schluessel = `${index}:${schneider.map(({ otherIndex }) => otherIndex).join()}`;
+    const schnitt = schnitte.get(schluessel) ?? abziehen(koerper[index], schneider);
+    schnitte.set(schluessel, schnitt);
+    return schnitt;
+  };
+  // 0, or 1 for a swallowed body. Where bodies meet, the higher level wins, and of one level the later body.
+  const ebene = koerper.map(() => 0);
   if (runtime) {
-    koerper.forEach((entry, index) => {
+    koerper.forEach((_, index) => {
       const schneider = spaeter(index);
-      if (schneider.length === 0) return;
-      const ergebnisSchnitt = abziehen(entry, schneider);
-      ersterSchnitt.set(index, ergebnisSchnitt);
-      if (ergebnisSchnitt.leer) verschluckt.add(index);
+      if (schneider.length > 0 && geschnitten(index, schneider).leer) ebene[index] = 1;
     });
   }
+  const gehoben = new Set<number>();
+  /**
+   * A swallowed body is cut only by later swallowed ones; any other body by the later bodies that were not swallowed and
+   * by the earlier ones that were. A later swallowed one is left out: what swallowed it is later still and cuts as well,
+   * and one cutter more would only draw other triangles. One that was raised (below) cuts wherever it is.
+   */
+  const schneiderFuer = (index: number): Nachbar[] => {
+    const { farbe, quelle } = koerper[index];
+    const nachbarn = koerper
+      .map((other, otherIndex) => ({ other, otherIndex }))
+      .filter(({ other, otherIndex }) => other.farbe !== farbe && ebene[otherIndex] >= ebene[index] && durchdringt(index, otherIndex));
+    return [
+      ...nachbarn.filter(({ other, otherIndex }) => ebene[otherIndex] === ebene[index] && other.quelle > quelle),
+      ...nachbarn.filter(({ other, otherIndex }) => ebene[otherIndex] > ebene[index] && (other.quelle < quelle || gehoben.has(otherIndex))),
+    ];
+  };
+  let schneiderVon = koerper.map((_, index) => schneiderFuer(index));
+  if (runtime) {
+    // Bodies in one another more than once (a core in a sleeve in a housing) can still leave one with nothing: it is
+    // raised over those that cut it, and so is one that this leaves with nothing, the largest first, as the smaller ones
+    // lie in it. Kept is the first order that loses the fewest: of two bodies in the same place one goes, whichever is raised.
+    const verloren = new Set(koerper.flatMap((_, index) => (schneiderVon[index].length > 0 && geschnitten(index, schneiderVon[index]).leer ? [index] : [])));
+    const volumen = new Map<number, number>();
+    const groesse = (index: number) => {
+      if (!volumen.has(index)) volumen.set(index, Math.abs(closedMeshVolume(koerper[index].mesh.vertices, koerper[index].mesh.faces)));
+      return volumen.get(index)!;
+    };
+    let wenigste = verloren.size;
+    let beste = schneiderVon;
+    for (;;) {
+      const jetzt = [...verloren].filter((index) => !gehoben.has(index)).sort((a, b) => groesse(b) - groesse(a) || a - b)[0];
+      if (jetzt === undefined || wenigste === 0) break;
+      ebene[jetzt] = Math.max(...schneiderVon[jetzt].map(({ otherIndex }) => ebene[otherIndex])) + 1;
+      gehoben.add(jetzt);
+      schneiderVon = schneiderVon.slice();
+      koerper.forEach(({ farbe }, index) => {
+        if (index !== jetzt && (farbe === koerper[jetzt].farbe || !durchdringt(index, jetzt))) return;
+        schneiderVon[index] = schneiderFuer(index);
+        if (schneiderVon[index].length > 0 && geschnitten(index, schneiderVon[index]).leer) verloren.add(index);
+        else verloren.delete(index);
+      });
+      if (verloren.size < wenigste) {
+        wenigste = verloren.size;
+        beste = schneiderVon;
+      }
+    }
+    schneiderVon = beste;
+  }
   koerper.forEach((entry, index) => {
-    const alle = spaeter(index);
-    // A swallowed body is cut only by later swallowed ones; any other body by the later bodies that were not swallowed
-    // and by the earlier ones that were, which win over it.
-    const schneider = verschluckt.has(index)
-      ? alle.filter(({ otherIndex }) => verschluckt.has(otherIndex))
-      : [
-          ...alle.filter(({ otherIndex }) => !verschluckt.has(otherIndex)),
-          ...koerper
-            .map((other, otherIndex) => ({ other, otherIndex }))
-            .filter(({ other, otherIndex }) => verschluckt.has(otherIndex) && other.farbe !== entry.farbe && other.quelle < entry.quelle && durchdringt(index, otherIndex)),
-        ];
+    const schneider = schneiderVon[index];
     if (schneider.length === 0 || !runtime) {
       if (schneider.length > 0) gescheitert += 1;
       ergebnis.push(entry.mesh);
@@ -4609,8 +4672,7 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
       gezeichnet.push(entry.gezeichnet);
       return;
     }
-    const gleich = schneider.length === alle.length && schneider.every(({ otherIndex }) => alle.some((one) => one.otherIndex === otherIndex));
-    const schnitt = gleich && ersterSchnitt.has(index) ? ersterSchnitt.get(index)! : abziehen(entry, schneider);
+    const schnitt = geschnitten(index, schneider);
     if (schnitt.leer) return;
     if (schnitt.rest && schnitt.rest.faces.length > 0) {
       ergebnis.push(schnitt.rest);
@@ -5353,7 +5415,7 @@ export function canIntersectShapes(groupable: WorkplaneShape[]) {
 
 function intersectionOperandsOverlap(operands: WorkplaneShape[][]) {
   const [first, ...rest] = operands;
-  return rest.every((operand) => hasSolidHoleOverlap(first, operand));
+  return rest.every((operand) => first.some((left) => operand.some((right) => cutterReachesBody(left, right))));
 }
 
 /**
@@ -5799,8 +5861,16 @@ function boxedBooleanMeshShape(selection: WorkplaneShape[], groupChildren?: Work
     return null;
   }
 
+  const solidBoxes = solids.map(shapeAabb);
   const cutters = holes.map((hole) => shapeAabb(paddedCutterShape(hole)));
-  const cuboids = solids.flatMap((solid) => cutters.reduce<Cuboid[]>((parts, cutter) => parts.flatMap((part) => subtractCuboid(part, cutter)), [shapeAabb(solid)]));
+  // A box of 0.01 mm that a hole reaches: the cuboids below drop so thin a one whole, so the general cut takes it.
+  // One no hole reaches, or that one only touches, changes nothing, and a hole that only grazes a thicker box goes on leaving it alone, as saved groups do.
+  const reaches = (a: Cuboid, b: Cuboid) =>
+    Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > 1e-4 && Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > 1e-4 && Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ) > 1e-4;
+  if (solidBoxes.some((box) => !positiveCuboid(box) && holes.some((hole) => reaches(box, shapeAabb(hole))))) {
+    return null;
+  }
+  const cuboids = solidBoxes.flatMap((solidBox) => cutters.reduce<Cuboid[]>((parts, cutter) => parts.flatMap((part) => subtractCuboid(part, cutter)), [solidBox]));
   if (cuboids.length === 0) {
     return null;
   }
@@ -5856,7 +5926,7 @@ function cutFullyConsumesSolids(selection: WorkplaneShape[]) {
   }
 
   const sourceMesh = mergedSolidMeshData(solids);
-  if (sourceMesh.faces.length === 0 || !hasSolidHoleOverlap(solids, holes)) {
+  if (sourceMesh.faces.length === 0 || !solids.some((solid) => holes.some((hole) => cutterReachesBody(solid, hole)))) {
     return false;
   }
 
@@ -6052,6 +6122,9 @@ export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null
   const firstSolid = groupable.find((shape) => !shape.hole) ?? groupable[0];
   const holeOnly = groupable.every((shape) => shape.hole);
 
+  const children = groupable.map((shape) => cloneAsGroupChild(shape, centerX, centerZ, minY));
+  const renamed = new Map(groupable.map((shape, index) => [shape.id, children[index].id] as const));
+
   return {
     id: createLocalId("group"),
     name: "Group",
@@ -6069,7 +6142,7 @@ export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null
     groupedBaseWidth: width,
     groupedBaseDepth: depth,
     groupedBaseHeight: height,
-    groupedShapes: groupable.map((shape) => cloneAsGroupChild(shape, centerX, centerZ, minY)),
+    groupedShapes: relinkCrossBodyLinks(children, renamed),
     locked: false,
     hidden: false,
   };
@@ -6175,7 +6248,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
   const groupReflection = new THREE.Matrix4().makeScale(mirrorSign(group.mirrorX), mirrorSign(group.mirrorY), mirrorSign(group.mirrorZ));
   const groupCenter = new THREE.Vector3(group.x, (group.elevation ?? 0) + group.height / 2, group.z);
 
-  return children.map((child, index) => {
+  const restoredChildren = children.map((child, index) => {
     // The group stretches along its own axes; a turned part has its width, height and depth on others.
     const placement = placements?.[index];
     // A part of one size (the Slot Peg) comes out of a stretched group as it is, where the group's stretch puts it.
@@ -6204,14 +6277,27 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ? scaledSlopePatch(asEllipse ? { ...child, ...asEllipse } : child, { x: partScale.width, z: partScale.depth, height: partScale.height })
       : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
-    // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), and braille adjusts only plate width/depth/thickness.
-    const uniformPartScale = Math.abs(partScale.width - partScale.depth) <= 1e-6 * Math.max(1, partScale.width, partScale.depth)
+    // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), braille adjusts only plate
+    // width/depth/thickness, and cagedLadder/pipeClamp share their scaleByPercent scalers.
+    const plain = !child.importedMesh && !child.cadBrep && !child.groupedShapes?.length;
+    const uniformXZ = Math.abs(partScale.width - partScale.depth) <= 1e-6 * Math.max(1, partScale.width, partScale.depth);
+    const uniformPartScale = uniformXZ
       && Math.abs(partScale.width - partScale.height) <= 1e-6 * Math.max(1, partScale.width, partScale.height);
+    const pipeClampFactor = uniformXZ
+      ? partScale.width
+      : Math.abs(Math.log(partScale.width)) >= Math.abs(Math.log(partScale.depth)) ? partScale.width : partScale.depth;
     const parametricSizePatch = isParametricEgg(child) && resized && uniformPartScale
       ? eggScaledPatch(child, partScale.width)
-      : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille"
-        ? pulleySizedPatch(child, { width, depth, height })
-        : null;
+      : plain && resized && child.kind === "cagedLadder" && uniformPartScale
+        ? cagedLadderScaledPatch(child, partScale.width)
+        : plain && resized && child.kind === "pipeClamp"
+          ? pipeClampScaledPatch(child, pipeClampFactor, height)
+          : child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille"
+              || (plain && resized && (child.kind === "tube" || child.kind === "ring") && tubeHasActiveBell(child))
+            ? pulleySizedPatch(child, { width, depth, height })
+            : null;
+    // Shared with scaleByPercent (arrow, houseRoof, shapedCylinder, turningKnob, shelfConnector, pipeFitting, profileBar, corrugatedSheet, gemstone).
+    const innerMeasuresPatch = plain && resized ? innerMeasuresScaledPatch(child, partScale.width, partScale.depth, partScale.height) : null;
     const finalHeight = parametricSizePatch?.height ?? height;
     // An egg's halves stand on their seam and their neck keeps its length, so their box is not as high as the group drew
     // it: the plane they stand on stays, not the middle, or they came out floating over the plate or sunk into it.
@@ -6234,20 +6320,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(child.kind === "cone" ? coneRadiiForWidth(child, width) : {}),
       ...(parametricSizePatch ?? {}),
       ...(child.kind === "star" ? starSettingsForSize({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, width, depth) : {}),
-      // An arrow (#2961) is its shaft and head in millimetres: left as they were, its hole in the STEP file was not the drawn one.
-      ...(resized && child.kind === "arrow" ? arrowScaledPatch({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, partScale.width, partScale.depth) : {}),
-      // A house roof (#2924) has its overhang and its upright edge in millimetres: they stretch with it, so it keeps its pitch.
-      ...(resized && child.kind === "houseRoof" ? houseRoofScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
-      // A shaped cylinder's bulges, rims and wall are in millimetres and stretch with it (Discussion #3065).
-      ...(resized && child.kind === "shapedCylinder" ? shapedScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
-      // A turning knob's outer grip and collar stretch with it while its bought-part centre stays fixed (Discussion #3116).
-      ...(resized && child.kind === "turningKnob" ? turningKnobScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
-      // A profile bar's walls stretch with the side they lie across (Discussion #3039).
-      ...(resized && child.kind === "profileBar" ? profileBarScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
-      // A corrugated sheet keeps its corrugations, each as much wider as the sheet is (Discussion #2824).
-      ...(resized && child.kind === "corrugatedSheet" ? corrugatedScaledPatch({ ...child, width: shapeWidth(child) }, partScale.width, partScale.height) : {}),
-      // A gemstone's girdle rim is in millimetres and stretches with its height (Discussion #3161).
-      ...(resized && child.kind === "gemstone" ? gemstoneScaledPatch(child, partScale.height) : {}),
+      ...(innerMeasuresPatch ?? {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
@@ -6262,8 +6335,13 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       mirrorZ: Boolean(child.mirrorZ) !== Boolean(group.mirrorZ) || undefined,
       hidden: group.hidden ? true : child.hidden,
     };
-    return canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
+    const canonical = canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
+    return Math.abs(canonical.height - finalHeight) > 1e-9
+      ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, { width: parametricSizePatch?.width ?? width, depth: parametricSizePatch?.depth ?? depth, height: finalHeight, centerY: worldCenter.y }) })
+      : canonical;
   });
+  const renamed = new Map(children.map((child, index) => [child.id, restoredChildren[index].id] as const));
+  return relinkCrossBodyLinks(restoredChildren, renamed);
 }
 
 /**
@@ -6332,7 +6410,12 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     if (!resized) return true;
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
-    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
+    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille" || child.kind === "pipeFitting" || ((child.kind === "tube" || child.kind === "ring") && tubeHasActiveBell(child))) && !child.importedMesh && !child.cadBrep) return false;
+    // A pipe clamp made wider and higher takes its mm settings along when opened. Stretched in height alone it opens as it
+    // did in 1.218.0, its screw holes round: its exact edges keep their numbers.
+    if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1) && !(even(partScale.width, 1) && even(partScale.depth, 1))) return false;
+    // A keyhole's circular head and a screw boss's circular post cannot stretch unevenly across X and Z.
+    if ((child.kind === "keyhole" || child.kind === "screwBoss") && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
     // Letters fill their box by its smaller side and keep their proportions: opened, a lettering stretched unevenly is
     // not as wide or as deep as the group draws it.
     if (child.kind === "text" && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
@@ -6366,6 +6449,8 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       if (child.kind === "profileBar" && !profileBarIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "corrugatedSheet" && !corrugatedIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       if (child.kind === "gemstone" && !gemstoneIsStretched({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, { ...restored, width: shapeWidth(restored), depth: shapeDepth(restored) })) return false;
+      // Its rungs and hoops follow the height; stretched sideways alone it opens as drawn, and its edges keep their numbers.
+      if (child.kind === "cagedLadder" && !even(partScale.height, 1) && (!even(partScale.width, partScale.depth) || !even(partScale.width, partScale.height) || !cagedLadderIsStretched(child, restored, partScale.width))) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body
@@ -6676,6 +6761,39 @@ function splitBentTubeBore(shape: WorkplaneShape): WorkplaneShape[] {
   const settings = bentTubeSettings(shape);
   const radii = bentTubeProfileRadii(settings);
   if (settings.innerProfile === "none" || radii.inner === null) return [shape];
+  const bellPlan = bentTubeBellPlanFromSettings(settings);
+  if (bellPlan.active) {
+    const cuts = bentTubeBellCutProfiles(bellPlan);
+    if (cuts) {
+      const { tubeBoreHole: _flag, bellEnd: _be, bellDepth: _bd, bellClearance: _bc, ...rest } = shape;
+      const solid = {
+        ...rest,
+        ...bentTubeParameterPatch(shape, {
+          bentTubeInnerProfile: "none",
+          bellEnd: undefined,
+          bellDepth: undefined,
+          bellClearance: undefined,
+          bellCut: cuts.outerCut,
+        }),
+      };
+      const bore = {
+        ...rest,
+        ...bentTubeParameterPatch(shape, {
+          bentTubeProfile: "round",
+          bentTubeInnerProfile: "none",
+          bentTubeSize: bellPlan.pipeInnerDiameter,
+          bentTubeSegments: settings.segments,
+          bellEnd: undefined,
+          bellDepth: undefined,
+          bellClearance: undefined,
+          bellCut: cuts.boreCut,
+        }),
+        id: derivedLocalId(shape.id, "bore"),
+        hole: true,
+      };
+      return [solid, bore];
+    }
+  }
   const sides = settings.innerProfile === "square" ? 4 : settings.innerProfile === "hexagon" ? 6 : settings.innerProfile === "octagon" ? 8 : 0;
   const boreSize = sides === 0 ? 2 * radii.inner : 2 * radii.inner * Math.cos(Math.PI / sides);
   const { tubeBoreHole: _flag, ...rest } = shape;
@@ -6723,6 +6841,40 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
   if (tube) return [{ ...shape, tubeBoreHole: undefined }, ...splitBoreTubeParts({ ...tube, tubeBoreHole: true }).slice(1)];
   if (shape.tubeBoreHole === true && !shape.hole && !shape.importedMesh && shape.kind === "bentTube") return splitBentTubeBore(shape);
   if (shape.tubeBoreHole !== true || shape.hole || shape.importedMesh || (shape.kind !== "tube" && shape.kind !== "ring")) return [shape];
+  const bellPlan = tubeBellPlan(shape);
+  if (bellPlan.active) {
+    const cuts = tubeBellCutProfiles(bellPlan);
+    if (cuts) {
+      const outerWidth = shapeWidth(shape);
+      const outerDepth = shapeDepth(shape);
+      const outerSides = roundSideCount(shape.sides, outerWidth, outerDepth);
+      const { tubeBoreHole: _flag, bevel: _wall, bellEnd: _be, bellDepth: _bd, bellClearance: _bc, ...rest } = shape;
+      const boreDia = bellPlan.bellInnerDiameter;
+      return [
+        {
+          ...rest,
+          kind: "tube",
+          bentTubeProfile: "round",
+          bentTubeInnerProfile: "none",
+          bellCut: cuts.outerCut,
+          sides: outerSides,
+        },
+        {
+          ...rest,
+          id: derivedLocalId(shape.id, "bore"),
+          kind: "tube",
+          hole: true,
+          bentTubeProfile: "round",
+          bentTubeInnerProfile: "none",
+          bellCut: cuts.boreCut,
+          sides: outerSides,
+          width: boreDia,
+          depth: boreDia,
+          size: boreDia,
+        },
+      ];
+    }
+  }
   if (tubeUsesProfiledGeometry(shape)) {
     const { profile, innerProfile } = tubeProfilesOf(shape);
     if (innerProfile === "none") return [shape];
@@ -6997,6 +7149,8 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.qrCode
       || shape.fan
       || shape.stepperMotor
+      || shape.linearRail
+      || shape.linearCarriage
       || shape.foldingHandle
       || shape.frenchCleat
       || shape.energyChain
@@ -7111,7 +7265,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
   const fallbackGapEdges = group && built === fallbackCutGroup && group.importedMesh
     ? positionsBoundaryEdges(group.importedMesh.positions).length
     : 0;
-  const openCutWarning = fallbackGapEdges ? t("status.groupCutOpen", { count: fallbackGapEdges }) : undefined;
+  const openCutWarning = fallbackGapEdges ? tPlural(fallbackGapEdges, "status.groupCutOpenOne", "status.groupCutOpen") : undefined;
   const holes = summarizeHoleFillTally(holeTally);
   return {
     group,
@@ -7124,7 +7278,7 @@ async function groupedShapeFromSelection(selected: WorkplaneShape[], triangleLim
     hasImportedMesh,
     consumed,
     failureNotice: openPart
-      ? t("status.cutOpenPart", { name: openPart.name, count: openPart.count })
+      ? tPlural(openPart.count, "status.cutOpenPartOne", "status.cutOpenPart", { name: openPart.name })
       : holes.open > 0 && !group && !consumed
       ? t("status.holesTooLarge", { count: holes.open })
       : hasImportedMesh && hasSolid && hasHole

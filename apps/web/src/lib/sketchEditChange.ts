@@ -12,6 +12,8 @@ export type OpenedSketch = {
   /** As shown: turned onto the plate where the body stands turned, notes included. */
   profile: SketchProfile;
   revolve: SketchRevolveSettings;
+  /** The extrusion height (in mm) when opened, for detecting height-only edits (#3200). */
+  extrudeHeight?: number;
   /** The body's own sketch, in its own frame. */
   body: Pick<WorkplaneShape, "sketchProfile" | "sketchRevolve" | "textPath"> & { operation: SketchOperation; posed: boolean };
   /** Where the notes lie in the sketch of the body as it stands now, for notes changed alone. */
@@ -26,12 +28,14 @@ export function openedSketch(
   shown: SketchProfile,
   revolveSettings?: Partial<SketchRevolveSettings>,
   noteScale?: [number, number, number],
+  extrudeHeight?: number,
 ): OpenedSketch {
   return {
     editingId: body.id,
     operation,
     profile: shown,
     revolve: normalizeSketchRevolveSettings(revolveSettings),
+    extrudeHeight: extrudeHeight ?? (operation === "extrude" ? sketchPoseOf(body).height : undefined),
     body: { sketchProfile: body.sketchProfile, sketchRevolve: body.sketchRevolve, textPath: body.textPath, operation: sketchBodyOperation(body), posed: sketchPosed(body) },
     // By its size at the opening, as pins follow a body resized since; where its turn is baked in, by where it stands now.
     noteFrame: (now) => sketchNoteFrame(sketchPosed(body) ? now : body, operation, drawn, revolveSettings, noteScale),
@@ -56,7 +60,7 @@ const ownSketch = ({ sketchProfile, sketchRevolve, textPath }: Pick<WorkplaneSha
 export function sketchEditChange(
   opened: OpenedSketch | null,
   body: WorkplaneShape | null,
-  now: { profile: SketchProfile; operation: SketchOperation; revolve: Partial<SketchRevolveSettings> },
+  now: { profile: SketchProfile; operation: SketchOperation; revolve: Partial<SketchRevolveSettings>; extrudeHeight?: number },
 ): "sketch" | "notes" | "none" {
   if (!opened || !body || body.id !== opened.editingId || opened.operation !== now.operation) return "sketch";
   if (body.kind !== "text" && sketchBodyOperation(body) !== opened.body.operation) return "sketch";
@@ -64,6 +68,9 @@ export function sketchEditChange(
     if (ownSketch(body) !== ownSketch(opened.body)) return "sketch";
   }
   if (!body.cadBrep && body.kind !== "text") return "sketch";
+  // Only what was typed counts: a body whose height was changed from outside meanwhile keeps that change.
+  if (now.operation === "extrude" && now.extrudeHeight !== undefined && opened.extrudeHeight !== undefined
+    && Math.abs(opened.extrudeHeight - now.extrudeHeight) > 1e-9) return "sketch";
   if (now.operation === "revolve" && orderedJson(opened.revolve) !== orderedJson(normalizeSketchRevolveSettings(now.revolve))) return "sketch";
   const drawing = (profile: SketchProfile) => orderedJson({ ...cloneSketchProfile(profile), notes: undefined });
   if (drawing(opened.profile) !== drawing(now.profile)) return "sketch";
@@ -74,12 +81,13 @@ export function sketchEditChange(
   return posed === opened.body.posed && (posed || !(body.edgeTreatments?.length || body.sketchPose)) ? "notes" : "sketch";
 }
 
-/** What a sketch's body is built from: the drawing, the kind of body and, for a revolve, its settings. */
-export type SketchInput = { profile: SketchProfile; operation: SketchOperation; revolve: Partial<SketchRevolveSettings> };
+/** What a sketch's body is built from: the drawing, the kind of body and, for a revolve or extrusion, its settings. */
+export type SketchInput = { profile: SketchProfile; operation: SketchOperation; revolve: Partial<SketchRevolveSettings>; extrudeHeight?: number };
 
 /** Whether a body built from `built` is still the one the open sketch asks for (Audit gp35-27). */
 export function sameSketchInput(built: SketchInput, now: SketchInput) {
   return built.operation === now.operation
+    && (now.operation !== "extrude" || built.extrudeHeight === now.extrudeHeight || (built.extrudeHeight !== undefined && now.extrudeHeight !== undefined && Math.abs(built.extrudeHeight - now.extrudeHeight) <= 1e-9))
     && (now.operation !== "revolve" || orderedJson(normalizeSketchRevolveSettings(built.revolve)) === orderedJson(normalizeSketchRevolveSettings(now.revolve)))
     && orderedJson(cloneSketchProfile(built.profile)) === orderedJson(cloneSketchProfile(now.profile));
 }

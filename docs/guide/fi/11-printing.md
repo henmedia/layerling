@@ -76,6 +76,8 @@ Työkalut {{ui:clearance.title}} ja {{ui:printCheck.title}} tunnistavat rivan: s
 
 Jokainen tulostin tulostaa reiät hieman pienempinä ja tapit hieman paksumpina kuin ne on piirretty, kukin oman määränsä verran, joten kahden tulostetun osan tarvitsema välys on aluksi arvaus. Mittaa se sen sijaan kerran. Asetuksissa kohdassa {{ui:workspace.workplane}} painike {{ui:workspace.fitTestMake}} asettaa tulostusalustalle sovitustestin: 60 × 20 × 4 mm:n levyn, jossa on seitsemän reikää yhtä 5 mm:n tappia varten – jokainen piirretty 5 mm plus kahdesti 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 tai 0,40 mm, ja vastaava arvo kohokirjoitettuna vieressä – sekä itse 5 mm:n tapin, joka seisoo levyn vieressä pieni viiste yläpäässään. Testi koostuu tavallisista muodoista, joten se tulostuu muun alustan mukana ilman tukia.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Tulostimessa, jonka tulostusalusta liikkuu edestakaisin, korkea ja ohut tappi voi huojua irti tai jäädä alaosastaan aaltoilevaksi, olipa reunus (brim) käytössä tai ei. Valitse {{ui:workspace.fitTestBase}} ennen kuin luot sovitustestin: tappi seisoo tällöin pienen 10 mm:n levyn päällä, joka pitää sen kiinni alustassa. Se ei kosketa levyn syvennystä, vaan lepää sen pohjassa olevan pienen nystyrän päällä; tulostuksen jälkeen taita tappia edestakaisin, niin se napsahtaa irti.
 
 Tulosta testi sellaisenaan ja työnnä sitten tappi viistetty pää edellä reikiin tiukimmasta alkaen. **Tiukin reikä, jossa tappi vielä kiertyy**, kertoo tulostimesi välyksen. Kirjoita sen luku kohtaan {{ui:workspace.printerPlay}} tai napsauta sitä kentän alla olevista arvoista. Välys on per puoli ja millimetreinä, ja selain säilyttää sen kaikkia suunnitelmia varten; tyhjä kenttä tarkoittaa, ettei välystä ole mitattu.
@@ -103,6 +105,7 @@ Ryhmän {{ui:editor.group.print}} työkalu {{ui:editor.tool.printCheck}}, joka s
 - **{{ui:printCheck.contact.title}}**: alustalla oleva osa, jonka ensimmäinen kerros on hyvin pieni sen korkeuteen nähden, kuten pallo tai kärjellään seisova kartio. Se voi irrota tulostuksen aikana. Tarkistus varoittaa, jos 0,1 mm alustan yläpuolelta mitattu kosketuspinta-ala on alle 0,5 mm² korkeuden millimetriä kohti: pallo jää aina sen alle, kun taas 10 mm:n kuutiolla suhde on 10.
 - **{{ui:printCheck.overhang.title}}**: samat luvut kuin toiminnossa **Näytä ylitykset**, siellä asetetulla kulmalla.
 - **{{ui:printCheck.openMesh.title}}**: tuotu kolmioverkko, jossa on avoimia särmiä tai särmiä, jotka kolme tai useampi pinta jakaa. Viipalointiohjelman on arvattava, missä tällaisen verkon sisäpuoli on.
+  Kun aukot ovat pieniä tai pieniä tasaisia rakoja, {{ui:printCheck.openMesh.closeHoles}} sulkee ne yhdellä kumousaskeleella ja tarkistaa, että verkko on suljettu; suuret aukot pysyvät avoimina.
 
 ![Tarjotin, jonka oikea seinämä on vain 0,6 mm paksu: Tulostustarkistus maalaa sen punaiseksi ja nimeää sen ikkunassa.](shot:print-check)
 

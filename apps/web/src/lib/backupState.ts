@@ -65,17 +65,41 @@ function timesOf(value: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] > 0));
 }
 
-/** What the browser would not keep (full storage): it counts until the page is left. */
+/** What the browser would not keep (full storage): it counts until the page is left or merged back into storage. */
 let notKept: DesignBackups | null = null;
 
-export function readDesignBackups(): DesignBackups {
-  if (notKept) return { copies: { ...notKept.copies }, seen: { ...notKept.seen } };
+function readStoredDesignBackups(): DesignBackups {
   try {
     const stored = JSON.parse(window.localStorage.getItem(DESIGN_BACKUPS_KEY) ?? "null") as { copies?: unknown; seen?: unknown } | null;
     return { copies: timesOf(stored?.copies), seen: timesOf(stored?.seen) };
   } catch {
     return { copies: {}, seen: {} };
   }
+}
+
+export function readDesignBackups(): DesignBackups {
+  if (notKept) return { copies: { ...notKept.copies }, seen: { ...notKept.seen } };
+  return readStoredDesignBackups();
+}
+
+/**
+ * Merges any in-memory fallback (kept after a full-storage failure) with what another tab wrote to localStorage
+ * (or after localStorage.clear()), keeping the newest copy time and earliest seen time per design, and retries writing.
+ */
+export function syncUnkeptDesignBackups(): DesignBackups {
+  if (!notKept) return readStoredDesignBackups();
+  const stored = readStoredDesignBackups();
+  const copies: Record<string, number> = { ...stored.copies };
+  for (const [id, time] of Object.entries(notKept.copies)) {
+    copies[id] = Math.max(copies[id] ?? 0, time);
+  }
+  const seen: Record<string, number> = { ...stored.seen };
+  for (const [id, time] of Object.entries(notKept.seen)) {
+    if (time > 0) seen[id] = seen[id] && seen[id] > 0 ? Math.min(seen[id], time) : time;
+  }
+  const merged: DesignBackups = { copies, seen };
+  writeDesignBackups(merged);
+  return { copies: { ...merged.copies }, seen: { ...merged.seen } };
 }
 
 function writeDesignBackups(backups: DesignBackups) {
@@ -93,6 +117,38 @@ export function rememberDesignBackups(ids: readonly string[], at: number) {
   const own = readDesignBackups();
   for (const id of ids) own.copies[id] = Math.max(own.copies[id] ?? 0, at);
   writeDesignBackups(own);
+}
+
+export type RestoredBackupOutcome = "restored" | "same" | "unreadable" | "newerHere" | "skipped";
+
+export type RestoredDesignForBackup = {
+  id: string;
+  revision?: number;
+  updatedAt: number;
+  shapes: number;
+  sharedProject?: unknown;
+};
+
+/**
+ * The revision to note for a design restored from (or found identical in) a backup file, or null when it must not
+ * count as backed up: server designs need nothing here, and a design the backup holds empty (`shapes === 0`), one
+ * that could not be read, or one that differed (`newerHere` / `skipped`) does not count. A shorter undo history alone
+ * still leaves the design's current content whole (Discussion #3188).
+ */
+export function restoredBackupRevision(design: RestoredDesignForBackup, outcome: RestoredBackupOutcome = "restored"): number | null {
+  if (outcome !== "restored" && outcome !== "same") return null;
+  if (design.sharedProject) return null;
+  if (design.shapes <= 0) return null;
+  const revision = design.revision ?? design.updatedAt;
+  return Number.isFinite(revision) && revision > 0 ? revision : null;
+}
+
+/** Notes a design that came whole from a backup file (or matched one already here), per design id at its revision. */
+export function rememberRestoredDesignBackup(design: RestoredDesignForBackup, outcome: RestoredBackupOutcome = "restored"): boolean {
+  const revision = restoredBackupRevision(design, outcome);
+  if (revision === null) return false;
+  rememberDesignBackups([design.id], revision);
+  return true;
 }
 
 /**

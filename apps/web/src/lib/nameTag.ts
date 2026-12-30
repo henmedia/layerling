@@ -1,6 +1,6 @@
 import { curvedTextPatch, DEFAULT_TEXT_SIZE, displayTextOf, straightTextShapes, MAX_TEXT_SPACING, MIN_TEXT_SPACING, textBoxAroundLetters, textFitScale, textLayoutFont, textLetterBox, textLetterOffset, textSpacingOf, textTwoLinesOf } from "@/lib/textGeometry";
 import { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
-import { customFontRevision, ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
+import { customFontRevision, ensureJapaneseGlyphs, textAsDrawn, textFont } from "@/lib/textFonts";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, type TextLayer, type textLayersOf } from "@/lib/textLayers";
 import { boxWithLogo, textLogoBox, textLogoOf, textLogoSplit, TEXT_LOGO_GAP } from "@/lib/textLogo";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -54,8 +54,8 @@ export function removeTextLayer(layers: readonly TextLayer[]): TextLayer[] {
 // at this font size, its outlines sampled with these curve segments, an empty text as a space.
 const LAYOUT_SIZE = 20;
 const curveSegmentsOf = (fontName: string) => (fontName === "Stencil" ? 1 : 8);
-const wordsOf = (shape: Pick<WorkplaneShape, "text">) => {
-  const words = (shape.text ?? "TEXT").trim() || " ";
+const wordsOf = (shape: Pick<WorkplaneShape, "text" | "font">) => {
+  const words = textAsDrawn(shape.text ?? "TEXT", shape.font ?? "Multilanguage").trim() || " ";
   ensureJapaneseGlyphs(words);
   return words;
 };
@@ -122,8 +122,12 @@ function layoutMeasures(shape: WorkplaneShape) {
  */
 export function textLetterSize(shape: WorkplaneShape): number {
   if (shape.textCurved) return Math.max(0.5, shape.textSize ?? DEFAULT_TEXT_SIZE);
-  // An emptied text has no letters to measure: the size it had stays in `textSize` (Discussion #2397).
-  if (isBlankText(shape) && shape.textSize) return Math.max(0.5, shape.textSize);
+  // An emptied text has no letters to measure: the size it had stays in `textSize` (Discussion #2397);
+  // without one, the letter box's depth is the closest measure instead of dividing by the 1-unit empty floor.
+  if (isBlankText(shape)) {
+    if (shape.textSize) return Math.max(0.5, shape.textSize);
+    return Math.min(MAX_LETTER_SIZE, Math.max(MIN_LETTER_SIZE, lettersPart(shape).depth));
+  }
   const measures = layoutMeasures(shape);
   // Beside a logo (Discussion #2604) the letters have their own part of the box.
   const letters = lettersPart(shape);
@@ -237,7 +241,7 @@ function lettersPart(shape: WorkplaneShape) {
 }
 
 function isBlankText(shape: WorkplaneShape) {
-  return !(shape.text ?? "").trim();
+  return !/[^\s\p{Cf}]/u.test(shape.text ?? "");
 }
 
 /**

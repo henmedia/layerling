@@ -60,6 +60,8 @@ Bir grup uzatıldığında, genişletildiğinde veya yükseltildiğinde parçala
 
 Böylece her köşesinden 5 mm içeride birer deliği ve ortasında bir yarığı olan bir plaka 40 mm uzatıldığında delikleri yuvarlak ve köşelerden 5 mm uzakta kalır, yarık da ortada durur. Arkasında karmaşık bir çözücü veya parça parça ayarlanacak bir şey yoktur: her parça için aynı kural geçerlidir, dolayısıyla ne olacağını önceden bilebilirsiniz. Döndürülmüş bir parça grup içinde kapladığı kutuyla hesaplanır ve dönük kalır; grubun içindeki bir grup tek parça sayılır. İçerideki böyle bir grup boydan boya uzandığı için esnediğinde, aynı kural onun içinde de geçerli olur; böylece birlikte gruplanmış delikler de yuvarlak kalır. Bir tutamacı sürüklerken grup bütün olarak esner; bıraktığınızda aynı geri alma adımında yeniden oluşturulur. Bir parçanın kendi uzaklığıyla birlikte sığabileceğinden daha küçük hâle getirilirse o parça eskisi gibi grupla birlikte küçülür ve bir mesaj bunu bildirir. Aynalanmış, daraltılmış veya burkulmuş bir grup ile kendi yuvarlatmaları, pahları veya dokusu olan bir grup her zaman tüm parçaları esnetir. Zaten esnetilmiş bir grup için seçildiğinde bu ayar parçalarını hemen yeniden yerleştirir.
 
+Yeniden boyutlandırılan bir gruptaki dişler, grup ister esnesin ister parçalarını korusun, kendi kuralını izler. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş, eksene dik iki yön eşit değiştiğinde gövdeyle birlikte çap olarak büyür veya küçülür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Bir plakadaki ya da böyle yuvarlak bir duvarı olmayan diş, vidanın uymaya devam etmesi için boyutunu korur.
+
 ![Her köşesinden 5 mm içeride birer deliği ve ortasında bir yarığı olan, Delikleri ve küçük parçaları koru seçeneğiyle 40 mm uzatılmış bir plaka: delikler hâlâ yuvarlak ve köşelerden 5 mm uzakta, yarık hâlâ ortada.](shot:group-keep-parts)
 
 ## Paketleme
@@ -114,11 +116,15 @@ Birbirine geçmesi gereken parçalar için — bir yaka içinde bir mil, bir kas
 
 Üç veya daha fazla katı gövde seçildiğinde layerling diğerleriyle en çok çakışan gövdeyi seçip tüm oyukları tek adımda açar; {{ui:cutOut.host}} altından başka bir gövde seçebilirsiniz. Parçalar olduğu gibi kalır, {{ui:cutOut.clearance}} hepsi için geçerlidir ve {{ui:editor.tool.ungroup}} her oyuğu ayrı verir; {{ui:cutOut.keepBoth}} yalnızca iki gövde için kullanılabilir.
 
+Boru veya içi oyulmuş bir gövde gibi içi boş bir kesici şekil içeride serbest bir çekirdek bıraktığında, o parçayı da kaldırmak için {{ui:cutOut.removeLoose}} seçeneğini açın; gövde tek grup olarak kalır ve mümkün olan her yerde kesin biçimini korur.
+
 ## Bir dış hattı gövdeden zımbalama
 
 Bir gövdenin dış hattını diğerinin içinden boydan boya veya belirli bir derinliğe kadar kesmek için önce zımbayı, ardından zımbalanacak gövdeyi seçin ve {{ui:editor.group.combine}} alanındaki {{ui:editor.tool.punch}} aracına tıklayın ya da sağ tıklayıp oradan seçin. İkisinin birbirine dokunması gerekmez: zımba gövdenin önünde herhangi bir yerde durabilir ve yalnızca {{ui:punch.axis}} boyunca görülen dış hattı sayılır; dolayısıyla bir plakanın üzerinde tutulan bir çaydanlık çaydanlık biçiminde bir açıklık veya cep bırakır. layerling zımbanın gövdeye en uzak durduğu eksenle başlar; X soldan sağa, Y önden arkaya, Z yukarı doğru uzanır. Tamamen kesmek için {{ui:punch.depthThrough}} seçeneğini ya da zımbanın durduğu taraftan dış hattın altındaki gövdenin en dış noktasından ölçülen düz tabanlı bir cep için {{ui:punch.depthLimit}} seçeneğini seçip {{ui:punch.depth}} değerini ayarlayın. {{ui:punch.swap}} rolleri tersine çevirir ve {{ui:punch.clearance}} açıklığı yanlara doğru her yandan büyütür; yerine oturması gereken basılmış bir parça için 0,2 mm uygundur. {{ui:punch.apply}} açıklığı delik olarak ayarlanmış tam bir eskiz gövdesi biçiminde gövdeyle gruplar, böylece {{ui:editor.tool.ungroup}} onu yeniden çıkarır; zımba yerinde kalır. Başka bir açıklık için onu taşıyın veya döndürün ve yeniden zımbalayın.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+{{ui:punch.depthThrough}} için {{ui:cutOut.removeLoose}}, içi boş bir dış çizginin iç halkalarını da doldurarak kesimin içinde serbest çekirdek kalmamasını sağlar.
 
 ## Tuğla duvarı yıkıp harabeye çevirme
 

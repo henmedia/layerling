@@ -141,8 +141,8 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_change_edge_treatment` | 바디에 이미 적용된 모따기나 모깎기의 크기를 변경합니다. 이후에 적용된 모서리 처리도 자동으로 다시 적용됩니다 |
 | `layerling_add_moulding` | 선택한 모서리를 따라 처마 돌림띠, 걸레받이 또는 틀을 독립된 바디로 두릅니다 |
 | `layerling_hollow_object` | 바디 내부를 균일한 벽 두께로 비웁니다 |
-| `layerling_cut_out` | 서로 끼워지도록 하나 이상의 솔리드를 다른 솔리드에서 도려냅니다. 기준 부품들은 유지되며(`partId` 또는 `partIds`), 유격만큼 키운 복제본을 다른 바디에서 빼냅니다. `keepBoth`(부품 하나일 때만)를 사용하면 기준 부품이 절단 형상이 되어 대상 바디가 제자리에서 두 조각으로 나뉩니다 |
-| `layerling_punch` | x, y 또는 z 방향에서 본 한 솔리드의 윤곽선으로 다른 개체를 끝까지 관통하거나 `depth` mm 깊이까지 찍어냅니다. 펀치 도형은 유지되며 대상과 닿아 있지 않아도 됩니다 |
+| `layerling_cut_out` | 서로 끼워지도록 하나 이상의 솔리드를 다른 솔리드에서 도려냅니다. 기준 부품들은 유지되며(`partId` 또는 `partIds`), 유격만큼 키운 복제본을 다른 바디에서 빼냅니다. `keepBoth`(부품 하나일 때만)를 사용하면 기준 부품이 절단 형상이 되어 대상 바디가 제자리에서 두 조각으로 나뉩니다; `removeLoose`는 속이 빈 절단 형상 안에 남는 분리된 조각도 제거합니다 |
+| `layerling_punch` | x, y 또는 z 방향에서 본 한 솔리드의 윤곽선으로 다른 개체를 끝까지 관통하거나 `depth` mm 깊이까지 찍어냅니다. 펀치 도형은 유지되며 대상과 닿아 있지 않아도 됩니다; 관통 절단에서는 `removeLoose`로 속이 빈 윤곽 안의 분리된 속을 제거합니다 |
 | `layerling_break_bricks` | 개별 벽돌이 있는 벽을 다른 바디가 덮은 곳에서 무너뜨려 폐허로 만듭니다 |
 | `layerling_offset_object` | 압입 결합을 위한 유격을 만듭니다. 솔리드를 키우거나 줄이고, 키운 복제본을 구멍으로 추가하거나, 옆면만 이동할 수 있습니다 |
 | `layerling_list_faces` | 정밀 바디의 면 목록을 조회합니다 |
@@ -157,6 +157,8 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_create_sbc_board` | 도형 라이브러리의 {{ui:shape.sbcBoard}} 도형처럼 실제 크기의 SBC 보드를 배치합니다. Raspberry Pi, Pico, Arduino, ESP32, BIGTREETECH Pi 등 27종의 보드를 지원하며 나사 구멍과 커넥터, 측면 커넥터 주변 유격, 위치 설정 및 케이스 절단용 구멍 변환을 제공합니다 |
 | `layerling_create_fan` | 도형 라이브러리의 {{ui:shape.fan}} 도형처럼 16종의 블로워 팬과 축류 팬(예: 5015 블로워 또는 30 × 10 축류 팬)을 실제 크기로 배치합니다. 흡입구, 배출구 및 나사 구멍을 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
 | `layerling_create_stepper_motor` | 도형 라이브러리의 {{ui:shape.stepperMotor}} 도형처럼 스테핑 모터를 실제 크기로 배치합니다(NEMA 17, 몸체 길이 20, 34, 40, 48 또는 60 mm). 센터링 보스, 나사 구멍 및 커넥터를 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
+| `layerling_create_linear_rail` | 도형 라이브러리의 {{ui:shape.linearRail}}처럼 실제 치수의 리니어 레일을 배치합니다 - MGN9 또는 MGN12, 길이 50~1500 mm; 구멍으로 만들면 들어갈 자리와 나사 구멍을 잘라냅니다 |
+| `layerling_create_linear_carriage` | 그런 레일의 캐리지를 배치합니다 - MGN9C, MGN9H, MGN12C 또는 MGN12H; `rail`을 지정하면 그 레일 위에 놓여 레일을 따라 미끄러집니다 |
 | `layerling_create_folding_handle` | 도형 라이브러리의 {{ui:shape.foldingHandle}} 도형처럼 러그와 핀이 일체형으로 출력되는 접이식 운반 손잡이를 면 위나 전용 매립 트레이 안에 배치합니다 |
 | `layerling_create_french_cleat` | 도형 라이브러리의 {{ui:shape.frenchCleat}} 도형처럼 프렌치 클리트를 배치합니다: 벽용 레일, 물건용 레일 또는 둘 다이며, 경사면과 접시머리 나사 구멍이 있습니다 |
 | `layerling_create_energy_chain` | 도형 라이브러리의 {{ui:shape.energyChain}}처럼 케이블 체인을 놓습니다: 링크를 나선형으로 한 번에 출력하며, 10 × 15 또는 15 × 20, 원하면 끝 부품과 문을 포함합니다 |
@@ -188,7 +190,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_simplify_mesh` | 가져온 메시의 삼각형 개수를 백분율 또는 지정한 삼각형 수로 줄입니다 |
 | `layerling_make_exact` | 가져온 메시를 정밀 CAD 바디로 변환합니다. 평면, 원기둥, 원뿔, 구 및 토러스가 실제 CAD 면으로 변환되어 모서리 둥글리기가 깔끔하게 적용되고 STEP 파일에도 그대로 저장됩니다 |
 | `layerling_save_custom_shape` | 다른 디자인에서도 불러와 사용할 수 있도록 바디를 서버 또는 브라우저에 사용자 정의 도형으로 저장합니다 |
-| `layerling_new_design_from_selection` | 열려 있는 디자인을 바꾸지 않고 선택한 바디(또는 `ids`)만으로 새 디자인을 만듭니다 |
+| `layerling_new_design_from_selection` | 선택한 바디(또는 `ids`)만으로 현재 시점을 유지한 새 디자인을 만듭니다. 선택 사항인 `remove: true`를 지정하면 저장 후 복사된 바디를 한 번의 실행 취소 단계로 열려 있는 디자인에서 제거합니다 |
 | `layerling_list_custom_shapes` | 서버와 브라우저에 저장된 사용자 정의 도형 목록을 조회합니다 |
 | `layerling_insert_custom_shape` | 열려 있는 디자인에 사용자 정의 도형을 삽입합니다. 원하는 경우 x/z 좌표를 지정할 수 있습니다 |
 | `layerling_delete_custom_shape` | 사용자 정의 도형을 삭제합니다. 이미 디자인에 삽입된 바디는 유지됩니다 |

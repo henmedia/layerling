@@ -11,7 +11,7 @@ Click {{ui:editor.addShape}} in the ribbon. The shape library opens.
 
 ![The shape library. Every little picture is rendered from the shape's real geometry.](shot:shape-menu)
 
-The library is one list in sections, from {{ui:library.section.basic}} to {{ui:library.section.bricksAdapter}}, each with the number of shapes in it. A click on a section's name folds it away, and the browser keeps what you folded; the first time, all of them are open. On top, {{ui:library.recent}} holds the last four shapes you put in. The search field finds a shape by its name and by other words for it, in English and German too: "USB" finds the {{ui:shape.port}}. While you type, only the sections with a match show; an empty field brings your folded sections back as they were. {{ui:myShapes.title}} on top is a single line until you keep a shape there. {{ui:library.foldAll}}, under the search field, folds all sections at once and becomes {{ui:library.openAll}}; {{ui:library.chooseSections}} lets you tick which sections the library shows at all, for the ones you never use. A hidden section stays in the search, so its shapes are still easy to find, and the line at the bottom says how many are hidden and brings the choice back. Shapes marked as favourites also appear under {{ui:library.favorites}} right after {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} and {{ui:library.favorites}} can also be folded and hidden in {{ui:library.chooseSections}}, and folding {{ui:myShapes.title}} by hand hides its buttons too.
+The library is one list in sections, from {{ui:library.section.basic}} to {{ui:library.section.bricksAdapter}}, each with the number of shapes in it. A click on a section's name folds it away, and the browser keeps what you folded; the first time, all of them are open. On top, {{ui:library.recent}} holds the last four shapes you put in. The search field finds a shape by its name and by other words for it, in English and German too: "USB" finds the {{ui:shape.port}}. While you type, only the sections with a match show; an empty field brings your folded sections back as they were. {{ui:myShapes.title}} on top is a single line until you keep a shape there. {{ui:library.foldAll}}, under the search field, folds all sections at once and becomes {{ui:library.openAll}}; {{ui:library.chooseSections}} lets you tick which sections the library shows at all, for the ones you never use. A hidden section stays in the search, so its shapes are still easy to find, and the line at the bottom says how many are hidden and brings the choice back. Shapes marked as favourites also appear under {{ui:library.favorites}} right after {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} and {{ui:library.favorites}} can also be folded and hidden in {{ui:library.chooseSections}}, and folding {{ui:myShapes.title}} by hand hides its buttons too. For a printable overview of every shape with space for notes, see [All shapes at a glance](#all-shapes-at-a-glance).
 
 The library closes after each shape you pick. Its title bar moves it, so you can put it where it does not cover the spot you are aiming at, over the properties panel for example; a double-click on the title bar puts it back under its button, and where you left it is kept in the browser. The pin in the title bar keeps the library open while you put several shapes one after the other. Its left, right and bottom edges and its two bottom corners pull its size, as wide and as high as your screen allows; the size is kept in the browser too, and a double-click on an edge sets it back. Pulled narrow, the library leaves out the names and shows only the pictures; the name appears when you point at a shape.
 
@@ -26,13 +26,14 @@ What the library offers:
 - **{{ui:library.section.holes}}:** the {{ui:shape.counterbore}} and {{ui:shape.countersink}} for screw heads, the {{ui:shape.teardrop}} for horizontal holes and the {{ui:shape.port}} for USB, HDMI, DisplayPort and RJ45 sockets. The {{ui:threadInsert.title}} and {{ui:magnetPocket.title}} cut their holes directly into the body you selected; they are not dragged into the design. With the {{ui:shape.keyhole}} a part hangs on a nail or a screw in the wall.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (threaded rod, screw, nut and tapped hole), the {{ui:shape.washer}} (ISO 7089), the {{ui:shape.finishingWasher}} under a countersunk screw, the {{ui:shape.turningKnob}} (star, wing, pointer or fluted grip for a bought bolt, nut, insert or shaft), the print-in-place {{ui:shape.hinge}}, the {{ui:shape.foldingHandle}} (a carry handle that folds flat, printed in place), the {{ui:shape.dovetail}} and the {{ui:shape.pipeClamp}}. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** the {{ui:shape.screwBoss}} for heat-set inserts and self-tapping screws, the {{ui:shape.snapFit}} with its catch, the {{ui:shape.latch}} and the {{ui:shape.rib}} or gusset. More in [Threads and mechanics](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, the {{ui:shape.hirth}}, the {{ui:shape.pulley}}, the {{ui:shape.ropePulley}} and the {{ui:shape.bearing}}. The {{ui:shape.stepperMotor}} is a NEMA 17 motor true to size, to build a mount or a case around.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, the {{ui:shape.hirth}}, the {{ui:shape.pulley}}, the {{ui:shape.ropePulley}} and the {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** The {{ui:shape.stepperMotor}} is a NEMA 17 motor true to size, to build a mount or a case around. The {{ui:shape.linearRail}} is an MGN9 or MGN12 rail true to size with its carriage.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} bins and baseplates, the {{ui:shape.toolInsert}}, the {{ui:shape.sbcBoard}}, a single-board computer true to size to build a case around, the {{ui:shape.fan}}, radial blowers and axial fans whose screw holes and air openings can reach through a wall, the {{ui:shape.vesaPlate75}}, the {{ui:shape.energyChain}} and the {{ui:shape.marbleTrack}} for marble runs.
-- **{{ui:library.section.wallSystem}}:** the {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} and {{ui:shape.skadisBoard}} for pegboards with 5 × 15 mm slots on a 40 mm grid, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} and {{ui:shape.skadisSnapPeg}}, and the {{ui:shape.frenchCleat}} for any wall. More in [Threads and mechanics](chapter:threads-and-mechanics).
+- **{{ui:library.section.wallSystem}}:** the {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} and {{ui:shape.skadisBoard}} for pegboards with 5 × 15 mm slots on a 40 mm grid, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} and {{ui:shape.skadisSnapPeg}}, and the {{ui:shape.frenchCleat}} for any wall and the {{ui:shape.shelfConnector}} for joining boards into a shelf unit. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, also along a circular arc or a curve of your own, {{ui:shape.braille}}, the {{ui:shape.nameTag}}, the {{ui:shape.iconTag}} and the {{ui:shape.qrCode}}. More in [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** the {{ui:shape.ruler}}, which is only a measuring tool and never shows up in an export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** clamping bricks of the common stud system in every size: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, slopes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, and large and mini bricks.
 
 You get a triangle in two ways: the {{ui:shape.polygon}} with three sides is an isosceles triangle, the "Roof" of Tinkercad, and the {{ui:shape.wedge}} is a right triangle. Both are true triangular prisms. For a triangular hole, copy the shape, make the copy smaller, mark it as a hole and line it up with {{ui:editor.tool.centerOnWorkplane}} or {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centres a three-sided {{ui:shape.polygon}} on its own geometric centre rather than its bounding box, while {{ui:editor.tool.centerOnWorkplane}} and {{ui:shape.wedge}} use the bounding box, the smallest box that encloses the shape, so a halved square still counts as a whole square. The command search ([[Ctrl]]+[[K]]) also finds both shapes under "triangle", and the polygon under "roof". The wedge's properties also show {{ui:prop.wedgeAngle}}, the angle of its slope to the plate. Type an angle and the height changes to match at the same width, which is handy for setting a face workplane at an angle.
@@ -55,6 +56,250 @@ The {{ui:shape.polygon}} has the {{ui:prop.cornerFillet}} slider under {{ui:prop
 
 {{ui:prop.polygonFlat}} turns the polygon by half a side, so that a flat side faces the front instead of a corner. Length and width are measured over the frame round the polygon: an octagon normally touches it with four corners, so both read from corner to corner; with the switch on it touches it with four flat sides and both read from flat to flat, the measure a wrench has. A hexagon then has its flat sides in front and behind instead of left and right. Turning the switch keeps the body as it is and changes the two numbers with it.
 
+## All shapes at a glance
+
+Every shape of the library in its sections, with its picture and name. The button above the list prints this overview on its own or saves it as a PDF; on the printout there is a line under each shape for notes of your own.
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.box}} | A rectangular block for walls, plates and housings. Switch on {{ui:prop.boxFrame}} for an open 12-bar frame, or round the edges with {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | A box whose side, top and bottom edges are already rounded. Use {{ui:prop.cornerFillet}} and {{ui:prop.topBottomFillet}} for softer edges, or switch on {{ui:prop.boxFrame}} for a rounded frame. |
+| {{ui:shape.cylinder}} | A round column, disc or peg. Lower {{ui:prop.cylinderAngle}} below 360° to cut a pie slice out of it. |
+| {{ui:shape.shapedCylinder}} | A cylinder whose top and bottom bulge outward or curve inward into domes, bowls or lenses. {{ui:prop.shapedOpening}} turns it into a ring. |
+| {{ui:shape.slot}} | A rounded bar or long hole with half-round ends, also handy for belt guards. {{ui:prop.slotSmallEnd}} makes one end narrower while keeping {{ui:prop.slotCentreDistance}}. |
+| {{ui:shape.ellipse}} | An oval column or disc whose length and width can be set separately. |
+| {{ui:shape.polygon}} | An even-sided column with 3 to 24 sides for triangles, hex nut pockets and multi-sided posts. {{ui:prop.polygonFlat}} turns a flat side to the front. |
+| {{ui:shape.wedge}} | A right-angled triangle block for ramps, braces and angled mounts. Type a {{ui:prop.wedgeAngle}} and the height adjusts automatically at the same width. |
+| {{ui:shape.cove}} | A hollow curved strip that rounds an inside corner where two walls meet. {{ui:prop.coveLand}} squares off the thin edges so they print cleanly. |
+| {{ui:shape.profileBar}} | A beam with an I, T, U, C, Z, L, DIN rail, slotted extrusion or slot-insert cross-section, chosen under {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | A full ball for knobs, ball joints and round caps. |
+| {{ui:shape.cone}} | A pointed or flat-topped cone for funnels, feet and nozzles. Keep {{ui:prop.topRadius}} at 0 for a sharp tip, or raise it for a flat top. |
+| {{ui:shape.curvedCone}} | A cone whose side curves inward like a trumpet or outward like a dome, shaped with {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | A 3- to 24-sided pyramid whose base stays even-sided when you change {{ui:prop.sides}}. Raise {{ui:prop.topWidth}} above 0 for a flat top. |
+| {{ui:shape.trapezohedron}} | A 6- to 48-sided gem or game-die shape with diamond-shaped faces, starting as a ten-sided die. {{ui:prop.trapezohedronTopFlat}} and {{ui:prop.trapezohedronBottomFlat}} cut either tip flat. |
+| {{ui:shape.gemstone}} | A decorative stone in round, emerald, princess, pear, marquise or cabochon cut. Switch on {{ui:prop.gemFlatBack}} to cut the bottom flat for glue-on printing. |
+| {{ui:shape.roof}} | A pitched roof block lying flat on its base. Drag the top handle to change its peak height while the base stays on the plate. |
+| {{ui:shape.roundRoof}} | A half-cylinder lying on its flat side for arches, tunnels and rounded lids. |
+| {{ui:shape.halfSphere}} | A dome resting on its flat base for feet, buttons and rounded caps. |
+| {{ui:shape.paraboloid}} | A smooth dome that narrows to a rounded tip, useful for reflectors, nose cones and feet. |
+| {{ui:shape.head}} | A smooth head and helmet blank without facial features for cosplay helmets or stands. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} and {{ui:prop.headTop}} shape it from an egg to a tube. |
+| {{ui:shape.egg}} | A solid egg or two hollow printable halves that screw, slip, click, hinge or crack apart under {{ui:prop.eggParts}}. {{ui:prop.eggBase}} lets it stand upright. |
+| {{ui:shape.torus}} | A round ring or doughnut for handles, seals and loops. {{ui:prop.torusTube}} sets how thick the ring is, and {{ui:prop.torusHollow}} makes it a hollow pipe ring. |
+| {{ui:shape.sector}} | A flat pie slice, ring arc or curved slot cut by {{ui:prop.sectorAngle}}. Add {{ui:prop.innerDiameter}} for a ring segment and {{ui:prop.sectorEndRadius}} to round the ends. |
+| {{ui:shape.arrow}} | A flat arrow for marking direction on knobs, lids and housings. Switch {{ui:prop.arrowStyle}} between {{ui:arrow.straight}} and {{ui:arrow.curved}}, or add {{ui:prop.arrowDouble}}. |
+
+**{{ui:library.section.vessels}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.loft}} | A smooth transition between two different outlines, such as square to round for hose adapters. Set {{ui:prop.loftWall}} for a hollow duct and {{ui:prop.loftSmooth}} for an S-curve. |
+| {{ui:shape.tube}} | A straight hollow pipe or sleeve with round, square, hex or octagon profiles. Enter any two of {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} and {{ui:prop.bentTubeWall}} and the third follows. |
+| {{ui:shape.bentTube}} | A pipe or U-channel built from up to twelve straight pieces and bends for ducts and cable runs. A U-channel can also get a {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | An elbow (15° to 90°), coupler, tee or wye (30° to 60°) for exhaust, dust collection and hose adapters. Each end can be a socket ({{ui:pipeFitting.connection.socket}}) with a stop or a spigot ({{ui:pipeFitting.connection.spigot}}), in any mix of sizes. |
+| {{ui:shape.vase}} | A vessel with custom outline, ribs, twist and surface patterns for vases and baskets. Switch on {{ui:prop.vaseVaseMode}} for single-wall spiral printing. |
+| {{ui:vase.purposePot}} | A plant pot with {{ui:prop.vaseDrainHoles}} in the bottom and an optional matching {{ui:prop.vaseSaucer}}, inner pot or wall mount. |
+| {{ui:prop.vaseLamp}} | A support-free lampshade in cone, bell, dome, lantern or drum form with a socket holder or lamp base. {{ui:prop.vaseLampBulb}} checks whether your bulb fits inside. |
+
+**{{ui:library.section.holes}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.counterbore}} | A stepped {{ui:inspector.hole}} that sinks a socket-head screw (DIN 912) below the surface. Pick {{ui:prop.screwHoleSize}} or switch on {{ui:prop.screwHoleSlot}} for adjustment room. |
+| {{ui:shape.countersink}} | A cone-shaped {{ui:inspector.hole}} that seats a countersunk screw (DIN 7991) flush with the surface. Switch on {{ui:prop.screwHoleBothSides}} to countersink a plate from both sides. |
+| {{ui:shape.teardrop}} | A sideways screw {{ui:inspector.hole}} with a pointed 45° top so horizontal holes print cleanly without sagging or supports. |
+| {{ui:shape.port}} | A panel cutout {{ui:inspector.hole}} for USB, HDMI, DisplayPort, RJ45, audio, panel buttons, XT60 or D-Sub plugs. Pick {{ui:prop.portPreset}} and add {{ui:prop.portClearance}} so plugs fit printed walls. |
+| {{ui:shape.keyhole}} | A keyhole {{ui:inspector.hole}} for the back of a part so it slips over a wall screw or nail and hangs flush. |
+| {{ui:threadInsert.title}} | Cuts a matching blind hole for a heat-set brass insert straight into the selected body. Pick {{ui:threadInsert.size}} and click a face to place it. |
+| {{ui:magnetPocket.title}} | Cuts a recessed pocket with a smaller glue well underneath for a round magnet straight into the selected body. Pick {{ui:magnetPocket.size}} and click a face to place it. |
+
+**{{ui:library.section.connections}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.thread}} | Builds a threaded rod, screw, nut or tapped {{ui:inspector.hole}} in metric, inch, pipe or bottle sizes under {{ui:inspector.threadRole}}. Add {{ui:prop.clearance}} so printed threads turn smoothly. |
+| {{ui:shape.washer}} | A flat round washer to ISO 7089 for spreading bolt load or spacing parts apart, sized via {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | A domed collar washer that gives a countersunk screw a neat seat on wood or panels, sized with {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | A hand-tightening knob for a bought bolt, nut, insert or shaft. Pick the outer shape under {{ui:prop.turningKnobGrip}} and the fastener pocket under {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | A print-in-place hinge in pin, pinless, cone, lift-off or snap-on style with optional screw holes. {{ui:prop.hingeClearance}} keeps it moving freely, and {{ui:prop.hingeAngle}} previews how it folds. |
+| {{ui:shape.foldingHandle}} | A print-in-place carry handle that folds flat onto a wall or into a recessed tray under {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} sets how easily the hinge breaks free. |
+| {{ui:shape.dovetail}} | A sliding wedge joint that locks two parts together along one direction. Duplicate it as a {{ui:inspector.hole}} with {{ui:prop.dovetailClearance}} to cut the matching slot. |
+| {{ui:shape.pipeClamp}} | A clamp that holds one or two pipes or cables. Switch {{ui:pipeClamp.parts}} between {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} and {{ui:pipeClamp.pClip}}. |
+
+**{{ui:library.section.enclosure}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.screwBoss}} | A round post with a chamfered screw hole for heat-set inserts or self-tapping screws inside enclosures. Pick {{ui:prop.screwBossFastener}} and add {{ui:prop.screwBossGussets}} to brace tall posts. |
+| {{ui:shape.snapFit}} | A springy snap hook with its matching catch so lids click shut without screws. Pick {{ui:prop.snapFitPart}} to place both or either half, and use {{ui:prop.snapFitRetainAngle}} for a permanent or releasable hold. |
+| {{ui:shape.latch}} | An external box latch made of two wall pins and a snap-on clip. Choose {{ui:prop.snapFitPart}} for both together or pins and clip separately, and match the lid seam with {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | A straight stiffening rib or triangular corner brace that strengthens thin walls and floors. Switch on {{ui:prop.ribFoot}} for a wider base against warping. |
+| {{ui:shape.panelScale}} | Graduated ticks and upright numbers for electronics front panels in {{ui:panelScale.type.dial}} or {{ui:panelScale.type.linear}} style under {{ui:panelScale.type}}. Switch to {{ui:inspector.hole}} to recess it, and use {{ui:panelScale.addShaftHole}} or {{ui:panelScale.addSliderSlot}} for a matching panel cutout. |
+
+**{{ui:library.section.mechanics}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.spring}} | A coil, flat wave or clock-style spiral spring for printed parts that flex, chosen under {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Builds spur, helical, herringbone, bevel, internal ring, rack, worm, worm wheel and ratchet gears under {{ui:inspector.gearType}}. Mating gears need the same {{ui:prop.gearModule}} to mesh. |
+| {{ui:shape.wormGearSet}} | Places a matching worm and curved worm wheel already lined up in mesh for compact right-angle drives with high gear reduction. |
+| {{ui:shape.hirth}} | A toothed coupling disc that locks together with a flipped copy of itself at fixed angles. Switch {{ui:prop.hirthProfile}} to {{ui:hirth.profileSaw}} for a one-way ratchet. |
+| {{ui:shape.pulley}} | A GT2 timing-belt or V-belt pulley with flanges, hub and motor-shaft or bearing bore. Choose the belt type under {{ui:prop.pulleyGroove}} and add a bearing seat under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | A grooved pulley wheel with a round channel and side flanges for cords, strings and cables, with an optional {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | A print-in-place plain bearing of two captive rings that turns without supports. Pick a {{ui:prop.bearingPreset}} such as 608 and tune {{ui:prop.bearingClearance}} for your printer. |
+
+**{{ui:library.section.machineParts}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | A true-to-size NEMA 17 stepper motor template for designing mounts and housings. Switch it to a {{ui:inspector.hole}} with {{ui:stepperMotor.clearance}} and {{ui:stepperMotor.pilotReach}} to cut motor openings automatically. |
+| {{ui:shape.linearRail}} | A true-to-size MGN9 or MGN12 rail with its carriage for designing printers and other machines. Drag the carriage along the rail, and switch either to a {{ui:inspector.hole}} to cut its seat and screw holes. |
+
+**{{ui:library.section.systems}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modular Gridfinity storage bins, trays and baseplates on the 42 mm grid, with dividers, labels, scoops and stacking lips, chosen under {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | A custom organiser tray with pockets traced around tools from a photo or SVG, ready for a drawer or a {{ui:toolInsert.base.gridfinity}} base. |
+| {{ui:shape.sbcBoard}} | True-to-size templates for Raspberry Pi, ESP32, Arduino and similar boards to build cases around. As a {{ui:inspector.hole}} with {{ui:sbcBoard.reach}}, its connectors cut straight through the case wall. |
+| {{ui:shape.fan}} | True-to-size templates for radial blowers and axial fans (such as 5015 or 4010) for ducts and mounts. Set as a {{ui:inspector.hole}} with {{ui:fan.inletReach}} and {{ui:fan.outletReach}} to cut air and screw openings. |
+| {{ui:shape.vesaPlate}} | A flat mounting plate with the 75 × 75 mm or 100 × 100 mm VESA four-hole layout for monitors and mini PCs, chosen under {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | A print-in-place drag chain coiled in a spiral for guiding moving cables, with optional mounting ends. Pick {{ui:energyChain.size}} and tune {{ui:energyChain.pinPlay}} so the links move freely. |
+| {{ui:shape.marbleTrack}} | Straight, curved or spiral track sections for marble runs and small toy cars, with alignment pin holes sized for filament. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.skadis}} | A pegboard hook plate for 5 × 15 mm slots on a 40 mm grid, plain or with J-hook, double arm, fork, shelf or pins under {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} keeps it from lifting off. |
+| {{ui:shape.skadisBin}} | An open-top pegboard box with back hooks, optional label holder, grip notches and dividers. Switch on {{ui:prop.skadisSnapLock}} so it stays put when you reach in. |
+| {{ui:shape.skadisCup}} | A round or oval pegboard cup with back hooks for pens, tools or spray cans. Set {{ui:prop.skadisFloor}} to 0 to turn it into an open ring holder. |
+| {{ui:shape.skadisBoard}} | A printable pegboard with 5 × 15 mm slots on a 40 mm grid, wall spacers and lightweight patterns. Use {{ui:prop.skadisSplit}} when a board is larger than your print bed. |
+| {{ui:shape.skadisRail}} | A backplate with vertical keyhole slots on a 25 mm grid that slides onto round or octagon wall pegs, chosen under {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | A single 20 mm round wall peg with a countersunk screw hole that matches {{ui:shape.skadisRail}}. Screw it to a wall or board to hang accessories. |
+| {{ui:shape.skadisOpenGrid}} | A modular openGrid wall tile on a 28 mm cell grid with edge connector pockets. Pick {{ui:skadis.openGridFull}} or {{ui:skadis.openGridLite}} under {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | A flush-front clip that snaps into a 28 mm openGrid cell so you can group your own holder onto it. Match the board under {{ui:prop.skadisOpenGridType}} with {{ui:skadis.openGridSnapFull}} or {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | A double-ended clip that clicks into the edge pockets of two neighbouring openGrid boards to lock them edge to edge. |
+| {{ui:shape.skadisTClip}} | A quarter-turn pegboard fastener that locks through a {{ui:shape.skadisTClipSeat}} into a 5 × 15 mm slot without supports. Pick {{ui:skadis.tClipStandard}} or {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | The recessed socket that holds a {{ui:shape.skadisTClip}} on your own part. Switch on {{ui:prop.tClipSeatHole}} and set {{ui:prop.tClipSeatWall}} so grouping cuts the round mounting hole automatically. |
+| {{ui:shape.skadisJoiner}} | A flat backplate with pegs that bridges the seam behind two pegboards so their 40 mm slot grid stays lined up. |
+| {{ui:shape.skadisEdgeJoiner}} | A slim C-clip that slides over the outer rim where two pegboards meet without blocking any slots. |
+| {{ui:shape.skadisSnapPeg}} | A single pegboard peg with a built-in top spring that clicks into one 5 × 15 mm slot and stays put when you lift items off. |
+| {{ui:shape.frenchCleat}} | A pair of interlocking angled wall rails so heavy items hang securely and lift straight off. Pick both rails or one half under {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | A U-channel bracket that joins wooden or printed boards into a shelf unit in corner, T, cross, straight or 3D-corner form under {{ui:prop.shelfConnectorType}}. |
+
+**{{ui:library.section.lettering}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.text}} | 3D lettering in built-in or your own fonts. Switch on {{ui:prop.textCurved}} for a circular arc or {{ui:prop.textPath}} to wrap text along a free curve. |
+| {{ui:shape.braille}} | Raised tactile Braille dots sized to ISO 17049 for labels and signs. Type your text and pick the translation under {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | A ready-made keyring or luggage tag with raised text, border and eyelet in printable colour layers. Switch on {{ui:nameTag.flush}} to print all colours flat face down. |
+| {{ui:shape.iconTag}} | A printable badge or tag built from your own SVG, PNG or JPG icon in coloured layers, with optional count to fill a print plate. |
+| {{ui:shape.qrCode}} | A 3D QR code for links, Wi-Fi login or contact cards, ready for two-colour printing. Choose code only, raised or engraved under {{ui:qrCode.style}}. |
+
+**{{ui:library.section.decorative}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.star}} | A multi-pointed star for ornaments, stamps and cutouts. Change {{ui:prop.starPoints}} and {{ui:prop.starInnerSize}} to go from sharp rays to a chunky badge. |
+| {{ui:shape.heart}} | A 3D heart for gifts, pendants and inlays. {{ui:prop.heartTipFillet}} softens the sharp bottom tip, and {{ui:editor.tool.cookieCutter}} turns it into a cookie cutter. |
+| {{ui:shape.crescent}} | A crescent moon for jewellery, pendants and inlays. {{ui:prop.crescentThickness}} makes the arc thin or full, and {{ui:prop.crescentTipFillet}} softens the two pointed tips. |
+| {{ui:shape.knurl}} | A round grip cylinder with straight, crossed or soft round grooves for knobs and tool handles, chosen under {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | A plate filled with repeating holes or raised figures (honeycomb, grid, stripes, hearts) for stencils, grilles and stamps. Pick {{ui:prop.pattiesPattern}} and {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | A printable frame with a back recess, rear plate, stand or wall hanger for photos and lithophanes. |
+
+**{{ui:library.section.helpers}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:shape.ruler}} | A live measuring ruler that shows and edits the size of touching shapes right in the view and never exports. Stand it upright to measure heights. |
+
+**{{ui:library.section.architecture}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | English cottage doors, diamond-leaded windows, split stable doors, eyebrow dormers and stone chimneys for model houses, scaled for model-railway gauges. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Brick town-house windows, carriage gates, shopfronts, brick arches and wall capping for model layouts. {{ui:archPart.addCutout}} adds the matching wall opening. |
+| {{ui:archPart.cat.viktorianisch}} | Victorian twin-arch windows, sash windows, English shopfronts, arcades and box-bay oriels for historic model buildings. |
+| {{ui:archPart.cat.industrie}} | Cast-iron factory windows, mill gates, sliding doors, sawtooth skylights and hollow smokestacks for industrial models. {{ui:archPart.addCutout}} adds the matching wall opening. |
+| {{ui:archPart.cat.western}} | Old West saloon batwing doors, false-front facades, veranda doors with canopies and pediment windows for Western dioramas. |
+| {{ui:archPart.cat.gotik}} | Gothic pointed tracery windows, twin lancets, rose windows, gabled portals, arrow slits and gargoyles for castles and churches. |
+| {{ui:archPart.cat.schilder}} | Historic hanging tavern brackets, heraldic shields, Western gallows signs and shop boards with your own text. Switch on {{ui:archPart.textBothSides}} for hanging signs. |
+| {{ui:archPart.cat.klassisch}} | Classic European arch windows, shuttered and flower-box windows, round bullseyes, panelled doors, barn doors and bay windows. {{ui:archPart.addCutout}} adds the matching wall opening. |
+| {{ui:archPart.cat.dach}} | Gable, triangular, barrel and shed roof dormers plus a hollow chimney that sit straight on sloped roofs. Match the roof slope with {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | A complete model-house roof in gable, hip, half-hip, gambrel, mansard or shed style under {{ui:houseRoof.type}}, designed to print flat without supports. |
+| {{ui:shape.corrugatedSheet}} | Corrugated metal roofing and siding in wave, trapezoid, rib, R-panel, Ag-panel or standing-seam form under {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | A flat grid window frame with evenly spaced panes measured in millimetres for model buildings. |
+| {{ui:shape.cagedLadder}} | An upright fixed ladder for model silos, tanks and industrial walls, with an optional {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | A short flight of model-building entry steps with a top landing and optional handrails, in solid concrete or open wood under {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | An industrial walkway deck with per-edge railings and optional ladder openings, in relief or open bar style under {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | The parts of an antenna mast that fit on each other: a lattice section, a top with a sleeve for a pipe, a base plate and a top plate. |
+
+**{{ui:library.section.bricks}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:brick.entry.plate}} | A flat 1-plate-high clamping brick (3.2 mm) with studs on top and grip tubes underneath for floors and thin layers. |
+| {{ui:brick.entry.tile}} | A smooth 1-plate-high clamping tile without top studs for finished floors, tops and clean borders. |
+| {{ui:brick.entry.jumper}} | A flat offset plate whose top studs sit centred between grid spots so upper bricks shift by half a stud. |
+| {{ui:brick.entry.corner}} | An L-shaped clamping corner plate that leads walls and trims cleanly around 90° corners. |
+| {{ui:brick.entry.baseplate}} | A large flat 16 × 16 stud foundation plate with a solid underside that rests directly on a table. |
+| {{ui:shape.brick}} | A standard 3-plate-high clamping brick (9.6 mm) on the 8 mm stud grid. Adjust {{ui:brick.play}} so printed bricks grip just right on your printer. |
+| {{ui:brick.entry.slope}} | A classic 45° roof slope brick with one top stud row for pitched roofs and angled trims. |
+| {{ui:brick.entry.slopeFlat}} | A gentle low-angle slope brick for shallow roofs, ramps and vehicle hoods. |
+| {{ui:brick.entry.slopeSteep}} | A tall 6-plate-high steep slope brick for sharp gables, towers and steep walls. |
+| {{ui:brick.entry.slopeInverted}} | An upside-down slope brick whose angled face slopes inward underneath for overhangs, arches and hulls. |
+| {{ui:brick.entry.ridge}} | A double-sided pitched ridge brick that caps the peak where two roof slopes meet. |
+| {{ui:brick.entry.round}} | A cylindrical 3-plate-high round brick for pillars, towers and tanks. |
+| {{ui:brick.entry.roundPlate}} | A thin circular 1-plate-high round plate for lights, buttons and round layers. |
+| {{ui:brick.entry.cone}} | A tapered round cone brick with a top stud for spires, rockets, chimneys and noses. |
+| {{ui:brick.entry.arch}} | A spanning brick with a curved opening underneath for bridges, gateways and arcades. |
+| {{ui:brick.entry.steps}} | A stepped clamping brick that rises one stud row at a time toward the back for miniature staircases. |
+| {{ui:brick.entry.gutter}} | A stud-free channel brick with a trough along its top for roof gutters, tracks or cable guides. |
+| {{ui:brick.type.figure}} | A one-piece miniature brick figure standing on two studs with a nose marking its front. Change {{ui:brick.plates}} to make a child or an adult. |
+| {{ui:brick.type.movingFigure}} | A four-part brick figure laid out flat so its head turns and arms swing after clicking together. Tune {{ui:brick.play}} to make the snap joints tighter or looser. |
+| {{ui:brick.entry.pinHole}} | A beam brick with horizontal round pin holes along its side for axles and connector pins. |
+| {{ui:brick.entry.large}} | A double-scale clamping brick (16 mm stud spacing) for big, easy-to-grip blocks and sturdy builds. |
+| {{ui:brick.entry.mini}} | A half-scale mini clamping brick (4 mm stud spacing) for compact micro models and fine detail. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:brick.entry.window}} | A tall 4-stud-wide clamping window frame (9 plates high) that snaps straight into brick walls. |
+| {{ui:brick.entry.windowWide}} | A wide 6-stud clamping window frame (6 plates high) for wide house fronts and shop windows. |
+| {{ui:brick.entry.door}} | A full-height 4-stud clamping door frame (18 plates high) sized for brick figures to walk through. |
+| {{ui:brick.entry.fence}} | A 4-stud-wide slatted clamping fence (3 plates high) for railings, yards and balconies. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:brick.entry.gear}} | A small 2-stud clamping gear (16 teeth) with a cross-axle hole that meshes on the stud grid. Use {{ui:prop.boreRotation}} to line up the teeth on the axle. |
+| {{ui:brick.entry.gearMedium}} | A medium 3-stud clamping gear (24 teeth) with a cross-axle hole; two of them mesh cleanly 3 studs apart. |
+| {{ui:brick.entry.gearLarge}} | A large 5-stud clamping gear (40 teeth) with a cross-axle hole for slow, high-torque brick drives. |
+| {{ui:brick.entry.wheel}} | A 3-stud brick wheel with a cross-axle hole for vehicles and pulleys, shaped to print flat. |
+| {{ui:brick.entry.axleHole}} | A 2 × 2 clamping plate with a vertical axle hole centred between four studs so shafts pass straight down. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | A compact 1 × 2 clamping hinge plate; print two, turn one around and push a piece of 1.75 mm filament through as the pin. |
+| {{ui:brick.entry.hingeWide}} | A wider 2 × 4 clamping hinge plate for heavier lids, ramps and folding walls, joined with a 1.75 mm filament pin. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Shape | What it is for |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | A grid of stud-hole cutouts to group with any flat underside so your own shape clicks onto bricks. |
+| {{ui:brick.type.undersideHole}} | Cuts the full hollow underside with grip tubes of a clamping plate into your own shape in one step. |
+| {{ui:brick.type.looseStuds}} | A grid of loose studs without a baseplate to place and group onto any flat top so bricks click on top. |
+
 ## The shape's settings
 
 As soon as a shape is selected, its settings appear on the right. At the top is the name; the pencil beside it ({{ui:outliner.rename}}) lets you type a new one. [[Enter]] keeps it, [[Esc]] cancels, and an empty name brings back the shape's default name. Further right, the padlock locks the shape against accidental moving and the eye hides it; a locked or hidden shape shows its button filled in orange, so you see the state at a glance. The arrow on the far left folds the settings down to their title bar. The cards below fold open and shut with a click on their title ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} and the cards of the special shapes); layerling remembers which ones you left open, for the next shape and the next visit.
@@ -67,7 +312,7 @@ The settings sit docked at the right edge. If they cover something you want to s
 - **{{ui:inspector.transparent}}:** Lets you see through the body, for example to spot a shape behind it.
 - **{{ui:inspector.finish}}:** At the bottom of the colours, for mockups: {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} or {{ui:finish.stone}}. The colour stays yours, so grey metal looks like steel and golden metal like brass; wood draws year rings along the length, stone a mottled grain with veins. Below them, {{ui:inspector.finishPresets}} such as {{ui:finishPreset.steel}}, {{ui:finishPreset.brass}} or {{ui:finishPreset.oak}} set the look and a fitting colour in one click. {{ui:finish.standard}} takes the look away. It is only for the view, like {{ui:inspector.transparent}}: the print, the colour in the file and every export stay as they are.
 - **{{ui:inspector.multicolor}}:** For a group or a bundle; [[Shift]]+[[M]] switches it. Switched on, every part of the group shows in its own colour, also in a group that was cut with holes into one body (the walls a hole leaves take the colour of the body they were cut into). Where two parts of a group lie flush on top of each other, the part higher in the Objects list gives the overlap its colour; in a bundle the smaller part shows there. Picking a colour for the group switches it off and colours the whole group; the parts keep their own colours underneath, so switching it on again brings them back. A bundle has it switched on to begin with, and when it is switched off the bundle shows and exports in one colour. A group of solids only that you make starts with it switched off and shows as one body; groups made before keep showing their parts' colours. Once you switch it on for a group, the groups you make after that start with it switched on too, until you switch it off for a group again; the browser remembers this. In a 3MF export every part keeps its colour, so the slicer can map the parts onto filaments; OBJ carries the colours on its points, so the border between two colours is a little rougher there. Under the switch, {{ui:inspector.partColors}} lists the solid parts of the group or bundle (with more than 12 there is no list; holes are left out, and a group cut into one mesh has none), each with a colour swatch: one pick recolours that part alone, without opening the group, and is one undo step. A {{ui:editor.tool.bundle}} in several colours that you group with imported bodies or with holes keeps its colours: the group starts with the switch on. So does a group with a painted body in it.
-- **{{ui:inspector.properties}}:** The dimensions and everything that belongs to this shape. For a cylinder the diameter, the height and the number of sides. For a round tube or ring the {{ui:prop.outerDiameter}}, the {{ui:prop.innerDiameter}} (for a bushing on a shaft of a known size) and the wall thickness: any two give the third, in whatever order you type them. The one you typed last stays and the third follows: wall 1 mm, then outer diameter 30 mm gives an inner diameter of 28 mm. While you have typed none of them yet, the outer diameter keeps the bore and changes the wall, the inner diameter keeps the outer one and changes the wall, and a bore wider than the tube makes the outer diameter grow by the wall. The tube's length is its height. A tube that is not round, after you pulled one of its sides, has the sides Length and Width instead of the one outer diameter; there the wall stays when you change the width. Under {{ui:prop.bentTubeProfile}} and {{ui:prop.bentTubeInnerProfile}} a straight tube also takes {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} or {{ui:bentTube.profileOctagon}} outside or inside (measured across flats), or {{ui:bentTube.innerNone}} for a solid bar, just like the {{ui:shape.bentTube}}. There as well, an inner size wider than the tube makes the tube grow by the wall. For a gear the teeth, for a spring the turns. A value you have moved away from its default gets a small arrow next to its name: a click takes just that value back, whatever else you did since, unlike Undo. A double click on a slider does the same, here and for the sliders in the workspace settings. Dragged with the mouse, the slider of a length snaps to the snap step, so a height comes out in whole millimetres (not with the grid off, and not on short sliders); a typed value and the arrow keys on the slider stay exact. {{ui:inspector.saveDefaults}} at the bottom makes the current values the start values of this kind of shape (the same as {{ui:workspace.shapeDefaults}} in the settings), and {{ui:inspector.resetDefaults}} goes back to the app's own. With {{ui:prop.tubeBoreHole}} the bore counts as a hole once the tube is grouped: it then also cuts the wall of what the tube is grouped with, so two tubes in a T-junction open into each other. A bent tube with an opening has the same switch.
+- **{{ui:inspector.properties}}:** The dimensions and everything that belongs to this shape. For a cylinder the diameter, the height and the number of sides. For a round tube or ring the {{ui:prop.outerDiameter}}, the {{ui:prop.innerDiameter}} (for a bushing on a shaft of a known size) and the wall thickness: any two give the third, in whatever order you type them. The one you typed last stays and the third follows: wall 1 mm, then outer diameter 30 mm gives an inner diameter of 28 mm. While you have typed none of them yet, the outer diameter keeps the bore and changes the wall, the inner diameter keeps the outer one and changes the wall, and a bore wider than the tube makes the outer diameter grow by the wall. The tube's length is its height. A tube that is not round, after you pulled one of its sides, has the sides Length and Width instead of the one outer diameter; there the wall stays when you change the width. Under {{ui:prop.bentTubeProfile}} and {{ui:prop.bentTubeInnerProfile}} a straight tube also takes {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} or {{ui:bentTube.profileOctagon}} outside or inside (measured across flats), or {{ui:bentTube.innerNone}} for a solid bar, just like the {{ui:shape.bentTube}}. There as well, an inner size wider than the tube makes the tube grow by the wall. For a gear the teeth, for a spring the turns. A value you have moved away from its default gets a small arrow next to its name: a click takes just that value back, whatever else you did since, unlike Undo. A double click on a slider does the same, here and for the sliders in the workspace settings. Dragged with the mouse, the slider of a length snaps to the snap step, so a height comes out in whole millimetres (not with the grid off, and not on short sliders); a typed value and the arrow keys on the slider stay exact. {{ui:inspector.saveDefaults}} at the bottom makes the current values the start values of this kind of shape (the same as {{ui:workspace.shapeDefaults}} in the settings), and {{ui:inspector.resetDefaults}} goes back to the app's own. With {{ui:prop.tubeBoreHole}} the bore counts as a hole once the tube is grouped: it then also cuts the wall of what the tube is grouped with, so two tubes in a T-junction open into each other. A bent tube with an opening has the same switch. For a round tube with a round opening, {{ui:prop.bellEnd}} widens one or both ends into a push-fit socket for another pipe of the same outside diameter, with {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (starting from your printer's measured play) and a 45° stop cone inside. Stand the bell down on the build plate to print without supports — the inner 45° cone bridges cleanly, and a bell on top prints as well; test-print a short piece first to check the fit, and keep in mind that printed push-fit joints are not guaranteed airtight.
 - **{{ui:inspector.makeEllipse}}:** Only on a cylinder. A cylinder is always round: it has one diameter, and every handle changes both sides together. For an oval, click this and it becomes an {{ui:shape.ellipse}} - the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
 - **{{ui:inspector.taper}}:** Different sizes at the top and bottom, for example for a slope or a funnel. With {{ui:inspector.keepProportions}} switched on, Length and Width of the same end change together in the ratio they have, so a square top stays square; top and bottom stay separate. In a group the values are for all its parts together; {{ui:group.edit}} shows a single part's own.
 - **{{ui:inspector.twist}}:** Twists the top against the bottom or shifts it sideways. That gives twisted columns and leaning towers. {{ui:prop.twistRoundHint}}
@@ -92,7 +337,7 @@ A tapered or leaning box, cylinder, ellipse, polygon, tube or ring keeps its exa
 
 {{ui:inspector.narrow}} is offered on the same shapes except the tube and the ring, whose wall would get thinner across than along. A narrowed box, and a wedge or round roof narrowing, sloping or both, keep their exact shape in the same way. For now the display mesh only covers the rest: a narrowed cylinder, ellipse, polygon or rounded box, and a box that slopes and narrows at once. Chamfers, fillets and the STEP export then work on that mesh rather than on an exact body.
 
-Typing is more exact than dragging. All number fields take a plain number, for a length in millimetres. Width, length, height and diameter also take percentages: type "50 %" into a width of 40 mm and you get 20 mm. A percentage stands alone or behind a bracket ("(40+10) %"); "10+10 %" is not read, as it could mean 10.1 or 11. To make something a tenth larger, type "110 %" or "10*1.1". The fields calculate too: "15*3", "120-2*4" or "(40+2)/2" give 45, 112 and 21; x works instead of *. A length can also be typed or pasted with its unit: "25 mm", "2.5 cm", "5/8 in" or "1 ft 2 in" is converted to the unit of the field, also inside a calculation ("1 in + 3 mm"); a number without a unit is in the unit of the field. The field remembers the calculation, in the properties panel as well as in the dimension boxes around the selected body: click into it again later and the formula stands there instead of the number, as long as the value still matches it, and you change it in place, "(140+2)/2" becoming "(40+6)/2". Drag the body by a handle or scale it and the formula no longer fits, so the field shows just the number again. In a number field you have clicked, the mouse wheel and the keys [[↑]] and [[↓]] change the value by one step, with [[Shift]] a larger step and with [[Alt]] a finer one. In a size or position field [[Shift]] steps by the snap grid instead, and by ten steps when the grid is off. It also works without clicking into a field: hold the mouse button down on the name of a value, say "Width", and drag left or right; the value changes as you drag, with the same keys as the wheel.
+Typing is more exact than dragging. All number fields take a plain number, for a length in millimetres. Width, length, height and diameter also take percentages: type "50 %" into a width of 40 mm and you get 20 mm. A percentage stands alone or behind a bracket ("(40+10) %"); "10+10 %" is not read, as it could mean 10.1 or 11. To make something a tenth larger, type "110 %" or "10*1.1". The fields calculate too: "15*3", "120-2*4" or "(40+2)/2" give 45, 112 and 21; x works instead of *. A length can also be typed or pasted with its unit: "25 mm", "2.5 cm", "5/8 in" or "1 ft 2 in" is converted to the unit of the field, also inside a calculation ("1 in + 3 mm"); a number without a unit is in the unit of the field. The field remembers the calculation, in the properties panel as well as in the dimension boxes around the selected body: click into it again later and the formula stands there instead of the number, as long as the value still matches it, and you change it in place, "(140+2)/2" becoming "(40+6)/2". Drag the body by a handle or scale it and the formula no longer fits, so the field shows just the number again. In a number field you have clicked, the mouse wheel and the keys [[↑]] and [[↓]] change the value by one step, with [[Shift]] a larger step and with [[Alt]] a finer one. In a size or position field [[Shift]] steps by the snap grid instead, and by ten steps when the grid is off. It also works without clicking into a field: hold the mouse button down on the name of a value, say "Width", and drag left or right; the value changes as you drag, with the same keys as the wheel. Under {{ui:workspace.measurement}} in the settings you can also switch on {{ui:workspace.showFieldStepButtons}} for visible − and + buttons beside the number fields in the properties and at the sliders of the tool windows (always shown in {{ui:workspace.simpleMode}}). A click steps a length by 0.1 mm, and other fields such as angles or counts by one step of their own. Hold the button to keep going; one undo takes the whole press back. [[Shift]], [[Ctrl]] and [[Alt]] scale the step just like the arrow keys.
 
 ### Choosing colours
 
@@ -156,9 +401,15 @@ Besides the settings there are handles on the shape itself:
 
 Once a shape is turned by right angles, for instance laid on its side with {{ui:editor.tool.layFlat}}, the fields in the properties are named after the direction each measure runs in now: {{ui:prop.height}} is what goes up, {{ui:prop.width}} runs along X and {{ui:prop.length}} along Y. A field with a name of its own, such as a countersink's head diameter, keeps it. Typing the height of a shape lying down therefore changes the vertical measure, and its underside stays on the plate. The handles of a shape lying on its side on the plate or on another level workplane stand upright as well: the one on top pulls it up, and those at the bottom change the measures that run along the workplane, whichever of the shape's own measures that is. A shape tilted at any other angle shows its own measures in the fields, and a note below says so. Under the note it also shows the overall size in space, so you can read how high a tilted shape really stands; it is for reading only.
 
-Without the mouse, use the keyboard: the arrow keys move the selection by one snap step (0.01 mm when the grid is off), with [[Shift]] by five, or by ten if you set {{ui:workspace.gridMajorEvery}} to {{ui:workspace.gridMajorSteps|10}} in the settings under {{ui:workspace.workplane}}: as far as the next darker line, as in Tinkercad. With [[Alt]] they move it by a fifth of a step. They follow the view: [[→]] moves to where the screen's right is, [[↑]] away from you, even after turning the plate. Push a shape out of the picture and the view moves along. [[Ctrl]]+[[↑]] and [[Ctrl]]+[[↓]] raise and lower it. A turned or tilted shape moves along the grid this way. Hold [[J]] to move it along its own axes instead: the arrow keys then follow its sides, a tilted shape goes up or down its slope, and [[J]]+[[Ctrl]]+[[↑]] moves it along its own up. Press [[J]] before [[Ctrl]], because [[Ctrl]]+[[J]] opens the browser's downloads. [[J]] also works while you drag with the mouse, and for the red, green and up/down handles, which turn as soon as you press it. The pink guides then line the shape up only with shapes turned the same way and with reference points. A part whose turn was baked into its mesh counts as not turned. With {{ui:workspace.moveAlongShapeAxes}} in the settings under {{ui:workspace.controls}}, moving along the shape's own axes is the normal way and [[J]] moves along the grid. {{ui:workspace.showShapeWorkplaneWhileMoving}} shows a workplane lined up with the shape during such a move, only as a guide. A run of arrow presses is one step in the history: as long as the next press follows within a second and a half, Undo takes back the whole run, not a press at a time. [[R]] rotates by 45°, [[Shift]]+[[R]] by 22.5°. [[D]] drops the selection onto the workplane.
-
 The handles pull a shape as large as your plate, at least 220 mm wide and deep. Typing a number in the properties goes beyond that, and a shape made that large does not shrink back when you grab it again. A ceiling of your own per shape is set in the settings under {{ui:workspace.shapeDefaults}} with {{ui:workspace.customLimit}}.
+
+## Moving with the keyboard
+
+Without the mouse, use the keyboard: the arrow keys move the selection by one snap step (0.01 mm when the grid is off), with [[Shift]] by five, or by ten if you set {{ui:workspace.gridMajorEvery}} to {{ui:workspace.gridMajorSteps|10}} in the settings under {{ui:workspace.workplane}}: as far as the next darker line, as in Tinkercad. With [[Alt]] they move it by a fifth of a step. They follow the view: [[→]] moves to where the screen's right is, [[↑]] away from you, even after turning the plate. Push a shape out of the picture and the view moves along. **[[Ctrl]]+[[↑]] and [[Ctrl]]+[[↓]] raise and lower the selection**, at right angles to the workplane (on the build plate that is straight up and down), regardless of the view.
+
+A turned or tilted shape moves along the grid this way. Hold [[J]] to move it along its own axes instead: the arrow keys then follow its sides, a tilted shape goes up or down its slope, and [[J]]+[[Ctrl]]+[[↑]] moves it along its own up. Press [[J]] before [[Ctrl]], because [[Ctrl]]+[[J]] opens the browser's downloads. [[J]] also works while you drag with the mouse, and for the red, green and up/down handles, which turn as soon as you press it. The pink guides then line the shape up only with shapes turned the same way and with reference points. A part whose turn was baked into its mesh counts as not turned. With {{ui:workspace.moveAlongShapeAxes}} in the settings under {{ui:workspace.controls}}, moving along the shape's own axes is the normal way and [[J]] moves along the grid. {{ui:workspace.showShapeWorkplaneWhileMoving}} shows a workplane lined up with the shape during such a move, only as a guide.
+
+A run of arrow presses is one step in the history: as long as the next press follows within a second and a half, Undo takes back the whole run, not a press at a time. [[R]] rotates by 45°, [[Shift]]+[[R]] by 22.5°. [[D]] drops the selection onto the workplane.
 
 The snap step is at the bottom right of the editor and can be changed at any time.
 
@@ -196,7 +447,9 @@ The `Custom shapes` folder shows on the start page as well. Open a shape there l
 
 ### New design from selection
 
-If selected parts should become a design of their own rather than a custom shape, choose {{ui:newFromSelection.command}} in the right-click menu, the title bar of the object list or the command search ([[Ctrl+K]]). Enter a name and confirm: the new design holds only those bodies as they stand, with their groups, folders, workspace settings and snap grid, and starts with a fresh history without attachments, notes or reference points. The open design stays unchanged, and the new one lands where new designs go.
+= {{ui:dashboard.createDesign}} keeps the current design saved and opens a new empty one; [[Shift]]- or [[Ctrl]]-click with a selection takes the selected parts along.
+
+If selected parts should become a design of their own rather than a custom shape, choose {{ui:newFromSelection.command}} in the right-click menu, the title bar of the object list or the command search ([[Ctrl+K]]), or hold [[Shift]] or [[Ctrl]] and click the plus button in the title row or in focus mode. Enter a name and confirm: the new design holds only those bodies as they stand, with their groups, folders, workspace settings, snap grid and the current view, and starts with a fresh history without attachments, notes or reference points. Two options in the window decide what happens next: {{ui:newFromSelection.openRightAway}} saves the current design and opens the new one in the same tab (already ticked when opened from the plus button), and {{ui:newFromSelection.removeFromCurrent}} removes the copied bodies from the current design in one undo step once the new design is saved. With both unticked, the open design stays open and unchanged, and the new one lands where new designs go.
 
 ## Wrapping around a cylinder
 
@@ -235,7 +488,7 @@ Grooves, knurling, honeycomb or bumps on a body, for a better grip or for looks:
 Copies stacked in layers along Z, such as a lattice or a stack of rings, are not a surface texture: the {{ui:editor.tool.array}} makes them with {{ui:array.layers}}.
 
 1. Choose the {{ui:inspector.surfacePattern}}, its {{ui:inspector.surfaceSpacing}} and its {{ui:inspector.surfaceDepth}}. {{ui:inspector.surfaceDirection}} says whether it goes into the body or stands out of it. For {{ui:surfaceTexture.bumps}}, {{ui:inspector.surfaceBumpShape}} chooses between {{ui:surfaceTexture.bumpDome}}, {{ui:surfaceTexture.bumpCone}}, {{ui:surfaceTexture.bumpSoft}} and {{ui:surfaceTexture.bumpFlat}}. Under {{ui:inspector.surfaceBumpGrid}} they sit {{ui:surfaceTexture.bumpGridStaggered}}, every other row half a spacing along, or in {{ui:surfaceTexture.bumpGridStraight}}. The list shows the patterns in groups: {{ui:inspector.surfacePatternGroupGrip}}, {{ui:inspector.surfacePatternGroupGeometric}}, {{ui:inspector.surfacePatternGroupFabric}}, {{ui:inspector.surfacePatternGroupMaterial}}, {{ui:inspector.surfacePatternGroupBuilding}} and {{ui:inspector.surfacePatternGroupOwn}}.
-2. Under {{ui:inspector.surfaceProjection}}, take {{ui:surfaceTexture.cylinder}} for round bodies such as a cup, a knob or a handle. The pattern runs round the {{ui:inspector.surfaceAxis}}, and the spacing is rounded a little so that a whole number of grooves or cells goes round: the pattern closes without a seam. {{ui:surfaceTexture.allRound}} suits bodies that are not round, {{ui:surfaceTexture.flatProjection}} a lid or a plate seen from above. Leave it at {{ui:surfaceTexture.auto}} and Layerling chooses for you: {{ui:surfaceTexture.cylinder}} on round bodies and on angular ones standing upright such as a box - the pattern then follows the outline and runs round the edges without a seam, a pattern standing out bending round them -, {{ui:surfaceTexture.allRound}} on other angular ones. On a box, bricks, half-timbering, stones, squares, triangles, bark, wood and cracks are laid {{ui:surfaceTexture.allRound}} as well. On a ball, or another body round every way, a pattern laid round the axis is squeezed towards the top and meets there in a star. For {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} and {{ui:surfaceTexture.topographic}} there is {{ui:surfaceTexture.even}} instead, which {{ui:surfaceTexture.auto}} already chooses on a ball and similar domed bodies: the pattern is spread evenly over the surface itself, as large at the top as round the middle. Set {{ui:inspector.surfaceTopFree}} to 0 and it reaches the very top.
+2. Under {{ui:inspector.surfaceProjection}}, take {{ui:surfaceTexture.cylinder}} for round bodies such as a cup, a knob or a handle. The pattern runs round the {{ui:inspector.surfaceAxis}}, and the spacing is rounded a little so that a whole number of grooves or cells goes round: the pattern closes without a seam. {{ui:surfaceTexture.allRound}} suits bodies that are not round, {{ui:surfaceTexture.flatProjection}} a lid or a plate seen from above. Leave it at {{ui:surfaceTexture.auto}} and layerling chooses for you: {{ui:surfaceTexture.cylinder}} on round bodies and on angular ones standing upright such as a box - the pattern then follows the outline and runs round the edges without a seam, a pattern standing out bending round them -, {{ui:surfaceTexture.allRound}} on other angular ones. On a box, bricks, half-timbering, stones, squares, triangles, bark, wood and cracks are laid {{ui:surfaceTexture.allRound}} as well. On a ball, or another body round every way, a pattern laid round the axis is squeezed towards the top and meets there in a star. For {{ui:surfaceTexture.honeycomb}}, {{ui:surfaceTexture.bumps}}, {{ui:surfaceTexture.cells}}, {{ui:surfaceTexture.hammered}} and {{ui:surfaceTexture.topographic}} there is {{ui:surfaceTexture.even}} instead, which {{ui:surfaceTexture.auto}} already chooses on a ball and similar domed bodies: the pattern is spread evenly over the surface itself, as large at the top as round the middle. Set {{ui:inspector.surfaceTopFree}} to 0 and it reaches the very top.
 3. Click {{ui:inspector.surfaceApply}}. A large body takes a few seconds; you can keep working meanwhile.
 
 The card remembers the texture you made last: the next body starts with the same pattern and all its settings, so one click on {{ui:inspector.surfaceApply}} gives it the same texture. Faces picked, a region drawn and helper bodies belong to the body they were made on and are not taken along. This lasts until the editor is closed or reloaded; then the card starts from the usual settings again.
@@ -336,7 +589,7 @@ A new vase is plain. The card {{ui:inspector.vasePattern}} shows every pattern a
 
 ![The window for drawing the vase: the outline with its points on millimetre paper, and beside it the fields for the chosen point.](shot:vase-drawing)
 
-The line is edited as in a sketch. Hold [[Alt]] ([[Option]] on a Mac) and drag anywhere along it to bend it; the points stay put. [[Alt]] and a click on a point switches between {{ui:vaseDraw.corner}} and {{ui:vaseDraw.round}}, and [[Alt]] as you grab a handle splits it, so only that side moves. A double click on the line adds a point. With {{ui:sketch.refine}} switched on, a single click on the line adds a point and a click on a point removes it, one after another, until you press [[Esc]].
+The line is edited as in a sketch. Hold [[Alt]] ([[Option]] on a Mac) and drag anywhere along it to bend it; the points stay put. [[Alt]] and a click on a point switches between {{ui:vaseDraw.corner}} and {{ui:vaseDraw.round}}, and [[Alt]] as you grab a handle splits it, so only that side moves. A double click on the line adds a point. With {{ui:sketch.refine}} switched on, a single click on the line adds a point and a click on a point removes it, one after another, until you press [[Esc]]. The buttons for the view stand at the top left, as in the sketch, and {{ui:inspector.snapGrid}} at the bottom right sets the step the points snap to. Under {{ui:vaseDraw.groupPhoto}}, sliders set how tall and how wide the object in the photo really is.
 
 At the top of the card {{ui:inspector.vaseForm}}, {{ui:vase.purpose}} says what the body is for: a {{ui:shape.vase}} or a {{ui:vase.purposePot}} (the library has a tile of its own for the plant pot, too). A plant pot gets body shapes of its own ({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}}), a real wall, drain holes and a saucer, and a card {{ui:vase.purposePot}} with what belongs to it. {{ui:prop.vaseDrainHoles}} switches the drain holes on and off; the rows below it set how many there are and how wide. {{ui:prop.vaseDrainCenter}} puts a hole of its own size in the middle; the {{ui:prop.vaseDrainAround}} stand on a {{ui:prop.vaseDrainRing}} that can be set (0 lets the bottom's size choose it), starting at the {{ui:prop.vaseDrainStartAngle}}. Holes that do not fit are left out, and the check says why. The reason also stands right under the hole rows. {{ui:prop.vaseSaucer}} offers a dish the pot stands in, as a {{ui:vase.saucerFormPlate}} or {{ui:vase.saucerFormHug}}, level or with a {{ui:prop.vaseSaucerRise}} that wraps half round the pot; {{ui:vase.saucerDocked}} is a bowl that sits flush under the pot and carries its outline on downwards, held by pins or by magnets. {{ui:prop.vaseInnerPot}} adds a pot with holes in its bottom to lift out for watering; it keeps its distance from the inner wall also where the pot has fins or arches. {{ui:prop.vaseWallMount}} gives the pot a flat back with a rail and lays out a holder that is screwed to the wall; the pot slides in from above and hides the screws. {{ui:vase.partsAssemble}} puts the saucer, the inner pot, a lid or the holder together round the pot, to look at how they fit, and checks them against each other: the card names every pair that runs into each other, or says {{ui:vase.assemblyFits}} {{ui:inspector.vasePartsMake}} lays them out for printing again.
 
@@ -355,6 +608,8 @@ A plain round vase is an exact body, like a revolved sketch: a circle as {{ui:pr
 ## Patties: a pattern plate
 
 {{ui:shape.patties}} is a flat plate that carries a pattern: a stencil for glaze or paint, a stamp, a mat to roll a texture into clay, a trivet, a vent. You find it in the library under {{ui:library.section.decorative}}. The plate is built from its settings every time, so all of it can be changed at any time, also after saving:
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} under {{ui:patties.group.patterns}}, whose shapes fit together; under {{ui:patties.group.figures}} a heart, a drop, a moon, a cross, a leaf, a paw, a hexagon or a star, each a figure of its own. Choosing a pattern sets it to a good start; the rows below then show only what that pattern uses. The line under the field says how many figures the plate has and how much of it they take.
 - {{ui:prop.pattiesMode}}: the figures are cut through the plate, stand on it, are pressed into it, or come alone without a plate. Figures alone, turned into a hole and grouped with a body, cut their pattern into that body.
@@ -483,6 +738,18 @@ Each edge gets its own railing switch. {{ui:gratingPlatform.postSpacing}} is the
 
 Example (N scale): 12 × 8 mm with a 0.8 mm frame, railings on all four edges and a 4 mm opening 2 mm from the corner of the left edge, the middle of the short edge. Main bars of 0.3 mm with gaps of at least 0.5 mm give 7 bars with 0.54 mm gaps, and cross bars at most 1.5 mm apart give 6 of them, 1.49 mm apart.
 
+### A lattice tower
+
+{{ui:shape.latticeTower}} gives you the parts of an antenna mast for a model landscape. You find it under {{ui:library.section.architecture}}. {{ui:latticeTower.part}} chooses between {{ui:latticeTower.section}}, {{ui:latticeTower.top}} with a sleeve for the antenna's pipe, {{ui:latticeTower.basePlate}} and {{ui:latticeTower.topPlate}}. A real mast often has legs 30 cm apart: at a scale of 1:10 that is a {{ui:latticeTower.face}} of 30 mm.
+
+![An assembled antenna mast from a base plate, section and top beside single parts on the build plate, with the lattice tower settings on the right.](shot:lattice-tower)
+
+Parts with the same {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} and pins fit on each other. The pins on the legs of one part go into the holes under the next. Print a base plate, as many sections as you like and a top, and put them together. A {{ui:latticeTower.pin}} of 0 leaves pins and holes out.
+
+{{ui:latticeTower.bracing}} sets how the legs are joined. The bays are spread evenly, none higher than {{ui:latticeTower.bay}}. A large {{ui:latticeTower.end}} keeps the legs bare at both ends, for example to set them into a foundation.
+
+To put the parts together in the design, align them by their middles and lift each one until its foot stands on the top of the legs under it. The pins then stand in the holes.
+
 ## Pipe clamp
 
 {{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.
@@ -554,9 +821,13 @@ The box follows the settings. Except at the free size, dragging the box or typin
 - {{ui:eggParts.crack}}: a groove runs round the egg in a zigzag; {{ui:prop.eggCrackWidth}} and {{ui:prop.eggCrackDepth}} set it. {{ui:eggParts.broken}}: two hollow shells whose jagged edges fit into each other, without a joint that holds them. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} and {{ui:prop.eggCrackAt}} shape the crack in both cases.
 - The egg is drawn with as many sides as its size asks for. Turn {{ui:prop.sidesFollowSize}} off and you set {{ui:prop.sides}} yourself, from 32 to 512 in steps of four; the number counts round the egg and from bottom to top. Halves that go into each other never get coarser than their size asks for, so the room between them stays. The exact body is always round.
 
-Halves and shells stand side by side, ready to print; {{ui:inspector.separateParts}} makes two objects of them. They are hollow already, and {{ui:prop.bentTubeWall}} sets how thick they are. In all its forms the egg is an exact body, and the STEP export writes it as one. An egg in one piece you hollow with {{ui:editor.tool.hollow}}; if it has a crack and the walls grow {{ui:shell.direction.inward}}, it becomes a mesh of triangles.
+Halves and shells stand side by side, ready to print; {{ui:inspector.separateParts}} makes two objects of them. They are hollow already, and {{ui:prop.bentTubeWall}} sets how thick they are. In all its forms the egg is an exact body, and the STEP export writes it as one. An egg in one piece you hollow with {{ui:editor.tool.hollow}}; if it has a crack and the walls grow {{ui:shell.direction.inward}}, it becomes a mesh of triangles. {{ui:prop.eggPointedCeiling}} is on by default so the inside tapers to a point and the round ends print without supports; turn it off for a round hollow like the outside.
 
 ![In front an egg in two halves that screw together, behind it one in one piece with a jagged crack, beside them the settings with width, height, parts and widest point.](shot:egg)
+
+On hollow halves and broken shells, {{ui:shell.openWall}} cuts see-through Voronoi cells right through both parts while keeping the seam ring, the joint (neck, thread, ridge and groove), the hinge knuckles, the pull tab, a flat base and the string hole solid. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} and {{ui:shell.openWallShuffle}} shape the pattern; {{ui:shell.openWallSupportFree}} starts on and points every cell upwards in print orientation so the walls print without supports. Switching {{ui:shell.openWall}} on turns {{ui:prop.eggPointedCeiling}} off for an even wall thickness all the way to the tips (you can still turn it back on). Very dense open walls stay a triangle mesh; smaller counts keep an exact body for STEP export.
+
+![A hinged egg with an open Voronoi wall, both halves side by side ready to print, beside its open-wall settings.](shot:egg-open-wall)
 
 ## Profile bar
 
@@ -630,3 +901,14 @@ When you change a setting, the upper end stays where it is. Change the size with
 To build a run in the editor, move the next piece's upper end against the lower end of the one before, at the same height. It is an exact body: you can fillet its edges, and the STEP export writes it as one.
 
 ![Marble tracks: a straight one with a round groove, one with a flat floor, a curve and a spiral.](shot:marble-track)
+
+## Panel scale
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} builds graduated markings and upright numbers for rotary knobs and linear sliders on electronics front panels. The body consists only of the ticks, optional arc and numbers with no base plate (0.6 mm high by default): keep it solid to print raised or multi-colour on a front panel, or switch to {{ui:inspector.hole}} to recess or engrave it.
+
+- **{{ui:panelScale.type.dial}}:** places ticks on a circular arc around the knob. Set {{ui:panelScale.diameter}} (default 24 mm) and {{ui:panelScale.angle}} (30° to 360°, gap at the bottom; at 360° the duplicate end tick is omitted cleanly), and optionally switch on {{ui:panelScale.arc}} to connect the inner ends of all ticks.
+- **{{ui:panelScale.type.linear}}:** lays horizontal ticks along a vertical track of {{ui:panelScale.length}} (default 60 mm), with {{ui:panelScale.numbers}} on the left, on the right or hidden.
+- **Values and ticks:** set {{ui:panelScale.from}} and {{ui:panelScale.to}} (including ranges such as 0 to 11 or -20 to 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} and {{ui:panelScale.textSize}}. Number spacing is calculated from the text height and dense ticks or labels are thinned automatically so nothing overlaps.
+- **Panel cutouts:** {{ui:panelScale.addShaftHole}} (default 7 mm cylinder) or {{ui:panelScale.addSliderSlot}} (capsule matching the scale length, default 2 mm wide) adds an ordinary hole aligned to the scale that you group with the front panel.
+
+It is an exact CAD body with planar tick faces, true circular arc faces and the font's exact curves for STEP export and edge tools.

@@ -19,7 +19,7 @@ Wszystkie Twoje projekty pojawiają się potem na stronie startowej z obrazkiem 
 
 ![Edytor z podpisanymi obszarami: na górze wstążka, po lewej kostka widoku, a pod nią pasek widoku, obok komunikat stanu i lista obiektów, po prawej właściwości zaznaczonego kształtu.](shot:editor-areas)
 
-- **Na górze** jest **wstążka**. Jest podzielona według zadań: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}}, {{ui:editor.group.print}} i {{ui:editor.group.file}}. {{ui:editor.group.help}} jest nad nią w wierszu tytułu, a domek obok kart prowadzi z powrotem na stronę startową. Gdy okno jest za wąskie na wszystkie grupy, najrzadziej używane zwijają się do jednego przycisku pod swoją nazwą, z małą strzałką w kolorze grupy pod spodem: wskaż go albo stuknij, a jego narzędzia otworzą się pod nim. Wyjątkiem jest zwinięta grupa {{ui:editor.group.history}}: jej przyciskiem jest samo {{ui:editor.tool.undo}}, a dopiero strzałka pod nim otwiera {{ui:editor.tool.redo}} i resztę. Przycisk {{ui:editor.group.shapes}} ma tę samą strzałkę: zatrzymaj na niej mysz, a otworzy się biblioteka kształtów; zamknie się chwilę po tym, jak mysz ją opuści, chyba że klikniesz przycisk, zaczniesz pracę w bibliotece albo ją przypniesz. Pinezka w prawym górnym rogu, na lewo od lupy, trzyma zamiast tego wszystkie grupy otwarte. Najedź na ikonę, aby zobaczyć jej nazwę, także na wyszarzoną. {{ui:interactiveHelp.title}} (znak zapytania pod {{ui:editor.group.help}} albo Shift+F1) objaśnia każdą z nich jednym kliknięciem i prowadzi do jej części tej instrukcji. Gdziekolwiek widzisz mały znak zapytania, na przykład we właściwościach kształtu, w bibliotece kształtów albo w oknach narzędzi, prowadzi on prosto do pasującego rozdziału tej instrukcji. Szara ikona mówi też, na co czeka, na przykład {{ui:editor.needs.oneBody}} albo {{ui:editor.needs.locked}}. Nie możesz znaleźć narzędzia? Naciśnij [[Ctrl]]+[[K]] i wpisz jego nazwę; pusty projekt przypomina o tym na dole widoku.
+- **Na górze** jest **wstążka**. Jest podzielona według zadań: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}}, {{ui:editor.group.print}} i {{ui:editor.group.file}}. {{ui:editor.group.help}} jest nad nią w wierszu tytułu, a domek obok kart prowadzi z powrotem na stronę startową; tuż obok przycisk plusa ({{ui:dashboard.createDesign}}) od razu otwiera nowy projekt. Gdy okno jest za wąskie na wszystkie grupy, najrzadziej używane zwijają się do jednego przycisku pod swoją nazwą, z małą strzałką w kolorze grupy pod spodem: wskaż go albo stuknij, a jego narzędzia otworzą się pod nim. Wyjątkiem jest zwinięta grupa {{ui:editor.group.history}}: jej przyciskiem jest samo {{ui:editor.tool.undo}}, a dopiero strzałka pod nim otwiera {{ui:editor.tool.redo}} i resztę. Przycisk {{ui:editor.group.shapes}} ma tę samą strzałkę: zatrzymaj na niej mysz, a otworzy się biblioteka kształtów; zamknie się chwilę po tym, jak mysz ją opuści, chyba że klikniesz przycisk, zaczniesz pracę w bibliotece albo ją przypniesz. Pinezka w prawym górnym rogu, na lewo od lupy, trzyma zamiast tego wszystkie grupy otwarte. Najedź na ikonę, aby zobaczyć jej nazwę, także na wyszarzoną. {{ui:interactiveHelp.title}} (znak zapytania pod {{ui:editor.group.help}} albo Shift+F1) objaśnia każdą z nich jednym kliknięciem i prowadzi do jej części tej instrukcji. Gdziekolwiek widzisz mały znak zapytania, na przykład we właściwościach kształtu, w bibliotece kształtów albo w oknach narzędzi, prowadzi on prosto do pasującego rozdziału tej instrukcji. Szara ikona mówi też, na co czeka, na przykład {{ui:editor.needs.oneBody}} albo {{ui:editor.needs.locked}}. Nie możesz znaleźć narzędzia? Naciśnij [[Ctrl]]+[[K]] i wpisz jego nazwę; pusty projekt przypomina o tym na dole widoku.
 - **Na środku** leży płaszczyzna robocza. Tu umieszczasz kształty, nadajesz im formę i oglądasz wynik.
 - **Po prawej** pojawiają się **właściwości** zaznaczonego kształtu: kolor, wymiary, pozycja i wszystko inne, co go tworzy. Wpisywanie liczb jest dokładniejsze niż przeciąganie.
 - **Po lewej** jest **pasek widoku**, a nad nim **kostka widoku**. Służą do poruszania się po scenie, więcej w rozdziale [Widok i płaszczyzna robocza](chapter:view-and-workplane).
@@ -42,7 +42,7 @@ Najedź na przycisk, aby zobaczyć jego nazwę. Jeśli nie wiesz, co robi dany p
 
 ### Rozgrupuj
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) rozkłada zaznaczoną grupę z powrotem na kształty, z których powstała.
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) rozkłada zaznaczoną grupę z powrotem na kształty, z których powstała. Rozkłada także bryłę ze szkicu o kilku osobnych konturach na jedną bryłę dla każdego konturu, każdą z własnym szkicem.
 
 ### Ustawienia obszaru roboczego
 
@@ -53,6 +53,8 @@ Najedź na przycisk, aby zobaczyć jego nazwę. Jeśli nie wiesz, co robi dany p
 {{ui:common.theme}} na samej górze wybiera wygląd layerling: jak w systemie, jasny, srebrny, ciemny albo grafitowy.
 
 ### Zmiana nazwy projektu
+
+= {{ui:dashboard.nameAndDescription}} otwiera jedno okno do edycji nazwy i opisu projektu.
 
 {{ui:editor.renameProject}}: ołówek obok nazwy na samej górze. Wpisz nową nazwę i naciśnij [[Enter]]. Przycisk obok, {{ui:dashboard.nameAndDescription}}, otwiera jedno okno na jedno i drugie: nazwę i opis.
 
@@ -86,12 +88,15 @@ Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} zmienia dla tego projek
 
 ### Stopka
 
-Na dole okna: {{ui:dashboard.sponsor}} prowadzi do strony, na której możesz wesprzeć projekt; {{ui:dashboard.userGuide}} otwiera tę instrukcję; {{ui:dashboard.faq}} otwiera w niej stronę z częstymi pytaniami; {{ui:dashboard.forum}} prowadzi do miejsca na pytania, pomysły i zgłoszenia błędów (dyskusje na GitHubie, a po niemiecku forum drucktipps3d); **Facebook** prowadzi do tamtejszej grupy użytkowników; {{ui:editor.bugReport}} tworzy plik ZIP do zgłoszenia błędu; **GitHub** prowadzi do projektu na GitHubie, a numer wersji otwiera listę zmian. Odnośniki do noty prawnej i polityki prywatności należą do tego, kto prowadzi używaną przez Ciebie kopię layerling. Na stronie startowej {{ui:dashboard.shortcutsLink}} otwiera listę skrótów klawiszowych, a nota prawna i polityka prywatności są w małym wierszu poniżej, obok informacji o znaku towarowym.
+Na dole okna: {{ui:dashboard.sponsor}} prowadzi do strony, na której możesz wesprzeć projekt; {{ui:dashboard.userGuide}} otwiera tę instrukcję; {{ui:dashboard.faq}} otwiera w niej stronę z częstymi pytaniami; {{ui:dashboard.forum}} prowadzi do miejsca na pytania, pomysły i zgłoszenia błędów (dyskusje na GitHubie, a po niemiecku forum drucktipps3d); **Facebook** prowadzi do tamtejszej grupy użytkowników; {{ui:editor.bugReport}} tworzy plik ZIP do zgłoszenia błędu; **GitHub** prowadzi do projektu na GitHubie, a numer wersji otwiera listę zmian. Odnośniki do noty prawnej i polityki prywatności należą do tego, kto prowadzi używaną przez Ciebie kopię layerling. Na stronie startowej {{ui:dashboard.shortcutsLink}} otwiera listę skrótów klawiszowych, a nota prawna i polityka prywatności są w małym wierszu poniżej, obok informacji o znaku towarowym. **Logos** znajduje się na stronie startowej obok linku **Facebook** i prowadzi do logo, banerów profilowych i odznak do pobrania.
 
 ### Tryb skupienia
 
-Na małym ekranie {{ui:focusMode.enter}} oddaje pracy wiersz tytułu i stopkę: włącza go przycisk z dwiema strzałkami skierowanymi na zewnątrz w prawym górnym rogu, [[Ctrl]]+[[Shift]]+[[F]] lub wyszukiwanie poleceń. Wstążka przesuwa się w górę, a widok sięga do krawędzi okna. Mały pasek pod wstążką zachowuje domek do strony startowej, karty {{ui:editor.modeGeometry}} i {{ui:editor.modeSketch}}, lupę, ustawienia i przycisk z dwiema strzałkami skierowanymi do środka, który kończy tryb; pasek można przeciągnąć za uchwyt w inne miejsce, a dwuklik na uchwycie przywraca go. layerling zapamiętuje wybór w tej przeglądarce, a gdy przeglądarka wypełnia cały ekran (F11), sam przechodzi w tryb skupienia.
+= Daje więcej miejsca na pracę, ukrywając pasek tytułu i stopkę; przycisk wyjścia na kompaktowym pasku skupienia lub [[Ctrl]]+[[Shift]]+[[F]] przywracają je.
+
+Na małym ekranie {{ui:focusMode.enter}} oddaje pracy wiersz tytułu i stopkę: włącza go przycisk z dwiema strzałkami skierowanymi na zewnątrz w prawym górnym rogu, [[Ctrl]]+[[Shift]]+[[F]] lub wyszukiwanie poleceń. Wstążka przesuwa się w górę, a widok sięga do krawędzi okna. Mały pasek pod wstążką zachowuje domek do strony startowej, przycisk plusa dla {{ui:dashboard.createDesign}}, karty {{ui:editor.modeGeometry}} i {{ui:editor.modeSketch}}, lupę, ustawienia i przycisk z dwiema strzałkami skierowanymi do środka, który kończy tryb; pasek można przeciągnąć za uchwyt w inne miejsce, a dwuklik na uchwycie przywraca go. layerling zapamiętuje wybór w tej przeglądarce, a gdy przeglądarka wypełnia cały ekran (F11), sam przechodzi w tryb skupienia.
 Pasek pokazuje też nazwę projektu; kliknij ją, aby zmienić nazwę bez wychodzenia z trybu skupienia.
+Przytrzymaj kursor myszy przy dolnej krawędzi okna, aby wysunąć stopkę nad widok; zniknie ponownie chwilę po odsunięciu kursora.
 
 ### Podgląd i prezentacja
 
@@ -116,6 +121,8 @@ Jako przykład zbudujemy sześcian z otworem.
 Tak powstają otwory, rowki i kieszenie. Szczegółowo wyjaśnia to rozdział [Bryły i otwory](chapter:solids-and-holes).
 
 ## Nowości od ostatniej wizyty
+
+= Otwiera listę nowości w kolejnych wersjach, od najnowszej.
 
 Gdy po aktualizacji znów otworzysz layerling, karta na stronie startowej pokaże, co dodano od Twojej ostatniej wizyty: każdą wersję od tamtego czasu, od najnowszej. Po długiej przerwie przewiniesz listę wewnątrz karty. Pod nimi {{ui:whatsNew.earlier}} dokłada też wersje sprzed Twojej ostatniej wizyty. Zamknij kartę przyciskiem {{ui:whatsNew.dismiss}}, a nie pojawi się do następnej aktualizacji. {{ui:whatsNew.footerLink}} w stopce strony startowej w każdej chwili znów pokaże najnowsze zmiany. W edytorze tę samą listę otwiera przycisk {{ui:whatsNew.footerLink}} obok {{ui:editor.guide}} w prawym górnym rogu albo wyszukiwarka poleceń; zostaje otwarta obok projektu, gdy wypróbowujesz nowości. Przeglądarka zapamiętuje ostatnią wersję, którą widziałeś, i nic o Tobie jej nie opuszcza.
 

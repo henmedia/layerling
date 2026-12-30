@@ -64,7 +64,7 @@ Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
 
 ### Cum refolosesc piese în alte proiecte?
 
-O piesă pe care o vrei în multe proiecte se păstrează la {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Apoi o pui în orice proiect cu un clic sau prin tragere. Dacă piesele selectate trebuie mai degrabă să devină un proiect separat, de la care pornești ceva nou, folosește {{ui:newFromSelection.command}}; proiectul deschis rămâne cum este.
+O piesă pe care o vrei în multe proiecte se păstrează la {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Apoi o pui în orice proiect cu un clic sau prin tragere. Dacă piesele selectate trebuie mai degrabă să devină un proiect separat, de la care pornești ceva nou, folosește {{ui:newFromSelection.command}} (sau [[Shift]]/[[Ctrl]]+clic pe butonul plus); poți lăsa proiectul deschis neschimbat, poți elimina piesele copiate din el sau poți deschide imediat proiectul nou.
 
 Mai mult: [Forme proprii](chapter:shapes#forme-proprii), [Proiect nou din selecție](chapter:shapes#proiect-nou-din-selectie)
 
@@ -106,9 +106,15 @@ Singură. O pagină deschisă observă o versiune nouă și afișează un card c
 
 Mai mult: [Actualizări](chapter:offline-and-install#updates)
 
+### Cum rulez layerling pe propriul calculator sau server?
+
+Există o pornire rapidă într-o singură linie pentru Windows și Mac, o imagine Docker gata făcută (`henmedia/layerling` pe Docker Hub și `ghcr.io/henmedia/layerling` pentru amd64 și arm64) și un export static pentru orice server web. Exportul static trebuie servit din rădăcina unei adrese (nu dintr-un subdosar și nu deschis direct de pe disc); cu un dosar `store` cu drept de scriere și PHP oferă și stocare partajată a proiectelor. În Docker sau Node, `LAYERLING_SHARED_PROJECTS_DIR` activează stocarea partajată pe server, iar o copie locală include și puntea MCP pentru instrumente AI.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
+
 ### Ce browsere și tablete funcționează?
 
-Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început.
+Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început. Pe tabletă, o apăsare lungă deschide meniul de clic dreapta cu {{ui:contextMenu.selectMultiple}}, două degete fac zoom și deplasează vederea, iar {{ui:camera.touchRotate}} și butonul de mânere tactile din bara de vizualizare previn mutările accidentale; un Apple Pencil sau S Pen lucrează mai precis decât degetul. Pe iPad sau iPhone, instalează layerling prin Partajare → „Adăugați la ecranul principal” ca regula de șapte zile a Safari să nu îți șteargă proiectele.
 
 Mai mult: [Degete și stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -120,7 +126,7 @@ Mai mult: [Bara de vizualizare](chapter:view-and-workplane#the-view-bar)
 
 ### Mouse-ul meu 3D nu este recunoscut sau se mișcă în sens greșit. Ce pot face?
 
-În Chrome sau Edge, deschide setările și, la {{ui:workspace.controls}}, fă clic pe {{ui:workspace.spaceMouseConnect}}, apoi alege dispozitivul; asta este necesar o singură dată. Browserul găsește unele mouse-uri 3D și ca dispozitiv de joc: layerling preia atunci un astfel de mouse îndată ce miști capacul, fără acel clic. O direcție care se simte inversată o bifezi sub buton; cele două sensuri își păstrează separat direcțiile bifate. Butoanele suplimentare ale mouse-ului nu sunt folosite. În Firefox și Safari sau cu 3DxWare, driverul 3Dconnexion, bifează în schimb {{ui:workspace.spaceMouse3dx}}: atunci 3DxWare mișcă vederea în orice browser, iar butoanele mouse-ului pot rula comenzi layerling, setate în setările 3DxWare.
+În Chrome sau Edge, deschide setările și, la {{ui:workspace.controls}}, fă clic pe {{ui:workspace.spaceMouseConnect}}, apoi alege dispozitivul; asta este necesar o singură dată. Browserul găsește unele mouse-uri 3D și ca dispozitiv de joc: layerling preia atunci un astfel de mouse îndată ce miști capacul, fără acel clic. O direcție care se simte inversată o bifezi sub buton; cele două sensuri își păstrează separat direcțiile bifate. Butoanele suplimentare ale mouse-ului nu sunt folosite. În Firefox și Safari sau cu 3DxWare, driverul 3Dconnexion, bifează în schimb {{ui:workspace.spaceMouse3dx}}: atunci 3DxWare mișcă vederea în orice browser, iar butoanele mouse-ului pot rula comenzi layerling, setate în setările 3DxWare. Vederea rămâne mereu orizontală, așa că înclinarea capacului spre stânga sau dreapta nu o mișcă.
 
 Mai mult: [Deplasarea prin scenă](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Mai mult: [Aspect: săgeți de axe și linii de muchie](chapter:view-and-workpla
 [[Q]] ascunde dimensiunile, iar [[Shift+Q]] mânerele din jurul selecției; aceeași tastă le aduce înapoi. Săgețile și tragerea funcționează în continuare, iar ținând [[V]] apăsat se vede totul o clipă. Pentru a ascunde mai mult, de exemplu grila sau liniile de ghidare, folosește {{ui:detail.title}} din bara de vizualizare.
 
 Mai mult: [Nivelul de detaliu](chapter:view-and-workplane#nivelul-de-detaliu)
+
+### Cum mut o formă drept în sus sau în jos cu tastele săgeată?
+
+Selectează forma și apasă [[Ctrl]]+[[↑]] sau [[Ctrl]]+[[↓]] ([[Cmd]] pe Mac) ca s-o ridici sau s-o cobori, indiferent de vizualizare. Pe placa de bază se mișcă drept în sus și în jos; pe un plan de lucru pe care l-ai pus, se mișcă perpendicular pe acel plan de lucru. Fără [[Ctrl]], tastele săgeată mută forma pe planul de lucru și urmează vizualizarea: [[↑]] mută mereu în depărtare de tine. Privind de sus (cubul de vizualizare în stânga sus, „Sus”), se potrivesc exact cu direcțiile de pe ecran.
+
+Mai mult: [Mutarea cu tastatura](chapter:shapes#mutarea-cu-tastatura)
 
 ### Pot muta panourile de instrumente sau meniurile pe un al doilea monitor?
 
@@ -211,6 +223,12 @@ Mai mult: [Ce poate face IA](chapter:ai-with-mcp#what-the-ai-can-do)
 Un STL este o plasă (mesh) de triunghiuri, iar una foarte mare încetinește editorul, consumă multă memorie și face salvarea lentă. layerling spune asta după import, de la 400.000 de triunghiuri într-o singură plasă sau un milion în tot proiectul. Simplifică mai întâi plasa, importă doar piesele de care ai nevoie sau construiește piesa din formele proprii ale layerling.
 
 Mai mult: [Plase mari](chapter:files-and-saving#large-meshes)
+
+### De ce durează mult texturile de suprafață sau îmi încetinesc proiectul?
+
+{{ui:inspector.surfaceTexture}} împarte corpul într-o plasă fină de triunghiuri (până la 600.000 de triunghiuri), iar fiecare pas de anulare păstrează o copie a acelei plase în memorie. Aplică textura doar pe fețele vizibile cu {{ui:inspector.surfaceFacesPick}} (celelalte păstrează puține triunghiuri), alege un {{ui:inspector.surfaceSpacing}} mai mare sau un {{ui:inspector.surfaceDetail}} mai mic și aplic-o ultima, după tăieri și rotunjiri. Pentru o vedere 3D fluentă, activează {{ui:workspace.fastMode}} în setări.
+
+Mai mult: [O textură de suprafață](chapter:shapes#o-textura-de-suprafata)
 
 ### De ce lipsesc pași din istoricul meu?
 
@@ -279,6 +297,12 @@ Browserul nu a putut porni WebGL, care desenează vederea 3D. Cauza se află în
 Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## Modele importate
+
+### Vin dintr-un alt program CAD: ce tipuri de fișiere pot importa și ce se păstrează?
+
+Importă STEP ori de câte ori programul tău CAD îl exportă: STEP aduce geometrie CAD exactă (rotunjirile, teșiturile și fețele curbe funcționează direct), numele pieselor, culorile și ansamblurile ca pachete imbricate. STL, OBJ și 3MF intră ca plase de triunghiuri (3MF și OBJ cu `.mtl` sau ZIP păstrează culorile, iar fețele pictate în slicer rămân pictate); rulează {{ui:editor.tool.makeExact}} pe plase tehnice pentru a reconstrui fețe exacte. Pentru contururi 2D, DXF importă forme închise de 4 mm înălțime cu găuri separate și arce reale, SVG devine un corp de schiță editabil de 4 mm, iar imaginile PNG/JPG sunt trasate în schițe.
+
+Mai mult: [Importul](chapter:files-and-saving#importul)
 
 ### „Simplificare plasă” sau „Fă exact”: care dintre ele?
 
@@ -366,6 +390,12 @@ Un grup redimensionat întinde tot ce conține, ca și cum ar fi desenat pe cauc
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### De ce își păstrează filetul meu aceeași mărime când măresc un grup?
+
+Un filet într-o placă sau fără un perete rotund în jurul lui își păstrează mărimea, ca șurubul să se potrivească în continuare. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește în diametru odată cu el când mărești grupul la fel în ambele direcții transversale pe axă. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Dacă vrei să alegi tu diametrul, deschide grupul sau degrupează-l, selectează filetul și scrie diametrul.
+
+Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### De ce cilindrul meu rămâne rotund când trag de o latură?
 
 Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, unul înfășurat, tăiat în felie sau grupat, ori unul transformat deja într-o plasă, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.
@@ -436,7 +466,7 @@ Mai mult: [Linii de construcție](chapter:sketches#construction-lines)
 
 ### Cât de înalt este un corp dintr-o schiță și cum schimb asta?
 
-Nu există un pas separat pentru ridicarea conturului. {{ui:sketch.extrude}} spune doar în ce se transformă conturul, iar {{ui:sketch.finishSketch}} construiește apoi corpul cu înălțimea de 10 mm. Selectează-l și schimbă {{ui:prop.height}} în proprietățile lui, ca la orice altă formă.
+Setează {{ui:sketch.extrudeHeight}} direct în bara din partea de sus a schiței (implicit 10 mm) înainte să faci clic pe {{ui:sketch.finishSketch}}. După aceea poți selecta oricând corpul și să modifici {{ui:prop.height}} în proprietățile lui, ca la orice altă formă.
 
 Mai mult: [Transformarea ei în corp](chapter:sketches#making-a-body-from-it)
 
@@ -464,6 +494,22 @@ Un model circular rotește copiile în jurul unui centru, iar distanța piesei f
 
 Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
 
+### Cum împart o piesă în mai mult de două bucăți?
+
+Selectează piesa, deschide {{ui:split.title}}, rămâi pe {{ui:split.modeSplit}} și setează {{ui:split.pieces}} la un număr de la 2 la 10. Toate tăieturile se fac deodată, la distanțe egale, și fiecare primește conectorii pe care i-ai ales. Dacă piesa este prea mare pentru imprimanta ta, alege în schimb {{ui:split.modeFit}}: taie în X, Y și Z deodată, în cât mai puține bucăți care încap pe platformă.
+
+Cu mai mult de două bucăți nu poți așeza fiecare tăietură manual. Pentru tăieturi în locurile dorite de tine, lasă {{ui:split.pieces}} la 2 și împarte, apoi selectează bucata pe care vrei s-o tai din nou și împarte-o în locul următor.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
+### Cum împart doar o parte dintr-un model, de exemplu pereții unei case fără acoperiș?
+
+{{ui:split.title}} taie doar ce este selectat, iar planul trece întotdeauna complet prin selecție. Dacă acoperișul este un obiect separat, selectează doar pereții și împarte-i; acoperișul rămâne întreg. Dacă ambele sunt într-un grup, fă clic mai întâi pe {{ui:editor.tool.ungroup}}.
+
+Dacă toată casa este un singur corp, desprinde mai întâi acoperișul: setează {{ui:split.orientation}} la **Z**, mută planul chiar sub acoperiș și împarte. Apoi selectează doar partea de jos și împarte-o unde vrei. Pentru o a doua tăietură care o intersectează pe prima, selectează ambele jumătăți.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
 ### Cum aleg ce jumătate a unei divizări primește știfturile?
 
 La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} și {{ui:split.connectors.snaps}}, cepurile, buza, pana sau lamelele stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul, canalul sau fanta intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura. O coadă de rândunică le schimbă singură la o tăietură în care jumătatea cu minus are loc pentru mai multe șanțuri decât jumătatea cu plus, ca la o piesă îngroșată doar pe o parte a tăieturii; așa fiecare tăietură își păstrează limbile.
@@ -475,6 +521,12 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessels}}). Setează ambele contururi pe {{ui:loft.round}}, dă bazei și părții de sus câte o lățime și o lungime proprii (cele două diametre ale tale), setează înălțimea și o {{ui:prop.loftWall}}, de exemplu 3 mm: corpul devine un tub deschis la ambele capete. {{ui:prop.loftTopWall}} dă părții de sus un perete propriu, decalajul și înclinarea părții de sus o înclină într-o parte, ca la un cioc de turnare, iar {{ui:prop.loftSegments}} stabilește cât de rotundă este.
 
 Mai mult: [Loft](chapter:threads-and-mechanics#loft)
+
+### Cum pun un model Voronoi pe un ou care se deschide?
+
+Așază un {{ui:shape.egg}}, alege jumătăți cu balama, filet, glisare, clic sau sparte la {{ui:prop.eggParts}} și activează {{ui:shell.openWall}} direct din setările oului — nu ai nevoie de {{ui:editor.tool.hollow}} deoarece jumătățile sunt deja goale. Inelul de îmbinare, prinderea, balamalele, limba, baza plată și gaura pentru șnur rămân pline, iar {{ui:shell.openWallSupportFree}} este activat implicit pentru printare fără suporturi.
+
+Mai mult: [Ou](chapter:shapes#ou)
 
 ### Cum modific un text după ce l-am înfășurat în jurul unui cilindru?
 
@@ -518,6 +570,12 @@ Desenează fiecare secțiune transversală (coastă) ca schiță separată sau i
 
 Mai mult: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersectia)
 
+### Pot tipări biblioteca de forme?
+
+Da. Secțiunea [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire) enumeră toate formele din bibliotecă, pe secțiuni, cu imaginea și numele lor. Butonul de deasupra tipărește fișa separat sau o salvează ca PDF, cu o linie sub fiecare formă pentru propriile notițe.
+
+Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?
@@ -544,7 +602,7 @@ Exportă 3MF. Fiecare corp își păstrează culoarea, iar un corp pictat în ma
 Orice alte două se pot uni sub {{ui:export.colors.combine}}: alege culoarea care dispare și pe cea în care se transformă. Asta elimină și o culoare pe care ai acoperit-o aproape peste tot, dar ale cărei ultime puncte rămase tot formau un filament separat.
 Imporți fișierul 3MF într-un proiect Bambu Studio deja deschis? Atunci Bambu Studio păstrează filamentele proiectului și pictează fețele pictate cu numerele din fișier: un roz care e filamentul 2 în fișier ajunge pe filamentul 2 al proiectului. De aceea, în fereastra de export alege pentru fiecare culoare numărul filamentului pe care se află în imprimanta ta. Designul păstrează aceste numere; un număr pe care nu îl ia nicio culoare devine în fișier un filament nefolosit, iar {{ui:export.colors.renumber}} readuce culorile în ordinea lor.
 
-Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF. Dacă straturi plate de culoare stau unul peste altul, mai bine le păstrați ca obiecte separate sau ca pachet: într-un grup, culoarea poate pătrunde în slicer în straturile de dedesubt.
+Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF. Dacă straturi plate de culoare stau unul peste altul, mai bine le păstrați ca obiecte separate sau ca pachet: într-un grup, culoarea poate pătrunde în slicer în straturile de dedesubt. STL nu conține niciodată culori; PrusaSlicer 2.9 citește culorile pictate din 3MF (până la 15), în timp ce Cura ignoră culorile 3MF și necesită schimbarea culorii la înălțimea stratului sau fișiere separate pentru fiecare culoare.
 
 Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
 
@@ -584,17 +642,42 @@ Selectează capacul sau cutia lui și fă clic pe {{ui:editor.tool.clearance}}. 
 
 Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului)
 
+
+### Cum schimb un capac după ce am modificat deja cutia?
+
+Selectează cutia sau grupul în care se află și deschide din nou {{ui:editor.tool.lid}}: panoul pornește de la setările capacului. Schimbă ce dorești, de exemplu {{ui:lid.slideSide}}, și apasă {{ui:lid.apply}}: capacul este modificat în locul lui, găurile și celelalte piese rămân și nu se face un al doilea capac. Doar dacă degrupezi chiar grupul propriu al cutiei, capacul este făcut ca unul nou.
+
+Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis)
+
+### Balamale și încuietori pentru capace: pe care să o aleg?
+
+La balamalele din {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} se deschide cel mai mult și suportă cleme fără ax {{ui:lid.hingeSnap}} și capace împărțite, {{ui:lid.hingeStyle.flush}} ascunde balamaua în perete (deschidere de cca. 140°), iar {{ui:lid.hingeStyle.pivot}} rotește un capac încastrat pe pini laterali (cca. 95°). La încuietorile din {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} strânge cel mai ferm (ideal cu {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} se imprimă direct pe capac fără piese separate, iar clemele se imprimă și pe poziție cu {{ui:lid.latchInPlace}}. Dacă imprimi în PLA și deschizi des cutia, alege {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} sau {{ui:lid.latchStyle.hook}}, unde plasticul nu se îndoaie.
+
+Mai mult: [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis)
+
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 
 Piesa iese peste marginea platformei sau este mai înaltă decât poate construi imprimanta aleasă. Este doar un avertisment și poate fi închis. Alege-ți imprimanta în setări sau taie o piesă prea mare cu {{ui:editor.tool.split}}.
 
 Mai mult: [Când ceva nu încape](chapter:printing#when-something-does-not-fit)
 
+### Cum potrivesc și împart o placă de bază Gridfinity pentru sertarul și imprimanta mea?
+
+Alege imprimanta în {{ui:workspace.title}}, activează {{ui:prop.gridfinityLargePlate}} (până la 16 × 16 unități) și introdu dimensiunile interioare ale sertarului la {{ui:prop.gridfinityDrawerWidth}} și {{ui:prop.gridfinityDrawerDepth}}: layerling umple sertarul cu unități întregi de 42 mm și margine plină minus 0,5 mm joc. Apoi apasă {{ui:inspector.gridfinitySplit}} pentru a tăia placa pe liniile celulelor în cât mai puține piese care încap pe pat, unite prin chei {{ui:prop.gridfinitySwallowtail}}, cleme {{ui:prop.gridfinityClipNotches}} sau îmbinări {{ui:prop.gridfinityPuzzle}} fără piese separate. Bifează {{ui:inspector.gridfinitySplitOwnPlates}} pentru a pune fiecare piesă pe propria placă și {{ui:inspector.gridfinitySplitStaggered}} sau {{ui:inspector.gridfinitySplitStrips}} acolo unde sunt disponibile.
+
+Mai mult: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### De ce se lasă în sus găurile din lateralul unei piese printate?
 
 O gaură așezată orizontal trebuie acoperită printr-un pod la partea de sus, iar filamentul se lasă acolo. O gaură cu vârf în partea de sus evită asta, fiindcă fiecare strat se sprijină pe cel de dedesubt. Pentru o singură gaură, adaugă forma {{ui:shape.teardrop}}, transform-o în gaură și grupeaz-o cu piesa. Pentru multe găuri, deschide {{ui:holePattern.title}} și alege {{ui:holePattern.form.teardrop}} la {{ui:holePattern.form}}.
 
 Mai mult: [Gaura în formă de picătură](chapter:threads-and-mechanics#teardrop-hole)
+
+### De ce avertizează unealta de matrițe despre decupări inverse (undercuts) și ce pot face?
+
+O decupare inversă este un loc unde modelul este mai lat deasupra liniei de separație decât dedesubt, astfel că o piesă rigidă nu poate ieși dintr-o matriță rigidă. {{ui:editor.tool.mold}} colorează aceste zone cu roșu pe model și {{ui:mold.direction.auto}} alege direcția de deschidere cu cele mai puține blocaje (poți înclina și liber cu {{ui:mold.direction.free}}). Dacă un {{ui:mold.kind.twoPart}} tot se blochează, mută {{ui:mold.parting}} în zona cea mai lată, rotește modelul, treci la {{ui:mold.pieces.four}} pentru adâncituri pe toate laturile sau alege o matriță flexibilă din silicon ({{ui:mold.kind.box}} sau {{ui:mold.kind.skin}}).
+
+Mai mult: [Matrițe și matrițe de ștanțare](chapter:edges-and-hollowing#matrite-si-matrite-de-stantare)
 
 ## Despre layerling
 
@@ -629,6 +712,6 @@ Mai mult: [Raportarea unei erori](chapter:files-and-saving#reporting-a-bug) și 
 
 ### De unde pot descărca logoul layerling?
 
-Simbolul, logoul cu nume pentru fundaluri deschise și închise și pictograma aplicației sunt disponibile ca SVG, PNG transparent și într-o singură arhivă ZIP pe [pagina cu logouri](/logos.html?lang=ro). Le poți folosi în videoclipuri, tutoriale, articole sau postări pe forumuri despre layerling.
+Simbolul, logoul cu nume pentru fundaluri deschise și închise și pictograma aplicației sunt disponibile ca SVG, PNG transparent și într-o singură arhivă ZIP pe [pagina cu logouri](/logos.html?lang=ro). Le poți folosi în videoclipuri, tutoriale, articole sau postări pe forumuri despre layerling. Pe aceeași pagină sunt și bannere de profil, de exemplu pentru MakerWorld, și insigne „Made in layerling.com” pentru colțul fotografiilor cu modele.
 
 Mai mult: [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)

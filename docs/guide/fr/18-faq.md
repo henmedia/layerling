@@ -64,7 +64,7 @@ Pour en savoir plus : [La fenêtre des réglages](chapter:view-and-workplane#la-
 
 ### Comment réutiliser des pièces dans d'autres designs ?
 
-Une pièce à placer dans de nombreux designs se range dans {{ui:myShapes.title}} : sélectionnez-la, ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Vous l'insérez ensuite dans n'importe quel design d'un clic ou en la faisant glisser. Si les pièces sélectionnées doivent plutôt former un design à part, point de départ d'autre chose, utilisez {{ui:newFromSelection.command}} ; le design ouvert reste tel quel.
+Une pièce à placer dans de nombreux designs se range dans {{ui:myShapes.title}} : sélectionnez-la, ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Vous l'insérez ensuite dans n'importe quel design d'un clic ou en la faisant glisser. Si les pièces sélectionnées doivent plutôt former un design à part, point de départ d'autre chose, utilisez {{ui:newFromSelection.command}} (ou [[Maj]]/[[Ctrl]]+clic sur le bouton plus) ; vous pouvez laisser le design ouvert inchangé, en retirer les pièces copiées ou ouvrir le nouveau design tout de suite.
 
 Pour en savoir plus : [Formes personnalisées](chapter:shapes#formes-personnalisees), [Nouveau design depuis la sélection](chapter:shapes#nouveau-design-depuis-la-selection)
 
@@ -106,9 +106,15 @@ Elle arrive toute seule. Une page ouverte remarque une nouvelle version et affic
 
 Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
 
+### Comment héberger layerling sur mon propre ordinateur ou serveur ?
+
+Il existe un démarrage rapide en une ligne pour Windows et Mac, une image Docker prête à l'emploi (`henmedia/layerling` sur Docker Hub et `ghcr.io/henmedia/layerling` pour amd64 et arm64) ainsi qu'un export statique pour tout serveur web. Servez l'export statique à la racine d'une adresse (pas dans un sous-dossier ni ouvert directement depuis le disque) ; avec un dossier `store` accessible en écriture et PHP, il offre aussi un stockage partagé. Sous Docker ou Node, `LAYERLING_SHARED_PROJECTS_DIR` active le stockage serveur partagé, et une copie locale fournit aussi le pont MCP pour les outils d'IA.
+
+Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
+
 ### Quels navigateurs et quelles tablettes conviennent ?
 
-Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ.
+Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ. Sur tablette, un appui long ouvre le menu contextuel avec {{ui:contextMenu.selectMultiple}}, deux doigts zooment et déplacent la vue, et {{ui:camera.touchRotate}} ainsi que le bouton des poignées tactiles dans la barre de vue évitent les déplacements involontaires ; un Apple Pencil ou un S Pen est plus précis que le doigt. Sur iPad ou iPhone, installez layerling via Partager → « Sur l'écran d'accueil » afin que la règle des sept jours de Safari ne supprime pas vos projets.
 
 Pour en savoir plus : [Doigts et stylet](chapter:tablet-and-touch#doigts-et-stylet)
 
@@ -120,7 +126,7 @@ Pour en savoir plus : [La barre de vue](chapter:view-and-workplane#the-view-bar)
 
 ### Ma souris 3D n'est pas reconnue ou tourne à l'envers. Que faire ?
 
-Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés. Dans Firefox et Safari, ou avec 3DxWare, le pilote de 3Dconnexion, cochez plutôt {{ui:workspace.spaceMouse3dx}} : 3DxWare déplace alors la vue dans tous les navigateurs, et les boutons de la souris peuvent lancer des commandes de layerling, réglées dans les paramètres de 3DxWare.
+Dans Chrome ou Edge, ouvrez les réglages, cliquez sous {{ui:workspace.controls}} sur {{ui:workspace.spaceMouseConnect}} et choisissez l'appareil ; il ne faut le faire qu'une fois. Certaines souris 3D sont aussi reconnues par le navigateur comme une manette de jeu : layerling l'utilise alors dès que vous bougez le capuchon, sans ce clic. Une direction à l'envers se coche sous le bouton ; chacune des deux méthodes garde ses cases à part. Les boutons supplémentaires de la souris ne sont pas utilisés. Dans Firefox et Safari, ou avec 3DxWare, le pilote de 3Dconnexion, cochez plutôt {{ui:workspace.spaceMouse3dx}} : 3DxWare déplace alors la vue dans tous les navigateurs, et les boutons de la souris peuvent lancer des commandes de layerling, réglées dans les paramètres de 3DxWare. La vue reste toujours horizontale : incliner le capuchon vers la gauche ou la droite ne la déplace donc pas.
 
 Pour en savoir plus : [Se déplacer](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:vi
 [[Q]] masque les cotes et [[Maj+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilisez {{ui:detail.title}} dans la barre de vue.
 
 Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
+
+### Comment déplacer une forme verticalement vers le haut ou le bas avec les touches fléchées ?
+
+Sélectionnez la forme et appuyez sur [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] sur Mac) pour la monter ou l'abaisser, quelle que soit la vue. Sur la plaque de base, c'est tout droit vers le haut et le bas ; sur un plan de travail que vous avez posé, le déplacement se fait perpendiculairement à ce plan. Sans [[Ctrl]], les touches fléchées déplacent la forme sur le plan de travail et suivent la vue : [[↑]] l'éloigne toujours de vous. Vue de dessus (cube de vue en haut à gauche, « Haut »), elles correspondent exactement aux directions de l'écran.
+
+Pour en savoir plus : [Déplacer au clavier](chapter:shapes#deplacer-au-clavier)
 
 ### Puis-je déplacer les panneaux d'outils ou les menus sur un deuxième écran ?
 
@@ -211,6 +223,12 @@ Pour en savoir plus : [Ce que l'IA peut faire](chapter:ai-with-mcp#ce-que-l-ia-p
 Un STL est un maillage de triangles, et un très grand maillage ralentit l'éditeur, occupe beaucoup de mémoire et rend l'enregistrement lent. layerling le signale après l'import à partir de 400 000 triangles dans un maillage, ou d'un million dans l'ensemble du design. Simplifiez d'abord le maillage, importez seulement les parties dont vous avez besoin, ou construisez la pièce avec les formes de layerling.
 
 Pour en savoir plus : [Gros maillages](chapter:files-and-saving#gros-maillages)
+
+### Pourquoi les textures de surface sont-elles longues ou ralentissent-elles mon projet ?
+
+{{ui:inspector.surfaceTexture}} subdivise le corps en un maillage dense (jusqu'à 600 000 triangles), et chaque étape d'historique conserve une copie de ce maillage en mémoire. Appliquez la texture uniquement sur les faces visibles avec {{ui:inspector.surfaceFacesPick}} (les autres gardent peu de triangles), choisissez un {{ui:inspector.surfaceSpacing}} plus large ou un {{ui:inspector.surfaceDetail}} moindre, et appliquez-la en dernier après les découpes et arrondis. Pour garder la vue 3D fluide, activez {{ui:workspace.fastMode}} dans les réglages.
+
+Pour en savoir plus : [Une texture de surface](chapter:shapes#une-texture-de-surface)
 
 ### Pourquoi manque-t-il des étapes dans mon historique ?
 
@@ -279,6 +297,12 @@ Le navigateur n'a pas pu démarrer WebGL, qui dessine la vue 3D. La cause se tro
 Pour en savoir plus : [Quand layerling semble lent](chapter:view-and-workplane#quand-layerling-semble-lent)
 
 ## Modèles importés
+
+### En venant d'un autre logiciel CAO : quels formats puis-je importer et qu'est-ce qui est conservé ?
+
+Importez en STEP dès que votre logiciel CAO l'exporte : le STEP apporte une géométrie CAO exacte (congés, chanfreins et faces courbes fonctionnent directement), les noms des pièces, les couleurs et les assemblages sous forme de lots imbriqués. STL, OBJ et 3MF arrivent en maillages de triangles (3MF et OBJ avec `.mtl` ou ZIP gardent les couleurs, et les faces peintes dans le trancheur restent peintes) ; utilisez {{ui:editor.tool.makeExact}} sur les pièces techniques pour retrouver des faces exactes. Pour la 2D, DXF importe les contours fermés sur 4 mm de haut avec trous séparés et vrais arcs, SVG devient un corps d'esquisse modifiable de 4 mm, et PNG/JPG sont vectorisés en esquisses.
+
+Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
 ### « Simplifier le maillage » ou « Rendre exact » : lequel choisir ?
 
@@ -366,6 +390,12 @@ Un groupe que l'on redimensionne étire tout ce qu'il contient, comme si c'étai
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
+### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
+
+Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.
+
+Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
+
 ### Pourquoi mon cylindre reste-t-il rond quand je tire sur un côté ?
 
 Un cylindre n'a qu'un diamètre : chaque poignée change donc les deux côtés à la fois, que {{ui:inspector.keepProportions}} soit activé ou non. Pour un ovale, sélectionnez le cylindre et cliquez sur {{ui:inspector.makeEllipse}} dans ses propriétés : il devient une {{ui:shape.ellipse}}, le même corps, dont vous réglez ensuite la longueur et la largeur séparément. Un cylindre avec un chanfrein, un congé ou une paroi, un cylindre enroulé, coupé en part ou groupé, ou déjà converti en maillage, ne peut pas être changé ainsi ; prenez alors l'{{ui:shape.ellipse}} dès le départ.
@@ -436,7 +466,7 @@ Pour en savoir plus : [Lignes de construction](chapter:sketches#lignes-de-constr
 
 ### Quelle est la hauteur d'un corps issu d'un croquis, et comment la changer ?
 
-Il n'y a pas d'étape à part pour tirer le contour vers le haut. {{ui:sketch.extrude}} indique seulement ce que devient le contour, puis {{ui:sketch.finishSketch}} crée le corps avec 10 mm de hauteur. Sélectionnez-le et changez {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
+Réglez {{ui:sketch.extrudeHeight}} directement dans la barre en haut de l'esquisse (10 mm par défaut) avant de cliquer sur {{ui:sketch.finishSketch}}. Ensuite, vous pouvez aussi sélectionner le corps et modifier {{ui:prop.height}} dans ses propriétés, comme pour toute autre forme.
 
 Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
 
@@ -464,6 +494,22 @@ Un motif circulaire fait tourner les copies autour d'un centre, et la distance e
 
 Plus : [Motifs : rangée et cercle](chapter:select-and-arrange#motifs-rangee-et-cercle)
 
+### Comment diviser une pièce en plus de deux morceaux ?
+
+Sélectionnez la pièce, ouvrez {{ui:split.title}}, restez sur {{ui:split.modeSplit}} et réglez {{ui:split.pieces}} sur un nombre de 2 à 10. Toutes les coupes se font d'un coup à intervalles égaux, et chacune reçoit les connecteurs que vous avez définis. Si la pièce est trop grande pour votre imprimante, choisissez plutôt {{ui:split.modeFit}} : cela coupe en X, Y et Z à la fois, en aussi peu de morceaux que possible pour tenir sur le plateau.
+
+Avec plus de deux morceaux, vous ne pouvez pas placer chaque coupe à la main. Pour des coupes aux endroits de votre choix, laissez {{ui:split.pieces}} sur 2 et divisez, puis sélectionnez le morceau à recouper et divisez-le à l'endroit suivant.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
+### Comment diviser seulement une partie d'un modèle, par exemple les murs d'une maison sans le toit ?
+
+{{ui:split.title}} ne coupe que ce qui est sélectionné, et le plan le traverse toujours entièrement. Si le toit est un objet à part, sélectionnez uniquement les murs et divisez-les ; le toit reste entier. Si les deux sont dans un groupe, cliquez d'abord sur {{ui:editor.tool.ungroup}}.
+
+Si la maison est un seul corps, séparez d'abord le toit : réglez {{ui:split.orientation}} sur **Z**, placez le plan juste sous le toit et divisez. Sélectionnez ensuite uniquement la partie inférieure et divisez-la où vous voulez. Pour une deuxième coupe qui croise la première, sélectionnez les deux moitiés.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
 
 Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} et {{ui:split.connectors.snaps}}, les tenons, la lèvre, la languette ou les ailettes se trouvent toujours sur la moitié derrière la flèche du plan de coupe (la moitié moins), et les trous, le logement, la rainure ou la fente dans la moitié vers laquelle pointe la flèche (la moitié plus). Cliquez sur {{ui:split.swapSides}} dans la fenêtre {{ui:split.title}} pour retourner le plan de 180° sur place : les deux moitiés échangent leurs rôles sans déplacer la coupe. Une queue d’aronde les échange d’elle-même pour une coupe où la moitié marquée d’un moins a la place pour plus de rainures que la moitié marquée d’un plus, comme sur une pièce épaissie d’un seul côté de la coupe ; ainsi chaque coupe garde ses tenons.
@@ -475,6 +521,12 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.section.vessels}}). Réglez les deux contours sur {{ui:loft.round}}, donnez au bas et au haut leur propre largeur et longueur (vos deux diamètres), réglez la hauteur et une {{ui:prop.loftWall}}, 3 mm par exemple : le corps devient un tube ouvert aux deux bouts. {{ui:prop.loftTopWall}} donne au haut sa propre paroi, le décalage et l'inclinaison du haut le penchent de côté, comme pour un bec verseur, et {{ui:prop.loftSegments}} règle son arrondi.
 
 Pour en savoir plus : [Transition](chapter:threads-and-mechanics#transition)
+
+### Comment mettre un motif de Voronoï sur un œuf qui s'ouvre ?
+
+Placez un {{ui:shape.egg}}, choisissez des moitiés à charnière, à visser, à emboîter, à clipser ou cassées sous {{ui:prop.eggParts}}, puis activez {{ui:shell.openWall}} directement dans les réglages de l'œuf — inutile d'utiliser {{ui:editor.tool.hollow}}, les moitiés sont déjà creuses. L'anneau de jointure, l'assemblage, les charnons, la languette, la base plate et le trou de ficelle restent pleins, et {{ui:shell.openWallSupportFree}} est activé par défaut pour imprimer sans supports.
+
+Pour en savoir plus : [Œuf](chapter:shapes#uf)
 
 ### Comment modifier un texte après l’avoir enroulé autour d’un cylindre ?
 
@@ -518,6 +570,12 @@ Dessinez chaque section (couple) comme une esquisse à part ou importez-la en SV
 
 Pour en savoir plus : [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### Puis-je imprimer la bibliothèque de formes ?
+
+Oui. La section [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il) regroupe toutes les formes de la bibliothèque dans leurs sections avec leur image et leur nom. Le bouton au-dessus imprime la fiche seule ou l'enregistre en PDF, avec une ligne sous chaque forme pour vos propres notes.
+
+Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?
@@ -544,7 +602,7 @@ Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs c
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisissez la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 Vous importez le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisissez donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans votre imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
 
-Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Maj+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
+Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Maj+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur. Le format STL ne transporte jamais de couleurs ; PrusaSlicer 2.9 lit les couleurs peintes 3MF (jusqu'à 15), tandis que Cura ignore les couleurs 3MF et demande un changement de filament par hauteur de couche ou un fichier séparé par couleur.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 
@@ -584,17 +642,42 @@ Sélectionnez le couvercle ou sa boîte et cliquez sur {{ui:editor.tool.clearanc
 
 Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu)
 
+
+### Comment modifier un couvercle après avoir déjà modifié la boîte ?
+
+Sélectionnez la boîte ou le groupe qui la contient et ouvrez de nouveau {{ui:editor.tool.lid}} : le panneau reprend les réglages du couvercle. Modifiez ce que vous souhaitez, par exemple {{ui:lid.slideSide}}, puis cliquez sur {{ui:lid.apply}} : le couvercle est modifié sur place, les trous et autres pièces restent en place et aucun second couvercle n'est créé. Ce n'est que si vous dissociez le propre groupe de la boîte que le couvercle est recréé comme un nouveau.
+
+Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-hollowing#un-couvercle-pour-un-corps-ouvert)
+
+### Charnières et fermoirs de couvercle : lequel choisir ?
+
+Pour les charnières sous {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} ouvre le plus largement et prend en charge les clips sans axe {{ui:lid.hingeSnap}} et les couvercles divisés, {{ui:lid.hingeStyle.flush}} dissimule les charnons dans la paroi (ouverture d'environ 140°) et {{ui:lid.hingeStyle.pivot}} fait pivoter un couvercle encastré sur deux axes latéraux (environ 95°). Pour les fermoirs sous {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} serre le plus fort (idéal avec {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} s'imprime directement sur le couvercle sans pièce détachée et les clips s'impriment aussi en place avec {{ui:lid.latchInPlace}}. Si vous imprimez en PLA et ouvrez souvent la boîte, choisissez {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} ou {{ui:lid.latchStyle.hook}}, qui tiennent sans fléchir le plastique.
+
+Pour en savoir plus : [Un couvercle pour un corps ouvert](chapter:edges-and-hollowing#un-couvercle-pour-un-corps-ouvert)
+
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 
 La pièce dépasse du bord du plateau ou est plus haute que ce que peut construire l'imprimante choisie. Ce n'est qu'une indication, que l'on peut fermer. Choisissez votre imprimante dans les paramètres, ou découpez une pièce trop grande avec {{ui:editor.tool.split}}.
 
 Pour en savoir plus : [Quand quelque chose ne va pas](chapter:printing#quand-quelque-chose-ne-va-pas)
 
+### Comment ajuster et découper une plaque de base Gridfinity pour mon tiroir et mon imprimante ?
+
+Choisissez votre imprimante dans {{ui:workspace.title}}, activez {{ui:prop.gridfinityLargePlate}} (jusqu'à 16 × 16 unités) et saisissez les dimensions intérieures du tiroir sous {{ui:prop.gridfinityDrawerWidth}} et {{ui:prop.gridfinityDrawerDepth}} : layerling le remplit d'unités entières de 42 mm et d'une bordure pleine moins 0,5 mm de jeu. Cliquez ensuite sur {{ui:inspector.gridfinitySplit}} pour découper la plaque le long des cellules en un minimum de morceaux adaptés au plateau, assemblés par clés {{ui:prop.gridfinitySwallowtail}}, clips {{ui:prop.gridfinityClipNotches}} ou onglets {{ui:prop.gridfinityPuzzle}} sans pièce séparée. Cochez {{ui:inspector.gridfinitySplitOwnPlates}} pour placer chaque morceau sur son propre plateau, ainsi que {{ui:inspector.gridfinitySplitStaggered}} ou {{ui:inspector.gridfinitySplitStrips}} lorsqu'ils sont proposés.
+
+Pour en savoir plus : [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Pourquoi les trous sur le côté d'une pièce s'affaissent-ils en haut ?
 
 Un trou couché doit être ponté en haut, et le filament s'y affaisse. Un trou avec une pointe en haut l'évite, car chaque couche repose sur celle du dessous. Pour un seul trou, ajoutez la forme {{ui:shape.teardrop}}, faites-en un trou et groupez-la avec la pièce. Pour beaucoup de trous, ouvrez {{ui:holePattern.title}} et choisissez {{ui:holePattern.form.teardrop}} sous {{ui:holePattern.form}}.
 
 En savoir plus : [Goutte d'eau](chapter:threads-and-mechanics#goutte-d-eau)
+
+### Pourquoi l'outil de moule signale-t-il des contre-dépouilles, et que faire ?
+
+Une contre-dépouille est un endroit où le modèle est plus large au-dessus du plan de joint qu'en dessous, empêchant un tirage rigide de sortir d'un moule rigide. {{ui:editor.tool.mold}} colore les contre-dépouilles en rouge et {{ui:mold.direction.auto}} choisit le sens d'ouverture qui en comporte le moins (vous pouvez aussi incliner librement avec {{ui:mold.direction.free}}). Si un {{ui:mold.kind.twoPart}} reste bloqué, déplacez {{ui:mold.parting}} sur la ligne la plus large, tournez le modèle, passez à {{ui:mold.pieces.four}} pour des creux sur tous les côtés, ou choisissez un moule souple en silicone ({{ui:mold.kind.box}} ou {{ui:mold.kind.skin}}).
+
+Pour en savoir plus : [Moules et matrices](chapter:edges-and-hollowing#moules-et-matrices)
 
 ## À propos de layerling
 
@@ -629,6 +712,6 @@ Pour en savoir plus : [Signaler un bug](chapter:files-and-saving#signaler-un-bug
 
 ### Où puis-je télécharger le logo layerling ?
 
-Le symbole, le logo avec le nom pour fonds clairs et sombres et l’icône de l’application sont disponibles en SVG, en PNG transparent et dans une archive ZIP sur la [page des logos](/logos.html?lang=fr). Vous pouvez les utiliser dans des vidéos, des tutoriels, des articles ou des messages de forum à propos de layerling.
+Le symbole, le logo avec le nom pour fonds clairs et sombres et l’icône de l’application sont disponibles en SVG, en PNG transparent et dans une archive ZIP sur la [page des logos](/logos.html?lang=fr). Vous pouvez les utiliser dans des vidéos, des tutoriels, des articles ou des messages de forum à propos de layerling. La même page propose aussi des bannières de profil, par exemple pour MakerWorld, et des badges « Made in layerling.com » pour le coin de vos photos de modèles.
 
 Pour en savoir plus : [Aide et commentaires](chapter:offline-and-install#aide-et-commentaires)

@@ -46,6 +46,8 @@ A key the editor already uses, one the browser keeps for itself (such as [[Ctrl]
 
 ## Interactive Help
 
+= Click any button, field or handle to see a short explanation and open its section in the guide ([[Shift]]+[[F1]]).
+
 Cannot find where to read about a button or a field? Let the program take you there. Click the question mark in the {{ui:editor.group.help}} area, or press [[Shift]]+[[F1]]. The pointer turns into a question mark, and whatever lies under it is outlined.
 
 - Click a button, a field, a switch, a handle, a group of the ribbon or the title bar of a window. It does **not** do what it normally does. A small window opens instead, with the name of the element, a short summary of the part of this guide that is about it, up to two more places that mention it, and {{ui:interactiveHelp.open}}.

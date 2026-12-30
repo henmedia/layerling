@@ -222,7 +222,7 @@ function manifoldVolOf(runtime: Awaited<ReturnType<typeof getManifoldRuntime>>, 
   }
 }
 
-async function openEditor(bodies: WorkplaneShape[]) {
+async function openEditor(bodies: WorkplaneShape[], extraProps: Record<string, unknown> = {}) {
   const { LayerlingEditor } = await import("@/components/LayerlingEditor");
   const { canonicalizeShape } = await import("@/lib/workplaneShapes");
   const { editorHistoryEntry } = await import("@/lib/editorHistory");
@@ -248,7 +248,7 @@ async function openEditor(bodies: WorkplaneShape[]) {
   await act(async () => root!.render(createElement(LayerlingEditor, {
     projectId: "p-gp40-04-rand", projectName: "RandomSessions", projectRevision: 1, initialShapes: initial,
     initialHistory: [editorHistoryEntry(initial, [], [], horizontalPlacementWorkplane())], initialHistoryIndex: 0,
-    initialAttachments: [], initialAssets: [], onHome: () => {}, onProjectShapesChange: () => {},
+    initialAttachments: [], initialAssets: [], onHome: () => {}, onProjectShapesChange: () => {}, ...extraProps,
   } as never)));
   let count = 0;
   const run = async (action: string, params: object = {}) => {
@@ -615,5 +615,117 @@ describe("audit gp40-04: seeded random editor sessions (Manifold kernel)", () =>
     // Verify the random sessions really reached diverse editor operations.
     expect(opSuccess.size).toBeGreaterThanOrEqual(10);
     expect(opSuccess.get("create") ?? 0).toBeGreaterThanOrEqual(6);
+  });
+
+  it("enforces deep-equal undo/redo across post-GP40 commands and transform laws (incl. stretched groups)", async () => {
+    const createdProjects: unknown[] = [];
+    const editor = await openEditor([], {
+      onCreateProjectFromState: async (state: unknown) => {
+        createdProjects.push(state);
+        return { projectId: `p-new-${createdProjects.length}` };
+      },
+    });
+    const assertUndoRedoExact = async (label: string, fn: () => Promise<Answer | void>, checkSelection = true) => {
+      const before = await editor.getScene();
+      const beforeShapes = JSON.stringify(before.rawShapes);
+      const beforeSel = JSON.stringify(before.selectedIds);
+      const res = await fn();
+      if (res && !res.ok) throw new Error(`${label} failed: ${res.error}`);
+      const after = await editor.getScene();
+      const afterShapes = JSON.stringify(after.rawShapes);
+      const afterSel = JSON.stringify(after.selectedIds);
+      await editor.key("z", { ctrlKey: true });
+      const undone = await editor.getScene();
+      expect(JSON.stringify(undone.rawShapes), `${label}: undo shapes mismatch`).toBe(beforeShapes);
+      if (checkSelection) expect(JSON.stringify(undone.selectedIds), `${label}: undo selection mismatch`).toBe(beforeSel);
+      await editor.key("y", { ctrlKey: true });
+      const redone = await editor.getScene();
+      expect(JSON.stringify(redone.rawShapes), `${label}: redo shapes mismatch`).toBe(afterShapes);
+      if (checkSelection) expect(JSON.stringify(redone.selectedIds), `${label}: redo selection mismatch`).toBe(afterSel);
+      return { res, after };
+    };
+
+    try {
+      // 1. Hinged egg
+      const { after: eggAfter } = await assertUndoRedoExact("hinged_egg", () => editor.run("create_shape", { kind: "egg", x: -45, z: 0, width: 32, depth: 32, height: 42, eggParts: "hinge" }));
+      expect(eggAfter.rawShapes.find((s) => s.kind === "egg")?.eggParts).toBe("hinge");
+
+      // 2. Shelf connector
+      await assertUndoRedoExact("shelf_connector", () => editor.run("create_shape", { kind: "shelfConnector", x: 45, z: 0, width: 40, depth: 40, height: 40 }));
+
+      // 3. Bar along a measurement (bar_between_points)
+      await assertUndoRedoExact("bar_between_points", () => editor.run("bar_between_points", { from: { x: -10, z: -20, elevation: 0 }, to: { x: 25, z: -20, elevation: 15 }, diameter: 6 }));
+
+      // 4. Slotted profile bar + slot filler and snap-in strip (via ShapeInspector switches)
+      const { res: barRes } = await assertUndoRedoExact("slotted_bar", () => editor.run("create_shape", { kind: "profileBar", x: -20, z: 35, width: 20, depth: 50, height: 20, profileBarType: "slotted" }));
+      const barId = (barRes!.data!.object as { id: string }).id;
+      await editor.run("select_objects", { ids: [barId] });
+      await assertUndoRedoExact("profile_bar_fill", async () => {
+        const ctrl = capturedViewportProps.profileBarFill as { onSwitch?: (on: boolean) => void } | undefined;
+        expect(ctrl?.onSwitch).toBeTypeOf("function");
+        await act(async () => { ctrl!.onSwitch!(true); });
+      });
+      await assertUndoRedoExact("profile_bar_snap", async () => {
+        const ctrl = capturedViewportProps.profileBarSnap as { onSwitch?: (on: boolean) => void } | undefined;
+        expect(ctrl?.onSwitch).toBeTypeOf("function");
+        await act(async () => { ctrl!.onSwitch!(true); });
+      });
+
+      // 5. Building plates (add + move_objects + remove with undo/redo)
+      const plateBoxId = ((await editor.run("create_shape", { kind: "box", x: 15, z: 35, elevation: 0, width: 24, depth: 24, height: 18 })).data!.object as { id: string }).id;
+      expect((await editor.run("build_plates", { action: "add", name: "Second" })).ok).toBe(true);
+      await assertUndoRedoExact("plate_move_objects", () => editor.run("build_plates", { action: "move_objects", ids: [plateBoxId], plate: 2 }));
+      await assertUndoRedoExact("plate_remove", () => editor.run("build_plates", { action: "remove", plate: 2 }));
+
+      // 6. New design from editor (remove: true creates an undoable step)
+      await assertUndoRedoExact("new_design_from_selection", () => editor.run("new_design_from_selection", { ids: [plateBoxId], name: "Extracted", remove: true }));
+      expect(createdProjects.length).toBeGreaterThanOrEqual(1);
+
+      // 9. Transform laws: move +x/-x, mirror twice, align twice, group/ungroup, scale 200%->50% on stretched group
+      const t1 = ((await editor.run("create_shape", { kind: "box", x: -12, z: -45, width: 16, depth: 12, height: 10, rotation: 25 })).data!.object as { id: string }).id;
+      const t2 = ((await editor.run("create_shape", { kind: "box", x: 14, z: -40, width: 10, depth: 18, height: 14 })).data!.object as { id: string }).id;
+      const digOf = async (id: string) => shapeDigest((await editor.getScene()).rawShapes.find((s) => s.id === id)!);
+
+      // Move by +x then -x = nothing changed
+      const t1Start = await digOf(t1);
+      await editor.run("update_object", { id: t1, x: -12 + 17.5 });
+      await editor.run("update_object", { id: t1, x: -12 });
+      expect(compareDigests([t1Start], [await digOf(t1)], "move_roundtrip")).toBeNull();
+
+      // Mirror twice = nothing changed
+      await editor.run("select_objects", { ids: [t1] });
+      await editor.mirror("x");
+      await editor.mirror("x");
+      expect(compareDigests([t1Start], [await digOf(t1)], "mirror_twice")).toBeNull();
+
+      // Align twice = once
+      await editor.run("align_objects", { ids: [t1, t2], axis: "z", target: "max" });
+      const afterAlign1 = [(await digOf(t1)), (await digOf(t2))];
+      await editor.run("align_objects", { ids: [t1, t2], axis: "z", target: "max" });
+      const afterAlign2 = [(await digOf(t1)), (await digOf(t2))];
+      expect(compareDigests(afterAlign1, afterAlign2, "align_twice")).toBeNull();
+
+      // Group -> stretch -> scale 200% -> scale 50% = nothing changed, and group -> ungroup = same bodies in same place
+      const preGroup = [(await digOf(t1)), (await digOf(t2))];
+      const grpRes = await editor.run("group_objects", { ids: [t1, t2] });
+      expect(grpRes.ok).toBe(true);
+      const grpId = (grpRes.data!.object as { id: string }).id;
+      const ungrpRes = await editor.run("ungroup_objects", { ids: [grpId] });
+      expect(ungrpRes.ok).toBe(true);
+      const ungrpIds = (ungrpRes.data!.objects as { id: string }[]).map((o) => o.id);
+      const afterUngrp = await Promise.all(ungrpIds.map(digOf));
+      expect(afterUngrp.map((d) => d.bounds)).toEqual(preGroup.map((d) => d.bounds));
+
+      // Re-group, stretch unevenly, then scale 200% and back to 50%
+      const grp2Id = ((await editor.run("group_objects", { ids: ungrpIds })).data!.object as { id: string }).id;
+      const grp2Before = (await editor.getScene()).rawShapes.find((s) => s.id === grp2Id)!;
+      expect((await editor.run("update_object", { id: grp2Id, width: (grp2Before.width ?? 20) * 1.4, depth: (grp2Before.depth ?? 20) * 0.8 })).ok).toBe(true);
+      const stretchedDigest = await digOf(grp2Id);
+      expect((await editor.run("scale_objects", { ids: [grp2Id], percent: 200, mode: "together" })).ok).toBe(true);
+      expect((await editor.run("scale_objects", { ids: [grp2Id], percent: 50, mode: "together" })).ok).toBe(true);
+      expect(compareDigests([stretchedDigest], [await digOf(grp2Id)], "scale_200_50_stretched_group")).toBeNull();
+    } finally {
+      await editor.close();
+    }
   });
 });

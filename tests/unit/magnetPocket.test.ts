@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SIZES, magnetPocketMeasures, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
+import { changeMagnetPocketSpec, CUSTOM_MAGNET_SIZE, MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SIZES, MAGNET_POCKET_START_GAPS, magnetPocketMeasures, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
 import { connectorFootprint, normalizeSplitConnectorOptions, SPLIT_CONNECTOR_KINDS } from "@/lib/splitConnectors";
 
 describe("magnet pockets", () => {
@@ -78,5 +78,29 @@ describe("magnet pockets", () => {
     expect(low.chamfer).toBeCloseTo(0.35, 9);
     expect(magnetPocketMeasures(normalizeMagnetPocketSpec({ height: 2, chamfer: 1 })).chamfer).toBe(1);
     expect(magnetPocketMeasures(normalizeMagnetPocketSpec({})).chamfer).toBe(0);
+  });
+
+  it("start with room for a round one and with a press fit for a six-sided one (Discussion #2963)", () => {
+    expect(normalizeMagnetPocketSpec({ shape: "round" }).gap).toBe(0.1);
+    expect(normalizeMagnetPocketSpec({ shape: "hex" }).gap).toBe(-0.05);
+    expect(normalizeMagnetPocketSpec({ shape: "hex", gap: null }).gap).toBe(-0.05);
+    expect(normalizeMagnetPocketSpec({ shape: "hex", gap: 0 }).gap).toBe(0);
+  });
+
+  it("take each shape's own room along when the shape is changed in the window", () => {
+    let state = { spec: MAGNET_POCKET_DEFAULTS, gaps: MAGNET_POCKET_START_GAPS };
+    const change = (patch: Partial<typeof state.spec>) => { state = changeMagnetPocketSpec(state.spec, { ...state.spec, ...patch }, state.gaps); };
+    change({ shape: "hex" });
+    expect(state.spec).toEqual({ ...MAGNET_POCKET_DEFAULTS, shape: "hex", gap: -0.05 });
+    change({ gap: -0.1 });
+    change({ diameter: 8, well: false });
+    change({ shape: "round" });
+    expect(state.spec).toMatchObject({ shape: "round", gap: 0.1, diameter: 8, well: false });
+    change({ gap: 0.2 });
+    change({ shape: "hex" });
+    expect(state.spec.gap).toBe(-0.1);
+    change({ shape: "round" });
+    expect(state.spec.gap).toBe(0.2);
+    expect(MAGNET_POCKET_START_GAPS).toEqual({ round: 0.1, hex: -0.05 });
   });
 });

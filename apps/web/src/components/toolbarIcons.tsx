@@ -38,6 +38,14 @@ export function ToolbarHomeIcon(props: IconProps) {
   );
 }
 
+export function ToolbarNewDesignIcon(props: IconProps) {
+  return (
+    <ToolbarVectorIcon {...props}>
+      <path d="M24 11v26M11 24h26" />
+    </ToolbarVectorIcon>
+  );
+}
+
 export function ToolbarCopyIcon(props: IconProps) {
   return (
     <ToolbarVectorIcon {...props}>

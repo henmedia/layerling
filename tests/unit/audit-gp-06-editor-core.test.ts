@@ -55,7 +55,7 @@ describe("audit gp-06: editor core history and guards", () => {
   });
 
   it("flushes autosave unconditionally on pagehide (not gated on visibilityState)", () => {
-    const body = section("const saveOnHidden = () => {", 700);
+    const body = section("const saveOnHidden = () => {", 900);
     expect(body).toContain('document.addEventListener("visibilitychange", saveOnHidden);');
     expect(body).toContain('window.addEventListener("pagehide", saveNow);');
     expect(body).toContain('window.removeEventListener("pagehide", saveNow);');

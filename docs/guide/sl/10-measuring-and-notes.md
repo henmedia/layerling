@@ -129,6 +129,8 @@ Opombe se shranijo v načrtu, ne pojavijo se v nobenem izvozu in jih lahko prika
 
 Referenčna točka je zgolj oznaka v prostoru, kot svinčnikova črta ali točka za zarisovanje v delavnici: ne spada k nobenemu telesu, nikoli se ne natisne in druge stvari se nanjo zaskočijo. Z desnim gumbom klikni na telo in izberi {{ui:contextMenu.markCenter}}, {{ui:contextMenu.markCorners}} ali {{ui:contextMenu.markMidpoints}}: točke se pokažejo na zgornji strani telesa (celotnega izbora, če si jih izbral več). {{ui:contextMenu.markFaceCenter}} namesto tega postavi točko na sredino ravne ploskve, na katero si kliknil z desno tipko, na primer na stranski ali čelni. Če je vrtišče nastavljeno, {{ui:contextMenu.markPivot}} postavi točko natanko nanj, da se sredina drugega dela zaskoči v točko, okoli katere se vrti izbor.
 
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
 - Povleci točko, da jo premakneš: zaskoči se na oglišča, sredine robov in ploskev teles, na njihova prava oglišča in na druge točke; drži [[Alt]], da jo pustiš prosto. Ali jo klikni, da vidiš njene koordinate in vpišeš nove; veljajo v nastavljeni enoti. Vsako kartico lahko za naslov povlečeš stran, če kaj zakriva, samo zase: druge ostanejo, kjer so, dvoklik na naslov pa jo vrne nazaj. Kartica, katere si se nazadnje dotaknil, stoji pred drugimi. **Izbriši vse** v kartici ali **Izbriši vse referenčne točke** v meniju z desnim klikom (na telesu ali na praznem mestu v 3D-pogledu) izbriše vse točke naenkrat. {{ui:common.delete}} jo odstrani.
 - Tudi merilni trak lahko označi točko: {{ui:camera.tapeMarkMiddle}}, napol polna oznaka na sredini meritve, jo postavi na njeno sredino, na primer v središče okrogle luknje. Od točke tudi meri: trak se zaskoči na referenčne točke kakor na oglišča.
 - Ko vlečeš obliko, se njeni robovi in sredina zaskočijo na točko, kot se zaskočijo na druge oblike ({{ui:workspace.objectSnap}}). Tudi kotno ravnilo se zaskoči na točke.
@@ -136,6 +138,8 @@ Referenčna točka je zgolj oznaka v prostoru, kot svinčnikova črta ali točka
 - Umetna inteligenca jih lahko postavi, našteje in odstrani z `layerling_add_reference_points`, `layerling_list_reference_points` in `layerling_remove_reference_points`.
 
 **Vodila:** Z desnim klikom na telo izberi {{ui:contextMenu.guideLine}}, da postaviš črtkane konstrukcijske črte vzporedno z enim ali več robovi zgornje ploskve, z odmikom v mm (pozitivno = navznoter, negativno = navzven, 0 = na robu). Vsako vodilo sega do robov aktivne plošče, se nikoli ne tiska in se prikaže ali skrije skupaj z referenčnimi točkami ({{ui:visibility.notes}}). Oblike med vlečenjem in spreminjanjem velikosti se z robovi in sredino pripnejo na vodila, presečišče dveh vodil pa deluje tudi kot točka pripenjanja. Klikni oranžno ročico vodila za ogled ali izbris, ali uporabi {{ui:contextMenu.removeAllGuideLines}}. AI jih lahko doda, prikaže in odstrani z `layerling_add_guide_lines`, `layerling_list_guide_lines` in `layerling_remove_guide_lines`.
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## Referenčne slike
 

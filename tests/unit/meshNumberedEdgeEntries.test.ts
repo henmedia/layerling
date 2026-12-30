@@ -14,7 +14,7 @@ describe("edge treatments stored on the mesh of shapes that are exact now", () =
   it("prepares an older entry's body as its mesh and matches its edges by place, when editing and when laying it again", () => {
     for (const body of [part("const resolveEditedEdgeIds = useCallback(", "resolveEditedEdgeIdsRef.current = "), part("const relaidEdgeTreatment = useCallback(", "}, [edgeTreatedShape, prepareCadModifierForMcp]);")]) {
       expect(body).toContain("meshNumberedEdgeEntry(entry)");
-      expect(body).toContain("prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, looseParts })");
+      expect(body).toMatch(/prepareCadModifierForMcp\(entry\.before, sharpAngle, \{ meshNumbered, looseParts(, signal)? \}\)/);
     }
     expect(part("const resolveEditedEdgeIds = useCallback(", "resolveEditedEdgeIdsRef.current = ")).toContain("if (!resized && !meshNumbered) return storedIds;");
     expect(part("const relaidEdgeTreatment = useCallback(", "}, [edgeTreatedShape, prepareCadModifierForMcp]);")).toContain("if (meshNumbered) sameEdges = false;");
@@ -24,10 +24,10 @@ describe("edge treatments stored on the mesh of shapes that are exact now", () =
     for (const body of [found, laid]) {
       expect(body).toContain("const looseParts = numberedOnLooseParts(entry);");
       // Both bodies the same way, or the numbers would name edges of two different bodies.
-      expect(body.match(/prepareCadModifierForMcp\([^;]*?looseParts \}\)/g)?.length).toBeGreaterThan(0);
+      expect(body.match(/prepareCadModifierForMcp\([^;]*?looseParts(, signal)? \}\)/g)?.length).toBeGreaterThan(0);
       expect(body).not.toMatch(/prepareCadModifierForMcp\((restored|shape), sharpAngle\)/);
     }
-    expect(laid).toContain("(modified) => { laid = modified; }, { looseParts });");
+    expect(laid).toContain("(modified) => { laid = modified; }, { looseParts, signal });");
     expect(part("const changeEdgeTreatmentForMcp = useCallback(", "const relayNewerEdgeTreatments = useCallback(")).toContain("{ lowerSharpAngleForEdges: true, looseParts: numberedOnLooseParts(entry) }");
     expect(part("const editEdgeTreatment = useCallback(", "const sketchKeyRunRef = useRef")).toContain("...(numberedOnLooseParts(entry) ? { looseParts: true } : {})");
     // And what is laid now says how it was numbered.

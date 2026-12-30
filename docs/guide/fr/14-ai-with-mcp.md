@@ -73,7 +73,7 @@ Google Antigravity (l'application, et `agy` en ligne de commande) trouve tout se
 
 Grok Build, l'outil en ligne de commande de xAI (`grok`), lit aussi le fichier `.mcp.json` du projet : lancez-le dans le dossier layerling et le serveur est là. Ailleurs, ajoutez-le avec `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs`, avec le chemin complet sur votre ordinateur. Le chat Grok sur le site, dans son application ou sur X ne le peut pas, car il ne peut rien lancer sur votre ordinateur. Nous n'avons pas encore essayé Grok Build nous-mêmes.
 
-Les instructions détaillées pour les trois se trouvent dans le [README sur GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
+Les instructions détaillées pour chaque client se trouvent dans le [README sur GitHub](https://github.com/henmedia/layerling/blob/main/README.md#layerling-mcp-skill).
 
 ## Une copie sur un NAS ou un serveur
 
@@ -141,8 +141,8 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_change_edge_treatment` | donne une autre taille à un chanfrein ou un congé existant ; les plus récents sont réappliqués |
 | `layerling_add_moulding` | pose une corniche, une plinthe ou un cadre le long d'arêtes choisies, comme un corps à part |
 | `layerling_hollow_object` | creuse un corps avec une paroi plane |
-| `layerling_cut_out` | découpe un ou plusieurs solides dans un autre pour qu'ils s'ajustent : les pièces restent (`partId` ou `partIds`), des copies agrandies du jeu sont soustraites de l'autre corps ; avec `keepBoth` (pour une seule pièce), la pièce est une forme de coupe et le corps est coupé en deux morceaux sur place |
-| `layerling_punch` | poinçonne le contour d'un solide, vu selon x, y ou z, de part en part dans un autre ou sur `depth` mm ; le poinçon reste et n'a pas besoin de le toucher |
+| `layerling_cut_out` | découpe un ou plusieurs solides dans un autre pour qu'ils s'ajustent : les pièces restent (`partId` ou `partIds`), des copies agrandies du jeu sont soustraites de l'autre corps ; avec `keepBoth` (pour une seule pièce), la pièce est une forme de coupe et le corps est coupé en deux morceaux sur place ; `removeLoose` supprime aussi les morceaux détachés restés dans une forme creuse |
+| `layerling_punch` | poinçonne le contour d'un solide, vu selon x, y ou z, de part en part dans un autre ou sur `depth` mm ; le poinçon reste et n'a pas besoin de le toucher ; pour les coupes traversantes, `removeLoose` supprime les noyaux détachés dans un contour creux |
 | `layerling_break_bricks` | casse un mur de briques séparées là où un autre corps le recouvre, jusqu'à la ruine |
 | `layerling_offset_object` | décale toutes les faces d'un corps pour le jeu d'un ajustement : l'agrandit ou le réduit, ou ajoute la copie agrandie comme trou, ou ne déplace que les côtés |
 | `layerling_list_faces` | répertorie les faces d'un corps exact |
@@ -157,6 +157,8 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_create_sbc_board` | place une carte SBC en taille réelle, comme {{ui:shape.sbcBoard}} dans la bibliothèque de formes - 27 cartes dont Raspberry Pi, Pico, Arduino, ESP32 et BIGTREETECH Pi, avec trous et connecteurs, le jeu autour des connecteurs du bord, la position et en trou pour découper un boîtier |
 | `layerling_create_fan` | place un ventilateur en taille réelle, comme {{ui:shape.fan}} dans la bibliothèque de formes - 16 ventilateurs radiaux et axiaux (tels que le radial 5015 ou l'axial 30 x 10) ; l'entrée, la sortie et les trous de vis peuvent dépasser pour traverser une paroi |
 | `layerling_create_stepper_motor` | place un moteur pas à pas en taille réelle, comme {{ui:shape.stepperMotor}} dans la bibliothèque de formes - NEMA 17 avec un corps de 20, 34, 40, 48 ou 60 mm de long ; l'épaulement de centrage, les trous de vis et le connecteur peuvent dépasser pour traverser une paroi |
+| `layerling_create_linear_rail` | place un rail linéaire en taille réelle, comme {{ui:shape.linearRail}} dans la bibliothèque de formes - MGN9 ou MGN12, long de 50 à 1500 mm ; en trou, il découpe son logement et ses trous de vis |
+| `layerling_create_linear_carriage` | place le chariot d'un tel rail - MGN9C, MGN9H, MGN12C ou MGN12H ; avec `rail`, il est posé sur ce rail et glisse le long |
 | `layerling_create_folding_handle` | place une poignée rabattable, comme {{ui:shape.foldingHandle}} dans la bibliothèque de formes : imprimée en place avec ses chapes et ses axes, sur une face ou encastrée dans un bac à elle |
 | `layerling_create_french_cleat` | place un French cleat, comme {{ui:shape.frenchCleat}} dans la bibliothèque de formes : un tasseau pour le mur, un pour l'objet, ou les deux, avec un biseau et des trous de vis fraisés |
 | `layerling_create_energy_chain` | place une chaîne porte-câbles, comme {{ui:shape.energyChain}} dans la bibliothèque de formes : ses maillons en spirale imprimés d'une seule pièce, 10 × 15 ou 15 × 20, avec embouts et portes si on le souhaite |
@@ -188,7 +190,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_simplify_mesh` | réduit le nombre de triangles d'un maillage importé, à une part en pourcentage ou à un nombre de triangles |
 | `layerling_make_exact` | transforme un maillage importé en corps CAO exact : plans, cylindres, cônes, sphères et tores deviennent de vraies faces, pour des arêtes qui s'arrondissent proprement et un STEP qui les transporte |
 | `layerling_save_custom_shape` | conserve les corps sous forme de forme personnalisée, sur le serveur ou dans le navigateur, pour les insérer dans d'autres designs |
-| `layerling_new_design_from_selection` | crée un nouveau design contenant uniquement les corps sélectionnés (ou `ids`), sans modifier le design ouvert |
+| `layerling_new_design_from_selection` | crée un nouveau design contenant uniquement les corps sélectionnés (ou `ids`), en conservant la vue actuelle ; l'option `remove: true` retire les corps copiés du design ouvert en une étape d'annulation après l'enregistrement |
 | `layerling_list_custom_shapes` | répertorie les formes personnalisées sur le serveur et dans le navigateur |
 | `layerling_insert_custom_shape` | insère une forme personnalisée dans le design ouvert, à un endroit x/z si vous le souhaitez |
 | `layerling_delete_custom_shape` | supprime une forme personnalisée ; les corps insérés restent |

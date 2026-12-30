@@ -95,11 +95,14 @@ describe("audit gp19-09: foreign SVG files", () => {
     expect(symbolResult.shape.depth).toBeCloseTo(10, 2);
   });
 
-  it("does not read percentage x/y offsets on nested <svg> as pixels", () => {
-    const pct = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="0" y="0" width="10" height="10"/><svg x="10%" y="10%"><rect x="0" y="0" width="10" height="10"/></svg></svg>`;
+  it("resolves percentage x/y offsets on nested <svg> against the parent viewport instead of pixels", () => {
+    const pct = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="0" y="0" width="10" height="10"/><svg x="10%" y="10%"><rect x="0" y="0" width="10" height="10"/></svg></svg>`;
     const result = importedShapeFromSvgWithReport("pct.svg", pct);
-    expect(result.shape.width).toBeCloseTo(10, 2);
-    expect(result.shape.depth).toBeCloseTo(10, 2);
+    expect(result.shape.width).toBeCloseTo(30, 2);
+    expect(result.shape.depth).toBeCloseTo(30, 2);
+    const legacy = importedShapeFromSvgWithReport("pct.svg", pct, { legacyMarkup: true });
+    expect(legacy.shape.width).toBeCloseTo(10, 2);
+    expect(legacy.shape.depth).toBeCloseTo(10, 2);
   });
 
   it("reopens saved nested <svg> designs with the legacy reading while keeping viewport reading for new imports", async () => {

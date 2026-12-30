@@ -6,6 +6,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeFeatureHistory, EdgeModifierSlider, type EdgeHistoryOption } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { OffsetCopyRole } from "@/lib/offsetCopy";
 import { useLanguage } from "@/lib/useLanguage";
 import type { ShellEdges, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -30,6 +31,7 @@ export function OffsetPanel({
   edges,
   workspace,
   busy,
+  cancelDisabled = false,
   error,
   onSimplify,
   appliedFeatureCount,
@@ -57,6 +59,8 @@ export function OffsetPanel({
   edges: ShellEdges;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
+  /** True only while an uninterruptible page-thread fallback runs. */
+  cancelDisabled?: boolean;
   error: string | null;
   /** Opens Simplify mesh on the body that had too many triangles to be offset. */
   onSimplify?: () => void;
@@ -87,7 +91,7 @@ export function OffsetPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="offset" />
-          <button type="button" aria-label={t("offset.cancel")} disabled={busy} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("offset.cancel")} disabled={cancelDisabled} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -106,7 +110,7 @@ export function OffsetPanel({
       />
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("offset.direction")}>
-        <span>{t("offset.direction")}</span>
+        <span {...settingHintProps(t("offset.direction"), t("offset.directionHint"))}>{t("offset.direction")}</span>
         <div className="shell-opening-options">
           {[false, true].map((option) => (
             <button
@@ -126,6 +130,7 @@ export function OffsetPanel({
 
       <EdgeModifierSlider
         label={t("offset.distance")}
+        hint={t("offset.distanceHint")}
         value={distance}
         min={MIN_OFFSET}
         max={MAX_OFFSET}
@@ -137,7 +142,7 @@ export function OffsetPanel({
       />
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("offset.edges")}>
-        <span>{t("offset.edges")}</span>
+        <span {...settingHintProps(t("offset.edges"), t("offset.edgesHint"))}>{t("offset.edges")}</span>
         <div className="shell-opening-options">
           {OFFSET_EDGES.map((option) => (
             <button
@@ -158,12 +163,12 @@ export function OffsetPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={sideways} disabled={busy} onChange={(event) => onSidewaysChange(event.target.checked)} />
-        <span>{t("offset.sideways")}</span>
+        <span {...settingHintProps(t("offset.sideways"), t("offset.sidewaysHint"))}>{t("offset.sideways")}</span>
       </label>
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={keepCopy} disabled={busy} onChange={(event) => onKeepCopyChange(event.target.checked)} />
-        <span>{t("offset.copy")}</span>
+        <span {...settingHintProps(t("offset.copy"), t("offset.copyHint"))}>{t("offset.copy")}</span>
       </label>
 
       {keepCopy ? (
@@ -177,6 +182,7 @@ export function OffsetPanel({
                 aria-checked={copyAs === option}
                 className={copyAs === option ? "active" : ""}
                 disabled={busy}
+                {...settingHintProps(t(option === "solid" ? "offset.copyAsSolid" : "offset.copyAsHole"), t("offset.copyRoleHint"))}
                 onClick={() => onCopyAsChange?.(option)}
               >
                 {t(option === "solid" ? "offset.copyAsSolid" : "offset.copyAsHole")}
@@ -195,7 +201,7 @@ export function OffsetPanel({
         ) : null}
       </div> : null}
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" disabled={cancelDisabled} onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy} onClick={onApply}>
           {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
           {busy ? t("offset.working") : t("offset.apply")}

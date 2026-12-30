@@ -11,7 +11,7 @@ Klik op {{ui:editor.addShape}} in het lint. De vormenbibliotheek gaat open.
 
 ![De vormenbibliotheek. Elk plaatje wordt getekend uit de echte geometrie van de vorm.](shot:shape-menu)
 
-De bibliotheek is één lijst in secties, van {{ui:library.section.basic}} tot {{ui:library.section.bricksAdapter}}, elk met het aantal vormen erin. Een klik op de naam van een sectie klapt die in, en de browser onthoudt wat je hebt ingeklapt; de eerste keer zijn ze allemaal open. Bovenaan staan onder {{ui:library.recent}} de vier vormen die je het laatst hebt geplaatst. Het zoekveld vindt een vorm op zijn naam en op andere woorden ervoor, ook in het Engels en Duits: "USB" vindt de {{ui:shape.port}}. Terwijl je typt, blijven alleen de secties met een treffer staan; een leeg veld brengt je ingeklapte secties terug zoals ze waren. {{ui:myShapes.title}} bovenaan zijn maar één regel zolang je er nog geen vorm hebt bewaard. {{ui:library.foldAll}} onder het zoekveld klapt alle secties in één keer in en wordt {{ui:library.openAll}}; met {{ui:library.chooseSections}} vink je aan welke secties de bibliotheek überhaupt toont, voor de secties die je nooit gebruikt. Een verborgen sectie blijft in de zoekopdracht, dus de vormen erin zijn nog steeds makkelijk te vinden, en de regel onderaan zegt hoeveel er verborgen zijn en haalt de keuze terug. Vormen die als favoriet zijn gemarkeerd verschijnen ook onder {{ui:library.favorites}} direct na {{ui:library.recent}}; ook {{ui:myShapes.title}}, {{ui:library.recent}} en {{ui:library.favorites}} kunnen worden ingeklapt en verborgen via {{ui:library.chooseSections}}, en als je {{ui:myShapes.title}} met de hand inklapt verdwijnen ook de knoppen.
+De bibliotheek is één lijst in secties, van {{ui:library.section.basic}} tot {{ui:library.section.bricksAdapter}}, elk met het aantal vormen erin. Een klik op de naam van een sectie klapt die in, en de browser onthoudt wat je hebt ingeklapt; de eerste keer zijn ze allemaal open. Bovenaan staan onder {{ui:library.recent}} de vier vormen die je het laatst hebt geplaatst. Het zoekveld vindt een vorm op zijn naam en op andere woorden ervoor, ook in het Engels en Duits: "USB" vindt de {{ui:shape.port}}. Terwijl je typt, blijven alleen de secties met een treffer staan; een leeg veld brengt je ingeklapte secties terug zoals ze waren. {{ui:myShapes.title}} bovenaan zijn maar één regel zolang je er nog geen vorm hebt bewaard. {{ui:library.foldAll}} onder het zoekveld klapt alle secties in één keer in en wordt {{ui:library.openAll}}; met {{ui:library.chooseSections}} vink je aan welke secties de bibliotheek überhaupt toont, voor de secties die je nooit gebruikt. Een verborgen sectie blijft in de zoekopdracht, dus de vormen erin zijn nog steeds makkelijk te vinden, en de regel onderaan zegt hoeveel er verborgen zijn en haalt de keuze terug. Vormen die als favoriet zijn gemarkeerd verschijnen ook onder {{ui:library.favorites}} direct na {{ui:library.recent}}; ook {{ui:myShapes.title}}, {{ui:library.recent}} en {{ui:library.favorites}} kunnen worden ingeklapt en verborgen via {{ui:library.chooseSections}}, en als je {{ui:myShapes.title}} met de hand inklapt verdwijnen ook de knoppen. Voor een afdrukbaar overzicht van alle vormen met ruimte voor aantekeningen, zie [Alle vormen in één oogopslag](#alle-vormen-in-een-oogopslag).
 
 De bibliotheek sluit na elke vorm die je kiest. Met de titelbalk verplaats je haar naar een plek waar ze het doel niet bedekt, bijvoorbeeld over het eigenschappenpaneel; een dubbelklik op de titelbalk zet haar terug onder haar knop, en waar je haar liet staan, onthoudt de browser. De punaise in de titelbalk houdt de bibliotheek open terwijl je meerdere vormen na elkaar plaatst. Met de linker-, rechter- en onderrand en de twee onderste hoeken pas je het formaat aan, zo breed en hoog als je scherm toelaat; ook dat onthoudt de browser, en een dubbelklik op een rand zet het terug. Trek je de bibliotheek smal, dan laat ze de namen weg en toont ze alleen de plaatjes; de naam verschijnt als je een vorm aanwijst.
 
@@ -26,13 +26,14 @@ Wat de bibliotheek te bieden heeft:
 - **{{ui:library.section.holes}}:** de {{ui:shape.counterbore}} en {{ui:shape.countersink}} voor schroefkoppen, het {{ui:shape.teardrop}} voor horizontale gaten en de {{ui:shape.port}} voor USB-, HDMI-, DisplayPort- en RJ45-aansluitingen. De {{ui:threadInsert.title}} en de {{ui:magnetPocket.title}} snijden hun gaten direct in het geselecteerde lichaam; ze worden niet in het ontwerp gesleept. Met de {{ui:shape.keyhole}} hangt een onderdeel aan een spijker of schroef in de muur.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (draadstang, schroef, moer en getapt gat), de {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} onder een verzonken schroef, de {{ui:shape.turningKnob}} (ster-, vleugel-, wijzer- of gecanneleerde greep voor gekochte bout, moer, inzet of as), het in één keer te printen {{ui:shape.hinge}}, de {{ui:shape.foldingHandle}} (een draaghandvat dat plat klapt, in één keer geprint), de {{ui:shape.dovetail}} en de {{ui:shape.pipeClamp}}. Meer in [Schroefdraad en mechanica](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** de {{ui:shape.screwBoss}} voor inzetmoeren en zelftappende schroeven, de {{ui:shape.snapFit}} met zijn nok, de {{ui:shape.latch}} en de {{ui:shape.rib}} of knoopplaat. Meer in [Schroefdraad en mechanica](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, de {{ui:shape.hirth}}, de {{ui:shape.pulley}}, de {{ui:shape.ropePulley}} en het {{ui:shape.bearing}}. De {{ui:shape.stepperMotor}} is een NEMA 17-motor op ware grootte, om een houder of een behuizing omheen te bouwen.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, de {{ui:shape.hirth}}, de {{ui:shape.pulley}}, de {{ui:shape.ropePulley}} en het {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** De {{ui:shape.stepperMotor}} is een NEMA 17-motor op ware grootte, om een houder of een behuizing omheen te bouwen. De {{ui:shape.linearRail}} is een MGN9- of MGN12-rail op ware grootte met zijn wagen.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-bakken en -draagplaten, de {{ui:shape.toolInsert}}, het {{ui:shape.sbcBoard}}, een singleboardcomputer op ware grootte om een behuizing omheen te bouwen, de {{ui:shape.fan}}, radiaal- en axiaalventilatoren waarvan de schroefgaten en luchtopeningen door een wand kunnen reiken, de {{ui:shape.vesaPlate75}}, de {{ui:shape.energyChain}} en de {{ui:shape.marbleTrack}} met rechte delen, bochten en spiralen.
-- **{{ui:library.section.wallSystem}}:** de {{ui:shape.skadis}}, de {{ui:shape.skadisBin}}, de {{ui:shape.skadisCup}} en het {{ui:shape.skadisBoard}}, voor gaatjesborden met sleuven van 5 × 15 mm in een raster van 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} en {{ui:shape.skadisSnapPeg}}, en de {{ui:shape.frenchCleat}} voor elke muur. Meer in [Schroefdraad en mechanica](chapter:threads-and-mechanics).
+- **{{ui:library.section.wallSystem}}:** de {{ui:shape.skadis}}, de {{ui:shape.skadisBin}}, de {{ui:shape.skadisCup}} en het {{ui:shape.skadisBoard}}, voor gaatjesborden met sleuven van 5 × 15 mm in een raster van 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} en {{ui:shape.skadisSnapPeg}}, en de {{ui:shape.frenchCleat}} en de {{ui:shape.shelfConnector}} voor elke muur. Meer in [Schroefdraad en mechanica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, ook langs een cirkelboog of een eigen curve, {{ui:shape.braille}}, het {{ui:shape.nameTag}}, het {{ui:shape.iconTag}} en de {{ui:shape.qrCode}}. Meer in [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen, {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels, en de {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** de {{ui:shape.ruler}}, die alleen een meetinstrument is en nooit in een export terechtkomt.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klembouwstenen met de gangbare noppenmaat in elke grootte: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, dakpannen, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}}, en grote en ministenen.
 
 Een driehoek krijg je op twee manieren: de {{ui:shape.polygon}} met drie zijden is een gelijkbenige driehoek, het "Roof" van Tinkercad, en de {{ui:shape.wedge}} is een rechthoekige driehoek. Beide zijn echte driehoekige prisma's. Voor een driehoekig gat kopieer je de vorm, maak je de kopie kleiner, markeer je hem als gat en lijn je hem uit met {{ui:editor.tool.centerOnWorkplane}} of {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} op zijn eigen geometrische middelpunt in plaats van de omhullende doos, terwijl {{ui:editor.tool.centerOnWorkplane}} en {{ui:shape.wedge}} de omhullende doos gebruiken, de kleinste doos waar de vorm in past, dus een gehalveerd vierkant telt nog steeds als een heel vierkant. Opdrachten zoeken ([[Ctrl]]+[[K]]) vindt beide vormen ook onder "driehoek", en de veelhoek onder "dak". In de eigenschappen van de wig staat ook {{ui:prop.wedgeAngle}}, de hoek van de schuine kant ten opzichte van de plaat. Typ een hoek en de hoogte past zich aan bij dezelfde breedte, handig om een werkvlak op een vlak schuin te zetten.
@@ -55,6 +56,250 @@ De {{ui:shape.polygon}} heeft de schuifregelaar {{ui:prop.cornerFillet}} onder {
 
 {{ui:prop.polygonFlat}} draait de veelhoek een halve zijde, zodat er vooraan een vlakke zijde ligt in plaats van een hoek. Lengte en breedte worden gemeten aan het kader om de veelhoek: een achthoek raakt dat anders met vier hoeken, dus beide maten lopen van hoek tot hoek; met de schakelaar aan raakt hij het met vier vlakke zijden en lopen beide maten van vlak tot vlak, de sleutelwijdte. Een zeshoek heeft zijn vlakke zijden dan voor en achter in plaats van links en rechts. Bij het omschakelen blijft het lichaam zoals het is en veranderen de twee getallen mee.
 
+## Alle vormen in één oogopslag
+
+Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De knop boven het overzicht drukt het apart af of slaat het op als pdf; op de afdruk staat onder elke vorm een lijn voor je eigen aantekeningen.
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.box}} | Een rechthoekig blok voor wanden, platen en behuizingen. Zet {{ui:prop.boxFrame}} aan voor een open frame van twaalf balken, of rond de randen af met {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | Een blok waarvan de zij-, boven- en onderranden al zijn afgerond. Gebruik {{ui:prop.cornerFillet}} en {{ui:prop.topBottomFillet}} voor zachtere randen, of zet {{ui:prop.boxFrame}} aan voor een afgerond frame. |
+| {{ui:shape.cylinder}} | Een ronde kolom, schijf of pin. Verlaag {{ui:prop.cylinderAngle}} onder 360° om er een taartpunt uit te snijden. |
+| {{ui:shape.shapedCylinder}} | Een cilinder waarvan de boven- en onderkant naar buiten bollen tot koepels of naar binnen buigen tot schalen of lenzen. {{ui:prop.shapedOpening}} maakt er een ring van. |
+| {{ui:shape.slot}} | Een afgeronde staaf of langgat met halfronde uiteinden, ook handig voor riemkappen. {{ui:prop.slotSmallEnd}} maakt één uiteinde smaller terwijl {{ui:prop.slotCentreDistance}} gelijk blijft. |
+| {{ui:shape.ellipse}} | Een ovale kolom of schijf waarvan je de lengte en breedte afzonderlijk instelt. |
+| {{ui:shape.polygon}} | Een gelijkzijdige kolom met 3 tot 24 zijden voor driehoeken, zeskantige moeruitsparingen en veelkanten. {{ui:prop.polygonFlat}} draait een vlakke zijde naar voren. |
+| {{ui:shape.wedge}} | Een rechthoekige wig voor hellingen, steunen en schuine houders. Vul een {{ui:prop.wedgeAngle}} in en de hoogte past zich bij dezelfde breedte automatisch aan. |
+| {{ui:shape.cove}} | Een holle gebogen strip die een binnenhoek afrondt waar twee wanden samenkomen. {{ui:prop.coveLand}} vlakt de dunne randen iets af zodat ze netjes printen. |
+| {{ui:shape.profileBar}} | Een balk met een I-, T-, U-, C-, Z-, L-, DIN-rail-, sleufprofiel- of sleufinzet-doorsnede, gekozen onder {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | Een volle bol voor knoppen, kogelgewrichten en ronde doppen. |
+| {{ui:shape.cone}} | Een spitse of afgeplatte kegel voor trechters, pootjes en spuitmonden. Houd {{ui:prop.topRadius}} op 0 voor een scherpe punt, of verhoog dit voor een platte bovenkant. |
+| {{ui:shape.curvedCone}} | Een kegel waarvan de zijwand met {{ui:prop.curvedConeBend}} naar binnen buigt als een trompet of naar buiten als een koepel. |
+| {{ui:shape.pyramid}} | Een piramide met 3 tot 24 zijden waarvan het grondvlak gelijkzijdig blijft als je {{ui:prop.sides}} wijzigt. Verhoog {{ui:prop.topWidth}} boven 0 voor een platte top. |
+| {{ui:shape.trapezohedron}} | Een vorm van 6 tot 48 ruitvormige vlakken voor edelstenen of dobbelstenen, standaard een tienzijdige dobbelsteen. {{ui:prop.trapezohedronTopFlat}} en {{ui:prop.trapezohedronBottomFlat}} snijden de punten plat af. |
+| {{ui:shape.gemstone}} | Een siersteen in rond-, smaragd-, prinses-, peer-, marquise- of cabochonslijpsel. Zet {{ui:prop.gemFlatBack}} aan om de onderkant vlak te maken voor lijmen en printen zonder steunen. |
+| {{ui:shape.roof}} | Een zadeldak dat vlak op zijn basis ligt. Sleep de bovenste hendel om de nokhoogte aan te passen terwijl de basis op de bouwplaat blijft. |
+| {{ui:shape.roundRoof}} | Een liggende halve cilinder op de platte kant voor bogen, tunnels en afgeronde deksels. |
+| {{ui:shape.halfSphere}} | Een koepel op een vlakke basis voor pootjes, knoppen en ronde doppen. |
+| {{ui:shape.paraboloid}} | Een gladde koepel die naar een afgeronde punt versmalt, handig voor reflectoren, neuskegels en pootjes. |
+| {{ui:shape.head}} | Een gladde hoofd- en helmvorm zonder gezichtskenmerken voor cosplayhelmen of standaards. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} en {{ui:prop.headTop}} vormen hem van een ei tot een buis. |
+| {{ui:shape.egg}} | Een massief ei of twee holle printbare helften die onder {{ui:prop.eggParts}} schroeven, schuiven, klikken, scharnieren of gekarteld openen. {{ui:prop.eggBase}} laat het rechtop staan. |
+| {{ui:shape.torus}} | Een ronde ring of donut voor handgrepen, afdichtingen en lussen. {{ui:prop.torusTube}} bepaalt hoe dik de ring is en {{ui:prop.torusHollow}} maakt er een holle buisring van. |
+| {{ui:shape.sector}} | Een platte taartpunt, ringboog of gebogen sleuf, gesneden met {{ui:prop.sectorAngle}}. Voeg {{ui:prop.innerDiameter}} toe voor een ringsegment en {{ui:prop.sectorEndRadius}} om de uiteinden af te ronden. |
+| {{ui:shape.arrow}} | Een platte pijl om richting aan te geven op knoppen, deksels en behuizingen. Schakel {{ui:prop.arrowStyle}} tussen {{ui:arrow.straight}} en {{ui:arrow.curved}}, of voeg {{ui:prop.arrowDouble}} toe. |
+
+**{{ui:library.section.vessels}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.loft}} | Een vloeiende overgang tussen twee verschillende contouren, zoals vierkant naar rond voor slangadapters. Stel {{ui:prop.loftWall}} in voor een hol kanaal en {{ui:prop.loftSmooth}} voor een S-bocht. |
+| {{ui:shape.tube}} | Een rechte holle buis of huls met een rond, vierkant, zes- of achthoekig profiel. Vul twee waarden in van {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} en {{ui:prop.bentTubeWall}} en de derde volgt vanzelf. |
+| {{ui:shape.bentTube}} | Een buis of U-goot uit maximaal twaalf rechte stukken en bochten voor leidingen en kabels. Een U-goot kan ook een {{ui:prop.uChannelLid}} krijgen. |
+| {{ui:shape.pipeFitting}} | Bocht (15° tot 90°), koppeling, T-stuk of Y-stuk (30° tot 60°) voor afzuiging en slangadapters, met mof ({{ui:pipeFitting.connection.socket}}) of spie ({{ui:pipeFitting.connection.spigot}}) in elke maat. |
+| {{ui:shape.vase}} | Een vaas of mand met een eigen contour, ribbels, draaiing en oppervlaktestructuur. Zet {{ui:prop.vaseVaseMode}} aan om in een enkele spiraalwand te printen. |
+| {{ui:vase.purposePot}} | Een plantenpot met {{ui:prop.vaseDrainHoles}} in de bodem en naar wens een bijpassende {{ui:prop.vaseSaucer}}, binnenpot of wandhouder. |
+| {{ui:prop.vaseLamp}} | Een steunvrij te printen lampenkap in kegel-, klok-, koepel-, lantaarn- of trommelvorm met fittinghouder of voet. {{ui:prop.vaseLampBulb}} controleert of je lamp erin past. |
+
+**{{ui:library.section.holes}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.counterbore}} | Een getrapt {{ui:inspector.hole}} dat een cilinderkopschroef (DIN 912) onder het oppervlak verzinkt. Kies {{ui:prop.screwHoleSize}} of zet {{ui:prop.screwHoleSlot}} aan voor stelruimte. |
+| {{ui:shape.countersink}} | Een conisch {{ui:inspector.hole}} dat een verzonken schroef (DIN 7991) vlak met het oppervlak laat aansluiten. Zet {{ui:prop.screwHoleBothSides}} aan om een plaat aan beide kanten te verzinken. |
+| {{ui:shape.teardrop}} | Een liggend schroef-{{ui:inspector.hole}} met een spitse bovenkant van 45°, zodat horizontale gaten netjes printen zonder doorzakken of steunen. |
+| {{ui:shape.port}} | Een uitsparing als {{ui:inspector.hole}} in behuizingen voor USB, HDMI, DisplayPort, RJ45, audio, paneelknoppen, XT60 of D-Sub. Kies {{ui:prop.portPreset}} en voeg {{ui:prop.portClearance}} toe zodat stekkers in geprinte wanden passen. |
+| {{ui:shape.keyhole}} | Een sleutelgat-{{ui:inspector.hole}} voor de achterkant van een onderdeel, zodat het over een wandschroef of spijker schuift en vlak tegen de muur hangt. |
+| {{ui:threadInsert.title}} | Snijdt direct een passend blind gat voor een messing smeltinzetmoer in het gekozen object. Kies {{ui:threadInsert.size}} en klik op een vlak om het te plaatsen. |
+| {{ui:magnetPocket.title}} | Snijdt direct een verzonken uitsparing met een kleinere lijmkuil eronder voor een ronde magneet in het gekozen object. Kies {{ui:magnetPocket.size}} en klik op een vlak om het te plaatsen. |
+
+**{{ui:library.section.connections}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.thread}} | Maakt een draadstang, schroef, moer of binnendraad als {{ui:inspector.hole}} in metrische, inch-, pijp- of flesmaten onder {{ui:inspector.threadRole}}. Voeg {{ui:prop.clearance}} toe zodat geprinte schroefdraad soepel draait. |
+| {{ui:shape.washer}} | Een platte ronde sluitring volgens ISO 7089 om schroefdruk te verdelen of onderdelen uit elkaar te houden, ingesteld via {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | Een gebolde rozet die een verzonken schroef een nette zitting geeft op hout of panelen, afgestemd met {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | Een draaiknop voor gekochte bouten, moeren, inzetstukken of assen. Kies de buitenvorm onder {{ui:prop.turningKnobGrip}} en de bevestigingsuitsparing onder {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | Een in één stuk geprint scharnier met pen, penloos, conisch, afneembaar of klikbaar, met optionele schroefgaten. {{ui:prop.hingeClearance}} houdt het soepel en {{ui:prop.hingeAngle}} toont hoe het open- en dichtklapt. |
+| {{ui:shape.foldingHandle}} | Een in één stuk geprint handvat dat onder {{ui:foldingHandle.mount}} vlak tegen een wand klapt of in een uitsparing valt. {{ui:foldingHandle.play}} bepaalt hoe makkelijk het scharnier loskomt. |
+| {{ui:shape.dovetail}} | Een schuivende zwaluwstaartverbinding die twee delen in één richting vergrendelt. Dupliceer hem als {{ui:inspector.hole}} met {{ui:prop.dovetailClearance}} om de bijpassende groef te snijden. |
+| {{ui:shape.pipeClamp}} | Een klem voor één of twee buizen of kabels. Schakel {{ui:pipeClamp.parts}} tussen {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} en {{ui:pipeClamp.pClip}}. |
+
+**{{ui:library.section.enclosure}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Een ronde schroefbus met afgeschuind gat voor smeltmoeren of zelftappende schroeven in behuizingen. Kies {{ui:prop.screwBossFastener}} en voeg {{ui:prop.screwBossGussets}} toe om hoge bussen te verstevigen. |
+| {{ui:shape.snapFit}} | Een verende klikhaak met bijpassende vergrendeling zodat deksels zonder schroeven dichtklikken. Kies {{ui:prop.snapFitPart}} voor beide of één helft, en gebruik {{ui:prop.snapFitRetainAngle}} voor een vaste of losmaakbare klik. |
+| {{ui:shape.latch}} | Een uitwendige kistsluiting van twee wandpennen en een opklikbare beugel. Kies {{ui:prop.snapFitPart}} voor beide samen of apart, en stem de dekselnaad af met {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | Een rechte verstevigingsrib of driehoekige hoeksteun die dunne wanden en bodems sterker maakt. Zet {{ui:prop.ribFoot}} aan voor een bredere voet tegen kromtrekken. |
+| {{ui:shape.panelScale}} | Schaalstreepjes en rechtopstaande cijfers voor frontpanelen in stijl {{ui:panelScale.type.dial}} of {{ui:panelScale.type.linear}} onder {{ui:panelScale.type}}. Schakel naar {{ui:inspector.hole}} om te verdiepen en gebruik {{ui:panelScale.addShaftHole}} of {{ui:panelScale.addSliderSlot}} voor een passende uitsparing. |
+
+**{{ui:library.section.mechanics}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.spring}} | Een spiraal-, golf- of uurwerkveer voor geprinte onderdelen die moeten veren, gekozen onder {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Maakt rechte, schuine, visgraat-, kegel-, binnen-, heugel-, worm-, wormwiel- en rateltandwielen onder {{ui:inspector.gearType}}. In elkaar grijpende tandwielen hebben dezelfde {{ui:prop.gearModule}} nodig. |
+| {{ui:shape.wormGearSet}} | Plaatst een bijpassende worm en hol wormwiel meteen uitgelijnd in elkaar voor compacte haakse aandrijvingen met hoge vertraging. |
+| {{ui:shape.hirth}} | Een vertande koppelschijf die met een omgekeerde kopie op vaste hoeken in elkaar grijpt. Zet {{ui:prop.hirthProfile}} op {{ui:hirth.profileSaw}} voor een eenrichtingsratel. |
+| {{ui:shape.pulley}} | Een GT2-tandriemschijf of V-snaarschijf met flenzen, naaf en as- of lagergat. Kies het riemtype onder {{ui:prop.pulleyGroove}} en voeg een lagerzitting toe onder {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | Een gegroefd katrolwiel met ronde geul en zijflenzen voor touw, koord en kabels, optioneel met {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | Een in één stuk geprint glijlager van twee opgesloten ringen dat zonder steunen draait. Kies een {{ui:prop.bearingPreset}} zoals 608 en stel {{ui:prop.bearingClearance}} af op je printer. |
+
+**{{ui:library.section.machineParts}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | Een maatvaste NEMA 17-stappenmotorsjabloon voor houders en behuizingen. Zet hem op {{ui:inspector.hole}} met {{ui:stepperMotor.clearance}} en {{ui:stepperMotor.pilotReach}} om motoropeningen automatisch uit te snijden. |
+| {{ui:shape.linearRail}} | Een MGN9- of MGN12-rail op ware grootte met zijn wagen, om printers en andere machines te ontwerpen. Sleep de wagen langs de rail en maak een van beide tot {{ui:inspector.hole}}, dan snijdt hij zijn plek en zijn schroefgaten uit. |
+
+**{{ui:library.section.systems}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modulaire Gridfinity-bakjes, schalen en grondplaten op het 42 mm-raster, met vakverdelers, labels, schepranden en stapelranden, gekozen onder {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | Een op maat gemaakte gereedschapsinleg met uitsparingen overgetrokken van een foto of SVG, klaar voor een lade of een {{ui:toolInsert.base.gridfinity}}-bodem. |
+| {{ui:shape.sbcBoard}} | Maatvaste sjablonen voor Raspberry Pi, ESP32, Arduino en vergelijkbare printplaten om behuizingen rond te bouwen. Als {{ui:inspector.hole}} met {{ui:sbcBoard.reach}} snijden de aansluitingen direct door de behuizingswand. |
+| {{ui:shape.fan}} | Maatvaste sjablonen voor radiaal- en axiaalventilatoren (zoals 5015 of 4010) voor luchtkanalen en steunen. Stel in als {{ui:inspector.hole}} met {{ui:fan.inletReach}} en {{ui:fan.outletReach}} om lucht- en schroefopeningen te snijden. |
+| {{ui:shape.vesaPlate}} | Een vlakke montageplaat met het VESA-viergatenpatroon van 75 × 75 mm of 100 × 100 mm voor monitoren en mini-pc's, gekozen onder {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | Een in één stuk spiraalvormig geprinte kabelrups voor bewegende kabels, met optionele eindstukken. Kies {{ui:energyChain.size}} en stel {{ui:energyChain.pinPlay}} af zodat de schakels vrij bewegen. |
+| {{ui:shape.marbleTrack}} | Rechte, gebogen of spiraalvormige baandelen voor knikkerbanen en kleine speelgoedauto's, met verbindingsgaatjes op maat van filament. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.skadis}} | Een wandbordhaakplaat voor sleuven van 5 × 15 mm op een 40 mm-raster, vlak of met J-haak, dubbele arm, vork, plankje of pennen onder {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} voorkomt dat hij loskomt. |
+| {{ui:shape.skadisBin}} | Een bovenin open wandbordbakje met haken achterop, optionele labelhouder, greepuitsparingen en verdelers. Zet {{ui:prop.skadisSnapLock}} aan zodat het stevig blijft zitten als je er iets uit pakt. |
+| {{ui:shape.skadisCup}} | Een ronde of ovale wandbordbeker met haken achterop voor pennen, gereedschap of spuitbussen. Zet {{ui:prop.skadisFloor}} op 0 om er een open ringhouder van te maken. |
+| {{ui:shape.skadisBoard}} | Een printbaar wandbord met sleuven van 5 × 15 mm op een 40 mm-raster, muurafstandhouders en lichte patronen. Gebruik {{ui:prop.skadisSplit}} als een bord groter is dan je printbed. |
+| {{ui:shape.skadisRail}} | Een achterplaat met verticale sleutelgatsleuven op een 25 mm-raster die op ronde of achthoekige wandknoppen schuift, gekozen onder {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | Een enkele ronde wandknop van 20 mm met verzonken schroefgat die past bij {{ui:shape.skadisRail}}. Schroef hem op een muur of plank om accessoires op te hangen. |
+| {{ui:shape.skadisOpenGrid}} | Een modulaire openGrid-wandtegel op een celraster van 28 mm met uitsparingen voor randverbinders. Kies {{ui:skadis.openGridFull}} of {{ui:skadis.openGridLite}} onder {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | Een aan de voorkant vlakke clip die in een openGrid-cel van 28 mm klikt zodat je er je eigen houder aan kunt groeperen. Stem hem onder {{ui:prop.skadisOpenGridType}} af op het bord met {{ui:skadis.openGridSnapFull}} of {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | Een dubbelzijdige clip die in de randuitsparingen van twee aangrenzende openGrid-borden klikt om ze rand aan rand te koppelen. |
+| {{ui:shape.skadisTClip}} | Een kwartslag-wandbordsluiting die door een {{ui:shape.skadisTClipSeat}} zonder steunen in een sleuf van 5 × 15 mm vergrendelt. Kies {{ui:skadis.tClipStandard}} of {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | De verzonken zitting die een {{ui:shape.skadisTClip}} in je eigen onderdeel vasthoudt. Zet {{ui:prop.tClipSeatHole}} aan en stel {{ui:prop.tClipSeatWall}} in zodat groeperen het ronde montagegat automatisch uitsnijdt. |
+| {{ui:shape.skadisJoiner}} | Een platte achterplaat met pennen die de naad achter twee wandborden overbrugt, zodat het 40 mm-sleufraster netjes doorloopt. |
+| {{ui:shape.skadisEdgeJoiner}} | Een slanke C-clip die over de buitenrand schuift waar twee wandborden elkaar raken, zonder sleuven te blokkeren. |
+| {{ui:shape.skadisSnapPeg}} | Een enkele wandbordpen met ingebouwde bovenveer die in een sleuf van 5 × 15 mm klikt en blijft zitten als je spullen pakt. |
+| {{ui:shape.frenchCleat}} | Een set in elkaar grijpende schuine keeplijsten zodat zware spullen stevig hangen en recht omhoog afgenomen kunnen worden. Kies beide lijsten of één helft onder {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | Een U-profielverbinder die houten of geprinte planken koppelt tot een rek als hoek, T, kruis, recht of 3D-hoek onder {{ui:prop.shelfConnectorType}}. |
+
+**{{ui:library.section.lettering}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.text}} | 3D-tekst in ingebouwde of eigen lettertypen. Zet {{ui:prop.textCurved}} aan voor een cirkelboog of {{ui:prop.textPath}} om tekst langs een vrije curve te plaatsen. |
+| {{ui:shape.braille}} | Voelbare braillepunten op hoogte volgens ISO 17049 voor labels en bordjes. Typ je tekst en kies de vertaling onder {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Een kant-en-klare sleutelhanger of bagagelabel met verhoogde tekst, rand en oogje in printbare kleurlagen. Zet {{ui:nameTag.flush}} aan om alle kleuren vlak met de voorkant omlaag te printen. |
+| {{ui:shape.iconTag}} | Een printbaar label of badge van je eigen SVG-, PNG- of JPG-pictogram in kleurlagen, optioneel in meervoud om een bouwplaat te vullen. |
+| {{ui:shape.qrCode}} | Een 3D QR-code voor links, wifi-toegang of visitekaartjes, klaar om in twee kleuren te printen. Kies alleen code, verhoogd of gegraveerd onder {{ui:qrCode.style}}. |
+
+**{{ui:library.section.decorative}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.star}} | Een veelpuntige ster voor decoratie, stempels en uitsparingen. Pas {{ui:prop.starPoints}} en {{ui:prop.starInnerSize}} aan van spitse stralen tot een compact embleem. |
+| {{ui:shape.heart}} | Een 3D-hart voor cadeaus, hangers en inlegwerk. {{ui:prop.heartTipFillet}} verzacht de scherpe onderpunt en {{ui:editor.tool.cookieCutter}} maakt er een koekjessteker van. |
+| {{ui:shape.crescent}} | Een maansikkel voor sieraden, hangers en inlegwerk. {{ui:prop.crescentThickness}} maakt de sikkel smal of vol en {{ui:prop.crescentTipFillet}} verzacht de twee punten. |
+| {{ui:shape.knurl}} | Een ronde greepcilinder met rechte, gekruiste of zachte ronde groeven voor knoppen en handvatten, gekozen onder {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | Een plaat vol herhaalde gaten of verhoogde figuren (honingraat, raster, strepen, harten) voor sjablonen, roosters en stempels. Kies {{ui:prop.pattiesPattern}} en {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | Een printbare lijst met sponning, achterplaat, standaard of muurophanging voor foto's en lithofanen. |
+
+**{{ui:library.section.helpers}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:shape.ruler}} | Een live meetliniaal die de afmetingen van rakende vormen direct in beeld toont en aanpast, maar nooit mee-exporteert. Zet hem rechtop om hoogtes te meten. |
+
+**{{ui:library.section.architecture}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Engelse cottagedeuren, ruitvormige glas-in-loodramen, gedeelde staldeuren, vleermuisdakkapellen en stenen schoorstenen voor modelhuizen in gangbare modelspoorschalen. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Bakstenen herenhuisramen, koetspoorten, winkelpuien, gemetselde bogen en muurafdekkappen voor modelbanen. {{ui:archPart.addCutout}} voegt meteen de bijpassende muuropening toe. |
+| {{ui:archPart.cat.viktorianisch}} | Victoriaanse tweelingboogramen, schuiframen, Engelse winkelpuien, arcades en erkers voor historische modelgebouwen. |
+| {{ui:archPart.cat.industrie}} | Gietijzeren fabrieksramen, fabriekspoorten, schuifdeuren, zaagdaklichtstraten en holle schoorstenen voor industriemodellen. {{ui:archPart.addCutout}} voegt meteen de bijpassende muuropening toe. |
+| {{ui:archPart.cat.western}} | Klapdeuren voor saloons, western-gevels, verandadeuren met afdak en gevelramen voor westerndiorama's. |
+| {{ui:archPart.cat.gotik}} | Gotische spitsboogramen met maaswerk, tweelinglancetten, roosvensters, puntgevelportalen, schietgaten en waterspuwers voor kastelen en kerken. |
+| {{ui:archPart.cat.schilder}} | Historische uithangborden, wapenschilden, galgenborden en winkelborden met eigen tekst. Zet {{ui:archPart.textBothSides}} aan zodat hangborden aan beide kanten leesbaar zijn. |
+| {{ui:archPart.cat.klassisch}} | Klassieke Europese boogramen, ramen met luiken of bloembak, ronde oeil-de-boeuf-ramen, paneeldeuren, schuurdeuren en erkers. {{ui:archPart.addCutout}} voegt meteen de bijpassende muuropening toe. |
+| {{ui:archPart.cat.dach}} | Zadel-, driehoeks-, ton- en lessenaarsdakkapellen plus een holle schoorsteen die direct op schuine daken passen. Stem de dakhelling af met {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | Een compleet modelhuisdak als zadel-, schild-, wolf-, mansarde- of lessenaarsdak onder {{ui:houseRoof.type}}, ontworpen om vlak en zonder steunen te printen. |
+| {{ui:shape.corrugatedSheet}} | Golfplaten voor daken en gevels in golf-, trapezium-, rib-, R-, Ag- of felsprofiel onder {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | Een plat raamkozijn met gelijkmatige ruiten in millimeters voor modelbouw. |
+| {{ui:shape.cagedLadder}} | Een staande vaste kooiladder voor modelsilo's, tanks en industriewanden, optioneel met {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | Een korte modelbouwentreetrap met bordes en optionele leuningen, in massief beton of open hout onder {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | Een industrieel loopbordes met per zijde schakelbare relingen en optionele ladderopeningen, als reliëf of open rooster onder {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | De onderdelen van een antennemast die op elkaar passen: een mastdeel van vakwerk, een top met een huls voor een buis, een voetplaat en een kopplaat. |
+
+**{{ui:library.section.bricks}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Een platte bouwsteenplaat van 1 plaat hoog (3,2 mm) met noppen bovenop en klembuisjes onderop voor vloeren en dunne lagen. |
+| {{ui:brick.entry.tile}} | Een gladde bouwsteentegel van 1 plaat hoog zonder noppen bovenop voor afgewerkte vloeren, bovenkanten en strakke randen. |
+| {{ui:brick.entry.jumper}} | Een platte verzetplaat waarvan de noppen midden tussen de rasterposities staan, zodat bovenliggende stenen een halve nop opschuiven. |
+| {{ui:brick.entry.corner}} | Een L-vormige hoekplaat die wanden en randen netjes om hoeken van 90° leidt. |
+| {{ui:brick.entry.baseplate}} | Een grote platte grondplaat van 16 × 16 noppen met dichte onderkant die stabiel op tafel ligt. |
+| {{ui:shape.brick}} | Een standaard bouwsteen van 3 platen hoog (9,6 mm) op het 8 mm-noppenraster. Stel {{ui:brick.play}} bij zodat geprinte stenen precies goed klemmen op jouw printer. |
+| {{ui:brick.entry.slope}} | Een klassieke 45°-daksteen met één rij noppen bovenop voor schuine daken en schuine randen. |
+| {{ui:brick.entry.slopeFlat}} | Een flauwe schuine steen voor lage daken, hellingen en motorkappen. |
+| {{ui:brick.entry.slopeSteep}} | Een hoge steile daksteen (6 platen hoog) voor spitse gevels, torens en steile wanden. |
+| {{ui:brick.entry.slopeInverted}} | Een omgekeerde schuine steen die aan de onderkant schuin naar binnen loopt voor overstekken, bogen en scheepsrompen. |
+| {{ui:brick.entry.ridge}} | Een tweezijdig schuine noksteen die de top afdekt waar twee dakvlakken samenkomen. |
+| {{ui:brick.entry.round}} | Een ronde bouwsteen van 3 platen hoog voor pilaren, torens en tanks. |
+| {{ui:brick.entry.roundPlate}} | Een dunne ronde plaat van 1 plaat hoog voor lampjes, knoppen en ronde lagen. |
+| {{ui:brick.entry.cone}} | Een taps toelopende kegelsteen met een nop bovenop voor torenspitsen, raketten, schoorstenen en neuzen. |
+| {{ui:brick.entry.arch}} | Een boogsteen met een ronde doorgang eronder voor bruggen, poorten en arcades. |
+| {{ui:brick.entry.steps}} | Een trapsgewijs oplopende bouwsteen die per rij naar achteren stijgt voor miniatuurtrappen. |
+| {{ui:brick.entry.gutter}} | Een noppenloze gootsteen met een doorlopende geul bovenop voor dakgoten, rails of kabelgeleiders. |
+| {{ui:brick.type.figure}} | Een eendelig bouwsteenpoppetje op twee noppen met een neus aan de voorkant. Wijzig {{ui:brick.plates}} om een kind of volwassene te maken. |
+| {{ui:brick.type.movingFigure}} | Een vierdelig bouwsteenpoppetje dat plat geprint wordt, zodat het hoofd draait en de armen zwaaien na het in elkaar klikken. Stel {{ui:brick.play}} bij om de klikgewrichten strakker of losser te maken. |
+| {{ui:brick.entry.pinHole}} | Een balksteen met horizontale ronde pengaten aan de zijkant voor assen en verbindingspennen. |
+| {{ui:brick.entry.large}} | Een bouwsteen op dubbele schaal (16 mm nopafstand) voor grote, makkelijk vast te pakken blokken en stevige bouwwerken. |
+| {{ui:brick.entry.mini}} | Een minibouwsteen op halve schaal (4 mm nopafstand) voor compacte micromodellen en fijne details. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.window}} | Een hoog raamkozijn van 4 noppen breed (9 platen hoog) dat direct in bouwsteenmuren klemt. |
+| {{ui:brick.entry.windowWide}} | Een breed raamkozijn van 6 noppen breed (6 platen hoog) voor brede gevels en etalages. |
+| {{ui:brick.entry.door}} | Een kamerhoog deurkozijn van 4 noppen breed (18 platen hoog) waar bouwsteenpoppetjes doorheen passen. |
+| {{ui:brick.entry.fence}} | Een 4 noppen breed lattenhek (3 platen hoog) voor relingen, tuinen en balkons. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Een klein bouwsteentandwiel van 2 noppen (16 tanden) met kruisasgat dat op het noppenraster aangrijpt. Gebruik {{ui:prop.boreRotation}} om de tanden op de as uit te lijnen. |
+| {{ui:brick.entry.gearMedium}} | Een middelgroot bouwsteentandwiel van 3 noppen (24 tanden) met kruisasgat; twee stuks grijpen precies 3 noppen uit elkaar in elkaar. |
+| {{ui:brick.entry.gearLarge}} | Een groot bouwsteentandwiel van 5 noppen (40 tanden) met kruisasgat voor langzame, krachtige bouwsteenaandrijvingen. |
+| {{ui:brick.entry.wheel}} | Een 3 noppen groot bouwsteenwiel met kruisasgat voor voertuigen en katrollen, gevormd om plat te printen. |
+| {{ui:brick.entry.axleHole}} | Een 2 × 2-plaat met een verticaal asgat precies tussen vier noppen, zodat assen recht naar beneden doorlopen. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Een compacte scharnierplaat van 1 × 2; print er twee, draai er één om en duw een stukje 1,75 mm-filament door als pen. |
+| {{ui:brick.entry.hingeWide}} | Een bredere scharnierplaat van 2 × 4 voor zwaardere kleppen, hellingen en klapwanden, verbonden met een pen van 1,75 mm-filament. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Vorm | Waarvoor bedoeld |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Een raster van nopgat-uitsparingen om te groeperen met een vlakke onderkant, zodat je eigen vorm op bouwstenen klikt. |
+| {{ui:brick.type.undersideHole}} | Snijdt de volledige holle onderkant met klembuisjes van een bouwsteenplaat in één stap uit je eigen vorm. |
+| {{ui:brick.type.looseStuds}} | Een raster van losse noppen zonder grondplaat om op elke vlakke bovenkant te groeperen, zodat bouwstenen erop vastklikken. |
+
 ## De instellingen van de vorm
 
 Zodra een vorm geselecteerd is, verschijnen rechts zijn instellingen. Bovenaan staat de naam; met het potlood ernaast ({{ui:outliner.rename}}) typ je een nieuwe. [[Enter]] bewaart hem, [[Esc]] breekt af, en een lege naam brengt de standaardnaam van de vorm terug. Verder naar rechts vergrendelt het hangslot de vorm tegen per ongeluk verplaatsen en verbergt het oog hem; bij een vergrendelde of verborgen vorm is de knop oranje gevuld, zodat je de toestand in één oogopslag ziet. Het pijltje helemaal links klapt de instellingen in tot hun titelbalk. De kaarten eronder klappen open en dicht met een klik op hun titel ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} en de kaarten van de bijzondere vormen); layerling onthoudt welke je open liet, voor de volgende vorm en het volgende bezoek.
@@ -67,7 +312,7 @@ De instellingen zijn vastgezet aan de rechterrand. Zitten ze in de weg, sleep ze
 - **{{ui:inspector.transparent}}:** Laat je door het lichaam heen kijken, bijvoorbeeld om een vorm erachter te zien.
 - **{{ui:inspector.finish}}:** Onder de kleuren, voor modellen om te tonen: {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} of {{ui:finish.stone}}. De kleur blijft de jouwe: grijs metaal lijkt op staal, goudkleurig op messing; hout toont jaarringen in de lengte, steen een gespikkelde korrel met aders. Daaronder zetten {{ui:inspector.finishPresets}} zoals {{ui:finishPreset.steel}}, {{ui:finishPreset.brass}} of {{ui:finishPreset.oak}} uiterlijk en passende kleur in één klik. {{ui:finish.standard}} haalt het weg. Het is alleen voor de weergave, net als {{ui:inspector.transparent}}: de print, de kleur in het bestand en elke export blijven zoals ze zijn.
 - **{{ui:inspector.multicolor}}:** Voor een groep of een bundel; [[Shift]]+[[M]] schakelt het om. Staat het aan, dan toont elk onderdeel van de groep zijn eigen kleur, ook in een groep die met gaten tot één lichaam is gesneden (de wanden die een gat achterlaat, krijgen de kleur van het lichaam waarin het gesneden is). Waar twee delen van een groep vlak op elkaar liggen, geeft het deel dat hoger in de objectenlijst staat de overlapping zijn kleur; in een bundel is daar het kleinste deel te zien. Een kleur kiezen voor de groep zet het uit en kleurt de hele groep; de onderdelen houden daaronder hun eigen kleuren, dus als je het weer aanzet, komen ze terug. Bij een bundel staat het eerst aan, en staat het uit, dan verschijnt en exporteert de bundel in één kleur. Een groep van alleen vaste vormen die je nieuw maakt, begint met deze uit en verschijnt als één lichaam; eerder gemaakte groepen tonen nog steeds de kleuren van hun onderdelen. Zet je het voor een groep aan, dan beginnen ook de groepen die je daarna maakt met deze aan, tot je het voor een groep weer uitzet; de browser onthoudt dat. In een 3MF-export houdt elk onderdeel zijn kleur, zodat de slicer de onderdelen aan filamenten kan koppelen; OBJ draagt de kleuren op zijn punten, dus de grens tussen twee kleuren is daar wat ruwer. Onder de schakelaar somt {{ui:inspector.partColors}} de vaste onderdelen van de groep of bundel op (bij meer dan 12 is er geen lijst; gaten vallen weg, en een groep die tot één mesh is gesneden heeft er geen), elk met een kleurvakje: één keuze kleurt alleen dat onderdeel om, zonder de groep te openen, en is één stap ongedaan maken. Een {{ui:editor.tool.bundle}} in meerdere kleuren dat je met geïmporteerde lichamen of met gaten groepeert, houdt zijn kleuren: de groep begint met de schakelaar aan. Dat geldt ook voor een groep met een beschilderd lichaam erin.
-- **{{ui:inspector.properties}}:** De maten en alles wat bij deze vorm hoort. Bij een cilinder de diameter, de hoogte en het aantal zijden. Bij een ronde buis of ring de {{ui:prop.outerDiameter}}, de {{ui:prop.innerDiameter}} (voor een bus op een as van bekende maat) en de wanddikte: twee ervan geven de derde, in welke volgorde je ze ook typt. Wat je het laatst typte blijft staan en de derde volgt: wand 1 mm en daarna buitendiameter 30 mm geeft een binnendiameter van 28 mm. Zolang je er nog geen hebt getypt, geldt: de buitendiameter houdt de boring en verandert de wand, de binnendiameter houdt de buitenkant en verandert de wand, en een boring breder dan de buis laat de buitendiameter met de wand groeien. De lengte van de buis is zijn hoogte. Een buis die niet rond is, nadat je aan een van zijn zijden trok, heeft de zijden Lengte en Breedte in plaats van de ene buitendiameter; daar blijft de wand als je de breedte verandert. Onder {{ui:prop.bentTubeProfile}} en {{ui:prop.bentTubeInnerProfile}} neemt een rechte buis buiten of binnen ook {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} of {{ui:bentTube.profileOctagon}} aan (gemeten over sleutelwijdte), of {{ui:bentTube.innerNone}} voor een massieve staaf, net als bij de {{ui:shape.bentTube}}. Ook daar laat een binnenmaat die breder is dan de buis, de buis met de wand meegroeien. Bij een tandwiel de tanden, bij een veer de windingen. Een waarde die je van zijn standaard hebt veranderd, krijgt een klein pijltje naast zijn naam: een klik zet precies die waarde terug, wat je verder ook gedaan hebt, anders dan Ongedaan maken. Een dubbelklik op een schuifregelaar doet hetzelfde, hier en bij de schuifregelaars in de werkruimte-instellingen. Sleep je met de muis, dan klikt de schuifregelaar van een lengte vast op de snapstap, zodat een hoogte op hele millimeters uitkomt (niet met het raster uit, en niet bij korte schuifregelaars); een getypte waarde en de pijltjestoetsen op de schuifregelaar blijven exact. {{ui:inspector.saveDefaults}} onderaan maakt de huidige waarden de startwaarden van dit soort vorm (hetzelfde als {{ui:workspace.shapeDefaults}} in de instellingen), en {{ui:inspector.resetDefaults}} gaat terug naar die van de app zelf. Met {{ui:prop.tubeBoreHole}} telt de boring als gat zodra de buis gegroepeerd is: hij snijdt dan ook de wand van waarmee de buis gegroepeerd is, zodat twee buizen in een T-stuk in elkaar uitkomen. Een gebogen buis met een opening heeft dezelfde schakelaar.
+- **{{ui:inspector.properties}}:** De maten en alles wat bij deze vorm hoort. Bij een cilinder de diameter, de hoogte en het aantal zijden. Bij een ronde buis of ring de {{ui:prop.outerDiameter}}, de {{ui:prop.innerDiameter}} (voor een bus op een as van bekende maat) en de wanddikte: twee ervan geven de derde, in welke volgorde je ze ook typt. Wat je het laatst typte blijft staan en de derde volgt: wand 1 mm en daarna buitendiameter 30 mm geeft een binnendiameter van 28 mm. Zolang je er nog geen hebt getypt, geldt: de buitendiameter houdt de boring en verandert de wand, de binnendiameter houdt de buitenkant en verandert de wand, en een boring breder dan de buis laat de buitendiameter met de wand groeien. De lengte van de buis is zijn hoogte. Een buis die niet rond is, nadat je aan een van zijn zijden trok, heeft de zijden Lengte en Breedte in plaats van de ene buitendiameter; daar blijft de wand als je de breedte verandert. Onder {{ui:prop.bentTubeProfile}} en {{ui:prop.bentTubeInnerProfile}} neemt een rechte buis buiten of binnen ook {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} of {{ui:bentTube.profileOctagon}} aan (gemeten over sleutelwijdte), of {{ui:bentTube.innerNone}} voor een massieve staaf, net als bij de {{ui:shape.bentTube}}. Ook daar laat een binnenmaat die breder is dan de buis, de buis met de wand meegroeien. Bij een tandwiel de tanden, bij een veer de windingen. Een waarde die je van zijn standaard hebt veranderd, krijgt een klein pijltje naast zijn naam: een klik zet precies die waarde terug, wat je verder ook gedaan hebt, anders dan Ongedaan maken. Een dubbelklik op een schuifregelaar doet hetzelfde, hier en bij de schuifregelaars in de werkruimte-instellingen. Sleep je met de muis, dan klikt de schuifregelaar van een lengte vast op de snapstap, zodat een hoogte op hele millimeters uitkomt (niet met het raster uit, en niet bij korte schuifregelaars); een getypte waarde en de pijltjestoetsen op de schuifregelaar blijven exact. {{ui:inspector.saveDefaults}} onderaan maakt de huidige waarden de startwaarden van dit soort vorm (hetzelfde als {{ui:workspace.shapeDefaults}} in de instellingen), en {{ui:inspector.resetDefaults}} gaat terug naar die van de app zelf. Met {{ui:prop.tubeBoreHole}} telt de boring als gat zodra de buis gegroepeerd is: hij snijdt dan ook de wand van waarmee de buis gegroepeerd is, zodat twee buizen in een T-stuk in elkaar uitkomen. Een gebogen buis met een opening heeft dezelfde schakelaar. Bij een ronde buis met ronde opening verwijdt {{ui:prop.bellEnd}} één of beide uiteinden tot een schuifmof voor een andere buis met dezelfde buitendiameter, met {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (vanuit de gemeten printerspeeling) en een 45°-aanslagkegel binnenin. Met de mof omlaag op de bouwplaat print je zonder steun dankzij de 45°-binnenkegel, en een mof bovenaan print ook netjes; maak eerst een korte proefprint en houd er rekening mee dat geprinte schuifverbindingen niet gegarandeerd luchtdicht zijn.
 - **{{ui:inspector.makeEllipse}}:** Alleen bij een cilinder. Een cilinder is altijd rond: hij heeft één diameter en elke greep verandert beide kanten samen. Voor een ovaal klik je hierop en hij wordt een {{ui:shape.ellipse}} - hetzelfde lichaam, waarvan je lengte en breedte dan afzonderlijk instelt. Een cilinder met afschuining, afronding of wand, een omwikkelde, teruggesneden of gegroepeerde, of een die al een mesh is geworden, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
 - **{{ui:inspector.taper}}:** Verschillende maten aan boven- en onderkant, bijvoorbeeld voor een helling of een trechter. Met {{ui:inspector.keepProportions}} aan veranderen lengte en breedte van hetzelfde uiteinde samen in de verhouding die ze hebben, dus een vierkante bovenkant blijft vierkant; boven- en onderkant blijven los van elkaar. Bij een groep gelden de waarden voor alle onderdelen samen; {{ui:group.edit}} toont de eigen waarden van één onderdeel.
 - **{{ui:inspector.twist}}:** Draait de bovenkant ten opzichte van de onderkant of verschuift hem opzij. Zo krijg je gedraaide zuilen en scheve torens. {{ui:prop.twistRoundHint}}
@@ -92,7 +337,7 @@ Een taps toelopend of schuin blok, cilinder, ellips, veelhoek, buis of ring houd
 
 {{ui:inspector.narrow}} wordt aangeboden op dezelfde vormen, behalve de buis en de ring, waarvan de wand dwars dunner zou worden dan in de lengte. Een versmald blok, en een wig of rond dak dat versmalt, helt of beide, houden op dezelfde manier hun exacte vorm. Voorlopig dekt de weergavemesh alleen de rest: een versmalde cilinder, ellips, veelhoek of afgerond blok, en een blok dat tegelijk helt en versmalt. Afschuiningen, afrondingen en de STEP-export werken dan op die mesh in plaats van op een exact lichaam.
 
-Typen is nauwkeuriger dan slepen. Alle getalvelden nemen een gewoon getal, bij een lengte in millimeters. Breedte, lengte, hoogte en diameter nemen ook percentages: typ "50 %" in een breedte van 40 mm en je krijgt 20 mm. Een percentage staat alleen of achter een haakje ("(40+10) %"); "10+10 %" leest het veld niet, omdat daarmee 10,1 of 11 bedoeld kan zijn. Om iets een tiende groter te maken, typ je "110 %" of "10*1,1". De velden rekenen ook: "15*3", "120-2*4" of "(40+2)/2" geven 45, 112 en 21; x werkt in plaats van *. Een lengte mag je ook met de eenheid typen of plakken: "25 mm", "2,5 cm", "5/8 in" of "1 ft 2 in" wordt omgerekend naar de eenheid van het veld, ook binnen een berekening ("1 in + 3 mm"); een getal zonder eenheid geldt in de eenheid van het veld. Het veld onthoudt de berekening, zowel in het eigenschappenpaneel als in de maatvakjes rond het geselecteerde lichaam: klik je er later weer in, dan staat de formule er in plaats van het getal, zolang de waarde er nog bij past, en je past hem ter plekke aan, waarbij "(140+2)/2" bijvoorbeeld "(40+6)/2" wordt. Sleep je het lichaam aan een greep of schaal je het, dan past de formule niet meer en toont het veld weer alleen het getal. In een aangeklikt getalveld veranderen het muiswiel en de toetsen [[↑]] en [[↓]] de waarde met één stap, met [[Shift]] met een grotere stap en met [[Alt]] met een fijnere. In een veld voor grootte of positie springt [[Shift]] in plaats daarvan met de rasterstap, en met tien stappen als het raster uit staat. Het kan ook zonder in een veld te klikken: houd de muisknop ingedrukt op de naam van een waarde, bijvoorbeeld "Breedte", en sleep naar links of rechts; de waarde verandert tijdens het slepen, met dezelfde toetsen als bij het wieltje.
+Typen is nauwkeuriger dan slepen. Alle getalvelden nemen een gewoon getal, bij een lengte in millimeters. Breedte, lengte, hoogte en diameter nemen ook percentages: typ "50 %" in een breedte van 40 mm en je krijgt 20 mm. Een percentage staat alleen of achter een haakje ("(40+10) %"); "10+10 %" leest het veld niet, omdat daarmee 10,1 of 11 bedoeld kan zijn. Om iets een tiende groter te maken, typ je "110 %" of "10*1,1". De velden rekenen ook: "15*3", "120-2*4" of "(40+2)/2" geven 45, 112 en 21; x werkt in plaats van *. Een lengte mag je ook met de eenheid typen of plakken: "25 mm", "2,5 cm", "5/8 in" of "1 ft 2 in" wordt omgerekend naar de eenheid van het veld, ook binnen een berekening ("1 in + 3 mm"); een getal zonder eenheid geldt in de eenheid van het veld. Het veld onthoudt de berekening, zowel in het eigenschappenpaneel als in de maatvakjes rond het geselecteerde lichaam: klik je er later weer in, dan staat de formule er in plaats van het getal, zolang de waarde er nog bij past, en je past hem ter plekke aan, waarbij "(140+2)/2" bijvoorbeeld "(40+6)/2" wordt. Sleep je het lichaam aan een greep of schaal je het, dan past de formule niet meer en toont het veld weer alleen het getal. In een aangeklikt getalveld veranderen het muiswiel en de toetsen [[↑]] en [[↓]] de waarde met één stap, met [[Shift]] met een grotere stap en met [[Alt]] met een fijnere. In een veld voor grootte of positie springt [[Shift]] in plaats daarvan met de rasterstap, en met tien stappen als het raster uit staat. Het kan ook zonder in een veld te klikken: houd de muisknop ingedrukt op de naam van een waarde, bijvoorbeeld "Breedte", en sleep naar links of rechts; de waarde verandert tijdens het slepen, met dezelfde toetsen als bij het wieltje. Onder {{ui:workspace.measurement}} in de instellingen kun je ook {{ui:workspace.showFieldStepButtons}} aanzetten voor zichtbare −- en +-knoppen naast de getalvelden in de eigenschappen en bij de schuifregelaars van de gereedschapsvensters (altijd zichtbaar in {{ui:workspace.simpleMode}}). Een klik verandert een lengte met 0,1 mm, en andere velden zoals hoeken of aantallen met één eigen stap. Houd de knop ingedrukt om door te gaan; één keer ongedaan maken zet de hele druk terug. [[Shift]], [[Ctrl]] en [[Alt]] werken net als bij de pijltjestoetsen.
 
 ### Kleuren kiezen
 
@@ -156,9 +401,15 @@ Naast de instellingen zitten er grepen op de vorm zelf:
 
 Is een vorm over rechte hoeken gedraaid, bijvoorbeeld op zijn kant gelegd met {{ui:editor.tool.layFlat}}, dan zijn de velden in de eigenschappen genoemd naar de richting waarin elke maat nu loopt: {{ui:prop.height}} is wat omhoog gaat, {{ui:prop.width}} loopt langs X en {{ui:prop.length}} langs Y. Een veld met een eigen naam, zoals de kopdiameter van een verzinkgat, houdt die. Typ je de hoogte van een liggende vorm, dan verander je dus de verticale maat, en zijn onderkant blijft op de plaat. Ook de grepen van een vorm die op zijn kant op de plaat of op een ander horizontaal werkvlak ligt, staan rechtop: de greep bovenaan trekt hem omhoog, en de grepen onderaan veranderen de maten die langs het werkvlak lopen, welke eigen maat van de vorm dat ook is. Een vorm die onder een andere hoek gekanteld is, toont zijn eigen maten in de velden, en een opmerking eronder zegt dat. Onder de opmerking staat ook de totale afmeting in de ruimte, zodat je kunt aflezen hoe hoog een gekantelde vorm echt staat; ze is alleen om af te lezen.
 
-Zonder muis gebruik je het toetsenbord: de pijltjestoetsen verplaatsen de selectie met één snapstap (0,01 mm als het raster uit staat), met [[Shift]] met vijf, of met tien als je in de instellingen onder {{ui:workspace.workplane}} {{ui:workspace.gridMajorEvery}} op {{ui:workspace.gridMajorSteps|10}} zet: tot aan de volgende donkerdere lijn, zoals in Tinkercad. Met [[Alt]] verplaatsen ze hem met een vijfde van een stap. Ze volgen de weergave: [[→]] verplaatst naar waar rechts op het scherm is, [[↑]] van je af, ook nadat je de plaat hebt gedraaid. Duw je een vorm uit beeld, dan schuift de weergave mee. [[Ctrl]]+[[↑]] en [[Ctrl]]+[[↓]] tillen hem op en laten hem zakken. Een gedraaide of gekantelde vorm beweegt zo langs het raster. Houd [[J]] ingedrukt om hem in plaats daarvan langs zijn eigen assen te verplaatsen: de pijltjestoetsen volgen dan zijn zijden, een gekantelde vorm gaat zijn helling op of af, en [[J]]+[[Ctrl]]+[[↑]] verplaatst hem langs zijn eigen omhoog. Druk [[J]] vóór [[Ctrl]] in, want [[Ctrl]]+[[J]] opent de downloads van de browser. [[J]] werkt ook terwijl je met de muis sleept, en voor de rode, groene en omhoog/omlaag-grepen, die draaien zodra je hem indrukt. De roze hulplijnen lijnen de vorm dan alleen uit op vormen die op dezelfde manier gedraaid zijn en op referentiepunten. Een deel waarvan de draaiing in zijn mesh is ingebakken, telt als niet gedraaid. Met {{ui:workspace.moveAlongShapeAxes}} in de instellingen onder {{ui:workspace.controls}} is verplaatsen langs de eigen assen van de vorm de gewone manier en verplaatst [[J]] langs het raster. {{ui:workspace.showShapeWorkplaneWhileMoving}} toont tijdens zo'n verplaatsing een werkvlak dat met de vorm is uitgelijnd, alleen als hulp. Een reeks pijltoetsen is één stap in de geschiedenis: volgt de volgende druk binnen anderhalve seconde, dan neemt Ongedaan maken de hele reeks terug, niet één druk tegelijk. [[R]] draait 45°, [[Shift]]+[[R]] 22,5°. [[D]] laat de selectie op het werkvlak vallen.
-
 De grepen trekken een vorm zo groot als je plaat, minstens 220 mm breed en diep. Een getal typen in de eigenschappen gaat daar voorbij, en een vorm die zo groot is gemaakt, krimpt niet terug als je hem opnieuw vastpakt. Een eigen bovengrens per vorm stel je in de instellingen in onder {{ui:workspace.shapeDefaults}} met {{ui:workspace.customLimit}}.
+
+## Verplaatsen met het toetsenbord
+
+Zonder muis gebruik je het toetsenbord: de pijltjestoetsen verplaatsen de selectie met één snapstap (0,01 mm als het raster uit staat), met [[Shift]] met vijf, of met tien als je in de instellingen onder {{ui:workspace.workplane}} {{ui:workspace.gridMajorEvery}} op {{ui:workspace.gridMajorSteps|10}} zet: tot aan de volgende donkerdere lijn, zoals in Tinkercad. Met [[Alt]] verplaatsen ze hem met een vijfde van een stap. Ze volgen de weergave: [[→]] verplaatst naar waar rechts op het scherm is, [[↑]] van je af, ook nadat je de plaat hebt gedraaid. Duw je een vorm uit beeld, dan schuift de weergave mee. **[[Ctrl]]+[[↑]] en [[Ctrl]]+[[↓]] tillen de selectie omhoog en laten haar zakken**, loodrecht op het werkvlak (op de grondplaat is dat recht omhoog en omlaag), ongeacht de weergave.
+
+Een gedraaide of gekantelde vorm beweegt zo langs het raster. Houd [[J]] ingedrukt om hem in plaats daarvan langs zijn eigen assen te verplaatsen: de pijltjestoetsen volgen dan zijn zijden, een gekantelde vorm gaat zijn helling op of af, en [[J]]+[[Ctrl]]+[[↑]] verplaatst hem langs zijn eigen omhoog. Druk [[J]] vóór [[Ctrl]] in, want [[Ctrl]]+[[J]] opent de downloads van de browser. [[J]] werkt ook terwijl je met de muis sleept, en voor de rode, groene en omhoog/omlaag-grepen, die draaien zodra je hem indrukt. De roze hulplijnen lijnen de vorm dan alleen uit op vormen die op dezelfde manier gedraaid zijn en op referentiepunten. Een deel waarvan de draaiing in zijn mesh is ingebakken, telt als niet gedraaid. Met {{ui:workspace.moveAlongShapeAxes}} in de instellingen onder {{ui:workspace.controls}} is verplaatsen langs de eigen assen van de vorm de gewone manier en verplaatst [[J]] langs het raster. {{ui:workspace.showShapeWorkplaneWhileMoving}} toont tijdens zo'n verplaatsing een werkvlak dat met de vorm is uitgelijnd, alleen als hulp.
+
+Een reeks pijltoetsen is één stap in de geschiedenis: volgt de volgende druk binnen anderhalve seconde, dan neemt Ongedaan maken de hele reeks terug, niet één druk tegelijk. [[R]] draait 45°, [[Shift]]+[[R]] 22,5°. [[D]] laat de selectie op het werkvlak vallen.
 
 De snapstap staat rechtsonder in de editor en kun je op elk moment veranderen.
 
@@ -196,7 +447,9 @@ De map `Custom shapes` staat ook op de startpagina. Open daar een vorm zoals een
 
 ### Nieuw ontwerp uit selectie
 
-Als geselecteerde delen een eigen ontwerp moeten worden in plaats van een eigen vorm, kies je {{ui:newFromSelection.command}} in het rechtsklikmenu, in de titelbalk van de objectenlijst of in het opdrachtenoverzicht ([[Ctrl+K]]). Geef een naam op en bevestig: het nieuwe ontwerp bevat alleen die lichamen zoals ze staan, met hun groepen, mappen, werkbladinstellingen en raster, en begint met een schone geschiedenis zonder bijlagen, notities of referentiepunten. Het geopende ontwerp blijft ongewijzigd en het nieuwe komt op de plek waar nieuwe ontwerpen terechtkomen.
+= {{ui:dashboard.createDesign}} laat het huidige ontwerp opgeslagen en opent een nieuw leeg ontwerp; [[Shift]]- of [[Ctrl]]-klik met een selectie neemt de gekozen delen mee.
+
+Als geselecteerde delen een eigen ontwerp moeten worden in plaats van een eigen vorm, kies je {{ui:newFromSelection.command}} in het rechtsklikmenu, in de titelbalk van de objectenlijst of in het opdrachtenoverzicht ([[Ctrl+K]]), of houd [[Shift]] of [[Ctrl]] ingedrukt en klik op de plusknop in de titelregel of in de focusmodus. Geef een naam op en bevestig: het nieuwe ontwerp bevat alleen die lichamen zoals ze staan, met hun groepen, mappen, werkbladinstellingen, raster en de huidige weergave, en begint met een schone geschiedenis zonder bijlagen, notities of referentiepunten. Twee opties in het venster bepalen wat er daarna gebeurt: {{ui:newFromSelection.openRightAway}} slaat het huidige ontwerp op en opent het nieuwe in hetzelfde tabblad (al aangevinkt vanaf de plusknop), en {{ui:newFromSelection.removeFromCurrent}} verwijdert de gekopieerde lichamen na het opslaan in één stap voor ongedaan maken uit het huidige ontwerp. Staan beide uit, dan blijft het geopende ontwerp ongewijzigd en het nieuwe komt op de plek waar nieuwe ontwerpen terechtkomen.
 
 ## Om een cilinder wikkelen
 
@@ -336,7 +589,7 @@ Met {{ui:inspector.vaseDraw}}, bovenaan in de instellingen van de vaas, opent ee
 
 ![Het venster om de vaas te tekenen: de omtrek met zijn punten op millimeterpapier en daarnaast de velden voor het gekozen punt.](shot:vase-drawing)
 
-De lijn bewerk je zoals in een schets. Houd [[Alt]] ([[Option]] op een Mac) ingedrukt en sleep ergens aan de lijn om haar te buigen; de punten blijven staan. [[Alt]] en een klik op een punt wisselt tussen {{ui:vaseDraw.corner}} en {{ui:vaseDraw.round}}, en [[Alt]] bij het pakken van een greep splitst die, zodat alleen die kant beweegt. Een dubbelklik op de lijn voegt een punt toe. Staat {{ui:sketch.refine}} aan, dan voegt een enkele klik op de lijn een punt toe en verwijdert een klik op een punt dat punt, het ene na het andere, tot je op [[Esc]] drukt.
+De lijn bewerk je zoals in een schets. Houd [[Alt]] ([[Option]] op een Mac) ingedrukt en sleep ergens aan de lijn om haar te buigen; de punten blijven staan. [[Alt]] en een klik op een punt wisselt tussen {{ui:vaseDraw.corner}} en {{ui:vaseDraw.round}}, en [[Alt]] bij het pakken van een greep splitst die, zodat alleen die kant beweegt. Een dubbelklik op de lijn voegt een punt toe. Staat {{ui:sketch.refine}} aan, dan voegt een enkele klik op de lijn een punt toe en verwijdert een klik op een punt dat punt, het ene na het andere, tot je op [[Esc]] drukt. De knoppen voor de weergave staan linksboven, net als in de schets, en {{ui:inspector.snapGrid}} rechtsonder bepaalt de stap waarop punten vastklikken. Onder {{ui:vaseDraw.groupPhoto}} stel je met schuifregelaars in hoe hoog en hoe breed het voorwerp op de foto echt is.
 
 Bovenaan de kaart {{ui:inspector.vaseForm}} zegt {{ui:vase.purpose}} waarvoor het lichaam is: een {{ui:shape.vase}} of een {{ui:vase.purposePot}} (de bibliotheek heeft voor de bloempot ook een eigen tegel). Een bloempot krijgt eigen lichaamsvormen ({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}}), een echte wand, afvoergaten en een schaal, en een kaart {{ui:vase.purposePot}} met wat erbij hoort. Met {{ui:prop.vaseDrainHoles}} zet je de gaten in de bodem aan en uit; de regels eronder bepalen hoeveel het er zijn en hoe wijd. {{ui:prop.vaseDrainCenter}} zet een gat met een eigen maat in het midden; de {{ui:prop.vaseDrainAround}} staan op een instelbare {{ui:prop.vaseDrainRing}} (0 kiest hem naar de bodem), vanaf de {{ui:prop.vaseDrainStartAngle}}. Gaten die niet passen vallen weg, en de controle zegt waarom. De reden staat ook direct onder de velden van de gaten. {{ui:prop.vaseSaucer}} biedt een schaal waarin de pot staat, als {{ui:vase.saucerFormPlate}} of {{ui:vase.saucerFormHug}}, vlak of met een {{ui:prop.vaseSaucerRise}} die half om de pot heen reikt; {{ui:vase.saucerDocked}} is een schaal die vlak onder de pot zit en zijn omtrek naar beneden voortzet, vastgehouden door pennen of magneten. {{ui:prop.vaseInnerPot}} voegt een pot met gaten in de bodem toe die je er om te gieten uit haalt; hij houdt ook afstand tot de binnenwand waar de pot lamellen of bogen heeft. {{ui:prop.vaseWallMount}} geeft de pot een vlakke rug met een rail en legt een houder neer die aan de muur geschroefd wordt; de pot schuift er van boven in en verbergt de schroeven. {{ui:vase.partsAssemble}} zet de schaal, de binnenpot, een deksel of de houder rond de pot in elkaar, om te zien hoe ze passen, en toetst ze tegen elkaar: de kaart noemt elk paar dat in elkaar steekt, of zegt {{ui:vase.assemblyFits}} {{ui:inspector.vasePartsMake}} legt ze weer klaar om te printen.
 
@@ -355,6 +608,8 @@ Een gladde ronde vaas is een exact lichaam, zoals een gedraaide schets: een cirk
 ## Patties: een patroonplaat
 
 {{ui:shape.patties}} is een vlakke plaat met een patroon: een sjabloon voor glazuur of verf, een stempel, een mat om een structuur in klei te rollen, een onderzetter, een ventilatierooster. Je vindt hem in de bibliotheek onder {{ui:library.section.decorative}}. De plaat wordt elke keer uit zijn instellingen opgebouwd, dus alles blijft te wijzigen, ook na het opslaan:
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} onder {{ui:patties.group.patterns}}, waarvan de vormen in elkaar passen; onder {{ui:patties.group.figures}} een hart, een druppel, een maan, een kruis, een blad, een pootafdruk, een zeshoek of een ster, elk een figuur op zich. Met de keuze krijgt het patroon een goed begin; de regels eronder tonen dan alleen wat dat patroon gebruikt. De regel onder het veld zegt hoeveel figuren de plaat heeft en hoeveel van de plaat ze innemen.
 - {{ui:prop.pattiesMode}}: de figuren zijn door de plaat gesneden, staan erop, zijn erin gedrukt of komen los, zonder plaat. Losse figuren, als gat gegroepeerd met een lichaam, snijden hun patroon in dat lichaam.
@@ -483,6 +738,18 @@ Elke kant heeft een eigen schakelaar voor de leuning. {{ui:gratingPlatform.postS
 
 Voorbeeld (spoor N): 12 × 8 mm met een rand van 0,8 mm, leuningen aan alle vier de kanten en een opening van 4 mm op 2 mm van de hoek van de linkerkant, het midden van de korte kant. Draagstaven van 0,3 mm met openingen van minstens 0,5 mm geven 7 staven met openingen van 0,54 mm, en dwarsstaven op hoogstens 1,5 mm afstand geven er 6, op 1,49 mm van elkaar.
 
+### Een vakwerkmast
+
+{{ui:shape.latticeTower}} geeft je de onderdelen van een antennemast voor een modellandschap. Je vindt hem onder {{ui:library.section.architecture}}. Bij {{ui:latticeTower.part}} kies je {{ui:latticeTower.section}}, {{ui:latticeTower.top}} met een huls voor de buis van de antenne, {{ui:latticeTower.basePlate}} of {{ui:latticeTower.topPlate}}. Bij echte masten staan de poten vaak 30 cm uit elkaar: op schaal 1:10 is dat 30 mm bij {{ui:latticeTower.face}}.
+
+![Een samengestelde antennemast van voetplaat, sectie en top naast losse delen op de bouwplaat, met rechts de instellingen van de vakwerkmast.](shot:lattice-tower)
+
+Onderdelen met dezelfde waarden bij {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} en de pennen passen op elkaar. De pennen op de poten van het ene deel gaan in de gaten onder het volgende. Print een voetplaat, zoveel mastdelen als je wilt en een top, en zet ze in elkaar. 0 bij {{ui:latticeTower.pin}} laat pennen en gaten weg.
+
+{{ui:latticeTower.bracing}} bepaalt hoe de poten verbonden zijn. De vakken zijn gelijk verdeeld, geen enkel vak is hoger dan {{ui:latticeTower.bay}}. Een grote waarde bij {{ui:latticeTower.end}} laat de poten aan beide uiteinden vrij, bijvoorbeeld voor een fundering.
+
+Om de onderdelen in het ontwerp samen te zetten, lijn je ze uit op hun midden en til je elk deel op tot zijn voet boven op de poten eronder staat. De pennen staan dan in de gaten.
+
 ## Buisklem
 
 {{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.
@@ -554,9 +821,13 @@ Het {{ui:shape.egg}} onder {{ui:library.section.basic}} is eerst een massief ei.
 - {{ui:eggParts.crack}}: een groef loopt in zigzag om het ei; {{ui:prop.eggCrackWidth}} en {{ui:prop.eggCrackDepth}} bepalen die. {{ui:eggParts.broken}}: twee holle schalen waarvan de gekartelde randen in elkaar passen, zonder verbinding die ze bij elkaar houdt. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} en {{ui:prop.eggCrackAt}} geven de barst in beide gevallen vorm.
 - Het ei wordt getekend met zoveel zijden als zijn grootte vraagt. Zet {{ui:prop.sidesFollowSize}} uit om {{ui:prop.sides}} zelf in te stellen, van 32 tot 512 in stappen van vier; de waarde geldt rondom en van onder naar boven. Helften die in elkaar grijpen worden nooit grover dan hun grootte vraagt, zodat de ruimte ertussen blijft. Het exacte lichaam is altijd rond.
 
-Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separateParts}} maakt er twee objecten van. Ze zijn al hol, en {{ui:prop.bentTubeWall}} bepaalt hoe dik ze zijn. In al zijn vormen is het ei een exact lichaam, en de STEP-export schrijft het ook zo. Een ei uit één stuk hol je uit met {{ui:editor.tool.hollow}}; heeft het een barst en groeien de wanden {{ui:shell.direction.inward}}, dan wordt het daarbij een mesh van driehoeken.
+Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separateParts}} maakt er twee objecten van. Ze zijn al hol, en {{ui:prop.bentTubeWall}} bepaalt hoe dik ze zijn. In al zijn vormen is het ei een exact lichaam, en de STEP-export schrijft het ook zo. Een ei uit één stuk hol je uit met {{ui:editor.tool.hollow}}; heeft het een barst en groeien de wanden {{ui:shell.direction.inward}}, dan wordt het daarbij een mesh van driehoeken. {{ui:prop.eggPointedCeiling}} staat standaard aan zodat de binnenkant spits toeloopt en de ronde uiteinden zonder steunen printen; zet het uit voor een ronde holte zoals de buitenkant.
 
 ![Vooraan een ei uit twee helften die in elkaar worden geschroefd, erachter een ei uit één stuk met een gekartelde barst, ernaast de instellingen met breedte, hoogte, delen en breedste punt.](shot:egg)
+
+Bij holle helften en gebroken schalen snijdt {{ui:shell.openWall}} doorzichtige Voronoi-cellen door beide delen, terwijl de naadring, verbinding, scharnierogen, het lipje, een platte onderkant en het gat voor het touwtje dicht blijven. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} en {{ui:shell.openWallShuffle}} bepalen het patroon; {{ui:shell.openWallSupportFree}} staat standaard aan en maakt de bovenkant van elke cel in printstand spits zodat de wanden zonder steunen printen. Bij het inschakelen van {{ui:shell.openWall}} gaat {{ui:prop.eggPointedCeiling}} uit voor een gelijkmatige wanddikte tot in de punten (je kunt het altijd weer aanzetten).
+
+![Een scharnierend ei met open Voronoi-wand, beide helften naast elkaar klaar om te printen, met daarnaast de instellingen.](shot:egg-open-wall)
 
 ## Profielstaaf
 
@@ -630,3 +901,11 @@ Als je een instelling verandert, blijft het bovenste uiteinde op zijn plaats. Ve
 Wil je in de editor een hele baan bouwen, schuif dan het bovenste uiteinde van het volgende deel tegen het onderste uiteinde van het vorige, op dezelfde hoogte. Het is een exact lichaam: je kunt de randen afronden, en de STEP-export schrijft het zo weg.
 
 ![Knikkerbanen: een rechte met een ronde goot, een met een vlakke bodem, een bocht en een spiraal.](shot:marble-track)
+
+## Paneelschaal
+
+{{ui:shape.panelScale}} onder {{ui:library.section.enclosure}} maakt schaalstreepjes en rechtopstaande cijfers voor draaiknoppen en schuifregelaars op frontpanelen. Het lichaam bestaat alleen uit streepjes, optionele boog en cijfers zonder grondplaat (standaard 0,6 mm hoog): massief voor reliëf of {{ui:inspector.hole}} om in het paneel te verdiepen.
+
+- **{{ui:panelScale.type.dial}}:** streepjes in een boog met {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° tot 360°) en optioneel {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** streepjes langs {{ui:panelScale.length}} met {{ui:panelScale.numbers}} links, rechts of verborgen.
+- **Waarden en uitsparingen:** stel {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} en {{ui:panelScale.textSize}} in. {{ui:panelScale.addShaftHole}} of {{ui:panelScale.addSliderSlot}} plaatst een gewone uitsparing die je met het frontpaneel groepeert.

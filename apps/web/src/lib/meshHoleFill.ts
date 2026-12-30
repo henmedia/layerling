@@ -36,8 +36,8 @@ type MeshHoleCaps = { vertices: Vec3[]; faces: [number, number, number][]; caps:
  * ellipse cut short by a chamfer, #1711) is triangulated in its plane instead. A mesh with
  * an edge three or more triangles share is left alone: its trouble is not a hole.
  */
-export function closeSmallMeshHoles(mesh: MeshData, maxRimShare = HOLE_FILL_MAX_RIM_SHARE): MeshHoleFill {
-  const found = meshHoleCaps(mesh, maxRimShare);
+export function closeSmallMeshHoles(mesh: MeshData, maxRimShare = HOLE_FILL_MAX_RIM_SHARE, maxFlatRimShare = Infinity): MeshHoleFill {
+  const found = meshHoleCaps(mesh, maxRimShare, maxFlatRimShare);
   if (!found || found.open > 0) {
     const sliver = closeSliverGaps(mesh);
     if (sliver) return { mesh: { name: mesh.name, vertices: sliver.vertices, faces: [...sliver.faces, ...sliver.caps.flatMap((cap) => cap.faces)] }, closed: sliver.caps.length, open: 0 };
@@ -227,46 +227,59 @@ function sliverGapsClosed(shared: ReturnType<typeof sliverEdges>, anyCorner: boo
 
   // The stray triangles, round by round: taking one away bares the next. What was bad in an earlier round counts on:
   // a stray one's corner is whole again once its neighbour is gone.
-  const gone = new Set<number>();
+  const gone = new Uint8Array(welds.length);
   const beside = new Set<number>();
-  const bad = new Set<number>();
-  const badEdges: [number, number][] = [];
+  const bad = new Uint8Array(vertices.length);
+  const badStart: number[] = [];
+  const badEnd: number[] = [];
   const seen = new Uint8Array(edgeCount);
   const noteBad = (edge: number) => {
     if (seen[edge]) return;
     seen[edge] = 1;
     const a = low[edge];
     const b = high[edge];
-    badEdges.push([a, b]);
-    bad.add(a).add(b);
-    for (let at = aroundStart[edge]; at < aroundStart[edge + 1]; at += 1) beside.add(around[at]);
+    badStart.push(a);
+    badEnd.push(b);
+    bad[a] = 1;
+    bad[b] = 1;
+    for (let at = aroundStart[edge]; at < aroundStart[edge + 1]; at += 1) {
+      const tri = around[at];
+      if (!gone[tri]) beside.add(tri);
+    }
   };
   for (let edge = 0; edge < edgeCount; edge += 1) if (uses[edge] !== 2) noteBad(edge);
-  const asked = new Set<number>();
+  const asked = new Uint8Array(welds.length);
   const isStray = (index: number) => {
     const [a, b, c] = welds[index];
-    if (!anyCorner && (!bad.has(a) || !bad.has(b) || !bad.has(c))) return false;
+    if (!anyCorner && (!bad[a] || !bad[b] || !bad[c])) return false;
     if (uses[faceEdges[index * 3]] === 2 && uses[faceEdges[index * 3 + 1]] === 2 && uses[faceEdges[index * 3 + 2]] === 2) return false;
     // Its plane is asked once: a round adds only a few bad edges.
-    if (asked.has(index)) return false;
-    asked.add(index);
-    const [from, to, third] = [vertices[a], vertices[b], vertices[c]];
+    if (asked[index]) return false;
+    asked[index] = 1;
+    const from = vertices[a], to = vertices[b], third = vertices[c];
     const normal = cross(from, to, third);
-    const length = Math.hypot(...normal);
+    const length = Math.hypot(normal[0], normal[1], normal[2]);
     // A triangle without any width lies in no plane of its own.
     if (length <= Math.max(apart(from, to), apart(to, third), apart(third, from)) * 1e-3) return true;
-    const off = ([x, y, z]: Vec3) => Math.abs((x - from[0]) * normal[0] + (y - from[1]) * normal[1] + (z - from[2]) * normal[2]) / length;
+    const fx = from[0], fy = from[1], fz = from[2];
+    const nx = normal[0], ny = normal[1], nz = normal[2];
     // A wall beside the sliver has only an edge or two of it in its plane.
     let inPlane = 0;
-    for (const [start, end] of badEdges) if (off(vertices[start]) <= 1e-3 && off(vertices[end]) <= 1e-3 && (inPlane += 1) >= STRAY_RIM_EDGES) return true;
+    for (let e = 0; e < badStart.length; e += 1) {
+      const start = vertices[badStart[e]];
+      if (Math.abs((start[0] - fx) * nx + (start[1] - fy) * ny + (start[2] - fz) * nz) / length > 1e-3) continue;
+      const end = vertices[badEnd[e]];
+      if (Math.abs((end[0] - fx) * nx + (end[1] - fy) * ny + (end[2] - fz) * nz) / length <= 1e-3 && (inPlane += 1) >= STRAY_RIM_EDGES) return true;
+    }
     return false;
   };
   for (;;) {
-    if (badEdges.length === 0 || badEdges.length > SLIVER_MAX_RIM) return null;
-    const stray = [...beside].filter(isStray);
+    if (badStart.length === 0 || badStart.length > SLIVER_MAX_RIM) return null;
+    const stray: number[] = [];
+    for (const index of beside) if (isStray(index)) stray.push(index);
     if (stray.length === 0) break;
     for (const index of stray) {
-      gone.add(index);
+      gone[index] = 1;
       beside.delete(index);
       for (let corner = 0; corner < 3; corner += 1) uses[faceEdges[index * 3 + corner]] -= 1;
     }
@@ -274,9 +287,10 @@ function sliverGapsClosed(shared: ReturnType<typeof sliverEdges>, anyCorner: boo
       const edge = faceEdges[index * 3 + corner];
       if (uses[edge] !== 0 && uses[edge] !== 2) noteBad(edge);
     }
-    for (const index of gone) beside.delete(index);
   }
-  const kept = whole.filter((index) => !gone.has(index));
+  const kept = whole.filter((index) => !gone[index]);
+  // Peeling every triangle of an open mesh leaves nothing behind, not a closed body.
+  if (kept.length === 0) return null;
 
   // Each open edge as its triangle runs it; at a tip two crescents meet in, a corner has two ways on.
   const next = new Map<number, number[]>();
@@ -418,7 +432,7 @@ function pointToSegment(point: Vec3, from: Vec3, to: Vec3) {
 }
 
 /** The caps of a mesh's openings, or null for a mesh with an edge three or more triangles share. */
-function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null {
+function meshHoleCaps(mesh: MeshData, maxRimShare: number, maxFlatRimShare = Infinity): MeshHoleCaps | null {
   if (mesh.faces.length === 0) return { vertices: [], faces: [], caps: [], open: 0 };
 
   // Corners on one point of a hundred-thousandth's grid are one corner, the first of them. In flat lists, as the
@@ -481,7 +495,9 @@ function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null 
     minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
     maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
   }
-  const maxRim = minX <= maxX ? Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * maxRimShare : 0;
+  const diagonal = minX <= maxX ? Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) : 0;
+  const maxRim = diagonal * maxRimShare;
+  const maxFlatRim = Number.isFinite(maxFlatRimShare) ? diagonal * maxFlatRimShare : Infinity;
   const distance = (a: number, b: number) => {
     const [ax, ay, az] = vertices[a];
     const [bx, by, bz] = vertices[b];
@@ -533,7 +549,7 @@ function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null 
     if (!Number.isFinite(farthest)) { open += 1; continue; }
     const warp = farthest / normalLength;
     const flat = warp <= HOLE_FILL_MAX_WARP * (length / (2 * Math.PI));
-    if (length > maxRim && !flat) { open += 1; continue; }
+    if (length > maxRim && (!flat || length > maxFlatRim)) { open += 1; continue; }
     // The triangles beside the rim run it forwards, so the cap runs it backwards: every fan triangle faces against the rim's normal.
     const folds = points.some((point, i) => {
       const before = points[(i + 1) % points.length];

@@ -598,7 +598,9 @@ export function cookieCutterProfiles(source: SketchProfile, options: CookieCutte
     ...(silhouette ? { silhouette: true } : {}),
     stroke: { width, align, join: "round", cap: "flat", ...(edge ? { edge } : {}) },
   });
-  const holes = options.inner ? innerOutline(outline) : null;
+  // A sketch set to its silhouette (#197) is filled: its holes are not there, so they get no walls either (#3237). The
+  // outline above has lost that setting, hence the source is asked.
+  const holes = options.inner && !source.silhouette ? innerOutline(outline) : null;
   return {
     wall: line(outline, options.wall, "outside", true, options.edge),
     rim: line(outline, options.wall + options.rim, "outside", true),

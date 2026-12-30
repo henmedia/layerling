@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Layerling">
+  <title>Layerling</title>
+  <g stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M32 9V3M32 19v5" stroke="#ffc93c"/>
+    <path d="M27 14h-6M37 14h6" stroke="#ff5a47"/>
+    <path d="M28.5 10.5l-4.5-4.5M35.5 10.5L40 6M28.5 17.5L25 21M35.5 17.5L39 21" stroke="#ff9e2c"/>
+  </g>
+  <circle cx="32" cy="14" r="2.6" fill="#ffc93c"/>
+  <circle cx="13" cy="9" r="2" fill="#ff5a47"/>
+  <circle cx="52" cy="11" r="2" fill="#ffc93c"/>
+  <circle cx="50" cy="22" r="1.5" fill="#ff9e2c"/>
+  <circle cx="14" cy="21" r="1.5" fill="#ffc93c"/>
+  <rect x="20.5" y="26.5" width="23" height="9" rx="4.5" fill="#ffc93c"/>
+  <rect x="14" y="37.5" width="36" height="9" rx="4.5" fill="#ff9e2c"/>
+  <rect x="8" y="48.5" width="48" height="9" rx="4.5" fill="#ff5a47"/>
+  <rect x="6" y="59.5" width="52" height="4" rx="2" fill="#4a2c07"/>
+</svg>

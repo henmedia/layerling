@@ -60,6 +60,8 @@ Când un grup este făcut mai lung, mai lat sau mai înalt, părțile lui se în
 
 Astfel, o placă cu o gaură la 5 mm de fiecare colț și un canal la mijloc, mărită cu 40 mm în lungime, își păstrează găurile rotunde și la 5 mm de colțuri, iar canalul rămâne la mijloc. În spate nu există niciun solver și nimic de configurat parte cu parte: aceeași regulă este valabilă pentru fiecare parte, deci poți ști dinainte ce se va întâmpla. O parte rotită se ia în calcul cu cutia pe care o ocupă în grup și rămâne rotită; un grup din interiorul grupului se ia în calcul ca o singură parte. Când un astfel de grup interior se întinde, pentru că se întinde pe tot grupul, aceeași regulă este valabilă înăuntrul lui, deci și găurile grupate împreună rămân rotunde. Cât timp tragi de un mâner, grupul se întinde ca întreg; când dai drumul, este reconstruit, în același pas de anulare. Dacă este făcut mai mic decât are nevoie o parte cu distanța ei, acea parte se micșorează odată cu grupul, ca înainte, iar un mesaj te anunță. Un grup oglindit, conic sau răsucit, și unul cu rotunjiri, teșituri sau o textură proprie, își întinde întotdeauna toate părțile. Dacă setarea este aleasă pentru un grup care este deja întins, ea își reașază imediat părțile.
 
+Filetele dintr-un grup redimensionat urmează o regulă proprie, fie că grupul se întinde, fie că își păstrează piesele. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește sau scade în diametru odată cu corpul atunci când ambele direcții transversale pe axă se schimbă la fel. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Un filet într-o placă sau fără un astfel de perete rotund își păstrează mărimea, ca șurubul să se potrivească în continuare.
+
 ![O placă cu o gaură la 5 mm de fiecare colț și un canal la mijloc, mărită cu 40 mm în lungime cu Păstrează găurile și piesele mici: găurile sunt încă rotunde și la 5 mm de colțuri, canalul este încă la mijloc.](shot:group-keep-parts)
 
 ## Gruparea în pachet
@@ -114,11 +116,15 @@ Cu {{ui:cutOut.keepBoth}}, piesa este doar o formă de tăiere: corpul iese în 
 
 Cu trei sau mai multe solide selectate, layerling alege corpul care se suprapune cu cele mai multe dintre celelalte pentru a primi toate cavitățile într-un singur pas; poți alege altul la {{ui:cutOut.host}}. Piesele rămân cum sunt, {{ui:cutOut.clearance}} se aplică tuturor, iar {{ui:editor.tool.ungroup}} separă fiecare cavitate; {{ui:cutOut.keepBoth}} este disponibil doar pentru două corpuri.
 
+Când o formă de tăiere goală, precum un tub sau un corp scobit, lasă un miez desprins în interior, activează {{ui:cutOut.removeLoose}} pentru a elimina și acea bucată; corpul rămâne un singur grup și își păstrează forma exactă ori de câte ori este posibil.
+
 ## Ștanțarea unui contur printr-un corp
 
 Ca să tai conturul unui corp complet prin altul sau până la o adâncime, selectează mai întâi ștanța și apoi corpul de ștanțat și fă clic pe {{ui:editor.tool.punch}} în zona {{ui:editor.group.combine}} sau fă clic dreapta și alege-l de acolo. Cele două nu trebuie să se atingă: ștanța poate sta oriunde în fața corpului, iar contează doar conturul ei văzut de-a lungul {{ui:punch.axis}}, astfel încât un ceainic ținut deasupra unei plăci lasă o deschidere sau un locaș în formă de ceainic. layerling pornește cu axa de-a lungul căreia ștanța stă cel mai departe de corp; X merge de la stânga la dreapta, Y din față spre spate, Z în sus. Alege {{ui:punch.depthThrough}} ca să tai complet prin corp, sau {{ui:punch.depthLimit}} și setează {{ui:punch.depth}} pentru un locaș cu fund plat măsurat din partea în care stă ștanța, de la cel mai exterior punct al corpului de sub contur. {{ui:punch.swap}} inversează rolurile, iar {{ui:punch.clearance}} face deschiderea mai mare lateral pe fiecare latură, 0,2 mm pentru o piesă printată care trebuie să intre. {{ui:punch.apply}} grupează deschiderea cu corpul ca un corp de schiță exact setat ca gaură, astfel încât {{ui:editor.tool.ungroup}} o scoate din nou; ștanța rămâne unde este. Mut-o sau rotește-o și ștanțează din nou pentru o altă deschidere.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Pentru {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} umple și inelele interioare ale unui contur gol, astfel încât să nu rămână niciun miez desprins în tăietură.
 
 ## Transformarea unui zid de cărămizi în ruină
 

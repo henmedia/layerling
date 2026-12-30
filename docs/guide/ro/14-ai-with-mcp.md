@@ -141,8 +141,8 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_change_edge_treatment` | dă o altă dimensiune unei teșituri sau rotunjiri pe care corpul o are deja; cele mai noi sunt refăcute |
 | `layerling_add_moulding` | așază o cornișă, o plintă sau o ramă de-a lungul muchiilor alese, ca un corp separat |
 | `layerling_hollow_object` | scobește un corp cu un perete uniform |
-| `layerling_cut_out` | decupează unul sau mai multe corpuri din altul ca să se potrivească: piesele rămân (`partId` sau `partIds`), iar copii mărite cu jocul sunt scăzute din celălalt corp; cu `keepBoth` (pentru o singură piesă) piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc |
-| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, complet prin altul sau până la `depth` mm; ștanța rămâne și nu trebuie să-l atingă |
+| `layerling_cut_out` | decupează unul sau mai multe corpuri din altul ca să se potrivească: piesele rămân (`partId` sau `partIds`), iar copii mărite cu jocul sunt scăzute din celălalt corp; cu `keepBoth` (pentru o singură piesă) piesa este o formă de tăiere, iar corpul este tăiat în două bucăți pe loc; `removeLoose` elimină și bucățile desprinse rămase într-o formă de tăiere goală |
+| `layerling_punch` | ștanțează conturul unui corp, privit de-a lungul lui x, y sau z, complet prin altul sau până la `depth` mm; ștanța rămâne și nu trebuie să-l atingă; la tăierile străpunse, `removeLoose` elimină miezurile desprinse dintr-un contur gol |
 | `layerling_break_bricks` | sparge un zid de cărămizi separate acolo unde îl acoperă alt corp, până devine ruină |
 | `layerling_offset_object` | construiește jocul unei potriviri presate: mărește sau micșorează un corp, ori adaugă copia mărită ca gaură, ori mută doar laturile |
 | `layerling_list_faces` | listează fețele unui corp exact |
@@ -157,6 +157,8 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_create_sbc_board` | plasează o placă SBC la dimensiunea reală, ca {{ui:shape.sbcBoard}} din biblioteca de forme - 27 de plăci inclusiv Raspberry Pi, Pico, Arduino, ESP32 și BIGTREETECH Pi, cu găurile și conectorii ei, jocul din jurul conectorilor de margine, poziția și ca gaură pentru a decupa o carcasă |
 | `layerling_create_fan` | plasează un ventilator la dimensiunea reală, ca {{ui:shape.fan}} din biblioteca de forme - 16 suflante radiale și ventilatoare axiale (cum ar fi suflanta 5015 sau ventilatorul axial 30 × 10); orificiul lui de admisie, cel de evacuare și găurile de șurub pot ieși în afară ca să străpungă un perete |
 | `layerling_create_stepper_motor` | plasează un motor pas cu pas la dimensiunea reală, ca {{ui:shape.stepperMotor}} din biblioteca de forme - NEMA 17 cu un corp lung de 20, 34, 40, 48 sau 60 mm; gulerul de centrare, găurile de șurub și conectorul pot ieși în afară ca să străpungă un perete |
+| `layerling_create_linear_rail` | plasează o șină liniară la scară reală, ca {{ui:shape.linearRail}} din biblioteca de forme - MGN9 sau MGN12, lungă de 50 până la 1500 mm; ca gaură își taie locașul și găurile pentru șuruburi |
+| `layerling_create_linear_carriage` | plasează căruciorul unei astfel de șine - MGN9C, MGN9H, MGN12C sau MGN12H; cu `rail` stă pe acea șină și alunecă de-a lungul ei |
 | `layerling_create_folding_handle` | plasează un mâner de transport pliabil, ca {{ui:shape.foldingHandle}} din biblioteca de forme: printat pe loc, cu urechile și bolțurile lui, pe o față sau încastrat într-o tavă proprie |
 | `layerling_create_french_cleat` | plasează un French cleat, ca {{ui:shape.frenchCleat}} din biblioteca de forme: o șipcă pentru perete, una pentru obiect sau ambele, cu muchie înclinată și găuri de șurub cu lărgire conică |
 | `layerling_create_energy_chain` | așază un lanț portcablu, ca {{ui:shape.energyChain}} din biblioteca de forme: zalele în spirală tipărite dintr-o bucată, 10 × 15 sau 15 × 20, la cerere cu capete și uși |
@@ -188,7 +190,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_simplify_mesh` | reduce numărul de triunghiuri al unei plase importate, la o pondere în procente sau la un număr de triunghiuri |
 | `layerling_make_exact` | transformă o plasă importată într-un corp CAD exact: planurile, cilindrii, conurile, sferele și torurile devin fețe reale, astfel încât muchiile se rotunjesc curat, iar STEP le păstrează |
 | `layerling_save_custom_shape` | păstrează corpuri ca formă proprie, pe server sau în browser, pentru a le insera în alte proiecte |
-| `layerling_new_design_from_selection` | creează un proiect nou doar cu corpurile selectate (sau `ids`), lăsând proiectul deschis neschimbat |
+| `layerling_new_design_from_selection` | creează un proiect nou doar cu corpurile selectate (sau `ids`), păstrând vederea curentă; parametrul opțional `remove: true` elimină corpurile copiate din proiectul deschis într-un singur pas de anulare după salvare |
 | `layerling_list_custom_shapes` | listează formele proprii de pe server și din browser |
 | `layerling_insert_custom_shape` | inserează o formă proprie în proiectul deschis, într-un loc x/z dacă vrei |
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |

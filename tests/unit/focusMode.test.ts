@@ -1,5 +1,18 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { browserFillsScreen, focusBarReachesPanels, focusModeShown, isFocusModeKey } from "@/lib/focusMode";
+import {
+  FOCUS_FOOTER_ALWAYS_EDGE_PX,
+  FOCUS_FOOTER_EDGE_PX,
+  browserFillsScreen,
+  focusBarReachesPanels,
+  focusModeShown,
+  isAtBottomEdge,
+  isFocusFooterControlTarget,
+  isFocusFooterPointer,
+  isFocusModeKey,
+  shouldTriggerFocusFooter,
+} from "@/lib/focusMode";
 
 const key = (over: Partial<{ key: string; code: string; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }>) => ({
   key: "F",
@@ -66,5 +79,45 @@ describe("focus mode (Discussion #1554)", () => {
     // F11 still counts, zoomed or not.
     expect(browserFillsScreen({ innerWidth: 1920, innerHeight: 1080, outerWidth: 1920, screen })).toBe(true);
     expect(browserFillsScreen({ innerWidth: 2560, innerHeight: 1440, outerWidth: 1920, screen })).toBe(true);
+  });
+
+  it("reveals the footer at the bottom edge only for mouse or hovering pen, not touch", () => {
+    expect(isFocusFooterPointer("mouse")).toBe(true);
+    expect(isFocusFooterPointer("pen")).toBe(true);
+    expect(isFocusFooterPointer("touch")).toBe(false);
+    expect(isFocusFooterPointer("")).toBe(false);
+
+    expect(FOCUS_FOOTER_EDGE_PX).toBe(12);
+    expect(FOCUS_FOOTER_ALWAYS_EDGE_PX).toBe(5);
+    expect(isAtBottomEdge(1080 - FOCUS_FOOTER_EDGE_PX, 1080)).toBe(true);
+    expect(isAtBottomEdge(1079, 1080)).toBe(true);
+    expect(isAtBottomEdge(1080, 1080)).toBe(true);
+    expect(isAtBottomEdge(1080 - FOCUS_FOOTER_EDGE_PX - 1, 1080)).toBe(false);
+    expect(isAtBottomEdge(1081, 1080)).toBe(false);
+    expect(isAtBottomEdge(0, 0)).toBe(false);
+    expect(isAtBottomEdge(Number.NaN, 1080)).toBe(false);
+    // Without a DOM control target (null), the whole 12 px strip triggers and above 12 px does not.
+    expect(shouldTriggerFocusFooter(1080 - 10, 1080, null)).toBe(true);
+    expect(shouldTriggerFocusFooter(1080 - 13, 1080, null)).toBe(false);
+    expect(isFocusFooterControlTarget(null)).toBe(false);
+  });
+
+  it("keeps --editor-footer-height at 0 in focus mode, gates the overlay off in view modes, and respects reduced motion", () => {
+    const css = readFileSync(resolve(process.cwd(), "apps/web/src/app/focusMode.css"), "utf8");
+    expect(css).toMatch(/html\[data-focus-mode="on"\]\s*\{[^}]*--editor-footer-height:\s*0px/);
+    expect(css).toContain('html[data-focus-mode="on"]:not([data-view-mode]) .layerling-editor > .dashboard-legal.editor-legal.focus-footer-shown');
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toMatch(/html\[data-view-mode\][^{]*\.dashboard-legal\.editor-legal[^{]*\{[^}]*display:\s*none\s*!important/);
+  });
+
+  it("lifts the bottom scrollbar and controls above it by 10 px in focus mode while leaving normal mode unchanged", () => {
+    const css = readFileSync(resolve(process.cwd(), "apps/web/src/app/viewScrollbars.css"), "utf8");
+    expect(css).toMatch(/\.view-scrollbars\s*\{[^}]*--view-scrollbar-bottom:\s*4px;/);
+    expect(css).toMatch(/html\[data-focus-mode="on"\] \.view-scrollbars\s*\{\s*--view-scrollbar-bottom:\s*14px;\s*\}/);
+    expect(css).toMatch(/\.workplane-stage:has\(> \.view-scrollbars\) \.grid-settings\s*\{[^}]*bottom:\s*26px;/);
+    expect(css).toMatch(/html\[data-focus-mode="on"\] \.workplane-stage:has\(> \.view-scrollbars\) \.grid-settings\s*\{\s*bottom:\s*36px;\s*\}/);
+    expect(css).toMatch(/html\[data-focus-mode="on"\] \.sketch-workspace-stage:has\(> \.view-scrollbars\) \.grid-settings\s*\{\s*bottom:\s*36px;\s*\}/);
+    expect(css).toMatch(/html\[data-focus-mode="on"\]\[data-view-cube-position\^="bottom-"\] \.workplane-stage:has\(> \.view-scrollbars\) \.view-cube\s*\{\s*bottom:\s*36px;\s*\}/);
+    expect(css).toMatch(/html\[data-focus-mode="on"\]\[data-view-cube-position="bottom-right"\] \.workplane-stage:has\(> \.view-scrollbars\):has\(> \.grid-settings\) \.view-cube\s*\{\s*bottom:\s*61px;\s*\}/);
   });
 });

@@ -169,5 +169,8 @@ describe("audit gp2-02: service worker networkFirst timeout and clean static pag
     expect(await harness.request("/logos", "navigate")).toEqual({ status: 200, body: "<logos>" });
     // Unknown app routes still fall back to the SPA root "/".
     expect(await harness.request("/editor", "navigate")).toEqual({ status: 200, body: "<app>" });
+    // A download that is not stored offline fails as one instead of showing the start page.
+    const missing = await harness.request("/assets/layerling/layerling-brand-kit.zip", "navigate").catch(() => null);
+    expect(missing?.body).not.toBe("<app>");
   });
 });

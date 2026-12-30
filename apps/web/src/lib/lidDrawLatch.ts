@@ -16,7 +16,8 @@ import type { CrossSection, ManifoldToplevel } from "manifold-3d";
  * - the link, in the slot: a closed ring round the cross pin and a band from it round the outside of the lever's ring up
  *   to a hook over the lid's pin. The band is bowed round the ring, so it gives a little as it is pulled tight: that is
  *   the spring that holds the lid;
- * - the lid's pin, on two cheeks hanging from a nose at the plate's edge, as the clip's.
+ * - the lid's pin, on two cheeks hanging from a nose at the plate's edge, as the clip's;
+ * - a small loose support under the hook's tip, pulled out after printing.
  *
  * The parts print upright with the box, as they are when closed: each part that turns has `DRAW_LATCH_PLAY` round its
  * pin and below it, where it rests on the part under it (the link on the lever, the lever on the rest), and the rest
@@ -46,11 +47,16 @@ const BAND = 2;
 const PAST = 20;
 /** How far round past the top of the lid's pin the hook reaches, from the band, degrees. */
 const HOOK_TIP = 150;
+/** The air between the loose support under the hook and the parts round it, mm. */
+export const DRAW_LATCH_SUPPORT_GAP = 0.2;
 /** How far the handle reaches below the cross pin, mm, and how far its lip stands out past the plates. */
 const HANDLE = 7;
 const TAB = 1.5;
-/** How wide the handle's foot is at the wall side before its underside rises, mm. */
-const FOOT = 2.5;
+/** Width of the flat bottom of the handle's foot over the rest, mm, and how thick the rest's outer edge is. */
+const FOOT_FLAT = 0.6;
+const REST_TIP = 0.5;
+/** Radius of the corners of a circle flattened below with 45-degree flanks, to the radius inside them. */
+const RING_BEVEL_RATIO = Math.hypot(1, Math.SQRT2 - 1);
 /** How far the cheeks and the rest reach into the wall, so they join it. */
 export const DRAW_LATCH_EMBED = 0.4;
 const EMBED = DRAW_LATCH_EMBED;
@@ -106,6 +112,11 @@ export type LidDrawLatchMeasures = {
   length: number;
 };
 
+/** The link ring's radius: held small enough that its bevelled corners stay clear as the link turns. */
+function linkRingRadius(linkRing: number, play: number) {
+  return Math.min(linkRing, (linkRing + play - 0.15) / RING_BEVEL_RATIO);
+}
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
@@ -142,13 +153,17 @@ export function lidDrawLatchMeasures(width: number, clampAmount: number): LidDra
   // The hook prints `drop` from the lid's pin towards the cross pin, so the link is that much short of reaching it.
   const toLink = Math.hypot(link[0] - out, link[1]);
   const hook: Point = [out + (drop * (link[0] - out)) / toLink, (drop * link[1]) / toLink];
-  const handleBottom = link[1] - HANDLE;
   const handleIn = link[0] - fork;
+  // Deep enough below the cross pin that the 45-degree underside from the flat foot clears the fork plates and carries
+  // the flat bottom of the link's ring.
+  const ringFlatHalf = linkRingRadius(linkRing, g) * (Math.SQRT2 - 1);
+  const handleDrop = Math.max(HANDLE - FOOT_FLAT, fork * (1 + Math.SQRT2) - FOOT_FLAT, fork + linkRing + g + 0.02 + ringFlatHalf + 0.2 - FOOT_FLAT);
+  const handleBottom = link[1] - handleDrop;
   const restTop = handleBottom - g;
   // The rest reaches out under the handle's wall side, 1.5 mm, and falls back to the wall at 45 degrees below.
-  const restOut = handleIn + 1.5;
+  const restOut = handleIn + FOOT_FLAT + 0.15;
   const cheekBottom = -rise - out - EMBED - cheekRadius * Math.SQRT2;
-  const lowest = Math.min(restTop - 1 - (restOut + EMBED), cheekBottom);
+  const lowest = Math.min(restTop - REST_TIP - (restOut + EMBED), cheekBottom);
   return {
     width: w, linkWidth, plate, pin, play: g, clamp: c, ring, linkRing, fork, hookInside, hookOutside, bow, out,
     pivot, link, hook, dead: [out, -rise - arm], arm, drop, handleBottom, restTop, lowest, handleIn, handleOut: link[0] + fork,
@@ -182,42 +197,111 @@ export function lidDrawLatchSections(runtime: ManifoldToplevel, measures: LidDra
   };
   const toDegrees = (radians: number) => (radians * 180) / Math.PI;
 
-  // The lever's handle: from the plates round the cross pin down to its lowest edge at the wall side, its underside
+  // The lever's handle: a flat foot at the wall side (more than one extrusion line over the rest), its underside
   // rising outward at 45 degrees and, beside the link, on past the plates' outside as a lip to pull the lever open by.
-  const foot: Point = [handleIn + FOOT, handleBottom + FOOT];
-  const handle = hull(circle(link, fork), polygon([[handleIn, handleBottom], foot, [handleIn, foot[1]]]));
+  const footRight = handleIn + FOOT_FLAT;
+  const footRise = Math.max(2.5, link[1] - handleBottom - fork * Math.SQRT1_2);
+  const handle = hull(
+    circle(link, fork),
+    polygon([[handleIn, handleBottom], [footRight, handleBottom], [footRight + footRise, handleBottom + footRise], [handleIn, handleBottom + footRise]]),
+  );
   const lipEnd = handleOut + TAB;
-  const lip = polygon([[handleIn, handleBottom], [lipEnd, handleBottom + lipEnd - handleIn], [lipEnd, handleBottom + lipEnd - handleIn + 1.2], link]);
+  const lipRise = lipEnd - footRight;
+  const lip = polygon([[handleIn, handleBottom], [footRight, handleBottom], [lipEnd, handleBottom + lipRise], [lipEnd, handleBottom + lipRise + 1.2], link]);
   const hole = circle(pivot, pin + g);
-  // Beside the link: ring, plates, handle and tab; the cross pin is part of them.
   const leverSide = keep(union(hull(circle(pivot, ring), circle(link, fork)), handle, lip).subtract(hole));
-  // In the slot: the ring and the cross pin, and the handle below the link's ring with the play between them.
-  const slotTop = link[1] - linkRing - g;
-  const below = polygon([[handleIn - 1, handleBottom - 1], [handleOut + 1, handleBottom - 1], [handleOut + 1, slotTop], [handleIn - 1, slotTop]]);
+  // The link: its ring round the cross pin, flat below with 45-degree flanks so it prints over the lever's handle; its
+  // band from the ring round the outside of the lever's ring and round the hook over the top of the lid's pin.
+  const rRing = linkRingRadius(linkRing, g);
+  const ringFlatHalf = rRing * (Math.SQRT2 - 1);
+  const ringDiag = rRing * Math.SQRT1_2;
+  const slotTop = link[1] - linkRing - g - 0.02;
+  const below = polygon([[handleIn - 1, handleBottom - 1], [link[0] + ringFlatHalf + 0.2, handleBottom - 1], [link[0] + ringFlatHalf + 0.2, slotTop], [handleIn - 1, slotTop]]);
   const leverMiddle = keep(union(keep(circle(pivot, ring).subtract(hole)), circle(link, pin), keep(handle.intersect(below))));
-
-  // The link: its ring round the cross pin; its band from the ring along the line that touches both the ring's middle and
-  // the bow round the lever's ring on the far side, round that bow, along the line touching it and the hook, and round
-  // the hook over the top of the lid's pin.
-  const ringMiddle = linkRing - BAND / 2;
+  const linkRingShape = union(
+    circle(link, rRing),
+    polygon([
+      [link[0] - ringFlatHalf, link[1] - rRing],
+      [link[0] + ringFlatHalf, link[1] - rRing],
+      [link[0] + ringDiag, link[1] - ringDiag],
+      [link[0] - ringDiag, link[1] - ringDiag],
+    ]),
+  );
+  const ringMiddle = rRing - BAND / 2;
   const hookMiddle = hookInside + BAND / 2;
-  // The common tangent on the far side of two circles (centre, radius), as the angle of the normal pointing out from both.
   const tangent = (a: Point, ra: number, b: Point, rb: number) => {
     const along = Math.atan2(b[1] - a[1], b[0] - a[0]);
     return toDegrees(along - Math.PI / 2 + Math.asin((ra - rb) / Math.hypot(b[0] - a[0], b[1] - a[1])));
   };
-  const low = tangent(link, ringMiddle, pivot, bow);
+  const baseLow = tangent(link, ringMiddle, pivot, bow);
+  let attachAngle = baseLow;
+  let low = baseLow;
+  for (let a = Math.ceil(baseLow); a <= 20; a += 1) {
+    const cand = tangent(at(link, ringMiddle, a), 0, pivot, bow);
+    if (cand >= -46) {
+      attachAngle = a;
+      low = cand;
+    }
+  }
+  const attach = at(link, ringMiddle, attachAngle);
   const high = tangent(pivot, bow, hook, hookMiddle);
-  const path: Point[] = [at(link, ringMiddle, low)];
+  const path: Point[] = [attach];
   for (let degrees = low; degrees < high; degrees += 5) path.push(at(pivot, bow, degrees));
   path.push(at(pivot, bow, high));
   for (let degrees = high; degrees < HOOK_TIP; degrees += 5) path.push(at(hook, hookMiddle, degrees));
   path.push(at(hook, hookMiddle, HOOK_TIP));
   const band = union(...path.slice(1).map((point, index) => hull(circle(path[index], BAND / 2), circle(point, BAND / 2))));
-  const linkPart = keep(keep(union(circle(link, linkRing), band).subtract(circle(link, pin + g))).subtract(circle(hook, hookInside)));
+  const linkPart = keep(keep(union(linkRingShape, band).subtract(circle(link, pin + g))).subtract(circle(hook, hookInside)));
 
-  // The rest on the wall under the handle's lowest edge, falling back to the wall at 45 degrees below.
-  const restOut = handleIn + 1.5;
-  const rest = polygon([[-EMBED, restTop], [restOut, restTop], [restOut, restTop - 1], [-EMBED, restTop - 1 - (restOut + EMBED)]]);
-  return { leverSide, leverMiddle, link: linkPart, rest, angles: { low, high } };
+  // The hook's tip hangs over the lid's pin and would start printing in mid-air. A small loose piece prints under it, on
+  // the lever's ring and up into the hook where the lid's pin will be, `DRAW_LATCH_SUPPORT_GAP` off every part; it is
+  // pulled out once after printing.
+  const sGap = DRAW_LATCH_SUPPORT_GAP;
+  const tipCenter = at(hook, hookMiddle, HOOK_TIP);
+  const tipCapZ = tipCenter[1];
+  // The support's top is flat under the tip's round end, a gap below its lowest point, and as far out as that end lies
+  // within 45 degrees of flat; further up it carries itself. A lip of the support round it would be thinner than a line.
+  const tipTargetZ = tipCenter[1] - BAND / 2 - sGap;
+  const leftO = tipCenter[0] - (BAND / 2) * 0.8;
+  // Beside the hook's upright inner wall it keeps the play, not only the gap: side by side lines fuse more easily.
+  const inner = hookInside - g;
+  const supRightO = hook[0] + inner;
+  // It stands on a flat pad on top of the lever's ring, in the slot: a part of the lever, from the ring's far side to
+  // under the pin, above the box's cheeks too, which are larger than the ring on a wide latch. Its foot is one flat face.
+  const ringClear = ring + sGap;
+  const padTop = pivot[1] + Math.max(ring, measures.cheekRadius);
+  // Its corner under the pin stays the pins' play inside the circle the lid's cheeks leave free as the lever turns; its
+  // other side begins at the ring and goes out to the left edge at 45 degrees, without a flat shelf.
+  const free = -pivot[1] - measures.cheekRadius - g;
+  const padRightO = Math.min(supRightO, pivot[0] + Math.sqrt(Math.max(0, free * free - (padTop - pivot[1]) ** 2)));
+  const ringEdge = pivot[0] - ring;
+  const pad = polygon([[Math.max(leftO, ringEdge), pivot[1]], [pivot[0], pivot[1]], [padRightO, padTop], [leftO, padTop], [leftO, pivot[1] + Math.max(0, ringEdge - leftO)]]);
+  const leverWithPad = keep(union(leverMiddle, keep(pad.subtract(hole))));
+  const pedestal = polygon([
+    [leftO, padTop + sGap],
+    [padRightO - 0.15, padTop + sGap],
+    [supRightO, padTop + sGap + (supRightO - padRightO + 0.15)],
+    [supRightO, tipCapZ],
+    [hook[0] - inner, tipCapZ],
+    [hook[0] - inner, tipTargetZ],
+    [leftO, tipTargetZ],
+  ]);
+  const cavityUpper = keep(
+    circle(hook, hookInside).intersect(
+      polygon([[hook[0] - inner, tipCapZ - 0.5], [hook[0] + inner, tipCapZ - 0.5], [hook[0] + inner, hook[1] + hookInside + 1], [hook[0] - inner, hook[1] + hookInside + 1]]),
+    ),
+  );
+  const rawSupport = union(pedestal, cavityUpper);
+  const linkClear = keep(linkPart.offset(sGap, "Round"));
+  const bandClear = keep(
+    keep(linkPart.offset(g, "Round")).intersect(
+      polygon([[pivot[0], pivot[1] - 5], [pivot[0] + bow + 5, pivot[1] - 5], [pivot[0] + bow + 5, hook[1]], [pivot[0], hook[1]]]),
+    ),
+  );
+  const besideLink = keep(union(linkClear, keep(linkClear.translate([g - sGap, 0])), keep(linkClear.translate([sGap - g, 0]))));
+  const hookSupport = keep(keep(keep(rawSupport.subtract(circle(pivot, ringClear))).subtract(besideLink)).subtract(bandClear));
+
+  const restOut = handleIn + FOOT_FLAT + 0.15;
+  const rest = polygon([[-EMBED, restTop], [restOut, restTop], [restOut, restTop - REST_TIP], [-EMBED, restTop - REST_TIP - (restOut + EMBED)]]);
+  return { leverSide, leverMiddle: leverWithPad, link: linkPart, rest, hookSupport, angles: { low, high } };
 }

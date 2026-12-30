@@ -31,13 +31,17 @@ const cacheByDb = new WeakMap<IDBFactory, StoreCache>();
 const localStoreListeners = new Set<() => void>();
 
 function currentStoreCache(): StoreCache | null {
-  if (typeof indexedDB === "undefined" || !indexedDB) return null;
-  let cache = cacheByDb.get(indexedDB);
-  if (!cache) {
-    cache = { knownMeta: new Map(), unusableIds: new Set(), ignoredIds: new Set() };
-    cacheByDb.set(indexedDB, cache);
+  try {
+    if (typeof indexedDB === "undefined" || !indexedDB) return null;
+    let cache = cacheByDb.get(indexedDB);
+    if (!cache) {
+      cache = { knownMeta: new Map(), unusableIds: new Set(), ignoredIds: new Set() };
+      cacheByDb.set(indexedDB, cache);
+    }
+    return cache;
+  } catch {
+    return null;
   }
-  return cache;
 }
 
 function isOwnBroadcast(data: unknown) {
@@ -67,6 +71,8 @@ function pruneCache(cache: StoreCache, present: ReadonlySet<string>) {
   for (const id of [...cache.ignoredIds]) if (!present.has(id)) cache.ignoredIds.delete(id);
 }
 
+const DB_OPEN_TIMEOUT_MS = 15_000;
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
@@ -75,6 +81,17 @@ function openDatabase(): Promise<IDBDatabase> {
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The font list is busy in another tab"));
+    }, DB_OPEN_TIMEOUT_MS);
+    const finish = (done: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      done();
+    };
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: "id" });
     };
@@ -83,19 +100,12 @@ function openDatabase(): Promise<IDBDatabase> {
         request.result.close();
         return;
       }
-      settled = true;
-      resolve(request.result);
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      finish(() => resolve(db));
     };
-    request.onerror = () => {
-      if (settled) return;
-      settled = true;
-      reject(request.error ?? new Error("Could not open the font list"));
-    };
-    request.onblocked = () => {
-      if (settled) return;
-      settled = true;
-      reject(new Error("The font list is busy in another tab"));
-    };
+    request.onerror = () => finish(() => reject(request.error ?? new Error("Could not open the font list")));
+    request.onblocked = () => finish(() => reject(new Error("The font list is busy in another tab")));
   });
 }
 

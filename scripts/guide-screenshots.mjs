@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadMessages } from "./build-guide.mjs";
 import { findChromium } from "./find-chromium.mjs";
 import { scenes as guideScenes } from "./guide-scenes.mjs";
-import { toolScenes } from "./guide-tool-scenes.mjs";
+import { guideFeatureScenes, settingScenes, toolScenes } from "./guide-tool-scenes.mjs";
 import { isMainScript } from "./is-main-script.mjs";
 
 // Takes the guide's pictures from the running program, once per language.
@@ -18,7 +18,7 @@ import { isMainScript } from "./is-main-script.mjs";
 // A scene builds its situation through the MCP bridge and the real buttons,
 // so the picture shows what a person sees - and is renewed whenever the
 // interface changes. Scenes live in scripts/guide-scenes.mjs.
-const scenes = { ...guideScenes, ...toolScenes };
+const scenes = { ...guideScenes, ...toolScenes, ...settingScenes, ...guideFeatureScenes };
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
 export function parseCliOption(argv, name, fallback) {

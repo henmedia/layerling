@@ -368,7 +368,7 @@ describe("Audit gp19-11: shallow-angle stored edges stay treated across panel ed
     expect(treatStart).toBeGreaterThan(-1);
     expect(treatEnd).toBeGreaterThan(treatStart);
     const treatBody = src.slice(treatStart, treatEnd);
-    expect(treatBody).toContain("options?: { lowerSharpAngleForEdges?: boolean; looseParts?: boolean }");
+    expect(treatBody).toContain("options?: { lowerSharpAngleForEdges?: boolean; looseParts?: boolean; signal?: AbortSignal }");
     expect(treatBody).toContain("sharpAngleForEdges(response.edges, requestedIds, baseSharpAngle)");
 
     const mcpStart = src.indexOf("const changeEdgeTreatmentForMcp = useCallback(");

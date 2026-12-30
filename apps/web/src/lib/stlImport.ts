@@ -220,6 +220,16 @@ function lowercasedAsciiBytes(bytes: Uint8Array, offset: number) {
   return lowered.buffer;
 }
 
+/** Whether the start of the buffer holds a NUL or non-whitespace C0 control byte, which no ASCII STL contains. */
+function hasBinaryStlBytes(bytes: Uint8Array) {
+  const limit = Math.min(bytes.byteLength, 256);
+  for (let i = 0; i < limit; i += 1) {
+    const byte = bytes[i];
+    if (byte < 0x09 || (byte > 0x0d && byte < 0x20)) return true;
+  }
+  return false;
+}
+
 /**
  * Reads a binary STL directly into the single Float32 position list, avoiding STLLoader's throwaway
  * normals/colors/geometry buffers and rejecting truncated or corrupt face counts before allocating.
@@ -230,7 +240,10 @@ function readBinaryStlPositions(buffer: ArrayBuffer, usesLayerlingYUp: boolean):
   const view = new DataView(buffer);
   const faces = view.getUint32(80, true);
   const expected = STL_BINARY_HEADER_BYTES + faces * STL_BINARY_TRIANGLE_BYTES;
-  const isBinary = expected === buffer.byteLength || asciiSolidOffset(new Uint8Array(buffer)) === null;
+  const bytes = new Uint8Array(buffer);
+  const isBinary = expected === buffer.byteLength
+    || asciiSolidOffset(bytes) === null
+    || (faces > 0 && expected < buffer.byteLength && hasBinaryStlBytes(bytes));
   if (!isBinary) return null;
   if (expected > buffer.byteLength) {
     throw new Error("STL file is truncated or corrupt");

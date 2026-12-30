@@ -211,10 +211,14 @@ describe("which settings follow the play, and how", () => {
       ["snapFit.clearance", "perSide"],
       ["thread.clearance", "total"],
       ["clearance.threshold", "perSide"],
+      ["linearCarriage.slotGap", "perSide"],
       ["split.connectorClearance", "perSide"],
       ["bearing.clearance", "perSide"],
       ["egg.gap", "perSide"],
       ["shell.clearance", "perSide"],
+      ["pipeFitting.clearance", "perSide"],
+      ["bellEnd.clearance", "perSide"],
+      ["latticeTower.play", "total"],
     ]);
   });
 
@@ -244,6 +248,7 @@ describe("which settings follow the play, and how", () => {
     expect(printerPlayShapeRows("dovetail")).toEqual([{ id: "dovetail.clearance", property: "dovetailClearance" }]);
     expect(printerPlayShapeRows("snapFit")).toEqual([{ id: "snapFit.clearance", property: "snapFitClearance" }]);
     expect(printerPlayShapeRows("thread")).toEqual([{ id: "thread.clearance", property: "clearance" }]);
+    expect(printerPlayShapeRows("latticeTower")).toEqual([{ id: "latticeTower.play", property: "towerPlay" }]);
     expect(printerPlayShapeRows("hinge")).toEqual([]);
     expect(printerPlayShapeRows("box")).toEqual([]);
   });
@@ -257,6 +262,7 @@ describe("new shapes start from the play", () => {
   it("gives a new dovetail, snap-fit and nut the play, the nut twice it across its diameter", () => {
     expect(made("dovetail", withPrinterPlay("dovetail", undefined, 0.15)).dovetailClearance).toBe(0.15);
     expect(made("snapFit", withPrinterPlay("snapFit", undefined, 0.15)).snapFitClearance).toBe(0.15);
+    expect(made("latticeTower", withPrinterPlay("latticeTower", undefined, 0.2)).towerPlay).toBe(0.4);
     const thread = made("thread", withPrinterPlay("thread", undefined, 0.15));
     expect(thread.threadClearance).toBe(0.3);
     // Only the room on the nut follows; the bolt's own and the play along the axis keep their starts.

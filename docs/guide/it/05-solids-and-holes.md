@@ -60,6 +60,8 @@ Quando un gruppo diventa più lungo, più largo o più alto, le sue parti si all
 
 Una piastra con un foro a 5 mm da ogni angolo e un'asola al centro, allungata di 40 mm, mantiene quindi i fori rotondi e a 5 mm dagli angoli, e l'asola al centro. Dietro non c'è alcun risolutore di vincoli e non c'è niente da impostare parte per parte: la stessa regola vale per tutte le parti, così sai in anticipo cosa succederà. Una parte ruotata conta con il riquadro che occupa nel gruppo e resta ruotata; un gruppo dentro il gruppo conta come una sola parte. Quando un gruppo interno di questo tipo si allunga perché arriva da un lato all'altro, al suo interno vale la stessa regola, così anche i fori raggruppati insieme restano rotondi. Mentre trascini una maniglia, il gruppo si allunga tutto intero; quando la rilasci, viene ricostruito, nello stesso passo di annullamento. Se il gruppo diventa più piccolo di quanto serve a una parte con la sua distanza, quella parte si riduce con esso come prima, e un messaggio lo segnala. Un gruppo specchiato, rastremato o ritorto, o con raccordi, smussi o una texture propri, allunga sempre tutto. Scelta per un gruppo già allungato, l'impostazione ridispone subito le sue parti.
 
+Le filettature in un gruppo ridimensionato seguono una regola propria, sia che il gruppo si allunghi sia che mantenga le sue parti. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce o si riduce di diametro insieme al corpo quando entrambe le direzioni trasversali all'asse cambiano allo stesso modo. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Una filettatura in una piastra o senza quella parete tonda mantiene la sua misura così la vite entra ancora.
+
 ![Una piastra con un foro a 5 mm da ogni angolo e un'asola al centro, allungata di 40 mm con «Mantieni fori e parti piccole»: i fori sono ancora rotondi e a 5 mm dagli angoli, l'asola è ancora al centro.](shot:group-keep-parts)
 
 ## Creare un insieme
@@ -114,11 +116,15 @@ Con {{ui:cutOut.keepBoth}} la parte è solo una forma di taglio: il corpo esce i
 
 Con tre o più solidi selezionati, layerling sceglie il corpo che si sovrappone al maggior numero degli altri per ricevere tutte le cavità in un solo passaggio; puoi sceglierne un altro sotto {{ui:cutOut.host}}. Le parti rimangono come sono, {{ui:cutOut.clearance}} vale per tutte e {{ui:editor.tool.ungroup}} restituisce ogni cavità singolarmente; {{ui:cutOut.keepBoth}} è disponibile solo per due corpi.
 
+Quando una forma di taglio cava, come un tubo o un corpo svuotato, lascia un nucleo sciolto all’interno, attiva {{ui:cutOut.removeLoose}} per rimuovere anche quel pezzo; il corpo resta un unico gruppo e mantiene la forma esatta ovunque possibile.
+
 ## Punzonare un contorno attraverso un corpo
 
 Per tagliare il contorno di un corpo da parte a parte in un altro o fino a una profondità, seleziona prima il punzone e poi il corpo da punzonare, e fai clic su {{ui:editor.tool.punch}} nell'area {{ui:editor.group.combine}}, oppure sceglilo con un clic destro. I due non devono toccarsi: il punzone può stare ovunque davanti al corpo e conta solo il suo contorno visto lungo la {{ui:punch.axis}}. Una teiera tenuta sopra una piastra lascia così un'apertura o una tasca a forma di teiera. layerling parte dall'asse lungo il quale il punzone è più lontano dal corpo; X va da sinistra a destra, Y da davanti a dietro, Z verso l'alto. Scegli {{ui:punch.depthThrough}} per tagliare completamente attraverso, oppure {{ui:punch.depthLimit}} e imposta {{ui:punch.depth}} per una tasca a fondo piano misurata dal lato in cui si trova il punzone, dal punto più esterno del corpo sotto il contorno. {{ui:punch.swap}} inverte i ruoli, e il {{ui:punch.clearance}} allarga l'apertura lateralmente su ogni lato, 0,2 mm per un pezzo stampato che deve entrare. {{ui:punch.apply}} raggruppa l'apertura con il corpo come corpo di schizzo esatto impostato come foro, così {{ui:editor.tool.ungroup}} la toglie di nuovo; il punzone resta dov'è. Spostalo o ruotalo e punzona di nuovo per un'altra apertura.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Con {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} riempie anche gli anelli interni di un contorno cavo, evitando che resti un nucleo sciolto nel taglio.
 
 ## Trasformare un muro di mattoni in un rudere
 

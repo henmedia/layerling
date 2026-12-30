@@ -234,6 +234,33 @@ export function notesForInsertedShapes(
  * haelt `hydrateEditorHistoryState` den Stand fuer einen anderen und wirft den
  * ganzen Verlauf weg.
  */
+/**
+ * Another tab's notes with what is being typed or dragged here laid over them: only what changed since `before`,
+ * the last step here: words typed here on a note moved there give both. Where a note stands and what it is pinned to are one. One the other tab took away meanwhile stays, as its words would be gone otherwise.
+ */
+export function notesWithTyped(theirs: WorkplaneNote[], typed: WorkplaneNote[], before: WorkplaneNote[]): WorkplaneNote[] {
+  const was = new Map(normalizeNotes(before).map((note) => [note.id, note]));
+  const changed = new Map(normalizeNotes(typed).filter((note) => JSON.stringify(was.get(note.id)) !== JSON.stringify(note)).map((note) => [note.id, note]));
+  const place: readonly string[] = ["x", "y", "z", "anchor"];
+  const laidOver = (note: WorkplaneNote, own: WorkplaneNote): WorkplaneNote => {
+    const old = was.get(note.id);
+    if (!old) return own;
+    const fields = [...new Set([...Object.keys(old), ...Object.keys(own)])] as (keyof WorkplaneNote)[];
+    const differs = fields.filter((field) => JSON.stringify(old[field]) !== JSON.stringify(own[field])) as string[];
+    if (differs.some((field) => place.includes(field))) differs.push(...place);
+    const result = { ...note } as Record<string, unknown>;
+    for (const field of differs) {
+      if (own[field as keyof WorkplaneNote] === undefined) delete result[field];
+      else result[field] = own[field as keyof WorkplaneNote];
+    }
+    return result as unknown as WorkplaneNote;
+  };
+  if (changed.size === 0) return theirs;
+  const kept = theirs.map((note) => (changed.has(note.id) ? laidOver(note, changed.get(note.id)!) : note));
+  const there = new Set(theirs.map((note) => note.id));
+  return normalizeNotes([...kept, ...[...changed.values()].filter((note) => !there.has(note.id))]);
+}
+
 export function notesForHistoryIndex(entries: EditorHistoryEntry[] | undefined, index: number | undefined): WorkplaneNote[] {
   if (!Array.isArray(entries) || entries.length === 0) return [];
   const bounded = Number.isInteger(index) ? Math.min(Math.max(0, index as number), entries.length - 1) : entries.length - 1;

@@ -22,6 +22,8 @@ export type SketchDraft = {
   /** The body whose sketch is edited, or null for a new sketch. */
   editingId: string | null;
   revolve?: unknown;
+  /** Extrusion height (in mm) entered in the sketch badge (#3200). */
+  extrudeHeight?: number;
   turn: SketchEditTurn | null;
   anchor: SketchAnchor | null;
   /**
@@ -37,6 +39,8 @@ export function sketchHasWork(profile: SketchProfile): boolean {
   return profile.segments.length > 0 || profile.points.length > 0 || (profile.images?.length ?? 0) > 0 || (profile.notes?.length ?? 0) > 0;
 }
 
+const DB_OPEN_TIMEOUT_MS = 15_000;
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
@@ -45,6 +49,17 @@ function openDatabase(): Promise<IDBDatabase> {
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The sketch drafts are busy in another tab"));
+    }, DB_OPEN_TIMEOUT_MS);
+    const finish = (done: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      done();
+    };
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: "id" });
     };
@@ -53,19 +68,12 @@ function openDatabase(): Promise<IDBDatabase> {
         request.result.close();
         return;
       }
-      settled = true;
-      resolve(request.result);
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      finish(() => resolve(db));
     };
-    request.onerror = () => {
-      if (settled) return;
-      settled = true;
-      reject(request.error ?? new Error("Could not open the sketch drafts"));
-    };
-    request.onblocked = () => {
-      if (settled) return;
-      settled = true;
-      reject(new Error("The sketch drafts are busy in another tab"));
-    };
+    request.onerror = () => finish(() => reject(request.error ?? new Error("Could not open the sketch drafts")));
+    request.onblocked = () => finish(() => reject(new Error("The sketch drafts are busy in another tab")));
   });
 }
 
@@ -97,6 +105,12 @@ const MAX_TRACKED_DRAFT_DESIGNS = 256;
 const carriedOut = new Map<string, number>();
 const newestDeletion = new Map<string, number>();
 let writes = 0;
+let activeDraftWrites = 0;
+
+/** Whether an open sketch draft is currently being written to IndexedDB (so update reloads wait for it). */
+export function hasPendingSketchDraftWrites(): boolean {
+  return activeDraftWrites > 0;
+}
 
 function trackDesignWrite(map: Map<string, number>, id: string, seq: number) {
   map.delete(id);
@@ -104,14 +118,19 @@ function trackDesignWrite(map: Map<string, number>, id: string, seq: number) {
   while (map.size > MAX_TRACKED_DRAFT_DESIGNS) map.delete(map.keys().next().value!);
 }
 
-function writeForDesign(id: string, kind: "save" | "delete", work: (store: IDBObjectStore) => void) {
+async function writeForDesign(id: string, kind: "save" | "delete", work: (store: IDBObjectStore) => void) {
   const own = ++writes;
   if (kind === "delete") trackDesignWrite(newestDeletion, id, own);
-  return withStore("readwrite", (store) => {
-    if (own < (carriedOut.get(id) ?? 0) || (kind === "save" && own < (newestDeletion.get(id) ?? 0))) return;
-    trackDesignWrite(carriedOut, id, own);
-    work(store);
-  });
+  activeDraftWrites += 1;
+  try {
+    return await withStore("readwrite", (store) => {
+      if (own < (carriedOut.get(id) ?? 0) || (kind === "save" && own < (newestDeletion.get(id) ?? 0))) return;
+      trackDesignWrite(carriedOut, id, own);
+      work(store);
+    });
+  } finally {
+    activeDraftWrites = Math.max(0, activeDraftWrites - 1);
+  }
 }
 
 /** Keeps the open sketch of a design, in place of the one kept before. Never fails: a draft that cannot be written is left out. */

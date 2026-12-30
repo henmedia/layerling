@@ -11,7 +11,7 @@ Klicka på {{ui:editor.addShape}} i verktygsfältet. Formbiblioteket öppnas.
 
 ![Formbiblioteket. Varje liten bild renderas från formens verkliga geometri.](shot:shape-menu)
 
-Biblioteket är en lista indelad i avsnitt, från {{ui:library.section.basic}} till {{ui:library.section.bricksAdapter}}, vart och ett med antalet former i sig. Ett klick på ett avsnitts namn fäller ihop det, och webbläsaren kommer ihåg vad du har fällt ihop; första gången är alla öppna. Överst samlar {{ui:library.recent}} de fyra senaste formerna du lagt in. Sökfältet hittar en form på dess namn och på andra ord för den, även på engelska och tyska: ”USB” hittar {{ui:shape.port}}. Medan du skriver visas bara de avsnitt som har en träff; ett tomt fält tar tillbaka dina hopfällda avsnitt som de var. {{ui:myShapes.title}} överst är en enda rad tills du sparar en form där. {{ui:library.foldAll}} under sökfältet fäller ihop alla avsnitt på en gång och blir {{ui:library.openAll}}; med {{ui:library.chooseSections}} kryssar du för vilka avsnitt biblioteket över huvud taget visar, för de du aldrig använder. Ett dolt avsnitt finns kvar i sökningen, så dess former är fortfarande lätta att hitta, och raden längst ned säger hur många som är dolda och tar tillbaka valet. Former markerade som favoriter visas också under {{ui:library.favorites}} direkt efter {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} och {{ui:library.favorites}} kan också fällas ihop och döljas i {{ui:library.chooseSections}}, och att fälla ihop {{ui:myShapes.title}} för hand döljer även dess knappar.
+Biblioteket är en lista indelad i avsnitt, från {{ui:library.section.basic}} till {{ui:library.section.bricksAdapter}}, vart och ett med antalet former i sig. Ett klick på ett avsnitts namn fäller ihop det, och webbläsaren kommer ihåg vad du har fällt ihop; första gången är alla öppna. Överst samlar {{ui:library.recent}} de fyra senaste formerna du lagt in. Sökfältet hittar en form på dess namn och på andra ord för den, även på engelska och tyska: ”USB” hittar {{ui:shape.port}}. Medan du skriver visas bara de avsnitt som har en träff; ett tomt fält tar tillbaka dina hopfällda avsnitt som de var. {{ui:myShapes.title}} överst är en enda rad tills du sparar en form där. {{ui:library.foldAll}} under sökfältet fäller ihop alla avsnitt på en gång och blir {{ui:library.openAll}}; med {{ui:library.chooseSections}} kryssar du för vilka avsnitt biblioteket över huvud taget visar, för de du aldrig använder. Ett dolt avsnitt finns kvar i sökningen, så dess former är fortfarande lätta att hitta, och raden längst ned säger hur många som är dolda och tar tillbaka valet. Former markerade som favoriter visas också under {{ui:library.favorites}} direkt efter {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} och {{ui:library.favorites}} kan också fällas ihop och döljas i {{ui:library.chooseSections}}, och att fälla ihop {{ui:myShapes.title}} för hand döljer även dess knappar. En utskrivbar översikt över alla former med plats för anteckningar finns under [Alla former i en överblick](#alla-former-i-en-oeverblick).
 
 Biblioteket stängs efter varje form du väljer. Dess rubrikrad flyttar det så att du kan lägga det där det inte täcker stället du siktar på, till exempel över egenskapspanelen; ett dubbelklick på rubrikraden sätter tillbaka det under knappen, och platsen där du lämnade det sparas i webbläsaren. Nålen i rubrikraden håller biblioteket öppet medan du lägger in flera former i följd. Dess vänstra, högra och nedre kant samt de två nedre hörnen låter dig dra ut storleken, så brett och högt som skärmen tillåter; storleken sparas också i webbläsaren, och ett dubbelklick på en kant återställer den. Dras biblioteket smalt utelämnas namnen och bara bilderna visas; namnet dyker upp när du pekar på en form.
 
@@ -26,13 +26,14 @@ Vad biblioteket erbjuder:
 - **{{ui:library.section.holes}}:** {{ui:shape.counterbore}} och {{ui:shape.countersink}} för skruvhuvuden, {{ui:shape.teardrop}} för vågräta hål samt {{ui:shape.port}} för USB-, HDMI-, DisplayPort- och RJ45-uttag. {{ui:threadInsert.title}} och {{ui:magnetPocket.title}} skär ut sina hål direkt i den markerade kroppen; de dras inte in i designen. Med {{ui:shape.keyhole}} hänger en del på en spik eller skruv i väggen.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (gängstång, skruv, mutter och gängat hål), {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} under en försänkt skruv, {{ui:shape.turningKnob}} (stjärn-, ving-, visar- eller räfflat grepp för köpt bult, mutter, insats eller axel), {{ui:shape.hinge}} som skrivs ut direkt på plats, {{ui:shape.foldingHandle}} (ett bärhandtag som viks platt, utskrivet direkt på plats), {{ui:shape.dovetail}} och {{ui:shape.pipeClamp}}. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** {{ui:shape.screwBoss}} för smältinsatser och självgängande skruvar, {{ui:shape.snapFit}} med sitt fäste, {{ui:shape.latch}} samt {{ui:shape.rib}} eller förstärkningskil. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} och {{ui:shape.bearing}}. {{ui:shape.stepperMotor}} är en NEMA 17-motor i verklig storlek, att bygga ett fäste eller ett chassi runt.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}} och {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} är en NEMA 17-motor i verklig storlek, att bygga ett fäste eller ett chassi runt. {{ui:shape.linearRail}} är en MGN9- eller MGN12-skena i verklig storlek med sin vagn.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-lådor och bottenplattor, {{ui:shape.toolInsert}}, {{ui:shape.sbcBoard}}, ett enkortsdator-kort i verklig storlek att bygga ett chassi runt, {{ui:shape.fan}}, radial- och axialfläktar vars skruvhål och luftöppningar kan nå genom en vägg, {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}} samt {{ui:shape.marbleTrack}} med raka delar, kurvor och spiraler.
-- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} och {{ui:shape.skadisBoard}} för hålväggar med slitsar på 5 × 15 mm i ett rutnät på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} och {{ui:shape.skadisSnapPeg}}, samt {{ui:shape.frenchCleat}} för vilken vägg som helst. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
+- **{{ui:library.section.wallSystem}}:** {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} och {{ui:shape.skadisBoard}} för hålväggar med slitsar på 5 × 15 mm i ett rutnät på 40 mm, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} och {{ui:shape.skadisSnapPeg}}, samt {{ui:shape.frenchCleat}} och {{ui:shape.shelfConnector}} för vilken vägg som helst. Mer i [Gängor och mekanik](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, även längs en cirkelbåge eller en egen kurva, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} och {{ui:shape.qrCode}}. Mer i [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp, {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar, och {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bara är ett mätverktyg och aldrig kommer med i en export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggklossar med vanligt knoppavstånd i alla storlekar: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, lutande klossar, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} samt stora klossar och miniklossar.
 
 En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en likbent triangel – Tinkercads ”Roof” – och {{ui:shape.wedge}} är en rätvinklig triangel. Båda är riktiga triangulära prismor. För ett triangulärt hål kopierar du formen, gör kopian mindre, gör den till ett hål och riktar in den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerar en tresidig {{ui:shape.polygon}} på sin egen geometriska mittpunkt i stället för den omslutande lådan, medan {{ui:editor.tool.centerOnWorkplane}} och {{ui:shape.wedge}} använder den omslutande lådan, den minsta box som omsluter formen, så en halverad kvadrat räknas fortfarande som en hel kvadrat. Kommandosökningen ([[Ctrl]]+[[K]]) hittar också båda formerna under ”triangle”, och polygonen under ”roof”. Kilens egenskaper visar också {{ui:prop.wedgeAngle}}, vinkeln på dess sluttning mot plattan. Skriv en vinkel så ändras höjden så att den passar vid samma bredd, praktiskt för att ställa en arbetsyta på en yta snett.
@@ -55,6 +56,250 @@ På {{ui:shape.pyramid}} följer {{ui:prop.length}} och {{ui:prop.width}} med n�
 
 {{ui:prop.polygonFlat}} vrider polygonen en halv sida, så att en plan sida vänder framåt i stället för ett hörn. Längd och bredd mäts på ramen runt polygonen: en åttahörning rör den annars med fyra hörn, så båda måtten går från hörn till hörn; med reglaget på rör den ramen med fyra plana sidor och båda måtten går från plan sida till plan sida, alltså nyckelvidden. En sexhörning har då sina plana sidor fram och bak i stället för till vänster och höger. När du växlar förblir kroppen som den är och de två talen följer med.
 
+## Alla former i en överblick
+
+Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen ovanför listan skriver ut översikten för sig eller sparar den som PDF; på utskriften finns en rad under varje form för egna anteckningar.
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.box}} | En rektangulär kloss för väggar, plattor och höljen. Slå på {{ui:prop.boxFrame}} för en öppen ram av tolv stänger, eller runda kanterna med {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | En låda vars sid-, topp- och bottenkanter redan är rundade. Använd {{ui:prop.cornerFillet}} och {{ui:prop.topBottomFillet}} för mjukare kanter, eller slå på {{ui:prop.boxFrame}} för en rundad ram. |
+| {{ui:shape.cylinder}} | En rund pelare, skiva eller tapp. Sänk {{ui:prop.cylinderAngle}} under 360° för att skära ut en tårtbit. |
+| {{ui:shape.shapedCylinder}} | En cylinder vars topp och botten buktar utåt till kupoler eller inåt till skålar eller linser. {{ui:prop.shapedOpening}} gör den till en ring. |
+| {{ui:shape.slot}} | En rundad stång eller ett avlångt hål med halvrunda ändar, även praktisk för remskydd. {{ui:prop.slotSmallEnd}} gör ena änden smalare medan {{ui:prop.slotCentreDistance}} behålls. |
+| {{ui:shape.ellipse}} | En oval pelare eller skiva vars längd och bredd kan ställas in var för sig. |
+| {{ui:shape.polygon}} | En liksidig pelare med 3 till 24 sidor för trianglar, sexkantiga mutterfickor och månghörningar. {{ui:prop.polygonFlat}} vrider en plan sida framåt. |
+| {{ui:shape.wedge}} | En rätvinklig kil för ramper, stöd och vinklade fästen. Skriv in en {{ui:prop.wedgeAngle}} så anpassas höjden automatiskt vid samma bredd. |
+| {{ui:shape.cove}} | En hålkälslist som rundar av ett innerhörn där två väggar möts. {{ui:prop.coveLand}} plattar till de tunna kanterna så att de skrivs ut snyggt. |
+| {{ui:shape.profileBar}} | En balk med I-, T-, U-, C-, Z-, L-, DIN-skena-, spårprofil- eller spårinsats-tvärsnitt, valt under {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | Ett helt klot för knoppar, kulleder och runda avslut. |
+| {{ui:shape.cone}} | En spetsig eller plattoppad kon för trattar, fötter och munstycken. Håll {{ui:prop.topRadius}} på 0 för en skarp spets, eller höj den för en platt topp. |
+| {{ui:shape.curvedCone}} | En kon vars sida svänger inåt som en trumpet eller utåt som en kupol, formad med {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | En pyramid med 3 till 24 sidor vars bas förblir liksidig när du ändrar {{ui:prop.sides}}. Höj {{ui:prop.topWidth}} över 0 för en platt topp. |
+| {{ui:shape.trapezohedron}} | En form med 6 till 48 rombformade ytor för ädelstenar eller tärningar, som börjar som en tiosidig tärning. {{ui:prop.trapezohedronTopFlat}} och {{ui:prop.trapezohedronBottomFlat}} skär spetsarna platta. |
+| {{ui:shape.gemstone}} | En prydnadssten i rund-, smaragd-, princess-, päron-, marquise- eller cabochonslipning. Slå på {{ui:prop.gemFlatBack}} för att göra undersidan plan för limning och stödfri utskrift. |
+| {{ui:shape.roof}} | Ett sadeltak som ligger plant på sin bas. Dra i det övre handtaget för att ändra nockhöjden medan basen ligger kvar på byggplattan. |
+| {{ui:shape.roundRoof}} | En liggande halvcylinder på sin platta sida för valv, tunnlar och rundade lock. |
+| {{ui:shape.halfSphere}} | En kupol som vilar på sin plana bas för fötter, knappar och runda lock. |
+| {{ui:shape.paraboloid}} | En jämn kupol som smalnar av mot en rundad spets, användbar för reflektorer, noskoner och fötter. |
+| {{ui:shape.head}} | En slät huvud- och hjälmform utan ansiktsdrag för cosplay-hjälmar eller ställ. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} och {{ui:prop.headTop}} formar den från ett ägg till ett rör. |
+| {{ui:shape.egg}} | Ett massivt ägg eller två ihåliga utskrivbara halvor som skruvas, skjuts, klickas, gångjärnsöppnas eller spräcks isär under {{ui:prop.eggParts}}. {{ui:prop.eggBase}} gör att det står upprätt. |
+| {{ui:shape.torus}} | En rund ring eller munk för handtag, tätningar och öglor. {{ui:prop.torusTube}} bestämmer hur tjock ringen är, och {{ui:prop.torusHollow}} gör den till en ihålig röring. |
+| {{ui:shape.sector}} | En platt tårtbit, ringbåge eller böjd skåra skuren med {{ui:prop.sectorAngle}}. Lägg till {{ui:prop.innerDiameter}} för ett ringsegment och {{ui:prop.sectorEndRadius}} för att runda ändarna. |
+| {{ui:shape.arrow}} | En platt pil för att markera riktning på vred, lock och höljen. Växla {{ui:prop.arrowStyle}} mellan {{ui:arrow.straight}} och {{ui:arrow.curved}}, eller lägg till {{ui:prop.arrowDouble}}. |
+
+**{{ui:library.section.vessels}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.loft}} | En mjuk övergång mellan två olika konturer, till exempel fyrkantig till rund för slangadaptrar. Ställ in {{ui:prop.loftWall}} för en ihålig kanal och {{ui:prop.loftSmooth}} för en S-kurva. |
+| {{ui:shape.tube}} | Ett rakt ihåligt rör eller hylsa med rund, fyrkantig, sex- eller åttakantig profil. Ange två av {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} och {{ui:prop.bentTubeWall}} så räknas den tredje ut. |
+| {{ui:shape.bentTube}} | Ett rör eller en U-kanal byggd av upp till tolv raka bitar och böjar för ledningar och kablar. En U-kanal kan också få ett {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | Böj (15° till 90°), koppling, T-rör eller Y-rör (30° till 60°) för utsug och slangadaptrar med muff ({{ui:pipeFitting.connection.socket}}) eller stos ({{ui:pipeFitting.connection.spigot}}) i valfria mått. |
+| {{ui:shape.vase}} | Ett kärl med egen kontur, räfflor, vridning och ytmönster för vaser och korgar. Slå på {{ui:prop.vaseVaseMode}} för utskrift i en enda spiralvägg. |
+| {{ui:vase.purposePot}} | En blomkruka med {{ui:prop.vaseDrainHoles}} i botten och valfritt matchande {{ui:prop.vaseSaucer}}, innerkruka eller väggfäste. |
+| {{ui:prop.vaseLamp}} | En stödfri lampskärm i kon-, klock-, kupol-, lykt- eller trumform med lamphållare eller fot. {{ui:prop.vaseLampBulb}} kontrollerar om din glödlampa får plats inuti. |
+
+**{{ui:library.section.holes}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.counterbore}} | Ett stegat {{ui:inspector.hole}} som försänker en insexskruv (DIN 912) under ytan. Välj {{ui:prop.screwHoleSize}} eller slå på {{ui:prop.screwHoleSlot}} för justermån. |
+| {{ui:shape.countersink}} | Ett koniskt {{ui:inspector.hole}} som låter en försänkt skruv (DIN 7991) ligga i jämnhöjd med ytan. Slå på {{ui:prop.screwHoleBothSides}} för att försänka en platta från båda sidor. |
+| {{ui:shape.teardrop}} | Ett liggande skruv-{{ui:inspector.hole}} med en spetsig 45° topp så att horisontella hål skrivs ut rent utan att hänga eller behöva stöd. |
+| {{ui:shape.port}} | Ett urtag som {{ui:inspector.hole}} för paneler till USB, HDMI, DisplayPort, RJ45, ljud, panelknappar, XT60 eller D-Sub-kontakter. Välj {{ui:prop.portPreset}} och lägg till {{ui:prop.portClearance}} så att kontakterna passar i utskrivna väggar. |
+| {{ui:shape.keyhole}} | Ett nyckelhåls-{{ui:inspector.hole}} för baksidan av en detalj så att den glider över en väggskruv eller spik och hänger plant. |
+| {{ui:threadInsert.title}} | Skär ett matchande bottenhål för en värmeinsatsgänga i mässing direkt i den valda kroppen. Välj {{ui:threadInsert.size}} och klicka på en yta för att placera det. |
+| {{ui:magnetPocket.title}} | Skär en försänkt ficka med en mindre limbrunn under för en rund magnet direkt i den valda kroppen. Välj {{ui:magnetPocket.size}} och klicka på en yta för att placera den. |
+
+**{{ui:library.section.connections}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.thread}} | Bygger en gängstång, skruv, mutter eller invändig gänga som {{ui:inspector.hole}} i metriska, tum-, rör- eller flaskmått under {{ui:inspector.threadRole}}. Lägg till {{ui:prop.clearance}} så att utskrivna gängor går lätt. |
+| {{ui:shape.washer}} | En plan rund bricka enligt ISO 7089 för att fördela skruvtryck eller skapa mellanrum mellan delar, inställd via {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | En välvd täckbricka som ger en försänkt skruv ett prydligt säte på trä eller paneler, anpassad med {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | En ratt för köpta bultar, muttrar, insatser eller axlar. Välj ytterform under {{ui:prop.turningKnobGrip}} och fästets ficka under {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | Ett print-in-place gångjärn med sprint, utan sprint, koniskt, lyftbart eller snäppbart, med valfria skruvhål. {{ui:prop.hingeClearance}} håller det lättgående och {{ui:prop.hingeAngle}} förhandsgranskar hur det viks. |
+| {{ui:shape.foldingHandle}} | Ett print-in-place bärhandtag som fälls plant mot en vägg eller ner i en fördjupning under {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} styr hur lätt leden lossnar. |
+| {{ui:shape.dovetail}} | En glidande laxstjärtsfog som låser ihop två delar i en riktning. Duplicera den som ett {{ui:inspector.hole}} med {{ui:prop.dovetailClearance}} för att skära ut det matchande spåret. |
+| {{ui:shape.pipeClamp}} | En klammer som håller ett eller två rör eller kablar. Växla {{ui:pipeClamp.parts}} mellan {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} och {{ui:pipeClamp.pClip}}. |
+
+**{{ui:library.section.enclosure}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Ett runt skruvtorn med fasat skruvhål för värmeinsatser eller självgängande skruvar i höljen. Välj {{ui:prop.screwBossFastener}} och lägg till {{ui:prop.screwBossGussets}} för att staga upp höga torn. |
+| {{ui:shape.snapFit}} | En fjädrande snäpphake med matchande fäste så att lock klickar igen utan skruvar. Välj {{ui:prop.snapFitPart}} för båda eller ena halvan, och använd {{ui:prop.snapFitRetainAngle}} för fast eller öppningsbart lås. |
+| {{ui:shape.latch}} | Ett utvändigt låsbygge av två väggpinnar och en påsnäppbar bygel. Välj {{ui:prop.snapFitPart}} för båda tillsammans eller var för sig, och passa in lockskarven med {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | En rak förstyvningsribba eller trekantigt hörnstöd som stärker tunna väggar och bottnar. Slå på {{ui:prop.ribFoot}} för en bredare fot mot skevhet. |
+| {{ui:shape.panelScale}} | Gradstreck och upprätta siffror för frontpaneler i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Byt till {{ui:inspector.hole}} för försänkning och använd {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} för passande urtag. |
+
+**{{ui:library.section.mechanics}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.spring}} | En skruv-, våg- eller urverks-spiralfjäder för utskrivna delar som ska fjädra, vald under {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Skapar raka, snedskurna, pil-, koniska, invändiga, kuggstångs-, snäck-, snäckhjuls- och spärrhjul under {{ui:inspector.gearType}}. Samverkande kugghjul behöver samma {{ui:prop.gearModule}}. |
+| {{ui:shape.wormGearSet}} | Placerar en matchande snäcka och ett kupat snäckhjul redan inriktade i ingrepp för kompakta vinkelväxlar med hög utväxling. |
+| {{ui:shape.hirth}} | En tandad kopplingsskiva som låser ihop med en vänd kopia av sig själv i fasta vinklar. Byt {{ui:prop.hirthProfile}} till {{ui:hirth.profileSaw}} för en envägsspärr. |
+| {{ui:shape.pulley}} | En GT2-kuggremsskiva eller kilremsskiva med flänsar, nav och motoraxel- eller lagerhål. Välj remtyp under {{ui:prop.pulleyGroove}} och lägg till ett lagersäte under {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | Ett linhjul med rund skåra och sidoflänsar för snören, rep och vajrar, valfritt med {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | Ett print-in-place glidlager av två fångade ringar som snurrar utan stöd. Välj en {{ui:prop.bearingPreset}} som 608 och finjustera {{ui:prop.bearingClearance}} för din skrivare. |
+
+**{{ui:library.section.machineParts}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | En måttriktig NEMA 17-stegmotormall för att rita fästen och höljen. Växla den till ett {{ui:inspector.hole}} med {{ui:stepperMotor.clearance}} och {{ui:stepperMotor.pilotReach}} för att skära motoröppningar automatiskt. |
+| {{ui:shape.linearRail}} | En MGN9- eller MGN12-skena i verklig storlek med sin vagn, för att konstruera skrivare och andra maskiner. Dra vagnen längs skenan och gör någon av dem till {{ui:inspector.hole}}, så skär den ut sin plats och sina skruvhål. |
+
+**{{ui:library.section.systems}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Modulära Gridfinity-lådor, brickor och basplattor på 42 mm-rutnätet, med avdelare, etiketter, greppurtag och staplingskanter, valda under {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | Ett skräddarsytt verktygsinlägg med fack avritade från ett foto eller en SVG, redo för en låda eller en {{ui:toolInsert.base.gridfinity}}-bas. |
+| {{ui:shape.sbcBoard}} | Måttriktiga mallar för Raspberry Pi, ESP32, Arduino och liknande kort för att bygga höljen runt. Som {{ui:inspector.hole}} med {{ui:sbcBoard.reach}} skär kontakterna rakt genom höljesväggen. |
+| {{ui:shape.fan}} | Måttriktiga mallar för radialfläktar och axialfläktar (som 5015 eller 4010) för luftkanaler och fästen. Ställ in som {{ui:inspector.hole}} med {{ui:fan.inletReach}} och {{ui:fan.outletReach}} för att skära luft- och skruvöppningar. |
+| {{ui:shape.vesaPlate}} | En plan monteringsplatta med 75 × 75 mm eller 100 × 100 mm VESA-fyrhålsmönster för bildskärmar och minidatorer, vald under {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | En print-in-place kabelkedja upprullad i en spiral för rörliga kablar, med valfria ändfästen. Välj {{ui:energyChain.size}} och justera {{ui:energyChain.pinPlay}} så att länkarna rör sig fritt. |
+| {{ui:shape.marbleTrack}} | Raka, svängda eller spiralformade bandelar för kulbanor och små leksaksbilar, med styrstiftshål anpassade för filament. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.skadis}} | En håltavle-krokplatta för 5 × 15 mm-springor på ett 40 mm-rutnät, slät eller med J-krok, dubbelarm, gaffel, hylla eller pinnar under {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} hindrar den från att lyfta av. |
+| {{ui:shape.skadisBin}} | En upptill öppen håltavlelåda med bakkrokar, valfri etiketthållare, greppurtag och avdelare. Slå på {{ui:prop.skadisSnapLock}} så att den sitter kvar när du sträcker dig in. |
+| {{ui:shape.skadisCup}} | En rund eller oval håltavlemugg med bakkrokar för pennor, verktyg eller sprayburkar. Sätt {{ui:prop.skadisFloor}} till 0 för att göra den till en öppen ringhållare. |
+| {{ui:shape.skadisBoard}} | En utskrivbar håltavla med 5 × 15 mm-springor på ett 40 mm-rutnät, väggdistanser och lättviktsmönster. Använd {{ui:prop.skadisSplit}} när en tavla är större än din byggplatta. |
+| {{ui:shape.skadisRail}} | En bakplatta med lodräta nyckelhålsspringor på ett 25 mm-rutnät som glider på runda eller åttakantiga väggpluggar, vald under {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | En enskild 20 mm rund väggplugg med försänkt skruvhål som matchar {{ui:shape.skadisRail}}. Skruva fast den i en vägg eller skiva för att hänga tillbehör. |
+| {{ui:shape.skadisOpenGrid}} | En modulär openGrid-väggplatta på ett 28 mm-cellrutnät med fickor för kantskarvar. Välj {{ui:skadis.openGridFull}} eller {{ui:skadis.openGridLite}} under {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | En frontplan klämma som snäpper fast i en 28 mm openGrid-cell så att du kan gruppera din egen hållare på den. Matcha tavlan under {{ui:prop.skadisOpenGridType}} med {{ui:skadis.openGridSnapFull}} eller {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | En dubbeländad klämma som klickar in i kantfickorna på två intilliggande openGrid-plattor för att låsa dem kant i kant. |
+| {{ui:shape.skadisTClip}} | Ett kvartsvarvs håltavlelås som låser genom ett {{ui:shape.skadisTClipSeat}} i en 5 × 15 mm-springa utan stöd. Välj {{ui:skadis.tClipStandard}} eller {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | Det försänkta sätet som håller en {{ui:shape.skadisTClip}} på din egen del. Slå på {{ui:prop.tClipSeatHole}} och ställ in {{ui:prop.tClipSeatWall}} så skär gruppering ut det runda monteringshålet automatiskt. |
+| {{ui:shape.skadisJoiner}} | En platt bakplatta med tappar som överbryggar skarven bakom två håltavlor så att deras 40 mm-rutnät håller linjen. |
+| {{ui:shape.skadisEdgeJoiner}} | En tunn C-klämma som glider över ytterkanten där två håltavlor möts utan att blockera några springor. |
+| {{ui:shape.skadisSnapPeg}} | En enskild håltavlepinn med inbyggd toppfjäder som klickar in i en 5 × 15 mm-springa och sitter kvar när du lyfter av saker. |
+| {{ui:shape.frenchCleat}} | Ett par sammangripande sneda vägglister så att tunga saker hänger säkert och kan lyftas rakt upp. Välj båda listerna eller ena halvan under {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | Ett U-profilfäste som fogar samman trä- eller utskrivna skivor till en hylla i hörn-, T-, kors-, rak eller 3D-hörnform under {{ui:prop.shelfConnectorType}}. |
+
+**{{ui:library.section.lettering}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.text}} | 3D-text i inbyggda eller dina egna typsnitt. Slå på {{ui:prop.textCurved}} för en cirkelbåge eller {{ui:prop.textPath}} för att lägga text längs en fri kurva. |
+| {{ui:shape.braille}} | Upphöjda kännbara punktskriftspunkter i storlek enligt ISO 17049 för etiketter och skyltar. Skriv din text och välj översättning under {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | En färdig nyckelrings- eller bagagebricka med upphöjd text, kant och ögla i utskrivbara färglager. Slå på {{ui:nameTag.flush}} för att skriva ut alla färger plant med framsidan nedåt. |
+| {{ui:shape.iconTag}} | En utskrivbar bricka eller skylt byggd av din egen SVG-, PNG- eller JPG-ikon i färglager, med valfritt antal för att fylla en byggplatta. |
+| {{ui:shape.qrCode}} | En 3D QR-kod för länkar, wifi-inloggning eller visitkort, redo för tvåfärgsutskrift. Välj endast kod, upphöjd eller graverad under {{ui:qrCode.style}}. |
+
+**{{ui:library.section.decorative}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.star}} | En månguddig stjärna för prydnader, stämplar och urtag. Ändra {{ui:prop.starPoints}} och {{ui:prop.starInnerSize}} för att gå från skarpa strålar till ett kompakt emblem. |
+| {{ui:shape.heart}} | Ett 3D-hjärta för presenter, hängen och inläggningar. {{ui:prop.heartTipFillet}} mjukar upp den skarpa bottenspetsen och {{ui:editor.tool.cookieCutter}} gör det till en pepparkaksform. |
+| {{ui:shape.crescent}} | En halvmåne för smycken, hängen och inläggningar. {{ui:prop.crescentThickness}} gör skäran tunn eller fyllig och {{ui:prop.crescentTipFillet}} mjukar upp de två spetsarna. |
+| {{ui:shape.knurl}} | En rund greppcylinder med raka, korsade eller mjuka runda spår för vred och verktygshandtag, valt under {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | En platta fylld med upprepade hål eller upphöjda figurer (bikaka, rutnät, ränder, hjärtan) för schabloner, galler och stämplar. Välj {{ui:prop.pattiesPattern}} och {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | En utskrivbar ram med bakre fals, bakstycke, ställ eller vägghängare för foton och litofaner. |
+
+**{{ui:library.section.helpers}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:shape.ruler}} | En aktiv mätlinjal som visar och ändrar storleken på vidrörande former direkt i vyn och aldrig exporteras. Ställ den upprätt för att mäta höjder. |
+
+**{{ui:library.section.architecture}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Engelska cottage-dörrar, blyinfattade rombfönster, delade stalldörrar, mjuka takkupor och stenskorstenar för modellhus i vanliga modelltågsskalor. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Tegelhusfönster, körportar, skyltfönster, tegelvalv och murkrön för modellanläggningar. {{ui:archPart.addCutout}} lägger automatiskt till den matchande väggöppningen. |
+| {{ui:archPart.cat.viktorianisch}} | Viktorianska tvillingbågsfönster, skjutfönster, engelska skyltfönster, arkader och burspråk för historiska modellbyggnader. |
+| {{ui:archPart.cat.industrie}} | Gjutjärnsfönster för fabriker, bruksportar, skjutdörrar, sågtakslanterniner och ihåliga skorstenar för industrimodeller. {{ui:archPart.addCutout}} lägger till den matchande väggöppningen. |
+| {{ui:archPart.cat.western}} | Svängdörrar för salooner, kulissfasader, verandadörrar med skärmtak och gavelfönster för westerndioraman. |
+| {{ui:archPart.cat.gotik}} | Gotiska spetsbågsfönster med masverk, tvillinglansetter, rosfönster, gavelportaler, skottgluggar och vattenkastare för borgar och kyrkor. |
+| {{ui:archPart.cat.schilder}} | Historiska värdshusskyltar, vapensköldar, galgskyltar och butiksskyltar med din egen text. Slå på {{ui:archPart.textBothSides}} för hängande skyltar. |
+| {{ui:archPart.cat.klassisch}} | Klassiska europeiska bågfönster, fönster med luckor eller blomlådor, runda oxögon, spegeldörrar, ladugårdsdörrar och burspråk. {{ui:archPart.addCutout}} lägger till den matchande väggöppningen. |
+| {{ui:archPart.cat.dach}} | Sadel-, trekants-, tunn- och pulpettakskupor samt en ihålig skorsten som sitter rakt på lutande tak. Matcha taklutningen med {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | Ett komplett modellhustak i sadel-, valmat, halvvalmat, mansard- eller pulpettaksstil under {{ui:houseRoof.type}}, utformat för att skrivas ut plant utan stöd. |
+| {{ui:shape.corrugatedSheet}} | Korrugerad plåt för tak och fasader i våg-, trapets-, ribb-, R-, Ag- eller stående fals-profil under {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | En plan fönsterkarm med jämnt fördelade rutor mätta i millimeter för modellbyggen. |
+| {{ui:shape.cagedLadder}} | En stående fast stege för modellsilor, tankar och industriväggar, med valfri {{ui:cagedLadder.cage}}. |
+| {{ui:shape.entryStairs}} | En kort entrétrappa för modellbyggnader med övre vilplan och valfria räcken, i massiv betong eller öppet trä under {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | Ett industriellt gångdäck med räcken per kant och valfria stegöppningar, i relief eller öppet galler under {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | Delarna till en antennmast som passar på varandra: en fackverkssektion, en topp med hylsa för ett rör, en bottenplatta och en topplatta. |
+
+**{{ui:library.section.bricks}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:brick.entry.plate}} | En platt 1-platta hög byggklossplatta (3,2 mm) med knoppar ovanpå och griprör undertill för golv och tunna lager. |
+| {{ui:brick.entry.tile}} | En slät 1-platta hög byggklossplatta utan toppknoppar för färdiga golv, ovansidor och rena kanter. |
+| {{ui:brick.entry.jumper}} | En platt förskjutningsplatta vars toppknoppar sitter mitt emellan rutnätspunkterna så att övre klossar flyttas en halv knopp. |
+| {{ui:brick.entry.corner}} | En L-formad hörnplatta som leder väggar och kanter snyggt runt 90°-hörn. |
+| {{ui:brick.entry.baseplate}} | En stor platt 16 × 16 knoppar basplatta med solid undersida som vilar stadigt på ett bord. |
+| {{ui:shape.brick}} | En standard 3-plattor hög byggkloss (9,6 mm) på 8 mm-knopprutnätet. Justera {{ui:brick.play}} så att utskrivna klossar nyper lagom hårt på din skrivare. |
+| {{ui:brick.entry.slope}} | En klassisk 45° takkloss med en rad toppknoppar för sluttande tak och sneda lister. |
+| {{ui:brick.entry.slopeFlat}} | En flackt sluttande kloss för låga tak, ramper och motorhuvar. |
+| {{ui:brick.entry.slopeSteep}} | En hög 6-plattor brant takkloss för spetsiga gavlar, torn och branta väggar. |
+| {{ui:brick.entry.slopeInverted}} | En upp-och-nervänd sluttande kloss vars sneda yta lutar inåt undertill för överhäng, valv och skrov. |
+| {{ui:brick.entry.ridge}} | En dubbelsidig nockkloss som kröner toppen där två takfall möts. |
+| {{ui:brick.entry.round}} | En cylindrisk 3-plattor hög rund kloss för pelare, torn och tankar. |
+| {{ui:brick.entry.roundPlate}} | En tunn cirkulär 1-platta hög rund platta för lampor, knappar och runda lager. |
+| {{ui:brick.entry.cone}} | En avsmalnande rund konkloss med toppknopp för spiror, raketer, skorstenar och nosar. |
+| {{ui:brick.entry.arch}} | En bågkloss med välvd öppning undertill för broar, portar och arkader. |
+| {{ui:brick.entry.steps}} | En trappstegs-kloss som stiger en knopprad i taget bakåt för miniatyrtrappor. |
+| {{ui:brick.entry.gutter}} | En knoppfri rännkloss med ett spår längs ovansidan för hängrännor, banor eller kabelledare. |
+| {{ui:brick.type.figure}} | En helgjuten miniatyrfigur som står på två knoppar med en näsa som markerar framsidan. Ändra {{ui:brick.plates}} för att göra ett barn eller en vuxen. |
+| {{ui:brick.type.movingFigure}} | En fyrdelad byggklossfigur utlagd plant så att huvudet vrids och armarna svänger efter hopmontering. Finjustera {{ui:brick.play}} för tajtare eller lösare snäppkopplingar. |
+| {{ui:brick.entry.pinHole}} | En balkkloss med vågräta runda pinnhål längs sidan för axlar och kopplingspinnar. |
+| {{ui:brick.entry.large}} | En dubbelskalig byggkloss (16 mm knoppavstånd) för stora, greppvänliga block och stadiga byggen. |
+| {{ui:brick.entry.mini}} | En halvskalig minibyggkloss (4 mm knoppavstånd) för kompakta mikromodeller och fina detaljer. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:brick.entry.window}} | En hög 4 knoppar bred fönsterram (9 plattor hög) som snäpper fast direkt i klossväggar. |
+| {{ui:brick.entry.windowWide}} | En bred 6 knoppar fönsterram (6 plattor hög) för breda husfasader och skyltfönster. |
+| {{ui:brick.entry.door}} | En fullhöjds 4 knoppar dörram (18 plattor hög) anpassad så att byggklossfigurer kan gå igenom. |
+| {{ui:brick.entry.fence}} | Ett 4 knoppar brett spjälstaket (3 plattor högt) för räcken, gårdar och balkonger. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Ett litet 2-knoppars kugghjul (16 tänder) med korsaxelhål som griper in på knopprutnätet. Använd {{ui:prop.boreRotation}} för att rikta in tänderna på axeln. |
+| {{ui:brick.entry.gearMedium}} | Ett medelstort 3-knoppars kugghjul (24 tänder) med korsaxelhål; två stycken griper in rent 3 knoppar isär. |
+| {{ui:brick.entry.gearLarge}} | Ett stort 5-knoppars kugghjul (40 tänder) med korsaxelhål för långsamma, starka klossdriv. |
+| {{ui:brick.entry.wheel}} | Ett 3-knoppars hjul med korsaxelhål för fordon och trissor, utformat för att skrivas ut plant. |
+| {{ui:brick.entry.axleHole}} | En 2 × 2-platta med ett lodrätt axelhål centrerat mellan fyra knoppar så att axlar går rakt ner. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | En kompakt 1 × 2 gångjärnsplatta; skriv ut två, vänd den ena och tryck igenom en bit 1,75 mm filament som sprint. |
+| {{ui:brick.entry.hingeWide}} | En bredare 2 × 4 gångjärnsplatta för tyngre luckor, ramper och vikväggar, sammanfogad med en sprint av 1,75 mm filament. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Form | Vad den används till |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Ett rutnät av knopphålsurtag att gruppera med valfri plan undersida så att din egen form klickar fast på klossar. |
+| {{ui:brick.type.undersideHole}} | Skär ut hela den ihåliga undersidan med griprör från en byggklossplatta i din egen form i ett enda steg. |
+| {{ui:brick.type.looseStuds}} | Ett rutnät av lösa knoppar utan bottenplatta att placera och gruppera på valfri plan ovansida så att klossar klickar fast ovanpå. |
+
 ## Formens inställningar
 
 Så snart en form är markerad visas dess inställningar till höger. Överst står namnet; med pennan bredvid ({{ui:outliner.rename}}) skriver du in ett nytt. [[Enter]] sparar det, [[Esc]] avbryter och ett tomt namn ger tillbaka formens standardnamn. Längre åt höger låser hänglåset formen mot oavsiktlig flytt och ögat döljer den. Pilen längst till vänster fäller ihop inställningarna till bara rubrikraden. Korten nedanför fälls upp och igen med ett klick på sin rubrik ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} samt specialformernas egna kort); layerling kommer ihåg vilka du har lämnat öppna, till nästa form och nästa besök.
@@ -67,7 +312,7 @@ Inställningarna sitter dockade vid högerkanten. Skymmer de något du vill se d
 - **{{ui:inspector.transparent}}:** Låter dig se genom kroppen, till exempel för att få syn på en form bakom den.
 - **{{ui:inspector.finish}}:** Längst ner bland färgerna, för modeller att visa: {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} eller {{ui:finish.stone}}. Färgen förblir din: grå metall ser ut som stål, guldfärgad som mässing; trä visar årsringar på längden, sten ett spräckligt korn med ådror. Under dem ställer {{ui:inspector.finishPresets}} som {{ui:finishPreset.steel}}, {{ui:finishPreset.brass}} eller {{ui:finishPreset.oak}} in utseende och passande färg med ett klick. {{ui:finish.standard}} tar bort det. Det gäller bara vyn, som {{ui:inspector.transparent}}: utskriften, färgen i filen och varje export förblir som de är.
 - **{{ui:inspector.multicolor}}:** För en grupp eller en bunt; [[Skift]]+[[M]] växlar den. Påslagen visar varje del i gruppen sin egen färg, även i en grupp som skurits med hål till en kropp (väggarna ett hål lämnar efter sig antar färgen på kroppen det skar i). Där två delar av en grupp ligger jäms ovanpå varandra ger den del som står högst i objektlistan överlappet sin färg; i en bunt syns den mindre delen där. Väljer du en färg för gruppen stängs flerfärg av och hela gruppen färgas; delarna behåller sina egna färger under, så slår du på den igen kommer de tillbaka. En bunt har den påslagen från början, och när den stängs av visas och exporteras bunten i en enda färg. En grupp av bara solider som du skapar börjar med den avslagen och visas som en kropp; tidigare skapade grupper fortsätter visa sina delars färger. Slår du på den för en grupp börjar även de grupper du skapar därefter med den påslagen, tills du stänger av den för en grupp igen; webbläsaren kommer ihåg det. Vid en 3MF-export behåller varje del sin färg så att slicern kan fördela delarna på olika filament; OBJ bär färgerna på sina punkter, så gränsen mellan två färger blir något grövre där. Under brytaren listar {{ui:inspector.partColors}} gruppens eller buntens solida delar (är de fler än 12 visas ingen lista; hål utelämnas, och en grupp som skurits till ett enda nät har inga), var och en med en färgruta: ett val färgar om bara den delen, utan att öppna gruppen, och är ett ångrasteg. Ett {{ui:editor.tool.bundle}} i flera färger som du grupperar med importerade kroppar eller med hål behåller sina färger: gruppen börjar med reglaget påslaget. Det gör även en grupp med en målad kropp i.
-- **{{ui:inspector.properties}}:** Måtten och allt som hör till den här formen. För en cylinder diametern, höjden och antalet sidor. För ett runt rör eller en ring {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (för en bussning på en axel med känt mått) och väggtjockleken: vilka två som helst ger det tredje, i vilken ordning du än skriver dem. Det du skrev senast ligger fast och det tredje följer: vägg 1 mm och sedan ytterdiameter 30 mm ger innerdiametern 28 mm. Så länge du inte har skrivit något av dem gäller: ytterdiametern behåller hålet och ändrar väggen, innerdiametern behåller ytterdiametern och ändrar väggen, och ett hål som är vidare än röret får ytterdiametern att växa med väggen. Rörets längd är dess höjd. Ett rör som inte är runt, efter att du dragit i en av dess sidor, har sidorna Längd och Bredd i stället för den enda ytterdiametern; där ligger väggen fast när du ändrar bredden. Under {{ui:prop.bentTubeProfile}} och {{ui:prop.bentTubeInnerProfile}} kan ett rakt rör också ha {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} eller {{ui:bentTube.profileOctagon}} på utsidan eller insidan (mätt över nyckelvidd), eller {{ui:bentTube.innerNone}} för en massiv stång, precis som {{ui:shape.bentTube}}. Även där får ett innermått som är bredare än röret röret att växa med väggen. För ett kugghjul kuggarna, för en fjäder varven. Ett värde som du har flyttat bort från sitt standardvärde får en liten pil bredvid namnet: ett klick återställer bara det värdet, vad du än har gjort sedan dess, till skillnad från Ångra. Ett dubbelklick på ett reglage gör samma sak, här och för reglagen i inställningarna för arbetsytan. Dras ett längdreglage med musen fäster det mot fäststeget så att en höjd blir i hela millimeter (inte med rutnätet avslaget, och inte på korta reglage); ett inskrivet värde och piltangenterna på reglaget förblir exakta. {{ui:inspector.saveDefaults}} längst ned gör de aktuella värdena till startvärden för den här typen av form (samma som {{ui:workspace.shapeDefaults}} i inställningarna), och {{ui:inspector.resetDefaults}} går tillbaka till appens egna. Med {{ui:prop.tubeBoreHole}} räknas hålet i mitten som ett hål så snart röret grupperas: då skär det också i väggen på det som röret grupperas med, så att två rör i en T-förgrening mynnar in i varandra. Ett böjt rör med öppning har samma brytare.
+- **{{ui:inspector.properties}}:** Måtten och allt som hör till den här formen. För en cylinder diametern, höjden och antalet sidor. För ett runt rör eller en ring {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (för en bussning på en axel med känt mått) och väggtjockleken: vilka två som helst ger det tredje, i vilken ordning du än skriver dem. Det du skrev senast ligger fast och det tredje följer: vägg 1 mm och sedan ytterdiameter 30 mm ger innerdiametern 28 mm. Så länge du inte har skrivit något av dem gäller: ytterdiametern behåller hålet och ändrar väggen, innerdiametern behåller ytterdiametern och ändrar väggen, och ett hål som är vidare än röret får ytterdiametern att växa med väggen. Rörets längd är dess höjd. Ett rör som inte är runt, efter att du dragit i en av dess sidor, har sidorna Längd och Bredd i stället för den enda ytterdiametern; där ligger väggen fast när du ändrar bredden. Under {{ui:prop.bentTubeProfile}} och {{ui:prop.bentTubeInnerProfile}} kan ett rakt rör också ha {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} eller {{ui:bentTube.profileOctagon}} på utsidan eller insidan (mätt över nyckelvidd), eller {{ui:bentTube.innerNone}} för en massiv stång, precis som {{ui:shape.bentTube}}. Även där får ett innermått som är bredare än röret röret att växa med väggen. För ett kugghjul kuggarna, för en fjäder varven. Ett värde som du har flyttat bort från sitt standardvärde får en liten pil bredvid namnet: ett klick återställer bara det värdet, vad du än har gjort sedan dess, till skillnad från Ångra. Ett dubbelklick på ett reglage gör samma sak, här och för reglagen i inställningarna för arbetsytan. Dras ett längdreglage med musen fäster det mot fäststeget så att en höjd blir i hela millimeter (inte med rutnätet avslaget, och inte på korta reglage); ett inskrivet värde och piltangenterna på reglaget förblir exakta. {{ui:inspector.saveDefaults}} längst ned gör de aktuella värdena till startvärden för den här typen av form (samma som {{ui:workspace.shapeDefaults}} i inställningarna), och {{ui:inspector.resetDefaults}} går tillbaka till appens egna. Med {{ui:prop.tubeBoreHole}} räknas hålet i mitten som ett hål så snart röret grupperas: då skär det också i väggen på det som röret grupperas med, så att två rör i en T-förgrening mynnar in i varandra. Ett böjt rör med öppning har samma brytare. För ett runt rör med rund öppning vidgar {{ui:prop.bellEnd}} ena eller båda ändarna till en insticksmuff för ett annat rör med samma ytterdiameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (från skrivarens uppmätta spel) och en 45° stoppkona inuti. Med muffen nedåt på byggplattan behövs inga stöd tack vare 45°-konan, och muff uppåt skriver också ut bra; provskriv en kort bit först och kom ihåg att utskrivna insticksfogar inte garanteras vara lufttäta.
 - **{{ui:inspector.makeEllipse}}:** Endast på en cylinder. En cylinder är alltid rund: den har en enda diameter, och varje handtag ändrar båda sidorna tillsammans. För en oval klickar du här så blir den en {{ui:shape.ellipse}} – samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, en som är lindad, skuren till en bit eller grupperad, eller en som redan gjorts om till ett nät går inte att ändra så här; ta {{ui:shape.ellipse}} från början för dem.
 - **{{ui:inspector.taper}}:** Olika storlek upptill och nedtill, till exempel för en slänt eller en tratt. Med {{ui:inspector.keepProportions}} påslagen ändras längd och bredd i samma ände tillsammans i det förhållande de har, så en kvadratisk topp förblir kvadratisk; topp och botten är fortsatt skilda åt. I en grupp gäller värdena alla delar tillsammans; {{ui:group.edit}} visar en enskild dels egna.
 - **{{ui:inspector.twist}}:** Vrider toppen i förhållande till botten eller förskjuter den i sidled. Det ger vridna pelare och lutande torn. {{ui:prop.twistRoundHint}}
@@ -92,7 +337,7 @@ En avsmalnande eller lutande box, cylinder, ellips, polygon, ett rör eller en r
 
 {{ui:inspector.narrow}} erbjuds på samma former utom rör och ring, vars vägg skulle bli tunnare tvärs över än längs med. En avsmalnande box samt en kil eller ett rundat tak som smalnar av, sluttar eller båda behåller sin exakta form på samma sätt. Tills vidare täcker bara visningsnätet resten: en avsmalnande cylinder, ellips, polygon eller rundad box samt en box som sluttar och smalnar av samtidigt. Fasningar, avrundningar och STEP-export arbetar då på det nätet i stället för på en exakt kropp.
 
-Att skriva är mer exakt än att dra. Alla sifferfält tar emot ett vanligt tal, för en längd i millimeter. Bredd, längd, höjd och diameter tar också emot procent: skriv ”50 %” i en bredd på 40 mm så får du 20 mm. En procentsats står ensam eller efter en parentes (”(40+10) %”); ”10+10 %” läses inte, eftersom det kan betyda 10,1 eller 11. För att göra något en tiondel större skriver du ”110 %” eller ”10*1,1”. Fälten räknar också: ”15*3”, ”120-2*4” eller ”(40+2)/2” ger 45, 112 och 21; x fungerar i stället för *. En längd kan också skrivas eller klistras in med sin enhet: ”25 mm”, ”2,5 cm”, ”5/8 in” eller ”1 ft 2 in” räknas om till fältets enhet, även inuti en beräkning (”1 in + 3 mm”); ett tal utan enhet gäller i fältets enhet. Fältet kommer ihåg beräkningen, både i egenskapspanelen och i måttrutorna runt den markerade kroppen: klicka i det igen senare så står formeln där i stället för talet så länge värdet fortfarande stämmer med den, och du ändrar den direkt på plats så att ”(140+2)/2” blir ”(40+6)/2”. Drar du i ett handtag på kroppen eller skalar den passar inte formeln längre, så fältet visar bara talet igen. I ett sifferfält som du klickat i ändrar mushjulet och tangenterna [[↑]] och [[↓]] värdet ett steg i taget, med [[Skift]] ett större steg och med [[Alt]] ett finare. I ett storleks- eller positionsfält stegar [[Skift]] i stället med fästningsrutnätet, och med tio steg när rutnätet är avstängt. Det fungerar även utan att klicka i ett fält: håll ned musknappen på namnet på ett värde, som ”Bredd”, och dra åt vänster eller höger; värdet ändras medan du drar, med samma tangenter som mushjulet.
+Att skriva är mer exakt än att dra. Alla sifferfält tar emot ett vanligt tal, för en längd i millimeter. Bredd, längd, höjd och diameter tar också emot procent: skriv ”50 %” i en bredd på 40 mm så får du 20 mm. En procentsats står ensam eller efter en parentes (”(40+10) %”); ”10+10 %” läses inte, eftersom det kan betyda 10,1 eller 11. För att göra något en tiondel större skriver du ”110 %” eller ”10*1,1”. Fälten räknar också: ”15*3”, ”120-2*4” eller ”(40+2)/2” ger 45, 112 och 21; x fungerar i stället för *. En längd kan också skrivas eller klistras in med sin enhet: ”25 mm”, ”2,5 cm”, ”5/8 in” eller ”1 ft 2 in” räknas om till fältets enhet, även inuti en beräkning (”1 in + 3 mm”); ett tal utan enhet gäller i fältets enhet. Fältet kommer ihåg beräkningen, både i egenskapspanelen och i måttrutorna runt den markerade kroppen: klicka i det igen senare så står formeln där i stället för talet så länge värdet fortfarande stämmer med den, och du ändrar den direkt på plats så att ”(140+2)/2” blir ”(40+6)/2”. Drar du i ett handtag på kroppen eller skalar den passar inte formeln längre, så fältet visar bara talet igen. I ett sifferfält som du klickat i ändrar mushjulet och tangenterna [[↑]] och [[↓]] värdet ett steg i taget, med [[Skift]] ett större steg och med [[Alt]] ett finare. I ett storleks- eller positionsfält stegar [[Skift]] i stället med fästningsrutnätet, och med tio steg när rutnätet är avstängt. Det fungerar även utan att klicka i ett fält: håll ned musknappen på namnet på ett värde, som ”Bredd”, och dra åt vänster eller höger; värdet ändras medan du drar, med samma tangenter som mushjulet. Under {{ui:workspace.measurement}} i inställningarna kan du även slå på {{ui:workspace.showFieldStepButtons}} för synliga −- och +-knappar bredvid sifferfälten i egenskaperna och vid reglagen i verktygsfönstren (alltid synliga i {{ui:workspace.simpleMode}}). Ett klick ändrar en längd med 0,1 mm, och andra fält som vinklar eller antal med ett eget steg. Håll knappen inne för att fortsätta; ett enda ångra tar tillbaka hela trycket. [[Skift]], [[Ctrl]] och [[Alt]] fungerar precis som med piltangenterna.
 
 ### Välja färger
 
@@ -156,9 +401,15 @@ Förutom inställningarna finns det handtag på själva formen:
 
 Så snart en form vridits i räta vinklar, till exempel lagts på sidan med {{ui:editor.tool.layFlat}}, får fälten i egenskaperna namn efter den riktning varje mått nu löper i: {{ui:prop.height}} är det som går uppåt, {{ui:prop.width}} löper längs X och {{ui:prop.length}} längs Y. Ett fält med ett eget namn, som en försänknings huvuddiameter, behåller sitt namn. Att skriva in höjden på en liggande form ändrar därför det lodräta måttet, och dess undersida ligger kvar på plattan. Även handtagen på en form som ligger på sidan på plattan eller på en annan vågrät arbetsyta står upprätt: handtaget överst drar den uppåt, och handtagen nedtill ändrar de mått som löper längs arbetsytan, oavsett vilket av formens egna mått det är. En form som lutar i någon annan vinkel visar sina egna mått i fälten, och en notis nedanför säger så. Under anmärkningen står också den totala storleken i rummet, så att du kan läsa av hur högt en lutad form verkligen står; den är bara till för avläsning.
 
-Utan mus använder du tangentbordet: piltangenterna flyttar markeringen ett fäststeg (0,01 mm när rutnätet är avstängt), med [[Skift]] fem steg, eller tio om du ställer in {{ui:workspace.gridMajorEvery}} på {{ui:workspace.gridMajorSteps|10}} i inställningarna under {{ui:workspace.workplane}}: ända fram till nästa mörkare linje, som i Tinkercad. Med [[Alt]] flyttar de den med en femtedel av ett steg. De följer vyn: [[→]] flyttar åt det håll som är skärmens höger, [[↑]] bort från dig, även efter att plattan vridits. Knuffar du ut en form ur bild följer vyn med. [[Ctrl]]+[[↑]] och [[Ctrl]]+[[↓]] höjer och sänker den. En vriden eller lutad form flyttas på så sätt längs rutnätet. Håll ned [[J]] för att i stället flytta den längs dess egna axlar: piltangenterna följer då dess sidor, en lutad form åker uppför eller nedför sin lutning, och [[J]]+[[Ctrl]]+[[↑]] flyttar den längs dess eget upp. Tryck [[J]] före [[Ctrl]], eftersom [[Ctrl]]+[[J]] öppnar webbläsarens nedladdningar. [[J]] fungerar också medan du drar med musen, och för de röda, gröna och upp/ned-handtagen, som vrids så fort du trycker på den. De rosa stödlinjerna riktar då bara in formen mot former som är vridna på samma sätt och mot referenspunkter. En del vars vridning har bakats in i dess nät räknas som ovriden. Med {{ui:workspace.moveAlongShapeAxes}} i inställningarna under {{ui:workspace.controls}} är förflyttning längs formens egna axlar det normala, och [[J]] flyttar längs rutnätet. {{ui:workspace.showShapeWorkplaneWhileMoving}} visar en arbetsyta som är riktad efter formen under en sådan förflyttning, bara som stöd. En följd av piltryckningar är ett enda steg i historiken: så länge nästa tryck följer inom en och en halv sekund tar Ångra tillbaka hela följden, inte ett tryck i taget. [[R]] vrider 45°, [[Skift]]+[[R]] vrider 22,5°. [[D]] sänker ned markeringen till arbetsytan.
-
 Handtagen drar en form lika stor som din platta, minst 220 mm bred och djup. Skriver du ett tal i egenskaperna kommer du längre än så, och en form som gjorts så stor krymper inte tillbaka när du tar tag i den igen. En egen storleksgräns per form ställs in i inställningarna under {{ui:workspace.shapeDefaults}} med {{ui:workspace.customLimit}}.
+
+## Flytta med tangentbordet
+
+Utan mus använder du tangentbordet: piltangenterna flyttar markeringen ett fäststeg (0,01 mm när rutnätet är avstängt), med [[Skift]] fem steg, eller tio om du ställer in {{ui:workspace.gridMajorEvery}} på {{ui:workspace.gridMajorSteps|10}} i inställningarna under {{ui:workspace.workplane}}: ända fram till nästa mörkare linje, som i Tinkercad. Med [[Alt]] flyttar de den med en femtedel av ett steg. De följer vyn: [[→]] flyttar åt det håll som är skärmens höger, [[↑]] bort från dig, även efter att plattan vridits. Knuffar du ut en form ur bild följer vyn med. **[[Ctrl]]+[[↑]] och [[Ctrl]]+[[↓]] höjer och sänker markeringen**, vinkelrätt mot arbetsytan (på grundplattan är det rakt upp och ned), oavsett hur vyn står.
+
+En vriden eller lutad form flyttas på så sätt längs rutnätet. Håll ned [[J]] för att i stället flytta den längs dess egna axlar: piltangenterna följer då dess sidor, en lutad form åker uppför eller nedför sin lutning, och [[J]]+[[Ctrl]]+[[↑]] flyttar den längs dess eget upp. Tryck [[J]] före [[Ctrl]], eftersom [[Ctrl]]+[[J]] öppnar webbläsarens nedladdningar. [[J]] fungerar också medan du drar med musen, och för de röda, gröna och upp/ned-handtagen, som vrids så fort du trycker på den. De rosa stödlinjerna riktar då bara in formen mot former som är vridna på samma sätt och mot referenspunkter. En del vars vridning har bakats in i dess nät räknas som ovriden. Med {{ui:workspace.moveAlongShapeAxes}} i inställningarna under {{ui:workspace.controls}} är förflyttning längs formens egna axlar det normala, och [[J]] flyttar längs rutnätet. {{ui:workspace.showShapeWorkplaneWhileMoving}} visar en arbetsyta som är riktad efter formen under en sådan förflyttning, bara som stöd.
+
+En följd av piltryckningar är ett enda steg i historiken: så länge nästa tryck följer inom en och en halv sekund tar Ångra tillbaka hela följden, inte ett tryck i taget. [[R]] vrider 45°, [[Skift]]+[[R]] vrider 22,5°. [[D]] sänker ned markeringen till arbetsytan.
 
 Fäststeget ligger längst ned till höger i redigeraren och kan ändras när som helst.
 
@@ -196,7 +447,9 @@ Mappen `Custom shapes` visas på startsidan också. Öppna en form där som en d
 
 ### Ny design från markering
 
-Om markerade delar ska bli en egen design i stället för en egen form väljer du {{ui:newFromSelection.command}} i högerklicksmenyn, i objektlistans titellist eller i kommandosökningen ([[Ctrl+K]]). Ange ett namn och bekräfta: den nya designen innehåller bara dessa kroppar som de står, med grupper, mappar, arbetsyteinställningar och rutnät, och börjar med en tom historik utan bilagor, anteckningar eller referenspunkter. Den öppna designen förblir oförändrad och den nya hamnar där nya designer sparas.
+= {{ui:dashboard.createDesign}} lämnar den aktuella designen sparad och öppnar en ny tom; [[Skift]]- eller [[Ctrl]]-klick med en markering tar med de valda delarna.
+
+Om markerade delar ska bli en egen design i stället för en egen form väljer du {{ui:newFromSelection.command}} i högerklicksmenyn, i objektlistans titellist eller i kommandosökningen ([[Ctrl+K]]), eller håller ned [[Skift]] eller [[Ctrl]] och klickar på plusknappen i rubrikraden eller i fokusläge. Ange ett namn och bekräfta: den nya designen innehåller bara dessa kroppar som de står, med grupper, mappar, arbetsyteinställningar, rutnät och aktuell vy, och börjar med en tom historik utan bilagor, anteckningar eller referenspunkter. Två val i fönstret styr vad som händer sedan: {{ui:newFromSelection.openRightAway}} sparar den aktuella designen och öppnar den nya i samma flik (redan ikryssad från plusknappen), och {{ui:newFromSelection.removeFromCurrent}} tar bort de kopierade kropparna från den aktuella designen i ett ångrasteg när den nya designen har sparats. Med båda urkryssade förblir den öppna designen oförändrad och den nya hamnar där nya designer sparas.
 
 ## Svepa runt en cylinder
 
@@ -336,7 +589,7 @@ En ny vas är slät. Kortet {{ui:inspector.vasePattern}} visar varje mönster so
 
 ![Fönstret för att rita vasen: konturen med sina punkter på millimeterpapper och bredvid den fälten för den valda punkten.](shot:vase-drawing)
 
-Linjen redigeras som i en skiss. Håll ned [[Alt]] ([[Option]] på en Mac) och dra var som helst i den för att böja den; punkterna står kvar. [[Alt]] och ett klick på en punkt växlar mellan {{ui:vaseDraw.corner}} och {{ui:vaseDraw.round}}, och [[Alt]] när du tar tag i ett handtag delar det, så att bara den sidan flyttas. Ett dubbelklick på linjen lägger till en punkt. När {{ui:sketch.refine}} är på lägger ett enkelt klick på linjen till en punkt och ett klick på en punkt tar bort den, en efter en, tills du trycker på [[Esc]].
+Linjen redigeras som i en skiss. Håll ned [[Alt]] ([[Option]] på en Mac) och dra var som helst i den för att böja den; punkterna står kvar. [[Alt]] och ett klick på en punkt växlar mellan {{ui:vaseDraw.corner}} och {{ui:vaseDraw.round}}, och [[Alt]] när du tar tag i ett handtag delar det, så att bara den sidan flyttas. Ett dubbelklick på linjen lägger till en punkt. När {{ui:sketch.refine}} är på lägger ett enkelt klick på linjen till en punkt och ett klick på en punkt tar bort den, en efter en, tills du trycker på [[Esc]]. Knapparna för vyn finns uppe till vänster som i skissen, och {{ui:inspector.snapGrid}} nere till höger bestämmer steget som punkterna fäster mot. Under {{ui:vaseDraw.groupPhoto}} ställer du med reglage in hur högt och hur brett föremålet på fotot är i verkligheten.
 
 Överst på kortet {{ui:inspector.vaseForm}} anger {{ui:vase.purpose}} vad kroppen är till för: en {{ui:shape.vase}} eller en {{ui:vase.purposePot}} (biblioteket har också en egen ruta för krukan). En kruka får egna former ({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}}), en riktig vägg, dräneringshål och ett fat, och ett kort {{ui:vase.purposePot}} med det som hör till. {{ui:prop.vaseDrainHoles}} slår på och av hålen i botten; raderna under bestämmer hur många de är och hur vida. {{ui:prop.vaseDrainCenter}} sätter ett hål med egen storlek i mitten; {{ui:prop.vaseDrainAround}} sitter på en inställbar {{ui:prop.vaseDrainRing}} (vid 0 efter botten), med början vid {{ui:prop.vaseDrainStartAngle}}. Hål som inte får plats utelämnas, och kontrollen säger varför. Skälet står också direkt under hålens fält. {{ui:prop.vaseSaucer}} ger ett fat som krukan står i, som {{ui:vase.saucerFormPlate}} eller {{ui:vase.saucerFormHug}}, plant eller med en {{ui:prop.vaseSaucerRise}} som går halvvägs runt krukan; {{ui:vase.saucerDocked}} är en skål som sitter i jämnhöjd under krukan och för dess kontur vidare nedåt, hållen av tappar eller magneter. {{ui:prop.vaseInnerPot}} lägger till en kruka med hål i botten som lyfts ur vid vattning; den håller avstånd till innerväggen också där krukan har lameller eller bågar. {{ui:prop.vaseWallMount}} ger krukan en plan rygg med en skena och lägger ut en hållare som skruvas fast i väggen; krukan skjuts in uppifrån och döljer skruvarna. {{ui:vase.partsAssemble}} sätter ihop fatet, innerkrukan, ett lock eller hållaren runt krukan för att se hur de passar, och kontrollerar dem mot varandra: kortet nämner varje par som går in i varandra, eller säger {{ui:vase.assemblyFits}} {{ui:inspector.vasePartsMake}} lägger ut dem för utskrift igen.
 
@@ -355,6 +608,8 @@ En slät rund vas är en exakt kropp, som en roterad skiss: en cirkel som {{ui:p
 ## Patties: en mönsterplatta
 
 {{ui:shape.patties}} är en platt platta med ett mönster: en schablon för glasyr eller färg, en stämpel, en matta för att rulla in ett mönster i lera, ett underlägg, ett ventilationsgaller. Du hittar den i biblioteket under {{ui:library.section.decorative}}. Plattan byggs från sina inställningar varje gång, så allt går att ändra när som helst, även efter att du sparat:
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} under {{ui:patties.group.patterns}}, vilkas former passar i varandra; under {{ui:patties.group.figures}} ett hjärta, en droppe, en måne, ett kors, ett blad, en tass, en sexhörning eller en stjärna, var och en en egen figur. Valet ger mönstret en bra början; raderna under visar sedan bara det som det mönstret använder. Raden under fältet säger hur många figurer plattan har och hur stor del av den de tar.
 - {{ui:prop.pattiesMode}}: figurerna är skurna genom plattan, står på den, är nedtryckta i den eller kommer ensamma, utan platta. Ensamma figurer, gjorda till hål och grupperade med en kropp, skär sitt mönster i den kroppen.
@@ -483,6 +738,18 @@ Varje kant har sin egen brytare för räcket. {{ui:gratingPlatform.postSpacing}}
 
 Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kanterna och en öppning på 4 mm, 2 mm från hörnet på vänster kant, alltså mitt på den korta kanten. Bärstavar på 0,3 mm med minst 0,5 mm mellanrum ger 7 stavar med 0,54 mm mellanrum, och tvärstavar högst 1,5 mm isär ger 6 stycken, 1,49 mm isär.
 
+### En fackverksmast
+
+{{ui:shape.latticeTower}} ger dig delarna till en antennmast för ett modellandskap. Du hittar den under {{ui:library.section.architecture}}. Under {{ui:latticeTower.part}} väljer du {{ui:latticeTower.section}}, {{ui:latticeTower.top}} med en hylsa för antennens rör, {{ui:latticeTower.basePlate}} eller {{ui:latticeTower.topPlate}}. På riktiga master står benen ofta 30 cm från varandra: i skala 1:10 är det 30 mm under {{ui:latticeTower.face}}.
+
+![En sammansatt antennmast av bottenplatta, sektion och topp bredvid enskilda delar på byggplattan, med fackverksmastens inställningar till höger.](shot:lattice-tower)
+
+Delar med samma värden för {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} och tappar passar på varandra. Tapparna på den ena delens ben går in i hålen under nästa. Skriv ut en bottenplatta, så många sektioner du vill och en topp, och sätt ihop dem. 0 under {{ui:latticeTower.pin}} utelämnar tappar och hål.
+
+{{ui:latticeTower.bracing}} bestämmer hur benen är förbundna. Facken är jämnt fördelade och inget är högre än {{ui:latticeTower.bay}}. Ett stort värde för {{ui:latticeTower.end}} lämnar benen fria i båda ändar, till exempel för ett fundament.
+
+För att sätta ihop delarna i designen justerar du dem efter mitten och lyfter varje del tills dess fot står ovanpå benen under den. Då står tapparna i hålen.
+
 ## Rörklämma
 
 {{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.
@@ -555,9 +822,13 @@ Ramen följer inställningarna. Utom vid fri storlek tar det att dra i ramen ell
 - {{ui:eggParts.crack}}: ett spår löper i sicksack runt ägget; {{ui:prop.eggCrackWidth}} och {{ui:prop.eggCrackDepth}} bestämmer det. {{ui:eggParts.broken}}: två ihåliga skal vars taggiga kanter passar i varandra, utan en fog som håller dem. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} och {{ui:prop.eggCrackAt}} formar sprickan i båda fallen.
 - Ägget ritas med så många sidor som storleken kräver. Stäng av {{ui:prop.sidesFollowSize}} för att själv ställa in {{ui:prop.sides}}, från 32 till 512 i steg om fyra; värdet gäller runt om och nerifrån och upp. Halvor som går in i varandra blir aldrig grövre än storleken kräver, så att utrymmet mellan dem finns kvar. Den exakta kroppen är alltid rund.
 
-Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.separateParts}} gör två objekt av dem. De är redan ihåliga, och {{ui:prop.bentTubeWall}} bestämmer hur tjocka de är. I alla sina former är ägget en exakt kropp, och STEP-exporten skriver det så. Ett ägg i ett stycke gröper du ur med {{ui:editor.tool.hollow}}; har det en spricka och väggarna växer {{ui:shell.direction.inward}} blir det då ett nät av trianglar.
+Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.separateParts}} gör två objekt av dem. De är redan ihåliga, och {{ui:prop.bentTubeWall}} bestämmer hur tjocka de är. I alla sina former är ägget en exakt kropp, och STEP-exporten skriver det så. Ett ägg i ett stycke gröper du ur med {{ui:editor.tool.hollow}}; har det en spricka och väggarna växer {{ui:shell.direction.inward}} blir det då ett nät av trianglar. {{ui:prop.eggPointedCeiling}} är på som standard så att insidan smalnar av till en spets och de runda ändarna skrivs ut utan stöd; stäng av den för en rund hålighet som utsidan.
 
 ![Längst fram ett ägg i två halvor som skruvas ihop, bakom det ett ägg i ett stycke med en taggig spricka, bredvid dem inställningarna med bredd, höjd, delar och bredaste punkt.](shot:egg)
+
+På ihåliga halvor och knäckta skal skär {{ui:shell.openWall}} genomgående Voronoiceller genom båda delarna samtidigt som fogringen, fästet, gångjärnslederna, fliken, en platt botten och snörhålet förblir hela. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} och {{ui:shell.openWallShuffle}} styr mönstret; {{ui:shell.openWallSupportFree}} är på från start och spetsar cellerna uppåt i utskriftsläget så att väggarna går att skriva ut utan stöd. När {{ui:shell.openWall}} slås på stängs {{ui:prop.eggPointedCeiling}} av för jämn väggtjocklek ända ut i spetsarna (du kan slå på det igen när du vill).
+
+![Ett gångjärnsägg med öppen Voronoivägg, båda halvorna bredvid varandra klara att skriva ut, intill inställningarna.](shot:egg-open-wall)
 
 ## Profilstång
 
@@ -631,3 +902,11 @@ När du ändrar en inställning stannar den övre änden där den är. Ändra st
 Vill du bygga en hel bana i editorn flyttar du nästa dels övre ände intill den nedre änden på den föregående, på samma höjd. Banan är en exakt kropp: du kan runda av dess kanter, och STEP-exporten skriver den som en sådan.
 
 ![Kulbanor: en rak med rund ränna, en med plan botten, en kurva och en spiral.](shot:marble-track)
+
+## Panelskala
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} skapar gradstreck och upprätta siffror för vred och skjutreglage på frontpaneler. Kroppen består enbart av streck, valfri båge och siffror utan bottenplatta (standard 0,6 mm hög): solid för upphöjt tryck eller {{ui:inspector.hole}} för försänkt gravyr.
+
+- **{{ui:panelScale.type.dial}}:** streck på en båge med {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) och valfri {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** streck längs {{ui:panelScale.length}} med {{ui:panelScale.numbers}} till vänster, höger eller dolda.
+- **Värden och urtag:** ställ in {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} och {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} lägger till ett vanligt hål för gruppering med frontpanelen.

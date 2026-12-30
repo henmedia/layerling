@@ -1,18 +1,18 @@
 import * as THREE from "three";
 import { plateCenterX, plateCenterZ, plateIndexAt, shapeMovedBy, type PlateWorkspace } from "@/lib/buildPlates";
 import { boundsForShapes, localGroupBounds } from "@/lib/editorMeshCore";
-import { restoreGroupedChildren } from "@/lib/editorBooleans";
+import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { composedShapeRotation, quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedContentScale } from "@/lib/groupScale";
 import { hingeKnuckleRadius, isBrickHingeId } from "@/lib/lidTool";
-import { CLONED_ID_END, localIdBase } from "@/lib/localIds";
+import { CLONED_ID_END, isSameBodyRegrouped, localIdBase } from "@/lib/localIds";
 import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
+import { canonicalizeShape, resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -120,7 +120,7 @@ export function lidGroupBody(group: WorkplaneShape, isBox: (child: WorkplaneShap
 export function lidPartsOnBox(standing: WorkplaneShape, shapes: readonly WorkplaneShape[]): WorkplaneShape[] {
   const at = standing.hole ? -1 : standing.groupedShapes?.findIndex(isHollowedBox) ?? -1;
   const grouped = at < 0 ? [] : restoreGroupedChildren(standing).filter((child, index) => index !== at && !child.hole);
-  const loose = new Set(shapes.filter((shape) => shape.lidFor?.body === standing.id && lidLatchOnBox(shape.lidFor.options.latchStyle as string | undefined)).flatMap((lid) => lid.lidFor!.parts ?? []));
+  const loose = new Set(lidsOf(shapes, standing).filter((shape) => lidLatchOnBox(shape.lidFor!.options.latchStyle as string | undefined)).flatMap((lid) => lid.lidFor!.parts ?? []));
   const box = boundsForShapes([standing]);
   const onBox = shapes.filter((shape) => {
     if (!loose.has(shape.id) || shape.hole) return false;
@@ -190,14 +190,278 @@ export function lidSitsOnTop(lid: Pick<WorkplaneShape, "lidFor">, body: Standing
   return made[0] * now[0] + made[1] * now[1] + made[2] * now[2] > 0.999;
 }
 
-/** The lids made for `body`, as it stands in the design under its id. */
-function lidsOf(shapes: readonly WorkplaneShape[], body: WorkplaneShape): WorkplaneShape[] {
-  return shapes.filter((shape) => shape.lidFor?.body === body.id && shape.id !== body.id);
+/** The resolved top-level owner of a lid, and the child-index path to the matched part inside its groups (`[]` at top level). */
+export type ResolvedLidOwner = { owner: WorkplaneShape; path: readonly number[] };
+
+type LidOwnerEntry = { lid: WorkplaneShape; path: readonly number[] };
+type LidOwnerIndex = {
+  byLid: ReadonlyMap<string, ResolvedLidOwner>;
+  byOwner: ReadonlyMap<string, readonly LidOwnerEntry[]>;
+};
+
+const EMPTY_OWNER_INDEX: LidOwnerIndex = { byLid: new Map(), byOwner: new Map() };
+const ownerIndexCache = new WeakMap<readonly WorkplaneShape[], LidOwnerIndex>();
+
+/**
+ * Resolves every lid in `shapes` to its unambiguous top-level owner: an exact top-level id match always wins; otherwise
+ * the one top-level shape that is, or holds at any depth in its groups, the unique part matching `isSameBodyRegrouped(id, lidFor.body)`,
+ * the rule `relinkCrossBodyLinks` goes by too: a piece cut off the box is none.
+ * Cached per `shapes` array; plain designs without lids exit in one linear check with no allocations or group walks.
+ */
+function lidOwnerIndex(shapes: readonly WorkplaneShape[]): LidOwnerIndex {
+  const cached = ownerIndexCache.get(shapes);
+  if (cached) return cached;
+  let lids: WorkplaneShape[] | null = null;
+  for (const shape of shapes) {
+    if (shape.lidFor) (lids ??= []).push(shape);
+  }
+  if (!lids) {
+    ownerIndexCache.set(shapes, EMPTY_OWNER_INDEX);
+    return EMPTY_OWNER_INDEX;
+  }
+  const byId = new Map<string, WorkplaneShape>();
+  for (const shape of shapes) byId.set(shape.id, shape);
+  const byLid = new Map<string, ResolvedLidOwner>();
+  const byOwner = new Map<string, LidOwnerEntry[]>();
+  const record = (lid: WorkplaneShape, owner: WorkplaneShape, path: readonly number[]) => {
+    byLid.set(lid.id, { owner, path });
+    let list = byOwner.get(owner.id);
+    if (!list) {
+      list = [];
+      byOwner.set(owner.id, list);
+    }
+    list.push({ lid, path });
+  };
+  const unresolved: WorkplaneShape[] = [];
+  for (const lid of lids) {
+    const exact = byId.get(lid.lidFor!.body);
+    if (exact && exact.id !== lid.id) record(lid, exact, []);
+    else unresolved.push(lid);
+  }
+  if (unresolved.length) {
+    const needed = new Set(unresolved.map((lid) => localIdBase(lid.lidFor!.body)));
+    const candidates = new Map<string, { owner: WorkplaneShape; path: readonly number[]; node: WorkplaneShape }[]>();
+    const walk = (root: WorkplaneShape, node: WorkplaneShape, path: readonly number[], matched: ReadonlySet<string>) => {
+      if (node.lidFor) return;
+      const base = localIdBase(node.id);
+      let nextMatched: ReadonlySet<string> = matched;
+      if (needed.has(base) && !matched.has(base) && isSameBodyRegrouped(node.id, base)) {
+        let bucket = candidates.get(base);
+        if (!bucket) {
+          bucket = [];
+          candidates.set(base, bucket);
+        }
+        bucket.push({ owner: root, path, node });
+        const extended = new Set(matched);
+        extended.add(base);
+        nextMatched = extended;
+        if (nextMatched.size === needed.size) return;
+      }
+      const children = node.groupedShapes;
+      if (!children?.length) return;
+      for (let index = 0; index < children.length; index += 1) {
+        walk(root, children[index], [...path, index], nextMatched);
+      }
+    };
+    const none = new Set<string>();
+    for (const root of shapes) {
+      if (!root.lidFor) walk(root, root, [], none);
+    }
+    for (const lid of unresolved) {
+      const target = lid.lidFor!.body;
+      const matches = (candidates.get(localIdBase(target)) ?? []).filter((entry) => entry.owner.id !== lid.id && isSameBodyRegrouped(entry.node.id, target));
+      if (matches.length === 1) record(lid, matches[0].owner, matches[0].path);
+    }
+  }
+  const index: LidOwnerIndex = { byLid, byOwner };
+  ownerIndexCache.set(shapes, index);
+  return index;
 }
 
-/** The lid of `body` that sits on the end that is up now: the one the Lid tool changes. Undefined where that end has none. */
+/** Ensures `body` stands in `shapes` under its id (needed when `body` is unwrapped under a surface texture or before replacement). */
+function shapesWithBody(shapes: readonly WorkplaneShape[], body: WorkplaneShape): readonly WorkplaneShape[] {
+  const existing = shapes.find((shape) => shape.id === body.id);
+  return existing && existing !== body ? shapes.map((shape) => (shape.id === body.id ? body : shape)) : shapes;
+}
+
+/** The resolved top-level owner and child path of `lid` in `shapes`, or null when missing or ambiguous. */
+export function lidOwnerMatch(shapes: readonly WorkplaneShape[], lid: WorkplaneShape): ResolvedLidOwner | null {
+  return lid.lidFor ? lidOwnerIndex(shapes).byLid.get(lid.id) ?? null : null;
+}
+
+/** The resolved top-level owner of `lid` in `shapes`, or null when missing or ambiguous. */
+export function lidOwner(shapes: readonly WorkplaneShape[], lid: WorkplaneShape): WorkplaneShape | null {
+  return lidOwnerMatch(shapes, lid)?.owner ?? null;
+}
+
+/** The part at `path` inside `owner`, restored to its standing pose in the design through any enclosing groups. */
+export function lidStandingAtPath(owner: WorkplaneShape, path: readonly number[]): WorkplaneShape {
+  let current = owner;
+  for (const index of path) {
+    const restored = restoreGroupedChildren(current.hidden ? { ...current, hidden: false } : current);
+    const next = restored[index];
+    if (!next) return current;
+    current = next;
+  }
+  return current;
+}
+
+const isPathPrefix = (a: readonly number[], b: readonly number[]) => a.length <= b.length && a.every((value, index) => value === b[index]);
+
+/** Whether `entries` name two distinct sibling subtrees (two separate boxes in one group that each have a lid). */
+function hasMultipleLidBoxes(entries: readonly LidOwnerEntry[]): boolean {
+  for (let i = 0; i < entries.length; i += 1) {
+    for (let j = i + 1; j < entries.length; j += 1) {
+      if (!isPathPrefix(entries[i].path, entries[j].path) && !isPathPrefix(entries[j].path, entries[i].path)) return true;
+    }
+  }
+  return false;
+}
+
+function lidOwnerEntries(shapes: readonly WorkplaneShape[], body: WorkplaneShape): readonly LidOwnerEntry[] {
+  return lidOwnerIndex(shapesWithBody(shapes, body)).byOwner.get(body.id) ?? [];
+}
+
+/** The lids made for `body`, resolved by exact id or unambiguous renamed/nested owner (Discussion #3205). */
+export function lidsOf(shapes: readonly WorkplaneShape[], body: WorkplaneShape): WorkplaneShape[] {
+  return lidOwnerEntries(shapes, body).map((entry) => entry.lid);
+}
+
+/** The lid of `body` that sits on the end that is up now: the one the Lid tool changes. Undefined where that end has none or is ambiguous. */
 export function lidOnTop(shapes: readonly WorkplaneShape[], body: WorkplaneShape): WorkplaneShape | undefined {
-  return lidsOf(shapes, body).find((lid) => lidSitsOnTop(lid, body));
+  const entries = lidOwnerEntries(shapes, body);
+  if (!entries.length || hasMultipleLidBoxes(entries)) return undefined;
+  return entries.find((entry) => lidSitsOnTop(entry.lid, lidStandingAtPath(body, entry.path)))?.lid;
+}
+
+const isPlainSolidGroup = (shape: WorkplaneShape) =>
+  Boolean(shape.groupedShapes?.length) && !shape.hole && (!shape.groupOperation || shape.groupOperation === "group");
+
+const boundsOverlap = (
+  a: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number },
+  b: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number },
+) => a.minX < b.maxX && a.maxX > b.minX && a.minY < b.maxY && a.maxY > b.minY && a.minZ < b.maxZ && a.maxZ > b.minZ;
+
+/**
+ * Flattens a nested outer group around a lid's box into a single plain group under `owner`'s id, look and metadata,
+ * with box + lid parts + own parts side by side. Refuses special groups (bundle, intersection, hull, blend, loft)
+ * and any inner non-lid hole that would start cutting a solid from outside its group.
+ */
+function flattenNestedLidOwner(
+  owner: WorkplaneShape,
+  path: readonly number[],
+  isBox: (child: WorkplaneShape) => boolean,
+): { ok: true; group: WorkplaneShape; isBox: (child: WorkplaneShape) => boolean } | { ok: false; reason: "specialGroup" | "innerHole" } {
+  let current = owner;
+  const outerParts: WorkplaneShape[] = [];
+  const outerSolidBounds: ReturnType<typeof boundsForShapes>[] = [];
+  const innerHolesClearOuterSolids = (parts: readonly WorkplaneShape[]) => {
+    if (!outerSolidBounds.length) return true;
+    for (const part of parts) {
+      if (!part.hole || lidGroupPart(part)) continue;
+      const holeBox = boundsForShapes([part]);
+      if (outerSolidBounds.some((solidBox) => boundsOverlap(holeBox, solidBox))) return false;
+    }
+    return true;
+  };
+  for (let level = 0; level < path.length; level += 1) {
+    if (!isPlainSolidGroup(current)) return { ok: false, reason: "specialGroup" };
+    const restored = restoreGroupedChildren(current.hidden ? { ...current, hidden: false } : current);
+    const index = path[level];
+    if (index < 0 || index >= restored.length) return { ok: false, reason: "specialGroup" };
+    const siblings = restored.filter((_, i) => i !== index);
+    if (level > 0 && !innerHolesClearOuterSolids(siblings)) return { ok: false, reason: "innerHole" };
+    for (const part of siblings) {
+      outerParts.push(part);
+      if (!part.hole) outerSolidBounds.push(boundsForShapes([part]));
+    }
+    current = restored[index];
+  }
+  if (current.hole) return { ok: false, reason: "specialGroup" };
+  const wrap = (flatParts: WorkplaneShape[], boxIndex: number) => {
+    const raw = groupedShape(flatParts.map((part) => (part.locked ? { ...part, locked: false } : part)));
+    if (!raw) return null;
+    const flat = canonicalizeShape({
+      ...lidGroupWithBoxMetadata(owner, { ...raw, groupOperation: "group", id: owner.id, name: owner.name }),
+      pinnedSelections: owner.pinnedSelections,
+      ...lidGroupColours(owner),
+    });
+    const boxChild = flat.groupedShapes?.[boxIndex];
+    return boxChild ? { ok: true as const, group: flat, isBox: (child: WorkplaneShape) => child === boxChild } : null;
+  };
+  if (current.groupedShapes?.length) {
+    if (!isPlainSolidGroup(current)) return { ok: false, reason: "specialGroup" };
+    const innerParts = restoreGroupedChildren(current.hidden ? { ...current, hidden: false } : current);
+    const innerHasLidParts = innerParts.some(lidGroupPart);
+    const innerBoxIndex = innerParts.findIndex(isBox);
+    const onlyBoxIndex = innerBoxIndex < 0 && innerHasLidParts
+      ? (() => {
+          const nonLid = innerParts.flatMap((part, i) => (lidGroupPart(part) ? [] : [i]));
+          return nonLid.length === 1 && !innerParts[nonLid[0]].hole ? nonLid[0] : -1;
+        })()
+      : -1;
+    if (innerBoxIndex >= 0 || onlyBoxIndex >= 0) {
+      if (!innerHolesClearOuterSolids(innerParts)) return { ok: false, reason: "innerHole" };
+      const wrapped = wrap([...innerParts, ...outerParts], innerBoxIndex >= 0 ? innerBoxIndex : onlyBoxIndex);
+      return wrapped ?? { ok: false, reason: "specialGroup" };
+    }
+    if (innerHasLidParts) return { ok: false, reason: "specialGroup" };
+  }
+  const wrapped = wrap([current, ...outerParts], 0);
+  return wrapped ?? { ok: false, reason: "specialGroup" };
+}
+
+export type LidChangePlan =
+  | { lid: WorkplaneShape; bare: WorkplaneShape; from?: WorkplaneShape; isBox?: (child: WorkplaneShape) => boolean }
+  | { refused: true; errorKey: "lid.error.nestedGroup" };
+
+/**
+ * Full plan for changing an existing lid on `body`: returns the lid, the bare box to remake it for, and (when `body`
+ * is a group) the flat group `from` and box predicate `isBox` to preserve own parts. Returns `{ refused: true }` when
+ * `body` owns a lid inside a group that cannot be flattened safely (special group, inner hole cutting an outer solid,
+ * or two boxes with lids in one group) so callers refuse clearly instead of making a second lid.
+ */
+export function lidChangePlan(shapes: readonly WorkplaneShape[], body: WorkplaneShape, isBox: (child: WorkplaneShape) => boolean = isLidBox): LidChangePlan | null {
+  if (body.hole) return null;
+  const entries = lidOwnerEntries(shapes, body);
+  if (!entries.length) return null;
+  if (hasMultipleLidBoxes(entries)) return { refused: true, errorKey: "lid.error.nestedGroup" };
+  const top = entries.find((entry) => lidSitsOnTop(entry.lid, lidStandingAtPath(body, entry.path)));
+  if (!top) return null;
+  const allOnTop = entries.every((entry) => lidSitsOnTop(entry.lid, lidStandingAtPath(body, entry.path)));
+  if (top.path.length === 0) {
+    if (!body.groupedShapes?.length) return { lid: top.lid, bare: body };
+    if (!allOnTop || !isPlainSolidGroup(body)) return null;
+    const bare = lidGroupBody(body, isBox);
+    return bare ? { lid: top.lid, bare, from: body, isBox } : null;
+  }
+  if (!allOnTop) return null;
+  const flattened = flattenNestedLidOwner(body, top.path, isBox);
+  if (!flattened.ok) return { refused: true, errorKey: "lid.error.nestedGroup" };
+  const bare = lidGroupBody(flattened.group, flattened.isBox);
+  if (!bare) return { refused: true, errorKey: "lid.error.nestedGroup" };
+  return { lid: top.lid, bare, from: flattened.group, isBox: flattened.isBox };
+}
+
+/**
+ * The hollowed box inside a lid's group (flat or safely flattenable nested group) for Hollow to work on, together with
+ * the flat group `from` and box predicate `isBox` needed to put the person's own parts back after re-hollowing.
+ */
+export function lidGroupForHollow(shapes: readonly WorkplaneShape[], body: WorkplaneShape): { box: WorkplaneShape; from: WorkplaneShape; isBox: (child: WorkplaneShape) => boolean } | null {
+  if (!body.groupedShapes?.length || body.hole) return null;
+  const entries = lidOwnerEntries(shapes, body);
+  if (!entries.length || hasMultipleLidBoxes(entries)) return null;
+  if (!entries.every((entry) => lidSitsOnTop(entry.lid, lidStandingAtPath(body, entry.path)))) return null;
+  const deepest = entries.reduce((best, entry) => (entry.path.length > best.path.length ? entry : best), entries[0]);
+  if (deepest.path.length === 0) {
+    if (!isPlainSolidGroup(body)) return null;
+    const box = lidGroupBody(body);
+    return box ? { box, from: body, isBox: isHollowedBox } : null;
+  }
+  const flattened = flattenNestedLidOwner(body, deepest.path, isHollowedBox);
+  if (!flattened.ok) return null;
+  const box = lidGroupBody(flattened.group, flattened.isBox);
+  return box && isHollowedBox(box) ? { box, from: flattened.group, isBox: flattened.isBox } : null;
 }
 
 /**
@@ -207,9 +471,8 @@ export function lidOnTop(shapes: readonly WorkplaneShape[], body: WorkplaneShape
  * tool makes a new lid: no lid on this end, or a group that cannot be taken apart so.
  */
 export function lidToChange(shapes: readonly WorkplaneShape[], body: WorkplaneShape, isBox: (child: WorkplaneShape) => boolean = isLidBox): { lid: WorkplaneShape; bare: WorkplaneShape } | null {
-  const lid = body.hole ? undefined : lidOnTop(shapes, body);
-  const bare = lid ? (body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? lidGroupBody(body, isBox) : null) : body) : null;
-  return lid && bare ? { lid, bare } : null;
+  const plan = lidChangePlan(shapes, body, isBox);
+  return plan && !("refused" in plan) ? { lid: plan.lid, bare: plan.bare } : null;
 }
 
 /**
@@ -223,7 +486,9 @@ export function lidBodyUnderTexture(body: WorkplaneShape): WorkplaneShape {
 
 /** Whether `body` has a lid on an end that is not up now, and none on the end that is: the Lid tool makes a second lid, for this end. */
 export function lidOnOtherEndOnly(shapes: readonly WorkplaneShape[], body: WorkplaneShape): boolean {
-  return lidsOf(shapes, body).length > 0 && !lidOnTop(shapes, body);
+  const entries = lidOwnerEntries(shapes, body);
+  if (!entries.length || hasMultipleLidBoxes(entries)) return false;
+  return !entries.some((entry) => lidSitsOnTop(entry.lid, lidStandingAtPath(body, entry.path)));
 }
 
 /**
@@ -232,8 +497,9 @@ export function lidOnOtherEndOnly(shapes: readonly WorkplaneShape[], body: Workp
  * end if it were made again for the body as it stands.
  */
 export function lidsAllOnTop(shapes: readonly WorkplaneShape[], body: WorkplaneShape): boolean {
-  const lids = lidsOf(shapes, body);
-  return lids.length > 0 && lids.every((lid) => lidSitsOnTop(lid, body));
+  const entries = lidOwnerEntries(shapes, body);
+  if (!entries.length || hasMultipleLidBoxes(entries)) return false;
+  return entries.every((entry) => lidSitsOnTop(entry.lid, lidStandingAtPath(body, entry.path)));
 }
 
 /** Whether a group has been resized since it was made: its parts are stretched to fit, by more than a hundredth of a millimetre. */

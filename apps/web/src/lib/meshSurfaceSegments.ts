@@ -1,5 +1,5 @@
 import { EdgeTable } from "@/lib/edgeTable";
-import { GridWelder } from "@/lib/gridWeld";
+import { GridWelder, mergeStraddlingOpenCorners } from "@/lib/gridWeld";
 import { touchPlanesToCylinders } from "@/lib/meshSurfaceTouch";
 import {
   type AnalyticSurface,
@@ -106,8 +106,12 @@ export type SegmentationOptions = {
   noteSlightCones?: boolean;
 };
 
-/** Corners at the same place (to a tenth of a micrometre) become one point. */
-export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<number>): WeldedMesh {
+/**
+ * Corners at the same place (to a tenth of a micrometre) become one point. With `closeSeams` also those of an open seam
+ * that lie that close but on two sides of a grid line. Only where the body may get new edge numbers: the edge tool leaves
+ * such a mesh to its sewing, as it always did.
+ */
+export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<number>, closeSeams = false): WeldedMesh {
   const count = indices ? indices.length : Math.floor(positions.length / 3);
   // The corners numbered on the grid as they come, as a text of the three rounded numbers in a Map numbered them.
   const welder = new GridWelder(count);
@@ -123,7 +127,45 @@ export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<numbe
     const a = idOf(indices ? indices[k] : k), b = idOf(indices ? indices[k + 1] : k + 1), c = idOf(indices ? indices[k + 2] : k + 2);
     if (a !== b && b !== c && a !== c) triangles.push([a, b, c]);
   }
-  return { points, triangles };
+  return closeSeams ? closeStraddlingSeam(points, triangles, 1e-4) : { points, triangles };
+}
+
+/**
+ * Merges open-edge vertices within `tolerance` when two seam corners landed on opposite sides of a 1e-4 mm grid line.
+ * Returns `{ points, triangles }` untouched when every edge is already shared by two triangles or no open corners match.
+ */
+function closeStraddlingSeam(points: V3[], triangles: [number, number, number][], tolerance: number): WeldedMesh {
+  if (triangles.length < 4) return { points, triangles };
+  const flatCorners = new Uint32Array(triangles.length * 3);
+  for (let t = 0; t < triangles.length; t += 1) {
+    const tri = triangles[t];
+    flatCorners[t * 3] = tri[0];
+    flatCorners[t * 3 + 1] = tri[1];
+    flatCorners[t * 3 + 2] = tri[2];
+  }
+  const parent = mergeStraddlingOpenCorners(flatCorners, points.length, (v, axis) => points[v][axis], tolerance);
+  if (!parent) return { points, triangles };
+
+  const remap = new Int32Array(points.length).fill(-1);
+  const keptPoints: V3[] = [];
+  const keptTriangles: [number, number, number][] = [];
+  const mapVert = (v: number) => {
+    const root = parent[v];
+    let id = remap[root];
+    if (id === -1) {
+      id = keptPoints.length;
+      remap[root] = id;
+      keptPoints.push(points[root]);
+    }
+    return id;
+  };
+  for (let t = 0; t < triangles.length; t += 1) {
+    const [rawA, rawB, rawC] = triangles[t];
+    const ra = parent[rawA], rb = parent[rawB], rc = parent[rawC];
+    if (ra === rb || rb === rc || ra === rc) continue;
+    keptTriangles.push([mapVert(ra), mapVert(rb), mapVert(rc)]);
+  }
+  return { points: keptPoints, triangles: keptTriangles };
 }
 
 /** Each triangle's neighbour across each of its edges, or null when an edge is not shared by exactly two. */

@@ -7,6 +7,8 @@ export type VaseDrawingOptions = {
   /** Takes a change; `draft` while a point is dragged, a rough preview is enough then. */
   set: (patch: Partial<VaseSettings>, options?: { draft?: boolean }) => void;
   notify?: (message: string) => void;
+  /** The snap grid's step in mm, asked for at every move; 0, or no function, leaves points free. */
+  snap?: () => number;
   /** The board's texts, by their vaseDraw.* keys. */
   tr: (key: string, params?: Record<string, string | number>) => string;
   /** A note from the import modules (in German) in the current language. */
@@ -35,6 +37,8 @@ export type VaseDrawingBoard = {
   render: () => void;
   fit: () => void;
   select: (index: number | null) => void;
+  /** Puts down an active lasso or point-editing tool and reports whether one was active. */
+  cancelActiveTool?: () => boolean;
   /** The board goes (the window closed, another tab): its reference photo's object URL is released. */
   dispose: () => void;
 };

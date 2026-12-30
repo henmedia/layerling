@@ -55,6 +55,212 @@ export function faceCross(v: ArrayLike<number>, a: number, b: number, c: number)
   return [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
 }
 
+/** A triangle thinner than this over its longest edge (mm) can be a sliver whose normal points off its surface (Discussion #3206). */
+const SLIVER_HEIGHT = 0.05;
+const SLIVER_HEIGHT_SQ = SLIVER_HEIGHT * SLIVER_HEIGHT;
+/** A needle triangle (longer than SLIVER_NEEDLE_RATIO times its height) still tilts noticeably on a curved face up to this height (mm). */
+const SLIVER_NEEDLE_HEIGHT = 0.15;
+const SLIVER_NEEDLE_HEIGHT_SQ = SLIVER_NEEDLE_HEIGHT * SLIVER_NEEDLE_HEIGHT;
+const SLIVER_NEEDLE_RATIO = 20;
+/** Trusted neighbours round a sliver must agree within this angle, or the thin strip is a real step or bevel and stays as it is. */
+const SLIVER_AGREE_COS = Math.cos((20 * Math.PI) / 180);
+/** A thin triangle whose own normal leans further than this from its agreeing neighbours takes their normal instead. */
+const SLIVER_DEVIATE_COS = Math.cos((6 * Math.PI) / 180);
+/** Thin triangles coplanar with a trusted neighbour (under ~1 degree, e.g. long cap strips at a cylinder rim) stay trusted. */
+const SLIVER_COPLANAR_COS = 0.9998;
+const SLIVER_PASSES = 8;
+
+const faceNormalsCache = new WeakMap<Uint32Array, { vertices: Float64Array; normals: Float64Array }>();
+
+/**
+ * Unit normals per input triangle: each triangle's own (identical to `faceCross` normalised), except for hairline
+ * slivers (height over their longest edge below SLIVER_HEIGHT) whose normal leans away from agreeing neighbours —
+ * those take the edge-weighted mean of their neighbours' normals instead, resolved in passes from the outside in so
+ * adjacent slivers clear too. Real narrow steps or bevels stay as they are because their neighbours disagree or do
+ * not flank them on two sides. Cached per base mesh.
+ */
+export function surfaceFaceNormals(base: { vertices: Float64Array; indices: Uint32Array }): Float64Array {
+  const cached = faceNormalsCache.get(base.indices);
+  if (cached && cached.vertices === base.vertices) return cached.normals;
+  const v = base.vertices, I = base.indices;
+  const T = I.length / 3;
+  const normals = new Float64Array(T * 3);
+  const thin = new Uint8Array(T);
+  let thinCount = 0;
+  for (let f = 0; f < T; f += 1) {
+    const a = I[f * 3], b = I[f * 3 + 1], c = I[f * 3 + 2];
+    const ax = v[a * 3], ay = v[a * 3 + 1], az = v[a * 3 + 2];
+    const ux = v[b * 3] - ax, uy = v[b * 3 + 1] - ay, uz = v[b * 3 + 2] - az;
+    const wx = v[c * 3] - ax, wy = v[c * 3 + 1] - ay, wz = v[c * 3 + 2] - az;
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+    const l = Math.hypot(x, y, z);
+    if (l > 0) {
+      normals[f * 3] = x / l;
+      normals[f * 3 + 1] = y / l;
+      normals[f * 3 + 2] = z / l;
+      const ab2 = ux * ux + uy * uy + uz * uz;
+      const ac2 = wx * wx + wy * wy + wz * wz;
+      const bcx = wx - ux, bcy = wy - uy, bcz = wz - uz;
+      const bc2 = bcx * bcx + bcy * bcy + bcz * bcz;
+      const longest2 = ab2 >= ac2 && ab2 >= bc2 ? ab2 : ac2 >= bc2 ? ac2 : bc2;
+      if (l * l < SLIVER_HEIGHT_SQ * longest2 || (l * l < SLIVER_NEEDLE_HEIGHT_SQ * longest2 && longest2 > SLIVER_NEEDLE_RATIO * l)) {
+        thin[f] = 1;
+        thinCount += 1;
+      }
+    }
+  }
+  if (thinCount > 0) {
+    // Only edges of thin triangles enter the table: probing the whole mesh against it stays small and L2-resident.
+    const thinList = new Int32Array(thinCount);
+    const thinEdges = new Int32Array(thinCount * 3);
+    const edgeTable = new EdgeTable(thinCount * 3);
+    let edgeCount = 0;
+    for (let f = 0, ti = 0; f < T; f += 1) {
+      if (!thin[f]) continue;
+      thinList[ti] = f;
+      for (let k = 0; k < 3; k += 1) {
+        const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
+        let e = edgeTable.get(p, q);
+        if (e < 0) {
+          e = edgeCount++;
+          edgeTable.set(p, q, e);
+        }
+        thinEdges[ti * 3 + k] = e;
+      }
+      ti += 1;
+    }
+    const edgeA = new Int32Array(edgeCount).fill(-1);
+    const edgeB = new Int32Array(edgeCount).fill(-1);
+    for (let t = 0; t < T; t += 1) {
+      for (let k = 0; k < 3; k += 1) {
+        const e = edgeTable.get(I[t * 3 + k], I[t * 3 + ((k + 1) % 3)]);
+        if (e < 0) continue;
+        if (edgeA[e] === -1) edgeA[e] = t;
+        else if (edgeB[e] === -1) edgeB[e] = t;
+        else edgeA[e] = -2;
+      }
+    }
+    const thinNbs = new Int32Array(thinCount * 3).fill(-1);
+    const thinLen = new Float64Array(thinCount * 3);
+    for (let ti = 0; ti < thinCount; ti += 1) {
+      const f = thinList[ti];
+      for (let k = 0; k < 3; k += 1) {
+        const e = thinEdges[ti * 3 + k];
+        if (edgeA[e] < 0 || edgeB[e] < 0) continue;
+        thinNbs[ti * 3 + k] = edgeA[e] === f ? edgeB[e] : edgeA[e];
+        const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
+        thinLen[ti * 3 + k] = Math.hypot(v[p * 3] - v[q * 3], v[p * 3 + 1] - v[q * 3 + 1], v[p * 3 + 2] - v[q * 3 + 2]);
+      }
+    }
+    const trusted = new Uint8Array(T);
+    for (let f = 0; f < T; f += 1) if (!thin[f]) trusted[f] = 1;
+    // Phase 1: thin triangles coplanar with a trusted neighbour (e.g. flat cap strips reaching a rim) are not
+    // crooked slivers — trust them first, keeping their own normal, so they act as witnesses at real edges.
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (let ti = 0; ti < thinCount; ti += 1) {
+        const f = thinList[ti];
+        if (trusted[f]) continue;
+        const fx = normals[f * 3], fy = normals[f * 3 + 1], fz = normals[f * 3 + 2];
+        for (let k = 0; k < 3; k += 1) {
+          const u = thinNbs[ti * 3 + k];
+          if (u < 0 || !trusted[u]) continue;
+          if (fx * normals[u * 3] + fy * normals[u * 3 + 1] + fz * normals[u * 3 + 2] >= SLIVER_COPLANAR_COS) {
+            trusted[f] = 1;
+            changed = true;
+            break;
+          }
+        }
+      }
+    }
+    // Phase 2: resolve the remaining thin triangles in synchronous passes from the outside in.
+    const nextIdx = new Int32Array(thinCount);
+    const nextNormals = new Float64Array(thinCount * 3);
+    const nextFlat = new Int32Array(thinCount);
+    const wNbs = [0, 0, 0];
+    const wLen = [0, 0, 0];
+    for (let pass = 0; pass < SLIVER_PASSES; pass += 1) {
+      let resolved = 0;
+      let flatCount = 0;
+      for (let ti = 0; ti < thinCount; ti += 1) {
+        const f = thinList[ti];
+        if (trusted[f]) continue;
+        let wc = 0;
+        const maxLen = Math.max(thinLen[ti * 3], thinLen[ti * 3 + 1], thinLen[ti * 3 + 2]);
+        for (let k = 0; k < 3; k += 1) {
+          const u = thinNbs[ti * 3 + k];
+          if (u < 0 || !trusted[u]) continue;
+          wNbs[wc] = u;
+          wLen[wc] = thinLen[ti * 3 + k];
+          wc += 1;
+        }
+        // A needle lying inside a smooth face whose tiny tip (< 25% of longest edge) touches a crease: judge by its two long sides.
+        if (wc === 3) {
+          let shortIdx = -1;
+          for (let i = 0; i < 3; i += 1) if (wLen[i] < 0.25 * maxLen) shortIdx = i;
+          if (shortIdx >= 0 && wLen[(shortIdx + 1) % 3] >= 0.5 * maxLen && wLen[(shortIdx + 2) % 3] >= 0.5 * maxLen) {
+            const a = wNbs[(shortIdx + 1) % 3] * 3, b = wNbs[(shortIdx + 2) % 3] * 3;
+            const c = wNbs[shortIdx] * 3;
+            const longAgree = normals[a] * normals[b] + normals[a + 1] * normals[b + 1] + normals[a + 2] * normals[b + 2] >= SLIVER_AGREE_COS;
+            const tipDisagrees = normals[a] * normals[c] + normals[a + 1] * normals[c + 1] + normals[a + 2] * normals[c + 2] < SLIVER_AGREE_COS;
+            if (longAgree && tipDisagrees) {
+              wNbs[shortIdx] = wNbs[2];
+              wLen[shortIdx] = wLen[2];
+              wc = 2;
+            }
+          }
+        }
+        if (wc < 2) continue;
+        let agree = true;
+        for (let i = 0; i < wc && agree; i += 1) {
+          const a = wNbs[i] * 3;
+          for (let j = i + 1; j < wc; j += 1) {
+            const b = wNbs[j] * 3;
+            if (normals[a] * normals[b] + normals[a + 1] * normals[b + 1] + normals[a + 2] * normals[b + 2] < SLIVER_AGREE_COS) {
+              agree = false;
+              break;
+            }
+          }
+        }
+        if (!agree) continue;
+        let mx = 0, my = 0, mz = 0;
+        for (let i = 0; i < wc; i += 1) {
+          const u = wNbs[i] * 3, w = wLen[i] || 1;
+          mx += normals[u] * w;
+          my += normals[u + 1] * w;
+          mz += normals[u + 2] * w;
+        }
+        const ml = Math.hypot(mx, my, mz);
+        if (!(ml > 0)) continue;
+        mx /= ml;
+        my /= ml;
+        mz /= ml;
+        const ownDot = normals[f * 3] * mx + normals[f * 3 + 1] * my + normals[f * 3 + 2] * mz;
+        if (ownDot < SLIVER_DEVIATE_COS) {
+          nextIdx[resolved] = f;
+          nextNormals[resolved * 3] = mx;
+          nextNormals[resolved * 3 + 1] = my;
+          nextNormals[resolved * 3 + 2] = mz;
+          resolved += 1;
+        } else {
+          nextFlat[flatCount++] = f;
+        }
+      }
+      if (resolved === 0 && flatCount === 0) break;
+      for (let i = 0; i < resolved; i += 1) {
+        const f = nextIdx[i];
+        normals[f * 3] = nextNormals[i * 3];
+        normals[f * 3 + 1] = nextNormals[i * 3 + 1];
+        normals[f * 3 + 2] = nextNormals[i * 3 + 2];
+        trusted[f] = 1;
+      }
+      for (let i = 0; i < flatCount; i += 1) trusted[nextFlat[i]] = 1;
+    }
+  }
+  faceNormalsCache.set(base.indices, { vertices: v, normals });
+  return normals;
+}
+
 function edgeKey(a: number, b: number) {
   return a < b ? a * SHIFT + b : b * SHIFT + a;
 }
@@ -996,15 +1202,7 @@ export function normalsAndCreases(v: Float64Array, I: Uint32Array, edgeAngle: nu
   const cf = new Float64Array(I.length);
   const cn = new Float64Array(n * 3);
   if (base && parents) {
-    const own = new Float64Array(base.indices.length);
-    for (let f = 0; f < base.indices.length / 3; f += 1) {
-      const [x, y, z] = faceCross(base.vertices, base.indices[f * 3], base.indices[f * 3 + 1], base.indices[f * 3 + 2]);
-      const l = Math.hypot(x, y, z);
-      if (l === 0) continue;
-      own[f * 3] = x / l;
-      own[f * 3 + 1] = y / l;
-      own[f * 3 + 2] = z / l;
-    }
+    const own = surfaceFaceNormals(base);
     for (let t = 0; t < I.length; t += 3) {
       const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
       const ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2];
@@ -2025,17 +2223,11 @@ export function surfaceMeshReport(indices: Uint32Array, vertexCount: number, she
 export function interpolatedNormals(base: { vertices: Float64Array; indices: Uint32Array }, mesh: SurfaceMesh, creaseAngle: number) {
   const bv = base.vertices, BI = base.indices;
   const T0 = BI.length / 3;
-  const fn = new Float64Array(T0 * 3);
+  const fn = surfaceFaceNormals(base);
   const fa = new Float64Array(T0);
   for (let f = 0; f < T0; f += 1) {
     const [x, y, z] = faceCross(bv, BI[f * 3], BI[f * 3 + 1], BI[f * 3 + 2]);
-    const l = Math.hypot(x, y, z);
-    fa[f] = l / 2;
-    if (l > 0) {
-      fn[f * 3] = x / l;
-      fn[f * 3 + 1] = y / l;
-      fn[f * 3 + 2] = z / l;
-    }
+    fa[f] = Math.hypot(x, y, z) / 2;
   }
   const n0 = bv.length / 3;
   const start = new Uint32Array(n0 + 1);
@@ -2104,17 +2296,7 @@ const MITER_LIMIT = 3;
  * three numbers per side. Only points with two sides or more.
  */
 export function creaseSides(base: { vertices: Float64Array; indices: Uint32Array }, mesh: SurfaceMesh, creaseAngle: number) {
-  const bv = base.vertices, BI = base.indices;
-  const fn = new Float64Array(BI.length);
-  for (let f = 0; f < BI.length / 3; f += 1) {
-    const [x, y, z] = faceCross(bv, BI[f * 3], BI[f * 3 + 1], BI[f * 3 + 2]);
-    const l = Math.hypot(x, y, z);
-    if (l > 0) {
-      fn[f * 3] = x / l;
-      fn[f * 3 + 1] = y / l;
-      fn[f * 3 + 2] = z / l;
-    }
-  }
+  const fn = surfaceFaceNormals(base);
   const limit = Math.cos((creaseAngle * Math.PI) / 180);
   const I = mesh.indices;
   const n = mesh.vertices.length / 3;
@@ -2205,18 +2387,7 @@ export function creaseMeet(normals: Float64Array, moves: number[]) {
  * for more than three sides).
  */
 export function creaseMoves(base: { vertices: Float64Array; indices: Uint32Array }, mesh: SurfaceMesh, directions: Float64Array, creaseAngle: number) {
-  const bv = base.vertices, BI = base.indices;
-  const T0 = BI.length / 3;
-  const fn = new Float64Array(T0 * 3);
-  for (let f = 0; f < T0; f += 1) {
-    const [x, y, z] = faceCross(bv, BI[f * 3], BI[f * 3 + 1], BI[f * 3 + 2]);
-    const l = Math.hypot(x, y, z);
-    if (l > 0) {
-      fn[f * 3] = x / l;
-      fn[f * 3 + 1] = y / l;
-      fn[f * 3 + 2] = z / l;
-    }
-  }
+  const fn = surfaceFaceNormals(base);
   const limit = Math.cos((creaseAngle * Math.PI) / 180);
   const v = mesh.vertices, I = mesh.indices;
   const n = v.length / 3;

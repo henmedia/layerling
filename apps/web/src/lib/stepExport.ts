@@ -34,9 +34,16 @@ import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
-import { shapeHasAlongDeform } from "@/lib/slopeAlong";
-import { shapeFlare } from "@/lib/shapeFlare";
-import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import {
+  classifyStepSource as classifyStepSourceBase,
+  EXACT_KINDS,
+  exactBoxFramePart,
+  exactTorusPart,
+  SIZE_EPS,
+  stepSourceForShape,
+  type StepSource,
+} from "@/lib/stepSource";
+export { stepSourceForShape, type StepSource };
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
@@ -47,6 +54,7 @@ import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/li
 import { flushMove } from "@/lib/cadFlushParts";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 
 /**
  * Why a body did not go into the STEP file, in a word the editor can say in the user's language
@@ -85,175 +93,12 @@ export class StepExportEmptyError extends Error {
   }
 }
 
-// Only primitives that OCCT can represent as exact analytic surfaces under a
-// rigid placement are mapped to B-Rep. Everything else (swept/tessellated
-// shapes) is reported as skipped rather than faceted into a low-fidelity STEP.
-//
-// Cones are exact: the multi-solid STEP writer that used to drop a cone's lateral
-// CONICAL_SURFACE was fixed upstream in occt-wasm 3.6.1 (verified end-to-end —
-// cone keeps its full surface and volume in a multi-solid assembly).
-const EXACT_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new Set(["box", "cylinder", "sphere", "cone"]);
-const SIZE_EPS = 0.0005;
-
 function unsupportedReason(): string {
   return "no exact B-Rep mapping";
 }
 
-/**
- * Woher die genaue Geometrie eines Koerpers kommt.
- *
- * - `primitive`: aus Breite, Tiefe, Hoehe neu gebaut - exakt und billig.
- * - `imported`: die STEP-Quelle, mit der er hereingekommen ist.
- * - `profile`: ein Umriss, der hochgezogen oder gedreht wird (Stern, Herz,
- *   Ellipse, Rohr, Halbkugel, Bohrungen ...) - derselbe exakte Koerper, den das
- *   Kantenwerkzeug bekommt.
- * - `baked`: das B-Rep, das der CAD-Dienst bei einer Kantenbearbeitung
- *   abgelegt hat. Ohne diesen Fall fiel jeder verrundete Koerper heraus: Er
- *   ist danach kein Quader mehr, sondern ein Netz, und ein Netz kann STEP
- *   nicht tragen - obwohl die exakte Form die ganze Zeit danebenlag.
- */
-export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "energyChain" | "enclosure" | "icosahedron" | "unsupported";
-
-function hasExactProfile(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierProfileForShape(asDesignedRound(shape), { designedRound: true }) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-function hasExactThread(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierThreadForShape(shape) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-function hasExactSpring(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierSpringForShape(shape) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-function hasExactHelicalGear(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierHelicalGearForShape(shape, { anySize: true }) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-function hasExactHirth(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierHirthForShape(shape) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-function hasExactEnergyChain(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierEnergyChainForShape(shape) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-function hasExactEnclosure(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierEnclosureForShape(shape, { forStep: true }) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-function hasExactGridfinity(shape: WorkplaneShape, rethrowMemoryFault = false) {
-  try {
-    return cadModifierGridfinityForShape(shape) !== null;
-  } catch (error) {
-    if (rethrowMemoryFault) throwIfKernelBroken(error);
-    return false;
-  }
-}
-
-/**
- * A torus as the exact body the edge tool gets: the kernel's torus, a spindle torus where the tube is wider than the
- * ring (#2187), also after an offset, which only changes its tube. Null for one the height squashes, which is a mesh.
- */
-function exactBoxFramePart(shape: WorkplaneShape) {
-  if ((shape.kind !== "box" && shape.kind !== "roundedBox") || shape.cadBrep || !shapeBoxFrame(shape)) return null;
-  try {
-    return cadModifierPrimitiveForAnalyticShape(shape);
-  } catch {
-    return null;
-  }
-}
-
-function exactTorusPart(shape: WorkplaneShape) {
-  if (shape.kind !== "torus" || shape.cadBrep) return null;
-  try {
-    // Round shapes go out round, as they always have, whatever their side count.
-    const part = cadModifierPrimitiveForAnalyticShape(asDesignedRound(shape));
-    return part?.kind === "torus" ? part : null;
-  } catch {
-    return null;
-  }
-}
-
-export function stepSourceForShape(shape: WorkplaneShape): StepSource {
-  return classifyStepSource(shape, false);
-}
-
 function classifyStepSource(shape: WorkplaneShape, rethrowMemoryFault: boolean): StepSource {
-  // A taper or lean is no part of the primitives: the box would go out as a
-  // plain box. A tapered, leaning or twisted prism goes out as its loft. A
-  // stored or imported B-Rep never holds one: an edge treatment bakes the
-  // deformation in and clears it, so one set after that only bends the mesh,
-  // and the B-Rep would go out as it was before (#1237).
-  if (shapeHasShapeDeform(shape)) {
-    if (shape.cadBrep || shape.importedMesh) return "unsupported";
-    // Sewn from the triangles it is drawn with. A twisted one is drawn in bands, thousands of triangles the kernel sews
-    // for minutes.
-    if (shape.kind === "icosahedron" && !shape.extrudeTwist && !shapeHasAlongDeform(shape)) return "icosahedron";
-    return hasExactProfile(shape, rethrowMemoryFault) ? "profile" : "unsupported";
-  }
-  if (shape.kind === "mesh" && shape.importedMesh?.brepStep) return "imported";
-  const oval = (shape.kind === "cylinder" || shape.kind === "cone") && Math.abs(shapeWidth(shape) - shapeDepth(shape)) >= SIZE_EPS;
-  // A drilled hole (Discussion #621) is no plain cylinder: it goes out turned from its section, the drill point with it.
-  const drilled = shapeDrillPointAngle(shape) !== undefined;
-  // A box hole with corner relief (Discussion #2296) goes out as its outline pushed up.
-  const relieved = shapeCornerReliefDiameter(shape) > 0;
-  // A box with a rounded radius (only older files carry one) is drawn round, not as the kernel's sharp box.
-  const roundedLegacyBox = shape.kind === "box" && (shape.radius ?? 0) > 0;
-  // A slice of a cylinder goes out as its outline pushed up.
-  const sliced = shapeCylinderSlice(shape) !== undefined;
-  // A flared shape (shapeFlare.ts) goes out as its outline pushed up with the flare run out from its walls.
-  const flared = shapeFlare(shape) !== null;
-  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox && !sliced && !flared) return "primitive";
-  if (exactTorusPart(shape) || exactBoxFramePart(shape)) return "primitive";
-  if (shape.cadBrep) return "baked";
-  if (hasExactProfile(shape, rethrowMemoryFault)) return "profile";
-  if (hasExactThread(shape, rethrowMemoryFault)) return "thread";
-  if (hasExactSpring(shape, rethrowMemoryFault)) return "spring";
-  if (hasExactHelicalGear(shape, rethrowMemoryFault)) return "helicalGear";
-  if (hasExactGridfinity(shape, rethrowMemoryFault)) return "gridfinity";
-  if (hasExactHirth(shape, rethrowMemoryFault)) return "hirth";
-  if (hasExactEnergyChain(shape, rethrowMemoryFault)) return "energyChain";
-  if (hasExactEnclosure(shape, rethrowMemoryFault)) return "enclosure";
-  if (shape.kind === "icosahedron") return "icosahedron";
-  // An oval cylinder or cone without a profile: the builder says why it is skipped.
-  if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox && !sliced) return "primitive";
-  return "unsupported";
+  return classifyStepSourceBase(shape, rethrowMemoryFault ? throwIfKernelBroken : undefined);
 }
 
 // Layerling composes rotation as a THREE Euler in "XYZ" order, so the world
@@ -1663,6 +1508,15 @@ function groupScalesWhole(group: WorkplaneShape, budget: ExactExportBudget): boo
   return (Boolean(budget.stretching?.whole) || stretchIsEven(groupedContentScale(group, localGroupBounds(group.groupedShapes!)))) && groupPartsDiffer(group, budget.differsCache);
 }
 
+/**
+ * A linear rail or carriage that is turned: layers and wedges laid flush, some of them turned themselves. Opened, each has
+ * its angles rounded to hundredths of a degree, and turned about two axes or more they no longer meet over the rail's
+ * length. Joined as it lies along its own axes and then turned as one it is the same body at every turn.
+ */
+function isTurnedLinearPart(group: WorkplaneShape): boolean {
+  return Boolean(group.linearRail || group.linearCarriage) && Boolean(group.rotation || group.rotationX || group.rotationZ);
+}
+
 /** How far the volume of these parts may be from the drawn group's before the other way is tried. */
 const STRETCHED_VOLUME_TOLERANCE = 0.005;
 /** From this far on they are not what the group is drawn as, whatever its round faces lose to their triangles. */
@@ -1929,7 +1783,7 @@ async function buildGroupScopeOnce(
 ): Promise<ScopePart[]> {
   const rawChildren = shape.groupedShapes ?? [];
   const visibleChildren = rawChildren.filter((child) => !child.hidden);
-  if (visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread") && (!groupOpensAsDrawn(shape) || groupScalesWhole(shape, budget))) {
+  if (visibleChildren.length > 0 && !visibleChildren.some((child) => child.kind === "thread") && (!groupOpensAsDrawn(shape) || groupScalesWhole(shape, budget) || isTurnedLinearPart(shape))) {
     const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
     const localSkipped: SkippedShape[] = [];
     markOpenedByTheCut(shape, rawChildren);
@@ -2937,6 +2791,7 @@ function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudg
 }
 
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
+  await ensureVasePatternMapsForShapes(shapes);
   const brep = await loadBrepWithOcct();
   // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
   // when the file is written. brepjs lets its shapes go only when the page's garbage collector finds them, which the

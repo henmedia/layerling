@@ -1228,12 +1228,19 @@
           for (var i = 0; i < prefs.length && !wanted; i++) wanted = known(prefs[i]);
         }
         set(wanted || "en");
-        if (new Date().getMonth() === 11) {
-          var xmasLogo = "/assets/layerling/layerling-logo-xmas.svg";
+        var now = new Date();
+        var month = now.getMonth();
+        var day = now.getDate();
+        var seasonalLogo = (month === 11 && day === 31) || (month === 0 && day === 1)
+          ? "/assets/layerling/layerling-logo-newyear.svg"
+          : month === 11
+            ? "/assets/layerling/layerling-logo-xmas.svg"
+            : "";
+        if (seasonalLogo) {
           var icon = document.querySelector('link[rel="icon"]');
-          if (icon) icon.setAttribute("href", xmasLogo);
+          if (icon) icon.setAttribute("href", seasonalLogo);
           var logo = document.querySelector('header img[src="/assets/layerling/layerling-logo.svg"]');
-          if (logo) logo.setAttribute("src", xmasLogo);
+          if (logo) logo.setAttribute("src", seasonalLogo);
         }
       })();
     </script>

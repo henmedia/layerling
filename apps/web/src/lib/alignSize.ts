@@ -230,8 +230,8 @@ export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: 
   const scaleX = diameter !== null ? diameter / shapeWidth(shape) : size === "width" || round ? factor : 1;
   const scaleZ = diameter !== null ? diameter / shapeDepth(shape) : size === "depth" || round ? factor : 1;
   const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
-  // Gridfinity, Skadis, building bricks, Braille and turning knobs snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
-  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "turningKnob") return sized;
+  // Gridfinity, Skadis, building bricks, Braille, turning knobs and shelf connectors snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
+  if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting") return sized;
   const wanted = size === "width" ? shapeWidth(shape) * factor : shapeDepth(shape) * factor;
   const got = size === "width" ? shapeWidth(sized) : shapeDepth(sized);
   if (Math.abs(got - wanted) <= ALIGN_EPSILON) return sized;

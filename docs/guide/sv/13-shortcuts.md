@@ -46,6 +46,8 @@ En tangent som redigeraren redan använder, som webbläsaren reserverar för sig
 
 ## Interaktiv hjälp
 
+= Klicka på valfri knapp, fält eller handtag för att se en kort förklaring och öppna avsnittet i handboken ([[Skift]]+[[F1]]).
+
 Hittar du inte var det står om en knapp eller ett fält? Låt programmet visa vägen. Klicka på frågetecknet i området {{ui:editor.group.help}}, eller tryck [[Skift]]+[[F1]]. Muspekaren blir ett frågetecken, och det som ligger under den ramas in.
 
 - Klicka på en knapp, ett fält, en omkopplare, ett handtag, en grupp i verktygsfältet eller rubrikraden i ett fönster. Då händer **inte** det som knappen brukar göra. I stället öppnas ett litet fönster med elementets namn, en kort sammanfattning ur rätt avsnitt i den här handboken, upp till två fler ställen där det nämns och knappen {{ui:interactiveHelp.open}}.

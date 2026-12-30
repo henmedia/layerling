@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { numberLocale, t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
 import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, spaceMouseReportFileName, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
 import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
@@ -126,7 +127,7 @@ export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }
   };
   return (
     <div className="workspace-select" data-help={t("workspace.spaceMouse")}>
-      <span>{t("workspace.spaceMouse")}</span>
+      <span {...settingHintProps(t("workspace.spaceMouse"), t("workspace.spaceMouseHint"))}>{t("workspace.spaceMouse")}</span>
       {supported ? (
         <button type="button" className="workspace-custom-snap-add" onClick={() => void connect()}>
           {t("workspace.spaceMouseConnect")}
@@ -150,7 +151,7 @@ export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }
             checked={driverSettings.enabled}
             onChange={(event) => setSpaceMouseDriverSettings({ enabled: event.currentTarget.checked })}
           />
-          {t("workspace.spaceMouse3dx")}
+          <span {...settingHintProps(t("workspace.spaceMouse3dx"), t("workspace.spaceMouse3dxHint"))}>{t("workspace.spaceMouse3dx")}</span>
         </label>
         <small className="workspace-space-mouse-invert-way" role="status">
           {!driverSettings.enabled || driver.state === "off"
@@ -205,8 +206,8 @@ export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }
         </fieldset>
       ) : null}
       {controlsVisible ? (
-        <label className="workspace-range workspace-space-mouse-speed" data-help={t("workspace.spaceMouseSpeedHint")}>
-          <span>{t("workspace.spaceMouseSpeed")}</span>
+        <label className="workspace-range workspace-space-mouse-speed" data-help={t("workspace.spaceMouseSpeed")} title={t("workspace.spaceMouseSpeedHint")}>
+          <span {...settingHintProps(t("workspace.spaceMouseSpeed"), t("workspace.spaceMouseSpeedHint"))}>{t("workspace.spaceMouseSpeed")}</span>
           <input
             type="range"
             min={SPACE_MOUSE_SPEED_MIN}

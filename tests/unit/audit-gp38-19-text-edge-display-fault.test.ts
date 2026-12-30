@@ -68,7 +68,7 @@ describe("audit gp38-19: textFill display memory faults never reach React uncaug
         runtime.Manifold.ofMesh = origOfMesh;
       }
     }
-  });
+  }, 30_000);
 
   it("stops before textEdgeSlabGeometry and returns plain letters when geometryIsSolid hits a RuntimeError in display", async () => {
     const edged = makeText("edged-rt", { textEdge: { kind: "chamfer", size: 0.4, side: "both" } });

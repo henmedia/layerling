@@ -129,13 +129,17 @@ summary: 卷尺、标尺与角尺，到原点的距离，附着在零件上的�
 
 参考点是空间中的一个纯标记，就像车间里的铅笔记号或放样点：它不属于任何实体，永远不会被打印，其他东西会吸附到它上面。右键单击实体，选择 {{ui:contextMenu.markCenter}}、{{ui:contextMenu.markCorners}} 或 {{ui:contextMenu.markMidpoints}}：点会出现在实体的顶面上（如果选中了多个，则出现在整个选择的顶面上）。 {{ui:contextMenu.markFaceCenter}} 则把点放在你右键单击的那个平面的中心，例如侧面或端面。设置了旋转中心时，{{ui:contextMenu.markPivot}}会在其上放一个点，这样另一个零件的中心就能吸附到选择所绕的那个点上。
 
-- 拖动点可移动它：它会吸附到实体的角点、边和面的中点、真实角点以及其他参考点；按住 [[Alt]] 可自由移动。或单击它查看坐标并输入新坐标；坐标使用你设定的单位。如果卡片挡住了东西，可以抓住它的标题单独拖开：其他卡片留在原处，双击标题即可归位。你最后碰过的卡片显示在其他卡片前面。卡片中的 **Delete all**，或右键菜单（实体的，或 3D 视图中空白处的）中的 **Delete all reference points**，会一次删除所有点。{{ui:common.delete}} 删除它。
+![{{ui:detail.referencePoints}}](shot:tool-reference-points)
+
+- 拖动点可移动它：它会吸附到实体的角点、边和面的中点、真实角点以及其他参考点；按住 [[Alt]] 可自由移动。或单击它查看坐标并输入新坐标；坐标使用你设定的单位。如果卡片挡住了东西，可以抓住它的标题单独拖开：其他卡片留在原处，双击标题即可归位。你最后碰过的卡片显示在其他卡片前面。卡片中的 **全部删除**，或右键菜单（实体的，或 3D 视图中空白处的）中的 **删除所有参考点**，会一次删除所有点。{{ui:common.delete}} 删除它。
 - 卷尺也能标记点：{{ui:camera.tapeMarkMiddle}}，即测量正中那个半填充的标记，会在测量中间放置一个点，例如圆孔的中心。它也能从一个点开始测量：卷尺吸附参考点就像吸附角一样。
 - 拖动形状时，它的边和中心会吸附到点，就像吸附到其他形状一样（{{ui:workspace.objectSnap}}）。角尺也会吸附到点。
 - 点保存在设计中，不出现在任何导出里，并随备注一起由 {{ui:visibility.notes}}（[[Shift]]+[[N]]）显示或隐藏。
 - AI 可以用 `layerling_add_reference_points`、`layerling_list_reference_points` 和 `layerling_remove_reference_points` 标记、列出和移除它们。
 
 **辅助线：** 右键单击实体并选择 {{ui:contextMenu.guideLine}}，即可平行于顶面的一条或多条边放置虚线辅助线，并设置毫米偏移（正值 = 向内，负值 = 向外，0 = 在边上）。辅助线延伸至当前打印板边缘，绝不打印，并与参考点一起显示或隐藏（{{ui:visibility.notes}}）。拖动或调整形状大小时，其边缘和中心会吸附到辅助线上，两条辅助线的交点也会作为吸附点。点击辅助线的橙色手柄可查看或删除它，或使用 {{ui:contextMenu.removeAllGuideLines}}。AI 可通过 `layerling_add_guide_lines`、`layerling_list_guide_lines` 和 `layerling_remove_guide_lines` 添加、列出和删除辅助线。
+
+![{{ui:guideLine.cardTitle}}](shot:tool-guide-lines)
 
 ## 参考图片
 

@@ -144,12 +144,14 @@ function referenceOf(font: Font, state: FontKerning): number | null {
   return state.reference;
 }
 
+const COMBINING_MARK = /^[\p{Mn}\p{Me}]$/u;
+
 /**
  * How far the second letter moves towards the first, in the font's units: 0 or less. Measured on the font's own
  * advances, so a letter spacing set on top of it stays as set.
  */
 export function kerningOf(font: Font, first: string, second: string): number {
-  if (!first.trim() || !second.trim()) return 0;
+  if (!first.trim() || !second.trim() || COMBINING_MARK.test(first) || COMBINING_MARK.test(second)) return 0;
   const state = stateOf(font);
   const key = `${first}\u0000${second}`;
   const known = state.pairs.get(key);
@@ -213,12 +215,13 @@ export class KernedFont extends Font {
       }
       const glyph = glyphOf(data, char);
       if (!glyph) continue;
-      if (previous) x += this.kernAt(previous, char, size);
+      const isZeroWidthMark = COMBINING_MARK.test(char) && (glyph.ha ?? 0) === 0;
+      if (previous && !isZeroWidthMark) x += this.kernAt(previous, char, size);
       super.generateShapes(char, size).forEach((shape) => {
         shapes.push(x || y ? moved(shape, x, y) : shape);
       });
       x += (glyph.ha ?? 0) * scale;
-      previous = char;
+      if (!isZeroWidthMark) previous = char;
     }
     return shapes;
   }

@@ -4,9 +4,10 @@ import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
-import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
+import { mergeStraddlingOpenCorners, weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
+import { closeSmallMeshHoles, HOLE_FILL_MAX_RIM_SHARE } from "@/lib/meshHoleFill";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle, OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { EdgeTable } from "@/lib/edgeTable";
@@ -15,6 +16,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -164,7 +166,10 @@ export function measureThinWalls(
       const vertex = indices[tri * 3 + k];
       for (let axis = 0; axis < 3; axis += 1) corners[tri * 9 + k * 3 + axis] = positions[vertex * 3 + axis];
     }
-    const [ax, ay, az, bx, by, bz, cx, cy, cz] = corners.subarray(tri * 9, tri * 9 + 9);
+    const base9 = tri * 9;
+    const ax = corners[base9], ay = corners[base9 + 1], az = corners[base9 + 2];
+    const bx = corners[base9 + 3], by = corners[base9 + 4], bz = corners[base9 + 5];
+    const cx = corners[base9 + 6], cy = corners[base9 + 7], cz = corners[base9 + 8];
     const ux = bx - ax, uy = by - ay, uz = bz - az;
     const vx = cx - ax, vy = cy - ay, vz = cz - az;
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -212,34 +217,18 @@ export function measureThinWalls(
   const offsets = new Uint32Array(triangles + 1);
   for (let tri = 0; tri < triangles; tri += 1) offsets[tri + 1] = offsets[tri] + splits[tri] * splits[tri];
 
-  const geometry = new THREE.BufferGeometry();
   const posArray = positions instanceof Float32Array ? positions : new Float32Array(positions);
   const idxArray = indices instanceof Uint32Array ? indices : new Uint32Array(indices);
-  geometry.setAttribute("position", new THREE.BufferAttribute(posArray, 3));
-  geometry.setIndex(new THREE.BufferAttribute(idxArray, 1));
-  // indirect: the tree keeps the triangles in their order. Without it the tree sorts them, a hit's faceIndex is a
-  // place in the sorted list, and "the ray hit its own triangle" below compared two different numberings: a thin
-  // wall went unseen whenever the far face happened to sit at this triangle's number.
-  const bvh = new MeshBVH(geometry, { indirect: true });
+  const posAttr = new THREE.BufferAttribute(posArray, 3);
   // The thickness behind each piece, 0 where it is no thin wall.
   const thickness = new Float32Array(offsets[triangles]);
   const thinCount = new Uint32Array(triangles);
-  try {
-    const ray = new THREE.Ray();
-    const castPiece = (tri: number, baseOffset: number, pieceIndex: number, nx: number, ny: number, nz: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
-      ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, (a1 + b1 + c1) / 3 - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
-      const hit = bvh.raycastFirst(ray, THREE.DoubleSide, RAY_OFFSET, minimumWall);
-      if (!hit?.face || hit.faceIndex === tri) return;
-      // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
-      if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
-      const across = hit.distance + RAY_OFFSET;
-      const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
-      const tolerance = Math.max(THIN_WALL_TOLERANCE, coordMag * 2 ** -22);
-      if (across >= minimumWall - tolerance) return;
-      thickness[baseOffset + pieceIndex] = across;
-      thinCount[tri] += 1;
-    };
-    for (let tri = 0; tri < triangles; tri += 1) {
+  const ray = new THREE.Ray();
+
+  const castTriangles = (bvh: MeshBVH, triList: Int32Array | null) => {
+    const count = triList ? triList.length : triangles;
+    for (let local = 0; local < count; local += 1) {
+      const tri = triList ? triList[local] : local;
       const n = splits[tri];
       if (!n) continue;
       const nx = normals[tri * 3], ny = normals[tri * 3 + 1], nz = normals[tri * 3 + 2];
@@ -250,6 +239,19 @@ export function measureThinWalls(
       const acx = corners[base + 6] - ax, acy = corners[base + 7] - ay, acz = corners[base + 8] - az;
       const baseOffset = offsets[tri];
       let index = 0;
+      const castPiece = (pieceIndex: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
+        ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, (a1 + b1 + c1) / 3 - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
+        const hit = bvh.raycastFirst(ray, THREE.DoubleSide, RAY_OFFSET, minimumWall);
+        if (!hit?.face || hit.faceIndex === local) return;
+        // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
+        if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
+        const across = hit.distance + RAY_OFFSET;
+        const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
+        const tolerance = Math.max(THIN_WALL_TOLERANCE, coordMag * 2 ** -22);
+        if (across >= minimumWall - tolerance) return;
+        thickness[baseOffset + pieceIndex] = across;
+        thinCount[tri] += 1;
+      };
       for (let i = 0; i < n; i += 1) {
         for (let j = 0; j < n - i; j += 1) {
           const p0x = ax + (abx * i + acx * j) / n;
@@ -261,19 +263,126 @@ export function measureThinWalls(
           const p2x = ax + (abx * i + acx * (j + 1)) / n;
           const p2y = ay + (aby * i + acy * (j + 1)) / n;
           const p2z = az + (abz * i + acz * (j + 1)) / n;
-          castPiece(tri, baseOffset, index++, nx, ny, nz, p0x, p0y, p0z, p1x, p1y, p1z, p2x, p2y, p2z);
+          castPiece(index++, p0x, p0y, p0z, p1x, p1y, p1z, p2x, p2y, p2z);
           if (j < n - i - 1) {
             const p3x = ax + (abx * (i + 1) + acx * (j + 1)) / n;
             const p3y = ay + (aby * (i + 1) + acy * (j + 1)) / n;
             const p3z = az + (abz * (i + 1) + acz * (j + 1)) / n;
-            castPiece(tri, baseOffset, index++, nx, ny, nz, p1x, p1y, p1z, p3x, p3y, p3z, p2x, p2y, p2z);
+            castPiece(index++, p1x, p1y, p1z, p3x, p3y, p3z, p2x, p2y, p2z);
           }
         }
       }
     }
-  } finally {
-    geometry.boundsTree = undefined;
-    geometry.dispose();
+  };
+
+  // When bodies stand further than `minimumWall` apart, no thin-wall ray from one cluster can reach another:
+  // building a shallow BVH per spatial cluster keeps every ray identical while avoiding traversal of the whole scene.
+  let clusterTriLists: Int32Array[] | null = null;
+  if (options.owners && options.owners.length === triangles) {
+    let maxOwner = -1;
+    let validOwners = true;
+    for (let tri = 0; tri < triangles; tri += 1) {
+      const o = Number(options.owners[tri]);
+      if (o < 0) {
+        validOwners = false;
+        break;
+      }
+      if (o > maxOwner) maxOwner = o;
+    }
+    if (validOwners && maxOwner >= 1) {
+      const ownerCount = maxOwner + 1;
+      const bounds: ExportBounds[] = Array.from({ length: ownerCount }, () => ({
+        minX: Infinity, minY: Infinity, minZ: Infinity, maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity,
+      }));
+      const ownerCounts = new Int32Array(ownerCount);
+      for (let tri = 0; tri < triangles; tri += 1) {
+        const o = Number(options.owners[tri]);
+        ownerCounts[o] += 1;
+        const b = bounds[o];
+        const base = tri * 9;
+        for (let k = 0; k < 9; k += 3) {
+          const x = corners[base + k], y = corners[base + k + 1], z = corners[base + k + 2];
+          if (x < b.minX) b.minX = x;
+          if (x > b.maxX) b.maxX = x;
+          if (y < b.minY) b.minY = y;
+          if (y > b.maxY) b.maxY = y;
+          if (z < b.minZ) b.minZ = z;
+          if (z > b.maxZ) b.maxZ = z;
+        }
+      }
+      const activeOwners: number[] = [];
+      const activeBounds: ExportBounds[] = [];
+      for (let o = 0; o < ownerCount; o += 1) {
+        if (ownerCounts[o] > 0) {
+          activeOwners.push(o);
+          activeBounds.push(bounds[o]);
+        }
+      }
+      if (activeOwners.length >= 2) {
+        const clusters = overlappingExportClusters(activeBounds, minimumWall + 0.01);
+        if (clusters.length >= 2) {
+          const ownerCluster = new Int32Array(ownerCount).fill(-1);
+          const clusterSizes = new Int32Array(clusters.length);
+          clusters.forEach((cluster, cIdx) => {
+            for (const aIdx of cluster) {
+              const o = activeOwners[aIdx];
+              ownerCluster[o] = cIdx;
+              clusterSizes[cIdx] += ownerCounts[o];
+            }
+          });
+          clusterTriLists = Array.from({ length: clusters.length }, (_, cIdx) => new Int32Array(clusterSizes[cIdx]));
+          const writePos = new Int32Array(clusters.length);
+          for (let tri = 0; tri < triangles; tri += 1) {
+            const cIdx = ownerCluster[Number(options.owners[tri])];
+            clusterTriLists[cIdx][writePos[cIdx]++] = tri;
+          }
+        }
+      }
+    }
+  }
+
+  if (clusterTriLists) {
+    for (const triList of clusterTriLists) {
+      let hasRays = false;
+      for (let i = 0; i < triList.length; i += 1) {
+        if (splits[triList[i]]) {
+          hasRays = true;
+          break;
+        }
+      }
+      if (!hasRays) continue;
+      const subIndices = new Uint32Array(triList.length * 3);
+      for (let i = 0; i < triList.length; i += 1) {
+        const tri = triList[i];
+        subIndices[i * 3] = idxArray[tri * 3];
+        subIndices[i * 3 + 1] = idxArray[tri * 3 + 1];
+        subIndices[i * 3 + 2] = idxArray[tri * 3 + 2];
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", posAttr);
+      geometry.setIndex(new THREE.BufferAttribute(subIndices, 1));
+      const bvh = new MeshBVH(geometry, { indirect: true });
+      try {
+        castTriangles(bvh, triList);
+      } finally {
+        geometry.boundsTree = undefined;
+        geometry.dispose();
+      }
+    }
+  } else {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", posAttr);
+    geometry.setIndex(new THREE.BufferAttribute(idxArray, 1));
+    // indirect: the tree keeps the triangles in their order. Without it the tree sorts them, a hit's faceIndex is a
+    // place in the sorted list, and "the ray hit its own triangle" below compared two different numberings: a thin
+    // wall went unseen whenever the far face happened to sit at this triangle's number.
+    const bvh = new MeshBVH(geometry, { indirect: true });
+    try {
+      castTriangles(bvh, null);
+    } finally {
+      geometry.boundsTree = undefined;
+      geometry.dispose();
+    }
   }
 
   // Thin triangles that share an edge are one place.
@@ -416,8 +525,17 @@ export type PrintCheckThinPlace = {
   box: ClearanceBox;
 };
 
+/**
+ * Maximum rim perimeter of a flat opening closed from the print check, as a share of the mesh's
+ * bounding-box diagonal (25%). Non-flat openings stay within HOLE_FILL_MAX_RIM_SHARE (10%);
+ * hair-thin seams up to SLIVER_WIDTH (0.15 mm) are still closed as slivers.
+ */
+export const PRINT_CHECK_MAX_FLAT_RIM_SHARE = 0.25;
+/** Above this triangle count we skip the eager off-thread hole-fill probe during print check. */
+export const PRINT_CHECK_HOLE_FILL_PROBE_MAX_TRIANGLES = 250_000;
+
 /** An object whose mesh is not closed, with its box to show it. */
-export type PrintCheckOpenMesh = { id: string; name: string; openEdges: number; nonManifoldEdges: number; box: ClearanceBox };
+export type PrintCheckOpenMesh = { id: string; name: string; openEdges: number; nonManifoldEdges: number; box: ClearanceBox; canCloseHoles?: boolean };
 
 export type PrintCheckResult = {
   nozzleMm: number;
@@ -440,7 +558,11 @@ export type PrintCheckResult = {
  * surface texture counts them (surfaceMeshReport), on corners joined where they lie within a ten-thousandth of a
  * millimetre, by number (weldOnGrid): text keys took close to a second for 200,000 triangles.
  */
-export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported?: Set<WorkplaneShape>): PrintCheckOpenMesh[] {
+export function printCheckOpenMeshes(
+  shapes: readonly WorkplaneShape[],
+  reported?: Set<WorkplaneShape>,
+  options?: { probeHoleFill?: boolean },
+): PrintCheckOpenMesh[] {
   const found: PrintCheckOpenMesh[] = [];
   for (const shape of shapes) {
     if (!shape.importedMesh) continue;
@@ -448,12 +570,15 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
     // million small arrays first. Only a tapered, twisted or sloped one still goes that way.
     const flat = importedMeshWorldPositions(shape);
     let ids: Int32Array;
+    let first: number[];
     let count: number;
     let corners: Uint32Array;
+    let coord: (vertex: number, axis: 0 | 1 | 2) => number;
     const box: ClearanceBox = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
     if (flat) {
       if (!flat.length) continue;
-      ({ ids, count } = weldFlatOnGrid(flat, 1e-4));
+      ({ ids, first, count } = weldFlatOnGrid(flat, 1e-4));
+      coord = (vertex, axis) => flat[first[vertex] * 3 + axis];
       corners = new Uint32Array(ids.length);
       let kept = 0;
       for (let a = 0; a + 2 < ids.length; a += 3) {
@@ -469,7 +594,8 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
     } else {
       const mesh = meshForShape(shape);
       if (!mesh.faces.length) continue;
-      ({ ids, count } = weldOnGrid(mesh.vertices, 1e-4));
+      ({ ids, first, count } = weldOnGrid(mesh.vertices, 1e-4));
+      coord = (vertex, axis) => mesh.vertices[first[vertex]][axis];
       const list: number[] = [];
       for (const [a, b, c] of mesh.faces) {
         if (ids[a] !== ids[b] && ids[b] !== ids[c] && ids[c] !== ids[a]) list.push(ids[a], ids[b], ids[c]);
@@ -482,8 +608,33 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
         }
       }
     }
-    const report = surfaceMeshReport(corners, count, false);
+    let report = surfaceMeshReport(corners, count, false);
     if (!report.openEdges && !report.nonManifoldEdges) continue;
+    // Second look only when the first count found open edges: seam corners within 1e-4 mm that straddled a grid line
+    // are joined and recounted, leaving sound meshes on their fast path and never hiding shared (non-manifold) edges.
+    if (report.openEdges > 0) {
+      const merged = mergeStraddlingOpenCorners(corners, count, coord, 1e-4);
+      if (merged) {
+        const nextCorners = new Uint32Array(corners.length);
+        let kept = 0;
+        for (let a = 0; a + 2 < corners.length; a += 3) {
+          const v0 = merged[corners[a]];
+          const v1 = merged[corners[a + 1]];
+          const v2 = merged[corners[a + 2]];
+          if (v0 !== v1 && v1 !== v2 && v2 !== v0) {
+            nextCorners[kept] = v0;
+            nextCorners[kept + 1] = v1;
+            nextCorners[kept + 2] = v2;
+            kept += 3;
+          }
+        }
+        const rechecked = surfaceMeshReport(nextCorners.subarray(0, kept), count, false);
+        if (rechecked.nonManifoldEdges >= report.nonManifoldEdges) {
+          report = rechecked;
+          if (!report.openEdges && !report.nonManifoldEdges) continue;
+        }
+      }
+    }
     if (flat) {
       for (let index = 0; index < flat.length; index += 1) {
         const axis = index % 3;
@@ -492,7 +643,26 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
       }
     }
     reported?.add(shape);
-    found.push({ id: exportBundleScopeOf(shape) ?? shape.id, name: displayShapeName(shape), openEdges: report.openEdges, nonManifoldEdges: report.nonManifoldEdges, box });
+    // Probe off-thread whether meshHoleFill can close every opening within PRINT_CHECK_MAX_FLAT_RIM_SHARE,
+    // only when requested (Print Check), never during Layer Check or post-repair verification.
+    let canCloseHoles = false;
+    if (options?.probeHoleFill && !shape.locked && shape.importedMesh.triangleCount <= PRINT_CHECK_HOLE_FILL_PROBE_MAX_TRIANGLES && shape.importedMesh.positions.length >= 9) {
+      const pos = shape.importedMesh.positions;
+      const triCount = Math.floor(pos.length / 9);
+      const vertices: [number, number, number][] = new Array(triCount * 3);
+      const faces: [number, number, number][] = new Array(triCount);
+      for (let tri = 0; tri < triCount; tri += 1) {
+        const base = tri * 9;
+        const v0 = tri * 3;
+        vertices[v0] = [pos[base], pos[base + 1], pos[base + 2]];
+        vertices[v0 + 1] = [pos[base + 3], pos[base + 4], pos[base + 5]];
+        vertices[v0 + 2] = [pos[base + 6], pos[base + 7], pos[base + 8]];
+        faces[tri] = [v0, v0 + 1, v0 + 2];
+      }
+      const probe = closeSmallMeshHoles({ name: shape.name ?? shape.id, vertices, faces }, HOLE_FILL_MAX_RIM_SHARE, PRINT_CHECK_MAX_FLAT_RIM_SHARE);
+      canCloseHoles = probe.closed > 0 && probe.open === 0;
+    }
+    found.push({ id: exportBundleScopeOf(shape) ?? shape.id, name: displayShapeName(shape), openEdges: report.openEdges, nonManifoldEdges: report.nonManifoldEdges, box, ...(canCloseHoles ? { canCloseHoles: true } : {}) });
   }
   return found;
 }
@@ -538,6 +708,7 @@ export function printCheckSmallContact(footprintMm2: number, heightMm: number) {
  */
 export async function checkPrint(source: readonly WorkplaneShape[], given: Partial<PrintCheckOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<PrintCheckResult> {
   const options = normalizePrintCheckOptions(given);
+  await ensureVasePatternMapsForShapes(source);
   const shapes = await clearanceCheckShapes(source);
   const result: PrintCheckResult = {
     nozzleMm: options.nozzle,
@@ -547,7 +718,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     wallTriangles: 0,
     // A support rib's bridges are overhangs on purpose, a layer high across a small gap (Discussion #1385).
     overhang: overhangFigures(shapes.filter((shape) => !isSupportRib(shape)), options.overhangAngle),
-    openMeshes: printCheckOpenMeshes(shapes),
+    openMeshes: printCheckOpenMeshes(shapes, undefined, { probeHoleFill: true }),
     unchecked: [],
     joined: true,
   };

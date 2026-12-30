@@ -13,7 +13,7 @@ import { sketchProfileFromSvg, sketchProfileFromSvgPaths, svgSketchHasCrossingOu
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
 import { importedPictureSvg, isPictureFile, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { createLocalId } from "@/lib/localIds";
-import { loadRepairing } from "@/lib/programFileRepair";
+import { loadRepairing, reportIfProgramLoadError } from "@/lib/programFileRepair";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { shapePivotFromWorld } from "@/lib/rotationPivot";
 import type { ProjectAsset, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -217,7 +217,14 @@ export async function importModelFiles(
       options.onProgress?.(index, files.length, file, false);
       try {
         if (!options.sketchFromProfile) throw new Error(t("status.importUnsupported"));
-        const dxf = sketchProfileFromDxf(new TextDecoder().decode(new Uint8Array(await file.arrayBuffer())));
+        let dxfBytes: ArrayBuffer;
+        try {
+          dxfBytes = await file.arrayBuffer();
+        } catch {
+          result.failures.push({ fileName: file.name, reason: t("status.importUnreadable") });
+          continue;
+        }
+        const dxf = sketchProfileFromDxf(new TextDecoder().decode(new Uint8Array(dxfBytes)));
         // Every solid outline a body, its holes loose holes beside it: each moved and sized in the editor itself.
         const name = file.name.replace(/\.dxf$/i, "");
         const shapes: WorkplaneShape[] = [];
@@ -279,7 +286,13 @@ export async function importModelFiles(
     // The bodies this file brings, from here on in the list: kept where the file puts them, they turn about its origin.
     const firstOfFile = result.shapes.length;
     try {
-      let bytes = new Uint8Array(await file.arrayBuffer());
+      let bytes: Uint8Array;
+      try {
+        bytes = new Uint8Array(await file.arrayBuffer());
+      } catch {
+        result.failures.push({ fileName: file.name, reason: t("status.importUnreadable") });
+        continue;
+      }
       // The project keeps a traced picture as the SVG of its outline.
       let assetName = file.name;
       let assetType = file.type;
@@ -321,7 +334,7 @@ export async function importModelFiles(
               : cut;
             shapes.push(...(bands ?? [part]));
           }
-          if (uncut) result.notes.push(t("status.importHeightBandsUncut", { name: file.name, count: uncut }));
+          if (uncut) result.notes.push(tPlural(uncut, "status.importHeightBandsUncutOne", "status.importHeightBandsUncut", { name: file.name }));
           if (shapes.length > colored.shapes.length) {
             // The bands carry their own meshes: the file is not kept to build them again.
             result.shapes.push(...shapes);
@@ -504,6 +517,7 @@ export async function importModelFiles(
       }
       result.importedFileNames.push(file.name);
     } catch (error) {
+      reportIfProgramLoadError(error);
       result.failures.push({
         fileName: file.name,
         reason: isProgramLoadError(error) ? MESSAGES_EN["error.programPartLoadFailed"] : (error instanceof Error ? error.message : t("status.importUnreadable")),

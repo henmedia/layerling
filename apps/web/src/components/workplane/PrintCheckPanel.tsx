@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, LoaderCircle, RefreshCw, X } from "lucide-react";
+import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, LoaderCircle, RefreshCw, Wrench, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
@@ -27,6 +27,7 @@ import {
   type PrintCheckResult,
 } from "@/lib/printCheck";
 import { useLanguage } from "@/lib/useLanguage";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export type PrintCheckSettings = { nozzle: number };
@@ -43,6 +44,8 @@ export type PrintCheckToolState = {
   error: string | null;
   /** The objects as they were checked, by id; null before the first result. */
   checked: ReadonlyMap<string, unknown> | null;
+  /** The overhang limit of the settings the result was counted at; another limit since then makes it stale. */
+  checkedOverhangAngle?: number;
   /** The selection the panel was opened for, or null for every visible object; Check again checks the same. */
   scopeIds: readonly string[] | null;
   active: PrintCheckLine | null;
@@ -175,7 +178,7 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
   };
   return (
     <div className="edge-modifier-field shell-openings print-check-nozzle" role="group" aria-label={t("printCheck.nozzle")}>
-      <span>{t("printCheck.nozzle")}</span>
+      <span {...settingHintProps(t("printCheck.nozzle"), t("printCheck.nozzleHint", { wall: formatClearanceLength(printCheckMinimumWall(nozzle), workspace) }))}>{t("printCheck.nozzle")}</span>
       <div className="shell-opening-options print-check-nozzles">
         {PRINT_CHECK_NOZZLES.map((size) => (
           <button key={size} type="button" aria-pressed={Math.abs(nozzle - size) < 1e-9} className={Math.abs(nozzle - size) < 1e-9 ? "active" : ""} disabled={disabled} onClick={() => onChange(size)}>
@@ -247,6 +250,9 @@ export function PrintCheckPanel({
   onChange,
   onCheck,
   onShow,
+  canCloseOpenMeshes = false,
+  openMeshRepairNote = null,
+  onCloseSmallHoles,
   onExport,
   onClose,
 }: {
@@ -265,6 +271,12 @@ export function PrintCheckPanel({
   onChange: (patch: Partial<PrintCheckSettings>) => void;
   onCheck: () => void;
   onShow: (line: PrintCheckLine) => void;
+  /** Whether at least one reported open mesh can have its small/flat holes closed automatically. */
+  canCloseOpenMeshes?: boolean;
+  /** Optional note shown under the open-mesh finding (beforehand loss warning or why holes cannot be closed). */
+  openMeshRepairNote?: string | null;
+  /** Closes small/flat holes on closeable open meshes as one undo step and re-checks. */
+  onCloseSmallHoles?: () => void;
   /** Closes the check and opens the export window. */
   onExport: () => void;
   onClose: () => void;
@@ -328,6 +340,23 @@ export function PrintCheckPanel({
                   <strong>{row.title}</strong>
                   <span>{row.detail}</span>
                   {row.meaning ? <span className="print-check-meaning">{row.meaning}</span> : null}
+                  {row.line === "openMesh" && row.state === "warning" && openMeshRepairNote ? (
+                    <span className="print-check-repair-note">{openMeshRepairNote}</span>
+                  ) : null}
+                  {row.line === "openMesh" && row.state === "warning" && canCloseOpenMeshes && onCloseSmallHoles ? (
+                    <span className="print-check-row-inline-actions">
+                      <button
+                        type="button"
+                        className="print-check-show"
+                        aria-label={`${t("printCheck.openMesh.closeHoles")}: ${row.title}`}
+                        disabled={stale || running}
+                        onClick={onCloseSmallHoles}
+                      >
+                        <Wrench size={14} aria-hidden="true" />
+                        {t("printCheck.openMesh.closeHoles")}
+                      </button>
+                    </span>
+                  ) : null}
                 </span>
                 {row.state === "warning" ? (
                   <button

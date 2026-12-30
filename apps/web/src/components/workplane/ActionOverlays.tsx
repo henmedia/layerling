@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget } from "@/types/layerling";
+import { MAX_ALIGN_GAP } from "@/lib/alignDistribute";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { currentLengthUnitLabel, parseLengthMm } from "@/lib/measurementUnits";
@@ -16,7 +17,7 @@ export type AlignOverlayState = {
 function typedGap(text: string): number | null {
   if (!text.trim()) return null;
   const value = parseLengthMm(text);
-  return Number.isFinite(value) && value >= 0 ? value : null;
+  return Number.isFinite(value) && value >= 0 && value <= MAX_ALIGN_GAP ? value : null;
 }
 
 export type MirrorOverlayState = {

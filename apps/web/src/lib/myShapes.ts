@@ -133,6 +133,8 @@ export function shapesFromLibrary(shapes: WorkplaneShape[], point: { x: number; 
   return translateShapes(shapes, point.x, point.y, point.z);
 }
 
+const DB_OPEN_TIMEOUT_MS = 15_000;
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
@@ -141,6 +143,17 @@ function openDatabase(): Promise<IDBDatabase> {
     }
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(new Error("The shape library is busy in another tab"));
+    }, DB_OPEN_TIMEOUT_MS);
+    const finish = (done: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      done();
+    };
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(META_STORE)) db.createObjectStore(META_STORE, { keyPath: "id" });
@@ -152,19 +165,12 @@ function openDatabase(): Promise<IDBDatabase> {
         request.result.close();
         return;
       }
-      settled = true;
-      resolve(request.result);
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      finish(() => resolve(db));
     };
-    request.onerror = () => {
-      if (settled) return;
-      settled = true;
-      reject(request.error ?? new Error("Could not open the shape library"));
-    };
-    request.onblocked = () => {
-      if (settled) return;
-      settled = true;
-      reject(new Error("The shape library is busy in another tab"));
-    };
+    request.onerror = () => finish(() => reject(request.error ?? new Error("Could not open the shape library")));
+    request.onblocked = () => finish(() => reject(new Error("The shape library is busy in another tab")));
   });
 }
 

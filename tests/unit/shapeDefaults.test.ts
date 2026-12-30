@@ -132,6 +132,9 @@ describe("what is saved as default comes back in a new shape", () => {
     ["text", { textVertical: true }],
     ["text", { textEdge: { kind: "chamfer", size: 0.4, side: "both" } }],
     ["text", { textCurved: true, textRadius: 30, textFullCircle: true }],
+    // Panel scale (Discussion #2731): dial and linear settings plus thickness, with box width/depth following settings.
+    ["panelScale", { panelScaleDiameter: 36, panelScaleAngle: 300, panelScaleFrom: -20, panelScaleTo: 3, panelScaleSteps: 11, panelScaleMinor: 2, panelScaleTickLength: 5, panelScaleTickWidth: 1.2, panelScaleTextSize: 6, panelScaleNumbers: "none", panelScaleArc: true, height: 1.2 }],
+    ["panelScale", { panelScaleType: "linear", panelScaleLength: 80, panelScaleFrom: 10, panelScaleTo: 0, panelScaleNumbers: "right" }],
   ])("%s keeps %o", (kind, patch) => {
     const made = roundTrip(kind, patch);
     for (const [key, value] of Object.entries(patch)) expect(made[key], `${kind}.${key}`).toEqual(value);
@@ -147,6 +150,15 @@ describe("what is saved as default comes back in a new shape", () => {
     const made = roundTrip("latch", { latchWidth: 30 });
     const standard = makeShapeFromAsset(shapeDefaultsAsset("latch")!);
     expect(made.width as number).toBeGreaterThan(standard.width);
+  });
+
+  it("keeps a panel scale's box following its saved settings without storing width/depth", () => {
+    expect(shapeDefaultsFromShape(shapeOf("panelScale"))).toBeNull();
+    const saved = shapeDefaultsFromShape(shapeOf("panelScale", { panelScaleType: "linear", panelScaleLength: 90, height: 1.0 }));
+    expect(saved).toEqual({ panelScaleType: "linear", panelScaleLength: 90, height: 1.0 });
+    const made = roundTrip("panelScale", { panelScaleType: "linear", panelScaleLength: 90, height: 1.0 });
+    expect(made.depth as number).toBeGreaterThan(85);
+    expect(made.height).toBe(1.0);
   });
 });
 

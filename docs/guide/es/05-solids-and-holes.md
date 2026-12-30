@@ -60,6 +60,8 @@ Cuando un grupo se hace más largo, más ancho o más alto, sus piezas se estira
 
 Así, una placa con un orificio a 5 mm de cada esquina y una ranura en el centro, alargada 40 mm, mantiene los orificios redondos y a 5 mm de las esquinas, y la ranura en el centro. Detrás no hay ningún resolvedor de restricciones ni nada que ajustar pieza por pieza: la misma regla vale para todas las piezas, así que sabes de antemano lo que va a pasar. Una pieza girada cuenta con la caja que ocupa en el grupo y sigue girada; un grupo dentro del grupo cuenta como una sola pieza. Cuando un grupo interior así se estira porque abarca todo el ancho, dentro de él vale la misma regla, así que los orificios agrupados también siguen siendo redondos. Mientras arrastras un tirador, el grupo se estira entero; al soltarlo, se reconstruye, en el mismo paso de deshacer. Si el grupo queda más pequeño de lo que una pieza necesita con su distancia, esa pieza se encoge con él como antes, y un mensaje lo indica. Un grupo reflejado, estrechado o retorcido, o con redondeos, chaflanes o una textura propios, siempre lo estira todo. Elegido para un grupo que ya está estirado, el ajuste vuelve a colocar sus piezas al instante.
 
+Las roscas en un grupo redimensionado siguen su propia regla, tanto si el grupo se estira como si conserva sus piezas. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, cambia de diámetro con él cuando ambas direcciones perpendiculares al eje cambian por igual. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Una rosca en una placa o sin esa pared redonda mantiene su tamaño para que el tornillo siga entrando.
+
 ![Una placa con un orificio a 5 mm de cada esquina y una ranura en el centro, alargada 40 mm con «Mantener orificios y piezas pequeñas»: los orificios siguen redondos y a 5 mm de las esquinas, la ranura sigue en el centro.](shot:group-keep-parts)
 
 ## Crear conjuntos
@@ -114,11 +116,15 @@ Con {{ui:cutOut.keepBoth}} la pieza es solo una forma de corte: el cuerpo sale e
 
 Con tres o más sólidos seleccionados, layerling elige el cuerpo que se solapa con más de los otros para recibir todas sus cavidades en un solo paso; puedes elegir otro en {{ui:cutOut.host}}. Las piezas se quedan como están, {{ui:cutOut.clearance}} se aplica a todas y {{ui:editor.tool.ungroup}} separa cada cavidad por sí sola; {{ui:cutOut.keepBoth}} solo está disponible para dos cuerpos.
 
+Cuando una forma de corte hueca, como un tubo o un cuerpo ahuecado, deja un núcleo suelto en su interior, active {{ui:cutOut.removeLoose}} para eliminar también esa pieza; el cuerpo sigue siendo un grupo y conserva su forma exacta siempre que sea posible.
+
 ## Troquelar un contorno a través de un cuerpo
 
 Para cortar el contorno de un cuerpo de lado a lado en otro o hasta una profundidad, selecciona primero el troquel y luego el cuerpo a troquelar, y haz clic en {{ui:editor.tool.punch}} en la zona {{ui:editor.group.combine}}, o elígelo con un clic derecho. No hace falta que se toquen: el troquel puede estar en cualquier lugar delante del cuerpo y solo cuenta su contorno visto a lo largo de la {{ui:punch.axis}}. Así, una tetera sostenida sobre una placa deja una abertura o cavidad con forma de tetera. layerling empieza con el eje en el que el troquel está más lejos del cuerpo; X va de izquierda a derecha, Y de delante hacia atrás, Z hacia arriba. Elige {{ui:punch.depthThrough}} para cortar de lado a lado, o {{ui:punch.depthLimit}} y ajusta {{ui:punch.depth}} para una cavidad de fondo plano medida desde el lado en que está el troquel, desde el punto más externo del cuerpo bajo el contorno. {{ui:punch.swap}} invierte los papeles, y la {{ui:punch.clearance}} agranda la abertura lateralmente por todos lados, 0,2 mm para una pieza impresa que deba encajar. {{ui:punch.apply}} agrupa la abertura con el cuerpo como un cuerpo de boceto exacto en modo orificio, de modo que {{ui:editor.tool.ungroup}} la vuelve a quitar; el troquel se queda donde está. Muévelo o gíralo y vuelve a troquelar para otra abertura.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+En {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} también rellena los anillos interiores de un contorno hueco para que no quede ningún núcleo suelto dentro del corte.
 
 ## Convertir un muro de ladrillo en una ruina
 

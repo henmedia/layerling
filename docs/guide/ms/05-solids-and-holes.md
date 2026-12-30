@@ -60,6 +60,8 @@ Apabila kumpulan dipanjangkan, dilebarkan atau ditinggikan, bahagian di dalamnya
 
 Jadi, sebuah plat dengan lubang 5 mm ke dalam dari setiap bucu dan satu slot di tengah, yang dipanjangkan sebanyak 40 mm, tetap mengekalkan lubangnya bulat dan 5 mm dari bucu, serta slotnya di tengah. Tiada penyelesai di sebaliknya dan tiada apa yang perlu ditetapkan bahagian demi bahagian: peraturan yang sama terpakai untuk setiap bahagian, jadi anda boleh menjangka lebih awal apa yang akan berlaku. Bahagian yang diputar dikira mengikut kotak yang diisinya dalam kumpulan dan kekal terputar; kumpulan di dalam kumpulan dikira sebagai satu bahagian. Apabila kumpulan di dalam itu meregang kerana ia merentangi keseluruhan, peraturan yang sama terpakai di dalamnya, jadi lubang yang dikumpulkan bersama turut kekal bulat. Semasa anda menyeret pemegang, kumpulan meregang secara keseluruhan; apabila anda melepaskannya, ia dibina semula dalam langkah buat asal yang sama. Jika dikecilkan melebihi keperluan sesuatu bahagian bersama jaraknya, bahagian itu mengecut bersama kumpulan seperti biasa, dan satu mesej akan memaklumkannya. Kumpulan yang dicerminkan, tirus atau terpulas, serta kumpulan dengan filet, serongan atau teksturnya sendiri, sentiasa meregangkan segala-galanya. Jika dipilih untuk kumpulan yang sudah diregangkan, tetapan ini menyusun semula bahagian-bahagiannya dengan serta-merta.
 
+Benang di dalam kumpulan yang diubah saiz mengikut peraturannya sendiri, sama ada kumpulan itu meregang atau mengekalkan bahagiannya. Benang pada dinding badan bulat, seperti balang atau penutup, membesar atau mengecil diameternya bersama badan itu apabila kedua-dua arah melintang paksi berubah sama rata. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Benang pada plat atau tanpa dinding bulat sedemikian mengekalkan saiznya supaya skru masih muat.
+
 ![Plat dengan lubang 5 mm ke dalam dari setiap bucu dan slot di tengah, dipanjangkan 40 mm dengan Kekalkan lubang dan bahagian kecil: lubang masih bulat dan 5 mm dari bucu, slot masih di tengah.](shot:group-keep-parts)
 
 ## Memberkas
@@ -114,11 +116,15 @@ Dengan {{ui:cutOut.keepBoth}}, bahagian tersebut hanyalah bentuk pemotong: jasad
 
 Dengan tiga atau lebih pepejal dipilih, layerling memilih badan yang paling banyak bertindih dengan yang lain untuk mendapat semua rongganya dalam satu langkah; anda boleh memilih yang lain di bawah {{ui:cutOut.host}}. Bahagian kekal seperti sedia ada, {{ui:cutOut.clearance}} terpakai pada semuanya, dan {{ui:editor.tool.ungroup}} mengasingkan setiap rongga; {{ui:cutOut.keepBoth}} hanya tersedia untuk dua badan.
 
+Apabila bentuk pemotong berongga seperti tiub atau jasad berongga meninggalkan teras longgar di dalamnya, hidupkan {{ui:cutOut.removeLoose}} untuk membuang kepingan itu juga; jasad kekal satu kumpulan dan mengekalkan bentuk tepatnya sedapat mungkin.
+
 ## Menebuk garis luar menembusi jasad
 
 Untuk memotong garis luar satu jasad terus menembusi jasad lain atau hingga kedalaman tertentu, pilih penebuk terlebih dahulu dan kemudian jasad yang hendak ditebuk, dan klik {{ui:editor.tool.punch}} di kawasan {{ui:editor.group.combine}}, atau klik kanan dan pilihnya di situ. Kedua-duanya tidak perlu bersentuhan: penebuk boleh berada di mana-mana di hadapan jasad, dan hanya garis luarnya yang dilihat sepanjang {{ui:punch.axis}} yang dikira, jadi teko yang dipegang di atas pinggan meninggalkan bukaan atau poket berbentuk teko. layerling bermula dengan paksi di mana penebuk berada paling jauh dari jasad; X merentas kiri ke kanan, Y depan ke belakang, Z ke atas. Pilih {{ui:punch.depthThrough}} untuk memotong terus menembusi, atau {{ui:punch.depthLimit}} dan tetapkan {{ui:punch.depth}} untuk poket berdasar rata yang diukur dari sisi tempat penebuk berada, dari titik paling luar jasad di bawah garis luar. {{ui:punch.swap}} menukar peranan kedua-duanya, dan {{ui:punch.clearance}} menjadikan bukaan lebih besar ke sisi pada setiap bahagian, 0.2 mm untuk bahagian bercetak yang perlu muat. {{ui:punch.apply}} mengumpulkan bukaan itu bersama jasad sebagai jasad lakaran tepat yang ditetapkan sebagai lubang, jadi {{ui:editor.tool.ungroup}} mengeluarkannya semula; penebuk kekal di tempatnya. Gerak atau putarkannya dan tebuk sekali lagi untuk bukaan lain.
 
 ![{{ui:editor.tool.punch}}](shot:tool-punch)
+
+Untuk {{ui:punch.depthThrough}}, {{ui:cutOut.removeLoose}} juga mengisi gelang dalam garis luar berongga supaya tiada teras longgar tertinggal di dalam potongan.
 
 ## Merobohkan dinding bata menjadi runtuhan
 

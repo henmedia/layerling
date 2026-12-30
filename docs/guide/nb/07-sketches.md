@@ -24,6 +24,7 @@ Verktøybåndet i skissemodus er delt inn i områder. Nedenfor har hvert verktø
 ### Tegneverktøy
 
 ::: icon=line {{ui:sketch.line}} | [[1]]
+= Tegner rette linjer fra punkt til punkt.
 Klikk punkter etter hverandre.
 Hold inne [[Shift]] for å feste den nye linjen i trinn på 15°, inkludert vannrett og loddrett.
 Et trykk på [[X]] eller [[Y]] holder i stedet linjen helt vannrett eller loddrett til du klikker; en stiplet linje og en merknad øverst viser det, og samme tast igjen slipper den.
@@ -34,6 +35,7 @@ Hvis du vil skrive inn hvor lang den skal være, kan du se [Linjer med tall](#li
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
+= Tegner en sirkelbue gjennom tre punkter.
 Klikk på de to endepunktene for buen.
 Klikk på et tredje punkt som buen skal gå gjennom.
 => Frem til det tredje klikket følger en forhåndsvisning pekeren; etter det oppgir meldingen radiusen.
@@ -43,6 +45,7 @@ Klikk på et tredje punkt som buen skal gå gjennom.
 :::
 
 ::: icon=bezier {{ui:sketch.bezier}} | [[3]]
+= Tegner Bézier-kurver med håndtak du drar ut fra hvert punkt.
 Klikk på et punkt og dra i den retningen linjen skal fortsette, som med penneverktøyet i Illustrator eller Inkscape.
 => Jo lenger du drar, desto mer bøyer den seg.
 => Stykket bort til det nye punktet bøyer seg med mens du drar, slik at du ser hva du får.
@@ -54,6 +57,7 @@ Klikk på et punkt og dra i den retningen linjen skal fortsette, som med penneve
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[4]]
+= Tegner en myk, flytende kurve gjennom punktene du klikker på.
 Klikk punkter etter hverandre.
 => Verktøyet legger en jevn, flytende bane gjennom punktene du klikker på.
 > I de to endene av en åpen linje går kurven rett mot neste punkt, slik at det første og det siste stykket bøyer seg mindre enn de andre. Hvis du vil bøye et av dem mer, velger du endepunktet med {{ui:sketch.select}} og drar i håndtaket. I et lukket omriss bøyer alle punktene seg likt.
@@ -62,11 +66,13 @@ Klikk punkter etter hverandre.
 ::: Lukke eller avslutte en linje
 For å lukke omrisset klikker du på det første punktet igjen til slutt.
 For å avslutte kjeden av linjer uten å lukke omrisset høyreklikker du uten å flytte pekeren, eller dobbeltklikker på det siste punktet.
+[[Esc]] avslutter også kjeden, og verktøyet forblir aktivt til neste linje; et nytt trykk på [[Esc]] går tilbake til {{ui:sketch.select}}.
 Hvis du bytter til {{ui:sketch.line}}, {{ui:sketch.bezier}} eller {{ui:sketch.smooth}} midt i en kjede, fortsetter linjen fra det siste punktet.
 => Et legeme kan bare lages av et **lukket** omriss.
 :::
 
 ::: icon=freehand {{ui:sketch.freehand}} | [[5]]
+= Tegner frihåndsstreker som blir til redigerbare punkter og kurver.
 Tegn med penn, finger eller mus, som på papir.
 => Når du løfter den, blir linjen gjort om til vanlige punkter: et hjørne der den svingte skarpt, og jevne punkter imellom – bare så mange som formen trenger, slik at hvert punkt kan dras etterpå.
 Zoom inn for fine detaljer: jo nærmere du ser, desto nøyere følger linjen hånden din.
@@ -83,6 +89,7 @@ Begynn eller avslutt et strøk ved en åpen ende for å fortsette den linjen, sl
 ### Former
 
 ::: {{ui:sketch.addShape}}
+= Plasserer en ferdig kontur som rektangel, sirkel, polygon eller stjerne.
 Velg et ferdig omriss: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (en skive med hull), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} eller {{ui:sketch.star}}.
 Klikk på formen for å bære den med pekeren og klikk der den skal ligge (er {{ui:workspace.cruise}} av, havner den i skissens origo; [[Esc]] avbryter), eller dra den fra menyen dit du vil ha den. Den nye formen forblir valgt med én gang.
 Nederst i menyen angir {{ui:sketch.polygonSides}} antall sider på polygonet og antall spisser på stjernen, og {{ui:sketch.starInner}} hvor dypt inn mot midten stjernens fordypninger går (10 til 90 prosent av ytre radius).
@@ -92,6 +99,7 @@ Nederst i menyen angir {{ui:sketch.polygonSides}} antall sider på polygonet og 
 :::
 
 ::: {{ui:sketch.importSvg}}
+= Importerer en SVG-fil som skisselinjer og kurver i virkelig størrelse.
 Hent en SVG-fil rett inn i skissen som linjer og Bézier-kurver fra gruppen {{ui:sketch.group.draw}} – både lukkede omriss og åpne linjer fungerer, i størrelsen fra filen. Oppgir filen sidestørrelsen i millimeter, centimeter, tommer eller punkter (`width="14.9906mm"`), slik eksporter fra CorelDRAW, Illustrator eller Inkscape gjør, er det størrelsen du får, uansett hvor fint filens eget koordinatnett er; en fil uten en slik størrelse leses med én enhet som én millimeter.
 Velg {{ui:sketch.importSvgConstruction}} for å hente alle importerte linjer inn som konstruksjonslinjer i ett steg, klar som bane for sveip.
 => De importerte linjene forblir valgt slik at du kan flytte, skalere eller plassere dem med en gang, og [[Ctrl]]+[[Z]] angrer hele importen i ett steg.
@@ -108,6 +116,7 @@ Tegner du derimot en linje tvers over andre, legger layerling inn et punkt i hve
 ### Velge og endre
 
 ::: icon=select {{ui:sketch.select}}
+= Velger, flytter, skalerer og roterer punkter, linjer og konturer.
 Klikk på et punkt eller en linje og dra for å flytte.
 Klikk inne i et lukket omriss for å velge hele omrisset; klikker du inne i et hull, velger du hullet.
 => Du kan dra eller endre størrelsen på det med én gang.
@@ -148,6 +157,7 @@ For å låse det opp klikker du på hengelåsen i hjørnet mens det er valgt, el
 :::
 
 ::: icon=refine {{ui:sketch.refine}}
+= Legger til punkter på en linje eller fjerner punkter mens konturen forblir lukket.
 Klikk på et linjestykke for å legge til et punkt.
 => Verktøyet forblir valgt, så du kan legge til flere punkter etter hverandre.
 Med verktøyet {{ui:sketch.select}} legger et dobbeltklikk på en linje også til et punkt der.
@@ -157,6 +167,7 @@ Klikk på et punkt for å fjerne det.
 :::
 
 ::: icon=erase {{ui:sketch.erase}}
+= Fjerner punkter, linjer eller enkelte buestykker du klikker på eller drar over.
 Klikk på et punkt eller en linje for å fjerne det.
 Dra en ramme over flere for å fjerne alt inni den.
 Når noe er valgt, sletter knappen utvalget.
@@ -170,6 +181,7 @@ Dra den ene åpne enden over på den andre, for eksempel etter at du har visket 
 :::
 
 ::: icon=image {{ui:sketch.addImage}}
+= Legger et malbilde under skissen som du kan tegne etter.
 Legg et malbilde under skissen for å tegne etter det, se [Et bilde som mal](#a-picture-as-template).
 :::
 
@@ -205,6 +217,8 @@ Når ingenting er valgt, forskyver [[Ctrl]] og piltastene den også: en tidel av
 Når ingenting er valgt, kan du dobbeltklikke på et tomt sted for å flytte det til midten av visningen.
 > Valget {{ui:workspace.doubleClickCentersView}} i innstillingene slår av dette dobbeltklikket.
 :::
+
+= {{ui:sketch.showMeasurements}} skjuler og viser linjelengder, vinkler og punktkoordinater i skissen.
 
 ::: Mål
 Klikk på en linje eller et punkt.
@@ -257,6 +271,9 @@ Et hjørne viser ingen vinkel der en kurve møter det, eller der mer enn to linj
 
 ## Avrunde eller fase hjørner
 
+= {{ui:sketch.chamferCorner}}: kutter et hjørne av omrisset på skrå.
+= {{ui:sketch.filletCorner}}: runder av et hjørne av omrisset med den valgte radiusen.
+
 Klikk på et hjørnepunkt og velg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}}. Et lite felt dukker opp for {{ui:sketch.filletRadius}} eller {{ui:sketch.chamferDistance}}. Skriv inn størrelsen og bekreft med haken. Dette fungerer for hjørner mellom to rette linjer. Feltet starter med størrelsen du brukte sist, hver for seg for avrunding og fas, så neste hjørne får det samme med et klikk og [[Enter]].
 
 Flere hjørner på én gang fungerer også: velg dem med [[Shift]] og et klikk på hvert, eller dra en ramme rundt dem, og velg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}} fra linjen som dukker opp. Alle får samme radius eller avstand. Der to valgte hjørner deler en side, tar hvert av dem høyst 45 % av den, slik at et rektangel som avrundes hele veien rundt, blir likt i alle hjørner. Punkter som ikke er et hjørne mellom to rette linjer, blir utelatt, og meldingen sier hvor mange. En ramme rundt en hel form, eller et klikk inni den, velger hjørnene og linjene sammen, og linjen tilbyr da {{ui:sketch.curveLine}} og {{ui:sketch.straightenLine}} for alle de valgte linjene ved siden av hjørneverktøyene.
@@ -265,6 +282,8 @@ Flere hjørner på én gang fungerer også: velg dem med [[Shift]] og et klikk p
 
 ## Speiling
 
+= Speiler en kopi av de merkede punktene og linjene over en loddrett eller vannrett akse, eller over en rett linje.
+
 Velg punkter og linjer (klikk, [[Shift]] og klikk, eller dra en ramme rundt dem) og klikk på {{ui:sketch.mirror}} på linjen. Velg deretter aksen: {{ui:sketch.mirrorLeftRight}} speiler over den loddrette aksen gjennom midten av platen, {{ui:sketch.mirrorTopBottom}} over den vannrette, og {{ui:sketch.mirrorAcrossLine}} over en rett linje i skissen som du klikker på etterpå. Kopien legges til på den andre siden mens originalen blir stående; ingenting er koblet sammen, så du kan endre hver av dem for seg. Punkter som ligger på aksen, deles, slik at et halvt omriss der endene sitter på aksen, blir til ett lukket omriss: tegn halvparten av en brakett, velg den, speil den og lag legemet. En konstruksjonslinje egner seg godt som akse. [[Esc]] avbryter.
 
 ## Konstruksjonslinjer
@@ -272,7 +291,7 @@ Velg punkter og linjer (klikk, [[Shift]] og klikk, eller dra en ramme rundt dem)
 En konstruksjonslinje hjelper deg med å plassere punkter uten å bli en del av legemet. Den tegnes stiplet og teller aldri som omriss: du kan dra den så langt utenfor formen du vil, uten at legemet vokser.
 
 - Slå på {{ui:sketch.construction}} ([[6]]) i gruppen {{ui:sketch.group.draw}}. Nye linjer, også de du taster inn med mål, blir da konstruksjonslinjer. Knappen bytter tilbake til vanlige linjer.
-- En linje du allerede har tegnet, blir en konstruksjonslinje når du klikker på den og velger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gjør den til en vanlig linje igjen. Dette fungerer også for flere valgte linjer eller en hel valgt form (dra en ramme eller trykk [[Ctrl]]+[[A]]): ett klikk gjør om alle valgte linjer i ett angresteg.
+- En linje du allerede har tegnet, blir en konstruksjonslinje når du klikker på den og velger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gjør den til en vanlig linje igjen. Dette fungerer også for flere valgte linjer eller en hel valgt form (dra en ramme eller trykk [[Ctrl]]+[[A]]): ett klikk gjør om alle valgte linjer i ett angresteg. Tegner du en vanlig linje fra den ene enden av en konstruksjonslinje til den andre, overtar den plassen.
 - Nye punkter fester seg der en konstruksjonslinje krysser en annen linje – en blå ring viser det – og til endene på konstruksjonslinjen. Slik plasserer du et hjørne på en midte, i en fast avstand fra en kant eller i et kryss, uten å regne.
 - Nye punkter fester seg også til midten av hver rette linje i skissen, til sentrum av hver sirkel og hvert avrundede hjørne, og til midten av sidene på en boks som vises under. Et punkt som dras, ignorerer midten av sine egne linjer.
 - Et utvalg du drar, fester seg med både midten og sine egne punkter: de lander på endene, hjørnene og midtpunktene til de andre linjene, på sentrum av sirkler og andre lukkede omriss, der konstruksjonslinjer krysser, og på hjørnene til et legeme under; en blå ring viser hvor. En form som plasseres eller dras inn fra {{ui:sketch.addShape}}, lander også med midten sin på disse punktene. Hold inne [[Alt]] for bare å følge rutenettet.
@@ -281,10 +300,14 @@ En konstruksjonslinje hjelper deg med å plassere punkter uten å bli en del av 
 
 ## Lage et legeme av skissen
 
-Klikk på {{ui:sketch.finishSketch}}. Omrisset står som et legeme på arbeidsplanet. I innstillingene til legemet endrer du høyde, farge og alt annet på samme måte som for enhver annen form. Når du endrer størrelsen på det, bygger layerling det på nytt fra skissen et øyeblikk senere, og skissen vokser med. Slik forblir det et eksakt legeme som tåler fasing og avrunding, og neste gang du redigerer det, har skissen samme størrelse som legemet har.
+Ved ekstrudering kan du stille inn {{ui:sketch.extrudeHeight}} i linjen øverst på forhånd (10 mm som standard; når du redigerer et eksisterende legeme, står dagens høyde der). Klikk på {{ui:sketch.finishSketch}}. Omrisset står som et legeme på arbeidsplanet. I innstillingene til legemet endrer du høyde, farge og alt annet på samme måte som for enhver annen form. Når du endrer størrelsen på det, bygger layerling det på nytt fra skissen et øyeblikk senere, og skissen vokser med. Slik forblir det et eksakt legeme som tåler fasing og avrunding, og neste gang du redigerer det, har skissen samme størrelse som legemet har.
 En skisse uten innhold blir rett og slett lukket av {{ui:sketch.finishSketch}}, akkurat som av {{ui:sketch.cancel}}. Hvis du åpnet skissen til et legeme og slettet alt inni den, fjerner {{ui:sketch.finishSketch}} legemet; Angre henter det tilbake. Hvis omrisset ikke er lukket, sier meldingen fra om det, og de åpne endene får en rød ring rundt seg til du endrer skissen.
 
+Flere omriss i én skisse blir til ett legeme; {{ui:editor.tool.ungroup}} eller {{ui:inspector.separateParts}} lager et eget legeme av hvert omriss. Gjør helst dette før du avrunder kanter, slik at hver del beholder sin egen skisse.
+
 Hvert lukkede omriss må være entydig. Hvis tre eller flere linjer møtes slik at dette blir uklart, for eksempel to hjørner i et rektangel som er forbundet med en ekstra vei, bygger ikke {{ui:sketch.finishSketch}} noe: disse punktene får en rød ring rundt seg til du sletter de overflødige linjene der. To omriss som bare deler ett enkelt punkt, går helt fint. Linjer som ikke tilhører noe lukket omriss, som en ende som stikker ut, blir ikke en del av legemet, og meldingen sier hvor mange slike det var. En side uten lengde, som oppstår ved at et punkt dras oppå nabopunktet, faller bort av seg selv.
+
+= {{ui:sketch.showPartEdges}} veksler mellom å vise alle kanter fra andre legemer på skisseplanet, bare svake omriss eller skjule dem.
 
 Hvis arbeidsplanet ligger på siden av et legeme, tegner du slik du ser på den siden: opp i skissen er opp på det ferdige legemet også. Det svake omrisset av legemet i skissevisningen viser hvor det står. Hvis arbeidsplanet skjærer gjennom et legeme, viser skissevisningen i stedet omrisset av det snittet, slik at et hult legeme vises som en ring og du kan rette inn skissen etter veggene. Et punkt du setter eller drar nær et hjørne på disse omrissene, fester seg nøyaktig til det; en liten blå ring viser det. Slik tar du kanter fra andre legemer inn i skissen, selv når arbeidsplanet ikke ligger nøyaktig på dem. For å tegne langs eksisterende arbeid slår du på {{ui:sketch.showPartEdges}} (knappen med lagene blant visningsknappene til venstre): da tegnes alle kantene til legemene tynt og svakt på skisseplanet, som om du så gjennom dem, uansett hvilken høyde de ligger i. Et plan som står loddrett, for eksempel satt på en frontflate, viser frontvisningen på denne måten. Valget huskes i nettleseren.
 Knappen med lagene på visningslinjen har tre tilstander: delene med alle kantene sine, bare de svake omrissene deres, eller helt utelatt når de bare er i veien; deler som er utelatt, festes det ikke til. Et punkt du tegner eller drar nær høyden eller siden til et annet punkt i skissen, retter seg inn etter det, og en stiplet blå linje viser det; [[Alt]] holder punktet bare på rutenettet. Et klikk inni rammen rundt et utvalg, utenfor linjene, slipper utvalget, slik at du ikke trenger å zoome ut for å finne et tomt sted.
@@ -342,6 +365,8 @@ Ved rotasjon er streken en tynn vegg: tegn veggen til en vase eller en kopp som 
 
 Du kan også stille inn streken uten å åpne skissen: i egenskapene til et skisselegeme velger du {{ui:prop.sketchFill.area}}, {{ui:prop.sketchFill.outside}}, {{ui:prop.sketchFill.inside}} eller {{ui:prop.sketchFill.center}} under {{ui:prop.sketchFill}}, sammen med {{ui:prop.sketchLineWidth}} og {{ui:sketch.strokeJoin}}. Legemet bygges på nytt med én gang, der det står. Dette tilsvarer fylltypene ved SVG-import i Tinkercad: standard, ytterlinje og innerlinje. Valget {{ui:prop.sketchFill.grow}} beholder området fylt og utvider det med linjebredden hele veien rundt, med skarpe, runde eller fasede hjørner: for eksempel et bunnlag under en logo til flerfarget utskrift, der bare strek utenfor ville gitt en ring. Valget {{ui:prop.sketchFill.shrink}} gjør det motsatte: området forblir fylt og kanten flyttes innover med linjebredden hele veien rundt, inkludert hull (de blir større). Bruk begge på kopier av samme skisse for en pasning: hullet i sin tegnede størrelse, og delen som skal gjennom det satt til {{ui:prop.sketchFill.shrink}} med 0,5 mm – eller en vegg inni en form skåret fra det samme omrisset. En bredde større enn omrisset tillater, gir ingenting igjen. I strekvinduet i skissen står de samme to valgene under {{ui:sketch.strokeAlign}}. Med en linje utenfor, innenfor eller midtstilt gjør {{ui:prop.sketchCuttingEdge}} veggen skarp på toppen: toppen smalner inn til denne bredden med 45° fas på begge sider, som på en pepperkakeform. 0 gir flat topp; eggen beholdes når du endrer linjebredden.
 
+![{{ui:prop.sketchFill}}](shot:tool-sketch-fill)
+
 {{ui:prop.sketchSilhouette}} utelater alle omriss som ligger inni et annet: hull og alt som ligger i dem. Bare det ytterste omrisset blir igjen. Sammen med {{ui:prop.sketchFill.outside}} gir dette en pepperkakeform: importer en SVG to ganger, én gang med silhuetten som område til bunnen og én gang med silhuetten og 1 til 2 mm strek utenfor som vegg. Bryteren finnes også i vinduet {{ui:sketch.stroke}} i skissemodus.
 
 Avrundinger og faser på kantene forsvinner når legemet bygges på nytt. {{ui:inspector.taper}} og {{ui:inspector.twist}} blir værende; en koning vokser eller krymper sammen med omrisset.
@@ -386,13 +411,14 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 
 | Tast | Virkning |
 | --- | --- |
-| [[Esc]] | legg fra deg notatverktøyet; ellers legg fra deg verktøyet (tilbake til {{ui:sketch.select}}), og tøm deretter utvalget |
-| [[Delete]] | slett det valgte elementet |
+| [[Esc]] | legg fra deg notatverktøyet; ellers avslutt den påbegynte linjen, og legg så fra deg verktøyet (tilbake til {{ui:sketch.select}}), og tøm deretter utvalget |
+| [[Delete]], [[Backspace]] | slett det valgte elementet |
 | [[Ctrl]]+[[C]] | kopier utvalget |
 | [[Ctrl]]+[[X]] | klipp ut utvalget |
 | [[Ctrl]]+[[V]] | lim inn |
 | [[Ctrl]]+[[D]] | dupliser utvalget |
 | [[Ctrl]]+[[Z]] | angre |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | gjør om |
 | [[Ctrl]]+[[A]] | velg alle punkter og linjer |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | mens du tegner: fest linjen i trinn på 15°; mens du drar: hold bevegelsen langs én akse |

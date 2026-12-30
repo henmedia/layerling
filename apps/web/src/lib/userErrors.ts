@@ -28,7 +28,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // A .lyl file that cannot be opened (lylProject.ts): saved by a newer layerling, something else altogether, or cut short.
   { pattern: /requires a newer layerling/, key: "error.lylNewer" },
   { pattern: /^This file is not a layerling project$|^\.lyl file is not a valid package$|^\.lyl package is missing project\.json$/, key: "error.lylForeign" },
-  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$/, key: "error.lylDamaged" },
+  { pattern: /^\.lyl file is empty$|^\.lyl package (is missing its ZIP directory$|directory (is|entry is) (truncated|malformed)$)|^(project\.json|Legacy JSON project) is malformed$|^project\.json has an invalid |^Could not expand \.lyl package:|^'[^']+' (is damaged|holds more than its directory says)$|failed its integrity check$|^Imported mesh contains an invalid |^A (?:derived mesh|display edge) (?:asset )?(?:has an invalid|exceeds the supported|is truncated or malformed|contains an invalid|is missing)/, key: "error.lylDamaged" },
   // Saving a design in the browser (page.tsx): too big for the project file, or no room left
   { pattern: /exceeds the (?:64 MB|512 MB|1 GB) project file limit|too many stored assets for the project format|too many undo states for the project format/i, key: "error.projectTooLarge" },
   // One mesh, one body's edges or one stored file too big for the format: the history is not what is in the way.
@@ -55,27 +55,27 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Finish the current action before opening the history view/i, key: "error.finishBeforeHistory" },
   // CAD kernel: stored and rebuilt bodies
   { pattern: /could not be restored as a valid solid|Stored B-Rep data is truncated or incomplete/i, key: "error.storedBodyRestore" },
-  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|latch|rib|pipe clamp|grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook(?:, slot back, slot peg or snap peg)?|building part|building brick|egg|braille|energy chain piece|shaped cylinder|turning knob|marble track) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
+  { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|latch|rib|pipe clamp|grating platform|lattice tower|panel scale|entry stairs|caged ladder|picture frame|pattern plate|wall hook(?:, slot back, slot peg or snap peg)?|building part|building brick|egg|braille|energy chain piece|shaped cylinder|turning knob|shelf connector|pipe fitting|marble track) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
   // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).
   { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
   { pattern: /The rounded ends of the box frame are not valid|The bore's (flat lies|splines lie) outside it|The splined bore did not close into a valid solid|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
-  { pattern: /The (grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|snap peg|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
+  { pattern: /The (grating platform|lattice tower|entry stairs|caged ladder|picture frame|pattern plate|wall hook|snap peg|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
   // Building bricks (brickSolid.ts) and the Wall-System slot back and slot peg (skadisSolid.ts)
   { pattern: /The braille (text has no dots and no plate|(dots|plate) came out as no solid)/i, key: "error.solidNotValid" },
   { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back(?:'s slot)?|peg) came out as \d+ solids|The [\w' -]{1,40} came out as \d+ solids or is not valid/i, key: "error.solidNotValid" },
-  { pattern: /The (screw boss|snap-fit|latch|rib|pipe clamp|wall hook, slot back, slot peg or snap peg|building brick|egg|braille|shaped cylinder|turning knob|marble track) is not a valid solid|The marble track (sewed into \d+ shells|came out as \d+ solids)|The (screw boss|rib|gusset|pipe clamp|latch)[\w' -]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
+  { pattern: /The (screw boss|snap-fit|latch|rib|pipe clamp|wall hook, slot back, slot peg or snap peg|building brick|egg|braille|shaped cylinder|turning knob|shelf connector|pipe fitting(?: coupler)?|marble track|panel scale) is not a valid solid|The panel scale (has no height|has no solids|arc could not be joined)|The lattice tower came out as \d+ solids|The marble track (sewed into \d+ shells|came out as \d+ solids)|The (screw boss|rib|gusset|pipe clamp|latch|shelf connector|pipe fitting)[\w' -]{0,40} came out (?:as \d+ solids|with \d+ collar faces)|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   // Energy chain exact pieces (energyChainSolid.ts)
   { pattern: /An energy chain layer has no height/i, key: "error.primitiveDimensions" },
-  { pattern: /The egg's [\w' -]{1,40} (came out as \d+ (?:shells|solids)|has no single cone for its thread)|A half of the egg is not a valid solid/i, key: "error.solidNotValid" },
+  { pattern: /The egg's [\w' -]{1,40} (came out as \d+ (?:shells|solids)|has no single cone for its thread|is not a valid solid)|The egg's open wall has too many cells for an exact CAD body|A half of the egg is not a valid solid/i, key: "error.solidNotValid" },
   { pattern: /The energy chain piece (came out as \d+ solids|is not a valid solid)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The worm wheel's throat measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
   { pattern: /(gear|rack|Hirth joint)( with its bore)? came out as|The throated worm wheel came out as|The pulley body with its shaft bore is not a valid solid|The bored thread body is not a valid solid|The pulley [\w -]{1,40} came out as/i, key: "error.solidNotValid" },
   // Measures a profile cannot be built from (cadProfileSolid.ts): an outline, a loft, a sweep path or a polyhedron that does not hold together.
-  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A straight sweep piece has no length|The polyhedron needs at least four faces|A polyhedron face (needs at least three corners|has an invalid corner)/i, key: "error.primitiveDimensions" },
+  { pattern: /The profile (has no height|has no outline|outline (is incomplete|has an invalid|has a zero-length|is not closed))|A profile arc does not meet|The loft's (point is not a number|top does not match|(bottom|top) lip is not valid)|A section of the loft does not match|A loft to a point (needs|cannot)|The sweep has no centre line|A sweep (piece|bend)|A (?:straight|revolved) sweep piece has (?:no length|an invalid outer profile)|The polyhedron needs at least four faces|A polyhedron face (needs at least three corners|has an invalid corner)/i, key: "error.primitiveDimensions" },
   { pattern: /(loft|sweep|swept|tapered)[\w' ]{0,40} did not (become|close|make)|moved outlines are not a valid face|The moved surfaces do not close|(elliptical arc|half ellipse) differently than expected|The profile did not become one solid|^sweep:invalid|letter could not be widened|moved curve of the widened text|widened text(?:'s curves did not keep| (has no letters|is not a valid solid|does not keep))/i, key: "error.solidNotValid" },
   { pattern: /Gridfinity [\w' ]+ came out as|Gridfinity bin's [\w ]+ could not be (cut|joined)/i, key: "error.solidNotValid" },
   { pattern: /thread's \w+ has no tiers|tapered thread narrows to its axis/i, key: "error.measuresOutOfRange" },
@@ -123,6 +123,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Timed out waiting for the CAD worker/i, key: "status.computeTimedOut" },
   { pattern: /The CAD worker could not start|The CAD worker was closed|The CAD worker is not ready|The CAD worker rejected the request|CAD worker could not start/i, key: "edge.errorWorkerFailed" },
   { pattern: /The surface texture took too long/i, key: "status.computeTimedOut" },
+  { pattern: /Compressing the design timed out/i, key: "status.computeTimedOut" },
   { pattern: /The surface texture worker stopped/i, key: "edge.errorWorkerRestarted" },
   { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${shownNumber(Number(m[1]))} mm` }) },
   { pattern: /cannot be filleted together/i, key: "edge.errorFilletTogether" },
@@ -209,6 +210,11 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /3MF file is empty \(0 bytes\)/i, key: "error.threemfZeroBytes" },
   { pattern: /3MF file (does not contain|contains no readable)/i, key: "error.threemfEmpty" },
   { pattern: /^3MF /i, key: "error.threemfBroken" },
+  { pattern: /^Binary DXF files are not supported$/i, key: "status.importDxfBinary" },
+  { pattern: /^The DXF holds no closed outline$/i, key: "status.importDxfEmpty" },
+  { pattern: /^The DXF file is too complex$/i, key: "status.importDxfTooComplex" },
+  { pattern: /^The DXF file could not be read$/i, key: "status.importUnreadable" },
+  { pattern: /The requested file could not be read|^NotReadableError$/i, key: "status.importUnreadable" },
   { pattern: /Could not read STEP/i, key: "error.stepRead" },
   { pattern: /STEP file has no solid geometry/i, key: "error.stepNoSolid" },
   { pattern: /STEP export failed/i, key: "error.stepExport" },
@@ -279,7 +285,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /as a mesh it only gets plain walls inward/i, key: "shell.errorHollowGrid", values: (m) => ({ settings: hollowGridSettings(m.input ?? "") }) },
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
-  { pattern: /The halves of this egg are hollow already/i, key: "shell.errorHalvesHollow", values: () => ({ field: t("prop.bentTubeWall") }) },
+  { pattern: /The halves of this egg are hollow already/i, key: "shell.errorHalvesHollow", values: () => ({ field: t("prop.bentTubeWall"), openWall: t("shell.openWall") }) },
   { pattern: /The sketch is read otherwise than when this body was built/i, key: "status.revolveSettingsFailed" },
   { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
   { pattern: /The wall cannot be built round this body with this clearance/i, key: "shell.errorClearance" },
@@ -395,7 +401,7 @@ export function localizedError(raw: string): string {
  */
 export function localizedThrownError(error: unknown, fallback?: string): string {
   if (isProgramLoadError(error)) return t("error.programPartLoadFailed");
-  if (error instanceof Error || (typeof error === "object" && error !== null && typeof (error as { name?: unknown }).name === "string")) {
+  if (error instanceof Error || (typeof error === "object" && error !== null && (typeof (error as { name?: unknown }).name === "string" || typeof (error as { message?: unknown }).message === "string"))) {
     const name = (error as { name?: string }).name ?? "";
     const message = typeof (error as { message?: unknown }).message === "string" ? (error as { message: string }).message : "";
     const raw = name === "QuotaExceededError" && !/quota/i.test(message)

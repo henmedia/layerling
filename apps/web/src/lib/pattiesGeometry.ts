@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { DirectedEdgeTable } from "@/lib/edgeTable";
 import {
   DEFAULT_PATTIES_DEPTH,
   DEFAULT_PATTIES_HEIGHT,
@@ -92,24 +93,32 @@ export function pattiesFaceTriangles(outline: PattiesLoop, holes: PattiesLoop[])
 
   // The edges of the face itself: the outline the way it runs, the holes the other way round.
   const count = points.length;
-  const key = (a: number, b: number) => a * count + b;
-  const border = new Set<number>();
+  const border = new DirectedEdgeTable(count);
   let start = 0;
   loops.forEach((loop, index) => {
     for (let i = 0; i < loop.length; i += 1) {
       const a = start + i, b = start + ((i + 1) % loop.length);
-      border.add(index === 0 ? key(a, b) : key(b, a));
+      if (index === 0) border.slot(a, b);
+      else border.slot(b, a);
     }
     start += loop.length;
   });
 
-  const order = points.map((_, index) => index).sort((a, b) => points[a].x - points[b].x);
-  const xs = order.map((index) => points[index].x);
+  // Only sorted when an unmatched edge actually needs collinear points split into it.
+  let order: number[] | null = null;
+  let xs: Float64Array | null = null;
+  const ensureSorted = () => {
+    if (order) return;
+    order = points.map((_, index) => index).sort((a, b) => points[a].x - points[b].x);
+    xs = new Float64Array(count);
+    for (let i = 0; i < count; i += 1) xs[i] = points[order[i]].x;
+  };
   const firstFrom = (x: number) => {
-    let low = 0, high = xs.length;
+    const arr = xs!;
+    let low = 0, high = arr.length;
     while (low < high) {
       const mid = (low + high) >> 1;
-      if (xs[mid] < x) low = mid + 1;
+      if (arr[mid] < x) low = mid + 1;
       else high = mid;
     }
     return low;
@@ -121,9 +130,13 @@ export function pattiesFaceTriangles(outline: PattiesLoop, holes: PattiesLoop[])
     const length = Math.hypot(dx, dy);
     const found: { index: number; t: number }[] = [];
     if (length < 1e-9) return found;
+    ensureSorted();
+    const arr = xs!;
+    const ord = order!;
     const slack = 1e-7;
-    for (let i = firstFrom(Math.min(p.x, q.x) - slack); i < xs.length && xs[i] <= Math.max(p.x, q.x) + slack; i += 1) {
-      const index = order[i];
+    const maxX = Math.max(p.x, q.x) + slack;
+    for (let i = firstFrom(Math.min(p.x, q.x) - slack); i < arr.length && arr[i] <= maxX; i += 1) {
+      const index = ord[i];
       if (index === a || index === b) continue;
       const r = points[index];
       const off = Math.abs((r.x - p.x) * dy - (r.y - p.y) * dx) / length;
@@ -135,11 +148,11 @@ export function pattiesFaceTriangles(outline: PattiesLoop, holes: PattiesLoop[])
   };
 
   for (let pass = 0; pass < 12; pass += 1) {
-    const edges = new Set<number>();
+    const edges = new DirectedEdgeTable(triangles.length * 3);
     for (const [a, b, c] of triangles) {
-      edges.add(key(a, b));
-      edges.add(key(b, c));
-      edges.add(key(c, a));
+      edges.slot(a, b);
+      edges.slot(b, c);
+      edges.slot(c, a);
     }
     let changed = false;
     const next: Triangle[] = [];
@@ -147,7 +160,7 @@ export function pattiesFaceTriangles(outline: PattiesLoop, holes: PattiesLoop[])
       let cut = false;
       for (let side = 0; side < 3 && !cut; side += 1) {
         const a = triangle[side], b = triangle[(side + 1) % 3], c = triangle[(side + 2) % 3];
-        if (border.has(key(a, b)) || edges.has(key(b, a))) continue;
+        if (border.find(a, b) >= 0 || edges.find(b, a) >= 0) continue;
         const on = between(a, b);
         if (!on.length) continue;
         const stops = [a, ...on.map((entry) => entry.index), b];

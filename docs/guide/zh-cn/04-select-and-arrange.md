@@ -183,10 +183,10 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
    - **{{ui:holePattern.wall}}：** 同一距离的另一种说法：相邻两个孔之间留下的壁，也就是打印件中的壁厚。设定它，中心距会随之变化（矩形和槽孔的行距也一样），反之亦然。对于六边形、矩形和槽孔，layerling 测量它们边缘之间的最短距离。
    - **{{ui:holePattern.arrangement}}：** {{ui:holePattern.arrangement.grid}} 将孔排成行与列。{{ui:holePattern.arrangement.staggered}} 将每隔一行错开半个间距，并让行更靠近，使每个孔到相邻孔的距离相同——用于六边形时便形成蜂窝。
    - **{{ui:holePattern.perRow}}**和**{{ui:holePattern.rowCount}}**用于在平面上以{{ui:holePattern.arrangement.grid}}或{{ui:holePattern.arrangement.staggered}}排列时指定数量：0 表示能放多少放多少。交错排列时每隔一行少一个孔，因此 10 和 5 得到 10、9、10、9、10，共 48 个孔。孔以中部为中心排列，不会被边缘切掉；放不下全部时面板会提示。行沿面的较长边排列。
-   - **{{ui:holePattern.arrangement.perimeter}}：** 改为沿面的外边缘放一圈孔，向内缩进 {{ui:holePattern.margin}}——比如盖子或板子四周的螺钉孔。{{ui:holePattern.perimeterBy}} {{ui:holePattern.perimeterBy.spacing}} 大致保持间距，{{ui:holePattern.perimeterBy.count}} 则设定 {{ui:holePattern.perimeterCount}}；两种方式都会把间距调匀，让这一圈无缝闭合。{{ui:holePattern.perimeterCorners}}（默认开启）在每个角放一个孔，并把角之间的每条边均匀分配。在圆形面上，或取消勾选时，孔从顶部开始均匀绕一圈，{{ui:holePattern.perimeterStart}} 可沿边缘移动整圈孔。
+   - **{{ui:holePattern.arrangement.perimeter}}：** 改为沿面的外边缘放一圈孔，向内缩进 {{ui:holePattern.margin}}——比如盖子或板子四周的螺钉孔。{{ui:holePattern.perimeterBy}} {{ui:holePattern.perimeterBy.spacing}} 大致保持间距，{{ui:holePattern.perimeterBy.count}} 则设定 {{ui:holePattern.perimeterCount}}；两种方式都会把间距调匀，让这一圈无缝闭合。{{ui:holePattern.perimeterCorners}}（默认开启）在每个角放一个孔，并把角之间的每条边均匀分配。在圆形面上，或取消勾选时，孔从顶部开始均匀绕一圈，{{ui:holePattern.perimeterStart}} 可沿边缘移动整圈孔。边距只从外边缘算起，因此这圈孔会随边距向内移动，例如在法兰上。孔与面的内侧边缘（开口或凸起部分的根部）至少保持 0.4 mm；做不到的孔会被省略，窗口会显示有多少个。
    - **{{ui:holePattern.arrangement.random}}：** 在面或圆形侧壁上随机散布孔，数量由 {{ui:holePattern.perimeterCount}} 决定。此时 {{ui:holePattern.spacing}} 是任意两个孔之间的最小距离，在侧壁上按绕行较短的一侧测量。需要时会把它调大，因此无论孔如何旋转，在面上都不会彼此重叠。{{ui:holePattern.randomSeed}} 决定孔的位置：相同的数字加上相同的设置会再次得到相同的孔，旁边的骰子（{{ui:holePattern.randomSeedNew}}）则另选一个。如果放不下这么多孔，就会少生成一些，窗口会显示实际数量。{{ui:holePattern.randomSizeSpread}} 和 {{ui:holePattern.randomTurnSpread}} 让各个孔互不相同，适合不应该看起来一模一样的凸点、石头或树木：每个孔最多缩小或放大这个百分比，并向任一方向最多旋转这个角度。初始值为 0 时，所有孔都相同。间距和边距按最大的孔计算，因此差异大时能放下的孔更少。孔的深度不变；自选形状则整体缩放，高度也一起变化。{{ui:shape.counterbore}}和{{ui:shape.countersink}}的大小不变；{{ui:holePattern.form.round}}和{{ui:holePattern.form.teardrop}}不旋转。
    - **{{ui:holePattern.centerHole}}：** 用于 {{ui:holePattern.arrangement.perimeter}} 和 {{ui:holePattern.mode.mounting}} 选项卡（不适用于 19 英寸机架）。勾选后，在面的中间再加一个与其他孔相同的孔——比如花盆底部的排水孔。它不计入孔数。对于普通的圆孔、方孔、六边形孔和水滴形孔，可以用 {{ui:holePattern.centerHoleOwnSize}} 单独设定 {{ui:holePattern.centerHoleSize}}。如果面的中间是空的，或者这个孔会离其他孔太近，就不会生成，并有一行提示说明。
-   - **{{ui:holePattern.margin}}：** 孔与面边缘之间的净距离。只有完全位于“面减去此边距”范围内的孔才会生成；任何会超出该范围的孔都会被略过。面中的开口周围也会保留此边距。边距为 0 时，网格或错位排列中的普通通孔会被边缘截断，而不是被略过，因此格栅或蜂窝可以一直延伸到边缘（只会擦到边缘的孔仍会被略过；沉头柱孔、沉头锥孔、盲孔、自定形状和圆形侧壁仍限于面内）。字段下方有一行说明。
+   - **{{ui:holePattern.margin}}：** 孔与面边缘之间的净距离。只有完全位于“面减去此边距”范围内的孔才会生成；任何会超出该范围的孔都会被略过。面中的开口周围也会保留此边距。边距为 0 时，网格或错位排列中的普通通孔会被边缘截断，而不是被略过，因此格栅或蜂窝可以一直延伸到边缘（只会擦到边缘的孔仍会被略过；沉头柱孔、沉头锥孔、盲孔、自定形状和圆形侧壁仍限于面内）。字段下方有一行说明。使用{{ui:holePattern.arrangement.perimeter}}时，边距只从外边缘算起。
    - **{{ui:holePattern.edgeBorder}}：** 仅在边距为 0 时显示，范围 0 到 10 mm。大于 0 时，沿边缘和面上的开口周围保留这么宽的实心边框，孔在边框开始处被截断，因此边缘平整。边框是一个独立实体（“Frame”），厚度与面后面的实体相同，并与打孔后的实体编成一组。在铺设孔格的各种方式中，选用留下比孔间壁更细的窄条最少的那一种；一行提示会统计剩下的窄条数量，稍微改变大小或间距可以让它们移位。
    - **{{ui:holePattern.topLayer}}：** 用于平面和普通孔。勾选后给出 {{ui:holePattern.topLayerThickness}}（初始为 1 mm）和 {{ui:holePattern.topLayerColor}}：孔只穿过这一层。单击“创建”后，实体变成由两个实体组成的捆绑：一个是所选颜色的网格（如有边框也包含在内），另一个是去掉网格后的实体，保持自身颜色，下部实心，并把网格的孔填满到表面。这样表面是平的，面朝下打印时两种颜色都从最初几层开始，无需架桥，孔格中也不需要支撑。3MF 中两者为各自颜色的独立实体。
    - **{{ui:holePattern.depth}}：** {{ui:holePattern.depth.through}}（默认）会切穿整面壁。使用 {{ui:holePattern.depth.custom}} 时，以毫米为单位给出深度，例如用于凹槽。带锥形沉孔或沉孔的通孔，可以用 {{ui:holePattern.headOnFarSide.countersink}} 或 {{ui:holePattern.headOnFarSide.counterbore}} 把头部放到墙的内侧，例如从里面拧紧的盒子：孔的位置不变，只穿过这面墙。
@@ -210,6 +210,8 @@ AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事�
 
 热熔螺纹嵌件用烙铁压入塑料零件，为螺丝提供不会磨损的螺纹。{{ui:threadInsert.title}} 会在你点击的位置打出所需的孔，并先告诉你零件在那里的材料是否足够。只选中一个实体，打开形状库，在 {{ui:library.section.holes}} 下单击 {{ui:threadInsert.title}}。也可以用 [[Ctrl]]+[[K]] 找到它。与其他形状不同，它不能拖入设计，因为它作用于你选中的实体。
 
+![{{ui:threadInsert.title}}](shot:tool-shape-thread-insert)
+
 1. 在窗口中选择 {{ui:threadInsert.size}}：M2 至 M8、较短的 M3、M4 和 M5，或 1/4-20。选 {{ui:threadInsert.custom}} 时，输入孔径和嵌件长度；孔周围必须保留的壁厚由孔径决定。窗口会显示孔的直径和深度以及这个壁厚。
 2. 单击零件上的位置。平面可以，圆柱或圆管的外侧壁也可以；其他曲面会被拒绝并给出提示。圆环显示孔：当零件在孔旁的壁厚和孔后的深度都满足嵌件的需要时为绿色，其中任何一项不足时为红色。红色会说明是哪一项、差多少，以及孔周围的零件需要多宽。
 3. 在零件上拖动即可移动圆环，也可以在 {{ui:threadInsert.position}} 下输入到平面左边缘和下边缘的距离。{{ui:threadInsert.center}} 会把它放到面的中心，紫色标记显示该中心。每次移动都会重新测量。 {{ui:threadInsert.corner}} 选择距离从哪个角算起，{{ui:threadInsert.allCorners}} 会按这些距离在四个角各做一个。{{ui:magnetPocket.title}} 窗口也有这两项；四个都做时，与该面相接的零件不会得到凹槽。
@@ -221,9 +223,9 @@ AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事�
 
 涂装模型的人常在多件式人偶的关节里嵌入小圆磁铁来代替胶水：这样上色和寄送时都能拆开；盒子和盖子也可以这样吸住。{{ui:magnetPocket.title}} 工具会挖出磁铁槽：深度等于磁铁加 0.2 毫米，让磁铁刚好低于表面；下方再挖一个较窄的胶槽，让胶水有地方去，磁铁搁在台阶上，不会滑进空心打印件里。槽和胶槽合起来就像一顶倒过来的礼帽。选中一个实体，打开形状库，在 {{ui:library.section.holes}} 下点击 {{ui:magnetPocket.title}}，或用 [[Ctrl]]+[[K]] 搜索。
 
-1. 选择 {{ui:magnetPocket.size}}，从 2 × 1 到 12 × 3 毫米，或输入磁铁的直径和高度。{{ui:magnetPocket.gap}} 是磁铁四周每侧的间隙，默认 0.1 毫米。{{ui:magnetPocket.well}} 默认开启。窗口会显示磁铁槽的尺寸。{{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}：磁铁贴着六个平边，边角留出空间给胶水。小于 0 时（最低 -0.3 毫米），磁铁槽比磁铁略小，不用胶水也能固定磁铁。很多磁铁比标称尺寸略小，请先用卡尺量一下，再打印一个小样试试松紧。{{ui:magnetPocket.chamfer}} 把开口边缘做成 45° 斜面，让磁铁更容易放入。
+1. 选择 {{ui:magnetPocket.size}}，从 2 × 1 到 12 × 3 毫米，或输入磁铁的直径和高度。{{ui:magnetPocket.gap}} 是磁铁四周每侧的间隙，默认 0.1 毫米，形状为 {{ui:holePattern.form.hexagon}} 时默认 -0.05 毫米；编辑器打开期间，每种形状各自保留自己的值。{{ui:magnetPocket.well}} 默认开启。窗口会显示磁铁槽的尺寸。{{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}：磁铁贴着六个平边，边角留出空间给胶水。小于 0 时（最低 -0.3 毫米），磁铁槽比磁铁略小，不用胶水也能固定磁铁。很多磁铁比标称尺寸略小，请先用卡尺量一下，再打印一个小样试试松紧。{{ui:magnetPocket.chamfer}} 把开口边缘做成 45° 斜面，让磁铁更容易放入。
 2. 在零件上点击位置：平面，或圆柱、圆管的外壁，和螺纹嵌件一样。圆环显示槽的位置：绿色表示旁边有 1 毫米壁厚、后面有足够深度，红色表示不够，并说明原因。可以拖动、输入位置，或移到面的中心。
-3. {{ui:magnetPocket.both}}（默认开启）会找在此处贴着这个面、距离不超过 1 毫米的零件：关节的另一半，摆在装配位置。它会在正对面得到同样的槽，让两块磁铁对上；第二个圆环显示它，窗口里一行文字说明为什么某个零件没有槽。要点到被另一个零件挡住的面，可先隐藏那个零件：它仍会得到自己的槽。它保持隐藏，直到你重新显示它。
+3. {{ui:magnetPocket.both}}（默认开启）会找在此处贴着这个面、距离不超过 1 毫米的零件：关节的另一半，摆在装配位置。它会在正对面得到同样的槽，让两块磁铁对上；第二个圆环显示它，窗口里一行文字说明为什么某个零件没有槽。要点到被另一个零件挡住的面，可先隐藏那个零件：它仍会得到自己的槽。它保持隐藏，直到你重新显示它。窗口会记住 {{ui:magnetPocket.well}} 和 {{ui:magnetPocket.both}} 是否勾选，下次打开 layerling 时也一样。
 4. 只有点 {{ui:magnetPocket.apply}} 才会真正开槽。{{ui:threadInsert.repick}} 可另选位置。之后工具仍在零件上保持打开，可以用同一尺寸或其他尺寸开下一个槽，一个零件的所有磁铁一次就能放好；每个槽都可以单独撤销。{{ui:threadInsert.done}} 或 [[Esc]] 关闭工具。如果打开时没有选中任何东西，工具会等你点击零件。
 
 ![磁铁槽窗口：圆环标出磁铁的位置，上面的透明圆柱体也会得到同样的槽。](shot:magnet-pocket)

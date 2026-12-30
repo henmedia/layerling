@@ -64,7 +64,7 @@ Więcej: [Okno ustawień](chapter:view-and-workplane#okno-ustawien)
 
 ### Jak użyć części ponownie w innych projektach?
 
-Część, która ma trafiać do wielu projektów, zapisz w sekcji {{ui:myShapes.title}}: zaznacz ją, otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Potem wstawisz ją do dowolnego projektu kliknięciem lub przeciągnięciem. Jeśli zaznaczone części mają raczej stać się osobnym projektem, od którego zaczniesz coś nowego, użyj {{ui:newFromSelection.command}}; otwarty projekt zostaje bez zmian.
+Część, która ma trafiać do wielu projektów, zapisz w sekcji {{ui:myShapes.title}}: zaznacz ją, otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Potem wstawisz ją do dowolnego projektu kliknięciem lub przeciągnięciem. Jeśli zaznaczone części mają raczej stać się osobnym projektem, od którego zaczniesz coś nowego, użyj {{ui:newFromSelection.command}} (albo [[Shift]]/[[Ctrl]]+kliknięcia przycisku plusa); możesz zostawić otwarty projekt bez zmian, usunąć z niego skopiowane części lub od razu otworzyć nowy projekt.
 
 Więcej: [Własne kształty](chapter:shapes#wlasne-ksztalty), [Nowy projekt z zaznaczenia](chapter:shapes#nowy-projekt-z-zaznaczenia)
 
@@ -106,9 +106,15 @@ Sama przychodzi. Otwarta strona zauważa nową wersję i pokazuje kartę z nowo�
 
 Więcej: [Aktualizacje](chapter:offline-and-install#aktualizacje)
 
+### Jak uruchomić layerling na własnym komputerze lub serwerze?
+
+Dostępny jest jednoliniowy szybki start dla Windows i Mac, gotowy obraz Docker (`henmedia/layerling` w Docker Hub i `ghcr.io/henmedia/layerling` dla amd64 i arm64) oraz statyczny eksport na dowolny serwer WWW. Eksport statyczny należy umieścić w katalogu głównym adresu (nie w podfolderze i nie otwierać go bezpośrednio z dysku); z zapisywalnym folderem `store` i PHP daje też wspólne przechowywanie projektów. W Dockerze lub Node zmienna `LAYERLING_SHARED_PROJECTS_DIR` włącza wspólny magazyn na serwerze, a lokalna kopia udostępnia także mostek MCP dla narzędzi AI.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
+
 ### Jakie przeglądarki i tablety działają?
 
-Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone.
+Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone. Na tablecie długie przytrzymanie otwiera menu kontekstowe wraz z {{ui:contextMenu.selectMultiple}}, dwa palce powiększają i przesuwają widok, a {{ui:camera.touchRotate}} oraz przycisk uchwytów dotykowych na pasku widoku chronią przed przypadkowym przesuwaniem; rysik Apple Pencil lub S Pen działa dokładniej niż palec. Na iPadzie lub iPhonie zainstaluj layerling przez Udostępnij → „Dodaj do ekranu początkowego”, aby siedmiodniowa reguła Safari nie usunęła projektów.
 
 Więcej: [Palce i rysik](chapter:tablet-and-touch#palce-i-rysik)
 
@@ -120,7 +126,7 @@ Więcej: [Pasek widoku](chapter:view-and-workplane#the-view-bar)
 
 ### Moja mysz 3D nie jest wykrywana albo obraca w złą stronę. Co mogę zrobić?
 
-W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane. W Firefoksie i Safari albo z 3DxWare, sterownikiem firmy 3Dconnexion, zaznacz zamiast tego {{ui:workspace.spaceMouse3dx}}: wtedy 3DxWare porusza widokiem w każdej przeglądarce, a przyciski myszy mogą uruchamiać polecenia layerlinga, ustawione w ustawieniach 3DxWare.
+W Chrome lub Edge otwórz ustawienia, w sekcji {{ui:workspace.controls}} kliknij {{ui:workspace.spaceMouseConnect}} i wybierz urządzenie; wystarczy to zrobić raz. Niektóre myszy 3D przeglądarka znajduje także jako kontroler do gier: layerling używa wtedy takiej myszy, gdy tylko poruszysz kapslem, bez tego kliknięcia. Kierunek działający odwrotnie zaznacz pod przyciskiem; oba sposoby pamiętają zaznaczenia osobno. Dodatkowe przyciski myszy nie są używane. W Firefoksie i Safari albo z 3DxWare, sterownikiem firmy 3Dconnexion, zaznacz zamiast tego {{ui:workspace.spaceMouse3dx}}: wtedy 3DxWare porusza widokiem w każdej przeglądarce, a przyciski myszy mogą uruchamiać polecenia layerlinga, ustawione w ustawieniach 3DxWare. Widok pozostaje zawsze poziomy, więc przechylanie kapsla w lewo lub w prawo go nie porusza.
 
 Więcej: [Poruszanie się](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Więcej: [Wygląd: strzałki osi i krawędzie](chapter:view-and-workplane#appear
 [[Q]] ukrywa wymiary, a [[Shift+Q]] uchwyty wokół zaznaczenia; ten sam klawisz je przywraca. Strzałki i przeciąganie nadal działają, a przytrzymanie [[V]] na chwilę pokazuje wszystko. Aby schować więcej, np. siatkę czy linie pomocnicze, użyj {{ui:detail.title}} na pasku widoku.
 
 Więcej: [Poziom szczegółów](chapter:view-and-workplane#poziom-szczegolow)
+
+### Jak przesunąć kształt pionowo w górę lub w dół za pomocą klawiszy strzałek?
+
+Zaznacz kształt i naciśnij [[Ctrl]]+[[↑]] lub [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), aby podnieść go lub opuścić, niezależnie od widoku. Na płycie bazowej ruch odbywa się pionowo w górę i w dół; na położonej przez Ciebie płaszczyźnie roboczej — prostopadle do tej płaszczyzny. Klawisze strzałek bez [[Ctrl]] przesuwają kształt po płaszczyźnie roboczej i podążają za widokiem: [[↑]] zawsze przesuwa od Ciebie. W widoku z góry (kostka widoku w lewym górnym rogu, „Góra”) odpowiadają dokładnie kierunkom na ekranie.
+
+Więcej: [Przesuwanie klawiaturą](chapter:shapes#przesuwanie-klawiatura)
 
 ### Czy mogę przenieść panele narzędzi lub menu na drugi monitor?
 
@@ -211,6 +223,12 @@ Więcej: [Co potrafi AI](chapter:ai-with-mcp#co-potrafi-ai)
 STL to siatka z trójkątów, a bardzo duża siatka spowalnia edytor, zajmuje dużo pamięci i spowalnia zapisywanie. layerling mówi o tym po imporcie, od 400 000 trójkątów w jednej siatce lub od miliona w całym projekcie. Najpierw uprość siatkę, importuj tylko potrzebne części albo zbuduj część z własnych kształtów layerlinga.
 
 Więcej: [Duże siatki](chapter:files-and-saving#duze-siatki)
+
+### Dlaczego tekstury powierzchni liczą się długo lub spowalniają projekt?
+
+{{ui:inspector.surfaceTexture}} dzieli bryłę na gęstą siatkę trójkątów (do 600 000 trójkątów), a każdy krok historii trzyma kopię tej siatki w pamięci. Nakładaj teksturę tylko na widoczne ściany przez {{ui:inspector.surfaceFacesPick}} (pozostałe zachowują mało trójkątów), ustaw większy {{ui:inspector.surfaceSpacing}} lub mniejszą {{ui:inspector.surfaceDetail}} i nakładaj teksturę na samym końcu po cięciach i zaokrągleniach. Aby widok 3D był płynniejszy, włącz {{ui:workspace.fastMode}} w ustawieniach.
+
+Więcej: [Tekstura powierzchni](chapter:shapes#tekstura-powierzchni)
 
 ### Dlaczego w mojej historii brakuje kroków?
 
@@ -279,6 +297,12 @@ Przeglądarka nie mogła uruchomić WebGL, które rysuje widok 3D. Przyczyna le�
 Więcej: [Gdy layerling działa wolno](chapter:view-and-workplane#gdy-layerling-dziala-wolno)
 
 ## Zaimportowane modele
+
+### Przechodzę z innego programu CAD: jakie formaty mogę zaimportować i co się przenosi?
+
+Importuj STEP zawsze, gdy Twój program CAD go eksportuje: STEP przenosi dokładną geometrię CAD (zaokrąglenia, fazy i powierzchnie zakrzywione działają od razu), nazwy części, kolory i złożenia jako zagnieżdżone pakiety. STL, OBJ i 3MF wchodzą jako siatki trójkątów (3MF oraz OBJ z `.mtl` lub ZIP zachowują kolory, a ściany pomalowane w slicerze pozostają pomalowane); na siatkach technicznych użyj {{ui:editor.tool.makeExact}}, aby odtworzyć dokładne ściany. Dla konturów 2D DXF importuje zamknięte kształty o wysokości 4 mm z osobnymi otworami i prawdziwymi łukami, SVG staje się edytowalną bryłą szkicu 4 mm, a obrazy PNG/JPG są wektoryzowane do szkicu.
+
+Więcej: [Import](chapter:files-and-saving#import)
 
 ### „Uprość siatkę” czy „Uczyń dokładnym”: co wybrać?
 
@@ -366,6 +390,12 @@ Grupa, której zmieniasz rozmiar, rozciąga wszystko, co w niej jest, jakby był
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
+### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
+
+Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę.
+
+Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
+
 ### Dlaczego mój walec zostaje okrągły, gdy ciągnę za jeden bok?
 
 Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką, owiniętego, przyciętego lub zgrupowanego, a także zamienionego już w siatkę, nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
@@ -436,7 +466,7 @@ Więcej: [Linie konstrukcyjne](chapter:sketches#linie-konstrukcyjne)
 
 ### Jak wysoka jest bryła ze szkicu i jak to zmienić?
 
-Nie ma osobnego kroku wyciągania konturu w górę. {{ui:sketch.extrude}} określa tylko, czym stanie się kontur, a {{ui:sketch.finishSketch}} buduje potem bryłę o wysokości 10 mm. Zaznacz ją i zmień {{ui:prop.height}} we właściwościach, jak przy każdym innym kształcie.
+Ustaw {{ui:sketch.extrudeHeight}} bezpośrednio na górnym pasku szkicu (domyślnie 10 mm), zanim klikniesz {{ui:sketch.finishSketch}}. Później możesz też zaznaczyć bryłę i zmienić {{ui:prop.height}} w jej właściwościach, tak jak w przypadku każdego innego kształtu.
 
 Więcej: [Robienie z tego bryły](chapter:sketches#robienie-z-tego-bryly)
 
@@ -464,6 +494,22 @@ Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środ
 
 Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
+### Jak podzielić element na więcej niż dwie części?
+
+Zaznacz element, otwórz {{ui:split.title}}, zostań przy {{ui:split.modeSplit}} i ustaw {{ui:split.pieces}} na liczbę od 2 do 10. Wszystkie cięcia powstaną naraz w równych odstępach, a każde otrzyma ustawione łączniki. Jeśli element jest za duży dla twojej drukarki, wybierz zamiast tego {{ui:split.modeFit}}: tnie naraz w X, Y i Z na możliwie najmniej części mieszczących się na płycie.
+
+Przy więcej niż dwóch częściach nie można ustawić każdego cięcia ręcznie. Aby wykonać cięcia we własnych miejscach, zostaw {{ui:split.pieces}} na 2 i podziel, a następnie zaznacz część, którą chcesz rozciąć dalej, i podziel ją w kolejnym miejscu.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
+### Jak podzielić tylko część modelu, na przykład ściany domu bez dachu?
+
+{{ui:split.title}} tnie tylko to, co jest zaznaczone, a płaszczyzna zawsze przechodzi przez całość. Jeśli dach jest osobnym obiektem, zaznacz same ściany i je podziel; dach pozostanie w całości. Jeśli oba są w grupie, najpierw kliknij {{ui:editor.tool.ungroup}}.
+
+Jeśli dom jest jedną bryłą, najpierw odetnij dach: ustaw {{ui:split.orientation}} na **Z**, przesuń płaszczyznę tuż pod dach i podziel. Potem zaznacz tylko dolną część i podziel ją tam, gdzie chcesz. Aby wykonać drugie cięcie w poprzek pierwszego, zaznacz obie połowy.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Jak wybrać, która połowa po podziale dostanie kołki?
 
 Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} i {{ui:split.connectors.snaps}} kołki, kołnierz, pióro lub żeberka zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie, wpust lub szczelina w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia. Jaskółczy ogon sam je zamienia przy cięciu, w którym połowa z minusem ma miejsce na więcej jego rowków niż połowa z plusem, jak w części pogrubionej tylko po jednej stronie cięcia; dzięki temu każde cięcie zachowuje swoje wpusty.
@@ -475,6 +521,12 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}}). Ustaw oba kontury na {{ui:loft.round}}, nadaj dołowi i górze własną szerokość i długość (twoje dwie średnice), ustaw wysokość i {{ui:prop.loftWall}}, na przykład 3 mm: bryła stanie się rurą otwartą z obu stron. {{ui:prop.loftTopWall}} nadaje górze własną ściankę, przesunięcie i pochylenie góry odchylają ją na bok, jak przy dzióbku do nalewania, a {{ui:prop.loftSegments}} określa, jak okrągły będzie kształt.
 
 Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
+
+### Jak uzyskać wzór Woronoja na otwieranym jajku?
+
+Dodaj {{ui:shape.egg}}, w {{ui:prop.eggParts}} wybierz połówki na zawiasie, skręcane, wsuwane, na zatrzask lub rozbite, a następnie włącz {{ui:shell.openWall}} bezpośrednio w ustawieniach jajka — narzędzie {{ui:editor.tool.hollow}} nie jest potrzebne, bo połówki są już puste w środku. Pierścień łączenia, złącze, zawiasy, uchwyt, płaskie dno i otwór na sznurek pozostają pełne, a {{ui:shell.openWallSupportFree}} zapewnia druk bez podpór.
+
+Więcej: [Jajko](chapter:shapes#jajko)
 
 ### Jak zmienić tekst po owinięciu go wokół walca?
 
@@ -518,6 +570,12 @@ Narysuj każdy przekrój poprzeczny (wręgę) jako osobny szkic albo zaimportuj 
 
 Więcej: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#czesc-wspolna)
 
+### Czy mogę wydrukować bibliotekę kształtów?
+
+Tak. Sekcja [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu) pokazuje wszystkie kształty z biblioteki w ich działach, wraz z obrazkiem i nazwą. Przycisk nad nią drukuje samo zestawienie albo zapisuje je jako PDF, z linią pod każdym kształtem na własne notatki.
+
+Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
@@ -544,7 +602,7 @@ Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilk
 Dowolne dwa inne połączysz w {{ui:export.colors.combine}}: wybierz kolor, który znika, i ten, którym się stanie. Tak znika też kolor zamalowany prawie wszędzie, którego ostatnie okruchy i tak stawały się osobnym filamentem.
 Importujesz 3MF do projektu Bambu Studio, który jest już otwarty? Wtedy Bambu Studio zachowuje filamenty projektu i maluje pomalowane ściany numerami z pliku: róż, który w pliku jest filamentem 2, trafia na filament 2 projektu. Dlatego w oknie eksportu wybierz dla każdego koloru numer filamentu, na którym jest w twojej drukarce. Projekt zapamiętuje te numery; numer, którego nie ma żaden kolor, staje się w pliku nieużywanym filamentem, a {{ui:export.colors.renumber}} przywraca kolory do ich kolejności.
 
-Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF. Jeśli płaskie warstwy kolorów leżą jedna na drugiej, lepiej zostaw je jako osobne bryły lub pakiet: w grupie kolor może w slicerze przenikać do warstw poniżej.
+Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnych brył, zaznacz wszystkie części, kliknij {{ui:editor.tool.group}}, włącz {{ui:inspector.multicolor}} ([[Shift+M]]) i wyeksportuj ponownie do 3MF. Jeśli płaskie warstwy kolorów leżą jedna na drugiej, lepiej zostaw je jako osobne bryły lub pakiet: w grupie kolor może w slicerze przenikać do warstw poniżej. STL nigdy nie przechowuje kolorów; PrusaSlicer 2.9 odczytuje pomalowane kolory 3MF (do 15), natomiast Cura ignoruje kolory 3MF i wymaga zmiany filamentu na wysokości warstwy lub osobnych plików dla każdego koloru.
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 
@@ -584,17 +642,42 @@ Zaznacz pokrywkę albo jej pudełko i kliknij {{ui:editor.tool.clearance}}. Pokr
 
 Więcej: [Sprawdzanie luzu](chapter:measuring-and-notes#sprawdzanie-luzu)
 
+
+### Jak zmienić pokrywkę po tym, jak pudełko zostało już zmienione?
+
+Zaznacz pudełko lub grupę, w której się znajduje, i otwórz ponownie {{ui:editor.tool.lid}}: panel zacznie od ustawień tej pokrywki. Zmień to, co chcesz, na przykład {{ui:lid.slideSide}}, i naciśnij {{ui:lid.apply}}: pokrywka zostanie zmieniona na swoim miejscu, otwory i inne części pozostaną, a druga pokrywka nie powstanie. Tylko jeśli rozgrupujesz samą grupę pudełka, pokrywka powstanie jako nowa.
+
+Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-otwartej-bryly)
+
+### Zawiasy i zatrzaski pokrywy: który wybrać?
+
+Wśród zawiasów pod {{ui:lid.hingeStyle}} najszerzej otwiera się {{ui:lid.hingeStyle.outside}} i obsługuje bezsworzniowe klipsy {{ui:lid.hingeSnap}} oraz dzielone pokrywy, {{ui:lid.hingeStyle.flush}} chowa przeguby w ściance (otwarcie ok. 140°), a {{ui:lid.hingeStyle.pivot}} obraca wpuszczaną pokrywę na bocznych sworzniach (ok. 95°). Wśród zamknięć pod {{ui:lid.latchStyle}} najmocniej dociska {{ui:lid.latchStyle.draw}} (najlepsze do {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} drukuje się na pokrywie bez luźnych elementów, a klipsy także drukują się w miejscu z {{ui:lid.latchInPlace}}. Jeśli drukujesz z PLA i często otwierasz pudełko, wybierz {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} lub {{ui:lid.latchStyle.hook}}, które trzymają bez zginania plastiku.
+
+Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-otwartej-bryly)
+
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 
 Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.
 
 Więcej: [Gdy coś się nie mieści](chapter:printing#gdy-cos-sie-nie-miesci)
 
+### Jak dopasować i podzielić płytę bazową Gridfinity do szuflady i drukarki?
+
+Wybierz swoją drukarkę w {{ui:workspace.title}}, włącz {{ui:prop.gridfinityLargePlate}} (do 16 × 16 jednostek) i wpisz wewnętrzne wymiary szuflady w {{ui:prop.gridfinityDrawerWidth}} oraz {{ui:prop.gridfinityDrawerDepth}}: layerling wypełni ją pełnymi jednostkami 42 mm i litym marginesem minus 0,5 mm luzu. Następnie kliknij {{ui:inspector.gridfinitySplit}}, aby pociąć płytę wzdłuż linii komórek na jak najmniej części mieszczących się na stole, łączonych klinami {{ui:prop.gridfinitySwallowtail}}, klipsami {{ui:prop.gridfinityClipNotches}} lub zaczepami {{ui:prop.gridfinityPuzzle}} bez luźnych części. Zaznacz {{ui:inspector.gridfinitySplitOwnPlates}}, aby umieścić każdą część na osobnej płycie roboczej, oraz {{ui:inspector.gridfinitySplitStaggered}} lub {{ui:inspector.gridfinitySplitStrips}}, gdy są dostępne.
+
+Więcej: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### Dlaczego otwory w boku wydruku zwisają u góry?
 
 Poziomy otwór trzeba u góry przerzucić mostem i właśnie tam filament zwisa. Otwór z czubkiem u góry tego unika, bo każda warstwa leży na tej poniżej. Dla pojedynczego otworu dodaj kształt {{ui:shape.teardrop}}, zrób z niego otwór i zgrupuj z częścią. Dla wielu otworów otwórz {{ui:holePattern.title}} i w {{ui:holePattern.form}} wybierz {{ui:holePattern.form.teardrop}}.
 
 Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
+
+### Dlaczego narzędzie form ostrzega przed podcięciami i co mogę zrobić?
+
+Podcięcie to miejsce, w którym model jest szerszy powyżej linii podziału niż poniżej, więc sztywny odlew nie wyjdzie ze sztywnej formy. {{ui:editor.tool.mold}} zaznacza podcięcia na czerwono, a {{ui:mold.direction.auto}} wybiera kierunek otwierania z najmniejszym podcięciem (można też swobodnie pochylić kierunek przez {{ui:mold.direction.free}}). Jeśli {{ui:mold.kind.twoPart}} nadal się klinuje, przesuń {{ui:mold.parting}} w najszersze miejsce, obróć model, przełącz na {{ui:mold.pieces.four}} przy wgłębieniach ze wszystkich stron lub wybierz elastyczną formę silikonową ({{ui:mold.kind.box}} albo {{ui:mold.kind.skin}}).
+
+Więcej: [Formy i matryce](chapter:edges-and-hollowing#formy-i-matryce)
 
 ## O layerlingu
 
@@ -629,6 +712,6 @@ Więcej: [Zgłaszanie błędu](chapter:files-and-saving#zglaszanie-bledu) i [Pom
 
 ### Skąd mogę pobrać logo layerling?
 
-Sygnet, logotyp na jasne i ciemne tło oraz ikonę aplikacji znajdziesz na [stronie z logo](/logos.html?lang=pl) jako SVG, przezroczyste PNG i w jednym archiwum ZIP. Możesz ich swobodnie używać w filmach, poradnikach, artykułach i wpisach na forach o layerling.
+Sygnet, logotyp na jasne i ciemne tło oraz ikonę aplikacji znajdziesz na [stronie z logo](/logos.html?lang=pl) jako SVG, przezroczyste PNG i w jednym archiwum ZIP. Możesz ich swobodnie używać w filmach, poradnikach, artykułach i wpisach na forach o layerling. Na tej samej stronie są też banery profilowe, na przykład na MakerWorld, oraz odznaki „Made in layerling.com” do rogu zdjęć modeli.
 
 Więcej: [Pomoc i opinie](chapter:offline-and-install#pomoc-i-opinie)

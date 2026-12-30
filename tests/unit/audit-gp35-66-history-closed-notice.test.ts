@@ -194,7 +194,7 @@ describe("Audit gp35-66 (3): work stopped by History still reports historyViewBl
     expect(opened).toContain("holePatternApplyRunRef.current += 1;");
     expect(opened).toContain("stencilBridgeApplyRunRef.current += 1;");
 
-    const holePattern = part("const applyHolePattern = useCallback(", "const run = holePatternApplyRunRef.current;", "const holePatternToolOpen =");
+    const holePattern = part("const applyHolePattern = useCallback(", "const run = (holePatternApplyRunRef.current += 1);", "const holePatternToolOpen =");
     expect(holePattern.match(/droppedUnderHistory\(sourceProjectId, holePatternApplyRunRef, run\)/g) ?? []).toHaveLength(4);
 
     const stencilBridge = part("const applyStencilBridge = useCallback(", "const run = stencilBridgeApplyRunRef.current;", "const stencilBridgeToolOpen =");

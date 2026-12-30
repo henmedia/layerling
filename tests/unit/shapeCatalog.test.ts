@@ -61,9 +61,11 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("houseRoof")).toBe(pattiesIndex + 9);
     expect(kinds.indexOf("profileBar")).toBe(pattiesIndex + 10);
     expect(kinds.indexOf("marbleTrack")).toBe(pattiesIndex + 11);
-    expect(kinds.indexOf("corrugatedSheet")).toBe(pattiesIndex + 12);
-    expect(kinds.indexOf("gemstone")).toBe(pattiesIndex + 13);
-    expect(rulerIndex).toBe(pattiesIndex + 14);
+    expect(kinds.indexOf("latticeTower")).toBe(pattiesIndex + 12);
+    expect(kinds.indexOf("corrugatedSheet")).toBe(pattiesIndex + 13);
+    expect(kinds.indexOf("gemstone")).toBe(pattiesIndex + 14);
+    expect(kinds.indexOf("panelScale")).toBe(pattiesIndex + 15);
+    expect(rulerIndex).toBe(pattiesIndex + 16);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

@@ -76,6 +76,8 @@ A {{ui:clearance.title}} és a {{ui:printCheck.title}} ismeri a bordát: hogy a 
 
 Minden nyomtató egy kicsit kisebbre nyomtatja a furatokat és egy kicsit vastagabbra a csapokat, mint ahogy rajzolva vannak, mindegyik a maga mértékével, így a két nyomtatott alkatrész közé kellő hézag eleinte csak tipp. Inkább mérd meg egyszer: a beállításokban, a(z) {{ui:workspace.workplane}} alatt a(z) {{ui:workspace.fitTestMake}} illesztési próbát tesz a tárgyasztalra. Ez egy 60 × 20 × 4 mm-es lap hét furattal egyetlen 5 mm-es csaphoz, mindegyik 5 mm plusz kétszer 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 vagy 0,40 mm méretre rajzolva, mellette kiemelkedő számmal, és maga az 5 mm-es csap, amely a lap mellett áll, a tetején kis letöréssel. Közönséges formákból áll, így a tárgyasztal többi részével együtt nyomtatható, támasz nélkül.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Ha a nyomtató tárgyasztala előre-hátra mozog, a magas, vékony csap meginoghat, leválhat vagy hullámos lehet az alján, peremmel vagy anélkül. Az illesztési próba elkészítése előtt jelöld be: {{ui:workspace.fitTestBase}}. A csap ekkor egy kis, 10 mm-es lapon áll, amely az asztalon marad. A foglalat falához nem ér, a fenekén lévő kis bütykön áll; nyomtatás után hajlítgasd meg, és letörik.
 
 Nyomtasd ki úgy, ahogy fekszik, aztán told a csapot letört végével előre a furatokba, a legszűkebbel kezdve. **A legszűkebb furat, amelyben a csap még forog,** adja meg a nyomtatód hézagát. Írd be a számát a(z) {{ui:workspace.printerPlay}} mezőbe, vagy kattints rá a mező alatti értékek között. A hézag oldalanként értendő, milliméterben, és a böngésző minden tervhez megőrzi; az üres mező azt jelenti, hogy nincs megmérve.
@@ -103,6 +105,7 @@ A {{ui:editor.tool.printCheck}} a {{ui:editor.group.print}} csoportban, a {{ui:e
 - **{{ui:printCheck.contact.title}}**: a tálcán álló alkatrész, amelynek első rétege a magasságához képest nagyon kicsi, például egy gömb vagy egy hegyén álló kúp. Nyomtatás közben leválhat. A figyelmeztetés 0,5 mm² alatti talpfelületnél jelenik meg magasságmilliméterenként, a tálca felett 0,1 mm-rel mérve: egy gömb mindig ez alatt van, egy 10 mm-es kocka 10-et ad.
 - **{{ui:printCheck.overhang.title}}**: ugyanazok a számok, mint a **Túlnyúlások mutatása** esetén, az ott beállított szöggel.
 - **{{ui:printCheck.openMesh.title}}**: importált háló nyitott élekkel, vagy olyan élekkel, amelyeken három vagy több lap osztozik. A szeletelőnek ilyenkor találgatnia kell, hol van a belseje.
+  Ha a nyílások kicsik vagy kis sík hézagok, a {{ui:printCheck.openMesh.closeHoles}} egyetlen visszavonási lépésben bezárja őket, és ellenőrzi, hogy a háló zárt-e; a nagy nyílások nyitva maradnak.
 
 ![Egy tálca, amelynek jobb fala csak 0,6 mm vastag: a nyomtatás ellenőrzése pirosra festi, és megnevezi az ablakban.](shot:print-check)
 

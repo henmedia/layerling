@@ -76,6 +76,8 @@ La nervatura è un corpo mesh: per cambiarla, eliminala e rifalla. Ogni utilizzo
 
 Ogni stampante stampa i fori un po' più piccoli e i perni un po' più spessi di come sono disegnati, ognuna di una misura sua, quindi il gioco che serve a due parti stampate all'inizio è una stima. Misuralo invece una volta: nelle impostazioni, in {{ui:workspace.workplane}}, {{ui:workspace.fitTestMake}} mette una prova di accoppiamento sul piatto. È una piastrina di 60 × 20 × 4 mm con sette fori per un perno da 5 mm, ognuno disegnato da 5 mm più due volte 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 o 0,40 mm, con il valore in rilievo accanto, e il perno da 5 mm stesso, in piedi accanto alla piastrina con un piccolo smusso in cima. È fatta di forme comuni, quindi si stampa con il resto del piatto, senza supporti.
 
+![{{ui:fitTest.name}}](shot:tool-fit-test)
+
 Su una stampante il cui piano si muove avanti e indietro, il perno alto e sottile può oscillare, staccarsi o venire ondulato alla base, con o senza brim. Spunta {{ui:workspace.fitTestBase}} prima di creare la prova di accoppiamento: il perno poggia allora su una piccola piastra di 10 mm che aderisce al piano. Non tocca la parete della sua sede ma poggia su un piccolo dente sul fondo; dopo la stampa, piegalo avanti e indietro e si stacca.
 
 Stampala così com'è, poi infila il perno, con lo smusso davanti, nei fori a partire dal più stretto. **Il foro più stretto in cui il perno gira ancora** dà il gioco della tua stampante. Scrivi il suo numero in {{ui:workspace.printerPlay}} oppure fai clic su di esso tra i valori sotto il campo. Il gioco è per lato, in millimetri, e il browser lo conserva per tutti i progetti; un campo vuoto significa non misurato.
@@ -103,6 +105,7 @@ La carta non mostra le deviazioni della tua stampante 3D: la plastica si ritira 
 - **{{ui:printCheck.contact.title}}**: una parte sul piatto il cui primo strato è molto piccolo per la sua altezza, come una sfera o un cono sulla punta. Può staccarsi durante la stampa. L'avviso compare sotto 0,5 mm² di appoggio, misurato 0,1 mm sopra il piatto, per ogni millimetro di altezza: una sfera è sempre sotto, un cubo di 10 mm ha 10.
 - **{{ui:printCheck.overhang.title}}**: gli stessi numeri di **Mostra le sporgenze**, con l'angolo impostato lì.
 - **{{ui:printCheck.openMesh.title}}**: una mesh importata con spigoli aperti, o spigoli condivisi da tre o più facce. Lo slicer deve allora indovinare dov'è l'interno.
+  Quando le aperture sono piccole o piccoli vuoti piani, {{ui:printCheck.openMesh.closeHoles}} le chiude in un solo passaggio di annullamento e verifica che la mesh sia chiusa; le aperture grandi restano aperte.
 
 ![Una vaschetta la cui parete destra è spessa solo 0,6 mm: Controlla la stampa la colora di rosso e la segnala nella finestra.](shot:print-check)
 

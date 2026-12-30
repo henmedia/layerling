@@ -4,7 +4,7 @@ import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
 import { freeManifold, loadedManifoldRuntime, manifoldLoaderKnown, noteManifoldFault, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { svgLength, withReadableSvgMarkup } from "@/lib/svgMarkup";
+import { resolveElementPercentLengths, resolveSvgPercentLengths, resolveViewportPercentLengths, svgLength, svgViewportOf, viewportRoundSvgElement, withReadableSvgMarkup } from "@/lib/svgMarkup";
 import { openingSvgTag, openingSvgTagAt } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -294,20 +294,21 @@ export function expandSvgUseElements(source: string, options: SvgReadOptions = {
   return expandSvgUseElementsInternal(source, options).source;
 }
 
-function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = {}): { source: string; unwrappedNestedSvg: boolean } {
+function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = {}): { source: string; unwrappedNestedSvg: boolean; resolvedPercent: boolean } {
   const legacyNestedSvg = Boolean(options.legacyNestedSvg);
   const legacyMarkup = Boolean(options.legacyMarkup);
   const hasNestedSvg = !legacyNestedSvg && svgHasNestedSvg(source);
   if ((!/(?:<(?:use|symbol)\b)/i.test(source) && !hasNestedSvg) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
-    return { source, unwrappedNestedSvg: false };
+    return { source, unwrappedNestedSvg: false, resolvedPercent: false };
   }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) {
-    return { source, unwrappedNestedSvg: false };
+    return { source, unwrappedNestedSvg: false, resolvedPercent: false };
   }
   let changed = false;
   let unwrappedNestedSvg = false;
+  let resolvedPercent = false;
 
   const byId = new Map<string, Element>();
   for (const element of Array.from(root.getElementsByTagName("*"))) {
@@ -333,6 +334,8 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
       }
       if (chain.includes(id) || template.contains(use)) throw tooComplex("a <use> refers to a drawing that holds it");
       if (chain.length >= MAX_SVG_USE_DEPTH) throw tooComplex("<use> references nest too deeply");
+      const useViewport = !legacyMarkup ? viewportRoundSvgElement(use) : null;
+      if (useViewport && resolveElementPercentLengths(use, useViewport)) resolvedPercent = true;
       const group = document.createElementNS(root.namespaceURI, "g");
       for (const attribute of Array.from(use.attributes)) {
         if (!USE_OWN_ATTRIBUTES.has(attribute.name) && !(attribute.localName === "href" && attribute.namespaceURI === XLINK_NAMESPACE)) {
@@ -347,17 +350,24 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
       const copy = template.cloneNode(true) as Element;
       elementCount += copy.getElementsByTagName("*").length + 2;
       if (elementCount > MAX_SVG_XML_ELEMENTS) throw tooComplex(`<use> repeats the drawing into more than ${MAX_SVG_XML_ELEMENTS} elements`);
-      let placed: Element = copy;
-      if (copy.localName === "symbol" || (!legacyNestedSvg && copy.localName === "svg")) {
-        // A symbol or nested svg referenced by <use> is drawn as a group with its viewBox fitted into the use's box.
-        if (copy.localName === "svg") unwrappedNestedSvg = true;
-        placed = svgViewportGroup(copy, use, document, root.namespaceURI, false, legacyMarkup);
-      }
-      group.appendChild(placed);
+      const isViewportTemplate = copy.localName === "symbol" || (!legacyNestedSvg && copy.localName === "svg");
+      if (isViewportTemplate && useViewport && resolveElementPercentLengths(copy, useViewport)) resolvedPercent = true;
+      group.appendChild(copy);
       parent.replaceChild(group, use);
       elementCount -= 1;
       changed = true;
-      expandWithin(placed, [...chain, id]);
+      // Expand nested <use> inside the placed copy while its own <symbol>/<svg> viewport is still intact so
+      // percentage coordinates and sizes inside the template resolve against that viewport before unwrapping.
+      expandWithin(copy, [...chain, id]);
+      if (isViewportTemplate) {
+        if (copy.localName === "svg") unwrappedNestedSvg = true;
+        if (!legacyMarkup) {
+          const ownViewport = svgViewportOf(copy, use) ?? useViewport;
+          if (ownViewport && resolveViewportPercentLengths(copy, ownViewport)) resolvedPercent = true;
+        }
+        const placed = svgViewportGroup(copy, use, document, root.namespaceURI, false, legacyMarkup);
+        group.replaceChild(placed, copy);
+      }
     }
   };
   expandWithin(root, []);
@@ -374,13 +384,22 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
       .reverse();
     for (const nested of nestedSvgs) {
       if (!nested.parentNode) continue;
+      if (!legacyMarkup) {
+        const parentViewport = viewportRoundSvgElement(nested);
+        if (parentViewport && resolveElementPercentLengths(nested, parentViewport)) resolvedPercent = true;
+        const ownViewport = svgViewportOf(nested) ?? parentViewport;
+        if (ownViewport && resolveViewportPercentLengths(nested, ownViewport)) resolvedPercent = true;
+      }
       const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true, legacyMarkup);
       nested.parentNode.replaceChild(group, nested);
       changed = true;
       unwrappedNestedSvg = true;
     }
   }
-  if (!changed) return { source, unwrappedNestedSvg };
+  if (!legacyMarkup && changed && resolveSvgPercentLengths(root)) {
+    resolvedPercent = true;
+  }
+  if (!changed) return { source, unwrappedNestedSvg, resolvedPercent };
   const geometryCount = Array.from(root.getElementsByTagName("*")).filter((element) =>
     /^(?:path|rect|polygon|polyline|circle|ellipse|line)$/.test(element.localName),
   ).length;
@@ -391,7 +410,7 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
   if (pathCommandsOver(root, MAX_SVG_PATH_COMMANDS)) {
     throw new Error(`SVG has too many path commands (maximum ${MAX_SVG_PATH_COMMANDS})`);
   }
-  return { source: new XMLSerializer().serializeToString(document), unwrappedNestedSvg };
+  return { source: new XMLSerializer().serializeToString(document), unwrappedNestedSvg, resolvedPercent };
 }
 
 /** The style properties the import reads, which a `<style>` rule may set. */
@@ -1776,7 +1795,7 @@ function parseSvgForImportInternal(raw: string, options: SvgReadOptions = {}) {
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
     throw new Error("SVG is not valid XML");
   }
-  return { parsed, usedModernReading: readable.changed || expanded.unwrappedNestedSvg || resolved.convertedRotatedArc };
+  return { parsed, usedModernReading: readable.changed || expanded.unwrappedNestedSvg || expanded.resolvedPercent || resolved.convertedRotatedArc };
 }
 
 /**

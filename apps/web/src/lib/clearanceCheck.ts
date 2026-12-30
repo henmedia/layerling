@@ -1,7 +1,8 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { closedLidFit, closedLidLeastGap, isBoxOfLid, type ClosedLid } from "@/lib/closedLid";
+import { closedLidFit, closedLidLeastGap, type ClosedLid } from "@/lib/closedLid";
+import { lidOwnerMatch, lidStandingAtPath } from "@/lib/lidGroup";
 import { disposeManifold, exportBodiesWithLooseHoles, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
@@ -12,6 +13,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
 import { noteManifoldFault } from "@/lib/manifoldHandle";
+import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -717,6 +719,7 @@ export function cavitiesOf(bodies: readonly ManifoldSolid[], cavities: readonly 
  */
 export async function checkClearance(source: readonly WorkplaneShape[], given: Partial<ClearanceOptions> = {}, partLabel: (n: number) => string = (n) => t("clearance.part", { number: n })): Promise<ClearanceResult> {
   const options = normalizeClearanceOptions(given);
+  await ensureVasePatternMapsForShapes(source);
   const shapes = await clearanceCheckShapes(source);
   const empty: ClearanceResult = { parts: [], overlaps: [], touching: [], tight: [], fine: [], clearCount: 0, unchecked: [], lids: [], tooFew: true };
   if (!shapes.length) return empty;
@@ -858,12 +861,23 @@ async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneS
     if (solid) created.push(solid);
     return solid && solid.status() === "NoError" && solid.numTri() > 0 ? rightWayRound(runtime, solid, created) : null;
   };
+  const byScope = new Map<string, WorkplaneShape[]>();
+  for (const shape of shapes) {
+    const scope = exportBundleScopeOf(shape) ?? "";
+    let list = byScope.get(scope);
+    if (!list) {
+      list = [];
+      byScope.set(scope, list);
+    }
+    list.push(shape);
+  }
   const lids: ClosedLid[] = [];
   for (const lid of shapes) {
     if (!lid.lidFor || lid.hole) continue;
-    const boxes = shapes.filter((shape) => !shape.hole && exportBundleScopeOf(shape) === exportBundleScopeOf(lid) && isBoxOfLid(shape, lid));
-    const body = boxes.find((shape) => shape.id === lid.lidFor!.body) ?? boxes[0];
+    const match = lidOwnerMatch(byScope.get(exportBundleScopeOf(lid) ?? "") ?? [], lid);
+    const body = match && !match.owner.hole ? match.owner : null;
     if (!body) continue;
+    const upOf = match!.path.length ? lidStandingAtPath(body, match!.path) : body;
     const row = {
       key: `lid\u0000${lidEndKey(lid)}`,
       lid: exportBundleScopeOf(lid) ?? lid.id, body: exportBundleScopeOf(body) ?? body.id, lidName: displayShapeName(lid), bodyName: displayShapeName(body),
@@ -873,7 +887,7 @@ async function closedLids(runtime: ManifoldToplevel, shapes: readonly WorkplaneS
       const [lidSolid, bodySolid] = [solidOf(lid), solidOf(body)];
       if (!lidSolid || !bodySolid) lids.push({ ...row, unchecked: "failed" });
       else if (lidSolid.numTri() + bodySolid.numTri() > options.triangleLimit) lids.push({ ...row, unchecked: "triangles" });
-      else lids.push({ ...row, ...(await closedLidFit(runtime, { lid, body }, lidSolid, bodySolid, options.leastGap, created)) });
+      else lids.push({ ...row, ...(await closedLidFit(runtime, { lid, body, upOf }, lidSolid, bodySolid, options.leastGap, created)) });
     } catch (error) {
       if (noteManifoldFault(error)) throw error;
       lids.push({ ...row, unchecked: "failed" });

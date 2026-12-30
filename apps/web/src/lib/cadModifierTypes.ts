@@ -16,9 +16,13 @@ import type { LatchFields } from "@/lib/latchShape";
 import type { BrickSettings } from "@/lib/brick";
 import type { BrailleSettings } from "@/lib/braille";
 import type { EggFields } from "@/lib/eggPlan";
+import type { LatticeTowerFields } from "@/lib/latticeTower";
+import type { PanelScaleSolidFields } from "@/lib/panelScaleSolid";
 import type { MarbleTrackFields } from "@/lib/marbleTrack";
 import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { TurningKnobFields } from "@/lib/turningKnob";
+import type { ShelfConnectorFields } from "@/lib/shelfConnectorSettings";
+import type { PipeFittingFields } from "@/lib/pipeFittingSettings";
 import type { CagedLadderSolidFields, EntryStairsSolidFields, GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, ShellEdges, ShellOpenings } from "@/types/layerling";
 
@@ -139,7 +143,14 @@ export type CadModifierProfileLoop = {
  */
 export type CadModifierSweepPiece =
   | { kind: "straight"; frame: number[]; length: number }
-  | { kind: "bend"; frame: number[]; center: [number, number, number]; axis: [number, number, number]; angle: number };
+  | { kind: "bend"; frame: number[]; center: [number, number, number]; axis: [number, number, number]; angle: number }
+  | {
+      kind: "revolved";
+      frame: number[];
+      length: number;
+      outer: Array<{ s: number; r: number }>;
+      inner?: Array<{ s: number; r: number }>;
+    };
 
 /**
  * A catalog shape whose body is its outline pushed straight up (or a section turned around an axis): the CAD worker
@@ -541,6 +552,15 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelWedgePullFront?: number;
   gridfinityLabelWedgePullLeft?: number;
   gridfinityLabelWedgePullRight?: number;
+  /** Gridfinity: a wall label's own length along its wall and width (Discussion #2509), mm; missing is the default. */
+  gridfinityLabelOutsideLengthBack?: number;
+  gridfinityLabelOutsideLengthFront?: number;
+  gridfinityLabelOutsideLengthLeft?: number;
+  gridfinityLabelOutsideLengthRight?: number;
+  gridfinityLabelOutsideWidthBack?: number;
+  gridfinityLabelOutsideWidthFront?: number;
+  gridfinityLabelOutsideWidthLeft?: number;
+  gridfinityLabelOutsideWidthRight?: number;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -609,12 +629,16 @@ export type CadModifierEnclosurePart = (
   | { kind: "gratingPlatform"; fields: GratingPlatformSolidFields }
   | { kind: "entryStairs"; fields: EntryStairsSolidFields }
   | { kind: "marbleTrack"; fields: MarbleTrackFields; stretch?: [number, number, number] }
+  | { kind: "latticeTower"; fields: LatticeTowerFields; stretch?: [number, number, number] }
+  | { kind: "panelScale"; fields: PanelScaleSolidFields }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
   | { kind: "brick"; fields: BrickSettings }
   | { kind: "braille"; fields: BrailleSettings }
   | { kind: "egg"; fields: EggFields }
   | { kind: "shapedCylinder"; fields: ShapedCylinderSolidFields }
   | { kind: "turningKnob"; fields: TurningKnobFields }
+  | { kind: "shelfConnector"; fields: ShelfConnectorFields }
+  | { kind: "pipeFitting"; fields: PipeFittingFields }
   | { kind: "rib"; fields: RibFields }
   | { kind: "pipeClamp"; fields: PipeClampFields }
 ) & {
@@ -739,8 +763,8 @@ export type CadModifierWorkerRequest =
       sideAmount?: number;
       // Only for "fillet" (#1160): a scoop cut out of the edge instead of a rounding, `amount` the radius.
       concave?: boolean;
-      // Only for "fillet" and a 45 degree "chamfer" (Discussion #2775): the edge runs out into a foot along its flat face
-      // instead of being cut back, `amount` the size; the "negative" value of the edge panel.
+      // Only for "fillet" and "chamfer" (Discussion #2775, #3214): the edge runs out into a foot along its flat face
+      // instead of being cut back, `amount` the size (and `chamferAngle` for a chamfer); the "negative" value of the edge panel.
       outward?: boolean;
       // Only for "shell": which faces stay open; `amount` is the wall thickness.
       shellOpenings?: ShellOpenings;

@@ -11,7 +11,7 @@ Kattints a szalagon az {{ui:editor.addShape}} gombra. Megnyílik az alakzattár.
 
 ![Az alakzattár. Minden kis kép az alakzat valódi geometriájából készül.](shot:shape-menu)
 
-A tár egyetlen, szakaszokra osztott lista, a(z) {{ui:library.section.basic}} szakasztól a(z) {{ui:library.section.bricksAdapter}} szakaszig, mindegyiknél a benne lévő alakzatok számával. Egy szakasz nevére kattintva összecsukod, és a böngésző megjegyzi, mit csuktál össze; első alkalommal mind nyitva van. Felül a(z) {{ui:library.recent}} az utolsó négy alakzatot tartja, amelyet betettél. A keresőmező név szerint és más szavakkal is megtalál egy alakzatot, angolul és németül is: az „USB” a(z) {{ui:shape.port}} alakzatot találja meg. Gépelés közben csak a találatot tartalmazó szakaszok látszanak; üres mezőnél az összecsukott szakaszaid úgy térnek vissza, ahogy voltak. Felül a(z) {{ui:myShapes.title}} egyetlen sor, amíg nem teszel el ott egy alakzatot. A(z) {{ui:library.foldAll}} a keresőmező alatt egyszerre összecsukja az összes szakaszt, és a(z) {{ui:library.openAll}} gombbá változik; a(z) {{ui:library.chooseSections}} segítségével kipipálhatod, mely szakaszokat mutassa egyáltalán a könyvtár, így elrejtheted azokat, amelyeket sosem használsz. Az elrejtett szakasz a keresésben megmarad, így az alakzatai továbbra is könnyen megtalálhatók, az alul lévő sor pedig megmondja, hány van elrejtve, és visszahozza a választást. A kedvencként megjelölt alakzatok a {{ui:library.favorites}} részben is megjelennek közvetlenül a {{ui:library.recent}} után; a {{ui:myShapes.title}}, a {{ui:library.recent}} és a {{ui:library.favorites}} is összecsukható és elrejthető a {{ui:library.chooseSections}} ablakban, a {{ui:myShapes.title}} kézi összecsukása pedig a gombjait is elrejti.
+A tár egyetlen, szakaszokra osztott lista, a(z) {{ui:library.section.basic}} szakasztól a(z) {{ui:library.section.bricksAdapter}} szakaszig, mindegyiknél a benne lévő alakzatok számával. Egy szakasz nevére kattintva összecsukod, és a böngésző megjegyzi, mit csuktál össze; első alkalommal mind nyitva van. Felül a(z) {{ui:library.recent}} az utolsó négy alakzatot tartja, amelyet betettél. A keresőmező név szerint és más szavakkal is megtalál egy alakzatot, angolul és németül is: az „USB” a(z) {{ui:shape.port}} alakzatot találja meg. Gépelés közben csak a találatot tartalmazó szakaszok látszanak; üres mezőnél az összecsukott szakaszaid úgy térnek vissza, ahogy voltak. Felül a(z) {{ui:myShapes.title}} egyetlen sor, amíg nem teszel el ott egy alakzatot. A(z) {{ui:library.foldAll}} a keresőmező alatt egyszerre összecsukja az összes szakaszt, és a(z) {{ui:library.openAll}} gombbá változik; a(z) {{ui:library.chooseSections}} segítségével kipipálhatod, mely szakaszokat mutassa egyáltalán a könyvtár, így elrejtheted azokat, amelyeket sosem használsz. Az elrejtett szakasz a keresésben megmarad, így az alakzatai továbbra is könnyen megtalálhatók, az alul lévő sor pedig megmondja, hány van elrejtve, és visszahozza a választást. A kedvencként megjelölt alakzatok a {{ui:library.favorites}} részben is megjelennek közvetlenül a {{ui:library.recent}} után; a {{ui:myShapes.title}}, a {{ui:library.recent}} és a {{ui:library.favorites}} is összecsukható és elrejthető a {{ui:library.chooseSections}} ablakban, a {{ui:myShapes.title}} kézi összecsukása pedig a gombjait is elrejti. Az összes alakzat nyomtatható áttekintését jegyzethelyekkel a(z) [Minden alakzat egy pillantással](#minden-alakzat-egy-pillantassal) részben találod.
 
 A könyvtár minden kiválasztott alakzat után bezárul. A címsorral áthelyezheted oda, ahol nem takarja el a célzott helyet, például a tulajdonságpanel fölé; a címsor dupla kattintása visszateszi a gombja alá, és a böngésző megjegyzi, hol hagytad. A címsorban lévő tű nyitva tartja a könyvtárat, amíg több alakzatot teszel egymás után. A bal, jobb és alsó szélén, valamint a két alsó sarkán húzva állíthatod a méretét, olyan szélesre és magasra, ahogy a képernyőd engedi; ezt is megjegyzi a böngésző, a szélére kattintva duplán pedig visszaáll. Ha keskenyre húzod, a könyvtár elhagyja a neveket, és csak a képeket mutatja; a név akkor jelenik meg, ha egy alakzatra mutatsz.
 
@@ -26,13 +26,14 @@ Amit a tár kínál:
 - **{{ui:library.section.holes}}:** a csavarfejekhez való {{ui:shape.counterbore}} és {{ui:shape.countersink}}, a vízszintes lyukakhoz való {{ui:shape.teardrop}}, valamint az USB-, HDMI-, DisplayPort- és RJ45-aljzatokhoz való {{ui:shape.port}}. A {{ui:threadInsert.title}} és a {{ui:magnetPocket.title}} közvetlenül a kijelölt testbe vágja ki a lyukait; nem húzhatók be a tervbe. A {{ui:shape.keyhole}} segítségével egy alkatrész szögre vagy csavarra akasztható a falon.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (menetes szár, csavar, anya és menetes furat), a süllyesztett fejű csavar alá való {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, a {{ui:shape.turningKnob}} (csillag, szárnyas, mutatós vagy bordázott fogás csavarhoz, anyához, betéthez vagy tengelyhez), az egyben nyomtatható {{ui:shape.hinge}}, a {{ui:shape.foldingHandle}} (laposra hajtható hordfogantyú, egyben nyomtatva), a(z) {{ui:shape.dovetail}} és a(z) {{ui:shape.pipeClamp}}. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
 - **{{ui:library.section.enclosure}}:** a {{ui:shape.screwBoss}} beolvasztható menetes betétekhez és lemezcsavarokhoz, a {{ui:shape.snapFit}} a hozzá tartozó retesszel, a(z) {{ui:shape.latch}}, valamint a {{ui:shape.rib}} vagy merevítő sarokborda. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, a(z) {{ui:shape.hirth}}, a(z) {{ui:shape.pulley}}, a {{ui:shape.ropePulley}} és a {{ui:shape.bearing}}. A {{ui:shape.stepperMotor}} valós méretű NEMA 17 motor, amely köré tartót vagy dobozt építhetsz.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, a(z) {{ui:shape.hirth}}, a(z) {{ui:shape.pulley}}, a {{ui:shape.ropePulley}} és a {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** A {{ui:shape.stepperMotor}} valós méretű NEMA 17 motor, amely köré tartót vagy dobozt építhetsz. A {{ui:shape.linearRail}} valós méretű MGN9 vagy MGN12 sín a kocsijával együtt.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}}-rekeszek és -alapkeretek, a(z) {{ui:shape.toolInsert}}, a(z) {{ui:shape.sbcBoard}}, egy valódi méretű egykártyás számítógép, amely köré házat építhetsz, a(z) {{ui:shape.fan}}: radiális és axiális ventilátorok, amelyek csavarfuratai és légnyílásai átérhetnek egy falon, a(z) {{ui:shape.vesaPlate75}}, a(z) {{ui:shape.energyChain}}, valamint az elemekből összerakható {{ui:shape.marbleTrack}}.
-- **{{ui:library.section.wallSystem}}:** a(z) {{ui:shape.skadis}}, a(z) {{ui:shape.skadisBin}}, a(z) {{ui:shape.skadisCup}} és a(z) {{ui:shape.skadisBoard}} 5 × 15 mm-es résekkel, 40 mm-es raszterben készült lyukacsos táblákhoz, továbbá {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} és {{ui:shape.skadisSnapPeg}}, bármilyen falra pedig a {{ui:shape.frenchCleat}}. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
+- **{{ui:library.section.wallSystem}}:** a(z) {{ui:shape.skadis}}, a(z) {{ui:shape.skadisBin}}, a(z) {{ui:shape.skadisCup}} és a(z) {{ui:shape.skadisBoard}} 5 × 15 mm-es résekkel, 40 mm-es raszterben készült lyukacsos táblákhoz, továbbá {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} és {{ui:shape.skadisSnapPeg}}, bármilyen falra pedig a {{ui:shape.frenchCleat}} és a {{ui:shape.shelfConnector}}. Bővebben a [Menetek és mechanika](chapter:threads-and-mechanics) fejezetben.
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, körív vagy saját görbe mentén is, a(z) {{ui:shape.braille}}, a(z) {{ui:shape.nameTag}}, a(z) {{ui:shape.iconTag}} és a(z) {{ui:shape.qrCode}}. Bővebben a [Szöveg](chapter:text) fejezetben.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}}, a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz, valamint a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a(z) {{ui:shape.ruler}}, amely csak mérőeszköz, és sosem kerül bele egy exportba.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** a szokásos bütyökkiosztású összekapcsolható kockák minden méretben: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, tetőelemek, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} valamint nagy és mini kockák.
 
 Háromszöget kétféleképpen kapsz: a háromoldalú {{ui:shape.polygon}} egyenlő szárú háromszög, a Tinkercad „Roof” (tető) alakzata, az {{ui:shape.wedge}} pedig derékszögű háromszög. Mindkettő valódi háromszög alapú hasáb. Háromszög alakú lyukhoz másold le az alakzatot, kisebbítsd a másolatot, jelöld lyuknak, és igazítsd a {{ui:editor.tool.centerOnWorkplane}} vagy az {{ui:editor.tool.align}} paranccsal. Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot a saját geometriai középpontjára igazítja a befoglaló doboza helyett, míg a {{ui:editor.tool.centerOnWorkplane}} és az {{ui:shape.wedge}} a befoglaló dobozt használja, vagyis az alakzatot körülvevő legkisebb dobozt, így egy félbevágott négyzet is egész négyzetnek számít. A parancskereső ([[Ctrl]]+[[K]]) mindkét alakzatot megtalálja a „háromszög” szóra, a sokszöget pedig a „tető” szóra is. Az ék tulajdonságai a {{ui:prop.wedgeAngle}} értéket is mutatják, a lejtő szögét a tálcához képest. Írj be egy szöget, és a magasság ugyanakkora szélesség mellett hozzáigazodik; ez jól jön, ha egy felületen lévő munkasíkot ferdére akarsz állítani.
@@ -55,6 +56,250 @@ A {{ui:shape.polygon}} alakzatnak van egy {{ui:prop.cornerFillet}} csúszkája a
 
 A {{ui:prop.polygonFlat}} fél oldallal elforgatja a sokszöget, így elöl sarok helyett lapos oldal áll. A hosszúságot és a szélességet a sokszög körüli kereten mérjük: a nyolcszög egyébként négy sarkával ér hozzá, így mindkét méret saroktól sarokig tart; bekapcsolt kapcsolóval négy lapos oldalával ér hozzá, és mindkét méret laptól lapig tart, ez a kulcsnyílás. A hatszög lapos oldalai ekkor elöl és hátul vannak, nem bal és jobb oldalon. Átkapcsoláskor a test változatlan marad, a két szám pedig vele együtt változik.
 
+## Minden alakzat egy pillantással
+
+A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista feletti gomb önállóan kinyomtatja ezt az áttekintést vagy PDF-be menti; a nyomtatott lapon minden alakzat alatt van egy vonal a saját jegyzeteidnek.
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.box}} | Téglatest falakhoz, lapokhoz és burkolatokhoz. Kapcsold be {{ui:prop.boxFrame}} opciót egy nyitott, 12 rudas kerethez, vagy kerekítsd le az éleket {{ui:prop.cornerFillet}} értékkel. |
+| {{ui:shape.roundedBox}} | Olyan doboz, amelynek oldalsó, felső és alsó élei eleve lekerekítettek. Használd {{ui:prop.cornerFillet}} és {{ui:prop.topBottomFillet}} beállítást a lágyabb élekért, vagy kapcsold be {{ui:prop.boxFrame}} opciót lekerekített kerethez. |
+| {{ui:shape.cylinder}} | Kerek oszlop, korong vagy csap. Vidd 360° alá {{ui:prop.cylinderAngle}} értékét, hogy tortaszeletet vágj ki belőle. |
+| {{ui:shape.shapedCylinder}} | Olyan henger, amelynek teteje és alja kifelé kupolává domborodik vagy befelé tállá, lencsévé homorodik. {{ui:prop.shapedOpening}} gyűrűvé alakítja. |
+| {{ui:shape.slot}} | Félkörös végű, lekerekített rúd vagy hosszúkás nyílás, szíjvédőkhöz is praktikus. {{ui:prop.slotSmallEnd}} keskenyebbé teszi az egyik végét, miközben {{ui:prop.slotCentreDistance}} változatlan marad. |
+| {{ui:shape.ellipse}} | Ovális oszlop vagy korong, amelynek hossza és szélessége külön állítható. |
+| {{ui:shape.polygon}} | 3–24 oldalú szabályos sokszög-oszlop háromszögekhez, hatlapú anyafészkekhez és sokoldalú oszlopokhoz. {{ui:prop.polygonFlat}} előrefordít egy lapos oldalt. |
+| {{ui:shape.wedge}} | Derékszögű háromszög-ék rámpákhoz, támaszokhoz és ferde tartókhoz. Add meg {{ui:prop.wedgeAngle}} szögét, és a magasság azonos szélesség mellett magától igazodik. |
+| {{ui:shape.cove}} | Homorú íves léc, amely két fal találkozásánál lekerekíti a belső sarkot. {{ui:prop.coveLand}} tompán levágja a vékony széleket, hogy tisztán nyomtathatók legyenek. |
+| {{ui:shape.profileBar}} | I, T, U, C, Z, L, DIN-sín, hornyolt profil vagy horonybetét keresztmetszetű gerenda, választható {{ui:prop.profileBarType}} alatt. |
+| {{ui:shape.sphere}} | Tömör gömb gombokhoz, gömbcsuklókhoz és kerek zárókupakokhoz. |
+| {{ui:shape.cone}} | Hegyes vagy csonka kúp tölcsérekhez, lábakhoz és fúvókákhoz. Hegyes csúcshoz hagyd {{ui:prop.topRadius}} értékét 0-n, lapos tetőhöz növeld. |
+| {{ui:shape.curvedCone}} | Olyan kúp, amelynek oldala trombitaszerűen befelé vagy kupolaszerűen kifelé ível, formázható {{ui:prop.curvedConeBend}} segítségével. |
+| {{ui:shape.pyramid}} | 3–24 oldalú gúla, amelynek alapja szabályos marad {{ui:prop.sides}} módosításakor. Emeld {{ui:prop.topWidth}} értékét 0 fölé a lapos tetőhöz. |
+| {{ui:shape.trapezohedron}} | 6–48 rombuszlappal határolt drágakő vagy dobókocka forma, alapból tízoldalú dobókockaként. {{ui:prop.trapezohedronTopFlat}} és {{ui:prop.trapezohedronBottomFlat}} laposra vágja bármelyik csúcsot. |
+| {{ui:shape.gemstone}} | Díszkő kerek, smaragd, princess, csepp, marquise vagy cabochon csiszolással. Kapcsold be {{ui:prop.gemFlatBack}} opciót, hogy az alja lapos legyen ragasztáshoz és támasz nélküli nyomtatáshoz. |
+| {{ui:shape.roof}} | Alapján fekvő nyeregtető-tömb. Húzd a felső fogantyút a gerincmagasság módosításához, miközben az alap a tárgyasztalon marad. |
+| {{ui:shape.roundRoof}} | Lapos oldalán fekvő félhenger ívekhez, alagutakhoz és lekerekített fedelekhez. |
+| {{ui:shape.halfSphere}} | Lapos alapon nyugvó kupola lábakhoz, gombokhoz és gömbölyű kupakokhoz. |
+| {{ui:shape.paraboloid}} | Lekerekített csúcsba szűkülő sima kupola reflektorokhoz, orrkúpokhoz és lábakhoz. |
+| {{ui:shape.head}} | Arcvonások nélküli, sima fej- és sisakforma cosplay sisakokhoz vagy tartókhoz. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} és {{ui:prop.headTop}} tojásdadtól csőformáig alakítja. |
+| {{ui:shape.egg}} | Tömör tojás vagy két üreges, nyomtatható fél, amelyek {{ui:prop.eggParts}} beállításával csavarozva, csúsztatva, pattintva, zsanérral vagy cikkcakkban nyílnak szét. {{ui:prop.eggBase}} biztosítja, hogy megálljon a talpán. |
+| {{ui:shape.torus}} | Kerek gyűrű vagy fánk fogantyúkhoz, tömítésekhez és fülekhez. {{ui:prop.torusTube}} szabja meg a gyűrű vastagságát, {{ui:prop.torusHollow}} pedig üreges csőgyűrűvé teszi. |
+| {{ui:shape.sector}} | Lapos körcikk, gyűrűív vagy íves horony {{ui:prop.sectorAngle}} szöggel kivágva. Adj hozzá {{ui:prop.innerDiameter}} értéket gyűrűszelethez, és {{ui:prop.sectorEndRadius}} értéket a végek lekerekítéséhez. |
+| {{ui:shape.arrow}} | Lapos nyíl irányjelzéshez gombokon, fedeleken és házakon. Válts {{ui:prop.arrowStyle}} alatt {{ui:arrow.straight}} és {{ui:arrow.curved}} között, vagy add hozzá {{ui:prop.arrowDouble}} opciót. |
+
+**{{ui:library.section.vessels}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.loft}} | Sima átmenet két különböző körvonal között, például négyzetből körbe csőátalakítókhoz. Állítsd be {{ui:prop.loftWall}} értékét üreges csatornához és {{ui:prop.loftSmooth}} opciót S-görbéhez. |
+| {{ui:shape.tube}} | Egyenes üreges cső vagy hüvely kör, négyzet, hatszög vagy nyolcszög profillal. Add meg {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} és {{ui:prop.bentTubeWall}} közül bármelyik kettőt, és a harmadik adódik belőlük. |
+| {{ui:shape.bentTube}} | Legfeljebb tizenkét egyenes szakaszból és ívből álló cső vagy U-csatorna légcsatornákhoz és kábelvezetéshez. Az U-csatorna kaphat {{ui:prop.uChannelLid}} fedést is. |
+| {{ui:shape.pipeFitting}} | Könyök (15°–90°), összekötő, T-idom vagy Y-idom (30°–60°) elszíváshoz és tömlőadapterekhez, tetszőleges méretű tokos ({{ui:pipeFitting.connection.socket}}) és csonkos ({{ui:pipeFitting.connection.spigot}}) végekkel. |
+| {{ui:shape.vase}} | Egyedi körvonalú, bordázott, csavart és felületi mintás edény vázákhoz és kosarakhoz. Kapcsold be {{ui:prop.vaseVaseMode}} opciót egyfalas spirálnyomtatáshoz. |
+| {{ui:vase.purposePot}} | Virágcserép {{ui:prop.vaseDrainHoles}} vízelvezető lyukakkal az alján, és választhatóan hozzá illő {{ui:prop.vaseSaucer}} alátéttel, belső cseréppel vagy fali tartóval. |
+| {{ui:prop.vaseLamp}} | Támasz nélkül nyomtatható lámpabúra kúp, harang, kupola, lámpás vagy dob formában, foglalattartóval vagy lámpatalppal. {{ui:prop.vaseLampBulb}} ellenőrzi, hogy befér-e az izzó. |
+
+**{{ui:library.section.holes}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.counterbore}} | Lépcsős {{ui:inspector.hole}} kivágás, amely a felület alá süllyeszti a belső kulcsnyílású csavart (DIN 912). Válassz {{ui:prop.screwHoleSize}} méretet, vagy kapcsold be {{ui:prop.screwHoleSlot}} opciót az állítási mozgástérhez. |
+| {{ui:shape.countersink}} | Kúpos {{ui:inspector.hole}} kivágás, amely a süllyesztett fejű csavart (DIN 7991) síkba ülteti a felülettel. Kapcsold be {{ui:prop.screwHoleBothSides}} opciót a lemez kétoldali süllyesztéséhez. |
+| {{ui:shape.teardrop}} | Oldalirányú csavar {{ui:inspector.hole}} kivágás 45°-os csúcsos tetejével, így a vízszintes furatok megereszkedés és támaszok nélkül, tisztán nyomtathatók. |
+| {{ui:shape.port}} | Előlapi kivágás {{ui:inspector.hole}} USB, HDMI, DisplayPort, RJ45, hang, panelgomb, XT60 vagy D-Sub csatlakozókhoz. Válassz {{ui:prop.portPreset}} sablont, és adj hozzá {{ui:prop.portClearance}} hézagot, hogy a dugók beférjenek a nyomtatott falba. |
+| {{ui:shape.keyhole}} | Kulcslyuk alakú {{ui:inspector.hole}} kivágás egy alkatrész hátuljára, hogy falicsavarra vagy szögre akasztva síkban simuljon a falra. |
+| {{ui:threadInsert.title}} | Közvetlenül a kijelölt testbe vágja a beleolvasztható réz menetes betéthez illő zsákfuratot. Válassz {{ui:threadInsert.size}} méretet, és kattints egy lapra a lerakáshoz. |
+| {{ui:magnetPocket.title}} | Közvetlenül a kijelölt testbe vág egy süllyesztett zsebet kerek mágnesnek, alatta kisebb ragasztóüregével. Válassz {{ui:magnetPocket.size}} méretet, és kattints egy lapra a lerakáshoz. |
+
+**{{ui:library.section.connections}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.thread}} | Menetes szárat, csavart, anyát vagy belső menetes {{ui:inspector.hole}} kivágást készít metrikus, hüvelykes, cső- vagy palackméretekben {{ui:inspector.threadRole}} alatt. Adj hozzá {{ui:prop.clearance}} értéket, hogy a nyomtatott menetek simán forduljanak. |
+| {{ui:shape.washer}} | ISO 7089 szerinti lapos kerek alátét a csavar terhelésének elosztásához vagy alkatrészek távtartásához, {{ui:prop.washerSize}} segítségével méretezve. |
+| {{ui:shape.finishingWasher}} | Domború peremes alátét, amely fán vagy paneleken esztétikus felfekvést ad a süllyesztett csavarnak, {{ui:prop.screwHoleSize}} mérettel igazítva. |
+| {{ui:shape.turningKnob}} | Kézzel meghúzható forgatógomb vásárolt csavarhoz, anyához, betéthez vagy tengelyhez. Válaszd ki a külső formát {{ui:prop.turningKnobGrip}} alatt, a rögzítőfészket pedig {{ui:prop.turningKnobCenter}} alatt. |
+| {{ui:shape.hinge}} | Egyben nyomtatott zsanér csapos, csap nélküli, kúpos, leemelhető vagy pattintós kivitelben, választható csavarlyukakkal. {{ui:prop.hingeClearance}} biztosítja a könnyű mozgást, {{ui:prop.hingeAngle}} pedig előnézetben mutatja a behajtást. |
+| {{ui:shape.foldingHandle}} | Egyben nyomtatott hordfül, amely {{ui:foldingHandle.mount}} alatt laposan a falra vagy süllyesztett tálcába hajlik. {{ui:foldingHandle.play}} szabja meg, milyen könnyen szabadul fel a csukló. |
+| {{ui:shape.dovetail}} | Csúszó fecskefarkú kötés, amely egy irányban összezár két alkatrészt. Másold le {{ui:inspector.hole}} kivágásként {{ui:prop.dovetailClearance}} értékkel, hogy kivágd a hozzá illő hornyot. |
+| {{ui:shape.pipeClamp}} | Egy vagy két csövet vagy kábelt tartó bilincs. Válts {{ui:pipeClamp.parts}} alatt {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} és {{ui:pipeClamp.pClip}} között. |
+
+**{{ui:library.section.enclosure}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Letört élű csavarfuratos kerek oszlop hővel beolvasztható betétekhez vagy önmetsző csavarokhoz dobozok belsejében. Válassz {{ui:prop.screwBossFastener}} rögzítést, és adj hozzá {{ui:prop.screwBossGussets}} merevítőket a magas oszlopokhoz. |
+| {{ui:shape.snapFit}} | Rugalmas pattintókampó a hozzá illő ellendarabbal, hogy a fedelek csavar nélkül záródjanak. {{ui:prop.snapFitPart}} segítségével mindkét vagy bármelyik felet lerakhatod, {{ui:prop.snapFitRetainAngle}} pedig a tartós vagy oldható zárást szabályozza. |
+| {{ui:shape.latch}} | Külső dobozzár két falicsapból és egy rápattható kapocsból. Válaszd {{ui:prop.snapFitPart}} alatt mindkettőt együtt vagy külön, és igazítsd a fedél hézagához {{ui:prop.latchSpacing}} segítségével. |
+| {{ui:shape.rib}} | Egyenes merevítőborda vagy háromszögletű saroktámasz vékony falak és fenéklapok erősítésére. Kapcsold be {{ui:prop.ribFoot}} opciót a vetemedés elleni szélesebb talphoz. |
+| {{ui:shape.panelScale}} | Osztásvonalak és álló számok előlapokra {{ui:panelScale.type.dial}} vagy {{ui:panelScale.type.linear}} módban a {{ui:panelScale.type}} alatt. Válts {{ui:inspector.hole}} módba a süllyesztéshez, és használd a {{ui:panelScale.addShaftHole}} vagy {{ui:panelScale.addSliderSlot}} gombot a kivágáshoz. |
+
+**{{ui:library.section.mechanics}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.spring}} | Csavar-, lapos hullám- vagy órarugó-szerű spirálrugó hajlékony nyomtatott alkatrészekhez, választható {{ui:prop.springForm}} alatt. |
+| {{ui:shape.gear}} | Egyenes, ferde, nyíl-, kúp-, belső fogazású kereket, fogaslécet, csigát, csigakereket és kilincskereket készít {{ui:inspector.gearType}} alatt. Az egymásba kapcsolódó kerekeknek azonos {{ui:prop.gearModule}} szükséges. |
+| {{ui:shape.wormGearSet}} | Összeillő csigát és ívelt csigakereket helyez el eleve kapcsolódó helyzetben, kompakt, nagy áttételű derékszögű hajtásokhoz. |
+| {{ui:shape.hirth}} | Fogazott kuplungtárcsa, amely önmaga megfordított másolatával rögzített szögekben összezár. Kapcsold {{ui:prop.hirthProfile}} értékét {{ui:hirth.profileSaw}} módba egyirányú racsnishoz. |
+| {{ui:shape.pulley}} | GT2 bordásszíj- vagy ékszíjtárcsa peremekkel, aggyal és motortengely- vagy csapágyfurattal. A szíjtípust {{ui:prop.pulleyGroove}} alatt választhatod ki, csapágyfészket pedig {{ui:prop.pulleyBearing}} alatt adhatsz hozzá. |
+| {{ui:shape.ropePulley}} | Félkör alakú horonnyal és oldalsó peremekkel ellátott kötélcsiga zsinórokhoz, kötelekhez és bovdenekhez, választható {{ui:prop.pulleyBearing}} fészekkel. |
+| {{ui:shape.bearing}} | Egyben nyomtatott siklócsapágy két egymásba fogott gyűrűből, amely támasz nélkül is forog. Válassz {{ui:prop.bearingPreset}} méretet (például 608), és finomítsd {{ui:prop.bearingClearance}} értékét a nyomtatódhoz. |
+
+**{{ui:library.section.machineParts}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | Méretarányos NEMA 17 léptetőmotor-sablon tartók és burkolatok tervezéséhez. Állítsd {{ui:inspector.hole}} kivágásra {{ui:stepperMotor.clearance}} és {{ui:stepperMotor.pilotReach}} értékekkel a motornyílások automatikus kivágásához. |
+| {{ui:shape.linearRail}} | Valós méretű MGN9 vagy MGN12 sín a kocsijával, nyomtatók és más gépek tervezéséhez. Húzd a kocsit a sín mentén, és állítsd bármelyiket {{ui:inspector.hole}} módra, hogy kivágja a saját helyét és a csavarfuratait. |
+
+**{{ui:library.section.systems}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.gridfinity}} | 42 mm-es raszterű moduláris Gridfinity tárolódobozok, tálcák és alaplapok elválasztókkal, címkékkel, kiszedő ívekkel és egymásra rakható peremmel, választható {{ui:prop.gridfinityType}} alatt. |
+| {{ui:shape.toolInsert}} | Egyedi rendszerező tálca fotóból vagy SVG-ből szerszámok köré rajzolt fészkekkel, fiókba vagy {{ui:toolInsert.base.gridfinity}} alapra készen. |
+| {{ui:shape.sbcBoard}} | Méretarányos sablonok Raspberry Pi, ESP32, Arduino és hasonló lapokhoz dobozok tervezéséhez. {{ui:inspector.hole}} kivágásként {{ui:sbcBoard.reach}} értékkel a csatlakozók közvetlenül átvágják a ház falát. |
+| {{ui:shape.fan}} | Méretarányos sablonok radiális fúvókákhoz és axiális ventilátorokhoz (például 5015 vagy 4010) légcsatornákhoz és tartókhoz. {{ui:inspector.hole}} kivágásként {{ui:fan.inletReach}} és {{ui:fan.outletReach}} segítségével kivágják a lég- és csavarnyílásokat. |
+| {{ui:shape.vesaPlate}} | Lapos rögzítőlemez 75 × 75 mm vagy 100 × 100 mm-es VESA négyfuratos kiosztással monitorokhoz és mini PC-khez, választható {{ui:vesaPlate.pattern}} alatt. |
+| {{ui:shape.energyChain}} | Egyben, spirálba tekerve nyomtatott energialánc mozgó kábelek vezetéséhez, választható rögzítővégekkel. Válassz {{ui:energyChain.size}} méretet, és hangold {{ui:energyChain.pinPlay}} értékét a könnyedén mozgó szemekhez. |
+| {{ui:shape.marbleTrack}} | Egyenes, ívelt vagy spirális pályaelemek golyópályákhoz és kis játékautókhoz, filamentdarabra méretezett illesztőcsap-furatokkal. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.skadis}} | Akasztólemez 40 mm-es raszterű, 5 × 15 mm-es résekkel rendelkező lyukacsos falhoz, simán vagy J-kampóval, dupla karral, villával, polccal vagy csapokkal {{ui:prop.skadisHookStyle}} alatt. {{ui:prop.skadisSnapLock}} megakadályozza a kiemelkedést. |
+| {{ui:shape.skadisBin}} | Felül nyitott, hátul kampós doboz lyukacsos falra, választható címketartóval, ujjbevágással és elválasztókkal. Kapcsold be {{ui:prop.skadisSnapLock}} opciót, hogy ne mozduljon el benyúláskor. |
+| {{ui:shape.skadisCup}} | Kerek vagy ovális, hátul kampós pohár lyukacsos falra tollaknak, szerszámoknak vagy spray-knek. Állítsd {{ui:prop.skadisFloor}} értékét 0-ra, hogy nyitott gyűrűs tartóvá váljon. |
+| {{ui:shape.skadisBoard}} | Nyomtatható lyukacsos fal 40 mm-es raszterű, 5 × 15 mm-es résekkel, fali távtartókkal és könnyített mintákkal. Használd {{ui:prop.skadisSplit}} opciót, ha a tábla nagyobb a tárgyasztalnál. |
+| {{ui:shape.skadisRail}} | 25 mm-es raszterű függőleges kulcslyuk-résekkel ellátott hátlap, amely {{ui:prop.skadisRailSlot}} alatt választott kerek vagy nyolcszögletű fali csapokra csúszik. |
+| {{ui:shape.skadisRailPeg}} | Egyetlen 20 mm-es kerek fali csap süllyesztett csavarlyukkal, amely illik {{ui:shape.skadisRail}} elemhez. Csavarozd falra vagy deszkára kiegészítők felakasztásához. |
+| {{ui:shape.skadisOpenGrid}} | 28 mm-es cellarácsú moduláris openGrid fali lap peremösszekötő zsebekkel. Válaszd {{ui:skadis.openGridFull}} vagy {{ui:skadis.openGridLite}} kivitelt {{ui:prop.skadisOpenGridType}} alatt. |
+| {{ui:shape.skadisOpenGridSnap}} | Elöl síkba simuló kapocs, amely egy 28 mm-es openGrid cellába pattan, így saját tartót csoportosíthatsz rá. Igazítsd a laphoz {{ui:prop.skadisOpenGridType}} alatt {{ui:skadis.openGridSnapFull}} vagy {{ui:skadis.openGridSnapLite}} segítségével. |
+| {{ui:shape.skadisOpenGridConnector}} | Kétvégű összekötő, amely két szomszédos openGrid lap peremzsebeibe pattanva élüknél összefogja őket. |
+| {{ui:shape.skadisTClip}} | Negyedfordulatos rögzítő lyukacsos falhoz, amely {{ui:shape.skadisTClipSeat}} elemen át támaszok nélkül záródik az 5 × 15 mm-es résbe. Válassz {{ui:skadis.tClipStandard}} vagy {{ui:skadis.tClipFlush}} típust. |
+| {{ui:shape.skadisTClipSeat}} | Süllyesztett fészek saját alkatrészen, amely tartja {{ui:shape.skadisTClip}} elemet. Kapcsold be {{ui:prop.tClipSeatHole}} opciót és állítsd be {{ui:prop.tClipSeatWall}} értékét, hogy a csoportosítás automatikusan kivágja a kerek szerelőnyílást. |
+| {{ui:shape.skadisJoiner}} | Csapos lapos hátlap, amely hátulról áthidalja két lyukacsos fal illesztését, így a 40 mm-es résraszter pontosan vonalban marad. |
+| {{ui:shape.skadisEdgeJoiner}} | Karcsú C-kapocs, amely két találkozó lyukacsos fal külső peremére csúszik anélkül, hogy egyetlen rést is eltakarna. |
+| {{ui:shape.skadisSnapPeg}} | Beépített felső rugóval ellátott egyedi csap lyukacsos falhoz, amely egy 5 × 15 mm-es résbe pattan, és a helyén marad, amikor leveszed róla a tárgyakat. |
+| {{ui:shape.frenchCleat}} | Egymásba akadó ferde fali lécpár, amelyen a nehéz tárgyak is biztosan lógnak és egyenesen felfelé emelhetők le. {{ui:frenchCleat.part}} alatt mindkét lécet vagy egyik felét választhatod. |
+| {{ui:shape.shelfConnector}} | U-csatornás összekötő, amely fa vagy nyomtatott lapokból polcrendszert épít sarok, T, kereszt, egyenes vagy 3D-sarok formában {{ui:prop.shelfConnectorType}} alatt. |
+
+**{{ui:library.section.lettering}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.text}} | 3D felirat beépített vagy saját betűtípusokkal. Kapcsold be {{ui:prop.textCurved}} opciót körívhez, vagy {{ui:prop.textPath}} beállítást szabad görbe menti szöveghez. |
+| {{ui:shape.braille}} | ISO 17049 méretű, tapintható kiemelkedő Braille-pontok címkékhez és táblákhoz. Írd be a szöveget, és válaszd ki az átírást {{ui:braille.grade}} alatt. |
+| {{ui:shape.nameTag}} | Kész kulcstartó vagy bőröndcímke kiemelkedő felirattal, kerettel és füllel, nyomtatható színrétegekben. Kapcsold be {{ui:nameTag.flush}} opciót, hogy minden szín síkban, arccal lefelé nyomtatódjon. |
+| {{ui:shape.iconTag}} | Saját SVG, PNG vagy JPG ikonból épített nyomtatható kitűző vagy címke színrétegekkel, választható darabszámmal a tárgyasztal kitöltéséhez. |
+| {{ui:shape.qrCode}} | 3D QR-kód linkekhez, Wi-Fi belépéshez vagy névjegyekhez, kétszínű nyomtatásra készen. Válassz csak kódot, kiemelkedőt vagy gravírozottat {{ui:qrCode.style}} alatt. |
+
+**{{ui:library.section.decorative}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.star}} | Többágú csillag díszekhez, pecsétekhez és kivágásokhoz. Módosítsd {{ui:prop.starPoints}} és {{ui:prop.starInnerSize}} értékeit az éles sugaraktól a tömör jelvényig. |
+| {{ui:shape.heart}} | 3D szív ajándékokhoz, medálokhoz és berakásokhoz. {{ui:prop.heartTipFillet}} lágyítja a hegyes alsó csúcsot, {{ui:editor.tool.cookieCutter}} pedig sütikiszúróvá alakítja. |
+| {{ui:shape.crescent}} | Félhold ékszerekhez, medálokhoz és berakásokhoz. {{ui:prop.crescentThickness}} keskennyé vagy teltté teszi az ívet, {{ui:prop.crescentTipFillet}} pedig lekerekíti a két hegyes véget. |
+| {{ui:shape.knurl}} | Kerek fogóhenger egyenes, keresztezett vagy lágy kerek barázdákkal gombokhoz és szerszámnyelekhez, választható {{ui:prop.knurlPattern}} alatt. |
+| {{ui:shape.patties}} | Ismétlődő lyukakkal vagy kiemelkedő mintákkal (méhsejt, rács, csíkok, szívek) teli lap sablonokhoz, rácsokhoz és pecsétekhez. Válassz {{ui:prop.pattiesPattern}} és {{ui:prop.pattiesMode}} beállítást. |
+| {{ui:shape.pictureFrame}} | Nyomtatható képkeret hátsó falccal, hátlappal, kitámasztóval vagy fali akasztóval fotókhoz és litofánokhoz. |
+
+**{{ui:library.section.helpers}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:shape.ruler}} | Élő mérővonalzó, amely közvetlenül a nézetben mutatja és módosítja az érintkező formák méretét, és sosem kerül exportálásra. Állítsd függőlegesbe magasságméréshez. |
+
+**{{ui:library.section.architecture}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Angol vidéki házajtók, rombuszrácsos ólomüveg ablakok, osztott istállóajtók, szemöldök-tetőablakok és kőkémények modellházakhoz, vasútmodell-léptékekhez igazítva. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Téglaházi ablakok, kocsibejáró kapuk, kirakatok, téglaívek és falfedkövek terepasztalokhoz. {{ui:archPart.addCutout}} hozzáadja a hozzá illő falnyílást. |
+| {{ui:archPart.cat.viktorianisch}} | Viktoriánus ikeríves ablakok, tolóablakok, angol kirakatok, árkádok és szögletes zárterkélyek történelmi modellépületekhez. |
+| {{ui:archPart.cat.industrie}} | Öntöttvas gyári ablakok, csarnokkapuk, tolóajtók, fűrészfogas felülvilágítók és üreges gyárkémények ipari modellekhez. {{ui:archPart.addCutout}} hozzáadja a hozzá illő falnyílást. |
+| {{ui:archPart.cat.western}} | Western szalon lengőajtók, magasított álhomlokzatok, előtetős verandaajtók és timpanonos ablakok vadnyugati diorámákhoz. |
+| {{ui:archPart.cat.gotik}} | Gótikus csúcsíves mérműves ablakok, ikerlándzsa-ablakok, rózsaablakok, oromzatos kapuk, lőrések és vízköpők várakhoz és templomokhoz. |
+| {{ui:archPart.cat.schilder}} | Történelmi függő kocsmai cégérek, címerpajzsok, western akasztófás táblák és bolti cégtáblák saját felirattal. Kapcsold be {{ui:archPart.textBothSides}} opciót függő táblákhoz. |
+| {{ui:archPart.cat.klassisch}} | Klasszikus európai íves ablakok, zsalugáteres és virágládás ablakok, körablakok, kazettás ajtók, pajtakapuk és erkélyek. {{ui:archPart.addCutout}} hozzáadja a hozzá illő falnyílást. |
+| {{ui:archPart.cat.dach}} | Nyereg-, háromszög-, donga- és félnyeregtetős tetőablakok, valamint üreges kémény, amelyek közvetlenül ferde tetőre ülnek. Igazítsd a tető dőlésszögéhez {{ui:archPart.roofAngle}} segítségével. |
+| {{ui:shape.houseRoof}} | Teljes modellház-tető nyereg-, konty-, csonkakonty-, manzárd- vagy félnyeregtető kivitelben {{ui:houseRoof.type}} alatt, támasz nélküli lapos nyomtatásra tervezve. |
+| {{ui:shape.corrugatedSheet}} | Hullámos fém tetőfedés és falburkolat hullám, trapéz, bordás, R-panel, Ag-panel vagy állókorcos formában {{ui:prop.corrugatedType}} alatt. |
+| {{ui:shape.windowFrame}} | Lapos rácsos ablakkeret egyenletesen osztott osztásokkal, milliméterben méretezve modellépületekhez. |
+| {{ui:shape.cagedLadder}} | Álló fix létra modellsilókhoz, tartályokhoz és ipari falakhoz, választható {{ui:cagedLadder.cage}} védőkosárral. |
+| {{ui:shape.entryStairs}} | Rövid modellépület-bejárati lépcső felső pihenővel és választható korláttal, tömör beton vagy nyitott fa stílusban {{ui:entryStairs.style}} alatt. |
+| {{ui:shape.gratingPlatform}} | Ipari járórács-emelvény oldalanként kapcsolható korláttal és választható létranyílással, dombornyomott vagy nyitott rács kivitelben {{ui:gratingPlatform.grating}} alatt. |
+| {{ui:shape.latticeTower}} | Egy antennatorony egymásra illő elemei: rácsos toronytag, csúcs csőhüvellyel, talplemez és fejlemez. |
+
+**{{ui:library.section.bricks}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Lapos, 1 lap magas építőkocka-lemez (3,2 mm) felül bütykökkel, alul szorítócsövekkel padlókhoz és vékony rétegekhez. |
+| {{ui:brick.entry.tile}} | Sima, 1 lap magas építőkocka-csempe felső bütykök nélkül kész padlókhoz, tetőkhöz és tiszta szegélyekhez. |
+| {{ui:brick.entry.jumper}} | Lapos eltoló lemez, amelynek felső bütykei két rácspont közé esnek, így a felső elemek fél bütyökkel eltolhatók. |
+| {{ui:brick.entry.corner}} | L alakú saroklemez, amely tisztán vezeti körbe a falakat és szegélyeket a 90°-os sarkokon. |
+| {{ui:brick.entry.baseplate}} | Nagy, lapos 16 × 16 bütykös alaplemez tömör alsó résszel, amely közvetlenül az asztalra fekszik. |
+| {{ui:shape.brick}} | Szabványos, 3 lap magas építőkocka (9,6 mm) a 8 mm-es bütyökraszterben. Állítsd be {{ui:brick.play}} értékét, hogy a nyomtatott kockák pont megfelelően szoruljanak a nyomtatódon. |
+| {{ui:brick.entry.slope}} | Klasszikus 45°-os ferde tetőelem egy felső bütyöksorral nyeregtetőkhöz és ferde szegélyekhez. |
+| {{ui:brick.entry.slopeFlat}} | Lankás, lapos szögű ferde elem alacsony tetőkhöz, rámpákhoz és motorháztetőkhöz. |
+| {{ui:brick.entry.slopeSteep}} | Magas, 6 lap magas meredek ferde elem hegyes oromzatokhoz, tornyokhoz és meredek falakhoz. |
+| {{ui:brick.entry.slopeInverted}} | Fordított ferde elem befelé dőlő alsó lappal túlnyúlásokhoz, ívekhez és hajótestekhez. |
+| {{ui:brick.entry.ridge}} | Kétoldalas ferde gerincelem, amely lezárja két tetősík találkozásánál a csúcsot. |
+| {{ui:brick.entry.round}} | Hengeres, 3 lap magas kerek elem oszlopokhoz, tornyokhoz és tartályokhoz. |
+| {{ui:brick.entry.roundPlate}} | Vékony, kör alakú, 1 lap magas lemez lámpákhoz, gombokhoz és kerek rétegekhez. |
+| {{ui:brick.entry.cone}} | Felfelé szűkülő, kerek kúp elem bütyökkel a tetején toronycsúcsokhoz, rakétákhoz, kéményekhez és orrokhoz. |
+| {{ui:brick.entry.arch}} | Áthidaló elem alul ívelt nyílással hidakhoz, kapukhoz és árkádokhoz. |
+| {{ui:brick.entry.steps}} | Lépcsőzetes elem, amely hátrafelé soronként egy bütyöksorral emelkedik miniatűr lépcsőkhöz. |
+| {{ui:brick.entry.gutter}} | Bütyök nélküli csatornaelem végigfutó vályúval a tetején ereszcsatornákhoz, pályákhoz vagy kábelvezetéshez. |
+| {{ui:brick.type.figure}} | Egy darabból álló miniatűr figura, amely két bütykön áll, és orra jelzi az elejét. Változtasd {{ui:brick.plates}} értékét gyermek vagy felnőtt mérethez. |
+| {{ui:brick.type.movingFigure}} | Laposan elrendezett, négy részből álló figura, amelynek összepattintás után forog a feje és mozognak a karjai. {{ui:brick.play}} segítségével szorosabbra vagy lazábbra hangolhatod a pattintós ízületeket. |
+| {{ui:brick.entry.pinHole}} | Gerendaelem vízszintes kerek csapfuratokkal az oldalán tengelyekhez és összekötő csapokhoz. |
+| {{ui:brick.entry.large}} | Dupla méretarányú építőkocka (16 mm-es bütyöktávolság) nagy, könnyen megfogható tömbökhöz és masszív építményekhez. |
+| {{ui:brick.entry.mini}} | Fél léptékű mini építőkocka (4 mm-es bütyöktávolság) kompakt mikromodellekhez és finom részletekhez. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.window}} | Magas, 4 bütyök széles ablakkeret (9 lap magas), amely közvetlenül az építőkocka-falakba pattan. |
+| {{ui:brick.entry.windowWide}} | Széles, 6 bütyök széles ablakkeret (6 lap magas) széles házhomlokzatokhoz és kirakatokhoz. |
+| {{ui:brick.entry.door}} | Teljes magasságú, 4 bütyök széles ajtókeret (18 lap magas), amelyen a figurák át tudnak sétálni. |
+| {{ui:brick.entry.fence}} | 4 bütyök széles léces kerítés (3 lap magas) korlátokhoz, udvarokhoz és erkélyekhez. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Kicsi, 2 bütyök átmérőjű fogaskerék (16 fog) kereszttengely-furattal, amely illeszkedik a bütyökraszterbe. Használd {{ui:prop.boreRotation}} értékét a fogak tengelyhez igazításához. |
+| {{ui:brick.entry.gearMedium}} | Közepes, 3 bütyök átmérőjű fogaskerék (24 fog) kereszttengely-furattal; kettő belőle 3 bütyök távolságban tisztán kapcsolódik. |
+| {{ui:brick.entry.gearLarge}} | Nagy, 5 bütyök átmérőjű fogaskerék (40 fog) kereszttengely-furattal lassú, nagy nyomatékú hajtásokhoz. |
+| {{ui:brick.entry.wheel}} | 3 bütyök átmérőjű kerék kereszttengely-furattal járművekhez és csigákhoz, lapos nyomtatásra formázva. |
+| {{ui:brick.entry.axleHole}} | 2 × 2-es lemez négy bütyök között középre helyezett függőleges tengelyfurattal, hogy a tengelyek egyenesen lefelé áthaladjanak. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Kompakt 1 × 2-es zsanérlemez; nyomtass kettőt, fordítsd meg az egyiket, és tolj át rajtuk egy darab 1,75 mm-es filamentet csapnak. |
+| {{ui:brick.entry.hingeWide}} | Szélesebb, 2 × 4-es zsanérlemez nehezebb fedelekhez, rámpákhoz és lehajtható falakhoz, 1,75 mm-es filamentcsappal összekötve. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Alakzat | Mire használható |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Bütyökfurat-kivágások rácsa, amely bármely lapos alsó felülettel csoportosítva lehetővé teszi, hogy saját formád az építőkockákra pattanjon. |
+| {{ui:brick.type.undersideHole}} | Egy lépésben kivágja egy építőlemez teljes üreges alját a szorítócsövekkel együtt a saját formádból. |
+| {{ui:brick.type.looseStuds}} | Alaplemez nélküli szabad bütykök rácsa, amely bármely lapos tetőre helyezve és csoportosítva lehetővé teszi, hogy építőkockák pattanjanak rá. |
+
 ## Az alakzat beállításai
 
 Amint egy alakzat ki van jelölve, jobbra megjelennek a beállításai. Legfelül van a neve; a mellette lévő ceruzával ({{ui:outliner.rename}}) újat gépelhetsz. Az [[Enter]] megtartja, az [[Esc]] elveti, egy üres név pedig visszahozza az alakzat alapértelmezett nevét. Jobbrább a lakat zárolja az alakzatot a véletlen elmozdítás ellen, a szem pedig elrejti; a zárolt vagy elrejtett alakzat gombja narancssárgával van kitöltve, így egy pillantással látod az állapotát. A bal szélső nyíl a címsorukig összecsukja a beállításokat. Az alatta lévő kártyák a címükre kattintva nyílnak és csukódnak ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} és a különleges alakzatok kártyái); a layerling megjegyzi, melyeket hagytad nyitva, a következő alakzathoz és a következő látogatáshoz.
@@ -67,7 +312,7 @@ A beállítások a jobb szélhez rögzítve vannak. Ha eltakarnak valamit, amit 
 - **{{ui:inspector.transparent}}:** Átlátsz a testen, például hogy észrevegy egy mögötte lévő alakzatot.
 - **{{ui:inspector.finish}}:** A színek alján, bemutató modellekhez: {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} vagy {{ui:finish.stone}}. A szín a tiéd marad: a szürke fém acélnak, az arany sárgaréznek látszik; a fa hosszanti évgyűrűket, a kő pettyes, erezett mintát mutat. Alattuk az {{ui:inspector.finishPresets}}, például {{ui:finishPreset.steel}}, {{ui:finishPreset.brass}} vagy {{ui:finishPreset.oak}}, egy kattintással beállítják a megjelenést és a hozzá illő színt. A {{ui:finish.standard}} leveszi. Csak a nézetre hat, mint az {{ui:inspector.transparent}}: a nyomtatás, a fájl színe és minden export változatlan marad.
 - **{{ui:inspector.multicolor}}:** Csoportnál vagy kötegnél; a [[Shift]]+[[M]] kapcsolja. Bekapcsolva a csoport minden része a saját színében látszik, akkor is, ha a csoportot lyukakkal egyetlen testté vágták (a lyuk által hagyott falak annak a testnek a színét kapják, amelybe vágták őket). Ahol egy csoport két része egy síkban fedi egymást, az átfedés annak a résznek a színét kapja, amelyik feljebb áll az objektumlistában; kötegnél ott a kisebb rész látszik. Ha a csoportnak színt választasz, kikapcsol, és az egész csoportot átszínezi; a részek alatta megtartják a saját színüket, így újra bekapcsolva visszajönnek. Egy kötegnél kezdetben be van kapcsolva, kikapcsolva pedig a köteg egy színben látszik és egy színben exportálódik. Egy csak testekből álló, újonnan készített csoportnál kezdetben ki van kapcsolva, és egyetlen testként jelenik meg; a korábban készült csoportok továbbra is részeik színét mutatják. Ha egy csoportnál bekapcsolod, az utána készített csoportok is bekapcsolva kezdenek, amíg egy csoportnál újra ki nem kapcsolod; ezt a böngésző megjegyzi. 3MF-exportban minden rész megtartja a színét, így a szeletelő a részeket filamentekhez rendelheti; az OBJ a pontjain viszi a színeket, ezért ott két szín határa kicsit durvább. A kapcsoló alatt a(z) {{ui:inspector.partColors}} felsorolja a csoport vagy köteg tömör részeit (12-nél több résznél nincs lista; a lyukak kimaradnak, és egy egyetlen hálóvá vágott csoportnál sincs lista), mindegyiket egy színmintával: egy választás csak azt a részt színezi át, a csoport megnyitása nélkül, és egyetlen visszavonási lépés. A több színű {{ui:editor.tool.bundle}} megtartja a színeit, ha importált testekkel vagy furatokkal csoportosítod: a csoport bekapcsolt kapcsolóval indul. Ugyanígy indul az a csoport is, amelyben festett test van.
-- **{{ui:inspector.properties}}:** A méretek és minden, ami ehhez az alakzathoz tartozik. Egy hengernél az átmérő, a magasság és az oldalak száma. Egy kerek csőnél vagy gyűrűnél a(z) {{ui:prop.outerDiameter}}, a(z) {{ui:prop.innerDiameter}} (ismert méretű tengelyre való perselyhez) és a falvastagság: bármely kettő megadja a harmadikat, bármilyen sorrendben gépeled be őket. Az utoljára begépelt megmarad, a harmadik követi: 1 mm-es fal, majd 30 mm-es külső átmérő 28 mm-es belső átmérőt ad. Amíg egyiket sem gépelted be: a külső átmérő megtartja a furatot és a falat változtatja, a belső átmérő megtartja a külsőt és a falat változtatja, a csőnél szélesebb furat pedig a fallal megnöveli a külső átmérőt. A cső hossza a magassága. Egy nem kerek csőnek, mert az egyik oldalát meghúztad, az egy külső átmérő helyett Hossz és Szélesség oldala van; ott a fal megmarad, ha a szélességet változtatod. A {{ui:prop.bentTubeProfile}} és a {{ui:prop.bentTubeInnerProfile}} alatt egy egyenes cső kívül vagy belül {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} vagy {{ui:bentTube.profileOctagon}} keresztmetszetet is felvehet (kulcsnyílásban mérve), illetve {{ui:bentTube.innerNone}} beállítással tömör rudat, akárcsak a {{ui:shape.bentTube}}. Ott is igaz, hogy a csőnél szélesebb belső méret a fallal együtt megnöveli a csövet. Egy fogaskeréknél a fogak, egy rugónál a menetszám. Egy alapértékétől eltérített érték neve mellett kis nyíl jelenik meg: egy kattintás csak ezt az értéket veszi vissza, bármit csináltál is azóta, ellentétben a Visszavonással. Egy csúszkán a dupla kattintás ugyanezt teszi, itt és a munkaterület beállításainak csúszkáin is. Egérrel húzva egy hossz csúszkája az illesztési lépéshez illeszkedik, így a magasság egész milliméterekben jön ki (kikapcsolt rácsnál és rövid csúszkákon nem); a begépelt érték és a csúszkán használt nyílbillentyűk pontosak maradnak. Alul a {{ui:inspector.saveDefaults}} a jelenlegi értékeket teszi meg ennek az alakzatfajtának a kezdőértékeivé (ugyanaz, mint a beállításokban az {{ui:workspace.shapeDefaults}}), az {{ui:inspector.resetDefaults}} pedig visszatér a program sajátjaihoz. A(z) {{ui:prop.tubeBoreHole}} beállítással a furat lyuknak számít, amint a cső csoportba kerül: ilyenkor annak a falát is átvágja, amivel a cső csoportosítva van, így két T-elágazású cső egymásba nyílik. Egy nyílással rendelkező hajlított csőnek ugyanez a kapcsolója van.
+- **{{ui:inspector.properties}}:** A méretek és minden, ami ehhez az alakzathoz tartozik. Egy hengernél az átmérő, a magasság és az oldalak száma. Egy kerek csőnél vagy gyűrűnél a(z) {{ui:prop.outerDiameter}}, a(z) {{ui:prop.innerDiameter}} (ismert méretű tengelyre való perselyhez) és a falvastagság: bármely kettő megadja a harmadikat, bármilyen sorrendben gépeled be őket. Az utoljára begépelt megmarad, a harmadik követi: 1 mm-es fal, majd 30 mm-es külső átmérő 28 mm-es belső átmérőt ad. Amíg egyiket sem gépelted be: a külső átmérő megtartja a furatot és a falat változtatja, a belső átmérő megtartja a külsőt és a falat változtatja, a csőnél szélesebb furat pedig a fallal megnöveli a külső átmérőt. A cső hossza a magassága. Egy nem kerek csőnek, mert az egyik oldalát meghúztad, az egy külső átmérő helyett Hossz és Szélesség oldala van; ott a fal megmarad, ha a szélességet változtatod. A {{ui:prop.bentTubeProfile}} és a {{ui:prop.bentTubeInnerProfile}} alatt egy egyenes cső kívül vagy belül {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} vagy {{ui:bentTube.profileOctagon}} keresztmetszetet is felvehet (kulcsnyílásban mérve), illetve {{ui:bentTube.innerNone}} beállítással tömör rudat, akárcsak a {{ui:shape.bentTube}}. Ott is igaz, hogy a csőnél szélesebb belső méret a fallal együtt megnöveli a csövet. Egy fogaskeréknél a fogak, egy rugónál a menetszám. Egy alapértékétől eltérített érték neve mellett kis nyíl jelenik meg: egy kattintás csak ezt az értéket veszi vissza, bármit csináltál is azóta, ellentétben a Visszavonással. Egy csúszkán a dupla kattintás ugyanezt teszi, itt és a munkaterület beállításainak csúszkáin is. Egérrel húzva egy hossz csúszkája az illesztési lépéshez illeszkedik, így a magasság egész milliméterekben jön ki (kikapcsolt rácsnál és rövid csúszkákon nem); a begépelt érték és a csúszkán használt nyílbillentyűk pontosak maradnak. Alul a {{ui:inspector.saveDefaults}} a jelenlegi értékeket teszi meg ennek az alakzatfajtának a kezdőértékeivé (ugyanaz, mint a beállításokban az {{ui:workspace.shapeDefaults}}), az {{ui:inspector.resetDefaults}} pedig visszatér a program sajátjaihoz. A(z) {{ui:prop.tubeBoreHole}} beállítással a furat lyuknak számít, amint a cső csoportba kerül: ilyenkor annak a falát is átvágja, amivel a cső csoportosítva van, így két T-elágazású cső egymásba nyílik. Egy nyílással rendelkező hajlított csőnek ugyanez a kapcsolója van. Kívül-belül kerek csőnél a {{ui:prop.bellEnd}} az egyik vagy mindkét véget dugós tokká szélesíti egy azonos külső átmérőjű csőhöz, {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (a nyomtató mért hézagából indulva) és belső 45°-os ütközőkúp mellett. Tokkal lefelé a tárgyasztalon támasz nélkül nyomtatható a 45°-os belső kúp miatt, és felül lévő tokkal is jól nyomtatható; előbb nyomtass egy rövid próbadarabot, és vedd figyelembe, hogy a nyomtatott illesztés nem garantáltan légtömör.
 - **{{ui:inspector.makeEllipse}}:** Csak hengernél. A henger mindig kerek: egy átmérője van, és minden fogantyú mindkét oldalát együtt változtatja. Oválishoz kattints erre, és {{ui:shape.ellipse}} lesz belőle – ugyanaz a test, amelynek a hosszát és a szélességét ezután külön-külön állíthatod. Egy élletöréssel, lekerekítéssel vagy fallal ellátott, egy rátekert, szeletelt vagy csoportosított, illetve egy már hálóvá alakított henger így nem alakítható át; ezekhez eleve az {{ui:shape.ellipse}} alakzatot vedd.
 - **{{ui:inspector.taper}}:** Eltérő méret felül és alul, például lejtőhöz vagy tölcsérhez. Bekapcsolt {{ui:inspector.keepProportions}} mellett ugyanannak a végnek a hossza és szélessége együtt változik a jelenlegi arányukban, így a négyzetes tető négyzetes marad; a felső és az alsó vég külön marad. Csoportnál az értékek az összes részre együtt vonatkoznak; egy-egy rész saját értékeit a {{ui:group.edit}} mutatja meg.
 - **{{ui:inspector.twist}}:** A tetejét elcsavarja az aljához képest, vagy oldalra tolja. Így lesznek csavart oszlopok és dőlt tornyok. {{ui:prop.twistRoundHint}}
@@ -92,7 +337,7 @@ A {{ui:inspector.slope}} a dobozon, a lekerekített dobozon, a hengeren, az elli
 
 A {{ui:inspector.narrow}} ugyanezeken az alakzatokon érhető el, kivéve a csövet és a gyűrűt, amelyek fala keresztben vékonyabb lenne, mint hosszában. A szűkített doboz, valamint a szűkített, lejtős vagy mindkettő ék vagy kerek tető ugyanígy megtartja a pontos alakját. A többit egyelőre csak a megjelenítő háló fedi le: a szűkített hengert, ellipszist, sokszöget vagy lekerekített dobozt, valamint az egyszerre lejtős és szűkített dobozt. Az élletörés, a lekerekítés és a STEP-export ekkor ezen a hálón dolgozik, nem pontos testen.
 
-A begépelés pontosabb, mint a húzás. Minden számmező egyszerű számot vár, hosszúságoknál milliméterben. A szélesség, a hosszúság, a magasság és az átmérő százalékot is elfogad: egy 40 mm-es szélességbe „50 %”-ot írva 20 mm-t kapsz. Számolnak is: a „15*3”, a „120-2*4” vagy a „(40+2)/2” 45-öt, 112-t és 21-et ad; a * helyett x is használható. Egy hosszt a mértékegységével együtt is beírhatsz vagy beilleszthetsz: a „25 mm”, a „2,5 cm”, az „5/8 in” vagy az „1 ft 2 in” a mező mértékegységére számolódik át, számításon belül is („1 in + 3 mm”); a mértékegység nélküli szám a mező mértékegységében értendő. A mező megjegyzi a számítást, a tulajdonságpanelen és a kijelölt test körüli méretdobozokban is: ha később újra belekattintasz, a szám helyett a képlet áll benne, amíg az érték még egyezik vele, és helyben módosíthatod, a „(140+2)/2”-ből „(40+6)/2” lesz. Ha a testet egy fogantyúnál fogva húzod vagy átméretezed, a képlet már nem illik rá, így a mező újra csak a számot mutatja. Egy megkattintott számmezőben az egérgörgő és a [[↑]] és [[↓]] billentyűk egy lépéssel változtatják az értéket, a [[Shift]] nagyobb, az [[Alt]] finomabb lépéssel. Méret- vagy pozíciómezőben a [[Shift]] ehelyett a rácslépéssel lép, kikapcsolt rácsnál tíz lépéssel. Mezőbe kattintás nélkül is megy: tartsd lenyomva az egérgombot egy érték nevén, például a „Szélesség” feliraton, és húzd balra vagy jobbra; az érték húzás közben változik, ugyanazokkal a billentyűkkel, mint a görgőnél.
+A begépelés pontosabb, mint a húzás. Minden számmező egyszerű számot vár, hosszúságoknál milliméterben. A szélesség, a hosszúság, a magasság és az átmérő százalékot is elfogad: egy 40 mm-es szélességbe „50 %”-ot írva 20 mm-t kapsz. Számolnak is: a „15*3”, a „120-2*4” vagy a „(40+2)/2” 45-öt, 112-t és 21-et ad; a * helyett x is használható. Egy hosszt a mértékegységével együtt is beírhatsz vagy beilleszthetsz: a „25 mm”, a „2,5 cm”, az „5/8 in” vagy az „1 ft 2 in” a mező mértékegységére számolódik át, számításon belül is („1 in + 3 mm”); a mértékegység nélküli szám a mező mértékegységében értendő. A mező megjegyzi a számítást, a tulajdonságpanelen és a kijelölt test körüli méretdobozokban is: ha később újra belekattintasz, a szám helyett a képlet áll benne, amíg az érték még egyezik vele, és helyben módosíthatod, a „(140+2)/2”-ből „(40+6)/2” lesz. Ha a testet egy fogantyúnál fogva húzod vagy átméretezed, a képlet már nem illik rá, így a mező újra csak a számot mutatja. Egy megkattintott számmezőben az egérgörgő és a [[↑]] és [[↓]] billentyűk egy lépéssel változtatják az értéket, a [[Shift]] nagyobb, az [[Alt]] finomabb lépéssel. Méret- vagy pozíciómezőben a [[Shift]] ehelyett a rácslépéssel lép, kikapcsolt rácsnál tíz lépéssel. Mezőbe kattintás nélkül is megy: tartsd lenyomva az egérgombot egy érték nevén, például a „Szélesség” feliraton, és húzd balra vagy jobbra; az érték húzás közben változik, ugyanazokkal a billentyűkkel, mint a görgőnél. A beállítások {{ui:workspace.measurement}} részében a {{ui:workspace.showFieldStepButtons}} kapcsolóval − és + gombokat is megjeleníthetsz a tulajdonságok számmezői mellett és az eszközablakok csúszkáinál ({{ui:workspace.simpleMode}} módban mindig láthatók). Egy kattintás 0,1 mm-rel módosít egy hosszt, más mezők – például szögek vagy darabszámok – pedig a saját lépésükkel haladnak. Tartsd nyomva a gombot a folytatáshoz; egyetlen visszavonás az egész nyomást visszaveszi. A [[Shift]], [[Ctrl]] és [[Alt]] ugyanúgy működik, mint a nyílbillentyűknél.
 
 ### Színek választása
 
@@ -156,9 +401,15 @@ A beállítások mellett magán az alakzaton is vannak fogantyúk:
 
 Ha egy alakzatot derékszögben elforgattál, például a {{ui:editor.tool.layFlat}} paranccsal az oldalára fektetted, a tulajdonságmezők arról az irányról kapják a nevüket, amerre az adott méret most fut: a {{ui:prop.height}} az, ami felfelé megy, a {{ui:prop.width}} X mentén, a {{ui:prop.length}} pedig Y mentén fut. A saját nevű mező, például egy süllyesztés fejátmérője, megtartja a nevét. Egy fekvő alakzat magasságát begépelve tehát a függőleges méretet változtatod, és az alja a tárgyasztalon marad. Az oldalára fektetett alakzat fogantyúi is függőlegesen állnak a tálcán vagy egy másik vízszintes munkasíkon: a felső fogantyú felfelé húzza, az alsók pedig a munkasík mentén futó méreteket változtatják, bármelyik saját mérete legyen is ez az alakzatnak. Egy bármilyen más szögben döntött alakzat a mezőkben a saját méreteit mutatja, és egy megjegyzés alatta ezt jelzi is. A megjegyzés alatt a térbeli teljes méretet is mutatja, így leolvashatod, milyen magas egy megdöntött alakzat valójában; ez csak leolvasásra szolgál.
 
-Egér nélkül a billentyűzetet használd: a nyílbillentyűk egy illesztési lépéssel mozgatják a kijelölést (kikapcsolt rácsnál 0,01 mm-rel), [[Shift]] billentyűvel öttel, vagy tízzel, ha a beállításokban a {{ui:workspace.workplane}} alatt a {{ui:workspace.gridMajorEvery}} értékét {{ui:workspace.gridMajorSteps|10}} értékre állítod: a következő sötétebb vonalig, mint a Tinkercadben. [[Alt]] billentyűvel egy lépés ötödével mozgatják. A nézetet követik: a [[→]] a képernyő jobb oldala felé mozgat, a [[↑]] tőled el, a tárgyasztal elforgatása után is. Ha egy alakzatot kitolsz a képből, a nézet vele megy. A [[Ctrl]]+[[↑]] és a [[Ctrl]]+[[↓]] emeli és süllyeszti. Egy elforgatott vagy megdöntött alakzat így a rács mentén mozog. Tartsd lenyomva a [[J]]-t, ha inkább a saját tengelyei mentén mozgatnád: a nyílbillentyűk ekkor az oldalait követik, a megdöntött alakzat felfelé vagy lefelé halad a lejtőjén, a [[J]]+[[Ctrl]]+[[↑]] pedig a saját felfelé irányában mozgatja. A [[J]]-t a [[Ctrl]] előtt nyomd le, mert a [[Ctrl]]+[[J]] a böngésző letöltéseit nyitja meg. A [[J]] egérrel húzás közben is működik, valamint a piros, a zöld és a fel/le fogantyúnál, amelyek elfordulnak, amint lenyomod. A rózsaszín segédvonalak ekkor csak az ugyanúgy elforgatott alakzatokhoz és a referenciapontokhoz igazítják az alakzatot. Az a rész, amelynek elforgatását beleégették a hálójába, nem elforgatottnak számít. Ha a beállításokban a {{ui:workspace.controls}} alatt bekapcsolod a {{ui:workspace.moveAlongShapeAxes}} lehetőséget, az alakzat saját tengelyei mentén való mozgatás lesz a szokásos mód, és a [[J]] a rács mentén mozgat. A {{ui:workspace.showShapeWorkplaneWhileMoving}} egy ilyen mozgatás közben az alakzathoz igazított munkasíkot mutat, csak segédletként. Egymás utáni nyílbillentyű-lenyomások sora egyetlen lépés az előzményekben: amíg a következő lenyomás másfél másodpercen belül jön, a Visszavonás az egész sort veszi vissza, nem lenyomásonként. Az [[R]] 45°-kal forgat, a [[Shift]]+[[R]] 22,5°-kal. A [[D]] a munkasíkra ejti a kijelölést.
-
 A fogantyúkkal akkorára húzhatsz egy alakzatot, mint a tárgyasztalod, de legalább 220 mm szélesre és mélyre. A tulajdonságoknál begépelt szám ezen túl is mehet, és egy ekkorára növelt alakzat nem zsugorodik vissza, ha újra megfogod. Saját felső határt alakzatonként a beállításokban az {{ui:workspace.shapeDefaults}} alatt, az {{ui:workspace.customLimit}} mezőben adhatsz meg.
+
+## Mozgatás billentyűzettel
+
+Egér nélkül a billentyűzetet használd: a nyílbillentyűk egy illesztési lépéssel mozgatják a kijelölést (kikapcsolt rácsnál 0,01 mm-rel), [[Shift]] billentyűvel öttel, vagy tízzel, ha a beállításokban a {{ui:workspace.workplane}} alatt a {{ui:workspace.gridMajorEvery}} értékét {{ui:workspace.gridMajorSteps|10}} értékre állítod: a következő sötétebb vonalig, mint a Tinkercadben. [[Alt]] billentyűvel egy lépés ötödével mozgatják. A nézetet követik: a [[→]] a képernyő jobb oldala felé mozgat, a [[↑]] tőled el, a tárgyasztal elforgatása után is. Ha egy alakzatot kitolsz a képből, a nézet vele megy. **A [[Ctrl]]+[[↑]] és a [[Ctrl]]+[[↓]] emeli és süllyeszti a kijelölést**, a munkasíkra merőlegesen (az alaplapon ez egyenesen felfelé és lefelé irányul), a nézettől függetlenül.
+
+Egy elforgatott vagy megdöntött alakzat így a rács mentén mozog. Tartsd lenyomva a [[J]]-t, ha inkább a saját tengelyei mentén mozgatnád: a nyílbillentyűk ekkor az oldalait követik, a megdöntött alakzat felfelé vagy lefelé halad a lejtőjén, a [[J]]+[[Ctrl]]+[[↑]] pedig a saját felfelé irányában mozgatja. A [[J]]-t a [[Ctrl]] előtt nyomd le, mert a [[Ctrl]]+[[J]] a böngésző letöltéseit nyitja meg. A [[J]] egérrel húzás közben is működik, valamint a piros, a zöld és a fel/le fogantyúnál, amelyek elfordulnak, amint lenyomod. A rózsaszín segédvonalak ekkor csak az ugyanúgy elforgatott alakzatokhoz és a referenciapontokhoz igazítják az alakzatot. Az a rész, amelynek elforgatását beleégették a hálójába, nem elforgatottnak számít. Ha a beállításokban a {{ui:workspace.controls}} alatt bekapcsolod a {{ui:workspace.moveAlongShapeAxes}} lehetőséget, az alakzat saját tengelyei mentén való mozgatás lesz a szokásos mód, és a [[J]] a rács mentén mozgat. A {{ui:workspace.showShapeWorkplaneWhileMoving}} egy ilyen mozgatás közben az alakzathoz igazított munkasíkot mutat, csak segédletként.
+
+Egymás utáni nyílbillentyű-lenyomások sora egyetlen lépés az előzményekben: amíg a következő lenyomás másfél másodpercen belül jön, a Visszavonás az egész sort veszi vissza, nem lenyomásonként. Az [[R]] 45°-kal forgat, a [[Shift]]+[[R]] 22,5°-kal. A [[D]] a munkasíkra ejti a kijelölést.
 
 Az illesztési lépés a szerkesztő jobb alsó sarkában van, és bármikor módosítható.
 
@@ -196,7 +447,9 @@ A `Custom shapes` mappa a kezdőlapon is megjelenik. Nyiss meg ott egy alakzatot
 
 ### Új terv a kijelölésből
 
-Ha a kijelölt részekből saját alakzat helyett önálló tervet szeretnél, válaszd a {{ui:newFromSelection.command}} parancsot a jobb kattintásos menüből, az objektumlista címsorából vagy a parancskeresőből ([[Ctrl+K]]). Adj meg egy nevet és erősítsd meg: az új terv csak ezeket a testeket tartalmazza változatlanul, a csoportokkal, mappákkal, munkaterület-beállításokkal és ráccsal, és tiszta előzménnyel indul mellékletek, jegyzetek és referenciapontok nélkül. A megnyitott terv érintetlen marad, az új pedig oda kerül, ahová az új tervek.
+= {{ui:dashboard.createDesign}} mentve hagyja a jelenlegi tervet, és új üres tervet nyit; kijelöléssel [[Shift]]- vagy [[Ctrl]]-kattintás a kijelölt részeket is átviszi.
+
+Ha a kijelölt részekből saját alakzat helyett önálló tervet szeretnél, válaszd a {{ui:newFromSelection.command}} parancsot a jobb kattintásos menüből, az objektumlista címsorából vagy a parancskeresőből ([[Ctrl+K]]), vagy tartsd lenyomva a [[Shift]] vagy [[Ctrl]] billentyűt és kattints a plusz gombra a címsorban vagy fókusz módban. Adj meg egy nevet és erősítsd meg: az új terv csak ezeket a testeket tartalmazza változatlanul, a csoportokkal, mappákkal, munkaterület-beállításokkal, ráccsal és az aktuális nézettel, és tiszta előzménnyel indul mellékletek, jegyzetek és referenciapontok nélkül. Két opció az ablakban dönti el a folytatást: a {{ui:newFromSelection.openRightAway}} elmenti a jelenlegi tervet és ugyanazon a lapon megnyitja az újat (a plusz gombról nyitva már be van pipálva), a {{ui:newFromSelection.removeFromCurrent}} pedig az új terv mentése után egy visszavonási lépésben eltávolítja a másolt testeket a jelenlegi tervből. Ha mindkettő ki van kapcsolva, a megnyitott terv érintetlen marad, az új pedig oda kerül, ahová az új tervek.
 
 ## Hengerre tekerés
 
@@ -336,7 +589,7 @@ A {{ui:inspector.vaseDraw}}, a váza beállításainak tetején, egy saját nagy
 
 ![A váza rajzolásának ablaka: a körvonal a pontjaival milliméterpapíron, mellette a kiválasztott pont mezői.](shot:vase-drawing)
 
-A vonalat úgy szerkeszted, mint egy vázlatban. Tartsd lenyomva az [[Alt]] billentyűt (Macen [[Option]]), és húzd bárhol, hogy meghajlítsd; a pontok a helyükön maradnak. [[Alt]] és kattintás egy pontra vált a {{ui:vaseDraw.corner}} és a {{ui:vaseDraw.round}} között, az [[Alt]] egy fogantyú megfogásakor pedig kettéválasztja azt, így csak az az oldal mozog. Dupla kattintás a vonalon pontot ad hozzá. Ha a {{ui:sketch.refine}} be van kapcsolva, egy kattintás a vonalra pontot ad hozzá, egy pontra kattintás pedig eltávolítja, egymás után, amíg meg nem nyomod az [[Esc]] billentyűt.
+A vonalat úgy szerkeszted, mint egy vázlatban. Tartsd lenyomva az [[Alt]] billentyűt (Macen [[Option]]), és húzd bárhol, hogy meghajlítsd; a pontok a helyükön maradnak. [[Alt]] és kattintás egy pontra vált a {{ui:vaseDraw.corner}} és a {{ui:vaseDraw.round}} között, az [[Alt]] egy fogantyú megfogásakor pedig kettéválasztja azt, így csak az az oldal mozog. Dupla kattintás a vonalon pontot ad hozzá. Ha a {{ui:sketch.refine}} be van kapcsolva, egy kattintás a vonalra pontot ad hozzá, egy pontra kattintás pedig eltávolítja, egymás után, amíg meg nem nyomod az [[Esc]] billentyűt. A nézet gombjai balra fent vannak, mint a vázlatban, a jobbra lent található {{ui:inspector.snapGrid}} pedig megadja a lépésközt, amelyhez a pontok igazodnak. A {{ui:vaseDraw.groupPhoto}} részben csúszkákkal állítod be, milyen magas és széles valójában a fényképen látható tárgy.
 
 A {{ui:inspector.vaseForm}} kártya tetején a {{ui:vase.purpose}} mondja meg, mire való a test: {{ui:shape.vase}} vagy {{ui:vase.purposePot}} (a virágcserépnek a könyvtárban saját csempéje is van). A virágcserép saját formákat kap ({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}}), valódi falat, lefolyólyukakat és alátétet, valamint egy {{ui:vase.purposePot}} kártyát mindazzal, ami hozzá tartozik. A {{ui:prop.vaseDrainHoles}} be- és kikapcsolja a lefolyólyukakat; az alatta lévő sorok adják meg, hány van belőlük, és milyen szélesek. A {{ui:prop.vaseDrainCenter}} saját méretű furatot tesz középre; a {{ui:prop.vaseDrainAround}} állítható {{ui:prop.vaseDrainRing}} állnak (0 esetén az aljzathoz igazodik), a {{ui:prop.vaseDrainStartAngle}} kezdve. Ami nem fér el, kimarad, és az ellenőrzés megmondja, miért. Az ok közvetlenül a furatok mezői alatt is megjelenik. A {{ui:prop.vaseSaucer}} alátétet kínál, amelyben a cserép áll, {{ui:vase.saucerFormPlate}} vagy {{ui:vase.saucerFormHug}} formában, vízszintesen vagy {{ui:prop.vaseSaucerRise}} kialakítással, amely félig körülöleli a cserepet; a {{ui:vase.saucerDocked}} egy tál, amely szintben ül a cserép alatt, és lefelé folytatja a körvonalát, csapokkal vagy mágnesekkel rögzítve. A {{ui:prop.vaseInnerPot}} egy lyukas aljú cserepet ad hozzá, amelyet öntözéshez kiemelsz; a belső faltól ott is távolságot tart, ahol a cserépnek lamellái vagy ívei vannak. A {{ui:prop.vaseWallMount}} lapos hátat ad a cserépnek egy sínnel, és elkészít egy falra csavarozható tartót; a cserép felülről csúszik bele, és eltakarja a csavarokat. A {{ui:vase.partsAssemble}} összerakja az alátétet, a belső cserepet, egy fedelet vagy a tartót a cserép körül, hogy lásd, hogyan illeszkednek, és ellenőrzi őket egymással: a kártya megnevez minden párt, amely egymásba ér, vagy azt írja: {{ui:vase.assemblyFits}} A {{ui:inspector.vasePartsMake}} újra nyomtatásra rendezi őket.
 
@@ -355,6 +608,8 @@ A sima kerek váza pontos test, mint egy megforgatott vázlat: kör a {{ui:prop.
 ## Patties: mintás lap
 
 A {{ui:shape.patties}} egy lapos lap, amely mintát hordoz: sablon mázhoz vagy festékhez, bélyegző, lap, amellyel mintát lehet az agyagba hengerelni, edényalátét, szellőzőrács. A könyvtárban a {{ui:library.section.decorative}} alatt található. A lap minden alkalommal a beállításaiból épül fel, ezért minden bármikor módosítható, mentés után is:
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} a(z) {{ui:patties.group.patterns}} alatt, amelyek alakjai egymásba illeszkednek; a(z) {{ui:patties.group.figures}} alatt szív, csepp, hold, kereszt, levél, mancs, hatszög vagy csillag, mindegyik önálló alakzat. A választással a minta jó kiindulást kap; az alatta lévő sorok ezután csak azt mutatják, amit ez a minta használ. A mező alatti sor megmondja, hány alakzat van a lapon, és mekkora részét foglalják el.
 - {{ui:prop.pattiesMode}}: az alakzatok átvágják a lapot, rajta állnak, bele vannak nyomva, vagy egyedül jönnek, lap nélkül. Az önálló alakzatok lyukká alakítva és egy testtel csoportosítva belevágják mintájukat abba a testbe.
@@ -483,6 +738,18 @@ Minden élnek saját korlátkapcsolója van. {{ui:gratingPlatform.postSpacing}} 
 
 Példa (N méretarány): 12 × 8 mm, 0,8 mm-es keret, korlát mind a négy élen és egy 4 mm-es nyílás a bal él sarkától 2 mm-re, a rövid él közepén. A 0,3 mm-es teherhordó rudak legalább 0,5 mm-es résekkel 7 rudat adnak 0,54 mm-es résekkel, a legfeljebb 1,5 mm-enkénti keresztrudakból pedig 6 lesz, 1,49 mm-enként.
 
+### Rácsos torony
+
+A(z) {{ui:shape.latticeTower}} egy antennatorony elemeit adja terepasztalhoz. A(z) {{ui:library.section.architecture}} alatt találod. A(z) {{ui:latticeTower.part}} beállításnál választhatsz: {{ui:latticeTower.section}}, {{ui:latticeTower.top}} hüvellyel az antenna csövének, {{ui:latticeTower.basePlate}} vagy {{ui:latticeTower.topPlate}}. A valódi tornyok lábai gyakran 30 cm-re állnak egymástól: 1:10 méretarányban ez 30 mm a(z) {{ui:latticeTower.face}} beállításnál.
+
+![Alaplapból, tagból és csúcsból összeállított antennaárbóc különálló elemek mellett a munkalapon, jobb oldalon a rácsos torony beállításaival.](shot:lattice-tower)
+
+Az azonos {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} értékű és azonos csapú elemek egymásra illenek. Az egyik elem lábain lévő csapok a következő alján lévő lyukakba kerülnek. Nyomtass egy talplemezt, tetszőleges számú toronytagot és egy csúcsot, majd rakd össze őket. A(z) {{ui:latticeTower.pin}} 0 értéke elhagyja a csapokat és a lyukakat.
+
+A(z) {{ui:latticeTower.bracing}} adja meg, hogyan kapcsolódnak a lábak. A mezők egyenletesen oszlanak el, egyik sem magasabb, mint a(z) {{ui:latticeTower.bay}}. Nagy {{ui:latticeTower.end}} érték mindkét végén szabadon hagyja a lábakat, például alapozáshoz.
+
+Ha a tervben szeretnéd összerakni az elemeket, igazítsd őket a közepükhöz, és emeld meg mindegyiket, amíg az alja az alatta lévő lábak tetején áll. A csapok ekkor a lyukakban vannak.
+
 ## Csőbilincs
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.
@@ -555,9 +822,13 @@ A {{ui:shape.egg}} az {{ui:library.section.basic}} között eleinte tömör toj�
 - {{ui:eggParts.crack}}: egy horony fut cikcakkban a tojás körül; a {{ui:prop.eggCrackWidth}} és a {{ui:prop.eggCrackDepth}} adja meg. {{ui:eggParts.broken}}: két üreges héj, amelyek csipkés pereme egymásba illik, összetartó kötés nélkül. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} és {{ui:prop.eggCrackAt}}: ezek adják meg a repedés alakját mindkét esetben.
 - A tojást annyi oldallal rajzolja a program, amennyit a mérete megkíván. Kapcsold ki ezt: {{ui:prop.sidesFollowSize}}, és állítsd be magad ezt: {{ui:prop.sides}}, 32 és 512 között négyesével; az érték körben és alulról felfelé is érvényes. Az egymásba illő felek sosem lesznek durvábbak annál, mint amit a méretük megkíván, így megmarad köztük a hely. A pontos test mindig kerek.
 
-A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspector.separateParts}} két objektumot csinál belőlük. Már üregesek, és a {{ui:prop.bentTubeWall}} adja meg, milyen vastagok. A tojás minden formájában pontos test, és a STEP-export is így írja ki. Az egy darabos tojást a {{ui:editor.tool.hollow}} eszközzel üregeled ki; ha repedés van rajta, és a falak {{ui:shell.direction.inward}} nőnek, közben háromszöghálóvá válik.
+A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspector.separateParts}} két objektumot csinál belőlük. Már üregesek, és a {{ui:prop.bentTubeWall}} adja meg, milyen vastagok. A tojás minden formájában pontos test, és a STEP-export is így írja ki. Az egy darabos tojást a {{ui:editor.tool.hollow}} eszközzel üregeled ki; ha repedés van rajta, és a falak {{ui:shell.direction.inward}} nőnek, közben háromszöghálóvá válik. A {{ui:prop.eggPointedCeiling}} alapértelmezetten be van kapcsolva, hogy a belső üreg csúcsba fusson és a kerek végek támaszok nélkül nyomtathatók legyenek; kikapcsolva kívülhez hasonló kerek üreg marad.
 
 ![Elöl egy két összecsavarható félből álló tojás, mögötte egy egydarabos, csipkés repedéssel, mellettük a beállítások a szélességgel, a magassággal, a részekkel és a legszélesebb ponttal.](shot:egg)
+
+Üreges feleken és tört héjakon a {{ui:shell.openWall}} áttört Voronoi-cellákat vág mindkét részbe, miközben tömören hagyja a zárógyűrűt, az illesztést, a zsanér szemeit, a nyitófület, a lapos aljat és a zsinórlyukat. A mintát a {{ui:shell.openWallCell}}, a {{ui:shell.openWallWeb}} és a {{ui:shell.openWallShuffle}} állítja; a {{ui:shell.openWallSupportFree}} alapból be van kapcsolva, és nyomtatási irányban felfelé csúcsosítja a cellákat, hogy támaszok nélkül nyomtatható legyen. A {{ui:shell.openWall}} bekapcsolása kikapcsolja a {{ui:prop.eggPointedCeiling}} opciót az egyenletes falvastagságért (bármikor visszakapcsolhatod).
+
+![Zsanéros tojás áttört Voronoi-fallal, a két fél egymás mellett nyomtatásra készen, mellettük a beállításokkal.](shot:egg-open-wall)
 
 ## Profilrúd
 
@@ -631,3 +902,11 @@ Ha módosítasz egy beállítást, a felső vég a helyén marad. A méretet a b
 Ha a szerkesztőben akarsz pályát építeni, told a következő elem felső végét az előző alsó végéhez, azonos magasságban. Pontos test: lekerekítheted az éleit, és a STEP-export is így írja ki.
 
 ![Golyópályák: egy egyenes kerek vájattal, egy lapos aljú, egy kanyar és egy spirál.](shot:marble-track)
+
+## Előlap-skála
+
+Az {{ui:shape.panelScale}} a {{ui:library.section.enclosure}} alatt skálavonalakat és álló számokat készít elektronikai előlapok forgógombjaihoz és tolópotmétereihez. A test csak a vonalakból, az opcionális ívből és a számokból áll, alaplap nélkül (alapértelmezett magasság 0,6 mm): tömören kiemelkedő, {{ui:inspector.hole}} módban bemart feliratot ad.
+
+- **{{ui:panelScale.type.dial}}:** körívre helyezett vonalak {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) és opcionális {{ui:panelScale.arc}} beállítással.
+- **{{ui:panelScale.type.linear}}:** vonalak a {{ui:panelScale.length}} mentén, {{ui:panelScale.numbers}} balra, jobbra vagy elrejtve.
+- **Értékek és kivágások:** állítsd be a {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} és {{ui:panelScale.textSize}} értékeket. A {{ui:panelScale.addShaftHole}} vagy {{ui:panelScale.addSliderSlot}} illeszkedő kivágást helyez el az előlappal való csoportosításhoz.

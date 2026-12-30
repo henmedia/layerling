@@ -356,8 +356,8 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
     expect(editor).toContain("splitShapesByPlaneInColors as splitShapesByPlaneOffThread");
   });
 
-  it("offset and surface texture say when they took the colours off", () => {
-    expect(times("lostItsColors(")).toBe(5);
+  it("offset, surface texture and cylinder wrap say when they took the colours off", () => {
+    expect(times("lostItsColors(")).toBe(9);
     // Laid again on a textured body, against the body as it stands, not against the one under the texture.
     expect(times('lostItsColors(current, textured) ? t("status.paintCleared")')).toBe(1);
     expect(times("lostItsColors(target, textured) ? { paintRemoved: true }")).toBe(1);

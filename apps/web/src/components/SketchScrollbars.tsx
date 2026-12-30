@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
-import { scrollDistance, scrollRangeMetrics, wheelScrollFraction, type ScrollAxisMetrics } from "@/lib/viewScroll";
+import { rangeNeedsScrollbar, scrollDistance, scrollRangeMetrics, wheelScrollFraction, type ScrollAxisMetrics } from "@/lib/viewScroll";
 
 /**
  * The 3D view's scrollbars in the sketch (Discussion #2135): one down the right edge, one along the bottom, for
@@ -42,10 +42,36 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
   const trackX = useRef<HTMLDivElement>(null);
   const trackZ = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
-  const repeat = useRef<{ timer: number | null; interval: number | null }>({ timer: null, interval: null });
+  const repeat = useRef<{ axis: Axis | null; timer: number | null; interval: number | null }>({ axis: null, timer: null, interval: null });
+  const hovered = useRef<{ x: boolean; z: boolean }>({ x: false, z: false });
+  const [visible, setVisible] = useState<{ x: boolean; z: boolean }>(() => ({
+    x: rangeNeedsScrollbar(-board.width / 2, board.width / 2, pan.x, shown.width, false),
+    z: rangeNeedsScrollbar(-board.depth / 2, board.depth / 2, pan.z, shown.depth, false),
+  }));
+  const visibleRef = useRef(visible);
   // A held arrow repeats from a timer: it reads the view as it is then, not as it was at the press.
-  const latest = useRef({ shown, onSlide });
-  latest.current = { shown, onSlide };
+  const latest = useRef({ pan, board, shown, onSlide });
+  latest.current = { pan, board, shown, onSlide };
+
+  const barInUse = (axis: Axis) => drag.current?.axis === axis || repeat.current.axis === axis || hovered.current[axis];
+
+  const recheckVisibility = () => {
+    const { pan: curPan, board: curBoard, shown: curShown } = latest.current;
+    const prev = visibleRef.current;
+    const neededX = rangeNeedsScrollbar(-curBoard.width / 2, curBoard.width / 2, curPan.x, curShown.width, prev.x);
+    const neededZ = rangeNeedsScrollbar(-curBoard.depth / 2, curBoard.depth / 2, curPan.z, curShown.depth, prev.z);
+    const next = {
+      x: neededX || (prev.x && barInUse("x")),
+      z: neededZ || (prev.z && barInUse("z")),
+    };
+    if (next.x === prev.x && next.z === prev.z) return;
+    visibleRef.current = next;
+    setVisible(next);
+  };
+
+  useLayoutEffect(() => {
+    recheckVisibility();
+  }, [board.width, board.depth, pan.x, pan.z, shown.width, shown.depth]);
 
   const metrics = {
     x: scrollRangeMetrics(-board.width / 2, board.width / 2, pan.x, shown.width),
@@ -53,9 +79,11 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
   };
 
   const stopRepeat = () => {
+    const wasHeld = repeat.current.axis !== null;
     if (repeat.current.timer !== null) window.clearTimeout(repeat.current.timer);
     if (repeat.current.interval !== null) window.clearInterval(repeat.current.interval);
-    repeat.current = { timer: null, interval: null };
+    repeat.current = { axis: null, timer: null, interval: null };
+    if (wasHeld) recheckVisibility();
   };
   /** Ends a drag whose pointer is gone; the bar it lit goes dark. */
   const dropDrag = () => {
@@ -63,12 +91,15 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
     drag.current = null;
     trackX.current?.classList.remove("dragging");
     trackZ.current?.classList.remove("dragging");
+    recheckVisibility();
   };
   useEffect(() => {
     // The release never comes when the window loses the focus: an arrow slid on until the sketch was closed.
     const clearOnBlur = () => {
+      hovered.current = { x: false, z: false };
       stopRepeat();
       dropDrag();
+      recheckVisibility();
     };
     window.addEventListener("blur", clearOnBlur);
     return () => {
@@ -90,6 +121,7 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
     if (event.button !== 0) return;
     event.preventDefault();
     stopRepeat();
+    repeat.current.axis = axis;
     step(axis, sign * ARROW_STEP);
     repeat.current.timer = window.setTimeout(() => {
       repeat.current.interval = window.setInterval(() => step(axis, sign * ARROW_STEP), REPEAT_EVERY_MS);
@@ -130,6 +162,7 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
     if (drag.current?.pointerId !== event.pointerId) return;
     drag.current = null;
     event.currentTarget.classList.remove("dragging");
+    recheckVisibility();
   };
 
   // The wheel over a bar scrolls along it as far as it turned, as on a page; it does not zoom there.
@@ -143,7 +176,21 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
     const horizontal = axis === "x";
     const now = metrics[axis];
     return (
-      <div className={`view-scrollbar view-scrollbar-${horizontal ? "x" : "y"}`} onWheel={onWheel(axis)} onContextMenu={(event) => event.preventDefault()}>
+      <div
+        className={`view-scrollbar view-scrollbar-${horizontal ? "x" : "y"}`}
+        hidden={!visible[axis]}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") hovered.current[axis] = true;
+        }}
+        onPointerLeave={() => {
+          if (hovered.current[axis]) {
+            hovered.current[axis] = false;
+            recheckVisibility();
+          }
+        }}
+        onWheel={onWheel(axis)}
+        onContextMenu={(event) => event.preventDefault()}
+      >
         <button
           type="button"
           className="view-scrollbar-arrow"

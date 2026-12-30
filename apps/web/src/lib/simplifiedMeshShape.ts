@@ -1,3 +1,5 @@
+import * as THREE from "three";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { canPaintShape } from "@/lib/paint";
 import { canonicalizeShape, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { withPaintOnCoarserMesh } from "@/lib/pieceOfPaintedBody";
@@ -11,6 +13,24 @@ import type { WorkplaneShape } from "@/types/layerling";
 export function meshSimplifySourcePositions(shape: WorkplaneShape): number[] | undefined {
   if (!shape.importedMesh) return undefined;
   return preservesEdgeTreatmentSize(shape) ? resizedImportedMeshPositions(shape) : shape.importedMesh.positions;
+}
+
+/**
+ * How the preview of Simplify holds the mesh: turned and mirrored as the body lies on the workplane (#3238), with
+ * `center` (the middle of the stored mesh) at the origin. `stretch` brings the stored mesh to the body's size.
+ */
+export function simplifyPreviewPose(
+  shape: Pick<WorkplaneShape, "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorY" | "mirrorZ">,
+  stretch: readonly [number, number, number],
+  center: THREE.Vector3,
+) {
+  const quaternion = quaternionForShape(shape);
+  const scale = new THREE.Vector3(
+    stretch[0] * (shape.mirrorX ? -1 : 1),
+    stretch[1] * (shape.mirrorY ? -1 : 1),
+    stretch[2] * (shape.mirrorZ ? -1 : 1),
+  );
+  return { quaternion, scale, position: center.clone().multiply(scale).applyQuaternion(quaternion).negate() };
 }
 
 /** Whether a body simplified has nothing left of the paint it showed before (withPaintOnCoarserMesh): the message says so. */
@@ -56,6 +76,8 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     qrCode: undefined,
     fan: undefined,
     stepperMotor: undefined,
+    linearRail: undefined,
+    linearCarriage: undefined,
     foldingHandle: undefined,
     frenchCleat: undefined,
     sbcBoard: undefined,

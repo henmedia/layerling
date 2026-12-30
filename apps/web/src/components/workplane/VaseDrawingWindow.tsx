@@ -2,9 +2,10 @@
 
 import { loadProgramPart } from "@/lib/lazyPanel";
 import { Check, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { SnapGridControl } from "@/components/workplane/SnapGridMenu";
 import { keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { markEscapeHandled } from "@/lib/escapeHandled";
@@ -12,6 +13,7 @@ import { isSaveShortcut, isUndoShortcut, pressedKey } from "@/lib/keyPressed";
 import { edgePath, snapToEdge } from "@/lib/pictureEdgePath";
 import { preparePicture, type PreparedPicture } from "@/lib/pictureTrace";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { sketchSheetColors } from "@/lib/sketchSheetColors";
 import { useLanguage } from "@/lib/useLanguage";
 import { localizedError, localizedThrownError } from "@/lib/userErrors";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -19,8 +21,10 @@ import type { VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { profileEditor, sectionEditor, twistEditor, type VaseDrawingBoard, type VaseDrawingOptions, type VaseEdgeLasso } from "@/lib/vase/vase-editors.mjs";
 import { vaseNote } from "@/lib/vaseNotes";
 import { applyVaseDrawing, beginVaseDraft, usePendingVase, vaseDrawingAsAsked, vaseDrawingShown, type VaseHold } from "@/lib/vaseDraft";
+import { AXIS_ARROW_COLORS } from "@/lib/workplaneGrid";
+import { DEFAULT_WORKPLANE_WORKSPACE, snapGridStep } from "@/lib/workplaneSettings";
 import { resizedImportedMeshPositions } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { GridSize, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type DrawingMode = "profile" | "section" | "twist";
 
@@ -80,16 +84,20 @@ const WINDOW: MovablePanelOptions = {
  * it lasts the vase is shown roughly (draft quality), at its end in full, built off the main thread. Keys pressed in
  * the window stay in it - an arrow moves a point, Delete removes one, Alt bends the line, not the vase, and Ctrl+A or Ctrl+X does not reach
  * the design behind it - except saving, undo, redo and the
- * command search.
+ * command search. The sheet has the sketch's colours, the user's own among them, and the snap grid field stands at the
+ * bottom right as in the editor (Discussion #3091); its step is the window's own and starts switched off.
  */
 export function VaseDrawingWindow({
   shape,
+  workspace = DEFAULT_WORKPLANE_WORKSPACE,
   disabled,
   onUpdate,
   onInteractionActiveChange,
   onClose,
 }: {
   shape: WorkplaneShape;
+  /** The design's settings: the sketch's colours, the units and the user's own snap measures. */
+  workspace?: WorkplaneWorkspaceSettings;
   disabled: boolean;
   onUpdate: (patch: Partial<WorkplaneShape>) => void;
   onInteractionActiveChange?: (active: boolean) => void;
@@ -99,8 +107,16 @@ export function VaseDrawingWindow({
   const [mode, setMode] = useState<DrawingMode>("profile");
   const movable = useMovablePanel<HTMLElement>("layerling.editor.vaseDrawingPosition", WINDOW);
   const { panelRef } = movable;
+  const [snap, setSnap] = useState<GridSize>("Off");
+  const [snapOpen, setSnapOpen] = useState(false);
+  const cancelToolRef = useRef<(() => boolean) | null>(null);
+  // Escape closes the open snap menu first, then puts down the tool in hand, and only the next one closes the window.
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  closeRef.current = snapOpen
+    ? () => setSnapOpen(false)
+    : () => {
+      if (!cancelToolRef.current?.()) onClose();
+    };
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -127,7 +143,23 @@ export function VaseDrawingWindow({
     };
   }, [panelRef]);
 
+  // A press beside the open snap menu closes it, also one that takes hold of the window: the menu stands on the page and
+  // would stay behind.
+  useEffect(() => {
+    if (!snapOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest(".snap-menu, .vase-drawing-window .snap-row")) setSnapOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside, true);
+    return () => document.removeEventListener("pointerdown", closeOutside, true);
+  }, [snapOpen]);
+
   const title = t("inspector.vaseDraw");
+  // The zero lines take the axis arrows' colours, as in the sketch, unless those are switched off.
+  const sheetStyle = {
+    ...sketchSheetColors(workspace),
+    ...(workspace.showAxes ? { "--zero-x": AXIS_ARROW_COLORS.x, "--zero-y": AXIS_ARROW_COLORS.y } : {}),
+  } as CSSProperties;
   return createPortal(
     <aside
       ref={movable.panelRef}
@@ -149,7 +181,7 @@ export function VaseDrawingWindow({
           </button>
         </div>
       </div>
-      <div className="vase-drawing vase-drawing-window-body">
+      <div className="vase-drawing vase-drawing-window-body" style={sheetStyle}>
         <div className="vase-drawing-tabs" role="group" aria-label={title}>
           {MODES.map((entry) => (
             <button key={entry.mode} type="button" aria-pressed={mode === entry.mode} onClick={() => setMode(entry.mode)}>
@@ -158,10 +190,22 @@ export function VaseDrawingWindow({
           ))}
         </div>
         <p className="cylinder-wrap-hint">{t("inspector.vaseDrawHint")}</p>
-        <VaseDrawingHost key={`${shape.id}-${mode}-${language}`} mode={mode} shape={shape} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
+        <VaseDrawingHost key={`${shape.id}-${mode}-${language}`} mode={mode} shape={shape} snapStep={snapGridStep(snap)} disabled={disabled} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} cancelToolRef={cancelToolRef} />
       </div>
       {/* Every change is on the vase already; people look for a way to say they are done (Discussion #3113). */}
       <div className="edge-modifier-footer">
+        <SnapGridControl
+          units={workspace.units}
+          customGrids={workspace.customSnapGrids}
+          snap={snap}
+          snapOpen={snapOpen}
+          onSnapChange={(size) => {
+            setSnap(size);
+            // The menu goes with the button that had the focus: the keys stay with the window, not with the design behind it.
+            panelRef.current?.focus({ preventScroll: true });
+          }}
+          onSnapOpenChange={setSnapOpen}
+        />
         <button type="button" className="primary" onClick={onClose}>
           <Check size={17} aria-hidden="true" />
           {t("inspector.vaseDrawDone")}
@@ -175,21 +219,28 @@ export function VaseDrawingWindow({
 function VaseDrawingHost({
   mode,
   shape,
+  snapStep,
   disabled,
   onUpdate,
   onInteractionActiveChange,
+  cancelToolRef,
 }: {
   mode: DrawingMode;
   shape: WorkplaneShape;
+  /** The snap grid's step in mm, 0 = off. */
+  snapStep: number;
   disabled: boolean;
   onUpdate: (patch: Partial<WorkplaneShape>) => void;
   onInteractionActiveChange?: (active: boolean) => void;
+  cancelToolRef: { current: (() => boolean) | null };
 }) {
   const language = useLanguage();
   const hostRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<VaseDrawingBoard | null>(null);
   const shapeRef = useRef(shape);
   shapeRef.current = shape;
+  const snapRef = useRef(snapStep);
+  snapRef.current = snapStep;
   const callbacks = useRef({ onUpdate, onInteractionActiveChange });
   callbacks.current = { onUpdate, onInteractionActiveChange };
   // What the board draws: the vase as it was asked for last (vaseDraft.ts), in real millimetres and ahead of it while a
@@ -236,6 +287,7 @@ function VaseDrawingHost({
         if (!draft) send(true);
         else if (!frame) frame = requestAnimationFrame(() => send(false));
       },
+      snap: () => snapRef.current,
       tr: (key, params) => t(key as MessageKey, params),
       note: (text) => vaseNote(text),
       locale: numberLocale(),
@@ -244,9 +296,11 @@ function VaseDrawingHost({
     };
     const board = mode === "profile" ? profileEditor(options) : mode === "section" ? sectionEditor(options) : twistEditor(options);
     boardRef.current = board;
+    cancelToolRef.current = () => board.cancelActiveTool?.() ?? false;
     host.replaceChildren(board.el);
     const fitFrame = requestAnimationFrame(() => board.fit());
     return () => {
+      cancelToolRef.current = null;
       cancelAnimationFrame(fitFrame);
       // A drag cut short (Escape closes the window, say) ends where it is.
       if (holdRef.current) send(true);

@@ -293,6 +293,45 @@ export function offsetSurfaceFolded(cad: OcctKernel, base: ShapeHandle, candidat
 }
 
 /**
+ * Indices in `faces` of tiny planar end caps that close a free surface nearly tangentially
+ * (such as an oval head's 0.8 % crown disc, #3175 / #3195). Returns an empty set immediately
+ * when the body is made of plain analytic surfaces only.
+ */
+export function tinyTangentEndFaceIndices(
+  cad: OcctKernel,
+  solid: ShapeHandle,
+  faces: readonly ShapeHandle[],
+  isFlat: (face: ShapeHandle, surfaceType: string) => boolean = (_, surfaceType) => surfaceType === "plane",
+): Set<number> {
+  const result = new Set<number>();
+  try {
+    const types = faces.map((face) => cad.surfaceType(face));
+    if (types.every((type) => PLAIN_SURFACES.has(type))) return result;
+
+    const anc = cad.ancestorsIndexed(solid, "edge", "face");
+    const adj = buildFaceAdjacency(faces.length, anc);
+
+    for (let i = 0; i < faces.length; i += 1) {
+      if (!isFlat(faces[i], types[i])) continue;
+      const neighbors = [...adj[i]];
+      if (neighbors.length === 0 || !neighbors.every((n) => !PLAIN_SURFACES.has(types[n]) && !isFlat(faces[n], types[n]))) continue;
+      const tinyArea = cad.getSurfaceArea(faces[i]);
+      const freeFaces = neighbors.map((n) => faces[n]);
+      const refArea = boxAreaApprox(unionBoxes(freeFaces.map((f) => cad.getBoundingBox(f, { precise: false }))));
+      if (!(refArea > 0) || tinyArea / refArea > TINY_END_FACE_AREA_RATIO) continue;
+      const center = cad.getSurfaceCenterOfMass(faces[i]);
+      const normal = faceNormalAt(cad, faces[i], center);
+      if (!freeFaces.some((f) => meetsNearlyTangentially(cad, faces[i], normal, f))) continue;
+      result.add(i);
+    }
+    return result;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return result;
+  }
+}
+
+/**
  * Finds a tiny planar end cap meeting a free surface nearly tangentially (e.g. an oval head's crown disc).
  * Returns null immediately on bodies made of analytic faces only.
  */
@@ -303,21 +342,17 @@ export function findTinyTangentEndFace(cad: OcctKernel, solid: ShapeHandle): Tin
     const baseFreeCount = types.filter((type) => !PLAIN_SURFACES.has(type)).length;
     if (baseFreeCount === 0) return null;
 
+    const tinyIndices = tinyTangentEndFaceIndices(cad, solid, faces);
+    if (tinyIndices.size === 0) return null;
+
     const anc = cad.ancestorsIndexed(solid, "edge", "face");
     const adj = buildFaceAdjacency(faces.length, anc);
     const found: Array<{ center: Vec3; normal: Vec3; freeMin: number; freeMax: number }> = [];
 
-    for (let i = 0; i < faces.length; i += 1) {
-      if (types[i] !== "plane") continue;
-      const neighbors = [...adj[i]];
-      if (neighbors.length === 0 || !neighbors.every((n) => !PLAIN_SURFACES.has(types[n]))) continue;
-      const tinyArea = cad.getSurfaceArea(faces[i]);
-      const freeFaces = neighbors.map((n) => faces[n]);
-      const refArea = boxAreaApprox(unionBoxes(freeFaces.map((f) => cad.getBoundingBox(f, { precise: false }))));
-      if (!(refArea > 0) || tinyArea / refArea > TINY_END_FACE_AREA_RATIO) continue;
+    for (const i of tinyIndices) {
+      const freeFaces = [...adj[i]].map((n) => faces[n]);
       const center = cad.getSurfaceCenterOfMass(faces[i]);
       const normal = faceNormalAt(cad, faces[i], center);
-      if (!freeFaces.some((f) => meetsNearlyTangentially(cad, faces[i], normal, f))) continue;
       const { min: freeMin, max: freeMax } = facesProjectionRange(cad, freeFaces, normal);
       if (freeMax > freeMin) found.push({ center, normal, freeMin, freeMax });
     }

@@ -122,6 +122,19 @@ export function withGlyphRepairs(name: string, data: FontData): FontData {
   return { ...data, glyphs } as FontData;
 }
 
+/**
+ * The Romanian letters with a comma below, which the built-in faces lack in part ("Ț" in all of them): the letter with
+ * a cedilla stands in, as old Romanian texts are written, where a "?" was drawn before.
+ */
+const COMMA_BELOW_STAND_INS = { "Ș": "Ş", "ș": "ş", "Ț": "Ţ", "ț": "ţ" };
+
+export function withCommaBelow(data: FontData): FontData {
+  const own = data.glyphs as Record<string, GlyphData>;
+  const lent = Object.entries(COMMA_BELOW_STAND_INS).filter(([char, standIn]) => !own[char] && own[standIn]);
+  if (!lent.length) return data;
+  return { ...data, glyphs: { ...own, ...Object.fromEntries(lent.map(([char, standIn]) => [char, own[standIn]])) } } as FontData;
+}
+
 export function loadTextFonts(): Promise<void> {
   if (loadedFonts) return Promise.resolve();
   fontsPromise ??= Promise.all(
@@ -135,7 +148,7 @@ export function loadTextFonts(): Promise<void> {
       entries = entries.map(([name, data]) => {
         let fixed = repaired.get(data);
         if (!fixed) {
-          fixed = withGlyphRepairs(name, data);
+          fixed = withCommaBelow(withGlyphRepairs(name, data));
           repaired.set(data, fixed);
         }
         return [name, fixed] as const;
@@ -473,6 +486,7 @@ export function textFontLabel(id: string | undefined) {
 /** Forgets every font of one's own - for tests, which share this module's state. */
 export function resetCustomFontsForTests() {
   customFonts.clear();
+  fontChanges += 1;
 }
 
 /** Forgets the Japanese face - for tests. */
@@ -485,6 +499,7 @@ export function resetJapaneseTypefaceForTests() {
   chinesePromises.clear();
   chineseDone.clear();
   japaneseRevision = 0;
+  fontChanges += 1;
   japaneseFetcher = fetchJapaneseFile;
 }
 
@@ -498,4 +513,19 @@ export function onCustomFontsChanged(listener: () => void) {
   return () => {
     customFontListeners.delete(listener);
   };
+}
+
+/**
+ * A text whose accents came as characters of their own (pasted from a Mac or a PDF), put together where the typeface draws
+ * it only that way. A letter whose parts it has all of stays as typed, and so does a sign it has a drawing of its own for:
+ * those were drawn right before, in Script with accents of its own.
+ */
+export function textAsDrawn(text: string, fontName: string | undefined): string {
+  if (!loadedFonts || text.normalize("NFC") === text) return text;
+  const glyphs = (textFont(fontName).data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
+  const missing = (part: string) => Array.from(part).filter((char) => !glyphs[char]).length;
+  return text.replace(/[^\p{M}]\p{M}*/gu, (cluster) => {
+    const composed = cluster.normalize("NFC");
+    return composed !== cluster && missing(composed) < missing(cluster) ? composed : cluster;
+  });
 }

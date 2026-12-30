@@ -10,24 +10,30 @@ export function svgLength(value: string | null): number | null {
   return Number.isFinite(length) ? length : null;
 }
 
-type SvgViewport = { width: number; height: number };
+export type SvgViewport = { width: number; height: number };
+
+/** The viewport established by an `<svg>` or `<symbol>` element itself (`viewBox`, else `width`/`height`). Null when none. */
+export function svgViewportOf(element: Element, boxSource: Element = element): SvgViewport | null {
+  const box = element.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
+  if (box && box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0) {
+    return { width: box[2], height: box[3] };
+  }
+  if (element.localName === "svg" || boxSource !== element) {
+    const width = svgLength(boxSource.getAttribute("width")) ?? (boxSource !== element ? svgLength(element.getAttribute("width")) : null);
+    const height = svgLength(boxSource.getAttribute("height")) ?? (boxSource !== element ? svgLength(element.getAttribute("height")) : null);
+    if (width !== null && height !== null && width > 0 && height > 0) return { width, height };
+  }
+  return null;
+}
 
 /** The viewport the percentages inside `element` refer to: that of the nearest <svg> or <symbol> round it. Null when it states no size. */
-function viewportRound(element: Element, known: Map<Element, SvgViewport | null>): SvgViewport | null {
+export function viewportRoundSvgElement(element: Element, known = new Map<Element, SvgViewport | null>()): SvgViewport | null {
   let holder = element.parentElement;
   while (holder && holder.localName !== "svg" && holder.localName !== "symbol") holder = holder.parentElement;
   if (!holder) return null;
   const kept = known.get(holder);
   if (kept !== undefined) return kept;
-  let found: SvgViewport | null = null;
-  const box = holder.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
-  if (box && box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0) {
-    found = { width: box[2], height: box[3] };
-  } else if (holder.localName === "svg") {
-    const width = svgLength(holder.getAttribute("width"));
-    const height = svgLength(holder.getAttribute("height"));
-    if (width !== null && height !== null && width > 0 && height > 0) found = { width, height };
-  }
+  const found = svgViewportOf(holder);
   known.set(holder, found);
   return found;
 }
@@ -39,10 +45,49 @@ const PERCENT_LENGTHS: Record<string, Record<string, "across" | "down" | "diagon
   ellipse: { cx: "across", cy: "down", rx: "across", ry: "down" },
   line: { x1: "across", y1: "down", x2: "across", y2: "down" },
   use: { x: "across", y: "down", width: "across", height: "down" },
+  svg: { x: "across", y: "down", width: "across", height: "down" },
+  symbol: { width: "across", height: "down" },
 };
+
+/** Resolves percentage length attributes on a single element against `viewport`. */
+export function resolveElementPercentLengths(element: Element, viewport: SvgViewport): boolean {
+  const lengths = Object.hasOwn(PERCENT_LENGTHS, element.localName) ? PERCENT_LENGTHS[element.localName] : null;
+  if (!lengths) return false;
+  let changed = false;
+  for (const [name, way] of Object.entries(lengths)) {
+    const share = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*%\s*$/i.exec(element.getAttribute(name) ?? "");
+    if (!share) continue;
+    const whole = way === "across" ? viewport.width : way === "down" ? viewport.height : Math.hypot(viewport.width, viewport.height) / Math.SQRT2;
+    const length = (Number(share[1]) * whole) / 100;
+    if (!Number.isFinite(length)) continue;
+    element.setAttribute(name, String(length));
+    changed = true;
+  }
+  return changed;
+}
+
+/**
+ * Resolves percentage lengths on descendants of `container` whose nearest viewport is `container` itself (stopping at
+ * nested `<svg>`/`<symbol>` and non-drawn template holders, while resolving a nested `<svg>`'s own placement box).
+ */
+export function resolveViewportPercentLengths(container: Element, viewport: SvgViewport): boolean {
+  let changed = false;
+  const walk = (parent: Element) => {
+    for (const child of Array.from(parent.children)) {
+      const name = child.localName;
+      if (TEMPLATE_HOLDERS.has(name)) continue;
+      if (resolveElementPercentLengths(child, viewport)) changed = true;
+      if (name === "svg" || name === "symbol") continue;
+      walk(child);
+    }
+  };
+  walk(container);
+  return changed;
+}
 
 /** What is drawn elsewhere, on the page of whatever takes it, or not at all: a percentage in it is not one of the page round it. */
 const TEMPLATE_HOLDERS = new Set(["defs", "symbol", "clipPath", "mask", "pattern", "marker", "foreignObject"]);
+const NON_DEFS_TEMPLATE_HOLDERS = new Set(["symbol", "clipPath", "mask", "pattern", "marker", "foreignObject"]);
 
 const SVG_PERCENT_ATTRIBUTE = /\s(?:x|y|width|height|rx|ry|cx|cy|r|x1|y1|x2|y2)\s*=\s*(["'])\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*%\s*\1/i;
 
@@ -51,40 +96,54 @@ const SVG_PERCENT_ATTRIBUTE = /\s(?:x|y|width|height|rx|ry|cx|cy|r|x1|y1|x2|y2)\
  * as 100: a background of width="100%" came in 100 wide whatever the page, a corner of rx="50%" as a loop.
  * Percentages in a template stay as they are, and so do those of a drawn element a <use> takes where the drawing has
  * pages in it: which page such a one is of shows only where it is used.
+ * With `resolveRootDefs` (used by `scaleSvgText` before scaling the root viewBox), `<defs>` templates used exclusively
+ * inside the root viewport are also resolved against the original root viewport so scaling does not double-scale them.
  */
-export function resolveSvgPercentLengths(root: Element): boolean {
+export function resolveSvgPercentLengths(root: Element, options: { resolveRootDefs?: boolean } = {}): boolean {
   let changed = false;
   const known = new Map<Element, SvgViewport | null>();
   const elements = Array.from(root.getElementsByTagName("*"));
   const taken = new Set<string>();
-  if (elements.some((element) => element.localName === "svg" || element.localName === "symbol")) {
+  const hasNestedViewport = elements.some((element) => element.localName === "svg" || element.localName === "symbol");
+  const rootUsedOnly = new Set<string>();
+  const nonRootUsed = new Set<string>();
+  if (hasNestedViewport || options.resolveRootDefs) {
     for (const element of elements) {
       if (element.localName !== "use") continue;
+      let underNested = false;
+      for (let holder = element.parentElement; holder && holder !== root; holder = holder.parentElement) {
+        if (holder.localName === "svg" || holder.localName === "symbol") { underNested = true; break; }
+      }
       for (const { localName, value } of Array.from(element.attributes)) {
-        if (localName.endsWith("href") && /^#./.test(value.trim())) taken.add(value.trim().slice(1));
+        if (!localName.endsWith("href") || !/^#./.test(value.trim())) continue;
+        const id = value.trim().slice(1);
+        if (hasNestedViewport) taken.add(id);
+        if (options.resolveRootDefs) {
+          if (underNested) nonRootUsed.add(id);
+          else rootUsedOnly.add(id);
+        }
       }
     }
+    for (const id of nonRootUsed) rootUsedOnly.delete(id);
   }
   const inTemplate = (element: Element) => {
+    let insideDefs = false;
+    let matchedRootDef = false;
     for (let holder: Element | null = element; holder && holder !== root; holder = holder.parentElement) {
-      if (TEMPLATE_HOLDERS.has(holder.localName) || (taken.size > 0 && taken.has(holder.getAttribute("id") ?? ""))) return true;
+      if (NON_DEFS_TEMPLATE_HOLDERS.has(holder.localName)) return true;
+      if (holder.localName === "defs") insideDefs = true;
+      if (options.resolveRootDefs && rootUsedOnly.has(holder.getAttribute("id") ?? "")) matchedRootDef = true;
+      if (taken.size > 0 && taken.has(holder.getAttribute("id") ?? "") && !matchedRootDef) return true;
     }
-    return false;
+    return insideDefs && !matchedRootDef;
   };
   for (const element of elements) {
+    if (element.localName === "symbol") continue;
     const lengths = Object.hasOwn(PERCENT_LENGTHS, element.localName) ? PERCENT_LENGTHS[element.localName] : null;
     if (!lengths || !Object.keys(lengths).some((name) => element.getAttribute(name)?.includes("%")) || inTemplate(element)) continue;
-    for (const [name, way] of Object.entries(lengths)) {
-      const share = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*%\s*$/i.exec(element.getAttribute(name) ?? "");
-      if (!share) continue;
-      const viewport = viewportRound(element, known);
-      if (!viewport) break;
-      const whole = way === "across" ? viewport.width : way === "down" ? viewport.height : Math.hypot(viewport.width, viewport.height) / Math.SQRT2;
-      const length = (Number(share[1]) * whole) / 100;
-      if (!Number.isFinite(length)) continue;
-      element.setAttribute(name, String(length));
-      changed = true;
-    }
+    const viewport = viewportRoundSvgElement(element, known);
+    if (!viewport) continue;
+    if (resolveElementPercentLengths(element, viewport)) changed = true;
   }
   return changed;
 }

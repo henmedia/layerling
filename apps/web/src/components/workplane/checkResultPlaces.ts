@@ -12,11 +12,14 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
  * apart from ClearancePanel.tsx and PrintCheckPanel.tsx, which load when their panel is opened (Antigravity round 22).
  */
 
-/** A length of the result in the unit of the work area: hundredths of a millimetre, thousandths of an inch. */
+/** A length of the result in the unit of the work area: hundredths of a millimetre, thousandths of an inch, more when tiny so a real gap never reads as 0. */
 export function formatClearanceLength(mm: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale">) {
   const unit = lengthDisplayUnit(workspace);
-  const digits = unit.millimetersPerUnit >= 100 ? 5 : unit.label === "mm" ? 2 : 3;
-  return `${formatEstimateNumber(millimetersToDisplay(mm, workspace), digits)} ${unit.label}`;
+  const shown = millimetersToDisplay(mm, workspace);
+  const baseDigits = unit.millimetersPerUnit >= 100 ? 5 : unit.label === "mm" ? 2 : 3;
+  const abs = Math.abs(shown);
+  const digits = Math.abs(mm) >= 0.0005 && abs < 0.5 * 10 ** -baseDigits ? Math.min(7, Math.ceil(-Math.log10(abs))) : baseDigits;
+  return `${formatEstimateNumber(shown, digits)} ${unit.label}`;
 }
 
 const middle = (a: ClearanceVec3, b: ClearanceVec3): ClearanceVec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
@@ -65,9 +68,12 @@ export function clearanceRowIds(result: ClearanceResult, key: string): string[] 
   return [...new Set(ids)];
 }
 
-/** An area as the panel writes it: mm² up to 100, cm² above. */
+/** An area as the panel writes it: mm² up to 100 (with extra places below 0.005 so a real area never reads as 0.00), cm² above. */
 export function formatPrintCheckArea(mm2: number) {
-  if (mm2 < 100) return `${formatEstimateNumber(mm2, mm2 < 10 ? 2 : 1)} mm²`;
+  if (mm2 < 100) {
+    const digits = mm2 >= 0.5e-6 && mm2 < 0.005 ? Math.min(6, Math.ceil(-Math.log10(mm2))) : mm2 < 10 ? 2 : 1;
+    return `${formatEstimateNumber(mm2, digits)} mm²`;
+  }
   return `${formatEstimateNumber(mm2 / 100, mm2 < 1000 ? 2 : 1)} cm²`;
 }
 

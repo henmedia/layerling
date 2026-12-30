@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { MOULDING_PROFILES, mouldingProfile, mouldingProfilePoints, type MouldingProfileId } from "@/lib/mouldingProfile";
 import { MOULDING_SIZE, type MouldingSettings } from "@/lib/mouldingSettings";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /** The profile seen from its end: the wall on the left, the edge at the top. */
@@ -49,7 +50,7 @@ export function MouldingFields({ settings, sketches, workspace, disabled, onChan
         </div>
       </div>
       <label className="edge-modifier-field" title={t("moulding.sketchHint")}>
-        <span>{t("moulding.sketch")}</span>
+        <span {...settingHintProps(t("moulding.sketch"), t("moulding.sketchHint"))}>{t("moulding.sketch")}</span>
         <select
           value={settings.profile === "sketch" ? settings.sketchId ?? "" : ""}
           disabled={disabled || sketches.length === 0}
@@ -80,7 +81,7 @@ export function MouldingFields({ settings, sketches, workspace, disabled, onChan
       ))}
       <label className="edge-modifier-check" title={t("moulding.otherFaceHint")}>
         <input type="checkbox" checked={settings.otherFace} disabled={disabled} onChange={(event) => onChange({ otherFace: event.currentTarget.checked })} />
-        <span>{t("moulding.otherFace")}</span>
+        <span {...settingHintProps(t("moulding.otherFace"), t("moulding.otherFaceHint"))}>{t("moulding.otherFace")}</span>
       </label>
     </>
   );

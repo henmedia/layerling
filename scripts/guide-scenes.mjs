@@ -1371,6 +1371,7 @@ function libraryTileScene(name, key) {
 }
 libraryTileScene("energy-chain", "shape.energyChain");
 libraryTileScene("french-cleat", "shape.frenchCleat");
+libraryTileScene("linear-rail", "shape.linearRail");
 // The egg in one piece with its crack behind, the two halves that screw together before it, whose settings show.
 scenes["egg"] = async (ctx) => {
   await freshEditor(ctx);
@@ -1383,6 +1384,17 @@ scenes["egg"] = async (ctx) => {
   await ctx.reveal(ctx.t("prop.eggParts"));
   await quiet(ctx);
   await ctx.shot("egg");
+};
+// A hinged egg with an open Voronoi wall, open halves beside each other, its open-wall settings shown.
+scenes["egg-open-wall"] = async (ctx) => {
+  await freshEditor(ctx);
+  const hinged = await create(ctx, { kind: "egg", x: 0, z: 0, eggParts: "hinge", eggOpenWall: true, eggPointedCeiling: false, color: "#e8b84a" });
+  await ctx.wait(3000);
+  await select(ctx, [hinged]);
+  await frameSelection(ctx);
+  await ctx.reveal(ctx.t("shell.openWall"));
+  await quiet(ctx);
+  await ctx.shot("egg-open-wall");
 };
 // The nine sections of the profile bar in two rows, their front ends to the viewer; the slotted one shows its settings.
 scenes["profile-bar"] = async (ctx) => {
@@ -1469,6 +1481,152 @@ scenes["turning-knob"] = async (ctx) => {
   await ctx.reveal(ctx.t("prop.turningKnobCenter"));
   await quiet(ctx);
   await ctx.shot("turning-knob");
+};
+// All five shelf connector types (corner, T, cross, straight, standing 3D corner) plus an axis-parallel 3D corner with three short wooden boards in its pockets (Discussion #3181).
+scenes["shelf-connector"] = async (ctx) => {
+  await freshEditor(ctx);
+  const cornerId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "corner", shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorBaseScrews: true, x: -96, z: -64, color: "#4a6fa5" });
+  const tId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "t", shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true, x: -14, z: -68, color: "#e0793a" });
+  // Axis-parallel 3D corner (default 18 mm boards, 0.4 mm clearance, 3 mm wall, 30 mm arm -> E = 54.4, b = 24.4) with three short wooden boards seated in its pockets.
+  const cx = 96;
+  const cz = -72;
+  const wood = "#c89763";
+  const boardLen = 53.9;
+  const boardThick = 18;
+  const corner3dBoxId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: false, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorSideScrews: true, x: cx, z: cz, color: "#2f8f83" });
+  const boardBottomId = await create(ctx, { kind: "box", x: cx + 24.25, z: cz + 24.25, elevation: 3.2, width: boardLen, depth: boardLen, height: boardThick, color: wood });
+  const boardSideId = await create(ctx, { kind: "box", x: cx - 15.0, z: cz + 24.25, elevation: 24.5, width: boardThick, depth: boardLen, height: boardLen, color: wood });
+  const boardBackId = await create(ctx, { kind: "box", x: cx + 24.25, z: cz - 15.0, elevation: 24.5, width: boardLen, depth: boardThick, height: boardLen, color: wood });
+  const crossId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "cross", shelfConnectorBrace: "straight", shelfConnectorBraceSize: 8, shelfConnectorBaseScrews: true, x: -98, z: 32, color: "#5aa469" });
+  const straightId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "straight", shelfConnectorBaseScrews: true, shelfConnectorSideScrews: true, x: -14, z: 58, color: "#8e7cc3" });
+  const corner3dStandId = await create(ctx, { kind: "shelfConnector", shelfConnectorType: "corner3d", shelfConnectorStandOnCorner: true, shelfConnectorBrace: "rounded", shelfConnectorBraceSize: 8, shelfConnectorSideScrews: true, x: 84, z: 68, color: "#2f8f83" });
+  await ctx.wait(3000);
+  await select(ctx, [cornerId, tId, corner3dBoxId, boardBottomId, boardSideId, boardBackId, crossId, straightId, corner3dStandId]);
+  await frameSelection(ctx);
+  await select(ctx, [corner3dStandId]);
+  await ctx.reveal(ctx.t("prop.shelfConnectorStandOnCorner"));
+  await quiet(ctx);
+  await ctx.shot("shelf-connector");
+};
+// Pipe fittings: an elbow with two sizes and a wye with three sizes (Discussion #3212).
+scenes["pipe-fitting"] = async (ctx) => {
+  await freshEditor(ctx);
+  const elbowId = await create(ctx, {
+    kind: "pipeFitting",
+    pipeFittingType: "elbow",
+    pipeFittingAngle: 90,
+    pipeFittingEndAConnection: "socket",
+    pipeFittingEndADiameter: 60,
+    pipeFittingEndALength: 22,
+    pipeFittingEndBConnection: "socket",
+    pipeFittingEndBDiameter: 40,
+    pipeFittingEndBLength: 22,
+    pipeFittingWall: 2.4,
+    x: -68,
+    z: 0,
+    color: "#5b7c99",
+  });
+  const wyeId = await create(ctx, {
+    kind: "pipeFitting",
+    pipeFittingType: "wye",
+    pipeFittingAngle: 45,
+    pipeFittingEndAConnection: "socket",
+    pipeFittingEndADiameter: 60,
+    pipeFittingEndALength: 22,
+    pipeFittingEndBConnection: "socket",
+    pipeFittingEndBDiameter: 50,
+    pipeFittingEndBLength: 22,
+    pipeFittingEndCConnection: "socket",
+    pipeFittingEndCDiameter: 38,
+    pipeFittingEndCLength: 22,
+    pipeFittingWall: 2.4,
+    x: 58,
+    z: 0,
+    color: "#e0793a",
+  });
+  await ctx.wait(2500);
+  await select(ctx, [elbowId, wyeId]);
+  await frameSelection(ctx);
+  await select(ctx, [wyeId]);
+  await ctx.reveal(ctx.t("prop.pipeFittingWall"));
+  await quiet(ctx);
+  await ctx.shot("pipe-fitting");
+};
+
+// Lattice tower: an assembled mast (base plate, section, top) beside single parts (Discussion #3211).
+scenes["lattice-tower"] = async (ctx) => {
+  await freshEditor(ctx);
+  const baseId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "basePlate",
+    towerPlan: "triangle",
+    x: -36,
+    z: 0,
+    elevation: 0,
+    color: "#5b7c99",
+  });
+  const sectionId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "section",
+    towerPlan: "triangle",
+    towerBracing: "rungs",
+    towerHeight: 80,
+    towerBay: 25,
+    x: -36,
+    z: 0,
+    elevation: 3,
+    color: "#4f9fd0",
+  });
+  const topId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "top",
+    towerPlan: "triangle",
+    towerBracing: "rungs",
+    towerHeight: 45,
+    towerBay: 20,
+    towerTaper: 24,
+    x: -36,
+    z: 0,
+    elevation: 83,
+    color: "#e0793a",
+  });
+  const squareSectionId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "section",
+    towerPlan: "square",
+    towerBracing: "cross",
+    towerHeight: 70,
+    towerBay: 22,
+    x: 24,
+    z: -12,
+    elevation: 0,
+    color: "#4a9b7f",
+  });
+  const topPlateId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "topPlate",
+    towerPlan: "triangle",
+    x: 24,
+    z: 34,
+    elevation: 0,
+    color: "#d98c3f",
+  });
+  const spareBaseId = await create(ctx, {
+    kind: "latticeTower",
+    towerPart: "basePlate",
+    towerPlan: "triangle",
+    x: 68,
+    z: 14,
+    elevation: 0,
+    color: "#7a8a99",
+  });
+  await ctx.wait(2500);
+  await select(ctx, [baseId, sectionId, topId, squareSectionId, topPlateId, spareBaseId]);
+  await frameSelection(ctx);
+  await select(ctx, [sectionId]);
+  await ctx.reveal(ctx.t("latticeTower.part"));
+  await quiet(ctx);
+  await ctx.shot("lattice-tower");
 };
 // A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
 scenes["shaped-cylinder"] = async (ctx) => {

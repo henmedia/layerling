@@ -27,6 +27,7 @@ const MAX_CONVEX_TURN_SUM_RAD = Math.PI - 0.05;
 const MAX_BLEND_SHARP_ANGLE_RAD = Math.PI - 0.15;
 const CERTAIN_SHORTAGE_MM = 1e-4;
 const BORDERLINE_SHORTAGE_MM = -1e-3;
+const BEVEL_SHELL_BUDGET_MS = 8_000;
 
 export type VanishingBevelInfo = {
   faceIndex: number;
@@ -350,6 +351,25 @@ export function findVanishingOutsideBevels(
       return wall * Math.tan(group.angle / 2);
     };
 
+    // Per-edge midpoint/tangent cache and per-plane constant-normal cache avoid duplicate OCCT
+    // curve/surface queries across shared edges on 100–400 face chamfered solids.
+    const edgeMidCache = new Map<number, { midpoint: Vec3; tangent: Vec3; length: number } | null>();
+    const cachedEdgeMid = (ei: number) => {
+      if (!edgeMidCache.has(ei)) edgeMidCache.set(ei, edgeMidpointAndTangent(cad, edges[ei]));
+      return edgeMidCache.get(ei) ?? null;
+    };
+    const planarNormalCache = new Map<number, Vec3>();
+    const cachedFaceNormalAt = (faceIdx: number, point: Vec3): Vec3 => {
+      if (surfaceTypes[faceIdx] === "plane") {
+        const known = planarNormalCache.get(faceIdx);
+        if (known) return known;
+        const n = faceNormalAt(cad, faces[faceIdx], point);
+        if (length3(n) >= 0.5) planarNormalCache.set(faceIdx, n);
+        return n;
+      }
+      return faceNormalAt(cad, faces[faceIdx], point);
+    };
+
     const results: VanishingBevelInfo[] = [];
 
     for (let fi = 0; fi < faces.length; fi += 1) {
@@ -376,9 +396,9 @@ export function findVanishingOutsideBevels(
       const groups: NeighborEdgeGroup[] = [];
       for (const [ni, edgeIndices] of byNeighbor) {
         let bestEi = edgeIndices[0];
-        let bestInfo = edgeMidpointAndTangent(cad, edges[bestEi]);
+        let bestInfo = cachedEdgeMid(bestEi);
         for (let k = 1; k < edgeIndices.length; k += 1) {
-          const info = edgeMidpointAndTangent(cad, edges[edgeIndices[k]]);
+          const info = cachedEdgeMid(edgeIndices[k]);
           if (info && (!bestInfo || info.length > bestInfo.length)) {
             bestEi = edgeIndices[k];
             bestInfo = info;
@@ -389,8 +409,8 @@ export function findVanishingOutsideBevels(
         let nF: Vec3;
         let nN: Vec3;
         try {
-          nF = faceNormalAt(cad, face, bestInfo.midpoint);
-          nN = faceNormalAt(cad, faces[ni], bestInfo.midpoint);
+          nF = cachedFaceNormalAt(fi, bestInfo.midpoint);
+          nN = cachedFaceNormalAt(ni, bestInfo.midpoint);
         } catch (error) {
           if (mustSurface(error)) throw error;
           continue;
@@ -448,11 +468,14 @@ export function findVanishingOutsideBevels(
         const axis = unit(coneData.axis);
         const loc = coneData.location;
 
-        // Outside cone vs countersunk hole cone: outward normal must point away from cone axis.
+        // Distinguish countersunk hole cones from outside bevel cones around concave vertical fillets
+        // (e.g. an L or T prism with filleted inner corners and a bottom chamfer/chamfillet). A countersunk
+        // hole cone has its normal pointing toward the cone axis AND either wraps a full 2*pi revolution or
+        // lies on an inner hole wire of a planar face (excluded by `edgeIsOnHoleWire` below).
         const midSample = groups[0].midpoint;
         const rel = sub(midSample, loc);
         const radial = sub(rel, add({ x: 0, y: 0, z: 0 }, axis, dot(rel, axis)));
-        if (dot(radial, groups[0].nF) <= 1e-6) continue;
+        const pointsTowardAxis = dot(radial, groups[0].nF) <= 1e-6;
 
         // Rails on a cone are non-meridian edges (circular arcs / circles, not straight generator lines).
         const railCandidates = groups.filter((g) => {
@@ -467,6 +490,15 @@ export function findVanishingOutsideBevels(
         if (g1.relation === "concave" || g2.relation === "concave") continue;
 
         const uv = cad.uvBounds(face);
+        if (pointsTowardAxis) {
+          if (Math.abs(uv.uMax - uv.uMin) >= 2 * Math.PI - 1e-2) continue;
+          const hasPlanarOrBlendNeighbor =
+            surfaceTypes[g1.neighborIndex] === "plane"
+            || surfaceTypes[g2.neighborIndex] === "plane"
+            || g1.relation === "tangent"
+            || g2.relation === "tangent";
+          if (!hasPlanarOrBlendNeighbor) continue;
+        }
         const uMid = (uv.uMin + uv.uMax) * 0.5;
         const p0 = cad.pointOnSurface(face, uMid, uv.vMin);
         const p1 = cad.pointOnSurface(face, uMid, uv.vMax);
@@ -727,20 +759,83 @@ function sameOuterBounds(a: BoundingBox, b: BoundingBox, tol: number) {
 }
 
 /**
- * Checks whether every vertex of `closedCavity` sits at least `wall` (within small tolerance) away from
- * the outer skin of `solid`. Guards against silently accepting an approximate or over-trimmed cavity.
+ * Builds a single compound of sample vertices covering every vertex, edge (quarters and midpoint),
+ * and interior of every face of `cavity` whose position passes `keep`. Measuring point-compound to
+ * shell distance (`0D × 2D`) catches curved arcs (such as concave inner corners) and interior faces
+ * in milliseconds without triggering OCCT's slow `2D × 2D` B-spline surface-to-surface extremum.
+ */
+function cavitySampleCompound(
+  cad: OcctKernel,
+  cavity: ShapeHandle,
+  keep: (p: Vec3) => boolean,
+  owned: ShapeHandle[],
+): ShapeHandle | null {
+  const sampleVerts: ShapeHandle[] = [];
+  const pushPoint = (p: Vec3) => {
+    if (!keep(p)) return;
+    const v = cad.makeVertex(p.x, p.y, p.z);
+    owned.push(v);
+    sampleVerts.push(v);
+  };
+
+  const verts = cad.getSubShapes(cavity, "vertex");
+  owned.push(...verts);
+  for (const v of verts) {
+    const p = cad.vertexPosition(v);
+    if (keep(p)) sampleVerts.push(v);
+  }
+
+  const edges = cad.getSubShapes(cavity, "edge");
+  owned.push(...edges);
+  for (const e of edges) {
+    try {
+      const { first, last } = cad.curveParameters(e);
+      if (!Number.isFinite(first) || !Number.isFinite(last) || Math.abs(last - first) < 1e-9) continue;
+      for (const t of [0.25, 0.5, 0.75]) {
+        pushPoint(cad.curvePointAtParam(e, first + (last - first) * t));
+      }
+    } catch (error) {
+      if (mustSurface(error)) throw error;
+    }
+  }
+
+  const cavFaces = cad.getSubShapes(cavity, "face");
+  owned.push(...cavFaces);
+  for (const f of cavFaces) {
+    try {
+      const { uMin, uMax, vMin, vMax } = cad.uvBounds(f);
+      if (!Number.isFinite(uMin) || !Number.isFinite(uMax) || !Number.isFinite(vMin) || !Number.isFinite(vMax)) continue;
+      for (const [su, sv] of [[0.5, 0.5], [0.25, 0.5], [0.75, 0.5], [0.5, 0.25], [0.5, 0.75]] as const) {
+        const u = uMin + (uMax - uMin) * su;
+        const v = vMin + (vMax - vMin) * sv;
+        if (cad.classifyPointOnFace(f, u, v) !== "in") continue;
+        pushPoint(cad.pointOnSurface(f, u, v));
+      }
+    } catch (error) {
+      if (mustSurface(error)) throw error;
+    }
+  }
+
+  if (sampleVerts.length === 0) return null;
+  const compound = cad.makeCompound(sampleVerts);
+  owned.push(compound);
+  return compound;
+}
+
+/**
+ * Checks whether vertices, edges, and interior face samples of `closedCavity` sit at least `wall`
+ * (within small tolerance) away from the outer skin of `solid`. Guards against silently accepting an
+ * approximate or over-trimmed cavity (including curved inner arcs at concave corners).
  */
 function closedCavityMeetsWall(cad: OcctKernel, solid: ShapeHandle, closedCavity: ShapeHandle, wall: number): boolean {
   const owned: ShapeHandle[] = [];
   try {
-    const verts = cad.getSubShapes(closedCavity, "vertex");
-    owned.push(...verts);
-    if (verts.length === 0) return false;
-    const pts = cad.makeCompound(verts);
-    owned.push(pts);
+    const pts = cavitySampleCompound(cad, closedCavity, () => true, owned);
+    if (pts === null) return false;
     const skins = cad.getSubShapes(solid, "shell");
     owned.push(...skins);
-    const minAllowed = wall - Math.max(0.02, wall * 0.02);
+    if (skins.length === 0) return false;
+    const minAllowed = wall - Math.max(0.02, wall * 0.01);
     for (const skin of skins) {
       if (cad.distanceBetween(skin, pts) < minAllowed) return false;
     }
@@ -754,8 +849,67 @@ function closedCavityMeetsWall(cad: OcctKernel, solid: ShapeHandle, closedCavity
 }
 
 /**
- * Checks whether every vertex of an open cavity that does NOT lie on an open-face plane sits at least
- * `wall` away from the closed faces of `solid`.
+ * Returns the subset of `openPlanes` whose corresponding open face meets at least one closed face
+ * tangently (e.g. a rounded-corner box opened on a flat side, or a filleted open rim). On those open
+ * planes, a valid opening extension touches the outer tangent fillet right at the open plane.
+ */
+function tangentOpenPlanesFor(
+  cad: OcctKernel,
+  solid: ShapeHandle,
+  faces: readonly ShapeHandle[],
+  openFaceIndices: ReadonlySet<number>,
+  openPlanes: ReadonlyArray<{ point: Vec3; normal: Vec3 }>,
+): Array<{ point: Vec3; normal: Vec3 }> {
+  if (openFaceIndices.size === 0 || openPlanes.length === 0) return [];
+  const edges = cad.getSubShapes(solid, "edge");
+  try {
+    const anc = cad.ancestorsIndexed(solid, "edge", "face");
+    const tangentFaces = new Set<number>();
+    for (let ei = 0; ei + 1 < anc.offsets.length; ei += 1) {
+      const start = anc.offsets[ei];
+      const end = anc.offsets[ei + 1];
+      if (end - start !== 2) continue;
+      const fa = anc.values[start];
+      const fb = anc.values[start + 1];
+      const aOpen = openFaceIndices.has(fa);
+      const bOpen = openFaceIndices.has(fb);
+      if (aOpen === bOpen) continue;
+      const openIdx = aOpen ? fa : fb;
+      if (tangentFaces.has(openIdx)) continue;
+      const info = edgeMidpointAndTangent(cad, edges[ei]);
+      if (!info) continue;
+      try {
+        const nA = faceNormalAt(cad, faces[fa], info.midpoint);
+        const nB = faceNormalAt(cad, faces[fb], info.midpoint);
+        if (dot(nA, nB) > 0.95) tangentFaces.add(openIdx);
+      } catch (error) {
+        if (mustSurface(error)) throw error;
+      }
+    }
+    if (tangentFaces.size === 0) return [];
+    const matched: Array<{ point: Vec3; normal: Vec3 }> = [];
+    for (const op of openPlanes) {
+      for (const fi of tangentFaces) {
+        if (!isPlanarFace(cad, faces[fi])) continue;
+        const c = cad.getSurfaceCenterOfMass(faces[fi]);
+        const n = faceNormalAt(cad, faces[fi], c);
+        if (dot(n, op.normal) > 0.999 && Math.abs(dot(sub(c, op.point), op.normal)) < 1e-2) {
+          matched.push(op);
+          break;
+        }
+      }
+    }
+    return matched;
+  } finally {
+    releaseAll(cad, edges);
+  }
+}
+
+/**
+ * Checks whether vertices, edges, and interior face samples of an open cavity that do NOT lie on an
+ * open-face plane sit at least `wall` away from the closed ones of `faces`. When an open face meets a
+ * closed face tangently (so a valid rim extension touches the outer blend at the open plane), checks
+ * all samples that lie at least `wall` behind those tangent-rimmed open planes.
  */
 function openCavityMeetsWall(
   cad: OcctKernel,
@@ -768,21 +922,34 @@ function openCavityMeetsWall(
 ): boolean {
   const owned: ShapeHandle[] = [];
   try {
-    const verts = cad.getSubShapes(cavity, "vertex");
-    owned.push(...verts);
-    const interiorVerts = verts.filter((v) => {
-      const p = cad.vertexPosition(v);
-      return openPlanes.every(({ point, normal }) => dot(sub(p, point), normal) < -1e-2);
-    });
-    if (interiorVerts.length === 0) return true;
-    const pts = cad.makeCompound(interiorVerts);
-    owned.push(pts);
     const closedFaces = faces.filter((_, idx) => !openFaceIndices.has(idx));
     if (closedFaces.length === 0) return true;
     const closedSkin = cad.makeCompound(closedFaces);
     owned.push(closedSkin);
-    const minAllowed = wall - Math.max(0.02, wall * 0.02);
-    return cad.distanceBetween(closedSkin, pts) >= minAllowed;
+    const minAllowed = wall - Math.max(0.02, wall * 0.01);
+
+    const pts = cavitySampleCompound(
+      cad,
+      cavity,
+      (p) => openPlanes.every(({ point, normal }) => dot(sub(p, point), normal) < -1e-2),
+      owned,
+    );
+    if (pts === null) return false;
+    if (cad.distanceBetween(closedSkin, pts) >= minAllowed) return true;
+
+    const tangentPlanes = tangentOpenPlanesFor(cad, solid, faces, openFaceIndices, openPlanes);
+    if (tangentPlanes.length === 0) return false;
+    const deepPts = cavitySampleCompound(
+      cad,
+      cavity,
+      (p) => openPlanes.every((op) => {
+        const margin = tangentPlanes.includes(op) ? wall - 1e-2 : 1e-2;
+        return dot(sub(p, op.point), op.normal) < -margin;
+      }),
+      owned,
+    );
+    if (deepPts === null) return false;
+    return cad.distanceBetween(closedSkin, deepPts) >= minAllowed;
   } catch (error) {
     if (mustSurface(error)) throw error;
     return false;
@@ -811,8 +978,10 @@ function matchOpenFaces(
 }
 
 export type ShellBevelCallbacks = {
+  /** Fast upright-prism / revolution hollowing only (never invokes slow 3D offset retries). */
+  shellFast?: (prepared: ShapeHandle, wall: number, openings: ShellOpenings, edges: ShellEdges) => ShapeHandle | null;
   /** Hollows a prepared solid (e.g. after defeaturing plain chamfers) without re-entering bevel removal. */
-  shellPrepared: (prepared: ShapeHandle, wall: number, openings: ShellOpenings, edges: ShellEdges) => ShapeHandle;
+  shellPrepared: (prepared: ShapeHandle, wall: number, openings: ShellOpenings, edges: ShellEdges, deadline?: number) => ShapeHandle;
   /** Checks whether an open side was erroneously left shut. */
   openingShut: (solid: ShapeHandle, result: ShapeHandle, openSides: readonly ShellSide[]) => boolean;
   /** Checks whether the resulting hollow skin is broken/self-intersecting. */
@@ -878,6 +1047,7 @@ export function shellWithoutVanishingBevels(
     return handle;
   };
   let handedOn: ShapeHandle | null = null;
+  const deadline = performance.now() + BEVEL_SHELL_BUDGET_MS;
 
   try {
     let cachedSolidVol: number | null = null;
@@ -997,15 +1167,45 @@ export function shellWithoutVanishingBevels(
         if (mustSurface(error)) throw error;
         return null;
       }
-      if (!isClosedSolid(cad, sharp) || cad.getVolume(sharp) <= getSolidVolume() * (1 + 1e-9)) {
+      if (!isClosedSolid(cad, sharp) || cad.subShapeCount(sharp, "face") >= faces.length || cad.getVolume(sharp) <= getSolidVolume() * (1 + 1e-9)) {
         return null;
       }
 
       if (survivingBlendGroups.size === 0) {
         // Pure defeature path: hollow the sharp solid, extract its cavity, cut from the original solid.
+        // Try fast upright-prism / revolution hollowing first (avoids slow 3D offsets on prisms and
+        // retries sharp inner corners if rounded concave corners dip too close to the outer bevel).
+        const edgeOrder: ShellEdges[] = edges === "round" ? ["round", "sharp"] : ["sharp"];
+        const tryPreparedCavity = (hollowSharp: ShapeHandle): ShapeHandle | null => {
+          const cavity = own(cad.cut(sharp, hollowSharp));
+          const checkOk = open.length === 0
+            ? closedCavityMeetsWall(cad, solid, cavity, thickness)
+            : openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness);
+          if (!checkOk) return null;
+          const cut = own(cad.cut(solid, cavity));
+          return validateResult(cut, open.length === 0 ? { closedVolume: cad.getVolume(cavity) } : undefined);
+        };
+
+        if (callbacks.shellFast) {
+          for (const tryEdges of edgeOrder) {
+            try {
+              const hollowSharp = callbacks.shellFast(sharp, thickness, openings, tryEdges);
+              if (hollowSharp === null) break;
+              own(hollowSharp);
+              const valid = tryPreparedCavity(hollowSharp);
+              if (valid !== null) return valid;
+            } catch (error) {
+              if (mustSurface(error)) throw error;
+              if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
+              break;
+            }
+          }
+        }
+
         if (open.length === 0) {
           for (const joinType of joinTypes) {
             for (const tol of [1e-6, 1e-3]) {
+              if (performance.now() > deadline) return null;
               try {
                 const cavity = own(closeShell(cad, cad.offset(sharp, -thickness, tol, joinType)));
                 if (!isClosedSolid(cad, cavity)) continue;
@@ -1020,20 +1220,21 @@ export function shellWithoutVanishingBevels(
             }
           }
         }
-        // Open body (or closed fallback via shellPrepared, e.g. upright prism / revolution):
-        try {
-          const hollowSharp = own(callbacks.shellPrepared(sharp, thickness, openings, edges));
-          const cavity = own(cad.cut(sharp, hollowSharp));
-          const checkOk = open.length === 0
-            ? closedCavityMeetsWall(cad, solid, cavity, thickness)
-            : openCavityMeetsWall(cad, solid, faces, openFaceIndices, openPlanes, cavity, thickness);
-          if (!checkOk) return null;
-          const cut = own(cad.cut(solid, cavity));
-          const valid = validateResult(cut, open.length === 0 ? { closedVolume: cad.getVolume(cavity) } : undefined);
-          if (valid !== null) return valid;
-        } catch (error) {
-          if (mustSurface(error)) throw error;
-          if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
+
+        // Open body, or a closed one whose small roundings the wall swallows too (the plain offset above fails on
+        // those, shellPrepared takes them off): hollow `sharp`, bounded by `deadline`. If rounded inner
+        // corners build a valid cavity that thins at a concave corner, retry with sharp inner corners.
+        for (const tryEdges of edgeOrder) {
+          if (performance.now() > deadline) return null;
+          try {
+            const hollowSharp = own(callbacks.shellPrepared(sharp, thickness, openings, tryEdges, deadline));
+            const valid = tryPreparedCavity(hollowSharp);
+            if (valid !== null) return valid;
+          } catch (error) {
+            if (mustSurface(error)) throw error;
+            if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
+            break;
+          }
         }
         return null;
       }
@@ -1129,6 +1330,7 @@ export function shellWithoutVanishingBevels(
       if (open.length === 0) {
         for (const joinType of joinTypes) {
           for (const tol of [1e-6, 1e-3]) {
+            if (performance.now() > deadline) return null;
             try {
               const cavExt = own(closeShell(cad, cad.offset(extended, -thickness, tol, joinType)));
               if (!isClosedSolid(cad, cavExt)) continue;
@@ -1225,6 +1427,7 @@ export function shellWithoutVanishingBevels(
             ? [() => tryShelledExtension(joinType, tol), () => tryOpenedCavity(joinType, tol)]
             : [() => tryOpenedCavity(joinType, tol), () => tryShelledExtension(joinType, tol)];
           for (const way of ways) {
+            if (performance.now() > deadline) return null;
             const valid = way();
             if (valid !== null) return valid;
           }
@@ -1234,6 +1437,7 @@ export function shellWithoutVanishingBevels(
     };
 
     const trySlabExtend = (): ShapeHandle | null => {
+      if (performance.now() > deadline) return null;
       try {
         const slabDepth = thickness * 2 + 1;
         const fuseParts: ShapeHandle[] = [base];
@@ -1251,7 +1455,7 @@ export function shellWithoutVanishingBevels(
     };
 
     const tryOffsetFacesExtend = (): ShapeHandle | null => {
-      if (!canOffsetFaces) return null;
+      if (!canOffsetFaces || performance.now() > deadline) return null;
       let extended: ShapeHandle | null = null;
       try {
         extended = own(cad.offsetFaces(base, extFaces, extDistances, 1e-6));

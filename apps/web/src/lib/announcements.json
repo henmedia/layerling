@@ -269,6 +269,129 @@
           "zh-tw": "使用 layerling 製作\n[下載聖誕場景 .lyl 檔案](/assets/announcements/christmas-2026.lyl)"
         }
       }
+    },
+    {
+      "id": "interview-makeorama-2026-12",
+      "from": "2026-12-30T00:00:00+01:00",
+      "until": "2027-01-20T00:00:00+01:00",
+      "languages": ["de"],
+      "title": {
+        "de": "Interview bei Make-o-Rama: Wie layerling den 3D-Druck verändern soll"
+      },
+      "text": {
+        "de": "Der YouTube-Kanal Make-o-Rama 3D Druck hat mich zum Interview eingeladen. Es geht um layerling: warum 3D-Modellieren nicht kompliziert sein muss und was ich damit vorhabe.\n\nDas Interview ist auf Deutsch.\n\nVielen Dank an Make-o-Rama für die Einladung!\n\n[Interview auf YouTube ansehen](https://youtu.be/c6T7z2Cu-Aw)"
+      },
+      "image": {
+        "src": "/assets/announcements/makeorama-interview.webp",
+        "href": "https://youtu.be/c6T7z2Cu-Aw",
+        "width": 960,
+        "height": 540,
+        "alt": {
+          "de": "Vorschaubild des Interviews auf dem Kanal Make-o-Rama 3D Druck"
+        }
+      }
+    },
+    {
+      "id": "interview-makeorama-2026-12-all",
+      "from": "2026-12-30T00:00:00+01:00",
+      "until": "2027-01-20T00:00:00+01:00",
+      "languages": ["en", "ms", "cs", "da", "es", "fr", "it", "hu", "nl", "nb", "pl", "pt-pt", "pt-br", "ro", "sl", "fi", "sv", "tr", "ru", "uk", "he", "ar", "th", "ko", "ja", "zh-cn", "zh-tw"],
+      "title": {
+        "en": "Interview on Make-o-Rama: how layerling is meant to change 3D printing",
+        "ms": "Temu bual di Make-o-Rama: bagaimana layerling mahu mengubah pencetakan 3D",
+        "cs": "Rozhovor na Make-o-Rama: jak chce layerling změnit 3D tisk",
+        "da": "Interview på Make-o-Rama: sådan vil layerling ændre 3D-print",
+        "de": "Interview bei Make-o-Rama: Wie layerling den 3D-Druck verändern soll",
+        "es": "Entrevista en Make-o-Rama: cómo quiere layerling cambiar la impresión 3D",
+        "fr": "Interview chez Make-o-Rama : comment layerling veut changer l'impression 3D",
+        "it": "Intervista su Make-o-Rama: come layerling vuole cambiare la stampa 3D",
+        "hu": "Interjú a Make-o-Ramán: hogyan változtatná meg a layerling a 3D nyomtatást",
+        "nl": "Interview bij Make-o-Rama: hoe layerling 3D-printen wil veranderen",
+        "nb": "Intervju hos Make-o-Rama: slik vil layerling endre 3D-printing",
+        "pl": "Wywiad w Make-o-Rama: jak layerling chce zmienić druk 3D",
+        "pt-pt": "Entrevista no Make-o-Rama: como o layerling quer mudar a impressão 3D",
+        "pt-br": "Entrevista no Make-o-Rama: como o layerling quer mudar a impressão 3D",
+        "ro": "Interviu la Make-o-Rama: cum vrea layerling să schimbe imprimarea 3D",
+        "sl": "Intervju na Make-o-Rama: kako želi layerling spremeniti 3D-tisk",
+        "fi": "Haastattelu Make-o-Ramassa: näin layerling haluaa muuttaa 3D-tulostusta",
+        "sv": "Intervju hos Make-o-Rama: så vill layerling förändra 3D-utskrift",
+        "tr": "Make-o-Rama'da röportaj: layerling 3B baskıyı nasıl değiştirmek istiyor",
+        "ru": "Интервью на Make-o-Rama: как layerling хочет изменить 3D-печать",
+        "uk": "Інтерв’ю на Make-o-Rama: як layerling хоче змінити 3D-друк",
+        "he": "ראיון ב-Make-o-Rama: איך layerling רוצה לשנות את הדפסת התלת-ממד",
+        "ar": "مقابلة على Make-o-Rama: كيف يريد layerling تغيير الطباعة ثلاثية الأبعاد",
+        "th": "บทสัมภาษณ์ที่ Make-o-Rama: layerling อยากเปลี่ยนการพิมพ์ 3 มิติอย่างไร",
+        "ko": "Make-o-Rama 인터뷰: layerling이 3D 프린팅을 어떻게 바꾸려 하는가",
+        "ja": "Make-o-Rama のインタビュー：layerling は3Dプリントをどう変えたいのか",
+        "zh-cn": "Make-o-Rama 专访：layerling 想怎样改变 3D 打印",
+        "zh-tw": "Make-o-Rama 專訪：layerling 想如何改變 3D 列印"
+      },
+      "text": {
+        "en": "The YouTube channel Make-o-Rama 3D Druck invited me to an interview. It is about layerling: why 3D modelling does not have to be complicated, and what I plan to do with it.\n\nThe interview is in German. YouTube offers an English audio track and English subtitles. The link below switches the subtitles on; you find the audio track under the gear in the player.\n\nThank you, Make-o-Rama, for the invitation!\n\n[Watch the interview on YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "ms": "Saluran YouTube Make-o-Rama 3D Druck menjemput saya untuk temu bual. Ia tentang layerling: mengapa pemodelan 3D tidak perlu rumit, dan apa rancangan saya untuknya.\n\nTemu bual ini dalam bahasa Jerman. YouTube menawarkan trek audio bahasa Inggeris dan sari kata bahasa Inggeris. Pautan di bawah menghidupkan sari kata; trek audio ada di bawah ikon gear dalam pemain.\n\nTerima kasih, Make-o-Rama, atas jemputannya!\n\n[Tonton temu bual di YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "cs": "Kanál Make-o-Rama 3D Druck na YouTube mě pozval k rozhovoru. Je o layerlingu: proč 3D modelování nemusí být složité a co s ním chci dělat dál.\n\nRozhovor je v němčině. YouTube nabízí anglickou zvukovou stopu a anglické titulky. Odkaz níže titulky zapne; zvukovou stopu najdete v přehrávači pod ozubeným kolem.\n\nDěkuji, Make-o-Rama, za pozvání!\n\n[Zhlédnout rozhovor na YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "da": "YouTube-kanalen Make-o-Rama 3D Druck har inviteret mig til et interview. Det handler om layerling: hvorfor 3D-modellering ikke behøver at være indviklet, og hvad jeg vil med det.\n\nInterviewet er på tysk. YouTube har et engelsk lydspor og engelske undertekster. Linket herunder slår underteksterne til; lydsporet finder du under tandhjulet i afspilleren.\n\nTak til Make-o-Rama for invitationen!\n\n[Se interviewet på YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "de": "Der YouTube-Kanal Make-o-Rama 3D Druck hat mich zum Interview eingeladen. Es geht um layerling: warum 3D-Modellieren nicht kompliziert sein muss und was ich damit vorhabe.\n\nDas Interview ist auf Deutsch.\n\nVielen Dank an Make-o-Rama für die Einladung!\n\n[Interview auf YouTube ansehen](https://www.youtube.com/watch?v=c6T7z2Cu-Aw)",
+        "es": "El canal de YouTube Make-o-Rama 3D Druck me invitó a una entrevista. Trata sobre layerling: por qué el modelado 3D no tiene que ser complicado y qué planes tengo.\n\nLa entrevista es en alemán. YouTube ofrece una pista de audio en inglés y subtítulos en inglés. El enlace de abajo activa los subtítulos; la pista de audio está en el engranaje del reproductor.\n\n¡Gracias, Make-o-Rama, por la invitación!\n\n[Ver la entrevista en YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "fr": "La chaîne YouTube Make-o-Rama 3D Druck m'a invité à une interview. Il y est question de layerling : pourquoi la modélisation 3D n'a pas à être compliquée, et ce que je compte en faire.\n\nL'interview est en allemand. YouTube propose une piste audio en anglais et des sous-titres en anglais. Le lien ci-dessous active les sous-titres ; la piste audio se choisit sous la roue dentée du lecteur.\n\nMerci à Make-o-Rama pour l'invitation !\n\n[Regarder l'interview sur YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "it": "Il canale YouTube Make-o-Rama 3D Druck mi ha invitato per un'intervista. Si parla di layerling: perché la modellazione 3D non deve essere complicata e che cosa voglio farne.\n\nL'intervista è in tedesco. YouTube offre una traccia audio in inglese e sottotitoli in inglese. Il link qui sotto attiva i sottotitoli; la traccia audio si sceglie dall'ingranaggio del lettore.\n\nGrazie a Make-o-Rama per l'invito!\n\n[Guarda l'intervista su YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "hu": "A Make-o-Rama 3D Druck YouTube-csatorna meghívott egy interjúra. A layerlingről szól: miért nem kell bonyolultnak lennie a 3D modellezésnek, és mik a terveim vele.\n\nAz interjú német nyelvű. A YouTube angol hangsávot és angol feliratot kínál. Az alábbi link bekapcsolja a feliratot; a hangsávot a lejátszó fogaskerék ikonja alatt találod.\n\nKöszönöm a meghívást, Make-o-Rama!\n\n[Az interjú megnézése a YouTube-on](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "nl": "Het YouTube-kanaal Make-o-Rama 3D Druck heeft mij uitgenodigd voor een interview. Het gaat over layerling: waarom 3D-modelleren niet ingewikkeld hoeft te zijn, en wat ik ermee van plan ben.\n\nHet interview is in het Duits. YouTube biedt een Engels audiospoor en Engelse ondertitels. De link hieronder zet de ondertitels aan; het audiospoor vind je onder het tandwiel in de speler.\n\nBedankt voor de uitnodiging, Make-o-Rama!\n\n[Bekijk het interview op YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "nb": "YouTube-kanalen Make-o-Rama 3D Druck inviterte meg til et intervju. Det handler om layerling: hvorfor 3D-modellering ikke trenger å være vanskelig, og hva jeg vil med det.\n\nIntervjuet er på tysk. YouTube har et engelsk lydspor og engelske undertekster. Lenken nedenfor slår på undertekstene; lydsporet finner du under tannhjulet i spilleren.\n\nTakk til Make-o-Rama for invitasjonen!\n\n[Se intervjuet på YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "pl": "Kanał Make-o-Rama 3D Druck na YouTube zaprosił mnie na wywiad. Mowa w nim o layerlingu: dlaczego modelowanie 3D nie musi być skomplikowane i jakie mam z nim plany.\n\nWywiad jest po niemiecku. YouTube oferuje angielską ścieżkę dźwiękową i angielskie napisy. Link poniżej włącza napisy; ścieżkę dźwiękową znajdziesz w odtwarzaczu pod ikoną koła zębatego.\n\nDziękuję, Make-o-Rama, za zaproszenie!\n\n[Obejrzyj wywiad na YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "pt-pt": "O canal de YouTube Make-o-Rama 3D Druck convidou-me para uma entrevista. É sobre o layerling: porque é que a modelação 3D não tem de ser complicada e o que pretendo fazer com ele.\n\nA entrevista é em alemão. O YouTube oferece uma faixa de áudio em inglês e legendas em inglês. A ligação abaixo ativa as legendas; a faixa de áudio está na roda dentada do leitor.\n\nObrigado, Make-o-Rama, pelo convite!\n\n[Ver a entrevista no YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "pt-br": "O canal do YouTube Make-o-Rama 3D Druck me convidou para uma entrevista. O assunto é o layerling: por que a modelagem 3D não precisa ser complicada e o que pretendo fazer com ele.\n\nA entrevista é em alemão. O YouTube oferece uma faixa de áudio em inglês e legendas em inglês. O link abaixo ativa as legendas; a faixa de áudio fica na engrenagem do player.\n\nObrigado, Make-o-Rama, pelo convite!\n\n[Assistir à entrevista no YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "ro": "Canalul de YouTube Make-o-Rama 3D Druck m-a invitat la un interviu. Este despre layerling: de ce modelarea 3D nu trebuie să fie complicată și ce planuri am cu el.\n\nInterviul este în germană. YouTube oferă o pistă audio în engleză și subtitrări în engleză. Linkul de mai jos activează subtitrările; pista audio se alege din roata dințată a playerului.\n\nMulțumesc, Make-o-Rama, pentru invitație!\n\n[Vezi interviul pe YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "sl": "YouTube kanal Make-o-Rama 3D Druck me je povabil na intervju. Govori o layerlingu: zakaj 3D-modeliranje ni nujno zapleteno in kaj nameravam z njim.\n\nIntervju je v nemščini. YouTube ponuja angleški zvočni posnetek in angleške podnapise. Spodnja povezava vklopi podnapise; zvočni posnetek izbereš pod zobnikom v predvajalniku.\n\nHvala za povabilo, Make-o-Rama!\n\n[Poglej intervju na YouTubu](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "fi": "YouTube-kanava Make-o-Rama 3D Druck kutsui minut haastatteluun. Aiheena on layerling: miksi 3D-mallinnuksen ei tarvitse olla monimutkaista ja mitä aion sillä tehdä.\n\nHaastattelu on saksaksi. YouTubessa on englanninkielinen ääniraita ja englanninkieliset tekstitykset. Alla oleva linkki kytkee tekstitykset päälle; ääniraidan löydät soittimen hammasrattaan alta.\n\nKiitos kutsusta, Make-o-Rama!\n\n[Katso haastattelu YouTubessa](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "sv": "YouTube-kanalen Make-o-Rama 3D Druck bjöd in mig till en intervju. Den handlar om layerling: varför 3D-modellering inte behöver vara krångligt och vad jag vill göra med det.\n\nIntervjun är på tyska. YouTube har ett engelskt ljudspår och engelska undertexter. Länken nedan slår på undertexterna; ljudspåret hittar du under kugghjulet i spelaren.\n\nTack för inbjudan, Make-o-Rama!\n\n[Se intervjun på YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "tr": "Make-o-Rama 3D Druck YouTube kanalı beni bir röportaja davet etti. Konu layerling: 3B modellemenin neden karmaşık olmak zorunda olmadığı ve onunla neler planladığım.\n\nRöportaj Almanca. YouTube'da İngilizce ses parçası ve İngilizce altyazı var. Aşağıdaki bağlantı altyazıları açar; ses parçasını oynatıcıdaki dişli simgesinde bulursunuz.\n\nDavet için teşekkürler, Make-o-Rama!\n\n[Röportajı YouTube'da izle](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "ru": "YouTube-канал Make-o-Rama 3D Druck пригласил меня на интервью. Речь о layerling: почему 3D-моделирование не обязано быть сложным и что я с ним планирую.\n\nИнтервью на немецком языке. На YouTube есть английская звуковая дорожка и английские субтитры. Ссылка ниже включает субтитры; звуковую дорожку можно выбрать под значком шестерёнки в плеере.\n\nСпасибо, Make-o-Rama, за приглашение!\n\n[Смотреть интервью на YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "uk": "YouTube-канал Make-o-Rama 3D Druck запросив мене на інтерв’ю. Ідеться про layerling: чому 3D-моделювання не мусить бути складним і що я з ним планую.\n\nІнтерв’ю німецькою мовою. На YouTube є англійська звукова доріжка та англійські субтитри. Посилання нижче вмикає субтитри; звукову доріжку можна вибрати під значком шестерні у плеєрі.\n\nДякую, Make-o-Rama, за запрошення!\n\n[Переглянути інтерв’ю на YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "he": "ערוץ ה-YouTube‏ Make-o-Rama 3D Druck הזמין אותי לראיון. הוא עוסק ב-layerling: למה מידול תלת-ממדי לא חייב להיות מסובך, ומה אני מתכנן לעשות איתו.\n\nהראיון בגרמנית. ב-YouTube יש פסקול באנגלית וכתוביות באנגלית. הקישור שלמטה מפעיל את הכתוביות; את הפסקול בוחרים בסמל גלגל השיניים בנגן.\n\nתודה ל-Make-o-Rama על ההזמנה!\n\n[צפייה בראיון ב-YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "ar": "دعتني قناة Make-o-Rama 3D Druck على YouTube إلى مقابلة. تتناول layerling: لماذا لا يلزم أن تكون النمذجة ثلاثية الأبعاد معقدة، وما الذي أخطط له.\n\nالمقابلة باللغة الألمانية. يوفر YouTube مسارًا صوتيًا بالإنجليزية وترجمة إنجليزية. الرابط أدناه يشغّل الترجمة؛ وتجد المسار الصوتي تحت رمز الترس في المشغّل.\n\nشكرًا لقناة Make-o-Rama على الدعوة!\n\n[شاهد المقابلة على YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "th": "ช่อง YouTube Make-o-Rama 3D Druck ชวนผมไปให้สัมภาษณ์ เป็นเรื่องของ layerling: ทำไมการปั้นโมเดล 3 มิติไม่จำเป็นต้องยุ่งยาก และผมวางแผนจะทำอะไรต่อ\n\nบทสัมภาษณ์เป็นภาษาเยอรมัน YouTube มีเสียงภาษาอังกฤษและคำบรรยายภาษาอังกฤษ ลิงก์ด้านล่างจะเปิดคำบรรยายให้ ส่วนเสียงเลือกได้จากรูปเฟืองในเครื่องเล่น\n\nขอบคุณ Make-o-Rama สำหรับคำเชิญครับ!\n\n[ดูบทสัมภาษณ์บน YouTube](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "ko": "YouTube 채널 Make-o-Rama 3D Druck이 저를 인터뷰에 초대했습니다. layerling에 관한 이야기입니다. 3D 모델링이 왜 복잡할 필요가 없는지, 그리고 앞으로의 계획을 말합니다.\n\n인터뷰는 독일어로 진행됩니다. YouTube에서 영어 음성 트랙과 영어 자막을 제공합니다. 아래 링크를 누르면 자막이 켜지고, 음성 트랙은 플레이어의 톱니바퀴에서 고를 수 있습니다.\n\n초대해 주신 Make-o-Rama에 감사드립니다!\n\n[YouTube에서 인터뷰 보기](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "ja": "YouTube チャンネル Make-o-Rama 3D Druck のインタビューに招かれました。テーマは layerling です。3Dモデリングが難しくなくてよい理由と、これからの構想をお話ししています。\n\nインタビューはドイツ語です。YouTube には英語の音声トラックと英語の字幕があります。下のリンクを開くと字幕がオンになります。音声トラックはプレーヤーの歯車アイコンから選べます。\n\nお招きいただいた Make-o-Rama に感謝します！\n\n[YouTube でインタビューを見る](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "zh-cn": "YouTube 频道 Make-o-Rama 3D Druck 邀请我接受了一次专访。聊的是 layerling：为什么 3D 建模不必复杂，以及我接下来的打算。\n\n访谈为德语。YouTube 提供英语音轨和英语字幕。下面的链接会打开字幕；音轨可在播放器的齿轮图标中选择。\n\n感谢 Make-o-Rama 的邀请！\n\n[在 YouTube 上观看专访](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)",
+        "zh-tw": "YouTube 頻道 Make-o-Rama 3D Druck 邀請我接受專訪。談的是 layerling：為什麼 3D 建模不必複雜，以及我接下來的打算。\n\n訪談為德語。YouTube 提供英語音軌和英語字幕。下方連結會開啟字幕；音軌可在播放器的齒輪圖示中選擇。\n\n感謝 Make-o-Rama 的邀請！\n\n[在 YouTube 觀看專訪](https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en)"
+      },
+      "image": {
+        "src": "/assets/announcements/makeorama-interview.webp",
+        "href": "https://www.youtube.com/watch?v=c6T7z2Cu-Aw&cc_load_policy=1&cc_lang_pref=en",
+        "width": 960,
+        "height": 540,
+        "alt": {
+          "en": "Preview image of the interview on the Make-o-Rama 3D Druck channel",
+          "ms": "Imej pratonton temu bual di saluran Make-o-Rama 3D Druck",
+          "cs": "Náhled rozhovoru na kanálu Make-o-Rama 3D Druck",
+          "da": "Forhåndsbillede af interviewet på kanalen Make-o-Rama 3D Druck",
+          "de": "Vorschaubild des Interviews auf dem Kanal Make-o-Rama 3D Druck",
+          "es": "Imagen previa de la entrevista en el canal Make-o-Rama 3D Druck",
+          "fr": "Image d'aperçu de l'interview sur la chaîne Make-o-Rama 3D Druck",
+          "it": "Anteprima dell'intervista sul canale Make-o-Rama 3D Druck",
+          "hu": "Az interjú előnézeti képe a Make-o-Rama 3D Druck csatornán",
+          "nl": "Voorbeeldafbeelding van het interview op het kanaal Make-o-Rama 3D Druck",
+          "nb": "Forhåndsbilde av intervjuet på kanalen Make-o-Rama 3D Druck",
+          "pl": "Podgląd wywiadu na kanale Make-o-Rama 3D Druck",
+          "pt-pt": "Imagem de pré-visualização da entrevista no canal Make-o-Rama 3D Druck",
+          "pt-br": "Imagem de prévia da entrevista no canal Make-o-Rama 3D Druck",
+          "ro": "Imagine de previzualizare a interviului de pe canalul Make-o-Rama 3D Druck",
+          "sl": "Predogledna slika intervjuja na kanalu Make-o-Rama 3D Druck",
+          "fi": "Haastattelun esikatselukuva Make-o-Rama 3D Druck -kanavalla",
+          "sv": "Förhandsbild av intervjun på kanalen Make-o-Rama 3D Druck",
+          "tr": "Make-o-Rama 3D Druck kanalındaki röportajın önizleme görseli",
+          "ru": "Превью интервью на канале Make-o-Rama 3D Druck",
+          "uk": "Прев’ю інтерв’ю на каналі Make-o-Rama 3D Druck",
+          "he": "תמונת תצוגה מקדימה של הראיון בערוץ Make-o-Rama 3D Druck",
+          "ar": "صورة معاينة للمقابلة على قناة Make-o-Rama 3D Druck",
+          "th": "ภาพตัวอย่างบทสัมภาษณ์บนช่อง Make-o-Rama 3D Druck",
+          "ko": "Make-o-Rama 3D Druck 채널 인터뷰 미리보기 이미지",
+          "ja": "Make-o-Rama 3D Druck チャンネルのインタビューのプレビュー画像",
+          "zh-cn": "Make-o-Rama 3D Druck 频道专访的预览图",
+          "zh-tw": "Make-o-Rama 3D Druck 頻道專訪的預覽圖片"
+        }
+      }
     }
   ]
 }

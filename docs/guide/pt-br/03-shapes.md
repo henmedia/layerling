@@ -11,7 +11,7 @@ Clique em {{ui:editor.addShape}} na barra de opções. A biblioteca de formas se
 
 ![A biblioteca de formas. Cada miniatura é gerada a partir da geometria real da forma.](shot:shape-menu)
 
-A biblioteca é uma lista única em seções, de {{ui:library.section.basic}} até {{ui:library.section.bricksAdapter}}, cada uma com a quantidade de formas que contém. Um clique no nome de uma seção a recolhe, e o navegador lembra o que você recolheu; na primeira vez, todas estão abertas. No topo, {{ui:library.recent}} guarda as quatro últimas formas que você colocou. O campo de busca encontra uma forma pelo nome e por outras palavras para ela, também em inglês e em alemão: "USB" encontra {{ui:shape.port}}. Enquanto você digita, só aparecem as seções com algum resultado; um campo vazio traz as seções recolhidas de volta como estavam. No topo, {{ui:myShapes.title}} ocupa uma única linha até você guardar uma forma ali. {{ui:library.foldAll}}, sob o campo de busca, recolhe todas as seções de uma vez e vira {{ui:library.openAll}}; {{ui:library.chooseSections}} deixa você marcar quais seções a biblioteca mostra, para as que você nunca usa. Uma seção oculta continua na busca, então suas formas ainda são fáceis de achar, e a linha lá embaixo diz quantas estão ocultas e traz a escolha de volta. Formas marcadas como favoritas também aparecem em {{ui:library.favorites}} logo após {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} e {{ui:library.favorites}} também podem ser recolhidas e ocultadas em {{ui:library.chooseSections}}, e recolher {{ui:myShapes.title}} manualmente oculta também os botões.
+A biblioteca é uma lista única em seções, de {{ui:library.section.basic}} até {{ui:library.section.bricksAdapter}}, cada uma com a quantidade de formas que contém. Um clique no nome de uma seção a recolhe, e o navegador lembra o que você recolheu; na primeira vez, todas estão abertas. No topo, {{ui:library.recent}} guarda as quatro últimas formas que você colocou. O campo de busca encontra uma forma pelo nome e por outras palavras para ela, também em inglês e em alemão: "USB" encontra {{ui:shape.port}}. Enquanto você digita, só aparecem as seções com algum resultado; um campo vazio traz as seções recolhidas de volta como estavam. No topo, {{ui:myShapes.title}} ocupa uma única linha até você guardar uma forma ali. {{ui:library.foldAll}}, sob o campo de busca, recolhe todas as seções de uma vez e vira {{ui:library.openAll}}; {{ui:library.chooseSections}} deixa você marcar quais seções a biblioteca mostra, para as que você nunca usa. Uma seção oculta continua na busca, então suas formas ainda são fáceis de achar, e a linha lá embaixo diz quantas estão ocultas e traz a escolha de volta. Formas marcadas como favoritas também aparecem em {{ui:library.favorites}} logo após {{ui:library.recent}}; {{ui:myShapes.title}}, {{ui:library.recent}} e {{ui:library.favorites}} também podem ser recolhidas e ocultadas em {{ui:library.chooseSections}}, e recolher {{ui:myShapes.title}} manualmente oculta também os botões. Para uma visão geral imprimível de todas as formas com espaço para anotações, veja [Todas as formas em resumo](#todas-as-formas-em-resumo).
 
 A biblioteca fecha depois de cada forma que você escolhe. A barra de título dela permite movê-la, para você colocá-la onde não cubra o lugar que está mirando, sobre o painel de propriedades, por exemplo; um clique duplo na barra de título a devolve para baixo do botão, e o lugar onde você a deixou fica guardado no navegador. O alfinete na barra de título mantém a biblioteca aberta enquanto você coloca várias formas em sequência. As bordas esquerda, direita e inferior e os dois cantos inferiores puxam o tamanho dela, tão largo e tão alto quanto a sua tela permitir; o tamanho também fica guardado no navegador, e um clique duplo em uma borda o restaura. Puxada para ficar estreita, a biblioteca omite os nomes e mostra só as imagens; o nome aparece quando você aponta para uma forma.
 
@@ -26,13 +26,14 @@ O que a biblioteca oferece:
 - **{{ui:library.section.holes}}:** o {{ui:shape.counterbore}} e o {{ui:shape.countersink}} para cabeças de parafuso, o {{ui:shape.teardrop}} para furos horizontais e a {{ui:shape.port}} para soquetes USB, HDMI, DisplayPort e RJ45. O {{ui:threadInsert.title}} e o {{ui:magnetPocket.title}} cortam seus furos diretamente no sólido que você selecionou; eles não são arrastados para o projeto. Com o {{ui:shape.keyhole}}, uma peça fica pendurada num prego ou parafuso na parede.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (haste roscada, parafuso, porca e furo roscado), a {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}} sob um parafuso escareado, o {{ui:shape.turningKnob}} (estrela, borboleta, ponteiro ou canelado para parafuso, porca, inserto ou eixo comprado), a {{ui:shape.hinge}} impressa no lugar, a {{ui:shape.foldingHandle}} (uma alça de transporte que dobra plana, impressa no lugar), o {{ui:shape.dovetail}} e a {{ui:shape.pipeClamp}}. Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** a {{ui:shape.screwBoss}} para insertos térmicos e parafusos autoatarraxantes, a {{ui:shape.snapFit}} com seu ressalto, a {{ui:shape.latch}} e a {{ui:shape.rib}} (nervura ou mão-francesa). Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, a {{ui:shape.hirth}}, a {{ui:shape.pulley}}, a {{ui:shape.ropePulley}} e o {{ui:shape.bearing}}. O {{ui:shape.stepperMotor}} é um motor NEMA 17 em tamanho real, para construir um suporte ou uma caixa ao redor.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, a {{ui:shape.hirth}}, a {{ui:shape.pulley}}, a {{ui:shape.ropePulley}} e o {{ui:shape.bearing}}.
+- **{{ui:library.section.machineParts}}:** O {{ui:shape.stepperMotor}} é um motor NEMA 17 em tamanho real, para construir um suporte ou uma caixa ao redor. O {{ui:shape.linearRail}} é um trilho MGN9 ou MGN12 em tamanho real com o seu carro.
 - **{{ui:library.section.systems}}:** caixas e placas de base {{ui:shape.gridfinity}}, o {{ui:shape.toolInsert}}, a {{ui:shape.sbcBoard}}, um computador de placa única em tamanho real para construir uma carcaça ao redor, {{ui:shape.fan}}, sopradores radiais e ventiladores axiais cujos furos de parafuso e aberturas de ar podem atravessar uma parede, a {{ui:shape.vesaPlate75}}, a {{ui:shape.energyChain}} e a {{ui:shape.marbleTrack}} para montar circuitos.
-- **{{ui:library.section.wallSystem}}:** o {{ui:shape.skadis}}, a {{ui:shape.skadisBin}}, o {{ui:shape.skadisCup}} e o {{ui:shape.skadisBoard}}, para painéis perfurados com fendas de 5 × 15 mm em uma grade de 40 mm, além de {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} e {{ui:shape.skadisSnapPeg}}, e o {{ui:shape.frenchCleat}} para qualquer parede. Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
+- **{{ui:library.section.wallSystem}}:** o {{ui:shape.skadis}}, a {{ui:shape.skadisBin}}, o {{ui:shape.skadisCup}} e o {{ui:shape.skadisBoard}}, para painéis perfurados com fendas de 5 × 15 mm em uma grade de 40 mm, além de {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} e {{ui:shape.skadisSnapPeg}}, e o {{ui:shape.frenchCleat}} e o {{ui:shape.shelfConnector}} para qualquer parede. Mais em [Roscas e mecânica](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, também ao longo de um arco circular ou de uma curva sua, {{ui:shape.braille}}, a {{ui:shape.nameTag}}, a {{ui:shape.iconTag}} e o {{ui:shape.qrCode}}. Mais em [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, o {{ui:shape.knurl}} para empunhaduras, {{ui:shape.patties}}, uma placa com um padrão para estênceis e carimbos, e o {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a {{ui:shape.ruler}}, que é apenas uma ferramenta de medição e nunca aparece em uma exportação.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e placas), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e placas), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** blocos de encaixe com o passo de pinos comum em todos os tamanhos: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.steps}}, {{ui:brick.entry.gutter}}, {{ui:brick.type.figure}}, {{ui:brick.type.movingFigure}}, {{ui:brick.entry.pinHole}} e blocos grandes e mini.
 
 Você consegue um triângulo de duas maneiras: o {{ui:shape.polygon}} com três lados é um triângulo isósceles, o "Telhado" do Tinkercad, e a {{ui:shape.wedge}} é um triângulo retângulo. Ambos são prismas triangulares de verdade. Para um furo triangular, copie a forma, deixe a cópia menor, marque-a como buraco e alinhe-a com {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centraliza um {{ui:shape.polygon}} de três lados em seu próprio centro geométrico em vez da caixa envolvente, enquanto {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usam a caixa envolvente, a menor caixa que contém a forma, então um quadrado cortado ao meio ainda conta como um quadrado inteiro. A busca de comandos ([[Ctrl]]+[[K]]) também encontra as duas formas por "triângulo", e o polígono por "telhado". As propriedades da rampa também mostram {{ui:prop.wedgeAngle}}, o ângulo da inclinação dela em relação à mesa. Digite um ângulo e a altura muda para acompanhar com a mesma largura, o que é prático para posicionar um plano de trabalho sobre uma face inclinada.
@@ -55,6 +56,250 @@ O {{ui:shape.polygon}} tem o controle deslizante {{ui:prop.cornerFillet}} abaixo
 
 {{ui:prop.polygonFlat}} gira o polígono em meio lado, para que um lado reto fique voltado para a frente em vez de um canto. Comprimento e largura são medidos pelo quadro em volta do polígono: um octógono normalmente o toca com quatro cantos, então os dois medem de canto a canto; com a opção ativada, ele o toca com quatro lados retos e os dois medem de face a face, a medida de uma chave de boca. Um hexágono passa a ter seus lados retos na frente e atrás em vez de à esquerda e à direita. Ligar a opção mantém o sólido como está e altera os dois números junto.
 
+## Todas as formas em resumo
+
+Todas as formas da biblioteca em suas seções, cada uma com imagem e nome. O botão acima da lista imprime essa visão geral separadamente ou a salva em PDF; na impressão há uma linha sob cada forma para suas próprias anotações.
+
+{{shape-sheet}}
+
+**{{ui:library.section.basic}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.box}} | Um bloco retangular para paredes, placas e caixas. Ative {{ui:prop.boxFrame}} para obter uma estrutura vazada de 12 barras, ou arredonde as quinas com {{ui:prop.cornerFillet}}. |
+| {{ui:shape.roundedBox}} | Uma caixa com as bordas laterais, de cima e de baixo já arredondadas. Use {{ui:prop.cornerFillet}} e {{ui:prop.topBottomFillet}} para suavizar as arestas, ou ative {{ui:prop.boxFrame}} para criar uma armação arredondada. |
+| {{ui:shape.cylinder}} | Uma coluna redonda, disco ou pino. Reduza {{ui:prop.cylinderAngle}} abaixo de 360° para recortar uma fatia de pizza. |
+| {{ui:shape.shapedCylinder}} | Um cilindro cujo topo e fundo abaúlam para fora ou afundam para dentro formando cúpulas, tigelas ou lentes. {{ui:prop.shapedOpening}} transforma a peça em um anel. |
+| {{ui:shape.slot}} | Uma barra arredondada ou rasgo oblongo com pontas semicirculares, também ótimo para protetores de correia. {{ui:prop.slotSmallEnd}} estreita uma ponta mantendo {{ui:prop.slotCentreDistance}}. |
+| {{ui:shape.ellipse}} | Uma coluna ou disco oval cujo comprimento e largura podem ser ajustados separadamente. |
+| {{ui:shape.polygon}} | Uma coluna regular de 3 a 24 lados para triângulos, alojamentos de porca sextavada e postes facetados. {{ui:prop.polygonFlat}} vira uma face reta para a frente. |
+| {{ui:shape.wedge}} | Um bloco em triângulo retângulo para rampas, cantoneiras e suportes inclinados. Digite um valor em {{ui:prop.wedgeAngle}} e a altura se ajusta sozinha com a mesma largura. |
+| {{ui:shape.cove}} | Um friso côncavo que arredonda um canto interno onde duas paredes se encontram. {{ui:prop.coveLand}} deixa as bordas finas quadradas para imprimir com acabamento limpo. |
+| {{ui:shape.profileBar}} | Uma viga com seção em I, T, U, C, Z, L, trilho DIN, perfil estrutural com rasgo ou inserto de rasgo, escolhida em {{ui:prop.profileBarType}}. |
+| {{ui:shape.sphere}} | Uma esfera maciça para puxadores, rótulas e pontas redondas. |
+| {{ui:shape.cone}} | Um cone pontudo ou de topo plano para funis, pés e bicos. Deixe {{ui:prop.topRadius}} em 0 para ponta fina, ou aumente para um topo achatado. |
+| {{ui:shape.curvedCone}} | Um cone cuja lateral curva para dentro como uma corneta ou para fora como uma cúpula, moldado com {{ui:prop.curvedConeBend}}. |
+| {{ui:shape.pyramid}} | Uma pirâmide de 3 a 24 lados cuja base continua regular ao mudar {{ui:prop.sides}}. Aumente {{ui:prop.topWidth}} acima de 0 para achatar o topo. |
+| {{ui:shape.trapezohedron}} | Uma gema ou dado de jogo de 6 a 48 faces em losango, começando como um dado de dez lados. {{ui:prop.trapezohedronTopFlat}} e {{ui:prop.trapezohedronBottomFlat}} cortam qualquer uma das pontas em plano. |
+| {{ui:shape.gemstone}} | Uma pedra decorativa em lapidação redonda, esmeralda, princesa, gota, navete ou cabochão. Ative {{ui:prop.gemFlatBack}} para deixar a base plana ao colar ou imprimir sem suportes. |
+| {{ui:shape.roof}} | Um bloco de telhado de duas águas apoiado reto na base. Arraste a alça superior para mudar a altura da cumeeira enquanto a base fica na mesa. |
+| {{ui:shape.roundRoof}} | Um semicilindro deitado no lado plano para arcos, túneis e tampas arredondadas. |
+| {{ui:shape.halfSphere}} | Uma cúpula apoiada na base plana para pés, botões e tampas redondas. |
+| {{ui:shape.paraboloid}} | Uma cúpula lisa que afina até uma ponta arredondada, útil para refletores, ogivas e pés. |
+| {{ui:shape.head}} | Um molde liso de cabeça e capacete sem traços faciais para capacetes de cosplay ou suportes. {{ui:prop.headCrown}}, {{ui:prop.headJaw}}, {{ui:prop.headNeck}} e {{ui:prop.headTop}} moldam de ovo a tubo. |
+| {{ui:shape.egg}} | Um ovo maciço ou duas metades ocas imprimíveis que rosqueiam, encaixam, clicam, articulam ou separam em zigue-zague em {{ui:prop.eggParts}}. {{ui:prop.eggBase}} faz ele parar em pé. |
+| {{ui:shape.torus}} | Um anel redondo ou rosquinha para alças, vedações e ilhós. {{ui:prop.torusTube}} define a espessura do aro e {{ui:prop.torusHollow}} o transforma em um tubo circular oco. |
+| {{ui:shape.sector}} | Uma fatia circular plana, arco de anel ou rasgo curvo cortado por {{ui:prop.sectorAngle}}. Adicione {{ui:prop.innerDiameter}} para fazer um segmento de anel e {{ui:prop.sectorEndRadius}} para arredondar as pontas. |
+| {{ui:shape.arrow}} | Uma seta plana para indicar direção em botões, tampas e caixas. Alterne {{ui:prop.arrowStyle}} entre {{ui:arrow.straight}} e {{ui:arrow.curved}}, ou ative {{ui:prop.arrowDouble}}. |
+
+**{{ui:library.section.vessels}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.loft}} | Uma transição suave entre dois contornos diferentes, como de quadrado para redondo em adaptadores de mangueira. Defina {{ui:prop.loftWall}} para um duto oco e {{ui:prop.loftSmooth}} para uma curva em S. |
+| {{ui:shape.tube}} | Um tubo reto oco ou bucha com perfil redondo, quadrado, sextavado ou octogonal. Informe duas medidas entre {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} e {{ui:prop.bentTubeWall}} e a terceira acompanha. |
+| {{ui:shape.bentTube}} | Um tubo ou canaleta em U montada com até doze trechos retos e curvas para dutos e passagens de cabos. Uma canaleta em U também pode receber uma {{ui:prop.uChannelLid}}. |
+| {{ui:shape.pipeFitting}} | Joelho (15° a 90°), luva, T ou Y (30° a 60°) para exaustão, coleta de pó e adaptadores de mangueira, com bolsa ({{ui:pipeFitting.connection.socket}}) ou ponta ({{ui:pipeFitting.connection.spigot}}) em qualquer medida. |
+| {{ui:shape.vase}} | Um recipiente com contorno próprio, nervuras, torção e padrões na superfície para vasos e cestos. Ative {{ui:prop.vaseVaseMode}} para imprimir em espiral de parede única. |
+| {{ui:vase.purposePot}} | Um vaso de planta com {{ui:prop.vaseDrainHoles}} no fundo e opção de {{ui:prop.vaseSaucer}} combinando, vaso interno ou suporte de parede. |
+| {{ui:prop.vaseLamp}} | Uma cúpula de luminária sem suportes em formato de cone, sino, domo, lanterna ou tambor com suporte de bocal ou base. {{ui:prop.vaseLampBulb}} confere se a sua lâmpada cabe por dentro. |
+
+**{{ui:library.section.holes}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.counterbore}} | Um recorte {{ui:inspector.hole}} escalonado que embute um parafuso de cabeça cilíndrica (DIN 912) abaixo da superfície. Escolha {{ui:prop.screwHoleSize}} ou ative {{ui:prop.screwHoleSlot}} para ter folga de ajuste. |
+| {{ui:shape.countersink}} | Um recorte {{ui:inspector.hole}} cônico que aloja um parafuso escareado (DIN 7991) rente à superfície. Ative {{ui:prop.screwHoleBothSides}} para escarear uma chapa dos dois lados. |
+| {{ui:shape.teardrop}} | Um recorte {{ui:inspector.hole}} lateral de parafuso com topo em bico de 45° para que furos horizontais imprimam limpos sem arriar nem precisar de suportes. |
+| {{ui:shape.port}} | Um recorte {{ui:inspector.hole}} de painel para conectores USB, HDMI, DisplayPort, RJ45, áudio, botões de painel, XT60 ou D-Sub. Escolha {{ui:prop.portPreset}} e adicione {{ui:prop.portClearance}} para os plugues encaixarem em paredes impressas. |
+| {{ui:shape.keyhole}} | Um recorte {{ui:inspector.hole}} em formato de fechadura para a traseira de uma peça, permitindo encaixar em um parafuso ou prego na parede e ficar rente. |
+| {{ui:threadInsert.title}} | Abre diretamente no corpo selecionado um furo cego na medida certa para inserto roscado de latão aplicado a quente. Escolha {{ui:threadInsert.size}} e clique em uma face para posicionar. |
+| {{ui:magnetPocket.title}} | Abre diretamente no corpo selecionado um rebaixo para ímã redondo com um pocinho menor de cola por baixo. Escolha {{ui:magnetPocket.size}} e clique em uma face para posicionar. |
+
+**{{ui:library.section.connections}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.thread}} | Cria barra roscada, parafuso, porca ou rosca interna como {{ui:inspector.hole}} em medidas métricas, em polegadas, de tubo ou de garrafa em {{ui:inspector.threadRole}}. Adicione {{ui:prop.clearance}} para que roscas impressas girem macias. |
+| {{ui:shape.washer}} | Uma arruela plana redonda conforme ISO 7089 para distribuir a carga do parafuso ou espaçar peças, dimensionada via {{ui:prop.washerSize}}. |
+| {{ui:shape.finishingWasher}} | Uma arruela abaulada de acabamento que dá assento limpo a um parafuso escareado em madeira ou painéis, ajustada com {{ui:prop.screwHoleSize}}. |
+| {{ui:shape.turningKnob}} | Um manípulo de aperto manual para parafuso, porca, inserto ou eixo comprado pronto. Escolha o formato externo em {{ui:prop.turningKnobGrip}} e o encaixe do fixador em {{ui:prop.turningKnobCenter}}. |
+| {{ui:shape.hinge}} | Uma dobradiça impressa montada de uma vez com pino, sem pino, cônica, destacável ou de encaixe, com furos opcionais. {{ui:prop.hingeClearance}} mantém o giro livre e {{ui:prop.hingeAngle}} mostra a dobra. |
+| {{ui:shape.foldingHandle}} | Uma alça de transporte impressa já montada que dobra rente à parede ou dentro de um rebaixo em {{ui:foldingHandle.mount}}. {{ui:foldingHandle.play}} define a facilidade para destravar a articulação. |
+| {{ui:shape.dovetail}} | Um encaixe deslizante em rabo de andorinha que trava duas peças em uma direção. Duplique como {{ui:inspector.hole}} com {{ui:prop.dovetailClearance}} para cortar o rasgo correspondente. |
+| {{ui:shape.pipeClamp}} | Uma abraçadeira que prende um ou dois tubos ou cabos. Alterne {{ui:pipeClamp.parts}} entre {{ui:pipeClamp.onePiece}}, {{ui:pipeClamp.twoHalves}}, {{ui:pipeClamp.strap}} e {{ui:pipeClamp.pClip}}. |
+
+**{{ui:library.section.enclosure}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.screwBoss}} | Uma torre redonda com furo chanfrado para insertos a quente ou parafusos autoatarraxantes dentro de caixas. Escolha {{ui:prop.screwBossFastener}} e adicione {{ui:prop.screwBossGussets}} para reforçar torres altas. |
+| {{ui:shape.snapFit}} | Uma trava elástica de encaixe com seu batente correspondente para fechar tampas com clique e sem parafusos. Use {{ui:prop.snapFitPart}} para posicionar as duas metades ou só uma, e {{ui:prop.snapFitRetainAngle}} para trava fixa ou soltável. |
+| {{ui:shape.latch}} | Um fecho externo de caixa composto por dois pinos de parede e um clipe de pressão. Escolha {{ui:prop.snapFitPart}} para colocar tudo junto ou separado e ajuste à emenda da tampa com {{ui:prop.latchSpacing}}. |
+| {{ui:shape.rib}} | Uma nervura reta de reforço ou cantoneira triangular que enrijece paredes e fundos finos. Ative {{ui:prop.ribFoot}} para criar uma base mais larga contra empenamento. |
+| {{ui:shape.panelScale}} | Marcações graduadas e números verticais para painéis frontais no estilo {{ui:panelScale.type.dial}} ou {{ui:panelScale.type.linear}} em {{ui:panelScale.type}}. Mude para {{ui:inspector.hole}} para rebaixar e use {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} para o recorte correspondente. |
+
+**{{ui:library.section.mechanics}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.spring}} | Uma mola helicoidal, ondulada plana ou espiral de relógio para peças impressas que flexionam, escolhida em {{ui:prop.springForm}}. |
+| {{ui:shape.gear}} | Gera engrenagens retas, helicoidais, espinha de peixe, cônicas, coroas internas, cremalheiras, roscas sem-fim, coroas sem-fim e catracas em {{ui:inspector.gearType}}. Engrenagens acopladas precisam do mesmo {{ui:prop.gearModule}} para engrenar. |
+| {{ui:shape.wormGearSet}} | Posiciona um sem-fim e uma coroa curvada já alinhados e engrenados para transmissões compactas em ângulo reto com alta redução. |
+| {{ui:shape.hirth}} | Um disco de acoplamento dentado que trava com uma cópia invertida de si mesmo em ângulos fixos. Mude {{ui:prop.hirthProfile}} para {{ui:hirth.profileSaw}} para fazer uma catraca unidirecional. |
+| {{ui:shape.pulley}} | Uma polia de correia dentada GT2 ou correia em V com abas, cubo e furo para eixo de motor ou rolamento. Escolha o perfil em {{ui:prop.pulleyGroove}} e adicione alojamento de rolamento em {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.ropePulley}} | Uma roldana com canal redondo e abas laterais para cordas, cordões e cabos, com opção de {{ui:prop.pulleyBearing}}. |
+| {{ui:shape.bearing}} | Um mancal deslizante impresso em peça única com dois anéis cativos que gira sem suportes. Escolha uma medida em {{ui:prop.bearingPreset}} como 608 e ajuste {{ui:prop.bearingClearance}} para a sua impressora. |
+
+**{{ui:library.section.machineParts}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.stepperMotor}} | Um gabarito em tamanho real de motor de passo NEMA 17 para projetar suportes e carcaças. Mude para {{ui:inspector.hole}} com {{ui:stepperMotor.clearance}} e {{ui:stepperMotor.pilotReach}} para abrir os vãos do motor automaticamente. |
+| {{ui:shape.linearRail}} | Um trilho MGN9 ou MGN12 em tamanho real com o seu carro, para projetar impressoras e outras máquinas. Arraste o carro ao longo do trilho e mude qualquer um deles para {{ui:inspector.hole}} para recortar o alojamento e os furos dos parafusos. |
+
+**{{ui:library.section.systems}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.gridfinity}} | Caixas, bandejas e placas base modulares Gridfinity na grade de 42 mm, com divisórias, etiquetas, rampas para dedos e abas de empilhamento, escolhidas em {{ui:prop.gridfinityType}}. |
+| {{ui:shape.toolInsert}} | Uma bandeja organizadora sob medida com berços contornados em volta de ferramentas a partir de uma foto ou SVG, pronta para gaveta ou base {{ui:toolInsert.base.gridfinity}}. |
+| {{ui:shape.sbcBoard}} | Gabaritos em tamanho real para placas Raspberry Pi, ESP32, Arduino e semelhantes para modelar caixas em volta. Como {{ui:inspector.hole}} com {{ui:sbcBoard.reach}}, os conectores atravessam direto a parede da caixa. |
+| {{ui:shape.fan}} | Gabaritos em tamanho real para sopradores radiais e ventoinhas axiais (como 5015 ou 4010) para dutos e suportes. Defina como {{ui:inspector.hole}} com {{ui:fan.inletReach}} e {{ui:fan.outletReach}} para recortar passagens de ar e parafusos. |
+| {{ui:shape.vesaPlate}} | Uma placa de fixação plana com o padrão VESA de quatro furos de 75 × 75 mm ou 100 × 100 mm para monitores e mini PCs, escolhido em {{ui:vesaPlate.pattern}}. |
+| {{ui:shape.energyChain}} | Uma esteira porta-cabos impressa em peça única em espiral para guiar cabos em movimento, com pontas de fixação opcionais. Escolha {{ui:energyChain.size}} e ajuste {{ui:energyChain.pinPlay}} para os elos articularem livres. |
+| {{ui:shape.marbleTrack}} | Trechos direitos, curvos ou em espiral para pistas de bolinhas de gude e carrinhos, com furos de alinhamento dimensionados para pinos de filamento. |
+
+**{{ui:library.section.wallSystem}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.skadis}} | Uma placa com ganchos para painel perfurado de rasgos de 5 × 15 mm na grade de 40 mm, lisa ou com gancho em J, braço duplo, garfo, prateleira ou pinos em {{ui:prop.skadisHookStyle}}. {{ui:prop.skadisSnapLock}} impede que ela saia para cima. |
+| {{ui:shape.skadisBin}} | Uma caixa aberta em cima para painel perfurado com ganchos traseiros, porta-etiqueta opcional, recortes de pega e divisórias. Ative {{ui:prop.skadisSnapLock}} para ela não sair do lugar ao pegar peças. |
+| {{ui:shape.skadisCup}} | Um copo redondo ou oval para painel perfurado com ganchos traseiros para canetas, ferramentas ou latas de spray. Coloque {{ui:prop.skadisFloor}} a 0 para virar um anel vazado. |
+| {{ui:shape.skadisBoard}} | Um painel perfurado imprimível com rasgos de 5 × 15 mm em grade de 40 mm, espaçadores de parede e padrões vazados leves. Use {{ui:prop.skadisSplit}} quando a placa for maior que sua mesa de impressão. |
+| {{ui:shape.skadisRail}} | Uma placa traseira com rasgos verticais tipo fechadura em grade de 25 mm que desliza sobre pinos de parede redondos ou octogonais, escolhidos em {{ui:prop.skadisRailSlot}}. |
+| {{ui:shape.skadisRailPeg}} | Um pino de parede redondo de 20 mm com furo escareado que combina com {{ui:shape.skadisRail}}. Parafuse na parede ou em uma tábua para pendurar acessórios. |
+| {{ui:shape.skadisOpenGrid}} | Uma placa modular de parede openGrid em grade de 28 mm com encaixes de borda para conectores. Escolha {{ui:skadis.openGridFull}} ou {{ui:skadis.openGridLite}} em {{ui:prop.skadisOpenGridType}}. |
+| {{ui:shape.skadisOpenGridSnap}} | Um clipe rente à frente que trava em uma célula openGrid de 28 mm para agrupar seu próprio suporte nele. Combine com o painel em {{ui:prop.skadisOpenGridType}} usando {{ui:skadis.openGridSnapFull}} ou {{ui:skadis.openGridSnapLite}}. |
+| {{ui:shape.skadisOpenGridConnector}} | Um clipe duplo que encaixa nos bolsões de borda de dois painéis openGrid vizinhos para travá-los lado a lado. |
+| {{ui:shape.skadisTClip}} | Uma trava de um quarto de volta para painel perfurado que prende através de um {{ui:shape.skadisTClipSeat}} em um rasgo de 5 × 15 mm sem suportes. Escolha {{ui:skadis.tClipStandard}} ou {{ui:skadis.tClipFlush}}. |
+| {{ui:shape.skadisTClipSeat}} | O alojamento rebaixado que segura um {{ui:shape.skadisTClip}} na sua própria peça. Ative {{ui:prop.tClipSeatHole}} e ajuste {{ui:prop.tClipSeatWall}} para que ao agrupar o furo redondo seja cortado automaticamente. |
+| {{ui:shape.skadisJoiner}} | Uma placa traseira plana com pinos que faz a ponte atrás de dois painéis perfurados mantendo a grade de 40 mm alinhada. |
+| {{ui:shape.skadisEdgeJoiner}} | Um clipe em C fino que desliza sobre a borda externa onde dois painéis perfurados se encontram sem bloquear nenhum rasgo. |
+| {{ui:shape.skadisSnapPeg}} | Um pino avulso para painel perfurado com mola superior embutida que trava com clique em um rasgo de 5 × 15 mm e continua firme ao tirar itens. |
+| {{ui:shape.frenchCleat}} | Um par de réguas chanfradas que se encaixam para pendurar itens pesados com firmeza e retirar levantando reto. Escolha as duas barras ou uma metade em {{ui:frenchCleat.part}}. |
+| {{ui:shape.shelfConnector}} | Um conector em U que une tábuas de madeira ou placas impressas em uma estante em canto, T, cruz, emenda reta ou canto 3D em {{ui:prop.shelfConnectorType}}. |
+
+**{{ui:library.section.lettering}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.text}} | Letreiro 3D com fontes integradas ou suas próprias fontes. Ative {{ui:prop.textCurved}} para um arco circular ou {{ui:prop.textPath}} para acompanhar uma curva livre. |
+| {{ui:shape.braille}} | Pontos táteis em Braille em relevo nas dimensões da norma ISO 17049 para placas e etiquetas. Digite seu texto e escolha o padrão em {{ui:braille.grade}}. |
+| {{ui:shape.nameTag}} | Um chaveiro ou etiqueta de mala pronto com texto em relevo, borda e ilhós em camadas de cor imprimíveis. Ative {{ui:nameTag.flush}} para imprimir todas as cores planas viradas para baixo. |
+| {{ui:shape.iconTag}} | Um crachá ou etiqueta imprimível feito a partir do seu próprio ícone SVG, PNG ou JPG em camadas coloridas, com quantidade opcional para preencher a mesa. |
+| {{ui:shape.qrCode}} | Um código QR 3D para links, login de Wi-Fi ou cartões de contato, pronto para impressão a duas cores. Escolha só código, em relevo ou gravado em {{ui:qrCode.style}}. |
+
+**{{ui:library.section.decorative}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.star}} | Uma estrela de várias pontas para enfeites, carimbos e recortes. Altere {{ui:prop.starPoints}} e {{ui:prop.starInnerSize}} para ir de raios finos a um distintivo encorpado. |
+| {{ui:shape.heart}} | Um coração 3D para presentes, pingentes e embutidos. {{ui:prop.heartTipFillet}} suaviza a ponta de baixo e {{ui:editor.tool.cookieCutter}} transforma em um cortador de biscoitos. |
+| {{ui:shape.crescent}} | Uma lua crescente para joias, pingentes e embutidos. {{ui:prop.crescentThickness}} deixa o arco fino ou cheio e {{ui:prop.crescentTipFillet}} arredonda as duas pontas. |
+| {{ui:shape.knurl}} | Um cilindro de pega redondo com recartilhado reto, cruzado ou sulcos arredondados suaves para botões e cabos de ferramentas, escolhido em {{ui:prop.knurlPattern}}. |
+| {{ui:shape.patties}} | Uma placa preenchida com furos ou figuras em relevo repetidas (colmeia, grade, listras, corações) para estênceis, grades e carimbos. Escolha {{ui:prop.pattiesPattern}} e {{ui:prop.pattiesMode}}. |
+| {{ui:shape.pictureFrame}} | Um porta-retrato imprimível com rebaixo traseiro, tampa de fundo, apoio de mesa ou suporte de parede para fotos e litofanias. |
+
+**{{ui:library.section.helpers}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:shape.ruler}} | Uma régua de medição ao vivo que mostra e edita na própria tela o tamanho das formas em contato e nunca é exportada. Coloque em pé para medir alturas. |
+
+**{{ui:library.section.architecture}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:archPart.cat.cottage}} | Portas de cottage inglês, janelas de vitral em losango, portas de estábulo bipartidas, águas-furtadas curvas e chaminés de pedra para casinhas em escalas de ferromodelismo. |
+| {{ui:archPart.cat.klinker_stadthaus}} | Janelas de sobrados de tijolos, portões de carruagem, vitrines, arcos de tijolo e rufos de muro para maquetes. {{ui:archPart.addCutout}} adiciona a abertura correspondente na parede. |
+| {{ui:archPart.cat.viktorianisch}} | Janelas vitorianas de arco duplo, janelas guilhotina, fachadas comerciais inglesas, arcadas e janelas salientes retangulares para edifícios históricos em miniatura. |
+| {{ui:archPart.cat.industrie}} | Janelões fabris de ferro fundido, portões de oficina, portas de correr, claraboias dente de serra e chaminés ocas para maquetes industriais. {{ui:archPart.addCutout}} adiciona a abertura correspondente na parede. |
+| {{ui:archPart.cat.western}} | Portas vai-e-vem de saloon do Velho Oeste, fachadas falsas, portas de varanda com cobertura e janelas com frontão para dioramas Western. |
+| {{ui:archPart.cat.gotik}} | Janelas góticas ogivais com rendilhado, lancetas gêmeas, rosáceas, portais com empena, seteiras e gárgulas para castelos e igrejas. |
+| {{ui:archPart.cat.schilder}} | Suportes históricos de taberna, brasões heráldicos, placas suspensas de forca Western e letreiros de loja com seu próprio texto. Ative {{ui:archPart.textBothSides}} para placas dupla face. |
+| {{ui:archPart.cat.klassisch}} | Janelas europeias clássicas em arco, com venezianas e floreiras, olhos de boi, portas almofadadas, portões de celeiro e janelas salientes. {{ui:archPart.addCutout}} adiciona a abertura correspondente na parede. |
+| {{ui:archPart.cat.dach}} | Águas-furtadas de duas águas, triangulares, arredondadas e de uma água, além de chaminé oca que encaixam direto em telhados inclinados. Iguale a inclinação com {{ui:archPart.roofAngle}}. |
+| {{ui:shape.houseRoof}} | Um telhado completo de casinha em estilo duas águas, quatro águas, meia-água, mansarda ou uma água em {{ui:houseRoof.type}}, pensado para imprimir deitado sem suportes. |
+| {{ui:shape.corrugatedSheet}} | Telhas e chapas metálicas onduladas para coberturas e fechamentos em onda, trapézio, nervurada, painel R, painel Ag ou costura dupla em {{ui:prop.corrugatedType}}. |
+| {{ui:shape.windowFrame}} | Uma esquadria de janela plana em grade com vãos iguais medidos em milímetros para maquetes de prédios. |
+| {{ui:shape.cagedLadder}} | Uma escada fixa vertical tipo marinheiro para silos, tanques e paredes industriais em miniatura, com {{ui:cagedLadder.cage}} opcional. |
+| {{ui:shape.entryStairs}} | Um lance curto de degraus de entrada para maquetes com patamar superior e corrimãos opcionais, em concreto maciço ou madeira vazada em {{ui:entryStairs.style}}. |
+| {{ui:shape.gratingPlatform}} | Uma passarela industrial com guarda-corpos por lado e aberturas opcionais para escada, em relevo ou grade aberta em {{ui:gratingPlatform.grating}}. |
+| {{ui:shape.latticeTower}} | As peças de um mastro de antena que se encaixam umas sobre as outras: um módulo treliçado, um topo com luva para um tubo, uma placa de base e uma placa de topo. |
+
+**{{ui:library.section.bricks}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:brick.entry.plate}} | Uma placa de encaixe fina com altura de 1 placa (3,2 mm), pinos em cima e tubos de pressão embaixo para pisos e camadas finas. |
+| {{ui:brick.entry.tile}} | Uma peça lisa com altura de 1 placa sem pinos em cima para pisos acabados, topos e arremates limpos. |
+| {{ui:brick.entry.jumper}} | Uma placa plana deslocada cujos pinos superiores ficam centralizados entre os pontos da grade para deslocar blocos de cima em meio pino. |
+| {{ui:brick.entry.corner}} | Uma placa de canto em L que acompanha paredes e acabamentos com limpeza ao redor de cantos de 90°. |
+| {{ui:brick.entry.baseplate}} | Uma placa base grande e plana de 16 × 16 pinos com fundo fechado que apoia direto sobre a mesa. |
+| {{ui:shape.brick}} | Um bloco de encaixe padrão com 3 placas de altura (9,6 mm) na grade de 8 mm. Ajuste {{ui:brick.play}} para que os blocos impressos encaixem firme na medida certa na sua impressora. |
+| {{ui:brick.entry.slope}} | Um bloco inclinado clássico de 45° com uma fileira superior de pinos para telhados inclinados e acabamentos em ângulo. |
+| {{ui:brick.entry.slopeFlat}} | Um bloco de inclinação suave para telhados baixos, rampas e capôs de veículos. |
+| {{ui:brick.entry.slopeSteep}} | Um bloco alto bem inclinado de 6 placas de altura para empenas agudas, torres e paredes íngremes. |
+| {{ui:brick.entry.slopeInverted}} | Um bloco inclinado invertido cuja face inclinada recua por baixo para balanços, arcos e cascos. |
+| {{ui:brick.entry.ridge}} | Um bloco de cumeeira de dupla inclinação que arremata o topo onde duas águas de telhado se encontram. |
+| {{ui:brick.entry.round}} | Um bloco redondo cilíndrico de 3 placas de altura para pilares, torres e tanques. |
+| {{ui:brick.entry.roundPlate}} | Uma placa redonda fina de 1 placa de altura para faróis, botões e camadas circulares. |
+| {{ui:brick.entry.cone}} | Um bloco cônico afilado com um pino no topo para pináculos, foguetes, chaminés e bicos. |
+| {{ui:brick.entry.arch}} | Um bloco em arco com vão curvo por baixo para pontes, portões e arcadas. |
+| {{ui:brick.entry.steps}} | Um bloco em degraus que sobe uma fileira de pinos por vez para trás para escadinhas em miniatura. |
+| {{ui:brick.entry.gutter}} | Um bloco calha sem pinos com um sulco ao longo do topo para calhas, trilhos ou guias de cabos. |
+| {{ui:brick.type.figure}} | Uma figura de bloco em peça única em pé sobre dois pinos e com nariz marcando a frente. Mude {{ui:brick.plates}} para fazer uma criança ou um adulto. |
+| {{ui:brick.type.movingFigure}} | Uma figura de bloco em quatro partes dispostas deitadas para imprimir, cuja cabeça roda e braços balançam após encaixar com clique. Ajuste {{ui:brick.play}} para deixar as juntas mais firmes ou soltas. |
+| {{ui:brick.entry.pinHole}} | Um bloco viga com furos redondos horizontais na lateral para eixos e pinos de ligação. |
+| {{ui:brick.entry.large}} | Um bloco em escala dupla (espaçamento de 16 mm entre pinos) para peças grandes fáceis de segurar e montagens robustas. |
+| {{ui:brick.entry.mini}} | Um minibloco a meia escala (espaçamento de 4 mm entre pinos) para micromodelos compactos e detalhes finos. |
+
+**{{ui:library.section.bricksBuild}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:brick.entry.window}} | Uma moldura alta de janela com 4 pinos de largura (9 placas de altura) que encaixa direto em paredes de blocos. |
+| {{ui:brick.entry.windowWide}} | Uma moldura larga de janela com 6 pinos (6 placas de altura) para fachadas amplas e vitrines. |
+| {{ui:brick.entry.door}} | Uma moldura de porta em altura total de 4 pinos (18 placas de altura) na medida para as figuras passarem. |
+| {{ui:brick.entry.fence}} | Uma cerca ripada de 4 pinos de largura (3 placas de altura) para guarda-corpos, quintais e varandas. |
+
+**{{ui:library.section.bricksMotion}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:brick.entry.gear}} | Uma engrenagem pequena de 2 pinos (16 dentes) com furo em cruz que engrena na grade. Use {{ui:prop.boreRotation}} para alinhar os dentes no eixo. |
+| {{ui:brick.entry.gearMedium}} | Uma engrenagem média de 3 pinos (24 dentes) com furo em cruz; duas delas engrenam perfeitamente a 3 pinos de distância. |
+| {{ui:brick.entry.gearLarge}} | Uma engrenagem grande de 5 pinos (40 dentes) com furo em cruz para transmissões lentas de alto torque. |
+| {{ui:brick.entry.wheel}} | Uma roda de 3 pinos com furo em cruz para veículos e polias, moldada para imprimir deitada. |
+| {{ui:brick.entry.axleHole}} | Uma placa 2 × 2 com furo vertical de eixo centrado entre quatro pinos para que os eixos passem direto para baixo. |
+
+**{{ui:library.section.bricksHinge}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:brick.entry.hinge}} | Uma placa dobradiça compacta 1 × 2; imprima duas, gire uma e passe um pedaço de filamento de 1,75 mm como pino. |
+| {{ui:brick.entry.hingeWide}} | Uma placa dobradiça mais larga 2 × 4 para tampas pesadas, rampas e paredes dobráveis, unida com um pino de filamento de 1,75 mm. |
+
+**{{ui:library.section.bricksAdapter}}**
+
+| Forma | Para que serve |
+| --- | --- |
+| {{ui:brick.type.studHoles}} | Uma grade de rebaixos de pinos para agrupar com qualquer base plana e fazer sua própria peça encaixar sobre blocos. |
+| {{ui:brick.type.undersideHole}} | Recorta na sua própria forma, de uma só vez, todo o vão oco inferior com tubos de pressão de uma placa de montagem. |
+| {{ui:brick.type.looseStuds}} | Uma grade de pinos soltos sem placa base para posicionar e agrupar em qualquer topo plano e encaixar blocos por cima. |
+
 ## Configurações da forma
 
 Assim que uma forma é selecionada, as configurações dela aparecem à direita. No topo está o nome; o lápis ao lado ({{ui:outliner.rename}}) deixa você digitar um novo. [[Enter]] confirma, [[Esc]] cancela, e um nome vazio traz de volta o nome padrão da forma. Mais à direita, o cadeado trava a forma contra movimentos acidentais e o olho a oculta. A seta bem à esquerda recolhe as configurações até a barra de título. Os cartões abaixo abrem e fecham com um clique no título ({{ui:inspector.properties}}, {{ui:inspector.position}}, {{ui:inspector.rotation}}, {{ui:inspector.taper}}, {{ui:inspector.twist}} e os cartões das formas especiais); o layerling lembra quais você deixou abertos, para a próxima forma e para a próxima visita.
@@ -67,7 +312,7 @@ As configurações ficam encaixadas na borda direita. Se cobrirem algo que você
 - **{{ui:inspector.transparent}}:** Deixa você enxergar através do sólido, por exemplo para localizar uma forma atrás dele.
 - **{{ui:inspector.finish}}:** Na parte de baixo das cores, para simulações visuais: {{ui:finish.matte}}, {{ui:finish.glossy}}, {{ui:finish.metal}}, {{ui:finish.brushed}}, {{ui:finish.wood}} ou {{ui:finish.stone}}. A cor continua sendo a sua, então metal cinza parece aço e metal dourado parece latão; madeira desenha anéis anuais ao longo do comprimento, pedra uma granulação manchada com veios. Abaixo deles, {{ui:inspector.finishPresets}} como {{ui:finishPreset.steel}}, {{ui:finishPreset.brass}} ou {{ui:finishPreset.oak}} definem a aparência e uma cor combinando em um clique. {{ui:finish.standard}} tira a aparência. Ela serve apenas para a visualização, como {{ui:inspector.transparent}}: a impressão, a cor no arquivo e toda exportação continuam como estão.
 - **{{ui:inspector.multicolor}}:** Para um grupo de união ou um conjunto; [[Shift]]+[[M]] alterna. Ligado, cada parte do grupo aparece com a própria cor, inclusive em um grupo que foi cortado com buracos em um único sólido (as paredes que um buraco deixa tomam a cor do sólido em que foram cortadas). Onde duas partes de um grupo ficam rentes uma sobre a outra, a parte mais alta na lista de objetos dá a cor dela à sobreposição; em um conjunto, aparece ali a parte menor. Escolher uma cor para o grupo o desliga e pinta o grupo inteiro; as partes guardam suas próprias cores por baixo, então ligá-lo de novo as traz de volta. Um conjunto já começa com ele ligado, e quando é desligado o conjunto aparece e é exportado em uma cor só. Um grupo só de sólidos que você cria começa com ele desligado e aparece como um único sólido; grupos criados antes continuam mostrando as cores de suas partes. Depois que você o liga para um grupo, os grupos criados em seguida também começam com ele ligado, até você desligá-lo para um grupo de novo; o navegador lembra disso. Em uma exportação 3MF, cada parte mantém a sua cor, para que o fatiador associe as partes aos filamentos; OBJ leva as cores nos vértices, então a fronteira entre duas cores fica um pouco mais serrilhada ali. Abaixo da chave, {{ui:inspector.partColors}} lista as partes sólidas do grupo ou conjunto (com mais de 12 não há lista; buracos ficam de fora, e um grupo cortado em uma única malha não tem nenhuma), cada uma com uma amostra de cor: uma escolha repinta só aquela parte, sem abrir o grupo, e conta como um único passo para desfazer. Um {{ui:editor.tool.bundle}} de várias cores que você agrupa com corpos importados ou com furos mantém suas cores: o grupo começa com a opção ligada. O mesmo vale para um grupo que contém um sólido pintado.
-- **{{ui:inspector.properties}}:** As dimensões e tudo o que pertence a esta forma. Para um cilindro, o diâmetro, a altura e a quantidade de lados. Para um tubo redondo ou anel, {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (para uma bucha em um eixo de medida conhecida) e a espessura da parede: quaisquer dois dão o terceiro, em qualquer ordem em que você digitar. O último que você digitou fica fixo e o terceiro acompanha: parede de 1 mm, depois diâmetro externo de 30 mm dá um diâmetro interno de 28 mm. Enquanto você ainda não digitou nenhum deles, o diâmetro externo mantém o furo interno e altera a parede, o diâmetro interno mantém o externo e altera a parede, e um furo mais largo que o tubo faz o diâmetro externo crescer pela espessura da parede. O comprimento do tubo é a altura dele. Um tubo que não é redondo, depois que você puxou um dos lados, passa a ter Comprimento e Largura em vez do diâmetro externo único; aí a parede se mantém quando você muda a largura. Em {{ui:prop.bentTubeProfile}} e {{ui:prop.bentTubeInnerProfile}}, um tubo reto também aceita {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} ou {{ui:bentTube.profileOctagon}} por fora ou por dentro (medido entre faces), ou {{ui:bentTube.innerNone}} para uma barra maciça, assim como o {{ui:shape.bentTube}}. Ali também, uma medida interna maior que o tubo faz com que ele cresça conforme a parede. Para uma engrenagem, os dentes; para uma mola, as voltas. Um valor que você tirou do padrão ganha uma pequena seta ao lado do nome: um clique devolve só esse valor, qualquer que seja o resto feito desde então, ao contrário de Desfazer. Um clique duplo em um controle deslizante faz o mesmo, aqui e nos controles deslizantes das configurações da área de trabalho. Arrastado com o mouse, o controle deslizante de um comprimento encaixa no incremento de encaixe, para que uma altura saia em milímetros inteiros (não com a grade desligada, e não em controles curtos); um valor digitado e as teclas de seta no controle continuam exatos. {{ui:inspector.saveDefaults}} embaixo torna os valores atuais os valores iniciais deste tipo de forma (o mesmo que {{ui:workspace.shapeDefaults}} nas configurações), e {{ui:inspector.resetDefaults}} volta aos padrões do próprio app. Com {{ui:prop.tubeBoreHole}}, o furo interno conta como buraco quando o tubo é agrupado: ele então corta também a parede da peça com que o tubo foi agrupado, para que dois tubos em T se abram um no outro. Um tubo curvado com abertura tem a mesma chave.
+- **{{ui:inspector.properties}}:** As dimensões e tudo o que pertence a esta forma. Para um cilindro, o diâmetro, a altura e a quantidade de lados. Para um tubo redondo ou anel, {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} (para uma bucha em um eixo de medida conhecida) e a espessura da parede: quaisquer dois dão o terceiro, em qualquer ordem em que você digitar. O último que você digitou fica fixo e o terceiro acompanha: parede de 1 mm, depois diâmetro externo de 30 mm dá um diâmetro interno de 28 mm. Enquanto você ainda não digitou nenhum deles, o diâmetro externo mantém o furo interno e altera a parede, o diâmetro interno mantém o externo e altera a parede, e um furo mais largo que o tubo faz o diâmetro externo crescer pela espessura da parede. O comprimento do tubo é a altura dele. Um tubo que não é redondo, depois que você puxou um dos lados, passa a ter Comprimento e Largura em vez do diâmetro externo único; aí a parede se mantém quando você muda a largura. Em {{ui:prop.bentTubeProfile}} e {{ui:prop.bentTubeInnerProfile}}, um tubo reto também aceita {{ui:bentTube.profileSquare}}, {{ui:bentTube.profileHexagon}} ou {{ui:bentTube.profileOctagon}} por fora ou por dentro (medido entre faces), ou {{ui:bentTube.innerNone}} para uma barra maciça, assim como o {{ui:shape.bentTube}}. Ali também, uma medida interna maior que o tubo faz com que ele cresça conforme a parede. Para uma engrenagem, os dentes; para uma mola, as voltas. Um valor que você tirou do padrão ganha uma pequena seta ao lado do nome: um clique devolve só esse valor, qualquer que seja o resto feito desde então, ao contrário de Desfazer. Um clique duplo em um controle deslizante faz o mesmo, aqui e nos controles deslizantes das configurações da área de trabalho. Arrastado com o mouse, o controle deslizante de um comprimento encaixa no incremento de encaixe, para que uma altura saia em milímetros inteiros (não com a grade desligada, e não em controles curtos); um valor digitado e as teclas de seta no controle continuam exatos. {{ui:inspector.saveDefaults}} embaixo torna os valores atuais os valores iniciais deste tipo de forma (o mesmo que {{ui:workspace.shapeDefaults}} nas configurações), e {{ui:inspector.resetDefaults}} volta aos padrões do próprio app. Com {{ui:prop.tubeBoreHole}}, o furo interno conta como buraco quando o tubo é agrupado: ele então corta também a parede da peça com que o tubo foi agrupado, para que dois tubos em T se abram um no outro. Um tubo curvado com abertura tem a mesma chave. Em um tubo redondo com furo redondo, {{ui:prop.bellEnd}} alarga uma ou ambas as pontas em uma bolsa para outro tubo do mesmo diâmetro externo, com {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (partindo da folga medida da sua impressora) e um cone de batente de 45° interno. Com a bolsa voltada para baixo na mesa não precisa de suportes por causa do cone interno de 45°, e a bolsa no topo também imprime bem; faça primeiro um teste curto e lembre-se de que encaixes impressos não garantem vedação hermética.
 - **{{ui:inspector.makeEllipse}}:** Apenas em um cilindro. Um cilindro é sempre redondo: tem um único diâmetro, e toda alça altera os dois lados juntos. Para um oval, clique aqui e ele vira uma {{ui:shape.ellipse}} - o mesmo sólido, cujo comprimento e largura você define então um a um. Um cilindro com chanfro, arredondamento ou parede, envolvido, fatiado ou agrupado, ou já transformado em malha, não pode ser mudado assim; use a {{ui:shape.ellipse}} desde o começo nesses casos.
 - **{{ui:inspector.taper}}:** Tamanhos diferentes em cima e embaixo, por exemplo para uma rampa ou um funil. Com {{ui:inspector.keepProportions}} ativado, Comprimento e Largura da mesma extremidade mudam juntos na proporção que têm, então um topo quadrado continua quadrado; topo e base continuam separados. Em um grupo, os valores valem para todas as partes juntas; {{ui:group.edit}} mostra os valores próprios de cada parte.
 - **{{ui:inspector.twist}}:** Torce o topo em relação à base ou o desloca para o lado. Isso gera colunas torcidas e torres inclinadas. {{ui:prop.twistRoundHint}}
@@ -92,7 +337,7 @@ Uma caixa, cilindro, elipse, polígono, tubo ou anel afunilados ou inclinados ma
 
 {{ui:inspector.narrow}} é oferecido nas mesmas formas, exceto no tubo e no anel, cuja parede ficaria mais fina transversalmente do que ao longo. Uma caixa estreitada e uma rampa ou telhado arredondado estreitados, inclinados ou ambos mantêm sua forma exata do mesmo jeito. Por enquanto, a malha de exibição cobre apenas o restante: cilindro, elipse, polígono ou caixa arredondada estreitados, e uma caixa que inclina e estreita ao mesmo tempo. Chanfros, arredondamentos e a exportação STEP trabalham então nessa malha em vez de em um sólido exato.
 
-Digitar é mais exato do que arrastar. Todos os campos numéricos aceitam um número simples, em milímetros quando se trata de um comprimento. Largura, comprimento, altura e diâmetro também aceitam porcentagens: digite "50 %" em uma largura de 40 mm e você obtém 20 mm. Eles também calculam: "15*3", "120-2*4" ou "(40+2)/2" dão 45, 112 e 21; x funciona no lugar de *. Um comprimento também pode ser digitado ou colado com a unidade: "25 mm", "2,5 cm", "5/8 in" ou "1 ft 2 in" é convertido para a unidade do campo, também dentro de uma conta ("1 in + 3 mm"); um número sem unidade está na unidade do campo. O campo lembra a conta, tanto no painel de propriedades quanto nas caixinhas de medida ao redor do sólido selecionado: clique nele de novo depois e a fórmula continua ali no lugar do número, enquanto o valor ainda bater com ela, e você a altera no próprio lugar, "(140+2)/2" virando "(40+6)/2". Arraste o sólido por uma alça ou redimensione-o e a fórmula deixa de servir, então o campo volta a mostrar só o número. Em um campo numérico em que você clicou, a roda do mouse e as teclas [[↑]] e [[↓]] mudam o valor em um incremento, com [[Shift]] um incremento maior e com [[Alt]] um mais fino. Em um campo de tamanho ou posição, [[Shift]] avança pelo incremento da grade de encaixe, e em dez incrementos quando a grade está desligada. Também funciona sem clicar em um campo: segure o botão do mouse sobre o nome de um valor, por exemplo "Largura", e arraste para a esquerda ou para a direita; o valor muda enquanto você arrasta, com as mesmas teclas usadas com a roda do mouse.
+Digitar é mais exato do que arrastar. Todos os campos numéricos aceitam um número simples, em milímetros quando se trata de um comprimento. Largura, comprimento, altura e diâmetro também aceitam porcentagens: digite "50 %" em uma largura de 40 mm e você obtém 20 mm. Eles também calculam: "15*3", "120-2*4" ou "(40+2)/2" dão 45, 112 e 21; x funciona no lugar de *. Um comprimento também pode ser digitado ou colado com a unidade: "25 mm", "2,5 cm", "5/8 in" ou "1 ft 2 in" é convertido para a unidade do campo, também dentro de uma conta ("1 in + 3 mm"); um número sem unidade está na unidade do campo. O campo lembra a conta, tanto no painel de propriedades quanto nas caixinhas de medida ao redor do sólido selecionado: clique nele de novo depois e a fórmula continua ali no lugar do número, enquanto o valor ainda bater com ela, e você a altera no próprio lugar, "(140+2)/2" virando "(40+6)/2". Arraste o sólido por uma alça ou redimensione-o e a fórmula deixa de servir, então o campo volta a mostrar só o número. Em um campo numérico em que você clicou, a roda do mouse e as teclas [[↑]] e [[↓]] mudam o valor em um incremento, com [[Shift]] um incremento maior e com [[Alt]] um mais fino. Em um campo de tamanho ou posição, [[Shift]] avança pelo incremento da grade de encaixe, e em dez incrementos quando a grade está desligada. Também funciona sem clicar em um campo: segure o botão do mouse sobre o nome de um valor, por exemplo "Largura", e arraste para a esquerda ou para a direita; o valor muda enquanto você arrasta, com as mesmas teclas usadas com a roda do mouse. Em {{ui:workspace.measurement}} nas configurações você também pode ativar {{ui:workspace.showFieldStepButtons}} para exibir botões − e + ao lado dos campos numéricos nas propriedades e nos controles deslizantes das janelas de ferramentas (sempre visíveis no {{ui:workspace.simpleMode}}). Um clique altera um comprimento em 0,1 mm, e outros campos como ângulos ou quantidades em um passo próprio. Segure o botão para continuar; um único desfazer reverte todo o clique mantido. [[Shift]], [[Ctrl]] e [[Alt]] ajustam o passo como as setas.
 
 ### Escolhendo cores
 
@@ -156,9 +401,15 @@ Além das configurações, há alças na própria forma:
 
 Depois que uma forma é girada em ângulos retos, por exemplo deitada de lado com {{ui:editor.tool.layFlat}}, os campos nas propriedades recebem o nome da direção em que cada medida corre agora: {{ui:prop.height}} é o que vai para cima, {{ui:prop.width}} corre ao longo de X e {{ui:prop.length}} ao longo de Y. Um campo com nome próprio, como o diâmetro da cabeça de um escareado, mantém esse nome. Digitar a altura de uma forma deitada muda, portanto, a medida vertical, e o lado de baixo continua sobre a mesa. As alças de uma forma deitada de lado na mesa ou em outro plano de trabalho nivelado também ficam de pé: a de cima puxa para cima, e as de baixo mudam as medidas que correm pelo plano de trabalho, seja qual for a medida original da forma. Uma forma inclinada em qualquer outro ângulo mostra suas próprias medidas nos campos, e uma nota embaixo avisa isso. Abaixo da nota, ela também mostra o tamanho total no espaço, para que você possa ler a que altura uma forma inclinada realmente chega; serve apenas para leitura.
 
-Sem o mouse, use o teclado: as setas movem a seleção por um incremento de encaixe (0,01 mm quando a grade está desligada), com [[Shift]] por cinco, ou por dez se você ajustar {{ui:workspace.gridMajorEvery}} para {{ui:workspace.gridMajorSteps|10}} nas configurações em {{ui:workspace.workplane}}: até a próxima linha mais escura, como no Tinkercad. Com [[Alt]], movem em um quinto de incremento. Elas acompanham a vista: [[→]] move para onde está a direita da tela, [[↑]] para longe de você, mesmo depois de girar a mesa. Empurre uma forma para fora da imagem e a vista se move junto. [[Ctrl]]+[[↑]] e [[Ctrl]]+[[↓]] a levantam e abaixam. Uma forma girada ou inclinada se move pela grade desse jeito. Segure [[J]] para movê-la ao longo dos próprios eixos dela em vez disso: as setas então acompanham os lados dela, uma forma inclinada sobe ou desce pela sua inclinação, e [[J]]+[[Ctrl]]+[[↑]] a move para o próprio "cima" dela. Pressione [[J]] antes de [[Ctrl]], porque [[Ctrl]]+[[J]] abre os downloads do navegador. [[J]] também funciona enquanto você arrasta com o mouse e para as alças vermelha, verde e de subir/descer, que giram assim que você o pressiona. As linhas-guia rosa então alinham a forma apenas com formas giradas do mesmo jeito e com pontos de referência. Uma peça cuja rotação foi incorporada à malha conta como não girada. Com {{ui:workspace.moveAlongShapeAxes}} nas configurações em {{ui:workspace.controls}}, mover ao longo dos eixos próprios da forma é o jeito padrão, e [[J]] move pela grade. {{ui:workspace.showShapeWorkplaneWhileMoving}} mostra um plano de trabalho alinhado com a forma durante esse movimento, apenas como guia. Uma sequência de toques nas setas é um único passo no histórico: enquanto o toque seguinte vier em até um segundo e meio, Desfazer volta a sequência inteira, e não um toque por vez. [[R]] gira em 45°, [[Shift]]+[[R]] em 22,5°. [[D]] apoia a seleção no plano de trabalho.
-
 As alças puxam uma forma até o tamanho da sua mesa, pelo menos 220 mm de largura e profundidade. Digitar um número nas propriedades passa disso, e uma forma aumentada assim não encolhe de volta quando você a pega de novo. Um teto próprio por forma é definido nas configurações em {{ui:workspace.shapeDefaults}} com {{ui:workspace.customLimit}}.
+
+## Mover com o teclado
+
+Sem o mouse, use o teclado: as setas movem a seleção por um incremento de encaixe (0,01 mm quando a grade está desligada), com [[Shift]] por cinco, ou por dez se você ajustar {{ui:workspace.gridMajorEvery}} para {{ui:workspace.gridMajorSteps|10}} nas configurações em {{ui:workspace.workplane}}: até a próxima linha mais escura, como no Tinkercad. Com [[Alt]], movem em um quinto de incremento. Elas acompanham a vista: [[→]] move para onde está a direita da tela, [[↑]] para longe de você, mesmo depois de girar a mesa. Empurre uma forma para fora da imagem e a vista se move junto. **[[Ctrl]]+[[↑]] e [[Ctrl]]+[[↓]] levantam e abaixam a seleção**, em ângulo reto com o plano de trabalho (na mesa base isso é reto para cima e para baixo), independentemente da vista.
+
+Uma forma girada ou inclinada se move pela grade desse jeito. Segure [[J]] para movê-la ao longo dos próprios eixos dela em vez disso: as setas então acompanham os lados dela, uma forma inclinada sobe ou desce pela sua inclinação, e [[J]]+[[Ctrl]]+[[↑]] a move para o próprio "cima" dela. Pressione [[J]] antes de [[Ctrl]], porque [[Ctrl]]+[[J]] abre os downloads do navegador. [[J]] também funciona enquanto você arrasta com o mouse e para as alças vermelha, verde e de subir/descer, que giram assim que você o pressiona. As linhas-guia rosa então alinham a forma apenas com formas giradas do mesmo jeito e com pontos de referência. Uma peça cuja rotação foi incorporada à malha conta como não girada. Com {{ui:workspace.moveAlongShapeAxes}} nas configurações em {{ui:workspace.controls}}, mover ao longo dos eixos próprios da forma é o jeito padrão, e [[J]] move pela grade. {{ui:workspace.showShapeWorkplaneWhileMoving}} mostra um plano de trabalho alinhado com a forma durante esse movimento, apenas como guia.
+
+Uma sequência de toques nas setas é um único passo no histórico: enquanto o toque seguinte vier em até um segundo e meio, Desfazer volta a sequência inteira, e não um toque por vez. [[R]] gira em 45°, [[Shift]]+[[R]] em 22,5°. [[D]] apoia a seleção no plano de trabalho.
 
 O incremento de encaixe fica no canto inferior direito do editor e pode ser alterado a qualquer momento.
 
@@ -196,7 +447,9 @@ A pasta `Custom shapes` também aparece na página inicial. Abra uma forma lá c
 
 ### Novo projeto da seleção
 
-Se as peças selecionadas devem virar um projeto próprio em vez de uma forma personalizada, escolha {{ui:newFromSelection.command}} no menu de clique direito, na barra de título da lista de objetos ou na busca de comandos ([[Ctrl+K]]). Digite um nome e confirme: o novo projeto contém apenas esses corpos como estão, com seus grupos, pastas, configurações da área de trabalho e grade, e começa com um histórico limpo sem anexos, notas ou pontos de referência. O projeto aberto permanece inalterado e o novo vai para onde os novos projetos são salvos.
+= {{ui:dashboard.createDesign}} mantém o projeto atual salvo e abre um novo vazio; clicar com [[Shift]] ou [[Ctrl]] com uma seleção leva as peças selecionadas.
+
+Se as peças selecionadas devem virar um projeto próprio em vez de uma forma personalizada, escolha {{ui:newFromSelection.command}} no menu de clique direito, na barra de título da lista de objetos ou na busca de comandos ([[Ctrl+K]]), ou segure [[Shift]] ou [[Ctrl]] e clique no botão de mais na barra de título ou no modo foco. Digite um nome e confirme: o novo projeto contém apenas esses corpos como estão, com seus grupos, pastas, configurações da área de trabalho, grade e a visualização atual, e começa com um histórico limpo sem anexos, notas ou pontos de referência. Duas opções na janela definem o que acontece depois: {{ui:newFromSelection.openRightAway}} salva o projeto atual e abre o novo na mesma aba (já marcada ao abrir pelo botão de mais), e {{ui:newFromSelection.removeFromCurrent}} remove os corpos copiados do projeto atual em uma única etapa de desfazer após o novo projeto ser salvo. Com ambas desmarcadas, o projeto aberto permanece inalterado e o novo vai para onde os novos projetos são salvos.
 
 ## Envolvendo em um cilindro
 
@@ -336,7 +589,7 @@ Um vaso novo é liso. O cartão {{ui:inspector.vasePattern}} mostra cada padrão
 
 ![A janela para desenhar o vaso: o contorno com seus pontos em papel milimetrado e, ao lado, os campos do ponto escolhido.](shot:vase-drawing)
 
-A linha é editada como em um esboço. Segure [[Alt]] ([[Option]] no Mac) e arraste qualquer parte dela para curvá-la; os pontos ficam no lugar. [[Alt]] e um clique em um ponto alterna entre {{ui:vaseDraw.corner}} e {{ui:vaseDraw.round}}, e [[Alt]] ao pegar uma alça a separa, de modo que só aquele lado se move. Um clique duplo na linha adiciona um ponto. Com {{ui:sketch.refine}} ligado, um único clique na linha adiciona um ponto e um clique em um ponto o remove, um após o outro, até você pressionar [[Esc]].
+A linha é editada como em um esboço. Segure [[Alt]] ([[Option]] no Mac) e arraste qualquer parte dela para curvá-la; os pontos ficam no lugar. [[Alt]] e um clique em um ponto alterna entre {{ui:vaseDraw.corner}} e {{ui:vaseDraw.round}}, e [[Alt]] ao pegar uma alça a separa, de modo que só aquele lado se move. Um clique duplo na linha adiciona um ponto. Com {{ui:sketch.refine}} ligado, um único clique na linha adiciona um ponto e um clique em um ponto o remove, um após o outro, até você pressionar [[Esc]]. Os botões da vista ficam no canto superior esquerdo, como no esboço, e {{ui:inspector.snapGrid}}, no canto inferior direito, define o passo em que os pontos se encaixam. Em {{ui:vaseDraw.groupPhoto}}, controles deslizantes definem a altura e a largura reais do objeto na foto.
 
 No topo do cartão {{ui:inspector.vaseForm}}, {{ui:vase.purpose}} diz para que o sólido serve: um {{ui:shape.vase}} ou um {{ui:vase.purposePot}} (a biblioteca também tem um item próprio para o vaso de planta). Um vaso de planta ganha formatos próprios ({{ui:vase.profilePotClassic}}, {{ui:vase.profilePotTub}}, {{ui:vase.profilePotBowl}}), parede real, furos de drenagem e um prato, além de um cartão {{ui:vase.purposePot}} com o que pertence a ele. Com {{ui:prop.vaseDrainHoles}} você liga e desliga os furos de drenagem; as linhas abaixo definem quantos são e quão largos são. {{ui:prop.vaseDrainCenter}} coloca no centro um furo de tamanho próprio; os {{ui:prop.vaseDrainAround}} ficam num {{ui:prop.vaseDrainRing}} ajustável (0 escolhe pelo fundo), a partir do {{ui:prop.vaseDrainStartAngle}}. Furos que não cabem são deixados de fora, e a verificação diz por quê. O motivo aparece também logo abaixo dos campos dos furos. {{ui:prop.vaseSaucer}} oferece um prato onde o vaso apoia, como {{ui:vase.saucerFormPlate}} ou {{ui:vase.saucerFormHug}}, reto ou com {{ui:prop.vaseSaucerRise}} que envolve metade do vaso; {{ui:vase.saucerDocked}} é uma tigela que encaixa rente sob o vaso e continua o contorno dele para baixo, presa por pinos ou por ímãs. {{ui:prop.vaseInnerPot}} acrescenta um vaso interno com furos no fundo para levantar ao regar; ele mantém distância da parede interna inclusive onde o vaso tem aletas ou arcos. {{ui:prop.vaseWallMount}} dá ao vaso uma parte traseira plana com um trilho e gera um suporte que é parafusado na parede; o vaso desliza de cima para baixo e esconde os parafusos. {{ui:vase.partsAssemble}} junta o prato, o vaso interno, uma tampa ou o suporte ao redor do vaso, para conferir como encaixam, e verifica uns contra os outros: o cartão cita cada par que colide entre si, ou diz {{ui:vase.assemblyFits}} {{ui:inspector.vasePartsMake}} os espalha de novo para impressão.
 
@@ -355,6 +608,8 @@ Um vaso redondo liso é um sólido exato, como um esboço revolucionado: um cír
 ## Patties: uma placa com padrão
 
 {{ui:shape.patties}} é uma placa plana com um padrão: um estêncil para glacê ou tinta, um carimbo, um tapete para imprimir textura em argila, um descanso de panela, uma grade de ventilação. Você a encontra na biblioteca em {{ui:library.section.decorative}}. A placa é gerada a partir dos ajustes toda vez, então tudo pode ser mudado a qualquer momento, inclusive depois de salvar:
+
+![{{ui:shape.patties}}](shot:tool-shape-patties)
 
 - {{ui:prop.pattiesPattern}}: {{ui:patties.pattern.warp}}, {{ui:patties.pattern.dots}}, {{ui:patties.pattern.petals}}, {{ui:patties.pattern.scales}}, {{ui:patties.pattern.waves}}, {{ui:patties.pattern.cells}}, {{ui:patties.pattern.bricks}}, {{ui:patties.pattern.triangles}}, {{ui:patties.pattern.diamonds}}, {{ui:patties.pattern.weave}}, {{ui:patties.pattern.herringbone}}, {{ui:patties.pattern.rays}}, {{ui:patties.pattern.pegboard}} em {{ui:patties.group.patterns}}, cujas formas se encaixam; em {{ui:patties.group.figures}} um coração, uma gota, uma lua, uma cruz, uma folha, uma pata, um hexágono ou uma estrela, cada um uma figura própria. Escolher um padrão o coloca em um bom ponto de partida; as linhas abaixo passam a mostrar só o que aquele padrão usa. A linha abaixo do campo diz quantas figuras a placa tem e quanto espaço dela elas ocupam.
 - {{ui:prop.pattiesMode}}: as figuras atravessam a placa vazadas, ficam em relevo sobre ela, são pressionadas nela ou vêm sozinhas sem placa. As figuras sozinhas, transformadas em buraco e agrupadas com um sólido, recortam esse padrão no sólido.
@@ -483,6 +738,18 @@ Cada borda tem a sua própria chave de guarda-corpo. {{ui:gratingPlatform.postSp
 
 Exemplo (escala N): 12 × 8 mm com moldura de 0,8 mm, guarda-corpo nas quatro bordas e uma abertura de 4 mm a 2 mm do canto da borda esquerda, no meio do lado curto. Barras portantes de 0,3 mm com vãos de pelo menos 0,5 mm dão 7 barras com vãos de 0,54 mm, e barras transversais a no máximo 1,5 mm dão 6 delas, a 1,49 mm uma da outra.
 
+### Uma torre treliçada
+
+{{ui:shape.latticeTower}} traz as peças de um mastro de antena para uma maquete. Fica em {{ui:library.section.architecture}}. Em {{ui:latticeTower.part}} você escolhe {{ui:latticeTower.section}}, {{ui:latticeTower.top}} com uma luva para o tubo da antena, {{ui:latticeTower.basePlate}} ou {{ui:latticeTower.topPlate}}. Em mastros reais, as pernas costumam ficar a 30 cm umas das outras: na escala 1:10, são 30 mm em {{ui:latticeTower.face}}.
+
+![Um mastro de antena montado com placa de base, seção e topo ao lado de peças avulsas na placa de construção, com os ajustes da torre treliçada à direita.](shot:lattice-tower)
+
+Peças com os mesmos valores de {{ui:latticeTower.plan}}, {{ui:latticeTower.face}}, {{ui:latticeTower.leg}} e pinos se encaixam umas sobre as outras. Os pinos nas pernas de uma peça entram nos furos embaixo da seguinte. Imprima uma placa de base, quantos módulos quiser e um topo, e monte tudo. O valor 0 em {{ui:latticeTower.pin}} remove pinos e furos.
+
+{{ui:latticeTower.bracing}} define como as pernas são ligadas. Os vãos são distribuídos por igual, nenhum mais alto que {{ui:latticeTower.bay}}. Um valor grande em {{ui:latticeTower.end}} deixa as pernas livres nas duas pontas, por exemplo para uma fundação.
+
+Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até que sua base fique sobre o topo das pernas de baixo. Os pinos ficam então nos furos.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou barra e aperta com parafuso e porca. Fica em {{ui:library.section.connections}}. Ela fica deitada como será impressa, com o eixo do tubo vertical e o parafuso horizontal.
@@ -555,9 +822,13 @@ O {{ui:shape.egg}} em {{ui:library.section.basic}} é no início um ovo maciço.
 - {{ui:eggParts.crack}}: um sulco contorna o ovo em zigue-zague; {{ui:prop.eggCrackWidth}} e {{ui:prop.eggCrackDepth}} o definem. {{ui:eggParts.broken}}: duas cascas ocas cujas bordas serrilhadas se encaixam uma na outra, sem uma junção que as segure. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} e {{ui:prop.eggCrackAt}} dão forma à rachadura nos dois casos.
 - O ovo é desenhado com tantos lados quantos o tamanho pede. Desative {{ui:prop.sidesFollowSize}} para definir {{ui:prop.sides}} você mesmo, de 32 a 512 em passos de quatro; o valor vale em toda a volta e de baixo para cima. Metades que se encaixam nunca ficam mais grosseiras do que o tamanho pede, para que o espaço entre elas permaneça. O sólido exato é sempre redondo.
 
-Metades e cascas ficam lado a lado, prontas para imprimir; {{ui:inspector.separateParts}} faz delas dois objetos. Elas já são ocas, e {{ui:prop.bentTubeWall}} define a grossura delas. Em todas as suas formas o ovo é um sólido exato, e a exportação STEP o grava assim. Um ovo de uma peça você vaza com {{ui:editor.tool.hollow}}; se tiver uma rachadura e as paredes crescerem {{ui:shell.direction.inward}}, ele vira então uma malha de triângulos.
+Metades e cascas ficam lado a lado, prontas para imprimir; {{ui:inspector.separateParts}} faz delas dois objetos. Elas já são ocas, e {{ui:prop.bentTubeWall}} define a grossura delas. Em todas as suas formas o ovo é um sólido exato, e a exportação STEP o grava assim. Um ovo de uma peça você vaza com {{ui:editor.tool.hollow}}; se tiver uma rachadura e as paredes crescerem {{ui:shell.direction.inward}}, ele vira então uma malha de triângulos. {{ui:prop.eggPointedCeiling}} vem ativado por padrão para que o interior afunile em ponta e as extremidades redondas imprimam sem suportes; desative para um interior redondo como o exterior.
 
 ![Na frente, um ovo em duas metades que se rosqueiam uma na outra; atrás, um de uma peça com uma rachadura serrilhada; ao lado, os ajustes com largura, altura, partes e ponto mais largo.](shot:egg)
+
+Em metades ocas e cascas quebradas, {{ui:shell.openWall}} corta células de Voronoi vazadas nas duas partes e mantém maciços o anel de junção, o encaixe, os elos da dobradiça, a aba de abertura, a base plana e o furo para cordão. {{ui:shell.openWallCell}}, {{ui:shell.openWallWeb}} e {{ui:shell.openWallShuffle}} ajustam o padrão; {{ui:shell.openWallSupportFree}} começa ativado e aponta o topo das células para cima na orientação de impressão para imprimir sem suportes. Ativar {{ui:shell.openWall}} desativa {{ui:prop.eggPointedCeiling}} para manter a parede uniforme até as pontas (você ainda pode reativá-lo).
+
+![Um ovo com dobradiça e parede aberta de Voronoi, com as duas metades lado a lado prontas para imprimir e suas configurações.](shot:egg-open-wall)
 
 ## Barra perfilada
 
@@ -631,3 +902,11 @@ Quando você muda um ajuste, a ponta de cima fica onde está. Mude o tamanho pel
 Para montar um circuito no editor, leve a ponta de cima da próxima peça até a ponta de baixo da anterior, na mesma altura. É um corpo exato: você pode arredondar suas arestas, e a exportação STEP o grava assim.
 
 ![Pistas de bolinhas de gude: uma reta com canal redondo, uma com fundo plano, uma curva e uma espiral.](shot:marble-track)
+
+## Escala de painel
+
+{{ui:shape.panelScale}} em {{ui:library.section.enclosure}} cria marcações graduadas e números retos para botões giratórios e controles deslizantes em painéis frontais. O corpo contém apenas os traços, o arco opcional e os números sem placa de base (altura padrão de 0,6 mm): sólido para relevo ou {{ui:inspector.hole}} para gravação rebaixada.
+
+- **{{ui:panelScale.type.dial}}:** traços em arco com {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° a 360°) e {{ui:panelScale.arc}} opcional.
+- **{{ui:panelScale.type.linear}}:** traços ao longo de {{ui:panelScale.length}} com {{ui:panelScale.numbers}} à esquerda, à direita ou ocultos.
+- **Valores e recortes:** defina {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} adiciona um furo comum alinhado para agrupar com o painel.

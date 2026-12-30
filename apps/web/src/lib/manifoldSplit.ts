@@ -1,5 +1,5 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
-import { hasThickness } from "@/lib/manifoldSkin";
+import { composePreservingCavities, hasThickness } from "@/lib/manifoldSkin";
 import type { SplitFitDivider } from "@/lib/splitFit";
 import { BREAKAWAY_BASE, breakawayNubSize, breakawayNubSpan, breakawayPlateSize, breakawaySocketDiameter } from "@/lib/breakawayBase";
 import {
@@ -355,52 +355,6 @@ export function splitByPlaneClearOfFaces(solid: ManifoldSolid, normal: [number, 
 
 /** Thinner than this (in mm, roughly volume over half the surface) a piece is a skin, not a body. */
 const SLIVER_THICKNESS = 1e-5;
-
-
-/**
- * Rebuilds a manifold from decomposed shell components while keeping internal cavities (negative-volume shells) and
- * any solids nested inside them. `Manifold.compose` discards negative-volume shells, which silently fills hollowed
- * halves whenever a sliver or tooth splinter is dropped; merging their meshes through `Manifold.ofMesh` preserves the
- * shell nesting intact. Without cavities, delegates directly to `Manifold.compose`.
- */
-function composePreservingCavities(runtime: ManifoldToplevel, kept: readonly ManifoldSolid[]) {
-  if (!kept.some((component) => component.volume() < 0)) return runtime.Manifold.compose([...kept]);
-  const meshes: Array<ReturnType<ManifoldSolid["getMesh"]>> = [];
-  let combined: InstanceType<ManifoldToplevel["Mesh"]> | null = null;
-  try {
-    let totalVerts = 0;
-    let totalTris = 0;
-    for (const component of kept) {
-      const mesh = component.getMesh();
-      meshes.push(mesh);
-      totalVerts += mesh.vertProperties.length / mesh.numProp;
-      totalTris += mesh.triVerts.length;
-    }
-    const vertProperties = new Float32Array(totalVerts * 3);
-    const triVerts = new Uint32Array(totalTris);
-    let vertOffset = 0;
-    let triOffset = 0;
-    for (const mesh of meshes) {
-      const count = mesh.vertProperties.length / mesh.numProp;
-      const { numProp } = mesh;
-      for (let i = 0; i < count; i += 1) {
-        const src = i * numProp;
-        const dst = (vertOffset + i) * 3;
-        vertProperties[dst] = mesh.vertProperties[src];
-        vertProperties[dst + 1] = mesh.vertProperties[src + 1];
-        vertProperties[dst + 2] = mesh.vertProperties[src + 2];
-      }
-      for (let i = 0; i < mesh.triVerts.length; i += 1) triVerts[triOffset + i] = mesh.triVerts[i] + vertOffset;
-      vertOffset += count;
-      triOffset += mesh.triVerts.length;
-    }
-    combined = new runtime.Mesh({ numProp: 3, vertProperties, triVerts });
-    return runtime.Manifold.ofMesh(combined);
-  } finally {
-    meshes.forEach((mesh) => (mesh as { delete?: () => void }).delete?.());
-    (combined as { delete?: () => void } | null)?.delete?.();
-  }
-}
 
 /**
  * Drops the zero-thickness skins a cut leaves behind. A plane lying exactly on

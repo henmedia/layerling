@@ -10,7 +10,8 @@
  */
 
 import { shapeFlare } from "@/lib/shapeFlare";
-import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
+import { BUILD_ID, buildsDiffer, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { loadedManifoldRuntime, madeToKeep } from "@/lib/manifoldHandle";
@@ -929,6 +930,8 @@ export function surfaceTextureResultShape(
 }
 
 let worker: Worker | null = null;
+let workerDisabled = false;
+let workerHeardFrom = false;
 let requestCounter = 0;
 const pending = new Map<number, { resolve: (outcome: SurfaceTextureOutcome) => void; reject: (error: Error) => void; timer: number }>();
 
@@ -938,19 +941,7 @@ const SURFACE_TEXTURE_TIMEOUT_MS = 120_000;
 function ensureWorker() {
   if (worker) return worker;
   const next = new Worker(new URL("../workers/surfaceTexture.worker.ts", import.meta.url), { type: "module" });
-  next.onmessage = (event: MessageEvent<SurfaceTextureWorkerResponse>) => {
-    if (worker !== next) return;
-    if (isBuildMessage(event.data)) {
-      reportWorkerBuild(event.data);
-      return;
-    }
-    const entry = pending.get(event.data.requestId);
-    if (!entry) return;
-    window.clearTimeout(entry.timer);
-    pending.delete(event.data.requestId);
-    if ("error" in event.data) entry.reject(new Error(event.data.error));
-    else entry.resolve({ positions: event.data.positions, stats: event.data.stats, fill: event.data.fill, part: event.data.part });
-  };
+  workerHeardFrom = false;
   const failWorker = () => {
     if (worker !== next) return;
     pending.forEach((entry) => {
@@ -960,8 +951,37 @@ function ensureWorker() {
     pending.clear();
     next.terminate();
     worker = null;
+    workerHeardFrom = false;
   };
-  next.onerror = failWorker;
+  next.onmessage = (event: MessageEvent<SurfaceTextureWorkerResponse>) => {
+    if (worker !== next) return;
+    workerHeardFrom = true;
+    if (isBuildMessage(event.data)) {
+      reportWorkerBuild(event.data);
+      if (buildsDiffer(BUILD_ID, event.data.build)) {
+        workerDisabled = true;
+        failWorker();
+      }
+      return;
+    }
+    const entry = pending.get(event.data.requestId);
+    if (!entry) return;
+    window.clearTimeout(entry.timer);
+    pending.delete(event.data.requestId);
+    if ("error" in event.data) entry.reject(new Error(event.data.error));
+    else entry.resolve({ positions: event.data.positions, stats: event.data.stats, fill: event.data.fill, part: event.data.part });
+  };
+  next.onerror = (event) => {
+    event?.preventDefault?.();
+    if (worker !== next) return;
+    if (!workerHeardFrom) {
+      workerDisabled = true;
+      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: "surfaceTexture worker failed to start" }));
+      }
+    }
+    failWorker();
+  };
   next.onmessageerror = failWorker;
   worker = next;
   return next;
@@ -972,6 +992,7 @@ export function releaseIdleSurfaceTextureWorker() {
   if (pending.size > 0 || !worker) return false;
   worker.terminate();
   worker = null;
+  workerHeardFrom = false;
   return true;
 }
 
@@ -984,7 +1005,7 @@ export function textureSurfaceOffThread(positions: Float64Array, settings: Surfa
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
   };
-  if (typeof Worker === "undefined" || typeof window === "undefined") return onPage();
+  if (workerDisabled || typeof Worker === "undefined" || typeof window === "undefined") return onPage();
   let target: Worker;
   try {
     target = ensureWorker();
@@ -1001,6 +1022,7 @@ export function textureSurfaceOffThread(positions: Float64Array, settings: Surfa
       target.terminate();
       if (worker === target) {
         worker = null;
+        workerHeardFrom = false;
         pending.forEach((entry) => {
           window.clearTimeout(entry.timer);
           entry.reject(new Error("The surface texture worker stopped"));

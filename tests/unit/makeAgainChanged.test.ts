@@ -19,9 +19,10 @@ function body(start: string) {
 }
 
 describe("making a QR code or an SBC board again", () => {
-  for (const [name, start, notice, made] of [
-    ["QR code", "const regenerateSelectedQrCode", "status.qrCodeChanged", 't("status.qrCodeRegenerated")'],
-    ["SBC board", "const regenerateSelectedSbcBoard", "status.sbcBoardChanged", 't("status.sbcBoardRegenerated", { name: displayShapeName(next) })'],
+  // An undo while the board is built drops it as well, so the steps to redo stay.
+  for (const [name, start, notice, made, jump] of [
+    ["QR code", "const regenerateSelectedQrCode", "status.qrCodeChanged", 't("status.qrCodeRegenerated")', ""],
+    ["SBC board", "const regenerateSelectedSbcBoard", "status.sbcBoardChanged", 't("status.sbcBoardRegenerated", { name: displayShapeName(next) })', "historyJumpRef.current !== sourceHistoryJump || "],
   ]) {
     it(`leaves the ${name} as it is and says so when it was changed while the new one was built`, () => {
       const make = body(start);
@@ -35,7 +36,7 @@ describe("making a QR code or an SBC board again", () => {
       }
       expect(make.endsWith(
         "const currentTarget = shapesRef.current.find((shape) => shape.id === current.id); "
-        + "if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) "
+        + `if (projectInfoRef.current.projectId !== sourceProjectId || ${jump}!currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) `
         + `{ setNotice(t("${notice}")); return; } `
         + `commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], ${made});`,
       )).toBe(true);

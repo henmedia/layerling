@@ -303,6 +303,11 @@ async function home() {
 }
 /** Everything that waits to be stored or sent went, or was refused. */
 const finish = () => pass(8000);
+/** As `finish`, until it shows: a file is packed in real time, which a busy machine does not finish within the pause. */
+async function finishUntil(ready: () => unknown) {
+  await finish();
+  for (let turn = 0; turn < 20 && !(await ready()); turn += 1) await pass(400);
+}
 const designs = () => JSON.parse(localStorage.getItem("layerling.projects") ?? "[]") as { id: string; name: string; sharedProject?: { revision: string; fileName: string } }[];
 const here = () => {
   return look({ shapes: view().shapes, notes: view().notes, attachments: (seen.panel as { attachments?: { name: string }[] } | null)?.attachments ?? [] });
@@ -566,7 +571,7 @@ describe("a server design whose working copy is deleted while it opens (gp35r-E)
     expect(now?.id).not.toBe(id);
     expect([readDesignDescription(now.id), beside().includes(id), seen.stored.has(id), address()]).toEqual(["coaster", false, false, `/?editor=1&project=${now.id}`]);
     await width(35);
-    await finish();
+    await finishUntil(async () => server.uploads.length > 0 && (await storedCopy(now.id)) === "a35 [] []");
     expect([await storedCopy(now.id), server.uploads]).toEqual(["a35 [] []", ["a35 [] []"]]);
   });
 
@@ -575,7 +580,7 @@ describe("a server design whose working copy is deleted while it opens (gp35r-E)
     server.hold = () => { deleteElsewhere(id); seen.refuses = true; };
     await clickCard();
     await until(() => !document.querySelector(".shared-project-card.is-opening"), "the end of the opening");
-    await finish();
+    await finishUntil(() => beside().length === 0);
     expect([inEditor(), beside(), [...seen.stored.keys()]]).toEqual([false, [], []]);
   });
 

@@ -64,7 +64,7 @@ layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창�
 
 ### 다른 디자인에서 부품을 다시 쓰려면 어떻게 하나요?
 
-여러 디자인에 넣을 부품은 {{ui:myShapes.title}}에 저장하세요. 부품을 선택하고 도형 라이브러리를 연 다음 {{ui:myShapes.saveSelection}}을(를) 클릭합니다. 이후에는 어느 디자인에서든 클릭하거나 끌어서 넣을 수 있습니다. 선택한 부품을 별도의 디자인으로 만들어 새 작업의 출발점으로 삼으려면 {{ui:newFromSelection.command}}을(를) 사용하세요. 열려 있는 디자인은 그대로입니다.
+여러 디자인에 넣을 부품은 {{ui:myShapes.title}}에 저장하세요. 부품을 선택하고 도형 라이브러리를 연 다음 {{ui:myShapes.saveSelection}}을(를) 클릭합니다. 이후에는 어느 디자인에서든 클릭하거나 끌어서 넣을 수 있습니다. 선택한 부품을 별도의 디자인으로 만들어 새 작업의 출발점으로 삼으려면 {{ui:newFromSelection.command}}(또는 플러스 버튼 [[Shift]]/[[Ctrl]]+클릭)을(를) 사용하세요. 열려 있는 디자인을 그대로 두거나 복사한 부품을 제거하거나 새 디자인을 바로 열 수 있습니다.
 
 자세히 보기: [사용자 지정 도형](chapter:shapes#custom-shapes), [선택 항목으로 새 디자인](chapter:shapes#new-design-from-selection)
 
@@ -106,9 +106,15 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 자세히 보기: [업데이트](chapter:offline-and-install#updates)
 
+### 내 컴퓨터나 서버에서 layerling을 직접 실행하려면 어떻게 하나요?
+
+Windows와 Mac용 한 줄 빠른 시작, 바로 쓸 수 있는 Docker 이미지(Docker Hub의 `henmedia/layerling` 및 `ghcr.io/henmedia/layerling`, amd64·arm64 지원), 그리고 어떤 웹 서버에서도 쓸 수 있는 정적 내보내기가 있습니다. 정적 내보내기는 주소의 루트 경로에 올려야 하며(하위 폴더나 디스크 직접 열기 불가), 쓰기 가능한 `store` 폴더와 PHP가 있으면 공유 프로젝트 저장소도 제공합니다. Docker나 Node에서는 `LAYERLING_SHARED_PROJECTS_DIR`로 서버 공유 저장소를 켜고, 로컬 복사본은 AI 도구용 MCP 브리지도 함께 제공합니다.
+
+자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
+
 ### 어떤 브라우저와 태블릿에서 작동하나요?
 
-컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다).
+컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다). 태블릿에서는 길게 누르면 우클릭 메뉴와 {{ui:contextMenu.selectMultiple}}가 열리고, 두 손가락으로 확대·이동하며, 보기 막대의 {{ui:camera.touchRotate}}와 터치 핸들 버튼으로 실수 이동을 막을 수 있습니다. Apple Pencil이나 S Pen은 손가락보다 정밀하게 작동합니다. iPad나 iPhone에서는 공유 → “홈 화면에 추가”로 설치해야 Safari의 7일 데이터 삭제 규칙으로 디자인이 지워지지 않습니다.
 
 자세히 보기: [손가락과 스타일러스](chapter:tablet-and-touch#fingers-and-a-stylus)
 
@@ -120,7 +126,7 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 ### 3D 마우스가 인식되지 않거나 반대 방향으로 움직입니다. 어떻게 해야 하나요?
 
-Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아래의 {{ui:workspace.spaceMouseConnect}} 버튼을 클릭한 뒤 장치를 선택하세요. 이 작업은 한 번만 하면 됩니다. 브라우저는 일부 3D 마우스를 게임 컨트롤러로 인식하기도 하며, 이 경우 클릭 과정 없이 캡을 움직이는 즉시 layerling이 장치를 인식합니다. 반대로 움직이는 방향이 있다면 버튼 아래에서 해당 방향을 체크하세요. 두 방식은 반전 설정이 서로 별도로 저장됩니다. 마우스의 추가 버튼은 사용되지 않습니다. Firefox와 Safari에서, 또는 3Dconnexion의 드라이버인 3DxWare가 있으면 대신 {{ui:workspace.spaceMouse3dx}} 항목을 선택하세요. 그러면 3DxWare가 모든 브라우저에서 화면을 움직이고, 마우스 버튼으로 3DxWare 설정에서 지정한 layerling 명령을 실행할 수 있습니다.
+Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아래의 {{ui:workspace.spaceMouseConnect}} 버튼을 클릭한 뒤 장치를 선택하세요. 이 작업은 한 번만 하면 됩니다. 브라우저는 일부 3D 마우스를 게임 컨트롤러로 인식하기도 하며, 이 경우 클릭 과정 없이 캡을 움직이는 즉시 layerling이 장치를 인식합니다. 반대로 움직이는 방향이 있다면 버튼 아래에서 해당 방향을 체크하세요. 두 방식은 반전 설정이 서로 별도로 저장됩니다. 마우스의 추가 버튼은 사용되지 않습니다. Firefox와 Safari에서, 또는 3Dconnexion의 드라이버인 3DxWare가 있으면 대신 {{ui:workspace.spaceMouse3dx}} 항목을 선택하세요. 그러면 3DxWare가 모든 브라우저에서 화면을 움직이고, 마우스 버튼으로 3DxWare 설정에서 지정한 layerling 명령을 실행할 수 있습니다. 화면은 항상 수평을 유지하므로 캡을 좌우로 기울여도 움직이지 않습니다.
 
 자세히 보기: [화면 이동하기](chapter:view-and-workplane#moving-around)
 
@@ -153,6 +159,12 @@ Chrome 또는 Edge에서 설정을 열고 {{ui:workspace.controls}} 항목 아�
 [[Q]] 키는 치수를, [[Shift+Q]] 키는 선택 항목 주위의 핸들을 숨기며, 같은 키를 다시 누르면 돌아옵니다. 그동안에도 화살표 키와 끌기는 작동하고, [[V]] 키를 누르고 있으면 잠시 모두 표시됩니다. 격자나 안내선처럼 더 많이 숨기려면 보기 막대의 {{ui:detail.title}} 메뉴를 사용하세요.
 
 자세히 보기: [상세 수준](chapter:view-and-workplane#detail-level)
+
+### 방향키로 도형을 수직으로 위나 아래로 이동하려면 어떻게 하나요?
+
+도형을 선택한 뒤 [[Ctrl]]+[[↑]] 또는 [[Ctrl]]+[[↓]](Mac에서는 [[Cmd]])를 누르면 현재 시점과 관계없이 올리거나 내릴 수 있습니다. 빌드 플레이트에서는 곧장 위아래로 움직이며, 직접 배치한 작업 평면 위에서는 그 작업 평면에 수직인 방향으로 움직입니다. [[Ctrl]] 없이 방향키를 누르면 도형이 작업 평면 위에서 시점을 따라 이동하므로 [[↑]]는 항상 멀어지는 방향으로 움직입니다. 위에서 내려다본 상태(왼쪽 위 뷰 큐브의 ‘위(Top)’)에서는 화면 방향과 정확히 일치합니다.
+
+자세히 보기: [키보드로 이동하기](chapter:shapes#moving-with-the-keyboard)
 
 ### 도구 패널이나 메뉴를 보조 모니터로 옮길 수 있나요?
 
@@ -211,6 +223,12 @@ AI가 읽는 정보, 즉 열려 있는 디자인의 개체 정보와 AI가 촬�
 STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많으면 편집기가 느려지고 메모리를 많이 차지하며 저장 속도도 느려집니다. layerling은 한 메시에 삼각형이 40만 개 이상이거나 전체 디자인에 100만 개 이상이면 가져온 직후 안내 메시지를 띄웁니다. 먼저 메시를 단순화하거나, 필요한 부품만 가져오거나, layerling의 기본 도형으로 부품을 직접 만들어 보세요.
 
 자세히 보기: [대용량 메시](chapter:files-and-saving#large-meshes)
+
+### 표면 텍스처가 오래 걸리거나 디자인이 느려지는 이유는 무엇인가요?
+
+{{ui:inspector.surfaceTexture}}는 본체를 조밀한 삼각형 메시(최대 600,000개)로 세분화하며, 실행 취소 단계마다 이 메시의 사본이 메모리에 유지됩니다. {{ui:inspector.surfaceFacesPick}}로 보이는 면에만 적용하고(나머지 면은 적은 삼각형 유지), {{ui:inspector.surfaceSpacing}}을 넓히거나 {{ui:inspector.surfaceDetail}}을 낮추며, 절단과 모깎기 후에 가장 마지막에 적용하세요. 3D 화면을 부드럽게 유지하려면 설정에서 {{ui:workspace.fastMode}}를 켜세요.
+
+자세히 보기: [표면 텍스처](chapter:shapes#a-surface-texture)
 
 ### 작업 내역에서 일부 단계가 사라진 이유는 무엇인가요?
 
@@ -279,6 +297,12 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 자세히 보기: [layerling이 느리게 느껴질 때](chapter:view-and-workplane#when-layerling-feels-slow)
 
 ## 가져온 모델
+
+### 다른 CAD 프로그램에서 넘어왔습니다. 어떤 파일 형식을 가져올 수 있고 무엇이 유지되나요?
+
+사용하던 CAD 프로그램이 내보낼 수 있다면 STEP을 가져오세요. STEP은 정확한 CAD 형상(모깎기·모따기·곡면이 그대로 작동), 부품 이름, 색상, 중첩 묶음 형태의 어셈블리를 함께 가져옵니다. STL·OBJ·3MF는 삼각형 메시로 들어오며(3MF와 `.mtl` 또는 ZIP이 있는 OBJ는 색상을 유지하고 슬라이서에서 칠한 3MF 면도 유지됨), 기술 부품 메시에는 {{ui:editor.tool.makeExact}}로 정확한 면을 복원할 수 있습니다. 2D 윤곽은 DXF가 구멍이 분리된 4 mm 높이 형상과 실제 호로, SVG는 편집 가능한 4 mm 스케치 본체로 들어오며 PNG/JPG 이미지는 스케치로 추적됩니다.
+
+자세히 보기: [가져오기](chapter:files-and-saving#importing)
 
 ### “메시 단순화”와 “정밀 변환” 중 어떤 것을 써야 하나요?
 
@@ -366,6 +390,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [그룹 크기 조절: 구멍과 작은 부품 유지하기](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 그룹을 크게 만들었는데 나사산 크기가 그대로인 이유는 무엇인가요?
+
+판 안에 있거나 주변에 둥근 벽이 없는 나사산은 나사가 계속 맞도록 원래 크기를 유지합니다. 용기나 뚜껑처럼 둥근 몸체의 벽에 있는 나사산은 축에 수직인 두 방향으로 그룹을 똑같이 키울 때 지름이 함께 커집니다. 피치는 그대로 유지됩니다. 두 부분(용기와 뚜껑)의 크기를 똑같이 바꾸면 계속 맞물립니다. 지름을 직접 정하려면 그룹을 열거나 그룹을 해제한 뒤 나사산을 선택해 지름을 입력하세요.
+
+자세히 보기: [그룹 크기 조절: 구멍과 작은 부품 유지하기](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### 원기둥의 한쪽 면만 당겼는데도 계속 원형을 유지하는 이유는 무엇인가요?
 
 원기둥은 지름 값을 하나만 가지므로 {{ui:inspector.keepProportions}} 옵션이 켜져 있든 꺼져 있든 어느 핸들을 당겨도 양쪽 크기가 함께 변합니다. 타원형으로 만들려면 원기둥을 선택하고 속성에서 {{ui:inspector.makeEllipse}} 버튼을 클릭하세요. 같은 형태의 {{ui:shape.ellipse}} 도형으로 바뀌어 가로와 세로 길이를 따로 설정할 수 있습니다. 모따기, 모깎기, 벽 두께가 적용된 원기둥, 감싸거나 조각으로 잘라냈거나 그룹화된 원기둥, 또는 이미 메시로 바뀐 원기둥은 이 방식으로 바꿀 수 없으므로 처음부터 {{ui:shape.ellipse}} 도형을 사용하세요.
@@ -436,7 +466,7 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 ### 스케치로 만든 바디의 높이는 얼마이며, 어떻게 바꾸나요?
 
-윤곽선을 위로 끌어올리는 별도의 단계는 없습니다. {{ui:sketch.extrude}} 옵션은 윤곽선이 어떤 형태가 될지만 정하고, {{ui:sketch.finishSketch}} 버튼을 누르면 높이 10 mm의 바디가 생성됩니다. 다른 도형과 마찬가지로 바디를 선택한 뒤 속성에서 {{ui:prop.height}} 값을 변경하세요.
+{{ui:sketch.finishSketch}}를 클릭하기 전에 스케치 상단 바에서 직접 {{ui:sketch.extrudeHeight}}를 설정할 수 있습니다(기본값 10 mm). 완료 후에도 다른 도형과 마찬가지로 바디를 선택해 속성에서 {{ui:prop.height}}를 바꿀 수 있습니다.
 
 자세히 보기: [윤곽선으로 바디 만들기](chapter:sketches#making-a-body-from-it)
 
@@ -464,6 +494,22 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히: [패턴: 행과 원형](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 부품을 세 조각 이상으로 분할하려면 어떻게 하나요?
+
+부품을 선택하고 {{ui:split.title}}을 연 다음, {{ui:split.modeSplit}}을 유지한 채 {{ui:split.pieces}}를 2에서 10 사이의 숫자로 설정하세요. 모든 절단이 일정한 간격으로 한 번에 이루어지며, 각 절단에 설정한 연결부가 적용됩니다. 부품이 프린터보다 크다면 대신 {{ui:split.modeFit}}를 선택하세요. X, Y, Z 축을 한꺼번에 잘라 플레이트에 들어가는 최소한의 조각 수로 나눕니다.
+
+세 조각 이상일 때는 각 절단 위치를 직접 지정할 수 없습니다. 원하는 위치에서 자르려면 {{ui:split.pieces}}를 2로 두고 분할한 뒤, 다시 자를 조각을 선택해 다음 위치에서 분할하세요.
+
+자세히 보기: [분할](chapter:solids-and-holes#splitting)
+
+### 지붕은 두고 집의 벽만 자르는 것처럼 모델의 일부만 분할하려면 어떻게 하나요?
+
+{{ui:split.title}} 도구는 선택한 것만 자르며, 평면은 항상 선택한 것을 끝까지 통과합니다. 지붕이 별도의 개체라면 벽만 선택해 분할하세요. 지붕은 그대로 남습니다. 둘이 한 그룹에 있다면 먼저 {{ui:editor.tool.ungroup}} 버튼을 클릭하세요.
+
+집이 하나의 바디라면 먼저 지붕을 떼어 냅니다. {{ui:split.orientation}} 항목을 **Z**로 설정하고 평면을 지붕 바로 아래로 옮겨 분할하세요. 그런 다음 아래쪽 부분만 선택해 원하는 위치에서 분할하세요. 첫 번째 절단을 가로지르는 두 번째 절단을 하려면 양쪽 절반을 모두 선택하세요.
+
+자세히 보기: [분할](chapter:solids-and-holes#splitting)
+
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?
 
 {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}, {{ui:split.connectors.snaps}}에서는 핀, 턱, 혀 또는 날개가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈 또는 슬롯은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.
@@ -475,6 +521,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 셰이프 라이브러리({{ui:library.section.vessels}})에서 {{ui:shape.loft}}를 고르세요. 두 윤곽을 모두 {{ui:loft.round}}로 설정하고, 아래와 위에 각각 너비와 길이(두 지름)를 주고, 높이와 {{ui:prop.loftWall}}(예: 3 mm)를 설정하면 양 끝이 열린 관이 됩니다. {{ui:prop.loftTopWall}}은 위쪽에 따로 벽 두께를 주고, 위쪽의 이동과 기울기는 주둥이처럼 옆으로 기울이며, {{ui:prop.loftSegments}}는 얼마나 둥글게 만들지 정합니다.
 
 자세히 보기: [로프트](chapter:threads-and-mechanics#loft)
+
+### 열리는 달걀에 보로노이 패턴을 넣으려면 어떻게 하나요?
+
+{{ui:shape.egg}}을 배치하고 {{ui:prop.eggParts}}에서 경첩, 나사, 끼우기, 클릭, 또는 깨진 반쪽을 선택한 다음 달걀 설정에서 바로 {{ui:shell.openWall}}을 켜세요. 반쪽은 이미 속이 비어 있으므로 {{ui:editor.tool.hollow}}는 필요하지 않습니다. 접합부 링, 결합부, 경첩 마디, 탭, 평평한 바닥, 끈 구멍은 그대로 유지되며 {{ui:shell.openWallSupportFree}}가 기본으로 켜져 서포트 없이 출력됩니다.
+
+자세히 보기: [달걀](chapter:shapes#egg)
 
 ### 원기둥에 감싼 뒤에 텍스트를 바꾸려면 어떻게 하나요?
 
@@ -518,6 +570,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 도형 라이브러리를 인쇄할 수 있나요?
+
+네. [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance) 섹션에 라이브러리의 모든 도형이 섹션별로 그림과 이름과 함께 정리되어 있습니다. 위의 버튼을 누르면 이 목록만 따로 인쇄하거나 PDF로 저장할 수 있으며, 각 도형 아래에는 메모를 적을 수 있는 줄이 표시됩니다.
+
+자세히 보기: [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?
@@ -544,7 +602,7 @@ layerling의 3MF에는 자체 플레이트가 들어 있지 않습니다. Bambu 
 그 외 다른 두 색상은 {{ui:export.colors.combine}} 항목에서 합칠 수 있습니다. 사라질 색상과 대신 적용될 색상을 선택하세요. 거의 다 덮어 칠했는데 마지막으로 남은 작은 점들 때문에 별도 필라멘트로 잡히는 색상도 이 방법으로 정리할 수 있습니다.
 이미 열려 있는 Bambu Studio 프로젝트로 3MF를 가져오나요? 그러면 Bambu Studio는 프로젝트의 필라멘트를 그대로 두고 칠해진 면을 파일의 번호로 칠합니다. 파일에서 필라멘트 2인 분홍색은 프로젝트의 필라멘트 2로 들어옵니다. 그러니 내보내기 창에서 각 색에 프린터에서 그 색이 들어 있는 필라멘트 번호를 고르세요. 디자인이 이 번호를 기억합니다. 어떤 색도 쓰지 않는 번호는 파일에서 사용하지 않는 필라멘트가 되고, {{ui:export.colors.renumber}}로 색을 원래 순서로 되돌립니다.
 
-Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라이서를 쓴다면, 모든 부품을 선택한 뒤 {{ui:editor.tool.group}} 버튼을 클릭하고 {{ui:inspector.multicolor}} 옵션을 켠 다음([[Shift+M]]) 다시 3MF로 내보내세요. 평평한 색 층이 겹쳐 있다면 별도의 바디나 묶음으로 두는 편이 좋습니다. 그룹에서는 슬라이서에서 색이 아래 층으로 번질 수 있습니다.
+Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라이서를 쓴다면, 모든 부품을 선택한 뒤 {{ui:editor.tool.group}} 버튼을 클릭하고 {{ui:inspector.multicolor}} 옵션을 켠 다음([[Shift+M]]) 다시 3MF로 내보내세요. 평평한 색 층이 겹쳐 있다면 별도의 바디나 묶음으로 두는 편이 좋습니다. 그룹에서는 슬라이서에서 색이 아래 층으로 번질 수 있습니다. STL에는 색상이 전혀 저장되지 않습니다. PrusaSlicer 2.9는 3MF 페인트 색상(최대 15색)을 읽지만, Cura는 3MF 색상을 무시하므로 레이어 높이별 색상 변경이나 색상별 개별 파일이 필요합니다.
 
 자세히 보기: [여러 색상으로 칠하기](chapter:shapes#painting-in-several-colours)
 
@@ -584,17 +642,42 @@ layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품�
 
 자세히 보기: [유격 확인](chapter:measuring-and-notes#checking-clearance)
 
+
+### 상자를 이미 수정한 뒤에 뚜껑을 바꾸려면 어떻게 하나요?
+
+상자 또는 상자가 들어 있는 그룹을 선택하고 {{ui:editor.tool.lid}} 도구를 다시 열면 기존 뚜껑 설정에서 시작합니다. {{ui:lid.slideSide}} 등 원하는 항목을 바꾸고 {{ui:lid.apply}} 버튼을 누르면 뚜껑이 그 자리에서 수정되며 구멍과 다른 부품도 그대로 유지되고 두 번째 뚜껑은 만들어지지 않습니다. 상자 자체의 그룹까지 해제한 경우에만 새 뚜껑으로 만들어집니다.
+
+자세히 보기: [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
+### 뚜껑 경첩과 걸쇠는 어떤 것을 고르는 게 좋나요?
+
+{{ui:lid.hingeStyle}} 경첩 중 {{ui:lid.hingeStyle.outside}}는 가장 넓게 열리고 핀 없는 {{ui:lid.hingeSnap}} 클립과 분할 뚜껑을 지원하며, {{ui:lid.hingeStyle.flush}}는 벽 안으로 숨겨져 약 140°까지 열리고, {{ui:lid.hingeStyle.pivot}}은 매립 뚜껑이 측면 핀으로 약 95° 회전합니다. {{ui:lid.latchStyle}} 걸쇠 중 {{ui:lid.latchStyle.draw}}가 가장 강하게 당겨 주어 {{ui:lid.gasket}}에 적합하고, {{ui:lid.latchStyle.snap}}은 별도 부품 없이 뚜껑에 바로 출력되며, 클립 걸쇠도 {{ui:lid.latchInPlace}}로 일체 출력할 수 있습니다. PLA로 출력해 자주 여닫는다면 플라스틱이 휘지 않는 {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}}, {{ui:lid.latchStyle.hook}}을 선택하세요.
+
+자세히 보기: [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)
+
 ### layerling이 부품이 프린터에 맞지 않는다고 하는 이유는 무엇인가요?
 
 부품이 빌드 플레이트 가장자리 밖으로 튀어나왔거나, 선택한 프린터가 출력할 수 있는 높이보다 크기 때문입니다. 이는 안내용 알림일 뿐이므로 닫고 계속 작업할 수 있습니다. 설정에서 사용 중인 프린터를 선택하거나, 너무 큰 부품은 {{ui:editor.tool.split}} 도구로 나누세요.
 
 자세히 보기: [출력 영역에 맞지 않을 때](chapter:printing#when-something-does-not-fit)
 
+### 서랍과 프린터 크기에 맞춰 Gridfinity 베이스플레이트를 맞추고 분할하려면 어떻게 하나요?
+
+{{ui:workspace.title}}에서 프린터를 선택하고 {{ui:prop.gridfinityLargePlate}}를 켠 뒤(최대 16 × 16칸) {{ui:prop.gridfinityDrawerWidth}}와 {{ui:prop.gridfinityDrawerDepth}}에 서랍 내부 치수를 입력하면 42 mm 단위와 여백 테두리(0.5 mm 여유 제외)로 채워집니다. 이어서 {{ui:inspector.gridfinitySplit}}을 클릭하면 프린터 베드에 맞는 최소 조각 수로 셀 선을 따라 분할하고, {{ui:prop.gridfinitySwallowtail}} 키, {{ui:prop.gridfinityClipNotches}} 클립 또는 별도 부품이 없는 {{ui:prop.gridfinityPuzzle}} 탭으로 연결합니다. {{ui:inspector.gridfinitySplitOwnPlates}}를 체크하면 각 조각을 별도 빌드 플레이트에 배치하며, 제공되는 경우 {{ui:inspector.gridfinitySplitStaggered}}나 {{ui:inspector.gridfinitySplitStrips}}도 켤 수 있습니다.
+
+자세히 보기: [Gridfinity](chapter:threads-and-mechanics#gridfinity)
+
 ### 출력물 옆면의 구멍 윗부분이 처지는 이유는 무엇인가요?
 
 수평으로 놓인 구멍은 윗부분을 브리지로 건너뛰어 출력해야 하므로 필라멘트가 아래로 처지게 됩니다. 위쪽이 뾰족한 구멍을 사용하면 모든 레이어가 바로 아래 레이어 위에 얹히므로 처짐을 피할 수 있습니다. 단일 구멍에는 {{ui:shape.teardrop}} 도형을 추가해 구멍으로 만든 뒤 부품과 그룹화하세요. 구멍이 여러 개일 때는 {{ui:holePattern.title}} 도구를 열고 {{ui:holePattern.form}} 항목에서 {{ui:holePattern.form.teardrop}} 옵션을 선택하세요.
 
 자세히 보기: [물방울 구멍](chapter:threads-and-mechanics#teardrop-hole)
+
+### 금형 도구에서 언더컷 경고가 뜨는 이유는 무엇이며 어떻게 해결하나요?
+
+언더컷은 분할선 위쪽이 아래쪽보다 넓어 단단한 주물이 단단한 금형에서 빠지지 못하는 부분입니다. {{ui:editor.tool.mold}}는 언더컷을 빨간색으로 표시하고 {{ui:mold.direction.auto}}가 언더컷이 가장 적은 열림 방향을 고릅니다({{ui:mold.direction.free}}로 자유롭게 기울일 수도 있음). {{ui:mold.kind.twoPart}}가 여전히 걸린다면 {{ui:mold.parting}}을 가장 넓은 곳으로 옮기거나 모델을 회전하고, 사방에 오목부가 있으면 {{ui:mold.pieces.four}}로 바꾸거나 유연한 실리콘 금형({{ui:mold.kind.box}} 또는 {{ui:mold.kind.skin}})을 선택하세요.
+
+자세히 보기: [몰드 및 금형](chapter:edges-and-hollowing#molds-and-dies)
 
 ## layerling 소개
 
@@ -629,6 +712,6 @@ layerling은 계정 없이 사용할 수 있는 AGPL-3.0 라이선스 기반의 
 
 ### layerling 로고는 어디에서 내려받나요?
 
-심볼 마크, 밝은 배경과 어두운 배경용 워드마크, 앱 아이콘은 [로고 페이지](/logos.html?lang=ko)에서 SVG, 투명 PNG, 하나의 ZIP 파일로 받을 수 있습니다. layerling을 다루는 영상, 튜토리얼, 글, 포럼 게시물에 자유롭게 사용하세요.
+심볼 마크, 밝은 배경과 어두운 배경용 워드마크, 앱 아이콘은 [로고 페이지](/logos.html?lang=ko)에서 SVG, 투명 PNG, 하나의 ZIP 파일로 받을 수 있습니다. layerling을 다루는 영상, 튜토리얼, 글, 포럼 게시물에 자유롭게 사용하세요. 같은 페이지에 MakerWorld 등에 쓸 수 있는 프로필 배너와 모델 사진 모서리에 넣는 “Made in layerling.com” 배지도 있습니다.
 
 자세히 보기: [도움말 및 피드백](chapter:offline-and-install#help-and-feedback)

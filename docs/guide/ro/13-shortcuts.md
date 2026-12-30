@@ -46,6 +46,8 @@ O tastă pe care editorul o folosește deja, una pe care browserul și-o rezerv�
 
 ## Ajutorul interactiv
 
+= Fă clic pe orice buton, câmp sau mâner pentru a vedea o scurtă explicație și a deschide secțiunea din ghid ([[Shift]]+[[F1]]).
+
 Nu găsești unde să citești despre un buton sau un câmp? Lasă programul să te ducă acolo. Fă clic pe semnul întrebării din zona {{ui:editor.group.help}} sau apasă [[Shift]]+[[F1]]. Cursorul se transformă într-un semn de întrebare, iar tot ce se află sub el este conturat.
 
 - Fă clic pe un buton, un câmp, un comutator, un mâner, un grup din panglică sau bara de titlu a unei ferestre. Elementul **nu** face ce face în mod obișnuit. În schimb se deschide o fereastră mică, cu numele elementului, un scurt rezumat al părții din acest ghid care îl privește, până la alte două locuri care îl menționează și {{ui:interactiveHelp.open}}.

@@ -1,6 +1,6 @@
 ---
 title: Instalace, práce bez internetu a vlastní hosting
-summary: Spouštění Layerlingu jako běžné aplikace, práce bez připojení a provoz na vlastním počítači či serveru.
+summary: Spouštění layerlingu jako běžné aplikace, práce bez připojení a provoz na vlastním počítači či serveru.
 ---
 
 ## Instalace jako aplikace

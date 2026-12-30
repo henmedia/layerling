@@ -1098,6 +1098,11 @@ html[data-theme="dark"] .dashboard-trademark {
   align-self: center;
 }
 
+.toolbar-title-row-actions .toolbar-title-settings {
+  width: 32px;
+  height: 32px;
+}
+
 .dashboard-topbar-actions .language-switch,
 .dashboard-topbar-actions .theme-switch,
 .toolbar-title-row-actions .language-switch,
@@ -1232,7 +1237,7 @@ html[data-theme="dark"] .dashboard-trademark {
 }
 
 .theme-dropdown-item.active {
-  color: #cf710f;
+  color: #a85905;
   background: #faf4eb;
   font-weight: 750;
 }
@@ -1639,7 +1644,8 @@ a.install-app-hint-button {
   position: fixed;
   bottom: calc(52px + var(--plate-bar-room, 0px));
   left: 50%;
-  z-index: 55;
+  /* Below workspace modals (30) and tool panels (46) so the hint never blocks settings or tools. */
+  z-index: 25;
   width: min(680px, calc(100vw - 32px));
   margin: 0;
   transform: translateX(-50%);
@@ -1707,6 +1713,24 @@ a.install-app-hint-button {
   border-radius: 6px;
 }
 
+.tool-card-picture-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 136px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: #f6f1e7;
+}
+
+.tool-card-picture-icon img {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
 /* On a tablet over https both cards can float at once (install and tablet): the tablet card steps up. */
 body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install-app-hint-floating.tablet-hint {
   bottom: calc(230px + var(--plate-bar-room, 0px));
@@ -1717,15 +1741,23 @@ body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install
     left: 16px;
     transform: none;
     width: calc(100vw - 32px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
   }
 
   .install-app-hint {
     flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .install-app-hint-text {
+    flex: 1 1 160px;
   }
 
   .install-app-hint-actions {
     order: 3;
-    margin-left: 56px;
+    margin-left: 0;
+    width: 100%;
   }
 }
 
@@ -3146,6 +3178,52 @@ html[data-theme="dark"] .height-colours-swatch {
   box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
 }
 
+/* Checkboxes in "New design from selection" (#3191): below the name input, matching the backup-settings option. */
+.new-from-selection-dialog > label {
+  padding-bottom: 12px;
+}
+
+.new-from-selection-options {
+  display: grid;
+  gap: 8px;
+  padding: 0 18px 16px;
+}
+
+.new-from-selection-option {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  color: #48331d;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.new-from-selection-option.disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.new-from-selection-dialog .new-from-selection-option input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 2px 0 0;
+  border-radius: 3px;
+  accent-color: #d07415;
+}
+
+.new-from-selection-option-note {
+  margin: -2px 0 0 25px;
+  padding: 0;
+  color: #6c5640;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
 /* The description of a design (Discussion #2278): a few lines, so a box that grows downwards. The window
    scrolls where the page is lower than it: on a phone held sideways, or with the box pulled larger. */
 .dashboard-description-dialog {
@@ -3600,7 +3678,7 @@ html[data-theme="dark"] .dashboard-description-hint {
 
 .edge-modifier-header span {
   margin-top: 2px;
-  color: #937e68;
+  color: var(--muted-strong);
   font-size: 11px;
 }
 
@@ -3648,7 +3726,7 @@ html[data-theme="dark"] .dashboard-description-hint {
 
 .edge-modifier-selection-help {
   margin: 11px 0 8px;
-  color: #867360;
+  color: var(--muted-strong);
   font-size: 11px;
   line-height: 1.35;
 }
@@ -3683,7 +3761,7 @@ html[data-theme="dark"] .dashboard-description-hint {
 }
 
 .edge-modifier-footer .primary:hover:not(:disabled) {
-  background: #b9620c;
+  background: #9c4f04;
 }
 
 .edge-modifier-quick-actions button.active,
@@ -3706,7 +3784,7 @@ html[data-theme="dark"] .edge-modifier-field.tool-roles button:hover:not(:disabl
 }
 
 html[data-theme="dark"] .edge-modifier-footer .primary:hover:not(:disabled) {
-  background: #d98021;
+  background: #b65e08;
 }
 
 html[data-theme="dark"] .edge-modifier-quick-actions button.active,
@@ -3764,6 +3842,32 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   border: 1px solid #d8c8b7;
   border-radius: 7px;
   cursor: pointer;
+}
+
+.shell-opening-options button:focus-visible {
+  outline: 2px solid var(--accent, #d97813);
+  outline-offset: 2px;
+}
+
+/* Five fillet shapes in the narrow edge panel: flex wrap keeps words intact with even spacing. */
+.shell-opening-options.fillet-shape-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shell-opening-options.fillet-shape-options button {
+  flex: 1 0 auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+@media (pointer: coarse) {
+  .shell-opening-options.fillet-shape-options button {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
 }
 
 /* The punch's three axes side by side. */
@@ -4012,13 +4116,13 @@ html[data-theme="dark"] .model-scale-result {
 .shell-openings-summary {
   display: block;
   margin-top: 6px;
-  color: #8a7560;
+  color: var(--muted-strong);
   font-size: 12px;
   font-weight: 500;
 }
 
 html[data-theme="dark"] .shell-openings-summary {
-  color: #a8957f;
+  color: var(--muted-strong);
 }
 
 /* Both classes: .edge-modifier-field comes later and would turn the row back into a block, so the box sat against its label (#1536). */
@@ -4663,8 +4767,8 @@ html[data-theme="dark"] .cable-channel-status.warning {
   align-items: center;
   gap: 6px;
   color: white;
-  background: #cc7011;
-  border-color: #b35f07;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .edge-modifier-footer .primary:disabled {
@@ -4738,7 +4842,7 @@ html[data-theme="dark"] .cable-channel-status.warning {
 
 .split-panel-header span {
   margin-top: 2px;
-  color: #937e68;
+  color: var(--muted-strong);
   font-size: 11px;
 }
 
@@ -4988,8 +5092,8 @@ html[data-theme="dark"] .cable-channel-status.warning {
 
 .split-panel-footer .primary {
   color: white;
-  background: #cc7011;
-  border-color: #b35f07;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .split-panel-footer button:disabled,
@@ -5150,7 +5254,7 @@ html[data-theme="dark"] .cable-channel-status.warning {
   height: calc(27px * var(--toolbar-scale));
 }
 
-.sketch-command-button:hover:not(:disabled) {
+.sketch-command-button:hover:not(:disabled):not(.disabled) {
   color: #5d3b17;
   background: #f7f3eb;
   border-color: #e3c8ad;
@@ -5186,7 +5290,7 @@ html[data-theme="dark"] .cable-channel-status.warning {
 }
 
 .toolbar-icon:not(.disabled):hover .sketch-reference-icon,
-.sketch-command-button:hover:not(:disabled) .sketch-reference-icon {
+.sketch-command-button:hover:not(:disabled):not(.disabled) .sketch-reference-icon {
   filter: contrast(1.08) brightness(0.95);
   opacity: 1;
 }
@@ -5256,12 +5360,13 @@ html[data-theme="dark"] .cable-channel-status.warning {
   }
 }
 
-/* Back to the start page, before the tabs (Stefan, 29.10.2026). */
-.toolbar-title-home {
+/* Back to the start page, and starting a new design, before the tabs (Stefan, 29.10.2026; Discussion #3185). */
+.toolbar-title-home,
+.toolbar-title-new {
   display: grid;
   flex: 0 0 auto;
   width: 44px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   place-items: center;
   color: #634729;
   background: transparent;
@@ -5270,16 +5375,23 @@ html[data-theme="dark"] .cable-channel-status.warning {
   cursor: pointer;
 }
 
-.toolbar-title-home svg {
+.toolbar-title-new {
+  margin-inline-start: 2px;
+}
+
+.toolbar-title-home svg,
+.toolbar-title-new svg {
   width: 30px;
   height: 30px;
 }
 
-.toolbar-title-home:hover:not(:disabled) {
+.toolbar-title-home:hover:not(:disabled),
+.toolbar-title-new:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.58);
 }
 
-.toolbar-title-home:disabled {
+.toolbar-title-home:disabled,
+.toolbar-title-new:disabled {
   cursor: default;
   opacity: 0.35;
 }
@@ -5422,12 +5534,14 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
     display: none;
   }
 
-  .toolbar-title-row .toolbar-title-home {
+  .toolbar-title-row .toolbar-title-home,
+  .toolbar-title-row .toolbar-title-new {
     width: 34px;
-    margin-left: 2px;
+    margin-inline-start: 2px;
   }
 
-  .toolbar-title-row .toolbar-title-home svg {
+  .toolbar-title-row .toolbar-title-home svg,
+  .toolbar-title-row .toolbar-title-new svg {
     width: 24px;
     height: 24px;
   }
@@ -5493,9 +5607,10 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
     margin-right: 0;
   }
 
-  .toolbar-title-row .toolbar-title-home {
+  .toolbar-title-row .toolbar-title-home,
+  .toolbar-title-row .toolbar-title-new {
     width: 30px;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .toolbar-title-row .toolbar-workspace-tabs {
@@ -6365,6 +6480,14 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   pointer-events: none;
 }
 
+/* A shape of several colours has a picture in those: it covers the grey one, which stays for "Shapes in colour" off. */
+.shape-menu-item .shape-menu-thumb.own-colors::after {
+  background: var(--shape-icon) center / contain no-repeat;
+  -webkit-mask: none;
+  mask: none;
+  mix-blend-mode: normal;
+}
+
 /* A building part's tile stands for its whole style: the number of parts in it sits on the picture's corner
    (Issue #2510), so the nine tiles do not read as nine parts. Inside the picture it stays with "icons only" too. */
 .shape-menu-item .shape-menu-thumb .shape-menu-count {
@@ -6637,7 +6760,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   position: fixed;
   top: calc(var(--editor-toolbar-height) + 8px);
   right: 18px;
-  z-index: 44;
+  z-index: 48;
   width: 322px;
   color: #573f25;
   background: #fff;
@@ -6925,7 +7048,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   position: absolute;
   top: 3px;
   bottom: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: calc((100% - 6px) / 9);
   content: "";
   background: #fff;
@@ -6935,36 +7058,68 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   transition: transform 180ms ease;
 }
 
-.export-format-slider[data-format="3mf"]::before {
+.export-format-slider[data-format="stl"]::before {
   transform: translateX(100%);
 }
 
-.export-format-slider[data-format="obj"]::before {
+.export-format-slider[data-format="3mf"]::before {
   transform: translateX(200%);
 }
 
-.export-format-slider[data-format="step"]::before {
+.export-format-slider[data-format="obj"]::before {
   transform: translateX(300%);
 }
 
-.export-format-slider[data-format="svg"]::before {
+.export-format-slider[data-format="step"]::before {
   transform: translateX(400%);
 }
 
-.export-format-slider[data-format="dxf"]::before {
+.export-format-slider[data-format="svg"]::before {
   transform: translateX(500%);
 }
 
-.export-format-slider[data-format="png"]::before {
+.export-format-slider[data-format="dxf"]::before {
   transform: translateX(600%);
 }
 
-.export-format-slider[data-format="lyl"]::before {
+.export-format-slider[data-format="png"]::before {
   transform: translateX(700%);
 }
 
 .export-format-slider[data-format="drawing"]::before {
   transform: translateX(800%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="stl"]::before {
+  transform: translateX(-100%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="3mf"]::before {
+  transform: translateX(-200%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="obj"]::before {
+  transform: translateX(-300%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="step"]::before {
+  transform: translateX(-400%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="svg"]::before {
+  transform: translateX(-500%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="dxf"]::before {
+  transform: translateX(-600%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="png"]::before {
+  transform: translateX(-700%);
+}
+
+html[dir="rtl"] .export-format-slider[data-format="drawing"]::before {
+  transform: translateX(-800%);
 }
 
 .export-format-slider button {
@@ -6973,7 +7128,7 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 0 5px;
+  padding: 0 2px;
   color: #73604c;
   font-size: 11px;
   font-weight: 600;
@@ -7176,6 +7331,9 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
 }
 
 .export-dialog-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -7736,7 +7894,7 @@ html[data-theme="dark"] .import-option {
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
-  background: #d9730d;
+  background: #b05a06;
   border: 2px solid #fffaf2;
   border-radius: 999px;
   box-shadow: 0 1px 3px rgba(60, 40, 10, 0.35);
@@ -7745,7 +7903,7 @@ html[data-theme="dark"] .import-option {
 
 .visibility-hidden-badge:hover,
 .visibility-hidden-badge:focus-visible {
-  background: #b45a0c;
+  background: #9c4f04;
 }
 
 html[data-theme="dark"] .visibility-hidden-badge {
@@ -7827,6 +7985,12 @@ html[data-theme="dark"] .visibility-hidden-badge {
   white-space: nowrap;
 }
 
+.dashboard-legal.editor-legal a.dashboard-legal-sponsor {
+  margin-block: 0;
+  padding: 2px 10px;
+  line-height: 1.15;
+}
+
 @media (max-width: 900px) {
   .dashboard-legal.editor-legal {
     padding: 0 10px;
@@ -7842,10 +8006,25 @@ html[data-theme="dark"] .visibility-hidden-badge {
      of hard-clipping the pill or truncating the version number (e.g. v1.2...). */
   .dashboard-legal.editor-legal a.dashboard-legal-sponsor {
     flex: 0 0 auto;
-    padding: 4px 9px;
+    padding: 2px 9px;
   }
 
   .dashboard-legal.editor-legal .dashboard-legal-group:last-child {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-legal.editor-legal {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dashboard-legal.editor-legal .dashboard-legal-group {
+    flex: 0 0 auto;
+  }
+
+  .dashboard-legal.editor-legal .dashboard-legal-group a {
     flex: 0 0 auto;
   }
 }
@@ -7928,7 +8107,7 @@ html[data-theme="dark"] .visibility-hidden-badge {
   z-index: 9;
   padding: 4px 10px;
   color: #ffffff;
-  background: #37a95b;
+  background: #1f7a3c;
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(25, 64, 43, 0.2);
   font-size: 11px;
@@ -7998,7 +8177,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
   }
 }
 
-.sketch-sweep-end-size {
+.sketch-sweep-end-size,
+.sketch-extrude-height {
   display: inline-flex;
   gap: 4px;
   align-items: center;
@@ -8006,7 +8186,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
   white-space: nowrap;
 }
 
-.sketch-sweep-end-size input {
+.sketch-sweep-end-size input,
+.sketch-extrude-height input {
   width: 4.5em;
   padding: 1px 4px;
   color: #1f2a24;
@@ -8017,7 +8198,8 @@ html[data-theme="dark"] .visibility-hidden-badge {
   text-align: right;
 }
 
-.sketch-sweep-end-size input[aria-invalid="true"] {
+.sketch-sweep-end-size input[aria-invalid="true"],
+.sketch-extrude-height input[aria-invalid="true"] {
   color: #b3261e;
 }
 
@@ -8835,6 +9017,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   /* Along a path the badge has three fields and goes on in a second row here. */
   .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions,
   .sketch-workspace-stage .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .axis-lock-badge {
+    top: 112px;
+    top: max(112px, calc(var(--sketch-badge-bottom, 0px) + 6px));
+  }
+
+  /* Extrude shows the operation switch plus the height field and can wrap into a second row here too. */
+  .sketch-mode-badge:has(.sketch-extrude-height) ~ .sketch-point-actions,
+  .sketch-workspace-stage .sketch-mode-badge:has(.sketch-extrude-height) ~ .axis-lock-badge {
     top: 112px;
     top: max(112px, calc(var(--sketch-badge-bottom, 0px) + 6px));
   }
@@ -9800,7 +9989,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 }
 
 .print-check-nozzle-field span {
-  color: #8a7560;
+  color: var(--muted-strong);
   font-size: 11px;
   font-weight: 600;
 }
@@ -9808,7 +9997,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 .print-check-nozzle-hint {
   display: block;
   margin-top: 6px;
-  color: #867360;
+  color: var(--muted-strong);
   font-size: 11px;
   font-weight: 500;
 }
@@ -9822,7 +10011,7 @@ html[data-theme="dark"] .inspector-bundle-note {
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-  color: #867360;
+  color: var(--muted-strong);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.35;
@@ -9877,6 +10066,18 @@ html[data-theme="dark"] .inspector-bundle-note {
 
 .print-check-row .clearance-row-text .print-check-meaning {
   color: #8a5a1c;
+}
+
+.print-check-row .clearance-row-text .print-check-repair-note {
+  color: #6b4b22;
+  font-size: 11px;
+}
+
+.print-check-row-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
 }
 
 .print-check-show {
@@ -13322,6 +13523,130 @@ html[data-theme="dark"] .property-defaults-actions button {
   transform: translateY(-3px);
 }
 
+/* Step buttons (− and +) beside a property's number field (Discussion #3209). */
+.range-property-header.has-step-buttons {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.range-property-header.has-step-buttons .range-property-name {
+  flex: 1 1 min-content;
+  /* A long name wraps the buttons to the next line instead of breaking inside a word, while still breaking words wider than the panel. */
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.range-value-stepper {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  margin-inline-start: auto;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid #d8c9ba;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 1px rgba(65, 46, 25, 0.04);
+  overflow: hidden;
+}
+
+.range-value-stepper:focus-within {
+  border-color: #c3792d;
+  box-shadow: 0 0 0 3px rgba(161, 83, 0, 0.14);
+}
+
+.range-value-stepper .range-value-control {
+  min-width: 0;
+  min-height: 29px;
+  padding: 0 5px;
+  gap: 3px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.range-value-stepper .range-value-control:focus-within {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.range-value-stepper .range-value-control input {
+  width: 58px;
+}
+
+.range-step-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 26px;
+  min-height: 29px;
+  padding: 0;
+  color: #6b5640;
+  background: #f8f4ee;
+  border: 0;
+  font: 700 15px/1 var(--font-ui);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+
+.range-step-decrease {
+  border-inline-end: 1px solid #e2d5c7;
+}
+
+.range-step-increase {
+  border-inline-start: 1px solid #e2d5c7;
+}
+
+.range-step-button:hover:not(:disabled) {
+  color: #4b3825;
+  background: #f0e5d7;
+}
+
+.range-step-button:active:not(:disabled) {
+  color: #3d2c1b;
+  background: #e6d4be;
+}
+
+.range-step-button:disabled {
+  color: #b7a896;
+  background: #faf7f3;
+  cursor: default;
+}
+
+@media (pointer: coarse), (any-pointer: coarse) {
+  .range-step-button {
+    min-width: 34px;
+    min-height: 34px;
+    font-size: 17px;
+  }
+
+  .range-value-stepper .range-value-control {
+    min-height: 34px;
+  }
+
+  .range-value-stepper .range-value-control input {
+    height: 34px;
+  }
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .range-step-button {
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 17px;
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .range-value-stepper .range-value-control {
+  min-height: 34px;
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .range-value-stepper .range-value-control input {
+  height: 34px;
+}
+
 .edge-modifier-slider.range-property {
   margin-top: 12px;
   color: #6e5841;
@@ -13342,9 +13667,90 @@ html[data-theme="dark"] .property-defaults-actions button {
   border-color: #c4ad96;
 }
 
+.edge-modifier-slider .range-value-stepper .range-value-control {
+  min-width: 0;
+  border-color: transparent;
+}
+
 .edge-modifier-slider .range-value-control input {
   width: 50px;
   font-size: 13px;
+}
+
+.split-position-control > span.has-step-buttons {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.split-position-control > span.has-step-buttons > strong {
+  flex: 1 1 min-content;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 0;
+  overflow-wrap: break-word;
+}
+
+.split-position-control .range-value-stepper .split-position-value {
+  gap: 3px;
+  padding: 0 5px;
+}
+
+.split-position-control .range-value-stepper .split-position-value input {
+  width: 56px;
+  height: 29px;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.split-position-control .range-value-stepper .split-position-value small {
+  min-width: 0;
+}
+
+.mesh-compare-field-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mesh-compare-field .range-value-stepper .mesh-compare-field-box {
+  gap: 3px;
+  padding: 0 5px;
+}
+
+.mesh-compare-field .range-value-stepper .mesh-compare-field-box input {
+  width: 48px;
+  height: 29px;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.section-slider-head.has-step-buttons {
+  flex-wrap: wrap;
+}
+
+.section-slider-head .range-value-stepper .section-number-wrap {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0 4px;
+}
+
+@media (pointer: coarse), (any-pointer: coarse) {
+  .split-position-control .range-value-stepper .split-position-value input,
+  .mesh-compare-field .range-value-stepper .mesh-compare-field-box input {
+    height: 34px;
+  }
+}
+
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .split-position-control .range-value-stepper .split-position-value input,
+html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .mesh-compare-field .range-value-stepper .mesh-compare-field-box input {
+  height: 34px;
 }
 
 .edge-modifier-slider .range-value-unit {
@@ -13693,8 +14099,8 @@ html[data-theme="dark"] .property-defaults-actions button {
 
 .mesh-compare-actions .primary {
   color: #ffffff;
-  background: #cc7011;
-  border-color: #b35f07;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .mesh-compare-actions .primary:disabled {
@@ -13846,13 +14252,24 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   display: grid;
 }
 
-/* The vase's drawing boards (card Draw): the vase tool's boards, in the editor's colours. */
+/* The vase's drawing boards (card Draw): the vase tool's boards, with the look of the sketch's sheet, the colours picked
+   for it in the settings included (Discussion #3091). */
 .vase-drawing {
   --accent: var(--primary);
-  --surface: #fffdf9;
-  --grid: #e6d6b0;
-  --grid-major: #c9a45a;
-  --label: #8a7a66;
+  --surface: var(--sketch-plate, #f5f0e7);
+  --grid: var(--sketch-grid-minor, rgba(223, 136, 43, 0.46));
+  --grid-major: var(--sketch-grid-major, rgba(161, 102, 39, 0.68));
+  --zero-x: var(--sketch-grid-axis, #b56817);
+  --zero-y: var(--sketch-grid-axis, #b56817);
+  --revolve: #c838bc;
+  --revolve-text: #9e2996;
+  --line: #603c17;
+  --fill: rgba(199, 128, 52, 0.2);
+  --knob: #ffffff;
+  --knob-edge: #5c3914;
+  --knob-sel: #ffb24b;
+  --bend: #079bc6;
+  --label: #725b43;
   --field-edge: var(--border-strong);
   --vz-height: 300px;
 }
@@ -14122,15 +14539,15 @@ html[data-theme="dark"] .text-layers-body .text-layers-names textarea {
   min-height: 44px;
   margin: 0 10px;
   color: #ffffff;
-  background: #e0821f;
-  border-color: #c96f12;
+  background: #b05a06;
+  border-color: #9c4f04;
   font-size: 15px;
 }
 
 .shape-inspector .name-tag-start .name-tag-start-button:hover:not(:disabled) {
   color: #ffffff;
-  background: #c96f12;
-  border-color: #a85b0c;
+  background: #9c4f04;
+  border-color: #844103;
 }
 
 .shape-inspector .name-tag-hint {
@@ -14138,7 +14555,7 @@ html[data-theme="dark"] .text-layers-body .text-layers-names textarea {
   align-items: flex-start;
   gap: 6px;
   margin: 0 12px;
-  color: #8d7b68;
+  color: var(--muted-strong);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
@@ -14269,7 +14686,7 @@ html[data-theme="dark"] .skadis-hook-mark-peg {
 }
 
 .shape-inspector .tag-side-switch button.active {
-  background: #e58a2a;
+  background: #b05a06;
   color: #fff;
 }
 
@@ -14592,8 +15009,8 @@ html[data-theme="dark"] .name-tag-color-pick {
 
 .name-tag-sides button.active {
   color: #ffffff;
-  background: #e0821f;
-  border-color: #c96f12;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 /* A choice that does nothing now (a letter edge on an inlaid tag, #215; too long a text) is greyed out. */
@@ -14664,7 +15081,7 @@ html[data-theme="dark"] .name-tag-sides button {
 
 html[data-theme="dark"] .name-tag-sides button.active {
   color: #ffffff;
-  background: #c96f12;
+  background: #b05a06;
   border-color: #e0821f;
 }
 
@@ -14674,14 +15091,14 @@ html[data-theme="dark"] .name-tag-more {
 
 html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button {
   color: #ffffff;
-  background: #c96f12;
-  border-color: #e0821f;
+  background: #b05a06;
+  border-color: #c96f12;
 }
 
 html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button:hover:not(:disabled) {
   color: #ffffff;
-  background: #e0821f;
-  border-color: #f0a65a;
+  background: #b65e08;
+  border-color: #e0821f;
 }
 
 /* Across the whole row, as under the number fields: under the field alone it was a narrow column (Discussion #1614). */
@@ -14925,7 +15342,7 @@ html[data-theme="dark"] .font-picker-option.action {
   gap: 6px;
   height: 31px;
   padding: 0 12px;
-  color: #9a8874;
+  color: var(--muted-strong);
   background: #fff;
   border: 1px solid #daccbe;
   border-radius: 999px;
@@ -16130,7 +16547,7 @@ html[data-theme="dark"] .snap-menu .snap-menu-title .snap-units button[aria-pres
   min-width: 0;
   height: 38px;
   overflow: hidden;
-  color: #97846f;
+  color: var(--muted-strong);
   background: #fbf8f4;
   border: 1px solid #d9cdbf;
   border-radius: 8px;
@@ -17029,18 +17446,56 @@ html[data-theme="dark"] .workspace-reset-row button {
   }
 
   .workspace-modal {
-    padding-top: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
   }
 
   .workspace-modal-card {
+    display: flex;
+    flex-direction: column;
     width: calc(100vw - 16px);
     height: 100%;
     max-height: 100%;
   }
 
+  .workspace-modal-header {
+    flex: 0 0 auto;
+    min-height: 48px;
+    height: auto;
+  }
+
+  /* On phones (e.g. 375x667), the two-row category bar, profiles strip and footer otherwise leave only a narrow slit for the settings body. Keep the header pinned and scroll categories, profiles, body and footer together as one column. */
   .workspace-modal-layout {
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    height: auto;
+    overflow: hidden auto;
+  }
+
+  /* As a column the search and the categories keep their height: squeezed, they were gone. */
+  .workspace-modal-layout .workspace-settings-nav {
+    flex: 0 0 auto;
+  }
+
+  .workspace-modal-layout .workspace-modal-content {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .workspace-modal-layout .workspace-modal-body {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .workspace-modal-layout .workspace-profiles,
+  .workspace-modal-layout .workspace-modal-footer {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
   }
 
   .workspace-settings-nav {
@@ -17085,12 +17540,6 @@ html[data-theme="dark"] .workspace-reset-row button {
 
   .workspace-modal-footer {
     padding-inline: 16px;
-  }
-
-  /* Only the settings window: a tall footer scrolls inside itself instead of being cut off at the bottom (Discussion #2382). */
-  .workspace-modal-layout .workspace-modal-footer {
-    max-height: max(120px, 22vh);
-    overflow-y: auto;
   }
 
   .action-buttons button {
@@ -17201,11 +17650,7 @@ html[data-theme="dark"] {
   --toolbar-tile: #33271b;
   --toolbar-hover-bg: rgba(255, 255, 255, 0.08);
   --toolbar-hover-ring: rgba(130, 111, 90, 0.5);
-  --group-neutral: #99846f;
-}
-
-html[data-theme="dark"] .toolbar-icon.active {
-  background: color-mix(in srgb, var(--group-color) 22%, #2b2116);
+  --group-neutral: #a08a74;
 }
 
 html[data-theme="dark"] .move-dimension-line {
@@ -17567,6 +18012,14 @@ html[data-theme="dark"] .dashboard-rename-dialog > label {
   color: #d8c8b2;
 }
 
+html[data-theme="dark"] .new-from-selection-option {
+  color: #f3ede2;
+}
+
+html[data-theme="dark"] .new-from-selection-option-note {
+  color: #c9b8a3;
+}
+
 html[data-theme="dark"] .dashboard-rename-dialog input,
 html[data-theme="dark"] .dashboard-description-dialog textarea,
 html[data-theme="dark"] .dashboard-confirm-cancel,
@@ -17689,11 +18142,48 @@ html[data-theme="dark"] .toolbar-workspace-tabs button:hover {
   background: #463727;
 }
 
-html[data-theme="dark"] .toolbar-title-home {
+/* Armed toolbar tools in dark and Graphite: stronger group-tinted fill (45%)
+   plus a 2px inner ring in the group colour and white icons. Measured across
+   all group colours: >= 3:1 ring against tile, >= 4.5:1 white icon against fill. */
+html[data-theme="dark"] .toolbar-icon.active {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color) 45%, #2b2116);
+  box-shadow: inset 0 0 0 2px var(--group-color);
+}
+
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color) 50%, #2b2116);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--group-color) 82%, #ffffff);
+}
+
+html[data-theme="dark"] .toolbar-icon.active.disabled,
+html[data-theme="dark"] .toolbar-icon.active:disabled {
+  color: var(--toolbar-icon-disabled);
+  background: color-mix(in srgb, var(--group-color) 20%, #2b2116);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--group-color) 45%, #2b2116);
+  cursor: default;
+}
+
+html[data-theme="dark"] .toolbar-icon:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .toolbar-vector-art-icon {
+  color: #ffffff;
+  opacity: 1;
+}
+
+html[data-theme="dark"] .toolbar-title-home,
+html[data-theme="dark"] .toolbar-title-new {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] .toolbar-title-home:hover:not(:disabled) {
+html[data-theme="dark"] .toolbar-title-home:hover:not(:disabled),
+html[data-theme="dark"] .toolbar-title-new:hover:not(:disabled) {
   background: #463727;
 }
 
@@ -17923,6 +18413,10 @@ html[data-theme="dark"] .print-check-row .clearance-row-text .print-check-meanin
   color: #e0b27a;
 }
 
+html[data-theme="dark"] .print-check-row .clearance-row-text .print-check-repair-note {
+  color: #d8c2a5;
+}
+
 html[data-theme="dark"] .print-check-show {
   color: #ffb866;
   background: #35281b;
@@ -17960,7 +18454,7 @@ html[data-theme="dark"] .split-connector-summary {
 html[data-theme="dark"] .split-axis-control button.active,
 html[data-theme="dark"] .split-panel-footer .primary {
   color: #fff;
-  background: #cc7011;
+  background: #b05a06;
   border-color: #d07313;
 }
 
@@ -18032,6 +18526,30 @@ html[data-theme="dark"] .camera-controls button:hover {
   color: #f9f7f2;
   background: rgba(84, 66, 46, 0.9);
   border-color: #79634c;
+}
+
+/* Active toggles in the view bar (3D and sketch): keep them dark-themed with a
+   clear amber fill, 2px ring plus the view bar's 3px left accent, and crisp white
+   icons instead of inheriting the light cream ground under light beige ink. */
+html[data-theme="dark"] .camera-controls button.active:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)),
+html[data-theme="dark"] .camera-controls button[aria-pressed="true"]:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)) {
+  color: #ffffff;
+  background: color-mix(in srgb, #e68a24 42%, #281e14);
+  border-color: #ff9e2c;
+  box-shadow: inset 3px 0 0 #ff9e2c, inset 0 0 0 1px #ff9e2c;
+}
+
+html[data-theme="dark"] .camera-controls button.active:hover:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)),
+html[data-theme="dark"] .camera-controls button[aria-pressed="true"]:hover:where(:not(.section-toggle-btn, .section-axis-btn, .section-flip-btn, .section-measure-btn, .tape-delete-button)) {
+  color: #ffffff;
+  background: color-mix(in srgb, #e68a24 50%, #281e14);
+  border-color: #ffb85c;
+  box-shadow: inset 3px 0 0 #ffb85c, inset 0 0 0 1px #ffb85c;
+}
+
+html[data-theme="dark"] .camera-controls button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
 }
 
 html[data-theme="dark"] .section-tool-popover .section-toggle-btn {
@@ -18295,10 +18813,15 @@ html[data-theme="dark"] .vase-print-notes {
 }
 
 html[data-theme="dark"] .vase-drawing {
-  --surface: #2a2017;
-  --grid: #43362a;
-  --grid-major: #6e5638;
-  --label: #b39d84;
+  --surface: #3a2918;
+  --grid: rgba(153, 110, 64, 0.34);
+  --grid-major: rgba(188, 122, 52, 0.58);
+  --zero-x: #d98a38;
+  --zero-y: #d98a38;
+  /* Lighter than the sketch's: brown and dark purple hardly show on the dark sheet. */
+  --revolve-text: #e58ade;
+  --line: var(--primary);
+  --label: #c9b59c;
 }
 
 html[data-theme="dark"] .gear-type-options button {
@@ -18419,11 +18942,45 @@ html[data-theme="dark"] .shape-state-card button:not(:disabled):hover {
 
 html[data-theme="dark"] .range-value-control,
 html[data-theme="dark"] .range-value-control input,
+html[data-theme="dark"] .range-value-stepper,
 html[data-theme="dark"] .snap-select,
 html[data-theme="dark"] .shape-control-cluster button {
   color: #ede3d2;
   background: #231a11;
   border-color: #5c4b3a;
+}
+
+html[data-theme="dark"] .range-value-stepper .range-value-control {
+  background: transparent;
+  border-color: transparent;
+}
+
+html[data-theme="dark"] .range-step-button {
+  color: #dfd1bd;
+  background: #302418;
+}
+
+html[data-theme="dark"] .range-step-decrease {
+  border-inline-end-color: #4d3e30;
+}
+
+html[data-theme="dark"] .range-step-increase {
+  border-inline-start-color: #4d3e30;
+}
+
+html[data-theme="dark"] .range-step-button:hover:not(:disabled) {
+  color: #f6efe2;
+  background: #423324;
+}
+
+html[data-theme="dark"] .range-step-button:active:not(:disabled) {
+  color: #ffffff;
+  background: #52402d;
+}
+
+html[data-theme="dark"] .range-step-button:disabled {
+  color: #776654;
+  background: #271d14;
 }
 
 html[data-theme="dark"] .workspace-modal-card {
@@ -18627,7 +19184,7 @@ html[data-theme="dark"] .workspace-color-popover {
 
 html[data-theme="dark"] .workspace-color-popover-footer label,
 html[data-theme="dark"] .workspace-color-reset {
-  color: #a99179;
+  color: var(--muted-strong);
   background: #322518;
   border-color: #5d4c3b;
 }
@@ -18717,6 +19274,21 @@ html[data-theme="dark"] .sketch-grid .axis {
   stroke: #d98a38;
 }
 
+/* Normal sketch lines and previews need higher contrast on the dark sheet (Discussion #3196);
+   hover, selection, construction and bending states keep their own colours. */
+html[data-theme="dark"] .sketch-segments path:not(:hover):not(.selected):not(.construction):not(.bendable):not(.bending) {
+  stroke: #f2dfc9;
+}
+
+html[data-theme="dark"] .sketch-preview-curve {
+  stroke: #f2dfc9;
+}
+
+html[data-theme="dark"] .sketch-preview-line,
+html[data-theme="dark"] .sketch-freehand-preview {
+  stroke: #eb912e;
+}
+
 html[data-theme="dark"] .sketch-dimension-extension {
   stroke: rgba(240, 214, 186, 0.45);
 }
@@ -18751,10 +19323,29 @@ html[data-theme="dark"] .sketch-command-button.cancel {
   color: #f08d98;
 }
 
-html[data-theme="dark"] .sketch-command-button:hover:not(:disabled) {
+html[data-theme="dark"] .sketch-command-button:hover:not(:disabled):not(.disabled) {
   color: #f9f7f2;
   background: #4d3b29;
   border-color: #745d46;
+}
+
+html[data-theme="dark"] .sketch-command-button.active {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color, var(--primary)) 45%, #2b2116);
+  border-color: var(--group-color, var(--primary));
+  box-shadow: inset 0 0 0 1px var(--group-color, var(--primary));
+}
+
+html[data-theme="dark"] .sketch-command-button.active:hover:not(:disabled) {
+  color: #ffffff;
+  background: color-mix(in srgb, var(--group-color, var(--primary)) 50%, #2b2116);
+  border-color: color-mix(in srgb, var(--group-color, var(--primary)) 82%, #ffffff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--group-color, var(--primary)) 82%, #ffffff);
+}
+
+html[data-theme="dark"] .sketch-command-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
 }
 
 html[data-theme="dark"] .sketch-command-button.disabled,
@@ -18783,11 +19374,29 @@ html[data-theme="dark"] .sketch-selection-position input {
   border-color: #554438;
 }
 
-html[data-theme="dark"] .sketch-point-actions button:hover,
-html[data-theme="dark"] .sketch-point-actions button.active {
+html[data-theme="dark"] .sketch-point-actions button:hover {
   color: #f7fafc;
   background: #2d241e;
   border-color: #554438;
+}
+
+html[data-theme="dark"] .sketch-point-actions button.active {
+  color: #ffffff;
+  background: color-mix(in srgb, #f08a1a 42%, #1e1a16);
+  border-color: #ff9e2c;
+  box-shadow: inset 0 0 0 1px #ff9e2c;
+}
+
+html[data-theme="dark"] .sketch-point-actions button.active:hover:not(:disabled) {
+  color: #ffffff;
+  background: color-mix(in srgb, #f08a1a 50%, #1e1a16);
+  border-color: #ffb85c;
+  box-shadow: inset 0 0 0 1px #ffb85c;
+}
+
+html[data-theme="dark"] .sketch-point-actions button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
 }
 
 html[data-theme="dark"] .sketch-point-divider {
@@ -18860,6 +19469,45 @@ html[data-theme="dark"] .toolbar-icon:not(.disabled):hover .toolbar-sprite-icon,
 html[data-theme="dark"] .toolbar-icon:not(.disabled):hover .vector-toolbar-sprite-icon,
 html[data-theme="dark"] .shape-menu-trigger:hover .vector-toolbar-sprite-icon {
   filter: grayscale(0.35) brightness(1.85) contrast(1) drop-shadow(0 0 5px rgba(214, 121, 22, 0.32));
+}
+
+/* Sprite and sketch-reference icons on dark/Graphite active fills: keep bright
+   and legible against the 45% group-tinted background (including on hover). */
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .toolbar-sprite-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .vector-toolbar-sprite-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover .toolbar-sprite-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover .vector-toolbar-sprite-icon {
+  filter: grayscale(1) brightness(1.95) contrast(1.15) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  opacity: 1;
+}
+
+/* The sketch PNGs are drawn in dark charcoal for light paper; invert them in
+   dark and Graphite so strokes read light on dark tiles and bright white when active. */
+html[data-theme="dark"] .sketch-reference-icon {
+  filter: invert(0.92) brightness(1.06);
+  opacity: 0.94;
+}
+
+html[data-theme="dark"] .toolbar-icon.disabled .sketch-reference-icon,
+html[data-theme="dark"] .toolbar-icon:disabled .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button.disabled .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button:disabled .sketch-reference-icon {
+  filter: invert(0.85) grayscale(1);
+  opacity: 0.3;
+}
+
+html[data-theme="dark"] .toolbar-icon:not(.disabled):hover .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button:hover:not(:disabled) .sketch-reference-icon {
+  filter: invert(0.96) brightness(1.1);
+  opacity: 1;
+}
+
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled) .sketch-reference-icon,
+html[data-theme="dark"] .toolbar-icon.active:not(.disabled):hover .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button.active:not(.disabled) .sketch-reference-icon,
+html[data-theme="dark"] .sketch-command-button.active:not(.disabled):hover .sketch-reference-icon {
+  filter: invert(1) brightness(1.12) contrast(1.06) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  opacity: 1;
 }
 
 html[data-theme="dark"] .action-buttons button {
@@ -19253,6 +19901,34 @@ html[data-theme="dark"] .theme-check {
     top: 72px;
     transform: scale(0.58);
     transform-origin: top left;
+  }
+
+  .install-app-hint.install-app-hint-floating {
+    bottom: calc(12px + var(--plate-bar-room, 0px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-height: 440px) {
+  .camera-controls[data-two-columns="true"],
+  .camera-controls[data-two-columns="true"] > .camera-group {
+    grid-template-columns: repeat(6, auto);
+  }
+
+  .camera-controls[data-two-columns="true"]:not(.measure-bar):not([style*="left"]) {
+    /* Below the floating title bar, which would hide its first row. */
+    top: 48px;
+    left: 72px;
+    transform: scale(0.54);
+    transform-origin: top left;
+  }
+}
+
+/* The ribbon has two rows there. */
+@media (max-height: 440px) and (max-width: 700px) {
+  .camera-controls[data-two-columns="true"]:not(.measure-bar):not([style*="left"]) {
+    transform: scale(0.47);
   }
 }
 
@@ -19692,7 +20368,7 @@ html[data-theme="dark"] .outliner-set-save {
   padding: 28px 16px;
   text-align: center;
   font-size: 13px;
-  color: #685542;
+  color: var(--muted-strong);
 }
 
 .outliner-list {
@@ -21167,6 +21843,51 @@ html[data-theme="dark"] .color-recent {
   min-height: 0;
 }
 
+/* The bar over the board and the snap grid beside "Done" stand where the sketch and the editor have them.
+   (.vz in the selectors: the board's own style comes later on the page and would win otherwise.) */
+.vase-drawing-window .vz .vz-zoom {
+  color: #5a3917;
+  background: #faf7f3;
+  border-color: rgba(219, 207, 194, 0.9);
+  box-shadow: 0 4px 12px rgba(84, 59, 32, 0.14);
+}
+
+.vase-drawing-window .vz .vz-zoom button:hover {
+  color: #321d07;
+  background: rgba(247, 235, 223, 0.82);
+  border-color: rgba(207, 182, 155, 0.7);
+}
+
+html[data-theme="dark"] .vase-drawing-window .vz .vz-zoom {
+  color: #d5c4b3;
+  background: rgba(40, 30, 20, 0.97);
+  border-color: #5b4b3a;
+}
+
+html[data-theme="dark"] .vase-drawing-window .vz .vz-zoom button:hover {
+  color: #f9f7f2;
+  background: rgba(84, 66, 46, 0.9);
+  border-color: #79634c;
+}
+
+.vase-drawing-window > .edge-modifier-footer {
+  gap: 14px;
+  justify-content: flex-end;
+}
+
+.vase-drawing-window > .edge-modifier-footer .snap-select {
+  min-height: 22px;
+  padding: 0 5px 0 9px;
+  font-size: 13px;
+  font-weight: 500;
+  border-color: #eae3d6;
+  border-radius: 2px;
+}
+
+html[data-theme="dark"] .vase-drawing-window > .edge-modifier-footer .snap-select {
+  border-color: #5c4b3a;
+}
+
 /* "Done" stays in view; the window's own gap is above it already. */
 .vase-drawing-window > .edge-modifier-footer {
   flex: none;
@@ -21734,6 +22455,8 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   position: relative;
   height: 264px;
   padding: 6px;
+  /* The browser would hold on to a number in the picture and scroll the window after it as the picture is zoomed. */
+  overflow-anchor: none;
 }
 
 /* The button that shows the picture large, at the preview's top right corner. */
@@ -21756,6 +22479,54 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 
 .top-action-body .tool-insert-enlarge:hover {
   border-color: #d07210;
+}
+
+/* The zoom buttons (#3084): at the picture's right edge, in the small one under the button that shows it large. */
+.tool-insert-zoom {
+  display: flex;
+  gap: 4px;
+}
+
+.tool-insert-preview > .tool-insert-zoom,
+.tool-insert-large-picture > .tool-insert-zoom {
+  position: absolute;
+  top: 44px;
+  right: 6px;
+  flex-direction: column;
+}
+
+.tool-insert-large-picture > .tool-insert-zoom {
+  top: 6px;
+}
+
+.top-action-body .tool-insert-zoom > button,
+.tool-insert-large-picture .tool-insert-zoom > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  color: #523c26;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #ebe1cf;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tool-insert-zoom > button:hover:not(:disabled) {
+  border-color: #d07210;
+}
+
+.tool-insert-zoom > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The picture being moved while it is zoomed in on. */
+.tool-insert-preview > svg.panning *,
+.tool-insert-large-picture > svg.panning * {
+  cursor: grabbing;
 }
 
 .tool-insert-shown-large {
@@ -21813,6 +22584,7 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 }
 
 .tool-insert-large-picture {
+  position: relative;
   display: grid;
   min-height: 0;
   place-items: center;
@@ -22144,6 +22916,8 @@ html[data-theme="dark"] .tool-insert-shown-large {
 }
 
 html[data-theme="dark"] .top-action-body .tool-insert-enlarge,
+html[data-theme="dark"] .top-action-body .tool-insert-zoom > button,
+html[data-theme="dark"] .tool-insert-large-picture .tool-insert-zoom > button,
 html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear,
 html[data-theme="dark"] .tool-insert-large-bar > button {
   color: #ddccb9;
@@ -22486,6 +23260,14 @@ body:has(.plate-bar):has(.view-scrollbars) {
   --plate-bar-room: 69px;
 }
 
+html[data-focus-mode="on"] .workplane-stage:has(> .view-scrollbars):not(:has(> .history-memory-meter.over-view)) .plate-bar {
+  bottom: 33px;
+}
+
+html[data-focus-mode="on"] body:has(.plate-bar):has(.view-scrollbars) {
+  --plate-bar-room: 79px;
+}
+
 /* The memory bar in the middle of the footer (Facebook, 16.12.2026; PR #2817): twenty small steps that fill from green
    through yellow and orange to red, the colours of the brand's layers, and glow once red; under them a line that says what
    they show. A click opens the history's list of steps. */
@@ -22614,6 +23396,21 @@ body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) 
   --plate-bar-room: 99px;
 }
 
+/* In focus mode the bottom scrollbar sits 10 px higher to leave the 12 px footer reveal strip free. */
+html[data-focus-mode="on"] .workplane-stage:has(> .view-scrollbars) > .history-memory-meter.over-view,
+html[data-focus-mode="on"] .sketch-workspace-stage:has(> .view-scrollbars) > .history-memory-meter.over-view {
+  bottom: 31px;
+}
+
+html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.view-scrollbars) {
+  --memory-bar-room: 55px;
+  --plate-bar-room: 55px;
+}
+
+html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) {
+  --plate-bar-room: 109px;
+}
+
 /* In a narrow window the snap grid control takes the whole row, so there the bar stands one row higher, and above the bar
    of build plates while that is open, which fills the foot. */
 @media (max-width: 700px) {
@@ -22646,6 +23443,24 @@ body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) 
 
   body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) {
     --plate-bar-room: 99px;
+  }
+
+  html[data-focus-mode="on"] .workplane-stage:has(> .view-scrollbars) > .history-memory-meter.over-view,
+  html[data-focus-mode="on"] .sketch-workspace-stage:has(> .view-scrollbars) > .history-memory-meter.over-view {
+    bottom: 65px;
+  }
+
+  html[data-focus-mode="on"] body:has(.plate-bar) .workplane-stage:has(> .view-scrollbars) > .history-memory-meter.over-view {
+    bottom: 89px;
+  }
+
+  html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.view-scrollbars) {
+    --memory-bar-room: 85px;
+    --plate-bar-room: 85px;
+  }
+
+  html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-bar):has(.view-scrollbars) {
+    --plate-bar-room: 109px;
   }
 }
 
@@ -22910,6 +23725,10 @@ html[data-theme="dark"] .plate-bar-separator {
 
   .workplane-stage:has(> .view-scrollbars) .plate-bar {
     bottom: 23px;
+  }
+
+  html[data-focus-mode="on"] .workplane-stage:has(> .view-scrollbars) .plate-bar {
+    bottom: 33px;
   }
 
   .plate-bar-text span {
@@ -24260,7 +25079,7 @@ html[data-theme="dark"] .name-tag-logo-header {
   }
 }
 
-/* The energy chain's print hint: marked words show their picture in a bubble when pointed at or tapped. */
+/* The print hint of the energy chain and the linear carriage: marked words show their picture in a bubble when pointed at or tapped. */
 .shape-inspector .energy-chain-print-hint {
   position: relative;
 }
@@ -24306,7 +25125,8 @@ html[data-theme="dark"] .name-tag-logo-header {
 .shape-inspector .energy-chain-tip-bubble img + img {
   margin-top: 6px;
 }
-.shape-inspector .energy-chain-tip-settings img {
+.shape-inspector .energy-chain-tip-settings img,
+.shape-inspector .energy-chain-tip-bridge img {
   width: auto;
   max-width: 100%;
   max-height: 42vh;

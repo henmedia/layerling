@@ -28,9 +28,12 @@ const HOLDS = 0.15;
 const LONGEST = 15;
 const SPAN_SHARE = 0.9;
 /** How far below the seam the lower half's knuckles hold on to it. */
-const HOLD = 6;
+export const EGG_HINGE_HOLD = 6;
+const HOLD = EGG_HINGE_HOLD;
 /** The tab: how far it stands out, how thick its edge is, how high it runs up the egg and how long it is. */
 const TAB = { out: 1.8, edge: 0.8, longest: 14, share: 0.6 } as const;
+/** How high above the seam the pull tab reaches on the upper half. */
+export const EGG_TAB_TOP = TAB.edge + TAB.out;
 /** How deep knuckles and tab reach into the shell. */
 export const EGG_HINGE_INSET = 0.4;
 /** The ridge runs this far to both sides of the front, and fades out over the last part of it. */
