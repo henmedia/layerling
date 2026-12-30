@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { groupPartAxes, quaternionForShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { localGroupBounds } from "@/lib/editorMeshCore";
 import { groupCanKeepParts, groupedContentScale, groupKeepsPartsOnResize, keptPartsLayout, offersGroupResize, type GroupFrameBox } from "@/lib/groupScale";
-import { threadAsChosen } from "@/lib/groupThreadRecut";
+import { outerCompanionsForChild, threadPartsForGroupResize, type ThreadCompanion } from "@/lib/groupThreadRecut";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -57,7 +57,7 @@ export function groupsStretchedInstead(before: ReadonlyMap<string, WorkplaneShap
  * then lays out the inside of one that was stretched. A thread keeps everything
  * it was given and takes only its place and its length from the layout, as a resized group cuts it again (#1066).
  */
-export function keptPartsForResize(group: WorkplaneShape): { parts: WorkplaneShape[]; shrunk: number } {
+export function keptPartsForResize(group: WorkplaneShape, outerCompanions?: readonly ThreadCompanion[]): { parts: WorkplaneShape[]; shrunk: number } {
   const children = group.groupedShapes ?? [];
   const bounds = localGroupBounds(children);
   const scale = groupedContentScale(group, bounds);
@@ -82,7 +82,7 @@ export function keptPartsForResize(group: WorkplaneShape): { parts: WorkplaneSha
   // Shown: a hidden group's parts would come back hidden and be left out of its cut; the rebuilt group stays hidden.
   const restored = restoreGroupedChildren({ ...group, hidden: false, rotation: 0, rotationX: 0, rotationZ: 0 }, placements);
   return {
-    parts: restored.map((part, index) => threadAsChosen(part, children[index])),
+    parts: threadPartsForGroupResize(children, restored, outerCompanions),
     shrunk: placements.filter((placement) => placement.shrunk).length,
   };
 }
@@ -106,14 +106,15 @@ export type KeptPartsRebuild = (original: WorkplaneShape, parts: WorkplaneShape[
  * resize stretched is built again by the same rule first, as deep as the groups go. `shrunk` counts the parts at
  * every depth that had to shrink after all.
  */
-export async function keptPartsGroup(group: WorkplaneShape, rebuild: KeptPartsRebuild): Promise<{ group: WorkplaneShape; mergeWarning: string; shrunk: number } | { group: null; failure: string }> {
-  const kept = keptPartsForResize(group);
+export async function keptPartsGroup(group: WorkplaneShape, rebuild: KeptPartsRebuild, outerCompanions?: readonly ThreadCompanion[]): Promise<{ group: WorkplaneShape; mergeWarning: string; shrunk: number } | { group: null; failure: string }> {
+  const kept = keptPartsForResize(group, outerCompanions);
   const parts = [...kept.parts];
   let shrunk = kept.shrunk;
   let mergeWarning = "";
   for (const [index, part] of kept.parts.entries()) {
     if (!stretchedInside(group.groupedShapes![index], part)) continue;
-    const inner = await keptPartsGroup(part, rebuild);
+    const innerCompanions = outerCompanionsForChild(group.groupedShapes!, kept.parts, index, outerCompanions);
+    const inner = await keptPartsGroup(part, rebuild, innerCompanions);
     if (!inner.group) return inner;
     parts[index] = inner.group;
     shrunk += inner.shrunk;
