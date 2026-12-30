@@ -6394,6 +6394,27 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // a body of their own; the label stands raised on the wall below the tube under the knob's open place.
     let boltSolid: ManifoldSolid | null = null;
     const boltLabelSpots: { point: [number, number, number]; normal: [number, number, number]; height: number }[] = [];
+    // Measure how far a non-straight wall stands out in front of `front` (to keep latches clear of rounded/chamfered/
+    // outward-leaning walls) or recedes behind `latchFront` at a body piece's height (so body hardware stays anchored).
+    const latchWallFor = (sideTurn: number) => (sideTurn ? keep(created, up.rotate([0, 0, sideTurn])) : up);
+    const latchWallBulge = (turnedUp: ManifoldSolid, x0: number, x1: number, zLow: number, zHigh: number, front: number) => {
+      const lo = Math.max(box.min[2], zLow);
+      if (zHigh <= lo + 0.01) return 0;
+      const slab = keep(created, keep(created, runtime.Manifold.cube([x1 - x0, MAX_HINGE_BULGE + 2, zHigh - lo])).translate([x0, front - MAX_HINGE_BULGE - 1, lo]));
+      const wall = keep(created, turnedUp.intersect(slab));
+      if (wall.isEmpty()) return 0;
+      const b = front - wall.boundingBox().min[1];
+      return b > 0.05 && b <= MAX_HINGE_BULGE ? b : 0;
+    };
+    const latchWallRecede = (turnedUp: ManifoldSolid, x0: number, x1: number, zLow: number, zHigh: number, latchFront: number) => {
+      const lo = Math.max(box.min[2], zLow);
+      if (zHigh <= lo + 0.01) return 0;
+      const slab = keep(created, keep(created, runtime.Manifold.cube([x1 - x0, MAX_HINGE_BULGE + 3, zHigh - lo])).translate([x0, latchFront - 1, lo]));
+      const wall = keep(created, turnedUp.intersect(slab));
+      if (wall.isEmpty()) return 0;
+      const r = wall.boundingBox().min[1] - latchFront;
+      return r > 0.15 && r <= MAX_HINGE_BULGE ? r : 0;
+    };
     if (options.latches > 0 && options.latchStyle === "bolt") {
       const rb = options.boltDiameter / 2;
       const g = options.boltPlay;
@@ -6420,35 +6441,43 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const bodyPieces: ManifoldSolid[] = [];
       const lidPieces: ManifoldSolid[] = [];
       const boltPieces: ManifoldSolid[] = [];
+      let anyRecede = false;
       const cube = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => keep(created, keep(created, runtime.Manifold.cube([Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)])).translate([Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1)]));
       for (const { turn: sideTurn, count: sideCount } of sides) {
         const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, span + 2, lidLatchMargin(sides, span + 2));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
-        const ay = front - axisOut;
-        // A round rod along x from x0 to x1 about the tube's axis; with `tear`, a 45 degree roof over it (under it when
-        // negative). Given `outer`, the outside that far from the axis, the roof is cut off flat where it would leave
-        // less than LID_BOLT_TEAR_WALL of wall: its tip went through the tube's top at a large bolt (#2438).
-        const rod = (x0: number, x1: number, radius: number, tear = 0, outer = Infinity, roundOutside = false) => {
-          const round = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(x1 - x0, radius, radius, HINGE_SIDES * 2)).rotate([0, 90, 0])).translate([x0, ay, zc]));
-          if (!tear) return round;
-          const { height, halfWidth } = lidBoltTearTip(radius, outer, roundOutside);
-          const w = Math.max(0.01, halfWidth);
-          const z = zc + tear * height;
-          // Kept inside the tip's height, so neither the wall over it nor a keel's slope loses its hundredth.
-          const tip = cube(x0, ay - w, tear > 0 ? z - 0.02 : z, x1, ay + w, tear > 0 ? z : z + 0.02);
-          return keep(created, runtime.Manifold.hull([round, tip]));
-        };
-        const aboutAxis = (solid: ManifoldSolid, degrees: number) => keep(created, keep(created, keep(created, solid.translate([0, -ay, -zc])).rotate([degrees, 0, 0])).translate([0, ay, zc]));
+        const turnedUp = latchWallFor(sideTurn);
         const sideBody: ManifoldSolid[] = [];
         const sideLid: ManifoldSolid[] = [];
         const sideBolt: ManifoldSolid[] = [];
         for (const m of places.places) {
           const xa = m - span / 2;
           const xb = xa + tubeLength;
+          const k0 = xb + 0.6;
+          const k1 = k0 + keeperLength;
+          const bulge = latchWallBulge(turnedUp, xa, k1, zc - rt, top, front);
+          const latchFront = front - bulge;
+          const recede = latchWallRecede(turnedUp, xa, xb, zc - rt, zc + rt, latchFront);
+          if (recede > 0) anyRecede = true;
+          const ay = latchFront - axisOut;
+          // A round rod along x from x0 to x1 about the tube's axis; with `tear`, a 45 degree roof over it (under it when
+          // negative). Given `outer`, the outside that far from the axis, the roof is cut off flat where it would leave
+          // less than LID_BOLT_TEAR_WALL of wall: its tip went through the tube's top at a large bolt (#2438).
+          const rod = (x0: number, x1: number, radius: number, tear = 0, outer = Infinity, roundOutside = false) => {
+            const round = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(x1 - x0, radius, radius, HINGE_SIDES * 2)).rotate([0, 90, 0])).translate([x0, ay, zc]));
+            if (!tear) return round;
+            const { height, halfWidth } = lidBoltTearTip(radius, outer, roundOutside);
+            const w = Math.max(0.01, halfWidth);
+            const z = zc + tear * height;
+            // Kept inside the tip's height, so neither the wall over it nor a keel's slope loses its hundredth.
+            const tip = cube(x0, ay - w, tear > 0 ? z - 0.02 : z, x1, ay + w, tear > 0 ? z : z + 0.02);
+            return keep(created, runtime.Manifold.hull([round, tip]));
+          };
+          const aboutAxis = (solid: ManifoldSolid, degrees: number) => keep(created, keep(created, keep(created, solid.translate([0, -ay, -zc])).rotate([degrees, 0, 0])).translate([0, ay, zc]));
           // The tube and the web to the wall under it, sloping at 45 degrees; the bore, and the slot for the knob with a
           // notch at each end the knob tips forward into.
-          let tube = keep(created, runtime.Manifold.hull([rod(xa, xb, rt, -1), cube(xa, front - 0.01, lowest, xb, front + 0.4, zc + rt)]));
+          let tube = keep(created, runtime.Manifold.hull([rod(xa, xb, rt, -1), cube(xa, latchFront - 0.01, lowest - recede, xb, latchFront + 0.4 + recede, zc + rt)]));
           tube = keep(created, tube.subtract(rod(xa - 1, xb + 1, rb + g, 1, rt, true)));
           const knobOpen = xa + 4;
           const slot = cube(knobOpen - g, ay - knobT / 2 - g, zc, knobOpen + knobW + travel + g, ay + knobT / 2 + g, zc + rt + 1);
@@ -6462,9 +6491,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           sideBolt.push(keep(created, rod(xa, xa + boltLength, rb).add(cube(knobOpen, ay - knobT / 2, zc + rb - 0.5, knobOpen + knobW, ay + knobT / 2, zc + rt + knobUp))));
           // The keeper beside the tube's right end, hanging from the lid's plate in front of the wall to below the tube, its
           // hole a teardrop pointing down (up as the lid prints turned over), its mouth widened to lead the bolt in.
-          const k0 = xb + 0.6;
-          const k1 = k0 + keeperLength;
-          let keeper = keep(created, cube(k0, ay - rt, zc - rt, k1, front - g, top + options.thickness).add(cube(k0, ay - rt, top, k1, front + 1, top + options.thickness)));
+          let keeper = keep(created, cube(k0, ay - rt, zc - rt, k1, latchFront - g, top + options.thickness).add(cube(k0, ay - rt, top, k1, front + 1, top + options.thickness)));
           keeper = keep(created, keeper.subtract(rod(k0 - 1, k1 + 1, rb + 0.4, -1, rt)));
           // The mouth widens by the play only, so it does not eat into the keeper's wall round the hole (#2438).
           const lead = g + 0.01;
@@ -6477,7 +6504,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
               const a = (-sideTurn * Math.PI) / 180;
               return [point[0] * Math.cos(a) - point[1] * Math.sin(a), point[0] * Math.sin(a) + point[1] * Math.cos(a), point[2]];
             };
-            const spot = back([knobOpen + knobW + 6, front, labelZ]);
+            const spot = back([knobOpen + knobW + 6, latchFront, labelZ]);
             const normal = back([0, -1, 0]);
             boltLabelSpots.push({ point: [spot[0], spot[2], -spot[1]], normal: [normal[0], normal[2], -normal[1]], height: 5 });
           }
@@ -6488,8 +6515,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         lidPieces.push(back(unionOf(sideLid)));
         boltPieces.push(back(unionOf(sideBolt)));
       }
-      let tubes = keep(created, unionOf(bodyPieces));
-      if (hasOpening) tubes = keep(created, tubes.subtract(prism(opening, box.min[2] - 1, top + 1)));
+      let tubes = keep(created, anyRecede ? unionOf(bodyPieces).trimByPlane([0, 0, 1], box.min[2]) : unionOf(bodyPieces));
+      if (hasOpening && !anyRecede) tubes = keep(created, tubes.subtract(prism(opening, box.min[2] - 1, top + 1)));
       latchBody = tubes;
       made = keep(created, made.add(unionOf(lidPieces)));
       boltSolid = unionOf(boltPieces);
@@ -6528,27 +6555,35 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // The hook's side: the nose over the wall's edge and out to the arm, the arm down its outer face to the tab, back up
       // the tab's inside and the barb's lead-in, the barb's holding face to the arm, and up the arm's inside to a small
       // chamfer at its root, under the nose.
-      const hook: [number, number][] = [
-        [-1, top + options.thickness], [outer, top + options.thickness], [outer, barbLow], [outer + tab, lowest], [inner + tab, lowest],
-        [inner, barbLow], [g, hold - land], [g, hold], [inner, hold], [inner, top - 1], [inner - 1, top], [-1, top],
+      const hookFor = (bulge: number): [number, number][] => [
+        [-(bulge + 1), top + options.thickness], [outer, top + options.thickness], [outer, barbLow], [outer + tab, lowest], [inner + tab, lowest],
+        [inner, barbLow], [g, hold - land], [g, hold], [inner, hold], [inner, top - 1], [inner - 1, top], [-(bulge + 1), top],
       ];
-      const ledge: [number, number][] = [[-0.4, catchLow], [u, catchLow], [u, catchLow + 0.6], [-0.4, catchLow + 1 + u]];
+      const ledgeFor = (recede: number): [number, number][] => recede > 0
+        ? [[-(0.4 + recede), catchLow - recede], [0, catchLow], [u, catchLow], [u, catchLow + 0.6], [-(0.4 + recede), catchLow + 1 + u]]
+        : [[-0.4, catchLow], [u, catchLow], [u, catchLow + 0.6], [-0.4, catchLow + 1 + u]];
+      let anyRecede = false;
       for (const { turn: sideTurn, count: sideCount } of sides) {
         const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, w + 2, lidLatchMargin(sides, w + 2));
         if (!places) return { error: { code: "latchSideShort" } };
+        const turnedUp = latchWallFor(sideTurn);
         const sideBody: ManifoldSolid[] = [];
         const sideLid: ManifoldSolid[] = [];
         for (const m of places.places) {
-          sideLid.push(along(places.front, hook, m - w / 2, m + w / 2));
-          sideBody.push(along(places.front, ledge, m - w / 2, m + w / 2));
+          const bulge = latchWallBulge(turnedUp, m - w / 2, m + w / 2, lowest, top, places.front);
+          const latchFront = places.front - bulge;
+          const recede = latchWallRecede(turnedUp, m - w / 2, m + w / 2, catchLow, catchLow + 1 + u, latchFront);
+          if (recede > 0) anyRecede = true;
+          sideLid.push(along(latchFront, hookFor(bulge), m - w / 2, m + w / 2));
+          sideBody.push(along(latchFront, ledgeFor(recede), m - w / 2, m + w / 2));
           latchCount += 1;
         }
         const back = (solid: ManifoldSolid) => (sideTurn ? keep(created, solid.rotate([0, 0, -sideTurn])) : solid);
         bodyPieces.push(back(unionOf(sideBody)));
         lidPieces.push(back(unionOf(sideLid)));
       }
-      let catches = keep(created, unionOf(bodyPieces));
-      if (hasOpening) catches = keep(created, catches.subtract(prism(opening, box.min[2] - 1, top + 1)));
+      let catches = keep(created, anyRecede ? unionOf(bodyPieces).trimByPlane([0, 0, 1], box.min[2]) : unionOf(bodyPieces));
+      if (hasOpening && !anyRecede) catches = keep(created, catches.subtract(prism(opening, box.min[2] - 1, top + 1)));
       latchBody = catches;
       made = keep(created, made.add(unionOf(lidPieces)));
       snapArm = arm;
@@ -6577,40 +6612,53 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const partPieces: ManifoldSolid[] = [];
       const half = m.width / 2;
       const slot = m.linkWidth / 2 + m.play;
+      let anyRecede = false;
       for (const { turn: sideTurn, count: sideCount } of sides) {
         const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, m.span, lidLatchMargin(sides, m.span));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
-        // A side-view section drawn out along the wall from x0 to x1: o out from the face (less y), z up from the lid's pin.
-        const along = (section: CrossSection, x0: number, x1: number) => keep(created, keep(created, section.extrude(x1 - x0)).transform([0, -1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, x1, front, zk, 1]));
-        const at = (x: number, o: number, z: number): [number, number, number] => [x, front - o, zk + z];
-        const disc = (x: number, [o, z]: [number, number], radius: number) => Array.from({ length: steps }, (_, step) => {
-          const angle = (step / steps) * Math.PI * 2;
-          return at(x, o + Math.sin(angle) * radius, z + Math.cos(angle) * radius);
-        });
+        const turnedUp = latchWallFor(sideTurn);
         const sideBody: ManifoldSolid[] = [];
         const sideLid: ManifoldSolid[] = [];
         const sideParts: ManifoldSolid[] = [];
         for (const middle of places.places) {
+          const bulge = latchWallBulge(turnedUp, middle - m.span / 2, middle + m.span / 2, zk + m.lowest, top, front);
+          const latchFront = front - bulge;
+          // A side-view section drawn out along the wall from x0 to x1: o out from the face (less y), z up from the lid's pin.
+          const along = (section: CrossSection, x0: number, x1: number) => keep(created, keep(created, section.extrude(x1 - x0)).transform([0, -1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, x1, latchFront, zk, 1]));
+          const at = (x: number, o: number, z: number): [number, number, number] => [x, latchFront - o, zk + z];
+          const disc = (x: number, [o, z]: [number, number], radius: number) => Array.from({ length: steps }, (_, step) => {
+            const angle = (step / steps) * Math.PI * 2;
+            return at(x, o + Math.sin(angle) * radius, z + Math.cos(angle) * radius);
+          });
           // The box: a cheek on each side of the lever, round its pin and sloping back to the wall at 45 degrees below, the
           // pin between their middles, and the rest under the lever's foot.
           const bodyInside = half + m.sidePlay;
+          const recedeCheek = latchWallRecede(turnedUp, middle - bodyInside - m.cheek, middle + bodyInside + m.cheek, zk + m.pivot[1] - m.cheekRadius, zk + m.pivot[1] + m.cheekRadius, latchFront);
+          const cheekEmbed = DRAW_LATCH_EMBED + recedeCheek;
+          const recedeRest = latchWallRecede(turnedUp, middle - half, middle + half, zk + m.lowest, zk + m.restTop, latchFront);
+          if (recedeCheek > 0 || recedeRest > 0) anyRecede = true;
           for (const sign of [-1, 1]) {
             const ends = [middle + sign * bodyInside, middle + sign * (bodyInside + m.cheek)];
             sideBody.push(keep(created, runtime.Manifold.hull(ends.flatMap((x) => [
               ...disc(x, m.pivot, m.cheekRadius),
-              at(x, -DRAW_LATCH_EMBED, m.pivot[1] + m.cheekRadius),
-              at(x, -DRAW_LATCH_EMBED, m.pivot[1] - m.out - DRAW_LATCH_EMBED - m.cheekRadius * Math.SQRT2),
+              at(x, -cheekEmbed, m.pivot[1] + m.cheekRadius),
+              at(x, -cheekEmbed, m.pivot[1] - m.out - cheekEmbed - m.cheekRadius * Math.SQRT2),
             ]))));
           }
           const bodyPin = [middle - bodyInside - m.cheek / 2, middle + bodyInside + m.cheek / 2];
           sideBody.push(keep(created, runtime.Manifold.hull(bodyPin.flatMap((x) => disc(x, m.pivot, m.pin)))));
           sideBody.push(along(sections.rest, middle - half, middle + half));
+          if (recedeRest > 0) {
+            const restEmbed = DRAW_LATCH_EMBED + recedeRest;
+            const restBack = keep(created, new runtime.CrossSection([[[-restEmbed, m.restTop], [0.1, m.restTop], [0.1, m.restTop - 1.1], [-restEmbed, m.restTop - 1 - restEmbed]]], "NonZero"));
+            sideBody.push(along(restBack, middle - half, middle + half));
+          }
           // The lid: a cheek on each side of the link's hook, hanging from a nose in the plate's layer, and the pin.
           const lidInside = m.linkWidth / 2 + m.sidePlay;
           for (const sign of [-1, 1]) {
             const ends = [middle + sign * lidInside, middle + sign * (lidInside + m.cheek)];
-            sideLid.push(keep(created, keep(created, runtime.Manifold.cube([m.cheek, m.out + m.cheekRadius + 1, options.thickness])).translate([Math.min(...ends), front - m.out - m.cheekRadius, top])));
+            sideLid.push(keep(created, keep(created, runtime.Manifold.cube([m.cheek, m.out + m.cheekRadius + bulge + 1, options.thickness])).translate([Math.min(...ends), latchFront - m.out - m.cheekRadius, top])));
             sideLid.push(keep(created, runtime.Manifold.hull(ends.flatMap((x) => [
               ...disc(x, [m.out, 0], m.cheekRadius),
               at(x, m.out - m.cheekRadius, top + options.thickness - zk),
@@ -6633,7 +6681,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         partPieces.push(back(unionOf(sideParts)));
       }
       let blocks = keep(created, unionOf(bodyPieces).trimByPlane([0, 0, 1], box.min[2]));
-      if (hasOpening) blocks = keep(created, blocks.subtract(prism(opening, box.min[2] - 1, top + 1)));
+      if (hasOpening && !anyRecede) blocks = keep(created, blocks.subtract(prism(opening, box.min[2] - 1, top + 1)));
       latchBody = blocks;
       made = keep(created, made.add(unionOf(lidPieces)));
       drawParts = unionOf(partPieces);
@@ -6723,10 +6771,12 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const outward = (solid: ManifoldSolid, x: number, z: number, o0: number, front: number) => keep(created, solid.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, x, front - o0, lidTop + z, 1]));
       const rod = (x: number, z: number, o0: number, o1: number, r0: number, r1: number, front: number) => outward(keep(created, runtime.Manifold.cylinder(o1 - o0, r0, r1, HINGE_SIDES * 2)), x, z, o0, front);
       const hookSolid = keep(created, section.extrude(m.thickness));
+      let anyRecede = false;
       for (const { turn: sideTurn, count: sideCount } of sides) {
         const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, m.span, lidLatchMargin(sides, m.span));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
+        const turnedUp = latchWallFor(sideTurn);
         const sideBody: ManifoldSolid[] = [];
         const sideLid: ManifoldSolid[] = [];
         const sideHooks: ManifoldSolid[] = [];
@@ -6735,18 +6785,26 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           // the rest under the right half of the hook's foot, out under the whole hook.
           const bossTop = m.pivotZ + m.bossHalf;
           const bossBottom = m.pivotZ - m.bossHalf;
-          sideBody.push(along([[-0.4, bossBottom - (m.face + 0.4)], [m.face, bossBottom], [m.face, bossTop], [-0.4, bossTop]], middle - m.bossHalf, middle + m.bossHalf, front));
-          sideBody.push(along([[-0.4, m.lowest], [m.front, m.restTop - 1], [m.front, m.restTop], [-0.4, m.restTop]], middle, middle + m.ring, front));
-          sideBody.push(rod(middle, m.pivotZ, m.face - 0.5, m.headStart, m.pin, m.pin, front));
-          sideBody.push(rod(middle, m.pivotZ, m.headStart, m.headEnd, m.pin, m.pin + m.headEnd - m.headStart, front));
+          const bulge = latchWallBulge(turnedUp, middle - m.left, middle + m.tabEnd, lidTop + m.footBottom, top, front);
+          const latchFront = front - bulge;
+          const recedeBoss = latchWallRecede(turnedUp, middle - m.bossHalf, middle + m.bossHalf, lidTop + bossBottom, lidTop + bossTop, latchFront);
+          const recedeRest = latchWallRecede(turnedUp, middle, middle + m.ring, lidTop + m.lowest, lidTop + m.restTop, latchFront);
+          if (recedeBoss > 0 || recedeRest > 0) anyRecede = true;
+          const bossEmbed = 0.4 + recedeBoss;
+          const restEmbed = 0.4 + recedeRest;
+          sideBody.push(along([[-bossEmbed, bossBottom - (m.face + bossEmbed)], [m.face, bossBottom], [m.face, bossTop], [-bossEmbed, bossTop]], middle - m.bossHalf, middle + m.bossHalf, latchFront));
+          sideBody.push(along([[-restEmbed, m.lowest - recedeRest], [m.front, m.restTop - 1], [m.front, m.restTop], [-restEmbed, m.restTop]], middle, middle + m.ring, latchFront));
+          // Overlap the pin shaft slightly into its conical head so the transformed union stays one manifold piece.
+          sideBody.push(rod(middle, m.pivotZ, m.face - 0.5, m.headStart + 0.05, m.pin, m.pin, latchFront));
+          sideBody.push(rod(middle, m.pivotZ, m.headStart, m.headEnd, m.pin, m.pin + m.headEnd - m.headStart, latchFront));
           // The lid's nose: out over the wall in the plate's layer, then down in front of the wall, the stud out of it.
           const noseHalf = m.stud + 2.5;
-          sideLid.push(along([[-1, -options.thickness], [m.face, -options.thickness], [m.face, 0], [-1, 0]], middle - noseHalf, middle + noseHalf, front));
-          sideLid.push(along([[m.wallGap, m.noseBottom], [m.face, m.noseBottom], [m.face, -options.thickness + 0.01], [m.wallGap, -options.thickness + 0.01]], middle - noseHalf, middle + noseHalf, front));
-          sideLid.push(rod(middle, m.studZ, m.face - 0.5, m.front + 0.8, m.stud, m.stud, front));
+          sideLid.push(along([[-(bulge + 1), -options.thickness], [m.face, -options.thickness], [m.face, 0], [-(bulge + 1), 0]], middle - noseHalf, middle + noseHalf, latchFront));
+          sideLid.push(along([[m.wallGap, m.noseBottom], [m.face, m.noseBottom], [m.face, -options.thickness + 0.01], [m.wallGap, -options.thickness + 0.01]], middle - noseHalf, middle + noseHalf, latchFront));
+          sideLid.push(rod(middle, m.studZ, m.face - 0.5, m.front + 0.8, m.stud, m.stud, latchFront));
           // The hook, its hole widening into a countersink at the front round the pin's head.
-          let hook = outward(hookSolid, middle, 0, m.back, front);
-          hook = keep(created, hook.subtract(rod(middle, m.pivotZ, m.front - m.countersink, m.front + 0.01, m.hole, m.hole + m.countersink + 0.01, front)));
+          let hook = outward(hookSolid, middle, 0, m.back, latchFront);
+          hook = keep(created, hook.subtract(rod(middle, m.pivotZ, m.front - m.countersink, m.front + 0.01, m.hole, m.hole + m.countersink + 0.01, latchFront)));
           sideHooks.push(hook);
           latchCount += 1;
         }
@@ -6756,7 +6814,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         hookPieces.push(back(unionOf(sideHooks)));
       }
       let bosses = keep(created, unionOf(bodyPieces).trimByPlane([0, 0, 1], box.min[2]));
-      if (hasOpening) bosses = keep(created, bosses.subtract(prism(opening, box.min[2] - 1, top + 1)));
+      if (hasOpening && !anyRecede) bosses = keep(created, bosses.subtract(prism(opening, box.min[2] - 1, top + 1)));
       latchBody = bosses;
       made = keep(created, made.add(unionOf(lidPieces)));
       hookParts = unionOf(hookPieces);
@@ -6802,40 +6860,46 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         ], x0, x1);
       };
       let sliderMade: ManifoldSolid | null = null;
+      let anyRecede = false;
       for (const { turn: sideTurn, count: sideCount } of sides) {
         const halfSpan = sw / 2 + travel + 3;
         const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, 2 * halfSpan + 2, lidLatchMargin(sides, 2 * halfSpan + 2));
         if (!places) return { error: { code: "latchSideShort" } };
         const front = places.front;
+        const turnedUp = latchWallFor(sideTurn);
         const sideBody: ManifoldSolid[] = [];
         const sideLid: ManifoldSolid[] = [];
         for (const m of places.places) {
+          const rx0 = m - sw / 2 - 3;
+          const rx1 = m + sw / 2 + travel + 3;
+          const bulge = latchWallBulge(turnedUp, rx0, rx1, zR0, top, front);
+          const latchFront = front - bulge;
+          const recede = latchWallRecede(turnedUp, rx0, rx1, zR0, zR1, latchFront);
+          if (recede > 0) anyRecede = true;
           // The nose and its pocket, closed below where the tongue locks, open below to the right of it.
           const pocketX0 = m - sw / 2 + 2.5;
           const pocketZ0 = zN0 + 1.6;
           const pocketZ1 = top - 1.4;
-          let nose = keep(created, cube(m - sw / 2, front + 1, top, m + sw / 2, front - noseOut, top + options.thickness).add(cube(m - sw / 2, front - g, zN0, m + sw / 2, front - noseOut, top + options.thickness)));
-          nose = keep(created, nose.subtract(cube(pocketX0, front - noseOut + pocketDepth, pocketZ0, m + sw / 2 + 1, front - noseOut - 1, pocketZ1)));
-          nose = keep(created, nose.subtract(cube(pocketX0 + travel - 1 + 2 * g, front - noseOut + pocketDepth, zN0 - 1, m + sw / 2 + 1, front - noseOut - 1, pocketZ1)));
+          let nose = keep(created, cube(m - sw / 2, front + 1, top, m + sw / 2, latchFront - noseOut, top + options.thickness).add(cube(m - sw / 2, latchFront - g, zN0, m + sw / 2, latchFront - noseOut, top + options.thickness)));
+          nose = keep(created, nose.subtract(cube(pocketX0, latchFront - noseOut + pocketDepth, pocketZ0, m + sw / 2 + 1, latchFront - noseOut - 1, pocketZ1)));
+          nose = keep(created, nose.subtract(cube(pocketX0 + travel - 1 + 2 * g, latchFront - noseOut + pocketDepth, zN0 - 1, m + sw / 2 + 1, latchFront - noseOut - 1, pocketZ1)));
           sideLid.push(nose);
           // The rail, its front the slider's play behind the slider's back, its underside sloping to the wall at 45 degrees.
-          const rx0 = m - sw / 2 - 3;
-          const rx1 = m + sw / 2 + travel + 3;
           let rail = keep(created, runtime.Manifold.hull([
-            cube(rx0, front + 0.4, zR0, rx1, front - noseOut, zR1),
-            cube(rx0, front + 0.4, zR0 - noseOut, rx1, front, zR1),
+            cube(rx0, latchFront + 0.4 + recede, zR0, rx1, latchFront - noseOut, zR1),
+            cube(rx0, latchFront + 0.4 + recede, zR0 - noseOut - recede, rx1, latchFront, zR1),
           ]));
-          rail = keep(created, rail.subtract(dovetail(front, g, 0.2, rx0 + 2, rx1 + 1)));
+          rail = keep(created, rail.subtract(dovetail(latchFront, g, 0.2, rx0 + 2, rx1 + 1)));
           // The bump near the open end: half a round rod on the rail's face above the slot's mouth and another below it,
           // none across the mouth, where the slider's key has to pass on its way in (Discussion #2170). The slider's back
           // can come forward by its play in the slot; the bumps stand 0.15 mm further out than that, so it clicks over
           // them going in and does not slide out by itself.
           const bumpOut = 2 * g + 0.15;
-          const bumpRod = keep(created, keep(created, runtime.Manifold.cylinder(railH, bumpOut + 0.2, bumpOut + 0.2, 24)).translate([rx1 - 1.6, front - noseOut + 0.2, zR0]));
+          const bumpRod = keep(created, keep(created, runtime.Manifold.cylinder(railH, bumpOut + 0.2, bumpOut + 0.2, 24)).translate([rx1 - 1.6, latchFront - noseOut + 0.2, zR0]));
           const mouth = keyW / 2 + g;
           const bumps = unionOf([
-            cube(rx1 - 3.2, front - noseOut, zR0, rx1, front - noseOut - bumpOut - 0.1, slotMid - mouth),
-            cube(rx1 - 3.2, front - noseOut, slotMid + mouth, rx1, front - noseOut - bumpOut - 0.1, zR1),
+            cube(rx1 - 3.2, latchFront - noseOut, zR0, rx1, latchFront - noseOut - bumpOut - 0.1, slotMid - mouth),
+            cube(rx1 - 3.2, latchFront - noseOut, slotMid + mouth, rx1, latchFront - noseOut - bumpOut - 0.1, zR1),
           ]);
           rail = keep(created, rail.add(keep(created, bumpRod.intersect(bumps))));
           sideBody.push(rail);
@@ -6845,10 +6909,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
             // The plate's bottom level with the key's, so no sliver of either stands below the other.
             const sz0 = slotMid - keyW / 2 - keyD;
             const sz1 = top + options.thickness - 0.2;
-            const face = front - noseOut - g - ts;
-            let slider = cube(sx0, front - noseOut - g, sz0, sx0 + sw - 2, face, sz1);
-            slider = keep(created, slider.add(dovetail(front, 0, g, sx0 + 1, sx0 + sw - 3)));
-            slider = keep(created, slider.add(cube(pocketX0 + g, front - noseOut + pocketDepth - g, pocketZ0 + g, pocketX0 + g + travel - 1, front - noseOut - g, pocketZ1 - g)));
+            const face = latchFront - noseOut - g - ts;
+            let slider = cube(sx0, latchFront - noseOut - g, sz0, sx0 + sw - 2, face, sz1);
+            slider = keep(created, slider.add(dovetail(latchFront, 0, g, sx0 + 1, sx0 + sw - 3)));
+            slider = keep(created, slider.add(cube(pocketX0 + g, latchFront - noseOut + pocketDepth - g, pocketZ0 + g, pocketX0 + g + travel - 1, latchFront - noseOut - g, pocketZ1 - g)));
             // Grip grooves cut into the front, low down (the front lies on the plate as it prints, so nothing stands out of
             // it); the arrow pointing right cut in above them.
             const grooves = Array.from({ length: Math.max(2, Math.floor((sw - 8) / 3.5)) }, (_, k) => cube(sx0 + 4 + k * 3.5, face - 1, sz0 + 1.5, sx0 + 5.2 + k * 3.5, face + 0.8, sz0 + 6));
@@ -6868,8 +6932,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         bodyPieces.push(back(unionOf(sideBody)));
         lidPieces.push(back(unionOf(sideLid)));
       }
-      let rails = keep(created, unionOf(bodyPieces));
-      if (hasOpening) rails = keep(created, rails.subtract(prism(opening, box.min[2] - 1, top + 1)));
+      let rails = keep(created, anyRecede ? unionOf(bodyPieces).trimByPlane([0, 0, 1], box.min[2]) : unionOf(bodyPieces));
+      if (hasOpening && !anyRecede) rails = keep(created, rails.subtract(prism(opening, box.min[2] - 1, top + 1)));
       latchBody = rails;
       made = keep(created, made.add(unionOf(lidPieces)));
       sliderSolid = sliderMade;
@@ -6898,37 +6962,44 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const inPlace = inPlaceClips
         ? keep(created, latchInPlaceSection(runtime, lidLatchInPlaceParts(measures, top - bodyPin), created).extrude(measures.width))
         : null;
+      let anyRecede = false;
       for (const { turn: sideTurn, count: sideCount } of sides) {
         const places = lidLatchPlaces(turnedPolygons(outline.toPolygons() as Point[][], sideTurn), sideCount, measures.span, lidLatchMargin(sides, measures.span));
         if (!places) return { error: { code: "latchSideShort" } };
-        // A point at `along` across the wall, `out` from it and at height `z`, in the turned frame.
-        const at = (along: number, out: number, z: number): [number, number, number] => [along, places.front - out, z];
-        const disc = (along: number, z: number, radius: number) => Array.from({ length: steps }, (_, step) => {
-          const angle = (step / steps) * Math.PI * 2;
-          return at(along, measures.reach + Math.sin(angle) * radius, z + Math.cos(angle) * radius);
-        });
+        const turnedUp = latchWallFor(sideTurn);
         const sideBody: ManifoldSolid[] = [];
         const sideLid: ManifoldSolid[] = [];
         const sideClips: ManifoldSolid[] = [];
         const inside = measures.width / 2 + measures.sidePlay;
         for (const middle of places.places) {
+          const bulge = latchWallBulge(turnedUp, middle - measures.span / 2, middle + measures.span / 2, lowest, top, places.front);
+          const latchFront = places.front - bulge;
+          const recede = latchWallRecede(turnedUp, middle - inside - measures.cheek, middle + inside + measures.cheek, bodyPin - measures.cheekRadius, bodyPin + measures.cheekRadius, latchFront);
+          if (recede > 0) anyRecede = true;
+          const bodyEmbed = embed + recede;
+          // A point at `along` across the wall, `out` from it and at height `z`, in the turned frame.
+          const at = (along: number, out: number, z: number): [number, number, number] => [along, latchFront - out, z];
+          const disc = (along: number, z: number, radius: number) => Array.from({ length: steps }, (_, step) => {
+            const angle = (step / steps) * Math.PI * 2;
+            return at(along, measures.reach + Math.sin(angle) * radius, z + Math.cos(angle) * radius);
+          });
           for (const sign of [-1, 1]) {
             const ends = [middle + sign * inside, middle + sign * (inside + measures.cheek)];
             sideBody.push(keep(created, runtime.Manifold.hull(ends.flatMap((along) => [
               ...disc(along, bodyPin, measures.cheekRadius),
-              at(along, -embed, bodyPin + measures.cheekRadius),
-              at(along, -embed, bodyPin - measures.reach - embed - measures.cheekRadius * Math.SQRT2),
+              at(along, -bodyEmbed, bodyPin + measures.cheekRadius),
+              at(along, -bodyEmbed, bodyPin - measures.reach - bodyEmbed - measures.cheekRadius * Math.SQRT2),
             ]))));
             // The lid's cheek: a nose in the plate's layer out to the cheek's outside, and the cheek hanging from it.
             if (stackTop) {
               // Printed upright: the cheek grows out of the lid's face above its flare on a 45 degree slope.
               sideLid.push(keep(created, runtime.Manifold.hull(ends.flatMap((along) => [
                 ...disc(along, lidPin, measures.cheekRadius),
-                at(along, -embed, top + flareHeight),
-                at(along, -embed, lidTop),
+                at(along, -(bulge + embed), top + flareHeight),
+                at(along, -(bulge + embed), lidTop),
               ]))));
             } else {
-              const nose = keep(created, keep(created, runtime.Manifold.cube([measures.cheek, measures.reach + measures.cheekRadius + 1, options.thickness])).translate([Math.min(...ends), places.front - measures.reach - measures.cheekRadius, top]));
+              const nose = keep(created, keep(created, runtime.Manifold.cube([measures.cheek, measures.reach + measures.cheekRadius + bulge + 1, options.thickness])).translate([Math.min(...ends), latchFront - measures.reach - measures.cheekRadius, top]));
               const hanging = keep(created, runtime.Manifold.hull(ends.flatMap((along) => [
                 ...disc(along, lidPin, measures.cheekRadius),
                 at(along, measures.reach - measures.cheekRadius, top + options.thickness),
@@ -6941,7 +7012,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           sideBody.push(keep(created, runtime.Manifold.hull(pinEnds.flatMap((along) => disc(along, bodyPin, measures.pin)))));
           sideLid.push(keep(created, runtime.Manifold.hull(pinEnds.flatMap((along) => disc(along, lidPin, measures.pin)))));
           // The profile's v goes up (z from the body's pin), its n out from the wall (less y) and its width along it.
-          if (inPlace) sideClips.push(keep(created, inPlace.transform([0, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, middle - measures.width / 2, places.front, bodyPin, 1])));
+          if (inPlace) sideClips.push(keep(created, inPlace.transform([0, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, middle - measures.width / 2, latchFront, bodyPin, 1])));
           latchCount += 1;
         }
         const back = (solid: ManifoldSolid) => (sideTurn ? keep(created, solid.rotate([0, 0, -sideTurn])) : solid);
@@ -6951,7 +7022,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       }
       // Nothing of the body's below its bottom, nor in its opening.
       let latches = keep(created, unionOf(bodyPieces).trimByPlane([0, 0, 1], box.min[2]));
-      if (hasOpening) latches = keep(created, latches.subtract(prism(opening, box.min[2] - 1, top + 1)));
+      if (hasOpening && !anyRecede) latches = keep(created, latches.subtract(prism(opening, box.min[2] - 1, top + 1)));
       latchBody = latches;
       made = keep(created, made.add(unionOf(lidPieces)));
       latchMeasures = measures;
