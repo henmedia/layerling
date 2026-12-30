@@ -12,6 +12,20 @@ import {
   type LithophaneSettings,
 } from "@/lib/lithophane/settings";
 import { LITHOPHANE_STAND_FORMS, LITHOPHANE_STAND_KEYS, LITHOPHANE_STAND_LIGHTS, LITHOPHANE_STAND_LIMITS, lithophaneStandPlan, normalizeLithophaneStandSettings, type LithophaneStandSettings } from "@/lib/lithophane/stand";
+import {
+  normalizeShadePhotos,
+  SHADE_DEFAULTS,
+  SHADE_KEYS,
+  SHADE_LAYOUTS,
+  SHADE_LIMITS,
+  SHADE_MAX_PHOTOS,
+  SHADE_PHOTO_KEYS,
+  SHADE_SIDES,
+  shadePhotosBlocker,
+  shadePlaces,
+  type ShadePhotos,
+} from "@/lib/lithophane/shade";
+import { floorLayout, type VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -78,28 +92,76 @@ export async function lithophaneFromRequest(value: unknown, current: LithophaneS
   const thinnest = (given.thinnest ?? normalizeLithophaneSettings(current).thinnest) as number;
   if (given.thickest !== undefined && (given.thickest as number) <= thinnest) throw new Error("lithophane.thickest must be more than thinnest");
   if (given.photo === undefined || given.photo === null) return given as LithophaneSettings;
-  const photo = given.photo as { file?: unknown; width?: unknown; height?: unknown; data?: unknown };
-  if (typeof photo !== "object") throw new Error(PHOTO_FORMS);
+  given.photo = await photoFromRequest(given.photo, current?.photo ? [current.photo] : [], read);
+  return given as LithophaneSettings;
+}
+
+/** One photo of a request: a file, grey values, or the size alone of one of the photos there `had` been, which stays. */
+async function photoFromRequest(value: unknown, had: readonly LithophanePhoto[], read: (file: File) => Promise<LithophanePhoto>): Promise<LithophanePhoto> {
+  if (!value || typeof value !== "object") throw new Error(PHOTO_FORMS);
+  const photo = value as { file?: unknown; width?: unknown; height?: unknown; data?: unknown };
   if (photo.file !== undefined) {
     const bytes = typeof photo.file === "string" && photo.file.length <= MAX_FILE_CHARS ? fileBytes(photo.file) : null;
     if (!bytes) throw new Error(PHOTO_FORMS);
     try {
-      given.photo = await read(new File([bytes], "photo"));
+      return await read(new File([bytes], "photo"));
     } catch {
       throw new Error("The photo's file could not be read: a JPG, PNG or WebP picture is needed");
     }
-    return given as LithophaneSettings;
   }
-  if (photo.data === undefined) {
-    const own = current?.photo;
-    if (!own || own.width !== photo.width || own.height !== photo.height) throw new Error(PHOTO_FORMS);
-    delete given.photo;
-    return given as LithophaneSettings;
-  }
-  const own = normalizeLithophanePhoto(photo);
+  const own = photo.data === undefined ? had.find((entry) => entry.width === photo.width && entry.height === photo.height) : normalizeLithophanePhoto(photo);
   if (!own) throw new Error(PHOTO_FORMS);
-  given.photo = own;
-  return given as LithophaneSettings;
+  return own;
+}
+
+/**
+ * The photos of a lampshade from a request (the vase's setting photoWall): laid over the ones the shade has, null takes
+ * them off. The list of photos is taken as a whole, a photo in it named by its size alone stays the one it was; the
+ * photo in the same place first, for two may be of one size.
+ */
+export async function shadePhotosFromRequest(value: unknown, current: unknown, read: (file: File) => Promise<LithophanePhoto>): Promise<ShadePhotos | null> {
+  if (value === null) return null;
+  const given = { ...objectOf(value, "vase.photoWall") }, had = normalizeShadePhotos(current);
+  check(given, "vase.photoWall", {
+    keys: SHADE_KEYS,
+    choices: { layout: SHADE_LAYOUTS, side: SHADE_SIDES, tone: LITHOPHANE_TONES },
+    switches: ["glow"],
+    limits: SHADE_LIMITS,
+    whole: ["count"],
+  });
+  const thinnest = (given.thinnest ?? had?.thinnest ?? SHADE_DEFAULTS.thinnest) as number;
+  if (given.thickest !== undefined && (given.thickest as number) <= thinnest) throw new Error("vase.photoWall.thickest must be more than thinnest");
+  if (given.photos !== undefined) {
+    if (!Array.isArray(given.photos) || given.photos.length < 1 || given.photos.length > SHADE_MAX_PHOTOS) throw new Error(`vase.photoWall.photos must be a list of 1 to ${SHADE_MAX_PHOTOS} photos`);
+    const photos: Record<string, unknown>[] = [];
+    for (const [index, entry] of given.photos.entries()) {
+      const name = `vase.photoWall.photos[${index}]`, one = { ...objectOf(entry, name) };
+      check(one, name, { keys: SHADE_PHOTO_KEYS, choices: { turn: LITHOPHANE_TURNS }, switches: ["mirror", "autoLevels", "invert"], limits: LITHOPHANE_LIMITS });
+      if (one.photo !== undefined && one.photo !== null) {
+        const known = [had?.photos[index]?.photo, ...(had?.photos.map(({ photo }) => photo) ?? [])].filter((photo): photo is LithophanePhoto => Boolean(photo));
+        one.photo = await photoFromRequest(one.photo, known, read);
+      }
+      photos.push(one);
+    }
+    given.photos = photos;
+  }
+  return normalizeShadePhotos({ ...had, ...given });
+}
+
+/** Whether a request for a lampshade's photos names a size for the pictures; without one they get as large as fits well. */
+export function vasePhotoSizeAsked(value: unknown): boolean {
+  if (!value) return false;
+  const given = objectOf(value, "vase.photoWall");
+  return given.width !== undefined || given.height !== undefined;
+}
+
+/** What the scene reports of a lampshade's photos beside their settings: how large the pictures are as built, or why there are none. */
+export function mcpShadePhotosReport(vase: VaseSettings): Record<string, string | number | boolean> {
+  if (!vase.photoWall) return {};
+  const hidden = shadePhotosBlocker(vase);
+  if (hidden) return { vasePhotosHidden: hidden };
+  const places = shadePlaces(floorLayout(vase));
+  return places ? { vasePhotoWidth: Math.round(places.width * 10) / 10, vasePhotoHeight: Math.round(places.height * 10) / 10, ...(places.smaller ? { vasePhotosSmallerThanAsked: true } : {}) } : { vasePhotosHidden: "room" };
 }
 
 /** The settings of a request for a stand. */

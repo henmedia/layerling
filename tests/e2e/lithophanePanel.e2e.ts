@@ -4,9 +4,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { setLanguage } from "@/lib/i18n";
+import { normalizeShadePhotos, type ShadePhotos } from "@/lib/lithophane/shade";
 import { normalizeLithophaneSettings, type LithophaneSettings } from "@/lib/lithophane/settings";
 import type { LithophaneStandSettings } from "@/lib/lithophane/stand";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { lampshadeAsset, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { normalizeVaseSettings, type VaseSettings } from "@/lib/vaseSettings";
+import { vaseShapePatch } from "@/lib/vaseShape";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, type WorkplaneWorkspaceSettings } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -15,7 +18,8 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 /*
  * The panel of a lithophane and its stand (Discussion #2976) in a real page: the photo card with its picture and
- * buttons, a photo loaded, dropped and refused, the rows each form has, and the parts that go with it.
+ * buttons, a photo loaded, dropped and refused, the rows each form has, and the parts that go with it. And the card
+ * that puts photos into a lampshade's wall.
  */
 
 let root: Root | null = null;
@@ -273,5 +277,124 @@ describe("the panel of a lithophane's stand", () => {
     expect(field("Pocket diameter")).not.toBeNull();
     await type("Pocket diameter", "200");
     expect(container!.textContent).toContain("This light does not fit into the lamp");
+  });
+});
+
+describe("the photos on a lampshade", () => {
+  const lampshade = (photoWall: Record<string, unknown> | null = null, vase: Partial<VaseSettings> = {}, patch: Partial<WorkplaneShape> = {}) => {
+    const made = makeShapeFromAsset(lampshadeAsset);
+    const settings = normalizeVaseSettings({ ...normalizeVaseSettings(made.vase), quality: "entwurf", ...vase, photoWall });
+    return canonicalizeShape({ ...made, id: "lamp", ...vaseShapePatch({ width: made.width!, depth: made.depth!, height: made.height }, settings), ...patch } as WorkplaneShape);
+  };
+  const photos = () => normalizeShadePhotos((shown.vase as Partial<VaseSettings>).photoWall) as ShadePhotos;
+  const put = async (file: File) => {
+    const input = byId<HTMLInputElement>("shade-file")!;
+    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    act(() => input.dispatchEvent(new Event("change", { bubbles: true })));
+    await settle();
+  };
+  const pick = async (value: string) => {
+    const select = Array.from(container!.querySelectorAll("select")).find((entry) => Array.from(entry.options).some((option) => option.value === value))!;
+    act(() => {
+      select.value = value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await settle();
+  };
+
+  it("have a card on a lampshade only", () => {
+    show(lampshade());
+    expect(byId("shade-photos-card")).not.toBeNull();
+    show(canonicalizeShape({ ...makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === "vase")!), id: "vase" } as WorkplaneShape));
+    expect(byId("shade-photos-card")).toBeNull();
+  });
+
+  it("start with one photo as large as fits well, and go again with one click", async () => {
+    readsPictures(600, 800);
+    show(lampshade());
+    await put(jpg);
+    expect(photos().photos).toHaveLength(1);
+    expect(photos().photos[0].photo).toMatchObject({ width: 600, height: 800 });
+    expect(photos().width / photos().height).toBeCloseTo(0.75, 1);
+    expect(updates).toHaveLength(1);
+    expect(byId("shade-print-hint")!.textContent).toContain("not in vase mode");
+    // The shade of the library hangs: its photos stand on their heads as it is printed.
+    expect(container!.textContent).toContain("they stand on their heads");
+    await click(byId("shade-off")!);
+    expect(photos()).toBeNull();
+    expect(byId("shade-start")).not.toBeNull();
+  });
+
+  it("take more photos, each with settings of its own, and there is a place for each", async () => {
+    readsPictures(400, 300);
+    show(lampshade({ count: 2, width: 80, height: 60 }));
+    await put(jpg);
+    await put(jpg);
+    expect(photos()).toMatchObject({ count: 3 });
+    expect(photos().photos).toHaveLength(3);
+    // The one just added is the one shown: its buttons are for it alone.
+    await click(button("Negative"));
+    expect(photos().photos.map(({ invert }) => invert)).toEqual([false, false, true]);
+    await click(el('[aria-label="Photo 1"]')!);
+    await click(button("Mirror"));
+    expect(photos().photos.map(({ mirror }) => mirror)).toEqual([true, false, false]);
+    await click(el('[aria-label="Photo 3"]')!);
+    await click(byId("shade-remove-photo")!);
+    expect(photos().photos.map(({ invert }) => invert)).toEqual([false, false]);
+  });
+
+  it("follow the first photo's proportions when it is turned, so none of it is cut off", async () => {
+    show(lampshade({ width: 80, height: 60 }));
+    await click(button("Turn by 90°"));
+    expect(photos().height).toBe(60);
+    expect(photos().width).toBeCloseTo(45, 6);
+  });
+
+  it("have the rows of their arrangement, and say when there is less room than asked", async () => {
+    show(lampshade({ width: 40, height: 30 }));
+    expect(field("Picture width")).not.toBeNull();
+    expect(field("Strip between photos")).toBeNull();
+    expect(container!.textContent).not.toContain("There is only room for");
+    await type("Pictures around", "12");
+    await type("Picture width", "100");
+    expect(photos()).toMatchObject({ count: 12, width: 100 });
+    expect(container!.textContent).toMatch(/There is only room for \d+ × \d+ mm here\./);
+    expect(byId("shade-no-room")).toBeNull();
+    // Pictures so wide and low that nothing would be left of them: the wall stays plain, and the card says so.
+    await type("Picture width", "300");
+    expect(container!.textContent).not.toContain("There is only room for");
+    expect(byId("shade-no-room")!.textContent).toContain("There is no room for the photos like this");
+    await click(byId("shade-fit")!);
+    expect(byId("shade-no-room")).toBeNull();
+    expect(container!.textContent).not.toContain("There is only room for");
+    await pick("around");
+    expect(field("Picture width")).toBeNull();
+    expect(field("Strip between photos")).not.toBeNull();
+    await type("Strip between photos", "-4");
+    expect(photos().gap).toBe(0);
+    expect(byId("shade-fit")).toBeNull();
+  });
+
+  it("say why there are none on a wall with holes", () => {
+    show(lampshade({}, { cutout: "waben" }));
+    expect(byId("shade-blocked")!.textContent).toContain("Open wall");
+    show(lampshade(null, { cutout: "waben" }, { id: "two" }));
+    expect((byId("shade-start") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("do not go onto another lamp that was selected while a photo was read, nor onto a locked one", async () => {
+    readsPictures(400, 300);
+    let ready: () => void = () => {};
+    const wait = new Promise<void>((resolve) => { ready = resolve; });
+    vi.stubGlobal("Image", class { src = ""; naturalWidth = 400; naturalHeight = 300; decode = () => wait; });
+    show(lampshade());
+    await put(jpg);
+    show(lampshade(null, {}, { id: "two" }));
+    ready();
+    await settle();
+    expect(updates).toHaveLength(0);
+    show(lampshade({}, {}, { id: "two", locked: true }));
+    expect((byId("shade-add") as HTMLButtonElement).disabled).toBe(true);
+    expect((byId("shade-off") as HTMLButtonElement).disabled).toBe(true);
   });
 });

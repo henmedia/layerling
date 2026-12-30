@@ -14486,6 +14486,51 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   cursor: default;
 }
 
+.shade-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+}
+
+.shade-photos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 3px;
+  overflow: hidden;
+  background: #171310;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.shade-photos button.selected {
+  border-color: #e0821f;
+}
+
+.shade-photos button canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+}
+
+.shade-photos button.shade-photo-add {
+  color: inherit;
+  background: transparent;
+  border: 2px dashed currentColor;
+  opacity: 0.6;
+}
+
+.shade-photos button.shade-photo-add:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.shade-photos button:disabled {
+  cursor: not-allowed;
+}
+
 .shape-inspector .cylinder-wrap-hint.lithophane-warning {
   color: #b03a1e;
 }

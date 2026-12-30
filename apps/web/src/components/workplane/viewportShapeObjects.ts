@@ -50,7 +50,7 @@ import { createGridfinityGeometry, gridfinityLabelTextGiven } from "@/lib/gridfi
 import { gridfinityLabelLetters } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor, gridfinityLetterGroups, gridfinityLettersInBox } from "@/lib/gridfinityLetterColor";
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
-import { createVaseGeometry, fittedVaseMesh } from "@/lib/vaseShape";
+import { createVaseGeometry, fittedVaseMesh, vaseShadeLight } from "@/lib/vaseShape";
 import { vaseDraftBuild, vaseDraftBuildChangeCount, vaseSettingsKey } from "@/lib/vaseSettings";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
 import { createKeyholeGeometry } from "@/lib/keyholeShape";
@@ -92,6 +92,8 @@ import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { LITHOPHANE_GLOW_ATTRIBUTE, createLithophaneGeometry, createLithophaneStandGeometry, lithophaneGlows } from "@/lib/lithophane/geometry";
+import type { ShadeLight } from "@/lib/lithophane/shade";
+import { LITHOPHANE_GLOW_GLSL } from "@/lib/lithophane/thickness";
 import { lithophaneSettingsKey } from "@/lib/lithophane/settings";
 import { lithophaneStandSettingsKey } from "@/lib/lithophane/stand";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
@@ -4510,9 +4512,13 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   const depthBias = shapeSurfacePolygonOffset(Boolean(shape.hole), selected, depthRank);
   // A lithophane with its light on shines by itself, in the light worked out for each of its points (Discussion #2976).
   const lit = !look && !vertexColors && lithophaneGlows(shape);
+  // So does a lampshade with photos in its wall, from a picture of its light laid round it.
+  const shade = look || vertexColors || shape.kind !== "vase" || shape.hole || shape.importedMesh || shape.groupedShapes?.length ? null
+    : vaseShadeLight({ id: shape.id, width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height, vase: shape.vase });
   const key = JSON.stringify({
     color,
     ...(lit ? { lit } : {}),
+    ...(shade ? { shade: [shadeLightId(shade.light), shade.height, shade.map] } : {}),
     vertexColors,
     transparent: Boolean(shape.hole) || seeThrough,
     opacity: shape.hole ? holeOpacity(shape) : seeThrough ? TRANSPARENT_SOLID_OPACITY : 1,
@@ -4549,6 +4555,7 @@ export function sharedShapeMaterial(shape: WorkplaneShape, vertexColors = false,
   }
   if (!shape.hole) addOverhangTint(material, pattern);
   if (lit) addLithophaneLight(material);
+  if (shade) addShadeLight(material, shade);
   material.userData.cached = true;
   material.userData.sharedShapeMaterialKey = key;
   sharedShapeMaterialCache.set(key, { material, users: 0 });
@@ -4576,6 +4583,56 @@ function addLithophaneLight(material: THREE.MeshStandardMaterial) {
       );
   };
   material.customProgramCacheKey = () => `${name}-lithophane`;
+}
+
+const shadeLightIds = new WeakMap<ShadeLight, number>();
+let shadeLightCount = 0;
+/** A number for a shade's light, for the keys of materials. */
+function shadeLightId(light: ShadeLight) {
+  let id = shadeLightIds.get(light);
+  if (id === undefined) shadeLightIds.set(light, (id = shadeLightCount += 1));
+  return id;
+}
+
+/** The light of a lampshade with photos in its wall: each point shines as its place round the axis and its height say. */
+function addShadeLight(material: THREE.MeshStandardMaterial, { light, map, height }: NonNullable<ReturnType<typeof vaseShadeLight>>) {
+  const texture = new THREE.DataTexture(light.values, light.width, light.height, THREE.RedFormat, THREE.UnsignedByteType);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.minFilter = texture.magFilter = THREE.LinearFilter;
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  material.addEventListener("dispose", () => texture.dispose());
+  const hatch = material.onBeforeCompile;
+  const name = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    hatch.call(material, shader, renderer);
+    // The shape's point turned back to the vase's own axes, z up (fittedVaseMesh).
+    Object.assign(shader.uniforms, {
+      uShadeLight: { value: texture },
+      uShadeScale: { value: new THREE.Vector2(1 / map.sx, -1 / map.sz) },
+      uShadeMiddle: { value: new THREE.Vector2(map.cx, map.cy) },
+      uShadeHeight: { value: height },
+    });
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShadeAt = position;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vShadeAt;\nuniform sampler2D uShadeLight;\nuniform vec2 uShadeScale;\nuniform vec2 uShadeMiddle;\nuniform float uShadeHeight;")
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+if ( uOverhangOn < 0.5 ) {
+\tvec2 shadeAt = vShadeAt.xz * uShadeScale + uShadeMiddle;
+\tfloat shadeLight = textureLod( uShadeLight, vec2( atan( shadeAt.y, shadeAt.x ) / 6.283185307, vShadeAt.y / uShadeHeight ), 0.0 ).r;
+\t// Seen at a slant the light goes a longer way through the wall: a round shade gets darker towards its sides.
+\tshadeLight *= mix( 0.6, 1.0, sqrt( abs( dot( normal, normalize( vViewPosition ) ) ) ) );
+\ttotalEmissiveRadiance = ${LITHOPHANE_GLOW_GLSL("shadeLight")};
+\tdiffuseColor.rgb = vec3( 0.0 );
+\troughnessFactor = 1.0;
+}`,
+      );
+  };
+  material.customProgramCacheKey = () => `${name}-shade`;
 }
 
 /**

@@ -49,7 +49,12 @@ function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, b
         checkPictureSetting(layers[j] as { imageOwn?: unknown; patternImage?: unknown }, found);
       }
     }
-    if (shape.vase) checkPictureSetting(shape.vase as { imageOwn?: unknown; patternImage?: unknown }, found);
+    if (shape.vase) {
+      checkPictureSetting(shape.vase as { imageOwn?: unknown; patternImage?: unknown }, found);
+      // The photos in a lampshade's wall.
+      const photos = (shape.vase as { photoWall?: { photos?: readonly { photo?: unknown }[] } | null }).photoWall?.photos;
+      if (Array.isArray(photos)) for (const { photo } of photos) if (photo) checkPictureSetting({ imageOwn: photo }, found);
+    }
     if (shape.lithophane?.photo) checkPictureSetting({ imageOwn: shape.lithophane.photo }, found);
     if (shape.paint?.length) {
       for (const { strokes, chars } of paintFileParts(shape.paint).files) found(`paint:${objectResourceSignature(strokes).fingerprint}`, chars * 2);

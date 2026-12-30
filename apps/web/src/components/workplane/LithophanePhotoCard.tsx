@@ -45,8 +45,11 @@ export async function lithophanePhotoFromFile(file: File): Promise<LithophanePho
 
 const isPicture = (file: File) => file.type.startsWith("image/") || /\.(jpe?g|png|webp|avif|gif|bmp)$/i.test(file.name);
 
+/** The plate a photo is worked into: a lithophane, or the piece of a lampshade's wall it lies on, as if that were flat. */
+export type PhotoPlate = { width?: number; height?: number; size?: number; lithophane?: LithophaneSettings | null };
+
 /** Draws one picture of the lithophane as it looks with the light on, from its thicknesses. */
-function drawLit(canvas: HTMLCanvasElement, shape: WorkplaneShape) {
+export function drawLit(canvas: HTMLCanvasElement, shape: PhotoPlate) {
   const { layout: { settings, thickness }, across, up, values } = lithophaneThickness(shape);
   const context = canvas.getContext("2d");
   if (!context) return;
@@ -80,29 +83,30 @@ const PREVIEW_HEIGHT = 280;
 type Drag = { pointerId: number; x: number; y: number; shiftX: number; shiftY: number; perX: number; perY: number };
 
 /**
- * The photo of a lithophane on a card of its own: what the print looks like with the light on, worked out from the
- * thicknesses at every change, the buttons that load, turn and mirror the photo, and the rows for how it is cut and how
- * bright it is. A file can be dropped on the picture, and dragging the picture moves the part of the photo shown.
+ * A photo as it looks lit, worked out from the thicknesses at every change, with the buttons that load, turn and mirror
+ * it. A file can be dropped on the picture, and dragging the picture moves the part of the photo shown. `id` names whose
+ * photo it is: with another one, a photo still being read is not put in any more.
  */
-export function LithophanePhotoCard({
-  shape,
-  rows,
+export function LithophanePhotoEditor({
+  id,
+  plate,
+  hint,
+  count = 1,
   disabled,
-  open,
-  onOpenChange,
   onChange,
   onInteractionActiveChange,
 }: {
-  shape: WorkplaneShape;
-  /** The rows of the photo's settings, drawn by the panel this card is in. */
-  rows: ReactNode;
+  id: string;
+  plate: PhotoPlate;
+  /** What is said under the picture besides what it shows. */
+  hint?: string;
+  /** How often the photo is there; written on the picture. */
+  count?: number;
   disabled: boolean;
-  open: boolean;
-  onOpenChange: Dispatch<SetStateAction<boolean>>;
   onChange: (change: LithophaneSettings) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
-  const settings = normalizeLithophaneSettings(shape.lithophane);
+  const settings = normalizeLithophaneSettings(plate.lithophane);
   const canvas = useRef<HTMLCanvasElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const request = useRef(0);
@@ -125,16 +129,16 @@ export function LithophanePhotoCard({
         interaction.current?.(false);
       }
     };
-  }, [shape.id]);
+  }, [id]);
   // Locked or shown from the history meanwhile: a photo that comes now is not put in any more.
   useEffect(() => {
     if (disabled) request.current += 1;
   }, [disabled]);
 
-  const { width, height, size, lithophane } = shape;
+  const { width, height, size, lithophane } = plate;
   useEffect(() => {
-    if (open && canvas.current) drawLit(canvas.current, { width, height, size, lithophane } as WorkplaneShape);
-  }, [open, width, height, size, lithophane]);
+    if (canvas.current) drawLit(canvas.current, { width, height, size, lithophane });
+  }, [width, height, size, lithophane]);
 
   const load = async (file: File | undefined) => {
     if (!file || disabled) return;
@@ -151,14 +155,14 @@ export function LithophanePhotoCard({
     }
   };
 
-  const thickness = open ? lithophaneThickness(shape) : null;
-  const crop = thickness?.crop;
+  const thickness = lithophaneThickness(plate);
+  const { crop } = thickness;
   /** How many points of the photo there are left to move over on each side. */
-  const spareX = crop && settings.fit === "fill" ? (crop.photoWidth - crop.width) / 2 : 0, spareY = crop && settings.fit === "fill" ? (crop.photoHeight - crop.height) / 2 : 0;
+  const spareX = settings.fit === "fill" ? (crop.photoWidth - crop.width) / 2 : 0, spareY = settings.fit === "fill" ? (crop.photoHeight - crop.height) / 2 : 0;
   const movable = !disabled && (spareX > 0.5 || spareY > 0.5);
 
   const startDrag = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    if (!movable || !crop || !thickness || drag.current || (event.pointerType === "mouse" && event.button !== 0)) return;
+    if (!movable || drag.current || (event.pointerType === "mouse" && event.button !== 0)) return;
     const box = event.currentTarget.getBoundingClientRect();
     if (!box.width || !box.height) return;
     event.preventDefault();
@@ -183,7 +187,99 @@ export function LithophanePhotoCard({
     interaction.current?.(false);
   };
 
-  const count = lithophaneIsLamp(settings.form) ? settings.count : 1;
+  return (
+    <>
+      <div
+        className={`lithophane-preview${dropping ? " dropping" : ""}`}
+        onDragOver={(event) => {
+          if (disabled || !Array.from(event.dataTransfer.types).includes("Files")) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.dataTransfer.dropEffect = "copy";
+          setDropping(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
+        }}
+        onDrop={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes("Files")) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setDropping(false);
+          void load(Array.from(event.dataTransfer.files).find(isPicture) ?? event.dataTransfer.files[0]);
+        }}
+      >
+        <canvas
+          ref={canvas}
+          className={movable ? "movable" : undefined}
+          // As wide as the card, but a tall picture no higher than this.
+          style={{ width: `min(100%, ${Math.round((PREVIEW_HEIGHT * thickness.across) / thickness.up)}px)` }}
+          role="img"
+          aria-label={t("lithophane.previewHint")}
+          data-testid="lithophane-preview"
+          onPointerDown={startDrag}
+          onPointerMove={moveDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
+        />
+        {count > 1 ? <span className="lithophane-preview-count" aria-hidden="true">{count} ×</span> : null}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        data-testid="lithophane-file"
+        onChange={(event) => {
+          void load(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => input.current?.click()}>
+        <ImageUp size={17} strokeWidth={2.5} />
+        <span>{t("lithophane.load")}</span>
+      </button>
+      <div className="lithophane-photo-actions">
+        <button type="button" disabled={disabled} onClick={() => onChange(lithophaneTurned(settings))}>
+          <RotateCw size={17} strokeWidth={2.3} aria-hidden="true" />
+          <span>{t("lithophane.turn")}</span>
+        </button>
+        <button type="button" disabled={disabled} aria-pressed={settings.mirror} onClick={() => onChange(lithophaneMirrored(settings))}>
+          <FlipVertical2 size={17} strokeWidth={2.3} aria-hidden="true" />
+          <span>{t("lithophane.mirror")}</span>
+        </button>
+        <button type="button" disabled={disabled} aria-pressed={settings.invert} onClick={() => onChange({ invert: !settings.invert })}>
+          <Contrast size={17} strokeWidth={2.3} aria-hidden="true" />
+          <span>{t("lithophane.invert")}</span>
+        </button>
+      </div>
+      {failed ? <p className="cylinder-wrap-hint lithophane-warning" role="alert">{t("lithophane.loadFailed")}</p> : null}
+      <p className="cylinder-wrap-hint">{[settings.photo ? t("lithophane.previewHint") : t("lithophane.sampleHint"), movable ? t("lithophane.dragHint") : "", hint].filter(Boolean).join(" ")}</p>
+    </>
+  );
+}
+
+/** The photo of a lithophane on a card of its own, with the rows for how it is cut and how bright it is. */
+export function LithophanePhotoCard({
+  shape,
+  rows,
+  disabled,
+  open,
+  onOpenChange,
+  onChange,
+  onInteractionActiveChange,
+}: {
+  shape: WorkplaneShape;
+  /** The rows of the photo's settings, drawn by the panel this card is in. */
+  rows: ReactNode;
+  disabled: boolean;
+  open: boolean;
+  onOpenChange: Dispatch<SetStateAction<boolean>>;
+  onChange: (change: LithophaneSettings) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const { form, count } = normalizeLithophaneSettings(shape.lithophane);
   return (
     <div className={`property-card ${open ? "" : "collapsed"}`} data-testid="lithophane-photo-card">
       <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`lithophane-photo-${shape.id}`} onClick={() => onOpenChange((current) => !current)}>
@@ -192,73 +288,7 @@ export function LithophanePhotoCard({
       </button>
       {open ? (
         <div className="property-list" id={`lithophane-photo-${shape.id}`}>
-          <div
-            className={`lithophane-preview${dropping ? " dropping" : ""}`}
-            onDragOver={(event) => {
-              if (disabled || !Array.from(event.dataTransfer.types).includes("Files")) return;
-              event.preventDefault();
-              event.stopPropagation();
-              event.dataTransfer.dropEffect = "copy";
-              setDropping(true);
-            }}
-            onDragLeave={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
-            }}
-            onDrop={(event) => {
-              if (!Array.from(event.dataTransfer.types).includes("Files")) return;
-              event.preventDefault();
-              event.stopPropagation();
-              setDropping(false);
-              void load(Array.from(event.dataTransfer.files).find(isPicture) ?? event.dataTransfer.files[0]);
-            }}
-          >
-            <canvas
-              ref={canvas}
-              className={movable ? "movable" : undefined}
-              // As wide as the card, but a tall picture no higher than this.
-              style={thickness ? { width: `min(100%, ${Math.round((PREVIEW_HEIGHT * thickness.across) / thickness.up)}px)` } : undefined}
-              role="img"
-              aria-label={t("lithophane.previewHint")}
-              data-testid="lithophane-preview"
-              onPointerDown={startDrag}
-              onPointerMove={moveDrag}
-              onPointerUp={endDrag}
-              onPointerCancel={endDrag}
-              onLostPointerCapture={endDrag}
-            />
-            {count > 1 ? <span className="lithophane-preview-count" aria-hidden="true">{count} ×</span> : null}
-          </div>
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            hidden
-            data-testid="lithophane-file"
-            onChange={(event) => {
-              void load(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-          <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => input.current?.click()}>
-            <ImageUp size={17} strokeWidth={2.5} />
-            <span>{t("lithophane.load")}</span>
-          </button>
-          <div className="lithophane-photo-actions">
-            <button type="button" disabled={disabled} onClick={() => onChange(lithophaneTurned(settings))}>
-              <RotateCw size={17} strokeWidth={2.3} aria-hidden="true" />
-              <span>{t("lithophane.turn")}</span>
-            </button>
-            <button type="button" disabled={disabled} aria-pressed={settings.mirror} onClick={() => onChange(lithophaneMirrored(settings))}>
-              <FlipVertical2 size={17} strokeWidth={2.3} aria-hidden="true" />
-              <span>{t("lithophane.mirror")}</span>
-            </button>
-            <button type="button" disabled={disabled} aria-pressed={settings.invert} onClick={() => onChange({ invert: !settings.invert })}>
-              <Contrast size={17} strokeWidth={2.3} aria-hidden="true" />
-              <span>{t("lithophane.invert")}</span>
-            </button>
-          </div>
-          {failed ? <p className="cylinder-wrap-hint lithophane-warning" role="alert">{t("lithophane.loadFailed")}</p> : null}
-          <p className="cylinder-wrap-hint">{[settings.photo ? t("lithophane.previewHint") : t("lithophane.sampleHint"), movable ? t("lithophane.dragHint") : ""].filter(Boolean).join(" ")}</p>
+          <LithophanePhotoEditor id={shape.id} plate={shape} count={lithophaneIsLamp(form) ? count : 1} disabled={disabled} onChange={onChange} onInteractionActiveChange={onInteractionActiveChange} />
           {rows}
         </div>
       ) : null}

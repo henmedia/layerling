@@ -322,3 +322,5 @@ export function lithophaneThickness(shape: { width?: number; height?: number; si
 export function lithophaneGlow(light: number): [number, number, number] {
   return [light, 0.8 * light ** 1.2, 0.5 * light ** 1.55];
 }
+/** The same for a shader, from the name of a float there. */
+export const LITHOPHANE_GLOW_GLSL = (light: string) => `vec3( ${light}, 0.8 * pow( ${light}, 1.2 ), 0.5 * pow( ${light}, 1.55 ) )`;

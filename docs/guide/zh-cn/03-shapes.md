@@ -595,6 +595,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:vase.purpose}}下的第三个选项是{{ui:prop.vaseLamp}}（形状库里也有它自己的图块）。它有无需支撑即可打印的灯罩造型（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、薄壁和灯座支架：设置{{ui:prop.vaseLampSpokes}}后，灯座周围的板变成由辐条撑起的圆环，让光线和热空气通过。{{ui:vase.lampOnBase}}把无底的灯罩放在一个单独的底座上，底座里装 LED 圆片或螺口灯座（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）；电线从底脚后面引出。{{ui:vase.lampWall}}做成壁灯：灯罩的前半部分带平背，另有一块带螺丝孔的背板作为单独零件。{{ui:prop.vaseLampBulb}}把常见灯泡（或你自己的尺寸）放进灯罩比对：打印检查会说明它能否放下以及离罩壁有多近。在切片软件的花瓶模式下，灯罩立在底座上或 LED 灯饼上方，打印时不带底层。
 
+{{ui:shade.card}} 卡片把照片做进灯罩的壁里：壁随照片变薄变厚，开灯后照片就会显现。圆锥、钟形、穹顶和鼓形的灯罩都可以，有棱角的灯罩也可以。只需点击 {{ui:shade.start}}。{{ui:shade.addPhoto}} 最多可放入八张不同的照片；{{ui:shade.count}} 多于照片时，照片会轮流出现。选择 {{ui:shade.layout.frames}} 时，图片大小相同，四周是平整的壁面，{{ui:shade.fit}} 会把图片放大到灯罩允许的最大尺寸。选择 {{ui:shade.layout.around}} 时，照片共同占满整个灯罩，彼此之间隔着平整的条带。图片沿壁面测量，所以无论灯罩多么倾斜，人脸都不会被压扁。浮雕在内侧，因此灯罩在开灯之前看起来是光滑的；在 {{ui:lithophane.relief}} 中可以把它改到外侧。灯罩的图案到照片处为止。悬挂式灯罩是倒过来打印的，所以照片在视图中是倒着的。带照片的灯罩不要用花瓶模式打印，因为它的壁并非处处一样厚。
+
 {{ui:inspector.vaseFloor}} 卡片收纳实体在形状之外还需要的东西。空心花瓶上：带朝向排水孔坡度的排水孔、空心底脚、镂空的壁（{{ui:prop.vaseCutout}}：Voronoi、蜂窝、菱形或圆形，适合灯笼和篮子），以及 {{ui:prop.vaseLamp}}：吊挂、装在灯座上、罩在 LED 灯片上、放在自带底座上或装在墙上。实心花瓶上，{{ui:prop.vaseReinforce}} 会切出细缝，切片软件在花瓶模式下借此一次打印出内部加强筋或双层壁。橡胶脚垫的凹槽两种都可用。{{ui:prop.vaseRubberFootRing}}和{{ui:prop.vaseRubberFootStartAngle}}决定凹槽的位置，与排水孔的孔圆相同；为 0 时每个凹槽靠近边缘。会落在凹槽上的排水孔将被省略，检查会说明。{{ui:prop.vaseWatertight}} 把空心花瓶的壁和底加厚到至少 1.6 mm。
 
 在 {{ui:inspector.vaseParts}} 卡片上为花瓶添加配件。{{ui:prop.vaseLegs}} 可以一体成型（成为花瓶的一部分），也可以做成插接式，在底部留插孔；支架从下面托住花瓶。{{ui:prop.vaseSaucer}} 接住水，或藏在底脚里。空心花瓶可以放 {{ui:prop.vaseInsert}}：植物内插件、带储水层的自动浇水内插件、花茎或试管架。{{ui:prop.vaseLid}} 可以盖在瓶口上、卡进凹槽，或拧在壁内的螺纹上。选择 {{ui:vase.lidTeapot}} 时，花瓶本身的顶部就成为盖子，像茶壶那样：{{ui:prop.vaseLidHeight}}（或从底部算起的 {{ui:prop.vaseLidJoint}}）决定多少，图案和扭转会延续过接缝，一圈唇边把它固定在开口里，{{ui:prop.vaseLidKnob}} 会加上一个粘进顶部孔里的把手。{{ui:inspector.vasePartsMake}} 把这些零件作为独立对象摆在花瓶旁边，可直接打印，倒过来打印更好的会倒放。花瓶上已经有插孔、凹槽或螺纹。开启 {{ui:prop.vaseVaseMode}} 时则没有：插接式的腿以及卡扣盖、螺纹盖和茶壶盖都需要空心花瓶。更改设置后请重新摆放：之前的零件会被替换。如果某个零件不适合这个花瓶，编辑器会提示，例如内插件穿不过窄瓶颈时。腿至少三条；有腿时没有橡胶脚垫凹槽，底部的孔是插接支腿的插孔——在{{ui:prop.vaseLegs}}中选{{ui:vase.legsNone}}即可去掉。
@@ -667,6 +669,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 **打印：** 透光浮雕要竖着打印，不要平放：只有这样，明暗才会细腻，而不是一级一级的台阶。使用白色耗材、100 % 填充和不超过 0.12 mm 的层高，慢速打印，并加裙边。灯里只能用 LED 光源：蜡烛或发热的灯泡会使塑料熔化。
 
 照片的表面是由许多小三角形组成的网格；{{ui:lithophane.detail}} 决定它有多精细。你可以对它分组、切割，并导出为 STL 或 3MF。底座和相框是精确实体，可用于边缘工具和 STEP。
+
+{{ui:prop.vaseLamp}} 也能把照片做进自身的壁里，任何造型都可以；做法见 {{ui:shape.vase}} 一节。
 
 ## 模型房屋的建筑部件
 

@@ -1,4 +1,4 @@
-import { normalizeShadePhotos, shadePhotosKey } from "@/lib/lithophane/shade";
+import { normalizeShadePhotos, shadePhotosForBuild, shadePhotosKey } from "@/lib/lithophane/shade";
 import { DEFAULTS, LIMITS as VASE_LIMITS, normalizeParams, type VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { ownPictureKey } from "@/lib/vase/vase-own-picture.mjs";
 
@@ -51,7 +51,7 @@ export function vaseDraftBuild(id: string | undefined) {
 export function vaseSettingsInFrame(settings: unknown, width: number, depth: number, height: number, draft = false): VaseSettings {
   const vase = normalizeVaseSettings(settings);
   const body = vase.legMode === "angeformt" ? Math.max(20, height - vase.legHeight) : height;
-  return normalizeParams({ ...vase, height: body, diameter: Math.max(width, depth), ...(draft ? { quality: "entwurf" } : {}) });
+  return normalizeParams({ ...vase, height: body, diameter: Math.max(width, depth), photoWall: shadePhotosForBuild(vase.photoWall), ...(draft ? { quality: "entwurf" } : {}) });
 }
 
 /** The settings that differ from the defaults: what makes this vase this vase. */

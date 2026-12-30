@@ -150,6 +150,16 @@ export function shadePhotosKey(input: unknown): string {
   return key;
 }
 
+const unlit = new WeakMap<ShadePhotos, ShadePhotos>();
+/** The settings the body is built from: whether the view shows it lit makes no other body. */
+export function shadePhotosForBuild(input: unknown): ShadePhotos | null {
+  const settings = normalizeShadePhotos(input);
+  if (!settings || settings.glow) return settings;
+  let known = unlit.get(settings);
+  if (!known) unlit.set(settings, (known = normalizeShadePhotos({ ...settings, glow: true })!));
+  return known;
+}
+
 /** The settings with the photos named by their size alone, for a report. */
 export function shadePhotosWithoutData(input: unknown) {
   const settings = normalizeShadePhotos(input);
@@ -172,7 +182,7 @@ const LEAST_GAP = 2;
 /** The least a picture may measure on the wall. */
 const LEAST_PICTURE = 8;
 /** How many points the wall's grid may have, by the vase's detail: as many as a fine pattern of its own. */
-const MAX_POINTS: Record<string, number> = { entwurf: 60_000, standard: 320_000, fein: 640_000 };
+const MAX_POINTS: Record<string, number> = { entwurf: 40_000, standard: 200_000, fein: 420_000 };
 const HEIGHT_STEPS = 512;
 
 /** The wall of a shade measured along itself. */
@@ -286,8 +296,8 @@ export function shadePlaces(layout: VaseLayout, wall = measuredWall(layout)): Sh
   /** The shortest and the longest way from a photo's middle line to the next one's border, over a stretch of the wall. */
   const reach = (low: number, high: number) => {
     let least = Infinity, most = 0;
-    for (let i = 0; i <= 24; i += 1) {
-      const z = wall.heightAt(low + ((high - low) * i) / 24);
+    for (let i = 0; i <= 16; i += 1) {
+      const z = wall.heightAt(low + ((high - low) * i) / 16);
       for (let k = 0; k < count; k += 1) {
         const middle = first + k * sector, at = wall.along(middle, z);
         for (const side of [at - wall.along(middle - sector / 2, z), wall.along(middle + sector / 2, z) - at]) {
@@ -305,17 +315,22 @@ export function shadePlaces(layout: VaseLayout, wall = measuredWall(layout)): Sh
     lowUp = from;
     if (2 * reach(from, to).least - settings.gap < LEAST_PICTURE) return null;
   } else {
-    // Made smaller, a frame reaches less far up and down, where the shade may be narrower: so in a few steps.
+    const place = (share: number) => from + ((room - settings.height * share) * (settings.position + 100)) / 200;
+    const fits = (share: number) => 2 * reach(place(share), place(share) + settings.height * share).least - LEAST_GAP >= settings.width * share;
+    // The largest that fits: made smaller, a frame also reaches less far to where the shade is narrower.
     let share = Math.min(1, room / settings.height);
-    const place = () => from + ((room - settings.height * share) * (settings.position + 100)) / 200;
-    for (let step = 0; step < 8; step += 1) {
-      const next = (2 * reach(place(), place() + settings.height * share).least - LEAST_GAP) / settings.width;
-      if (next >= share - 1e-6) break;
-      share = next;
+    if (!fits(share)) {
+      let low = 0;
+      for (let step = 0; step < 10; step += 1) {
+        const middle = (low + share) / 2;
+        if (fits(middle)) low = middle;
+        else share = middle;
+      }
+      share = low;
     }
     width = settings.width * share;
     height = settings.height * share;
-    lowUp = place();
+    lowUp = place(share);
     smaller = share < 1 - 1e-6;
     if (Math.min(width, height) < LEAST_PICTURE) return null;
   }
@@ -427,12 +442,13 @@ export function shadeField(layout: VaseLayout): ShadeField | null {
 }
 
 /** The shade as it looks lit, as a picture laid round it: `width` steps round from the angle 0, `height` up from the bottom. */
-export type ShadeLight = { width: number; height: number; values: Uint8Array };
+export type ShadeLight = { width: number; height: number; values: Uint8Array<ArrayBuffer> };
 
 /** The bottom with the socket's holder, seen from outside: hardly any light comes through it. */
 const HOLDER_LIGHT = 0.12;
 
-export function shadeLight(field: ShadeField, layout: VaseLayout, draft = false): ShadeLight {
+/** `patterned` gives the wall's thickness where the shade has a pattern of its own beside the photos. */
+export function shadeLight(field: ShadeField, layout: VaseLayout, draft = false, patterned: ((theta: number, z: number) => number) | null = null): ShadeLight {
   const { H } = layout.shape, { settings } = field;
   const width = draft ? 512 : Math.min(2048, Math.max(512, field.columns)), height = draft ? 256 : Math.min(1024, Math.max(256, Math.ceil(H / field.step)));
   const values = new Uint8Array(width * height), floor = layout.foot + layout.floor;
@@ -441,7 +457,9 @@ export function shadeLight(field: ShadeField, layout: VaseLayout, draft = false)
   for (let j = 0; j < height; j += 1) {
     const z = ((j + 0.5) * H) / height;
     for (let i = 0; i < width; i += 1) {
-      const light = z < floor ? HOLDER_LIGHT : lights[Math.min(1024, Math.round((field.at((2 * Math.PI * (i + 0.5)) / width, z).wall / thickest) * 1024))];
+      const theta = (2 * Math.PI * (i + 0.5)) / width;
+      const spot = field.at(theta, z), thickness = patterned && spot.cover < 1 ? patterned(theta, z) : spot.wall;
+      const light = z < floor ? HOLDER_LIGHT : thickness > thickest ? lithophaneLight(thickness, settings) : lights[Math.max(0, Math.round((thickness / thickest) * 1024))];
       values[j * width + i] = Math.round(255 * light);
     }
   }

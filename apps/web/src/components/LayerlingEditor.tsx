@@ -485,7 +485,7 @@ import { PANEL_SCALE_KEYS, validatePanelScaleMcpParams } from "@/lib/panelScale"
 import { panelScaleCompanionHole, panelScaleUpdatePatch } from "@/lib/panelScaleEdit";
 import { lithophanePhotoFromFile } from "@/components/workplane/LithophanePhotoCard";
 import { lithophaneCompanion, lithophaneStandSettingsPatch, lithophaneUpdatePatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
-import { lithophaneFromRequest, lithophaneStandFromRequest } from "@/lib/lithophane/mcp";
+import { lithophaneFromRequest, lithophaneStandFromRequest, shadePhotosFromRequest, vasePhotoSizeAsked } from "@/lib/lithophane/mcp";
 import { lithophaneBox, lithophaneHeightForPhoto, lithophaneStartCount, lithophaneStartSize, lithophaneWidthForPhoto, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
 import { lithophaneStandBox, lithophaneStandStart, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
@@ -498,7 +498,9 @@ import { normalizeRuinSettings, RUIN_DEFAULTS, type RuinSettings } from "@/lib/b
 import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
-import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSettings";
+import { shadePhotosFitted } from "@/lib/lithophane/shade";
+import { floorLayout } from "@/lib/vase/vase-geometry.mjs";
+import { normalizeVaseSettings, parseVaseSettingsInput, vaseSettingsInFrame } from "@/lib/vaseSettings";
 import { normalizePatties, pattiesEvenSize, pattiesFan, pattiesSettingsInput, pattiesShapePatch, pattiesSvg, type PattiesSettings } from "@/lib/pattiesPattern";
 import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
 import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
@@ -26371,7 +26373,11 @@ export function LayerlingEditor({
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
             if (params.vase !== undefined && !requested) throw new Error("vase must be an object of vase settings, or its JSON text");
+            const sizeAsked = vasePhotoSizeAsked(requested?.photoWall);
+            if (requested?.photoWall) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, null, lithophanePhotoFromFile);
             const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase));
+            // Photos without a size of their own get as large as fits well on this shade.
+            if (requested?.photoWall && vase.photoWall && !sizeAsked) vase.photoWall = shadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(shape), shapeDepth(shape), shape.height)), vase.photoWall);
             if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
             shape = { ...shape, ...vaseShapePatch(shape, vase) };
           }
@@ -27044,9 +27050,13 @@ export function LayerlingEditor({
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
-          const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
-          if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
           const withSettings = { ...target, ...patch };
+          const hadPhotos = normalizeVaseSettings(target.vase).photoWall, sizeAsked = vasePhotoSizeAsked(requested.photoWall);
+          if (requested.photoWall) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, hadPhotos, lithophanePhotoFromFile);
+          const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
+          // The first photos on a shade, without a size of their own, get as large as fits well.
+          if (vase.photoWall && !hadPhotos && !sizeAsked) vase.photoWall = shadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(withSettings), shapeDepth(withSettings), withSettings.height)), vase.photoWall);
+          if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
           Object.assign(patch, vaseShapePatch({ width: shapeWidth(withSettings), depth: shapeDepth(withSettings), height: withSettings.height }, vase));
         }
         if (target.kind === "gridfinity") Object.assign(patch, mcpGridfinityPatch(params));

@@ -3010,9 +3010,11 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
     // Triangles that are shape and should get no surface pattern (hole walls), 1 each.
     locked: lockedMask(finalTris.length / 3, finalLocked),
     extent,
-    // The photos in the wall and the floor's layout they were laid out by, for whoever draws the shade lit.
+    // The photos in the wall, the floor's layout they were laid out by, and how thick the wall is at a spot with its
+    // pattern: for whoever draws the shade lit.
     photo,
     layout,
+    wallAt: photo ? (theta, z) => (plainOuter(theta, z) - plainInner(theta, z)) / Math.max(1e-6, shape.outerAt(theta, z) - shape.behind(theta, z, 1)) : null,
   }
 }
 

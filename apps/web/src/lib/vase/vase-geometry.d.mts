@@ -161,6 +161,8 @@ export type VaseMesh = {
   /** The photos in the wall as built, null without. */
   photo: ShadeField | null;
   layout: VaseLayout;
+  /** With photos: how thick the wall is at an angle and a height, its own pattern included. */
+  wallAt: ((theta: number, z: number) => number) | null;
 };
 
 /** The screw lid's thread: its pitch and how deep it is, in mm (the lid tool's screw lid takes the same, lidThread). */

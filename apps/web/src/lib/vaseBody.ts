@@ -23,7 +23,7 @@ export type VaseBody = {
 
 export function buildVaseBody(settings: VaseSettings): VaseBody {
   const mesh = buildVase(settings, { positions: false, photos: shadeField });
-  const light = mesh.photo ? { light: shadeLight(mesh.photo, mesh.layout, settings.quality === "entwurf"), photosSmaller: mesh.photo.smaller } : {};
+  const light = mesh.photo ? { light: shadeLight(mesh.photo, mesh.layout, settings.quality === "entwurf", settings.effect === "keine" ? null : mesh.wallAt), photosSmaller: mesh.photo.smaller } : {};
   let body: VaseBody = { vertices: mesh.vertices, indices: mesh.indices, triangleCount: mesh.triangleCount, notes: mesh.notes ?? [], extent: mesh.extent ?? null };
   if (settings.legMode === "angeformt" || settings.wallMount !== "keine") {
     // Moulded legs and a wall rail are part of the vase's own object: built alone (the other parts are not needed
