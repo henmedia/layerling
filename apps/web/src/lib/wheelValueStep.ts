@@ -43,6 +43,8 @@ export type StepButtonBaseStepOptions = {
   controlStep: number;
   /** Explicit step passed on the property (in mm for lengths), or undefined when it took the default 0.01. */
   explicitStep?: number;
+  /** True when the model snaps this length to its `step` pitch (e.g. OpenGrid 28 mm, Skadis open board 40 mm, Energy Chain link pitch). */
+  stepFixed?: boolean;
   /** Display unit label ("mm", "cm", "m", "in", "ft", "stud"), or null for non-length fields. */
   unit: string | null;
   /** Whether inches are formatted as fractions (rounded to 1/64 in). */
@@ -51,12 +53,12 @@ export type StepButtonBaseStepOptions = {
 
 /**
  * The step of one click on a −/+ button beside a property's number field (Discussion #3209):
- * - Length in millimetres: 0.1 mm, or finer when the field's own explicit step is finer or its range is shorter than 2 mm;
- *   a field that only accepts coarser whole-number steps (e.g. a grid pitch) keeps its own step.
+ * - Length in millimetres: 0.1 mm, or finer when the field states a finer explicit step (e.g. 0.05 mm) or has a short
+ *   range (< 2 mm) with no stated step (0.01 mm). A field whose model snaps to a fixed pitch (`stepFixed`) keeps its pitch.
  * - Length in fractional inches: 1/64 in (~0.40 mm), the exact resolution of `formatFractionalInches`, so every click
  *   visibly changes the displayed fraction and never drifts in 6-decimal rounding (1/64 = 0.015625).
  * - Length in decimal inches, cm, m, ft, stud: 0.01 in display units (0.01 cm = 0.1 mm, 0.01 in ≈ 0.25 mm), matching
- *   the default 2-decimal display, or 0.001 on a very short range (< 0.2).
+ *   the default 2-decimal display, or finer when a finer step is stated or on a very short range (< 0.2) with no stated step.
  * - Angles, percentages, counts and everything else: the field's own step.
  */
 export function stepButtonBaseStep({
@@ -65,27 +67,26 @@ export function stepButtonBaseStep({
   max,
   controlStep,
   explicitStep,
+  stepFixed = false,
   unit,
   inchFractions = true,
 }: StepButtonBaseStepOptions): number {
   const safeControl = Number.isFinite(controlStep) && controlStep > 0 ? controlStep : 0.01;
   if (!isLength) return safeControl;
-  if (explicitStep !== undefined && Number.isFinite(explicitStep) && explicitStep >= 1) return safeControl;
+  if (stepFixed) return safeControl;
+  const hasExplicit = explicitStep !== undefined && Number.isFinite(explicitStep) && explicitStep > 0;
   const span = Math.abs(max - min);
   if (unit === "in") {
     if (inchFractions) return 1 / 64;
-    const base = span < 0.2 ? 0.001 : 0.01;
-    return explicitStep !== undefined && Number.isFinite(explicitStep) && explicitStep > 0 && safeControl < base ? safeControl : base;
+    if (hasExplicit && (span < 0.2 || explicitStep > 0.01)) return Math.min(0.01, safeControl);
+    return span < 0.2 ? 0.001 : 0.01;
   }
   if (unit === "mm" || !unit) {
-    const natural = span < 2 ? 0.01 : 0.1;
-    if (explicitStep !== undefined && Number.isFinite(explicitStep) && explicitStep > 0 && explicitStep < 0.1) {
-      return Math.min(natural, safeControl);
-    }
-    return natural;
+    if (hasExplicit && (span < 2 || explicitStep > 0.01)) return Math.min(0.1, safeControl);
+    return span < 2 ? 0.01 : 0.1;
   }
-  const base = span < 0.2 ? 0.001 : 0.01;
-  return explicitStep !== undefined && Number.isFinite(explicitStep) && explicitStep > 0 && safeControl < base ? safeControl : base;
+  if (hasExplicit && (span < 0.2 || explicitStep > 0.01)) return Math.min(0.01, safeControl);
+  return span < 0.2 ? 0.001 : 0.01;
 }
 
 /**

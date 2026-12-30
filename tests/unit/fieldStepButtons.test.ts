@@ -2,7 +2,10 @@
 import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RangeProperty } from "@/components/workplane/ShapeInspector";
+import { RangeProperty, ShapeInspector, propertyUsesLengthUnit } from "@/components/workplane/ShapeInspector";
+import { OPEN_GRID_PITCH, SKADIS_OPEN_PERIOD } from "@/lib/skadisGeometry";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { loadTextFonts } from "@/lib/textFonts";
 import { setSimpleMode } from "@/lib/simpleMode";
 import { SETTINGS_KEYWORDS } from "@/lib/settingsKeywords";
 import { setWheelSettings, stepButtonBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
@@ -93,13 +96,19 @@ function releaseButton(target: EventTarget, init: Record<string, unknown> = {}) 
 }
 
 describe("stepButtonBaseStep (Discussion #3209)", () => {
-  it("picks 0.1 mm for regular lengths, finer for short ranges or finer explicit steps, and keeps whole-number steps", () => {
+  it("picks 0.1 mm for regular lengths (even with coarse slider steps), respects stated steps on short ranges, and keeps fixed pitches", () => {
     expect(stepButtonBaseStep({ isLength: true, min: 0.01, max: 160, controlStep: 0.01, explicitStep: undefined, unit: "mm" })).toBe(0.1);
     expect(stepButtonBaseStep({ isLength: true, min: -300, max: 300, controlStep: 0.5, explicitStep: 0.5, unit: "mm" })).toBe(0.1);
+    expect(stepButtonBaseStep({ isLength: true, min: 1, max: 50, controlStep: 1, explicitStep: 1, unit: "mm" })).toBe(0.1);
+    expect(stepButtonBaseStep({ isLength: true, min: 50, max: 550, controlStep: 10, explicitStep: 10, unit: "mm" })).toBe(0.1);
     expect(stepButtonBaseStep({ isLength: true, min: 0, max: 10, controlStep: 0.05, explicitStep: 0.05, unit: "mm" })).toBe(0.05);
+    // Short ranges (< 2 mm): keep stated step (0.05, 0.1), use 0.01 only when nothing is stated.
+    expect(stepButtonBaseStep({ isLength: true, min: 0, max: 1, controlStep: 0.05, explicitStep: 0.05, unit: "mm" })).toBe(0.05);
+    expect(stepButtonBaseStep({ isLength: true, min: 0, max: 1, controlStep: 0.1, explicitStep: 0.1, unit: "mm" })).toBe(0.1);
     expect(stepButtonBaseStep({ isLength: true, min: 0, max: 1, controlStep: 0.01, explicitStep: undefined, unit: "mm" })).toBe(0.01);
-    expect(stepButtonBaseStep({ isLength: true, min: 28, max: 280, controlStep: 28, explicitStep: 28, unit: "mm" })).toBe(28);
-    expect(stepButtonBaseStep({ isLength: true, min: 1, max: 50, controlStep: 1, explicitStep: 1, unit: "mm" })).toBe(1);
+    // Pitch-snapped fields keep their pitch.
+    expect(stepButtonBaseStep({ isLength: true, min: 28, max: 280, controlStep: 28, explicitStep: 28, stepFixed: true, unit: "mm" })).toBe(28);
+    expect(stepButtonBaseStep({ isLength: true, min: 40, max: 2000, controlStep: 40, explicitStep: 40, stepFixed: true, unit: "mm" })).toBe(40);
   });
 
   it("picks 1/64 in for fractional inches, 0.01 in for decimal inches, and 0.01 cm for centimetres", () => {
@@ -511,4 +520,169 @@ describe("RangeProperty step buttons", () => {
     expect(events).toEqual(["A:40", "holdA:false", "holdB:true", "B:30.1", "holdB:false"]);
     expect(document.activeElement).not.toBe(inputs[1]);
   });
+
+  it("still handles a programmatic button.click() after a pointer press that released outside, without double-stepping normal clicks", () => {
+    const values: number[] = [];
+    function Controlled() {
+      const [val, setVal] = useState(20);
+      return createElement(RangeProperty, {
+        id: "width",
+        label: "Width",
+        value: val,
+        min: 1,
+        max: 200,
+        workspace: WITH_BUTTONS,
+        onChange: (next: number) => {
+          values.push(next);
+          setVal(next);
+        },
+      });
+    }
+    const container = mount(createElement(Controlled));
+    const [, inc] = Array.from(container.querySelectorAll<HTMLButtonElement>(".range-step-button"));
+
+    // Press on button, release outside (window): no click event fires on button.
+    pressButton(inc, { pointerId: 11 });
+    releaseButton(window, { pointerId: 11 });
+    expect(values).toEqual([20.1]);
+
+    // Subsequent programmatic/AT click (detail === 0) must still step once.
+    act(() => { inc.click(); });
+    expect(values).toEqual([20.1, 20.2]);
+
+    // A normal mouse click (pointerdown + pointerup + click with detail === 1) steps only once.
+    pressButton(inc, { pointerId: 12 });
+    releaseButton(inc, { pointerId: 12 });
+    act(() => { inc.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 })); });
+    expect(values).toEqual([20.1, 20.2, 20.3]);
+  });
+
+  it("steps every catalogue shape length field by 0.1 mm (or its finer step / fixed pitch) on one + click", async () => {
+    await loadTextFonts();
+    if (!HTMLElement.prototype.scrollTo) HTMLElement.prototype.scrollTo = () => {};
+    /** Length fields whose model snaps to a pitch rather than taking 0.1 mm. */
+    const PITCH_SNAPPED_STEPS: Record<string, number> = {
+      "openGrid:width": OPEN_GRID_PITCH,
+      "openGrid:height": OPEN_GRID_PITCH,
+      "skadis-open:width": SKADIS_OPEN_PERIOD,
+      "skadis-open:height": SKADIS_OPEN_PERIOD,
+    };
+
+    const cases: Array<{ label: string; shape: ReturnType<typeof makeShapeFromAsset> }> = toolbarShapeAssets.map((asset) => ({
+      label: asset.id,
+      shape: { ...makeShapeFromAsset(asset), id: `cat-${asset.id}` },
+    }));
+    // Also test Skadis OpenGrid, Skadis Board with open edges (pitch-snapped variants), Skadis snap-peg (skadisArm), and Gridfinity with a label shelf.
+    const skadisAsset = toolbarShapeAssets.find((asset) => asset.kind === "skadis");
+    if (skadisAsset) {
+      cases.push({
+        label: "openGrid",
+        shape: { ...makeShapeFromAsset(skadisAsset), id: "cat-openGrid", skadisPart: "openGrid", width: OPEN_GRID_PITCH * 4, height: OPEN_GRID_PITCH * 4 },
+      });
+      cases.push({
+        label: "skadis-open",
+        shape: {
+          ...makeShapeFromAsset(skadisAsset),
+          id: "cat-skadis-open",
+          skadisPart: "board",
+          skadisOpenEdges: "left,right,top,bottom",
+          width: SKADIS_OPEN_PERIOD * 4,
+          height: SKADIS_OPEN_PERIOD * 4,
+        },
+      });
+      cases.push({
+        label: "skadis-snapPeg",
+        shape: { ...makeShapeFromAsset(skadisAsset), id: "cat-skadis-snapPeg", skadisPart: "snapPeg" },
+      });
+    }
+    const gridfinityAsset = toolbarShapeAssets.find((asset) => asset.kind === "gridfinityBin");
+    if (gridfinityAsset) {
+      cases.push({
+        label: "gridfinity-label",
+        shape: { ...makeShapeFromAsset(gridfinityAsset), id: "cat-gridfinity-label", gridfinityLabelFront: true },
+      });
+    }
+
+    const failures: string[] = [];
+    let checkedFields = 0;
+
+    let current = cases[0].shape;
+    const renderShape = (s: (typeof cases)[number]["shape"]) =>
+      createElement(ShapeInspector, {
+        shape: s,
+        snap: 1,
+        snapOpen: false,
+        workspace: WITH_BUTTONS,
+        onUpdate: (patch) => {
+          current = { ...current, ...patch };
+        },
+        onSnapChange: vi.fn(),
+        onSnapOpenChange: vi.fn(),
+      });
+    const container = mount(renderShape(current));
+
+    for (const { label, shape: initialShape } of cases) {
+      current = initialShape;
+      rerender(renderShape(current));
+      const rows = Array.from(container.querySelectorAll<HTMLElement>("label.range-property[data-property]"));
+      const lengthIds = rows
+        .map((row) => row.getAttribute("data-property")!)
+        .filter((id) => propertyUsesLengthUnit(id));
+
+      for (const id of lengthIds) {
+        // Reset shape before testing each field independently.
+        if (current !== initialShape) {
+          current = initialShape;
+          rerender(renderShape(current));
+        }
+        const row = container.querySelector<HTMLElement>(`label.range-property[data-property="${id}"]`);
+        if (!row) continue;
+        const inc = row.querySelector<HTMLButtonElement>(".range-step-increase");
+        const input = row.querySelector<HTMLInputElement>('input[type="text"]');
+        const range = row.querySelector<HTMLInputElement>('input[type="range"]');
+        if (!inc || !input || !range || inc.disabled) continue;
+
+        const before = Number.parseFloat(input.value);
+        if (!Number.isFinite(before)) continue;
+        const rangeStep = Number.parseFloat(range.step);
+        const rangeMin = Number.parseFloat(range.min);
+        const rangeMax = Number.parseFloat(range.max);
+        const span = Math.abs(rangeMax - rangeMin);
+
+        checkedFields += 1;
+        act(() => { inc.click(); });
+        rerender(renderShape(current));
+
+        const updatedInput = container.querySelector<HTMLInputElement>(`label.range-property[data-property="${id}"] input[type="text"]`);
+        const after = updatedInput ? Number.parseFloat(updatedInput.value) : Number.NaN;
+        let delta = Math.round((after - before) * 1e6) / 1e6;
+
+        const pitchKey = `${label}:${id}`;
+        const expected = PITCH_SNAPPED_STEPS[pitchKey]
+          ?? (Number.isFinite(rangeStep) && rangeStep > 0 && rangeStep < 0.1 && (rangeStep !== 0.01 || span < 2) ? rangeStep : 0.1);
+
+        // Fields that start at 0 with a gap to their minimum (e.g. eggHole, hingeKnuckleWidth, pipeClampDiameter2, skadisScrewSpacing)
+        // jump across the gap on the first click; verify that the next click steps by `expected` (0.1 mm).
+        if (!PITCH_SNAPPED_STEPS[pitchKey] && before === 0 && delta > expected) {
+          const nextInc = container.querySelector<HTMLButtonElement>(`label.range-property[data-property="${id}"] .range-step-increase`);
+          if (nextInc && !nextInc.disabled) {
+            act(() => { nextInc.click(); });
+            rerender(renderShape(current));
+            const secondInput = container.querySelector<HTMLInputElement>(`label.range-property[data-property="${id}"] input[type="text"]`);
+            const afterSecond = secondInput ? Number.parseFloat(secondInput.value) : Number.NaN;
+            delta = Math.round((afterSecond - after) * 1e6) / 1e6;
+          }
+        }
+
+        if (!(delta > 0)) {
+          failures.push(`${label}.${id}: value did not increase (before=${before}, after=${after}, expected +${expected})`);
+        } else if (Math.abs(delta - expected) > 1e-4 && after < rangeMax - 1e-4) {
+          failures.push(`${label}.${id}: delta=${delta} !== expected ${expected} (before=${before}, after=${after}, rangeStep=${rangeStep}, span=${span})`);
+        }
+      }
+    }
+
+    expect(checkedFields).toBeGreaterThan(100);
+    expect(failures).toEqual([]);
+  }, 60_000);
 });

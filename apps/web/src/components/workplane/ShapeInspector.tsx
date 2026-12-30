@@ -1267,6 +1267,8 @@ type RangePropertyConfig = {
   /** Highest value the reset arrow sets, where typing more is taken but changes another measure along (Discussion #3169). */
   resetMax?: number;
   step?: number;
+  /** The model snaps this length to its `step` pitch, so the −/+ step buttons keep that pitch instead of 0.1 mm. */
+  stepFixed?: boolean;
   /** What the row starts with on this very shape, where no default is saved. Its reset stays within the row's range. */
   startsWith?: number;
   /** Zusaetzlich zur Sperre des ganzen Objekts, etwa bei automatischen Werten. */
@@ -1416,7 +1418,7 @@ function plainNumber(value: number) {
 }
 
 function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step: number) {
-  if (step >= 1) return String(Math.round(value));
+  if (step >= 1 && Math.abs(value - Math.round(value)) < 1e-6) return String(Math.round(value));
   return formatMeasurementNumber(value, accuracy, step);
 }
 
@@ -2556,8 +2558,8 @@ function skadisPartProperties(
     return [
       skadisPartChoice(shape, onUpdate, workspace),
       typeRow,
-      { id: "width", label: t("prop.width"), value: columns * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, hint: t("skadis.openGridLayoutHint", { columns, rows, screws: lite ? openGridScrewNodes(columns, rows).length : 0 }), onChange: (value) => setWidth(cells(value)) },
-      { id: "height", label: t("prop.height"), value: rows * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, onChange: (value) => setHeight(cells(value)) },
+      { id: "width", label: t("prop.width"), value: columns * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, stepFixed: true, hint: t("skadis.openGridLayoutHint", { columns, rows, screws: lite ? openGridScrewNodes(columns, rows).length : 0 }), onChange: (value) => setWidth(cells(value)) },
+      { id: "height", label: t("prop.height"), value: rows * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, stepFixed: true, onChange: (value) => setHeight(cells(value)) },
     ];
   }
 
@@ -2708,10 +2710,11 @@ function skadisPartProperties(
         min: acrossOpen ? SKADIS_OPEN_PERIOD : 30,
         max: 2000,
         step: acrossOpen ? SKADIS_OPEN_PERIOD : undefined,
+        stepFixed: acrossOpen,
         hint: t("skadis.boardLayoutHint", { slots: layout.slots.length, screws: layout.screws.length }),
         onChange: (value) => setWidth(acrossOpen ? skadisOpenBoardSize(value) : value),
       },
-      { id: "height", label: t("prop.height"), value: shape.height, min: upOpen ? SKADIS_OPEN_PERIOD : 30, max: 2000, step: upOpen ? SKADIS_OPEN_PERIOD : undefined, onChange: (value) => setHeight(upOpen ? skadisOpenBoardSize(value) : value) },
+      { id: "height", label: t("prop.height"), value: shape.height, min: upOpen ? SKADIS_OPEN_PERIOD : 30, max: 2000, step: upOpen ? SKADIS_OPEN_PERIOD : undefined, stepFixed: upOpen, onChange: (value) => setHeight(upOpen ? skadisOpenBoardSize(value) : value) },
       {
         id: "skadisBoard",
         label: t("prop.skadisBoard"),
@@ -14818,6 +14821,7 @@ function EnergyChainCard({ shapeId, controls, workspace, disabled, onInteraction
             min={minLength}
             max={maxLength}
             step={spec.P}
+            stepFixed
             workspace={workspace}
             disabled={disabled}
             onChange={(value) => regenerate({ links: linksForLength(settings.size, settings.ends, value) })}
@@ -18407,6 +18411,7 @@ export function RangeProperty({
   max,
   typedMax,
   step: explicitStep,
+  stepFixed,
   hint, showHint,
   note,
   warning,
@@ -18574,7 +18579,6 @@ export function RangeProperty({
     frameId: number | null;
     cleanup: () => void;
   } | null>(null);
-  const stepPointerHandledRef = useRef(false);
   const stopStepHold = useCallback(() => {
     const hold = stepHoldRef.current;
     if (!hold) return;
@@ -18625,6 +18629,7 @@ export function RangeProperty({
           max: controlMax,
           controlStep,
           explicitStep,
+          stepFixed,
           unit,
           inchFractions: showsInchFractions(workspace),
         });
@@ -18650,7 +18655,6 @@ export function RangeProperty({
     if (stepHoldRef.current) return;
     event.preventDefault();
     event.stopPropagation();
-    stepPointerHandledRef.current = true;
     const button = event.currentTarget;
     // Commit any other row's focused field first as its own undo step; leave this row's own field focused if it is.
     leaveFieldForDrag(button.closest(".range-property"));
@@ -18731,11 +18735,9 @@ export function RangeProperty({
   const handleStepClick = (direction: 1 | -1, event: ReactMouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    if (stepPointerHandledRef.current) {
-      stepPointerHandledRef.current = false;
-      return;
-    }
-    // Assistive technology or programmatic click without pointerdown: perform one step as its own undo step.
+    // Pointer presses already stepped in pointerdown (their browser click has detail >= 1); only detail === 0
+    // (assistive technology, keyboard activation, or programmatic button.click()) steps here.
+    if (event.detail !== 0) return;
     const button = event.currentTarget;
     leaveFieldForDrag(button.closest(".range-property"));
     if (!button.isConnected || numberInputRef.current?.disabled) return;
