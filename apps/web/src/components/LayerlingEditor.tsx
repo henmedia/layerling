@@ -20657,6 +20657,8 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
+    flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
     const previous = placementWorkplaneRef.current;
     const normalizedNext = normalizePlacementWorkplane(next);
     placementWorkplaneRef.current = normalizedNext;
@@ -20677,7 +20679,7 @@ export function LayerlingEditor({
     setNotice(source === "shape"
       ? t("status.workplaneFromFace")
       : placementWorkplaneIsBase(normalizedNext) ? t("status.workplaneReset") : t("status.workplaneUpdated"));
-  }, [appendHistoryEntry, syncProjectShapes]);
+  }, [appendHistoryEntry, flushPendingInteractionHistory, syncProjectShapes]);
 
   const setViewportPlacementWorkplane = useCallback((next: PlacementWorkplane, source: "shape" | "base") => {
     setActivePlacementWorkplane(next, source);
