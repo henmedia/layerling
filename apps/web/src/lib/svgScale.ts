@@ -62,16 +62,26 @@ export function scaleSvgText(source: string, factor: number, keepPageSize = fals
 
 const MM_PER_UNIT: Record<string, number> = { mm: 1, cm: 10, in: 25.4, pt: 25.4 / 72, pc: 25.4 / 6 };
 const MM_PER_CSS_PX = 25.4 / SVG_CSS_DPI;
-const ELEMENT_PHYSICAL_ATTR = /\s(?:x|y|width|height|rx|ry|cx|cy|r|x1|y1|x2|y2|stroke-width)\s*=\s*(["'])\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*(?:mm|cm|in|pt|pc)\s*\1/i;
-const ELEMENT_PHYSICAL_TRANSFORM = /\stransform\s*=\s*(["'])[^"']*\d\s*(?:mm|cm|in|pt|pc)\b[^"']*\1/i;
-const STYLE_PHYSICAL_STROKE = /stroke-width\s*:\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*(?:mm|cm|in|pt|pc)\b/i;
+const SHAPE_PHYSICAL_ATTR = /\s(?:x|y|width|height|rx|ry|cx|cy|r|x1|y1|x2|y2)\s*=\s*(["'])\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*(?:mm|cm|in|pt|pc)\s*\1/i;
+const MEASURED_SHAPES = new Set(["rect", "circle", "ellipse", "line", "use", "svg"]);
+const NOT_DRAWN_HERE = new Set(["defs", "symbol", "clippath", "mask", "pattern", "marker", "style", "title", "desc", "metadata", "text", "foreignobject"]);
 
+/**
+ * Whether a shape that is drawn states a place or size of its own in mm, cm, in, pt or pc. A stroke of "1pt", a pattern or a
+ * clip in mm says nothing about the drawing's size: many files drawn in px carry one, and they come in as they always did.
+ */
 function bodyUsesPhysicalUnits(body: string): boolean {
   if (!/\d\s*(?:mm|cm|in|pt|pc)\b/i.test(body)) return false;
-  const cleaned = body
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(title|desc|metadata|text)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
-  return ELEMENT_PHYSICAL_ATTR.test(cleaned) || ELEMENT_PHYSICAL_TRANSFORM.test(cleaned) || STYLE_PHYSICAL_STROKE.test(cleaned);
+  let hidden = 0;
+  for (const tag of body.matchAll(/<!--[\s\S]*?-->|<(\/?)([a-z][\w.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) {
+    const name = tag[2]?.toLowerCase();
+    if (!name) continue;
+    if (NOT_DRAWN_HERE.has(name)) {
+      if (tag[1]) hidden = Math.max(0, hidden - 1);
+      else if (!tag[3].endsWith("/")) hidden += 1;
+    } else if (!hidden && !tag[1] && MEASURED_SHAPES.has(name) && SHAPE_PHYSICAL_ATTR.test(tag[3])) return true;
+  }
+  return false;
 }
 
 /** The first opening `<svg ...>` tag outside XML comments, without copying the full SVG string. */
@@ -94,7 +104,7 @@ export function openingSvgTagAt(source: string): { tag: string; index: number } 
  * - With a `viewBox` and a physical root `width`/`height` (`mm`, `cm`, `in`, `pt`, `pc`): `width_mm / viewBox[2]`
  *   (or height / `preserveAspectRatio`). Element physical units inside a `viewBox` convert at CSS 96 px/in to user units
  *   first and then scale by this factor.
- * - Without a `viewBox`: when the root `width`/`height` or any element uses physical units (`mm`, `cm`, `in`, `pt`, `pc`),
+ * - Without a `viewBox`: when the root `width`/`height` or the measures of a drawn shape use physical units (`mm`, `cm`, `in`, `pt`, `pc`),
  *   SVG's initial user space is CSS px at 96 DPI, so the factor is `25.4 / 96` mm per user unit.
  * - Null when the file states no physical size (only unitless, `px`, or percentages) or the factor is already 1.
  */

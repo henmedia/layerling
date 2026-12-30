@@ -712,10 +712,15 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
     const complexByClass = new Map<string, ComplexBucket[]>();
     const complexByTag = new Map<string, ComplexBucket[]>();
     const complexUniversal: ComplexBucket[] = [];
+    // The same property twice in one rule: the later value counts, as in CSS, unless it is a colour SVGLoader cannot read
+    // (`fill:#D90000;fill:color(display-p3 …)`). A design saved before took the first one, and keeps it.
+    const laterInRule = (challenger: BucketDecl, current: BucketDecl) =>
+      allowModern && challenger.order === current.order && !/^(?:color|color-mix|lab|lch|oklab|oklch|hwb|var|env|light-dark)\s*\(/i.test(challenger.value);
     const beats = (challenger: BucketDecl, current: BucketDecl) =>
       challenger.important !== current.important
         ? challenger.important
-        : challenger.specificity > current.specificity || (challenger.specificity === current.specificity && challenger.order >= current.order);
+        : challenger.specificity > current.specificity
+          || (challenger.specificity === current.specificity && (challenger.order > current.order || laterInRule(challenger, current)));
     let declOrder = 0;
     for (const rule of rules) {
       const { selector } = rule;
@@ -766,7 +771,8 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
           bucket.set(property, incoming);
         } else if (beats(incoming, existing)) {
           const wonByImportant = important && !existing.important && (rule.order < existing.order);
-          bucket.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder, fromModern: existing.fromModern || wonByImportant });
+          const wonInRule = rule.order === existing.order && value !== existing.value;
+          bucket.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder, fromModern: existing.fromModern || wonByImportant || wonInRule });
         } else if (existing.important && !important) {
           existing.fromModern = true;
         }

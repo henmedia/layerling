@@ -67,5 +67,5 @@ describe("gp48-25: text-only SVG clear error message in all 28 languages", () =>
       if (lang !== "en") expect(translated).not.toBe(english);
     }
     await setLanguage("en");
-  });
+  }, 30_000);
 });

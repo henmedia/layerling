@@ -342,15 +342,21 @@ function splinePieces(entity: Entity, closed = false): Piece[] {
   // Pair each 41 with the preceding code 10 unless all count weights are already supplied as a full list.
   const pairedWeights: number[] = [];
   let ctrlIndex = -1;
+  let weighted = false;
+  let unpaired = false;
   for (const [code, value] of entity.pairs) {
     if (code === 10) {
       ctrlIndex += 1;
       pairedWeights.push(1);
-    } else if (code === 41 && ctrlIndex >= 0 && ctrlIndex < pairedWeights.length) {
+      weighted = false;
+    } else if (code === 41 && ctrlIndex >= 0) {
+      // Several for one point: a list behind the points that is too short, and nobody can say whose they are.
+      if (weighted) unpaired = true;
+      weighted = true;
       pairedWeights[ctrlIndex] = num(value, 1);
     }
   }
-  const weightsResolved = weightsGiven.length === count ? weightsGiven : pairedWeights.slice(0, count);
+  const weightsResolved = weightsGiven.length === count ? weightsGiven : unpaired ? [] : pairedWeights.slice(0, count);
   if (count >= degree + 1 && rawKnots.length === count + degree + 1 && degree >= 1) {
     const rational = weightsResolved.length === count && weightsResolved.some((weight) => Math.abs(weight - 1) > 1e-12);
     const split = rational || degree > 3 ? 4 : 1;
