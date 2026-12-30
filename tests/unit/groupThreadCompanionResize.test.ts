@@ -342,4 +342,73 @@ describe("thread on the wall of a round body grows with resized group (#3213)", 
       geom.dispose();
     }
   });
+
+  function cylinderWallMesh(id: string, radius: number, height: number, segs: number, extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
+    const positions: number[] = [];
+    for (let s = 0; s < segs; s += 1) {
+      const a0 = (s / segs) * Math.PI * 2;
+      const a1 = ((s + 1) / segs) * Math.PI * 2;
+      const x0 = Math.cos(a0) * radius, z0 = Math.sin(a0) * radius;
+      const x1 = Math.cos(a1) * radius, z1 = Math.sin(a1) * radius;
+      positions.push(x0, 0, z0, x1, 0, z1, x1, height, z1);
+      positions.push(x0, 0, z0, x1, height, z1, x0, height, z0);
+    }
+    const dia = radius * 2;
+    return {
+      id, name: id, kind: "mesh", color: "#3f8fd2",
+      x: 0, z: 0, elevation: 0, rotation: 0,
+      width: dia, depth: dia, height, size: dia,
+      importedMesh: { positions, baseWidth: dia, baseDepth: dia, baseHeight: height, triangleCount: segs * 2 },
+      ...extra,
+    } as WorkplaneShape;
+  }
+
+  it("reads mesh companion turn, mirror and stretch, supports outer mesh companion into inner thread group, and rejects a rib or flat plate edge", async () => {
+    // Turned 90° and mirrored mesh companion, pre-stretched from baseWidth 47*2 to 94*1 (here base 80 stretched to 94)
+    const turnedMesh = cylinderWallMesh("m-turned", 40, 25, 32, {
+      width: 94, depth: 94, size: 94,
+      rotationX: 90, mirrorZ: true,
+    });
+    const turnedThread = threadShape("t-turned", 97, 4, 25, { hole: true, rotationX: 90 });
+    const gTurned = makeGroup([turnedMesh, turnedThread]);
+    const resizedTurned = threadRecutParts({ ...gTurned, width: 106.7, height: 106.7, size: 106.7 }).find((p) => p.kind === "thread")!;
+    expect(resizedTurned.threadDiameter).toBeCloseTo(97 * (106.7 / 97), 2);
+
+    // Outer mesh companion with thread inside an inner group
+    const outerMesh = cylinderWallMesh("m-outer", 47, 25, 32);
+    const innerT = makeGroup([threadShape("t-in", 97, 4, 25, { hole: true })], { id: "inner-t" });
+    const outerWithMesh = makeGroup([outerMesh, innerT], { id: "outer-m" });
+    const recutOuter = (await threadRecutGroup({ ...outerWithMesh, width: 106.7, depth: 106.7, size: 106.7 }, mockBuild))!;
+    const innerAfter = restoreGroupedChildren(recutOuter).find((p) => p.groupedShapes?.length)!;
+    const tAfter = restoreGroupedChildren(innerAfter).find((p) => p.kind === "thread")!;
+    expect(tAfter.threadDiameter).toBeCloseTo(106.7, 2);
+
+    // Single radial rib spanning [45..49] at z=0 must NOT count as a round wall
+    const ribMesh: WorkplaneShape = {
+      id: "rib", name: "rib", kind: "mesh", color: "#3f8fd2",
+      x: 0, z: 0, elevation: 0, rotation: 0,
+      width: 100, depth: 100, height: 25, size: 100,
+      importedMesh: {
+        positions: [45, 0, 0, 49, 0, 0, 49, 25, 0, 45, 0, 0, 49, 25, 0, 45, 25, 0],
+        baseWidth: 100, baseDepth: 100, baseHeight: 25, triangleCount: 2,
+      },
+    } as WorkplaneShape;
+    const gRib = makeGroup([ribMesh, threadShape("t-rib", 97, 4, 25, { hole: true })]);
+    const tRib = threadRecutParts({ ...gRib, width: 112, depth: 112, size: 112 }).find((p) => p.kind === "thread")!;
+    expect(tRib.threadDiameter).toBeCloseTo(97, 4);
+
+    // Flat plate edge tangent to radius 47 (z = 47, x = -20..20) must NOT count
+    const edgeMesh: WorkplaneShape = {
+      id: "edge", name: "edge", kind: "mesh", color: "#3f8fd2",
+      x: 0, z: 0, elevation: 0, rotation: 0,
+      width: 100, depth: 100, height: 25, size: 100,
+      importedMesh: {
+        positions: [-10, 0, 47, 10, 0, 47, 10, 25, 47, -10, 0, 47, 10, 25, 47, -10, 25, 47],
+        baseWidth: 100, baseDepth: 100, baseHeight: 25, triangleCount: 2,
+      },
+    } as WorkplaneShape;
+    const gEdge = makeGroup([edgeMesh, threadShape("t-edge", 97, 4, 25, { hole: true })]);
+    const tEdge = threadRecutParts({ ...gEdge, width: 112, depth: 112, size: 112 }).find((p) => p.kind === "thread")!;
+    expect(tEdge.threadDiameter).toBeCloseTo(97, 4);
+  });
 });

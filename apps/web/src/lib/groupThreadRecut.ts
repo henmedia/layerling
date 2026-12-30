@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupPartAxes, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { localGroupBounds } from "@/lib/editorMeshCore";
+import { localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { groupedContentScale, groupKeepsPartsOnResize } from "@/lib/groupScale";
@@ -15,7 +15,7 @@ import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { threadSettings, threadWallBounds, threadWithDiameter } from "@/lib/threadGeometry";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { tubeProfileInnerSize, tubeProfileIsRegular, tubeProfileSize, tubeProfilesOf } from "@/lib/tubeProfile";
-import { mirrorSign, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
+import { meshYawDegrees, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** A group stretched by less than this along every axis counts as its own size. */
@@ -39,18 +39,38 @@ const MAX_AXIS_OFFSET = 0.25;
 /** Minimum axial overlap (mm) between a thread and a companion so end-to-end contact does not match. */
 const MIN_AXIAL_OVERLAP = 0.05;
 
+/** Number of equal angular sectors around the thread axis that a mesh wall must span (30° each). */
+const MESH_WALL_SECTORS = 12;
+const ALL_MESH_SECTORS = (1 << MESH_WALL_SECTORS) - 1;
+
+/** Maximum |n · axis| for a triangle to count as facing across the axis (~20.5°, allows draft/cones, rejects caps and 45° chamfers). */
+const MAX_AXIAL_NORMAL_DOT = 0.35;
+
+/** Minimum |n · radialDir| for a triangle to count as radially facing (rejects ribs and flat plate edges). */
+const MIN_RADIAL_NORMAL_DOT = 0.9;
+
 type CompanionWall =
   | { kind: "constant"; radius: number; scale: number }
   | { kind: "cone"; baseRadius: number; topRadius: number; scale: number };
 
 /** A round sibling body (or outer-group companion) whose wall changed uniformly in a group resize. */
-export type ThreadCompanion = {
-  sourceIndex: number;
-  center: THREE.Vector3;
-  axis: THREE.Vector3;
-  height: number;
-  walls: CompanionWall[];
-};
+export type ThreadCompanion =
+  | {
+      kind: "exact";
+      sourceIndex: number;
+      center: THREE.Vector3;
+      axis: THREE.Vector3;
+      height: number;
+      walls: CompanionWall[];
+    }
+  | {
+      kind: "mesh";
+      sourceIndex: number;
+      before: WorkplaneShape;
+      after: WorkplaneShape;
+      /** Rigid transform from `before`'s frame into the thread's frame (set when passed down from an outer group). */
+      toThreadFrame?: THREE.Matrix4;
+    };
 
 function isRoundCrossSection(width: number, depth: number): boolean {
   return Math.abs(width - depth) <= Math.max(0.05, 0.01 * Math.max(width, depth));
@@ -85,7 +105,7 @@ function tubeInnerRadius(shape: WorkplaneShape): number | null {
  * if its cross-section is round and the resize changed a round wall's diameter equally in both
  * directions across its axis.
  */
-function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undefined, sourceIndex: number): ThreadCompanion | null {
+function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undefined, sourceIndex: number): Extract<ThreadCompanion, { kind: "exact" }> | null {
   if (!after || before.hidden || before.importedMesh || before.cadBrep || before.groupedShapes?.length) return null;
   if (shapeHasShapeDeform(before)) return null;
 
@@ -130,6 +150,7 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
 
   if (walls.length === 0) return null;
   return {
+    kind: "exact",
     sourceIndex,
     center: shapeCenter(before),
     axis: shapeAxis(before),
@@ -138,8 +159,370 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
   };
 }
 
+function threadRadialLimits(bounds: ReturnType<typeof threadWallBounds>) {
+  const threadDepth = Math.max(0.01, bounds.major - bounds.minor);
+  const tolHigh = Math.min(0.5, threadDepth * 0.5);
+  const tolLow = Math.min(2.5, Math.max(0.5, threadDepth, bounds.major * 0.04));
+  const taperDrop = bounds.taper ? bounds.height / 32 : 0;
+  return {
+    minRadius: Math.max(0.05, bounds.minor - taperDrop - tolLow),
+    maxRadius: bounds.major + tolHigh,
+    axisTol: Math.min(MAX_AXIS_OFFSET, bounds.major * 0.1),
+  };
+}
+
+type ThreadAxisFrame = {
+  center: THREE.Vector3;
+  axis: THREE.Vector3;
+  uAxis: THREE.Vector3;
+  vAxis: THREE.Vector3;
+  tMin: number;
+  tMax: number;
+  minRadius: number;
+  maxRadius: number;
+  axisTol: number;
+};
+
+function threadAxisFrame(thread: WorkplaneShape, invToThreadFrame?: THREE.Matrix4): ThreadAxisFrame {
+  const bounds = threadWallBounds(thread);
+  const center = shapeCenter(thread);
+  const axis = shapeAxis(thread);
+  if (invToThreadFrame) {
+    center.applyMatrix4(invToThreadFrame);
+    axis.transformDirection(invToThreadFrame).normalize();
+  }
+  const ref = Math.abs(axis.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const uAxis = new THREE.Vector3().crossVectors(ref, axis).normalize();
+  const vAxis = new THREE.Vector3().crossVectors(axis, uAxis).normalize();
+  const halfH = bounds.height / 2;
+  const tMin = thread.mirrorY ? -halfH : -halfH + bounds.shaftBottom;
+  const tMax = thread.mirrorY ? halfH - bounds.shaftBottom : halfH;
+  const { minRadius, maxRadius, axisTol } = threadRadialLimits(bounds);
+  return { center, axis, uAxis, vAxis, tMin, tMax, minRadius, maxRadius, axisTol };
+}
+
+const INV_SQRT2 = Math.SQRT1_2;
+
 /**
- * Tests whether `thread` (before resize) sits on a wall of `companion` (Discussion #3213):
+ * Returns the uniform scale factor of `before -> after` across the plane spanned by `uAxis` and `vAxis`,
+ * or null if the resize was oval, zero, or did not change cross-section size.
+ * Checks 0°, 45°, 90° and 135° so a 45°-turned part cannot hide an oval stretch.
+ */
+function uniformCrossSectionScale(
+  before: WorkplaneShape,
+  after: WorkplaneShape,
+  uAxis: THREE.Vector3,
+  vAxis: THREE.Vector3,
+): number | null {
+  const w0 = shapeWidth(before);
+  const h0 = before.height;
+  const d0 = shapeDepth(before);
+  if (w0 <= STRETCH_TOLERANCE || h0 <= STRETCH_TOLERANCE || d0 <= STRETCH_TOLERANCE) return null;
+  const lx = shapeWidth(after) / w0;
+  const ly = after.height / h0;
+  const lz = shapeDepth(after) / d0;
+  const [ax, ay, az] = groupPartAxes(before);
+  const scaleAlong = (dx: number, dy: number, dz: number) => Math.hypot(
+    (dx * ax[0] + dy * ax[1] + dz * ax[2]) * lx,
+    (dx * ay[0] + dy * ay[1] + dz * ay[2]) * ly,
+    (dx * az[0] + dy * az[1] + dz * az[2]) * lz,
+  );
+  const s0 = scaleAlong(uAxis.x, uAxis.y, uAxis.z);
+  const s1 = scaleAlong(vAxis.x, vAxis.y, vAxis.z);
+  const s2 = scaleAlong((uAxis.x + vAxis.x) * INV_SQRT2, (uAxis.y + vAxis.y) * INV_SQRT2, (uAxis.z + vAxis.z) * INV_SQRT2);
+  const s3 = scaleAlong((uAxis.x - vAxis.x) * INV_SQRT2, (uAxis.y - vAxis.y) * INV_SQRT2, (uAxis.z - vAxis.z) * INV_SQRT2);
+  const sMin = Math.min(s0, s1, s2, s3);
+  const sMax = Math.max(s0, s1, s2, s3);
+  if (sMax - sMin > UNIFORM_CROSS_SECTION_TOLERANCE * Math.max(1, sMax)) return null;
+  const scale = (s0 + s1 + s2 + s3) / 4;
+  return Math.abs(scale - 1) > STRETCH_TOLERANCE ? scale : null;
+}
+
+/** Least-squares circle center distance from the origin for 12 sector centroids (Kåsa fit). */
+function circleCenterOffset(uArr: Float64Array, vArr: Float64Array): number {
+  let meanU = 0;
+  let meanV = 0;
+  for (let i = 0; i < MESH_WALL_SECTORS; i += 1) {
+    meanU += uArr[i];
+    meanV += vArr[i];
+  }
+  meanU /= MESH_WALL_SECTORS;
+  meanV /= MESH_WALL_SECTORS;
+  let suu = 0;
+  let svv = 0;
+  let suv = 0;
+  let suuu = 0;
+  let svvv = 0;
+  for (let i = 0; i < MESH_WALL_SECTORS; i += 1) {
+    const du = uArr[i] - meanU;
+    const dv = vArr[i] - meanV;
+    const r2 = du * du + dv * dv;
+    suu += du * du;
+    svv += dv * dv;
+    suv += du * dv;
+    suuu += du * r2 * 0.5;
+    svvv += dv * r2 * 0.5;
+  }
+  const det = suu * svv - suv * suv;
+  if (Math.abs(det) < 1e-12) return Number.POSITIVE_INFINITY;
+  const cx = meanU + (suuu * svv - svvv * suv) / det;
+  const cz = meanV + (suu * svvv - suv * suuu) / det;
+  return Math.hypot(cx, cz);
+}
+
+/**
+ * Tests whether a sibling body's surface mesh has a coaxial round wall overlapping `frame` along
+ * the thread's axis, within `[minRadius, maxRadius]`, facing across the axis, and spanning all 12
+ * angular sectors around the axis. Stops as soon as all 12 sectors of either an inward- or
+ * outward-facing coaxial wall are covered.
+ */
+function meshHasRoundWall(before: WorkplaneShape, frame: ThreadAxisFrame): boolean {
+  const sCenter = shapeCenter(before);
+  const w = shapeWidth(before);
+  const h = before.height;
+  const d = shapeDepth(before);
+  const boundRadius = Math.hypot(w, h, d) * 0.5;
+  const cdx = sCenter.x - frame.center.x;
+  const cdy = sCenter.y - frame.center.y;
+  const cdz = sCenter.z - frame.center.z;
+  const along = cdx * frame.axis.x + cdy * frame.axis.y + cdz * frame.axis.z;
+  if (along + boundRadius < frame.tMin + MIN_AXIAL_OVERLAP || along - boundRadius > frame.tMax - MIN_AXIAL_OVERLAP) {
+    return false;
+  }
+  const perp = Math.hypot(
+    cdx * frame.uAxis.x + cdy * frame.uAxis.y + cdz * frame.uAxis.z,
+    cdx * frame.vAxis.x + cdy * frame.vAxis.y + cdz * frame.vAxis.z,
+  );
+  if (perp - boundRadius > frame.maxRadius) return false;
+
+  const { tMin, tMax, minRadius, maxRadius, axisTol } = frame;
+  const minR2 = minRadius * minRadius;
+  const maxR2 = maxRadius * maxRadius;
+  const maxAxial2 = MAX_AXIAL_NORMAL_DOT * MAX_AXIAL_NORMAL_DOT;
+  const minRadial2 = MIN_RADIAL_NORMAL_DOT * MIN_RADIAL_NORMAL_DOT;
+  const maxCenterOffset = axisTol + 0.05;
+  const sectorFactor = MESH_WALL_SECTORS / (2 * Math.PI);
+
+  let inMask = 0;
+  let outMask = 0;
+  const inU = new Float64Array(MESH_WALL_SECTORS);
+  const inV = new Float64Array(MESH_WALL_SECTORS);
+  const outU = new Float64Array(MESH_WALL_SECTORS);
+  const outV = new Float64Array(MESH_WALL_SECTORS);
+
+  const checkFace = (
+    au: number, av: number, at: number,
+    bu: number, bv: number, bt: number,
+    cu: number, cv: number, ct: number,
+  ): boolean => {
+    const mu = (au + bu + cu) / 3;
+    const mv = (av + bv + cv) / 3;
+    const mr2 = mu * mu + mv * mv;
+    if (mr2 < minR2 || mr2 > maxR2) return false;
+    const e1u = bu - au;
+    const e1v = bv - av;
+    const e1t = bt - at;
+    const e2u = cu - au;
+    const e2v = cv - av;
+    const e2t = ct - at;
+    const nu = e1v * e2t - e1t * e2v;
+    const nv = e1t * e2u - e1u * e2t;
+    const nt = e1u * e2v - e1v * e2u;
+    const nLen2 = nu * nu + nv * nv + nt * nt;
+    if (nLen2 <= 1e-18) return false;
+    if (nt * nt > maxAxial2 * nLen2) return false;
+    const radialNum = nu * mu + nv * mv;
+    if (radialNum * radialNum < minRadial2 * nLen2 * mr2) return false;
+
+    let sector = Math.floor((Math.atan2(mv, mu) + Math.PI) * sectorFactor);
+    if (sector < 0) sector = 0;
+    else if (sector >= MESH_WALL_SECTORS) sector = MESH_WALL_SECTORS - 1;
+    const bit = 1 << sector;
+    if (radialNum >= 0) {
+      if ((outMask & bit) === 0) {
+        outMask |= bit;
+        outU[sector] = mu;
+        outV[sector] = mv;
+        if (outMask === ALL_MESH_SECTORS && circleCenterOffset(outU, outV) <= maxCenterOffset) return true;
+      }
+    } else if ((inMask & bit) === 0) {
+      inMask |= bit;
+      inU[sector] = mu;
+      inV[sector] = mv;
+      if (inMask === ALL_MESH_SECTORS && circleCenterOffset(inU, inV) <= maxCenterOffset) return true;
+    }
+    return false;
+  };
+
+  const imported = before.importedMesh;
+  if (imported && imported.positions.length >= 9) {
+    const preserve = preservesEdgeTreatmentSize(before)
+      && (Math.abs(w - imported.baseWidth) > 1e-9 || Math.abs(h - imported.baseHeight) > 1e-9 || Math.abs(d - imported.baseDepth) > 1e-9);
+    const positions = preserve ? resizedImportedCoordinates(before, imported.positions) : imported.positions;
+    const sx = preserve ? 1 : w / Math.max(0.001, imported.baseWidth);
+    const sy = preserve ? 1 : h / Math.max(0.001, imported.baseHeight);
+    const sz = preserve ? 1 : d / Math.max(0.001, imported.baseDepth);
+    const mx = mirrorSign(before.mirrorX);
+    const my = mirrorSign(before.mirrorY);
+    const mz = mirrorSign(before.mirrorZ);
+    const centerY = h * 0.5;
+    const rot = new THREE.Matrix4().makeRotationFromEuler(
+      new THREE.Euler(
+        THREE.MathUtils.degToRad(before.rotationX ?? 0),
+        THREE.MathUtils.degToRad(meshYawDegrees(before)),
+        THREE.MathUtils.degToRad(before.rotationZ ?? 0),
+        "XYZ",
+      ),
+    ).elements;
+    const c0x = rot[0] * sx * mx, c0y = rot[1] * sx * mx, c0z = rot[2] * sx * mx;
+    const c1x = rot[4] * sy * my, c1y = rot[5] * sy * my, c1z = rot[6] * sy * my;
+    const c2x = rot[8] * sz * mz, c2y = rot[9] * sz * mz, c2z = rot[10] * sz * mz;
+    const offY = centerY * my;
+    const tx = before.x - rot[4] * offY - frame.center.x;
+    const ty = (before.elevation ?? 0) + centerY - rot[5] * offY - frame.center.y;
+    const tz = before.z - rot[6] * offY - frame.center.z;
+
+    const ux = frame.uAxis.x, uy = frame.uAxis.y, uz = frame.uAxis.z;
+    const vx = frame.vAxis.x, vy = frame.vAxis.y, vz = frame.vAxis.z;
+    const ax = frame.axis.x, ay = frame.axis.y, az = frame.axis.z;
+
+    const a00 = ux * c0x + uy * c0y + uz * c0z;
+    const a01 = ux * c1x + uy * c1y + uz * c1z;
+    const a02 = ux * c2x + uy * c2y + uz * c2z;
+    const a03 = ux * tx + uy * ty + uz * tz;
+
+    const a10 = vx * c0x + vy * c0y + vz * c0z;
+    const a11 = vx * c1x + vy * c1y + vz * c1z;
+    const a12 = vx * c2x + vy * c2y + vz * c2z;
+    const a13 = vx * tx + vy * ty + vz * tz;
+
+    const a20 = ax * c0x + ay * c0y + az * c0z;
+    const a21 = ax * c1x + ay * c1y + az * c1z;
+    const a22 = ax * c2x + ay * c2y + az * c2z;
+    const a23 = ax * tx + ay * ty + az * tz;
+
+    const len = positions.length;
+    for (let i = 0; i + 8 < len; i += 9) {
+      const px0 = positions[i], py0 = positions[i + 1], pz0 = positions[i + 2];
+      const px1 = positions[i + 3], py1 = positions[i + 4], pz1 = positions[i + 5];
+      const px2 = positions[i + 6], py2 = positions[i + 7], pz2 = positions[i + 8];
+
+      const at = a20 * px0 + a21 * py0 + a22 * pz0 + a23;
+      const bt = a20 * px1 + a21 * py1 + a22 * pz1 + a23;
+      const ct = a20 * px2 + a21 * py2 + a22 * pz2 + a23;
+      const triMinT = at < bt ? (at < ct ? at : ct) : (bt < ct ? bt : ct);
+      const triMaxT = at > bt ? (at > ct ? at : ct) : (bt > ct ? bt : ct);
+      const ovMin = triMinT > tMin ? triMinT : tMin;
+      const ovMax = triMaxT < tMax ? triMaxT : tMax;
+      if (ovMax - ovMin <= MIN_AXIAL_OVERLAP) continue;
+
+      const au = a00 * px0 + a01 * py0 + a02 * pz0 + a03;
+      const av = a10 * px0 + a11 * py0 + a12 * pz0 + a13;
+      const ra2 = au * au + av * av;
+      if (ra2 < minR2 || ra2 > maxR2) continue;
+
+      const bu = a00 * px1 + a01 * py1 + a02 * pz1 + a03;
+      const bv = a10 * px1 + a11 * py1 + a12 * pz1 + a13;
+      const rb2 = bu * bu + bv * bv;
+      if (rb2 < minR2 || rb2 > maxR2) continue;
+
+      const cu = a00 * px2 + a01 * py2 + a02 * pz2 + a03;
+      const cv = a10 * px2 + a11 * py2 + a12 * pz2 + a13;
+      const rc2 = cu * cu + cv * cv;
+      if (rc2 < minR2 || rc2 > maxR2) continue;
+
+      if (checkFace(au, av, at, bu, bv, bt, cu, cv, ct)) return true;
+    }
+    return false;
+  }
+
+  // Fallback for procedural shapes without an importedMesh (e.g. torus, polygon, shaped cylinder).
+  const mesh = meshForShape(before);
+  const verts = mesh.vertices;
+  const faces = mesh.faces;
+  const cx = frame.center.x, cy = frame.center.y, cz = frame.center.z;
+  const ux = frame.uAxis.x, uy = frame.uAxis.y, uz = frame.uAxis.z;
+  const vx = frame.vAxis.x, vy = frame.vAxis.y, vz = frame.vAxis.z;
+  const ax = frame.axis.x, ay = frame.axis.y, az = frame.axis.z;
+  for (let i = 0; i < faces.length; i += 1) {
+    const [ia, ib, ic] = faces[i];
+    const va = verts[ia], vb = verts[ib], vc = verts[ic];
+    const dax = va[0] - cx, day = va[1] - cy, daz = va[2] - cz;
+    const dbx = vb[0] - cx, dby = vb[1] - cy, dbz = vb[2] - cz;
+    const dcx = vc[0] - cx, dcy = vc[1] - cy, dcz = vc[2] - cz;
+
+    const at = ax * dax + ay * day + az * daz;
+    const bt = ax * dbx + ay * dby + az * dbz;
+    const ct = ax * dcx + ay * dcy + az * dcz;
+    const triMinT = at < bt ? (at < ct ? at : ct) : (bt < ct ? bt : ct);
+    const triMaxT = at > bt ? (at > ct ? at : ct) : (bt > ct ? bt : ct);
+    const ovMin = triMinT > tMin ? triMinT : tMin;
+    const ovMax = triMaxT < tMax ? triMaxT : tMax;
+    if (ovMax - ovMin <= MIN_AXIAL_OVERLAP) continue;
+
+    const au = ux * dax + uy * day + uz * daz;
+    const av = vx * dax + vy * day + vz * daz;
+    const ra2 = au * au + av * av;
+    if (ra2 < minR2 || ra2 > maxR2) continue;
+
+    const bu = ux * dbx + uy * dby + uz * dbz;
+    const bv = vx * dbx + vy * dby + vz * dbz;
+    const rb2 = bu * bu + bv * bv;
+    if (rb2 < minR2 || rb2 > maxR2) continue;
+
+    const cu = ux * dcx + uy * dcy + uz * dcz;
+    const cv = vx * dcx + vy * dcy + vz * dcz;
+    const rc2 = cu * cu + cv * cv;
+    if (rc2 < minR2 || rc2 > maxR2) continue;
+
+    if (checkFace(au, av, at, bu, bv, bt, cu, cv, ct)) return true;
+  }
+  return false;
+}
+
+/**
+ * Tests a non-exact sibling (hollowed mesh, filleted/chamfered body, sketch body, imported mesh,
+ * or nested group) against `thread`. For a nested group that contains a thread of its own, inspects
+ * its non-thread children instead of its cut mesh so the companion's own thread turns never pass
+ * for a round wall.
+ */
+function matchingMeshCompanionScale(
+  thread: WorkplaneShape,
+  before: WorkplaneShape,
+  after: WorkplaneShape | undefined,
+  toThreadFrame?: THREE.Matrix4,
+): number | null {
+  if (!after || before.hidden || before.kind === "thread" || shapeHasShapeDeform(before)) return null;
+  const invFrame = toThreadFrame ? toThreadFrame.clone().invert() : undefined;
+  const frame = threadAxisFrame(thread, invFrame);
+  const scale = uniformCrossSectionScale(before, after, frame.uAxis, frame.vAxis);
+  if (scale === null) return null;
+
+  if (before.groupedShapes?.length && (!before.importedMesh || holdsThread(before.groupedShapes))) {
+    const beforeChildren = restoreGroupedChildren(before);
+    const afterChildren = restoreGroupedChildren(after);
+    for (let i = 0; i < beforeChildren.length; i += 1) {
+      const childBefore = beforeChildren[i];
+      const childAfter = afterChildren[i];
+      if (!childAfter || childBefore.hidden || childBefore.kind === "thread") continue;
+      const exact = companionFromPart(childBefore, childAfter, -1);
+      if (exact) {
+        const exactInThreadFrame = toThreadFrame ? transformExactCompanion(exact, toThreadFrame) : exact;
+        const exactScale = matchingExactCompanionScale(thread, exactInThreadFrame);
+        if (exactScale !== null) return exactScale;
+        continue;
+      }
+      const nestedScale = matchingMeshCompanionScale(thread, childBefore, childAfter, toThreadFrame);
+      if (nestedScale !== null) return nestedScale;
+    }
+    return null;
+  }
+
+  return meshHasRoundWall(before, frame) ? scale : null;
+}
+
+/**
+ * Tests whether `thread` (before resize) sits on a wall of an exact-kind `companion` (Discussion #3213):
  * coaxial, overlapping along the axis, with the companion's wall radius between the thread's
  * root and crest plus a small tolerance:
  * - Above crest (`tolHigh`): at most 0.5 mm (or half a thread depth for small threads) so printing
@@ -149,7 +532,10 @@ function companionFromPart(before: WorkplaneShape, after: WorkplaneShape | undef
  *   a 97 mm thread) to overlap cleanly without coplanar faces, while an inner bore (e.g. 80 mm) stays excluded.
  * Returns the matched wall's diameter scale factor, or null if this companion does not match.
  */
-function matchingCompanionScale(thread: WorkplaneShape, companion: ThreadCompanion): number | null {
+function matchingExactCompanionScale(
+  thread: WorkplaneShape,
+  companion: Extract<ThreadCompanion, { kind: "exact" }>,
+): number | null {
   const bounds = threadWallBounds(thread);
   const tCenter = shapeCenter(thread);
   const tAxis = shapeAxis(thread);
@@ -159,7 +545,7 @@ function matchingCompanionScale(thread: WorkplaneShape, companion: ThreadCompani
   const delta = companion.center.clone().sub(tCenter);
   const along = delta.dot(tAxis);
   const perp = delta.clone().addScaledVector(tAxis, -along).length();
-  const axisTol = Math.min(MAX_AXIS_OFFSET, bounds.major * 0.1);
+  const { minRadius, maxRadius, axisTol } = threadRadialLimits(bounds);
   if (perp > axisTol) return null;
 
   // For a screw, only the threaded shaft counts (not the head); mirrorY flips shaftBottom to the top.
@@ -171,13 +557,6 @@ function matchingCompanionScale(thread: WorkplaneShape, companion: ThreadCompani
   const overlapMin = Math.max(tMin, cMin);
   const overlapMax = Math.min(tMax, cMax);
   if (overlapMax - overlapMin <= MIN_AXIAL_OVERLAP) return null;
-
-  const threadDepth = Math.max(0.01, bounds.major - bounds.minor);
-  const tolHigh = Math.min(0.5, threadDepth * 0.5);
-  const tolLow = Math.min(2.5, Math.max(0.5, threadDepth, bounds.major * 0.04));
-  const taperDrop = bounds.taper ? bounds.height / 32 : 0;
-  const minRadius = bounds.minor - taperDrop - tolLow;
-  const maxRadius = bounds.major + tolHigh;
 
   const overlapMid = (overlapMin + overlapMax) / 2;
   for (const wall of companion.walls) {
@@ -196,17 +575,69 @@ function matchingCompanionScale(thread: WorkplaneShape, companion: ThreadCompani
   return null;
 }
 
+function matchingCompanionScale(thread: WorkplaneShape, companion: ThreadCompanion): number | null {
+  return companion.kind === "exact"
+    ? matchingExactCompanionScale(thread, companion)
+    : matchingMeshCompanionScale(thread, companion.before, companion.after, companion.toThreadFrame);
+}
+
+function transformExactCompanion(
+  entry: Extract<ThreadCompanion, { kind: "exact" }>,
+  matrix: THREE.Matrix4,
+): Extract<ThreadCompanion, { kind: "exact" }> {
+  return {
+    kind: "exact",
+    sourceIndex: -1,
+    center: entry.center.clone().applyMatrix4(matrix),
+    axis: entry.axis.clone().transformDirection(matrix).normalize(),
+    height: entry.height,
+    walls: entry.walls,
+  };
+}
+
 function collectCompanions(
   children: readonly WorkplaneShape[],
   restored: readonly WorkplaneShape[],
   outerCompanions?: readonly ThreadCompanion[],
 ): ThreadCompanion[] {
-  const result: ThreadCompanion[] = outerCompanions ? [...outerCompanions] : [];
-  for (let index = 0; index < children.length; index += 1) {
-    const candidate = companionFromPart(children[index], restored[index], index);
-    if (candidate) result.push(candidate);
+  const exact: ThreadCompanion[] = [];
+  const mesh: ThreadCompanion[] = [];
+  if (outerCompanions) {
+    for (const entry of outerCompanions) {
+      if (entry.kind === "exact") exact.push(entry);
+      else mesh.push(entry);
+    }
   }
-  return result;
+  for (let index = 0; index < children.length; index += 1) {
+    const before = children[index];
+    const after = restored[index];
+    if (!after || before.hidden || before.kind === "thread") continue;
+    const exactCandidate = companionFromPart(before, after, index);
+    if (exactCandidate) {
+      exact.push(exactCandidate);
+    } else if (!shapeHasShapeDeform(before)) {
+      mesh.push({ kind: "mesh", sourceIndex: index, before, after });
+    }
+  }
+  // Exact kinds always stay the first choice before falling back to mesh scanning.
+  return [...exact, ...mesh];
+}
+
+/**
+ * Builds the rigid transform mapping a point in the outer group's frame into the local unturned
+ * frame of `inner` (matching `outerCompanionsForChild`).
+ */
+function outerToInnerMatrix(inner: WorkplaneShape): THREE.Matrix4 {
+  const innerCenter = shapeCenter(inner);
+  const invQuat = quaternionForShape(inner).invert();
+  const mx = mirrorSign(inner.mirrorX);
+  const my = mirrorSign(inner.mirrorY);
+  const mz = mirrorSign(inner.mirrorZ);
+  const translateToCenter = new THREE.Matrix4().makeTranslation(-innerCenter.x, -innerCenter.y, -innerCenter.z);
+  const rotate = new THREE.Matrix4().makeRotationFromQuaternion(invQuat);
+  const mirror = new THREE.Matrix4().makeScale(mx, my, mz);
+  const translateToLocal = new THREE.Matrix4().makeTranslation(0, inner.height / 2, 0);
+  return translateToLocal.multiply(mirror).multiply(rotate).multiply(translateToCenter);
 }
 
 /**
@@ -228,25 +659,18 @@ export function outerCompanionsForChild(
   const innerScale = groupedContentScale(inner, localGroupBounds(inner.groupedShapes));
   if (innerScale.some((value) => Math.abs(value - 1) > STRETCH_TOLERANCE)) return [];
 
-  const innerCenter = shapeCenter(inner);
-  const invQuat = quaternionForShape(inner).invert();
-  const mx = mirrorSign(inner.mirrorX);
-  const my = mirrorSign(inner.mirrorY);
-  const mz = mirrorSign(inner.mirrorZ);
-
-  return all.map((entry) => {
-    const localCenter = entry.center.clone().sub(innerCenter).applyQuaternion(invQuat);
-    localCenter.set(localCenter.x * mx, localCenter.y * my + inner.height / 2, localCenter.z * mz);
-    const localAxis = entry.axis.clone().applyQuaternion(invQuat);
-    localAxis.set(localAxis.x * mx, localAxis.y * my, localAxis.z * mz).normalize();
-    return {
-      sourceIndex: -1,
-      center: localCenter,
-      axis: localAxis,
-      height: entry.height,
-      walls: entry.walls,
-    };
-  });
+  const toInner = outerToInnerMatrix(inner);
+  return all.map((entry) => (
+    entry.kind === "exact"
+      ? transformExactCompanion(entry, toInner)
+      : {
+          kind: "mesh" as const,
+          sourceIndex: -1,
+          before: entry.before,
+          after: entry.after,
+          toThreadFrame: entry.toThreadFrame ? toInner.clone().multiply(entry.toThreadFrame) : toInner.clone(),
+        }
+  ));
 }
 
 /**
