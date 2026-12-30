@@ -199,13 +199,21 @@ function walkOpenEdges(before: TapeEdgePaths, after: TapeEdgePaths, closedBefore
     groups.set(key, [...(groups.get(key) ?? []), { part, onto }]);
   }
 
-  const middleOf = (corners: Corners, part: number[]) => new THREE.Box3().setFromPoints(part.map((corner) => corners[corner].point)).getCenter(new THREE.Vector3()).toArray();
+  const boxOf = (corners: Corners, part: number[]) => new THREE.Box3().setFromPoints(part.map((corner) => corners[corner].point));
+  const middleOf = (box: THREE.Box3) => box.getCenter(new THREE.Vector3()).toArray();
+  const middleAndSizeOf = (box: THREE.Box3) => [...middleOf(box), ...box.getSize(new THREE.Vector3()).toArray()];
   for (const members of groups.values()) {
     const options = [...members[0].onto.keys()];
     if (options.length !== members.length) return false;
-    const oldRanks = ranksOf(members.map(({ part }) => middleOf(old, oldParts[part])), reachOf(before, 1e-4, 1e-5));
-    const newRanks = ranksOf(options.map((part) => middleOf(now, newParts[part])), reachOf(after, 1e-4, 1e-5));
-    if (new Set(oldRanks).size !== members.length || new Set(newRanks).size !== options.length) return false;
+    const oldBoxes = members.map(({ part }) => boxOf(old, oldParts[part]));
+    const newBoxes = options.map((part) => boxOf(now, newParts[part]));
+    const ranked = (read: (box: THREE.Box3) => number[]) => [ranksOf(oldBoxes.map(read), reachOf(before, 1e-4, 1e-5)), ranksOf(newBoxes.map(read), reachOf(after, 1e-4, 1e-5))];
+    const told = (ranks: string[][]) => ranks.every((list) => new Set(list).size === members.length);
+    let ranks = ranked(middleOf);
+    // The hollow of a closed box has the same middle as the box: the two are told by their size.
+    if (!told(ranks)) ranks = ranked(middleAndSizeOf);
+    if (!told(ranks)) return false;
+    const [oldRanks, newRanks] = ranks;
     for (let index = 0; index < members.length; index += 1) {
       const option = newRanks.indexOf(oldRanks[index]);
       if (option < 0) return false;
