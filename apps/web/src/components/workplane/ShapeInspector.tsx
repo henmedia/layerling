@@ -18642,6 +18642,7 @@ export function RangeProperty({
           stepFixed,
           unit,
           inchFractions: showsInchFractions(workspace),
+          accuracy,
         });
         const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
         const turned = wheelNextValue(from, direction, base, modifiers, shiftStep);

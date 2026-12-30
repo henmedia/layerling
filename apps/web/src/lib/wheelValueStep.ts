@@ -49,6 +49,8 @@ export type StepButtonBaseStepOptions = {
   unit: string | null;
   /** Whether inches are formatted as fractions (rounded to 1/64 in). */
   inchFractions?: boolean;
+  /** Decimal places shown in the field (e.g. 1, 2, 3), so a click always changes the shown figure when the range allows it. */
+  accuracy?: number;
 };
 
 /**
@@ -58,7 +60,7 @@ export type StepButtonBaseStepOptions = {
  * - Length in fractional inches: 1/64 in (~0.40 mm), the exact resolution of `formatFractionalInches`, so every click
  *   visibly changes the displayed fraction and never drifts in 6-decimal rounding (1/64 = 0.015625).
  * - Length in decimal inches, cm, m, ft, stud: 0.01 in display units (0.01 cm = 0.1 mm, 0.01 in ≈ 0.25 mm), matching
- *   the default 2-decimal display, or finer when a finer step is stated or on a very short range (< 0.2) with no stated step.
+ *   the default 2-decimal display, or finer on a very short range (< 0.2) when the field's display accuracy shows it.
  * - Angles, percentages, counts and everything else: the field's own step.
  */
 export function stepButtonBaseStep({
@@ -70,23 +72,26 @@ export function stepButtonBaseStep({
   stepFixed = false,
   unit,
   inchFractions = true,
+  accuracy,
 }: StepButtonBaseStepOptions): number {
   const safeControl = Number.isFinite(controlStep) && controlStep > 0 ? controlStep : 0.01;
   if (!isLength) return safeControl;
   if (stepFixed) return safeControl;
   const hasExplicit = explicitStep !== undefined && Number.isFinite(explicitStep) && explicitStep > 0;
   const span = Math.abs(max - min);
+  const displayFloor = accuracy !== undefined && Number.isFinite(accuracy) && accuracy >= 0 ? 10 ** -Math.round(accuracy) : 0;
+  const visibleStep = (step: number) => (displayFloor > 0 && span >= displayFloor * 2 ? Math.max(step, displayFloor) : step);
   if (unit === "in") {
     if (inchFractions) return 1 / 64;
-    if (hasExplicit && (span < 0.2 || explicitStep > 0.01)) return Math.min(0.01, safeControl);
-    return span < 0.2 ? 0.001 : 0.01;
+    if (hasExplicit && span < 0.2 && safeControl >= displayFloor) return visibleStep(Math.min(0.01, safeControl));
+    return visibleStep(span < 0.2 ? 0.001 : 0.01);
   }
   if (unit === "mm" || !unit) {
-    if (hasExplicit && (span < 2 || explicitStep > 0.01)) return Math.min(0.1, safeControl);
-    return span < 2 ? 0.01 : 0.1;
+    if (hasExplicit && (span < 2 || explicitStep > 0.01)) return visibleStep(Math.min(0.1, safeControl));
+    return visibleStep(span < 2 ? 0.01 : 0.1);
   }
-  if (hasExplicit && (span < 0.2 || explicitStep > 0.01)) return Math.min(0.01, safeControl);
-  return span < 0.2 ? 0.001 : 0.01;
+  if (hasExplicit && span < 0.2 && safeControl >= displayFloor) return visibleStep(Math.min(0.01, safeControl));
+  return visibleStep(span < 0.2 ? 0.001 : 0.01);
 }
 
 /**
