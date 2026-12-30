@@ -426,6 +426,8 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:inspector.keepProportions}} をオンにしてヒンジを拡大・縮小すると、ピン、羽根の厚さ、円すい、角の丸み、ナックル幅もいっしょに変わり、すき間（遊び）は保たれます。
 
+小さな箱のふたには、この形は必要ありません。{{ui:editor.tool.lid}}ツールで、ピンの代わりに2つの突起で回るヒンジを作れます（{{ui:lid.hingeDots}}にチェックを入れます）。[上が開いたボディのふた](chapter:edges-and-hollowing#a-lid-for-an-open-body)を参照してください。
+
 ## 折りたたみハンドル
 
 {{ui:library.section.connections}}にある{{ui:shape.foldingHandle}}は、1 回のプリントで組み立てまでできる、平らに折りたためる持ち手です。バーの両はしにアームが付いており、各アームの先の丸い輪が、となりの支えから出たピンのまわりで回ります。できたときは折りたたんだ状態です。支えとピンは面の上に立ち、ハンドル本体はその上に{{ui:foldingHandle.play}}（スライサーがパーツとサポートのあいだに空けるのと同じすき間）だけ浮いています。プリントしたあと一度上に押し上げると、くっつきが外れて回るようになります。設定カードでは{{ui:foldingHandle.span}}（アームとアームのあいだの幅）、{{ui:foldingHandle.reach}}（ピンからバーの外側までの長さ）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}}、{{ui:foldingHandle.pin}}を決められます。ピンの太さは、アームの輪に 1.2 mm の厚さが残る範囲におさえられますが、1.5 mm より細くなることはありません。{{ui:foldingHandle.play}}はピンのまわり、輪の横、折りたたんだハンドルの下に空くすき間で、最初は 0.3 mm（プリンターのあそびを測ったことがあればその値）から始まります。

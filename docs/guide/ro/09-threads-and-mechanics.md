@@ -426,6 +426,8 @@ Ca la balamaua capacului, {{ui:prop.hingeTeardrop}} dă găurilor un vârf de 45
 
 Scalarea unei balamale cu {{ui:inspector.keepProportions}} scalează odată cu ea axul, grosimea aripilor, conul, rotunjirea colțurilor și lățimea articulației, păstrând jocul.
 
+Pentru capacul unei cutii mici nu ai nevoie de această formă: instrumentul {{ui:editor.tool.lid}} face o balama care se rotește pe două proeminențe în loc de ax (bifează {{ui:lid.hingeDots}}). Vezi [Un capac pentru un corp deschis](chapter:edges-and-hollowing#un-capac-pentru-un-corp-deschis).
+
 ## Mâner pliabil
 
 {{ui:shape.foldingHandle}} din {{ui:library.section.connections}} este un mâner de transport care se pliază plat, printat pe loc dintr-o dată: o bară cu un braț la fiecare capăt, iar fiecare braț se termină într-un ochi rotund care se învârte pe un ax ieșit dintr-o ureche de lângă el. Este făcut pliat. Urechile și axele stau pe față, iar mânerul se află cu {{ui:foldingHandle.play}} deasupra ei, spațiul pe care un slicer îl lasă între o piesă și suporturile ei: după printare, împinge-l o dată în sus și se desprinde și se rotește. Cardul lui stabilește {{ui:foldingHandle.span}} (spațiul dintre brațe), {{ui:foldingHandle.reach}} (de la axe până la partea îndepărtată a barei), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} și {{ui:foldingHandle.pin}}; axul rămâne destul de subțire ca să lase ochiului un inel de 1,2 mm, dar nu este niciodată mai subțire de 1,5 mm. {{ui:foldingHandle.play}} este spațiul din jurul fiecărui ax, de lângă fiecare ochi și de sub mânerul pliat, 0,3 mm la început; dacă ai măsurat jocul imprimantei tale, mânerul pornește cu el.

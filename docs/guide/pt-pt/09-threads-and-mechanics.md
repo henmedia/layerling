@@ -426,6 +426,8 @@ Tal como na dobradiça da tampa, {{ui:prop.hingeTeardrop}} dá aos furos uma pon
 
 Escalar uma dobradiça com {{ui:inspector.keepProportions}} escala também o pino, a espessura das abas, o cone, o arredondamento dos cantos e a largura do nó, mantendo a folga.
 
+Para a tampa de uma caixa pequena não precisas desta forma: a ferramenta {{ui:editor.tool.lid}} faz uma dobradiça que roda sobre dois ressaltos em vez de um pino (assinala {{ui:lid.hingeDots}}). Vê [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tampa-para-um-corpo-aberto).
+
 ## Pega rebatível
 
 A {{ui:shape.foldingHandle}} em {{ui:library.section.connections}} é uma pega de transporte que dobra completamente plana, impressa numa só peça de uma vez: uma barra com um braço em cada extremidade, terminando cada braço num olhal redondo que roda sobre um pino saliente de um apoio ao lado. É gerada dobrada. Os apoios e os pinos assentam na face, e a pega fica {{ui:foldingHandle.play}} acima dela — o intervalo que um slicer deixa entre uma peça e os respetivos suportes: após a impressão, empurra-a uma vez para cima para que se solte e rode. O seu cartão define {{ui:foldingHandle.span}} (o espaço entre os braços), {{ui:foldingHandle.reach}} (dos pinos até ao lado exterior da barra), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} e {{ui:foldingHandle.pin}}; o pino mantém-se fino o suficiente para deixar ao olhal uma parede de 1,2 mm, mas nunca tem menos de 1,5 mm. {{ui:foldingHandle.play}} é o intervalo à volta de cada pino, ao lado de cada olhal e por baixo da pega dobrada, inicialmente de 0,3 mm; se já tiveres medido a folga da tua impressora, a pega começa com esse valor.

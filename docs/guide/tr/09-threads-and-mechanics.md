@@ -426,6 +426,8 @@ Kapak menteşesinde olduğu gibi {{ui:prop.hingeTeardrop}}, deliklerin üstüne 
 
 Bir menteşeyi {{ui:inspector.keepProportions}} ile ölçeklendirdiğinizde pim, kanat kalınlığı, koni, köşe yuvarlatması ve mafsal genişliği de birlikte ölçeklenir; boşluk ise aynı kalır.
 
+Küçük bir kutunun kapağı için bu şekle gerek yoktur: {{ui:editor.tool.lid}} aracı, pim yerine iki çıkıntı üzerinde dönen bir menteşe yapar ({{ui:lid.hingeDots}} seçeneğini işaretleyin). Bkz. [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-bir-goevde-icin-kapak).
+
 ## Katlanır kulp
 
 {{ui:library.section.connections}} bölümündeki {{ui:shape.foldingHandle}}, tek seferde yerinde (print-in-place) basılan ve düz katlanan bir taşıma kulpudur: her iki ucunda birer kol bulunan bir çubuktan oluşur ve her kol, yanındaki çıkıntıdan uzanan bir pim üzerinde dönen yuvarlak bir gözle sonlanır. Katlanmış halde oluşturulur. Çıkıntılar ve pimler yüzeyin üzerinde durur; kulp ise yüzeyden {{ui:foldingHandle.play}} kadar yukarıda durur — tıpkı dilimleyicinin bir parça ile destekleri arasında bıraktığı boşluk gibi: baskıdan sonra bir kez yukarı itin, serbest kalıp dönmeye başlayacaktır. Kartı {{ui:foldingHandle.span}} (kollar arasındaki boşluk), {{ui:foldingHandle.reach}} (pimlerden çubuğun uzak kenarına kadar olan mesafe), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} ve {{ui:foldingHandle.pin}} değerlerini belirler; pim, gözün etrafında 1,2 mm'lik bir halka kalacak kadar ince tutulur, ancak hiçbir zaman 1,5 mm'den ince olmaz. {{ui:foldingHandle.play}}, her pimin çevresindeki, her gözün yanındaki ve katlanmış kulpun altındaki boşluktur; başlangıçta 0,3 mm'dir; yazıcınızın boşluk değerini ölçtüyseniz kulp o değerle başlar.

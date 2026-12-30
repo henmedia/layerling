@@ -651,7 +651,7 @@ layerling ไม่มีการจำลองการเคลื่อน�
 
 ### บานพับและตัวล็อกฝา: ควรเลือกแบบไหน?
 
-สำหรับบานพับใน {{ui:lid.hingeStyle}} แบบ {{ui:lid.hingeStyle.outside}} เปิดได้กว้างสุดและรองรับคลิปล็อกไร้สลัก {{ui:lid.hingeSnap}} กับฝาแบ่งส่วน แบบ {{ui:lid.hingeStyle.flush}} ซ่อนข้อพับในผนัง (เปิดได้ราว 140°) และ {{ui:lid.hingeStyle.pivot}} ให้ฝาฝังหมุนบนสลักด้านข้าง (ราว 95°) สำหรับตัวล็อกใน {{ui:lid.latchStyle}} แบบ {{ui:lid.latchStyle.draw}} ดึงแน่นที่สุด (เหมาะกับ {{ui:lid.gasket}}) แบบ {{ui:lid.latchStyle.snap}} พิมพ์ติดฝาเลยไม่มีชิ้นแยก และคลิปล็อกก็พิมพ์ติดที่ได้ด้วย {{ui:lid.latchInPlace}} หากพิมพ์ด้วย PLA และเปิดกล่องบ่อย ให้เลือก {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} หรือ {{ui:lid.latchStyle.hook}} ที่ล็อกได้โดยไม่งอพลาสติก
+สำหรับบานพับใน {{ui:lid.hingeStyle}} แบบ {{ui:lid.hingeStyle.outside}} เปิดได้กว้างสุดและรองรับคลิปล็อกไร้สลัก {{ui:lid.hingeSnap}} กับฝาแบ่งส่วน แบบ {{ui:lid.hingeStyle.flush}} ซ่อนข้อพับในผนัง (เปิดได้ราว 140°) และ {{ui:lid.hingeStyle.pivot}} ให้ฝาฝังหมุนบนสลักด้านข้าง (ราว 95°) สำหรับกล่องเล็ก {{ui:lid.hingeDots}} ไม่ต้องใช้แกนที่อาจหัก ปุ่มสองปุ่มจะคลิกเข้าไปในฝา สำหรับตัวล็อกใน {{ui:lid.latchStyle}} แบบ {{ui:lid.latchStyle.draw}} ดึงแน่นที่สุด (เหมาะกับ {{ui:lid.gasket}}) แบบ {{ui:lid.latchStyle.snap}} พิมพ์ติดฝาเลยไม่มีชิ้นแยก และคลิปล็อกก็พิมพ์ติดที่ได้ด้วย {{ui:lid.latchInPlace}} หากพิมพ์ด้วย PLA และเปิดกล่องบ่อย ให้เลือก {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} หรือ {{ui:lid.latchStyle.hook}} ที่ล็อกได้โดยไม่งอพลาสติก
 
 เพิ่มเติม: [ฝาปิดสำหรับชิ้นงานแบบเปิด](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

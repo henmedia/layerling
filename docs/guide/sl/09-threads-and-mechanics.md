@@ -425,6 +425,8 @@ Kot pri tečaju pokrova da {{ui:prop.hingeTeardrop}} luknjam zgoraj konico 45°,
 
 Povečava ali pomanjšava tečaja z vklopljeno možnostjo {{ui:inspector.keepProportions}} sorazmerno spremeni tudi zatič, debelino kril, stožec, zaokrožitev vogalov in širino člena, zračnost pa ostane enaka.
 
+Za pokrov majhne škatle te oblike ne potrebuješ: orodje {{ui:editor.tool.lid}} naredi tečaj, ki se vrti na dveh izbočkih namesto na zatiču (obkljukaj {{ui:lid.hingeDots}}). Glej [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo).
+
 ## Zložljiv ročaj
 
 {{ui:shape.foldingHandle}} v {{ui:library.section.connections}} je ročaj za nošenje, ki se zloži na ploščato in natisne naenkrat že sestavljen: lok z roko na vsakem koncu, in vsaka roka se konča z okroglim očesom, ki se vrti na zatiču, ki štrli iz nosilca ob njem. Nastane zložen. Nosilca in zatiča stojita na ploskvi, ročaj pa leži {{ui:foldingHandle.play}} nad njo, kot reža, ki jo rezalnik pusti med delom in podporami: po tisku ga enkrat potisni navzgor, odlepi se in vrti. V njegovi kartici nastaviš {{ui:foldingHandle.span}} (prostor med rokama), {{ui:foldingHandle.reach}} (od zatičev do zunanje strani loka), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} in {{ui:foldingHandle.pin}}; zatič ostane dovolj tanek, da očesu ostane obroč 1,2 mm, vendar sam ni nikoli tanjši od 1,5 mm. {{ui:foldingHandle.play}} je reža okoli vsakega zatiča, ob vsakem očesu in pod zloženim ročajem, za začetek 0,3 mm; če si izmeril zračnost svojega tiskalnika, ročaj začne z njo.

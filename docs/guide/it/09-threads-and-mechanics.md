@@ -427,6 +427,8 @@ Come nella cerniera del coperchio, {{ui:prop.hingeTeardrop}} dà ai fori una pun
 
 Ridimensionare una cerniera con {{ui:inspector.keepProportions}} scala insieme perno, spessore delle alette, cono, arrotondamento degli angoli e larghezza delle nocche, mantenendo il gioco.
 
+Per il coperchio di una scatola piccola questa forma non serve: lo strumento {{ui:editor.tool.lid}} fa una cerniera che gira su due bottoncini al posto del perno (spunta {{ui:lid.hingeDots}}). Vedi [Un coperchio per un corpo aperto](chapter:edges-and-hollowing#un-coperchio-per-un-corpo-aperto).
+
 ## Maniglia ribaltabile
 
 La {{ui:shape.foldingHandle}} in {{ui:library.section.connections}} è una maniglia da trasporto che si ripiega in piano, stampata già montata in un colpo solo: una barra con un braccio a ogni estremità, e ogni braccio termina in un occhiello tondo che ruota su un perno che esce da un supporto accanto. Viene creata ripiegata. Supporti e perni poggiano sulla faccia, e la maniglia sta {{ui:foldingHandle.play}} più su, lo spazio che uno slicer lascia tra un pezzo e i suoi supporti: dopo la stampa spingila su una volta, si stacca e gira. Nella sua scheda imposti {{ui:foldingHandle.span}} (lo spazio tra i bracci), {{ui:foldingHandle.reach}} (dai perni al lato esterno della barra), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} e {{ui:foldingHandle.pin}}; il perno resta abbastanza sottile da lasciare all'occhiello un anello di 1,2 mm, ma non è mai più sottile di 1,5 mm. {{ui:foldingHandle.play}} è lo spazio attorno a ogni perno, accanto a ogni occhiello e sotto la maniglia ripiegata, 0,3 mm per cominciare; se hai misurato il gioco della tua stampante, la maniglia parte da quello.

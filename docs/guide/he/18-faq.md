@@ -651,7 +651,7 @@ layerling לא מדמה תנועה, מפרקים או זרימה, אבל אפש�
 
 ### צירי מכסה וסוגרים: איזה סוג לבחור?
 
-בצירים תחת {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} נפתח הכי רחב ותומך בקליפסים ללא פין {{ui:lid.hingeSnap}} ובמכסים מפוצלים, {{ui:lid.hingeStyle.flush}} מסתיר את הציר בתוך הדופן (פתיחה עד כ-140°), ו-{{ui:lid.hingeStyle.pivot}} מסובב מכסה שקוע על פינים צדיים (כ-95°). בסוגרים תחת {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} מהדק בחוזקה המרבית (מתאים במיוחד עם {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} מודפס ישירות על המכסה בלי חלקים רופפים, וגם סוגרי קליפס מודפסים במקום עם {{ui:lid.latchInPlace}}. אם מדפיסים ב-PLA ופותחים את הקופסה לעיתים קרובות, בחרו {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} או {{ui:lid.latchStyle.hook}}, שנסגרים בלי לכופף פלסטיק.
+בצירים תחת {{ui:lid.hingeStyle}}, {{ui:lid.hingeStyle.outside}} נפתח הכי רחב ותומך בקליפסים ללא פין {{ui:lid.hingeSnap}} ובמכסים מפוצלים, {{ui:lid.hingeStyle.flush}} מסתיר את הציר בתוך הדופן (פתיחה עד כ-140°), ו-{{ui:lid.hingeStyle.pivot}} מסובב מכסה שקוע על פינים צדיים (כ-95°). בקופסה קטנה {{ui:lid.hingeDots}} מסתדר בלי פין שעלול להישבר: שתי בליטות נכנסות למכסה בקליק. בסוגרים תחת {{ui:lid.latchStyle}}, {{ui:lid.latchStyle.draw}} מהדק בחוזקה המרבית (מתאים במיוחד עם {{ui:lid.gasket}}), {{ui:lid.latchStyle.snap}} מודפס ישירות על המכסה בלי חלקים רופפים, וגם סוגרי קליפס מודפסים במקום עם {{ui:lid.latchInPlace}}. אם מדפיסים ב-PLA ופותחים את הקופסה לעיתים קרובות, בחרו {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}} או {{ui:lid.latchStyle.hook}}, שנסגרים בלי לכופף פלסטיק.
 
 עוד: [מכסה לגוף פתוח](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

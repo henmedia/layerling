@@ -427,6 +427,8 @@ As on the lid's hinge, {{ui:prop.hingeTeardrop}} gives the bores a 45° point on
 
 Scaling a hinge with {{ui:inspector.keepProportions}} scales the pin, leaf thickness, cone, corner rounding and knuckle width along, and keeps the play.
 
+For the lid of a small box you need no hinge shape: the {{ui:editor.tool.lid}} tool makes one that turns on two dots instead of a pin (tick {{ui:lid.hingeDots}}). See [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-body).
+
 ## Folding handle
 
 The {{ui:shape.foldingHandle}} in {{ui:library.section.connections}} is a carry handle that folds flat, printed in place in one go: a bar with an arm at each end, and each arm ends in a round eye that turns on a pin standing out of a lug beside it. It is made folded. Lugs and pins stand on the face, and the handle lies {{ui:foldingHandle.play}} above it, the gap a slicer leaves between a part and its supports: after printing, push it up once and it breaks free and turns. Its card sets {{ui:foldingHandle.span}} (the room between the arms), {{ui:foldingHandle.reach}} (from the pins to the far side of the bar), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} and {{ui:foldingHandle.pin}}; the pin stays thin enough to leave the eye a ring of 1.2 mm, but is never thinner than 1.5 mm. {{ui:foldingHandle.play}} is the gap round each pin, beside each eye and under the folded handle, 0.3 mm to start with; if you have measured your printer's play, the handle starts with it.

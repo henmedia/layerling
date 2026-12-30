@@ -426,6 +426,8 @@ Jak w zawiasie pokrywki, {{ui:prop.hingeTeardrop}} daje otworom na górze szpic 
 
 Skalowanie zawiasu z włączonym {{ui:inspector.keepProportions}} skaluje wraz z nim sworzeń, grubość skrzydełek, stożek, zaokrąglenie narożników i szerokość tulei, zachowując luz.
 
+Do pokrywki małego pudełka nie potrzebujesz tego kształtu: narzędzie {{ui:editor.tool.lid}} robi zawias, który obraca się na dwóch wypustkach zamiast na sworzniu (zaznacz {{ui:lid.hingeDots}}). Zobacz [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-otwartej-bryly).
+
 ## Uchwyt składany
 
 {{ui:shape.foldingHandle}} w {{ui:library.section.connections}} to uchwyt do noszenia, który składa się na płasko i drukuje od razu w całości: pałąk z ramieniem na każdym końcu, a każde ramię kończy się okrągłym oczkiem, które obraca się na sworzniu wystającym z ucha obok. Powstaje złożony. Ucha i sworznie stoją na ścianie, a uchwyt leży {{ui:foldingHandle.play}} nad nią, jak szczelina, którą slicer zostawia między częścią a podporami: po wydruku pchnij go raz w górę, odklei się i obraca. Na jego karcie ustawiasz {{ui:foldingHandle.span}} (miejsce między ramionami), {{ui:foldingHandle.reach}} (od sworzni do zewnętrznej krawędzi pałąka), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} i {{ui:foldingHandle.pin}}; sworzeń pozostaje na tyle cienki, by oczku został pierścień 1,2 mm, ale nigdy nie jest cieńszy niż 1,5 mm. {{ui:foldingHandle.play}} to szczelina wokół każdego sworznia, obok każdego oczka i pod złożonym uchwytem, na początek 0,3 mm; jeśli zmierzyłeś luz swojej drukarki, uchwyt zaczyna od niego.

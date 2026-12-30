@@ -426,6 +426,8 @@ Som i lågets hængsel giver {{ui:prop.hingeTeardrop}} hullerne en spids på 45�
 
 Skalerer du et hængsel med {{ui:inspector.keepProportions}}, skaleres stiften, bladtykkelsen, keglen, hjørneafrundingen og knokkelbredden med, mens spillerummet bevares.
 
+Til låget på en lille æske har du ikke brug for denne form: værktøjet {{ui:editor.tool.lid}} laver et hængsel, der drejer på to knopper i stedet for en stift (sæt flueben ved {{ui:lid.hingeDots}}). Se [Et låg til et åbent legeme](chapter:edges-and-hollowing#et-lag-til-et-abent-legeme).
+
 ## Klaphåndtag
 
 {{ui:shape.foldingHandle}} under {{ui:library.section.connections}} er et bærehåndtag, der klappes fladt og printes færdigsamlet i ét hug: en bøjle med en arm i hver ende, og hver arm ender i et rundt øje, der drejer om en tap, som stikker ud af et beslag ved siden af. Det laves klappet ned. Beslag og tappe står på fladen, og håndtaget ligger {{ui:foldingHandle.play}} over den, den spalte en slicer lader mellem en del og dens støtter: skub det op én gang efter printet, så går det fri og drejer. I dets kort indstiller du {{ui:foldingHandle.span}} (pladsen mellem armene), {{ui:foldingHandle.reach}} (fra tappene til bøjlens yderside), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} og {{ui:foldingHandle.pin}}; tappen holdes så tynd, at øjet får en ring på 1,2 mm, men bliver aldrig tyndere end 1,5 mm. {{ui:foldingHandle.play}} er spalten om hver tap, ved siden af hvert øje og under det nedklappede håndtag, 0,3 mm til at begynde med; har du målt din printers spil, starter håndtaget med det.

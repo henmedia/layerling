@@ -425,6 +425,8 @@ Stejně jako u pantu víka dá {{ui:prop.hingeTeardrop}} otvorům nahoře špič
 
 Změna velikosti pantu se zapnutým {{ui:inspector.keepProportions}} zvětší či zmenší spolu s ním i čep, tloušťku křídla, kužel, zaoblení rohů a šířku kloubu, přičemž vůle zůstává.
 
+Pro víko malé krabičky tento tvar nepotřebujete: nástroj {{ui:editor.tool.lid}} udělá pant, který se otáčí na dvou výstupcích místo čepu (zaškrtněte {{ui:lid.hingeDots}}). Viz [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevrene-teleso).
+
 ## Sklopné držadlo
 
 {{ui:shape.foldingHandle}} v sekci {{ui:library.section.connections}} je držadlo k nošení, které se sklopí naplocho a tiskne se rovnou smontované najednou: třmen s ramenem na každém konci a každé rameno končí kulatým okem, které se otáčí na čepu vyčnívajícím z držáku vedle. Vzniká sklopené. Držáky a čepy stojí na ploše a držadlo leží {{ui:foldingHandle.play}} nad ní, jako mezera, kterou slicer nechává mezi dílem a podpěrami: po tisku ho jednou zatlačte nahoru, uvolní se a otáčí. V jeho kartě nastavíte {{ui:foldingHandle.span}} (místo mezi rameny), {{ui:foldingHandle.reach}} (od čepů k vnější straně třmenu), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} a {{ui:foldingHandle.pin}}; čep zůstane tak tenký, aby oku zůstal prstenec 1,2 mm, ale nikdy není tenčí než 1,5 mm. {{ui:foldingHandle.play}} je mezera kolem každého čepu, vedle každého oka a pod sklopeným držadlem, pro začátek 0,3 mm; pokud jste změřili vůli své tiskárny, držadlo začne s ní.
