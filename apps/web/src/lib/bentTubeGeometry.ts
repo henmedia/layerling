@@ -1332,6 +1332,11 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
 export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, changes: BentTubeShapeFields): Partial<WorkplaneShape> {
   const current = normalizedBentTubeFields(shape);
   const nextFields = normalizedBentTubeFields({ ...current, ...changes });
+  // Turning bellEnd off omits bell fields from normalizedBentTubeFields; emit explicit undefined so callers clear them
+  // on the shape and startOffset measures the non-bell body.
+  const clearedBell: Partial<BentTubeShapeFields> = current.bellEnd !== undefined && nextFields.bellEnd === undefined
+    ? { bellEnd: undefined, bellDepth: undefined, bellClearance: undefined }
+    : {};
   // Each tube built once: its size and where it starts were worked out from two builds of the same settings each.
   const built = new Map<string, BentTubeMesh>();
   const meshFor = (fields: BentTubeShapeFields) => {
@@ -1355,7 +1360,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     height: natural.height * stretch(shape.height, naturalNow.height),
   };
   const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height }, meshFor);
-  const afterStart = startOffset({ ...shape, ...nextFields }, stretched, meshFor);
+  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields }, stretched, meshFor);
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.
@@ -1363,6 +1368,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     ? { elevation: (shape.elevation ?? 0) + beforeStart.height / 2 + before[1] - after[1] - afterStart.height / 2 }
     : {};
   return {
+    ...clearedBell,
     ...nextFields,
     width: stretched.width,
     depth: stretched.depth,
