@@ -90,7 +90,6 @@ function normalizeNumericChars(text: string) {
     .replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
     .replace(/[\u06F0-\u06F9]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
     .replace(/[\uFF10-\uFF19]/g, (digit) => String(digit.charCodeAt(0) - 0xff10))
-    .replace(/(?<=\d)['\u2019](?=\d{3}(?!\d))/g, "")
     .replace(/\u066B/g, ".")
     .replace(/\u066C/g, "")
     .replace(/\u066A/g, "%")

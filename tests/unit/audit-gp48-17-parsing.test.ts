@@ -38,13 +38,10 @@ describe("GP48-17: locale, fraction, thousands, and unit parsing", () => {
     expect(parseMeasurementInput("1\u20093/8")).toBeCloseTo(1.375, 9);
   });
 
-  it("parses Swiss apostrophe thousands separators with and without a trailing unit", () => {
-    expect(parseMeasurementInput("1'234.5")).toBeCloseTo(1234.5, 9);
-    expect(parseMeasurementInput("1'000")).toBe(1000);
-    expect(parseMeasurementInput("1\u2019234,5")).toBeCloseTo(1234.5, 9);
-    expect(parseMeasurementInput("1'000 * 2")).toBe(2000);
+  it("keeps Swiss apostrophe thousands working with a unit while leaving bare 1'000 unread", () => {
     expect(parseLengthInput("1'000 mm", MM_WS)).toBe(1000);
-    // Feet + inches stay feet + inches (not 3-digit groups)
+    expect(parseLengthInput("1'000", MM_WS)).toBeNaN();
+    // Feet + inches stay feet + inches
     expect(parseLengthInput("1' 2\"", MM_WS)).toBeCloseTo(355.6, 6);
     expect(parseLengthInput("5'6\"", MM_WS)).toBeCloseTo(1676.4, 6);
   });
