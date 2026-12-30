@@ -96,17 +96,8 @@ function circlePoints(center: Vec3, radU: Vec3, radV: Vec3, radius: number, n: n
  * (where `s = 0` is at `rimCenter` and increasing `s` moves along `axis`).
  * Returns `{ rimRing, bodyRing }` so the caller can stitch the rim cap and connect `bodyRing` to the body.
  *
- * Frame handedness: `radU x radV` MUST equal `+axis` so that:
- * - For `outward = true` (outer wall), stitching ring[i] -> ring[i+1] with `flip = false` gives outward normals.
- * - For `outward = false` (inner wall), `flip = true` gives inward normals.
- * Wait: check cross product of (ringA[k+1] - ringA[k]) x (ringB[k] - ringA[k]):
- *   d/dphi = (-sin phi) radU + (cos phi) radV
- *   d/ds   = axis = radU x radV
- *   (d/dphi) x (d/ds) = (cos phi) (radV x axis) - (sin phi) (radU x axis)
- *                     = (cos phi) radU + (sin phi) radV = +radial_outward!
- * In `pushQuad(a, b, c, d)` with `a = A[k], b = A[k+1], c = B[k+1], d = B[k]`:
- *   tri(a, b, c) has normal (b - a) x (c - a) = (d/dphi) x (d/ds) = +radial_outward!
- * So `flip = !outward`!
+ * Frame handedness: `radU x radV` equals `+axis`, so `(d/dphi) x (d/ds)` points radially outward.
+ * Stitching ring[i] -> ring[i+1] therefore uses `flip = !outward`.
  */
 function addEndProfile(
   mb: MeshBuilder,

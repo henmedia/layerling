@@ -216,6 +216,7 @@ describe("which settings follow the play, and how", () => {
       ["bearing.clearance", "perSide"],
       ["egg.gap", "perSide"],
       ["shell.clearance", "perSide"],
+      ["pipeFitting.clearance", "perSide"],
     ]);
   });
 

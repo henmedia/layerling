@@ -15,6 +15,7 @@ import {
   PIPE_FITTING_MIN_LENGTH,
   PIPE_FITTING_MIN_WALL,
   pipeFittingAnchorKeepPatch,
+  pipeFittingMcpUpdatePatch,
   pipeFittingMinSpigotDiameter,
   pipeFittingPlan,
   pipeFittingResolvedPatch,
@@ -249,6 +250,36 @@ describe("pipeFittingPlan — defaults, limits, and geometry", () => {
     const scaled = pipeFittingScaledPatch(tee, 1.2, 1.2, 1.2);
     expect(scaled.depth).toBeCloseTo(tee.depth, 4);
     expect(scaled.pipeFittingEndCLength).toBeGreaterThan(25);
+  });
+
+  it("keeps bend radius following 1x body outer diameter until explicitly set by the user", () => {
+    const elbow = makeShape({ pipeFittingType: "elbow", pipeFittingEndADiameter: 50, pipeFittingEndBDiameter: 50 });
+    expect(elbow.pipeFittingBendRadius).toBeUndefined();
+
+    // First edit (unrelated length) must not pin bend radius
+    const afterLen = { ...elbow, ...pipeFittingResolvedPatch(elbow, { pipeFittingEndALength: 35 }) };
+    expect(afterLen.pipeFittingBendRadius).toBeUndefined();
+
+    // Growing diameter from 50 to 100 mm updates bend radius to 1x the new body outer diameter (101.2 mm), not clamped 51.2 mm
+    const afterDiam = { ...afterLen, ...pipeFittingResolvedPatch(afterLen, { pipeFittingEndADiameter: 100, pipeFittingEndBDiameter: 100 }) };
+    const plan100 = pipeFittingPlan(afterDiam);
+    expect(plan100.bendRadius).toBeCloseTo(plan100.limits.defaultBendRadius, 4);
+    expect(plan100.bendRadius).toBeGreaterThan(95);
+
+    // Same through MCP update
+    const afterMcp = { ...elbow, ...pipeFittingMcpUpdatePatch(elbow, { pipeFittingEndADiameter: 100, pipeFittingEndBDiameter: 100 }, { pipeFittingEndADiameter: 100, pipeFittingEndBDiameter: 100 }) };
+    expect(pipeFittingPlan(afterMcp).bendRadius).toBeCloseTo(plan100.limits.defaultBendRadius, 4);
+
+    // Switching elbow -> wye -> elbow preserves automatic default
+    const asWye = { ...afterDiam, ...pipeFittingResolvedPatch(afterDiam, { pipeFittingType: "wye" }) };
+    const backElbow = { ...asWye, ...pipeFittingResolvedPatch(asWye, { pipeFittingType: "elbow" }) };
+    expect(pipeFittingPlan(backElbow).bendRadius).toBeCloseTo(plan100.limits.defaultBendRadius, 4);
+
+    // Explicit user bend radius stays pinned (and clamped if needed)
+    const custom = { ...elbow, ...pipeFittingResolvedPatch(elbow, { pipeFittingBendRadius: 90 }) };
+    expect(custom.pipeFittingBendRadius).toBe(90);
+    const customLarger = { ...custom, ...pipeFittingResolvedPatch(custom, { pipeFittingEndADiameter: 100, pipeFittingEndBDiameter: 100 }) };
+    expect(customLarger.pipeFittingBendRadius).toBe(90);
   });
 });
 

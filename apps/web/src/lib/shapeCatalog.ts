@@ -2764,7 +2764,7 @@ export function makeShapeFromAsset(
     shelfConnectorStandOnCorner: shelfConnectorStart?.type === "corner3d" ? shelfConnectorStart.standOnCorner : undefined,
     pipeFittingType: pipeFittingStart?.type,
     pipeFittingAngle: pipeFittingStart && pipeFittingStart.type !== "tee" ? pipeFittingStart.angle : undefined,
-    pipeFittingBendRadius: pipeFittingStart?.type === "elbow" ? pipeFittingStart.bendRadius : undefined,
+    pipeFittingBendRadius: pipeFittingStart?.type === "elbow" && customization.pipeFittingBendRadius !== undefined ? pipeFittingStart.bendRadius : undefined,
     pipeFittingWall: pipeFittingStart?.wall,
     pipeFittingClearance: pipeFittingStart?.clearance,
     pipeFittingEndAConnection: pipeFittingStart?.ends.a.connection,

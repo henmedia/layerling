@@ -514,13 +514,11 @@ export function pipeFittingFieldsOf(shape: Partial<WorkplaneShape>): PipeFitting
 export const isBakedPipeFitting = (shape: Partial<WorkplaneShape>) =>
   Boolean(shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length);
 
-/** Applies Three.js-compatible Euler XYZ rotation to a local vector (pure math, no three.js). */
+/** Applies Three.js-compatible Euler XYZ rotation (Rx * Ry * Rz) to a local vector without importing three.js. */
 function rotateEulerXYZ(vx: number, vy: number, vz: number, rxDeg: number, ryDeg: number, rzDeg: number): [number, number, number] {
   const rx = rxDeg * DEG2RAD;
   const ry = ryDeg * DEG2RAD;
   const rz = rzDeg * DEG2RAD;
-  // R = Rz * Ry * Rx (Three.js "XYZ" intrinsic = extrinsic Z * Y * X? Wait: Three.js Euler "XYZ" applies X, then Y, then Z: v' = Rx * Ry * Rz * v? Let's match THREE.Euler("XYZ"): M = Rx * Ry * Rz!)
-  // Verify: THREE.Matrix4.makeRotationFromEuler with order "XYZ" sets M = Rx * Ry * Rz.
   const cx = Math.cos(rx), sx = Math.sin(rx);
   const cy = Math.cos(ry), sy = Math.sin(ry);
   const cz = Math.cos(rz), sz = Math.sin(rz);
@@ -575,6 +573,7 @@ export function pipeFittingAnchorKeepPatch(
  * clamped fields, and end-A anchor shift) for a single undo step.
  */
 export function pipeFittingResolvedPatch(shape: WorkplaneShape, edits: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  const oldPlan = pipeFittingPlan(pipeFittingFieldsOf(shape));
   const merged: WorkplaneShape = { ...shape, ...edits };
   // When switching type between elbow and wye, reset angle to the new type's default unless explicitly edited.
   if (edits.pipeFittingType !== undefined && edits.pipeFittingType !== shape.pipeFittingType && edits.pipeFittingAngle === undefined) {
@@ -586,7 +585,14 @@ export function pipeFittingResolvedPatch(shape: WorkplaneShape, edits: Partial<W
     if (merged.pipeFittingEndCDiameter === undefined) merged.pipeFittingEndCDiameter = shape.pipeFittingEndADiameter ?? DEFAULT_PIPE_FITTING_DIAMETER;
     if (merged.pipeFittingEndCLength === undefined) merged.pipeFittingEndCLength = shape.pipeFittingEndALength ?? DEFAULT_PIPE_FITTING_LENGTH;
   }
-  // If diameter/wall/clearance/connection changed and bendRadius was not explicitly edited, keep bendRadius clamped (or default if unset).
+  // Keep bend radius following 1 x body outer diameter while the user has not explicitly set a custom value.
+  const hadCustomBendRadius =
+    shape.pipeFittingBendRadius !== undefined
+    && Math.abs(shape.pipeFittingBendRadius - oldPlan.limits.defaultBendRadius) > 1e-3;
+  const keepBendRadius = edits.pipeFittingBendRadius !== undefined || hadCustomBendRadius;
+  if (!keepBendRadius) {
+    merged.pipeFittingBendRadius = undefined;
+  }
   const plan = pipeFittingPlan(pipeFittingFieldsOf(merged));
   const anchorPatch = pipeFittingAnchorKeepPatch(shape, plan);
   if (edits.x !== undefined) delete anchorPatch.x;
@@ -614,7 +620,7 @@ export function pipeFittingResolvedPatch(shape: WorkplaneShape, edits: Partial<W
     resolved.pipeFittingAngle = plan.angle;
   }
   if (plan.type === "elbow") {
-    resolved.pipeFittingBendRadius = plan.bendRadius;
+    resolved.pipeFittingBendRadius = keepBendRadius ? plan.bendRadius : undefined;
   } else {
     resolved.pipeFittingEndCConnection = plan.ends.c.connection;
     resolved.pipeFittingEndCDiameter = plan.ends.c.diameter;

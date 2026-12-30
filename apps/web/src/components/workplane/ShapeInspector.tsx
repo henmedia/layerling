@@ -4850,80 +4850,89 @@ function getShapePropertiesWithAppLimits(
       });
     }
 
-    const pushEndRows = (
-      end: typeof plan.ends.a,
-      connKey: "pipeFittingEndAConnection" | "pipeFittingEndBConnection" | "pipeFittingEndCConnection",
-      diamKey: "pipeFittingEndADiameter" | "pipeFittingEndBDiameter" | "pipeFittingEndCDiameter",
-      lenKey: "pipeFittingEndALength" | "pipeFittingEndBLength" | "pipeFittingEndCLength",
-      connLabel: MessageKey,
-      diamLabel: MessageKey,
-      lenLabel: MessageKey,
-    ) => {
+    const endDiameterRow = (end: typeof plan.ends.a, id: "pipeFittingEndADiameter" | "pipeFittingEndBDiameter" | "pipeFittingEndCDiameter", label: MessageKey): RangePropertyConfig => {
       const isSpigot = end.connection === "spigot";
       const minD = isSpigot ? plan.limits.minSpigotDiameter : PIPE_FITTING_MIN_DIAMETER;
+      return {
+        id,
+        label: t(label),
+        value: end.diameter,
+        min: minD,
+        max: PIPE_FITTING_MAX_DIAMETER,
+        typedMax: PIPE_FITTING_MAX_DIAMETER,
+        step: 0.01,
+        hint: isSpigot
+          ? t("prop.pipeFittingDiameterSpigotHint", { min: lenText(minD, 2) })
+          : t("prop.pipeFittingDiameterSocketHint"),
+        showHint: isSpigot && end.diameter <= minD + 0.01,
+        onChange: (value) => applyPf({ [id]: value }),
+      };
+    };
+
+    rows.push(
+      {
+        type: "select",
+        id: "pipeFittingEndAConnection",
+        label: t("prop.pipeFittingEndA"),
+        value: plan.ends.a.connection,
+        options: connOptions,
+        wide: true,
+        onChange: (value) => applyPf({ pipeFittingEndAConnection: normalizePipeFittingConnection(value) }),
+      },
+      { ...endDiameterRow(plan.ends.a, "pipeFittingEndADiameter", "prop.pipeFittingEndADiameter"), id: "pipeFittingEndADiameter" },
+      {
+        id: "pipeFittingEndALength",
+        label: t("prop.pipeFittingEndALength"),
+        value: plan.ends.a.length,
+        min: PIPE_FITTING_MIN_LENGTH,
+        max: PIPE_FITTING_MAX_LENGTH,
+        typedMax: PIPE_FITTING_MAX_LENGTH,
+        step: 0.01,
+        onChange: (value) => applyPf({ pipeFittingEndALength: value }),
+      },
+      {
+        type: "select",
+        id: "pipeFittingEndBConnection",
+        label: t(plan.type === "elbow" ? "prop.pipeFittingEndBOutlet" : "prop.pipeFittingEndBTop"),
+        value: plan.ends.b.connection,
+        options: connOptions,
+        wide: true,
+        onChange: (value) => applyPf({ pipeFittingEndBConnection: normalizePipeFittingConnection(value) }),
+      },
+      { ...endDiameterRow(plan.ends.b, "pipeFittingEndBDiameter", "prop.pipeFittingEndBDiameter"), id: "pipeFittingEndBDiameter" },
+      {
+        id: "pipeFittingEndBLength",
+        label: t("prop.pipeFittingEndBLength"),
+        value: plan.ends.b.length,
+        min: PIPE_FITTING_MIN_LENGTH,
+        max: PIPE_FITTING_MAX_LENGTH,
+        typedMax: PIPE_FITTING_MAX_LENGTH,
+        step: 0.01,
+        onChange: (value) => applyPf({ pipeFittingEndBLength: value }),
+      },
+    );
+    if (plan.type !== "elbow") {
       rows.push(
         {
           type: "select",
-          id: connKey,
-          label: t(connLabel),
-          value: end.connection,
+          id: "pipeFittingEndCConnection",
+          label: t("prop.pipeFittingEndC"),
+          value: plan.ends.c.connection,
           options: connOptions,
-          onChange: (value) => applyPf({ [connKey]: normalizePipeFittingConnection(value) }),
+          wide: true,
+          onChange: (value) => applyPf({ pipeFittingEndCConnection: normalizePipeFittingConnection(value) }),
         },
+        { ...endDiameterRow(plan.ends.c, "pipeFittingEndCDiameter", "prop.pipeFittingEndCDiameter"), id: "pipeFittingEndCDiameter" },
         {
-          id: diamKey,
-          label: t(diamLabel),
-          value: end.diameter,
-          min: minD,
-          max: PIPE_FITTING_MAX_DIAMETER,
-          typedMax: PIPE_FITTING_MAX_DIAMETER,
-          step: 0.01,
-          hint: isSpigot
-            ? t("prop.pipeFittingDiameterSpigotHint", { min: lenText(minD, 2) })
-            : t("prop.pipeFittingDiameterSocketHint"),
-          showHint: isSpigot && end.diameter <= minD + 0.01,
-          onChange: (value) => applyPf({ [diamKey]: value }),
-        },
-        {
-          id: lenKey,
-          label: t(lenLabel),
-          value: end.length,
+          id: "pipeFittingEndCLength",
+          label: t("prop.pipeFittingEndCLength"),
+          value: plan.ends.c.length,
           min: PIPE_FITTING_MIN_LENGTH,
           max: PIPE_FITTING_MAX_LENGTH,
           typedMax: PIPE_FITTING_MAX_LENGTH,
           step: 0.01,
-          onChange: (value) => applyPf({ [lenKey]: value }),
+          onChange: (value) => applyPf({ pipeFittingEndCLength: value }),
         },
-      );
-    };
-
-    pushEndRows(
-      plan.ends.a,
-      "pipeFittingEndAConnection",
-      "pipeFittingEndADiameter",
-      "pipeFittingEndALength",
-      "prop.pipeFittingEndA",
-      "prop.pipeFittingEndADiameter",
-      "prop.pipeFittingEndALength",
-    );
-    pushEndRows(
-      plan.ends.b,
-      "pipeFittingEndBConnection",
-      "pipeFittingEndBDiameter",
-      "pipeFittingEndBLength",
-      plan.type === "elbow" ? "prop.pipeFittingEndBOutlet" : "prop.pipeFittingEndBTop",
-      "prop.pipeFittingEndBDiameter",
-      "prop.pipeFittingEndBLength",
-    );
-    if (plan.type !== "elbow") {
-      pushEndRows(
-        plan.ends.c,
-        "pipeFittingEndCConnection",
-        "pipeFittingEndCDiameter",
-        "pipeFittingEndCLength",
-        "prop.pipeFittingEndC",
-        "prop.pipeFittingEndCDiameter",
-        "prop.pipeFittingEndCLength",
       );
     }
 
