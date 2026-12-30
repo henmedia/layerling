@@ -1070,7 +1070,7 @@ export function LidPanel({
               : settings.latchStyle === "turn" ? t("lid.turnHint", { overlap: millimetres(Math.round(lidTurnButtonMeasures(settings.turnLength).overlap * 10) / 10) })
               : settings.latchStyle === "hook" ? t("lid.hookHint")
               : settings.latchStyle === "draw" ? t("lid.drawHint", { pin: millimetres(Math.round(2 * lidDrawLatchMeasures(settings.latchWidth, settings.drawClamp).pin * 10) / 10) })
-              : t(settings.hinge ? "lid.latchHintHinge" : "lid.latchHint", { pin: millimetres(Math.round(2 * lidLatchMeasures(settings.latchWidth, settings.latchGrip).pin * 10) / 10) })}
+              : t(settings.latchInPlace && !settings.stackTop ? "lid.latchInPlaceHint" : settings.hinge ? "lid.latchHintHinge" : "lid.latchHint", { pin: millimetres(Math.round(2 * lidLatchMeasures(settings.latchWidth, settings.latchGrip).pin * 10) / 10) })}
             options={LID_LATCH_STYLES.map((style) => ({ value: style, label: t(`lid.latchStyle.${style}`), preview: <LidLatchPicture kind={style} /> }))}
             value={settings.latchStyle}
             columns={3}
@@ -1282,7 +1282,7 @@ export function LidPanel({
 
       {/* On the side the lid opens at: the front, or opposite the hinge; a slide-in lid's on its end at the cut wall. */}
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.handle")}>
-        <span {...settingHintProps(t("lid.handle"), !handleFits ? t("lid.error.handlePivot") : handle !== "none" ? t(slide ? (handle === "tab" ? "lid.handleHint.tabSlide" : "lid.handleHint.notchSlide") : `lid.handleHint.${handle}`) : t("lid.handleHint"))}>{t("lid.handle")}</span>
+        <span {...settingHintProps(t("lid.handle"), !handleFits && !extras ? t("lid.handleHint") : !handleFits ? t("lid.error.handlePivot") : handle !== "none" ? t(slide ? (handle === "tab" ? "lid.handleHint.tabSlide" : "lid.handleHint.notchSlide") : `lid.handleHint.${handle}`) : t("lid.handleHint"))}>{t("lid.handle")}</span>
         <div className="shell-opening-options">
           {LID_HANDLES.map((option) => (
             <button
@@ -1456,7 +1456,7 @@ export function LidPanel({
             <span className="shell-openings-summary">{t("lid.labelSizeHint")}</span>
             <EdgeModifierSlider
               label={t("prop.textSpacing")}
-              hint={t("prop.textSpacingHint")}
+              hint={t("lid.labelSpacingHint")}
               value={settings.labelSpacing}
               min={MIN_TEXT_SPACING}
               max={MAX_TEXT_SPACING}
