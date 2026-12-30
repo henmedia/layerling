@@ -8749,6 +8749,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "Bildet kunne ikke leses. Lagre det som PNG eller JPG og prøv igjen.",
   "error.pictureEmpty": "Det er ingenting å spore i denne delen av bildet. Prøv den andre delen.",
   "error.svgOpenStrokes": "SVG-filen inneholder bare åpne streker. Lukk banene eller konverter strekene til fylte omriss før import.",
+  "error.svgTextOnly": "SVG-filen inneholder bare tekst. Konverter teksten til baner før import.",
   "error.svgNoPaths": "Fant ingen lesbare fylte eller lukkede baner i SVG-filen.",
   "error.svgInvalidXml": "Filen er ikke en gyldig SVG (XML-feil).",
   "error.meshBroken": "Nettet er skadet: det har ufullstendige trekanter eller ugyldige koordinater.",

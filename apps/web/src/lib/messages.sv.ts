@@ -8864,6 +8864,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "Bilden kunde inte läsas. Spara den som PNG eller JPG och försök igen.",
   "error.pictureEmpty": "Det finns inget att rita av i den här delen av bilden. Prova den andra delen.",
   "error.svgOpenStrokes": "SVG-filen innehåller bara öppna linjer. Slut banorna eller konvertera linjerna till fyllda konturer före import.",
+  "error.svgTextOnly": "SVG-filen innehåller bara text. Konvertera texten till banor före import.",
   "error.svgNoPaths": "Inga läsbara fyllda eller slutna banor hittades i SVG-filen.",
   "error.svgInvalidXml": "Filen är inte en giltig SVG (XML-fel).",
   "error.meshBroken": "Nätet är skadat: det har ofullständiga trianglar eller ogiltiga koordinater.",

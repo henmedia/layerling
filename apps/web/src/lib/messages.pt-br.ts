@@ -8755,6 +8755,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "Não foi possível ler a imagem. Salve-a como PNG ou JPG e tente de novo.",
   "error.pictureEmpty": "Não há nada para vetorizar nesta parte da imagem. Tente a outra parte.",
   "error.svgOpenStrokes": "O arquivo SVG contém só traços abertos. Feche os caminhos ou converta os traços em contornos preenchidos antes de importar.",
+  "error.svgTextOnly": "O arquivo SVG contém só texto. Converta o texto em caminhos antes de importar.",
   "error.svgNoPaths": "Nenhum caminho preenchido ou fechado legível foi encontrado no arquivo SVG.",
   "error.svgInvalidXml": "O arquivo não é um SVG válido (erro de XML).",
   "error.meshBroken": "A malha está danificada: tem triângulos incompletos ou coordenadas inválidas.",

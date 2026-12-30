@@ -8749,6 +8749,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "Resim okunamadı. PNG veya JPG olarak kaydedip tekrar deneyin.",
   "error.pictureEmpty": "Resmin bu kısmında çizilecek bir şey yok. Diğer kısmı deneyin.",
   "error.svgOpenStrokes": "SVG dosyası sadece açık çizgiler içeriyor. İçe aktarmadan önce yolları kapatın veya çizgileri dolu dış hatlara çevirin.",
+  "error.svgTextOnly": "SVG dosyası sadece metin içeriyor. İçe aktarmadan önce metni yollara dönüştürün.",
   "error.svgNoPaths": "SVG dosyasında okunabilir dolu veya kapalı yol bulunamadı.",
   "error.svgInvalidXml": "Dosya geçerli bir SVG değil (XML hatası).",
   "error.meshBroken": "Ağ hasarlı: eksik üçgenler veya geçersiz koordinatlar içeriyor.",

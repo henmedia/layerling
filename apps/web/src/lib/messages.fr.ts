@@ -8764,6 +8764,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.pictureUnreadable": "L'image n'a pas pu être lue. Enregistrez-la au format PNG ou JPG et réessayez.",
   "error.pictureEmpty": "Il n'y a rien à vectoriser dans cette partie de l'image. Essayez l'autre partie.",
   "error.svgOpenStrokes": "Le fichier SVG ne contient que des traits ouverts. Fermez les tracés ou convertissez les traits en contours remplis avant l'importation.",
+  "error.svgTextOnly": "Le fichier SVG ne contient que du texte. Convertissez le texte en tracés avant l'importation.",
   "error.svgNoPaths": "Aucun tracé rempli ou fermé lisible n'a été trouvé dans le fichier SVG.",
   "error.svgInvalidXml": "Le fichier n'est pas un SVG valide (erreur XML).",
   "error.meshBroken": "Le maillage est endommagé : il comporte des triangles incomplets ou des coordonnées invalides.",

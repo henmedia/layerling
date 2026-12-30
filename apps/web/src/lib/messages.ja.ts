@@ -8757,6 +8757,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "写真や絵を読み取れませんでした。PNGかJPGで保存して、もう一度試してください。",
   "error.pictureEmpty": "写真や絵のこの部分には、なぞるものがありません。もう一方の部分を試してください。",
   "error.svgOpenStrokes": "SVGファイルに開いたストロークしか含まれていません。読みこむ前にパスを閉じるか、ストロークを塗りつぶしの輪郭に変えてください。",
+  "error.svgTextOnly": "SVGファイルにテキストしか含まれていません。読みこむ前にテキストをパスに変換してください。",
   "error.svgNoPaths": "SVGファイルに読み取れる塗りつぶしまたは閉じたパスが見つかりませんでした。",
   "error.svgInvalidXml": "このファイルは正しいSVGではありません（XMLエラー）。",
   "error.meshBroken": "メッシュが壊れています。不完全な三角形または正しくない座標が含まれています。",

@@ -8387,6 +8387,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "error.svgTooComplex": "SVG-filen er for kompleks. Forenkl tegningen og prøv igen.",
   "error.svgExternal": "SVG-filen peger kun på en fil udenfor, som layerling ikke kan åbne. Åbn selve billedet (PNG eller JPG), eller gem SVG-filen med tegningen indlejret.",
   "error.svgOpenStrokes": "SVG-filen indeholder kun åbne streger. Luk stierne eller konvertér stregerne til fyldte omrids før import.",
+  "error.svgTextOnly": "SVG-filen indeholder kun tekst. Konvertér teksten til stier før import.",
   "error.svgNoPaths": "Ingen læselige fyldte eller lukkede stier blev fundet i SVG-filen.",
   "error.svgInvalidXml": "Filen er ikke gyldig SVG (XML-fejl).",
   "error.meshBroken": "Meshet er beskadiget: det har ufuldstændige trekanter eller ugyldige koordinater.",

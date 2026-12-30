@@ -8749,6 +8749,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "Kuvaa ei voitu lukea. Tallenna se PNG- tai JPG-muodossa ja yritä uudelleen.",
   "error.pictureEmpty": "Tässä osassa kuvaa ei ole mitään viivoiksi muunnettavaa. Kokeile toista osaa.",
   "error.svgOpenStrokes": "SVG-tiedosto sisältää vain avoimia viivoja. Sulje polut tai muunna viivat täytetyiksi ääriviivoiksi ennen tuontia.",
+  "error.svgTextOnly": "SVG-tiedosto sisältää vain tekstiä. Muunna teksti poluiksi ennen tuontia.",
   "error.svgNoPaths": "SVG-tiedostosta ei löytynyt luettavia täytettyjä tai suljettuja polkuja.",
   "error.svgInvalidXml": "Tiedosto ei ole kelvollinen SVG (XML-virhe).",
   "error.meshBroken": "Verkko on vioittunut: siinä on keskeneräisiä kolmioita tai virheellisiä koordinaatteja.",

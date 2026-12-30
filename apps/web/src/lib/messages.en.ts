@@ -8773,6 +8773,7 @@ export const MESSAGES_EN = {
   "error.pictureUnreadable": "The picture could not be read. Save it as PNG or JPG and try again.",
   "error.pictureEmpty": "There is nothing to trace in this part of the picture. Try the other part.",
   "error.svgOpenStrokes": "The SVG file contains only open strokes. Close the paths or convert the strokes to filled outlines before importing.",
+  "error.svgTextOnly": "The SVG file contains only text. Convert the text to paths before importing.",
   "error.svgNoPaths": "No readable filled or closed paths were found in the SVG file.",
   "error.svgInvalidXml": "The file is not valid SVG (XML error).",
   "error.meshBroken": "The mesh is damaged: it has incomplete triangles or invalid coordinates.",

@@ -8992,6 +8992,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.pictureUnreadable": "Imaginea nu a putut fi citită. Salvează-o ca PNG sau JPG și încearcă din nou.",
   "error.pictureEmpty": "În această parte a imaginii nu există nimic de trasat. Încearcă cealaltă parte.",
   "error.svgOpenStrokes": "Fișierul SVG conține doar trasee deschise. Închide traseele sau convertește trasele în contururi pline înainte de import.",
+  "error.svgTextOnly": "Fișierul SVG conține doar text. Convertește textul în trasee înainte de import.",
   "error.svgNoPaths": "În fișierul SVG nu s-a găsit niciun traseu umplut sau închis care să poată fi citit.",
   "error.svgInvalidXml": "Fișierul nu este SVG valid (eroare XML).",
   "error.meshBroken": "Plasa (mesh) este deteriorată: are triunghiuri incomplete sau coordonate invalide.",

@@ -2622,27 +2622,46 @@ function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape | null {
   return resolved;
 }
 
+/** Whether the parsed SVG XML holds visible `<text>` elements with text content (not inside defs/hidden containers). */
+export function svgHasVisibleText(xml: unknown): boolean {
+  if (!xml || typeof xml !== "object") return false;
+  const root = "documentElement" in xml ? (xml as Document).documentElement : (xml as Element);
+  if (!root || typeof root.getElementsByTagName !== "function") return false;
+  for (const element of Array.from(root.getElementsByTagName("*"))) {
+    if (element.localName.toLowerCase() !== "text") continue;
+    if (!(element.textContent ?? "").trim()) continue;
+    if (elementOrAncestorSuppressesRendering(element)) continue;
+    const visibility = elementStyleValue(element, "visibility")?.trim().toLowerCase();
+    if (visibility === "hidden" || visibility === "collapse") continue;
+    return true;
+  }
+  return false;
+}
+
 /**
  * `holesInCorners`: also cuts out a hole that shares a corner with its outline; a saved design reads its file without it,
  * and keeps its body. Where no sound body comes of that (without the kernel, say), the drawing is built as before.
  */
-export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[], { holesInCorners = false }: { holesInCorners?: boolean } = {}) {
-  if (!holesInCorners) return extrudeSvgPaths(paths, null);
+export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[], { holesInCorners = false, xml = null }: { holesInCorners?: boolean; xml?: unknown } = {}) {
+  if (!holesInCorners) return extrudeSvgPaths(paths, null, xml);
   const corners = { count: 0 };
   try {
-    const built = extrudeSvgPaths(paths, corners);
+    const built = extrudeSvgPaths(paths, corners, xml);
     if (corners.count === 0 || built.skippedShapes === 0) return built;
   } catch (error) {
     if (corners.count === 0) throw error;
   }
-  return extrudeSvgPaths(paths, null);
+  return extrudeSvgPaths(paths, null, xml);
 }
 
-function extrudeSvgPaths(paths: readonly THREE.ShapePath[], corners: { count: number } | null) {
+function extrudeSvgPaths(paths: readonly THREE.ShapePath[], corners: { count: number } | null, xml: unknown = null) {
   const profilePaths = svgProfilePaths(paths);
   if (!profilePaths.length) {
     if (paths.some(pathHasVisibleStroke)) {
       throw new Error("SVG contains only open strokes. Close the paths or convert the strokes to filled outlines before importing");
+    }
+    if (svgHasVisibleText(xml)) {
+      throw new Error("SVG contains only text. Convert the text to paths before importing");
     }
     throw new Error("SVG has no readable visible filled or closed-stroke paths");
   }
@@ -2823,7 +2842,7 @@ export function importedShapeFromSvgWithReport(
   options: ({ keepPagePosition?: boolean } & SvgReadOptions) = {},
 ): { shape: WorkplaneShape; skippedShapes: number; crossingOutlines: CrossingOutlines; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
   const { parsed, usedModernReading } = parseSvgForImportInternal(source, options);
-  const built = buildSvgExtrusionFromPaths(parsed.paths, { holesInCorners: !options.legacyMarkup });
+  const built = buildSvgExtrusionFromPaths(parsed.paths, { holesInCorners: !options.legacyMarkup, xml: parsed.xml });
   const { shape, skippedShapes, middle } = svgMeshShape(fileName, built);
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {

@@ -8757,6 +8757,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "无法读取图片。请另存为 PNG 或 JPG 后重试。",
   "error.pictureEmpty": "图片的这一部分没有可描摹的内容。请试试另一部分。",
   "error.svgOpenStrokes": "SVG 文件只包含开放描边。导入前请闭合路径，或将描边转换为填充轮廓。",
+  "error.svgTextOnly": "SVG 文件只包含文本。导入前请将文本转换为路径。",
   "error.svgNoPaths": "SVG 文件中未找到可读的填充或闭合路径。",
   "error.svgInvalidXml": "该文件不是有效的 SVG（XML 错误）。",
   "error.meshBroken": "网格已损坏：存在不完整的三角形或无效坐标。",

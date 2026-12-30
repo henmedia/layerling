@@ -8957,6 +8957,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "error.svgTooComplex": "SVG je příliš složité. Zjednodušte kresbu a zkuste to znovu.",
   "error.svgExternal": "SVG pouze odkazuje na externí soubor, který layerling nemůže otevřít. Otevřete přímo obrázek PNG nebo JPG, nebo uložte SVG s vloženou grafikou.",
   "error.svgOpenStrokes": "SVG obsahuje pouze otevřené čáry. Před importem uzavřete obrysy nebo převeďte čáry na vyplněné obrysy.",
+  "error.svgTextOnly": "SVG obsahuje pouze text. Před importem převeďte text na cesty.",
   "error.svgNoPaths": "SVG neobsahuje čitelné vyplněné nebo uzavřené obrysy.",
   "error.svgInvalidXml": "Soubor není platné SVG (chyba XML).",
   "error.meshBroken": "Polygonová síť je poškozená: má neúplné trojúhelníky nebo neplatné souřadnice.",

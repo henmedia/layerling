@@ -184,6 +184,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The picture could not be read/i, key: "error.pictureUnreadable" },
   { pattern: /The picture has no shape to trace/i, key: "error.pictureEmpty" },
   { pattern: /SVG contains only open strokes/i, key: "error.svgOpenStrokes" },
+  { pattern: /SVG contains only text/i, key: "error.svgTextOnly" },
   { pattern: /SVG has no (readable|filled)/i, key: "error.svgNoPaths" },
   { pattern: /SVG is not valid XML/i, key: "error.svgInvalidXml" },
   { pattern: /Mesh does not contain complete triangles|(?:Mesh|3MF export) contains (?:a )?non-finite/i, key: "error.meshBroken" },

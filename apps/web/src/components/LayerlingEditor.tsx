@@ -9126,6 +9126,8 @@ export function LayerlingEditor({
       if (error instanceof SvgSketchImportError) {
         if (error.code === "too-complex") {
           setNotice(t("status.sketchSvgTooComplex", { limit: error.limit ?? MAX_SVG_SKETCH_SEGMENTS }));
+        } else if (error.code === "text-only") {
+          setNotice(t("error.svgTextOnly"));
         } else if (error.code === "empty") {
           setNotice(t("status.sketchSvgEmpty"));
         } else {

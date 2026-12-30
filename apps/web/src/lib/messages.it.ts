@@ -8850,6 +8850,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "Impossibile leggere l'immagine. Salvala in formato PNG o JPG e riprova.",
   "error.pictureEmpty": "In questa parte dell'immagine non c'è nulla da ricalcare. Prova con l'altra parte.",
   "error.svgOpenStrokes": "Il file SVG contiene solo tratti aperti. Chiudi i percorsi o converti i tratti in contorni pieni prima dell'importazione.",
+  "error.svgTextOnly": "Il file SVG contiene solo testo. Converti il testo in percorsi prima dell'importazione.",
   "error.svgNoPaths": "Nel file SVG non sono stati trovati percorsi pieni o chiusi leggibili.",
   "error.svgInvalidXml": "Il file non è un SVG valido (errore XML).",
   "error.meshBroken": "La mesh è danneggiata: contiene triangoli incompleti o coordinate non valide.",

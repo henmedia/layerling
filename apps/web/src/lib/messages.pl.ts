@@ -9208,6 +9208,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.pictureUnreadable": "Nie udało się odczytać obrazu. Zapisz go jako PNG lub JPG i spróbuj ponownie.",
   "error.pictureEmpty": "W tej części obrazu nie ma czego obrysować. Spróbuj drugiej części.",
   "error.svgOpenStrokes": "Plik SVG zawiera tylko otwarte linie. Zamknij ścieżki albo zamień linie na wypełnione kontury przed importem.",
+  "error.svgTextOnly": "Plik SVG zawiera tylko tekst. Zamień tekst na ścieżki przed importem.",
   "error.svgNoPaths": "W pliku SVG nie znaleziono czytelnych wypełnionych ani zamkniętych ścieżek.",
   "error.svgInvalidXml": "Plik nie jest poprawnym SVG (błąd XML).",
   "error.meshBroken": "Siatka jest uszkodzona: ma niekompletne trójkąty lub niepoprawne współrzędne.",

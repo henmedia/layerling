@@ -8976,6 +8976,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.pictureUnreadable": "לא ניתן היה לקרוא את התמונה. יש לשמור אותה כ-PNG או JPG ולנסות שוב.",
   "error.pictureEmpty": "אין מה להמיר בחלק הזה של התמונה. כדאי לנסות את החלק השני.",
   "error.svgOpenStrokes": "קובץ ה-SVG מכיל רק קווים פתוחים. יש לסגור את המסלולים או להמיר את הקווים לקווי מתאר מלאים לפני הייבוא.",
+  "error.svgTextOnly": "קובץ ה-SVG מכיל טקסט בלבד. יש להמיר את הטקסט למסלולים לפני הייבוא.",
   "error.svgNoPaths": "לא נמצאו מסלולים מלאים או סגורים קריאים בקובץ ה-SVG.",
   "error.svgInvalidXml": "הקובץ אינו SVG תקין (שגיאת XML).",
   "error.meshBroken": "הרשת פגומה: יש בה משולשים חלקיים או קואורדינטות לא תקינות.",

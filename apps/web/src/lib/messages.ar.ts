@@ -9510,6 +9510,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.pictureUnreadable": "تعذر قراءة الصورة. احفظها بصيغة PNG أو JPG وحاول مرة أخرى.",
   "error.pictureEmpty": "لا يوجد شيء لتتبعه في هذا الجزء من الصورة. جرب الجزء الآخر.",
   "error.svgOpenStrokes": "ملف SVG يحتوي على خطوط مفتوحة فقط. أغلق المسارات أو حوّل الخطوط إلى حدود معبأة قبل الاستيراد.",
+  "error.svgTextOnly": "يحتوي ملف SVG على نص فقط. حوّل النص إلى مسارات قبل الاستيراد.",
   "error.svgNoPaths": "لم يتم العثور على مسارات معبأة أو مغلقة قابلة للقراءة في ملف SVG.",
   "error.svgInvalidXml": "الملف ليس SVG صالحًا (خطأ XML).",
   "error.meshBroken": "الشبكة تالفة: تحتوي على مثلثات غير كاملة أو إحداثيات غير صالحة.",

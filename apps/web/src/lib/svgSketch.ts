@@ -4,6 +4,7 @@ import {
   parseSvgForImport,
   SVG_TOUCH_CLOSING,
   SVG_TOUCH_CLOSING_LARGER,
+  svgHasVisibleText,
   svgProfilePaths,
   svgSketchPaths,
 } from "@/lib/svgImport";
@@ -279,7 +280,7 @@ export function sketchFromPieceRings(
 /** Pieces shorter than this (in mm) are dropped when importing an SVG into the sketch editor (Discussion #2650). */
 const MIN_SKETCH_SVG_PIECE_MM = 0.01;
 
-export type SvgSketchImportErrorCode = "invalid" | "empty" | "too-complex";
+export type SvgSketchImportErrorCode = "invalid" | "empty" | "text-only" | "too-complex";
 
 export class SvgSketchImportError extends Error {
   readonly code: SvgSketchImportErrorCode;
@@ -468,6 +469,9 @@ export function sketchImportFromSvg(
 
   const subPaths = svgSketchPaths(parsed.paths, { closeFilled: !options.construction });
   if (!subPaths.length) {
+    if (svgHasVisibleText(parsed.xml)) {
+      throw new SvgSketchImportError("text-only", "SVG contains only text. Convert the text to paths before importing");
+    }
     throw new SvgSketchImportError("empty", "SVG has no drawable paths");
   }
 

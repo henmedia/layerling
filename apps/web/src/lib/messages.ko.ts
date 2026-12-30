@@ -8749,6 +8749,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "이미지를 읽을 수 없습니다. PNG 또는 JPG로 저장한 뒤 다시 시도하세요.",
   "error.pictureEmpty": "이미지의 이 부분에는 추적할 내용이 없습니다. 다른 부분을 시도하세요.",
   "error.svgOpenStrokes": "SVG 파일에 열린 선(스트로크)만 포함되어 있습니다. 가져오기 전에 경로를 닫거나 선을 채워진 윤곽선으로 변환하세요.",
+  "error.svgTextOnly": "SVG 파일에 텍스트만 포함되어 있습니다. 가져오기 전에 텍스트를 경로로 변환하세요.",
   "error.svgNoPaths": "SVG 파일에서 읽을 수 있는 채워진 경로나 닫힌 경로를 찾을 수 없습니다.",
   "error.svgInvalidXml": "유효한 SVG 파일이 아닙니다 (XML 오류).",
   "error.meshBroken": "메시가 손상되었습니다. 불완전한 삼각형이나 잘못된 좌표가 포함되어 있습니다.",

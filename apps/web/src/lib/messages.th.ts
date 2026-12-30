@@ -8749,6 +8749,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "อ่านรูปภาพไม่ได้ บันทึกเป็น PNG หรือ JPG แล้วลองอีกครั้ง",
   "error.pictureEmpty": "ไม่มีอะไรให้ลากเส้นตามในส่วนนี้ของรูป ลองส่วนอื่น",
   "error.svgOpenStrokes": "ไฟล์ SVG มีแต่เส้นขีดแบบเปิด ปิดเส้นทางหรือแปลงเส้นขีดเป็นเส้นขอบที่เติมสีก่อนนำเข้า",
+  "error.svgTextOnly": "ไฟล์ SVG มีแต่ข้อความ แปลงข้อความเป็นเส้นทางก่อนนำเข้า",
   "error.svgNoPaths": "ไม่พบเส้นทางที่เติมสีหรือเส้นทางปิดที่อ่านได้ในไฟล์ SVG",
   "error.svgInvalidXml": "ไฟล์นี้ไม่ใช่ SVG ที่ถูกต้อง (ข้อผิดพลาด XML)",
   "error.meshBroken": "เมชเสียหาย: มีสามเหลี่ยมไม่ครบหรือพิกัดไม่ถูกต้อง",

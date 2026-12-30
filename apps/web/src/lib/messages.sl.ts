@@ -7446,6 +7446,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.pictureUnreadable": "Slike ni bilo mogoče prebrati. Shrani jo kot PNG ali JPG in poskusi znova.",
   "error.pictureEmpty": "V tem delu slike ni ničesar za izslediti. Poskusi drugi del.",
   "error.svgOpenStrokes": "Datoteka SVG vsebuje samo odprte poteze. Pred uvozom zapri poti ali pretvori poteze v zapolnjene konture.",
+  "error.svgTextOnly": "Datoteka SVG vsebuje samo besedilo. Pred uvozom pretvori besedilo v poti.",
   "error.svgNoPaths": "V datoteki SVG ni bilo najdenih berljivih zapolnjenih ali zaprtih poti.",
   "error.svgInvalidXml": "Datoteka ni veljaven SVG (napaka XML).",
   "error.meshBroken": "Mreža je poškodovana: ima nepopolne trikotnike ali neveljavne koordinate.",

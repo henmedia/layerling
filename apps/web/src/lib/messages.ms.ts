@@ -8749,6 +8749,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "Gambar tidak dapat dibaca. Simpan sebagai PNG atau JPG dan cuba lagi.",
   "error.pictureEmpty": "Tiada apa-apa untuk dijejak pada bahagian gambar ini. Cuba bahagian yang lain.",
   "error.svgOpenStrokes": "Fail SVG hanya mengandungi garisan terbuka. Tutup laluan atau tukarkan garisan kepada kontur berisi sebelum mengimport.",
+  "error.svgTextOnly": "Fail SVG hanya mengandungi teks. Tukarkan teks kepada laluan sebelum mengimport.",
   "error.svgNoPaths": "Tiada laluan berisi atau tertutup yang boleh dibaca ditemukan dalam fail SVG.",
   "error.svgInvalidXml": "Fail ini bukan SVG yang sah (ralat XML).",
   "error.meshBroken": "Mesh rosak: terdapat segi tiga tidak lengkap atau koordinat tidak sah.",

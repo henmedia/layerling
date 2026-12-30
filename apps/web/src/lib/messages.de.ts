@@ -8772,6 +8772,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "error.pictureUnreadable": "Das Bild ließ sich nicht lesen. Speichere es als PNG oder JPG und versuche es noch einmal.",
   "error.pictureEmpty": "In diesem Teil des Bildes gibt es nichts nachzuzeichnen. Versuche den anderen Teil.",
   "error.svgOpenStrokes": "Die SVG-Datei enthält nur offene Linien. Schließe die Pfade oder wandle die Linien in gefüllte Konturen um, bevor du importierst.",
+  "error.svgTextOnly": "Die SVG-Datei enthält nur Text. Wandle den Text in Pfade um, bevor du importierst.",
   "error.svgNoPaths": "In der SVG-Datei ließen sich keine gefüllten oder geschlossenen Pfade lesen.",
   "error.svgInvalidXml": "Die Datei ist kein gültiges SVG (XML-Fehler).",
   "error.meshBroken": "Das Netz ist beschädigt: Es enthält unvollständige Dreiecke oder ungültige Koordinaten.",

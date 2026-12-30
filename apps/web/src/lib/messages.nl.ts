@@ -8773,6 +8773,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "error.pictureUnreadable": "De afbeelding kon niet worden gelezen. Sla haar op als PNG of JPG en probeer het opnieuw.",
   "error.pictureEmpty": "In dit deel van de afbeelding valt niets over te trekken. Probeer het andere deel.",
   "error.svgOpenStrokes": "Het SVG-bestand bevat alleen open lijnen. Sluit de paden of zet de lijnen om in gevulde omtrekken voordat je importeert.",
+  "error.svgTextOnly": "Het SVG-bestand bevat alleen tekst. Zet de tekst om in paden voordat je importeert.",
   "error.svgNoPaths": "Er zijn geen leesbare gevulde of gesloten paden gevonden in het SVG-bestand.",
   "error.svgInvalidXml": "Het bestand is geen geldige SVG (XML-fout).",
   "error.meshBroken": "De mesh is beschadigd: hij heeft onvolledige driehoeken of ongeldige coördinaten.",

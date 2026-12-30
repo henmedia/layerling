@@ -8755,6 +8755,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "error.pictureUnreadable": "A képet nem sikerült beolvasni. Mentsd el PNG-ként vagy JPG-ként, és próbáld újra.",
   "error.pictureEmpty": "A képnek ebben a részében nincs mit körvonallá alakítani. Próbáld a másik részt.",
   "error.svgOpenStrokes": "Az SVG-fájl csak nyitott vonalakat tartalmaz. Importálás előtt zárd le az útvonalakat, vagy alakítsd a vonalakat kitöltött körvonalakká.",
+  "error.svgTextOnly": "Az SVG-fájl csak szöveget tartalmaz. Importálás előtt alakítsd a szöveget útvonalakká.",
   "error.svgNoPaths": "Az SVG-fájlban nem található olvasható kitöltött vagy zárt útvonal.",
   "error.svgInvalidXml": "A fájl nem érvényes SVG (XML-hiba).",
   "error.meshBroken": "A háló sérült: hiányos háromszögei vagy érvénytelen koordinátái vannak.",
