@@ -258,17 +258,21 @@ export function panelScaleTriangles(shape: Sized): Float32Array {
     ? shape.height
     : DEFAULT_PANEL_SCALE_HEIGHT;
   const layout = panelScaleResolvedLayout(shape, height);
+  const joinable = Boolean(layout.arc && loadedManifoldRuntime());
   const key = JSON.stringify({
     s: layout.settings,
     h: layout.height,
     f: textFontsLoaded() ? fontChangeCount() : -1,
-    m: layout.arc && loadedManifoldRuntime() ? 1 : 0,
+    m: joinable ? 1 : 0,
   });
   let base = scaleCache.get(key);
   if (!base) {
     base = buildBaseTriangles(layout);
-    scaleCache.set(key, base);
-    trimByteLru(scaleCache, SCALE_CACHE_SIZE, SCALE_CACHE_BYTES, (entry) => entry.byteLength);
+    // The kernel broke down while joining: the marks came out side by side, which is not to be kept as the joined body.
+    if (!joinable || loadedManifoldRuntime()) {
+      scaleCache.set(key, base);
+      trimByteLru(scaleCache, SCALE_CACHE_SIZE, SCALE_CACHE_BYTES, (entry) => entry.byteLength);
+    }
   } else {
     scaleCache.delete(key);
     scaleCache.set(key, base);
