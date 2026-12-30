@@ -953,7 +953,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       for (const key of PANEL_SCALE_KEYS) {
         if (isPanelScaleChoice(key)) Object.assign(entry, { [key]: (PANEL_SCALE_CHOICES[key] as readonly unknown[]).includes(source[key]) ? source[key] : fallbackEntry?.[key] });
         else if (isPanelScaleSwitch(key)) entry[key] = typeof source[key] === "boolean" ? source[key] : fallbackEntry?.[key];
-        else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], PANEL_SCALE_LIMITS[key].min, PANEL_SCALE_LIMITS[key].max);
+        else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], PANEL_SCALE_LIMITS[key].min, PANEL_SCALE_LIMITS[key].max, key === "panelScaleSteps" || key === "panelScaleMinor");
       }
     }
     if (kind === "gratingPlatform") {

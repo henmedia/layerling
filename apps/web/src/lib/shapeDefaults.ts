@@ -71,6 +71,10 @@ const SHAPE_DEFAULT_FIELDS = [
   "pipeFittingEndBConnection", "pipeFittingEndBDiameter", "pipeFittingEndBLength",
   "pipeFittingEndCConnection", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
   "gemCut", "gemTable", "gemCrown", "gemGirdle", "gemFlatBack",
+  // Panel scale (Discussion #2731).
+  "panelScaleType", "panelScaleDiameter", "panelScaleAngle", "panelScaleLength", "panelScaleFrom", "panelScaleTo",
+  "panelScaleSteps", "panelScaleMinor", "panelScaleTickLength", "panelScaleTickWidth", "panelScaleTextSize",
+  "panelScaleNumbers", "panelScaleArc",
 ] as const;
 
 function sameValue(a: unknown, b: unknown): boolean {
@@ -98,8 +102,6 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
   if (kind === "gratingPlatform") return null;
   // And a part of a lattice tower (Discussion #3211).
   if (kind === "latticeTower") return null;
-  // And a panel scale (Discussion #2731): its box follows its diameter/length, ticks and numbers.
-  if (kind === "panelScale") return null;
   // A building brick too: its box is what its studs and plates make, and each library entry starts its own type.
   if (kind === "brick") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;
@@ -147,7 +149,7 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // A slotted profile bar starts square, one side alone is both (profileBarStartSize): one of unlike sides or of two cells keeps both (Discussion #3039).
   // An omega starts as a DIN rail and not at the app's own 20 x 20 mm, so it always keeps both (Discussion #1959), and so does an insert.
   const barKeepsSides = shape.kind === "profileBar" && (shape.profileBarType === "omega" || shape.profileBarType === "insert" || (shape.profileBarType === "slotted" && (shape.profileBarDouble === true || !sameValue(shapeWidth(shape), shape.height))));
-  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
+  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && shape.kind !== "panelScale" && !onPath) {
     // A curved arrow starts as a circle, and one measure alone is its diameter (makeShapeFromAsset): a stretched one keeps
     // both, or an oval 40 x 30 came back as a circle of 30.
     const curvedArrow = shape.kind === "arrow" && shape.arrowStyle === "curved";
@@ -189,7 +191,7 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
     if (value === undefined || key in compact || sameValue(value, madeValue) || sameValue(madeValue, startValue)) return;
     missing[key] = value;
   };
-  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
+  if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && shape.kind !== "panelScale" && !onPath) {
     keep("width", shapeWidth(shape), shapeWidth(made), shapeWidth(app));
     if (!skadisWithHolder) keep("depth", shapeDepth(shape), shapeDepth(made), shapeDepth(app));
   }
