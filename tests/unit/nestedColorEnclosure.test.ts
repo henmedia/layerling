@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { colorSeparatedExportMeshes } from "@/lib/editorBooleans";
@@ -95,5 +96,37 @@ describe("3-level nested multicolor enclosure (A ⊂ B ⊂ C)", () => {
     expect(volumes[0]).toBeCloseTo(64, 0);
     expect(volumes[1]).toBeCloseTo(96, 0);
     expect(volumes[2]).toBeCloseTo(7840, 0);
+  });
+
+  // The order the bodies were made in is not the order they are nested in: the sleeve came before the core.
+  it("keeps every body of four in one another, whatever order they were made in", async () => {
+    const cube = (id: string, color: string, size: number) => box(id, color, { width: size, depth: size, height: size, elevation: 20 - size / 2 });
+    const [core, sleeve, shell, housing] = [cube("core", "#ff0000", 4), cube("sleeve", "#00ff00", 10), cube("shell", "#0000ff", 20), cube("housing", "#ffff00", 30)];
+    for (const shapes of [[sleeve, shell, core, housing], [core, sleeve, shell, housing], [sleeve, core, shell, housing], [housing, sleeve, shell, core]]) {
+      const result = await colorSeparatedExportMeshes(shapes, shapes.map(meshForShape));
+      const volume = (shape: WorkplaneShape) => result.meshes.filter((_, index) => shapes[result.quellen[index]] === shape).reduce((sum, mesh) => sum + meshVolume(mesh), 0);
+      expect([core, sleeve, shell, housing].map((shape) => Math.round(volume(shape))), shapes.map((shape) => shape.id).join()).toEqual([64, 936, 7000, 19000]);
+    }
+  });
+
+  // Where no body is lost the export draws the triangles 1.219.0 drew: the sum below was taken from its code.
+  it("leaves a file that lost nothing as 1.219.0 wrote it", async () => {
+    const shapes = [
+      box("inside", "#ff00ff", { x: 7, z: -8, elevation: 7, width: 19, depth: 15, height: 16 }),
+      box("housing", "#0000ff", { x: 7, z: -8, width: 36, depth: 28, height: 30 }),
+      box("beside", "#00ffff", { x: -6, z: 7, elevation: 7, width: 9, depth: 22, height: 5 }),
+    ];
+    const result = await colorSeparatedExportMeshes(shapes, shapes.map(meshForShape));
+    expect(result.quellen).toEqual([0, 1, 2]);
+    const drawn = JSON.stringify(result.meshes.map((mesh) => [mesh.vertices, mesh.faces]));
+    expect(createHash("sha1").update(drawn).digest("hex").slice(0, 16)).toBe("1972b73d0806ccab");
+  });
+
+  it("keeps the later of two bodies in the same place inside a third, as 1.219.0 did", async () => {
+    const [first, second] = [box("first", "#ff0000", { elevation: 5 }), box("second", "#00ff00", { elevation: 5 })];
+    const housing = box("housing", "#0000ff", { width: 20, depth: 20, height: 20 });
+    const shapes = [first, second, housing];
+    const result = await colorSeparatedExportMeshes(shapes, shapes.map(meshForShape));
+    expect(result.quellen).toEqual([1, 2]);
   });
 });

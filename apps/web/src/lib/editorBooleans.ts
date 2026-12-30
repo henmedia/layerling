@@ -4596,39 +4596,74 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
 
   // A body that lies entirely inside later ones of another colour would be cut away to nothing and vanish from the file
   // without a word (#906: a text inside a plate). It stays whole instead and the later bodies take its pocket.
-  const ersterSchnitt = new Map<number, { rest: MeshData | null; leer: boolean }>();
+  type Schnitt = ReturnType<typeof abziehen>;
+  type Nachbar = ReturnType<typeof spaeter>[number];
+  // One cut per body and list of cutters: the list decides the triangles, so the same list is not cut twice.
+  const schnitte = new Map<string, Schnitt>();
+  const geschnitten = (index: number, schneider: Nachbar[]) => {
+    const schluessel = `${index}:${schneider.map(({ otherIndex }) => otherIndex).join()}`;
+    const schnitt = schnitte.get(schluessel) ?? abziehen(koerper[index], schneider);
+    schnitte.set(schluessel, schnitt);
+    return schnitt;
+  };
+  // 0, or 1 for a swallowed body. Where bodies meet, the higher level wins, and of one level the later body.
   const ebene = koerper.map(() => 0);
   if (runtime) {
-    let aktiv = new Set<number>(koerper.map((_, index) => index));
-    for (let stufe = 0; aktiv.size > 1; stufe += 1) {
-      const naechste = new Set<number>();
-      for (const index of aktiv) {
-        const schneider = spaeter(index).filter(({ otherIndex }) => aktiv.has(otherIndex));
-        if (schneider.length === 0) continue;
-        const ergebnisSchnitt = abziehen(koerper[index], schneider);
-        if (stufe === 0) ersterSchnitt.set(index, ergebnisSchnitt);
-        if (ergebnisSchnitt.leer) {
-          ebene[index] = stufe + 1;
-          naechste.add(index);
-        }
+    koerper.forEach((_, index) => {
+      const schneider = spaeter(index);
+      if (schneider.length > 0 && geschnitten(index, schneider).leer) ebene[index] = 1;
+    });
+  }
+  const gehoben = new Set<number>();
+  /**
+   * A swallowed body is cut only by later swallowed ones; any other body by the later bodies that were not swallowed and
+   * by the earlier ones that were. A later swallowed one is left out: what swallowed it is later still and cuts as well,
+   * and one cutter more would only draw other triangles. One that was raised (below) cuts wherever it is.
+   */
+  const schneiderFuer = (index: number): Nachbar[] => {
+    const { farbe, quelle } = koerper[index];
+    const nachbarn = koerper
+      .map((other, otherIndex) => ({ other, otherIndex }))
+      .filter(({ other, otherIndex }) => other.farbe !== farbe && ebene[otherIndex] >= ebene[index] && durchdringt(index, otherIndex));
+    return [
+      ...nachbarn.filter(({ other, otherIndex }) => ebene[otherIndex] === ebene[index] && other.quelle > quelle),
+      ...nachbarn.filter(({ other, otherIndex }) => ebene[otherIndex] > ebene[index] && (other.quelle < quelle || gehoben.has(otherIndex))),
+    ];
+  };
+  let schneiderVon = koerper.map((_, index) => schneiderFuer(index));
+  if (runtime) {
+    // Bodies in one another more than once (a core in a sleeve in a housing) can still leave one with nothing: it is
+    // raised over those that cut it, and so is one that this leaves with nothing, the largest first, as the smaller ones
+    // lie in it. Kept is the first order that loses the fewest: of two bodies in the same place one goes, whichever is raised.
+    const verloren = new Set(koerper.flatMap((_, index) => (schneiderVon[index].length > 0 && geschnitten(index, schneiderVon[index]).leer ? [index] : [])));
+    const volumen = new Map<number, number>();
+    const groesse = (index: number) => {
+      if (!volumen.has(index)) volumen.set(index, Math.abs(closedMeshVolume(koerper[index].mesh.vertices, koerper[index].mesh.faces)));
+      return volumen.get(index)!;
+    };
+    let wenigste = verloren.size;
+    let beste = schneiderVon;
+    for (;;) {
+      const jetzt = [...verloren].filter((index) => !gehoben.has(index)).sort((a, b) => groesse(b) - groesse(a) || a - b)[0];
+      if (jetzt === undefined || wenigste === 0) break;
+      ebene[jetzt] = Math.max(...schneiderVon[jetzt].map(({ otherIndex }) => ebene[otherIndex])) + 1;
+      gehoben.add(jetzt);
+      schneiderVon = schneiderVon.slice();
+      koerper.forEach(({ farbe }, index) => {
+        if (index !== jetzt && (farbe === koerper[jetzt].farbe || !durchdringt(index, jetzt))) return;
+        schneiderVon[index] = schneiderFuer(index);
+        if (schneiderVon[index].length > 0 && geschnitten(index, schneiderVon[index]).leer) verloren.add(index);
+        else verloren.delete(index);
+      });
+      if (verloren.size < wenigste) {
+        wenigste = verloren.size;
+        beste = schneiderVon;
       }
-      if (naechste.size === 0 || naechste.size === aktiv.size) break;
-      aktiv = naechste;
     }
+    schneiderVon = beste;
   }
   koerper.forEach((entry, index) => {
-    const alle = spaeter(index);
-    const eigeneEbene = ebene[index];
-    // Deeper enclosed bodies win over shallower ones (including 3+ level nesting A ⊂ B ⊂ C);
-    // within the same enclosure depth, later bodies cut earlier ones.
-    const schneider = koerper
-      .map((other, otherIndex) => ({ other, otherIndex }))
-      .filter(({ other, otherIndex }) =>
-        otherIndex !== index
-        && other.farbe !== entry.farbe
-        && durchdringt(index, otherIndex)
-        && (ebene[otherIndex] > eigeneEbene || (ebene[otherIndex] === eigeneEbene && other.quelle > entry.quelle)),
-      );
+    const schneider = schneiderVon[index];
     if (schneider.length === 0 || !runtime) {
       if (schneider.length > 0) gescheitert += 1;
       ergebnis.push(entry.mesh);
@@ -4637,8 +4672,7 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
       gezeichnet.push(entry.gezeichnet);
       return;
     }
-    const gleich = schneider.length === alle.length && schneider.every(({ otherIndex }) => alle.some((one) => one.otherIndex === otherIndex));
-    const schnitt = gleich && ersterSchnitt.has(index) ? ersterSchnitt.get(index)! : abziehen(entry, schneider);
+    const schnitt = geschnitten(index, schneider);
     if (schnitt.leer) return;
     if (schnitt.rest && schnitt.rest.faces.length > 0) {
       ergebnis.push(schnitt.rest);
