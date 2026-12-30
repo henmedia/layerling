@@ -149,13 +149,13 @@ Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali k
 
 ## Cevni fitingi
 
-{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberite {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
+{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
 
 ![Koleno z dvema premeroma in Y-odcep s tremi premeri na tiskalni plošči.](shot:pipe-fitting)
 
-Konec A stoji spodaj na plošči, B je izhod ali vrh, C pa odcep. Pri {{ui:pipeFitting.connection.socket}} vnesite **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno.
+Konec A stoji spodaj na plošči, B je izhod ali vrh, C pa odcep. Pri {{ui:pipeFitting.connection.socket}} vnesi **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno.
 
-Tiskajte stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. Najprej poskusno natisnite en kratek konec. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preverite in po potrebi zatesnite s trakom.
+Tiskaj stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. Najprej poskusno natisni en kratek konec. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preveri in po potrebi zatesni s trakom.
 
 ## Prehod
 

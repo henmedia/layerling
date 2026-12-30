@@ -11016,6 +11016,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pipeFitting.connection.socket": "Cev gre noter",
   "pipeFitting.connection.spigot": "Gre v cev",
   "pipeFitting.smallestPassage": "Najmanjši prosti prehod: {value}",
-  "prop.pipeFittingConnectionHint": "Izberite, ali gre cev v ta konec (objemka z omejilom) ali gre ta konec v cev oziroma fiting.",
+  "prop.pipeFittingConnectionHint": "Izberi, ali gre cev v ta konec (objemka z omejilom) ali gre ta konec v cev oziroma fiting.",
   "prop.pipeFittingLengthHint": "Globina vstavljanja cevi v objemko ali dolžina nastavka.",
 };
