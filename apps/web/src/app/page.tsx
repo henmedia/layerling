@@ -65,7 +65,7 @@ import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
 import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
-import { recoveredLylProjectNotice } from "@/lib/lylRecoveryNotice";
+import { recoveredLylProjectNotice, shouldProbeLylRecovery } from "@/lib/lylRecoveryNotice";
 import { localizedError, localizedThrownError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
@@ -3423,19 +3423,21 @@ export default function Home() {
         const reason = error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed");
         const notice = t("notice.designNotOpened", { name: activeProject.name, reason });
         setDashboardNotice(notice, true);
-        const failedProjectId = activeProjectId;
-        const failedProjectName = activeProject.name;
-        void readStoredProjectPackage(failedProjectId).then(async (storedPackage) => {
-          if (!storedPackage) return;
-          const { recoverReadableLylProject } = await loadLylProject();
-          const recovered = await recoverReadableLylProject(storedPackage, { inPassing: true }).catch(() => null);
-          if (!recovered) return;
-          setDashboardNoticeAction({
-            notice,
-            label: t("notice.openReadableBodies"),
-            run: () => void openRecoveredFromBytesRef.current(storedPackage, failedProjectName),
-          });
-        }).catch(() => undefined);
+        if (shouldProbeLylRecovery(error)) {
+          const failedProjectId = activeProjectId;
+          const failedProjectName = activeProject.name;
+          void readStoredProjectPackage(failedProjectId).then(async (storedPackage) => {
+            if (!storedPackage) return;
+            const { recoverReadableLylProject } = await loadLylProject();
+            const recovered = await recoverReadableLylProject(storedPackage, { inPassing: true }).catch(() => null);
+            if (!recovered) return;
+            setDashboardNoticeAction({
+              notice,
+              label: t("notice.openReadableBodies"),
+              run: () => void openRecoveredFromBytesRef.current(storedPackage, failedProjectName),
+            });
+          }).catch(() => undefined);
+        }
         setActiveProjectId(null);
         setEditorStarted(false);
         setEditorLoading(false);
@@ -4119,13 +4121,20 @@ export default function Home() {
     }, OPENING_SLOW_NOTICE_MS);
     // Set while something is written that has to be put back if the design cannot be stored.
     let putBack: (() => Promise<void>) | null = null;
-    let rawBytes: ArrayBuffer | null = null;
+    // Only set when `importLylProject` itself refused the file (never on step 3+ storage failures or read errors).
+    let importRefusedBytes: ArrayBuffer | null = null;
     try {
       const bytes = await file.arrayBuffer();
-      rawBytes = bytes;
       step = 2;
       const { importLylProject } = await loadLylProject();
-      const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
+      let imported: Awaited<ReturnType<typeof importLylProject>>;
+      try {
+        imported = await importLylProject(bytes);
+      } catch (importError) {
+        importRefusedBytes = bytes;
+        throw importError;
+      }
+      const restored = (await relieveOverFineCadMeshes(imported, remeshCadBrepLater)).project;
       step = 3;
       const now = Date.now();
       // A project on the server has one working copy here, not one per opening.
@@ -4259,12 +4268,12 @@ export default function Home() {
     } catch (error) {
       await putBack?.();
       const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
-      if (rawBytes) {
+      if (importRefusedBytes && shouldProbeLylRecovery(error)) {
         try {
           const { recoverReadableLylProject } = await loadLylProject();
-          const recovered = await recoverReadableLylProject(rawBytes, { inPassing: true });
+          const recovered = await recoverReadableLylProject(importRefusedBytes, { inPassing: true });
           if (recovered) {
-            const bytesCopy = rawBytes;
+            const bytesCopy = importRefusedBytes;
             const fallbackName = sharedProject?.name ?? options?.name ?? file.name;
             const label = t("notice.openReadableBodies");
             const run = () => { void openRecoveredFromBytes(bytesCopy, fallbackName); };

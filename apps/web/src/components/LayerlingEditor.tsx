@@ -4902,6 +4902,16 @@ export function LayerlingEditor({
   const sketchHistoryRef = useRef(sketchHistory);
   const sketchHistoryIndexRef = useRef(sketchHistoryIndex);
   const [sketchActivePointId, setSketchActivePointId] = useState<string | null>(null);
+  // Only a brand-new 1-point start placed by the current chain may be discarded on Escape; an existing lone point stays.
+  const sketchChainStartPointIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!sketchActive || !sketchActivePointId || sketchActivePointId !== sketchChainStartPointIdRef.current) {
+      sketchChainStartPointIdRef.current = null;
+    }
+  }, [sketchActive, sketchActivePointId]);
+  useEffect(() => {
+    sketchChainStartPointIdRef.current = null;
+  }, [sketchTool]);
   const [sketchSelection, setSketchSelection] = useState<SketchSelection>(null);
   const [sketchMeasureStart, setSketchMeasureStart] = useState<SketchPoint | null>(null);
   const [sketchMeasurement, setSketchMeasurement] = useState<SketchMeasurement>(null);
@@ -8126,6 +8136,7 @@ export function LayerlingEditor({
     sketchHistoryIndexRef.current = 0;
     setSketchHistory(initialHistory);
     setSketchHistoryIndex(0);
+    sketchChainStartPointIdRef.current = null;
     setSketchActivePointId(null);
     setSketchSelection(null);
     setSketchMeasureStart(null);
@@ -8271,6 +8282,7 @@ export function LayerlingEditor({
     sketchEditAnchorRef.current = null;
     sketchEditTurnRef.current = null;
     sketchOperationSwitchRef.current = null;
+    sketchChainStartPointIdRef.current = null;
     setSketchActivePointId(null);
     setSketchSelection(null);
     setSketchMeasureStart(null);
@@ -8325,6 +8337,7 @@ export function LayerlingEditor({
       sketchEditAnchorRef.current = null;
       sketchEditTurnRef.current = null;
       sketchOperationSwitchRef.current = null;
+      sketchChainStartPointIdRef.current = null;
       setSketchActivePointId(null);
       setSketchSelection(null);
       setSketchMeasureStart(null);
@@ -8492,6 +8505,7 @@ export function LayerlingEditor({
     sketchKeyRunRef.current = null;
     setSketchHistoryIndex(nextIndex);
     setSketchProfile(cloneSketchProfile(currentHistory[nextIndex] ?? emptySketchProfile()));
+    sketchChainStartPointIdRef.current = null;
     setSketchActivePointId(null);
     setSketchSelection(null);
     setNotice(t("status.sketchUndo"));
@@ -8509,12 +8523,14 @@ export function LayerlingEditor({
     sketchKeyRunRef.current = null;
     setSketchHistoryIndex(nextIndex);
     setSketchProfile(cloneSketchProfile(currentHistory[nextIndex] ?? emptySketchProfile()));
+    sketchChainStartPointIdRef.current = null;
     setSketchActivePointId(null);
     setSketchSelection(null);
     setNotice(t("status.sketchRedo"));
   }, []);
 
   const setActiveSketchTool = useCallback((tool: SketchTool) => {
+    if (tool !== sketchTool) sketchChainStartPointIdRef.current = null;
     setSketchTool(tool);
     // Line, curve and smooth line go on from the last point (#1725); every other switch ends the chain.
     if (!toolSwitchKeepsChain(sketchTool, tool)) {
@@ -8574,6 +8590,8 @@ export function LayerlingEditor({
     (pointId: string, profile = sketchProfile) => {
       if (!["line", "bezier", "smooth"].includes(sketchTool)) return profile;
       const curveKind = sketchTool as NonNullable<SketchSegment["kind"]>;
+      // Starting on an existing point or continuing a chain never leaves a freshly created lone start point.
+      sketchChainStartPointIdRef.current = null;
       // A start the sketch does not have (#2259) is no start: the line begins at this point instead.
       if (!sketchActivePointId || !profile.points.some((point) => point.id === sketchActivePointId)) {
         setSketchActivePointId(pointId);
@@ -8607,6 +8625,7 @@ export function LayerlingEditor({
       const curveKind = sketchTool as NonNullable<SketchSegment["kind"]>;
       const existing = sketchProfile.points.find((point) => Math.hypot(point.x - position.x, point.z - position.z) < 0.0001);
       if (existing) {
+        sketchChainStartPointIdRef.current = null;
         // The Bezier tool bends a side only when both its ends have a handle: an existing point gets what it lacks, or what was dragged out of it (#635).
         const prepared = sketchTool === "bezier" ? withBezierHandles(sketchProfile, existing.id, handles ?? null, sketchActivePointId, sketchBezierSplit ? "split" : "smooth") : null;
         if (!prepared) {
@@ -8646,6 +8665,7 @@ export function LayerlingEditor({
           ],
         };
         const taken = commitSketchProfile(through, t("status.sketchSegmentAdded"));
+        sketchChainStartPointIdRef.current = null;
         setSketchActivePointId(null);
         if (taken) setSketchSelection({ kind: "point", id: point.id });
         return;
@@ -8658,6 +8678,7 @@ export function LayerlingEditor({
       // A line drawn across a locked outline is refused (#653), and its end is then not in the sketch.
       // The next line must not start there (#2259): it was saved without a start, and the project no longer opened.
       if (!commitSketchProfile(prepared, sketchActivePointId ? t("status.sketchPointSegmentAdded") : t("status.sketchPointAdded"))) return;
+      sketchChainStartPointIdRef.current = sketchActivePointId ? null : point.id;
       setSketchActivePointId(point.id);
       setSketchSelection({ kind: "point", id: point.id });
     },
@@ -34590,7 +34611,10 @@ export function LayerlingEditor({
               setNoteMode(false);
               setNotice("");
             } else if (escapeAction === "endLine") {
-              const cleaned = discardLoneActiveSketchPoint(sketchProfile, sketchActivePointId);
+              const historyIndex = sketchHistoryIndexRef.current;
+              const previousEntry = historyIndex > 0 ? sketchHistoryRef.current[historyIndex - 1] ?? null : null;
+              const cleaned = discardLoneActiveSketchPoint(sketchProfile, sketchActivePointId, sketchChainStartPointIdRef.current, previousEntry);
+              sketchChainStartPointIdRef.current = null;
               if (cleaned) {
                 commitSketchProfile(cleaned, undefined, undefined, true);
                 if (sketchSelection?.kind === "point" && sketchSelection.id === sketchActivePointId) setSketchSelection(null);
@@ -34602,6 +34626,7 @@ export function LayerlingEditor({
               // Nothing left to put down: the preview ends (Discussion #2954).
               setViewModeRef.current(null);
             } else {
+              sketchChainStartPointIdRef.current = null;
               setSketchActivePointId(null);
               setSketchSelection(null);
               setNotice(t("status.sketchSelectionCleared"));
@@ -36231,7 +36256,10 @@ export function LayerlingEditor({
             onAddArc={addSketchArc}
             onFreehandStroke={addSketchFreehand}
             onPointPress={pressSketchPoint}
-            onFinishLine={() => setSketchActivePointId(null)}
+            onFinishLine={() => {
+              sketchChainStartPointIdRef.current = null;
+              setSketchActivePointId(null);
+            }}
             onSelectSegment={(id) => {
               setSketchSelection({ kind: "segment", id });
               setSketchActivePointId(null);

@@ -112,10 +112,21 @@ function makeImportedShape(id: string, name: string, positions: number[], overri
 }
 
 describe("printCheckHoleRepair (Close small holes in Print Check)", () => {
+  it("runs the hole-fill probe only when explicitly requested via probeHoleFill", () => {
+    const shape = makeImportedShape("open-probe-opt", "Probe opt box", boxMeshPositions({ grid: 10, omitTopQuad: [4, 4] }));
+    const withoutProbe = printCheckOpenMeshes([shape]);
+    expect(withoutProbe).toHaveLength(1);
+    expect(withoutProbe[0].canCloseHoles).toBeUndefined();
+
+    const withProbe = printCheckOpenMeshes([shape], undefined, { probeHoleFill: true });
+    expect(withProbe).toHaveLength(1);
+    expect(withProbe[0].canCloseHoles).toBe(true);
+  });
+
   it("closes a small flat hole within PRINT_CHECK_MAX_FLAT_RIM_SHARE, verifies closure, and drops source assetId", () => {
     // 10×10 grid => each quad is 2×2 mm, rim = 8 mm <= 0.25 * 34.64 mm (8.66 mm)
     const shape = makeImportedShape("open-small", "Small gap box", boxMeshPositions({ grid: 10, omitTopQuad: [4, 4] }));
-    const openBefore = printCheckOpenMeshes([shape]);
+    const openBefore = printCheckOpenMeshes([shape], undefined, { probeHoleFill: true });
     expect(openBefore).toHaveLength(1);
     expect(openBefore[0].openEdges).toBe(4);
     expect(openBefore[0].canCloseHoles).toBe(true);
@@ -138,7 +149,7 @@ describe("printCheckHoleRepair (Close small holes in Print Check)", () => {
   it("refuses to close a big intentional opening (open-top box) and changes nothing", () => {
     // Entire top face omitted: rim = 80 mm (~231% of diagonal), far above PRINT_CHECK_MAX_FLAT_RIM_SHARE (25%)
     const cup = makeImportedShape("open-cup", "Open cup", boxMeshPositions({ grid: 4, omitWholeTop: true }));
-    const openBefore = printCheckOpenMeshes([cup]);
+    const openBefore = printCheckOpenMeshes([cup], undefined, { probeHoleFill: true });
     expect(openBefore).toHaveLength(1);
     expect(openBefore[0].canCloseHoles).toBeFalsy();
 
@@ -165,7 +176,7 @@ describe("printCheckHoleRepair (Close small holes in Print Check)", () => {
     // Add an extra stray fin triangle sharing an existing edge (3 triangles on that edge)
     const nonManifold = [...closed, -10, -10, 10, 0, -10, 10, -5, -20, 15];
     const shape = makeImportedShape("nm-1", "Non-manifold", nonManifold);
-    const openBefore = printCheckOpenMeshes([shape]);
+    const openBefore = printCheckOpenMeshes([shape], undefined, { probeHoleFill: true });
     expect(openBefore).toHaveLength(1);
     expect(openBefore[0].nonManifoldEdges).toBeGreaterThan(0);
     expect(openBefore[0].canCloseHoles).toBeFalsy();
@@ -196,7 +207,7 @@ describe("printCheckHoleRepair (Close small holes in Print Check)", () => {
         },
       ],
     });
-    const openBefore = printCheckOpenMeshes([shape]);
+    const openBefore = printCheckOpenMeshes([shape], undefined, { probeHoleFill: true });
     expect(openBefore[0].canCloseHoles).toBe(true);
 
     const outcome = applyPrintCheckHoleRepair([shape], openBefore);
@@ -220,7 +231,7 @@ describe("printCheckHoleRepair (Close small holes in Print Check)", () => {
       groupOperation: "union",
     };
 
-    const openReports = printCheckOpenMeshes([closedChild, openChild]);
+    const openReports = printCheckOpenMeshes([closedChild, openChild], undefined, { probeHoleFill: true });
     expect(openReports).toHaveLength(1);
     expect(openReports[0].id).toBe("child-open");
     expect(openReports[0].canCloseHoles).toBe(true);
@@ -247,7 +258,7 @@ describe("printCheckHoleRepair (Close small holes in Print Check)", () => {
       groupedShapes: [makeImportedShape("member-1", "Member", boxMeshPositions({ grid: 2 }))],
       groupOperation: "union",
     });
-    const reports = printCheckOpenMeshes([exactOpen, groupOpen]);
+    const reports = printCheckOpenMeshes([exactOpen, groupOpen], undefined, { probeHoleFill: true });
     expect(openMeshRepairLosses([exactOpen], [reports[0]])).toEqual(["exact"]);
     expect(openMeshRepairLosses([groupOpen], [reports[1]])).toEqual(["group"]);
   });
@@ -255,7 +266,7 @@ describe("printCheckHoleRepair (Close small holes in Print Check)", () => {
   it("leaves locked bodies untouched", () => {
     const locked = makeImportedShape("locked-1", "Locked", boxMeshPositions({ grid: 10, omitTopQuad: [4, 4] }), { locked: true });
     expect(repairSmallHolesInShape(locked)).toBeNull();
-    const open = printCheckOpenMeshes([locked]);
+    const open = printCheckOpenMeshes([locked], undefined, { probeHoleFill: true });
     expect(open[0].canCloseHoles).toBeFalsy();
     const outcome = applyPrintCheckHoleRepair([locked], open);
     expect(outcome.changed).toBe(false);

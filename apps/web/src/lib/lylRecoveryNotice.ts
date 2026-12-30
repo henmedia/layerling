@@ -1,7 +1,17 @@
+import { isOutOfMemoryError } from "@/lib/historyTrim";
 import { t, tPlural } from "@/lib/i18n";
 import type { LylRecoveredProject } from "@/lib/lylProject";
+import { isProgramLoadError } from "@/lib/programLoadError";
 
 const MAX_NAMED_MISSING = 5;
+
+/**
+ * Whether a failed `.lyl` import may be probed for partial recovery: never when a program/WebAssembly
+ * part could not be loaded or the browser ran out of memory, because the file itself is fine there.
+ */
+export function shouldProbeLylRecovery(error: unknown): boolean {
+  return !isProgramLoadError(error) && !isOutOfMemoryError(error);
+}
 
 /**
  * Formats the user-facing notice after opening the readable bodies from a partially damaged .lyl file:

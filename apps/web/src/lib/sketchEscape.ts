@@ -1,5 +1,6 @@
 import type { SketchTool } from "@/components/SketchWorkspace";
 import { isChainDrawingTool } from "@/lib/sketchPointerControls";
+import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import type { SketchProfile } from "@/types/layerling";
 
 /**
@@ -13,15 +14,25 @@ export function sketchEscapeAction(tool: SketchTool, lineOpen: boolean): "endLin
 }
 
 /**
- * When Escape ends a chain after only one lone point was placed (no segment connects to it),
- * returns the profile without that orphan point so a 1-point start is discarded instead of
- * leaving a stray dot behind. Returns null when the active point is locked or already part of a
- * drawn line/curve (at least two points) so the open chain stays intact.
+ * When Escape ends a chain after only one brand-new lone point was placed by this chain start
+ * (no segment connects to it, its id matches `freshStartPointId`, and removing it equals the
+ * preceding history step), returns that profile so the 1-point step is taken back without leaving
+ * a stray dot or overwriting an unrelated history entry. Returns null otherwise so an existing
+ * lone point clicked to start a chain (or a chain of two or more points) stays untouched.
  */
-export function discardLoneActiveSketchPoint(profile: SketchProfile, activePointId: string | null): SketchProfile | null {
-  if (!activePointId) return null;
+export function discardLoneActiveSketchPoint(
+  profile: SketchProfile,
+  activePointId: string | null,
+  freshStartPointId: string | null,
+  previousHistoryEntry: SketchProfile | null,
+): SketchProfile | null {
+  if (!activePointId || activePointId !== freshStartPointId || !previousHistoryEntry) return null;
   const active = profile.points.find((point) => point.id === activePointId);
   if (!active || active.locked) return null;
   if (profile.segments.some((segment) => segment.startId === activePointId || segment.endId === activePointId)) return null;
-  return { ...profile, points: profile.points.filter((point) => point.id !== activePointId) };
+  const cleaned: SketchProfile = { ...profile, points: profile.points.filter((point) => point.id !== activePointId) };
+  if (JSON.stringify(cloneSketchProfile(cleaned)) !== JSON.stringify(cloneSketchProfile(previousHistoryEntry))) {
+    return null;
+  }
+  return cleaned;
 }

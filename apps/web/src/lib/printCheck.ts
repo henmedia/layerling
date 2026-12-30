@@ -558,7 +558,11 @@ export type PrintCheckResult = {
  * surface texture counts them (surfaceMeshReport), on corners joined where they lie within a ten-thousandth of a
  * millimetre, by number (weldOnGrid): text keys took close to a second for 200,000 triangles.
  */
-export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported?: Set<WorkplaneShape>): PrintCheckOpenMesh[] {
+export function printCheckOpenMeshes(
+  shapes: readonly WorkplaneShape[],
+  reported?: Set<WorkplaneShape>,
+  options?: { probeHoleFill?: boolean },
+): PrintCheckOpenMesh[] {
   const found: PrintCheckOpenMesh[] = [];
   for (const shape of shapes) {
     if (!shape.importedMesh) continue;
@@ -639,9 +643,10 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported
       }
     }
     reported?.add(shape);
-    // Probe off-thread whether meshHoleFill can close every opening within PRINT_CHECK_MAX_FLAT_RIM_SHARE.
+    // Probe off-thread whether meshHoleFill can close every opening within PRINT_CHECK_MAX_FLAT_RIM_SHARE,
+    // only when requested (Print Check), never during Layer Check or post-repair verification.
     let canCloseHoles = false;
-    if (!shape.locked && shape.importedMesh.triangleCount <= PRINT_CHECK_HOLE_FILL_PROBE_MAX_TRIANGLES && shape.importedMesh.positions.length >= 9) {
+    if (options?.probeHoleFill && !shape.locked && shape.importedMesh.triangleCount <= PRINT_CHECK_HOLE_FILL_PROBE_MAX_TRIANGLES && shape.importedMesh.positions.length >= 9) {
       const pos = shape.importedMesh.positions;
       const triCount = Math.floor(pos.length / 9);
       const vertices: [number, number, number][] = new Array(triCount * 3);
@@ -713,7 +718,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     wallTriangles: 0,
     // A support rib's bridges are overhangs on purpose, a layer high across a small gap (Discussion #1385).
     overhang: overhangFigures(shapes.filter((shape) => !isSupportRib(shape)), options.overhangAngle),
-    openMeshes: printCheckOpenMeshes(shapes),
+    openMeshes: printCheckOpenMeshes(shapes, undefined, { probeHoleFill: true }),
     unchecked: [],
     joined: true,
   };

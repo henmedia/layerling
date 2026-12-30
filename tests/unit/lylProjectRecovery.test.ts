@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import ts from "typescript";
+import { describe, expect, it, vi } from "vitest";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import {
@@ -8,7 +11,7 @@ import {
   type LylProjectDocumentV1,
   type LylProjectExportInput,
 } from "@/lib/lylProject";
-import { recoveredLylProjectNotice } from "@/lib/lylRecoveryNotice";
+import { recoveredLylProjectNotice, shouldProbeLylRecovery } from "@/lib/lylRecoveryNotice";
 import { sha256Hex } from "@/lib/projectAssets";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { CadDisplayEdge, ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -334,5 +337,313 @@ describe("recoverReadableLylProject (partial recovery of damaged .lyl files)", (
     });
     expect(unnamed).toContain("1 unreadable body");
     expect(unnamed).toContain("1 unreadable attachment");
+
+    const unusedDamaged = recoveredLylProjectNotice({
+      missingBodies: [],
+      droppedHistorySteps: 0,
+      droppedAttachments: 0,
+    });
+    expect(unusedDamaged).toContain("new copy");
+  });
+
+  it("keeps the recovery offer when something unused is damaged (no body, history step, or attachment dropped)", async () => {
+    const good = makeShape("box", "box-good", { name: "Good box" });
+    const packed = await exportLylProject(exportInput([good]));
+    // Add an unreferenced missing asset record: importLylProject refuses the archive, while recovery
+    // restores all bodies, history steps, and attachments intact (missingBodies/droppedHistory/droppedAttachments all 0).
+    const damagedUnused = await repack(packed, (_files, doc) => {
+      doc.assets.push({
+        id: "unused-missing-asset",
+        kind: "image",
+        path: "assets/unused.png",
+        mediaType: "image/png",
+        byteLength: 16,
+        sha256: "a".repeat(64),
+      });
+    });
+
+    await expect(importLylProject(damagedUnused)).rejects.toThrow(/Missing asset/i);
+    const recovered = await recoverReadableLylProject(damagedUnused);
+    expect(recovered).not.toBeNull();
+    expect(recovered!.missingBodies).toEqual([]);
+    expect(recovered!.droppedHistorySteps).toBe(0);
+    expect(recovered!.droppedAttachments).toBe(0);
+    expect(recovered!.project.shapes.map((s) => s.id)).toEqual(["box-good"]);
+  });
+});
+
+const pageSource = readFileSync(path.resolve("apps/web/src/app/page.tsx"), "utf8").replace(/\r\n/g, "\n");
+
+function cutPageSource(start: string, end: string): string {
+  const from = pageSource.indexOf(start);
+  const to = from < 0 ? -1 : pageSource.indexOf(end, from + start.length);
+  if (from < 0 || to < 0) throw new Error(`Not found in page.tsx: ${from < 0 ? start : end}`);
+  return pageSource.slice(from, to);
+}
+
+function makeFakeLylFile(bytes: Uint8Array, name = "design.lyl"): File {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return {
+    name,
+    size: copy.byteLength,
+    lastModified: 1_700_000_000_000,
+    arrayBuffer: async () => copy.buffer,
+  } as unknown as File;
+}
+
+function buildOpenLylHarness(overrides: {
+  importImpl: (bytes: ArrayBuffer | Uint8Array) => Promise<unknown>;
+  recoverImpl: (bytes: ArrayBuffer | Uint8Array, options?: unknown) => Promise<unknown>;
+  saveImpl?: () => Promise<unknown>;
+}) {
+  const piece = cutPageSource(
+    "const openLylProjectFromFile = useCallback(async",
+    "// A .lyl opened from the file manager",
+  );
+  const js = ts.transpileModule(`${piece}\n;return openLylProjectFromFile;`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+
+  const notices: Array<{ text: string; wrong?: boolean }> = [];
+  const actions: Array<{ notice: string; label: string; run: () => void }> = [];
+  const recoverSpy = vi.fn(overrides.recoverImpl);
+
+  const scope: Record<string, unknown> = {
+    useCallback: (fn: unknown) => fn,
+    window: { setInterval: () => 1, clearInterval: () => undefined },
+    OPENING_STEPS: 4,
+    OPENING_SLOW_NOTICE_MS: 60_000,
+    t: (key: string) => key,
+    localizedError: (msg: string) => msg,
+    shouldProbeLylRecovery,
+    setDashboardNotice: (text: string, wrong?: boolean) => { notices.push({ text, wrong }); },
+    setDashboardNoticeAction: (action: { notice: string; label: string; run: () => void } | null) => {
+      if (action) actions.push(action);
+    },
+    loadLylProject: async () => ({
+      importLylProject: overrides.importImpl,
+      recoverReadableLylProject: recoverSpy,
+    }),
+    relieveOverFineCadMeshes: async (project: unknown) => ({ project, relieved: 0 }),
+    remeshCadBrepLater: async () => null,
+    projectsRef: { current: [] },
+    joinedWithHere: async (_existing: unknown, restored: { shapes: unknown[]; workspace: unknown; snapGrid: unknown; placementElevation: number; placementWorkplane: unknown; history: unknown[]; historyIndex: number; assets: unknown[]; attachments?: unknown[] }) => ({
+      limit: null,
+      ownVersion: null,
+      ownVersionTrimmed: undefined,
+      theirs: null,
+      state: {
+        shapes: restored.shapes,
+        history: restored.history,
+        historyIndex: restored.historyIndex,
+        assets: restored.assets,
+        attachments: restored.attachments ?? [],
+      },
+      merged: false,
+      sides: {
+        workspace: restored.workspace,
+        snapGrid: restored.snapGrid,
+        placementElevation: restored.placementElevation,
+        workplane: restored.placementWorkplane,
+        tape: [],
+        rulers: [],
+        drawing: null,
+        presentation: "",
+      },
+      sidesJoined: false,
+      file: { sides: undefined },
+    }),
+    dropOwnVersion: async () => undefined,
+    isDesignDeleted: () => () => false,
+    deletedProjectIdsRef: { current: new Set() },
+    claimStoredWriteRevision: async (_id: string, now: number) => now,
+    newProject: (name: string) => ({ id: "new-id", name, shapes: 0 }),
+    openFolderId: null,
+    takeBackDesignStorage: () => undefined,
+    writeDesignView: () => undefined,
+    writeSavedViews: () => undefined,
+    writeSelectionSets: () => undefined,
+    writeDesignDrawingInfo: () => undefined,
+    writePresentationText: () => undefined,
+    writeDesignDescription: () => undefined,
+    writeCornerRulers: () => undefined,
+    writeTape: () => undefined,
+    saveProjectShapes: overrides.saveImpl ?? (async () => ({ historyTrimmed: undefined })),
+    projectShapeSaveContext: () => ({}),
+    openRecoveredFromBytes: async () => ({ ok: true, message: "recovered" }),
+    clearUnsavedProject: () => undefined,
+    refreshSharedProjects: async () => undefined,
+  };
+
+  const openLylProjectFromFile = new Function(...Object.keys(scope), js)(...Object.values(scope)) as (
+    file: File,
+  ) => Promise<{ ok: boolean; message: string; recoverAction?: { label: string; run: () => void } }>;
+
+  return { openLylProjectFromFile, notices, actions, recoverSpy };
+}
+
+function buildStoredDesignCatchHarness(overrides: {
+  storedPackage: Uint8Array;
+  recoverImpl: (bytes: ArrayBuffer | Uint8Array, options?: unknown) => Promise<unknown>;
+}) {
+  const catchPiece = cutPageSource(
+    ".catch((error) => {\n        // A design that could not be read did not crash the page.",
+    "return () => {\n      canceled = true;",
+  );
+  const js = ts.transpileModule(`return (promise) => promise${catchPiece};`, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  }).outputText;
+
+  const actions: Array<{ notice: string; label: string; run: () => void }> = [];
+  const recoverSpy = vi.fn(overrides.recoverImpl);
+  const readStoredSpy = vi.fn(async () => overrides.storedPackage);
+
+  const scope: Record<string, unknown> = {
+    clearDesignOpening: () => undefined,
+    safeLocalStorage: () => null,
+    activeProjectId: "stored-1",
+    activeProject: { id: "stored-1", name: "Stored design" },
+    canceled: false,
+    projectShapesByIdRef: { current: {} },
+    localizedError: (msg: string) => msg,
+    t: (key: string) => key,
+    setDashboardNotice: () => undefined,
+    shouldProbeLylRecovery,
+    readStoredProjectPackage: readStoredSpy,
+    loadLylProject: async () => ({ recoverReadableLylProject: recoverSpy }),
+    setDashboardNoticeAction: (action: { notice: string; label: string; run: () => void } | null) => {
+      if (action) actions.push(action);
+    },
+    openRecoveredFromBytesRef: { current: async () => ({ ok: true, message: "ok" }) },
+    setActiveProjectId: () => undefined,
+    setEditorStarted: () => undefined,
+    setEditorLoading: () => undefined,
+    setView: () => undefined,
+    showStartAddress: () => undefined,
+  };
+
+  const attachCatch = new Function(...Object.keys(scope), js)(...Object.values(scope)) as (
+    promise: Promise<unknown>,
+  ) => Promise<void>;
+
+  return { attachCatch, actions, recoverSpy, readStoredSpy };
+}
+
+describe("recovery probe gating (no button when file itself is fine)", () => {
+  it("shouldProbeLylRecovery rejects program-load and out-of-memory errors", () => {
+    expect(shouldProbeLylRecovery(new Error("ChunkLoadError: Loading chunk 42 failed"))).toBe(false);
+    expect(shouldProbeLylRecovery(new Error("WebAssembly.instantiateStreaming: network error"))).toBe(false);
+    expect(shouldProbeLylRecovery(new RangeError("Array buffer allocation failed"))).toBe(false);
+    expect(shouldProbeLylRecovery(new Error("Out of memory"))).toBe(false);
+    expect(shouldProbeLylRecovery(new Error("Missing asset in archive"))).toBe(true);
+  });
+
+  it("does NOT probe or offer recovery when importLylProject succeeded and storing failed (browser storage full)", async () => {
+    const validBytes = await exportLylProject(exportInput([makeShape("box", "b1", { name: "Box" })]));
+    const quotaError = Object.assign(new Error("QuotaExceededError: Storage full"), { name: "QuotaExceededError" });
+    const h = buildOpenLylHarness({
+      importImpl: (bytes) => importLylProject(bytes),
+      recoverImpl: (bytes, opts) => recoverReadableLylProject(bytes, opts as never),
+      saveImpl: async () => { throw quotaError; },
+    });
+
+    const result = await h.openLylProjectFromFile(makeFakeLylFile(validBytes));
+    expect(result.ok).toBe(false);
+    expect(result.recoverAction).toBeUndefined();
+    expect(h.actions).toEqual([]);
+    expect(h.recoverSpy).not.toHaveBeenCalled();
+  });
+
+  it("does NOT probe or offer recovery on program-load or out-of-memory errors during file import", async () => {
+    const validBytes = await exportLylProject(exportInput([makeShape("box", "b1", { name: "Box" })]));
+
+    const hProgram = buildOpenLylHarness({
+      importImpl: async () => { throw new Error("ChunkLoadError: Loading chunk 7 failed"); },
+      recoverImpl: (bytes, opts) => recoverReadableLylProject(bytes, opts as never),
+    });
+    const resProgram = await hProgram.openLylProjectFromFile(makeFakeLylFile(validBytes));
+    expect(resProgram.ok).toBe(false);
+    expect(resProgram.recoverAction).toBeUndefined();
+    expect(hProgram.actions).toEqual([]);
+    expect(hProgram.recoverSpy).not.toHaveBeenCalled();
+
+    const hOom = buildOpenLylHarness({
+      importImpl: async () => { throw new RangeError("Array buffer allocation failed"); },
+      recoverImpl: (bytes, opts) => recoverReadableLylProject(bytes, opts as never),
+    });
+    const resOom = await hOom.openLylProjectFromFile(makeFakeLylFile(validBytes));
+    expect(resOom.ok).toBe(false);
+    expect(resOom.recoverAction).toBeUndefined();
+    expect(hOom.actions).toEqual([]);
+    expect(hOom.recoverSpy).not.toHaveBeenCalled();
+  });
+
+  it("keeps the recovery offer when importLylProject refuses a file whose only damage is an unused asset", async () => {
+    const validBytes = await exportLylProject(exportInput([makeShape("box", "b1", { name: "Box" })]));
+    const damagedUnused = await repack(validBytes, (_files, doc) => {
+      doc.assets.push({
+        id: "unused-bad",
+        kind: "image",
+        path: "assets/unused.png",
+        mediaType: "image/png",
+        byteLength: 8,
+        sha256: "b".repeat(64),
+      });
+    });
+
+    const h = buildOpenLylHarness({
+      importImpl: (bytes) => importLylProject(bytes),
+      recoverImpl: (bytes, opts) => recoverReadableLylProject(bytes, opts as never),
+    });
+    const res = await h.openLylProjectFromFile(makeFakeLylFile(damagedUnused));
+    expect(res.ok).toBe(false);
+    expect(res.recoverAction).toBeDefined();
+    expect(h.actions).toHaveLength(1);
+    expect(h.recoverSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("stored browser design: does NOT probe on program-load or OOM errors, DOES probe on damaged stored package", async () => {
+    const validBytes = await exportLylProject(exportInput([makeShape("box", "b1", { name: "Box" })]));
+    const damaged = await repack(validBytes, (_files, doc) => {
+      doc.assets.push({
+        id: "unused-bad",
+        kind: "image",
+        path: "assets/unused.png",
+        mediaType: "image/png",
+        byteLength: 8,
+        sha256: "c".repeat(64),
+      });
+    });
+
+    const hProgram = buildStoredDesignCatchHarness({
+      storedPackage: validBytes,
+      recoverImpl: (bytes, opts) => recoverReadableLylProject(bytes, opts as never),
+    });
+    await hProgram.attachCatch(Promise.reject(new Error("Failed to fetch dynamically imported module")));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(hProgram.readStoredSpy).not.toHaveBeenCalled();
+    expect(hProgram.recoverSpy).not.toHaveBeenCalled();
+    expect(hProgram.actions).toEqual([]);
+
+    const hOom = buildStoredDesignCatchHarness({
+      storedPackage: validBytes,
+      recoverImpl: (bytes, opts) => recoverReadableLylProject(bytes, opts as never),
+    });
+    await hOom.attachCatch(Promise.reject(new Error("Out of memory")));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(hOom.readStoredSpy).not.toHaveBeenCalled();
+    expect(hOom.recoverSpy).not.toHaveBeenCalled();
+    expect(hOom.actions).toEqual([]);
+
+    const hDamaged = buildStoredDesignCatchHarness({
+      storedPackage: damaged,
+      recoverImpl: (bytes, opts) => recoverReadableLylProject(bytes, opts as never),
+    });
+    await hDamaged.attachCatch(Promise.reject(new Error("Missing asset in archive")));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(hDamaged.readStoredSpy).toHaveBeenCalledTimes(1);
+    expect(hDamaged.recoverSpy).toHaveBeenCalledTimes(1);
+    expect(hDamaged.actions).toHaveLength(1);
   });
 });

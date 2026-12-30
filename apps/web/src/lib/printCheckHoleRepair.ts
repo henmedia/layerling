@@ -85,23 +85,6 @@ function metadataLossesForLeaf(shape: WorkplaneShape): HoleRepairLoss[] {
 }
 
 /**
- * Fast probe used by `printCheckOpenMeshes` (off-thread) to determine whether `meshHoleFill.ts`
- * can close every opening of `shape` within `PRINT_CHECK_MAX_FLAT_RIM_SHARE`.
- */
-export function canCloseSmallHolesInShape(shape: WorkplaneShape): boolean {
-  if (!shape.importedMesh || shape.locked) return false;
-  if (shape.importedMesh.triangleCount > PRINT_CHECK_HOLE_FILL_PROBE_MAX_TRIANGLES) return false;
-  const sourcePositions = preservesEdgeTreatmentSize(shape) ? resizedImportedMeshPositions(shape) : shape.importedMesh.positions;
-  if (!sourcePositions?.length) return false;
-  const repair = closeSmallMeshHoles(
-    positionsToMeshData(shape.name ?? shape.id, sourcePositions),
-    HOLE_FILL_MAX_RIM_SHARE,
-    PRINT_CHECK_MAX_FLAT_RIM_SHARE,
-  );
-  return repair.closed > 0 && repair.open === 0;
-}
-
-/**
  * Closes small/flat holes on a single leaf mesh shape, rebases paint where present, and verifies
  * with `printCheckOpenMeshes` that the resulting body is genuinely closed (0 open edges and
  * 0 non-manifold edges). Returns null when the holes cannot be closed cleanly.
