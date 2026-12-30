@@ -4976,6 +4976,7 @@ export function LayerlingEditor({
   const shellToolKind = shellTool ? (shellTool.mode ?? "hollow") : null;
   useEffect(() => {
     shellRunRef.current += 1;
+    if (!historyViewStateRef.current) shellCancelAbortRef.current?.abort();
     shellCancelAbortRef.current = null;
   }, [shellToolKind]);
   /**
@@ -10187,8 +10188,10 @@ export function LayerlingEditor({
       // The fill's rebuild waits on a timer too (Antigravity round 38).
       sketchFillUpdateTimerRef.current.forEach((timer) => window.clearTimeout(timer));
       sketchFillUpdateTimerRef.current.clear();
-      // A mold being worked out is called off: nobody waits for it, and it kept the next design's bodies waiting.
+      // A mold or tool window being worked out is called off: nobody waits for it, and it kept the next design's bodies waiting.
       moldApplyAbortRef.current?.abort();
+      toolWorkAbortRef.current?.abort();
+      toolWorkAbortRef.current = null;
     };
   }, []);
 
@@ -14169,53 +14172,58 @@ export function LayerlingEditor({
       holes.push(hole);
     }
     const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
-    const signal = combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal;
-    const initialResult = await buildGroupedShapeOffThread([host, ...holes], triangleLimit, signal, { checkLoose: "summary" });
-    if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
-    if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
+    const combined = combineAbortSignals(geometryAbortRef.current?.signal, cancel);
+    const signal = combined.signal;
+    try {
+      const initialResult = await buildGroupedShapeOffThread([host, ...holes], triangleLimit, signal, { checkLoose: "summary" });
+      if (sceneChanged()) throw new Error(t("status.cutOutChanged"));
+      if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
 
-    const hostName = displayShapeName(host);
-    const { result, loosePiecesRemoved, loosePiecesLeft, looseRemovalAttempted } = await removeLoosePiecesAfterCut({
-      host,
-      initialHoles: holes,
-      initialResult,
-      removeLoose,
-      isStale: sceneChanged,
-      staleErrorMessage: t("status.cutOutChanged"),
-      buildCut: (nextHoles) => buildGroupedShapeOffThread([host, ...nextHoles], triangleLimit, signal, { checkLoose: "verify" }),
-      buildExactReplacement: (summary) => buildExactCutOutReplacement({
-        parts,
-        holes,
-        summary,
-        isStale: sceneChanged,
-        buildCutterHole: (filledPart) => buildCutterHole(filledPart, false),
-        groupChildren: async (children, name) => {
-          const grouped = await buildGroupedShapeOffThread(children, triangleLimit, signal);
-          if (!grouped.group) return null;
-          return canonicalizeShape({ ...grouped.group, name, groupOperation: "group" });
-        },
-      }),
-      buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapesOffThread(
+      const hostName = displayShapeName(host);
+      const { result, loosePiecesRemoved, loosePiecesLeft, looseRemovalAttempted } = await removeLoosePiecesAfterCut({
         host,
-        group,
-        currentHoles,
-        t("cutOut.loosePieceHoleName", { name: hostName }),
-        t("cutOut.loosePieceHoleNameIndexed", { name: hostName, index: "{index}" }),
-        signal,
-      ),
-      verifyCandidate: (input) => verifyCutLooseCandidateOffThread(input, signal),
-    });
+        initialHoles: holes,
+        initialResult,
+        removeLoose,
+        isStale: sceneChanged,
+        staleErrorMessage: t("status.cutOutChanged"),
+        buildCut: (nextHoles) => buildGroupedShapeOffThread([host, ...nextHoles], triangleLimit, signal, { checkLoose: "verify" }),
+        buildExactReplacement: (summary) => buildExactCutOutReplacement({
+          parts,
+          holes,
+          summary,
+          isStale: sceneChanged,
+          buildCutterHole: (filledPart) => buildCutterHole(filledPart, false),
+          groupChildren: async (children, name) => {
+            const grouped = await buildGroupedShapeOffThread(children, triangleLimit, signal);
+            if (!grouped.group) return null;
+            return canonicalizeShape({ ...grouped.group, name, groupOperation: "group" });
+          },
+        }),
+        buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapesOffThread(
+          host,
+          group,
+          currentHoles,
+          t("cutOut.loosePieceHoleName", { name: hostName }),
+          t("cutOut.loosePieceHoleNameIndexed", { name: hostName, index: "{index}" }),
+          signal,
+        ),
+        verifyCandidate: (input) => verifyCutLooseCandidateOffThread(input, signal),
+      });
 
-    return {
-      group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([host], result.group.name), groupOperation: "group" }) : null,
-      piece,
-      openGapEdges: result.openGapEdges,
-      mergeWarning: result.mergeWarning,
-      closedHoles: result.closedHoles,
-      loosePiecesRemoved,
-      loosePiecesLeft,
-      looseRemovalAttempted,
-    };
+      return {
+        group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([host], result.group.name), groupOperation: "group" }) : null,
+        piece,
+        openGapEdges: result.openGapEdges,
+        mergeWarning: result.mergeWarning,
+        closedHoles: result.closedHoles,
+        loosePiecesRemoved,
+        loosePiecesLeft,
+        looseRemovalAttempted,
+      };
+    } finally {
+      combined.dispose();
+    }
   }, [joinOutlineParts, offsetShape]);
 
   const cutOutRunRef = useRef(0);
@@ -14375,52 +14383,57 @@ export function LayerlingEditor({
     const hole = await punchHoleShape(plan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
     if (changed()) throw new Error(t("status.punchChanged"));
     const triangleLimit = workspaceSettingsRef.current.booleanTriangleLimit;
-    const signal = combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal;
-    const initialResult = await buildGroupedShapeOffThread([target, hole], triangleLimit, signal, plan.through ? { checkLoose: "summary" } : undefined);
-    if (changed()) throw new Error(t("status.punchChanged"));
-    if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
+    const combined = combineAbortSignals(geometryAbortRef.current?.signal, cancel);
+    const signal = combined.signal;
+    try {
+      const initialResult = await buildGroupedShapeOffThread([target, hole], triangleLimit, signal, plan.through ? { checkLoose: "summary" } : undefined);
+      if (changed()) throw new Error(t("status.punchChanged"));
+      if (!initialResult.group && !initialResult.consumed) throw new Error(initialResult.failureNotice);
 
-    const { result, loosePiecesRemoved, loosePiecesLeft, looseRemovalAttempted } = plan.through
-      ? await removeLoosePiecesAfterCut({
-          host: target,
-          initialHoles: [hole],
-          initialResult,
-          removeLoose,
-          isStale: changed,
-          staleErrorMessage: t("status.punchChanged"),
-          buildCut: (nextHoles) => buildGroupedShapeOffThread([target, ...nextHoles], triangleLimit, signal, { checkLoose: "verify" }),
-          buildExactReplacement: async () => {
-            if (!initialResult.group) return null;
-            const filledPlan = await punchPlanWithFilledLooseOffThread(punch, target, initialResult.group, hole, axis, clearance, signal);
-            if (changed()) throw new Error(t("status.punchChanged"));
-            if (!filledPlan?.ok) return null;
-            const filledHole = await punchHoleShape(filledPlan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
-            if (changed()) throw new Error(t("status.punchChanged"));
-            return { holes: [filledHole] };
-          },
-          buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapesOffThread(
-            target,
-            group,
-            currentHoles,
-            t("cutOut.loosePieceHoleName", { name: names.target }),
-            t("cutOut.loosePieceHoleNameIndexed", { name: names.target, index: "{index}" }),
-            signal,
-          ),
-          verifyCandidate: (input) => verifyCutLooseCandidateOffThread(input, signal),
-        })
-      : { result: initialResult, loosePiecesRemoved: 0, loosePiecesLeft: 0, looseRemovalAttempted: false };
+      const { result, loosePiecesRemoved, loosePiecesLeft, looseRemovalAttempted } = plan.through
+        ? await removeLoosePiecesAfterCut({
+            host: target,
+            initialHoles: [hole],
+            initialResult,
+            removeLoose,
+            isStale: changed,
+            staleErrorMessage: t("status.punchChanged"),
+            buildCut: (nextHoles) => buildGroupedShapeOffThread([target, ...nextHoles], triangleLimit, signal, { checkLoose: "verify" }),
+            buildExactReplacement: async () => {
+              if (!initialResult.group) return null;
+              const filledPlan = await punchPlanWithFilledLooseOffThread(punch, target, initialResult.group, hole, axis, clearance, signal);
+              if (changed()) throw new Error(t("status.punchChanged"));
+              if (!filledPlan?.ok) return null;
+              const filledHole = await punchHoleShape(filledPlan, { name: t("punch.holeName", { name: names.punch }), color: punch.color });
+              if (changed()) throw new Error(t("status.punchChanged"));
+              return { holes: [filledHole] };
+            },
+            buildFallbackHoles: (group, currentHoles) => buildLoosePieceHoleShapesOffThread(
+              target,
+              group,
+              currentHoles,
+              t("cutOut.loosePieceHoleName", { name: names.target }),
+              t("cutOut.loosePieceHoleNameIndexed", { name: names.target, index: "{index}" }),
+              signal,
+            ),
+            verifyCandidate: (input) => verifyCutLooseCandidateOffThread(input, signal),
+          })
+        : { result: initialResult, loosePiecesRemoved: 0, loosePiecesLeft: 0, looseRemovalAttempted: false };
 
-    return {
-      group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([target], result.group.name), groupOperation: "group" }) : null,
-      side: plan.side,
-      through: plan.through,
-      openGapEdges: result.openGapEdges,
-      mergeWarning: result.mergeWarning,
-      closedHoles: result.closedHoles,
-      loosePiecesRemoved,
-      loosePiecesLeft,
-      looseRemovalAttempted,
-    };
+      return {
+        group: result.group ? canonicalizeShape({ ...result.group, ...nameForNewGroup([target], result.group.name), groupOperation: "group" }) : null,
+        side: plan.side,
+        through: plan.through,
+        openGapEdges: result.openGapEdges,
+        mergeWarning: result.mergeWarning,
+        closedHoles: result.closedHoles,
+        loosePiecesRemoved,
+        loosePiecesLeft,
+        looseRemovalAttempted,
+      };
+    } finally {
+      combined.dispose();
+    }
   }, []);
 
   /** A body's name as the panels show it, empty when it is gone. */
@@ -14593,7 +14606,8 @@ export function LayerlingEditor({
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
     const abort = new AbortController();
     toolWorkAbortRef.current = abort;
-    void ruinedHouse(found.opened, found.result, workspaceSettingsRef.current.booleanTriangleLimit, combineAbortSignals(geometryAbortRef.current?.signal, abort.signal).signal)
+    const combined = combineAbortSignals(geometryAbortRef.current?.signal, abort.signal);
+    void ruinedHouse(found.opened, found.result, workspaceSettingsRef.current.booleanTriangleLimit, combined.signal)
       .then((ruin) => {
         if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
@@ -14607,7 +14621,8 @@ export function LayerlingEditor({
         if (punchRunRef.current !== run) return;
         const message = localizedError(error instanceof Error ? error.message : String(error));
         setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
-      });
+      })
+      .finally(() => combined.dispose());
   }, [commitShapes, droppedUnderHistory, punchTool, ruinKey]);
 
   useEffect(() => {
@@ -16054,7 +16069,13 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
-    const result = await buildGroupedShapeOffThread([target, hole], workspaceSettingsRef.current.booleanTriangleLimit, combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal);
+    const combined = combineAbortSignals(geometryAbortRef.current?.signal, cancel);
+    let result: Awaited<ReturnType<typeof buildGroupedShapeOffThread>>;
+    try {
+      result = await buildGroupedShapeOffThread([target, hole], workspaceSettingsRef.current.booleanTriangleLimit, combined.signal);
+    } finally {
+      combined.dispose();
+    }
     // Not shown: the panel that asked is gone.
     if (!stillWanted() || geometryAbortRef.current?.signal.aborted) throw new Error("The cable channel was cancelled");
     if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) throw new Error(t("status.groupChanged"));
@@ -19010,40 +19031,45 @@ export function LayerlingEditor({
    * frame, so the holes stop where the frame starts and ungrouping still frees each step.
    */
   const holePatternGroup = useCallback(async (source: WorkplaneShape, plan: HolePatternPlan, cancel?: AbortSignal) => {
-    const signal = combineAbortSignals(geometryAbortRef.current?.signal, cancel).signal;
+    const combined = combineAbortSignals(geometryAbortRef.current?.signal, cancel);
+    const signal = combined.signal;
     const limit = workspaceSettingsRef.current.booleanTriangleLimit;
-    const inner = await buildGroupedShapeOffThread([source, ...plan.holes], limit, signal);
-    if (!inner.group || (!plan.frame && !plan.topLayer)) return inner;
-    let body = canonicalizeShape({ ...inner.group, groupOperation: "group" });
-    // Each cut below may leave the body open as well: what all of them say is told (GP33-84).
-    let news: CutResultNews = inner;
-    if (plan.frame) {
-      const frame = { ...plan.frame, color: source.color, transparent: body.transparent, name: t("holePattern.frameName") };
-      const outer = await buildGroupedShapeOffThread([body, frame], limit, signal);
-      if (!outer.group) return outer;
-      news = joinedCutNews(news, outer);
-      body = canonicalizeShape({ ...outer.group, name: body.name, groupOperation: "group" });
+    try {
+      const inner = await buildGroupedShapeOffThread([source, ...plan.holes], limit, signal);
+      if (!inner.group || (!plan.frame && !plan.topLayer)) return inner;
+      let body = canonicalizeShape({ ...inner.group, groupOperation: "group" });
+      // Each cut below may leave the body open as well: what all of them say is told (GP33-84).
+      let news: CutResultNews = inner;
+      if (plan.frame) {
+        const frame = { ...plan.frame, color: source.color, transparent: body.transparent, name: t("holePattern.frameName") };
+        const outer = await buildGroupedShapeOffThread([body, frame], limit, signal);
+        if (!outer.group) return outer;
+        news = joinedCutNews(news, outer);
+        body = canonicalizeShape({ ...outer.group, name: body.name, groupOperation: "group" });
+      }
+      if (!plan.topLayer) return { ...inner, ...news, group: body };
+      // The top layer in a second colour (Discussion #1771): what of the perforated body lies in the slab under the face is
+      // the net; the body less the net is the other colour, solid below and filling the net's holes up to the face, so the
+      // face is flat and both colours start on the first layers when it is printed face down (no bridges, no supports).
+      // The two are bundled, so they move together and reach the slicer as two bodies in their own colours.
+      const layerName = t("holePattern.topLayerName");
+      const slab = { ...plan.topLayer.slab, color: plan.topLayer.color, transparent: body.transparent, name: layerName };
+      const top = await wholeOnThePage(() => buildIntersectionShapeFromSelection([body, slab], limit));
+      if (!top.group) return { ...inner, group: null, failureNotice: top.failureNotice || t("status.intersectionEmpty") };
+      const upper = canonicalizeShape({ ...top.group, name: layerName, color: plan.topLayer.color, groupOperation: "intersection" });
+      const netMesh = meshForShape(upper);
+      const netPositions = netMesh.faces.flatMap((face) => face.flatMap((index) => netMesh.vertices[index]));
+      const cut = clearanceMeshShape(createLocalId("top-layer-cut"), layerName, plan.topLayer.color, netPositions);
+      if (!cut) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
+      const below = await buildGroupedShapeOffThread([source, withHoleMode(cut, true)], limit, signal);
+      if (!below.group) return below;
+      const lower = keepDefaultName(source, canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" }));
+      const bundle = groupedShape([lower, upper]);
+      if (!bundle) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
+      return { ...inner, ...joinedCutNews(news, below), group: keepDefaultName(source, canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" })) };
+    } finally {
+      combined.dispose();
     }
-    if (!plan.topLayer) return { ...inner, ...news, group: body };
-    // The top layer in a second colour (Discussion #1771): what of the perforated body lies in the slab under the face is
-    // the net; the body less the net is the other colour, solid below and filling the net's holes up to the face, so the
-    // face is flat and both colours start on the first layers when it is printed face down (no bridges, no supports).
-    // The two are bundled, so they move together and reach the slicer as two bodies in their own colours.
-    const layerName = t("holePattern.topLayerName");
-    const slab = { ...plan.topLayer.slab, color: plan.topLayer.color, transparent: body.transparent, name: layerName };
-    const top = await wholeOnThePage(() => buildIntersectionShapeFromSelection([body, slab], limit));
-    if (!top.group) return { ...inner, group: null, failureNotice: top.failureNotice || t("status.intersectionEmpty") };
-    const upper = canonicalizeShape({ ...top.group, name: layerName, color: plan.topLayer.color, groupOperation: "intersection" });
-    const netMesh = meshForShape(upper);
-    const netPositions = netMesh.faces.flatMap((face) => face.flatMap((index) => netMesh.vertices[index]));
-    const cut = clearanceMeshShape(createLocalId("top-layer-cut"), layerName, plan.topLayer.color, netPositions);
-    if (!cut) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
-    const below = await buildGroupedShapeOffThread([source, withHoleMode(cut, true)], limit, signal);
-    if (!below.group) return below;
-    const lower = keepDefaultName(source, canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" }));
-    const bundle = groupedShape([lower, upper]);
-    if (!bundle) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
-    return { ...inner, ...joinedCutNews(news, below), group: keepDefaultName(source, canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" })) };
   }, []);
 
   const applyHolePattern = useCallback(async () => {
@@ -20244,6 +20270,12 @@ export function LayerlingEditor({
     setDeleteFaceTool(null);
     if (notifyWhenIdle) setNotice(t("status.deleteFaceCancelled"));
   }, [deleteFaceTool]);
+  const deleteFaceToolOpen = Boolean(deleteFaceTool);
+  useEffect(() => {
+    if (deleteFaceToolOpen || historyViewStateRef.current) return;
+    deleteFaceCancelAbortRef.current?.abort();
+    deleteFaceCancelAbortRef.current = null;
+  }, [deleteFaceToolOpen]);
 
   // The tool belongs to the body it was started for and gives way to the other tools.
   useEffect(() => {
