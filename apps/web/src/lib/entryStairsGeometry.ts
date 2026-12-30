@@ -146,6 +146,80 @@ function stairsPieces(layout: EntryStairsLayout): Piece[] {
   return entryStairsPrisms(layout).map((prism) => extrude(prism.profile, prism.x0, prism.x1));
 }
 
+/**
+ * From 13 risers on, unioning dozens of coplanar concrete step and railing prisms directly in 3D leaves sliver edges
+ * that turn into closed internal cavities once the written-out Float32 mesh is re-welded by booleans or slicers.
+ * Joining every group of prisms that share the same [x0, x1] slab in 2D via CrossSection first collapses all concrete
+ * steps into one stepped profile (like modelPartSolid.ts) and each railing into one clean side profile, leaving at most
+ * a handful of solids for the 3D union. Fewer risers stay on the original path so existing meshes remain bit-identical.
+ */
+const STEPPED_SLICE_MIN_RISERS = 13;
+
+function joinedBySlice(runtime: ManifoldToplevel, prisms: EntryStairsPrism[]): Float32Array | null {
+  if (typeof runtime.CrossSection !== "function") return null;
+  const made: { delete(): void }[] = [];
+  try {
+    const groups = new Map<string, { x0: number; x1: number; polys: [number, number][][] }>();
+    for (const prism of prisms) {
+      if (prism.x1 - prism.x0 <= 1e-9) continue;
+      let poly: [number, number][] = prism.profile.map(({ z, y }) => [z, y]);
+      let twice = 0;
+      for (let i = 0; i < poly.length; i += 1) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        twice += a[0] * b[1] - b[0] * a[1];
+      }
+      if (Math.abs(twice) <= 1e-9) continue;
+      if (twice < 0) poly = poly.reverse();
+      const key = `${prism.x0}:${prism.x1}`;
+      let group = groups.get(key);
+      if (!group) {
+        group = { x0: prism.x0, x1: prism.x1, polys: [] };
+        groups.set(key, group);
+      }
+      group.polys.push(poly);
+    }
+    const solids = [];
+    for (const { x0, x1, polys } of groups.values()) {
+      const slices = polys.map((poly) => {
+        // Map (z, y) -> (-z, y) and reverse to keep CCW orientation so the extrude+transform below has determinant +1.
+        const cs = new runtime.CrossSection([poly.map(([z, y]): [number, number] => [-z, y]).reverse()]);
+        made.push(cs);
+        return cs;
+      });
+      const union2d = slices.length === 1 ? slices[0] : runtime.CrossSection.union(slices);
+      if (slices.length > 1) made.push(union2d);
+      const extruded = union2d.extrude(x1 - x0);
+      made.push(extruded);
+      // Map (u, v, w) = (-z, y, x - x0) -> (x0 + w, v, -u) = (x, y, z).
+      const solid = extruded.transform([
+        0, 0, -1, 0,
+        0, 1, 0, 0,
+        1, 0, 0, 0,
+        x0, 0, 0, 1,
+      ]);
+      made.push(solid);
+      if (solid.status() === "NoError" && !solid.isEmpty()) solids.push(solid);
+    }
+    if (!solids.length) return null;
+    const body = solids.length === 1 ? solids[0] : runtime.Manifold.union(solids);
+    if (solids.length > 1) made.push(body);
+    const mesh = body.getMesh();
+    const out = new Float32Array(mesh.triVerts.length * 3);
+    for (let i = 0; i < mesh.triVerts.length; i += 1) {
+      const at = mesh.triVerts[i] * mesh.numProp;
+      out[i * 3] = mesh.vertProperties[at];
+      out[i * 3 + 1] = mesh.vertProperties[at + 1];
+      out[i * 3 + 2] = mesh.vertProperties[at + 2];
+    }
+    return out;
+  } catch {
+    return null;
+  } finally {
+    made.forEach((value) => freeManifold(value));
+  }
+}
+
 /** The pieces joined into one body by the kernel, nine numbers per triangle; null when it refuses them. */
 function joined(runtime: ManifoldToplevel, pieces: Piece[]): Float32Array | null {
   const made: { delete(): void }[] = [];
@@ -247,7 +321,8 @@ export function entryStairsTriangles(shape: Sized): Float32Array {
       byKey.delete(key);
       byKey.set(key, cached);
     } else {
-      cached = joined(runtime, stairsPieces(layout));
+      cached = (layout.settings.stairsRisers >= STEPPED_SLICE_MIN_RISERS ? joinedBySlice(runtime, entryStairsPrisms(layout)) : null)
+        ?? joined(runtime, stairsPieces(layout));
       byKey.set(key, cached);
       trimByteLru(byKey, STAIRS_JOINED_CACHE_SIZE, STAIRS_JOINED_CACHE_BYTES, (entry) => entry?.byteLength ?? 0);
     }
