@@ -195,6 +195,23 @@ describe("the lid's panel with a hinge", () => {
     expect(checkbox(cap.panel, "Two dots instead of a pin")!.checked).toBe(true);
   });
 
+  it("steps from automatic up to the smallest dots and from those down to automatic again (Discussion #2924)", () => {
+    const step = (from: number, to: number) => {
+      const { panel, changes } = mount({ hinge: true, hingeDots: true, hingeDotReach: from });
+      const input = slider(panel, "Dots reach in (0 = automatic)")!;
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, String(to));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      act(() => root?.unmount());
+      return changes.at(-1);
+    };
+    expect(step(0, 0.05)).toEqual({ hingeDotReach: 0.3 });
+    expect(step(0.3, 0.25)).toEqual({ hingeDotReach: 0 });
+    expect(step(0.3, 0.35)).toEqual({ hingeDotReach: 0.35 });
+    expect(step(1.15, 1.2)).toEqual({ hingeDotReach: 1.2 });
+  });
+
   it("says why a gasket does not go with a hinge on two dots (Discussion #2924)", () => {
     const { panel } = mount({ hinge: true, hingeDots: true, gasket: true });
     const gasket = panel.querySelector<HTMLInputElement>('[data-testid="lid-gasket"]')!;

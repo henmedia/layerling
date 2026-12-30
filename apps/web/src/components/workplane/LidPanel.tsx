@@ -8,7 +8,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures } from "@/lib/lidDrawLatch";
 import { MAX_LID_GASKET_DEPTH, MAX_LID_GASKET_RISE, MAX_LID_GASKET_WIDTH, MIN_LID_GASKET_DEPTH, MIN_LID_GASKET_RING, MIN_LID_GASKET_RISE, MIN_LID_GASKET_WIDTH, lidGasketRim, lidGasketRing } from "@/lib/lidGasket";
-import { MAX_LID_HINGE_DOT_REACH, normalizeLidHingeDotReach } from "@/lib/lidHingeDots";
+import { MAX_LID_HINGE_DOT_REACH, MIN_LID_HINGE_DOT_REACH, normalizeLidHingeDotReach } from "@/lib/lidHingeDots";
 import { MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH } from "@/lib/lidHookClasp";
 import { MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
@@ -979,7 +979,8 @@ export function LidPanel({
             workspace={workspace}
             length
             disabled={busy}
-            onChange={(value) => onChange({ hingeDotReach: normalizeLidHingeDotReach(value) })}
+            // Between automatic and the least there is nothing: a step goes across, down from the least to 0 as well as up from 0.
+            onChange={(value) => onChange({ hingeDotReach: value < MIN_LID_HINGE_DOT_REACH && settings.hingeDotReach > 0 ? 0 : normalizeLidHingeDotReach(value) })}
           />
         ) : (
           <EdgeModifierSlider
