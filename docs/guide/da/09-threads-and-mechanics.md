@@ -153,7 +153,7 @@ En {{ui:shape.pipeFitting}} samler rør og slanger til udsugning og ventilation.
 
 ![En bøjning med to størrelser og et Y-stykke med tre størrelser på byggepladen.](shot:pipe-fitting)
 
-Ende A står nederst på byggepladen, ende B er udløbet eller toppen, og ende C er grenen. Ved {{ui:pipeFitting.connection.socket}} angives rørets **udvendige diameter**, og ved {{ui:pipeFitting.connection.spigot}} den **indvendige diameter** på røret eller fittingen. Én af hver på en bøjning giver en indstiksbøjning.
+Ende A står nederst på byggepladen, ende B er udløbet eller toppen, og ende C er grenen. Ved {{ui:pipeFitting.connection.socket}} angives rørets **udvendige diameter**, og ved {{ui:pipeFitting.connection.spigot}} den **indvendige diameter** på røret eller fittingen. Én af hver på en bøjning giver en indstiksbøjning. {{ui:prop.pipeFittingClearance}} giver spillerum til samlingen på hver side (starter med din printers målte spillerum), og {{ui:prop.pipeFittingWall}} sætter samme vægtykkelse overalt.
 
 Print stående på ende A. En 45° Y-gren printer uden støtter, mens T-grenen og ydersiden af en 90° bøjning kræver støtte. Testprint én ende først for at tjekke pasformen. PLA bliver blødt ved varm udsugning, og printede samlinger er ikke garanteret luft- eller røgtætte — tjek altid samlingerne og tætn med tape efter behov.
 

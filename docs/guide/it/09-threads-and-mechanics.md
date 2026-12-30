@@ -154,7 +154,7 @@ Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. S
 
 ![Una curva con due diametri diversi e una Y con tre diametri sul piano di stampa.](shot:pipe-fitting)
 
-L'estremità A poggia in basso sul piano, B è l'uscita o la parte superiore e C è la diramazione. Per {{ui:pipeFitting.connection.socket}} inserisci il **diametro esterno** del tubo; per {{ui:pipeFitting.connection.spigot}} il **diametro interno** del tubo o raccordo ricevente. Abbinandoli su una curva si ottiene una curva maschio-femmina.
+L'estremità A poggia in basso sul piano, B è l'uscita o la parte superiore e C è la diramazione. Per {{ui:pipeFitting.connection.socket}} inserisci il **diametro esterno** del tubo; per {{ui:pipeFitting.connection.spigot}} il **diametro interno** del tubo o raccordo ricevente. Abbinandoli su una curva si ottiene una curva maschio-femmina. {{ui:prop.pipeFittingClearance}} aggiunge il gioco d'innesto per lato (parte dal gioco misurato della tua stampante) e {{ui:prop.pipeFittingWall}} imposta lo stesso spessore di parete ovunque.
 
 Stampa in piedi sull'estremità A: una Y a 45° si stampa senza supporti, mentre la diramazione del T e l'esterno di una curva a 90° li richiedono. Stampa prima un breve campione di un'estremità per verificare l'accoppiamento. Il PLA si ammorbidisce con aria calda e i giunti stampati non garantiscono tenuta ai fumi: controlla sempre le giunzioni e sigillale con nastro se necessario.
 

@@ -5,7 +5,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { numberLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
 import { findingKindName, findingRemedy, findingValueText, formatSharePercent } from "@/components/workplane/findingText";

@@ -153,7 +153,7 @@ Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare ș
 
 ![Un cot cu două dimensiuni și o ramificație Y cu trei dimensiuni pe placa de imprimare.](shot:pipe-fitting)
 
-Capătul A stă jos pe placă, B este ieșirea sau partea de sus, iar C este ramificația. Pentru {{ui:pipeFitting.connection.socket}}, introdu **diametrul exterior** al țevii; pentru {{ui:pipeFitting.connection.spigot}}, **diametrul interior** al țevii sau fitingului. Combinarea celor două pe un cot creează un cot mamă-tată.
+Capătul A stă jos pe placă, B este ieșirea sau partea de sus, iar C este ramificația. Pentru {{ui:pipeFitting.connection.socket}}, introdu **diametrul exterior** al țevii; pentru {{ui:pipeFitting.connection.spigot}}, **diametrul interior** al țevii sau fitingului. Combinarea celor două pe un cot creează un cot mamă-tată. {{ui:prop.pipeFittingClearance}} adaugă jocul de îmbinare pe fiecare parte (pornește de la jocul măsurat al imprimantei tale), iar {{ui:prop.pipeFittingWall}} stabilește aceeași grosime a peretelui peste tot.
 
 Imprimă piesa în picioare pe capătul A: ramificația Y la 45° se imprimă fără suporturi, iar brațul teului și exteriorul cotului la 90° au nevoie de suporturi. Fă mai întâi un test cu un singur capăt pentru a verifica potrivirea. PLA se înmoaie lângă aer cald, iar îmbinările imprimate nu sunt garantat etanșe la fum — verifică întotdeauna îmbinările și etanșează-le cu bandă unde este nevoie.
 

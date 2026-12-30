@@ -153,7 +153,7 @@ Profil {{ui:bentTube.profileUChannel}} ialah saluran terbuka untuk jalur LED, ho
 
 ![Siku dengan dua saiz dan Y dengan tiga saiz di atas plat binaan.](shot:pipe-fitting)
 
-Hujung A berdiri rata di bawah, hujung B ialah keluar atau atas, dan hujung C ialah cabang. Untuk {{ui:pipeFitting.connection.socket}}, masukkan **diameter luar** paip; untuk {{ui:pipeFitting.connection.spigot}}, masukkan **diameter dalam** paip atau penyambung. Menggabungkan kedua-duanya pada siku menghasilkan siku jalan yang terus masuk ke penyambung seterusnya.
+Hujung A berdiri rata di bawah, hujung B ialah keluar atau atas, dan hujung C ialah cabang. Untuk {{ui:pipeFitting.connection.socket}}, masukkan **diameter luar** paip; untuk {{ui:pipeFitting.connection.spigot}}, masukkan **diameter dalam** paip atau penyambung. Menggabungkan kedua-duanya pada siku menghasilkan siku jalan yang terus masuk ke penyambung seterusnya. {{ui:prop.pipeFittingClearance}} menambah kelonggaran pemasangan bagi setiap sisi (bermula daripada kelonggaran pencetak anda yang diukur), dan {{ui:prop.pipeFittingWall}} menetapkan ketebalan dinding yang sama di semua tempat.
 
 Cetak berdiri di atas hujung A: cabang Y 45° dicetak tanpa sokongan, manakala cabang T dan bahagian luar siku 90° memerlukan sokongan. Uji cetak satu hujung dahulu untuk menyemak padanan. PLA menjadi lembut berhampiran ekzos panas dan sambungan cetakan tidak dijamin kedap udara atau asap — sentiasa periksa sambungan dan tampal dengan pita jika perlu.
 

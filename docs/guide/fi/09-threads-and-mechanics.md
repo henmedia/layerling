@@ -153,7 +153,7 @@ Profiili {{ui:bentTube.profileUChannel}} on avoin kouru LED-nauhalle, LED-letkul
 
 ![Kulma kahdella eri koolla ja Y-haara kolmella koolla tulostusalustalla.](shot:pipe-fitting)
 
-Pää A seisoo alustalla, pää B on lähtö tai yläpää ja pää C on haara. Valinnalla {{ui:pipeFitting.connection.socket}} syötetään putken **ulkohalkaisija**, valinnalla {{ui:pipeFitting.connection.spigot}} vastaputken tai liittimen **sisähalkaisija**. Yhdistämällä molemmat kulmaan saat suoraan seuraavaan liittimeen menevän kulman.
+Pää A seisoo alustalla, pää B on lähtö tai yläpää ja pää C on haara. Valinnalla {{ui:pipeFitting.connection.socket}} syötetään putken **ulkohalkaisija**, valinnalla {{ui:pipeFitting.connection.spigot}} vastaputken tai liittimen **sisähalkaisija**. Yhdistämällä molemmat kulmaan saat suoraan seuraavaan liittimeen menevän kulman. {{ui:prop.pipeFittingClearance}} lisää liitosvälyksen kummallekin puolelle (alkuarvona tulostimesi mitattu välys), ja {{ui:prop.pipeFittingWall}} asettaa saman seinämäpaksuuden kaikkialle.
 
 Tulosta pystyssä pään A varassa: 45° Y-haara tulostuu ilman tukia, T-haara ja 90° kulman ulkopuoli tarvitsevat tukia. Testitulosta ensin yksi pää sopivuuden varmistamiseksi. PLA pehmenee kuuman poistoilman lähellä, eivätkä tulostetut liitokset ole taatusti ilmatiiviitä — tarkista liitokset ja tiivistä teipillä tarvittaessa.
 

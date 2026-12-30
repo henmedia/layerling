@@ -153,7 +153,7 @@ A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz é
 
 ![Két különböző méretű könyök és három méretű Y-idom a tárgyasztalon.](shot:pipe-fitting)
 
-Az A vég alul áll a tárgyasztalon, a B a kimenet vagy a felső vég, a C pedig a leágazás. {{ui:pipeFitting.connection.socket}} esetén a belemenő cső **külső átmérőjét**, {{ui:pipeFitting.connection.spigot}} esetén a fogadó cső vagy idom **belső átmérőjét** add meg. A kettő kombinációja könyökön közvetlenül a következő idomba dugható idomot ad.
+Az A vég alul áll a tárgyasztalon, a B a kimenet vagy a felső vég, a C pedig a leágazás. {{ui:pipeFitting.connection.socket}} esetén a belemenő cső **külső átmérőjét**, {{ui:pipeFitting.connection.spigot}} esetén a fogadó cső vagy idom **belső átmérőjét** add meg. A kettő kombinációja könyökön közvetlenül a következő idomba dugható idomot ad. A(z) {{ui:prop.pipeFittingClearance}} oldalanként ad illesztési hézagot (a nyomtatód mért hézagából indul), a(z) {{ui:prop.pipeFittingWall}} pedig mindenhol egyforma falvastagságot állít be.
 
 Nyomtasd az A végre állítva: a 45°-os Y-ág támasz nélkül nyomtatható, a T-ág és a 90°-os könyök külseje támaszt igényel. Először nyomtass próbát egy rövid végről az illeszkedés ellenőrzéséhez. A PLA meleg elszívásnál meglágyul, a nyomtatott illesztések pedig nem garantáltan füst- vagy légtömörek — mindig ellenőrizd és szükség esetén szalaggal tömítsd a csatlakozásokat.
 

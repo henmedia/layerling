@@ -5450,6 +5450,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     made.push(followed);
     return (kept = lidFitsBetter(lidFit(runtime, body, followed, seenThen), before) ? followed : usual);
   } catch (error) {
+    noteManifoldFault(error);
     kept = null;
     return { error: { code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") } };
   } finally {

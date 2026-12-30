@@ -153,7 +153,7 @@ En {{ui:shape.pipeFitting}} kopplar ihop rör och slangar för utsug och ventila
 
 ![En böj med två storlekar och ett Y-rör med tre storlekar på byggplattan.](shot:pipe-fitting)
 
-Ände A står nederst på byggplattan, B är utloppet eller toppen och C är grenen. För {{ui:pipeFitting.connection.socket}} anger du rörets **ytterdiameter**, för {{ui:pipeFitting.connection.spigot}} **innerdiametern** på röret eller kopplingen. En av varje på en böj ger en insticksböj.
+Ände A står nederst på byggplattan, B är utloppet eller toppen och C är grenen. För {{ui:pipeFitting.connection.socket}} anger du rörets **ytterdiameter**, för {{ui:pipeFitting.connection.spigot}} **innerdiametern** på röret eller kopplingen. En av varje på en böj ger en insticksböj. {{ui:prop.pipeFittingClearance}} ger spel för hopsättning per sida (börjar med din skrivares uppmätta spel), och {{ui:prop.pipeFittingWall}} ställer in samma väggtjocklek överallt.
 
 Skriv ut stående på ände A: en 45° Y-gren skrivs ut utan stöd, medan T-grenen och utsidan av en 90° böj behöver stöd. Provskriv ut en kort ände först för att kontrollera passformen. PLA mjuknar vid varm frånluft och utskrivna skarvar är inte garanterat luft- eller röktäta — kontrollera alltid skarvarna och täta med tejp vid behov.
 

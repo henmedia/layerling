@@ -153,7 +153,7 @@ Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizge
 
 ![Baskı tablasında iki farklı çaplı bir dirsek ve üç çaplı bir Y parça.](shot:pipe-fitting)
 
-Uç A tablanın üzerinde dik durur, B çıkış veya üst uçtur, C ise koldur. {{ui:pipeFitting.connection.socket}} için içine giren borunun **dış çapını**, {{ui:pipeFitting.connection.spigot}} için girdiği boru veya parçanın **iç çapını** girin. Dirsekte ikisini birleştirmek doğrudan sonraki parçaya giren soket-geçme dirsek oluşturur.
+Uç A tablanın üzerinde dik durur, B çıkış veya üst uçtur, C ise koldur. {{ui:pipeFitting.connection.socket}} için içine giren borunun **dış çapını**, {{ui:pipeFitting.connection.spigot}} için girdiği boru veya parçanın **iç çapını** girin. Dirsekte ikisini birleştirmek doğrudan sonraki parçaya giren soket-geçme dirsek oluşturur. {{ui:prop.pipeFittingClearance}} her yanda geçme boşluğu ekler (yazıcınızın ölçülen boşluğuyla başlar), {{ui:prop.pipeFittingWall}} ise her yerde aynı duvar kalınlığını belirler.
 
 Parçayı Uç A üzerinde dik yazdırın: 45° Y kolu desteksiz basılır; T kolu ve 90° dirseğin dışı destek gerektirir. Önce tek bir kısa ucu deneme baskısı alıp uyumu kontrol edin. PLA sıcak egzoz yanında yumuşar ve basılan geçme bağlantılar duman sızdırmazlığı garantisi vermez — bağlantıları her zaman kontrol edin ve gerekirse bantla kapatın.
 

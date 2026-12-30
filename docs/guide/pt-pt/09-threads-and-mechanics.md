@@ -153,7 +153,7 @@ Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiraç�
 
 ![Um joelho com dois diâmetros e um Y com três diâmetros na base de impressão.](shot:pipe-fitting)
 
-A extremidade A assenta em baixo na base, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, indique o **diâmetro exterior** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interior** do tubo ou acessório onde encaixa. Combinar um de cada num joelho cria um joelho macho-fêmea.
+A extremidade A assenta em baixo na base, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, indique o **diâmetro exterior** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interior** do tubo ou acessório onde encaixa. Combinar um de cada num joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} acrescenta a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
 
 Imprima de pé sobre a extremidade A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho a 90° precisam de suportes. Imprima primeiro uma ponta curta de teste para verificar o ajuste. O PLA amolece perto de ar quente e as uniões impressas não garantem estanquidade a fumos — verifique sempre as juntas e vede com fita quando necessário.
 

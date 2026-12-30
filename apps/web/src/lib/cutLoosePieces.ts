@@ -1313,18 +1313,6 @@ export async function verifyCutLooseCandidate(input: VerifyCutLooseCandidateInpu
   return true;
 }
 
-/** Signed volume (mm³) of a shape's mesh. */
-export function shapeMeshVolume(shape: WorkplaneShape): number {
-  const mesh = meshForShape(shape);
-  let volume = 0;
-  for (let i = 0; i < mesh.faces.length; i += 1) {
-    const f = mesh.faces[i];
-    const a = mesh.vertices[f[0]], b = mesh.vertices[f[1]], c = mesh.vertices[f[2]];
-    volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
-  }
-  return volume;
-}
-
 /** Rebuilds a straight-through punch plan with the inner rings filled for every loose piece found in `group`. */
 export async function punchPlanWithFilledLooseForGroup(
   punch: WorkplaneShape,

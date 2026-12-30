@@ -153,7 +153,7 @@ Profil {{ui:bentTube.profileUChannel}} to otwarte korytko na taśmę LED, wąż 
 
 ![Kolanko o dwóch średnicach i trójnik Y o trzech średnicach na stole roboczym.](shot:pipe-fitting)
 
-Koniec A stoi na dole na stole, B to wylot lub góra, a C to odgałęzienie. Dla {{ui:pipeFitting.connection.socket}} podaj **średnicę zewnętrzną** rury, a dla {{ui:pipeFitting.connection.spigot}} **średnicę wewnętrzną** rury lub złączki. Połączenie obu na kolanku daje kolanko kielichowo-króćcowe.
+Koniec A stoi na dole na stole, B to wylot lub góra, a C to odgałęzienie. Dla {{ui:pipeFitting.connection.socket}} podaj **średnicę zewnętrzną** rury, a dla {{ui:pipeFitting.connection.spigot}} **średnicę wewnętrzną** rury lub złączki. Połączenie obu na kolanku daje kolanko kielichowo-króćcowe. {{ui:prop.pipeFittingClearance}} dodaje luz montażowy na stronę (początkowo zmierzony luz twojej drukarki), a {{ui:prop.pipeFittingWall}} ustawia wszędzie tę samą grubość ścianki.
 
 Drukuj pionowo na końcu A: trójnik Y pod kątem 45° drukuje się bez podpór, natomiast poziome ramię T i zewnętrzny łuk kolanka 90° wymagają podpór. Najpierw wydrukuj próbkę jednego końca. PLA mięknie przy gorącym wyciągu, a drukowane połączenia nie gwarantują szczelności na opary — zawsze sprawdzaj złącza i w razie potrzeby uszczelnij taśmą.
 
