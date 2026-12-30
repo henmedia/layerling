@@ -35,7 +35,7 @@ import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
-import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
+import { createPanelScaleGeometry, panelScaleTriangles } from "@/lib/panelScaleGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
@@ -72,13 +72,13 @@ import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createShapedCylinderGeometry, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { createTurningKnobGeometry, turningKnobFieldsOf } from "@/lib/turningKnob";
 import { createShelfConnectorGeometry, shelfConnectorFieldsOf } from "@/lib/shelfConnector";
-import { createPipeFittingGeometry } from "@/lib/pipeFittingMesh";
+import { createPipeFittingGeometry, pipeFittingRawMesh } from "@/lib/pipeFittingMesh";
 import { pipeFittingFieldsOf } from "@/lib/pipeFittingPlan";
 import { tubeBellPlan, tubeHasActiveBell } from "@/lib/tubeBell";
 import { createTubeBellCutGeometry, createTubeBellGeometry } from "@/lib/tubeBellMesh";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
-import { createEggGeometry } from "@/lib/eggGeometry";
+import { createEggGeometry, eggRawMesh } from "@/lib/eggGeometry";
 import { eggHasOpenWall } from "@/lib/eggPlan";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
@@ -1293,26 +1293,81 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
   return geometry;
 }
 
-function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
-  if (shape.kind === "vase" && !shapeFlare(shape)) {
-    const width = shapeWidth(shape);
-    const depth = shapeDepth(shape);
-    const height = shape.height;
-    // The triangles as they are: the shaded geometry's normals cost twice the vase itself here, for nothing.
-    const { vertices: meshVerts, indices } = fittedVaseMesh({ width, depth, height, vase: shape.vase });
-    const vertices: Vec3[] = [];
-    const faces: [number, number, number][] = [];
-    for (let i = 0; i + 2 < indices.length; i += 3) {
-      const a = indices[i] * 3, b = indices[i + 1] * 3, c = indices[i + 2] * 3;
-      const base = vertices.length;
-      vertices.push(
-        [meshVerts[a], meshVerts[a + 1], meshVerts[a + 2]],
-        [meshVerts[b], meshVerts[b + 1], meshVerts[b + 2]],
-        [meshVerts[c], meshVerts[c + 1], meshVerts[c + 2]],
-      );
-      faces.push([base, base + 1, base + 2]);
+function rawPositionsToMeshData(name: string, rawPositions: Float32Array | number[], indices: number[] | null = null): MeshData {
+  const pos = rawPositions instanceof Float32Array ? rawPositions : Float32Array.from(rawPositions);
+  const count = indices ? indices.length : Math.floor(pos.length / 3);
+  if (count === 0) return { name, vertices: [], faces: [] };
+  let minY = Number.POSITIVE_INFINITY;
+  if (indices) {
+    for (let i = 0; i < count; i += 1) {
+      const y = pos[indices[i] * 3 + 1];
+      if (y < minY) minY = y;
     }
-    return { name: sanitizeName(shape.name), vertices, faces };
+  } else {
+    for (let i = 1; i < count * 3; i += 3) {
+      const y = pos[i];
+      if (y < minY) minY = y;
+    }
+  }
+  const shiftY = Number.isFinite(minY) && Math.abs(minY) > 0.000001 ? -minY : 0;
+  const zero = shiftY === 0 ? -0 : 0;
+  const vertices: Vec3[] = new Array(count);
+  if (indices) {
+    for (let i = 0; i < count; i += 1) {
+      const at = indices[i] * 3;
+      const y = pos[at + 1];
+      vertices[i] = [pos[at] + zero, shiftY === 0 ? y : Math.fround(y + shiftY), pos[at + 2] + zero];
+    }
+  } else {
+    for (let i = 0; i < count; i += 1) {
+      const at = i * 3;
+      const y = pos[at + 1];
+      vertices[i] = [pos[at] + zero, shiftY === 0 ? y : Math.fround(y + shiftY), pos[at + 2] + zero];
+    }
+  }
+  const faceCount = Math.floor(count / 3);
+  const faces: [number, number, number][] = new Array(faceCount);
+  for (let f = 0, i = 0; f < faceCount; f += 1, i += 3) {
+    faces[f] = [i, i + 1, i + 2];
+  }
+  return { name, vertices, faces };
+}
+
+function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
+  if (!shapeFlare(shape)) {
+    if (shape.kind === "vase") {
+      const width = shapeWidth(shape);
+      const depth = shapeDepth(shape);
+      const height = shape.height;
+      // The triangles as they are: the shaded geometry's normals cost twice the vase itself here, for nothing.
+      const { vertices: meshVerts, indices } = fittedVaseMesh({ width, depth, height, vase: shape.vase });
+      const vertices: Vec3[] = [];
+      const faces: [number, number, number][] = [];
+      for (let i = 0; i + 2 < indices.length; i += 3) {
+        const a = indices[i] * 3, b = indices[i + 1] * 3, c = indices[i + 2] * 3;
+        const base = vertices.length;
+        vertices.push(
+          [meshVerts[a], meshVerts[a + 1], meshVerts[a + 2]],
+          [meshVerts[b], meshVerts[b + 1], meshVerts[b + 2]],
+          [meshVerts[c], meshVerts[c + 1], meshVerts[c + 2]],
+        );
+        faces.push([base, base + 1, base + 2]);
+      }
+      return { name: sanitizeName(shape.name), vertices, faces };
+    }
+    if (shape.kind === "panelScale") {
+      const width = shapeWidth(shape);
+      const depth = shapeDepth(shape);
+      return rawPositionsToMeshData(sanitizeName(shape.name), panelScaleTriangles({ ...shape, width, depth, height: shape.height }));
+    }
+    if (shape.kind === "pipeFitting") {
+      const { positions, indices } = pipeFittingRawMesh(pipeFittingFieldsOf(shape));
+      return rawPositionsToMeshData(sanitizeName(shape.name), positions, indices);
+    }
+    if (shape.kind === "egg") {
+      const { positions, indices } = eggRawMesh(shape);
+      return rawPositionsToMeshData(sanitizeName(shape.name), positions, indices);
+    }
   }
   const geometry = rawGeometryForShape(shape);
   return geometry ? bufferGeometryToMeshData(sanitizeName(shape.name), geometry) : null;
