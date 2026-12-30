@@ -412,12 +412,13 @@ Trädet bredvid ett hus, en figur framför en rörig bakgrund – där ingen fä
 | Tangent | Verkan |
 | --- | --- |
 | [[Esc]] | lägg ifrån dig anteckningsverktyget; annars avsluta den påbörjade linjen, lägg ifrån dig verktyget (tillbaka till {{ui:sketch.select}}), rensa sedan markeringen |
-| [[Del]] | ta bort det markerade elementet |
+| [[Del]], [[Backsteg]] | ta bort det markerade elementet |
 | [[Ctrl]]+[[C]] | kopiera markeringen |
 | [[Ctrl]]+[[X]] | klipp ut markeringen |
 | [[Ctrl]]+[[V]] | klistra in |
 | [[Ctrl]]+[[D]] | duplicera markeringen |
 | [[Ctrl]]+[[Z]] | ångra |
+| [[Ctrl]]+[[Skift]]+[[Z]], [[Ctrl]]+[[Y]] | gör om |
 | [[Ctrl]]+[[A]] | markera alla punkter och linjer |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Skift]] | medan du ritar: fäst linjen i steg om 15°; medan du drar: håll flytten längs en axel |

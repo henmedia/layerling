@@ -412,12 +412,13 @@ El árbol junto a una casa, una figura ante un fondo recargado: donde ningún co
 | Tecla | Efecto |
 | --- | --- |
 | [[Esc]] | soltar la herramienta de notas; si no, terminar la línea en curso y luego soltar la herramienta (volver a {{ui:sketch.select}}) y, después, quitar la selección |
-| [[Supr]] | eliminar el elemento seleccionado |
+| [[Supr]], [[Retroceso]] | eliminar el elemento seleccionado |
 | [[Ctrl]]+[[C]] | copiar la selección |
 | [[Ctrl]]+[[X]] | cortar la selección |
 | [[Ctrl]]+[[V]] | pegar |
 | [[Ctrl]]+[[D]] | duplicar la selección |
 | [[Ctrl]]+[[Z]] | deshacer |
+| [[Ctrl]]+[[Mayús]]+[[Z]], [[Ctrl]]+[[Y]] | rehacer |
 | [[Ctrl]]+[[A]] | seleccionar todos los puntos y líneas |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Mayús]] | al dibujar: ajustar la línea en pasos de 15°; al arrastrar: limitar el movimiento a un eje |

@@ -412,12 +412,13 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | Kekunci | Kesan |
 | --- | --- |
 | [[Esc]] | letakkan alat nota; jika tidak, tamatkan garis yang sedang dilukis, kemudian letakkan alat semasa (kembali ke {{ui:sketch.select}}), kemudian kosongkan pilihan |
-| [[Del]] | padam elemen yang dipilih |
+| [[Del]], [[Backspace]] | padam elemen yang dipilih |
 | [[Ctrl]]+[[C]] | salin pilihan |
 | [[Ctrl]]+[[X]] | potong pilihan |
 | [[Ctrl]]+[[V]] | tampal |
 | [[Ctrl]]+[[D]] | duplikasikan pilihan |
 | [[Ctrl]]+[[Z]] | buat asal |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | buat semula |
 | [[Ctrl]]+[[A]] | pilih semua titik dan garisan |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |

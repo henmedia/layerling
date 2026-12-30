@@ -411,12 +411,13 @@ L'albero accanto a una casa, una figura davanti a uno sfondo affollato – dove 
 | Tasto | Effetto |
 | --- | --- |
 | [[Esc]] | disattiva lo strumento nota; altrimenti termina la linea in corso, quindi disattiva lo strumento (torna a {{ui:sketch.select}}), poi deseleziona tutto |
-| [[Canc]] | elimina l’elemento selezionato |
+| [[Canc]], [[Backspace]] | elimina l’elemento selezionato |
 | [[Ctrl]]+[[C]] | copia la selezione |
 | [[Ctrl]]+[[X]] | taglia la selezione |
 | [[Ctrl]]+[[V]] | incolla |
 | [[Ctrl]]+[[D]] | duplica la selezione |
 | [[Ctrl]]+[[Z]] | annulla |
+| [[Ctrl]]+[[Maiusc]]+[[Z]], [[Ctrl]]+[[Y]] | ripeti |
 | [[Ctrl]]+[[A]] | seleziona tutti i punti e le linee |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Maiusc]] | durante il disegno: aggancia la linea a incrementi di 15°; durante il trascinamento: vincola il movimento a un asse |

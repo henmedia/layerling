@@ -412,12 +412,13 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 | Tast | Virkning |
 | --- | --- |
 | [[Esc]] | legg fra deg notatverktøyet; ellers avslutt den påbegynte linjen, og legg så fra deg verktøyet (tilbake til {{ui:sketch.select}}), og tøm deretter utvalget |
-| [[Delete]] | slett det valgte elementet |
+| [[Delete]], [[Backspace]] | slett det valgte elementet |
 | [[Ctrl]]+[[C]] | kopier utvalget |
 | [[Ctrl]]+[[X]] | klipp ut utvalget |
 | [[Ctrl]]+[[V]] | lim inn |
 | [[Ctrl]]+[[D]] | dupliser utvalget |
 | [[Ctrl]]+[[Z]] | angre |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | gjør om |
 | [[Ctrl]]+[[A]] | velg alle punkter og linjer |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | mens du tegner: fest linjen i trinn på 15°; mens du drar: hold bevegelsen langs én akse |

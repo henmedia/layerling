@@ -412,12 +412,13 @@ Drzewo obok domu, postać na pstrokatym tle: tam, gdzie żaden kolor nie odróż
 | Klawisz | Działanie |
 | --- | --- |
 | [[Esc]] | odkłada narzędzie notatki; w przeciwnym razie kończy rysowaną linię, następnie odkłada narzędzie (powrót do {{ui:sketch.select}}), potem czyści zaznaczenie |
-| [[Delete]] | usuwa zaznaczony element |
+| [[Delete]], [[Backspace]] | usuwa zaznaczony element |
 | [[Ctrl]]+[[C]] | kopiuje zaznaczenie |
 | [[Ctrl]]+[[X]] | wycina zaznaczenie |
 | [[Ctrl]]+[[V]] | wkleja |
 | [[Ctrl]]+[[D]] | duplikuje zaznaczenie |
 | [[Ctrl]]+[[Z]] | cofa |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | ponawia |
 | [[Ctrl]]+[[A]] | zaznacza wszystkie punkty i linie |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | podczas rysowania: przyciąga linię co 15°, podczas przeciągania: utrzymuje ruch na jednej osi |

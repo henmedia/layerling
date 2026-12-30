@@ -412,12 +412,13 @@ Bir evin yanındaki ağaç, karmaşık bir arka plan önündeki bir figür gibi 
 | Tuş | İşlev |
 | --- | --- |
 | [[Esc]] | not aracını bırak; aksi halde çizilen çizgiyi bitir, etkin aracı bırak ({{ui:sketch.select}} aracına dön), ardından seçimi temizle |
-| [[Delete]] | seçili öğeyi sil |
+| [[Delete]], [[Backspace]] | seçili öğeyi sil |
 | [[Ctrl]]+[[C]] | seçimi kopyala |
 | [[Ctrl]]+[[X]] | seçimi kes |
 | [[Ctrl]]+[[V]] | yapıştır |
 | [[Ctrl]]+[[D]] | seçimi çoğalt |
 | [[Ctrl]]+[[Z]] | geri al |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | yinele |
 | [[Ctrl]]+[[A]] | tüm noktaları ve çizgileri seç |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | çizim sırasında: çizgiyi 15° adımlarla kilitle; sürükleme sırasında: hareketi tek eksende tut |

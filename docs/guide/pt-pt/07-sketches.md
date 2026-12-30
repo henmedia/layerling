@@ -412,12 +412,13 @@ A árvore ao lado de uma casa, uma figura diante de um fundo carregado — onde 
 | Tecla | Efeito |
 | --- | --- |
 | [[Esc]] | pousa a ferramenta de notas; caso contrário, termina a linha em curso, pousa a ferramenta atual (regressa a {{ui:sketch.select}}) e depois limpa a seleção |
-| [[Delete]] | elimina o elemento selecionado |
+| [[Delete]], [[Backspace]] | elimina o elemento selecionado |
 | [[Ctrl]]+[[C]] | copia a seleção |
 | [[Ctrl]]+[[X]] | corta a seleção |
 | [[Ctrl]]+[[V]] | cola |
 | [[Ctrl]]+[[D]] | duplica a seleção |
 | [[Ctrl]]+[[Z]] | desfaz |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | refaz |
 | [[Ctrl]]+[[A]] | seleciona todos os pontos e linhas |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | ao desenhar: encaixa a linha em passos de 15°; ao arrastar: mantém o movimento num só eixo |

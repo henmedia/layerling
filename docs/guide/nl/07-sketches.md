@@ -412,12 +412,13 @@ De boom naast een huis, een figuur voor een drukke achtergrond – waar geen kle
 | Toets | Werking |
 | --- | --- |
 | [[Esc]] | notitiegereedschap neerleggen; anders de begonnen lijn beëindigen, dan gereedschap neerleggen (terug naar {{ui:sketch.select}}), dan selectie opheffen |
-| [[Delete]] | geselecteerd element verwijderen |
+| [[Delete]], [[Backspace]] | geselecteerd element verwijderen |
 | [[Ctrl]]+[[C]] | selectie kopiëren |
 | [[Ctrl]]+[[X]] | selectie knippen |
 | [[Ctrl]]+[[V]] | plakken |
 | [[Ctrl]]+[[D]] | selectie dupliceren |
 | [[Ctrl]]+[[Z]] | ongedaan maken |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | opnieuw |
 | [[Ctrl]]+[[A]] | alle punten en lijnen selecteren |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | tijdens tekenen: lijn vastklikken in stappen van 15°; tijdens slepen: beweging op één as houden |

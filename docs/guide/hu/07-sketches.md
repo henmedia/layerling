@@ -412,12 +412,13 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | Billentyű | Hatás |
 | --- | --- |
 | [[Esc]] | a jegyzeteszköz letétele; különben a megkezdett vonal befejezése, aztán az eszköz letétele (vissza: {{ui:sketch.select}}), majd a kijelölés megszüntetése |
-| [[Delete]] | a kijelölt elem törlése |
+| [[Delete]], [[Backspace]] | a kijelölt elem törlése |
 | [[Ctrl]]+[[C]] | a kijelölés másolása |
 | [[Ctrl]]+[[X]] | a kijelölés kivágása |
 | [[Ctrl]]+[[V]] | beillesztés |
 | [[Ctrl]]+[[D]] | másolat a kijelölésről |
 | [[Ctrl]]+[[Z]] | visszavonás |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | mégis |
 | [[Ctrl]]+[[A]] | minden pont és vonal kijelölése |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |

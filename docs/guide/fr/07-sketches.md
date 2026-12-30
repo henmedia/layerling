@@ -412,12 +412,13 @@ L'arbre à côté d'une maison, une figure devant un fond chargé – là où au
 | Clé | Effet |
 | --- | --- |
 | [[Esc]] | reposer l'outil de note ; sinon terminer la ligne en cours, puis reposer l'outil (retour à {{ui:sketch.select}}), puis effacer la sélection |
-| [[Suppr]] | supprimer l'élément sélectionné |
+| [[Suppr]], [[Retour arrière]] | supprimer l'élément sélectionné |
 | [[Ctrl]]+[[C]] | copier la sélection |
 | [[Ctrl]]+[[X]] | couper la sélection |
 | [[Ctrl]]+[[V]] | coller |
 | [[Ctrl]]+[[D]] | dupliquer la sélection |
 | [[Ctrl]]+[[Z]] | annuler |
+| [[Ctrl]]+[[Maj]]+[[Z]], [[Ctrl]]+[[Y]] | rétablir |
 | [[Ctrl]]+[[A]] | sélectionner tous les points et toutes les lignes |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Maj]] | pendant le dessin : tracez la ligne par pas de 15° ; tout en faisant glisser : conserver le mouvement sur un axe |

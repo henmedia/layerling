@@ -412,12 +412,13 @@ Strom vedle domu, postava před neklidným pozadím – kde žádná barva neodd
 | Klávesa | Význam |
 | --- | --- |
 | [[Esc]] | odložení nástroje pro poznámky; jinak ukončení rozkreslené čáry, potom odložení nástroje (zpět na {{ui:sketch.select}}), pak zrušení výběru |
-| [[Delete]] | odstranění vybraného prvku |
+| [[Delete]], [[Backspace]] | odstranění vybraného prvku |
 | [[Ctrl]]+[[C]] | kopírování |
 | [[Ctrl]]+[[X]] | vyjmutí |
 | [[Ctrl]]+[[V]] | vložení |
 | [[Ctrl]]+[[D]] | duplikování |
 | [[Ctrl]]+[[Z]] | zpět |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | znovu |
 | [[Ctrl]]+[[A]] | výběr všech bodů a čar |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | kreslení po 15°, při přesunu omezení na jednu osu |

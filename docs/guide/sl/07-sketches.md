@@ -412,12 +412,13 @@ Drevo ob hiši, figura pred nemirnim ozadjem – kjer nobena barva ne loči obli
 | Tipka | Učinek |
 | --- | --- |
 | [[Esc]] | odloži orodje za opombe; sicer končaj začeto črto, odloži orodje (nazaj na {{ui:sketch.select}}), nato prekliči izbor |
-| [[Del]] | izbriši izbrani element |
+| [[Del]], [[Backspace]] | izbriši izbrani element |
 | [[Ctrl]]+[[C]] | kopiraj izbor |
 | [[Ctrl]]+[[X]] | izreži izbor |
 | [[Ctrl]]+[[V]] | prilepi |
 | [[Ctrl]]+[[D]] | podvoji izbor |
 | [[Ctrl]]+[[Z]] | razveljavi |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | uveljavi |
 | [[Ctrl]]+[[A]] | izberi vse točke in črte |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | pri risanju: črta se zaskoči v korakih po 15°; pri vlečenju: gibanje omejeno na eno os |

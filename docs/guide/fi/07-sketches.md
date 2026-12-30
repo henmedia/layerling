@@ -412,12 +412,13 @@ Puu talon vieressä tai hahmo kirjavaa taustaa vasten – kun väri ei erota muo
 | Näppäin | Toiminto |
 | --- | --- |
 | [[Esc]] | lopeta muistiinpanotyökalu; muuten päätä keskeneräinen viiva, poistu sitten työkalusta (takaisin työkaluun {{ui:sketch.select}}) ja tyhjennä sitten valinta |
-| [[Delete]] | poista valittu kohde |
+| [[Delete]], [[Backspace]] | poista valittu kohde |
 | [[Ctrl]]+[[C]] | kopioi valinta |
 | [[Ctrl]]+[[X]] | leikkaa valinta |
 | [[Ctrl]]+[[V]] | liitä |
 | [[Ctrl]]+[[D]] | monista valinta |
 | [[Ctrl]]+[[Z]] | kumoa |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | tee uudelleen |
 | [[Ctrl]]+[[A]] | valitse kaikki pisteet ja viivat |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | piirrettäessä: kohdista viiva 15° askelin; vedettäessä: pidä liike yhdellä akselilla |

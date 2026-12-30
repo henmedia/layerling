@@ -412,12 +412,13 @@ Copacul de lângă o casă, o siluetă în fața unui fundal aglomerat – acolo
 | Tastă | Efect |
 | --- | --- |
 | [[Esc]] | lasă jos instrumentul de notițe; altfel încheie linia începută, lasă jos instrumentul (înapoi la {{ui:sketch.select}}), apoi golește selecția |
-| [[Delete]] | șterge elementul selectat |
+| [[Delete]], [[Backspace]] | șterge elementul selectat |
 | [[Ctrl]]+[[C]] | copiază selecția |
 | [[Ctrl]]+[[X]] | taie selecția |
 | [[Ctrl]]+[[V]] | lipește |
 | [[Ctrl]]+[[D]] | duplică selecția |
 | [[Ctrl]]+[[Z]] | anulare |
+| [[Ctrl]]+[[Shift]]+[[Z]], [[Ctrl]]+[[Y]] | refacere |
 | [[Ctrl]]+[[A]] | selectează fiecare punct și fiecare linie |
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | la desenare: fixează linia în pași de 15°; la tragere: păstrează mișcarea pe o singură axă |
