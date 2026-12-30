@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "New shape: lattice tower",
+      "de": "Neue Form: Gittermast",
+      "da": "Ny form: gittermast"
+    },
+    "body": {
+      "en": "Building a model landscape with an antenna mast? The library now has a lattice tower in four parts: a section, a top with a sleeve for the antenna's pipe, a base plate and a top plate.\n\nPins on the legs go into holes under the next part. Print as many sections as you like and put the mast together as high as you need it.\n\nChoose three legs or four, and rungs, crosses or a zigzag between them.",
+      "de": "Du baust eine Modelllandschaft mit Antennenmast? In der Bibliothek gibt es jetzt einen Gittermast in vier Teilen: ein Mastschuss, eine Mastspitze mit Hülse für das Antennenrohr, eine Fußplatte und eine Kopfplatte.\n\nZapfen an den Beinen stecken in Löchern unter dem nächsten Teil. Drucke so viele Mastschüsse, wie du willst, und stecke den Mast so hoch zusammen, wie du ihn brauchst.\n\nWähle drei oder vier Beine und dazwischen Sprossen mit Schrägen, Kreuze oder ein Zickzack.",
+      "da": "Bygger du et modellandskab med en antennemast? Biblioteket har nu en gittermast i fire dele: en mastesektion, en topsektion med en muffe til antennens rør, en bundplade og en topplade.\n\nTappe på benene går ned i huller under den næste del. Print så mange mastesektioner, du vil, og sæt masten sammen, så høj du har brug for.\n\nVælg tre eller fire ben og trin, kryds eller zigzag mellem dem."
+    },
+    "guide": {
+      "section": "latticeTower"
+    },
+    "image": {
+      "file": "lattice-tower.jpg",
+      "width": 1200,
+      "height": 690
+    }
+  },
+  {
+    "title": {
       "en": "New shape: pipe fitting",
       "de": "Neue Form: Rohrfitting",
       "da": "Ny form: rørfitting"
