@@ -252,13 +252,14 @@ export function resizedRoundEdge(
   const other = found.find((entry) => Math.abs(entry.circle.radius - best.circle.radius) > reach);
   if (other && (best.off > before.radius * 0.25 || other.off < best.off * 2)) return null;
   if (beforePaths?.length && best.off > reach) {
-    const wasOtherRim = beforePaths.some((points) => {
-      if (!roundEdgeMeasure(points)?.full) return false;
+    const earlier = beforePaths.flatMap((points) => {
+      if (!roundEdgeMeasure(points)?.full) return [];
       const circle = circleOfEdgePoints(points)!;
-      if (circle.center.distanceTo(before.center) > reach || Math.abs(circle.normal.dot(before.normal)) < 0.999) return false;
-      return Math.abs(circle.radius - before.radius) > reach && Math.abs(circle.radius - best.circle.radius) <= reach;
+      if (circle.center.distanceTo(before.center) > reach || Math.abs(circle.normal.dot(before.normal)) < 0.999) return [];
+      return Math.abs(circle.radius - before.radius) > reach ? [circle.radius] : [];
     });
-    if (wasOtherRim) return null;
+    // Only when no new circle came: with both walls of a groove resized, one can take the size the other had.
+    if (found.every((entry) => earlier.some((radius) => Math.abs(radius - entry.circle.radius) <= reach))) return null;
   }
   return best;
 }

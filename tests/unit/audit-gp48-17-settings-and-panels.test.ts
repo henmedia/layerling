@@ -3,6 +3,8 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ensureLanguageLoaded, setLanguage } from "@/lib/i18n";
+import { installWheelForNumberFields } from "@/lib/wheelAnyField";
+import { MIN_BOOLEAN_TRIANGLE_LIMIT } from "@/lib/workplaneSettings";
 import { setLengthUnit } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { WheelStepField, WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
@@ -138,6 +140,12 @@ describe("GP48-17: WorkspaceSettingsModal, LidSplitCountsField, and tight-bend u
     expect(onWsChange).toHaveBeenLastCalledWith(expect.objectContaining({ booleanTriangleLimit: 500000 }));
     // As a number field it stepped by 10,000 with the arrow keys and the wheel; that stays.
     expect(boolInput.dataset.wheelStep).toBe("10000");
+    const removeWheel = installWheelForNumberFields(window);
+    act(() => { boolInput.focus(); setInputValue(boolInput, "20000"); });
+    for (let notch = 0; notch < 4; notch += 1) act(() => { boolInput.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true })); });
+    expect(Number(boolInput.value)).toBe(MIN_BOOLEAN_TRIANGLE_LIMIT);
+    removeWheel();
+    act(() => { setInputValue(boolInput, "500,000"); boolInput.blur(); });
     act(() => { boolInput.focus(); boolInput.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
     act(() => boolInput.blur());
     expect(onWsChange).toHaveBeenLastCalledWith(expect.objectContaining({ booleanTriangleLimit: 510000 }));

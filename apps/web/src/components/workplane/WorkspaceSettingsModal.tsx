@@ -1945,6 +1945,8 @@ export function WorkspaceSettingsModal({
                         type="text"
                         inputMode="numeric"
                         data-wheel-step={BOOLEAN_TRIANGLE_LIMIT_STEP}
+                        data-wheel-min={MIN_BOOLEAN_TRIANGLE_LIMIT}
+                        data-wheel-max={MAX_BOOLEAN_TRIANGLE_LIMIT}
                         value={customBooleanLimitDraft}
                         onFocus={(event) => focusTracked(event.currentTarget)}
                         onChange={(event) => {
@@ -2675,6 +2677,8 @@ export function WorkspaceSettingsModal({
                           type="text"
                           inputMode="numeric"
                           data-wheel-step={1}
+                          data-wheel-min={1}
+                          data-wheel-max={5000}
                           value={customHistoryDraft}
                           onFocus={(event) => focusTracked(event.currentTarget)}
                           onChange={(event) => {

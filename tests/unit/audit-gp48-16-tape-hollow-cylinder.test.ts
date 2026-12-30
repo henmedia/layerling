@@ -24,6 +24,11 @@ describe("tape measure on a cylinder: hollow removal vs resize, hollow, bevel an
     expect(resizedRoundEdge(ring(top, 18), plainCylinder, hollowedCylinder)).toBeNull();
   });
 
+  it("follows a groove's inner wall that takes the size its outer wall had", () => {
+    const groove = (inner: number, outer: number) => [ring(top, inner), ring(top, outer)];
+    expect(resizedRoundEdge(ring(top, 10), groove(12, 16), groove(10, 12))?.circle.radius).toBeCloseTo(12, 4);
+  });
+
   it("keeps a diameter measured on the outer rim when the hollow is removed", () => {
     expect(resizedRoundEdge(ring(top, 20), plainCylinder, hollowedCylinder)?.circle.radius).toBeCloseTo(20, 4);
   });
