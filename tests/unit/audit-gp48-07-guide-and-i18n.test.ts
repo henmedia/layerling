@@ -18,8 +18,8 @@ describe("audit gp48-07: guide 07-sketches shortcuts, DE panelScale cutout wordi
         tableRows.push(lines[i]);
       }
       expect(tableRows.length, `${lang}/07-sketches.md row count`).toBe(21);
-      expect(tableRows[1], `${lang}/07-sketches.md delete row has Backspace`).toMatch(/,\s*\[\[(?:Backspace|Rücktaste|Retroceso|Retour arrière|Backsteg)\]\]/);
-      expect(tableRows[7], `${lang}/07-sketches.md redo row has Ctrl+Shift+Z and Ctrl+Y`).toMatch(/\[\[(?:Ctrl|Strg)\]\]\+\[\[(?:Shift|Umschalt|Mayús|Maj|Maiusc|Skift)\]\]\+\[\[Z\]\],\s*\[\[(?:Ctrl|Strg)\]\]\+\[\[Y\]\]/);
+      expect(tableRows[1], `${lang}/07-sketches.md delete row has Backspace`).toMatch(/[,،]\s*\[\[(?:Backspace|Rücktaste|Retroceso|Retour arrière|Backsteg)\]\]/);
+      expect(tableRows[7], `${lang}/07-sketches.md redo row has Ctrl+Shift+Z and Ctrl+Y`).toMatch(/\[\[(?:Ctrl|Strg)\]\]\+\[\[(?:Shift|Umschalt|Mayús|Maj|Maiusc|Skift)\]\]\+\[\[Z\]\][,،]\s*\[\[(?:Ctrl|Strg)\]\]\+\[\[Y\]\]/);
     }
   });
 

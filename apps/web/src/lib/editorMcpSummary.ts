@@ -16,7 +16,7 @@ import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
 import { normalizeProfileBarClearance, normalizeProfileBarType, PROFILE_BAR_SLOT_TYPES, profileBarLayout } from "@/lib/profileBar";
 import { roundSideCount } from "@/lib/roundSideCount";
-import { eggSides, isParametricEgg } from "@/lib/eggPlan";
+import { eggHasOpenWall, eggSides, isParametricEgg } from "@/lib/eggPlan";
 import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { washerSizeFor } from "@/lib/washerSizes";
@@ -168,6 +168,10 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   // An egg says how many sides it is drawn with: halves that go into each other are never coarser than their size asks.
   if (isParametricEgg(shape)) {
     settings.sides = eggSides(shape);
+    // An open wall kept from halves means nothing on an egg in one piece, and the bridge would refuse it if sent back.
+    if (!eggHasOpenWall(shape)) {
+      for (const key of ["eggOpenWall", "eggOpenWallCell", "eggOpenWallWeb", "eggOpenWallSeed", "eggOpenWallSupportFree"]) delete settings[key];
+    }
     if (shape.sides === undefined) settings.sidesFollowSize = true;
   }
   // Ein Uebergang meldet seine Enden so, wie der Koerper sie zeigt, nicht wie sie gespeichert sind (#188).
