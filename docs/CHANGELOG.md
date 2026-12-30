@@ -82,6 +82,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **Patterned vases load their pattern for every tool (found in our own check):** Grouping, the face tools and the STEP export no longer miss the pattern of a vase that was just opened.
 - **Touch, pen and small screens (found in our own check):** A finger and a mouse or pen may be on the view at the same time. Resting your palm no longer blocks the pen in freehand drawing, a brush held above a body shows its full size, and a slider no longer jumps when you change from mouse to finger. When the system breaks off a drag of a note, a corner ruler or a measuring point, it goes back to where it was. On a phone the settings scroll as one page with every button in reach, and the view bar stays on the screen in landscape.
 - **Guide: the names as they stand in the program (found in our own check):** In many languages the guide now uses the exact names of buttons and settings, the names of the keys on your keyboard and the decimal sign of the language. Counts read right in Arabic, Czech, Polish and French.
+- **Export window: LYL comes first:** layerling's own design format, the file that keeps a design editable, stood second to last among the formats and was easily overlooked. It is now the first button. The window still opens with the format you used last, or with STL the first time.
 
 ## 1.218.0
 
