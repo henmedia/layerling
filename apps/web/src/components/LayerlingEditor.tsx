@@ -509,7 +509,7 @@ import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/c
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
-import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
+import { calledOffRefusalLasts, exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { raisedTriangleLimit, withLooseHoleHint } from "@/lib/triangleLimitNotice";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, buildLoosePieceHoleShapesOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, punchPlanWithFilledLooseOffThread, sectionMeshesOffThread, simplifiedMeshShapeOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, verifyCutLooseCandidateOffThread, warmGeometryWorker, wholeOnThePage } from "@/lib/geometryWorker";
@@ -13602,8 +13602,7 @@ export function LayerlingEditor({
     const previewResponse = await asked.then((answer) => (fromOutlines && answer.type === "preview" && answer.indices.length === 0 ? fromOutlines : answer)).catch(async (error: unknown) => {
       if (error instanceof HollowCalledOff) throw error;
       if (isCalledOff()) {
-        // "Too thick" for a body the kernel has exactly is no reason for the mesh: remembered, it would send it there.
-        if (!offset && !outward && offersMeshHollow(shape) && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody && shape.importedMesh ? [] : [TOO_THICK_MESSAGE])].some((message) => error.message.includes(message))) {
+        if (!offset && !outward && offersMeshHollow(shape) && calledOffRefusalLasts(shape, error)) {
           kernelRefusalsRef.current.add(shape, thickness, openings, ask, { message: error.message });
         }
         throw new HollowCalledOff();
@@ -13684,8 +13683,7 @@ export function LayerlingEditor({
       if (error instanceof HollowCalledOff) throw error;
       const refusal = !extras.outward && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message));
       if (extras.wanted?.aborted || extras.hardCancel?.aborted) {
-        const exactTooThick = refusal && Boolean(shape.importedMesh) && (Boolean(shape.cadBrep) || exactBehindMesh(shape)) && error.message.includes(TOO_THICK_MESSAGE);
-        if (refusal && !exactTooThick) refusals.add(shape, thickness, openings, ask, { message: error.message });
+        if (!extras.outward && calledOffRefusalLasts(shape, error)) refusals.add(shape, thickness, openings, ask, { message: error.message });
         throw new HollowCalledOff();
       }
       if (error instanceof HollowGridRefusal || !(error instanceof Error)) throw error;

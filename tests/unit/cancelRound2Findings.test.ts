@@ -689,6 +689,23 @@ describe("Round 2 findings: cancel while calculating", () => {
     expect(errorEl()?.textContent).toMatch(/thinner wall/);
   });
 
+  it("9b: only a refusal that means the same next time is remembered: 'too thick' never for a body the kernel has exactly, a group included", async () => {
+    const { calledOffRefusalLasts } = await import("@/lib/meshHollow");
+    const { CANNOT_HOLLOW_MESSAGE } = await import("@/lib/shellLimits");
+    const importedMesh = { positions: [...cubePositions], normals: [...cubeNormals], indices: [...cubeIndices] };
+    const body = (own: object) => ({ id: "b", kind: "mesh", x: 0, z: 0, elevation: 0, rotation: 0, width: 20, depth: 20, height: 20, ...own }) as unknown as WorkplaneShape;
+    const child = body({ id: "c", kind: "box" });
+    const tooThick = new Error(TOO_THICK_MESSAGE);
+    const cannot = new Error(CANNOT_HOLLOW_MESSAGE);
+    for (const exact of [body({ importedMesh, cadBrep: "B" }), body({ importedMesh, cadBrep: "B", groupedShapes: [child] })]) {
+      expect(calledOffRefusalLasts(exact, tooThick)).toBe(false);
+      expect(calledOffRefusalLasts(exact, cannot)).toBe(true);
+    }
+    // A mesh and nothing behind it goes to the mesh in any case; a box is asked by its measures.
+    for (const other of [body({ importedMesh }), body({ kind: "box" })]) expect(calledOffRefusalLasts(other, tooThick)).toBe(true);
+    expect(calledOffRefusalLasts(body({ importedMesh }), new Error("open or non-manifold"))).toBe(false);
+  });
+
   it("10: the history view opened while the lid is made again says that edits are blocked", async () => {
     seen.fakeLid = true;
     const { LayerlingEditor } = await import("@/components/LayerlingEditor");

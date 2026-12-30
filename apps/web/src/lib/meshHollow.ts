@@ -346,6 +346,16 @@ export function kernelGaveUpHollowing(error: unknown, mesh = false) {
   return error instanceof Error && [...KERNEL_GAVE_UP, ...(mesh ? ["The walls cannot be this thick for this body"] : [])].some((text) => error.message.includes(text));
 }
 
+/**
+ * Whether a refusal that came back after nobody waited for it may be remembered (KernelRefusals): remembered, a body drawn
+ * as a mesh goes to the mesh the next time. "Too thick" for one the kernel has exactly is a real answer and stays with it.
+ */
+export function calledOffRefusalLasts(shape: WorkplaneShape, error: unknown): error is Error {
+  if (!(error instanceof Error)) return false;
+  if (error.message.includes(CANNOT_HOLLOW_MESSAGE)) return true;
+  return error.message.includes(TOO_THICK_MESSAGE) && !(shape.importedMesh && (shape.cadBrep || exactBehindMesh(shape)));
+}
+
 /** The triangles of the body with walls `wall` thick, grown inward, and the sides asked for open, in world coordinates. */
 export async function meshHollowPositions(shape: WorkplaneShape, wall: number, openSides: readonly ShellSide[], { levels, edges, floor, gridPoints }: MeshHollowHow = {}, runtime?: ManifoldToplevel): Promise<MeshHollowResult> {
   const mesh = meshForShape(shape);
