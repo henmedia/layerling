@@ -13,7 +13,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { getLanguage, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { displayShapeName, hasOwnShapeName } from "@/lib/shapeCatalog";
-import { stepSourceForShape } from "@/lib/stepExport";
+import { stepSourceForShape } from "@/lib/stepSource";
 import { withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import {
   hasMatchingPart as partMatchesSearch,

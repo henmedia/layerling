@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { plateOfShape, type PlateWorkspace } from "@/lib/buildPlates";
 import { displayShapeName, hasOwnShapeName } from "@/lib/shapeCatalog";
-import { stepSourceForShape } from "@/lib/stepExport";
+import { stepSourceForShape } from "@/lib/stepSource";
 import type { WorkplaneShape } from "@/types/layerling";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

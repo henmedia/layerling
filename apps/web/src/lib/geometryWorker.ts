@@ -35,10 +35,10 @@ import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
 import { buildSectionMeshes, packSectionMeshes, unpackSectionMeshes, type PackedSectionMeshes, type SectionMeshesResult } from "@/lib/sectionMeshes";
 import type { SectionShellResult } from "@/lib/sectionShell";
 import { openWallPositions, packOpenWallMesh, type OpenWallResult, type ShellOpenWall } from "@/lib/shellOpenWall";
-import { simplifyTrianglePositions, type SimplifiedMesh, type SimplifyOptions } from "@/lib/meshSimplify";
-import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
-import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
-import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
+import type { SimplifiedMesh, SimplifyOptions } from "@/lib/meshSimplify";
+import type { ObjImportResult } from "@/lib/objImport";
+import type { MeshPlacement, StlReadOptions } from "@/lib/stlImport";
+import type { StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
 import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -810,7 +810,7 @@ export function lidRoomsOffThread(targets: readonly WorkplaneShape[], signal?: A
  * nothing of its own.
  */
 export function importedShapeFromStlOffThread(fileName: string, buffer: ArrayBuffer, options: StlReadOptions = {}): Promise<WorkplaneShape> {
-  return runGeometryTask("stl", { fileName, buffer, options }, async () => importedShapeFromStl(fileName, buffer, options), () => {
+  return runGeometryTask("stl", { fileName, buffer, options }, async () => (await loadRepairing(() => import("@/lib/stlImport"))).importedShapeFromStl(fileName, buffer, options), () => {
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);
 }
@@ -820,7 +820,7 @@ export function importedShapeFromStlOffThread(fileName: string, buffer: ArrayBuf
  * every part in one go, and a file of 390 parts held the page for over 4 seconds. The import window shows its progress.
  */
 export function importedShapesFromStepOffThread(fileName: string, buffer: ArrayBuffer): Promise<StepFileImport> {
-  return runGeometryTask("step", { fileName, buffer }, async () => importedShapesFromStepFile(fileName, buffer), () => {
+  return runGeometryTask("step", { fileName, buffer }, async () => (await loadRepairing(() => import("@/lib/stepFileImport"))).importedShapesFromStepFile(fileName, buffer), () => {
     // A file the kernel gets stuck on (a damaged one, #286) says so, not "fewer or simpler objects".
     throw new Error(t("status.importStepTimedOut", { minutes: Math.round(GEOMETRY_WORKER_TIMEOUT_MS / 60_000) }));
   }, undefined, true);
@@ -878,7 +878,7 @@ export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[],
 
 /** An OBJ file read off the page (importedShapesFromObj in lib/objImport.ts). */
 export function importedShapesFromObjOffThread(fileName: string, text: string, mtlSources: readonly string[], placement: MeshPlacement = {}): Promise<ObjImportResult> {
-  return runGeometryTask("obj", { fileName, text, mtlSources: [...mtlSources], placement }, async () => importedShapesFromObj(fileName, text, mtlSources, placement), () => {
+  return runGeometryTask("obj", { fileName, text, mtlSources: [...mtlSources], placement }, async () => (await loadRepairing(() => import("@/lib/objImport"))).importedShapesFromObj(fileName, text, mtlSources, placement), () => {
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);
 }
@@ -941,7 +941,7 @@ export function exportSolidVolumeOffThread(source: readonly WorkplaneShape[]): P
  * before through `signal`. The panel shows its own progress.
  */
 export function simplifyTrianglePositionsOffThread(positions: ArrayLike<number>, target: number, signal?: AbortSignal, options: SimplifyOptions = {}): Promise<SimplifiedMesh> {
-  return runGeometryTask("simplify", { positions: Array.isArray(positions) ? positions : Array.from(positions), target, options }, () => simplifyTrianglePositions(positions, target, options), () => {
+  return runGeometryTask("simplify", { positions: Array.isArray(positions) ? positions : Array.from(positions), target, options }, async () => (await loadRepairing(() => import("@/lib/meshSimplify"))).simplifyTrianglePositions(positions, target, options), () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, true);
 }
@@ -1020,7 +1020,7 @@ let simplifySourceCounter = 0;
  * lets the mesh go when the panel closes.
  */
 export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, target: number, signal?: AbortSignal, options: SimplifyOptions = {}): Promise<SimplifiedMesh> {
-  const onPage = () => simplifyTrianglePositions(positions, target, options);
+  const onPage = async () => (await loadRepairing(() => import("@/lib/meshSimplify"))).simplifyTrianglePositions(positions, target, options);
   const timedOut = (): SimplifiedMesh | { missing: true } => {
     throw new Error(t("status.computeTimedOut"));
   };
