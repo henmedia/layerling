@@ -214,10 +214,24 @@ AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事�
 
 1. 在視窗中選擇 {{ui:threadInsert.size}}：M2 至 M8、較短的 M3、M4 和 M5，或 1/4-20。選 {{ui:threadInsert.custom}} 時，輸入孔徑和嵌件長度；孔周圍必須保留的壁厚由孔徑決定。視窗會顯示孔的直徑和深度以及這個壁厚。
 2. 點擊零件上的位置。平面可以，圓柱或圓管的外側壁也可以；其他曲面會被拒絕並給出提示。圓環顯示孔：當零件在孔旁的壁厚和孔後的深度都滿足嵌件的需要時為綠色，其中任何一項不足時為紅色。紅色會說明是哪一項、差多少，以及孔周圍的零件需要多寬。
-3. 在零件上拖曳即可移動圓環，也可以在 {{ui:threadInsert.position}} 下輸入到平面左邊緣和下邊緣的距離。{{ui:threadInsert.center}} 會把它放到面的中心，紫色標記顯示該中心。每次移動都會重新量測。 {{ui:threadInsert.corner}} 選擇距離從哪個角算起，{{ui:threadInsert.allCorners}} 會依這些距離在四個角各做一個。{{ui:magnetPocket.title}} 視窗也有這兩項；四個都做時，與該面相接的零件不會得到凹槽。
+3. 在零件上拖曳即可移動圓環，也可以在 {{ui:threadInsert.position}} 下輸入到平面左邊緣和下邊緣的距離。{{ui:threadInsert.center}} 會把它放到面的中心，紫色標記顯示該中心。每次移動都會重新量測。{{ui:threadInsert.corner}} 選擇距離從哪個角算起。要做不只一個孔，請看下一節。
 4. {{ui:threadInsert.repick}} 可選擇另一個位置，[[Esc]] 關閉工具。只有 {{ui:threadInsert.apply}} 才會製作孔，而且只在圓環為綠色的位置。之後工具仍在零件上保持開啟，下一次點擊就開始下一個孔；{{ui:threadInsert.done}} 關閉工具。如果開啟時沒有選取任何東西，工具會等你點擊零件。
 
 這個孔是與實體群組的一般孔形狀，就像孔陣列的孔一樣，CAD 核心會把它切成真正的圓柱，所以孔壁是精確的。{{ui:editor.tool.ungroup}} 會再次釋放這個孔。孔的深度等於嵌件的長度，並略微伸出面外，以便乾淨地開口。AI 可以透過 MCP 橋接使用 `layerling_thread_insert` 完成同樣的事（參見 [AI 與 MCP](chapter:ai-with-mcp) 一章）。
+
+## 一次做多個孔
+
+{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 視窗一開始只做一個孔。在 {{ui:spots.arrangement}} 中，可以用你點擊的位置為基準一次排好幾個，平面可以，圓柱或圓管的外側壁也可以：
+
+- **{{ui:spots.arrangement.row}}：** 設定孔數。{{ui:spots.row.by.edges}} 把孔均分在面的兩側邊緣之間，{{ui:spots.row.by.spacing}} 設定孔與孔相距多遠。在你另選 {{ui:spots.row.angle}} 之前，這一列沿著面較長的方向排列。
+- **{{ui:spots.arrangement.circle}}：** 可以圍繞你點擊的位置、{{ui:spots.circle.center.face}} 或 {{ui:spots.circle.center.round}} 排列。在圓環上，隨便點一下就夠了：圓會對準圓環的中心，並從環壁的正中間穿過。{{ui:spots.circle.span}} 小於 360° 時就是一段圓弧。
+- **{{ui:spots.arrangement.edge}}：** 與邊緣保持相同的距離排一整圈，例如用於圓角盒子的蓋子；可以依數量或依間距來排，也可以讓每個角上都有一個孔。
+- **{{ui:threadInsert.allCorners}}：** 四個角各做一個，距離與你點擊的位置相同。
+- **{{ui:spots.arrangement.round}}：** 在圓柱或圓管上，孔繞著側壁排一圈，全都朝向軸線。
+
+製作之前，每個位置都會用圓環標出：綠色表示放得下，紅色表示放不下；視窗會依紅色圓環旁邊的編號說明原因。只要有一處是紅色，就一個都不做；勾選 {{ui:spots.leaveOut}} 後，會做出其餘的孔。{{ui:spots.side}} 會把這些孔再做一遍：{{ui:spots.side.opposite}} 做在第一組孔的正後方，{{ui:spots.side.faces}} 做在你點擊的每個面上，到所選角的距離保持不變。所有的孔算作一個步驟，復原一次就會全部取消。一次做多個磁鐵槽時，與該面相接的零件不會得到凹槽。
+
+![圓環壁上的四個螺紋嵌件：點一下，就會給出圓心和直徑的建議值。](shot:several-holes)
 
 ## 磁鐵槽
 
@@ -231,6 +245,20 @@ AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事�
 ![磁鐵槽視窗：圓環標出磁鐵的位置，上面的透明圓柱體也會得到同樣的槽。](shot:magnet-pocket)
 
 每個槽都是普通的孔，與它的零件組成群組；{{ui:editor.tool.ungroup}} 可以把它釋放出來。壓入磁鐵前，先把每對合在一起確認相吸，並標出朝外的一面。分割工具也提供磁鐵作為連接件。AI 也可以透過 `layerling_magnet_pocket` 完成同樣的操作（見章節 [AI 與 MCP](chapter:ai-with-mcp)）。
+
+## 鑽孔治具
+
+要用螺絲把列印件鎖在木頭或金屬上，那上面也得有同樣的孔。{{ui:drillJig.title}} 是一塊列印出來、帶導引孔的板子：把它放在工件（要鑽孔的木頭或金屬）上，它會把鑽頭引到正確的位置，並讓鑽頭保持垂直。用來做治具的零件不會改變。如果只是想在木板上鑽孔，就畫一個和木板一樣大的長方體，再用它來做治具。
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. 選取一個實體，打開形狀庫，在 {{ui:library.section.holes}} 下點擊 {{ui:drillJig.title}}，然後點擊治具要貼著的面。如果這個面上有圓孔，治具就會採用這些孔，不管是螺紋嵌件孔、孔陣列、你自己放的孔，還是匯入零件上的孔；{{ui:drillJig.source.spots}} 則可以另外排孔，排列方式與上文相同。螺紋嵌件視窗裡有 {{ui:drillJig.fromSpots}}，點擊後會帶著那裡排好的位置開啟治具。
+2. 在 {{ui:drillJig.use}} 中選擇孔要用來做什麼，{{ui:drillJig.size}} 會設好對應的鑽頭，適用於 M2 至 M8、#4-40 至 5/16-18 以及常見的木螺絲。{{ui:drillJig.use.own}} 可以使用任何鑽頭。勾選 {{ui:drillJig.bushing}} 後，導引孔會做成可以壓入鋼製襯套的尺寸；視窗會標明與你的鑽頭相配的襯套。
+3. {{ui:drillJig.stop}} 只列出適合這個面的方式：扣住一條或兩條邊的擋邊、插入圓形開口的定位銷，或者套在圓盤外面的圍邊。{{ui:drillJig.marks}} 會加上細線和缺口，方便把治具對準畫在工件上的十字線。
+4. {{ui:drillJig.thickness}} 是鑽頭受到引導的長度，至少取鑽頭直徑的兩倍，才能鑽得直。{{ui:drillJig.label}} 把規格刻在頂面；夾具搆不到時，可以用 {{ui:drillJig.screws}} 來固定治具。其餘設定在 {{ui:supportRib.more}} 下。
+5. {{ui:drillJig.apply}} 會把治具放在零件旁邊，方向正好不需支撐就能列印。
+
+在圓管的側壁上，治具呈鞍形；如果孔繞圓管一圈，治具就是套在管端的套筒。第一次列印出來後，先用鑽頭試一下：如果太緊，就把 {{ui:drillJig.play}} 調大一點。治具是由長方體和圓柱體組成的一般群組，在 STEP 檔案中同樣是精確的，用 {{ui:editor.tool.ungroup}} 就能把它拆開。AI 可以用 `layerling_drilling_jig` 製作治具（參見 [AI 與 MCP](chapter:ai-with-mcp) 一章）。
 
 ## 將面推出或推入
 

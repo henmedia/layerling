@@ -214,10 +214,24 @@ O inserție filetată termică se presează într-o piesă de plastic cu un letc
 
 1. Alege {{ui:threadInsert.size}} în fereastră: de la M2 la M8, cele scurte M3, M4 și M5, sau 1/4-20. Cu {{ui:threadInsert.custom}} tastezi diametrul găurii și lungimea inserției; peretele care trebuie să rămână în jurul găurii rezultă din diametru. Fereastra arată diametrul și adâncimea găurii și acel perete.
 2. Fă clic pe locul de pe piesă. O față plană funcționează, la fel și peretele exterior al unui cilindru sau tub; orice altă curbă este refuzată cu un indiciu. Un inel arată gaura: verde unde piesa are peretele de lângă gaură și adâncimea din spatele ei de care are nevoie inserția, roșu unde una dintre ele lipsește. Roșul spune care și cu cât, și cât de lată trebuie să fie piesa în jurul găurii.
-3. Mută inelul trăgându-l peste piesă sau tastează la {{ui:threadInsert.position}} distanța față de marginea stângă și de cea de jos a unei fețe plane. {{ui:threadInsert.center}} îl pune în mijlocul feței, unde îl arată marcajul violet. Fiecare mutare este măsurată din nou. {{ui:threadInsert.corner}} alege colțul de la care se numără distanțele, iar {{ui:threadInsert.allCorners}} face câte unul în fiecare dintre cele patru colțuri la aceste distanțe. Fereastra {{ui:magnetPocket.title}} le are și ea pe amândouă; acolo piesa care atinge fața nu primește buzunar când se fac toate patru.
+3. Mută inelul trăgându-l peste piesă sau tastează la {{ui:threadInsert.position}} distanța față de marginea stângă și de cea de jos a unei fețe plane. {{ui:threadInsert.center}} îl pune în mijlocul feței, unde îl arată marcajul violet. Fiecare mutare este măsurată din nou. {{ui:threadInsert.corner}} alege colțul de la care se numără distanțele. Pentru mai multe găuri, vezi secțiunea următoare.
 4. {{ui:threadInsert.repick}} alege alt loc, iar [[Esc]] închide unealta. Doar {{ui:threadInsert.apply}} face gaura și doar unde inelul este verde. Apoi unealta rămâne deschisă pe piesă, așa că următorul clic începe următoarea gaură; {{ui:threadInsert.done}} o închide. Deschisă fără nimic selectat, unealta așteaptă să faci clic pe piesă.
 
 Gaura este o formă obișnuită de gaură grupată cu corpul, ca găurile modelului de găuri, iar nucleul CAD o taie ca un cilindru adevărat, deci alezajul este exact. {{ui:editor.tool.ungroup}} eliberează din nou gaura. Este adâncă cât este de lungă inserția și iese puțin din față, ca să se deschidă curat. O inteligență artificială poate face același lucru prin puntea MCP cu `layerling_thread_insert` (vezi capitolul [AI cu MCP](chapter:ai-with-mcp)).
+
+## Mai multe găuri deodată
+
+Ferestrele {{ui:threadInsert.title}} și {{ui:magnetPocket.title}} fac la început o singură gaură. La {{ui:spots.arrangement}} poți pune mai multe, pornind de la locul pe care ai făcut clic, pe o față plană sau pe peretele exterior al unui cilindru sau tub:
+
+- **{{ui:spots.arrangement.row}}:** setează câte. {{ui:spots.row.by.edges}} le distribuie între muchiile feței, {{ui:spots.row.by.spacing}} stabilește la ce distanță stau una de alta. Rândul merge pe direcția mai lungă a feței până alegi altceva la {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** în jurul locului ales, al centrului feței ({{ui:spots.circle.center.face}}) sau al centrului muchiei ei ({{ui:spots.circle.center.round}}). La un inel ajunge un clic oriunde: cercul ia mijlocul inelului și trece prin mijlocul peretelui lui. {{ui:spots.circle.span}} sub 360° dă un arc.
+- **{{ui:spots.arrangement.edge}}:** de jur împrejur, la aceeași distanță de muchie, de exemplu pentru capacul unei cutii cu colțuri rotunjite, după număr sau după distanță, dacă vrei cu câte o gaură în fiecare colț.
+- **{{ui:threadInsert.allCorners}}:** la aceleași distanțe ca locul ales.
+- **{{ui:spots.arrangement.round}}:** la un cilindru sau tub, găurile merg în jurul peretelui și sunt toate orientate spre axa lui.
+
+Un inel marchează fiecare loc înainte să se facă ceva: verde înseamnă că se potrivește, roșu că nu, iar fereastra spune motivul pentru numerele de lângă inelele roșii. Un singur loc roșu le oprește pe toate; bifează {{ui:spots.leaveOut}} ca să le faci pe celelalte. {{ui:spots.side}} repetă găurile: {{ui:spots.side.opposite}} le pune chiar în spatele primelor, {{ui:spots.side.faces}} le pune pe fiecare față pe care faci clic, la aceleași distanțe față de colțul ales. Toate găurile sunt un singur pas, deci o singură anulare le scoate pe toate. Când faci mai multe locașuri pentru magneți, piesa care atinge fața nu primește niciunul.
+
+![Patru inserții filetate în peretele unui inel: un singur clic propune mijlocul și diametrul cercului.](shot:several-holes)
 
 ## Locaș pentru magnet
 
@@ -231,6 +245,20 @@ Pictorii de figurine pun magneți rotunzi mici în îmbinările unei figurine di
 ![Fereastra locașului pentru magnet: inelul arată locul magnetului, iar cilindrul transparent de deasupra primește același locaș.](shot:magnet-pocket)
 
 Fiecare locaș este o gaură obișnuită grupată cu piesa lui, ca gaura inserției filetate, iar {{ui:editor.tool.ungroup}} o eliberează din nou. Înainte de a presa magneții, pune fiecare pereche împreună astfel încât să se atragă și marchează partea care privește în afară, altfel un magnet ajunge cu fața greșită. Pentru a da imediat magneți celor două jumătăți ale unei piese pe care o împarți, unealta de împărțire îi are ca element de îmbinare (vezi capitolul despre corpuri și găuri). O inteligență artificială poate face același lucru prin puntea MCP cu `layerling_magnet_pocket` (vezi capitolul [AI cu MCP](chapter:ai-with-mcp)).
+
+## Șablon de găurire
+
+Ca să înșurubezi o piesă printată pe lemn sau metal, trebuie să dai și acolo aceleași găuri. Un {{ui:drillJig.title}} este o placă printată cu găuri de ghidare: îl așezi pe piesa de găurit, iar el duce burghiul la locul potrivit și îl ține drept. Piesa după care îl faci rămâne neschimbată. Dacă vrei doar să găurești o scândură, desenează o cutie de mărimea scândurii și fă șablonul după ea.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Selectează un corp, deschide biblioteca de forme și fă clic pe {{ui:drillJig.title}} la {{ui:library.section.holes}}. Apoi fă clic pe fața pe care se așază șablonul. Dacă fața are găuri rotunde, șablonul le ia pe acelea, fie că sunt inserții filetate, un model de găuri, găuri puse de mână sau cele ale unei piese importate; {{ui:drillJig.source.spots}} pune altele, în aceleași aranjamente ca mai sus. Fereastra inserției filetate are {{ui:drillJig.fromSpots}}, care deschide șablonul cu locurile aranjate acolo.
+2. {{ui:drillJig.use}} spune la ce folosește gaura, iar {{ui:drillJig.size}} setează burghiul pentru ea, de la M2 la M8, de la #4-40 la 5/16-18 și pentru șuruburile obișnuite pentru lemn. {{ui:drillJig.use.own}} acceptă orice burghiu. Cu {{ui:drillJig.bushing}}, găurile de ghidare sunt făcute pentru bucșe de oțel pe care le presezi în ele; fereastra îți spune care se potrivește burghiului tău.
+3. {{ui:drillJig.stop}} oferă ce se potrivește feței: opritoare care coboară peste una sau două muchii, un cep pentru o deschidere rotundă sau un guler care cuprinde un disc. {{ui:drillJig.marks}} adaugă linii fine și crestături, ca să așezi șablonul pe o cruce trasată pe piesa de găurit.
+4. {{ui:drillJig.thickness}} este lungimea pe care este ghidat burghiul; cel puțin dublul diametrului său îl ține drept. {{ui:drillJig.label}} scrie mărimea pe partea de sus, iar cu {{ui:drillJig.screws}} fixezi șablonul acolo unde nu ajunge o clemă. Restul se află la {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} pune șablonul lângă piesă, așa cum se printează fără suporturi.
+
+Pe peretele unei țevi, șablonul este o șa, iar când găurile merg în jurul țevii, un manșon care se trage peste capătul ei. Încearcă burghiul în prima printare: dacă intră prea strâns, mărește puțin {{ui:drillJig.play}}. Șablonul este un grup obișnuit de cutii și cilindri, exact și într-un fișier STEP, iar {{ui:editor.tool.ungroup}} îl desface. O inteligență artificială face unul cu `layerling_drilling_jig` (vezi capitolul [AI cu MCP](chapter:ai-with-mcp)).
 
 ## Împingerea unei fețe în afară sau înăuntru
 

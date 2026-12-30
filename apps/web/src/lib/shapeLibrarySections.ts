@@ -26,7 +26,7 @@ export type ShapeLibraryPanelSectionId = ShapeLibraryExtraSectionId | ShapeLibra
 export type ShapeLibraryFoldableSectionId = "recent" | "favorites" | ShapeLibrarySectionId;
 
 /** Library entries that open a tool on the selected body instead of adding a shape, so they cannot be favourites. */
-export const LIBRARY_TOOL_IDS: ReadonlySet<string> = new Set(["threadInsert", "magnetPocket"]);
+export const LIBRARY_TOOL_IDS: ReadonlySet<string> = new Set(["threadInsert", "magnetPocket", "drillJig"]);
 
 export type LibraryShape = { id: string; name: string };
 export type ShapeLibrarySection<T extends LibraryShape> = { id: ShapeLibrarySectionId; shapes: T[] };

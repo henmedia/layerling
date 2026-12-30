@@ -417,6 +417,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   onThreadInsert,
   threadInsertActive,
   onMagnetPocket,
+  onDrillJig,
   canHolePattern,
   onFaceTool,
   faceToolActive,
@@ -660,6 +661,8 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   threadInsertActive: boolean;
   /** The magnet pocket tool: the thread insert's spot and check, for a magnet's pocket (magnetPocketGeometry.ts). */
   onMagnetPocket: () => void;
+  /** The drilling jig: a printed plate that guides the drill, from the same spots or a face's own holes (drillJig.ts). */
+  onDrillJig: () => void;
   canHolePattern: boolean;
   onFaceTool: () => void;
   faceToolActive: boolean;
@@ -976,6 +979,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
       // "Recently used" as a shape put in is.
       if (canHolePattern || threadInsertActive || !hasSelection) {
         if (shape.id === "magnetPocket") onMagnetPocket();
+        else if (shape.id === "drillJig") onDrillJig();
         else onThreadInsert();
         storeRecentShape(shape.id);
         closeShapesAfterPick();

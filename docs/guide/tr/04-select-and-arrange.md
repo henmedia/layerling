@@ -214,10 +214,24 @@ Isıl dişli burç, plastik bir parçaya lehim havyası ile bastırılır ve vid
 
 1. Pencerede {{ui:threadInsert.size}} seçin: M2'den M8'e, kısa M3, M4 ve M5 ya da 1/4-20. {{ui:threadInsert.custom}} ile delik çapını ve burcun uzunluğunu kendiniz yazarsınız; deliğin etrafında kalması gereken duvar kalınlığı çaptan otomatik hesaplanır. Pencere deliğin çapını, derinliğini ve bu duvar kalınlığını gösterir.
 2. Parça üzerindeki noktaya tıklayın. Düz bir yüzey çalışır; bir silindirin veya borunun dış duvarı da çalışır; diğer tüm kavisli yüzeyler bir uyarı ile reddedilir. Bir halka deliği gösterir: parçada deliğin yanında gereken duvar ve arkasında burcun ihtiyaç duyduğu derinlik varsa yeşil, bunlardan biri yetersizse kırmızı olur. Kırmızı olduğunda hangisinin ne kadar eksik olduğunu ve parçanın deliğin etrafında ne kadar geniş olması gerektiğini söyler.
-3. Parça üzerinde sürükleyerek halkayı taşıyın veya düz bir yüzeyin sol ve alt kenarından olan mesafeyi {{ui:threadInsert.position}} altına yazın. {{ui:threadInsert.center}}, mor işaretin gösterdiği yüzeyin ortasına yerleştirir. Her hareket yeniden ölçülür. {{ui:threadInsert.corner}} uzaklıkların hangi köşeden sayılacağını seçer, {{ui:threadInsert.allCorners}} ise dört köşenin her birine bu uzaklıklarda bir tane yapar. {{ui:magnetPocket.title}} penceresinde de ikisi vardır; dördü de yapıldığında yüzeye değen parça cep almaz.
+3. Parça üzerinde sürükleyerek halkayı taşıyın veya düz bir yüzeyin sol ve alt kenarından olan mesafeyi {{ui:threadInsert.position}} altına yazın. {{ui:threadInsert.center}}, mor işaretin gösterdiği yüzeyin ortasına yerleştirir. Her hareket yeniden ölçülür. {{ui:threadInsert.corner}}, uzaklıkların hangi köşeden sayılacağını seçer. Birden fazla delik için sonraki bölüme bakın.
 4. {{ui:threadInsert.repick}} başka bir nokta seçer ve [[Esc]] aracı kapatır. Yalnızca {{ui:threadInsert.apply}} deliği oluşturur ve bu yalnızca halka yeşilken yapılabilir. Ardından araç parça üzerinde açık kalır, böylece sonraki tıklama sonraki deliği başlatır; {{ui:threadInsert.done}} aracı kapatır. Hiçbir şey seçili değilken açılırsa araç, parçaya tıklamanızı bekler.
 
 Delik, tıpkı delik deseninin delikleri gibi gövdeyle gruplanmış sıradan bir delik şeklidir ve CAD çekirdeği bunu gerçek bir silindir olarak keser, böylece delik tam ölçüde olur. {{ui:editor.tool.ungroup}} deliği tekrar serbest bırakır. Delik, burcun uzunluğu kadar derindir ve temiz açılması için yüzeyden biraz dışarı taşar. Bir yapay zeka da MCP köprüsü üzerinden `layerling_thread_insert` ile aynı işlemi yapabilir (bkz. [MCP ile Yapay Zeka](chapter:ai-with-mcp) bölümü).
+
+## Bir kerede birkaç delik
+
+{{ui:threadInsert.title}} ve {{ui:magnetPocket.title}} pencereleri başlangıçta tek bir delik açar. {{ui:spots.arrangement}} altında ise tıkladığınız noktadan başlayarak birkaç delik yerleştirirler; düz bir yüzeyde veya bir silindirin ya da borunun dış duvarında:
+
+- **{{ui:spots.arrangement.row}}:** Kaç tane olacağını ayarlayın. {{ui:spots.row.by.edges}} delikleri yüzeyin kenarları arasında paylaştırır, {{ui:spots.row.by.spacing}} ise aralarındaki uzaklığı belirler. Siz başka bir {{ui:spots.row.angle}} seçene kadar sıra, yüzeyin uzun yönünü izler.
+- **{{ui:spots.arrangement.circle}}:** Merkez, tıkladığınız nokta, {{ui:spots.circle.center.face}} veya {{ui:spots.circle.center.round}} olabilir. Bir halkada herhangi bir yere tek tıklama yeterlidir: daire, halkanın merkezini alır ve duvarının ortasından geçer. {{ui:spots.circle.span}} 360°'nin altındaysa bir yay oluşur.
+- **{{ui:spots.arrangement.edge}}:** Kenardan hep aynı uzaklıkta, tüm çevre boyunca; örneğin köşeleri yuvarlak bir kutunun kapağı için. Sayıya veya mesafeye göre, isterseniz her köşede bir delikle.
+- **{{ui:threadInsert.allCorners}}:** Kenarlara, tıkladığınız noktayla aynı uzaklıkta.
+- **{{ui:spots.arrangement.round}}:** Bir silindirde veya boruda delikler duvarın çevresini dolaşır ve hepsi eksene bakar.
+
+Daha hiçbir şey yapılmadan her noktayı bir halka gösterir: yeşil uygundur, kırmızı uygun değildir; pencere, kırmızı halkaların yanındaki numaralar için nedeni yazar. Tek bir kırmızı nokta hepsini durdurur; diğerlerinin yapılması için {{ui:spots.leaveOut}} seçeneğini işaretleyin. {{ui:spots.side}} delikleri tekrarlar: {{ui:spots.side.opposite}} onları ilklerinin tam arkasına, {{ui:spots.side.faces}} ise tıkladığınız her yüzeye, seçilen köşeye aynı uzaklıklarla yerleştirir. Bütün delikler tek adımdır; tek bir Geri Al işlemi hepsini geri alır. Birden fazla mıknatıs yuvasında yüzeye değen parçaya yuva açılmaz.
+
+![Bir halkanın duvarında dört dişli burç: tek tıklama dairenin merkezini ve çapını önerir.](shot:several-holes)
 
 ## Mıknatıs yuvası
 
@@ -231,6 +245,20 @@ Figür boyacıları, çok parçalı bir figürü boyama ve kargolama için sök�
 ![Mıknatıs yuvası penceresi: halka mıknatısın yerini gösterir, üstteki saydam silindir de aynı yuvayı alır.](shot:magnet-pocket)
 
 Her yuva, dişli burcun deliği gibi kendi parçasıyla gruplanmış sıradan bir deliktir ve {{ui:editor.tool.ungroup}} onu tekrar serbest bırakır. Mıknatısları yerlerine bastırmadan önce her çifti birbirini çekecek şekilde bir araya getirin ve dışa bakan tarafını işaretleyin, yoksa bir mıknatıs ters takılabilir. Böldüğünüz bir parçanın iki yarısına hemen mıknatıs eklemek için bölme aracında mıknatıslar bağlantı elemanı olarak mevcuttur (katılar ve delikler bölümüne bakın). Bir yapay zeka da MCP köprüsü üzerinden `layerling_magnet_pocket` ile aynı işlemi yapabilir (bkz. [MCP ile Yapay Zeka](chapter:ai-with-mcp) bölümü).
+
+## Delme şablonu
+
+Basılmış bir parçayı ahşaba veya metale vidalamak için aynı deliklerin orada da açılması gerekir. {{ui:drillJig.title}}, kılavuz delikleri olan basılı bir plakadır: iş parçasının üzerine koyarsınız, matkap ucunu doğru yere götürür ve dik tutar. Şablonu çıkardığınız parça değişmez. Yalnızca bir tahtayı delmek istiyorsanız tahtanın ölçülerinde bir kutu çizin ve şablonu ondan yapın.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Bir gövde seçin, şekil kütüphanesini açın ve {{ui:library.section.holes}} altında {{ui:drillJig.title}} aracına tıklayın. Ardından şablonun oturacağı yüzeye tıklayın. Bu yüzeyde yuvarlak delikler varsa şablon onları alır; dişli burç, delik deseni, elle koyduğunuz delikler veya içe aktarılmış bir parçanın delikleri olması fark etmez. {{ui:drillJig.source.spots}} ise yukarıdaki yerleşimlerle başka delikler yerleştirir. Dişli burç penceresindeki {{ui:drillJig.fromSpots}}, şablonu orada yerleştirdiğiniz noktalarla açar.
+2. {{ui:drillJig.use}} deliğin ne için olduğunu söyler, {{ui:drillJig.size}} de buna uygun matkap ucunu ayarlar: M2'den M8'e, #4-40'tan 5/16-18'e ve yaygın ahşap vidaları için. {{ui:drillJig.use.own}} ile istediğiniz ucu kullanırsınız. {{ui:drillJig.bushing}} seçiliyse kılavuz delikler, bastırarak takacağınız çelik burçlara göre yapılır; pencere matkap ucunuza uyan burcu yazar.
+3. {{ui:drillJig.stop}} altında yüzeye uyan seçenekler bulunur: bir veya iki kenardan aşağı sarkan duvarlar, yuvarlak bir açıklık için bir pim ya da bir diski dıştan çevreleyen bir bilezik. {{ui:drillJig.marks}}, şablonu iş parçasına çizdiğiniz bir artı işaretine oturtabilmeniz için ince çizgiler ve çentikler ekler.
+4. {{ui:drillJig.thickness}}, matkap ucunun yönlendirildiği uzunluktur; çapının en az iki katı onu düz tutar. {{ui:drillJig.label}} boyutu üst yüze yazar, {{ui:drillJig.screws}} ile de şablonu işkencenin yetişmediği yerde sabitlersiniz. Geri kalanı {{ui:supportRib.more}} altındadır.
+5. {{ui:drillJig.apply}}, şablonu desteksiz basılacağı konumda parçanın yanına koyar.
+
+Bir borunun duvarında şablon bir eyerdir; delikler borunun çevresini dolaşıyorsa borunun ucuna geçirilen bir kovandır. Matkap ucunu ilk baskıda deneyin: sıkı geliyorsa {{ui:drillJig.play}} değerini biraz artırın. Şablon, kutulardan ve silindirlerden oluşan sıradan bir gruptur, STEP dosyasında da tam ölçülerindedir ve {{ui:editor.tool.ungroup}} onu parçalarına ayırır. Bir yapay zeka `layerling_drilling_jig` ile şablon yapabilir (bkz. [MCP ile Yapay Zeka](chapter:ai-with-mcp) bölümü).
 
 ## Bir yüzeyi dışa veya içe itme
 

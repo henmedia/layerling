@@ -963,6 +963,30 @@ const sketchProfileProperty = {
   },
 };
 
+/** Several spots at once on the picked face (Discussion #3241), shared by the thread insert, the magnet pocket and the drilling jig. */
+const spotsSchema = {
+  type: "object",
+  description: "Several spots at once, laid out from the spot given (or the middle of the face), made in one undo step. arrangement says how; each takes its own fields, others are refused. Every spot is checked as a single one is, and against the others; the answer's spots.places lists each with point, normal, side (0 the face itself), allowed and its trouble. One that does not fit stops them all unless leaveOut is true.",
+  properties: {
+    arrangement: { type: "string", enum: ["single", "corners", "row", "circle", "edge"], description: "single (default): the one spot, for use with side. corners: one in each corner of a flat face, as far from its two sides as the spot is from the corner measureFrom. row: count in a line through the spot, spread evenly between the edges of the face (margin) or a set distance apart (spacing, from). circle: count round a middle (center, diameter, start, span); on a round wall they go round the wall at the spot's height. edge: count (or spacing) along the outer edge of a flat face, distance in from it, round its corners (corners, start). A round wall takes single, row and circle." },
+    count: { type: "integer", minimum: 2, maximum: 100, description: "row (2 to 50, default 3), circle (2 to 72, default 4) or edge (2 to 100, default 8): how many." },
+    angle: { type: "number", minimum: -180, maximum: 180, description: "row: its direction in degrees, against the clock as the face is looked at, from the face's lower side: 0 across, 90 up. On a round wall 0 goes round it, 90 along its axis. Default: the longer side of the face; along the axis on a wall." },
+    margin: { type: "number", minimum: 0, maximum: 1000, description: "row spread between the edges: from the edge of the face to the middle of the first and of the last hole, mm (default: about an eighth of the face, 10 at most)." },
+    spacing: { type: "number", minimum: 1, maximum: 1000, description: "row: from middle to middle in mm, instead of margin. edge (from 2): about how far apart along the edge, instead of count." },
+    from: { type: "string", enum: ["middle", "start"], description: "row with spacing: the spot is the middle of the row (default) or its first hole." },
+    diameter: { type: "number", minimum: 1, maximum: 2000, description: "circle on a flat face: through the middles of the holes, mm (default: the middle of a ring's wall, else four fifths of the way out)." },
+    center: { type: "string", enum: ["spot", "face", "round"], description: "circle on a flat face: its middle - the spot, the middle of the face, or round: the middle of the round edge nearest to the spot (a bore, the outside of a disc, a tube's rim). Default round on a ring or a disc, else spot." },
+    start: { type: "number", minimum: -1000, maximum: 1000, description: "circle: where the first one lies in degrees (-360 to 360, default 0 to the right, 90 at the top; on a round wall 0 is the spot). edge without corners: how far the first one lies from the middle of the upper side, mm." },
+    span: { type: "number", minimum: 1, maximum: 360, description: "circle: how much of it is used in degrees (default 360). With less, one lies at each end." },
+    distance: { type: "number", minimum: 0.5, maximum: 1000, description: "edge: from the outer edge to the middles, mm (default: the middle of a rim, else a little more than the hole's wall needs)." },
+    corners: { type: "boolean", description: "edge: one on every corner of the edge, the rest shared out along the sides (default true; a rounded edge has no corners)." },
+    side: { type: "string", enum: ["none", "opposite", "faces"], description: "The same again: opposite, straight through the part on the far side (on a round wall half a turn on), or faces, on the flat faces named, laid out there from the same distances to the corner measureFrom. Holes that would meet inside the part are blocked. Default none, or faces when faces are given. Not for the drilling jig." },
+    faces: { type: "array", items: { anyOf: [{ type: "string", enum: ["bottom", "top", "left", "right", "front", "back"] }, { type: "object", properties: { point: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3 }, normal: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3 } }, required: ["point", "normal"] }] }, description: "side faces: the other faces, each a side of the body's own box or { point, normal } in world coordinates." },
+    measureFrom: { type: "string", enum: ["bottomLeft", "bottomRight", "topLeft", "topRight"], description: "The corner of the face the spot's distances count from, for corners and for side faces (default bottomLeft, as the face is looked at)." },
+    leaveOut: { type: "boolean", description: "Make the spots that fit and leave out the others (default false: one that does not fit stops them all)." },
+  },
+};
+
 export const tools = [
   {
     name: "layerling_shape_settings",
@@ -1446,7 +1470,7 @@ export const tools = [
   },
   {
     name: "layerling_thread_insert",
-    description: "Make the hole for a heat-set thread insert in a flat face, or in the outside wall of a cylinder or tube, of a solid body - the editor's Thread insert tool (PR #1828 by @markopo1982). A heat-set insert is pressed into the hole with a soldering iron and gives a screw a thread that does not wear out. Before the hole is made the tool checks that the part has the wall beside the hole and the depth behind it that the insert needs; if not, nothing is cut and the error says what is short and by how much. The hole is an ordinary round hole shape grouped with the body (ungroup frees it), as deep as the insert is long; the CAD kernel cuts it as an exact cylinder. Set dryRun to only check. Give point and normal for the spot on the face, or leave them out for the middle of targetFace.",
+    description: "Make the hole for a heat-set thread insert in a flat face, or in the outside wall of a cylinder or tube, of a solid body - the editor's Thread insert tool (PR #1828 by @markopo1982). A heat-set insert is pressed into the hole with a soldering iron and gives a screw a thread that does not wear out. Before the hole is made the tool checks that the part has the wall beside the hole and the depth behind it that the insert needs; if not, nothing is cut and the error says what is short and by how much. The hole is an ordinary round hole shape grouped with the body (ungroup frees it), as deep as the insert is long; the CAD kernel cuts it as an exact cylinder. Set dryRun to only check. Give point and normal for the spot on the face, or leave them out for the middle of targetFace. With spots it makes several at once: in a row, in a circle, along the edge, in the corners, and the same on the opposite side or other faces (Discussion #3241).",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -1458,6 +1482,7 @@ export const tools = [
         size: { type: "string", enum: ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M3 short", "M4 short", "M5 short", "1/4-20", "custom"], description: "The insert (default M3). custom takes diameter and length." },
         diameter: { type: "number", minimum: 0.1, description: "size custom only: the hole's diameter in millimetres. The wall that has to stay round it is diameter / 2.45, rounded up to 0.1 mm." },
         length: { type: "number", minimum: 0.1, description: "size custom only: the insert's length in millimetres, which is the hole's depth." },
+        spots: spotsSchema,
         dryRun: { type: "boolean", description: "Only check: return the wall and depth the part has at the spot and whether the hole is allowed, and cut nothing (default false)." },
       },
     },
@@ -1479,8 +1504,40 @@ export const tools = [
         chamfer: { type: "number", minimum: 0, maximum: 1, description: "A 45-degree chamfer this deep in mm at the opening, so the magnet goes in more easily (default 0, a square edge). At most half the pocket's depth is taken; the answer's chamfer says how much." },
         shape: { type: "string", enum: ["round", "hex"], description: "The pocket seen from above: round (default), or hex, six-sided with room for glue in the corners. The wall is then wanted beside the corners." },
         well: { type: "boolean", description: "The narrower glue well below the pocket (default true)." },
-        partner: { type: "boolean", description: "Also the same pocket, facing it, in the part that meets the face at the spot (default true)." },
+        partner: { type: "boolean", description: "Also the same pocket, facing it, in the part that meets the face at the spot (default true). Not with spots: several pockets go into this part only." },
+        spots: spotsSchema,
         dryRun: { type: "boolean", description: "Only check: return the wall and depth at the spot, the partner found and whether the pocket is allowed, and cut nothing (default false)." },
+      },
+    },
+  },
+  {
+    name: "layerling_drilling_jig",
+    description: "Make a drilling jig: a printed plate that guides the drill, so holes land in wood or metal where they are in the design - the editor's Drilling jig tool (Discussion #3241). It is laid out on a face of a solid body, from new spots (spots, or the one spot) or from the round holes the face already has (holes: thread inserts, a hole pattern, holes set by hand, an imported part's). The body itself is not cut. On a flat face the plate stops against one or two edges of the workpiece, or is centred by a pin in a round opening or by a rim round the outside; on the outside wall of a cylinder or tube it is a saddle over a row of holes along the wall, or a sleeve that slips over its end where the holes go round it. drillFor and size choose the drill: the hole a screw goes through, the core hole for a thread cut into metal, the hole for a thread insert or a wood screw. The jig is an exact body, a group of ordinary shapes (layerling_ungroup frees them), laid on the plate the way it prints without supports: with stops, a pin or a rim upside down, its lettering on the bed. Returns the jig's form, size, stop and sides taken, guideDiameter, guides (point and normal of every hole on the body) and holesInFace. One undo step.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        targetId: { type: "string", description: "The body that stands for the workpiece. If omitted, the one selected object (id also works)." },
+        targetFace: { type: "string", enum: ["bottom", "top", "left", "right", "front", "back"], description: "Side of the body's own box the jig lies on, taken in its current turn (default top). Used when point and normal are not given." },
+        point: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "A spot on the face, [x, y, z] in world coordinates (y up). With normal, wins over targetFace." },
+        normal: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "Outward normal [x, y, z] of the face at point, in world coordinates." },
+        spots: spotsSchema,
+        holes: { anyOf: [{ type: "boolean" }, { type: "number", exclusiveMinimum: 0, maximum: 40 }], description: "Guide the round holes the face already has instead of new spots: true for the diameter there is most of, or a diameter in mm. dryRun lists them as holesInFace." },
+        drillFor: { type: "string", enum: ["clear", "tap", "insert", "wood", "own"], description: "What the hole in the workpiece is for: clear, a screw goes through (ISO 273 medium; default); tap, the core hole for a thread cut into metal; insert, a heat-set thread insert; wood, a wood screw bites in it; own, drill." },
+        size: { type: "string", description: "The screw: M2, M2.5, M3 (default), M4, M5, M6, M8, #4-40, #6-32, #8-32, #10-24, 1/4-20, 5/16-18 for clear and tap; the thread insert's sizes for insert; 3 mm, 3.5 mm, 4 mm, 4.5 mm, 5 mm, 6 mm, #6, #8, #10 for wood." },
+        drill: { type: "number", minimum: 0.5, maximum: 30, description: "The drill's diameter in mm, for a drill of your own." },
+        play: { type: "number", minimum: 0, maximum: 1, description: "Room per side between drill and guide, and round a pin, a rim or a round workpiece, mm (default 0.1)." },
+        bushing: { anyOf: [{ type: "boolean" }, { type: "number", minimum: 1, maximum: 50 }], description: "Guide holes for metal drill bushings pressed in: true for the outside diameter DIN 179 has for the drill, or the diameter in mm (default false)." },
+        thickness: { type: "number", minimum: 3, maximum: 60, description: "Plate thickness in mm, over which the drill is guided: at least twice its diameter (default 10)." },
+        border: { type: "number", minimum: 3, maximum: 60, description: "Plate round the outermost holes, mm (default 8)." },
+        stop: { type: "string", enum: ["none", "one", "two", "pin", "rim"], description: "How the jig finds its place: one or two edges of the workpiece it stops against, a pin in a round opening, a rim round a round outside, or none: by the engraved lines. On a round wall one is a stop at the wall's end. Default: a pin or a rim on a round face, else the two nearest edges; the answer's offeredStops says what the face offers." },
+        side: { type: "string", enum: ["left", "right", "top", "bottom"], description: "stop one: which edge, as the face is looked at (default the nearest)." },
+        corner: { type: "string", enum: ["bottomLeft", "bottomRight", "topLeft", "topRight"], description: "stop two: the corner whose two edges it stops against (default the nearest)." },
+        stopDepth: { type: "number", minimum: 2, maximum: 60, description: "How far stops, pin or rim reach over the edge, mm (default 8). Less than the workpiece is thick." },
+        marks: { type: "boolean", description: "Engraved lines through the middle of the holes with notches in the edge of the plate (default true)." },
+        label: { type: "boolean", description: "Screw size and drill engraved (default true)." },
+        screwHoles: { anyOf: [{ type: "boolean" }, { type: "number", minimum: 2, maximum: 12 }], description: "Two holes to screw the jig down: true for 4.5 mm, or their diameter in mm (default false)." },
+        dryRun: { type: "boolean", description: "Only plan: return what the jig would be and make nothing (default false)." },
       },
     },
   },

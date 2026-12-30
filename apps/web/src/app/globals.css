@@ -4106,6 +4106,11 @@ html[data-theme="dark"] .model-scale-result {
   margin-top: 6px;
 }
 
+/* One button on its own, such as a value the tool suggests. */
+.shell-opening-options.spot-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .shell-openings-summary {
   display: block;
   margin-top: 6px;
@@ -4584,8 +4589,8 @@ html[data-theme="dark"] .lid-preview {
   padding: 0 7px;
 }
 
-/* The magnet pocket's typed measures (and the thread insert's own size): boxes like the selects beside them. */
-.magnet-pocket-panel .edge-modifier-field input[type="text"] {
+/* The magnet pocket's typed measures, and the thread insert's own size and its spot: boxes like the selects beside them. */
+.thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"] {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -18234,7 +18239,7 @@ html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
 html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
-html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
+html[data-theme="dark"] .thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"],
 html[data-theme="dark"] .split-axis-control button,
 html[data-theme="dark"] .split-position-value input,
 html[data-theme="dark"] .split-position-pick:not(.active),

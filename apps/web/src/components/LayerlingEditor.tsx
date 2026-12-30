@@ -183,7 +183,14 @@ import { ALL_MATE_AXES, applyMateFaceMotion, faceCentre, matePicksMoved, mateTur
 import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
-import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { faceWithSpotFromCorner, flatFaceExtent, makeThreadInsertHole, measureThreadInsert, spotFromCorner, spotWorkplane, threadInsertSurfaceCenter, type FacePlace, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { DEFAULT_SPOT_PATTERN, faceOfSpot, MAX_OTHER_FACES, normalizeSpotPattern, pickOnFace, type SpotPattern } from "@/lib/spotPattern";
+import { spotPatternState } from "@/lib/spotReport";
+import { mcpSpotsRefusal, mcpSpotsReport, readMcpSpots, type McpSpots } from "@/lib/spotPatternMcp";
+import { DEFAULT_DRILL_JIG, drillJigWithSize, holesInFace, holeSizesInFace, jigGuideDiameter, MAX_JIG_SIZE, normalizeDrillJig, planDrillJig, type DrillJigSettings, type JigPlan } from "@/lib/drillJig";
+import { DRILL_JIG_COLOR, DRILL_JIG_NAME, drillJigLabel, drillJigParts, formatDrill, jigFrameOnPart, jigFrameToPrint, jigText } from "@/lib/drillJigShapes";
+import { MCP_JIG_PROBLEMS, mcpDrillJigReport, readMcpDrillJig } from "@/lib/drillJigMcp";
+import { loadTextFonts } from "@/lib/textFonts";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { readMagnetPocketTicks, rememberMagnetPocketTicks } from "@/lib/magnetPocketMemory";
@@ -602,6 +609,7 @@ const MateFacesPanel = lazyPanel(() => import("./workplane/MateFacesPanel").then
 const HolePatternPanel = lazyPanel(() => import("./workplane/HolePatternPanel").then((module) => module.HolePatternPanel));
 const ThreadInsertPanel = lazyPanel(() => import("./workplane/ThreadInsertPanel").then((module) => module.ThreadInsertPanel));
 const MagnetPocketPanel = lazyPanel(() => import("./workplane/MagnetPocketPanel").then((module) => module.MagnetPocketPanel));
+const DrillJigPanel = lazyPanel(() => import("./workplane/DrillJigPanel").then((module) => module.DrillJigPanel));
 const PaintPanel = lazyPanel(() => import("./workplane/PaintPanel").then((module) => module.PaintPanel));
 const FaceToolPanel = lazyPanel(() => import("./workplane/FaceToolPanel").then((module) => module.FaceToolPanel));
 const RuinPanel = lazyPanel(() => import("./workplane/RuinPanel").then((module) => module.RuinPanel));
@@ -699,6 +707,9 @@ export type HistoryProjectRequest = {
   /** Meldet Id, endgueltigen Namen und ein moegliches Server-Problem des neu angelegten Entwurfs zurueck. */
   onCreated?: (info: { id: string; name: string; problem?: string }) => void;
 };
+/** The tools that pick a spot on a part and share its ring and check. */
+type SpotToolKind = "insert" | "magnet" | "jig";
+
 type OpenGroupOutcome = { ok: boolean; message: string; partIds?: string[]; groupId?: string };
 type ShellFloorTool = { thickness: number; openings: ShellOpenings; floor?: number | null; stack?: number; gridCells?: number };
 /**
@@ -3822,6 +3833,43 @@ function mcpFaceSide(value: unknown, fallback: LayFlatSide, name = "targetFace")
   return value as LayFlatSide;
 }
 
+/** The spot a face command was given on a body: point and normal, or else the side of its own box, whose spot the face's middle takes (`given` false). */
+function mcpFaceSpot(target: WorkplaneShape, params: Record<string, unknown>, action: string) {
+  const vec3 = (name: string) => {
+    const value = params[name];
+    if (value === undefined || value === null) return null;
+    if (!Array.isArray(value) || value.length !== 3 || !value.every((entry) => typeof entry === "number" && Number.isFinite(entry))) throw new Error(`${action} ${name} must be three numbers, [x, y, z]`);
+    return new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number);
+  };
+  const point = vec3("point");
+  const normal = vec3("normal");
+  if (normal && normal.lengthSq() < 1e-12) throw new Error(`${action} normal must be a non-zero [x, y, z] vector`);
+  if (point && normal) return { point, normal: normal.normalize(), given: true };
+  const [x, y, z] = LAY_FLAT_SIDES[mcpFaceSide(params.targetFace, "top")];
+  const facing = nearestFaceNormal(target, new THREE.Vector3(x, y, z).applyQuaternion(quaternionForShape(target)));
+  if (!facing) throw new Error(`${action} found no face on that object`);
+  const out = facing.clone().normalize();
+  const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
+  return { point: point ?? center.clone().addScaledVector(out, meshReachAlong(madeToKeep(() => meshForShape(target)), out) - center.dot(out)), normal: out, given: point !== null };
+}
+
+/** The spots a command asked for on a face it read, checked as the tools' windows check them (spotReport.ts). */
+async function mcpSpotState(target: WorkplaneShape, triangles: ArrayLike<number>, face: ThreadInsertFace, asked: McpSpots, spec: ThreadInsertSpec, action: string, oneFace = false) {
+  // Along the edge the line is set in by the kernel: waited for here, as the command comes only once.
+  if (asked.pattern.arrangement === "edge") await getManifoldRuntime();
+  if (isRoundWallFace(face) && (asked.pattern.arrangement === "corners" || asked.pattern.arrangement === "edge" || asked.pattern.side === "faces")) {
+    throw new Error(`${action} spots: corners, edge and other faces need a flat face; a round wall takes row, circle and side opposite`);
+  }
+  const others = asked.faces.map((entry) => {
+    const spot = mcpFaceSpot(target, typeof entry === "string" ? { targetFace: entry } : entry && typeof entry === "object" ? entry as Record<string, unknown> : { point: entry }, `${action} spots.faces`);
+    const read = readHolePatternFace(triangles, spot.point, spot.normal);
+    if (!read.ok || isRoundWallFace(read.face)) throw new Error(`${action} spots.faces: ${JSON.stringify(entry)} is no flat face`);
+    if (pickOnFace(face, spot)) throw new Error(`${action} spots.faces: ${JSON.stringify(entry)} is the face the spots are on already`);
+    return read.face;
+  });
+  return spotPatternState(face, asked.corner, asked.pattern, spec, others, { oneFace });
+}
+
 /**
  * The workplane on one side of an object, as the MCP actions set it (set_workplane with id, sketch_from_face): a side
  * of the body's own frame, snapped to its real face, the plane in that face's middle.
@@ -4345,16 +4393,24 @@ export function LayerlingEditor({
     settings: HolePatternSettings;
     busy: boolean;
   } | null>(null);
-  // The thread insert tool, and the magnet pocket tool that shares its spot, ring and check (magnetPocketGeometry.ts).
+  // The thread insert tool, and the magnet pocket and drilling jig tools that share its spot, ring and check
+  // (magnetPocketGeometry.ts, drillJig.ts). `others` are the other faces that get the same spots (Discussion #3241).
   // An empty `sourceId` means the tool was opened with nothing selected and waits for the part to be clicked; `made`
   // counts the holes or pockets made since it opened, as it stays open for the next spot (Discussion #2479).
-  const [threadInsertTool, setThreadInsertTool] = useState<{ kind: "insert" | "magnet"; sourceId: string; face: ThreadInsertFace | null; busy: boolean; geometryFingerprint?: string; made?: number } | null>(null);
+  const [threadInsertTool, setThreadInsertTool] = useState<{ kind: SpotToolKind; sourceId: string; face: ThreadInsertFace | null; others?: ThreadInsertFace[]; busy: boolean; geometryFingerprint?: string; made?: number } | null>(null);
   const [magnetPocketSpec, setMagnetPocketSpec] = useState<MagnetPocketSpec>(() => ({ ...MAGNET_POCKET_DEFAULTS, well: readMagnetPocketTicks().well }));
   const [magnetPocketGaps, setMagnetPocketGaps] = useState(MAGNET_POCKET_START_GAPS);
   const [magnetPocketBoth, setMagnetPocketBoth] = useState(() => readMagnetPocketTicks().both);
-  // The corner the spot is measured from, and whether all four corners get one at the same distance (Discussion #2520).
+  // The corner the spot is measured from (Discussion #2520), and how several spots are laid out from it (#3241).
   const [threadInsertCorner, setThreadInsertCorner] = useState<SpotCorner>("bottomLeft");
-  const [threadInsertAllCorners, setThreadInsertAllCorners] = useState(false);
+  const [spotPattern, setSpotPattern] = useState<SpotPattern>(DEFAULT_SPOT_PATTERN);
+  const changeSpotPattern = useCallback((patch: Partial<SpotPattern>) => setSpotPattern((current) => normalizeSpotPattern({ ...current, ...patch })), []);
+  // The drilling jig: its settings, and whether it is made for spots laid out here or for the holes a face has. Null
+  // takes the holes where there are some.
+  const [drillJig, setDrillJig] = useState<DrillJigSettings>(DEFAULT_DRILL_JIG);
+  const [drillJigSource, setDrillJigSource] = useState<{ from: "spots" | "holes" | null; diameter: number | null }>({ from: null, diameter: null });
+  const [drillJigPreview, setDrillJigPreview] = useState<WorkplaneShape | null>(null);
+  const [drillJigFonts, setDrillJigFonts] = useState(false);
   // The part that meets the picked spot, for the same pocket facing it: being looked for, found, or none.
   const [magnetPartner, setMagnetPartner] = useState<MagnetPartnerState>({ state: "none" });
   const magnetPartnerRunRef = useRef(0);
@@ -6308,6 +6364,8 @@ export function LayerlingEditor({
         ? [...shapes, ...holePatternPreview.holes, ...(holePatternPreviewFrame ? [holePatternPreviewFrame] : []), ...(holePatternPreviewLayer ? [holePatternPreviewLayer] : [])]
         : faceToolPreviewParts.length
         ? [...shapes, ...faceToolPreviewParts]
+        : drillJigPreview
+        ? [...shapes, drillJigPreview]
         : supportRibPreview?.shape
         ? [...shapes, supportRibPreview.shape]
         : punchTool?.ruin && ruinShown?.shape
@@ -6332,7 +6390,7 @@ export function LayerlingEditor({
         : mirrorMode && mirrorPreviewAxis
           ? measuredForView(() => mirroredShapesForSelection(shapes, selectedIds, selectedShapes, mirrorPreviewAxis, effectiveMirrorAnchorIdValue).nextShapes)
           : shapes,
-    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, effectiveMirrorAnchorIdValue, faceToolPreviewParts, supportRibPreview, punchTool?.punchId, punchTool?.ruin, punchTool?.targetId, ruinShown, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewBeside, shellPreviewShape, shellPreviewTarget?.id],
+    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, effectiveMirrorAnchorIdValue, faceToolPreviewParts, drillJigPreview, supportRibPreview, punchTool?.punchId, punchTool?.ruin, punchTool?.targetId, ruinShown, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewBeside, shellPreviewShape, shellPreviewTarget?.id],
   );
   // The preview of an intersection (#372): the operands see-through, and what they share as a body of its own on top.
   const [intersectPreviewIds, setIntersectPreviewIds] = useState<string[] | null>(null);
@@ -18466,9 +18524,13 @@ export function LayerlingEditor({
 
   // The thread insert tool (PR #1828): a hole for a heat-set insert, with a check of the wall and the depth.
   const magnetTool = threadInsertTool?.kind === "magnet";
+  const jigTool = threadInsertTool?.kind === "jig";
   const threadInsertSizeSpec = useMemo(
-    () => (magnetTool ? magnetInsertSpec(magnetPocketSpec) : threadInsertSpec(threadInsertPreset, threadInsertDiameter, threadInsertLength)),
-    [magnetTool, magnetPocketSpec, threadInsertPreset, threadInsertDiameter, threadInsertLength],
+    // A drilling jig asks nothing of the part but that the drill meets it: the holes go into another workpiece.
+    () => (jigTool
+      ? { name: "jig", d3: drillJig.drill, L: 0.1, W: 0.01 }
+      : magnetTool ? magnetInsertSpec(magnetPocketSpec) : threadInsertSpec(threadInsertPreset, threadInsertDiameter, threadInsertLength)),
+    [jigTool, drillJig.drill, magnetTool, magnetPocketSpec, threadInsertPreset, threadInsertDiameter, threadInsertLength],
   );
   // A result is only good for the body as it was measured: never reuse one from an older mesh.
   const threadInsertCurrentSource = selectedShape?.id === threadInsertTool?.sourceId ? selectedShape : null;
@@ -18493,18 +18555,61 @@ export function LayerlingEditor({
     });
   }, [threadInsertCorner]);
 
-  // All four corners at once: the spots, and whether each fits and they leave room for each other.
-  const threadInsertCornerSpots = useMemo(
-    () => (threadInsertAllCorners && threadInsertTool?.face ? faceSpotsInCorners(threadInsertTool.face, threadInsertCorner) : null),
-    [threadInsertAllCorners, threadInsertTool?.face, threadInsertCorner],
+  // All the spots at once (Discussions #2520 and #3241): where they are, whether each fits, and how that is told.
+  const spotState = useMemo(
+    () => (threadInsertTool?.face && threadInsertSizeSpec ? spotPatternState(threadInsertTool.face, threadInsertCorner, spotPattern, threadInsertSizeSpec, threadInsertTool.others ?? [], { oneFace: jigTool }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- laid out again with each kernel that arrives
+    [threadInsertTool?.face, threadInsertTool?.others, threadInsertCorner, spotPattern, threadInsertSizeSpec, jigTool, manifoldRevision()],
   );
-  // Four corners are made only where there are spots to make them: on a round wall the tick has no fields and does nothing.
-  const threadInsertFourCorners = Boolean(threadInsertCornerSpots?.length);
-  const threadInsertCornersProblem = useMemo((): "blocked" | "close" | null => {
-    if (!threadInsertCornerSpots || threadInsertCornerSpots.length === 0 || !threadInsertSizeSpec || !threadInsertTool?.face) return null;
-    if (threadInsertCornerSpots.some((spot) => !measureThreadInsert(spot, threadInsertSizeSpec).allowed)) return "blocked";
-    return cornerSpotsApart(threadInsertTool.face) < threadInsertSizeSpec.d3 + (threadInsertSizeSpec.mouth ? 2 * threadInsertSizeSpec.mouth.chamfer * threadInsertSizeSpec.mouth.spread : 0) ? "close" : null;
-  }, [threadInsertCornerSpots, threadInsertSizeSpec, threadInsertTool?.face]);
+  const threadInsertFourCorners = spotState?.arrangement === "corners" && !spotState.pattern.leaveOut && spotState.side === "none";
+  const threadInsertSeveral = Boolean(spotState?.several);
+  const spotFields = useMemo(() => (spotState ? { state: spotState, workspace: workspaceSettings, onPattern: changeSpotPattern } : null), [spotState, workspaceSettings, changeSpotPattern]);
+
+  // The drilling jig: the holes the face has, the ones it is made for, and how it comes out.
+  const drillJigHoles = useMemo(() => (jigTool && threadInsertTool?.face ? holeSizesInFace(holesInFace(threadInsertTool.face)) : []), [jigTool, threadInsertTool?.face]);
+  const drillJigFrom = drillJigHoles.length > 0 && drillJigSource.from !== "spots" ? "holes" : "spots";
+  const drillJigHoleSize = drillJigHoles.find((size) => size.diameter === drillJigSource.diameter) ?? drillJigHoles[0] ?? null;
+  const drillJigPlaces = useMemo(() => {
+    if (!jigTool || !spotState) return [];
+    return drillJigFrom === "holes" ? drillJigHoleSize?.holes.map((hole) => hole.at) ?? [] : spotState.make?.map((spot) => spot.at) ?? [];
+  }, [jigTool, spotState, drillJigFrom, drillJigHoleSize]);
+  const drillJigExtent = useMemo(() => {
+    const extent = jigTool && threadInsertTool?.face ? flatFaceExtent(threadInsertTool.face) : null;
+    return { width: extent ? extent.maxU - extent.minU : 0, height: extent ? extent.maxV - extent.minV : 0 };
+  }, [jigTool, threadInsertTool?.face]);
+  const drillJigWords = useMemo(() => (jigTool && drillJigFonts && drillJig.label ? jigText(drillJigLabel(drillJig, workspaceSettings)) : null), [jigTool, drillJigFonts, drillJig, workspaceSettings]);
+  const drillJigPlan = useMemo(
+    () => (jigTool && threadInsertFaceCurrent && threadInsertTool?.face
+      ? planDrillJig(threadInsertTool.face, drillJigPlaces, drillJig, drillJigWords, drillJigFrom === "spots" ? spotState?.middle : undefined)
+      : null),
+    [jigTool, threadInsertFaceCurrent, threadInsertTool?.face, drillJigPlaces, drillJig, drillJigWords, drillJigFrom, spotState?.middle],
+  );
+  useEffect(() => {
+    if (!jigTool || drillJigFonts) return;
+    let gone = false;
+    void loadTextFonts().then(() => { if (!gone) setDrillJigFonts(true); }, () => {});
+    return () => { gone = true; };
+  }, [jigTool, drillJigFonts]);
+  // The jig on the part, as it will be used, built a moment after the settings stop changing.
+  useEffect(() => {
+    const face = threadInsertTool?.face;
+    if (!jigTool || !face || !drillJigPlan || "problem" in drillJigPlan || threadInsertTool?.busy) {
+      setDrillJigPreview(null);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      const parts = drillJigParts(drillJigPlan, jigFrameOnPart(face, drillJigPlan), drillJigWords);
+      void buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, controller.signal).then((built) => {
+        if (controller.signal.aborted) return;
+        setDrillJigPreview(built.group ? { ...built.group, id: "drill-jig-preview", name: t("drillJig.title"), color: DRILL_JIG_COLOR, transparent: true, locked: true, previewOnly: true, groupedShapes: undefined, groupOperation: undefined } : null);
+      }, () => {});
+    }, 200);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [jigTool, threadInsertTool?.face, threadInsertTool?.busy, drillJigPlan, drillJigWords]);
 
   const closeThreadInsert = useCallback(() => {
     threadInsertRunRef.current += 1;
@@ -18517,27 +18622,24 @@ export function LayerlingEditor({
    * After a hole or a pocket is made the tool stays open on the new group for the next spot, so several are made in one
    * go, each a step of its own for undo (Discussion #2479). The size may be changed between them.
    */
-  const nextThreadInsertSpot = useCallback((tool: { kind: "insert" | "magnet"; made?: number }, bodyId: string) => {
+  const nextThreadInsertSpot = useCallback((tool: { kind: SpotToolKind; made?: number }, bodyId: string, holes: number) => {
     threadInsertRunRef.current += 1;
     threadInsertTrianglesRef.current = null;
-    setThreadInsertTool({ kind: tool.kind, sourceId: bodyId, face: null, busy: false, made: (tool.made ?? 0) + 1 });
+    setThreadInsertTool({ kind: tool.kind, sourceId: bodyId, face: null, busy: false, made: (tool.made ?? 0) + holes });
   }, []);
 
-  const toggleThreadInsert = useCallback((kind: "insert" | "magnet" = "insert") => {
+  const toggleThreadInsert = useCallback((kind: SpotToolKind = "insert") => {
+    const say = (what: "pick" | "pickPart" | "selectOne") => setNotice(t(kind === "magnet" ? `magnetPocket.status.${what}` : kind === "jig" ? `drillJig.status.${what}` : `threadInsert.status.${what}`));
     if (threadInsertTool) {
       if (threadInsertTool.kind !== kind) {
         if (threadInsertTool.busy) {
           setNotice(t("threadInsert.status.otherTool"));
           return;
         }
-        // The other of the two tools takes over the spot already picked.
+        // Another of these tools takes over the spot already picked.
         // What was counted as made belongs to the other tool.
         setThreadInsertTool({ ...threadInsertTool, kind, made: undefined });
-        if (!threadInsertTool.face) {
-          setNotice(t(threadInsertTool.sourceId
-            ? kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"
-            : kind === "magnet" ? "magnetPocket.status.pickPart" : "threadInsert.status.pickPart"));
-        }
+        if (!threadInsertTool.face) say(threadInsertTool.sourceId ? "pick" : "pickPart");
         return;
       }
       closeThreadInsert();
@@ -18547,7 +18649,7 @@ export function LayerlingEditor({
     const source = selectedShapes.length === 1 ? selectedShapes[0] : null;
     // With nothing selected the tool opens all the same and waits for the part to be clicked (Discussion #2479).
     if (selectedShapes.length > 0 && (!source || source.hole || isNonSolidShape(source))) {
-      setNotice(t(kind === "magnet" ? "magnetPocket.status.selectOne" : "threadInsert.status.selectOne"));
+      say("selectOne");
       return;
     }
     if (
@@ -18584,13 +18686,28 @@ export function LayerlingEditor({
     threadInsertRunRef.current += 1;
     threadInsertTrianglesRef.current = null;
     setThreadInsertTool({ kind, sourceId: source?.id ?? "", face: null, busy: false });
-    setNotice(t(source
-      ? kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"
-      : kind === "magnet" ? "magnetPocket.status.pickPart" : "threadInsert.status.pickPart"));
+    say(source ? "pick" : "pickPart");
   }, [cableTool?.busy, cookieCutterTool?.busy, adapterTool?.busy, cutOutTool?.busy, flexiTool?.busy, lidTool?.busy, moldTool?.busy, punchTool?.busy, stencilBridgeTool?.busy, supportRibTool?.busy, threadInsertTool, closeThreadInsert, refuseBodyLockedSelection, selectedShapes, edgeModifier, holePatternTool, faceTool, shellTool, deleteFaceTool, splitSession, simplifyToolId, stopCruise]);
 
   // The purple mark: the middle of the picked face, a place to start from.
   const threadInsertCenter = useMemo(() => (threadInsertTool?.face ? threadInsertSurfaceCenter(threadInsertTool.face) : null), [threadInsertTool?.face]);
+
+  /**
+   * The drilling jig. Opened from another of these tools it takes the spots laid out there, and the screw of the insert
+   * chosen: that goes through the other workpiece.
+   */
+  const toggleDrillJig = useCallback(() => {
+    if (threadInsertTool?.kind !== "jig" && !threadInsertTool?.busy) {
+      setDrillJigSource({ from: threadInsertTool?.face ? "spots" : null, diameter: null });
+      if (threadInsertTool?.kind === "insert" && threadInsertPreset !== CUSTOM_THREAD_INSERT) {
+        setDrillJig((current) => drillJigWithSize(current, "clear", threadInsertPreset.replace(" short", "")));
+      }
+    }
+    toggleThreadInsert("jig");
+  }, [threadInsertTool, threadInsertPreset, toggleThreadInsert]);
+
+  // Other faces get the same spots (Discussion #3241): a click on one adds it, a second one takes it out again.
+  const pickingOtherFaces = spotState?.side === "faces";
 
   // The mark follows the pointer over the part without closing the tool. The part's mesh was read once, on the first
   // click; a flat face is moved on in its own frame, any other face is read again from that mesh.
@@ -18600,6 +18717,7 @@ export function LayerlingEditor({
     setThreadInsertTool((current) => {
       if (!current?.face || current.busy || pick.shapeId !== current.sourceId) return current;
       const face = current.face;
+      if (pickingOtherFaces && !pickOnFace(face, pick)) return current;
       if (!isRoundWallFace(face)) {
         const w = face.workplane;
         const sameFace = pick.normal.x * w.normal.x + pick.normal.y * w.normal.y + pick.normal.z * w.normal.z >= 0.995;
@@ -18621,9 +18739,27 @@ export function LayerlingEditor({
         }
       }
       const read = readHolePatternFace(triangles, pick.point, pick.normal);
-      return read.ok ? { ...current, face: read.face } : { ...current, face: null };
+      return read.ok ? { ...current, face: read.face, others: [] } : { ...current, face: null, others: [] };
     });
-  }, []);
+  }, [pickingOtherFaces]);
+
+  const toggleOtherFace = useCallback((pick: LayFlatPick) => {
+    const triangles = threadInsertTrianglesRef.current;
+    const tool = threadInsertTool;
+    if (!triangles || !tool?.face || tool.busy) return;
+    const others = tool.others ?? [];
+    const known = others.filter((face) => !pickOnFace(face, pick));
+    if (known.length === others.length) {
+      const read = readHolePatternFace(triangles, pick.point, pick.normal);
+      if (!read.ok || isRoundWallFace(read.face)) {
+        setNotice(t("threadInsert.status.notReadable"));
+        return;
+      }
+      if (others.length >= MAX_OTHER_FACES) return;
+      known.push(read.face);
+    }
+    setThreadInsertTool((current) => (current && current.sourceId === tool.sourceId && current.face ? { ...current, others: known } : current));
+  }, [threadInsertTool]);
 
   const centerThreadInsertFace = useCallback(() => {
     if (!threadInsertTool?.face || !threadInsertCenter || threadInsertTool.busy) return;
@@ -18633,7 +18769,8 @@ export function LayerlingEditor({
   const pickThreadInsertFace = useCallback(async (pick: LayFlatPick | null) => {
     if (!threadInsertTool || threadInsertTool.busy) return;
     if (threadInsertTool.face && pick && pick.shapeId === threadInsertTool.sourceId && threadInsertTrianglesRef.current) {
-      moveThreadInsertFace(pick);
+      if (pickingOtherFaces && !pickOnFace(threadInsertTool.face, pick)) toggleOtherFace(pick);
+      else moveThreadInsertFace(pick);
       return;
     }
     const run = ++threadInsertRunRef.current;
@@ -18660,19 +18797,19 @@ export function LayerlingEditor({
     if (run !== threadInsertRunRef.current || !current || projectShapesFingerprint([current]) !== fingerprint) return;
     threadInsertTrianglesRef.current = triangles;
     if (!read.ok) {
-      setThreadInsertTool((tool) => (tool ? { ...tool, face: null } : tool));
+      setThreadInsertTool((tool) => (tool ? { ...tool, face: null, others: [] } : tool));
       setNotice(t("threadInsert.status.notReadable"));
       return;
     }
-    setThreadInsertTool((tool) => (tool && tool.sourceId === source.id ? { ...tool, face: read.face, geometryFingerprint: fingerprint } : tool));
-  }, [threadInsertTool, faceReadForClick, moveThreadInsertFace]);
+    setThreadInsertTool((tool) => (tool && tool.sourceId === source.id ? { ...tool, face: read.face, others: [], geometryFingerprint: fingerprint } : tool));
+  }, [threadInsertTool, faceReadForClick, moveThreadInsertFace, pickingOtherFaces, toggleOtherFace]);
 
   /*
    * The magnet pocket's partner: the part that meets the picked spot, standing where it fits (the other half of a joint).
    * Looked for a moment after the spot stops moving, among the parts whose box comes near it; each part's triangles are
    * read once and kept while it stays as it is. Its face there is read as the tool reads a face, for the same check.
    */
-  const magnetPartnerKey = magnetTool && magnetPocketBoth && !threadInsertFourCorners && threadInsertFaceCurrent && threadInsertTool?.face
+  const magnetPartnerKey = magnetTool && magnetPocketBoth && !threadInsertSeveral && threadInsertFaceCurrent && threadInsertTool?.face
     ? JSON.stringify([threadInsertTool.sourceId, threadInsertTool.face.workplane.origin, threadInsertTool.face.workplane.normal])
     : "";
   useEffect(() => {
@@ -18719,6 +18856,31 @@ export function LayerlingEditor({
     [magnetPartner, threadInsertSizeSpec],
   );
 
+  // The rings on the part: one for every spot, green where its hole can be made and red where not, numbered there as the
+  // window counts them. A circle's middle gets a small cross, as no hole is made in it.
+  const threadInsertPreview = useMemo(() => {
+    const face = threadInsertTool?.face;
+    if (!threadInsertFaceCurrent || !face || !threadInsertSizeSpec) return null;
+    const diameter = jigTool ? jigGuideDiameter(drillJig) : threadInsertSizeSpec.d3;
+    const { origin, normal } = face.workplane;
+    if (jigTool && drillJigFrom === "holes") {
+      const spots = drillJigPlaces.map((at) => ({ ...spotWorkplane(face, at), allowed: true }));
+      return spots.length ? { origin, normal, diameter, allowed: true, spots } : null;
+    }
+    if (threadInsertSeveral && spotState) {
+      return {
+        origin,
+        normal,
+        diameter,
+        allowed: true,
+        spots: spotState.spots.map((spot, index) => ({ origin: spot.workplane.origin, normal: spot.workplane.normal, allowed: !spot.trouble, ...(spot.trouble ? { number: index + 1 } : {}) })),
+        ...(spotState.middle ? { middle: spotWorkplane(face, spotState.middle) } : {}),
+      };
+    }
+    const partner = magnetTool && magnetPocketBoth && magnetPartner.state === "found" ? { origin: magnetPartner.face.workplane.origin, normal: magnetPartner.face.workplane.normal, allowed: Boolean(magnetPartnerResult?.allowed) } : null;
+    return { origin, normal, diameter, allowed: Boolean(threadInsertResult?.allowed), ...(partner ? { partner } : {}) };
+  }, [threadInsertTool?.face, threadInsertFaceCurrent, threadInsertSizeSpec, jigTool, drillJig, drillJigFrom, drillJigPlaces, threadInsertSeveral, spotState, magnetTool, magnetPocketBoth, magnetPartner, magnetPartnerResult, threadInsertResult]);
+
   /**
    * The magnet pocket in the part, and - asked for, found and with room - the same pocket facing it in the part that meets
    * it there, each grouped with its part. One step for undo.
@@ -18726,9 +18888,10 @@ export function LayerlingEditor({
   const applyMagnetPocket = useCallback(async (tool: NonNullable<typeof threadInsertTool> & { face: ThreadInsertFace }, live: WorkplaneShape) => {
     const spec = magnetPocketSpec;
     const insert = magnetInsertSpec(spec);
-    // In all four corners the part that meets the face gets no pocket: its spots are not looked for.
-    const spots = threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face];
-    const partnerState = magnetPocketBoth && !threadInsertFourCorners && magnetPartner.state === "found" ? magnetPartner : null;
+    // With several spots the part that meets the face gets no pocket: its spots are not looked for.
+    const spots = threadInsertSeveral ? spotState?.make?.map(faceOfSpot) ?? [] : [tool.face];
+    if (spots.length === 0) return;
+    const partnerState = magnetPocketBoth && !threadInsertSeveral && magnetPartner.state === "found" ? magnetPartner : null;
     const partnerLive = partnerState ? shapesRef.current.find((shape) => shape.id === partnerState.shape.id) ?? null : null;
     const partner = partnerState && partnerLive && projectShapesFingerprint([partnerLive]) === partnerState.fingerprint
       && checkMagnetPartner(partnerLive, partnerState.face, insert).allowed ? { state: partnerState, live: partnerLive } : null;
@@ -18763,8 +18926,8 @@ export function LayerlingEditor({
       const partnerGroup = builtPartner?.group ? canonicalizeShape({ ...builtPartner.group, ...nameForNewGroup([partner!.live], builtPartner.group.name), groupOperation: "group" }) : null;
       const replaced = new Map<string, WorkplaneShape>([[live.id, group], ...(partner && partnerGroup ? [[partner.live.id, partnerGroup] as [string, WorkplaneShape]] : [])]);
       const size = magnetSizeLabel(spec, workspaceSettingsRef.current);
-      const asked = magnetPocketBoth && !threadInsertFourCorners && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
-      nextThreadInsertSpot(tool, group.id);
+      const asked = magnetPocketBoth && !threadInsertSeveral && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
+      nextThreadInsertSpot(tool, group.id, spots.length);
       commitShapes(
         shapesRef.current.map((shape) => replaced.get(shape.id) ?? shape),
         group.id,
@@ -18772,7 +18935,9 @@ export function LayerlingEditor({
           ? t("magnetPocket.status.createdBoth", { size, partner: displayShapeName(partner!.live) })
           : asked
             ? t("magnetPocket.status.createdPartnerSkipped", { size })
-            : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }), joinedCutNews(built, builtPartner)),
+            : threadInsertSeveral && !threadInsertFourCorners && spots.length > 1
+              ? tPlural(spots.length, "magnetPocket.status.createdMany", "magnetPocket.status.createdMany", { size })
+              : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }), joinedCutNews(built, builtPartner)),
       );
     } catch (error) {
       if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
@@ -18780,7 +18945,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
     }
-  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, threadInsertFourCorners, threadInsertCornerSpots, nextThreadInsertSpot, commitShapes, droppedUnderHistory]);
+  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, threadInsertFourCorners, threadInsertSeveral, spotState, nextThreadInsertSpot, commitShapes, droppedUnderHistory]);
 
   const applyThreadInsert = useCallback(async () => {
     const tool = threadInsertTool;
@@ -18792,12 +18957,11 @@ export function LayerlingEditor({
       return;
     }
     // Measured once more on the face as it stands: the numbers on the panel are only a preview.
-    if (!measureThreadInsert(tool.face, spec).allowed) {
-      setNotice(t(tool.kind === "magnet" ? "magnetPocket.status.blocked" : "threadInsert.status.blocked"), true);
-      return;
-    }
-    if (threadInsertCornerSpots?.length && threadInsertCornersProblem) {
-      setNotice(t(threadInsertCornersProblem === "close" ? "threadInsert.cornersClose" : "threadInsert.cornersBlocked"), true);
+    if (threadInsertSeveral ? !spotState?.make : !measureThreadInsert(tool.face, spec).allowed) {
+      const troubles = spotState?.report.troubles ?? {};
+      setNotice(t(threadInsertFourCorners
+        ? troubles.close && !troubles.off && !troubles.wall && !troubles.depth ? "threadInsert.cornersClose" : "threadInsert.cornersBlocked"
+        : tool.kind === "magnet" ? "magnetPocket.status.blocked" : "threadInsert.status.blocked"), true);
       return;
     }
     // Locked or hidden after the tool opened (Ctrl+L keeps the selection): refused aloud, not silently (Antigravity round 37).
@@ -18816,7 +18980,7 @@ export function LayerlingEditor({
     setThreadInsertTool({ ...tool, busy: true });
     const run = threadInsertRunRef.current;
     try {
-      const holes = (threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face]).map((spot) => makeThreadInsertHole(spot, spec));
+      const holes = (threadInsertSeveral ? spotState?.make?.map(faceOfSpot) ?? [] : [tool.face]).map((spot) => makeThreadInsertHole(spot, spec));
       const built = await buildGroupedShapeOffThread([live, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
       if (threadInsertRunRef.current !== run || geometryAbortRef.current?.signal.aborted) return;
@@ -18831,12 +18995,15 @@ export function LayerlingEditor({
         return;
       }
       const group = canonicalizeShape({ ...built.group, ...nameForNewGroup([live], built.group.name), groupOperation: "group" });
-      nextThreadInsertSpot(tool, group.id);
+      nextThreadInsertSpot(tool, group.id, holes.length);
       const insertWs = { ...workspaceSettingsRef.current, accuracy: Math.max(workspaceSettingsRef.current.accuracy, 2) as MeasurementAccuracy };
+      const said = { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) };
       commitShapes(
         [...shapesRef.current.filter((shape) => shape.id !== live.id), group],
         group.id,
-        cutResultNotice(t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }), built),
+        cutResultNotice(threadInsertFourCorners
+          ? t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", said)
+          : tPlural(holes.length, "threadInsert.status.created", "threadInsert.status.createdMany", said), built),
       );
     } catch (error) {
       if (droppedUnderHistory(projectId, threadInsertRunRef, run)) return;
@@ -18844,7 +19011,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
     }
-  }, [threadInsertTool, threadInsertSizeSpec, threadInsertCornerSpots, threadInsertCornersProblem, nextThreadInsertSpot, commitShapes, applyMagnetPocket, droppedUnderHistory]);
+  }, [threadInsertTool, threadInsertSizeSpec, threadInsertFourCorners, threadInsertSeveral, spotState, nextThreadInsertSpot, commitShapes, applyMagnetPocket, droppedUnderHistory]);
 
   // The body was changed while the tool stood open (resized, say): read its new mesh and put the spot back on it; if the
   // old spot cannot be found on the new body the tool waits for a new pick. While the hole is made it waits: Apply sees the
@@ -18856,6 +19023,7 @@ export function LayerlingEditor({
     const fingerprint = threadInsertCurrentFingerprint;
     const anchor = { ...threadInsertTool.face.workplane.origin };
     const normal = { ...threadInsertTool.face.workplane.normal };
+    const others = (threadInsertTool.others ?? []).map((face) => face.workplane);
     const run = ++threadInsertRunRef.current;
     const controller = new AbortController();
     threadInsertTrianglesRef.current = null;
@@ -18871,7 +19039,12 @@ export function LayerlingEditor({
           return;
         }
         threadInsertTrianglesRef.current = triangles;
-        setThreadInsertTool((current) => (current?.sourceId === source.id && !current.face ? { ...current, face: read.face, geometryFingerprint: fingerprint } : current));
+        // The other faces chosen for the same spots are found again as well; one that is gone is left out.
+        const otherFaces = others.flatMap((frame) => {
+          const again = readHolePatternFace(triangles, frame.origin, frame.normal);
+          return again.ok && !isRoundWallFace(again.face) ? [again.face] : [];
+        });
+        setThreadInsertTool((current) => (current?.sourceId === source.id && !current.face ? { ...current, face: read.face, others: otherFaces, geometryFingerprint: fingerprint } : current));
       } catch {
         if (!controller.signal.aborted && run === threadInsertRunRef.current) setNotice(t("threadInsert.status.readFailed"), true);
       }
@@ -18901,12 +19074,13 @@ export function LayerlingEditor({
       if (selectedIds.length === 0) return;
       const kind = threadInsertTool.kind;
       const part = selectedShapes.length === 1 ? selectedShapes[0] : null;
+      const say = (what: "pick" | "selectOne") => setNotice(t(kind === "magnet" ? `magnetPocket.status.${what}` : kind === "jig" ? `drillJig.status.${what}` : `threadInsert.status.${what}`));
       if (!part || part.hole || isNonSolidShape(part) || bodyLocked(part) || holdsShapeLock(part)) {
-        setNotice(t(kind === "magnet" ? "magnetPocket.status.selectOne" : "threadInsert.status.selectOne"));
+        say("selectOne");
         return;
       }
       setThreadInsertTool((tool) => (tool && tool.sourceId === "" ? { ...tool, sourceId: part.id } : tool));
-      setNotice(t(kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"));
+      say("pick");
       return;
     }
     // Locked, hidden or removed while open, as the other face tools (Antigravity round 37); while it works, Apply checks itself.
@@ -24686,12 +24860,12 @@ export function LayerlingEditor({
    * is taken, selected, `added` said when it is there. It returns the new bundle, or why it could not be made, as the
    * notice says it.
    */
-  const placeTestPiece = useCallback(async (build: () => Promise<WorkplaneShape>, added: string): Promise<{ shape: WorkplaneShape } | { error: string }> => {
+  const placeTestPiece = useCallback(async (build: () => Promise<WorkplaneShape>, added: string, words: { building: string; failed: string } = { building: t("fitTest.building"), failed: t("fitTest.failed") }): Promise<{ shape: WorkplaneShape } | { error: string }> => {
     const sourceProjectId = projectInfoRef.current.projectId;
-    setNotice(t("fitTest.building"), true);
+    setNotice(words.building, true);
     try {
       const built = await wholeOnThePage(build);
-      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { error: t("fitTest.failed") };
+      if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId) return { error: words.failed };
       if (droppedUnderHistory(sourceProjectId)) return { error: t("status.historyViewBlocksEdits") };
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
       const base = horizontalPlacementWorkplane();
@@ -24700,17 +24874,54 @@ export function LayerlingEditor({
       const spot = fitTestSpot({ width: built.width, depth: built.depth }, origin, taken);
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, { ...origin, x: spot.x, z: spot.z }) });
       if (!commitShapes([...shapesRef.current, shape], [shape.id], added)) {
-        return { error: commitRefusalRef.current ?? t("fitTest.failed") };
+        return { error: commitRefusalRef.current ?? words.failed };
       }
       return { shape };
     } catch (error) {
-      const message = error instanceof Error ? localizedError(error.message) : t("fitTest.failed");
+      const message = error instanceof Error ? localizedError(error.message) : words.failed;
       if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId && !droppedUnderHistory(sourceProjectId)) {
         setNotice(message, true);
       }
       return { error: message };
     }
   }, [droppedUnderHistory, buildPlates, commitShapes, setNotice]);
+
+  /**
+   * The drilling jig (drillJig.ts) for these places of a face, laid on the plate the way it prints; the part stays as it
+   * is. The words engraved are measured with the typefaces, which are loaded first.
+   */
+  const placeDrillJig = useCallback(async (face: ThreadInsertFace, places: readonly FacePlace[], settings: DrillJigSettings, middle?: FacePlace): Promise<{ shape: WorkplaneShape; plan: JigPlan } | { error: string }> => {
+    let plan: JigPlan | null = null;
+    const made = await placeTestPiece(async () => {
+      await loadTextFonts();
+      const words = settings.label ? jigText(drillJigLabel(settings, workspaceSettingsRef.current)) : null;
+      const planned = planDrillJig(face, places, settings, words, middle);
+      if ("problem" in planned) throw new Error(t(`drillJig.problem.${planned.problem}`, { limit: formatLengthWithUnit(MAX_JIG_SIZE, workspaceSettingsRef.current) }));
+      plan = planned;
+      const built = await buildGroupedShapeOffThread(drillJigParts(planned, jigFrameToPrint(planned), words), workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      if (!built.group) throw new Error(built.failureNotice || t("drillJig.status.failed"));
+      return canonicalizeShape({ ...built.group, id: createLocalId("drill-jig"), name: DRILL_JIG_NAME, color: DRILL_JIG_COLOR, groupOperation: "group" });
+    }, tPlural(places.length, "drillJig.status.createdOne", "drillJig.status.created", { diameter: formatDrill(jigGuideDiameter(settings), workspaceSettingsRef.current) }), { building: t("drillJig.status.building"), failed: t("drillJig.status.failed") });
+    if ("error" in made) return made;
+    return plan ? { shape: made.shape, plan } : { error: t("drillJig.status.failed") };
+  }, [placeTestPiece]);
+
+  const applyDrillJig = useCallback(async () => {
+    const tool = threadInsertTool;
+    if (tool?.kind !== "jig" || !tool.face || tool.busy || drillJigPlaces.length === 0) return;
+    const live = shapesRef.current.find((shape) => shape.id === tool.sourceId);
+    if (!live || tool.geometryFingerprint !== projectShapesFingerprint([live])) {
+      setNotice(t("threadInsert.status.changed"), true);
+      return;
+    }
+    setThreadInsertTool({ ...tool, busy: true });
+    const run = threadInsertRunRef.current;
+    const made = await placeDrillJig(tool.face, drillJigPlaces, drillJig, drillJigFrom === "spots" ? spotState?.middle : undefined);
+    // Made, the jig is selected and the window closes; otherwise it stays open with what was set.
+    if (threadInsertRunRef.current !== run) return;
+    if ("error" in made) setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
+    else closeThreadInsert();
+  }, [threadInsertTool, drillJig, drillJigFrom, drillJigPlaces, spotState?.middle, placeDrillJig, closeThreadInsert]);
 
   /** The fit test (fitTest.ts) that measures the printer's play: the settings window's button and the MCP tool place it. */
   const placeFitTest = useCallback(
@@ -28034,6 +28245,7 @@ export function LayerlingEditor({
           spec = threadInsertSpec(sizeName, "", "");
         }
         if (!spec) throw new Error("thread_insert found no such size");
+        const asked = readMcpSpots(params.spots, "thread_insert");
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
@@ -28049,6 +28261,7 @@ export function LayerlingEditor({
           }
         }
         const measured = measureThreadInsert(face, spec);
+        const laidOut = asked ? await mcpSpotState(target, triangles, face, asked, spec, "thread_insert") : null;
         const report = {
           size: spec.name,
           holeDiameter: spec.d3,
@@ -28057,10 +28270,12 @@ export function LayerlingEditor({
           requiredWall: measured.requiredWall,
           materialDepth: Number(measured.materialDepth.toFixed(2)),
           requiredDepth: measured.requiredDepth,
-          allowed: measured.allowed,
+          allowed: laidOut ? laidOut.make !== null : measured.allowed,
+          ...(laidOut ? { spots: mcpSpotsReport(laidOut) } : {}),
         };
         if (params.dryRun === true) return { made: false, ...report };
-        if (!measured.allowed) {
+        if (laidOut && !laidOut.make) throw new Error(`No thread insert holes made: ${mcpSpotsRefusal(laidOut)}`);
+        if (!laidOut && !measured.allowed) {
           const reasons = [
             measured.wallShort ? `the wall beside the hole is ${measured.wall.toFixed(2)} mm of the ${measured.requiredWall} mm needed (the part must be at least ${(Math.round(measured.minimumOuterDiameter * 10 + 1) / 10)} mm wide round the hole)` : "",
             measured.depthShort ? `the part is ${measured.materialDepth.toFixed(2)} mm deep of the ${measured.requiredDepth} mm needed` : "",
@@ -28068,8 +28283,8 @@ export function LayerlingEditor({
           ].filter(Boolean);
           throw new Error(`No thread insert hole made: ${reasons.join("; ")}`);
         }
-        const hole = makeThreadInsertHole(face, spec);
-        const result = await buildGroupedShapeOffThread([target, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const holes = (laidOut?.make?.map(faceOfSpot) ?? [face]).map((spot) => makeThreadInsertHole(spot, spec));
+        const result = await buildGroupedShapeOffThread([target, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
           throw new Error("The scene changed while the hole was made; run the command again");
         }
@@ -28079,15 +28294,57 @@ export function LayerlingEditor({
         commitShapes(
           [...currentShapes().filter((shape) => shape.id !== target.id), editableGroup],
           editableGroup.id,
-          cutResultNotice(t("threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }), result),
+          cutResultNotice(tPlural(holes.length, "threadInsert.status.created", "threadInsert.status.createdMany", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }), result),
         );
         return {
           made: true,
           object: committedSummary(editableGroup),
           ...cutResultAnswer(result),
+          holes: holes.length,
           ...report,
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
         };
+      }
+
+      if (command.action === "drilling_jig") {
+        // The same code as the drilling jig tool in the view (Discussion #3241): the face, the spots or the holes it has,
+        // and the jig laid on the plate. The body stays as it is, so a locked one may be measured.
+        const target = mcpTargetShape(params.targetId ?? params.id);
+        if (!target) throw new Error("drilling_jig needs targetId (or exactly one selected object)");
+        if (target.hole || isNonSolidShape(target)) throw new Error("drilling_jig needs a solid body, not a hole");
+        const asked = readMcpSpots(params.spots, "drilling_jig");
+        if (asked && asked.pattern.side !== "none") throw new Error("drilling_jig lies on one face: spots.side does not apply");
+        const { settings, holes: wantedHoles, dryRun } = readMcpDrillJig(params);
+        if (asked && wantedHoles !== null) throw new Error("drilling_jig takes spots (new ones) or holes (the ones the face has), not both");
+        const { point, normal, given } = mcpFaceSpot(target, params, "drilling_jig");
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+        const read = readHolePatternFace(triangles, point, normal);
+        if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; drilling_jig needs a flat face or the outside wall of a cylinder or tube" : "drilling_jig found no face there");
+        let face: ThreadInsertFace = read.face;
+        if (!given) {
+          const middle = threadInsertSurfaceCenter(face);
+          const moved = middle ? readHolePatternFace(triangles, new THREE.Vector3(middle.point.x, middle.point.y, middle.point.z), normal) : null;
+          if (moved?.ok) face = moved.face;
+        }
+        const sizes = holeSizesInFace(holesInFace(face));
+        const chosen = wantedHoles === null ? null : wantedHoles === true ? sizes[0] : sizes.find((size) => Math.abs(size.diameter - wantedHoles) < 0.15);
+        if (wantedHoles !== null && !chosen) {
+          throw new Error(sizes.length ? `drilling_jig found no holes of that diameter in the face; it has ${sizes.map((size) => `${size.holes.length} of ${size.diameter} mm`).join(", ")}` : "drilling_jig found no round holes in that face");
+        }
+        const laidOut = chosen ? null : await mcpSpotState(target, triangles, face, asked ?? { pattern: DEFAULT_SPOT_PATTERN, corner: "bottomLeft", faces: [] }, { name: "jig", d3: settings.drill, L: 0.1, W: 0.01 }, "drilling_jig", true);
+        if (laidOut && !laidOut.make) throw new Error(`No drilling jig made: ${mcpSpotsRefusal(laidOut)}`);
+        const places = chosen ? chosen.holes.map((hole) => hole.at) : laidOut!.make!.map((spot) => spot.at);
+        await loadTextFonts();
+        const words = settings.label ? jigText(drillJigLabel(settings, workspaceSettingsRef.current)) : null;
+        const plan = planDrillJig(face, places, settings, words, laidOut?.middle);
+        if ("problem" in plan) throw new Error(`No drilling jig made: ${MCP_JIG_PROBLEMS[plan.problem]}`);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
+        const report = mcpDrillJigReport(plan, settings, places.map((at) => spotWorkplane(face, at)), sizes);
+        if (dryRun) return { made: false, ...report };
+        const made = await placeDrillJig(face, places, settings, laidOut?.middle);
+        if ("error" in made) throw new Error(made.error);
+        return { made: true, object: committedSummary(made.shape), ...report };
       }
 
       if (command.action === "magnet_pocket") {
@@ -28142,6 +28399,7 @@ export function LayerlingEditor({
         mcpCheckEnum(params.shape, MAGNET_POCKET_SHAPES, "shape", { caseInsensitive: true });
         const spec = normalizeMagnetPocketSpec({ shape: params.shape, diameter: params.diameter, height: params.height, gap: params.gap, well: params.well, chamfer: params.chamfer });
         const insert = magnetInsertSpec(spec);
+        const asked = readMcpSpots(params.spots, "magnet_pocket");
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
@@ -28157,8 +28415,10 @@ export function LayerlingEditor({
           }
         }
         const measured = measureThreadInsert(face, insert);
+        const laidOut = asked ? await mcpSpotState(target, triangles, face, asked, insert, "magnet_pocket") : null;
         // The part that meets the spot, standing where it fits: the nearest surface of another part facing back at it.
-        const wantPartner = params.partner !== false;
+        // Not looked for with several spots.
+        const wantPartner = params.partner !== false && !laidOut;
         let partner: { shape: WorkplaneShape; face: ThreadInsertFace; allowed: boolean; wall: number; depth: number } | null = null;
         let partnerNote: string | null = null;
         if (wantPartner) {
@@ -28186,12 +28446,14 @@ export function LayerlingEditor({
           requiredWall: measured.requiredWall,
           materialDepth: Number(measured.materialDepth.toFixed(2)),
           requiredDepth: measured.requiredDepth,
-          allowed: measured.allowed,
+          allowed: laidOut ? laidOut.make !== null : measured.allowed,
+          ...(laidOut ? { spots: mcpSpotsReport(laidOut) } : {}),
           ...(wantPartner ? { partner: partner ? { id: partner.shape.id, name: partner.shape.name, allowed: partner.allowed, wall: Number(partner.wall.toFixed(2)), materialDepth: Number(partner.depth.toFixed(2)) } : null } : {}),
           ...(partnerNote ? { partnerNote } : {}),
         };
         if (params.dryRun === true) return { made: false, ...report };
-        if (!measured.allowed) {
+        if (laidOut && !laidOut.make) throw new Error(`No magnet pockets made: ${mcpSpotsRefusal(laidOut)}`);
+        if (!laidOut && !measured.allowed) {
           const reasons = [
             measured.wallShort ? `the wall beside the pocket is ${measured.wall.toFixed(2)} mm of the ${measured.requiredWall} mm needed (the part must be at least ${(Math.round(measured.minimumOuterDiameter * 10 + 1) / 10)} mm wide round it)` : "",
             measured.depthShort ? `the part is ${measured.materialDepth.toFixed(2)} mm deep of the ${measured.requiredDepth} mm the pocket needs` : "",
@@ -28199,7 +28461,8 @@ export function LayerlingEditor({
           ].filter(Boolean);
           throw new Error(`No magnet pocket made: ${reasons.join("; ")}`);
         }
-        const built = await buildGroupedShapeOffThread([target, ...makeMagnetPocketHoles(face, spec, workspaceSettingsRef.current)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const spots = laidOut?.make?.map(faceOfSpot) ?? [face];
+        const built = await buildGroupedShapeOffThread([target, ...spots.flatMap((spot) => makeMagnetPocketHoles(spot, spec, workspaceSettingsRef.current))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         const builtPartner = partner?.allowed && built.group
           ? await groupMagnetPartner(partner.shape, makeMagnetPocketHoles(partner.face, spec, workspaceSettingsRef.current), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
           : null;
@@ -28218,7 +28481,7 @@ export function LayerlingEditor({
           group.id,
           cutResultNotice(partnerGroup
             ? t("magnetPocket.status.createdBoth", { size, partner: displayShapeName(partner!.shape) })
-            : wantPartner && partner ? t("magnetPocket.status.createdPartnerSkipped", { size }) : t("magnetPocket.status.created", { size }), news),
+            : wantPartner && partner ? t("magnetPocket.status.createdPartnerSkipped", { size }) : tPlural(spots.length, "magnetPocket.status.created", "magnetPocket.status.createdMany", { size }), news),
         );
         return {
           made: true,
@@ -36318,6 +36581,7 @@ export function LayerlingEditor({
     onHolePattern: toggleHolePattern,
     onThreadInsert: () => toggleThreadInsert("insert"),
     onMagnetPocket: () => toggleThreadInsert("magnet"),
+    onDrillJig: toggleDrillJig,
     onFaceTool: toggleFaceTool,
     onSupportRib: toggleSupportRib,
     onStencilBridges: toggleStencilBridges,
@@ -36720,6 +36984,7 @@ export function LayerlingEditor({
         onHolePattern={toolbarHandlers.onHolePattern}
         holePatternActive={Boolean(holePatternTool)}
         onThreadInsert={toolbarHandlers.onThreadInsert}
+        onDrillJig={toolbarHandlers.onDrillJig}
         threadInsertActive={Boolean(threadInsertTool)}
         onMagnetPocket={toolbarHandlers.onMagnetPocket}
         canHolePattern={selectedShapes.length === 1 && Boolean(selectedShape && !bodyLocked(selectedShape) && !selectedShape.hidden && !selectedShape.hole && !isNonSolidShape(selectedShape))}
@@ -37002,13 +37267,7 @@ export function LayerlingEditor({
         ) : (
           <WorkplaneViewport
           emptyHintKey={toolbarMode === "sketch" && !sketchActive ? "sketch.emptyHint" : undefined}
-          threadInsertPreview={threadInsertFaceCurrent && threadInsertTool?.face && threadInsertSizeSpec ? {
-            origin:threadInsertTool.face.workplane.origin,
-            normal:threadInsertTool.face.workplane.normal,
-            diameter:threadInsertSizeSpec.d3,
-            allowed:Boolean(threadInsertResult?.allowed),
-            ...(magnetTool && magnetPocketBoth && !threadInsertFourCorners && magnetPartner.state === "found" ? { partner: { origin: magnetPartner.face.workplane.origin, normal: magnetPartner.face.workplane.normal, allowed: Boolean(magnetPartnerResult?.allowed) } } : {})
-          }:null}
+          threadInsertPreview={threadInsertPreview}
           threadInsertCenter={threadInsertCenter}
           onThreadInsertDragPick={threadInsertFaceCurrent && threadInsertTool?.face ? moveThreadInsertFace : undefined}
           projectName={projectName}
@@ -37547,9 +37806,7 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           corner={threadInsertCorner}
           onCorner={setThreadInsertCorner}
-          allCorners={threadInsertAllCorners}
-          onAllCorners={setThreadInsertAllCorners}
-          cornersProblem={threadInsertCornersProblem}
+          several={spotFields ?? undefined}
           centerAvailable={Boolean(threadInsertCenter)}
           onSpec={(next) => {
             const changed = changeMagnetPocketSpec(magnetPocketSpec, next, magnetPocketGaps);
@@ -37566,9 +37823,41 @@ export function LayerlingEditor({
           onRepick={() => {
             if (threadInsertTool.busy) return;
             threadInsertRunRef.current += 1;
-            setThreadInsertTool((tool) => (tool ? { ...tool, face: null } : tool));
+            setThreadInsertTool((tool) => (tool ? { ...tool, face: null, others: [] } : tool));
           }}
           onApply={() => void applyThreadInsert()}
+          onCancel={closeThreadInsert}
+        />
+      ) : threadInsertTool?.kind === "jig" && selectedShape?.id === threadInsertTool.sourceId ? (
+        <DrillJigPanel
+          targetName={displayShapeName(selectedShape)}
+          ready={threadInsertFaceCurrent}
+          busy={threadInsertTool.busy}
+          workspace={workspaceSettings}
+          source={drillJigFrom}
+          holeSizes={drillJigHoles.map((size) => ({ diameter: size.diameter, count: size.holes.length }))}
+          holeSize={drillJigHoleSize?.diameter ?? null}
+          coordinates={threadInsertCoordinates}
+          extent={drillJigExtent}
+          corner={threadInsertCorner}
+          centerAvailable={Boolean(threadInsertCenter)}
+          several={spotFields}
+          settings={drillJig}
+          plan={drillJigPlan}
+          count={drillJigPlaces.length}
+          onSource={(from) => setDrillJigSource((current) => ({ ...current, from }))}
+          onHoleSize={(diameter) => setDrillJigSource((current) => ({ ...current, diameter }))}
+          onCoordinates={moveThreadInsertByCoordinates}
+          onCorner={setThreadInsertCorner}
+          onCenter={centerThreadInsertFace}
+          onSettings={(patch) => setDrillJig((current) => normalizeDrillJig({ ...current, ...patch }))}
+          onSize={(use, name) => setDrillJig((current) => drillJigWithSize(current, use, name))}
+          onRepick={() => {
+            if (threadInsertTool.busy) return;
+            threadInsertRunRef.current += 1;
+            setThreadInsertTool((tool) => (tool ? { ...tool, face: null, others: [] } : tool));
+          }}
+          onApply={() => void applyDrillJig()}
           onCancel={closeThreadInsert}
         />
       ) : threadInsertTool && selectedShape?.id === threadInsertTool.sourceId ? (
@@ -37586,19 +37875,18 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           corner={threadInsertCorner}
           onCorner={setThreadInsertCorner}
-          allCorners={threadInsertAllCorners}
-          onAllCorners={setThreadInsertAllCorners}
-          cornersProblem={threadInsertCornersProblem}
+          several={spotFields ?? undefined}
           centerAvailable={Boolean(threadInsertCenter)}
           onPreset={setThreadInsertPreset}
           onCustomDiameter={setThreadInsertDiameter}
           onCustomLength={setThreadInsertLength}
           onCoordinates={moveThreadInsertByCoordinates}
           onCenter={centerThreadInsertFace}
+          onDrillJig={toggleDrillJig}
           onRepick={() => {
             if (threadInsertTool.busy) return;
             threadInsertRunRef.current += 1;
-            setThreadInsertTool((tool) => (tool ? { ...tool, face: null } : tool));
+            setThreadInsertTool((tool) => (tool ? { ...tool, face: null, others: [] } : tool));
           }}
           onApply={() => void applyThreadInsert()}
           onCancel={closeThreadInsert}
