@@ -186,12 +186,18 @@ export function useStepHold({
     const startX = event.clientX;
     const startY = event.clientY;
     const isTouch = event.pointerType === "touch";
+    const hadPrimaryButton = !isTouch && (event.buttons & 1) !== 0;
     if (!isTouch) capturePointer(button, pointerId);
     const onPointerEnd = (released: PointerEvent) => {
       if (released.pointerId === pointerId) stop();
     };
     const onPointerMove = (moved: PointerEvent) => {
-      if (moved.pointerId === pointerId && Math.hypot(moved.clientX - startX, moved.clientY - startY) > 10) stop();
+      if (moved.pointerId !== pointerId) return;
+      if (isTouch) {
+        if (Math.hypot(moved.clientX - startX, moved.clientY - startY) > 10) stop();
+      } else if (hadPrimaryButton && (moved.buttons & 1) === 0) {
+        stop();
+      }
     };
     const onScroll = (scrollEvent: Event) => {
       const scrollTarget = scrollEvent.target;
@@ -215,7 +221,7 @@ export function useStepHold({
     const cleanup = () => {
       window.removeEventListener("pointerup", onPointerEnd, true);
       window.removeEventListener("pointercancel", onPointerEnd, true);
-      if (isTouch) window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("blur", stop);
@@ -223,7 +229,7 @@ export function useStepHold({
     };
     window.addEventListener("pointerup", onPointerEnd, true);
     window.addEventListener("pointercancel", onPointerEnd, true);
-    if (isTouch) window.addEventListener("pointermove", onPointerMove, true);
+    window.addEventListener("pointermove", onPointerMove, true);
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("blur", stop);
@@ -256,6 +262,10 @@ export function useStepHold({
           const h = holdRef.current;
           if (!h) return;
           h.frameId = null;
+          if (!h.button.isConnected || h.button.disabled || h.button.matches?.(":disabled")) {
+            stop();
+            return;
+          }
           const result = actionRef.current.perform(h.direction, h.modifiers, h.value, h.targetId);
           if (!result) {
             stop();
