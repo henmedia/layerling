@@ -4597,28 +4597,38 @@ async function colorSeparatedExportMeshesRaw(shapes: WorkplaneShape[], meshes: M
   // A body that lies entirely inside later ones of another colour would be cut away to nothing and vanish from the file
   // without a word (#906: a text inside a plate). It stays whole instead and the later bodies take its pocket.
   const ersterSchnitt = new Map<number, { rest: MeshData | null; leer: boolean }>();
-  const verschluckt = new Set<number>();
+  const ebene = koerper.map(() => 0);
   if (runtime) {
-    koerper.forEach((entry, index) => {
-      const schneider = spaeter(index);
-      if (schneider.length === 0) return;
-      const ergebnisSchnitt = abziehen(entry, schneider);
-      ersterSchnitt.set(index, ergebnisSchnitt);
-      if (ergebnisSchnitt.leer) verschluckt.add(index);
-    });
+    let aktiv = new Set<number>(koerper.map((_, index) => index));
+    for (let stufe = 0; aktiv.size > 1; stufe += 1) {
+      const naechste = new Set<number>();
+      for (const index of aktiv) {
+        const schneider = spaeter(index).filter(({ otherIndex }) => aktiv.has(otherIndex));
+        if (schneider.length === 0) continue;
+        const ergebnisSchnitt = abziehen(koerper[index], schneider);
+        if (stufe === 0) ersterSchnitt.set(index, ergebnisSchnitt);
+        if (ergebnisSchnitt.leer) {
+          ebene[index] = stufe + 1;
+          naechste.add(index);
+        }
+      }
+      if (naechste.size === 0 || naechste.size === aktiv.size) break;
+      aktiv = naechste;
+    }
   }
   koerper.forEach((entry, index) => {
     const alle = spaeter(index);
-    // A swallowed body is cut only by later swallowed ones; any other body by the later bodies that were not swallowed
-    // and by the earlier ones that were, which win over it.
-    const schneider = verschluckt.has(index)
-      ? alle.filter(({ otherIndex }) => verschluckt.has(otherIndex))
-      : [
-          ...alle.filter(({ otherIndex }) => !verschluckt.has(otherIndex)),
-          ...koerper
-            .map((other, otherIndex) => ({ other, otherIndex }))
-            .filter(({ other, otherIndex }) => verschluckt.has(otherIndex) && other.farbe !== entry.farbe && other.quelle < entry.quelle && durchdringt(index, otherIndex)),
-        ];
+    const eigeneEbene = ebene[index];
+    // Deeper enclosed bodies win over shallower ones (including 3+ level nesting A ⊂ B ⊂ C);
+    // within the same enclosure depth, later bodies cut earlier ones.
+    const schneider = koerper
+      .map((other, otherIndex) => ({ other, otherIndex }))
+      .filter(({ other, otherIndex }) =>
+        otherIndex !== index
+        && other.farbe !== entry.farbe
+        && durchdringt(index, otherIndex)
+        && (ebene[otherIndex] > eigeneEbene || (ebene[otherIndex] === eigeneEbene && other.quelle > entry.quelle)),
+      );
     if (schneider.length === 0 || !runtime) {
       if (schneider.length > 0) gescheitert += 1;
       ergebnis.push(entry.mesh);

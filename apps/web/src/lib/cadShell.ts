@@ -417,6 +417,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
           if (extended !== null) extendedBase = { volume: cad.getVolume(extended), bounds: cad.getBoundingBox(extended, false) };
           return extended;
         } catch (error) {
+          if (extended !== null && extended !== undefined) releaseAll(cad, [extended]);
           if (mustSurface(error)) throw error;
           return (extended = null);
         }
@@ -2079,11 +2080,12 @@ export function shellSolidOutwardClear(cad: OcctKernel, solid: ShapeHandle, thic
     return shellSolidOutward(cad, room, thickness, openings, edges, grownBy && (() => {
       const grown = grownBy(clearance + thickness);
       if (!grown || shellOpenSides(openings).includes("bottom")) return grown;
-      const above = cad.halfSpace({ x: 0, y: lowestOf(cad, solid) - thickness, z: 0 }, { x: 0, y: 1, z: 0 });
+      let above: ShapeHandle | null = null;
       try {
+        above = cad.halfSpace({ x: 0, y: lowestOf(cad, solid) - thickness, z: 0 }, { x: 0, y: 1, z: 0 });
         return cad.common(grown, above);
       } finally {
-        releaseAll(cad, [grown, above]);
+        releaseAll(cad, above !== null ? [grown, above] : [grown]);
       }
     }));
   } catch (error) {

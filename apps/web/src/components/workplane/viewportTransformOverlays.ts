@@ -30,7 +30,7 @@ import { roundFaceTriangles } from "@/lib/roundFaceAxis";
 import { flatOrRoundFaceTriangles } from "@/lib/holePatternShapes";
 import { isReferenceImage, referenceImageFacingAxis } from "@/lib/referenceImage";
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "@/components/workplane/viewportPicking";
-import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
+import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren, viewScreenSize } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { boxTakesFirstRounding } from "@/lib/cornerRelief";
 import { isOvalFootprint, staysRoundWhenSized } from "@/lib/workplaneShapes";
@@ -443,7 +443,7 @@ export function syncTransformOverlay(
     return;
   }
 
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   // Future edits: do not remove this. The transform overlay is projected with
   // Vector3.project(), outside Three's renderer. With OrbitControls damping, the
   // camera matrix can otherwise be one frame stale, making handles/lines trail.
@@ -1210,7 +1210,7 @@ export function computePinnedSizeOverlay(
   const groups = visible.filter((shape) => shape.groupedShapes?.length && groupHasPinnedParts(shape));
   const selections = livePinnedSelections(shapes);
   if (pinned.length === 0 && groups.length === 0 && selections.length === 0) return null;
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const flatView = state.camera instanceof THREE.OrthographicCamera;
   const project = (point: THREE.Vector3) => {
@@ -1347,7 +1347,7 @@ export function syncAlignOverlay(
     return;
   }
 
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const corners = info
     ? cuboidCorners(info.bounds, info.axes).map((corner) => new THREE.Vector3(corner.x, corner.y, corner.z))
@@ -1502,7 +1502,7 @@ export function syncMirrorOverlay(
     return;
   }
 
-  const rect = state.renderer.domElement.getBoundingClientRect();
+  const rect = viewScreenSize(state);
   state.camera.updateMatrixWorld();
   const corners = selectionFrameCorners(frame);
   const projectedCorners = corners.map((corner) => {

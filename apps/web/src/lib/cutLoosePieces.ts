@@ -386,7 +386,7 @@ function buildCutterComponents(
         mesh: compMesh,
       });
     } catch (error) {
-      noteManifoldFault(error);
+      if (noteManifoldFault(error)) throw error;
     } finally {
       disposeManifold(hull);
       disposeManifold(solid);
@@ -489,7 +489,7 @@ function buildCutterComponents(
           pushComponent(cutterIndex, extractComponentMesh(uMesh, uComp), uFacts.volume, uFacts.min, uFacts.max, uClosed);
         }
       } catch (error) {
-        noteManifoldFault(error);
+        if (noteManifoldFault(error)) throw error;
         for (const item of cluster) {
           pushComponent(cutterIndex, extractComponentMesh(mesh, item.comp), item.volume, item.min, item.max, item.hasClosedCavity);
         }

@@ -1584,6 +1584,8 @@ function verwirfKernel(cad: OcctKernel | null) {
   pulleyShellPlan = null;
   offsetTorus = null;
   shapedPart = null;
+  turnedRims = undefined;
+  clearMouldingRunCache();
   // The body's meshes go with the kernel: only a size search that restarts it keeps them, and puts them back.
   lastPrepare = null;
 }
@@ -2214,7 +2216,9 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     lastPrepare = null;
     threadShellCore = null;
     offsetTorus = null;
-  shapedPart = null;
+    shapedPart = null;
+    turnedRims = undefined;
+    clearMouldingRunCache();
     baseShape = null;
     baseSolids = [];
     edgeHandles = [];

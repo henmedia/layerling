@@ -1,4 +1,5 @@
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
+import { freeManifold } from "@/lib/manifoldHandle";
 
 /**
  * A wall with loose bricks broken off where a shape covers it (Discussion #3107): the bricks in the shape go, those that
@@ -422,7 +423,7 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     return item;
   };
   /** Frees all that was made after the first `count` things. */
-  const release = (count: number) => new Set(made.splice(count)).forEach((item) => item.delete());
+  const release = (count: number) => new Set(made.splice(count)).forEach((item) => freeManifold(item));
   /** How deep a wall breaks: through, or in a solid block as deep as the shape goes. */
   const depthOf = (wall: Wall) => {
     if (!wall.solid) return wall.thick;
@@ -545,24 +546,29 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     return wall.cells.flatMap(({ brick }) => {
       const { center, n, size, body: shaped } = bricks[brick];
       if (gone.has(brick)) return [];
-      let full = keep(new runtime.CrossSection([outlineOf(wall, bricks[brick])], "NonZero"));
-      if (keep(full.intersect(edge)).area() < 0.01) return [];
-      if (shaped) full = keep(keep(keep(fromTriangles(shaped).transform([u[0], v[0], out[0], 0, u[1], v[1], out[1], 0, u[2], v[2], out[2], 0, 0, 0, 0, 1] as never)).project()).simplify(1e-3));
-      const rest = stout(keep(full.subtract(edge)), edge);
-      if (rest.area() > full.area() - 0.01) return [];
-      const most = rest.decompose().map(keep).sort((a, b) => b.area() - a.area())[0];
-      if (!most || most.area() < STUMP * full.area()) {
-        gone.add(brick);
-        return [];
+      const kept = made.length;
+      try {
+        let full = keep(new runtime.CrossSection([outlineOf(wall, bricks[brick])], "NonZero"));
+        if (keep(full.intersect(edge)).area() < 0.01) return [];
+        if (shaped) full = keep(keep(keep(fromTriangles(shaped).transform([u[0], v[0], out[0], 0, u[1], v[1], out[1], 0, u[2], v[2], out[2], 0, 0, 0, 0, 1] as never)).project()).simplify(1e-3));
+        const rest = stout(keep(full.subtract(edge)), edge);
+        if (rest.area() > full.area() - 0.01) return [];
+        const most = rest.decompose().map(keep).sort((a, b) => b.area() - a.area())[0];
+        if (!most || most.area() < STUMP * full.area()) {
+          gone.add(brick);
+          return [];
+        }
+        const middle = dot(center, n);
+        const [rings] = tidy(keep(keep(most.simplify(SHORTEST)).intersect(full)));
+        if (!rings) {
+          gone.add(brick);
+          return [];
+        }
+        const piece: RuinCut = { rings, u: wall.u, v: wall.v, n: wall.n, from: middle - size[2] / 2, to: middle + size[2] / 2 };
+        return [{ brick, piece, body: trianglesOf(solid(piece)) }];
+      } finally {
+        release(kept);
       }
-      const middle = dot(center, n);
-      const [rings] = tidy(keep(keep(most.simplify(SHORTEST)).intersect(full)));
-      if (!rings) {
-        gone.add(brick);
-        return [];
-      }
-      const piece: RuinCut = { rings, u: wall.u, v: wall.v, n: wall.n, from: middle - size[2] / 2, to: middle + size[2] / 2 };
-      return [{ brick, piece, body: trianglesOf(solid(piece)) }];
     });
   });
   let roughened = false;
@@ -629,15 +635,20 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
       for (let turn = 0; loose.length && turn < 8; turn += 1) {
         for (const piece of loose) {
           if (piece.volume() < 1e-6) continue;
-          const wall = walls.reduce((best, other) => {
-            const depth = ({ n, d }: Wall) => { const { min, max } = piece.boundingBox(); return Math.abs(d - dot(n, [0, 1, 2].map((axis) => (min[axis] + max[axis]) / 2))); };
-            return depth(other) < depth(best) ? other : best;
-          });
-          const { u, v, n } = wall;
-          const laid = keep(piece.transform([u[0], v[0], n[0], 0, u[1], v[1], n[1], 0, u[2], v[2], n[2], 0, 0, 0, 0, 1] as never));
-          const { min, max } = laid.boundingBox();
-          const outline = keep(keep(laid.project()).offset(PAST, "Miter"));
-          cuts.push(...outline.decompose().map(keep).map((part) => ({ rings: part.toPolygons() as Vec2[][], u, v, n, from: min[2] - PAST, to: max[2] + PAST })));
+          const kept = made.length;
+          try {
+            const wall = walls.reduce((best, other) => {
+              const depth = ({ n, d }: Wall) => { const { min, max } = piece.boundingBox(); return Math.abs(d - dot(n, [0, 1, 2].map((axis) => (min[axis] + max[axis]) / 2))); };
+              return depth(other) < depth(best) ? other : best;
+            });
+            const { u, v, n } = wall;
+            const laid = keep(piece.transform([u[0], v[0], n[0], 0, u[1], v[1], n[1], 0, u[2], v[2], n[2], 0, 0, 0, 0, 1] as never));
+            const { min, max } = laid.boundingBox();
+            const outline = keep(keep(laid.project()).offset(PAST, "Miter"));
+            cuts.push(...outline.decompose().map(keep).map((part) => ({ rings: part.toPolygons() as Vec2[][], u, v, n, from: min[2] - PAST, to: max[2] + PAST })));
+          } finally {
+            release(kept);
+          }
         }
         left = without(cuts);
         loose.splice(0, loose.length, ...looseOf(left));
@@ -669,6 +680,6 @@ export function ruinedBricks(runtime: ManifoldToplevel, body: ArrayLike<number>,
     const positions = trianglesOf(left);
     return { gone: [...gone], cuts, broken, body: cuts.length ? positions : null, problem: null };
   } finally {
-    new Set(made).forEach((item) => item.delete());
+    new Set(made).forEach((item) => freeManifold(item));
   }
 }

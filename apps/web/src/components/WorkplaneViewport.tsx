@@ -5789,20 +5789,22 @@ export function WorkplaneViewport({
       const wantedCover = workspaceRef.current.viewCentredOnOpenArea === false ? 0 : coverTarget;
       // It waits while a pointer is down and a moment after: a drag measures from the lens it began with.
       if (pointersHeldRef.current.size > 0) pointerReleasedAt = now;
-      const steppedCover = stepViewCentreCover(
-        state.camera,
-        host.clientWidth,
-        host.clientHeight,
-        coverShown,
-        wantedCover,
-        pointersHeldRef.current.size,
-        pointerReleasedAt,
-        now,
-        Math.min(0.1, (now - lastFrameAt) / 1000),
-      );
-      if (steppedCover.changed) {
-        coverShown = steppedCover.coverShown;
-        state.needsRender = true;
+      if (coverShown !== wantedCover || Math.abs(cameraRightInset(state.camera) - wantedCover) >= 0.5) {
+        const steppedCover = stepViewCentreCover(
+          state.camera,
+          host.clientWidth,
+          host.clientHeight,
+          coverShown,
+          wantedCover,
+          pointersHeldRef.current.size,
+          pointerReleasedAt,
+          now,
+          Math.min(0.1, (now - lastFrameAt) / 1000),
+        );
+        if (steppedCover.changed) {
+          coverShown = steppedCover.coverShown;
+          state.needsRender = true;
+        }
       }
       const turning = stepCameraTurn(state, now);
       // The turntable goes by the time since the last frame, so it keeps its pace on a slow screen; it waits while the

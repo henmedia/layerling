@@ -4850,8 +4850,8 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
     return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], options.placeOnBox);
   } finally {
     // What the pieces' lids handed back is joined into new solids: none of it is handed on.
-    results.forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
-    Array.from(new Set(created)).forEach((value) => value.delete?.());
+    results.forEach((result) => lidResultSolids(result).forEach((solid) => disposeManifold(solid)));
+    Array.from(new Set(created)).forEach((value) => disposeManifold(value));
   }
 }
 
@@ -4979,8 +4979,8 @@ function doorLidsForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
     return splitLidsJoined(runtime, body, results, owners, alongX, labelled ? rooms.map((part): [number, number] => [part.centre[0] - outlineMiddle[0], -(part.centre[1] - outlineMiddle[1])]) : [], options.placeOnBox, true, totalOpenings);
   } finally {
     // What the pieces' lids handed back is joined into new solids: none of it is handed on.
-    results.forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
-    Array.from(new Set(created)).forEach((value) => value.delete?.());
+    results.forEach((result) => lidResultSolids(result).forEach((solid) => disposeManifold(solid)));
+    Array.from(new Set(created)).forEach((value) => disposeManifold(value));
   }
 }
 
@@ -5156,11 +5156,11 @@ function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results
       ...(handle ? { handle } : {}),
     };
   } catch (error) {
-    handed.forEach((solid) => (solid as ManifoldSolid).delete?.());
+    handed.forEach((solid) => disposeManifold(solid));
     throw error;
   } finally {
     Array.from(new Set(created)).forEach((value) => {
-      if (!handed.has(value)) value.delete?.();
+      if (!handed.has(value)) disposeManifold(value);
     });
   }
 }
@@ -5355,10 +5355,10 @@ function lidTurned(result: LidResult, degrees: number): LidResult {
   try {
     for (const value of given) if (!turnedOf.has(value)) turnedOf.set(value, value.rotate([0, degrees, 0]));
   } catch (error) {
-    turnedOf.forEach((turned) => turned.delete?.());
+    turnedOf.forEach((turned) => disposeManifold(turned));
     throw error;
   } finally {
-    new Set(given).forEach((value) => value.delete?.());
+    new Set(given).forEach((value) => disposeManifold(value));
   }
   const solid = <T extends ManifoldSolid | null>(value: T): T => (value ? (turnedOf.get(value) as T) : value);
   const place = <T extends { x: number; z: number }>(value: T): T => ({ ...value, x: value.x * cos + value.z * sin, z: -value.x * sin + value.z * cos });
@@ -5450,11 +5450,11 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     made.push(followed);
     return (kept = lidFitsBetter(lidFit(body, followed, seenThen), before) ? followed : usual);
   } catch (error) {
-    noteManifoldFault(error);
     kept = null;
+    if (noteManifoldFault(error)) throw error;
     return { error: { code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") } };
   } finally {
-    made.filter((result) => result !== kept).forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
+    made.filter((result) => result !== kept).forEach((result) => lidResultSolids(result).forEach((solid) => disposeManifold(solid)));
   }
 }
 
@@ -7753,11 +7753,13 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
     return { lid, magnets: { posts, postParts, pockets }, ...(screws ? { cornerScrews: screws } : {}), ...extras };
   } catch (error) {
     // Nothing is handed back now: what was set aside for it goes too, here, as the rest below passes it over.
-    handed.forEach((value) => (value as { delete?: () => void } | null)?.delete?.());
+    const kernelFault = noteManifoldFault(error);
+    handed.forEach((value) => disposeManifold(value));
+    if (kernelFault) throw error;
     return { error: { code: "kernel", message: error instanceof Error ? error.message : String(error ?? "") } };
   } finally {
     Array.from(new Set(created)).forEach((value) => {
-      if (!handed.has(value)) value.delete?.();
+      if (!handed.has(value)) disposeManifold(value);
     });
   }
 }

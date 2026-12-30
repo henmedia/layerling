@@ -150,7 +150,7 @@ import { backupCopiesHere, backupDesignAlreadyThere, backupDifference, backupRen
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
-import { DESIGN_BACKUPS_KEY, LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, NO_DESIGN_BACKUPS, backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberRestoredDesignBackup, rememberZipBackup, type DesignBackups } from "@/lib/backupState";
+import { DESIGN_BACKUPS_KEY, LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, NO_DESIGN_BACKUPS, backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberRestoredDesignBackup, rememberZipBackup, syncUnkeptDesignBackups, type DesignBackups } from "@/lib/backupState";
 import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FILE_BACKUP_SETTINGS_STORAGE_KEY, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
@@ -1953,11 +1953,12 @@ export default function Home() {
           setBackupFolder(null);
         });
     };
-    // Another tab wrote a backup, or chose another folder: this one follows.
+    // Another tab wrote a backup, cleared storage, or chose another folder: this one follows.
     const otherTab = (event: StorageEvent) => {
-      if (event.key === LAST_FULL_BACKUP_KEY) setLastFullBackup(readLastFullBackup());
-      if (event.key === DESIGN_BACKUPS_KEY) setDesignBackups(readDesignBackups());
-      if (event.key !== LAST_FOLDER_BACKUP_KEY) return;
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+      if (event.key === null || event.key === LAST_FULL_BACKUP_KEY) setLastFullBackup(readLastFullBackup());
+      if (event.key === null || event.key === DESIGN_BACKUPS_KEY) setDesignBackups(syncUnkeptDesignBackups());
+      if (event.key !== null && event.key !== LAST_FOLDER_BACKUP_KEY) return;
       setFolderBackupFailed(false);
       setFolderBackupHeld("");
       folderBackupHeldIdsRef.current = [];

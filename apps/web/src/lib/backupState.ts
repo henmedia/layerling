@@ -65,17 +65,41 @@ function timesOf(value: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] > 0));
 }
 
-/** What the browser would not keep (full storage): it counts until the page is left. */
+/** What the browser would not keep (full storage): it counts until the page is left or merged back into storage. */
 let notKept: DesignBackups | null = null;
 
-export function readDesignBackups(): DesignBackups {
-  if (notKept) return { copies: { ...notKept.copies }, seen: { ...notKept.seen } };
+function readStoredDesignBackups(): DesignBackups {
   try {
     const stored = JSON.parse(window.localStorage.getItem(DESIGN_BACKUPS_KEY) ?? "null") as { copies?: unknown; seen?: unknown } | null;
     return { copies: timesOf(stored?.copies), seen: timesOf(stored?.seen) };
   } catch {
     return { copies: {}, seen: {} };
   }
+}
+
+export function readDesignBackups(): DesignBackups {
+  if (notKept) return { copies: { ...notKept.copies }, seen: { ...notKept.seen } };
+  return readStoredDesignBackups();
+}
+
+/**
+ * Merges any in-memory fallback (kept after a full-storage failure) with what another tab wrote to localStorage
+ * (or after localStorage.clear()), keeping the newest copy time and earliest seen time per design, and retries writing.
+ */
+export function syncUnkeptDesignBackups(): DesignBackups {
+  if (!notKept) return readStoredDesignBackups();
+  const stored = readStoredDesignBackups();
+  const copies: Record<string, number> = { ...stored.copies };
+  for (const [id, time] of Object.entries(notKept.copies)) {
+    copies[id] = Math.max(copies[id] ?? 0, time);
+  }
+  const seen: Record<string, number> = { ...stored.seen };
+  for (const [id, time] of Object.entries(notKept.seen)) {
+    if (time > 0) seen[id] = seen[id] && seen[id] > 0 ? Math.min(seen[id], time) : time;
+  }
+  const merged: DesignBackups = { copies, seen };
+  writeDesignBackups(merged);
+  return { copies: { ...merged.copies }, seen: { ...merged.seen } };
 }
 
 function writeDesignBackups(backups: DesignBackups) {

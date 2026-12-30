@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberDesignBackups, rememberFullBackup, rememberRestoredDesignBackup, rememberZipBackup, restoredBackupRevision } from "@/lib/backupState";
+import { DESIGN_BACKUPS_KEY, backupMissingNames, backupNoteState, noteDesignsSeen, readDesignBackups, readLastFolderBackup, readLastFullBackup, rememberDesignBackups, rememberFullBackup, rememberRestoredDesignBackup, rememberZipBackup, restoredBackupRevision, syncUnkeptDesignBackups } from "@/lib/backupState";
 import { folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 
@@ -163,5 +163,39 @@ describe("where the browser's designs stand against their backups", () => {
     if (state.kind === "changed") {
       expect(state.missing.map((item) => item.name)).toEqual(["EMPTY", "UNREADABLE", "NEWER", "SKIPPED"]);
     }
+  });
+
+  it("merges unkept in-memory backup times when another tab writes or clears localStorage", () => {
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("QuotaExceededError", "QuotaExceededError");
+    });
+    noteDesignsSeen(["a", "b"], now - 2 * DAY);
+    rememberDesignBackups(["a"], now - DAY);
+    setItem.mockRestore();
+
+    // Another tab succeeds in writing its own newer copy for "b" and a later seen time for "a".
+    window.localStorage.setItem(DESIGN_BACKUPS_KEY, JSON.stringify({
+      copies: { a: now - 2 * DAY, b: now - 1_000 },
+      seen: { a: now - DAY, c: now - 3 * DAY },
+    }));
+
+    const merged = syncUnkeptDesignBackups();
+    expect(merged.copies).toEqual({ a: now - DAY, b: now - 1_000 });
+    expect(merged.seen).toEqual({ a: now - 2 * DAY, b: now - 2 * DAY, c: now - 3 * DAY });
+    // Now persisted to localStorage as well, so subsequent reads reflect the merged state.
+    expect(readDesignBackups()).toEqual(merged);
+
+    // If storage is full again and another tab clears localStorage, syncing preserves unkept copies and seen times.
+    const setItemAgain = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("QuotaExceededError", "QuotaExceededError");
+    });
+    rememberDesignBackups(["c"], now);
+    setItemAgain.mockRestore();
+    window.localStorage.clear();
+
+    const afterClear = syncUnkeptDesignBackups();
+    expect(afterClear.copies).toEqual({ a: now - DAY, b: now - 1_000, c: now });
+    expect(afterClear.seen).toEqual({ a: now - 2 * DAY, b: now - 2 * DAY, c: now - 3 * DAY });
+    expect(readDesignBackups()).toEqual(afterClear);
   });
 });

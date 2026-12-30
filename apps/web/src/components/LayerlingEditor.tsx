@@ -4392,6 +4392,7 @@ export function LayerlingEditor({
   const faceToolApplyRunRef = useRef(0);
   const supportRibApplyRunRef = useRef(0);
   const holePatternApplyRunRef = useRef(0);
+  const separateSketchRunRef = useRef(0);
   const stencilBridgeApplyRunRef = useRef(0);
   const threadInsertTrianglesRef = useRef<ArrayLike<number> | null>(null);
   const holePatternSettingsRef = useRef<HolePatternSettings>(DEFAULT_HOLE_PATTERN);
@@ -19068,6 +19069,7 @@ export function LayerlingEditor({
       // The two are bundled, so they move together and reach the slicer as two bodies in their own colours.
       const layerName = t("holePattern.topLayerName");
       const slab = { ...plan.topLayer.slab, color: plan.topLayer.color, transparent: body.transparent, name: layerName };
+      if (signal?.aborted) return { ...inner, group: null };
       const top = await wholeOnThePage(() => buildIntersectionShapeFromSelection([body, slab], limit));
       if (!top.group) return { ...inner, group: null, failureNotice: top.failureNotice || t("status.intersectionEmpty") };
       const upper = canonicalizeShape({ ...top.group, name: layerName, color: plan.topLayer.color, groupOperation: "intersection" });
@@ -19100,7 +19102,7 @@ export function LayerlingEditor({
     const custom = tool.settings.form === "custom" ? holePatternCustomShape(shapesRef.current, tool.sourceId, tool.settings.customId) : null;
     const settings = custom ? { ...tool.settings, ...holePatternCustomFootprint(custom) } : tool.settings;
     setHolePatternTool({ ...tool, busy: true });
-    const run = holePatternApplyRunRef.current;
+    const run = (holePatternApplyRunRef.current += 1);
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
@@ -19127,6 +19129,7 @@ export function LayerlingEditor({
       return;
     }
     let result: Awaited<ReturnType<typeof holePatternGroup>>;
+    toolWorkAbortRef.current?.abort();
     const abort = new AbortController();
     toolWorkAbortRef.current = abort;
     try {
@@ -22956,14 +22959,19 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
+    const run = (separateSketchRunRef.current += 1);
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.buildingSketch"), true);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([target]);
     void separateSketchBodyParts(target).then(
       (parts) => {
-        if (geometryAbortRef.current?.signal.aborted) return;
+        if (geometryAbortRef.current?.signal.aborted || separateSketchRunRef.current !== run || historyJumpRef.current !== sourceHistoryJump) return;
         const current = shapesRef.current;
-        if (parts.length <= 1) return;
+        if (parts.length <= 1) {
+          setNotice("");
+          return;
+        }
         // Another design opened, or the body changed while its outlines were built: they belong to the body as it was (round 35).
         const now = current.find((shape) => shape.id === target.id);
         if (projectInfoRef.current.projectId !== sourceProjectId || !now || projectShapesFingerprint([now]) !== sourceFingerprint) {
@@ -22981,7 +22989,12 @@ export function LayerlingEditor({
         );
       },
       (error) => {
-        if (!geometryAbortRef.current?.signal.aborted && projectInfoRef.current.projectId === sourceProjectId) {
+        if (
+          !geometryAbortRef.current?.signal.aborted
+          && separateSketchRunRef.current === run
+          && historyJumpRef.current === sourceHistoryJump
+          && projectInfoRef.current.projectId === sourceProjectId
+        ) {
           setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
         }
       },
