@@ -2119,29 +2119,12 @@ function PanelScaleHoleRow({
   const defaultMm = isDial ? DEFAULT_PANEL_SCALE_SHAFT_DIAMETER : DEFAULT_PANEL_SCALE_SLOT_WIDTH;
   const [measureMm, setMeasureMm] = useState(defaultMm);
   const unit = lengthDisplayUnit(workspace);
-  const displayValue = Math.round(millimetersToDisplay(measureMm, workspace) * 100) / 100;
   return (
     <div className="panel-scale-hole-box" style={{ display: "grid", gap: "6px", marginTop: "6px" }}>
       <label className="property-row" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
         <span className="property-name">{t(isDial ? "panelScale.shaftDiameter" : "panelScale.slotWidth")}</span>
         <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
-          <input
-            type="number"
-            className="property-number-input"
-            aria-label={t(isDial ? "panelScale.shaftDiameter" : "panelScale.slotWidth")}
-            value={displayValue}
-            min={Math.round(millimetersToDisplay(0.5, workspace) * 100) / 100}
-            max={Math.round(millimetersToDisplay(isDial ? 200 : 50, workspace) * 100) / 100}
-            step={isDial ? 0.5 : 0.2}
-            disabled={disabled}
-            onChange={(event) => {
-              const parsed = Number.parseFloat(event.target.value);
-              if (Number.isFinite(parsed) && parsed > 0) {
-                const mm = displayToMillimeters(parsed, workspace);
-                setMeasureMm(Math.min(isDial ? 200 : 50, Math.max(0.5, mm)));
-              }
-            }}
-          />
+          <CompactMeasureField label={t(isDial ? "panelScale.shaftDiameter" : "panelScale.slotWidth")} value={measureMm} min={0.5} max={isDial ? 200 : 50} workspace={workspace} disabled={disabled} onChange={setMeasureMm} />
           <span className="property-unit">{unit.label}</span>
         </span>
       </label>
