@@ -5472,7 +5472,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "toolInsert.browse": "Escolher uma fotografia ou um ficheiro SVG",
   "toolInsert.noFile": "PNG, JPG ou SVG",
   "toolInsert.paper": "Folha de papel por baixo das ferramentas",
-  "toolInsert.paperHint": "Tamanho do papel sobre o qual as ferramentas foram fotografadas. O Layerling usa as medidas conhecidas para escalar os encaixes com precisão.",
+  "toolInsert.paperHint": "Tamanho do papel sobre o qual as ferramentas foram fotografadas. O layerling usa as medidas conhecidas para escalar os encaixes com precisão.",
   "toolInsert.paper.custom": "Tamanho próprio",
   "toolInsert.paperWidth": "Largura da folha (mm)",
   "toolInsert.paperHeight": "Comprimento da folha (mm)",

@@ -6001,7 +6001,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "Вибрати фото або файл SVG",
   "toolInsert.noFile": "PNG, JPG або SVG",
   "toolInsert.paper": "Аркуш паперу під інструментами",
-  "toolInsert.paperHint": "Формат аркуша, на якому сфотографовано інструменти. Layerling використовує його відомі розміри для точного масштабування гнізд.",
+  "toolInsert.paperHint": "Формат аркуша, на якому сфотографовано інструменти. layerling використовує його відомі розміри для точного масштабування гнізд.",
   "toolInsert.paper.custom": "Власний розмір",
   "toolInsert.paperWidth": "Ширина аркуша (mm)",
   "toolInsert.paperHeight": "Довжина аркуша (mm)",

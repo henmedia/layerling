@@ -5440,7 +5440,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "toolInsert.browse": "选择照片或 SVG 文件",
   "toolInsert.noFile": "PNG、JPG 或 SVG",
   "toolInsert.paper": "工具下面的纸张",
-  "toolInsert.paperHint": "拍摄工具时垫在下面的纸张规格。Layerling 会根据其已知尺寸精确换算凹槽比例。",
+  "toolInsert.paperHint": "拍摄工具时垫在下面的纸张规格。layerling 会根据其已知尺寸精确换算凹槽比例。",
   "toolInsert.paper.custom": "自定义尺寸",
   "toolInsert.paperWidth": "纸张宽度（mm）",
   "toolInsert.paperHeight": "纸张长度（mm）",

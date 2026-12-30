@@ -9599,7 +9599,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "Izberi fotografijo ali datoteko SVG",
   "toolInsert.noFile": "PNG, JPG ali SVG",
   "toolInsert.paper": "List papirja pod orodji",
-  "toolInsert.paperHint": "Velikost papirja, na katerem je bilo fotografirano orodje. Layerling uporabi njegove znane mere za natančno merilo žepov.",
+  "toolInsert.paperHint": "Velikost papirja, na katerem je bilo fotografirano orodje. layerling uporabi njegove znane mere za natančno merilo žepov.",
   "toolInsert.paper.custom": "Lastna velikost",
   "toolInsert.paperWidth": "Širina lista (mm)",
   "toolInsert.paperHeight": "Dolžina lista (mm)",

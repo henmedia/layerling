@@ -6013,7 +6013,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "Выбрать фото или файл SVG",
   "toolInsert.noFile": "PNG, JPG или SVG",
   "toolInsert.paper": "Лист бумаги под инструментами",
-  "toolInsert.paperHint": "Формат листа, на котором сфотографированы инструменты. Layerling использует его известные размеры для точного масштабирования гнёзд.",
+  "toolInsert.paperHint": "Формат листа, на котором сфотографированы инструменты. layerling использует его известные размеры для точного масштабирования гнёзд.",
   "toolInsert.paper.custom": "Свой размер",
   "toolInsert.paperWidth": "Ширина листа (мм)",
   "toolInsert.paperHeight": "Длина листа (мм)",

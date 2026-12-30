@@ -5472,7 +5472,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "toolInsert.browse": "Fotoğraf veya SVG dosyası seç",
   "toolInsert.noFile": "PNG, JPG veya SVG",
   "toolInsert.paper": "Aletlerin altındaki kâğıt",
-  "toolInsert.paperHint": "Aletlerin üzerine konulup fotoğraflandığı kağıt boyutu. Layerling, yuvaları doğru ölçeklemek için kağıdın bilinen boyutunu kullanır.",
+  "toolInsert.paperHint": "Aletlerin üzerine konulup fotoğraflandığı kağıt boyutu. layerling, yuvaları doğru ölçeklemek için kağıdın bilinen boyutunu kullanır.",
   "toolInsert.paper.custom": "Özel boyut",
   "toolInsert.paperWidth": "Kâğıt genişliği (mm)",
   "toolInsert.paperHeight": "Kâğıt uzunluğu (mm)",

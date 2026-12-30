@@ -5489,7 +5489,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "toolInsert.browse": "Kies een foto of een SVG-bestand",
   "toolInsert.noFile": "PNG, JPG of SVG",
   "toolInsert.paper": "Vel papier onder het gereedschap",
-  "toolInsert.paperHint": "Het papierformaat waarop het gereedschap is gefotografeerd. Layerling gebruikt de bekende afmetingen om de uitsparingen nauwkeurig op schaal te brengen.",
+  "toolInsert.paperHint": "Het papierformaat waarop het gereedschap is gefotografeerd. layerling gebruikt de bekende afmetingen om de uitsparingen nauwkeurig op schaal te brengen.",
   "toolInsert.paper.custom": "Eigen maat",
   "toolInsert.paperWidth": "Breedte van het vel (mm)",
   "toolInsert.paperHeight": "Lengte van het vel (mm)",

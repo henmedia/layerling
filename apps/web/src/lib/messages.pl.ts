@@ -5808,7 +5808,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "Wybierz zdjęcie lub plik SVG",
   "toolInsert.noFile": "PNG, JPG lub SVG",
   "toolInsert.paper": "Kartka papieru pod narzędziami",
-  "toolInsert.paperHint": "Format papieru, na którym sfotografowano narzędzia. Layerling używa jego znanych wymiarów do dokładnego wyskalowania gniazd.",
+  "toolInsert.paperHint": "Format papieru, na którym sfotografowano narzędzia. layerling używa jego znanych wymiarów do dokładnego wyskalowania gniazd.",
   "toolInsert.paper.custom": "Własny rozmiar",
   "toolInsert.paperWidth": "Szerokość kartki (mm)",
   "toolInsert.paperHeight": "Długość kartki (mm)",

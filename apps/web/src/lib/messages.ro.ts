@@ -5676,7 +5676,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.browse": "Alege o fotografie sau un fișier SVG",
   "toolInsert.noFile": "PNG, JPG sau SVG",
   "toolInsert.paper": "Foaia de hârtie de sub scule",
-  "toolInsert.paperHint": "Formatul hârtiei pe care au fost fotografiate uneltele. Layerling folosește dimensiunile ei cunoscute pentru a scala exact locașurile.",
+  "toolInsert.paperHint": "Formatul hârtiei pe care au fost fotografiate uneltele. layerling folosește dimensiunile ei cunoscute pentru a scala exact locașurile.",
   "toolInsert.paper.custom": "Mărime proprie",
   "toolInsert.paperWidth": "Lățimea foii (mm)",
   "toolInsert.paperHeight": "Lungimea foii (mm)",

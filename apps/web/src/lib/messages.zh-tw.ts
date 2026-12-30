@@ -5440,7 +5440,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "toolInsert.browse": "選擇照片或 SVG 檔案",
   "toolInsert.noFile": "PNG、JPG 或 SVG",
   "toolInsert.paper": "工具下面的紙張",
-  "toolInsert.paperHint": "拍攝工具時墊在下面的紙張規格。Layerling 會根據其已知尺寸精確換算凹槽比例。",
+  "toolInsert.paperHint": "拍攝工具時墊在下面的紙張規格。layerling 會根據其已知尺寸精確換算凹槽比例。",
   "toolInsert.paper.custom": "自訂尺寸",
   "toolInsert.paperWidth": "紙張寬度（mm）",
   "toolInsert.paperHeight": "紙張長度（mm）",
