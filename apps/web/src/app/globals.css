@@ -10003,6 +10003,18 @@ html[data-theme="dark"] .inspector-bundle-note {
   color: #8a5a1c;
 }
 
+.print-check-row .clearance-row-text .print-check-repair-note {
+  color: #6b4b22;
+  font-size: 11px;
+}
+
+.print-check-row-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
 .print-check-show {
   display: inline-flex;
   flex: none;
@@ -18253,6 +18265,10 @@ html[data-theme="dark"] .print-check-row.active {
 
 html[data-theme="dark"] .print-check-row .clearance-row-text .print-check-meaning {
   color: #e0b27a;
+}
+
+html[data-theme="dark"] .print-check-row .clearance-row-text .print-check-repair-note {
+  color: #d8c2a5;
 }
 
 html[data-theme="dark"] .print-check-show {

@@ -217,6 +217,7 @@ import { findingLine, findingRemedy } from "./workplane/findingText";
 import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
 import type { PrintCheckLine, PrintCheckSettings, PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
+import { applyPrintCheckHoleRepair, openMeshRepairLosses } from "@/lib/printCheckHoleRepair";
 import { deformKeepingZones, hasZoneDeform, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones, stretchPlaneClearOfZones } from "@/lib/keepShapeZone";
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, modelScaleReference, type ModelScaleAxis } from "@/lib/modelScale";
 import { chainOfDraggedCopies, chainOfDuplicates, type DuplicateChain, nextDuplicateDeltas, type ShapeMoveDelta, ZERO_MOVE_DELTA } from "@/lib/duplicateMove";
@@ -522,7 +523,7 @@ import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { handleSketchEditorKey } from "@/lib/sketchEditorKeys";
 import { sketchToolAfterInsert } from "@/lib/sketchInsertTool";
-import { sketchEscapeAction } from "@/lib/sketchEscape";
+import { discardLoneActiveSketchPoint, sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpSceneSummary, mcpShapeSummary, mcpSketchFillProfile, mcpStrokeParam, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
@@ -3930,7 +3931,7 @@ export function LayerlingEditor({
   onOpenCreatedDesign?: (projectId: string, notice?: { text: string; wrong: boolean }) => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
   leaveRef?: { current: ((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null };
-  onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string } | void> | { ok: boolean; message: string } | void;
+  onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string; recoverAction?: { label: string; run: () => void } } | void> | { ok: boolean; message: string; recoverAction?: { label: string; run: () => void } } | void;
   /** "Back up all" of the start page, for the reminder in the status line; it starts with the save dialog. */
   onBackUpAllDesigns?: () => void;
   /** Where the browser's designs stand against their backups, for the reminder once a day. */
@@ -20770,6 +20771,45 @@ export function LayerlingEditor({
     setPrintCheckTool((current) => current ? { ...current, active: line, focus, request: focus ? current.request + 1 : current.request } : current);
   }, [overhangsVisible, printCheckTool?.result, toggleOverhangsVisible]);
 
+  const canCloseOpenMeshes = Boolean(
+    printCheckTool?.result?.openMeshes.some((mesh) => mesh.canCloseHoles === true),
+  );
+  const openMeshRepairNote = useMemo(() => {
+    const openMeshes = printCheckTool?.result?.openMeshes;
+    if (!openMeshes?.length || printCheckStale) return null;
+    if (!openMeshes.some((mesh) => mesh.canCloseHoles === true)) {
+      return t("printCheck.openMesh.cannotClose");
+    }
+    const losses = openMeshRepairLosses(shapes, openMeshes);
+    if (!losses.length) return null;
+    const lost = losses.map((loss) => t(`printCheck.openMesh.loss.${loss}`)).join(", ");
+    return t("printCheck.openMesh.lossHint", { lost });
+  }, [printCheckStale, printCheckTool?.result?.openMeshes, shapes]);
+
+  /** Closes small/flat holes on closeable open meshes as one undo step, verifies closure, and re-checks. */
+  const closePrintCheckSmallHoles = useCallback(() => {
+    const result = printCheckTool?.result;
+    if (!printCheckTool || !result?.openMeshes.length || printCheckTool.running) return;
+    const outcome = applyPrintCheckHoleRepair(shapesRef.current, result.openMeshes);
+    if (!outcome.changed) {
+      setNotice(outcome.lockedNames.length && !outcome.uncloseableNames.length ? t("status.objectLocked") : t("printCheck.openMesh.cannotClose"), true);
+      return;
+    }
+    const repairedList = outcome.repairedNames.map((name) => `"${name}"`).join(", ");
+    const base = tPlural(outcome.closedHoles, "printCheck.openMesh.closedOne", "printCheck.openMesh.closedMany", { names: repairedList });
+    const rest = outcome.uncloseableNames.length
+      ? ` ${t("printCheck.openMesh.leftOpen", { names: outcome.uncloseableNames.map((name) => `"${name}"`).join(", ") })}`
+      : "";
+    const paintNote = outcome.losses.includes("paint") ? ` ${t("status.paintCleared")}` : "";
+    const noticeText = `${base}${rest}${paintNote}`;
+    const earlierRefusal = commitRefusalRef.current;
+    commitRefusalRef.current = null;
+    commitShapes(outcome.shapes, outcome.repairedIds, noticeText);
+    if (commitRefusalRef.current !== null) return;
+    commitRefusalRef.current = earlierRefusal;
+    void runPrintCheck(printCheckTool.settings, printCheckTool.scopeIds);
+  }, [commitShapes, printCheckTool, runPrintCheck, setNotice]);
+
   const printCheckView = useMemo(
     () => (printCheckTool?.result && !printCheckStale ? { thin: printCheckTool.result.thinWalls?.positions ?? null, focus: printCheckTool.focus, request: printCheckTool.request } : null),
     [printCheckStale, printCheckTool?.focus, printCheckTool?.request, printCheckTool?.result],
@@ -33990,7 +34030,8 @@ export function LayerlingEditor({
       setNotice(t("status.validatingFile", { name: projectFiles[0].name }), true);
       // An opening that takes long says so here too, with the step it is on (#1639).
       const result = await onOpenLylProjectFile(projectFiles[0], undefined, fileHandle, { onSlow: (message) => setNotice(message, "stay") });
-      if (result?.message) setNotice(result.message);
+      if (result?.recoverAction) setNotice(result.message, "stay", result.recoverAction);
+      else if (result?.message) setNotice(result.message);
       if (result?.ok !== false) setTopPanel(null);
       return none;
     }
@@ -34549,6 +34590,11 @@ export function LayerlingEditor({
               setNoteMode(false);
               setNotice("");
             } else if (escapeAction === "endLine") {
+              const cleaned = discardLoneActiveSketchPoint(sketchProfile, sketchActivePointId);
+              if (cleaned) {
+                commitSketchProfile(cleaned, undefined, undefined, true);
+                if (sketchSelection?.kind === "point" && sketchSelection.id === sketchActivePointId) setSketchSelection(null);
+              }
               setSketchActivePointId(null);
             } else if (escapeAction === "selectTool") {
               setActiveSketchTool("select");
@@ -36719,6 +36765,9 @@ export function LayerlingEditor({
           onChange={changePrintCheckSettings}
           onCheck={() => void runPrintCheck(printCheckTool.settings, printCheckTool.scopeIds)}
           onShow={showPrintCheckLine}
+          canCloseOpenMeshes={canCloseOpenMeshes}
+          openMeshRepairNote={openMeshRepairNote}
+          onCloseSmallHoles={closePrintCheckSmallHoles}
           onExport={() => {
             closePrintCheck();
             setTopPanel("export");

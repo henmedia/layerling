@@ -36,8 +36,8 @@ type MeshHoleCaps = { vertices: Vec3[]; faces: [number, number, number][]; caps:
  * ellipse cut short by a chamfer, #1711) is triangulated in its plane instead. A mesh with
  * an edge three or more triangles share is left alone: its trouble is not a hole.
  */
-export function closeSmallMeshHoles(mesh: MeshData, maxRimShare = HOLE_FILL_MAX_RIM_SHARE): MeshHoleFill {
-  const found = meshHoleCaps(mesh, maxRimShare);
+export function closeSmallMeshHoles(mesh: MeshData, maxRimShare = HOLE_FILL_MAX_RIM_SHARE, maxFlatRimShare = Infinity): MeshHoleFill {
+  const found = meshHoleCaps(mesh, maxRimShare, maxFlatRimShare);
   if (!found || found.open > 0) {
     const sliver = closeSliverGaps(mesh);
     if (sliver) return { mesh: { name: mesh.name, vertices: sliver.vertices, faces: [...sliver.faces, ...sliver.caps.flatMap((cap) => cap.faces)] }, closed: sliver.caps.length, open: 0 };
@@ -432,7 +432,7 @@ function pointToSegment(point: Vec3, from: Vec3, to: Vec3) {
 }
 
 /** The caps of a mesh's openings, or null for a mesh with an edge three or more triangles share. */
-function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null {
+function meshHoleCaps(mesh: MeshData, maxRimShare: number, maxFlatRimShare = Infinity): MeshHoleCaps | null {
   if (mesh.faces.length === 0) return { vertices: [], faces: [], caps: [], open: 0 };
 
   // Corners on one point of a hundred-thousandth's grid are one corner, the first of them. In flat lists, as the
@@ -495,7 +495,9 @@ function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null 
     minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
     maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
   }
-  const maxRim = minX <= maxX ? Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * maxRimShare : 0;
+  const diagonal = minX <= maxX ? Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) : 0;
+  const maxRim = diagonal * maxRimShare;
+  const maxFlatRim = Number.isFinite(maxFlatRimShare) ? diagonal * maxFlatRimShare : Infinity;
   const distance = (a: number, b: number) => {
     const [ax, ay, az] = vertices[a];
     const [bx, by, bz] = vertices[b];
@@ -547,7 +549,7 @@ function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null 
     if (!Number.isFinite(farthest)) { open += 1; continue; }
     const warp = farthest / normalLength;
     const flat = warp <= HOLE_FILL_MAX_WARP * (length / (2 * Math.PI));
-    if (length > maxRim && !flat) { open += 1; continue; }
+    if (length > maxRim && (!flat || length > maxFlatRim)) { open += 1; continue; }
     // The triangles beside the rim run it forwards, so the cap runs it backwards: every fan triangle faces against the rim's normal.
     const folds = points.some((point, i) => {
       const before = points[(i + 1) % points.length];
