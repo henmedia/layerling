@@ -426,6 +426,8 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 開啟 {{ui:inspector.keepProportions}} 縮放鉸鏈時，銷釘、葉片厚度、圓錐、圓角半徑與鉸節寬度會一併縮放，並維持間隙不變。
 
+小盒子的蓋子不需要這個形狀：{{ui:editor.tool.lid}}工具可以做出靠兩個凸點而不是銷釘轉動的鉸鏈（勾選{{ui:lid.hingeDots}}）。參見[為開口的物體做蓋子](chapter:edges-and-hollowing#a-lid-for-an-open-body)。
+
 ## 折疊提把
 
 {{ui:library.section.connections}} 中的 {{ui:shape.foldingHandle}} 是一種可折平的提把，一次列印即組裝完成：一根橫桿兩端各有一條臂，每條臂末端是一個圓形軸眼，繞著旁邊支座伸出的銷軸轉動。它以折疊狀態產生。支座和銷軸立在面上，提把懸在其上方 {{ui:foldingHandle.play}} 的高度，就像切片軟體在零件和支撐之間留下的縫隙：列印後向上推一次，它就會脫開並轉動。在它的卡片中可以設定 {{ui:foldingHandle.span}}（兩臂之間的空間）、{{ui:foldingHandle.reach}}（從銷軸到橫桿外側）、{{ui:foldingHandle.grip}}、{{ui:foldingHandle.armWidth}}、{{ui:foldingHandle.thickness}} 和 {{ui:foldingHandle.pin}}；銷軸會保持夠細，讓軸眼保留 1.2 mm 的環，但銷軸絕不會細於 1.5 mm。{{ui:foldingHandle.play}} 是每根銷軸周圍、每個軸眼旁邊以及折疊提把下方的縫隙，起始為 0.3 mm；如果你已量測過印表機的間隙，提把會以它為起點。

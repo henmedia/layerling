@@ -643,7 +643,7 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 ### مفصلات الأغطية وأقفالها: أي نوع أختار؟
 
-للمفصلات تحت {{ui:lid.hingeStyle}}، يفتح {{ui:lid.hingeStyle.outside}} بأوسع زاوية ويدعم مشابك {{ui:lid.hingeSnap}} بلا دبوس والأغطية المقسّمة، ويخفي {{ui:lid.hingeStyle.flush}} المفصلة داخل الجدار (يفتح حتى نحو 140°)، بينما يدور غطاء {{ui:lid.hingeStyle.pivot}} الغاطس على مسمارين جانبيين (نحو 95°). للأقفال تحت {{ui:lid.latchStyle}}، يشدّ {{ui:lid.latchStyle.draw}} بأقوى إحكام (مناسب مع {{ui:lid.gasket}})، ويُطبع {{ui:lid.latchStyle.snap}} مباشرة مع الغطاء دون أجزاء منفصلة، كما يمكن طباعة المشابك في موضعها مع {{ui:lid.latchInPlace}}. وإذا كنت تطبع بـ PLA وتفتح الصندوق كثيرًا فاختر {{ui:lid.latchStyle.turn}} أو {{ui:lid.latchStyle.bolt}} أو {{ui:lid.latchStyle.slider}} أو {{ui:lid.latchStyle.hook}} لأنها تثبت دون ثني البلاستيك.
+للمفصلات تحت {{ui:lid.hingeStyle}}، يفتح {{ui:lid.hingeStyle.outside}} بأوسع زاوية ويدعم مشابك {{ui:lid.hingeSnap}} بلا دبوس والأغطية المقسّمة، ويخفي {{ui:lid.hingeStyle.flush}} المفصلة داخل الجدار (يفتح حتى نحو 140°)، بينما يدور غطاء {{ui:lid.hingeStyle.pivot}} الغاطس على مسمارين جانبيين (نحو 95°). في صندوق صغير يستغني {{ui:lid.hingeDots}} عن دبوس قد ينكسر: نتوءان يثبتان في الغطاء بطقطقة. للأقفال تحت {{ui:lid.latchStyle}}، يشدّ {{ui:lid.latchStyle.draw}} بأقوى إحكام (مناسب مع {{ui:lid.gasket}})، ويُطبع {{ui:lid.latchStyle.snap}} مباشرة مع الغطاء دون أجزاء منفصلة، كما يمكن طباعة المشابك في موضعها مع {{ui:lid.latchInPlace}}. وإذا كنت تطبع بـ PLA وتفتح الصندوق كثيرًا فاختر {{ui:lid.latchStyle.turn}} أو {{ui:lid.latchStyle.bolt}} أو {{ui:lid.latchStyle.slider}} أو {{ui:lid.latchStyle.hook}} لأنها تثبت دون ثني البلاستيك.
 
 للمزيد: [غطاء لجسم مفتوح](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

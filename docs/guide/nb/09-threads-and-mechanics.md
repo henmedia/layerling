@@ -426,6 +426,8 @@ Som i lokkets hengsel gir {{ui:prop.hingeTeardrop}} hullene en spiss på 45° ø
 
 Skalerer du et hengsel med {{ui:inspector.keepProportions}}, skaleres også pinnen, bladtykkelsen, kjeglen, hjørneavrundingen og knokebredden med, mens klaringen beholdes.
 
+Til lokket på en liten boks trenger du ikke denne formen: verktøyet {{ui:editor.tool.lid}} lager et hengsel som dreier på to knotter i stedet for en pinne (kryss av for {{ui:lid.hingeDots}}). Se [Et lokk til et åpent legeme](chapter:edges-and-hollowing#et-lokk-til-et-apent-legeme).
+
 ## Foldehåndtak
 
 Formen {{ui:shape.foldingHandle}} i {{ui:library.section.connections}} er et bærehåndtak som felles flatt ned, skrevet ut ferdig montert i én omgang: en stang med en arm i hver ende, der hver arm ender i et rundt øye som dreier på en pinne som stikker ut av et festeøre ved siden av. Det lages nedfelt. Festeører og pinner står på flaten, og håndtaket ligger {{ui:foldingHandle.play}} over den, det samme mellomrommet en slicer legger mellom en del og støtten sin: etter utskrift trykker du det opp én gang, så løsner det og dreier. Kortet til formen stiller inn {{ui:foldingHandle.span}} (rommet mellom armene), {{ui:foldingHandle.reach}} (fra pinnene til den fjerne siden av stangen), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} og {{ui:foldingHandle.pin}}; pinnen holdes tynn nok til at øyet beholder en ring på 1,2 mm, men blir aldri tynnere enn 1,5 mm. {{ui:foldingHandle.play}} er spalten rundt hver pinne, ved siden av hvert øye og under det nedfelte håndtaket, 0,3 mm fra starten av; hvis du har målt skriverens spillerom, starter håndtaket med det.

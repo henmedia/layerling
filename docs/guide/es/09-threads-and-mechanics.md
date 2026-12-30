@@ -426,6 +426,8 @@ Como en la bisagra de la tapa, {{ui:prop.hingeTeardrop}} da a los agujeros una p
 
 Al escalar una bisagra con {{ui:inspector.keepProportions}}, se escalan junto con ella el pasador, el grosor de la hoja, el cono, el redondeo de las esquinas y el ancho del nudillo, manteniendo la holgura.
 
+Para la tapa de una caja pequeña no necesitas esta forma: la herramienta {{ui:editor.tool.lid}} hace una bisagra que gira sobre dos topes en vez de un pasador (marca {{ui:lid.hingeDots}}). Consulta [Una tapa para un cuerpo abierto](chapter:edges-and-hollowing#una-tapa-para-un-cuerpo-abierto).
+
 ## Asa abatible
 
 El {{ui:shape.foldingHandle}} de {{ui:library.section.connections}} es un asa de transporte que se pliega en plano y se imprime en su sitio de una vez: una barra con un brazo en cada extremo, y cada brazo acaba en un ojo redondo que gira sobre un pasador que sale de un soporte a su lado. Se crea plegada. Soportes y pasadores se apoyan en la cara, y el asa queda {{ui:foldingHandle.play}} por encima, el hueco que un laminador deja entre una pieza y sus soportes: tras imprimir, empújala una vez hacia arriba, se suelta y gira. En su tarjeta ajustas {{ui:foldingHandle.span}} (el espacio entre los brazos), {{ui:foldingHandle.reach}} (de los pasadores al borde exterior de la barra), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} y {{ui:foldingHandle.pin}}; el pasador se queda lo bastante fino para dejar al ojo un anillo de 1,2 mm, pero nunca mide menos de 1,5 mm. {{ui:foldingHandle.play}} es el hueco alrededor de cada pasador, junto a cada ojo y bajo el asa plegada, 0,3 mm para empezar; si has medido la holgura de tu impresora, el asa empieza con ella.

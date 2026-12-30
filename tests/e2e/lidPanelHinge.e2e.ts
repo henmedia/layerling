@@ -166,6 +166,47 @@ describe("the lid's panel with a hinge", () => {
     expect(texts(on.panel)).toContain("the lid's knuckles are open clips");
   });
 
+  it("offers two dots instead of a pin with the hinge outside only, and then nothing that only a pin has (Discussion #2924)", () => {
+    const off = mount({ hinge: true });
+    const dots = checkbox(off.panel, "Two dots instead of a pin")!;
+    expect(dots).not.toBeNull();
+    expect(dots.checked).toBe(false);
+    expect(slider(off.panel, "Dots reach in (0 = automatic)")).toBeNull();
+    expect(texts(off.panel)).not.toContain("no pin that can break");
+    act(() => dots.click());
+    expect(off.changes.at(-1)).toEqual({ hingeDots: true });
+    act(() => root?.unmount());
+    const on = mount({ hinge: true, hingeDots: true, hingeSnap: true, hingePrintPin: true });
+    expect(checkbox(on.panel, "Two dots instead of a pin")!.checked).toBe(true);
+    expect(texts(on.panel)).toContain("no pin that can break");
+    expect(slider(on.panel, "Dots reach in (0 = automatic)")!.value).toBe("0");
+    for (const label of ["Hinge clearance", "Play round the dots"]) expect(slider(on.panel, label), label).not.toBeNull();
+    for (const label of ["Pin diameter", "Pin play (per side)", "Knuckles (0 = automatic)"]) expect(slider(on.panel, label), label).toBeNull();
+    for (const label of ["Snap-in hinge", "Print the pin too", "Teardrop pin holes (no droop when printed)"]) expect(checkbox(on.panel, label), label).toBeNull();
+    act(() => root?.unmount());
+    // Neither in the wall nor on pivot pins, where it is not asked for either; a lid over the top has it, whatever style was left over.
+    for (const hingeStyle of ["flush", "pivot"] as const) {
+      const other = mount({ hinge: true, hingeStyle, hingeDots: true });
+      expect(checkbox(other.panel, "Two dots instead of a pin"), hingeStyle).toBeNull();
+      expect(slider(other.panel, "Pin diameter"), hingeStyle).not.toBeNull();
+      act(() => root?.unmount());
+    }
+    const cap = mount({ type: "cap", hinge: true, hingeStyle: "flush", hingeDots: true });
+    expect(checkbox(cap.panel, "Two dots instead of a pin")!.checked).toBe(true);
+  });
+
+  it("says why a gasket does not go with a hinge on two dots (Discussion #2924)", () => {
+    const { panel } = mount({ hinge: true, hingeDots: true, gasket: true });
+    const gasket = panel.querySelector<HTMLInputElement>('[data-testid="lid-gasket"]')!;
+    expect(gasket.disabled).toBe(true);
+    expect(texts(panel)).toContain("A gasket pushes the lid up harder than the hinge's two dots can hold.");
+    act(() => root?.unmount());
+    const flush = mount({ hinge: true, hingeStyle: "flush", hingeDots: true, gasket: true });
+    expect(texts(flush.panel)).toContain("not with a flush hinge");
+    act(() => root?.unmount());
+    expect(mount({ hinge: true, gasket: true }).panel.querySelector<HTMLInputElement>('[data-testid="lid-gasket"]')!.disabled).toBe(false);
+  });
+
   it("goes with a lid that pushes in, a flat one or a cap, and says so for one with a lip and a rim", () => {
     const both = mount({ type: "both", hinge: true });
     const hinge = checkbox(both.panel, "Hinge")!;

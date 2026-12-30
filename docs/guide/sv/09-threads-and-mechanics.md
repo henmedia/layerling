@@ -426,6 +426,8 @@ Som i lockets gångjärn ger {{ui:prop.hingeTeardrop}} hålen en spets på 45° 
 
 Skalar du ett gångjärn med {{ui:inspector.keepProportions}} följer pinne, bladtjocklek, kon, hörnavrundning och ledbredd med, medan spelet behålls.
 
+Till locket på en liten låda behöver du inte den här formen: verktyget {{ui:editor.tool.lid}} gör ett gångjärn som vrids på två knoppar i stället för en sprint (kryssa i {{ui:lid.hingeDots}}). Se [Ett lock till en öppen kropp](chapter:edges-and-hollowing#ett-lock-till-en-oeppen-kropp).
+
 ## Fällbart handtag
 
 {{ui:shape.foldingHandle}} under {{ui:library.section.connections}} är ett bärhandtag som fälls ned platt och skrivs ut färdigmonterat i ett svep: en bygel med en arm i varje ände, och varje arm slutar i ett runt öga som vrider sig kring en tapp som sticker ut ur ett fäste bredvid. Det skapas nedfällt. Fästen och tappar står på ytan, och handtaget ligger {{ui:foldingHandle.play}} ovanför, springan en slicer lämnar mellan en del och dess stöd: tryck upp det en gång efter utskriften så lossnar det och vrider sig. I dess kort ställer du in {{ui:foldingHandle.span}} (utrymmet mellan armarna), {{ui:foldingHandle.reach}} (från tapparna till bygelns yttersida), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} och {{ui:foldingHandle.pin}}; tappen hålls så smal att ögat får en ring på 1,2 mm, men blir aldrig smalare än 1,5 mm. {{ui:foldingHandle.play}} är springan runt varje tapp, bredvid varje öga och under det nedfällda handtaget, 0,3 mm till att börja med; har du mätt din skrivares spel börjar handtaget med det.

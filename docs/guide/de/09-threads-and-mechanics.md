@@ -427,6 +427,8 @@ Wie beim Scharnier des Deckels gibt {{ui:prop.hingeTeardrop}} den Bohrungen oben
 
 Skalierst du ein Scharnier mit {{ui:inspector.keepProportions}}, wachsen Stift, Blattdicke, Kegel, Eckenrundung und Knöchelbreite mit; das Spiel bleibt gleich.
 
+Für den Deckel einer kleinen Box brauchst du diese Form nicht: Das Werkzeug {{ui:editor.tool.lid}} macht ein Scharnier, das sich auf zwei Noppen statt auf einem Stift dreht ({{ui:lid.hingeDots}} anhaken). Siehe [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#ein-deckel-fuer-einen-offenen-koerper).
+
 ## Klappgriff
 
 Der {{ui:shape.foldingHandle}} unter {{ui:library.section.connections}} ist ein Tragegriff, der sich flach klappen lässt und in einem Stück fertig gedruckt wird: ein Bügel mit einem Arm an jedem Ende, und jeder Arm endet in einem runden Auge, das sich um einen Stift dreht, der aus einem Lager daneben ragt. Er entsteht zugeklappt. Lager und Stifte stehen auf der Fläche, der Griff liegt um {{ui:foldingHandle.play}} darüber, so wie ein Slicer zwischen Teil und Stützen Abstand lässt: nach dem Druck einmal hochdrücken, dann löst er sich und dreht. In seiner Karte stellst du {{ui:foldingHandle.span}} (den Raum zwischen den Armen), {{ui:foldingHandle.reach}} (von den Stiften bis zur Außenseite des Bügels), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} und {{ui:foldingHandle.pin}} ein; der Stift bleibt so dünn, dass dem Auge ein Ring von 1,2 mm bleibt, ist aber nie dünner als 1,5 mm. {{ui:foldingHandle.play}} ist der Spalt um jeden Stift, neben jedem Auge und unter dem zugeklappten Griff, für den Anfang 0,3 mm; hast du das Spiel deines Druckers gemessen, beginnt der Griff damit.

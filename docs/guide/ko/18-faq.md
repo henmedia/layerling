@@ -643,7 +643,7 @@ layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품�
 
 ### 뚜껑 경첩과 걸쇠는 어떤 것을 고르는 게 좋나요?
 
-{{ui:lid.hingeStyle}} 경첩 중 {{ui:lid.hingeStyle.outside}}는 가장 넓게 열리고 핀 없는 {{ui:lid.hingeSnap}} 클립과 분할 뚜껑을 지원하며, {{ui:lid.hingeStyle.flush}}는 벽 안으로 숨겨져 약 140°까지 열리고, {{ui:lid.hingeStyle.pivot}}은 매립 뚜껑이 측면 핀으로 약 95° 회전합니다. {{ui:lid.latchStyle}} 걸쇠 중 {{ui:lid.latchStyle.draw}}가 가장 강하게 당겨 주어 {{ui:lid.gasket}}에 적합하고, {{ui:lid.latchStyle.snap}}은 별도 부품 없이 뚜껑에 바로 출력되며, 클립 걸쇠도 {{ui:lid.latchInPlace}}로 일체 출력할 수 있습니다. PLA로 출력해 자주 여닫는다면 플라스틱이 휘지 않는 {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}}, {{ui:lid.latchStyle.hook}}을 선택하세요.
+{{ui:lid.hingeStyle}} 경첩 중 {{ui:lid.hingeStyle.outside}}는 가장 넓게 열리고 핀 없는 {{ui:lid.hingeSnap}} 클립과 분할 뚜껑을 지원하며, {{ui:lid.hingeStyle.flush}}는 벽 안으로 숨겨져 약 140°까지 열리고, {{ui:lid.hingeStyle.pivot}}은 매립 뚜껑이 측면 핀으로 약 95° 회전합니다. 작은 상자에서는 {{ui:lid.hingeDots}}로 부러질 수 있는 핀을 없앨 수 있습니다. 돌기 두 개가 뚜껑에 딸깍 끼워집니다. {{ui:lid.latchStyle}} 걸쇠 중 {{ui:lid.latchStyle.draw}}가 가장 강하게 당겨 주어 {{ui:lid.gasket}}에 적합하고, {{ui:lid.latchStyle.snap}}은 별도 부품 없이 뚜껑에 바로 출력되며, 클립 걸쇠도 {{ui:lid.latchInPlace}}로 일체 출력할 수 있습니다. PLA로 출력해 자주 여닫는다면 플라스틱이 휘지 않는 {{ui:lid.latchStyle.turn}}, {{ui:lid.latchStyle.bolt}}, {{ui:lid.latchStyle.slider}}, {{ui:lid.latchStyle.hook}}을 선택하세요.
 
 자세히 보기: [열린 바디에 뚜껑 만들기](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

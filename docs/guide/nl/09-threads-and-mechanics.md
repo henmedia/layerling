@@ -425,6 +425,8 @@ Net als bij het scharnier van het deksel geeft {{ui:prop.hingeTeardrop}} de gate
 
 Schaal je een scharnier met {{ui:inspector.keepProportions}}, dan schalen pen, bladdikte, kegel, hoekafronding en scharnierknokkelbreedte mee, terwijl de speling gelijk blijft.
 
+Voor het deksel van een kleine doos heb je deze vorm niet nodig: het gereedschap {{ui:editor.tool.lid}} maakt een scharnier dat op twee nopjes draait in plaats van op een pen (vink {{ui:lid.hingeDots}} aan). Zie [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voor-een-open-vorm).
+
 ## Klapgreep
 
 De {{ui:shape.foldingHandle}} onder {{ui:library.section.connections}} is een draaggreep die plat klapt en in één keer kant-en-klaar wordt geprint: een beugel met aan elk eind een arm, en elke arm eindigt in een rond oog dat draait om een pen die uit een lager ernaast steekt. Hij wordt dichtgeklapt gemaakt. Lagers en pennen staan op het vlak, en de greep ligt {{ui:foldingHandle.play}} erboven, de spleet die een slicer tussen een onderdeel en zijn steunen laat: druk hem na het printen één keer omhoog en hij komt los en draait. In zijn kaart stel je {{ui:foldingHandle.span}} (de ruimte tussen de armen), {{ui:foldingHandle.reach}} (van de pennen tot de buitenkant van de beugel), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} en {{ui:foldingHandle.pin}} in; de pen blijft dun genoeg om het oog een ring van 1,2 mm te laten, maar is nooit dunner dan 1,5 mm. {{ui:foldingHandle.play}} is de spleet rond elke pen, naast elk oog en onder de dichtgeklapte greep, om te beginnen 0,3 mm; heb je de speling van je printer gemeten, dan begint de greep daarmee.

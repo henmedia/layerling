@@ -425,6 +425,8 @@ Comme dans la charnière du couvercle, {{ui:prop.hingeTeardrop}} donne aux trous
 
 Redimensionner une charnière avec {{ui:inspector.keepProportions}} adapte aussi l'axe, l'épaisseur des ailes, le cône, l'arrondi des coins et la largeur des nœuds, tout en conservant le jeu.
 
+Pour le couvercle d'une petite boîte, cette forme n'est pas nécessaire : l'outil {{ui:editor.tool.lid}} fait une charnière qui tourne sur deux bossages au lieu d'un axe (cochez {{ui:lid.hingeDots}}). Voir [Un couvercle pour un corps ouvert](chapter:edges-and-hollowing#un-couvercle-pour-un-corps-ouvert).
+
 ## Poignée rabattable
 
 La {{ui:shape.foldingHandle}} dans {{ui:library.section.connections}} est une poignée de transport qui se rabat à plat, imprimée en place d'un seul coup : une barre avec un bras à chaque bout, et chaque bras finit par un œil rond qui tourne sur un axe sortant d'une chape à côté. Elle est créée rabattue. Chapes et axes reposent sur la face, et la poignée se trouve à {{ui:foldingHandle.play}} au-dessus, l'écart qu'un trancheur laisse entre une pièce et ses supports : après l'impression, poussez-la une fois vers le haut, elle se détache et tourne. Sa carte règle {{ui:foldingHandle.span}} (l'espace entre les bras), {{ui:foldingHandle.reach}} (des axes au bord extérieur de la barre), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} et {{ui:foldingHandle.pin}} ; l'axe reste assez fin pour laisser à l'œil un anneau de 1,2 mm, mais ne fait jamais moins de 1,5 mm. {{ui:foldingHandle.play}} est l'espace autour de chaque axe, à côté de chaque œil et sous la poignée rabattue, 0,3 mm pour commencer ; si vous avez mesuré le jeu de votre imprimante, la poignée part de celui-ci.

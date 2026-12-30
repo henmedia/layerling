@@ -426,6 +426,8 @@ Ahogy a fedél zsanérjánál, a(z) {{ui:prop.hingeTeardrop}} a furatok tetejér
 
 Egy zsanér átméretezése a {{ui:inspector.keepProportions}} opcióval együtt méretezi a csapot, a szárnyvastagságot, a kúpot, a saroklekerekítést és a csuklószélességet, a hézag pedig megmarad.
 
+Egy kis doboz fedeléhez nincs szükség erre az alakzatra: a(z) {{ui:editor.tool.lid}} eszköz olyan zsanért készít, amely csap helyett két bütykön fordul (jelöld be: {{ui:lid.hingeDots}}). Lásd: [Fedél nyitott testhez](chapter:edges-and-hollowing#fedel-nyitott-testhez).
+
 ## Lehajtható fogantyú
 
 A {{ui:library.section.connections}} alatti {{ui:shape.foldingHandle}} laposra lehajtható hordfogantyú, amely egyben, összeszerelve nyomtatódik: egy kengyel, mindkét végén egy karral, és mindegyik kar egy kerek szemben végződik, amely a mellette lévő fülből kiálló csapon fordul. Lehajtva készül. A fülek és a csapok a felületen állnak, a fogantyú pedig {{ui:foldingHandle.play}} távolságra fekszik fölötte, ahogy a szeletelő rést hagy az alkatrész és a támaszai között: nyomtatás után told fel egyszer, elválik és fordul. A kártyáján beállítod a {{ui:foldingHandle.span}} (a karok közti hely), a {{ui:foldingHandle.reach}} (a csapoktól a kengyel külső oldaláig), a {{ui:foldingHandle.grip}}, a {{ui:foldingHandle.armWidth}}, a {{ui:foldingHandle.thickness}} és a {{ui:foldingHandle.pin}} értékét; a csap elég vékony marad, hogy a szemnek 1,2 mm-es gyűrűje maradjon, de a csap sosem vékonyabb 1,5 mm-nél. A {{ui:foldingHandle.play}} a rés minden csap körül, minden szem mellett és a lehajtott fogantyú alatt, kezdetnek 0,3 mm; ha megmérted a nyomtatód hézagát, a fogantyú azzal indul.

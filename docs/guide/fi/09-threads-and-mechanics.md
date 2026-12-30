@@ -426,6 +426,8 @@ Kuten kannen saranassa, {{ui:prop.hingeTeardrop}} antaa rei'ille ylös 45°:n k�
 
 Saranan skaalaaminen asetuksella {{ui:inspector.keepProportions}} skaalaa mukana tapin, lehden paksuuden, kartion, kulmapyöristyksen ja nivelen leveyden, mutta säilyttää välyksen.
 
+Pienen laatikon kanteen et tarvitse tätä muotoa: työkalu {{ui:editor.tool.lid}} tekee saranan, joka kääntyy kahden nystyrän varassa tapin sijaan (valitse {{ui:lid.hingeDots}}). Katso [Kansi avoimelle kappaleelle](chapter:edges-and-hollowing#kansi-avoimelle-kappaleelle).
+
 ## Taittokahva
 
 Muoto {{ui:shape.foldingHandle}} kohdassa {{ui:library.section.connections}} on litteäksi taittuva kantokahva, joka tulostetaan paikalleen yhdellä kertaa: tanko, jonka kummassakin päässä on varsi, ja kumpikin varsi päättyy pyöreään silmukkaan, joka kääntyy vieressä olevasta korvakkeesta ulkonevan tapin varassa. Se luodaan taitettuna. Korvakkeet ja tapit seisovat pinnalla, ja kahva lepää asetuksen {{ui:foldingHandle.play}} verran sen yläpuolella – saman raon päässä, jonka viipalointiohjelma jättää osan ja sen tukien väliin: nosta sitä kerran tulostuksen jälkeen, niin se irtoaa ja kääntyy. Sen kortti asettaa mitat {{ui:foldingHandle.span}} (varsien välinen tila), {{ui:foldingHandle.reach}} (tapeista tangon ulkoreunaan), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} ja {{ui:foldingHandle.pin}}; tappi pysyy niin ohuena, että silmukkaan jää 1,2 mm:n rengas, mutta se ei ole koskaan ohuempi kuin 1,5 mm. {{ui:foldingHandle.play}} on rako jokaisen tapin ympärillä, kunkin silmukan vieressä ja taitetun kahvan alla, lähtöarvona 0,3 mm; jos olet mitannut tulostimesi välyksen, kahva alkaa sillä.

@@ -643,7 +643,7 @@ layerling 不模拟运动、关节或流动，但您可以逐个位置检查零�
 
 ### 盖子的铰链和卡扣应该选哪一种？
 
-{{ui:lid.hingeStyle}} 下的铰链中，{{ui:lid.hingeStyle.outside}} 开启角度最大并支持免销钉 {{ui:lid.hingeSnap}} 卡扣和分体盖，{{ui:lid.hingeStyle.flush}} 将铰链隐藏在壁内（开启约 140°），{{ui:lid.hingeStyle.pivot}} 让内嵌盖绕两侧销轴翻转（约 95°）。{{ui:lid.latchStyle}} 下的锁扣中，{{ui:lid.latchStyle.draw}} 拉紧力最强（最适合配合 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印在盖子上无散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一体打印。若用 PLA 打印且频繁开合，请选择不弯折塑料的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
+{{ui:lid.hingeStyle}} 下的铰链中，{{ui:lid.hingeStyle.outside}} 开启角度最大并支持免销钉 {{ui:lid.hingeSnap}} 卡扣和分体盖，{{ui:lid.hingeStyle.flush}} 将铰链隐藏在壁内（开启约 140°），{{ui:lid.hingeStyle.pivot}} 让内嵌盖绕两侧销轴翻转（约 95°）。小盒子可以用{{ui:lid.hingeDots}}，不需要会断的销钉：两个凸点咔嗒卡进盖子。{{ui:lid.latchStyle}} 下的锁扣中，{{ui:lid.latchStyle.draw}} 拉紧力最强（最适合配合 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印在盖子上无散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一体打印。若用 PLA 打印且频繁开合，请选择不弯折塑料的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
 
 更多：[为开口的物体做盖子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

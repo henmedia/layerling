@@ -426,6 +426,8 @@ Como na dobradiça da tampa, {{ui:prop.hingeTeardrop}} dá aos furos uma ponta d
 
 Escalar uma dobradiça com {{ui:inspector.keepProportions}} escala junto o pino, a espessura das abas, o cone, o arredondamento dos cantos e a largura do nó, mantendo a folga.
 
+Para a tampa de uma caixa pequena você não precisa desta forma: a ferramenta {{ui:editor.tool.lid}} faz uma dobradiça que gira sobre dois ressaltos em vez de um pino (marque {{ui:lid.hingeDots}}). Veja [Uma tampa para um corpo aberto](chapter:edges-and-hollowing#uma-tampa-para-um-corpo-aberto).
+
 ## Alça dobrável
 
 A {{ui:shape.foldingHandle}} em {{ui:library.section.connections}} é uma alça de transporte que dobra rente, impressa no lugar de uma vez só: uma barra com um braço em cada ponta, e cada braço termina em um olhal redondo que gira em um pino que sai de uma orelha ao lado dele. Ela nasce dobrada. Orelhas e pinos apoiam-se na face, e a alça fica {{ui:foldingHandle.play}} acima dela, o vão que um fatiador deixa entre uma peça e seus suportes: depois de imprimir, empurre-a para cima uma vez e ela se solta e gira. O cartão dela define {{ui:foldingHandle.span}} (o espaço entre os braços), {{ui:foldingHandle.reach}} (dos pinos até o lado externo da barra), {{ui:foldingHandle.grip}}, {{ui:foldingHandle.armWidth}}, {{ui:foldingHandle.thickness}} e {{ui:foldingHandle.pin}}; o pino continua fino o bastante para deixar um anel de 1,2 mm no olhal, mas nunca fica mais fino que 1,5 mm. {{ui:foldingHandle.play}} é o vão em volta de cada pino, ao lado de cada olhal e sob a alça dobrada, 0,3 mm para começar; se você já mediu a folga da sua impressora, a alça já começa com ela.
