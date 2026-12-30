@@ -4830,7 +4830,7 @@ function splitLidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid
       // the whole box's outline, and clear of what is open beyond the piece's cuts, the other lids' compartments.
       const footprint = keep(created, keep(created, runtime.CrossSection.square([max[0] - min[0], max[1] - min[1]])).translate([min[0], min[1]]));
       const beyond = keep(created, opening.subtract(footprint));
-      const result = lidForStandingSolid(runtime, piece, { ...options, split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond });
+      const result = lidForStandingSolid(runtime, piece, { ...options, split: "none", splitCounts: [], labels, labelSide: labelled ? options.labelSide : "none" }, undefined, { outline, beyond, cut: { axis, low, high }, up });
       if ("error" in result) return result;
       results.push(result);
     }
@@ -5421,7 +5421,7 @@ function rimOpenAtSide(rim: CrossSection, created: { delete?: () => void }[]) {
  * click bumps then reach into the dividers the piece was cut through as far as into any other wall, the dimples of the
  * lid on the other side kept apart from its own.
  */
-function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: { outline: CrossSection; beyond: CrossSection; through?: CrossSection | null }): LidResult {
+function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt?: { a: number; b: number }, whole?: LidWhole): LidResult {
   const seen: LidSeen = { axis: null, buried: 0 };
   const usual = lidByWalls(runtime, body, given, tilt, whole, false, seen);
   if ("error" in usual || tilt || !lidMayFollowWalls(given)) return usual;
@@ -5443,6 +5443,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     made.filter((result) => result !== kept).forEach((result) => lidResultSolids(result).forEach((solid) => solid.delete?.()));
   }
 }
+
+/** The box a piece was cut from (`splitLidForStandingSolid`): `cut` is where the piece lies between its cuts, `up` the whole box, z up. */
+type LidWhole = { outline: CrossSection; beyond: CrossSection; through?: CrossSection | null; cut?: { axis: 0 | 1; low: number; high: number }; up?: ManifoldSolid };
 
 /** What `lidByWalls` tells besides its lid: the hinge's axis (z up, turned by `turn`), and how much of the latches' part on the body is sunk in a wall that stands out, 0 to 1. */
 type LidSeen = { axis: { y: number; z: number; turn: number } | null; buried: number };
@@ -5509,7 +5512,7 @@ function lidFitsBetter(now: LidFit, before: LidFit) {
  * The lid itself (`lidForStandingSolid`). `follow`: hinge, latches, foot and finger notches go by the wall as it stands
  * beside them, not by the rim alone - for a lid that did not fit the usual way, so one that fits stays as it always was.
  */
-function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt: { a: number; b: number } | undefined, whole: { outline: CrossSection; beyond: CrossSection; through?: CrossSection | null } | undefined, follow: boolean, seen: LidSeen): LidResult {
+function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, tilt: { a: number; b: number } | undefined, whole: LidWhole | undefined, follow: boolean, seen: LidSeen): LidResult {
   const created: { delete?: () => void }[] = [];
   // What is handed back is not deleted with the rest.
   const handed = new Set<unknown>();
@@ -5881,9 +5884,27 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       return keep(created, keep(created, tray.offset(STACK_TRAY_MIN_RIM - 0.05, "Round", 2, 48)).subtract(own)).area() < 0.01 ? tray : opening;
     };
     const parts: ManifoldSolid[] = [];
+    // For split `cap` / `both` lids, the cap rim only wraps the whole box's real outer walls and ends cleanly at the
+    // piece's cut bounds along the split axis instead of hanging down into the internal divider or adjacent lids.
+    const splitCap = Boolean(whole?.cut && (options.type === "cap" || options.type === "both"));
+    const splitClip2D = splitCap
+      ? (() => {
+        const { axis, low, high } = whole!.cut!;
+        const wb = whole!.outline.bounds();
+        const pad = Math.max(wb.max[0] - wb.min[0], wb.max[1] - wb.min[1]) + options.gap + options.wall + 40;
+        const x0 = axis === 0 ? Math.max(wb.min[0] - pad, low) : wb.min[0] - pad;
+        const x1 = axis === 0 ? Math.min(wb.max[0] + pad, high) : wb.max[0] + pad;
+        const y0 = axis === 1 ? Math.max(wb.min[1] - pad, low) : wb.min[1] - pad;
+        const y1 = axis === 1 ? Math.min(wb.max[1] + pad, high) : wb.max[1] + pad;
+        return keep(created, keep(created, runtime.CrossSection.square([x1 - x0, y1 - y0])).translate([x0, y0]));
+      })()
+      : null;
+    const capOutline = splitCap ? whole!.outline : outline;
     // The rim's inside and outside, for a cap and both.
-    const inner = keep(created, outline.offset(options.gap, "Round", 2, 48));
-    const outer = keep(created, outline.offset(options.gap + options.wall, "Round", 2, 48));
+    const inner = keep(created, capOutline.offset(options.gap, "Round", 2, 48));
+    const outer = splitClip2D
+      ? keep(created, keep(created, capOutline.offset(options.gap + options.wall, "Round", 2, 48)).intersect(splitClip2D))
+      : keep(created, outline.offset(options.gap + options.wall, "Round", 2, 48));
     // A screw lid: the cap, and the thread for the body beside it; a screw-in lid: the plate with its plug, and the thread
     // for the body's opening; a bayonet lid: the cap, and the lugs for the body; a slide-in lid: the lid, and the cut for the body.
     let screw: { plan: ScrewPlan; thread: ManifoldSolid | null; flush: boolean } | null = null;
@@ -5921,18 +5942,19 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const middle = top - options.depth / 2;
       if (middle < rim - 1e-6 && heights.every((z) => Math.abs(z - middle) > 1e-6)) heights.push(middle);
       heights.sort((a, b) => b - a);
-      const levels = [{ z: rim, free: opening, clear: outline, open: opening, outline }];
+      const levels = [{ z: rim, free: opening, clear: capOutline, open: opening, outline }];
       for (const z of heights) {
         const cut = keep(created, up.slice(z));
         const around = filled(runtime, cut, created);
         const open = keep(created, around.subtract(cut));
+        const capAround = splitCap && whole?.up ? filled(runtime, keep(created, whole.up.slice(z)), created) : around;
         const above = levels[levels.length - 1];
-        levels.push({ z, free: keep(created, above.free.intersect(open)), clear: keep(created, above.clear.add(around)), open, outline: around });
+        levels.push({ z, free: keep(created, above.free.intersect(open)), clear: keep(created, above.clear.add(capAround)), open, outline: around });
       }
       const lowest = levels[levels.length - 1];
       // Only what this lid has counts: a plug has no rim, a cap no lip.
       const lip = options.type !== "cap" && hasOpening && keep(created, opening.subtract(keep(created, lowest.free.offset(LEAN_MIN, "Round", 2, 48)))).area() > 1e-3;
-      const rimLeans = options.type !== "plug" && keep(created, lowest.clear.subtract(keep(created, outline.offset(LEAN_MIN, "Round", 2, 48)))).area() > 1e-3;
+      const rimLeans = options.type !== "plug" && keep(created, lowest.clear.subtract(keep(created, capOutline.offset(LEAN_MIN, "Round", 2, 48)))).area() > 1e-3;
       return lip || rimLeans ? { levels, lip, rim: rimLeans } : null;
     };
     let lean: ReturnType<typeof leaningWalls> = null;
@@ -6089,13 +6111,16 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         // The body widens below the rim: the cap's rim follows it, the gap from the wall at every height.
         if (around && room) {
           if (follow) capRoom = room;
+          const splitClip3D = splitClip2D ? prism(splitClip2D, top - options.depth - 1, top + options.thickness + 1) : null;
           let rimShell = keep(created, around.subtract(room));
+          if (splitClip3D) rimShell = keep(created, rimShell.intersect(splitClip3D));
           // A sharp outward step wider than the rim's wall detaches the lower ring from the plate: carry the widest
           // outer contour up to the plate's top so the cap stays one printable piece.
           const joined = follow ? keep(created, parts[0].add(rimShell)).decompose().map((piece) => keep(created, piece)) : [];
           if (joined.length > 1) {
             const fullOuter = keep(created, lean!.levels[lean!.levels.length - 1].clear.offset(options.gap + options.wall, "Round", 2, 48));
             rimShell = keep(created, prism(fullOuter, top - options.depth, top + options.thickness).subtract(room));
+            if (splitClip3D) rimShell = keep(created, rimShell.intersect(splitClip3D));
           }
           parts.push(rimShell);
         } else {
@@ -7274,7 +7299,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         return { others: keep(created, rest.offset(DIMPLE_SKIN + reach + DIMPLE_PLAY, "Round", 2, 48)), thin: keep(created, rest.offset(DIMPLE_SKIN, "Round", 2, 48)) };
       };
       const faces: { contour: CrossSection; others: CrossSection | null; thin: CrossSection | null }[] = !onLip
-        ? [{ contour: inner, others: null, thin: null }]
+        ? [{ contour: splitCap && splitClip2D ? keep(created, inner.intersect(splitClip2D)) : inner, others: null, thin: null }]
         : rooms.length > 1 && pieces.length
           ? pieces.map((piece) => ({ contour: pieces.length > 1 ? keep(created, piece.offset(-options.gap, "Round", 2, 48)) : round(-options.gap), ...wallsOf(piece) }))
           : [{ contour: round(-options.gap), others: null, thin: null }];
@@ -7334,8 +7359,11 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
             .some((look) => across([point[0] + along[0] * way * look, point[1] + along[1] * way * look], outward));
           return across(point, outward) || (aside(1) && aside(-1));
         };
+        const splitCapCut = splitCap && !onLip ? whole!.cut! : null;
         for (const place of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
           const { point, outward, along, reach: sideReach } = place;
+          // On a split cap, skip the virtual cut edges along the divider (there is no cap rim there).
+          if (splitCapCut && (Math.abs(point[splitCapCut.axis] - splitCapCut.low) < 0.1 || Math.abs(point[splitCapCut.axis] - splitCapCut.high) < 0.1)) continue;
           if (dividersOnly && !onDivider(point, outward, along, sideReach)) continue;
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
