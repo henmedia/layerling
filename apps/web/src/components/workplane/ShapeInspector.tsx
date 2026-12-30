@@ -9,6 +9,8 @@ import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKe
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { scrollIntoViewSmooth } from "@/lib/scrollIntoView";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { StepButton } from "@/components/workplane/StepButton";
+import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { SnapGridControl } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
@@ -18913,9 +18915,6 @@ export function GroupHolesCard({
   );
 }
 
-// Only one step-button hold runs at a time across the panel, so a second finger on another row cannot release the shared interaction hold early.
-let activeStepHoldStop: (() => void) | null = null;
-
 export function RangeProperty({
   id,
   label,
@@ -19085,42 +19084,7 @@ export function RangeProperty({
     const clampedControl = isLength ? millimetersToDisplay(clampedModel, workspace) : clampedModel;
     return formatShown(clampedControl);
   };
-  // Step buttons (− and +, Discussion #3209): repeat while held (400 ms pause, then steady, faster after 10 repeats),
-  // at most one step per animation frame so slow rebuilds never pile up, and one undo step for the whole press.
-  const STEP_REPEAT_DELAY_MS = 400;
-  const STEP_REPEAT_INTERVAL_MS = 110;
-  const STEP_REPEAT_FAST_INTERVAL_MS = 50;
-  const STEP_REPEAT_FAST_AFTER = 10;
-  const STEP_LIMIT_EPS = 1e-6;
-  const stepHoldRef = useRef<{
-    pointerId: number;
-    button: HTMLButtonElement;
-    targetId: string | null;
-    direction: 1 | -1;
-    modifiers: { shift: boolean; ctrl: boolean; alt: boolean };
-    value: number;
-    prevPropValue: number;
-    expectedModel: number;
-    steps: number;
-    startX: number;
-    startY: number;
-    timerId: number | null;
-    frameId: number | null;
-    cleanup: () => void;
-  } | null>(null);
-  const stopStepHold = useCallback(() => {
-    const hold = stepHoldRef.current;
-    if (!hold) return;
-    stepHoldRef.current = null;
-    if (activeStepHoldStop === stopStepHold) activeStepHoldStop = null;
-    if (hold.timerId !== null) window.clearTimeout(hold.timerId);
-    if (hold.frameId !== null && typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(hold.frameId);
-    hold.cleanup();
-    if (hold.button.hasPointerCapture?.(hold.pointerId)) {
-      try { hold.button.releasePointerCapture(hold.pointerId); } catch {}
-    }
-    holdInteraction(false, "stepButton");
-  }, [holdInteraction]);
+  // Step buttons (− and +, Discussion #3209): shared hold hook with repeat, acceleration, and single undo step.
   const controlTypedMax = isLength ? millimetersToDisplay(maxTyped, workspace) : maxTyped;
   const controlPosLimit = isLength ? millimetersToDisplay(POSITION_TYPED_LIMIT, workspace) : POSITION_TYPED_LIMIT;
   const stepLowerLimit = fullTurn ? -Infinity : freePosition ? -controlPosLimit : controlMin;
@@ -19146,177 +19110,54 @@ export function RangeProperty({
     };
   };
   const stepButtonState = showStepButtons ? readStepStart() : null;
-  const stepActionRef = useRef<{
-    readStart: typeof readStepStart;
-    readValue: () => number;
-    perform: (direction: 1 | -1, modifiers: { shift: boolean; ctrl: boolean; alt: boolean }, from: number, expectedTarget?: string | null) => { nextDisplay: number; nextModel: number; atLimit: boolean } | null;
-  }>({ readStart: readStepStart, readValue: () => value, perform: () => null });
-  if (showStepButtons) {
-    stepActionRef.current = {
-      readStart: readStepStart,
-      readValue: () => value,
-      perform: (direction, modifiers, from, expectedTarget) => {
-        if (disabled || !Number.isFinite(from)) return null;
-        if (expectedTarget !== undefined && expectedTarget !== targetId) return null;
-        const base = stepButtonBaseStep({
-          isLength,
-          min: controlMin,
-          max: controlMax,
-          controlStep,
-          explicitStep,
-          stepFixed,
-          unit,
-          inchFractions: showsInchFractions(workspace),
-          accuracy,
-        });
-        const shiftStep = isLength && !stepFixed && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
-        const effectiveModifiers = stepFixed ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
-        const turned = wheelNextValue(from, direction, base, effectiveModifiers, shiftStep);
-        const shown = setSteppedValue(turned, from);
-        if (editing) {
-          openedWithRef.current = shown;
-          setDraft(shown);
-        }
-        const nextDisplay = fullTurn
-          ? signedDegrees(turned)
-          : freePosition
-            ? clamp(turned, -controlPosLimit, controlPosLimit)
-            : clamp(Math.max(acrossGap(turned, from), controlMin), controlMin, controlTypedMax);
-        const nextModel = fullTurn
-          ? signedDegrees(turned)
-          : freePosition
-            ? clamp(toModelValue(turned), -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT)
-            : clamp(toModelValue(Math.max(acrossGap(turned, from), controlMin)), safeMin, maxTyped);
-        const atLimit = !fullTurn && (direction < 0 ? nextDisplay <= stepLowerLimit + STEP_LIMIT_EPS : nextDisplay >= stepUpperLimit - STEP_LIMIT_EPS);
-        return { nextDisplay, nextModel, atLimit };
-      },
-    };
-  }
-  const startStepHold = (direction: 1 | -1, event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (stepHoldRef.current || activeStepHoldStop) return;
-    event.preventDefault();
-    event.stopPropagation();
-    const button = event.currentTarget;
-    // Commit any other row's focused field first as its own undo step; leave this row's own field focused if it is.
-    leaveFieldForDrag(button.closest(".range-property"));
-    if (!button.isConnected || numberInputRef.current?.disabled) return;
-    const start = stepActionRef.current.readStart();
-    if (!start.ok || (direction < 0 ? !start.canDecrease : !start.canIncrease)) return;
-    const modifiers = { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey };
-    const holdTargetId = targetId;
-    const initialPropValue = stepActionRef.current.readValue();
-    holdInteraction(true, "stepButton");
-    const first = stepActionRef.current.perform(direction, modifiers, start.value, holdTargetId);
-    if (!first || first.atLimit) {
-      holdInteraction(false, "stepButton");
-      return;
-    }
-    const pointerId = event.pointerId;
-    const startX = event.clientX;
-    const startY = event.clientY;
-    const isTouch = event.pointerType === "touch";
-    if (!isTouch) capturePointer(button, pointerId);
-    const onPointerEnd = (released: PointerEvent) => {
-      if (released.pointerId === pointerId) stopStepHold();
-    };
-    const onPointerMove = (moved: PointerEvent) => {
-      if (moved.pointerId === pointerId && Math.hypot(moved.clientX - startX, moved.clientY - startY) > 10) stopStepHold();
-    };
-    const onScroll = (scrollEvent: Event) => {
-      const scrollTarget = scrollEvent.target;
-      if (scrollTarget === document || (scrollTarget instanceof Node && scrollTarget.contains(button))) stopStepHold();
-    };
-    const onKeyDown = (keyEvent: KeyboardEvent) => {
-      const key = keyEvent.key.toLowerCase();
-      if (keyEvent.key === "Escape" || ((keyEvent.ctrlKey || keyEvent.metaKey) && (key === "z" || key === "y"))) stopStepHold();
-    };
-    const onVisibility = () => {
-      if (document.hidden) stopStepHold();
-    };
-    const cleanup = () => {
-      window.removeEventListener("pointerup", onPointerEnd, true);
-      window.removeEventListener("pointercancel", onPointerEnd, true);
-      if (isTouch) window.removeEventListener("pointermove", onPointerMove, true);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("keydown", onKeyDown, true);
-      window.removeEventListener("blur", stopStepHold);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-    window.addEventListener("pointerup", onPointerEnd, true);
-    window.addEventListener("pointercancel", onPointerEnd, true);
-    if (isTouch) window.addEventListener("pointermove", onPointerMove, true);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("keydown", onKeyDown, true);
-    window.addEventListener("blur", stopStepHold);
-    document.addEventListener("visibilitychange", onVisibility);
-    activeStepHoldStop = stopStepHold;
-    stepHoldRef.current = {
-      pointerId,
-      button,
-      targetId: holdTargetId,
-      direction,
-      modifiers,
-      value: first.nextDisplay,
-      prevPropValue: initialPropValue,
-      expectedModel: first.nextModel,
-      steps: 0,
-      startX,
-      startY,
-      timerId: null,
-      frameId: null,
-      cleanup,
-    };
-    const scheduleNext = (delay: number) => {
-      const current = stepHoldRef.current;
-      if (!current) return;
-      current.timerId = window.setTimeout(() => {
-        const active = stepHoldRef.current;
-        if (!active) return;
-        active.timerId = null;
-        const tick = () => {
-          const h = stepHoldRef.current;
-          if (!h) return;
-          h.frameId = null;
-          const result = stepActionRef.current.perform(h.direction, h.modifiers, h.value, h.targetId);
-          if (!result) {
-            stopStepHold();
-            return;
-          }
-          h.value = result.nextDisplay;
-          h.expectedModel = result.nextModel;
-          h.steps += 1;
-          if (result.atLimit) {
-            stopStepHold();
-            return;
-          }
-          scheduleNext(h.steps >= STEP_REPEAT_FAST_AFTER ? STEP_REPEAT_FAST_INTERVAL_MS : STEP_REPEAT_INTERVAL_MS);
-        };
-        if (typeof window.requestAnimationFrame === "function") {
-          active.frameId = window.requestAnimationFrame(tick);
-        } else {
-          tick();
-        }
-      }, delay);
-    };
-    scheduleNext(STEP_REPEAT_DELAY_MS);
-  };
-  const handleStepClick = (direction: 1 | -1, event: ReactMouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-    // Pointer presses already stepped in pointerdown (their browser click has detail >= 1); only detail === 0
-    // (assistive technology, keyboard activation, or programmatic button.click()) steps here.
-    if (event.detail !== 0) return;
-    const button = event.currentTarget;
-    leaveFieldForDrag(button.closest(".range-property"));
-    if (!button.isConnected || numberInputRef.current?.disabled) return;
-    const start = stepActionRef.current.readStart();
-    if (!start.ok || (direction < 0 ? !start.canDecrease : !start.canIncrease)) return;
-    const modifiers = { shift: event.shiftKey, ctrl: event.ctrlKey || event.metaKey, alt: event.altKey };
-    holdInteraction(true, "stepButton");
-    stepActionRef.current.perform(direction, modifiers, start.value);
-    holdInteraction(false, "stepButton");
-  };
+  const handleStepHoldChange = useCallback((active: boolean) => {
+    holdInteraction(active, "stepButton");
+  }, [holdInteraction]);
+  const stepHold = useStepHold({
+    enabled: showStepButtons,
+    disabled,
+    value,
+    targetId,
+    wrapAround: fullTurn,
+    inputRef: numberInputRef,
+    onHoldChange: handleStepHoldChange,
+    readStart: readStepStart,
+    perform: (direction, modifiers, from, expectedTarget) => {
+      if (disabled || !Number.isFinite(from)) return null;
+      if (expectedTarget !== undefined && expectedTarget !== targetId) return null;
+      const base = stepButtonBaseStep({
+        isLength,
+        min: controlMin,
+        max: controlMax,
+        controlStep,
+        explicitStep,
+        stepFixed,
+        unit,
+        inchFractions: showsInchFractions(workspace),
+        accuracy,
+      });
+      const shiftStep = isLength && !stepFixed && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
+      const effectiveModifiers = stepFixed ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
+      const turned = wheelNextValue(from, direction, base, effectiveModifiers, shiftStep);
+      const shown = setSteppedValue(turned, from);
+      if (editing) {
+        openedWithRef.current = shown;
+        setDraft(shown);
+      }
+      const nextDisplay = fullTurn
+        ? signedDegrees(turned)
+        : freePosition
+          ? clamp(turned, -controlPosLimit, controlPosLimit)
+          : clamp(Math.max(acrossGap(turned, from), controlMin), controlMin, controlTypedMax);
+      const nextModel = fullTurn
+        ? signedDegrees(turned)
+        : freePosition
+          ? clamp(toModelValue(turned), -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT)
+          : clamp(toModelValue(Math.max(acrossGap(turned, from), controlMin)), safeMin, maxTyped);
+      const atLimit = !fullTurn && (direction < 0 ? nextDisplay <= stepLowerLimit + STEP_LIMIT_EPS : nextDisplay >= stepUpperLimit - STEP_LIMIT_EPS);
+      return { nextDisplay, nextModel, atLimit };
+    },
+  });
   // Dragging the field's name to the left or right changes the value, as in Blender or Figma: a wheel notch for every few pixels,
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.
   const scrubRef = useRef<{ pointerId: number; heldBy: Element | null; x: number; start: number; moved: boolean } | null>(null);
@@ -19410,24 +19251,7 @@ export function RangeProperty({
     window.clearTimeout(sliderReleaseTimerRef.current);
     sliderReleaseListenerRef.current?.();
     wheelFollowCleanupRef.current?.();
-    stopStepHold();
-  }, [stopStepHold]);
-  useLayoutEffect(() => {
-    if (disabled || !showStepButtons) stopStepHold();
-  }, [disabled, showStepButtons, stopStepHold]);
-  useLayoutEffect(() => {
-    if (stepHoldRef.current && stepHoldRef.current.targetId !== targetId) stopStepHold();
-  }, [targetId, stopStepHold]);
-  useLayoutEffect(() => {
-    const hold = stepHoldRef.current;
-    if (!hold || Object.is(hold.prevPropValue, value)) return;
-    const prev = hold.prevPropValue;
-    hold.prevPropValue = value;
-    // External undo or jump away from what the hold sent: stop immediately so the next repeat never overwrites it.
-    if (!fullTurn && (value - prev) * hold.direction < -1e-5) {
-      stopStepHold();
-    }
-  }, [value, fullTurn, stopStepHold]);
+  }, []);
   useEffect(() => {
     if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
     editingTargetRef.current = null;
@@ -19545,31 +19369,6 @@ export function RangeProperty({
       {unit ? <span className={`range-value-unit${unit === "°" ? " degree" : ""}`}>{unit}</span> : null}
     </span>
   );
-  const stepButtonProps = (direction: 1 | -1) => ({
-    type: "button" as const,
-    tabIndex: -1,
-    className: `range-step-button ${direction < 0 ? "range-step-decrease" : "range-step-increase"}`,
-    "aria-label": t(direction < 0 ? "aria.stepDecrease" : "aria.stepIncrease", { name: label }),
-    disabled: direction < 0 ? !stepButtonState?.canDecrease : !stepButtonState?.canIncrease,
-    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => startStepHold(direction, event),
-    onPointerMove: (event: ReactPointerEvent<HTMLButtonElement>) => {
-      const hold = stepHoldRef.current;
-      if (!hold || hold.pointerId !== event.pointerId || event.pointerType !== "touch") return;
-      if (Math.hypot(event.clientX - hold.startX, event.clientY - hold.startY) > 10) stopStepHold();
-    },
-    onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => {
-      if (stepHoldRef.current?.pointerId === event.pointerId) stopStepHold();
-    },
-    onPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) => {
-      if (stepHoldRef.current?.pointerId === event.pointerId) stopStepHold();
-    },
-    onLostPointerCapture: (event: ReactPointerEvent<HTMLButtonElement>) => {
-      if (stepHoldRef.current?.pointerId === event.pointerId) stopStepHold();
-    },
-    onMouseDown: (event: ReactMouseEvent<HTMLButtonElement>) => event.preventDefault(),
-    onClick: (event: ReactMouseEvent<HTMLButtonElement>) => handleStepClick(direction, event),
-    onContextMenu: (event: ReactMouseEvent<HTMLButtonElement>) => event.preventDefault(),
-  });
   const row = (
     <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className={showStepButtons ? "range-property-header has-step-buttons" : "range-property-header"}>
@@ -19622,9 +19421,9 @@ export function RangeProperty({
         >{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
         {showStepButtons ? (
           <span className="range-value-stepper">
-            <button {...stepButtonProps(-1)}><span aria-hidden="true">−</span></button>
+            <StepButton direction={-1} label={label} disabled={!stepButtonState?.canDecrease} handlers={stepHold.buttonHandlers(-1)} />
             {valueControl}
-            <button {...stepButtonProps(1)}><span aria-hidden="true">+</span></button>
+            <StepButton direction={1} label={label} disabled={!stepButtonState?.canIncrease} handlers={stepHold.buttonHandlers(1)} />
           </span>
         ) : valueControl}
       </span>
