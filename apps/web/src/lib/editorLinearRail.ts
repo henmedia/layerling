@@ -223,13 +223,16 @@ const bodyKey = (solids: LinearSolid[]) => JSON.stringify(solids);
  * the room it cuts as a hole, and is there again when it is a solid once more. `same` tells whether the settings still
  * make the same body as a solid and as a hole.
  */
-function withWorkedKept(old: WorkplaneShape, made: WorkplaneShape, wasCut: boolean, cut: boolean, same: { solid: boolean; hole: boolean }): WorkplaneShape {
-  const now = isWorked(old) && same[wasCut ? "hole" : "solid"];
+function withWorkedKept(old: WorkplaneShape, made: WorkplaneShape, wasCut: boolean, cut: boolean, same: { solid: () => boolean; hole: () => boolean }): WorkplaneShape {
+  const workedNow = isWorked(old);
+  const holder = old.groupedShapes ? old : groupBeforeEdgeTreatments(old);
+  const hiddenPart = holder?.groupedShapes?.find((part) => part.hidden);
+  if (!workedNow && !hiddenPart) return made;
+  const now = workedNow && (wasCut ? same.hole() : same.solid());
   if (wasCut === cut && now) return canonicalizeShape({ ...made, ...pickWorked(old), ...(unstretched(old) ? placeOf(old) : baseSize(old)) });
   const { turn, mirror } = frameOf(old);
   // The body made the other way lies hidden among the parts, in their frame; worked on since, the parts are in its history.
-  const holder = old.groupedShapes ? old : groupBeforeEdgeTreatments(old);
-  const waiting = same[wasCut ? "solid" : "hole"] ? holder?.groupedShapes?.find((part) => part.hidden) : undefined;
+  const waiting = hiddenPart && (wasCut ? same.solid() : same.hole()) ? hiddenPart : undefined;
   const waitingAt = waiting && new THREE.Vector3(waiting.x, (waiting.elevation ?? 0) + waiting.height / 2 - holder!.height / 2, waiting.z).multiply(mirror).applyQuaternion(turn).add(middleOf(holder!));
   if (wasCut !== cut && waiting) return canonicalizeShape({ ...made, ...pickWorked(waiting), x: waitingAt!.x, z: waitingAt!.z, elevation: waitingAt!.y - waiting.height / 2 });
   const [body, from] = wasCut === cut ? [waiting, waitingAt] : now ? [old, middleOf(old)] : [];
@@ -284,10 +287,16 @@ export function regeneratedLinearRail(old: WorkplaneShape, wanted: LinearRailSet
   const next = normalizeLinearRailSettings({ ...wanted, cut: Boolean(old.hole) });
   if (!before || !next) return old;
   const origin = originOf(old, railExtent(before));
-  const fresh = { ...withPartsOf(old, linearRailShape(next, old.id), old.name !== linearRailName(before.size), placeAt(old, railExtent(next), origin)), linearRail: next };
+  const nextSolids = railSolidsOf(next);
+  const nextShape = canonicalizeShape({
+    ...groupOf(nextSolids, old.id, linearRailName(next.size), LINEAR_PART_COLORS.rail),
+    linearRail: next,
+    ...(next.cut ? { hole: true } : {}),
+  });
+  const fresh = { ...withPartsOf(old, nextShape, old.name !== linearRailName(before.size), placeAt(old, linearSolidsExtent(nextSolids), origin)), linearRail: next };
   const as = (settings: LinearRailSettings, cut?: true) => bodyKey(railSolidsOf({ ...settings, clearance: cut ? settings.clearance : 0, cut }));
   // Whether it was a hole its own mark tells, not the state before the step: a step can come by here twice.
-  return withWorkedKept(old, fresh, Boolean(old.linearRail?.cut), Boolean(next.cut), { solid: as(before) === as(next), hole: as(before, true) === as(next, true) });
+  return withWorkedKept(old, fresh, Boolean(old.linearRail?.cut), Boolean(next.cut), { solid: () => as(before) === as(next), hole: () => as(before, true) === as(next, true) });
 }
 
 /** A carriage with these settings where the old one is: the face parts are screwed onto stays, one on the plate stands on it. */
@@ -298,14 +307,22 @@ export function regeneratedLinearCarriage(old: WorkplaneShape, wanted: LinearCar
   const origin = originOf(old, carriageExtent(before));
   // Another size is as much higher or lower: its face stays where it was.
   if (before.size !== next.size) origin.add(frameOf(old).out({ x: 0, y: LINEAR_RAILS[before.size].top - LINEAR_RAILS[next.size].top, z: 0 }));
-  let place = placeAt(old, carriageExtent(next), origin);
+  const { rail: _rail, ...nextBody } = next;
+  const nextSolids = linearCarriageSolids(nextBody);
+  let place = placeAt(old, linearSolidsExtent(nextSolids), origin);
   // One standing on the plate goes on standing there, whatever room it cuts below itself.
   const upright = !old.rotationX && !old.rotationZ && !old.mirrorY;
   const below = (settings: LinearCarriageSettings) => (settings.cut ? settings.clearance : 0);
   if (!next.rail && upright && Math.abs((old.elevation ?? 0) + below(before)) < 0.01) place = { ...place, elevation: -below(next) };
-  const fresh = { ...withPartsOf(old, linearCarriageShape(next, old.id), old.name !== linearCarriageName(before.size, before.type), place), linearCarriage: next };
+  const nextShape = canonicalizeShape({
+    ...groupOf(nextSolids, old.id, linearCarriageName(nextBody.size, nextBody.type), LINEAR_PART_COLORS.block),
+    linearCarriage: nextBody,
+    elevation: 0,
+    ...(nextBody.cut ? { hole: true } : {}),
+  });
+  const fresh = { ...withPartsOf(old, nextShape, old.name !== linearCarriageName(before.size, before.type), place), linearCarriage: next };
   const as = (settings: LinearCarriageSettings, cut?: true) => bodyKey(linearCarriageSolids({ ...settings, clearance: cut ? settings.clearance : 0, cut }));
-  return withWorkedKept(old, fresh, Boolean(old.linearCarriage?.cut), Boolean(next.cut), { solid: as(before) === as(next), hole: as(before, true) === as(next, true) });
+  return withWorkedKept(old, fresh, Boolean(old.linearCarriage?.cut), Boolean(next.cut), { solid: () => as(before) === as(next), hole: () => as(before, true) === as(next, true) });
 }
 
 const near = (a: number, b: number) => Math.abs(a - b) <= 1e-4;
@@ -581,6 +598,7 @@ export function withLinearRailsFollowing(before: readonly WorkplaneShape[], aske
     const was = old.get(changedId);
     if (moved?.linearCarriage?.rail && was && JSON.stringify(was.linearCarriage) === JSON.stringify(moved.linearCarriage)) return asked;
   }
+  const linkedIds = new Set(linked.map((other) => other.id));
   const rails = new Map(next.filter(linearRailOf).map((shape) => [shape.id, shape]));
   const onRail = new Map<string, { index: number; at: number }[]>();
   next.forEach((shape, index) => {
@@ -588,7 +606,7 @@ export function withLinearRailsFollowing(before: readonly WorkplaneShape[], aske
     if (!own?.rail) return;
     const rail = rails.get(own.rail.of);
     // Out of the scene for now: a carriage waits for it where it is.
-    if (!linked.some((other) => other.id === own.rail!.of) && linearCarriageOf(shape) && !(deleted && old.has(own.rail.of))) return;
+    if (!linkedIds.has(own.rail.of) && linearCarriageOf(shape) && !(deleted && old.has(own.rail.of))) return;
     // Its rail is gone or is none any more, or it is no carriage any more: a body of its own, where it is.
     if (!rail || !linearCarriageOf(shape)) {
       next[index] = mark(shape, freed(shape));
