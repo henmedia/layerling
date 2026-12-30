@@ -2546,7 +2546,7 @@ function skadisPartProperties(
         min: MIN_SKADIS_RAIL_DEPTH,
         max: MAX_SKADIS_RAIL_DEPTH,
         step: 0.5,
-        // The hint names the round slot's 5 mm; the eight-sided slot is shallower and needs none.
+        // The hint names the round slot's 4.15 mm; the eight-sided slot is shallower and needs none.
         hint: slot === "round" ? t("skadis.railDepthHint", { min: formatInspectorLength(MIN_SKADIS_RAIL_DEPTH, workspace, 2) }) : undefined,
         onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth", angle: true }),
       },
