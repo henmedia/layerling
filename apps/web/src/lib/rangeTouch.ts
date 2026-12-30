@@ -132,7 +132,13 @@ export function installRangeTouch() {
   // Once the window has lost focus or rotated/resized, the held knob geometry is stale and a release may never come.
   const letGoAllPointers = () => letGoAll(() => true);
   window.addEventListener("blur", letGoAllPointers);
-  window.addEventListener("resize", letGoAllPointers);
+  // Only another width is a turned device: the on-screen keyboard closing changes the height alone, often just as a slider is taken.
+  let widthBefore = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === widthBefore) return;
+    widthBefore = window.innerWidth;
+    letGoAllPointers();
+  });
   window.addEventListener("orientationchange", letGoAllPointers);
 
   /** Native range input hit-tested while data-pointer was "mouse": also block its paired touchstart jump. */

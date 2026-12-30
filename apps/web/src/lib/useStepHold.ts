@@ -227,6 +227,11 @@ export function useStepHold({
     const onVisibility = () => {
       if (document.hidden) stop();
     };
+    // Another width is a turned device; the on-screen keyboard closing changes the height alone and ends nothing.
+    const startWidth = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth !== startWidth) stop();
+    };
     const cleanup = () => {
       window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("pointerup", onPointerEnd, true);
@@ -235,7 +240,7 @@ export function useStepHold({
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("keydown", onKeyDown, true);
       window.removeEventListener("blur", stop);
-      window.removeEventListener("resize", stop);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("orientationchange", stop);
       document.removeEventListener("visibilitychange", onVisibility);
     };
@@ -246,7 +251,7 @@ export function useStepHold({
     window.addEventListener("scroll", onScroll, true);
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("blur", stop);
-    window.addEventListener("resize", stop);
+    window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", stop);
     document.addEventListener("visibilitychange", onVisibility);
     activeStepHoldStop = stop;

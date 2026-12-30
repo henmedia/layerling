@@ -35,6 +35,12 @@ function mount(element: ReturnType<typeof createElement>) {
   return host;
 }
 
+/** The device is turned: the window has another width. The keyboard alone changes only the height. */
+function turnDevice() {
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: window.innerWidth === 820 ? 1180 : 820 });
+  window.dispatchEvent(new Event("resize"));
+}
+
 function ptr(type: string, init: Record<string, unknown> = {}) {
   const EventCtor = typeof PointerEvent !== "undefined" ? PointerEvent : MouseEvent;
   const event = new EventCtor(type, { bubbles: true, cancelable: true, button: 0, ...init });
@@ -118,8 +124,12 @@ describe("Audit gp48-20: tablet and pen interactions", () => {
     // 3. Viewport resize / orientationchange stops an active hold cleanly.
     act(() => { btnA.dispatchEvent(ptr("pointerdown", { pointerId: 5, pointerType: "touch" })); });
     act(() => { vi.advanceTimersByTime(520); });
-    const countBeforeRotate = valuesA.length;
+    const countBeforeKeyboard = valuesA.length;
     act(() => { window.dispatchEvent(new Event("resize")); });
+    act(() => { vi.advanceTimersByTime(600); });
+    expect(valuesA.length).toBeGreaterThan(countBeforeKeyboard); // the keyboard closing changes the height alone
+    const countBeforeRotate = valuesA.length;
+    act(() => { turnDevice(); });
     act(() => { vi.advanceTimersByTime(600); });
     expect(valuesA.length).toBe(countBeforeRotate);
     expect(holdStates.at(-1)).toBe(false);
@@ -169,6 +179,8 @@ describe("Audit gp48-20: tablet and pen interactions", () => {
 
     // Rotate (resize) -> must cancel hold; subsequent pointermove at stale coords must not jump value
     window.dispatchEvent(new Event("resize"));
+    expect(cancels).toEqual([]); // the on-screen keyboard closed: the height alone changed
+    turnDevice();
     expect(cancels).toEqual([11]);
     window.dispatchEvent(ptr("pointermove", { pointerId: 11, pointerType: "touch", clientX: knobX + 80, clientY: 208 }));
     expect(slider.value).toBe("40");

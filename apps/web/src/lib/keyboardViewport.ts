@@ -130,10 +130,8 @@ export function ensureFocusedFieldVisible(): boolean {
     return false;
   }
 
-  if (typeof active.scrollIntoView === "function") {
-    active.scrollIntoView({ block: "center", inline: "nearest" });
-    return true;
-  }
+  // A field on the workplane itself: the browser brings it into view. Scrolling its clipped parents here would leave
+  // the whole editor shifted once the keyboard is gone.
   return false;
 }
 
@@ -145,6 +143,8 @@ export function installKeyboardViewportGuard(): void {
   let frameId: number | null = null;
 
   const schedule = () => {
+    // With a mouse there is no on-screen keyboard: making the window smaller must not scroll a panel.
+    if (document.documentElement.dataset.pointer === "mouse") return;
     if (frameId !== null && typeof window.cancelAnimationFrame === "function") {
       window.cancelAnimationFrame(frameId);
       frameId = null;
@@ -184,7 +184,8 @@ export function installKeyboardViewportGuard(): void {
   window.addEventListener("resize", onViewportResize);
   window.addEventListener("orientationchange", onViewportResize);
   window.visualViewport?.addEventListener("resize", onViewportResize);
-  window.visualViewport?.addEventListener("scroll", onViewportResize);
+  // Moved by the user's finger: only the room below follows, the field is not pulled back.
+  window.visualViewport?.addEventListener("scroll", () => syncKeyboardInsetAttr(isKeyboardEditableElement(document.activeElement)));
   document.addEventListener("focusin", onFocusIn, true);
   document.addEventListener("focusout", onFocusOut, true);
 }
