@@ -33636,7 +33636,7 @@ export function LayerlingEditor({
       if (!thumbnailDataUrl) {
         // No preview to be had yet - keep the change pending for the next round. Not once the editor is gone.
         serverSavePendingRef.current = true;
-        if (preview.retry) scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
+        if (preview.retry) scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS, allowFocusedField);
         // The browser's copy has the change, and the next opening of the design sends it: no other tab waits for this one.
         else serverParts?.gaveUp(serverOpeningRef.current);
         return;
@@ -33712,7 +33712,7 @@ export function LayerlingEditor({
         // at all was packed every five seconds for as long as the editor stayed open.
         serverSavePendingRef.current = true;
         serverSaveFailuresRef.current += 1;
-        scheduleServerSaveRetry(serverSaveRetryDelay(SERVER_SAVE_IDLE_MS, serverSaveFailuresRef.current));
+        scheduleServerSaveRetry(serverSaveRetryDelay(SERVER_SAVE_IDLE_MS, serverSaveFailuresRef.current), allowFocusedField);
         if (serverSaveEditorGoneRef.current) serverParts?.triesAgain(serverOpeningRef.current);
         setNotice(error instanceof Error ? localizedError(error.message) : t("status.serverSaveRetry"));
       }

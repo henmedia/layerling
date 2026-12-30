@@ -1142,7 +1142,7 @@ const newestRequestedRevision = new Map<string, number>();
 /** Wakers for saves waiting on an input pause or idle slot: superseded or urgent flushes wake them at once. */
 const waitingProjectSaveFlushes = new Map<string, Set<() => void>>();
 
-/** Since when a project has a change that is not being written yet: each newer change starts its wait anew, and without it work without a pause would put the save off for ever. */
+/** Since when a project has a change that is not written yet: each newer change starts its wait anew, and without it work without a pause would put the save off for ever. */
 const projectUnsavedSince = new Map<string, number>();
 
 function wakeWaitingProjectSaves(projectId: string) {
@@ -1158,15 +1158,25 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
   // is already waiting is skipped: the newer save holds everything it has.
   const superseded = () => (newestRequestedRevision.get(projectId) ?? 0) > entry.revision;
   return new Promise<ProjectShapesSaveResult | void>((resolve, reject) => {
+    const written = () => projectUnsavedSince.delete(projectId);
     const save = () => {
       if (superseded()) {
         resolve({ skipped: true });
         return;
       }
-      projectUnsavedSince.delete(projectId);
-      void saveProjectShapes(projectId, entry, context, { superseded }).then(resolve, (error) => {
-        if (superseded()) resolve({ skipped: true });
-        else reject(error);
+      // Past the longest wait it is written whatever comes in while it is packed, or a dense design worked on without a
+      // pause would be packed over and over and never kept.
+      const overdue = performance.now() - (projectUnsavedSince.get(projectId) ?? Number.POSITIVE_INFINITY) >= INPUT_PAUSE_MAX_MS;
+      void saveProjectShapes(projectId, entry, context, overdue ? undefined : { superseded }).then((result) => {
+        written();
+        resolve(result);
+      }, (error) => {
+        if (superseded()) {
+          resolve({ skipped: true });
+          return;
+        }
+        written();
+        reject(error);
       });
     };
     if (superseded()) {

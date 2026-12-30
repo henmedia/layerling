@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushInputDrafts } from "@/lib/blurActiveTextField";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
-import { CompactMeasureField, RangeProperty } from "@/components/workplane/ShapeInspector";
+import { CompactMeasureField, RangeProperty, TagBackFields } from "@/components/workplane/ShapeInspector";
 import { PointCoordinateField } from "@/components/workplane/ViewportOverlays";
 
 describe("Audit gp46-19: flushInputDrafts commits focused drafts without stealing focus", () => {
@@ -125,6 +125,30 @@ describe("Audit gp46-19: flushInputDrafts commits focused drafts without stealin
     } finally {
       act(() => root.unmount());
       host.remove();
+    }
+  });
+
+  it("hands on a size typed for the back of a tag, once, when the design is saved before the field is left", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const onChange = vi.fn();
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      act(() => root.render(createElement(TagBackFields, { shapeId: "a", back: { text: "Hi", size: 5, depth: 0.6 } as never, layers: [{ height: 3 }] as never, flush: null, workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false, onChange })));
+      const input = host.querySelector<HTMLInputElement>('input[type="text"]')!;
+      act(() => input.focus());
+      act(() => setInput(input, "9"));
+      act(() => flushInputDrafts());
+      expect(onChange.mock.calls.map(([back]) => back.size)).toEqual([9]);
+      act(() => input.blur());
+      act(() => { vi.advanceTimersByTime(2000); });
+      expect(new Set(onChange.mock.calls.map(([back]) => back.size))).toEqual(new Set([9]));
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+      vi.useRealTimers();
     }
   });
 

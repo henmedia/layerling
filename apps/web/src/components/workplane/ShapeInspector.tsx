@@ -13719,13 +13719,18 @@ export function TagBackFields({ shapeId, back, layers, flush, font, followsTag, 
   const writeRef = useRef(write);
   writeRef.current = write;
   // The tag is built again a moment after typing stops, and at once when the box is left.
-  const typed = (text: string) => {
-    setDraft(text);
+  const waitingWriteRef = useRef(() => {});
+  const writeLater = (run: () => void, ms: number) => {
+    waitingWriteRef.current = run;
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      writeRef.current(text);
-    }, 350);
+      run();
+    }, ms);
+  };
+  const typed = (text: string) => {
+    setDraft(text);
+    writeLater(() => writeRef.current(text), 350);
   };
   const settle = () => {
     if (timer.current !== null) {
@@ -13737,7 +13742,10 @@ export function TagBackFields({ shapeId, back, layers, flush, font, followsTag, 
   const flushTagBackRef = useRef(() => {});
   flushTagBackRef.current = () => {
     if (disabled || timer.current === null) return;
-    settle();
+    // What waits, not the render's own values: a size typed is handed on by its field a moment before, in this same round.
+    window.clearTimeout(timer.current);
+    timer.current = null;
+    waitingWriteRef.current();
   };
   useEffect(() => {
     const onFlush = () => flushTagBackRef.current();
@@ -13748,11 +13756,7 @@ export function TagBackFields({ shapeId, back, layers, flush, font, followsTag, 
   const change = (patch: Partial<typeof kept>) => {
     const settings = { ...kept, ...patch };
     setKept(settings);
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      writeRef.current(draft, settings);
-    }, 250);
+    writeLater(() => writeRef.current(draft, settings), 250);
   };
   const empty = !tagBackLines(draft).length;
   // The font of the back: the tag's own unless another is picked here ("" in the list), shown in the words of the text.
@@ -18286,6 +18290,7 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
       setDraft(null);
     }
   };
+  useSendOnFlush(send);
   const longest = Math.max(shape.width ?? shape.size, shape.depth ?? shape.size, shape.height);
   // More than the parts have use for is brought down to that anyway: offered, it sprang back after a build for nothing.
   // Only its parts and its size count: with every step of a drag the parts would be measured again.
@@ -18333,6 +18338,17 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   );
 }
 
+/** Hands on what a card holds back while its field has the focus, when the design is saved on the way out: after the field itself, whose effect ran first. */
+function useSendOnFlush(send: () => void) {
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    const onFlush = () => sendRef.current();
+    window.addEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+    return () => window.removeEventListener(FLUSH_INPUT_DRAFTS_EVENT, onFlush);
+  }, []);
+}
+
 export function GroupHolesCard({
   shape,
   workspace,
@@ -18373,6 +18389,7 @@ export function GroupHolesCard({
     pendingRef.current = { shapeId: shape.id, change };
     if (!draggingRef.current) send();
   };
+  useSendOnFlush(send);
   useEffect(() => {
     if (draggingRef.current) return;
     setDraftAll(null);

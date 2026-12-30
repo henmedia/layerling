@@ -116,16 +116,22 @@ describe("Audit gp46-19: immediate exit flush and release-parity inputPause timi
     expect(body).toContain("waitingProjectSaveFlushes");
   });
 
-  it("writes a design in work without a pause after the longest wait, counted from the first change not written yet", async () => {
+  it.each([0, 400, 1000])("writes a design in work without a pause after the longest wait, also when packing it takes %i ms", async (pack) => {
     const page = readFileSync(path.resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
     const source = page.slice(page.indexOf("const newestRequestedRevision = new Map"), page.indexOf("async function deleteProjectShapes("));
     const written: { revision: number; at: number }[] = [];
+    let queue: Promise<unknown> = Promise.resolve();
     const save = editorPiece<{ request: (revision: number) => void }>(
       `${source}
-return { request: (revision) => { newestRequestedRevision.set("p", revision); wakeWaitingProjectSaves("p"); void saveProjectShapesWhenIdle("p", { revision }, {}); } };`,
+return { request: (revision) => { newestRequestedRevision.set("p", revision); wakeWaitingProjectSaves("p"); chain(() => saveProjectShapesWhenIdle("p", { revision }, {})); } };`,
       () => ({
         INPUT_PAUSE_MAX_MS, SAVE_NOW_EVENT: "layerling:save-now", waitForInputPause, watchUserInput, window, document, performance,
-        saveProjectShapes: async (_id: string, entry: { revision: number }) => { written.push({ revision: entry.revision, at: performance.now() }); },
+        chain: (run: () => Promise<unknown>) => { queue = queue.catch(() => undefined).then(run); },
+        saveProjectShapes: async (_id: string, entry: { revision: number }, _context: unknown, options?: { superseded: () => boolean }) => {
+          if (pack) await new Promise((resolve) => { setTimeout(resolve, pack); });
+          if (options?.superseded()) throw new Error("Save superseded");
+          written.push({ revision: entry.revision, at: performance.now() });
+        },
       }),
     )();
     watchUserInput();
@@ -138,6 +144,6 @@ return { request: (revision) => { newestRequestedRevision.set("p", revision); wa
     // 18 s of a change every 0.3 s.
     expect(written.length).toBeGreaterThanOrEqual(2);
     expect(written.length).toBeLessThanOrEqual(3);
-    expect(written[0].at - start).toBeLessThan(INPUT_PAUSE_MAX_MS + 1600);
+    expect(written[0].at - start).toBeLessThan(INPUT_PAUSE_MAX_MS + 1600 + pack);
   });
 });
