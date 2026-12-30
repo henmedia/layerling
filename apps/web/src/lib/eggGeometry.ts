@@ -9,6 +9,7 @@ import {
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { capRing, ring, threadWall, wall, type Builder } from "@/lib/threadGeometry";
 
 /*
@@ -403,10 +404,32 @@ function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
   return { lowerEnd, lowerIndicesEnd };
 }
 
-/** The egg in its frame: y up, the bottom at y = 0, the middle of the frame on the axis. */
-export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
+const EGG_MANIFOLD_CACHE_SIZE = 64;
+const EGG_MANIFOLD_CACHE_BYTES = 64 * 1024 * 1024;
+const eggManifoldCache = new Map<string, Float32Array>();
+
+export function clearEggManifoldCache() {
+  eggManifoldCache.clear();
+}
+registerSessionCacheCleanup(clearEggManifoldCache);
+
+/**
+ * Raw unshaded mesh of the egg in its local frame (y up, bottom at y = 0).
+ * Shared by `createEggGeometry` (viewport, with creased normals) and `editorMeshCore` (export/bounds, without normals).
+ */
+export function eggRawMesh(fields: EggFields): { positions: Float32Array | number[]; indices: number[] | null } {
   const plan = eggPlan(fields);
   const segments = eggSides(fields);
+  const needsManifold = Boolean(plan.hinge || plan.openWall);
+  const cacheKey = needsManifold && loadedManifoldRuntime() ? JSON.stringify([plan, segments]) : null;
+  if (cacheKey) {
+    const hit = eggManifoldCache.get(cacheKey);
+    if (hit) {
+      eggManifoldCache.delete(cacheKey);
+      eggManifoldCache.set(cacheKey, hit);
+      return { positions: hit, indices: null };
+    }
+  }
   const angles = Array.from({ length: segments + 1 }, (_, index) => (index === segments ? 0 : (index / segments) * Math.PI * 2));
   const builder: Builder = { positions: [], indices: [] };
   let lowerEnd = 0;
@@ -453,12 +476,22 @@ export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
       }
     }
   }
+  const joined = needsManifold ? manifoldHalves(builder, plan, [lowerPieces, upperPieces]) : null;
+  if (joined && cacheKey) {
+    eggManifoldCache.set(cacheKey, joined);
+    trimByteLru(eggManifoldCache, EGG_MANIFOLD_CACHE_SIZE, EGG_MANIFOLD_CACHE_BYTES, (entry) => entry.byteLength);
+  }
+  return joined ? { positions: joined, indices: null } : { positions: builder.positions, indices: builder.indices };
+}
+
+/** The egg in its frame: y up, the bottom at y = 0, the middle of the frame on the axis. */
+export function createEggGeometry(fields: EggFields): THREE.BufferGeometry {
+  const raw = eggRawMesh(fields);
   const indexed = new THREE.BufferGeometry();
-  const joined = plan.hinge || plan.openWall ? manifoldHalves(builder, plan, [lowerPieces, upperPieces]) : null;
-  indexed.setAttribute("position", new THREE.Float32BufferAttribute(joined ?? builder.positions, 3));
-  if (!joined) indexed.setIndex(builder.indices);
+  indexed.setAttribute("position", new THREE.Float32BufferAttribute(raw.positions, 3));
+  if (raw.indices) indexed.setIndex(raw.indices);
   const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(20));
-  indexed.dispose();
+  if (geometry !== indexed) indexed.dispose();
   geometry.computeBoundingBox();
   return geometry;
 }

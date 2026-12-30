@@ -6,6 +6,7 @@ import {
 } from "@/lib/eggPlan";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
 import { clipConvex, openWallCells, openWallSeeds, type OpenWallSeed, type ShellOpenWall } from "@/lib/openWallCells";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 
 /*
  * Open Voronoi wall for hollow two-part eggs (slip, click, screw, hinge, broken).
@@ -21,7 +22,7 @@ import { clipConvex, openWallCells, openWallSeeds, type OpenWallSeed, type Shell
 /** Fixed radial fineness for the closed outer seeding surface so cell layouts never shift with `sides`. */
 const SEED_SURFACE_SIDES = 64;
 const HOLLOW_ARC_STEPS = 24;
-const CACHE_LIMIT = 16;
+const CACHE_LIMIT = 64;
 
 type Point2 = { x: number; z: number };
 
@@ -96,7 +97,7 @@ export function eggOpenWallZones(plan: EggPlan): EggOpenWallZones {
 }
 
 const outerMeshCache = new Map<string, MeshData>();
-const OUTER_CACHE_LIMIT = 8;
+const OUTER_CACHE_LIMIT = 32;
 
 /** Closed egg's outer surface (curved walls from bottom to top) at fixed fineness, y up from 0 to eggHeight. */
 export function closedEggOuterMesh(plan: EggPlan, sides = SEED_SURFACE_SIDES): MeshData {
@@ -316,6 +317,11 @@ function cacheKey(plan: EggPlan): string {
 }
 
 const planCache = new Map<string, EggOpenWallPlan>();
+
+registerSessionCacheCleanup(() => {
+  planCache.clear();
+  outerMeshCache.clear();
+});
 
 /**
  * The Voronoi cells for a hollow egg's two halves, cached by the geometry parameters that affect them.
