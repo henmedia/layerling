@@ -2336,6 +2336,7 @@ function offsetExactSphere(cad: OcctKernel, solid: ShapeHandle, baseBounds: Boun
  * BRepOffset drops faces from a shell yet still marks the half-open solid valid).
  */
 function hasDanglingOpenEdgeVertex(cad: OcctKernel, shape: ShapeHandle): boolean {
+  if (typeof cad.ancestorsIndexed !== "function") return false;
   const { offsets, values } = cad.ancestorsIndexed(shape, "vertex", "edge");
   const danglingEdgeIndices: number[] = [];
   for (let v = 0; v + 1 < offsets.length; v += 1) {
