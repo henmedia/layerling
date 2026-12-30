@@ -21,7 +21,7 @@ import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { textShrinkPatch } from "@/lib/nameTag";
 import type { ShapeUpdatePatch } from "@/lib/editorMeshCore";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
-import { footprintFollowerPatch, keptProportionsPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { footprintFollowerPatch, keptProportionsPatch, pipeClampScaledPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
@@ -2605,8 +2605,34 @@ export function scaleSelectionItems(
         patch: { ...draft, elevation: cleanNearZero(clamp((draft.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005) },
       };
     }
+    if (
+      isParametricPipeClamp(item.startShape)
+      && proportional
+      && !ownHeightStays
+      && Math.abs(itemUniformScale - 1) > 1e-9
+    ) {
+      const clampScaled = pipeClampScaledPatch(item.startShape, itemUniformScale, sized(item.startShape.height * itemUniformScale));
+      const draft: Partial<WorkplaneShape> = {
+        ...clampScaled,
+        x: cleanNearZero(nextItemCenter.x, 0.0005),
+        z: cleanNearZero(nextItemCenter.z, 0.0005),
+        elevation: cleanNearZero(nextItemCenter.y - (clampScaled.height ?? item.startShape.height) / 2, 0.0005),
+      };
+      const startBottom = worldBoxOfShapes([item.startShape]).min.y;
+      const wantedBottom = heightAnchor + (startBottom - heightAnchor) * itemUniformScale;
+      const delta = wantedBottom - worldBoxOfShapes([builtDraft(item.startShape, draft)]).min.y;
+      return {
+        id: item.id,
+        patch: { ...draft, elevation: cleanNearZero(clamp((draft.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005) },
+      };
+    }
     const width = sized(shapeWidth(item.startShape) * Math.abs(nextX.scale));
-    const depth = sized(shapeDepth(item.startShape) * Math.abs(nextZ.scale));
+    const evenAcross = Math.abs(Math.abs(nextX.scale) - Math.abs(nextZ.scale)) < 1e-6 && Math.abs(Math.abs(nextX.scale) - 1) > 1e-9;
+    const depth = isParametricOpenGrid(item.startShape)
+      ? shapeDepth(item.startShape)
+      : isParametricSkadisHolder(item.startShape) && (proportional || evenAcross)
+        ? sized(skadisDepthForHolder(skadisHolderDepth(shapeDepth(item.startShape), item.startShape.skadisClearance) * Math.abs(nextZ.scale), item.startShape.skadisClearance))
+        : sized(shapeDepth(item.startShape) * Math.abs(nextZ.scale));
     const actualScaleX = width / Math.max(MIN_SHAPE_SIZE, shapeWidth(item.startShape));
     const actualScaleZ = depth / Math.max(MIN_SHAPE_SIZE, shapeDepth(item.startShape));
     const box: Partial<WorkplaneShape> = {
@@ -2770,6 +2796,9 @@ export function turnedItemScalePatch(
   const eggScaled = isParametricEgg(shape) && (proportionalAll || (!frame.lying && innerFollow && Math.abs(uniformScale - 1) > 1e-9))
     ? eggScaledPatch(shape, proportionalAll ? widthScale : uniformScale)
     : null;
+  const pipeClampScaled = isParametricPipeClamp(shape) && innerFollow && (proportionalAll || Math.abs(uniformScale - 1) > 1e-9)
+    ? pipeClampScaledPatch(shape, proportionalAll ? widthScale : uniformScale, height)
+    : null;
   const innerPatch = preScaledPatch ?? (innerFollow ? keptProportionsPatch(shape, actualScaleX, actualScaleZ, actualScaleY) : {});
   const rawPatch: Partial<WorkplaneShape> = {
     ...scaledHorizontalShapePatch(shape, actualScaleX, actualScaleZ),
@@ -2788,9 +2817,16 @@ export function turnedItemScalePatch(
         z: center.z,
         elevation: center.y - (eggScaled.height ?? height) / 2,
       }
-    : innerPreScaled
-      ? rawPatch
-      : pulleySizedPatch(shape, rawPatch);
+    : pipeClampScaled
+      ? {
+          ...pipeClampScaled,
+          x: center.x,
+          z: center.z,
+          elevation: center.y - (pipeClampScaled.height ?? height) / 2,
+        }
+      : innerPreScaled
+        ? rawPatch
+        : pulleySizedPatch(shape, rawPatch);
   const axis = heightHoldAxis(frame);
   const bottomOf = (body: WorkplaneShape) => (axis.y === 1 ? worldBoxOfShapes([body]).min.y : measuredShapesExtent([body], axis, axis, axis, new THREE.Vector3()).min.x);
   const centerOf = (body: WorkplaneShape) => {

@@ -124,7 +124,8 @@ import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLi
 import { withArchPartScale } from "@/lib/archPartScaleMemory";
 import { getPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { planarFaceCentre } from "@/lib/faceCentre";
-import { footprintFollowerPatch, keptProportionsPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { eggFromSize, eggScaledPatch, eggSize, isParametricEgg } from "@/lib/eggPlan";
+import { footprintFollowerPatch, keptProportionsPatch, pipeClampScaledPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { normalizeSkadisPart, skadisDepthForHolder, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
@@ -207,7 +208,7 @@ import { tapeAttachmentFromWorld, withTapeTopologyKeys, followTapeEdges, tapeEdg
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { companionItems, liftedPatches, movingItems, slidPatches, transformDragItem, turnedPatches, typedTurnCompanions } from "@/components/workplane/transformPatches";
 import { hiddenCompanions, measuredOf } from "@/lib/hiddenSelection";
-import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, hasOwnParametricSetting, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, patchesFromDragStart, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
+import { MIN_ELEVATION, MAX_ELEVATION, bulgeHandlePatch, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, hasOwnParametricSetting, heightDragHasNewHeight, heightPatchesKeepingCenter, heightResizeLandedFaceY, patchKeepingFaceAcrossHeight, patchWithPreservedWorldBottom, patchesFromDragStart, snapResizeSides, snapValue, selectionHeightAnchor, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleCompanions, companionHeights, companionsOfLoneResize, companionsOfTypedSize, scaleSelectionItems, resizeKeepingProportionsFromHeight } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { reconcileTubeBellPatch, tubeBellSizedPatch, tubeHasActiveBell } from "@/lib/tubeBell";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
@@ -783,6 +784,18 @@ function scaledWithKeptProportions(
   if (!(before > 0) || !(after > 0)) return patch;
   const factor = after / before;
   if (Math.abs(factor - 1) < 1e-6) return patch;
+  // A parametric egg scales its own width and height equally (preserving ratio across halves gap/neck and stopping at limits),
+  // matching handle drags, inspector eggWidth/eggHeight fields, and scale_objects.
+  if (isParametricEgg(shape)) {
+    const now = eggSize(shape);
+    const asked = eggFromSize(shape, { [axis]: after });
+    const ownScale = axis === "height" ? asked.eggHeight / Math.max(MIN_SHAPE_SIZE, now.height) : asked.eggWidth / Math.max(MIN_SHAPE_SIZE, now.width);
+    return patchWithPreservedWorldBottom(shape, eggScaledPatch(shape, ownScale));
+  }
+  // A parametric pipe clamp scales pipe diameter and wall along with height when proportions are kept, matching scale_objects and groups.
+  if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    return patchWithPreservedWorldBottom(shape, pipeClampScaledPatch(shape, factor, shape.height * factor));
+  }
   const widthStep = factor * shapeWidth(shape) / Math.max(MIN_SHAPE_SIZE, shapeWidth(draft));
   const targetDepth = isOpenGrid
     ? shapeDepth(shape)
