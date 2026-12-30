@@ -924,7 +924,7 @@ export function createHingeGeometry(shape: HingeShapeFields): THREE.BufferGeomet
   return geometry;
 }
 
-export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevation" | "width" | "depth" | "height" | "rotationX" | "rotationZ" | "bevel" | "hole" | "screwHoleShaft" | "screwHoleAngle" | "sides"> & {
+export type HingeLocalPart = Pick<WorkplaneShape, "kind" | "x" | "z" | "elevation" | "width" | "depth" | "height" | "rotation" | "rotationX" | "rotationZ" | "bevel" | "hole" | "screwHoleShaft" | "screwHoleAngle" | "sides" | "cylinderAngle"> & {
   /** Its knuckle's index in `plan.segments`, for a knuckle of B whose parts are joined and cut on their own (the cone and snap hinges). */
   knuckle?: number;
 };
@@ -952,12 +952,24 @@ export function hingeLocalParts(shape: HingeShapeFields, options?: { raisedBoreI
   const leafParts = ({ side, x0, x1 }: ReturnType<typeof hingeLeaves>[number]): HingeLocalPart[] => {
     const x = (x0 + x1) / 2, long = x1 - x0;
     const start = side < 0 ? e : eB, bottom = side < 0 ? 0 : lift;
+    // A full cylinder reaches `2 * r` inward from the outer edge; when that crosses `start` it would bridge into the knuckle
+    // gap and weld the two leaves together, so use a 90-degree quarter-cylinder strictly in the outer corner quadrant.
+    const quarter = 2 * r > half - start;
     return r <= 0
       ? [{ kind: "box", x, z: (side * (half + start)) / 2, elevation: bottom, width: long, depth: half - start, height: leaf }]
       : [
         { kind: "box", x, z: (side * (half - r + start)) / 2, elevation: bottom, width: long, depth: half - r - start, height: leaf },
         { kind: "box", x, z: side * (half - r / 2), elevation: bottom, width: long - 2 * r, depth: r, height: leaf },
-        ...[-1, 1].map((end): HingeLocalPart => ({ kind: "cylinder", x: x + end * (long / 2 - r), z: side * (half - r), elevation: bottom, width: 2 * r, depth: 2 * r, height: leaf })),
+        ...[-1, 1].map((end): HingeLocalPart => ({
+          kind: "cylinder",
+          x: x + end * (long / 2 - r),
+          z: side * (half - r),
+          elevation: bottom,
+          width: 2 * r,
+          depth: 2 * r,
+          height: leaf,
+          ...(quarter ? { cylinderAngle: 90, rotation: side < 0 ? (end > 0 ? 0 : 90) : (end > 0 ? -90 : 180) } : {}),
+        })),
       ];
   };
   // The screw holes as cutters reaching a little past both faces: countersunk with the head on top, or straight.
