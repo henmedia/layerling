@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
-import { createNavlibCameraModel, type NavlibCameraHost, type NavlibMotion } from "@/lib/navlibCamera";
+import { createNavlibCameraModel, NAVLIB_PAN_ZOOM_SCALE, type NavlibCameraHost, type NavlibMotion } from "@/lib/navlibCamera";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { SPACE_MOUSE_NO_INVERT } from "@/lib/spaceMouse";
+import { spaceMouseReportState, startSpaceMouseReport, stopSpaceMouseReport } from "@/lib/spaceMouseReport";
 
 const tuned = (speed: number, invert: Partial<NavlibMotion["invert"]> = {}): NavlibMotion => ({
   speed,
@@ -64,14 +65,15 @@ function runOwnCameraTranslation(motion: NavlibMotion, steps: number, dx: number
 }
 
 describe("3DxWare keeping its own camera during a motion (#2257)", () => {
-  it.each([0.25, 0.5, 1, 4])("scales pure translation strictly by speed %s without runaway", (speed) => {
+  it.each([0.25, 0.5, 1, 4])("scales pure translation strictly by speed %s and 1/5 damping without runaway", (speed) => {
     const steps = 20;
     const { start, end, stepSizes } = runOwnCameraTranslation(tuned(speed), steps, 2, -1, -3);
+    const factor = speed * NAVLIB_PAN_ZOOM_SCALE;
     const delta = end.clone().sub(start);
-    expect(delta.x).toBeCloseTo(steps * 2 * speed, 4);
-    expect(delta.y).toBeCloseTo(steps * -1 * speed, 4);
-    expect(delta.z).toBeCloseTo(steps * -3 * speed, 4);
-    const expectedStep = Math.hypot(2, -1, -3) * speed;
+    expect(delta.x).toBeCloseTo(steps * 2 * factor, 4);
+    expect(delta.y).toBeCloseTo(steps * -1 * factor, 4);
+    expect(delta.z).toBeCloseTo(steps * -3 * factor, 4);
+    const expectedStep = Math.hypot(2, -1, -3) * factor;
     for (const step of stepSizes) {
       expect(step).toBeCloseTo(expectedStep, 4);
     }
@@ -86,11 +88,12 @@ describe("3DxWare keeping its own camera during a motion (#2257)", () => {
       2,
       -6,
     );
+    const factor = 0.5 * NAVLIB_PAN_ZOOM_SCALE;
     const delta = end.clone().sub(start);
-    expect(delta.x).toBeCloseTo(-steps * 4 * 0.5, 4);
-    expect(delta.y).toBeCloseTo(-steps * 2 * 0.5, 4);
-    expect(delta.z).toBeCloseTo(steps * 6 * 0.5, 4);
-    const expectedStep = Math.hypot(4, 2, 6) * 0.5;
+    expect(delta.x).toBeCloseTo(-steps * 4 * factor, 4);
+    expect(delta.y).toBeCloseTo(-steps * 2 * factor, 4);
+    expect(delta.z).toBeCloseTo(steps * 6 * factor, 4);
+    const expectedStep = Math.hypot(4, 2, 6) * factor;
     for (const step of stepSizes) {
       expect(step).toBeCloseTo(expectedStep, 4);
     }
@@ -179,8 +182,8 @@ describe("3DxWare keeping its own camera during a motion (#2257)", () => {
     }
     model.write("motion", false);
 
-    // Every step on the page is exactly 0.5 * hypot(5, 10), never growing with 3DxWare's distance.
-    const expectedStep = Math.hypot(5, 10) * 0.5;
+    // Every step on the page is exactly 0.5 * (1/5) * hypot(5, 10), never growing with 3DxWare's distance.
+    const expectedStep = Math.hypot(5, 10) * 0.5 * NAVLIB_PAN_ZOOM_SCALE;
     for (const step of stepSizes) {
       expect(step).toBeCloseTo(expectedStep, 4);
     }
@@ -232,10 +235,10 @@ describe("3DxWare keeping its own camera during a motion (#2257)", () => {
     }
     model.write("motion", false);
     expect(own.end.distanceTo(camera.position)).toBeCloseTo(0, 6);
-    expect(own.end.clone().sub(start).x).toBeCloseTo(30, 6);
+    expect(own.end.clone().sub(start).x).toBeCloseTo(30 * NAVLIB_PAN_ZOOM_SCALE, 6);
   });
 
-  it.each([0.25, 0.5, 1, 4])("scales flat view (view.extents) zoom by speed %s without runaway", (speed) => {
+  it.each([0.25, 0.5, 1, 4])("scales flat view (view.extents) zoom by speed %s and 1/5 damping without runaway", (speed) => {
     const flat = new THREE.OrthographicCamera(-150, 150, 100, -100, -9000, 9000);
     const { model } = cameraView(flat, {
       motion: () => tuned(speed),
@@ -251,7 +254,7 @@ describe("3DxWare keeping its own camera during a motion (#2257)", () => {
       model.write("view.extents", [-ownHalfHeight * 1.5, -ownHalfHeight, -9000, ownHalfHeight * 1.5, ownHalfHeight, 9000]);
     }
     model.write("motion", false);
-    expect(flat.zoom).toBeCloseTo(factorPerStep ** (steps * speed), 4);
+    expect(flat.zoom).toBeCloseTo(factorPerStep ** (steps * speed * NAVLIB_PAN_ZOOM_SCALE), 4);
   });
 
   it("reverses flat view (view.extents) zoom without runaway and respects zoom limits", () => {
@@ -269,7 +272,61 @@ describe("3DxWare keeping its own camera during a motion (#2257)", () => {
       model.write("view.extents", [-ownHalfHeight * 1.5, -ownHalfHeight, -9000, ownHalfHeight * 1.5, ownHalfHeight, 9000]);
     }
     model.write("motion", false);
-    expect(flat.zoom).toBeCloseTo(factorPerStep ** (-6 * 0.5), 4);
+    expect(flat.zoom).toBeCloseTo(factorPerStep ** (-6 * 0.5 * NAVLIB_PAN_ZOOM_SCALE), 4);
+  });
+
+  it("does not damp one-shot jumps outside motion (Fit / view commands) and keeps pendingTarget depth", () => {
+    const { camera, target, model } = cameraView(undefined, { motion: () => tuned(1) });
+    model.write("transaction", 1);
+    model.write("view.target", [15, -10, 20]);
+    model.write("view.affine", new THREE.Matrix4().makeTranslation(15, -10, 180).toArray());
+    model.write("transaction", 0);
+    expect(camera.position.toArray()).toEqual([15, -10, 180]);
+    expect(target.x).toBeCloseTo(15, 6);
+    expect(target.y).toBeCloseTo(-10, 6);
+    expect(target.z).toBeCloseTo(20, 6);
+
+    const flat = new THREE.OrthographicCamera(-150, 150, 100, -100, -9000, 9000);
+    const ortho = cameraView(flat, { motion: () => tuned(1) });
+    ortho.model.write("view.extents", [-75, -50, -9000, 75, 50, 9000]);
+    expect(flat.zoom).toBeCloseTo(2, 6);
+  });
+
+  it("damps the first frame of a motion without letting 3DxWare's unscaled view.target jump the target depth", () => {
+    const { camera, target, model } = cameraView(undefined, { motion: () => tuned(1) });
+    model.read("view.affine");
+    model.write("motion", true);
+    model.write("transaction", 1);
+    // 3DxWare zooms 50 mm closer (from z=300 to z=250) and names its target at origin.
+    model.write("view.target", [0, 0, 0]);
+    model.write("view.affine", new THREE.Matrix4().makeTranslation(0, 0, 250).toArray());
+    model.write("transaction", 0);
+    model.write("motion", false);
+    expect(camera.position.z).toBeCloseTo(300 - 50 * NAVLIB_PAN_ZOOM_SCALE, 6);
+    expect(target.z).toBeCloseTo(0, 6);
+  });
+
+  it("records raw driver step in fromItsLast and damped applied step in spaceMouseReport", () => {
+    const { model } = cameraView(undefined, { motion: () => tuned(0.5) });
+    const ownPos = new THREE.Vector3(0, 0, 300);
+    const ownQuat = new THREE.Quaternion();
+    startSpaceMouseReport(10);
+    try {
+      model.read("view.affine");
+      model.write("motion", true);
+      ownPos.x += 10;
+      model.write("view.affine", new THREE.Matrix4().compose(ownPos, ownQuat, new THREE.Vector3(1, 1, 1)).toArray());
+      ownPos.x += 10;
+      model.write("view.affine", new THREE.Matrix4().compose(ownPos, ownQuat, new THREE.Vector3(1, 1, 1)).toArray());
+      model.write("motion", false);
+    } finally {
+      stopSpaceMouseReport();
+    }
+    const { frames } = spaceMouseReportState().result!.data;
+    expect(frames).toHaveLength(2);
+    expect(frames[0].applied.mm).toBeCloseTo(10 * 0.5 * NAVLIB_PAN_ZOOM_SCALE, 4);
+    expect(frames[1].fromItsLast!.mm).toBeCloseTo(10, 4);
+    expect(frames[1].applied.mm).toBeCloseTo(10 * 0.5 * NAVLIB_PAN_ZOOM_SCALE, 4);
   });
 });
 
