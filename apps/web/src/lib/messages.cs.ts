@@ -5249,6 +5249,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.eggHole": "Otvor na provázek",
   "prop.eggHoleHint": "Otvor na provázek ve špičce, u vejce z jednoho kusu skrz naskrz; 0 znamená žádný.",
   "prop.eggWallHint": "Tloušťka skořápky polovin. U hrdla může být silnější, kde spoj potřebuje místo.",
+  "prop.eggPointedCeiling": "Špičatý strop uvnitř",
+  "prop.eggPointedCeilingHint": "Přidáno pro 3D tisk, aby se špička tiskla bez podpěr. Vypnuto: kulatá dutina jako zvenku.",
   "prop.eggNeck": "Délka hrdla",
   "prop.eggNeckHint": "Jak daleko hrdlo spodní poloviny sahá do horní. Delší hrdlo drží lépe.",
   "prop.eggGapHint": "Místo mezi hrdlem a protikusem na každé straně: víc, když jdou poloviny ztuha, míň, když jsou volné.",

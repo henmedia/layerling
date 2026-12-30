@@ -5511,6 +5511,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggHole": "ثقب للخيط",
   "prop.eggHoleHint": "ثقب لخيط عبر الطرف، نافذ كليًا في البيضة ذات القطعة الواحدة؛ 0 بلا ثقب.",
   "prop.eggWallHint": "سمك قشرة النصفين. قد تكون أسمك قرب العنق حيث تحتاج الوصلة إلى المساحة.",
+  "prop.eggPointedCeiling": "سقف داخلي مدبب",
+  "prop.eggPointedCeilingHint": "يُضاف للطباعة ثلاثية الأبعاد حتى تُطبع القمة دون دعامات. عند الإيقاف: تجويف مستدير مثل الخارج.",
   "prop.eggNeck": "طول العنق",
   "prop.eggNeckHint": "مدى دخول عنق النصف السفلي في العلوي. العنق الأطول يثبت أفضل.",
   "prop.eggGapHint": "المسافة بين العنق ومقبسه على كل جانب: زدها إذا كان النصفان ضيقين جدًا، وقلّلها إذا كانا رخوين جدًا.",

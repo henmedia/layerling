@@ -5047,6 +5047,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Agujero para hilo",
   "prop.eggHoleHint": "Un agujero para un hilo por la punta, pasante en un huevo de una pieza; 0 para ninguno.",
   "prop.eggWallHint": "El grosor de la cáscara de las mitades. Cerca del cuello puede ser mayor, donde la unión necesita espacio.",
+  "prop.eggPointedCeiling": "Techo interior puntiagudo",
+  "prop.eggPointedCeilingHint": "Añadido para impresión 3D para que la punta se imprima sin soportes. Desactivado: hueco redondo como el exterior.",
   "prop.eggNeck": "Longitud del cuello",
   "prop.eggNeckHint": "Cuánto entra el cuello de la mitad inferior en la superior. Un cuello más largo sujeta mejor.",
   "prop.eggGapHint": "El espacio entre el cuello y su alojamiento a cada lado: más si las mitades van muy justas, menos si quedan flojas.",

@@ -1495,6 +1495,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.eggBase = optionalShapeNumber(source.eggBase, fallbackEntry?.eggBase, 0, MAX_EGG_BASE);
       entry.eggHole = optionalShapeNumber(source.eggHole, fallbackEntry?.eggHole, 0, MAX_EGG_HOLE);
       entry.eggWall = optionalShapeNumber(source.eggWall, fallbackEntry?.eggWall, MIN_EGG_WALL, MAX_EGG_WALL);
+      entry.eggPointedCeiling = typeof source.eggPointedCeiling === "boolean" ? source.eggPointedCeiling : fallbackEntry?.eggPointedCeiling;
       entry.eggGap = optionalShapeNumber(source.eggGap, fallbackEntry?.eggGap, MIN_EGG_GAP, MAX_EGG_GAP);
       entry.eggNeck = optionalShapeNumber(source.eggNeck, fallbackEntry?.eggNeck, MIN_EGG_NECK, MAX_EGG_NECK);
       entry.eggPitch = optionalShapeNumber(source.eggPitch, fallbackEntry?.eggPitch, MIN_EGG_PITCH, MAX_EGG_PITCH);

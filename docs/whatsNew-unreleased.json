@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Hollow eggs print cleanly without supports",
+      "de": "Hohle Eier drucken sauber ohne Stützen",
+      "da": "Hule æg printer pænt uden støtte"
+    },
+    "body": {
+      "en": "The round ceiling inside a hollow egg half was nearly flat at the tip, so filament could sag or leave the tip open when printed. Now the hollow tapers inside to a self-supporting 35-degree cone, while the outside, seam, thread, hinge and catch stay the same.\n\nThis is on by default for all hollow halves and broken shells, including saved designs. Turn off \"Pointed ceiling inside\" in the properties if you need the round hollow like the outside.",
+      "de": "Die runde Decke innen an der Spitze einer hohlen Eihälfte war fast waagrecht, sodass das Filament dort durchhängen oder die Spitze offen bleiben konnte. Jetzt läuft die Höhlung innen spitz in einem selbsttragenden 35-Grad-Kegel zu, während Außenform, Naht, Gewinde, Scharnier und Wulst unverändert bleiben.\n\nDas ist für alle hohlen Hälften und zerbrochenen Schalen standardmäßig an, auch bei gespeicherten Entwürfen. Schalte „Spitze Decke innen“ in den Eigenschaften aus, wenn du die runde Höhlung wie außen brauchst.",
+      "da": "Det runde loft indeni toppen af en hul æghalvdel var næsten vandret, så filamentet kunne hænge eller efterlade spidsen åben under print. Nu snævrer hulheden indvendigt ind i en selvbærende 35-graders kegle, mens ydersiden, samlingen, gevindet, hængslet og låsen forbliver uændrede.\n\nDet er slået til som standard for alle hule halvdele og knækkede skaller, også i gemte design. Slå \"Spids indvendig top\" fra i egenskaberne, hvis du har brug for den runde hulhed som ydersiden."
+    },
+    "guide": {
+      "section": "egg"
+    },
+    "image": {
+      "file": "egg-pointed-ceiling.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "title": {
       "en": "New shape: linear rail with its carriage",
       "de": "Neue Form: Linearschiene mit Wagen",
       "da": "Ny form: lineær skinne med vogn"

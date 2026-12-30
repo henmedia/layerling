@@ -5129,6 +5129,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggHole": "Gaură pentru sfoară",
   "prop.eggHoleHint": "O gaură pentru sfoară prin vârf, complet străpunsă la un ou dintr-o piesă; 0 pentru niciuna.",
   "prop.eggWallHint": "Cât de groasă este coaja jumătăților. Lângă gât poate fi mai groasă, unde îmbinarea are nevoie de loc.",
+  "prop.eggPointedCeiling": "Tavan interior ascuțit",
+  "prop.eggPointedCeilingHint": "Adăugat pentru imprimare 3D ca vârful să se imprime fără suporturi. Oprit: cavitate rotundă ca exteriorul.",
   "prop.eggNeck": "Lungimea gâtului",
   "prop.eggNeckHint": "Cât de mult intră gâtul jumătății de jos în cea de sus. Un gât mai lung ține mai bine.",
   "prop.eggGapHint": "Spațiul dintre gât și locaș pe fiecare parte: mai mult dacă jumătățile sunt prea strânse, mai puțin dacă sunt prea largi.",

@@ -4918,6 +4918,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "穿繩孔",
   "prop.eggHoleHint": "穿過頂端的繩孔，整體的蛋會完全貫通；0 表示沒有。",
   "prop.eggWallHint": "兩半外殼的厚度。在頸部附近，連接處需要空間時可能更厚。",
+  "prop.eggPointedCeiling": "內部尖頂",
+  "prop.eggPointedCeilingHint": "為 3D 列印加入，讓頂部不需支撐即可列印。關閉：與外部相同的圓形空腔。",
   "prop.eggNeck": "頸部長度",
   "prop.eggNeckHint": "下半部的頸部伸入上半部多深。頸部越長，固定越好。",
   "prop.eggGapHint": "頸部與接口之間每側的間隙：太緊就加大，太鬆就減小。",

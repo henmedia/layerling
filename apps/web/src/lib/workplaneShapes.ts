@@ -1366,6 +1366,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.eggBase === b.eggBase &&
     a.eggHole === b.eggHole &&
     a.eggWall === b.eggWall &&
+    a.eggPointedCeiling === b.eggPointedCeiling &&
     a.eggGap === b.eggGap &&
     a.eggNeck === b.eggNeck &&
     a.eggPitch === b.eggPitch &&

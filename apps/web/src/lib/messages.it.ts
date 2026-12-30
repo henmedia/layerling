@@ -5032,6 +5032,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Foro per filo",
   "prop.eggHoleHint": "Un foro per un filo nella punta, passante in un uovo in un pezzo; 0 per nessuno.",
   "prop.eggWallHint": "Lo spessore del guscio delle metà. Vicino al collo può essere maggiore, dove il giunto ha bisogno di spazio.",
+  "prop.eggPointedCeiling": "Soffitto interno a punta",
+  "prop.eggPointedCeilingHint": "Aggiunto per la stampa 3D così la punta si stampa senza supporti. Disattivo: cavità rotonda come l'esterno.",
   "prop.eggNeck": "Lunghezza del collo",
   "prop.eggNeckHint": "Quanto il collo della metà inferiore entra in quella superiore. Un collo più lungo tiene meglio.",
   "prop.eggGapHint": "Lo spazio tra collo e sede su ogni lato: di più se le metà sono troppo strette, di meno se sono troppo lente.",

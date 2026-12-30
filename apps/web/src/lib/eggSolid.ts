@@ -2,7 +2,7 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import { eggCrackCorners, eggCrackHeight, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggCrack } from "@/lib/eggCrack";
 import { profileExtrusionSolid, type ProfileSolidOptions } from "@/lib/cadProfileSolid";
-import { EGG_RUNOUT, eggBeadOutline, eggHasHalves, eggLoop, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggThreadProfile, eggUpperOutline, eggWholeOutline, type EggArc, type EggFields, type EggOutline, type EggPiece, type EggPlan } from "@/lib/eggPlan";
+import { EGG_RUNOUT, eggBeadOutline, eggBrokenCeilings, eggHasHalves, eggLoop, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggThreadProfile, eggUpperOutline, eggWholeOutline, type EggArc, type EggFields, type EggOutline, type EggPiece, type EggPlan } from "@/lib/eggPlan";
 import { EGG_CATCH, EGG_HINGE_INSET, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHinge, type EggHingeSection } from "@/lib/eggHinge";
 import { facetedSolid } from "@/lib/facetedSolid";
 import { threadPartSolid } from "@/lib/threadSolid";
@@ -190,18 +190,25 @@ function brokenShells(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: P
   const high = (crack.top + innerTop) / 2;
   const low = (crack.bottom + wall) / 2;
   const floor = eggRoundRadius(inside, wall);
+  const ceilings = eggBrokenCeilings(plan);
   const lower = turnedAside(cad, own, {
     start: { x: 0, z: 0 },
     pieces: [
       ...(baseRadius > 1e-9 ? [lineTo(baseRadius, 0)] : []), ...arcsBetween(plan, 0, 0, high), lineTo(eggRoundRadius(inside, high), high),
-      ...arcsBetween(plan, wall, high, wall), ...(floor > 1e-6 ? [lineTo(0, wall)] : []), lineTo(0, 0),
+      ...(ceilings.lower
+        ? [...arcsBetween(plan, wall, high, ceilings.lower.z), lineTo(0, wall)]
+        : [...arcsBetween(plan, wall, high, wall), ...(floor > 1e-6 ? [lineTo(0, wall)] : [])]),
+      lineTo(0, 0),
     ],
   }, crack, options);
   const upper = turnedAside(cad, own, {
     start: { x: eggRoundRadius(inside, low), z: low },
     pieces: [
       lineTo(eggRoundRadius(outside, low), low), ...arcsBetween(plan, 0, low, eggHeight),
-      ...(holeRadius > 1e-9 ? [lineTo(holeRadius, innerTop)] : [lineTo(0, innerTop)]), ...arcsBetween(plan, wall, innerTop, low),
+      ...(holeRadius > 1e-9 ? [lineTo(holeRadius, innerTop)] : [lineTo(0, innerTop)]),
+      ...(ceilings.upper
+        ? [lineTo(ceilings.upper.x, ceilings.upper.z), ...arcsBetween(plan, wall, ceilings.upper.z, low)]
+        : arcsBetween(plan, wall, innerTop, low)),
     ],
   }, crack, options);
   const below = belowCrack(cad, own, plan, crack);

@@ -5119,6 +5119,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggHole": "חור לחוט",
   "prop.eggHoleHint": "חור לחוט דרך הקצה, לכל האורך בביצה מחלק אחד; 0 ללא חור.",
   "prop.eggWallHint": "עובי הקליפה של החצאים. ליד הצוואר היא יכולה להיות עבה יותר, היכן שהחיבור זקוק למקום.",
+  "prop.eggPointedCeiling": "תקרה פנימית מחודדת",
+  "prop.eggPointedCeilingHint": "נוסף להדפסת תלת-ממד כדי שהקצה יודפס ללא תמיכות. כבוי: חלל עגול כמו בחוץ.",
   "prop.eggNeck": "אורך הצוואר",
   "prop.eggNeckHint": "עד כמה הצוואר של החצי התחתון נכנס לעליון. צוואר ארוך יותר מחזיק טוב יותר.",
   "prop.eggGapHint": "המרווח בין הצוואר לשקע בכל צד: יותר אם החצאים הדוקים מדי, פחות אם הם רפויים מדי.",

@@ -4950,6 +4950,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Lubang tali",
   "prop.eggHoleHint": "Lubang untuk tali melalui hujung, tembus terus bagi telur satu keping; 0 untuk tiada.",
   "prop.eggWallHint": "Ketebalan cangkerang belahan. Berhampiran leher ia boleh lebih tebal, di tempat sambungan memerlukan ruang.",
+  "prop.eggPointedCeiling": "Siling dalam runcing",
+  "prop.eggPointedCeilingHint": "Ditambah untuk cetakan 3D supaya hujung dicetak tanpa sokongan. Mati: rongga bulat seperti bahagian luar.",
   "prop.eggNeck": "Panjang leher",
   "prop.eggNeckHint": "Sejauh mana leher belahan bawah masuk ke belahan atas. Leher yang lebih panjang memegang lebih baik.",
   "prop.eggGapHint": "Ruang antara leher dan soket pada setiap sisi: lebih jika belahan terlalu ketat, kurang jika terlalu longgar.",

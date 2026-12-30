@@ -5039,6 +5039,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Hål för snöre",
   "prop.eggHoleHint": "Ett hål för ett snöre genom spetsen, rakt igenom ett ägg i ett stycke; 0 för inget.",
   "prop.eggWallHint": "Hur tjockt skalet på halvorna är. Vid halsen kan det vara tjockare, där fogen behöver platsen.",
+  "prop.eggPointedCeiling": "Spetsigt innertak",
+  "prop.eggPointedCeilingHint": "Tillagt för 3D-utskrift så att toppen skrivs ut utan stöd. Av: rund hålighet som utsidan.",
   "prop.eggNeck": "Halslängd",
   "prop.eggNeckHint": "Hur långt halsen på den nedre halvan når in i den övre. En längre hals håller bättre.",
   "prop.eggGapHint": "Utrymmet mellan hals och fäste på varje sida: mer om halvorna sitter för hårt, mindre om de sitter för löst.",

@@ -4950,6 +4950,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Furo para fio",
   "prop.eggHoleHint": "Um furo para um fio pela ponta, a atravessar um ovo de uma peça; 0 para nenhum.",
   "prop.eggWallHint": "A espessura da casca das metades. Junto ao gargalo pode ser maior, onde a união precisa de espaço.",
+  "prop.eggPointedCeiling": "Teto interior pontiagudo",
+  "prop.eggPointedCeilingHint": "Adicionado para impressão 3D para que a ponta imprima sem suportes. Desligado: interior redondo como o exterior.",
   "prop.eggNeck": "Comprimento do gargalo",
   "prop.eggNeckHint": "Quanto o gargalo da metade de baixo entra na de cima. Um gargalo mais comprido segura melhor.",
   "prop.eggGapHint": "O espaço entre o gargalo e o encaixe de cada lado: mais se as metades estiverem demasiado apertadas, menos se estiverem soltas.",

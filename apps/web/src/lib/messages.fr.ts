@@ -4964,6 +4964,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggHole": "Trou pour ficelle",
   "prop.eggHoleHint": "Un trou pour une ficelle dans la pointe, traversant pour un œuf d'une pièce ; 0 pour aucun.",
   "prop.eggWallHint": "L'épaisseur de la coque des moitiés. Près du col, elle peut être plus épaisse là où l'assemblage a besoin de place.",
+  "prop.eggPointedCeiling": "Plafond intérieur pointu",
+  "prop.eggPointedCeilingHint": "Ajouté pour l'impression 3D afin que la pointe s'imprime sans supports. Désactivé : cavité ronde comme l'extérieur.",
   "prop.eggNeck": "Longueur du col",
   "prop.eggNeckHint": "Jusqu'où le col de la moitié basse entre dans la moitié haute. Un col plus long tient mieux.",
   "prop.eggGapHint": "L'espace entre le col et son logement de chaque côté : plus si les moitiés serrent trop, moins si elles ont trop de jeu.",

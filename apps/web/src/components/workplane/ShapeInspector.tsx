@@ -7937,6 +7937,7 @@ function getShapePropertiesWithAppLimits(
       },
       ...(inHalves ? [
         { id: "eggWall", label: t("prop.bentTubeWall"), value: plan.wall, min: Math.min(MIN_EGG_WALL, eggWallLimit(plan)), max: Math.min(MAX_EGG_WALL, eggWallLimit(plan)), step: 0.1, hint: t("prop.eggWallHint"), onChange: (value: number) => applyEgg({ eggWall: normalizeEggWall(value) }) },
+        { type: "toggle" as const, id: "eggPointedCeiling", label: t("prop.eggPointedCeiling"), value: plan.pointedCeiling, hint: t("prop.eggPointedCeilingHint"), showHint: true, onChange: (value: boolean) => applyEgg({ eggPointedCeiling: value }) },
       ] : []),
       ...(joint ? [
         // On a hinge the neck is as long as the knuckles are high.

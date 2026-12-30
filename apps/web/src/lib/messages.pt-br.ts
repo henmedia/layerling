@@ -4956,6 +4956,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Furo para cordão",
   "prop.eggHoleHint": "Um furo para um cordão pela ponta, passante em um ovo de uma peça; 0 para nenhum.",
   "prop.eggWallHint": "A espessura da casca das metades. Perto do pescoço ela pode ser maior, onde a união precisa de espaço.",
+  "prop.eggPointedCeiling": "Teto interno pontudo",
+  "prop.eggPointedCeilingHint": "Adicionado para impressão 3D para que a ponta imprima sem suportes. Desativado: interior redondo como o exterior.",
   "prop.eggNeck": "Comprimento do pescoço",
   "prop.eggNeckHint": "Quanto o pescoço da metade de baixo entra na de cima. Um pescoço mais longo segura melhor.",
   "prop.eggGapHint": "O espaço entre o pescoço e o encaixe de cada lado: mais se as metades estiverem apertadas demais, menos se estiverem soltas.",

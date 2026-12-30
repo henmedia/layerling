@@ -135,6 +135,7 @@ export const shapeSettingSchema = {
   eggBase: { type: "number", description: "Egg only: the diameter of a flat base to stand on as a share of the width, 0 to 0.7; 0 for none (default)." },
   eggHole: { type: "number", description: "Egg only: a hole for a string through the tip in mm, right through a whole egg; 0 for none (default)." },
   eggWall: { type: "number", description: "Egg broken or in halves only: wall in mm, 0.8 to 10. Default 2." },
+  eggPointedCeiling: { type: "boolean", description: "Egg broken or in halves only (Discussion #3216): tapers the inside ceiling to a 35-degree cone so the round tip prints without supports; false keeps the hollow round like the outside. Default true, also for saved eggs without the setting." },
   eggGap: { type: "number", description: "Egg in halves only: room between neck and socket per side in mm, 0.05 to 0.6. Default 0.2 or the printer's play, half of that for slip." },
   eggNeck: { type: "number", description: "Egg in halves only: how far the neck reaches into the other half in mm, 4 to 40. Default 8. On a hinge it is fixed." },
   eggPitch: { type: "number", description: "Egg that screws together only: the thread's pitch in mm, 1.5 to 8. Default 3." },

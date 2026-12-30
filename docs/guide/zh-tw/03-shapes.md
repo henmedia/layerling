@@ -799,7 +799,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:eggParts.crack}}：一條槽沿鋸齒線繞蛋一周，由{{ui:prop.eggCrackWidth}}和{{ui:prop.eggCrackDepth}}設定。{{ui:eggParts.broken}}：兩片空心的蛋殼，鋸齒狀邊緣彼此吻合，但沒有固定它們的連接。在這兩種情況下，{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}和{{ui:prop.eggCrackAt}}都決定裂紋的形狀。
 - 蛋會依其尺寸所需的邊數繪製。關閉 {{ui:prop.sidesFollowSize}} 後，你可以自行設定 {{ui:prop.sides}}，範圍為 32 到 512，每次增減 4；此值同時用於環繞方向與由下到上的方向。互相插接的兩半不會比其尺寸所需的更粗糙，以保留兩者之間的間隙。精確實體始終是圓的。
 
-兩半或兩片蛋殼並排放置，可直接列印；{{ui:inspector.separateParts}}會把它們變成兩個物件。它們本來就是空心的，厚度由{{ui:prop.bentTubeWall}}設定。無論哪種形式，蛋都是精確實體，STEP 匯出也會照此寫出。整體的蛋可用{{ui:editor.tool.hollow}}做成空心；如果帶有裂紋且壁{{ui:shell.direction.inward}}生長，它會隨之變成三角網格。
+兩半或兩片蛋殼並排放置，可直接列印；{{ui:inspector.separateParts}}會把它們變成兩個物件。它們本來就是空心的，厚度由{{ui:prop.bentTubeWall}}設定。無論哪種形式，蛋都是精確實體，STEP 匯出也會照此寫出。整體的蛋可用{{ui:editor.tool.hollow}}做成空心；如果帶有裂紋且壁{{ui:shell.direction.inward}}生長，它會隨之變成三角網格。 {{ui:prop.eggPointedCeiling}} 預設開啟，讓內部收尖，圓形兩端不需支撐即可列印；關閉後則為與外部相同的圓形空腔。
 
 ![前面是由兩半旋合而成的蛋，後面是帶鋸齒狀裂紋的整體蛋，旁邊的設定中有寬度、高度、部分與最寬處。](shot:egg)
 

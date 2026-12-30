@@ -6,7 +6,7 @@ import { cadModifierEnclosureForShape, cadModifierProfileForShape } from "@/lib/
 import { createEggGeometry } from "@/lib/eggGeometry";
 import { eggInset, eggRoundRadius } from "@/lib/eggCrack";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
-import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPartsPatch, eggPlainWall, eggPlan, eggSides, type EggFields, type EggParts } from "@/lib/eggPlan";
+import { EGG_CEILING_ANGLE, EGG_PARTS, EGG_SPACING, eggBrokenCeilings, eggFootprint, eggLowerHollow, eggPartsPatch, eggPlainWall, eggPlan, eggSides, eggUpperHollow, type EggFields, type EggParts } from "@/lib/eggPlan";
 import { guideHref, guideSectionForShape } from "@/lib/guideLinks";
 import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
@@ -326,7 +326,7 @@ describe("the egg from outside", () => {
     expect(mcpPulleySizePatch(shape, { eggWidth: 50, width: 10 })).toMatchObject({ width: 50, eggWidth: 50 });
     expect(mcpPulleySizePatch(shape, { x: 5 })).toEqual({});
     const mine = Object.entries(settingKinds as Record<string, string[]>).filter(([key]) => key.startsWith("egg"));
-    expect(mine).toHaveLength(16);
+    expect(mine).toHaveLength(17);
     expect(mine.every(([, kinds]) => kinds.join() === "egg")).toBe(true);
   });
 
@@ -480,5 +480,127 @@ describe("the egg as an exact body", () => {
     } finally {
       setLanguage("en");
     }
+  });
+});
+
+describe("pointed ceiling inside hollow eggs (Discussion #3216)", () => {
+  const minSlope = Math.tan((EGG_CEILING_ANGLE * Math.PI) / 180);
+
+  it("is on by default, also for saved designs without the setting, and off for solid eggs", () => {
+    expect(eggPlan({ eggParts: "whole" }).pointedCeiling).toBe(false);
+    expect(eggPlan({ eggParts: "crack" }).pointedCeiling).toBe(false);
+    for (const eggParts of ["broken", "screw", "slip", "click", "hinge"] as const) {
+      expect(eggPlan({ eggParts }).pointedCeiling, eggParts).toBe(true);
+      expect(eggPlan({ eggParts, eggPointedCeiling: false }).pointedCeiling, eggParts).toBe(false);
+    }
+    // Solid eggs are unaffected by the flag.
+    for (const eggParts of ["whole", "crack"] as const) {
+      const on = createEggGeometry({ eggParts, eggPointedCeiling: true }).getAttribute("position").array;
+      const off = createEggGeometry({ eggParts, eggPointedCeiling: false }).getAttribute("position").array;
+      expect(Buffer.from(on.buffer, on.byteOffset, on.byteLength).equals(Buffer.from(off.buffer, off.byteOffset, off.byteLength)), eggParts).toBe(true);
+    }
+  });
+
+  it("keeps ceiling slope at least 35 degrees and stays inside the round hollow without cutting neck or socket", () => {
+    const cases: EggFields[] = [
+      { eggParts: "screw", eggWidth: 75, eggHeight: 100, eggWall: 2 },
+      { eggParts: "slip", eggWidth: 45, eggHeight: 60, eggWall: 2 },
+      { eggParts: "click", eggWidth: 45, eggHeight: 60, eggWall: 2, eggBase: 0.4, eggHole: 4 },
+      { eggParts: "hinge", eggWidth: 45, eggHeight: 60, eggWall: 2 },
+      { eggParts: "screw", eggWidth: 20, eggHeight: 30, eggWall: 2, eggNeck: 4 },
+      { eggParts: "screw", eggWidth: 45, eggHeight: 60, eggWall: 10 },
+      { eggParts: "screw", eggWidth: 45, eggHeight: 60, eggWall: 2, eggHole: 12 },
+    ];
+    for (const fields of cases) {
+      const plan = eggPlan(fields);
+      const joint = plan.joint!;
+      const rx = plan.radius - plan.wall;
+      const upperRz = plan.upperAxis - plan.wall;
+      const lowerRz = plan.lowerAxis - plan.wall;
+      const upper = eggUpperHollow(plan, joint.outer);
+      const lower = eggLowerHollow(plan);
+      const said = JSON.stringify(fields);
+
+      // Upper hollow: never drops into socket, never exceeds apex, every ceiling segment >= 35 deg.
+      let at = upper.start;
+      for (const piece of upper.pieces) {
+        if (piece.kind === "line") {
+          expect(piece.z, said).toBeGreaterThanOrEqual(plan.seam + joint.socket - 1e-6);
+          if (piece.x < at.x - 1e-6 && piece.z > plan.seam + joint.socket + 1e-6) {
+            const slope = (piece.z - at.z) / (at.x - piece.x);
+            expect(slope, `upper line ${said}`).toBeGreaterThanOrEqual(minSlope - 1e-6);
+          }
+          if (piece.z < plan.eggHeight - 1e-6) {
+            const maxZ = plan.seam + upperRz * Math.sqrt(Math.max(0, 1 - (piece.x / rx) ** 2));
+            expect(piece.z, `upper inside ${said}`).toBeLessThanOrEqual(maxZ + 1e-5);
+          }
+          at = { x: piece.x, z: piece.z };
+        } else {
+          // End of arc must be at least 35 deg steep: (rz/rx) * cot(end) >= minSlope.
+          const slopeAtEnd = (piece.rz / piece.rx) / Math.tan(piece.end);
+          expect(slopeAtEnd, `upper arc ${said}`).toBeGreaterThanOrEqual(minSlope - 1e-5);
+          at = { x: piece.rx * Math.cos(piece.end), z: piece.cz + piece.rz * Math.sin(piece.end) };
+        }
+      }
+
+      // Lower hollow: neck bore untouched, every ceiling segment >= 35 deg, stays inside round hollow.
+      at = lower.start;
+      for (const piece of lower.pieces) {
+        if (piece.kind === "line") {
+          if (piece.x < at.x - 1e-6) {
+            expect(piece.z, `lower below seam ${said}`).toBeLessThanOrEqual(plan.seam + 1e-6);
+            expect(piece.z, `lower above wall ${said}`).toBeGreaterThanOrEqual(plan.wall - 1e-6);
+            const slope = (at.z - piece.z) / (at.x - piece.x);
+            expect(slope, `lower line ${said}`).toBeGreaterThanOrEqual(minSlope - 1e-6);
+          }
+          if (piece.z < plan.seam - 1e-6) {
+            const minZ = Math.max(plan.wall, plan.seam - lowerRz * Math.sqrt(Math.max(0, 1 - (piece.x / rx) ** 2)));
+            expect(piece.z, `lower inside ${said}`).toBeGreaterThanOrEqual(minZ - 1e-5);
+          }
+          at = { x: piece.x, z: piece.z };
+        } else {
+          const slopeAtEnd = (piece.rz / piece.rx) / Math.tan(Math.abs(piece.end));
+          expect(slopeAtEnd, `lower arc ${said}`).toBeGreaterThanOrEqual(minSlope - 1e-5);
+          at = { x: piece.rx * Math.cos(piece.end), z: piece.cz + piece.rz * Math.sin(piece.end) };
+        }
+      }
+    }
+  });
+
+  it("produces closed meshes for every hollow variant and edge case, and adds plastic inside", { timeout: 60000 }, () => {
+    const edgeCases: EggFields[] = [
+      { eggWidth: 75, eggHeight: 100, eggWall: 2 },
+      { eggWidth: 20, eggHeight: 30, eggWall: 2, eggNeck: 4 },
+      { eggWidth: 80, eggHeight: 30, eggWall: 2, eggNeck: 4 },
+      { eggWidth: 45, eggHeight: 60, eggWall: 10 },
+      { eggWidth: 45, eggHeight: 60, eggWall: 2, eggBase: 0.5, eggHole: 4 },
+      { eggWidth: 45, eggHeight: 60, eggWall: 2, eggHole: 12 },
+    ];
+    for (const eggParts of ["screw", "slip", "click", "hinge", "broken"] as const) {
+      for (const extra of edgeCases) {
+        const on = meshFacts({ eggParts, ...extra, eggPointedCeiling: true });
+        const off = meshFacts({ eggParts, ...extra, eggPointedCeiling: false });
+        const said = `${eggParts} ${JSON.stringify(extra)}`;
+        expect(on.open, `on ${said}`).toBe(0);
+        expect(off.open, `off ${said}`).toBe(0);
+        expect(on.volume, `vol ${said}`).toBeGreaterThan(off.volume);
+      }
+    }
+    // Broken shells with extreme crack positions stay closed and clear of the crack rim.
+    for (const eggCrackAt of [0.1, 0.9]) {
+      const plan = eggPlan({ eggParts: "broken", eggCrackAt, eggToothHeight: 0.3 });
+      const ceilings = eggBrokenCeilings(plan);
+      if (ceilings.lower) expect(ceilings.lower.z).toBeLessThanOrEqual(plan.crack!.bottom + 1e-9);
+      if (ceilings.upper) expect(ceilings.upper.z).toBeGreaterThanOrEqual(plan.crack!.top - 1e-9);
+      expect(meshFacts({ eggParts: "broken", eggCrackAt, eggToothHeight: 0.3 }).open).toBe(0);
+    }
+  });
+
+  it("saves off as a shape default and omits default on", () => {
+    expect(shapeDefaultsFromShape(halves("screw", { eggPointedCeiling: true }))).toEqual({ eggParts: "screw" });
+    const entry = shapeDefaultsFromShape(halves("screw", { eggPointedCeiling: false }));
+    expect(entry).toEqual({ eggParts: "screw", eggPointedCeiling: false });
+    const kept = normalizeWorkspaceSettings({ shapeCustomizations: { egg: entry } }).shapeCustomizations.egg;
+    expect(makeShapeFromAsset(shapeDefaultsAsset("egg")!, undefined, kept)).toMatchObject({ eggParts: "screw", eggPointedCeiling: false });
   });
 });

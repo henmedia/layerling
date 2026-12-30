@@ -4950,6 +4950,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Reikä langalle",
   "prop.eggHoleHint": "Reikä langalle kärjen läpi, yhtenäisessä munassa koko munan läpi; 0 = ei reikää.",
   "prop.eggWallHint": "Kuinka paksu puolikkaiden kuori on. Kaulan lähellä se voi olla paksumpi, missä liitos tarvitsee tilaa.",
+  "prop.eggPointedCeiling": "Terävä sisäkatto",
+  "prop.eggPointedCeilingHint": "Lisätty 3D-tulostusta varten, jotta kärki tulostuu ilman tukia. Pois: pyöreä ontelo kuten ulkopuoli.",
   "prop.eggNeck": "Kaulan pituus",
   "prop.eggNeckHint": "Kuinka pitkälle alemman puolikkaan kaula ulottuu ylempään. Pidempi kaula pitää paremmin.",
   "prop.eggGapHint": "Kaulan ja vastakappaleen väli kummallakin puolella: enemmän, jos puolikkaat ovat liian tiukat, vähemmän, jos ne ovat liian löysät.",

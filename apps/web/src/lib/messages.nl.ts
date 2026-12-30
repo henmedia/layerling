@@ -4967,6 +4967,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.eggHole": "Gat voor touwtje",
   "prop.eggHoleHint": "Een gat voor een touwtje door de punt, bij een ei uit één stuk helemaal erdoor; 0 voor geen.",
   "prop.eggWallHint": "Hoe dik de schaal van de helften is. Bij de hals kan die dikker zijn, waar de verbinding ruimte nodig heeft.",
+  "prop.eggPointedCeiling": "Spits plafond binnenin",
+  "prop.eggPointedCeilingHint": "Toegevoegd voor 3D-printen zodat de punt zonder steunen print. Uit: ronde holte zoals de buitenkant.",
   "prop.eggNeck": "Halslengte",
   "prop.eggNeckHint": "Hoe ver de hals van de onderste helft in de bovenste steekt. Een langere hals houdt beter.",
   "prop.eggGapHint": "De ruimte tussen hals en opening aan elke kant: meer als de helften te strak zitten, minder als ze te los zitten.",

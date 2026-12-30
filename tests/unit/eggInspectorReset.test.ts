@@ -92,4 +92,21 @@ describe("the joint of an egg in the panel", () => {
     });
     expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggParts: "slip", eggGap: 0.1 });
   });
+
+  it("shows Pointed ceiling inside only on hollow eggs, on by default with its hint", () => {
+    for (const eggParts of ["whole", "crack"] as const) {
+      expect(render({ eggParts }).label("Pointed ceiling inside")).toBeNull();
+      act(() => root!.unmount());
+      host!.remove();
+    }
+    const { label, onUpdate } = render({ eggParts: "screw" }, { eggPointedCeiling: undefined });
+    expect(label("Pointed ceiling inside")).not.toBeNull();
+    const toggle = host!.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Pointed ceiling inside"]')
+      ?? [...host!.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((el) => el.closest(".property-row, label")?.textContent?.includes("Pointed ceiling inside"));
+    expect(toggle?.checked).toBe(true);
+    const hints = [...host!.querySelectorAll(".property-hint")].map((entry) => entry.textContent);
+    expect(hints).toContain("Added for 3D printing so the tip prints without supports. Off: round hollow like the outside.");
+    act(() => toggle!.click());
+    expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggPointedCeiling: false });
+  });
 });

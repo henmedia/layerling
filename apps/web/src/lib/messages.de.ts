@@ -4966,6 +4966,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.eggHole": "Loch für Faden",
   "prop.eggHoleHint": "Ein Loch für einen Faden durch die Spitze, bei einem Ei am Stück ganz hindurch; 0 für keins.",
   "prop.eggWallHint": "Wie dick die Schale der Hälften ist. Am Hals kann sie dicker sein, wo die Verbindung den Platz braucht.",
+  "prop.eggPointedCeiling": "Spitze Decke innen",
+  "prop.eggPointedCeilingHint": "Für den 3D-Druck hinzugefügt, damit die Spitze ohne Stützen druckt. Aus: runde Höhlung wie außen.",
   "prop.eggNeck": "Halslänge",
   "prop.eggNeckHint": "Wie weit der Hals der unteren Hälfte in die obere reicht. Ein längerer Hals hält besser.",
   "prop.eggGapHint": "Der Platz zwischen Hals und Gegenstück auf jeder Seite: mehr, wenn die Hälften zu stramm sitzen, weniger, wenn sie zu locker sind.",

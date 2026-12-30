@@ -52,6 +52,7 @@ export const settingKinds = {
   eggBase: ["egg"],
   eggHole: ["egg"],
   eggWall: ["egg"],
+  eggPointedCeiling: ["egg"],
   eggGap: ["egg"],
   eggNeck: ["egg"],
   eggPitch: ["egg"],

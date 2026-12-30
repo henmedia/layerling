@@ -4950,6 +4950,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "끈 구멍",
   "prop.eggHoleHint": "끝을 지나는 끈 구멍으로, 한 조각 달걀에서는 끝까지 뚫립니다. 0이면 없습니다.",
   "prop.eggWallHint": "반쪽 껍데기의 두께입니다. 이음에 자리가 필요한 목 근처에서는 더 두꺼울 수 있습니다.",
+  "prop.eggPointedCeiling": "내부 뾰족한 천장",
+  "prop.eggPointedCeilingHint": "끝부분을 서포트 없이 3D 프린팅하기 위해 추가됩니다. 끔: 바깥쪽과 같은 둥근 속.",
   "prop.eggNeck": "목 길이",
   "prop.eggNeckHint": "아래 반쪽의 목이 위 반쪽에 들어가는 깊이입니다. 목이 길수록 더 잘 잡아 줍니다.",
   "prop.eggGapHint": "목과 소켓 사이의 한쪽 간격입니다. 너무 빡빡하면 늘리고 너무 헐거우면 줄이세요.",

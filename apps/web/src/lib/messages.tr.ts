@@ -4950,6 +4950,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "İp deliği",
   "prop.eggHoleHint": "Uçtan geçen bir ip deliği, tek parça yumurtada boydan boya; 0 ise yok.",
   "prop.eggWallHint": "Yarımların kabuğunun kalınlığı. Bağlantının yere ihtiyaç duyduğu boyun yakınında daha kalın olabilir.",
+  "prop.eggPointedCeiling": "İçte sivri tavan",
+  "prop.eggPointedCeilingHint": "Ucun desteksiz 3B yazdırılması için eklenir. Kapalı: dışarıdaki gibi yuvarlak oyuk.",
   "prop.eggNeck": "Boyun uzunluğu",
   "prop.eggNeckHint": "Alt yarımın boynunun üst yarıma ne kadar girdiği. Daha uzun boyun daha iyi tutar.",
   "prop.eggGapHint": "Her yanda boyun ile yuva arasındaki boşluk: yarımlar çok sıkıysa artırın, çok gevşekse azaltın.",

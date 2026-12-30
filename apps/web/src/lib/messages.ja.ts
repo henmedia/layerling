@@ -4958,6 +4958,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "ひも用の穴",
   "prop.eggHoleHint": "先端を通るひも用の穴。一体の卵では下まで貫通します。0 でなし。",
   "prop.eggWallHint": "半分の殻の厚さ。継ぎ手に場所が必要な首の近くでは厚くなることがあります。",
+  "prop.eggPointedCeiling": "内側の尖った天井",
+  "prop.eggPointedCeilingHint": "先端をサポートなしで3Dプリントするために追加されています。オフ：外側と同じ丸い空洞。",
   "prop.eggNeck": "首の長さ",
   "prop.eggNeckHint": "下半分の首が上半分に入る深さ。長いほどしっかり留まります。",
   "prop.eggGapHint": "首と受け口の片側のすき間。きつければ大きく、ゆるければ小さくします。",

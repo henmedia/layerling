@@ -4259,6 +4259,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggHole": "Luknja za vrvico",
   "prop.eggHoleHint": "Luknja za vrvico skozi konico, pri jajcu iz enega kosa skozi vse jajce; 0 pomeni brez.",
   "prop.eggWallHint": "Kako debela je lupina polovic. Ob vratu je lahko debelejša, kjer spoj potrebuje prostor.",
+  "prop.eggPointedCeiling": "Koničast notranji strop",
+  "prop.eggPointedCeilingHint": "Dodano za 3D-tisk, da se vrh natisne brez podpor. Izključeno: okrogla votlina kot zunanjost.",
   "prop.eggNeck": "Dolžina vratu",
   "prop.eggNeckHint": "Kako daleč vrat spodnje polovice sega v zgornjo. Daljši vrat drži bolje.",
   "prop.eggGapHint": "Prostor med vratom in ležiščem na vsaki strani: več, če sta polovici pretesni, manj, če sta preohlapni.",

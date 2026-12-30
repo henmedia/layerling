@@ -100,6 +100,9 @@ describe("the egg as an exact body", () => {
     ["click: the bead of a new egg", halves(45, 60, { eggParts: "click", eggBead: 0.15 })],
     ["click: the least bead, small, wide gap", halves(20, 30, { eggParts: "click", eggBead: 0.05, eggGap: 0.6, eggNeck: 4 })],
     ["slip: the gap of a new egg", halves(45, 60, { eggParts: "slip", eggGap: 0.1 })],
+    ["screw: 100 mm tall, pointed ceiling on", halves(75, 100, { eggParts: "screw", eggWall: 2, eggPointedCeiling: true })],
+    ["screw: 100 mm tall, pointed ceiling off", halves(75, 100, { eggParts: "screw", eggWall: 2, eggPointedCeiling: false })],
+    ["slip: round hollow (pointed ceiling off) with base and hole", halves(45, 60, { eggParts: "slip", eggBase: 0.4, eggHole: 4, eggPointedCeiling: false })],
   );
   it.each(cases)("%s", { timeout: 600000 }, (label, fields) => {
     const plan = eggPlan(fields);

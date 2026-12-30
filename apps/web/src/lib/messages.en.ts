@@ -4967,6 +4967,8 @@ export const MESSAGES_EN = {
   "prop.eggHole": "String hole",
   "prop.eggHoleHint": "A hole for a string through the tip, right through a one-piece egg; 0 for none.",
   "prop.eggWallHint": "How thick the shell of the halves is. Near the neck it can be thicker, where the joint needs the room.",
+  "prop.eggPointedCeiling": "Pointed ceiling inside",
+  "prop.eggPointedCeilingHint": "Added for 3D printing so the tip prints without supports. Off: round hollow like the outside.",
   "prop.eggNeck": "Neck length",
   "prop.eggNeckHint": "How far the neck of the lower half reaches into the upper one. A longer neck holds better.",
   "prop.eggGapHint": "The room between neck and socket on each side: more if the halves are too tight, less if they are too loose.",

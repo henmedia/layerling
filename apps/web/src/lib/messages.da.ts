@@ -5474,6 +5474,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Hul til snor",
   "prop.eggHoleHint": "Et hul til en snor gennem spidsen, helt igennem et æg i ét stykke; 0 for intet.",
   "prop.eggWallHint": "Hvor tyk skallen på halvdelene er. Ved halsen kan den være tykkere, hvor samlingen har brug for pladsen.",
+  "prop.eggPointedCeiling": "Spids indvendig top",
+  "prop.eggPointedCeilingHint": "Tilføjet til 3D-print, så spidsen printer uden støtte. Fra: rund hulhed som ydersiden.",
   "prop.eggNeck": "Halslængde",
   "prop.eggNeckHint": "Hvor langt halsen på den nederste halvdel går op i den øverste. En længere hals holder bedre.",
   "prop.eggGapHint": "Pladsen mellem hals og hul på hver side: mere, hvis halvdelene sidder for stramt, mindre, hvis de sidder for løst.",

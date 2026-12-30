@@ -5238,6 +5238,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggHole": "Otwór na sznurek",
   "prop.eggHoleHint": "Otwór na sznurek w czubku, w jajku z jednej części na wylot; 0 oznacza brak.",
   "prop.eggWallHint": "Grubość skorupki połówek. Przy szyjce może być grubsza, gdy połączenie potrzebuje miejsca.",
+  "prop.eggPointedCeiling": "Spiczasty sufit wewnątrz",
+  "prop.eggPointedCeilingHint": "Dodane do druku 3D, aby czubek drukował się bez podpór. Wył.: okrągłe wnętrze jak na zewnątrz.",
   "prop.eggNeck": "Długość szyjki",
   "prop.eggNeckHint": "Jak głęboko szyjka dolnej połówki wchodzi w górną. Dłuższa szyjka trzyma lepiej.",
   "prop.eggGapHint": "Miejsce między szyjką a gniazdem z każdej strony: więcej, gdy połówki są za ciasne, mniej, gdy są za luźne.",

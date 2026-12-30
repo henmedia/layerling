@@ -353,6 +353,7 @@ export type ShapeCustomization = {
   eggHole?: number;
   /** Egg in halves: the wall, the room per side, the neck's length and the thread's pitch, mm. */
   eggWall?: number;
+  eggPointedCeiling?: boolean;
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;
@@ -2153,6 +2154,7 @@ export type WorkplaneShape = {
   eggHole?: number;
   /** Egg in halves: the wall, the room per side, the neck's length and the thread's pitch, mm. */
   eggWall?: number;
+  eggPointedCeiling?: boolean;
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;

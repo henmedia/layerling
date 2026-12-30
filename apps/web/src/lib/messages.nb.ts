@@ -4950,6 +4950,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Hull for snor",
   "prop.eggHoleHint": "Et hull for en snor gjennom spissen, tvers gjennom et egg i ett stykke; 0 for ingen.",
   "prop.eggWallHint": "Hvor tykt skallet på halvdelene er. Ved halsen kan det være tykkere, der skjøten trenger plassen.",
+  "prop.eggPointedCeiling": "Spiss innvendig topp",
+  "prop.eggPointedCeilingHint": "Lagt til for 3D-utskrift slik at toppen skrives ut uten støtte. Av: rundt hulrom som utsiden.",
   "prop.eggNeck": "Halslengde",
   "prop.eggNeckHint": "Hvor langt halsen på den nedre halvdelen går inn i den øvre. En lengre hals holder bedre.",
   "prop.eggGapHint": "Rommet mellom hals og åpning på hver side: mer hvis halvdelene sitter for stramt, mindre hvis de sitter for løst.",

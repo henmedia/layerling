@@ -4,7 +4,7 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
 import { EGG_HINGE_INSET, eggCatchShare, eggHingeInner, eggLowerKnuckle, eggTab, eggUpperKnuckle, type EggHingeSection } from "@/lib/eggHinge";
 import {
-  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
+  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggBrokenCeilings, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSides, eggThreadProfile, eggUpperOutline, eggWholeOutline,
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
@@ -324,15 +324,27 @@ function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
     const [near, far] = [eggRoundRadius(inside, inner[index]), eggRoundRadius(outside, z)];
     return { x: Math.min(far, Math.max(near, (z - crack.middle) / eggCrackSlope(crack, angles[index]))), z };
   };
+  const ceilings = eggBrokenCeilings(plan);
   run.to(() => ({ x: 0, z: 0 }));
   over(run, outside, flat(0), outer);
   run.to(flatEnd);
-  over(run, inside, inner, flat(shell));
-  if (eggRoundRadius(inside, shell) > 1e-6) run.to(() => ({ x: 0, z: shell }));
+  if (ceilings.lower) {
+    over(run, inside, inner, flat(ceilings.lower.z));
+    run.to(() => ({ x: 0, z: shell }));
+  } else {
+    over(run, inside, inner, flat(shell));
+    if (eggRoundRadius(inside, shell) > 1e-6) run.to(() => ({ x: 0, z: shell }));
+  }
   const lowerEnd = builder.positions.length;
   const above = new CrackRun(builder, angles);
   over(above, outside, outer, flat(eggHeight));
-  over(above, inside, flat(holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis), inner);
+  const innerTop = holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis;
+  if (ceilings.upper) {
+    above.to(() => ({ x: holeRadius > 1e-9 ? holeRadius : 0, z: innerTop }));
+    over(above, inside, flat(ceilings.upper.z), inner);
+  } else {
+    over(above, inside, flat(innerTop), inner);
+  }
   above.to(flatEnd);
   above.close();
   return lowerEnd;

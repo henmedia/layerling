@@ -4956,6 +4956,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.eggHole": "Zsinórlyuk",
   "prop.eggHoleHint": "Lyuk egy zsinórnak a csúcson át, egy darabos tojásnál végig; 0 = nincs.",
   "prop.eggWallHint": "Milyen vastag a felek héja. A nyaknál vastagabb lehet, ahol a kötésnek hely kell.",
+  "prop.eggPointedCeiling": "Hegyes belső tető",
+  "prop.eggPointedCeilingHint": "3D nyomtatáshoz hozzáadva, hogy a csúcs támaszok nélkül nyomtatható legyen. Ki: kerek üreg, mint kívül.",
   "prop.eggNeck": "Nyak hossza",
   "prop.eggNeckHint": "Milyen mélyen ér az alsó fél nyaka a felsőbe. A hosszabb nyak jobban tart.",
   "prop.eggGapHint": "A nyak és a foglalat közötti hely minden oldalon: több, ha a felek túl szorosak, kevesebb, ha túl lazák.",
