@@ -137,6 +137,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 | {{ui:shape.snapFit}} | ตะขอสลักสปริงพร้อมตัวรับที่เข้าคู่กันเพื่อให้ฝาปิดคลิกล็อกได้โดยไม่ต้องใช้สกรู เลือก {{ui:prop.snapFitPart}} เพื่อวางทั้งสองฝั่งหรือเพียงฝั่งเดียว และใช้ {{ui:prop.snapFitRetainAngle}} เพื่อกำหนดให้ล็อกถาวรหรือแกะออกได้ |
 | {{ui:shape.latch}} | ตัวล็อกกล่องภายนอกที่ประกอบด้วยเดือยติดผนังสองตัวและคลิปกดล็อก เลือก {{ui:prop.snapFitPart}} เพื่อวางคู่กันหรือแยกเดือยกับคลิป แล้วปรับระยะห่างตามรอยต่อฝาด้วย {{ui:prop.latchSpacing}} |
 | {{ui:shape.rib}} | ครีบเสริมความแข็งแรงแนวตรงหรือฉากสามเหลี่ยมเข้ามุมสำหรับเสริมผนังและพื้นบาง เปิด {{ui:prop.ribFoot}} เพื่อเพิ่มฐานกว้างป้องกันการบิดงอระหว่างพิมพ์ |
+| {{ui:shape.panelScale}} | ขีดแบ่งและตัวเลขตั้งตรงสำหรับแผงด้านหน้าแบบ {{ui:panelScale.type.dial}} หรือ {{ui:panelScale.type.linear}} ใต้ {{ui:panelScale.type}} เปลี่ยนเป็น {{ui:inspector.hole}} เพื่อทำร่องลึก และใช้ {{ui:panelScale.addShaftHole}} หรือ {{ui:panelScale.addSliderSlot}} เพื่อเพิ่มช่องเจาะ |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 ถ้าต้องการต่อรางในโปรแกรม ให้เลื่อนปลายด้านสูงของชิ้นถัดไปมาชนกับปลายด้านต่ำของชิ้นก่อนหน้าในระดับความสูงเดียวกัน เป็นวัตถุที่แม่นยำ: คุณทำขอบให้มนได้ และการส่งออก STEP ก็บันทึกไว้เช่นนั้น
 
 ![รางลูกแก้ว: รางตรงแบบร่องมน รางตรงแบบพื้นแบน รางโค้ง และรางเกลียว](shot:marble-track)
+
+## สเกลหน้าปัด
+
+{{ui:shape.panelScale}} ใต้ {{ui:library.section.enclosure}} สร้างขีดแบ่งและตัวเลขตั้งตรงสำหรับลูกบิดและแถบเลื่อนบนแผงหน้าปัดอิเล็กทรอนิกส์ ตัวชิ้นงานมีเฉพาะขีด ส่วนโค้งเสริม และตัวเลขโดยไม่มีแผ่นฐาน (สูงเริ่มต้น 0.6 มม.): ใช้แบบทึบสำหรับพิมพ์นูนหรือหลายสี หรือเปลี่ยนเป็น {{ui:inspector.hole}} สำหรับแกะสลักจม
+
+- **{{ui:panelScale.type.dial}}:** วางขีดบนส่วนโค้งด้วย {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) และ {{ui:panelScale.arc}}
+- **{{ui:panelScale.type.linear}}:** วางขีดตามความยาว {{ui:panelScale.length}} พร้อม {{ui:panelScale.numbers}} ด้านซ้าย ขวา หรือซ่อน
+- **ค่าและช่องเจาะ:** ตั้งค่า {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} และ {{ui:panelScale.textSize}} ปุ่ม {{ui:panelScale.addShaftHole}} หรือ {{ui:panelScale.addSliderSlot}} จะเพิ่มรูมาตรฐานเพื่อจัดกลุ่มกับแผงหน้าปัด

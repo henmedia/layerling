@@ -137,6 +137,7 @@ Alle bibliotekets former i deres sektioner, hver med billede og navn. Knappen ov
 | {{ui:shape.snapFit}} | En fjedrende klikkrog med modstykke, så låg klikker i uden skruer. Vælg {{ui:prop.snapFitPart}} for begge eller én halvdel, og brug {{ui:prop.snapFitRetainAngle}} for fast eller aftagelig lås. |
 | {{ui:shape.latch}} | En udvendig kasselås af to vægstifter og en klikbøjle. Vælg {{ui:prop.snapFitPart}} for begge sammen eller hver for sig, og tilpas lågsamlingen med {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | En lige afstivningsribbe eller trekantet hjørnestøtte, der styrker tynde vægge og bunde. Slå {{ui:prop.ribFoot}} til for en bredere fod mod vridning. |
+| {{ui:shape.panelScale}} | Skalastreger og opretstående tal til frontplader i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Skift til {{ui:inspector.hole}} for at forsænke den, og brug {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} til en matchende udskæring. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -897,3 +898,11 @@ Når du ændrer en indstilling, bliver den øverste ende, hvor den er. Ændr st�
 Vil du bygge en hel bane i editoren, så flyt det næste stykkes øverste ende hen til den nederste ende af det forrige, i samme højde. Banen er et eksakt legeme: du kan afrunde dens kanter, og STEP-eksporten skriver den som et sådant.
 
 ![Kuglebaner: en lige med rund rende, en med flad bund, en kurve og en spiral.](shot:marble-track)
+
+## Panelskala
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} opbygger skalastreger og opretstående tal til drejeknapper og skydere på frontplader. Kroppen består kun af streger, valgfri bue og tal uden bundplade (standard 0,6 mm høj): lad den være massiv til ophøjet tryk eller skift til {{ui:inspector.hole}} for forsænkning.
+
+- **{{ui:panelScale.type.dial}}:** streger på en cirkelbue med {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° til 360°) og valgfri {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** streger langs {{ui:panelScale.length}} med {{ui:panelScale.numbers}} til venstre, højre eller skjult.
+- **Værdier og udskæringer:** indstil {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} og {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} tilføjer et almindeligt hul til gruppering med frontpladen.

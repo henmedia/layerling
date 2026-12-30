@@ -137,6 +137,7 @@ summary: Библиотека фигур, размеры числами и ма�
 | {{ui:shape.snapFit}} | Пружинящая защёлка с ответной частью, чтобы крышки закрывались без винтов. Через {{ui:prop.snapFitPart}} можно разместить обе детали или одну, а {{ui:prop.snapFitRetainAngle}} задаёт неразъёмную или открывающуюся фиксацию. |
 | {{ui:shape.latch}} | Наружная защёлка для коробок из двух штифтов на стенке и съёмной скобы. Через {{ui:prop.snapFitPart}} выберите комплект целиком или детали порознь и подгоните зазор крышки через {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Прямое ребро жёсткости или треугольная угловая косынка для усиления тонких стенок и дна. Включите {{ui:prop.ribFoot}} для широкого основания против коробления при печати. |
+| {{ui:shape.panelScale}} | Штрихи и прямые цифры для лицевых панелей в виде {{ui:panelScale.type.dial}} или {{ui:panelScale.type.linear}} в {{ui:panelScale.type}}. Переключите в {{ui:inspector.hole}} для углубления и используйте {{ui:panelScale.addShaftHole}} или {{ui:panelScale.addSliderSlot}} для выреза. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -894,3 +895,11 @@ summary: Библиотека фигур, размеры числами и ма�
 Чтобы собрать трассу в редакторе, придвиньте верхний конец следующей детали к нижнему концу предыдущей на той же высоте. Это точное тело: его рёбра можно скруглить, и экспорт STEP так его и записывает.
 
 ![Дорожки для шариков: прямая с закруглённым жёлобом, прямая с плоским дном, дуга и спираль.](shot:marble-track)
+
+## Шкала для панели
+
+{{ui:shape.panelScale}} в разделе {{ui:library.section.enclosure}} создаёт штрихи и прямые цифры для поворотных ручек и ползунков на лицевых панелях корпусов. Тело состоит только из штрихов, необязательной дуги и цифр без подложки (высота по умолчанию 0,6 мм): твёрдое тело печатается рельефно, а {{ui:inspector.hole}} вырезает углубление в панели.
+
+- **{{ui:panelScale.type.dial}}:** штрихи по дуге с параметрами {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) и {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** штрихи вдоль {{ui:panelScale.length}} с {{ui:panelScale.numbers}} слева, справа или без цифр.
+- **Значения и вырезы:** задайте {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} и {{ui:panelScale.textSize}}. Кнопка {{ui:panelScale.addShaftHole}} или {{ui:panelScale.addSliderSlot}} добавляет обычное отверстие по шкале для группировки с панелью.

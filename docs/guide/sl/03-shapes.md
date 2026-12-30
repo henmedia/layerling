@@ -137,6 +137,7 @@ Vse oblike iz knjižnice v svojih razdelkih, vsaka s sliko in imenom. Gumb nad p
 | {{ui:shape.snapFit}} | Prožna zaskočna kljukica z ujemajočim se zapahom, da se pokrovi zaprejo brez vijakov. Izberi {{ui:prop.snapFitPart}} za obe ali eno polovico in uporabi {{ui:prop.snapFitRetainAngle}} za trajno ali snemljivo zapiranje. |
 | {{ui:shape.latch}} | Zunanji zapah za škatlo iz dveh stenskih zatičev in zaskočne sponke. Izberi {{ui:prop.snapFitPart}} za oba skupaj ali ločeno in prilagodi režo pokrova z {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Ravna ojačitvena rebra ali trikotna kotna opornica za utrjevanje tankih sten in dna. Vklopi {{ui:prop.ribFoot}} za širšo peto proti zvijanju. |
+| {{ui:shape.panelScale}} | Razdelki in pokončne številke za čelne plošče v slogu {{ui:panelScale.type.dial}} ali {{ui:panelScale.type.linear}} pod {{ui:panelScale.type}}. Preklopi na {{ui:inspector.hole}} za poglobitev ter uporabi {{ui:panelScale.addShaftHole}} ali {{ui:panelScale.addSliderSlot}} za ustrezen izrez. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Ko spremeniš nastavitev, zgornji konec ostane na mestu. Velikost spreminjaj z n
 Če želiš progo sestaviti v urejevalniku, premakni zgornji konec naslednjega kosa k spodnjemu koncu prejšnjega, na isto višino. Je natančno telo: robove mu lahko zaokrožiš, izvoz STEP pa ga tako tudi zapiše.
 
 ![Steze za frnikole: ravna z zaobljenim žlebom, ravna z ravnim dnom, zavoj in spirala.](shot:marble-track)
+
+## Lestvica za ploščo
+
+{{ui:shape.panelScale}} pod {{ui:library.section.enclosure}} ustvari črtice in pokončne številke za vrtljive gumbe ter drsnike na čelnih ploščah ohišij. Telo sestavljajo samo črtice, izbirni lok in številke brez osnovne plošče (privzeta višina 0,6 mm): polno telo izstopa, kot {{ui:inspector.hole}} pa se vgravira v ploščo.
+
+- **{{ui:panelScale.type.dial}}:** črtice po loku z nastavitvami {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) in izbirno {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** črtice vzdolž {{ui:panelScale.length}} s {{ui:panelScale.numbers}} levo, desno ali skrito.
+- **Vrednosti in izrezi:** nastavi {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} in {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} ali {{ui:panelScale.addSliderSlot}} doda običajno luknjo za združitev s čelno ploščo.

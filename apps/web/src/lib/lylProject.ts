@@ -5,6 +5,7 @@ import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS } from "@/
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_TYPES } from "@/lib/houseRoof";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS } from "@/lib/latticeTower";
+import { isPanelScaleChoice, isPanelScaleSwitch, PANEL_SCALE_CHOICES, PANEL_SCALE_KEYS, PANEL_SCALE_SIGNED_KEYS } from "@/lib/panelScale";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
@@ -128,7 +129,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 /** A pulley's number settings (types/layerling.ts), checked on reading a design. */
@@ -3418,6 +3419,21 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (isLatticeTowerChoice(key)) {
         if (!(LATTICE_TOWER_CHOICES[key] as readonly unknown[]).includes(value)) throw new Error(`${label}.${key} must be one of ${LATTICE_TOWER_CHOICES[key].join(", ")}`);
       } else if (finiteNumber(value, `${label}.${key}`) < 0) throw new Error(`${label}.${key} must not be below 0`);
+    }
+  }
+  if (kind === "panelScale") {
+    // A panel scale (lib/panelScale, Discussion #2731): numbers are brought within limits when built; panelScaleFrom/To may be negative, other numbers must not be below 0.
+    for (const key of PANEL_SCALE_KEYS) {
+      const value = definition[key];
+      if (value === undefined) continue;
+      if (isPanelScaleChoice(key)) {
+        if (!(PANEL_SCALE_CHOICES[key] as readonly unknown[]).includes(value)) throw new Error(`${label}.${key} must be one of ${PANEL_SCALE_CHOICES[key].join(", ")}`);
+      } else if (isPanelScaleSwitch(key)) {
+        if (typeof value !== "boolean") throw new Error(`${label}.${key} must be a boolean`);
+      } else {
+        const parsed = finiteNumber(value, `${label}.${key}`);
+        if (!PANEL_SCALE_SIGNED_KEYS.has(key) && parsed < 0) throw new Error(`${label}.${key} must not be below 0`);
+      }
     }
   }
   if (kind === "gratingPlatform") {

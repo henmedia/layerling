@@ -322,6 +322,8 @@ import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { houseRoofSettings, houseRoofStartSize } from "@/lib/houseRoof";
 import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { latticeTowerNaturalSize, latticeTowerSettings } from "@/lib/latticeTower";
+import { DEFAULT_PANEL_SCALE_HEIGHT, panelScaleSettings } from "@/lib/panelScale";
+import { panelScaleResolvedSize } from "@/lib/panelScaleText";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
@@ -451,6 +453,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "latticeTower", name: "Lattice tower", src: "assets/editor/shape-icons-gray/latticeTower.png", menuIcon: "assets/editor/shape-icons-gray/latticeTower.png", kind: "latticeTower", color: "#98a2ab" },
   { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
   { id: "gemstone", name: "Gemstone", src: "assets/editor/shape-icons-gray/gemstone.png", menuIcon: "assets/editor/shape-icons-gray/gemstone.png", kind: "gemstone", color: "#4da6ff" },
+  { id: "panelScale", name: "Panel scale", src: "assets/editor/shape-icons-gray/panelScale.png", menuIcon: "assets/editor/shape-icons-gray/panelScale.png", kind: "panelScale", color: "#f0f4f8" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -1032,6 +1035,7 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     return entryStairsNaturalSize({});
   }
   if (kind === "latticeTower") return latticeTowerNaturalSize({});
+  if (kind === "panelScale") return panelScaleResolvedSize({}, DEFAULT_PANEL_SCALE_HEIGHT);
   if (kind === "gratingPlatform") {
     // The N-scale landing of Discussion #2637: 12 x 8 mm, the box what the settings give, railings included.
     return gratingPlatformNaturalSize({});
@@ -1844,6 +1848,19 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    panelScaleType: shape.panelScaleType,
+    panelScaleDiameter: shape.panelScaleDiameter,
+    panelScaleAngle: shape.panelScaleAngle,
+    panelScaleLength: shape.panelScaleLength,
+    panelScaleFrom: shape.panelScaleFrom,
+    panelScaleTo: shape.panelScaleTo,
+    panelScaleSteps: shape.panelScaleSteps,
+    panelScaleMinor: shape.panelScaleMinor,
+    panelScaleTickLength: shape.panelScaleTickLength,
+    panelScaleTickWidth: shape.panelScaleTickWidth,
+    panelScaleTextSize: shape.panelScaleTextSize,
+    panelScaleNumbers: shape.panelScaleNumbers,
+    panelScaleArc: shape.panelScaleArc,
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -2223,7 +2240,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, turningKnob: true, shelfConnector: true, pipeFitting: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, panelScale: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2301,6 +2318,8 @@ export function makeShapeFromAsset(
           : asset.kind === "gratingPlatform" ? gratingPlatformNaturalSize(customization)
           // And a part of a lattice tower.
           : asset.kind === "latticeTower" ? latticeTowerNaturalSize(customization)
+          // And a front-panel scale (Discussion #2731).
+          : asset.kind === "panelScale" ? panelScaleResolvedSize(customization, customization.height ?? DEFAULT_PANEL_SCALE_HEIGHT)
           // A building brick starts as its library entry's part, as large as its studs and plates make it.
           : asset.kind === "brick" ? brickNaturalSize(brickEntrySettings(asset.id, customization))
           // Braille starts at the exact ISO 17049 layout box for its text and settings (with Grade 2 cells populated when liblouis is loaded).
@@ -3007,6 +3026,8 @@ export function makeShapeFromAsset(
     platformV2: asset.kind === "gratingPlatform" ? true : undefined,
     // And a part of a lattice tower.
     ...(asset.kind === "latticeTower" ? latticeTowerSettings(customization) : {}),
+    // And a front-panel scale (Discussion #2731).
+    ...(asset.kind === "panelScale" ? panelScaleSettings(customization) : {}),
     // And a building brick, as its library entry starts it.
     ...(asset.kind === "brick" ? brickEntrySettings(asset.id, customization) : {}),
     brickV2: asset.kind === "brick" ? true : undefined,

@@ -137,6 +137,7 @@ Todas as formas da biblioteca nas suas secções, cada uma com imagem e nome. O 
 | {{ui:shape.snapFit}} | Uma patilha elástica de encaixe com o respetivo dente de retenção para fechar tampas com um clique sem parafusos. Usa {{ui:prop.snapFitPart}} para colocar ambas as metades ou só uma, e {{ui:prop.snapFitRetainAngle}} para um fecho permanente ou soltável. |
 | {{ui:shape.latch}} | Um fecho exterior de caixa composto por dois pinos de parede e um clipe de encaixe. Escolhe {{ui:prop.snapFitPart}} para ambos juntos ou separados e ajusta à junta da tampa com {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Uma nervura direita de reforço ou esquadro triangular de canto que dá rigidez a paredes e fundos finos. Ativa {{ui:prop.ribFoot}} para uma base mais larga contra empenos. |
+| {{ui:shape.panelScale}} | Traços graduados e números direitos para painéis frontais em estilo {{ui:panelScale.type.dial}} ou {{ui:panelScale.type.linear}} em {{ui:panelScale.type}}. Mude para {{ui:inspector.hole}} para rebaixar e use {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} para o recorte correspondente. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Quando alteras uma definição, a ponta de cima fica onde está. Altera o tamanh
 Para montar um circuito no editor, encosta a ponta de cima da peça seguinte à ponta de baixo da anterior, à mesma altura. É um corpo exato: podes arredondar as suas arestas, e a exportação STEP grava-o assim.
 
 ![Pistas de berlindes: uma reta com canal redondo, uma com fundo plano, uma curva e uma espiral.](shot:marble-track)
+
+## Escala de painel
+
+{{ui:shape.panelScale}} em {{ui:library.section.enclosure}} cria traços graduados e números direitos para botões rotativos e controlos deslizantes em painéis frontais. O corpo contém apenas os traços, o arco opcional e os números sem placa de base (altura predefinida de 0,6 mm): sólido para relevo ou {{ui:inspector.hole}} para gravação rebaixada.
+
+- **{{ui:panelScale.type.dial}}:** traços em arco com {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° a 360°) e {{ui:panelScale.arc}} opcional.
+- **{{ui:panelScale.type.linear}}:** traços ao longo de {{ui:panelScale.length}} com {{ui:panelScale.numbers}} à esquerda, à direita ou ocultos.
+- **Valores e recortes:** defina {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} adiciona um furo comum alinhado para agrupar com o painel.

@@ -137,6 +137,7 @@ Every shape of the library in its sections, with its picture and name. The butto
 | {{ui:shape.snapFit}} | A springy snap hook with its matching catch so lids click shut without screws. Pick {{ui:prop.snapFitPart}} to place both or either half, and use {{ui:prop.snapFitRetainAngle}} for a permanent or releasable hold. |
 | {{ui:shape.latch}} | An external box latch made of two wall pins and a snap-on clip. Choose {{ui:prop.snapFitPart}} for both together or pins and clip separately, and match the lid seam with {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | A straight stiffening rib or triangular corner brace that strengthens thin walls and floors. Switch on {{ui:prop.ribFoot}} for a wider base against warping. |
+| {{ui:shape.panelScale}} | Graduated ticks and upright numbers for electronics front panels in {{ui:panelScale.type.dial}} or {{ui:panelScale.type.linear}} style under {{ui:panelScale.type}}. Switch to {{ui:inspector.hole}} to recess it, and use {{ui:panelScale.addShaftHole}} or {{ui:panelScale.addSliderSlot}} for a matching panel cutout. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -894,3 +895,14 @@ When you change a setting, the upper end stays where it is. Change the size with
 To build a run in the editor, move the next piece's upper end against the lower end of the one before, at the same height. It is an exact body: you can fillet its edges, and the STEP export writes it as one.
 
 ![Marble tracks: a straight one with a round groove, one with a flat floor, a curve and a spiral.](shot:marble-track)
+
+## Panel scale
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} builds graduated markings and upright numbers for rotary knobs and linear sliders on electronics front panels. The body consists only of the ticks, optional arc and numbers with no base plate (0.6 mm high by default): keep it solid to print raised or multi-colour on a front panel, or switch to {{ui:inspector.hole}} to recess or engrave it.
+
+- **{{ui:panelScale.type.dial}}:** places ticks on a circular arc around the knob. Set {{ui:panelScale.diameter}} (default 24 mm) and {{ui:panelScale.angle}} (30° to 360°, gap at the bottom; at 360° the duplicate end tick is omitted cleanly), and optionally switch on {{ui:panelScale.arc}} to connect the inner ends of all ticks.
+- **{{ui:panelScale.type.linear}}:** lays horizontal ticks along a vertical track of {{ui:panelScale.length}} (default 60 mm), with {{ui:panelScale.numbers}} on the left, on the right or hidden.
+- **Values and ticks:** set {{ui:panelScale.from}} and {{ui:panelScale.to}} (including ranges such as 0 to 11 or -20 to 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} and {{ui:panelScale.textSize}}. Number spacing is calculated from the text height and dense ticks or labels are thinned automatically so nothing overlaps.
+- **Panel cutouts:** {{ui:panelScale.addShaftHole}} (default 7 mm cylinder) or {{ui:panelScale.addSliderSlot}} (capsule matching the scale length, default 2 mm wide) adds an ordinary hole aligned to the scale that you group with the front panel.
+
+It is an exact CAD body with planar tick faces, true circular arc faces and the font's exact curves for STEP export and edge tools.

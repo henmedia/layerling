@@ -137,6 +137,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 | {{ui:shape.snapFit}} | مشبك كبس مرن مع مقابله لتغلق الأغطية بنقرة دون براغي. اختر {{ui:prop.snapFitPart}} لوضع الجزأين أو أحدهما، واستخدم {{ui:prop.snapFitRetainAngle}} للإغلاق الدائم أو القابل للفتح. |
 | {{ui:shape.latch}} | مزلاج صندوق خارجي مكوّن من مسمارين على الجدار ومشبك كبس. اختر {{ui:prop.snapFitPart}} لكليهما معاً أو للمسامير والمشبك منفصلين، وطابق خط التقاء الغطاء عبر {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | ضلع تقوية مستقيم أو دعامة زاوية مثلثة لتقوية الجدران والأرضيات الرقيقة. فعّل {{ui:prop.ribFoot}} لقاعدة أعرض تمنع التقوس أثناء الطباعة. |
+| {{ui:shape.panelScale}} | شرطات وأرقام قائمة للوحات الأمامية بنمط {{ui:panelScale.type.dial}} أو {{ui:panelScale.type.linear}} ضمن {{ui:panelScale.type}}. حوّله إلى {{ui:inspector.hole}} للحفر، واستخدم {{ui:panelScale.addShaftHole}} أو {{ui:panelScale.addSliderSlot}} لفتحة مطابقة. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 لبناء مسار كامل في المحرر، حرّك الطرف الأعلى للقطعة التالية حتى يلامس الطرف الأدنى للقطعة السابقة، على الارتفاع نفسه. إنه جسم دقيق: يمكنك تنعيم حوافه، ويكتبه تصدير STEP كذلك.
 
 ![مسارات كرات زجاجية: مستقيم بمجرى مستدير، وآخر بقاع مسطح، ومنعطف، ومسار حلزوني.](shot:marble-track)
+
+## مقياس لوحة
+
+تنشئ {{ui:shape.panelScale}} ضمن {{ui:library.section.enclosure}} شرطات تدريج وأرقاماً قائمة للمقابض الدوّارة والمنزلقات على اللوحات الأمامية. يتكوّن الجسم من الشرطات والقوس الاختياري والأرقام فقط دون قاعدة (بارتفاع افتراضي 0.6 مم): اتركه مصمتاً للطباعة البارزة أو متعددة الألوان، أو حوّله إلى {{ui:inspector.hole}} للحفر.
+
+- **{{ui:panelScale.type.dial}}:** يضع الشرطات على قوس دائري حول المقبض عبر {{ui:panelScale.diameter}} و{{ui:panelScale.angle}} (من 30° إلى 360°)، مع خيار {{ui:panelScale.arc}} لربط الشرطات.
+- **{{ui:panelScale.type.linear}}:** يرتب الشرطات على طول {{ui:panelScale.length}} مع {{ui:panelScale.numbers}} يساراً أو يميناً أو دون أرقام.
+- **القيم والفتحات:** اضبط {{ui:panelScale.from}} و{{ui:panelScale.to}} و{{ui:panelScale.steps}} و{{ui:panelScale.minor}} و{{ui:panelScale.tickLength}} و{{ui:panelScale.tickWidth}} و{{ui:panelScale.textSize}}. يضيف {{ui:panelScale.addShaftHole}} أو {{ui:panelScale.addSliderSlot}} فتحة عادية محاذية لتجميعها مع اللوحة.

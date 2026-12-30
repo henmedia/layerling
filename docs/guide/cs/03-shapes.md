@@ -137,6 +137,7 @@ Všechny tvary z knihovny v jejich oddílech, každý s obrázkem a názvem. Tla
 | {{ui:shape.snapFit}} | Pružný západkový háček s protikusem, aby víka zacvakla bez šroubů. Pomocí {{ui:prop.snapFitPart}} vložíte obě nebo jednu polovinu a přes {{ui:prop.snapFitRetainAngle}} určíte trvalé nebo rozebíratelné spojení. |
 | {{ui:shape.latch}} | Vnější přezka na krabičku ze dvou nástěnných kolíků a nacvakávací spony. V {{ui:prop.snapFitPart}} zvolte oba díly najednou nebo zvlášť a spáru víka dolaďte pomocí {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Rovné výztužné žebro nebo trojúhelníková rohová vzpěra ke zpevnění tenkých stěn a den. Zapněte {{ui:prop.ribFoot}} pro širší patku proti kroucení. |
+| {{ui:shape.panelScale}} | Dílky a svisle čitelná čísla pro čelní panely ve stylu {{ui:panelScale.type.dial}} nebo {{ui:panelScale.type.linear}} pod {{ui:panelScale.type}}. Přepnutím na {{ui:inspector.hole}} stupnici zapustíte a tlačítkem {{ui:panelScale.addShaftHole}} nebo {{ui:panelScale.addSliderSlot}} přidáte odpovídající výřez. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -894,3 +895,11 @@ Když změníte nastavení, horní konec zůstane na místě. Velikost měňte v
 Chcete-li dráhu sestavit v editoru, přisuňte horní konec dalšího dílu k dolnímu konci předchozího, do stejné výšky. Je to přesné těleso: můžete zaoblit jeho hrany a export STEP ho tak i zapíše.
 
 ![Kuličkové dráhy: rovná s kulatým žlabem, rovná s plochým dnem, oblouk a spirála.](shot:marble-track)
+
+## Stupnice na panel
+
+{{ui:shape.panelScale}} v sekci {{ui:library.section.enclosure}} vytváří dílky a svisle čitelná čísla pro otočné knoflíky i posuvníky na čelních panelech elektroniky. Těleso tvoří pouze čárky, volitelný oblouk a čísla bez základní desky (výchozí výška 0,6 mm): jako plné těleso vystupuje nad panel, jako {{ui:inspector.hole}} se do něj zapustí.
+
+- **{{ui:panelScale.type.dial}}:** čárky na kruhovém oblouku kolem knoflíku s parametry {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° až 360°, mezera dole) a volitelně {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** vodorovné čárky podél dráhy o délce {{ui:panelScale.length}} s {{ui:panelScale.numbers}} vlevo, vpravo nebo bez čísel.
+- **Hodnoty a výřezy:** nastavte {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} a {{ui:panelScale.textSize}}. Tlačítko {{ui:panelScale.addShaftHole}} nebo {{ui:panelScale.addSliderSlot}} přidá běžný otvor zarovnaný ke stupnici pro seskupení s panelem.

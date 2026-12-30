@@ -137,6 +137,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.snapFit}} | 나사 없이 뚜껑이 딸깍 닫히도록 만드는 탄성 스냅 후크와 걸쇠 세트입니다. {{ui:prop.snapFitPart}} 항목에서 양쪽 모두 또는 한쪽만 배치하고, {{ui:prop.snapFitRetainAngle}} 값으로 영구 고정과 분리 가능 여부를 정합니다. |
 | {{ui:shape.latch}} | 벽면 핀 두 개와 딸깍 끼우는 클립으로 구성된 외장형 상자 걸쇠입니다. {{ui:prop.snapFitPart}} 항목에서 일체 또는 개별 배치를 고르고 {{ui:prop.latchSpacing}} 값으로 뚜껑 틈새에 맞춥니다. |
 | {{ui:shape.rib}} | 얇은 벽면과 바닥을 보강하는 직선 보강 리브 또는 삼각형 모서리 브래킷입니다. {{ui:prop.ribFoot}} 옵션을 켜면 뒤틀림을 막는 넓은 바닥판이 붙습니다. |
+| {{ui:shape.panelScale}} | 전면 패널용 눈금과 정방향 숫자를 {{ui:panelScale.type}}에서 {{ui:panelScale.type.dial}} 또는 {{ui:panelScale.type.linear}}로 만듭니다. {{ui:inspector.hole}}로 음각을 만들고 {{ui:panelScale.addShaftHole}} 또는 {{ui:panelScale.addSliderSlot}}로 맞춤 구멍을 추가합니다. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 편집기에서 코스를 만들려면 다음 조각의 위쪽 끝을 앞 조각의 아래쪽 끝에 같은 높이로 맞대세요. 정확한 바디입니다. 모서리를 둥글게 할 수 있으며, STEP 내보내기도 그대로 기록합니다.
 
 ![구슬 트랙: 둥근 홈이 있는 직선, 바닥이 평평한 직선, 곡선, 나선.](shot:marble-track)
+
+## 패널 눈금
+
+{{ui:library.section.enclosure}}의 {{ui:shape.panelScale}}은 전면 패널의 회전 노브와 슬라이더용 눈금 및 정방향 숫자를 생성합니다. 바닥판 없이 눈금, 선택적 연결 호, 숫자만으로 구성되며(기본 높이 0.6 mm), 솔리드는 양각/다색 출력, {{ui:inspector.hole}}은 음각용으로 쓰입니다.
+
+- **{{ui:panelScale.type.dial}}:** {{ui:panelScale.diameter}}, {{ui:panelScale.angle}}(30°~360°), 선택적 {{ui:panelScale.arc}}로 호를 구성합니다.
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}}를 따라 배치하고 {{ui:panelScale.numbers}}를 왼쪽·오른쪽·없음 중 선택합니다.
+- **값과 구멍:** {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}}, {{ui:panelScale.textSize}}를 설정합니다. {{ui:panelScale.addShaftHole}} 또는 {{ui:panelScale.addSliderSlot}}으로 패널과 그룹화할 일반 구멍을 추가합니다.

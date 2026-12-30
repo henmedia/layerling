@@ -469,6 +469,8 @@ import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
 import { LATTICE_TOWER_KEYS } from "@/lib/latticeTower";
 import { latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
+import { PANEL_SCALE_KEYS } from "@/lib/panelScale";
+import { panelScaleCompanionHole, panelScaleUpdatePatch } from "@/lib/panelScaleEdit";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -24887,6 +24889,20 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current, cutout], [cutout.id], t("archPart.cutoutAdded"));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on the selected panel scale. */
+  const addPanelScaleHole = useCallback((measure?: number) => {
+    if (selectedShapes.length !== 1 || !selectedShape || selectedShape.kind !== "panelScale") return;
+    const made = panelScaleCompanionHole(selectedShape, measure);
+    if (!made) return;
+    const isDial = (selectedShape.panelScaleType ?? "dial") === "dial";
+    const hole = canonicalizeShape({
+      ...made,
+      id: createLocalId("shape"),
+      name: t(isDial ? "panelScale.shaftHoleName" : "panelScale.sliderSlotName", { name: displayShapeName(selectedShape) }),
+    } as WorkplaneShape);
+    commitShapes([...shapesRef.current, hole], [hole.id], t(isDial ? "panelScale.shaftHoleAdded" : "panelScale.sliderSlotAdded"));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
   const sbcBoardControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? sbcBoardOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedSbcBoard } : null;
@@ -26888,6 +26904,10 @@ export function LayerlingEditor({
         if (target.kind === "latticeTower" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && LATTICE_TOWER_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #3211: the tower part's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, latticeTowerUpdatePatch(target, patch));
+        }
+        if (target.kind === "panelScale" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && PANEL_SCALE_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2731: the panel scale's box follows its settings, as in the panel, unless a size is asked for as well.
+          Object.assign(patch, panelScaleUpdatePatch(target, patch));
         }
         if (target.kind === "brick" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRICK_CHANGE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
           // A building brick: its settings are brought within their limits and its box follows them, as in the panel; a size
@@ -36991,6 +37011,7 @@ export function LayerlingEditor({
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
+          onPanelScaleHole={selectedShapes.length === 1 && selectedShape?.kind === "panelScale" && !bodyLocked(selectedShape) && !historyViewState ? addPanelScaleHole : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
           onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}

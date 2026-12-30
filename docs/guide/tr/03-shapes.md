@@ -137,6 +137,7 @@ Kütüphanedeki tüm şekiller, bölümlerine göre resmi ve adıyla birlikte. L
 | {{ui:shape.snapFit}} | Kapakların vidasız çıt diye kapanması için esnek geçme tırnağı ve karşılığı. İki parçayı veya tekini koymak için {{ui:prop.snapFitPart}} seçin; kalıcı ya da açılabilir tutuş için {{ui:prop.snapFitRetainAngle}} kullanın. |
 | {{ui:shape.latch}} | İki duvar pimi ve geçmeli klipsle yapılan dış kutu mandalı. İkisini birlikte veya ayrı yerleştirmek için {{ui:prop.snapFitPart}} seçin, kapak birleşim boşluğunu {{ui:prop.latchSpacing}} ile eşleştirin. |
 | {{ui:shape.rib}} | İnce duvarları ve tabanları güçlendiren düz takviye kaburgası veya üçgen köşe desteği. Çarpılmaya karşı daha geniş taban için {{ui:prop.ribFoot}} seçeneğini açın. |
+| {{ui:shape.panelScale}} | Ön paneller için {{ui:panelScale.type}} altında {{ui:panelScale.type.dial}} veya {{ui:panelScale.type.linear}} tarzında ölçek çizgileri ve dik sayılar. Oyma için {{ui:inspector.hole}} yapın, uygun kesim için {{ui:panelScale.addShaftHole}} veya {{ui:panelScale.addSliderSlot}} kullanın. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Bir ayarı değiştirdiğinizde üst uç yerinde kalır. Boyutu ayarlarla deği�
 Düzenleyicide bir parkur kurmak için sonraki parçanın üst ucunu, bir öncekinin alt ucuna aynı yükseklikte yanaştırın. Kesin bir gövdedir: kenarlarını yuvarlatabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
 
 ![Misket yolları: yuvarlak oluklu düz bir parça, düz tabanlı bir parça, bir viraj ve bir spiral.](shot:marble-track)
+
+## Panel ölçeği
+
+{{ui:library.section.enclosure}} altındaki {{ui:shape.panelScale}}, elektronik ön panellerdeki döner düğmeler ve sürgüler için çizgiler ve dik sayılar üretir. Gövde taban plakası olmadan yalnızca çizgiler, isteğe bağlı yay ve sayılardan oluşur (varsayılan 0,6 mm yüksek): kabartma baskı için katı, oyma için {{ui:inspector.hole}} olarak kullanılır.
+
+- **{{ui:panelScale.type.dial}}:** {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) ve isteğe bağlı {{ui:panelScale.arc}} ile yay üzerinde çizgiler.
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}} boyunca yatay çizgiler; {{ui:panelScale.numbers}} solda, sağda veya gizli.
+- **Değerler ve delikler:** {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ve {{ui:panelScale.textSize}} ayarlarını yapın. {{ui:panelScale.addShaftHole}} veya {{ui:panelScale.addSliderSlot}} ön panelle gruplanacak standart bir delik ekler.

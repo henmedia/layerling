@@ -98,6 +98,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
   if (kind === "gratingPlatform") return null;
   // And a part of a lattice tower (Discussion #3211).
   if (kind === "latticeTower") return null;
+  // And a panel scale (Discussion #2731): its box follows its diameter/length, ticks and numbers.
+  if (kind === "panelScale") return null;
   // A building brick too: its box is what its studs and plates make, and each library entry starts its own type.
   if (kind === "brick") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;

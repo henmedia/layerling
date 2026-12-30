@@ -137,6 +137,7 @@ Alle formene i biblioteket fordelt på seksjoner, hver med bilde og navn. Knappe
 | {{ui:shape.snapFit}} | En fjærende klikkhake med matchende feste slik at lokk klikker igjen uten skruer. Velg {{ui:prop.snapFitPart}} for begge eller én halvdel, og bruk {{ui:prop.snapFitRetainAngle}} for fast eller åpnebar lås. |
 | {{ui:shape.latch}} | En utvendig kasselås laget av to veggpinner og en klikkbøyle. Velg {{ui:prop.snapFitPart}} for begge sammen eller hver for seg, og tilpass lokksømmen med {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | En rett avstivningsribbe eller trekantet hjørnestøtte som styrker tynne vegger og bunner. Slå på {{ui:prop.ribFoot}} for en bredere fot mot vridning. |
+| {{ui:shape.panelScale}} | Skalastreker og oppreiste tall for frontplater i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Bytt til {{ui:inspector.hole}} for forsenkning og bruk {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} for matchende utsparing. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Når du endrer en innstilling, blir den øvre enden der den er. Endre størrelse
 Vil du bygge en hel bane i editoren, flytter du den øvre enden av neste del inntil den nedre enden av den forrige, i samme høyde. Banen er et eksakt legeme: du kan runde av kantene, og STEP-eksporten skriver den slik.
 
 ![Kulebaner: en rett med rund renne, en med flat bunn, en kurve og en spiral.](shot:marble-track)
+
+## Panelskala
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} lager skalastreker og oppreiste tall for dreieknapper og skyvebrytere på frontplater. Kroppen består bare av streker, valgfri bue og tall uten bunnplate (standard 0,6 mm høy): solid for opphøyd trykk eller {{ui:inspector.hole}} for forsenket gravering.
+
+- **{{ui:panelScale.type.dial}}:** streker på en bue med {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° til 360°) og valgfri {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** streker langs {{ui:panelScale.length}} med {{ui:panelScale.numbers}} til venstre, høyre eller skjult.
+- **Verdier og utsparinger:** still inn {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} og {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} legger til et vanlig hull for gruppering med frontplaten.

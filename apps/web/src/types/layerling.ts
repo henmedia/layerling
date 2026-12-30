@@ -76,6 +76,7 @@ export type ShapeKind =
   | "marbleTrack"
   | "gratingPlatform"
   | "latticeTower"
+  | "panelScale"
   | "brick"
   | "braille"
   | "mesh";
@@ -731,6 +732,20 @@ export type ShapeCustomization = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
+  panelScaleType?: "dial" | "linear";
+  panelScaleDiameter?: number;
+  panelScaleAngle?: number;
+  panelScaleLength?: number;
+  panelScaleFrom?: number;
+  panelScaleTo?: number;
+  panelScaleSteps?: number;
+  panelScaleMinor?: number;
+  panelScaleTickLength?: number;
+  panelScaleTickWidth?: number;
+  panelScaleTextSize?: number;
+  panelScaleNumbers?: "outside" | "left" | "right" | "none";
+  panelScaleArc?: boolean;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2641,6 +2656,20 @@ export type WorkplaneShape = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
+  panelScaleType?: "dial" | "linear";
+  panelScaleDiameter?: number;
+  panelScaleAngle?: number;
+  panelScaleLength?: number;
+  panelScaleFrom?: number;
+  panelScaleTo?: number;
+  panelScaleSteps?: number;
+  panelScaleMinor?: number;
+  panelScaleTickLength?: number;
+  panelScaleTickWidth?: number;
+  panelScaleTextSize?: number;
+  panelScaleNumbers?: "outside" | "left" | "right" | "none";
+  panelScaleArc?: boolean;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;

@@ -137,6 +137,7 @@ Kaikki kirjaston muodot omissa osioissaan, jokainen kuvan ja nimen kanssa. Luett
 | {{ui:shape.snapFit}} | Joustava napsautuskoukku vastakappaleineen, jotta kannet sulkeutuvat ilman ruuveja. Valitse {{ui:prop.snapFitPart}} asettaaksesi molemmat tai toisen puoliskon ja säädä pysyvä tai avattava lukitus asetuksella {{ui:prop.snapFitRetainAngle}}. |
 | {{ui:shape.latch}} | Ulkopuolinen laatikkosalpa kahdesta seinätapista ja päälle napsautettavasta salvasta. Valitse {{ui:prop.snapFitPart}} molemmille yhdessä tai erikseen ja sovita kannen sauma asetuksella {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Suora jäykisteripa tai kolmiomainen kulmatuki, joka vahvistaa ohuita seiniä ja pohjia. Kytke {{ui:prop.ribFoot}} päälle saadaksesi leveämmän jalan vääntymistä vastaan. |
+| {{ui:shape.panelScale}} | Asteikkoviivat ja pystysuorat numerot etulevyihin muodossa {{ui:panelScale.type.dial}} tai {{ui:panelScale.type.linear}} asetuksesta {{ui:panelScale.type}}. Vaihda tilaan {{ui:inspector.hole}} upotusta varten ja käytä painiketta {{ui:panelScale.addShaftHole}} tai {{ui:panelScale.addSliderSlot}} aukon lisäämiseen. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Kun muutat asetusta, radan yläpää pysyy paikallaan. Muuta kokoa asetuksista: 
 Jos haluat rakentaa koko radan editorissa, siirrä seuraavan palan yläpää edellisen alapäätä vasten samalle korkeudelle. Rata on tarkka kappale: voit pyöristää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
 
 ![Kuularatoja: suora, jossa on pyöreä kouru, toinen, jossa on tasainen pohja, kaarre ja spiraali.](shot:marble-track)
+
+## Paneeliasteikko
+
+{{ui:shape.panelScale}} ryhmässä {{ui:library.section.enclosure}} luo asteikkoviivat ja pystysuorat numerot etulevyjen kiertonupeille ja liukusäätimille. Kappele koostuu pelkistä viivoista, valinnaisesta kaaresta ja numeroista ilman pohjalevyä (oletuskorkeus 0,6 mm): kiinteänä se tulostuu koholle, ja tilassa {{ui:inspector.hole}} se kaivertuu levyyn.
+
+- **{{ui:panelScale.type.dial}}:** viivat kaarella arvoilla {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) ja valinnaisella {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** viivat matkalla {{ui:panelScale.length}} asetuksella {{ui:panelScale.numbers}} vasemmalla, oikealla tai piilossa.
+- **Arvot ja aukot:** aseta {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ja {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} tai {{ui:panelScale.addSliderSlot}} lisää tavallisen reiän ryhmitettäväksi etulevyn kanssa.

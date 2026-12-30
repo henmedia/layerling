@@ -137,6 +137,7 @@ Tutte le forme della libreria nelle loro sezioni, ciascuna con immagine e nome. 
 | {{ui:shape.snapFit}} | Un gancio elastico a scatto con relativo dente di fermo per chiudere coperchi senza viti. Usa {{ui:prop.snapFitPart}} per inserire entrambe le metà o una sola e {{ui:prop.snapFitRetainAngle}} per una tenuta fissa o sganciabile. |
 | {{ui:shape.latch}} | Una chiusura esterna per scatole composta da due perni a parete e una clip a scatto. Scegli {{ui:prop.snapFitPart}} per entrambi insieme o separati e adattala alla giunzione del coperchio con {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Una nervatura diritta di irrigidimento o squadretta triangolare d'angolo per rinforzare pareti e fondi sottili. Attiva {{ui:prop.ribFoot}} per una base più ampia contro le deformazioni. |
+| {{ui:shape.panelScale}} | Tacche graduate e numeri diritti per pannelli frontali in stile {{ui:panelScale.type.dial}} o {{ui:panelScale.type.linear}} sotto {{ui:panelScale.type}}. Passa a {{ui:inspector.hole}} per inciderla e usa {{ui:panelScale.addShaftHole}} o {{ui:panelScale.addSliderSlot}} per l'apertura abbinata. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Quando cambi un’impostazione, l’estremità superiore resta dov’è. Cambia 
 Per costruire un percorso nell’editor, porta l’estremità superiore del pezzo successivo contro quella inferiore del precedente, alla stessa altezza. È un corpo esatto: puoi raccordarne gli spigoli, e l’esportazione STEP lo scrive come tale.
 
 ![Piste per biglie: un rettilineo con scanalatura tonda, uno con fondo piatto, una curva e una spirale.](shot:marble-track)
+
+## Scala da pannello
+
+{{ui:shape.panelScale}} sotto {{ui:library.section.enclosure}} crea tacche graduate e numeri diritti per manopole e cursori sui pannelli frontali. Il corpo comprende solo tacche, arco opzionale e numeri senza piastra di base (altezza predefinita 0,6 mm): solido in rilievo oppure {{ui:inspector.hole}} per l'incisione.
+
+- **{{ui:panelScale.type.dial}}:** tacche su arco con {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) e {{ui:panelScale.arc}} opzionale.
+- **{{ui:panelScale.type.linear}}:** tacche lungo {{ui:panelScale.length}} con {{ui:panelScale.numbers}} a sinistra, a destra o nascosti.
+- **Valori e aperture:** imposta {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} e {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} o {{ui:panelScale.addSliderSlot}} aggiunge un foro standard allineato da raggruppare con il pannello.

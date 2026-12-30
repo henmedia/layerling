@@ -137,6 +137,7 @@ Alle vormen uit de bibliotheek in hun secties, elk met afbeelding en naam. De kn
 | {{ui:shape.snapFit}} | Een verende klikhaak met bijpassende vergrendeling zodat deksels zonder schroeven dichtklikken. Kies {{ui:prop.snapFitPart}} voor beide of één helft, en gebruik {{ui:prop.snapFitRetainAngle}} voor een vaste of losmaakbare klik. |
 | {{ui:shape.latch}} | Een uitwendige kistsluiting van twee wandpennen en een opklikbare beugel. Kies {{ui:prop.snapFitPart}} voor beide samen of apart, en stem de dekselnaad af met {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Een rechte verstevigingsrib of driehoekige hoeksteun die dunne wanden en bodems sterker maakt. Zet {{ui:prop.ribFoot}} aan voor een bredere voet tegen kromtrekken. |
+| {{ui:shape.panelScale}} | Schaalstreepjes en rechtopstaande cijfers voor frontpanelen in stijl {{ui:panelScale.type.dial}} of {{ui:panelScale.type.linear}} onder {{ui:panelScale.type}}. Schakel naar {{ui:inspector.hole}} om te verdiepen en gebruik {{ui:panelScale.addShaftHole}} of {{ui:panelScale.addSliderSlot}} voor een passende uitsparing. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -894,3 +895,11 @@ Als je een instelling verandert, blijft het bovenste uiteinde op zijn plaats. Ve
 Wil je in de editor een hele baan bouwen, schuif dan het bovenste uiteinde van het volgende deel tegen het onderste uiteinde van het vorige, op dezelfde hoogte. Het is een exact lichaam: je kunt de randen afronden, en de STEP-export schrijft het zo weg.
 
 ![Knikkerbanen: een rechte met een ronde goot, een met een vlakke bodem, een bocht en een spiraal.](shot:marble-track)
+
+## Paneelschaal
+
+{{ui:shape.panelScale}} onder {{ui:library.section.enclosure}} maakt schaalstreepjes en rechtopstaande cijfers voor draaiknoppen en schuifregelaars op frontpanelen. Het lichaam bestaat alleen uit streepjes, optionele boog en cijfers zonder grondplaat (standaard 0,6 mm hoog): massief voor reliëf of {{ui:inspector.hole}} om in het paneel te verdiepen.
+
+- **{{ui:panelScale.type.dial}}:** streepjes in een boog met {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° tot 360°) en optioneel {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** streepjes langs {{ui:panelScale.length}} met {{ui:panelScale.numbers}} links, rechts of verborgen.
+- **Waarden en uitsparingen:** stel {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} en {{ui:panelScale.textSize}} in. {{ui:panelScale.addShaftHole}} of {{ui:panelScale.addSliderSlot}} plaatst een gewone uitsparing die je met het frontpaneel groepeert.

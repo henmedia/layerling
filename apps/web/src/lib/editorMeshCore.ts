@@ -35,6 +35,7 @@ import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
+import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
@@ -1241,6 +1242,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
     case "latticeTower":
       geometry = createLatticeTowerGeometry({ ...shape, width, depth, height });
       break;
+    case "panelScale":
+      geometry = createPanelScaleGeometry({ ...shape, width, depth, height });
+      break;
     case "brick":
       geometry = createBrickGeometry({ ...shape, width, depth, height });
       break;
@@ -1825,6 +1829,7 @@ function lettered(shape: WorkplaneShape) {
  */
 function unplacedFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
+  if (shape.kind === "panelScale") return `${textFontsLoaded() ? fontChangeCount() : -1}:${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "pictureFrame") return `${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "braille") return `${loadedManifoldRuntime() ? 1 : 0}:${shape.brailleGrade === "grade2" && typeof shape.brailleCells !== "string" ? (isLiblouisLoaded() ? 1 : 0) : 1}`;
   return lettered(shape) ? String(customFontRevision(shape.gridfinityLabelFont)) : "";
@@ -1833,6 +1838,7 @@ function unplacedFontState(shape: WorkplaneShape) {
 function cachedUnplacedMesh(shape: WorkplaneShape) {
   // A text, or a bin with letters, is only kept once the fonts are there (rememberUnplacedMesh), with the state of its letters.
   if (shape.kind === "text" && !textFontsLoaded()) return null;
+  if (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" && !textFontsLoaded()) return null;
   // What was kept while the kernel was away or for the view may be a stand-in, no answer to who asks for the body itself:
   // built anew it says so (madeWhole).
   const forView = measuringForView();
@@ -1858,6 +1864,8 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: bo
   if (shape.kind === "cagedLadder" && !loadedManifoldRuntime()) return;
   // And a lattice tower part (Discussion #3211): its rods overlap and its holes are missing until then.
   if (shape.kind === "latticeTower" && !loadedManifoldRuntime()) return;
+  // Panel scale (Discussion #2731): needs fonts for numbers and Manifold when the connecting arc is on.
+  if (shape.kind === "panelScale" && ((shape.panelScaleArc && !loadedManifoldRuntime()) || (shape.panelScaleNumbers !== "none" && !textFontsLoaded()))) return;
   // And a hinged egg (Discussion #3161): its knuckles and tab overlap the halves until the kernel joins them.
   if (shape.kind === "egg" && shape.eggParts === "hinge" && !loadedManifoldRuntime()) return;
   // And a double pipe clamp (Discussion #2613): before the kernel only the first ring is drawn.

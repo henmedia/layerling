@@ -137,6 +137,7 @@ Alla former i biblioteket i sina avsnitt, var och en med bild och namn. Knappen 
 | {{ui:shape.snapFit}} | En fjädrande snäpphake med matchande fäste så att lock klickar igen utan skruvar. Välj {{ui:prop.snapFitPart}} för båda eller ena halvan, och använd {{ui:prop.snapFitRetainAngle}} för fast eller öppningsbart lås. |
 | {{ui:shape.latch}} | Ett utvändigt låsbygge av två väggpinnar och en påsnäppbar bygel. Välj {{ui:prop.snapFitPart}} för båda tillsammans eller var för sig, och passa in lockskarven med {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | En rak förstyvningsribba eller trekantigt hörnstöd som stärker tunna väggar och bottnar. Slå på {{ui:prop.ribFoot}} för en bredare fot mot skevhet. |
+| {{ui:shape.panelScale}} | Gradstreck och upprätta siffror för frontpaneler i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Byt till {{ui:inspector.hole}} för försänkning och använd {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} för passande urtag. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ När du ändrar en inställning stannar den övre änden där den är. Ändra st
 Vill du bygga en hel bana i editorn flyttar du nästa dels övre ände intill den nedre änden på den föregående, på samma höjd. Banan är en exakt kropp: du kan runda av dess kanter, och STEP-exporten skriver den som en sådan.
 
 ![Kulbanor: en rak med rund ränna, en med plan botten, en kurva och en spiral.](shot:marble-track)
+
+## Panelskala
+
+{{ui:shape.panelScale}} under {{ui:library.section.enclosure}} skapar gradstreck och upprätta siffror för vred och skjutreglage på frontpaneler. Kroppen består enbart av streck, valfri båge och siffror utan bottenplatta (standard 0,6 mm hög): solid för upphöjt tryck eller {{ui:inspector.hole}} för försänkt gravyr.
+
+- **{{ui:panelScale.type.dial}}:** streck på en båge med {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) och valfri {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** streck längs {{ui:panelScale.length}} med {{ui:panelScale.numbers}} till vänster, höger eller dolda.
+- **Värden och urtag:** ställ in {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} och {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} lägger till ett vanligt hål för gruppering med frontpanelen.

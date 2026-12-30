@@ -137,6 +137,7 @@ Toate formele din bibliotecă, grupate pe secțiuni, fiecare cu imaginea și num
 | {{ui:shape.snapFit}} | Un cârlig elastic cu clemă pereche ca capacele să se închidă cu clic fără șuruburi. Alege {{ui:prop.snapFitPart}} pentru ambele jumătăți sau una singură și folosește {{ui:prop.snapFitRetainAngle}} pentru prindere permanentă sau demontabilă. |
 | {{ui:shape.latch}} | O închizătoare exterioară de cutie formată din doi pini pe perete și o clemă aplicată. Alege {{ui:prop.snapFitPart}} pentru ambele împreună sau separat și potrivește rostul capacului cu {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | O nervură dreaptă de rigidizare sau o consolă triunghiulară de colț care întărește pereții și bazele subțiri. Activează {{ui:prop.ribFoot}} pentru o talpă mai lată împotriva deformării. |
+| {{ui:shape.panelScale}} | Gradații și cifre drepte pentru panouri frontale în stil {{ui:panelScale.type.dial}} sau {{ui:panelScale.type.linear}} sub {{ui:panelScale.type}}. Comută la {{ui:inspector.hole}} pentru adâncire și folosește {{ui:panelScale.addShaftHole}} sau {{ui:panelScale.addSliderSlot}} pentru decupajul potrivit. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Când schimbi o setare, capătul de sus rămâne pe loc. Schimbă mărimea din s
 Ca să montezi un traseu în editor, du capătul de sus al piesei următoare lângă capătul de jos al celei dinainte, la aceeași înălțime, până se ating. Este un corp exact: îi poți rotunji muchiile, iar exportul STEP îl scrie ca atare.
 
 ![Piste pentru bile: una dreaptă cu canal rotund, una cu fund plat, o curbă și o spirală.](shot:marble-track)
+
+## Scală de panou
+
+{{ui:shape.panelScale}} sub {{ui:library.section.enclosure}} creează gradații și cifre drepte pentru butoane rotative și glisoare pe panouri frontale. Corpul conține doar gradațiile, arcul opțional și cifrele fără placă de bază (înălțime implicită 0,6 mm): solid pentru relief sau {{ui:inspector.hole}} pentru gravare.
+
+- **{{ui:panelScale.type.dial}}:** gradații pe arc cu {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) și {{ui:panelScale.arc}} opțional.
+- **{{ui:panelScale.type.linear}}:** gradații de-a lungul {{ui:panelScale.length}} cu {{ui:panelScale.numbers}} la stânga, la dreapta sau ascunse.
+- **Valori și decupaje:** setează {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} și {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} sau {{ui:panelScale.addSliderSlot}} adaugă un decupaj obișnuit aliniat pentru grupare cu panoul.

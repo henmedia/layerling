@@ -137,6 +137,7 @@ Alle Formen der Bibliothek in ihren Abschnitten, jeweils mit Bild und Namen. Der
 | {{ui:shape.snapFit}} | Ein federnder Schnapphaken mit Gegenstück, damit Deckel ohne Schrauben einrasten. {{ui:prop.snapFitPart}} setzt beide Teile oder nur eines, und {{ui:prop.snapFitRetainAngle}} bestimmt, ob sich der Verschluss wieder öffnen lässt. |
 | {{ui:shape.latch}} | Ein äußerer Kistenverschluss aus zwei Wandstiften und einem aufsteckbaren Bügel. Über {{ui:prop.snapFitPart}} platzierst du beide zusammen oder getrennt, und {{ui:prop.latchSpacing}} passt ihn an die Trennfuge an. |
 | {{ui:shape.rib}} | Eine gerade Rippe oder dreieckige Eckstütze, die dünne Wände und Böden versteift. {{ui:prop.ribFoot}} ergänzt eine breitere Grundplatte für sicheren Halt auf dem Druckbett. |
+| {{ui:shape.panelScale}} | Teilstriche und aufrechte Zahlen für Frontplatten als {{ui:panelScale.type.dial}} oder {{ui:panelScale.type.linear}} unter {{ui:panelScale.type}}. Als {{ui:inspector.hole}} geschaltet wird sie vertieft, und {{ui:panelScale.addShaftHole}} bzw. {{ui:panelScale.addSliderSlot}} legt die passende Aussparung an. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -894,3 +895,14 @@ Wenn du eine Einstellung änderst, bleibt das obere Ende an seinem Platz. Änder
 Um im Editor eine Bahn zu bauen, schiebe das obere Ende des nächsten Teils an das untere Ende des vorigen, auf gleicher Höhe. Die Murmelbahn ist ein exakter Körper: Du kannst ihre Kanten verrunden, und der STEP-Export schreibt sie als solchen.
 
 ![Murmelbahnen: eine Gerade mit runder Rinne, eine mit flachem Boden, eine Kurve und eine Spirale.](shot:marble-track)
+
+## Skala
+
+{{ui:shape.panelScale}} unter {{ui:library.section.enclosure}} erzeugt Teilstriche und aufrechte Zahlen für Drehknöpfe und Schieberegler auf Frontplatten von Elektronikgehäusen. Der Körper besteht ohne Grundplatte nur aus Strichen, optionalem Bogen und Zahlen (Vorgabe 0,6 mm hoch): als Körper steht die Skala erhaben (auch mehrfarbig) auf der Platte, als {{ui:inspector.hole}} wird sie in die Platte vertieft.
+
+- **{{ui:panelScale.type.dial}}:** ordnet die Striche auf einem Kreisbogen um den Knopf an. Stelle {{ui:panelScale.diameter}} (Vorgabe 24 mm) und {{ui:panelScale.angle}} (30° bis 360°, Lücke unten; bei 360° entfällt der doppelte Endstrich) ein und verbinde die Striche bei Bedarf mit {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** ordnet waagerechte Striche entlang einer senkrechten Strecke der {{ui:panelScale.length}} (Vorgabe 60 mm) an, mit {{ui:panelScale.numbers}} links, rechts oder ohne Zahlen.
+- **Werte und Striche:** stelle {{ui:panelScale.from}} und {{ui:panelScale.to}} (auch 0 bis 11 oder negative Bereiche wie -20 bis 3), {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} und {{ui:panelScale.textSize}} ein. Der Zahlenabstand richtet sich nach der Schrifthöhe, und zu enge Striche oder Zahlen werden sauber begrenzt, damit nichts überlappt.
+- **Aussparung für Achse oder Schlitz:** {{ui:panelScale.addShaftHole}} (Vorgabe 7 mm Zylinder) bzw. {{ui:panelScale.addSliderSlot}} (Kapsel in Skalenlänge, Vorgabe 2 mm breit) legt eine gewöhnliche Aussparung mittig zur Skala an, die mit der Frontplatte gruppiert wird.
+
+Die Skala ist ein exakter CAD-Körper mit ebenen Strichflächen, echten Kreisbögen und den exakten Schriftkurven für STEP-Export und Kantenwerkzeuge.

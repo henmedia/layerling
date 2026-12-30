@@ -137,6 +137,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.snapFit}} | ねじなしでフタをパチンと留められる、弾性のあるスナップフックと受け爪のセットです。{{ui:prop.snapFitPart}}で両方または片方だけを配置し、{{ui:prop.snapFitRetainAngle}}で外せるか永久固定かを決められます。 |
 | {{ui:shape.latch}} | 2つの壁側ピンとパチンと留めるクリップで構成される外付けボックスラッチです。{{ui:prop.snapFitPart}}で一体配置と個別配置を選び、{{ui:prop.latchSpacing}}でフタの合わせ目に合わせます。 |
 | {{ui:shape.rib}} | 薄い壁や底板を補強する真っ直ぐなリブや三角の隅補強材です。{{ui:prop.ribFoot}}をオンにすると、反りを防ぐために接地面の広いベースが付きます。 |
+| {{ui:shape.panelScale}} | フロントパネル用の目盛りと正立数字を {{ui:panelScale.type}} から {{ui:panelScale.type.dial}} または {{ui:panelScale.type.linear}} で作成します。{{ui:inspector.hole}} で彫り込みに切り替え、{{ui:panelScale.addShaftHole}} や {{ui:panelScale.addSliderSlot}} で対応する穴を追加できます。 |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 エディターでコースを組み立てるには、次のパーツの上側の端を、前のパーツの下側の端に同じ高さで合わせます。正確なボディなので、エッジを丸めることができ、STEP書き出しでもそのまま書き出されます。
 
 ![ビー玉レール：丸い溝の直線、底が平らな直線、カーブ、らせん。](shot:marble-track)
+
+## パネル目盛り
+
+{{ui:library.section.enclosure}} の {{ui:shape.panelScale}} は、電子工作ケースのフロントパネル用に回転つまみやスライダーの目盛りと正立数字を作成します。ベース板はなく目盛り・接続円弧・数字のみで構成され（既定の高さ 0.6 mm）、ソリッドなら凸印刷や多色印刷、{{ui:inspector.hole}} にすれば凹刻印になります。
+
+- **{{ui:panelScale.type.dial}}:** {{ui:panelScale.diameter}}、{{ui:panelScale.angle}}（30°〜360°）、任意の {{ui:panelScale.arc}} で円弧上に配置します。
+- **{{ui:panelScale.type.linear}}:** {{ui:panelScale.length}} に沿って配置し、{{ui:panelScale.numbers}} を左・右・なしから選べます。
+- **値と穴:** {{ui:panelScale.from}}、{{ui:panelScale.to}}、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}}、{{ui:panelScale.textSize}} を設定します。{{ui:panelScale.addShaftHole}} または {{ui:panelScale.addSliderSlot}} でパネルとグループ化できる通常の穴を追加します。

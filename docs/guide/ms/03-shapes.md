@@ -137,6 +137,7 @@ Setiap bentuk dalam pustaka mengikut bahagiannya, lengkap dengan gambar dan nama
 | {{ui:shape.snapFit}} | Cangkuk selak anjal dengan penangkap pasangannya supaya penutup terkunci rapat tanpa skru. Pilih {{ui:prop.snapFitPart}} untuk meletakkan kedua-duanya atau salah satu bahagian, dan gunakan {{ui:prop.snapFitRetainAngle}} untuk pegangan kekal atau boleh dilepaskan. |
 | {{ui:shape.latch}} | Selak kotak luaran yang terdiri daripada dua pin dinding dan klip tekan. Pilih {{ui:prop.snapFitPart}} untuk kedua-duanya bersama atau pin dan klip secara berasingan, dan padankan sambungan penutup dengan {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Rusuk pengukuh lurus atau pendakap sudut segi tiga yang menguatkan dinding dan lantai nipis. Hidupkan {{ui:prop.ribFoot}} untuk tapak yang lebih lebar bagi mengelakkan meleding. |
+| {{ui:shape.panelScale}} | Senggatan dan nombor tegak untuk panel hadapan dalam gaya {{ui:panelScale.type.dial}} atau {{ui:panelScale.type.linear}} di bawah {{ui:panelScale.type}}. Tukar kepada {{ui:inspector.hole}} untuk mengukirnya dan guna {{ui:panelScale.addShaftHole}} atau {{ui:panelScale.addSliderSlot}} untuk potongan sepadan. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Apabila anda mengubah tetapan, hujung atas kekal di tempatnya. Ubah saiz dengan 
 Untuk membina litar dalam editor, gerakkan hujung atas kepingan seterusnya hingga bertemu hujung bawah kepingan sebelumnya, pada ketinggian yang sama. Ia jasad tepat: anda boleh membulatkan tepinya, dan eksport STEP menulisnya begitu.
 
 ![Landasan guli: satu lurus dengan alur bulat, satu dengan lantai rata, satu lengkung dan satu pilin.](shot:marble-track)
+
+## Skala panel
+
+{{ui:shape.panelScale}} di bawah {{ui:library.section.enclosure}} membina senggatan dan nombor tegak untuk tombol putar dan peluncur pada panel hadapan. Jasad hanya terdiri daripada senggatan, lengkok pilihan dan nombor tanpa plat tapak (tinggi lalai 0.6 mm): pepejal untuk cetakan timbul atau {{ui:inspector.hole}} untuk ukiran tenggelam.
+
+- **{{ui:panelScale.type.dial}}:** senggatan pada lengkok dengan {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° hingga 360°) dan {{ui:panelScale.arc}} pilihan.
+- **{{ui:panelScale.type.linear}}:** senggatan sepanjang {{ui:panelScale.length}} dengan {{ui:panelScale.numbers}} di kiri, kanan atau disembunyikan.
+- **Nilai dan potongan:** tetapkan {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} dan {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} atau {{ui:panelScale.addSliderSlot}} menambah lubang biasa yang sejajar untuk digabungkan dengan panel.

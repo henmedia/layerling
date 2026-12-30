@@ -137,6 +137,7 @@ Wszystkie kształty z biblioteki w swoich działach, każdy z obrazkiem i nazwą
 | {{ui:shape.snapFit}} | Sprężysty zatrzask z dopasowanym zaczepem, dzięki któremu pokrywy zamykają się bez śrub. W {{ui:prop.snapFitPart}} wstawisz obie lub jedną połówkę, a {{ui:prop.snapFitRetainAngle}} decyduje, czy zatrzask daje się otworzyć. |
 | {{ui:shape.latch}} | Zewnętrzna klamra do pudełek złożona z dwóch kołków na ściance i nakładanego klipsa. Wybierz {{ui:prop.snapFitPart}} dla kompletu lub osobnych części i dopasuj szczelinę pokrywy przez {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Proste żebro usztywniające lub trójkątny zastrzał wzmacniający cienkie ścianki i dna. Włącz {{ui:prop.ribFoot}}, aby dodać szerszą stopę chroniącą przed odklejaniem. |
+| {{ui:shape.panelScale}} | Podziałki i pionowe liczby na panele przednie w stylu {{ui:panelScale.type.dial}} lub {{ui:panelScale.type.linear}} pod {{ui:panelScale.type}}. Przełącz na {{ui:inspector.hole}}, aby ją zagłębić, i użyj {{ui:panelScale.addShaftHole}} lub {{ui:panelScale.addSliderSlot}} dla pasującego wycięcia. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Gdy zmieniasz ustawienie, górny koniec zostaje na swoim miejscu. Rozmiar zmieni
 Aby zbudować kulodrom w edytorze, dosuń górny koniec następnego elementu do dolnego końca poprzedniego, na tej samej wysokości. To dokładna bryła: możesz zaokrąglić jej krawędzie, a eksport STEP tak ją zapisze.
 
 ![Tory kulkowe: prosty z zaokrągloną rynną, prosty z płaskim dnem, łuk i spirala.](shot:marble-track)
+
+## Skala panelowa
+
+{{ui:shape.panelScale}} w sekcji {{ui:library.section.enclosure}} tworzy podziałki i pionowe liczby dla pokręteł oraz suwaków na panelach przednich. Bryła składa się wyłącznie z kresek, opcjonalnego łuku i liczb bez płytki bazowej (domyślnie 0,6 mm wysokości): pełna daje wypukły nadruk, a {{ui:inspector.hole}} wgłębienie w panelu.
+
+- **{{ui:panelScale.type.dial}}:** kreski na łuku z parametrami {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) i opcjonalnym {{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** kreski wzdłuż {{ui:panelScale.length}} z {{ui:panelScale.numbers}} po lewej, prawej lub ukrytymi.
+- **Wartości i wycięcia:** ustaw {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} i {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} lub {{ui:panelScale.addSliderSlot}} dodaje zwykły otwór do zgrupowania z panelem.

@@ -137,6 +137,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.snapFit}} | 自带弹性的卡钩与配套卡槽，让盖子不用螺丝也能咔哒扣紧。通过{{ui:prop.snapFitPart}}可同时放置或单独放置其中一半，用{{ui:prop.snapFitRetainAngle}}决定是永久卡死还是可拆开。 |
 | {{ui:shape.latch}} | 由两个箱壁定位销和一个扣环组成的外置箱扣。通过{{ui:prop.snapFitPart}}选择成套放置或分开摆放，用{{ui:prop.latchSpacing}}配合箱盖接缝位置。 |
 | {{ui:shape.rib}} | 用来加固薄壁和底板的直加强筋或三角形拐角撑。开启{{ui:prop.ribFoot}}可加上更宽的底座，防止打印翘边。 |
+| {{ui:shape.panelScale}} | 在 {{ui:panelScale.type}} 中选择 {{ui:panelScale.type.dial}} 或 {{ui:panelScale.type.linear}}，为前面板生成刻度线与正向数字。切换为 {{ui:inspector.hole}} 可凹刻，点击 {{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 可添加匹配开孔。 |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 要在编辑器中拼搭滑道，请把下一段较高的一端对到上一段较低的一端，高度保持一致。它是精确实体：可以给边缘倒圆角，STEP 导出也会如实写出。
 
 ![弹珠轨道：一段圆槽直轨、一段平底直轨、一段弯轨和一段螺旋。](shot:marble-track)
+
+## 面板刻度
+
+{{ui:library.section.enclosure}} 中的 {{ui:shape.panelScale}} 可为电子外壳前面板的旋钮和滑块生成刻度线与正向数字。主体不含底板，仅由刻度线、可选圆弧和数字组成（默认高 0.6 mm）：实体模式用于凸起或多色打印，切换为 {{ui:inspector.hole}} 则可凹刻进面板。
+
+- **{{ui:panelScale.type.dial}}：** 通过 {{ui:panelScale.diameter}}、{{ui:panelScale.angle}}（30°–360°）和可选 {{ui:panelScale.arc}} 沿圆弧分布刻度。
+- **{{ui:panelScale.type.linear}}：** 沿 {{ui:panelScale.length}} 直线分布刻度，{{ui:panelScale.numbers}} 可选左侧、右侧或隐藏。
+- **数值与开孔：** 设置 {{ui:panelScale.from}}、{{ui:panelScale.to}}、{{ui:panelScale.steps}}、{{ui:panelScale.minor}}、{{ui:panelScale.tickLength}}、{{ui:panelScale.tickWidth}} 和 {{ui:panelScale.textSize}}。{{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 会添加对齐的普通孔位，与前面板编组即可。

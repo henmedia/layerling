@@ -137,6 +137,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 | {{ui:shape.snapFit}} | תפס קפיצי עם תושבת תואמת כדי שמכסים ייסגרו בקליק ללא ברגים. בחרו {{ui:prop.snapFitPart}} כדי למקם את שני החצאים או אחד מהם, והשתמשו באפשרות {{ui:prop.snapFitRetainAngle}} לאחיזה קבועה או ניתנת לפתיחה. |
 | {{ui:shape.latch}} | סוגר חיצוני לקופסה המורכב משני פינים על הקיר ותפס קליק. בחרו {{ui:prop.snapFitPart}} לשניהם יחד או לפינים ולתפס בנפרד, והתאימו את תפר המכסה בעזרת {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | צלע חיזוק ישרה או משולש פינתי המחזקים דפנות ותחתיות דקות. הפעילו את {{ui:prop.ribFoot}} לבסיס רחב יותר נגד עיוות בהדפסה. |
+| {{ui:shape.panelScale}} | שנתות ומספרים זקופים לפאנלים קדמיים בסגנון {{ui:panelScale.type.dial}} או {{ui:panelScale.type.linear}} תחת {{ui:panelScale.type}}. עברו ל-{{ui:inspector.hole}} לשקוע והשתמשו ב-{{ui:panelScale.addShaftHole}} או {{ui:panelScale.addSliderSlot}} לפתח מתאים. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 כדי לבנות מסלול שלם בעורך, הצמידו את הקצה העליון של החלק הבא לקצה התחתון של החלק הקודם, באותו גובה. זהו גוף מדויק: אפשר לעגל את הקצוות שלו, וייצוא STEP כותב אותו ככזה.
 
 ![מסלולי גולות: ישר עם תעלה עגולה, אחד עם תחתית שטוחה, עיקול וספירלה.](shot:marble-track)
+
+## סקאלת פאנל
+
+{{ui:shape.panelScale}} תחת {{ui:library.section.enclosure}} יוצרת שנתות ומספרים זקופים לכפתורים סיבוביים ולמחוונים על פאנלים קדמיים. הגוף כולל רק את השנתות, הקשת האופציונלית והמספרים ללא לוח בסיס (גובה ברירת מחדל 0.6 מ"מ): מלא להדפסה בולטת או {{ui:inspector.hole}} לחריטה שקועה.
+
+- **{{ui:panelScale.type.dial}}:** שנתות על קשת עם {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° עד 360°) ו-{{ui:panelScale.arc}}.
+- **{{ui:panelScale.type.linear}}:** שנתות לאורך {{ui:panelScale.length}} עם {{ui:panelScale.numbers}} משמאל, מימין או ללא.
+- **ערכים ופתחים:** קבעו {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} ו-{{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} או {{ui:panelScale.addSliderSlot}} מוסיף חור רגיל מיושר לקיבוץ עם הפאנל.

@@ -137,6 +137,7 @@ A könyvtár minden alakzata a maga szakaszában, képpel és névvel. A lista f
 | {{ui:shape.snapFit}} | Rugalmas pattintókampó a hozzá illő ellendarabbal, hogy a fedelek csavar nélkül záródjanak. {{ui:prop.snapFitPart}} segítségével mindkét vagy bármelyik felet lerakhatod, {{ui:prop.snapFitRetainAngle}} pedig a tartós vagy oldható zárást szabályozza. |
 | {{ui:shape.latch}} | Külső dobozzár két falicsapból és egy rápattható kapocsból. Válaszd {{ui:prop.snapFitPart}} alatt mindkettőt együtt vagy külön, és igazítsd a fedél hézagához {{ui:prop.latchSpacing}} segítségével. |
 | {{ui:shape.rib}} | Egyenes merevítőborda vagy háromszögletű saroktámasz vékony falak és fenéklapok erősítésére. Kapcsold be {{ui:prop.ribFoot}} opciót a vetemedés elleni szélesebb talphoz. |
+| {{ui:shape.panelScale}} | Osztásvonalak és álló számok előlapokra {{ui:panelScale.type.dial}} vagy {{ui:panelScale.type.linear}} módban a {{ui:panelScale.type}} alatt. Válts {{ui:inspector.hole}} módba a süllyesztéshez, és használd a {{ui:panelScale.addShaftHole}} vagy {{ui:panelScale.addSliderSlot}} gombot a kivágáshoz. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Ha módosítasz egy beállítást, a felső vég a helyén marad. A méretet a b
 Ha a szerkesztőben akarsz pályát építeni, told a következő elem felső végét az előző alsó végéhez, azonos magasságban. Pontos test: lekerekítheted az éleit, és a STEP-export is így írja ki.
 
 ![Golyópályák: egy egyenes kerek vájattal, egy lapos aljú, egy kanyar és egy spirál.](shot:marble-track)
+
+## Előlap-skála
+
+Az {{ui:shape.panelScale}} a {{ui:library.section.enclosure}} alatt skálavonalakat és álló számokat készít elektronikai előlapok forgógombjaihoz és tolópotmétereihez. A test csak a vonalakból, az opcionális ívből és a számokból áll, alaplap nélkül (alapértelmezett magasság 0,6 mm): tömören kiemelkedő, {{ui:inspector.hole}} módban bemart feliratot ad.
+
+- **{{ui:panelScale.type.dial}}:** körívre helyezett vonalak {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30°–360°) és opcionális {{ui:panelScale.arc}} beállítással.
+- **{{ui:panelScale.type.linear}}:** vonalak a {{ui:panelScale.length}} mentén, {{ui:panelScale.numbers}} balra, jobbra vagy elrejtve.
+- **Értékek és kivágások:** állítsd be a {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} és {{ui:panelScale.textSize}} értékeket. A {{ui:panelScale.addShaftHole}} vagy {{ui:panelScale.addSliderSlot}} illeszkedő kivágást helyez el az előlappal való csoportosításhoz.

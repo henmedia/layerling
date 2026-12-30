@@ -9,6 +9,8 @@ import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
 import { LATTICE_TOWER_EXACT_MAX_RODS, latticeTowerNaturalSize, latticeTowerRodCount, latticeTowerSettings } from "@/lib/latticeTower";
+import { PANEL_SCALE_EXACT_MAX_SOLIDS } from "@/lib/panelScale";
+import { panelScaleGlyphLoops, panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { houseRoofFaces } from "@/lib/houseRoof";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
@@ -2884,7 +2886,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2927,6 +2929,25 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     const natural = latticeTowerNaturalSize(fields);
     const stretch: [number, number, number] = [width / natural.width, height / natural.height, depth / natural.depth];
     return { kind: "latticeTower", fields, ...(stretch.some((factor) => Math.abs(factor - 1) > 1e-6) ? { stretch } : {}), transform };
+  }
+  if (shape.kind === "panelScale") {
+    // Panel scale (Discussion #2731): ticks, optional circular arc and font Bezier glyph loops extruded to height.
+    const layout = panelScaleResolvedLayout(shape, height);
+    const glyphs = panelScaleGlyphLoops(layout);
+    const totalSolids = (layout.arc ? 1 : layout.ticks.length) + glyphs.length;
+    if (totalSolids === 0 || totalSolids > PANEL_SCALE_EXACT_MAX_SOLIDS) return null;
+    const stretch: [number, number, number] = [width / layout.width, 1, depth / layout.depth];
+    return {
+      kind: "panelScale",
+      fields: {
+        height: layout.height,
+        ticks: layout.ticks.map((tick) => ({ corners: tick.corners })),
+        ...(layout.arc ? { arc: layout.arc } : {}),
+        glyphs,
+        ...(stretch.some((factor) => Math.abs(factor - 1) > 1e-6) ? { stretch } : {}),
+      },
+      transform,
+    };
   }
   if (shape.kind === "egg") {
     // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.

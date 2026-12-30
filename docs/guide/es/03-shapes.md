@@ -137,6 +137,7 @@ Todas las formas de la biblioteca en sus secciones, cada una con su imagen y su 
 | {{ui:shape.snapFit}} | Un gancho elástico a presión con su tope a juego para cerrar tapas sin tornillos. Usa {{ui:prop.snapFitPart}} para colocar ambas mitades o una sola, y {{ui:prop.snapFitRetainAngle}} para un cierre fijo o desmontable. |
 | {{ui:shape.latch}} | Un cierre exterior de caja formado por dos pines de pared y una pinza a presión. Elige {{ui:prop.snapFitPart}} para colocar todo junto o por separado, y ajústalo a la junta de la tapa con {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Un nervio recto de refuerzo o cartela triangular de esquina que da rigidez a paredes y fondos finos. Activa {{ui:prop.ribFoot}} para ampliar la base y evitar deformaciones. |
+| {{ui:shape.panelScale}} | Marcas graduadas y números rectos para paneles frontales en estilo {{ui:panelScale.type.dial}} o {{ui:panelScale.type.linear}} en {{ui:panelScale.type}}. Cámbiala a {{ui:inspector.hole}} para grabarla y usa {{ui:panelScale.addShaftHole}} o {{ui:panelScale.addSliderSlot}} para el hueco a medida. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Cuando cambias un ajuste, el extremo superior se queda donde está. Cambia el ta
 Para montar un circuito en el editor, lleva el extremo superior de la pieza siguiente contra el extremo inferior de la anterior, a la misma altura. Es un cuerpo exacto: puedes redondear sus aristas, y la exportación STEP lo escribe así.
 
 ![Pistas de canicas: una recta con canal redondo, una con fondo plano, una curva y una espiral.](shot:marble-track)
+
+## Escala de panel
+
+{{ui:shape.panelScale}} en {{ui:library.section.enclosure}} genera marcas graduadas y números rectos para mandos giratorios y controles deslizantes en paneles frontales. El cuerpo contiene solo las marcas, el arco opcional y los números sin placa base (0,6 mm de altura por defecto): en sólido queda en relieve y como {{ui:inspector.hole}} se graba en el panel.
+
+- **{{ui:panelScale.type.dial}}:** coloca las marcas en arco con {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° a 360°) y {{ui:panelScale.arc}} opcional.
+- **{{ui:panelScale.type.linear}}:** coloca las marcas a lo largo de {{ui:panelScale.length}} con {{ui:panelScale.numbers}} a la izquierda, a la derecha o sin números.
+- **Valores y cortes:** ajusta {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} y {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} o {{ui:panelScale.addSliderSlot}} añade un hueco normal alineado para agruparlo con el panel.

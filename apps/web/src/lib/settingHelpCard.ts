@@ -511,6 +511,11 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   towerFace: "prop.towerFaceHint",
   towerEnd: "prop.towerEndHint",
   towerPlay: "prop.towerPlayHint",
+  panelScaleType: "prop.panelScaleTypeHint",
+  panelScaleAngle: "prop.panelScaleAngleHint",
+  panelScaleSteps: "prop.panelScaleStepsHint",
+  panelScaleMinor: "prop.panelScaleMinorHint",
+  panelScaleArc: "prop.panelScaleArcHint",
 };
 
 export function defaultPropertyHintKey(propertyId: string | undefined): MessageKey | undefined {

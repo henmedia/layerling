@@ -439,6 +439,8 @@ type WorkplaneViewportProps = {
   onFixKeyringTab?: () => void;
   /** Lays the selected building part's cutout beside it (archPartWall.ts). */
   onArchPartCutout?: () => void;
+  /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on a panel scale. */
+  onPanelScaleHole?: (measure?: number) => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   uChannelHasLid?: boolean;
@@ -2817,6 +2819,7 @@ export function WorkplaneViewport({
   onTextBlock,
   onFixKeyringTab,
   onArchPartCutout,
+  onPanelScaleHole,
   onPortPresetWithScrewHoles,
   uChannelHasLid,
   onUChannelLid,
@@ -14565,6 +14568,7 @@ export function WorkplaneViewport({
           onTextBlock={onTextBlock}
           onFixKeyringTab={onFixKeyringTab}
           onArchPartCutout={onArchPartCutout}
+          onPanelScaleHole={onPanelScaleHole}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}
           onUChannelLid={onUChannelLid}

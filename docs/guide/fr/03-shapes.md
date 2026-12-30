@@ -137,6 +137,7 @@ Toutes les formes de la bibliothèque dans leurs sections, chacune avec son imag
 | {{ui:shape.snapFit}} | Un crochet élastique avec son cran d'arrêt pour fermer des couvercles par clic sans vis. Utilisez {{ui:prop.snapFitPart}} pour placer les deux moitiés ou une seule, et {{ui:prop.snapFitRetainAngle}} pour un maintien permanent ou démontable. |
 | {{ui:shape.latch}} | Un loquet externe de boîte composé de deux pions muraux et d'une bride clipsable. Choisissez {{ui:prop.snapFitPart}} pour l'ensemble ou chaque partie séparément, et calez-le sur le joint du couvercle avec {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Une nervure de raidissement droite ou un gousset d'angle triangulaire qui rigidifie les parois et fonds minces. Activez {{ui:prop.ribFoot}} pour élargir la base contre le gauchissement. |
+| {{ui:shape.panelScale}} | Graduations et chiffres droits pour façades en style {{ui:panelScale.type.dial}} ou {{ui:panelScale.type.linear}} sous {{ui:panelScale.type}}. Passez en {{ui:inspector.hole}} pour la creuser et utilisez {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} pour la découpe assortie. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -895,3 +896,11 @@ Quand vous changez un réglage, l’extrémité haute reste où elle est. Change
 Pour monter un circuit dans l’éditeur, amenez l’extrémité haute de la pièce suivante contre l’extrémité basse de la précédente, à la même hauteur. C’est un corps exact : vous pouvez arrondir ses arêtes, et l’export STEP l’écrit comme tel.
 
 ![Pistes à billes : une droite à gorge ronde, une à fond plat, une courbe et une spirale.](shot:marble-track)
+
+## Échelle de façade
+
+{{ui:shape.panelScale}} sous {{ui:library.section.enclosure}} crée des graduations et des chiffres droits pour boutons rotatifs et curseurs linéaires sur les façades électroniques. Le corps ne comprend que les traits, l'arc facultatif et les chiffres sans plaque de base (0,6 mm de haut par défaut) : solide pour un relief (y compris multicolore) ou {{ui:inspector.hole}} pour un gravage en creux.
+
+- **{{ui:panelScale.type.dial}} :** traits sur un arc défini par {{ui:panelScale.diameter}}, {{ui:panelScale.angle}} (30° à 360°) et {{ui:panelScale.arc}} en option.
+- **{{ui:panelScale.type.linear}} :** traits horizontaux sur {{ui:panelScale.length}} avec {{ui:panelScale.numbers}} à gauche, à droite ou masqués.
+- **Valeurs et découpes :** réglez {{ui:panelScale.from}}, {{ui:panelScale.to}}, {{ui:panelScale.steps}}, {{ui:panelScale.minor}}, {{ui:panelScale.tickLength}}, {{ui:panelScale.tickWidth}} et {{ui:panelScale.textSize}}. {{ui:panelScale.addShaftHole}} ou {{ui:panelScale.addSliderSlot}} ajoute un perçage standard aligné à grouper avec la façade.
