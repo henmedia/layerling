@@ -711,6 +711,11 @@ export async function folderNames(folder: DirectoryHandle, ours: (fileName: stri
   return { names, empty, modifiedAt };
 }
 
+function isPermissionError(error: unknown): boolean {
+  const name = (error as { name?: unknown } | null)?.name;
+  return name === "NotAllowedError" || name === "SecurityError";
+}
+
 async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number, guard: GiveUp = { gaveUp: false }): Promise<FolderOutcome> {
   const folder = await storedFolder();
   if (!folder) return "none";
@@ -734,8 +739,8 @@ async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: 
       }
     }
     return "written";
-  } catch {
-    return "failed";
+  } catch (error) {
+    return !guard.gaveUp && isPermissionError(error) ? "noPermission" : "failed";
   }
 }
 
@@ -775,8 +780,8 @@ export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()
         }
       }
       return "written";
-    } catch {
-      return "failed";
+    } catch (error) {
+      return !guard.gaveUp && isPermissionError(error) ? "noPermission" : "failed";
     }
   };
   // Many designs make a large file: the time it may take grows with it, as for a copy of one design.

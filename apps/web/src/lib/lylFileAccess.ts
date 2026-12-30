@@ -146,8 +146,12 @@ export async function pickLylFileToOpen(): Promise<{ file: File; handle: LylFile
  */
 export async function ensureLylFileWritable(handle: LylFileHandle): Promise<boolean> {
   if (!handle.queryPermission) return true;
-  if ((await handle.queryPermission({ mode: "readwrite" })) === "granted") return true;
-  return handle.requestPermission ? (await handle.requestPermission({ mode: "readwrite" })) === "granted" : false;
+  try {
+    if ((await handle.queryPermission({ mode: "readwrite" })) === "granted") return true;
+    return handle.requestPermission ? (await handle.requestPermission({ mode: "readwrite" })) === "granted" : false;
+  } catch {
+    return false;
+  }
 }
 
 /** How long writing a file may take before it counts as stuck, in ms: this, and a second more for every megabyte. */
