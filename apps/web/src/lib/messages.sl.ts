@@ -16,6 +16,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.languageChoose": "Izberi jezike…",
   "common.languageShowAll": "Pokaži vse",
   "common.languageDone": "Končano",
+  "common.languageNotLoaded": "{language} še ni shranjena v tem računalniku in je ni bilo mogoče naložiti. Jezik ostane, kakršen je. Znova izberi {language}, ko boš imel internetno povezavo; potem deluje tudi brez povezave.",
   "common.theme": "Tema",
   "theme.short.system": "Sistemska",
   "theme.short.light": "Svetla",

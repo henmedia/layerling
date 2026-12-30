@@ -289,6 +289,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "common.languageChoose": "Vybrat jazyky…",
   "common.languageShowAll": "Zobrazit vše",
   "common.languageDone": "Hotovo",
+  "common.languageNotLoaded": "{language} zatím není v tomto počítači uložena a nepodařilo se ji načíst. Jazyk zůstává beze změny. Vyberte {language} znovu, až budete připojeni k internetu; potom funguje i offline.",
   "common.theme": "Barevný motiv",
   "theme.short.system": "Podle systému",
   "theme.short.light": "Světlý",

@@ -96,7 +96,7 @@ Mehr dazu: [Als App installieren](chapter:offline-and-install#als-app-installier
 
 ### Läuft layerling ohne Internet?
 
-Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung.
+Ja, nach dem ersten Besuch startet es ohne Netz, am besten als App installiert – sobald die Offline-Kopie im Hintergrund gespeichert ist, liegt auch der CAD-Kern auf dem Rechner. Erst bei Bedarf geholt werden nur die japanischen und chinesischen Zeichensätze und die Bilder der Anleitung. Von den Sprachen der Oberfläche enthält die Offline-Kopie Englisch und die, die du hier benutzt; wähle eine andere einmal, solange du verbunden bist, dann geht auch sie ohne Netz.
 
 Mehr dazu: [Als App installieren](chapter:offline-and-install#als-app-installieren)
 

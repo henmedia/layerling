@@ -96,7 +96,7 @@ Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [K
 
 ### Fungerar layerling utan internet?
 
-Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov.
+Ja, efter det första besöket startar det utan nätverk, helst installerat som app – när offlinekopian väl har sparats i bakgrunden finns även CAD-kärnan lagrad på datorn. Bara de japanska och kinesiska teckenuppsättningarna och bilderna i handboken hämtas vid behov. Av gränssnittets språk innehåller offlinekopian engelska och dem du använder här; välj ett annat en gång medan du är ansluten, så fungerar även det offline.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app)
 

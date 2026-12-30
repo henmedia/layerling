@@ -14,6 +14,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "언어 선택…",
   "common.languageShowAll": "모두 표시",
   "common.languageDone": "완료",
+  "common.languageNotLoaded": "{language}: 이 언어는 아직 이 컴퓨터에 저장되어 있지 않아 불러오지 못했습니다. 언어는 그대로 유지됩니다. 인터넷에 연결되었을 때 {language} 언어를 다시 선택해 주세요. 그 뒤에는 오프라인에서도 사용할 수 있습니다.",
   "common.theme": "테마",
   "theme.short.system": "시스템",
   "theme.short.light": "라이트",

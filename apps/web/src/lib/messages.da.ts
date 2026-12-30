@@ -29,6 +29,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "Vælg sprog…",
   "common.languageShowAll": "Vis alle",
   "common.languageDone": "Færdig",
+  "common.languageNotLoaded": "{language} er endnu ikke gemt på denne computer og kunne ikke indlæses. Sproget forbliver, som det er. Vælg {language} igen, når du har internetforbindelse; derefter virker det også offline.",
   "common.theme": "Farveskema",
   "editor.tool.adapter": "Adapter",
   "adapter.name": "Adapter",

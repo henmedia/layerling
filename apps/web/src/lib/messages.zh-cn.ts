@@ -22,6 +22,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "选择语言…",
   "common.languageShowAll": "显示全部",
   "common.languageDone": "完成",
+  "common.languageNotLoaded": "{language}尚未保存在这台电脑上，无法加载。语言保持不变。请在联网时再选择一次{language}；之后离线也能使用。",
   "common.theme": "主题",
   "theme.short.system": "系统",
   "theme.short.light": "浅色",

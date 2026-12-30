@@ -96,7 +96,7 @@ Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-a
 
 ### Adakah layerling berfungsi tanpa internet?
 
-Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi — sebaik sahaja salinan luar talian disimpan di latar belakang, kernel CAD turut disimpan pada komputer anda. Hanya set aksara Jepun dan Cina serta gambar panduan diambil apabila diperlukan.
+Ya, selepas lawatan pertama ia boleh dimulakan tanpa rangkaian, dan paling baik dipasang sebagai aplikasi — sebaik sahaja salinan luar talian disimpan di latar belakang, kernel CAD turut disimpan pada komputer anda. Hanya set aksara Jepun dan Cina serta gambar panduan diambil apabila diperlukan. Daripada bahasa antara muka, salinan luar talian mengandungi bahasa Inggeris dan bahasa yang anda gunakan di sini; pilih bahasa lain sekali semasa anda bersambung, dan ia juga berfungsi di luar talian.
 
 Lagi: [Memasang sebagai aplikasi](chapter:offline-and-install#installing-as-an-app)
 

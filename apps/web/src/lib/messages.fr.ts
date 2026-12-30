@@ -17,6 +17,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.languageChoose": "Choisir les langues…",
   "common.languageShowAll": "Tout afficher",
   "common.languageDone": "Terminé",
+  "common.languageNotLoaded": "{language} n'est pas encore enregistré sur cet ordinateur et n'a pas pu être chargé. La langue reste inchangée. Choisissez de nouveau {language} quand vous aurez une connexion internet ; ensuite, cela fonctionne aussi hors ligne.",
   "common.theme": "Thème",
   "theme.short.system": "Système",
   "theme.short.light": "Clair",

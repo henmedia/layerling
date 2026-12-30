@@ -96,7 +96,7 @@ Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako
 
 ### Czy layerling działa bez internetu?
 
-Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja — gdy kopia offline zapisze się w tle, na komputerze jest też jądro CAD. Dopiero w razie potrzeby pobierane są wyłącznie zestawy znaków japońskich i chińskich oraz ilustracje podręcznika.
+Tak, po pierwszej wizycie uruchamia się bez sieci, najlepiej zainstalowany jako aplikacja — gdy kopia offline zapisze się w tle, na komputerze jest też jądro CAD. Dopiero w razie potrzeby pobierane są wyłącznie zestawy znaków japońskich i chińskich oraz ilustracje podręcznika. Spośród języków interfejsu kopia offline zawiera angielski i te, których tu używasz; wybierz inny język raz, gdy masz połączenie, a będzie działał także offline.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja)
 

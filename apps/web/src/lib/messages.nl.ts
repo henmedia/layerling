@@ -17,6 +17,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "common.languageChoose": "Talen kiezen…",
   "common.languageShowAll": "Alles tonen",
   "common.languageDone": "Klaar",
+  "common.languageNotLoaded": "{language} is nog niet op deze computer opgeslagen en kon niet worden geladen. De taal blijft zoals die is. Kies {language} opnieuw als je een internetverbinding hebt; daarna werkt het ook offline.",
   "common.theme": "Thema",
   "theme.short.system": "Systeem",
   "theme.short.light": "Licht",

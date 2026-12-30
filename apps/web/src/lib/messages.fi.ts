@@ -14,6 +14,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "Valitse kielet…",
   "common.languageShowAll": "Näytä kaikki",
   "common.languageDone": "Valmis",
+  "common.languageNotLoaded": "{language} ei ole vielä tallennettuna tälle tietokoneelle, eikä sitä voitu ladata. Kieli pysyy ennallaan. Valitse {language} uudelleen, kun internetyhteys toimii; sen jälkeen se toimii myös ilman yhteyttä.",
   "common.theme": "Teema",
   "theme.short.system": "Järjestelmä",
   "theme.short.light": "Vaalea",

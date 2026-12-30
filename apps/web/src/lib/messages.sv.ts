@@ -13,6 +13,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "Välj språk…",
   "common.languageShowAll": "Visa alla",
   "common.languageDone": "Klar",
+  "common.languageNotLoaded": "{language} är inte sparat på den här datorn än och kunde inte laddas. Språket förblir som det är. Välj {language} igen när du har internetanslutning; därefter fungerar det även offline.",
   "common.theme": "Tema",
   "theme.short.system": "System",
   "theme.short.light": "Ljust",

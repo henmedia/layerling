@@ -14,6 +14,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "Pilih bahasa…",
   "common.languageShowAll": "Tunjukkan semua",
   "common.languageDone": "Selesai",
+  "common.languageNotLoaded": "{language} belum disimpan pada komputer ini dan tidak dapat dimuatkan. Bahasa kekal seperti sedia ada. Pilih {language} sekali lagi apabila anda mempunyai sambungan internet; selepas itu ia juga berfungsi di luar talian.",
   "common.theme": "Tema",
   "theme.short.system": "Sistem",
   "theme.short.light": "Cerah",

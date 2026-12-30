@@ -96,7 +96,7 @@ Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-apl
 
 ### Ali layerling deluje brez interneta?
 
-Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika.
+Da, po prvem obisku se zažene brez omrežja, najbolje nameščen kot aplikacija — ko je kopija brez povezave shranjena v ozadju, je na računalniku tudi jedro CAD. Šele ob potrebi se prenesejo le japonski in kitajski nabori znakov ter slike priročnika. Od jezikov vmesnika kopija brez povezave vsebuje angleščino in tiste, ki jih tu uporabljaš; drugega izberi enkrat, ko je povezava na voljo, pa bo deloval tudi brez nje.
 
 Več: [Namestitev kot aplikacije](chapter:offline-and-install#namestitev-kot-aplikacije)
 

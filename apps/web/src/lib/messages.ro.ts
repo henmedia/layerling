@@ -15,6 +15,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.languageChoose": "Alege limbile…",
   "common.languageShowAll": "Arată toate",
   "common.languageDone": "Gata",
+  "common.languageNotLoaded": "{language} nu este încă salvată pe acest computer și nu a putut fi încărcată. Limba rămâne cea actuală. Alege din nou {language} când ai conexiune la internet; după aceea funcționează și offline.",
   "common.theme": "Temă",
   "theme.short.system": "Sistem",
   "theme.short.light": "Deschisă",

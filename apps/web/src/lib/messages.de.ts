@@ -17,6 +17,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "common.languageChoose": "Sprachen auswählen …",
   "common.languageShowAll": "Alle anzeigen",
   "common.languageDone": "Fertig",
+  "common.languageNotLoaded": "{language} ist auf diesem Computer noch nicht gespeichert und konnte nicht geladen werden. Die Sprache bleibt, wie sie ist. Wähle {language} noch einmal, wenn du eine Internetverbindung hast; danach geht es auch ohne.",
   "common.theme": "Farbschema",
   "theme.short.system": "System",
   "theme.short.light": "Hell",

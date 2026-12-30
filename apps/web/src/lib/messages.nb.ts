@@ -14,6 +14,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "Velg språk…",
   "common.languageShowAll": "Vis alle",
   "common.languageDone": "Ferdig",
+  "common.languageNotLoaded": "{language} er ikke lagret på denne datamaskinen ennå og kunne ikke lastes inn. Språket blir som det er. Velg {language} på nytt når du har internettforbindelse; etter det virker det også uten nett.",
   "common.theme": "Tema",
   "theme.short.system": "System",
   "theme.short.light": "Lys",

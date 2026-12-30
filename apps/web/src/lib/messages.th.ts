@@ -14,6 +14,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "เลือกภาษา…",
   "common.languageShowAll": "แสดงทั้งหมด",
   "common.languageDone": "เสร็จสิ้น",
+  "common.languageNotLoaded": "{language} ยังไม่ได้บันทึกไว้ในคอมพิวเตอร์เครื่องนี้และโหลดไม่สำเร็จ ภาษาจะยังคงเดิม เลือก {language} อีกครั้งเมื่อเชื่อมต่ออินเทอร์เน็ต หลังจากนั้นจะใช้งานแบบออฟไลน์ได้ด้วย",
   "common.theme": "ธีม",
   "theme.short.system": "ตามระบบ",
   "theme.short.light": "สว่าง",

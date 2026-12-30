@@ -20,6 +20,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "Nyelvek kiválasztása…",
   "common.languageShowAll": "Mind megjelenítése",
   "common.languageDone": "Kész",
+  "common.languageNotLoaded": "{language}: ez a nyelv még nincs elmentve ezen a számítógépen, és nem sikerült betölteni. A nyelv változatlan marad. Amikor van internetkapcsolat, válaszd ki újra a(z) {language} nyelvet; utána offline is működik.",
   "common.theme": "Téma",
   "theme.short.system": "Rendszer",
   "theme.short.light": "Világos",

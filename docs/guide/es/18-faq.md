@@ -96,7 +96,7 @@ Más información: [Instalar como aplicación](chapter:offline-and-install#insta
 
 ### ¿Funciona layerling sin internet?
 
-Sí, después de la primera visita arranca sin red, mejor si está instalado como aplicación: en cuanto se guarda en segundo plano la copia sin conexión, el núcleo CAD también queda guardado en tu ordenador. Solo se descargan cuando hacen falta los juegos de caracteres japoneses y chinos y las imágenes de la guía.
+Sí, después de la primera visita arranca sin red, mejor si está instalado como aplicación: en cuanto se guarda en segundo plano la copia sin conexión, el núcleo CAD también queda guardado en tu ordenador. Solo se descargan cuando hacen falta los juegos de caracteres japoneses y chinos y las imágenes de la guía. De los idiomas de la interfaz, la copia sin conexión contiene el inglés y los que usas aquí; elige otro una vez mientras tengas conexión y también funcionará sin ella.
 
 Más información: [Instalar como aplicación](chapter:offline-and-install#instalar-como-aplicacion)
 

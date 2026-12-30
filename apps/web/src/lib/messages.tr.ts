@@ -14,6 +14,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "Dilleri seç…",
   "common.languageShowAll": "Tümünü göster",
   "common.languageDone": "Bitti",
+  "common.languageNotLoaded": "{language} bu bilgisayarda henüz kayıtlı değil ve yüklenemedi. Dil olduğu gibi kalıyor. İnternet bağlantınız olduğunda {language} dilini yeniden seçin; bundan sonra çevrimdışı da çalışır.",
   "common.theme": "Tema",
   "theme.short.system": "Sistem",
   "theme.short.light": "Açık",

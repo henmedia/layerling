@@ -31,6 +31,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.languageChoose": "בחירת שפות…",
   "common.languageShowAll": "הצג הכול",
   "common.languageDone": "סיום",
+  "common.languageNotLoaded": "{language} עדיין לא שמורה במחשב הזה ולא היה אפשר לטעון אותה. השפה נשארת כפי שהיא. בחרו שוב {language} כשיהיה חיבור לאינטרנט; לאחר מכן היא תעבוד גם בלי חיבור.",
   "common.theme": "ערכת נושא",
   "theme.short.system": "מערכת",
   "theme.short.light": "בהיר",

@@ -15,6 +15,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.languageChoose": "Вибрати мови…",
   "common.languageShowAll": "Показати всі",
   "common.languageDone": "Готово",
+  "common.languageNotLoaded": "{language}: цю мову ще не збережено на цьому комп’ютері, і завантажити її не вдалося. Мова залишається такою, як була. Виберіть {language} ще раз, коли буде підключення до інтернету; після цього вона працює й офлайн.",
   "common.theme": "Тема",
   "theme.short.system": "Системна",
   "theme.short.light": "Світла",

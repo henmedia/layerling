@@ -18,6 +18,7 @@ export const MESSAGES_EN = {
   "common.languageChoose": "Choose languages…",
   "common.languageShowAll": "Show all",
   "common.languageDone": "Done",
+  "common.languageNotLoaded": "{language} is not stored on this computer yet and could not be loaded. The language stays as it is. Choose {language} again when you have an internet connection; after that it also works offline.",
   "common.theme": "Theme",
   "theme.short.system": "System",
   "theme.short.light": "Light",

@@ -7,7 +7,7 @@ summary: Inicia o layerling como um programa normal, mesmo sem rede, e descobre 
 
 O layerling pode ser instalado como um programa normal. Passa então a ter um ícone e uma janela própria, sem barra de endereço. Após a primeira visita, inicia mesmo **sem internet**. Os teus projetos ficam guardados no teu computador. Vale a pena instalar: a aplicação arranca mais depressa, porque não tem de ser carregada de novo de cada vez, funciona sem internet e poupa o servidor. Não perdes nada, pois o layerling continua a avisar-te quando sai uma nova versão. Isto também protege os teus projetos: o Safari no Mac, no iPhone e no iPad apaga os dados armazenados de um site que não seja visitado durante sete dias, mas não os de uma aplicação instalada.
 
-Na primeira vez, o layerling guarda a sua cópia offline (cerca de 100 MB) em segundo plano. Assim que estiver concluída, aparece um cartão no canto inferior direito com {{ui:offlineReady.title}}. Aguarda por ele antes de te desligares pela primeira vez.
+Na primeira vez, o layerling guarda a sua cópia offline (cerca de 100 MB) em segundo plano. Assim que estiver concluída, aparece um cartão no canto inferior direito com {{ui:offlineReady.title}}. Aguarda por ele antes de te desligares pela primeira vez. Dos idiomas da interface, a cópia offline contém o inglês e os que usas aqui; escolhe outro uma vez enquanto tiveres ligação, e também funciona offline.
 
 Na página inicial, surge uma sugestão com {{ui:installHint.install}} se o teu navegador suportar esta opção. Caso contrário:
 

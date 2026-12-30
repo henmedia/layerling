@@ -14,6 +14,8 @@ import {
 export { DEFAULT_LANGUAGE, LANGUAGE_INFO, LANGUAGES, isLanguage, languageFromTag };
 export type { Language };
 export const LANGUAGE_STORAGE_KEY = "layerling.language";
+/** Sent to the window with the language as its detail when its sentences could not be fetched and the old one stays. */
+export const LANGUAGE_NOT_LOADED_EVENT = "layerling:language-not-loaded";
 
 /** Each language's own name, for the language list. */
 export const LANGUAGE_NAMES: Record<Language, string> = Object.fromEntries(
@@ -112,37 +114,40 @@ export function createCatalogueStore(
   };
 }
 
-/** Fetching a further language: one line per language that is not built in, `() => import("@/lib/messages.xx").then((module) => module.MESSAGES_XX)`. */
+/**
+ * Fetching a further language: one line per language that is not built in, `() => import("@/lib/messages.xx").then((module) => module.MESSAGES_XX)`.
+ * The name of its file ("language-xx") tells the service worker which language it is (scripts/generate-service-worker.mjs).
+ */
 const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
-  de: () => import("@/lib/messages.de").then((module) => module.MESSAGES_DE),
-  cs: () => import("@/lib/messages.cs").then((module) => module.MESSAGES_CS),
-  nl: () => import("@/lib/messages.nl").then((module) => module.MESSAGES_NL),
-  nb: () => import("@/lib/messages.nb").then((module) => module.MESSAGES_NB),
-  da: () => import("@/lib/messages.da").then((module) => module.MESSAGES_DA),
-  es: () => import("@/lib/messages.es").then((module) => module.MESSAGES_ES),
-  fr: () => import("@/lib/messages.fr").then((module) => module.MESSAGES_FR),
-  ms: () => import("@/lib/messages.ms").then((module) => module.MESSAGES_MS),
+  de: () => import(/* webpackChunkName: "language-de" */ "@/lib/messages.de").then((module) => module.MESSAGES_DE),
+  cs: () => import(/* webpackChunkName: "language-cs" */ "@/lib/messages.cs").then((module) => module.MESSAGES_CS),
+  nl: () => import(/* webpackChunkName: "language-nl" */ "@/lib/messages.nl").then((module) => module.MESSAGES_NL),
+  nb: () => import(/* webpackChunkName: "language-nb" */ "@/lib/messages.nb").then((module) => module.MESSAGES_NB),
+  da: () => import(/* webpackChunkName: "language-da" */ "@/lib/messages.da").then((module) => module.MESSAGES_DA),
+  es: () => import(/* webpackChunkName: "language-es" */ "@/lib/messages.es").then((module) => module.MESSAGES_ES),
+  fr: () => import(/* webpackChunkName: "language-fr" */ "@/lib/messages.fr").then((module) => module.MESSAGES_FR),
+  ms: () => import(/* webpackChunkName: "language-ms" */ "@/lib/messages.ms").then((module) => module.MESSAGES_MS),
   // Polish is a separate chunk: only browsers that pick Polish download it.
-  pl: () => import("@/lib/messages.pl").then((module) => module.MESSAGES_PL),
-  "pt-br": () => import("@/lib/messages.pt-br").then((module) => module.MESSAGES_PT_BR),
-  "pt-pt": () => import("@/lib/messages.pt-pt").then((module) => module.MESSAGES_PT_PT),
+  pl: () => import(/* webpackChunkName: "language-pl" */ "@/lib/messages.pl").then((module) => module.MESSAGES_PL),
+  "pt-br": () => import(/* webpackChunkName: "language-pt-br" */ "@/lib/messages.pt-br").then((module) => module.MESSAGES_PT_BR),
+  "pt-pt": () => import(/* webpackChunkName: "language-pt-pt" */ "@/lib/messages.pt-pt").then((module) => module.MESSAGES_PT_PT),
   // Russian is a separate chunk as well: the fork adds it, the author has no Russian.
-  ru: () => import("@/lib/messages.ru").then((module) => module.MESSAGES_RU),
-  uk: () => import("@/lib/messages.uk").then((module) => module.MESSAGES_UK),
-  ro: () => import("@/lib/messages.ro").then((module) => module.MESSAGES_RO),
-  sl: () => import("@/lib/messages.sl").then((module) => module.MESSAGES_SL),
-  sv: () => import("@/lib/messages.sv").then((module) => module.MESSAGES_SV),
-  fi: () => import("@/lib/messages.fi").then((module) => module.MESSAGES_FI),
-  tr: () => import("@/lib/messages.tr").then((module) => module.MESSAGES_TR),
-  hu: () => import("@/lib/messages.hu").then((module) => module.MESSAGES_HU),
-  it: () => import("@/lib/messages.it").then((module) => module.MESSAGES_IT),
-  he: () => import("@/lib/messages.he").then((module) => module.MESSAGES_HE),
-  ar: () => import("@/lib/messages.ar").then((module) => module.MESSAGES_AR),
-  ja: () => import("@/lib/messages.ja").then((module) => module.MESSAGES_JA),
-  th: () => import("@/lib/messages.th").then((module) => module.MESSAGES_TH),
-  ko: () => import("@/lib/messages.ko").then((module) => module.MESSAGES_KO),
-  "zh-cn": () => import("@/lib/messages.zh-cn").then((module) => module.MESSAGES_ZH_CN),
-  "zh-tw": () => import("@/lib/messages.zh-tw").then((module) => module.MESSAGES_ZH_TW),
+  ru: () => import(/* webpackChunkName: "language-ru" */ "@/lib/messages.ru").then((module) => module.MESSAGES_RU),
+  uk: () => import(/* webpackChunkName: "language-uk" */ "@/lib/messages.uk").then((module) => module.MESSAGES_UK),
+  ro: () => import(/* webpackChunkName: "language-ro" */ "@/lib/messages.ro").then((module) => module.MESSAGES_RO),
+  sl: () => import(/* webpackChunkName: "language-sl" */ "@/lib/messages.sl").then((module) => module.MESSAGES_SL),
+  sv: () => import(/* webpackChunkName: "language-sv" */ "@/lib/messages.sv").then((module) => module.MESSAGES_SV),
+  fi: () => import(/* webpackChunkName: "language-fi" */ "@/lib/messages.fi").then((module) => module.MESSAGES_FI),
+  tr: () => import(/* webpackChunkName: "language-tr" */ "@/lib/messages.tr").then((module) => module.MESSAGES_TR),
+  hu: () => import(/* webpackChunkName: "language-hu" */ "@/lib/messages.hu").then((module) => module.MESSAGES_HU),
+  it: () => import(/* webpackChunkName: "language-it" */ "@/lib/messages.it").then((module) => module.MESSAGES_IT),
+  he: () => import(/* webpackChunkName: "language-he" */ "@/lib/messages.he").then((module) => module.MESSAGES_HE),
+  ar: () => import(/* webpackChunkName: "language-ar" */ "@/lib/messages.ar").then((module) => module.MESSAGES_AR),
+  ja: () => import(/* webpackChunkName: "language-ja" */ "@/lib/messages.ja").then((module) => module.MESSAGES_JA),
+  th: () => import(/* webpackChunkName: "language-th" */ "@/lib/messages.th").then((module) => module.MESSAGES_TH),
+  ko: () => import(/* webpackChunkName: "language-ko" */ "@/lib/messages.ko").then((module) => module.MESSAGES_KO),
+  "zh-cn": () => import(/* webpackChunkName: "language-zh-cn" */ "@/lib/messages.zh-cn").then((module) => module.MESSAGES_ZH_CN),
+  "zh-tw": () => import(/* webpackChunkName: "language-zh-tw" */ "@/lib/messages.zh-tw").then((module) => module.MESSAGES_ZH_TW),
 };
 
 const catalogues = createCatalogueStore({ en: MESSAGES_EN }, LOADERS);
@@ -253,6 +258,9 @@ export function setLanguage(language: Language, persist = true): Promise<void> {
         requested = current;
         if (typeof document !== "undefined") {
           document.documentElement.lang = LANGUAGE_INFO[current].htmlLang;
+        }
+        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+          window.dispatchEvent(new CustomEvent(LANGUAGE_NOT_LOADED_EVENT, { detail: language }));
         }
       }
     });

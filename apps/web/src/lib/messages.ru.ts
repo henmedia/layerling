@@ -28,6 +28,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.languageChoose": "Выбрать языки…",
   "common.languageShowAll": "Показать все",
   "common.languageDone": "Готово",
+  "common.languageNotLoaded": "{language}: этот язык ещё не сохранён на этом компьютере, и загрузить его не удалось. Язык остаётся прежним. Выберите {language} ещё раз, когда будет подключение к интернету; после этого он работает и офлайн.",
   "common.theme": "Тема",
   "theme.short.system": "Системная",
   "theme.short.light": "Светлая",

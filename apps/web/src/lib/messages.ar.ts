@@ -27,6 +27,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "common.languageChoose": "اختيار اللغات…",
   "common.languageShowAll": "عرض الكل",
   "common.languageDone": "تم",
+  "common.languageNotLoaded": "لم تُحفظ {language} على هذا الحاسوب بعد وتعذّر تحميلها. تبقى اللغة كما هي. اختر {language} مرة أخرى عندما يتوفر اتصال بالإنترنت؛ وبعد ذلك تعمل أيضًا دون اتصال.",
   "common.theme": "نظام الألوان",
   "theme.short.system": "النظام",
   "theme.short.light": "فاتح",

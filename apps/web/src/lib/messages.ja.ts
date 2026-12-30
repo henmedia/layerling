@@ -22,6 +22,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "common.languageChoose": "言語を選ぶ…",
   "common.languageShowAll": "すべて表示",
   "common.languageDone": "完了",
+  "common.languageNotLoaded": "{language}はまだこのコンピューターに保存されていないため、読みこめませんでした。言語は今のままです。インターネットにつながっているときに、もう一度{language}を選んでください。そのあとはオフラインでも使えます。",
   "common.theme": "テーマ",
   "theme.short.system": "システム",
   "theme.short.light": "ライト",
