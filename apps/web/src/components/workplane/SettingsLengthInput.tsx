@@ -49,8 +49,8 @@ export function formatSettingsLength(
     const fraction = formatFractionalInches(shown);
     if (fraction !== "0" || Math.abs(shown) < 0.5e-6) return fraction;
   }
-  const formatted = formatMeasurementNumber(shown, workspace.accuracy);
-  return options.trimTrailingZeros ? trimDecimalZeros(formatted) : formatted;
+  // Without trailing zeros it is shown as it is kept: a snap of 19.0625 mm or a play of 0.125 mm is not rounded.
+  return options.trimTrailingZeros ? trimDecimalZeros(shown.toFixed(6)) : formatMeasurementNumber(shown, workspace.accuracy);
 }
 
 /**

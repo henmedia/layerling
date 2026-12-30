@@ -530,7 +530,7 @@ export function customSnapGridLabel(
 ): string | null {
   const parsed = parseCustomSnapGrid(value);
   if (!parsed) return null;
-  const fallbackSize = workspace ? formatLengthWithUnit(parsed.size, workspace) : `${parsed.size} mm`;
+  const fallbackSize = workspace ? formatLengthWithUnit(parsed.size, { ...workspace, accuracy: 4 as MeasurementAccuracy }) : `${parsed.size} mm`;
   const name = customGrids.find((grid) => grid.size === parsed.size)?.name.trim() || fallbackSize;
   // Used whole, a grid carries its name alone: "10 mm", not "1 × 10 mm" (#329).
   if (parsed.divisor === 1) return name;
