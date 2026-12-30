@@ -99,7 +99,7 @@ Kattints az {{ui:editor.export}} gombra, vagy nyomd meg a [[Ctrl]]+[[E]] billent
 
 Ha az ablak eltakar valamit, húzd a címsoránál fogva máshová; az Importálás és a Mellékletek ablaka ugyanígy mozgatható. Egy dupla kattintás a címsoron visszateszi a helyére.
 
-![Az exportálási ablak az STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL és 2D formátummal.](shot:export-panel)
+![Az exportálási ablak az LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG és 2D formátummal.](shot:export-panel)
 
 Felül van a fájlnév, alatta választod ki a formátumot. A javasolt név a tervé; ha egy saját nevű tárgyasztal van kiválasztva, akkor annak a tárgyasztalnak a neve; ha több test közül egy saját nevűt exportálsz, akkor annak a testnek a neve. Ha valami ki van jelölve, csak a kijelölés exportálódik, különben a teljes terv. Ha a kijelölés látható részeket hagy ki, az ablakban egy megjegyzés ezt egyértelműen jelzi, és az {{ui:export.selectAll}} egy kattintással mindent kijelöl, ami látható. Amint a fájl kiíródott, az ablak magától bezárul; ha az exportálás nem sikerül, az üzenettel együtt nyitva marad.
 

@@ -99,7 +99,7 @@ Ekler diğer her şey gibi tasarımla birlikte kaydedilir: tarayıcıda, bir LYL
 
 Pencere bir şeyi kapatıyorsa başlık çubuğundan tutup başka bir yere sürükleyin; İçe Aktar ve Ekler pencereleri de aynı şekilde taşınır. Başlık çubuğuna çift tıklamak pencereyi eski yerine döndürür.
 
-![STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL ve 2D biçimlerini içeren dışa aktarma penceresi.](shot:export-panel)
+![LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG ve 2D biçimlerini içeren dışa aktarma penceresi.](shot:export-panel)
 
 En üstte dosya adı yer alır, altında ise biçimi seçersiniz. Önerilen ad tasarımın adıdır; adlandırılmış tek bir baskı tablası seçilmişse o tablanın adıdır; birden fazla gövdeden yalnızca biri dışa aktarılıyorsa ve o gövdenin kendi adı varsa, bu ad kullanılır. Bir seçim yapılmışsa yalnızca seçili olanlar, aksi halde tüm tasarım dışa aktarılır. Seçim, görünür parçaların bir kısmını dışarıda bırakıyorsa penceredeki bir not bunu açıkça belirtir ve {{ui:export.selectAll}} tek tıkla görünür her şeyi seçer. Dosya yazıldığında pencere kendiliğinden kapanır; dışa aktarma başarısız olursa hata mesajıyla açık kalır.
 

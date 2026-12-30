@@ -99,7 +99,7 @@ Fă clic pe {{ui:editor.export}} sau apasă [[Ctrl]]+[[E]].
 
 Dacă fereastra acoperă ceva, trage-o de bara de titlu într-un alt loc; ferestrele Import și Atașamente se mută la fel. Un dublu clic pe bara de titlu o aduce la loc.
 
-![Fereastra de export cu formatele STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL și 2D.](shot:export-panel)
+![Fereastra de export cu formatele LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG și 2D.](shot:export-panel)
 
 Sus se află numele fișierului, sub el alegi formatul. Numele propus este cel al proiectului; când este aleasă o platformă cu nume propriu, se folosește numele platformei; când se exportă un singur corp dintre mai multe și acesta are un nume propriu, se folosește numele corpului. Dacă ai selectat ceva, se exportă doar selecția, altfel întregul proiect. Dacă selecția lasă deoparte piese vizibile, o notă din fereastră spune asta pe față, iar {{ui:export.selectAll}} selectează dintr-un clic tot ce este vizibil. După ce fișierul a fost scris, fereastra se închide singură; dacă exportul eșuează, fereastra rămâne deschisă, cu mesajul de eroare.
 

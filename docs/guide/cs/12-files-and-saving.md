@@ -99,7 +99,7 @@ Použijte {{ui:editor.export}} nebo [[Ctrl]]+[[E]].
 
 Pokud okno něco zakrývá, přetáhněte ho za záhlaví na jiné místo; stejně se přesouvají okna Import a Přílohy. Dvojklik na záhlaví ho vrátí zpět.
 
-![Exportní okno s formáty STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL a 2D.](shot:export-panel)
+![Exportní okno s formáty LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG a 2D.](shot:export-panel)
 
 Nahoře je název souboru, pod ním formát. Navržený název je název projektu; je-li zvolena jedna pojmenovaná tisková podložka, je to název této podložky; exportuje-li se z více těles jedno s vlastním názvem, je to název tohoto tělesa. Je-li něco vybráno, exportuje se jen výběr, jinak celý projekt. Pokud výběr vynechává viditelné části, okno na to upozorní. {{ui:export.selectAll}} vybere vše viditelné. Úspěšný export okno zavře; při chybě zůstane otevřené s hlášením.
 

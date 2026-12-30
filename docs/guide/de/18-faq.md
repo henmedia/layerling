@@ -488,6 +488,14 @@ Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils
 
 Mehr dazu: [Muster: Reihe und Kreis](chapter:select-and-arrange#muster-reihe-und-kreis)
 
+### Wie teile ich ein Teil in mehr als zwei Stücke?
+
+Wähle das Teil aus, öffne {{ui:split.title}}, bleib bei {{ui:split.modeSplit}} und stelle {{ui:split.pieces}} auf eine Zahl von 2 bis 10. Alle Schnitte entstehen auf einmal in gleichen Abständen, und jeder bekommt die eingestellten Verbinder. Ist das Teil zu groß für deinen Drucker, nimm stattdessen {{ui:split.modeFit}}: Das schneidet in X, Y und Z zugleich, in so wenige Stücke, wie auf die Druckplatte passen.
+
+Bei mehr als zwei Stücken lassen sich die Schnitte nicht einzeln platzieren. Für Schnitte an eigenen Stellen lass {{ui:split.pieces}} auf 2 und teile, wähle dann das Stück aus, das du weiter teilen willst, und teile es an der nächsten Stelle.
+
+Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
+
 ### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
 
 Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} und {{ui:split.connectors.snaps}} sitzen Zapfen, Kragen, Feder oder Finnen immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung, Nut oder Schlitz in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt. Ein Schwalbenschwanz tauscht sie bei einem Schnitt von selbst, wenn die Minus-Hälfte für mehr seiner Nuten Platz hat als die Plus-Hälfte, etwa bei einem Teil, das nur auf einer Seite des Schnitts verdickt ist; so behält jeder Schnitt seine Leisten.

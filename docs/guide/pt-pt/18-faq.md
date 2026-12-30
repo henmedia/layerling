@@ -488,6 +488,14 @@ Um padrão circular roda as cópias em torno de um centro, e a distância da pe�
 
 Mais informações: [Padrões: fileira e círculo](chapter:select-and-arrange#patterns-row-and-circle)
 
+### Como divido uma peça em mais de duas partes?
+
+Seleciona a peça, abre {{ui:split.title}}, mantém-te em {{ui:split.modeSplit}} e define {{ui:split.pieces}} para um número de 2 a 10. Todos os cortes são feitos de uma vez e à mesma distância, e cada um recebe os conectores que definiste. Se a peça for grande demais para a tua impressora, escolhe antes {{ui:split.modeFit}}: corta em X, Y e Z ao mesmo tempo, no menor número de partes que cabem na base.
+
+Com mais de duas partes não podes colocar cada corte à mão. Para cortes nas tuas próprias posições, deixa {{ui:split.pieces}} em 2 e divide; depois seleciona a parte que queres cortar outra vez e divide-a no sítio seguinte.
+
+Mais informações: [Dividir](chapter:solids-and-holes#dividir)
+
 ### Como escolho qual metade de uma divisão recebe os pinos?
 
 Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} e {{ui:split.connectors.snaps}}, os pinos, o rebordo, a lingueta ou as aletas ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo, o rasgo ou a ranhura vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades trocam os papéis sem mover o corte. Uma cauda de andorinha troca os papéis sozinha num corte em que a metade com o sinal de menos tem espaço para mais sulcos do que a metade com o sinal de mais, como numa peça engrossada só de um lado do corte; assim cada corte mantém as suas línguas.

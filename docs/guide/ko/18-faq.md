@@ -488,6 +488,14 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히: [패턴: 행과 원형](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 부품을 세 조각 이상으로 분할하려면 어떻게 하나요?
+
+부품을 선택하고 {{ui:split.title}}을 연 다음, {{ui:split.modeSplit}}을 유지한 채 {{ui:split.pieces}}를 2에서 10 사이의 숫자로 설정하세요. 모든 절단이 일정한 간격으로 한 번에 이루어지며, 각 절단에 설정한 연결부가 적용됩니다. 부품이 프린터보다 크다면 대신 {{ui:split.modeFit}}를 선택하세요. X, Y, Z 축을 한꺼번에 잘라 플레이트에 들어가는 최소한의 조각 수로 나눕니다.
+
+세 조각 이상일 때는 각 절단 위치를 직접 지정할 수 없습니다. 원하는 위치에서 자르려면 {{ui:split.pieces}}를 2로 두고 분할한 뒤, 다시 자를 조각을 선택해 다음 위치에서 분할하세요.
+
+자세히 보기: [분할](chapter:solids-and-holes#splitting)
+
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?
 
 {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}}, {{ui:split.connectors.snaps}}에서는 핀, 턱, 혀 또는 날개가 항상 절단 평면 화살표 뒤쪽 절반(마이너스 쪽)에 생기고 구멍, 홈, 장부 홈 또는 슬롯은 화살표가 가리키는 절반(플러스 쪽)에 파입니다. {{ui:split.title}} 창에서 {{ui:split.swapSides}}를 클릭하면 절단 위치를 옮기지 않고 평면만 제자리에서 180° 뒤집혀 두 절반의 역할이 바뀝니다. 도브테일은 마이너스 쪽 절반에 플러스 쪽보다 홈을 더 많이 낼 수 있는 절단에서는 스스로 역할을 바꿉니다. 절단면 한쪽만 두껍게 만든 부품이 그런 경우이며, 이렇게 해서 모든 절단이 텅을 유지합니다.

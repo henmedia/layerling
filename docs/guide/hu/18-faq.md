@@ -488,6 +488,14 @@ A körminta a másolatokat egy középpont körül forgatja, és a darab távols
 
 Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-es-koer)
 
+### Hogyan vághatok kettőnél több darabra egy alkatrészt?
+
+Jelöld ki a darabot, nyisd meg a {{ui:split.title}} ablakot, maradj a {{ui:split.modeSplit}} módban, és állítsd a {{ui:split.pieces}} mezőt 2 és 10 közötti számra. Minden vágás egyszerre, egyenlő távolságra készül el, és mindegyik megkapja a beállított kötéseket. Ha az alkatrész túl nagy a nyomtatódhoz, válaszd helyette a {{ui:split.modeFit}} módot: az X, Y és Z irányban egyszerre vág, a lehető legkevesebb, még a lapra elférő darabra.
+
+Kettőnél több darabnál nem tudod kézzel elhelyezni az egyes vágásokat. Saját helyeken történő vágásokhoz hagyd a {{ui:split.pieces}} értékét 2-n és vágd el, majd jelöld ki azt a darabot, amelyet tovább akarsz vágni, és vágd el a következő helyen.
+
+Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
+
 ### Hogyan választhatom ki, hogy kettévágáskor melyik fél kapja a csapokat?
 
 A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} és {{ui:split.connectors.snaps}} kötéseknél a dugók, a perem, a csapnyelv vagy az uszonyok mindig a vágósík nyila mögötti félre (a mínusz félre) kerülnek, a furatok, a mélyedés, a horony vagy a rés pedig arra a félre, amerre a nyíl mutat (a plusz félre). Kattints a {{ui:split.swapSides}} gombra a {{ui:split.title}} ablakban a sík 180°-os helybeni megfordításához — a két fél szerepet cserél anélkül, hogy a vágás elmozdulna. A fecskefark magától felcseréli őket annál a vágásnál, ahol a mínuszos félben több hornyának van hely, mint a pluszos félben, például egy, a vágás csak egyik oldalán megvastagított alkatrésznél; így minden vágás megtartja a nyelveit.

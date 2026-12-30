@@ -488,6 +488,14 @@ Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środ
 
 Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
+### Jak podzielić element na więcej niż dwie części?
+
+Zaznacz element, otwórz {{ui:split.title}}, zostań przy {{ui:split.modeSplit}} i ustaw {{ui:split.pieces}} na liczbę od 2 do 10. Wszystkie cięcia powstaną naraz w równych odstępach, a każde otrzyma ustawione łączniki. Jeśli element jest za duży dla twojej drukarki, wybierz zamiast tego {{ui:split.modeFit}}: tnie naraz w X, Y i Z na możliwie najmniej części mieszczących się na płycie.
+
+Przy więcej niż dwóch częściach nie można ustawić każdego cięcia ręcznie. Aby wykonać cięcia we własnych miejscach, zostaw {{ui:split.pieces}} na 2 i podziel, a następnie zaznacz część, którą chcesz rozciąć dalej, i podziel ją w kolejnym miejscu.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Jak wybrać, która połowa po podziale dostanie kołki?
 
 Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} i {{ui:split.connectors.snaps}} kołki, kołnierz, pióro lub żeberka zawsze znajdują się na połowie za strzałką płaszczyzny cięcia (połowie minus), a otwory, wycięcie, wpust lub szczelina w połowie, na którą wskazuje strzałka (połowie plus). Kliknij {{ui:split.swapSides}} w oknie {{ui:split.title}}, aby obrócić płaszczyznę o 180° w miejscu — połowy zamienią się rolami bez przesuwania cięcia. Jaskółczy ogon sam je zamienia przy cięciu, w którym połowa z minusem ma miejsce na więcej jego rowków niż połowa z plusem, jak w części pogrubionej tylko po jednej stronie cięcia; dzięki temu każde cięcie zachowuje swoje wpusty.

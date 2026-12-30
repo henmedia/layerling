@@ -488,6 +488,14 @@ Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o
 
 Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#patterns-row-and-circle)
 
+### Bir parçayı ikiden fazla parçaya nasıl bölerim?
+
+Parçayı seçin, {{ui:split.title}} penceresini açın, {{ui:split.modeSplit}} seçeneğinde kalın ve {{ui:split.pieces}} değerini 2 ile 10 arasında bir sayıya ayarlayın. Tüm kesimler eşit aralıklarla tek seferde yapılır ve her biri ayarladığınız birleştiricileri alır. Parça yazıcınız için çok büyükse bunun yerine {{ui:split.modeFit}} seçeneğini seçin: X, Y ve Z yönlerinde aynı anda keserek tablaya sığacak en az sayıda parçaya böler.
+
+İkiden fazla parçada her kesimi elle yerleştiremezsiniz. Kendi belirlediğiniz yerlerden kesmek için {{ui:split.pieces}} değerini 2'de bırakıp bölün, ardından tekrar kesmek istediğiniz parçayı seçip bir sonraki yerden bölün.
+
+Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
 
 {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} ve {{ui:split.connectors.snaps}} ile pimler, dudak, dil veya kanatçıklar her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk, oluk veya yarık ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir. Kırlangıç kuyruğu, eksi yarının artı yarıdan daha çok oluğa yer verdiği bir kesimde, örneğin kesimin yalnızca bir yanında kalınlaştırılmış bir parçada, rolleri kendiliğinden değiştirir; böylece her kesim dillerini korur.

@@ -488,6 +488,14 @@ Un model circular rotește copiile în jurul unui centru, iar distanța piesei f
 
 Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
 
+### Cum împart o piesă în mai mult de două bucăți?
+
+Selectează piesa, deschide {{ui:split.title}}, rămâi pe {{ui:split.modeSplit}} și setează {{ui:split.pieces}} la un număr de la 2 la 10. Toate tăieturile se fac deodată, la distanțe egale, și fiecare primește conectorii pe care i-ai ales. Dacă piesa este prea mare pentru imprimanta ta, alege în schimb {{ui:split.modeFit}}: taie în X, Y și Z deodată, în cât mai puține bucăți care încap pe platformă.
+
+Cu mai mult de două bucăți nu poți așeza fiecare tăietură manual. Pentru tăieturi în locurile dorite de tine, lasă {{ui:split.pieces}} la 2 și împarte, apoi selectează bucata pe care vrei s-o tai din nou și împarte-o în locul următor.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
 ### Cum aleg ce jumătate a unei divizări primește știfturile?
 
 La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} și {{ui:split.connectors.snaps}}, cepurile, buza, pana sau lamelele stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul, canalul sau fanta intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura. O coadă de rândunică le schimbă singură la o tăietură în care jumătatea cu minus are loc pentru mai multe șanțuri decât jumătatea cu plus, ca la o piesă îngroșată doar pe o parte a tăieturii; așa fiecare tăietură își păstrează limbile.

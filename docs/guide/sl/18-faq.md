@@ -488,6 +488,14 @@ Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa 
 
 Več: [Polja: vrsta in krog](chapter:select-and-arrange#polja-vrsta-in-krog)
 
+### Kako razdelim del na več kot dva kosa?
+
+Izberi del, odpri {{ui:split.title}}, ostani na {{ui:split.modeSplit}} in nastavi {{ui:split.pieces}} na število od 2 do 10. Vsi rezi nastanejo naenkrat v enakih razmikih in vsak dobi nastavljene spojke. Če je del prevelik za tvoj tiskalnik, namesto tega izberi {{ui:split.modeFit}}: ta reže v X, Y in Z hkrati, v čim manj kosov, ki gredo na ploščo.
+
+Pri več kot dveh kosih vsakega reza ne moreš postaviti ročno. Za reze na lastnih mestih pusti {{ui:split.pieces}} na 2 in razdeli, nato izberi kos, ki ga želiš še naprej rezati, in ga razdeli na naslednjem mestu.
+
+Več: [Rezanje](chapter:solids-and-holes#rezanje)
+
 ### Kako izberem, katera polovica pri rezanju dobi čepe?
 
 Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} in {{ui:split.connectors.snaps}} stojijo čepi, rob, pero ali rebra vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev, utor ali reža pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza. Lastovičji rep ju pri rezu zamenja sam, kadar ima polovica z minusom prostor za več njegovih utorov kot polovica s plusom, na primer pri delu, odebeljenem le na eni strani reza; tako vsak rez obdrži svoje jezike.

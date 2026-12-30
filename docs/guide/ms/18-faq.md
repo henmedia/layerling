@@ -488,6 +488,14 @@ Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagia
 
 Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-circle)
 
+### Bagaimanakah cara membahagikan bahagian kepada lebih daripada dua kepingan?
+
+Pilih bahagian itu, buka {{ui:split.title}}, kekal pada {{ui:split.modeSplit}} dan tetapkan {{ui:split.pieces}} kepada nombor dari 2 hingga 10. Semua potongan dibuat serentak dengan jarak yang sekata, dan setiap satunya mendapat penyambung yang anda tetapkan. Jika bahagian itu terlalu besar untuk pencetak anda, pilih {{ui:split.modeFit}} sebaliknya: ia memotong dalam X, Y dan Z serentak kepada bilangan kepingan paling sedikit yang muat pada platform.
+
+Dengan lebih daripada dua kepingan, anda tidak boleh meletakkan setiap potongan secara manual. Untuk potongan pada kedudukan pilihan anda sendiri, biarkan {{ui:split.pieces}} pada 2 dan pisahkan, kemudian pilih kepingan yang ingin dipotong lagi dan pisahkan di tempat seterusnya.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
 
 Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} dan {{ui:split.connectors.snaps}}, pasak, bibir, lidah atau sirip sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk, alur atau slot berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan. Ekor merpati menukarnya sendiri bagi potongan yang separuh bertanda tolaknya ada ruang untuk lebih banyak alur berbanding separuh bertanda tambah, seperti pada bahagian yang ditebalkan di satu sisi potongan sahaja, supaya setiap potongan mengekalkan lidahnya.

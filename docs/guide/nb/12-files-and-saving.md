@@ -99,7 +99,7 @@ Klikk på {{ui:editor.export}} eller trykk på [[Ctrl]]+[[E]].
 
 Hvis vinduet dekker over noe, drar du det etter tittellinjen til et annet sted; vinduene for import og vedlegg flyttes på samme måte. Et dobbeltklikk på tittellinjen setter det tilbake.
 
-![Eksportvinduet med formatene STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL og 2D.](shot:export-panel)
+![Eksportvinduet med formatene LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG og 2D.](shot:export-panel)
 
 Øverst står filnavnet, og nedenfor velger du formatet. Det foreslåtte navnet er designets navn; når én navngitt utskriftsplate er valgt, er det platens navn; når ett legeme blant flere eksporteres og har et eget navn, foreslås navnet til det legemet. Når noe er valgt, eksporteres bare utvalget, ellers hele designet. Hvis utvalget utelater synlige deler, sier en merknad i vinduet det rett ut, og {{ui:export.selectAll}} velger alt som er synlig med ett klikk. Så snart filen er skrevet, lukker vinduet seg av seg selv; hvis eksporten mislykkes, blir det stående åpent med meldingen.
 

@@ -488,6 +488,14 @@ Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til cen
 
 Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
 
+### Hvordan deler jeg en del i mere end to stykker?
+
+Vælg delen, åbn {{ui:split.title}}, bliv på {{ui:split.modeSplit}}, og sæt {{ui:split.pieces}} til et tal fra 2 til 10. Alle snit laves på én gang med lige stor afstand, og hvert snit får de samlinger, du har valgt. Er delen for stor til din printer, vælg {{ui:split.modeFit}} i stedet: den skærer i X, Y og Z på én gang i så få stykker, som der kan være på pladen.
+
+Ved mere end to stykker kan du ikke placere hvert snit i hånden. Vil du have snit på dine egne steder, lader du {{ui:split.pieces}} stå på 2 og deler, vælger derefter det stykke, du vil dele igen, og deler det på det næste sted.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvordan vælger jeg, hvilken halvdel af en deling der får tapperne?
 
 Ved {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}}, {{ui:split.connectors.dovetail}} og {{ui:split.connectors.snaps}} sidder tapperne, kanten, fjer eller finner altid på halvdelen bag snitplanets pil (minushalvdelen), og hullerne, fordybningen, noten eller slidsen i den halvdel, pilen peger mod (plushalvdelen). Klik på {{ui:split.swapSides}} i vinduet {{ui:split.title}} for at vende planet 180° på stedet — så bytter halvdelene roller uden at flytte snittet. En svalehale bytter dem selv ved et snit, hvor minus-halvdelen har plads til flere af dens noter end plus-halvdelen, som ved en del, der er gjort tykkere på den ene side af snittet; så beholder hvert snit sine tunger.
