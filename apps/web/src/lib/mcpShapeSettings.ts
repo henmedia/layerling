@@ -575,7 +575,7 @@ export function mcpFootprintSizePatch(target: WorkplaneShape, patch: Partial<Wor
   if (target.kind === "cone" && sizeGiven && typeof patch.baseRadius === "number" && patch.baseRadius > 0 && patch.baseRadius !== target.baseRadius) {
     const diameter = patch.baseRadius * 2;
     const roundRequest = patch.depth === undefined || (patch.width !== undefined && Math.abs(patch.width - patch.depth) < 1e-6);
-    const nextDepth = roundRequest ? diameter : patch.depth;
+    const nextDepth = roundRequest || patch.depth === undefined ? diameter : patch.depth;
     return {
       width: diameter,
       ...(roundRequest ? { depth: diameter } : {}),
