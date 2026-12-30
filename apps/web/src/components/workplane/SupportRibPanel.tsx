@@ -4,7 +4,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
@@ -56,7 +56,7 @@ export function SupportRibPanel({
     : problem
       ? t(problem as MessageKey)
       : plan
-        ? t("supportRib.ready", { height: length(plan.height), count: plan.bridges.length, spacing: length(Math.max(1, Math.round(settings.bridgeSpacing / settings.layerHeight)) * settings.layerHeight) })
+        ? tPlural(plan.bridges.length, "supportRib.readyOne", "supportRib.ready", { height: length(plan.height), spacing: length(Math.max(1, Math.round(settings.bridgeSpacing / settings.layerHeight)) * settings.layerHeight) })
         : t("supportRib.building");
   const maxHeight = face ? Math.max(1, Math.floor(face.high * 2) / 2) : 100;
   const slider = (key: keyof SupportRibSettings, label: string, value: number, min: number, max: number, step: number, hint?: string) => (

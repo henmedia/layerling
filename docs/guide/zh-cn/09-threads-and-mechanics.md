@@ -405,6 +405,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:hinge.styleSnap}} 做出两半分开打印、再咔哒一声扣合的铰链。后片的铰节照常带着销子；前片的铰节是卡夹，顶部开口，开在铰链合上时面对另一片的那一侧。开口比销子窄 {{ui:prop.hingeSnapGrip}} 所设的量，默认 0.3 mm，开口边缘的 45° 倒角把销子引进去。用 {{ui:inspector.separateParts}} 把铰链拆开，两半都按原样平放打印，无需支撑：卡夹正好在孔需要搭桥的地方开口，销子只跨过它的铰节之间的短间隙。组装时，把带卡夹的一半按合上的姿态放到销子上，按下直到咔哒一声卡入；之后它可以自由转动，销子周围留有间隙（{{ui:prop.hingeClearance}}）。卡紧量越大越牢，但需要的力也越大：卡夹裂了就调小，两半太容易脱开就调大。选 {{ui:hinge.leafRaised}} 时，只有前片在开口下方仍连着它的卡夹，才会被抬高。
 
+在当前尺寸下，当 {{ui:prop.hingeAngle}} 使两片叶片互相碰撞时，该栏下方会出现提示，但不会改变合页本身。
 和盖子的铰链一样，{{ui:prop.hingeTeardrop}} 让孔顶部带一个 45° 的尖角，铰链平躺打印时孔不会下垂。尖角总是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一样，并在上方至少留 0.8 mm 的铰节；小铰节里的粗销子会让尖角从稍低处开始。除了没有孔的 {{ui:hinge.styleCone}} 和卡夹顶部开口的 {{ui:hinge.styleSnap}}，其他样式都可以用。用一段耗材当销子时，选择 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 设为你的耗材（1.75 mm），并打开 {{ui:prop.hingePinTight}}：后片的孔每侧只比销子大一半的间隙（至少 0.05 mm），销子在里面卡紧不会滑出，前片则以完整的间隙绕它转动，规则与盖子的铰链相同。耗材插不进去时，加大 {{ui:prop.hingeClearance}}。
 
 开启 {{ui:inspector.keepProportions}} 缩放铰链时，销子、叶片厚度、圆锥、圆角半径和铰节宽度会随之一起缩放，同时保持间隙不变。
@@ -550,6 +551,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 ## 卡扣
 
 能扣合的盖子不需要螺丝。{{ui:shape.snapFit}} 是带底座的卡钩及其配对件卡座。{{ui:prop.snapFitPart}} 设为 {{ui:snapFit.both}} 时，两者都位于扣合后的位置，可以一起放到盖子和盒子上；{{ui:snapFit.hook}} 或 {{ui:snapFit.catch}} 只生成其中一个。卡齿下方是让它滑入的斜面，即 {{ui:prop.snapFitLeadAngle}}（30° 容易插入），上方是保持面：{{ui:prop.snapFitRetainAngle}} 为 90° 时永久卡住，45° 时还能拆开。{{ui:prop.snapFitUndercut}} 是卡齿伸到卡座下方的深度，{{ui:prop.snapFitClearance}} 是两者之间的间隙。
+如果 {{ui:prop.snapFitClearance}} 大于或等于 {{ui:prop.snapFitUndercut}}，提示会警告卡钩无法扣住。
 
 ![卡扣的卡钩和卡座，呈扣合状态。](shot:snap-fit)
 

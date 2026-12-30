@@ -486,6 +486,7 @@ export function textFontLabel(id: string | undefined) {
 /** Forgets every font of one's own - for tests, which share this module's state. */
 export function resetCustomFontsForTests() {
   customFonts.clear();
+  fontChanges += 1;
 }
 
 /** Forgets the Japanese face - for tests. */
@@ -498,6 +499,7 @@ export function resetJapaneseTypefaceForTests() {
   chinesePromises.clear();
   chineseDone.clear();
   japaneseRevision = 0;
+  fontChanges += 1;
   japaneseFetcher = fetchJapaneseFile;
 }
 

@@ -4,7 +4,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import {
@@ -60,8 +60,8 @@ export function StencilBridgePanel({
         ? t("stencilBridges.reason.nothing")
         : [
             bridgeCount > 0 ? t("stencilBridges.ready", { parts: plan.parts, count: bridgeCount }) : t("stencilBridges.reason.unreachable"),
-            bridgeCount > 0 && plan.unheld > 0 ? t("stencilBridges.unheld", { count: plan.unheld }) : "",
-            replaced > 0 ? t("stencilBridges.replaced", { count: replaced }) : "",
+            bridgeCount > 0 && plan.unheld > 0 ? tPlural(plan.unheld, "stencilBridges.unheldOne", "stencilBridges.unheld") : "",
+            replaced > 0 ? tPlural(replaced, "stencilBridges.replacedOne", "stencilBridges.replaced") : "",
           ].filter(Boolean).join(" ");
   const ready = Boolean(plan?.ok && plan.parts > 0 && bridgeCount > 0);
 

@@ -2,7 +2,7 @@ import { formatClearanceLength } from "@/components/workplane/checkResultPlaces"
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import type { Finding } from "@/lib/findings";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -42,7 +42,7 @@ export function findingValueText(finding: Finding, workspace: Units, extra: { wa
     case "tooLarge":
       return t("finding.value.ofVolume", { percent: value > 100 ? Math.max(101, Math.round(value)) : Math.round(value) });
     case "openMesh":
-      return t("finding.value.openEdges", { count: Math.round(value) });
+      return tPlural(Math.round(value), "finding.value.openEdgesOne", "finding.value.openEdges");
     case "undercut":
       return t("finding.value.share", { percent: formatSharePercent(value) });
     case "draft":

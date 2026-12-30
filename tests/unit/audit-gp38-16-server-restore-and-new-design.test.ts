@@ -517,7 +517,7 @@ describe("audit gp38-16: backup restore across all tab and setting combinations"
     await until(() => expect(document.querySelector(".store-trail")?.textContent).toContain("alice"));
 
     await restoreBackupZip(backup);
-    await until(() => expect(said()).toContain(t("notice.backupRestored", { count: 1, name: "layerling backup 2026-12-26 02-00-00.zip" })));
+    await until(() => expect(said()).toContain(t("notice.backupRestoredOne", { name: "layerling backup 2026-12-26 02-00-00.zip" })));
 
     expect(server.studentWritesAttempted).toEqual([]);
     expect([...server.studentsFiles.values()].map((f) => `${f.path}/${f.fileName}`)).toEqual([".users/alice/Homework.lyl"]);
@@ -562,7 +562,7 @@ describe("audit gp38-16: backup restore across all tab and setting combinations"
     // Repeat restore recognizes the renamed server copy and adds nothing.
     await settle(40);
     await restoreBackupZip(backup);
-    await until(() => expect(said()).toContain(t("notice.backupAllOnServer", { count: 1, name: "layerling backup 2026-12-26 02-00-00.zip" })));
+    await until(() => expect(said()).toContain(t("notice.backupAllOnServerOne", { name: "layerling backup 2026-12-26 02-00-00.zip" })));
     expect(server.files.size).toBe(6);
     expect(cards()).toHaveLength(1);
   }, 30_000);
@@ -593,7 +593,7 @@ describe("audit gp38-16: backup restore across all tab and setting combinations"
 
     await settle(40);
     await restoreBackupZip(backup);
-    await until(() => expect(said()).toContain(t("notice.backupAllThere", { count: 1, name: "layerling backup 2026-12-26 02-00-00.zip" })));
+    await until(() => expect(said()).toContain(t("notice.backupAllThereOne", { name: "layerling backup 2026-12-26 02-00-00.zip" })));
     expect(server.files.size).toBe(1);
     expect(buttonByText(t("backupDiffers.copy"))).toBeUndefined();
   }, 30_000);
@@ -679,7 +679,7 @@ describe("audit gp38-16: backup restore across all tab and setting combinations"
     await until(() => expect(tabByPrefix(t("shared.trailRoot"))?.getAttribute("aria-selected")).toBe("true"));
 
     await restoreBackupZip(backup);
-    await until(() => expect(said()).toContain(t("notice.backupRestored", { count: 1, name: "layerling backup 2026-12-26 02-00-00.zip" })));
+    await until(() => expect(said()).toContain(t("notice.backupRestoredOne", { name: "layerling backup 2026-12-26 02-00-00.zip" })));
 
     expect(serverPaths()).toEqual(["ExistingServer.lyl", "Shop/Bracket.lyl"]);
     expect(server.files.get(fileKey("", "ExistingServer.lyl"))?.revision).toBe(existing.revision);
