@@ -10,6 +10,7 @@ import { localizedErrorDetail } from "@/lib/userErrors";
 import { CLONED_ID_END, createLocalId, localIdBase } from "@/lib/localIds";
 import { DEFAULT_SNAP_FIT_THICKNESS } from "@/lib/snapFit";
 import { DEFAULT_LID_DRAW_CLAMP, DRAW_LATCH_EMBED, MAX_LID_DRAW_CLAMP, MIN_LID_DRAW_CLAMP, lidDrawLatchMeasures, lidDrawLatchSections } from "@/lib/lidDrawLatch";
+import { DEFAULT_LID_HINGE_DOT_REACH, LID_HINGE_DOT_WALL_GAP, lidHingeDotChoices, lidHingeDotHollows, lidHingeDotLow, lidHingeDotParts, lidHingeDotRadius, lidHingeDotRoom, MIN_LID_HINGE_DOT_REACH, normalizeLidHingeDotReach, type LidHingeDots } from "@/lib/lidHingeDots";
 import { DEFAULT_LID_HOOK_LENGTH, MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH, lidHookClaspMeasures, lidHookClaspSection } from "@/lib/lidHookClasp";
 import { DEFAULT_LID_TURN_LENGTH, MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonLedge, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { DEFAULT_LID_LATCH_GRIP, DEFAULT_LID_LATCH_WIDTH, MAX_LID_LATCHES, MAX_LID_LATCH_GRIP, MAX_LID_LATCH_WIDTH, MIN_LID_LATCH_GRIP, MIN_LID_LATCH_WIDTH, lidLatchClipProfile, lidLatchInPlaceMeasures, lidLatchInPlaceParts, lidLatchMeasures, type LidLatchMeasures } from "@/lib/lidLatch";
@@ -146,6 +147,9 @@ export type LidTopEdge = "square" | "round" | "chamfer";
  * ends in a square pocket at each end, for a plug that closes it flush with the body's outside; the pin is shorter by them.
  * With `hingeSnap` (Discussion #1969), an outside hinge's pin is printed on the body's knuckles and the lid's knuckles are
  * open clips that snap onto it, as on the hinge shape's snap style: the lid comes off and goes back on without a pin.
+ * With `hingeDots` (Discussion #2924), an outside hinge has no pin at all: two half-round dots on the body's outer parts
+ * click into hollows in the ends of the lid's part between them, for small boxes (see lidHingeDots.ts). `hingeDotReach`
+ * is how far each reaches in past the gap, 0 for as far as suits the body, and `hingePinPlay` the hollows' play round them.
  * With `clickBumps`, bumps on the lip or rim and dimples for them in the body, so the lid clicks into place, each reaching
  * `clickBumpHeight` into the body's wall past the gap; `handle` a pull tab or a finger notch.
  * A screw lid's thread climbs `threadPitch` mm a turn and goes `threadTurns` times round: that is how far its cap's rim
@@ -226,6 +230,10 @@ export type LidOptions = {
   hingeWallFill: boolean;
   /** An outside hinge: the pin grows out of the body's knuckles and the lid's knuckles snap onto it (Discussion #1969). */
   hingeSnap: boolean;
+  /** An outside hinge without a pin: two dots on the body's outer parts click into hollows in the lid's (Discussion #2924). */
+  hingeDots: boolean;
+  /** How far those dots reach into the lid's part past the gap, in mm; 0 for as far as suits the body. */
+  hingeDotReach: number;
   clickBumps: boolean;
   clickBumpHeight: number;
   /**
@@ -474,7 +482,7 @@ export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "sc
 export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1, magnetShape: "round",
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
-  hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false,
+  hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false, hingeDots: false, hingeDotReach: DEFAULT_LID_HINGE_DOT_REACH,
   clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", slideStops: false, slideStopBumps: "two", slideStopHeight: null, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0,
@@ -1193,6 +1201,9 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (value?.hingeEndPlugs === true || value?.hingeEndPlugs === "true") result.hingeEndPlugs = true;
   if (value?.hingeWallFill === true || value?.hingeWallFill === "true") result.hingeWallFill = true;
   if (value?.hingeSnap === true || value?.hingeSnap === "true") result.hingeSnap = true;
+  if (value?.hingeDots === true || value?.hingeDots === "true") result.hingeDots = true;
+  const hingeDotReach = finiteNumber(value?.hingeDotReach);
+  if (hingeDotReach !== null) result.hingeDotReach = normalizeLidHingeDotReach(hingeDotReach);
   if (value?.twoCorners === true || value?.twoCorners === "true") result.twoCorners = true;
   if (value?.clickBumps === true || value?.clickBumps === "true") result.clickBumps = true;
   const clickBumpHeight = finiteNumber(value?.clickBumpHeight);
@@ -1360,14 +1371,19 @@ export function lidOpenThroughFits(options: Pick<LidOptions, "type">) {
  * Whether a gasket goes with this lid: its plate has to lie on the rim and press the ring down all round. A screw-in or
  * bayonet lid's thread or lugs, a slide-in lid's grooves, a flush hinge's knuckles and a pivot lid's place in the opening
  * are where the groove would go, a standard's neck is as thin as the standard has it, and a stacking top's foot widens
- * above the rim. Click bumps are too weak to hold a lid down on the ring, and lids split over the dividers would need a
- * ring each.
+ * above the rim. Click bumps are too weak to hold a lid down on the ring, and so are the two dots of a hinge without a pin
+ * (Discussion #2924); lids split over the dividers would need a ring each.
  */
-export function lidGasketFits(options: Pick<LidOptions, "type" | "threadStandard" | "hinge" | "hingeStyle" | "stackTop" | "split" | "clickBumps">) {
+export function lidGasketFits(options: Pick<LidOptions, "type" | "threadStandard" | "hinge" | "hingeStyle" | "stackTop" | "split" | "clickBumps"> & Partial<Pick<LidOptions, "hingeDots">>) {
   const onRim = options.type === "plug" || options.type === "cap" || options.type === "both" || options.type === "flat" || (options.type === "screw" && options.threadStandard === "own");
   const hinged = options.hinge && LID_HINGE_TYPES.includes(options.type);
-  return onRim && !(hinged && lidHingeStyle(options) !== "outside") && !(options.stackTop && lidStackTopFits(options))
+  return onRim && !(hinged && lidHingeStyle(options) !== "outside") && !lidHingeHasDots(options) && !(options.stackTop && lidStackTopFits(options))
     && !(options.split !== "none" && lidSplitFits(options)) && !(options.clickBumps && lidClickBumpsFit(options));
+}
+
+/** Whether this lid turns on two dots instead of a pin (Discussion #2924): a hinge that goes outside, with `hingeDots`. */
+export function lidHingeHasDots(options: Pick<LidOptions, "type" | "hinge" | "hingeStyle"> & Partial<Pick<LidOptions, "hingeDots">>) {
+  return options.hinge && options.hingeDots === true && LID_HINGE_TYPES.includes(options.type) && lidHingeStyle(options) === "outside";
 }
 
 /** Whether a tether goes with this kind of lid: it keeps a cap that is turned off the body, a screw or a bayonet cap. */
@@ -1879,9 +1895,11 @@ export function hingePinHoles(options: Pick<LidOptions, "hingePin" | "hingePinPl
  * the body is too low for the slope under them. `bulge`: how far the body stands out behind that outline beside the
  * knuckles, below its top (a rounded top edge); an outside hinge's axis goes as much further back.
  * `within`: a flush knuckle's slope starts no further in than the knuckle reaches, however thick the wall.
+ * `dots`: a dot hinge's sizes (`dotHingePlan`): three knuckles, the body's two as wide as those say and the lid's all
+ * that is between them.
  */
-export function hingePlan(polygons: readonly (readonly Point[])[], options: LidOptions, top: number, bottom: number, innerBack?: number, bulge = 0, within = false):
-  | { backY: number; axisY: number; axisZ: number; radius: number; lidHole: number; bodyHole: number; segments: [number, number][]; low: number; start: number; end: number; reach: number; curved: boolean; innerBack: number }
+export function hingePlan(polygons: readonly (readonly Point[])[], options: LidOptions, top: number, bottom: number, innerBack?: number, bulge = 0, within = false, dots: LidHingeDots | null = null):
+  | { backY: number; axisY: number; axisZ: number; radius: number; lidHole: number; bodyHole: number; segments: [number, number][]; low: number; start: number; end: number; reach: number; curved: boolean; innerBack: number; dots?: LidHingeDots }
   | { error: LidError } {
   const back = Math.max(...polygons.flat().map(([, y]) => y));
   // The straight stretches along the back: edges whose both ends lie on it, joined where they meet.
@@ -1901,7 +1919,7 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
   }
   const longest = joined.reduce<[number, number] | null>((best, stretch) => (!best || stretch[1] - stretch[0] > best[1] - best[0] ? stretch : best), null);
   const gap = options.hingeGap;
-  const radius = hingeKnuckleRadius(options);
+  const radius = dots ? dots.radius : hingeKnuckleRadius(options);
   // In the wall, the knuckles run right into the corners: a strip of plate or wall left at an end would stand in the
   // other part's way as the lid turns.
   const margin = options.hingeStyle === "flush" ? 0 : HINGE_END_MARGIN;
@@ -1909,6 +1927,10 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
   const knuckles = (range: [number, number] | null) => {
     if (!range) return null;
     const length = range[1] - range[0] - 2 * margin;
+    if (dots) {
+      const between = length - 2 * (dots.width + gap);
+      return between < Math.max(MIN_KNUCKLE_WIDTH, dots.between) ? null : { count: 3, width: between, start: range[0] + margin, end: range[1] - margin };
+    }
     const width = (count: number) => (length - (count - 1) * gap) / count;
     let count = options.hingeKnuckles || Math.min(MAX_HINGE_KNUCKLES, Math.max(3, 2 * Math.round((length / 10 - 1) / 2) + 1));
     while (count > 3 && width(count) < MIN_KNUCKLE_WIDTH) count -= 2;
@@ -1933,11 +1955,41 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
   // A 45 degree slope from the wall to the bottom of the knuckle: outside, from the back face; flush, from the wall's
   // inner face, where a knuckle reaches into the opening past a wall thinner than it.
   const inner = within ? Math.max(innerBack ?? back - 2 * radius, back - 2 * radius) : innerBack ?? back - 2 * radius;
-  const low = flush ? axisZ - radius * Math.SQRT2 + (axisY - inner) : axisZ - (axisY - back) - radius * Math.SQRT2;
-  if (low < bottom + 0.4) return { error: { code: "hingeTooLow" } };
+  const low = dots ? lidHingeDotLow(dots, axisZ, axisY - back, bottom) : flush ? axisZ - radius * Math.SQRT2 + (axisY - inner) : axisZ - (axisY - back) - radius * Math.SQRT2;
+  if (!dots && low < bottom + 0.4) return { error: { code: "hingeTooLow" } };
   const w = fit.width;
+  if (dots) {
+    const segments: [number, number][] = [[start, start + dots.width], [start + dots.width + gap, end - dots.width - gap], [end - dots.width, end]];
+    return { backY: back, axisY, axisZ, radius, ...hingePinHoles(options), segments, low, start, end, reach, curved, innerBack: inner, dots };
+  }
   const segments = Array.from({ length: count }, (_, index): [number, number] => [start + index * (w + gap), start + index * (w + gap) + w]);
   return { backY: back, axisY, axisZ, radius, ...hingePinHoles(options), segments, low, start, end, reach, curved, innerBack: inner };
+}
+
+/**
+ * `hingePlan` for a dot hinge (Discussion #2924): the best of `lidHingeDotChoices` that the side is long enough and the
+ * body high enough for. An error when none is: how high the body has to be for dots that reach in as far as asked for
+ * (or for the smallest), and how far they may reach in on this one, null for not at all.
+ */
+function dotHingePlan(polygons: readonly (readonly Point[])[], options: LidOptions, top: number, bottom: number, innerBack?: number, bulge = 0, within = false): ReturnType<typeof hingePlan> {
+  // As in `hingePlan`: the axis is flush with the lid's top, or below a cap's rim.
+  const above = (radius: number) => (options.type === "cap" ? top - options.depth - options.hingeGap : top + options.thickness) - radius;
+  const room = (radius: number) => above(radius) - bottom;
+  const best = (reach: number) => {
+    let found: ReturnType<typeof hingePlan> | null = null;
+    for (const dots of lidHingeDotChoices(reach, options.hingeGap, options.hingePinPlay, room)) {
+      found = hingePlan(polygons, options, top, bottom, innerBack, bulge, within, dots);
+      if (!("error" in found)) break;
+    }
+    return found;
+  };
+  // The side is too short for every one of them, or none is short enough for the body's height.
+  const found = best(options.hingeDotReach);
+  if (found) return found;
+  const radius = lidHingeDotRadius(options.hingeDotReach || MIN_LID_HINGE_DOT_REACH, options.hingeGap, options.hingePinPlay);
+  const height = Math.ceil((lidHingeDotRoom(options.hingeDotReach) + top - above(radius)) * 10 - 1e-6) / 10;
+  const smaller = options.hingeDotReach > 0 ? best(0) : null;
+  return { error: { code: "hingeDotsLow", height, fits: (smaller && !("error" in smaller) && smaller.dots?.reach) || null } };
 }
 
 /** Where a level line at `y` crosses the outline: its leftmost and rightmost crossing, or null when it does not. */
@@ -2325,7 +2377,8 @@ export type LidError =
   | { code: "cornerScrewsNoRoom" | "cornerScrewsMagnets" | "cornerScrewsHinge" }
   | { code: "cornerScrewsThinLid"; thickness: number }
   | { code: "notClosed" | "notOpen" | "sideOpen" | "rimNotLevel" | "tooSmall" | "tooShallow" | "empty" | "magnetsNoRoom" | "hingeLidType" | "hingeNoBack" | "hingeTooLow" | "hingeStyleStraight" | "hingeStyleMagnets" | "pivotNoSides" }
-  | { code: "endPlugsFlush" | "endPlugsShort" | "hingeSnapOutside" }
+  | { code: "endPlugsFlush" | "endPlugsShort" | "hingeSnapOutside" | "hingeDotsOutside" }
+  | { code: "hingeDotsLow"; height: number; fits: number | null }
   | { code: "stackTopType" | "stackTopExtras" }
   | { code: "clickBumpsNoLip" | "clickBumpsNoRoom" | "clickBumpsNoDivider" | "handlePivot" | "handleSideShort" | "handleNotchNoRoom" | "handleNotchesTouch" }
   | { code: "screwExtras" | "screwNotRound" | "screwThinWall" }
@@ -2356,7 +2409,7 @@ export type LidError =
   | { code: "tetherCapShort"; depth: number }
   | { code: "flipTopType" | "flipTopNoRoom" }
   | { code: "gripType" }
-  | { code: "gasketType" | "gasketNoRoom" | "gasketTooLow" | "gasketThinRing" }
+  | { code: "gasketType" | "gasketDots" | "gasketNoRoom" | "gasketTooLow" | "gasketThinRing" }
   | { code: "flipTopThin"; thickness: number }
   | { code: "flipTopTooLarge"; opening: number }
   | { code: "magnetsThinLid"; thickness: number }
@@ -4589,9 +4642,10 @@ export type LidMagnets = { posts: ManifoldSolid | null; postParts: MagnetPostPar
  * With a hinge: the body's knuckles with their slope (to be grouped with it), a pin printed apart if asked for, lying
  * beside the lid, both in the scene's frame, and how many knuckles the hinge has. With end plugs, the two plugs lying
  * beside the lid too, and how long the pin is between them; without them, where the end knuckles fill rounded corners,
- * how long the pin is within its hole (`pinLength`, otherwise null: the hinge's length less a millimetre).
+ * how long the pin is within its hole (`pinLength`, otherwise null: the hinge's length less a millimetre). A hinge
+ * without a pin has the sizes of its dots (`dots`).
  */
-export type LidHinge = { knuckles: ManifoldSolid; pin: ManifoldSolid | null; count: number; cuts: ManifoldSolid | null; style: LidHingeStyle; plugs: ManifoldSolid | null; pinLength: number | null };
+export type LidHinge = { knuckles: ManifoldSolid; pin: ManifoldSolid | null; count: number; cuts: ManifoldSolid | null; style: LidHingeStyle; plugs: ManifoldSolid | null; pinLength: number | null; dots?: LidHingeDots };
 
 /** With click bumps: how many the lid has, and the dimples for them as one solid to cut out of the body, in the scene's frame. */
 export type LidClickBumps = { count: number; dimples: ManifoldSolid };
@@ -5118,7 +5172,7 @@ function splitLidsJoined(runtime: ManifoldToplevel, body: ManifoldSolid, results
       const first = hinged[0].hinge!;
       hinge = {
         knuckles, pin, count: hinged.reduce((sum, result) => sum + result.hinge!.count, 0),
-        cuts: hand(joined(hinged.map((result) => result.hinge!.cuts))), style: first.style, plugs: null, pinLength: null,
+        cuts: hand(joined(hinged.map((result) => result.hinge!.cuts))), style: first.style, plugs: null, pinLength: null, ...(first.dots ? { dots: first.dots } : {}),
       };
     }
     const bumped = results.filter((result) => result.clickBumps);
@@ -5589,7 +5643,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
     if (options.gripNotches > 0 && !lidGripFits(options)) return { error: { code: "gripType" } };
     if (options.hinge && !LID_HINGE_TYPES.includes(options.type)) return { error: { code: "hingeLidType" } };
     // A gasket's groove is in a rim that the lid's plate lies on, round an opening.
-    if (options.gasket && !lidGasketFits(options)) return { error: { code: "gasketType" } };
+    if (options.gasket && !lidGasketFits(options)) return { error: { code: lidGasketFits({ ...options, hingeDots: false }) ? "gasketDots" : "gasketType" } };
     if (options.gasket && !hasOpening) return { error: { code: "notOpen" } };
     // A flush hinge's slots and a pivot lid's pins go where magnets' pockets would sit, in the corners. The two corners
     // opposite a flush hinge stay clear of it, so magnets go there (Discussion #3093); a pivot lid lies in the opening,
@@ -5648,7 +5702,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         lidTop = Math.max(lidTop, stackLatchPin(measures, top, flareHeight, options.thickness) + measures.cheekRadius);
       }
       if (options.hinge) {
-        const radius = hingeKnuckleRadius(options);
+        const radius = lidHingeHasDots(options) ? lidHingeDotRadius(options.hingeDotReach, options.hingeGap, options.hingePinPlay) : hingeKnuckleRadius(options);
         lidTop = Math.max(lidTop, top + flareHeight + radius + options.hingeGap + radius * Math.SQRT2 + radius + 0.05);
       }
     }
@@ -5664,7 +5718,11 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       ? Math.max(...turnedOutline.flat().map(([, y]) => y)) - 2 * hingeKnuckleRadius(hingeOptions)
       : null;
     const hingeInner = wallFillFace === null || innerBack === undefined ? innerBack : Math.min(innerBack, wallFillFace);
-    let plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, 0, follow) : null;
+    // A hinge without a pin turns on two dots, which click in from above only behind the side (Discussion #2924).
+    if (options.hinge && options.hingeDots && style !== "outside") return { error: { code: "hingeDotsOutside" } };
+    const onDots = lidHingeHasDots(options);
+    const hingePlanAt = (bulge: number): ReturnType<typeof hingePlan> => (onDots ? dotHingePlan : hingePlan)(turnedOutline, hingeOptions, top, box.min[2], hingeInner, bulge, follow);
+    let plan = options.hinge && style !== "pivot" ? hingePlanAt(0) : null;
     let capBulge = 0;
     if (plan && !("error" in plan) && style === "outside" && (options.type === "plug" || options.type === "flat" || (follow && options.type === "cap"))) {
       // On a box with a rounded top edge the knuckles hang below its top, where the wall already stands further out than
@@ -5684,7 +5742,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
           const rimBulge = atRim.isEmpty() ? 0 : atRim.boundingBox().max[1] - at.backY;
           if ((bulge > out + options.hingeGap - 0.05 || (!at.curved && rimBulge > out - 0.35) || (at.curved && bulge > options.gap)) && bulge <= MAX_HINGE_BULGE) {
             capBulge = bulge;
-            plan = hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, bulge, follow);
+            plan = hingePlanAt(bulge);
           }
         } else if (bulge > options.hingeGap && bulge <= MAX_HINGE_BULGE) {
           const met = at.segments.filter((_, index) => index % 2).reduce((sum, [from, to]) => {
@@ -5692,12 +5750,26 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
             return sum + keep(created, wall.intersect(round)).volume();
           }, 0);
           if (met > 1e-3) {
-            const moved = hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, bulge, follow);
+            const moved = hingePlanAt(bulge);
             // Too low a box for the longer slope: said where the lid could not close, let be where it only grazes.
             if (!("error" in moved) || met > 1) plan = moved;
           }
         }
       }
+    }
+    if (plan && !("error" in plan) && plan.dots) {
+      // The leaves that carry the dots stand clear of the wall all the way down to their roots, wherever it stands out
+      // further than at the rim: joined to it, they would not bend.
+      const at = plan;
+      const root = at.axisZ - plan.dots.length;
+      const turnedUp = turn ? keep(created, up.rotate([0, 0, turn])) : up;
+      const wall = root < top
+        ? keep(created, turnedUp.intersect(keep(created, keep(created, runtime.Manifold.cube([at.end - at.start, 4000, top - root])).translate([at.start, at.backY - 2000, root]))))
+        : null;
+      const face = !wall || wall.isEmpty() ? 0 : wall.boundingBox().max[1] - at.backY;
+      if (face > MAX_HINGE_BULGE) return { error: { code: "hingeNoBack" } };
+      const missing = face + LID_HINGE_DOT_WALL_GAP - (at.axisY - at.radius - at.backY);
+      if (missing > 1e-6) plan = hingePlanAt(at.axisY - at.radius - options.hingeGap - at.backY - (options.type === "cap" ? options.gap + options.wall : 0) + missing);
     }
     if (plan && "error" in plan) return { error: plan.error };
     // In the wall, a knuckle needs the wall to run straight along it.
@@ -5707,7 +5779,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
     // The lid's clips snap onto a pin standing free between the body's knuckles: only behind the side is there room to
     // put the lid on from above (Discussion #1969).
     if (options.hinge && options.hingeSnap && style !== "outside") return { error: { code: "hingeSnapOutside" } };
-    const snap = Boolean(options.hinge && options.hingeSnap && style === "outside");
+    const snap = Boolean(options.hinge && options.hingeSnap && style === "outside" && !onDots);
     const endPlugs = plan && style === "flush" && options.hingeEndPlugs ? endPlugPlan(plan.segments, acrossAt(turnedOutline, plan.axisY)) : null;
     if (endPlugs && "error" in endPlugs) return { error: endPlugs.error };
     // Without them, the end knuckles fill rounded corners all the same, and the pin's hole ends in their round faces.
@@ -6453,7 +6525,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
             const web = keep(created, keep(created, runtime.Manifold.cube([to - from, plan.axisY - plan.backY + webReach, options.thickness])).translate([from, plan.backY - webReach, top]));
             lidPieces.push(round, web);
           }
-        } else {
+        } else if (!plan.dots) {
           if (plan.curved) {
             const block = acrossAlong(from, to, [[plan.backY - plan.reach, blockLow], [plan.backY, stripLow], [plan.backY, stripTop], [plan.backY - plan.reach, stripTop]]);
             if (block) bodyPieces.push(block);
@@ -6469,6 +6541,24 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
           bodyPieces.push(keep(created, keep(created, runtime.Manifold.hull([round, strip])).subtract(clear)));
         }
       });
+      if (plan.dots) {
+        // A dot hinge's outer parts (Discussion #2924) reach in to the wall's face at each height, the furthest in it is
+        // beside them. Where the wall is open (a window), what lies behind the opening is not it: its hull is taken there.
+        const wallAt = (z: number, from: number, to: number) => {
+          const section = keep(created, up.slice(Math.min(rim, Math.max(box.min[2] + 0.05, z))));
+          const faces = (polygons: Point[][]) => [from, (from + to) / 2, to].map((x) => Math.max(...polygons.flatMap((polygon) => polygon.flatMap((point, index) => {
+            const next = polygon[(index + 1) % polygon.length];
+            if ((point[0] - x) * (next[0] - x) > 0 || point[0] === next[0]) return [];
+            return [point[1] + ((x - point[0]) / (next[0] - point[0])) * (next[1] - point[1])];
+          }))));
+          const hull = faces(turnedPolygons(keep(created, section.hull()).toPolygons() as Point[][], turn));
+          const met = faces(turnedPolygons(section.toPolygons() as Point[][], turn)).map((face, index) => (hull[index] - face > 2 * plan.radius ? hull[index] : face)).filter(Number.isFinite);
+          return met.length ? Math.min(...met) : plan.backY;
+        };
+        // Under a stacking top they grow out of the wall as far below the rim as the pin hinge's knuckles do.
+        const low = Math.min(plan.low, stackTop ? stripLow : plan.low);
+        bodyPieces.push(...lidHingeDotParts(runtime, plan.dots, { ...plan, low }, { bottom: box.min[2], wallTop: stripTop, clearFrom: top - options.hingeGap, top: lidTop, wallAt }, (value) => keep(created, value)));
+      }
       // A teardrop hole points up as each part is printed: the body stands upright, the lid lies turned over, so its
       // point faces the lid's inside. The pin turns in the lid's round part, with its play; in the body's it sits tight
       // (#1220). The body's point is the lower for its smaller round, so it keeps more than TEARDROP_WALL above it.
@@ -6487,7 +6577,8 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
           lidKnuckles = keep(created, lidKnuckles.subtract(unturned(belowRim)));
         }
       }
-      made = keep(created, keep(created, made.add(lidKnuckles)).subtract(holeFor(plan.lidHole, stackTop ? 1 : -1)));
+      const lidHoles = plan.dots ? unturned(unionOf(lidHingeDotHollows(runtime, plan.dots, plan, (value) => keep(created, value)))) : holeFor(plan.lidHole, stackTop ? 1 : -1);
+      made = keep(created, keep(created, made.add(lidKnuckles)).subtract(lidHoles));
       if (options.type === "cap") {
         const cut = openingArcCut(plan);
         if (cut) {
@@ -6522,8 +6613,8 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       // A block reaching in past a thin round wall is kept out of the opening.
       if (plan.curved) knuckleBody = keep(created, knuckleBody.subtract(keep(created, keep(created, opening.extrude(top - box.min[2] + 2)).translate([0, 0, box.min[2] - 1]))));
       // With a snap-in hinge the pin is the body's, round, from its first knuckle to its last: printed upright, it spans
-      // the lid's knuckles as a short bridge. Otherwise the body's knuckles take the pin tight.
-      bodyKnuckles = snap
+      // the lid's knuckles as a short bridge. Otherwise the body's knuckles take the pin tight, or have dots instead of it.
+      bodyKnuckles = plan.dots ? knuckleBody : snap
         ? keep(created, knuckleBody.add(unturned(along(plan.start, plan.end, options.hingePin / 2, plan.axisY, plan.axisZ))))
         : keep(created, knuckleBody.subtract(holeFor(plan.bodyHole, 1)));
     }
@@ -7524,8 +7615,8 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const pinLength = (endPlugs ?? cornerKnuckles)?.pinLength ?? null;
       // A pin printed apart lies beside the lid, a millimetre shorter than the hinge, so it does not stand out; a pivot
       // lid's two lie side by side, each half a millimetre shorter than wall, gap and the bar's hole together.
-      // A snap-in hinge's pin is the body's own: none is printed apart.
-      if (options.hingePrintPin && !snap) {
+      // A snap-in hinge's pin is the body's own, and a dot hinge has none: none is printed apart.
+      if (options.hingePrintPin && !snap && !plan?.dots) {
         const radius = options.hingePin / 2;
         const lengths = pivot
           ? [pivot.inner[0] - pivot.outer[0], pivot.outer[1] - pivot.inner[1]].map((wall) => wall + options.hingeGap + pivot.depth - 0.5)
@@ -7558,7 +7649,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         plugs = unionOf(laid).transform(UP_TO_SCENE);
         handed.add(plugs);
       }
-      hinge = { knuckles, pin, count: pivot ? 2 : plan!.segments.length, cuts, style, plugs, pinLength };
+      hinge = { knuckles, pin, count: pivot ? 2 : plan!.segments.length, cuts, style, plugs, pinLength, ...(plan?.dots ? { dots: plan.dots } : {}) };
     }
     // The clips lie on their side in a row in front of the lid, their profile on the plate, as they print; printed in
     // place, they stand on the lid's pins and are turned over and laid down with it, a body of their own as the bolts are.
@@ -7815,6 +7906,10 @@ export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSe
       return t("lid.error.endPlugsFlush");
     case "hingeSnapOutside":
       return t("lid.error.hingeSnapOutside");
+    case "hingeDotsOutside":
+      return t("lid.error.hingeDotsOutside");
+    case "hingeDotsLow":
+      return [t("lid.error.hingeDotsLow", { height: len(error.height) }), ...(error.fits === null ? [] : [t("lid.error.hingeDotsFits", { reach: len(error.fits) })])].join(" ");
     case "endPlugsShort":
       return t("lid.error.endPlugsShort");
     case "clickBumpsNoLip":
@@ -7939,6 +8034,8 @@ export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSe
       return t("lid.error.gripType");
     case "gasketType":
       return t("lid.error.gasketType");
+    case "gasketDots":
+      return t("lid.error.gasketDots");
     case "gasketNoRoom":
       return t("lid.error.gasketNoRoom");
     case "gasketTooLow":
@@ -7979,9 +8076,9 @@ export type LidShapeMagnets = { posts: WorkplaneShape[]; pockets: WorkplaneShape
 /**
  * With a hinge, the body's knuckles (grouped with it, as the posts are) and the pin printed apart, if asked for; with end
  * plugs, the plugs as one body and how long the pin is between them, or without them how long it is where the end knuckles
- * fill rounded corners.
+ * fill rounded corners. Without a pin, the sizes of its dots.
  */
-export type LidShapeHinge = { knuckles: WorkplaneShape; pin: WorkplaneShape | null; count: number; cuts: WorkplaneShape | null; style: LidHingeStyle; plugs: WorkplaneShape | null; pinLength: number | null };
+export type LidShapeHinge = { knuckles: WorkplaneShape; pin: WorkplaneShape | null; count: number; cuts: WorkplaneShape | null; style: LidHingeStyle; plugs: WorkplaneShape | null; pinLength: number | null; dots?: LidHingeDots };
 
 /** With click bumps, how many the lid has and the dimples for them, a hole to group with the body. */
 export type LidShapeClickBumps = { count: number; dimples: WorkplaneShape };
@@ -8025,8 +8122,8 @@ export type LidShapeResult = { gasket?: LidShapeGasket; lid: WorkplaneShape; lid
 
 /**
  * What Make lid is asked for from the lid panel's settings: what the panel does not show is not asked for. Click bumps,
- * a handle and end plugs it does not show (a flat lid, a pivot lid, a hinge not flush), a snap-in hinge but outside and no
- * pin printed apart with one, magnets and a hinge where it
+ * a handle and end plugs it does not show (a flat lid, a pivot lid, a hinge not flush), a snap-in hinge or one with two
+ * dots but outside, only one of the two, and no pin printed apart with either, magnets and a hinge where it
  * shows them switched off (a screw, screw-in, bayonet or slide-in lid; a hinge only goes with a lid that pushes in or a
  * flat one), a flush base but on a screw lid without a tether, a tether without one, a flip-top with another lid, latches but on a plug or flat lid lying on the rim, a
  * stacking top, labels and a split where it does not show them. The panel's Apply and its live preview ask alike.
@@ -8043,8 +8140,9 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     hinge,
     hingeEndPlugs: tool.hingeEndPlugs && hingeStyle === "flush",
     hingeWallFill: tool.hingeWallFill && hingeStyle === "flush",
-    hingeSnap: tool.hingeSnap && hingeStyle === "outside",
-    hingePrintPin: tool.hingePrintPin && !(tool.hingeSnap && hingeStyle === "outside"),
+    hingeSnap: tool.hingeSnap && hingeStyle === "outside" && !tool.hingeDots,
+    hingeDots: tool.hingeDots && hingeStyle === "outside",
+    hingePrintPin: tool.hingePrintPin && !((tool.hingeSnap || tool.hingeDots) && hingeStyle === "outside"),
     clickBumps: tool.clickBumps && lidClickBumpsFit(tool),
     clickBumpsOn: tool.clickBumps && lidClickBumpsOnFits(tool) ? tool.clickBumpsOn : "all",
     slideStops: tool.slideStops && lidSlideStopsFit(tool),
@@ -8391,7 +8489,7 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
       if (result.hinge.plugs && !plugs) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
       hinge = {
         knuckles: canonicalizeShape({ ...knuckles, hidden: false }), pin: pin ? canonicalizeShape({ ...pin, hidden: false }) : null, count: result.hinge.count, cuts, style: result.hinge.style,
-        plugs: plugs ? canonicalizeShape({ ...plugs, hidden: false }) : null, pinLength: result.hinge.pinLength,
+        plugs: plugs ? canonicalizeShape({ ...plugs, hidden: false }) : null, pinLength: result.hinge.pinLength, ...(result.hinge.dots ? { dots: result.hinge.dots } : {}),
       };
     }
     // The latches' cheeks and pins are grouped with the body as a hinge's knuckles are; the clips lie beside the lid.

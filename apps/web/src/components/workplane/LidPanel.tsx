@@ -8,6 +8,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures } from "@/lib/lidDrawLatch";
 import { MAX_LID_GASKET_DEPTH, MAX_LID_GASKET_RISE, MAX_LID_GASKET_WIDTH, MIN_LID_GASKET_DEPTH, MIN_LID_GASKET_RING, MIN_LID_GASKET_RISE, MIN_LID_GASKET_WIDTH, lidGasketRim, lidGasketRing } from "@/lib/lidGasket";
+import { MAX_LID_HINGE_DOT_REACH, MIN_LID_HINGE_DOT_REACH, normalizeLidHingeDotReach } from "@/lib/lidHingeDots";
 import { MAX_LID_HOOK_LENGTH, MIN_LID_HOOK_LENGTH } from "@/lib/lidHookClasp";
 import { MAX_LID_TURN_LENGTH, MIN_LID_TURN_LENGTH, lidTurnButtonMeasures } from "@/lib/lidTurnButton";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
@@ -79,6 +80,7 @@ import {
   lidFlipTopFits,
   lidGasketFits,
   lidHandleFits,
+  lidHingeHasDots,
   lidHingeStyle,
   lidLatchesFit,
   lidStackTopFits,
@@ -258,6 +260,8 @@ export function LidPanel({
   const hingeFits = LID_HINGE_TYPES.includes(settings.type);
   // A cap's hinge is always outside, below its rim: it has no style to pick.
   const hingeStyle = lidHingeStyle(settings);
+  // Two dots instead of a pin (Discussion #2924), which only a hinge outside takes.
+  const hingeDots = lidHingeHasDots(settings);
   // What the split goes by: the hinge as Make lid applies it (a kind with no hinge has none), not the raw setting left over from another kind.
   const splitHinge = { hinge: settings.hinge && hingeFits, hingeSide: settings.hingeSide, split: settings.split };
   // Click bumps stand on a lip or a rim; a pivot lid has neither, nor an edge for a tab or a finger.
@@ -292,6 +296,7 @@ export function LidPanel({
   const latchesFit = lidLatchesFit(settings) && !(settings.hinge && hingeStyle === "pivot");
   // A gasket lies in a rim the lid's plate presses on; its ring as it comes out of the settings.
   const gasketFits = lidGasketFits(settings);
+  const gasketRefused = lidGasketFits({ ...settings, hingeDots: false }) ? "lid.error.gasketDots" : "lid.error.gasketType";
   const gasketRing = lidGasketRing({ width: settings.gasketWidth, depth: settings.gasketDepth, rise: settings.gasketRise });
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel lid-panel" ariaLabel={title}>
@@ -957,17 +962,41 @@ export function LidPanel({
             ))}
           </div>
         </div>
-        <EdgeModifierSlider
-          label={t("lid.hingePin")}
-          value={settings.hingePin}
-          min={MIN_HINGE_PIN}
-          max={MAX_HINGE_PIN}
-          step={0.05}
-          workspace={workspace}
-          length
-          disabled={busy}
-          onChange={(value) => onChange({ hingePin: value })}
-        />
+        {/* Outside, a small box's lid can turn on two dots that click into it instead of on a pin (Discussion #2924). */}
+        {hingeStyle === "outside" ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.hingeDots} disabled={busy} onChange={(event) => onChange({ hingeDots: event.target.checked })} />
+            <span {...settingHintProps(t("lid.hingeDots"), t("lid.hingeDotsHint"))}>{t("lid.hingeDots")}</span>
+          </label>
+          {hingeDots ? <span className="shell-openings-summary">{t("lid.hingeDotsHint")}</span> : null}
+        </>) : null}
+        {hingeDots ? (
+          <EdgeModifierSlider
+            label={t("lid.hingeDotReach")}
+            hint={t("lid.hingeDotReachHint")}
+            value={settings.hingeDotReach}
+            min={0}
+            max={MAX_LID_HINGE_DOT_REACH}
+            step={0.05}
+            workspace={workspace}
+            length
+            disabled={busy}
+            // Between automatic and the least there is nothing: a step goes across, down from the least to 0 as well as up from 0.
+            onChange={(value) => onChange({ hingeDotReach: value < MIN_LID_HINGE_DOT_REACH && settings.hingeDotReach > 0 ? 0 : normalizeLidHingeDotReach(value) })}
+          />
+        ) : (
+          <EdgeModifierSlider
+            label={t("lid.hingePin")}
+            value={settings.hingePin}
+            min={MIN_HINGE_PIN}
+            max={MAX_HINGE_PIN}
+            step={0.05}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onChange({ hingePin: value })}
+          />
+        )}
         <EdgeModifierSlider
           label={t("lid.hingeGap")}
           hint={t("lid.hingeGapHint")}
@@ -982,8 +1011,8 @@ export function LidPanel({
           onChange={(value) => onChange({ hingeGap: value })}
         />
         <EdgeModifierSlider
-          label={t("lid.hingePinPlay")}
-          hint={t("lid.hingePinPlayHint")}
+          label={t(hingeDots ? "lid.hingeDotPlay" : "lid.hingePinPlay")}
+          hint={t(hingeDots ? "lid.hingeDotPlayHint" : "lid.hingePinPlayHint")}
           picture="clearance"
           value={settings.hingePinPlay}
           min={MIN_HINGE_PIN_PLAY}
@@ -996,7 +1025,9 @@ export function LidPanel({
         />
         {fromPrinterPlay("lid.hingePinPlay", settings.hingePinPlay, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
         {/* The play is only in the lid's holes: in the body's the pin sits tight, so it does not slide out (#1220). */}
-        <span className="shell-openings-summary">{t("lid.hingePinPlayHint")}</span>
+        <span className="shell-openings-summary">{t(hingeDots ? "lid.hingeDotPlayHint" : "lid.hingePinPlayHint")}</span>
+        {/* What only a hinge with a pin has: two dots need neither its knuckles nor its holes. */}
+        {hingeDots ? null : (<>
         {/* A pivot lid turns on two pins and has no knuckles to count. */}
         {hingeStyle === "pivot" ? null : (
           <EdgeModifierSlider
@@ -1047,6 +1078,7 @@ export function LidPanel({
           {settings.hingeWallFill ? <span className="shell-openings-summary">{t("lid.hingeWallFillHint")}</span> : null}
         </>) : null}
         <span className="shell-openings-summary">{t("lid.hingeHint", { diameter: millimetres(Math.round(2 * hingeKnuckleRadius(settings) * 10) / 10) })}</span>
+        </>)}
       </>) : null}
 
       {/* Latches: a clip over a pin on the body and one on the lid, on the side the lid opens at (and the back without a hinge). */}
@@ -1174,9 +1206,9 @@ export function LidPanel({
       {/* A gasket: a groove all round in the rim and a soft ring for it, a part of its own beside the lid. */}
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.gasket && gasketFits} disabled={busy || !gasketFits} onChange={(event) => onChange({ gasket: event.target.checked })} data-testid="lid-gasket" />
-        <span {...settingHintProps(t("lid.gasket"), gasketFits ? t("lid.gasketHint", { width: millimetres(Math.round(gasketRing.width * 100) / 100), height: millimetres(Math.round(gasketRing.height * 100) / 100), wall: millimetres(Math.round(lidGasketRim(settings.gasketWidth) * 100) / 100) }) : t("lid.error.gasketType"))}>{t("lid.gasket")}</span>
+        <span {...settingHintProps(t("lid.gasket"), gasketFits ? t("lid.gasketHint", { width: millimetres(Math.round(gasketRing.width * 100) / 100), height: millimetres(Math.round(gasketRing.height * 100) / 100), wall: millimetres(Math.round(lidGasketRim(settings.gasketWidth) * 100) / 100) }) : t(gasketRefused))}>{t("lid.gasket")}</span>
       </label>
-      {settings.gasket && !gasketFits ? <span className="shell-openings-summary">{t("lid.error.gasketType")}</span> : null}
+      {settings.gasket && !gasketFits ? <span className="shell-openings-summary">{t(gasketRefused)}</span> : null}
       {settings.gasket && gasketFits ? (<>
         <EdgeModifierSlider label={t("lid.gasketWidth")} value={settings.gasketWidth} min={MIN_LID_GASKET_WIDTH} max={MAX_LID_GASKET_WIDTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ gasketWidth: value })} />
         <EdgeModifierSlider label={t("lid.gasketDepth")} value={settings.gasketDepth} min={MIN_LID_GASKET_DEPTH} max={MAX_LID_GASKET_DEPTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ gasketDepth: value })} />

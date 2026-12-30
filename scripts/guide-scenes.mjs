@@ -588,6 +588,8 @@ scenes["print-check"] = async (ctx) => {
   await ctx.evaluate(`localStorage.setItem("layerling.printCheck", JSON.stringify({ nozzle: 0.4 })); true`);
   await ctx.click(ctx.t("editor.tool.printCheck"));
   await ctx.wait(6000);
+  // The thin walls are in the view already: hidden and shown again, the camera goes to them.
+  await ctx.click(`${ctx.t("printCheck.hide")}: ${ctx.t("printCheck.thin.title")}`);
   await ctx.click(`${ctx.t("printCheck.show")}: ${ctx.t("printCheck.thin.title")}`);
   await quiet(ctx, 3000);
   await ctx.shot("print-check");

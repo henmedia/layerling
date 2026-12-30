@@ -158,6 +158,35 @@ describe("the building brick in the settings panel", () => {
     }
   });
 
+  it("puts the wall thickness with the fits of the underside, on every part that has walls (Discussion #1865)", () => {
+    const own = "Own fit underneath";
+    // The fits, the switch and the wall thickness in the order they stand in; the sizes and the scale all come before them.
+    const order = (id: string, fields: Partial<WorkplaneShape> = {}) => {
+      const names = [...mount(id, fields).panel.querySelectorAll<HTMLElement>("label")].map((label) => label.querySelector(".range-property-name, span")?.textContent ?? "");
+      act(() => root?.unmount());
+      const wanted = ["Fit (mm)", own, "Fit of the tubes (mm)", "Fit of the pins (mm)", "Wall thickness (mm)"];
+      const fits = names.filter((name) => wanted.includes(name));
+      expect(names.slice(names.indexOf(fits[0])), id).toEqual(fits);
+      return fits;
+    };
+    expect(order("brick")).toEqual(["Fit (mm)", own, "Wall thickness (mm)"]);
+    expect(order("brick", { brickScale: "free", brickPitch: 20 })).toEqual(["Fit (mm)", own, "Wall thickness (mm)"]);
+    expect(order("brick", { brickPlayUnder: 0, brickPlayPins: -0.1, brickWall: 1.45 })).toEqual(["Fit (mm)", own, "Fit of the tubes (mm)", "Fit of the pins (mm)", "Wall thickness (mm)"]);
+    expect(order("brick-undersideHole")).toEqual(["Fit of the tubes (mm)", "Fit of the pins (mm)", "Wall thickness (mm)"]);
+    // These have walls but nothing in the hollow that grips, so there is no switch the thickness could wait for.
+    for (const [id, fields] of [["brick", { brickLength: 1, brickWidth: 1 }], ["brick-arch", {}], ["brick-door", {}], ["brick-undersideHole", { brickLength: 1, brickWidth: 1 }]] as const) {
+      expect(order(id, fields), id).toEqual(["Fit (mm)", "Wall thickness (mm)"]);
+    }
+    expect(order("brick-figure")).toEqual(["Fit (mm)"]);
+    // A thickness that is set can be seen and taken back without the switch, and the fit stays the underside's too.
+    const patches: Partial<WorkplaneShape>[] = [];
+    const set = mount("brick", { brickPlay: 0.15, brickWall: 1.45 }, (patch) => patches.push(patch)).panel;
+    expect(Number(field(set, "Wall thickness (mm)").value)).toBe(1.45);
+    type(field(set, "Wall thickness (mm)"), "1.2");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.15 });
+    for (const key of ["brickWall", "brickPlayUnder", "brickPlayPins"]) expect(patches.at(-1)).toHaveProperty(key, undefined);
+  });
+
   it("makes the brick fit test in the brick's own scale, from a locked brick too (Discussion #2995)", () => {
     const scales: string[] = [];
     const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=brick-fit-test]");
@@ -172,7 +201,7 @@ describe("the building brick in the settings panel", () => {
   it("counts in studs and plates and gives the real size", () => {
     const { panel } = mount();
     const names = rows(panel).map((row) => row.querySelector(".range-property-name")?.textContent);
-    expect(names).toEqual(["Length (studs)", "Width (studs)", "Height (plates)", "Wall thickness (mm)", "Fit (mm)"]);
+    expect(names).toEqual(["Length (studs)", "Width (studs)", "Height (plates)", "Fit (mm)", "Wall thickness (mm)"]);
     expect(Number(field(panel, "Length (studs)").value)).toBe(4);
     expect(Number(field(panel, "Width (studs)").value)).toBe(2);
     expect(Number(field(panel, "Height (plates)").value)).toBe(3);
