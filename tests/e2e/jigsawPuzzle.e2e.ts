@@ -22,12 +22,14 @@ vi.mock("@/lib/brepKernel", async () => {
   };
 });
 
+import { mergedGroupBody } from "@/components/workplane/mergeGroup";
 import { checkClearance } from "@/lib/clearanceCheck";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { boundsForShapes, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
-import { JIGSAW_DEFAULTS, jigsawFrame, jigsawOutline, jigsawShapes, previewJigsaw, type JigsawOptions, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
+import { JIGSAW_DEFAULTS, jigsawFrame, jigsawOpensGroup, jigsawOutline, jigsawShapes, previewJigsaw, type JigsawOptions, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { meshExportFile } from "@/lib/meshExportFile";
+import { normalizePaintStroke } from "@/lib/paint";
 import { paintedWorldMesh } from "@/lib/paintMesh";
 import { exportShapesToStep } from "@/lib/stepExport";
 import { importedShapesFromStepFile } from "@/lib/stepFileImport";
@@ -64,6 +66,8 @@ async function measured(shape: WorkplaneShape) {
   [solid, ...parts].forEach((value) => value.delete());
   return facts;
 }
+/** A round dab of paint on the plate's top, 36 mm across; without a colour one that rubs it out. */
+const stroke = (color?: string) => normalizePaintStroke({ mode: "circle", color, diameter: color ? 36 : 60, point: [0, 3, 0], normal: [0, 1, 0], size: [100, 3, 80] })!;
 const colorsOf = (shape: WorkplaneShape) => new Set([shape.color, ...(shape.paint ?? []).map((stroke) => stroke.color ?? "")]);
 
 async function expectSoundPieces(result: Made, volume: number, cutArea = 0.03) {
@@ -216,7 +220,6 @@ describe("the pieces of a jigsaw puzzle", () => {
     const loose = [plate(), button];
     const group = await cutGroup([plate(), { ...button }], { multicolor: true });
     const bundle = { ...groupedShape([plate(), { ...button }])!, groupOperation: "bundle" as const };
-    const painted = plate({ paint: [{ mode: "circle", color: "#00aa55", point: [0, 3, 0], normal: [0, 1, 0], radius: 18, size: [100, 3, 80] }] as unknown as WorkplaneShape["paint"] });
     for (const [name, targets, second] of [["loose", loose, "#0033cc"], ["group", [group], "#0033cc"], ["bundle", [bundle], "#0033cc"]] as const) {
       const result = await puzzle([...targets]);
       const colors = new Set(result.pieces.flatMap((piece) => [...colorsOf(piece)]));
@@ -235,10 +238,83 @@ describe("the pieces of a jigsaw puzzle", () => {
       expect(blue).toBeGreaterThan(0.95 * Math.PI * 225);
       expect(blue).toBeLessThan(Math.PI * 225);
     }
-    const known = paintedWorldMesh(painted);
-    if (known && new Set(known.faceColors).size > 1) {
-      const colors = new Set((await puzzle([painted])).pieces.flatMap((piece) => [...colorsOf(piece)]));
-      expect(colors.has("#00aa55")).toBe(true);
+    const colors = new Set((await puzzle([plate({ paint: [stroke("#00aa55")] })])).pieces.flatMap((piece) => [...colorsOf(piece)]));
+    expect([...colors].sort()).toEqual(["#00aa55", "#d97813"]);
+    // All the paint rubbed out again is a body in its own colour, and leaves the others theirs.
+    const rubbedOut = await puzzle([plate({ paint: [stroke("#00aa55"), stroke()] }), button]);
+    expect([...new Set(rubbedOut.pieces.flatMap((piece) => [...colorsOf(piece)]))].sort()).toEqual(["#0033cc", "#d97813"]);
+    // A group without Multicolor chosen does not show the paint on its parts, so it does not come back on the pieces.
+    const hiding = groupedShape([plate({ paint: [stroke("#00aa55")] }), { ...button }])!;
+    expect([...new Set((await puzzle([hiding])).pieces.flatMap((piece) => [...colorsOf(piece)]))].sort()).toEqual(["#0033cc", "#d97813"]);
+  });
+
+  it("keeps the colours of a bundle with a hole, which cuts what is beside the bundle and not its own bodies", async () => {
+    const button = plate({ kind: "cylinder", width: 30, depth: 30, size: 30, height: 2, elevation: 2.5, x: 5, z: 4, color: "#0033cc" });
+    const hole = plate({ kind: "cylinder", width: 10, depth: 10, size: 10, height: 12, elevation: -4, x: -30, z: 20, hole: true });
+    const bundle = { ...groupedShape([button, hole])!, groupOperation: "bundle" as const };
+    const result = await puzzle([plate(), bundle]);
+    expect([...new Set(result.pieces.flatMap((piece) => [...colorsOf(piece)]))].sort()).toEqual(["#0033cc", "#d97813"]);
+    await expectSoundPieces(result, 100 * 80 * 3 + Math.PI * 225 * 1.5 - Math.PI * 25 * 3);
+  });
+
+  it("keeps the colours of a group stretched with a turned part in it, and exact pieces where the kernel can", async () => {
+    const parts = [plate(), plate({ width: 30, depth: 20, size: 30, height: 2, elevation: 2.5, rotation: 30, color: "#0033cc" })];
+    for (const made of [groupedShape(parts)!, { ...groupedShape(parts)!, groupOperation: "bundle" as const }]) {
+      const stretched = { ...made, width: made.width * 1.5 };
+      expect(jigsawOpensGroup(stretched)).toBe(false);
+      const body = (await mergedGroupBody({ ...stretched, groupOperation: undefined, multicolor: true }))!;
+      expect((await jigsawShapes([body], OPTIONS) as Made).exact).toBe(0);
+      const result = await jigsawShapes([body], OPTIONS, null, undefined, [stretched]) as Made;
+      expect(result.exact).toBeGreaterThan(6);
+      expect([...new Set(result.pieces.flatMap((piece) => [...colorsOf(piece)]))].sort()).toEqual(["#0033cc", "#d97813"]);
+    }
+  });
+
+  it("cuts a plate with twenty letters or tiles in other colours without filling the memory", async () => {
+    const tiles = Array.from({ length: 24 }, (_, i) => plate({ kind: "cylinder", width: 12, depth: 12, size: 12, height: 2, elevation: 2.5, x: -62 + 25 * (i % 6), z: -37 + 25 * Math.floor(i / 6), color: i % 2 ? "#0033cc" : "#ffcc00" }));
+    const result = await puzzle([plate({ width: 150, depth: 110, size: 150 }), ...tiles], { columns: 5, rows: 4 });
+    expect(result.pieces).toHaveLength(20);
+    expect([...new Set(result.pieces.flatMap((piece) => [...colorsOf(piece)]))].sort()).toEqual(["#0033cc", "#d97813", "#ffcc00"]);
+  }, 60_000);
+
+  it("leaves a body resized with its roundings kept a mesh: its stored exact body has them stretched", async () => {
+    const { loadBrepWithOcct, occtKernel } = await import("@/lib/brepKernel");
+    await loadBrepWithOcct();
+    const kernel = occtKernel()!;
+    const block = kernel.translate(kernel.makeBox(100, 4, 80), -50, 0, -40);
+    const upright = kernel.getSubShapes(block, "edge").filter((edge) => { const box = kernel.getBoundingBox(edge); return box.ymax - box.ymin > 3 && box.xmax - box.xmin < 1; });
+    const rounded = kernel.fillet(block, upright, 5);
+    const mesh = kernel.tessellate(rounded, { linearDeflection: 0.01, angularDeflection: 0.1 });
+    const positions = Array.from(mesh.indices).flatMap((index) => [mesh.positions[index * 3], mesh.positions[index * 3 + 1], mesh.positions[index * 3 + 2]]);
+    const body = (width: number) => plate({
+      kind: "mesh", width, size: width, height: 4, importedMesh: { positions, baseWidth: 100, baseDepth: 80, baseHeight: 4, triangleCount: positions.length / 9 },
+      cadBrep: kernel.toBREP(rounded), cadBrepFrame: { x: 0, z: 0, elevation: 0, width: 100, depth: 80, height: 4 },
+      edgeTreatments: [{ kind: "fillet", amount: 5, edgeCount: 4 }] as unknown as WorkplaneShape["edgeTreatments"], edgeResizeMode: "preserve",
+    });
+    expect((await puzzle([body(100)])).exact).toBe(12);
+    const wide = await puzzle([body(200)]);
+    expect(wide.exact).toBe(0);
+    await expectSoundPieces(wide, (200 * 80 - (4 - Math.PI) * 25) * 4);
+  });
+
+  it("engraves no number where the floor is too thin for it", async () => {
+    const pocketed = [plate(), plate({ width: 84, depth: 64, size: 84, height: 4, elevation: 0.3, hole: true })];
+    const result = await puzzle(pocketed, { columns: 3, rows: 2, numbers: true });
+    // The pocket's floor is 0.3 mm thick: the numbers are engraved in the rim, where the body goes on above.
+    const plain = await puzzle(pocketed, { columns: 3, rows: 2 });
+    const runtime = await getManifoldRuntime();
+    for (const [index, piece] of result.pieces.entries()) {
+      const section = (shape: WorkplaneShape) => {
+        const { vertices, faces } = meshForShape(shape);
+        const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(faces.flat()) });
+        mesh.merge();
+        const solid = runtime.Manifold.ofMesh(mesh);
+        const shadow = solid.rotate([90, 0, 0]).project();
+        const area = shadow.area();
+        [solid, shadow].forEach((value) => value.delete());
+        return area;
+      };
+      expect(section(piece)).toBeCloseTo(section(plain.pieces[index]), 2);
     }
   });
 
@@ -274,6 +350,8 @@ describe("the pieces of a jigsaw puzzle", () => {
     }
     const tray = result.tray!;
     expect(tray.cadBrep).toBeTruthy();
+    // Two bodies apart get a tray with a recess for each, exact as well.
+    expect((await puzzle([plate({ width: 60, depth: 60, size: 60 }), plate({ width: 60, depth: 60, size: 60, x: 90 })], { tray: true })).tray!.cadBrep).toBeTruthy();
     expect(tray.width).toBeCloseTo(100 + 2 * 4.4, 2);
     expect(tray.depth).toBeCloseTo(80 + 2 * 4.4, 2);
     expect(tray.height).toBeCloseTo(1.6 + 3, 5);

@@ -114,6 +114,9 @@ describe("the jigsaw puzzle window", () => {
 describe("the options of a jigsaw puzzle", () => {
   it("brings anything into range and keeps the bounds themselves", () => {
     expect(normalizeJigsawOptions()).toEqual(JIGSAW_DEFAULTS);
+    // A printer's play below or above what a puzzle can have is held to it as well.
+    expect(normalizeJigsawOptions({}, { ...JIGSAW_DEFAULTS, play: 0 }).play).toBe(0.05);
+    expect(normalizeJigsawOptions(null, { ...JIGSAW_DEFAULTS, play: 3 }).play).toBe(1);
     const low = normalizeJigsawOptions({ columns: 1, rows: 1, play: 0.05, tabSize: 0.2, irregular: 0, seed: 1, spread: 0 });
     expect(low).toMatchObject({ columns: 1, rows: 1, play: 0.05, tabSize: 0.2, irregular: 0, seed: 1, spread: 0 });
     const high = normalizeJigsawOptions({ columns: 40, rows: 10, play: 1, tabSize: 0.4, irregular: 1, seed: 9999, spread: 50 });
@@ -156,5 +159,14 @@ describe("the options of a jigsaw puzzle", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
     const handler = editor.slice(editor.indexOf('command.action === "jigsaw_puzzle"'));
     for (const field of ["columns", "rows", "play", "tabShape", "tabSize", "irregular", "seed", "spread", "numbers", "tray", "trayLines"]) expect(handler.slice(0, 1200)).toContain(`params.${field}`);
+  });
+
+  it("sets the counts by the outline of a turned body, not by its box, until someone sets them", () => {
+    // A strip of 200 x 20 mm turned by 45 degrees: its box is square, and 6 x 6 pieces of it would be far too small.
+    expect(automaticJigsawCounts(156, 156)).toEqual({ columns: 6, rows: 6 });
+    expect(automaticJigsawCounts(200, 20)).toEqual({ columns: 7, rows: 1 });
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain("const counts = automaticJigsawCounts(jigsawOutlineNow.width, jigsawOutlineNow.height);\n    setJigsawTool((current) => (current && !current.ownCounts && !current.busy ? { ...current, ...counts, ownCounts: true } : current));");
+    expect(editor).toContain("ownCounts: current.ownCounts || patch.columns !== undefined || patch.rows !== undefined");
   });
 });

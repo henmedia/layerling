@@ -646,10 +646,10 @@ export function jigsawOutlineOffThread(targets: readonly WorkplaneShape[], signa
 }
 
 /** jigsawShapes (lib/jigsawPuzzle.ts) off the page: the pieces of a puzzle, cut by Manifold and by the CAD kernel. */
-export function jigsawShapesOffThread(targets: readonly WorkplaneShape[], options: JigsawOptions, outline?: JigsawOutline | null, signal?: AbortSignal, workspace?: FlexiLengthWorkspace): Promise<JigsawShapesResult> {
-  const onPage = () => jigsawShapes([...targets], options, outline, workspace);
+export function jigsawShapesOffThread(targets: readonly WorkplaneShape[], options: JigsawOptions, outline?: JigsawOutline | null, signal?: AbortSignal, workspace?: FlexiLengthWorkspace, exactTargets?: readonly WorkplaneShape[]): Promise<JigsawShapesResult> {
+  const onPage = () => jigsawShapes([...targets], options, outline, workspace, exactTargets);
   if (containsText([...targets])) return runFallback(onPage, signal, targets);
-  return runGeometryTask<JigsawShapesResult>("jigsaw", { targets: [...targets], options, outline, workspace }, onPage, () => ({ pieces: null, error: t("status.computeTimedOut") }), signal);
+  return runGeometryTask<JigsawShapesResult>("jigsaw", { targets: [...targets], options, outline, workspace, exactTargets }, onPage, () => ({ pieces: null, error: t("status.computeTimedOut") }), signal);
 }
 
 /**

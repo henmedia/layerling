@@ -137,8 +137,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
       const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: FlexiOptions; workspace?: FlexiLengthWorkspace };
       result = await articulateShapes(targets, options, workspace);
     } else if (request.task === "jigsaw") {
-      const { targets, options, outline, workspace } = args as { targets: WorkplaneShape[]; options: JigsawOptions; outline?: JigsawOutline | null; workspace?: FlexiLengthWorkspace };
-      result = await jigsawShapes(targets, options, outline, workspace);
+      const { targets, options, outline, workspace, exactTargets } = args as { targets: WorkplaneShape[]; options: JigsawOptions; outline?: JigsawOutline | null; workspace?: FlexiLengthWorkspace; exactTargets?: WorkplaneShape[] };
+      result = await jigsawShapes(targets, options, outline, workspace, exactTargets);
     } else if (request.task === "jigsawOutline") {
       const { targets } = args as { targets: WorkplaneShape[] };
       result = await jigsawOutline(targets);

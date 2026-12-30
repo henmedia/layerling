@@ -3,6 +3,7 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { disposeManifold, groupOpensAsDrawn, paddedCutterShape, restoreGroupedChildren, shapeToManifoldSolid, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { groupShowsPartColors } from "@/lib/groupColors";
+import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { t } from "@/lib/i18n";
 import { arcPoint, doubleArea, jigsawTabHeight, offsetLoop, pathPoints, type JigsawPoint, type JigsawSegment } from "@/lib/jigsawCurves";
 import {
@@ -109,7 +110,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 export function normalizeJigsawOptions(value?: Partial<Record<keyof JigsawOptions, unknown>> | null, base: JigsawOptions = JIGSAW_DEFAULTS): JigsawOptions {
   const number = (key: keyof JigsawOptions, min: number, max: number) => {
     const given = finiteNumber(value?.[key]);
-    return given === null ? (base[key] as number) : clamp(given, min, max);
+    return clamp(given ?? (base[key] as number), min, max);
   };
   const flag = (key: keyof JigsawOptions) => (typeof value?.[key] === "boolean" ? (value[key] as boolean) : (base[key] as boolean));
   const shape = typeof value?.tabShape === "string" ? value.tabShape.trim().toLowerCase() : "";
@@ -317,32 +318,9 @@ export function jigsawOpensGroup(shape: WorkplaneShape): boolean {
   return shape.groupedShapes.every((part) => part.hole || jigsawOpensGroup(part));
 }
 
-/**
- * The solids of a selection in their colours: a painted body with its paint, a cut group that shows its parts' colours
- * as those parts with the group's holes taken out of each. Null where the colours cannot be told apart that way.
- */
-function coloredSolids(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], created: Made[]): ColoredSolid[] | null {
-  const solids: ColoredSolid[] = [];
-  for (const shape of shapes.filter((entry) => !entry.hole)) {
-    if (shape.groupedShapes?.length && groupShowsPartColors(shape)) {
-      if (!jigsawOpensGroup(shape)) return null;
-      const parts = shownTargets(restoreGroupedChildren(shape));
-      // A hole in a bundle passes the bundle's own solids by: the selection's outline is right, the colours are not looked for.
-      if (shape.groupOperation === "bundle" && parts.some((part) => part.hole)) return null;
-      const inner = coloredSolids(runtime, parts, created);
-      if (!inner) return null;
-      solids.push(...inner);
-      continue;
-    }
-    const solid = shapeToManifoldSolid(runtime, shape, created as ManifoldSolid[]);
-    if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) return null;
-    const painted = paintedSourceSolid(runtime, shape, solid, created as ManifoldSolid[]);
-    if (shape.paint?.length && !painted) return null;
-    const runs = new Map<number, string>(painted?.source.runs);
-    solids.push({ solid: painted ? painted.solid : inOneColor(solid, shape.color, runs, created), color: shape.color, runs });
-  }
-  const holes = shapes.filter((entry) => entry.hole);
-  if (!holes.length) return solids;
+/** Solids in their colours with holes taken out, each cut showing the colour of the solid it runs through. Null where a hole makes no body. */
+function cutInColors(runtime: ManifoldToplevel, solids: ColoredSolid[], holes: readonly WorkplaneShape[], created: Made[]): ColoredSolid[] | null {
+  if (!holes.length || !solids.length) return solids;
   const cutters = holes.map((hole) => shapeToManifoldSolid(runtime, paddedCutterShape(hole), created as ManifoldSolid[]));
   if (cutters.some((cutter) => !cutter || cutter.status() !== "NoError")) return null;
   const together = runtime.Manifold.union(cutters as ManifoldSolid[]);
@@ -353,6 +331,37 @@ function coloredSolids(runtime: ManifoldToplevel, shapes: readonly WorkplaneShap
     created.push(cut);
     return { solid: cut, color, runs: all };
   });
+}
+
+/**
+ * The solids of a selection in their colours: a painted body with its paint, a group that shows its parts' colours as
+ * those parts with the group's holes taken out of each. A hole in a bundle cuts what is beside the bundle, not its own
+ * solids. Null where the colours cannot be told apart that way.
+ */
+function coloredSolids(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], created: Made[]): ColoredSolid[] | null {
+  const sets: { solids: ColoredSolid[]; loose: WorkplaneShape[] }[] = [];
+  for (const shape of shapes.filter((entry) => !entry.hole)) {
+    if (shape.groupedShapes?.length && groupShowsPartColors(shape)) {
+      if (!jigsawOpensGroup(shape)) return null;
+      // A group without Multicolor chosen for it does not show the paint on its parts.
+      const paint = groupShowsPartPaint(shape);
+      const parts = shownTargets(restoreGroupedChildren(shape)).map((part) => (paint || !part.paint?.length ? part : { ...part, paint: undefined }));
+      const loose = shape.groupOperation === "bundle" ? parts.filter((part) => part.hole) : [];
+      const inner = coloredSolids(runtime, loose.length ? parts.filter((part) => !part.hole) : parts, created);
+      if (!inner) return null;
+      sets.push({ solids: inner, loose });
+      continue;
+    }
+    const solid = shapeToManifoldSolid(runtime, shape, created as ManifoldSolid[]);
+    if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) return null;
+    // Without a painted mesh, as where all the paint was rubbed out again, the body has its own colour.
+    const painted = paintedSourceSolid(runtime, shape, solid, created as ManifoldSolid[]);
+    const runs = new Map<number, string>(painted?.source.runs);
+    sets.push({ solids: [{ solid: painted ? painted.solid : inOneColor(solid, shape.color, runs, created), color: shape.color, runs }], loose: [] });
+  }
+  const holes = shapes.filter((entry) => entry.hole);
+  const cut = sets.map((set) => cutInColors(runtime, set.solids, [...holes, ...sets.flatMap((other) => (other === set ? [] : other.loose))], created));
+  return cut.every((solids) => solids !== null) ? cut.flat() : null;
 }
 
 const insidePolygon = (polygon: readonly JigsawPoint[], x: number, y: number) => {
@@ -572,8 +581,9 @@ function worldPositions(solid: ManifoldSolid) {
 /**
  * The selected bodies cut into the pieces of a jigsaw puzzle: the solids joined, the holes among them cut away, then cut
  * along the lines of `options`. `outline` is the one the preview showed, so the pieces come out as they were shown.
+ * `exactTargets` are the same bodies as they are in the design, where `targets` holds one made over for its colours.
  */
-export async function jigsawShapes(targets: readonly WorkplaneShape[], options: JigsawOptions, outline?: JigsawOutline | null, workspace?: LengthWorkspace): Promise<JigsawShapesResult> {
+export async function jigsawShapes(targets: readonly WorkplaneShape[], options: JigsawOptions, outline?: JigsawOutline | null, workspace?: LengthWorkspace, exactTargets?: readonly WorkplaneShape[]): Promise<JigsawShapesResult> {
   const shown = shownTargets(targets);
   const solids = shown.filter((shape) => !shape.hole);
   if (!solids.length) return { pieces: null, error: t("jigsaw.error.needsBody") };
@@ -605,9 +615,13 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
       // letters let into a plate stay to be seen, and a cut shows a clean line between the two.
       const bySize = [...colored].sort((one, two) => Math.abs(one.solid.volume()) - Math.abs(two.solid.volume()));
       const parts: { laid: ManifoldSolid; piece: ManifoldSolid }[] = [];
+      // What is taken away is the bodies before it as they were, not what is left of them: a cut remembers all it was
+      // made with, and twenty in a row filled the memory.
+      const before: ManifoldSolid[] = [];
       for (const part of bySize) {
-        let laid = keep(part.solid.transform(intoPlate(frame)));
-        if (parts.length) laid = keep(laid.subtract(parts.length > 1 ? keep(runtime.Manifold.union(parts.map((before) => before.laid))) : parts[0].laid));
+        const own = keep(part.solid.transform(intoPlate(frame)));
+        const laid = before.length ? keep(own.subtract(inOneColor(before.length > 1 ? keep(runtime.Manifold.union(before)) : before[0], part.color, runs, created))) : own;
+        before.push(own);
         part.runs.forEach((color, id) => runs.set(id, color));
         if (laid.numTri() > 0) parts.push({ laid, piece: keep(laid.intersect(inOneColor(cutters, part.color, runs, created))) });
       }
@@ -640,7 +654,9 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
     if (options.numbers) {
       const base = keep(local.slice(low + depth / 2));
       const foot = keep(local.slice(low + Math.min(0.01, depth / 4)));
-      const level = keep(base.intersect(foot));
+      // Over the figures the body goes on: a number in the thin floor of a pocket would go right through it.
+      const roof = keep(local.slice(low + depth + 0.19));
+      const level = keep(keep(base.intersect(foot)).intersect(roof));
       labels = layout.pieces.map((piece, i) => jigsawLabelLoops(runtime, piece.polygons, level, i + 1));
       bodies = bodies.map((piece, i) => {
         const label = labels[i];
@@ -675,7 +691,7 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
     try {
       const { withExactBodies } = await import("@/lib/stepExport");
       const { applyCadTransform } = await import("@/lib/cadModifierRuntime");
-      const exact = await withExactBodies(shown, Math.abs(volume), (kernel, handles) => cutExactPieces(kernel, handles, { frame, layout, low, high, moves, volumes, labels, depth }, applyCadTransform));
+      const exact = await withExactBodies(shownTargets(exactTargets ?? targets), Math.abs(volume), (kernel, handles) => cutExactPieces(kernel, handles, { frame, layout, low, high, moves, volumes, labels, depth }, applyCadTransform));
       if (exact) breps = exact.breps;
     } catch {
       // Without the CAD kernel, or where it gave up, the pieces are meshes.
@@ -779,7 +795,7 @@ async function trayShape(
   if (!grooved || layout.pieces.length <= TRAY_EXACT_PIECES) try {
     const { exactMeshBrep } = await import("@/lib/stepExport");
     const { applyCadTransform } = await import("@/lib/cadModifierRuntime");
-    brep = await exactMeshBrep(worldPositions(plain).positions, Math.abs(tray.volume()), (kernel, exact) => {
+    brep = await exactMeshBrep(keepAll(plain.decompose(), created).map((part) => worldPositions(part).positions), Math.abs(tray.volume()), (kernel, exact) => {
       let made = exact;
       if (grooved) {
         const own = (handle: ShapeHandle) => handle;

@@ -5019,7 +5019,7 @@ export function LayerlingEditor({
   /** Flexi joints (Liane's mail, 29.10.2026): the bodies `targetIds` are cut into links with a joint at every cut. */
   const [flexiTool, setFlexiTool] = useState<(FlexiToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   /** Jigsaw puzzle: the bodies `targetIds` are cut into pieces; `preview` holds the cuts shown on them. */
-  const [jigsawTool, setJigsawTool] = useState<(JigsawToolSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
+  const [jigsawTool, setJigsawTool] = useState<(JigsawToolSettings & { targetIds: string[]; ownCounts?: boolean; busy: boolean; error: string | null }) | null>(null);
   /** A lid (#1009) for the bodies `targetIds`, open at the top; it comes out beside them. */
   const [lidTool, setLidTool] = useState<(LidOptions & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   const [moldTool, setMoldTool] = useState<(MoldOptions & {
@@ -14820,12 +14820,18 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("jigsaw.working"), true);
-    // A cut group in several colours that was filleted or hollowed as a whole keeps them as paint, as Split does it.
+    // A group in several colours that was filleted, hollowed or stretched as a whole keeps them as paint, as Split does it.
     await readyForGroupColors(targets, { signal: cancel });
-    const withPaint = (shape: WorkplaneShape): WorkplaneShape => (shape.groupOperation === "bundle" && shape.groupedShapes?.some((part) => !jigsawOpensGroup(part))
-      ? { ...shape, groupedShapes: shape.groupedShapes.map(withPaint) }
-      : jigsawOpensGroup(shape) ? shape : madeToKeep(() => coloredGroupAsPaintedBody(shape)));
-    const bodies = targets.map(withPaint);
+    const withPaint = async (shape: WorkplaneShape): Promise<WorkplaneShape> => {
+      if (jigsawOpensGroup(shape)) return shape;
+      if (shape.groupOperation !== "bundle") return (await mergedGroupBody(shape, cancel)) ?? shape;
+      const bundle = { ...shape, groupedShapes: await Promise.all(shape.groupedShapes!.map((part) => (part.hole ? part : withPaint(part)))) };
+      // Its holes cut what is beside it, not its own parts: with one in it a bundle cannot be made one body.
+      if (jigsawOpensGroup(bundle) || bundle.groupedShapes.some((part) => part.hole)) return bundle;
+      return (await mergedGroupBody({ ...bundle, groupOperation: undefined, multicolor: true }, cancel)) ?? bundle;
+    };
+    const bodies = await Promise.all(targets.map(withPaint));
+    const madeOver = bodies.some((body, index) => body !== targets[index]);
     let seen = outline ?? null;
     if (!seen) {
       const looked = await jigsawOutlineOffThread(bodies, cancel);
@@ -14835,7 +14841,7 @@ export function LayerlingEditor({
     const counts = automaticJigsawCounts(seen.width, seen.height);
     const options = normalizeJigsawOptions(given, { ...JIGSAW_DEFAULTS, ...counts, play: printerPlayStart("jigsaw.play", getPrinterPlay()) ?? JIGSAW_DEFAULTS.play });
     const workspace = workspaceSettingsRef.current;
-    const result = await jigsawShapesOffThread(bodies, options, seen, cancel, { units: workspace.units, scale: workspace.scale, accuracy: workspace.accuracy, inchFormat: workspace.inchFormat });
+    const result = await jigsawShapesOffThread(bodies, options, seen, cancel, { units: workspace.units, scale: workspace.scale, accuracy: workspace.accuracy, inchFormat: workspace.inchFormat }, madeOver ? targets : undefined);
     if (geometryAbortRef.current?.signal.aborted) return { ok: false as const, message: "" };
     if (!result.pieces) return fail(result.error);
     if (!stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
@@ -14873,7 +14879,7 @@ export function LayerlingEditor({
     }
     closeConflictingTools("jigsaw");
     closeOtherBodyTools("jigsaw");
-    // The two longer sides of its box are what a flat body shows; the outline read for the preview sets them right.
+    // The two longer sides of its box are what a flat body shows; the outline read for the preview sets the counts right.
     const bounds = measuredForView(() => boundsForShapes(targets));
     const [height, depth, width] = [bounds.maxY - bounds.minY, bounds.maxZ - bounds.minZ, bounds.maxX - bounds.minX];
     const flat = height <= Math.min(depth, width) ? [width, depth] : depth <= width ? [width, height] : [depth, height];
@@ -14911,6 +14917,12 @@ export function LayerlingEditor({
     };
   }, [jigsawTargets]);
   const jigsawOutlineNow = jigsawSeen && jigsawSeen.targets === jigsawTargets ? jigsawSeen.outline : null;
+  // The box of a turned body is larger than the body: until someone sets the counts, they go by its outline.
+  useEffect(() => {
+    if (!jigsawOutlineNow) return;
+    const counts = automaticJigsawCounts(jigsawOutlineNow.width, jigsawOutlineNow.height);
+    setJigsawTool((current) => (current && !current.ownCounts && !current.busy ? { ...current, ...counts, ownCounts: true } : current));
+  }, [jigsawOutlineNow]);
   /** The settings the cuts depend on, as one text: the rest of the panel leaves the preview as it is. */
   const jigsawCutKey = jigsawTool ? JSON.stringify([jigsawTool.columns, jigsawTool.rows, jigsawTool.play, jigsawTool.tabSize, jigsawTool.tabShape, jigsawTool.irregular, jigsawTool.seed]) : null;
   const [jigsawPreview, setJigsawPreview] = useState<{ lines: JigsawPreviewLines | null; facts: JigsawPreviewFacts } | null>(null);
@@ -14956,7 +14968,7 @@ export function LayerlingEditor({
       setJigsawTool(null);
       return;
     }
-    const { targetIds: _targetIds, busy: _busy, error: _error, apart, spread, ...options } = jigsawTool;
+    const { targetIds: _targetIds, ownCounts: _ownCounts, busy: _busy, error: _error, apart, spread, ...options } = jigsawTool;
     const sourceProjectId = projectInfoRef.current.projectId;
     setJigsawTool((current) => current ? { ...current, busy: true, error: null } : current);
     const run = jigsawApplyRunRef.current;
@@ -38021,7 +38033,7 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           busy={jigsawTool.busy}
           error={jigsawTool.error}
-          onChange={(patch) => setJigsawTool((current) => (current ? { ...current, ...patch, error: null } : current))}
+          onChange={(patch) => setJigsawTool((current) => (current ? { ...current, ...patch, ownCounts: current.ownCounts || patch.columns !== undefined || patch.rows !== undefined, error: null } : current))}
           onApply={applyJigsawTool}
           onCancel={() => { if (!callOffToolWork()) setJigsawTool(null); }}
         />

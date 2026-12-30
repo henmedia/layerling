@@ -2797,6 +2797,9 @@ function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudg
  * when it returns; it must not wait for anything.
  */
 export async function withExactBodies<T>(shapes: readonly WorkplaneShape[], volume: number, use: (kernel: OcctKernel, bodies: ShapeHandle[]) => T): Promise<T | null> {
+  // Its stored exact body has the wrong roundings, stretched ones.
+  const stretched = (shape: WorkplaneShape): boolean => resizedWithPreservedEdges(shape) || Boolean(shape.groupedShapes?.some(stretched));
+  if (shapes.some(stretched)) return null;
   await ensureVasePatternMapsForShapes([...shapes]);
   const brep = await loadBrepWithOcct();
   const kernel = occtKernel();
@@ -2834,19 +2837,24 @@ export async function withExactBodies<T>(shapes: readonly WorkplaneShape[], volu
 }
 
 /**
- * A mesh a tool made of flat and round walls (nine numbers per triangle) as an exact body, as BREP text. `finish` goes on
- * with it in the kernel and hands back the body wanted, which must come out sound and with `volume`; null otherwise.
+ * A mesh a tool made of flat and round walls (nine numbers per triangle, for each loose part) as an exact body, as BREP
+ * text. `finish` goes on with it in the kernel and hands back the body wanted, which must come out sound and with `volume`; null otherwise.
  */
-export async function exactMeshBrep(positions: ArrayLike<number>, volume: number, finish: (kernel: OcctKernel, solid: ShapeHandle) => ShapeHandle = (_kernel, solid) => solid, budgetMs = 10_000): Promise<string | null> {
-  if (positions.length / 9 > EXACT_EXPORT_TRIANGLE_LIMIT) return null;
+export async function exactMeshBrep(parts: readonly ArrayLike<number>[], volume: number, finish: (kernel: OcctKernel, solid: ShapeHandle) => ShapeHandle = (_kernel, solid) => solid, budgetMs = 10_000): Promise<string | null> {
+  if (!parts.length || parts.reduce((sum, positions) => sum + positions.length / 9, 0) > EXACT_EXPORT_TRIANGLE_LIMIT) return null;
   await loadBrepWithOcct();
   const kernel = occtKernel();
   if (!kernel) return null;
   const mark = kernel.checkpoint();
   try {
-    const solid = exactOrFlatSolid(kernel, Float64Array.from(positions), Uint32Array.from({ length: positions.length / 3 }, (_, index) => index), budgetMs, performance.now() + budgetMs);
-    if (solid === null) return null;
-    const finished = finish(kernel, solid);
+    const until = performance.now() + budgetMs;
+    const solids: ShapeHandle[] = [];
+    for (const positions of parts) {
+      const solid = exactOrFlatSolid(kernel, Float64Array.from(positions), Uint32Array.from({ length: positions.length / 3 }, (_, index) => index), budgetMs, until);
+      if (solid === null) return null;
+      solids.push(solid);
+    }
+    const finished = finish(kernel, solids.length > 1 ? kernel.makeCompound(solids) : solids[0]);
     if (!kernel.isValid(finished)) return null;
     return Math.abs(Math.abs(kernel.getVolume(finished)) - volume) <= 0.01 * volume ? kernel.toBREP(kernel.copy(finished)) : null;
   } catch (error) {
