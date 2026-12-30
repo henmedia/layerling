@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { stepSourceForShape } from "@/lib/stepSource";
 import { stepSourceForShape as stepExportSourceForShape } from "@/lib/stepExport";
+import { loadTextFonts } from "@/lib/textFonts";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const readSrc = (rel: string) =>
@@ -29,7 +30,7 @@ function makeShape(overrides: Partial<WorkplaneShape>): WorkplaneShape {
 }
 
 describe("Audit gp48-09: first-load bundle boundaries", () => {
-  it("keeps stepSourceForShape identical to stepExport re-export across shape kinds", () => {
+  it("keeps stepSourceForShape identical to stepExport re-export across shape kinds", async () => {
     const samples: WorkplaneShape[] = [
       makeShape({ kind: "box" }),
       makeShape({ kind: "cylinder" }),
@@ -49,7 +50,11 @@ describe("Audit gp48-09: first-load bundle boundaries", () => {
       expect(stepSourceForShape(shape), shape.kind).toBe(stepExportSourceForShape(shape));
     }
     expect(stepSourceForShape(samples[0])).toBe("primitive");
+    // The numbers of a panel scale are letters: without the fonts it is not written exactly, or they would be missing.
+    expect(stepSourceForShape(samples[6])).toBe("unsupported");
+    await loadTextFonts();
     expect(stepSourceForShape(samples[6])).toBe("enclosure");
+    expect(stepExportSourceForShape(samples[6])).toBe("enclosure");
     expect(stepSourceForShape(samples[9])).toBe("unsupported");
     expect(stepSourceForShape(samples[10])).toBe("imported");
   });
