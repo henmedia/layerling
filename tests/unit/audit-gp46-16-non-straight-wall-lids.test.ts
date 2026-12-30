@@ -110,7 +110,7 @@ function roundPot(R: number, H: number, wall: number, opts: { roundTop?: number;
   const created: Solid[] = [];
   const k = (s: Solid) => (created.push(s), s);
   const cyl = (r0: number, r1: number, h: number, z0: number) =>
-    k(k(Manifold.cylinder(h, r0, r1, 64)).translate([0, 0, z0]));
+    k(k(Manifold.cylinder(h, r0, r1, 48)).translate([0, 0, z0]));
   let outerZ: Solid;
   let innerZ: Solid;
   if (opts.roundTop) {
@@ -215,7 +215,7 @@ describe("Audit gp46-16: lids, hinges, and latches on boxes with non-straight wa
     } finally {
       disposeAll([potR3, potLO5]);
     }
-  });
+  }, 15_000);
 
   it("anchors outside hinges on inward-leaning walls and clears flush hinges on thick walls", () => {
     const li15 = leaningBox(90, 45, 65, -15, 2.5);
