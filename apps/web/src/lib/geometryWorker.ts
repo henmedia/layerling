@@ -900,7 +900,7 @@ function rejectOnAbort<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T>
  */
 export function sectionMeshesOffThread(shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<SectionMeshesResult> {
   const onPage = () => buildSectionMeshes(shapes);
-  if (containsText(shapes)) return rejectOnAbort(runFallback(onPage, signal), signal);
+  if (containsText(shapes)) return rejectOnAbort(runFallback(onPage, signal, shapes), signal);
   return rejectOnAbort(
     runGeometryTask<PackedSectionMeshes>(
       "sectionMeshes",
