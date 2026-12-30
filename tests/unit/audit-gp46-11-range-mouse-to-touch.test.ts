@@ -7,8 +7,10 @@ describe("Audit gp46-11: mouse-to-touch transition on range slider bar", () => {
     const spy = vi.spyOn(window, "addEventListener");
     installRangeTouch();
     const down = spy.mock.calls.find(([type]) => type === "pointerdown")?.[1] as ((event: unknown) => void) | undefined;
+    const touchStart = spy.mock.calls.find(([type]) => type === "touchstart")?.[1] as ((event: unknown) => void) | undefined;
     spy.mockRestore();
     expect(down).toBeTypeOf("function");
+    expect(touchStart).toBeTypeOf("function");
 
     const input = document.createElement("input");
     input.type = "range";
@@ -48,9 +50,23 @@ describe("Audit gp46-11: mouse-to-touch transition on range slider bar", () => {
         preventDefault,
         stopPropagation,
       });
+      const touchPrevent = vi.fn();
+      const touchStop = vi.fn();
+      touchStart!({
+        isTrusted: true,
+        cancelable: true,
+        type: "touchstart",
+        target: input,
+        changedTouches: [{ clientX: 180, clientY: 8 }],
+        touches: [{ clientX: 180, clientY: 8 }],
+        preventDefault: touchPrevent,
+        stopPropagation: touchStop,
+      });
 
       expect(preventDefault).toHaveBeenCalledTimes(1);
       expect(stopPropagation).toHaveBeenCalledTimes(1);
+      expect(touchPrevent).toHaveBeenCalledTimes(1);
+      expect(touchStop).toHaveBeenCalledTimes(1);
     } finally {
       input.remove();
     }

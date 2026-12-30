@@ -132,6 +132,25 @@ export function installRangeTouch() {
   // Once the window has lost the focus a release may never come.
   window.addEventListener("blur", () => letGoAll(() => true));
 
+  /** Native range input hit-tested while data-pointer was "mouse": also block its paired touchstart jump. */
+  let suppressTouchStartFor: HTMLInputElement | null = null;
+  window.addEventListener(
+    "touchstart",
+    (event) => {
+      if (!event.isTrusted) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || target.type !== "range" || target.disabled) return;
+      const touch = event.changedTouches[0] ?? event.touches[0];
+      if (!touch) return;
+      if (suppressTouchStartFor === target || !pressTakesThumb(geometryOf(target), touch.clientX)) {
+        suppressTouchStartFor = null;
+        if (event.cancelable) event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    { capture: true, passive: false },
+  );
+
   window.addEventListener(
     "pointerdown",
     (event) => {
@@ -148,8 +167,9 @@ export function installRangeTouch() {
         swallowClickUntil = Date.now() + 1500;
         // When the previous pointer was a mouse, the browser hit-tested the native <input type="range">
         // directly before data-pointer switched to touch/pen; preventing default stops the native range
-        // control from jumping its value on that transition tap.
+        // control from jumping its value on that transition tap (pointerdown + paired touchstart).
         if (event.target === input) {
+          suppressTouchStartFor = input;
           event.preventDefault();
           event.stopPropagation();
         }
