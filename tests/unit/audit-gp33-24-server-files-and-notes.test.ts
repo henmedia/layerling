@@ -592,7 +592,7 @@ describe("two tabs of one browser stay as they were", () => {
   });
 
   it("the editor takes an equal state for an echo, as before, unless it came from the server file", () => {
-    const effect = after(editor, "const waiting = serverParts?.waiting() ?? null;", 9500);
+    const effect = after(editor, "const waiting = serverParts?.waiting() ?? null;", 10500);
     const lines = effect.slice(0, effect.indexOf("serverStateHeld]);")).split("\n").filter((line) => /takeMergedParts|serverParts|merged\?\.bodies|const from =/.test(line)).map((line) => line.trim());
     expect(lines).toEqual([
       "const waiting = serverParts?.waiting() ?? null;",
