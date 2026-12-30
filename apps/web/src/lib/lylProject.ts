@@ -5081,8 +5081,31 @@ export async function recoverReadableLylProject(
   let raw: unknown;
   try {
     inspectZipBeforeExpansion(bytes);
-    files = await unzipAsync(bytes);
-    raw = parseJsonBytes(files["project.json"]);
+    try {
+      files = await unzipAsync(bytes);
+      raw = parseJsonBytes(files["project.json"]);
+    } catch {
+      // A single corrupt compressed asset entry must not block recovering the rest of the archive:
+      // unpack project.json alone first, then recover each listed asset entry individually.
+      const metaFiles = await unzipOnly(bytes, new Set(["project.json"]));
+      raw = parseJsonBytes(metaFiles["project.json"]);
+      files = Object.assign(Object.create(null), { "project.json": metaFiles["project.json"] }) as ArchiveFiles;
+      const rawAssets = raw && typeof raw === "object" && Array.isArray((raw as { assets?: unknown }).assets)
+        ? (raw as { assets: unknown[] }).assets
+        : [];
+      for (const entry of rawAssets) {
+        const entryPath = entry && typeof entry === "object" && typeof (entry as { path?: unknown }).path === "string"
+          ? (entry as { path: string }).path
+          : null;
+        if (!entryPath || !safeArchivePath(entryPath) || files[entryPath]) continue;
+        try {
+          const single = await unzipOnly(bytes, new Set([entryPath]));
+          if (single[entryPath] instanceof Uint8Array) files[entryPath] = single[entryPath];
+        } catch {
+          // Leave corrupt entry out so only dependent bodies are dropped cleanly.
+        }
+      }
+    }
   } catch {
     return null;
   }
@@ -5235,11 +5258,21 @@ export async function recoverReadableLylProject(
 
   const validateStateNodes = (state: LylStateV1, stateIndex: number) => {
     const validNodes = new Map<string, LylShapeNodeV1>();
+    const seenNodeIds = new Set<string>();
+    const duplicateNodeIds = new Set<string>();
     const rawNodesById = new Map<string, unknown>();
     for (let nodeIndex = 0; nodeIndex < state.nodes.length; nodeIndex += 1) {
       const rawNode = state.nodes[nodeIndex];
       const rawNodeId = rawNode && typeof rawNode === "object" && typeof rawNode.nodeId === "string" ? rawNode.nodeId : null;
       if (rawNodeId && !rawNodesById.has(rawNodeId)) rawNodesById.set(rawNodeId, rawNode);
+      if (rawNodeId) {
+        if (seenNodeIds.has(rawNodeId)) {
+          duplicateNodeIds.add(rawNodeId);
+          validNodes.delete(rawNodeId);
+          continue;
+        }
+        seenNodeIds.add(rawNodeId);
+      }
       try {
         // Clone definition shallowly (and its paint array) so restorePaint does not mutate the parsed JSON.
         const rawDef = rawNode && typeof rawNode === "object" && rawNode.definition && typeof rawNode.definition === "object"
@@ -5247,7 +5280,8 @@ export async function recoverReadableLylProject(
           : rawNode?.definition;
         const clonedNode: LylShapeNodeV1 = { ...rawNode, definition: rawDef as Record<string, unknown> };
         const { nodeId } = validateSingleShapeNode(clonedNode, state.id, stateIndex, nodeIndex, document.formatVersion, assetById, files);
-        if (validNodes.has(nodeId)) {
+        if (duplicateNodeIds.has(nodeId) || validNodes.has(nodeId)) {
+          duplicateNodeIds.add(nodeId);
           validNodes.delete(nodeId);
           continue;
         }
