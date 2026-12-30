@@ -87,6 +87,9 @@ export function PaintPanel({
   const [replaceChoice, setReplaceChoice] = useState<string | null>(null);
   const replaceFrom = replaceable.find((color) => color === replaceChoice) ?? null;
 
+  // While the colour picker waits, the eraser is not what a click does, though it was on: pressed then, it is taken again.
+  const erasing = settings.erase && !picking;
+
   const swatches = (label: string, list: readonly string[], chosen = settings.erase ? null : settings.color, choose = (color: string) => onChange({ color, erase: false })) => (
     <div className="color-grid" role="radiogroup" aria-label={label}>
       {list.map((color) => (
@@ -168,10 +171,10 @@ export function PaintPanel({
           </button>
           <button
             type="button"
-            className={settings.erase && !picking ? "paint-eraser active" : "paint-eraser"}
-            aria-pressed={settings.erase && !picking}
+            className={erasing ? "paint-eraser active" : "paint-eraser"}
+            aria-pressed={erasing}
             title={t("paint.eraserHint")}
-            onClick={() => onChange({ erase: !settings.erase })}
+            onClick={() => onChange({ erase: !erasing })}
           >
             <Eraser size={16} />
             {t("paint.eraser")}

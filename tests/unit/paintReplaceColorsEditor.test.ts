@@ -188,6 +188,13 @@ describe("the Paint panel in the editor", () => {
       await click(button(other));
       expect(view().paintPick?.mode).toBe("circle");
     }
+    // The eraser was on when the picker was taken: pressed now, it is on again, not off.
+    expect(view().paintPick?.color).toBeNull();
+    await click(button("Pick up a colour"));
+    expect(button("Eraser")!.getAttribute("aria-pressed")).toBe("false");
+    await click(button("Eraser"));
+    expect(view().paintPick).toMatchObject({ mode: "circle", color: null });
+    expect(button("Eraser")!.getAttribute("aria-pressed")).toBe("true");
     await click(button("Pick up a colour"));
     await press({ key: "Escape" });
     expect(view().paintPick?.mode).toBe("circle");
