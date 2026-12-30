@@ -33490,14 +33490,11 @@ export function LayerlingEditor({
   /** So lange wartet ein Speichern auf das Bild der Ansicht. */
   const SERVER_SAVE_PICTURE_MS = 5000;
   const serverSaveTimerRef = useRef<number | null>(null);
-  const serverSaveIdleCancelRef = useRef<(() => void) | null>(null);
   const clearServerSaveSchedule = useCallback(() => {
     if (serverSaveTimerRef.current !== null) {
       window.clearTimeout(serverSaveTimerRef.current);
       serverSaveTimerRef.current = null;
     }
-    serverSaveIdleCancelRef.current?.();
-    serverSaveIdleCancelRef.current = null;
   }, []);
   const serverSavePendingRef = useRef(false);
   const serverSaveRunningRef = useRef(false);
@@ -33540,10 +33537,7 @@ export function LayerlingEditor({
     clearServerSaveSchedule();
     serverSaveTimerRef.current = window.setTimeout(() => {
       serverSaveTimerRef.current = null;
-      serverSaveIdleCancelRef.current = scheduleWhenIdle(() => {
-        serverSaveIdleCancelRef.current = null;
-        void saveToServerRef.current();
-      });
+      void saveToServerRef.current();
     }, delay);
   }, [clearServerSaveSchedule]);
 
@@ -33732,10 +33726,7 @@ export function LayerlingEditor({
     clearServerSaveSchedule();
     serverSaveTimerRef.current = window.setTimeout(() => {
       serverSaveTimerRef.current = null;
-      serverSaveIdleCancelRef.current = scheduleWhenIdle(() => {
-        serverSaveIdleCancelRef.current = null;
-        void saveToServerRef.current();
-      });
+      void saveToServerRef.current();
     }, SERVER_SAVE_IDLE_MS);
   }, [clearServerSaveSchedule, notes, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
 
@@ -33791,12 +33782,8 @@ export function LayerlingEditor({
    * schon weg war. Hier gibt es kein Abbruchsignal - der Upload gehoert der
    * Seite darueber und ueberlebt dieses Bauteil.
    */
-  /** The picture being taken on the way out: a second call within its two seconds waits for the same one. */
-  const flushProjectSnapshotInFlightRef = useRef<{ projectId: string; since: number; done: Promise<void> } | null>(null);
   const flushProjectSnapshot = useCallback(async ({ evenIfUnchanged = false } = {}) => {
     if (!projectId || !onProjectSnapshot || typeof window === "undefined" || historyViewStateRef.current) return;
-    const running = flushProjectSnapshotInFlightRef.current;
-    if (running?.projectId === projectId && Date.now() - running.since < 2000) return running.done;
     const currentShapes = shapesRef.current;
     const sceneKey = { projectId, fingerprint: projectShapesFingerprint(currentShapes) };
     // Leaving takes the picture even when no shape changed: zooming or turning
@@ -33804,30 +33791,16 @@ export function LayerlingEditor({
     // view from the last edit (#90). Not while the design is still loading.
     const known = lastProjectSnapshotRef.current?.projectId === projectId && !projectHydratingRef.current;
     if (!(evenIfUnchanged && known) && !projectThumbnailSceneChanged(lastProjectSnapshotRef.current, sceneKey)) return;
-    let finished = () => {};
-    const own = { projectId, since: Date.now(), done: new Promise<void>((resolve) => { finished = resolve; }) };
-    flushProjectSnapshotInFlightRef.current = own;
-    try {
-      const image = window.layerlingCaptureCanvasAsync
-        ? await window.layerlingCaptureCanvasAsync()
-        : window.layerlingCaptureCanvas?.() ?? "";
-      if (projectInfoRef.current.projectId !== projectId) return;
-      if (historyViewStateRef.current) return;
-      if (!image || image.length <= 100) return;
-      if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
-      lastProjectSnapshotRef.current = sceneKey;
-      void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: currentShapes.length })).catch(() => {});
-    } finally {
-      finished();
-      if (flushProjectSnapshotInFlightRef.current === own) flushProjectSnapshotInFlightRef.current = null;
-    }
+    const image = window.layerlingCaptureCanvasAsync
+      ? await window.layerlingCaptureCanvasAsync()
+      : window.layerlingCaptureCanvas?.() ?? "";
+    if (projectInfoRef.current.projectId !== projectId) return;
+    if (historyViewStateRef.current) return;
+    if (!image || image.length <= 100) return;
+    if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
+    lastProjectSnapshotRef.current = sceneKey;
+    void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: currentShapes.length })).catch(() => {});
   }, [onProjectSnapshot, projectId]);
-  const flushProjectSnapshotRef = useRef(flushProjectSnapshot);
-  flushProjectSnapshotRef.current = flushProjectSnapshot;
-  // If the editor unmounts while an idle thumbnail capture was still waiting, take the picture before the view goes away.
-  useLayoutEffect(() => () => {
-    void flushProjectSnapshotRef.current();
-  }, []);
 
   /**
    * Das Haus fuehrt zur Uebersicht - erst ist das Bild an der Reihe, aber es

@@ -52,8 +52,12 @@ export function watchUserInput() {
   window.addEventListener("wheel", noteUserInput, options);
 }
 
-/** Resolves once nothing was done for `quietMs`, after `maxMs` at the latest, or when the window is hidden. */
-export function waitForInputPause(quietMs = INPUT_PAUSE_MS, maxMs = INPUT_PAUSE_MAX_MS, signal?: AbortSignal) {
+/**
+ * Resolves once nothing was done for `quietMs`, after `maxMs` at the latest, or when the window is hidden. A button held
+ * still is a pause for a save: its release may have been lost, and each save would then wait for `maxMs`. `heldIsInput`
+ * is for a picture, which can wait.
+ */
+export function waitForInputPause(quietMs = INPUT_PAUSE_MS, maxMs = INPUT_PAUSE_MAX_MS, signal?: AbortSignal, heldIsInput = false) {
   return new Promise<void>((resolve) => {
     if (signal?.aborted) return;
     const startedAt = now();
@@ -85,11 +89,11 @@ export function waitForInputPause(quietMs = INPUT_PAUSE_MS, maxMs = INPUT_PAUSE_
       const current = now();
       const quietFor = current - lastInputAt;
       const waited = current - startedAt;
-      if (hidden() || (activePointers.size === 0 && quietFor >= quietMs) || waited >= maxMs) {
+      if (hidden() || (!(heldIsInput && activePointers.size > 0) && quietFor >= quietMs) || waited >= maxMs) {
         finish();
         return;
       }
-      const remainingQuiet = activePointers.size > 0 ? Math.min(250, quietMs) : quietMs - quietFor;
+      const remainingQuiet = heldIsInput && activePointers.size > 0 ? Math.min(250, quietMs) : quietMs - quietFor;
       timer = setTimeout(check, Math.max(16, Math.min(remainingQuiet, maxMs - waited)));
     }
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", check);
@@ -118,7 +122,7 @@ export function scheduleWhenIdle(
     if (cancelled) return;
     const remainingMax = Math.max(0, maxMs - (now() - startedAt));
     abort = new AbortController();
-    void waitForInputPause(quietMs, remainingMax, abort.signal).then(() => {
+    void waitForInputPause(quietMs, remainingMax, abort.signal, true).then(() => {
       abort = null;
       if (cancelled) return;
       if (hidden() || typeof window === "undefined" || !("requestIdleCallback" in window)) {

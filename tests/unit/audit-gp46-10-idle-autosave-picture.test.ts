@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { INPUT_PAUSE_MAX_MS, INPUT_PAUSE_MS, noteUserInput, scheduleWhenIdle } from "@/lib/inputPause";
+import { INPUT_PAUSE_MAX_MS, INPUT_PAUSE_MS, noteUserInput, scheduleWhenIdle, waitForInputPause, watchUserInput } from "@/lib/inputPause";
 
 describe("Audit gp46-10: autosave picture waits for page idle and is never lost on closing", () => {
   beforeEach(() => {
@@ -99,19 +99,31 @@ describe("Audit gp46-10: autosave picture waits for page idle and is never lost 
     expect(thumbBlock).toContain("scheduleWhenIdle(");
     expect(thumbBlock).toContain("projectInteractionActiveRef.current");
 
+    // The save to the server does not wait: changes are safe sooner.
     const retryStart = editor.indexOf("const scheduleServerSaveRetry = useCallback(");
     const retryEnd = editor.indexOf("const saveToServerNow = useCallback(", retryStart);
-    expect(editor.slice(retryStart, retryEnd)).toContain("scheduleWhenIdle(");
+    expect(editor.slice(retryStart, retryEnd)).not.toContain("scheduleWhenIdle(");
 
-    // Closing flushes immediately without waiting for idle: leaveEditor and unmount layout clean-up.
+    // Closing flushes immediately without waiting for idle.
     const leaveStart = editor.indexOf("const leaveEditor = useCallback(");
     const leaveEnd = editor.indexOf("const leaveToDashboard = useCallback(", leaveStart);
     const leaveBlock = editor.slice(leaveStart, leaveEnd);
     expect(leaveBlock).toContain("clearServerSaveSchedule();");
     expect(leaveBlock).toContain("flushProjectSnapshot({ evenIfUnchanged: true });");
+  });
 
-    const flushStart = editor.indexOf("const flushProjectSnapshotRef = useRef(flushProjectSnapshot);");
-    const flushEnd = editor.indexOf("const leaveRunRef = useRef(0);", flushStart);
-    expect(editor.slice(flushStart, flushEnd)).toContain("void flushProjectSnapshotRef.current();");
+  it("does not hold a save back for a button whose release was lost", async () => {
+    vi.useFakeTimers();
+    try {
+      watchUserInput();
+      window.dispatchEvent(Object.assign(new Event("pointerdown"), { pointerId: 77 }));
+      let saved = false;
+      void waitForInputPause(400, 6000).then(() => { saved = true; });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(saved).toBe(true);
+    } finally {
+      window.dispatchEvent(Object.assign(new Event("pointerup"), { pointerId: 77 }));
+      vi.useRealTimers();
+    }
   });
 });
