@@ -4,7 +4,7 @@ import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
 import { freeManifold, loadedManifoldRuntime, manifoldLoaderKnown, noteManifoldFault, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { resolveElementPercentLengths, resolveSvgPercentLengths, resolveViewportPercentLengths, svgLength, svgViewportOf, viewportRoundSvgElement, withReadableSvgMarkup } from "@/lib/svgMarkup";
+import { resolveElementPercentLengths, resolveSvgPercentLengths, resolveViewportPercentLengths, svgLength, svgPhysicalLengthToUserUnits, svgViewportOf, viewportRoundSvgElement, withReadableSvgMarkup } from "@/lib/svgMarkup";
 import { openingSvgTag, openingSvgTagAt } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -420,21 +420,169 @@ const SVG_STYLE_PROPERTIES = new Set([
   "fill", "fill-opacity", "fill-rule", "opacity", "stroke", "stroke-opacity", "stroke-width", "stroke-linejoin",
   "stroke-linecap", "stroke-miterlimit", "visibility", "display",
 ]);
-
-type SvgCssRule = {
-  selector: { tag?: string; className?: string; id?: string; classes?: string[]; compound?: boolean };
-  specificity: number;
-  order: number;
-  declarations: [string, string][];
+const SVG_STYLE_PROPERTIES_MODERN = new Set([...SVG_STYLE_PROPERTIES, "color"]);
+const SVG_NON_INHERITED_PROPERTIES = new Set(["opacity", "display"]);
+const SVG_INITIAL_STYLE: Record<string, string> = {
+  fill: "#000000",
+  "fill-opacity": "1",
+  "fill-rule": "nonzero",
+  opacity: "1",
+  stroke: "none",
+  "stroke-opacity": "1",
+  "stroke-width": "1",
+  "stroke-linejoin": "miter",
+  "stroke-linecap": "butt",
+  "stroke-miterlimit": "4",
+  visibility: "visible",
+  display: "inline",
+  color: "#000000",
 };
 
+type SvgCompoundPart = {
+  tag?: string;
+  id?: string;
+  classes?: string[];
+  universal?: boolean;
+};
+
+type SvgComplexSelector = {
+  /** Contiguous `>` child-chains separated by `" "` descendant combinators, left to right. */
+  chains: SvgCompoundPart[][];
+  /** The rightmost part matching the target element itself. */
+  subject: SvgCompoundPart;
+  /** Required ancestor tokens across all non-subject parts for O(1) DFS pre-filtering. */
+  reqTags: string[];
+  reqClasses: string[];
+  reqIds: string[];
+  /** True when the entire selector is a 2-part simple descendant `A B` whose ancestor `A` is a single tag/class/id. */
+  fastDescendant: boolean;
+  /** True when the entire selector is a 2-part child `A > B`. */
+  fastChild: boolean;
+  key: string;
+};
+
+type SvgCssDecl = { property: string; value: string; important: boolean };
+
+type SvgCssRule = {
+  selector: { tag?: string; className?: string; id?: string; complex?: SvgComplexSelector };
+  specificity: number;
+  order: number;
+  declarations: SvgCssDecl[];
+};
+
+function parseCompoundPart(raw: string): { part: SvgCompoundPart; ids: number; classes: number; tags: number; tokens: number; key: string } | null {
+  const normalized = raw === ":root" ? "svg" : raw;
+  if (normalized === "*") return { part: { universal: true }, ids: 0, classes: 0, tags: 0, tokens: 1, key: "*" };
+  const match = normalized.match(/^(\*|[a-zA-Z][\w-]*)?((?:\.-?[_a-zA-Z][\w-]*|#[\w-]+)*)$/);
+  if (!match || (!match[1] && !match[2])) return null;
+  const tag = match[1] && match[1] !== "*" ? match[1].toLowerCase() : undefined;
+  const universal = match[1] === "*" && !match[2];
+  const classes: string[] = [];
+  let id: string | undefined;
+  let idCount = 0;
+  let classCount = 0;
+  for (const token of match[2].matchAll(/\.(-?[_a-zA-Z][\w-]*)|#([\w-]+)/g)) {
+    if (token[1]) {
+      classCount += 1;
+      if (!classes.includes(token[1])) classes.push(token[1]);
+    } else if (token[2]) {
+      idCount += 1;
+      if (id !== undefined && id !== token[2]) return null;
+      id = token[2];
+    }
+  }
+  const tokens = idCount + classCount + (tag ? 1 : 0) + (universal ? 1 : 0);
+  if (tokens === 0 || tokens > 16) return null;
+  const sortedClasses = classes.length > 1 ? [...classes].sort() : classes;
+  const key = `${tag ?? (universal ? "*" : "")}${id ? `#${id}` : ""}${sortedClasses.map((c) => `.${c}`).join("")}`;
+  return {
+    part: { ...(tag ? { tag } : {}), ...(id ? { id } : {}), ...(classes.length ? { classes } : {}), ...(universal ? { universal: true } : {}) },
+    ids: idCount,
+    classes: classCount,
+    tags: tag ? 1 : 0,
+    tokens,
+    key,
+  };
+}
+
+function parseComplexSelector(selector: string): { complex: SvgComplexSelector; specificity: number } | null {
+  const collapsed = selector.trim().replace(/\s*>\s*/g, ">").replace(/\s+/g, " ");
+  if (!collapsed || collapsed.startsWith(">") || collapsed.endsWith(">") || collapsed.includes(">>")) return null;
+  const descendantGroups = collapsed.split(" ");
+  const chains: SvgCompoundPart[][] = [];
+  let totalParts = 0;
+  let totalTokens = 0;
+  let totalIds = 0;
+  let totalClasses = 0;
+  let totalTags = 0;
+  const keyGroups: string[] = [];
+  for (const group of descendantGroups) {
+    if (!group) return null;
+    const rawParts = group.split(">");
+    const chain: SvgCompoundPart[] = [];
+    const keyParts: string[] = [];
+    for (const rawPart of rawParts) {
+      if (!rawPart) return null;
+      totalParts += 1;
+      if (totalParts > 8) return null;
+      const parsed = parseCompoundPart(rawPart);
+      if (!parsed) return null;
+      totalTokens += parsed.tokens;
+      if (totalTokens > 16) return null;
+      totalIds += parsed.ids;
+      totalClasses += parsed.classes;
+      totalTags += parsed.tags;
+      chain.push(parsed.part);
+      keyParts.push(parsed.key);
+    }
+    chains.push(chain);
+    keyGroups.push(keyParts.join(">"));
+  }
+  const lastChain = chains[chains.length - 1];
+  const subject = lastChain[lastChain.length - 1];
+  const reqTags = new Set<string>();
+  const reqClasses = new Set<string>();
+  const reqIds = new Set<string>();
+  for (let gi = 0; gi < chains.length; gi += 1) {
+    const chain = chains[gi];
+    const limit = gi === chains.length - 1 ? chain.length - 1 : chain.length;
+    for (let pi = 0; pi < limit; pi += 1) {
+      const p = chain[pi];
+      if (p.tag) reqTags.add(p.tag);
+      if (p.id) reqIds.add(p.id);
+      if (p.classes) for (const c of p.classes) reqClasses.add(c);
+    }
+  }
+  const fastDescendant = chains.length === 2 && chains[0].length === 1 && chains[1].length === 1 && (() => {
+    const anc = chains[0][0];
+    return !anc.universal && ((anc.tag ? 1 : 0) + (anc.id ? 1 : 0) + (anc.classes?.length ?? 0) === 1);
+  })();
+  const fastChild = chains.length === 1 && chains[0].length === 2;
+  const specificity = Math.min(99, totalIds) * 10_000 + Math.min(99, totalClasses) * 100 + Math.min(99, totalTags);
+  return {
+    complex: {
+      chains,
+      subject,
+      reqTags: [...reqTags],
+      reqClasses: [...reqClasses],
+      reqIds: [...reqIds],
+      fastDescendant,
+      fastChild,
+      key: keyGroups.join(" "),
+    },
+    specificity,
+  };
+}
+
 /**
- * The rules of the drawing's `<style>` blocks with simple selectors (`rect`, `.cls-1`, `#logo`, and on fresh imports
- * compound ones like `rect.cls-1`, `.a.b`, `path#logo`, plus comma-separated lists of these), for the properties the
- * import reads. Comments and at-rules (`@media`, `@font-face`) are left out, as are combinators across elements.
+ * The rules of the drawing's `<style>` blocks: simple selectors (`rect`, `.cls-1`, `#logo`), and on fresh imports
+ * compound selectors (`rect.cls-1`, `.a.b`, `path#logo`), descendant/child combinators (`g .a`, `g > path`),
+ * `!important`, and `color`, plus comma-separated lists of these. Comments and at-rules (`@media`, `@font-face`)
+ * are left out.
  */
-function svgCssRules(root: Element, allowCompound: boolean): SvgCssRule[] {
+function svgCssRules(root: Element, allowModern: boolean): SvgCssRule[] {
   const rules: SvgCssRule[] = [];
+  const allowedProps = allowModern ? SVG_STYLE_PROPERTIES_MODERN : SVG_STYLE_PROPERTIES;
   let order = 0;
   for (const style of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "style")) {
     let text = (style.textContent ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -452,13 +600,16 @@ function svgCssRules(root: Element, allowCompound: boolean): SvgCssRule[] {
     }
     text = text.replace(/@[\w-]+[^;{]*;/g, "");
     for (const match of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-      const declarations: [string, string][] = [];
+      const declarations: SvgCssDecl[] = [];
       for (const part of match[2].split(";")) {
         const colon = part.indexOf(":");
         if (colon < 0) continue;
         const property = part.slice(0, colon).trim().toLowerCase();
-        const value = part.slice(colon + 1).replace(/!\s*important\s*$/i, "").trim();
-        if (SVG_STYLE_PROPERTIES.has(property) && value) declarations.push([property, value]);
+        const rawValue = part.slice(colon + 1).trim();
+        const importantMatch = /!\s*important\s*$/i.exec(rawValue);
+        const important = allowModern && Boolean(importantMatch);
+        const value = (importantMatch ? rawValue.slice(0, importantMatch.index) : rawValue).trim();
+        if (allowedProps.has(property) && value) declarations.push({ property, value, important });
       }
       if (!declarations.length) continue;
       for (const raw of match[1].split(",")) {
@@ -474,29 +625,12 @@ function svgCssRules(root: Element, allowCompound: boolean): SvgCssRule[] {
           });
           continue;
         }
-        if (!allowCompound) continue;
-        const compound = selector.match(/^([a-zA-Z][\w-]*)?((?:\.-?[_a-zA-Z][\w-]*|#[\w-]+)+)$/);
-        if (!compound) continue;
-        const tag = compound[1]?.toLowerCase();
-        const classes: string[] = [];
-        let id: string | undefined;
-        let idCount = 0;
-        let classCount = 0;
-        let conflictId = false;
-        for (const token of compound[2].matchAll(/\.(-?[_a-zA-Z][\w-]*)|#([\w-]+)/g)) {
-          if (token[1]) {
-            classCount += 1;
-            if (!classes.includes(token[1])) classes.push(token[1]);
-          } else if (token[2]) {
-            idCount += 1;
-            if (id !== undefined && id !== token[2]) { conflictId = true; break; }
-            id = token[2];
-          }
-        }
-        if (conflictId || idCount + classCount + (tag ? 1 : 0) > 16) continue;
+        if (!allowModern) continue;
+        const parsed = parseComplexSelector(selector);
+        if (!parsed) continue;
         rules.push({
-          selector: { ...(tag ? { tag } : {}), ...(id ? { id } : {}), ...(classes.length ? { classes } : {}), compound: true },
-          specificity: Math.min(99, idCount) * 10_000 + Math.min(99, classCount) * 100 + (tag ? 1 : 0),
+          selector: { complex: parsed.complex },
+          specificity: parsed.specificity,
           order: order++,
           declarations,
         });
@@ -506,12 +640,36 @@ function svgCssRules(root: Element, allowCompound: boolean): SvgCssRule[] {
   return rules;
 }
 
+type InlineStyleEntry = { property: string; rawName: string; value: string; important: boolean };
+
+function parseInlineStyle(styleAttr: string): InlineStyleEntry[] {
+  const entries: InlineStyleEntry[] = [];
+  for (const part of styleAttr.split(";")) {
+    const colon = part.indexOf(":");
+    if (colon < 0) continue;
+    const rawName = part.slice(0, colon).trim();
+    const property = rawName.toLowerCase();
+    const rawValue = part.slice(colon + 1).trim();
+    if (!property || !rawValue) continue;
+    const importantMatch = /!\s*important\s*$/i.exec(rawValue);
+    const value = (importantMatch ? rawValue.slice(0, importantMatch.index) : rawValue).trim();
+    if (value) entries.push({ property, rawName, value, important: Boolean(importantMatch) });
+  }
+  return entries;
+}
+
+function serializeInlineStyle(entries: readonly InlineStyleEntry[]): string {
+  return entries.map((entry) => `${entry.rawName}: ${entry.value}${entry.important ? " !important" : ""}`).join("; ");
+}
+
 /**
  * What SVGLoader does not do itself, done on the markup before it reads it (Antigravity, round 35):
  * - The rules of `<style>` blocks are written onto the elements they match as presentation attributes. SVGLoader
  *   reads them from the style sheet's `sheet`, which a document from DOMParser does not have, so the classes of an
  *   Illustrator file (`.cls-1{fill:none}`) were lost: an unfilled frame came out filled. A rule outranks a
- *   presentation attribute as in CSS; an inline `style` still outranks the rule, as SVGLoader reads it last.
+ *   presentation attribute as in CSS; an inline `style` still outranks a normal rule, while `!important` rules
+ *   outrank normal inline styles. On fresh imports, compound, descendant (`g .a`), and child (`g > path`) selectors
+ *   as well as `!important`, `inherit`, and `currentColor` are resolved in linear time via DFS ancestor tracking.
  * - A `<rect>`'s corner radii are clamped as SVG says: a missing one takes the other, neither is more than half its
  *   side, a negative one counts as none; a rect of no width or height is not drawn. SVGLoader took a pill shape with
  *   `rx="999"` as a loop crossing itself, nearly two metres across.
@@ -522,11 +680,13 @@ export function resolveSvgStylesAndRects(source: string, options: SvgReadOptions
 }
 
 function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOptions = {}): { source: string; convertedRotatedArc: boolean; resolvedCompoundCss: boolean } {
+  const allowModern = !options.legacyMarkup;
   const hasStyle = /<style\b/i.test(source);
+  const hasCssKeyword = allowModern && /\b(?:inherit|currentColor)\b/i.test(source);
   const hasRect = /<rect\b/i.test(source);
   const hasPoly = /<poly(?:gon|line)\b/i.test(source);
   const hasSkewableArc = /\btransform\s*=/i.test(source) && /<path\b[^>]*\bd\s*=\s*(["'])[^"']*[Aa]/i.test(source);
-  if ((!hasStyle && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
+  if ((!hasStyle && !hasCssKeyword && !hasRect && !hasPoly && !hasSkewableArc) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
     return { source, convertedRotatedArc: false, resolvedCompoundCss: false };
   }
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
@@ -538,32 +698,59 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
   let convertedRotatedArc = false;
   let resolvedCompoundCss = false;
 
-  const rules = hasStyle ? svgCssRules(root, !options.legacyMarkup) : [];
-  if (rules.length) {
-    // Collapse each selector bucket to at most one entry per property (<= 12 entries per selector) while
-    // preserving first-seen declaration order so matching stays O(rules + elements) with identical output.
-    type BucketDecl = { value: string; specificity: number; order: number; firstDeclOrder: number; fromCompound?: boolean };
-    type CompoundRule = { rule: SvgCssRule; declOrders: number[] };
+  const rules = hasStyle ? svgCssRules(root, allowModern) : [];
+  if (rules.length || hasCssKeyword) {
+    // Collapse each selector bucket to at most one entry per property while preserving first-seen declaration
+    // order so matching stays O(rules + elements) with identical output on legacy plain selectors.
+    type BucketDecl = { value: string; specificity: number; order: number; firstDeclOrder: number; important: boolean; fromModern?: boolean };
+    type ComplexBucket = { selector: SvgComplexSelector; decls: Map<string, BucketDecl> };
     const byTag = new Map<string, Map<string, BucketDecl>>();
     const byClass = new Map<string, Map<string, BucketDecl>>();
     const byId = new Map<string, Map<string, BucketDecl>>();
-    const compoundById = new Map<string, CompoundRule[]>();
-    const compoundByClass = new Map<string, CompoundRule[]>();
+    const complexByKey = new Map<string, ComplexBucket>();
+    const complexById = new Map<string, ComplexBucket[]>();
+    const complexByClass = new Map<string, ComplexBucket[]>();
+    const complexByTag = new Map<string, ComplexBucket[]>();
+    const complexUniversal: ComplexBucket[] = [];
+    const beats = (challenger: BucketDecl, current: BucketDecl) =>
+      challenger.important !== current.important
+        ? challenger.important
+        : challenger.specificity > current.specificity || (challenger.specificity === current.specificity && challenger.order >= current.order);
     let declOrder = 0;
     for (const rule of rules) {
       const { selector } = rule;
-      if (selector.compound) {
-        const declOrders = rule.declarations.map(() => declOrder++);
-        const indexed: CompoundRule = { rule, declOrders };
-        if (selector.id) {
-          let list = compoundById.get(selector.id);
-          if (!list) compoundById.set(selector.id, (list = []));
-          list.push(indexed);
-        } else if (selector.classes?.length) {
-          const anchor = selector.classes[0];
-          let list = compoundByClass.get(anchor);
-          if (!list) compoundByClass.set(anchor, (list = []));
-          list.push(indexed);
+      if (selector.complex) {
+        let bucket = complexByKey.get(selector.complex.key);
+        if (!bucket) {
+          bucket = { selector: selector.complex, decls: new Map() };
+          complexByKey.set(selector.complex.key, bucket);
+          const { subject } = selector.complex;
+          if (subject.id) {
+            let list = complexById.get(subject.id);
+            if (!list) complexById.set(subject.id, (list = []));
+            list.push(bucket);
+          } else if (subject.classes?.length) {
+            const anchor = subject.classes[0];
+            let list = complexByClass.get(anchor);
+            if (!list) complexByClass.set(anchor, (list = []));
+            list.push(bucket);
+          } else if (subject.tag) {
+            let list = complexByTag.get(subject.tag);
+            if (!list) complexByTag.set(subject.tag, (list = []));
+            list.push(bucket);
+          } else {
+            complexUniversal.push(bucket);
+          }
+        }
+        for (const { property, value, important } of rule.declarations) {
+          const orderHere = declOrder++;
+          const incoming: BucketDecl = { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere, important, fromModern: true };
+          const existing = bucket.decls.get(property);
+          if (!existing) {
+            bucket.decls.set(property, incoming);
+          } else if (beats(incoming, existing)) {
+            bucket.decls.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder });
+          }
         }
         continue;
       }
@@ -571,14 +758,17 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
       const key = selector.tag ?? selector.className ?? selector.id!;
       let bucket = index.get(key);
       if (!bucket) index.set(key, (bucket = new Map()));
-      for (const [property, value] of rule.declarations) {
+      for (const { property, value, important } of rule.declarations) {
         const orderHere = declOrder++;
+        const incoming: BucketDecl = { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere, important };
         const existing = bucket.get(property);
         if (!existing) {
-          bucket.set(property, { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: orderHere });
-        } else if (rule.order > existing.order) {
-          existing.value = value;
-          existing.order = rule.order;
+          bucket.set(property, incoming);
+        } else if (beats(incoming, existing)) {
+          const wonByImportant = important && !existing.important && (rule.order < existing.order);
+          bucket.set(property, { ...incoming, firstDeclOrder: existing.firstDeclOrder, fromModern: existing.fromModern || wonByImportant });
+        } else if (existing.important && !important) {
+          existing.fromModern = true;
         }
       }
     }
@@ -588,77 +778,336 @@ function resolveSvgStylesAndRectsInternal(source: string, options: SvgReadOption
         winners.set(property, { ...entry });
       } else {
         const firstDeclOrder = Math.min(won.firstDeclOrder, entry.firstDeclOrder);
-        if (entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order)) {
+        if (entry.important !== won.important) {
+          if (entry.important) {
+            const changedByImportant = entry.specificity < won.specificity || (entry.specificity === won.specificity && entry.order < won.order);
+            winners.set(property, { ...entry, firstDeclOrder, fromModern: entry.fromModern || changedByImportant });
+          } else {
+            const changedByImportant = entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order);
+            won.firstDeclOrder = firstDeclOrder;
+            if (changedByImportant) won.fromModern = true;
+          }
+        } else if (entry.specificity > won.specificity || (entry.specificity === won.specificity && entry.order > won.order)) {
           winners.set(property, { ...entry, firstDeclOrder });
         } else {
           won.firstDeclOrder = firstDeclOrder;
         }
       }
     };
-    const applyBucket = (
-      winners: Map<string, BucketDecl>,
-      bucket: Map<string, BucketDecl> | undefined,
-    ) => {
+    const applyBucket = (winners: Map<string, BucketDecl>, bucket: Map<string, BucketDecl> | undefined) => {
       if (!bucket) return;
       for (const [property, entry] of bucket) applyEntry(winners, property, entry);
     };
-    const hasCompound = compoundById.size > 0 || compoundByClass.size > 0;
-    for (const element of Array.from(root.getElementsByTagName("*"))) {
-      if (element.localName === "style") continue;
-      const tag = element.localName.toLowerCase();
-      const classAttr = element.getAttribute("class");
-      const id = element.getAttribute("id");
-      const tagBucket = byTag.get(tag);
-      const idBucket = id ? byId.get(id) : undefined;
-      let winners: Map<string, BucketDecl> | null = null;
-      if (tagBucket) {
-        winners = new Map();
-        applyBucket(winners, tagBucket);
-      }
-      let seenClasses: Set<string> | null = null;
-      if (classAttr) {
-        seenClasses = new Set<string>();
-        for (const className of classAttr.split(/\s+/)) {
-          if (!className || seenClasses.has(className)) continue;
-          seenClasses.add(className);
-          const classBucket = byClass.get(className);
-          if (classBucket) {
-            winners ??= new Map();
-            applyBucket(winners, classBucket);
+
+    if (!allowModern) {
+      // Legacy mode: preserve pre-GP48-25 single-selector matching bit-for-bit for saved designs.
+      for (const element of Array.from(root.getElementsByTagName("*"))) {
+        if (element.localName === "style") continue;
+        const tag = element.localName.toLowerCase();
+        const classAttr = element.getAttribute("class");
+        const id = element.getAttribute("id");
+        const tagBucket = byTag.get(tag);
+        const idBucket = id ? byId.get(id) : undefined;
+        let winners: Map<string, BucketDecl> | null = null;
+        if (tagBucket) {
+          winners = new Map();
+          applyBucket(winners, tagBucket);
+        }
+        if (classAttr) {
+          const seenClasses = new Set<string>();
+          for (const className of classAttr.split(/\s+/)) {
+            if (!className || seenClasses.has(className)) continue;
+            seenClasses.add(className);
+            const classBucket = byClass.get(className);
+            if (classBucket) {
+              winners ??= new Map();
+              applyBucket(winners, classBucket);
+            }
           }
         }
+        if (idBucket) {
+          winners ??= new Map();
+          applyBucket(winners, idBucket);
+        }
+        if (!winners) continue;
+        const ordered = winners.size > 1
+          ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder)
+          : Array.from(winners.entries());
+        for (const [property, { value }] of ordered) {
+          if (element.getAttribute(property) === value) continue;
+          element.setAttribute(property, value);
+          changed = true;
+        }
       }
-      if (idBucket) {
-        winners ??= new Map();
-        applyBucket(winners, idBucket);
-      }
-      if (hasCompound) {
-        const applyCompoundList = (list: CompoundRule[] | undefined) => {
-          if (!list) return;
-          for (const { rule, declOrders } of list) {
-            const { selector } = rule;
-            if (selector.tag && selector.tag !== tag) continue;
-            if (selector.id && selector.id !== id) continue;
-            if (selector.classes && (!seenClasses || !selector.classes.every((name) => seenClasses!.has(name)))) continue;
-            winners ??= new Map();
-            rule.declarations.forEach(([property, value], index) => {
-              applyEntry(winners!, property, { value, specificity: rule.specificity, order: rule.order, firstDeclOrder: declOrders[index], fromCompound: true });
-            });
+    } else {
+      // Modern mode: top-down DFS maintaining ancestor tag/class/id counts (O(1) pre-filter + O(1) simple
+      // descendant/child matching) and parent computed style (for `inherit` and `currentColor`).
+      type NodeInfo = { element: Element; tag: string; id: string | null; classes: Set<string> | null; parent: NodeInfo | null };
+      const ancestorTags = new Map<string, number>();
+      const ancestorClasses = new Map<string, number>();
+      const ancestorIds = new Map<string, number>();
+      const bump = (map: Map<string, number>, key: string, delta: 1 | -1) => {
+        const next = (map.get(key) ?? 0) + delta;
+        if (next <= 0) map.delete(key);
+        else map.set(key, next);
+      };
+      const matchesPart = (node: NodeInfo, part: SvgCompoundPart): boolean => {
+        if (part.universal) return true;
+        if (part.tag && part.tag !== node.tag) return false;
+        if (part.id && part.id !== node.id) return false;
+        if (part.classes && (!node.classes || !part.classes.every((name) => node.classes!.has(name)))) return false;
+        return true;
+      };
+      const matchesChildChain = (bottom: NodeInfo, chain: readonly SvgCompoundPart[]): NodeInfo | null => {
+        let cursor: NodeInfo | null = bottom;
+        for (let i = chain.length - 1; i >= 0; i -= 1) {
+          if (!cursor || !matchesPart(cursor, chain[i])) return null;
+          if (i > 0) cursor = cursor.parent;
+        }
+        return cursor;
+      };
+      const matchesComplex = (node: NodeInfo, selector: SvgComplexSelector): boolean => {
+        if (!matchesPart(node, selector.subject)) return false;
+        const { chains } = selector;
+        if (chains.length === 1 && chains[0].length === 1) return true;
+        for (const t of selector.reqTags) if (!ancestorTags.has(t)) return false;
+        for (const c of selector.reqClasses) if (!ancestorClasses.has(c)) return false;
+        for (const i of selector.reqIds) if (!ancestorIds.has(i)) return false;
+        if (selector.fastDescendant) return true;
+        if (selector.fastChild) return node.parent !== null && matchesPart(node.parent, chains[0][0]);
+        const subjectChain = chains[chains.length - 1];
+        let top = matchesChildChain(node, subjectChain);
+        if (!top) return false;
+        for (let ci = chains.length - 2; ci >= 0; ci -= 1) {
+          const chain = chains[ci];
+          let cursor = top.parent;
+          let matchedTop: NodeInfo | null = null;
+          while (cursor) {
+            matchedTop = matchesChildChain(cursor, chain);
+            if (matchedTop) break;
+            cursor = cursor.parent;
           }
+          if (!matchedTop) return false;
+          top = matchedTop;
+        }
+        return true;
+      };
+      const hasComplex = complexByKey.size > 0;
+      const walk = (element: Element, logicalParent: NodeInfo | null, parentComputed: Record<string, string>) => {
+        if (element.localName === "style") return;
+        // Skip synthetic scale wrapper groups added by scaleSvgText so `svg > rect` / `g rect` stay true to the file.
+        if (element.localName === "g" && element.hasAttribute("data-layerling-scale")) {
+          for (const child of Array.from(element.children)) walk(child, logicalParent, parentComputed);
+          return;
+        }
+        const tag = element.localName.toLowerCase();
+        const id = element.getAttribute("id");
+        const classAttr = element.getAttribute("class");
+        let classes: Set<string> | null = null;
+        if (classAttr) {
+          classes = new Set<string>();
+          for (const className of classAttr.split(/\s+/)) if (className) classes.add(className);
+          if (classes.size === 0) classes = null;
+        }
+        const info: NodeInfo = { element, tag, id, classes, parent: logicalParent };
+
+        // Match `<style>` rules (excluding root `<svg>` for legacy parity unless a complex/color rule matches it).
+        let winners: Map<string, BucketDecl> | null = null;
+        if (rules.length && element !== root) {
+          const tagBucket = byTag.get(tag);
+          if (tagBucket) {
+            winners = new Map();
+            applyBucket(winners, tagBucket);
+          }
+          if (classes) {
+            for (const className of classes) {
+              const classBucket = byClass.get(className);
+              if (classBucket) {
+                winners ??= new Map();
+                applyBucket(winners, classBucket);
+              }
+            }
+          }
+          if (id) {
+            const idBucket = byId.get(id);
+            if (idBucket) {
+              winners ??= new Map();
+              applyBucket(winners, idBucket);
+            }
+          }
+        }
+        if (rules.length && element === root) {
+          // On root `<svg>`, only apply `color` or `:root` / `svg` / class / id rules that matter for inheritance/currentColor.
+          const applyRootBucket = (bucket: Map<string, BucketDecl> | undefined) => {
+            if (!bucket) return;
+            for (const [prop, entry] of bucket) {
+              if (prop === "color" || entry.important) {
+                winners ??= new Map();
+                applyEntry(winners, prop, { ...entry, fromModern: true });
+              }
+            }
+          };
+          applyRootBucket(byTag.get("svg"));
+          if (classes) for (const className of classes) applyRootBucket(byClass.get(className));
+          if (id) applyRootBucket(byId.get(id));
+        }
+        if (hasComplex) {
+          const applyComplexList = (list: ComplexBucket[] | undefined) => {
+            if (!list) return;
+            for (const bucket of list) {
+              if (!matchesComplex(info, bucket.selector)) continue;
+              winners ??= new Map();
+              applyBucket(winners, bucket.decls);
+            }
+          };
+          if (id) applyComplexList(complexById.get(id));
+          if (classes) for (const className of classes) applyComplexList(complexByClass.get(className));
+          applyComplexList(complexByTag.get(tag));
+          if (complexUniversal.length) applyComplexList(complexUniversal);
+        }
+
+        // Parse inline style (only when needed: element has style attr and either rules matched or keywords exist).
+        const inlineAttr = element.getAttribute("style");
+        const inlineEntries = inlineAttr ? parseInlineStyle(inlineAttr) : null;
+        const inlineWinners = inlineEntries ? new Map<string, { value: string; important: boolean }>() : null;
+        if (inlineEntries && inlineWinners) {
+          for (const entry of inlineEntries) {
+            if (!SVG_STYLE_PROPERTIES_MODERN.has(entry.property)) continue;
+            const prev = inlineWinners.get(entry.property);
+            if (!prev || entry.important || !prev.important) {
+              inlineWinners.set(entry.property, { value: entry.value, important: entry.important });
+            }
+          }
+        }
+
+        // Compute effective color first so `currentColor` on fill/stroke resolves against this element's color.
+        const computed: Record<string, string> = {};
+        for (const prop of SVG_STYLE_PROPERTIES_MODERN) {
+          computed[prop] = SVG_NON_INHERITED_PROPERTIES.has(prop) ? SVG_INITIAL_STYLE[prop] : parentComputed[prop];
+        }
+        const resolvePropCascade = (prop: string) => {
+          const attrVal = element.getAttribute(prop)?.trim() || null;
+          const cssWin = winners?.get(prop) ?? null;
+          const inlWin = inlineWinners?.get(prop) ?? null;
+          if (!attrVal && !cssWin && !inlWin) return null;
+          let value: string;
+          let source: "attr" | "css" | "inline";
+          let cssBeatInline = false;
+          if (inlWin?.important) {
+            value = inlWin.value;
+            source = "inline";
+          } else if (cssWin?.important) {
+            value = cssWin.value;
+            source = "css";
+            if (inlWin) cssBeatInline = true;
+          } else if (inlWin) {
+            value = inlWin.value;
+            source = "inline";
+          } else if (cssWin) {
+            value = cssWin.value;
+            source = "css";
+          } else {
+            value = attrVal!;
+            source = "attr";
+          }
+          return { value, source, cssWin, cssBeatInline };
         };
-        if (id) applyCompoundList(compoundById.get(id));
-        if (seenClasses) for (const className of seenClasses) applyCompoundList(compoundByClass.get(className));
-      }
-      if (!winners) continue;
-      const ordered = winners.size > 1
-        ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder)
-        : Array.from(winners.entries());
-      for (const [property, { value, fromCompound }] of ordered) {
-        if (fromCompound) resolvedCompoundCss = true;
-        if (element.getAttribute(property) === value) continue;
-        element.setAttribute(property, value);
-        changed = true;
-      }
+
+        const colorState = resolvePropCascade("color");
+        if (colorState) {
+          const lower = colorState.value.toLowerCase();
+          computed.color = lower === "inherit" ? parentComputed.color : colorState.value;
+        }
+
+        const inlineOverrides = new Map<string, string | null>();
+        const orderedProps: Array<[string, BucketDecl]> = winners
+          ? (winners.size > 1 ? Array.from(winners.entries()).sort((a, b) => a[1].firstDeclOrder - b[1].firstDeclOrder) : Array.from(winners.entries()))
+          : [];
+        const touchedProps = new Set<string>();
+        for (const [prop] of orderedProps) touchedProps.add(prop);
+        if (hasCssKeyword) {
+          for (const prop of SVG_STYLE_PROPERTIES) {
+            if (element.hasAttribute(prop) || inlineWinners?.has(prop)) touchedProps.add(prop);
+          }
+        }
+
+        for (const prop of touchedProps) {
+          if (prop === "color") continue;
+          const cascade = resolvePropCascade(prop);
+          if (!cascade) continue;
+          let resolved = cascade.value;
+          let keywordResolved = false;
+          if (resolved.toLowerCase() === "inherit") {
+            resolved = parentComputed[prop];
+            keywordResolved = true;
+          }
+          if ((prop === "fill" || prop === "stroke") && resolved.toLowerCase() === "currentcolor") {
+            resolved = computed.color;
+            keywordResolved = true;
+          }
+          if (prop === "stroke-width") {
+            const units = svgPhysicalLengthToUserUnits(resolved);
+            if (units !== null) {
+              resolved = units;
+              keywordResolved = true;
+            }
+          }
+          computed[prop] = resolved;
+
+          if (cascade.source === "css") {
+            if (cascade.cssWin?.fromModern || cascade.cssBeatInline || keywordResolved) resolvedCompoundCss = true;
+            if (cascade.cssBeatInline) {
+              // Remove overridden normal inline declaration so SVGLoader reads the winning !important rule.
+              inlineOverrides.set(prop, null);
+            }
+            if (element.getAttribute(prop) !== resolved) {
+              element.setAttribute(prop, resolved);
+              changed = true;
+            }
+          } else if (cascade.source === "inline") {
+            if (keywordResolved) {
+              resolvedCompoundCss = true;
+              inlineOverrides.set(prop, resolved);
+            }
+            // Still mirror plain `<style>` presentation attribute when legacy would have written it? No: inline wins.
+          } else if (keywordResolved) {
+            resolvedCompoundCss = true;
+            if (element.getAttribute(prop) !== resolved) {
+              element.setAttribute(prop, resolved);
+              changed = true;
+            }
+          }
+        }
+
+        if (inlineOverrides.size && inlineEntries) {
+          const rewritten: InlineStyleEntry[] = [];
+          for (const entry of inlineEntries) {
+            if (!inlineOverrides.has(entry.property)) {
+              rewritten.push(entry);
+              continue;
+            }
+            const nextVal = inlineOverrides.get(entry.property);
+            if (nextVal !== null && nextVal !== undefined) {
+              rewritten.push({ ...entry, value: nextVal });
+            }
+          }
+          const nextStyle = serializeInlineStyle(rewritten);
+          if (nextStyle) element.setAttribute("style", nextStyle);
+          else element.removeAttribute("style");
+          changed = true;
+        }
+
+        if (element.children.length) {
+          bump(ancestorTags, tag, 1);
+          if (id) bump(ancestorIds, id, 1);
+          if (classes) for (const className of classes) bump(ancestorClasses, className, 1);
+          for (const child of Array.from(element.children)) walk(child, info, computed);
+          bump(ancestorTags, tag, -1);
+          if (id) bump(ancestorIds, id, -1);
+          if (classes) for (const className of classes) bump(ancestorClasses, className, -1);
+        }
+      };
+      walk(root, null, SVG_INITIAL_STYLE);
     }
   }
 
