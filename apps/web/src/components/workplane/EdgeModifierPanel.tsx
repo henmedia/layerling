@@ -172,6 +172,8 @@ export function EdgeModifierSlider({
   const simple = useSimpleMode();
   const showStepButtons = simple || workspace.showFieldStepButtons;
   const numberInputId = useId();
+  const hintId = useId();
+  const hintText = hint?.trim() || "";
   const lengthUnit = length ? lengthDisplayUnit(workspace) : null;
   const unitLabel = lengthUnit ? lengthUnit.label : unit;
   // Scale decimals with the workspace unit (e.g. +1 for cm/stud, +2 for in, +3 for ft/m) so small mm values never display as "0".
@@ -346,6 +348,7 @@ export function EdgeModifierSlider({
         ref={numberInputRef}
         type="text"
         value={editing ? draft : formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals)}
+        aria-describedby={hintText ? hintId : undefined}
         inputMode={controlMin < 0 ? "text" : "decimal"}
         disabled={disabled}
         onFocus={(event) => {
@@ -413,6 +416,7 @@ export function EdgeModifierSlider({
         <input
           type="range"
           aria-label={label}
+          aria-describedby={hintText ? hintId : undefined}
           min={rangeMin}
           max={rangeMax}
           step={rangeStep}
@@ -421,6 +425,7 @@ export function EdgeModifierSlider({
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
         />
       </div>
+      {hintText ? <span id={hintId} className="visually-hidden">{hintText}</span> : null}
     </label>
   );
 }

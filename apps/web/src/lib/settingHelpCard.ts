@@ -600,7 +600,7 @@ export function inlineHelpCardFor(hit: Element | null): InlineSettingCard | null
     const namedInLabel = label.querySelector<HTMLElement>(`[${SETTING_CARD_TEXT}]`);
     if (namedInLabel) return readInlineCard(namedInLabel);
   }
-  const row = hit.closest(".range-property, .select-property, .check-property, .text-property, .edge-modifier-field, .edge-modifier-check");
+  const row = hit.closest(".range-property, .select-property, .check-property, .text-property, .edge-modifier-field, .edge-modifier-check, .split-position-control, .mesh-compare-check, .icon-tag-width");
   if (!row) return null;
   const named = row.querySelector<HTMLElement>(`[${SETTING_CARD_TEXT}]`);
   return named ? readInlineCard(named) : null;
