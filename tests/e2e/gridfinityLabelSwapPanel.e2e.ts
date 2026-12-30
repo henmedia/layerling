@@ -62,6 +62,20 @@ function choose(select: HTMLSelectElement, value: string) {
   });
 }
 
+function press(input: HTMLInputElement, key: string) {
+  act(() => input.focus());
+  act(() => { input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })); });
+}
+
+function type(input: HTMLInputElement, value: string) {
+  act(() => input.focus());
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  act(() => input.blur());
+}
+
 describe("a Gridfinity bin's Swappable labels switch (Discussion #2509)", () => {
   it("shows the switch off once a shelf is on, and switches it on in one change", () => {
     const patches: Array<Partial<WorkplaneShape>> = [];
@@ -208,5 +222,77 @@ describe("a swappable label's Text field (Discussion #2509)", () => {
     expect(textRow(mount({ ...plain, locked: true }, undefined, { gridfinityLabelText: controls() }))!.querySelector("input")!.disabled).toBe(true);
     act(() => root?.unmount());
     expect(textRow(mount(plain))).toBeUndefined();
+  });
+});
+
+describe("the Label catch switch (Discussion #2509)", () => {
+  it("shows once a label has a slot, below Swappable labels or below the wall labels, and once only", () => {
+    const rows = (fields: Partial<WorkplaneShape>) => {
+      const panel = mount(fields);
+      const count = [...panel.querySelectorAll("label.check-property")].filter((row) => row.textContent?.startsWith("Label catch")).length;
+      act(() => root?.unmount());
+      return count;
+    };
+    expect(rows({})).toBe(0);
+    expect(rows({ gridfinityLabelSwap: true })).toBe(1);
+    expect(rows({ gridfinityLabelOutsideFront: "wall" })).toBe(1);
+    expect(rows({ gridfinityLabelSwap: true, gridfinityLabelOutsideFront: "wall" })).toBe(1);
+    // A bin with its floor raised to the top is solid: no label shelves, only a wedge.
+    expect(rows({ gridfinityLabelBack: false, gridfinityFloorHeight: 42, gridfinityLabelOutsideFront: "wedge" })).toBe(1);
+    // Two units high, the walls have no room for the label still set on one.
+    expect(rows({ gridfinityLabelBack: false, height: 14 + 4.4, gridfinityLabelOutsideFront: "wall" })).toBe(0);
+    // Set, but not built: a shelf too narrow for a slot, and a pocket too wide for its wall.
+    expect(rows({ gridfinityLabelSwap: true, gridfinityLabelBackWidth: 5 })).toBe(0);
+    expect(rows({ gridfinityLabelBack: false, height: 21 + 4.4, gridfinityLabelOutsideFront: "wall", gridfinityLabelOutsideWidthFront: 40 })).toBe(0);
+  });
+
+  it("is off to begin with, and switches on in one change", () => {
+    const patches: Array<Partial<WorkplaneShape>> = [];
+    const toggle = toggleNamed(mount({ gridfinityLabelSwap: true }, (patch) => patches.push(patch)), "Label catch")!.querySelector("input")!;
+    expect(toggle.checked).toBe(false);
+    act(() => toggle.click());
+    expect(patches).toEqual([{ gridfinityLabelCatch: true }]);
+  });
+
+  it("has a height for the shelves' ridges and one for the wall labels', each with such a label and the switch on", () => {
+    const names = (fields: Partial<WorkplaneShape>) => {
+      const text = mount(fields).textContent ?? "";
+      act(() => root?.unmount());
+      return ["Shelf ridge (mm)", "Pocket ridge (mm)"].filter((name) => text.includes(name));
+    };
+    const swap = { gridfinityLabelSwap: true } as const;
+    const wall = { gridfinityLabelOutsideFront: "wall" } as const;
+    expect(names({ ...swap, ...wall })).toEqual([]);
+    expect(names({ ...swap, gridfinityLabelCatch: true })).toEqual(["Shelf ridge (mm)"]);
+    expect(names({ ...wall, gridfinityLabelCatch: true })).toEqual(["Pocket ridge (mm)"]);
+    expect(names({ ...swap, ...wall, gridfinityLabelCatch: true })).toEqual(["Shelf ridge (mm)", "Pocket ridge (mm)"]);
+  });
+
+  it.each([["Shelf ridge (mm)", "gridfinityLabelCatchShelf", "0.25"], ["Pocket ridge (mm)", "gridfinityLabelCatchWall", "0.15"]] as const)("sets the %s in one change each, 0 for none", (name, key, start) => {
+    const patches: Array<Partial<WorkplaneShape>> = [];
+    const field = (fields: Partial<WorkplaneShape> = {}, workspace = DEFAULT_WORKPLANE_WORKSPACE) => {
+      const panel = mount({ gridfinityLabelSwap: true, gridfinityLabelOutsideFront: "wall", gridfinityLabelCatch: true, ...fields }, (patch) => patches.push(patch), { workspace });
+      return [...panel.querySelectorAll<HTMLLabelElement>("label.range-property")].find((row) => row.querySelector(".range-property-name")?.textContent === name)!.querySelector<HTMLInputElement>("input:not([type=range])")!;
+    };
+    const input = field();
+    expect(input.value).toBe(start);
+    for (const [typed, height] of [["0.4", 0.4], ["0.05", 0.1], ["5", 0.6], ["0.42", 0.4], ["0", 0]] as const) {
+      patches.length = 0;
+      type(input, typed);
+      expect(patches, typed).toEqual([{ [key]: height }]);
+    }
+    for (const [from, arrow, to] of [[0.1, "ArrowDown", 0], [0, "ArrowUp", 0.1], [0.25, "ArrowUp", 0.3]] as const) {
+      act(() => root?.unmount());
+      patches.length = 0;
+      press(field({ [key]: from }), arrow);
+      expect(patches, arrow).toEqual([{ [key]: to }]);
+    }
+    // In mm in an inch workspace too, so that a low ridge does not read as 0 and 0 can be typed over it.
+    act(() => root?.unmount());
+    patches.length = 0;
+    const inches = field({}, { ...DEFAULT_WORKPLANE_WORKSPACE, units: "Imperial", scale: "1:1 (inches)" });
+    expect(inches.value).toBe(start);
+    type(inches, "0");
+    expect(patches).toEqual([{ [key]: 0 }]);
   });
 });

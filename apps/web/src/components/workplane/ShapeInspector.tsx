@@ -680,6 +680,7 @@ import {
   GRIDFINITY_SCOOP_WALL_KEYS,
   MAX_GRIDFINITY_DIVIDER_THICKNESS,
   MAX_GRIDFINITY_HEIGHT_UNITS,
+  MAX_GRIDFINITY_LABEL_CATCH,
   MAX_GRIDFINITY_LABEL_TEXT_LENGTH,
   MAX_GRIDFINITY_LABEL_WEDGE_ANGLE,
   MAX_GRIDFINITY_LABEL_WEDGE_PULL,
@@ -694,6 +695,7 @@ import {
   MIN_GRIDFINITY_DIVIDER_HEIGHT,
   MIN_GRIDFINITY_DIVIDER_THICKNESS,
   MIN_GRIDFINITY_DRAWER,
+  MIN_GRIDFINITY_LABEL_CATCH,
   MIN_GRIDFINITY_LABEL_CORNER_SIZE,
   MIN_GRIDFINITY_LABEL_HEIGHT_UNITS,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
@@ -742,6 +744,7 @@ import {
   gridfinityLabelFits,
   gridfinityLabelShelvesSet,
   gridfinityLabelLength,
+  gridfinityLabelCatches,
   gridfinityLabelOutsideSlot,
   gridfinityLabelLimits,
   gridfinityLabelOutsideChoices,
@@ -810,6 +813,7 @@ import {
   gridfinityWallMaxThickness,
   gridfinityWallSolid,
   gridfinityWallThickness,
+  normalizeGridfinityLabelCatchHeight,
   normalizeGridfinityLabelOutside,
   normalizeGridfinityLabelWedgeAngle,
   normalizeGridfinityLabelWedgePull,
@@ -7752,6 +7756,20 @@ function getShapePropertiesWithAppLimits(
         { wall: "right", label: "prop.gridfinityLabelRight", outside: "prop.gridfinityLabelOutsideRight" },
       ] as const;
       const swapLabels = gridfinitySwapLabels(fields);
+      const shelvesSet = shelvesFit && gridfinityLabelShelvesSet(fields);
+      // Label catch (Discussion #2509): a ridge in every slot that holds its label, once a label has one. Under Swappable
+      // labels, or under the wall labels on a bin without label shelves. Switched on, a height for the shelves' ridges and
+      // one for the wall labels', each where the bin has such a label: how tight a label sits depends on the printer.
+      const caught = shape.gridfinityLabelCatch === true;
+      const catches = gridfinityLabelCatches(shape);
+      // In mm in every workspace, as the bricks' fit: 1/64 in would show a ridge under 0.2 mm as 0, which is none.
+      const catchHeight = (id: "gridfinityLabelCatchShelf" | "gridfinityLabelCatchWall", value: number): ShapePropertyConfig =>
+        ({ id, label: t(`prop.${id}`), value, min: 0, max: MAX_GRIDFINITY_LABEL_CATCH, step: 0.05, gap: { from: 0, to: MIN_GRIDFINITY_LABEL_CATCH, typedUp: true }, onChange: (next) => onUpdate({ [id]: normalizeGridfinityLabelCatchHeight(next) }) });
+      const catchRows: ShapePropertyConfig[] = swapLabels.length > 0
+        ? [{ type: "toggle", id: "gridfinityLabelCatch", label: t("prop.gridfinityLabelCatch"), value: caught, onChange: (value) => onUpdate({ gridfinityLabelCatch: value }) },
+          ...(caught && swapLabels.some(({ shelf }) => !gridfinityLabelOutsideSlot(shelf)) ? [catchHeight("gridfinityLabelCatchShelf", catches.shelf)] : []),
+          ...(caught && swapLabels.some(({ shelf }) => gridfinityLabelOutsideSlot(shelf)) ? [catchHeight("gridfinityLabelCatchWall", catches.wall)] : [])]
+        : [];
       walls.forEach(({ wall, label }) => {
         if (!shelvesFit || compartments || switched[wall]) return;
         const keys = GRIDFINITY_LABEL_WALL_KEYS[wall];
@@ -7773,7 +7791,7 @@ function getShapePropertiesWithAppLimits(
         // The letters raised on the shelf (#1308).
         properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels));
       });
-      if (shelvesFit && gridfinityLabelShelvesSet(fields)) {
+      if (shelvesSet) {
         // Square stands for a corner size of 0 (Discussion #2509): the size is offered for round and chamfered corners only, from
         // 0.5 mm or a smaller one already set, and there are no corner rows where the bin leaves them no room.
         const maxCorner = gridfinityLabelMaxCornerSize(plan);
@@ -7794,6 +7812,7 @@ function getShapePropertiesWithAppLimits(
         properties.push(
           // Swappable labels (Discussion #2509): a slot in every shelf with room, for a label printed apart.
           { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.every(({ shelf }) => gridfinityLabelOutsideSlot(shelf)) ? t("gridfinity.labelSwapNoneHint") : undefined, showHint: true, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
+          ...catchRows,
         );
       }
       // Wall labels (Discussion #2509), in the shelves' order: each wall's choice of none, a pocket in the wall or a wedge
@@ -7863,6 +7882,7 @@ function getShapePropertiesWithAppLimits(
         // A shelf on the same wall has a row for the same text: the outside one needs an id of its own.
         properties.push({ ...gridfinityLabelTextProperty(fields, { outside: wall }, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels), id: `${GRIDFINITY_LABEL_TEXT_KEYS[wall]}Outside` });
       });
+      if (!shelvesSet) properties.push(...catchRows);
       // One angle for all the bin's or tray's wedges, once a wall has one.
       if (walls.some(({ wall }) => outsideStates[wall] !== "unfit" && wedgeReach[wall] > 0)) {
         properties.push({ id: "gridfinityLabelWedgeAngle", label: t("prop.gridfinityLabelWedgeAngle"), value: normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle), min: MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, max: MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, step: GRIDFINITY_LABEL_WEDGE_ANGLE_STEP, hint: t("gridfinity.labelWedgeAngleHint"), onChange: (angle) => wedgePatch({ gridfinityLabelWedgeAngle: normalizeGridfinityLabelWedgeAngle(angle) }) });
