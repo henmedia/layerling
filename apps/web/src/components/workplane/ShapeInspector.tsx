@@ -370,6 +370,7 @@ import { fromPrinterPlay, getPrinterPlay, printerPlayShapeRows, printerPlayStart
 import {
   bellConeAxialLength,
   bentTubeBellPlanFromSettings,
+  bentTubeSegmentMinLength,
   DEFAULT_BELL_CLEARANCE,
   defaultBellDepth,
   MAX_BELL_CLEARANCE,
@@ -18181,19 +18182,7 @@ function BentTubeSegmentsCard({
   const changeSegment = (changes: Partial<(typeof segments)[number]>) => {
     writeSegments(segments.map((entry, position) => (position === index ? { ...entry, ...changes } : entry)));
   };
-  const minSegLen = (() => {
-    if (!bellPlan.active) return 0;
-    let minL = 0;
-    if ((bellPlan.effectiveBellEnd === "start" || bellPlan.effectiveBellEnd === "both") && index === 0) {
-      const otherStart = Math.max(0, bellPlan.limits.startStraightLength - segment.length);
-      minL = Math.max(minL, Math.max(0, bellPlan.limits.minStartLength - otherStart));
-    }
-    if ((bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1) {
-      const otherEnd = Math.max(0, bellPlan.limits.endStraightLength - segment.length);
-      minL = Math.max(minL, Math.max(0, bellPlan.limits.minEndLength - otherEnd));
-    }
-    return Math.ceil(minL * 100 - 1e-9) / 100;
-  })();
+  const minSegLen = bentTubeSegmentMinLength(segments, bellPlan, index);
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
   const lenTextSeg = (mm: number) => formatLengthWithUnit(mm, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy });
   const properties: ShapePropertyConfig[] = [

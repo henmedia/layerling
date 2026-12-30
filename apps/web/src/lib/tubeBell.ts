@@ -868,6 +868,39 @@ export function bentTubeBellPlanFromSettings(settings: {
   };
 }
 
+/**
+ * Minimum allowed length for `segments[index]` so active bell end(s) remain valid.
+ * Covers every segment contributing to the start straight run (`0..firstBendIdx`) and
+ * the end straight run (`lastBendIdx+1..segments.length-1`), or all segments when straight.
+ */
+export function bentTubeSegmentMinLength(
+  segments: readonly BentTubeSegment[],
+  bellPlan: Pick<BentTubeBellPlan, "active" | "effectiveBellEnd" | "limits">,
+  index: number,
+): number {
+  if (!bellPlan.active || index < 0 || index >= segments.length) return 0;
+  let firstBendIdx = -1;
+  let lastBendIdx = -1;
+  for (let i = 0; i < segments.length; i += 1) {
+    if (Math.abs(segments[i].bendAngle) > 1e-9) {
+      if (firstBendIdx < 0) firstBendIdx = i;
+      lastBendIdx = i;
+    }
+  }
+  const inStartRun = firstBendIdx < 0 || index <= firstBendIdx;
+  const inEndRun = lastBendIdx < 0 || index > lastBendIdx;
+  let minL = 0;
+  if ((bellPlan.effectiveBellEnd === "start" || bellPlan.effectiveBellEnd === "both") && inStartRun) {
+    const otherStart = Math.max(0, bellPlan.limits.startStraightLength - segments[index].length);
+    minL = Math.max(minL, Math.max(0, bellPlan.limits.minStartLength - otherStart));
+  }
+  if ((bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && inEndRun) {
+    const otherEnd = Math.max(0, bellPlan.limits.endStraightLength - segments[index].length);
+    minL = Math.max(minL, Math.max(0, bellPlan.limits.minEndLength - otherEnd));
+  }
+  return minL <= 0 ? 0 : Math.ceil(minL * 100 - 1e-9) / 100;
+}
+
 /** Builds solid outer + bore hole `BellCutProfile` pair for `splitBentTubeBore` / `cutLoosePieces`. */
 export function bentTubeBellCutProfiles(plan: BentTubeBellPlan): { outerCut: BellCutProfile; boreCut: BellCutProfile } | null {
   if (!plan.active || plan.effectiveBellEnd === "none") return null;
