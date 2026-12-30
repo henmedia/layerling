@@ -43,13 +43,19 @@ export function panelScaleSettingsPatch(shape: WorkplaneShape, change: PanelScal
   };
 }
 
+const PANEL_SCALE_ORIENTATION_KEYS = ["rotation", "rotationX", "rotationZ", "mirrorX", "mirrorY", "mirrorZ", "height"] as const;
+
 /** MCP update_object patch: follows settings unless an explicit box size was also requested. */
 export function panelScaleUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if ("width" in patch || "depth" in patch || "size" in patch) return { ...patch };
   const change = Object.fromEntries(
     PANEL_SCALE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]]),
   ) as PanelScaleFields;
-  return { ...panelScaleSettingsPatch(shape, change), ...patch };
+  const base: WorkplaneShape = { ...shape };
+  for (const key of PANEL_SCALE_ORIENTATION_KEYS) {
+    if (key in patch) (base as Record<string, unknown>)[key] = patch[key];
+  }
+  return { ...panelScaleSettingsPatch(base, change), ...patch };
 }
 
 /**
