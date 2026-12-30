@@ -151,9 +151,11 @@ Bij een ronde buis met ronde opening verwijdt {{ui:prop.bellEnd}} het begin, het
 
 ## Buiskoppelingen
 
-Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 90°), {{ui:pipeFitting.type.coupler}} (2 rechte uiteinden), {{ui:pipeFitting.type.tee}} (90°-aftakking) of {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking).
+Een {{ui:shape.pipeFitting}} verbindt buizen of slangen voor afzuiging en ventilatie. Kies onder {{ui:prop.pipeFittingType}} tussen {{ui:pipeFitting.type.elbow}} (15° tot 180°), {{ui:pipeFitting.type.coupler}} (2 rechte uiteinden), {{ui:pipeFitting.type.tee}} (90°-aftakking) of {{ui:pipeFitting.type.wye}} (30° tot 60°-aftakking).
 
 ![Een bocht met twee maten en een Y-stuk met drie maten op de bouwplaat.](shot:pipe-fitting)
+
+Een {{ui:pipeFitting.type.elbow}} buigt tot 180°: met {{ui:prop.pipeFittingAngle}} op 180° is het een U-bocht waarvan beide openingen omlaag wijzen. {{ui:prop.pipeFittingEndACentre}} en {{ui:prop.pipeFittingEndBCentre}} bepalen hoe ver een opening van het midden van de bocht ligt, bijvoorbeeld 305 mm voor 12 inch. Het midden is het punt waar de twee assen elkaar kruisen; boven 90° ligt het op de hoogte van het hoogste punt van de hartlijn van de bocht. Een rechte buis vult de afstand en het einde houdt zijn eigen lengte.
 
 Bij een {{ui:pipeFitting.type.coupler}} zitten uiteinde A onderaan en uiteinde B bovenaan op één rechte as — voor een koppeling, verloopstuk, verlenging of binnenkoppeling volgens dezelfde regels. {{ui:prop.pipeFittingMiddleLength}} (0 tot 200 mm, standaard 0) voegt een recht stuk tussen de kegels toe; bij 0 delen twee gelijke moffen één aan beide kanten op 45° printbare aanslag in het midden.
 
@@ -161,7 +163,7 @@ Bij een {{ui:pipeFitting.type.tee}} of {{ui:pipeFitting.type.wye}} buigt {{ui:pr
 
 Einde A staat onderaan vlak op de bouwplaat, B is de uitgang of bovenkant en C is de aftakking. Vul bij {{ui:pipeFitting.connection.socket}} de **buitendiameter** van de buis in en bij {{ui:pipeFitting.connection.spigot}} de **binnendiameter** van de buis of koppeling. Eén van elk op een bocht geeft een mof-spiebocht die direct in de volgende koppeling past. {{ui:prop.pipeFittingClearance}} geeft de speling per kant voor het insteken (begint met de gemeten speling van je printer) en {{ui:prop.pipeFittingWall}} stelt overal dezelfde wanddikte in.
 
-Print rechtop op einde A: een 45°-Y-stuk print zonder steunen, terwijl een T-aftakking en de buitenkant van een 90°-bocht wel steun nodig hebben. Maak eerst een proefprint van één uiteinde om de passing te controleren. PLA wordt zacht bij warme afvoerlucht en geprinte steekverbindingen zijn niet gegarandeerd luchtdicht — controleer de naden altijd en tape ze zo nodig af.
+Print rechtop op einde A: een 45°-Y-stuk print zonder steunen, terwijl een T-aftakking en de buitenkant van een 90°-bocht wel steun nodig hebben. {{ui:pipeFitting.testRings}} in de instellingen legt voor elk einde een ring van 8 mm hoog met dezelfde diameters en speling op de plaat: print die eerst en probeer ze op je buizen. PLA wordt zacht bij warme afvoerlucht en geprinte steekverbindingen zijn niet gegarandeerd luchtdicht — controleer de naden altijd en tape ze zo nodig af.
 
 ## Loft
 

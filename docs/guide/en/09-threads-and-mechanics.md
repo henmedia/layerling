@@ -151,9 +151,11 @@ For a round pipe with a round opening, {{ui:prop.bellEnd}} widens the start, the
 
 ## Pipe fittings
 
-A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 90°, two ends), {{ui:pipeFitting.type.coupler}} (two straight ends on one axis), {{ui:pipeFitting.type.tee}} (90° branch, three ends) or {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends).
+A {{ui:shape.pipeFitting}} connects pipes or hoses for exhaust, dust collection and adapters without assembling separate tubes. Under {{ui:prop.pipeFittingType}} you choose {{ui:pipeFitting.type.elbow}} (15° to 180°, two ends), {{ui:pipeFitting.type.coupler}} (two straight ends on one axis), {{ui:pipeFitting.type.tee}} (90° branch, three ends) or {{ui:pipeFitting.type.wye}} (30° to 60° branch, three ends).
 
 ![An elbow with two different pipe sizes and a wye with three sizes on the build plate, with the pipe fitting settings on the right.](shot:pipe-fitting)
+
+An {{ui:pipeFitting.type.elbow}} bends up to 180°: with {{ui:prop.pipeFittingAngle}} at 180° it is a U-bend, both openings facing down. {{ui:prop.pipeFittingEndACentre}} and {{ui:prop.pipeFittingEndBCentre}} set how far an opening lies from the centre of the bend, for example 305 mm for a 12-inch drop. The centre is the point where the two axes cross; past 90° it is level with the highest point of the bend's centre line. A straight pipe fills the distance, and the end keeps its own length.
 
 On a {{ui:pipeFitting.type.coupler}}, End A sits at the bottom and End B at the top on one straight axis — making a coupler (two sockets), reducer (two sizes), extension (socket and spigot) or inner connector (two spigots) from the same rules. {{ui:prop.pipeFittingMiddleLength}} (0 to 200 mm, default 0) adds a straight piece between the two ends' cones; at 0, two equal sockets share one middle stop that prints at 45° on both sides.
 
@@ -163,7 +165,7 @@ End A stands at the bottom with its rim flat on the build plate, End B is the ou
 
 Measure carefully before typing the diameter: for {{ui:pipeFitting.connection.socket}}, enter the **outside diameter** of the pipe that goes in; for {{ui:pipeFitting.connection.spigot}}, enter the **inside diameter** of the pipe or fitting it goes into. {{ui:prop.pipeFittingClearance}} adds push-fit play per side (starting from your printer's measured play), and {{ui:prop.pipeFittingWall}} sets one uniform wall thickness everywhere. The line under the settings shows the smallest free passage.
 
-Print the fitting standing upright on End A. A 45° wye prints without supports; the horizontal branch of a tee and the outside of a 90° elbow need supports. Test-print one short end first to check the fit before printing a large fitting. PLA softens near warm or hot exhaust, so use PETG, ABS or ASA where air gets warm. Printed push-fit joints are not guaranteed to be airtight or safe for fumes — always check the joints and seal them with tape where needed.
+Print the fitting standing upright on End A. A 45° wye prints without supports; the horizontal branch of a tee and the outside of a 90° elbow need supports. {{ui:pipeFitting.testRings}} in its settings puts a ring 8 mm high on the plate for each end, with the same diameters and clearance: print these first and try them on your pipes before you print a large fitting. PLA softens near warm or hot exhaust, so use PETG, ABS or ASA where air gets warm. Printed push-fit joints are not guaranteed to be airtight or safe for fumes — always check the joints and seal them with tape where needed.
 
 ## Loft
 

@@ -151,9 +151,11 @@ La o țeavă rotundă cu deschidere rotundă, {{ui:prop.bellEnd}} lărgește în
 
 ## Fitinguri de țeavă
 
-Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare și aspirație. Sub {{ui:prop.pipeFittingType}} alege {{ui:pipeFitting.type.elbow}} (15° la 90°), {{ui:pipeFitting.type.coupler}} (2 capete drepte), {{ui:pipeFitting.type.tee}} (ramificație la 90°) sau {{ui:pipeFitting.type.wye}} (ramificație de 30° la 60°).
+Un {{ui:shape.pipeFitting}} conectează țevi sau furtunuri pentru exhaustare și aspirație. Sub {{ui:prop.pipeFittingType}} alege {{ui:pipeFitting.type.elbow}} (15° la 180°), {{ui:pipeFitting.type.coupler}} (2 capete drepte), {{ui:pipeFitting.type.tee}} (ramificație la 90°) sau {{ui:pipeFitting.type.wye}} (ramificație de 30° la 60°).
 
 ![Un cot cu două dimensiuni și o ramificație Y cu trei dimensiuni pe placa de imprimare.](shot:pipe-fitting)
+
+Un {{ui:pipeFitting.type.elbow}} se îndoaie până la 180°: cu {{ui:prop.pipeFittingAngle}} la 180° devine o curbă în U, cu ambele deschideri în jos. {{ui:prop.pipeFittingEndACentre}} și {{ui:prop.pipeFittingEndBCentre}} stabilesc cât de departe este o deschidere de centrul cotului, de exemplu 305 mm pentru 12 inchi. Centrul este punctul în care se intersectează cele două axe; peste 90° se află la înălțimea celui mai înalt punct al liniei mediane a cotului. O țeavă dreaptă umple distanța, iar capătul își păstrează lungimea proprie.
 
 La {{ui:pipeFitting.type.coupler}}, capătul A stă jos și capătul B sus pe o singură axă dreaptă — obținând cuplaj, reducție, prelungire sau conector interior din aceleași reguli. {{ui:prop.pipeFittingMiddleLength}} (0 la 200 mm, implicit 0) adaugă o porțiune dreaptă între conuri; la 0, două mufe egale împart un opritor central la 45° pe ambele părți.
 
@@ -161,7 +163,7 @@ La un {{ui:pipeFitting.type.tee}} sau {{ui:pipeFitting.type.wye}}, activarea {{u
 
 Capătul A stă jos pe placă, B este ieșirea sau partea de sus, iar C este ramificația. Pentru {{ui:pipeFitting.connection.socket}}, introdu **diametrul exterior** al țevii; pentru {{ui:pipeFitting.connection.spigot}}, **diametrul interior** al țevii sau fitingului. Combinarea celor două pe un cot creează un cot mamă-tată. {{ui:prop.pipeFittingClearance}} adaugă jocul de îmbinare pe fiecare parte (pornește de la jocul măsurat al imprimantei tale), iar {{ui:prop.pipeFittingWall}} stabilește aceeași grosime a peretelui peste tot.
 
-Imprimă piesa în picioare pe capătul A: ramificația Y la 45° se imprimă fără suporturi, iar brațul teului și exteriorul cotului la 90° au nevoie de suporturi. Fă mai întâi un test cu un singur capăt pentru a verifica potrivirea. PLA se înmoaie lângă aer cald, iar îmbinările imprimate nu sunt garantat etanșe la fum — verifică întotdeauna îmbinările și etanșează-le cu bandă unde este nevoie.
+Imprimă piesa în picioare pe capătul A: ramificația Y la 45° se imprimă fără suporturi, iar brațul teului și exteriorul cotului la 90° au nevoie de suporturi. {{ui:pipeFitting.testRings}} din setări pune pe placă, pentru fiecare capăt, un inel înalt de 8 mm cu aceleași diametre și același joc: imprimă-le mai întâi și încearcă-le pe țevile tale. PLA se înmoaie lângă aer cald, iar îmbinările imprimate nu sunt garantat etanșe la fum — verifică întotdeauna îmbinările și etanșează-le cu bandă unde este nevoie.
 
 ## Loft
 

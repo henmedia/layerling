@@ -151,9 +151,11 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ## 配管継手
 
-{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜90°）、{{ui:pipeFitting.type.coupler}}（同軸2口）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
+{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜180°）、{{ui:pipeFitting.type.coupler}}（同軸2口）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
 
 ![異なる2径のエルボと3径のY字継手をビルドプレートに並べた様子。](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} は 180° まで曲げられます。{{ui:prop.pipeFittingAngle}} を 180° にすると、両方の開口が下を向く U 字ベンドになります。{{ui:prop.pipeFittingEndACentre}} と {{ui:prop.pipeFittingEndBCentre}} は、曲がりの中心から開口までの距離を決めます（12 インチなら 305 mm）。中心は 2 本の軸が交わる点で、90° を超えると曲がりの中心線のいちばん高い点と同じ高さになります。距離は直管で埋められ、端の長さは変わりません。
 
 {{ui:pipeFitting.type.coupler}} は下端 A と上端 B を一直線上に並べた形状で、同じルールでストレート継手・異径アダプター・延長継手・内側コネクターを作れます。{{ui:prop.pipeFittingMiddleLength}}（0〜200 mm、既定 0）は両端のテーパー間の直線長を設定し、0 のときは同じソケット同士が両面 45° の中央ストッパーを共有します。
 
@@ -161,7 +163,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 端 A がビルドプレート上の底面、端 B がエルボ出口または上部、端 C が分岐です。{{ui:pipeFitting.connection.socket}} では差し込むパイプの**外径**、{{ui:pipeFitting.connection.spigot}} では差し込み先パイプ・継手の**内径**を入力します。エルボで両方を組み合わせると、次の継手に直接差し込めるストリートエルボになります。{{ui:prop.pipeFittingClearance}} は片側あたりのはめ合いのすき間を加え（初期値はお使いのプリンターで測定したすき間）、{{ui:prop.pipeFittingWall}} は全体を同じ壁の厚さにします。
 
-端 A を下にして立てて造形します。45°のY字分岐はサポートなしで造形できますが、T分岐や90°エルボの外側はサポートが必要です。まずは短い端を1つ試し刷りして嵌合を確認してください。PLAは高温排気で軟化します。また造形した差し込み継手は気密性や排煙安全性を保証しないため、必ず接合部を確認し必要に応じてテープで密閉してください。
+端 A を下にして立てて造形します。45°のY字分岐はサポートなしで造形できますが、T分岐や90°エルボの外側はサポートが必要です。設定の {{ui:pipeFitting.testRings}} は、各端と同じ直径・クリアランスの高さ 8 mm のリングをプレートに置きます。先にこれを印刷して、手持ちのパイプで試してください。PLAは高温排気で軟化します。また造形した差し込み継手は気密性や排煙安全性を保証しないため、必ず接合部を確認し必要に応じてテープで密閉してください。
 
 ## ロフト
 

@@ -151,9 +151,11 @@ U kulaté trubky s kulatým otvorem rozšíří {{ui:prop.bellEnd}} začátek, k
 
 ## Potrubní tvarovky
 
-{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 90°), {{ui:pipeFitting.type.coupler}} (2 souosé konce), {{ui:pipeFitting.type.tee}} (odbočka 90°) nebo {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°).
+{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 180°), {{ui:pipeFitting.type.coupler}} (2 souosé konce), {{ui:pipeFitting.type.tee}} (odbočka 90°) nebo {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°).
 
 ![Koleno se dvěma rozměry a Y-odbočka se třemi rozměry na tiskové podložce.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} se ohýbá až do 180°: při hodnotě {{ui:prop.pipeFittingAngle}} 180° vznikne oblouk ve tvaru U a oba otvory míří dolů. {{ui:prop.pipeFittingEndACentre}} a {{ui:prop.pipeFittingEndBCentre}} určují, jak daleko leží otvor od středu ohybu, například 305 mm pro 12 palců. Střed je bod, kde se protínají obě osy; nad 90° leží ve výšce nejvyššího bodu osy ohybu. Vzdálenost vyplní rovná trubka a konec si zachová svou délku.
 
 U typu {{ui:pipeFitting.type.coupler}} sedí konec A dole a konec B nahoře na jedné přímé ose — vznikne tak spojka, redukce, prodloužení nebo vnitřní spojka podle stejných pravidel. {{ui:prop.pipeFittingMiddleLength}} (0 až 200 mm, výchozí 0) přidává rovný úsek mezi kužely obou konců; při 0 sdílejí dvě stejná hrdla jeden 45° doraz uprostřed.
 
@@ -161,7 +163,7 @@ U {{ui:pipeFitting.type.tee}} nebo {{ui:pipeFitting.type.wye}} zapnutí {{ui:pro
 
 Konec A stojí dole na podložce, konec B je výstup kolena nebo horní konec a konec C je odbočka. Pro {{ui:pipeFitting.connection.socket}} zadejte **vnější průměr** vkládané trubky, pro {{ui:pipeFitting.connection.spigot}} **vnitřní průměr** trubky či tvarovky. Kombinace obou na kolenu vytvoří zásuvné koleno. {{ui:prop.pipeFittingClearance}} přidává vůli pro zasunutí na každé straně (výchozí hodnotou je naměřená vůle vaší tiskárny) a {{ui:prop.pipeFittingWall}} nastavuje všude stejnou tloušťku stěny.
 
-Tiskněte tvarovku nastojato na konci A. Y-odbočka 45° se tiskne bez podpěr, T-kus a vnější oblouk 90° kolena podpěry potřebují. Nejprve vytiskněte zkušební kus jednoho konce. PLA u teplého odtahu měkne; tištěné spoje nejsou zaručeně těsné pro zplodiny — spoje vždy zkontrolujte a podle potřeby utěsněte páskou.
+Tiskněte tvarovku nastojato na konci A. Y-odbočka 45° se tiskne bez podpěr, T-kus a vnější oblouk 90° kolena podpěry potřebují. {{ui:pipeFitting.testRings}} v nastavení položí na podložku pro každý konec kroužek vysoký 8 mm se stejnými průměry a vůlí: vytiskněte nejprve je a vyzkoušejte je na svých trubkách. PLA u teplého odtahu měkne; tištěné spoje nejsou zaručeně těsné pro zplodiny — spoje vždy zkontrolujte a podle potřeby utěsněte páskou.
 
 ## Propojení profilů
 

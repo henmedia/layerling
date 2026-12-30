@@ -151,9 +151,11 @@ Kívül-belül kerek csőnél a {{ui:prop.bellEnd}} az elejét, a végét vagy m
 
 ## Csőidomok
 
-A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz és szellőzéshez. A {{ui:prop.pipeFittingType}} alatt választhatsz {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.coupler}} (2 egyenes vég), {{ui:pipeFitting.type.tee}} (90°-os leágazás) vagy {{ui:pipeFitting.type.wye}} (30°–60°-os leágazás) között.
+A {{ui:shape.pipeFitting}} csöveket és tömlőket köt össze elszíváshoz és szellőzéshez. A {{ui:prop.pipeFittingType}} alatt választhatsz {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 egyenes vég), {{ui:pipeFitting.type.tee}} (90°-os leágazás) vagy {{ui:pipeFitting.type.wye}} (30°–60°-os leágazás) között.
 
 ![Két különböző méretű könyök és három méretű Y-idom a tárgyasztalon.](shot:pipe-fitting)
+
+A {{ui:pipeFitting.type.elbow}} 180°-ig hajlik: ha a {{ui:prop.pipeFittingAngle}} értéke 180°, U alakú ív lesz belőle, mindkét nyílása lefelé néz. A(z) {{ui:prop.pipeFittingEndACentre}} és a(z) {{ui:prop.pipeFittingEndBCentre}} adja meg, milyen messze van egy nyílás a hajlat középpontjától, például 305 mm a 12 hüvelykhez. A középpont az a pont, ahol a két tengely metszi egymást; 90° felett a hajlat középvonalának legmagasabb pontjával van egy magasságban. A távolságot egyenes cső tölti ki, a vég pedig megtartja a saját hosszát.
 
 Az {{ui:pipeFitting.type.coupler}} típusnál az A vég alul, a B vég felül helyezkedik el egy közös egyenes tengelyen — ugyanazokkal a szabályokkal ad toldót, szűkítőt, hosszabbítót vagy belső összekötőt. A {{ui:prop.pipeFittingMiddleLength}} (0–200 mm, alapértelmezett 0) egyenes szakaszt ad a két kúp közé; 0-nál két egyforma tok egy mindkét oldalán 45°-ban nyomtatható középső ütközőn osztozik.
 
@@ -161,7 +163,7 @@ Az {{ui:pipeFitting.type.coupler}} típusnál az A vég alul, a B vég felül he
 
 Az A vég alul áll a tárgyasztalon, a B a kimenet vagy a felső vég, a C pedig a leágazás. {{ui:pipeFitting.connection.socket}} esetén a belemenő cső **külső átmérőjét**, {{ui:pipeFitting.connection.spigot}} esetén a fogadó cső vagy idom **belső átmérőjét** add meg. A kettő kombinációja könyökön közvetlenül a következő idomba dugható idomot ad. A(z) {{ui:prop.pipeFittingClearance}} oldalanként ad illesztési hézagot (a nyomtatód mért hézagából indul), a(z) {{ui:prop.pipeFittingWall}} pedig mindenhol egyforma falvastagságot állít be.
 
-Nyomtasd az A végre állítva: a 45°-os Y-ág támasz nélkül nyomtatható, a T-ág és a 90°-os könyök külseje támaszt igényel. Először nyomtass próbát egy rövid végről az illeszkedés ellenőrzéséhez. A PLA meleg elszívásnál meglágyul, a nyomtatott illesztések pedig nem garantáltan füst- vagy légtömörek — mindig ellenőrizd és szükség esetén szalaggal tömítsd a csatlakozásokat.
+Nyomtasd az A végre állítva: a 45°-os Y-ág támasz nélkül nyomtatható, a T-ág és a 90°-os könyök külseje támaszt igényel. A beállításokban a {{ui:pipeFitting.testRings}} minden véghez egy 8 mm magas gyűrűt tesz a tárgyasztalra, azonos átmérőkkel és hézaggal: először ezeket nyomtasd ki, és próbáld fel a csöveidre. A PLA meleg elszívásnál meglágyul, a nyomtatott illesztések pedig nem garantáltan füst- vagy légtömörek — mindig ellenőrizd és szükség esetén szalaggal tömítsd a csatlakozásokat.
 
 ## Átmenet
 

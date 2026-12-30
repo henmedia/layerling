@@ -151,9 +151,11 @@ Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi v
 
 ## Boru bağlantı parçaları
 
-{{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.coupler}} (2 düz uç), {{ui:pipeFitting.type.tee}} (90° kol) veya {{ui:pipeFitting.type.wye}} (30°–60° kol) seçin.
+{{ui:shape.pipeFitting}}, egzoz ve toz toplama borularını birleştirir. {{ui:prop.pipeFittingType}} altından {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 düz uç), {{ui:pipeFitting.type.tee}} (90° kol) veya {{ui:pipeFitting.type.wye}} (30°–60° kol) seçin.
 
 ![Baskı tablasında iki farklı çaplı bir dirsek ve üç çaplı bir Y parça.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} 180°'ye kadar bükülür: {{ui:prop.pipeFittingAngle}} 180° olduğunda iki ağzı da aşağı bakan bir U dirseği olur. {{ui:prop.pipeFittingEndACentre}} ve {{ui:prop.pipeFittingEndBCentre}}, ağzın bükümün merkezinden ne kadar uzakta olduğunu belirler, örneğin 12 inç için 305 mm. Merkez, iki eksenin kesiştiği noktadır; 90°'nin üzerinde bükümün orta çizgisinin en yüksek noktasıyla aynı hizadadır. Aradaki mesafeyi düz bir boru doldurur, uç kendi uzunluğunu korur.
 
 {{ui:pipeFitting.type.coupler}} tipinde A ucu altta, B ucu üstte aynı düz eksendedir; aynı kurallarla manşon, redüksiyon, uzatma veya iç bağlantı oluşturur. {{ui:prop.pipeFittingMiddleLength}} (0–200 mm, varsayılan 0) iki koni arasına düz bölüm ekler; 0'da iki eşit yuva her iki yandan 45° basılabilen ortak bir orta durdurucu kullanır.
 
@@ -161,7 +163,7 @@ Dışı ve içi yuvarlak borularda {{ui:prop.bellEnd}}, başlangıcı, bitişi v
 
 Uç A tablanın üzerinde dik durur, B çıkış veya üst uçtur, C ise koldur. {{ui:pipeFitting.connection.socket}} için içine giren borunun **dış çapını**, {{ui:pipeFitting.connection.spigot}} için girdiği boru veya parçanın **iç çapını** girin. Dirsekte ikisini birleştirmek doğrudan sonraki parçaya giren soket-geçme dirsek oluşturur. {{ui:prop.pipeFittingClearance}} her yanda geçme boşluğu ekler (yazıcınızın ölçülen boşluğuyla başlar), {{ui:prop.pipeFittingWall}} ise her yerde aynı duvar kalınlığını belirler.
 
-Parçayı Uç A üzerinde dik yazdırın: 45° Y kolu desteksiz basılır; T kolu ve 90° dirseğin dışı destek gerektirir. Önce tek bir kısa ucu deneme baskısı alıp uyumu kontrol edin. PLA sıcak egzoz yanında yumuşar ve basılan geçme bağlantılar duman sızdırmazlığı garantisi vermez — bağlantıları her zaman kontrol edin ve gerekirse bantla kapatın.
+Parçayı Uç A üzerinde dik yazdırın: 45° Y kolu desteksiz basılır; T kolu ve 90° dirseğin dışı destek gerektirir. Ayarlardaki {{ui:pipeFitting.testRings}}, her uç için aynı çaplara ve boşluğa sahip 8 mm yüksekliğinde bir halkayı tablaya koyar: önce bunları yazdırıp borularınızda deneyin. PLA sıcak egzoz yanında yumuşar ve basılan geçme bağlantılar duman sızdırmazlığı garantisi vermez — bağlantıları her zaman kontrol edin ve gerekirse bantla kapatın.
 
 ## Geçiş (loft)
 

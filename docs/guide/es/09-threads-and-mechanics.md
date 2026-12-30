@@ -151,9 +151,11 @@ En un tubo redondo con abertura redonda, {{ui:prop.bellEnd}} ensancha el inicio,
 
 ## Accesorios de tubería
 
-Un {{ui:shape.pipeFitting}} une tubos o mangueras para extracción y aspiración. En {{ui:prop.pipeFittingType}} elige {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.coupler}} (2 extremos coaxiales), {{ui:pipeFitting.type.tee}} (derivación a 90°) o {{ui:pipeFitting.type.wye}} (derivación de 30° a 60°).
+Un {{ui:shape.pipeFitting}} une tubos o mangueras para extracción y aspiración. En {{ui:prop.pipeFittingType}} elige {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 extremos coaxiales), {{ui:pipeFitting.type.tee}} (derivación a 90°) o {{ui:pipeFitting.type.wye}} (derivación de 30° a 60°).
 
 ![Un codo con dos tamaños distintos y una Y con tres tamaños sobre la placa de impresión.](shot:pipe-fitting)
+
+Un {{ui:pipeFitting.type.elbow}} se dobla hasta 180°: con {{ui:prop.pipeFittingAngle}} en 180° es una curva en U con las dos bocas hacia abajo. {{ui:prop.pipeFittingEndACentre}} y {{ui:prop.pipeFittingEndBCentre}} fijan a qué distancia del centro de la curva queda cada boca, por ejemplo 305 mm para 12 pulgadas. El centro es el punto donde se cruzan los dos ejes; por encima de 90° queda a la altura del punto más alto de la línea central de la curva. Un tubo recto cubre la distancia y el extremo conserva su propia longitud.
 
 En un {{ui:pipeFitting.type.coupler}}, el extremo A queda abajo y el extremo B arriba sobre un mismo eje recto, formando un manguito, reductor, extensión o conector interior con las mismas reglas. {{ui:prop.pipeFittingMiddleLength}} (0 a 200 mm, predeterminado 0) añade un tramo recto entre los conos; en 0, dos casquillos iguales comparten un tope central a 45° por ambos lados.
 
@@ -161,7 +163,7 @@ En {{ui:pipeFitting.type.tee}} o {{ui:pipeFitting.type.wye}}, activar {{ui:prop.
 
 El extremo A apoya abajo en la placa, el B es la salida o la parte superior y el C es la derivación. Para {{ui:pipeFitting.connection.socket}}, introduce el **diámetro exterior** del tubo; para {{ui:pipeFitting.connection.spigot}}, el **diámetro interior** del tubo o accesorio donde encaja. Combinar uno de cada tipo en un codo crea un codo macho-hembra que encaja directo en el siguiente accesorio. {{ui:prop.pipeFittingClearance}} añade la holgura de encaje por lado (parte de la holgura medida de tu impresora) y {{ui:prop.pipeFittingWall}} fija el mismo grosor de pared en todas partes.
 
-Imprime de pie sobre el extremo A: una Y a 45° imprime sin soportes; la rama horizontal de la T y el exterior de un codo a 90° necesitan soportes. Haz una prueba corta de un extremo primero. El PLA se ablanda con aire caliente, y las uniones impresas no garantizan estanqueidad para humos: revisa siempre las juntas y séllalas con cinta cuando haga falta.
+Imprime de pie sobre el extremo A: una Y a 45° imprime sin soportes; la rama horizontal de la T y el exterior de un codo a 90° necesitan soportes. {{ui:pipeFitting.testRings}}, en los ajustes, coloca en la placa un anillo de 8 mm de alto para cada extremo, con los mismos diámetros y la misma holgura: imprímelos primero y pruébalos en tus tubos. El PLA se ablanda con aire caliente, y las uniones impresas no garantizan estanqueidad para humos: revisa siempre las juntas y séllalas con cinta cuando haga falta.
 
 ## Recubrimiento
 

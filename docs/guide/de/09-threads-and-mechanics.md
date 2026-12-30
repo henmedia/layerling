@@ -151,9 +151,11 @@ Bei einem runden Rohr mit runder Öffnung weitet {{ui:prop.bellEnd}} den Anfang,
 
 ## Rohrfittings
 
-Ein {{ui:shape.pipeFitting}} verbindet Rohre oder Schläuche für Abluft, Absaugung und Adapter in einem Stück. Unter {{ui:prop.pipeFittingType}} wählst du {{ui:pipeFitting.type.elbow}} (15° bis 90°, zwei Enden), {{ui:pipeFitting.type.coupler}} (zwei gerade Enden auf einer Achse), {{ui:pipeFitting.type.tee}} (90°-Abzweig, drei Enden) oder {{ui:pipeFitting.type.wye}} (30° bis 60°-Abzweig, drei Enden).
+Ein {{ui:shape.pipeFitting}} verbindet Rohre oder Schläuche für Abluft, Absaugung und Adapter in einem Stück. Unter {{ui:prop.pipeFittingType}} wählst du {{ui:pipeFitting.type.elbow}} (15° bis 180°, zwei Enden), {{ui:pipeFitting.type.coupler}} (zwei gerade Enden auf einer Achse), {{ui:pipeFitting.type.tee}} (90°-Abzweig, drei Enden) oder {{ui:pipeFitting.type.wye}} (30° bis 60°-Abzweig, drei Enden).
 
 ![Ein Bogen mit zwei verschiedenen Rohrdurchmessern und ein Y-Abzweig mit drei Größen auf der Bauplatte, rechts die Einstellungen des Rohrfittings.](shot:pipe-fitting)
+
+Ein {{ui:pipeFitting.type.elbow}} biegt sich bis 180°: Mit {{ui:prop.pipeFittingAngle}} auf 180° wird er zum U-Bogen, beide Öffnungen zeigen nach unten. {{ui:prop.pipeFittingEndACentre}} und {{ui:prop.pipeFittingEndBCentre}} legen fest, wie weit eine Öffnung von der Mitte des Bogens entfernt liegt, zum Beispiel 305 mm für 12 Zoll nach unten. Die Mitte ist der Punkt, an dem sich die beiden Achsen kreuzen; über 90° liegt sie auf der Höhe des höchsten Punkts der Bogen-Mittellinie. Ein gerades Rohr füllt den Abstand, und das Ende behält seine eigene Länge.
 
 Beim {{ui:pipeFitting.type.coupler}} stehen Ende A unten und Ende B oben auf einer geraden Achse — so entstehen Verbinder (zwei Muffen), Reduzierstück (zwei Größen), Verlängerung (Muffe und Stutzen) oder Innenverbinder (zwei Stutzen) nach denselben Regeln. {{ui:prop.pipeFittingMiddleLength}} (0 bis 200 mm, Standard 0) setzt ein gerades Stück zwischen die Kegel beider Enden; bei 0 teilen sich zwei gleiche Muffen einen Anschlag in der Mitte, der auf beiden Seiten mit 45° ansteigt und sich ohne Stützen drucken lässt.
 
@@ -163,7 +165,7 @@ Ende A steht unten flach auf der Bauplatte, Ende B ist der Auslass eines Bogens 
 
 Miss vor dem Eingeben genau: Bei {{ui:pipeFitting.connection.socket}} gibst du den **Außendurchmesser** des eingesteckten Rohrs an, bei {{ui:pipeFitting.connection.spigot}} den **Innendurchmesser** des Rohrs oder Fittings, in das der Stutzen gesteckt wird. {{ui:prop.pipeFittingClearance}} gibt das Steckspiel pro Seite an (startet beim gemessenen Spiel deines Druckers), und {{ui:prop.pipeFittingWall}} setzt eine einheitliche Wandstärke überall. Die Zeile unter den Einstellungen zeigt den kleinsten freien Durchgang.
 
-Drucke das Fitting stehend auf Ende A. Ein 45°-Y-Abzweig druckt ohne Stützen; der waagerechte Abzweig eines T-Stücks und die Außenseite eines 90°-Bogens brauchen Stützen. Drucke zuerst ein einzelnes Ende zur Probe, um die Passung zu prüfen. PLA wird bei warmer oder heißer Abluft weich — verwende dort besser PETG, ABS oder ASA. Gedruckte Steckverbindungen sind nicht automatisch luft- oder rauchdicht: Prüfe die Verbindungen immer und dichte sie bei Bedarf mit Klebeband ab.
+Drucke das Fitting stehend auf Ende A. Ein 45°-Y-Abzweig druckt ohne Stützen; der waagerechte Abzweig eines T-Stücks und die Außenseite eines 90°-Bogens brauchen Stützen. {{ui:pipeFitting.testRings}} in den Einstellungen legt für jedes Ende einen 8 mm hohen Ring mit denselben Durchmessern und demselben Spiel auf die Platte: Drucke diese zuerst und probiere sie an deinen Rohren, bevor du ein großes Fitting druckst. PLA wird bei warmer oder heißer Abluft weich — verwende dort besser PETG, ABS oder ASA. Gedruckte Steckverbindungen sind nicht automatisch luft- oder rauchdicht: Prüfe die Verbindungen immer und dichte sie bei Bedarf mit Klebeband ab.
 
 ## Übergang
 

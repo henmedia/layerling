@@ -151,9 +151,11 @@ Num tubo redondo com abertura redonda, {{ui:prop.bellEnd}} alarga o início, o f
 
 ## Acessórios de tubagem
 
-Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.coupler}} (2 extremidades coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
+Um {{ui:shape.pipeFitting}} liga tubos ou mangueiras para extração e aspiração. Em {{ui:prop.pipeFittingType}}, escolha {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 extremidades coaxiais), {{ui:pipeFitting.type.tee}} (derivação a 90°) ou {{ui:pipeFitting.type.wye}} (derivação de 30° a 60°).
 
 ![Um joelho com dois diâmetros e um Y com três diâmetros na base de impressão.](shot:pipe-fitting)
+
+Um {{ui:pipeFitting.type.elbow}} curva até 180°: com {{ui:prop.pipeFittingAngle}} a 180° torna-se uma curva em U, com as duas aberturas viradas para baixo. {{ui:prop.pipeFittingEndACentre}} e {{ui:prop.pipeFittingEndBCentre}} definem a que distância do centro da curva fica cada abertura, por exemplo 305 mm para 12 polegadas. O centro é o ponto onde os dois eixos se cruzam; acima de 90° fica à altura do ponto mais alto da linha central da curva. Um tubo reto preenche a distância e a extremidade mantém o seu próprio comprimento.
 
 Numa {{ui:pipeFitting.type.coupler}}, a extremidade A fica em baixo e a extremidade B em cima no mesmo eixo reto — criando união, redução, extensão ou ligador interno com as mesmas regras. {{ui:prop.pipeFittingMiddleLength}} (0 a 200 mm, predefinição 0) acrescenta um troço reto entre os cones; a 0, dois encaixes fêmea iguais partilham um batente central a 45° em ambos os lados.
 
@@ -161,7 +163,7 @@ Num {{ui:pipeFitting.type.tee}} ou {{ui:pipeFitting.type.wye}}, ativar {{ui:prop
 
 A extremidade A assenta em baixo na base, B é a saída ou o topo e C é a derivação. Para {{ui:pipeFitting.connection.socket}}, indique o **diâmetro exterior** do tubo; para {{ui:pipeFitting.connection.spigot}}, o **diâmetro interior** do tubo ou acessório onde encaixa. Combinar um de cada num joelho cria um joelho macho-fêmea. {{ui:prop.pipeFittingClearance}} acrescenta a folga de encaixe por lado (começa com a folga medida da sua impressora) e {{ui:prop.pipeFittingWall}} define a mesma espessura de parede em toda a peça.
 
-Imprima de pé sobre a extremidade A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho a 90° precisam de suportes. Imprima primeiro uma ponta curta de teste para verificar o ajuste. O PLA amolece perto de ar quente e as uniões impressas não garantem estanquidade a fumos — verifique sempre as juntas e vede com fita quando necessário.
+Imprima de pé sobre a extremidade A: um Y a 45° imprime sem suportes; a derivação do T e o exterior de um joelho a 90° precisam de suportes. {{ui:pipeFitting.testRings}}, nas definições, coloca na base um anel com 8 mm de altura para cada extremidade, com os mesmos diâmetros e a mesma folga: imprima-os primeiro e experimente-os nos seus tubos. O PLA amolece perto de ar quente e as uniões impressas não garantem estanquidade a fumos — verifique sempre as juntas e vede com fita quando necessário.
 
 ## Transição entre perfis
 

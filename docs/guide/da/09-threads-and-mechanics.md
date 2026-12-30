@@ -151,9 +151,11 @@ På et rundt rør med rund åbning udvider {{ui:prop.bellEnd}} starten, slutning
 
 ## Rørfittings
 
-En {{ui:shape.pipeFitting}} samler rør og slanger til udsugning og ventilation. Under {{ui:prop.pipeFittingType}} vælger du {{ui:pipeFitting.type.elbow}} (15° til 90°), {{ui:pipeFitting.type.coupler}} (2 lige ender), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
+En {{ui:shape.pipeFitting}} samler rør og slanger til udsugning og ventilation. Under {{ui:prop.pipeFittingType}} vælger du {{ui:pipeFitting.type.elbow}} (15° til 180°), {{ui:pipeFitting.type.coupler}} (2 lige ender), {{ui:pipeFitting.type.tee}} (90° gren) eller {{ui:pipeFitting.type.wye}} (30° til 60° gren).
 
 ![En bøjning med to størrelser og et Y-stykke med tre størrelser på byggepladen.](shot:pipe-fitting)
+
+En {{ui:pipeFitting.type.elbow}} bøjer op til 180°: med {{ui:prop.pipeFittingAngle}} på 180° bliver den en U-bøjning, hvor begge åbninger peger nedad. {{ui:prop.pipeFittingEndACentre}} og {{ui:prop.pipeFittingEndBCentre}} bestemmer, hvor langt en åbning ligger fra bøjningens midte, for eksempel 305 mm for 12 tommer. Midten er det punkt, hvor de to akser krydser hinanden; over 90° ligger den i højde med det højeste punkt på bøjningens midterlinje. Et lige rør udfylder afstanden, og enden beholder sin egen længde.
 
 På en {{ui:pipeFitting.type.coupler}} sidder ende A nederst og ende B øverst på samme lige akse — det giver samlemuffe, reduktion, forlængelse eller indvendig samler ud fra de samme regler. {{ui:prop.pipeFittingMiddleLength}} (0 til 200 mm, standard 0) tilføjer et lige stykke mellem endernes kegler; ved 0 deler to ens muffer ét 45°-stop i midten.
 
@@ -161,7 +163,7 @@ På et {{ui:pipeFitting.type.tee}} eller {{ui:pipeFitting.type.wye}} buer {{ui:p
 
 Ende A står nederst på byggepladen, ende B er udløbet eller toppen, og ende C er grenen. Ved {{ui:pipeFitting.connection.socket}} angives rørets **udvendige diameter**, og ved {{ui:pipeFitting.connection.spigot}} den **indvendige diameter** på røret eller fittingen. Én af hver på en bøjning giver en indstiksbøjning. {{ui:prop.pipeFittingClearance}} giver spillerum til samlingen på hver side (starter med din printers målte spillerum), og {{ui:prop.pipeFittingWall}} sætter samme vægtykkelse overalt.
 
-Print stående på ende A. En 45° Y-gren printer uden støtter, mens T-grenen og ydersiden af en 90° bøjning kræver støtte. Testprint én ende først for at tjekke pasformen. PLA bliver blødt ved varm udsugning, og printede samlinger er ikke garanteret luft- eller røgtætte — tjek altid samlingerne og tætn med tape efter behov.
+Print stående på ende A. En 45° Y-gren printer uden støtter, mens T-grenen og ydersiden af en 90° bøjning kræver støtte. {{ui:pipeFitting.testRings}} i indstillingerne lægger en 8 mm høj ring for hver ende på pladen med samme diametre og spillerum: print dem først, og prøv dem på dine rør. PLA bliver blødt ved varm udsugning, og printede samlinger er ikke garanteret luft- eller røgtætte — tjek altid samlingerne og tætn med tape efter behov.
 
 ## Loft
 

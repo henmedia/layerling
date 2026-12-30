@@ -151,9 +151,11 @@ Pour un tube rond à ouverture ronde, {{ui:prop.bellEnd}} évase le début, la f
 
 ## Raccords de tuyauterie
 
-Un {{ui:shape.pipeFitting}} relie des tuyaux ou gaines pour l'extraction et l'aspiration. Sous {{ui:prop.pipeFittingType}}, choisissez {{ui:pipeFitting.type.elbow}} (15° à 90°), {{ui:pipeFitting.type.coupler}} (2 extrémités alignées), {{ui:pipeFitting.type.tee}} (branche à 90°) ou {{ui:pipeFitting.type.wye}} (branche de 30° à 60°).
+Un {{ui:shape.pipeFitting}} relie des tuyaux ou gaines pour l'extraction et l'aspiration. Sous {{ui:prop.pipeFittingType}}, choisissez {{ui:pipeFitting.type.elbow}} (15° à 180°), {{ui:pipeFitting.type.coupler}} (2 extrémités alignées), {{ui:pipeFitting.type.tee}} (branche à 90°) ou {{ui:pipeFitting.type.wye}} (branche de 30° à 60°).
 
 ![Un coude à deux diamètres différents et une culotte Y à trois diamètres sur le plateau.](shot:pipe-fitting)
+
+Un {{ui:pipeFitting.type.elbow}} se courbe jusqu'à 180° : avec {{ui:prop.pipeFittingAngle}} à 180°, il forme un U dont les deux ouvertures sont tournées vers le bas. {{ui:prop.pipeFittingEndACentre}} et {{ui:prop.pipeFittingEndBCentre}} fixent la distance entre une ouverture et le centre du coude, par exemple 305 mm pour 12 pouces. Le centre est le point où les deux axes se croisent ; au-delà de 90°, il est à la hauteur du point le plus haut de la ligne médiane du coude. Un tube droit comble la distance et l'extrémité garde sa propre longueur.
 
 Sur un {{ui:pipeFitting.type.coupler}}, l'extrémité A est en bas et l'extrémité B en haut sur un même axe droit — permettant d'obtenir un manchon, un réducteur, une rallonge ou un raccord intérieur selon les mêmes règles. {{ui:prop.pipeFittingMiddleLength}} (0 à 200 mm, par défaut 0) ajoute une section droite entre les cônes ; à 0, deux emboîtures identiques partagent une butée centrale imprimable à 45° des deux côtés.
 
@@ -161,7 +163,7 @@ Sur un {{ui:pipeFitting.type.tee}} ou une {{ui:pipeFitting.type.wye}}, activer {
 
 L'extrémité A repose à plat sur le plateau, B est la sortie ou le haut et C est la branche. Pour {{ui:pipeFitting.connection.socket}}, saisissez le **diamètre extérieur** du tuyau ; pour {{ui:pipeFitting.connection.spigot}}, le **diamètre intérieur** du tuyau ou raccord récepteur. Associer un de chaque sur un coude donne un coude mâle-femelle qui s'emboîte directement dans le raccord suivant. {{ui:prop.pipeFittingClearance}} ajoute le jeu d'emboîtement par côté (au départ, le jeu mesuré de votre imprimante) et {{ui:prop.pipeFittingWall}} fixe la même épaisseur de paroi partout.
 
-Imprimez debout sur l'extrémité A : une culotte Y à 45° s'imprime sans supports ; la branche d'un té et l'extérieur d'un coude à 90° en ont besoin. Faites un essai sur une seule extrémité pour vérifier l'ajustement. Le PLA ramollit près d'un échappement chaud et les emboîtements imprimés ne garantissent pas l'étanchéité aux fumées — vérifiez les joints et étanchez-les au ruban adhésif si nécessaire.
+Imprimez debout sur l'extrémité A : une culotte Y à 45° s'imprime sans supports ; la branche d'un té et l'extérieur d'un coude à 90° en ont besoin. {{ui:pipeFitting.testRings}}, dans les réglages, pose sur le plateau une bague de 8 mm de haut pour chaque extrémité, avec les mêmes diamètres et le même jeu : imprimez-les d'abord et essayez-les sur vos tuyaux. Le PLA ramollit près d'un échappement chaud et les emboîtements imprimés ne garantissent pas l'étanchéité aux fumées — vérifiez les joints et étanchez-les au ruban adhésif si nécessaire.
 
 ## Transition
 

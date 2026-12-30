@@ -151,9 +151,11 @@ Pri okrogli cevi z okroglo odprtino {{ui:prop.bellEnd}} razširi začetek, konec
 
 ## Cevni fitingi
 
-{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.coupler}} (2 ravna konca), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
+{{ui:shape.pipeFitting}} povezuje cevi za odsesavanje in prezračevanje. Pod {{ui:prop.pipeFittingType}} izberi {{ui:pipeFitting.type.elbow}} (15° do 180°), {{ui:pipeFitting.type.coupler}} (2 ravna konca), {{ui:pipeFitting.type.tee}} (odcep 90°) ali {{ui:pipeFitting.type.wye}} (odcep 30° do 60°).
 
 ![Koleno z dvema premeroma in Y-odcep s tremi premeri na tiskalni plošči.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} se ukrivi do 180°: ko je {{ui:prop.pipeFittingAngle}} 180°, nastane U-lok, obe odprtini gledata navzdol. {{ui:prop.pipeFittingEndACentre}} in {{ui:prop.pipeFittingEndBCentre}} določata, kako daleč je odprtina od središča krivine, na primer 305 mm za 12 palcev. Središče je točka, kjer se osi križata; nad 90° je na višini najvišje točke središčnice krivine. Razdaljo zapolni ravna cev, konec pa ohrani svojo dolžino.
 
 Pri tipu {{ui:pipeFitting.type.coupler}} sta konec A spodaj in konec B zgoraj na isti ravni osi — po istih pravilih nastanejo spojka, redukcija, podaljšek ali notranji konektor. {{ui:prop.pipeFittingMiddleLength}} (0 do 200 mm, privzeto 0) doda raven del med stožcema; pri 0 si enaki objemki delita en sredinski 45° omejevalnik na obeh straneh.
 
@@ -161,7 +163,7 @@ Pri {{ui:pipeFitting.type.tee}} ali {{ui:pipeFitting.type.wye}} vklop {{ui:prop.
 
 Konec A stoji spodaj na plošči, B je izhod ali vrh, C pa odcep. Pri {{ui:pipeFitting.connection.socket}} vnesi **zunanji premer** cevi, pri {{ui:pipeFitting.connection.spigot}} pa **notranji premer** cevi ali fitinga. Kombinacija obeh na kolenu ustvari vtično koleno. {{ui:prop.pipeFittingClearance}} doda zračnost spoja na vsaki strani (začne z izmerjeno zračnostjo tvojega tiskalnika), {{ui:prop.pipeFittingWall}} pa povsod nastavi enako debelino stene.
 
-Tiskaj stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. Najprej poskusno natisni en kratek konec. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preveri in po potrebi zatesni s trakom.
+Tiskaj stoje na koncu A: 45° Y-odcep se tiska brez podpor, medtem ko T-odcep in zunanja stran 90° kolena potrebujeta podpore. {{ui:pipeFitting.testRings}} v nastavitvah za vsak konec na ploščo položi 8 mm visok obroč z enakimi premeri in zračnostjo: najprej natisni te in jih preskusi na svojih ceveh. PLA se pri toplem izpuhu zmehča, tiskani spoji pa niso zagotovljeno neprepustni za dim — spoje vedno preveri in po potrebi zatesni s trakom.
 
 ## Prehod
 

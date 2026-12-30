@@ -151,9 +151,11 @@ Dla okrągłej rury z okrągłym otworem {{ui:prop.bellEnd}} poszerza początek,
 
 ## Złączki rurowe
 
-{{ui:shape.pipeFitting}} łączy rury i węże do odciągu oraz wentylacji. W polu {{ui:prop.pipeFittingType}} wybierz {{ui:pipeFitting.type.elbow}} (15° do 90°), {{ui:pipeFitting.type.coupler}} (2 współosiowe końce), {{ui:pipeFitting.type.tee}} (odgałęzienie 90°) lub {{ui:pipeFitting.type.wye}} (odgałęzienie 30° do 60°).
+{{ui:shape.pipeFitting}} łączy rury i węże do odciągu oraz wentylacji. W polu {{ui:prop.pipeFittingType}} wybierz {{ui:pipeFitting.type.elbow}} (15° do 180°), {{ui:pipeFitting.type.coupler}} (2 współosiowe końce), {{ui:pipeFitting.type.tee}} (odgałęzienie 90°) lub {{ui:pipeFitting.type.wye}} (odgałęzienie 30° do 60°).
 
 ![Kolanko o dwóch średnicach i trójnik Y o trzech średnicach na stole roboczym.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} zgina się do 180°: gdy {{ui:prop.pipeFittingAngle}} wynosi 180°, powstaje łuk w kształcie U z oboma otworami skierowanymi w dół. {{ui:prop.pipeFittingEndACentre}} i {{ui:prop.pipeFittingEndBCentre}} określają, jak daleko otwór leży od środka łuku, na przykład 305 mm dla 12 cali. Środek to punkt przecięcia obu osi; powyżej 90° leży na wysokości najwyższego punktu linii środkowej łuku. Odległość wypełnia prosta rura, a koniec zachowuje własną długość.
 
 W typie {{ui:pipeFitting.type.coupler}} koniec A znajduje się na dole, a koniec B na górze na jednej prostej osi — tworząc złączkę, redukcję, przedłużkę lub łącznik wewnętrzny według tych samych zasad. {{ui:prop.pipeFittingMiddleLength}} (0 do 200 mm, domyślnie 0) dodaje prosty odcinek między stożkami; przy 0 dwa jednakowe kielichy dzielą jeden ogranicznik 45° po obu stronach.
 
@@ -161,7 +163,7 @@ W {{ui:pipeFitting.type.tee}} lub {{ui:pipeFitting.type.wye}} włączenie {{ui:p
 
 Koniec A stoi na dole na stole, B to wylot lub góra, a C to odgałęzienie. Dla {{ui:pipeFitting.connection.socket}} podaj **średnicę zewnętrzną** rury, a dla {{ui:pipeFitting.connection.spigot}} **średnicę wewnętrzną** rury lub złączki. Połączenie obu na kolanku daje kolanko kielichowo-króćcowe. {{ui:prop.pipeFittingClearance}} dodaje luz montażowy na stronę (początkowo zmierzony luz twojej drukarki), a {{ui:prop.pipeFittingWall}} ustawia wszędzie tę samą grubość ścianki.
 
-Drukuj pionowo na końcu A: trójnik Y pod kątem 45° drukuje się bez podpór, natomiast poziome ramię T i zewnętrzny łuk kolanka 90° wymagają podpór. Najpierw wydrukuj próbkę jednego końca. PLA mięknie przy gorącym wyciągu, a drukowane połączenia nie gwarantują szczelności na opary — zawsze sprawdzaj złącza i w razie potrzeby uszczelnij taśmą.
+Drukuj pionowo na końcu A: trójnik Y pod kątem 45° drukuje się bez podpór, natomiast poziome ramię T i zewnętrzny łuk kolanka 90° wymagają podpór. {{ui:pipeFitting.testRings}} w ustawieniach kładzie na stole dla każdego końca pierścień o wysokości 8 mm z tymi samymi średnicami i luzem: wydrukuj je najpierw i przymierz do swoich rur. PLA mięknie przy gorącym wyciągu, a drukowane połączenia nie gwarantują szczelności na opary — zawsze sprawdzaj złącza i w razie potrzeby uszczelnij taśmą.
 
 ## Przejście profili
 

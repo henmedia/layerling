@@ -151,9 +151,11 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 ## 파이프 피팅
 
-{{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~90°), {{ui:pipeFitting.type.coupler}}(일직선 2구), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.
+{{ui:shape.pipeFitting}}은 배기와 집진용 파이프나 호스를 연결합니다. {{ui:prop.pipeFittingType}}에서 {{ui:pipeFitting.type.elbow}}(15°~180°), {{ui:pipeFitting.type.coupler}}(일직선 2구), {{ui:pipeFitting.type.tee}}(90° 분기), {{ui:pipeFitting.type.wye}}(30°~60° 분기)를 선택하세요.
 
 ![두 가지 크기의 엘보와 세 가지 크기의 와이가 빌드 플레이트에 놓인 모습.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}}는 180°까지 굽힐 수 있습니다. {{ui:prop.pipeFittingAngle}}를 180°로 하면 두 입구가 모두 아래를 향하는 U자 벤드가 됩니다. {{ui:prop.pipeFittingEndACentre}} 및 {{ui:prop.pipeFittingEndBCentre}} 값은 굽힘 중심에서 입구까지의 거리를 정합니다(예: 12인치는 305 mm). 중심은 두 축이 만나는 점이며, 90°를 넘으면 굽힘 중심선의 가장 높은 점과 같은 높이입니다. 그 거리는 직관이 채우고 끝의 길이는 그대로입니다.
 
 {{ui:pipeFitting.type.coupler}}는 아래쪽 끝 A와 위쪽 끝 B가 한 직선 축에 놓여 같은 규칙으로 커플러, 리듀서, 연장관, 내부 연결관을 만듭니다. {{ui:prop.pipeFittingMiddleLength}}(0~200 mm, 기본값 0)는 양쪽 원뿔 사이의 직선 구간을 추가하며, 0이면 같은 소켓 둘이 양쪽 모두 45°로 출력되는 중앙 스톱 하나를 공유합니다.
 
@@ -161,7 +163,7 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 끝 A는 빌드 플레이트 바닥에 서고, 끝 B는 출구 또는 상단, 끝 C는 분기입니다. {{ui:pipeFitting.connection.socket}}에는 끼울 파이프의 **바깥지름**을, {{ui:pipeFitting.connection.spigot}}에는 들어갈 파이프나 피팅의 **안지름**을 입력하세요. 엘보에 둘을 하나씩 조합하면 다음 피팅에 바로 끼워지는 스트리트 엘보가 됩니다. {{ui:prop.pipeFittingClearance}} 설정은 한쪽마다 끼움 여유를 더하고(프린터에서 측정한 여유값에서 시작), {{ui:prop.pipeFittingWall}} 설정은 모든 곳의 벽 두께를 똑같이 정합니다.
 
-끝 A를 바닥에 두고 세워서 출력하세요. 45° 와이 분기는 서포트 없이 출력되지만, 티의 수평 분기와 90° 엘보 바깥쪽에는 서포트가 필요합니다. 큰 부품을 출력하기 전에 한쪽 끝만 먼저 테스트 출력해 맞춤을 확인하세요. PLA는 뜨거운 배기 근처에서 연화되며, 출력된 끼움 이음은 기밀이나 연기 차단을 보장하지 않으므로 항상 이음새를 확인하고 필요하면 테이프로 밀봉하세요.
+끝 A를 바닥에 두고 세워서 출력하세요. 45° 와이 분기는 서포트 없이 출력되지만, 티의 수평 분기와 90° 엘보 바깥쪽에는 서포트가 필요합니다. 설정의 {{ui:pipeFitting.testRings}} 버튼은 각 끝과 지름, 유격이 같은 높이 8 mm 링을 플레이트에 놓습니다. 큰 부품을 출력하기 전에 먼저 출력해 파이프에 끼워 보세요. PLA는 뜨거운 배기 근처에서 연화되며, 출력된 끼움 이음은 기밀이나 연기 차단을 보장하지 않으므로 항상 이음새를 확인하고 필요하면 테이프로 밀봉하세요.
 
 ## 로프트
 

@@ -151,9 +151,11 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ## 管件
 
-{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 90°）、{{ui:pipeFitting.type.coupler}}（同軸兩端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
+{{ui:shape.pipeFitting}} 用於連接排煙、集塵與轉接管路。在 {{ui:prop.pipeFittingType}} 下選擇 {{ui:pipeFitting.type.elbow}}（15° 至 180°）、{{ui:pipeFitting.type.coupler}}（同軸兩端）、{{ui:pipeFitting.type.tee}}（90° 支管）或 {{ui:pipeFitting.type.wye}}（30° 至 60° 支管）。
 
 ![列印平台上帶有兩種尺寸的彎頭與三種尺寸的 Y 形三通。](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} 最多可彎到 180°：{{ui:prop.pipeFittingAngle}} 設為 180° 時成為 U 形彎管，兩個管口都朝下。{{ui:prop.pipeFittingEndACentre}} 與 {{ui:prop.pipeFittingEndBCentre}} 決定管口離彎曲中心多遠，例如 12 英吋為 305 mm。中心是兩條軸線的交點；超過 90° 時，它與彎管中心線的最高點等高。這段距離由直管補足，端部保持自己的長度。
 
 選擇 {{ui:pipeFitting.type.coupler}} 時，A 端在下、B 端在上同軸直連，依同一套規則即可製作直通、異徑管、延長管或內接頭。{{ui:prop.pipeFittingMiddleLength}}（0 至 200 mm，預設 0）設定兩端錐面之間的直段；為 0 時兩個相同承口共用中間一道雙面 45° 可列印限位台。
 
@@ -161,7 +163,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端為支管。選擇 {{ui:pipeFitting.connection.socket}} 時輸入插入管材的**外徑**；選擇 {{ui:pipeFitting.connection.spigot}} 時輸入要插入的管材或管件**內徑**。在彎頭上各選一種即可得到直接插入下一個管件的承插彎頭。{{ui:prop.pipeFittingClearance}} 為每側增加插接間隙（初始值為您印表機測得的間隙），{{ui:prop.pipeFittingWall}} 讓各處壁厚保持一致。
 
-以 A 端朝下直立列印：45° 的 Y 形支管可無支撐列印，而三通水平支管與 90° 彎頭外側需要支撐。列印大件前請先試印一個短端確認鬆緊。PLA 在熱廢氣附近會軟化，列印的插接接口也不保證氣密或防煙——請務必檢查接縫，並在需要時以膠帶密封。
+以 A 端朝下直立列印：45° 的 Y 形支管可無支撐列印，而三通水平支管與 90° 彎頭外側需要支撐。設定中的 {{ui:pipeFitting.testRings}} 會為每一端在平台上放置一個 8 mm 高、直徑與間隙相同的環：列印大件前請先列印這些環，並在你的管子上試配。PLA 在熱廢氣附近會軟化，列印的插接接口也不保證氣密或防煙——請務必檢查接縫，並在需要時以膠帶密封。
 
 ## 放樣
 

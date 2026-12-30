@@ -152,9 +152,11 @@ Su un tubo tondo con foro tondo, {{ui:prop.bellEnd}} allarga l'inizio, la fine o
 
 ## Raccordi per tubi
 
-Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 90°), {{ui:pipeFitting.type.coupler}} (2 estremità coassiali), {{ui:pipeFitting.type.tee}} (diramazione a 90°) o {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°).
+Un {{ui:shape.pipeFitting}} collega tubi o condotti per aspirazione e scarico. Sotto {{ui:prop.pipeFittingType}} scegli {{ui:pipeFitting.type.elbow}} (15° a 180°), {{ui:pipeFitting.type.coupler}} (2 estremità coassiali), {{ui:pipeFitting.type.tee}} (diramazione a 90°) o {{ui:pipeFitting.type.wye}} (diramazione da 30° a 60°).
 
 ![Una curva con due diametri diversi e una Y con tre diametri sul piano di stampa.](shot:pipe-fitting)
+
+Una {{ui:pipeFitting.type.elbow}} piega fino a 180°: con {{ui:prop.pipeFittingAngle}} a 180° diventa una curva a U, con entrambe le aperture verso il basso. {{ui:prop.pipeFittingEndACentre}} e {{ui:prop.pipeFittingEndBCentre}} stabiliscono quanto dista un'apertura dal centro della curva, per esempio 305 mm per 12 pollici. Il centro è il punto in cui si incrociano i due assi; oltre 90° è all'altezza del punto più alto della linea centrale della curva. Un tubo dritto colma la distanza e l'estremità mantiene la propria lunghezza.
 
 Nel {{ui:pipeFitting.type.coupler}}, l'estremità A è in basso e l'estremità B in alto sullo stesso asse diritto, ottenendo manicotto, riduzione, prolunga o giunto interno con le stesse regole. {{ui:prop.pipeFittingMiddleLength}} (da 0 a 200 mm, predefinito 0) aggiunge un tratto dritto tra i coni; a 0, due bicchieri uguali condividono un unico fermo centrale a 45° su entrambi i lati.
 
@@ -162,7 +164,7 @@ Su un {{ui:pipeFitting.type.tee}} o una {{ui:pipeFitting.type.wye}}, attivare {{
 
 L'estremità A poggia in basso sul piano, B è l'uscita o la parte superiore e C è la diramazione. Per {{ui:pipeFitting.connection.socket}} inserisci il **diametro esterno** del tubo; per {{ui:pipeFitting.connection.spigot}} il **diametro interno** del tubo o raccordo ricevente. Abbinandoli su una curva si ottiene una curva maschio-femmina. {{ui:prop.pipeFittingClearance}} aggiunge il gioco d'innesto per lato (parte dal gioco misurato della tua stampante) e {{ui:prop.pipeFittingWall}} imposta lo stesso spessore di parete ovunque.
 
-Stampa in piedi sull'estremità A: una Y a 45° si stampa senza supporti, mentre la diramazione del T e l'esterno di una curva a 90° li richiedono. Stampa prima un breve campione di un'estremità per verificare l'accoppiamento. Il PLA si ammorbidisce con aria calda e i giunti stampati non garantiscono tenuta ai fumi: controlla sempre le giunzioni e sigillale con nastro se necessario.
+Stampa in piedi sull'estremità A: una Y a 45° si stampa senza supporti, mentre la diramazione del T e l'esterno di una curva a 90° li richiedono. {{ui:pipeFitting.testRings}}, nelle impostazioni, mette sul piano un anello alto 8 mm per ogni estremità, con gli stessi diametri e lo stesso gioco: stampali per primi e provali sui tuoi tubi. Il PLA si ammorbidisce con aria calda e i giunti stampati non garantiscono tenuta ai fumi: controlla sempre le giunzioni e sigillale con nastro se necessario.
 
 ## Raccordo tra profili
 

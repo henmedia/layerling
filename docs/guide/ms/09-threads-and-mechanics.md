@@ -151,9 +151,11 @@ Untuk paip bulat dengan lubang bulat, {{ui:prop.bellEnd}} melebarkan mula, hujun
 
 ## Penyambung paip
 
-{{ui:shape.pipeFitting}} menyambung paip atau hos untuk ekzos dan pengumpulan habuk. Di bawah {{ui:prop.pipeFittingType}} pilih {{ui:pipeFitting.type.elbow}} (15° hingga 90°), {{ui:pipeFitting.type.coupler}} (2 hujung lurus), {{ui:pipeFitting.type.tee}} (cabang 90°) atau {{ui:pipeFitting.type.wye}} (cabang 30° hingga 60°).
+{{ui:shape.pipeFitting}} menyambung paip atau hos untuk ekzos dan pengumpulan habuk. Di bawah {{ui:prop.pipeFittingType}} pilih {{ui:pipeFitting.type.elbow}} (15° hingga 180°), {{ui:pipeFitting.type.coupler}} (2 hujung lurus), {{ui:pipeFitting.type.tee}} (cabang 90°) atau {{ui:pipeFitting.type.wye}} (cabang 30° hingga 60°).
 
 ![Siku dengan dua saiz dan Y dengan tiga saiz di atas plat binaan.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} melengkung hingga 180°: dengan {{ui:prop.pipeFittingAngle}} pada 180° ia menjadi lengkungan U, kedua-dua bukaan menghala ke bawah. {{ui:prop.pipeFittingEndACentre}} dan {{ui:prop.pipeFittingEndBCentre}} menetapkan jarak bukaan dari pusat lengkungan, contohnya 305 mm untuk 12 inci. Pusat ialah titik kedua-dua paksi bersilang; melebihi 90° ia separas dengan titik tertinggi garis tengah lengkungan. Paip lurus mengisi jarak itu dan hujung mengekalkan panjangnya sendiri.
 
 Pada {{ui:pipeFitting.type.coupler}}, hujung A di bawah dan hujung B di atas pada satu paksi lurus — membentuk pengganding, pengecil, sambungan atau penyambung dalam daripada peraturan yang sama. {{ui:prop.pipeFittingMiddleLength}} (0 hingga 200 mm, lalai 0) menambah bahagian lurus antara kon; pada 0, dua soket yang sama berkongsi satu penahan 45° di tengah.
 
@@ -161,7 +163,7 @@ Pada {{ui:pipeFitting.type.tee}} atau {{ui:pipeFitting.type.wye}}, menghidupkan 
 
 Hujung A berdiri rata di bawah, hujung B ialah keluar atau atas, dan hujung C ialah cabang. Untuk {{ui:pipeFitting.connection.socket}}, masukkan **diameter luar** paip; untuk {{ui:pipeFitting.connection.spigot}}, masukkan **diameter dalam** paip atau penyambung. Menggabungkan kedua-duanya pada siku menghasilkan siku jalan yang terus masuk ke penyambung seterusnya. {{ui:prop.pipeFittingClearance}} menambah kelonggaran pemasangan bagi setiap sisi (bermula daripada kelonggaran pencetak anda yang diukur), dan {{ui:prop.pipeFittingWall}} menetapkan ketebalan dinding yang sama di semua tempat.
 
-Cetak berdiri di atas hujung A: cabang Y 45° dicetak tanpa sokongan, manakala cabang T dan bahagian luar siku 90° memerlukan sokongan. Uji cetak satu hujung dahulu untuk menyemak padanan. PLA menjadi lembut berhampiran ekzos panas dan sambungan cetakan tidak dijamin kedap udara atau asap — sentiasa periksa sambungan dan tampal dengan pita jika perlu.
+Cetak berdiri di atas hujung A: cabang Y 45° dicetak tanpa sokongan, manakala cabang T dan bahagian luar siku 90° memerlukan sokongan. {{ui:pipeFitting.testRings}} dalam tetapan meletakkan gelang setinggi 8 mm bagi setiap hujung di atas plat, dengan diameter dan kelegaan yang sama: cetak ini dahulu dan cuba pada paip anda. PLA menjadi lembut berhampiran ekzos panas dan sambungan cetakan tidak dijamin kedap udara atau asap — sentiasa periksa sambungan dan tampal dengan pita jika perlu.
 
 ## Loft
 

@@ -42,6 +42,7 @@ export const SETTING_PICTURE_IDS = [
   "egg-open-wall",
   "bell-end",
   "curved-branch",
+  "centre-to-opening",
 ] as const;
 
 export type SettingPictureId = (typeof SETTING_PICTURE_IDS)[number];
@@ -93,6 +94,8 @@ export const PROPERTY_PICTURE: Partial<Record<string, SettingPictureId>> = {
   bellEnd: "bell-end",
   bellDepth: "bell-end",
   pipeFittingCurvedBranch: "curved-branch",
+  pipeFittingEndACentre: "centre-to-opening",
+  pipeFittingEndBCentre: "centre-to-opening",
   pipeClampPlay: "clearance",
   teeth: "gear-teeth",
   gearModule: "gear-teeth",

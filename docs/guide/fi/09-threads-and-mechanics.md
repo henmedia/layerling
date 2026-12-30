@@ -151,9 +151,11 @@ Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa al
 
 ## Putkiliittimet
 
-{{ui:shape.pipeFitting}} yhdistää putkia ja letkuja poistoilmaa ja purunpoistoa varten. Valitse {{ui:prop.pipeFittingType}}-kohdasta {{ui:pipeFitting.type.elbow}} (15°–90°), {{ui:pipeFitting.type.coupler}} (2 suoraa päätä), {{ui:pipeFitting.type.tee}} (90° haara) tai {{ui:pipeFitting.type.wye}} (30°–60° haara).
+{{ui:shape.pipeFitting}} yhdistää putkia ja letkuja poistoilmaa ja purunpoistoa varten. Valitse {{ui:prop.pipeFittingType}}-kohdasta {{ui:pipeFitting.type.elbow}} (15°–180°), {{ui:pipeFitting.type.coupler}} (2 suoraa päätä), {{ui:pipeFitting.type.tee}} (90° haara) tai {{ui:pipeFitting.type.wye}} (30°–60° haara).
 
 ![Kulma kahdella eri koolla ja Y-haara kolmella koolla tulostusalustalla.](shot:pipe-fitting)
+
+{{ui:pipeFitting.type.elbow}} taipuu 180 asteeseen asti: kun {{ui:prop.pipeFittingAngle}} on 180°, siitä tulee U-mutka, jonka molemmat aukot osoittavat alas. {{ui:prop.pipeFittingEndACentre}} ja {{ui:prop.pipeFittingEndBCentre}} määräävät, kuinka kaukana aukko on taivutuksen keskipisteestä, esimerkiksi 305 mm, kun tarvitaan 12 tuumaa. Keskipiste on kohta, jossa akselit leikkaavat; yli 90 asteessa se on taivutuksen keskilinjan ylimmän kohdan korkeudella. Suora putki täyttää välin, ja pää säilyttää oman pituutensa.
 
 {{ui:pipeFitting.type.coupler}}-tyypissä pää A on alhaalla ja pää B ylhäällä samalla suoralla akselilla, jolloin samat säännöt tuottavat liittimen, supistimen, jatkeen tai sisäliittimen. {{ui:prop.pipeFittingMiddleLength}} (0–200 mm, oletus 0) lisää suoran osuuden kartioiden väliin; arvolla 0 kaksi samanlaista muhvia jakaa yhden molemmin puolin 45° tulostuvan vasteen.
 
@@ -161,7 +163,7 @@ Pyöreässä putkessa, jossa on pyöreä aukko, {{ui:prop.bellEnd}} laajentaa al
 
 Pää A seisoo alustalla, pää B on lähtö tai yläpää ja pää C on haara. Valinnalla {{ui:pipeFitting.connection.socket}} syötetään putken **ulkohalkaisija**, valinnalla {{ui:pipeFitting.connection.spigot}} vastaputken tai liittimen **sisähalkaisija**. Yhdistämällä molemmat kulmaan saat suoraan seuraavaan liittimeen menevän kulman. {{ui:prop.pipeFittingClearance}} lisää liitosvälyksen kummallekin puolelle (alkuarvona tulostimesi mitattu välys), ja {{ui:prop.pipeFittingWall}} asettaa saman seinämäpaksuuden kaikkialle.
 
-Tulosta pystyssä pään A varassa: 45° Y-haara tulostuu ilman tukia, T-haara ja 90° kulman ulkopuoli tarvitsevat tukia. Testitulosta ensin yksi pää sopivuuden varmistamiseksi. PLA pehmenee kuuman poistoilman lähellä, eivätkä tulostetut liitokset ole taatusti ilmatiiviitä — tarkista liitokset ja tiivistä teipillä tarvittaessa.
+Tulosta pystyssä pään A varassa: 45° Y-haara tulostuu ilman tukia, T-haara ja 90° kulman ulkopuoli tarvitsevat tukia. Asetusten {{ui:pipeFitting.testRings}} asettaa alustalle jokaista päätä varten 8 mm korkean renkaan, jossa on samat halkaisijat ja sama välys: tulosta ne ensin ja kokeile niitä putkiisi. PLA pehmenee kuuman poistoilman lähellä, eivätkä tulostetut liitokset ole taatusti ilmatiiviitä — tarkista liitokset ja tiivistä teipillä tarvittaessa.
 
 ## Loft
 
