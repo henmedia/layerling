@@ -5572,16 +5572,27 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     let pivotWiden = false;
     let pivotLowOpen: CrossSection | null = null;
     if (pivot) {
-      // A pivot lid sits inside the opening down to top - thickness (and its bar to axisZ - radius): if the opening
-      // narrows below the rim past the gap, the plate or bar would jam into the wall.
-      const plateLow = Math.max(box.min[2] + 0.05, Math.min(top - options.thickness, pivot.axisZ - pivot.radius));
+      // A pivot lid's plate sits inside the opening down to top - thickness, and its back bar turns at axisZ: if the
+      // opening narrows past the plate's gap or past the bar's clearance, the lid would jam into the wall.
+      const plateLow = Math.max(box.min[2] + 0.05, top - options.thickness);
       const checkSteps = Math.max(2, Math.ceil((rim - plateLow) / 0.5));
-      const plateInset = keep(created, opening.offset(-(options.gap - 0.02), "Round", 2, 48));
+      const plateInset = keep(created, opening.offset(-options.gap, "Round", 2, 48));
       for (let i = 1; i <= checkSteps; i += 1) {
         const z = rim - ((rim - plateLow) * i) / checkSteps;
         const cut = keep(created, up.slice(z));
         const open = keep(created, filled(runtime, cut, created).subtract(cut));
         if (keep(created, plateInset.subtract(open)).area() > 0.05) return { error: { code: "pivotNoSides" } };
+      }
+      for (const barZ of [pivot.axisZ, pivot.axisZ - pivot.radius * 0.75]) {
+        const axisCut = keep(created, up.slice(Math.max(box.min[2] + 0.05, barZ)));
+        const axisOpen = keep(created, filled(runtime, axisCut, created).subtract(axisCut));
+        const turnedAxisOpen = turnedPolygons(axisOpen.toPolygons() as Point[][], turn);
+        const barSpan = acrossAt(turnedAxisOpen, pivot.axisY);
+        const axisBack = turnedAxisOpen.length ? Math.max(...turnedAxisOpen.flat().map(([, y]) => y)) : -Infinity;
+        const barHalfY = barZ === pivot.axisZ ? pivot.radius : Math.sqrt(Math.max(0, pivot.radius ** 2 - (pivot.axisZ - barZ) ** 2));
+        if (!barSpan || barSpan[0] > pivot.barFrom - 0.02 || barSpan[1] < pivot.barTo + 0.02 || axisBack < pivot.axisY + barHalfY - 0.02) {
+          return { error: { code: "pivotNoSides" } };
+        }
       }
       // On an outward-leaning wall the opening widens below the rim, so the pivot ledge must reach outward into the wall.
       const ledgeLow = Math.max(box.min[2] + 0.05, top - options.thickness - PIVOT_LEDGE);
