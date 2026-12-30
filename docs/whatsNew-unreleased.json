@@ -32,6 +32,61 @@
       "da": "Nye former og gevind"
     },
     "title": {
+      "en": "Bell end: tubes that plug into each other",
+      "de": "Muffe: Rohre, die sich zusammenstecken lassen",
+      "da": "Muffe: rør, der kan sættes sammen"
+    },
+    "body": {
+      "en": "Tube and Bent Tube can now have a bell end: one end or both are widened, so another pipe of the same outside diameter pushes in.\n\nSelect a tube that is round outside and inside and choose the end under Bell end in the properties. Depth sets how far the next pipe goes in, Clearance how much play it has on each side. The measures of the pipe itself stay as they are.\n\nThe pipe stops on a 45° slope inside, so the socket prints without supports. Print a short piece first to check the fit.",
+      "de": "Rohr und Gebogenes Rohr können jetzt eine Muffe haben: Ein Ende oder beide werden weiter, sodass sich ein weiteres Rohr mit gleichem Außendurchmesser einstecken lässt.\n\nWähle ein Rohr, das außen und innen rund ist, und stelle in den Eigenschaften unter Muffe das Ende ein. Tiefe bestimmt, wie weit das nächste Rohr hineingeht, Spiel, wie viel Luft es auf jeder Seite hat. Die Maße des Rohrs selbst bleiben, wie sie sind.\n\nInnen stößt das Rohr an eine 45°-Schräge, deshalb druckt die Muffe ohne Stützen. Drucke zuerst ein kurzes Stück, um die Passung zu prüfen.",
+      "da": "Rør og Bøjet rør kan nu have en muffe: den ene ende eller begge bliver videre, så et andet rør med samme udvendige diameter kan skubbes ind.\n\nVælg et rør, der er rundt udvendigt og indvendigt, og vælg enden under Muffe i egenskaberne. Dybde bestemmer, hvor langt det næste rør går ind, og Spillerum, hvor meget luft det har på hver side. Selve rørets mål forbliver, som de er.\n\nIndvendigt stopper røret mod en skråning på 45°, så muffen printes uden støtte. Print først et kort stykke for at kontrollere pasningen."
+    },
+    "guide": [
+      {
+        "chapter": "shapes"
+      },
+      {
+        "section": "bentTubes"
+      }
+    ],
+    "image": {
+      "file": "bell-end.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
+      "en": "Pipe fitting: coupler, reducer and curved branches",
+      "de": "Rohrfitting: Verbinder, Reduzierstück und geschwungene Abzweige",
+      "da": "Rørfitting: samlemuffe, reduktion og buede grene"
+    },
+    "body": {
+      "en": "The Pipe fitting has a new type: Coupler joins two pipes in a straight line. Give the two ends different diameters and it becomes a reducer. Each end can take a pipe or go into one, and Middle length adds a straight piece in between.\n\nTee and Wye have a new switch, Curved branch: the branch then leaves the pipe at a slant and bends to the side, on a tee to 90°, on a wye to an angle from 60° to 90°. Bend radius sets how wide the curve is.",
+      "de": "Das Rohrfitting hat einen neuen Typ: Der Verbinder verbindet zwei Rohre in gerader Linie. Mit zwei verschiedenen Durchmessern wird er zum Reduzierstück. Jedes Ende nimmt ein Rohr auf oder steckt in einem, und Mittellänge setzt ein gerades Stück dazwischen.\n\nT-Stück und Y-Abzweig haben einen neuen Schalter, Geschwungener Abzweig: Der Abzweig verlässt das Rohr dann schräg und biegt zur Seite, beim T-Stück auf 90°, beim Y-Abzweig auf einen Winkel von 60° bis 90°. Biegeradius bestimmt, wie weit der Bogen ist.",
+      "da": "Rørfitting har en ny type: Samlemuffe forbinder to rør i en lige linje. Med to forskellige diametre bliver den til en reduktion. Hver ende kan tage imod et rør eller gå ind i et, og Midterlængde sætter et lige stykke imellem.\n\nT-stykke og Y-stykke har en ny kontakt, Buet gren: grenen forlader så røret på skrå og bøjer til siden, på T-stykket til 90°, på Y-stykket til en vinkel fra 60° til 90°. Bøjningsradius bestemmer, hvor bred buen er."
+    },
+    "guide": {
+      "section": "pipeFitting"
+    },
+    "image": {
+      "file": "pipe-fitting-types.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "topic": {
+      "en": "New shapes and threads",
+      "de": "Neue Formen und Gewinde",
+      "da": "Nye former og gevind"
+    },
+    "title": {
       "en": "Egg: a Voronoi pattern for eggs that open",
       "de": "Ei: Voronoi-Muster für Eier zum Öffnen",
       "da": "Æg: Voronoi-mønster til æg, der kan åbnes"
