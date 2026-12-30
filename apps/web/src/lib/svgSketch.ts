@@ -346,32 +346,38 @@ function smoothedChain(chain: SvgPiece[], closed: boolean, extraBudget = Number.
     if (start) {
       const startHandle = distance(piece.start, pieces[0].c1!);
       const share = startHandle > 0 ? start.length / startHandle : 1;
-      if (share <= 0.9 && remainingBudget <= 0) return pieces;
-      if (share <= 0.9) {
+      let canTurn = share > 0.9;
+      if (!canTurn && remainingBudget > 0) {
         const split = splitPieceAt(pieces[0], share);
         if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
           pieces.splice(0, 1, ...split);
           remainingBudget -= 1;
+          canTurn = true;
         }
       }
-      const length = distance(piece.start, pieces[0].c1!);
-      pieces[0].c1 = { x: piece.start.x + start.x * length, y: piece.start.y + start.y * length };
+      if (canTurn) {
+        const length = distance(piece.start, pieces[0].c1!);
+        pieces[0].c1 = { x: piece.start.x + start.x * length, y: piece.start.y + start.y * length };
+      }
     }
     if (end) {
       const last = pieces.length - 1;
       const tailHandle = distance(pieces[last].c2!, piece.end);
       const share = tailHandle > 0 ? end.length / tailHandle : 1;
-      if (share <= 0.9 && remainingBudget <= 0) return pieces;
-      if (share <= 0.9) {
+      let canTurn = share > 0.9;
+      if (!canTurn && remainingBudget > 0) {
         const split = splitPieceAt(pieces[last], 1 - share);
         if (pieceSpan(split[0]) >= MIN_SKETCH_SVG_PIECE_MM && pieceSpan(split[1]) >= MIN_SKETCH_SVG_PIECE_MM) {
           pieces.splice(last, 1, ...split);
           remainingBudget -= 1;
+          canTurn = true;
         }
       }
-      const cut = pieces[pieces.length - 1];
-      const length = distance(cut.c2!, piece.end);
-      cut.c2 = { x: piece.end.x - end.x * length, y: piece.end.y - end.y * length };
+      if (canTurn) {
+        const cut = pieces[pieces.length - 1];
+        const length = distance(cut.c2!, piece.end);
+        cut.c2 = { x: piece.end.x - end.x * length, y: piece.end.y - end.y * length };
+      }
     }
     return pieces;
   });
