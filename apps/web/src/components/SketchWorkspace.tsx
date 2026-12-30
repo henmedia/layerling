@@ -1996,6 +1996,13 @@ export function SketchWorkspace({
     for (let z = start; z <= board.depth / 2 + 0.0001; z += displayGridStep) lines.push(Number(z.toFixed(6)));
     return lines;
   }, [displayGridStep, board.depth]);
+  // Kept between renders: a plate grown by a large body has thousands of lines, and every move of the pointer renders the sketch (#3223).
+  const gridLines = useMemo(() => (
+    <g className="sketch-grid" pointerEvents="none">
+      {verticalLines.map((x) => <line className={gridLineClass(x)} style={sketchZeroLineStyle(x, "y", workspace.showAxes)} key={`x-${x}`} x1={x} y1={-board.depth / 2} x2={x} y2={board.depth / 2} />)}
+      {horizontalLines.map((z) => <line className={gridLineClass(z)} style={sketchZeroLineStyle(z, "x", workspace.showAxes)} key={`z-${z}`} x1={-board.width / 2} y1={z} x2={board.width / 2} y2={z} />)}
+    </g>
+  ), [board.depth, board.width, gridLayout.majorInterval, gridStep, horizontalLines, verticalLines, workspace.showAxes]); // eslint-disable-line react-hooks/exhaustive-deps -- gridLineClass follows gridStep and majorInterval
 
   /** `toSketch`, the screen-to-sketch matrix, can be given when many points of one move are taken at once (a pen's coalesced events). */
   const unsnappedPointFromEvent = (event: { clientX: number; clientY: number }, toSketch?: DOMMatrix | null) => {
@@ -4200,12 +4207,7 @@ export function SketchWorkspace({
           }}
         >
           <rect className="sketch-plate-background" x={-board.width / 2} y={-board.depth / 2} width={board.width} height={board.depth} />
-          {workspace.showGrid && detail.grid ? (
-            <g className="sketch-grid" pointerEvents="none">
-              {verticalLines.map((x) => <line className={gridLineClass(x)} style={sketchZeroLineStyle(x, "y", workspace.showAxes)} key={`x-${x}`} x1={x} y1={-board.depth / 2} x2={x} y2={board.depth / 2} />)}
-              {horizontalLines.map((z) => <line className={gridLineClass(z)} style={sketchZeroLineStyle(z, "x", workspace.showAxes)} key={`z-${z}`} x1={-board.width / 2} y1={z} x2={board.width / 2} y2={z} />)}
-            </g>
-          ) : null}
+          {workspace.showGrid && detail.grid ? gridLines : null}
           {operation === "revolve" ? (
             <g className="sketch-revolve-guide" pointerEvents="none">
               <rect x={0} y={-board.depth / 2} width={board.width / 2} height={board.depth} />
