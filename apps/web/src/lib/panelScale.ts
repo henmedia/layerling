@@ -249,10 +249,15 @@ function selectNonOverlappingLabels(
   if (allClear(candidates)) return { kept: candidates, thinned: false };
 
   const n = candidates.length;
+  const endsCollide = !fullCircle && !boxesClear(labelAabb(candidates[0]), labelAabb(candidates[n - 1]), minGap);
+  if (endsCollide && n > 2) {
+    const withoutLast = candidates.slice(0, -1);
+    if (allClear(withoutLast)) return { kept: withoutLast, thinned: true };
+  }
   for (let stride = 2; stride < n; stride += 1) {
     const indices: number[] = [];
     for (let i = 0; i < n; i += stride) indices.push(i);
-    if (!fullCircle && indices[indices.length - 1] !== n - 1) {
+    if (!fullCircle && !endsCollide && indices[indices.length - 1] !== n - 1) {
       const last = candidates[n - 1];
       const prev = candidates[indices[indices.length - 1]];
       if (boxesClear(labelAabb(prev), labelAabb(last), minGap)) {
@@ -262,6 +267,12 @@ function selectNonOverlappingLabels(
     const subset = indices.map((i) => candidates[i]);
     if (subset.length >= 2 && allClear(subset)) {
       return { kept: subset, thinned: true };
+    }
+    if (endsCollide && indices[indices.length - 1] === n - 1 && indices.length >= 3) {
+      const withoutLast = indices.slice(0, -1).map((i) => candidates[i]);
+      if (allClear(withoutLast)) {
+        return { kept: withoutLast, thinned: true };
+      }
     }
   }
 
@@ -352,6 +363,12 @@ export function panelScaleLayout(
     const rInner = s.panelScaleDiameter / 2;
     const sweepRad = (s.panelScaleAngle * Math.PI) / 180;
     const fullCircle = s.panelScaleAngle >= 360 - 1e-6;
+    const gapAngle = Math.max(0, Math.PI * 2 - sweepRad);
+    const endGapTooNarrow =
+      !fullCircle &&
+      gapAngle < Math.PI &&
+      2 * rInner * Math.tan(Math.min(Math.PI * 0.45, gapAngle / 2)) < MIN_EFF_TICK_WIDTH + MIN_TICK_GAP;
+    const omitEndTick = fullCircle || endGapTooNarrow;
     const thetaStart = -sweepRad / 2;
 
     // Ensure major ticks never touch at the inner radius, reducing stride or narrowing width if crowded.
@@ -365,9 +382,10 @@ export function panelScaleLayout(
     }
     const effectiveMajorCount = majorStride === 1 ? s.panelScaleSteps : Math.max(1, Math.floor(s.panelScaleSteps / majorStride));
     const majorAngleStep = sweepRad / effectiveMajorCount;
+    const widthStep = omitEndTick ? majorAngleStep : Math.min(majorAngleStep, gapAngle);
     const maxMajorWidth = Math.max(
       MIN_EFF_TICK_WIDTH,
-      2 * rInner * Math.tan(Math.min(Math.PI * 0.45, majorAngleStep / 2)) - MIN_TICK_GAP,
+      2 * rInner * Math.tan(Math.min(Math.PI * 0.45, widthStep / 2)) - MIN_TICK_GAP,
     );
     const effMajorW = Math.min(s.panelScaleTickWidth, maxMajorWidth);
     const effMinorWDesired = Math.max(MIN_EFF_TICK_WIDTH, effMajorW * MINOR_WIDTH_RATIO);
@@ -391,7 +409,7 @@ export function panelScaleLayout(
         )
       : effMinorWDesired;
 
-    if (majorStride > 1 || effMinor < s.panelScaleMinor || effMajorW < s.panelScaleTickWidth - 1e-4) {
+    if (endGapTooNarrow || majorStride > 1 || effMinor < s.panelScaleMinor || effMajorW < s.panelScaleTickWidth - 1e-4) {
       warnings.push("crowdedTicks");
     }
 
@@ -418,8 +436,8 @@ export function panelScaleLayout(
       };
     }
 
-    // At 360 deg, the last major tick (i === effectiveMajorCount) coincides with i === 0, so omit it cleanly.
-    const majorTickTotal = fullCircle ? effectiveMajorCount : effectiveMajorCount + 1;
+    // At 360 deg (or when the bottom gap is too narrow for two ticks), omit the last major tick cleanly.
+    const majorTickTotal = omitEndTick ? effectiveMajorCount : effectiveMajorCount + 1;
     const rTickMax = Math.hypot(rInner + majorLen, effMajorW / 2);
     const labelCandidates: PanelScaleLabel[] = [];
 
@@ -458,7 +476,7 @@ export function panelScaleLayout(
     }
 
     if (labelCandidates.length > 0) {
-      const { kept, thinned } = selectNonOverlappingLabels(labelCandidates, neighborGap, fullCircle);
+      const { kept, thinned } = selectNonOverlappingLabels(labelCandidates, neighborGap, omitEndTick);
       labels = kept;
       if (thinned) warnings.push("labelsThinned");
     }
