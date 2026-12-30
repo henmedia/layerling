@@ -17313,7 +17313,12 @@ html[data-theme="dark"] .workspace-reset-row button {
     flex-direction: column;
     min-height: 0;
     height: auto;
-    overflow-y: auto;
+    overflow: hidden auto;
+  }
+
+  /* As a column the search and the categories keep their height: squeezed, they were gone. */
+  .workspace-modal-layout .workspace-settings-nav {
+    flex: 0 0 auto;
   }
 
   .workspace-modal-layout .workspace-modal-content {
@@ -19750,10 +19755,18 @@ html[data-theme="dark"] .theme-check {
   }
 
   .camera-controls[data-two-columns="true"]:not(.measure-bar):not([style*="left"]) {
-    top: 8px;
+    /* Below the floating title bar, which would hide its first row. */
+    top: 48px;
     left: 72px;
     transform: scale(0.54);
     transform-origin: top left;
+  }
+}
+
+/* The ribbon has two rows there. */
+@media (max-height: 440px) and (max-width: 700px) {
+  .camera-controls[data-two-columns="true"]:not(.measure-bar):not([style*="left"]) {
+    transform: scale(0.47);
   }
 }
 

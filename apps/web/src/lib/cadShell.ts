@@ -250,7 +250,7 @@ function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: S
   if (preSharpExtended) {
     const prepared = preSharpExtended();
     if (!prepared) throw new Error("invalid shell");
-    return shellByExtension(cad, prepared.grown, prepared.open, wall, tolerance, joinType, solid, () => prepared.grown, () => null, () => prepared.base);
+    return shellByExtension(cad, prepared.grown, prepared.open, wall, tolerance, joinType, solid, () => prepared.grown, undefined, () => prepared.base);
   }
   if (sharp === null) throw new Error("invalid shell");
   const faces = cad.getSubShapes(sharp, "face");

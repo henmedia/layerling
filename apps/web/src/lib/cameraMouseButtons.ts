@@ -129,6 +129,9 @@ type OrbitPointerInternals = {
   _pointerPositions?: Record<number, THREE.Vector2>;
   _onPointerDown?: (event: PointerEvent) => void;
   _onPointerUp?: (event: PointerEvent) => void;
+  _onPointerMove?: (event: PointerEvent) => void;
+  state?: number;
+  dispatchEvent?: (event: { type: "end" }) => void;
 };
 
 /**
@@ -143,6 +146,23 @@ export function guardOrbitCameraDrags(
   options?: { onReset?: (event?: PointerEvent) => void },
 ) {
   const orbit = controls as unknown as OrbitPointerInternals;
+  /** Lets go of fingers whose end never came. By hand: the control's own way asks for the capture of a pointer that is gone, and throws. */
+  const dropTouches = () => {
+    const pointers = orbit._pointers;
+    const positions = orbit._pointerPositions;
+    if (!Array.isArray(pointers) || !positions) return;
+    const touches = pointers.filter((id) => positions[id] !== undefined);
+    if (!touches.length) return;
+    touches.forEach((id) => {
+      pointers.splice(pointers.indexOf(id), 1);
+      delete positions[id];
+    });
+    if (pointers.length) return;
+    if (orbit._onPointerMove) domElement.ownerDocument.removeEventListener("pointermove", orbit._onPointerMove);
+    if (orbit._onPointerUp) domElement.ownerDocument.removeEventListener("pointerup", orbit._onPointerUp);
+    orbit.state = -1;
+    orbit.dispatchEvent?.({ type: "end" });
+  };
   const rawPointerDown = typeof orbit._onPointerDown === "function" ? orbit._onPointerDown : null;
   const rawPointerUp = typeof orbit._onPointerUp === "function" ? orbit._onPointerUp : null;
   if (rawPointerDown && rawPointerUp && Array.isArray(orbit._pointers) && orbit._pointerPositions) {
@@ -151,6 +171,8 @@ export function guardOrbitCameraDrags(
     const guardedDown = (event: PointerEvent) => {
       const pointers = orbit._pointers!;
       const positions = orbit._pointerPositions!;
+      // The first finger of a touch: any other still noted has gone without a word.
+      if (event.pointerType === "touch" && event.isPrimary) dropTouches();
       if (pointers.length > 0) {
         const activeIsTouch = positions[pointers[0]] !== undefined;
         if (activeIsTouch !== (event.pointerType === "touch")) return;
@@ -210,6 +232,7 @@ export function guardOrbitCameraDrags(
   };
   const releaseAll = () => {
     [...cameraPointers.keys()].forEach(endCameraDrag);
+    dropTouches();
   };
   const ownWindow = domElement.ownerDocument.defaultView;
   domElement.addEventListener("pointerdown", onPointerDown);

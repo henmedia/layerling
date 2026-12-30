@@ -6566,6 +6566,8 @@ export function LayerlingEditor({
 
     let cancelIdle: (() => void) | null = null;
     let retryTimer: number | null = null;
+    // One more try after a failure, no more: with the server away it would else go on every few seconds.
+    let retried = false;
     const scheduleCapture = () => {
       cancelIdle?.();
       cancelIdle = scheduleWhenIdle(() => {
@@ -6576,7 +6578,8 @@ export function LayerlingEditor({
           return;
         }
         void capture().then((captured) => {
-          if (!captured && !stopped) {
+          if (!captured && !stopped && !retried) {
+            retried = true;
             retryTimer = window.setTimeout(scheduleCapture, 650);
           }
         });
@@ -24879,15 +24882,19 @@ export function LayerlingEditor({
   // on the plane, so it is made once per state of the design; only the slicing is made again when the plane
   // moves. That lets the filled cut face follow the plane while it is dragged (#516, rondlh).
   const makeSectionMeshes = useCallback((shapesNow: WorkplaneShape[], signal: AbortSignal) => sectionMeshesOffThread(shapesNow, signal), []);
-  const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; abort: AbortController; settled: boolean; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
+  const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; abort: AbortController; settled: boolean; waiting: number; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
+  /** Stops a build nobody asked for by name: an SVG, a sketch or a measurement of the cut still gets the bodies it began with. */
+  const callOffSectionMeshes = useCallback((cache: { abort: AbortController; waiting: number }) => {
+    if (cache.waiting === 0) callOffGeometryTask(cache.abort);
+  }, []);
   // Drop the cached scene and its exported section meshes once the scene or History view changes.
   useEffect(() => {
     const shapesNow = historyViewState?.shapes ?? shapes;
     if (sectionMeshCacheRef.current && sectionMeshCacheRef.current.shapes !== shapesNow) {
-      callOffGeometryTask(sectionMeshCacheRef.current.abort);
+      callOffSectionMeshes(sectionMeshCacheRef.current);
       sectionMeshCacheRef.current = null;
     }
-  }, [historyViewState, shapes]);
+  }, [callOffSectionMeshes, historyViewState, shapes]);
   useEffect(() => () => {
     if (sectionMeshCacheRef.current) {
       callOffGeometryTask(sectionMeshCacheRef.current.abort, true);
@@ -24896,20 +24903,20 @@ export function LayerlingEditor({
   }, []);
   const cancelSectionMeshes = useCallback(() => {
     const cache = sectionMeshCacheRef.current;
-    if (!cache || cache.settled || sectionSvgRunningRef.current) return;
+    if (!cache || cache.settled || cache.waiting > 0) return;
     callOffGeometryTask(cache.abort);
     sectionMeshCacheRef.current = null;
   }, []);
-  /** The bodies the section view cuts, built once for as long as the design stays as it is. */
-  const sectionMeshes = useCallback(() => {
+  /** The bodies the section view cuts, built once for as long as the design stays as it is. `needed`: not to be called off by the view. */
+  const sectionMeshes = useCallback((needed = false) => {
     // In the History view the state shown is cut, for the view, its measurements and the SVG (Antigravity round 25).
     const shapesNow = historyViewStateRef.current?.shapes ?? shapesRef.current;
     let cache = sectionMeshCacheRef.current;
     if (!cache || cache.shapes !== shapesNow) {
-      if (cache) callOffGeometryTask(cache.abort);
+      if (cache) callOffSectionMeshes(cache);
       const abort = new AbortController();
       const made = makeSectionMeshes(shapesNow, abort.signal);
-      cache = { shapes: shapesNow, abort, settled: false, made };
+      cache = { shapes: shapesNow, abort, settled: false, waiting: 0, made };
       sectionMeshCacheRef.current = cache;
       made.then(() => {
         cache!.settled = true;
@@ -24917,10 +24924,15 @@ export function LayerlingEditor({
         if (sectionMeshCacheRef.current === cache) sectionMeshCacheRef.current = null;
       });
     }
-    return cache.made;
-  }, [makeSectionMeshes]);
-  const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
-    const { solidsCount, meshes, parts, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes();
+    if (!needed) return cache.made;
+    const asked = cache;
+    asked.waiting += 1;
+    return asked.made.finally(() => {
+      asked.waiting -= 1;
+    });
+  }, [callOffSectionMeshes, makeSectionMeshes]);
+  const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null, needed = true) => {
+    const { solidsCount, meshes, parts, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes(needed);
     if (solidsCount === 0) return { bodies: [], hiddenNote, hiddenCount, unionFailed: false };
     const bodies = meshes.map((mesh, index) => {
       const part = parts[index];
@@ -24938,7 +24950,7 @@ export function LayerlingEditor({
   }, [sectionMeshes]);
 
   /** The bodies of the cut with their colours, for the filled cut face of the section view (#516). */
-  const sectionBodies = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => (await sectionBodiesAt(axis, offset, frame)).bodies, [sectionBodiesAt]);
+  const sectionBodies = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => (await sectionBodiesAt(axis, offset, frame, false)).bodies, [sectionBodiesAt]);
 
   const buildSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     const { bodies, hiddenNote, hiddenCount, unionFailed } = await sectionBodiesAt(axis, offset, frame);
@@ -24952,7 +24964,7 @@ export function LayerlingEditor({
   const sectionContours = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     // The bodies the section view keeps for as long as the design stays as it is: building them again for every
     // step of the plane's slider cut the loose holes and joined the colours anew each time.
-    const { solidsCount, meshes } = await sectionMeshes();
+    const { solidsCount, meshes } = await sectionMeshes(true);
     if (solidsCount === 0) return [];
     return meshes.flatMap((mesh) => sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset));
   }, [sectionMeshes]);
@@ -25035,7 +25047,7 @@ export function LayerlingEditor({
   const faceSketchAt = useCallback(async (workplane: PlacementWorkplane, shapeId: string | null, point: [number, number, number] | null = null) => {
     const frame = sectionFrameFromWorkplane(workplane);
     if (!frame) throw new Error(t("status.faceSketchNoFace"));
-    const { meshes, parts } = await sectionMeshes();
+    const { meshes, parts } = await sectionMeshes(true);
     let ownMeshes = shapeId ? meshes.filter((_, index) => parts[index]?.sourceId === shapeId) : [];
     // A bundle's parts come out of the export under ids of their own, and a body joined with a neighbour of its colour
     // under that one's: nothing matched, and the whole scene's outlines went into the sketch (Antigravity round 34).
@@ -33779,10 +33791,12 @@ export function LayerlingEditor({
    * schon weg war. Hier gibt es kein Abbruchsignal - der Upload gehoert der
    * Seite darueber und ueberlebt dieses Bauteil.
    */
-  const flushProjectSnapshotInFlightRef = useRef(false);
+  /** The picture being taken on the way out: a second call within its two seconds waits for the same one. */
+  const flushProjectSnapshotInFlightRef = useRef<{ projectId: string; since: number; done: Promise<void> } | null>(null);
   const flushProjectSnapshot = useCallback(async ({ evenIfUnchanged = false } = {}) => {
     if (!projectId || !onProjectSnapshot || typeof window === "undefined" || historyViewStateRef.current) return;
-    if (flushProjectSnapshotInFlightRef.current) return;
+    const running = flushProjectSnapshotInFlightRef.current;
+    if (running?.projectId === projectId && Date.now() - running.since < 2000) return running.done;
     const currentShapes = shapesRef.current;
     const sceneKey = { projectId, fingerprint: projectShapesFingerprint(currentShapes) };
     // Leaving takes the picture even when no shape changed: zooming or turning
@@ -33790,7 +33804,9 @@ export function LayerlingEditor({
     // view from the last edit (#90). Not while the design is still loading.
     const known = lastProjectSnapshotRef.current?.projectId === projectId && !projectHydratingRef.current;
     if (!(evenIfUnchanged && known) && !projectThumbnailSceneChanged(lastProjectSnapshotRef.current, sceneKey)) return;
-    flushProjectSnapshotInFlightRef.current = true;
+    let finished = () => {};
+    const own = { projectId, since: Date.now(), done: new Promise<void>((resolve) => { finished = resolve; }) };
+    flushProjectSnapshotInFlightRef.current = own;
     try {
       const image = window.layerlingCaptureCanvasAsync
         ? await window.layerlingCaptureCanvasAsync()
@@ -33802,7 +33818,8 @@ export function LayerlingEditor({
       lastProjectSnapshotRef.current = sceneKey;
       void Promise.resolve(onProjectSnapshot({ image, projectId, shapes: currentShapes.length })).catch(() => {});
     } finally {
-      flushProjectSnapshotInFlightRef.current = false;
+      finished();
+      if (flushProjectSnapshotInFlightRef.current === own) flushProjectSnapshotInFlightRef.current = null;
     }
   }, [onProjectSnapshot, projectId]);
   const flushProjectSnapshotRef = useRef(flushProjectSnapshot);

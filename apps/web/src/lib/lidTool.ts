@@ -5507,13 +5507,26 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     let plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner) : null;
     if (plan && !("error" in plan) && style === "outside" && (options.type === "plug" || options.type === "flat")) {
       // On a box with a rounded top edge the knuckles hang below its top, where the wall already stands further out than
-      // the outline the plate has: they sat in the wall and the lid did not close.
-      const low = plan.axisZ - plan.radius - options.hingeGap;
+      // the outline the plate has: they sat in the wall and the lid did not close. Only where the lid's own knuckles do
+      // run into the body: a leaning wall or a rib they clear leaves the hinge where it always was.
+      const at = plan;
+      const low = at.axisZ - at.radius - options.hingeGap;
       if (low < top - 0.01) {
-        const beside = keep(created, keep(created, runtime.Manifold.cube([plan.end - plan.start, 4000, top - low])).translate([plan.start, plan.backY - 2000, low]));
-        const wall = keep(created, (turn ? keep(created, up.rotate([0, 0, turn])) : up).intersect(beside));
-        const bulge = wall.isEmpty() ? 0 : wall.boundingBox().max[1] - plan.backY;
-        if (bulge > options.hingeGap && bulge <= MAX_HINGE_BULGE) plan = hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, bulge);
+        const turnedUp = turn ? keep(created, up.rotate([0, 0, turn])) : up;
+        const beside = keep(created, keep(created, runtime.Manifold.cube([at.end - at.start, 4000, top - low])).translate([at.start, at.backY - 2000, low]));
+        const wall = keep(created, turnedUp.intersect(beside));
+        const bulge = wall.isEmpty() ? 0 : wall.boundingBox().max[1] - at.backY;
+        if (bulge > options.hingeGap && bulge <= MAX_HINGE_BULGE) {
+          const met = at.segments.filter((_, index) => index % 2).reduce((sum, [from, to]) => {
+            const round = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(to - from, at.radius, at.radius, HINGE_SIDES)).rotate([0, 90, 0])).translate([from, at.axisY, at.axisZ]));
+            return sum + keep(created, wall.intersect(round)).volume();
+          }, 0);
+          if (met > 1e-3) {
+            const moved = hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, bulge);
+            // Too low a box for the longer slope: said where the lid could not close, let be where it only grazes.
+            if (!("error" in moved) || met > 1) plan = moved;
+          }
+        }
       }
     }
     if (plan && "error" in plan) return { error: plan.error };

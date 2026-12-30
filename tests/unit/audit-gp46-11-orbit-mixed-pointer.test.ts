@@ -102,4 +102,22 @@ describe("Audit gp46-11: OrbitControls mixed touch and mouse/pen pointers", () =
     document.dispatchEvent(pointerEvent("pointerup", { pointerId: 20, pointerType: "touch", button: 0, buttons: 0, clientX: 50, clientY: 50, pageX: 50, pageY: 50 }));
     expect(internal._pointers).toEqual([]);
   });
+
+  it("lets the mouse turn the view again after a finger whose end never came", () => {
+    for (const how of ["blur", "next finger"] as const) {
+      const { canvas, controls } = setup();
+      canvas.dispatchEvent(pointerEvent("pointerdown", { pointerId: 10, pointerType: "touch", isPrimary: true, clientX: 50, clientY: 50, pageX: 50, pageY: 50 }));
+      if (how === "blur") {
+        window.dispatchEvent(new Event("blur"));
+      } else {
+        canvas.dispatchEvent(pointerEvent("pointerdown", { pointerId: 11, pointerType: "touch", isPrimary: true, clientX: 50, clientY: 50, pageX: 50, pageY: 50 }));
+        document.dispatchEvent(pointerEvent("pointerup", { pointerId: 11, pointerType: "touch", isPrimary: true, clientX: 50, clientY: 50, pageX: 50, pageY: 50 }));
+      }
+      const orbit = controls as unknown as { _pointers: number[]; state: number };
+      expect(orbit._pointers, how).toEqual([]);
+      expect(orbit.state, how).toBe(-1);
+      canvas.dispatchEvent(pointerEvent("pointerdown", { pointerId: 1, pointerType: "mouse", button: 2, buttons: 2, clientX: 50, clientY: 50 }));
+      expect(orbit._pointers, how).toEqual([1]);
+    }
+  });
 });

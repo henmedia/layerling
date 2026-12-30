@@ -72,16 +72,19 @@ describe("Audit gp46-11: small-screen TabletHint, Workspace Settings, and landsc
     expect(phoneStart).toBeGreaterThan(0);
     const modalIdx = globalsCss.indexOf(".workspace-modal-layout {", phoneStart);
     expect(modalIdx).toBeGreaterThan(phoneStart);
-    const chunk = globalsCss.slice(modalIdx, modalIdx + 900);
+    const chunk = globalsCss.slice(modalIdx, modalIdx + 1200);
     expect(chunk).toContain("flex-direction: column;");
-    expect(chunk).toContain("overflow-y: auto;");
+    expect(chunk).toContain("overflow: hidden auto;");
+    // The search and the categories keep their height: squeezed to a line, they could not be reached.
+    expect(chunk).toMatch(/\.workspace-settings-nav \{\s*flex: 0 0 auto;/);
     expect(chunk).toContain("overflow: visible;");
   });
 
   it("repositions the multi-column view bar beside the cube on landscape phones and 200% zoom (max-height: 440px)", () => {
-    const shortRule = ruleAt(globalsCss, "@media (max-height: 440px) {", 500);
+    const shortRule = ruleAt(globalsCss, "@media (max-height: 440px) {", 600);
     expect(shortRule).toContain(".camera-controls[data-two-columns=\"true\"]");
     expect(shortRule).toContain("repeat(6, auto)");
-    expect(shortRule).toContain("top: 8px");
+    // Below the floating title bar, 46 px high from the top of the stage.
+    expect(shortRule).toContain("top: 48px");
   });
 });

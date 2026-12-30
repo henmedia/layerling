@@ -42,4 +42,26 @@ describe("a hinged lid on a box with a rounded top edge", () => {
       }
     }
   });
+
+  it("stays where it was when the lid's knuckles clear a rib or a leaning wall", () => {
+    const { Manifold } = kernel;
+    const plain = (height: number) => Manifold.cube([100, height, 70], true).translate([0, height / 2, 0]).subtract(Manifold.cube([94, height, 64], true).translate([0, height / 2 + 3, 0]));
+    const furthestBack = (body: ReturnType<typeof plain>) => {
+      const made = lidForSolid(kernel, body, normalizeLidOptions({ type: "flat", hinge: true, hingeStyle: "outside", placeOnBox: true }));
+      if ("error" in made) throw new Error(made.error.code);
+      return made.hinge!.knuckles.boundingBox();
+    };
+    for (const height of [40, 8]) {
+      // In the middle, where the body's own knuckle stands.
+      const rib = Manifold.cube([3, height - 1, 1], true).translate([0, (height - 1) / 2, -35.5]);
+      const ribbed = plain(height).add(rib);
+      const { min, max } = furthestBack(ribbed);
+      const before = furthestBack(plain(height));
+      expect(min[2], `height ${height}`).toBeCloseTo(before.min[2], 6);
+      expect(max[2], `height ${height}`).toBeCloseTo(before.max[2], 6);
+    }
+    const leaning = Manifold.hull([Manifold.cube([114, 0.01, 84], true), Manifold.cube([100, 0.01, 70], true).translate([0, 40, 0])]).subtract(Manifold.cube([94, 40, 64], true).translate([0, 23, 0]));
+    // The outline is taken a hair below the top, where this wall stands 0.05 mm further out.
+    expect(furthestBack(leaning).min[2]).toBeGreaterThan(furthestBack(plain(40)).min[2] - 0.1);
+  });
 });
