@@ -3107,6 +3107,7 @@ export default function Home() {
     const hasPendingSave = () => (
       Object.keys(projectShapeSaveQueuesRef.current).length > 0
       || Object.values(sharedSavesRef.current).some((step) => !readingSharedRef.current.has(step))
+      || Boolean(activeProjectIdRef.current && serverPartsOf(activeProjectIdRef.current).sending())
     );
     const warnWhileSaving = (event: BeforeUnloadEvent) => {
       // A change of the last moment has not reached the save queue yet (the editor gathers changes for a moment

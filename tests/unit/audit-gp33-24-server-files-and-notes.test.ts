@@ -643,7 +643,7 @@ describe("where the page and the editor use it", () => {
 
   it("leaves a due save alone when the design is tied to its file, and what was changed while it was packed", () => {
     // The first look at a design with a server file cleared what was owed; taking a state over marks it as looked at.
-    inOrder(after(editor, "const takeMergedParts = (", 2600), "serverSavePendingRef.current = Boolean(serverFileName) && unsent && (merged.known || merged.owed);", "serverSaveProjectRef.current = projectId ?? null;", "scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);");
+    inOrder(after(editor, "const takeMergedParts = (", 2800), "serverSavePendingRef.current = Boolean(serverFileName) && unsent && (merged.known || merged.owed);", "serverSaveProjectRef.current = projectId ?? null;", "scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);");
     inOrder(after(editor, "if (serverSaveProjectRef.current !== (projectId ?? null)) {", 1300), "if (serverTyingSceneRef.current === null) {", "return;", "fingerprint: serverTyingSceneRef.current };", "if (fingerprint === serverSavedFingerprintRef.current?.fingerprint) return;");
   });
 

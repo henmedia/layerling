@@ -6875,6 +6875,9 @@ export function LayerlingEditor({
     [historyToStore, onProjectShapesChange, projectId],
   );
 
+  const scheduleHeldServerSaveRef = useRef<() => void>(() => undefined);
+  const flushServerSaveNowRef = useRef<() => void>(() => undefined);
+
   /**
    * Saves what waited for an interaction to end, right now. A held interaction
    * may only delay saving, never stop it: when its end never arrives (a field
@@ -6892,6 +6895,7 @@ export function LayerlingEditor({
     const serialized = projectShapesFingerprint(pending);
     if (!owedToPageRef.current && lastProjectShapesSyncRef.current === serialized) return;
     emitProjectShapes(pending, serialized);
+    scheduleHeldServerSaveRef.current();
   }, [emitProjectShapes]);
 
   useEffect(() => {
@@ -7012,10 +7016,14 @@ export function LayerlingEditor({
     const saveOnHidden = () => {
       if (document.visibilityState !== "hidden") return;
       saveProjectShapesNow();
+      flushServerSaveNowRef.current();
     };
     // The offer to reload after an update asks for the open design to be written first;
     // pagehide can fire while visibilityState is still "visible" (reload/navigation), so flush unconditionally.
-    const saveNow = () => saveProjectShapesNow();
+    const saveNow = () => {
+      saveProjectShapesNow();
+      flushServerSaveNowRef.current();
+    };
     window.addEventListener("layerling:save-now", saveNow);
     document.addEventListener("visibilitychange", saveOnHidden);
     window.addEventListener("pagehide", saveNow);
@@ -9755,7 +9763,7 @@ export function LayerlingEditor({
     flushPendingNoteCommitRef.current();
     const wasStopped = serverSaveStoppedRef.current || serverParts.full;
     const owed = serverSavePendingRef.current || serverSaveRunningRef.current
-      || projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== serverSavedFingerprintRef.current?.fingerprint;
+      || projectSceneFingerprint(shapesRef.current, notesRef.current, placementWorkplaneRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== serverSavedFingerprintRef.current?.fingerprint;
     const own = heldDesignState();
     const merged = serverParts.take({ attachments: projectAttachmentsRef.current, notes: notesRef.current }, { mine: own.bodies, theirs: projectShapesFingerprint(canonicalShapeList(theirs.shapes)) });
     if (merged && !merged.limit) {
@@ -9815,7 +9823,7 @@ export function LayerlingEditor({
     serverSaveFailuresRef.current = 0;
     // Taken into the browser there is no file to save to.
     serverSavePendingRef.current = Boolean(serverFileName) && unsent && (merged.known || merged.owed);
-    serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) };
+    serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(shapesRef.current, notesRef.current, placementWorkplaneRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) };
     if (!serverSavePendingRef.current) return;
     serverSaveProjectRef.current = projectId ?? null;
     scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
@@ -9989,7 +9997,7 @@ export function LayerlingEditor({
     setHistory(hydratedHistory.entries);
     setHistoryIndex(hydratedHistory.index);
     // Was aus der Datei kam, ist der Stand, der auch auf dem Server liegt.
-    serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(incoming, incomingNotes) + attachmentsFingerprint(projectAttachmentsRef.current) };
+    serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(incoming, incomingNotes, hydratedWorkplane) + attachmentsFingerprint(projectAttachmentsRef.current) };
     // Ein geoeffneter Entwurf ist keine Meldung wert: Dass er da ist, sieht man.
     setNotice("");
     if (typedNotes !== incomingNotes) resumePendingNotesRef.current(typedNotes);
@@ -33122,7 +33130,7 @@ export function LayerlingEditor({
       if (target === "shared" && saveSharedProject) {
         // Only the selected objects are a new design of their own as well: never over this design's server file, and
         // this design stays tied to its own (Antigravity round 31).
-        const packedScene = savingHistoryView || partShapes ? null : projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow);
+        const packedScene = savingHistoryView || partShapes ? null : projectSceneFingerprint(shapesNow, notesNow, workplaneNow) + attachmentsFingerprint(attachmentsNow);
         const tying = serverSaveProjectRef.current !== projectId;
         serverTyingSceneRef.current = tying ? packedScene : null;
         const savedText = await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl: resolvedThumbnail, detached: savingHistoryView || Boolean(partShapes), packed: packedParts });
@@ -33548,6 +33556,7 @@ export function LayerlingEditor({
    * und was bis dahin gebaut wurde, galt sonst als der gespeicherte Stand.
    */
   const serverSavedFingerprintRef = useRef<{ projectId: string | null; fingerprint: string } | null>(null);
+  const serverSavedSettingsRef = useRef<{ projectId: string | null; fingerprint: string } | null>(null);
   /**
    * Set once this editor is taken down. A save still owed is carried through after that, but the view is not asked
    * for a picture any more: the one on screen then belongs to the design opened next.
@@ -33566,15 +33575,15 @@ export function LayerlingEditor({
    * angelegten Serverentwurf, weil der Klick aufs Haus in den Upload der
    * leeren Datei fiel.
    */
-  const scheduleServerSaveRetry = useCallback((delay: number) => {
+  const scheduleServerSaveRetry = useCallback((delay: number, allowFocusedField = false) => {
     clearServerSaveSchedule();
     serverSaveTimerRef.current = window.setTimeout(() => {
       serverSaveTimerRef.current = null;
-      void saveToServerRef.current();
+      void saveToServerRef.current(allowFocusedField);
     }, delay);
   }, [clearServerSaveSchedule]);
 
-  const saveToServerNow = useCallback(async () => {
+  const saveToServerNow = useCallback(async (allowFocusedField = false) => {
     const saveSharedProject = parentCallbacksRef.current.onSaveSharedProject;
     if (!serverFileName || !saveSharedProject) return;
     const editorGone = serverSaveEditorGoneRef.current;
@@ -33583,10 +33592,10 @@ export function LayerlingEditor({
       stopped: serverSaveStoppedRef.current,
       opening: serverOpeningRef.current,
       running: serverSaveRunningRef.current,
-      held: projectInteractionActiveRef.current,
+      held: projectInteractionActiveRef.current && (!allowFocusedField || pointerPressedRef.current),
       gone: editorGone,
     }) ?? "no";
-    if (may === "later") scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
+    if (may === "later") scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS, allowFocusedField);
     if (may !== "now") return;
     const sourceProjectId = projectInfoRef.current.projectId;
     serverSaveRunningRef.current = true;
@@ -33671,6 +33680,8 @@ export function LayerlingEditor({
         await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName, packed });
       });
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      serverSavedFingerprintRef.current = { projectId: sourceProjectId ?? null, fingerprint: projectSceneFingerprint(shapesNow, notesNow, workplaneNow) + attachmentsFingerprint(attachmentsNow) };
+      serverSavedSettingsRef.current = { projectId: sourceProjectId ?? null, fingerprint: workplaneSettingsFingerprint(workspaceNow, snapNow) };
       serverSaveFailuresRef.current = 0;
       setNotice(historyTrimmed
         ? `${t("status.serverSaved")} ${t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total })}`
@@ -33717,7 +33728,8 @@ export function LayerlingEditor({
     serverSaveStoppedRef.current = false;
     serverSaveFailuresRef.current = 0;
     serverSavedFingerprintRef.current = { projectId: projectInfoRef.current.projectId, fingerprint: packedScene };
-    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== packedScene;
+    serverSavedSettingsRef.current = { projectId: projectInfoRef.current.projectId, fingerprint: workplaneSettingsFingerprint(workspaceSettingsRef.current, snapGridRef.current) };
+    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current, placementWorkplaneRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== packedScene;
     if (serverSavePendingRef.current) scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
   };
 
@@ -33734,12 +33746,14 @@ export function LayerlingEditor({
     // laedt seine Formen nach, und dieser Effekt lief danach ein zweites Mal -
     // mit demselben Inhalt. Das galt frueher als Aenderung und liess einen
     // Entwurf, den niemand angefasst hatte, kurz darauf hochladen.
-    // The files of the design count as content too: one added or removed is saved to the server like a shape.
-    const fingerprint = projectSceneFingerprint(shapes, notes) + attachmentsFingerprint(projectAttachments);
+    // The files, workplane and workspace settings of the design count as content too.
+    const fingerprint = projectSceneFingerprint(shapes, notes, placementWorkplane) + attachmentsFingerprint(projectAttachments);
+    const settingsFingerprint = workplaneSettingsFingerprint(workspaceSettings, snapGrid);
     if (serverSaveProjectRef.current !== (projectId ?? null)) {
       serverSaveProjectRef.current = projectId ?? null;
       serverSaveStoppedRef.current = false;
       serverSavePendingRef.current = false;
+      serverSavedSettingsRef.current = { projectId: projectId ?? null, fingerprint: settingsFingerprint };
       if (serverTyingSceneRef.current === null) {
         // Nur ersatzweise: Hat das Laden schon einen Stand hinterlassen, gilt der.
         if (serverSavedFingerprintRef.current?.projectId !== (projectId ?? null)) {
@@ -33751,8 +33765,13 @@ export function LayerlingEditor({
       serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: serverTyingSceneRef.current };
       serverTyingSceneRef.current = null;
     }
-    if (fingerprint === serverSavedFingerprintRef.current?.fingerprint) return;
+    const settingsChanged = serverSavedSettingsRef.current?.projectId === (projectId ?? null)
+      && serverSavedSettingsRef.current.fingerprint !== settingsFingerprint;
+    if (!settingsChanged) {
+      if (fingerprint === serverSavedFingerprintRef.current?.fingerprint) return;
+    }
     serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint };
+    serverSavedSettingsRef.current = { projectId: projectId ?? null, fingerprint: settingsFingerprint };
     serverSavePendingRef.current = true;
     // A change is a new design to save: it is tried at once again, not after the wait of the last failure.
     serverSaveFailuresRef.current = 0;
@@ -33761,7 +33780,7 @@ export function LayerlingEditor({
       serverSaveTimerRef.current = null;
       void saveToServerRef.current();
     }, SERVER_SAVE_IDLE_MS);
-  }, [clearServerSaveSchedule, notes, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
+  }, [clearServerSaveSchedule, notes, placementWorkplane, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes, snapGrid, workspaceSettings]);
 
   // The start page reads the server file only once a change made here is in it, if that can go now: not after a failure.
   useEffect(() => {
@@ -33797,7 +33816,25 @@ export function LayerlingEditor({
   oweLastChangeRef.current = () => {
     const saved = serverSavedFingerprintRef.current;
     if (!serverFileName || serverSavePendingRef.current || !saved || saved.projectId !== (projectId ?? null)) return;
-    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== saved.fingerprint;
+    const sceneChanged = projectSceneFingerprint(shapesRef.current, notesRef.current, placementWorkplaneRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== saved.fingerprint;
+    const savedSettings = serverSavedSettingsRef.current;
+    const settingsChanged = Boolean(savedSettings && savedSettings.projectId === (projectId ?? null)
+      && savedSettings.fingerprint !== workplaneSettingsFingerprint(workspaceSettingsRef.current, snapGridRef.current));
+    serverSavePendingRef.current = sceneChanged || settingsChanged;
+  };
+  scheduleHeldServerSaveRef.current = () => {
+    if (!serverFileName) return;
+    oweLastChangeRef.current();
+    if (!serverSavePendingRef.current) return;
+    serverSaveFailuresRef.current = 0;
+    scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS, true);
+  };
+  flushServerSaveNowRef.current = () => {
+    if (!serverFileName) return;
+    oweLastChangeRef.current();
+    if (!serverSavePendingRef.current) return;
+    clearServerSaveSchedule();
+    void saveToServerRef.current(true);
   };
   useLayoutEffect(() => () => {
     oweLastChangeRef.current();
