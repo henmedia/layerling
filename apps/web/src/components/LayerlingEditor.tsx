@@ -33307,7 +33307,8 @@ export function LayerlingEditor({
         );
       }
       const minutes = readFileBackupSettings().snapshotMinutes;
-      if (snapshotRunningRef.current || Date.now() - snapshotAtRef.current < minutes * 60_000) return;
+      const now = Date.now();
+      if (snapshotRunningRef.current || (now >= snapshotAtRef.current && now - snapshotAtRef.current < minutes * 60_000)) return;
       snapshotRunningRef.current = true;
       const weakSource = weakSnapshotSource(source);
       const run = () => {

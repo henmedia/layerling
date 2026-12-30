@@ -262,6 +262,8 @@ export function fullBackupDue(options: { lastFullBackup: number | null; designs:
   const { lastFullBackup, designs, now } = options;
   if (designs.length === 0) return false;
   if (lastFullBackup === null) return true;
+  // Clock rolled back past the last backup: run once to re-anchor instead of freezing hourly backups until the clock catches up.
+  if (lastFullBackup > now + FULL_BACKUP_INTERVAL_MS) return true;
   return now - lastFullBackup >= FULL_BACKUP_INTERVAL_MS && designs.some((design) => design.updatedAt > lastFullBackup);
 }
 

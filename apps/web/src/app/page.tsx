@@ -500,10 +500,16 @@ const knownProjectResourceKeys = new Map<string, Set<string>>();
  * every card at each render (400 cards in Node: 39 ms with a new one each time, 0.8 ms kept, measured).
  */
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+function localTimeZoneKey() {
+  const now = new Date();
+  const year = now.getFullYear();
+  return `${new Date(year, 0, 1).getTimezoneOffset()}|${new Date(year, 6, 1).getTimezoneOffset()}|${now.getTimezoneOffset()}`;
+}
 function dateFormatter(language: Language, style: "day" | "dayTime" | "dayTimeYear") {
-  const key = `${language}|${style}`;
+  const key = `${language}|${style}|${localTimeZoneKey()}`;
   let formatter = dateFormatters.get(key);
   if (!formatter) {
+    if (dateFormatters.size > 64) dateFormatters.clear();
     formatter = new Intl.DateTimeFormat(numberLocale(language), style === "day"
       ? { month: "short", day: "numeric" }
       : { year: style === "dayTimeYear" ? "numeric" : undefined, month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -513,17 +519,27 @@ function dateFormatter(language: Language, style: "day" | "dayTime" | "dayTimeYe
 }
 
 function formatUpdated(timestamp: number, language: Language) {
-  const age = Date.now() - timestamp;
-  if (age < 60_000) return t("dashboard.justNow");
-  if (age < 3_600_000) return t("dashboard.minutesAgo", { count: Math.max(1, Math.round(age / 60_000)) });
-  if (age < 86_400_000) return t("dashboard.today");
-  return dateFormatter(language, "day").format(new Date(timestamp));
+  if (!Number.isFinite(timestamp)) return "";
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  const nowMs = Date.now();
+  const age = nowMs - timestamp;
+  if (age >= -60_000 && age < 60_000) return t("dashboard.justNow");
+  if (age >= 60_000 && age < 3_600_000) return t("dashboard.minutesAgo", { count: Math.max(1, Math.round(age / 60_000)) });
+  const now = new Date(nowMs);
+  if (age >= 0 && age < 86_400_000 && date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate()) {
+    return t("dashboard.today");
+  }
+  return dateFormatter(language, "day").format(date);
 }
 
 /** The last backup's time for the notice over the designs: day and clock, the year only when it is another one. */
 function formatBackupTime(timestamp: number, language: Language) {
-  const sameYear = new Date(timestamp).getFullYear() === new Date().getFullYear();
-  return dateFormatter(language, sameYear ? "dayTime" : "dayTimeYear").format(new Date(timestamp));
+  if (!Number.isFinite(timestamp)) return "";
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return dateFormatter(language, sameYear ? "dayTime" : "dayTimeYear").format(date);
 }
 
 /** A backup's ZIP code (projectBackup.ts with fflate): loaded when a backup is made or opened, not with the start page. */
@@ -2609,7 +2625,8 @@ export default function Home() {
   const lastSaveDiagnosisRef = useRef<{ detail: string; at: number; text: string; writeRefused: boolean } | null>(null);
   const diagnoseSaveFailure = useCallback(async (detail: string) => {
     const last = lastSaveDiagnosisRef.current;
-    if (last && last.detail === detail && Date.now() - last.at < 60000) return { text: last.text, writeRefused: last.writeRefused };
+    const now = Date.now();
+    if (last && last.detail === detail && now >= last.at && now - last.at < 60000) return { text: last.text, writeRefused: last.writeRefused };
     const probe = await probeBrowserStorage();
     const text = `${detail} · ${storageProbeText(probe)}`;
     const writeRefused = storageWriteRefused(probe);
@@ -5529,7 +5546,7 @@ export default function Home() {
       folderBackupHeldIdsRef.current = [];
       setFolderBackupHeld("");
     }
-    if (!heldDesignGone && autoBackupTriedRef.current && now - autoBackupTriedRef.current < FULL_BACKUP_INTERVAL_MS) return;
+    if (!heldDesignGone && autoBackupTriedRef.current && now >= autoBackupTriedRef.current && now - autoBackupTriedRef.current < FULL_BACKUP_INTERVAL_MS) return;
     if (!heldDesignGone && !fullBackupDue({ lastFullBackup: readLastFolderBackup(), designs, now })) return;
     autoBackupEnteredRef.current = true;
     try {

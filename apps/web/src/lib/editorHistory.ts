@@ -773,7 +773,7 @@ export const KEY_RUN_GAP_MS = 1500;
 export type KeyRun = { key: string; at: number; entry: unknown };
 
 export function continuesKeyRun(run: KeyRun | null, key: string, now: number, currentEntry: unknown, currentIsNewest: boolean) {
-  return run !== null && run.key === key && currentIsNewest && currentEntry !== undefined && run.entry === currentEntry && now - run.at <= KEY_RUN_GAP_MS;
+  return run !== null && run.key === key && currentIsNewest && currentEntry !== undefined && run.entry === currentEntry && now >= run.at && now - run.at <= KEY_RUN_GAP_MS;
 }
 
 /**
