@@ -17,13 +17,15 @@ export const PIPE_FITTING_MIN_LENGTH = 5;
 export const PIPE_FITTING_MAX_LENGTH = 200;
 export const PIPE_FITTING_MIN_MIDDLE_LENGTH = 0;
 export const PIPE_FITTING_MAX_MIDDLE_LENGTH = 200;
+/** Longest straight piece an elbow puts between its bend and an end, so the end reaches the distance asked for (mm). */
+export const PIPE_FITTING_MAX_STRAIGHT = 500;
 export const PIPE_FITTING_MIN_WALL = 0.8;
 export const PIPE_FITTING_MAX_WALL = 12;
 export const PIPE_FITTING_MIN_CLEARANCE = 0;
 export const PIPE_FITTING_MAX_CLEARANCE = 2;
 
 export const PIPE_FITTING_ELBOW_MIN_ANGLE = 15;
-export const PIPE_FITTING_ELBOW_MAX_ANGLE = 90;
+export const PIPE_FITTING_ELBOW_MAX_ANGLE = 180;
 export const PIPE_FITTING_WYE_MIN_ANGLE = 30;
 export const PIPE_FITTING_WYE_MAX_ANGLE = 60;
 export const PIPE_FITTING_CURVED_WYE_MIN_ANGLE = 60;
@@ -41,6 +43,8 @@ export const PIPE_FITTING_MAX_STOP_LEDGE = 2;
 export const PIPE_FITTING_MIN_STOP_OPEN_RATIO = 0.6;
 /** Minimum clearance between the elbow bend axis and the body's inner-side outer wall (mm). */
 export const PIPE_FITTING_BEND_RADIUS_MARGIN = 0.5;
+/** Minimum gap between the two ends of an elbow bent past 90 degrees, where they stand side by side (mm). */
+export const PIPE_FITTING_ELBOW_END_GAP = 1.5;
 /** Maximum bend radius as a multiple of the body's outside diameter. */
 export const PIPE_FITTING_MAX_BEND_RADIUS_FACTOR = 4;
 
@@ -67,9 +71,13 @@ export type PipeFittingFields = {
   pipeFittingEndAConnection?: PipeFittingConnection;
   pipeFittingEndADiameter?: number;
   pipeFittingEndALength?: number;
+  /** Elbow: from the centre of the bend to end A's opening; unset = as short as the end allows. */
+  pipeFittingEndACentre?: number;
   pipeFittingEndBConnection?: PipeFittingConnection;
   pipeFittingEndBDiameter?: number;
   pipeFittingEndBLength?: number;
+  /** Elbow: from the centre of the bend to end B's opening; unset = as short as the end allows. */
+  pipeFittingEndBCentre?: number;
   pipeFittingEndCConnection?: PipeFittingConnection;
   pipeFittingEndCDiameter?: number;
   pipeFittingEndCLength?: number;
@@ -86,9 +94,11 @@ export const PIPE_FITTING_KEYS: readonly (keyof PipeFittingFields)[] = [
   "pipeFittingEndAConnection",
   "pipeFittingEndADiameter",
   "pipeFittingEndALength",
+  "pipeFittingEndACentre",
   "pipeFittingEndBConnection",
   "pipeFittingEndBDiameter",
   "pipeFittingEndBLength",
+  "pipeFittingEndBCentre",
   "pipeFittingEndCConnection",
   "pipeFittingEndCDiameter",
   "pipeFittingEndCLength",
@@ -173,6 +183,14 @@ export function validatePipeFittingMcpParams(
     if (type !== "coupler" && params.pipeFittingMiddleLength > 0) {
       throw new Error("pipeFittingMiddleLength is only available on coupler fittings");
     }
+  }
+  for (const key of ["pipeFittingEndACentre", "pipeFittingEndBCentre"] as const) {
+    const value = params[key];
+    if (value === undefined) continue;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+      throw new Error(`${key} must be a number of mm, 0 or more`);
+    }
+    if (type !== "elbow" && value > 0) throw new Error(`${key} is only available on elbow fittings`);
   }
   if (params.pipeFittingAngle !== undefined) {
     if (typeof params.pipeFittingAngle !== "number" || !Number.isFinite(params.pipeFittingAngle)) {

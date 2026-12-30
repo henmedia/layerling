@@ -73,6 +73,7 @@ import {
   pipeFittingHasBranch,
   pipeFittingPlan,
   pipeFittingSizedPatch,
+  elbowCentreFields,
 } from "@/lib/pipeFittingPlan";
 import { normalizeBellEnd } from "@/lib/pipeSocketMath";
 import { tubeBellTogglePatch } from "@/lib/tubeBell";
@@ -2845,6 +2846,7 @@ export function makeShapeFromAsset(
     pipeFittingEndAConnection: pipeFittingStart.ends.a.connection,
     pipeFittingEndADiameter: pipeFittingStart.ends.a.diameter,
     pipeFittingEndALength: pipeFittingStart.ends.a.length,
+    ...elbowCentreFields(pipeFittingStart),
     pipeFittingEndBConnection: pipeFittingStart.ends.b.connection,
     pipeFittingEndBDiameter: pipeFittingStart.ends.b.diameter,
     pipeFittingEndBLength: pipeFittingStart.ends.b.length,

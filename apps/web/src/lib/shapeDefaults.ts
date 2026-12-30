@@ -67,8 +67,8 @@ const SHAPE_DEFAULT_FIELDS = [
   "shelfConnectorStandOnCorner",
   // Pipe fitting (Discussion #3212, #3230, #3231).
   "pipeFittingType", "pipeFittingCurvedBranch", "pipeFittingAngle", "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance",
-  "pipeFittingEndAConnection", "pipeFittingEndADiameter", "pipeFittingEndALength",
-  "pipeFittingEndBConnection", "pipeFittingEndBDiameter", "pipeFittingEndBLength",
+  "pipeFittingEndAConnection", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre",
+  "pipeFittingEndBConnection", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre",
   "pipeFittingEndCConnection", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
   "gemCut", "gemTable", "gemCrown", "gemGirdle", "gemFlatBack",
   // Panel scale (Discussion #2731).

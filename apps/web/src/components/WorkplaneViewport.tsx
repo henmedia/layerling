@@ -313,6 +313,8 @@ type WorkplaneViewportProps = {
   onMakeFitTest?: () => void;
   /** Places the fit test for building bricks of this scale (brickFitTest.ts), from the button in a brick's settings. */
   onMakeBrickFitTest?: (scale: BrickFixedScale) => void;
+  /** Places the test rings of this pipe fitting (pipeTestRings.ts), from the button in its settings. */
+  onMakePipeTestRings?: (fitting: WorkplaneShape) => void;
   /** Shape following the cursor until a click drops it. Null places immediately. */
   cruiseAsset?: ShapeAsset | null;
   /** Puts down the shape on the pointer when a tool here takes over the click. */
@@ -2790,6 +2792,7 @@ export function WorkplaneViewport({
   onDropFiles,
   onMakeFitTest,
   onMakeBrickFitTest,
+  onMakePipeTestRings,
   cruiseAsset = null,
   carryIds = null,
   onCarryDrop,
@@ -14628,6 +14631,7 @@ export function WorkplaneViewport({
             onNotice?.(message);
           } : undefined}
           onMakeBrickFitTest={onMakeBrickFitTest}
+          onMakePipeTestRings={onMakePipeTestRings}
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}

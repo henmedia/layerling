@@ -334,6 +334,8 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   pipeFittingEndAConnection: "prop.pipeFittingConnectionHint",
   pipeFittingEndBConnection: "prop.pipeFittingConnectionHint",
   pipeFittingEndCConnection: "prop.pipeFittingConnectionHint",
+  pipeFittingEndACentre: "prop.pipeFittingCentreHint",
+  pipeFittingEndBCentre: "prop.pipeFittingCentreHint",
   pipeFittingEndALength: "prop.pipeFittingLengthHint",
   pipeFittingEndBLength: "prop.pipeFittingLengthHint",
   pipeFittingEndCLength: "prop.pipeFittingLengthHint",

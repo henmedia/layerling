@@ -315,7 +315,7 @@ export type ShapeCustomization = {
   pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
@@ -331,12 +331,16 @@ export type ShapeCustomization = {
   pipeFittingEndADiameter?: number;
   /** Pipe fitting: end A socket depth or spigot reach, mm. */
   pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
   /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
   pipeFittingEndBConnection?: "socket" | "spigot";
   /** Pipe fitting: end B nominal pipe diameter, mm. */
   pipeFittingEndBDiameter?: number;
   /** Pipe fitting: end B socket depth or spigot reach, mm. */
   pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
   /** Pipe fitting (tee & wye): end C (branch) connection type. */
   pipeFittingEndCConnection?: "socket" | "spigot";
   /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */
@@ -2196,7 +2200,7 @@ export type WorkplaneShape = {
   pipeFittingType?: "elbow" | "coupler" | "tee" | "wye";
   /** Pipe fitting (tee & wye, Discussion #3230): curve the branch smoothly out of the run instead of joining straight. */
   pipeFittingCurvedBranch?: boolean;
-  /** Pipe fitting: bend angle (elbow 15..90 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
+  /** Pipe fitting: bend angle (elbow 15..180 deg) or branch angle (wye 30..60 deg, curved wye 60..90 deg). */
   pipeFittingAngle?: number;
   /** Pipe fitting (elbow, or tee/wye with curved branch): bend radius on the centre line, mm. */
   pipeFittingBendRadius?: number;
@@ -2212,12 +2216,16 @@ export type WorkplaneShape = {
   pipeFittingEndADiameter?: number;
   /** Pipe fitting: end A socket depth or spigot reach, mm. */
   pipeFittingEndALength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end A's opening, mm; unset = as short as it goes. */
+  pipeFittingEndACentre?: number;
   /** Pipe fitting: end B (elbow outlet / tee & wye top) connection type. */
   pipeFittingEndBConnection?: "socket" | "spigot";
   /** Pipe fitting: end B nominal pipe diameter, mm. */
   pipeFittingEndBDiameter?: number;
   /** Pipe fitting: end B socket depth or spigot reach, mm. */
   pipeFittingEndBLength?: number;
+  /** Pipe fitting (elbow, Discussion #3212): from the centre of the bend to end B's opening, mm; unset = as short as it goes. */
+  pipeFittingEndBCentre?: number;
   /** Pipe fitting (tee & wye): end C (branch) connection type. */
   pipeFittingEndCConnection?: "socket" | "spigot";
   /** Pipe fitting (tee & wye): end C nominal pipe diameter, mm. */

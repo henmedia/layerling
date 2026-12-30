@@ -3043,8 +3043,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // Lenient on purpose: missing values allowed and the plan clamps/resolves conflicts; only nonsense is refused.
     for (const key of [
       "pipeFittingAngle", "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance",
-      "pipeFittingEndADiameter", "pipeFittingEndALength",
-      "pipeFittingEndBDiameter", "pipeFittingEndBLength",
+      "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre",
+      "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre",
       "pipeFittingEndCDiameter", "pipeFittingEndCLength",
     ] as const) {
       if (definition[key] === undefined || definition[key] === null) continue;

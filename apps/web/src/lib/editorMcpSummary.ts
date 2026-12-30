@@ -703,9 +703,11 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
     pipeFittingEndAConnection: plan.ends.a.connection,
     pipeFittingEndADiameter: plan.ends.a.diameter,
     pipeFittingEndALength: plan.ends.a.length,
+    ...(plan.type === "elbow" ? { pipeFittingEndACentre: plan.ends.a.centre } : {}),
     pipeFittingEndBConnection: plan.ends.b.connection,
     pipeFittingEndBDiameter: plan.ends.b.diameter,
     pipeFittingEndBLength: plan.ends.b.length,
+    ...(plan.type === "elbow" ? { pipeFittingEndBCentre: plan.ends.b.centre } : {}),
   };
   if (hasBranch) {
     out.pipeFittingEndCConnection = plan.ends.c.connection;

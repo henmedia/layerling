@@ -393,7 +393,7 @@ import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
 import { turningKnobMcpUpdatePatch, validateTurningKnobMcpParams } from "@/lib/turningKnob";
 import { shelfConnectorMcpUpdatePatch, validateShelfConnectorMcpParams } from "@/lib/shelfConnector";
-import { pipeFittingMcpUpdatePatch, validatePipeFittingMcpParams } from "@/lib/pipeFittingPlan";
+import { isBakedPipeFitting, pipeFittingFieldsOf, pipeFittingMcpUpdatePatch, validatePipeFittingMcpParams } from "@/lib/pipeFittingPlan";
 import {
   assertMcpBentTubeBellResult,
   assertMcpTubeBellResult,
@@ -469,6 +469,7 @@ import { BRICK_CHANGE_KEYS, BRICK_SCALES, brickIsCutter, normalizeBrickType, typ
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { withKeptBrickFit } from "@/lib/brickFit";
 import { brickFitTestBricks, brickFitTestShape } from "@/lib/brickFitTest";
+import { pipeTestRings, pipeTestRingsShape } from "@/lib/pipeTestRings";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
@@ -24728,6 +24729,12 @@ export function LayerlingEditor({
     [placeTestPiece],
   );
 
+  /** The test rings of a pipe fitting (pipeTestRings.ts, Discussion #3212): the panel's button and the MCP tool place them. */
+  const placePipeTestRings = useCallback(
+    (fitting: WorkplaneShape) => placeTestPiece(async () => pipeTestRingsShape(fitting), t("status.pipeTestRingsAdded", { field: t("prop.pipeFittingClearance") })),
+    [placeTestPiece],
+  );
+
   /** The SBC board card: another board, clearance or reach, made again where the selected board stands. */
   const regenerateSelectedSbcBoard = useCallback(async (settings: SbcBoardSettings) => {
     const current = selectedShapes.length === 1 ? selectedShape : null;
@@ -29442,6 +29449,19 @@ export function LayerlingEditor({
         };
       }
 
+      if (command.action === "pipe_test_rings") {
+        // The test rings of a pipe fitting, as the panel's button places them (pipeTestRings.ts, Discussion #3212).
+        const fitting = mcpTargetShape(params.id);
+        if (!fitting || fitting.kind !== "pipeFitting" || isBakedPipeFitting(fitting)) throw new Error("pipe_test_rings needs the id of a pipe fitting (kind pipeFitting) that still has its settings");
+        const made = await placePipeTestRings(fitting);
+        if ("error" in made) throw new Error(made.error);
+        const pieces = made.shape.groupedShapes ?? [made.shape];
+        return {
+          object: mcpShapeSummary(made.shape),
+          rings: pipeTestRings(pipeFittingFieldsOf(fitting)).map((ring, index) => ({ id: pieces[index]?.id ?? null, ...ring })),
+        };
+      }
+
       if (command.action === "layer_icon") {
         const svg = typeof params.svg === "string" && params.svg.trim() ? params.svg : null;
         const id = typeof params.id === "string" ? params.id : null;
@@ -32613,6 +32633,7 @@ export function LayerlingEditor({
   }, [
     placeFitTest,
     placeBrickFitTest,
+    placePipeTestRings,
     holePatternGroup,
     alignSizeLimit,
     buildSectionSvg,
@@ -37068,6 +37089,7 @@ export function LayerlingEditor({
           onDropFiles={historyViewState || presentationOn ? undefined : (files) => void dropFiles(files)}
           onMakeFitTest={() => void placeFitTest()}
           onMakeBrickFitTest={(scale) => void placeBrickFitTest(scale)}
+          onMakePipeTestRings={(fitting) => void placePipeTestRings(fitting)}
           onAlignAnchorChange={chooseAlignAnchor}
           onAlignPreview={previewAlignSelection}
           onAlignPreviewClear={clearAlignPreview}
