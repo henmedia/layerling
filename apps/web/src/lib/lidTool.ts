@@ -732,6 +732,9 @@ const MAX_THREAD_DEPTH = 1.5;
  * less the smallest. A cylinder of the editor's is round to a few thousandths; a pot squeezed out of round is not.
  */
 const SCREW_ROUND = 0.2;
+/** How closely a neck is looked at for a narrow bead, and how far one may stand out before it is in the lid's way. */
+const ROUND_BODY_STEP = 1.5;
+const ROUND_BODY_BEAD = 0.3;
 /** The thinnest wall a screw lid's thread goes on, in mm: two lines of a 0.4 mm nozzle. */
 export const SCREW_MIN_WALL = 0.8;
 /** How far the thread on the body reaches into its wall, in mm (at most half the wall), so the two print as one. */
@@ -2688,9 +2691,10 @@ export type LidSlicer = (z: number) => { outline: readonly (readonly Point[])[];
  * thinnest: from the farthest point of an opening to the nearest of the outline. Null for a box, an oval, a pot that
  * tapers there. With it the opening (`hole`), where it is a circle round the same middle at all those heights too, as
  * large each time: how far its face lies from the axis at most (`radius`) and how near it comes (`inner`); null for a
- * square opening, two side by side, one off the middle, one that narrows or ends.
+ * square opening, two side by side, one off the middle, one that narrows or ends. A bead between those heights is found
+ * too, on the outside or, for a lid that goes `inside`, in the opening.
  */
-function roundBody(sliceAt: LidSlicer, rim: number, lowest: number): (RoundBody & { hole: { radius: number; inner: number } | null }) | null {
+function roundBody(sliceAt: LidSlicer, rim: number, lowest: number, inside = false): (RoundBody & { hole: { radius: number; inner: number } | null }) | null {
   const atRim = sliceAt(rim);
   const round = roundOutline(atRim.outline);
   if (!round) return null;
@@ -2699,8 +2703,7 @@ function roundBody(sliceAt: LidSlicer, rim: number, lowest: number): (RoundBody 
   let opening = 0;
   const holeAtRim = roundOutline(atRim.opening, round.centre);
   let hole = holeAtRim ? { radius: holeAtRim.outer, inner: holeAtRim.inner } : null;
-  const steps = Math.max(4, Math.ceil((rim - lowest) / 1.5));
-  for (const z of [rim, ...Array.from({ length: steps }, (_, index) => lowest + ((rim - lowest) * index) / steps)]) {
+  for (const z of [rim, ...Array.from({ length: 4 }, (_, index) => lowest + ((rim - lowest) * index) / 4)]) {
     const level = z === rim ? atRim : sliceAt(z);
     const here = roundOutline(level.outline, round.centre);
     if (!here || Math.abs(here.outer - round.outer) > SCREW_ROUND || Math.abs(here.inner - round.inner) > SCREW_ROUND) return null;
@@ -2711,6 +2714,15 @@ function roundBody(sliceAt: LidSlicer, rim: number, lowest: number): (RoundBody 
     hole = holeAtRim && hole && holeHere && Math.abs(holeHere.outer - holeAtRim.outer) <= SCREW_ROUND && Math.abs(holeHere.inner - holeAtRim.inner) <= SCREW_ROUND
       ? { radius: Math.max(hole.radius, holeHere.outer), inner: Math.min(hole.inner, holeHere.inner) }
       : null;
+  }
+  // Between those heights only what is in the lid's way counts: a bead round the neck, or one round the opening for a
+  // plug. A groove or sunk lettering there takes the lid as well.
+  const steps = Math.ceil((rim - lowest) / ROUND_BODY_STEP);
+  for (let index = 1; steps > 4 && index < steps; index += 1) {
+    const level = sliceAt(lowest + ((rim - lowest) * index) / steps);
+    if (inside) {
+      if (hole && (!level.opening.length || nearestOnOutline(level.opening, round.centre).distance < hole.inner - ROUND_BODY_BEAD)) hole = null;
+    } else if (level.outline.some((contour) => contour.some(([x, y]) => Math.hypot(x - round.centre[0], y - round.centre[1]) > round.outer + ROUND_BODY_BEAD))) return null;
   }
   return { centre: round.centre, radius, inner, wall: inner - opening, hole };
 }
@@ -2758,7 +2770,7 @@ export function screwInPlan(sliceAt: LidSlicer, options: LidOptions, top: number
   const from = top - options.threadOffset - thread.height;
   const height = Math.round((options.threadOffset + thread.height) * 10) / 10;
   if (from < bottom + SCREW_FLOOR) return { error: { code: "screwTooLow", height } };
-  const body = roundBody(sliceAt, rim, from + 0.05);
+  const body = roundBody(sliceAt, rim, from + 0.05, true);
   if (!body) return { error: { code: "screwInNotRound" } };
   // The plug's end stays SCREW_FLOOR above a floor: below it, the opening is still there.
   if (!sliceAt(Math.max(from - SCREW_FLOOR, bottom + 0.01)).opening.length) return { error: { code: "screwInShallow", height } };

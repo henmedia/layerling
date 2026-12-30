@@ -170,6 +170,33 @@ describe("Audit gp46-20: standard threads, split caps, and feature-bearing walls
     }
   }, 20_000);
 
+  it("takes a neck with a groove at any height, and a screw-in lid with a bead on the outside", () => {
+    const { Manifold } = kernel;
+    const created: { delete?: () => void }[] = [];
+    const k = (s: Solid) => (created.push(s), s);
+    const code = (body: Solid, options: Partial<LidOptions>) => {
+      const result = lidForSolid(kernel, body, normalizeLidOptions(options));
+      if ("error" in result) return result.error.code;
+      created.push(result.lid, ...(result.screw?.thread ? [result.screw.thread] : []));
+      return "made";
+    };
+    try {
+      const minor = LID_THREAD_STANDARD_SPECS.gl45.minor;
+      const neck = k(makeNeck(minor, 40, 3));
+      const made = (options: Partial<LidOptions>, shape: (z: number) => Solid, heights: number[]) => heights.map((z) => code(shape(z), options));
+      const groove = (z: number) => {
+        const ring = k(k(Manifold.cylinder(1, minor, minor, 64)).subtract(k(Manifold.cylinder(1, minor / 2 - 0.5, minor / 2 - 0.5, 64))));
+        return k(neck.subtract(k(k(ring.rotate([-90, 0, 0])).translate([0, 40 - z - 0.5, 0]))));
+      };
+      // Between the four heights a neck was always looked at.
+      expect(made({ type: "screw", threadStandard: "gl45" }, groove, [2.6, 7.4, 12.2])).toEqual(["made", "made", "made"]);
+      const bead = (z: number) => k(makeNeck(60, 40, 3, { zFromTop: z, height: 0.6, out: 1 }));
+      expect(made({ type: "screwIn", threadTurns: 4 }, bead, [4.5, 7.5, 10.5])).toEqual(["made", "made", "made"]);
+    } finally {
+      disposeAll(created);
+    }
+  }, 20_000);
+
   it("clips split cap and both lids to the whole box outer walls across straight and non-straight walls", () => {
     const straight = dividedBox("straight");
     const rounded = dividedBox("rounded");
