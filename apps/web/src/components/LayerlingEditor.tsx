@@ -4392,7 +4392,8 @@ export function LayerlingEditor({
   const faceToolApplyRunRef = useRef(0);
   const supportRibApplyRunRef = useRef(0);
   const holePatternApplyRunRef = useRef(0);
-  const separateSketchRunRef = useRef(0);
+  /** Per body: two bodies taken apart at once are both wanted, the same one asked for twice only once. */
+  const separateSketchRunsRef = useRef(new Map<string, number>());
   const stencilBridgeApplyRunRef = useRef(0);
   const threadInsertTrianglesRef = useRef<ArrayLike<number> | null>(null);
   const holePatternSettingsRef = useRef<HolePatternSettings>(DEFAULT_HOLE_PATTERN);
@@ -22959,22 +22960,25 @@ export function LayerlingEditor({
       setNotice(t("status.historyViewBlocksEdits"));
       return;
     }
-    const run = (separateSketchRunRef.current += 1);
+    const runs = separateSketchRunsRef.current;
+    const run = (runs.get(target.id) ?? 0) + 1;
+    runs.set(target.id, run);
     const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("status.buildingSketch"), true);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([target]);
     void separateSketchBodyParts(target).then(
       (parts) => {
-        if (geometryAbortRef.current?.signal.aborted || separateSketchRunRef.current !== run || historyJumpRef.current !== sourceHistoryJump) return;
+        if (geometryAbortRef.current?.signal.aborted || runs.get(target.id) !== run) return;
         const current = shapesRef.current;
         if (parts.length <= 1) {
           setNotice("");
           return;
         }
-        // Another design opened, or the body changed while its outlines were built: they belong to the body as it was (round 35).
+        // Another design opened, an Undo or Redo, or the body changed while its outlines were built: they belong to the body
+        // as it was (round 35).
         const now = current.find((shape) => shape.id === target.id);
-        if (projectInfoRef.current.projectId !== sourceProjectId || !now || projectShapesFingerprint([now]) !== sourceFingerprint) {
+        if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !now || projectShapesFingerprint([now]) !== sourceFingerprint) {
           setNotice(t("threadInsert.status.changedWhile"));
           return;
         }
@@ -22991,8 +22995,7 @@ export function LayerlingEditor({
       (error) => {
         if (
           !geometryAbortRef.current?.signal.aborted
-          && separateSketchRunRef.current === run
-          && historyJumpRef.current === sourceHistoryJump
+          && runs.get(target.id) === run
           && projectInfoRef.current.projectId === sourceProjectId
         ) {
           setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
