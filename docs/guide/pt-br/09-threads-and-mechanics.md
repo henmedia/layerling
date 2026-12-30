@@ -518,7 +518,7 @@ O {{ui:shape.linearRail}} é um trilho em miniatura em tamanho real, MGN9 ou MGN
 
 ![Um trilho linear com o seu carro na biblioteca de formas.](shot:linear-rail)
 
-Arraste o carro ao longo do trilho; ele acompanha o trilho quando você o move ou gira. Desligue {{ui:linearRail.carriage}}, e ele fica ao lado do trilho como um corpo próprio, que você também pode usar sem trilho. C é o carro curto, H o longo.
+Arraste o carro ({{ui:shape.linearCarriage}}) ao longo do trilho; ele acompanha o trilho quando você o move ou gira. Desligue {{ui:linearRail.carriage}}, e ele fica ao lado do trilho como um corpo próprio, que você também pode usar sem trilho. C é o carro curto, H o longo.
 
 Transforme o trilho ou o carro em buraco e agrupe-o com a sua peça, e ele recorta o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço, e {{ui:stepperMotor.screwReach}} leva os furos dos parafusos através da sua peça: os do trilho para trás, os do carro para cima.
 

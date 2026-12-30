@@ -95,6 +95,8 @@ const LEANING = 0.9;
 const LEANING_DEPTH = 1.2;
 /** The thickest brace that is built, as a part of the legs' thickness. */
 const THICKEST_BRACE = 0.95;
+/** The second brace of a cross is this much of the first: two of the same size crossing touch along edges the kernel leaves open. */
+const CROSSING_BRACE = 0.98;
 const EPS = 1e-9;
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -216,7 +218,7 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
     const levels = Array.from({ length: bays + 1 }, (_, i) => end + bayHeight * i);
     legs.forEach((leg, side) => {
       const next = legs[(side + 1) % legs.length];
-      const brace = (a: Plan, y0: number, b: Plan, y1: number) => rods.push({ from: at(a, y0), to: at(b, y1), radius: braceRadius });
+      const brace = (a: Plan, y0: number, b: Plan, y1: number, radius = braceRadius) => rods.push({ from: at(a, y0), to: at(b, y1), radius });
       levels.forEach((y, level) => {
         if (s.towerBracing !== "zigzag" || level === 0 || level === bays) brace(leg, y, next, y);
         if (level === bays) return;
@@ -224,7 +226,7 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
         const falls = s.towerBracing === "zigzag" && level % 2 === 1;
         if (falls) brace(next, y, leg, above);
         else brace(leg, y, next, above);
-        if (s.towerBracing === "cross") brace(next, y, leg, above);
+        if (s.towerBracing === "cross") brace(next, y, leg, above, braceRadius * CROSSING_BRACE);
       });
     });
     if (part === "section") {

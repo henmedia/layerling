@@ -32,9 +32,11 @@ function rodPiece({ from, to, radius }: LatticeTowerRod): Piece {
   const across = upright ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0).cross(along).normalize();
   const third = along.clone().cross(across);
   const sides = sidesOf(radius);
-  // Half-step phase on non-upright braces keeps their bottom/top edges off the legs' flat end caps when towerEnd = 0,
-  // avoiding tangent non-manifold pinch edges in Manifold.union while upright legs keep exact ±radius extents.
-  const phase = upright ? 0 : 0.5;
+  // Upright legs keep their exact ±radius extents. A level brace is turned by half a step, which keeps its lowest and
+  // highest edge off the legs' flat ends where no bare leg is asked for; a slanted one by a part that is no simple
+  // fraction, so that no edge of it runs into an edge of the brace it crosses or meets. Either would leave bodies that
+  // only touch along an edge (measured over 224 towers: none left).
+  const phase = upright ? 0 : Math.abs(along.y) < 1e-9 ? 0.5 : 0.37;
   const ring = (middle: LatticeTowerRod["from"]) => Array.from({ length: sides }, (_, i): Point => {
     const turn = (2 * Math.PI * (i + phase)) / sides;
     const [c, s] = [radius * Math.cos(turn), radius * Math.sin(turn)];

@@ -2626,7 +2626,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "stencilBridges.unheldOne": "לא ניתן להגיע לחלק אחד ברוחב הזה.",
   "stencilBridges.replaced": "{count} הגשרים שנוצרו קודם מוחלפים.",
   "stencilBridges.replaced.two": "שני הגשרים ({count}) שנוצרו קודם מוחלפים.",
-  "stencilBridges.replacedOne": "הגשר האחד שנוצר קודם מוחלף.",
+  "stencilBridges.replacedOne": "הגשר שנוצר קודם מוחלף.",
   "stencilBridges.width": "רוחב הגשר",
   "stencilBridges.count": "גשרים לכל חלק",
   "stencilBridges.height": "גובה הגשר",

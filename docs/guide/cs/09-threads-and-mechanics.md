@@ -517,7 +517,7 @@ Udělejte z něj otvor a seskupte ho se svým dílem: vyřízne si vlastní mís
 
 ![Lineární kolejnice s vozíkem v knihovně tvarů.](shot:linear-rail)
 
-Táhněte vozík podél kolejnice; když kolejnici posunete nebo otočíte, jede s ní. Vypněte {{ui:linearRail.carriage}} a vozík se položí vedle kolejnice jako samostatné těleso, které lze použít i bez ní. C je krátký vozík, H dlouhý.
+Táhněte vozík ({{ui:shape.linearCarriage}}) podél kolejnice; když kolejnici posunete nebo otočíte, jede s ní. Vypněte {{ui:linearRail.carriage}} a vozík se položí vedle kolejnice jako samostatné těleso, které lze použít i bez ní. C je krátký vozík, H dlouhý.
 
 Udělejte z kolejnice nebo vozíku otvor a seskupte jej se svým dílem: vyřízne si vlastní místo. {{ui:stepperMotor.clearance}} přidá prostor a {{ui:stepperMotor.screwReach}} vede otvory pro šrouby dál vaším dílem: u kolejnice dozadu, u vozíku nahoru.
 

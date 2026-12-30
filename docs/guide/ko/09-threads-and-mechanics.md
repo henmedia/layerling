@@ -518,7 +518,7 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 
 ![도형 라이브러리의 리니어 레일과 캐리지.](shot:linear-rail)
 
-캐리지를 레일을 따라 드래그하세요. 레일을 옮기거나 돌리면 함께 움직입니다. {{ui:linearRail.carriage}}를 끄면 레일 옆에 독립된 바디로 놓이며, 레일 없이도 사용할 수 있습니다. C는 짧은 캐리지, H는 긴 캐리지입니다.
+캐리지({{ui:shape.linearCarriage}})를 레일을 따라 드래그하세요. 레일을 옮기거나 돌리면 함께 움직입니다. {{ui:linearRail.carriage}}를 끄면 레일 옆에 독립된 바디로 놓이며, 레일 없이도 사용할 수 있습니다. C는 짧은 캐리지, H는 긴 캐리지입니다.
 
 레일이나 캐리지를 구멍으로 만들어 부품과 그룹으로 묶으면 들어갈 자리를 잘라냅니다. {{ui:stepperMotor.clearance}}은 공간을 넓히고, {{ui:stepperMotor.screwReach}}는 나사 구멍을 부품 속으로 이어 줍니다. 레일은 뒤쪽으로, 캐리지는 위쪽으로 이어집니다.
 

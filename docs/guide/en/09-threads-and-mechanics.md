@@ -527,7 +527,7 @@ The {{ui:shape.linearRail}} is a miniature rail true to size, MGN9 or MGN12, and
 
 ![A linear rail with its carriage in the shape library.](shot:linear-rail)
 
-Drag the carriage along the rail; it goes with the rail when you move or turn that. Switch {{ui:linearRail.carriage}} off, and it lies beside the rail as a body of its own, which you can also use without a rail. C is the short carriage, H the long one.
+Drag the carriage ({{ui:shape.linearCarriage}}) along the rail; it goes with the rail when you move or turn that. Switch {{ui:linearRail.carriage}} off, and it lies beside the rail as a body of its own, which you can also use without a rail. C is the short carriage, H the long one.
 
 Make the rail or the carriage a hole and group it with your part, and it cuts its own place. {{ui:stepperMotor.clearance}} adds room, and {{ui:stepperMotor.screwReach}} takes the screw holes on through your part: the rail's behind it, the carriage's upwards.
 

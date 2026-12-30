@@ -518,7 +518,7 @@ A {{ui:shape.linearRail}} é uma calha em miniatura à escala real, MGN9 ou MGN1
 
 ![Uma calha linear com o seu carro na biblioteca de formas.](shot:linear-rail)
 
-Arrasta o carro ao longo da calha; acompanha a calha quando a moves ou rodas. Desliga {{ui:linearRail.carriage}}, e ele fica ao lado da calha como um corpo próprio, que também podes usar sem calha. C é o carro curto, H o comprido.
+Arrasta o carro ({{ui:shape.linearCarriage}}) ao longo da calha; acompanha a calha quando a moves ou rodas. Desliga {{ui:linearRail.carriage}}, e ele fica ao lado da calha como um corpo próprio, que também podes usar sem calha. C é o carro curto, H o comprido.
 
 Transforma a calha ou o carro numa forma de corte e agrupa-o com a tua peça, e abre o próprio lugar. {{ui:stepperMotor.clearance}} acrescenta espaço, e {{ui:stepperMotor.screwReach}} leva os furos dos parafusos através da tua peça: os da calha para trás, os do carro para cima.
 

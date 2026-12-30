@@ -517,7 +517,7 @@ Spremeni ga v luknjo in ga združi s svojim delom, pa si izreže svoj prostor. {
 
 ![Linearno vodilo z vozičkom v knjižnici oblik.](shot:linear-rail)
 
-Povleci voziček vzdolž vodila; ko vodilo premakneš ali zavrtiš, gre z njim. Izklopi {{ui:linearRail.carriage}} in voziček leži poleg vodila kot samostojno telo, ki ga lahko uporabiš tudi brez vodila. C je kratek voziček, H dolg.
+Povleci voziček ({{ui:shape.linearCarriage}}) vzdolž vodila; ko vodilo premakneš ali zavrtiš, gre z njim. Izklopi {{ui:linearRail.carriage}} in voziček leži poleg vodila kot samostojno telo, ki ga lahko uporabiš tudi brez vodila. C je kratek voziček, H dolg.
 
 Naredi iz vodila ali vozička luknjo in ga združi s svojim delom, pa izreže svoje mesto. {{ui:stepperMotor.clearance}} doda prostor, {{ui:stepperMotor.screwReach}} pa pelje luknje za vijake naprej skozi tvoj del: pri vodilu nazaj, pri vozičku navzgor.
 

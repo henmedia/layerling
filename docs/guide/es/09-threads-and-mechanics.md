@@ -518,7 +518,7 @@ El {{ui:shape.linearRail}} es un raíl en miniatura a tamaño real, MGN9 o MGN12
 
 ![Un raíl lineal con su carro en la biblioteca de formas.](shot:linear-rail)
 
-Arrastra el carro a lo largo del raíl; va con él cuando mueves o giras el raíl. Desactiva {{ui:linearRail.carriage}} y queda al lado del raíl como un cuerpo aparte, que también puedes usar sin raíl. C es el carro corto, H el largo.
+Arrastra el carro ({{ui:shape.linearCarriage}}) a lo largo del raíl; va con él cuando mueves o giras el raíl. Desactiva {{ui:linearRail.carriage}} y queda al lado del raíl como un cuerpo aparte, que también puedes usar sin raíl. C es el carro corto, H el largo.
 
 Convierte el raíl o el carro en orificio y agrúpalo con tu pieza, y corta su propio sitio. {{ui:stepperMotor.clearance}} añade espacio, y {{ui:stepperMotor.screwReach}} prolonga los agujeros de tornillo a través de tu pieza: los del raíl hacia atrás, los del carro hacia arriba.
 

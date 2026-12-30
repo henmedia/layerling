@@ -518,7 +518,7 @@ A 端平放在打印平台底部，B 端为弯头出口或直管顶部，C 端�
 
 ![形状库中的直线导轨及其滑块。](shot:linear-rail)
 
-沿导轨拖动滑块；移动或旋转导轨时，滑块会跟着走。关闭 {{ui:linearRail.carriage}}，滑块就会作为独立的物体放到导轨旁边，不用导轨也能使用。C 是短滑块，H 是长滑块。
+沿导轨拖动滑块（{{ui:shape.linearCarriage}}）；移动或旋转导轨时，滑块会跟着走。关闭 {{ui:linearRail.carriage}}，滑块就会作为独立的物体放到导轨旁边，不用导轨也能使用。C 是短滑块，H 是长滑块。
 
 把导轨或滑块设为孔，并与你的零件编组，它就会切出自己的位置。{{ui:stepperMotor.clearance}} 增加空间，{{ui:stepperMotor.screwReach}} 让螺丝孔继续穿过你的零件：导轨的向后，滑块的向上。
 

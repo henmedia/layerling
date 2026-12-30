@@ -527,7 +527,7 @@ Die {{ui:shape.linearRail}} ist eine Miniaturschiene in echter Größe, MGN9 ode
 
 ![Eine Linearschiene mit ihrem Wagen in der Formenbibliothek.](shot:linear-rail)
 
-Zieh den Wagen an der Schiene entlang; er geht mit, wenn du die Schiene verschiebst oder drehst. Schalte {{ui:linearRail.carriage}} aus, dann liegt er als eigener Körper neben der Schiene, den du auch ohne Schiene nutzen kannst. C ist der kurze Wagen, H der lange.
+Zieh den Wagen ({{ui:shape.linearCarriage}}) an der Schiene entlang; er geht mit, wenn du die Schiene verschiebst oder drehst. Schalte {{ui:linearRail.carriage}} aus, dann liegt er als eigener Körper neben der Schiene, den du auch ohne Schiene nutzen kannst. C ist der kurze Wagen, H der lange.
 
 Mach die Schiene oder den Wagen zum Loch und gruppiere sie mit deinem Teil, dann schneiden sie ihren Platz aus. {{ui:stepperMotor.clearance}} gibt mehr Raum, und {{ui:stepperMotor.screwReach}} führt die Schraubenlöcher durch dein Teil weiter: bei der Schiene nach hinten, beim Wagen nach oben.
 

@@ -518,7 +518,7 @@ Transformă-l în gaură și grupează-l cu piesa ta, iar el își taie locul. {
 
 ![O șină liniară cu căruciorul ei în biblioteca de forme.](shot:linear-rail)
 
-Trage căruciorul de-a lungul șinei; merge împreună cu șina când o muți sau o rotești. Oprește {{ui:linearRail.carriage}}, iar căruciorul stă lângă șină ca un corp separat, pe care îl poți folosi și fără șină. C este căruciorul scurt, H cel lung.
+Trage căruciorul ({{ui:shape.linearCarriage}}) de-a lungul șinei; merge împreună cu șina când o muți sau o rotești. Oprește {{ui:linearRail.carriage}}, iar căruciorul stă lângă șină ca un corp separat, pe care îl poți folosi și fără șină. C este căruciorul scurt, H cel lung.
 
 Transformă șina sau căruciorul în gaură și grupează-l cu piesa ta, iar el își taie locul. {{ui:stepperMotor.clearance}} adaugă spațiu, iar {{ui:stepperMotor.screwReach}} duce găurile pentru șuruburi mai departe prin piesa ta: ale șinei în spate, ale căruciorului în sus.
 

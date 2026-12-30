@@ -518,7 +518,7 @@ Jadikannya lubang dan kumpulkannya dengan bahagian anda, lalu ia memotong tempat
 
 ![Rel linear bersama gerabaknya dalam pustaka bentuk.](shot:linear-rail)
 
-Seret gerabak sepanjang rel; ia bergerak bersama rel apabila anda mengalihkan atau memutar rel itu. Matikan {{ui:linearRail.carriage}}, dan gerabak diletakkan di sebelah rel sebagai jasad tersendiri yang juga boleh digunakan tanpa rel. C ialah gerabak pendek, H yang panjang.
+Seret gerabak ({{ui:shape.linearCarriage}}) sepanjang rel; ia bergerak bersama rel apabila anda mengalihkan atau memutar rel itu. Matikan {{ui:linearRail.carriage}}, dan gerabak diletakkan di sebelah rel sebagai jasad tersendiri yang juga boleh digunakan tanpa rel. C ialah gerabak pendek, H yang panjang.
 
 Jadikan rel atau gerabak sebagai lubang dan kumpulkannya dengan bahagian anda, dan ia memotong tempatnya sendiri. {{ui:stepperMotor.clearance}} menambah ruang, dan {{ui:stepperMotor.screwReach}} meneruskan lubang skru melalui bahagian anda: lubang rel ke belakang, lubang gerabak ke atas.
 

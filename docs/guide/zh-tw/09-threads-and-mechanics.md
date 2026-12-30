@@ -518,7 +518,7 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 ![形狀庫中的線性滑軌及其滑塊。](shot:linear-rail)
 
-沿滑軌拖曳滑塊；移動或旋轉滑軌時，滑塊會跟著走。關閉 {{ui:linearRail.carriage}}，滑塊就會作為獨立的物體放到滑軌旁邊，不用滑軌也能使用。C 是短滑塊，H 是長滑塊。
+沿滑軌拖曳滑塊（{{ui:shape.linearCarriage}}）；移動或旋轉滑軌時，滑塊會跟著走。關閉 {{ui:linearRail.carriage}}，滑塊就會作為獨立的物體放到滑軌旁邊，不用滑軌也能使用。C 是短滑塊，H 是長滑塊。
 
 把滑軌或滑塊設為孔，並與你的零件群組，它就會切出自己的位置。{{ui:stepperMotor.clearance}} 增加空間，{{ui:stepperMotor.screwReach}} 讓螺絲孔繼續穿過你的零件：滑軌的向後，滑塊的向上。
 

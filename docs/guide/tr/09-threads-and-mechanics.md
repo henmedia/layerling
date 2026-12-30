@@ -518,7 +518,7 @@ Onu delik yapıp parçanızla gruplayın; kendi yerini açar. {{ui:stepperMotor.
 
 ![Şekil kitaplığında arabasıyla birlikte bir lineer ray.](shot:linear-rail)
 
-Arabayı ray boyunca sürükleyin; rayı taşıdığınızda veya döndürdüğünüzde onunla gider. {{ui:linearRail.carriage}} seçeneğini kapatın, araba rayın yanına ayrı bir gövde olarak konur ve ray olmadan da kullanılabilir. C kısa araba, H uzun olandır.
+Arabayı ({{ui:shape.linearCarriage}}) ray boyunca sürükleyin; rayı taşıdığınızda veya döndürdüğünüzde onunla gider. {{ui:linearRail.carriage}} seçeneğini kapatın, araba rayın yanına ayrı bir gövde olarak konur ve ray olmadan da kullanılabilir. C kısa araba, H uzun olandır.
 
 Rayı veya arabayı delik yapıp parçanızla gruplayın, kendi yerini açar. {{ui:stepperMotor.clearance}} yer ekler, {{ui:stepperMotor.screwReach}} ise vida deliklerini parçanızın içinden devam ettirir: rayınkileri arkaya, arabanınkileri yukarıya.
 

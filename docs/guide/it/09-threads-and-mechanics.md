@@ -519,7 +519,7 @@ La {{ui:shape.linearRail}} è una guida in miniatura in scala reale, MGN9 o MGN1
 
 ![Una guida lineare con il suo carrello nella libreria delle forme.](shot:linear-rail)
 
-Trascina il carrello lungo la guida; la segue quando la sposti o la ruoti. Disattiva {{ui:linearRail.carriage}} e il carrello finisce accanto alla guida come corpo a sé, che puoi usare anche senza guida. C è il carrello corto, H quello lungo.
+Trascina il carrello ({{ui:shape.linearCarriage}}) lungo la guida; la segue quando la sposti o la ruoti. Disattiva {{ui:linearRail.carriage}} e il carrello finisce accanto alla guida come corpo a sé, che puoi usare anche senza guida. C è il carrello corto, H quello lungo.
 
 Trasforma la guida o il carrello in un foro e raggruppalo con la tua parte: taglia il proprio posto. {{ui:stepperMotor.clearance}} aggiunge spazio, e {{ui:stepperMotor.screwReach}} prolunga i fori per le viti attraverso la tua parte: quelli della guida all'indietro, quelli del carrello verso l'alto.
 

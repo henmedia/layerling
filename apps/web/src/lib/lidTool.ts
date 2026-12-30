@@ -5441,14 +5441,14 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
   const made: Exclude<LidResult, { error: LidError }>[] = [usual];
   let kept: LidResult | null = null;
   try {
-    const before = lidFit(runtime, body, usual, seen);
+    const before = lidFit(body, usual, seen);
     if (lidFits(before)) return (kept = usual);
     const seenThen: LidSeen = { axis: null, buried: 0 };
     const followed = lidByWalls(runtime, body, given, tilt, whole, true, seenThen);
     // Said where the lid could not close; one that only grazes the wall is made as it always was.
     if ("error" in followed) return (kept = before.closed + before.open > LID_GRAZES ? followed : usual);
     made.push(followed);
-    return (kept = lidFitsBetter(lidFit(runtime, body, followed, seenThen), before) ? followed : usual);
+    return (kept = lidFitsBetter(lidFit(body, followed, seenThen), before) ? followed : usual);
   } catch (error) {
     noteManifoldFault(error);
     kept = null;
@@ -5477,7 +5477,7 @@ function lidMayFollowWalls(given: LidOptions) {
 }
 
 /** How a lid fits its body: parts of either that hang loose, and what of the lid lies in the body closed and as it opens, in mm³. */
-function lidFit(runtime: ManifoldToplevel, body: ManifoldSolid, result: Exclude<LidResult, { error: LidError }>, seen: LidSeen): LidFit {
+function lidFit(body: ManifoldSolid, result: Exclude<LidResult, { error: LidError }>, seen: LidSeen): LidFit {
   const created: { delete?: () => void }[] = [];
   const pieces = (solid: ManifoldSolid) => solid.decompose().map((piece) => keep(created, piece)).length;
   const shared = (a: ManifoldSolid, b: ManifoldSolid) => keep(created, a.intersect(b)).volume();

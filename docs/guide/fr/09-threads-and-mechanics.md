@@ -517,7 +517,7 @@ Le {{ui:shape.linearRail}} est un rail miniature en taille réelle, MGN9 ou MGN1
 
 ![Un rail linéaire avec son chariot dans la bibliothèque de formes.](shot:linear-rail)
 
-Faites glisser le chariot le long du rail ; il suit le rail quand vous le déplacez ou le tournez. Désactivez {{ui:linearRail.carriage}}, et il est posé à côté du rail comme un corps à part, que vous pouvez aussi utiliser sans rail. C est le chariot court, H le long.
+Faites glisser le chariot ({{ui:shape.linearCarriage}}) le long du rail ; il suit le rail quand vous le déplacez ou le tournez. Désactivez {{ui:linearRail.carriage}}, et il est posé à côté du rail comme un corps à part, que vous pouvez aussi utiliser sans rail. C est le chariot court, H le long.
 
 Faites du rail ou du chariot un trou et groupez-le avec votre pièce : il découpe sa place. {{ui:stepperMotor.clearance}} ajoute de l'espace, et {{ui:stepperMotor.screwReach}} prolonge les trous de vis à travers votre pièce : ceux du rail vers l'arrière, ceux du chariot vers le haut.
 

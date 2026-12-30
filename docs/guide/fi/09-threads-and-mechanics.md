@@ -518,7 +518,7 @@ Tee siitä reikä ja ryhmittele se osasi kanssa, niin se leikkaa oman paikkansa.
 
 ![Lineaarijohde vaunuineen muotokirjastossa.](shot:linear-rail)
 
-Vedä vaunua johdetta pitkin; se kulkee mukana, kun siirrät tai käännät johdetta. Kytke {{ui:linearRail.carriage}} pois, niin vaunu siirtyy johteen viereen omaksi kappaleekseen, jota voit käyttää myös ilman johdetta. C on lyhyt vaunu, H pitkä.
+Vedä vaunua ({{ui:shape.linearCarriage}}) johdetta pitkin; se kulkee mukana, kun siirrät tai käännät johdetta. Kytke {{ui:linearRail.carriage}} pois, niin vaunu siirtyy johteen viereen omaksi kappaleekseen, jota voit käyttää myös ilman johdetta. C on lyhyt vaunu, H pitkä.
 
 Tee johteesta tai vaunusta reikä ja ryhmitä se osasi kanssa, niin se leikkaa oman paikkansa. {{ui:stepperMotor.clearance}} lisää tilaa, ja {{ui:stepperMotor.screwReach}} jatkaa ruuvinreikiä osasi läpi: johteen taaksepäin, vaunun ylöspäin.
 

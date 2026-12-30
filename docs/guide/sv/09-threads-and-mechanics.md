@@ -518,7 +518,7 @@ Gör den till ett hål och gruppera den med din del, så skär den ut sin egen p
 
 ![En linjärskena med sin vagn i formbiblioteket.](shot:linear-rail)
 
-Dra vagnen längs skenan; den följer med när du flyttar eller vrider skenan. Stäng av {{ui:linearRail.carriage}}, så ligger den bredvid skenan som en egen kropp, som du också kan använda utan skena. C är den korta vagnen, H den långa.
+Dra vagnen ({{ui:shape.linearCarriage}}) längs skenan; den följer med när du flyttar eller vrider skenan. Stäng av {{ui:linearRail.carriage}}, så ligger den bredvid skenan som en egen kropp, som du också kan använda utan skena. C är den korta vagnen, H den långa.
 
 Gör skenan eller vagnen till ett hål och gruppera den med din del, så skär den ut sin egen plats. {{ui:stepperMotor.clearance}} ger extra plats, och {{ui:stepperMotor.screwReach}} för skruvhålen vidare genom din del: skenans bakåt, vagnens uppåt.
 

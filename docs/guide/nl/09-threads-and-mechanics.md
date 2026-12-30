@@ -517,7 +517,7 @@ De {{ui:shape.linearRail}} is een miniatuurrail op ware grootte, MGN9 of MGN12, 
 
 ![Een lineaire rail met zijn wagen in de vormenbibliotheek.](shot:linear-rail)
 
-Sleep de wagen langs de rail; hij gaat mee als je de rail verplaatst of draait. Zet {{ui:linearRail.carriage}} uit, dan ligt hij als eigen lichaam naast de rail, en je kunt hem ook zonder rail gebruiken. C is de korte wagen, H de lange.
+Sleep de wagen ({{ui:shape.linearCarriage}}) langs de rail; hij gaat mee als je de rail verplaatst of draait. Zet {{ui:linearRail.carriage}} uit, dan ligt hij als eigen lichaam naast de rail, en je kunt hem ook zonder rail gebruiken. C is de korte wagen, H de lange.
 
 Maak van de rail of de wagen een gat en groepeer die met je onderdeel, dan snijdt hij zijn eigen plek uit. {{ui:stepperMotor.clearance}} geeft extra ruimte, en {{ui:stepperMotor.screwReach}} laat de schroefgaten doorgaan door je onderdeel: die van de rail naar achteren, die van de wagen omhoog.
 

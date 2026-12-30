@@ -48,6 +48,30 @@ describe("the lattice tower's mesh", () => {
     for (const [value, wanted] of [[box.min.x, -width / 2], [box.max.x, width / 2], [box.min.z, -depth / 2], [box.max.z, depth / 2], [box.min.y, 0], [box.max.y, height]]) expect(value).toBeCloseTo(wanted, 3);
   });
 
+  it("has no bodies that only touch along an edge where braces cross", () => {
+    const touching = (fields: LatticeTowerFields) => {
+      const at = latticeTowerTriangles(fields);
+      const corner = (i: number) => [at[i], at[i + 1], at[i + 2]].map((value) => value.toFixed(4)).join(",");
+      const edges = new Map<string, number>();
+      for (let i = 0; i < at.length; i += 9) {
+        const corners = [corner(i), corner(i + 3), corner(i + 6)];
+        if (new Set(corners).size < 3) continue;
+        corners.forEach((from, j) => {
+          const key = [from, corners[(j + 1) % 3]].sort().join("|");
+          edges.set(key, (edges.get(key) ?? 0) + 1);
+        });
+      }
+      return [...edges.values()].filter((count) => count !== 2).length;
+    };
+    const cross = { towerPlan: "square", towerBracing: "cross", towerPin: 0 } as const;
+    for (const fields of [
+      { ...cross, towerPart: "top", towerFace: 60, towerLeg: 3, towerBrace: 3, towerHeight: 60, towerBay: 15, towerEnd: 0 },
+      { ...cross, towerPart: "section", towerFace: 60, towerLeg: 3, towerBrace: 3, towerHeight: 100, towerBay: 30, towerEnd: 5 },
+      { ...cross, towerPart: "section", towerPlan: "triangle", towerFace: 30, towerLeg: 2, towerBrace: 1.5, towerHeight: 50, towerBay: 15, towerEnd: 5 },
+      { ...cross, towerPart: "section", towerPlan: "triangle", towerFace: 60, towerLeg: 4, towerBrace: 3, towerHeight: 120, towerBay: 25, towerEnd: 0 },
+    ] as LatticeTowerFields[]) expect(touching(fields), JSON.stringify(fields)).toBe(0);
+  });
+
   it("stretches with its box", () => {
     const { width, depth, height } = latticeTowerNaturalSize({});
     const volume = (fields: Parameters<typeof latticeTowerTriangles>[0]) => solidOf(latticeTowerTriangles(fields)).volume();

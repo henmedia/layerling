@@ -520,7 +520,7 @@ A {{ui:shape.linearRail}} valós méretű miniatűr sín, MGN9 vagy MGN12, és a
 
 ![Lineáris sín a kocsijával az alakzatkönyvtárban.](shot:linear-rail)
 
-Húzd a kocsit a sín mentén; ha a sínt elmozdítod vagy elforgatod, vele megy. Kapcsold ki ezt: {{ui:linearRail.carriage}}, és önálló testként a sín mellé kerül, így sín nélkül is használhatod. A C a rövid kocsi, a H a hosszú.
+Húzd a kocsit ({{ui:shape.linearCarriage}}) a sín mentén; ha a sínt elmozdítod vagy elforgatod, vele megy. Kapcsold ki ezt: {{ui:linearRail.carriage}}, és önálló testként a sín mellé kerül, így sín nélkül is használhatod. A C a rövid kocsi, a H a hosszú.
 
 Tedd lyukká a sínt vagy a kocsit, és csoportosítsd az alkatrészeddel: kivágja a saját helyét. A(z) {{ui:stepperMotor.clearance}} többlethelyet ad, a(z) {{ui:stepperMotor.screwReach}} pedig továbbviszi a csavarfuratokat az alkatrészeden át: a sínét hátrafelé, a kocsiét felfelé.
 

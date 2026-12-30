@@ -5093,11 +5093,14 @@ export async function recoverReadableLylProject(
       const rawAssets = raw && typeof raw === "object" && Array.isArray((raw as { assets?: unknown }).assets)
         ? (raw as { assets: unknown[] }).assets
         : [];
+      // A corrupt entry several assets name is tried once: each try reads the archive's directory again.
+      const tried = new Set<string>();
       for (const entry of rawAssets) {
         const entryPath = entry && typeof entry === "object" && typeof (entry as { path?: unknown }).path === "string"
           ? (entry as { path: string }).path
           : null;
-        if (!entryPath || !safeArchivePath(entryPath) || files[entryPath]) continue;
+        if (!entryPath || !safeArchivePath(entryPath) || files[entryPath] || tried.has(entryPath)) continue;
+        tried.add(entryPath);
         try {
           const single = await unzipOnly(bytes, new Set([entryPath]));
           if (single[entryPath] instanceof Uint8Array) files[entryPath] = single[entryPath];

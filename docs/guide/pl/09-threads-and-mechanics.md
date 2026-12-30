@@ -526,7 +526,7 @@ Zrób z niego otwór i zgrupuj go ze swoją częścią, a wytnie sobie miejsce. 
 
 ![Szyna liniowa z wózkiem w bibliotece kształtów.](shot:linear-rail)
 
-Przeciągaj wózek wzdłuż szyny; idzie razem z nią, gdy ją przesuwasz lub obracasz. Wyłącz {{ui:linearRail.carriage}}, a wózek wyląduje obok szyny jako osobna bryła, której możesz użyć także bez szyny. C to krótki wózek, H długi.
+Przeciągaj wózek ({{ui:shape.linearCarriage}}) wzdłuż szyny; idzie razem z nią, gdy ją przesuwasz lub obracasz. Wyłącz {{ui:linearRail.carriage}}, a wózek wyląduje obok szyny jako osobna bryła, której możesz użyć także bez szyny. C to krótki wózek, H długi.
 
 Zrób z szyny lub wózka otwór i zgrupuj go ze swoją częścią, a wytnie swoje miejsce. {{ui:stepperMotor.clearance}} dodaje miejsca, a {{ui:stepperMotor.screwReach}} prowadzi otwory na śruby dalej przez Twoją część: w szynie do tyłu, w wózku w górę.
 

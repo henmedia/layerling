@@ -518,7 +518,7 @@ Gjør den til et hull og grupper den med delen din, så skjærer den ut sin egen
 
 ![En lineærskinne med vognen sin i formbiblioteket.](shot:linear-rail)
 
-Dra vognen langs skinnen; den følger med når du flytter eller dreier skinnen. Slå av {{ui:linearRail.carriage}}, så ligger den ved siden av skinnen som en egen kropp, som du også kan bruke uten skinne. C er den korte vognen, H den lange.
+Dra vognen ({{ui:shape.linearCarriage}}) langs skinnen; den følger med når du flytter eller dreier skinnen. Slå av {{ui:linearRail.carriage}}, så ligger den ved siden av skinnen som en egen kropp, som du også kan bruke uten skinne. C er den korte vognen, H den lange.
 
 Gjør skinnen eller vognen til et hull og grupper den med delen din, så skjærer den ut sin egen plass. {{ui:stepperMotor.clearance}} gir ekstra plass, og {{ui:stepperMotor.screwReach}} fører skruehullene videre gjennom delen din: skinnens bakover, vognens oppover.
 

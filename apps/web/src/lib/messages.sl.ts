@@ -8899,7 +8899,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "stencilBridges.replaced.one": "Prejšnji {count} mostiček bo zamenjan.",
   "stencilBridges.replaced.two": "Prejšnja {count} mostička bosta zamenjana.",
   "stencilBridges.replaced.few": "Prejšnji {count} mostički bodo zamenjani.",
-  "stencilBridges.replacedOne": "Prejšnji 1 mostiček bo zamenjan.",
+  "stencilBridges.replacedOne": "Prejšnji mostiček bo zamenjan.",
   "stencilBridges.width": "Širina mostička",
   "stencilBridges.count": "Mostički na del",
   "stencilBridges.height": "Višina mostičkov",
