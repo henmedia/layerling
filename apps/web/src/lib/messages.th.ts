@@ -2761,6 +2761,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "ไม่มีอะไรเปลี่ยนแปลง ชิ้นงานยังคงเหมือนเดิม",
   "status.sketchOpenEndsMarked": "เส้นขอบเปิดอยู่ที่ {count} จุดที่วงด้วยสีแดง",
   "status.sketchJunctions": "ยังไม่ได้สร้าง: ที่ {count} จุดที่วงด้วยสีแดง มีเส้นตั้งแต่สามเส้นขึ้นไปมาบรรจบกัน และ layerling บอกไม่ได้ว่าเส้นไหนเป็นเส้นขอบ ลบเส้นที่ไม่ต้องการตรงนั้น",
+  "status.sketchCrossings": "ยังไม่ได้สร้าง: เส้นขอบตัดกันเองที่จุดที่วงด้วยสีแดง ({count}) ลากเส้นแยกออกจากกันตรงนั้น",
   "status.sketchLinesLeftOut": "เส้นที่ไม่อยู่ในเส้นขอบปิดใด ๆ ถูกตัดออกจากชิ้นงาน: {count}",
   "status.sketchEmptiedBodyRemoved": "สเก็ตช์ว่างเปล่า จึงลบชิ้นงานของมันออก เลิกทำจะนำกลับมา",
   "status.sketchEmptyClosed": "ปิดสเก็ตช์ว่างแล้ว",

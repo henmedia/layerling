@@ -2941,6 +2941,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.sketchUnchanged": "Ничего не изменено, тело остаётся как есть.",
   "status.sketchOpenEndsMarked": "Контур разомкнут в {count} точках, обведённых красным.",
   "status.sketchJunctions": "Не построено: в точках, обведённых красным (их {count}), сходятся три линии или больше, и layerling не может понять, какие из них образуют контур. Удалите там лишние линии.",
+  "status.sketchCrossings": "Не построено: контур пересекает сам себя в местах, обведённых красным ({count}). Разведите там линии в стороны.",
   "status.sketchLinesLeftOut": "Линии вне замкнутого контура, не вошедшие в тело: {count}.",
   "status.sketchEmptiedBodyRemoved": "Эскиз был пуст, поэтому его тело удалено. Отмена вернёт его.",
   "status.sketchEmptyClosed": "Пустой эскиз закрыт",

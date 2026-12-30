@@ -312,6 +312,9 @@ export function parseMcpSketchProfile(
     if (problems.ambiguous.length > 0) {
       throw new Error("sketchProfile has ambiguous junctions where three or more segments meet; outlines must form clean closed loops");
     }
+    if (problems.crossings?.length) {
+      throw new Error("sketchProfile contains a self-crossing outline; remove the crossing so each outline forms a simple closed loop");
+    }
     const openPaths = paths.filter((path) => !path.closed);
     if (openPaths.length > 0) {
       throw new Error("sketchProfile contains an open outline that does not close into a loop. Close every outline or pass stroke to build open lines with a width.");

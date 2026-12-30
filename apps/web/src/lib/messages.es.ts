@@ -2854,6 +2854,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "No ha cambiado nada, el cuerpo se queda como está.",
   "status.sketchOpenEndsMarked": "El contorno está abierto en los {count} puntos rodeados en rojo.",
   "status.sketchJunctions": "No se ha construido: en los {count} puntos rodeados en rojo se juntan tres o más líneas, y layerling no puede saber cuáles forman el contorno. Borra allí las líneas que no necesites.",
+  "status.sketchCrossings": "No se ha construido: un contorno se cruza consigo mismo en los puntos rodeados en rojo ({count}). Separa allí las líneas.",
   "status.sketchLinesLeftOut": "Líneas fuera de un contorno cerrado, no incluidas en el cuerpo: {count}.",
   "status.sketchEmptiedBodyRemoved": "El boceto estaba vacío, así que se ha quitado su cuerpo. Deshacer lo recupera.",
   "status.sketchEmptyClosed": "Boceto vacío cerrado",

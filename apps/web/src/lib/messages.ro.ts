@@ -2829,6 +2829,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.sketchUnchanged": "Nu s-a schimbat nimic, corpul rămâne așa cum este.",
   "status.sketchOpenEndsMarked": "Conturul este deschis în punctele încercuite cu roșu ({count}).",
   "status.sketchJunctions": "Nu s-a construit: în punctele încercuite cu roșu ({count}) se întâlnesc trei sau mai multe linii, iar layerling nu poate spune care dintre ele formează conturul. Șterge liniile de care nu ai nevoie acolo.",
+  "status.sketchCrossings": "Nu s-a construit: un contur se intersectează cu el însuși în locurile încercuite cu roșu ({count}). Trage liniile separat acolo.",
   "status.sketchLinesLeftOut": "Linii care nu fac parte din niciun contur închis, lăsate în afara corpului: {count}.",
   "status.sketchEmptiedBodyRemoved": "Schița era goală, așa că i-a fost eliminat corpul. Anulează îl readuce.",
   "status.sketchEmptyClosed": "Schița goală a fost închisă",

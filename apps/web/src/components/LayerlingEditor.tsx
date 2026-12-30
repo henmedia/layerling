@@ -9519,6 +9519,11 @@ export function LayerlingEditor({
       setNotice(t("status.sketchJunctions", { count: problems.ambiguous.length }), true);
       return;
     }
+    if (problems.crossings?.length) {
+      setSketchOpenEnds({ profile: sketchProfile, points: problems.crossings });
+      setNotice(t("status.sketchCrossings", { count: problems.crossings.length }), true);
+      return;
+    }
     // The open ends of an outline that should have been closed: marked in the sketch, and said in the message.
     const markOpenEnds = (message: string) => {
       const ends = sketchOperation === "sweep" || sketchProfile.stroke ? [] : openEndPoints(sketchProfile);

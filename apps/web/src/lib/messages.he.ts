@@ -2834,6 +2834,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.sketchUnchanged": "לא השתנה דבר, הגוף נשאר כפי שהוא.",
   "status.sketchOpenEndsMarked": "המתאר פתוח ב-{count} הנקודות המוקפות באדום.",
   "status.sketchJunctions": "לא נבנה: ב-{count} הנקודות המוקפות באדום נפגשים שלושה קווים או יותר, ו-layerling לא יכול לדעת אילו מהם יוצרים את המתאר. מחקו את הקווים שאינכם צריכים שם.",
+  "status.sketchCrossings": "לא נבנה: מתאר חוצה את עצמו במקומות המוקפים באדום ({count}). גררו שם את הקווים זה מזה.",
   "status.sketchLinesLeftOut": "קווים שאינם על אף מתאר סגור, הושארו מחוץ לגוף: {count}.",
   "status.sketchEmptiedBodyRemoved": "הסקיצה הייתה ריקה, ולכן הגוף שלה הוסר. ביטול הפעולה מחזיר אותו.",
   "status.sketchEmptyClosed": "סקיצה ריקה נסגרה",

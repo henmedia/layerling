@@ -2761,6 +2761,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Hiçbir şey değişmedi, gövde olduğu gibi kalır.",
   "status.sketchOpenEndsMarked": "Dış hat, kırmızı halkayla işaretlenen {count} noktada açık.",
   "status.sketchJunctions": "Oluşturulmadı: kırmızı halkayla işaretlenen {count} noktada üç veya daha fazla çizgi birleşiyor ve layerling hangilerinin dış hattı oluşturduğunu belirleyemiyor. Oradaki gereksiz çizgileri silin.",
+  "status.sketchCrossings": "Oluşturulmadı: bir dış hat kırmızı halkayla işaretlenen yerlerde ({count}) kendi kendisiyle kesişiyor. Oradaki çizgileri birbirinden ayırın.",
   "status.sketchLinesLeftOut": "Kapalı bir dış hat üzerinde olmayan ve gövde dışında bırakılan çizgiler: {count}.",
   "status.sketchEmptiedBodyRemoved": "Eskiz boş olduğundan gövdesi kaldırıldı. Geri al komutu geri getirir.",
   "status.sketchEmptyClosed": "Boş eskiz kapatıldı",

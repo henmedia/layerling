@@ -2773,6 +2773,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.sketchUnchanged": "Nichts geändert, der Körper bleibt, wie er ist.",
   "status.sketchOpenEndsMarked": "Der Umriss ist an den {count} rot umringten Punkten offen.",
   "status.sketchJunctions": "Nicht gebaut: An den {count} rot eingekreisten Punkten treffen sich drei oder mehr Linien, und layerling kann nicht erkennen, welche davon den Umriss bilden. Lösche dort die Linien, die du nicht brauchst.",
+  "status.sketchCrossings": "Nicht gebaut: Ein Umriss kreuzt sich selbst an den rot eingekreisten Stellen ({count}). Zieh die Linien dort auseinander.",
   "status.sketchLinesLeftOut": "Linien ohne geschlossenen Umriss, nicht im Körper: {count}.",
   "status.sketchEmptiedBodyRemoved": "Die Skizze war leer, deshalb wurde ihr Körper entfernt. Rückgängig holt ihn zurück.",
   "status.sketchEmptyClosed": "Leere Skizze geschlossen",

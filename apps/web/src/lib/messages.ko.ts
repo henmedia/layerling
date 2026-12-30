@@ -2761,6 +2761,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "변경 사항이 없어 바디가 그대로 유지됩니다.",
   "status.sketchOpenEndsMarked": "빨간색 링으로 표시된 {count}곳에서 윤곽선이 열려 있습니다.",
   "status.sketchJunctions": "생성되지 않았습니다. 빨간색 링으로 표시된 {count}곳에서 선이 3개 이상 만나 layerling이 어느 선으로 윤곽선을 이룰지 판단할 수 없습니다. 불필요한 선을 삭제하세요.",
+  "status.sketchCrossings": "생성되지 않았습니다: 빨간 원으로 표시된 곳({count})에서 윤곽이 스스로 교차합니다. 그곳의 선을 서로 떼어 놓으세요.",
   "status.sketchLinesLeftOut": "닫힌 윤곽선을 이루지 않아 바디에서 제외된 선: {count}개.",
   "status.sketchEmptiedBodyRemoved": "스케치가 비어 있어 해당 바디가 제거되었습니다. 실행 취소로 되돌릴 수 있습니다.",
   "status.sketchEmptyClosed": "빈 스케치를 닫았습니다",

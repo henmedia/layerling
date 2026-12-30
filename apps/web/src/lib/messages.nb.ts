@@ -2761,6 +2761,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Ingenting er endret, legemet blir som det er.",
   "status.sketchOpenEndsMarked": "Omrisset er åpent ved de {count} punktene med rød ring.",
   "status.sketchJunctions": "Ikke bygget: ved de {count} punktene med rød ring møtes tre eller flere linjer, og layerling kan ikke avgjøre hvilke av dem som danner omrisset. Slett linjene du ikke trenger der.",
+  "status.sketchCrossings": "Ikke bygget: et omriss krysser seg selv ved de rødmerkede stedene ({count}). Dra linjene fra hverandre der.",
   "status.sketchLinesLeftOut": "Linjer utenfor noe lukket omriss, utelatt fra legemet: {count}.",
   "status.sketchEmptiedBodyRemoved": "Skissen var tom, så legemet ble fjernet. Angre henter det tilbake.",
   "status.sketchEmptyClosed": "Tom skisse lukket",

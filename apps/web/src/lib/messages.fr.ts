@@ -2763,6 +2763,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Rien n'a changé, le corps reste tel quel.",
   "status.sketchOpenEndsMarked": "Le contour est ouvert aux {count} points entourés en rouge.",
   "status.sketchJunctions": "Rien n'a été construit : aux {count} points entourés de rouge, trois lignes ou plus se rejoignent, et layerling ne peut pas savoir lesquelles forment le contour. Supprimez-y les lignes inutiles.",
+  "status.sketchCrossings": "Rien n'a été construit : un contour se croise lui-même aux endroits entourés de rouge ({count}). Écartez-y les lignes.",
   "status.sketchLinesLeftOut": "Lignes hors d'un contour fermé, absentes du corps : {count}.",
   "status.sketchEmptiedBodyRemoved": "L’esquisse était vide, son corps a donc été retiré. Annuler le ramène.",
   "status.sketchEmptyClosed": "Esquisse vide fermée",

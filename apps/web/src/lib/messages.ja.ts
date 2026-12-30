@@ -2769,6 +2769,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "変更はありません。ボディはそのままです。",
   "status.sketchOpenEndsMarked": "赤い丸で囲んだ{count}か所で輪郭が開いています。",
   "status.sketchJunctions": "作成できませんでした：赤い丸で囲んだ{count}か所で3本以上の線が集まっており、どれが輪郭になるかlayerlingが判断できません。そこでいらない線を削除してください。",
+  "status.sketchCrossings": "生成されませんでした：赤丸で示した箇所（{count}）で輪郭が自分自身と交差しています。そこで線を離してください。",
   "status.sketchLinesLeftOut": "閉じた輪郭になっていないため、ボディからのぞいた線：{count}本。",
   "status.sketchEmptiedBodyRemoved": "スケッチが空になったため、そのボディを削除しました。「元に戻す」でもどせます。",
   "status.sketchEmptyClosed": "空のスケッチを閉じました",

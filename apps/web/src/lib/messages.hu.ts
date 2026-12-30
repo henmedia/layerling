@@ -2767,6 +2767,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Semmi sem változott, a test marad, ahogy van.",
   "status.sketchOpenEndsMarked": "A körvonal nyitott a pirossal bekarikázott {count} ponton.",
   "status.sketchJunctions": "Nem jött létre: a pirossal bekarikázott {count} ponton három vagy több vonal találkozik, így a layerling nem tudja megállapítani, melyek alkotják a körvonalat. Töröld ott a felesleges vonalakat.",
+  "status.sketchCrossings": "Nem jött létre: egy körvonal önmagát metszi a pirossal bekarikázott helyeken ({count}). Húzd ott szét a vonalakat.",
   "status.sketchLinesLeftOut": "Zárt körvonalon kívüli, a testből kihagyott vonalak: {count}.",
   "status.sketchEmptiedBodyRemoved": "A vázlat üres volt, ezért a testét eltávolítottuk. A Visszavonás visszahozza.",
   "status.sketchEmptyClosed": "Üres vázlat bezárva",

@@ -2930,6 +2930,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.sketchUnchanged": "Нічого не змінено, тіло залишається таким, як є.",
   "status.sketchOpenEndsMarked": "Контур незамкнений у точках, обведених червоним: {count}.",
   "status.sketchJunctions": "Не побудовано: у точках, обведених червоним ({count}), сходяться три або більше ліній, і layerling не може визначити, які з них утворюють контур. Видаліть там зайві лінії.",
+  "status.sketchCrossings": "Не побудовано: контур перетинає сам себе в місцях, обведених червоним ({count}). Розведіть там лінії в боки.",
   "status.sketchLinesLeftOut": "Лінії поза замкненими контурами, не включені до тіла: {count}.",
   "status.sketchEmptiedBodyRemoved": "Ескіз був порожній, тому його тіло видалено. «Скасувати» повертає його.",
   "status.sketchEmptyClosed": "Порожній ескіз закрито",

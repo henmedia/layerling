@@ -2761,6 +2761,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Nada mudou, o corpo fica como está.",
   "status.sketchOpenEndsMarked": "O contorno está aberto nos {count} pontos assinalados a vermelho.",
   "status.sketchJunctions": "Não construído: nos {count} pontos assinalados a vermelho, três ou mais linhas encontram-se e o layerling não consegue distinguir quais formam o contorno. Elimina aí as linhas de que não precisas.",
+  "status.sketchCrossings": "Não construído: um contorno cruza-se consigo próprio nos pontos assinalados a vermelho ({count}). Afasta as linhas aí.",
   "status.sketchLinesLeftOut": "Linhas sem contorno fechado, deixadas de fora do corpo: {count}.",
   "status.sketchEmptiedBodyRemoved": "O esboço estava vazio, pelo que o respetivo corpo foi removido. Anular volta a trazê-lo.",
   "status.sketchEmptyClosed": "Esboço vazio fechado",

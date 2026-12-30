@@ -3038,6 +3038,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.sketchUnchanged": "لم يتغير شيء، ويبقى الجسم كما هو.",
   "status.sketchOpenEndsMarked": "المحيط مفتوح عند النقاط الـ{count} المحاطة بالأحمر.",
   "status.sketchJunctions": "لم يُبنَ الجسم: عند النقاط المحاطة بالأحمر وعددها {count} تلتقي ثلاثة خطوط أو أكثر، ولا يستطيع layerling معرفة أيها يشكل المحيط. احذف هناك الخطوط التي لا تحتاجها.",
+  "status.sketchCrossings": "لم يُبنَ الجسم: يتقاطع أحد المحيطات مع نفسه عند المواضع المحاطة بالأحمر ({count}). اسحب الخطوط بعيدًا عن بعضها هناك.",
   "status.sketchLinesLeftOut": "خطوط ليست ضمن محيط مغلق ولم تدخل في الجسم: {count}.",
   "status.sketchEmptiedBodyRemoved": "كان الرسم فارغًا، لذلك أزيل جسمه. التراجع يعيده.",
   "status.sketchEmptyClosed": "تم إغلاق الرسم الفارغ",

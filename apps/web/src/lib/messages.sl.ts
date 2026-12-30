@@ -2069,6 +2069,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.sketchUnchanged": "Nič se ni spremenilo, telo ostane, kakršno je.",
   "status.sketchOpenEndsMarked": "Obris je odprt pri {count} rdeče obkroženih točkah.",
   "status.sketchJunctions": "Ni zgrajeno: v rdeče obkroženih točkah (število: {count}) se stikajo tri ali več črt in layerling ne ve, katere tvorijo obris. Tam izbriši črte, ki jih ne potrebuješ.",
+  "status.sketchCrossings": "Ni zgrajeno: obris se križa sam s seboj na rdeče obkroženih mestih ({count}). Tam povleci črte narazen.",
   "status.sketchLinesLeftOut": "Črte zunaj sklenjenega obrisa, ki niso v telesu: {count}.",
   "status.sketchEmptiedBodyRemoved": "Skica je bila prazna, zato je bilo njeno telo odstranjeno. Razveljavi ga vrne.",
   "status.sketchEmptyClosed": "Prazna skica zaprta",

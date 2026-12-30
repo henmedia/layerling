@@ -3066,6 +3066,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.sketchUnchanged": "Nic se nezměnilo, těleso zůstává, jak je.",
   "status.sketchOpenEndsMarked": "Obrys je otevřený v {count} červeně zakroužkovaných bodech.",
   "status.sketchJunctions": "Nevytvořeno: v červeně zakroužkovaných bodech (počet: {count}) se setkávají tři nebo více čar a layerling nepozná, které z nich tvoří obrys. Smažte tam čáry, které nepotřebujete.",
+  "status.sketchCrossings": "Nevytvořeno: obrys se kříží sám se sebou v červeně zakroužkovaných místech ({count}). Odtáhněte tam čáry od sebe.",
   "status.sketchLinesLeftOut": "Čáry mimo uzavřený obrys, v tělese chybí: {count}.",
   "status.sketchEmptiedBodyRemoved": "Náčrt byl prázdný, proto bylo jeho těleso odstraněno. Zpět ho vrátí.",
   "status.sketchEmptyClosed": "Prázdný náčrt zavřen",

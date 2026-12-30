@@ -2767,6 +2767,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Nada mudou, o sólido fica como está.",
   "status.sketchOpenEndsMarked": "O contorno está aberto nos {count} pontos circulados em vermelho.",
   "status.sketchJunctions": "Não construído: nos {count} pontos circulados em vermelho, três ou mais linhas se encontram, e o layerling não sabe dizer quais delas formam o contorno. Exclua as linhas que não precisa ali.",
+  "status.sketchCrossings": "Não construído: um contorno cruza a si mesmo nos pontos circulados em vermelho ({count}). Afaste as linhas ali.",
   "status.sketchLinesLeftOut": "Linhas fora de um contorno fechado, deixadas de fora do sólido: {count}.",
   "status.sketchEmptiedBodyRemoved": "O esboço estava vazio, então o sólido dele foi removido. Desfazer o traz de volta.",
   "status.sketchEmptyClosed": "Esboço vazio fechado",

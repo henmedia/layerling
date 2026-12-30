@@ -3574,6 +3574,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Intet er ændret, formen bliver, som den er.",
   "status.sketchOpenEndsMarked": "Omridset er åbent ved de {count} punkter med rød ring.",
   "status.sketchJunctions": "Ikke bygget: i de {count} punkter med rød ring mødes tre eller flere linjer, og layerling kan ikke se, hvilke af dem der danner omridset. Slet dér de linjer, du ikke skal bruge.",
+  "status.sketchCrossings": "Ikke bygget: et omrids krydser sig selv ved de rødmarkerede steder ({count}). Træk linjerne fra hinanden dér.",
   "status.sketchLinesLeftOut": "Linjer uden for et lukket omrids, ikke med i legemet: {count}.",
   "status.sketchEmptiedBodyRemoved": "Skitsen var tom, så dens legeme blev fjernet. Fortryd henter den tilbage.",
   "status.sketchEmptyClosed": "Tom skitse lukket",

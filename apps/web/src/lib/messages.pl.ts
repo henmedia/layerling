@@ -2860,6 +2860,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.sketchUnchanged": "Nic się nie zmieniło, bryła pozostaje bez zmian.",
   "status.sketchOpenEndsMarked": "Obrys jest otwarty w {count} punktach zakreślonych na czerwono.",
   "status.sketchJunctions": "Nie zbudowano: w punktach zakreślonych na czerwono (liczba: {count}) spotykają się trzy lub więcej linii i layerling nie wie, które z nich tworzą obrys. Usuń tam niepotrzebne linie.",
+  "status.sketchCrossings": "Nie zbudowano: obrys przecina sam siebie w miejscach otoczonych czerwonym kółkiem ({count}). Rozsuń tam linie.",
   "status.sketchLinesLeftOut": "Linie spoza zamkniętego obrysu, pominięte w bryle: {count}.",
   "status.sketchEmptiedBodyRemoved": "Szkic był pusty, więc jego bryła została usunięta. Cofnij ją przywraca.",
   "status.sketchEmptyClosed": "Zamknięto pusty szkic",

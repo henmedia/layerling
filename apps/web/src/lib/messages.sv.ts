@@ -2846,6 +2846,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Inget har ändrats, kroppen förblir som den är.",
   "status.sketchOpenEndsMarked": "Konturen är öppen vid de {count} punkter som är inringade i rött.",
   "status.sketchJunctions": "Inte byggd: i de {count} rödmarkerade punkterna möts tre eller fler linjer, och layerling kan inte se vilka som bildar konturen. Ta bort linjerna du inte behöver där.",
+  "status.sketchCrossings": "Inte byggd: en kontur korsar sig själv vid de rödmarkerade ställena ({count}). Dra isär linjerna där.",
   "status.sketchLinesLeftOut": "Linjer utanför en sluten kontur, inte med i kroppen: {count}.",
   "status.sketchEmptiedBodyRemoved": "Skissen var tom, så dess kropp togs bort. Ångra hämtar tillbaka den.",
   "status.sketchEmptyClosed": "Tom skiss stängd",

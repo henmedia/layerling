@@ -2761,6 +2761,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Tiada apa-apa berubah, badan kekal seperti sedia ada.",
   "status.sketchOpenEndsMarked": "Garisan luar terbuka pada {count} titik yang dilingkari merah.",
   "status.sketchJunctions": "Tidak dapat dibina: pada {count} titik yang dilingkari merah, tiga atau lebih garisan bertemu dan layerling tidak dapat menentukan garisan yang membentuk garis luar. Padamkan garisan yang tidak diperlukan di situ.",
+  "status.sketchCrossings": "Tidak dibina: satu garis luar bersilang dengan dirinya sendiri di tempat yang dibulatkan merah ({count}). Tarik garisan berjauhan di situ.",
   "status.sketchLinesLeftOut": "Garisan yang tidak membentuk garis luar tertutup tidak dimasukkan ke dalam badan: {count}.",
   "status.sketchEmptiedBodyRemoved": "Lakaran kosong, jadi badannya telah dibuang. Buat asal untuk memulihkannya.",
   "status.sketchEmptyClosed": "Lakaran kosong ditutup",

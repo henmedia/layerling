@@ -2774,6 +2774,7 @@ export const MESSAGES_EN = {
   "status.sketchUnchanged": "Nothing changed, the body stays as it is.",
   "status.sketchOpenEndsMarked": "The outline is open at the {count} points ringed in red.",
   "status.sketchJunctions": "Not built: at the {count} points ringed in red, three or more lines meet, and layerling can't tell which of them form the outline. Delete the lines you don't need there.",
+  "status.sketchCrossings": "Not built: an outline crosses itself where ringed in red ({count}). Drag the lines apart there.",
   "status.sketchLinesLeftOut": "Lines on no closed outline, left out of the body: {count}.",
   "status.sketchEmptiedBodyRemoved": "The sketch was empty, so its body was removed. Undo brings it back.",
   "status.sketchEmptyClosed": "Empty sketch closed",

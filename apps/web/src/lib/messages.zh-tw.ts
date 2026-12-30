@@ -2729,6 +2729,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "沒有任何變更，實體保持原樣。",
   "status.sketchOpenEndsMarked": "輪廓在 {count} 個紅圈標出的點處沒有封閉。",
   "status.sketchJunctions": "未產生：在 {count} 個紅圈標出的點上有三條或更多線相交，layerling 無法判斷哪些線構成輪廓。請刪除那裡不需要的線。",
+  "status.sketchCrossings": "未產生：輪廓在紅圈標出的位置（{count}）處自相交叉。請將那裡的線條拉開。",
   "status.sketchLinesLeftOut": "不在封閉輪廓上、未計入實體的線：{count}。",
   "status.sketchEmptiedBodyRemoved": "草圖是空的，因此它的實體已被移除。復原可以恢復。",
   "status.sketchEmptyClosed": "已關閉空草圖",

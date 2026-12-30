@@ -182,22 +182,242 @@ function outlineSides(profile: SketchProfile) {
   return profile.segments.filter((segment) => !isConstructionSegment(segment) && segment.startId !== segment.endId && ids.has(segment.startId) && ids.has(segment.endId));
 }
 
+type Cubic2D = {
+  p0: { x: number; z: number };
+  p1: { x: number; z: number };
+  p2: { x: number; z: number };
+  p3: { x: number; z: number };
+};
+
+function evalCubicAndDeriv(curve: Cubic2D, t: number) {
+  const u = 1 - t;
+  const x = u ** 3 * curve.p0.x + 3 * u ** 2 * t * curve.p1.x + 3 * u * t ** 2 * curve.p2.x + t ** 3 * curve.p3.x;
+  const z = u ** 3 * curve.p0.z + 3 * u ** 2 * t * curve.p1.z + 3 * u * t ** 2 * curve.p2.z + t ** 3 * curve.p3.z;
+  const dx = 3 * u ** 2 * (curve.p1.x - curve.p0.x) + 6 * u * t * (curve.p2.x - curve.p1.x) + 3 * t ** 2 * (curve.p3.x - curve.p2.x);
+  const dz = 3 * u ** 2 * (curve.p1.z - curve.p0.z) + 6 * u * t * (curve.p2.z - curve.p1.z) + 3 * t ** 2 * (curve.p3.z - curve.p2.z);
+  return { x, z, dx, dz };
+}
+
+type CrossingSubEdge = {
+  stepIndex: number;
+  t0: number;
+  t1: number;
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  curve: Cubic2D | null;
+  lineStart: { x: number; z: number };
+  lineEnd: { x: number; z: number };
+};
+
+function evalSubEdgeHost(edge: CrossingSubEdge, t: number) {
+  if (edge.curve) return evalCubicAndDeriv(edge.curve, t);
+  const dx = edge.lineEnd.x - edge.lineStart.x;
+  const dz = edge.lineEnd.z - edge.lineStart.z;
+  return { x: edge.lineStart.x + t * dx, z: edge.lineStart.z + t * dz, dx, dz };
+}
+
+function verifyCurveCrossing(
+  e1: CrossingSubEdge,
+  e2: CrossingSubEdge,
+  uInit: number,
+  vInit: number,
+  stepCount: number,
+): { x: number; z: number } | null {
+  let s = e1.t0 + uInit * (e1.t1 - e1.t0);
+  let t = e2.t0 + vInit * (e2.t1 - e2.t0);
+  for (let iter = 0; iter < 12; iter += 1) {
+    const p1 = evalSubEdgeHost(e1, s);
+    const p2 = evalSubEdgeHost(e2, t);
+    const fx = p1.x - p2.x;
+    const fz = p1.z - p2.z;
+    if (Math.hypot(fx, fz) < 1e-7) break;
+    // Jacobian of F(s, t) = C1(s) - C2(t): [[p1.dx, -p2.dx], [p1.dz, -p2.dz]]
+    const det = -p1.dx * p2.dz + p1.dz * p2.dx;
+    if (Math.abs(det) < 1e-12) return null;
+    const ds = (-p2.dz * fx + p2.dx * fz) / det;
+    const dt = (-p1.dz * fx + p1.dx * fz) / det;
+    s = Math.max(0, Math.min(1, s - ds));
+    t = Math.max(0, Math.min(1, t - dt));
+  }
+  const p1 = evalSubEdgeHost(e1, s);
+  const p2 = evalSubEdgeHost(e2, t);
+  if (Math.hypot(p1.x - p2.x, p1.z - p2.z) > 1e-5) return null;
+  // Require strict transverse intersection (ignore tangent touches and shared endpoints).
+  const len1 = Math.hypot(p1.dx, p1.dz);
+  const len2 = Math.hypot(p2.dx, p2.dz);
+  if (len1 < 1e-9 || len2 < 1e-9) return null;
+  if (Math.abs(p1.dx * p2.dz - p1.dz * p2.dx) <= 1e-5 * len1 * len2) return null;
+  if (e1.stepIndex === e2.stepIndex) {
+    if (Math.abs(s - t) <= 1e-3) return null;
+  } else {
+    const eps = 1e-4;
+    if (s <= eps || s >= 1 - eps || t <= eps || t >= 1 - eps) {
+      // Check whether this is merely a shared vertex between steps (e.g. pinched corner-touching hole).
+      const d1 = Math.min(Math.hypot(p1.x - e1.lineStart.x, p1.z - e1.lineStart.z), Math.hypot(p1.x - e1.lineEnd.x, p1.z - e1.lineEnd.z));
+      const d2 = Math.min(Math.hypot(p2.x - e2.lineStart.x, p2.z - e2.lineStart.z), Math.hypot(p2.x - e2.lineEnd.x, p2.z - e2.lineEnd.z));
+      if (d1 < 1e-4 || d2 < 1e-4) return null;
+      const diff = Math.abs(e1.stepIndex - e2.stepIndex);
+      if (diff === 1 || diff === stepCount - 1) return null;
+    }
+  }
+  return { x: (p1.x + p2.x) / 2, z: (p1.z + p2.z) / 2 };
+}
+
+/**
+ * Finds strict transverse self-crossings within a single closed outline (pentagram, bowtie, looped
+ * or crossing Bezier). Shared vertices (such as a hole touching its outline at a corner) and
+ * tangent touches are never reported.
+ */
+export function pathSelfCrossings(path: OrderedCadSketchPath): Array<{ x: number; z: number }> {
+  if (!path.closed || path.steps.length === 0) return [];
+  const edges: CrossingSubEdge[] = [];
+  const stepCount = path.steps.length;
+  for (let stepIndex = 0; stepIndex < stepCount; stepIndex += 1) {
+    const { segment, from, to } = path.steps[stepIndex];
+    const forward = segment.startId === from.id;
+    const first = forward ? from.handleOut : from.handleIn;
+    const second = forward ? to.handleIn : to.handleOut;
+    if ((segment.kind ?? "line") === "line" || !first || !second) {
+      edges.push({
+        stepIndex,
+        t0: 0,
+        t1: 1,
+        ax: from.x,
+        az: from.z,
+        bx: to.x,
+        bz: to.z,
+        minX: Math.min(from.x, to.x),
+        maxX: Math.max(from.x, to.x),
+        minZ: Math.min(from.z, to.z),
+        maxZ: Math.max(from.z, to.z),
+        curve: null,
+        lineStart: from,
+        lineEnd: to,
+      });
+      continue;
+    }
+    const curve: Cubic2D = { p0: from, p1: first, p2: second, p3: to };
+    const sagitta = 0.75 * Math.max(
+      Math.hypot(from.x - 2 * first.x + second.x, from.z - 2 * first.z + second.z),
+      Math.hypot(first.x - 2 * second.x + to.x, first.z - 2 * second.z + to.z),
+    );
+    const count = Math.min(128, Math.max(24, Math.ceil(Math.sqrt(sagitta / NESTING_SAGITTA)) || 24));
+    let prev = { x: from.x, z: from.z };
+    for (let k = 1; k <= count; k += 1) {
+      const t0 = (k - 1) / count;
+      const t1 = k / count;
+      const next = k === count ? { x: to.x, z: to.z } : evalCubicAndDeriv(curve, t1);
+      edges.push({
+        stepIndex,
+        t0,
+        t1,
+        ax: prev.x,
+        az: prev.z,
+        bx: next.x,
+        bz: next.z,
+        minX: Math.min(prev.x, next.x),
+        maxX: Math.max(prev.x, next.x),
+        minZ: Math.min(prev.z, next.z),
+        maxZ: Math.max(prev.z, next.z),
+        curve,
+        lineStart: from,
+        lineEnd: to,
+      });
+      prev = next;
+    }
+  }
+  const m = edges.length;
+  if (m < 4) return [];
+  const order = Array.from({ length: m }, (_, i) => i).sort((a, b) => edges[a].minX - edges[b].minX);
+  const found: Array<{ x: number; z: number }> = [];
+  const pushPoint = (point: { x: number; z: number }) => {
+    if (found.length >= 24) return;
+    if (found.some((existing) => Math.hypot(existing.x - point.x, existing.z - point.z) < 0.05)) return;
+    found.push(point);
+  };
+  for (let p = 0; p < m && found.length < 24; p += 1) {
+    const i = order[p];
+    const e1 = edges[i];
+    for (let q = p + 1; q < m && found.length < 24; q += 1) {
+      const j = order[q];
+      const e2 = edges[j];
+      if (e2.minX > e1.maxX) break;
+      const diff = Math.abs(i - j);
+      if (diff <= 1 || diff === m - 1) continue;
+      if (e2.minZ > e1.maxZ || e1.minZ > e2.maxZ) continue;
+      const dx1 = e1.bx - e1.ax;
+      const dz1 = e1.bz - e1.az;
+      const dx2 = e2.bx - e2.ax;
+      const dz2 = e2.bz - e2.az;
+      const len1 = Math.hypot(dx1, dz1);
+      const len2 = Math.hypot(dx2, dz2);
+      if (len1 < 1e-9 || len2 < 1e-9) continue;
+      const det = dx1 * dz2 - dz1 * dx2;
+      if (Math.abs(det) <= 1e-8 * len1 * len2) continue;
+      const rx = e2.ax - e1.ax;
+      const rz = e2.az - e1.az;
+      const u = (rx * dz2 - rz * dx2) / det;
+      const v = (rx * dz1 - rz * dx1) / det;
+      if (!(u > 0 && u < 1 && v > 0 && v < 1)) continue;
+      if (e1.curve || e2.curve) {
+        const verified = verifyCurveCrossing(e1, e2, u, v, stepCount);
+        if (verified) pushPoint(verified);
+      } else {
+        const x = e1.ax + u * dx1;
+        const z = e1.az + u * dz1;
+        // Strict interior crossing away from all four vertices (so pinched corner-touching wires stay allowed).
+        const clearance = 1e-4;
+        if (Math.hypot(x - e1.ax, z - e1.az) > clearance
+          && Math.hypot(x - e1.bx, z - e1.bz) > clearance
+          && Math.hypot(x - e2.ax, z - e2.az) > clearance
+          && Math.hypot(x - e2.bx, z - e2.bz) > clearance) {
+          pushPoint({ x, z });
+        }
+      }
+    }
+  }
+  return found;
+}
+
 /**
  * What finishing a sketch would not take as drawn: the points where it cannot tell the outline (the sketch is not
- * built then), and how many lines lie on no closed outline and would be left out of the body.
+ * built then), any spot where a single closed outline crosses itself, and how many lines lie on no closed outline and
+ * would be left out of the body.
  */
-export function sketchFinishProblems(profile: SketchProfile): { ambiguous: SketchPoint[]; leftOut: number } {
+export function sketchFinishProblems(profile: SketchProfile): { ambiguous: SketchPoint[]; leftOut: number; crossings?: Array<{ x: number; z: number }> } {
   const clean = withoutEmptySides(profile);
-  if (takesEverySide(walkSketchPaths(clean, clean.segments))) return { ambiguous: [], leftOut: 0 };
+  const plain = walkSketchPaths(clean, clean.segments);
+  const collectCrossings = (paths: readonly OrderedCadSketchPath[]) => {
+    const spots: Array<{ x: number; z: number }> = [];
+    for (const path of paths) {
+      if (!path.closed) continue;
+      for (const spot of pathSelfCrossings(path)) {
+        if (spots.length >= 24) break;
+        if (!spots.some((existing) => Math.hypot(existing.x - spot.x, existing.z - spot.z) < 0.05)) spots.push(spot);
+      }
+    }
+    return spots;
+  };
+  if (takesEverySide(plain)) {
+    const crossings = collectCrossings(splitNonNestedPinchedPaths(clean, plain));
+    return crossings.length ? { ambiguous: [], leftOut: 0, crossings } : { ambiguous: [], leftOut: 0 };
+  }
   const junctions = sketchJunctions(outlineSides(clean));
   if (junctions.ambiguous.length) {
     const marked = new Set(junctions.ambiguous);
     return { ambiguous: clean.points.filter((point) => marked.has(point.id)), leftOut: 0 };
   }
   const paths = orderedCadSketchPaths(clean);
+  const crossings = collectCrossings(paths);
   // Only lines beside a closed outline count as left out; a sketch with none says so by itself.
   const leftOut = paths.some((path) => path.closed) ? paths.filter((path) => !path.closed).reduce((sum, path) => sum + path.steps.length, 0) : 0;
-  return { ambiguous: [], leftOut };
+  return crossings.length ? { ambiguous: [], leftOut, crossings } : { ambiguous: [], leftOut };
 }
 
 /** Whether a walked path visits every point at most once (no figure-8 pinch). */

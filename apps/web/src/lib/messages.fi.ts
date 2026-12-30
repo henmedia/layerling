@@ -2761,6 +2761,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Mikään ei muuttunut, kappale pysyy ennallaan.",
   "status.sketchOpenEndsMarked": "Ääriviiva on avoin {count} punaisella ympyröidyssä pisteessä.",
   "status.sketchJunctions": "Ei rakennettu: {count} punaisella ympyröidyssä pisteessä kohtaa kolme tai useampia viivoja, eikä layerling voi päätellä, mitkä niistä muodostavat ääriviivan. Poista sieltä tarpeettomat viivat.",
+  "status.sketchCrossings": "Ei rakennettu: ääriviiva leikkaa itsensä punaisella ympyröidyissä kohdissa ({count}). Vedä viivat siellä erilleen.",
   "status.sketchLinesLeftOut": "Suljetun ääriviivan ulkopuolelle jääneitä viivoja, jotka jätettiin pois kappaleesta: {count}.",
   "status.sketchEmptiedBodyRemoved": "Luonnos oli tyhjä, joten sen kappale poistettiin. ”Kumoa” tuo sen takaisin.",
   "status.sketchEmptyClosed": "Tyhjä luonnos suljettu",

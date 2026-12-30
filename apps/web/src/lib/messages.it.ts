@@ -2843,6 +2843,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.sketchUnchanged": "Non è cambiato nulla, il corpo resta com'è.",
   "status.sketchOpenEndsMarked": "Il contorno è aperto nei {count} punti cerchiati in rosso.",
   "status.sketchJunctions": "Non creato: nei {count} punti cerchiati in rosso si incontrano tre o più linee e layerling non può capire quali formano il contorno. Elimina lì le linee che non ti servono.",
+  "status.sketchCrossings": "Non costruito: un contorno si incrocia con sé stesso nei punti cerchiati di rosso ({count}). Allontana le linee lì.",
   "status.sketchLinesLeftOut": "Linee fuori da un contorno chiuso, non incluse nel corpo: {count}.",
   "status.sketchEmptiedBodyRemoved": "Lo schizzo era vuoto, quindi il suo corpo è stato rimosso. Annulla lo riporta indietro.",
   "status.sketchEmptyClosed": "Schizzo vuoto chiuso",
