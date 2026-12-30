@@ -75,6 +75,21 @@ export function textLetterWidthOf(shape: Pick<WorkplaneShape, "textLetterWidth">
 const SPACED_FONTS_KEPT = 16;
 const spacedFonts = new WeakMap<Font, { revision: number; byPercent: Map<number, Font> }>();
 
+const COMBINING_MARK = /^[\p{Mn}\p{Me}]$/u;
+
+/** Groups each base character with any trailing non-spacing/enclosing combining marks (Thai vowels/tones, Arabic harakat, Hebrew niqqud). */
+function clusterCharacters(text: string): string[] {
+  const clusters: string[] = [];
+  for (const char of [...text]) {
+    if (COMBINING_MARK.test(char) && clusters.length > 0 && clusters[clusters.length - 1].trim()) {
+      clusters[clusters.length - 1] += char;
+    } else {
+      clusters.push(char);
+    }
+  }
+  return clusters;
+}
+
 /**
  * The typeface with every glyph's advance widened or narrowed by `percent` of the letter size (#594). The layout of
  * three.js moves the pen by each glyph's own advance, so a copy of the font with those advances changed is the one
@@ -101,6 +116,12 @@ export function spacedFont(font: Font, percent: number): Font {
   const extra = ((data.resolution || 1000) * percent) / 100;
   const glyphs: Record<string, unknown> = {};
   Object.entries(data.glyphs ?? {}).forEach(([char, glyph]) => {
+    // Zero-advance combining marks (Thai tones/vowels, Arabic harakat, Hebrew niqqud) sit over their base letter:
+    // adding letter spacing to them would detach the mark and double the gap after accented letters.
+    if ((glyph.ha ?? 0) === 0 && COMBINING_MARK.test(char)) {
+      glyphs[char] = glyph;
+      return;
+    }
     const next = (glyph.ha ?? 0) + extra;
     glyphs[char] = { ...glyph, ha: next < 0 ? 1 : next };
   });
@@ -193,7 +214,7 @@ export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" |
   const gap = Math.max(0, cap * VERTICAL_GAP + (size * textSpacingOf(shape)) / 100);
   const shapes: THREE.Shape[] = [];
   let top = 0;
-  for (const char of [...text]) {
+  for (const char of clusterCharacters(text)) {
     const glyphs = char.trim() ? plain.generateShapes(char, size) : [];
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     glyphs.forEach((glyph) => glyph.getPoints().forEach((point) => {
@@ -231,12 +252,18 @@ function textOptions(shape: WorkplaneShape, size: number) {
   };
 }
 
-/** How far the pen moves after a character - the font's own advance, so "i" and "m" sit as the typeface intends. */
+/** How far the pen moves after a character or base+marks cluster - the font's own advance, so "i" and "m" sit as the typeface intends. */
 function advanceOf(font: Font, char: string, size: number): number {
   const data = font.data as { resolution?: number; glyphs?: Record<string, { ha?: number }> };
-  const glyph = data.glyphs?.[char] ?? data.glyphs?.["?"];
   const resolution = data.resolution || 1000;
-  return glyph?.ha !== undefined ? (glyph.ha * size) / resolution : size * 0.6;
+  const one = (unit: string) => {
+    const glyph = data.glyphs?.[unit] ?? data.glyphs?.["?"];
+    return glyph?.ha !== undefined ? (glyph.ha * size) / resolution : size * 0.6;
+  };
+  if (char.length <= 1) return one(char);
+  const parts = [...char];
+  if (parts.length <= 1) return one(char);
+  return parts.reduce((sum, part) => sum + one(part), 0);
 }
 
 /** Height of a capital above the baseline - the band a line of text occupies. */
@@ -577,7 +604,7 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   // The spacing (#594) goes into the advances; a glyph still sits in the middle of its own natural width.
   const font = textLayoutFont(shape);
   let size = curvedSize(shape);
-  const chars = [...text];
+  const chars = clusterCharacters(text);
   // Wider or narrower letters (#1196): the glyph and its own advance stretch along the arc, the spacing stays as set.
   const stretch = textLetterWidthOf(shape);
   const advanceAt = (char: string, letterSize: number) => advanceOf(font, char, letterSize) + (stretch - 1) * advanceOf(baseFont, char, letterSize);
@@ -585,7 +612,8 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   // Too long for the circle: shrink the letters rather than let the ends overlap.
   // Kerning narrows with the letters, as straight text, which is scaled as a whole: at full width, narrow letters such as
   // "AV" were pulled over each other (Antigravity round 33).
-  const kernAt = (left: string, right: string, letterSize: number) => stretch * kernBetween(font, left, right, letterSize);
+  const baseChar = (cluster: string) => (cluster.length <= 1 ? cluster : [...cluster][0]);
+  const kernAt = (left: string, right: string, letterSize: number) => stretch * kernBetween(font, baseChar(left), baseChar(right), letterSize);
   const lineLength = (letterSize: number) => chars.reduce((sum, char, index) => sum + advanceAt(char, letterSize) + (index + 1 < chars.length ? kernAt(char, chars[index + 1], letterSize) : 0), 0);
   // All the way round (#1840): the line closes the circle. Between the last letter and the first lies what lies between
   // two words - a space, when the text has any - and the room left over is shared out evenly behind every character, so
@@ -727,7 +755,7 @@ function uprightPlaces(run: TextPathRun, advancesAt: (scale: number) => number[]
  * shrinks its letters like curved text does.
  */
 function curvedColumnLayout(shape: WorkplaneShape, text: string, radius: number, baseFont: Font) {
-  const chars = [...text];
+  const chars = clusterCharacters(text);
   let size = curvedSize(shape);
   const measure = (letterSize: number) => {
     const cap = capHeightOf(baseFont, letterSize);
@@ -1230,7 +1258,10 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
 export function textGlyphCharacters(shape: WorkplaneShape): { char: string; index: number }[] | null {
   if (textTakesPlate(shape) || shape.textLogo?.draw === "only" || textNeedsShaping(shape.text ?? "")) return null;
   const font = textFont(shape.font ?? "Multilanguage");
-  const drawn = shape.textCurved ? curvedTextLayout(shape).glyphs : [...(textTwoLinesOf(shape)?.map((line) => displayTextOf({ text: line, font: shape.font })).join("") ?? displayTextOf(shape))].map((char, index) => ({ char, index }));
+  const straight = textTwoLinesOf(shape)?.map((line) => displayTextOf({ text: line, font: shape.font })).join("") ?? displayTextOf(shape);
+  const drawn = shape.textCurved
+    ? curvedTextLayout(shape).glyphs
+    : (shape.textVertical ? clusterCharacters(straight) : [...straight]).map((char, index) => ({ char, index }));
   // A straight line draws a tab, or half of a line break, as the "?" of a character the font does not have; a column does not.
   return drawn.flatMap(({ char, index }) => (char.trim() || !shape.textVertical ? font.generateShapes(char, LAYOUT_SIZE).map(() => ({ char: char.trim() || "?", index })) : []));
 }
