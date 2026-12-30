@@ -17,6 +17,8 @@ export const PIPE_TEST_RING_HEIGHT = 8;
 /** The room between two rings, in mm. */
 export const PIPE_TEST_RING_GAP = 5;
 
+const round4 = (value: number) => Math.round(value * 1e4) / 1e4;
+
 export type PipeTestRing = {
   /** The ends this ring stands for: ends that are alike share one. */
   ends: PipeFittingEndId[];
@@ -32,8 +34,8 @@ export function pipeTestRings(fields: PipeFittingFields): PipeTestRing[] {
   for (const id of plan.activeEnds) {
     const end = plan.ends[id];
     const ring = {
-      outerDiameter: 2 * end.rimOuterRadius,
-      innerDiameter: 2 * end.rimInnerRadius,
+      outerDiameter: round4(2 * end.rimOuterRadius),
+      innerDiameter: round4(2 * end.rimInnerRadius),
       height: Math.min(PIPE_TEST_RING_HEIGHT, end.length),
     };
     const same = rings.find((other) =>
@@ -68,7 +70,7 @@ export function pipeTestRingsShape(fitting: WorkplaneShape): WorkplaneShape {
       depth: ring.outerDiameter,
       size: ring.outerDiameter,
       height: ring.height,
-      bevel: (ring.outerDiameter - ring.innerDiameter) / 2,
+      bevel: round4((ring.outerDiameter - ring.innerDiameter) / 2),
     });
   });
   if (tubes.length === 1) return tubes[0];

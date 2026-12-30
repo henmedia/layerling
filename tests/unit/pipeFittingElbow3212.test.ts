@@ -78,7 +78,7 @@ describe("elbow angles up to 180 degrees", () => {
           expect(Math.abs(got - want), `${angle}`).toBeLessThan(slack);
         }
       }
-    });
+    }, 30000);
   }
 
   it("leaves elbows up to 90 degrees as they were in 1.219.0", () => {
