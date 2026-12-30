@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **FAQ: splitting only part of a model (Discussion #3239, Richard6360):** A new question explains how to cut the walls of a house without cutting the roof: select only the walls, or take the roof off first with a level cut, in every language of the guide.
 
+- **Simplify mesh: the preview shows the body the way it lies on the workplane (#3238, uninteressant2026):** A body that was mirrored top to bottom stood upside down in both halves of the preview, and a turned one was shown unturned. The simplified body itself was always right.
+
 - **Cookie cutter: a shape set to Silhouette gets the outer wall only (Issue #3237, obezanka):** A traced picture switched to **Silhouette (No Holes)** is a filled area, yet the cutter still built inner walls and bridges for the holes it no longer shows. Now it cuts just the outline.
 
 - **Announcements for one language:** A notice on the start page can name the languages it is for. It then shows only while the program speaks one of them, as a card of its own beside the other notice. The first one is an interview in German.
