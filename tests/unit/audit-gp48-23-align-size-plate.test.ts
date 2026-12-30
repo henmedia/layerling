@@ -4,6 +4,7 @@ import { sizedShapesForSelection } from "@/lib/alignSize";
 import { meshAabb } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { tubeHasActiveBell } from "@/lib/tubeBell";
 import { canonicalizeShape, shapeWidth } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -83,12 +84,14 @@ describe("Audit gp48-23: alignSize stretchedTo keeps standing bodies on the plat
   });
 
   it("keeps lying coupled shapes (turningKnob, pulley, bearing, egg, belled tube) on the plate when aligned along width/depth, and keeps middle when floating", () => {
+    const belledTube = makeShape("tube", { bellEnd: "end", rotationX: 90 });
+    expect(tubeHasActiveBell(belledTube)).toBe(true);
     const lyingCases: Array<[string, WorkplaneShape]> = [
       ["turningKnob", makeShape("turningKnob", { rotationX: 90 })],
       ["pulley", makeShape("pulley", { rotationX: 90 })],
       ["bearing", makeShape("bearing", { rotationX: 90 })],
       ["egg-whole", makeShape("egg", { rotationX: 90 })],
-      ["tube-bell", makeShape("tube", { tubeBellEnd: true, rotationX: 90 })],
+      ["tube-bell", belledTube],
     ];
 
     for (const [label, base] of lyingCases) {
