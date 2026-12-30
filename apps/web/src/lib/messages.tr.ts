@@ -2507,7 +2507,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "holePattern.randomSizeSpread": "Boyut değişimi",
   "holePattern.randomSizeSpreadHint": "Her deliğin boyutunu rastgele olarak bu yüzdeye kadar büyütür veya küçültür. 0 tüm delikleri aynı boyutta tutar.",
   "holePattern.randomTurnSpread": "Dönüş değişimi",
-  "holePattern.randomTurnSpreadHint": "Her deliği rastgele olarak bu açıya kadar döndürür. 0 tüm delikleri aynı hizada tutar.",
+  "holePattern.randomTurnSpreadHint": "Her deliği rastgele olarak iki yönden birine, en fazla bu açı kadar döndürür. 0 tüm delikleri aynı hizada tutar.",
   "holePattern.randomNote": "Aralık, iki deliğin merkezleri arasındaki en küçük mesafedir. Aynı tohum ve ayarlar aynı delikleri yeniden üretir.",
   "holePattern.randomFewer": "{asked} delikten {count} tanesi için yer bulundu. Daha küçük boyut, aralık veya kenar payı daha fazla yer açar.",
   "holePattern.mode.pattern": "Desen",
