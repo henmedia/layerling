@@ -267,6 +267,53 @@ export function cadPreviewStillWanted(sent: ReturnType<typeof cadPreviewSettings
     === JSON.stringify([wanted.kind, wanted.edgeIds, wanted.amount, wanted.quality, wanted.chamferAngle, wanted.endAmount ?? null, wanted.sideAmount ?? null, wanted.concave === true, wanted.outward === true, wanted.moulding ?? null]);
 }
 
+export type FilletShape = "round" | "concave" | "outward" | "variable" | "uneven";
+
+/** Which of the five mutually-exclusive fillet shapes is active for the current session state. */
+export function activeFilletShape(state: {
+  concave?: boolean;
+  outward?: boolean;
+  endAmount?: number | null;
+  sideAmount?: number | null;
+}): FilletShape {
+  if (state.concave) return "concave";
+  if (state.endAmount != null) return "variable";
+  if (state.sideAmount != null) return "uneven";
+  if (state.outward) return "outward";
+  return "round";
+}
+
+/**
+ * Computes the single state patch to switch a fillet to `shape`, keeping the first size and setting
+ * starting values for the second size where needed. Returns null when `shape` is already active.
+ */
+export function nextFilletShapePatch(
+  current: {
+    amount: number;
+    concave?: boolean;
+    outward?: boolean;
+    endAmount?: number | null;
+    sideAmount?: number | null;
+  },
+  shape: FilletShape,
+  minAmount: number,
+  maxAmount: number,
+): {
+  concave: boolean;
+  outward: boolean;
+  endAmount: number | null;
+  sideAmount: number | null;
+} | null {
+  if (activeFilletShape(current) === shape) return null;
+  const startingSecond = Math.max(minAmount, Math.min(maxAmount, current.amount * 2));
+  return {
+    concave: shape === "concave",
+    outward: shape === "outward",
+    endAmount: shape === "variable" ? startingSecond : null,
+    sideAmount: shape === "uneven" ? startingSecond : null,
+  };
+}
+
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
   return appliedFeatureCount === 0;
 }

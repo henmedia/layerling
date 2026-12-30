@@ -286,7 +286,7 @@ import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadWorkerCouldNot, cadWorkerLostBody, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS, CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadWorkerCouldNot, cadWorkerLostBody, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, CAD_MODIFIER_CABLE_OFFSET_TIMEOUT_MS, CAD_MODIFIER_CABLE_SHRINK_TIMEOUT_MS, CAD_MODIFIER_FRAME_OFFSET_TIMEOUT_MS, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, nextFilletShapePatch, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
@@ -37504,11 +37504,20 @@ export function LayerlingEditor({
             // A foot has one size and is no scoop.
             return { ...current, outward: value, ...(value ? { concave: false, endAmount: null, sideAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           })}
+          onFilletShapeChange={(shape) => {
+            keepEdgeSetting({ concave: shape === "concave" });
+            setEdgeModifier((current) => {
+              if (!current?.prepared || current.kind !== "fillet") return current;
+              const patch = nextFilletShapePatch(current, shape, MIN_EDGE_MODIFIER_AMOUNT, edgeModifierMaxAmount);
+              if (!patch) return current;
+              return { ...current, ...patch, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+            });
+          }}
           // Switching it on starts the end at twice the start, so the change shows at once (#687).
           onEndAmountChange={(value) => setEdgeModifier((current) => {
             if (!current?.prepared) return current;
             const endAmount = value === null ? null : Math.max(MIN_EDGE_MODIFIER_AMOUNT, Math.min(edgeModifierMaxAmount, Number.isNaN(value) ? current.amount * 2 : value));
-            return endAmount === (current.endAmount ?? null) ? current : { ...current, endAmount, ...(endAmount !== null ? { sideAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
+            return endAmount === (current.endAmount ?? null) ? current : { ...current, endAmount, ...(endAmount !== null ? { concave: false, outward: false, sideAmount: null } : {}), preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           })}
           onSwapEnds={() => setEdgeModifier((current) => {
             if (!current?.prepared || current.endAmount == null || current.endAmount === current.amount) return current;

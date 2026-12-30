@@ -76,16 +76,17 @@ describe("an outward fillet or chamfer in the edge panel", () => {
   };
   const sizeField = (root: HTMLElement) => root.querySelector<HTMLInputElement>(".edge-modifier-slider input[type=text]")!;
   const outwardBox = (root: HTMLElement) => [...root.querySelectorAll<HTMLLabelElement>("label.edge-modifier-check")].find((label) => label.textContent === "Outward (negative size)")?.querySelector("input") ?? null;
+  const outwardRadio = (root: HTMLElement) => [...root.querySelectorAll<HTMLButtonElement>('[role="radiogroup"][aria-label="Shape"] [role="radio"]')].find((button) => button.textContent === "Outward") ?? null;
 
-  it("shows the size of an outward fillet with a minus, the switch on, and no overhang warning for the foot", () => {
+  it("shows the size of an outward fillet with a minus, the shape chosen, and no overhang warning for the foot", () => {
     const root = mount("fillet", true);
     expect(sizeField(root).value).toBe("-2.00");
-    expect(outwardBox(root)?.checked).toBe(true);
+    expect(outwardRadio(root)?.getAttribute("aria-checked")).toBe("true");
     expect(root.querySelector("[data-testid=edge-plate-overhang]")).toBeNull();
     // The plain fillet keeps its positive size and its warning.
     const plain = mount("fillet", false);
     expect(sizeField(plain).value).toBe("2.00");
-    expect(outwardBox(plain)?.checked).toBe(false);
+    expect(outwardRadio(plain)?.getAttribute("aria-checked")).toBe("false");
     expect(plain.querySelector("[data-testid=edge-plate-overhang]")).not.toBeNull();
   });
 
@@ -123,6 +124,7 @@ describe("an outward fillet or chamfer in the edge panel", () => {
     for (const [kind, extra] of [["chamfillet", {}], ["fillet", { concave: true }], ["fillet", { endAmount: 3, onEndAmountChange: () => {} }]] as const) {
       const root = mount(kind, true, {}, extra);
       expect(outwardBox(root)).toBeNull();
+      if (kind === "fillet") expect(outwardRadio(root)?.getAttribute("aria-checked")).toBe("false");
       expect(sizeField(root).value).toBe("2.00");
     }
   });

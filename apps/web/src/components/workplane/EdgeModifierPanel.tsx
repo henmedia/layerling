@@ -4,11 +4,11 @@ import { getEditorProfile } from "@/lib/editorProfile";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
 import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus } from "@/lib/cadModifierRuntime";
+import { activeFilletShape, CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus, type FilletShape } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
 import { settingHintProps, type SettingPictureId } from "@/lib/settingHelpCard";
 import { markEscapeHandled } from "@/lib/escapeHandled";
@@ -369,6 +369,7 @@ export function EdgeModifierPanel({
   onConcaveChange,
   outward = false,
   onOutwardChange,
+  onFilletShapeChange,
   onEndAmountChange,
   onSwapEnds,
   onChamferAngleChange,
@@ -445,6 +446,8 @@ export function EdgeModifierPanel({
    */
   outward?: boolean;
   onOutwardChange?: (value: boolean) => void;
+  /** Switches the fillet shape in one state update; falls back to the individual handlers when omitted. */
+  onFilletShapeChange?: (shape: FilletShape) => void;
   onSwapEnds?: () => void;
   onChamferAngleChange: (value: number) => void;
   onKindChange?: (kind: "chamfer" | "chamfillet") => void;
@@ -486,6 +489,68 @@ export function EdgeModifierPanel({
   // Negative sizes: a fillet that is neither scooped, variable nor uneven, and a plain chamfer.
   const outwardAvailable = Boolean(onOutwardChange) && ((kind === "fillet" && !concave && !variable && !uneven) || kind === "chamfer");
   const outwardOn = outwardAvailable && outward;
+  const filletShapeOptions: Array<{ id: FilletShape; label: string; hint: string; picture?: SettingPictureId }> = kind === "fillet"
+    ? [
+        { id: "round", label: t("edge.shapeRound"), hint: t("edge.shapeRoundHint") },
+        ...(onConcaveChange ? [{ id: "concave" as const, label: t("edge.concave"), hint: t("edge.concaveHint"), picture: "edge-concave" as SettingPictureId }] : []),
+        ...(onOutwardChange ? [{ id: "outward" as const, label: t("edge.shapeOutward"), hint: t("edge.outwardHint") }] : []),
+        ...(onEndAmountChange ? [{ id: "variable" as const, label: t("edge.variableRadius"), hint: t("edge.variableRadiusHint") }] : []),
+        ...(onSideAmountChange ? [{ id: "uneven" as const, label: t("edge.uneven"), hint: t("edge.unevenHint") }] : []),
+      ]
+    : [];
+  const currentFilletShape: FilletShape = activeFilletShape({ concave, outward: outwardOn, endAmount: variable ? endAmount : null, sideAmount: uneven ? sideAmount : null });
+  const activeFilletOption = filletShapeOptions.find((option) => option.id === currentFilletShape) ?? filletShapeOptions[0];
+  const shapeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectFilletShape = (next: FilletShape) => {
+    if (!prepared || next === currentFilletShape) return;
+    if (onFilletShapeChange) {
+      onFilletShapeChange(next);
+      return;
+    }
+    if (next === "round") {
+      if (concave) onConcaveChange?.(false);
+      if (outwardOn) onOutwardChange?.(false);
+      if (variable) onEndAmountChange?.(null);
+      if (uneven) onSideAmountChange?.(null);
+      return;
+    }
+    if (next === "concave") {
+      onConcaveChange?.(true);
+      if (outwardOn) onOutwardChange?.(false);
+      if (variable) onEndAmountChange?.(null);
+      if (uneven) onSideAmountChange?.(null);
+    } else if (next === "outward") {
+      if (concave) onConcaveChange?.(false);
+      onOutwardChange?.(true);
+      if (variable) onEndAmountChange?.(null);
+      if (uneven) onSideAmountChange?.(null);
+    } else if (next === "variable") {
+      if (concave) onConcaveChange?.(false);
+      if (outwardOn) onOutwardChange?.(false);
+      onEndAmountChange?.(Number.NaN);
+      if (uneven) onSideAmountChange?.(null);
+    } else if (next === "uneven") {
+      if (concave) onConcaveChange?.(false);
+      if (outwardOn) onOutwardChange?.(false);
+      if (variable) onEndAmountChange?.(null);
+      onSideAmountChange?.(Number.NaN);
+    }
+  };
+  const handleFilletShapeKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (!prepared || filletShapeOptions.length <= 1) return;
+    const rtl = typeof window !== "undefined" && window.getComputedStyle(event.currentTarget).direction === "rtl";
+    let nextIndex = -1;
+    if (event.key === "ArrowRight") nextIndex = (index + (rtl ? -1 : 1) + filletShapeOptions.length) % filletShapeOptions.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index + (rtl ? 1 : -1) + filletShapeOptions.length) % filletShapeOptions.length;
+    else if (event.key === "ArrowDown") nextIndex = (index + 1) % filletShapeOptions.length;
+    else if (event.key === "ArrowUp") nextIndex = (index - 1 + filletShapeOptions.length) % filletShapeOptions.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = filletShapeOptions.length - 1;
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    selectFilletShape(filletShapeOptions[nextIndex].id);
+    shapeButtonRefs.current[nextIndex]?.focus();
+  };
   // On a short screen the panel scrolls, and the error sits at its foot under
   // the buttons: bring the whole bottom into view whenever a message appears.
   const errorRef = useRef<HTMLDivElement>(null);
@@ -582,31 +647,40 @@ export function EdgeModifierPanel({
         </div>
       ) : null}
 
-      {kind === "fillet" && onConcaveChange ? (
-        <label className="edge-modifier-check" title={t("edge.concaveHint")}>
-          <input type="checkbox" checked={concave} disabled={!prepared} onChange={(event) => onConcaveChange(event.currentTarget.checked)} />
-          <span {...settingHintProps(t("edge.concave"), t("edge.concaveHint"), "edge-concave")}>{t("edge.concave")}</span>
-        </label>
+      {kind === "fillet" && filletShapeOptions.length > 1 ? (
+        <div className="edge-modifier-field shell-openings fillet-shape-group" role="radiogroup" aria-label={t("edge.shape")}>
+          <span>{t("edge.shape")}</span>
+          <div className="shell-opening-options fillet-shape-options">
+            {filletShapeOptions.map((option, index) => {
+              const checked = option.id === currentFilletShape;
+              return (
+                <button
+                  key={option.id}
+                  ref={(node) => { shapeButtonRefs.current[index] = node; }}
+                  type="button"
+                  role="radio"
+                  aria-checked={checked}
+                  tabIndex={checked ? 0 : -1}
+                  className={checked ? "active" : ""}
+                  disabled={!prepared}
+                  title={option.hint}
+                  {...settingHintProps(option.label, option.hint, option.picture)}
+                  onClick={() => selectFilletShape(option.id)}
+                  onKeyDown={(event) => handleFilletShapeKeyDown(event, index)}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+          {activeFilletOption ? <span className="shell-openings-summary">{activeFilletOption.hint}</span> : null}
+        </div>
       ) : null}
 
-      {outwardAvailable && onOutwardChange ? (
+      {kind === "chamfer" && outwardAvailable && onOutwardChange ? (
         <label className="edge-modifier-check" title={t("edge.outwardHint")}>
           <input type="checkbox" checked={outwardOn} disabled={!prepared} onChange={(event) => onOutwardChange(event.currentTarget.checked)} />
           <span {...settingHintProps(t("edge.outward"), t("edge.outwardHint"))}>{t("edge.outward")}</span>
-        </label>
-      ) : null}
-
-      {kind === "fillet" && onEndAmountChange && !concave && !outwardOn && !uneven ? (
-        <label className="edge-modifier-check" title={t("edge.variableRadiusHint")}>
-          <input type="checkbox" checked={variable} disabled={!prepared} onChange={(event) => onEndAmountChange(event.currentTarget.checked ? Number.NaN : null)} />
-          <span {...settingHintProps(t("edge.variableRadius"), t("edge.variableRadiusHint"))}>{t("edge.variableRadius")}</span>
-        </label>
-      ) : null}
-
-      {kind === "fillet" && onSideAmountChange && !concave && !outwardOn && !variable ? (
-        <label className="edge-modifier-check" title={t("edge.unevenHint")}>
-          <input type="checkbox" checked={uneven} disabled={!prepared} onChange={(event) => onSideAmountChange(event.currentTarget.checked ? Number.NaN : null)} />
-          <span {...settingHintProps(t("edge.uneven"), t("edge.unevenHint"))}>{t("edge.uneven")}</span>
         </label>
       ) : null}
 

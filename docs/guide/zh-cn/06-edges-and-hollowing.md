@@ -24,8 +24,9 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 - {{ui:edge.allSharpEdges}} 一次选中所有边，{{ui:edge.clear}} 清空选择。
 - 圆角用 **{{ui:edge.radius}}**。倒角则设置 {{ui:edge.distance}} 或 {{ui:edge.angle}}。
+- **{{ui:edge.shape}}**（仅圆角）每次只选用一种形状：默认为 {{ui:edge.shapeRound}}，此外还有 {{ui:edge.concave}}、{{ui:edge.shapeOutward}}、{{ui:edge.variableRadius}} 和 {{ui:edge.uneven}}。
 - {{ui:edge.variableRadius}}（仅圆角）让半径沿一条边变化：一端小，另一端大，中间匀速过渡，例如直壁与斜壁相交处。先点击单条边，再设置 {{ui:edge.radiusStart}} 和 {{ui:edge.radiusEnd}}。哪一端算起点取决于这条边是如何生成的；如果较大的半径出现在错误的一端，可用 {{ui:edge.swapEnds}} 对调。它一次只处理一条边，所以多条边要依次倒圆。{{ui:edge.editAction}} 可把两个数值调回来。
-- {{ui:edge.concave}}（仅圆角）把圆角反过来：不是把边倒圆，而是从边上切出一个四分之一圆的凹槽，就像盒子上的凹角。凹槽沿边以所选 {{ui:edge.radius}} 生成，因此适用于两面之间的任何角度，可用于直边，也可用于孔或圆柱边缘这样的曲边。在曲边上半径必须小于该边最急的弯曲，且所选的边彼此间距必须大于半径的两倍；否则会给出提示。它不能与 {{ui:edge.variableRadius}} 同时使用。{{ui:edge.editAction}} 可以恢复它。
+- {{ui:edge.concave}}（仅圆角）把圆角反过来：不是把边倒圆，而是从边上切出一个四分之一圆的凹槽，就像盒子上的凹角。凹槽沿边以所选 {{ui:edge.radius}} 生成，因此适用于两面之间的任何角度，可用于直边，也可用于孔或圆柱边缘这样的曲边。在曲边上半径必须小于该边最急的弯曲，且所选的边彼此间距必须大于半径的两倍；否则会给出提示。{{ui:edge.editAction}} 可以恢复它。
 - {{ui:edge.uneven}}（仅限圆角）让圆角在一个面上比在另一个面上延伸得更远：呈椭圆形，而不是四分之一圆（Issue #198）。{{ui:edge.unevenFace}}在选中的边共有的平面上测量，对顶部的边来说就是顶面；{{ui:edge.unevenSides}}在旁边的面上测量；{{ui:edge.unevenSwap}}交换两者。直边、弯曲的边以及转角处都可以使用。所有选中的边旁边都需要有朝向相同的平面；与顶部的边一起选中的竖直边按第一个尺寸均匀倒圆。{{ui:edge.editAction}}会恢复两个尺寸。
 - {{ui:edge.outward}}（圆角和倒角）让边向外延伸而不是切掉，就像数值为负；直接输入负值也会开启（Discussion #2775）。圆角沿边旁的平面加一道内凹圆弧，倒角加一个 45° 楔形：实体的底边像底脚一样在打印平台上向外展开，如同形状的 {{ui:prop.flareBottom}}，顶边形成外檐。边上的两个面中取平面，两个都是平面时取最水平的那个。每条所选边旁都需要一个平面。此时数值框和历史中的尺寸带负号。
 - {{ui:edge.sharpThreshold}} 决定哪些边算作锋利的边。设为 25° 时，只有明显的折角才算边，平缓过渡不受影响。

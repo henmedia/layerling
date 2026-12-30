@@ -3844,6 +3844,32 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   cursor: pointer;
 }
 
+.shell-opening-options button:focus-visible {
+  outline: 2px solid var(--accent, #d97813);
+  outline-offset: 2px;
+}
+
+/* Five fillet shapes in the narrow edge panel: flex wrap keeps words intact with even spacing. */
+.shell-opening-options.fillet-shape-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shell-opening-options.fillet-shape-options button {
+  flex: 1 0 auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+@media (pointer: coarse) {
+  .shell-opening-options.fillet-shape-options button {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+}
+
 /* The punch's three axes side by side. */
 .punch-axis-options {
   grid-template-columns: repeat(3, minmax(0, 1fr));
