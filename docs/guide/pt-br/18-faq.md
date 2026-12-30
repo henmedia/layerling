@@ -384,6 +384,12 @@ Um grupo redimensionado estica tudo o que está dentro dele, como se estivesse d
 
 Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
 
+### Por que minha rosca mantém o tamanho, ou não, quando aumento um grupo?
+
+Uma rosca na parede de um corpo redondo, como um pote ou uma tampa, cresce em diâmetro junto com ele quando você redimensiona o grupo igualmente nas duas direções perpendiculares ao eixo, mantendo o mesmo passo; redimensione as duas metades (pote e tampa) da mesma forma para que continuem se encaixando. Uma rosca em uma placa ou sem essa parede redonda mantém o tamanho para que o parafuso continue encaixando. Para definir o diâmetro por conta própria, abra o grupo ou desagrupe-o, selecione a rosca e digite o diâmetro.
+
+Saiba mais: [Redimensionando um grupo de união: mantendo furos e peças pequenas](chapter:solids-and-holes#redimensionando-um-grupo-de-uniao-mantendo-furos-e-pecas-pequenas)
+
 ### Por que meu cilindro continua redondo quando puxo um lado?
 
 Um cilindro tem um só diâmetro, então cada alça muda os dois lados juntos, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, selecione o cilindro e clique em {{ui:inspector.makeEllipse}} nas propriedades dele: ele vira uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura você ajusta separadamente. Um cilindro com chanfro, arredondamento ou parede, envolvido, fatiado ou agrupado, ou já transformado em malha, não pode ser mudado assim; nesses casos, use a {{ui:shape.ellipse}} desde o início.

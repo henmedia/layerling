@@ -384,6 +384,12 @@ Kumpulan yang diubah saiz meregangkan segala-galanya di dalamnya, seolah-olah di
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Mengapa benang saya mengekalkan saiznya, atau tidak, apabila saya membesarkan kumpulan?
+
+Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda mengubah saiz kumpulan secara sama rata dalam kedua-dua arah merentasi paksi, manakala picnya kekal sama; ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya kedua-duanya masih sepadan. Benang pada plat atau tanpa dinding bulat sedemikian mengekalkan saiznya supaya skru masih muat. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulnya, pilih benang dan taipkan diameternya.
+
+Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### Mengapa silinder saya kekal bulat apabila saya menarik satu sisi?
 
 Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, yang dibalut, dihiris atau dikumpulkan, atau yang telah ditukar menjadi jejaring, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.

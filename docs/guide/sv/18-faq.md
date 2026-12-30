@@ -384,6 +384,12 @@ En grupp som får ny storlek sträcker ut allt i den, som om det vore ritat på 
 
 Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
 
+### Varför behåller min gänga sin storlek, eller inte, när jag gör en grupp större?
+
+En gänga på väggen av en rund kropp, till exempel en burk eller ett lock, växer i diameter med den när du ändrar gruppens storlek lika mycket i båda riktningarna tvärs över axeln, medan stigningen förblir densamma; ändra båda halvorna (burk och lock) lika mycket så att de fortsätter passa ihop. En gänga i en platta eller utan en sådan rund vägg behåller sin storlek så att skruven fortfarande passar. Vill du ställa in diametern själv, öppna gruppen eller lös upp den, markera gängan och skriv in diametern.
+
+Mer: [Ändra storlek på en grupp: behålla hål och små delar](chapter:solids-and-holes#aendra-storlek-pa-en-grupp-behalla-hal-och-sma-delar)
+
 ### Varför förblir min cylinder rund när jag drar i en sida?
 
 En cylinder har bara en diameter, så varje handtag ändrar båda sidorna samtidigt, oavsett om {{ui:inspector.keepProportions}} är på eller av. För en oval markerar du cylindern och klickar på {{ui:inspector.makeEllipse}} i dess egenskaper: den blir en {{ui:shape.ellipse}}, samma kropp, vars längd och bredd du sedan ställer in var för sig. En cylinder med fas, avrundning eller vägg, en som är lindad, skuren till en bit eller grupperad, eller en som redan gjorts om till ett nät, kan inte ändras så; ta {{ui:shape.ellipse}} från början för dem.

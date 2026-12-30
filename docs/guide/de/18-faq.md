@@ -384,6 +384,12 @@ Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es au
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
+### Warum behält mein Gewinde seine Größe – oder eben nicht –, wenn ich eine Gruppe größer mache?
+
+Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst, während die Steigung gleich bleibt; ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Ein Gewinde in einer Platte oder ohne solche runde Wand behält seine Größe, damit die Schraube weiter passt. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.
+
+Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
+
 ### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
 
 Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand, ein gewickelter, angeschnittener oder gruppierter oder einer, der schon zu einem Netz geworden ist, lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.

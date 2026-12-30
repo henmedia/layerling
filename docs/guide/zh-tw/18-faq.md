@@ -384,6 +384,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 放大群組時，為什麼螺紋有時會保持原大小，有時又會跟著變大？
+
+位於罐子或蓋子等圓形物體壁面上的螺紋，在垂直於軸線的兩個方向等比例放大群組時，直徑會隨之變大而螺距維持不變；請將兩半（罐子與蓋子）以相同方式調整大小，才能繼續密合。位於平板中或沒有這類圓形壁面的螺紋則保持原尺寸，讓螺絲依然合用。若要自行設定直徑，請開啟群組或取消群組，選取螺紋並輸入直徑。
+
+更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### 為什麼拉一側時圓柱仍然是圓的？
 
 圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，經過包覆、切塊或群組的圓柱，以及已經轉成網格的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。

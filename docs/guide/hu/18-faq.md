@@ -384,6 +384,12 @@ Az átméretezett csoport mindent megnyújt, ami benne van, mintha gumira lenne 
 
 Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
 
+### Miért tartja meg a menet a méretét – vagy miért nem –, ha nagyobbra veszek egy csoportot?
+
+Egy kerek test, például egy tégely vagy fedél falán lévő menet átmérője együtt nő a testtel, ha a csoportot a tengelyre merőleges mindkét irányban egyformán nagyítod, miközben a menetemelkedés változatlan marad; mindkét felet (a tégelyt és a fedelet) ugyanúgy méretezd át, hogy továbbra is összeilleszkedjenek. Egy lemezben vagy ilyen kerek fal nélkül lévő menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. Ha magad akarod megadni az átmérőt, nyisd meg vagy bontsd fel a csoportot, jelöld ki a menetet, és írd be az átmérőt.
+
+Bővebben: [Csoport átméretezése: a lyukak és kis részek megmaradnak](chapter:solids-and-holes#csoport-atmeretezese-a-lyukak-es-kis-reszek-megmaradnak)
+
 ### Miért marad kerek a hengerem, ha az egyik oldalát húzom?
 
 A hengernek egyetlen átmérője van, ezért minden fogantyú egyszerre változtatja mindkét oldalt, akár be van kapcsolva a(z) {{ui:inspector.keepProportions}}, akár nem. Oválishoz jelöld ki a hengert, és a tulajdonságai között kattints a(z) {{ui:inspector.makeEllipse}} gombra: {{ui:shape.ellipse}} lesz belőle, ugyanaz a test, amelynek hosszát és szélességét ezután külön állítod be. Letöréssel, lekerekítéssel vagy fallal ellátott, rátekert, szeletelt vagy csoportosított, illetve már hálóvá alakított henger így nem alakítható át; ezekhez eleve a(z) {{ui:shape.ellipse}} alakzatot használd.

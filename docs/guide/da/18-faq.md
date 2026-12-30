@@ -384,6 +384,12 @@ En gruppe, der ændres i størrelse, strækker alt i den, som om det var tegnet 
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
+### Hvorfor beholder mit gevind sin størrelse – eller gør ikke – når jeg gør en gruppe større?
+
+Et gevind på væggen af et rundt legeme, for eksempel en krukke eller et låg, vokser i diameter med det, når du ændrer gruppen ens i begge retninger på tværs af aksen, mens stigningen forbliver den samme; skaler begge halvdele (krukke og låg) ens, så de stadig passer sammen. Et gevind i en plade eller uden en sådan rund væg beholder sin størrelse, så skruen stadig passer. Hvis du selv vil indstille diameteren, skal du åbne gruppen eller ophæve den, vælge gevindet og indtaste diameteren.
+
+Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
+
 ### Hvorfor forbliver min cylinder rund, når jeg trækker i én side?
 
 En cylinder har kun én diameter, så hvert håndtag ændrer begge sider på én gang, uanset om {{ui:inspector.keepProportions}} er slået til. Vil du have en oval, så vælg cylinderen og klik på {{ui:inspector.makeEllipse}} i dens egenskaber: den bliver til en {{ui:shape.ellipse}}, det samme legeme, hvis længde og bredde du derefter indstiller hver for sig. En cylinder med affasning, runding eller væg, en viklet, opskåret eller grupperet cylinder, eller en der allerede er gjort til et mesh, kan ikke ændres sådan; brug {{ui:shape.ellipse}} fra starten i de tilfælde.

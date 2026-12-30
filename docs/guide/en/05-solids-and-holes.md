@@ -60,6 +60,8 @@ When a group is made longer, wider or taller, its parts stretch with it as if th
 
 So a plate with a hole 5 mm in from each corner and a slot in the middle, made 40 mm longer, keeps its holes round and 5 mm from the corners, and the slot in the middle. There is no solver behind it and nothing to set up part by part: the same rule holds for every part, so you can tell beforehand what will happen. A turned part counts with the box it takes up in the group and stays turned; a group inside the group counts as one part. When such a group inside stretches, because it reaches across, the same rule holds within it, so holes grouped together stay round too. While you drag a handle, the group stretches as a whole; when you let go, it is built again, in the same undo step. Made smaller than a part needs with its distance, that part shrinks with the group as before, and a message says so. A mirrored, tapered or twisted group, and one with fillets, chamfers or a texture of its own, always stretches everything. Chosen for a group that is stretched already, the setting lays its parts out again at once.
 
+Threads in a resized group follow their own rule, whether the group stretches or keeps its parts: a thread sitting on the wall of a round body such as a jar or lid grows or shrinks in diameter with that body when both directions across the axis change equally, while its pitch stays as chosen; a thread in a plate or without such a round wall keeps its size so that the screw still fits.
+
 ![A plate with a hole 5 mm in from each corner and a slot in the middle, made 40 mm longer with Keep holes and small parts: the holes are still round and 5 mm from the corners, the slot is still in the middle.](shot:group-keep-parts)
 
 ## Bundling

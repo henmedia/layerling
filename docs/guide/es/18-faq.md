@@ -384,6 +384,12 @@ Un grupo al que se le cambia el tamaño estira todo lo que contiene, como si est
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
+### ¿Por qué mi rosca conserva su tamaño, o no, cuando hago más grande un grupo?
+
+Una rosca situada en la pared de un cuerpo redondo, como un tarro o una tapa, crece en diámetro con él cuando cambias el tamaño del grupo por igual en ambas direcciones perpendiculares al eje, mientras el paso se mantiene; cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Una rosca en una placa o sin esa pared redonda conserva su tamaño para que el tornillo siga encajando. Para fijar el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro.
+
+Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
+
 ### ¿Por qué mi cilindro sigue redondo cuando tiro de un lado?
 
 Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, uno envuelto, en porción o agrupado, o uno ya convertido en malla, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.

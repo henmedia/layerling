@@ -384,6 +384,12 @@ Yeniden boyutlandırılan bir grup, sanki lastik üzerine çizilmiş gibi içind
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Bir grubu büyüttüğümde dişim neden boyutunu koruyor ya da korumuyor?
+
+Kavanoz veya kapak gibi yuvarlak bir gövdenin duvarındaki diş, grubu eksene dik her iki yönde eşit biçimde büyüttüğünüzde adımı aynı kalarak çap olarak gövdeyle birlikte büyür; birbirine uymaya devam etmeleri için her iki parçayı da (kavanoz ve kapak) aynı şekilde yeniden boyutlandırın. Bir plakadaki ya da böyle yuvarlak bir duvarı olmayan diş ise vidanın hâlâ uyması için boyutunu korur. Çapı kendiniz belirlemek için grubu açın veya grubu çözün, dişi seçin ve çapı yazın.
+
+Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### Bir kenarını çektiğimde silindirim neden yuvarlak kalıyor?
 
 Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions}} açık veya kapalı olsun, her tutamaç iki tarafı birlikte değiştirir. Oval bir şekil için silindiri seçin ve özelliklerinde {{ui:inspector.makeEllipse}} düğmesine tıklayın: aynı gövde olan bir {{ui:shape.ellipse}} şekline dönüşür ve uzunluğu ile genişliğini tek tek ayarlayabilirsiniz. Pahlı, yuvarlatmalı veya duvarlı, sarılmış, dilimlenmiş ya da gruplanmış bir silindir veya zaten bir ağa dönüştürülmüş bir silindir bu şekilde değiştirilemez; bunlar için baştan {{ui:shape.ellipse}} kullanın.

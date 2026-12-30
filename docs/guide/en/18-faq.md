@@ -384,6 +384,12 @@ A group that is resized stretches everything in it, as if it were drawn on rubbe
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Why does my thread keep its size, or not, when I make a group larger?
+
+A thread sitting on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis, while its pitch stays the same; resize both halves (jar and lid) alike so they still fit together. A thread in a plate or without such a round wall keeps its size so that the screw still fits. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.
+
+More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### Why does my cylinder stay round when I pull one side?
 
 A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.

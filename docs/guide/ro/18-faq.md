@@ -384,6 +384,12 @@ Un grup redimensionat întinde tot ce conține, ca și cum ar fi desenat pe cauc
 
 Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### De ce își păstrează filetul dimensiunea, sau nu, când măresc un grup?
+
+Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește în diametru odată cu acesta atunci când redimensionezi grupul egal în ambele direcții perpendiculare pe axă, păstrându-și același pas; redimensionează la fel ambele jumătăți (borcanul și capacul) ca să se potrivească în continuare. Un filet într-o placă sau fără un astfel de perete rotund își păstrează dimensiunea, astfel încât șurubul să se potrivească în continuare. Pentru a seta singur diametrul, deschide grupul sau degrupează-l, selectează filetul și tastează diametrul.
+
+Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### De ce cilindrul meu rămâne rotund când trag de o latură?
 
 Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, unul înfășurat, tăiat în felie sau grupat, ori unul transformat deja într-o plasă, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.

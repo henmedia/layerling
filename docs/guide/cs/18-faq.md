@@ -384,6 +384,12 @@ Sloučení, jehož velikost měníte, natáhne všechno uvnitř, jako by bylo na
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
+### Proč si závit při zvětšení sloučení někdy ponechá velikost a jindy ne?
+
+Závit na stěně kulatého tělesa, například nádoby nebo víčka, roste v průměru společně s ním, když sloučení zvětšíte stejně v obou směrech napříč osou, zatímco stoupání zůstává; obě poloviny (nádobu i víčko) zvětšete stejně, aby k sobě dál pasovaly. Závit v desce nebo bez takové kulaté stěny si ponechá svou velikost, aby šroub dál pasoval. Chcete-li průměr nastavit sami, otevřete sloučení nebo ho zrušte, vyberte závit a zadejte průměr.
+
+Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
+
 ### Proč zůstává můj válec kulatý, když táhnu za jednu stranu?
 
 Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, obtočený, zkrácený na dílek či sloučený, ani válec již převedený na síť takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.

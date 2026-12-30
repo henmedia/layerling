@@ -60,6 +60,8 @@ Když sloučení prodloužíte, rozšíříte nebo zvýšíte, jeho díly se roz
 
 Deska s otvorem 5 mm od každého rohu a drážkou uprostřed, prodloužená o 40 mm, si tedy zachová kulaté otvory 5 mm od rohů a drážku uprostřed. Nestojí za tím žádný řešič vazeb a nic nenastavujete díl po dílu: pro všechny díly platí stejné pravidlo, takže předem víte, co se stane. Otočený díl se počítá podle kvádru, který ve sloučení zabírá, a zůstane otočený; sloučení uvnitř sloučení se počítá jako jeden díl. Když se taková vnitřní skupina natáhne, protože sahá napříč, platí uvnitř ní stejné pravidlo, takže i sloučené otvory zůstanou kulaté. Zatímco táhnete úchytem, sloučení se roztahuje jako celek; jakmile pustíte, sestaví se znovu, v tomtéž kroku zpět. Zmenšíte-li sloučení pod to, co díl se svou vzdáleností potřebuje, zmenší se tento díl s ním jako dřív a zpráva vás na to upozorní. Zrcadlené, zúžené nebo zkroucené sloučení a sloučení s vlastním zaoblením, zkosením nebo texturou roztáhne vždy vše. Zvolíte-li toto nastavení u sloučení, které už je roztažené, jeho díly se hned rozmístí znovu.
 
+Závity ve sloučení se při změně velikosti řídí vlastním pravidlem, ať sloučení vše roztáhne, nebo ponechá výřezy a malé díly: závit na stěně kulatého tělesa, jako je nádoba nebo víčko, roste či zmenšuje se v průměru s tělesem, když se oba směry napříč osou změní stejně, přičemž stoupání zůstává; závit v desce nebo bez takové kulaté stěny si ponechá svou velikost, aby šroub dál pasoval.
+
 ![Deska s otvorem 5 mm od každého rohu a drážkou uprostřed, prodloužená o 40 mm s volbou „Zachovat výřezy a malé díly“: otvory jsou stále kulaté a 5 mm od rohů, drážka je stále uprostřed.](shot:group-keep-parts)
 
 ## Seskupení

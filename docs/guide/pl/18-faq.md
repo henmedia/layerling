@@ -384,6 +384,12 @@ Grupa, której zmieniasz rozmiar, rozciąga wszystko, co w niej jest, jakby był
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
+### Dlaczego gwint zachowuje swój rozmiar albo rośnie, gdy powiększam grupę?
+
+Gwint na ściance okrągłego korpusu, na przykład słoika lub pokrywki, rośnie w średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi, podczas gdy skok pozostaje bez zmian; zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Gwint w płycie lub bez takiej okrągłej ścianki zachowuje swój rozmiar, aby śruba nadal pasowała. Aby ustawić średnicę samodzielnie, otwórz grupę lub rozgrupuj ją, zaznacz gwint i wpisz średnicę.
+
+Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
+
 ### Dlaczego mój walec zostaje okrągły, gdy ciągnę za jeden bok?
 
 Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką, owiniętego, przyciętego lub zgrupowanego, a także zamienionego już w siatkę, nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.

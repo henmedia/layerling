@@ -384,6 +384,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 放大分组时，为什么螺纹有时保持原大小、有时会跟着变大？
+
+位于罐子或盖子等圆形物体壁面上的螺纹，在垂直于轴线的两个方向等比例放大分组时，直径会随之增大而螺距保持不变；请将两部分（罐子和盖子）按相同方式调整大小，以便它们继续契合。位于平板中或没有此类圆形壁面的螺纹则保持原尺寸，以便螺丝仍能匹配。如需自行设定直径，请打开分组或取消分组，选中螺纹并输入直径。
+
+更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
 ### 为什么拉一侧时圆柱仍然是圆的？
 
 圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，经过包裹、切块或分组的圆柱，以及已经转为网格的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。

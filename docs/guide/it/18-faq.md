@@ -384,6 +384,12 @@ Un gruppo che viene ridimensionato allunga tutto quello che contiene, come se fo
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
+### Perché la mia filettatura mantiene la dimensione, oppure no, quando ingrandisco un gruppo?
+
+Una filettatura sulla parete di un corpo rotondo, come un barattolo o un coperchio, cresce di diametro insieme a esso quando ridimensioni il gruppo in modo uguale in entrambe le direzioni trasversali all'asse, mentre il passo resta uguale; ridimensiona allo stesso modo entrambe le metà (barattolo e coperchio) affinché continuino a combaciare. Una filettatura in una piastra o senza una tale parete rotonda mantiene la sua dimensione perché la vite continui a entrare. Per impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
+
+Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
+
 ### Perché il mio cilindro resta rotondo quando tiro un lato?
 
 Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, uno avvolto, tagliato a fetta o raggruppato, oppure uno già trasformato in mesh, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
