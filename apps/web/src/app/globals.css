@@ -1761,14 +1761,6 @@ body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install
   }
 }
 
-@media (max-height: 520px) {
-  .install-app-hint.install-app-hint-floating {
-    bottom: calc(12px + var(--plate-bar-room, 0px));
-    max-height: calc(100dvh - 24px);
-    overflow-y: auto;
-  }
-}
-
 /* The reminder about supporting the project: a small card above the footer,
    shown at most every two weeks and only where a support address is set. */
 .support-nudge {
@@ -19742,6 +19734,12 @@ html[data-theme="dark"] .theme-check {
     top: 72px;
     transform: scale(0.58);
     transform-origin: top left;
+  }
+
+  .install-app-hint.install-app-hint-floating {
+    bottom: calc(12px + var(--plate-bar-room, 0px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
   }
 }
 

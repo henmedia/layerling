@@ -9995,14 +9995,11 @@ export function WorkplaneViewport({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (event.type === "pointercancel") {
-      if (drag.moved && drag.startCorner) {
-        const startCorner = drag.startCorner;
-        storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, corner: startCorner } : ruler));
-      }
-      return;
+    if (event.type === "pointercancel" && drag.moved && drag.startCorner) {
+      const startCorner = drag.startCorner;
+      storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, corner: startCorner } : ruler));
     }
-    if (event.type === "lostpointercapture" || drag.moved) return;
+    if (event.type === "pointercancel" || event.type === "lostpointercapture" || drag.moved) return;
     storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, frame: rotateCornerRulerFrame(ruler.frame) } : ruler));
   }, [storeCornerRulerModel]);
 
