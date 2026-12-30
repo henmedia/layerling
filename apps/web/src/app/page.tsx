@@ -65,6 +65,7 @@ import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
 import { detectLanguage, getRequestedLanguage, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
+import { recoveredLylProjectNotice } from "@/lib/lylRecoveryNotice";
 import { localizedError, localizedThrownError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, retryQuotaWrite, storageWriteRefused, storageProbeText } from "@/lib/saveFailureDiagnosis";
@@ -771,6 +772,20 @@ function closingOnFailure<T>(database: IDBDatabase, pending: Promise<T>) {
     database.close();
     throw error;
   });
+}
+
+async function readStoredProjectPackage(projectId: string): Promise<ArrayBuffer | Uint8Array | null> {
+  const database = await openProjectShapesDb();
+  const record = await closingOnFailure(database, new Promise<ProjectShapeRecord | null>((resolve, reject) => {
+    const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
+    const request = transaction.objectStore(PROJECT_SHAPES_STORE_NAME).get(projectId);
+    request.onerror = () => reject(request.error ?? new Error("Could not load project shapes"));
+    request.onsuccess = () => resolve((request.result as ProjectShapeRecord | undefined) ?? null);
+    transaction.onerror = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+  }));
+  database.close();
+  return record?.lylPackage ?? record?.skfPackage ?? null;
 }
 
 async function loadProjectShapes(projectId: string, options: { currentStateOnly?: boolean; inPassing?: boolean } = {}) {
@@ -3406,7 +3421,21 @@ export default function Home() {
         // first change, the card would count 0 and a backup or a copy would take the empty one (#1638, #1639).
         // Back on the start page the stored design is untouched and can be opened again or without history.
         const reason = error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed");
-        setDashboardNotice(t("notice.designNotOpened", { name: activeProject.name, reason }), true);
+        const notice = t("notice.designNotOpened", { name: activeProject.name, reason });
+        setDashboardNotice(notice, true);
+        const failedProjectId = activeProjectId;
+        const failedProjectName = activeProject.name;
+        void readStoredProjectPackage(failedProjectId).then(async (storedPackage) => {
+          if (!storedPackage) return;
+          const { recoverReadableLylProject } = await loadLylProject();
+          const recovered = await recoverReadableLylProject(storedPackage, { inPassing: true }).catch(() => null);
+          if (!recovered) return;
+          setDashboardNoticeAction({
+            notice,
+            label: t("notice.openReadableBodies"),
+            run: () => void openRecoveredFromBytesRef.current(storedPackage, failedProjectName),
+          });
+        }).catch(() => undefined);
         setActiveProjectId(null);
         setEditorStarted(false);
         setEditorLoading(false);
@@ -3993,6 +4022,89 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bareEditorStart, mounted]);
 
+  const openRecoveredFromBytes = useCallback(async (rawBytes: ArrayBuffer | Uint8Array, fallbackName?: string) => {
+    let putBack: (() => Promise<void>) | null = null;
+    try {
+      const { recoverReadableLylProject } = await loadLylProject();
+      const recovery = await recoverReadableLylProject(rawBytes);
+      if (!recovery) {
+        setDashboardNotice(t("error.openProject"), true);
+        return { ok: false, message: t("error.openProject") };
+      }
+      const restored = (await relieveOverFineCadMeshes(recovery.project, remeshCadBrepLater)).project;
+      const now = Date.now();
+      const taken = projectsRef.current.map((candidate) => candidate.name);
+      const rawName = (fallbackName?.trim() || restored.projectName).replace(/\.(lyl|skf)$/i, "").trim() || restored.projectName;
+      const baseName = sliceStartSafe(rawName, PROJECT_NAME_LIMIT);
+      const nameTaken = taken.some((candidate) => candidate.trim().toLowerCase() === baseName.trim().toLowerCase());
+      const copyName = nameTaken
+        ? duplicateName(baseName, taken, duplicateNamePatterns(), PROJECT_NAME_LIMIT)
+        : baseName;
+      // Always a brand-new local copy: never linked to the damaged file handle, server file, or stored original.
+      const project: DashboardProject = {
+        ...newProject(copyName, projectsRef.current.length, restored.shapes.length, openFolderId),
+        createdAt: now,
+        updatedAt: now,
+        revision: now,
+        shapes: restored.shapes.length,
+        workspace: restored.workspace,
+        snapGrid: restored.snapGrid,
+        placementElevation: restored.placementElevation,
+        placementWorkplane: restored.placementWorkplane,
+        sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+        sharedProject: undefined,
+      };
+      const entry: ProjectShapeCacheEntry = {
+        revision: now,
+        shapes: restored.shapes,
+        history: restored.history,
+        historyIndex: restored.historyIndex,
+        assets: restored.assets,
+        attachments: restored.attachments ?? [],
+      };
+      putBack = () => { takeBackDesignStorage(project.id); return Promise.resolve(); };
+      if (restored.view) writeDesignView(project.id, restored.view);
+      if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
+      if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
+      if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+      if (restored.presentationText) writePresentationText(project.id, restored.presentationText);
+      if (restored.description) writeDesignDescription(project.id, restored.description);
+      if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
+      if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+      const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      markEntryStored(entry, saved);
+      putBack = null;
+      clearUnsavedProject(project.id, now);
+      updateProjectsNow((current) => [project, ...current], false);
+      setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
+      const recoveryMessage = recoveredLylProjectNotice(recovery);
+      const versionMessage = restored.savedWithNewerVersion
+        ? appendNoticeSentence(recoveryMessage, t("notice.newerDesignOpened", { saved: restored.savedWithNewerVersion, current: LYL_CREATED_WITH_VERSION }))
+        : recoveryMessage;
+      const trimmedNotice = historyTrimmedText(saved.historyTrimmed);
+      const message = appendNoticeSentence(versionMessage, trimmedNotice);
+      setDashboardNoticeAction(null);
+      setDashboardNotice(message, true);
+      if (saved.historyTrimmed) trimmedHistoryToldRef.current.add(project.id);
+      setOpenedMessage({
+        projectId: project.id,
+        text: message,
+        wrong: true,
+        ...(saved.historyTrimmed ? { historyTrimmed: true } : {}),
+      });
+      warnOfNewerDesign(project.name, restored.savedWithNewerVersion);
+      openEditor(project.id, { allowMissingFromStorage: true });
+      return { ok: true, message };
+    } catch (error) {
+      await putBack?.();
+      const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
+      setDashboardNotice(message, true);
+      return { ok: false, message };
+    }
+  }, [clearUnsavedProject, openFolderId]);
+  const openRecoveredFromBytesRef = useRef(openRecoveredFromBytes);
+  openRecoveredFromBytesRef.current = openRecoveredFromBytes;
+
   const openLylProjectFromFile = useCallback(async (file: File, sharedProject?: SharedProject, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void; fileRevision?: string; openIf?: () => boolean }) => {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     // An opening that does not end said nothing at all: "Validating …" stayed and nothing came (#1639). After a while
@@ -4007,8 +4119,10 @@ export default function Home() {
     }, OPENING_SLOW_NOTICE_MS);
     // Set while something is written that has to be put back if the design cannot be stored.
     let putBack: (() => Promise<void>) | null = null;
+    let rawBytes: ArrayBuffer | null = null;
     try {
       const bytes = await file.arrayBuffer();
+      rawBytes = bytes;
       step = 2;
       const { importLylProject } = await loadLylProject();
       const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
@@ -4145,12 +4259,29 @@ export default function Home() {
     } catch (error) {
       await putBack?.();
       const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
+      if (rawBytes) {
+        try {
+          const { recoverReadableLylProject } = await loadLylProject();
+          const recovered = await recoverReadableLylProject(rawBytes, { inPassing: true });
+          if (recovered) {
+            const bytesCopy = rawBytes;
+            const fallbackName = sharedProject?.name ?? options?.name ?? file.name;
+            const label = t("notice.openReadableBodies");
+            const run = () => { void openRecoveredFromBytes(bytesCopy, fallbackName); };
+            setDashboardNotice(message, true);
+            setDashboardNoticeAction({ notice: message, label, run });
+            return { ok: false, message, recoverAction: { label, run } };
+          }
+        } catch {
+          // Leave the original refusal as is when recovery probing fails.
+        }
+      }
       setDashboardNotice(message);
       return { ok: false, message };
     } finally {
       window.clearInterval(slowTimer);
     }
-  }, [claimStoredWriteRevision, clearUnsavedProject, openFolderId, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, openFolderId, openRecoveredFromBytes, refreshSharedProjects]);
 
   // A .lyl opened from the file manager with the installed app (#605), or an .stl or .3mf (#1287), which
   // becomes a new design as with Import on the start page. Only the first file: a design opens the editor,
