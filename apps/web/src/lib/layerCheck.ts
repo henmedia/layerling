@@ -664,12 +664,15 @@ export function checkLayersOfSolid(
     // The layers: from the plate (never below it) to the top.
     const top = z1;
     let layerHeight = options.layerHeight;
-    if (top / layerHeight > LAYER_CHECK_MAX_LAYERS) {
+    // Manifold vertices are 32-bit float (e.g. 0.6 -> 0.6000000238), so a top sitting on a layer boundary can exceed
+    // an exact multiple by Float32 rounding; trim that sub-micrometre noise so no phantom extra layer is added.
+    const topRounding = (step: number) => Math.min(step * 1e-3, Math.max(1e-5, top * 1e-6));
+    if ((top - topRounding(layerHeight)) / layerHeight > LAYER_CHECK_MAX_LAYERS) {
       layerHeight = Math.ceil((top / LAYER_CHECK_MAX_LAYERS) * 100) / 100;
       result.coarsened = true;
     }
     result.layerHeight = layerHeight;
-    const count = top > 0 ? Math.ceil(top / layerHeight - 1e-9) : 0;
+    const count = top > 0 ? Math.max(1, Math.ceil((top - topRounding(layerHeight)) / layerHeight)) : 0;
     const hintReach = layerHeight * Math.tan(((options.overhangHint + 0.5) * Math.PI) / 180);
     const flatReach = layerHeight * Math.tan((FLAT_DEGREES * Math.PI) / 180);
     const erode = (minimumWall / 2) * 0.98;
