@@ -733,7 +733,7 @@ export function patchFromInspector(
   // A round body turned on its side grows round its axis when its diameter changes: keeping its bottom made the axis
   // climb (Discussions #2616, #2000). Standing up, the diameter only goes sideways and the bottom stays as before.
   if (diameterKeepsAxis(inspected, resized, options?.resizeAxis, restHeightsOf(workplane))) return patchKeepingWorldCenter(inspected, resized);
-  return patchWithResizeAnchor(inspected, resized, options?.resizeAxis, anchor);
+  return patchWithResizeAnchor(inspected, resized, options?.resizeAxis, anchor, restHeightsOf(workplane));
 }
 
 /** The heights a body can rest at: the plate, and a level workplane placed higher up. */
@@ -8342,7 +8342,7 @@ export function WorkplaneViewport({
         if (shape.kind === "star") {
           Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, nextValue, nextValue));
         }
-        return patchWithResizeAnchor(shape, kept(patch, axis), axis, anchor);
+        return patchWithResizeAnchor(shape, kept(patch, axis), axis, anchor, restHeightsOf(placementWorkplaneRef.current));
       }
     } else if (axis === "depth") {
       const frame = sizeFrame;
@@ -8370,7 +8370,7 @@ export function WorkplaneViewport({
         if (shape.kind === "star") {
           Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, nextValue, nextValue));
         }
-        return patchWithResizeAnchor(shape, kept(patch, axis), axis, anchor);
+        return patchWithResizeAnchor(shape, kept(patch, axis), axis, anchor, restHeightsOf(placementWorkplaneRef.current));
       }
     } else {
       if (isCornerRulerMidpoint) {

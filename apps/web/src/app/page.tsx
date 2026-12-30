@@ -5584,13 +5584,16 @@ export default function Home() {
       setFolderBackupHeld(lost.length > 0 ? t("notice.folderBackupHeldLost", { count: lost.length, names: lost.join("; ") }) : "");
       if (lost.length > 0) return;
       const outcome = await writeFullBackupIntoFolder(zip, new Date(startedAt), leftOut.length === 0);
+      let failed = outcome === "failed";
       if (outcome === "noPermission") {
         // Permission was withdrawn while packing; switch the shield back to "Allow folder" and allow an immediate retry once re-granted.
-        autoBackupTriedRef.current = 0;
         const state = await backupFolderState().catch(() => null);
+        // Refused although the browser still calls it granted: a failure as any other, or it would pack all designs again every minute.
+        if (state?.permission === "granted") failed = true;
+        else autoBackupTriedRef.current = 0;
         setBackupFolder((before) => (before?.name === state?.name && before?.permission === state?.permission ? before : state));
       }
-      setFolderBackupFailed(outcome === "failed");
+      setFolderBackupFailed(failed);
       if (outcome === "written") {
         rememberFolderBackup(startedAt);
         setLastFolderBackup(startedAt);

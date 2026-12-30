@@ -67,6 +67,19 @@ describe("Audit gp46-07: patchWithResizeAnchor preserves anchored face on turned
     }
   });
 
+  it("keeps a round body that lies on the plate or on a level workplane on it as its diameter grows", () => {
+    for (const rest of [0, 12]) {
+      for (const hk of ["left", "right", "near", "far"] as const) {
+        const lying = canonicalizeShape({ id: "lying", kind: "cylinder", name: "c", x: 0, z: 0, elevation: rest - 5, width: 20, depth: 20, size: 20, height: 30, rotation: 0, rotationX: 90, rotationZ: 0, color: "#888" } as never);
+        const bottom = (body: typeof lying) => selectionWorldYBounds(selectionFrameForShapes([body], [body.id])!).min;
+        expect(bottom(lying)).toBeCloseTo(rest, 3);
+        const signs = resizeSignsForHandle(hk);
+        const patch = patchWithResizeAnchor(lying, { width: 40, depth: 40, size: 40 }, signs.x ? "width" : "depth", { shapeId: "lying", handleKey: hk, signs, pressedY: null }, [0, rest]);
+        expect(bottom(canonicalizeShape({ ...lying, ...patch }))).toBeCloseTo(rest, 3);
+      }
+    }
+  });
+
   it("still preserves world bottom when no handle anchor is active or when the body is upright", () => {
     const tilted = box("tilted-no-anchor", { rotationX: 45, rotationZ: 30 });
     const minYBefore = selectionWorldYBounds(selectionFrameForShapes([tilted], [tilted.id])!).min;

@@ -126,8 +126,8 @@ function createIncomingStage() {
       projectShapesFingerprint,
       projectSceneFingerprint,
       attachmentsFingerprint,
-      projectMetaFingerprint: (notes: WorkplaneNote[], attachments: ProjectAttachment[], workplane: ReturnType<typeof normalizePlacementWorkplane>) =>
-        `${projectSceneFingerprint([], notes, workplane)}|${attachmentsFingerprint(attachments)}`,
+      projectMetaFingerprint: (notes: WorkplaneNote[], attachments: ProjectAttachment[]) =>
+        `${projectSceneFingerprint([], notes)}|${attachmentsFingerprint(attachments)}`,
       notesForHistoryIndex,
       hydrateEditorHistoryState,
       workplaneForHistoryIndex,
@@ -168,6 +168,8 @@ function createIncomingStage() {
     projectAttachmentsRef,
     placementWorkplaneRef,
     owedToPageRef,
+    projectSyncTimerRef,
+    historyRef,
     lastProjectShapesEchoRef,
   };
 }
@@ -251,6 +253,41 @@ describe("Audit gp46-08: two-tab local design sync and duplicate revision check"
     stage.update({ projectInteractionActive: false });
     await new Promise((r) => setTimeout(r, 15));
     expect(stage.shapesRef.current.map((s) => s.x)).toEqual([50]);
+  });
+
+  it("keeps an own change of the workplane, its save on the way and the steps when the page's list has it before the shapes", () => {
+    const stage = createIncomingStage();
+    const first = [box("b1", 0)];
+    const second = [box("b1", 10)];
+    const plane = normalizePlacementWorkplane({ origin: { x: 0, y: 20, z: 0 }, normal: { x: 0, y: 1, z: 0 }, xAxis: { x: 1, y: 0, z: 0 } } as never, 20);
+    const steps = [{ shapes: first, selectedIds: [], notes: [] }, { shapes: second, selectedIds: [], notes: [] }] as unknown as EditorHistoryEntry[];
+    stage.update({ projectRevision: 1, initialShapes: second, initialHistory: steps, initialHistoryIndex: 1, initialAttachments: [] });
+    expect(stage.historyRef.current).toHaveLength(2);
+    // The workplane is set here: a third step, its save waits, and the page's list hands the new plane back at once.
+    stage.placementWorkplaneRef.current = plane;
+    stage.historyRef.current = [...stage.historyRef.current, { shapes: second, selectedIds: [], notes: [], workplane: plane } as unknown as EditorHistoryEntry];
+    const timer = setTimeout(() => undefined, 5000) as unknown as number;
+    stage.projectSyncTimerRef.current = timer;
+    stage.owedToPageRef.current = true;
+    stage.update({ initialPlacementWorkplane: plane });
+    expect(stage.projectSyncTimerRef.current).toBe(timer);
+    expect(stage.historyRef.current).toHaveLength(3);
+    clearTimeout(timer);
+    // The stage stands in for the editor's own fingerprint: that one takes no workplane either.
+    expect(editorSource("function projectMetaFingerprint(", "/** A new group or bundle")).not.toMatch(/PlacementWorkplane/);
+  });
+
+  it("keeps a value typed and taken as the field was left, though another tab saved meanwhile", async () => {
+    const stage = createIncomingStage();
+    const initial = [box("b1", 0)];
+    stage.update({ projectRevision: 1, initialShapes: initial });
+    stage.update({ projectInteractionActive: true });
+    stage.update({ projectRevision: 2, initialShapes: [box("b1", 0), box("b2", 30)], projectInteractionActive: true });
+    // Enter: the value is in the shapes, nothing is owed or waiting yet.
+    stage.shapesRef.current = [box("b1", 42)];
+    stage.update({ projectInteractionActive: false });
+    await new Promise((r) => setTimeout(r, 15));
+    expect(stage.shapesRef.current.map((s) => s.x)).toEqual([42]);
   });
 
   it("duplicateProject ignores a stale in-memory cache entry whose revision is older than source.revision", () => {

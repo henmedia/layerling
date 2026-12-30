@@ -134,6 +134,6 @@ describe("Audit gp46-08: withdrawn file or backup folder permission is reported 
     expect(block).toContain('outcome === "noPermission"');
     expect(block).toContain("backupFolderState()");
     expect(block).toContain("autoBackupTriedRef.current = 0");
-    expect(block).toContain('setFolderBackupFailed(outcome === "failed")');
+    expect(block).toContain('setFolderBackupFailed(failed)');
   });
 });

@@ -650,10 +650,13 @@ export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<Workplan
   // With the proportions kept the length changes too: that goes on from the bottom, as for any other body.
   if ("height" in patch && patch.height !== shape.height) return false;
   const frame = selectionFrameForShapes([shape], [shape.id]);
-  if (!frame) return true;
-  // The plate, and a level workplane raised onto another body (Antigravity, round 2).
+  return !frame || !restsAt(frame, restHeights);
+}
+
+/** Whether a body lies on the plate, or on a level workplane raised onto another body (Antigravity, round 2). */
+function restsAt(frame: SelectionFrame, restHeights: readonly number[]) {
   const bottom = selectionWorldYBounds(frame).min;
-  return restHeights.every((height) => Math.abs(bottom - height) > 1e-3);
+  return restHeights.some((height) => Math.abs(bottom - height) <= 1e-3);
 }
 
 /** A turned body whose length is typed with the proportions kept: the length grows from its base, the diameter changes too, and the lowest point stays where it was (Discussion #2624, Antigravity round 1). */
@@ -679,6 +682,7 @@ export function patchWithResizeAnchor(
   patch: Partial<WorkplaneShape>,
   axis: ShapeInspectorUpdateOptions["resizeAxis"] | DimensionMark["axis"],
   anchor: ResizeAnchorMemory | null,
+  restHeights: readonly number[] = [0],
 ) {
   // A pipe clamp's sizes as it will be built, before the side that stays is worked out: canonicalizeShape puts back its
   // width and depth and its least height, and the anchor was placed for the size asked (Antigravity, round 32).
@@ -744,8 +748,9 @@ export function patchWithResizeAnchor(
   };
   // A turned body resized along its own width or depth from a clicked handle keeps the opposite face anchored in 3D,
   // just as dragging that handle does (and as height does above); preserving world-Y bottom would lift or drop it off
-  // a sloped workplane and pull the anchored face away.
-  if (shapeIsTurned(shape) && Math.abs(draftShape.height - shape.height) <= 1e-6) {
+  // a sloped workplane and pull the anchored face away. One that lies on the plate stays on it: a cylinder on its side
+  // would sink through as its diameter grows.
+  if (shapeIsTurned(shape) && !restsAt(frame, restHeights) && Math.abs(draftShape.height - shape.height) <= 1e-6) {
     return anchored;
   }
   return patchWithPreservedWorldBottom(shape, anchored);
