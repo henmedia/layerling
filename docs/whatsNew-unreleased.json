@@ -66,6 +66,21 @@
   },
   {
     "title": {
+      "en": "Fillet: choose the shape at a glance",
+      "de": "Verrunden: die Form auf einen Blick wählen",
+      "da": "Rund kanter: vælg formen ét sted"
+    },
+    "body": {
+      "en": "The Fillet window now has one choice, \"Shape\": Round, Concave, Outward, Variable radius or Uneven. All five stay visible, exactly one is active, and a line beneath says what it does.\n\nBefore, these were separate ticks that looked as if they could be combined but switched each other off.",
+      "de": "Im Fenster „Kanten verrunden“ gibt es jetzt eine Auswahl „Form“: Rund, Konkav, Nach außen, Variabler Radius oder Ungleich. Alle fünf bleiben sichtbar, genau eine ist aktiv, und eine Zeile darunter erklärt sie.\n\nVorher waren das einzelne Häkchen, die kombinierbar aussahen, sich aber gegenseitig ausschalteten.",
+      "da": "Vinduet \"Rund kanter\" har nu ét valg, \"Form\": Rund, Konkav, Udad, Variabel radius eller Uens. Alle fem bliver ved med at være synlige, præcis én er aktiv, og en linje nedenunder forklarer den.\n\nFør var det enkelte flueben, som så ud til at kunne kombineres, men slog hinanden fra."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
+  },
+  {
+    "title": {
       "en": "Help cards for many more tools, all shapes and the settings",
       "de": "Hilfekarten für viele weitere Werkzeuge, alle Formen und die Einstellungen",
       "da": "Hjælpekort til mange flere værktøjer, alle former og indstillingerne"
