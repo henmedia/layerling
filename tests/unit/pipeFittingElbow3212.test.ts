@@ -69,7 +69,7 @@ describe("elbow angles up to 180 degrees", () => {
       for (const angle of [15, 45, 90, 90.01, 110, 135, 160, 179.9, 180]) {
         const fields = { pipeFittingType: "elbow" as const, pipeFittingAngle: angle, ...ends };
         const plan = pipeFittingPlan(fields);
-        const { volume, open, box } = meshFacts(createPipeFittingGeometry(fields));
+        const { volume, open, box } = meshFacts(createPipeFittingGeometry(fields, 48));
         expect(open, `${angle}`).toBe(0);
         expect(volume, `${angle}`).toBeGreaterThan(0);
         // The rings are polygons, so the mesh may stay a little inside the round body.
@@ -191,6 +191,39 @@ describe("pulling an elbow to a size", () => {
       }
     });
   }
+
+  it("reaches the width through the bend with a straight piece at end B, and the height past an end at its limit", () => {
+    for (const angle of [160, 165, 170, 175, 180]) {
+      const shape = start({ pipeFittingAngle: angle, pipeFittingEndBCentre: 250 });
+      expect(pipeFittingSizedPatch(shape, { width: shape.width! + 40 }).width, `${angle}`).toBeCloseTo(shape.width! + 40, 2);
+    }
+    for (const angle of [95, 100, 105]) {
+      const shape = start({ pipeFittingAngle: angle, pipeFittingEndALength: 10, pipeFittingEndBCentre: 500 });
+      expect(pipeFittingSizedPatch(shape, { height: shape.height + 50 }).height, `${angle}`).toBeCloseTo(shape.height + 50, 2);
+    }
+    // End A cannot get past here even at its longest: it stays as it was.
+    const shape = start({ pipeFittingAngle: 180, pipeFittingEndALength: 10, pipeFittingEndBCentre: 9999 });
+    expect(pipeFittingSizedPatch(shape, { height: shape.height + 50 })).toMatchObject({ height: shape.height, pipeFittingEndALength: 10 });
+  });
+
+  it("gives both a width and a height at once", () => {
+    const shape = start({ pipeFittingAngle: 135 });
+    expect(pipeFittingSizedPatch(shape, { width: 220, height: 260 })).toMatchObject({ width: expect.closeTo(220, 1), height: expect.closeTo(260, 1) });
+  });
+
+  it("leaves what the same request names, and makes the size with the rest", () => {
+    const u = start({ pipeFittingAngle: 180 });
+    const mcp = (shape: WorkplaneShape, params: Partial<WorkplaneShape>) => pipeFittingMcpUpdatePatch(shape, params, params as Record<string, unknown>);
+    expect(mcp(u, { width: 220, pipeFittingEndBCentre: 200 })).toMatchObject({ width: expect.closeTo(220, 1), pipeFittingEndBCentre: 200 });
+    expect(mcp(u, { width: 220, pipeFittingEndBLength: 40 })).toMatchObject({ width: expect.closeTo(220, 1), pipeFittingEndBLength: 40 });
+    expect(mcp(u, { height: 270, pipeFittingEndBCentre: 200 })).toMatchObject({ height: expect.closeTo(270, 1), pipeFittingEndBCentre: 200 });
+    expect(mcp(start({ pipeFittingAngle: 180, pipeFittingEndBLength: 80 }), { height: 220, pipeFittingEndACentre: 150 })).toMatchObject({ height: expect.closeTo(220, 1), pipeFittingEndACentre: 150 });
+    expect(mcp(u, { width: 220, pipeFittingBendRadius: 60 }).pipeFittingBendRadius).toBe(60);
+    const make = (fields: Partial<WorkplaneShape>) => makeShapeFromAsset(asset, { x: 0, z: 0 }, { pipeFittingType: "elbow", ...fields });
+    expect(make({ pipeFittingEndACentre: 304.8, height: 150 }).pipeFittingEndACentre).toBe(304.8);
+    expect(make({ pipeFittingEndBCentre: 304.8, width: 150 }).pipeFittingEndBCentre).toBe(304.8);
+    expect(make({ pipeFittingEndACentre: 304.8, width: 150 })).toMatchObject({ width: expect.closeTo(150, 1), pipeFittingEndACentre: 304.8 });
+  });
 
   it("keeps the socket depth of an end with a straight piece until that is used up", () => {
     const shape = start({ pipeFittingEndACentre: 200 });

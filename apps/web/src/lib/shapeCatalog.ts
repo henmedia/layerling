@@ -2627,15 +2627,16 @@ export function makeShapeFromAsset(
   const pipeFittingStart = asset.kind === "pipeFitting" ? (() => {
     const basePlan = pipeFittingPlan(customization);
     const boxReq: Partial<WorkplaneShape> = {};
-    const reachKey = basePlan.type === "elbow" ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
-    if (basePlan.type !== "coupler" && customization[reachKey] === undefined && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
+    // On an elbow, pipeFittingSizedPatch leaves alone the ends and the bend that are given.
+    const elbow = basePlan.type === "elbow";
+    if (basePlan.type !== "coupler" && (elbow || customization.pipeFittingEndCLength === undefined) && typeof customization.width === "number" && Number.isFinite(customization.width) && Math.abs(customization.width - basePlan.width) > 1e-4) {
       boxReq.width = customization.width;
     }
-    if (customization.pipeFittingEndALength === undefined && (basePlan.type === "elbow" || customization.pipeFittingEndBLength === undefined) && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.height) > 1e-4) {
+    if ((elbow || (customization.pipeFittingEndALength === undefined && customization.pipeFittingEndBLength === undefined)) && typeof customization.height === "number" && Number.isFinite(customization.height) && Math.abs(customization.height - basePlan.height) > 1e-4) {
       boxReq.height = customization.height;
     }
     if (boxReq.width !== undefined || boxReq.height !== undefined) {
-      const sized = pipeFittingSizedPatch({ kind: "pipeFitting", ...customization } as WorkplaneShape, boxReq);
+      const sized = pipeFittingSizedPatch({ kind: "pipeFitting", ...customization } as WorkplaneShape, boxReq, customization);
       return pipeFittingPlan({ ...customization, ...sized });
     }
     return basePlan;

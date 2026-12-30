@@ -888,50 +888,80 @@ function elbowReachEdits(end: PipeFittingEndPlan, id: "a" | "b", reach: number):
 /** Below this share of a leg's length going sideways, an elbow's width comes from its bend instead (from about 160 degrees). */
 const ELBOW_MIN_SIDEWAYS = 0.35;
 
-/** The edits that give an elbow a width: end B, or the bend where end B points almost straight down. */
-function elbowWidthEdits(shape: WorkplaneShape, current: PipeFittingPlan, wantedWidth: number): Partial<WorkplaneShape> {
-  const sideways = Math.sin(current.angleRad);
-  if (sideways < ELBOW_MIN_SIDEWAYS && current.angle > 90) {
-    const radius = current.bendRadius + (wantedWidth - current.width) / (1 - Math.cos(current.angleRad));
-    return { pipeFittingBendRadius: round4(clamp(radius, current.limits.minBendRadius, current.limits.maxBendRadius)) };
+/** What of an elbow a size must leave as it is, because the same request names it itself. */
+type ElbowNamed = { a: boolean; b: boolean; bend: boolean };
+
+const elbowNamed = (named: Record<string, unknown>): ElbowNamed => ({
+  a: named.pipeFittingEndALength !== undefined || named.pipeFittingEndACentre !== undefined,
+  b: named.pipeFittingEndBLength !== undefined || named.pipeFittingEndBCentre !== undefined,
+  bend: named.pipeFittingBendRadius !== undefined,
+});
+
+/** Whether an elbow's width comes from its bend: end B points almost straight down. */
+const elbowWidthFromBend = (plan: PipeFittingPlan) => plan.angle > 90 && Math.sin(plan.angleRad) < ELBOW_MIN_SIDEWAYS;
+
+/** The least value from `low` to `high` that gives the width asked for, where a larger value makes the elbow wider. */
+function leastForWidth(widthAt: (value: number) => number, wanted: number, low: number, high: number): number {
+  let short = low;
+  let long = high;
+  while (long - short > 0.0005) {
+    const middle = (short + long) / 2;
+    if (widthAt(middle) < wanted) short = middle;
+    else long = middle;
   }
+  return long;
+}
+
+/** The edits that give an elbow a width: end B, or the bend where end B points almost straight down. */
+function elbowWidthEdits(shape: WorkplaneShape, current: PipeFittingPlan, wantedWidth: number, named: ElbowNamed): Partial<WorkplaneShape> {
+  if (elbowWidthFromBend(current)) {
+    if (named.bend) return {};
+    // A straight piece gets shorter as the bend gets wider, so the width is measured, not worked out.
+    const widthAt = (radius: number) => pipeFittingPlan(pipeFittingFieldsOf({ ...shape, pipeFittingBendRadius: radius })).width;
+    return { pipeFittingBendRadius: round4(leastForWidth(widthAt, wantedWidth, current.limits.minBendRadius, current.limits.maxBendRadius)) };
+  }
+  if (named.b) return {};
   const end = current.ends.b;
   const widthAt = (reach: number) => pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...elbowReachEdits(end, "b", reach) })).width;
-  let next = clamp(elbowReach(end) + (wantedWidth - current.width) / sideways, PIPE_FITTING_MIN_LENGTH, elbowMaxReach(end));
+  let next = clamp(elbowReach(end) + (wantedWidth - current.width) / Math.sin(current.angleRad), PIPE_FITTING_MIN_LENGTH, elbowMaxReach(end));
   // A short end can lie behind the body or a wider end, which then sets the width: go on until it reaches out far enough.
-  if (wantedWidth > current.width && widthAt(next) < wantedWidth - 0.005) {
-    let short = next;
-    let long = elbowMaxReach(end);
-    while (long - short > 0.001) {
-      const middle = (short + long) / 2;
-      if (widthAt(middle) < wantedWidth) short = middle;
-      else long = middle;
-    }
-    next = long;
-  }
+  if (wantedWidth > current.width && widthAt(next) < wantedWidth - 0.005) next = leastForWidth(widthAt, wantedWidth, next, elbowMaxReach(end));
   return elbowReachEdits(end, "b", next);
 }
 
 /** The edits that give an elbow a height: end A, and past 90 degrees whichever end stands lower. */
-function elbowHeightEdits(shape: WorkplaneShape, wantedHeight: number): Partial<WorkplaneShape> {
+function elbowHeightEdits(shape: WorkplaneShape, wantedHeight: number, named: ElbowNamed): Partial<WorkplaneShape> {
   let edits: Partial<WorkplaneShape> = {};
   // Two ends can take turns in standing lowest, and an end at its limit passes the rest on.
-  for (let step = 0; step < 4; step += 1) {
+  for (let step = 0; step < 6; step += 1) {
     const plan = pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...edits }));
     const missing = wantedHeight - plan.height;
     if (Math.abs(missing) < 1e-4) break;
     const { a, b } = plan.ends;
     if (plan.angle <= 90) {
-      edits = { ...edits, ...elbowReachEdits(a, "a", elbowReach(a) + missing) };
+      if (!named.a) edits = { ...edits, ...elbowReachEdits(a, "a", elbowReach(a) + missing) };
       break;
     }
     const down = -Math.cos(plan.angleRad);
     // How far end B's lowest point lies above end A's rim (below it: negative).
     const lead = elbowEndBLead(plan);
-    const standsOnBoth = Math.abs(lead) < 0.01;
-    if (lead >= -0.01) edits = { ...edits, ...elbowReachEdits(a, "a", elbowReach(a) + missing) };
-    if (lead <= 0.01) edits = { ...edits, ...elbowReachEdits(b, "b", elbowReach(b) + missing / down) };
-    if (standsOnBoth) break;
+    const freeA = !named.a && (missing < 0 || elbowReach(a) < elbowMaxReach(a) - 1e-4);
+    const freeB = !named.b && (missing < 0 || elbowReach(b) < elbowMaxReach(b) - 1e-4);
+    let moveA = freeA && lead >= -0.01;
+    let moveB = freeB && lead <= 0.01;
+    const goesPast = !moveA && !moveB;
+    if (goesPast) {
+      // Only a lower foot can make it higher: where the one it stands on cannot get longer, the other goes past it.
+      if (missing < 0) break;
+      moveA = freeA;
+      moveB = freeB;
+      if (!moveA && !moveB) break;
+    }
+    const before = edits;
+    if (moveA) edits = { ...edits, ...elbowReachEdits(a, "a", elbowReach(a) + missing + (missing > 0 ? Math.max(0, -lead) : 0)) };
+    if (moveB) edits = { ...edits, ...elbowReachEdits(b, "b", elbowReach(b) + (missing + (missing > 0 ? Math.max(0, lead) : 0)) / down) };
+    // Too short to get past even at its limit: it stays as it was, instead of growing for nothing.
+    if (goesPast && pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...edits })).height <= plan.height + 1e-4) return before;
   }
   return edits;
 }
@@ -951,8 +981,9 @@ function elbowEndBLead(plan: PipeFittingPlan): number {
  * - Height changes the length of the ends along the upright axis (end A for elbow, past 90 degrees the end it stands on; ends A & B for tee/wye).
  * - Width changes the length of the end(s) that reach out (end B for elbow, near 180 degrees the bend radius; branch C for tee/wye).
  * - Depth has nothing to change and stays as it is.
+ * - `named`: settings the same request gives an elbow itself; a size leaves those ends, or the bend, as they are.
  */
-export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, named: Record<string, unknown> = {}): Partial<WorkplaneShape> {
   if (shape.kind !== "pipeFitting" || isBakedPipeFitting(shape)) return patch;
   const current = pipeFittingPlan(pipeFittingFieldsOf(shape));
   const edits: Partial<WorkplaneShape> = {};
@@ -966,7 +997,7 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
 
   // Width: changes the reaching-out end (B for elbow, C for tee/wye; nothing for coupler)
   if (wantedWidth !== undefined && current.type === "elbow") {
-    Object.assign(edits, elbowWidthEdits(shape, current, wantedWidth));
+    Object.assign(edits, elbowWidthEdits(shape, current, wantedWidth, elbowNamed(named)));
   } else if (wantedWidth !== undefined && current.type !== "coupler") {
     const reachKey = "pipeFittingEndCLength";
     const length = current.ends.c.length;
@@ -993,7 +1024,15 @@ export function pipeFittingSizedPatch(shape: WorkplaneShape, patch: Partial<Work
     const afterW = pipeFittingPlan(pipeFittingFieldsOf({ ...shape, ...edits }));
     const deltaH = wantedHeight - afterW.height;
     if (current.type === "elbow") {
-      Object.assign(edits, elbowHeightEdits({ ...shape, ...edits }, wantedHeight));
+      const after = { ...shape, ...edits };
+      const keep = elbowNamed(named);
+      let heightEdits = elbowHeightEdits(after, wantedHeight, keep);
+      if (wantedWidth !== undefined && !keep.b && !elbowWidthFromBend(current)) {
+        // End B has just been given the width: end A alone makes the height, where it can.
+        const aOnly = elbowHeightEdits(after, wantedHeight, { ...keep, b: true });
+        if (Math.abs(pipeFittingPlan(pipeFittingFieldsOf({ ...after, ...aOnly })).height - wantedHeight) < 0.01) heightEdits = aOnly;
+      }
+      Object.assign(edits, heightEdits);
     } else if (current.type === "coupler") {
       // Scale end A and end B lengths in proportion to their current lengths (middleLength stays fixed).
       const totalLen = current.ends.a.length + current.ends.b.length;
@@ -1087,16 +1126,16 @@ export function pipeFittingMcpUpdatePatch(
 
   const elbow = nextType === "elbow";
   const reachLenKey = elbow ? "pipeFittingEndBLength" : "pipeFittingEndCLength";
-  const wantWidthFromBox = nextType !== "coupler" && hasBoxWidth && params[reachLenKey] === undefined && !(elbow && params.pipeFittingEndBCentre !== undefined);
-  const wantHeightFromBox = hasBoxHeight && params.pipeFittingEndALength === undefined
-    && (elbow ? params.pipeFittingEndACentre === undefined : params.pipeFittingEndBLength === undefined);
+  const wantWidthFromBox = nextType !== "coupler" && hasBoxWidth && (elbow || params[reachLenKey] === undefined);
+  // On an elbow, pipeFittingSizedPatch leaves alone what the call names.
+  const wantHeightFromBox = hasBoxHeight && (elbow || (params.pipeFittingEndALength === undefined && params.pipeFittingEndBLength === undefined));
 
   if (wantWidthFromBox || wantHeightFromBox) {
     const intermediate: WorkplaneShape = { ...target, ...basePatch };
     const sized = pipeFittingSizedPatch(intermediate, {
       ...(wantWidthFromBox ? { width: patch.width } : {}),
       ...(wantHeightFromBox ? { height: patch.height } : {}),
-    });
+    }, params);
     if (elbow) {
       // Box sizes go to the ends, or the bend of a U-bend; what the call names itself stays as it says.
       const own = (key: "pipeFittingBendRadius" | "pipeFittingEndALength" | "pipeFittingEndACentre" | "pipeFittingEndBLength" | "pipeFittingEndBCentre") => {
