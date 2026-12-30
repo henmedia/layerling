@@ -470,7 +470,7 @@ describe("GP48-03: tool-window step buttons and hover help", () => {
     expect(Number(triInput.value)).toBeLessThan(raised);
   });
 
-  it("exposes EdgeModifierSlider hint via aria-describedby for screen readers and opens/dismisses PenHoverTips on keyboard Tab and Escape without closing the tool panel", async () => {
+  it("exposes EdgeModifierSlider hint via aria-describedby for screen readers and opens/dismisses PenHoverTips on keyboard Tab and Escape, and Escape still reaches the tool window", async () => {
     vi.useFakeTimers();
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
     const c = mount(createElement("div", null,
@@ -501,15 +501,38 @@ describe("GP48-03: tool-window step buttons and hover help", () => {
     expect(document.querySelector(".tool-help-card")?.textContent).toContain("Radius of the rounded edge.");
     expect(input.getAttribute("aria-describedby")).toContain("pen-hover-tip");
 
-    // 3. Pressing Escape while card is visible dismisses the card AND marks Escape handled so the tool window stays open!
+    // 3. Escape takes the card away and goes on to the tool window: one press closes both, as before.
     const esc = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
     act(() => { window.dispatchEvent(esc); });
     expect(document.querySelector(".tool-help-card")).toBeNull();
-    expect(escapeWasHandled(esc)).toBe(true);
+    expect(escapeWasHandled(esc)).toBe(false);
+    expect(esc.defaultPrevented).toBe(false);
+  });
 
-    // 4. Next Escape (with no card visible) is NOT consumed so the tool window can close normally
-    const esc2 = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
-    act(() => { window.dispatchEvent(esc2); });
-    expect(escapeWasHandled(esc2)).toBe(false);
+  it("steps a size that can run out below 0 in round figures across 0", () => {
+    // As the fillet and chamfer panel does: 0 is kept as 0.001 mm, below it the edge runs out.
+    const seen: number[] = [];
+    function ControlledRadius() {
+      const [val, setVal] = useState(0.1);
+      return createElement(EdgeModifierSlider, {
+        label: "Radius",
+        value: val,
+        min: -20,
+        max: 20,
+        step: 0.01,
+        coarse: { step: 0.1, max: 20 },
+        length: true,
+        workspace: WITH_BUTTONS,
+        onChange: (next: number) => {
+          const kept = next < 0 ? Math.min(-0.001, next) : Math.max(0.001, next);
+          seen.push(Math.round(kept * 1000) / 1000);
+          setVal(kept);
+        },
+      });
+    }
+    const { dec, inc } = findSliderRow(mount(createElement(ControlledRadius)), /Radius/);
+    for (let click = 0; click < 3; click += 1) clickStep(dec);
+    for (let click = 0; click < 3; click += 1) clickStep(inc);
+    expect(seen).toEqual([0.001, -0.1, -0.2, -0.1, 0.001, 0.1]);
   });
 });

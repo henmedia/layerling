@@ -295,7 +295,9 @@ export function EdgeModifierSlider({
       });
       const effectiveModifiers = wholeOnly ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
       const effectiveStep = base * wheelValueFactor(effectiveModifiers);
-      const raw = snapStepFromTinyFloor(from, wheelNextValue(from, direction, base, effectiveModifiers), direction, controlMin, effectiveStep);
+      // Where a size runs out below 0, 0 itself is kept as 0.001 mm: the next step starts from 0, or it gave -0.099.
+      const start = length && controlMin < 0 && Math.abs(toModelValue(from)) <= 0.001 + 1e-9 ? 0 : from;
+      const raw = snapStepFromTinyFloor(start, wheelNextValue(start, direction, base, effectiveModifiers), direction, controlMin, effectiveStep);
       const crossed = acrossGap(raw, from);
       const nextDisplay = clamp(wholeOnly ? Math.round(crossed) : crossed, controlMin, controlMax);
       const nextModel = clamp(toModelValue(nextDisplay), safeMin, safeMax);

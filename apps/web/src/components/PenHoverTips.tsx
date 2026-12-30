@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { ToolCardPicture } from "@/components/ToolCardPicture";
-import { markEscapeHandled } from "@/lib/escapeHandled";
 import { getLanguage } from "@/lib/i18n";
 import { inlineHelpCardFor, settingCardOf } from "@/lib/settingHelpCard";
 import { loadToolCards, toolWithCard, type ToolCard } from "@/lib/toolCardIndex";
@@ -85,12 +84,7 @@ function runsAsInstalledApp() {
  */
 /** `skip`: controls that get no bubble, as the hover hints are off over them (the workplane, Discussion #2459). */
 export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: (element: Element) => boolean; cards?: boolean; placing?: boolean } = {}) {
-  const [tip, setTipState] = useState<Tip | null>(null);
-  const tipVisibleRef = useRef(false);
-  const setTip = (next: Tip | null) => {
-    tipVisibleRef.current = next !== null;
-    setTipState(next);
-  };
+  const [tip, setTip] = useState<Tip | null>(null);
   const skipRef = useRef(skip);
   skipRef.current = skip;
   const cardsRef = useRef(cards);
@@ -169,15 +163,6 @@ export function PenHoverTips({ skip, cards = false, placing = false }: { skip?: 
       if (selectOpen) clearSelect();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && tipVisibleRef.current) {
-        // Escape with a help card open dismisses only the card so the underlying tool window stays open.
-        clearSelect();
-        event.preventDefault();
-        event.stopPropagation();
-        markEscapeHandled(event);
-        quiet();
-        return;
-      }
       if (event.key === "Tab") {
         keyboardNav = true;
         clearSelect();
