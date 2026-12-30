@@ -2332,18 +2332,44 @@ function offsetExactSphere(cad: OcctKernel, solid: ShapeHandle, baseBounds: Boun
 }
 
 /**
+ * Whether any vertex touches only a single non-closed edge (a dead-end seam stub left when OCCT's
+ * BRepOffset drops faces from a shell yet still marks the half-open solid valid).
+ */
+function hasDanglingOpenEdgeVertex(cad: OcctKernel, shape: ShapeHandle): boolean {
+  const { offsets, values } = cad.ancestorsIndexed(shape, "vertex", "edge");
+  const danglingEdgeIndices: number[] = [];
+  for (let v = 0; v + 1 < offsets.length; v += 1) {
+    if (offsets[v + 1] - offsets[v] === 1) danglingEdgeIndices.push(values[offsets[v]]);
+  }
+  if (danglingEdgeIndices.length === 0) return false;
+  const edges = cad.getSubShapes(shape, "edge");
+  try {
+    return danglingEdgeIndices.some((edgeIdx) => {
+      const edge = edges[edgeIdx];
+      return edge !== undefined && cad.subShapeCount(edge, "vertex") >= 2;
+    });
+  } finally {
+    releaseAll(cad, edges);
+  }
+}
+
+/**
  * Whether a shape is one or more closed solids and nothing else. When the kernel's offset fails
  * without saying so, it hands back loose shells that no longer meet, valid each on its own and
  * with a volume; a hole made of that has openings, and cutting it fails later (#1521).
  */
-function isClosedSolid(cad: OcctKernel, shape: ShapeHandle) {
+export function isClosedSolid(cad: OcctKernel, shape: ShapeHandle) {
   try {
     if (!cad.isValid(shape)) return false;
     const solids = cad.getSubShapes(shape, "solid");
     try {
       if (solids.length === 0) return false;
       const shellsInSolids = solids.reduce((sum, solid) => sum + cad.subShapeCount(solid, "shell"), 0);
-      return shellsInSolids === cad.subShapeCount(shape, "shell") && cad.subShapeCount(shape, "face") === solids.reduce((sum, solid) => sum + cad.subShapeCount(solid, "face"), 0);
+      if (shellsInSolids !== cad.subShapeCount(shape, "shell")) return false;
+      if (cad.subShapeCount(shape, "face") !== solids.reduce((sum, solid) => sum + cad.subShapeCount(solid, "face"), 0)) {
+        return false;
+      }
+      return !hasDanglingOpenEdgeVertex(cad, shape);
     } finally {
       releaseAll(cad, solids);
     }
