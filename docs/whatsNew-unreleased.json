@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "New shape: pipe fitting",
+      "de": "Neue Form: Rohrfitting",
+      "da": "Ny form: rørfitting"
+    },
+    "body": {
+      "en": "Joining pipes or hoses for an exhaust or dust collection? The library now has a pipe fitting: an elbow from 15° to 90°, a tee or a wye.\n\nEvery end has a size of its own. Choose whether the pipe goes into the end or the end goes into a pipe, type the diameter you measured, and the clearance is added for you. An elbow with one of each makes a street elbow.\n\nThe line below the settings shows the smallest free passage.",
+      "de": "Du willst Rohre oder Schläuche für Abluft oder Absaugung verbinden? In der Bibliothek gibt es jetzt ein Rohrfitting: als Bogen von 15° bis 90°, als T-Stück oder als Y-Abzweig.\n\nJedes Ende hat seine eigene Größe. Wähle, ob das Rohr in das Ende gesteckt wird oder das Ende in ein Rohr, und gib den gemessenen Durchmesser ein; das Spiel kommt von selbst dazu. Ein Bogen mit je einem von beiden ergibt einen Steckbogen.\n\nDie Zeile unter den Einstellungen zeigt den kleinsten freien Durchgang.",
+      "da": "Vil du forbinde rør eller slanger til udsugning eller støvopsamling? Biblioteket har nu en rørfitting: en bøjning fra 15° til 90°, et T-stykke eller et Y-stykke.\n\nHver ende har sin egen størrelse. Vælg, om røret går ind i enden, eller om enden går ind i et rør, og skriv den diameter, du har målt; spillerummet lægges til af sig selv. En bøjning med en af hver kan stikkes direkte ind i den næste fitting.\n\nLinjen under indstillingerne viser den mindste frie passage."
+    },
+    "guide": {
+      "section": "pipeFitting"
+    },
+    "image": {
+      "file": "pipe-fitting.jpg",
+      "width": 1200,
+      "height": 708
+    }
+  },
+  {
+    "title": {
       "en": "Outward chamfer: choose the angle",
       "de": "Fase nach außen: Winkel wählbar",
       "da": "Affasning udad: vælg vinklen"
