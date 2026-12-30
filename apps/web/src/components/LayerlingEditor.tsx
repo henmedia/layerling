@@ -32766,6 +32766,11 @@ export function LayerlingEditor({
               if (refused) throw new Error(refused);
               // The editor was left while the command ran: nothing was laid in, so it is not reported as done.
               if (editorClosedRef.current) throw new Error("The editor was closed while the command was running");
+              if (command.action === "open_project" || command.action === "open_backup") {
+                // Opening another design remounts the editor under its new projectId (SafeModeErrorBoundary key):
+                // defer the next poll so this outgoing instance does not claim and drop the follow-up command on unmount.
+                retry = true;
+              }
               submitResult(command.id, true, data);
             } catch (error) {
               submitResult(command.id, false, undefined, localizedThrownError(error));
@@ -32791,7 +32796,12 @@ export function LayerlingEditor({
       };
 
       heartbeat();
-      void poll();
+      // Defer the first poll to a macrotask so a synchronous unmount-remount (e.g. React StrictMode on project switch)
+      // cancels this timer instead of sending a poll that pops a queued command and immediately aborts it.
+      pollRetryTimer = window.setTimeout(() => {
+        pollRetryTimer = null;
+        void poll();
+      }, 0);
       const heartbeatTimer = window.setInterval(heartbeat, LAYERLING_MCP_HEARTBEAT_MS);
       window.addEventListener("focus", heartbeat);
       document.addEventListener("visibilitychange", heartbeat);
