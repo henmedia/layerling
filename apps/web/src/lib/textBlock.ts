@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { sliceStartSafe } from "@/lib/exportNames";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { createLocalId } from "@/lib/localIds";
 import { textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
@@ -35,7 +36,7 @@ export type TextBlockOptions = {
 export function textBlockLines(value: string): string[] {
   return value
     .split(/\r?\n/)
-    .map((line) => line.trim().slice(0, MAX_LINE_LENGTH))
+    .map((line) => sliceStartSafe(line.trim(), MAX_LINE_LENGTH))
     .filter((line) => line.length > 0)
     .slice(0, MAX_TEXT_BLOCK_LINES);
 }

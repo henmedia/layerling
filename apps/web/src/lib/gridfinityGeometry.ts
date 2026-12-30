@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { sliceStartSafe } from "@/lib/exportNames";
 import type { ManifoldToplevel } from "manifold-3d";
 import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { weldFlatScaled } from "@/lib/gridWeld";
@@ -4401,7 +4402,7 @@ export function gridfinityLabelTextPatch(params: Record<string, unknown>): Gridf
   LABEL_WALLS.forEach((wall) => {
     const key = GRIDFINITY_LABEL_TEXT_KEYS[wall];
     const value = params[key];
-    if (typeof value === "string") patch[key] = value.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined;
+    if (typeof value === "string") patch[key] = sliceStartSafe(value, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined;
   });
   return patch;
 }
@@ -4563,7 +4564,7 @@ export function normalizeGridfinityCompartmentLabels(value: unknown): Gridfinity
     if (number(length)) label.length = clamp(length, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100);
     if (align === "start" || align === "middle" || align === "end") label.align = align;
     if (number(width)) label.width = clamp(width, MIN_GRIDFINITY_LABEL_WIDTH, MAX_SAVED_SETTING);
-    if (typeof text === "string" && text) label.text = text.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH);
+    if (typeof text === "string" && text) label.text = sliceStartSafe(text, MAX_GRIDFINITY_LABEL_TEXT_LENGTH);
     labels.push(label);
   });
   return labels.slice(0, MAX_GRIDFINITY_COMPARTMENT_LABELS);

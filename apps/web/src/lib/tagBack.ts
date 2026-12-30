@@ -1,5 +1,6 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { shapeText } from "@/lib/arabicShaping";
+import { sliceStartSafe } from "@/lib/exportNames";
 import { t } from "@/lib/i18n";
 import { freeManifold } from "@/lib/manifoldHandle";
 import { ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
@@ -45,7 +46,7 @@ const round = (value: number) => Math.round(value * 1000) / 1000;
 
 /** The back's lines as they are built: each line's ends trimmed, empty lines at the start and end dropped, at most MAX_BACK_LINES. */
 export function tagBackLines(text: string | undefined): string[] {
-  const lines = (text ?? "").normalize("NFC").slice(0, MAX_BACK_LENGTH).split(/\r?\n/).map((line) => line.trim());
+  const lines = sliceStartSafe((text ?? "").normalize("NFC"), MAX_BACK_LENGTH).split(/\r?\n/).map((line) => line.trim());
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   return lines.slice(0, MAX_BACK_LINES);
@@ -194,7 +195,7 @@ export function withBackFit(back: TagBack, fit: { clipped: boolean; size?: numbe
 export function normalizeTagBack(value: unknown): TagBack | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const raw = value as Record<string, unknown>;
-  const text = typeof raw.text === "string" ? raw.text.slice(0, MAX_BACK_LENGTH) : "";
+  const text = typeof raw.text === "string" ? sliceStartSafe(raw.text, MAX_BACK_LENGTH) : "";
   if (!tagBackLines(text).length) return undefined;
   const size = Number(raw.size);
   const keptSize = round(Number.isFinite(size) ? Math.min(MAX_BACK_SIZE, Math.max(MIN_BACK_SIZE, size)) : DEFAULT_BACK_SIZE);
