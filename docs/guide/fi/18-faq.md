@@ -162,7 +162,7 @@ Lisätietoja: [Yksityiskohtaisuus](chapter:view-and-workplane#yksityiskohtaisuus
 
 ### Miten siirrän muotoa nuolinäppäimillä pystysuunnassa ylös tai alas?
 
-Valitse muoto ja paina [[Ctrl]]+[[↑]] tai [[Ctrl]]+[[↓]] (Macilla [[Cmd]]) nostaaksesi tai laskeaksesi sitä pystysuunnassa näkymästä riippumatta. Ilman [[Ctrl]]-näppäintä nuolinäppäimet siirtävät muotoa työtasolla ja seuraavat näkymää: [[↑]] siirtää aina poispäin sinusta. Ylhäältä katsottuna (näkymäkuutio vasemmassa yläkulmassa, ”Ylä”) ne vastaavat tarkalleen näytön suuntia.
+Valitse muoto ja paina [[Ctrl]]+[[↑]] tai [[Ctrl]]+[[↓]] (Macilla [[Cmd]]) nostaaksesi tai laskeaksesi sitä näkymästä riippumatta. Perusalustalla se liikkuu suoraan ylös ja alas; asettamallasi työtasolla liike kulkee kohtisuorassa kyseistä työtasoa vastaan. Ilman [[Ctrl]]-näppäintä nuolinäppäimet siirtävät muotoa työtasolla ja seuraavat näkymää: [[↑]] siirtää aina poispäin sinusta. Ylhäältä katsottuna (näkymäkuutio vasemmassa yläkulmassa, ”Ylä”) ne vastaavat tarkalleen näytön suuntia.
 
 Lisätietoja: [Siirtäminen näppäimistöllä](chapter:shapes#siirtaeminen-naeppaeimistoellae)
 

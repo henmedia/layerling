@@ -162,7 +162,7 @@ More: [Detail level](chapter:view-and-workplane#detail-level)
 
 ### How do I move a shape straight up or down with the arrow keys?
 
-Select the shape and press [[Ctrl]]+[[↑]] or [[Ctrl]]+[[↓]] ([[Cmd]] on a Mac) to raise or lower it straight up and down, regardless of the view. The arrow keys without [[Ctrl]] move the shape on the workplane and follow the view: [[↑]] always moves away from you. Seen from above (view cube at the top left, “Top”), they match the screen directions exactly.
+Select the shape and press [[Ctrl]]+[[↑]] or [[Ctrl]]+[[↓]] ([[Cmd]] on a Mac) to raise or lower it, regardless of the view. On the build plate that is straight up and down; on a workplane you have placed, it goes at right angles to that workplane. The arrow keys without [[Ctrl]] move the shape on the workplane and follow the view: [[↑]] always moves away from you. Seen from above (view cube at the top left, “Top”), they match the screen directions exactly.
 
 More: [Moving with the keyboard](chapter:shapes#moving-with-the-keyboard)
 

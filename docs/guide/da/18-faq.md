@@ -162,7 +162,7 @@ Mere: [Detaljeniveau](chapter:view-and-workplane#detaljeniveau)
 
 ### Hvordan flytter jeg en form lodret op eller ned med piletasterne?
 
-Markér formen og tryk på [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) for at hæve eller sænke den lodret, uanset visningen. Piletasterne uden [[Ctrl]] flytter formen på arbejdsplanet og følger visningen: [[↑]] flytter altid væk fra dig. Set oppefra (visningskuben øverst til venstre, «Top») passer de præcis til retningerne på skærmen.
+Markér formen og tryk på [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) for at hæve eller sænke den, uanset visningen. På grundpladen er det lodret op og ned; på et arbejdsplan, du har lagt, går bevægelsen vinkelret på det arbejdsplan. Piletasterne uden [[Ctrl]] flytter formen på arbejdsplanet og følger visningen: [[↑]] flytter altid væk fra dig. Set oppefra (visningskuben øverst til venstre, «Top») passer de præcis til retningerne på skærmen.
 
 Mere: [Flytning med tastaturet](chapter:shapes#flytning-med-tastaturet)
 

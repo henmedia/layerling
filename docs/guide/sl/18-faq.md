@@ -162,7 +162,7 @@ Več: [Raven podrobnosti](chapter:view-and-workplane#raven-podrobnosti)
 
 ### Kako premaknem obliko s smernimi tipkami navpično gor ali dol?
 
-Izberi obliko in pritisni [[Ctrl]]+[[↑]] ali [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), da jo ne glede na pogled navpično dvigneš ali spustiš. Smerne tipke brez [[Ctrl]] premikajo obliko po delovni ravnini in sledijo pogledu: [[↑]] vedno premika stran od tebe. Gledano od zgoraj (kocka pogleda zgoraj levo, »Zgoraj«) se natančno ujemajo s smermi na zaslonu.
+Izberi obliko in pritisni [[Ctrl]]+[[↑]] ali [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), da jo ne glede na pogled dvigneš ali spustiš. Na osnovni plošči gre to naravnost gor in dol; na delovni ravnini, ki si jo položil, pa pravokotno na to delovno ravnino. Smerne tipke brez [[Ctrl]] premikajo obliko po delovni ravnini in sledijo pogledu: [[↑]] vedno premika stran od tebe. Gledano od zgoraj (kocka pogleda zgoraj levo, »Zgoraj«) se natančno ujemajo s smermi na zaslonu.
 
 Več: [Premikanje s tipkovnico](chapter:shapes#premikanje-s-tipkovnico)
 

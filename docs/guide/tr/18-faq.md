@@ -162,7 +162,7 @@ Ayrıntılar: [Ayrıntı düzeyi](chapter:view-and-workplane#ayr-nt-duezeyi)
 
 ### Ok tuşlarıyla bir şekli doğrudan dikey olarak yukarı veya aşağı nasıl taşırım?
 
-Şekli seçin ve görünümden bağımsız olarak dikeyde yükseltmek veya alçaltmak için [[Ctrl]]+[[↑]] ya da [[Ctrl]]+[[↓]] (Mac'te [[Cmd]]) tuşlarına basın. [[Ctrl]] olmadan ok tuşları şekli çalışma düzleminde taşır ve bakış yönünü izler: [[↑]] her zaman sizden uzağa taşır. Yukarıdan bakıldığında (sol üstteki görünüm küpünde “Üst”) ekran yönleriyle birebir örtüşür.
+Şekli seçin ve görünümden bağımsız olarak yükseltmek veya alçaltmak için [[Ctrl]]+[[↑]] ya da [[Ctrl]]+[[↓]] (Mac'te [[Cmd]]) tuşlarına basın. Taban tablasında bu doğrudan yukarı ve aşağı gider; yerleştirdiğiniz bir çalışma düzleminde ise o çalışma düzlemine dik yönde hareket eder. [[Ctrl]] olmadan ok tuşları şekli çalışma düzleminde taşır ve bakış yönünü izler: [[↑]] her zaman sizden uzağa taşır. Yukarıdan bakıldığında (sol üstteki görünüm küpünde “Üst”) ekran yönleriyle birebir örtüşür.
 
 Ayrıntılar: [Klavye ile taşıma](chapter:shapes#klavye-ile-tas-ma)
 

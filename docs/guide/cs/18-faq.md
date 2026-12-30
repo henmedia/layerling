@@ -162,7 +162,7 @@ Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
 
 ### Jak posunu tvar pomocí šipek svisle nahoru nebo dolů?
 
-Vyberte tvar a stiskněte [[Ctrl]]+[[↑]] nebo [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), čímž ho zvednete nebo spustíte svisle bez ohledu na pohled. Šipky bez [[Ctrl]] posouvají tvar po pracovní rovině a řídí se pohledem: [[↑]] vždy posouvá směrem od vás. Při pohledu shora (orientační krychle vlevo nahoře, „Shora“) přesně odpovídají směrům na obrazovce.
+Vyberte tvar a stiskněte [[Ctrl]]+[[↑]] nebo [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), čímž ho zvednete nebo spustíte bez ohledu na pohled. Na základní podložce se pohybuje svisle nahoru a dolů; na pracovní rovině, kterou jste položili, se pohybuje kolmo k této rovině. Šipky bez [[Ctrl]] posouvají tvar po pracovní rovině a řídí se pohledem: [[↑]] vždy posouvá směrem od vás. Při pohledu shora (orientační krychle vlevo nahoře, „Shora“) přesně odpovídají směrům na obrazovce.
 
 Více: [Posouvání klávesnicí](chapter:shapes#posouvani-klavesnici)
 

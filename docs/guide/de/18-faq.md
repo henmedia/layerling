@@ -162,7 +162,7 @@ Mehr dazu: [Detailgrad](chapter:view-and-workplane#detailgrad)
 
 ### Wie verschiebe ich eine Form mit den Pfeiltasten senkrecht nach oben oder unten?
 
-Wähle die Form aus und drücke [[Strg]]+[[↑]] oder [[Strg]]+[[↓]] (auf dem Mac [[Cmd]]), um sie unabhängig von der Ansicht senkrecht anzuheben oder abzusenken. Ohne [[Strg]] verschieben die Pfeiltasten die Form auf der Arbeitsebene und folgen der Ansicht: [[↑]] schiebt immer von dir weg. Von oben gesehen (Ansichtswürfel oben links, „Oben“) passen sie genau zu den Richtungen auf dem Bildschirm.
+Wähle die Form aus und drücke [[Strg]]+[[↑]] oder [[Strg]]+[[↓]] (auf dem Mac [[Cmd]]), um sie unabhängig von der Ansicht anzuheben oder abzusenken. Auf der Grundplatte ist das gerade hoch und runter; auf einer Arbeitsebene, die du gelegt hast, geht es senkrecht zu dieser Arbeitsebene. Ohne [[Strg]] verschieben die Pfeiltasten die Form auf der Arbeitsebene und folgen der Ansicht: [[↑]] schiebt immer von dir weg. Von oben gesehen (Ansichtswürfel oben links, „Oben“) passen sie genau zu den Richtungen auf dem Bildschirm.
 
 Mehr dazu: [Mit der Tastatur verschieben](chapter:shapes#mit-der-tastatur-verschieben)
 

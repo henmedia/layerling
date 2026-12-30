@@ -162,7 +162,7 @@ Bővebben: [Részletesség](chapter:view-and-workplane#reszletesseg)
 
 ### Hogyan mozgathatok egy alakzatot a nyílbillentyűkkel függőlegesen fel vagy le?
 
-Jelöld ki az alakzatot, és nyomd meg a [[Ctrl]]+[[↑]] vagy a [[Ctrl]]+[[↓]] billentyűkombinációt (Macen [[Cmd]]), hogy a nézettől függetlenül függőlegesen megemeld vagy lesüllyeszd. [[Ctrl]] nélkül a nyílbillentyűk a munkasíkon mozgatják az alakzatot és követik a nézetet: a [[↑]] mindig tőled elfelé mozgat. Felülnézetből (bal felső nézetkocka, „Felül”) pontosan illeszkednek a képernyő irányaihoz.
+Jelöld ki az alakzatot, és nyomd meg a [[Ctrl]]+[[↑]] vagy a [[Ctrl]]+[[↓]] billentyűkombinációt (Macen [[Cmd]]), hogy a nézettől függetlenül megemeld vagy lesüllyeszd. Az alaplapon ez egyenesen felfelé és lefelé mozog; egy általad elhelyezett munkasíkon arra a munkasíkra merőlegesen halad. [[Ctrl]] nélkül a nyílbillentyűk a munkasíkon mozgatják az alakzatot és követik a nézetet: a [[↑]] mindig tőled elfelé mozgat. Felülnézetből (bal felső nézetkocka, „Felül”) pontosan illeszkednek a képernyő irányaihoz.
 
 Bővebben: [Mozgatás billentyűzettel](chapter:shapes#mozgatas-billentyuzettel)
 

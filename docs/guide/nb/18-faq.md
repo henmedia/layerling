@@ -162,7 +162,7 @@ Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
 ### Hvordan flytter jeg en form rett opp eller ned med piltastene?
 
-Velg formen og trykk [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) for å løfte eller senke den rett opp og ned, uavhengig av visningen. Piltastene uten [[Ctrl]] flytter formen på arbeidsplanet og følger visningen: [[↑]] flytter alltid bort fra deg. Sett ovenfra (visningskuben øverst til venstre, «Topp») stemmer de nøyaktig med retningene på skjermen.
+Velg formen og trykk [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) for å løfte eller senke den, uavhengig av visningen. På grunnplaten er det rett opp og ned; på et arbeidsplan du har lagt, går det vinkelrett på det arbeidsplanet. Piltastene uten [[Ctrl]] flytter formen på arbeidsplanet og følger visningen: [[↑]] flytter alltid bort fra deg. Sett ovenfra (visningskuben øverst til venstre, «Topp») stemmer de nøyaktig med retningene på skjermen.
 
 Mer: [Flytte med tastaturet](chapter:shapes#flytte-med-tastaturet)
 

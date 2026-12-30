@@ -162,7 +162,7 @@ Mais informações: [Nível de detalhe](chapter:view-and-workplane#nivel-de-deta
 
 ### Como movo uma forma na vertical para cima ou para baixo com as teclas de seta?
 
-Seleciona a forma e prime [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] no Mac) para a subir ou descer na vertical, independentemente da vista. Sem [[Ctrl]], as teclas de seta movem a forma no plano de trabalho e seguem a vista: [[↑]] move sempre para longe de ti. Vista de cima (cubo de vista no canto superior esquerdo, «Cima»), coincidem exatamente com as direções no ecrã.
+Seleciona a forma e prime [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] no Mac) para a subir ou descer, independentemente da vista. Na base, o movimento é a direito para cima e para baixo; num plano de trabalho que tenhas colocado, faz-se perpendicularmente a esse plano de trabalho. Sem [[Ctrl]], as teclas de seta movem a forma no plano de trabalho e seguem a vista: [[↑]] move sempre para longe de ti. Vista de cima (cubo de vista no canto superior esquerdo, «Cima»), coincidem exatamente com as direções no ecrã.
 
 Mais informações: [Mover com o teclado](chapter:shapes#mover-com-o-teclado)
 

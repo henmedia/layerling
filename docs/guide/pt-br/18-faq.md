@@ -162,7 +162,7 @@ Saiba mais: [Nível de detalhe](chapter:view-and-workplane#nivel-de-detalhe)
 
 ### Como mover uma forma na vertical para cima ou para baixo com as setas?
 
-Selecione a forma e pressione [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] no Mac) para levantá-la ou abaixá-la na vertical, independentemente da vista. Sem [[Ctrl]], as setas movem a forma no plano de trabalho e acompanham a vista: [[↑]] sempre move para longe de você. Vista de cima (cubo de visualização no canto superior esquerdo, “Cima”), elas correspondem exatamente às direções da tela.
+Selecione a forma e pressione [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] no Mac) para levantá-la ou abaixá-la, independentemente da vista. Na mesa base, isso é reto para cima e para baixo; em um plano de trabalho que você colocou, o movimento é perpendicular a esse plano de trabalho. Sem [[Ctrl]], as setas movem a forma no plano de trabalho e acompanham a vista: [[↑]] sempre move para longe de você. Vista de cima (cubo de visualização no canto superior esquerdo, “Cima”), elas correspondem exatamente às direções da tela.
 
 Saiba mais: [Mover com o teclado](chapter:shapes#mover-com-o-teclado)
 

@@ -162,7 +162,7 @@ Más información: [Nivel de detalle](chapter:view-and-workplane#nivel-de-detall
 
 ### ¿Cómo muevo una forma en vertical hacia arriba o hacia abajo con las teclas de flecha?
 
-Selecciona la forma y pulsa [[Ctrl]]+[[↑]] o [[Ctrl]]+[[↓]] ([[Cmd]] en Mac) para subirla o bajarla en vertical, independientemente de la vista. Sin [[Ctrl]], las teclas de flecha mueven la forma sobre el plano de trabajo y siguen la vista: [[↑]] siempre la aleja de ti. Vista desde arriba (cubo de vista arriba a la izquierda, «Superior»), coinciden exactamente con las direcciones de la pantalla.
+Selecciona la forma y pulsa [[Ctrl]]+[[↑]] o [[Ctrl]]+[[↓]] ([[Cmd]] en Mac) para subirla o bajarla, independientemente de la vista. En la placa base es recto hacia arriba y hacia abajo; en un plano de trabajo que hayas colocado, se mueve en ángulo recto respecto a ese plano. Sin [[Ctrl]], las teclas de flecha mueven la forma sobre el plano de trabajo y siguen la vista: [[↑]] siempre la aleja de ti. Vista desde arriba (cubo de vista arriba a la izquierda, «Superior»), coinciden exactamente con las direcciones de la pantalla.
 
 Más información: [Mover con el teclado](chapter:shapes#mover-con-el-teclado)
 

@@ -162,7 +162,7 @@ Meer: [Detailniveau](chapter:view-and-workplane#detailniveau)
 
 ### Hoe verplaats ik een vorm met de pijltjestoetsen recht omhoog of omlaag?
 
-Selecteer de vorm en druk op [[Ctrl]]+[[↑]] of [[Ctrl]]+[[↓]] ([[Cmd]] op een Mac) om hem ongeacht de weergave recht omhoog te tillen of te laten zakken. Zonder [[Ctrl]] verplaatsen de pijltjestoetsen de vorm over het werkvlak en volgen ze de weergave: [[↑]] beweegt altijd van je af. Van bovenaf gezien (weergavekubus linksboven, ‘Boven’) komen ze precies overeen met de richtingen op het scherm.
+Selecteer de vorm en druk op [[Ctrl]]+[[↑]] of [[Ctrl]]+[[↓]] ([[Cmd]] op een Mac) om hem ongeacht de weergave omhoog te tillen of te laten zakken. Op de grondplaat gaat dat recht omhoog en omlaag; op een werkvlak dat je hebt neergelegd, beweegt hij loodrecht op dat werkvlak. Zonder [[Ctrl]] verplaatsen de pijltjestoetsen de vorm over het werkvlak en volgen ze de weergave: [[↑]] beweegt altijd van je af. Van bovenaf gezien (weergavekubus linksboven, ‘Boven’) komen ze precies overeen met de richtingen op het scherm.
 
 Meer: [Verplaatsen met het toetsenbord](chapter:shapes#verplaatsen-met-het-toetsenbord)
 

@@ -162,7 +162,7 @@ Mai mult: [Nivelul de detaliu](chapter:view-and-workplane#nivelul-de-detaliu)
 
 ### Cum mut o formă drept în sus sau în jos cu tastele săgeată?
 
-Selectează forma și apasă [[Ctrl]]+[[↑]] sau [[Ctrl]]+[[↓]] ([[Cmd]] pe Mac) ca s-o ridici sau s-o cobori pe verticală, indiferent de vizualizare. Fără [[Ctrl]], tastele săgeată mută forma pe planul de lucru și urmează vizualizarea: [[↑]] mută mereu în depărtare de tine. Privind de sus (cubul de vizualizare în stânga sus, „Sus”), se potrivesc exact cu direcțiile de pe ecran.
+Selectează forma și apasă [[Ctrl]]+[[↑]] sau [[Ctrl]]+[[↓]] ([[Cmd]] pe Mac) ca s-o ridici sau s-o cobori, indiferent de vizualizare. Pe placa de bază se mișcă drept în sus și în jos; pe un plan de lucru pe care l-ai pus, se mișcă perpendicular pe acel plan de lucru. Fără [[Ctrl]], tastele săgeată mută forma pe planul de lucru și urmează vizualizarea: [[↑]] mută mereu în depărtare de tine. Privind de sus (cubul de vizualizare în stânga sus, „Sus”), se potrivesc exact cu direcțiile de pe ecran.
 
 Mai mult: [Mutarea cu tastatura](chapter:shapes#mutarea-cu-tastatura)
 

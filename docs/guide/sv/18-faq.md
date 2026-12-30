@@ -162,7 +162,7 @@ Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
 ### Hur flyttar jag en form rakt upp eller ned med piltangenterna?
 
-Markera formen och tryck [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) för att höja eller sänka den rakt upp och ned, oavsett vyn. Piltangenterna utan [[Ctrl]] flyttar formen på arbetsytan och följer vyn: [[↑]] flyttar alltid bort från dig. Sett uppifrån (vykuben uppe till vänster, ”Ovan”) stämmer de exakt med riktningarna på skärmen.
+Markera formen och tryck [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) för att höja eller sänka den, oavsett vyn. På grundplattan är det rakt upp och ned; på en arbetsyta du har lagt ut går det vinkelrätt mot den arbetsytan. Piltangenterna utan [[Ctrl]] flyttar formen på arbetsytan och följer vyn: [[↑]] flyttar alltid bort från dig. Sett uppifrån (vykuben uppe till vänster, ”Ovan”) stämmer de exakt med riktningarna på skärmen.
 
 Mer: [Flytta med tangentbordet](chapter:shapes#flytta-med-tangentbordet)
 

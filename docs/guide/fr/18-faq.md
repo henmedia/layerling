@@ -162,7 +162,7 @@ Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-d
 
 ### Comment déplacer une forme verticalement vers le haut ou le bas avec les touches fléchées ?
 
-Sélectionnez la forme et appuyez sur [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] sur Mac) pour la monter ou l'abaisser à la verticale, quelle que soit la vue. Sans [[Ctrl]], les touches fléchées déplacent la forme sur le plan de travail et suivent la vue : [[↑]] l'éloigne toujours de vous. Vue de dessus (cube de vue en haut à gauche, « Haut »), elles correspondent exactement aux directions de l'écran.
+Sélectionnez la forme et appuyez sur [[Ctrl]]+[[↑]] ou [[Ctrl]]+[[↓]] ([[Cmd]] sur Mac) pour la monter ou l'abaisser, quelle que soit la vue. Sur la plaque de base, c'est tout droit vers le haut et le bas ; sur un plan de travail que vous avez posé, le déplacement se fait perpendiculairement à ce plan. Sans [[Ctrl]], les touches fléchées déplacent la forme sur le plan de travail et suivent la vue : [[↑]] l'éloigne toujours de vous. Vue de dessus (cube de vue en haut à gauche, « Haut »), elles correspondent exactement aux directions de l'écran.
 
 Pour en savoir plus : [Déplacer au clavier](chapter:shapes#deplacer-au-clavier)
 

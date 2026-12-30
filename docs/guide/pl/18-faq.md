@@ -162,7 +162,7 @@ Więcej: [Poziom szczegółów](chapter:view-and-workplane#poziom-szczegolow)
 
 ### Jak przesunąć kształt pionowo w górę lub w dół za pomocą klawiszy strzałek?
 
-Zaznacz kształt i naciśnij [[Ctrl]]+[[↑]] lub [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), aby podnieść go lub opuścić pionowo, niezależnie od widoku. Klawisze strzałek bez [[Ctrl]] przesuwają kształt po płaszczyźnie roboczej i podążają za widokiem: [[↑]] zawsze przesuwa od Ciebie. W widoku z góry (kostka widoku w lewym górnym rogu, „Góra”) odpowiadają dokładnie kierunkom na ekranie.
+Zaznacz kształt i naciśnij [[Ctrl]]+[[↑]] lub [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), aby podnieść go lub opuścić, niezależnie od widoku. Na płycie bazowej ruch odbywa się pionowo w górę i w dół; na położonej przez Ciebie płaszczyźnie roboczej — prostopadle do tej płaszczyzny. Klawisze strzałek bez [[Ctrl]] przesuwają kształt po płaszczyźnie roboczej i podążają za widokiem: [[↑]] zawsze przesuwa od Ciebie. W widoku z góry (kostka widoku w lewym górnym rogu, „Góra”) odpowiadają dokładnie kierunkom na ekranie.
 
 Więcej: [Przesuwanie klawiaturą](chapter:shapes#przesuwanie-klawiatura)
 

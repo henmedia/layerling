@@ -162,7 +162,7 @@ Per saperne di più: [Livello di dettaglio](chapter:view-and-workplane#livello-d
 
 ### Come sposto una forma in verticale verso l'alto o verso il basso con i tasti freccia?
 
-Seleziona la forma e premi [[Ctrl]]+[[↑]] o [[Ctrl]]+[[↓]] ([[Cmd]] su Mac) per alzarla o abbassarla in verticale, indipendentemente dalla vista. Senza [[Ctrl]], i tasti freccia spostano la forma sul piano di lavoro e seguono la vista: [[↑]] la allontana sempre da te. Guardando dall'alto (cubo di vista in alto a sinistra, «Alto»), corrispondono esattamente alle direzioni sullo schermo.
+Seleziona la forma e premi [[Ctrl]]+[[↑]] o [[Ctrl]]+[[↓]] ([[Cmd]] su Mac) per alzarla o abbassarla, indipendentemente dalla vista. Sulla piastra di base il movimento è dritto in su e in giù; su un piano di lavoro che hai posizionato, avviene perpendicolarmente a quel piano di lavoro. Senza [[Ctrl]], i tasti freccia spostano la forma sul piano di lavoro e seguono la vista: [[↑]] la allontana sempre da te. Guardando dall'alto (cubo di vista in alto a sinistra, «Alto»), corrispondono esattamente alle direzioni sullo schermo.
 
 Per saperne di più: [Spostare con la tastiera](chapter:shapes#spostare-con-la-tastiera)
 
