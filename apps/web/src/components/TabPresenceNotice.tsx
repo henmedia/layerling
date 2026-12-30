@@ -3,11 +3,12 @@
 import { RefreshCw, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
-import { designSaveState, releaseLeaveGuard } from "@/lib/leaveGuard";
+import { designsSettled, releaseLeaveGuard } from "@/lib/leaveGuard";
 import { clearOfflineCopyPeers, collectCurrentPageScripts, forgetOfflineCopyPeer, observeOfflineCopyPeer } from "@/lib/offlineCopyRelease";
 import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { isTabPresenceMessage, TAB_PRESENCE_CHANNEL, tabPresenceState, type TabPeer, type TabPresenceMessage } from "@/lib/tabPresence";
 import { useLanguage } from "@/lib/useLanguage";
+import { SAVE_NOW_EVENT } from "@/lib/useNewVersionNotice";
 
 /**
  * A strip at the bottom of the window when another layerling tab runs a newer
@@ -29,6 +30,7 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
   // "Keep working here" hides the note about an earlier tab for good in this tab.
   const [keepHere, setKeepHere] = useState(false);
   const [closeRefused, setCloseRefused] = useState(false);
+  const [reloading, setReloading] = useState(false);
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
@@ -133,11 +135,17 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
               : t("tabs.alreadyOpen")}
       </span>
       {newerVersion ? (
-        <button type="button" className="tab-presence-reload" onClick={() => {
-            // A design not stored yet, or one the browser refused (#1639), keeps the browser's own question in the way.
-            const { saving, unsaved } = designSaveState();
-            if (!saving && !unsaved) releaseLeaveGuard();
-            window.location.reload();
+        <button type="button" className="tab-presence-reload" disabled={reloading} onClick={() => {
+            if (reloading) return;
+            setReloading(true);
+            void (async () => {
+              // Flush pending edits first and wait for them to settle; a design the browser refused (#1639) keeps the browser's own question in the way.
+              window.dispatchEvent(new Event(SAVE_NOW_EVENT));
+              const settled = await designsSettled();
+              if (settled) releaseLeaveGuard();
+              else setReloading(false);
+              window.location.reload();
+            })();
           }}>
           <RefreshCw size={15} aria-hidden="true" />
           {t("tabs.reload")}
