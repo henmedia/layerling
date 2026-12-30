@@ -405,6 +405,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:hinge.styleSnap}} 做出兩半分開列印、再喀一聲扣合的鉸鏈。後片的鉸節照常帶著銷釘；前片的鉸節是卡夾，頂部開口，開在鉸鏈闔上時面對另一片的那一側。開口比銷釘窄 {{ui:prop.hingeSnapGrip}} 所設的量，預設 0.3 mm，開口邊緣的 45° 倒角把銷釘引進去。用 {{ui:inspector.separateParts}} 把鉸鏈拆開，兩半都照原樣平放列印，不需支撐：卡夾正好在孔需要搭橋的地方開口，銷釘只跨過它的鉸節之間的短間隙。組裝時，把帶卡夾的一半按闔上的姿態放到銷釘上，按下直到喀一聲卡入；之後它可以自由轉動，銷釘周圍留有間隙（{{ui:prop.hingeClearance}}）。卡緊量越大越牢，但需要的力也越大：卡夾裂了就調小，兩半太容易脫開就調大。選 {{ui:hinge.leafRaised}} 時，只有前片在開口下方仍連著它的卡夾，才會被抬高。
 
+在目前尺寸下，當 {{ui:prop.hingeAngle}} 使兩片葉片互相碰撞時，該欄下方會顯示提示，但不會改變鉸鏈本身。
 和蓋子的鉸鏈一樣，{{ui:prop.hingeTeardrop}} 讓孔頂部帶一個 45° 的尖角，鉸鏈平躺列印時孔不會下垂。尖角總是朝上，即使前片用 {{ui:prop.hingeAngle}} 折起也一樣，並在上方至少留 0.8 mm 的鉸節；小鉸節裡的粗銷釘會讓尖角從稍低處開始。除了沒有孔的 {{ui:hinge.styleCone}} 和卡夾頂部開口的 {{ui:hinge.styleSnap}}，其他樣式都可以用。用一段線材當銷釘時，選擇 {{ui:prop.hingePinless}}，把 {{ui:prop.hingePinDiameter}} 設為你的線材（1.75 mm），並開啟 {{ui:prop.hingePinTight}}：後片的孔每側只比銷釘大一半的間隙（至少 0.05 mm），銷釘在裡面卡緊不會滑出，前片則以完整的間隙繞它轉動，規則與蓋子的鉸鏈相同。線材插不進去時，加大 {{ui:prop.hingeClearance}}。
 
 開啟 {{ui:inspector.keepProportions}} 縮放鉸鏈時，銷釘、葉片厚度、圓錐、圓角半徑與鉸節寬度會一併縮放，並維持間隙不變。
@@ -550,6 +551,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 ## 卡扣
 
 能扣合的蓋子不需要螺絲。{{ui:shape.snapFit}} 是帶底座的卡鉤及其配對件卡座。{{ui:prop.snapFitPart}} 設為 {{ui:snapFit.both}} 時，兩者都位於扣合後的位置，可以一起放到蓋子和盒子上；{{ui:snapFit.hook}} 或 {{ui:snapFit.catch}} 只產生其中一個。卡齒下方是讓它滑入的斜面，即 {{ui:prop.snapFitLeadAngle}}（30° 容易插入），上方是保持面：{{ui:prop.snapFitRetainAngle}} 為 90° 時永久卡住，45° 時還能拆開。{{ui:prop.snapFitUndercut}} 是卡齒伸到卡座下方的深度，{{ui:prop.snapFitClearance}} 是兩者之間的間隙。
+如果 {{ui:prop.snapFitClearance}} 大於或等於 {{ui:prop.snapFitUndercut}}，提示會警告卡鉤無法扣住。
 
 ![卡扣的卡鉤和卡座，呈扣合狀態。](shot:snap-fit)
 

@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { Font } from "three/examples/jsm/loaders/FontLoader.js";
 import { shapeText, textNeedsShaping } from "@/lib/arabicShaping";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
-import { customFontEntry, customFontRevision, ensureJapaneseGlyphs, textAsDrawn, textFont, textFontsLoaded } from "@/lib/textFonts";
+import { customFontEntry, customFontRevision, ensureJapaneseGlyphs, fontChangeCount, textAsDrawn, textFont, textFontsLoaded } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
 import { MAX_TEXT_RADIUS, MIN_TEXT_RADIUS } from "@/lib/letterSizeLimits";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -46,6 +46,82 @@ export function displayTextOf(shape: Pick<WorkplaneShape, "text" | "font">) {
   if (!textNeedsShaping(text)) return shapeText(text) || " ";
   const glyphs = (textFont(shape.font ?? "Multilanguage").data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
   return shapeText(text, (char) => Boolean(glyphs[char])) || " ";
+}
+
+/** At most this many distinct missing characters are named in the hint before an ellipsis. */
+export const MAX_MISSING_GLYPHS_SHOWN = 5;
+
+type MissingGlyphsResult = { characters: string[]; more: boolean };
+const MISSING_GLYPHS_CACHE_LIMIT = 32;
+let missingGlyphsRevision = -1;
+const missingGlyphsCache = new Map<string, MissingGlyphsResult>();
+
+/**
+ * The distinct characters of `text` for which `fontName` has no glyph and three.js draws "?"
+ * instead, in the order they appear. Follows the same `textAsDrawn` -> `shapeText` ->
+ * `font.data.glyphs[char]` lookup as `generateShapes`, so real "?", spaces, line breaks,
+ * custom-font emojis with their own outline, composed accents, and shaped Arabic/Hebrew/Thai/CJK
+ * characters that the font provides never give false alarms.
+ */
+export function missingFontCharacters(
+  text: string,
+  fontName: string | undefined,
+  options?: { vertical?: boolean; multiline?: boolean },
+): MissingGlyphsResult {
+  if (!textFontsLoaded() || !text) return { characters: [], more: false };
+  const resolved = fontName ?? "Multilanguage";
+  const vertical = Boolean(options?.vertical);
+  const multiline = Boolean(options?.multiline);
+  const revision = fontChangeCount();
+  if (revision !== missingGlyphsRevision) {
+    missingGlyphsCache.clear();
+    missingGlyphsRevision = revision;
+  }
+  const cacheKey = `${resolved}\0${vertical ? 1 : 0}${multiline ? 1 : 0}\0${text}`;
+  const cached = missingGlyphsCache.get(cacheKey);
+  if (cached) return cached;
+
+  const lines = multiline
+    ? text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0)
+    : (() => {
+        const trimmed = text.trim();
+        return trimmed ? [trimmed] : [];
+      })();
+  if (!lines.length) {
+    const empty: MissingGlyphsResult = { characters: [], more: false };
+    missingGlyphsCache.set(cacheKey, empty);
+    return empty;
+  }
+
+  const font = textFont(resolved);
+  const glyphs = (font.data as { glyphs?: Record<string, unknown> }).glyphs;
+  if (!glyphs) return { characters: [], more: false };
+  const hasGlyph = (char: string) => Object.prototype.hasOwnProperty.call(glyphs, char) && Boolean(glyphs[char]);
+
+  const characters: string[] = [];
+  const seen = new Set<string>();
+  let more = false;
+  outer: for (const line of lines) {
+    const prepared = textAsDrawn(line, resolved);
+    const drawn = textNeedsShaping(prepared) ? shapeText(prepared, hasGlyph) : shapeText(prepared);
+    for (const char of drawn) {
+      if (char === "\n" || char === "?") continue;
+      if (vertical && !char.trim()) continue;
+      if (hasGlyph(char) || seen.has(char)) continue;
+      if (characters.length >= MAX_MISSING_GLYPHS_SHOWN) {
+        more = true;
+        break outer;
+      }
+      seen.add(char);
+      characters.push(char);
+    }
+  }
+  const result: MissingGlyphsResult = { characters, more };
+  if (missingGlyphsCache.size >= MISSING_GLYPHS_CACHE_LIMIT) {
+    missingGlyphsCache.delete(missingGlyphsCache.keys().next().value as string);
+  }
+  missingGlyphsCache.set(cacheKey, result);
+  return result;
 }
 
 /** The space between letters (#594), in per cent of the letter size, either way. */
