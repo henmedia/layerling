@@ -652,4 +652,83 @@ describe("Round 2 findings: cancel while calculating", () => {
     await until(() => expect(applyBtn()).toBeNull());
     expect(view().shapes[0].edgeTreatments?.[0].kind).toBe("shell");
   });
+
+  it("9: 'too thick' for an exact body, answered after a setting moved on, does not send it to the mesh later", async () => {
+    await openEditor(1);
+    // An offset leaves a mesh with its exact body behind it.
+    await act(async () => tools().onOffset());
+    await until(() => expect(applyBtn()).toBeTruthy());
+    await act(async () => applyBtn()!.click());
+    const w = activeWorker();
+    await until(() => expect(w.all("prepare")).toHaveLength(1));
+    await emitReady(w, w.latest("prepare")!.requestId as number);
+    await until(() => expect(w.all("preview")).toHaveLength(1));
+    await act(async () => w.emit(fakePreview(w.latest("preview")!.requestId as number)));
+    await until(() => expect(applyBtn()).toBeNull());
+    expect(view().shapes[0].cadBrep && view().shapes[0].importedMesh).toBeTruthy();
+
+    const button = (label: RegExp) => [...container!.querySelectorAll("button")].find((entry) => label.test(entry.textContent ?? ""))!;
+    await act(async () => tools().onHollow());
+    await until(() => expect(w.all("prepare")).toHaveLength(2));
+    await emitReady(w, w.latest("prepare")!.requestId as number);
+    await until(() => expect(w.all("preview")).toHaveLength(2));
+    const refused = w.latest("preview")!.requestId as number;
+    await act(async () => button(/^Sharp/).click());
+    await settle(320);
+    await act(async () => w.emit({ type: "error", requestId: refused, message: TOO_THICK_MESSAGE }));
+    await settle(80);
+    await act(async () => button(/^Round/).click());
+    await settle(320);
+    // Whatever was at work for the other setting comes back, then the kernel is asked again for this one.
+    for (let round = 0; round < 3; round++) {
+      for (const message of w.all("prepare").slice(2)) await emitReady(w, message.requestId as number);
+      for (const message of w.all("preview").slice(2)) await act(async () => w.emit({ type: "error", requestId: message.requestId, message: TOO_THICK_MESSAGE }));
+      await settle(80);
+    }
+    expect(seen.meshHollowCalls).toBe(0);
+    expect(errorEl()?.textContent).toMatch(/thinner wall/);
+  });
+
+  it("10: the history view opened while the lid is made again says that edits are blocked", async () => {
+    seen.fakeLid = true;
+    const { LayerlingEditor } = await import("@/components/LayerlingEditor");
+    const { canonicalizeShape } = await import("@/lib/workplaneShapes");
+    const { editorHistoryEntry } = await import("@/lib/editorHistory");
+    const { horizontalPlacementWorkplane } = await import("@/lib/placementWorkplane");
+    const { lidDefaults } = await import("@/lib/lidTool");
+    const { t } = await import("@/lib/i18n");
+    vi.stubGlobal("fetch", () => new Promise(() => {}));
+    const make = (own: object) => canonicalizeShape({ kind: "box", z: 0, elevation: 0, rotation: 0, color: "#cc8844", ...own } as unknown as WorkplaneShape);
+    const shapes = [
+      make({ id: "box-1", name: "Box 1", x: 0, width: 20, depth: 20, height: 20 }),
+      make({ id: "lid-1", name: "Lid", x: 40, width: 22, depth: 22, height: 3, lidFor: { body: "box-1", options: lidDefaults(0.2), parts: [] } }),
+    ];
+    const plane = horizontalPlacementWorkplane();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => root!.render(createElement(LayerlingEditor, {
+      projectId: "p1", projectName: "Part", projectRevision: 1, initialShapes: shapes,
+      initialHistory: [editorHistoryEntry([], [], [], plane), editorHistoryEntry(shapes, [], [], plane)], initialHistoryIndex: 1,
+      initialAttachments: [], initialAssets: [], onHome: () => {}, onProjectShapesChange: () => {},
+    } as never)));
+    await act(async () => view().onSelectShape("box-1"));
+    await until(() => expect(MockCadWorker.instances.length).toBeGreaterThanOrEqual(1));
+    await act(async () => tools().onHollow());
+    await until(() => expect(applyBtn()).toBeTruthy());
+    await act(async () => applyBtn()!.click());
+    const w = activeWorker();
+    await until(() => expect(w.all("prepare")).toHaveLength(1));
+    await emitReady(w, w.latest("prepare")!.requestId as number);
+    await until(() => expect(w.all("preview")).toHaveLength(1));
+    await act(async () => w.emit(fakePreview(w.latest("preview")!.requestId as number)));
+    // The lid is being made again.
+    await until(() => expect(w.all("prepare")).toHaveLength(2));
+    await act(async () => tools().onHistoryView());
+    await settle(50);
+    await emitReady(w, w.latest("prepare")!.requestId as number);
+    await settle(150);
+    if (w.all("preview").length > 1) await act(async () => w.emit(fakePreview(w.latest("preview")!.requestId as number)));
+    await until(() => expect(container!.textContent).toContain(t("status.historyViewBlocksEdits")));
+  });
 });

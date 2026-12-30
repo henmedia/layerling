@@ -13602,7 +13602,8 @@ export function LayerlingEditor({
     const previewResponse = await asked.then((answer) => (fromOutlines && answer.type === "preview" && answer.indices.length === 0 ? fromOutlines : answer)).catch(async (error: unknown) => {
       if (error instanceof HollowCalledOff) throw error;
       if (isCalledOff()) {
-        if (!offset && !outward && offersMeshHollow(shape) && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message))) {
+        // "Too thick" for a body the kernel has exactly is no reason for the mesh: remembered, it would send it there.
+        if (!offset && !outward && offersMeshHollow(shape) && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody && shape.importedMesh ? [] : [TOO_THICK_MESSAGE])].some((message) => error.message.includes(message))) {
           kernelRefusalsRef.current.add(shape, thickness, openings, ask, { message: error.message });
         }
         throw new HollowCalledOff();
@@ -13683,7 +13684,8 @@ export function LayerlingEditor({
       if (error instanceof HollowCalledOff) throw error;
       const refusal = !extras.outward && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message));
       if (extras.wanted?.aborted || extras.hardCancel?.aborted) {
-        if (refusal) refusals.add(shape, thickness, openings, ask, { message: error.message });
+        const exactTooThick = refusal && Boolean(shape.importedMesh) && (Boolean(shape.cadBrep) || exactBehindMesh(shape)) && error.message.includes(TOO_THICK_MESSAGE);
+        if (refusal && !exactTooThick) refusals.add(shape, thickness, openings, ask, { message: error.message });
         throw new HollowCalledOff();
       }
       if (error instanceof HollowGridRefusal || !(error instanceof Error)) throw error;
@@ -16466,6 +16468,8 @@ export function LayerlingEditor({
         } finally {
           if (shellCancelAbortRef.current === remakeAbort) shellCancelAbortRef.current = null;
         }
+        // The history view opened meanwhile says so, before a run that is over ends without a word.
+        if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
         if (!stillWanted()) return;
         await waitForInteractionEnd();
         if (droppedUnderHistory(sourceProjectId, shellRunRef, run)) return;
