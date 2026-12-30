@@ -217,6 +217,7 @@ describe("which settings follow the play, and how", () => {
       ["egg.gap", "perSide"],
       ["shell.clearance", "perSide"],
       ["pipeFitting.clearance", "perSide"],
+      ["bellEnd.clearance", "perSide"],
       ["latticeTower.play", "total"],
     ]);
   });
