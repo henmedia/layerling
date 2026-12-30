@@ -67,7 +67,7 @@ export function resizedCopy(shape: WorkplaneShape, factors: SizeFactors): Workpl
     : Math.abs(Math.log(factors.width)) >= Math.abs(Math.log(factors.depth)) ? factors.width : factors.depth;
   const rebuilt = plain && proportional && shape.kind === "cagedLadder"
     ? { ...cagedLadderScaledPatch(shape, factors.height), ...(uniform ? {} : { width: shapeWidth(shape) * factors.width, depth: shapeDepth(shape) * factors.depth, size: basePatch.size }) }
-    : plain && shape.kind === "pipeClamp"
+    : plain && proportional && shape.kind === "pipeClamp"
       ? pipeClampScaledPatch(shape, pipeClampFactor, height)
       : null;
   return { ...shape, ...sized, ...(rebuilt ?? {}) };
