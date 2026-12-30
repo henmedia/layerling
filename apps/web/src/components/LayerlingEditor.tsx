@@ -12083,17 +12083,19 @@ export function LayerlingEditor({
 
   const mirrorSelectionAcross = useCallback(
     (axis: AlignAxis) => {
-      if (!hasSelection) {
+      const { shapes: liveShapes, selectedIds: liveSelectedIds, selectedShapes: liveSelectedShapes } = liveSelection();
+      if (liveSelectedShapes.length === 0) {
         setNotice(t("status.selectShapeFirst"));
         return;
       }
-      const { nextShapes, moved } = mirroredShapesForSelection(shapes, selectedIds, selectedShapes, axis, effectiveMirrorAnchorIdValue);
+      const anchorId = effectiveMirrorAnchorId(liveSelectedShapes, mirrorAnchorId);
+      const { nextShapes, moved } = mirroredShapesForSelection(liveShapes, liveSelectedIds, liveSelectedShapes, axis, anchorId);
       setMirrorPreviewAxis(null);
       if (moved === 0) {
         setNotice(t("status.nothingToMirror"));
         return;
       }
-      const anchor = effectiveMirrorAnchorIdValue ? selectedShapes.find((shape) => shape.id === effectiveMirrorAnchorIdValue) ?? null : null;
+      const anchor = anchorId ? liveSelectedShapes.find((shape) => shape.id === anchorId) ?? null : null;
       const message = anchor
         ? (moved === 1
           ? t("status.mirroredOneAcross", { axis: mirrorAxisLabel(axis), name: displayShapeName(anchor) })
@@ -12101,9 +12103,9 @@ export function LayerlingEditor({
         : (moved === 1
           ? t("status.mirroredOne", { axis: mirrorAxisLabel(axis) })
           : tPlural(moved, "status.mirroredOne", "status.mirroredMany", { axis: mirrorAxisLabel(axis) }));
-      commitShapes(nextShapes, selectedIds, message);
+      commitShapes(nextShapes, liveSelectedIds, message);
     },
-    [commitShapes, effectiveMirrorAnchorIdValue, hasSelection, selectedIds, selectedShapes, shapes],
+    [commitShapes, liveSelection, mirrorAnchorId],
   );
 
   const previewMirrorSelection = useCallback((axis: AlignAxis) => {
