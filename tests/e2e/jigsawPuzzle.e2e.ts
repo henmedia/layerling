@@ -242,6 +242,22 @@ describe("the pieces of a jigsaw puzzle", () => {
     }
   });
 
+  it("leaves the pieces and the tray of a standing plate above the workplane, beside one another", async () => {
+    for (const stand of [{ rotationX: 90, elevation: 38.5, rotation: 30 }, { rotationX: 90, rotationY: 20, elevation: 60 }, { rotationX: 50, elevation: 40 }]) {
+      const body = plate(stand);
+      const floor = Math.min(...meshForShape(body).vertices.map((vertex) => vertex[1]));
+      const lowest = (shape: WorkplaneShape) => Math.min(...meshForShape(shape).vertices.map((vertex) => vertex[1]));
+      const result = await puzzle([body], { spread: 4, tray: true });
+      expect(result.exact).toBe(12);
+      expect(Math.min(...result.pieces.map(lowest))).toBeCloseTo(floor, 2);
+      expect(lowest(result.tray!)).toBeCloseTo(floor, 2);
+      // The tray's STEP body lies where its mesh does.
+      expect(result.tray!.cadBrepFrame!.elevation).toBeCloseTo(result.tray!.elevation ?? 0, 5);
+      const close = await checkClearance([...result.pieces, result.tray!], { threshold: 3.9 });
+      expect([close.overlaps.length, close.touching.length, close.tight.length]).toEqual([0, 0, 0]);
+    }
+  });
+
   it("lays the pieces apart without one touching another, numbered below, with a tray beside them", async () => {
     const result = await puzzle([plate()], { spread: 3, numbers: true, tray: true });
     expect(result.pieces).toHaveLength(12);

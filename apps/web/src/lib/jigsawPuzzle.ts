@@ -213,6 +213,10 @@ const intoScene = ({ u, v, w }: JigsawFrame): Mat4 => [...u, 0, ...v, 0, ...w, 0
 const rowsIntoPlate = ({ u, v, w }: JigsawFrame) => [...u, 0, ...v, 0, ...w, 0];
 const rowsIntoScene = ({ u, v, w }: JigsawFrame) => [0, 1, 2].flatMap((k) => [u[k], v[k], w[k], 0]);
 
+/** A way in the scene, told in the plane of the plate. */
+const alongPlate = ({ u, v, w }: JigsawFrame, way: Vec3): Vec3 => [dot(way, u), dot(way, v), dot(way, w)];
+const UP: Vec3 = [0, 1, 0];
+
 /** The solids and holes of a selection that take part; a hidden body is left out, as the export leaves it out. */
 function shownTargets(targets: readonly WorkplaneShape[]) {
   return targets.filter((shape) => !shape.hidden && !isNonSolidShape(shape));
@@ -483,7 +487,7 @@ type ExactPieces = { breps: (string | null)[] };
 function cutExactPieces(
   kernel: OcctKernel,
   bodies: readonly ShapeHandle[],
-  plan: { frame: JigsawFrame; layout: JigsawLayout; low: number; high: number; moves: readonly JigsawPoint[]; volumes: readonly number[]; labels: readonly (JigsawPoint[][] | null)[]; depth: number },
+  plan: { frame: JigsawFrame; layout: JigsawLayout; low: number; high: number; moves: readonly Vec3[]; volumes: readonly number[]; labels: readonly (JigsawPoint[][] | null)[]; depth: number },
   transform: (kernel: OcctKernel, shape: ShapeHandle, rows: number[]) => ShapeHandle,
 ): ExactPieces {
   const { frame, layout, low, high } = plan;
@@ -535,8 +539,8 @@ function cutExactPieces(
           const volume = Math.abs(kernel.getVolume(piece));
           // As large as its mesh but for what chords take off the round walls, and sound.
           if (!(Math.abs(volume - plan.volumes[i]) <= 0.01 * plan.volumes[i] + 0.05) || !kernel.isValid(piece)) return;
-          const [x, y] = plan.moves[i];
-          const moved = x || y ? own(kernel.translate(piece, x, y, 0)) : piece;
+          const [x, y, z] = plan.moves[i];
+          const moved = x || y || z ? own(kernel.translate(piece, x, y, z)) : piece;
           breps[i] = kernel.toBREP(own(transform(kernel, moved, rowsIntoScene(frame))));
         });
       } catch (error) {
@@ -658,7 +662,14 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
       });
     }
 
-    const moves = jigsawSpread(runtime, layout, options);
+    // The pieces of a standing plate drawn apart stand as low as the plate did, not half of them below the workplane.
+    const floor = body.boundingBox().min[1];
+    let moves = jigsawSpread(runtime, layout, options).map(([x, y]): Vec3 => [x, y, 0]);
+    const up = alongPlate(frame, UP);
+    if (options.spread > 0 && (up[0] || up[1])) {
+      const lift = floor - Math.min(...bodies.map((piece, i) => keep(keep(piece.translate(moves[i])).transform(intoScene(frame))).boundingBox().min[1]));
+      moves = moves.map((move): Vec3 => [move[0] + up[0] * lift, move[1] + up[1] * lift, move[2] + up[2] * lift]);
+    }
     const volumes = bodies.map((piece) => piece.volume());
     let breps: (string | null)[] = layout.pieces.map(() => null);
     try {
@@ -675,7 +686,7 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
     const name = displayShapeName(source);
     const pieces: WorkplaneShape[] = [];
     for (const [i, piece] of bodies.entries()) {
-      const placed = keep(moves[i][0] || moves[i][1] ? keep(piece.translate([moves[i][0], moves[i][1], 0])).transform(intoScene(frame)) : piece.transform(intoScene(frame)));
+      const placed = keep((options.spread > 0 ? keep(piece.translate(moves[i])) : piece).transform(intoScene(frame)));
       const { positions, ids, starts } = worldPositions(placed);
       let shape = splitShapeFromWorldPositions({ ...source, color: base }, positions, createLocalId(`${source.id}-jigsaw-${i + 1}`), t("jigsaw.pieceName", { name, number: i + 1 }));
       if (!shape) return { pieces: null, error: t("jigsaw.error.failed") };
@@ -690,7 +701,7 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
       }
       pieces.push(canonicalizeShape(shape));
     }
-    const tray = options.tray ? await trayShape(runtime, section, layout, { frame, low, high, moves, lines: options.trayLines, source, name }, created) : null;
+    const tray = options.tray ? await trayShape(runtime, section, layout, { frame, low, high, moves, floor, lines: options.trayLines, source, name }, created) : null;
     return {
       pieces,
       tray,
@@ -720,7 +731,7 @@ async function trayShape(
   runtime: ManifoldToplevel,
   section: InstanceType<ManifoldToplevel["CrossSection"]>,
   layout: JigsawLayout,
-  { frame, low, high, moves, lines, source, name }: { frame: JigsawFrame; low: number; high: number; moves: readonly JigsawPoint[]; lines: boolean; source: WorkplaneShape; name: string },
+  { frame, low, high, moves, floor, lines, source, name }: { frame: JigsawFrame; low: number; high: number; moves: readonly Vec3[]; floor: number; lines: boolean; source: WorkplaneShape; name: string },
   created: Made[],
 ): Promise<WorkplaneShape | null> {
   const keep = <T extends Made>(value: T) => {
@@ -752,9 +763,14 @@ async function trayShape(
     }
   }
   if (tray.status() !== "NoError" || tray.numTri() < 1) return null;
-  const bounds = tray.boundingBox();
-  const right = Math.max(...layout.pieces.map((piece, i) => Math.max(...piece.polygons[0].map((p) => p[0])) + moves[i][0]));
-  const move: Vec3 = [right + 10 - bounds.min[0], 0, low];
+  // Beside the puzzle on the level, whichever way the plate stands, and as low as the plate did.
+  const [level, up] = [alongPlate(frame, frame.w[1] > 0.999 || frame.w[1] < -0.999 ? frame.u : unit(crossed(UP, frame.w))), alongPlate(frame, UP)];
+  const reach = (way: Vec3, points: readonly JigsawPoint[], z: number) => points.map(([x, y]) => dot(way, [x, y, z]));
+  const right = Math.max(...layout.pieces.map((piece, i) => Math.max(...reach(level, piece.polygons[0], 0)) + dot(level, moves[i])));
+  const edge = (block.toPolygons() as JigsawPoint[][]).flat();
+  const aside = right + 10 - Math.min(...reach(level, edge, 0));
+  const lift = floor - Math.min(...reach(up, edge, low), ...reach(up, edge, low + TRAY_FLOOR + wall));
+  const move: Vec3 = [aside * level[0] + lift * up[0], aside * level[1] + lift * up[1], low + aside * level[2] + lift * up[2]];
   const placed = keep(keep(tray.translate(move)).transform(intoScene(frame)));
   const { positions } = worldPositions(placed);
   const shape = splitShapeFromWorldPositions({ ...source, finish: undefined, transparent: undefined }, positions, createLocalId(`${source.id}-jigsaw-tray`), t("jigsaw.trayName", { name }));
