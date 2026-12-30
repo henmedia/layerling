@@ -17,7 +17,7 @@ describe("font preview on hover (Discussion #2835)", () => {
 
   it("is wired from the main text's font list to the view, and only draws the text, never writes the design", () => {
     const inspector = read("apps/web/src/components/workplane/ShapeInspector.tsx");
-    expect(inspector).toContain("textFontProperty(shape, onUpdate, true)");
+    expect(inspector).toContain("textFontProperty(shape, onUpdate, true,");
     expect(inspector).toContain("onPreview={previewFont ? previewTextFont : undefined}");
     const picker = read("apps/web/src/components/workplane/FontPicker.tsx");
     expect(picker).toContain("onPreviewRef.current?.(null)");

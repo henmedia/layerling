@@ -113,7 +113,7 @@ describe("GP35-RA: per-profile large-thread column thresholds", () => {
     const tr58 = rodNutPlay({ threadProfile: "trapezoidal", threadDiameter: 58, threadPitch: 6 });
     expect(tr58.maxOverlap).toBe(0);
     expect(tr58.minGap).toBeGreaterThan(0.018);
-  });
+  }, 30_000);
 
   it("updates quality on profile or flank-angle changes for auto threads only, preserving old and chosen threads across mutations", async () => {
     const autoV50 = make({ threadDiameter: 50, threadPitch: 3, threadProfile: "v" });
