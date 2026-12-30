@@ -48,13 +48,13 @@ describe("Audit gp23-01: bearing ungroup from resized group", () => {
     expect((restored?.elevation ?? 0) + (restored?.height ?? 0) / 2).toBeCloseTo(27, 4);
   });
 
-  it("keeps center accurate when ungrouping a group shrunk past bearing minimum width", () => {
+  it("keeps the bearing standing on what it stood on when ungrouping a group shrunk past bearing minimum width", () => {
     const box = makeBox({ width: 20, depth: 20, height: 10, elevation: 0 });
-    const bearing = makeBearing({ elevation: 10 }); // center y = 13.5
+    const bearing = makeBearing({ elevation: 10 }); // sits on top of box at y = 10..17
     const group = groupedShape([box, bearing]);
     if (!group) throw new Error("failed to group");
 
-    // 25% scale: requested bearing OD = 5.5 -> clamped to 8, height = 1.75 -> clamped to 2.
+    // 25% scale: box takes y = 0..2.5; requested bearing OD = 5.5 -> clamped to 8, height = 1.75 -> clamped to 2.
     const shrunk: WorkplaneShape = {
       ...group,
       width: shapeWidth(group) * 0.25,
@@ -67,8 +67,8 @@ describe("Audit gp23-01: bearing ungroup from resized group", () => {
     expect(restored?.bearingOuterDiameter).toBe(8);
     expect(restored?.bearingWidth).toBe(2);
     expect(restored?.height).toBe(2);
-    // Center y at 25% scale = 13.5 * 0.25 = 3.375; with finalHeight = 2, elevation = 2.375.
-    expect((restored?.elevation ?? 0) + (restored?.height ?? 0) / 2).toBeCloseTo(3.375, 4);
+    // Bearing stays standing on top of the box at y = 2.5 rather than sinking 0.125 mm into it.
+    expect(restored?.elevation ?? 0).toBeCloseTo(2.5, 4);
   });
 
   it("leaves an unscaled grouped bearing unchanged", () => {

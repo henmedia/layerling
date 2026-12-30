@@ -50,6 +50,19 @@ export function elevationOnLowestPoint(built: WorkplaneShape, drawn: { width: nu
   return drawn.centerY - reach(drawn.width, drawn.height, drawn.depth) + reach(shapeWidth(built), built.height, shapeDepth(built)) - built.height / 2;
 }
 
+/**
+ * Whether `built` needs its elevation re-anchored on the lowest point of `drawn`: always when its height differs,
+ * and also when its width or depth differs while tilted or lying (for upright bodies, width/depth cannot move the bottom).
+ */
+export function needsLowestPointElevation(
+  built: WorkplaneShape,
+  drawn: { width: number; depth: number; height: number },
+): boolean {
+  if (Math.abs(built.height - drawn.height) > 1e-9) return true;
+  if (Math.abs(shapeWidth(built) - drawn.width) <= 1e-9 && Math.abs(shapeDepth(built) - drawn.depth) <= 1e-9) return false;
+  return Math.abs(built.rotationX ?? 0) > 1e-9 || Math.abs(built.rotationZ ?? 0) > 1e-9;
+}
+
 type HeavyParts = {
   importedMesh?: WorkplaneShape["importedMesh"];
   cadDisplayEdges?: WorkplaneShape["cadDisplayEdges"];
@@ -426,9 +439,15 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     restored.elevation = (restored.elevation ?? 0) + rise.y;
   }
   const canonical = canonicalizeShape(Boolean(before.hole) !== Boolean(shape.hole) ? withHoleMode(restored, Boolean(shape.hole)) : restored);
-  // The box the body was given, before its settings took their least sizes and whole units.
-  const drawn = { width: sized?.width ?? width, depth: sized?.depth ?? depth, height: sized?.height ?? height, centerY: (restored.elevation ?? 0) + nextHeight / 2 };
-  const centered = offset && Math.abs(canonical.height - drawn.height) > 1e-9
+  const egg = isParametricEgg(before);
+  // The box the body was given, before its settings took their least sizes and whole units (except eggs, whose halves shift along their own seam).
+  const drawn = {
+    width: egg ? (sized?.width ?? width) : width,
+    depth: egg ? (sized?.depth ?? depth) : depth,
+    height: egg ? (sized?.height ?? height) : height,
+    centerY: (restored.elevation ?? 0) + nextHeight / 2,
+  };
+  const centered = offset && resized && needsLowestPointElevation(canonical, drawn)
     ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, drawn) })
     : canonical;
   // Keep the body's current rotation pivot in world space, or clear it if it was removed after the step.

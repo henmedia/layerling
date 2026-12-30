@@ -66,7 +66,7 @@ import { shapeFlare, shapeFlareReachAt } from "@/lib/shapeFlare";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { elevationOnLowestPoint, scaledSlopePatch, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
+import { elevationOnLowestPoint, needsLowestPointElevation, scaledSlopePatch, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
@@ -6335,9 +6335,16 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       mirrorZ: Boolean(child.mirrorZ) !== Boolean(group.mirrorZ) || undefined,
       hidden: group.hidden ? true : child.hidden,
     };
+    const egg = isParametricEgg(child);
+    const drawn = {
+      width: egg ? (parametricSizePatch?.width ?? width) : width,
+      depth: egg ? (parametricSizePatch?.depth ?? depth) : depth,
+      height: egg ? finalHeight : height,
+      centerY: worldCenter.y,
+    };
     const canonical = canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
-    return Math.abs(canonical.height - finalHeight) > 1e-9
-      ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, { width: parametricSizePatch?.width ?? width, depth: parametricSizePatch?.depth ?? depth, height: finalHeight, centerY: worldCenter.y }) })
+    return resized && needsLowestPointElevation(canonical, drawn)
+      ? canonicalizeShape({ ...canonical, elevation: elevationOnLowestPoint(canonical, drawn) })
       : canonical;
   });
   const renamed = new Map(children.map((child, index) => [child.id, restoredChildren[index].id] as const));
