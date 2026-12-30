@@ -9,6 +9,7 @@ import {
   type PanelScaleLayout,
 } from "@/lib/panelScale";
 import { fontChangeCount, textFont, textFontsLoaded } from "@/lib/textFonts";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 import { straightTextShapes } from "@/lib/textGeometry";
 
 /**
@@ -36,6 +37,12 @@ type MeasuredGlyphs = {
 let cacheRevision = -1;
 const measuredCache = new Map<string, MeasuredGlyphs>();
 let cachedCapital = 0;
+
+registerSessionCacheCleanup(() => {
+  measuredCache.clear();
+  cachedCapital = 0;
+  cacheRevision = -1;
+});
 
 function ensureCacheFresh() {
   const rev = fontChangeCount();

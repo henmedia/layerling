@@ -162,30 +162,47 @@ function joinedArcAndTicks(runtime: ManifoldToplevel, layout: PanelScaleLayout):
   }
 }
 
+const extrudedGlyphCache = new WeakMap<THREE.Shape, Float32Array>();
+
+function unitGlyphPositions(glyph: THREE.Shape): Float32Array {
+  const cached = extrudedGlyphCache.get(glyph);
+  if (cached) return cached;
+  const geo = new THREE.ExtrudeGeometry(glyph, {
+    depth: 1,
+    bevelEnabled: false,
+    curveSegments: GLYPH_CURVE_SEGMENTS,
+  });
+  const pos = geo.getAttribute("position");
+  const idx = geo.getIndex();
+  const count = idx ? idx.count : pos.count;
+  const verts = new Float32Array(count * 3);
+  for (let i = 0; i < count; i += 1) {
+    const vi = idx ? idx.getX(i) : i;
+    verts[i * 3] = pos.getX(vi);
+    verts[i * 3 + 1] = pos.getY(vi);
+    verts[i * 3 + 2] = pos.getZ(vi);
+  }
+  geo.dispose();
+  extrudedGlyphCache.set(glyph, verts);
+  return verts;
+}
+
 /** Extrudes every label glyph directly into upright XZ triangles on y = 0..height. */
 function glyphTriangles(layout: PanelScaleLayout): number[] {
   const out: number[] = [];
   const mappedGlyphs = panelScaleGlyphShapes(layout);
   if (mappedGlyphs.length === 0) return out;
   const pt = new THREE.Vector2();
+  const topY = Math.fround(layout.height);
   for (const { glyph, map } of mappedGlyphs) {
-    const geo = new THREE.ExtrudeGeometry(glyph, {
-      depth: layout.height,
-      bevelEnabled: false,
-      curveSegments: GLYPH_CURVE_SEGMENTS,
-    });
-    const pos = geo.getAttribute("position");
-    const idx = geo.getIndex();
-    const count = idx ? idx.count : pos.count;
-    for (let i = 0; i < count; i += 1) {
-      const vi = idx ? idx.getX(i) : i;
-      pt.set(pos.getX(vi), pos.getY(vi));
+    const verts = unitGlyphPositions(glyph);
+    for (let i = 0; i < verts.length; i += 3) {
+      pt.set(verts[i], verts[i + 1]);
       const mapped = map(pt);
       // ExtrudeGeometry extrudes in +Z [0..height]. Mapping (gx, gy, gz) -> (mapped.x, gz, mapped.z)
       // has positive Jacobian determinant (s^2 > 0), preserving outward triangle winding.
-      out.push(mapped.x, pos.getZ(vi), mapped.z);
+      out.push(mapped.x, verts[i + 2] === 0 ? 0 : topY, mapped.z);
     }
-    geo.dispose();
   }
   return out;
 }
@@ -224,7 +241,7 @@ function buildBaseTriangles(layout: PanelScaleLayout): Float32Array {
   return out;
 }
 
-const SCALE_CACHE_SIZE = 32;
+const SCALE_CACHE_SIZE = 128;
 const SCALE_CACHE_BYTES = 64 * 1024 * 1024;
 let scaleCache = new Map<string, Float32Array>();
 
@@ -274,7 +291,7 @@ export function createPanelScaleGeometry(shape: Sized): THREE.BufferGeometry {
   const raw = new THREE.BufferGeometry();
   raw.setAttribute("position", new THREE.Float32BufferAttribute(panelScaleTriangles(shape), 3));
   const geometry = toCreasedNormals(raw, THREE.MathUtils.degToRad(30));
-  raw.dispose();
+  if (geometry !== raw) raw.dispose();
   geometry.computeBoundingBox();
   return geometry;
 }
