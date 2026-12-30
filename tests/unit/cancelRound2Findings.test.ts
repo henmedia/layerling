@@ -379,6 +379,8 @@ describe("Round 2 findings: cancel while calculating", () => {
     // Idle Hollow preview at work -> Cancel closes panel softly without terminating w1
     await act(async () => tools().onHollow());
     await until(() => expect(w1.all("prepare")).toHaveLength(1));
+    // The request can go out before the window itself has loaded.
+    await until(() => expect(cancelBtn()).toBeTruthy());
     await act(async () => cancelBtn()!.click());
     await settle(40);
     expect(applyBtn()).toBeNull();
@@ -387,6 +389,8 @@ describe("Round 2 findings: cancel while calculating", () => {
     // Idle Delete face reading faces -> Cancel closes panel softly without terminating w1
     await act(async () => tools().onDeleteFace());
     await until(() => expect(w1.all("prepare")).toHaveLength(2));
+    // The request can go out before the window itself has loaded.
+    await until(() => expect(cancelBtn()).toBeTruthy());
     await act(async () => cancelBtn()!.click());
     await settle(40);
     expect(applyBtn()).toBeNull();
