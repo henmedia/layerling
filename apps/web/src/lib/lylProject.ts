@@ -3331,6 +3331,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.eggPointedCeiling !== undefined && definition.eggPointedCeiling !== null && typeof definition.eggPointedCeiling !== "boolean") throw new Error(`${label}.eggPointedCeiling must be true or false`);
     if (definition.eggOpenWall !== undefined && definition.eggOpenWall !== null && typeof definition.eggOpenWall !== "boolean") throw new Error(`${label}.eggOpenWall must be true or false`);
     if (definition.eggOpenWallSupportFree !== undefined && definition.eggOpenWallSupportFree !== null && typeof definition.eggOpenWallSupportFree !== "boolean") throw new Error(`${label}.eggOpenWallSupportFree must be true or false`);
+    if (definition.eggV2 !== undefined && typeof definition.eggV2 !== "boolean") throw new Error(`${label}.eggV2 must be true or false`);
   }
   if (kind === "bearing") {
     for (const key of BEARING_NUMBER_KEYS) {

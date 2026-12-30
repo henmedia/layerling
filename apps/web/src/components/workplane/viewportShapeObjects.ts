@@ -688,6 +688,7 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
     eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
@@ -1717,6 +1718,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggOpenWallWeb: shape.eggOpenWallWeb,
     eggOpenWallSeed: shape.eggOpenWallSeed,
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
+    eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
     eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,

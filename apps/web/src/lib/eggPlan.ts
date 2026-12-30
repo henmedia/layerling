@@ -29,7 +29,7 @@
 
 import type { CadModifierProfileLoop } from "@/lib/cadModifierTypes";
 import {
-  eggCrackPlan, eggInset, eggRoundRadius, eggShellReaches, normalizeEggCrackAt, normalizeEggCrackDepth, normalizeEggCrackWidth, normalizeEggTeeth, normalizeEggToothHeight,
+  eggCrackPlan, eggInset, eggRoundRadius, eggRoundTop, eggShellReaches, normalizeEggCrackAt, normalizeEggCrackDepth, normalizeEggCrackWidth, normalizeEggTeeth, normalizeEggToothHeight,
   type EggCrack, type EggCrackFields, type EggRound,
 } from "@/lib/eggCrack";
 import { eggHingeLeastGap, EGG_HINGE_NECK, EGG_HINGE_REACH, EGG_TAB_REACH, eggHinge, type EggHinge } from "@/lib/eggHinge";
@@ -64,6 +64,12 @@ export const DEFAULT_EGG_POINTED_CEILING = true;
 /** Steepness of the pointed ceiling cone above the horizontal, in degrees (Discussion #3216). */
 export const EGG_CEILING_ANGLE = 35;
 const EGG_CEILING_SLOPE = Math.tan((EGG_CEILING_ANGLE * Math.PI) / 180);
+/**
+ * The same for an egg with `eggV2`: 35 degrees above the horizontal is 55 from the vertical, more than the 45 a printer
+ * takes without supports. Half a degree steeper than 45, so that rounding never puts a face past it.
+ */
+export const EGG_SUPPORT_FREE_ANGLE = 45.5;
+export const EGG_SUPPORT_FREE_SLOPE = Math.tan((EGG_SUPPORT_FREE_ANGLE * Math.PI) / 180);
 export const DEFAULT_EGG_GAP = 0.2;
 export const MIN_EGG_GAP = 0.05;
 export const MAX_EGG_GAP = 0.6;
@@ -153,6 +159,8 @@ export type EggFields = {
   eggOpenWallWeb?: number;
   eggOpenWallSeed?: number;
   eggOpenWallSupportFree?: boolean;
+  /** An egg made since its halves print without supports; without it the egg keeps the body it was saved with. */
+  eggV2?: true;
   /** How many sides the egg is drawn with; without it they follow its size. The exact body is round either way. */
   sides?: number;
 } & EggCrackFields;
@@ -198,9 +206,10 @@ export function eggGapStart(parts: unknown, play: number | null = null) {
 
 /**
  * What else changes when an egg gets other parts: a gap still at its start goes to the start of the new parts, one set by
- * hand stays, and an egg from before the bead's setting gets today's bead when it is made to click.
+ * hand stays, and an egg from before the bead's setting gets today's bead when it is made to click. One in one piece has
+ * no hollow yet: made into halves or shells it gets today's, whenever it was made.
  */
-export function eggPartsPatch(fields: EggFields, parts: EggParts, play: number | null = null): Pick<EggFields, "eggParts" | "eggGap" | "eggBead"> {
+export function eggPartsPatch(fields: EggFields, parts: EggParts, play: number | null = null): Pick<EggFields, "eggParts" | "eggGap" | "eggBead" | "eggV2"> {
   const before = normalizeEggParts(fields.eggParts);
   if (parts === before) return { eggParts: parts };
   const gap = normalizeEggGap(fields.eggGap);
@@ -209,16 +218,18 @@ export function eggPartsPatch(fields: EggFields, parts: EggParts, play: number |
     eggParts: parts,
     ...(untouched ? { eggGap: eggGapStart(parts, play) } : {}),
     ...(clicks(parts) && fields.eggBead === undefined ? { eggBead: DEFAULT_EGG_BEAD } : {}),
+    ...(fields.eggV2 !== true && !eggHasHalves(fields) && eggHasHalves({ eggParts: parts }) ? { eggV2: true as const } : {}),
   };
 }
 
 /**
  * What else changes when an egg's open wall is switched on or off: switching it on sets `eggPointedCeiling: false`
  * because a uniform round hollow both looks cleaner (no deep thick tunnels near the tips) and has less >45° overhang
- * area with an open Voronoi wall, while keeping `eggPointedCeiling` in the user's hands.
+ * area with an open Voronoi wall, while keeping `eggPointedCeiling` in the user's hands. The cells are new to an egg made
+ * before `eggV2` as well, so it gets the ones that print without supports.
  */
-export function eggOpenWallPatch(openWall: boolean): Pick<EggFields, "eggOpenWall" | "eggPointedCeiling"> {
-  return openWall ? { eggOpenWall: true, eggPointedCeiling: false } : { eggOpenWall: false };
+export function eggOpenWallPatch(openWall: boolean): Pick<EggFields, "eggOpenWall" | "eggPointedCeiling" | "eggV2"> {
+  return openWall ? { eggOpenWall: true, eggPointedCeiling: false, eggV2: true } : { eggOpenWall: false };
 }
 
 /** Every setting of a new egg within its limits. */
@@ -238,6 +249,7 @@ export function eggSettings(fields: EggFields) {
     eggOpenWallSupportFree: normalizeEggOpenWallSupportFree(fields.eggOpenWallSupportFree),
     eggTeeth: normalizeEggTeeth(fields.eggTeeth), eggToothHeight: normalizeEggToothHeight(fields.eggToothHeight), eggCrackAt: normalizeEggCrackAt(fields.eggCrackAt),
     eggCrackWidth: normalizeEggCrackWidth(fields.eggCrackWidth), eggCrackDepth: normalizeEggCrackDepth(fields.eggCrackDepth),
+    eggV2: true as const,
   };
 }
 
@@ -477,6 +489,8 @@ export type EggPlan = {
   holeRadius: number;
   wall: number;
   pointedCeiling: boolean;
+  /** Built to print without supports (`eggV2`); left out for the body of an egg saved before. */
+  supportFree?: true;
   openWall: EggOpenWallSettings | null;
   joint: EggJoint | null;
   crack: EggCrack | null;
@@ -515,6 +529,7 @@ export function eggPlan(fields: EggFields): EggPlan {
   const plan: EggPlan = {
     parts, eggWidth, eggHeight, radius, seam, lowerAxis, upperAxis, baseRadius, holeRadius, wall,
     pointedCeiling: eggHasHalves(fields) && normalizeEggPointedCeiling(fields.eggPointedCeiling),
+    ...(eggHasHalves(fields) && fields.eggV2 === true ? { supportFree: true as const } : {}),
     openWall,
     frame, crack,
     joint: null,
@@ -621,19 +636,29 @@ function meetEllipse(rx: number, rz: number, cz: number, x0: number, z0: number,
 }
 
 /**
- * Where the 35-degree ceiling cone starting at `(xTop, uTop)` meets the inner quarter ellipse `(rx, rz)`,
+ * Where the ceiling cone starting at `(xTop, uTop)`, rising by `s` per mm towards the axis, meets the inner quarter ellipse `(rx, rz)`,
  * in local height `u >= 0` from the seam towards the ceiling. Returns `null` when the ellipse is already
  * at least as steep as the cone all the way to `xTop`.
  */
-export function eggCeilingConeMeet(rx: number, rz: number, xTop: number, uTop: number): { x: number; u: number } | null {
+export function eggCeilingConeMeet(rx: number, rz: number, xTop: number, uTop: number, s = EGG_CEILING_SLOPE): { x: number; u: number } | null {
   if (rx <= 1e-9 || rz <= 1e-9 || uTop <= 1e-9) return null;
-  const s = EGG_CEILING_SLOPE;
   const b = uTop + s * xTop;
   const a = rz * rz + rx * rx * s * s;
   const disc = Math.max(0, a - b * b);
   const x = (rx * rx * s * b + rx * rz * Math.sqrt(disc)) / a;
   if (x <= xTop + 1e-6) return null;
   return { x, u: b - s * x };
+}
+
+/** The first place between `from` and `to` where `reached` holds, by halving; it does at `to`. */
+function halve(from: number, to: number, reached: (at: number) => boolean) {
+  let [low, high] = [from, to];
+  for (let step = 0; step < 80; step += 1) {
+    const middle = (low + high) / 2;
+    if (reached(middle)) high = middle;
+    else low = middle;
+  }
+  return high;
 }
 
 /**
@@ -647,6 +672,19 @@ export function eggBrokenCeilings(plan: EggPlan): { lower: { x: number; z: numbe
   const lowerRz = plan.lowerAxis - wall;
   const upperRz = plan.upperAxis - wall;
   const inside = eggInset(eggRound(plan), wall);
+  if (plan.supportFree) {
+    // Over the whole round at once, as a cone this steep may meet it on the far side of the widest point. At the rim it
+    // ends where the round is, flatter if there is no more height.
+    const top = holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis;
+    const meet = (from: number, apex: number, xApex: number) => {
+      const beyond = (z: number) => xApex + Math.abs(apex - z) / EGG_SUPPORT_FREE_SLOPE - eggRoundRadius(inside, z);
+      const near = apex + (from - apex) * 1e-6;
+      if (Math.abs(apex - from) <= 1e-6 || beyond(near) >= 0) return null;
+      const z = beyond(from) <= 0 ? from : halve(near, from, (at) => beyond(at) >= 0);
+      return { x: eggRoundRadius(inside, z), z };
+    };
+    return { lower: meet(crack.bottom, wall, 0), upper: meet(crack.top, top, holeRadius) };
+  }
   const lowerMeet = eggCeilingConeMeet(rx, lowerRz, 0, seam - wall);
   const lowerZ = lowerMeet ? Math.min(seam - lowerMeet.u, crack.bottom) : null;
   const lower = lowerZ !== null && lowerZ > wall + 1e-6 ? { x: eggRoundRadius(inside, lowerZ), z: lowerZ } : null;
@@ -664,6 +702,7 @@ export function eggBrokenCeilings(plan: EggPlan): { lower: { x: number; z: numbe
  * cone out to the inner egg, and the inner egg down to its floor, a wall above the base.
  */
 export function eggLowerHollow(plan: EggPlan): EggOutline {
+  if (plan.supportFree && plan.pointedCeiling) return supportFreeLowerHollow(plan);
   const joint = plan.joint!;
   const { seam, wall } = plan;
   const rx = plan.radius - wall;
@@ -713,6 +752,7 @@ export function eggLowerHollow(plan: EggPlan): EggOutline {
  * egg, and the inner egg to its top, or to the string hole. `radius` is how wide the socket is where it ends.
  */
 export function eggUpperHollow(plan: EggPlan, radius: number): EggOutline {
+  if (plan.supportFree) return supportFreeUpperHollow(plan, radius);
   const joint = plan.joint!;
   const { seam, wall, eggHeight, holeRadius } = plan;
   const rx = plan.radius - wall;
@@ -783,6 +823,85 @@ export function eggUpperHollow(plan: EggPlan, radius: number): EggOutline {
   pieces.push({ kind: "arc", rx, rz, cz: seam, start: angleAt(rz, at - seam), end: topAngle });
   if (holeRadius > 1e-9) pieces.push({ kind: "line", x: holeRadius, z: eggHeight });
   return { start: { x: radius, z: from }, pieces };
+}
+
+/**
+ * The lower half's hollow with a ceiling that prints without supports: from the bore out at 45 degrees to the inner egg or
+ * the cone, whichever is nearer to the axis, and along it. Where the bore is wider than the cone at the seam, the cone
+ * starts inside the neck. An egg so wide and low that the neck's tip is too near takes the steepest cone there is.
+ */
+function supportFreeLowerHollow(plan: EggPlan): EggOutline {
+  const joint = plan.joint!;
+  const { seam, wall } = plan;
+  const [rx, rz, s] = [plan.radius - wall, plan.lowerAxis - wall, EGG_SUPPORT_FREE_SLOPE];
+  const bore = Math.min(joint.bore, rx);
+  const tip = seam + joint.neck;
+  const uTop = seam - wall;
+  const start = { x: bore, z: tip };
+  const coneAtBore = wall + s * bore;
+  if (coneAtBore >= seam - 1e-6) {
+    return { start, pieces: [...(coneAtBore < tip - 1e-6 ? [line(bore, coneAtBore)] : []), line(0, wall)] };
+  }
+  const inner = (u: number) => ellipseRadius(rx, rz, u);
+  const cone = (u: number) => (uTop - u) / s;
+  const pieces: EggPiece[] = [line(bore, seam)];
+  const out = halve(0, uTop, (u) => bore + u >= Math.min(inner(u), cone(u)));
+  if (out > 1e-6) pieces.push(line(bore + out, seam - out));
+  if (inner(out) <= cone(out) + 1e-9) {
+    const meet = eggCeilingConeMeet(rx, rz, 0, uTop, s);
+    if (meet && meet.u > out + 1e-6) pieces.push({ kind: "arc", rx, rz, cz: seam, start: -angleAt(rz, out), end: -angleAt(rz, meet.u) });
+  }
+  pieces.push(line(0, wall));
+  return { start, pieces };
+}
+
+/**
+ * The upper half's hollow above the socket, printing without supports. The socket's end may lie inside the inner egg:
+ * then the wall runs out to it at 45 degrees, facing up. Or outside: then it runs in to it, a little steeper than that.
+ * On an egg so wide and low that nothing that steep fits under the tip, one straight cone from the socket to the tip is
+ * the steepest there is; no level step is left in either case.
+ */
+function supportFreeUpperHollow(plan: EggPlan, radius: number): EggOutline {
+  const joint = plan.joint!;
+  const { seam, wall, eggHeight, holeRadius } = plan;
+  const [rx, rz, s] = [plan.radius - wall, plan.upperAxis - wall, EGG_SUPPORT_FREE_SLOPE];
+  const from = seam + joint.socket;
+  const xTop = holeRadius > 1e-9 ? holeRadius : 0;
+  const topAngle = holeRadius > 1e-9 ? Math.acos(clamp(holeRadius / rx, 0, 1)) : Math.PI / 2;
+  const top = seam + rz * Math.sin(topAngle);
+  const inner = (z: number) => ellipseRadius(rx, rz, z - seam);
+  const cone = (z: number) => (plan.pointedCeiling ? xTop + (top - z) / s : Infinity);
+  const start = { x: radius, z: from };
+  const pieces: EggPiece[] = [];
+  const done = () => {
+    if (holeRadius > 1e-9) pieces.push(line(holeRadius, eggHeight));
+    return { start, pieces };
+  };
+  if (radius > cone(from) - 1e-9 || top <= from + 1e-6) {
+    pieces.push(line(xTop, top));
+    return done();
+  }
+  let at = from;
+  if (radius > inner(from) + 1e-6) {
+    const inwards = (z: number) => radius - (z - from) / s;
+    // Without the pointed ceiling it may not meet the inner egg at all: then half way up, which is no level step either.
+    at = inwards(top) <= xTop ? halve(from, top, (z) => inwards(z) <= inner(z)) : (from + top) / 2;
+    pieces.push(line(inner(at), at));
+  } else {
+    at = halve(from, top, (z) => radius + (z - from) >= Math.min(inner(z), cone(z)));
+    if (at > from + 1e-6) pieces.push(line(Math.min(inner(at), cone(at)), at));
+    else at = from;
+  }
+  if (inner(at) > cone(at) + 1e-9) {
+    pieces.push(line(xTop, top));
+    return done();
+  }
+  const meet = plan.pointedCeiling ? eggCeilingConeMeet(rx, rz, xTop, top - seam, s) : null;
+  const end = meet ? angleAt(rz, meet.u) : topAngle;
+  const begin = angleAt(rz, at - seam);
+  if (end > begin + 1e-9) pieces.push({ kind: "arc", rx, rz, cz: seam, start: begin, end });
+  if (meet) pieces.push(line(xTop, top));
+  return done();
 }
 
 export const eggArcPoint = (arc: EggArc, angle: number) => ({ x: Math.max(0, arc.rx * Math.cos(angle)), z: arc.cz + arc.rz * Math.sin(angle) });
@@ -950,7 +1069,7 @@ export function eggSides(fields: EggFields) {
 
 /** The settings an egg's exact body is made of, and nothing else of the shape; it is round whatever `sides` says. */
 export function eggFields(shape: EggFields): EggFields {
-  return Object.fromEntries((["eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggPointedCeiling", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggOpenWall", "eggOpenWallCell", "eggOpenWallWeb", "eggOpenWallSeed", "eggOpenWallSupportFree", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "width", "depth", "height"] as const).filter((key) => shape[key] !== undefined).map((key) => [key, shape[key]]));
+  return Object.fromEntries((["eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggPointedCeiling", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggOpenWall", "eggOpenWallCell", "eggOpenWallWeb", "eggOpenWallSeed", "eggOpenWallSupportFree", "eggV2", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "width", "depth", "height"] as const).filter((key) => shape[key] !== undefined).map((key) => [key, shape[key]]));
 }
 
 /** An egg built from its settings, not one an operation turned into a mesh or an exact body of its own. */

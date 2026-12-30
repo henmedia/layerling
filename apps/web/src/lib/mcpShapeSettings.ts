@@ -462,7 +462,7 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     if (width === undefined && depth === undefined && height === undefined && !Object.keys(rest).some((key) => key.startsWith("egg"))) return {};
     // Other parts take their own starting gap along, as in the inspector; a gap or a bead asked for in the same call wins.
     const { eggParts: _parts, ...started } = rest.eggParts === undefined ? {} as ReturnType<typeof eggPartsPatch> : eggPartsPatch(target, normalizeEggParts(rest.eggParts), getPrinterPlay());
-    const openWallStart = rest.eggOpenWall === true && !target.eggOpenWall && rest.eggPointedCeiling === undefined ? eggOpenWallPatch(true) : {};
+    const openWallStart: Partial<ReturnType<typeof eggOpenWallPatch>> = rest.eggOpenWall === true && !target.eggOpenWall ? eggOpenWallPatch(true) : {};
     const settings = { ...started, ...openWallStart, ...Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith("egg"))) };
     const asked = { ...target, ...settings } as WorkplaneShape;
     const sized = eggFromSize(asked, {
@@ -472,7 +472,7 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     });
     const box = eggFootprint({ ...asked, ...sized });
     const { eggGap = started.eggGap, eggBead = started.eggBead, eggPointedCeiling = openWallStart.eggPointedCeiling } = rest;
-    return { ...(eggGap === undefined ? {} : { eggGap }), ...(eggBead === undefined ? {} : { eggBead }), ...(eggPointedCeiling === undefined ? {} : { eggPointedCeiling }), ...sized, ...box, size: Math.max(box.width, box.depth) };
+    return { ...(eggGap === undefined ? {} : { eggGap }), ...(eggBead === undefined ? {} : { eggBead }), ...(eggPointedCeiling === undefined ? {} : { eggPointedCeiling }), ...(started.eggV2 || openWallStart.eggV2 ? { eggV2: true as const } : {}), ...sized, ...box, size: Math.max(box.width, box.depth) };
   }
   if (target.kind === "bearing") {
     const { width, depth, height, size: _size, ...rest } = patch;

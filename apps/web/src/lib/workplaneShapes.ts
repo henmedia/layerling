@@ -1025,6 +1025,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (next.archPartPotUpright !== undefined) {
     next.archPartPotUpright = shape.kind === "archPart" && next.archPartPotUpright === true ? true : undefined;
   }
+  if (next.eggV2 !== undefined) {
+    next.eggV2 = shape.kind === "egg" && next.eggV2 === true ? true : undefined;
+  }
   if (next.brickV2 !== undefined) {
     next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
   }
@@ -1411,6 +1414,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.eggOpenWallWeb === b.eggOpenWallWeb &&
     a.eggOpenWallSeed === b.eggOpenWallSeed &&
     a.eggOpenWallSupportFree === b.eggOpenWallSupportFree &&
+    a.eggV2 === b.eggV2 &&
     a.eggTeeth === b.eggTeeth &&
     a.eggToothHeight === b.eggToothHeight &&
     a.eggCrackAt === b.eggCrackAt &&
