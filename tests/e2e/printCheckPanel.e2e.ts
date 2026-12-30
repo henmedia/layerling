@@ -8,8 +8,8 @@ import type { PrintCheckPiece, PrintCheckResult } from "@/lib/printCheck";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 /**
- * The print check's window: a line for each check, green or amber, Show on the amber ones, the nozzle as buttons and
- * a field, the line that says the design changed, and the summary.
+ * The print check's window: a line for each check, green or amber, Show or Hide on the amber ones, the nozzle as buttons
+ * and a field, the line that says the design changed, and the summary.
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -46,7 +46,7 @@ const troubled: PrintCheckResult = {
   overhang: { angle: 45, areaMm2: 900, steepest: { degrees: 90, name: "Lid" } },
 };
 
-function mount(props: { result?: PrintCheckResult | null; stale?: boolean; running?: boolean; overhangsShown?: boolean; nozzle?: number } = {}) {
+function mount(props: { result?: PrintCheckResult | null; stale?: boolean; running?: boolean; shown?: PrintCheckLine[]; nozzle?: number } = {}) {
   const calls: string[] = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -60,11 +60,10 @@ function mount(props: { result?: PrintCheckResult | null; stale?: boolean; runni
       running: props.running ?? false,
       stale: props.stale ?? false,
       error: null,
-      active: null,
-      overhangsShown: props.overhangsShown ?? false,
+      shown: props.shown ?? [],
       onChange: (patch) => calls.push(`nozzle:${patch.nozzle}`),
       onCheck: () => calls.push("check"),
-      onShow: (line: PrintCheckLine) => calls.push(`show:${line}`),
+      onShow: (line: PrintCheckLine, show: boolean) => calls.push(`${show ? "show" : "hide"}:${line}`),
       onClose: () => calls.push("close"),
       onExport: () => calls.push("export"),
     }));
@@ -135,10 +134,36 @@ describe("the print check's window", () => {
     expect(calls).toEqual(["export"]);
   });
 
-  it("marks the overhangs' Show as pressed while Show overhangs is on", () => {
-    const { panel } = mount({ overhangsShown: true });
-    expect(panel.querySelector('.print-check-row[data-line="overhang"] .print-check-show')!.getAttribute("aria-pressed")).toBe("true");
-    expect(panel.querySelector('.print-check-row[data-line="thin"] .print-check-show')!.getAttribute("aria-pressed")).toBe("false");
+  it("offers Hide on every line that is in the view, each on its own (Discussion #3226)", () => {
+    const { panel, calls } = mount({ shown: ["thin", "overhang"] });
+    const buttons = [...panel.querySelectorAll<HTMLButtonElement>(".print-check-row .print-check-show")];
+    expect(buttons.map((button) => button.textContent)).toEqual(["Hide", "Show", "Show", "Hide"]);
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual(["Hide: Thin walls", "Show: Floating parts", "Show: Small contact with the plate", "Hide: Overhangs"]);
+    // The label already says what the click does: a pressed "Hide" would read as hidden.
+    expect(buttons.some((button) => button.hasAttribute("aria-pressed"))).toBe(false);
+    expect(rows(panel).map((row) => row.classList.contains("active"))).toEqual([true, false, false, true, false]);
+    click(buttons[0]);
+    click(buttons[1]);
+    click(buttons[3]);
+    expect(calls).toEqual(["hide:thin", "show:floating", "hide:overhang"]);
+  });
+
+  it("can still put away what is in the view once the design changed or while it is checked again", () => {
+    for (const state of [{ stale: true }, { running: true }]) {
+      const { panel, calls } = mount({ ...state, shown: ["overhang"] });
+      const buttons = [...panel.querySelectorAll<HTMLButtonElement>(".print-check-row .print-check-show")];
+      expect(buttons.map((button) => button.disabled)).toEqual([true, true, true, false]);
+      click(buttons[3]);
+      expect(calls).toEqual(["hide:overhang"]);
+      act(() => root?.unmount());
+      panel.remove();
+    }
+  });
+
+  it("does not mark a line that found nothing, although Show overhangs is on", () => {
+    const { panel } = mount({ result: clean, shown: ["overhang"] });
+    expect(panel.querySelector(".print-check-row.active")).toBeNull();
+    expect(panel.querySelector(".print-check-row .print-check-show")).toBeNull();
   });
 
   it("takes a nozzle from its buttons and from the field, and gives the wall it needs", () => {

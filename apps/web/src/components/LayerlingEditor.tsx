@@ -83,6 +83,7 @@ import { BAR_DIAMETER, BAR_MAX, barBetweenPoints, type ScenePoint } from "@/lib/
 import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, levelCableEnd, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
 import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/CableChannelPanel";
 import type { CadLidRequest } from "@/lib/cadLid";
+import { lidHingeDotAnswer } from "@/lib/lidHingeDots";
 import { meshLidLipVolume } from "@/lib/lidLipVolume";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
@@ -208,7 +209,7 @@ import { isCustomFontId } from "@/lib/customFonts";
 import { storedCustomFonts } from "@/lib/customFontStore";
 import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
 import type { ClearanceSettings, ClearanceToolState } from "./workplane/ClearancePanel";
-import { clearanceMarkFor, clearanceRowIds, printCheckLineFocus, printCheckLineIds } from "./workplane/checkResultPlaces";
+import { clearanceMarkFor, clearanceRowIds, printCheckLinesKept, printCheckLineSwitched, printCheckShownLines } from "./workplane/checkResultPlaces";
 import { closedLidLeastGap, lidMates } from "@/lib/closedLid";
 import { CLEARANCE_THRESHOLD_LIMITS, clearanceMeshShape, clearanceSourceShapes, clearanceStartThreshold, normalizeClearanceOptions, reclassifyClearance, readClearanceSettings, writeClearanceSettings } from "@/lib/clearanceCheck";
 import type { LayerCheckSettings, LayerCheckToolState, LayerViewState } from "./workplane/LayerCheckPanel";
@@ -4074,7 +4075,7 @@ export function LayerlingEditor({
   const [overhangsVisible, setOverhangsVisible] = useState(false);
   const overhangsVisibleRef = useRef(overhangsVisible);
   overhangsVisibleRef.current = overhangsVisible;
-  // Whether the print check switched Show overhangs on itself, so that closing it switches it off again (#2336).
+  // What Show overhangs was before the print check switched it, so that closing the check gives it back (#2336, #3226).
   const printCheckOverhangsRef = useRef<PrintCheckOverhangs | null>(null);
   printCheckOverhangsRef.current ??= printCheckOverhangs();
   printCheckOverhangsRef.current.seen(overhangsVisible);
@@ -15125,7 +15126,7 @@ export function LayerlingEditor({
       ...(labelled ? [options.labelSide === "inside" && !options.stackTop ? tPlural(labelled, "status.lidLabelsInsideOne", "status.lidLabelsInside") : tPlural(labelled, "status.lidLabelsOutsideOne", "status.lidLabelsOutside")] : []),
       // Split over the compartments: how many lids, and with hinges that one pin goes through them all.
       // Double doors (Discussion #2907): two lids, each with its own hinge and pin on its side.
-      ...(result.lids && result.lids > 1 ? [t(options.split === "doors" ? "status.lidDoors" : hinge ? "status.lidSplitHinge" : "status.lidSplit", { count: result.lids })] : []),
+      ...(result.lids && result.lids > 1 ? [t(hinge?.dots ? "status.lidSplitDots" : options.split === "doors" ? "status.lidDoors" : hinge ? "status.lidSplitHinge" : "status.lidSplit", { count: result.lids })] : []),
     ];
     const gasket = result.gasket;
     if (gasket) {
@@ -15244,8 +15245,9 @@ export function LayerlingEditor({
         : ` ${tPlural(cornerScrewCount, "status.lidCornerScrewsPlastic", "status.lidCornerScrewsPlastic", cornerScrewValues)}`
       : "";
     const magnetCount = cornerScrews ? 0 : result.magnets?.pockets.length ?? 0;
-    // Beside a flush hinge whose pin's length is told, the magnets opposite it get a sentence of their own (Discussion #3093).
-    const magnetNote = hinge && hinge.pinLength !== null && magnetCount ? ` ${t("status.lidMagnetPockets", { count: magnetCount })}` : "";
+    // Beside a flush hinge whose pin's length is told, the magnets opposite it get a sentence of their own (Discussion #3093),
+    // and so do those of a lid that turns on two dots.
+    const magnetNote = hinge && (hinge.pinLength !== null || hinge.dots) && magnetCount ? ` ${t("status.lidMagnetPockets", { count: magnetCount })}` : "";
     // A turn set by hand that does not fit round the body is held to what fits (bayonetPlan): said after the rest.
     const turnFitted = bayonet && options.bayonetTurn > 0 && bayonet.turn !== options.bayonetTurn ? options.bayonetTurn : null;
     // Under a rim rounded or chamfered, the thread or the lugs sit below the rounding and the cap reaches over it (#1426).
@@ -15276,6 +15278,9 @@ export function LayerlingEditor({
       : hinge
       ? (hinge.style === "pivot"
         ? t("status.lidMadePivot", { pin })
+        // Without a pin (Discussion #2924): how far its dots reach in, which 0 leaves to the box.
+        : hinge.dots
+          ? t("status.lidMadeHingeDots", { type, reach: lidLen2(hinge.dots.reach) })
         : hinge.pinLength !== null
           // With end plugs the pin is shorter than the hinge, and with end knuckles in rounded corners shorter than its
           // hole: how long it is, for a piece of filament cut to fit.
@@ -15333,8 +15338,8 @@ export function LayerlingEditor({
       ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}),
       ...(cornerScrews ? { cornerScrews: { size: options.cornerScrewSize, fastener: options.cornerScrewFastener, head: options.cornerScrewHead, count: result.magnets?.pockets.length ?? 0, holeDiameter: cornerScrews.hole, holeDepth: cornerScrews.depth, lidHoleDiameter: cornerScrews.shaft, headDiameter: cornerScrews.head } } : {}), clickBumps: result.clickBumps?.count ?? slide?.bumps ?? 0, handle,
       ...(hinge ? { hinge: {
-        knuckles: hinge.style === "pivot" ? 0 : hinge.count, pins: hinge.style === "pivot" ? 2 : 1, pinDiameter: options.hingePin, side: options.hingeSide, style: hinge.style, pinId: hinge.pin?.id ?? null,
-        plugsId: hinge.plugs?.id ?? null, pinLength: hinge.pinLength,
+        knuckles: hinge.style === "pivot" ? 0 : hinge.count, pins: hinge.dots ? 0 : hinge.style === "pivot" ? 2 : 1, pinDiameter: options.hingePin, side: options.hingeSide, style: hinge.style, pinId: hinge.pin?.id ?? null,
+        plugsId: hinge.plugs?.id ?? null, pinLength: hinge.pinLength, ...(hinge.dots ? { dots: lidHingeDotAnswer(hinge.dots) } : {}),
       } } : {}),
       ...(screwAnswer ? { screw: screwAnswer } : {}),
       ...(latch ? { latches: { count: latch.count, ...(latch.clips ? { clipsId: latch.clips.id } : {}), clipWidth: latch.width, pinDiameter: latch.pin, ...(latch.inPlace ? { inPlace: true } : {}), ...(latch.style === "slider" || latch.style === "bolt" ? { style: latch.style, travel: latch.travel } : latch.style === "snap" ? { style: latch.style, arm: latch.arm } : latch.style === "draw" ? { style: latch.style, clamp: latch.clamp } : latch.style === "turn" ? { style: latch.style, length: latch.width } : latch.style === "hook" ? { style: latch.style, hookLength: latch.width } : {}) } } : {}),
@@ -21111,7 +21116,8 @@ export function LayerlingEditor({
   const canCheckClearance = useMemo(() => measuredForView(() => clearanceSourceShapes(selectedShapes.length ? selectedShapes : shapes)).length > 0, [selectedShapes, shapes]);
 
   // The print check (Druck prüfen): it only reads the design. Its thin walls are painted red on the bodies while its
-  // result is fresh; it stands where the clearance check stands, so only one of the two is open.
+  // result is fresh, until their line hides them; it stands where the clearance check stands, so only one of the two is
+  // open.
   const [printCheckTool, setPrintCheckTool] = useState<PrintCheckToolState | null>(null);
   const printCheckAbortRef = useRef<AbortController | null>(null);
   const printCheckStale = useMemo(() => {
@@ -21122,6 +21128,22 @@ export function LayerlingEditor({
     const current = scope ? shapes.filter((shape) => scope.includes(shape.id)) : shapes;
     return current.length !== checked.size || current.some((shape) => checked.get(shape.id) !== shape);
   }, [printCheckTool?.checked, printCheckTool?.checkedOverhangAngle, printCheckTool?.scopeIds, shapes, workspaceSettings.overhangAngle]);
+  /** Switches Show overhangs for the print check's line, and says so as its own button does. */
+  const showOverhangsForPrintCheck = useCallback((shown: boolean) => {
+    setOverhangsVisible(shown);
+    overhangsVisibleRef.current = shown;
+    setNotice(shown ? t("status.overhangsShown", { angle: workspaceSettingsRef.current.overhangAngle }) : t("status.overhangsHidden"));
+  }, [setNotice]);
+  /**
+   * Show overhangs as the reader had it before the check switched it: on or off again when the check closes, so its line
+   * under the view does not stay behind as if it belonged to the closed window (Discussion #2336), and is not missing
+   * for a reader who had it on (Discussion #3226). Switched by hand in the meantime, it stays.
+   */
+  const giveBackOverhangs = useCallback(() => {
+    const before = printCheckOverhangsRef.current?.close(overhangsVisibleRef.current) ?? null;
+    // With its notice: the one about the hatching would otherwise stay up for hatching that is gone, or the other way round.
+    if (before !== null) showOverhangsForPrintCheck(before);
+  }, [showOverhangsForPrintCheck]);
   /**
    * Checks what the panel was opened for: the selection then, or every visible object. A new check stops the one still
    * running; its result belongs to the design as it was, and the panel says when that changes. The overhangs are
@@ -21133,10 +21155,7 @@ export function LayerlingEditor({
       printCheckAbortRef.current?.abort();
       printCheckAbortRef.current = null;
       setPrintCheckTool(null);
-      if (printCheckOverhangsRef.current?.close(overhangsVisibleRef.current)) {
-        setOverhangsVisible(false);
-        overhangsVisibleRef.current = false;
-      }
+      giveBackOverhangs();
       setNotice(t("printCheck.nothing"));
       return;
     }
@@ -21148,27 +21167,20 @@ export function LayerlingEditor({
       const overhangAngle = workspaceSettingsRef.current.overhangAngle;
       const result = await checkPrintOffThread(source, { nozzle: settings.nozzle, overhangAngle }, controller.signal);
       if (printCheckAbortRef.current !== controller) return;
-      setPrintCheckTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), checkedOverhangAngle: overhangAngle, active: null, focus: null } : current);
+      setPrintCheckTool((current) => current ? { ...current, result, running: false, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), checkedOverhangAngle: overhangAngle, focus: null } : current);
     } catch (error) {
       if (printCheckAbortRef.current !== controller) return;
       const message = localizedThrownError(error);
       setPrintCheckTool((current) => current ? { ...current, running: false, error: isProgramLoadError(error) ? message : t("printCheck.failed", { message }) } : current);
     }
-  }, []);
+  }, [giveBackOverhangs]);
 
   const closePrintCheck = useCallback(() => {
     printCheckAbortRef.current?.abort();
     printCheckAbortRef.current = null;
     setPrintCheckTool(null);
-    // Show overhangs that the check switched on itself goes off with it, so its line under the view does not stay
-    // behind as if it belonged to the closed window (Discussion #2336). Switched on by hand, it stays.
-    if (printCheckOverhangsRef.current?.close(overhangsVisibleRef.current)) {
-      setOverhangsVisible(false);
-      overhangsVisibleRef.current = false;
-      // Its notice about the hatching would otherwise stay up for hatching that is gone.
-      setNotice(t("status.overhangsHidden"));
-    }
-  }, [setNotice]);
+    giveBackOverhangs();
+  }, [giveBackOverhangs]);
 
   const togglePrintCheck = useCallback(() => {
     if (printCheckTool) {
@@ -21187,7 +21199,8 @@ export function LayerlingEditor({
     closeClearanceCheck();
     const settings = readPrintCheckSettings();
     const scopeIds = selectedIds.length ? [...selectedIds] : null;
-    setPrintCheckTool({ settings, result: null, running: true, error: null, checked: null, scopeIds, active: null, focus: null, request: 0 });
+    // The thin walls are painted as soon as they are found; the other lines wait for their Show.
+    setPrintCheckTool({ settings, result: null, running: true, error: null, checked: null, scopeIds, put: ["thin"], focus: null, request: 0 });
     void runPrintCheck(settings, scopeIds);
   }, [closeClearanceCheck, closePrintCheck, otherToolPanelOpen, printCheckTool, runPrintCheck, selectedIds, selectedShapes, shapes]);
 
@@ -21199,22 +21212,33 @@ export function LayerlingEditor({
     void runPrintCheck(settings, printCheckTool.scopeIds);
   }, [printCheckTool, runPrintCheck]);
 
+  const printCheckShownState = useMemo(
+    () => (printCheckTool?.result ? { result: printCheckTool.result, put: printCheckTool.put, stale: printCheckStale, overhangsShown: overhangsVisible, selectedIds, shapes } : null),
+    [overhangsVisible, printCheckStale, printCheckTool?.put, printCheckTool?.result, selectedIds, shapes],
+  );
+  const printCheckShown = useMemo(() => (printCheckShownState ? printCheckShownLines(printCheckShownState) : []), [printCheckShownState]);
+  useEffect(() => {
+    setPrintCheckTool((current) => {
+      const put = current && printCheckLinesKept(current.put, printCheckShown);
+      return !current || !put || put === current.put ? current : { ...current, put };
+    });
+  }, [printCheckShown]);
   /**
-   * Show for a line: the camera goes to what it found. The parts in the air, on too little of the plate or with an
-   * open mesh are selected as well (a bundle's part by its bundle); the overhangs switch "Show overhangs" on.
+   * Show and Hide for a line, each on its own (Discussion #3226): shown, the camera goes to what it found. The thin walls
+   * are painted; the parts in the air, on too little of the plate or with an open mesh are selected (a bundle's part by
+   * its bundle); the overhangs switch "Show overhangs".
    */
-  const showPrintCheckLine = useCallback((line: PrintCheckLine) => {
-    const result = printCheckTool?.result;
-    if (!result) return;
-    if (line === "overhang" && !overhangsVisible) {
-      printCheckOverhangsRef.current?.switchedOnByCheck();
-      toggleOverhangsVisible();
+  const showPrintCheckLine = useCallback((line: PrintCheckLine, show: boolean) => {
+    if (!printCheckShownState) return;
+    // As it is now, not as it was last drawn: a second click before the view caught up is not the reader's own switch.
+    if (line === "overhang" && overhangsVisibleRef.current !== show) {
+      printCheckOverhangsRef.current?.switchedByCheck(overhangsVisibleRef.current, show);
+      showOverhangsForPrintCheck(show);
     }
-    const ids = [...new Set(printCheckLineIds(result, line).map((id) => printCheckTopLevelId(shapesRef.current, id)).filter((id): id is string => Boolean(id)))];
-    if (ids.length) setSelectedIds(ids);
-    const focus = printCheckLineFocus(result, line);
-    setPrintCheckTool((current) => current ? { ...current, active: line, focus, request: focus ? current.request + 1 : current.request } : current);
-  }, [overhangsVisible, printCheckTool?.result, toggleOverhangsVisible]);
+    const next = printCheckLineSwitched(printCheckShownState, line, show);
+    if (next.selectedIds) setSelectedIds(next.selectedIds);
+    setPrintCheckTool((current) => current ? { ...current, put: next.put, focus: next.focus, request: next.focus ? current.request + 1 : current.request } : current);
+  }, [printCheckShownState, showOverhangsForPrintCheck]);
 
   const canCloseOpenMeshes = Boolean(
     printCheckTool?.result?.openMeshes.some((mesh) => mesh.canCloseHoles === true),
@@ -21256,8 +21280,10 @@ export function LayerlingEditor({
   }, [commitShapes, printCheckTool, runPrintCheck, setNotice]);
 
   const printCheckView = useMemo(
-    () => (printCheckTool?.result && !printCheckStale ? { thin: printCheckTool.result.thinWalls?.positions ?? null, focus: printCheckTool.focus, request: printCheckTool.request } : null),
-    [printCheckStale, printCheckTool?.focus, printCheckTool?.request, printCheckTool?.result],
+    () => (printCheckTool?.result && !printCheckStale
+      ? { thin: printCheckTool.put.includes("thin") ? printCheckTool.result.thinWalls?.positions ?? null : null, focus: printCheckTool.focus, request: printCheckTool.request }
+      : null),
+    [printCheckStale, printCheckTool?.focus, printCheckTool?.put, printCheckTool?.request, printCheckTool?.result],
   );
   useEffect(() => () => printCheckAbortRef.current?.abort(), []);
   useEffect(() => {
@@ -29780,6 +29806,8 @@ export function LayerlingEditor({
             hingeEndPlugs: params.hingeEndPlugs,
             hingeWallFill: params.hingeWallFill,
             hingeSnap: params.hingeSnap,
+            hingeDots: params.hingeDots,
+            hingeDotReach: params.hingeDotReach,
             clickBumps: params.clickBumps,
             clickBumpHeight: params.clickBumpHeight,
             clickBumpsOn: params.clickBumpsOn,
@@ -29872,7 +29900,7 @@ export function LayerlingEditor({
           ...("cornerScrews" in result && result.cornerScrews ? { cornerScrews: result.cornerScrews } : {}),
           ...(result.clickBumps ? { clickBumps: result.clickBumps } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}),
           ...("hinge" in result && result.hinge ? { hinge: {
-            knuckles: result.hinge.knuckles, pins: result.hinge.pins, pinDiameter: result.hinge.pinDiameter, side: result.hinge.side, style: result.hinge.style, pin: pin ? mcpShapeSummary(pin) : null,
+            knuckles: result.hinge.knuckles, pins: result.hinge.pins, ...(result.hinge.dots ? { dots: result.hinge.dots } : { pinDiameter: result.hinge.pinDiameter }), side: result.hinge.side, style: result.hinge.style, pin: pin ? mcpShapeSummary(pin) : null,
             ...(result.hinge.plugsId ? { endPlugs: plugs ? mcpShapeSummary(plugs) : { id: result.hinge.plugsId } } : {}),
             ...(result.hinge.pinLength !== null ? { pinLength: Math.round(result.hinge.pinLength * 100) / 100 } : {}),
           } } : {}),
@@ -37471,8 +37499,7 @@ export function LayerlingEditor({
           running={printCheckTool.running}
           stale={printCheckStale && !printCheckTool.running}
           error={printCheckTool.error}
-          active={printCheckTool.active}
-          overhangsShown={overhangsVisible}
+          shown={printCheckShown}
           onChange={changePrintCheckSettings}
           onCheck={() => void runPrintCheck(printCheckTool.settings, printCheckTool.scopeIds)}
           onShow={showPrintCheckLine}

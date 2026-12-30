@@ -651,7 +651,7 @@ layerling 不模擬運動、關節或流動，但您可以逐一位置檢查零�
 
 ### 蓋子的鉸鏈與扣具應該選哪一種？
 
-{{ui:lid.hingeStyle}} 下的鉸鏈中，{{ui:lid.hingeStyle.outside}} 開啟角度最大並支援免銷軸 {{ui:lid.hingeSnap}} 卡扣與分割蓋，{{ui:lid.hingeStyle.flush}} 將鉸鏈隱藏於壁內（開啟約 140°），{{ui:lid.hingeStyle.pivot}} 讓內嵌蓋繞兩側銷軸翻轉（約 95°）。{{ui:lid.latchStyle}} 下的扣具中，{{ui:lid.latchStyle.draw}} 拉緊力最強（最適合搭配 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印於蓋上無散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一體列印。若以 PLA 列印且經常開合，請選擇不彎折塑膠的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
+{{ui:lid.hingeStyle}} 下的鉸鏈中，{{ui:lid.hingeStyle.outside}} 開啟角度最大並支援免銷軸 {{ui:lid.hingeSnap}} 卡扣與分割蓋，{{ui:lid.hingeStyle.flush}} 將鉸鏈隱藏於壁內（開啟約 140°），{{ui:lid.hingeStyle.pivot}} 讓內嵌蓋繞兩側銷軸翻轉（約 95°）。小盒子可以用{{ui:lid.hingeDots}}，不需要會斷的銷釘：兩個凸點喀一聲卡進蓋子。{{ui:lid.latchStyle}} 下的扣具中，{{ui:lid.latchStyle.draw}} 拉緊力最強（最適合搭配 {{ui:lid.gasket}}），{{ui:lid.latchStyle.snap}} 直接印於蓋上無散件，卡扣也可用 {{ui:lid.latchInPlace}} 原位一體列印。若以 PLA 列印且經常開合，請選擇不彎折塑膠的 {{ui:lid.latchStyle.turn}}、{{ui:lid.latchStyle.bolt}}、{{ui:lid.latchStyle.slider}} 或 {{ui:lid.latchStyle.hook}}。
 
 更多：[為開口的物體做蓋子](chapter:edges-and-hollowing#a-lid-for-an-open-body)
 

@@ -1074,10 +1074,6 @@ function rotationAxisForHandle(handleKey: string): RotationAxis {
   return "y";
 }
 
-function rotationValueForAxis(shape: WorkplaneShape, axis: RotationAxis) {
-  return shownTurn(shape, axis);
-}
-
 function rotationPatchForAxis(axis: RotationAxis, value: number): Partial<WorkplaneShape> {
   const normalized = cleanRotationDegrees(value);
   if (axis === "x") {
@@ -7473,9 +7469,9 @@ export function WorkplaneViewport({
         setRotationReadout({
           x: event.clientX - renderRect.left + 18,
           y: event.clientY - renderRect.top - 18,
-          text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
+          text: turnReadout(0),
           angle: 0,
-          // The needle starts on the zero, wherever the arrow was grabbed (#1672).
+          // The number and the needle count the turn from here, not the angle the body already has (Discussion #2961); the needle starts on the zero wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
         });
       } else if (kind === "lift" && state) {
@@ -10926,9 +10922,9 @@ export function WorkplaneViewport({
           setRotationReadout({
             x: event.clientX - rect.left + 18,
             y: event.clientY - rect.top - 18,
-            text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
+            text: turnReadout(0),
             angle: 0,
-            // The needle starts on the zero, wherever the arrow was grabbed (#1672).
+            // The number and the needle count the turn from here, not the angle the body already has (Discussion #2961); the needle starts on the zero wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
           });
         } else if (handle.kind === "lift") {

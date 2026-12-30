@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { turnReadout } from "@/lib/geometryRotation";
 
 /*
- * Audit gp34-62: pressing a turn arrow shows the angle the body has before it is dragged. It was rounded to whole
- * degrees: 0.3 showed as 0, and 359.7 (a small turn the other way) as 360, while the panel and the drag had the fraction.
+ * A pressed turn arrow says 0°, as the needle on the protractor does: both count the turn from here. It showed the angle
+ * the body already had beside a needle on zero, and jumped to the turn on the first move (Discussion #2961). The angle
+ * of the body is in the Rotation card. The readout keeps fractions of a degree (audit gp34-62).
  */
 describe("the angle shown when a turn arrow is pressed", () => {
-  it("has the fraction the body has", () => {
+  it("keeps the fraction of a turn", () => {
     expect(turnReadout(0.3)).toBe("0.3°");
     expect(turnReadout(359.7)).toBe("359.7°");
     expect(turnReadout(30.25)).toBe("30.25°");
@@ -15,9 +16,8 @@ describe("the angle shown when a turn arrow is pressed", () => {
     expect(turnReadout(0)).toBe("0°");
   });
 
-  it("is written that way at both kinds of arrow, and nowhere to whole degrees", () => {
+  it("starts at zero at both kinds of arrow", () => {
     const viewport = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8");
-    expect(viewport.split("text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis))").length - 1).toBe(2);
-    expect(viewport).not.toMatch(/Math\.round\(rotationValueForAxis\(/);
+    expect(viewport.split("text: turnReadout(0),").length - 1).toBe(2);
   });
 });

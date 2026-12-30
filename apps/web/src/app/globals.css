@@ -9944,7 +9944,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 }
 
 /* The print check (Druck prüfen): the nozzle as buttons with a field for any other, and a line for each of its five
-   checks - green when it found nothing, amber with what and where, and a Show button that points the view at it. */
+   checks - green when it found nothing, amber with what and where, and a button that shows it in the view or hides it. */
 .print-check-nozzles {
   grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.5fr);
 }
@@ -10090,6 +10090,7 @@ html[data-theme="dark"] .inspector-bundle-note {
 }
 
 .print-check-show:hover:not(:disabled),
+.print-check-show.shown,
 .print-check-show[aria-pressed="true"] {
   background: #fff1e0;
   border-color: #e08a2c;
@@ -18551,6 +18552,7 @@ html[data-theme="dark"] .print-check-show {
 }
 
 html[data-theme="dark"] .print-check-show:hover:not(:disabled),
+html[data-theme="dark"] .print-check-show.shown,
 html[data-theme="dark"] .print-check-show[aria-pressed="true"] {
   background: #4a3217;
   border-color: #c7772a;
