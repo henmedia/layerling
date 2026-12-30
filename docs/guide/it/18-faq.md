@@ -160,6 +160,12 @@ Per saperne di più: [Aspetto: frecce degli assi e linee di bordo](chapter:view-
 
 Per saperne di più: [Livello di dettaglio](chapter:view-and-workplane#livello-di-dettaglio)
 
+### Come sposto una forma in verticale verso l'alto o verso il basso con i tasti freccia?
+
+Seleziona la forma e premi [[Ctrl]]+[[↑]] o [[Ctrl]]+[[↓]] ([[Cmd]] su Mac) per alzarla o abbassarla in verticale, indipendentemente dalla vista. Senza [[Ctrl]], i tasti freccia spostano la forma sul piano di lavoro e seguono la vista: [[↑]] la allontana sempre da te. Guardando dall'alto (cubo di vista in alto a sinistra, «Alto»), corrispondono esattamente alle direzioni sullo schermo.
+
+Per saperne di più: [Spostare con la tastiera](chapter:shapes#spostare-con-la-tastiera)
+
 ### Posso spostare i pannelli degli strumenti o i menu su un secondo monitor?
 
 No. Poiché layerling gira nel browser e non come applicazione desktop nativa, i browser non consentono di trascinare pannelli fuori dalla finestra del browser su un altro schermo e limitano pop-up e finestre separate perché vengono spesso usati in modo abusivo — inoltre ogni browser li gestisce in modo diverso. Spostare i menu interattivi in finestre separate impedirebbe anche di trascinare le forme sul piano di lavoro, toglierebbe il focus della tastiera alle scorciatoie e introdurrebbe errori specifici per ogni browser. Con due monitor usa {{ui:camera.secondView}} nella barra della vista per aprire una seconda vista 3D del progetto in una finestra dedicata; nella finestra principale i pannelli degli strumenti possono essere spostati liberamente o ridotti per lasciare spazio al piano di lavoro.

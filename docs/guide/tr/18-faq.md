@@ -160,6 +160,12 @@ Ayrıntılar: [Görünüm: eksen okları ve kenar çizgileri](chapter:view-and-w
 
 Ayrıntılar: [Ayrıntı düzeyi](chapter:view-and-workplane#ayr-nt-duezeyi)
 
+### Ok tuşlarıyla bir şekli doğrudan dikey olarak yukarı veya aşağı nasıl taşırım?
+
+Şekli seçin ve görünümden bağımsız olarak dikeyde yükseltmek veya alçaltmak için [[Ctrl]]+[[↑]] ya da [[Ctrl]]+[[↓]] (Mac'te [[Cmd]]) tuşlarına basın. [[Ctrl]] olmadan ok tuşları şekli çalışma düzleminde taşır ve bakış yönünü izler: [[↑]] her zaman sizden uzağa taşır. Yukarıdan bakıldığında (sol üstteki görünüm küpünde “Üst”) ekran yönleriyle birebir örtüşür.
+
+Ayrıntılar: [Klavye ile taşıma](chapter:shapes#klavye-ile-tas-ma)
+
 ### Araç panellerini veya menüleri ikinci bir monitöre taşıyabilir miyim?
 
 Hayır. layerling yerel bir masaüstü uygulaması yerine tarayıcıda çalıştığı için tarayıcılar panelleri tarayıcı penceresinin dışına başka bir ekrana sürüklemeye izin vermez ve kötüye kullanılabildiği için açılır pencereler ile ayrı pencereleri kısıtlar; üstelik her tarayıcı bunları farklı şekilde ele alır. Etkileşimli menüleri ayrı tarayıcı pencerelerine almak, şekilleri çalışma düzlemine sürüklemeyi de bozar, klavye odağını kısayollardan uzaklaştırır ve tarayıcıya özgü hatalara yol açar. İki monitör için görünüm çubuğundaki {{ui:camera.secondView}} düğmesiyle tasarımın ikinci bir 3B görünümünü kendi penceresinde açabilirsiniz; ana pencerede ise çalışma düzlemine yer açmak için araç panelleri serbestçe taşınabilir veya daraltılabilir.

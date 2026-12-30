@@ -160,6 +160,12 @@ Mer: [Utseende: aksepiler og kantlinjer](chapter:view-and-workplane#appearance-a
 
 Mer: [Detaljnivå](chapter:view-and-workplane#detaljniva)
 
+### Hvordan flytter jeg en form rett opp eller ned med piltastene?
+
+Velg formen og trykk [[Ctrl]]+[[↑]] eller [[Ctrl]]+[[↓]] ([[Cmd]] på Mac) for å løfte eller senke den rett opp og ned, uavhengig av visningen. Piltastene uten [[Ctrl]] flytter formen på arbeidsplanet og følger visningen: [[↑]] flytter alltid bort fra deg. Sett ovenfra (visningskuben øverst til venstre, «Topp») stemmer de nøyaktig med retningene på skjermen.
+
+Mer: [Flytte med tastaturet](chapter:shapes#flytte-med-tastaturet)
+
 ### Kan jeg flytte verktøypaneler eller menyer til en ekstra skjerm?
 
 Nei. Siden layerling kjører i nettleseren i stedet for som et vanlig skrivebordsprogram, lar ikke nettlesere deg dra paneler ut av nettleservinduet til en annen skjerm, og de begrenser sprettoppvinduer og egne vinduer fordi de ofte misbrukes – i tillegg håndterer hver nettleser dem ulikt. Å legge interaktive menyer i egne nettleservinduer ville også ødelagt dra-og-slipp av former til arbeidsplanet, tatt tastaturfokus bort fra snarveiene og skapt nettleserspesifikke feil. På to skjermer kan du i stedet bruke {{ui:camera.secondView}} på visningslinjen for å åpne en ekstra 3D-visning av designet i sitt eget vindu; i hovedvinduet kan verktøypanelene flyttes fritt eller slås sammen for å gi plass til arbeidsplanet.

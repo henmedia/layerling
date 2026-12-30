@@ -160,6 +160,12 @@ Mehr dazu: [Darstellung: Achsenpfeile und Kantenlinien](chapter:view-and-workpla
 
 Mehr dazu: [Detailgrad](chapter:view-and-workplane#detailgrad)
 
+### Wie verschiebe ich eine Form mit den Pfeiltasten senkrecht nach oben oder unten?
+
+Wähle die Form aus und drücke [[Strg]]+[[↑]] oder [[Strg]]+[[↓]] (auf dem Mac [[Cmd]]), um sie unabhängig von der Ansicht senkrecht anzuheben oder abzusenken. Ohne [[Strg]] verschieben die Pfeiltasten die Form auf der Arbeitsebene und folgen der Ansicht: [[↑]] schiebt immer von dir weg. Von oben gesehen (Ansichtswürfel oben links, „Oben“) passen sie genau zu den Richtungen auf dem Bildschirm.
+
+Mehr dazu: [Mit der Tastatur verschieben](chapter:shapes#mit-der-tastatur-verschieben)
+
 ### Kann ich Werkzeugfenster oder Menüs auf einen zweiten Monitor verschieben?
 
 Nein. Weil layerling im Browser statt als reine Desktop-Anwendung läuft, erlauben Browser es nicht, Bedienfelder aus dem Browserfenster auf einen anderen Bildschirm zu ziehen, und blockieren oder begrenzen Pop-ups und neue Fenster, da diese oft missbraucht werden – zudem verhält sich jeder Browser dabei anders. Interaktive Menüs in eigene Browserfenster auszulagern, würde außerdem das Ziehen von Formen auf die Arbeitsebene stören, den Tastaturfokus von den Kurzbefehlen abziehen und viele browserspezifische Fehler erzeugen. Für zwei Monitore gibt es stattdessen {{ui:camera.secondView}} in der Ansichtsleiste, das eine zweite 3D-Ansicht des Entwurfs in einem eigenen Fenster öffnet; im Hauptfenster lassen sich die Werkzeugfenster frei verschieben oder einklappen, damit die Arbeitsebene frei bleibt.

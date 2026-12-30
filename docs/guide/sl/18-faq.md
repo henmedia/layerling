@@ -160,6 +160,12 @@ Več: [Videz: puščice osi in robne črte](chapter:view-and-workplane#videz-pus
 
 Več: [Raven podrobnosti](chapter:view-and-workplane#raven-podrobnosti)
 
+### Kako premaknem obliko s smernimi tipkami navpično gor ali dol?
+
+Izberi obliko in pritisni [[Ctrl]]+[[↑]] ali [[Ctrl]]+[[↓]] (na Macu [[Cmd]]), da jo ne glede na pogled navpično dvigneš ali spustiš. Smerne tipke brez [[Ctrl]] premikajo obliko po delovni ravnini in sledijo pogledu: [[↑]] vedno premika stran od tebe. Gledano od zgoraj (kocka pogleda zgoraj levo, »Zgoraj«) se natančno ujemajo s smermi na zaslonu.
+
+Več: [Premikanje s tipkovnico](chapter:shapes#premikanje-s-tipkovnico)
+
 ### Ali lahko plošče z orodji ali menije premaknem na drugi zaslon?
 
 Ne. Ker layerling teče v brskalniku in ne kot samostojen namizni program, brskalniki ne dovolijo vlečenja plošč izven okna brskalnika na drug zaslon ter omejujejo pojavna in ločena okna, ker se pogosto zlorabljajo — poleg tega jih vsak brskalnik obravnava drugače. Ločitev interaktivnih menijev v lastna okna brskalnika bi prekinila tudi vlečenje oblik na delovno ravnino, odvzela fokus tipkovnice bližnjicam in prinesla napake, odvisne od brskalnika. Za dva zaslona uporabi {{ui:camera.secondView}} v vrstici pogleda, ki odpre drugi 3D-pogled na načrt v lastnem oknu; v glavnem oknu lahko plošče z orodji prosto premikaš ali strneš, da ostane več prostora za delovno ravnino.
