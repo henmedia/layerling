@@ -1928,7 +1928,7 @@ export function hingePlan(polygons: readonly (readonly Point[])[], options: LidO
   const axisZ = cap ? top - options.depth - gap - radius : top + options.thickness - radius;
   // A 45 degree slope from the wall to the bottom of the knuckle: outside, from the back face; flush, from the wall's
   // inner face, where a knuckle reaches into the opening past a wall thinner than it.
-  const inner = innerBack ?? back - 2 * radius;
+  const inner = Math.max(innerBack ?? back - 2 * radius, back - 2 * radius);
   const low = flush ? axisZ - radius * Math.SQRT2 + (axisY - inner) : axisZ - (axisY - back) - radius * Math.SQRT2;
   if (low < bottom + 0.4) return { error: { code: "hingeTooLow" } };
   const w = fit.width;
@@ -5505,7 +5505,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       : null;
     const hingeInner = wallFillFace === null || innerBack === undefined ? innerBack : Math.min(innerBack, wallFillFace);
     let plan = options.hinge && style !== "pivot" ? hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner) : null;
-    if (plan && !("error" in plan) && style === "outside" && (options.type === "plug" || options.type === "flat")) {
+    let capBulge = 0;
+    if (plan && !("error" in plan) && style === "outside" && (options.type === "plug" || options.type === "flat" || options.type === "cap")) {
       // On a box with a rounded top edge the knuckles hang below its top, where the wall already stands further out than
       // the outline the plate has: they sat in the wall and the lid did not close. Only where the lid's own knuckles do
       // run into the body: a leaning wall or a rib they clear leaves the hinge where it always was.
@@ -5516,7 +5517,16 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const beside = keep(created, keep(created, runtime.Manifold.cube([at.end - at.start, 4000, top - low])).translate([at.start, at.backY - 2000, low]));
         const wall = keep(created, turnedUp.intersect(beside));
         const bulge = wall.isEmpty() ? 0 : wall.boundingBox().max[1] - at.backY;
-        if (bulge > options.hingeGap && bulge <= MAX_HINGE_BULGE) {
+        if (options.type === "cap") {
+          const out = options.gap + options.wall;
+          const rimLow = Math.max(low, top - options.depth);
+          const atRim = keep(created, turnedUp.intersect(keep(created, keep(created, runtime.Manifold.cube([at.end - at.start, 4000, top - rimLow])).translate([at.start, at.backY - 2000, rimLow]))));
+          const rimBulge = atRim.isEmpty() ? 0 : atRim.boundingBox().max[1] - at.backY;
+          if ((bulge > out + options.hingeGap - 0.05 || (!at.curved && rimBulge > out - 0.35) || (at.curved && bulge > options.gap)) && bulge <= MAX_HINGE_BULGE) {
+            capBulge = bulge;
+            plan = hingePlan(turnedOutline, hingeOptions, top, box.min[2], hingeInner, bulge);
+          }
+        } else if (bulge > options.hingeGap && bulge <= MAX_HINGE_BULGE) {
           const met = at.segments.filter((_, index) => index % 2).reduce((sum, [from, to]) => {
             const round = keep(created, keep(created, keep(created, runtime.Manifold.cylinder(to - from, at.radius, at.radius, HINGE_SIDES)).rotate([0, 90, 0])).translate([from, at.axisY, at.axisZ]));
             return sum + keep(created, wall.intersect(round)).volume();
@@ -5753,6 +5763,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       return lip || rimLeans ? { levels, lip, rim: rimLeans } : null;
     };
     let lean: ReturnType<typeof leaningWalls> = null;
+    let capRoom: ManifoldSolid | null = null;
     /**
      * A solid through `sections`, from the rim down (`leaningWalls`), and upright from the rim to the top: between two
      * heights the hull of the two sections where both are convex, so a leaning wall comes out flat; otherwise the lower
@@ -5903,8 +5914,20 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         const around = lean?.rim ? lofted(lean.levels.map(({ z, clear }) => ({ z, area: keep(created, clear.offset(options.gap + options.wall, "Round", 2, 48)) })), false) : null;
         const room = lean?.rim ? lofted(lean.levels.map(({ z, clear }) => ({ z, area: keep(created, clear.offset(options.gap, "Round", 2, 48)) })), true) : null;
         // The body widens below the rim: the cap's rim follows it, the gap from the wall at every height.
-        if (around && room) parts.push(keep(created, around.subtract(room)));
-        else parts.push(prism(keep(created, outer.subtract(inner)), top - options.depth, top));
+        if (around && room) {
+          capRoom = room;
+          let rimShell = keep(created, around.subtract(room));
+          // A sharp outward step wider than the rim's wall detaches the lower ring from the plate: carry the widest
+          // outer contour up to the plate's top so the cap stays one printable piece.
+          const joined = keep(created, parts[0].add(rimShell)).decompose().map((piece) => keep(created, piece));
+          if (joined.length > 1) {
+            const fullOuter = keep(created, lean!.levels[lean!.levels.length - 1].clear.offset(options.gap + options.wall, "Round", 2, 48));
+            rimShell = keep(created, prism(fullOuter, top - options.depth, top + options.thickness).subtract(room));
+          }
+          parts.push(rimShell);
+        } else {
+          parts.push(prism(keep(created, outer.subtract(inner)), top - options.depth, top));
+        }
       }
     }
     // A tether: the collar and the bead its ring sits between are joined to the cap; the bead for the body comes with it.
@@ -6164,6 +6187,25 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // under each of the body's knuckles a block reaches in to the wall, its underside on the same 45 degree slope.
       const webReach = plan.curved ? plan.reach : 0.3;
       const blockLow = Math.max(box.min[2] + 0.4, stripLow - plan.reach);
+      // On an inward-leaning or waisted wall the back face recedes behind plan.backY at the knuckles' height, so the
+      // body's knuckles would float detached unless anchored back into the wall on a 45 degree slope.
+      let recedeAnchor: { yTop: number; yLow: number; lowZ: number } | null = null;
+      if (!plan.curved) {
+        const turnedUp = turn ? keep(created, up.rotate([0, 0, turn])) : up;
+        const band = keep(created, keep(created, runtime.Manifold.cube([plan.end - plan.start, 4000, Math.max(0.1, stripTop - stripLow)])).translate([plan.start, plan.backY - 2000, stripLow]));
+        const atStrip = keep(created, turnedUp.intersect(band));
+        if (!atStrip.isEmpty()) {
+          const yTop = atStrip.boundingBox().max[1];
+          if (plan.backY - yTop > 0.15 && plan.backY - yTop <= MAX_HINGE_BULGE) {
+            const reach = plan.backY - yTop + 0.4;
+            const lowZ = Math.max(box.min[2] + 0.4, stripLow - reach);
+            const lowBand = keep(created, keep(created, runtime.Manifold.cube([plan.end - plan.start, 4000, Math.max(0.5, stripLow - lowZ + 0.5)])).translate([plan.start, plan.backY - 2000, lowZ]));
+            const atLow = keep(created, turnedUp.intersect(lowBand));
+            const yLow = atLow.isEmpty() ? yTop : Math.min(yTop, atLow.boundingBox().min[1] < yTop ? atLow.boundingBox().max[1] : yTop);
+            recedeAnchor = { yTop: yTop - 0.4, yLow: yLow - 0.4, lowZ: Math.max(box.min[2] + 0.4, stripLow - (plan.backY - (yLow - 0.4))) };
+          }
+        }
+      }
       plan.segments.forEach(([from, to], index) => {
         const round = along(from, to, plan.radius, plan.axisY, plan.axisZ);
         if (index % 2) {
@@ -6188,6 +6230,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
             const block = acrossAlong(from, to, [[plan.backY - plan.reach, blockLow], [plan.backY, stripLow], [plan.backY, stripTop], [plan.backY - plan.reach, stripTop]]);
             if (block) bodyPieces.push(block);
           }
+          if (recedeAnchor) {
+            const block = acrossAlong(from, to, [[recedeAnchor.yLow, recedeAnchor.lowZ], [plan.backY, stripLow], [plan.backY, stripTop], [recedeAnchor.yTop, stripTop]]);
+            if (block) bodyPieces.push(block);
+          }
           const strip = keep(created, keep(created, runtime.Manifold.cube([to - from, 0.4, stripTop - stripLow])).translate([from, plan.backY - 0.4, stripLow]));
           // The hull rises steeply from the strip to the knuckle, close past the plate's back edge: what lies within
           // the gap behind the back and above the gap below the plate is taken off, so the gap is kept there too.
@@ -6202,11 +6248,28 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // With a stacking top the lid prints upright too, so its point faces up as well.
       let lidKnuckles = unturned(keep(created, runtime.Manifold.union(lidPieces)));
       // A cap's knuckles are kept out of the room inside its rim, where the body goes.
-      if (options.type === "cap") lidKnuckles = keep(created, lidKnuckles.subtract(prism(inner, box.min[2] - 1, top)));
+      if (options.type === "cap") {
+        lidKnuckles = keep(created, lidKnuckles.subtract(prism(inner, box.min[2] - 1, top)));
+        if (capRoom && keep(created, lidKnuckles.intersect(capRoom)).volume() > 1e-6) {
+          lidKnuckles = keep(created, lidKnuckles.subtract(capRoom));
+        }
+        if (capBulge > 0) {
+          const rimBottom = top - options.depth;
+          const belowRim = keep(created, keep(created, runtime.Manifold.cube([plan.end - plan.start + 4, 2000 + capBulge + options.gap, rimBottom - (box.min[2] - 1)])).translate([plan.start - 2, plan.backY - 2000, box.min[2] - 1]));
+          lidKnuckles = keep(created, lidKnuckles.subtract(unturned(belowRim)));
+        }
+      }
       made = keep(created, keep(created, made.add(lidKnuckles)).subtract(holeFor(plan.lidHole, stackTop ? 1 : -1)));
       if (options.type === "cap") {
         const cut = openingArcCut(plan);
-        if (cut) made = keep(created, made.subtract(cut));
+        if (cut) {
+          made = keep(created, made.subtract(cut));
+          if (capBulge > 0) {
+            const pieces = made.decompose().map((piece) => keep(created, piece));
+            const held = pieces.filter((piece) => piece.boundingBox().max[2] > top + 1e-6);
+            if (held.length && held.length < pieces.length) made = unionOf(held);
+          }
+        }
       }
       if (snap) {
         // A snap-in hinge (Discussion #1969): each of the lid's knuckles is a clip, open towards the back (+y) through a
