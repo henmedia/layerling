@@ -11670,11 +11670,6 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   touch-action: pan-y;
 }
 
-/* When an overlay on-screen keyboard shrinks visualViewport without shrinking 100dvh, give scrollable panels bottom room so the lowest field can scroll clear above the keyboard. */
-html[data-keyboard-open="on"] :is(.shape-inspector, .edge-modifier-panel, .split-panel, .top-action-panel, .mesh-compare, .workspace-modal-body) {
-  padding-bottom: calc(16px + var(--keyboard-inset, 0px));
-}
-
 /* A locked selection: the handles turn grey and stay put, but hovering one still shows its dimensions. */
 .transform-overlay.locked {
   --locked-handle-ink: #a59c92;

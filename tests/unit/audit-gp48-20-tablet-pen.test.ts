@@ -322,20 +322,36 @@ describe("Audit gp48-20: tablet and pen interactions", () => {
       expect(visualKeyboardInset(window)).toBe(380);
       panel.scrollTop = 0;
       expect(ensureFocusedFieldVisible()).toBe(true);
-      expect(document.documentElement.dataset.keyboardOpen).toBe("on");
-      expect(document.documentElement.style.getPropertyValue("--keyboard-inset")).toBe("380px");
+      expect(panel.style.paddingBottom).toBe("366px"); // the panel ends at 830, the keyboard begins at 464
       expect(panel.scrollTop).toBeGreaterThan(350);
 
       // Blurring clears the keyboard inset attribute
       input.blur();
       expect(ensureFocusedFieldVisible()).toBe(false);
-      expect(document.documentElement.dataset.keyboardOpen).toBeUndefined();
+      expect(panel.style.paddingBottom).toBe("");
+
+      // A button held while the field is left keeps the room until the finger is up: the panel must not slide under it.
+      vi.useFakeTimers();
       installKeyboardViewportGuard();
+      input.focus();
+      ensureFocusedFieldVisible();
+      window.dispatchEvent(ptr("pointerdown", { pointerId: 21, pointerType: "touch" }));
+      input.blur();
+      vi.advanceTimersByTime(50);
+      expect(panel.style.paddingBottom).toBe("366px");
+      window.dispatchEvent(ptr("pointerup", { pointerId: 21, pointerType: "touch" }));
+      vi.advanceTimersByTime(50);
+      expect(panel.style.paddingBottom).toBe("");
+
+      // A panel as tall as its content gets none: it would grow over the workplane.
+      Object.defineProperty(panel, "scrollHeight", { configurable: true, value: 300 });
+      input.focus();
+      ensureFocusedFieldVisible();
+      expect(panel.style.paddingBottom).toBe("");
     } finally {
       Object.defineProperty(window, "innerHeight", { configurable: true, value: origHeight });
       Object.defineProperty(window, "visualViewport", { configurable: true, value: origVV });
-      delete document.documentElement.dataset.keyboardOpen;
-      document.documentElement.style.removeProperty("--keyboard-inset");
+      vi.useRealTimers();
     }
   });
 

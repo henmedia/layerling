@@ -64,17 +64,29 @@ export function visualKeyboardInset(win: Window = window): number {
   return inset >= KEYBOARD_INSET_THRESHOLD_PX ? inset : 0;
 }
 
-function syncKeyboardInsetAttr(hasEditableFocus: boolean): number {
-  const inset = hasEditableFocus ? visualKeyboardInset(window) : 0;
-  const root = document.documentElement;
-  if (inset > 0) {
-    root.style.setProperty("--keyboard-inset", `${inset}px`);
-    root.dataset.keyboardOpen = "on";
-  } else {
-    root.style.removeProperty("--keyboard-inset");
-    delete root.dataset.keyboardOpen;
+let room: { panel: HTMLElement; inline: string; base: number } | null = null;
+let fingerDown = false;
+
+/**
+ * Room at the lower end of the panel that holds the focused field, as much as the keyboard covers of it, so that its
+ * lowest field can be scrolled clear. Only for a panel that scrolls anyway: one as tall as its content would grow by it.
+ * While a finger is down nothing is taken away: the panel would slide under the button or slider being held.
+ */
+function syncKeyboardRoom(): void {
+  const active = document.activeElement;
+  const panel = isKeyboardEditableElement(active) && visualKeyboardInset(window) > 0 ? scrollableAncestor(active) : null;
+  const vv = window.visualViewport;
+  const covered = panel && vv ? Math.max(0, Math.round(panel.getBoundingClientRect().bottom - (vv.offsetTop + vv.height))) : 0;
+  if (room && (room.panel !== panel || covered === 0)) {
+    if (fingerDown) return;
+    room.panel.style.paddingBottom = room.inline;
+    room = null;
   }
-  return inset;
+  if (!panel || covered === 0) return;
+  room ??= { panel, inline: panel.style.paddingBottom, base: Number.parseFloat(getComputedStyle(panel).paddingBottom) || 0 };
+  const padding = room.base + covered;
+  if (fingerDown && padding < (Number.parseFloat(panel.style.paddingBottom) || 0)) return;
+  panel.style.paddingBottom = `${padding}px`;
 }
 
 /**
@@ -84,8 +96,9 @@ function syncKeyboardInsetAttr(hasEditableFocus: boolean): number {
 export function ensureFocusedFieldVisible(): boolean {
   const active = document.activeElement;
   const editable = isKeyboardEditableElement(active);
-  syncKeyboardInsetAttr(editable);
-  if (!editable) return false;
+  syncKeyboardRoom();
+  // Zoomed in with two fingers, the visible part is the user's own choice.
+  if (!editable || (window.visualViewport?.scale ?? 1) > 1.05) return false;
 
   const rect = active.getBoundingClientRect();
   if (rect.width === 0 && rect.height === 0) return false;
@@ -160,32 +173,35 @@ export function installKeyboardViewportGuard(): void {
   };
 
   const onViewportResize = () => {
-    // Sync CSS keyboard inset immediately so panel padding is ready before measuring scroll bounds.
-    syncKeyboardInsetAttr(isKeyboardEditableElement(document.activeElement));
+    // At once, so that the room is there before the scroll bounds are measured.
+    syncKeyboardRoom();
     schedule();
   };
 
   const onFocusIn = () => {
     if (!isKeyboardEditableElement(document.activeElement)) return;
     if (visualKeyboardInset(window) > 0) {
-      syncKeyboardInsetAttr(true);
+      syncKeyboardRoom();
       schedule();
     }
   };
 
   const onFocusOut = () => {
-    window.setTimeout(() => {
-      if (!isKeyboardEditableElement(document.activeElement)) {
-        syncKeyboardInsetAttr(false);
-      }
-    }, 0);
+    window.setTimeout(syncKeyboardRoom, 0);
   };
 
   window.addEventListener("resize", onViewportResize);
   window.addEventListener("orientationchange", onViewportResize);
   window.visualViewport?.addEventListener("resize", onViewportResize);
   // Moved by the user's finger: only the room below follows, the field is not pulled back.
-  window.visualViewport?.addEventListener("scroll", () => syncKeyboardInsetAttr(isKeyboardEditableElement(document.activeElement)));
+  window.visualViewport?.addEventListener("scroll", syncKeyboardRoom);
   document.addEventListener("focusin", onFocusIn, true);
   document.addEventListener("focusout", onFocusOut, true);
+  window.addEventListener("pointerdown", () => { fingerDown = true; }, true);
+  const onFingerUp = () => {
+    fingerDown = false;
+    if (room) window.setTimeout(syncKeyboardRoom, 0);
+  };
+  window.addEventListener("pointerup", onFingerUp, true);
+  window.addEventListener("pointercancel", onFingerUp, true);
 }
