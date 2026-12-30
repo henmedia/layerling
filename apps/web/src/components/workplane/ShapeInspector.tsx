@@ -4199,20 +4199,6 @@ function getShapePropertiesWithAppLimits(
         value: settings.brickHollow,
         onChange: (value: boolean) => set({ brickHollow: value }),
       } as ShapePropertyConfig]),
-      ...(brickHasHollowWalls(settings) ? [{
-        id: "brickWall",
-        label: t("brick.wall"),
-        value: wallShown(settings.brickWall ?? BRICK_WALL),
-        min: wallShown(BRICK_WALL_LIMITS.min),
-        max: wallShown(BRICK_WALL_LIMITS.max),
-        step: 0.05,
-        hint: `${t("brick.wallHint")} ${t("brick.wallTouch", { usual: wallText(BRICK_WALL), touch: wallText(BRICK_WALL_TOUCH) })}`,
-        showHint: true,
-        onChange: (value: number) => {
-          const wall = normalizeBrickWall(value / wallScale);
-          set({ brickWall: wall === BRICK_WALL ? undefined : wall });
-        },
-      } as ShapePropertyConfig] : []),
       {
         type: "select",
         id: "brickScale",
@@ -4253,6 +4239,22 @@ function getShapePropertiesWithAppLimits(
                 ]
               : []),
           ]),
+      // The walls hold the studs below too, so their thickness stands with the fits of the tubes and pins. It does not wait
+      // for "Own fit underneath": it never followed the fit, and a single stud or a narrow arch or door has walls but no such switch.
+      ...(brickHasHollowWalls(settings) ? [{
+        id: "brickWall",
+        label: t("brick.wall"),
+        value: wallShown(settings.brickWall ?? BRICK_WALL),
+        min: wallShown(BRICK_WALL_LIMITS.min),
+        max: wallShown(BRICK_WALL_LIMITS.max),
+        step: 0.05,
+        hint: `${t("brick.wallHint")} ${t("brick.wallTouch", { usual: wallText(BRICK_WALL), touch: wallText(BRICK_WALL_TOUCH) })}`,
+        showHint: true,
+        onChange: (value: number) => {
+          const wall = normalizeBrickWall(value / wallScale);
+          set({ brickWall: wall === BRICK_WALL ? undefined : wall });
+        },
+      } as ShapePropertyConfig] : []),
     ];
   }
 
