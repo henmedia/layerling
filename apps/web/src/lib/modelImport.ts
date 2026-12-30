@@ -13,7 +13,7 @@ import { sketchProfileFromSvg, sketchProfileFromSvgPaths, svgSketchHasCrossingOu
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
 import { importedPictureSvg, isPictureFile, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { createLocalId } from "@/lib/localIds";
-import { loadRepairing } from "@/lib/programFileRepair";
+import { loadRepairing, reportIfProgramLoadError } from "@/lib/programFileRepair";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { shapePivotFromWorld } from "@/lib/rotationPivot";
 import type { ProjectAsset, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -517,6 +517,7 @@ export async function importModelFiles(
       }
       result.importedFileNames.push(file.name);
     } catch (error) {
+      reportIfProgramLoadError(error);
       result.failures.push({
         fileName: file.name,
         reason: isProgramLoadError(error) ? MESSAGES_EN["error.programPartLoadFailed"] : (error instanceof Error ? error.message : t("status.importUnreadable")),

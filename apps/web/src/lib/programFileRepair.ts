@@ -1,3 +1,6 @@
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
+import { isProgramLoadError } from "@/lib/programLoadError";
+
 /**
  * A file of the program that is damaged on this computer (Issue #3036). webpack says "(missing: <address>)" when a
  * file arrived and did not contain its part of the program; a file that did not arrive at all is "(error: ...)". Files
@@ -109,4 +112,16 @@ export async function loadRepairing<T>(load: () => Promise<T>): Promise<T> {
       askedAgain = true;
     }
   }
+}
+
+/** Tells the open page that a program file could not be loaded, so it can check for a newer version at once. */
+export function reportProgramFileMissing(detail: unknown): void {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(detail ?? "") }));
+  }
+}
+
+/** Notifies the open page when a caught failure is a missing/broken program chunk or WebAssembly engine. */
+export function reportIfProgramLoadError(error: unknown): void {
+  if (isProgramLoadError(error)) reportProgramFileMissing(error);
 }

@@ -124,7 +124,7 @@ import {
   placementWorkplaneFingerprint,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplaneFrame";
-import { loadRepairing } from "@/lib/programFileRepair";
+import { loadRepairing, reportIfProgramLoadError } from "@/lib/programFileRepair";
 import { ensureVasePatternMaps, historyNeedsVasePatternMaps, shapesNeedVasePatternMaps, vasePatternMapsReady as areVasePatternMapsReady } from "@/lib/vasePatternMaps";
 import { dedupeProjectAssets, dedupeProjectAssetsKeepingBytes } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
@@ -5898,6 +5898,7 @@ export default function Home() {
       // The ZIP code may fail to load (offline, a newer release on the server): the backup is then not read either.
       backupZip = await loadBackupZip();
     } catch (error) {
+      reportIfProgramLoadError(error);
       setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
@@ -6503,6 +6504,7 @@ export default function Home() {
         } catch (error) {
           // The ZIP code did not load (offline, a newer release on the server), or a file could not be read (taken
           // away meanwhile): a ZIP cannot be told from a backup now.
+          reportIfProgramLoadError(error);
           setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.backupNotReadable", { name: zips[0].name }));
           return;
         }
@@ -6530,6 +6532,7 @@ export default function Home() {
         modelImport = await loadRepairing(() => import("@/lib/modelImport"));
       } catch (error) {
         // The import code did not load (offline, a newer release on the server): a word instead of nothing at all.
+        reportIfProgramLoadError(error);
         setDashboardNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("notice.importProjectFailed"));
         return;
       }
@@ -6581,6 +6584,7 @@ export default function Home() {
         setProjects((current) => [placed, ...current]);
         openEditor(project.id, { allowMissingFromStorage: true });
       } catch (error) {
+        reportIfProgramLoadError(error);
         setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.importProjectFailed"));
       }
     },

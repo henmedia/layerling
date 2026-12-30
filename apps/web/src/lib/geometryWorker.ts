@@ -24,7 +24,7 @@ import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type Geome
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
 import { getLanguage, t } from "@/lib/i18n";
-import { loadRepairing } from "@/lib/programFileRepair";
+import { loadRepairing, reportIfProgramLoadError, reportProgramFileMissing } from "@/lib/programFileRepair";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import type { ColorSplitShapesResult } from "@/lib/colorSplitShapes";
 import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/meshExportFile";
@@ -179,7 +179,10 @@ function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal, args?:
   return new Promise<T>((resolve, reject) => {
     asPageTask(() => onThePage(fallback, signal, args)).then(
       (value) => { if (!signal?.aborted) resolve(value); },
-      (error) => { if (!signal?.aborted) reject(error); },
+      (error) => {
+        reportIfProgramLoadError(error);
+        if (!signal?.aborted) reject(error);
+      },
     );
   });
 }
@@ -247,6 +250,7 @@ function startWorker(): Promise<Worker | null> {
     created = new Worker(new URL("../workers/geometry.worker.ts", import.meta.url), { type: "module" });
   } catch {
     disabled = true;
+    reportProgramFileMissing("geometry worker failed to start");
     return Promise.resolve(null);
   }
   workerReady = new Promise<Worker | null>((resolve) => {
@@ -323,11 +327,13 @@ function startWorker(): Promise<Worker | null> {
       // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
       // By name too: a loading that was "aborted" leaves the kernels sound.
       if (kernelFault && worker === created) replaceWorker();
+      reportIfProgramLoadError(error);
       entry.reject(error);
     };
     const crash = () => {
       if (!started) {
         clearTimeout(startTimer);
+        reportProgramFileMissing("geometry worker failed to start");
         giveUp();
         return;
       }
@@ -835,7 +841,10 @@ export function importedShapesFromStepOffThread(fileName: string, buffer: ArrayB
 export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShape[], signal?: AbortSignal): Promise<StepExportResult> {
   if (containsText(shapes)) {
     if (signal?.aborted) return new Promise<StepExportResult>(() => {});
-    const { exportShapesToStep } = await loadRepairing(() => import("@/lib/stepExport"));
+    const { exportShapesToStep } = await loadRepairing(() => import("@/lib/stepExport")).catch((error: unknown) => {
+      reportIfProgramLoadError(error);
+      throw error;
+    });
     return runFallback(() => exportShapesToStep([...shapes]), signal, shapes);
   }
   const result = await runGeometryTask<{ text: string; exportedCount: number; skipped: StepExportResult["skipped"] }>("stepExport", { shapes: [...shapes] }, async () => {
@@ -846,7 +855,10 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
     throw new Error(t("status.computeTimedOut"));
   }, signal, true);
   if (result.exportedCount === 0) {
-    const { StepExportEmptyError } = await loadRepairing(() => import("@/lib/stepExport"));
+    const { StepExportEmptyError } = await loadRepairing(() => import("@/lib/stepExport")).catch((error: unknown) => {
+      reportIfProgramLoadError(error);
+      throw error;
+    });
     throw new StepExportEmptyError(result.skipped);
   }
   return { blob: new Blob([result.text], { type: "application/STEP" }), exportedCount: result.exportedCount, skipped: result.skipped };
