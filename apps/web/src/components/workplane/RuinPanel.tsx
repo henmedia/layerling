@@ -58,6 +58,7 @@ export function RuinPanel({ houseName, shapeName, houseColor, shapeColor, settin
 
       <EdgeModifierSlider
         label={t("ruin.ragged")}
+        hint={t("ruin.raggedHint")}
         value={Math.round(settings.ragged * 100)}
         min={0}
         max={100}

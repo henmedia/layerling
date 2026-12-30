@@ -7,6 +7,7 @@ import { ArrowLeftRight, Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { MAX_PUNCH_CLEARANCE, MIN_PUNCH_DEPTH, PUNCH_AXES } from "@/lib/punchTool";
 import { sectionAxisLetter, type SectionPlaneAxis } from "@/lib/sectionView";
 import { useLanguage } from "@/lib/useLanguage";
@@ -101,7 +102,7 @@ export function PunchPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("punch.axis")}>
-        <span>{t("punch.axis")}</span>
+        <span {...settingHintProps(t("punch.axis"), t("punch.axisHint"))}>{t("punch.axis")}</span>
         <div className="shell-opening-options punch-axis-options">
           {PUNCH_AXES.map((option) => (
             <button
@@ -121,7 +122,7 @@ export function PunchPanel({
       <span className="shell-openings-summary">{t("punch.axisHint")}</span>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("punch.depth")}>
-        <span>{t("punch.depth")}</span>
+        <span {...settingHintProps(t("punch.depth"), t("punch.depthModeHint"))}>{t("punch.depth")}</span>
         <div className="shell-opening-options">
           <button
             type="button"
@@ -183,7 +184,7 @@ export function PunchPanel({
         <>
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={removeLoose} disabled={busy} onChange={(event) => onRemoveLooseChange?.(event.currentTarget.checked)} />
-            <span>{t("cutOut.removeLoose")}</span>
+            <span {...settingHintProps(t("cutOut.removeLoose"), t("cutOut.removeLooseHint"))}>{t("cutOut.removeLoose")}</span>
           </label>
           <span className="shell-openings-summary">{t("cutOut.removeLooseHint")}</span>
         </>

@@ -7,6 +7,7 @@ import { ArrowLeftRight, Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
+import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -101,7 +102,7 @@ export function CutOutPanel({
           <>
             <label className="tool-role-row tool-role-select-row">
               <span className="outliner-swatch" style={hostColor ? { backgroundColor: hostColor } : undefined} aria-hidden="true" />
-              <span>{t("cutOut.host")}:</span>
+              <span {...settingHintProps(t("cutOut.host"), t("cutOut.hostHint"))}>{t("cutOut.host")}:</span>
               <select
                 aria-label={t("cutOut.host")}
                 value={hostId ?? ""}
@@ -164,13 +165,13 @@ export function CutOutPanel({
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={effectiveKeepBoth} disabled={busy || isMany} onChange={(event) => { if (!isMany) onKeepBothChange(event.currentTarget.checked); }} />
-        <span>{t("cutOut.keepBoth")}</span>
+        <span {...settingHintProps(t("cutOut.keepBoth"), t(isMany ? "cutOut.keepBothOnlyTwo" : "cutOut.keepBothHelp"))}>{t("cutOut.keepBoth")}</span>
       </label>
       {isMany ? <span className="shell-openings-summary">{t("cutOut.keepBothOnlyTwo")}</span> : null}
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={removeLoose} disabled={busy} onChange={(event) => onRemoveLooseChange?.(event.currentTarget.checked)} />
-        <span>{t("cutOut.removeLoose")}</span>
+        <span {...settingHintProps(t("cutOut.removeLoose"), t("cutOut.removeLooseHint"))}>{t("cutOut.removeLoose")}</span>
       </label>
       <span className="shell-openings-summary">{t("cutOut.removeLooseHint")}</span>
 

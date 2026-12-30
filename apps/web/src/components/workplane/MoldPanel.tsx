@@ -6,7 +6,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
-import { settingHintProps } from "@/lib/settingHelpCard";
+import { settingHintProps, type SettingPictureId } from "@/lib/settingHelpCard";
 import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
 import { findingKindName, findingRemedy, findingValueText, formatSharePercent } from "@/components/workplane/findingText";
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
@@ -77,9 +77,11 @@ export function MoldPanel({
   const onChange = (patch: Partial<MoldOptions>) => onSettings(
     given.slipAuto && ("slipSides" in patch || "slipBase" in patch || "slipBaseSeam" in patch || "slipTurn" in patch || patch.slipAuto === false) ? { ...found, slipAuto: false, ...patch } : patch);
   const kind = settings.kind;
-  const slider = (key: Limited, step: number, label = t(`mold.${key}`), unit?: string, plain?: { max: number }, decimals?: number) => (
+  const slider = (key: Limited, step: number, label = t(`mold.${key}`), unit?: string, plain?: { max: number }, decimals?: number, hintText?: string, picture?: SettingPictureId) => (
     <EdgeModifierSlider
       label={label}
+      hint={hintText}
+      picture={picture}
       value={settings[key]}
       min={MOLD_LIMITS[key][0]}
       max={MOLD_LIMITS[key][1]}
@@ -93,9 +95,9 @@ export function MoldPanel({
       onChange={(value) => onChange({ [key]: value } as Partial<MoldOptions>)}
     />
   );
-  const radio = <K extends "kind" | "dieMode" | "dieDetail" | "direction" | "castMaterial" | "outer" | "output" | "pieces" | "pour" | "boxShape" | "moldMaterial" | "slipMake" | "slipClips">(key: K, options: readonly MoldOptions[K][], label: (option: MoldOptions[K]) => string, extra?: (option: MoldOptions[K]) => string | null) => (
+  const radio = <K extends "kind" | "dieMode" | "dieDetail" | "direction" | "castMaterial" | "outer" | "output" | "pieces" | "pour" | "boxShape" | "moldMaterial" | "slipMake" | "slipClips">(key: K, options: readonly MoldOptions[K][], label: (option: MoldOptions[K]) => string, extra?: (option: MoldOptions[K]) => string | null, hintText?: string) => (
     <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t(`mold.${key}`)}>
-      <span>{t(`mold.${key}`)}</span>
+      <span {...settingHintProps(t(`mold.${key}`), hintText)}>{t(`mold.${key}`)}</span>
       <div className="shell-opening-options">
         {options.map((option) => {
           const more = extra?.(option);
@@ -122,10 +124,10 @@ export function MoldPanel({
   const length = (mm: number) => formatClearanceLength(mm, workspace);
   const outerAxis = (mm: number) => formatEstimateNumber(millimetersToDisplay(mm, workspace), lengthDisplayUnit(workspace).label === "mm" ? 1 : 2);
   const vents = analysis?.highPoints.filter((point) => !point.sprue) ?? [];
-  const check = (key: "keys" | "sprue" | "vents" | "ears" | "prySlots" | "pins" | "screws" | "bands" | "wick" | "seal" | "shellSplit" | "drain", disabled = false, label = t(`mold.${key}`)) => (
+  const check = (key: "keys" | "sprue" | "vents" | "ears" | "prySlots" | "pins" | "screws" | "bands" | "wick" | "seal" | "shellSplit" | "drain", disabled = false, label = t(`mold.${key}`), hintText?: string) => (
     <label className="edge-modifier-field offset-copy">
       <input type="checkbox" checked={settings[key] && !disabled} disabled={busy || disabled} onChange={(event) => onChange({ [key]: event.target.checked } as Partial<MoldOptions>)} />
-      <span>{label}</span>
+      <span {...settingHintProps(label, hintText)}>{label}</span>
     </label>
   );
   const hint = (text: string) => <span className="shell-openings-summary">{text}</span>;
@@ -137,7 +139,7 @@ export function MoldPanel({
     {radio("direction", options, (option) => t(option === "auto" ? "mold.direction.auto" : `mold.direction.${option}`), (option) => {
       const rating = option === "auto" ? best : ratingOf(option);
       return rating ? t("mold.directionValue", { percent: percent(rating.undercutPercent) }) : null;
-    })}
+    }, best ? t("mold.directionHint", { direction: t(`mold.direction.${best.axis}`) }) : t("mold.directionOptionHint"))}
   </>);
   const mix = figures?.mix ?? null;
   // What the check above already lists as a finding, or the panel says beside its setting, is not said twice.
@@ -217,15 +219,15 @@ export function MoldPanel({
         </div>
 
         {kind === "twoPart" ? (<>
-          {radio("castMaterial", MOLD_CAST_MATERIALS, (option) => t(`mold.castMaterial.${option}`))}
+          {radio("castMaterial", MOLD_CAST_MATERIALS, (option) => t(`mold.castMaterial.${option}`), undefined, t("mold.castMaterialHint"))}
           <span className="shell-openings-summary">{t("mold.castMaterialHint")}</span>
-          {radio("pieces", MOLD_PIECES, (option) => t(`mold.pieces.${option}`))}
+          {radio("pieces", MOLD_PIECES, (option) => t(`mold.pieces.${option}`), undefined, t(`mold.piecesHint.${settings.pieces}`))}
           {four ? hint(t("mold.piecesHint.four")) : null}
           {directionRadio(MOLD_DIRECTIONS)}
           {best ? <span className="shell-openings-summary">{t("mold.directionHint", { direction: t(`mold.direction.${best.axis}`) })}</span> : null}
           {settings.direction === "free" ? (<>
-            {slider("openTilt", 1, t("mold.openTilt"), "°")}
-            {slider("openTurn", 1, t("mold.openTurn"), "°")}
+            {slider("openTilt", 1, t("mold.openTilt"), "°", undefined, undefined, t("mold.openHint"))}
+            {slider("openTurn", 1, t("mold.openTurn"), "°", undefined, undefined, t("mold.openHint"))}
             <span className="shell-openings-summary">{t("mold.openHint")}</span>
           </>) : null}
           {four ? null : (<>
@@ -234,18 +236,18 @@ export function MoldPanel({
             <span {...settingHintProps(t("mold.autoParting"), t("mold.autoPartingHint"))}>{t("mold.autoParting")}</span>
           </label>
           {settings.autoParting ? <span className="shell-openings-summary">{t("mold.autoPartingHint")}</span> : (<>
-            {slider("parting", 1, t("mold.parting"), "%")}
+            {slider("parting", 1, t("mold.parting"), "%", undefined, undefined, t("mold.partingHint"))}
             <span className="shell-openings-summary">{t("mold.partingHint")}</span>
           </>)}
-          {radio("pour", MOLD_POURS, (option) => t(`mold.pour.${option}`))}
+          {radio("pour", MOLD_POURS, (option) => t(`mold.pour.${option}`), undefined, t(`mold.pourHint.${settings.pour}`))}
           {hint(t(`mold.pourHint.${settings.pour}`))}
-          {radio("outer", MOLD_OUTERS, (option) => t(`mold.outer.${option}`))}
+          {radio("outer", MOLD_OUTERS, (option) => t(`mold.outer.${option}`), undefined, t(`mold.outerHint.${settings.outer}`))}
           <span className="shell-openings-summary">{t(`mold.outerHint.${settings.outer}`)}</span>
           </>)}
-          {slider("wall", 0.5)}
+          {slider("wall", 0.5, undefined, undefined, undefined, undefined, t("mold.wallHint"))}
           {settings.wall < MOLD_MIN_STRONG_WALL ? <span className="shell-openings-summary">{t("mold.warning.thinWall")}</span> : null}
-          {check("keys")}
-          {four ? null : check("seal")}
+          {check("keys", false, undefined, t("mold.keysHint"))}
+          {four ? null : check("seal", false, undefined, t("mold.sealHint"))}
           {four || seam ? null : (
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.ownOpenings} disabled={busy} onChange={(event) => onChange({ ownOpenings: event.target.checked })} />
@@ -256,7 +258,7 @@ export function MoldPanel({
             {/* The user sets the openings (Discussion #1806): the kind a click in the view sets, and the list of those set. */}
             <span className="shell-openings-summary">{t("mold.ownOpeningsHint")}</span>
             <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("mold.openings.kind")}>
-              <span>{t("mold.openings.kind")}</span>
+              <span {...settingHintProps(t("mold.openings.kind"), t("mold.ownOpeningsHint"))}>{t("mold.openings.kind")}</span>
               <div className="shell-opening-options">
                 {MOLD_OPENING_KINDS.map((option) => (
                   <button
@@ -297,8 +299,8 @@ export function MoldPanel({
             </div>
             {settings.openings.some((opening) => opening.kind === "sprue") ? null : <span className="shell-openings-summary">{t("mold.warning.noSprue")}</span>}
           </>) : (<>
-          {check("sprue")}
-          {check("vents", !settings.sprue)}
+          {check("sprue", false, undefined, t("mold.sprueHint"))}
+          {check("vents", !settings.sprue, undefined, t("mold.ventsHint"))}
           </>)}
           {!own && settings.sprue && settings.vents && analysis ? (
             <div className="edge-modifier-field mold-vents" role="group" aria-label={t("mold.vents.title")}>
@@ -316,58 +318,58 @@ export function MoldPanel({
               )) : <small>{t("mold.vents.none")}</small>}
             </div>
           ) : null}
-          {check("wick", !own && !settings.sprue)}
+          {check("wick", !own && !settings.sprue, undefined, t("mold.wickHint"))}
           {settings.wick ? hint(t("mold.wickHint")) : null}
           {four ? null : (<>
-          {check("prySlots")}
-          {check("ears")}
-          {check("screws")}
+          {check("prySlots", false, undefined, t("mold.prySlotsHint"))}
+          {check("ears", false, undefined, t("mold.earsHint"))}
+          {check("screws", false, undefined, t("mold.screwsHint"))}
           </>)}
-          {settings.outer === "block" || four ? check("bands") : null}
-          {slider("shrinkage", 0.05, t("mold.shrinkage"), "%")}
+          {settings.outer === "block" || four ? check("bands", false, undefined, t("mold.bandsHint")) : null}
+          {slider("shrinkage", 0.05, t("mold.shrinkage"), "%", undefined, undefined, t("mold.shrinkageHint"))}
           <span className="shell-openings-summary">{t("mold.shrinkageHint")}</span>
-          {radio("output", MOLD_OUTPUTS, (option) => t(`mold.output.${option}`))}
+          {radio("output", MOLD_OUTPUTS, (option) => t(`mold.output.${option}`), undefined, t(`mold.outputHint.${settings.output}`))}
           <span className="shell-openings-summary">{t(`mold.outputHint.${settings.output}`)}</span>
         </>) : null}
 
         {kind === "box" ? (<>
-          {radio("boxShape", MOLD_BOX_SHAPES, (option) => t(`mold.boxShape.${option}`))}
+          {radio("boxShape", MOLD_BOX_SHAPES, (option) => t(`mold.boxShape.${option}`), undefined, t(`mold.boxShapeHint.${settings.boxShape}`))}
           {settings.boxShape === "contour" ? hint(t("mold.boxShapeHint.contour")) : null}
-          {slider("gap", 0.5)}
+          {slider("gap", 0.5, undefined, undefined, undefined, undefined, t("mold.gapHint"))}
           <span className="shell-openings-summary">{t("mold.gapHint")}</span>
-          {slider("above", 0.5)}
-          {slider("wall", 0.5, t("mold.frameWall"))}
-          {slider("floor", 0.5, t("mold.basePlate"))}
+          {slider("above", 0.5, undefined, undefined, undefined, undefined, t("mold.aboveHint"))}
+          {slider("wall", 0.5, t("mold.frameWall"), undefined, undefined, undefined, t("mold.wallHint"))}
+          {slider("floor", 0.5, t("mold.basePlate"), undefined, undefined, undefined, t("mold.floorHint"))}
         </>) : null}
 
         {kind === "skin" ? (<>
-          {slider("gap", 0.5, t("mold.skinGap"))}
-          {slider("wall", 0.5, t("mold.shellWall"))}
+          {slider("gap", 0.5, t("mold.skinGap"), undefined, undefined, undefined, t("mold.skinGapHint"))}
+          {slider("wall", 0.5, t("mold.shellWall"), undefined, undefined, undefined, t("mold.wallHint"))}
           {settings.wall < MOLD_MIN_STRONG_WALL ? hint(t("mold.warning.thinWall")) : null}
-          {slider("floor", 0.5, t("mold.basePlate"))}
-          {check("shellSplit")}
+          {slider("floor", 0.5, t("mold.basePlate"), undefined, undefined, undefined, t("mold.floorHint"))}
+          {check("shellSplit", false, undefined, t("mold.shellSplitHint.skin"))}
           {hint(t("mold.shellSplitHint.skin"))}
-          {check("vents")}
+          {check("vents", false, undefined, t("mold.ventsHint"))}
         </>) : null}
 
         {kind === "core" ? (<>
-          {radio("castMaterial", MOLD_CAST_MATERIALS, (option) => t(`mold.castMaterial.${option}`))}
-          {check("shellSplit")}
+          {radio("castMaterial", MOLD_CAST_MATERIALS, (option) => t(`mold.castMaterial.${option}`), undefined, t("mold.castMaterialHint"))}
+          {check("shellSplit", false, undefined, t("mold.shellSplitHint.core"))}
           {hint(t("mold.shellSplitHint.core"))}
-          {settings.shellSplit ? radio("direction", SIDEWAYS_DIRECTIONS, (option) => t(option === "auto" ? "mold.direction.auto" : `mold.direction.${option}`)) : null}
-          {slider("wall", 0.5)}
+          {settings.shellSplit ? radio("direction", SIDEWAYS_DIRECTIONS, (option) => t(option === "auto" ? "mold.direction.auto" : `mold.direction.${option}`), undefined, t("mold.directionOptionHint")) : null}
+          {slider("wall", 0.5, undefined, undefined, undefined, undefined, t("mold.wallHint"))}
           {settings.wall < MOLD_MIN_STRONG_WALL ? hint(t("mold.warning.thinWall")) : null}
-          {slider("floor", 0.5, t("mold.basePlate"))}
-          {check("keys")}
-          {check("bands")}
-          {check("drain")}
-          {settings.drain ? slider("drainDiameter", 0.5) : null}
-          {slider("shrinkage", 0.05, t("mold.shrinkage"), "%")}
+          {slider("floor", 0.5, t("mold.basePlate"), undefined, undefined, undefined, t("mold.floorHint"))}
+          {check("keys", false, undefined, t("mold.keysHint"))}
+          {check("bands", false, undefined, t("mold.bandsHint"))}
+          {check("drain", false, undefined, t("mold.drainHint"))}
+          {settings.drain ? slider("drainDiameter", 0.5, undefined, undefined, undefined, undefined, t("mold.drainHint")) : null}
+          {slider("shrinkage", 0.05, t("mold.shrinkage"), "%", undefined, undefined, t("mold.shrinkageHint"))}
           <span className="shell-openings-summary">{t("mold.shrinkageHint")}</span>
         </>) : null}
 
         {kind === "halves" ? (<>
-          {radio("moldMaterial", MOLD_MATERIALS, (option) => t(`mold.moldMaterial.${option}`))}
+          {radio("moldMaterial", MOLD_MATERIALS, (option) => t(`mold.moldMaterial.${option}`), undefined, t(`mold.moldMaterialHint.${settings.moldMaterial}`))}
           {hint(t(`mold.moldMaterialHint.${settings.moldMaterial}`))}
           {directionRadio(STRAIGHT_DIRECTIONS)}
           <label className="edge-modifier-field offset-copy">
@@ -375,24 +377,24 @@ export function MoldPanel({
             <span {...settingHintProps(t("mold.autoParting"), t("mold.autoPartingHint"))}>{t("mold.autoParting")}</span>
           </label>
           {settings.autoParting ? hint(t("mold.autoPartingHint")) : (<>
-            {slider("parting", 1, t("mold.parting"), "%")}
+            {slider("parting", 1, t("mold.parting"), "%", undefined, undefined, t("mold.partingHint"))}
             {hint(t("mold.partingHint"))}
           </>)}
-          {slider("gap", 0.5, t("mold.around"))}
-          {slider("wall", 0.5, t("mold.frameWall"))}
-          {slider("floor", 0.5, t("mold.casePlate"))}
-          {check("keys", false, t("mold.natches"))}
-          {check("sprue", false, t("mold.spare"))}
-          {settings.sprue ? slider("sprueDiameter", 0.5) : null}
-          {radio("castMaterial", MOLD_CAST_MATERIALS, (option) => t(`mold.castMaterial.${option}`))}
-          {slider("shrinkage", 0.05, t("mold.shrinkage"), "%")}
+          {slider("gap", 0.5, t("mold.around"), undefined, undefined, undefined, t(`mold.moldMaterialHint.${settings.moldMaterial}`))}
+          {slider("wall", 0.5, t("mold.frameWall"), undefined, undefined, undefined, t("mold.wallHint"))}
+          {slider("floor", 0.5, t("mold.casePlate"), undefined, undefined, undefined, t("mold.floorHint"))}
+          {check("keys", false, t("mold.natches"), t("mold.keysHint"))}
+          {check("sprue", false, t("mold.spare"), t("mold.sprueHint"))}
+          {settings.sprue ? slider("sprueDiameter", 0.5, undefined, undefined, undefined, undefined, t("mold.sprueDiameterHint")) : null}
+          {radio("castMaterial", MOLD_CAST_MATERIALS, (option) => t(`mold.castMaterial.${option}`), undefined, t("mold.castMaterialHint"))}
+          {slider("shrinkage", 0.05, t("mold.shrinkage"), "%", undefined, undefined, t("mold.shrinkageHint"))}
           <span className="shell-openings-summary">{t("mold.shrinkageHint")}</span>
         </>) : null}
 
         {kind === "slip" ? (<>
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.slipAuto} disabled={busy} onChange={(event) => onChange({ slipAuto: event.target.checked })} />
-            <span>{t("mold.slipAuto")}</span>
+            <span {...settingHintProps(t("mold.slipAuto"), t("mold.slipAutoHint"))}>{t("mold.slipAuto")}</span>
           </label>
           {placed ? hint(t("mold.slipAutoIs", { setup: setupText(placed) })) : null}
           {slip && !slip.ok ? <div className="edge-modifier-error" role="alert">{t("mold.slipStuck")}</div> : null}
@@ -410,55 +412,60 @@ export function MoldPanel({
             </div>
             {slip ? hint(slip.optimal ? `${t("mold.slipOptimalIs", { setup: setupText(slip.optimal) })}${slip.optimalOnRidges ? ` ${t("mold.slipOptimalRidges")}` : ""}` : t("mold.slipOptimalNone")) : null}
           </div>
-          {radio("slipMake", SLIP_MAKES, (option) => t(`mold.slipMake.${option}`))}
+          {radio("slipMake", SLIP_MAKES, (option) => t(`mold.slipMake.${option}`), undefined, t("mold.kindHint.slip"))}
           {settings.slipMake === "cases" ? (<>
-            {radio("slipClips", SLIP_CLIPS, (option) => t(`mold.slipClips.${option}`))}
-            {slider("wall", 0.2, t("mold.slipCaseWall"))}
+            {radio("slipClips", SLIP_CLIPS, (option) => t(`mold.slipClips.${option}`), undefined, t("mold.slipClipsHint"))}
+            {slider("wall", 0.2, t("mold.slipCaseWall"), undefined, undefined, undefined, t("mold.wallHint"))}
             <label className="edge-modifier-field offset-copy">
               <input type="checkbox" checked={settings.slipFitTest} disabled={busy} onChange={(event) => onChange({ slipFitTest: event.target.checked })} />
-              <span>{t("mold.slipFitTest")}</span>
+              <span {...settingHintProps(t("mold.slipFitTest"), t("mold.slipFitTestHint"))}>{t("mold.slipFitTest")}</span>
             </label>
             {settings.slipFitTest ? hint(t("mold.slipFitTestHint")) : null}
-            {slider("slipPlay", 0.05, t("mold.slipPlay"))}
+            {slider("slipPlay", 0.05, t("mold.slipPlay"), undefined, undefined, undefined, t("mold.slipPlayHint"))}
             {hint(t("mold.slipPlayHint"))}
             {hint(t("mold.slipCasesHint"))}
             {hint(t("mold.slipTips"))}
             {slip?.cases ? hint(t(`mold.slipClipsCount.${slip.cases.clipKind}`, { count: slip.cases.clips, most: slip.cases.perCase, mm: lenText(slip.cases.pair) })) : null}
           </>) : null}
-          {slider("slipSides", 1, t("mold.slipSides"), undefined, { max: 6 })}
+          {slider("slipSides", 1, t("mold.slipSides"), undefined, { max: 6 }, undefined, t("mold.slipSidesHint"))}
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.slipBase} disabled={busy} onChange={(event) => onChange({ slipBase: event.target.checked })} />
-            <span>{t("mold.slipBase")}</span>
+            <span {...settingHintProps(t("mold.slipBase"), t("mold.slipBaseHint"))}>{t("mold.slipBase")}</span>
           </label>
-          {settings.slipBase ? slider("slipBaseSeam", 0.5, t("mold.slipBaseSeam")) : null}
-          {settings.slipSides > 1 ? slider("slipTurn", 1, t("mold.slipTurn"), "°", undefined, 1) : null}
-          {slider("gap", 1, t("mold.slipPlaster"))}
+          {settings.slipBase ? slider("slipBaseSeam", 0.5, t("mold.slipBaseSeam"), undefined, undefined, undefined, t("mold.slipBaseSeamHint")) : null}
+          {settings.slipSides > 1 ? slider("slipTurn", 1, t("mold.slipTurn"), "°", undefined, 1, t("mold.slipGuides")) : null}
+          {slider("gap", 1, t("mold.slipPlaster"), undefined, undefined, undefined, t("mold.slipPlasterHint"))}
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.slipSpout} disabled={busy} onChange={(event) => onChange({ slipSpout: event.target.checked })} />
-            <span>{t("mold.slipSpout")}</span>
+            <span {...settingHintProps(t("mold.slipSpout"), t("mold.slipSpoutHint"))}>{t("mold.slipSpout")}</span>
           </label>
-          {slider("spare", 1, t(settings.slipSpout ? "mold.spoutHeight" : "mold.spareHeight"))}
+          {slider("spare", 1, t(settings.slipSpout ? "mold.spoutHeight" : "mold.spareHeight"), undefined, undefined, undefined, t(settings.slipSpout ? "mold.slipSpoutHint" : "mold.spareHeightHint"))}
           {settings.slipSpout ? hint(t("mold.slipSpoutHint")) : null}
           <label className="edge-modifier-field offset-copy">
             <input type="checkbox" checked={settings.slipStraps} disabled={busy} onChange={(event) => onChange({ slipStraps: event.target.checked })} />
-            <span>{t("mold.slipStraps")}</span>
+            <span {...settingHintProps(t("mold.slipStraps"), slip?.straps ? t("mold.slipStrapsHint", { count: slip.straps }) : t("mold.slipStrapsOptionHint"))}>{t("mold.slipStraps")}</span>
           </label>
           {settings.slipStraps && slip ? hint(slip.straps ? t("mold.slipStrapsHint", { count: slip.straps }) : t("mold.slipStrapsNone")) : null}
-          {check("keys", false, t("mold.slipSeamKeys"))}
+          {check("keys", false, t("mold.slipSeamKeys"), t("mold.keysHint"))}
           {settings.keys ? (<>
-            {slider("keySize", 0.5)}
-            {slider("keyFit", 0.05)}
+            {slider("keySize", 0.5, undefined, undefined, undefined, undefined, t("mold.keySizeHint"))}
+            {slider("keyFit", 0.05, undefined, undefined, undefined, undefined, t("mold.keyFitHint"), "clearance")}
             {settings.slipBase && settings.slipMake === "cases" ? (<>
               <label className="edge-modifier-field offset-copy">
                 <input type="checkbox" checked={settings.slipThickBase} disabled={busy} onChange={(event) => onChange({ slipThickBase: event.target.checked })} />
-                <span>{t("mold.slipThickBase")}</span>
+                <span {...settingHintProps(t("mold.slipThickBase"), t("mold.slipThickBaseHint"))}>{t("mold.slipThickBase")}</span>
               </label>
               {settings.slipThickBase ? hint(t("mold.slipThickBaseHint")) : null}
             </>) : null}
           </>) : null}
-          {slider("shrinkage", 0.1, t("mold.clayShrinkage"), "%")}
-          {slider("plasterExpansion", 0.01, t("mold.plasterExpansion"), "%")}
-          {hint(t("mold.slipShrinkageHint", { percent: formatEstimateNumber((1 / ((1 - settings.shrinkage / 100) * (1 + settings.plasterExpansion / 100)) - 1) * 100, 2) }))}
+          {(() => {
+            const slipShrinkHint = t("mold.slipShrinkageHint", { percent: formatEstimateNumber((1 / ((1 - settings.shrinkage / 100) * (1 + settings.plasterExpansion / 100)) - 1) * 100, 2) });
+            return (<>
+              {slider("shrinkage", 0.1, t("mold.clayShrinkage"), "%", undefined, undefined, slipShrinkHint)}
+              {slider("plasterExpansion", 0.01, t("mold.plasterExpansion"), "%", undefined, undefined, slipShrinkHint)}
+              {hint(slipShrinkHint)}
+            </>);
+          })()}
           <div className="edge-modifier-field tool-plain-section">
             <strong>{t("mold.slipPieces")}</strong>
             {analysing && !slip ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("mold.analysis.running")}</span> : null}
@@ -510,14 +517,14 @@ export function MoldPanel({
         </>) : null}
 
         {kind === "tray" ? (<>
-          {slider("wall", 0.5)}
+          {slider("wall", 0.5, undefined, undefined, undefined, undefined, t("mold.wallHint"))}
           {settings.wall < MOLD_MIN_STRONG_WALL ? <span className="shell-openings-summary">{t("mold.warning.thinWall")}</span> : null}
-          {slider("floor", 0.5)}
+          {slider("floor", 0.5, undefined, undefined, undefined, undefined, t("mold.floorHint"))}
         </>) : null}
 
         {kind === "die" ? (<>
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("mold.dieMode")}>
-            <span>{t("mold.dieMode")}</span>
+            <span {...settingHintProps(t("mold.dieMode"), t("mold.dieModeHint"))}>{t("mold.dieMode")}</span>
             <div className="shell-opening-options">
               {MOLD_DIE_MODES.map((option) => (
                 <button
@@ -534,15 +541,15 @@ export function MoldPanel({
               ))}
             </div>
           </div>
-          {slider("material", 0.1)}
+          {slider("material", 0.1, undefined, undefined, undefined, undefined, t(settings.dieMode === "cut" ? "mold.clearanceCut" : "mold.clearanceForm", { mm: clearance }))}
           <span className="shell-openings-summary">{t(settings.dieMode === "cut" ? "mold.clearanceCut" : "mold.clearanceForm", { mm: clearance })}</span>
           {settings.dieMode === "relief" ? (<>
             <span className="shell-openings-summary">{t("mold.reliefHint")}</span>
-            {radio("dieDetail", MOLD_DIE_DETAILS, (option) => t(`mold.dieDetail.${option}`))}
+            {radio("dieDetail", MOLD_DIE_DETAILS, (option) => t(`mold.dieDetail.${option}`), undefined, t("mold.dieDetailHint"))}
             <span className="shell-openings-summary">{t("mold.dieDetailHint")}</span>
-          </>) : slider("depth", 0.5)}
-          {slider("base", 0.5)}
-          {check("pins")}
+          </>) : slider("depth", 0.5, undefined, undefined, undefined, undefined, t("mold.depthHint"))}
+          {slider("base", 0.5, undefined, undefined, undefined, undefined, t("mold.baseHint"))}
+          {check("pins", false, undefined, t("mold.pinsHint"))}
         </>) : null}
 
         {kind === "twoPart" || kind === "tray" || kind === "core" ? <span className="shell-openings-summary">{t("mold.heatHint")}</span> : null}
@@ -555,37 +562,37 @@ export function MoldPanel({
       {kind === "twoPart" ? (
         <details className="edge-modifier-field">
           <summary>{t("mold.advancedTwoPart")}</summary>
-          {settings.keys ? (<>{slider("keySize", 0.5)}{slider("keyFit", 0.05)}</>) : null}
-          {own || settings.sprue ? slider("sprueDiameter", 0.5) : null}
-          {own || (settings.sprue && settings.vents) ? slider("ventDiameter", 0.5) : null}
-          {settings.wick ? slider("wickDiameter", 0.1) : null}
-          {settings.ears && !four ? slider("boltDiameter", 0.1) : null}
-          {settings.screws && !four ? slider("screwDiameter", 0.1) : null}
-          {settings.sprue && !own && !four && !seam ? (<>{slider("sprueShiftX", 0.5)}{slider("sprueShiftY", 0.5)}</>) : null}
-          {MOLD_CAST_MATERIAL_DATA[settings.castMaterial].rigid ? slider("draftLimit", 0.5, t("mold.draftLimit"), "°") : null}
-          {slider("density", 0.05, t("mold.density"), "g/cm³")}
+          {settings.keys ? (<>{slider("keySize", 0.5, undefined, undefined, undefined, undefined, t("mold.keySizeHint"))}{slider("keyFit", 0.05, undefined, undefined, undefined, undefined, t("mold.keyFitHint"), "clearance")}</>) : null}
+          {own || settings.sprue ? slider("sprueDiameter", 0.5, undefined, undefined, undefined, undefined, t("mold.sprueDiameterHint")) : null}
+          {own || (settings.sprue && settings.vents) ? slider("ventDiameter", 0.5, undefined, undefined, undefined, undefined, t("mold.ventDiameterHint")) : null}
+          {settings.wick ? slider("wickDiameter", 0.1, undefined, undefined, undefined, undefined, t("mold.wickHint")) : null}
+          {settings.ears && !four ? slider("boltDiameter", 0.1, undefined, undefined, undefined, undefined, t("mold.boltDiameterHint")) : null}
+          {settings.screws && !four ? slider("screwDiameter", 0.1, undefined, undefined, undefined, undefined, t("mold.boltDiameterHint")) : null}
+          {settings.sprue && !own && !four && !seam ? (<>{slider("sprueShiftX", 0.5, undefined, undefined, undefined, undefined, t("mold.sprueShiftXHint"))}{slider("sprueShiftY", 0.5, undefined, undefined, undefined, undefined, t("mold.sprueShiftYHint"))}</>) : null}
+          {MOLD_CAST_MATERIAL_DATA[settings.castMaterial].rigid ? slider("draftLimit", 0.5, t("mold.draftLimit"), "°", undefined, undefined, t("mold.draftLimitHint")) : null}
+          {slider("density", 0.05, t("mold.density"), "g/cm³", undefined, undefined, t("mold.densityHint"))}
         </details>
       ) : null}
       {kind === "skin" ? (
         <details className="edge-modifier-field">
           <summary>{t("mold.advancedTwoPart")}</summary>
-          {slider("sprueDiameter", 0.5)}
-          {settings.vents ? slider("ventDiameter", 0.5) : null}
-          {settings.shellSplit ? slider("screwDiameter", 0.1) : null}
+          {slider("sprueDiameter", 0.5, undefined, undefined, undefined, undefined, t("mold.sprueDiameterHint"))}
+          {settings.vents ? slider("ventDiameter", 0.5, undefined, undefined, undefined, undefined, t("mold.ventDiameterHint")) : null}
+          {settings.shellSplit ? slider("screwDiameter", 0.1, undefined, undefined, undefined, undefined, t("mold.boltDiameterHint")) : null}
         </details>
       ) : null}
       {kind === "core" || kind === "halves" ? (
         <details className="edge-modifier-field">
           <summary>{t("mold.advancedTwoPart")}</summary>
-          {settings.keys ? (<>{slider("keySize", 0.5)}{slider("keyFit", 0.05)}</>) : null}
-          {kind === "core" ? slider("density", 0.05, t("mold.density"), "g/cm³") : null}
+          {settings.keys ? (<>{slider("keySize", 0.5, undefined, undefined, undefined, undefined, t("mold.keySizeHint"))}{slider("keyFit", 0.05, undefined, undefined, undefined, undefined, t("mold.keyFitHint"), "clearance")}</>) : null}
+          {kind === "core" ? slider("density", 0.05, t("mold.density"), "g/cm³", undefined, undefined, t("mold.densityHint")) : null}
         </details>
       ) : null}
       {kind === "die" ? (
         <details className="edge-modifier-field">
           <summary>{t("mold.advancedDie")}</summary>
-          {settings.dieMode === "form" ? (<>{slider("rounding", 0.1)}<span className="shell-openings-summary">{t("mold.roundingHint")}</span></>) : null}
-          {settings.pins ? (<>{slider("pinDiameter", 0.5)}{slider("pinFit", 0.05)}</>) : null}
+          {settings.dieMode === "form" ? (<>{slider("rounding", 0.1, undefined, undefined, undefined, undefined, t("mold.roundingHint"))}<span className="shell-openings-summary">{t("mold.roundingHint")}</span></>) : null}
+          {settings.pins ? (<>{slider("pinDiameter", 0.5, undefined, undefined, undefined, undefined, t("mold.pinDiameterHint"))}{slider("pinFit", 0.05, undefined, undefined, undefined, undefined, t("mold.pinFitHint"), "clearance")}</>) : null}
         </details>
       ) : null}
 
@@ -648,11 +655,11 @@ export function MoldPanel({
           ) : null}
           <details>
             <summary>{t("mold.mixDetails")}</summary>
-            {slider("allowance", 1, t("mold.allowance"), "%")}
-            {slider("mixA", 1, t("mold.mixA"), undefined, { max: 200 })}
-            {slider("mixB", 1, t("mold.mixB"), undefined, { max: 200 })}
-            {slider("price", 0.5, t("mold.price"), undefined, { max: 100 })}
-            {kind === "tray" ? slider("density", 0.05, t("mold.density"), "g/cm³") : null}
+            {slider("allowance", 1, t("mold.allowance"), "%", undefined, undefined, t("mold.allowanceHint"))}
+            {slider("mixA", 1, t("mold.mixA"), undefined, { max: 200 }, undefined, t("mold.mixHint"))}
+            {slider("mixB", 1, t("mold.mixB"), undefined, { max: 200 }, undefined, t("mold.mixHint"))}
+            {slider("price", 0.5, t("mold.price"), undefined, { max: 100 }, undefined, t("mold.mixHint"))}
+            {kind === "tray" ? slider("density", 0.05, t("mold.density"), "g/cm³", undefined, undefined, t("mold.densityHint")) : null}
             {hint(t("mold.mixHint"))}
           </details>
         </div>
