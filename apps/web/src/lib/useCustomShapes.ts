@@ -76,6 +76,8 @@ export interface CustomShapesOptions {
   notesRef: { current: WorkplaneNote[] };
   /** Set while the history view is open; then inserted notes are not added. */
   historyViewStateRef: { current: unknown };
+  /** Bumped on Undo/Redo/history jumps so an in-flight design file insert does not land in an earlier state. */
+  historyJumpRef?: { current: number };
   projectAssetsRef: { current: ProjectAsset[] };
   workspaceSettingsRef: { current: LylExport["workspace"] };
   snapGridRef: { current: LylExport["snapGrid"] };
@@ -94,7 +96,7 @@ export interface CustomShapesOptions {
  */
 export function useCustomShapes(options: CustomShapesOptions) {
   const { sharedProjectsEnabled, setNotice, commitShapes, setProjectAssets, downloadBlob } = options;
-  const { shapesRef, selectedIdsRef, notesRef, historyViewStateRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef } = options;
+  const { shapesRef, selectedIdsRef, notesRef, historyViewStateRef, historyJumpRef, projectAssetsRef, workspaceSettingsRef, snapGridRef, projectInfoRef, placementWorkplaneRef } = options;
   const [myShapes, setMyShapes] = useState<MyShapeMeta[]>([]);
   const myShapesRef = useRef<MyShapeMeta[]>([]);
   const [myFolders, setMyFolders] = useState<MyShapeFolder[]>([]);
@@ -262,6 +264,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
    */
   const insertDesignFile = useCallback(async (file: File) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef?.current;
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return false;
@@ -269,7 +272,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
     setNotice(t("status.validatingFile", { name: file.name }), true);
     try {
       const restored = await importLylProject(await file.arrayBuffer());
-      if (projectInfoRef.current.projectId !== sourceProjectId) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || (historyJumpRef && historyJumpRef.current !== sourceHistoryJump)) {
         setNotice(tPlural(1, "status.importCancelledOne", "status.importCancelled"));
         return false;
       }
