@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import "@/lib/allEnglishSentences";
 import { stretchedPrism } from "@/lib/cadStretchPrism";
 import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { normalizeShellFloor } from "@/lib/shellFloor";

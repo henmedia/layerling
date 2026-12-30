@@ -11,7 +11,7 @@ describe("German is fetched like the other languages (Antigravity round 31, poin
     const i18n = source("apps/web/src/lib/i18n.ts");
     expect(i18n).not.toMatch(/^import[^\n]*messages\.de/m);
     expect(i18n).toContain('de: () => import(/* webpackChunkName: "language-de" */ "@/lib/messages.de")');
-    expect(i18n).toContain("createCatalogueStore({ en: MESSAGES_EN }, LOADERS)");
+    expect(i18n).toContain("createCatalogueStore({ en: MESSAGES_EN }, LOADERS");
   });
 
   it("a store with English only has German after loading it, and falls back to English before", async () => {

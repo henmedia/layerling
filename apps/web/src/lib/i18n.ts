@@ -1,6 +1,7 @@
 import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
+import { setLoadedAlongside } from "@/lib/loadAlongside";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
-import { loadRepairing, repairProgramFile } from "@/lib/programFileRepair";
+import { loadFileRepairing, repairProgramFile } from "@/lib/programFileRepair";
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_INFO,
@@ -40,17 +41,68 @@ export type CatalogueLoader = () => Promise<Catalogue>;
  * adds nothing to the page everybody loads (German was built in until Antigravity round 31 and
  * weighed some 640 KB of every visitor's first JavaScript; the German text for search engines is
  * written by the server's layout, which reads the German sentences itself).
+ *
+ * In the production build each of these files holds only what the start page can show, some 800 of 10,000 sentences
+ * (scripts/start-page-sentences.mjs); `rests` fetches the others of a language. `loadWhole` asks for them, for every
+ * language in use from then on. Everywhere else (`next dev`, the server, tests) the files are whole and `rests` is empty.
  */
 const own = Object.prototype.hasOwnProperty;
 
 export function createCatalogueStore(
   initial: Partial<Record<string, Catalogue>>,
   loaders: Partial<Record<string, CatalogueLoader>>,
+  rests: Partial<Record<string, CatalogueLoader>> = {},
+  onMissing: () => void = () => undefined,
 ) {
   const loaded: Partial<Record<string, Catalogue>> = Object.assign(Object.create(null), initial);
   const loading = new Map<string, Promise<void>>();
+  /** The languages of which only the start page's sentences are there, or will be. */
+  const partial = new Set(Object.keys(rests));
+  let whole = false;
   const sentenceSets = new Map<string, Set<string>>();
   const templateLists = new Map<string, RegExp[]>();
+  const isThere = (language: string) => Boolean(loaded[language]) && !(whole && partial.has(language));
+  const add = (language: string, sentences: Catalogue, complete: boolean) => {
+    loaded[language] = loaded[language] ? { ...loaded[language], ...sentences } : sentences;
+    if (complete) partial.delete(language);
+    sentenceSets.delete(language);
+    templateLists.delete(language);
+  };
+  const parts = new Map<string, Promise<Catalogue>>();
+  const fetchPart = (name: string, loader: CatalogueLoader): Promise<Catalogue> => {
+    let pending = parts.get(name);
+    if (!pending) {
+      pending = loader()
+        // Damaged on this computer it is replaced; one that merely did not arrive is the caller's to ask for again.
+        .catch(async (error: unknown) => {
+          if (await repairProgramFile(error)) return loadFileRepairing(loader);
+          throw error;
+        })
+        .finally(() => {
+          parts.delete(name);
+        });
+      parts.set(name, pending);
+    }
+    return pending;
+  };
+  const load = (language: string): Promise<void> => {
+    if (isThere(language)) return Promise.resolve();
+    const start = loaded[language] ? null : own.call(loaders, language) ? loaders[language] : undefined;
+    if (start === undefined) return Promise.reject(new Error(`No catalogue for ${language}`));
+    const rest = whole && partial.has(language) ? rests[language] : undefined;
+    const name = rest ? `${language} whole` : language;
+    let pending = loading.get(name);
+    if (!pending) {
+      // Added together: with only the rest there, the language would count as loaded.
+      pending = Promise.all([start ? fetchPart(language, start) : {}, rest ? fetchPart(`${language} rest`, rest) : {}])
+        .then(([first, others]) => add(language, { ...first, ...others }, Boolean(rest)))
+        .finally(() => {
+          loading.delete(name);
+        });
+      loading.set(name, pending);
+    }
+    return pending;
+  };
   return {
     /**
      * Whether a text is one of a language's own sentences, as it stands or with its {placeholders} filled in: a Dutch
@@ -75,36 +127,26 @@ export function createCatalogueStore(
       }
       return templates.some((template) => template.test(text));
     },
-    isLoaded: (language: string) => Boolean(loaded[language]),
+    isLoaded: isThere,
     /** Fetches a language's sentences once; resolves when they are there. */
-    load(language: string): Promise<void> {
-      if (loaded[language]) return Promise.resolve();
-      const loader = own.call(loaders, language) ? loaders[language] : undefined;
-      if (!loader) return Promise.reject(new Error(`No catalogue for ${language}`));
-      let pending = loading.get(language);
-      if (!pending) {
-        pending = loader()
-          // Damaged on this computer it is replaced; one that merely did not arrive is the caller's to ask for again.
-          .catch(async (error: unknown) => {
-            if (await repairProgramFile(error)) return loadRepairing(loader);
-            throw error;
-          })
-          .then((catalogue) => {
-            loaded[language] = catalogue;
-          })
-          .finally(() => {
-            loading.delete(language);
-          });
-        loading.set(language, pending);
-      }
-      return pending;
+    load,
+    /** From now on languages are fetched whole; resolves when these are. */
+    loadWhole(languages: readonly string[]): Promise<void> {
+      whole = true;
+      return Promise.all(languages.map(load)).then(() => undefined);
     },
+    add,
     /** The sentence in a language; English where that language does not have it, the key as the last resort. */
     text(language: string, key: MessageKey): string {
       const catalogue = loaded[language];
       if (catalogue && own.call(catalogue, key) && catalogue[key] !== undefined) return catalogue[key]!;
+      const english = loaded.en;
+      if (english && own.call(english, key) && english[key] !== undefined) return english[key]!;
       if (own.call(MESSAGES_EN, key)) return MESSAGES_EN[key];
-      return key;
+      if (!partial.has("en")) return key;
+      // Not one of the start page's, and the others are not there yet: better nothing for a moment than its key.
+      onMissing();
+      return "";
     },
     /** The sentence in a language without English fallback, used for optional plural variants. */
     ownText(language: string, key: string): string | undefined {
@@ -150,7 +192,88 @@ const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   "zh-tw": () => import(/* webpackChunkName: "language-zh-tw" */ "@/lib/messages.zh-tw").then((module) => module.MESSAGES_ZH_TW),
 };
 
-const catalogues = createCatalogueStore({ en: MESSAGES_EN }, LOADERS);
+/** Whether this build splits the languages' files (next.config.ts): what runs in the browser of the production build. */
+const SENTENCES_SPLIT = process.env.LAYERLING_SENTENCES_SPLIT === "true";
+
+/** The sentences the start page does not show, each language's in a file of its own. */
+const REST_LOADERS: Partial<Record<Language, CatalogueLoader>> = SENTENCES_SPLIT ? {
+  en: () => import(/* webpackChunkName: "language-en-rest" */ "@/lib/messages.en?part=rest").then((module) => module.MESSAGES_EN),
+  de: () => import(/* webpackChunkName: "language-de-rest" */ "@/lib/messages.de?part=rest").then((module) => module.MESSAGES_DE),
+  cs: () => import(/* webpackChunkName: "language-cs-rest" */ "@/lib/messages.cs?part=rest").then((module) => module.MESSAGES_CS),
+  nl: () => import(/* webpackChunkName: "language-nl-rest" */ "@/lib/messages.nl?part=rest").then((module) => module.MESSAGES_NL),
+  nb: () => import(/* webpackChunkName: "language-nb-rest" */ "@/lib/messages.nb?part=rest").then((module) => module.MESSAGES_NB),
+  da: () => import(/* webpackChunkName: "language-da-rest" */ "@/lib/messages.da?part=rest").then((module) => module.MESSAGES_DA),
+  es: () => import(/* webpackChunkName: "language-es-rest" */ "@/lib/messages.es?part=rest").then((module) => module.MESSAGES_ES),
+  fr: () => import(/* webpackChunkName: "language-fr-rest" */ "@/lib/messages.fr?part=rest").then((module) => module.MESSAGES_FR),
+  ms: () => import(/* webpackChunkName: "language-ms-rest" */ "@/lib/messages.ms?part=rest").then((module) => module.MESSAGES_MS),
+  pl: () => import(/* webpackChunkName: "language-pl-rest" */ "@/lib/messages.pl?part=rest").then((module) => module.MESSAGES_PL),
+  "pt-br": () => import(/* webpackChunkName: "language-pt-br-rest" */ "@/lib/messages.pt-br?part=rest").then((module) => module.MESSAGES_PT_BR),
+  "pt-pt": () => import(/* webpackChunkName: "language-pt-pt-rest" */ "@/lib/messages.pt-pt?part=rest").then((module) => module.MESSAGES_PT_PT),
+  ru: () => import(/* webpackChunkName: "language-ru-rest" */ "@/lib/messages.ru?part=rest").then((module) => module.MESSAGES_RU),
+  uk: () => import(/* webpackChunkName: "language-uk-rest" */ "@/lib/messages.uk?part=rest").then((module) => module.MESSAGES_UK),
+  ro: () => import(/* webpackChunkName: "language-ro-rest" */ "@/lib/messages.ro?part=rest").then((module) => module.MESSAGES_RO),
+  sl: () => import(/* webpackChunkName: "language-sl-rest" */ "@/lib/messages.sl?part=rest").then((module) => module.MESSAGES_SL),
+  sv: () => import(/* webpackChunkName: "language-sv-rest" */ "@/lib/messages.sv?part=rest").then((module) => module.MESSAGES_SV),
+  fi: () => import(/* webpackChunkName: "language-fi-rest" */ "@/lib/messages.fi?part=rest").then((module) => module.MESSAGES_FI),
+  tr: () => import(/* webpackChunkName: "language-tr-rest" */ "@/lib/messages.tr?part=rest").then((module) => module.MESSAGES_TR),
+  hu: () => import(/* webpackChunkName: "language-hu-rest" */ "@/lib/messages.hu?part=rest").then((module) => module.MESSAGES_HU),
+  it: () => import(/* webpackChunkName: "language-it-rest" */ "@/lib/messages.it?part=rest").then((module) => module.MESSAGES_IT),
+  he: () => import(/* webpackChunkName: "language-he-rest" */ "@/lib/messages.he?part=rest").then((module) => module.MESSAGES_HE),
+  ar: () => import(/* webpackChunkName: "language-ar-rest" */ "@/lib/messages.ar?part=rest").then((module) => module.MESSAGES_AR),
+  ja: () => import(/* webpackChunkName: "language-ja-rest" */ "@/lib/messages.ja?part=rest").then((module) => module.MESSAGES_JA),
+  th: () => import(/* webpackChunkName: "language-th-rest" */ "@/lib/messages.th?part=rest").then((module) => module.MESSAGES_TH),
+  ko: () => import(/* webpackChunkName: "language-ko-rest" */ "@/lib/messages.ko?part=rest").then((module) => module.MESSAGES_KO),
+  "zh-cn": () => import(/* webpackChunkName: "language-zh-cn-rest" */ "@/lib/messages.zh-cn?part=rest").then((module) => module.MESSAGES_ZH_CN),
+  "zh-tw": () => import(/* webpackChunkName: "language-zh-tw-rest" */ "@/lib/messages.zh-tw?part=rest").then((module) => module.MESSAGES_ZH_TW),
+} : {};
+
+const catalogues = createCatalogueStore({ en: MESSAGES_EN }, LOADERS, REST_LOADERS, () => {
+  if (sentencesAwaited) return;
+  sentencesAwaited = true;
+  // A sentence the build did not find in the start page's files (a key put together at run time): shown when it is there.
+  void loadAllSentences().then(() => {
+    sentencesRevision += 1;
+    listeners.forEach((listener) => listener());
+  }).catch(() => {
+    sentencesAwaited = false;
+  });
+});
+
+let sentencesAwaited = false;
+let sentencesRevision = 0;
+
+/** Counts up when sentences arrived that were asked for before they were there (useLanguage draws anew then). */
+export function getSentencesRevision(): number {
+  return sentencesRevision;
+}
+
+/**
+ * Fetches the sentences the start page does without, English and the language in use. Every part of the program that is
+ * loaded later comes with them (loadRepairing), so the editor and its windows find all of theirs.
+ */
+export function loadAllSentences(): Promise<void> {
+  if (!SENTENCES_SPLIT) return Promise.resolve();
+  // Asked for before the start page has set its language: the one it is about to set.
+  const language = requested === DEFAULT_LANGUAGE && chosen === null ? detectLanguage() : requested;
+  const english = catalogues.loadWhole([DEFAULT_LANGUAGE]);
+  if (language === DEFAULT_LANGUAGE) return english;
+  // Without those of the language the part still opens, with English ones between: the page hears of it, and the next
+  // part asks again.
+  const ofLanguage = catalogues.loadWhole([language]).catch((error: unknown) => {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
+    }
+  });
+  return Promise.all([english, ofLanguage]).then(() => undefined);
+}
+
+if (SENTENCES_SPLIT) setLoadedAlongside(loadAllSentences);
+
+/** The English sentences a worker brings along itself (lib/allEnglishSentences.ts): it has no start page. */
+export function addEnglishSentences(sentences: Catalogue): void {
+  catalogues.add(DEFAULT_LANGUAGE, sentences, true);
+  void catalogues.loadWhole([]);
+}
 
 /**
  * Fetches a language's sentences without switching to it; resolves when they are there, or at once for English and

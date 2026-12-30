@@ -65,7 +65,20 @@ const nextConfig: NextConfig = {
   // without a `turbopack` entry. The empty entry accepts Turbopack's defaults
   // there; Next.js 15 ignores it for webpack builds (#217).
   turbopack: {},
-  webpack: (config, { dev }) => {
+  webpack: (config, { dev, isServer, webpack }) => {
+    // What the browser of a production build gets of the languages: the start page's sentences first, the others with
+    // the editor (scripts/start-page-sentences.mjs). The server, which writes the page, reads them whole.
+    const splitsSentences = !dev && !isServer;
+    config.plugins.push(new webpack.DefinePlugin({ "process.env.LAYERLING_SENTENCES_SPLIT": JSON.stringify(String(splitsSentences)) }));
+    if (splitsSentences) {
+      const part = (name: string, resourceQuery: unknown) => ({
+        test: /[\\/]lib[\\/]messages\.[a-z-]+\.ts$/,
+        resourceQuery,
+        enforce: "pre",
+        use: [{ loader: path.resolve(process.cwd(), "scripts", "split-sentences-loader.mjs"), options: { part: name } }],
+      });
+      config.module.rules.push(part("rest", /part=rest/), part("start", { not: [/part=rest/] }));
+    }
     // The webpack cache on disk grew to gigabytes over many builds; entries nobody used for three
     // days can go (the default is two months). Production builds write it uncompressed by default
     // (Next leaves that to its own hosting), which was about three times the size.
