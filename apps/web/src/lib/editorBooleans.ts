@@ -6296,7 +6296,9 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
               || (plain && resized && (child.kind === "tube" || child.kind === "ring") && tubeHasActiveBell(child))
             ? pulleySizedPatch(child, { width, depth, height })
             : null;
-    const finalHeight = parametricSizePatch?.height ?? height;
+    // Shared with scaleByPercent (arrow, houseRoof, shapedCylinder, turningKnob, shelfConnector, pipeFitting, profileBar, corrugatedSheet, gemstone).
+    const innerMeasuresPatch = plain && resized ? innerMeasuresScaledPatch(child, partScale.width, partScale.depth, partScale.height) : null;
+    const finalHeight = innerMeasuresPatch?.height ?? parametricSizePatch?.height ?? height;
     // An egg's halves stand on their seam and their neck keeps its length, so their box is not as high as the group drew
     // it: the plane they stand on stays, not the middle, or they came out floating over the plate or sunk into it.
     if (uniformPartScale && isParametricEgg(child) && eggHasHalves(child)) {
@@ -6318,8 +6320,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(child.kind === "cone" ? coneRadiiForWidth(child, width) : {}),
       ...(parametricSizePatch ?? {}),
       ...(child.kind === "star" ? starSettingsForSize({ ...child, width: shapeWidth(child), depth: shapeDepth(child) }, width, depth) : {}),
-      // Shared with scaleByPercent (arrow, houseRoof, shapedCylinder, turningKnob, shelfConnector, profileBar, corrugatedSheet, gemstone).
-      ...(plain && resized ? innerMeasuresScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
+      ...(innerMeasuresPatch ?? {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
       // old size when a widened group was cut with a hole or opened (#893).
       ...taperedPartPatch(child, partScale.width, partScale.depth),
